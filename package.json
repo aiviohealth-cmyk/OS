@@ -1,0 +1,28 @@
+{
+  "name": "aivio-platform",
+  "version": "0.0.1",
+  "private": true,
+  "description": "Aivio Health Platform – ambulante Pflege SaaS (Monorepo)",
+  "scripts": {
+    "build": "turbo run build",
+    "dev": "turbo run dev --parallel",
+    "lint": "turbo run lint",
+    "test": "turbo run test",
+    "type-check": "turbo run type-check",
+    "db:migrate": "turbo run db:migrate --filter=@aivio/db",
+    "db:generate": "turbo run db:generate --filter=@aivio/db",
+    "format": "prettier --write \"**/*.{ts,tsx,md,json}\"",
+    "clean": "turbo run clean && rm -rf node_modules"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^1.9.4",
+    "prettier": "^3.3.3",
+    "turbo": "^2.3.3",
+    "typescript": "^5.7.2"
+  },
+  "packageManager": "pnpm@9.15.0",
+  "engines": {
+    "node": ">=22.0.0",
+    "pnpm": ">=9.0.0"
+  }
+}

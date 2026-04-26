@@ -1,0 +1,40 @@
+name: Paperclip Sync
+
+# Links GitHub PR/commit events to Paperclip issues
+# Branch naming convention: GRAAAAAA-{N}/{description}
+
+on:
+  pull_request:
+    types: [opened, closed, reopened]
+  push:
+    branches: [main, develop]
+
+jobs:
+  sync-to-paperclip:
+    name: Sync to Paperclip
+    runs-on: ubuntu-latest
+    steps:
+      - name: Extract issue ID from branch name
+        id: extract
+        run: |
+          BRANCH="${{ github.head_ref || github.ref_name }}"
+          # Match GRAAAAAA-N pattern
+          ISSUE_ID=$(echo "$BRANCH" | grep -oE '[A-Z]+-[0-9]+' | head -1)
+          echo "issue_id=$ISSUE_ID" >> $GITHUB_OUTPUT
+          echo "Found issue ID: $ISSUE_ID"
+
+      - name: Comment on Paperclip issue (PR opened)
+        if: github.event_name == 'pull_request' && github.event.action == 'opened' && steps.extract.outputs.issue_id != ''
+        run: |
+          curl -s -X POST "${{ secrets.PAPERCLIP_API_URL }}/api/issues/$(echo '${{ steps.extract.outputs.issue_id }}' | tr '[:upper:]' '[:lower:]' | sed 's/-/\//g')/comments" \
+            -H "Authorization: Bearer ${{ secrets.PAPERCLIP_API_KEY }}" \
+            -H "Content-Type: application/json" \
+            -d '{
+              "body": "PR geöffnet: [${{ github.event.pull_request.title }}](${{ github.event.pull_request.html_url }})\n\n`${{ github.head_ref }}` → `${{ github.base_ref }}`"
+            }' || echo "Paperclip comment failed (non-blocking)"
+
+      - name: Comment on Paperclip issue (PR merged)
+        if: github.event_name == 'pull_request' && github.event.action == 'closed' && github.event.pull_request.merged == true && steps.extract.outputs.issue_id != ''
+        run: |
+          echo "PR merged for ${{ steps.extract.outputs.issue_id }}"
+          # TODO: Auto-transition issue status based on target branch

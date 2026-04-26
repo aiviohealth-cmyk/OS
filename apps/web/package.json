@@ -1,0 +1,32 @@
+{
+  "name": "@aivio/web",
+  "version": "0.0.1",
+  "private": true,
+  "description": "Aivio Health Frontend – Next.js 15 + React 19",
+  "scripts": {
+    "dev": "next dev --port 3000",
+    "build": "next build",
+    "start": "next start",
+    "lint": "biome check src/",
+    "type-check": "tsc --noEmit",
+    "test": "vitest run",
+    "clean": "rm -rf .next dist tsconfig.tsbuildinfo"
+  },
+  "dependencies": {
+    "@aivio/db": "workspace:*",
+    "@aivio/ui": "workspace:*",
+    "next": "^15.1.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "@sentry/nextjs": "^8.42.0",
+    "zod": "^3.23.8"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^1.9.4",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@types/node": "^22.10.0",
+    "typescript": "^5.7.2",
+    "vitest": "^2.1.8"
+  }
+}

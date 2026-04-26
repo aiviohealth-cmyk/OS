@@ -1,0 +1,120 @@
+name: Deploy – Production
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: "Type 'deploy' to confirm production deployment"
+        required: true
+
+env:
+  REGISTRY: ghcr.io
+  IMAGE_PREFIX: ghcr.io/${{ github.repository_owner }}
+  DEPLOY_HOST: 178.104.244.149  # aivio-prod Hetzner server
+  LB_IP: 46.225.38.202          # Production Load Balancer
+  NODE_VERSION: "22"
+  PNPM_VERSION: "9.15.0"
+
+jobs:
+  validate:
+    name: Validate Production Deploy
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check confirmation
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          if [ "${{ github.event.inputs.confirm }}" != "deploy" ]; then
+            echo "Deployment not confirmed. Exiting."
+            exit 1
+          fi
+
+  deploy-production:
+    name: Deploy to Production
+    runs-on: ubuntu-latest
+    needs: [validate]
+    environment: production
+    concurrency:
+      group: production-deploy
+      cancel-in-progress: false  # never cancel running prod deploys
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: ${{ env.PNPM_VERSION }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: "pnpm"
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build
+        run: pnpm build
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build & push API image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: apps/api/Dockerfile
+          push: true
+          tags: |
+            ${{ env.IMAGE_PREFIX }}/aivio-api:${{ github.ref_name }}
+            ${{ env.IMAGE_PREFIX }}/aivio-api:latest
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Build & push Web image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: apps/web/Dockerfile
+          push: true
+          tags: |
+            ${{ env.IMAGE_PREFIX }}/aivio-web:${{ github.ref_name }}
+            ${{ env.IMAGE_PREFIX }}/aivio-web:latest
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Deploy to production server
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ env.DEPLOY_HOST }}
+          username: root
+          key: ${{ secrets.PROD_SSH_KEY }}
+          script: |
+            export TAG=${{ github.ref_name }}
+            export API_IMAGE=${{ env.IMAGE_PREFIX }}/aivio-api:$TAG
+            export WEB_IMAGE=${{ env.IMAGE_PREFIX }}/aivio-web:$TAG
+
+            # Pull new images
+            docker pull $API_IMAGE
+            docker pull $WEB_IMAGE
+
+            # Rolling restart (zero-downtime via k8s rolling update)
+            kubectl set image deployment/aivio-api api=$API_IMAGE -n aivio-prod
+            kubectl set image deployment/aivio-web web=$WEB_IMAGE -n aivio-prod
+            kubectl rollout status deployment/aivio-api -n aivio-prod --timeout=10m
+            kubectl rollout status deployment/aivio-web -n aivio-prod --timeout=10m
+
+            # Run DB migrations (idempotent)
+            kubectl exec -n aivio-prod deployment/aivio-api -- pnpm db:migrate
+
+      - name: Verify deployment health
+        run: |
+          sleep 30
+          curl -f https://api.aivio.health/health || exit 1
+          echo "Production deployment verified ✅"

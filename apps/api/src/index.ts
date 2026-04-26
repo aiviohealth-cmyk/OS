@@ -1,0 +1,46 @@
+import Fastify from "fastify";
+import cors from "@fastify/cors";
+import helmet from "@fastify/helmet";
+import jwt from "@fastify/jwt";
+import rateLimit from "@fastify/rate-limit";
+
+const app = Fastify({
+  logger: {
+    level: process.env["LOG_LEVEL"] ?? "info",
+    transport:
+      process.env["NODE_ENV"] === "development"
+        ? { target: "pino-pretty" }
+        : undefined,
+  },
+});
+
+// Security & middleware
+await app.register(helmet);
+await app.register(cors, {
+  origin: process.env["APP_URL"] ?? "http://localhost:3000",
+  credentials: true,
+});
+await app.register(rateLimit, {
+  max: 100,
+  timeWindow: "1 minute",
+});
+await app.register(jwt, {
+  secret: process.env["JWT_SECRET"] ?? (() => { throw new Error("JWT_SECRET is required"); })(),
+});
+
+// Health check
+app.get("/health", async () => {
+  return { status: "ok", version: process.env["npm_package_version"] ?? "0.0.1" };
+});
+
+// Start server
+const PORT = Number(process.env["PORT"] ?? 3001);
+const HOST = process.env["HOST"] ?? "0.0.0.0";
+
+try {
+  await app.listen({ port: PORT, host: HOST });
+  app.log.info(`Aivio API running on ${HOST}:${PORT}`);
+} catch (err) {
+  app.log.error(err);
+  process.exit(1);
+}
