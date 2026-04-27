@@ -7,7 +7,7 @@ on:
 
 env:
   REGISTRY: ghcr.io
-  IMAGE_PREFIX: ghcr.io/${{ github.repository_owner }}
+  IMAGE_PREFIX: ghcr.io/aivio-health
   DEPLOY_HOST: 178.105.36.41  # aivio-staging Hetzner server
   NODE_VERSION: "22"
   PNPM_VERSION: "9.15.0"
