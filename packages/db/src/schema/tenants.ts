@@ -1,10 +1,4 @@
-import {
-  pgTable,
-  text,
-  timestamp,
-  boolean,
-  varchar,
-} from "drizzle-orm/pg-core";
+import { pgTable, text, timestamp, boolean, varchar } from "drizzle-orm/pg-core";
 
 // Tenants (Pflegedienste)
 export const tenants = pgTable("tenants", {
@@ -14,12 +8,8 @@ export const tenants = pgTable("tenants", {
   bundesland: varchar("bundesland", { length: 50 }).notNull(), // NRW, HE, BY, etc.
   ikNummer: varchar("ik_nummer", { length: 20 }), // Institutionskennzeichen (SGB XI)
   active: boolean("active").notNull().default(true),
-  createdAt: timestamp("created_at", { withTimezone: true })
-    .notNull()
-    .defaultNow(),
-  updatedAt: timestamp("updated_at", { withTimezone: true })
-    .notNull()
-    .defaultNow(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
 export type Tenant = typeof tenants.$inferSelect;

@@ -1,21 +1,7 @@
-import {
-  pgTable,
-  text,
-  timestamp,
-  varchar,
-  date,
-  pgEnum,
-  integer,
-} from "drizzle-orm/pg-core";
+import { pgTable, text, timestamp, varchar, date, pgEnum, integer } from "drizzle-orm/pg-core";
 import { tenants } from "./tenants.js";
 
-export const pflegeGradEnum = pgEnum("pflege_grad", [
-  "pg1",
-  "pg2",
-  "pg3",
-  "pg4",
-  "pg5",
-]);
+export const pflegeGradEnum = pgEnum("pflege_grad", ["pg1", "pg2", "pg3", "pg4", "pg5"]);
 
 // Patienten (Pflegebedürftige)
 export const patients = pgTable("patients", {
@@ -40,12 +26,8 @@ export const patients = pgTable("patients", {
   // Geo-Koordinaten für Tourenplanung
   lat: integer("lat_microdeg"), // Breite * 1e6
   lng: integer("lng_microdeg"), // Länge * 1e6
-  createdAt: timestamp("created_at", { withTimezone: true })
-    .notNull()
-    .defaultNow(),
-  updatedAt: timestamp("updated_at", { withTimezone: true })
-    .notNull()
-    .defaultNow(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
 export type Patient = typeof patients.$inferSelect;
