@@ -1,0 +1,329 @@
+import type { FastifyRequest, FastifyReply } from "fastify";
+import { ContractsService } from "../services/contracts.js";
+import { ContractCreateSchema, ContractUpdateSchema, ContractLeistungCreateSchema, PaginationSchema } from "../../../schemas/stammdaten.js";
+
+export async function registerContractRoutes(fastify: any) {
+  // GET /api/v1/contracts - List contracts
+  fastify.get<{ Querystring: any }>(
+    "/api/v1/contracts",
+    {
+      onRequest: [fastify.authenticate],
+      schema: {
+        description: "List contracts",
+        tags: ["Stammdaten"],
+        querystring: {
+          type: "object",
+          properties: {
+            page: { type: "number", default: 1 },
+            limit: { type: "number", default: 50 },
+            status: { type: "string" },
+          },
+        },
+      },
+    },
+    async (request: FastifyRequest, reply: FastifyReply) => {
+      try {
+        const tenantId = (request.user as any).tenantId;
+        const { page = 1, limit = 50, status } = request.query as any;
+
+        const service = new ContractsService(tenantId);
+        const result = await service.list(page, limit, { status });
+
+        return reply.code(200).send({
+          data: result.data,
+          meta: {
+            page,
+            limit,
+            total: result.total,
+          },
+        });
+      } catch (error) {
+        return reply.code(400).send({
+          error: {
+            code: "LIST_ERROR",
+            message: error instanceof Error ? error.message : "Failed to list contracts",
+          },
+        });
+      }
+    }
+  );
+
+  // POST /api/v1/contracts - Create contract
+  fastify.post<{ Body: any }>(
+    "/api/v1/contracts",
+    {
+      onRequest: [fastify.authenticate],
+      schema: {
+        description: "Create a new contract",
+        tags: ["Stammdaten"],
+        body: { type: "object" },
+      },
+    },
+    async (request: FastifyRequest, reply: FastifyReply) => {
+      try {
+        const tenantId = (request.user as any).tenantId;
+        const data = ContractCreateSchema.parse(request.body);
+
+        const service = new ContractsService(tenantId);
+        const contract = await service.create(data);
+
+        return reply.code(201).send({
+          data: contract,
+        });
+      } catch (error) {
+        if (error instanceof Error && error.message.includes("validation")) {
+          return reply.code(422).send({
+            error: {
+              code: "VALIDATION_ERROR",
+              message: error.message,
+            },
+          });
+        }
+        return reply.code(400).send({
+          error: {
+            code: "CREATE_ERROR",
+            message: error instanceof Error ? error.message : "Failed to create contract",
+          },
+        });
+      }
+    }
+  );
+
+  // GET /api/v1/contracts/:id - Get contract by ID
+  fastify.get<{ Params: { id: string } }>(
+    "/api/v1/contracts/:id",
+    {
+      onRequest: [fastify.authenticate],
+      schema: {
+        description: "Get contract details with Leistungen",
+        tags: ["Stammdaten"],
+        params: {
+          type: "object",
+          properties: { id: { type: "string" } },
+        },
+      },
+    },
+    async (request: FastifyRequest, reply: FastifyReply) => {
+      try {
+        const tenantId = (request.user as any).tenantId;
+        const { id } = request.params as { id: string };
+
+        const service = new ContractsService(tenantId);
+        const contract = await service.findById(id);
+
+        if (!contract) {
+          return reply.code(404).send({
+            error: {
+              code: "NOT_FOUND",
+              message: "Contract not found",
+            },
+          });
+        }
+
+        const leistungen = await service.getLeistungen(id);
+
+        return reply.code(200).send({
+          data: {
+            ...contract,
+            leistungen,
+          },
+        });
+      } catch (error) {
+        return reply.code(400).send({
+          error: {
+            code: "GET_ERROR",
+            message: error instanceof Error ? error.message : "Failed to get contract",
+          },
+        });
+      }
+    }
+  );
+
+  // PATCH /api/v1/contracts/:id - Update contract
+  fastify.patch<{ Params: { id: string }; Body: any }>(
+    "/api/v1/contracts/:id",
+    {
+      onRequest: [fastify.authenticate],
+      schema: {
+        description: "Update contract",
+        tags: ["Stammdaten"],
+        params: {
+          type: "object",
+          properties: { id: { type: "string" } },
+        },
+        body: { type: "object" },
+      },
+    },
+    async (request: FastifyRequest, reply: FastifyReply) => {
+      try {
+        const tenantId = (request.user as any).tenantId;
+        const { id } = request.params as { id: string };
+        const data = ContractUpdateSchema.parse(request.body);
+
+        const service = new ContractsService(tenantId);
+        const contract = await service.update(id, data);
+
+        if (!contract) {
+          return reply.code(404).send({
+            error: {
+              code: "NOT_FOUND",
+              message: "Contract not found",
+            },
+          });
+        }
+
+        return reply.code(200).send({
+          data: contract,
+        });
+      } catch (error) {
+        if (error instanceof Error && error.message.includes("validation")) {
+          return reply.code(422).send({
+            error: {
+              code: "VALIDATION_ERROR",
+              message: error.message,
+            },
+          });
+        }
+        return reply.code(400).send({
+          error: {
+            code: "UPDATE_ERROR",
+            message: error instanceof Error ? error.message : "Failed to update contract",
+          },
+        });
+      }
+    }
+  );
+
+  // POST /api/v1/contracts/:id/leistungen - Add Leistungskomplex to contract
+  fastify.post<{ Params: { id: string }; Body: any }>(
+    "/api/v1/contracts/:id/leistungen",
+    {
+      onRequest: [fastify.authenticate],
+      schema: {
+        description: "Add Leistungskomplex to contract",
+        tags: ["Stammdaten"],
+        params: {
+          type: "object",
+          properties: { id: { type: "string" } },
+        },
+        body: { type: "object" },
+      },
+    },
+    async (request: FastifyRequest, reply: FastifyReply) => {
+      try {
+        const tenantId = (request.user as any).tenantId;
+        const { id } = request.params as { id: string };
+        const { leistungskomplexId, frequency } = request.body as any;
+
+        if (!leistungskomplexId || !frequency) {
+          return reply.code(422).send({
+            error: {
+              code: "VALIDATION_ERROR",
+              message: "leistungskomplexId and frequency are required",
+            },
+          });
+        }
+
+        const service = new ContractsService(tenantId);
+        const leistung = await service.addLeistung(id, leistungskomplexId, frequency);
+
+        return reply.code(201).send({
+          data: leistung,
+        });
+      } catch (error) {
+        return reply.code(400).send({
+          error: {
+            code: "ADD_ERROR",
+            message: error instanceof Error ? error.message : "Failed to add Leistungskomplex",
+          },
+        });
+      }
+    }
+  );
+
+  // DELETE /api/v1/contracts/:id/leistungen/:lkId - Remove Leistungskomplex from contract
+  fastify.delete<{ Params: { id: string; lkId: string } }>(
+    "/api/v1/contracts/:id/leistungen/:lkId",
+    {
+      onRequest: [fastify.authenticate],
+      schema: {
+        description: "Remove Leistungskomplex from contract",
+        tags: ["Stammdaten"],
+        params: {
+          type: "object",
+          properties: {
+            id: { type: "string" },
+            lkId: { type: "string" },
+          },
+        },
+      },
+    },
+    async (request: FastifyRequest, reply: FastifyReply) => {
+      try {
+        const tenantId = (request.user as any).tenantId;
+        const { id, lkId } = request.params as { id: string; lkId: string };
+
+        const service = new ContractsService(tenantId);
+        await service.removeLeistung(id, lkId);
+
+        return reply.code(204).send();
+      } catch (error) {
+        return reply.code(400).send({
+          error: {
+            code: "REMOVE_ERROR",
+            message: error instanceof Error ? error.message : "Failed to remove Leistungskomplex",
+          },
+        });
+      }
+    }
+  );
+
+  // GET /api/v1/patients/:patientId/contracts - Get contracts for a patient
+  fastify.get<{ Params: { patientId: string }; Querystring: any }>(
+    "/api/v1/patients/:patientId/contracts",
+    {
+      onRequest: [fastify.authenticate],
+      schema: {
+        description: "Get contracts for a patient",
+        tags: ["Stammdaten"],
+        params: {
+          type: "object",
+          properties: { patientId: { type: "string" } },
+        },
+        querystring: {
+          type: "object",
+          properties: {
+            page: { type: "number", default: 1 },
+            limit: { type: "number", default: 10 },
+          },
+        },
+      },
+    },
+    async (request: FastifyRequest, reply: FastifyReply) => {
+      try {
+        const tenantId = (request.user as any).tenantId;
+        const { patientId } = request.params as { patientId: string };
+        const { page = 1, limit = 10 } = request.query as any;
+
+        const service = new ContractsService(tenantId);
+        const result = await service.findByPatient(patientId, page, limit);
+
+        return reply.code(200).send({
+          data: result.data,
+          meta: {
+            page,
+            limit,
+            total: result.total,
+          },
+        });
+      } catch (error) {
+        return reply.code(400).send({
+          error: {
+            code: "GET_ERROR",
+            message: error instanceof Error ? error.message : "Failed to get patient contracts",
+          },
+        });
+      }
+    }
+  );
+}
