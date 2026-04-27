@@ -89,7 +89,7 @@ export class KostentraegerService {
 
     return {
       data,
-      total: countResult[0]?.count ?? 0,
+      total: Number(countResult[0]?.count ?? 0),
     };
   }
 

@@ -65,7 +65,7 @@ export class ContractsService {
 
     return {
       data,
-      total: countResult[0]?.count ?? 0,
+      total: Number(countResult[0]?.count ?? 0),
     };
   }
 
@@ -95,7 +95,7 @@ export class ContractsService {
 
     return {
       data,
-      total: countResult[0]?.count ?? 0,
+      total: Number(countResult[0]?.count ?? 0),
     };
   }
 
