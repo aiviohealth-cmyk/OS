@@ -10,9 +10,7 @@ export class EventsService {
    * IP is hashed (SHA-256) before storage for DSGVO compliance.
    */
   async track(payload: TrackingEventPayload, rawIp?: string) {
-    const ipHash = rawIp
-      ? createHash("sha256").update(rawIp).digest("hex")
-      : null;
+    const ipHash = rawIp ? createHash("sha256").update(rawIp).digest("hex") : null;
 
     const result = await db
       .insert(trackingEvents)
@@ -36,9 +34,7 @@ export class EventsService {
    * Batch-ingest multiple events in a single transaction.
    */
   async trackBatch(payloads: TrackingEventPayload[], rawIp?: string) {
-    const ipHash = rawIp
-      ? createHash("sha256").update(rawIp).digest("hex")
-      : null;
+    const ipHash = rawIp ? createHash("sha256").update(rawIp).digest("hex") : null;
 
     const rows = payloads.map((p) => ({
       tenantId: p.tenantId ?? null,

@@ -43,9 +43,7 @@ export async function registerEventsRoutes(fastify: any) {
       reply.status(400).send({ error: "Invalid event payload", details: parsed.error.issues });
       return;
     }
-    const ip =
-      (request.headers["x-forwarded-for"] as string)?.split(",")[0]?.trim() ||
-      request.ip;
+    const ip = (request.headers["x-forwarded-for"] as string)?.split(",")[0]?.trim() || request.ip;
     const event = await svc.track(parsed.data, ip);
     reply.status(201).send(event);
   });
