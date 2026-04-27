@@ -27,9 +27,9 @@ await app.register(rateLimit, {
   max: 100,
   timeWindow: "1 minute",
 });
-await app.register(jwt, {
-  secret: process.env["JWT_SECRET"] ?? (() => { throw new Error("JWT_SECRET is required"); })(),
-});
+const jwtSecret = process.env["JWT_SECRET"];
+if (!jwtSecret) throw new Error("JWT_SECRET is required");
+await app.register(jwt, { secret: jwtSecret });
 
 // Health check
 app.get("/health", async () => {
