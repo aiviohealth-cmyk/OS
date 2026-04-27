@@ -49,21 +49,16 @@ export async function registerEventsRoutes(fastify: any) {
   });
 
   // POST /api/v1/events/batch — ingest up to 100 events at once (no auth required)
-  fastify.post(
-    "/api/v1/events/batch",
-    async (request: FastifyRequest, reply: FastifyReply) => {
-      const parsed = TrackBatchSchema.safeParse(request.body);
-      if (!parsed.success) {
-        reply.status(400).send({ error: "Invalid batch payload", details: parsed.error.issues });
-        return;
-      }
-      const ip =
-        (request.headers["x-forwarded-for"] as string)?.split(",")[0]?.trim() ||
-        request.ip;
-      const events = await svc.trackBatch(parsed.data.events, ip);
-      reply.status(201).send({ inserted: events.length, events });
+  fastify.post("/api/v1/events/batch", async (request: FastifyRequest, reply: FastifyReply) => {
+    const parsed = TrackBatchSchema.safeParse(request.body);
+    if (!parsed.success) {
+      reply.status(400).send({ error: "Invalid batch payload", details: parsed.error.issues });
+      return;
     }
-  );
+    const ip = (request.headers["x-forwarded-for"] as string)?.split(",")[0]?.trim() || request.ip;
+    const events = await svc.trackBatch(parsed.data.events, ip);
+    reply.status(201).send({ inserted: events.length, events });
+  });
 
   // GET /api/v1/events — admin: list events with filters (auth required)
   fastify.get(
