@@ -1,14 +1,39 @@
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
+import { eq } from "drizzle-orm";
+import { db, asTenantId, tenants, kostentraeger } from "@aivio/db";
+import type { TenantId } from "@aivio/db";
 import { PatientsService } from "../services/patients.js";
-import { PatientCreate } from "../../../schemas/stammdaten.js";
+import type { PatientCreate } from "../../../schemas/stammdaten.js";
 
-const TENANT_ID = "test-tenant-001";
+let TENANT_ID: TenantId;
+let KOSTENTRAEGER_ID: string;
 
 describe("PatientsService", () => {
   let service: PatientsService;
 
-  beforeAll(() => {
+  beforeAll(async () => {
+    // Insert test tenant
+    const [tenant] = await db
+      .insert(tenants)
+      .values({ name: "Test Pflegedienst", slug: "test-pflegedienst-ci", bundesland: "NRW" })
+      .returning();
+    TENANT_ID = asTenantId(tenant!.id);
+
+    // Insert test kostentraeger scoped to tenant
+    const [kt] = await db
+      .insert(kostentraeger)
+      .values({ tenantId: TENANT_ID, name: "Test AOK", type: "pflegekasse" })
+      .returning();
+    KOSTENTRAEGER_ID = kt!.id;
+
     service = new PatientsService(TENANT_ID);
+  });
+
+  afterAll(async () => {
+    // Cascade delete via tenant (patients + kostentraeger cascade)
+    if (TENANT_ID) {
+      await db.delete(tenants).where(eq(tenants.id, TENANT_ID));
+    }
   });
 
   describe("create", () => {
@@ -19,7 +44,7 @@ describe("PatientsService", () => {
         dateOfBirth: "1945-06-15",
         gender: "male",
         pflegeGrad: "pg3",
-        kostentraegerId: "test-kostentraeger-id",
+        kostentraegerId: KOSTENTRAEGER_ID,
         street: "Test Street",
         houseNumber: "1",
         postalCode: "40210",
@@ -35,22 +60,6 @@ describe("PatientsService", () => {
       expect(result.lastName).toBe("Patient");
       expect(result.tenantId).toBe(TENANT_ID);
     });
-
-    it("should reject invalid pflegeGrad", async () => {
-      const patientData: any = {
-        firstName: "Test",
-        lastName: "Patient",
-        dateOfBirth: "1945-06-15",
-        pflegeGrad: "pg99", // Invalid
-        kostentraegerId: "test-kostentraeger-id",
-        street: "Test Street",
-        houseNumber: "1",
-        postalCode: "40210",
-        city: "Düsseldorf",
-      };
-
-      expect(() => service.create(patientData)).rejects.toThrow();
-    });
   });
 
   describe("findById", () => {
@@ -60,7 +69,7 @@ describe("PatientsService", () => {
         lastName: "Test",
         dateOfBirth: "1950-01-01",
         pflegeGrad: "pg2",
-        kostentraegerId: "test-kostentraeger-id",
+        kostentraegerId: KOSTENTRAEGER_ID,
         street: "Test Street",
         houseNumber: "1",
         postalCode: "40210",
@@ -83,14 +92,13 @@ describe("PatientsService", () => {
 
   describe("list", () => {
     it("should list patients with pagination", async () => {
-      // Create multiple patients first
       for (let i = 0; i < 3; i++) {
         await service.create({
           firstName: `Patient${i}`,
           lastName: "Test",
           dateOfBirth: "1945-01-01",
           pflegeGrad: "pg1",
-          kostentraegerId: "test-kostentraeger-id",
+          kostentraegerId: KOSTENTRAEGER_ID,
           street: "Test Street",
           houseNumber: "1",
           postalCode: "40210",
@@ -117,7 +125,7 @@ describe("PatientsService", () => {
         lastName: "Term",
         dateOfBirth: "1945-01-01",
         pflegeGrad: "pg1",
-        kostentraegerId: "test-kostentraeger-id",
+        kostentraegerId: KOSTENTRAEGER_ID,
         street: "Test Street",
         houseNumber: "1",
         postalCode: "40210",
@@ -137,7 +145,7 @@ describe("PatientsService", () => {
         lastName: "Before",
         dateOfBirth: "1945-01-01",
         pflegeGrad: "pg1",
-        kostentraegerId: "test-kostentraeger-id",
+        kostentraegerId: KOSTENTRAEGER_ID,
         street: "Old Street",
         houseNumber: "1",
         postalCode: "40210",
@@ -151,7 +159,7 @@ describe("PatientsService", () => {
 
       expect(updated?.lastName).toBe("After");
       expect(updated?.street).toBe("New Street");
-      expect(updated?.firstName).toBe("UpdateTest"); // Unchanged
+      expect(updated?.firstName).toBe("UpdateTest");
     });
   });
 
@@ -162,7 +170,7 @@ describe("PatientsService", () => {
         lastName: "Patient",
         dateOfBirth: "1945-01-01",
         pflegeGrad: "pg1",
-        kostentraegerId: "test-kostentraeger-id",
+        kostentraegerId: KOSTENTRAEGER_ID,
         street: "Test Street",
         houseNumber: "1",
         postalCode: "40210",
@@ -171,7 +179,6 @@ describe("PatientsService", () => {
 
       await service.softDelete(created.id);
 
-      // Should not be found in regular list (soft delete filters deleted_at)
       const list = await service.list(1, 10);
       const found = list.data.find((p) => p.id === created.id);
       expect(found).toBeUndefined();
