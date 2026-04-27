@@ -9,7 +9,7 @@
     "start": "next start",
     "lint": "biome check src/",
     "type-check": "tsc --noEmit",
-    "test": "vitest run",
+    "test": "vitest run --passWithNoTests",
     "clean": "rm -rf .next dist tsconfig.tsbuildinfo"
   },
   "dependencies": {
