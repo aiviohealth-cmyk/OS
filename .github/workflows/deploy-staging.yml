@@ -84,16 +84,28 @@ jobs:
 
       - name: Deploy to staging server
         uses: appleboy/ssh-action@v1
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GHCR_USER: ${{ github.actor }}
         with:
           host: ${{ env.DEPLOY_HOST }}
           username: root
           key: ${{ secrets.STAGING_SSH_KEY }}
+          envs: GHCR_TOKEN,GHCR_USER
           script: |
             set -e
             export IMAGE_TAG=staging-${{ github.sha }}
             export API_IMAGE=${{ env.IMAGE_PREFIX }}/aivio-api:$IMAGE_TAG
             export WEB_IMAGE=${{ env.IMAGE_PREFIX }}/aivio-web:$IMAGE_TAG
             export KUBECONFIG=/etc/rancher/k3s/k3s.yaml
+
+            # Create/refresh GHCR image pull secret
+            kubectl create secret docker-registry ghcr-pull-secret \
+              --docker-server=ghcr.io \
+              --docker-username="${GHCR_USER}" \
+              --docker-password="${GHCR_TOKEN}" \
+              -n aivio-staging \
+              --dry-run=client -o yaml | kubectl apply -f -
 
             # Apply manifests with image substitution (handles first deploy + updates)
             envsubst < /opt/aivio/k8s/staging/api.yaml | kubectl apply -f -

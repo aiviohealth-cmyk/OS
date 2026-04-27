@@ -107,16 +107,28 @@ jobs:
 
       - name: Deploy to production server
         uses: appleboy/ssh-action@v1
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GHCR_USER: ${{ github.actor }}
         with:
           host: ${{ env.DEPLOY_HOST }}
           username: root
           key: ${{ secrets.PROD_SSH_KEY }}
+          envs: GHCR_TOKEN,GHCR_USER
           script: |
             set -e
             export TAG=${{ github.ref_name }}
             export API_IMAGE=${{ env.IMAGE_PREFIX }}/aivio-api:$TAG
             export WEB_IMAGE=${{ env.IMAGE_PREFIX }}/aivio-web:$TAG
             export KUBECONFIG=/etc/rancher/k3s/k3s.yaml
+
+            # Create/refresh GHCR image pull secret
+            kubectl create secret docker-registry ghcr-pull-secret \
+              --docker-server=ghcr.io \
+              --docker-username="${GHCR_USER}" \
+              --docker-password="${GHCR_TOKEN}" \
+              -n aivio-production \
+              --dry-run=client -o yaml | kubectl apply -f -
 
             # Apply manifests with image substitution
             envsubst < /opt/aivio/k8s/production/api.yaml | kubectl apply -f -
