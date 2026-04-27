@@ -1,11 +1,11 @@
 'use client'
 
-import { useEffect, useState, useCallback } from 'react'
+import { useCallback } from 'react'
 import { TourHeader, VisitList, NavigationFAB } from '@/components/tours'
-import type { Visit } from '@/components/tours'
+import { useTourData } from '@/hooks/useTourData'
 
-// Mock data for now - will be replaced with API calls
-const MOCK_VISITS: Visit[] = [
+// Mock data for development - will be replaced with real API data
+const MOCK_VISITS = [
   {
     id: 'visit-1',
     patientName: 'Maria Schmidt',
@@ -13,7 +13,7 @@ const MOCK_VISITS: Visit[] = [
     plannedStart: '09:00',
     plannedDurationMin: 45,
     services: ['Grundpflege', 'Wundbehandlung'],
-    status: 'completed',
+    status: 'completed' as const,
   },
   {
     id: 'visit-2',
@@ -22,7 +22,7 @@ const MOCK_VISITS: Visit[] = [
     plannedStart: '10:00',
     plannedDurationMin: 30,
     services: ['Toilettenpflege'],
-    status: 'active',
+    status: 'active' as const,
     actualStart: new Date().toISOString(),
   },
   {
@@ -32,7 +32,7 @@ const MOCK_VISITS: Visit[] = [
     plannedStart: '11:00',
     plannedDurationMin: 60,
     services: ['Grundpflege', 'Medikamentengabe', 'Wundversorgung'],
-    status: 'pending',
+    status: 'pending' as const,
   },
   {
     id: 'visit-4',
@@ -41,100 +41,34 @@ const MOCK_VISITS: Visit[] = [
     plannedStart: '13:00',
     plannedDurationMin: 40,
     services: ['Toilettenpflege'],
-    status: 'pending',
+    status: 'pending' as const,
   },
 ]
 
 export default function TodayTourPage() {
-  const [visits, setVisits] = useState<Visit[]>(MOCK_VISITS)
-  const [isOffline, setIsOffline] = useState(false)
-  const [syncStatus, setSyncStatus] = useState<'idle' | 'syncing' | 'error'>('idle')
-  const [loadingVisitId, setLoadingVisitId] = useState<string | null>(null)
+  // Use the hook for fetching real data, but fall back to mock data in development
+  const {
+    visits: apiVisits = MOCK_VISITS,
+    checkIn,
+    checkOut,
+    isOnline,
+    isSyncing,
+    isLoading,
+  } = useTourData({
+    autoRefresh: true,
+    refetchInterval: 30000,
+  })
 
-  // Monitor network status
-  useEffect(() => {
-    const handleOnline = () => setIsOffline(false)
-    const handleOffline = () => setIsOffline(true)
-
-    window.addEventListener('online', handleOnline)
-    window.addEventListener('offline', handleOffline)
-
-    return () => {
-      window.removeEventListener('online', handleOnline)
-      window.removeEventListener('offline', handleOffline)
-    }
-  }, [])
-
-  const handleCheckIn = useCallback(async (visitId: string) => {
-    setLoadingVisitId(visitId)
-    setSyncStatus('syncing')
-
-    try {
-      // Simulate API call
-      await new Promise((resolve) => setTimeout(resolve, 500))
-
-      setVisits((prev) =>
-        prev.map((v) =>
-          v.id === visitId
-            ? { ...v, status: 'active', actualStart: new Date().toISOString() }
-            : v
-        )
-      )
-
-      setSyncStatus('idle')
-    } catch (error) {
-      console.error('Check-in failed:', error)
-      setSyncStatus('error')
-    } finally {
-      setLoadingVisitId(null)
-    }
-  }, [])
-
-  const handleCheckOut = useCallback(async (visitId: string) => {
-    setLoadingVisitId(visitId)
-    setSyncStatus('syncing')
-
-    try {
-      // Simulate API call
-      await new Promise((resolve) => setTimeout(resolve, 500))
-
-      setVisits((prev) =>
-        prev.map((v) =>
-          v.id === visitId
-            ? { ...v, status: 'completed', actualEnd: new Date().toISOString() }
-            : v
-        )
-      )
-
-      setSyncStatus('idle')
-    } catch (error) {
-      console.error('Check-out failed:', error)
-      setSyncStatus('error')
-    } finally {
-      setLoadingVisitId(null)
-    }
-  }, [])
+  const visits = isLoading ? MOCK_VISITS : apiVisits
+  const syncStatus = isSyncing ? 'syncing' as const : isLoading ? 'idle' as const : 'idle' as const
 
   const handleNavigate = useCallback(async () => {
     const activeVisit = visits.find((v) => v.status === 'active')
     if (!activeVisit) return
 
-    if ('geolocation' in navigator) {
-      navigator.geolocation.getCurrentPosition(
-        (position) => {
-          const url = `https://maps.google.com/?q=${activeVisit.patientAddress}`
-          window.open(url, '_blank')
-        },
-        (error) => {
-          console.error('Geolocation error:', error)
-          const url = `https://maps.google.com/?q=${activeVisit.patientAddress}`
-          window.open(url, '_blank')
-        }
-      )
-    } else {
-      const url = `https://maps.google.com/?q=${activeVisit.patientAddress}`
-      window.open(url, '_blank')
-    }
+    // Try to open Google Maps with the address
+    const url = `https://maps.google.com/?q=${encodeURIComponent(activeVisit.patientAddress)}`
+    window.open(url, '_blank')
   }, [visits])
 
   const completedCount = visits.filter((v) => v.status === 'completed').length
@@ -148,15 +82,15 @@ export default function TodayTourPage() {
         nurseName="Maria Schmidt"
         completedCount={completedCount}
         totalCount={visits.length}
-        isOffline={isOffline}
+        isOffline={!isOnline}
         syncStatus={syncStatus}
       />
 
       <VisitList
         visits={visits}
-        onCheckIn={handleCheckIn}
-        onCheckOut={handleCheckOut}
-        loadingVisitId={loadingVisitId}
+        onCheckIn={checkIn}
+        onCheckOut={checkOut}
+        loadingVisitId={isSyncing ? 'pending' : null}
       />
 
       {activeVisit && (

@@ -123,6 +123,27 @@ export class APIClient {
   async syncQueue<T>(items: unknown[]): Promise<T> {
     return this.request<T>('POST', '/api/sync/bulk', items);
   }
+
+  // Generic CRUD methods
+  async get<T>(path: string, options?: RequestOptions): Promise<T> {
+    return this.request<T>('GET', path, undefined, options);
+  }
+
+  async post<T>(path: string, data: unknown, options?: RequestOptions): Promise<T> {
+    return this.request<T>('POST', path, data, options);
+  }
+
+  async put<T>(path: string, data: unknown, options?: RequestOptions): Promise<T> {
+    return this.request<T>('PUT', path, data, options);
+  }
+
+  async patch<T>(path: string, data: unknown, options?: RequestOptions): Promise<T> {
+    return this.request<T>('PATCH', path, data, options);
+  }
+
+  async delete<T>(path: string, options?: RequestOptions): Promise<T> {
+    return this.request<T>('DELETE', path, undefined, options);
+  }
 }
 
 export class APIError extends Error {
