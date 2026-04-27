@@ -6,6 +6,7 @@ import rateLimit from "@fastify/rate-limit";
 import { registerStammdatenModule } from "./modules/stammdaten/index.js";
 import { registerEventsRoutes } from "./modules/events/index.js";
 import { registerBillingModule } from "./modules/billing/index.js";
+import { registerDashboardRoutes } from "./modules/dashboards/index.js";
 
 const isDev = process.env["NODE_ENV"] === "development";
 
@@ -52,6 +53,7 @@ app.get("/health", async () => {
 await registerStammdatenModule(app);
 await registerBillingModule(app);
 await registerEventsRoutes(app);
+await registerDashboardRoutes(app);
 
 // Start server
 const PORT = Number(process.env["PORT"] ?? 3001);
