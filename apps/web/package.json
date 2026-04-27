@@ -10,6 +10,10 @@
     "lint": "biome check src/",
     "type-check": "tsc --noEmit",
     "test": "vitest run --passWithNoTests",
+    "test:ui": "vitest --ui",
+    "test:e2e": "playwright test",
+    "test:e2e:ui": "playwright test --ui",
+    "test:e2e:debug": "playwright test --debug",
     "clean": "rm -rf .next dist tsconfig.tsbuildinfo"
   },
   "dependencies": {
@@ -27,6 +31,9 @@
     "@types/react-dom": "^19.0.0",
     "@types/node": "^22.10.0",
     "typescript": "^5.7.2",
-    "vitest": "^2.1.8"
+    "vitest": "^2.1.8",
+    "@testing-library/react": "^14.0.0",
+    "@testing-library/jest-dom": "^6.1.0",
+    "@playwright/test": "^1.40.0"
   }
 }
