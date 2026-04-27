@@ -3,6 +3,7 @@ import cors from "@fastify/cors";
 import helmet from "@fastify/helmet";
 import jwt from "@fastify/jwt";
 import rateLimit from "@fastify/rate-limit";
+import { registerStammdatenModule } from "./modules/stammdaten/index.js";
 
 const isDev = process.env["NODE_ENV"] === "development";
 
@@ -35,6 +36,9 @@ await app.register(jwt, { secret: jwtSecret });
 app.get("/health", async () => {
   return { status: "ok", version: process.env["npm_package_version"] ?? "0.0.1" };
 });
+
+// Register modules
+await registerStammdatenModule(app);
 
 // Start server
 const PORT = Number(process.env["PORT"] ?? 3001);
