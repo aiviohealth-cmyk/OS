@@ -76,7 +76,7 @@ jobs:
         run: pnpm build --filter=@aivio/db
 
       - name: Run migrations
-        run: pnpm db:migrate
+        run: cd packages/db && pnpm run db:migrate
         env:
           DATABASE_URL: postgresql://aivio:aivio@localhost:5432/aivio_test
 
