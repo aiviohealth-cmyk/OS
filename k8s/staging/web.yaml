@@ -24,7 +24,7 @@ spec:
     spec:
       containers:
         - name: web
-          image: ghcr.io/aivio-health/aivio-web:latest
+          image: ${WEB_IMAGE}
           ports:
             - containerPort: 3000
           env:

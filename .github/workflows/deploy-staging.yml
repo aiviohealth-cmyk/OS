@@ -66,6 +66,15 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
+      - name: Sync k8s manifests to staging
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ env.DEPLOY_HOST }}
+          username: root
+          key: ${{ secrets.STAGING_SSH_KEY }}
+          source: "k8s/"
+          target: "/opt/aivio/"
+
       - name: Deploy to staging server
         uses: appleboy/ssh-action@v1
         with:
@@ -79,26 +88,18 @@ jobs:
             export WEB_IMAGE=${{ env.IMAGE_PREFIX }}/aivio-web:$IMAGE_TAG
             export KUBECONFIG=/etc/rancher/k3s/k3s.yaml
 
-            # Ensure namespace exists
-            kubectl apply -f /opt/aivio/k8s/base/namespace-staging.yaml 2>/dev/null || true
+            # Apply manifests with image substitution (handles first deploy + updates)
+            envsubst < /opt/aivio/k8s/staging/api.yaml | kubectl apply -f -
+            envsubst < /opt/aivio/k8s/staging/web.yaml | kubectl apply -f -
+            kubectl apply -f /opt/aivio/k8s/staging/ingress.yaml
 
-            # Rolling image update
-            kubectl set image deployment/aivio-api api=$API_IMAGE -n aivio-staging
-            kubectl set image deployment/aivio-web web=$WEB_IMAGE -n aivio-staging
+            # Wait for rollout
             kubectl rollout status deployment/aivio-api -n aivio-staging --timeout=5m
             kubectl rollout status deployment/aivio-web -n aivio-staging --timeout=5m
 
             # Run DB migrations
-            kubectl exec -n aivio-staging deployment/aivio-api -- node apps/api/dist/db/migrate.js 2>/dev/null || true
-
-      - name: Sync k8s manifests to staging
-        uses: appleboy/scp-action@v0.1.7
-        with:
-          host: ${{ env.DEPLOY_HOST }}
-          username: root
-          key: ${{ secrets.STAGING_SSH_KEY }}
-          source: "k8s/"
-          target: "/opt/aivio/"
+            kubectl exec -n aivio-staging deployment/aivio-api -- \
+              node apps/api/dist/db/migrate.js 2>/dev/null || true
 
       - name: Post deployment status
         if: always()

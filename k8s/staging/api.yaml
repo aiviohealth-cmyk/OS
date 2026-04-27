@@ -24,7 +24,7 @@ spec:
     spec:
       containers:
         - name: api
-          image: ghcr.io/aivio-health/aivio-api:latest
+          image: ${API_IMAGE}
           ports:
             - containerPort: 3001
           env:

@@ -89,6 +89,15 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
+      - name: Sync k8s manifests to production
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ env.DEPLOY_HOST }}
+          username: root
+          key: ${{ secrets.PROD_SSH_KEY }}
+          source: "k8s/"
+          target: "/opt/aivio/"
+
       - name: Deploy to production server
         uses: appleboy/ssh-action@v1
         with:
@@ -102,26 +111,18 @@ jobs:
             export WEB_IMAGE=${{ env.IMAGE_PREFIX }}/aivio-web:$TAG
             export KUBECONFIG=/etc/rancher/k3s/k3s.yaml
 
-            # Ensure namespace exists
-            kubectl apply -f /opt/aivio/k8s/base/namespace-production.yaml 2>/dev/null || true
+            # Apply manifests with image substitution
+            envsubst < /opt/aivio/k8s/production/api.yaml | kubectl apply -f -
+            envsubst < /opt/aivio/k8s/production/web.yaml | kubectl apply -f -
+            kubectl apply -f /opt/aivio/k8s/production/ingress.yaml
 
-            # Rolling restart (zero-downtime via k8s rolling update)
-            kubectl set image deployment/aivio-api api=$API_IMAGE -n aivio-production
-            kubectl set image deployment/aivio-web web=$WEB_IMAGE -n aivio-production
+            # Wait for rollout
             kubectl rollout status deployment/aivio-api -n aivio-production --timeout=10m
             kubectl rollout status deployment/aivio-web -n aivio-production --timeout=10m
 
             # Run DB migrations (idempotent)
-            kubectl exec -n aivio-production deployment/aivio-api -- node apps/api/dist/db/migrate.js 2>/dev/null || true
-
-      - name: Sync k8s manifests to production
-        uses: appleboy/scp-action@v0.1.7
-        with:
-          host: ${{ env.DEPLOY_HOST }}
-          username: root
-          key: ${{ secrets.PROD_SSH_KEY }}
-          source: "k8s/"
-          target: "/opt/aivio/"
+            kubectl exec -n aivio-production deployment/aivio-api -- \
+              node apps/api/dist/db/migrate.js 2>/dev/null || true
 
       - name: Verify deployment health
         run: |
