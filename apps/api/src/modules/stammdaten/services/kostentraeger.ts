@@ -1,6 +1,6 @@
 import { type TenantId, createTenantDb } from "@packages/db";
 import { kostentraeger } from "@packages/db/schema";
-import { eq, and, like, desc, sql } from "drizzle-orm";
+import { eq, and, desc, sql } from "drizzle-orm";
 import type { KostentraegerCreate, KostentraegerUpdate } from "../../../schemas/stammdaten.js";
 
 export class KostentraegerService {

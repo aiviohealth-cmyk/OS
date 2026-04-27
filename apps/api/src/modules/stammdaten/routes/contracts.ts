@@ -1,6 +1,6 @@
 import type { FastifyRequest, FastifyReply } from "fastify";
 import { ContractsService } from "../services/contracts.js";
-import { ContractCreateSchema, ContractUpdateSchema, ContractLeistungCreateSchema, PaginationSchema } from "../../../schemas/stammdaten.js";
+import { ContractCreateSchema, ContractUpdateSchema } from "../../../schemas/stammdaten.js";
 
 export async function registerContractRoutes(fastify: any) {
   // GET /api/v1/contracts - List contracts

@@ -1,6 +1,9 @@
 import type { FastifyRequest, FastifyReply } from "fastify";
 import { KostentraegerService } from "../services/kostentraeger.js";
-import { KostentraegerCreateSchema, KostentraegerUpdateSchema, PaginationSchema } from "../../../schemas/stammdaten.js";
+import {
+  KostentraegerCreateSchema,
+  KostentraegerUpdateSchema,
+} from "../../../schemas/stammdaten.js";
 
 export async function registerKostentraegerRoutes(fastify: any) {
   // GET /api/v1/kostentraeger - List Kostenträger

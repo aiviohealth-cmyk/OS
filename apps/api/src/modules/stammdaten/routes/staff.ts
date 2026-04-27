@@ -1,6 +1,6 @@
 import type { FastifyRequest, FastifyReply } from "fastify";
 import { StaffService } from "../services/staff.js";
-import { StaffCreateSchema, StaffUpdateSchema, PaginationSchema } from "../../../schemas/stammdaten.js";
+import { StaffCreateSchema, StaffUpdateSchema } from "../../../schemas/stammdaten.js";
 
 export async function registerStaffRoutes(fastify: any) {
   // GET /api/v1/staff - List staff

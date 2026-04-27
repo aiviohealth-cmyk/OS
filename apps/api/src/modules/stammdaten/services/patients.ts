@@ -1,6 +1,6 @@
 import { type TenantId, createTenantDb } from "@packages/db";
-import { patients, kostentraeger } from "@packages/db/schema";
-import { eq, and, like, desc, sql } from "drizzle-orm";
+import { patients } from "@packages/db/schema";
+import { eq, and, desc, sql } from "drizzle-orm";
 import type { PatientCreate, PatientUpdate } from "../../../schemas/stammdaten.js";
 
 export class PatientsService {
