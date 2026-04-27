@@ -14,12 +14,7 @@ export const PatientStatusEnum = z.enum(["active", "inactive", "deceased"]);
 
 export const SgbTypeEnum = z.enum(["XI", "V", "privat"]);
 
-export const EmploymentTypeEnum = z.enum([
-  "vollzeit",
-  "teilzeit",
-  "minijob",
-  "freelance",
-]);
+export const EmploymentTypeEnum = z.enum(["vollzeit", "teilzeit", "minijob", "freelance"]);
 
 export const StaffStatusEnum = z.enum(["active", "inactive", "on_leave"]);
 

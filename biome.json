@@ -3,6 +3,9 @@
   "organizeImports": {
     "enabled": false
   },
+  "files": {
+    "ignore": ["**/openapi.ts"]
+  },
   "formatter": {
     "enabled": true,
     "indentStyle": "space",
@@ -22,6 +25,9 @@
       "recommended": true,
       "complexity": {
         "useLiteralKeys": "off"
+      },
+      "suspicious": {
+        "noExplicitAny": "off"
       }
     }
   }
