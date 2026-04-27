@@ -4,6 +4,9 @@ import {
   KostentraegerCreateSchema,
   KostentraegerUpdateSchema,
 } from "../../../schemas/stammdaten.js";
+import { EventsService, EventTypes } from "../../events/index.js";
+
+const eventsSvc = new EventsService();
 
 export async function registerKostentraegerRoutes(fastify: any) {
   // GET /api/v1/kostentraeger - List Kostenträger
@@ -75,6 +78,16 @@ export async function registerKostentraegerRoutes(fastify: any) {
 
         const service = new KostentraegerService(tenantId);
         const kostentraeger = await service.create(data);
+
+        eventsSvc
+          .track({
+            eventType: EventTypes.STAMMDATEN_KOSTENTRAEGER_CREATED,
+            tenantId,
+            userId: (request.user as any).sub,
+            source: "server",
+            properties: { kostentraegerId: kostentraeger?.id },
+          })
+          .catch(() => {});
 
         return reply.code(201).send({
           data: kostentraeger,

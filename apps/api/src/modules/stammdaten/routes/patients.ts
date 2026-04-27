@@ -6,6 +6,9 @@ import {
   PaginationSchema,
   PatientFilterSchema,
 } from "../../../schemas/stammdaten.js";
+import { EventsService, EventTypes } from "../../events/index.js";
+
+const eventsSvc = new EventsService();
 
 export async function registerPatientRoutes(fastify: any) {
   // GET /api/v1/patients - List patients
@@ -79,6 +82,17 @@ export async function registerPatientRoutes(fastify: any) {
 
         const service = new PatientsService(tenantId);
         const patient = await service.create(data);
+
+        // Fire-and-forget: never block the response on event tracking
+        eventsSvc
+          .track({
+            eventType: EventTypes.STAMMDATEN_PATIENT_CREATED,
+            tenantId,
+            userId: (request.user as any).sub,
+            source: "server",
+            properties: { patientId: patient?.id },
+          })
+          .catch(() => {});
 
         return reply.code(201).send({
           data: patient,
@@ -180,6 +194,16 @@ export async function registerPatientRoutes(fastify: any) {
           });
         }
 
+        eventsSvc
+          .track({
+            eventType: EventTypes.STAMMDATEN_PATIENT_UPDATED,
+            tenantId,
+            userId: (request.user as any).sub,
+            source: "server",
+            properties: { patientId: id },
+          })
+          .catch(() => {});
+
         return reply.code(200).send({
           data: patient,
         });
@@ -223,6 +247,16 @@ export async function registerPatientRoutes(fastify: any) {
 
         const service = new PatientsService(tenantId);
         await service.softDelete(id);
+
+        eventsSvc
+          .track({
+            eventType: EventTypes.STAMMDATEN_PATIENT_DELETED,
+            tenantId,
+            userId: (request.user as any).sub,
+            source: "server",
+            properties: { patientId: id },
+          })
+          .catch(() => {});
 
         return reply.code(204).send();
       } catch (error) {

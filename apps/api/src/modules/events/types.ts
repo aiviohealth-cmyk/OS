@@ -1,0 +1,55 @@
+// Activation Tracking Event Types
+// Source of truth for all event type strings — matches the CMO activation spec.
+// Add new event types here; never use bare string literals in application code.
+
+export const EventTypes = {
+  // --- Onboarding Funnel ---
+  USER_SIGNUP_STARTED: "user.signup.started",
+  USER_SIGNUP_COMPLETED: "user.signup.completed",
+  TRIAL_ACTIVATED: "trial.activated",
+  TRIAL_EMAIL_VERIFIED: "trial.email_verified",
+  ONBOARDING_WIZARD_STARTED: "onboarding.wizard_started",
+  ONBOARDING_PATIENT_DATA_IMPORTED: "onboarding.patient_data_imported",
+  ONBOARDING_USERS_INVITED: "onboarding.users_invited",
+  ONBOARDING_WIZARD_COMPLETED: "onboarding.wizard_completed",
+
+  // --- Aha-Moment Events (commitment signals) ---
+  FEATURE_TOUR_CREATED: "feature.tour_created",
+  FEATURE_VISIT_CHECKIN: "feature.visit_checkin",
+  FEATURE_BILLING_PREPARED: "feature.billing_prepared",
+  FEATURE_BILLING_SUBMITTED: "feature.billing_submitted", // ACTIVATION MILESTONE
+
+  // --- Adoption Depth ---
+  FEATURE_LEISTUNGSKOMPLEX_CONFIGURED: "feature.leistungskomplex_configured",
+  FEATURE_KOSTENTRAEGER_SETUP: "feature.kostentraeger_setup",
+  API_INTEGRATION_CONNECTED: "api.integration_connected",
+  FEATURE_NPS_RESPONSE_SUBMITTED: "feature.nps_response_submitted",
+
+  // --- Churn / Risk ---
+  TRIAL_ABANDONED: "trial.abandoned",
+  USER_CHURNED: "user.churned",
+  USER_SUPPORT_TICKET_OPENED: "user.support_ticket_opened",
+  FEATURE_ERROR_ENCOUNTERED: "feature.error_encountered",
+
+  // --- Stammdaten (server-side) ---
+  STAMMDATEN_PATIENT_CREATED: "stammdaten.patient.created",
+  STAMMDATEN_PATIENT_UPDATED: "stammdaten.patient.updated",
+  STAMMDATEN_PATIENT_DELETED: "stammdaten.patient.deleted",
+  STAMMDATEN_STAFF_CREATED: "stammdaten.staff.created",
+  STAMMDATEN_STAFF_UPDATED: "stammdaten.staff.updated",
+  STAMMDATEN_CONTRACT_CREATED: "stammdaten.contract.created",
+  STAMMDATEN_KOSTENTRAEGER_CREATED: "stammdaten.kostentraeger.created",
+} as const;
+
+export type EventType = (typeof EventTypes)[keyof typeof EventTypes];
+
+export interface TrackingEventPayload {
+  eventType: EventType | string;
+  tenantId?: string;
+  userId?: string;
+  sessionId?: string;
+  properties?: Record<string, unknown>;
+  occurredAt?: string; // ISO 8601 — if omitted, server stamps now()
+  source?: "web" | "mobile" | "api" | "server";
+  schemaVersion?: string;
+}

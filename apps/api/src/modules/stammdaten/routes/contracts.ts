@@ -1,6 +1,9 @@
 import type { FastifyRequest, FastifyReply } from "fastify";
 import { ContractsService } from "../services/contracts.js";
 import { ContractCreateSchema, ContractUpdateSchema } from "../../../schemas/stammdaten.js";
+import { EventsService, EventTypes } from "../../events/index.js";
+
+const eventsSvc = new EventsService();
 
 export async function registerContractRoutes(fastify: any) {
   // GET /api/v1/contracts - List contracts
@@ -66,6 +69,16 @@ export async function registerContractRoutes(fastify: any) {
 
         const service = new ContractsService(tenantId);
         const contract = await service.create(data);
+
+        eventsSvc
+          .track({
+            eventType: EventTypes.STAMMDATEN_CONTRACT_CREATED,
+            tenantId,
+            userId: (request.user as any).sub,
+            source: "server",
+            properties: { contractId: contract?.id, sgbType: data.sgbType },
+          })
+          .catch(() => {});
 
         return reply.code(201).send({
           data: contract,
