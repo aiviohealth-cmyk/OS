@@ -5,6 +5,7 @@ import jwt from "@fastify/jwt";
 import rateLimit from "@fastify/rate-limit";
 import { registerStammdatenModule } from "./modules/stammdaten/index.js";
 import { registerEventsRoutes } from "./modules/events/index.js";
+import { registerBillingModule } from "./modules/billing/index.js";
 
 const isDev = process.env["NODE_ENV"] === "development";
 
@@ -49,6 +50,7 @@ app.get("/health", async () => {
 
 // Register modules
 await registerStammdatenModule(app);
+await registerBillingModule(app);
 await registerEventsRoutes(app);
 
 // Start server
