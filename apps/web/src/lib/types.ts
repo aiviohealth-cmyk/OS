@@ -93,6 +93,47 @@ export interface ApiError {
   details?: unknown;
 }
 
+// ===== TOUR-MODUL TYPES =====
+
+// Tour (daily tour for a nurse)
+export interface Tour extends BaseEntity {
+  nurseId: string;
+  date: Date;
+  status: 'draft' | 'scheduled' | 'in_progress' | 'completed';
+  notes?: string;
+}
+
+// Visit (single patient visit within a tour)
+export interface Visit extends BaseEntity {
+  tourId: string;
+  patientId: string;
+  position: number;
+  plannedStart?: string;
+  plannedDurationMin?: number;
+  actualStart?: string;
+  actualEnd?: string;
+  status: 'pending' | 'active' | 'completed';
+}
+
+// Leistung (care service at a visit)
+export interface VisitLeistung extends BaseEntity {
+  visitId: string;
+  leistungskomplexId: string;
+  quantity: number;
+  performedAt?: Date;
+}
+
+// Check event (check-in / check-out)
+export interface CheckEvent extends BaseEntity {
+  visitId: string;
+  type: 'check_in' | 'check_out';
+  timestamp: Date;
+  gpsLat?: number;
+  gpsLng?: number;
+  deviceId?: string;
+  syncedAt?: Date;
+}
+
 // Sync state
 export interface SyncState {
   isOnline: boolean;
