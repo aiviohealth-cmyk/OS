@@ -106,7 +106,7 @@ jobs:
 
             # Run DB migrations
             kubectl exec -n aivio-staging deployment/aivio-api -- \
-              node apps/api/dist/db/migrate.js 2>/dev/null || true
+              node packages/db/dist/migrate.js 2>/dev/null || true
 
       - name: Post deployment status
         if: always()

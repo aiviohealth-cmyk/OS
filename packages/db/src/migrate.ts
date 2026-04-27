@@ -11,7 +11,7 @@ const client = postgres(connectionString, { max: 1 });
 const db = drizzle(client);
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const migrationsFolder = path.resolve(__dirname, "../../packages/db/migrations");
+const migrationsFolder = path.resolve(__dirname, "../migrations");
 
 console.log("Running migrations from:", migrationsFolder);
 await migrate(db, { migrationsFolder });

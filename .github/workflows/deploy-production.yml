@@ -129,7 +129,7 @@ jobs:
 
             # Run DB migrations (idempotent)
             kubectl exec -n aivio-production deployment/aivio-api -- \
-              node apps/api/dist/db/migrate.js 2>/dev/null || true
+              node packages/db/dist/migrate.js 2>/dev/null || true
 
       - name: Verify deployment health
         run: |

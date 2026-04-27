@@ -33,7 +33,7 @@ RUN pnpm install --frozen-lockfile --prod
 
 COPY --from=builder /app/apps/api/dist ./apps/api/dist
 COPY --from=builder /app/packages/db/dist ./packages/db/dist
-COPY --from=builder /app/packages/db/migrations ./packages/db/migrations
+COPY packages/db/migrations ./packages/db/migrations
 
 EXPOSE 3001
 CMD ["node", "apps/api/dist/index.js"]
