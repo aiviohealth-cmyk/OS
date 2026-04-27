@@ -1,4 +1,4 @@
-import Fastify from "fastify";
+import Fastify, { type FastifyRequest, type FastifyReply } from "fastify";
 import cors from "@fastify/cors";
 import helmet from "@fastify/helmet";
 import jwt from "@fastify/jwt";
@@ -31,6 +31,15 @@ await app.register(rateLimit, {
 const jwtSecret = process.env["JWT_SECRET"];
 if (!jwtSecret) throw new Error("JWT_SECRET is required");
 await app.register(jwt, { secret: jwtSecret });
+
+// JWT authenticate decorator — used by all protected route handlers via onRequest
+app.decorate("authenticate", async (request: FastifyRequest, reply: FastifyReply) => {
+  try {
+    await request.jwtVerify();
+  } catch (err) {
+    reply.send(err);
+  }
+});
 
 // Health check
 app.get("/health", async () => {
