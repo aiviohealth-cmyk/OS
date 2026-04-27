@@ -1,0 +1,60 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: aivio-web
+  namespace: aivio-production
+  labels:
+    app: aivio-web
+    environment: production
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: aivio-web
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  template:
+    metadata:
+      labels:
+        app: aivio-web
+        environment: production
+    spec:
+      containers:
+        - name: web
+          image: ghcr.io/aivio-health/aivio-web:latest
+          ports:
+            - containerPort: 3000
+          env:
+            - name: NODE_ENV
+              value: production
+            - name: NEXT_PUBLIC_API_URL
+              value: https://api.aivio.health
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 3000
+            initialDelaySeconds: 15
+            periodSeconds: 5
+          resources:
+            requests:
+              cpu: 200m
+              memory: 256Mi
+            limits:
+              cpu: 1000m
+              memory: 1Gi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: aivio-web
+  namespace: aivio-production
+spec:
+  selector:
+    app: aivio-web
+  ports:
+    - port: 3000
+      targetPort: 3000
+  type: ClusterIP
