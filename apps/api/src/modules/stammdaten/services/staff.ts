@@ -1,5 +1,4 @@
-import { type TenantId, createTenantDb } from "@packages/db";
-import { staff } from "@packages/db/schema";
+import { type TenantId, createTenantDb, staff } from "@aivio/db";
 import { eq, and, desc, sql } from "drizzle-orm";
 import type { StaffCreate, StaffUpdate } from "../../../schemas/stammdaten.js";
 

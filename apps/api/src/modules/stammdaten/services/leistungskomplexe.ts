@@ -1,5 +1,4 @@
-import { db } from "@packages/db";
-import { leistungskomplexe } from "@packages/db/schema";
+import { db, leistungskomplexe } from "@aivio/db";
 import { eq, and, desc, sql } from "drizzle-orm";
 
 export class LeistungskomplexeService {
