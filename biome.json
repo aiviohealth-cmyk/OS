@@ -28,6 +28,10 @@
       },
       "suspicious": {
         "noExplicitAny": "off"
+      },
+      "style": {
+        "noNonNullAssertion": "off",
+        "noInferrableTypes": "off"
       }
     }
   }

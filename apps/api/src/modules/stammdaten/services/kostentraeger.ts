@@ -40,10 +40,7 @@ export class KostentraegerService {
     const db = await createTenantDb(this.tenantId);
 
     return db.query.kostentraeger.findFirst({
-      where: and(
-        eq(kostentraeger.ikNummer, ikNummer),
-        eq(kostentraeger.tenantId, this.tenantId)
-      ),
+      where: and(eq(kostentraeger.ikNummer, ikNummer), eq(kostentraeger.tenantId, this.tenantId)),
     });
   }
 

@@ -12,28 +12,31 @@ export class PatientsService {
   async create(data: PatientCreate) {
     const db = await createTenantDb(this.tenantId);
 
-    const result = await db.insert(patients).values({
-      tenantId: this.tenantId,
-      firstName: data.firstName,
-      lastName: data.lastName,
-      dateOfBirth: data.dateOfBirth,
-      gender: data.gender,
-      pflegeGrad: data.pflegeGrad,
-      pflegeGradSince: data.pflegeGradSince,
-      kostentraegerId: data.kostentraegerId,
-      versichertenNummer: data.versichertenNummer,
-      street: data.street,
-      houseNumber: data.houseNumber,
-      postalCode: data.postalCode,
-      city: data.city,
-      phone: data.phone,
-      email: data.email,
-      emergencyContact: data.emergencyContact as any,
-      notes: data.notes,
-      lat: data.lat,
-      lng: data.lng,
-      consentGivenAt: data.consentGivenAt ? new Date(data.consentGivenAt) : null,
-    } as any).returning();
+    const result = await db
+      .insert(patients)
+      .values({
+        tenantId: this.tenantId,
+        firstName: data.firstName,
+        lastName: data.lastName,
+        dateOfBirth: data.dateOfBirth,
+        gender: data.gender,
+        pflegeGrad: data.pflegeGrad,
+        pflegeGradSince: data.pflegeGradSince,
+        kostentraegerId: data.kostentraegerId,
+        versichertenNummer: data.versichertenNummer,
+        street: data.street,
+        houseNumber: data.houseNumber,
+        postalCode: data.postalCode,
+        city: data.city,
+        phone: data.phone,
+        email: data.email,
+        emergencyContact: data.emergencyContact as any,
+        notes: data.notes,
+        lat: data.lat,
+        lng: data.lng,
+        consentGivenAt: data.consentGivenAt ? new Date(data.consentGivenAt) : null,
+      } as any)
+      .returning();
 
     return result[0];
   }
@@ -119,7 +122,8 @@ export class PatientsService {
     if (data.pflegeGrad) updateData.pflegeGrad = data.pflegeGrad;
     if (data.pflegeGradSince) updateData.pflegeGradSince = data.pflegeGradSince;
     if (data.kostentraegerId) updateData.kostentraegerId = data.kostentraegerId;
-    if (data.versichertenNummer !== undefined) updateData.versichertenNummer = data.versichertenNummer;
+    if (data.versichertenNummer !== undefined)
+      updateData.versichertenNummer = data.versichertenNummer;
     if (data.street) updateData.street = data.street;
     if (data.houseNumber) updateData.houseNumber = data.houseNumber;
     if (data.postalCode) updateData.postalCode = data.postalCode;
@@ -130,7 +134,8 @@ export class PatientsService {
     if (data.notes !== undefined) updateData.notes = data.notes;
     if (data.lat !== undefined) updateData.lat = data.lat;
     if (data.lng !== undefined) updateData.lng = data.lng;
-    if (data.consentGivenAt !== undefined) updateData.consentGivenAt = data.consentGivenAt ? new Date(data.consentGivenAt) : null;
+    if (data.consentGivenAt !== undefined)
+      updateData.consentGivenAt = data.consentGivenAt ? new Date(data.consentGivenAt) : null;
 
     const result = await db
       .update(patients)
