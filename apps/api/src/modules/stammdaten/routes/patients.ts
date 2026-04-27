@@ -1,6 +1,11 @@
 import type { FastifyRequest, FastifyReply } from "fastify";
 import { PatientsService } from "../services/patients.js";
-import { PatientCreateSchema, PatientUpdateSchema, PaginationSchema, PatientFilterSchema } from "../../../schemas/stammdaten.js";
+import {
+  PatientCreateSchema,
+  PatientUpdateSchema,
+  PaginationSchema,
+  PatientFilterSchema,
+} from "../../../schemas/stammdaten.js";
 
 export async function registerPatientRoutes(fastify: any) {
   // GET /api/v1/patients - List patients

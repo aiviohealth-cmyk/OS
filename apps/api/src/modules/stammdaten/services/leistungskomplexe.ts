@@ -61,7 +61,10 @@ export class LeistungskomplexeService {
 
   async findByLkNumber(lkNumber: string, bundesland: string = "NRW") {
     return db.query.leistungskomplexe.findFirst({
-      where: and(eq(leistungskomplexe.lkNumber, lkNumber), eq(leistungskomplexe.bundesland, bundesland)),
+      where: and(
+        eq(leistungskomplexe.lkNumber, lkNumber),
+        eq(leistungskomplexe.bundesland, bundesland)
+      ),
     });
   }
 

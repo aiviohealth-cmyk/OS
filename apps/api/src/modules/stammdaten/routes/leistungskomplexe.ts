@@ -163,7 +163,7 @@ export async function registerLeistungskomplexeRoutes(fastify: any) {
         return reply.code(400).send({
           error: {
             code: "GET_ERROR",
-            message: error instanceof Error ? error.message : "Failed to get supported Bundesländer",
+            message: error instanceof Error ? error.message : "Failed to list Bundesländer",
           },
         });
       }
