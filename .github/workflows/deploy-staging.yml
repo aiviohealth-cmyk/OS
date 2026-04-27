@@ -5,6 +5,10 @@ on:
     branches: [develop]
   workflow_dispatch:
 
+permissions:
+  contents: read
+  packages: write
+
 env:
   REGISTRY: ghcr.io
   IMAGE_PREFIX: ghcr.io/aivio-health
