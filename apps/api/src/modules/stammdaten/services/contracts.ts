@@ -1,5 +1,5 @@
 import { type TenantId, createTenantDb, contracts, contractLeistungen } from "@aivio/db";
-import { eq, and, desc, sql } from "drizzle-orm";
+import { eq, and, desc, sql } from "@aivio/db";
 import type { ContractCreate, ContractUpdate } from "../../../schemas/stammdaten.js";
 
 export class ContractsService {
@@ -110,7 +110,6 @@ export class ContractsService {
     if (data.sgbType) updateData.sgbType = data.sgbType;
     if (data.endDate !== undefined) updateData.endDate = data.endDate;
     if (data.documentUrl !== undefined) updateData.documentUrl = data.documentUrl;
-    if (data.status !== undefined) updateData.status = data.status;
 
     const result = await db
       .update(contracts)

@@ -1,5 +1,5 @@
 import { db, leistungskomplexe } from "@aivio/db";
-import { eq, and, desc, sql } from "drizzle-orm";
+import { eq, and, desc, sql } from "@aivio/db";
 
 export class LeistungskomplexeService {
   // Leistungskomplexe is a non-tenant catalog of NRW billing codes

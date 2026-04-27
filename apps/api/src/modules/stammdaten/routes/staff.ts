@@ -4,7 +4,7 @@ import { StaffCreateSchema, StaffUpdateSchema } from "../../../schemas/stammdate
 
 export async function registerStaffRoutes(fastify: any) {
   // GET /api/v1/staff - List staff
-  fastify.get<{ Querystring: any }>(
+  fastify.get(
     "/api/v1/staff",
     {
       onRequest: [fastify.authenticate],
@@ -55,7 +55,7 @@ export async function registerStaffRoutes(fastify: any) {
   );
 
   // POST /api/v1/staff - Create staff
-  fastify.post<{ Body: any }>(
+  fastify.post(
     "/api/v1/staff",
     {
       onRequest: [fastify.authenticate],
@@ -96,7 +96,7 @@ export async function registerStaffRoutes(fastify: any) {
   );
 
   // GET /api/v1/staff/:id - Get staff by ID
-  fastify.get<{ Params: { id: string } }>(
+  fastify.get(
     "/api/v1/staff/:id",
     {
       onRequest: [fastify.authenticate],
@@ -141,7 +141,7 @@ export async function registerStaffRoutes(fastify: any) {
   );
 
   // PATCH /api/v1/staff/:id - Update staff
-  fastify.patch<{ Params: { id: string }; Body: any }>(
+  fastify.patch(
     "/api/v1/staff/:id",
     {
       onRequest: [fastify.authenticate],
@@ -196,7 +196,7 @@ export async function registerStaffRoutes(fastify: any) {
   );
 
   // PUT /api/v1/staff/:id/availability - Update availability
-  fastify.put<{ Params: { id: string }; Body: any }>(
+  fastify.put(
     "/api/v1/staff/:id/availability",
     {
       onRequest: [fastify.authenticate],
@@ -252,7 +252,7 @@ export async function registerStaffRoutes(fastify: any) {
   );
 
   // DELETE /api/v1/staff/:id - Soft delete staff
-  fastify.delete<{ Params: { id: string } }>(
+  fastify.delete(
     "/api/v1/staff/:id",
     {
       onRequest: [fastify.authenticate],

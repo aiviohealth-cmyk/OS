@@ -7,7 +7,7 @@ import {
 
 export async function registerKostentraegerRoutes(fastify: any) {
   // GET /api/v1/kostentraeger - List Kostenträger
-  fastify.get<{ Querystring: any }>(
+  fastify.get(
     "/api/v1/kostentraeger",
     {
       onRequest: [fastify.authenticate],
@@ -58,7 +58,7 @@ export async function registerKostentraegerRoutes(fastify: any) {
   );
 
   // POST /api/v1/kostentraeger - Create Kostenträger
-  fastify.post<{ Body: any }>(
+  fastify.post(
     "/api/v1/kostentraeger",
     {
       onRequest: [fastify.authenticate],
@@ -99,7 +99,7 @@ export async function registerKostentraegerRoutes(fastify: any) {
   );
 
   // GET /api/v1/kostentraeger/:id - Get Kostenträger by ID
-  fastify.get<{ Params: { id: string } }>(
+  fastify.get(
     "/api/v1/kostentraeger/:id",
     {
       onRequest: [fastify.authenticate],
@@ -144,7 +144,7 @@ export async function registerKostentraegerRoutes(fastify: any) {
   );
 
   // GET /api/v1/kostentraeger/by-ik/:ikNummer - Get Kostenträger by IK-Nummer
-  fastify.get<{ Params: { ikNummer: string } }>(
+  fastify.get(
     "/api/v1/kostentraeger/by-ik/:ikNummer",
     {
       onRequest: [fastify.authenticate],
@@ -189,7 +189,7 @@ export async function registerKostentraegerRoutes(fastify: any) {
   );
 
   // PATCH /api/v1/kostentraeger/:id - Update Kostenträger
-  fastify.patch<{ Params: { id: string }; Body: any }>(
+  fastify.patch(
     "/api/v1/kostentraeger/:id",
     {
       onRequest: [fastify.authenticate],
@@ -244,7 +244,7 @@ export async function registerKostentraegerRoutes(fastify: any) {
   );
 
   // PATCH /api/v1/kostentraeger/:id/active - Toggle active status
-  fastify.patch<{ Params: { id: string }; Body: any }>(
+  fastify.patch(
     "/api/v1/kostentraeger/:id/active",
     {
       onRequest: [fastify.authenticate],

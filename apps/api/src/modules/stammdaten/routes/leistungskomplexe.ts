@@ -3,7 +3,7 @@ import { LeistungskomplexeService } from "../services/leistungskomplexe.js";
 
 export async function registerLeistungskomplexeRoutes(fastify: any) {
   // GET /api/v1/leistungskomplexe - List Leistungskomplexe for a Bundesland
-  fastify.get<{ Querystring: any }>(
+  fastify.get(
     "/api/v1/leistungskomplexe",
     {
       onRequest: [fastify.authenticate],
@@ -53,7 +53,7 @@ export async function registerLeistungskomplexeRoutes(fastify: any) {
   );
 
   // GET /api/v1/leistungskomplexe/:id - Get Leistungskomplex by ID
-  fastify.get<{ Params: { id: string } }>(
+  fastify.get(
     "/api/v1/leistungskomplexe/:id",
     {
       onRequest: [fastify.authenticate],
@@ -97,7 +97,7 @@ export async function registerLeistungskomplexeRoutes(fastify: any) {
   );
 
   // GET /api/v1/leistungskomplexe/bundesland/:bundesland/catalog - Get full catalog for Bundesland
-  fastify.get<{ Params: { bundesland: string }; Querystring: any }>(
+  fastify.get(
     "/api/v1/leistungskomplexe/bundesland/:bundesland/catalog",
     {
       onRequest: [fastify.authenticate],
@@ -171,7 +171,7 @@ export async function registerLeistungskomplexeRoutes(fastify: any) {
   );
 
   // GET /api/v1/leistungskomplexe/:lkNumber/nrw - Get Leistungskomplex by number (NRW-specific shortcut)
-  fastify.get<{ Params: { lkNumber: string } }>(
+  fastify.get(
     "/api/v1/leistungskomplexe/:lkNumber/nrw",
     {
       onRequest: [fastify.authenticate],

@@ -9,7 +9,7 @@ import {
 
 export async function registerPatientRoutes(fastify: any) {
   // GET /api/v1/patients - List patients
-  fastify.get<{ Querystring: any }>(
+  fastify.get(
     "/api/v1/patients",
     {
       onRequest: [fastify.authenticate],
@@ -62,7 +62,7 @@ export async function registerPatientRoutes(fastify: any) {
   );
 
   // POST /api/v1/patients - Create patient
-  fastify.post<{ Body: any }>(
+  fastify.post(
     "/api/v1/patients",
     {
       onRequest: [fastify.authenticate],
@@ -103,7 +103,7 @@ export async function registerPatientRoutes(fastify: any) {
   );
 
   // GET /api/v1/patients/:id - Get patient by ID
-  fastify.get<{ Params: { id: string } }>(
+  fastify.get(
     "/api/v1/patients/:id",
     {
       onRequest: [fastify.authenticate],
@@ -148,7 +148,7 @@ export async function registerPatientRoutes(fastify: any) {
   );
 
   // PATCH /api/v1/patients/:id - Update patient
-  fastify.patch<{ Params: { id: string }; Body: any }>(
+  fastify.patch(
     "/api/v1/patients/:id",
     {
       onRequest: [fastify.authenticate],
@@ -203,7 +203,7 @@ export async function registerPatientRoutes(fastify: any) {
   );
 
   // DELETE /api/v1/patients/:id - Soft delete patient
-  fastify.delete<{ Params: { id: string } }>(
+  fastify.delete(
     "/api/v1/patients/:id",
     {
       onRequest: [fastify.authenticate],

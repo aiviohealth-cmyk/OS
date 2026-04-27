@@ -1,5 +1,5 @@
 import { type TenantId, createTenantDb, kostentraeger } from "@aivio/db";
-import { eq, and, desc, sql } from "drizzle-orm";
+import { eq, and, desc, sql } from "@aivio/db";
 import type { KostentraegerCreate, KostentraegerUpdate } from "../../../schemas/stammdaten.js";
 
 export class KostentraegerService {

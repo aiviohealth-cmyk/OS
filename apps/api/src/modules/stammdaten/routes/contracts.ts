@@ -4,7 +4,7 @@ import { ContractCreateSchema, ContractUpdateSchema } from "../../../schemas/sta
 
 export async function registerContractRoutes(fastify: any) {
   // GET /api/v1/contracts - List contracts
-  fastify.get<{ Querystring: any }>(
+  fastify.get(
     "/api/v1/contracts",
     {
       onRequest: [fastify.authenticate],
@@ -49,7 +49,7 @@ export async function registerContractRoutes(fastify: any) {
   );
 
   // POST /api/v1/contracts - Create contract
-  fastify.post<{ Body: any }>(
+  fastify.post(
     "/api/v1/contracts",
     {
       onRequest: [fastify.authenticate],
@@ -90,7 +90,7 @@ export async function registerContractRoutes(fastify: any) {
   );
 
   // GET /api/v1/contracts/:id - Get contract by ID
-  fastify.get<{ Params: { id: string } }>(
+  fastify.get(
     "/api/v1/contracts/:id",
     {
       onRequest: [fastify.authenticate],
@@ -140,7 +140,7 @@ export async function registerContractRoutes(fastify: any) {
   );
 
   // PATCH /api/v1/contracts/:id - Update contract
-  fastify.patch<{ Params: { id: string }; Body: any }>(
+  fastify.patch(
     "/api/v1/contracts/:id",
     {
       onRequest: [fastify.authenticate],
@@ -195,7 +195,7 @@ export async function registerContractRoutes(fastify: any) {
   );
 
   // POST /api/v1/contracts/:id/leistungen - Add Leistungskomplex to contract
-  fastify.post<{ Params: { id: string }; Body: any }>(
+  fastify.post(
     "/api/v1/contracts/:id/leistungen",
     {
       onRequest: [fastify.authenticate],
@@ -242,7 +242,7 @@ export async function registerContractRoutes(fastify: any) {
   );
 
   // DELETE /api/v1/contracts/:id/leistungen/:lkId - Remove Leistungskomplex from contract
-  fastify.delete<{ Params: { id: string; lkId: string } }>(
+  fastify.delete(
     "/api/v1/contracts/:id/leistungen/:lkId",
     {
       onRequest: [fastify.authenticate],
@@ -279,7 +279,7 @@ export async function registerContractRoutes(fastify: any) {
   );
 
   // GET /api/v1/patients/:patientId/contracts - Get contracts for a patient
-  fastify.get<{ Params: { patientId: string }; Querystring: any }>(
+  fastify.get(
     "/api/v1/patients/:patientId/contracts",
     {
       onRequest: [fastify.authenticate],

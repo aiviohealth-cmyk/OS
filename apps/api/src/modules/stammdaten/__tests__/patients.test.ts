@@ -1,6 +1,5 @@
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
-import { eq } from "drizzle-orm";
-import { db, asTenantId, tenants, kostentraeger } from "@aivio/db";
+import { db, asTenantId, tenants, kostentraeger, eq } from "@aivio/db";
 import type { TenantId } from "@aivio/db";
 import { PatientsService } from "../services/patients.js";
 import type { PatientCreate } from "../../../schemas/stammdaten.js";
@@ -56,9 +55,9 @@ describe("PatientsService", () => {
       const result = await service.create(patientData);
 
       expect(result).toBeDefined();
-      expect(result.firstName).toBe("Test");
-      expect(result.lastName).toBe("Patient");
-      expect(result.tenantId).toBe(TENANT_ID);
+      expect(result!.firstName).toBe("Test");
+      expect(result!.lastName).toBe("Patient");
+      expect(result!.tenantId).toBe(TENANT_ID);
     });
   });
 
@@ -77,10 +76,10 @@ describe("PatientsService", () => {
       };
 
       const created = await service.create(patientData);
-      const found = await service.findById(created.id);
+      const found = await service.findById(created!.id);
 
       expect(found).toBeDefined();
-      expect(found?.id).toBe(created.id);
+      expect(found?.id).toBe(created!.id);
       expect(found?.firstName).toBe("FindMe");
     });
 
@@ -152,7 +151,7 @@ describe("PatientsService", () => {
         city: "Test City",
       });
 
-      const updated = await service.update(created.id, {
+      const updated = await service.update(created!.id, {
         lastName: "After",
         street: "New Street",
       });
@@ -177,10 +176,10 @@ describe("PatientsService", () => {
         city: "Test City",
       });
 
-      await service.softDelete(created.id);
+      await service.softDelete(created!.id);
 
       const list = await service.list(1, 10);
-      const found = list.data.find((p) => p.id === created.id);
+      const found = list.data.find((p) => p.id === created!.id);
       expect(found).toBeUndefined();
     });
   });
