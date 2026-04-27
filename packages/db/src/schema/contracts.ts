@@ -9,11 +9,7 @@ export const sgbTypeEnum = pgEnum("sgb_type", [
   "privat", // Private Versicherung
 ]);
 
-export const contractStatusEnum = pgEnum("contract_status", [
-  "active",
-  "suspended",
-  "terminated",
-]);
+export const contractStatusEnum = pgEnum("contract_status", ["active", "suspended", "terminated"]);
 
 // Contracts / Pflegeverträge (Patient ↔ Leistungskomplexe)
 export const contracts = pgTable("contracts", {

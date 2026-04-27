@@ -9,7 +9,7 @@ import {
   unique,
 } from "drizzle-orm/pg-core";
 
-export const sgbTypeEnum = pgEnum("sgb_type_lk", [
+export const sgbTypeLkEnum = pgEnum("sgb_type_lk", [
   "XI", // Pflegeversicherung
   "V", // Krankenversicherung
 ]);
@@ -24,7 +24,7 @@ export const leistungskomplexe = pgTable(
     lkNumber: varchar("lk_number", { length: 10 }).notNull(), // e.g., "01a", "02", "04"
     name: varchar("name", { length: 255 }).notNull(),
     description: text("description"),
-    sgbType: sgbTypeEnum("sgb_type_lk").notNull(),
+    sgbType: sgbTypeLkEnum("sgb_type_lk").notNull(),
     // Pricing in cents (for consistency with Datev DTA format)
     basePriceCents: integer("base_price_cents").notNull(),
     // Time allocation in minutes

@@ -3,11 +3,7 @@ import { tenants } from "./tenants.js";
 import { contracts } from "./contracts.js";
 import { leistungskomplexe } from "./leistungskomplexe.js";
 
-export const frequencyEnum = pgEnum("frequency", [
-  "daily",
-  "weekly",
-  "as_needed",
-]);
+export const frequencyEnum = pgEnum("frequency", ["daily", "weekly", "as_needed"]);
 
 // Contract_Leistungen: Maps Leistungskomplexe to Contracts
 // Each contract can have multiple service complexities

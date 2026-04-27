@@ -21,11 +21,7 @@ export const pflegeGradEnum = pgEnum("pflege_grad", [
   "pg5",
 ]);
 
-export const patientStatusEnum = pgEnum("patient_status", [
-  "active",
-  "inactive",
-  "deceased",
-]);
+export const patientStatusEnum = pgEnum("patient_status", ["active", "inactive", "deceased"]);
 
 // Patienten (Pflegebedürftige)
 export const patients = pgTable("patients", {

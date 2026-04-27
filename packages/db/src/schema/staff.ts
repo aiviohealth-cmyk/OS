@@ -19,11 +19,7 @@ export const employmentTypeEnum = pgEnum("employment_type", [
   "freelance", // Freelance / Honorarkraft
 ]);
 
-export const staffStatusEnum = pgEnum("staff_status", [
-  "active",
-  "inactive",
-  "on_leave",
-]);
+export const staffStatusEnum = pgEnum("staff_status", ["active", "inactive", "on_leave"]);
 
 // Staff / Mitarbeitende (Pflegekräfte, Koordinatoren, etc.)
 export const staff = pgTable("staff", {
