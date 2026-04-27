@@ -41,60 +41,60 @@ jobs:
             set -e
             export KUBECONFIG=/etc/rancher/k3s/k3s.yaml
 
-            # --- k3s ---
-            if ! systemctl is-active --quiet k3s 2>/dev/null; then
-              echo "Installing k3s..."
-              curl -sfL https://get.k3s.io | INSTALL_K3S_EXEC="server --disable=traefik --write-kubeconfig-mode=644" sh -
-              sleep 45
-            fi
-            echo "k3s status: $(systemctl is-active k3s)"
+            echo "=== k3s status ==="
             kubectl get nodes
+            echo "=== Ingress/Traefik ==="
+            kubectl get svc -A | grep -E "traefik|LoadBalancer" || true
 
             # --- Helm ---
             if ! command -v helm &>/dev/null; then
               curl -fsSL https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3 | bash
             fi
-
-            # --- Traefik ---
-            helm repo add traefik https://traefik.github.io/charts 2>/dev/null || true
-            helm repo update
-            kubectl create namespace traefik --dry-run=client -o yaml | kubectl apply -f -
-            helm upgrade --install traefik traefik/traefik \
-              --namespace traefik \
-              --set deployment.replicas=1 \
-              --set ports.web.nodePort=80 \
-              --set ports.websecure.nodePort=443 \
-              --set service.type=NodePort \
-              --wait --timeout=120s
+            helm version --short
 
             # --- cert-manager ---
             helm repo add jetstack https://charts.jetstack.io 2>/dev/null || true
             helm repo update
-            helm upgrade --install cert-manager jetstack/cert-manager \
-              --namespace cert-manager --create-namespace \
-              --set installCRDs=true \
-              --wait --timeout=120s
+            if ! helm status cert-manager -n cert-manager &>/dev/null; then
+              helm upgrade --install cert-manager jetstack/cert-manager \
+                --namespace cert-manager --create-namespace \
+                --set installCRDs=true \
+                --wait --timeout=180s
+            fi
+            echo "cert-manager ready"
 
-            # --- Namespaces + ClusterIssuer ---
+            # --- Namespaces ---
             kubectl apply -f /opt/aivio/k8s/base/namespace-staging.yaml
-            sleep 10
+
+            # --- ClusterIssuer (retry after cert-manager is ready) ---
+            sleep 15
             kubectl apply -f /opt/aivio/k8s/base/cert-manager-issuer.yaml
 
-            # --- PostgreSQL ---
+            # --- PostgreSQL via Helm ---
             helm repo add bitnami https://charts.bitnami.com/bitnami 2>/dev/null || true
             helm repo update
-            DB_PASS=$(kubectl get secret aivio-pg-staging -n aivio-staging -o jsonpath='{.data.password}' 2>/dev/null | base64 -d || openssl rand -hex 16)
-            helm upgrade --install aivio-pg bitnami/postgresql \
-              --namespace aivio-staging \
-              --set auth.username=aivio \
-              --set auth.password="$DB_PASS" \
-              --set auth.database=aivio_staging \
-              --set primary.persistence.enabled=true \
-              --set primary.persistence.size=20Gi \
-              --wait --timeout=300s
+
+            if helm status aivio-pg -n aivio-staging &>/dev/null; then
+              echo "PostgreSQL already installed"
+              DB_PASS=$(kubectl get secret aivio-pg-postgresql -n aivio-staging \
+                -o jsonpath="{.data.password}" | base64 -d)
+            else
+              DB_PASS=$(openssl rand -hex 16)
+              helm upgrade --install aivio-pg bitnami/postgresql \
+                --namespace aivio-staging \
+                --set auth.username=aivio \
+                --set auth.password="${DB_PASS}" \
+                --set auth.database=aivio_staging \
+                --set primary.persistence.enabled=true \
+                --set primary.persistence.size=20Gi \
+                --wait --timeout=300s
+            fi
 
             # --- App secrets ---
-            JWT_SECRET=$(kubectl get secret aivio-secrets -n aivio-staging -o jsonpath='{.data.jwt-secret}' 2>/dev/null | base64 -d || openssl rand -hex 32)
+            JWT_SECRET=$(kubectl get secret aivio-secrets -n aivio-staging \
+              -o jsonpath="{.data.jwt-secret}" 2>/dev/null | base64 -d \
+              || openssl rand -hex 32)
+
             kubectl create secret generic aivio-secrets \
               --from-literal=database-url="postgresql://aivio:${DB_PASS}@aivio-pg-postgresql.aivio-staging.svc.cluster.local:5432/aivio_staging" \
               --from-literal=jwt-secret="${JWT_SECRET}" \
@@ -102,8 +102,8 @@ jobs:
               --dry-run=client -o yaml | kubectl apply -f -
 
             echo "=== Staging bootstrap complete ==="
-            kubectl get all -n aivio-staging
-            kubectl get all -n traefik
+            kubectl get pods -n aivio-staging
+            kubectl get pods -n cert-manager
 
   setup-production:
     name: Setup Production
@@ -132,60 +132,60 @@ jobs:
             set -e
             export KUBECONFIG=/etc/rancher/k3s/k3s.yaml
 
-            # --- k3s ---
-            if ! systemctl is-active --quiet k3s 2>/dev/null; then
-              echo "Installing k3s..."
-              curl -sfL https://get.k3s.io | INSTALL_K3S_EXEC="server --disable=traefik --write-kubeconfig-mode=644" sh -
-              sleep 45
-            fi
-            echo "k3s status: $(systemctl is-active k3s)"
+            echo "=== k3s status ==="
             kubectl get nodes
+            echo "=== Ingress/Traefik ==="
+            kubectl get svc -A | grep -E "traefik|LoadBalancer" || true
 
             # --- Helm ---
             if ! command -v helm &>/dev/null; then
               curl -fsSL https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3 | bash
             fi
-
-            # --- Traefik ---
-            helm repo add traefik https://traefik.github.io/charts 2>/dev/null || true
-            helm repo update
-            kubectl create namespace traefik --dry-run=client -o yaml | kubectl apply -f -
-            helm upgrade --install traefik traefik/traefik \
-              --namespace traefik \
-              --set deployment.replicas=1 \
-              --set ports.web.nodePort=80 \
-              --set ports.websecure.nodePort=443 \
-              --set service.type=NodePort \
-              --wait --timeout=120s
+            helm version --short
 
             # --- cert-manager ---
             helm repo add jetstack https://charts.jetstack.io 2>/dev/null || true
             helm repo update
-            helm upgrade --install cert-manager jetstack/cert-manager \
-              --namespace cert-manager --create-namespace \
-              --set installCRDs=true \
-              --wait --timeout=120s
+            if ! helm status cert-manager -n cert-manager &>/dev/null; then
+              helm upgrade --install cert-manager jetstack/cert-manager \
+                --namespace cert-manager --create-namespace \
+                --set installCRDs=true \
+                --wait --timeout=180s
+            fi
+            echo "cert-manager ready"
 
-            # --- Namespaces + ClusterIssuer ---
+            # --- Namespaces ---
             kubectl apply -f /opt/aivio/k8s/base/namespace-production.yaml
-            sleep 10
+
+            # --- ClusterIssuer ---
+            sleep 15
             kubectl apply -f /opt/aivio/k8s/base/cert-manager-issuer.yaml
 
-            # --- PostgreSQL ---
+            # --- PostgreSQL via Helm ---
             helm repo add bitnami https://charts.bitnami.com/bitnami 2>/dev/null || true
             helm repo update
-            DB_PASS=$(kubectl get secret aivio-pg-production -n aivio-production -o jsonpath='{.data.password}' 2>/dev/null | base64 -d || openssl rand -hex 16)
-            helm upgrade --install aivio-pg bitnami/postgresql \
-              --namespace aivio-production \
-              --set auth.username=aivio \
-              --set auth.password="$DB_PASS" \
-              --set auth.database=aivio_production \
-              --set primary.persistence.enabled=true \
-              --set primary.persistence.size=50Gi \
-              --wait --timeout=300s
+
+            if helm status aivio-pg -n aivio-production &>/dev/null; then
+              echo "PostgreSQL already installed"
+              DB_PASS=$(kubectl get secret aivio-pg-postgresql -n aivio-production \
+                -o jsonpath="{.data.password}" | base64 -d)
+            else
+              DB_PASS=$(openssl rand -hex 16)
+              helm upgrade --install aivio-pg bitnami/postgresql \
+                --namespace aivio-production \
+                --set auth.username=aivio \
+                --set auth.password="${DB_PASS}" \
+                --set auth.database=aivio_production \
+                --set primary.persistence.enabled=true \
+                --set primary.persistence.size=50Gi \
+                --wait --timeout=300s
+            fi
 
             # --- App secrets ---
-            JWT_SECRET=$(kubectl get secret aivio-secrets -n aivio-production -o jsonpath='{.data.jwt-secret}' 2>/dev/null | base64 -d || openssl rand -hex 32)
+            JWT_SECRET=$(kubectl get secret aivio-secrets -n aivio-production \
+              -o jsonpath="{.data.jwt-secret}" 2>/dev/null | base64 -d \
+              || openssl rand -hex 32)
+
             kubectl create secret generic aivio-secrets \
               --from-literal=database-url="postgresql://aivio:${DB_PASS}@aivio-pg-postgresql.aivio-production.svc.cluster.local:5432/aivio_production" \
               --from-literal=jwt-secret="${JWT_SECRET}" \
@@ -193,5 +193,5 @@ jobs:
               --dry-run=client -o yaml | kubectl apply -f -
 
             echo "=== Production bootstrap complete ==="
-            kubectl get all -n aivio-production
-            kubectl get all -n traefik
+            kubectl get pods -n aivio-production
+            kubectl get pods -n cert-manager
