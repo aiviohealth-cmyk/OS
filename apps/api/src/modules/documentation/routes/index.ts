@@ -1,5 +1,6 @@
 import type { FastifyRequest, FastifyReply } from "fastify";
 import { DocEntriesService } from "../services/doc-entries.js";
+import { DocTemplatesService } from "../services/templates.js";
 import {
   CreateDocEntrySchema,
   UpdateDocEntrySchema,
@@ -263,6 +264,38 @@ export async function registerDocumentationRoutes(fastify: any) {
           message: "Voice transcription will be available in Phase 2",
         },
       });
+    }
+  );
+
+  // ===== Template Endpoints =====
+
+  // GET /api/v1/doc-templates - List all templates
+  fastify.get(
+    "/api/v1/doc-templates",
+    { onRequest: [fastify.authenticate] },
+    async (request: FastifyRequest, reply: FastifyReply) => {
+      try {
+        const tenantId = (request.user as any).tenantId;
+        const { docType } = request.query as { docType?: string };
+
+        const service = new DocTemplatesService(tenantId);
+        let templates;
+
+        if (docType) {
+          templates = await service.getTemplatesByType(docType);
+        } else {
+          templates = await service.getTemplates();
+        }
+
+        return reply.code(200).send({ data: templates });
+      } catch (error) {
+        return reply.code(400).send({
+          error: {
+            code: "TEMPLATES_ERROR",
+            message: error instanceof Error ? error.message : "Failed to fetch templates",
+          },
+        });
+      }
     }
   );
 }
