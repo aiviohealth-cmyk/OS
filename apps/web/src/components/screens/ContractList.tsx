@@ -10,7 +10,7 @@ interface ContractListProps {
   onContractSelect?: (contractId: string) => void
 }
 
-export const ContractList: React.FC<ContractListProps> = ({ onContractSelect }) => {
+const ContractList: React.FC<ContractListProps> = ({ onContractSelect }) => {
   const [searchQuery, setSearchQuery] = useState('')
   const { contracts, filteredContracts, isLoading } = useContracts(searchQuery)
 
