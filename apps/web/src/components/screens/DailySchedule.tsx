@@ -1,0 +1,123 @@
+'use client'
+
+import React, { useState } from 'react'
+import { useSchedule } from '@/hooks/useSchedule'
+import { TourCard } from '../organisms/TourCard'
+import { Badge } from '../atoms/Badge'
+import { useOfflineSync } from '@/hooks/useOfflineSync'
+
+export const DailySchedule: React.FC = () => {
+  const schedule = useSchedule()
+  const { isOnline, queueCount } = useOfflineSync()
+  const [expandedTaskId, setExpandedTaskId] = useState<string | null>(null)
+
+  const todaysTasks = schedule.getTodaysTasks()
+  const completedCount = todaysTasks.filter((t) => t.status === 'completed').length
+  const totalTime = todaysTasks.reduce((sum, t) => sum + t.duration, 0)
+
+  const handleStartTour = (taskId: string) => {
+    schedule.updateTaskStatus(taskId, 'in-progress')
+    setExpandedTaskId(taskId)
+  }
+
+  return (
+    <div className="min-h-screen bg-slate-50 dark:bg-slate-900 pb-20">
+      {/* Header */}
+      <div className="sticky top-0 bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 px-4 py-4 z-10">
+        <div className="space-y-3">
+          <div>
+            <h1 className="text-h1 font-bold text-primary-600 dark:text-primary-400">
+              Tagesplan
+            </h1>
+            <p className="text-caption text-slate-600 dark:text-slate-400 mt-1">
+              {new Date().toLocaleDateString('de-DE', {
+                weekday: 'long',
+                day: 'numeric',
+                month: 'long',
+              })}
+            </p>
+          </div>
+
+          {/* Status Bar */}
+          <div className="flex items-center justify-between gap-3 flex-wrap">
+            <div className="flex gap-3">
+              <Badge variant="info">
+                {completedCount}/{todaysTasks.length} erledigt
+              </Badge>
+              <Badge variant="default">
+                {totalTime} min Gesamtzeit
+              </Badge>
+            </div>
+
+            {/* Offline/Online Status */}
+            <div className="flex items-center gap-2">
+              <div
+                className={`w-2 h-2 rounded-full ${
+                  isOnline ? 'bg-success-500' : 'bg-error-500'
+                }`}
+              />
+              <span className="text-caption font-medium">
+                {isOnline ? 'Online' : 'Offline'}
+              </span>
+              {queueCount > 0 && (
+                <Badge variant="warning">
+                  {queueCount} ausstehend
+                </Badge>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Tasks List */}
+      <div className="px-4 py-4 space-y-3">
+        {todaysTasks.length === 0 ? (
+          <div className="text-center py-12">
+            <p className="text-body text-slate-600 dark:text-slate-400">
+              Keine Termine für heute geplant
+            </p>
+          </div>
+        ) : (
+          todaysTasks.map((task) => (
+            <div key={task.id} className="touch-target-aware">
+              <TourCard
+                task={task}
+                isSelected={expandedTaskId === task.id}
+                onSelect={() => setExpandedTaskId(expandedTaskId === task.id ? null : task.id)}
+                onStart={() => handleStartTour(task.id)}
+              />
+
+              {/* Expanded Task Details */}
+              {expandedTaskId === task.id && task.status === 'in-progress' && (
+                <div className="mt-3 p-4 bg-primary-50 dark:bg-primary-950 rounded-md border border-primary-200 dark:border-primary-800">
+                  <p className="text-body font-medium text-primary-900 dark:text-primary-100">
+                    ⏱ Tour läuft...
+                  </p>
+                  <p className="text-caption text-primary-700 dark:text-primary-300 mt-1">
+                    Tippen Sie auf die Doku-Schaltfläche, um die Pflegeleistung zu dokumentieren
+                  </p>
+                </div>
+              )}
+            </div>
+          ))
+        )}
+      </div>
+
+      {/* Floating Action Button Placeholder */}
+      <div className="fixed bottom-6 right-6">
+        <button
+          className="
+            w-14 h-14 rounded-full bg-primary-500 hover:bg-primary-600
+            text-white shadow-lg flex items-center justify-center
+            transition-colors touch:active:bg-primary-700
+          "
+          title="Add new task"
+        >
+          <span className="text-2xl">+</span>
+        </button>
+      </div>
+    </div>
+  )
+}
+
+DailySchedule.displayName = 'DailySchedule'

@@ -2,6 +2,7 @@ import { FastifyInstance } from "fastify";
 import { serviceRecordsRoutes } from "./routes/service-records.js";
 import { billingClaimsRoutes } from "./routes/billing-claims.js";
 import { billingPeriodsRoutes } from "./routes/billing-periods.js";
+import { dtaExportRoutes } from "./routes/dta-export.js";
 
 export async function registerBillingModule(fastify: FastifyInstance) {
   console.log("📋 Registering Billing Module (Abrechnungs-Modul)...");
@@ -11,6 +12,7 @@ export async function registerBillingModule(fastify: FastifyInstance) {
     await serviceRecordsRoutes(instance);
     await billingClaimsRoutes(instance);
     await billingPeriodsRoutes(instance);
+    await dtaExportRoutes(instance);
   });
 
   console.log("✅ Billing Module registered");
@@ -19,3 +21,4 @@ export async function registerBillingModule(fastify: FastifyInstance) {
 export { serviceRecordService } from "./services/service-records.js";
 export { billingClaimsService } from "./services/billing-claims.js";
 export { billingPeriodsService } from "./services/billing-periods.js";
+export { dtaExportService } from "./services/dta-export.js";
