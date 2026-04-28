@@ -104,7 +104,9 @@ export class AuthService {
   }
 
   private verifyPassword(password: string, hash: string): boolean {
-    const [salt, storedHash] = hash.split(":");
+    const parts = hash.split(":");
+    const salt = parts[0]!;
+    const storedHash = parts[1]!;
     const computed = scryptSync(password, salt, 32).toString("hex");
     return computed === storedHash;
   }

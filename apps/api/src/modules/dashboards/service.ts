@@ -1,5 +1,5 @@
 import { db } from "@aivio/db";
-import { sql } from "drizzle-orm";
+import { sql } from "@aivio/db";
 import {
   CMOExecutiveDashboard,
   FunnelDashboard,
@@ -7,7 +7,7 @@ import {
   TimeseriesMetric,
   DashboardQueryParams,
   MetricCard,
-} from "./types";
+} from "./types.js";
 
 // Helper: Parse date range for queries
 function parseDateRange(params: DashboardQueryParams) {

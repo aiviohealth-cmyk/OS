@@ -8,8 +8,8 @@ import {
   leistungskomplexPreise,
   billingClaims,
   BillingClaim,
-} from "@aivio/db/schema";
-import { eq, and, inArray, sql } from "drizzle-orm";
+} from "@aivio/db";
+import { eq, and, inArray, sql } from "@aivio/db";
 
 export interface PlausibilityError {
   ruleId: string;
