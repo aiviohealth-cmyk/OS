@@ -9,6 +9,7 @@ import { registerEventsRoutes } from "./modules/events/index.js";
 import { registerBillingModule } from "./modules/billing/index.js";
 import { registerDashboardRoutes } from "./modules/dashboards/index.js";
 import { registerDocumentationRoutes } from "./modules/documentation/index.js";
+import { registerVoiceRoutes } from "./modules/voice/index.js";
 
 const isDev = process.env["NODE_ENV"] === "development";
 
@@ -58,6 +59,7 @@ await registerBillingModule(app);
 await registerEventsRoutes(app);
 await registerDashboardRoutes(app);
 await registerDocumentationRoutes(app);
+await registerVoiceRoutes(app);
 
 // Start server
 const PORT = Number(process.env["PORT"] ?? 3001);

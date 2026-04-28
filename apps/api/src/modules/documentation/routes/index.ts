@@ -235,38 +235,6 @@ export async function registerDocumentationRoutes(fastify: any) {
     }
   );
 
-  // ===== Voice Endpoints (Phase 2 Stubs) =====
-
-  // POST /api/v1/doc-entries/:entryId/voice - Upload voice for transcription
-  fastify.post(
-    "/api/v1/doc-entries/:entryId/voice",
-    { onRequest: [fastify.authenticate] },
-    async (request: FastifyRequest, reply: FastifyReply) => {
-      // Phase 2: Will integrate with AI transcription service
-      return reply.code(501).send({
-        error: {
-          code: "NOT_IMPLEMENTED",
-          message: "Voice transcription will be available in Phase 2",
-        },
-      });
-    }
-  );
-
-  // GET /api/v1/voice-transcriptions/:transcriptionId - Check transcription status
-  fastify.get(
-    "/api/v1/voice-transcriptions/:transcriptionId",
-    { onRequest: [fastify.authenticate] },
-    async (request: FastifyRequest, reply: FastifyReply) => {
-      // Phase 2: Will query voice_transcriptions table
-      return reply.code(501).send({
-        error: {
-          code: "NOT_IMPLEMENTED",
-          message: "Voice transcription will be available in Phase 2",
-        },
-      });
-    }
-  );
-
   // ===== Template Endpoints =====
 
   // GET /api/v1/doc-templates - List all templates
