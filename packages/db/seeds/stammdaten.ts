@@ -20,6 +20,9 @@ async function seedStammdaten() {
   await db.insert(tenants).values({
     id: TENANT_ID,
     name: "Test Pflegedienst",
+    slug: "test-pflegedienst",
+    bundesland: "NRW",
+    ikNummer: "123456789",
   }).onConflictDoNothing();
 
   // 2. Seed Kostenträger (NRW Krankenversicherungen)
