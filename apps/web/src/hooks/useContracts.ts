@@ -1,6 +1,6 @@
 'use client'
 
-import { useQuery } from '@tanstack/react-query'
+import { useState } from 'react'
 
 export interface Contract {
   id: string
@@ -41,14 +41,9 @@ const mockContracts: Contract[] = [
 ]
 
 export function useContracts(search?: string) {
-  const { data = mockContracts, isLoading, error } = useQuery({
-    queryKey: ['contracts', search],
-    queryFn: async () => {
-      // Replace with API call to /api/v1/contracts
-      return mockContracts
-    },
-    staleTime: 1000 * 60 * 5, // 5 minutes
-  })
+  const [data] = useState<Contract[]>(mockContracts)
+  const isLoading = false
+  const error: Error | null = null
 
   const filteredContracts = search
     ? data.filter(
@@ -63,6 +58,6 @@ export function useContracts(search?: string) {
     contracts: data,
     filteredContracts,
     isLoading,
-    error: error as Error | null,
+    error,
   }
 }

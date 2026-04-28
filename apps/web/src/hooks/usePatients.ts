@@ -1,6 +1,6 @@
 'use client'
 
-import { useQuery } from '@tanstack/react-query'
+import { useState } from 'react'
 
 export interface Patient {
   id: string
@@ -55,14 +55,9 @@ const mockPatients: Patient[] = [
 ]
 
 export function usePatients(search?: string) {
-  const { data = mockPatients, isLoading, error } = useQuery({
-    queryKey: ['patients', search],
-    queryFn: async () => {
-      // Replace with API call to /api/v1/patients
-      return mockPatients
-    },
-    staleTime: 1000 * 60 * 5, // 5 minutes
-  })
+  const [data] = useState<Patient[]>(mockPatients)
+  const isLoading = false
+  const error: Error | null = null
 
   const searchPatients = (query: string) => {
     const q = query.toLowerCase()
@@ -80,7 +75,7 @@ export function usePatients(search?: string) {
     patients: data,
     filteredPatients,
     isLoading,
-    error: error as Error | null,
+    error,
     searchPatients,
   }
 }
