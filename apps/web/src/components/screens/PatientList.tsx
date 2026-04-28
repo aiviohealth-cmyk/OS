@@ -11,7 +11,7 @@ interface PatientListProps {
   onPatientSelect?: (patientId: string) => void
 }
 
-const PatientList: React.FC<PatientListProps> = ({ onPatientSelect }) => {
+const PatientListImpl: React.FC<PatientListProps> = ({ onPatientSelect }) => {
   const [searchQuery, setSearchQuery] = useState('')
   const { patients, filteredPatients: filtered, isLoading } = usePatients(searchQuery)
   const [showAddForm, setShowAddForm] = useState(false)
@@ -115,7 +115,7 @@ const PatientList: React.FC<PatientListProps> = ({ onPatientSelect }) => {
   )
 }
 
-PatientList.displayName = 'PatientList'
+PatientListImpl.displayName = 'PatientList'
 
 class PatientListErrorBoundary extends React.Component<
   { children: React.ReactNode },
@@ -152,7 +152,7 @@ class PatientListErrorBoundary extends React.Component<
 
 const PatientListWithErrorBoundary: React.FC<PatientListProps> = (props) => (
   <PatientListErrorBoundary>
-    <PatientList {...props} />
+    <PatientListImpl {...props} />
   </PatientListErrorBoundary>
 )
 

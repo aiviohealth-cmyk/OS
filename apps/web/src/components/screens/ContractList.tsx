@@ -10,7 +10,7 @@ interface ContractListProps {
   onContractSelect?: (contractId: string) => void
 }
 
-const ContractList: React.FC<ContractListProps> = ({ onContractSelect }) => {
+const ContractListImpl: React.FC<ContractListProps> = ({ onContractSelect }) => {
   const [searchQuery, setSearchQuery] = useState('')
   const { contracts, filteredContracts, isLoading } = useContracts(searchQuery)
 
@@ -115,7 +115,7 @@ const ContractList: React.FC<ContractListProps> = ({ onContractSelect }) => {
   )
 }
 
-ContractList.displayName = 'ContractList'
+ContractListImpl.displayName = 'ContractList'
 
 class ContractListErrorBoundary extends React.Component<
   { children: React.ReactNode },
@@ -152,7 +152,7 @@ class ContractListErrorBoundary extends React.Component<
 
 const ContractListWithErrorBoundary: React.FC<ContractListProps> = (props) => (
   <ContractListErrorBoundary>
-    <ContractList {...props} />
+    <ContractListImpl {...props} />
   </ContractListErrorBoundary>
 )
 

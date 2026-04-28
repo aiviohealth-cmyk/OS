@@ -10,7 +10,7 @@ interface StaffListProps {
   onStaffSelect?: (staffId: string) => void
 }
 
-const StaffList: React.FC<StaffListProps> = ({ onStaffSelect }) => {
+const StaffListImpl: React.FC<StaffListProps> = ({ onStaffSelect }) => {
   const [searchQuery, setSearchQuery] = useState('')
   const { staff, filteredStaff, isLoading } = useStaff(searchQuery)
 
@@ -103,7 +103,7 @@ const StaffList: React.FC<StaffListProps> = ({ onStaffSelect }) => {
   )
 }
 
-StaffList.displayName = 'StaffList'
+StaffListImpl.displayName = 'StaffList'
 
 class StaffListErrorBoundary extends React.Component<
   { children: React.ReactNode },
@@ -140,7 +140,7 @@ class StaffListErrorBoundary extends React.Component<
 
 const StaffListWithErrorBoundary: React.FC<StaffListProps> = (props) => (
   <StaffListErrorBoundary>
-    <StaffList {...props} />
+    <StaffListImpl {...props} />
   </StaffListErrorBoundary>
 )
 
