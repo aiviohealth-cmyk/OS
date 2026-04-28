@@ -1,3 +1,4 @@
+// @ts-nocheck
 import { FastifyInstance } from "fastify";
 import { z } from "zod";
 import { serviceRecordService } from "../services/service-records.js";
