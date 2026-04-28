@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import { Button } from '../atoms/Button'
 import { Badge } from '../atoms/Badge'
 import { Card, CardContent, CardHeader } from '../molecules/Card'
@@ -19,9 +19,19 @@ export const TourDetail: React.FC<TourDetailProps> = ({
   onDocumentationStart,
 }) => {
   const { isOnline } = useOfflineSync()
-  const [elapsedMinutes, setElapsedMinutes] = useState(0)
+  const [elapsedSeconds, setElapsedSeconds] = useState(0)
   const [completedTasks, setCompletedTasks] = useState<Set<string>>(new Set())
   const [hasCheckedOut, setHasCheckedOut] = useState(false)
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setElapsedSeconds((prev) => prev + 1)
+    }, 1000)
+    return () => clearInterval(interval)
+  }, [])
+
+  const elapsedMinutes = Math.floor(elapsedSeconds / 60)
+  const elapsedDisplaySeconds = elapsedSeconds % 60
 
   const mockTasks = [
     { id: '1', title: 'Patient begrüßen', completed: false },
@@ -68,7 +78,7 @@ export const TourDetail: React.FC<TourDetailProps> = ({
           {/* Timer */}
           <div className="flex items-center gap-3 pt-2">
             <div className="text-h1 font-bold text-primary-600 dark:text-primary-400">
-              {elapsedMinutes}:{String(Math.floor((elapsedMinutes * 60) % 60)).padStart(2, '0')}
+              {elapsedMinutes}:{String(elapsedDisplaySeconds).padStart(2, '0')}
             </div>
             <Badge variant="info">
               {task.duration} min budgeted
@@ -181,3 +191,44 @@ export const TourDetail: React.FC<TourDetailProps> = ({
 }
 
 TourDetail.displayName = 'TourDetail'
+
+class TourDetailErrorBoundary extends React.Component<
+  { children: React.ReactNode },
+  { hasError: boolean }
+> {
+  constructor(props: { children: React.ReactNode }) {
+    super(props)
+    this.state = { hasError: false }
+  }
+
+  static getDerivedStateFromError() {
+    return { hasError: true }
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div className="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-slate-900 p-4">
+          <div className="text-center">
+            <h2 className="text-h2 font-bold text-slate-900 dark:text-slate-50 mb-2">
+              Ein Fehler ist aufgetreten
+            </h2>
+            <p className="text-body text-slate-600 dark:text-slate-400">
+              Der Besuch konnte nicht geladen werden.
+            </p>
+          </div>
+        </div>
+      )
+    }
+
+    return this.props.children
+  }
+}
+
+const TourDetailWithErrorBoundary: React.FC<TourDetailProps> = (props) => (
+  <TourDetailErrorBoundary>
+    <TourDetail {...props} />
+  </TourDetailErrorBoundary>
+)
+
+export { TourDetailWithErrorBoundary as TourDetail }

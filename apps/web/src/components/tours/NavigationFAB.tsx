@@ -30,7 +30,7 @@ export const NavigationFAB: React.FC<NavigationFABProps> = ({
           active:scale-95
           dark:bg-primary-600 dark:hover:bg-primary-500
         `}
-        aria-label="Navigate to next patient"
+        aria-label={`Navigate to ${targetAddress}`}
       >
         {isLoading ? (
           <>
@@ -42,7 +42,7 @@ export const NavigationFAB: React.FC<NavigationFABProps> = ({
         ) : (
           <>
             <svg className="w-5 h-5 flex-shrink-0" fill="currentColor" viewBox="0 0 24 24">
-              <path d="M18.364 5.636l-12.728 12.728m0 0L5.636 5.636m12.728 12.728L5.636 5.636" />
+              <path d="M10 6L16 12l-6 6M4 6l6 6-6 6" />
             </svg>
             <div className="text-left text-sm">
               <div className="text-xs opacity-90">Navigation</div>

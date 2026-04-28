@@ -23,19 +23,24 @@ export const TourCard: React.FC<TourCardProps> = ({
     minute: '2-digit',
   })
 
-  const statusMap = {
+  const statusMap: Record<string, any> = {
     pending: 'pending' as const,
     'in-progress': 'sync-pending' as const,
+    'in_progress': 'sync-pending' as const,
     completed: 'complete' as const,
   }
 
   return (
-    <Card
-      interactive
-      hoverable
+    <button
       onClick={onSelect}
-      className={`transition-all ${isSelected ? 'ring-2 ring-primary-500' : ''}`}
+      className={`w-full text-left transition-all ${isSelected ? 'ring-2 ring-primary-500' : ''}`}
+      aria-pressed={isSelected}
     >
+      <Card
+        interactive
+        hoverable
+        className={`transition-all`}
+      >
       <CardContent className="py-4">
         <div className="space-y-3">
           {/* Header: Time and Status */}
@@ -91,7 +96,8 @@ export const TourCard: React.FC<TourCardProps> = ({
           </Button>
         </CardFooter>
       )}
-    </Card>
+      </Card>
+    </button>
   )
 }
 

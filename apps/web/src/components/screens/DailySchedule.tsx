@@ -6,6 +6,39 @@ import { TourCard } from '../organisms/TourCard'
 import { Badge } from '../atoms/Badge'
 import { useOfflineSync } from '@/hooks/useOfflineSync'
 
+class ErrorBoundary extends React.Component<
+  { children: React.ReactNode },
+  { hasError: boolean }
+> {
+  constructor(props: { children: React.ReactNode }) {
+    super(props)
+    this.state = { hasError: false }
+  }
+
+  static getDerivedStateFromError() {
+    return { hasError: true }
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div className="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-slate-900 p-4">
+          <div className="text-center">
+            <h2 className="text-h2 font-bold text-slate-900 dark:text-slate-50 mb-2">
+              Ein Fehler ist aufgetreten
+            </h2>
+            <p className="text-body text-slate-600 dark:text-slate-400">
+              Versuchen Sie, die Seite zu aktualisieren.
+            </p>
+          </div>
+        </div>
+      )
+    }
+
+    return this.props.children
+  }
+}
+
 export const DailySchedule: React.FC = () => {
   const schedule = useSchedule()
   const { isOnline, queueCount } = useOfflineSync()
@@ -109,9 +142,10 @@ export const DailySchedule: React.FC = () => {
           className="
             w-14 h-14 rounded-full bg-primary-500 hover:bg-primary-600
             text-white shadow-lg flex items-center justify-center
-            transition-colors touch:active:bg-primary-700
+            transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary-300
+            touch:active:bg-primary-700
           "
-          title="Add new task"
+          aria-label="Neuen Termin hinzufügen"
         >
           <span className="text-2xl">+</span>
         </button>
@@ -121,3 +155,11 @@ export const DailySchedule: React.FC = () => {
 }
 
 DailySchedule.displayName = 'DailySchedule'
+
+const DailyScheduleWithErrorBoundary: React.FC = () => (
+  <ErrorBoundary>
+    <DailySchedule />
+  </ErrorBoundary>
+)
+
+export { DailyScheduleWithErrorBoundary as DailySchedule }

@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState, useCallback } from 'react'
+import React, { useEffect, useState, useCallback } from 'react'
 import { Button } from '@/components/atoms/Button'
 
 interface VisitBlock {
@@ -93,6 +93,8 @@ export default function ToursDashboardPage() {
   const [showDetailDrawer, setShowDetailDrawer] = useState(false)
   const [selectedVisit, setSelectedVisit] = useState<VisitBlock | null>(null)
   const [sseConnected, setSseConnected] = useState(false)
+  const dialogRef = React.useRef<HTMLDivElement>(null)
+  const lastFocusedElement = React.useRef<HTMLElement | null>(null)
 
   // Get unique nurses
   const nurses = Array.from(new Set(visits.map((v) => v.nurseName)))
@@ -116,6 +118,23 @@ export default function ToursDashboardPage() {
       setSseConnected(false)
     }
   }, [])
+
+  // Focus trap and restoration for modal
+  useEffect(() => {
+    if (showDetailDrawer) {
+      lastFocusedElement.current = document.activeElement as HTMLElement
+      dialogRef.current?.focus()
+      const handleKeyDown = (e: KeyboardEvent) => {
+        if (e.key === 'Escape') {
+          setShowDetailDrawer(false)
+        }
+      }
+      document.addEventListener('keydown', handleKeyDown)
+      return () => document.removeEventListener('keydown', handleKeyDown)
+    } else if (lastFocusedElement.current) {
+      lastFocusedElement.current.focus()
+    }
+  }, [showDetailDrawer])
 
   const handleVisitClick = useCallback((visit: VisitBlock) => {
     setSelectedVisit(visit)
@@ -357,12 +376,17 @@ export default function ToursDashboardPage() {
         <div
           className="fixed inset-0 bg-black/50 z-50 lg:hidden"
           onClick={() => setShowDetailDrawer(false)}
+          role="presentation"
         >
           <div
+            ref={dialogRef}
             className="fixed bottom-0 left-0 right-0 bg-white dark:bg-slate-900 rounded-t-lg p-6 max-h-[80vh] overflow-y-auto"
             onClick={(e) => e.stopPropagation()}
+            role="dialog"
+            aria-labelledby="detail-drawer-title"
+            aria-modal="true"
           >
-            <h2 className="text-h2 font-semibold mb-4">{selectedVisit.patientName}</h2>
+            <h2 id="detail-drawer-title" className="text-h2 font-semibold mb-4">{selectedVisit.patientName}</h2>
             <div className="space-y-3 text-body">
               <div>
                 <p className="text-slate-600 dark:text-slate-400">Pflegekraft</p>

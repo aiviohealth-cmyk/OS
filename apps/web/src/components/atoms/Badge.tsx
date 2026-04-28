@@ -22,13 +22,13 @@ export const Badge: React.FC<BadgeProps> = ({
   }
 
   const sizeStyles = {
-    sm: 'px-2 py-1 text-caption font-medium rounded-xs',
+    sm: 'px-2 py-2 text-caption font-medium rounded-xs min-h-touch',
     md: 'px-3 py-1.5 text-body font-medium rounded-sm',
   }
 
   return (
     <span
-      className={`inline-flex items-center ${variantStyles[variant]} ${sizeStyles[size]} ${className}`}
+      className={`inline-flex items-center justify-center ${variantStyles[variant]} ${sizeStyles[size]} ${className}`}
       {...props}
     >
       {children}
