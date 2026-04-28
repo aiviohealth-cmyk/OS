@@ -9,7 +9,6 @@ interface CoreLayoutProps {
 export default function CoreLayout({ children }: CoreLayoutProps) {
   return (
     <div className="flex flex-col h-screen bg-white dark:bg-slate-900">
-      {/* Main content */}
       <main className="flex-1 overflow-y-auto">{children}</main>
 
       {/* Bottom Navigation (Mobile) */}
@@ -29,8 +28,6 @@ export default function CoreLayout({ children }: CoreLayoutProps) {
           </a>
           <a
             href="/patients"
-            className="flex-1 flex items-center justify-center py-3 text-slate-600 dark:text-slate-400 font-medium text-caption hover:text-primary-600 dark:hover:text-primary-400 transition-colors"
-          >
             className="flex-1 flex items-center justify-center py-3 text-slate-600 dark:text-slate-400 font-medium text-caption hover:text-primary-600 dark:hover:text-primary-400 transition-colors"
           >
             Stammdaten
