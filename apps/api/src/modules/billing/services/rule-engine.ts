@@ -423,16 +423,15 @@ export class RuleEngine {
   }
 
   private async getVisit(visitId: string) {
-    try {
-      const result = await db
-        .select()
-        .from(sql`visits`)
-        .where(eq(sql`id`, visitId))
-        .limit(1);
+    if (!visitId) return null;
 
-      return result[0] as any;
+    try {
+      const result = await db.execute(
+        sql`SELECT id, "scheduledTime", "startTime" FROM visits WHERE id = ${visitId} LIMIT 1`
+      );
+
+      return result.rows?.[0] as any;
     } catch (err) {
-      console.warn(`Could not load visit ${visitId}:`, err);
       return null;
     }
   }
