@@ -1,20 +1,10 @@
-import {
-  pgTable,
-  text,
-  timestamp,
-  date,
-  pgEnum,
-} from "drizzle-orm/pg-core";
+import { pgTable, text, timestamp, date, pgEnum } from "drizzle-orm/pg-core";
 import { tenants } from "./tenants.js";
 import { patients } from "./patients.js";
 import { sisAssessments } from "./sis_assessments.js";
 import { staff } from "./staff.js";
 
-export const carePlanStatusEnum = pgEnum("care_plan_status", [
-  "ACTIVE",
-  "EXPIRED",
-  "SUPERSEDED",
-]);
+export const carePlanStatusEnum = pgEnum("care_plan_status", ["ACTIVE", "EXPIRED", "SUPERSEDED"]);
 
 // Maßnahmenpläne
 export const carePlans = pgTable("care_plans", {

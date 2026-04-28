@@ -11,7 +11,7 @@ interface PatientListProps {
   onPatientSelect?: (patientId: string) => void
 }
 
-export const PatientList: React.FC<PatientListProps> = ({ onPatientSelect }) => {
+const PatientList: React.FC<PatientListProps> = ({ onPatientSelect }) => {
   const [searchQuery, setSearchQuery] = useState('')
   const { patients, filteredPatients: filtered, isLoading } = usePatients(searchQuery)
   const [showAddForm, setShowAddForm] = useState(false)

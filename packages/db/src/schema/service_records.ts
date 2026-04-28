@@ -1,12 +1,4 @@
-import {
-  pgTable,
-  text,
-  integer,
-  timestamp,
-  pgEnum,
-  uuid,
-  foreignKey,
-} from "drizzle-orm/pg-core";
+import { pgTable, text, integer, timestamp, pgEnum, uuid, foreignKey } from "drizzle-orm/pg-core";
 import { tenants } from "./tenants.js";
 import { patients } from "./patients.js";
 import { staff } from "./staff.js";
@@ -39,10 +31,9 @@ export const serviceRecords = pgTable(
     performedAt: timestamp("performed_at", { withTimezone: true }).notNull(),
     quantity: integer("quantity").notNull().default(1),
     status: serviceRecordStatusEnum("status").notNull().default("draft"),
-    confirmedByStaffId: text("confirmed_by_staff_id").references(
-      () => staff.id,
-      { onDelete: "set null" }
-    ),
+    confirmedByStaffId: text("confirmed_by_staff_id").references(() => staff.id, {
+      onDelete: "set null",
+    }),
     confirmedAt: timestamp("confirmed_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),

@@ -1,11 +1,4 @@
-import {
-  pgTable,
-  text,
-  timestamp,
-  varchar,
-  jsonb,
-  boolean,
-} from "drizzle-orm/pg-core";
+import { pgTable, text, timestamp, varchar, jsonb, boolean } from "drizzle-orm/pg-core";
 import { tenants } from "./tenants.js";
 import { docTypeEnum } from "./doc_entries.js";
 

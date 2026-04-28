@@ -1,12 +1,4 @@
-import {
-  pgTable,
-  text,
-  timestamp,
-  varchar,
-  pgEnum,
-  jsonb,
-  uuid,
-} from "drizzle-orm/pg-core";
+import { pgTable, text, timestamp, varchar, pgEnum, jsonb, uuid } from "drizzle-orm/pg-core";
 import { tenants } from "./tenants.js";
 import { patients } from "./patients.js";
 import { staff } from "./staff.js";
@@ -20,12 +12,7 @@ export const docTypeEnum = pgEnum("doc_type", [
   "CUSTOM",
 ]);
 
-export const docStatusEnum = pgEnum("doc_status", [
-  "DRAFT",
-  "FINAL",
-  "CORRECTED",
-  "ARCHIVED",
-]);
+export const docStatusEnum = pgEnum("doc_status", ["DRAFT", "FINAL", "CORRECTED", "ARCHIVED"]);
 
 // Dokumentationseinträge (Haupt-Dokumentationsdatensatz)
 export const docEntries = pgTable("doc_entries", {

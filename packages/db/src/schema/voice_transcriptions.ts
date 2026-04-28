@@ -1,20 +1,9 @@
-import {
-  pgTable,
-  text,
-  timestamp,
-  jsonb,
-  pgEnum,
-} from "drizzle-orm/pg-core";
+import { pgTable, text, timestamp, jsonb, pgEnum } from "drizzle-orm/pg-core";
 import { tenants } from "./tenants.js";
 import { docEntries } from "./doc_entries.js";
 import { staff } from "./staff.js";
 
-export const voiceStatusEnum = pgEnum("voice_status", [
-  "PENDING",
-  "PROCESSING",
-  "DONE",
-  "FAILED",
-]);
+export const voiceStatusEnum = pgEnum("voice_status", ["PENDING", "PROCESSING", "DONE", "FAILED"]);
 
 // Voice transcriptions (Phase 2 preparation)
 export const voiceTranscriptions = pgTable("voice_transcriptions", {

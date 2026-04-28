@@ -10,7 +10,7 @@ interface StaffListProps {
   onStaffSelect?: (staffId: string) => void
 }
 
-export const StaffList: React.FC<StaffListProps> = ({ onStaffSelect }) => {
+const StaffList: React.FC<StaffListProps> = ({ onStaffSelect }) => {
   const [searchQuery, setSearchQuery] = useState('')
   const { staff, filteredStaff, isLoading } = useStaff(searchQuery)
 
