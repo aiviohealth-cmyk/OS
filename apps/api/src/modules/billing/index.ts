@@ -1,15 +1,21 @@
 import { FastifyInstance } from "fastify";
 import { serviceRecordsRoutes } from "./routes/service-records.js";
+import { billingClaimsRoutes } from "./routes/billing-claims.js";
+import { billingPeriodsRoutes } from "./routes/billing-periods.js";
 
 export async function registerBillingModule(fastify: FastifyInstance) {
   console.log("📋 Registering Billing Module (Abrechnungs-Modul)...");
 
-  // Register service records routes
+  // Register billing routes
   await fastify.register(async (instance) => {
     await serviceRecordsRoutes(instance);
+    await billingClaimsRoutes(instance);
+    await billingPeriodsRoutes(instance);
   });
 
   console.log("✅ Billing Module registered");
 }
 
 export { serviceRecordService } from "./services/service-records.js";
+export { billingClaimsService } from "./services/billing-claims.js";
+export { billingPeriodsService } from "./services/billing-periods.js";
