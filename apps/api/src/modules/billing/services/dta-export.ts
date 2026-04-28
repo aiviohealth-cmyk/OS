@@ -7,6 +7,9 @@ import {
   billingPeriods,
   leistungskomplexe,
   serviceRecords,
+  patients,
+  tenants,
+  kostentraeger,
   DTAFile,
 } from "@aivio/db/schema";
 import { eq, and } from "drizzle-orm";
@@ -80,6 +83,40 @@ export class DTAExportService {
       throw new Error(`No positions found for claim ${claimId}`);
     }
 
+    // Load patient info
+    const patient = await db
+      .select()
+      .from(patients)
+      .where(
+        and(
+          eq(patients.id, claim.patientId),
+          eq(patients.tenantId, tenantId)
+        )
+      )
+      .then((r) => r[0]);
+
+    if (!patient) {
+      throw new Error("Patient not found");
+    }
+
+    // Load tenant info
+    const tenant = await db
+      .select()
+      .from(tenants)
+      .where(eq(tenants.id, tenantId))
+      .then((r) => r[0]);
+
+    if (!tenant || !tenant.ikNummer) {
+      throw new Error("Tenant or IK number not configured");
+    }
+
+    // Load kostentraeger info
+    const cost = await db
+      .select()
+      .from(kostentraeger)
+      .where(eq(kostentraeger.ikNummer, claim.kostentraegerIk))
+      .then((r) => r[0]);
+
     // Load period info
     const period = await db
       .select()
@@ -93,10 +130,22 @@ export class DTAExportService {
 
     // Generate DTA content
     const builder = new DTA302Builder({
-      senderIK,
+      senderIK: tenant.ikNummer,
       receiverIK: claim.kostentraegerIk,
+      senderName: tenant.name,
+      receiverName: cost?.name || "Unknown",
       billingPeriod: `${period.year}${String(period.month).padStart(2, "0")}`,
       creationDate: new Date().toISOString().split("T")[0].replace(/-/g, ""),
+      patient: {
+        lastName: patient.lastName,
+        firstName: patient.firstName,
+        dateOfBirth: patient.dateOfBirth,
+        versichertenNummer: patient.versichertenNummer,
+        street: patient.street,
+        houseNumber: patient.houseNumber,
+        postalCode: patient.postalCode,
+        city: patient.city,
+      },
     });
 
     // Add positions
@@ -153,15 +202,39 @@ class DTA302Builder {
   private config: {
     senderIK: string;
     receiverIK: string;
+    senderName: string;
+    receiverName: string;
     billingPeriod: string;
     creationDate: string;
+    patient: {
+      lastName: string;
+      firstName: string;
+      dateOfBirth: Date | string;
+      versichertenNummer?: string;
+      street: string;
+      houseNumber: string;
+      postalCode: string;
+      city: string;
+    };
   };
 
   constructor(config: {
     senderIK: string;
     receiverIK: string;
+    senderName: string;
+    receiverName: string;
     billingPeriod: string;
     creationDate: string;
+    patient: {
+      lastName: string;
+      firstName: string;
+      dateOfBirth: Date | string;
+      versichertenNummer?: string;
+      street: string;
+      houseNumber: string;
+      postalCode: string;
+      city: string;
+    };
   }) {
     this.config = config;
   }
@@ -176,13 +249,37 @@ class DTA302Builder {
   }
 
   build(): Buffer {
-    // Header line
+    const dob = typeof this.config.patient.dateOfBirth === "string"
+      ? this.config.patient.dateOfBirth
+      : this.config.patient.dateOfBirth.toISOString().split("T")[0];
+
+    // Header line: function code, version, sender IK, receiver IK, creation date
     this.lines.push(
       `FKT|01|07|${this.config.senderIK}|${this.config.receiverIK}|${this.config.creationDate}`
     );
 
+    // Sender (provider) info
+    this.lines.push(
+      `SND|${this.config.senderIK}|${this.config.senderName}|${this.config.billingPeriod}`
+    );
+
+    // Receiver (insurance fund) info
+    this.lines.push(`REC|${this.config.receiverIK}|${this.config.receiverName}`);
+
     // Record type: 13 = ambulante Pflege (SGB XI)
     this.lines.push("REC|13");
+
+    // Patient info (NAM = name, ADR = address, DOB = date of birth)
+    this.lines.push(
+      `NAM|${this.config.patient.lastName}|${this.config.patient.firstName}`
+    );
+    this.lines.push(`ADR|${this.config.patient.street}|${this.config.patient.houseNumber}`);
+    this.lines.push(`PLZ|${this.config.patient.postalCode}|${this.config.patient.city}`);
+    this.lines.push(`DOB|${dob.replace(/-/g, "")}`);
+
+    if (this.config.patient.versichertenNummer) {
+      this.lines.push(`VNR|${this.config.patient.versichertenNummer}`);
+    }
 
     // Service lines (SLF)
     let totalCents = 0;
@@ -203,7 +300,7 @@ class DTA302Builder {
     // Total line
     this.lines.push(`GES|${totalCents}`);
 
-    // Checksum of all SLF records (basic implementation)
+    // Checksum: count of service lines
     const checksum = this.lines
       .filter((l) => l.startsWith("SLF"))
       .length.toString()
