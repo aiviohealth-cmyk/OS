@@ -1,0 +1,225 @@
+import { apiClient } from "./client.js";
+
+// Service Records (Leistungserfassung)
+export interface ServiceRecord {
+  id: string;
+  tenantId: string;
+  patientId: string;
+  staffId: string;
+  lkId: string;
+  performedAt: string;
+  quantity: number;
+  status: "draft" | "confirmed" | "billed" | "cancelled";
+  confirmedBy?: string;
+  confirmedAt?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+// Billing Periods (Abrechnungsperioden)
+export interface BillingPeriod {
+  id: string;
+  tenantId: string;
+  year: number;
+  month: number;
+  status: "open" | "closed" | "submitted" | "accepted" | "rejected";
+  closedAt?: string;
+  submittedAt?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+// Billing Claims (Abrechnungsforderungen)
+export interface BillingClaim {
+  id: string;
+  tenantId: string;
+  patientId: string;
+  billingPeriodId: string;
+  kostentraegerIk: string;
+  kostentraegerName: string;
+  totalCents: number;
+  status: "draft" | "validated" | "submitted" | "accepted" | "rejected" | "corrected";
+  dtaFileId?: string;
+  submittedAt?: string;
+  responseAt?: string;
+  rejectionReason?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+// Billing Positions (Einzelpositionen)
+export interface BillingPosition {
+  id: string;
+  claimId: string;
+  serviceRecordId: string;
+  lkId: string;
+  quantity: number;
+  unitCents: number;
+  totalCents: number;
+  createdAt: string;
+}
+
+// Plausibility Results (Plausibilitätsprüfungen)
+export interface PlausibilityResult {
+  id: string;
+  claimId: string;
+  ruleId: string;
+  severity: "error" | "warning" | "info";
+  message: string;
+  affectedPositions?: string[];
+  resolvedAt?: string;
+  resolvedBy?: string;
+  overrideReason?: string;
+  createdAt: string;
+}
+
+// DTA Export (Datenträgeraustausch §302)
+export interface DTAFile {
+  id: string;
+  tenantId: string;
+  billingPeriodId: string;
+  kostentraegerIk: string;
+  format: "SGB5_302";
+  checksum: string;
+  fileSizeBytes: number;
+  generatedAt: string;
+}
+
+export class BillingClient {
+  // Service Records API
+  async createServiceRecord(data: {
+    patientId: string;
+    staffId: string;
+    lkId: string;
+    performedAt: string;
+    quantity?: number;
+  }) {
+    const response = await apiClient.post("/v1/billing/service-records", data);
+    return response.json() as Promise<{ data: ServiceRecord }>;
+  }
+
+  async listServiceRecords(filters?: {
+    patientId?: string;
+    staffId?: string;
+    status?: string;
+    period?: string;
+  }) {
+    const params = new URLSearchParams();
+    if (filters?.patientId) params.append("patientId", filters.patientId);
+    if (filters?.staffId) params.append("staffId", filters.staffId);
+    if (filters?.status) params.append("status", filters.status);
+    if (filters?.period) params.append("period", filters.period);
+
+    const response = await apiClient.get(`/v1/billing/service-records?${params}`);
+    return response.json() as Promise<{ data: ServiceRecord[] }>;
+  }
+
+  async getServiceRecord(id: string) {
+    const response = await apiClient.get(`/v1/billing/service-records/${id}`);
+    return response.json() as Promise<{ data: ServiceRecord }>;
+  }
+
+  async confirmServiceRecord(id: string) {
+    const response = await apiClient.patch(`/v1/billing/service-records/${id}/confirm`, {});
+    return response.json() as Promise<{ data: ServiceRecord }>;
+  }
+
+  async deleteServiceRecord(id: string) {
+    const response = await apiClient.delete(`/v1/billing/service-records/${id}`);
+    return response.ok;
+  }
+
+  // Billing Periods API
+  async closeBillingPeriod(year: number, month: number) {
+    const response = await apiClient.post(`/v1/billing/periods/${year}/${month}/close`, {});
+    return response.json() as Promise<{ data: BillingPeriod; claimsGenerated: number }>;
+  }
+
+  async listBillingPeriods(filters?: { status?: string }) {
+    const params = new URLSearchParams();
+    if (filters?.status) params.append("status", filters.status);
+
+    const response = await apiClient.get(`/v1/billing/periods?${params}`);
+    return response.json() as Promise<{ data: BillingPeriod[] }>;
+  }
+
+  async getBillingPeriod(id: string) {
+    const response = await apiClient.get(`/v1/billing/periods/${id}`);
+    return response.json() as Promise<{ data: BillingPeriod }>;
+  }
+
+  // Billing Claims API
+  async listBillingClaims(filters?: {
+    patientId?: string;
+    periodId?: string;
+    status?: string;
+    kostentraegerIk?: string;
+  }) {
+    const params = new URLSearchParams();
+    if (filters?.patientId) params.append("patientId", filters.patientId);
+    if (filters?.periodId) params.append("periodId", filters.periodId);
+    if (filters?.status) params.append("status", filters.status);
+    if (filters?.kostentraegerIk) params.append("kostentraegerIk", filters.kostentraegerIk);
+
+    const response = await apiClient.get(`/v1/billing/claims?${params}`);
+    return response.json() as Promise<{ data: BillingClaim[] }>;
+  }
+
+  async getBillingClaim(id: string) {
+    const response = await apiClient.get(`/v1/billing/claims/${id}`);
+    return response.json() as Promise<{ data: BillingClaim; positions: BillingPosition[] }>;
+  }
+
+  async validateClaim(id: string) {
+    const response = await apiClient.post(`/v1/billing/claims/${id}/validate`, {});
+    return response.json() as Promise<{ data: BillingClaim; errors: PlausibilityResult[] }>;
+  }
+
+  async getClaimPlausibility(id: string) {
+    const response = await apiClient.get(`/v1/billing/claims/${id}/plausibility`);
+    return response.json() as Promise<{ data: PlausibilityResult[] }>;
+  }
+
+  async resolvePlausibilityError(claimId: string, resultId: string, overrideReason: string) {
+    const response = await apiClient.post(
+      `/v1/billing/claims/${claimId}/plausibility/${resultId}/resolve`,
+      { overrideReason }
+    );
+    return response.json() as Promise<{ data: PlausibilityResult }>;
+  }
+
+  // DTA Export API
+  async exportDTA(claimId: string) {
+    const response = await apiClient.post(`/v1/billing/claims/${claimId}/export-dta`, {});
+    // Response is a file download
+    const blob = await response.blob();
+    const fileName = response.headers
+      .get("content-disposition")
+      ?.split("filename=")[1]
+      ?.replace(/"/g, "") || "DTA_export.txt";
+
+    return { blob, fileName };
+  }
+
+  async downloadDTAFile(dtaFileId: string) {
+    const response = await apiClient.get(`/v1/billing/dta-files/${dtaFileId}/download`);
+    const blob = await response.blob();
+    return blob;
+  }
+
+  // Dashboard API
+  async getBillingDashboard(year: number, month: number) {
+    const response = await apiClient.get(
+      `/v1/billing/dashboard?year=${year}&month=${month}`
+    );
+    return response.json() as Promise<{
+      openClaims: number;
+      totalBilled: number;
+      errorRate: number;
+      awaitingCassettes: number;
+      rejectedCount: number;
+    }>;
+  }
+}
+
+export const billingClient = new BillingClient();
