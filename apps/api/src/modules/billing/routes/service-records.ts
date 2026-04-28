@@ -20,6 +20,7 @@ export async function serviceRecordsRoutes(fastify: FastifyInstance) {
   fastify.post<{ Body: z.infer<typeof createServiceRecordSchema> }>(
     "/v1/billing/service-records",
     {
+      onRequest: [fastify.authenticate],
       schema: {
         description: "Create a new service record (Leistungsnachweis)",
         tags: ["Billing"],
@@ -61,6 +62,7 @@ export async function serviceRecordsRoutes(fastify: FastifyInstance) {
   fastify.get<{ Querystring: Record<string, string> }>(
     "/v1/billing/service-records",
     {
+      onRequest: [fastify.authenticate],
       schema: {
         description: "List service records with filters",
         tags: ["Billing"],
@@ -98,6 +100,7 @@ export async function serviceRecordsRoutes(fastify: FastifyInstance) {
   fastify.get<{ Params: { id: string } }>(
     "/v1/billing/service-records/:id",
     {
+      onRequest: [fastify.authenticate],
       schema: {
         description: "Get a specific service record",
         tags: ["Billing"],
@@ -133,6 +136,7 @@ export async function serviceRecordsRoutes(fastify: FastifyInstance) {
   }>(
     "/v1/billing/service-records/:id/confirm",
     {
+      onRequest: [fastify.authenticate],
       schema: {
         description: "Confirm a service record (mark as confirmed by staff)",
         tags: ["Billing"],
@@ -178,6 +182,7 @@ export async function serviceRecordsRoutes(fastify: FastifyInstance) {
   fastify.delete<{ Params: { id: string } }>(
     "/v1/billing/service-records/:id",
     {
+      onRequest: [fastify.authenticate],
       schema: {
         description: "Cancel a service record",
         tags: ["Billing"],
