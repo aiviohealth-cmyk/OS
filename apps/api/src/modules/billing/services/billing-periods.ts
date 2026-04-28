@@ -5,8 +5,8 @@ import {
   serviceRecords,
   billingPositions,
   BillingPeriod,
-} from "@aivio/db/schema";
-import { eq, and, gte, lte } from "drizzle-orm";
+} from "@aivio/db";
+import { eq, and, gte, lte } from "@aivio/db";
 
 export class BillingPeriodsService {
   async getPeriod(

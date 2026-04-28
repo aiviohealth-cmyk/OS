@@ -11,8 +11,8 @@ import {
   tenants,
   kostentraeger,
   DTAFile,
-} from "@aivio/db/schema";
-import { eq, and } from "drizzle-orm";
+} from "@aivio/db";
+import { eq, and } from "@aivio/db";
 
 /**
  * DTA §302 Export Service

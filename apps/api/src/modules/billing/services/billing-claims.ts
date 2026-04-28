@@ -5,8 +5,8 @@ import {
   BillingClaim,
   NewBillingClaim,
   plausibilityResults,
-} from "@aivio/db/schema";
-import { eq, and } from "drizzle-orm";
+} from "@aivio/db";
+import { eq, and } from "@aivio/db";
 import { ruleEngine } from "./rule-engine.js";
 
 export class BillingClaimsService {

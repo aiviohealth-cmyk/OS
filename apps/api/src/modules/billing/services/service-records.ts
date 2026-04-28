@@ -3,8 +3,8 @@ import {
   serviceRecords,
   ServiceRecord,
   NewServiceRecord,
-} from "@aivio/db/schema";
-import { eq, and, desc } from "drizzle-orm";
+} from "@aivio/db";
+import { eq, and, desc } from "@aivio/db";
 
 export class ServiceRecordService {
   async createServiceRecord(

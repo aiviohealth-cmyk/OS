@@ -1,6 +1,6 @@
 import { FastifyPluginCallback, FastifyRequest, FastifyReply } from "fastify";
-import { DashboardService } from "./service";
-import { DashboardQueryParams } from "./types";
+import { DashboardService } from "./service.js";
+import { DashboardQueryParams } from "./types.js";
 
 export async function registerDashboardRoutes(fastify: any) {
   // CMO Executive Dashboard
