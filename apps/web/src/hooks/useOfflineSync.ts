@@ -6,7 +6,7 @@
 'use client';
 
 import { useEffect, useState, useCallback } from 'react';
-import { offlineDB, type SyncQueueItem } from '@/lib/offline/db';
+import { getPendingEntries, deleteOfflineEntry } from '@/lib/offline/db';
 import { watchOnlineStatus, isOnline } from '@/lib/offline/service-worker';
 import { apiClient } from '@/lib/api/client';
 import type { SyncState } from '@/lib/types';
@@ -32,7 +32,7 @@ export function useOfflineSync() {
   });
 
   const updateQueueCount = useCallback(async () => {
-    const queue = await offlineDB.getSyncQueue();
+    const queue = await getPendingEntries();
     setState((prev) => ({ ...prev, queuedItems: queue.length }));
   }, []);
 
@@ -92,23 +92,23 @@ export function useOfflineSync() {
     setState((prev) => ({ ...prev, isSyncing: true, error: null }));
 
     try {
-      const queue = await offlineDB.getSyncQueue();
+      const queue = await getPendingEntries();
 
       if (queue.length === 0) {
         setState((prev) => ({ ...prev, isSyncing: false, lastSync: new Date() }));
         return;
       }
 
-      const items = queue.map((item) => ({
-        action: item.action,
-        payload: item.payload,
+      const items = queue.map((entry) => ({
+        action: 'sync_doc_entry' as const,
+        payload: entry.payload,
       }));
 
       await apiClient.syncQueue(items);
 
       // Clear synced items
-      for (const item of queue) {
-        await offlineDB.clearSyncItem(item.id);
+      for (const entry of queue) {
+        await deleteOfflineEntry(entry.clientId);
       }
 
       setState((prev) => ({
