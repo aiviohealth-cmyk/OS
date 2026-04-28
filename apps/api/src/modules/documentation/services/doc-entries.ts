@@ -85,7 +85,7 @@ export class DocEntriesService {
         ...(data.content && { content: data.content }),
         ...(data.status && { status: data.status }),
         updatedAt: new Date(),
-      })
+      } as any)
       .where(and(eq(docEntries.id, id), eq(docEntries.tenantId, this.tenantId)))
       .returning();
 
@@ -102,7 +102,7 @@ export class DocEntriesService {
         signedBy,
         signedAt: new Date(),
         updatedAt: new Date(),
-      })
+      } as any)
       .where(and(eq(docEntries.id, id), eq(docEntries.tenantId, this.tenantId)))
       .returning();
 
@@ -117,7 +117,7 @@ export class DocEntriesService {
       .set({
         deletedAt: new Date(),
         updatedAt: new Date(),
-      })
+      } as any)
       .where(
         and(
           eq(docEntries.id, id),

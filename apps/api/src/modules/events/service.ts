@@ -24,7 +24,7 @@ export class EventsService {
         source: payload.source ?? "api",
         ipHash,
         occurredAt: payload.occurredAt ? new Date(payload.occurredAt) : new Date(),
-      })
+      } as any)
       .returning();
 
     return result[0];
@@ -48,7 +48,7 @@ export class EventsService {
       occurredAt: p.occurredAt ? new Date(p.occurredAt) : new Date(),
     }));
 
-    return db.insert(trackingEvents).values(rows).returning();
+    return db.insert(trackingEvents).values(rows as any).returning();
   }
 
   /**

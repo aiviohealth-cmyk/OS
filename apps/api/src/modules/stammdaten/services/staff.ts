@@ -141,7 +141,7 @@ export class StaffService {
 
     const result = await db
       .update(staff)
-      .set({ availability: availability as any, updatedAt: new Date() })
+      .set({ availability: availability as any, updatedAt: new Date() } as any)
       .where(and(eq(staff.id, id), eq(staff.tenantId, this.tenantId)))
       .returning();
 
@@ -153,7 +153,7 @@ export class StaffService {
 
     const result = await db
       .update(staff)
-      .set({ deletedAt: new Date() })
+      .set({ deletedAt: new Date() } as any)
       .where(and(eq(staff.id, id), eq(staff.tenantId, this.tenantId)))
       .returning();
 
