@@ -5,6 +5,7 @@ import { useSchedule } from '@/hooks/useSchedule'
 import { TourCard } from '../organisms/TourCard'
 import { Badge } from '../atoms/Badge'
 import { useOfflineSync } from '@/hooks/useOfflineSync'
+import { SyncErrorModal } from '../organisms/SyncErrorModal'
 
 class ErrorBoundary extends React.Component<
   { children: React.ReactNode },
@@ -39,10 +40,12 @@ class ErrorBoundary extends React.Component<
   }
 }
 
-export const DailySchedule: React.FC = () => {
+const DailySchedule: React.FC = () => {
   const schedule = useSchedule()
-  const { isOnline, queueCount } = useOfflineSync()
+  const offlineSync = useOfflineSync()
   const [expandedTaskId, setExpandedTaskId] = useState<string | null>(null)
+  const [showSyncErrorModal, setShowSyncErrorModal] = useState(false)
+  const [isRetrySyncing, setIsRetrySyncing] = useState(false)
 
   const todaysTasks = schedule.getTodaysTasks()
   const completedCount = todaysTasks.filter((t) => t.status === 'completed').length
@@ -52,6 +55,22 @@ export const DailySchedule: React.FC = () => {
     schedule.updateTaskStatus(taskId, 'in-progress')
     setExpandedTaskId(taskId)
   }
+
+  const handleRetrySyncClick = async () => {
+    setIsRetrySyncing(true)
+    try {
+      await offlineSync.sync()
+      setShowSyncErrorModal(false)
+    } finally {
+      setIsRetrySyncing(false)
+    }
+  }
+
+  React.useEffect(() => {
+    if (offlineSync.error && !showSyncErrorModal) {
+      setShowSyncErrorModal(true)
+    }
+  }, [offlineSync.error, showSyncErrorModal])
 
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-slate-900 pb-20">
@@ -86,15 +105,20 @@ export const DailySchedule: React.FC = () => {
             <div className="flex items-center gap-2">
               <div
                 className={`w-2 h-2 rounded-full ${
-                  isOnline ? 'bg-success-500' : 'bg-error-500'
+                  offlineSync.isOnline ? 'bg-success-500' : 'bg-error-500'
                 }`}
               />
               <span className="text-caption font-medium">
-                {isOnline ? 'Online' : 'Offline'}
+                {offlineSync.isOnline ? 'Online' : 'Offline'}
               </span>
-              {queueCount > 0 && (
+              {offlineSync.queuedItems > 0 && (
                 <Badge variant="warning">
-                  {queueCount} ausstehend
+                  {offlineSync.queuedItems} ausstehend
+                </Badge>
+              )}
+              {offlineSync.error && (
+                <Badge variant="error">
+                  ⚠ Fehler
                 </Badge>
               )}
             </div>
@@ -150,6 +174,22 @@ export const DailySchedule: React.FC = () => {
           <span className="text-2xl">+</span>
         </button>
       </div>
+
+      {/* Sync Error Modal */}
+      {offlineSync.error && (
+        <SyncErrorModal
+          isOpen={showSyncErrorModal}
+          errorType={offlineSync.error.type}
+          errorMessage={offlineSync.error.message}
+          itemCount={offlineSync.error.itemCount}
+          onRetry={handleRetrySyncClick}
+          onCancel={() => {
+            setShowSyncErrorModal(false)
+            offlineSync.clearError()
+          }}
+          isRetrying={isRetrySyncing}
+        />
+      )}
     </div>
   )
 }

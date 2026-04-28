@@ -205,10 +205,11 @@ export class RuleEngine {
       },
     });
 
-    // VISIT_ALIGNMENT: Service Record muss einem dokumentierten Visit entsprechen
+    // VISIT_ALIGNMENT: Service Record muss einem dokumentierten Visit entsprechen (±30 min Toleranz)
     this.ruleSet.set("VISIT_ALIGNMENT", {
       id: "VISIT_ALIGNMENT",
-      description: "Service Record muss einem dokumentierten Visit entsprechen",
+      description:
+        "Service Record muss einem dokumentierten Visit entsprechen (±30 min Toleranz)",
       severity: "error",
       evaluate: async (claim, positions) => {
         const toleranceMinutes = 30;
@@ -216,10 +217,40 @@ export class RuleEngine {
 
         for (const pos of positions) {
           const record = pos.serviceRecord;
+
           if (!record.visitId) {
             errors.push({
               positionIds: [pos.id],
               message: "Service Record muss einem Visit zugeordnet sein",
+            });
+            continue;
+          }
+
+          try {
+            const visit = await this.getVisit(record.visitId);
+
+            if (!visit) {
+              errors.push({
+                positionIds: [pos.id],
+                message: `Visit ${record.visitId} existiert nicht`,
+              });
+              continue;
+            }
+
+            const recordTime = new Date(record.performedAt).getTime();
+            const visitTime = new Date(visit.scheduledTime || visit.startTime).getTime();
+            const diffMinutes = Math.abs(recordTime - visitTime) / (1000 * 60);
+
+            if (diffMinutes > toleranceMinutes) {
+              errors.push({
+                positionIds: [pos.id],
+                message: `Service Record (${new Date(recordTime).toISOString()}) weicht ${Math.round(diffMinutes)} Min. von Visit ab (max. ${toleranceMinutes} Min. Toleranz)`,
+              });
+            }
+          } catch (err) {
+            errors.push({
+              positionIds: [pos.id],
+              message: "Visit-Validierung konnte nicht durchgeführt werden",
             });
           }
         }
@@ -389,6 +420,21 @@ export class RuleEngine {
       .from(leistungskomplexe)
       .where(eq(leistungskomplexe.id, lkId))
       .then((r) => r[0]);
+  }
+
+  private async getVisit(visitId: string) {
+    try {
+      const result = await db
+        .select()
+        .from(sql`visits`)
+        .where(eq(sql`id`, visitId))
+        .limit(1);
+
+      return result[0] as any;
+    } catch (err) {
+      console.warn(`Could not load visit ${visitId}:`, err);
+      return null;
+    }
   }
 }
 

@@ -13,7 +13,7 @@ interface TourDetailProps {
   onDocumentationStart: () => void
 }
 
-export const TourDetail: React.FC<TourDetailProps> = ({
+const TourDetail: React.FC<TourDetailProps> = ({
   task,
   onBack,
   onDocumentationStart,

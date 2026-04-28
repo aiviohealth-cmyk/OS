@@ -380,6 +380,7 @@ export default function ToursDashboardPage() {
         >
           <div
             ref={dialogRef}
+            tabIndex={-1}
             className="fixed bottom-0 left-0 right-0 bg-white dark:bg-slate-900 rounded-t-lg p-6 max-h-[80vh] overflow-y-auto"
             onClick={(e) => e.stopPropagation()}
             role="dialog"

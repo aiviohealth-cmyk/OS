@@ -3,6 +3,7 @@ import cors from "@fastify/cors";
 import helmet from "@fastify/helmet";
 import jwt from "@fastify/jwt";
 import rateLimit from "@fastify/rate-limit";
+import { registerAuthModule } from "./modules/auth/index.js";
 import { registerStammdatenModule } from "./modules/stammdaten/index.js";
 import { registerEventsRoutes } from "./modules/events/index.js";
 import { registerBillingModule } from "./modules/billing/index.js";
@@ -51,6 +52,7 @@ app.get("/health", async () => {
 });
 
 // Register modules
+await registerAuthModule(app);
 await registerStammdatenModule(app);
 await registerBillingModule(app);
 await registerEventsRoutes(app);

@@ -342,6 +342,84 @@ describe("Billing Module Integration Tests", () => {
       expect(error.id).toBeDefined();
       expect(error.severity).toBe("error");
     });
+
+    it("should detect missing visit alignment", async () => {
+      // Create service record without visitId
+      const today = new Date();
+      const testPatient = (
+        await db
+          .insert(patients)
+          .values({
+            tenantId: TENANT_ID,
+            firstName: "NoVisit",
+            lastName: "Test",
+            dateOfBirth: "1950-01-01",
+            gender: "male",
+            pflegeGrad: "pg2",
+            kostentraegerId: KOSTENTRAEGER_ID,
+            street: "Test",
+            houseNumber: "1",
+            postalCode: "40210",
+            city: "Düsseldorf",
+          })
+          .returning()
+      )[0];
+
+      await db.insert(serviceRecords).values({
+        tenantId: TENANT_ID,
+        patientId: testPatient!.id,
+        staffId: STAFF_ID,
+        lkId: LK01_ID,
+        performedAt: today,
+        status: "confirmed",
+        quantity: 1,
+        // Note: visitId is intentionally null
+      });
+
+      // Create new period for this test
+      const [period] = await db
+        .insert(billingPeriods)
+        .values({
+          tenantId: TENANT_ID,
+          year: 2026,
+          month: 6,
+          status: "open",
+        })
+        .returning();
+
+      // Close period and generate claims
+      await billingPeriodsService.closePeriod(TENANT_ID, 2026, 6);
+
+      // Get the claim
+      const claims = await db
+        .select()
+        .from(billingClaims)
+        .where(
+          and(
+            eq(billingClaims.tenantId, TENANT_ID),
+            eq(billingClaims.patientId, testPatient!.id)
+          )
+        );
+
+      expect(claims.length).toBeGreaterThan(0);
+      const claim = claims[0];
+
+      // Validate claim (should detect missing visit)
+      const result = await billingClaimsService.validateClaim(
+        TENANT_ID,
+        claim!.id
+      );
+
+      // Should find VISIT_ALIGNMENT error
+      const errors = await billingClaimsService.getClaimPlausibility(
+        TENANT_ID,
+        claim!.id
+      );
+
+      const visitErrors = errors.filter((e) => e.ruleId === "VISIT_ALIGNMENT");
+      expect(visitErrors.length).toBeGreaterThan(0);
+      expect(visitErrors[0].message).toContain("Visit");
+    });
   });
 
   describe("DTA Export Readiness", () => {

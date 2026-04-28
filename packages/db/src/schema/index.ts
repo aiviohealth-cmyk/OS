@@ -1,5 +1,6 @@
 export * from "./tenants.js";
 export * from "./users.js";
+export * from "./refresh_tokens.js";
 export * from "./patients.js";
 export * from "./kostentraeger.js";
 export * from "./staff.js";
