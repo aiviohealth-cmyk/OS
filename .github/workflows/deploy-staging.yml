@@ -120,6 +120,10 @@ jobs:
             kubectl exec -n aivio-staging deployment/aivio-api -- \
               node packages/db/dist/migrate.js 2>/dev/null || true
 
+            # Seed demo data (idempotent — safe to run on every deploy)
+            kubectl exec -n aivio-staging deployment/aivio-api -- \
+              node packages/db/dist/seed-demo.js 2>/dev/null || true
+
       - name: Post deployment status
         if: always()
         run: |
