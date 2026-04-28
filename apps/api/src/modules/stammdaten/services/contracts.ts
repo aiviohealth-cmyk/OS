@@ -125,7 +125,7 @@ export class ContractsService {
 
     const result = await db
       .update(contracts)
-      .set({ status: status as any, updatedAt: new Date() })
+      .set({ status: status as any, updatedAt: new Date() } as any)
       .where(and(eq(contracts.id, id), eq(contracts.tenantId, this.tenantId)))
       .returning();
 

@@ -151,7 +151,7 @@ export class PatientsService {
 
     const result = await db
       .update(patients)
-      .set({ deletedAt: new Date() })
+      .set({ deletedAt: new Date() } as any)
       .where(and(eq(patients.id, id), eq(patients.tenantId, this.tenantId)))
       .returning();
 

@@ -44,7 +44,7 @@ export async function registerEventsRoutes(fastify: any) {
       return;
     }
     const ip = (request.headers["x-forwarded-for"] as string)?.split(",")[0]?.trim() || request.ip;
-    const event = await svc.track(parsed.data, ip);
+    const event = await svc.track(parsed.data as any, ip);
     reply.status(201).send(event);
   });
 
@@ -56,7 +56,7 @@ export async function registerEventsRoutes(fastify: any) {
       return;
     }
     const ip = (request.headers["x-forwarded-for"] as string)?.split(",")[0]?.trim() || request.ip;
-    const events = await svc.trackBatch(parsed.data.events, ip);
+    const events = await svc.trackBatch(parsed.data.events as any, ip);
     reply.status(201).send({ inserted: events.length, events });
   });
 
@@ -85,7 +85,7 @@ export async function registerEventsRoutes(fastify: any) {
         reply.status(400).send({ error: "Invalid query params", details: parsed.error.issues });
         return;
       }
-      const result = await svc.funnelSummary(parsed.data);
+      const result = await svc.funnelSummary(parsed.data as any);
       reply.send({ summary: result });
     }
   );

@@ -47,7 +47,7 @@ export const DashboardService = {
         WHERE tenant_id = ${tenantId}
         AND signup_date BETWEEN ${startDate} AND ${endDate}
       `
-    );
+    ) as any[];
 
     const ttfMetrics = await db.execute(
       sql`
@@ -59,7 +59,7 @@ export const DashboardService = {
         WHERE tenant_id = ${tenantId}
         AND signup_date BETWEEN ${startDate} AND ${endDate}
       `
-    );
+    ) as any[];
 
     const selfServeMetrics = await db.execute(
       sql`
@@ -69,7 +69,7 @@ export const DashboardService = {
         WHERE tenant_id = ${tenantId}
         AND signup_date BETWEEN ${startDate} AND ${endDate}
       `
-    );
+    ) as any[];
 
     const churnMetrics = await db.execute(
       sql`
@@ -79,7 +79,7 @@ export const DashboardService = {
         FROM mv_churn_rate_daily
         LIMIT 1
       `
-    );
+    ) as any[];
 
     const funnelMetrics = await db.execute(
       sql`
@@ -90,7 +90,7 @@ export const DashboardService = {
         WHERE tenant_id = ${tenantId}
         AND signup_date BETWEEN ${startDate} AND ${endDate}
       `
-    );
+    ) as any[];
 
     // Trend data
     const trendData = await db.execute(
@@ -101,7 +101,7 @@ export const DashboardService = {
         AND signup_date BETWEEN ${startDate} AND ${endDate}
         ORDER BY signup_date ASC
       `
-    );
+    ) as any[];
 
     const cumulativeData = await db.execute(
       sql`
@@ -115,7 +115,7 @@ export const DashboardService = {
         GROUP BY DATE(occurred_at)
         ORDER BY date ASC
       `
-    );
+    ) as any[];
 
     const current = currentMetrics[0] || { activation_rate: 0 };
     const ttf = ttfMetrics[0] || { p50: 0, p75: 0, p90: 0 };
@@ -206,7 +206,7 @@ export const DashboardService = {
         WHERE tenant_id = ${tenantId}
         AND signup_date BETWEEN ${startDate} AND ${endDate}
       `
-    );
+    ) as any[];
 
     const f = funnelData[0] || {
       signups: 0,
@@ -253,7 +253,7 @@ export const DashboardService = {
         GROUP BY region
         ORDER BY activation_rate DESC
       `
-    );
+    ) as any[];
 
     return {
       period: `${startDate.toISOString().split("T")[0]} to ${endDate.toISOString().split("T")[0]}`,
@@ -301,7 +301,7 @@ export const DashboardService = {
         ORDER BY error_count DESC
         LIMIT 10
       `
-    );
+    ) as any[];
 
     const deviceData = await db.execute(
       sql`
@@ -315,7 +315,7 @@ export const DashboardService = {
         AND source IN ('web', 'mobile')
         GROUP BY source
       `
-    );
+    ) as any[];
 
     const apiData = await db.execute(
       sql`
@@ -327,13 +327,13 @@ export const DashboardService = {
         AND event_type = 'api.integration_connected'
         AND occurred_at BETWEEN ${startDate} AND ${endDate}
       `
-    );
+    ) as any[];
 
     const totalUsers = await db.execute(
       sql`
         SELECT COUNT(DISTINCT id)::integer as total FROM users WHERE tenant_id = ${tenantId}
       `
-    );
+    ) as any[];
 
     const devices: Record<string, any> = {
       web: { activationRate: 0, signupCount: 0 },
@@ -394,7 +394,7 @@ export const DashboardService = {
             AND signup_date BETWEEN ${startDate} AND ${endDate}
             ORDER BY date ASC
           `
-        );
+        ) as any[];
         break;
 
       case "ttf_median":
@@ -408,7 +408,7 @@ export const DashboardService = {
             AND signup_date BETWEEN ${startDate} AND ${endDate}
             ORDER BY date ASC
           `
-        );
+        ) as any[];
         break;
 
       case "self_serve_share":
@@ -422,7 +422,7 @@ export const DashboardService = {
             AND signup_date BETWEEN ${startDate} AND ${endDate}
             ORDER BY date ASC
           `
-        );
+        ) as any[];
         break;
     }
 

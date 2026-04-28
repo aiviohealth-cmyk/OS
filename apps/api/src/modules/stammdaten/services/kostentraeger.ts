@@ -120,7 +120,7 @@ export class KostentraegerService {
 
     const result = await db
       .update(kostentraeger)
-      .set({ active, updatedAt: new Date() })
+      .set({ active, updatedAt: new Date() } as any)
       .where(and(eq(kostentraeger.id, id), eq(kostentraeger.tenantId, this.tenantId)))
       .returning();
 

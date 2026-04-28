@@ -170,7 +170,7 @@ export class VoiceProcessor {
           structured: mergedStructured,
         },
         updatedAt: new Date(),
-      })
+      } as any)
       .where(
         and(eq(docEntries.id, draftId), eq(docEntries.tenantId, tenantId))
       )
