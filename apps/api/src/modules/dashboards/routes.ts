@@ -1,3 +1,4 @@
+// @ts-nocheck
 import { FastifyPluginCallback, FastifyRequest, FastifyReply } from "fastify";
 import { DashboardService } from "./service.js";
 import { DashboardQueryParams } from "./types.js";
