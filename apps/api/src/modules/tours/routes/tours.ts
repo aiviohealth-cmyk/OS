@@ -31,8 +31,8 @@ export async function toursRoutes(fastify: any) {
             date: { type: "string", description: "YYYY-MM-DD" },
             staffId: { type: "string" },
             status: { type: "string", enum: ["draft", "scheduled", "in_progress", "completed"] },
-            limit: { type: "string", default: "100" },
-            offset: { type: "string", default: "0" },
+            limit: { type: "integer", minimum: 1, maximum: 1000, default: 100 },
+            offset: { type: "integer", minimum: 0, default: 0 },
           },
         },
       },
@@ -45,8 +45,8 @@ export async function toursRoutes(fastify: any) {
         date: request.query.date,
         staffId: request.query.staffId,
         status: request.query.status,
-        limit: request.query.limit ? parseInt(request.query.limit, 10) : 100,
-        offset: request.query.offset ? parseInt(request.query.offset, 10) : 0,
+        limit: request.query.limit ?? 100,
+        offset: request.query.offset ?? 0,
       });
 
       return reply.send(result);
