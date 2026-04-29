@@ -11,6 +11,7 @@ export * from "./leistungskomplex_preise.js";
 export * from "./audit_events.js";
 export * from "./tracking_events.js";
 export * from "./billing_periods.js";
+export * from "./visits.js";
 export * from "./service_records.js";
 export * from "./billing_claims.js";
 export * from "./billing_positions.js";

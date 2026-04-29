@@ -1,16 +1,20 @@
-// @ts-nocheck
 import { db } from "@aivio/db";
 import {
   plausibilityResults,
   billingPositions,
   serviceRecords,
   leistungskomplexe,
-  ruleEngineConfigs,
   leistungskomplexPreise,
   billingClaims,
-  BillingClaim,
+  patients,
+  staff,
+  visits,
+  kostentraeger,
+  type BillingClaim,
+  type Leistungskomplex,
+  type Visit,
 } from "@aivio/db";
-import { eq, and, inArray, sql } from "@aivio/db";
+import { eq, and } from "@aivio/db";
 
 export interface PlausibilityError {
   ruleId: string;
@@ -19,10 +23,53 @@ export interface PlausibilityError {
   affectedPositions: string[];
 }
 
+// Shape passed to each rule's evaluate function
+interface RulePosition {
+  id: string;
+  lkId: string;
+  serviceRecordId: string | null;
+  claimId: string;
+  unitCents: number;
+  totalCents: number;
+  quantity: number;
+  serviceRecord: {
+    id: string;
+    tenantId: string;
+    patientId: string;
+    staffId: string;
+    visitId: string | null;
+    lkId: string;
+    performedAt: Date;
+    quantity: number;
+    status: string;
+    staff: { id: string; qualifications: string[] | null } | null;
+    patient: { id: string; pflegeGrad: string; kostentraegerId: string } | null;
+  } | null;
+}
+
+interface RuleClaimContext extends BillingClaim {
+  patient: { id: string; pflegeGrad: string; kostentraegerId: string } | null;
+}
+
+interface RuleError {
+  positionIds: string[];
+  message: string;
+}
+
+interface RuleDefinition {
+  id: string;
+  description: string;
+  severity: "error" | "warning" | "info";
+  evaluate: (
+    claim: RuleClaimContext,
+    positions: RulePosition[],
+    context: Record<string, unknown>
+  ) => Promise<RuleError[]>;
+}
+
 /**
  * NRW SGB XI Plausibility Rules for Billing
  *
- * These rules ensure billing claims comply with NRW Pflegeversicherung regulations.
  * Rules are versioned and can be hot-reloaded without deployment.
  */
 export class RuleEngine {
@@ -39,36 +86,35 @@ export class RuleEngine {
       description:
         "LK darf pro Tag max. 1x abgerechnet werden (außer LK07, LK10 Ausnahmen)",
       severity: "error",
-      evaluate: async (claim, positions, context) => {
+      evaluate: async (_claim, positions) => {
         const whitelistLks = ["LK07", "LK10"];
-        const errorsByDate: Map<string, string[]> = new Map();
+        const countByKey = new Map<string, string[]>();
 
         for (const pos of positions) {
           const lk = await this.getLK(pos.lkId);
           if (!lk || whitelistLks.includes(lk.lkNumber)) continue;
+          if (!pos.serviceRecord) continue;
 
           const date = new Date(pos.serviceRecord.performedAt)
             .toISOString()
             .split("T")[0];
           const key = `${pos.serviceRecord.patientId}:${date}:${lk.id}`;
 
-          if (!errorsByDate.has(key)) {
-            errorsByDate.set(key, []);
-          }
-          errorsByDate.get(key)?.push(pos.id);
+          const existing = countByKey.get(key) ?? [];
+          existing.push(pos.id);
+          countByKey.set(key, existing);
         }
 
-        const errors = [];
-        for (const [key, positionIds] of errorsByDate.entries()) {
+        const errors: RuleError[] = [];
+        for (const [key, positionIds] of countByKey.entries()) {
           if (positionIds.length > 1) {
-            const [patientId, date] = key.split(":");
+            const date = key.split(":")[1];
             errors.push({
               positionIds,
               message: `Leistung wird mehrfach am ${date} abgerechnet`,
             });
           }
         }
-
         return errors;
       },
     });
@@ -79,33 +125,32 @@ export class RuleEngine {
       description:
         "Bestimmte LK-Kombinationen am selben Tag ausgeschlossen (z.B. LK01 + LK02)",
       severity: "error",
-      evaluate: async (claim, positions) => {
-        const incompatiblePairs = [
-          ["LK01", "LK02"], // Kleine + Große Morgentoilette
-          ["LK03", "LK04"], // Kleine + Große Abendtoilette
+      evaluate: async (_claim, positions) => {
+        const incompatiblePairs: [string, string][] = [
+          ["LK01", "LK02"],
+          ["LK03", "LK04"],
         ];
 
-        const byPatientDate: Map<
+        const byPatientDate = new Map<
           string,
           { lkNumber: string; posId: string }[]
-        > = new Map();
+        >();
 
         for (const pos of positions) {
           const lk = await this.getLK(pos.lkId);
-          if (!lk) continue;
+          if (!lk || !pos.serviceRecord) continue;
 
           const date = new Date(pos.serviceRecord.performedAt)
             .toISOString()
             .split("T")[0];
           const key = `${pos.serviceRecord.patientId}:${date}`;
 
-          if (!byPatientDate.has(key)) {
-            byPatientDate.set(key, []);
-          }
-          byPatientDate.get(key)?.push({ lkNumber: lk.lkNumber, posId: pos.id });
+          const existing = byPatientDate.get(key) ?? [];
+          existing.push({ lkNumber: lk.lkNumber, posId: pos.id });
+          byPatientDate.set(key, existing);
         }
 
-        const errors = [];
+        const errors: RuleError[] = [];
         for (const entries of byPatientDate.values()) {
           for (const [lk1, lk2] of incompatiblePairs) {
             const has1 = entries.some((e) => e.lkNumber === lk1);
@@ -123,7 +168,6 @@ export class RuleEngine {
             }
           }
         }
-
         return errors;
       },
     });
@@ -134,35 +178,26 @@ export class RuleEngine {
       description:
         "Bestimmte LK erfordern Pflegefachkraft (3-jährige Ausbildung)",
       severity: "error",
-      evaluate: async (claim, positions) => {
-        const requiredLks = [
-          "LK31",
-          "LK32",
-          "LK33",
-          "LK34",
-          "LK35",
-          "LK36",
-        ];
-
-        const errors = [];
+      evaluate: async (_claim, positions) => {
+        const requiredLks = ["LK31", "LK32", "LK33", "LK34", "LK35", "LK36"];
+        const errors: RuleError[] = [];
 
         for (const pos of positions) {
           const lk = await this.getLK(pos.lkId);
           if (!lk || !requiredLks.includes(lk.lkNumber)) continue;
 
-          const staff = pos.serviceRecord.staff;
-          const hasFachkraft =
-            staff?.qualification &&
-            staff.qualification.includes("Pflegefachkraft");
+          // staff is joined in executePlausibilityCheck; qualifications is a string[]
+          const qualifications =
+            pos.serviceRecord?.staff?.qualifications ?? [];
+          const hasFachkraft = qualifications.includes("Pflegefachkraft");
 
           if (!hasFachkraft) {
             errors.push({
               positionIds: [pos.id],
-              message: `LK${lk.lkNumber} erfordert Pflegefachkraft, Mitarbeiter nicht qualifiziert`,
+              message: `${lk.lkNumber} erfordert Pflegefachkraft, Mitarbeiter nicht qualifiziert`,
             });
           }
         }
-
         return errors;
       },
     });
@@ -173,51 +208,49 @@ export class RuleEngine {
       description:
         "LK überschreitet maximale monatliche Abrechenbarkeit (z.B. LK21 max 4x/Monat)",
       severity: "warning",
-      evaluate: async (claim, positions) => {
+      evaluate: async (_claim, positions) => {
         const limits: Record<string, number> = {
-          LK21: 4, // Hausbesuch-Zuschlag
+          LK21: 4,
         };
 
-        const countByLK: Map<string, string[]> = new Map();
+        const countByLK = new Map<string, string[]>();
 
         for (const pos of positions) {
           const lk = await this.getLK(pos.lkId);
           if (!lk) continue;
 
-          const key = lk.lkNumber;
-          if (!countByLK.has(key)) {
-            countByLK.set(key, []);
-          }
-          countByLK.get(key)?.push(pos.id);
+          const existing = countByLK.get(lk.lkNumber) ?? [];
+          existing.push(pos.id);
+          countByLK.set(lk.lkNumber, existing);
         }
 
-        const errors = [];
+        const errors: RuleError[] = [];
         for (const [lkNumber, limit] of Object.entries(limits)) {
-          const positions = countByLK.get(lkNumber) || [];
-          if (positions.length > limit) {
+          const posIds = countByLK.get(lkNumber) ?? [];
+          if (posIds.length > limit) {
             errors.push({
-              positionIds: positions,
-              message: `${lkNumber} überschreitet monatliche Limite (${limit}x, aber ${positions.length}x abgerechnet)`,
+              positionIds: posIds,
+              message: `${lkNumber} überschreitet monatliche Limite (${limit}x, aber ${posIds.length}x abgerechnet)`,
             });
           }
         }
-
         return errors;
       },
     });
 
-    // VISIT_ALIGNMENT: Service Record muss einem dokumentierten Visit entsprechen (±30 min Toleranz)
+    // VISIT_ALIGNMENT: Service Record muss einem dokumentierten Visit entsprechen (±30 min)
     this.ruleSet.set("VISIT_ALIGNMENT", {
       id: "VISIT_ALIGNMENT",
       description:
         "Service Record muss einem dokumentierten Visit entsprechen (±30 min Toleranz)",
       severity: "error",
-      evaluate: async (claim, positions) => {
-        const toleranceMinutes = 30;
-        const errors = [];
+      evaluate: async (_claim, positions) => {
+        const toleranceMs = 30 * 60 * 1000;
+        const errors: RuleError[] = [];
 
         for (const pos of positions) {
           const record = pos.serviceRecord;
+          if (!record) continue;
 
           if (!record.visitId) {
             errors.push({
@@ -227,35 +260,30 @@ export class RuleEngine {
             continue;
           }
 
-          try {
-            const visit = await this.getVisit(record.visitId);
+          const visit = await this.getVisit(record.visitId);
 
-            if (!visit) {
-              errors.push({
-                positionIds: [pos.id],
-                message: `Visit ${record.visitId} existiert nicht`,
-              });
-              continue;
-            }
-
-            const recordTime = new Date(record.performedAt).getTime();
-            const visitTime = new Date(visit.scheduledTime || visit.startTime).getTime();
-            const diffMinutes = Math.abs(recordTime - visitTime) / (1000 * 60);
-
-            if (diffMinutes > toleranceMinutes) {
-              errors.push({
-                positionIds: [pos.id],
-                message: `Service Record (${new Date(recordTime).toISOString()}) weicht ${Math.round(diffMinutes)} Min. von Visit ab (max. ${toleranceMinutes} Min. Toleranz)`,
-              });
-            }
-          } catch (err) {
+          if (!visit) {
             errors.push({
               positionIds: [pos.id],
-              message: "Visit-Validierung konnte nicht durchgeführt werden",
+              message: `Visit ${record.visitId} existiert nicht`,
+            });
+            continue;
+          }
+
+          // Prefer actual check-in time; fall back to scheduled time
+          const referenceTime = visit.actualCheckinAt ?? visit.scheduledAt;
+          const recordTime = new Date(record.performedAt).getTime();
+          const visitTime = new Date(referenceTime).getTime();
+          const diffMs = Math.abs(recordTime - visitTime);
+
+          if (diffMs > toleranceMs) {
+            const diffMin = Math.round(diffMs / 60000);
+            errors.push({
+              positionIds: [pos.id],
+              message: `Service Record weicht ${diffMin} Min. vom Visit ab (max. 30 Min. Toleranz)`,
             });
           }
         }
-
         return errors;
       },
     });
@@ -263,46 +291,54 @@ export class RuleEngine {
     // PFLEGEGRAD_REQUIRED: Patient muss gültigen Pflegegrad für LK-Kategorie haben
     this.ruleSet.set("PFLEGEGRAD_REQUIRED", {
       id: "PFLEGEGRAD_REQUIRED",
-      description:
-        "Patient muss gültigen Pflegegrad für LK-Kategorie haben",
+      description: "Patient muss gültigen Pflegegrad für LK-Kategorie haben",
       severity: "error",
-      evaluate: async (claim, positions) => {
-        const errors = [];
+      evaluate: async (_claim, positions) => {
+        const errors: RuleError[] = [];
 
         for (const pos of positions) {
-          const patient = pos.serviceRecord.patient;
-          if (!patient?.pflegeGrad || patient.pflegeGrad === "pg0") {
+          const pflegeGrad = pos.serviceRecord?.patient?.pflegeGrad;
+          if (!pflegeGrad || pflegeGrad === "pg0") {
             errors.push({
               positionIds: [pos.id],
               message: "Patient hat keinen gültigen Pflegegrad",
             });
           }
         }
-
         return errors;
       },
     });
 
-    // KOSTENTRAEGER_ACTIVE: Kostenträger-Vertrag muss zum Leistungszeitpunkt aktiv sein
+    // KOSTENTRAEGER_ACTIVE: Kostenträger-Vertrag muss aktiv sein
     this.ruleSet.set("KOSTENTRAEGER_ACTIVE", {
       id: "KOSTENTRAEGER_ACTIVE",
       description:
         "Kostenträger-Vertrag muss zum Leistungszeitpunkt aktiv sein",
       severity: "error",
       evaluate: async (claim) => {
-        const errors = [];
+        const errors: RuleError[] = [];
 
-        const kostentraeger = await db
+        const kostentraegerId = claim.patient?.kostentraegerId;
+        if (!kostentraegerId) {
+          errors.push({
+            positionIds: [],
+            message: "Patient hat keinen zugeordneten Kostenträger",
+          });
+          return errors;
+        }
+
+        const kt = await db
           .select()
-          .from(sql`kostentraeger`)
+          .from(kostentraeger)
           .where(
             and(
-              eq(sql`id`, claim.patient?.kostentraegerId || ""),
-              eq(sql`active`, true)
+              eq(kostentraeger.id, kostentraegerId),
+              eq(kostentraeger.active, true)
             )
-          );
+          )
+          .then((r) => r[0]);
 
-        if (!kostentraeger.length) {
+        if (!kt) {
           errors.push({
             positionIds: [],
             message: `Kostenträger ${claim.kostentraegerName} ist nicht aktiv`,
@@ -320,7 +356,7 @@ export class RuleEngine {
         "LK-Preis muss für den Leistungszeitraum konfiguriert sein",
       severity: "error",
       evaluate: async (claim, positions) => {
-        const errors = [];
+        const errors: RuleError[] = [];
 
         for (const pos of positions) {
           const priceExists = await db
@@ -344,7 +380,6 @@ export class RuleEngine {
             });
           }
         }
-
         return errors;
       },
     });
@@ -354,9 +389,18 @@ export class RuleEngine {
     tenantId: string,
     claimId: string
   ): Promise<PlausibilityError[]> {
-    const claim = await db
-      .select()
+    // Load claim with patient data for rules that need it
+    const claimRow = await db
+      .select({
+        claim: billingClaims,
+        patient: {
+          id: patients.id,
+          pflegeGrad: patients.pflegeGrad,
+          kostentraegerId: patients.kostentraegerId,
+        },
+      })
       .from(billingClaims)
+      .leftJoin(patients, eq(billingClaims.patientId, patients.id))
       .where(
         and(
           eq(billingClaims.id, claimId),
@@ -365,11 +409,17 @@ export class RuleEngine {
       )
       .then((r) => r[0]);
 
-    if (!claim) {
+    if (!claimRow) {
       throw new Error(`Claim ${claimId} not found`);
     }
 
-    const positions = await db
+    const claim: RuleClaimContext = {
+      ...claimRow.claim,
+      patient: claimRow.patient,
+    };
+
+    // Load positions with service record + staff + patient joins
+    const rawPositions = await db
       .select({
         id: billingPositions.id,
         lkId: billingPositions.lkId,
@@ -379,18 +429,46 @@ export class RuleEngine {
         totalCents: billingPositions.totalCents,
         quantity: billingPositions.quantity,
         serviceRecord: serviceRecords,
+        staffData: {
+          id: staff.id,
+          qualifications: staff.qualifications,
+        },
+        patientData: {
+          id: patients.id,
+          pflegeGrad: patients.pflegeGrad,
+          kostentraegerId: patients.kostentraegerId,
+        },
       })
       .from(billingPositions)
       .leftJoin(
         serviceRecords,
         eq(billingPositions.serviceRecordId, serviceRecords.id)
       )
+      .leftJoin(staff, eq(serviceRecords.staffId, staff.id))
+      .leftJoin(patients, eq(serviceRecords.patientId, patients.id))
       .where(eq(billingPositions.claimId, claimId));
+
+    const positions: RulePosition[] = rawPositions.map((p) => ({
+      id: p.id,
+      lkId: p.lkId,
+      serviceRecordId: p.serviceRecordId,
+      claimId: p.claimId,
+      unitCents: p.unitCents,
+      totalCents: p.totalCents,
+      quantity: p.quantity,
+      serviceRecord: p.serviceRecord
+        ? {
+            ...p.serviceRecord,
+            staff: p.staffData,
+            patient: p.patientData,
+          }
+        : null,
+    }));
 
     const allErrors: PlausibilityError[] = [];
 
     for (const [ruleId, rule] of this.ruleSet.entries()) {
-      const errors = await rule.evaluate(claim, positions as any, {});
+      const errors = await rule.evaluate(claim, positions, {});
       for (const error of errors) {
         allErrors.push({
           ruleId,
@@ -401,7 +479,7 @@ export class RuleEngine {
       }
     }
 
-    // Store results
+    // Persist results
     for (const error of allErrors) {
       await db.insert(plausibilityResults).values({
         claimId,
@@ -415,7 +493,7 @@ export class RuleEngine {
     return allErrors;
   }
 
-  private async getLK(lkId: string) {
+  private async getLK(lkId: string): Promise<Leistungskomplex | undefined> {
     return await db
       .select()
       .from(leistungskomplexe)
@@ -423,30 +501,13 @@ export class RuleEngine {
       .then((r) => r[0]);
   }
 
-  private async getVisit(visitId: string) {
-    if (!visitId) return null;
-
-    try {
-      const result = await db.execute(
-        sql`SELECT id, "scheduledTime", "startTime" FROM visits WHERE id = ${visitId} LIMIT 1`
-      );
-
-      return result[0] as any;
-    } catch (err) {
-      return null;
-    }
+  private async getVisit(visitId: string): Promise<Visit | undefined> {
+    return await db
+      .select()
+      .from(visits)
+      .where(eq(visits.id, visitId))
+      .then((r) => r[0]);
   }
-}
-
-interface RuleDefinition {
-  id: string;
-  description: string;
-  severity: "error" | "warning" | "info";
-  evaluate: (
-    claim: any,
-    positions: any[],
-    context: any
-  ) => Promise<{ positionIds: string[]; message: string }[]>;
 }
 
 export const ruleEngine = new RuleEngine();

@@ -69,17 +69,17 @@ describe("Billing Module Integration Tests", () => {
       .returning();
     STAFF_ID = staffMember!.id;
 
-    // Create test leistungskomplex
+    // Create test leistungskomplex — shared catalog, no tenantId
     const [lk] = await db
       .insert(leistungskomplexe)
       .values({
-        tenantId: TENANT_ID,
-        lkNumber: "LK01",
         bundesland: "NRW",
-        bezeichnung: "Kleine Morgen-/Abendtoilette",
-        punktwert: 1.5,
-        effectiveFrom: "2026-01-01",
-        version: 1,
+        lkNumber: "LK01",
+        name: "Kleine Morgen-/Abendtoilette",
+        sgbType: "XI",
+        basePriceCents: 1500,
+        timeMinutes: 15,
+        validFrom: "2026-01-01",
       })
       .returning();
     LK01_ID = lk!.id;
@@ -98,7 +98,10 @@ describe("Billing Module Integration Tests", () => {
   });
 
   afterAll(async () => {
-    // Cascade delete via tenant
+    // shared-catalog LK is not cascade-deleted with the tenant
+    if (LK01_ID) {
+      await db.delete(leistungskomplexe).where(eq(leistungskomplexe.id, LK01_ID));
+    }
     if (TENANT_ID) {
       await db.delete(tenants).where(eq(tenants.id, TENANT_ID));
     }
@@ -128,7 +131,7 @@ describe("Billing Module Integration Tests", () => {
       // Confirm service record (staff signature)
       const [confirmed] = await db
         .update(serviceRecords)
-        .set({ status: "confirmed", confirmedBy: STAFF_ID, confirmedAt: new Date() })
+        .set({ status: "confirmed", confirmedByStaffId: STAFF_ID, confirmedAt: new Date() })
         .where(eq(serviceRecords.id, sr!.id))
         .returning();
 
@@ -146,7 +149,7 @@ describe("Billing Module Integration Tests", () => {
         lkId: LK01_ID,
         performedAt: today,
         status: "confirmed",
-        confirmedBy: STAFF_ID,
+        confirmedByStaffId: STAFF_ID,
         confirmedAt: today,
         quantity: 1,
       });
