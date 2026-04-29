@@ -1,18 +1,29 @@
 import { apiClient } from "./client.js";
 
-export interface ServiceTypeRevenue {
-  type: "SGB_XI" | "SGB_V" | "PRIVAT";
-  istCents: number;
-  sollCents: number;
-  forecastCents: number;
+export interface RevenueSummary {
+  istTotal: number;
+  sollTotal: number;
+  forecastTotal: number;
+  openPositionsCents: number;
+  cancelledRevenueLoss: number;
+}
+
+export interface LeistungsartRevenue {
+  leistungsart: string;
+  totalCents: number;
+  recordCount: number;
 }
 
 export interface KostentraegerRevenue {
-  ik: string;
-  name: string;
-  istCents: number;
-  sollCents: number;
-  forecastCents: number;
+  kostentraegerIk: string;
+  kostentraegerName: string;
+  totalCents: number;
+}
+
+export interface PflegegradRevenue {
+  pflegeGrad: string;
+  totalCents: number;
+  recordCount: number;
 }
 
 export interface OpenPosition {
@@ -35,37 +46,40 @@ export interface AusfallItem {
 
 export interface RevenueForecast {
   period: string;
-  istUmsatzCents: number;
-  sollUmsatzCents: number;
-  forecastUmsatzCents: number;
-  offenePositionenCents: number;
-  offenePositionenCount: number;
-  ausfallCents: number;
-  byServiceType: ServiceTypeRevenue[];
+  summary: RevenueSummary;
+  byLeistungsart: LeistungsartRevenue[];
   byKostentraeger: KostentraegerRevenue[];
+  byPflegegrad: PflegegradRevenue[];
   openPositions: OpenPosition[];
-  ausfallItems: AusfallItem[];
+  ausfallAnalyse: AusfallItem[];
 }
 
-const MOCK_FORECAST: RevenueForecast = {
-  period: "",
-  istUmsatzCents: 4520000,
-  sollUmsatzCents: 5800000,
-  forecastUmsatzCents: 5310000,
-  offenePositionenCents: 423000,
-  offenePositionenCount: 14,
-  ausfallCents: 187500,
-  byServiceType: [
-    { type: "SGB_XI", istCents: 3100000, sollCents: 3900000, forecastCents: 3650000 },
-    { type: "SGB_V", istCents: 980000, sollCents: 1200000, forecastCents: 1100000 },
-    { type: "PRIVAT", istCents: 440000, sollCents: 700000, forecastCents: 560000 },
+const MOCK_FORECAST: Omit<RevenueForecast, "period"> = {
+  summary: {
+    istTotal: 4520000,
+    sollTotal: 5800000,
+    forecastTotal: 5310000,
+    openPositionsCents: 423000,
+    cancelledRevenueLoss: 187500,
+  },
+  byLeistungsart: [
+    { leistungsart: "SGB XI", totalCents: 3100000, recordCount: 124 },
+    { leistungsart: "SGB V", totalCents: 980000, recordCount: 38 },
+    { leistungsart: "Privat", totalCents: 440000, recordCount: 17 },
   ],
   byKostentraeger: [
-    { ik: "104212505", name: "AOK NordWest", istCents: 1820000, sollCents: 2300000, forecastCents: 2100000 },
-    { ik: "105213140", name: "TK – Techniker Krankenkasse", istCents: 1240000, sollCents: 1600000, forecastCents: 1480000 },
-    { ik: "104026190", name: "DAK-Gesundheit", istCents: 860000, sollCents: 1050000, forecastCents: 970000 },
-    { ik: "104212530", name: "BKK Mobil Oil", istCents: 360000, sollCents: 450000, forecastCents: 410000 },
-    { ik: "000000000", name: "Privat / Sonstige", istCents: 240000, sollCents: 400000, forecastCents: 350000 },
+    { kostentraegerIk: "104212505", kostentraegerName: "AOK NordWest", totalCents: 1820000 },
+    { kostentraegerIk: "105213140", kostentraegerName: "TK – Techniker Krankenkasse", totalCents: 1240000 },
+    { kostentraegerIk: "104026190", kostentraegerName: "DAK-Gesundheit", totalCents: 860000 },
+    { kostentraegerIk: "104212530", kostentraegerName: "BKK Mobil Oil", totalCents: 360000 },
+    { kostentraegerIk: "000000000", kostentraegerName: "Privat / Sonstige", totalCents: 240000 },
+  ],
+  byPflegegrad: [
+    { pflegeGrad: "PG 2", totalCents: 1640000, recordCount: 52 },
+    { pflegeGrad: "PG 3", totalCents: 1380000, recordCount: 44 },
+    { pflegeGrad: "PG 4", totalCents: 980000, recordCount: 32 },
+    { pflegeGrad: "PG 5", totalCents: 420000, recordCount: 14 },
+    { pflegeGrad: "PG 1", totalCents: 100000, recordCount: 5 },
   ],
   openPositions: [
     { id: "op1", patientId: "p1", patientName: "Müller, Anna", lk: "LK 03", betragCents: 48500, faelligSince: "2026-04-10" },
@@ -74,7 +88,7 @@ const MOCK_FORECAST: RevenueForecast = {
     { id: "op4", patientId: "p4", patientName: "Fischer, Hans", lk: "LK 21", betragCents: 18900, faelligSince: "2026-04-08" },
     { id: "op5", patientId: "p5", patientName: "Bauer, Elfriede", lk: "LK 03", betragCents: 55200, faelligSince: "2026-04-05" },
   ],
-  ausfallItems: [
+  ausfallAnalyse: [
     { id: "af1", patientId: "p6", patientName: "Koch, Maria", datum: "2026-04-08", grund: "Krankenhausaufenthalt", umsatzverlustCents: 42000 },
     { id: "af2", patientId: "p7", patientName: "Richter, Otto", datum: "2026-04-12", grund: "Patientenabsage", umsatzverlustCents: 18500 },
     { id: "af3", patientId: "p8", patientName: "Braun, Helga", datum: "2026-04-15", grund: "Personalausfall", umsatzverlustCents: 31000 },
@@ -89,7 +103,6 @@ export class ReportingClient {
         `/v1/reports/revenue-forecast?period=${encodeURIComponent(period)}`
       );
     } catch {
-      // Return mock data when backend is not yet available
       return { data: { ...MOCK_FORECAST, period } };
     }
   }

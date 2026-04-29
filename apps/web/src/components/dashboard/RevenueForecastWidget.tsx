@@ -38,8 +38,11 @@ export function RevenueForecastWidget() {
 
   if (!forecast) return null;
 
-  const forecastDiff = pctDiff(forecast.forecastUmsatzCents, forecast.sollUmsatzCents);
-  const istDiff = pctDiff(forecast.istUmsatzCents, forecast.sollUmsatzCents);
+  const { summary, openPositions } = forecast;
+  const openCount = openPositions.length;
+
+  const forecastDiff = pctDiff(summary.forecastTotal, summary.sollTotal);
+  const istDiff = pctDiff(summary.istTotal, summary.sollTotal);
 
   return (
     <Link
@@ -58,7 +61,7 @@ export function RevenueForecastWidget() {
         <div>
           <div className="text-xs text-slate-400 mb-0.5">Ist (lfd. Monat)</div>
           <div className="text-lg font-bold text-slate-900 dark:text-white leading-tight">
-            {euroStr(forecast.istUmsatzCents)}
+            {euroStr(summary.istTotal)}
           </div>
           <div
             className={`text-xs font-medium mt-0.5 flex items-center gap-0.5 ${
@@ -74,7 +77,7 @@ export function RevenueForecastWidget() {
         <div>
           <div className="text-xs text-slate-400 mb-0.5">Forecast</div>
           <div className="text-lg font-bold text-primary-700 dark:text-primary-400 leading-tight">
-            {euroStr(forecast.forecastUmsatzCents)}
+            {euroStr(summary.forecastTotal)}
           </div>
           <div
             className={`text-xs font-medium mt-0.5 flex items-center gap-0.5 ${
@@ -87,13 +90,11 @@ export function RevenueForecastWidget() {
         </div>
       </div>
 
-      {forecast.offenePositionenCount > 0 && (
+      {openCount > 0 && (
         <div className="mt-3 pt-3 border-t border-slate-100 dark:border-slate-700 flex items-center justify-between">
-          <span className="text-xs text-slate-500 dark:text-slate-400">
-            Offene Positionen
-          </span>
+          <span className="text-xs text-slate-500 dark:text-slate-400">Offene Positionen</span>
           <span className="text-xs font-semibold text-amber-700 dark:text-amber-400">
-            {forecast.offenePositionenCount} · {euroStr(forecast.offenePositionenCents)}
+            {openCount} · {euroStr(summary.openPositionsCents)}
           </span>
         </div>
       )}

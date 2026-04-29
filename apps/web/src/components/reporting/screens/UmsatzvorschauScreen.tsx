@@ -3,7 +3,14 @@
 import React, { useState } from "react";
 import { useRevenueForecast } from "@/hooks/useRevenueForecast.js";
 import { reportingClient } from "@/lib/api/reporting.js";
-import type { RevenueForecast, ServiceTypeRevenue, KostentraegerRevenue, OpenPosition, AusfallItem } from "@/lib/api/reporting.js";
+import type {
+  RevenueForecast,
+  LeistungsartRevenue,
+  KostentraegerRevenue,
+  PflegegradRevenue,
+  OpenPosition,
+  AusfallItem,
+} from "@/lib/api/reporting.js";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Helpers
@@ -52,15 +59,6 @@ function pct(a: number, b: number): string {
   return `${ratio >= 0 ? "+" : ""}${ratio.toFixed(1)} %`;
 }
 
-function serviceTypeLabel(type: string): string {
-  switch (type) {
-    case "SGB_XI": return "SGB XI";
-    case "SGB_V": return "SGB V";
-    case "PRIVAT": return "Privat";
-    default: return type;
-  }
-}
-
 // ─────────────────────────────────────────────────────────────────────────────
 // Sub-components
 // ─────────────────────────────────────────────────────────────────────────────
@@ -74,8 +72,7 @@ interface KpiCardProps {
 }
 
 function KpiCard({ label, value, sub, trend, highlight }: KpiCardProps) {
-  const trendIcon =
-    trend === "up" ? "↑" : trend === "down" ? "↓" : null;
+  const trendIcon = trend === "up" ? "↑" : trend === "down" ? "↓" : null;
   const trendColor =
     trend === "up" ? "text-green-600" : trend === "down" ? "text-red-500" : "text-slate-500";
 
@@ -121,25 +118,23 @@ function LoadingSkeleton() {
 // Tab: Nach Leistungsart
 // ─────────────────────────────────────────────────────────────────────────────
 
-function TabLeistungsart({ rows }: { rows: ServiceTypeRevenue[] }) {
+function TabLeistungsart({ rows }: { rows: LeistungsartRevenue[] }) {
   return (
     <div className="overflow-x-auto">
       <table className="w-full text-sm">
         <thead>
           <tr className="border-b border-slate-200 dark:border-slate-700">
             <th className="text-left py-3 px-4 font-semibold text-slate-600 dark:text-slate-300">Leistungsart</th>
-            <th className="text-right py-3 px-4 font-semibold text-slate-600 dark:text-slate-300">Ist</th>
-            <th className="text-right py-3 px-4 font-semibold text-slate-600 dark:text-slate-300">Soll</th>
-            <th className="text-right py-3 px-4 font-semibold text-slate-600 dark:text-slate-300">Forecast</th>
+            <th className="text-right py-3 px-4 font-semibold text-slate-600 dark:text-slate-300">Gesamt</th>
+            <th className="text-right py-3 px-4 font-semibold text-slate-600 dark:text-slate-300">Leistungen</th>
           </tr>
         </thead>
         <tbody>
           {rows.map((row) => (
-            <tr key={row.type} className="border-b border-slate-100 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/50">
-              <td className="py-3 px-4 font-medium text-slate-800 dark:text-slate-200">{serviceTypeLabel(row.type)}</td>
-              <td className="py-3 px-4 text-right text-slate-700 dark:text-slate-300">{euroStr(row.istCents)}</td>
-              <td className="py-3 px-4 text-right text-slate-700 dark:text-slate-300">{euroStr(row.sollCents)}</td>
-              <td className="py-3 px-4 text-right font-medium text-primary-700 dark:text-primary-400">{euroStr(row.forecastCents)}</td>
+            <tr key={row.leistungsart} className="border-b border-slate-100 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/50">
+              <td className="py-3 px-4 font-medium text-slate-800 dark:text-slate-200">{row.leistungsart}</td>
+              <td className="py-3 px-4 text-right font-medium text-primary-700 dark:text-primary-400">{euroStr(row.totalCents)}</td>
+              <td className="py-3 px-4 text-right text-slate-600 dark:text-slate-400">{row.recordCount}</td>
             </tr>
           ))}
         </tbody>
@@ -159,21 +154,46 @@ function TabKostentraeger({ rows }: { rows: KostentraegerRevenue[] }) {
         <thead>
           <tr className="border-b border-slate-200 dark:border-slate-700">
             <th className="text-left py-3 px-4 font-semibold text-slate-600 dark:text-slate-300">Kostenträger</th>
-            <th className="text-right py-3 px-4 font-semibold text-slate-600 dark:text-slate-300">Ist</th>
-            <th className="text-right py-3 px-4 font-semibold text-slate-600 dark:text-slate-300">Soll</th>
-            <th className="text-right py-3 px-4 font-semibold text-slate-600 dark:text-slate-300">Forecast</th>
+            <th className="text-right py-3 px-4 font-semibold text-slate-600 dark:text-slate-300">Gesamt</th>
           </tr>
         </thead>
         <tbody>
           {rows.map((row) => (
-            <tr key={row.ik} className="border-b border-slate-100 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/50">
+            <tr key={row.kostentraegerIk} className="border-b border-slate-100 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/50">
               <td className="py-3 px-4">
-                <div className="font-medium text-slate-800 dark:text-slate-200">{row.name}</div>
-                <div className="text-xs text-slate-400">{row.ik}</div>
+                <div className="font-medium text-slate-800 dark:text-slate-200">{row.kostentraegerName}</div>
+                <div className="text-xs text-slate-400">{row.kostentraegerIk}</div>
               </td>
-              <td className="py-3 px-4 text-right text-slate-700 dark:text-slate-300">{euroStr(row.istCents)}</td>
-              <td className="py-3 px-4 text-right text-slate-700 dark:text-slate-300">{euroStr(row.sollCents)}</td>
-              <td className="py-3 px-4 text-right font-medium text-primary-700 dark:text-primary-400">{euroStr(row.forecastCents)}</td>
+              <td className="py-3 px-4 text-right font-medium text-primary-700 dark:text-primary-400">{euroStr(row.totalCents)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Tab: Nach Pflegegrad
+// ─────────────────────────────────────────────────────────────────────────────
+
+function TabPflegegrad({ rows }: { rows: PflegegradRevenue[] }) {
+  return (
+    <div className="overflow-x-auto">
+      <table className="w-full text-sm">
+        <thead>
+          <tr className="border-b border-slate-200 dark:border-slate-700">
+            <th className="text-left py-3 px-4 font-semibold text-slate-600 dark:text-slate-300">Pflegegrad</th>
+            <th className="text-right py-3 px-4 font-semibold text-slate-600 dark:text-slate-300">Gesamt</th>
+            <th className="text-right py-3 px-4 font-semibold text-slate-600 dark:text-slate-300">Leistungen</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((row) => (
+            <tr key={row.pflegeGrad} className="border-b border-slate-100 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/50">
+              <td className="py-3 px-4 font-medium text-slate-800 dark:text-slate-200">{row.pflegeGrad}</td>
+              <td className="py-3 px-4 text-right font-medium text-primary-700 dark:text-primary-400">{euroStr(row.totalCents)}</td>
+              <td className="py-3 px-4 text-right text-slate-600 dark:text-slate-400">{row.recordCount}</td>
             </tr>
           ))}
         </tbody>
@@ -264,7 +284,118 @@ function TabAusfallanalyse({ rows }: { rows: AusfallItem[] }) {
 // Main Screen
 // ─────────────────────────────────────────────────────────────────────────────
 
-type Tab = "leistungsart" | "kostentraeger" | "offene" | "ausfall";
+type Tab = "leistungsart" | "kostentraeger" | "pflegegrad" | "offene" | "ausfall";
+
+function renderForecast(forecast: RevenueForecast, activeTab: Tab, setActiveTab: (t: Tab) => void, handleExport: (f: "csv" | "xlsx") => void) {
+  const { summary, openPositions } = forecast;
+  const openCount = openPositions.length;
+
+  const forecastTrend: "up" | "down" =
+    summary.forecastTotal >= summary.sollTotal ? "up" : "down";
+  const istTrend: "up" | "down" =
+    summary.istTotal >= summary.sollTotal ? "up" : "down";
+
+  const tabs: { id: Tab; label: string }[] = [
+    { id: "leistungsart", label: "Leistungsart" },
+    { id: "kostentraeger", label: "Kostenträger" },
+    { id: "pflegegrad", label: "Pflegegrad" },
+    { id: "offene", label: "Offene Positionen" },
+    { id: "ausfall", label: "Ausfallanalyse" },
+  ];
+
+  return (
+    <>
+      {/* KPI Cards */}
+      <div className="px-4 pt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <KpiCard
+          label="Ist-Umsatz"
+          value={euroStr(summary.istTotal)}
+          sub={pct(summary.istTotal, summary.sollTotal) + " vs. Soll"}
+          trend={istTrend}
+        />
+        <KpiCard
+          label="Soll-Umsatz"
+          value={euroStr(summary.sollTotal)}
+        />
+        <KpiCard
+          label="Forecast"
+          value={euroStr(summary.forecastTotal)}
+          sub={pct(summary.forecastTotal, summary.sollTotal) + " vs. Soll"}
+          trend={forecastTrend}
+          highlight
+        />
+        <KpiCard
+          label="Offene Positionen"
+          value={euroStr(summary.openPositionsCents)}
+          sub={`${openCount} ${openCount === 1 ? "Position" : "Positionen"}`}
+          trend="neutral"
+        />
+      </div>
+
+      {/* Tabs */}
+      <div className="px-4 pt-6">
+        <div className="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 overflow-hidden">
+          {/* Tab Bar */}
+          <div className="flex overflow-x-auto border-b border-slate-200 dark:border-slate-700">
+            {tabs.map((tab) => (
+              <button
+                key={tab.id}
+                onClick={() => setActiveTab(tab.id)}
+                className={`flex-shrink-0 px-4 py-3 text-sm font-medium transition-colors whitespace-nowrap ${
+                  activeTab === tab.id
+                    ? "text-primary-600 dark:text-primary-400 border-b-2 border-primary-600 dark:border-primary-400 -mb-px"
+                    : "text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"
+                }`}
+              >
+                {tab.label}
+                {tab.id === "offene" && openCount > 0 && (
+                  <span className="ml-1.5 inline-flex items-center justify-center w-5 h-5 rounded-full bg-amber-100 text-amber-700 text-xs font-bold">
+                    {openCount}
+                  </span>
+                )}
+              </button>
+            ))}
+          </div>
+
+          {/* Tab Content */}
+          <div className="min-h-48">
+            {activeTab === "leistungsart" && (
+              <TabLeistungsart rows={forecast.byLeistungsart} />
+            )}
+            {activeTab === "kostentraeger" && (
+              <TabKostentraeger rows={forecast.byKostentraeger} />
+            )}
+            {activeTab === "pflegegrad" && (
+              <TabPflegegrad rows={forecast.byPflegegrad} />
+            )}
+            {activeTab === "offene" && (
+              <TabOffenePositionen rows={forecast.openPositions} />
+            )}
+            {activeTab === "ausfall" && (
+              <TabAusfallanalyse rows={forecast.ausfallAnalyse} />
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* Export Buttons */}
+      <div className="px-4 pt-4 flex gap-3">
+        <button
+          onClick={() => handleExport("csv")}
+          className="flex-1 sm:flex-none py-3 px-5 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-medium text-sm hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors"
+        >
+          Export CSV
+        </button>
+        <button
+          onClick={() => handleExport("xlsx")}
+          className="flex-1 sm:flex-none py-3 px-5 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-medium text-sm hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors"
+        >
+          Export XLSX
+        </button>
+      </div>
+    </>
+  );
+}
 
 export function UmsatzvorschauScreen() {
   const [period, setPeriod] = useState(currentPeriod);
@@ -275,19 +406,6 @@ export function UmsatzvorschauScreen() {
   function handleExport(format: "csv" | "xlsx") {
     window.location.href = reportingClient.getExportUrl(period, format);
   }
-
-  const trend = forecast
-    ? forecast.forecastUmsatzCents >= forecast.sollUmsatzCents
-      ? "up"
-      : "down"
-    : "neutral";
-
-  const tabs: { id: Tab; label: string }[] = [
-    { id: "leistungsart", label: "Nach Leistungsart" },
-    { id: "kostentraeger", label: "Nach Kostenträger" },
-    { id: "offene", label: "Offene Positionen" },
-    { id: "ausfall", label: "Ausfallanalyse" },
-  ];
 
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-slate-900 pb-20">
@@ -325,95 +443,7 @@ export function UmsatzvorschauScreen() {
         </div>
       )}
 
-      {forecast && (
-        <>
-          {/* KPI Cards */}
-          <div className="px-4 pt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
-            <KpiCard
-              label="Ist-Umsatz"
-              value={euroStr(forecast.istUmsatzCents)}
-              sub={pct(forecast.istUmsatzCents, forecast.sollUmsatzCents) + " vs. Soll"}
-              trend={forecast.istUmsatzCents >= forecast.sollUmsatzCents ? "up" : "down"}
-            />
-            <KpiCard
-              label="Soll-Umsatz"
-              value={euroStr(forecast.sollUmsatzCents)}
-            />
-            <KpiCard
-              label="Forecast"
-              value={euroStr(forecast.forecastUmsatzCents)}
-              sub={pct(forecast.forecastUmsatzCents, forecast.sollUmsatzCents) + " vs. Soll"}
-              trend={trend}
-              highlight
-            />
-            <KpiCard
-              label="Offene Positionen"
-              value={euroStr(forecast.offenePositionenCents)}
-              sub={`${forecast.offenePositionenCount} Positionen`}
-              trend="neutral"
-            />
-          </div>
-
-          {/* Tabs */}
-          <div className="px-4 pt-6">
-            <div className="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 overflow-hidden">
-              {/* Tab Bar */}
-              <div className="flex overflow-x-auto border-b border-slate-200 dark:border-slate-700">
-                {tabs.map((tab) => (
-                  <button
-                    key={tab.id}
-                    onClick={() => setActiveTab(tab.id)}
-                    className={`flex-shrink-0 px-4 py-3 text-sm font-medium transition-colors whitespace-nowrap ${
-                      activeTab === tab.id
-                        ? "text-primary-600 dark:text-primary-400 border-b-2 border-primary-600 dark:border-primary-400 -mb-px"
-                        : "text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"
-                    }`}
-                  >
-                    {tab.label}
-                    {tab.id === "offene" && forecast.offenePositionenCount > 0 && (
-                      <span className="ml-1.5 inline-flex items-center justify-center w-5 h-5 rounded-full bg-amber-100 text-amber-700 text-xs font-bold">
-                        {forecast.offenePositionenCount}
-                      </span>
-                    )}
-                  </button>
-                ))}
-              </div>
-
-              {/* Tab Content */}
-              <div className="min-h-48">
-                {activeTab === "leistungsart" && (
-                  <TabLeistungsart rows={forecast.byServiceType} />
-                )}
-                {activeTab === "kostentraeger" && (
-                  <TabKostentraeger rows={forecast.byKostentraeger} />
-                )}
-                {activeTab === "offene" && (
-                  <TabOffenePositionen rows={forecast.openPositions} />
-                )}
-                {activeTab === "ausfall" && (
-                  <TabAusfallanalyse rows={forecast.ausfallItems} />
-                )}
-              </div>
-            </div>
-          </div>
-
-          {/* Export Buttons */}
-          <div className="px-4 pt-4 flex gap-3">
-            <button
-              onClick={() => handleExport("csv")}
-              className="flex-1 sm:flex-none py-3 px-5 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-medium text-sm hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors"
-            >
-              Export CSV
-            </button>
-            <button
-              onClick={() => handleExport("xlsx")}
-              className="flex-1 sm:flex-none py-3 px-5 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-medium text-sm hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors"
-            >
-              Export XLSX
-            </button>
-          </div>
-        </>
-      )}
+      {forecast && renderForecast(forecast, activeTab, setActiveTab, handleExport)}
     </div>
   );
 }
