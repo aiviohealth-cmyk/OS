@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { RevenueForecastWidget } from '@/components/dashboard/RevenueForecastWidget.js'
 
 export default function HomePage() {
   return (
@@ -13,6 +14,11 @@ export default function HomePage() {
             <div><span className="text-slate-400">E-Mail:&nbsp;</span><span className="text-slate-800">board@aivio.test</span></div>
             <div><span className="text-slate-400">Passwort:&nbsp;</span><span className="text-slate-800">AivioDemo2026!</span></div>
           </div>
+        </div>
+
+        {/* Dashboard Widget */}
+        <div className="mb-6">
+          <RevenueForecastWidget />
         </div>
 
         <div className="bg-white rounded-xl border border-slate-200 p-6">
@@ -65,6 +71,16 @@ export default function HomePage() {
               <div>
                 <div className="font-medium text-slate-800">Verträge</div>
                 <div className="text-xs text-slate-400">Abrechnungs- und Pflegeverträge</div>
+              </div>
+              <span className="text-slate-300">→</span>
+            </Link>
+            <Link
+              href="/reporting"
+              className="flex items-center justify-between p-3 rounded-lg hover:bg-slate-50 border border-slate-100 transition-colors"
+            >
+              <div>
+                <div className="font-medium text-slate-800">Reporting</div>
+                <div className="text-xs text-slate-400">Umsatzvorschau, Erlösprognose</div>
               </div>
               <span className="text-slate-300">→</span>
             </Link>
