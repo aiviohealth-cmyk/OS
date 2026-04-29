@@ -28,3 +28,4 @@ export * from "./check_events.js";
 export * from "./vital_signs.js";
 export * from "./expert_assessments.js";
 export * from "./wound_documentation.js";
+export * from "./vital_sign_thresholds.js";
