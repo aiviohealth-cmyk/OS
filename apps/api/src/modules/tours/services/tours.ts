@@ -1,13 +1,14 @@
-// @ts-nocheck
-import { db } from "@aivio/db";
+import { createTenantDb, asTenantId } from "@aivio/db";
 import { tours, Tour, NewTour, visits, Visit } from "@aivio/db";
-import { eq, and, asc, isNull } from "@aivio/db";
+import { eq, and, asc } from "@aivio/db";
+import { isNull } from "drizzle-orm";
 
 export class ToursService {
   async createTour(
     tenantId: string,
     data: Omit<NewTour, "tenantId">
   ): Promise<Tour> {
+    const db = await createTenantDb(asTenantId(tenantId));
     const [tour] = await db
       .insert(tours)
       .values({ ...data, tenantId })
@@ -19,6 +20,7 @@ export class ToursService {
     tenantId: string,
     tourId: string
   ): Promise<{ tour: Tour; visits: Visit[] } | undefined> {
+    const db = await createTenantDb(asTenantId(tenantId));
     const [tour] = await db
       .select()
       .from(tours)
@@ -52,6 +54,7 @@ export class ToursService {
       offset?: number;
     }
   ): Promise<Tour[]> {
+    const db = await createTenantDb(asTenantId(tenantId));
     const conditions = [
       eq(tours.tenantId, tenantId),
       isNull(tours.deletedAt),
@@ -80,6 +83,7 @@ export class ToursService {
     tenantId: string,
     staffId?: string
   ): Promise<{ tour: Tour; visits: Visit[] } | undefined> {
+    const db = await createTenantDb(asTenantId(tenantId));
     const today = new Date().toISOString().split("T")[0];
     const conditions = [
       eq(tours.tenantId, tenantId),
@@ -115,6 +119,7 @@ export class ToursService {
     tourId: string,
     data: Partial<Pick<Tour, "date" | "staffId" | "status" | "notes">>
   ): Promise<Tour> {
+    const db = await createTenantDb(asTenantId(tenantId));
     const [tour] = await db
       .update(tours)
       .set({ ...data, updatedAt: new Date() })
@@ -134,6 +139,7 @@ export class ToursService {
   }
 
   async deleteTour(tenantId: string, tourId: string): Promise<Tour> {
+    const db = await createTenantDb(asTenantId(tenantId));
     const [tour] = await db
       .update(tours)
       .set({ deletedAt: new Date(), updatedAt: new Date() })

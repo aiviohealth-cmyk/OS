@@ -1,5 +1,3 @@
-// @ts-nocheck
-import { FastifyInstance } from "fastify";
 import { z } from "zod";
 import { toursService } from "../services/tours.js";
 import { broadcast } from "../services/sse-broker.js";
@@ -18,9 +16,9 @@ const updateTourSchema = z.object({
   notes: z.string().optional(),
 });
 
-export async function toursRoutes(fastify: FastifyInstance) {
+export async function toursRoutes(fastify: any) {
   // GET /v1/tours
-  fastify.get<{ Querystring: Record<string, string> }>(
+  fastify.get(
     "/v1/tours",
     {
       onRequest: [fastify.authenticate],
@@ -39,14 +37,14 @@ export async function toursRoutes(fastify: FastifyInstance) {
         },
       },
     },
-    async (request, reply) => {
-      const tenantId = request.user?.tenantId;
+    async (request: any, reply: any) => {
+      const tenantId = (request.user as any)?.tenantId;
       if (!tenantId) return reply.status(401).send({ error: "Unauthorized" });
 
       const result = await toursService.listTours(tenantId, {
         date: request.query.date,
         staffId: request.query.staffId,
-        status: request.query.status as any,
+        status: request.query.status,
         limit: request.query.limit ? parseInt(request.query.limit, 10) : 100,
         offset: request.query.offset ? parseInt(request.query.offset, 10) : 0,
       });
@@ -65,11 +63,11 @@ export async function toursRoutes(fastify: FastifyInstance) {
         tags: ["Tours"],
       },
     },
-    async (request, reply) => {
-      const tenantId = request.user?.tenantId;
+    async (request: any, reply: any) => {
+      const tenantId = (request.user as any)?.tenantId;
       if (!tenantId) return reply.status(401).send({ error: "Unauthorized" });
 
-      const staffId = request.user?.id;
+      const staffId = (request.user as any)?.id;
       const result = await toursService.getTodayTour(tenantId, staffId);
 
       if (!result) {
@@ -81,7 +79,7 @@ export async function toursRoutes(fastify: FastifyInstance) {
   );
 
   // GET /v1/tours/:id
-  fastify.get<{ Params: { id: string } }>(
+  fastify.get(
     "/v1/tours/:id",
     {
       onRequest: [fastify.authenticate],
@@ -94,8 +92,8 @@ export async function toursRoutes(fastify: FastifyInstance) {
         },
       },
     },
-    async (request, reply) => {
-      const tenantId = request.user?.tenantId;
+    async (request: any, reply: any) => {
+      const tenantId = (request.user as any)?.tenantId;
       if (!tenantId) return reply.status(401).send({ error: "Unauthorized" });
 
       const result = await toursService.getTour(tenantId, request.params.id);
@@ -108,7 +106,7 @@ export async function toursRoutes(fastify: FastifyInstance) {
   );
 
   // POST /v1/tours
-  fastify.post<{ Body: z.infer<typeof createTourSchema> }>(
+  fastify.post(
     "/v1/tours",
     {
       onRequest: [fastify.authenticate],
@@ -127,8 +125,8 @@ export async function toursRoutes(fastify: FastifyInstance) {
         },
       },
     },
-    async (request, reply) => {
-      const tenantId = request.user?.tenantId;
+    async (request: any, reply: any) => {
+      const tenantId = (request.user as any)?.tenantId;
       if (!tenantId) return reply.status(401).send({ error: "Unauthorized" });
 
       try {
@@ -145,7 +143,7 @@ export async function toursRoutes(fastify: FastifyInstance) {
   );
 
   // PATCH /v1/tours/:id
-  fastify.patch<{ Params: { id: string }; Body: z.infer<typeof updateTourSchema> }>(
+  fastify.patch(
     "/v1/tours/:id",
     {
       onRequest: [fastify.authenticate],
@@ -167,8 +165,8 @@ export async function toursRoutes(fastify: FastifyInstance) {
         },
       },
     },
-    async (request, reply) => {
-      const tenantId = request.user?.tenantId;
+    async (request: any, reply: any) => {
+      const tenantId = (request.user as any)?.tenantId;
       if (!tenantId) return reply.status(401).send({ error: "Unauthorized" });
 
       try {
@@ -188,7 +186,7 @@ export async function toursRoutes(fastify: FastifyInstance) {
   );
 
   // DELETE /v1/tours/:id (soft delete)
-  fastify.delete<{ Params: { id: string } }>(
+  fastify.delete(
     "/v1/tours/:id",
     {
       onRequest: [fastify.authenticate],
@@ -201,8 +199,8 @@ export async function toursRoutes(fastify: FastifyInstance) {
         },
       },
     },
-    async (request, reply) => {
-      const tenantId = request.user?.tenantId;
+    async (request: any, reply: any) => {
+      const tenantId = (request.user as any)?.tenantId;
       if (!tenantId) return reply.status(401).send({ error: "Unauthorized" });
 
       try {

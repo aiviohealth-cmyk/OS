@@ -1,7 +1,5 @@
-// @ts-nocheck
-import { FastifyInstance } from "fastify";
 import { z } from "zod";
-import { db } from "@aivio/db";
+import { createTenantDb, asTenantId } from "@aivio/db";
 import { visits } from "@aivio/db";
 import { eq, and } from "@aivio/db";
 import { checkEventsService } from "../services/check-events.js";
@@ -14,9 +12,9 @@ const checkEventSchema = z.object({
   deviceId: z.string().optional(),
 });
 
-export async function visitsRoutes(fastify: FastifyInstance) {
+export async function visitsRoutes(fastify: any) {
   // POST /v1/visits/:id/checkin
-  fastify.post<{ Params: { id: string }; Body: z.infer<typeof checkEventSchema> }>(
+  fastify.post(
     "/v1/visits/:id/checkin",
     {
       onRequest: [fastify.authenticate],
@@ -38,11 +36,12 @@ export async function visitsRoutes(fastify: FastifyInstance) {
         },
       },
     },
-    async (request, reply) => {
-      const tenantId = request.user?.tenantId;
+    async (request: any, reply: any) => {
+      const tenantId = (request.user as any)?.tenantId;
       if (!tenantId) return reply.status(401).send({ error: "Unauthorized" });
 
       const visitId = request.params.id;
+      const db = await createTenantDb(asTenantId(tenantId));
 
       // Verify visit belongs to this tenant
       const [visit] = await db
@@ -91,7 +90,7 @@ export async function visitsRoutes(fastify: FastifyInstance) {
   );
 
   // POST /v1/visits/:id/checkout
-  fastify.post<{ Params: { id: string }; Body: z.infer<typeof checkEventSchema> }>(
+  fastify.post(
     "/v1/visits/:id/checkout",
     {
       onRequest: [fastify.authenticate],
@@ -113,11 +112,12 @@ export async function visitsRoutes(fastify: FastifyInstance) {
         },
       },
     },
-    async (request, reply) => {
-      const tenantId = request.user?.tenantId;
+    async (request: any, reply: any) => {
+      const tenantId = (request.user as any)?.tenantId;
       if (!tenantId) return reply.status(401).send({ error: "Unauthorized" });
 
       const visitId = request.params.id;
+      const db = await createTenantDb(asTenantId(tenantId));
 
       const [visit] = await db
         .select()
