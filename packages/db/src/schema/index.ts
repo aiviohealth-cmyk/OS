@@ -26,3 +26,5 @@ export * from "./doc_templates.js";
 export * from "./voice_transcriptions.js";
 export * from "./tours.js";
 export * from "./check_events.js";
+export * from "./email_sequence_enrollments.js";
+export * from "./email_preferences.js";

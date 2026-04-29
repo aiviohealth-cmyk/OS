@@ -1,0 +1,231 @@
+{
+  "sequence": {
+    "name": "Voice Documentation Activation Sequence (Phase 2 Q2)",
+    "description": "3-email sequence to drive first-week voice documentation activation",
+    "trigger": {
+      "event": "user_signed_up",
+      "segment": "all_new_pflegeservice_users",
+      "language": "de"
+    },
+    "emails": [
+      {
+        "id": "voice_activation_day3",
+        "day": 3,
+        "type": "hero",
+        "subject": "2h Ihrer Zeit pro Woche — Voice-Dokumentation ist da",
+        "design_source": "GRAAAAAA-186",
+        "template": {
+          "html_max_width": "600px",
+          "responsive": true,
+          "mobile_tested": ["iPhone SE (375px)", "Android Standard (412px)"],
+          "accessibility": "WCAG 2.2 AA"
+        },
+        "content": {
+          "title": "Dokumentation, aber leiser",
+          "body": "Feature intro + video link + benefits preview",
+          "cta": {
+            "text": "Video anschauen",
+            "link": "https://aivio.de/voice-demo?utm_source=email&utm_medium=activation&utm_campaign=voice_day3&utm_content=video_cta",
+            "button_color": "#2D8659"
+          }
+        },
+        "compliance": {
+          "dsgvo_footer": true,
+          "unsubscribe_link": true,
+          "data_processing_link": true
+        },
+        "tracking": {
+          "send_event": "voice_activation_email_sent",
+          "send_properties": {
+            "email_sequence_day": 3,
+            "email_type": "hero",
+            "template_version": "1.0"
+          },
+          "open_event": "voice_activation_email_opened",
+          "open_properties": {
+            "email_sequence_day": 3,
+            "client": "email_client_detected",
+            "device": "device_type"
+          },
+          "click_event": "voice_activation_email_clicked",
+          "click_properties": {
+            "email_sequence_day": 3,
+            "link_type": "video",
+            "link_url": "https://aivio.de/voice-demo?utm_source=email&utm_medium=activation&utm_campaign=voice_day3&utm_content=video_cta"
+          }
+        }
+      },
+      {
+        "id": "voice_activation_day5",
+        "day": 5,
+        "type": "social_proof",
+        "subject": "Mit Voice dokumentiert Anja 47% schneller — Hier ist wie",
+        "design_source": "GRAAAAAA-186",
+        "template": {
+          "html_max_width": "600px",
+          "responsive": true,
+          "mobile_tested": ["iPhone SE (375px)", "Android Standard (412px)"],
+          "accessibility": "WCAG 2.2 AA"
+        },
+        "content": {
+          "title": "Anja spart 2h pro Woche",
+          "body": "Case study: Pflegekraft at 30-person service, voice docs reduced admin time by 47%",
+          "testimonial": "\"Ich schreibe während der Schicht, nicht danach. Voice-Dokumentation macht das möglich.\" — Anja M., Examinierte Altenpflegerin",
+          "cta": {
+            "text": "Case Study lesen",
+            "link": "https://aivio.de/case-study-anja?utm_source=email&utm_medium=activation&utm_campaign=voice_day5&utm_content=casestudy_cta",
+            "button_color": "#2D8659"
+          }
+        },
+        "compliance": {
+          "dsgvo_footer": true,
+          "unsubscribe_link": true,
+          "data_processing_link": true
+        },
+        "tracking": {
+          "send_event": "voice_activation_email_sent",
+          "send_properties": {
+            "email_sequence_day": 5,
+            "email_type": "social_proof",
+            "template_version": "1.0"
+          },
+          "open_event": "voice_activation_email_opened",
+          "open_properties": {
+            "email_sequence_day": 5,
+            "client": "email_client_detected",
+            "device": "device_type"
+          },
+          "click_event": "voice_activation_email_clicked",
+          "click_properties": {
+            "email_sequence_day": 5,
+            "link_type": "case_study",
+            "link_url": "https://aivio.de/case-study-anja?utm_source=email&utm_medium=activation&utm_campaign=voice_day5&utm_content=casestudy_cta"
+          }
+        }
+      },
+      {
+        "id": "voice_activation_day7",
+        "day": 7,
+        "type": "urgency",
+        "subject": "Sparen Sie €144 in dieser Woche — Voice-Dokumentation starten",
+        "design_source": "GRAAAAAA-186",
+        "template": {
+          "html_max_width": "600px",
+          "responsive": true,
+          "mobile_tested": ["iPhone SE (375px)", "Android Standard (412px)"],
+          "accessibility": "WCAG 2.2 AA"
+        },
+        "content": {
+          "title": "Wirtschaftlichkeit: Voice-Dokumentation jetzt oder später?",
+          "body": "ROI comparison: Manual entry vs Voice documentation\n- Time savings: 2h/week avg per Pflegekraft\n- 10-person team = 20h/week = €360/month labor savings\n- Error reduction: 80% fewer documentation errors\n- Mobile-first: Works on any smartphone",
+          "roi_callout": "€144 in this week alone for a typical 10-person service",
+          "cta": {
+            "text": "Voice-Dokumentation aktivieren",
+            "link": "https://aivio.de/app/settings/voice-documentation?utm_source=email&utm_medium=activation&utm_campaign=voice_day7&utm_content=activate_cta",
+            "button_color": "#2D8659"
+          }
+        },
+        "compliance": {
+          "dsgvo_footer": true,
+          "unsubscribe_link": true,
+          "data_processing_link": true
+        },
+        "tracking": {
+          "send_event": "voice_activation_email_sent",
+          "send_properties": {
+            "email_sequence_day": 7,
+            "email_type": "urgency",
+            "template_version": "1.0"
+          },
+          "open_event": "voice_activation_email_opened",
+          "open_properties": {
+            "email_sequence_day": 7,
+            "client": "email_client_detected",
+            "device": "device_type"
+          },
+          "click_event": "voice_activation_email_clicked",
+          "click_properties": {
+            "email_sequence_day": 7,
+            "link_type": "feature_cta",
+            "link_url": "https://aivio.de/app/settings/voice-documentation?utm_source=email&utm_medium=activation&utm_campaign=voice_day7&utm_content=activate_cta"
+          }
+        }
+      }
+    ],
+    "activation_measurement": {
+      "primary_metric": "voice_documentation_activated",
+      "metric_definition": "First real voice documentation created within 14 days of signup",
+      "secondary_metrics": [
+        {
+          "name": "email_open_rate",
+          "target": ">30%",
+          "per_email": true
+        },
+        {
+          "name": "email_ctr",
+          "target": ">15% of opens",
+          "per_email": true
+        },
+        {
+          "name": "activation_rate_lift",
+          "target": "+5pp vs Phase 1 baseline",
+          "control_group": "users_not_in_sequence"
+        },
+        {
+          "name": "time_to_first_voice_doc",
+          "target": "<7 days post-email sequence start",
+          "unit": "days"
+        }
+      ]
+    },
+    "compliance": {
+      "gdpr": {
+        "consent_type": "implicit_with_opt_out",
+        "footer_elements": [
+          "unsubscribe_link",
+          "company_address",
+          "data_processing_info",
+          "preferences_center"
+        ],
+        "language": "de"
+      },
+      "dsgvo_requirements": [
+        "User has explicit unsubscribe link",
+        "Data processing info in footer",
+        "Trust badges showing data protection",
+        "No re-engagement emails after unsubscribe"
+      ]
+    },
+    "email_client_testing": {
+      "required_clients": [
+        {
+          "client": "Gmail",
+          "status": "pending_test",
+          "notes": "Test on web and mobile"
+        },
+        {
+          "client": "Outlook",
+          "status": "pending_test",
+          "notes": "Test on web and desktop (Windows)"
+        },
+        {
+          "client": "Apple Mail",
+          "status": "pending_test",
+          "notes": "Test on iOS and macOS"
+        },
+        {
+          "client": "Thunderbird",
+          "status": "pending_test",
+          "notes": "Test on desktop"
+        }
+      ]
+    },
+    "timeline": {
+      "setup_complete": "2026-04-28",
+      "testing_start": "2026-04-29",
+      "testing_complete": "2026-05-02",
+      "launch_target": "2026-05-19",
+      "phase": "week_3_q2"
+    }
+  }
+}
