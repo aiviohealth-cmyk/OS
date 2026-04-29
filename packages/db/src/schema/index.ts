@@ -23,3 +23,8 @@ export * from "./care_plans.js";
 export * from "./care_plan_items.js";
 export * from "./doc_templates.js";
 export * from "./voice_transcriptions.js";
+export * from "./tours.js";
+export * from "./check_events.js";
+export * from "./vital_signs.js";
+export * from "./expert_assessments.js";
+export * from "./wound_documentation.js";
