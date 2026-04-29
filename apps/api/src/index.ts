@@ -10,6 +10,7 @@ import { registerBillingModule } from "./modules/billing/index.js";
 import { registerDashboardRoutes } from "./modules/dashboards/index.js";
 import { registerDocumentationRoutes } from "./modules/documentation/index.js";
 import { registerVoiceRoutes } from "./modules/voice/index.js";
+import { registerKvModule } from "./modules/kv/index.js";
 
 const isDev = process.env["NODE_ENV"] === "development";
 
@@ -60,6 +61,7 @@ await registerEventsRoutes(app);
 await registerDashboardRoutes(app);
 await registerDocumentationRoutes(app);
 await registerVoiceRoutes(app);
+await registerKvModule(app);
 
 // Start server
 const PORT = Number(process.env["PORT"] ?? 3001);
