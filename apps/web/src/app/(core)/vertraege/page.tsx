@@ -1,17 +1,7 @@
-import { Metadata } from 'next'
-import { ContractList } from '@/components/screens/ContractList'
+import { VertragList } from '@/components/kv/VertragList'
 
-export const metadata: Metadata = {
-  title: 'Stammdaten - Verträge',
-  description: 'Vertragsverwaltung und Leistungsübersicht',
-}
+export const metadata = { title: 'Pflegeverträge – aivio' }
 
-export default function ContractsPage() {
-  return (
-    <ContractList
-      onContractSelect={(contractId) => {
-        console.log('Selected contract:', contractId)
-      }}
-    />
-  )
+export default function VertraegePage() {
+  return <VertragList />
 }
