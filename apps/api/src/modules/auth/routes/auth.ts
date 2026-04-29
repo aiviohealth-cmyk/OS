@@ -3,6 +3,19 @@ import { z } from "zod";
 import { AuthService } from "../services/auth.js";
 import { db } from "@aivio/db";
 
+const BUNDESLAENDER = ["BW", "BY", "BE", "BB", "HB", "HH", "HE", "MV", "NI", "NW", "RP", "SL", "SN", "ST", "SH", "TH"] as const;
+
+const SignupSchema = z.object({
+  tenantName: z.string().min(2).max(255),
+  tenantSlug: z.string().min(2).max(100).regex(/^[a-z0-9-]+$/),
+  bundesland: z.enum(BUNDESLAENDER),
+  ikNummer: z.string().optional(),
+  email: z.string().email(),
+  password: z.string().min(8),
+  firstName: z.string().min(1).max(100),
+  lastName: z.string().min(1).max(100),
+});
+
 const LoginSchema = z.object({
   email: z.string().email(),
   password: z.string().min(6),
@@ -19,6 +32,56 @@ const LogoutSchema = z.object({
 
 export async function registerAuthRoutes(fastify: any) {
   const authService = new AuthService(db);
+
+  // POST /api/v1/auth/signup
+  fastify.post(
+    "/api/v1/auth/signup",
+    {
+      schema: {
+        description: "Register a new Pflegedienst (tenant) and admin user",
+        tags: ["Auth"],
+        body: {
+          type: "object",
+          required: ["tenantName", "tenantSlug", "bundesland", "email", "password", "firstName", "lastName"],
+          properties: {
+            tenantName: { type: "string", minLength: 2, maxLength: 255 },
+            tenantSlug: { type: "string", minLength: 2, maxLength: 100, pattern: "^[a-z0-9-]+$" },
+            bundesland: { type: "string", enum: [...BUNDESLAENDER] },
+            ikNummer: { type: "string" },
+            email: { type: "string", format: "email" },
+            password: { type: "string", minLength: 8 },
+            firstName: { type: "string", minLength: 1, maxLength: 100 },
+            lastName: { type: "string", minLength: 1, maxLength: 100 },
+          },
+        },
+        response: {
+          201: {
+            type: "object",
+            properties: {
+              tenantId: { type: "string" },
+              userId: { type: "string" },
+              message: { type: "string" },
+            },
+          },
+        },
+      },
+    },
+    async (request: FastifyRequest, reply: FastifyReply) => {
+      try {
+        const data = SignupSchema.parse(request.body);
+        const result = await authService.signup(data);
+        return reply.code(201).send({
+          ...result,
+          message: "Registration successful. You can now log in.",
+        });
+      } catch (error: any) {
+        if (error.message === "Email already registered" || error.message === "Tenant slug already taken") {
+          return reply.code(409).send({ error: error.message });
+        }
+        return reply.code(400).send({ error: error.message || "Signup failed" });
+      }
+    }
+  );
 
   // POST /api/v1/auth/login
   fastify.post(
