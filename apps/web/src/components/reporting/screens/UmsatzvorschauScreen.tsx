@@ -213,19 +213,22 @@ function TabOffenePositionen({ rows }: { rows: OpenPosition[] }) {
         <thead>
           <tr className="border-b border-slate-200 dark:border-slate-700">
             <th className="text-left py-3 px-4 font-semibold text-slate-600 dark:text-slate-300">Patient</th>
-            <th className="text-left py-3 px-4 font-semibold text-slate-600 dark:text-slate-300">LK</th>
+            <th className="text-left py-3 px-4 font-semibold text-slate-600 dark:text-slate-300">Leistung</th>
             <th className="text-right py-3 px-4 font-semibold text-slate-600 dark:text-slate-300">Betrag</th>
-            <th className="text-right py-3 px-4 font-semibold text-slate-600 dark:text-slate-300">Fällig seit</th>
+            <th className="text-right py-3 px-4 font-semibold text-slate-600 dark:text-slate-300">Erbracht am</th>
           </tr>
         </thead>
         <tbody>
           {rows.map((row) => (
-            <tr key={row.id} className="border-b border-slate-100 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/50">
+            <tr key={row.serviceRecordId} className="border-b border-slate-100 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/50">
               <td className="py-3 px-4 font-medium text-slate-800 dark:text-slate-200">{row.patientName}</td>
-              <td className="py-3 px-4 text-slate-600 dark:text-slate-400">{row.lk}</td>
-              <td className="py-3 px-4 text-right font-medium text-slate-800 dark:text-slate-200">{euroStr(row.betragCents)}</td>
+              <td className="py-3 px-4 text-slate-600 dark:text-slate-400">
+                <div>{row.lkName}</div>
+                <div className="text-xs text-slate-400">{row.lkNumber}</div>
+              </td>
+              <td className="py-3 px-4 text-right font-medium text-slate-800 dark:text-slate-200">{euroStr(row.totalCents)}</td>
               <td className="py-3 px-4 text-right text-slate-600 dark:text-slate-400">
-                {new Date(row.faelligSince).toLocaleDateString("de-DE")}
+                {new Date(row.performedAt).toLocaleDateString("de-DE")}
               </td>
             </tr>
           ))}
@@ -251,21 +254,21 @@ function TabAusfallanalyse({ rows }: { rows: AusfallItem[] }) {
         <thead>
           <tr className="border-b border-slate-200 dark:border-slate-700">
             <th className="text-left py-3 px-4 font-semibold text-slate-600 dark:text-slate-300">Patient</th>
+            <th className="text-left py-3 px-4 font-semibold text-slate-600 dark:text-slate-300">Leistung</th>
             <th className="text-left py-3 px-4 font-semibold text-slate-600 dark:text-slate-300">Datum</th>
-            <th className="text-left py-3 px-4 font-semibold text-slate-600 dark:text-slate-300">Grund</th>
             <th className="text-right py-3 px-4 font-semibold text-slate-600 dark:text-slate-300">Umsatzverlust</th>
           </tr>
         </thead>
         <tbody>
           {rows.map((row) => (
-            <tr key={row.id} className="border-b border-slate-100 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/50">
+            <tr key={row.serviceRecordId} className="border-b border-slate-100 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/50">
               <td className="py-3 px-4 font-medium text-slate-800 dark:text-slate-200">{row.patientName}</td>
+              <td className="py-3 px-4 text-slate-600 dark:text-slate-400">{row.lkName}</td>
               <td className="py-3 px-4 text-slate-600 dark:text-slate-400">
-                {new Date(row.datum).toLocaleDateString("de-DE")}
+                {new Date(row.performedAt).toLocaleDateString("de-DE")}
               </td>
-              <td className="py-3 px-4 text-slate-600 dark:text-slate-400">{row.grund}</td>
               <td className="py-3 px-4 text-right text-red-600 dark:text-red-400 font-medium">
-                -{euroStr(row.umsatzverlustCents)}
+                -{euroStr(row.revenueLossCents)}
               </td>
             </tr>
           ))}

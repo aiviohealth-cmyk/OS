@@ -27,21 +27,25 @@ export interface PflegegradRevenue {
 }
 
 export interface OpenPosition {
-  id: string;
+  serviceRecordId: string;
   patientId: string;
   patientName: string;
-  lk: string;
-  betragCents: number;
-  faelligSince: string;
+  lkName: string;
+  lkNumber: string;
+  performedAt: string;
+  quantity: number;
+  unitCents: number;
+  totalCents: number;
 }
 
 export interface AusfallItem {
-  id: string;
+  serviceRecordId: string;
   patientId: string;
   patientName: string;
-  datum: string;
-  grund: string;
-  umsatzverlustCents: number;
+  lkName: string;
+  performedAt: string;
+  quantity: number;
+  revenueLossCents: number;
 }
 
 export interface RevenueForecast {
@@ -82,17 +86,17 @@ const MOCK_FORECAST: Omit<RevenueForecast, "period"> = {
     { pflegeGrad: "PG 1", totalCents: 100000, recordCount: 5 },
   ],
   openPositions: [
-    { id: "op1", patientId: "p1", patientName: "Müller, Anna", lk: "LK 03", betragCents: 48500, faelligSince: "2026-04-10" },
-    { id: "op2", patientId: "p2", patientName: "Schmidt, Karl", lk: "LK 05", betragCents: 32000, faelligSince: "2026-04-12" },
-    { id: "op3", patientId: "p3", patientName: "Weber, Ingrid", lk: "LK 01", betragCents: 21500, faelligSince: "2026-04-15" },
-    { id: "op4", patientId: "p4", patientName: "Fischer, Hans", lk: "LK 21", betragCents: 18900, faelligSince: "2026-04-08" },
-    { id: "op5", patientId: "p5", patientName: "Bauer, Elfriede", lk: "LK 03", betragCents: 55200, faelligSince: "2026-04-05" },
+    { serviceRecordId: "op1", patientId: "p1", patientName: "Müller, Anna", lkName: "Große Morgen-/Abendtoilette", lkNumber: "LK03", performedAt: "2026-04-10", quantity: 1, unitCents: 48500, totalCents: 48500 },
+    { serviceRecordId: "op2", patientId: "p2", patientName: "Schmidt, Karl", lkName: "Behandlungspflege", lkNumber: "LK05", performedAt: "2026-04-12", quantity: 1, unitCents: 32000, totalCents: 32000 },
+    { serviceRecordId: "op3", patientId: "p3", patientName: "Weber, Ingrid", lkName: "Kleine Morgen-/Abendtoilette", lkNumber: "LK01", performedAt: "2026-04-15", quantity: 1, unitCents: 21500, totalCents: 21500 },
+    { serviceRecordId: "op4", patientId: "p4", patientName: "Fischer, Hans", lkName: "Hauswirtschaftliche Versorgung", lkNumber: "LK21", performedAt: "2026-04-08", quantity: 1, unitCents: 18900, totalCents: 18900 },
+    { serviceRecordId: "op5", patientId: "p5", patientName: "Bauer, Elfriede", lkName: "Große Morgen-/Abendtoilette", lkNumber: "LK03", performedAt: "2026-04-05", quantity: 1, unitCents: 55200, totalCents: 55200 },
   ],
   ausfallAnalyse: [
-    { id: "af1", patientId: "p6", patientName: "Koch, Maria", datum: "2026-04-08", grund: "Krankenhausaufenthalt", umsatzverlustCents: 42000 },
-    { id: "af2", patientId: "p7", patientName: "Richter, Otto", datum: "2026-04-12", grund: "Patientenabsage", umsatzverlustCents: 18500 },
-    { id: "af3", patientId: "p8", patientName: "Braun, Helga", datum: "2026-04-15", grund: "Personalausfall", umsatzverlustCents: 31000 },
-    { id: "af4", patientId: "p9", patientName: "Wolf, Gertrude", datum: "2026-04-19", grund: "Patientenabsage", umsatzverlustCents: 22500 },
+    { serviceRecordId: "af1", patientId: "p6", patientName: "Koch, Maria", lkName: "Große Morgen-/Abendtoilette", performedAt: "2026-04-08", quantity: 1, revenueLossCents: 42000 },
+    { serviceRecordId: "af2", patientId: "p7", patientName: "Richter, Otto", lkName: "Behandlungspflege", performedAt: "2026-04-12", quantity: 1, revenueLossCents: 18500 },
+    { serviceRecordId: "af3", patientId: "p8", patientName: "Braun, Helga", lkName: "Kleine Morgen-/Abendtoilette", performedAt: "2026-04-15", quantity: 1, revenueLossCents: 31000 },
+    { serviceRecordId: "af4", patientId: "p9", patientName: "Wolf, Gertrude", lkName: "Behandlungspflege", performedAt: "2026-04-19", quantity: 1, revenueLossCents: 22500 },
   ],
 };
 
