@@ -23,3 +23,5 @@ export * from "./care_plans.js";
 export * from "./care_plan_items.js";
 export * from "./doc_templates.js";
 export * from "./voice_transcriptions.js";
+export * from "./tours.js";
+export * from "./check_events.js";
