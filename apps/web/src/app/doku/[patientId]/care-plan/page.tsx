@@ -108,14 +108,14 @@ export default function CarePlanPage() {
         signedAt: signature ? new Date().toISOString() : null,
       };
 
-      await docClient.createDocumentEntry(patientId, {
+      const result = await docClient.createDocumentEntry(patientId, {
         docType: "CARE_PLAN",
         content,
         clientId: crypto.randomUUID(),
       });
 
-      if (signature) {
-        await docClient.signDocumentEntry(patientId);
+      if (signature && result.data?.id) {
+        await docClient.signDocumentEntry(result.data.id);
       }
 
       setSuccess(true);
