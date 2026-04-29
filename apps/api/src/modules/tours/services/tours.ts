@@ -1,8 +1,7 @@
 // @ts-nocheck
 import { db } from "@aivio/db";
-import { tours, Tour, NewTour } from "@aivio/db";
-import { eq, and, desc, asc, isNull, gte, lte } from "@aivio/db";
-import { sql } from "drizzle-orm";
+import { tours, Tour, NewTour, visits, Visit } from "@aivio/db";
+import { eq, and, asc, isNull } from "@aivio/db";
 
 export class ToursService {
   async createTour(
@@ -16,7 +15,10 @@ export class ToursService {
     return tour;
   }
 
-  async getTour(tenantId: string, tourId: string): Promise<Tour | undefined> {
+  async getTour(
+    tenantId: string,
+    tourId: string
+  ): Promise<{ tour: Tour; visits: Visit[] } | undefined> {
     const [tour] = await db
       .select()
       .from(tours)
@@ -27,7 +29,17 @@ export class ToursService {
           isNull(tours.deletedAt)
         )
       );
-    return tour;
+    if (!tour) return undefined;
+
+    const tourVisits = await db
+      .select()
+      .from(visits)
+      .where(
+        and(eq(visits.tourId, tourId), eq(visits.tenantId, tenantId))
+      )
+      .orderBy(asc(visits.scheduledAt));
+
+    return { tour, visits: tourVisits };
   }
 
   async listTours(
@@ -64,7 +76,10 @@ export class ToursService {
       .offset(filters?.offset ?? 0);
   }
 
-  async getTodayTour(tenantId: string, staffId?: string): Promise<Tour | undefined> {
+  async getTodayTour(
+    tenantId: string,
+    staffId?: string
+  ): Promise<{ tour: Tour; visits: Visit[] } | undefined> {
     const today = new Date().toISOString().split("T")[0];
     const conditions = [
       eq(tours.tenantId, tenantId),
@@ -81,7 +96,18 @@ export class ToursService {
       .where(and(...conditions))
       .orderBy(asc(tours.createdAt))
       .limit(1);
-    return tour;
+
+    if (!tour) return undefined;
+
+    const tourVisits = await db
+      .select()
+      .from(visits)
+      .where(
+        and(eq(visits.tourId, tour.id), eq(visits.tenantId, tenantId))
+      )
+      .orderBy(asc(visits.scheduledAt));
+
+    return { tour, visits: tourVisits };
   }
 
   async updateTour(

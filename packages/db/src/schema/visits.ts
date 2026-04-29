@@ -8,6 +8,7 @@ import {
 import { tenants } from "./tenants.js";
 import { patients } from "./patients.js";
 import { staff } from "./staff.js";
+import { tours } from "./tours.js";
 
 export const visitStatusEnum = pgEnum("visit_status", [
   "scheduled",
@@ -22,7 +23,7 @@ export const visits = pgTable("visits", {
   tenantId: text("tenant_id")
     .notNull()
     .references(() => tenants.id, { onDelete: "cascade" }),
-  tourId: text("tour_id"), // nullable — FK to tours added when tours table exists
+  tourId: text("tour_id").references(() => tours.id, { onDelete: "set null" }),
   patientId: text("patient_id")
     .notNull()
     .references(() => patients.id, { onDelete: "restrict" }),

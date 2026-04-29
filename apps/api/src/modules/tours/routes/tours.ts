@@ -70,13 +70,13 @@ export async function toursRoutes(fastify: FastifyInstance) {
       if (!tenantId) return reply.status(401).send({ error: "Unauthorized" });
 
       const staffId = request.user?.id;
-      const tour = await toursService.getTodayTour(tenantId, staffId);
+      const result = await toursService.getTodayTour(tenantId, staffId);
 
-      if (!tour) {
+      if (!result) {
         return reply.status(404).send({ error: "No tour found for today" });
       }
 
-      return reply.send({ tour, visits: [] });
+      return reply.send(result);
     }
   );
 
@@ -98,13 +98,12 @@ export async function toursRoutes(fastify: FastifyInstance) {
       const tenantId = request.user?.tenantId;
       if (!tenantId) return reply.status(401).send({ error: "Unauthorized" });
 
-      const tour = await toursService.getTour(tenantId, request.params.id);
-      if (!tour) {
+      const result = await toursService.getTour(tenantId, request.params.id);
+      if (!result) {
         return reply.status(404).send({ error: "Tour not found" });
       }
 
-      // visits joined here once GRAAAAAA-337 (visits table) is available
-      return reply.send({ tour, visits: [] });
+      return reply.send(result);
     }
   );
 

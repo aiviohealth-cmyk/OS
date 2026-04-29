@@ -1,6 +1,9 @@
 // @ts-nocheck
 import { FastifyInstance } from "fastify";
 import { z } from "zod";
+import { db } from "@aivio/db";
+import { visits } from "@aivio/db";
+import { eq, and } from "@aivio/db";
 import { checkEventsService } from "../services/check-events.js";
 import { broadcast } from "../services/sse-broker.js";
 
@@ -18,7 +21,7 @@ export async function visitsRoutes(fastify: FastifyInstance) {
     {
       onRequest: [fastify.authenticate],
       schema: {
-        description: "Check in at a visit (records GPS + timestamp)",
+        description: "Check in at a visit (records GPS + timestamp, updates visit status)",
         tags: ["Tours"],
         params: {
           type: "object",
@@ -39,12 +42,37 @@ export async function visitsRoutes(fastify: FastifyInstance) {
       const tenantId = request.user?.tenantId;
       if (!tenantId) return reply.status(401).send({ error: "Unauthorized" });
 
+      const visitId = request.params.id;
+
+      // Verify visit belongs to this tenant
+      const [visit] = await db
+        .select()
+        .from(visits)
+        .where(and(eq(visits.id, visitId), eq(visits.tenantId, tenantId)));
+
+      if (!visit) {
+        return reply.status(404).send({ error: "Visit not found" });
+      }
+
       try {
         const data = checkEventSchema.parse(request.body);
+        const clientTs = data.clientTimestamp ? new Date(data.clientTimestamp) : new Date();
+
+        // Update visit: set actual_checkin_at + in_progress status
+        await db
+          .update(visits)
+          .set({
+            actualCheckinAt: clientTs,
+            status: "in_progress",
+            updatedAt: new Date(),
+          })
+          .where(and(eq(visits.id, visitId), eq(visits.tenantId, tenantId)));
+
+        // Record GPS evidence in check_events
         const event = await checkEventsService.createCheckEvent(tenantId, {
-          visitId: request.params.id,
+          visitId,
           type: "check_in",
-          clientTimestamp: data.clientTimestamp ? new Date(data.clientTimestamp) : new Date(),
+          clientTimestamp: clientTs,
           gpsLat: data.gpsLat,
           gpsLng: data.gpsLng,
           deviceId: data.deviceId,
@@ -52,7 +80,7 @@ export async function visitsRoutes(fastify: FastifyInstance) {
 
         broadcast(tenantId, {
           type: "visit:checkin",
-          data: { visitId: request.params.id, checkEvent: event },
+          data: { visitId, checkEvent: event },
         });
 
         return reply.status(201).send(event);
@@ -68,7 +96,7 @@ export async function visitsRoutes(fastify: FastifyInstance) {
     {
       onRequest: [fastify.authenticate],
       schema: {
-        description: "Check out from a visit (records GPS + timestamp)",
+        description: "Check out from a visit (records GPS + timestamp, marks visit completed)",
         tags: ["Tours"],
         params: {
           type: "object",
@@ -89,12 +117,35 @@ export async function visitsRoutes(fastify: FastifyInstance) {
       const tenantId = request.user?.tenantId;
       if (!tenantId) return reply.status(401).send({ error: "Unauthorized" });
 
+      const visitId = request.params.id;
+
+      const [visit] = await db
+        .select()
+        .from(visits)
+        .where(and(eq(visits.id, visitId), eq(visits.tenantId, tenantId)));
+
+      if (!visit) {
+        return reply.status(404).send({ error: "Visit not found" });
+      }
+
       try {
         const data = checkEventSchema.parse(request.body);
+        const clientTs = data.clientTimestamp ? new Date(data.clientTimestamp) : new Date();
+
+        // Update visit: set actual_checkout_at + completed status
+        await db
+          .update(visits)
+          .set({
+            actualCheckoutAt: clientTs,
+            status: "completed",
+            updatedAt: new Date(),
+          })
+          .where(and(eq(visits.id, visitId), eq(visits.tenantId, tenantId)));
+
         const event = await checkEventsService.createCheckEvent(tenantId, {
-          visitId: request.params.id,
+          visitId,
           type: "check_out",
-          clientTimestamp: data.clientTimestamp ? new Date(data.clientTimestamp) : new Date(),
+          clientTimestamp: clientTs,
           gpsLat: data.gpsLat,
           gpsLng: data.gpsLng,
           deviceId: data.deviceId,
@@ -102,7 +153,7 @@ export async function visitsRoutes(fastify: FastifyInstance) {
 
         broadcast(tenantId, {
           type: "visit:checkout",
-          data: { visitId: request.params.id, checkEvent: event },
+          data: { visitId, checkEvent: event },
         });
 
         return reply.status(201).send(event);

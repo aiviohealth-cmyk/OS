@@ -6,6 +6,7 @@ import {
   pgEnum,
 } from "drizzle-orm/pg-core";
 import { tenants } from "./tenants.js";
+import { visits } from "./visits.js";
 
 export const checkEventTypeEnum = pgEnum("check_event_type", [
   "check_in",
@@ -13,13 +14,14 @@ export const checkEventTypeEnum = pgEnum("check_event_type", [
 ]);
 
 // Stores GPS + timestamp evidence for visit check-in/check-out events.
-// visit_id references visits.id (FK added once GRAAAAAA-337 lands).
 export const checkEvents = pgTable("check_events", {
   id: text("id").primaryKey().default("gen_random_uuid()"),
   tenantId: text("tenant_id")
     .notNull()
     .references(() => tenants.id, { onDelete: "cascade" }),
-  visitId: text("visit_id").notNull(),
+  visitId: text("visit_id")
+    .notNull()
+    .references(() => visits.id, { onDelete: "cascade" }),
   type: checkEventTypeEnum("type").notNull(),
   clientTimestamp: timestamp("client_timestamp", { withTimezone: true }).notNull(),
   gpsLat: doublePrecision("gps_lat"),
