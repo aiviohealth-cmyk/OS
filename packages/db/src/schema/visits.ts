@@ -36,6 +36,7 @@ export const visits = pgTable("visits", {
   status: visitStatusEnum("status").notNull().default("scheduled"),
   locationLat: integer("location_lat"),
   locationLon: integer("location_lon"),
+  sortOrder: integer("sort_order").default(0),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });

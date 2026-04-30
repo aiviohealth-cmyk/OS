@@ -9,9 +9,17 @@ import {
   createTenantDb,
   voiceTranscriptions,
   docEntries,
+  users,
   eq,
   and,
+  sql,
 } from "@aivio/db";
+import { db } from "@aivio/db";
+import { EventsService } from "../../events/service.js";
+import { EventTypes } from "../../events/types.js";
+import { CAMPAIGN_ID } from "../../../email/voice-documentation-sequence.config.js";
+
+const eventsService = new EventsService();
 import { SttClient } from "./stt-client.js";
 import { NlpProcessor } from "./nlp-processor.js";
 import { ComplianceValidator } from "./compliance.js";
@@ -176,6 +184,59 @@ export class VoiceProcessor {
       )
       .returning();
 
+    // Fire voice_documentation_activated on first-ever confirmed voice doc for this user.
+    this.maybeFireActivationEvent(confirmedBy, tenantId, currentContent).catch(() => {});
+
     return confirmed;
+  }
+
+  private async maybeFireActivationEvent(
+    userId: string,
+    tenantId: TenantId,
+    content: Record<string, unknown>
+  ): Promise<void> {
+    // Count previously confirmed voice docs for this user (exclude the one just confirmed)
+    const [countRow] = await db
+      .select({ count: sql<number>`COUNT(*)` })
+      .from(docEntries)
+      .where(
+        and(
+          eq(docEntries.tenantId, tenantId),
+          eq(docEntries.createdBy, userId),
+          eq(docEntries.status, "FINAL"),
+          sql`content->>'source' = 'voice'`
+        )
+      );
+
+    // Only fire if this is (now) exactly the first confirmed voice doc
+    if (Number(countRow?.count ?? 0) !== 1) return;
+
+    // Resolve user signup date for time_since_signup_days
+    const [user] = await db
+      .select({ createdAt: users.createdAt })
+      .from(users)
+      .where(eq(users.id, userId))
+      .limit(1);
+
+    const now = new Date();
+    const signupDays = user?.createdAt
+      ? Math.floor((now.getTime() - user.createdAt.getTime()) / 86400000)
+      : null;
+
+    const transcript: string = (content["transcript"] as string | undefined) ?? "";
+    const wordCount = transcript.split(/\s+/).filter(Boolean).length;
+
+    await eventsService.track({
+      eventType: EventTypes.VOICE_DOCUMENTATION_ACTIVATED,
+      userId,
+      source: "server",
+      properties: {
+        time_since_signup_days: signupDays,
+        first_voice_doc_type: "visit_note",
+        words_transcribed: wordCount,
+        success: true,
+        campaign_id: CAMPAIGN_ID,
+      },
+    });
   }
 }

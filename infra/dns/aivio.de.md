@@ -1,7 +1,7 @@
 # DNS Records — aivio.de
 
 Email authentication records for the `aivio.de` sending domain.
-Required before the voice documentation email sequence goes live (2026-05-09).
+Required before the voice documentation email sequence goes live (2026-05-19).
 
 Verify with: https://mxtoolbox.com/SuperTool.aspx
 
@@ -9,114 +9,82 @@ Verify with: https://mxtoolbox.com/SuperTool.aspx
 
 ## SPF
 
-**Record type:** TXT
-**Host:** `@` (aivio.de)
+**Record type:** TXT  
+**Host:** `@` (aivio.de)  
 **Value:**
 ```
-v=spf1 include:sendgrid.net ~all
+v=spf1 include:<sending-provider-spf-domain> ~all
 ```
 
 **Notes:**
-- Allows SendGrid to send email on behalf of aivio.de.
-- Use `~all` (softfail) initially; harden to `-all` after 14-day DMARC monitoring shows no legitimate sources are missing.
+- Replace `<sending-provider-spf-domain>` with your ESP's SPF include (e.g. `spf.brevo.com` for Brevo, `sendgrid.net` for SendGrid).
+- Use `~all` (softfail) now; harden to `-all` after a 14-day DMARC monitoring period shows no legitimate sources are missing.
 - Verify: `dig TXT aivio.de` or MXToolbox SPF check.
 
 ---
 
 ## DKIM
 
-**Record type:** CNAME × 2 (SendGrid generates these in the dashboard)
+**Record type:** TXT  
+**Host:** `email._domainkey.aivio.de`  
+**Key size:** 2048-bit RSA  
+**Selector:** `email`
+
+**Value template:**
+```
+v=DKIM1; k=rsa; p=<2048-bit-public-key>
+```
+
 **Setup steps:**
-1. Log into SendGrid → Settings → Sender Authentication → Authenticate a Domain.
-2. Enter domain: `aivio.de`.
-3. SendGrid provides two CNAME records (s1 + s2 selectors). Publish them as-is:
-
-| Type  | Host                                      | Value                                          |
-|-------|-------------------------------------------|------------------------------------------------|
-| CNAME | `s1._domainkey.aivio.de`                  | `s1.domainkey.u<id>.wl.sendgrid.net`           |
-| CNAME | `s2._domainkey.aivio.de`                  | `s2.domainkey.u<id>.wl.sendgrid.net`           |
-
-Replace `<id>` with the numeric ID shown in the SendGrid dashboard.
-
-4. After publishing, click **Verify** in SendGrid. The domain status turns green.
-5. Verify: MXToolbox DKIM check with selector `s1` and domain `aivio.de`.
+1. Generate a 2048-bit DKIM key pair in your ESP dashboard (or via `openssl genrsa -out dkim-private.pem 2048`).
+2. Obtain the public key in DNS TXT format from your ESP.
+3. Publish the TXT record above with the public key value.
+4. Verify: `dig TXT email._domainkey.aivio.de` or MXToolbox DKIM check with selector `email`.
 
 **Notes:**
-- CNAME-based DKIM is managed by SendGrid (key rotation handled automatically).
-- Do not commit private keys — they never leave SendGrid.
+- The private key must remain in your ESP's custody only — never commit it to this repo.
+- Rotate the key annually or immediately if a breach is suspected.
 
 ---
 
 ## DMARC
 
-**Record type:** TXT
-**Host:** `_dmarc.aivio.de`
+**Record type:** TXT  
+**Host:** `_dmarc.aivio.de`  
 **Value:**
 ```
-v=DMARC1; p=quarantine; rua=mailto:dmarc@aivio.health; pct=100;
+v=DMARC1; p=quarantine; rua=mailto:dmarc@aivio.health; ruf=mailto:dmarc@aivio.health; sp=quarantine; adkim=r; aspf=r; pct=100
 ```
 
-**Rollout plan:**
-1. Start with `p=quarantine` to quarantine failing messages without hard rejection.
-2. Monitor `rua` reports at `dmarc@aivio.health` for 14 days.
-3. If no legitimate sources fail, escalate to `p=reject`.
+**Policy:** `p=quarantine` — messages failing DMARC are quarantined (spam folder).  
+**Aggregate reports:** `rua=mailto:dmarc@aivio.health`
+
+**Migration path:**
+1. Start with `p=none` and `rua` only for 2 weeks to collect aggregate reports.
+2. Review reports at `dmarc@aivio.health` for sources not covered by SPF/DKIM.
+3. Advance to `p=quarantine` once legitimate mail passes cleanly.
+4. Long-term target: `p=reject` after 30+ days of clean DMARC reports.
 
 **Verify:** `dig TXT _dmarc.aivio.de` or MXToolbox DMARC check.
 
 ---
 
-## SendGrid SMTP relay for aivio.de
+## Validation Checklist (run before launch)
 
-Once domain auth is verified in SendGrid, update the email env vars:
-
-```env
-SMTP_HOST=smtp.sendgrid.net
-SMTP_PORT=587
-SMTP_USER=apikey
-SMTP_PASS=<sendgrid-api-key>
-SMTP_FROM=noreply@aivio.de
-```
-
-The `SMTP_FROM` change to `@aivio.de` makes outgoing voice documentation emails
-originate from the aivio.de brand domain.
+| Check | Tool | Expected |
+|---|---|---|
+| SPF record exists | MXToolbox SPF | `spf1 ... ~all` passes |
+| SPF includes ESP domain | MXToolbox SPF | No "PermError" or "TempError" |
+| DKIM record exists | MXToolbox DKIM | Selector `email` resolves |
+| DKIM 2048-bit | `dig TXT email._domainkey.aivio.de` | Key length ≥ 2048 |
+| DMARC record exists | MXToolbox DMARC | `p=quarantine` or stronger |
+| DMARC reports flowing | `dmarc@aivio.health` inbox | Aggregate XML reports after first send |
+| Test email passes | mail-tester.com | Score ≥ 9/10 |
 
 ---
 
-## Validation Checklist (run before 2026-05-09)
+## Contact
 
-- [ ] SPF TXT record published for `aivio.de`
-- [ ] SendGrid domain authentication completed (CNAME s1 + s2 verified green)
-- [ ] DMARC TXT record published for `_dmarc.aivio.de`
-- [ ] Test email sent from SendGrid → received without spam flag in Gmail + Outlook
-- [ ] MXToolbox all-green for SPF, DKIM, DMARC on `aivio.de`
-- [ ] `SMTP_FROM=noreply@aivio.de` set in production env
-
----
-
-## Tracking Pixel URLs (for FrontendEngineer)
-
-Use these URLs as the `{{OPEN_TRACKING_URL}}` replacement in the voice documentation templates:
-
-| Template           | Tracking URL                                                           |
-|--------------------|------------------------------------------------------------------------|
-| Day 3 (Hero)       | `https://api.aivio.health/api/v1/email/open?t=voice-day3`             |
-| Day 5 (Social Proof) | `https://api.aivio.health/api/v1/email/open?t=voice-day5`           |
-| Day 7 (Urgency)    | `https://api.aivio.health/api/v1/email/open?t=voice-day7`             |
-
-The endpoint returns a 1×1 transparent GIF and fires a `voice_activation_email_opened`
-event in the analytics pipeline. No token required for the testing window (May 9–16).
-
----
-
-## Image Hosting URLs (for FrontendEngineer)
-
-Email assets are served as static files from the website public directory:
-
-| Asset                  | URL                                                          |
-|------------------------|--------------------------------------------------------------|
-| Workflow diagram       | `https://aivio.health/email/voice-workflow-de.png`           |
-| Anja avatar (Day 5)    | `https://aivio.health/email/anja-avatar.jpg`                 |
-
-**Action required (board):** Upload the final production images to
-`aivio-website/public/email/`. Placeholder SVGs are committed for testing.
-Replace before the production send window (2026-05-19).
+- DNS provider access: DevOps / infrastructure lead
+- ESP DKIM key provisioning: Backend team
+- DMARC report inbox: `dmarc@aivio.health` — monitored by DevOps

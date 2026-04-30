@@ -31,6 +31,12 @@ export const EventTypes = {
   USER_SUPPORT_TICKET_OPENED: "user.support_ticket_opened",
   FEATURE_ERROR_ENCOUNTERED: "feature.error_encountered",
 
+  // --- Voice Email Activation Sequence (Phase 2 Q2) ---
+  VOICE_ACTIVATION_EMAIL_SENT: "voice_activation_email_sent",
+  VOICE_ACTIVATION_EMAIL_OPENED: "voice_activation_email_opened",
+  VOICE_ACTIVATION_EMAIL_CLICKED: "voice_activation_email_clicked",
+  VOICE_DOCUMENTATION_ACTIVATED: "voice_documentation_activated",
+
   // --- Stammdaten (server-side) ---
   STAMMDATEN_PATIENT_CREATED: "stammdaten.patient.created",
   STAMMDATEN_PATIENT_UPDATED: "stammdaten.patient.updated",
