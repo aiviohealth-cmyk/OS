@@ -6,7 +6,7 @@ import { db } from "@aivio/db";
 const LoginSchema = z.object({
   email: z.string().email(),
   password: z.string().min(6),
-  tenantId: z.string().uuid(),
+  tenantId: z.string().min(1),
 });
 
 const RefreshSchema = z.object({
@@ -33,7 +33,7 @@ export async function registerAuthRoutes(fastify: any) {
           properties: {
             email: { type: "string", format: "email" },
             password: { type: "string", minLength: 6 },
-            tenantId: { type: "string", format: "uuid" },
+            tenantId: { type: "string", minLength: 1 },
           },
         },
         response: {

@@ -70,6 +70,7 @@ jobs:
           file: apps/web/Dockerfile
           push: true
           tags: ${{ env.IMAGE_PREFIX }}/aivio-web:staging-${{ github.sha }}
+          build-args: NEXT_PUBLIC_API_URL=https://staging.aivio.health/api
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
