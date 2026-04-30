@@ -1,6 +1,18 @@
 import type { FastifyRequest, FastifyReply } from "fastify";
 import { z } from "zod";
 import { EventsService } from "./service.js";
+import { EventTypes } from "./types.js";
+
+// 1×1 transparent GIF for email open tracking pixel
+const TRACKING_PIXEL = Buffer.from(
+  "R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7",
+  "base64"
+);
+
+const TrackEmailOpenSchema = z.object({
+  t: z.enum(["voice-day3", "voice-day5", "voice-day7"]).optional(),
+  tid: z.string().max(128).optional(),
+});
 
 const TrackEventSchema = z.object({
   eventType: z.string().min(1).max(100),
@@ -89,4 +101,47 @@ export async function registerEventsRoutes(fastify: any) {
       reply.send({ summary: result });
     }
   );
+
+  // GET /api/v1/email/open — 1×1 tracking pixel for voice documentation emails (no auth, public)
+  // Called by email clients when the recipient opens the email.
+  // Returns a transparent GIF and asynchronously records the open event.
+  // URL for templates: https://api.aivio.health/api/v1/email/open?t=voice-day3
+  fastify.get("/api/v1/email/open", async (request: FastifyRequest, reply: FastifyReply) => {
+    const parsed = TrackEmailOpenSchema.safeParse(request.query);
+    if (parsed.success) {
+      const { t: template, tid } = parsed.data;
+      const ip = (request.headers["x-forwarded-for"] as string)?.split(",")[0]?.trim() || request.ip;
+      const ua = ((request.headers["user-agent"] as string) ?? "").toLowerCase();
+      const client = ua.includes("gmail")
+        ? "gmail"
+        : ua.includes("outlook")
+          ? "outlook"
+          : ua.includes("applemail") || ua.includes("apple mail")
+            ? "apple"
+            : ua.includes("thunderbird")
+              ? "thunderbird"
+              : "unknown";
+
+      // Fire-and-forget — never block the pixel response
+      svc
+        .track(
+          {
+            eventType: EventTypes.VOICE_ACTIVATION_EMAIL_OPENED,
+            tenantId: tid,
+            source: "server",
+            properties: { template: template ?? "unknown", client },
+          },
+          ip
+        )
+        .catch(() => {});
+    }
+
+    reply
+      .header("Content-Type", "image/gif")
+      .header("Cache-Control", "no-cache, no-store, must-revalidate")
+      .header("Pragma", "no-cache")
+      .header("Expires", "0")
+      .status(200)
+      .send(TRACKING_PIXEL);
+  });
 }
