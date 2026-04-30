@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { RevenueForecastWidget } from '@/components/dashboard/RevenueForecastWidget.js'
+import { RevenueForecastWidget } from '@/components/dashboard/RevenueForecastWidget'
 
 export default function HomePage() {
   return (

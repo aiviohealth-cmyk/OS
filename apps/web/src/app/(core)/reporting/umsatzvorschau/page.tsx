@@ -1,5 +1,5 @@
 import { Metadata } from "next";
-import { UmsatzvorschauScreen } from "@/components/reporting/screens/UmsatzvorschauScreen.js";
+import { UmsatzvorschauScreen } from "@/components/reporting/screens/UmsatzvorschauScreen";
 
 export const metadata: Metadata = {
   title: "Umsatzvorschau | Aivio Health",
