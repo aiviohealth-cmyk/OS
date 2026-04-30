@@ -13,10 +13,9 @@ export const estimateItems = pgTable("estimate_items", {
   estimateId: text("estimate_id")
     .notNull()
     .references(() => estimates.id, { onDelete: "cascade" }),
-  leistungskomplexId: text("leistungskomplex_id").references(
-    () => leistungskomplexe.id,
-    { onDelete: "restrict" }
-  ),
+  leistungskomplexId: text("leistungskomplex_id").references(() => leistungskomplexe.id, {
+    onDelete: "restrict",
+  }),
   description: text("description").notNull(),
   unit: unitTypeEnum("unit").notNull().default("einsatz"),
   priceCents: integer("price_cents").notNull().default(0),

@@ -17,10 +17,9 @@ export const pflegevertragLeistungen = pgTable("pflegevertrag_leistungen", {
   estimateItemId: text("estimate_item_id").references(() => estimateItems.id, {
     onDelete: "set null",
   }),
-  leistungskomplexId: text("leistungskomplex_id").references(
-    () => leistungskomplexe.id,
-    { onDelete: "restrict" }
-  ),
+  leistungskomplexId: text("leistungskomplex_id").references(() => leistungskomplexe.id, {
+    onDelete: "restrict",
+  }),
   description: text("description").notNull(),
   unit: unitTypeEnum("unit").notNull().default("einsatz"),
   frequency: frequencyEnum("frequency").notNull().default("weekly"),

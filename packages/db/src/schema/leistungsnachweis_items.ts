@@ -16,10 +16,9 @@ export const leistungsnachweisItems = pgTable("leistungsnachweis_items", {
     () => pflegevertragLeistungen.id,
     { onDelete: "set null" }
   ),
-  leistungskomplexId: text("leistungskomplex_id").references(
-    () => leistungskomplexe.id,
-    { onDelete: "restrict" }
-  ),
+  leistungskomplexId: text("leistungskomplex_id").references(() => leistungskomplexe.id, {
+    onDelete: "restrict",
+  }),
   description: text("description").notNull(),
   quantity: integer("quantity").notNull().default(1),
   performedAt: timestamp("performed_at", { withTimezone: true }).notNull(),

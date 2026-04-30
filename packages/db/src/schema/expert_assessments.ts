@@ -1,4 +1,13 @@
-import { pgTable, pgEnum, text, timestamp, date, jsonb, numeric, varchar } from "drizzle-orm/pg-core";
+import {
+  pgTable,
+  pgEnum,
+  text,
+  timestamp,
+  date,
+  jsonb,
+  numeric,
+  varchar,
+} from "drizzle-orm/pg-core";
 import { tenants } from "./tenants.js";
 import { patients } from "./patients.js";
 import { staff } from "./staff.js";
@@ -14,7 +23,13 @@ export const expertStandardTypeEnum = pgEnum("expert_standard_type", [
 
 export const riskLevelEnum = pgEnum("risk_level", ["LOW", "MEDIUM", "HIGH"]);
 
-export type ExpertStandardType = "DEKUBITUS" | "STURZ" | "ERNAEHRUNG" | "SCHMERZ" | "KONTINENZ" | "WUNDEN";
+export type ExpertStandardType =
+  | "DEKUBITUS"
+  | "STURZ"
+  | "ERNAEHRUNG"
+  | "SCHMERZ"
+  | "KONTINENZ"
+  | "WUNDEN";
 export type RiskLevel = "LOW" | "MEDIUM" | "HIGH";
 
 export const expertAssessments = pgTable("expert_assessments", {

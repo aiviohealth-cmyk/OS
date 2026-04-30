@@ -8,12 +8,7 @@ export const signatureDocumentTypeEnum = pgEnum("signature_document_type", [
   "leistungsnachweis",
 ]);
 
-export const signerRoleEnum = pgEnum("signer_role", [
-  "patient",
-  "guardian",
-  "staff",
-  "supervisor",
-]);
+export const signerRoleEnum = pgEnum("signer_role", ["patient", "guardian", "staff", "supervisor"]);
 
 export const documentSignatures = pgTable("document_signatures", {
   id: text("id").primaryKey().default("gen_random_uuid()"),

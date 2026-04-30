@@ -19,12 +19,7 @@ export const leistungsartEnum = pgEnum("leistungsart", [
   "sgb_xi_hauswirtschaft",
 ]);
 
-export const unitTypeEnum = pgEnum("unit_type", [
-  "stunde",
-  "einsatz",
-  "monat",
-  "einheit",
-]);
+export const unitTypeEnum = pgEnum("unit_type", ["stunde", "einsatz", "monat", "einheit"]);
 
 export const estimateStatusEnum = pgEnum("estimate_status", [
   "draft",
