@@ -39,6 +39,9 @@ export const EventTypes = {
   STAMMDATEN_STAFF_UPDATED: "stammdaten.staff.updated",
   STAMMDATEN_CONTRACT_CREATED: "stammdaten.contract.created",
   STAMMDATEN_KOSTENTRAEGER_CREATED: "stammdaten.kostentraeger.created",
+
+  // --- Voice Activation Email (server-side) ---
+  VOICE_ACTIVATION_EMAIL_OPENED: "voice_activation_email_opened",
 } as const;
 
 export type EventType = (typeof EventTypes)[keyof typeof EventTypes];
