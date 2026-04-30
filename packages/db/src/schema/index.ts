@@ -37,5 +37,6 @@ export * from "./pflegevertrag_leistungen.js";
 export * from "./leistungsnachweise.js";
 export * from "./leistungsnachweis_items.js";
 export * from "./document_signatures.js";
+export * from "./shifts.js";
 export * from "./email_sequence_enrollments.js";
 export * from "./email_preferences.js";
