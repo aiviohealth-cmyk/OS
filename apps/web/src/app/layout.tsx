@@ -1,5 +1,6 @@
-import type { Metadata } from "next"
-import "../globals.css"
+import type { Metadata } from "next";
+import "../globals.css";
+import { SessionExpiredModal } from "@/components/molecules/SessionExpiredModal";
 
 export const metadata: Metadata = {
   title: "Aivio Health",
@@ -22,6 +23,7 @@ export default function RootLayout({
       </head>
       <body className="bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-50">
         {children}
+        <SessionExpiredModal />
       </body>
     </html>
   );

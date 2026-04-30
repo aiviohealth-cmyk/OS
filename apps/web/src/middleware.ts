@@ -20,12 +20,12 @@ export function middleware(request: NextRequest) {
     return NextResponse.next();
   }
 
-  // Redirect root to login; protected pages redirect via client-side token check
-  // The cookie-based check is intentionally lightweight — actual token validation
-  // happens on the API. We just gate the UI to prevent credential-less page renders.
+  // Redirect all unauthenticated requests to /login?returnTo=<pathname>
   const token = request.cookies.get("auth-token")?.value;
-  if (!token && pathname === "/") {
-    return NextResponse.redirect(new URL("/login", request.url));
+  if (!token) {
+    const loginUrl = new URL("/login", request.url);
+    if (pathname !== "/") loginUrl.searchParams.set("returnTo", pathname);
+    return NextResponse.redirect(loginUrl);
   }
 
   return NextResponse.next();

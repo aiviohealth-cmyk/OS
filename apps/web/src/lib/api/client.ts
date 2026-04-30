@@ -55,7 +55,9 @@ export class APIClient {
         if (newToken) {
           return this.request<T>(method, path, data, options, true);
         }
-        this.redirectToLogin();
+        if (typeof window !== 'undefined') {
+          window.dispatchEvent(new CustomEvent('session:expired'));
+        }
         throw new APIError('Session expired', 401);
       }
 
@@ -104,12 +106,6 @@ export class APIClient {
     })();
 
     return this.refreshPromise;
-  }
-
-  private redirectToLogin(): void {
-    if (typeof window === 'undefined') return;
-    const returnTo = window.location.pathname + window.location.search;
-    window.location.href = `/login?returnTo=${encodeURIComponent(returnTo)}`;
   }
 
   private getAuthHeaders(): Record<string, string> {
