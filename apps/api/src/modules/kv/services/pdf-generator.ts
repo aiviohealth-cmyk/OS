@@ -15,7 +15,7 @@ const fonts = {
 const printer = new PdfPrinter(fonts);
 
 function euros(cents: number): string {
-  return (cents / 100).toFixed(2) + " €";
+  return `${(cents / 100).toFixed(2)} €`;
 }
 
 export class PdfGeneratorService {

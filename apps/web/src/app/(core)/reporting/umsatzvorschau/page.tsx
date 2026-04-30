@@ -1,4 +1,4 @@
-import { Metadata } from "next";
+import type { Metadata } from "next";
 import { UmsatzvorschauScreen } from "@/components/reporting/screens/UmsatzvorschauScreen";
 
 export const metadata: Metadata = {

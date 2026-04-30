@@ -4,9 +4,9 @@ import {
   leistungsnachweise,
   leistungsnachweisItems,
   serviceRecords,
-  Leistungsnachweis,
+  type Leistungsnachweis,
   NewLeistungsnachweis,
-  LeistungsnachweisItem,
+  type LeistungsnachweisItem,
 } from "@aivio/db";
 import { eq, and, isNull, desc, gte, lte } from "@aivio/db";
 import { SignaturesService } from "./signatures.js";
@@ -54,10 +54,7 @@ export class LeistungsnachweisService {
       .select()
       .from(leistungsnachweise)
       .where(
-        and(
-          eq(leistungsnachweise.tenantId, this.tenantId),
-          isNull(leistungsnachweise.deletedAt)
-        )
+        and(eq(leistungsnachweise.tenantId, this.tenantId), isNull(leistungsnachweise.deletedAt))
       )
       .orderBy(desc(leistungsnachweise.serviceDate))
       .limit(filters.limit ?? 50)
@@ -119,11 +116,7 @@ export class LeistungsnachweisService {
     return { ...ln, items };
   }
 
-  async sign(
-    id: string,
-    input: SignInput,
-    ipAddress?: string
-  ): Promise<Leistungsnachweis> {
+  async sign(id: string, input: SignInput, ipAddress?: string): Promise<Leistungsnachweis> {
     const sigSvc = new SignaturesService(this.tenantId);
     await sigSvc.create(
       { documentType: "leistungsnachweis", documentId: id, ...input },
@@ -135,12 +128,7 @@ export class LeistungsnachweisService {
     const [updated] = await db
       .update(leistungsnachweise)
       .set({ status: "signed", updatedAt: new Date() })
-      .where(
-        and(
-          eq(leistungsnachweise.id, id),
-          eq(leistungsnachweise.tenantId, this.tenantId)
-        )
-      )
+      .where(and(eq(leistungsnachweise.id, id), eq(leistungsnachweise.tenantId, this.tenantId)))
       .returning();
 
     // TODO: BackendEngineer to implement billing integration:

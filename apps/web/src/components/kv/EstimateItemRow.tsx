@@ -1,27 +1,27 @@
-'use client'
+"use client";
 
-import React from 'react'
-import type { EstimateItem, UnitType, Frequency } from '@/lib/api/kv'
-import { formatCents } from '@/lib/api/kv'
+import type React from "react";
+import type { EstimateItem, UnitType, Frequency } from "@/lib/api/kv";
+import { formatCents } from "@/lib/api/kv";
 
 interface EstimateItemRowProps {
-  item: EstimateItem
-  editable?: boolean
-  onDelete?: (id: string) => void
+  item: EstimateItem;
+  editable?: boolean;
+  onDelete?: (id: string) => void;
 }
 
 const unitLabels: Record<UnitType, string> = {
-  stunde: 'Std',
-  einsatz: 'Einsatz',
-  monat: 'Monat',
-  einheit: 'Einheit',
-}
+  stunde: "Std",
+  einsatz: "Einsatz",
+  monat: "Monat",
+  einheit: "Einheit",
+};
 
 const frequencyLabels: Record<Frequency, string> = {
-  daily: 'täglich',
-  weekly: 'wöchentlich',
-  as_needed: 'bei Bedarf',
-}
+  daily: "täglich",
+  weekly: "wöchentlich",
+  as_needed: "bei Bedarf",
+};
 
 export const EstimateItemRow: React.FC<EstimateItemRowProps> = ({
   item,
@@ -54,7 +54,7 @@ export const EstimateItemRow: React.FC<EstimateItemRowProps> = ({
         )}
       </div>
     </div>
-  )
-}
+  );
+};
 
-EstimateItemRow.displayName = 'EstimateItemRow'
+EstimateItemRow.displayName = "EstimateItemRow";

@@ -1,6 +1,13 @@
 import { z } from "zod";
 
-export const DocTypeEnum = z.enum(["SIS", "CARE_PLAN", "VISIT_NOTE", "WOUND", "MEDICATION", "CUSTOM"]);
+export const DocTypeEnum = z.enum([
+  "SIS",
+  "CARE_PLAN",
+  "VISIT_NOTE",
+  "WOUND",
+  "MEDICATION",
+  "CUSTOM",
+]);
 export const DocStatusEnum = z.enum(["DRAFT", "FINAL", "CORRECTED", "ARCHIVED"]);
 export const CarePlanStatusEnum = z.enum(["ACTIVE", "EXPIRED", "SUPERSEDED"]);
 export const VoiceStatusEnum = z.enum(["PENDING", "PROCESSING", "DONE", "FAILED"]);
@@ -45,7 +52,9 @@ export const CreateSisAssessmentSchema = z.object({
   mainProblem: z.string().optional(),
 });
 
-export const UpdateSisAssessmentSchema = CreateSisAssessmentSchema.partial().omit({ patientId: true });
+export const UpdateSisAssessmentSchema = CreateSisAssessmentSchema.partial().omit({
+  patientId: true,
+});
 
 // Care Plan schemas
 export const CreateCarePlanSchema = z.object({

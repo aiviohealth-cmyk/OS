@@ -1,24 +1,24 @@
-import React from 'react'
-import { VisitCard } from './VisitCard'
+import type React from "react";
+import { VisitCard } from "./VisitCard";
 
 export interface Visit {
-  id: string
-  patientName: string
-  patientAddress: string
-  plannedStart?: string
-  plannedDurationMin?: number
-  actualStart?: string
-  actualEnd?: string
-  status: 'pending' | 'active' | 'completed' | 'late'
-  services: string[]
-  mapLink?: string
+  id: string;
+  patientName: string;
+  patientAddress: string;
+  plannedStart?: string;
+  plannedDurationMin?: number;
+  actualStart?: string;
+  actualEnd?: string;
+  status: "pending" | "active" | "completed" | "late";
+  services: string[];
+  mapLink?: string;
 }
 
 interface VisitListProps {
-  visits: Visit[]
-  onCheckIn: (visitId: string) => void | Promise<void>
-  onCheckOut?: (visitId: string) => void | Promise<void>
-  loadingVisitId?: string | null
+  visits: Visit[];
+  onCheckIn: (visitId: string) => void | Promise<void>;
+  onCheckOut?: (visitId: string) => void | Promise<void>;
+  loadingVisitId?: string | null;
 }
 
 export const VisitList: React.FC<VisitListProps> = ({
@@ -34,7 +34,7 @@ export const VisitList: React.FC<VisitListProps> = ({
           Keine Besuche für heute geplant.
         </p>
       </div>
-    )
+    );
   }
 
   return (
@@ -57,7 +57,7 @@ export const VisitList: React.FC<VisitListProps> = ({
         />
       ))}
     </div>
-  )
-}
+  );
+};
 
-VisitList.displayName = 'VisitList'
+VisitList.displayName = "VisitList";

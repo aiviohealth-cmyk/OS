@@ -3,26 +3,21 @@ import { db } from "@aivio/db";
 import {
   billingPeriods,
   billingClaims,
-  serviceRecords,
   billingPositions,
-  BillingPeriod,
+  serviceRecords,
+  patients,
+  kostentraeger,
+  leistungskomplexe,
+  type BillingPeriod,
 } from "@aivio/db";
-import { eq, and, gte, lte } from "@aivio/db";
+import { eq, and, gte, lte, inArray } from "@aivio/db";
 
 export class BillingPeriodsService {
-  async getPeriod(
-    tenantId: string,
-    periodId: string
-  ): Promise<BillingPeriod | undefined> {
+  async getPeriod(tenantId: string, periodId: string): Promise<BillingPeriod | undefined> {
     const [period] = await db
       .select()
       .from(billingPeriods)
-      .where(
-        and(
-          eq(billingPeriods.id, periodId),
-          eq(billingPeriods.tenantId, tenantId)
-        )
-      );
+      .where(and(eq(billingPeriods.id, periodId), eq(billingPeriods.tenantId, tenantId)));
     return period;
   }
 
@@ -34,10 +29,7 @@ export class BillingPeriodsService {
       offset?: number;
     }
   ): Promise<BillingPeriod[]> {
-    let query = db
-      .select()
-      .from(billingPeriods)
-      .where(eq(billingPeriods.tenantId, tenantId));
+    let query = db.select().from(billingPeriods).where(eq(billingPeriods.tenantId, tenantId));
 
     if (filters?.status) {
       query = query.where(eq(billingPeriods.status, filters.status as any));
@@ -74,9 +66,8 @@ export class BillingPeriodsService {
     }
 
     // Ensure period exists
-    const [period] =
-      existingPeriod ?
-        [existingPeriod]
+    const [period] = existingPeriod
+      ? [existingPeriod]
       : await db
           .insert(billingPeriods)
           .values({
@@ -93,10 +84,14 @@ export class BillingPeriodsService {
 
     const records = await db
       .select({
+        id: serviceRecords.id,
         patientId: serviceRecords.patientId,
-        kostentraegerId: serviceRecords.kostentraegerId,
+        lkId: serviceRecords.lkId,
+        quantity: serviceRecords.quantity,
+        kostentraegerId: patients.kostentraegerId,
       })
       .from(serviceRecords)
+      .innerJoin(patients, eq(serviceRecords.patientId, patients.id))
       .where(
         and(
           eq(serviceRecords.tenantId, tenantId),
@@ -106,25 +101,74 @@ export class BillingPeriodsService {
         )
       );
 
-    // Group by patient + kostenträger to create claims
-    const claimMap = new Map<string, string[]>();
+    // Fetch kostentraeger info for all referenced patients
+    const ktIds = [...new Set(records.map((r) => r.kostentraegerId).filter(Boolean))];
+    const ktRecords =
+      ktIds.length > 0
+        ? await db.select().from(kostentraeger).where(inArray(kostentraeger.id, ktIds))
+        : [];
+    const ktMap = new Map(ktRecords.map((kt) => [kt.id, kt]));
+
+    // Fetch LK base prices
+    const lkIds = [...new Set(records.map((r) => r.lkId))];
+    const lkRecords =
+      lkIds.length > 0
+        ? await db.select().from(leistungskomplexe).where(inArray(leistungskomplexe.id, lkIds))
+        : [];
+    const lkMap = new Map(lkRecords.map((lk) => [lk.id, lk]));
+
+    // Group by patient + kostenträger to create one claim per patient/payer pair
+    const claimMap = new Map();
     for (const record of records) {
+      if (!record.kostentraegerId) continue;
       const key = `${record.patientId}:${record.kostentraegerId}`;
       if (!claimMap.has(key)) {
-        claimMap.set(key, []);
+        claimMap.set(key, {
+          patientId: record.patientId,
+          kostentraegerId: record.kostentraegerId,
+          serviceRecords: [],
+        });
       }
+      claimMap.get(key).serviceRecords.push(record);
     }
 
     let claimsGenerated = 0;
-    for (const [key] of claimMap.entries()) {
-      const [patientId, kostentraegerId] = key.split(":");
-      await db.insert(billingClaims).values({
-        tenantId,
-        billingPeriodId: period.id,
-        patientId,
-        kostentraegerId,
-        status: "draft",
-      });
+    for (const claimData of claimMap.values()) {
+      const kt = ktMap.get(claimData.kostentraegerId);
+      if (!kt) continue;
+
+      let totalCents = 0;
+      for (const rec of claimData.serviceRecords) {
+        const lk = lkMap.get(rec.lkId);
+        totalCents += (lk?.basePriceCents ?? 0) * (rec.quantity ?? 1);
+      }
+
+      const [claim] = await db
+        .insert(billingClaims)
+        .values({
+          tenantId,
+          billingPeriodId: period.id,
+          patientId: claimData.patientId,
+          kostentraegerIk: kt.ikNummer ?? "",
+          kostentraegerName: kt.name,
+          totalCents,
+          status: "draft",
+        })
+        .returning();
+
+      for (const rec of claimData.serviceRecords) {
+        const lk = lkMap.get(rec.lkId);
+        const unitCents = lk?.basePriceCents ?? 0;
+        await db.insert(billingPositions).values({
+          claimId: claim.id,
+          serviceRecordId: rec.id,
+          lkId: rec.lkId,
+          quantity: rec.quantity ?? 1,
+          unitCents,
+          totalCents: unitCents * (rec.quantity ?? 1),
+        });
+      }
+
       claimsGenerated++;
     }
 

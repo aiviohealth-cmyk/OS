@@ -14,15 +14,13 @@ export function useOfflineSync() {
     try {
       setSyncStatus("syncing");
       const pending = await getPendingEntries();
-      
+
       if (pending.length === 0) {
         setSyncStatus("idle");
         return;
       }
 
-      const result = await docClient.bulkSyncEntries(
-        pending.map((entry) => entry.payload)
-      );
+      const result = await docClient.bulkSyncEntries(pending.map((entry) => entry.payload));
 
       for (const synced of result.synced) {
         await deleteOfflineEntry(synced.clientId);

@@ -1,4 +1,4 @@
-import { Metadata } from "next";
+import type { Metadata } from "next";
 import Link from "next/link";
 
 export const metadata: Metadata = {
@@ -17,7 +17,9 @@ export default function ReportingPage() {
         >
           <div>
             <div className="font-semibold text-slate-800 dark:text-slate-200">Umsatzvorschau</div>
-            <div className="text-sm text-slate-400">Ist/Soll/Forecast, Kostenträger, Offene Positionen</div>
+            <div className="text-sm text-slate-400">
+              Ist/Soll/Forecast, Kostenträger, Offene Positionen
+            </div>
           </div>
           <span className="text-slate-300 dark:text-slate-500">→</span>
         </Link>

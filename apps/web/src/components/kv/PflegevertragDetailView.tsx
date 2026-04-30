@@ -1,87 +1,83 @@
-'use client'
+"use client";
 
-import React, { useState, useEffect, useCallback } from 'react'
-import { useRouter } from 'next/navigation'
-import { Card, CardContent, CardHeader } from '@/components/molecules/Card'
-import { Button } from '@/components/atoms/Button'
-import { PflegevertragStatusBadge } from './PflegevertragStatusBadge'
-import { SignatureCapture } from './SignatureCapture'
-import { SignatureCard } from './SignatureCard'
-import {
-  getContract,
-  signContract,
-  generateTours,
-  getContractPdfUrl,
-} from '@/lib/api/kv'
-import type { PflegevertragFull, SignerRole } from '@/lib/api/kv'
+import type React from "react";
+import { useState, useEffect, useCallback } from "react";
+import { useRouter } from "next/navigation";
+import { Card, CardContent, CardHeader } from "@/components/molecules/Card";
+import { Button } from "@/components/atoms/Button";
+import { PflegevertragStatusBadge } from "./PflegevertragStatusBadge";
+import { SignatureCapture } from "./SignatureCapture";
+import { SignatureCard } from "./SignatureCard";
+import { getContract, signContract, generateTours, getContractPdfUrl } from "@/lib/api/kv";
+import type { PflegevertragFull, SignerRole } from "@/lib/api/kv";
 
 interface PflegevertragDetailViewProps {
-  id: string
+  id: string;
 }
 
 export const PflegevertragDetailView: React.FC<PflegevertragDetailViewProps> = ({ id }) => {
-  const router = useRouter()
-  const [contract, setContract] = useState<PflegevertragFull | null>(null)
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
-  const [showSignature, setShowSignature] = useState(false)
-  const [signerName, setSignerName] = useState('')
-  const [signerRole, setSignerRole] = useState<SignerRole>('patient')
-  const [actionLoading, setActionLoading] = useState(false)
+  const router = useRouter();
+  const [contract, setContract] = useState<PflegevertragFull | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [showSignature, setShowSignature] = useState(false);
+  const [signerName, setSignerName] = useState("");
+  const [signerRole, setSignerRole] = useState<SignerRole>("patient");
+  const [actionLoading, setActionLoading] = useState(false);
 
   const load = useCallback(async () => {
-    setLoading(true)
-    setError(null)
+    setLoading(true);
+    setError(null);
     try {
-      const data = await getContract(id)
-      setContract(data)
+      const data = await getContract(id);
+      setContract(data);
     } catch {
-      setError('Pflegevertrag konnte nicht geladen werden.')
+      setError("Pflegevertrag konnte nicht geladen werden.");
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
-  }, [id])
+  }, [id]);
 
   useEffect(() => {
-    load()
-  }, [load])
+    load();
+  }, [load]);
 
   const handleSign = async (base64Png: string) => {
-    if (!signerName.trim()) return
-    setActionLoading(true)
+    if (!signerName.trim()) return;
+    setActionLoading(true);
     try {
       await signContract(id, {
         signerName: signerName.trim(),
         signerRole,
         signatureData: base64Png,
-      })
-      setShowSignature(false)
-      await load()
+      });
+      setShowSignature(false);
+      await load();
     } catch {
-      setError('Unterschrift konnte nicht gespeichert werden.')
+      setError("Unterschrift konnte nicht gespeichert werden.");
     } finally {
-      setActionLoading(false)
+      setActionLoading(false);
     }
-  }
+  };
 
   const handleGenerateTours = async () => {
-    setActionLoading(true)
+    setActionLoading(true);
     try {
-      await generateTours(id)
-      setError(null)
+      await generateTours(id);
+      setError(null);
     } catch {
-      setError('Touren konnten nicht generiert werden.')
+      setError("Touren konnten nicht generiert werden.");
     } finally {
-      setActionLoading(false)
+      setActionLoading(false);
     }
-  }
+  };
 
   if (loading) {
     return (
       <div className="min-h-screen bg-slate-50 dark:bg-slate-900 flex items-center justify-center">
         <p className="text-body text-slate-500 dark:text-slate-400">Wird geladen…</p>
       </div>
-    )
+    );
   }
 
   if (error || !contract) {
@@ -89,14 +85,14 @@ export const PflegevertragDetailView: React.FC<PflegevertragDetailViewProps> = (
       <div className="min-h-screen bg-slate-50 dark:bg-slate-900 flex items-center justify-center p-4">
         <div className="text-center space-y-3">
           <p className="text-body text-error-600 dark:text-error-400">
-            {error ?? 'Nicht gefunden'}
+            {error ?? "Nicht gefunden"}
           </p>
-          <Button size="sm" variant="secondary" onClick={() => router.push('/vertraege')}>
+          <Button size="sm" variant="secondary" onClick={() => router.push("/vertraege")}>
             Zurück zur Liste
           </Button>
         </div>
       </div>
-    )
+    );
   }
 
   return (
@@ -104,7 +100,8 @@ export const PflegevertragDetailView: React.FC<PflegevertragDetailViewProps> = (
       <div className="sticky top-0 bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 px-4 py-3 z-10">
         <div className="flex items-center gap-3">
           <button
-            onClick={() => router.push('/vertraege')}
+            type="button"
+            onClick={() => router.push("/vertraege")}
             className="min-w-[44px] min-h-[44px] flex items-center justify-center text-slate-600 dark:text-slate-400"
             aria-label="Zurück"
           >
@@ -130,14 +127,14 @@ export const PflegevertragDetailView: React.FC<PflegevertragDetailViewProps> = (
               <div className="flex justify-between">
                 <dt className="text-slate-500 dark:text-slate-400">Gültig ab</dt>
                 <dd className="font-medium text-slate-900 dark:text-slate-100">
-                  {new Date(contract.validFrom).toLocaleDateString('de-DE')}
+                  {new Date(contract.validFrom).toLocaleDateString("de-DE")}
                 </dd>
               </div>
               {contract.validTo && (
                 <div className="flex justify-between">
                   <dt className="text-slate-500 dark:text-slate-400">Gültig bis</dt>
                   <dd className="font-medium text-slate-900 dark:text-slate-100">
-                    {new Date(contract.validTo).toLocaleDateString('de-DE')}
+                    {new Date(contract.validTo).toLocaleDateString("de-DE")}
                   </dd>
                 </div>
               )}
@@ -175,12 +172,12 @@ export const PflegevertragDetailView: React.FC<PflegevertragDetailViewProps> = (
                 >
                   <span className="text-slate-900 dark:text-slate-100">{l.description}</span>
                   <span className="text-slate-500 dark:text-slate-400">
-                    {l.unitsPerPeriod}×{' '}
-                    {l.frequency === 'daily'
-                      ? 'tägl.'
-                      : l.frequency === 'weekly'
-                      ? 'wöch.'
-                      : 'b. Bedarf'}
+                    {l.unitsPerPeriod}×{" "}
+                    {l.frequency === "daily"
+                      ? "tägl."
+                      : l.frequency === "weekly"
+                        ? "wöch."
+                        : "b. Bedarf"}
                   </span>
                 </div>
               ))
@@ -201,12 +198,10 @@ export const PflegevertragDetailView: React.FC<PflegevertragDetailViewProps> = (
                 Noch keine Unterschriften.
               </p>
             ) : (
-              contract.signatures.map((sig) => (
-                <SignatureCard key={sig.id} signature={sig} />
-              ))
+              contract.signatures.map((sig) => <SignatureCard key={sig.id} signature={sig} />)
             )}
 
-            {!showSignature && contract.status !== 'terminated' && (
+            {!showSignature && contract.status !== "terminated" && (
               <Button
                 variant="primary"
                 size="md"
@@ -221,6 +216,7 @@ export const PflegevertragDetailView: React.FC<PflegevertragDetailViewProps> = (
               <div className="space-y-4 pt-2">
                 <div className="grid grid-cols-2 gap-3">
                   <div>
+                    {/* biome-ignore lint/a11y/noLabelWithoutControl: label for adjacent sibling input; htmlFor not feasible without stable id */}
                     <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
                       Name des Unterzeichners
                     </label>
@@ -233,6 +229,7 @@ export const PflegevertragDetailView: React.FC<PflegevertragDetailViewProps> = (
                     />
                   </div>
                   <div>
+                    {/* biome-ignore lint/a11y/noLabelWithoutControl: label for adjacent sibling select; htmlFor not feasible without stable id */}
                     <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
                       Rolle
                     </label>
@@ -267,7 +264,7 @@ export const PflegevertragDetailView: React.FC<PflegevertragDetailViewProps> = (
             size="lg"
             className="w-full"
             onClick={handleGenerateTours}
-            disabled={actionLoading || contract.status !== 'active'}
+            disabled={actionLoading || contract.status !== "active"}
           >
             Touren generieren
           </Button>
@@ -282,7 +279,7 @@ export const PflegevertragDetailView: React.FC<PflegevertragDetailViewProps> = (
         </div>
       </div>
     </div>
-  )
-}
+  );
+};
 
-PflegevertragDetailView.displayName = 'PflegevertragDetailView'
+PflegevertragDetailView.displayName = "PflegevertragDetailView";

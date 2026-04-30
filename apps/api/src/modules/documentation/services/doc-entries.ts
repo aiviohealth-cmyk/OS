@@ -178,10 +178,7 @@ export class DocEntriesService {
     const db = await createTenantDb(this.tenantId);
 
     return db.query.docEntries.findMany({
-      where: and(
-        eq(docEntries.tenantId, this.tenantId),
-        sql`${docEntries.updatedAt} > ${after}`
-      ),
+      where: and(eq(docEntries.tenantId, this.tenantId), sql`${docEntries.updatedAt} > ${after}`),
       orderBy: desc(docEntries.updatedAt),
     });
   }

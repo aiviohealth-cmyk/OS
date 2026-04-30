@@ -1,5 +1,3 @@
-'use client'
-
 "use client";
 
 import { useParams, useRouter } from "next/navigation";
@@ -161,9 +159,16 @@ export default function VitalsPage() {
       setSuccess(true);
       setShowForm(false);
       setForm({
-        systolicBp: "", diastolicBp: "", pulse: "", temperature: "",
-        bloodGlucose: "", o2Saturation: "", weight: "", painNrs: "",
-        notes: "", recordedAt: new Date().toISOString().slice(0, 16),
+        systolicBp: "",
+        diastolicBp: "",
+        pulse: "",
+        temperature: "",
+        bloodGlucose: "",
+        o2Saturation: "",
+        weight: "",
+        painNrs: "",
+        notes: "",
+        recordedAt: new Date().toISOString().slice(0, 16),
       });
       await loadLocalHistory();
       setTimeout(() => setSuccess(false), 3000);
@@ -174,20 +179,30 @@ export default function VitalsPage() {
     }
   };
 
-  const chartData = [...history].reverse().slice(-20).map((v) => ({
-    time: new Date(v.recordedAt).toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit" }),
-    systolicBp: v.systolicBp,
-    pulse: v.pulse,
-    o2Saturation: v.o2Saturation,
-    temperature: v.temperature ? Number(v.temperature) : undefined,
-  }));
+  const chartData = [...history]
+    .reverse()
+    .slice(-20)
+    .map((v) => ({
+      time: new Date(v.recordedAt).toLocaleDateString("de-DE", {
+        day: "2-digit",
+        month: "2-digit",
+      }),
+      systolicBp: v.systolicBp,
+      pulse: v.pulse,
+      o2Saturation: v.o2Saturation,
+      temperature: v.temperature ? Number(v.temperature) : undefined,
+    }));
 
   return (
     <div className="min-h-screen bg-gray-50">
       <OfflineIndicator isOnline={isOnline} />
 
       <header className="bg-white border-b border-gray-200 px-4 py-4 flex items-center gap-3">
-        <button onClick={() => router.back()} className="text-gray-600 hover:text-gray-900 p-1">
+        <button
+          type="button"
+          onClick={() => router.back()}
+          className="text-gray-600 hover:text-gray-900 p-1"
+        >
           &#8592;
         </button>
         <h1 className="text-lg font-semibold text-gray-900 flex-1">Vitalzeichen</h1>
@@ -197,6 +212,7 @@ export default function VitalsPage() {
           </span>
         )}
         <button
+          type="button"
           onClick={() => setShowForm(true)}
           className="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-semibold hover:bg-blue-700 active:bg-blue-800"
         >
@@ -221,8 +237,11 @@ export default function VitalsPage() {
             <h2 className="font-semibold text-gray-900 mb-4">Neue Messung erfassen</h2>
 
             <div className="mb-4">
-              <label className="block text-sm font-medium text-gray-700 mb-1">Messzeitpunkt</label>
+              <label htmlFor="recorded-at" className="block text-sm font-medium text-gray-700 mb-1">
+                Messzeitpunkt
+              </label>
               <input
+                id="recorded-at"
                 type="datetime-local"
                 value={form.recordedAt}
                 onChange={(e) => setForm({ ...form, recordedAt: e.target.value })}
@@ -233,10 +252,14 @@ export default function VitalsPage() {
             <div className="grid grid-cols-2 gap-3 mb-4">
               {(Object.keys(FIELD_LABELS) as Array<keyof typeof FIELD_LABELS>).map((field) => (
                 <div key={field}>
-                  <label className="block text-xs font-medium text-gray-700 mb-1">
+                  <label
+                    htmlFor={`vital-${field}`}
+                    className="block text-xs font-medium text-gray-700 mb-1"
+                  >
                     {FIELD_LABELS[field]}
                   </label>
                   <input
+                    id={`vital-${field}`}
                     type="number"
                     step={field === "temperature" ? "0.1" : "1"}
                     value={form[field as keyof VitalFormData]}
@@ -250,8 +273,14 @@ export default function VitalsPage() {
             </div>
 
             <div className="mb-4">
-              <label className="block text-sm font-medium text-gray-700 mb-1">Notizen</label>
+              <label
+                htmlFor="vitals-notes"
+                className="block text-sm font-medium text-gray-700 mb-1"
+              >
+                Notizen
+              </label>
               <textarea
+                id="vitals-notes"
                 value={form.notes}
                 onChange={(e) => setForm({ ...form, notes: e.target.value })}
                 rows={2}
@@ -261,12 +290,14 @@ export default function VitalsPage() {
 
             <div className="flex gap-3">
               <button
+                type="button"
                 onClick={() => setShowForm(false)}
                 className="flex-1 py-3 border border-gray-300 text-gray-700 rounded-lg text-sm font-medium hover:bg-gray-50"
               >
                 Abbrechen
               </button>
               <button
+                type="button"
                 onClick={handleSave}
                 disabled={saving}
                 className="flex-1 py-3 bg-blue-600 text-white rounded-lg text-sm font-semibold hover:bg-blue-700 disabled:opacity-50"
@@ -323,6 +354,7 @@ export default function VitalsPage() {
               <p className="text-4xl mb-3">📊</p>
               <p>Noch keine Messungen vorhanden.</p>
               <button
+                type="button"
                 onClick={() => setShowForm(true)}
                 className="mt-3 text-blue-600 text-sm font-medium hover:underline"
               >
@@ -354,7 +386,9 @@ export default function VitalsPage() {
                         {new Date(entry.recordedAt).toLocaleString("de-DE")}
                       </p>
                       {entry.status === "pending" && (
-                        <span className="text-xs text-yellow-600 font-medium">Nicht synchronisiert</span>
+                        <span className="text-xs text-yellow-600 font-medium">
+                          Nicht synchronisiert
+                        </span>
                       )}
                     </div>
                     {alerts.length > 0 && (
@@ -374,27 +408,54 @@ export default function VitalsPage() {
                       />
                     )}
                     {entry.pulse && (
-                      <Vital label="Puls" value={String(entry.pulse)} unit="bpm" alert={isOutOfRange("pulse", entry.pulse)} />
+                      <Vital
+                        label="Puls"
+                        value={String(entry.pulse)}
+                        unit="bpm"
+                        alert={isOutOfRange("pulse", entry.pulse)}
+                      />
                     )}
                     {entry.temperature && (
-                      <Vital label="Temp" value={String(entry.temperature)} unit="°C" alert={isOutOfRange("temperature", Number(entry.temperature))} />
+                      <Vital
+                        label="Temp"
+                        value={String(entry.temperature)}
+                        unit="°C"
+                        alert={isOutOfRange("temperature", Number(entry.temperature))}
+                      />
                     )}
                     {entry.o2Saturation && (
-                      <Vital label="SpO₂" value={String(entry.o2Saturation)} unit="%" alert={isOutOfRange("o2Saturation", entry.o2Saturation)} />
+                      <Vital
+                        label="SpO₂"
+                        value={String(entry.o2Saturation)}
+                        unit="%"
+                        alert={isOutOfRange("o2Saturation", entry.o2Saturation)}
+                      />
                     )}
                     {entry.bloodGlucose && (
-                      <Vital label="BZ" value={String(entry.bloodGlucose)} unit="mg/dL" alert={isOutOfRange("bloodGlucose", Number(entry.bloodGlucose))} />
+                      <Vital
+                        label="BZ"
+                        value={String(entry.bloodGlucose)}
+                        unit="mg/dL"
+                        alert={isOutOfRange("bloodGlucose", Number(entry.bloodGlucose))}
+                      />
                     )}
                     {entry.weight && (
                       <Vital label="Gewicht" value={String(entry.weight)} unit="kg" alert={false} />
                     )}
                     {entry.painNrs !== undefined && (
-                      <Vital label="NRS" value={String(entry.painNrs)} unit="/10" alert={isOutOfRange("painNrs", entry.painNrs)} />
+                      <Vital
+                        label="NRS"
+                        value={String(entry.painNrs)}
+                        unit="/10"
+                        alert={isOutOfRange("painNrs", entry.painNrs)}
+                      />
                     )}
                   </div>
 
                   {entry.notes && (
-                    <p className="text-xs text-gray-500 mt-2 border-t border-gray-100 pt-2">{entry.notes}</p>
+                    <p className="text-xs text-gray-500 mt-2 border-t border-gray-100 pt-2">
+                      {entry.notes}
+                    </p>
                   )}
                 </div>
               );
@@ -406,7 +467,12 @@ export default function VitalsPage() {
   );
 }
 
-function Vital({ label, value, unit, alert }: { label: string; value: string; unit: string; alert: boolean }) {
+function Vital({
+  label,
+  value,
+  unit,
+  alert,
+}: { label: string; value: string; unit: string; alert: boolean }) {
   return (
     <div className={`rounded-lg p-2 ${alert ? "bg-red-100" : "bg-gray-50"}`}>
       <p className="text-xs text-gray-500">{label}</p>

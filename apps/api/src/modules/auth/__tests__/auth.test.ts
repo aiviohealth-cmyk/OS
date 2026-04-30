@@ -2,12 +2,12 @@ import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import { db, asTenantId, tenants, users, eq } from "@aivio/db";
 import type { TenantId } from "@aivio/db";
 import { AuthService } from "../services/auth.js";
-import { scryptSync, randomBytes } from "crypto";
+import { scryptSync, randomBytes } from "node:crypto";
 
 let TENANT_ID: TenantId;
 let TEST_USER_ID: string;
-let TEST_PASSWORD = "Test@1234";
-let TEST_EMAIL = "test-auth@example.com";
+const TEST_PASSWORD = "Test@1234";
+const TEST_EMAIL = "test-auth@example.com";
 
 function hashPassword(password: string): string {
   const salt = randomBytes(16).toString("hex");

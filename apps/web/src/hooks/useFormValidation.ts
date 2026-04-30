@@ -1,140 +1,136 @@
-'use client'
+"use client";
 
-import { useState, useCallback } from 'react'
+import { useState, useCallback } from "react";
 
 export type ValidationRule = {
-  validate: (value: any) => boolean
-  message: string
-}
+  validate: (value: any) => boolean;
+  message: string;
+};
 
-export type FormFields = Record<string, any>
+export type FormFields = Record<string, any>;
 
-export type FormErrors = Record<string, string>
+export type FormErrors = Record<string, string>;
 
-export type FormTouched = Record<string, boolean>
+export type FormTouched = Record<string, boolean>;
 
 interface UseFormValidationOptions {
-  initialValues: FormFields
-  onSubmit?: (values: FormFields) => void | Promise<void>
-  validate?: (values: FormFields) => FormErrors
+  initialValues: FormFields;
+  onSubmit?: (values: FormFields) => void | Promise<void>;
+  validate?: (values: FormFields) => FormErrors;
 }
 
-export function useFormValidation({
-  initialValues,
-  onSubmit,
-  validate,
-}: UseFormValidationOptions) {
-  const [values, setValues] = useState<FormFields>(initialValues)
-  const [errors, setErrors] = useState<FormErrors>({})
-  const [touched, setTouched] = useState<FormTouched>({})
-  const [isSubmitting, setIsSubmitting] = useState(false)
+export function useFormValidation({ initialValues, onSubmit, validate }: UseFormValidationOptions) {
+  const [values, setValues] = useState<FormFields>(initialValues);
+  const [errors, setErrors] = useState<FormErrors>({});
+  const [touched, setTouched] = useState<FormTouched>({});
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const validateField = useCallback(
     (name: string, value: any) => {
-      if (!validate) return ''
+      if (!validate) return "";
 
-      const allErrors = validate({ ...values, [name]: value })
-      return allErrors[name] || ''
+      const allErrors = validate({ ...values, [name]: value });
+      return allErrors[name] || "";
     },
     [values, validate]
-  )
+  );
 
   const handleChange = useCallback(
     (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
-      const { name, value, type } = e.target
+      const { name, value, type } = e.target;
 
-      let fieldValue: any = value
-      if (type === 'checkbox') {
-        fieldValue = (e.target as HTMLInputElement).checked
-      } else if (type === 'number') {
-        fieldValue = value ? parseFloat(value) : ''
+      let fieldValue: any = value;
+      if (type === "checkbox") {
+        fieldValue = (e.target as HTMLInputElement).checked;
+      } else if (type === "number") {
+        fieldValue = value ? Number.parseFloat(value) : "";
       }
 
-      setValues((prev) => ({ ...prev, [name]: fieldValue }))
+      setValues((prev) => ({ ...prev, [name]: fieldValue }));
 
       if (touched[name]) {
-        const fieldError = validateField(name, fieldValue)
+        const fieldError = validateField(name, fieldValue);
         setErrors((prev) => ({
           ...prev,
           [name]: fieldError,
-        }))
+        }));
       }
     },
     [touched, validateField]
-  )
+  );
 
   const handleBlur = useCallback(
     (e: React.FocusEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
-      const { name } = e.target
+      const { name } = e.target;
 
-      setTouched((prev) => ({ ...prev, [name]: true }))
+      setTouched((prev) => ({ ...prev, [name]: true }));
 
-      const fieldError = validateField(name, values[name])
+      const fieldError = validateField(name, values[name]);
       setErrors((prev) => ({
         ...prev,
         [name]: fieldError,
-      }))
+      }));
     },
     [values, validateField]
-  )
+  );
 
   const handleSubmit = useCallback(
     async (e: React.FormEvent<HTMLFormElement>) => {
-      e.preventDefault()
+      e.preventDefault();
 
       if (!validate) {
         if (onSubmit) {
-          setIsSubmitting(true)
+          setIsSubmitting(true);
           try {
-            await onSubmit(values)
+            await onSubmit(values);
           } finally {
-            setIsSubmitting(false)
+            setIsSubmitting(false);
           }
         }
-        return
+        return;
       }
 
-      const newErrors = validate(values)
-      setErrors(newErrors)
+      const newErrors = validate(values);
+      setErrors(newErrors);
 
-      const allTouched = Object.keys(values).reduce(
-        (acc, key) => ({ ...acc, [key]: true }),
-        {} as FormTouched
-      )
-      setTouched(allTouched)
+      const allTouched: FormTouched = {};
+      for (const key of Object.keys(values)) {
+        allTouched[key] = true;
+      }
+      setTouched(allTouched);
 
       if (Object.keys(newErrors).length === 0) {
         if (onSubmit) {
-          setIsSubmitting(true)
+          setIsSubmitting(true);
           try {
-            await onSubmit(values)
+            await onSubmit(values);
           } finally {
-            setIsSubmitting(false)
+            setIsSubmitting(false);
           }
         }
       }
     },
     [values, validate, onSubmit]
-  )
+  );
 
   const reset = useCallback(() => {
-    setValues(initialValues)
-    setErrors({})
-    setTouched({})
-    setIsSubmitting(false)
-  }, [initialValues])
+    setValues(initialValues);
+    setErrors({});
+    setTouched({});
+    setIsSubmitting(false);
+  }, [initialValues]);
 
   const setFieldValue = useCallback((name: string, value: any) => {
-    setValues((prev) => ({ ...prev, [name]: value }))
-  }, [])
+    setValues((prev) => ({ ...prev, [name]: value }));
+  }, []);
 
   const setFieldError = useCallback((name: string, error: string) => {
-    setErrors((prev) => ({ ...prev, [name]: error }))
-  }, [])
+    setErrors((prev) => ({ ...prev, [name]: error }));
+  }, []);
 
   const setFieldTouched = useCallback((name: string, touched: boolean = true) => {
-    setTouched((prev) => ({ ...prev, [name]: touched }))
-  }, [])
+    setTouched((prev) => ({ ...prev, [name]: touched }));
+  }, []);
 
   return {
     values,
@@ -154,5 +150,5 @@ export function useFormValidation({
       onChange: handleChange,
       onBlur: handleBlur,
     }),
-  }
+  };
 }

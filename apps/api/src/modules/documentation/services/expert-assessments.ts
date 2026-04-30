@@ -1,15 +1,5 @@
-import {
-  type TenantId,
-  createTenantDb,
-  expertAssessments,
-  eq,
-  and,
-  desc,
-} from "@aivio/db";
-import type {
-  CreateExpertAssessment,
-  UpdateExpertAssessment,
-} from "../schemas/index.js";
+import { type TenantId, createTenantDb, expertAssessments, eq, and, desc } from "@aivio/db";
+import type { CreateExpertAssessment, UpdateExpertAssessment } from "../schemas/index.js";
 
 export class ExpertAssessmentsService {
   private tenantId: TenantId;
@@ -40,10 +30,7 @@ export class ExpertAssessmentsService {
     const db = await createTenantDb(this.tenantId);
 
     return db.query.expertAssessments.findFirst({
-      where: and(
-        eq(expertAssessments.id, id),
-        eq(expertAssessments.tenantId, this.tenantId)
-      ),
+      where: and(eq(expertAssessments.id, id), eq(expertAssessments.tenantId, this.tenantId)),
     });
   }
 
@@ -85,10 +72,7 @@ export class ExpertAssessmentsService {
     const db = await createTenantDb(this.tenantId);
 
     const existing = await db.query.expertAssessments.findFirst({
-      where: and(
-        eq(expertAssessments.id, id),
-        eq(expertAssessments.tenantId, this.tenantId)
-      ),
+      where: and(eq(expertAssessments.id, id), eq(expertAssessments.tenantId, this.tenantId)),
     });
 
     if (!existing) return null;
@@ -115,12 +99,7 @@ export class ExpertAssessmentsService {
     const [result] = await db
       .update(expertAssessments)
       .set(setFields as any)
-      .where(
-        and(
-          eq(expertAssessments.id, id),
-          eq(expertAssessments.tenantId, this.tenantId)
-        )
-      )
+      .where(and(eq(expertAssessments.id, id), eq(expertAssessments.tenantId, this.tenantId)))
       .returning();
 
     return result;
@@ -210,8 +189,7 @@ export class ExpertAssessmentsService {
     }
 
     if (standardType === "KONTINENZ") {
-      if (data["continence_profile"] == null)
-        return { score: null, riskLevel: null };
+      if (data["continence_profile"] == null) return { score: null, riskLevel: null };
       const profile = data["continence_profile"] as string;
       const map: Record<string, string> = {
         VOLLSTÄNDIG: "LOW",

@@ -52,16 +52,9 @@ export class VoiceProcessor {
     this.compliance = new ComplianceValidator();
   }
 
-  async process(
-    tenantId: TenantId,
-    req: VoiceDocumentRequest
-  ): Promise<VoiceDocumentResult> {
+  async process(tenantId: TenantId, req: VoiceDocumentRequest): Promise<VoiceDocumentResult> {
     // Step 1: STT — transcript from audio (in-memory, audio never stored)
-    const sttResult = await this.stt.transcribe(
-      req.audio,
-      req.format,
-      req.context.locale
-    );
+    const sttResult = await this.stt.transcribe(req.audio, req.format, req.context.locale);
 
     // Step 2: Claude NLP — transcript → structured doc fields
     const structured = await this.nlp.extractStructuredDoc(sttResult.text);
@@ -124,10 +117,7 @@ export class VoiceProcessor {
     const db = await createTenantDb(tenantId);
 
     const entry = await db.query.docEntries.findFirst({
-      where: and(
-        eq(docEntries.id, draftId),
-        eq(docEntries.tenantId, tenantId)
-      ),
+      where: and(eq(docEntries.id, draftId), eq(docEntries.tenantId, tenantId)),
     });
 
     if (!entry) return null;
@@ -151,10 +141,7 @@ export class VoiceProcessor {
     const db = await createTenantDb(tenantId);
 
     const existing = await db.query.docEntries.findFirst({
-      where: and(
-        eq(docEntries.id, draftId),
-        eq(docEntries.tenantId, tenantId)
-      ),
+      where: and(eq(docEntries.id, draftId), eq(docEntries.tenantId, tenantId)),
     });
 
     if (!existing) throw new Error("Draft not found");
@@ -164,7 +151,7 @@ export class VoiceProcessor {
 
     const currentContent = existing.content as Record<string, unknown>;
     const mergedStructured = overrides
-      ? { ...(currentContent["structured"] as object ?? {}), ...overrides }
+      ? { ...((currentContent["structured"] as object) ?? {}), ...overrides }
       : currentContent["structured"];
 
     const [confirmed] = await db
@@ -179,9 +166,7 @@ export class VoiceProcessor {
         },
         updatedAt: new Date(),
       } as any)
-      .where(
-        and(eq(docEntries.id, draftId), eq(docEntries.tenantId, tenantId))
-      )
+      .where(and(eq(docEntries.id, draftId), eq(docEntries.tenantId, tenantId)))
       .returning();
 
     // Fire voice_documentation_activated on first-ever confirmed voice doc for this user.

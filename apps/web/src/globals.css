@@ -23,9 +23,9 @@
 
   /* Touch target minimum size */
   button,
-  [role='button'],
-  input[type='checkbox'],
-  input[type='radio'] {
+  [role="button"],
+  input[type="checkbox"],
+  input[type="radio"] {
     @apply min-h-touch min-w-touch;
   }
 }

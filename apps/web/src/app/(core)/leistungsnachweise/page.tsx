@@ -1,7 +1,7 @@
-import { LeistungsnachweisList } from '@/components/kv/LeistungsnachweisList'
+import { LeistungsnachweisList } from "@/components/kv/LeistungsnachweisList";
 
-export const metadata = { title: 'Leistungsnachweise – aivio' }
+export const metadata = { title: "Leistungsnachweise – aivio" };
 
 export default function LeistungsnachweisePage() {
-  return <LeistungsnachweisList />
+  return <LeistungsnachweisList />;
 }

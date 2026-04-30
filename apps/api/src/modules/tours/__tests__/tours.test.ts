@@ -12,7 +12,10 @@ const createTourSchema = z.object({
 
 const updateTourSchema = z.object({
   staffId: z.string().min(1).optional(),
-  date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+  date: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/)
+    .optional(),
   status: z.enum(["draft", "scheduled", "in_progress", "completed"]).optional(),
   notes: z.string().optional(),
 });
@@ -57,7 +60,11 @@ describe("createTourSchema", () => {
   });
 
   it("rejects unknown status", () => {
-    const result = createTourSchema.safeParse({ staffId: "s1", date: "2026-05-01", status: "cancelled" });
+    const result = createTourSchema.safeParse({
+      staffId: "s1",
+      date: "2026-05-01",
+      status: "cancelled",
+    });
     expect(result.success).toBe(false);
   });
 });
@@ -181,7 +188,11 @@ describe("SSE broker", async () => {
   it("handles write error gracefully (removes dead subscriber)", () => {
     const tenantId = "tenant-error-test";
     const badReply = {
-      raw: { write: vi.fn(() => { throw new Error("stream closed"); }) },
+      raw: {
+        write: vi.fn(() => {
+          throw new Error("stream closed");
+        }),
+      },
     } as unknown as import("fastify").FastifyReply;
 
     addSubscriber(tenantId, badReply);

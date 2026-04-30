@@ -1,27 +1,27 @@
-'use client'
+"use client";
 
-import React from 'react'
-import type { DocumentSignature, SignerRole } from '@/lib/api/kv'
+import type React from "react";
+import type { DocumentSignature, SignerRole } from "@/lib/api/kv";
 
 interface SignatureCardProps {
-  signature: DocumentSignature
+  signature: DocumentSignature;
 }
 
 const roleLabels: Record<SignerRole, string> = {
-  patient: 'Patient/in',
-  guardian: 'Betreuer/in',
-  staff: 'Pflegekraft',
-  supervisor: 'Vorgesetzte/r',
-}
+  patient: "Patient/in",
+  guardian: "Betreuer/in",
+  staff: "Pflegekraft",
+  supervisor: "Vorgesetzte/r",
+};
 
 export const SignatureCard: React.FC<SignatureCardProps> = ({ signature }) => {
-  const signedDate = new Date(signature.signedAt).toLocaleString('de-DE', {
-    day: '2-digit',
-    month: '2-digit',
-    year: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-  })
+  const signedDate = new Date(signature.signedAt).toLocaleString("de-DE", {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
 
   return (
     <div className="border border-slate-200 dark:border-slate-700 rounded-md p-4 space-y-3">
@@ -49,7 +49,7 @@ export const SignatureCard: React.FC<SignatureCardProps> = ({ signature }) => {
         </div>
       )}
     </div>
-  )
-}
+  );
+};
 
-SignatureCard.displayName = 'SignatureCard'
+SignatureCard.displayName = "SignatureCard";

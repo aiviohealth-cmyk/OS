@@ -60,19 +60,15 @@ export class ComplianceValidator {
     }
 
     // RULE 5: Medikamentengabe required for LK10/LK12
-    const hasLkMed = doc.leistungskomplexe?.some((lk) =>
-      MEDICATION_REQUIRED_LKS.has(lk.trim())
-    );
+    const hasLkMed = doc.leistungskomplexe?.some((lk) => MEDICATION_REQUIRED_LKS.has(lk.trim()));
     if (hasLkMed) {
-      const hasMedDoc =
-        doc.medikamentengabe && doc.medikamentengabe.length > 0;
+      const hasMedDoc = doc.medikamentengabe && doc.medikamentengabe.length > 0;
       if (!hasMedDoc) {
         errors.push({
           field: "medikamentengabe",
           severity: "required",
           message: "Medikamentengabe bei LK 10/12 muss dokumentiert sein",
-          suggestion:
-            "Bitte Medikamentenname, Dosis und Verabreichungsweg nennen",
+          suggestion: "Bitte Medikamentenname, Dosis und Verabreichungsweg nennen",
         });
       }
     }
@@ -89,16 +85,13 @@ export class ComplianceValidator {
 
     // RULE 7: Dekubitus-Risiko (warning for mobility-related LKs)
     const mobilityLKs = new Set(["LK4", "LK 4", "LK5", "LK 5"]);
-    const hasMobility = doc.leistungskomplexe?.some((lk) =>
-      mobilityLKs.has(lk.trim())
-    );
+    const hasMobility = doc.leistungskomplexe?.some((lk) => mobilityLKs.has(lk.trim()));
     if (hasMobility && !doc.besonderheiten?.toLowerCase().includes("dekubitus")) {
       warnings.push({
         field: "besonderheiten",
         severity: "warning",
         message: "Dekubitus-Risiko bei Mobilitäts-LK nicht dokumentiert",
-        suggestion:
-          "Bitte Dekubitus-Risikostatus in Besonderheiten erwähnen",
+        suggestion: "Bitte Dekubitus-Risikostatus in Besonderheiten erwähnen",
       });
     }
 

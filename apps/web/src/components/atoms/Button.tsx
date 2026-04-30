@@ -1,17 +1,17 @@
-import React from 'react'
+import React from "react";
 
 interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: 'primary' | 'secondary' | 'danger' | 'ghost'
-  size?: 'sm' | 'md' | 'lg'
-  isLoading?: boolean
-  fullWidth?: boolean
+  variant?: "primary" | "secondary" | "danger" | "ghost";
+  size?: "sm" | "md" | "lg";
+  isLoading?: boolean;
+  fullWidth?: boolean;
 }
 
 export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
   (
     {
-      variant = 'primary',
-      size = 'md',
+      variant = "primary",
+      size = "md",
       isLoading = false,
       fullWidth = false,
       disabled,
@@ -22,24 +22,24 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     ref
   ) => {
     const baseStyles =
-      'inline-flex items-center justify-center font-medium rounded-md transition-colors focus-visible disabled:opacity-disabled disabled:cursor-not-allowed'
+      "inline-flex items-center justify-center font-medium rounded-md transition-colors focus-visible disabled:opacity-disabled disabled:cursor-not-allowed";
 
     const variantStyles = {
       primary:
-        'bg-primary-500 text-white hover:bg-primary-600 active:bg-primary-700 dark:bg-primary-600 dark:hover:bg-primary-500',
+        "bg-primary-500 text-white hover:bg-primary-600 active:bg-primary-700 dark:bg-primary-600 dark:hover:bg-primary-500",
       secondary:
-        'bg-slate-100 text-slate-900 hover:bg-slate-200 active:bg-slate-300 dark:bg-slate-800 dark:text-slate-50 dark:hover:bg-slate-700',
+        "bg-slate-100 text-slate-900 hover:bg-slate-200 active:bg-slate-300 dark:bg-slate-800 dark:text-slate-50 dark:hover:bg-slate-700",
       danger:
-        'bg-error-500 text-white hover:bg-error-600 active:bg-error-700 dark:bg-error-600 dark:hover:bg-error-500',
+        "bg-error-500 text-white hover:bg-error-600 active:bg-error-700 dark:bg-error-600 dark:hover:bg-error-500",
       ghost:
-        'bg-transparent text-slate-900 hover:bg-slate-100 active:bg-slate-200 dark:text-slate-50 dark:hover:bg-slate-800',
-    }
+        "bg-transparent text-slate-900 hover:bg-slate-100 active:bg-slate-200 dark:text-slate-50 dark:hover:bg-slate-800",
+    };
 
     const sizeStyles = {
-      sm: 'h-8 px-3 text-caption',
-      md: 'min-h-touch px-4 text-body',
-      lg: 'h-12 px-6 text-body-lg',
-    }
+      sm: "h-8 px-3 text-caption",
+      md: "min-h-touch px-4 text-body",
+      lg: "h-12 px-6 text-body-lg",
+    };
 
     return (
       <button
@@ -49,14 +49,14 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
           ${baseStyles}
           ${variantStyles[variant]}
           ${sizeStyles[size]}
-          ${fullWidth ? 'w-full' : ''}
+          ${fullWidth ? "w-full" : ""}
           ${className}
         `}
         {...props}
       >
         {isLoading ? (
           <>
-            <svg className="mr-2 h-4 w-4 animate-spin" viewBox="0 0 24 24">
+            <svg className="mr-2 h-4 w-4 animate-spin" viewBox="0 0 24 24" aria-hidden="true">
               <circle
                 className="opacity-25"
                 cx="12"
@@ -78,8 +78,8 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
           children
         )}
       </button>
-    )
+    );
   }
-)
+);
 
-Button.displayName = 'Button'
+Button.displayName = "Button";

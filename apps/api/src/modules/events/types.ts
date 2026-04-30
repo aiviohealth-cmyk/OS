@@ -33,7 +33,6 @@ export const EventTypes = {
 
   // --- Voice Email Activation Sequence (Phase 2 Q2) ---
   VOICE_ACTIVATION_EMAIL_SENT: "voice_activation_email_sent",
-  VOICE_ACTIVATION_EMAIL_OPENED: "voice_activation_email_opened",
   VOICE_ACTIVATION_EMAIL_CLICKED: "voice_activation_email_clicked",
   VOICE_DOCUMENTATION_ACTIVATED: "voice_documentation_activated",
 

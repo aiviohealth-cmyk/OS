@@ -1,5 +1,3 @@
-'use client'
-
 "use client";
 
 import { useParams, useRouter } from "next/navigation";
@@ -20,7 +18,13 @@ interface Measure {
   status: MeasureStatus;
 }
 
-const FREQUENCY_OPTIONS: Frequency[] = ["täglich", "2x täglich", "3x täglich", "wöchentlich", "bei Bedarf"];
+const FREQUENCY_OPTIONS: Frequency[] = [
+  "täglich",
+  "2x täglich",
+  "3x täglich",
+  "wöchentlich",
+  "bei Bedarf",
+];
 
 const STATUS_COLORS: Record<MeasureStatus, string> = {
   aktiv: "bg-green-100 text-green-700",
@@ -134,7 +138,11 @@ export default function CarePlanPage() {
       <OfflineIndicator isOnline={isOnline} />
 
       <header className="bg-white border-b border-gray-200 px-4 py-4 flex items-center gap-3">
-        <button onClick={() => router.back()} className="text-gray-600 hover:text-gray-900 p-1">
+        <button
+          type="button"
+          onClick={() => router.back()}
+          className="text-gray-600 hover:text-gray-900 p-1"
+        >
           &#8592;
         </button>
         <div className="flex-1">
@@ -142,6 +150,7 @@ export default function CarePlanPage() {
           <p className="text-xs text-gray-500">Pflegeplanung & Durchführungsnachweis</p>
         </div>
         <button
+          type="button"
           onClick={handleSave}
           disabled={saving}
           className="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-semibold hover:bg-blue-700 disabled:opacity-50"
@@ -167,8 +176,11 @@ export default function CarePlanPage() {
           <h2 className="font-semibold text-gray-900 mb-3">Gültigkeitszeitraum</h2>
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-medium text-gray-700 mb-1">Gültig ab</label>
+              <label htmlFor="valid-from" className="block text-xs font-medium text-gray-700 mb-1">
+                Gültig ab
+              </label>
               <input
+                id="valid-from"
                 type="date"
                 value={validFrom}
                 onChange={(e) => setValidFrom(e.target.value)}
@@ -176,8 +188,11 @@ export default function CarePlanPage() {
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-gray-700 mb-1">Gültig bis (optional)</label>
+              <label htmlFor="valid-until" className="block text-xs font-medium text-gray-700 mb-1">
+                Gültig bis (optional)
+              </label>
               <input
+                id="valid-until"
                 type="date"
                 value={validUntil}
                 onChange={(e) => setValidUntil(e.target.value)}
@@ -193,6 +208,7 @@ export default function CarePlanPage() {
           <div className="flex items-center justify-between mb-3">
             <h2 className="font-semibold text-gray-900">Maßnahmen</h2>
             <button
+              type="button"
               onClick={addMeasure}
               className="text-sm text-blue-600 font-medium hover:underline"
             >
@@ -219,6 +235,7 @@ export default function CarePlanPage() {
                     </select>
                     {measures.length > 1 && (
                       <button
+                        type="button"
                         onClick={() => removeMeasure(measure.id)}
                         className="text-gray-400 hover:text-red-500 text-sm p-1"
                         aria-label="Maßnahme entfernen"
@@ -239,20 +256,34 @@ export default function CarePlanPage() {
 
                 <div className="grid grid-cols-3 gap-2">
                   <div>
-                    <label className="block text-xs text-gray-500 mb-1">Frequenz</label>
+                    <label
+                      htmlFor={`freq-${measure.id}`}
+                      className="block text-xs text-gray-500 mb-1"
+                    >
+                      Frequenz
+                    </label>
                     <select
+                      id={`freq-${measure.id}`}
                       value={measure.frequency}
                       onChange={(e) => updateMeasure(measure.id, "frequency", e.target.value)}
                       className="w-full p-2 border border-gray-300 rounded-lg text-xs focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                     >
                       {FREQUENCY_OPTIONS.map((f) => (
-                        <option key={f} value={f}>{f}</option>
+                        <option key={f} value={f}>
+                          {f}
+                        </option>
                       ))}
                     </select>
                   </div>
                   <div>
-                    <label className="block text-xs text-gray-500 mb-1">Qualifikation</label>
+                    <label
+                      htmlFor={`qual-${measure.id}`}
+                      className="block text-xs text-gray-500 mb-1"
+                    >
+                      Qualifikation
+                    </label>
                     <select
+                      id={`qual-${measure.id}`}
                       value={measure.qualification}
                       onChange={(e) => updateMeasure(measure.id, "qualification", e.target.value)}
                       className="w-full p-2 border border-gray-300 rounded-lg text-xs focus:ring-2 focus:ring-blue-500 focus:border-transparent"
@@ -264,8 +295,14 @@ export default function CarePlanPage() {
                     </select>
                   </div>
                   <div>
-                    <label className="block text-xs text-gray-500 mb-1">LK-Referenz</label>
+                    <label
+                      htmlFor={`lk-${measure.id}`}
+                      className="block text-xs text-gray-500 mb-1"
+                    >
+                      LK-Referenz
+                    </label>
                     <input
+                      id={`lk-${measure.id}`}
                       type="text"
                       value={measure.lkReference}
                       onChange={(e) => updateMeasure(measure.id, "lkReference", e.target.value)}
@@ -286,13 +323,18 @@ export default function CarePlanPage() {
             <div>
               <div className="border border-gray-200 rounded-lg overflow-hidden mb-3">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={signature} alt="Unterschrift" className="w-full h-24 object-contain bg-white" />
+                <img
+                  src={signature}
+                  alt="Unterschrift"
+                  className="w-full h-24 object-contain bg-white"
+                />
               </div>
               <div className="flex gap-2">
                 <p className="text-xs text-green-600 flex-1">
                   Signiert am {new Date().toLocaleString("de-DE")}
                 </p>
                 <button
+                  type="button"
                   onClick={() => setSignature(null)}
                   className="text-xs text-red-500 hover:underline"
                 >
@@ -308,6 +350,7 @@ export default function CarePlanPage() {
             />
           ) : (
             <button
+              type="button"
               onClick={() => setShowSignature(true)}
               className="w-full py-8 border-2 border-dashed border-gray-300 rounded-lg text-gray-500 hover:border-blue-400 hover:text-blue-600 transition-colors text-sm font-medium"
             >

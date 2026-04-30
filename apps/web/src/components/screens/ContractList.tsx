@@ -1,31 +1,31 @@
-'use client'
+"use client";
 
-import React, { useState } from 'react'
-import { Button } from '../atoms/Button'
-import { Input } from '../atoms/Input'
-import { Card, CardContent, CardHeader } from '../molecules/Card'
-import { useContracts } from '@/hooks/useContracts'
+import React, { useState } from "react";
+import { Button } from "../atoms/Button";
+import { Input } from "../atoms/Input";
+import { Card, CardContent, CardHeader } from "../molecules/Card";
+import { useContracts } from "@/hooks/useContracts";
 
 interface ContractListProps {
-  onContractSelect?: (contractId: string) => void
+  onContractSelect?: (contractId: string) => void;
 }
 
 const ContractListImpl: React.FC<ContractListProps> = ({ onContractSelect }) => {
-  const [searchQuery, setSearchQuery] = useState('')
-  const { contracts, filteredContracts, isLoading } = useContracts(searchQuery)
+  const [searchQuery, setSearchQuery] = useState("");
+  const { contracts, filteredContracts, isLoading } = useContracts(searchQuery);
 
   const getStatusColor = (status: string) => {
     switch (status) {
-      case 'Aktiv':
-        return 'bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-200'
-      case 'Auslaufend':
-        return 'bg-yellow-100 dark:bg-yellow-900 text-yellow-800 dark:text-yellow-200'
-      case 'Beendet':
-        return 'bg-red-100 dark:bg-red-900 text-red-800 dark:text-red-200'
+      case "Aktiv":
+        return "bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-200";
+      case "Auslaufend":
+        return "bg-yellow-100 dark:bg-yellow-900 text-yellow-800 dark:text-yellow-200";
+      case "Beendet":
+        return "bg-red-100 dark:bg-red-900 text-red-800 dark:text-red-200";
       default:
-        return 'bg-slate-100 dark:bg-slate-700 text-slate-800 dark:text-slate-200'
+        return "bg-slate-100 dark:bg-slate-700 text-slate-800 dark:text-slate-200";
     }
-  }
+  };
 
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-slate-900 pb-20">
@@ -66,6 +66,7 @@ const ContractListImpl: React.FC<ContractListProps> = ({ onContractSelect }) => 
                   <div className="flex items-start justify-between">
                     <h3 className="text-h3 font-semibold">{contract.patientName}</h3>
                     <button
+                      type="button"
                       onClick={() => onContractSelect?.(contract.id)}
                       className="text-sm text-blue-600 dark:text-blue-400 hover:underline"
                     >
@@ -88,9 +89,9 @@ const ContractListImpl: React.FC<ContractListProps> = ({ onContractSelect }) => 
                       </span>
                     </div>
                     <div className="text-caption text-slate-600 dark:text-slate-400">
-                      <p>Beginn: {new Date(contract.startDate).toLocaleDateString('de-DE')}</p>
+                      <p>Beginn: {new Date(contract.startDate).toLocaleDateString("de-DE")}</p>
                       {contract.endDate && (
-                        <p>Ende: {new Date(contract.endDate).toLocaleDateString('de-DE')}</p>
+                        <p>Ende: {new Date(contract.endDate).toLocaleDateString("de-DE")}</p>
                       )}
                     </div>
                   </div>
@@ -101,10 +102,10 @@ const ContractListImpl: React.FC<ContractListProps> = ({ onContractSelect }) => 
         ) : (
           <div className="text-center py-12">
             <p className="text-body text-slate-600 dark:text-slate-400 mb-3">
-              {searchQuery ? 'Keine Verträge gefunden' : 'Keine Verträge vorhanden'}
+              {searchQuery ? "Keine Verträge gefunden" : "Keine Verträge vorhanden"}
             </p>
             {searchQuery && (
-              <Button size="sm" variant="secondary" onClick={() => setSearchQuery('')}>
+              <Button size="sm" variant="secondary" onClick={() => setSearchQuery("")}>
                 Suche zurücksetzen
               </Button>
             )}
@@ -112,22 +113,22 @@ const ContractListImpl: React.FC<ContractListProps> = ({ onContractSelect }) => 
         )}
       </div>
     </div>
-  )
-}
+  );
+};
 
-ContractListImpl.displayName = 'ContractList'
+ContractListImpl.displayName = "ContractList";
 
 class ContractListErrorBoundary extends React.Component<
   { children: React.ReactNode },
   { hasError: boolean }
 > {
   constructor(props: { children: React.ReactNode }) {
-    super(props)
-    this.state = { hasError: false }
+    super(props);
+    this.state = { hasError: false };
   }
 
   static getDerivedStateFromError() {
-    return { hasError: true }
+    return { hasError: true };
   }
 
   render() {
@@ -143,10 +144,10 @@ class ContractListErrorBoundary extends React.Component<
             </p>
           </div>
         </div>
-      )
+      );
     }
 
-    return this.props.children
+    return this.props.children;
   }
 }
 
@@ -154,6 +155,6 @@ const ContractListWithErrorBoundary: React.FC<ContractListProps> = (props) => (
   <ContractListErrorBoundary>
     <ContractListImpl {...props} />
   </ContractListErrorBoundary>
-)
+);
 
-export { ContractListWithErrorBoundary as ContractList }
+export { ContractListWithErrorBoundary as ContractList };

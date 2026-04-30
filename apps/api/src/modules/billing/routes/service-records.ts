@@ -1,5 +1,5 @@
 // @ts-nocheck
-import { FastifyInstance } from "fastify";
+import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import { serviceRecordService } from "../services/service-records.js";
 
@@ -89,8 +89,8 @@ export async function serviceRecordsRoutes(fastify: FastifyInstance) {
         patientId: request.query.patientId,
         staffId: request.query.staffId,
         status: request.query.status,
-        limit: request.query.limit ? parseInt(request.query.limit, 10) : 100,
-        offset: request.query.offset ? parseInt(request.query.offset, 10) : 0,
+        limit: request.query.limit ? Number.parseInt(request.query.limit, 10) : 100,
+        offset: request.query.offset ? Number.parseInt(request.query.offset, 10) : 0,
       });
 
       return reply.send(records);
@@ -117,10 +117,7 @@ export async function serviceRecordsRoutes(fastify: FastifyInstance) {
         return reply.status(401).send({ error: "Unauthorized" });
       }
 
-      const record = await serviceRecordService.getServiceRecord(
-        tenantId,
-        request.params.id
-      );
+      const record = await serviceRecordService.getServiceRecord(tenantId, request.params.id);
 
       if (!record) {
         return reply.status(404).send({ error: "Service record not found" });
@@ -161,9 +158,7 @@ export async function serviceRecordsRoutes(fastify: FastifyInstance) {
       }
 
       try {
-        const { confirmedByStaffId } = confirmServiceRecordSchema.parse(
-          request.body
-        );
+        const { confirmedByStaffId } = confirmServiceRecordSchema.parse(request.body);
         const record = await serviceRecordService.confirmServiceRecord(
           tenantId,
           request.params.id,
@@ -200,10 +195,7 @@ export async function serviceRecordsRoutes(fastify: FastifyInstance) {
       }
 
       try {
-        const record = await serviceRecordService.cancelServiceRecord(
-          tenantId,
-          request.params.id
-        );
+        const record = await serviceRecordService.cancelServiceRecord(tenantId, request.params.id);
         return reply.send(record);
       } catch (error) {
         if ((error as Error).message.includes("not found")) {

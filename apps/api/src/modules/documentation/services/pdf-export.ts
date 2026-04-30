@@ -25,10 +25,7 @@ export async function generatePatientPdf(
   const db = await createTenantDb(tenantId as any);
 
   const patient = await db.query.patients.findFirst({
-    where: and(
-      eq(patients.id, patientId),
-      eq(patients.tenantId, tenantId as any)
-    ),
+    where: and(eq(patients.id, patientId), eq(patients.tenantId, tenantId as any)),
   });
 
   if (!patient) {
@@ -48,10 +45,7 @@ export async function generatePatientPdf(
 
   if (modules.includes("vitals")) {
     const rows = await db.query.vitalSigns.findMany({
-      where: and(
-        eq(vitalSigns.patientId, patientId),
-        eq(vitalSigns.tenantId, tenantId as any)
-      ),
+      where: and(eq(vitalSigns.patientId, patientId), eq(vitalSigns.tenantId, tenantId as any)),
       orderBy: desc(vitalSigns.recordedAt),
       limit: 10,
     } as any);
@@ -76,13 +70,9 @@ export async function generatePatientPdf(
 
       for (const row of rows) {
         const r = row as any;
-        const date = r.recordedAt
-          ? new Date(r.recordedAt).toLocaleDateString("de-DE")
-          : "";
+        const date = r.recordedAt ? new Date(r.recordedAt).toLocaleDateString("de-DE") : "";
         const bp =
-          r.systolicBp != null && r.diastolicBp != null
-            ? `${r.systolicBp}/${r.diastolicBp}`
-            : "-";
+          r.systolicBp != null && r.diastolicBp != null ? `${r.systolicBp}/${r.diastolicBp}` : "-";
         tableBody.push([
           date,
           bp,
@@ -265,9 +255,7 @@ export async function generatePatientPdf(
         }
 
         if (wound.exudateType || wound.exudateAmount) {
-          const ex = [wound.exudateType, wound.exudateAmount]
-            .filter(Boolean)
-            .join(", ");
+          const ex = [wound.exudateType, wound.exudateAmount].filter(Boolean).join(", ");
           details.push(`Exsudat: ${ex}`);
         }
 

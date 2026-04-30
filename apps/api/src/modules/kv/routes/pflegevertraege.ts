@@ -1,5 +1,5 @@
 // @ts-nocheck
-import { FastifyInstance } from "fastify";
+import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import { PflegevertragService } from "../services/pflegevertraege.js";
 import { PdfGeneratorService } from "../services/pdf-generator.js";
@@ -40,19 +40,20 @@ export async function pflegevertraegeRoutes(fastify: FastifyInstance) {
   );
 
   // GET /v1/kv/contracts
-  fastify.get(
-    "/v1/kv/contracts",
-    { onRequest: [fastify.authenticate] },
-    async (request, reply) => {
-      const tenantId = request.user?.tenantId;
-      if (!tenantId) return reply.status(401).send({ error: "Unauthorized" });
+  fastify.get("/v1/kv/contracts", { onRequest: [fastify.authenticate] }, async (request, reply) => {
+    const tenantId = request.user?.tenantId;
+    if (!tenantId) return reply.status(401).send({ error: "Unauthorized" });
 
-      const { patientId, status, limit, offset } = request.query as Record<string, string>;
-      const svc = new PflegevertragService(tenantId);
-      const results = await svc.list({ patientId, status, limit: Number(limit) || 50, offset: Number(offset) || 0 });
-      return reply.send(results);
-    }
-  );
+    const { patientId, status, limit, offset } = request.query as Record<string, string>;
+    const svc = new PflegevertragService(tenantId);
+    const results = await svc.list({
+      patientId,
+      status,
+      limit: Number(limit) || 50,
+      offset: Number(offset) || 0,
+    });
+    return reply.send(results);
+  });
 
   // GET /v1/kv/contracts/:id
   fastify.get(

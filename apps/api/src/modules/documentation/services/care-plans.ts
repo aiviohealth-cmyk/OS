@@ -1,17 +1,5 @@
-import {
-  type TenantId,
-  createTenantDb,
-  carePlans,
-  carePlanItems,
-  eq,
-  and,
-  desc,
-} from "@aivio/db";
-import type {
-  CreateCarePlan,
-  UpdateCarePlan,
-  CreateCarePlanItem,
-} from "../schemas/index.js";
+import { type TenantId, createTenantDb, carePlans, carePlanItems, eq, and, desc } from "@aivio/db";
+import type { CreateCarePlan, UpdateCarePlan, CreateCarePlanItem } from "../schemas/index.js";
 
 export class CarePlansService {
   private tenantId: TenantId;
@@ -24,10 +12,7 @@ export class CarePlansService {
     const db = await createTenantDb(this.tenantId);
 
     return db.query.carePlans.findMany({
-      where: and(
-        eq(carePlans.patientId, patientId),
-        eq(carePlans.tenantId, this.tenantId)
-      ),
+      where: and(eq(carePlans.patientId, patientId), eq(carePlans.tenantId, this.tenantId)),
       orderBy: desc(carePlans.validFrom),
     });
   }
@@ -36,10 +21,7 @@ export class CarePlansService {
     const db = await createTenantDb(this.tenantId);
 
     const plan = await db.query.carePlans.findFirst({
-      where: and(
-        eq(carePlans.id, id),
-        eq(carePlans.tenantId, this.tenantId)
-      ),
+      where: and(eq(carePlans.id, id), eq(carePlans.tenantId, this.tenantId)),
     });
 
     if (!plan) return null;
@@ -91,9 +73,7 @@ export class CarePlansService {
         ...(data.status !== undefined && { status: data.status }),
         updatedAt: new Date(),
       } as any)
-      .where(
-        and(eq(carePlans.id, id), eq(carePlans.tenantId, this.tenantId))
-      )
+      .where(and(eq(carePlans.id, id), eq(carePlans.tenantId, this.tenantId)))
       .returning();
 
     return result;
@@ -123,12 +103,7 @@ export class CarePlansService {
 
     const [result] = await db
       .delete(carePlanItems)
-      .where(
-        and(
-          eq(carePlanItems.id, itemId),
-          eq(carePlanItems.carePlanId, carePlanId)
-        )
-      )
+      .where(and(eq(carePlanItems.id, itemId), eq(carePlanItems.carePlanId, carePlanId)))
       .returning();
 
     return result;

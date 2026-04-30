@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, FormEvent, Suspense } from "react";
+import { useState, type FormEvent, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { setStoredUser, getDefaultRouteForRole } from "@/lib/auth";
 
@@ -41,8 +41,7 @@ function LoginForm() {
       document.cookie = `auth-token=${accessToken}; path=/; SameSite=Lax; max-age=900`;
 
       const returnTo = searchParams.get("returnTo");
-      const destination =
-        returnTo && returnTo.startsWith("/") ? returnTo : getDefaultRouteForRole(user.role);
+      const destination = returnTo?.startsWith("/") ? returnTo : getDefaultRouteForRole(user.role);
       router.push(destination);
     } catch {
       setError("Verbindungsfehler. Bitte erneut versuchen.");
@@ -132,7 +131,11 @@ export default function LoginPage() {
           <p className="text-sm text-slate-500 mt-1">Ambulante Pflege – digitalisiert.</p>
         </div>
 
-        <Suspense fallback={<div className="h-64 bg-white rounded-2xl border border-slate-200 animate-pulse" />}>
+        <Suspense
+          fallback={
+            <div className="h-64 bg-white rounded-2xl border border-slate-200 animate-pulse" />
+          }
+        >
           <LoginForm />
         </Suspense>
 

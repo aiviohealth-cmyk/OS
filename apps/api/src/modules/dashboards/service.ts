@@ -1,11 +1,11 @@
 import { db } from "@aivio/db";
 import { sql } from "@aivio/db";
 import {
-  CMOExecutiveDashboard,
-  FunnelDashboard,
-  ProductInsightsDashboard,
-  TimeseriesMetric,
-  DashboardQueryParams,
+  type CMOExecutiveDashboard,
+  type FunnelDashboard,
+  type ProductInsightsDashboard,
+  type TimeseriesMetric,
+  type DashboardQueryParams,
   MetricCard,
 } from "./types.js";
 
@@ -20,10 +20,7 @@ function parseDateRange(params: DashboardQueryParams) {
 }
 
 // Helper: Calculate WoW % change
-function calculateWoWChange(
-  currentValue: number,
-  previousValue: number
-): number {
+function calculateWoWChange(currentValue: number, previousValue: number): number {
   if (previousValue === 0) return 0;
   return Math.round(((currentValue - previousValue) / previousValue) * 100);
 }
@@ -37,7 +34,7 @@ export const DashboardService = {
     const { startDate, endDate } = parseDateRange(params);
 
     // Get current period metrics
-    const currentMetrics = await db.execute(
+    const currentMetrics = (await db.execute(
       sql`
         SELECT
           COALESCE(ROUND(AVG(activation_rate_pct)::numeric, 2), 0)::float as activation_rate,
@@ -47,9 +44,9 @@ export const DashboardService = {
         WHERE tenant_id = ${tenantId}
         AND signup_date BETWEEN ${startDate} AND ${endDate}
       `
-    ) as any[];
+    )) as any[];
 
-    const ttfMetrics = await db.execute(
+    const ttfMetrics = (await db.execute(
       sql`
         SELECT
           COALESCE(AVG(ttf_p50_days), 0)::float as p50,
@@ -59,9 +56,9 @@ export const DashboardService = {
         WHERE tenant_id = ${tenantId}
         AND signup_date BETWEEN ${startDate} AND ${endDate}
       `
-    ) as any[];
+    )) as any[];
 
-    const selfServeMetrics = await db.execute(
+    const selfServeMetrics = (await db.execute(
       sql`
         SELECT
           COALESCE(ROUND(AVG(self_serve_pct)::numeric, 2), 0)::float as self_serve_pct
@@ -69,9 +66,9 @@ export const DashboardService = {
         WHERE tenant_id = ${tenantId}
         AND signup_date BETWEEN ${startDate} AND ${endDate}
       `
-    ) as any[];
+    )) as any[];
 
-    const churnMetrics = await db.execute(
+    const churnMetrics = (await db.execute(
       sql`
         SELECT
           COALESCE(churn_rate_pct, 0)::float as churn_rate_pct,
@@ -79,9 +76,9 @@ export const DashboardService = {
         FROM mv_churn_rate_daily
         LIMIT 1
       `
-    ) as any[];
+    )) as any[];
 
-    const funnelMetrics = await db.execute(
+    const funnelMetrics = (await db.execute(
       sql`
         SELECT
           COALESCE(SUM(signup_count), 0)::integer as active_trials,
@@ -90,10 +87,10 @@ export const DashboardService = {
         WHERE tenant_id = ${tenantId}
         AND signup_date BETWEEN ${startDate} AND ${endDate}
       `
-    ) as any[];
+    )) as any[];
 
     // Trend data
-    const trendData = await db.execute(
+    const trendData = (await db.execute(
       sql`
         SELECT signup_date, activation_rate_pct
         FROM mv_activation_rate_daily
@@ -101,9 +98,9 @@ export const DashboardService = {
         AND signup_date BETWEEN ${startDate} AND ${endDate}
         ORDER BY signup_date ASC
       `
-    ) as any[];
+    )) as any[];
 
-    const cumulativeData = await db.execute(
+    const cumulativeData = (await db.execute(
       sql`
         SELECT
           DATE(occurred_at) as date,
@@ -115,7 +112,7 @@ export const DashboardService = {
         GROUP BY DATE(occurred_at)
         ORDER BY date ASC
       `
-    ) as any[];
+    )) as any[];
 
     const current = currentMetrics[0] || { activation_rate: 0 };
     const ttf = ttfMetrics[0] || { p50: 0, p75: 0, p90: 0 };
@@ -175,10 +172,9 @@ export const DashboardService = {
           value: row.activation_rate_pct,
         })),
         cumulativeActivatedTrend: cumulativeData.map((row, idx, arr) => {
-          const cumSum = arr.slice(0, idx + 1).reduce(
-            (sum, r) => sum + (r.daily_activated || 0),
-            0
-          );
+          const cumSum = arr
+            .slice(0, idx + 1)
+            .reduce((sum, r) => sum + (r.daily_activated || 0), 0);
           return {
             date: row.date.toISOString().split("T")[0],
             value: cumSum,
@@ -195,7 +191,7 @@ export const DashboardService = {
   ): Promise<FunnelDashboard> {
     const { startDate, endDate } = parseDateRange(params);
 
-    const funnelData = await db.execute(
+    const funnelData = (await db.execute(
       sql`
         SELECT
           COALESCE(SUM(signup_count), 0)::integer as signups,
@@ -206,7 +202,7 @@ export const DashboardService = {
         WHERE tenant_id = ${tenantId}
         AND signup_date BETWEEN ${startDate} AND ${endDate}
       `
-    ) as any[];
+    )) as any[];
 
     const f = funnelData[0] || {
       signups: 0,
@@ -215,9 +211,7 @@ export const DashboardService = {
       activation: 0,
     };
 
-    const funnel: any[] = [
-      { stage: "Signup", count: f.signups, conversionRate: 100 },
-    ];
+    const funnel: any[] = [{ stage: "Signup", count: f.signups, conversionRate: 100 }];
 
     if (f.signups > 0) {
       funnel.push({
@@ -233,15 +227,12 @@ export const DashboardService = {
       funnel.push({
         stage: "Activation",
         count: f.activation,
-        conversionRate:
-          f.onboarding > 0
-            ? Math.round((f.activation / f.onboarding) * 100)
-            : 0,
+        conversionRate: f.onboarding > 0 ? Math.round((f.activation / f.onboarding) * 100) : 0,
       });
     }
 
     // Regional breakdown
-    const regionalData = await db.execute(
+    const regionalData = (await db.execute(
       sql`
         SELECT
           region,
@@ -253,7 +244,7 @@ export const DashboardService = {
         GROUP BY region
         ORDER BY activation_rate DESC
       `
-    ) as any[];
+    )) as any[];
 
     return {
       period: `${startDate.toISOString().split("T")[0]} to ${endDate.toISOString().split("T")[0]}`,
@@ -264,12 +255,7 @@ export const DashboardService = {
         dropOffPct: 100 - stage.conversionRate,
       })),
       featureAdoption: {
-        features: [
-          "tour_created",
-          "visit_checkin",
-          "billing_prepared",
-          "billing_submitted",
-        ],
+        features: ["tour_created", "visit_checkin", "billing_prepared", "billing_submitted"],
         cohorts: [], // TODO: implement feature adoption heatmap from events
       },
       regionalBreakdown: regionalData.map((row) => ({
@@ -287,7 +273,7 @@ export const DashboardService = {
   ): Promise<ProductInsightsDashboard> {
     const { startDate, endDate } = parseDateRange(params);
 
-    const errorData = await db.execute(
+    const errorData = (await db.execute(
       sql`
         SELECT
           properties->>'feature' as feature,
@@ -301,9 +287,9 @@ export const DashboardService = {
         ORDER BY error_count DESC
         LIMIT 10
       `
-    ) as any[];
+    )) as any[];
 
-    const deviceData = await db.execute(
+    const deviceData = (await db.execute(
       sql`
         SELECT
           source,
@@ -315,9 +301,9 @@ export const DashboardService = {
         AND source IN ('web', 'mobile')
         GROUP BY source
       `
-    ) as any[];
+    )) as any[];
 
-    const apiData = await db.execute(
+    const apiData = (await db.execute(
       sql`
         SELECT
           COUNT(DISTINCT user_id)::integer as api_users,
@@ -327,31 +313,30 @@ export const DashboardService = {
         AND event_type = 'api.integration_connected'
         AND occurred_at BETWEEN ${startDate} AND ${endDate}
       `
-    ) as any[];
+    )) as any[];
 
-    const totalUsers = await db.execute(
+    const totalUsers = (await db.execute(
       sql`
         SELECT COUNT(DISTINCT id)::integer as total FROM users WHERE tenant_id = ${tenantId}
       `
-    ) as any[];
+    )) as any[];
 
     const devices: Record<string, any> = {
       web: { activationRate: 0, signupCount: 0 },
       mobile: { activationRate: 0, signupCount: 0 },
     };
 
-    deviceData.forEach((row: any) => {
+    for (const row of deviceData as any[]) {
       const rate = row.total > 0 ? Math.round((row.activated / row.total) * 100) : 0;
       devices[row.source] = {
         activationRate: rate,
         signupCount: row.total,
       };
-    });
+    }
 
     const api = apiData[0] || { api_users: 0, api_activated: 0 };
     const total = totalUsers[0] || { total: 0 };
-    const apiRate =
-      total.total > 0 ? Math.round((api.api_users / total.total) * 100) : 0;
+    const apiRate = total.total > 0 ? Math.round((api.api_users / total.total) * 100) : 0;
 
     return {
       period: `${startDate.toISOString().split("T")[0]} to ${endDate.toISOString().split("T")[0]}`,
@@ -384,7 +369,7 @@ export const DashboardService = {
 
     switch (metric) {
       case "activation_rate":
-        data = await db.execute(
+        data = (await db.execute(
           sql`
             SELECT
               signup_date as date,
@@ -394,11 +379,11 @@ export const DashboardService = {
             AND signup_date BETWEEN ${startDate} AND ${endDate}
             ORDER BY date ASC
           `
-        ) as any[];
+        )) as any[];
         break;
 
       case "ttf_median":
-        data = await db.execute(
+        data = (await db.execute(
           sql`
             SELECT
               signup_date as date,
@@ -408,11 +393,11 @@ export const DashboardService = {
             AND signup_date BETWEEN ${startDate} AND ${endDate}
             ORDER BY date ASC
           `
-        ) as any[];
+        )) as any[];
         break;
 
       case "self_serve_share":
-        data = await db.execute(
+        data = (await db.execute(
           sql`
             SELECT
               signup_date as date,
@@ -422,7 +407,7 @@ export const DashboardService = {
             AND signup_date BETWEEN ${startDate} AND ${endDate}
             ORDER BY date ASC
           `
-        ) as any[];
+        )) as any[];
         break;
     }
 

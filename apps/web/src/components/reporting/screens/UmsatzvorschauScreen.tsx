@@ -17,15 +17,25 @@ import type {
 // ─────────────────────────────────────────────────────────────────────────────
 
 const MONTH_NAMES_DE = [
-  "Januar", "Februar", "März", "April", "Mai", "Juni",
-  "Juli", "August", "September", "Oktober", "November", "Dezember",
+  "Januar",
+  "Februar",
+  "März",
+  "April",
+  "Mai",
+  "Juni",
+  "Juli",
+  "August",
+  "September",
+  "Oktober",
+  "November",
+  "Dezember",
 ];
 
 function formatPeriod(period: string): string {
   const parts = period.split("-");
   const year = parts[0] ?? "";
   const month = parts[1] ?? "01";
-  return `${MONTH_NAMES_DE[parseInt(month, 10) - 1] ?? month} ${year}`;
+  return `${MONTH_NAMES_DE[Number.parseInt(month, 10) - 1] ?? month} ${year}`;
 }
 
 function prevPeriod(period: string): string {
@@ -105,6 +115,7 @@ function LoadingSkeleton() {
     <div className="animate-pulse space-y-4 p-4">
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {[...Array(4)].map((_, i) => (
+          // biome-ignore lint/suspicious/noArrayIndexKey: skeleton placeholders are static and never reordered
           <div key={i} className="h-24 bg-slate-100 dark:bg-slate-800 rounded-xl" />
         ))}
       </div>
@@ -124,17 +135,32 @@ function TabLeistungsart({ rows }: { rows: LeistungsartRevenue[] }) {
       <table className="w-full text-sm">
         <thead>
           <tr className="border-b border-slate-200 dark:border-slate-700">
-            <th className="text-left py-3 px-4 font-semibold text-slate-600 dark:text-slate-300">Leistungsart</th>
-            <th className="text-right py-3 px-4 font-semibold text-slate-600 dark:text-slate-300">Gesamt</th>
-            <th className="text-right py-3 px-4 font-semibold text-slate-600 dark:text-slate-300">Leistungen</th>
+            <th className="text-left py-3 px-4 font-semibold text-slate-600 dark:text-slate-300">
+              Leistungsart
+            </th>
+            <th className="text-right py-3 px-4 font-semibold text-slate-600 dark:text-slate-300">
+              Gesamt
+            </th>
+            <th className="text-right py-3 px-4 font-semibold text-slate-600 dark:text-slate-300">
+              Leistungen
+            </th>
           </tr>
         </thead>
         <tbody>
           {rows.map((row) => (
-            <tr key={row.leistungsart} className="border-b border-slate-100 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/50">
-              <td className="py-3 px-4 font-medium text-slate-800 dark:text-slate-200">{row.leistungsart}</td>
-              <td className="py-3 px-4 text-right font-medium text-primary-700 dark:text-primary-400">{euroStr(row.totalCents)}</td>
-              <td className="py-3 px-4 text-right text-slate-600 dark:text-slate-400">{row.recordCount}</td>
+            <tr
+              key={row.leistungsart}
+              className="border-b border-slate-100 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/50"
+            >
+              <td className="py-3 px-4 font-medium text-slate-800 dark:text-slate-200">
+                {row.leistungsart}
+              </td>
+              <td className="py-3 px-4 text-right font-medium text-primary-700 dark:text-primary-400">
+                {euroStr(row.totalCents)}
+              </td>
+              <td className="py-3 px-4 text-right text-slate-600 dark:text-slate-400">
+                {row.recordCount}
+              </td>
             </tr>
           ))}
         </tbody>
@@ -153,18 +179,29 @@ function TabKostentraeger({ rows }: { rows: KostentraegerRevenue[] }) {
       <table className="w-full text-sm">
         <thead>
           <tr className="border-b border-slate-200 dark:border-slate-700">
-            <th className="text-left py-3 px-4 font-semibold text-slate-600 dark:text-slate-300">Kostenträger</th>
-            <th className="text-right py-3 px-4 font-semibold text-slate-600 dark:text-slate-300">Gesamt</th>
+            <th className="text-left py-3 px-4 font-semibold text-slate-600 dark:text-slate-300">
+              Kostenträger
+            </th>
+            <th className="text-right py-3 px-4 font-semibold text-slate-600 dark:text-slate-300">
+              Gesamt
+            </th>
           </tr>
         </thead>
         <tbody>
           {rows.map((row) => (
-            <tr key={row.kostentraegerIk} className="border-b border-slate-100 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/50">
+            <tr
+              key={row.kostentraegerIk}
+              className="border-b border-slate-100 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/50"
+            >
               <td className="py-3 px-4">
-                <div className="font-medium text-slate-800 dark:text-slate-200">{row.kostentraegerName}</div>
+                <div className="font-medium text-slate-800 dark:text-slate-200">
+                  {row.kostentraegerName}
+                </div>
                 <div className="text-xs text-slate-400">{row.kostentraegerIk}</div>
               </td>
-              <td className="py-3 px-4 text-right font-medium text-primary-700 dark:text-primary-400">{euroStr(row.totalCents)}</td>
+              <td className="py-3 px-4 text-right font-medium text-primary-700 dark:text-primary-400">
+                {euroStr(row.totalCents)}
+              </td>
             </tr>
           ))}
         </tbody>
@@ -183,17 +220,32 @@ function TabPflegegrad({ rows }: { rows: PflegegradRevenue[] }) {
       <table className="w-full text-sm">
         <thead>
           <tr className="border-b border-slate-200 dark:border-slate-700">
-            <th className="text-left py-3 px-4 font-semibold text-slate-600 dark:text-slate-300">Pflegegrad</th>
-            <th className="text-right py-3 px-4 font-semibold text-slate-600 dark:text-slate-300">Gesamt</th>
-            <th className="text-right py-3 px-4 font-semibold text-slate-600 dark:text-slate-300">Leistungen</th>
+            <th className="text-left py-3 px-4 font-semibold text-slate-600 dark:text-slate-300">
+              Pflegegrad
+            </th>
+            <th className="text-right py-3 px-4 font-semibold text-slate-600 dark:text-slate-300">
+              Gesamt
+            </th>
+            <th className="text-right py-3 px-4 font-semibold text-slate-600 dark:text-slate-300">
+              Leistungen
+            </th>
           </tr>
         </thead>
         <tbody>
           {rows.map((row) => (
-            <tr key={row.pflegeGrad} className="border-b border-slate-100 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/50">
-              <td className="py-3 px-4 font-medium text-slate-800 dark:text-slate-200">{row.pflegeGrad}</td>
-              <td className="py-3 px-4 text-right font-medium text-primary-700 dark:text-primary-400">{euroStr(row.totalCents)}</td>
-              <td className="py-3 px-4 text-right text-slate-600 dark:text-slate-400">{row.recordCount}</td>
+            <tr
+              key={row.pflegeGrad}
+              className="border-b border-slate-100 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/50"
+            >
+              <td className="py-3 px-4 font-medium text-slate-800 dark:text-slate-200">
+                {row.pflegeGrad}
+              </td>
+              <td className="py-3 px-4 text-right font-medium text-primary-700 dark:text-primary-400">
+                {euroStr(row.totalCents)}
+              </td>
+              <td className="py-3 px-4 text-right text-slate-600 dark:text-slate-400">
+                {row.recordCount}
+              </td>
             </tr>
           ))}
         </tbody>
@@ -212,21 +264,36 @@ function TabOffenePositionen({ rows }: { rows: OpenPosition[] }) {
       <table className="w-full text-sm">
         <thead>
           <tr className="border-b border-slate-200 dark:border-slate-700">
-            <th className="text-left py-3 px-4 font-semibold text-slate-600 dark:text-slate-300">Patient</th>
-            <th className="text-left py-3 px-4 font-semibold text-slate-600 dark:text-slate-300">Leistung</th>
-            <th className="text-right py-3 px-4 font-semibold text-slate-600 dark:text-slate-300">Betrag</th>
-            <th className="text-right py-3 px-4 font-semibold text-slate-600 dark:text-slate-300">Erbracht am</th>
+            <th className="text-left py-3 px-4 font-semibold text-slate-600 dark:text-slate-300">
+              Patient
+            </th>
+            <th className="text-left py-3 px-4 font-semibold text-slate-600 dark:text-slate-300">
+              Leistung
+            </th>
+            <th className="text-right py-3 px-4 font-semibold text-slate-600 dark:text-slate-300">
+              Betrag
+            </th>
+            <th className="text-right py-3 px-4 font-semibold text-slate-600 dark:text-slate-300">
+              Erbracht am
+            </th>
           </tr>
         </thead>
         <tbody>
           {rows.map((row) => (
-            <tr key={row.serviceRecordId} className="border-b border-slate-100 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/50">
-              <td className="py-3 px-4 font-medium text-slate-800 dark:text-slate-200">{row.patientName}</td>
+            <tr
+              key={row.serviceRecordId}
+              className="border-b border-slate-100 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/50"
+            >
+              <td className="py-3 px-4 font-medium text-slate-800 dark:text-slate-200">
+                {row.patientName}
+              </td>
               <td className="py-3 px-4 text-slate-600 dark:text-slate-400">
                 <div>{row.lkName}</div>
                 <div className="text-xs text-slate-400">{row.lkNumber}</div>
               </td>
-              <td className="py-3 px-4 text-right font-medium text-slate-800 dark:text-slate-200">{euroStr(row.totalCents)}</td>
+              <td className="py-3 px-4 text-right font-medium text-slate-800 dark:text-slate-200">
+                {euroStr(row.totalCents)}
+              </td>
               <td className="py-3 px-4 text-right text-slate-600 dark:text-slate-400">
                 {new Date(row.performedAt).toLocaleDateString("de-DE")}
               </td>
@@ -234,7 +301,9 @@ function TabOffenePositionen({ rows }: { rows: OpenPosition[] }) {
           ))}
           {rows.length === 0 && (
             <tr>
-              <td colSpan={4} className="py-8 text-center text-slate-400">Keine offenen Positionen</td>
+              <td colSpan={4} className="py-8 text-center text-slate-400">
+                Keine offenen Positionen
+              </td>
             </tr>
           )}
         </tbody>
@@ -253,16 +322,29 @@ function TabAusfallanalyse({ rows }: { rows: AusfallItem[] }) {
       <table className="w-full text-sm">
         <thead>
           <tr className="border-b border-slate-200 dark:border-slate-700">
-            <th className="text-left py-3 px-4 font-semibold text-slate-600 dark:text-slate-300">Patient</th>
-            <th className="text-left py-3 px-4 font-semibold text-slate-600 dark:text-slate-300">Leistung</th>
-            <th className="text-left py-3 px-4 font-semibold text-slate-600 dark:text-slate-300">Datum</th>
-            <th className="text-right py-3 px-4 font-semibold text-slate-600 dark:text-slate-300">Umsatzverlust</th>
+            <th className="text-left py-3 px-4 font-semibold text-slate-600 dark:text-slate-300">
+              Patient
+            </th>
+            <th className="text-left py-3 px-4 font-semibold text-slate-600 dark:text-slate-300">
+              Leistung
+            </th>
+            <th className="text-left py-3 px-4 font-semibold text-slate-600 dark:text-slate-300">
+              Datum
+            </th>
+            <th className="text-right py-3 px-4 font-semibold text-slate-600 dark:text-slate-300">
+              Umsatzverlust
+            </th>
           </tr>
         </thead>
         <tbody>
           {rows.map((row) => (
-            <tr key={row.serviceRecordId} className="border-b border-slate-100 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/50">
-              <td className="py-3 px-4 font-medium text-slate-800 dark:text-slate-200">{row.patientName}</td>
+            <tr
+              key={row.serviceRecordId}
+              className="border-b border-slate-100 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/50"
+            >
+              <td className="py-3 px-4 font-medium text-slate-800 dark:text-slate-200">
+                {row.patientName}
+              </td>
               <td className="py-3 px-4 text-slate-600 dark:text-slate-400">{row.lkName}</td>
               <td className="py-3 px-4 text-slate-600 dark:text-slate-400">
                 {new Date(row.performedAt).toLocaleDateString("de-DE")}
@@ -274,7 +356,9 @@ function TabAusfallanalyse({ rows }: { rows: AusfallItem[] }) {
           ))}
           {rows.length === 0 && (
             <tr>
-              <td colSpan={4} className="py-8 text-center text-slate-400">Keine Ausfälle erfasst</td>
+              <td colSpan={4} className="py-8 text-center text-slate-400">
+                Keine Ausfälle erfasst
+              </td>
             </tr>
           )}
         </tbody>
@@ -289,14 +373,17 @@ function TabAusfallanalyse({ rows }: { rows: AusfallItem[] }) {
 
 type Tab = "leistungsart" | "kostentraeger" | "pflegegrad" | "offene" | "ausfall";
 
-function renderForecast(forecast: RevenueForecast, activeTab: Tab, setActiveTab: (t: Tab) => void, handleExport: (f: "csv" | "xlsx") => void) {
+function renderForecast(
+  forecast: RevenueForecast,
+  activeTab: Tab,
+  setActiveTab: (t: Tab) => void,
+  handleExport: (f: "csv" | "xlsx") => void
+) {
   const { summary, openPositions } = forecast;
   const openCount = openPositions.length;
 
-  const forecastTrend: "up" | "down" =
-    summary.forecastTotal >= summary.sollTotal ? "up" : "down";
-  const istTrend: "up" | "down" =
-    summary.istTotal >= summary.sollTotal ? "up" : "down";
+  const forecastTrend: "up" | "down" = summary.forecastTotal >= summary.sollTotal ? "up" : "down";
+  const istTrend: "up" | "down" = summary.istTotal >= summary.sollTotal ? "up" : "down";
 
   const tabs: { id: Tab; label: string }[] = [
     { id: "leistungsart", label: "Leistungsart" },
@@ -313,17 +400,14 @@ function renderForecast(forecast: RevenueForecast, activeTab: Tab, setActiveTab:
         <KpiCard
           label="Ist-Umsatz"
           value={euroStr(summary.istTotal)}
-          sub={pct(summary.istTotal, summary.sollTotal) + " vs. Soll"}
+          sub={`${pct(summary.istTotal, summary.sollTotal)} vs. Soll`}
           trend={istTrend}
         />
-        <KpiCard
-          label="Soll-Umsatz"
-          value={euroStr(summary.sollTotal)}
-        />
+        <KpiCard label="Soll-Umsatz" value={euroStr(summary.sollTotal)} />
         <KpiCard
           label="Forecast"
           value={euroStr(summary.forecastTotal)}
-          sub={pct(summary.forecastTotal, summary.sollTotal) + " vs. Soll"}
+          sub={`${pct(summary.forecastTotal, summary.sollTotal)} vs. Soll`}
           trend={forecastTrend}
           highlight
         />
@@ -342,6 +426,7 @@ function renderForecast(forecast: RevenueForecast, activeTab: Tab, setActiveTab:
           <div className="flex overflow-x-auto border-b border-slate-200 dark:border-slate-700">
             {tabs.map((tab) => (
               <button
+                type="button"
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id)}
                 className={`flex-shrink-0 px-4 py-3 text-sm font-medium transition-colors whitespace-nowrap ${
@@ -362,21 +447,11 @@ function renderForecast(forecast: RevenueForecast, activeTab: Tab, setActiveTab:
 
           {/* Tab Content */}
           <div className="min-h-48">
-            {activeTab === "leistungsart" && (
-              <TabLeistungsart rows={forecast.byLeistungsart} />
-            )}
-            {activeTab === "kostentraeger" && (
-              <TabKostentraeger rows={forecast.byKostentraeger} />
-            )}
-            {activeTab === "pflegegrad" && (
-              <TabPflegegrad rows={forecast.byPflegegrad} />
-            )}
-            {activeTab === "offene" && (
-              <TabOffenePositionen rows={forecast.openPositions} />
-            )}
-            {activeTab === "ausfall" && (
-              <TabAusfallanalyse rows={forecast.ausfallAnalyse} />
-            )}
+            {activeTab === "leistungsart" && <TabLeistungsart rows={forecast.byLeistungsart} />}
+            {activeTab === "kostentraeger" && <TabKostentraeger rows={forecast.byKostentraeger} />}
+            {activeTab === "pflegegrad" && <TabPflegegrad rows={forecast.byPflegegrad} />}
+            {activeTab === "offene" && <TabOffenePositionen rows={forecast.openPositions} />}
+            {activeTab === "ausfall" && <TabAusfallanalyse rows={forecast.ausfallAnalyse} />}
           </div>
         </div>
       </div>
@@ -384,12 +459,14 @@ function renderForecast(forecast: RevenueForecast, activeTab: Tab, setActiveTab:
       {/* Export Buttons */}
       <div className="px-4 pt-4 flex gap-3">
         <button
+          type="button"
           onClick={() => handleExport("csv")}
           className="flex-1 sm:flex-none py-3 px-5 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-medium text-sm hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors"
         >
           Export CSV
         </button>
         <button
+          type="button"
           onClick={() => handleExport("xlsx")}
           className="flex-1 sm:flex-none py-3 px-5 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-medium text-sm hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors"
         >
@@ -419,6 +496,7 @@ export function UmsatzvorschauScreen() {
         {/* Period Selector */}
         <div className="flex items-center gap-3">
           <button
+            type="button"
             onClick={() => setPeriod(prevPeriod(period))}
             className="w-10 h-10 flex items-center justify-center rounded-lg border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-600 transition-colors text-lg font-bold"
             aria-label="Vorheriger Monat"
@@ -429,6 +507,7 @@ export function UmsatzvorschauScreen() {
             {formatPeriod(period)}
           </span>
           <button
+            type="button"
             onClick={() => setPeriod(nextPeriod(period))}
             className="w-10 h-10 flex items-center justify-center rounded-lg border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-600 transition-colors text-lg font-bold"
             aria-label="Nächster Monat"

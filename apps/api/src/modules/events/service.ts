@@ -48,7 +48,10 @@ export class EventsService {
       occurredAt: p.occurredAt ? new Date(p.occurredAt) : new Date(),
     }));
 
-    return db.insert(trackingEvents).values(rows as any).returning();
+    return db
+      .insert(trackingEvents)
+      .values(rows as any)
+      .returning();
   }
 
   /**

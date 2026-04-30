@@ -1,17 +1,8 @@
-import {
-  pgTable,
-  text,
-  timestamp,
-  doublePrecision,
-  pgEnum,
-} from "drizzle-orm/pg-core";
+import { pgTable, text, timestamp, doublePrecision, pgEnum } from "drizzle-orm/pg-core";
 import { tenants } from "./tenants.js";
 import { visits } from "./visits.js";
 
-export const checkEventTypeEnum = pgEnum("check_event_type", [
-  "check_in",
-  "check_out",
-]);
+export const checkEventTypeEnum = pgEnum("check_event_type", ["check_in", "check_out"]);
 
 // Stores GPS + timestamp evidence for visit check-in/check-out events.
 export const checkEvents = pgTable("check_events", {

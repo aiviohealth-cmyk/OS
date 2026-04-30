@@ -1,4 +1,4 @@
-import { FastifyInstance } from "fastify";
+import type { FastifyInstance } from "fastify";
 import { serviceRecordsRoutes } from "./routes/service-records.js";
 import { billingClaimsRoutes } from "./routes/billing-claims.js";
 import { billingPeriodsRoutes } from "./routes/billing-periods.js";

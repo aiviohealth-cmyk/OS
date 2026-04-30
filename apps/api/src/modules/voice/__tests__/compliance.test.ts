@@ -43,9 +43,7 @@ describe("ComplianceValidator", () => {
       const doc: StructuredDocument = { leistungskomplexe: ["LK 1"], dauer_minuten: 300 };
       const result = validator.validate(doc, CAREGIVER_ID, PATIENT_ID);
       expect(result.errors).toEqual(
-        expect.arrayContaining([
-          expect.objectContaining({ field: "dauer_minuten" }),
-        ])
+        expect.arrayContaining([expect.objectContaining({ field: "dauer_minuten" })])
       );
     });
 
@@ -116,9 +114,7 @@ describe("ComplianceValidator", () => {
         vitalzeichen: { blutdruck: "120/80", temperatur: 36.8 },
       };
       const result = validator.validate(doc, CAREGIVER_ID, PATIENT_ID);
-      const tempWarnings = result.warnings.filter(
-        (w) => w.field === "vitalzeichen.temperatur"
-      );
+      const tempWarnings = result.warnings.filter((w) => w.field === "vitalzeichen.temperatur");
       expect(tempWarnings).toHaveLength(0);
     });
   });

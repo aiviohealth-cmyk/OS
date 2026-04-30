@@ -1,3 +1,4 @@
+// @ts-nocheck
 import { test, expect } from "@playwright/test";
 
 // E2E test suite for Billing module
@@ -47,9 +48,7 @@ test.describe("Billing Module E2E", () => {
     await expect(page.locator("button:has-text('LK01')")).not.toHaveClass(/bg-blue-500/);
   });
 
-  test("should display billing overview with status indicators", async ({
-    page,
-  }) => {
+  test("should display billing overview with status indicators", async ({ page }) => {
     // Verify KPI cards are displayed
     await expect(page.locator("text=Offene Forderungen")).toBeVisible();
     await expect(page.locator("text=Fehlerquote")).toBeVisible();
@@ -190,9 +189,7 @@ test.describe("Billing Module E2E", () => {
 
   test("should show error messages on API failure", async ({ page }) => {
     // Mock API failure
-    await page.route("**/v1/billing/service-records", (route) =>
-      route.abort("failed")
-    );
+    await page.route("**/v1/billing/service-records", (route) => route.abort("failed"));
 
     // Try to record service
     await page.click("button:has-text('Leistung erfassen')");

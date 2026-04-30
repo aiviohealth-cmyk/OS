@@ -6,7 +6,7 @@ export interface MetricCard {
   value: number | string;
   unit?: string;
   trend?: number; // week-over-week % change
-  trendDirection?: 'up' | 'down' | 'neutral';
+  trendDirection?: "up" | "down" | "neutral";
 }
 
 // CMO Executive Dashboard
@@ -88,7 +88,7 @@ export interface ProductInsightsDashboard {
 export interface TimeseriesMetric {
   metric: string;
   unit: string;
-  period: 'day' | 'week' | 'month';
+  period: "day" | "week" | "month";
   data: Array<{
     date: string;
     value: number;
@@ -98,7 +98,7 @@ export interface TimeseriesMetric {
 // Query Parameters
 export interface DashboardQueryParams {
   startDate?: string; // ISO 8601
-  endDate?: string;   // ISO 8601
-  tenantId?: string;  // optional tenant filter
-  region?: string;    // optional region filter
+  endDate?: string; // ISO 8601
+  tenantId?: string; // optional tenant filter
+  region?: string; // optional region filter
 }

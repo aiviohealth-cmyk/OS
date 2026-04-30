@@ -1,5 +1,5 @@
 import { createTenantDb, asTenantId } from "@aivio/db";
-import { checkEvents, CheckEvent, NewCheckEvent } from "@aivio/db";
+import { checkEvents, type CheckEvent, type NewCheckEvent } from "@aivio/db";
 import { eq, and, desc } from "@aivio/db";
 
 export class CheckEventsService {
@@ -41,12 +41,7 @@ export class CheckEventsService {
     return db
       .select()
       .from(checkEvents)
-      .where(
-        and(
-          eq(checkEvents.tenantId, tenantId),
-          eq(checkEvents.visitId, visitId)
-        )
-      )
+      .where(and(eq(checkEvents.tenantId, tenantId), eq(checkEvents.visitId, visitId)))
       .orderBy(desc(checkEvents.createdAt));
   }
 }

@@ -1,5 +1,5 @@
 // @ts-nocheck
-import { createHash } from "crypto";
+import { createHash } from "node:crypto";
 import { db } from "@aivio/db";
 import {
   dta_files,
@@ -11,7 +11,7 @@ import {
   patients,
   tenants,
   kostentraeger,
-  DTAFile,
+  type DTAFile,
 } from "@aivio/db";
 import { eq, and } from "@aivio/db";
 
@@ -44,12 +44,7 @@ export class DTAExportService {
         status: billingClaims.status,
       })
       .from(billingClaims)
-      .where(
-        and(
-          eq(billingClaims.id, claimId),
-          eq(billingClaims.tenantId, tenantId)
-        )
-      )
+      .where(and(eq(billingClaims.id, claimId), eq(billingClaims.tenantId, tenantId)))
       .then((r) => r[0]);
 
     if (!claim) {
@@ -70,14 +65,8 @@ export class DTAExportService {
         },
       })
       .from(billingPositions)
-      .leftJoin(
-        leistungskomplexe,
-        eq(billingPositions.lkId, leistungskomplexe.id)
-      )
-      .leftJoin(
-        serviceRecords,
-        eq(billingPositions.serviceRecordId, serviceRecords.id)
-      )
+      .leftJoin(leistungskomplexe, eq(billingPositions.lkId, leistungskomplexe.id))
+      .leftJoin(serviceRecords, eq(billingPositions.serviceRecordId, serviceRecords.id))
       .where(eq(billingPositions.claimId, claimId));
 
     if (positions.length === 0) {
@@ -88,12 +77,7 @@ export class DTAExportService {
     const patient = await db
       .select()
       .from(patients)
-      .where(
-        and(
-          eq(patients.id, claim.patientId),
-          eq(patients.tenantId, tenantId)
-        )
-      )
+      .where(and(eq(patients.id, claim.patientId), eq(patients.tenantId, tenantId)))
       .then((r) => r[0]);
 
     if (!patient) {
@@ -250,9 +234,10 @@ class DTA302Builder {
   }
 
   build(): Buffer {
-    const dob = typeof this.config.patient.dateOfBirth === "string"
-      ? this.config.patient.dateOfBirth
-      : this.config.patient.dateOfBirth.toISOString().split("T")[0];
+    const dob =
+      typeof this.config.patient.dateOfBirth === "string"
+        ? this.config.patient.dateOfBirth
+        : this.config.patient.dateOfBirth.toISOString().split("T")[0];
 
     // Header line: function code, version, sender IK, receiver IK, creation date
     this.lines.push(
@@ -271,9 +256,7 @@ class DTA302Builder {
     this.lines.push("REC|13");
 
     // Patient info (NAM = name, ADR = address, DOB = date of birth)
-    this.lines.push(
-      `NAM|${this.config.patient.lastName}|${this.config.patient.firstName}`
-    );
+    this.lines.push(`NAM|${this.config.patient.lastName}|${this.config.patient.firstName}`);
     this.lines.push(`ADR|${this.config.patient.street}|${this.config.patient.houseNumber}`);
     this.lines.push(`PLZ|${this.config.patient.postalCode}|${this.config.patient.city}`);
     this.lines.push(`DOB|${dob.replace(/-/g, "")}`);
@@ -288,10 +271,7 @@ class DTA302Builder {
       const posCents = pos.quantity * pos.unitCents;
       totalCents += posCents;
 
-      const performedDate = pos.performedAt
-        .toISOString()
-        .split("T")[0]
-        .replace(/-/g, "");
+      const performedDate = pos.performedAt.toISOString().split("T")[0].replace(/-/g, "");
 
       this.lines.push(
         `SLF|${pos.lkNumber}|${pos.quantity}|${pos.unitCents}|${posCents}|${performedDate}`
@@ -309,7 +289,7 @@ class DTA302Builder {
     this.lines.push(`CHK|${checksum}`);
 
     // Join lines with CRLF (standard DTA line ending)
-    const content = this.lines.join("\r\n") + "\r\n";
+    const content = `${this.lines.join("\r\n")}\r\n`;
 
     return Buffer.from(content, "utf-8");
   }

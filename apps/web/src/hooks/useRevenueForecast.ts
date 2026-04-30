@@ -15,6 +15,7 @@ export function useRevenueForecast(period: string): UseForecastResult {
   const [isError, setIsError] = useState(false);
   const [tick, setTick] = useState(0);
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: tick is an intentional refetch counter — not used in effect body but triggers re-fetch on demand
   useEffect(() => {
     if (!period) return;
 

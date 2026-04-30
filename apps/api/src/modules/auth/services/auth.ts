@@ -1,4 +1,4 @@
-import { scryptSync, randomBytes } from "crypto";
+import { scryptSync, randomBytes } from "node:crypto";
 import { users, refreshTokens } from "@aivio/db";
 import { eq, and } from "@aivio/db";
 
@@ -57,7 +57,11 @@ export class AuthService {
       throw new Error("Refresh token expired");
     }
 
-    const [user] = await this.db.select().from(users).where(eq(users.id, tokenRecord.userId)).limit(1);
+    const [user] = await this.db
+      .select()
+      .from(users)
+      .where(eq(users.id, tokenRecord.userId))
+      .limit(1);
 
     if (!user || !user.active) {
       throw new Error("User not found or inactive");
@@ -79,9 +83,7 @@ export class AuthService {
   }
 
   async logout(refreshTokenValue: string) {
-    await this.db
-      .delete(refreshTokens)
-      .where(eq(refreshTokens.token, refreshTokenValue));
+    await this.db.delete(refreshTokens).where(eq(refreshTokens.token, refreshTokenValue));
   }
 
   private async createRefreshToken(userId: string) {

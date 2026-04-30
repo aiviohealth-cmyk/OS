@@ -1,9 +1,6 @@
 import type { FastifyRequest, FastifyReply } from "fastify";
 import { SisAssessmentsService } from "../services/sis-assessments.js";
-import {
-  CreateSisAssessmentSchema,
-  UpdateSisAssessmentSchema,
-} from "../schemas/index.js";
+import { CreateSisAssessmentSchema, UpdateSisAssessmentSchema } from "../schemas/index.js";
 
 export async function registerSisAssessmentRoutes(fastify: any) {
   fastify.get(

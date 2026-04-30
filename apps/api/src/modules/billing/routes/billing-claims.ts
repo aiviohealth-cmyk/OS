@@ -1,5 +1,5 @@
 // @ts-nocheck
-import { FastifyInstance } from "fastify";
+import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import { billingClaimsService } from "../services/billing-claims.js";
 
@@ -37,8 +37,8 @@ export async function billingClaimsRoutes(fastify: FastifyInstance) {
         status: request.query.status,
         billingPeriodId: request.query.billingPeriodId,
         patientId: request.query.patientId,
-        limit: request.query.limit ? parseInt(request.query.limit, 10) : 100,
-        offset: request.query.offset ? parseInt(request.query.offset, 10) : 0,
+        limit: request.query.limit ? Number.parseInt(request.query.limit, 10) : 100,
+        offset: request.query.offset ? Number.parseInt(request.query.offset, 10) : 0,
       });
 
       return reply.send(claims);

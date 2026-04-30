@@ -231,7 +231,12 @@ export async function registerVitalSignRoutes(fastify: any) {
         const data = SetVitalSignThresholdSchema.parse(request.body);
 
         const service = new VitalSignsService(tenantId);
-        const threshold = await service.setThreshold(patientId, data.metric, data.minValue, data.maxValue);
+        const threshold = await service.setThreshold(
+          patientId,
+          data.metric,
+          data.minValue,
+          data.maxValue
+        );
 
         return reply.code(200).send({ data: threshold });
       } catch (error) {

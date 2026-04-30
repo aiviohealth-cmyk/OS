@@ -1,4 +1,4 @@
-import { FastifyInstance } from "fastify";
+import type { FastifyInstance } from "fastify";
 import { toursRoutes } from "./routes/tours.js";
 import { visitsRoutes } from "./routes/visits.js";
 import { sseRoutes } from "./routes/sse.js";

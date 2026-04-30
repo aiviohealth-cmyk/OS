@@ -1,18 +1,18 @@
-'use client'
+"use client";
 
-import React, { useState } from 'react'
-import { Button } from '../atoms/Button'
-import { Input } from '../atoms/Input'
-import { Card, CardContent, CardHeader } from '../molecules/Card'
-import { useStaff } from '@/hooks/useStaff'
+import React, { useState } from "react";
+import { Button } from "../atoms/Button";
+import { Input } from "../atoms/Input";
+import { Card, CardContent, CardHeader } from "../molecules/Card";
+import { useStaff } from "@/hooks/useStaff";
 
 interface StaffListProps {
-  onStaffSelect?: (staffId: string) => void
+  onStaffSelect?: (staffId: string) => void;
 }
 
 const StaffListImpl: React.FC<StaffListProps> = ({ onStaffSelect }) => {
-  const [searchQuery, setSearchQuery] = useState('')
-  const { staff, filteredStaff, isLoading } = useStaff(searchQuery)
+  const [searchQuery, setSearchQuery] = useState("");
+  const { staff, filteredStaff, isLoading } = useStaff(searchQuery);
 
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-slate-900 pb-20">
@@ -53,6 +53,7 @@ const StaffListImpl: React.FC<StaffListProps> = ({ onStaffSelect }) => {
                   <div className="flex items-start justify-between">
                     <h3 className="text-h3 font-semibold">{member.name}</h3>
                     <button
+                      type="button"
                       onClick={() => onStaffSelect?.(member.id)}
                       className="text-sm text-blue-600 dark:text-blue-400 hover:underline"
                     >
@@ -89,10 +90,10 @@ const StaffListImpl: React.FC<StaffListProps> = ({ onStaffSelect }) => {
         ) : (
           <div className="text-center py-12">
             <p className="text-body text-slate-600 dark:text-slate-400 mb-3">
-              {searchQuery ? 'Keine Mitarbeitenden gefunden' : 'Keine Mitarbeitenden vorhanden'}
+              {searchQuery ? "Keine Mitarbeitenden gefunden" : "Keine Mitarbeitenden vorhanden"}
             </p>
             {searchQuery && (
-              <Button size="sm" variant="secondary" onClick={() => setSearchQuery('')}>
+              <Button size="sm" variant="secondary" onClick={() => setSearchQuery("")}>
                 Suche zurücksetzen
               </Button>
             )}
@@ -100,22 +101,22 @@ const StaffListImpl: React.FC<StaffListProps> = ({ onStaffSelect }) => {
         )}
       </div>
     </div>
-  )
-}
+  );
+};
 
-StaffListImpl.displayName = 'StaffList'
+StaffListImpl.displayName = "StaffList";
 
 class StaffListErrorBoundary extends React.Component<
   { children: React.ReactNode },
   { hasError: boolean }
 > {
   constructor(props: { children: React.ReactNode }) {
-    super(props)
-    this.state = { hasError: false }
+    super(props);
+    this.state = { hasError: false };
   }
 
   static getDerivedStateFromError() {
-    return { hasError: true }
+    return { hasError: true };
   }
 
   render() {
@@ -131,10 +132,10 @@ class StaffListErrorBoundary extends React.Component<
             </p>
           </div>
         </div>
-      )
+      );
     }
 
-    return this.props.children
+    return this.props.children;
   }
 }
 
@@ -142,6 +143,6 @@ const StaffListWithErrorBoundary: React.FC<StaffListProps> = (props) => (
   <StaffListErrorBoundary>
     <StaffListImpl {...props} />
   </StaffListErrorBoundary>
-)
+);
 
-export { StaffListWithErrorBoundary as StaffList }
+export { StaffListWithErrorBoundary as StaffList };

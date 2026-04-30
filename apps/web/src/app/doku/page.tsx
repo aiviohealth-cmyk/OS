@@ -1,5 +1,3 @@
-'use client'
-
 "use client";
 
 import { useParams, useRouter } from "next/navigation";
@@ -27,12 +25,25 @@ export default function DocumentationPage() {
   const [isOnline, setIsOnline] = useState(true);
 
   useEffect(() => {
-    loadDocuments();
-    window.addEventListener("online", () => setIsOnline(true));
-    window.addEventListener("offline", () => setIsOnline(false));
+    const loadDocs = async () => {
+      try {
+        setLoading(true);
+        const result = await docClient.listPatientDocuments(patientId);
+        setEntries(result.data || []);
+      } catch (err) {
+        setError(err instanceof Error ? err.message : "Failed to load documents");
+      } finally {
+        setLoading(false);
+      }
+    };
+    loadDocs();
+    const setOnline = () => setIsOnline(true);
+    const setOffline = () => setIsOnline(false);
+    window.addEventListener("online", setOnline);
+    window.addEventListener("offline", setOffline);
     return () => {
-      window.removeEventListener("online", () => setIsOnline(true));
-      window.removeEventListener("offline", () => setIsOnline(false));
+      window.removeEventListener("online", setOnline);
+      window.removeEventListener("offline", setOffline);
     };
   }, [patientId]);
 
@@ -87,6 +98,7 @@ export default function DocumentationPage() {
         <div className="flex justify-between items-center mb-8">
           <h1 className="text-3xl font-bold text-gray-900">Pflegedokumentation</h1>
           <button
+            type="button"
             onClick={handleNewVisitNote}
             className="px-6 py-3 bg-blue-600 text-white rounded-lg font-semibold hover:bg-blue-700 transition-colors"
           >
@@ -102,12 +114,13 @@ export default function DocumentationPage() {
 
         {loading ? (
           <div className="flex justify-center items-center h-40">
-            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600" />
           </div>
         ) : entries.length === 0 ? (
           <div className="text-center py-12">
             <p className="text-gray-600 mb-4">Keine Dokumentationen vorhanden.</p>
             <button
+              type="button"
               onClick={handleNewVisitNote}
               className="px-6 py-3 bg-blue-600 text-white rounded-lg font-semibold hover:bg-blue-700"
             >

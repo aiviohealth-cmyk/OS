@@ -12,6 +12,7 @@ import {
   billingPositions,
   billingPeriods,
   eq,
+  inArray,
 } from "@aivio/db";
 import type { TenantId } from "@aivio/db";
 import { RuleEngine } from "../services/rule-engine.js";
@@ -108,12 +109,24 @@ describe("RuleEngine (NRW Plausibility Rules)", () => {
   });
 
   afterAll(async () => {
-    // shared-catalog LK is not cascade-deleted with the tenant
+    if (TENANT_ID) {
+      // Must delete in FK-dependency order: billing_positions → service_records → tenant → leistungskomplexe
+      const claimIds = await db
+        .select({ id: billingClaims.id })
+        .from(billingClaims)
+        .where(eq(billingClaims.tenantId, TENANT_ID))
+        .then((rows) => rows.map((r) => r.id));
+
+      if (claimIds.length > 0) {
+        await db.delete(billingPositions).where(inArray(billingPositions.claimId, claimIds));
+      }
+
+      await db.delete(serviceRecords).where(eq(serviceRecords.tenantId, TENANT_ID));
+      await db.delete(tenants).where(eq(tenants.id, TENANT_ID));
+    }
+    // Shared-catalog LK is not cascade-deleted with the tenant; delete it last
     if (LK01_ID) {
       await db.delete(leistungskomplexe).where(eq(leistungskomplexe.id, LK01_ID));
-    }
-    if (TENANT_ID) {
-      await db.delete(tenants).where(eq(tenants.id, TENANT_ID));
     }
   });
 

@@ -1,8 +1,4 @@
-import {
-  addSubscriber,
-  removeSubscriber,
-  sendHeartbeat,
-} from "../services/sse-broker.js";
+import { addSubscriber, removeSubscriber, sendHeartbeat } from "../services/sse-broker.js";
 
 const HEARTBEAT_INTERVAL_MS = 30_000;
 

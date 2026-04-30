@@ -30,15 +30,14 @@ export function LKSelect({
 
   return (
     <div>
-      <label className="block text-sm font-medium text-gray-700 mb-2">
-        {label}
-      </label>
+      <p className="block text-sm font-medium text-gray-700 mb-2">{label}</p>
 
       {/* Grid of quick/frequent LKs */}
       <div className="grid grid-cols-2 gap-2 mb-2">
         {itemsToShow.slice(0, showAll ? allItems.length : quickItems.length).map((lk) => (
           <button
             key={lk.id}
+            type="button"
             onClick={() => onChange(lk.id)}
             disabled={disabled}
             className={`p-2 text-sm rounded border transition text-left ${
@@ -49,9 +48,7 @@ export function LKSelect({
           >
             <div className="font-semibold">{lk.lkNumber}</div>
             <div className="text-xs line-clamp-1">{lk.bezeichnung}</div>
-            {lk.punktwert && (
-              <div className="text-xs opacity-75">{lk.punktwert} Pkt</div>
-            )}
+            {lk.punktwert && <div className="text-xs opacity-75">{lk.punktwert} Pkt</div>}
           </button>
         ))}
       </div>
@@ -59,6 +56,7 @@ export function LKSelect({
       {/* Show/Hide all button */}
       {allItems.length > (quickItems.length || 5) && (
         <button
+          type="button"
           onClick={() => setShowAll(!showAll)}
           className="text-xs text-blue-600 hover:text-blue-800 font-medium"
         >

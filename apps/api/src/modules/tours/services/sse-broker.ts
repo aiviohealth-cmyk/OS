@@ -1,4 +1,4 @@
-import { FastifyReply } from "fastify";
+import type { FastifyReply } from "fastify";
 
 export type TourLiveEventType =
   | "visit:checkin"
@@ -46,7 +46,7 @@ export function sendHeartbeat(tenantId: string): void {
   const tenantSubs = subscribers.get(tenantId);
   if (!tenantSubs || tenantSubs.size === 0) return;
 
-  const ping = `: heartbeat\n\n`;
+  const ping = ": heartbeat\n\n";
   for (const reply of tenantSubs) {
     try {
       reply.raw.write(ping);

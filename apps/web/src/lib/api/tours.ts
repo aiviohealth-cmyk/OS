@@ -1,5 +1,5 @@
-import { apiClient } from './client'
-import type { Tour, Visit, CheckEvent } from '../types'
+import { apiClient } from "./client";
+import type { Tour, Visit, CheckEvent } from "../types";
 
 export const tourAPI = {
   /**
@@ -7,23 +7,23 @@ export const tourAPI = {
    * GET /v1/tours?date={date}&nurseId={nurseId}&status={status}
    */
   getTours: async (filters?: {
-    date?: Date
-    nurseId?: string
-    status?: Tour['status']
+    date?: Date;
+    nurseId?: string;
+    status?: Tour["status"];
   }) => {
-    const params = new URLSearchParams()
+    const params = new URLSearchParams();
     if (filters?.date) {
-      params.append('date', filters.date.toISOString().split('T')[0])
+      params.append("date", filters.date.toISOString().split("T")[0]!);
     }
     if (filters?.nurseId) {
-      params.append('nurseId', filters.nurseId)
+      params.append("nurseId", filters.nurseId);
     }
     if (filters?.status) {
-      params.append('status', filters.status)
+      params.append("status", filters.status);
     }
 
-    const query = params.toString()
-    return apiClient.get<Tour[]>(`/v1/tours${query ? '?' + query : ''}`)
+    const query = params.toString();
+    return apiClient.get<Tour[]>(`/v1/tours${query ? `?${query}` : ""}`);
   },
 
   /**
@@ -32,9 +32,9 @@ export const tourAPI = {
    */
   getTodayTour: async () => {
     return apiClient.get<{
-      tour: Tour
-      visits: Visit[]
-    }>('/v1/tours/today')
+      tour: Tour;
+      visits: Visit[];
+    }>("/v1/tours/today");
   },
 
   /**
@@ -43,9 +43,9 @@ export const tourAPI = {
    */
   getTour: async (tourId: string) => {
     return apiClient.get<{
-      tour: Tour
-      visits: Visit[]
-    }>(`/v1/tours/${tourId}`)
+      tour: Tour;
+      visits: Visit[];
+    }>(`/v1/tours/${tourId}`);
   },
 
   /**
@@ -53,15 +53,15 @@ export const tourAPI = {
    * POST /v1/tours
    */
   createTour: async (data: {
-    nurseId: string
-    date: Date
-    status?: Tour['status']
-    notes?: string
+    nurseId: string;
+    date: Date;
+    status?: Tour["status"];
+    notes?: string;
   }) => {
-    return apiClient.post<Tour>('/v1/tours', {
+    return apiClient.post<Tour>("/v1/tours", {
       ...data,
-      date: data.date.toISOString().split('T')[0],
-    })
+      date: data.date.toISOString().split("T")[0]!,
+    });
   },
 
   /**
@@ -69,7 +69,7 @@ export const tourAPI = {
    * PUT /v1/tours/{id}
    */
   updateTour: async (tourId: string, data: Partial<Tour>) => {
-    return apiClient.put<Tour>(`/v1/tours/${tourId}`, data)
+    return apiClient.put<Tour>(`/v1/tours/${tourId}`, data);
   },
 
   /**
@@ -77,7 +77,7 @@ export const tourAPI = {
    * DELETE /v1/tours/{id}
    */
   deleteTour: async (tourId: string) => {
-    return apiClient.delete(`/v1/tours/${tourId}`)
+    return apiClient.delete(`/v1/tours/${tourId}`);
   },
 
   /**
@@ -85,41 +85,56 @@ export const tourAPI = {
    * GET /v1/visits/{id}
    */
   getVisit: async (visitId: string) => {
-    return apiClient.get<Visit>(`/v1/visits/${visitId}`)
+    return apiClient.get<Visit>(`/v1/visits/${visitId}`);
   },
 
   /**
    * Check in at a visit
    * POST /v1/visits/{id}/checkin
    */
-  checkIn: async (visitId: string, data?: {
-    clientTimestamp?: Date
-    gpsLat?: number
-    gpsLng?: number
-    deviceId?: string
-  }) => {
+  checkIn: async (
+    visitId: string,
+    data?: {
+      clientTimestamp?: Date;
+      gpsLat?: number;
+      gpsLng?: number;
+      deviceId?: string;
+    }
+  ) => {
     const payload = {
       ...data,
       clientTimestamp: data?.clientTimestamp?.toISOString() ?? new Date().toISOString(),
-    }
-    return apiClient.post<CheckEvent>(`/v1/visits/${visitId}/checkin`, payload)
+    };
+    return apiClient.post<CheckEvent>(`/v1/visits/${visitId}/checkin`, payload);
   },
 
   /**
    * Check out from a visit
    * POST /v1/visits/{id}/checkout
    */
-  checkOut: async (visitId: string, data?: {
-    clientTimestamp?: Date
-    gpsLat?: number
-    gpsLng?: number
-    deviceId?: string
-  }) => {
+  checkOut: async (
+    visitId: string,
+    data?: {
+      clientTimestamp?: Date;
+      gpsLat?: number;
+      gpsLng?: number;
+      deviceId?: string;
+    }
+  ) => {
     const payload = {
       ...data,
       clientTimestamp: data?.clientTimestamp?.toISOString() ?? new Date().toISOString(),
-    }
-    return apiClient.post<CheckEvent>(`/v1/visits/${visitId}/checkout`, payload)
+    };
+    return apiClient.post<CheckEvent>(`/v1/visits/${visitId}/checkout`, payload);
+  },
+
+  /**
+   * Reorder visits within a tour
+   * PUT /v1/tours/{id}/visits/order
+   * visitOrder: array of visitIds in the desired sequence (position = array index)
+   */
+  reorderVisits: async (tourId: string, visitOrder: string[]) => {
+    return apiClient.put<Visit[]>(`/v1/tours/${tourId}/visits/order`, { visitOrder });
   },
 
   /**
@@ -128,33 +143,33 @@ export const tourAPI = {
    * Returns EventSource for streaming updates
    */
   subscribeLiveUpdates: (onEvent: (event: TourLiveEvent) => void) => {
-    const eventSource = new EventSource('/v1/tours/live')
+    const eventSource = new EventSource("/v1/tours/live");
 
-    eventSource.addEventListener('visit:checkin', (event) => {
-      const data = JSON.parse(event.data)
-      onEvent({ type: 'visit:checkin', data })
-    })
+    eventSource.addEventListener("visit:checkin", (event) => {
+      const data = JSON.parse(event.data);
+      onEvent({ type: "visit:checkin", data });
+    });
 
-    eventSource.addEventListener('visit:checkout', (event) => {
-      const data = JSON.parse(event.data)
-      onEvent({ type: 'visit:checkout', data })
-    })
+    eventSource.addEventListener("visit:checkout", (event) => {
+      const data = JSON.parse(event.data);
+      onEvent({ type: "visit:checkout", data });
+    });
 
-    eventSource.addEventListener('tour:status_changed', (event) => {
-      const data = JSON.parse(event.data)
-      onEvent({ type: 'tour:status_changed', data })
-    })
+    eventSource.addEventListener("tour:status_changed", (event) => {
+      const data = JSON.parse(event.data);
+      onEvent({ type: "tour:status_changed", data });
+    });
 
     eventSource.onerror = () => {
-      console.error('SSE connection error')
-      eventSource.close()
-    }
+      console.error("SSE connection error");
+      eventSource.close();
+    };
 
-    return eventSource
+    return eventSource;
   },
-}
+};
 
 export type TourLiveEvent = {
-  type: 'visit:checkin' | 'visit:checkout' | 'tour:status_changed'
-  data: Record<string, unknown>
-}
+  type: "visit:checkin" | "visit:checkout" | "tour:status_changed";
+  data: Record<string, unknown>;
+};

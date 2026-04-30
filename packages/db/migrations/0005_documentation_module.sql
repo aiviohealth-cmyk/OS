@@ -157,24 +157,24 @@ ALTER TABLE "voice_transcriptions" ENABLE ROW LEVEL SECURITY;
 
 -- RLS Policies for doc_entries
 CREATE POLICY "tenant_isolation" ON "doc_entries"
-  USING (tenant_id = current_setting('app.tenant_id')::uuid);
+  USING (tenant_id = current_setting('app.tenant_id'));
 --> statement-breakpoint
 
 -- RLS Policies for sis_assessments
 CREATE POLICY "tenant_isolation" ON "sis_assessments"
-  USING (tenant_id = current_setting('app.tenant_id')::uuid);
+  USING (tenant_id = current_setting('app.tenant_id'));
 --> statement-breakpoint
 
 -- RLS Policies for care_plans
 CREATE POLICY "tenant_isolation" ON "care_plans"
-  USING (tenant_id = current_setting('app.tenant_id')::uuid);
+  USING (tenant_id = current_setting('app.tenant_id'));
 --> statement-breakpoint
 
 -- RLS Policies for doc_templates
 CREATE POLICY "tenant_isolation" ON "doc_templates"
-  USING (tenant_id IS NULL OR tenant_id = current_setting('app.tenant_id')::uuid);
+  USING (tenant_id IS NULL OR tenant_id = current_setting('app.tenant_id'));
 --> statement-breakpoint
 
 -- RLS Policies for voice_transcriptions
 CREATE POLICY "tenant_isolation" ON "voice_transcriptions"
-  USING (tenant_id = current_setting('app.tenant_id')::uuid);
+  USING (tenant_id = current_setting('app.tenant_id'));

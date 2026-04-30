@@ -5,9 +5,9 @@ import {
   pflegevertragLeistungen,
   estimates,
   estimateItems,
-  Pflegevertrag,
-  NewPflegevertrag,
-  PflegevertragLeistung,
+  type Pflegevertrag,
+  type NewPflegevertrag,
+  type PflegevertragLeistung,
 } from "@aivio/db";
 import { eq, and, isNull, desc } from "@aivio/db";
 import { SignaturesService } from "./signatures.js";
@@ -78,7 +78,8 @@ export class PflegevertragService {
       .where(and(eq(estimates.id, estimateId), eq(estimates.tenantId, this.tenantId)));
 
     if (!estimate) throw new Error("Estimate not found");
-    if (estimate.status !== "accepted") throw new Error("Estimate must be accepted before generating a contract");
+    if (estimate.status !== "accepted")
+      throw new Error("Estimate must be accepted before generating a contract");
 
     const items = await db
       .select()
@@ -128,7 +129,12 @@ export class PflegevertragService {
 
   async update(
     id: string,
-    data: Partial<Pick<NewPflegevertrag, "validFrom" | "validTo" | "careGoals" | "specialRequirements" | "paymentTerms">>
+    data: Partial<
+      Pick<
+        NewPflegevertrag,
+        "validFrom" | "validTo" | "careGoals" | "specialRequirements" | "paymentTerms"
+      >
+    >
   ): Promise<Pflegevertrag | null> {
     const [updated] = await db
       .update(pflegevertraege)
@@ -144,11 +150,7 @@ export class PflegevertragService {
     return updated ?? null;
   }
 
-  async sign(
-    id: string,
-    input: SignInput,
-    ipAddress?: string
-  ): Promise<Pflegevertrag> {
+  async sign(id: string, input: SignInput, ipAddress?: string): Promise<Pflegevertrag> {
     const sigSvc = new SignaturesService(this.tenantId);
     await sigSvc.create(
       { documentType: "pflegevertrag", documentId: id, ...input },
