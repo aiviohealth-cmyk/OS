@@ -251,6 +251,66 @@ export function usePlanningBoard(date: string) {
     [tours]
   );
 
+  const moveVisit = useCallback(
+    async (visitId: string, fromTourId: string, toTourId: string): Promise<QualificationStatus> => {
+      const fromTour = tours.find((t) => t.id === fromTourId);
+      const visit = fromTour?.visits.find((v) => v.id === visitId);
+      if (!visit) throw new Error("Visit not found in source tour");
+
+      // Optimistic: remove from source tour
+      setTours((prev) =>
+        prev.map((t) => {
+          if (t.id !== fromTourId) return t;
+          const newVisits = t.visits
+            .filter((v) => v.id !== visitId)
+            .map((v, i) => ({ ...v, position: i }));
+          return { ...t, visits: newVisits, metrics: computeMetrics(newVisits) };
+        })
+      );
+
+      // Optimistic: add to destination tour
+      setTours((prev) =>
+        prev.map((t) => {
+          if (t.id !== toTourId) return t;
+          const newVisit = { ...visit, position: t.visits.length, travelTimeMin: 8 };
+          const newVisits = [...t.visits, newVisit];
+          return { ...t, visits: newVisits, metrics: computeMetrics(newVisits) };
+        })
+      );
+
+      try {
+        const result = await planningAPI.assignVisit(visitId, toTourId);
+        setTours((prev) =>
+          prev.map((t) => {
+            if (t.id !== toTourId) return t;
+            const newVisits = t.visits.map((v) =>
+              v.id === visitId ? { ...v, qualificationStatus: result.qualificationStatus } : v
+            );
+            return { ...t, visits: newVisits, metrics: computeMetrics(newVisits) };
+          })
+        );
+        return result.qualificationStatus;
+      } catch (err) {
+        // Rollback both changes
+        setTours((prev) =>
+          prev.map((t) => {
+            if (t.id === fromTourId) {
+              const newVisits = [...t.visits, visit].sort((a, b) => a.position - b.position);
+              return { ...t, visits: newVisits, metrics: computeMetrics(newVisits) };
+            }
+            if (t.id === toTourId) {
+              const newVisits = t.visits.filter((v) => v.id !== visitId);
+              return { ...t, visits: newVisits, metrics: computeMetrics(newVisits) };
+            }
+            return t;
+          })
+        );
+        throw err;
+      }
+    },
+    [tours]
+  );
+
   const reorderVisits = useCallback(async (tourId: string, newVisitIds: string[]) => {
     setTours((prev) =>
       prev.map((t) => {
@@ -314,6 +374,7 @@ export function usePlanningBoard(date: string) {
     setActiveVisitId,
     assignVisit,
     unassignVisit,
+    moveVisit,
     reorderVisits,
     createTour,
     refetch: fetchUnplanned,

@@ -62,6 +62,7 @@ export function PlanningBoard() {
     setActiveVisitId,
     assignVisit,
     unassignVisit,
+    moveVisit,
     reorderVisits,
     createTour,
   } = usePlanningBoard(selectedDate);
@@ -154,6 +155,19 @@ export function PlanningBoard() {
         return;
       }
 
+      // Tour → Different Tour
+      if (fromContainerId !== UNPLANNED_ID && toContainerId !== UNPLANNED_ID) {
+        const qualStatus = await moveVisit(visitId, fromContainerId, toContainerId);
+        if (qualStatus.status === "blocked") {
+          await unassignVisit(visitId, toContainerId);
+          setWarningDialog({ visitId, tourId: toContainerId, qualStatus });
+        } else if (qualStatus.status === "warning") {
+          setWarningDialog({ visitId, tourId: toContainerId, qualStatus });
+        }
+        return;
+      }
+
+      // Unplanned → Tour
       if (toContainerId !== UNPLANNED_ID) {
         const qualStatus = await assignVisit(visitId, toContainerId);
 
@@ -165,7 +179,7 @@ export function PlanningBoard() {
         }
       }
     },
-    [findContainerId, tours, assignVisit, unassignVisit, reorderVisits, setActiveVisitId]
+    [findContainerId, tours, assignVisit, unassignVisit, moveVisit, reorderVisits, setActiveVisitId]
   );
 
   const activeDragData = activeVisitId ? getActiveDragData(activeVisitId) : null;
