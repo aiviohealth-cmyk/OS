@@ -21,6 +21,12 @@ export default function CoreLayout({ children }: CoreLayoutProps) {
             Touren
           </a>
           <a
+            href="/planning"
+            className="flex-1 flex items-center justify-center py-3 text-slate-600 dark:text-slate-400 font-medium text-caption hover:text-primary-600 dark:hover:text-primary-400 transition-colors min-w-[60px]"
+          >
+            Planung
+          </a>
+          <a
             href="/docs"
             className="flex-1 flex items-center justify-center py-3 text-slate-600 dark:text-slate-400 font-medium text-caption hover:text-primary-600 dark:hover:text-primary-400 transition-colors min-w-[60px]"
           >

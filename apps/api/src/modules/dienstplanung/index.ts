@@ -1,0 +1,31 @@
+import type { FastifyInstance } from "fastify";
+import { shiftsRoutes } from "./routes/shifts.js";
+import { templatesRoutes } from "./routes/templates.js";
+import { availabilityRoutes } from "./routes/availability.js";
+import { constraintsRoutes } from "./routes/constraints.js";
+
+export async function registerDienstplanungModule(fastify: FastifyInstance) {
+  console.log("📅 Registering Dienstplanung Module...");
+
+  await fastify.register(async (instance) => {
+    await shiftsRoutes(instance);
+    await templatesRoutes(instance);
+    await availabilityRoutes(instance);
+    await constraintsRoutes(instance);
+  });
+
+  console.log("✅ Dienstplanung Module registered");
+}
+
+export { ShiftsService } from "./services/shifts.js";
+export { TemplatesService } from "./services/templates.js";
+export { AvailabilityService } from "./services/availability.js";
+export { ConstraintsService } from "./services/constraints.js";
+export { ScheduleGeneratorService } from "./services/schedule-generator.js";
+export { detectConflicts } from "./services/conflict-detector.js";
+export type {
+  ShiftSlot,
+  AvailabilityRecord,
+  ConflictType,
+  Conflict,
+} from "./services/conflict-detector.js";
