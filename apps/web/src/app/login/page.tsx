@@ -1,12 +1,13 @@
 "use client";
 
 import { useState, FormEvent } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001";
 
 export default function LoginPage() {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [tenantId, setTenantId] = useState("");
@@ -36,7 +37,8 @@ export default function LoginPage() {
       localStorage.setItem("refresh-token", refreshToken);
       // Set cookie for middleware route protection (Edge Runtime can't read localStorage)
       document.cookie = `auth-token=${accessToken}; path=/; SameSite=Lax; max-age=900`;
-      router.push("/tours");
+      const returnTo = searchParams.get("returnTo");
+      router.push(returnTo && returnTo.startsWith("/") ? returnTo : "/tours");
     } catch {
       setError("Verbindungsfehler. Bitte erneut versuchen.");
     } finally {
