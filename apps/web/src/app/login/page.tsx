@@ -3,6 +3,7 @@
 import { useState, type FormEvent, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { setStoredUser, getDefaultRouteForRole } from "@/lib/auth";
+import { Logo } from "@/components/atoms/Logo";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001";
 
@@ -124,11 +125,13 @@ function LoginForm() {
 
 export default function LoginPage() {
   return (
-    <main className="min-h-screen bg-slate-50 flex items-center justify-center p-4">
+    <main
+      className="min-h-screen bg-slate-50 flex flex-col items-center px-4 pb-8"
+      style={{ paddingTop: "calc(24px + env(safe-area-inset-top, 0px))" }}
+    >
       <div className="w-full max-w-sm">
-        <div className="mb-8 text-center">
-          <h1 className="text-2xl font-bold text-slate-900">Aivio Health</h1>
-          <p className="text-sm text-slate-500 mt-1">Ambulante Pflege – digitalisiert.</p>
+        <div className="mb-8 flex justify-center">
+          <Logo className="w-[120px] md:w-[160px] lg:w-[180px]" />
         </div>
 
         <Suspense
