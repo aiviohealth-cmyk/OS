@@ -81,8 +81,8 @@ export class VitalSignsService {
 
     for (const row of rows) {
       merged[row.metric] = {
-        min: row.minValue ?? undefined,
-        max: row.maxValue ?? undefined,
+        min: row.minValue != null ? Number(row.minValue) : undefined,
+        max: row.maxValue != null ? Number(row.maxValue) : undefined,
       };
     }
 

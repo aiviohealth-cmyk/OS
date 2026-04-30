@@ -16,7 +16,7 @@ export async function registerExpertAssessmentRoutes(fastify: any) {
         const { standardType } = request.query as { standardType?: string };
 
         const service = new ExpertAssessmentsService(tenantId);
-        const entries = await service.findByPatientId(patientId, { standardType });
+        const entries = await service.findByPatientId(patientId, standardType);
 
         return reply.code(200).send({ data: entries });
       } catch (error) {
