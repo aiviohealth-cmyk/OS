@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useState, useCallback } from "react";
-import { getPendingEntries, deleteOfflineEntry } from "../offline/db.js";
-import { docClient } from "../api/documentation.js";
+import { getPendingEntries, deleteOfflineEntry } from "../offline/db";
+import { docClient } from "../api/documentation";
 
 export function useOfflineSync() {
   const [syncStatus, setSyncStatus] = useState<"idle" | "syncing" | "error">("idle");

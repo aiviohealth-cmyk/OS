@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { billingClient } from "@/lib/api/billing.js";
+import { billingClient } from "@/lib/api/billing";
 import { useMutation, useQuery } from "@tanstack/react-query";
 
 interface DTAExportWorkflowProps {

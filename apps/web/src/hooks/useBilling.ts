@@ -1,6 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { billingClient } from "@/lib/api/billing.js";
-import type { ServiceRecord, BillingPeriod, BillingClaim } from "@/lib/api/billing.js";
+import { billingClient } from "@/lib/api/billing";
+import type { ServiceRecord, BillingPeriod, BillingClaim } from "@/lib/api/billing";
 
 // ============================================================================
 // Service Records Hooks

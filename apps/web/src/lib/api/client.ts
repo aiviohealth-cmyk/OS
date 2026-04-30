@@ -3,7 +3,6 @@
  * Provides optimistic UI updates with server synchronization.
  */
 
-import { offlineDB } from '../offline/db';
 import { isOnline } from '../offline/service-worker';
 
 export interface RequestOptions extends RequestInit {
@@ -12,6 +11,9 @@ export interface RequestOptions extends RequestInit {
 }
 
 export class APIClient {
+  // Serializes concurrent token refreshes — only one in-flight at a time
+  private refreshPromise: Promise<string | null> | null = null;
+
   constructor(
     private baseUrl: string = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001',
     private timeout = 30000
@@ -21,21 +23,14 @@ export class APIClient {
     method: string,
     path: string,
     data?: unknown,
-    options?: RequestOptions
+    options?: RequestOptions,
+    isRetry = false
   ): Promise<T> {
     const url = `${this.baseUrl}${path}`;
     const queueIfOffline = options?.queueIfOffline ?? true;
 
     if (!isOnline() && queueIfOffline && (method === 'POST' || method === 'PUT' || method === 'PATCH')) {
-      // Queue for later sync
-      await offlineDB.queueSync({
-        action: method === 'DELETE' ? 'delete' : method === 'POST' ? 'create' : 'update',
-        storeName: 'sync_queue',
-        payload: { method, path, data },
-      });
-
-      // Return optimistic result
-      return { success: true, queued: true } as T;
+      throw new APIError('Offline: mutation cannot be completed without a connection', 0);
     }
 
     const controller = new AbortController();
@@ -55,6 +50,15 @@ export class APIClient {
 
       clearTimeout(timeoutId);
 
+      if (response.status === 401 && !isRetry) {
+        const newToken = await this.silentRefresh();
+        if (newToken) {
+          return this.request<T>(method, path, data, options, true);
+        }
+        this.redirectToLogin();
+        throw new APIError('Session expired', 401);
+      }
+
       if (!response.ok) {
         throw new APIError(`HTTP ${response.status}`, response.status, await response.text());
       }
@@ -70,6 +74,42 @@ export class APIClient {
 
       throw new APIError((error as Error).message, 0);
     }
+  }
+
+  private async silentRefresh(): Promise<string | null> {
+    if (this.refreshPromise) return this.refreshPromise;
+
+    this.refreshPromise = (async () => {
+      try {
+        const refreshToken = typeof window !== 'undefined' ? localStorage.getItem('refresh-token') : null;
+        if (!refreshToken) return null;
+
+        const res = await fetch(`${this.baseUrl}/api/auth/refresh`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ refreshToken }),
+        });
+
+        if (!res.ok) return null;
+
+        const { accessToken } = await res.json();
+        localStorage.setItem('auth-token', accessToken);
+        document.cookie = `auth-token=${accessToken}; path=/; SameSite=Lax; max-age=900`;
+        return accessToken as string;
+      } catch {
+        return null;
+      } finally {
+        this.refreshPromise = null;
+      }
+    })();
+
+    return this.refreshPromise;
+  }
+
+  private redirectToLogin(): void {
+    if (typeof window === 'undefined') return;
+    const returnTo = window.location.pathname + window.location.search;
+    window.location.href = `/login?returnTo=${encodeURIComponent(returnTo)}`;
   }
 
   private getAuthHeaders(): Record<string, string> {

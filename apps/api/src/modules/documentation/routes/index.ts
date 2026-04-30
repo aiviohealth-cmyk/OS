@@ -7,11 +7,14 @@ import {
   SignDocEntrySchema,
   BulkSyncSchema,
 } from "../schemas/index.js";
+import { registerVitalSignRoutes } from "./vital-signs.js";
+import { registerSisAssessmentRoutes } from "./sis-assessments.js";
+import { registerCarePlanRoutes } from "./care-plans.js";
+import { registerExpertAssessmentRoutes } from "./expert-assessments.js";
+import { registerWoundDocumentationRoutes } from "./wound-documentation.js";
+import { registerPdfExportRoutes } from "./pdf-export.js";
 
 export async function registerDocumentationRoutes(fastify: any) {
-  // ===== Doc Entries Endpoints =====
-
-  // GET /api/v1/patients/:patientId/doc-entries - List documentation entries for patient
   fastify.get(
     "/api/v1/patients/:patientId/doc-entries",
     { onRequest: [fastify.authenticate] },
@@ -41,7 +44,6 @@ export async function registerDocumentationRoutes(fastify: any) {
     }
   );
 
-  // POST /api/v1/patients/:patientId/doc-entries - Create new documentation entry
   fastify.post(
     "/api/v1/patients/:patientId/doc-entries",
     { onRequest: [fastify.authenticate] },
@@ -68,7 +70,6 @@ export async function registerDocumentationRoutes(fastify: any) {
     }
   );
 
-  // GET /api/v1/doc-entries/:entryId - Get specific documentation entry
   fastify.get(
     "/api/v1/doc-entries/:entryId",
     { onRequest: [fastify.authenticate] },
@@ -101,7 +102,6 @@ export async function registerDocumentationRoutes(fastify: any) {
     }
   );
 
-  // PATCH /api/v1/doc-entries/:entryId - Update documentation entry
   fastify.patch(
     "/api/v1/doc-entries/:entryId",
     { onRequest: [fastify.authenticate] },
@@ -127,7 +127,6 @@ export async function registerDocumentationRoutes(fastify: any) {
     }
   );
 
-  // POST /api/v1/doc-entries/:entryId/sign - Sign documentation entry (make FINAL)
   fastify.post(
     "/api/v1/doc-entries/:entryId/sign",
     { onRequest: [fastify.authenticate] },
@@ -152,7 +151,6 @@ export async function registerDocumentationRoutes(fastify: any) {
     }
   );
 
-  // DELETE /api/v1/doc-entries/:entryId - Delete documentation entry (soft delete, DRAFT only)
   fastify.delete(
     "/api/v1/doc-entries/:entryId",
     { onRequest: [fastify.authenticate] },
@@ -176,9 +174,6 @@ export async function registerDocumentationRoutes(fastify: any) {
     }
   );
 
-  // ===== Offline-Sync Endpoints =====
-
-  // POST /api/v1/sync/doc-entries - Bulk sync documentation entries
   fastify.post(
     "/api/v1/sync/doc-entries",
     { onRequest: [fastify.authenticate] },
@@ -202,7 +197,6 @@ export async function registerDocumentationRoutes(fastify: any) {
     }
   );
 
-  // GET /api/v1/sync/doc-entries - Delta sync (pull changes since timestamp)
   fastify.get(
     "/api/v1/sync/doc-entries",
     { onRequest: [fastify.authenticate] },
@@ -235,9 +229,6 @@ export async function registerDocumentationRoutes(fastify: any) {
     }
   );
 
-  // ===== Template Endpoints =====
-
-  // GET /api/v1/doc-templates - List all templates
   fastify.get(
     "/api/v1/doc-templates",
     { onRequest: [fastify.authenticate] },
@@ -266,4 +257,11 @@ export async function registerDocumentationRoutes(fastify: any) {
       }
     }
   );
+
+  await registerVitalSignRoutes(fastify);
+  await registerSisAssessmentRoutes(fastify);
+  await registerCarePlanRoutes(fastify);
+  await registerExpertAssessmentRoutes(fastify);
+  await registerWoundDocumentationRoutes(fastify);
+  await registerPdfExportRoutes(fastify);
 }

@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from "vitest";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { ServiceRecordingScreen } from "../screens/service-recording.js";
+import { ServiceRecordingScreen } from "../screens/service-recording";
 
 const queryClient = new QueryClient({
   defaultOptions: {

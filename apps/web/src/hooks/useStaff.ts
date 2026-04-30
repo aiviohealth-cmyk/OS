@@ -1,6 +1,6 @@
 'use client'
 
-import { useQuery } from '@tanstack/react-query'
+import { useState } from 'react'
 
 export interface StaffMember {
   id: string
@@ -43,14 +43,9 @@ const mockStaff: StaffMember[] = [
 ]
 
 export function useStaff(search?: string) {
-  const { data = mockStaff, isLoading, error } = useQuery({
-    queryKey: ['staff', search],
-    queryFn: async () => {
-      // Replace with API call to /api/v1/staff
-      return mockStaff
-    },
-    staleTime: 1000 * 60 * 5, // 5 minutes
-  })
+  const [data] = useState<StaffMember[]>(mockStaff)
+  const isLoading = false
+  const error: Error | null = null
 
   const filteredStaff = search
     ? data.filter(
@@ -65,6 +60,6 @@ export function useStaff(search?: string) {
     staff: data,
     filteredStaff,
     isLoading,
-    error: error as Error | null,
+    error,
   }
 }

@@ -1,4 +1,4 @@
-import { apiClient } from "./client.js";
+import { apiClient } from "./client";
 
 // Service Records (Leistungserfassung)
 export interface ServiceRecord {
