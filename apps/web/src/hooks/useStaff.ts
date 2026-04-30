@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { apiClient } from "@/lib/api/client";
 
 export interface StaffMember {
   id: string;
@@ -43,7 +44,7 @@ const mockStaff: StaffMember[] = [
 ];
 
 export function useStaff(search?: string) {
-  const [data] = useState<StaffMember[]>(mockStaff);
+  const [data, setData] = useState<StaffMember[]>(mockStaff);
   const isLoading = false;
   const error: Error | null = null;
 
@@ -56,10 +57,33 @@ export function useStaff(search?: string) {
       )
     : data;
 
+  async function updateQualifications(
+    id: string,
+    qualifications: string[],
+    licensedNurse: boolean,
+    careAssistant: boolean
+  ): Promise<void> {
+    setData((prev) =>
+      prev.map((s) =>
+        s.id === id
+          ? { ...s, qualifications, licensedNurse, careAssistant, updatedAt: new Date() }
+          : s
+      )
+    );
+
+    const allQuals = [
+      ...(licensedNurse ? ["Pflegefachkraft"] : []),
+      ...(careAssistant ? ["Pflegehelfer"] : []),
+      ...qualifications,
+    ];
+    apiClient.patch(`/api/v1/staff/${id}`, { qualifications: allQuals }).catch(() => {});
+  }
+
   return {
     staff: data,
     filteredStaff,
     isLoading,
     error,
+    updateQualifications,
   };
 }
