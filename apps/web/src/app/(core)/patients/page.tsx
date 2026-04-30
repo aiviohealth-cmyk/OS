@@ -1,4 +1,4 @@
-import { Metadata } from 'next'
+import type { Metadata } from 'next'
 import { PatientList } from '@/components/screens/PatientList'
 
 export const metadata: Metadata = {
@@ -7,11 +7,5 @@ export const metadata: Metadata = {
 }
 
 export default function PatientsPage() {
-  return (
-    <PatientList
-      onPatientSelect={(patientId) => {
-        console.log('Selected patient:', patientId)
-      }}
-    />
-  )
+  return <PatientList />
 }
