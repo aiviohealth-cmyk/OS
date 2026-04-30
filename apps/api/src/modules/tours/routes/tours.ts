@@ -1,4 +1,7 @@
 import { z } from "zod";
+import { createTenantDb, asTenantId } from "@aivio/db";
+import { visits } from "@aivio/db";
+import { eq, and, asc } from "@aivio/db";
 import { toursService } from "../services/tours.js";
 import { broadcast } from "../services/sse-broker.js";
 
@@ -14,6 +17,10 @@ const updateTourSchema = z.object({
   date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
   status: z.enum(["draft", "scheduled", "in_progress", "completed"]).optional(),
   notes: z.string().optional(),
+});
+
+const reorderVisitsSchema = z.object({
+  visitIds: z.array(z.string().uuid()).min(1),
 });
 
 export async function toursRoutes(fastify: any) {
@@ -212,6 +219,100 @@ export async function toursRoutes(fastify: any) {
         }
         return reply.status(400).send({ error: String(error) });
       }
+    }
+  );
+
+  // GET /v1/tours/:id/visits — convenience alias for visits belonging to a tour
+  fastify.get(
+    "/v1/tours/:id/visits",
+    {
+      onRequest: [fastify.authenticate],
+      schema: {
+        description: "List all visits for a tour, ordered by sort_order then scheduled_at",
+        tags: ["Tours"],
+        params: {
+          type: "object",
+          properties: { id: { type: "string" } },
+        },
+      },
+    },
+    async (request: any, reply: any) => {
+      const tenantId = (request.user as any)?.tenantId;
+      if (!tenantId) return reply.status(401).send({ error: "Unauthorized" });
+
+      const tourId = request.params.id;
+      const db = await createTenantDb(asTenantId(tenantId));
+
+      const tourVisits = await db
+        .select()
+        .from(visits)
+        .where(and(eq(visits.tourId, tourId), eq(visits.tenantId, tenantId)))
+        .orderBy(asc(visits.sortOrder), asc(visits.scheduledAt));
+
+      return reply.send(tourVisits);
+    }
+  );
+
+  // PUT /v1/tours/:id/visits/reorder — reorder visits within a tour via sort_order
+  fastify.put(
+    "/v1/tours/:id/visits/reorder",
+    {
+      onRequest: [fastify.authenticate],
+      schema: {
+        description: "Reorder visits in a tour. visitIds is the desired ordered array of visit IDs.",
+        tags: ["Tours"],
+        params: {
+          type: "object",
+          properties: { id: { type: "string" } },
+        },
+        body: {
+          type: "object",
+          required: ["visitIds"],
+          properties: {
+            visitIds: { type: "array", items: { type: "string" }, minItems: 1 },
+          },
+        },
+      },
+    },
+    async (request: any, reply: any) => {
+      const tenantId = (request.user as any)?.tenantId;
+      if (!tenantId) return reply.status(401).send({ error: "Unauthorized" });
+
+      const tourId = request.params.id;
+      let data: { visitIds: string[] };
+      try {
+        data = reorderVisitsSchema.parse(request.body);
+      } catch (error) {
+        return reply.status(400).send({ error: String(error) });
+      }
+
+      const db = await createTenantDb(asTenantId(tenantId));
+
+      // Update sortOrder for each visit in the requested sequence
+      await Promise.all(
+        data.visitIds.map((visitId, index) =>
+          db
+            .update(visits)
+            .set({ sortOrder: index, updatedAt: new Date() })
+            .where(
+              and(
+                eq(visits.id, visitId),
+                eq(visits.tourId, tourId),
+                eq(visits.tenantId, tenantId)
+              )
+            )
+        )
+      );
+
+      const reorderedVisits = await db
+        .select()
+        .from(visits)
+        .where(and(eq(visits.tourId, tourId), eq(visits.tenantId, tenantId)))
+        .orderBy(asc(visits.sortOrder), asc(visits.scheduledAt));
+
+      broadcast(tenantId, { type: "tour:reordered", data: { tourId, visits: reorderedVisits } });
+
+      return reply.send(reorderedVisits);
     }
   );
 }

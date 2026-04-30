@@ -1,6 +1,12 @@
 import { FastifyReply } from "fastify";
 
-export type TourLiveEventType = "visit:checkin" | "visit:checkout" | "tour:status_changed";
+export type TourLiveEventType =
+  | "visit:checkin"
+  | "visit:checkout"
+  | "tour:status_changed"
+  | "visit:assigned"
+  | "visit:unassigned"
+  | "tour:reordered";
 
 export interface TourLiveEvent {
   type: TourLiveEventType;

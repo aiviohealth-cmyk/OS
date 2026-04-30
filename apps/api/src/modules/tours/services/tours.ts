@@ -39,7 +39,7 @@ export class ToursService {
       .where(
         and(eq(visits.tourId, tourId), eq(visits.tenantId, tenantId))
       )
-      .orderBy(asc(visits.scheduledAt));
+      .orderBy(asc(visits.sortOrder), asc(visits.scheduledAt));
 
     return { tour, visits: tourVisits };
   }
@@ -109,7 +109,7 @@ export class ToursService {
       .where(
         and(eq(visits.tourId, tour.id), eq(visits.tenantId, tenantId))
       )
-      .orderBy(asc(visits.scheduledAt));
+      .orderBy(asc(visits.sortOrder), asc(visits.scheduledAt));
 
     return { tour, visits: tourVisits };
   }
