@@ -3,7 +3,6 @@
  * Provides optimistic UI updates with server synchronization.
  */
 
-import { offlineDB } from '../offline/db';
 import { isOnline } from '../offline/service-worker';
 
 export interface RequestOptions extends RequestInit {
@@ -27,15 +26,7 @@ export class APIClient {
     const queueIfOffline = options?.queueIfOffline ?? true;
 
     if (!isOnline() && queueIfOffline && (method === 'POST' || method === 'PUT' || method === 'PATCH')) {
-      // Queue for later sync
-      await offlineDB.queueSync({
-        action: method === 'DELETE' ? 'delete' : method === 'POST' ? 'create' : 'update',
-        storeName: 'sync_queue',
-        payload: { method, path, data },
-      });
-
-      // Return optimistic result
-      return { success: true, queued: true } as T;
+      throw new APIError('Offline: mutation cannot be completed without a connection', 0);
     }
 
     const controller = new AbortController();
