@@ -1,8 +1,8 @@
 "use client";
 
 import React, { useState } from "react";
-import { useRevenueForecast } from "@/hooks/useRevenueForecast.js";
-import { reportingClient } from "@/lib/api/reporting.js";
+import { useRevenueForecast } from "@/hooks/useRevenueForecast";
+import { reportingClient } from "@/lib/api/reporting";
 import type {
   RevenueForecast,
   LeistungsartRevenue,
@@ -10,7 +10,7 @@ import type {
   PflegegradRevenue,
   OpenPosition,
   AusfallItem,
-} from "@/lib/api/reporting.js";
+} from "@/lib/api/reporting";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Helpers

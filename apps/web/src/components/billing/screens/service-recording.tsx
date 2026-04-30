@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { billingClient, type ServiceRecord } from "@/lib/api/billing.js";
+import { billingClient, type ServiceRecord } from "@/lib/api/billing";
 import { useQuery, useMutation } from "@tanstack/react-query";
 
 interface ServiceRecordingScreenProps {

@@ -2,7 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
-import { useRevenueForecast } from "@/hooks/useRevenueForecast.js";
+import { useRevenueForecast } from "@/hooks/useRevenueForecast";
 
 function currentPeriod(): string {
   const now = new Date();

@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
-import { reportingClient } from "@/lib/api/reporting.js";
-import type { RevenueForecast } from "@/lib/api/reporting.js";
+import { reportingClient } from "@/lib/api/reporting";
+import type { RevenueForecast } from "@/lib/api/reporting";
 
 interface UseForecastResult {
   data: RevenueForecast | null;
