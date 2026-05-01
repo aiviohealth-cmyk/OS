@@ -1,24 +1,54 @@
 import { scryptSync, randomBytes } from "node:crypto";
-import { users, refreshTokens } from "@aivio/db";
+import { users, refreshTokens, tenants } from "@aivio/db";
 import { eq, and } from "@aivio/db";
+
+type LoginInput =
+  | { email: string; password: string }
+  | { compositeId: string; password: string };
 
 export class AuthService {
   constructor(private db: any) {}
 
-  async login(email: string, password: string, tenantId: string) {
-    const user = await this.db
-      .select()
-      .from(users)
-      .where(and(eq(users.email, email), eq(users.tenantId, tenantId)))
-      .limit(1);
+  async login(input: LoginInput) {
+    let foundUser: (typeof users.$inferSelect) | undefined;
 
-    if (!user.length) {
+    if ("compositeId" in input) {
+      const [tenantPart, employeePart] = input.compositeId.split(":");
+      const tenantNumber = Number(tenantPart);
+      const employeeNumber = Number(employeePart);
+
+      const [tenant] = await this.db
+        .select({ id: tenants.id })
+        .from(tenants)
+        .where(eq(tenants.tenantNumber, tenantNumber))
+        .limit(1);
+
+      if (!tenant) {
+        throw new Error("Invalid credentials");
+      }
+
+      const [user] = await this.db
+        .select()
+        .from(users)
+        .where(and(eq(users.tenantId, tenant.id), eq(users.employeeNumber, employeeNumber)))
+        .limit(1);
+
+      foundUser = user;
+    } else {
+      const [user] = await this.db
+        .select()
+        .from(users)
+        .where(eq(users.email, input.email))
+        .limit(1);
+
+      foundUser = user;
+    }
+
+    if (!foundUser) {
       throw new Error("Invalid credentials");
     }
 
-    const [foundUser] = user;
-
-    if (!this.verifyPassword(password, foundUser.passwordHash)) {
+    if (!this.verifyPassword(input.password, foundUser.passwordHash)) {
       throw new Error("Invalid credentials");
     }
 

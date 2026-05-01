@@ -1,4 +1,4 @@
-import { pgTable, text, timestamp, boolean, varchar, pgEnum } from "drizzle-orm/pg-core";
+import { pgTable, text, timestamp, boolean, varchar, integer, pgEnum } from "drizzle-orm/pg-core";
 import { tenants } from "./tenants.js";
 
 export const userRoleEnum = pgEnum("user_role", [
@@ -15,7 +15,8 @@ export const users = pgTable("users", {
   tenantId: text("tenant_id")
     .notNull()
     .references(() => tenants.id, { onDelete: "cascade" }),
-  email: varchar("email", { length: 255 }).notNull().unique(),
+  email: varchar("email", { length: 255 }).unique(),
+  employeeNumber: integer("employee_number"),
   passwordHash: text("password_hash").notNull(),
   firstName: varchar("first_name", { length: 100 }).notNull(),
   lastName: varchar("last_name", { length: 100 }).notNull(),

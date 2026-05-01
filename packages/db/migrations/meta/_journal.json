@@ -127,6 +127,13 @@
       "when": 1746144000002,
       "tag": "0018_stripe_billing",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1746403200000,
+      "tag": "0019_composite_id_login",
+      "breakpoints": true
     }
   ]
 }

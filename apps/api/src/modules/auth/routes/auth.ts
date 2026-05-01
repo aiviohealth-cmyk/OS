@@ -3,11 +3,10 @@ import { z } from "zod";
 import { AuthService } from "../services/auth.js";
 import { db } from "@aivio/db";
 
-const LoginSchema = z.object({
-  email: z.string().email(),
-  password: z.string().min(6),
-  tenantId: z.string().min(1),
-});
+const LoginSchema = z.union([
+  z.object({ email: z.string().email(), password: z.string().min(6) }),
+  z.object({ compositeId: z.string().regex(/^\d+:\d+$/), password: z.string().min(6) }),
+]);
 
 const RefreshSchema = z.object({
   refreshToken: z.string(),
@@ -25,16 +24,27 @@ export async function registerAuthRoutes(fastify: any) {
     "/api/v1/auth/login",
     {
       schema: {
-        description: "Login with email and password",
+        description: "Login with email or composite-ID (tenantNumber:employeeNumber)",
         tags: ["Auth"],
         body: {
-          type: "object",
-          required: ["email", "password", "tenantId"],
-          properties: {
-            email: { type: "string", format: "email" },
-            password: { type: "string", minLength: 6 },
-            tenantId: { type: "string", minLength: 1 },
-          },
+          oneOf: [
+            {
+              type: "object",
+              required: ["email", "password"],
+              properties: {
+                email: { type: "string", format: "email" },
+                password: { type: "string", minLength: 6 },
+              },
+            },
+            {
+              type: "object",
+              required: ["compositeId", "password"],
+              properties: {
+                compositeId: { type: "string", pattern: "^\\d+:\\d+$" },
+                password: { type: "string", minLength: 6 },
+              },
+            },
+          ],
         },
         response: {
           200: {
@@ -60,9 +70,11 @@ export async function registerAuthRoutes(fastify: any) {
     },
     async (request: FastifyRequest, reply: FastifyReply) => {
       try {
-        const { email, password, tenantId } = LoginSchema.parse(request.body);
+        const parsed = LoginSchema.parse(request.body) as
+          | { email: string; password: string }
+          | { compositeId: string; password: string };
 
-        const { user, refreshToken } = await authService.login(email, password, tenantId);
+        const { user, refreshToken } = await authService.login(parsed);
 
         const accessToken = fastify.jwt.sign(
           {
