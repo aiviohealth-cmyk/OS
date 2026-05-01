@@ -72,10 +72,10 @@ export class APIClient {
         } catch {
           body = {};
         }
-        if (typeof window !== 'undefined') {
-          window.dispatchEvent(new CustomEvent('payment:required', { detail: body }));
+        if (typeof window !== "undefined") {
+          window.dispatchEvent(new CustomEvent("payment:required", { detail: body }));
         }
-        throw new APIError('Payment required', 402, JSON.stringify(body));
+        throw new APIError("Payment required", 402, JSON.stringify(body));
       }
 
       if (!response.ok) {

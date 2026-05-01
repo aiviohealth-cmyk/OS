@@ -166,7 +166,10 @@ export default function BillingSettingsPage() {
                 </button>
 
                 {portalError && (
-                  <p role="alert" className="text-xs text-red-600 dark:text-red-400 mt-1 text-center">
+                  <p
+                    role="alert"
+                    className="text-xs text-red-600 dark:text-red-400 mt-1 text-center"
+                  >
                     Portal konnte nicht geöffnet werden. Bitte versuchen Sie es erneut.
                   </p>
                 )}
@@ -248,9 +251,9 @@ export default function BillingSettingsPage() {
                           href={invoice.pdfUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          aria-label={`Rechnung vom ${new Date(invoice.date).toLocaleDateString("de-DE")} herunterladen`}
                           className="shrink-0 rounded-lg p-2 text-slate-500 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
                         >
+                          <span className="sr-only">PDF herunterladen</span>
                           <svg
                             xmlns="http://www.w3.org/2000/svg"
                             width="18"

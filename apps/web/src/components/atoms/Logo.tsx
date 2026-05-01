@@ -4,12 +4,7 @@ interface LogoProps {
 
 export function Logo({ className }: LogoProps) {
   return (
-    <svg
-      viewBox="0 0 120 50"
-      aria-label="Aivio Health Logo"
-      role="img"
-      className={className}
-    >
+    <svg viewBox="0 0 120 50" aria-label="Aivio Health Logo" role="img" className={className}>
       <text
         textAnchor="middle"
         x="60"

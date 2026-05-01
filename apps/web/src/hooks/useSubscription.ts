@@ -30,10 +30,12 @@ export function useAvailablePlans() {
 export function useTrialStatus() {
   const { data: subscription } = useSubscription();
 
-  if (!subscription) return { isTrial: false, isExpired: false, daysRemaining: null, isUrgent: false };
+  if (!subscription)
+    return { isTrial: false, isExpired: false, daysRemaining: null, isUrgent: false };
 
   const isTrial = subscription.status === "trial";
-  const isExpired = subscription.status === "suspended" || (isTrial && (subscription.trialDaysRemaining ?? 0) <= 0);
+  const isExpired =
+    subscription.status === "suspended" || (isTrial && (subscription.trialDaysRemaining ?? 0) <= 0);
   const daysRemaining = subscription.trialDaysRemaining;
   const isUrgent = isTrial && daysRemaining !== null && daysRemaining <= 3;
 

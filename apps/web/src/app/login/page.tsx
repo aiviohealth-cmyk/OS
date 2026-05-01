@@ -27,7 +27,7 @@ function LoginForm() {
   function validateIdentifier(): string | null {
     if (!identifier) return null;
     if (isEmail(identifier) || isCompositeId(identifier)) return null;
-    return 'Bitte geben Sie Ihre Benutzer-ID im Format Mandant:Mitarbeiter ein (z.B. 1:42) oder Ihre E-Mail-Adresse.';
+    return "Bitte geben Sie Ihre Benutzer-ID im Format Mandant:Mitarbeiter ein (z.B. 1:42) oder Ihre E-Mail-Adresse.";
   }
 
   async function handleSubmit(e: FormEvent) {
@@ -79,7 +79,10 @@ function LoginForm() {
       <h2 className="text-lg font-semibold text-slate-800">Anmelden</h2>
 
       {error && (
-        <div role="alert" className="bg-red-50 border border-red-200 text-red-700 text-sm rounded-lg px-3 py-2">
+        <div
+          role="alert"
+          className="bg-red-50 border border-red-200 text-red-700 text-sm rounded-lg px-3 py-2"
+        >
           {error}
         </div>
       )}

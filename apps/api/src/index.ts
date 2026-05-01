@@ -14,6 +14,8 @@ import { registerToursModule } from "./modules/tours/index.js";
 import { registerEmailModule } from "./modules/email/index.js";
 import { registerKvModule } from "./modules/kv/index.js";
 import { registerDienstplanungModule } from "./modules/dienstplanung/index.js";
+import { registerStripeModule } from "./modules/stripe/index.js";
+import { requireActiveBilling } from "./middleware/requireActiveBilling.js";
 
 const isDev = process.env["NODE_ENV"] === "development";
 
@@ -51,6 +53,10 @@ app.decorate("authenticate", async (request: FastifyRequest, reply: FastifyReply
   }
 });
 
+// Billing gate — returns HTTP 402 for tenants with expired subscription/trial.
+// Exempt: /api/auth/*, /api/billing/*, /api/webhooks/*, /health
+app.addHook("preHandler", requireActiveBilling);
+
 // Health check
 app.get("/health", async () => {
   return { status: "ok", version: process.env["npm_package_version"] ?? "0.0.1" };
@@ -68,6 +74,7 @@ await registerToursModule(app);
 await registerEmailModule(app);
 await registerKvModule(app);
 await registerDienstplanungModule(app);
+await registerStripeModule(app);
 
 // Start server
 const PORT = Number(process.env["PORT"] ?? 3001);

@@ -120,6 +120,13 @@
       "when": 1746979200000,
       "tag": "0017_visits_sort_order",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1746144000002,
+      "tag": "0018_stripe_billing",
+      "breakpoints": true
     }
   ]
 }

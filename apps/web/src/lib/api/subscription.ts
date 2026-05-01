@@ -76,7 +76,9 @@ class SubscriptionClient {
     return apiClient.get<AvailablePlan[]>("/api/billing/plans");
   }
 
-  async createPaymentIntent(data: CreatePaymentIntentRequest): Promise<CreatePaymentIntentResponse> {
+  async createPaymentIntent(
+    data: CreatePaymentIntentRequest
+  ): Promise<CreatePaymentIntentResponse> {
     return apiClient.post<CreatePaymentIntentResponse>("/api/billing/payment-intent", data);
   }
 

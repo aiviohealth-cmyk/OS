@@ -33,7 +33,8 @@ export function TrialBanner() {
 
   if (!showBanner || dismissed) return null;
 
-  const isExpired = status === "suspended" || (trialDaysRemaining !== null && trialDaysRemaining <= 0);
+  const isExpired =
+    status === "suspended" || (trialDaysRemaining !== null && trialDaysRemaining <= 0);
   const isUrgent = isExpired || (trialDaysRemaining !== null && trialDaysRemaining <= 3);
 
   function handleDismiss() {
@@ -45,9 +46,7 @@ export function TrialBanner() {
     <div
       role="banner"
       className={`w-full px-4 py-2.5 flex items-center justify-between gap-3 text-sm font-medium ${
-        isUrgent
-          ? "bg-red-600 text-white"
-          : "bg-amber-400 text-amber-950"
+        isUrgent ? "bg-red-600 text-white" : "bg-amber-400 text-amber-950"
       }`}
     >
       <span className="flex-1 text-center">
