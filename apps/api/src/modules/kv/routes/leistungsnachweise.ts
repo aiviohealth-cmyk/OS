@@ -1,5 +1,5 @@
 // @ts-nocheck
-import { FastifyInstance } from "fastify";
+import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import { LeistungsnachweisService } from "../services/leistungsnachweise.js";
 import { PdfGeneratorService } from "../services/pdf-generator.js";
@@ -126,10 +126,7 @@ export async function leistungsnachweiseRoutes(fastify: FastifyInstance) {
       const buffer = await pdfSvc.generateLeistungsnachweisPdf(ln);
 
       reply.header("Content-Type", "application/pdf");
-      reply.header(
-        "Content-Disposition",
-        `attachment; filename="LN-${id}.pdf"`
-      );
+      reply.header("Content-Disposition", `attachment; filename="LN-${id}.pdf"`);
       return reply.send(buffer);
     }
   );

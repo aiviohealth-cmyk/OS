@@ -1,4 +1,4 @@
-import { FastifyInstance } from "fastify";
+import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import { billingPeriodsService } from "../services/billing-periods.js";
 
@@ -32,8 +32,8 @@ export async function billingPeriodsRoutes(fastify: FastifyInstance) {
 
       const periods = await billingPeriodsService.listPeriods(tenantId, {
         status: request.query.status,
-        limit: request.query.limit ? parseInt(request.query.limit, 10) : 100,
-        offset: request.query.offset ? parseInt(request.query.offset, 10) : 0,
+        limit: request.query.limit ? Number.parseInt(request.query.limit, 10) : 100,
+        offset: request.query.offset ? Number.parseInt(request.query.offset, 10) : 0,
       });
 
       return reply.send(periods);
@@ -94,8 +94,8 @@ export async function billingPeriodsRoutes(fastify: FastifyInstance) {
       }
 
       try {
-        const year = parseInt(request.params.year, 10);
-        const month = parseInt(request.params.month, 10);
+        const year = Number.parseInt(request.params.year, 10);
+        const month = Number.parseInt(request.params.month, 10);
 
         if (year < 2000 || year > 2100) {
           return reply.status(400).send({ error: "Invalid year" });

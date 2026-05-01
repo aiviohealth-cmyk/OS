@@ -1,9 +1,9 @@
-import React from 'react'
+import React from "react";
 
 interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
-  error?: string
-  label?: string
-  helperText?: string
+  error?: string;
+  label?: string;
+  helperText?: string;
 }
 
 export const Input = React.forwardRef<HTMLInputElement, InputProps>(
@@ -29,7 +29,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
             focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent
             disabled:opacity-disabled disabled:cursor-not-allowed
             transition-colors
-            ${error ? 'border-error-500 focus:ring-error-500' : ''}
+            ${error ? "border-error-500 focus:ring-error-500" : ""}
             ${className}
           `}
           {...props}
@@ -39,8 +39,8 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
           <p className="text-caption text-slate-600 dark:text-slate-400 mt-1">{helperText}</p>
         )}
       </div>
-    )
+    );
   }
-)
+);
 
-Input.displayName = 'Input'
+Input.displayName = "Input";

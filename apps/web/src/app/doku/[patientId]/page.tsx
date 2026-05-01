@@ -1,5 +1,3 @@
-'use client'
-
 "use client";
 
 import { useParams, useRouter, usePathname } from "next/navigation";
@@ -11,7 +9,11 @@ const TABS = [
   { id: "vitals", label: "Vitals", href: (id: string) => `/doku/${id}/vitals` },
   { id: "sis", label: "SIS", href: (id: string) => `/doku/${id}/sis` },
   { id: "care-plan", label: "Maßnahmen", href: (id: string) => `/doku/${id}/care-plan` },
-  { id: "expert", label: "Expertenstandards", href: (id: string) => `/doku/${id}/expert/DEKUBITUS` },
+  {
+    id: "expert",
+    label: "Expertenstandards",
+    href: (id: string) => `/doku/${id}/expert/DEKUBITUS`,
+  },
   { id: "wounds", label: "Wunden", href: (id: string) => `/doku/${id}/wounds` },
   { id: "visit-notes", label: "Visit Notes", href: (id: string) => `/doku/${id}/visit-notes/new` },
 ] as const;
@@ -45,6 +47,7 @@ export default function PatientDokuPage() {
         <div className="max-w-4xl mx-auto px-4">
           <div className="flex items-center justify-between py-4">
             <button
+              type="button"
               onClick={() => router.push("/doku")}
               className="flex items-center gap-2 text-gray-600 hover:text-gray-900 text-sm font-medium"
             >
@@ -54,7 +57,10 @@ export default function PatientDokuPage() {
             <div className="w-20" />
           </div>
 
-          <nav className="flex overflow-x-auto -mx-4 px-4 gap-1 pb-0" aria-label="Dokumentations-Navigation">
+          <nav
+            className="flex overflow-x-auto -mx-4 px-4 gap-1 pb-0"
+            aria-label="Dokumentations-Navigation"
+          >
             {TABS.map((tab) => (
               <Link
                 key={tab.id}

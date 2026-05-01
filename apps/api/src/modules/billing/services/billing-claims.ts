@@ -3,8 +3,8 @@ import { db } from "@aivio/db";
 import {
   billingClaims,
   billingPositions,
-  BillingClaim,
-  NewBillingClaim,
+  type BillingClaim,
+  type NewBillingClaim,
   plausibilityResults,
 } from "@aivio/db";
 import { eq, and } from "@aivio/db";
@@ -26,12 +26,7 @@ export class BillingClaimsService {
     const [claim] = await db
       .select()
       .from(billingClaims)
-      .where(
-        and(
-          eq(billingClaims.id, claimId),
-          eq(billingClaims.tenantId, tenantId)
-        )
-      );
+      .where(and(eq(billingClaims.id, claimId), eq(billingClaims.tenantId, tenantId)));
     return claim;
   }
 
@@ -45,19 +40,14 @@ export class BillingClaimsService {
       offset?: number;
     }
   ): Promise<BillingClaim[]> {
-    let query = db
-      .select()
-      .from(billingClaims)
-      .where(eq(billingClaims.tenantId, tenantId));
+    let query = db.select().from(billingClaims).where(eq(billingClaims.tenantId, tenantId));
 
     if (filters?.status) {
       query = query.where(eq(billingClaims.status, filters.status as any));
     }
 
     if (filters?.billingPeriodId) {
-      query = query.where(
-        eq(billingClaims.billingPeriodId, filters.billingPeriodId)
-      );
+      query = query.where(eq(billingClaims.billingPeriodId, filters.billingPeriodId));
     }
 
     if (filters?.patientId) {
@@ -143,12 +133,7 @@ export class BillingClaimsService {
         status: status as any,
         updatedAt: new Date(),
       })
-      .where(
-        and(
-          eq(billingClaims.id, claimId),
-          eq(billingClaims.tenantId, tenantId)
-        )
-      )
+      .where(and(eq(billingClaims.id, claimId), eq(billingClaims.tenantId, tenantId)))
       .returning();
 
     if (!updated) {

@@ -1,4 +1,4 @@
-import { FastifyInstance } from "fastify";
+import type { FastifyInstance } from "fastify";
 import { dtaExportService } from "../services/dta-export.js";
 import { billingClaimsService } from "../services/billing-claims.js";
 
@@ -9,8 +9,7 @@ export async function dtaExportRoutes(fastify: FastifyInstance) {
     {
       onRequest: [fastify.authenticate],
       schema: {
-        description:
-          "Generate and export DTA §302 file for a validated billing claim",
+        description: "Generate and export DTA §302 file for a validated billing claim",
         tags: ["Billing"],
         params: {
           type: "object",
@@ -34,9 +33,7 @@ export async function dtaExportRoutes(fastify: FastifyInstance) {
         }
 
         if (claim.status === "draft") {
-          return reply
-            .status(400)
-            .send({ error: "Claim must be validated before export" });
+          return reply.status(400).send({ error: "Claim must be validated before export" });
         }
 
         // Generate DTA file

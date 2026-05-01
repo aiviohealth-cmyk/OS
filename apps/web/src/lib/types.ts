@@ -16,7 +16,7 @@ export interface BaseEntity {
 export interface DocEntry extends BaseEntity {
   patientId: string;
   authorId: string;
-  type: 'sis_assessment' | 'care_plan' | 'visit_note' | 'incident_report';
+  type: "sis_assessment" | "care_plan" | "visit_note" | "incident_report";
   title: string;
   body: string;
   tags?: string[];
@@ -36,7 +36,7 @@ export interface SISAssessment extends BaseEntity {
 export interface CarePlan extends BaseEntity {
   patientId: string;
   createdByUserId: string;
-  status: 'draft' | 'active' | 'archived';
+  status: "draft" | "active" | "archived";
   validFrom: Date;
   validUntil?: Date;
   syncedAt?: Date;
@@ -46,7 +46,7 @@ export interface CarePlan extends BaseEntity {
 export interface CarePlanItem extends BaseEntity {
   carePlanId: string;
   measure: string;
-  frequency: 'daily' | 'weekly' | 'as_needed';
+  frequency: "daily" | "weekly" | "as_needed";
   responsible: string;
   completed: boolean;
 }
@@ -54,7 +54,7 @@ export interface CarePlanItem extends BaseEntity {
 // Doc Template (reusable template)
 export interface DocTemplate extends BaseEntity {
   name: string;
-  category: 'visit_note' | 'incident' | 'therapy' | 'medication';
+  category: "visit_note" | "incident" | "therapy" | "medication";
   content: string;
   fields: TemplateField[];
   isPublic: boolean;
@@ -63,7 +63,7 @@ export interface DocTemplate extends BaseEntity {
 export interface TemplateField {
   id: string;
   name: string;
-  type: 'text' | 'checkbox' | 'select' | 'date' | 'number';
+  type: "text" | "checkbox" | "select" | "date" | "number";
   required: boolean;
   options?: string[];
 }
@@ -74,7 +74,7 @@ export interface VoiceTranscription extends BaseEntity {
   audioUrl: string;
   transcript: string;
   confidence: number;
-  language: 'de' | 'en';
+  language: "de" | "en";
 }
 
 // API Responses
@@ -99,7 +99,7 @@ export interface ApiError {
 export interface Tour extends BaseEntity {
   nurseId: string;
   date: Date;
-  status: 'draft' | 'scheduled' | 'in_progress' | 'completed';
+  status: "draft" | "scheduled" | "in_progress" | "completed";
   notes?: string;
 }
 
@@ -112,7 +112,7 @@ export interface Visit extends BaseEntity {
   plannedDurationMin?: number;
   actualStart?: string;
   actualEnd?: string;
-  status: 'pending' | 'active' | 'completed';
+  status: "pending" | "active" | "completed";
 }
 
 // Leistung (care service at a visit)
@@ -126,7 +126,7 @@ export interface VisitLeistung extends BaseEntity {
 // Check event (check-in / check-out)
 export interface CheckEvent extends BaseEntity {
   visitId: string;
-  type: 'check_in' | 'check_out';
+  type: "check_in" | "check_out";
   timestamp: Date;
   gpsLat?: number;
   gpsLng?: number;

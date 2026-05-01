@@ -110,7 +110,8 @@ export async function registerEventsRoutes(fastify: any) {
     const parsed = TrackEmailOpenSchema.safeParse(request.query);
     if (parsed.success) {
       const { t: template, tid } = parsed.data;
-      const ip = (request.headers["x-forwarded-for"] as string)?.split(",")[0]?.trim() || request.ip;
+      const ip =
+        (request.headers["x-forwarded-for"] as string)?.split(",")[0]?.trim() || request.ip;
       const ua = ((request.headers["user-agent"] as string) ?? "").toLowerCase();
       const client = ua.includes("gmail")
         ? "gmail"

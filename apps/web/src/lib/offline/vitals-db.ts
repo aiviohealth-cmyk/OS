@@ -152,7 +152,10 @@ export async function getPendingExpertAssessments(): Promise<OfflineExpertAssess
   });
 }
 
-export function countPendingItems(vitals: OfflineVitalSign[], experts: OfflineExpertAssessment[]): number {
+export function countPendingItems(
+  vitals: OfflineVitalSign[],
+  experts: OfflineExpertAssessment[]
+): number {
   return (
     vitals.filter((v) => v.status === "pending").length +
     experts.filter((e) => e.status === "pending").length

@@ -1,61 +1,58 @@
-'use client'
+"use client";
 
-import React, { useState, useEffect, useCallback } from 'react'
-import { useRouter } from 'next/navigation'
-import { Card, CardContent, CardHeader } from '@/components/molecules/Card'
-import { Input } from '@/components/atoms/Input'
-import { Button } from '@/components/atoms/Button'
-import { PflegevertragStatusBadge } from './PflegevertragStatusBadge'
-import { listContracts } from '@/lib/api/kv'
-import type { Pflegevertrag, PflegevertragStatus } from '@/lib/api/kv'
+import type React from "react";
+import { useState, useEffect, useCallback } from "react";
+import { useRouter } from "next/navigation";
+import { Card, CardContent, CardHeader } from "@/components/molecules/Card";
+import { Input } from "@/components/atoms/Input";
+import { Button } from "@/components/atoms/Button";
+import { PflegevertragStatusBadge } from "./PflegevertragStatusBadge";
+import { listContracts } from "@/lib/api/kv";
+import type { Pflegevertrag, PflegevertragStatus } from "@/lib/api/kv";
 
-const STATUS_FILTERS: Array<{ value: PflegevertragStatus | 'all'; label: string }> = [
-  { value: 'all', label: 'Alle' },
-  { value: 'draft', label: 'Entwurf' },
-  { value: 'active', label: 'Aktiv' },
-  { value: 'suspended', label: 'Ausgesetzt' },
-  { value: 'terminated', label: 'Beendet' },
-]
+const STATUS_FILTERS: Array<{ value: PflegevertragStatus | "all"; label: string }> = [
+  { value: "all", label: "Alle" },
+  { value: "draft", label: "Entwurf" },
+  { value: "active", label: "Aktiv" },
+  { value: "suspended", label: "Ausgesetzt" },
+  { value: "terminated", label: "Beendet" },
+];
 
 export const VertragList: React.FC = () => {
-  const router = useRouter()
-  const [contracts, setContracts] = useState<Pflegevertrag[]>([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
-  const [search, setSearch] = useState('')
-  const [statusFilter, setStatusFilter] = useState<PflegevertragStatus | 'all'>('all')
+  const router = useRouter();
+  const [contracts, setContracts] = useState<Pflegevertrag[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [search, setSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState<PflegevertragStatus | "all">("all");
 
   const load = useCallback(async () => {
-    setLoading(true)
-    setError(null)
+    setLoading(true);
+    setError(null);
     try {
       const data = await listContracts(
-        statusFilter !== 'all' ? { status: statusFilter } : undefined
-      )
-      setContracts(data)
+        statusFilter !== "all" ? { status: statusFilter } : undefined
+      );
+      setContracts(data);
     } catch {
-      setError('Pflegeverträge konnten nicht geladen werden.')
+      setError("Pflegeverträge konnten nicht geladen werden.");
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
-  }, [statusFilter])
+  }, [statusFilter]);
 
   useEffect(() => {
-    load()
-  }, [load])
+    load();
+  }, [load]);
 
   const filtered = search
-    ? contracts.filter((c) =>
-        c.contractNumber.toLowerCase().includes(search.toLowerCase())
-      )
-    : contracts
+    ? contracts.filter((c) => c.contractNumber.toLowerCase().includes(search.toLowerCase()))
+    : contracts;
 
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-slate-900 pb-20">
       <div className="sticky top-0 bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 px-4 py-3 z-10">
-        <h1 className="text-h2 font-bold text-slate-900 dark:text-slate-50 mb-3">
-          Pflegeverträge
-        </h1>
+        <h1 className="text-h2 font-bold text-slate-900 dark:text-slate-50 mb-3">Pflegeverträge</h1>
         <Input
           id="vertrag-search"
           type="text"
@@ -66,12 +63,13 @@ export const VertragList: React.FC = () => {
         <div className="flex gap-2 mt-3 overflow-x-auto pb-1 scrollbar-hide">
           {STATUS_FILTERS.map((f) => (
             <button
+              type="button"
               key={f.value}
-              onClick={() => setStatusFilter(f.value as PflegevertragStatus | 'all')}
+              onClick={() => setStatusFilter(f.value as PflegevertragStatus | "all")}
               className={`shrink-0 px-3 py-1.5 text-xs font-medium rounded-full transition-colors ${
                 statusFilter === f.value
-                  ? 'bg-primary-600 text-white'
-                  : 'bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-300'
+                  ? "bg-primary-600 text-white"
+                  : "bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-300"
               }`}
             >
               {f.label}
@@ -99,7 +97,7 @@ export const VertragList: React.FC = () => {
         ) : filtered.length === 0 ? (
           <div className="text-center py-12">
             <p className="text-body text-slate-500 dark:text-slate-400">
-              {search ? 'Keine Ergebnisse' : 'Noch keine Pflegeverträge'}
+              {search ? "Keine Ergebnisse" : "Noch keine Pflegeverträge"}
             </p>
           </div>
         ) : (
@@ -119,10 +117,10 @@ export const VertragList: React.FC = () => {
               </CardHeader>
               <CardContent>
                 <p className="text-xs text-slate-500 dark:text-slate-400">
-                  Beginn: {new Date(c.validFrom).toLocaleDateString('de-DE')}
+                  Beginn: {new Date(c.validFrom).toLocaleDateString("de-DE")}
                   {c.validTo
-                    ? ` – ${new Date(c.validTo).toLocaleDateString('de-DE')}`
-                    : ' (unbefristet)'}
+                    ? ` – ${new Date(c.validTo).toLocaleDateString("de-DE")}`
+                    : " (unbefristet)"}
                 </p>
               </CardContent>
             </Card>
@@ -130,7 +128,7 @@ export const VertragList: React.FC = () => {
         )}
       </div>
     </div>
-  )
-}
+  );
+};
 
-VertragList.displayName = 'VertragList'
+VertragList.displayName = "VertragList";

@@ -1,29 +1,29 @@
-'use client'
+"use client";
 
-import React, { useState } from 'react'
-import { Button } from '../atoms/Button'
-import { Input } from '../atoms/Input'
-import { Card, CardContent, CardHeader } from '../molecules/Card'
-import { PatientCard } from '../organisms/PatientCard'
-import { usePatients } from '@/hooks/usePatients'
+import React, { useState } from "react";
+import { Button } from "../atoms/Button";
+import { Input } from "../atoms/Input";
+import { Card, CardContent, CardHeader } from "../molecules/Card";
+import { PatientCard } from "../organisms/PatientCard";
+import { usePatients } from "@/hooks/usePatients";
 
 interface PatientListProps {
-  onPatientSelect?: (patientId: string) => void
+  onPatientSelect?: (patientId: string) => void;
 }
 
 const PatientListImpl: React.FC<PatientListProps> = ({ onPatientSelect }) => {
-  const [searchQuery, setSearchQuery] = useState('')
-  const { patients, filteredPatients: filtered, isLoading } = usePatients(searchQuery)
-  const [showAddForm, setShowAddForm] = useState(false)
+  const [searchQuery, setSearchQuery] = useState("");
+  const { patients, filteredPatients: filtered, isLoading } = usePatients(searchQuery);
+  const [showAddForm, setShowAddForm] = useState(false);
 
-  const filteredPatients = filtered
+  const filteredPatients = filtered;
 
   const handleDelete = (patientId: string) => {
-    if (confirm('Sind Sie sicher, dass Sie diesen Patienten löschen möchten?')) {
+    if (confirm("Sind Sie sicher, dass Sie diesen Patienten löschen möchten?")) {
       // Delete functionality to be implemented
-      console.log('Delete patient:', patientId)
+      console.log("Delete patient:", patientId);
     }
-  }
+  };
 
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-slate-900 pb-20">
@@ -49,10 +49,7 @@ const PatientListImpl: React.FC<PatientListProps> = ({ onPatientSelect }) => {
           <p className="text-caption text-slate-600 dark:text-slate-400">
             {filteredPatients.length} von {patients.length} Patienten
           </p>
-          <Button
-            size="sm"
-            onClick={() => setShowAddForm(!showAddForm)}
-          >
+          <Button size="sm" onClick={() => setShowAddForm(!showAddForm)}>
             + Neu
           </Button>
         </div>
@@ -67,11 +64,7 @@ const PatientListImpl: React.FC<PatientListProps> = ({ onPatientSelect }) => {
               <p className="text-caption text-slate-600 dark:text-slate-400">
                 Diese Funktion wird in Phase 2 implementiert
               </p>
-              <Button
-                size="sm"
-                variant="secondary"
-                onClick={() => setShowAddForm(false)}
-              >
+              <Button size="sm" variant="secondary" onClick={() => setShowAddForm(false)}>
                 Schließen
               </Button>
             </CardContent>
@@ -97,14 +90,10 @@ const PatientListImpl: React.FC<PatientListProps> = ({ onPatientSelect }) => {
         ) : (
           <div className="text-center py-12">
             <p className="text-body text-slate-600 dark:text-slate-400 mb-3">
-              {searchQuery ? 'Keine Patienten gefunden' : 'Keine Patienten vorhanden'}
+              {searchQuery ? "Keine Patienten gefunden" : "Keine Patienten vorhanden"}
             </p>
             {searchQuery && (
-              <Button
-                size="sm"
-                variant="secondary"
-                onClick={() => setSearchQuery('')}
-              >
+              <Button size="sm" variant="secondary" onClick={() => setSearchQuery("")}>
                 Suche zurücksetzen
               </Button>
             )}
@@ -112,22 +101,22 @@ const PatientListImpl: React.FC<PatientListProps> = ({ onPatientSelect }) => {
         )}
       </div>
     </div>
-  )
-}
+  );
+};
 
-PatientListImpl.displayName = 'PatientList'
+PatientListImpl.displayName = "PatientList";
 
 class PatientListErrorBoundary extends React.Component<
   { children: React.ReactNode },
   { hasError: boolean }
 > {
   constructor(props: { children: React.ReactNode }) {
-    super(props)
-    this.state = { hasError: false }
+    super(props);
+    this.state = { hasError: false };
   }
 
   static getDerivedStateFromError() {
-    return { hasError: true }
+    return { hasError: true };
   }
 
   render() {
@@ -143,10 +132,10 @@ class PatientListErrorBoundary extends React.Component<
             </p>
           </div>
         </div>
-      )
+      );
     }
 
-    return this.props.children
+    return this.props.children;
   }
 }
 
@@ -154,6 +143,6 @@ const PatientListWithErrorBoundary: React.FC<PatientListProps> = (props) => (
   <PatientListErrorBoundary>
     <PatientListImpl {...props} />
   </PatientListErrorBoundary>
-)
+);
 
-export { PatientListWithErrorBoundary as PatientList }
+export { PatientListWithErrorBoundary as PatientList };

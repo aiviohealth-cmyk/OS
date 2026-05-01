@@ -1,4 +1,4 @@
-import { FastifyInstance } from "fastify";
+import type { FastifyInstance } from "fastify";
 import { estimatesRoutes } from "./routes/estimates.js";
 import { pflegevertraegeRoutes } from "./routes/pflegevertraege.js";
 import { leistungsnachweiseRoutes } from "./routes/leistungsnachweise.js";

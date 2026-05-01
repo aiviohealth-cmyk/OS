@@ -1,14 +1,14 @@
-import React from 'react'
-import { Card, CardContent, CardFooter } from '../molecules/Card'
-import { Badge } from '../atoms/Badge'
-import { Button } from '../atoms/Button'
-import type { Patient } from '@/hooks/usePatients'
+import type React from "react";
+import { Card, CardContent, CardFooter } from "../molecules/Card";
+import { Badge } from "../atoms/Badge";
+import { Button } from "../atoms/Button";
+import type { Patient } from "@/hooks/usePatients";
 
 interface PatientCardProps {
-  patient: Patient
-  onSelect?: () => void
-  onEdit?: () => void
-  onDelete?: () => void
+  patient: Patient;
+  onSelect?: () => void;
+  onEdit?: () => void;
+  onDelete?: () => void;
 }
 
 export const PatientCard: React.FC<PatientCardProps> = ({
@@ -17,18 +17,19 @@ export const PatientCard: React.FC<PatientCardProps> = ({
   onEdit,
   onDelete,
 }) => {
-  const age = new Date().getFullYear() - new Date(patient.dateOfBirth).getFullYear()
+  const age = new Date().getFullYear() - new Date(patient.dateOfBirth).getFullYear();
 
-  const careLevelColors: Record<string, 'info' | 'warning' | 'error'> = {
-    'Stufe 1': 'info',
-    'Stufe 2': 'info',
-    'Stufe 3': 'warning',
-    'Stufe 4': 'warning',
-    'Stufe 5': 'error',
-  }
+  const careLevelColors: Record<string, "info" | "warning" | "error"> = {
+    "Stufe 1": "info",
+    "Stufe 2": "info",
+    "Stufe 3": "warning",
+    "Stufe 4": "warning",
+    "Stufe 5": "error",
+  };
 
   return (
     <button
+      type="button"
       onClick={onSelect}
       className="w-full text-left transition-all"
       aria-pressed={false}
@@ -79,7 +80,7 @@ export const PatientCard: React.FC<PatientCardProps> = ({
                   Hauptdiagnosen:
                 </p>
                 <p className="text-caption text-slate-600 dark:text-slate-400">
-                  {patient.primaryConditions.join(', ')}
+                  {patient.primaryConditions.join(", ")}
                 </p>
               </div>
             )}
@@ -87,9 +88,7 @@ export const PatientCard: React.FC<PatientCardProps> = ({
             {/* Notes */}
             {patient.notes && (
               <div className="p-2 bg-slate-50 dark:bg-slate-800 rounded border border-slate-200 dark:border-slate-700">
-                <p className="text-caption text-slate-700 dark:text-slate-300">
-                  {patient.notes}
-                </p>
+                <p className="text-caption text-slate-700 dark:text-slate-300">{patient.notes}</p>
               </div>
             )}
           </div>
@@ -103,8 +102,8 @@ export const PatientCard: React.FC<PatientCardProps> = ({
                 size="sm"
                 variant="secondary"
                 onClick={(e) => {
-                  e.stopPropagation()
-                  onEdit()
+                  e.stopPropagation();
+                  onEdit();
                 }}
               >
                 Bearbeiten
@@ -115,8 +114,8 @@ export const PatientCard: React.FC<PatientCardProps> = ({
                 size="sm"
                 variant="danger"
                 onClick={(e) => {
-                  e.stopPropagation()
-                  onDelete()
+                  e.stopPropagation();
+                  onDelete();
                 }}
               >
                 Löschen
@@ -126,7 +125,7 @@ export const PatientCard: React.FC<PatientCardProps> = ({
         )}
       </Card>
     </button>
-  )
-}
+  );
+};
 
-PatientCard.displayName = 'PatientCard'
+PatientCard.displayName = "PatientCard";

@@ -37,7 +37,8 @@ export async function registerDocumentationRoutes(fastify: any) {
         return reply.code(400).send({
           error: {
             code: "LIST_ERROR",
-            message: error instanceof Error ? error.message : "Failed to list documentation entries",
+            message:
+              error instanceof Error ? error.message : "Failed to list documentation entries",
           },
         });
       }
@@ -63,7 +64,8 @@ export async function registerDocumentationRoutes(fastify: any) {
         return reply.code(400).send({
           error: {
             code: "CREATE_ERROR",
-            message: error instanceof Error ? error.message : "Failed to create documentation entry",
+            message:
+              error instanceof Error ? error.message : "Failed to create documentation entry",
           },
         });
       }
@@ -120,7 +122,8 @@ export async function registerDocumentationRoutes(fastify: any) {
         return reply.code(400).send({
           error: {
             code: "UPDATE_ERROR",
-            message: error instanceof Error ? error.message : "Failed to update documentation entry",
+            message:
+              error instanceof Error ? error.message : "Failed to update documentation entry",
           },
         });
       }
@@ -167,7 +170,8 @@ export async function registerDocumentationRoutes(fastify: any) {
         return reply.code(400).send({
           error: {
             code: "DELETE_ERROR",
-            message: error instanceof Error ? error.message : "Failed to delete documentation entry",
+            message:
+              error instanceof Error ? error.message : "Failed to delete documentation entry",
           },
         });
       }
@@ -190,7 +194,8 @@ export async function registerDocumentationRoutes(fastify: any) {
         return reply.code(400).send({
           error: {
             code: "SYNC_ERROR",
-            message: error instanceof Error ? error.message : "Failed to sync documentation entries",
+            message:
+              error instanceof Error ? error.message : "Failed to sync documentation entries",
           },
         });
       }
@@ -238,13 +243,9 @@ export async function registerDocumentationRoutes(fastify: any) {
         const { docType } = request.query as { docType?: string };
 
         const service = new DocTemplatesService(tenantId);
-        let templates;
-
-        if (docType) {
-          templates = await service.getTemplatesByType(docType);
-        } else {
-          templates = await service.getTemplates();
-        }
+        const templates = docType
+          ? await service.getTemplatesByType(docType)
+          : await service.getTemplates();
 
         return reply.code(200).send({ data: templates });
       } catch (error) {

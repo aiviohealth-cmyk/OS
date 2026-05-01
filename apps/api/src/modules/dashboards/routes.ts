@@ -1,7 +1,7 @@
 // @ts-nocheck
-import { FastifyPluginCallback, FastifyRequest, FastifyReply } from "fastify";
+import { FastifyPluginCallback, type FastifyRequest, type FastifyReply } from "fastify";
 import { DashboardService } from "./service.js";
-import { DashboardQueryParams } from "./types.js";
+import type { DashboardQueryParams } from "./types.js";
 
 export async function registerDashboardRoutes(fastify: any) {
   // CMO Executive Dashboard
@@ -33,10 +33,7 @@ export async function registerDashboardRoutes(fastify: any) {
         return reply.status(401).send({ error: "Unauthorized" });
       }
 
-      const dashboard = await DashboardService.getCMOExecutiveDashboard(
-        tenantId,
-        request.query
-      );
+      const dashboard = await DashboardService.getCMOExecutiveDashboard(tenantId, request.query);
       return reply.send(dashboard);
     }
   );
@@ -64,10 +61,7 @@ export async function registerDashboardRoutes(fastify: any) {
         return reply.status(401).send({ error: "Unauthorized" });
       }
 
-      const dashboard = await DashboardService.getFunnelDashboard(
-        tenantId,
-        request.query
-      );
+      const dashboard = await DashboardService.getFunnelDashboard(tenantId, request.query);
       return reply.send(dashboard);
     }
   );
@@ -95,16 +89,16 @@ export async function registerDashboardRoutes(fastify: any) {
         return reply.status(401).send({ error: "Unauthorized" });
       }
 
-      const dashboard = await DashboardService.getProductInsightsDashboard(
-        tenantId,
-        request.query
-      );
+      const dashboard = await DashboardService.getProductInsightsDashboard(tenantId, request.query);
       return reply.send(dashboard);
     }
   );
 
   // Flexible Timeseries Endpoint
-  fastify.get<{ Params: { metric: string }; Querystring: DashboardQueryParams & { period?: string } }>(
+  fastify.get<{
+    Params: { metric: string };
+    Querystring: DashboardQueryParams & { period?: string };
+  }>(
     "/api/v1/dashboards/metrics/timeseries/:metric",
     {
       schema: {

@@ -3,10 +3,10 @@ import { db } from "@aivio/db";
 import {
   estimates,
   estimateItems,
-  Estimate,
-  NewEstimate,
-  EstimateItem,
-  NewEstimateItem,
+  type Estimate,
+  type NewEstimate,
+  type EstimateItem,
+  type NewEstimateItem,
 } from "@aivio/db";
 import { eq, and, isNull, desc } from "@aivio/db";
 
@@ -47,7 +47,13 @@ export class EstimatesService {
     const [estimate] = await db
       .select()
       .from(estimates)
-      .where(and(eq(estimates.id, id), eq(estimates.tenantId, this.tenantId), isNull(estimates.deletedAt)));
+      .where(
+        and(
+          eq(estimates.id, id),
+          eq(estimates.tenantId, this.tenantId),
+          isNull(estimates.deletedAt)
+        )
+      );
 
     if (!estimate) return null;
 
@@ -98,20 +104,38 @@ export class EstimatesService {
     return { ...estimate, items };
   }
 
-  async update(id: string, data: Partial<Pick<NewEstimate, "validFrom" | "validTo" | "notes">>): Promise<Estimate | null> {
+  async update(
+    id: string,
+    data: Partial<Pick<NewEstimate, "validFrom" | "validTo" | "notes">>
+  ): Promise<Estimate | null> {
     const [updated] = await db
       .update(estimates)
       .set({ ...data, updatedAt: new Date() })
-      .where(and(eq(estimates.id, id), eq(estimates.tenantId, this.tenantId), isNull(estimates.deletedAt)))
+      .where(
+        and(
+          eq(estimates.id, id),
+          eq(estimates.tenantId, this.tenantId),
+          isNull(estimates.deletedAt)
+        )
+      )
       .returning();
     return updated ?? null;
   }
 
-  async transition(id: string, status: "sent" | "accepted" | "rejected" | "expired"): Promise<Estimate | null> {
+  async transition(
+    id: string,
+    status: "sent" | "accepted" | "rejected" | "expired"
+  ): Promise<Estimate | null> {
     const [updated] = await db
       .update(estimates)
       .set({ status, updatedAt: new Date() })
-      .where(and(eq(estimates.id, id), eq(estimates.tenantId, this.tenantId), isNull(estimates.deletedAt)))
+      .where(
+        and(
+          eq(estimates.id, id),
+          eq(estimates.tenantId, this.tenantId),
+          isNull(estimates.deletedAt)
+        )
+      )
       .returning();
     return updated ?? null;
   }

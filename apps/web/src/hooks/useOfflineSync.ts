@@ -3,15 +3,15 @@
  * Provides UI with real-time sync status, queue management, and error handling.
  */
 
-'use client';
+"use client";
 
-import { useEffect, useState, useCallback } from 'react';
-import { getPendingEntries, deleteOfflineEntry } from '@/lib/offline/db';
-import { watchOnlineStatus, isOnline } from '@/lib/offline/service-worker';
-import { apiClient } from '@/lib/api/client';
-import type { SyncState } from '@/lib/types';
+import { useEffect, useState, useCallback } from "react";
+import { getPendingEntries, deleteOfflineEntry } from "@/lib/offline/db";
+import { watchOnlineStatus, isOnline } from "@/lib/offline/service-worker";
+import { apiClient } from "@/lib/api/client";
+import type { SyncState } from "@/lib/types";
 
-export type SyncErrorType = 'network' | 'conflict' | 'validation' | 'server' | 'unknown';
+export type SyncErrorType = "network" | "conflict" | "validation" | "server" | "unknown";
 
 interface SyncError {
   type: SyncErrorType;
@@ -25,7 +25,7 @@ export interface OfflineSyncState extends SyncState {
 
 export function useOfflineSync() {
   const [state, setState] = useState<OfflineSyncState>({
-    isOnline: typeof window !== 'undefined' ? isOnline() : false,
+    isOnline: typeof window !== "undefined" ? isOnline() : false,
     queuedItems: 0,
     isSyncing: false,
     error: null,
@@ -40,48 +40,48 @@ export function useOfflineSync() {
     if (error instanceof Error) {
       const message = error.message.toLowerCase();
 
-      if (message.includes('network') || message.includes('offline')) {
+      if (message.includes("network") || message.includes("offline")) {
         return {
-          type: 'network',
+          type: "network",
           message: error.message,
           itemCount: 0,
         };
       }
 
-      if (message.includes('conflict')) {
+      if (message.includes("conflict")) {
         return {
-          type: 'conflict',
+          type: "conflict",
           message: error.message,
           itemCount: 1,
         };
       }
 
-      if (message.includes('validation') || message.includes('invalid')) {
+      if (message.includes("validation") || message.includes("invalid")) {
         return {
-          type: 'validation',
+          type: "validation",
           message: error.message,
           itemCount: 1,
         };
       }
 
-      if (message.includes('server') || message.includes('500') || message.includes('403')) {
+      if (message.includes("server") || message.includes("500") || message.includes("403")) {
         return {
-          type: 'server',
+          type: "server",
           message: error.message,
           itemCount: 0,
         };
       }
 
       return {
-        type: 'unknown',
+        type: "unknown",
         message: error.message,
         itemCount: 0,
       };
     }
 
     return {
-      type: 'unknown',
-      message: 'Ein unbekannter Fehler ist aufgetreten',
+      type: "unknown",
+      message: "Ein unbekannter Fehler ist aufgetreten",
       itemCount: 0,
     };
   }, []);
@@ -100,7 +100,7 @@ export function useOfflineSync() {
       }
 
       const items = queue.map((entry) => ({
-        action: 'sync_doc_entry' as const,
+        action: "sync_doc_entry" as const,
         payload: entry.payload,
       }));
 
@@ -120,7 +120,7 @@ export function useOfflineSync() {
       }));
     } catch (error) {
       const syncError = classifyError(error);
-      console.error('Sync failed:', syncError);
+      console.error("Sync failed:", syncError);
       setState((prev) => ({ ...prev, isSyncing: false, error: syncError }));
     }
   }, [classifyError]);

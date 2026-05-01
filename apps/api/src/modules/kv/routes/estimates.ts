@@ -1,5 +1,5 @@
 // @ts-nocheck
-import { FastifyInstance } from "fastify";
+import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import { EstimatesService } from "../services/estimates.js";
 import { PdfGeneratorService } from "../services/pdf-generator.js";
@@ -38,19 +38,24 @@ const updateEstimateSchema = z.object({
 
 export async function estimatesRoutes(fastify: FastifyInstance) {
   // GET /v1/kv/estimates
-  fastify.get(
-    "/v1/kv/estimates",
-    { onRequest: [fastify.authenticate] },
-    async (request, reply) => {
-      const tenantId = request.user?.tenantId;
-      if (!tenantId) return reply.status(401).send({ error: "Unauthorized" });
+  fastify.get("/v1/kv/estimates", { onRequest: [fastify.authenticate] }, async (request, reply) => {
+    const tenantId = request.user?.tenantId;
+    if (!tenantId) return reply.status(401).send({ error: "Unauthorized" });
 
-      const { patientId, status, leistungsart, limit, offset } = request.query as Record<string, string>;
-      const svc = new EstimatesService(tenantId);
-      const results = await svc.list({ patientId, status, leistungsart, limit: Number(limit) || 50, offset: Number(offset) || 0 });
-      return reply.send(results);
-    }
-  );
+    const { patientId, status, leistungsart, limit, offset } = request.query as Record<
+      string,
+      string
+    >;
+    const svc = new EstimatesService(tenantId);
+    const results = await svc.list({
+      patientId,
+      status,
+      leistungsart,
+      limit: Number(limit) || 50,
+      offset: Number(offset) || 0,
+    });
+    return reply.send(results);
+  });
 
   // POST /v1/kv/estimates
   fastify.post(

@@ -1,5 +1,5 @@
 // @ts-nocheck
-import { FastifyInstance } from "fastify";
+import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import { SignaturesService } from "../services/signatures.js";
 

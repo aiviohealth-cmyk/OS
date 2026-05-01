@@ -22,4 +22,4 @@ ALTER TABLE "vital_sign_thresholds" ENABLE ROW LEVEL SECURITY;
 --> statement-breakpoint
 
 CREATE POLICY "tenant_isolation" ON "vital_sign_thresholds"
-  USING (tenant_id = current_setting('app.tenant_id')::uuid);
+  USING (tenant_id = current_setting('app.tenant_id'));

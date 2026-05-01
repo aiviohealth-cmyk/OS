@@ -1,48 +1,49 @@
-'use client'
+"use client";
 
-import React, { useState, useEffect, useCallback } from 'react'
-import { useRouter } from 'next/navigation'
-import { Card, CardContent, CardHeader } from '@/components/molecules/Card'
-import { Input } from '@/components/atoms/Input'
-import { Button } from '@/components/atoms/Button'
-import { KvStatusBadge } from './KvStatusBadge'
-import { listEstimates, leistungsartLabel } from '@/lib/api/kv'
-import type { Estimate, EstimateStatus, Leistungsart } from '@/lib/api/kv'
+import type React from "react";
+import { useState, useEffect, useCallback } from "react";
+import { useRouter } from "next/navigation";
+import { Card, CardContent, CardHeader } from "@/components/molecules/Card";
+import { Input } from "@/components/atoms/Input";
+import { Button } from "@/components/atoms/Button";
+import { KvStatusBadge } from "./KvStatusBadge";
+import { listEstimates, leistungsartLabel } from "@/lib/api/kv";
+import type { Estimate, EstimateStatus, Leistungsart } from "@/lib/api/kv";
 
-const STATUS_FILTERS: Array<{ value: EstimateStatus | 'all'; label: string }> = [
-  { value: 'all', label: 'Alle' },
-  { value: 'draft', label: 'Entwurf' },
-  { value: 'sent', label: 'Gesendet' },
-  { value: 'accepted', label: 'Akzeptiert' },
-  { value: 'rejected', label: 'Abgelehnt' },
-]
+const STATUS_FILTERS: Array<{ value: EstimateStatus | "all"; label: string }> = [
+  { value: "all", label: "Alle" },
+  { value: "draft", label: "Entwurf" },
+  { value: "sent", label: "Gesendet" },
+  { value: "accepted", label: "Akzeptiert" },
+  { value: "rejected", label: "Abgelehnt" },
+];
 
 export const KvList: React.FC = () => {
-  const router = useRouter()
-  const [estimates, setEstimates] = useState<Estimate[]>([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
-  const [search, setSearch] = useState('')
-  const [statusFilter, setStatusFilter] = useState<EstimateStatus | 'all'>('all')
+  const router = useRouter();
+  const [estimates, setEstimates] = useState<Estimate[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [search, setSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState<EstimateStatus | "all">("all");
 
   const load = useCallback(async () => {
-    setLoading(true)
-    setError(null)
+    setLoading(true);
+    setError(null);
     try {
       const data = await listEstimates(
-        statusFilter !== 'all' ? { status: statusFilter } : undefined
-      )
-      setEstimates(data)
+        statusFilter !== "all" ? { status: statusFilter } : undefined
+      );
+      setEstimates(data);
     } catch {
-      setError('Kostenvoranschläge konnten nicht geladen werden.')
+      setError("Kostenvoranschläge konnten nicht geladen werden.");
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
-  }, [statusFilter])
+  }, [statusFilter]);
 
   useEffect(() => {
-    load()
-  }, [load])
+    load();
+  }, [load]);
 
   const filtered = search
     ? estimates.filter(
@@ -50,7 +51,7 @@ export const KvList: React.FC = () => {
           e.estimateNumber.toLowerCase().includes(search.toLowerCase()) ||
           leistungsartLabel(e.leistungsart).toLowerCase().includes(search.toLowerCase())
       )
-    : estimates
+    : estimates;
 
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-slate-900 pb-20">
@@ -59,7 +60,7 @@ export const KvList: React.FC = () => {
           <h1 className="text-h2 font-bold text-slate-900 dark:text-slate-50">
             Kostenvoranschläge
           </h1>
-          <Button size="sm" variant="primary" onClick={() => router.push('/kv/neu')}>
+          <Button size="sm" variant="primary" onClick={() => router.push("/kv/neu")}>
             + Neu
           </Button>
         </div>
@@ -73,12 +74,13 @@ export const KvList: React.FC = () => {
         <div className="flex gap-2 mt-3 overflow-x-auto pb-1 scrollbar-hide">
           {STATUS_FILTERS.map((f) => (
             <button
+              type="button"
               key={f.value}
-              onClick={() => setStatusFilter(f.value as EstimateStatus | 'all')}
+              onClick={() => setStatusFilter(f.value as EstimateStatus | "all")}
               className={`shrink-0 px-3 py-1.5 text-xs font-medium rounded-full transition-colors ${
                 statusFilter === f.value
-                  ? 'bg-primary-600 text-white'
-                  : 'bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-300'
+                  ? "bg-primary-600 text-white"
+                  : "bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-300"
               }`}
             >
               {f.label}
@@ -106,7 +108,7 @@ export const KvList: React.FC = () => {
         ) : filtered.length === 0 ? (
           <div className="text-center py-12">
             <p className="text-body text-slate-500 dark:text-slate-400">
-              {search ? 'Keine Ergebnisse' : 'Noch keine Kostenvoranschläge'}
+              {search ? "Keine Ergebnisse" : "Noch keine Kostenvoranschläge"}
             </p>
           </div>
         ) : (
@@ -129,8 +131,8 @@ export const KvList: React.FC = () => {
                   {leistungsartLabel(est.leistungsart)}
                 </p>
                 <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                  Gültig: {new Date(est.validFrom).toLocaleDateString('de-DE')} –{' '}
-                  {new Date(est.validTo).toLocaleDateString('de-DE')}
+                  Gültig: {new Date(est.validFrom).toLocaleDateString("de-DE")} –{" "}
+                  {new Date(est.validTo).toLocaleDateString("de-DE")}
                 </p>
               </CardContent>
             </Card>
@@ -138,7 +140,7 @@ export const KvList: React.FC = () => {
         )}
       </div>
     </div>
-  )
-}
+  );
+};
 
-KvList.displayName = 'KvList'
+KvList.displayName = "KvList";

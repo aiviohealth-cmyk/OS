@@ -1,77 +1,72 @@
-'use client'
+"use client";
 
-import React, { useState, useEffect, useCallback } from 'react'
-import { useRouter } from 'next/navigation'
-import { Card, CardContent, CardHeader } from '@/components/molecules/Card'
-import { Button } from '@/components/atoms/Button'
-import { LnStatusBadge } from './LnStatusBadge'
-import { ServiceRecordItemRow } from './ServiceRecordItemRow'
-import { SignatureCapture } from './SignatureCapture'
-import { SignatureCard } from './SignatureCard'
-import {
-  getServiceRecord,
-  signServiceRecord,
-  getServiceRecordPdfUrl,
-} from '@/lib/api/kv'
-import type { LeistungsnachweisDetail, SignerRole } from '@/lib/api/kv'
+import type React from "react";
+import { useState, useEffect, useCallback } from "react";
+import { useRouter } from "next/navigation";
+import { Card, CardContent, CardHeader } from "@/components/molecules/Card";
+import { Button } from "@/components/atoms/Button";
+import { LnStatusBadge } from "./LnStatusBadge";
+import { ServiceRecordItemRow } from "./ServiceRecordItemRow";
+import { SignatureCapture } from "./SignatureCapture";
+import { SignatureCard } from "./SignatureCard";
+import { getServiceRecord, signServiceRecord, getServiceRecordPdfUrl } from "@/lib/api/kv";
+import type { LeistungsnachweisDetail, SignerRole } from "@/lib/api/kv";
 
 interface LeistungsnachweisDetailViewProps {
-  id: string
+  id: string;
 }
 
-export const LeistungsnachweisDetailView: React.FC<LeistungsnachweisDetailViewProps> = ({
-  id,
-}) => {
-  const router = useRouter()
-  const [record, setRecord] = useState<LeistungsnachweisDetail | null>(null)
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
-  const [showSignature, setShowSignature] = useState(false)
-  const [signerName, setSignerName] = useState('')
-  const [signerRole, setSignerRole] = useState<SignerRole>('patient')
-  const [actionLoading, setActionLoading] = useState(false)
+export const LeistungsnachweisDetailView: React.FC<LeistungsnachweisDetailViewProps> = ({ id }) => {
+  const router = useRouter();
+  const [record, setRecord] = useState<LeistungsnachweisDetail | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [showSignature, setShowSignature] = useState(false);
+  const [signerName, setSignerName] = useState("");
+  const [signerRole, setSignerRole] = useState<SignerRole>("patient");
+  const [actionLoading, setActionLoading] = useState(false);
 
   const load = useCallback(async () => {
-    setLoading(true)
-    setError(null)
+    setLoading(true);
+    setError(null);
     try {
-      const data = await getServiceRecord(id)
-      setRecord(data)
+      const data = await getServiceRecord(id);
+      setRecord(data);
     } catch {
-      setError('Leistungsnachweis konnte nicht geladen werden.')
+      setError("Leistungsnachweis konnte nicht geladen werden.");
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
-  }, [id])
+  }, [id]);
 
   useEffect(() => {
-    load()
-  }, [load])
+    load();
+  }, [load]);
 
   const handleSign = async (base64Png: string) => {
-    if (!signerName.trim()) return
-    setActionLoading(true)
+    if (!signerName.trim()) return;
+    setActionLoading(true);
     try {
       await signServiceRecord(id, {
         signerName: signerName.trim(),
         signerRole,
         signatureData: base64Png,
-      })
-      setShowSignature(false)
-      await load()
+      });
+      setShowSignature(false);
+      await load();
     } catch {
-      setError('Unterschrift konnte nicht gespeichert werden.')
+      setError("Unterschrift konnte nicht gespeichert werden.");
     } finally {
-      setActionLoading(false)
+      setActionLoading(false);
     }
-  }
+  };
 
   if (loading) {
     return (
       <div className="min-h-screen bg-slate-50 dark:bg-slate-900 flex items-center justify-center">
         <p className="text-body text-slate-500 dark:text-slate-400">Wird geladen…</p>
       </div>
-    )
+    );
   }
 
   if (error || !record) {
@@ -79,24 +74,25 @@ export const LeistungsnachweisDetailView: React.FC<LeistungsnachweisDetailViewPr
       <div className="min-h-screen bg-slate-50 dark:bg-slate-900 flex items-center justify-center p-4">
         <div className="text-center space-y-3">
           <p className="text-body text-error-600 dark:text-error-400">
-            {error ?? 'Nicht gefunden'}
+            {error ?? "Nicht gefunden"}
           </p>
-          <Button size="sm" variant="secondary" onClick={() => router.push('/leistungsnachweise')}>
+          <Button size="sm" variant="secondary" onClick={() => router.push("/leistungsnachweise")}>
             Zurück zur Liste
           </Button>
         </div>
       </div>
-    )
+    );
   }
 
-  const canSign = record.status === 'draft' || record.status === 'signed'
+  const canSign = record.status === "draft" || record.status === "signed";
 
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-slate-900 pb-20">
       <div className="sticky top-0 bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 px-4 py-3 z-10">
         <div className="flex items-center gap-3">
           <button
-            onClick={() => router.push('/leistungsnachweise')}
+            type="button"
+            onClick={() => router.push("/leistungsnachweise")}
             className="min-w-[44px] min-h-[44px] flex items-center justify-center text-slate-600 dark:text-slate-400"
             aria-label="Zurück"
           >
@@ -107,7 +103,7 @@ export const LeistungsnachweisDetailView: React.FC<LeistungsnachweisDetailViewPr
               Leistungsnachweis
             </h1>
             <p className="text-xs text-slate-500 dark:text-slate-400">
-              {new Date(record.serviceDate).toLocaleDateString('de-DE')}
+              {new Date(record.serviceDate).toLocaleDateString("de-DE")}
             </p>
           </div>
           <LnStatusBadge status={record.status} size="sm" />
@@ -118,23 +114,21 @@ export const LeistungsnachweisDetailView: React.FC<LeistungsnachweisDetailViewPr
         {/* Overview */}
         <Card>
           <CardHeader>
-            <h2 className="text-h3 font-semibold text-slate-900 dark:text-slate-50">
-              Details
-            </h2>
+            <h2 className="text-h3 font-semibold text-slate-900 dark:text-slate-50">Details</h2>
           </CardHeader>
           <CardContent>
             <dl className="space-y-2 text-sm">
               <div className="flex justify-between">
                 <dt className="text-slate-500 dark:text-slate-400">Leistungsdatum</dt>
                 <dd className="font-medium text-slate-900 dark:text-slate-100">
-                  {new Date(record.serviceDate).toLocaleDateString('de-DE')}
+                  {new Date(record.serviceDate).toLocaleDateString("de-DE")}
                 </dd>
               </div>
               {record.signedAt && (
                 <div className="flex justify-between">
                   <dt className="text-slate-500 dark:text-slate-400">Unterzeichnet</dt>
                   <dd className="font-medium text-success-700 dark:text-success-300">
-                    {new Date(record.signedAt).toLocaleString('de-DE')}
+                    {new Date(record.signedAt).toLocaleString("de-DE")}
                   </dd>
                 </div>
               )}
@@ -153,9 +147,7 @@ export const LeistungsnachweisDetailView: React.FC<LeistungsnachweisDetailViewPr
             {record.items.length === 0 ? (
               <p className="text-sm text-slate-500 dark:text-slate-400">Keine Positionen.</p>
             ) : (
-              record.items.map((item) => (
-                <ServiceRecordItemRow key={item.id} item={item} />
-              ))
+              record.items.map((item) => <ServiceRecordItemRow key={item.id} item={item} />)
             )}
           </CardContent>
         </Card>
@@ -173,9 +165,7 @@ export const LeistungsnachweisDetailView: React.FC<LeistungsnachweisDetailViewPr
                 Noch keine Unterschriften.
               </p>
             ) : (
-              record.signatures.map((sig) => (
-                <SignatureCard key={sig.id} signature={sig} />
-              ))
+              record.signatures.map((sig) => <SignatureCard key={sig.id} signature={sig} />)
             )}
 
             {canSign && !showSignature && (
@@ -193,6 +183,7 @@ export const LeistungsnachweisDetailView: React.FC<LeistungsnachweisDetailViewPr
               <div className="space-y-4 pt-2">
                 <div className="grid grid-cols-2 gap-3">
                   <div>
+                    {/* biome-ignore lint/a11y/noLabelWithoutControl: label for adjacent sibling input; htmlFor not feasible without stable id */}
                     <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
                       Name
                     </label>
@@ -205,6 +196,7 @@ export const LeistungsnachweisDetailView: React.FC<LeistungsnachweisDetailViewPr
                     />
                   </div>
                   <div>
+                    {/* biome-ignore lint/a11y/noLabelWithoutControl: label for adjacent sibling select; htmlFor not feasible without stable id */}
                     <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
                       Rolle
                     </label>
@@ -243,7 +235,7 @@ export const LeistungsnachweisDetailView: React.FC<LeistungsnachweisDetailViewPr
         </a>
       </div>
     </div>
-  )
-}
+  );
+};
 
-LeistungsnachweisDetailView.displayName = 'LeistungsnachweisDetailView'
+LeistungsnachweisDetailView.displayName = "LeistungsnachweisDetailView";

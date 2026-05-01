@@ -1,3 +1,4 @@
+import { runMigrations } from "@aivio/db";
 import Fastify, { type FastifyRequest, type FastifyReply } from "fastify";
 import cors from "@fastify/cors";
 import helmet from "@fastify/helmet";
@@ -10,9 +11,76 @@ import { registerBillingModule } from "./modules/billing/index.js";
 import { registerDashboardRoutes } from "./modules/dashboards/index.js";
 import { registerDocumentationRoutes } from "./modules/documentation/index.js";
 import { registerVoiceRoutes } from "./modules/voice/index.js";
+import { registerToursModule } from "./modules/tours/index.js";
+import { registerEmailModule } from "./modules/email/index.js";
 import { registerKvModule } from "./modules/kv/index.js";
+import { registerDienstplanungModule } from "./modules/dienstplanung/index.js";
+import { registerStripeModule } from "./modules/stripe/index.js";
+import { requireActiveBilling } from "./middleware/requireActiveBilling.js";
 
 const isDev = process.env["NODE_ENV"] === "development";
+
+// Run DB migrations on startup so they are always applied before serving traffic.
+const dbUrl = process.env["DATABASE_URL"];
+if (!dbUrl) throw new Error("DATABASE_URL is required");
+await runMigrations(dbUrl);
+
+// Schema patch: ensure composite-ID columns exist regardless of migration tracking state.
+// Drizzle may record a migration as applied even when the schema change didn't persist
+// (e.g. if the PostgreSQL volume was recreated after the migration ran). These guards
+// are fully idempotent and safe to run on every startup.
+{
+  const { db: patchDb } = await import("@aivio/db");
+  const { sql } = await import("@aivio/db");
+  await patchDb.execute(sql`ALTER TABLE tenants ADD COLUMN IF NOT EXISTS tenant_number SERIAL`);
+  await patchDb.execute(sql`
+    DO $$ BEGIN
+      IF NOT EXISTS (
+        SELECT 1 FROM pg_constraint WHERE conname = 'tenants_tenant_number_unique'
+      ) THEN
+        ALTER TABLE tenants ADD CONSTRAINT tenants_tenant_number_unique UNIQUE (tenant_number);
+      END IF;
+    END $$
+  `);
+  await patchDb.execute(sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS employee_number INTEGER`);
+  await patchDb.execute(sql`
+    DO $$ BEGIN
+      IF NOT EXISTS (
+        SELECT 1 FROM pg_constraint WHERE conname = 'users_employee_tenant_unique'
+      ) THEN
+        ALTER TABLE users ADD CONSTRAINT users_employee_tenant_unique UNIQUE (tenant_id, employee_number);
+      END IF;
+    END $$
+  `);
+  await patchDb.execute(sql`
+    WITH ranked AS (
+      SELECT id, tenant_id,
+        ROW_NUMBER() OVER (PARTITION BY tenant_id ORDER BY created_at) AS rn
+      FROM users WHERE employee_number IS NULL
+    )
+    UPDATE users SET employee_number = ranked.rn::integer
+    FROM ranked WHERE users.id = ranked.id
+  `);
+  await patchDb.execute(sql`
+    CREATE OR REPLACE FUNCTION assign_employee_number()
+    RETURNS TRIGGER AS $$
+    BEGIN
+      IF NEW.employee_number IS NULL THEN
+        SELECT COALESCE(MAX(employee_number), 0) + 1
+        INTO NEW.employee_number
+        FROM users WHERE tenant_id = NEW.tenant_id;
+      END IF;
+      RETURN NEW;
+    END;
+    $$ LANGUAGE plpgsql
+  `);
+  await patchDb.execute(sql`DROP TRIGGER IF EXISTS trg_assign_employee_number ON users`);
+  await patchDb.execute(sql`
+    CREATE TRIGGER trg_assign_employee_number
+    BEFORE INSERT ON users
+    FOR EACH ROW EXECUTE FUNCTION assign_employee_number()
+  `);
+}
 
 const app = Fastify({
   logger: isDev
@@ -48,6 +116,10 @@ app.decorate("authenticate", async (request: FastifyRequest, reply: FastifyReply
   }
 });
 
+// Billing gate — returns HTTP 402 for tenants with expired subscription/trial.
+// Exempt: /api/auth/*, /api/billing/*, /api/webhooks/*, /health
+app.addHook("preHandler", requireActiveBilling);
+
 // Health check
 app.get("/health", async () => {
   return { status: "ok", version: process.env["npm_package_version"] ?? "0.0.1" };
@@ -61,7 +133,11 @@ await registerEventsRoutes(app);
 await registerDashboardRoutes(app);
 await registerDocumentationRoutes(app);
 await registerVoiceRoutes(app);
+await registerToursModule(app);
+await registerEmailModule(app);
 await registerKvModule(app);
+await registerDienstplanungModule(app);
+await registerStripeModule(app);
 
 // Start server
 const PORT = Number(process.env["PORT"] ?? 3001);

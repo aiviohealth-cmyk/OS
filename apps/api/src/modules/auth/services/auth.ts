@@ -1,6 +1,10 @@
-import { scryptSync, randomBytes, timingSafeEqual } from "crypto";
+import { scryptSync, randomBytes, timingSafeEqual } from "node:crypto";
 import { users, refreshTokens, tenants } from "@aivio/db";
 import { eq, and } from "@aivio/db";
+
+type LoginInput =
+  | { email: string; password: string }
+  | { compositeId: string; password: string };
 
 export class AuthService {
   constructor(private db: any) {}
@@ -58,20 +62,46 @@ export class AuthService {
     return { tenantId, userId };
   }
 
-  async login(email: string, password: string, tenantId: string) {
-    const user = await this.db
-      .select()
-      .from(users)
-      .where(and(eq(users.email, email), eq(users.tenantId, tenantId)))
-      .limit(1);
+  async login(input: LoginInput) {
+    let foundUser: (typeof users.$inferSelect) | undefined;
 
-    if (!user.length) {
+    if ("compositeId" in input) {
+      const [tenantPart, employeePart] = input.compositeId.split(":");
+      const tenantNumber = Number(tenantPart);
+      const employeeNumber = Number(employeePart);
+
+      const [tenant] = await this.db
+        .select({ id: tenants.id })
+        .from(tenants)
+        .where(eq(tenants.tenantNumber, tenantNumber))
+        .limit(1);
+
+      if (!tenant) {
+        throw new Error("Invalid credentials");
+      }
+
+      const [user] = await this.db
+        .select()
+        .from(users)
+        .where(and(eq(users.tenantId, tenant.id), eq(users.employeeNumber, employeeNumber)))
+        .limit(1);
+
+      foundUser = user;
+    } else {
+      const [user] = await this.db
+        .select()
+        .from(users)
+        .where(eq(users.email, input.email))
+        .limit(1);
+
+      foundUser = user;
+    }
+
+    if (!foundUser) {
       throw new Error("Invalid credentials");
     }
 
-    const [foundUser] = user;
-
-    if (!this.verifyPassword(password, foundUser.passwordHash)) {
+    if (!this.verifyPassword(input.password, foundUser.passwordHash)) {
       throw new Error("Invalid credentials");
     }
 
@@ -110,7 +140,11 @@ export class AuthService {
       throw new Error("Refresh token expired");
     }
 
-    const [user] = await this.db.select().from(users).where(eq(users.id, tokenRecord.userId)).limit(1);
+    const [user] = await this.db
+      .select()
+      .from(users)
+      .where(eq(users.id, tokenRecord.userId))
+      .limit(1);
 
     if (!user || !user.active) {
       throw new Error("User not found or inactive");
@@ -132,9 +166,7 @@ export class AuthService {
   }
 
   async logout(refreshTokenValue: string) {
-    await this.db
-      .delete(refreshTokens)
-      .where(eq(refreshTokens.token, refreshTokenValue));
+    await this.db.delete(refreshTokens).where(eq(refreshTokens.token, refreshTokenValue));
   }
 
   async inviteStaff(tenantId: string, email: string, role: string, firstName: string, lastName: string) {

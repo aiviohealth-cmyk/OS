@@ -9,9 +9,17 @@ import {
   createTenantDb,
   voiceTranscriptions,
   docEntries,
+  users,
   eq,
   and,
+  sql,
 } from "@aivio/db";
+import { db } from "@aivio/db";
+import { EventsService } from "../../events/service.js";
+import { EventTypes } from "../../events/types.js";
+import { CAMPAIGN_ID } from "../../../email/voice-documentation-sequence.config.js";
+
+const eventsService = new EventsService();
 import { SttClient } from "./stt-client.js";
 import { NlpProcessor } from "./nlp-processor.js";
 import { ComplianceValidator } from "./compliance.js";
@@ -44,16 +52,9 @@ export class VoiceProcessor {
     this.compliance = new ComplianceValidator();
   }
 
-  async process(
-    tenantId: TenantId,
-    req: VoiceDocumentRequest
-  ): Promise<VoiceDocumentResult> {
+  async process(tenantId: TenantId, req: VoiceDocumentRequest): Promise<VoiceDocumentResult> {
     // Step 1: STT — transcript from audio (in-memory, audio never stored)
-    const sttResult = await this.stt.transcribe(
-      req.audio,
-      req.format,
-      req.context.locale
-    );
+    const sttResult = await this.stt.transcribe(req.audio, req.format, req.context.locale);
 
     // Step 2: Claude NLP — transcript → structured doc fields
     const structured = await this.nlp.extractStructuredDoc(sttResult.text);
@@ -116,10 +117,7 @@ export class VoiceProcessor {
     const db = await createTenantDb(tenantId);
 
     const entry = await db.query.docEntries.findFirst({
-      where: and(
-        eq(docEntries.id, draftId),
-        eq(docEntries.tenantId, tenantId)
-      ),
+      where: and(eq(docEntries.id, draftId), eq(docEntries.tenantId, tenantId)),
     });
 
     if (!entry) return null;
@@ -143,10 +141,7 @@ export class VoiceProcessor {
     const db = await createTenantDb(tenantId);
 
     const existing = await db.query.docEntries.findFirst({
-      where: and(
-        eq(docEntries.id, draftId),
-        eq(docEntries.tenantId, tenantId)
-      ),
+      where: and(eq(docEntries.id, draftId), eq(docEntries.tenantId, tenantId)),
     });
 
     if (!existing) throw new Error("Draft not found");
@@ -156,7 +151,7 @@ export class VoiceProcessor {
 
     const currentContent = existing.content as Record<string, unknown>;
     const mergedStructured = overrides
-      ? { ...(currentContent["structured"] as object ?? {}), ...overrides }
+      ? { ...((currentContent["structured"] as object) ?? {}), ...overrides }
       : currentContent["structured"];
 
     const [confirmed] = await db
@@ -171,11 +166,62 @@ export class VoiceProcessor {
         },
         updatedAt: new Date(),
       } as any)
-      .where(
-        and(eq(docEntries.id, draftId), eq(docEntries.tenantId, tenantId))
-      )
+      .where(and(eq(docEntries.id, draftId), eq(docEntries.tenantId, tenantId)))
       .returning();
 
+    // Fire voice_documentation_activated on first-ever confirmed voice doc for this user.
+    this.maybeFireActivationEvent(confirmedBy, tenantId, currentContent).catch(() => {});
+
     return confirmed;
+  }
+
+  private async maybeFireActivationEvent(
+    userId: string,
+    tenantId: TenantId,
+    content: Record<string, unknown>
+  ): Promise<void> {
+    // Count previously confirmed voice docs for this user (exclude the one just confirmed)
+    const [countRow] = await db
+      .select({ count: sql<number>`COUNT(*)` })
+      .from(docEntries)
+      .where(
+        and(
+          eq(docEntries.tenantId, tenantId),
+          eq(docEntries.createdBy, userId),
+          eq(docEntries.status, "FINAL"),
+          sql`content->>'source' = 'voice'`
+        )
+      );
+
+    // Only fire if this is (now) exactly the first confirmed voice doc
+    if (Number(countRow?.count ?? 0) !== 1) return;
+
+    // Resolve user signup date for time_since_signup_days
+    const [user] = await db
+      .select({ createdAt: users.createdAt })
+      .from(users)
+      .where(eq(users.id, userId))
+      .limit(1);
+
+    const now = new Date();
+    const signupDays = user?.createdAt
+      ? Math.floor((now.getTime() - user.createdAt.getTime()) / 86400000)
+      : null;
+
+    const transcript: string = (content["transcript"] as string | undefined) ?? "";
+    const wordCount = transcript.split(/\s+/).filter(Boolean).length;
+
+    await eventsService.track({
+      eventType: EventTypes.VOICE_DOCUMENTATION_ACTIVATED,
+      userId,
+      source: "server",
+      properties: {
+        time_since_signup_days: signupDays,
+        first_voice_doc_type: "visit_note",
+        words_transcribed: wordCount,
+        success: true,
+        campaign_id: CAMPAIGN_ID,
+      },
+    });
   }
 }

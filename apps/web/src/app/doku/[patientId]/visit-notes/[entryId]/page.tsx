@@ -1,5 +1,3 @@
-'use client'
-
 "use client";
 
 import { useParams, useRouter } from "next/navigation";
@@ -65,6 +63,7 @@ export default function VisitNotePage() {
         <div className="mb-6 flex justify-between items-center">
           <h1 className="text-2xl font-bold text-gray-900">Quick Visit Note</h1>
           <button
+            type="button"
             onClick={() => router.back()}
             className="text-gray-500 hover:text-gray-700"
           >
@@ -80,25 +79,25 @@ export default function VisitNotePage() {
 
         <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
           <div className="mb-6">
-            <label className="block text-sm font-medium text-gray-700 mb-2">
+            <label htmlFor="observations" className="block text-sm font-medium text-gray-700 mb-2">
               Beobachtungen / Findings
             </label>
             <textarea
+              id="observations"
               ref={observationsRef}
               value={formData.observations}
-              onChange={(e) =>
-                setFormData({ ...formData, observations: e.target.value })
-              }
+              onChange={(e) => setFormData({ ...formData, observations: e.target.value })}
               placeholder="Was haben Sie beobachtet? Wie geht es dem Patienten?"
               className="w-full h-32 p-4 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none text-base"
             />
           </div>
 
           <div className="mb-6">
-            <label className="block text-sm font-medium text-gray-700 mb-2">
+            <label htmlFor="actions" className="block text-sm font-medium text-gray-700 mb-2">
               Maßnahmen / Actions
             </label>
             <textarea
+              id="actions"
               value={formData.actions}
               onChange={(e) => setFormData({ ...formData, actions: e.target.value })}
               placeholder="Welche Maßnahmen wurden durchgeführt?"
@@ -107,21 +106,21 @@ export default function VisitNotePage() {
           </div>
 
           <div className="mb-8">
-            <label className="block text-sm font-medium text-gray-700 mb-2">
+            <label htmlFor="next-review" className="block text-sm font-medium text-gray-700 mb-2">
               Nächste Kontrolle (Optional)
             </label>
             <input
+              id="next-review"
               type="datetime-local"
               value={formData.nextReview}
-              onChange={(e) =>
-                setFormData({ ...formData, nextReview: e.target.value })
-              }
+              onChange={(e) => setFormData({ ...formData, nextReview: e.target.value })}
               className="w-full p-4 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-base"
             />
           </div>
 
           <div className="flex gap-4">
             <button
+              type="button"
               onClick={() => handleSave("DRAFT")}
               disabled={saving}
               className="flex-1 px-6 py-3 bg-gray-200 text-gray-900 rounded-lg font-semibold hover:bg-gray-300 disabled:opacity-50 transition-colors"
@@ -129,6 +128,7 @@ export default function VisitNotePage() {
               {saving ? "Saving..." : "Save Draft"}
             </button>
             <button
+              type="button"
               onClick={() => handleSave("FINAL")}
               disabled={saving || !formData.observations.trim()}
               className="flex-1 px-6 py-3 bg-blue-600 text-white rounded-lg font-semibold hover:bg-blue-700 disabled:opacity-50 transition-colors"

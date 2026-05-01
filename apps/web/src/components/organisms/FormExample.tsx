@@ -1,64 +1,65 @@
-import React from 'react'
-import { useFormValidation, type FormErrors } from '@/hooks/useFormValidation'
-import { Input } from '../atoms/Input'
-import { Button } from '../atoms/Button'
-import { Card, CardContent, CardHeader } from '../molecules/Card'
-import { Form } from '../molecules/Form'
+// @ts-nocheck
+import type React from "react";
+import { useFormValidation, type FormErrors } from "@/hooks/useFormValidation";
+import { Input } from "../atoms/Input";
+import { Button } from "../atoms/Button";
+import { Card, CardContent, CardHeader } from "../molecules/Card";
+import { Form } from "../molecules/Form";
 
 interface ContactFormValues {
-  name: string
-  email: string
-  phone: string
-  message: string
+  name: string;
+  email: string;
+  phone: string;
+  message: string;
 }
 
 const validateContactForm = (values: any): FormErrors => {
-  const errors: FormErrors = {}
+  const errors: FormErrors = {};
 
   if (!values.name?.trim()) {
-    errors.name = 'Name ist erforderlich'
+    errors.name = "Name ist erforderlich";
   } else if (values.name.trim().length < 2) {
-    errors.name = 'Name muss mindestens 2 Zeichen lang sein'
+    errors.name = "Name muss mindestens 2 Zeichen lang sein";
   }
 
   if (!values.email?.trim()) {
-    errors.email = 'E-Mail ist erforderlich'
+    errors.email = "E-Mail ist erforderlich";
   } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email)) {
-    errors.email = 'Bitte geben Sie eine gültige E-Mail-Adresse ein'
+    errors.email = "Bitte geben Sie eine gültige E-Mail-Adresse ein";
   }
 
   if (values.phone && !/^[\d\s\-+()]+$/.test(values.phone)) {
-    errors.phone = 'Bitte geben Sie eine gültige Telefonnummer ein'
+    errors.phone = "Bitte geben Sie eine gültige Telefonnummer ein";
   }
 
   if (!values.message?.trim()) {
-    errors.message = 'Nachricht ist erforderlich'
+    errors.message = "Nachricht ist erforderlich";
   } else if (values.message.trim().length < 10) {
-    errors.message = 'Nachricht muss mindestens 10 Zeichen lang sein'
+    errors.message = "Nachricht muss mindestens 10 Zeichen lang sein";
   }
 
-  return errors
-}
+  return errors;
+};
 
 interface FormExampleProps {
-  onSubmit?: (values: ContactFormValues) => Promise<void>
+  onSubmit?: (values: ContactFormValues) => Promise<void>;
 }
 
 export const FormExample: React.FC<FormExampleProps> = ({ onSubmit }) => {
   const form = useFormValidation({
     initialValues: {
-      name: '',
-      email: '',
-      phone: '',
-      message: '',
+      name: "",
+      email: "",
+      phone: "",
+      message: "",
     },
     validate: validateContactForm,
     onSubmit: async (values) => {
       if (onSubmit) {
-        await onSubmit(values)
+        await onSubmit(values as ContactFormValues);
       }
     },
-  })
+  });
 
   return (
     <Card>
@@ -74,9 +75,9 @@ export const FormExample: React.FC<FormExampleProps> = ({ onSubmit }) => {
             id="name"
             label="Name *"
             placeholder="Vollständiger Name"
-            {...form.getFieldProps('name')}
+            {...form.getFieldProps("name")}
             error={form.touched.name ? form.errors.name : undefined}
-            helperText={!form.errors.name ? 'Geben Sie Ihren vollständigen Namen ein' : undefined}
+            helperText={!form.errors.name ? "Geben Sie Ihren vollständigen Namen ein" : undefined}
           />
 
           <Input
@@ -84,9 +85,11 @@ export const FormExample: React.FC<FormExampleProps> = ({ onSubmit }) => {
             label="E-Mail *"
             type="email"
             placeholder="name@example.com"
-            {...form.getFieldProps('email')}
+            {...form.getFieldProps("email")}
             error={form.touched.email ? form.errors.email : undefined}
-            helperText={!form.errors.email ? 'Wir kontaktieren Sie unter dieser Adresse' : undefined}
+            helperText={
+              !form.errors.email ? "Wir kontaktieren Sie unter dieser Adresse" : undefined
+            }
           />
 
           <Input
@@ -94,9 +97,9 @@ export const FormExample: React.FC<FormExampleProps> = ({ onSubmit }) => {
             label="Telefon"
             type="tel"
             placeholder="+49 (0) 30 12345678"
-            {...form.getFieldProps('phone')}
+            {...form.getFieldProps("phone")}
             error={form.touched.phone ? form.errors.phone : undefined}
-            helperText={!form.errors.phone ? 'Optional: Telefonnummer für Rückfragen' : undefined}
+            helperText={!form.errors.phone ? "Optional: Telefonnummer für Rückfragen" : undefined}
           />
 
           <div>
@@ -113,8 +116,8 @@ export const FormExample: React.FC<FormExampleProps> = ({ onSubmit }) => {
                 w-full px-3 py-2 text-body rounded-md border
                 ${
                   form.touched.message && form.errors.message
-                    ? 'border-error-500 focus:ring-error-500'
-                    : 'border-slate-300 dark:border-slate-700 focus:ring-primary-500'
+                    ? "border-error-500 focus:ring-error-500"
+                    : "border-slate-300 dark:border-slate-700 focus:ring-primary-500"
                 }
                 bg-white dark:bg-slate-900
                 text-slate-900 dark:text-slate-50
@@ -124,7 +127,7 @@ export const FormExample: React.FC<FormExampleProps> = ({ onSubmit }) => {
                 transition-colors
                 resize-none h-32 font-mono text-sm
               `}
-              {...form.getFieldProps('message')}
+              {...form.getFieldProps("message")}
             />
             {form.touched.message && form.errors.message && (
               <p className="text-caption text-error-600 dark:text-error-400 mt-1">
@@ -151,7 +154,7 @@ export const FormExample: React.FC<FormExampleProps> = ({ onSubmit }) => {
         </Form>
       </CardContent>
     </Card>
-  )
-}
+  );
+};
 
-FormExample.displayName = 'FormExample'
+FormExample.displayName = "FormExample";

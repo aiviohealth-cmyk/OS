@@ -1,39 +1,40 @@
-'use client'
+"use client";
 
-import React, { useState } from 'react'
-import { useRouter } from 'next/navigation'
-import { Card, CardContent, CardHeader } from '@/components/molecules/Card'
-import { Button } from '@/components/atoms/Button'
-import { Input } from '@/components/atoms/Input'
-import { generateContract } from '@/lib/api/kv'
-import type { CreateContractInput } from '@/lib/api/kv'
+import type React from "react";
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { Card, CardContent, CardHeader } from "@/components/molecules/Card";
+import { Button } from "@/components/atoms/Button";
+import { Input } from "@/components/atoms/Input";
+import { generateContract } from "@/lib/api/kv";
+import type { CreateContractInput } from "@/lib/api/kv";
 
 interface PflegevertragFormProps {
-  estimateId: string
-  estimateNumber: string
+  estimateId: string;
+  estimateNumber: string;
 }
 
 export const PflegevertragForm: React.FC<PflegevertragFormProps> = ({
   estimateId,
   estimateNumber,
 }) => {
-  const router = useRouter()
-  const [validFrom, setValidFrom] = useState('')
-  const [validTo, setValidTo] = useState('')
-  const [careGoals, setCareGoals] = useState('')
-  const [specialRequirements, setSpecialRequirements] = useState('')
-  const [paymentTerms, setPaymentTerms] = useState('')
-  const [submitting, setSubmitting] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+  const router = useRouter();
+  const [validFrom, setValidFrom] = useState("");
+  const [validTo, setValidTo] = useState("");
+  const [careGoals, setCareGoals] = useState("");
+  const [specialRequirements, setSpecialRequirements] = useState("");
+  const [paymentTerms, setPaymentTerms] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
+    e.preventDefault();
     if (!validFrom) {
-      setError('Bitte Vertragsbeginn angeben.')
-      return
+      setError("Bitte Vertragsbeginn angeben.");
+      return;
     }
-    setSubmitting(true)
-    setError(null)
+    setSubmitting(true);
+    setError(null);
     try {
       const payload: CreateContractInput = {
         validFrom,
@@ -41,20 +42,21 @@ export const PflegevertragForm: React.FC<PflegevertragFormProps> = ({
         careGoals: careGoals.trim() || undefined,
         specialRequirements: specialRequirements.trim() || undefined,
         paymentTerms: paymentTerms.trim() || undefined,
-      }
-      const contract = await generateContract(estimateId, payload)
-      router.push(`/vertraege/${contract.id}`)
+      };
+      const contract = await generateContract(estimateId, payload);
+      router.push(`/vertraege/${contract.id}`);
     } catch {
-      setError('Pflegevertrag konnte nicht erstellt werden.')
-      setSubmitting(false)
+      setError("Pflegevertrag konnte nicht erstellt werden.");
+      setSubmitting(false);
     }
-  }
+  };
 
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-slate-900 pb-20">
       <div className="sticky top-0 bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 px-4 py-3 z-10">
         <div className="flex items-center gap-3">
           <button
+            type="button"
             onClick={() => router.back()}
             className="min-w-[44px] min-h-[44px] flex items-center justify-center text-slate-600 dark:text-slate-400"
             aria-label="Zurück"
@@ -147,18 +149,12 @@ export const PflegevertragForm: React.FC<PflegevertragFormProps> = ({
           </CardContent>
         </Card>
 
-        <Button
-          type="submit"
-          variant="primary"
-          size="lg"
-          className="w-full"
-          disabled={submitting}
-        >
-          {submitting ? 'Wird erstellt…' : 'Pflegevertrag erstellen'}
+        <Button type="submit" variant="primary" size="lg" className="w-full" disabled={submitting}>
+          {submitting ? "Wird erstellt…" : "Pflegevertrag erstellen"}
         </Button>
       </form>
     </div>
-  )
-}
+  );
+};
 
-PflegevertragForm.displayName = 'PflegevertragForm'
+PflegevertragForm.displayName = "PflegevertragForm";

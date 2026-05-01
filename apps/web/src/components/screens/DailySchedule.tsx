@@ -1,23 +1,20 @@
-'use client'
+"use client";
 
-import React, { useState } from 'react'
-import { useSchedule } from '@/hooks/useSchedule'
-import { TourCard } from '../organisms/TourCard'
-import { Badge } from '../atoms/Badge'
-import { useOfflineSync } from '@/hooks/useOfflineSync'
-import { SyncErrorModal } from '../organisms/SyncErrorModal'
+import React, { useState } from "react";
+import { useSchedule } from "@/hooks/useSchedule";
+import { TourCard } from "../organisms/TourCard";
+import { Badge } from "../atoms/Badge";
+import { useOfflineSync } from "@/hooks/useOfflineSync";
+import { SyncErrorModal } from "../organisms/SyncErrorModal";
 
-class ErrorBoundary extends React.Component<
-  { children: React.ReactNode },
-  { hasError: boolean }
-> {
+class ErrorBoundary extends React.Component<{ children: React.ReactNode }, { hasError: boolean }> {
   constructor(props: { children: React.ReactNode }) {
-    super(props)
-    this.state = { hasError: false }
+    super(props);
+    this.state = { hasError: false };
   }
 
   static getDerivedStateFromError() {
-    return { hasError: true }
+    return { hasError: true };
   }
 
   render() {
@@ -33,44 +30,44 @@ class ErrorBoundary extends React.Component<
             </p>
           </div>
         </div>
-      )
+      );
     }
 
-    return this.props.children
+    return this.props.children;
   }
 }
 
 const DailySchedule: React.FC = () => {
-  const schedule = useSchedule()
-  const offlineSync = useOfflineSync()
-  const [expandedTaskId, setExpandedTaskId] = useState<string | null>(null)
-  const [showSyncErrorModal, setShowSyncErrorModal] = useState(false)
-  const [isRetrySyncing, setIsRetrySyncing] = useState(false)
+  const schedule = useSchedule();
+  const offlineSync = useOfflineSync();
+  const [expandedTaskId, setExpandedTaskId] = useState<string | null>(null);
+  const [showSyncErrorModal, setShowSyncErrorModal] = useState(false);
+  const [isRetrySyncing, setIsRetrySyncing] = useState(false);
 
-  const todaysTasks = schedule.getTodaysTasks()
-  const completedCount = todaysTasks.filter((t) => t.status === 'completed').length
-  const totalTime = todaysTasks.reduce((sum, t) => sum + t.duration, 0)
+  const todaysTasks = schedule.getTodaysTasks();
+  const completedCount = todaysTasks.filter((t) => t.status === "completed").length;
+  const totalTime = todaysTasks.reduce((sum, t) => sum + t.duration, 0);
 
   const handleStartTour = (taskId: string) => {
-    schedule.updateTaskStatus(taskId, 'in-progress')
-    setExpandedTaskId(taskId)
-  }
+    schedule.updateTaskStatus(taskId, "in-progress");
+    setExpandedTaskId(taskId);
+  };
 
   const handleRetrySyncClick = async () => {
-    setIsRetrySyncing(true)
+    setIsRetrySyncing(true);
     try {
-      await offlineSync.sync()
-      setShowSyncErrorModal(false)
+      await offlineSync.sync();
+      setShowSyncErrorModal(false);
     } finally {
-      setIsRetrySyncing(false)
+      setIsRetrySyncing(false);
     }
-  }
+  };
 
   React.useEffect(() => {
     if (offlineSync.error && !showSyncErrorModal) {
-      setShowSyncErrorModal(true)
+      setShowSyncErrorModal(true);
     }
-  }, [offlineSync.error, showSyncErrorModal])
+  }, [offlineSync.error, showSyncErrorModal]);
 
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-slate-900 pb-20">
@@ -78,14 +75,12 @@ const DailySchedule: React.FC = () => {
       <div className="sticky top-0 bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 px-4 py-4 z-10">
         <div className="space-y-3">
           <div>
-            <h1 className="text-h1 font-bold text-primary-600 dark:text-primary-400">
-              Tagesplan
-            </h1>
+            <h1 className="text-h1 font-bold text-primary-600 dark:text-primary-400">Tagesplan</h1>
             <p className="text-caption text-slate-600 dark:text-slate-400 mt-1">
-              {new Date().toLocaleDateString('de-DE', {
-                weekday: 'long',
-                day: 'numeric',
-                month: 'long',
+              {new Date().toLocaleDateString("de-DE", {
+                weekday: "long",
+                day: "numeric",
+                month: "long",
               })}
             </p>
           </div>
@@ -96,31 +91,23 @@ const DailySchedule: React.FC = () => {
               <Badge variant="info">
                 {completedCount}/{todaysTasks.length} erledigt
               </Badge>
-              <Badge variant="default">
-                {totalTime} min Gesamtzeit
-              </Badge>
+              <Badge variant="default">{totalTime} min Gesamtzeit</Badge>
             </div>
 
             {/* Offline/Online Status */}
             <div className="flex items-center gap-2">
               <div
                 className={`w-2 h-2 rounded-full ${
-                  offlineSync.isOnline ? 'bg-success-500' : 'bg-error-500'
+                  offlineSync.isOnline ? "bg-success-500" : "bg-error-500"
                 }`}
               />
               <span className="text-caption font-medium">
-                {offlineSync.isOnline ? 'Online' : 'Offline'}
+                {offlineSync.isOnline ? "Online" : "Offline"}
               </span>
               {offlineSync.queuedItems > 0 && (
-                <Badge variant="warning">
-                  {offlineSync.queuedItems} ausstehend
-                </Badge>
+                <Badge variant="warning">{offlineSync.queuedItems} ausstehend</Badge>
               )}
-              {offlineSync.error && (
-                <Badge variant="error">
-                  ⚠ Fehler
-                </Badge>
-              )}
+              {offlineSync.error && <Badge variant="error">⚠ Fehler</Badge>}
             </div>
           </div>
         </div>
@@ -145,7 +132,7 @@ const DailySchedule: React.FC = () => {
               />
 
               {/* Expanded Task Details */}
-              {expandedTaskId === task.id && task.status === 'in-progress' && (
+              {expandedTaskId === task.id && task.status === "in-progress" && (
                 <div className="mt-3 p-4 bg-primary-50 dark:bg-primary-950 rounded-md border border-primary-200 dark:border-primary-800">
                   <p className="text-body font-medium text-primary-900 dark:text-primary-100">
                     ⏱ Tour läuft...
@@ -163,6 +150,7 @@ const DailySchedule: React.FC = () => {
       {/* Floating Action Button Placeholder */}
       <div className="fixed bottom-6 right-6">
         <button
+          type="button"
           className="
             w-14 h-14 rounded-full bg-primary-500 hover:bg-primary-600
             text-white shadow-lg flex items-center justify-center
@@ -184,22 +172,22 @@ const DailySchedule: React.FC = () => {
           itemCount={offlineSync.error.itemCount}
           onRetry={handleRetrySyncClick}
           onCancel={() => {
-            setShowSyncErrorModal(false)
-            offlineSync.clearError()
+            setShowSyncErrorModal(false);
+            offlineSync.clearError();
           }}
           isRetrying={isRetrySyncing}
         />
       )}
     </div>
-  )
-}
+  );
+};
 
-DailySchedule.displayName = 'DailySchedule'
+DailySchedule.displayName = "DailySchedule";
 
 const DailyScheduleWithErrorBoundary: React.FC = () => (
   <ErrorBoundary>
     <DailySchedule />
   </ErrorBoundary>
-)
+);
 
-export { DailyScheduleWithErrorBoundary as DailySchedule }
+export { DailyScheduleWithErrorBoundary as DailySchedule };

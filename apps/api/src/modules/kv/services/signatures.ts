@@ -1,6 +1,6 @@
 // @ts-nocheck
 import { db } from "@aivio/db";
-import { documentSignatures, DocumentSignature, NewDocumentSignature } from "@aivio/db";
+import { documentSignatures, type DocumentSignature, NewDocumentSignature } from "@aivio/db";
 import { eq, and } from "@aivio/db";
 
 type CreateInput = {
@@ -36,10 +36,7 @@ export class SignaturesService {
     return sig;
   }
 
-  async listForDocument(
-    documentType: string,
-    documentId: string
-  ): Promise<DocumentSignature[]> {
+  async listForDocument(documentType: string, documentId: string): Promise<DocumentSignature[]> {
     return db
       .select()
       .from(documentSignatures)

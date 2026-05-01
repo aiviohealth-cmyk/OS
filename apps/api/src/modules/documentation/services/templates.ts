@@ -1,9 +1,4 @@
-import {
-  type TenantId,
-  createTenantDb,
-  docTemplates,
-  eq,
-} from "@aivio/db";
+import { type TenantId, createTenantDb, docTemplates, eq } from "@aivio/db";
 
 export class DocTemplatesService {
   private tenantId: TenantId;
@@ -17,10 +12,7 @@ export class DocTemplatesService {
 
     return db.query.docTemplates.findMany({
       where: (template, { or, eq: eq2 }) =>
-        or(
-          eq2(template.tenantId, this.tenantId),
-          eq2(template.isSystem, true)
-        ),
+        or(eq2(template.tenantId, this.tenantId), eq2(template.isSystem, true)),
     });
   }
 
@@ -31,10 +23,7 @@ export class DocTemplatesService {
       where: (template, { and, or, eq: eq2 }) =>
         and(
           eq2(template.docType, docType as any),
-          or(
-            eq2(template.tenantId, this.tenantId),
-            eq2(template.isSystem, true)
-          )
+          or(eq2(template.tenantId, this.tenantId), eq2(template.isSystem, true))
         ),
     });
   }

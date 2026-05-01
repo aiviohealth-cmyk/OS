@@ -1,51 +1,52 @@
-'use client'
+"use client";
 
-import React, { useState, useEffect, useCallback } from 'react'
-import { useRouter } from 'next/navigation'
-import { Card, CardContent, CardHeader } from '@/components/molecules/Card'
-import { Input } from '@/components/atoms/Input'
-import { Button } from '@/components/atoms/Button'
-import { LnStatusBadge } from './LnStatusBadge'
-import { listServiceRecords } from '@/lib/api/kv'
-import type { Leistungsnachweis, LeistungsnachweisStatus } from '@/lib/api/kv'
+import type React from "react";
+import { useState, useEffect, useCallback } from "react";
+import { useRouter } from "next/navigation";
+import { Card, CardContent, CardHeader } from "@/components/molecules/Card";
+import { Input } from "@/components/atoms/Input";
+import { Button } from "@/components/atoms/Button";
+import { LnStatusBadge } from "./LnStatusBadge";
+import { listServiceRecords } from "@/lib/api/kv";
+import type { Leistungsnachweis, LeistungsnachweisStatus } from "@/lib/api/kv";
 
-const STATUS_FILTERS: Array<{ value: LeistungsnachweisStatus | 'all'; label: string }> = [
-  { value: 'all', label: 'Alle' },
-  { value: 'draft', label: 'Entwurf' },
-  { value: 'signed', label: 'Unterzeichnet' },
-  { value: 'submitted', label: 'Eingereicht' },
-  { value: 'billed', label: 'Abgerechnet' },
-]
+const STATUS_FILTERS: Array<{ value: LeistungsnachweisStatus | "all"; label: string }> = [
+  { value: "all", label: "Alle" },
+  { value: "draft", label: "Entwurf" },
+  { value: "signed", label: "Unterzeichnet" },
+  { value: "submitted", label: "Eingereicht" },
+  { value: "billed", label: "Abgerechnet" },
+];
 
 export const LeistungsnachweisList: React.FC = () => {
-  const router = useRouter()
-  const [records, setRecords] = useState<Leistungsnachweis[]>([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
-  const [dateFrom, setDateFrom] = useState('')
-  const [dateTo, setDateTo] = useState('')
-  const [statusFilter, setStatusFilter] = useState<LeistungsnachweisStatus | 'all'>('all')
+  const router = useRouter();
+  const [records, setRecords] = useState<Leistungsnachweis[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [dateFrom, setDateFrom] = useState("");
+  const [dateTo, setDateTo] = useState("");
+  const [statusFilter, setStatusFilter] = useState<LeistungsnachweisStatus | "all">("all");
 
   const load = useCallback(async () => {
-    setLoading(true)
-    setError(null)
+    setLoading(true);
+    setError(null);
     try {
       const data = await listServiceRecords({
-        status: statusFilter !== 'all' ? statusFilter : undefined,
+        status: statusFilter !== "all" ? statusFilter : undefined,
         dateFrom: dateFrom || undefined,
         dateTo: dateTo || undefined,
-      })
-      setRecords(data)
+      });
+      setRecords(data);
     } catch {
-      setError('Leistungsnachweise konnten nicht geladen werden.')
+      setError("Leistungsnachweise konnten nicht geladen werden.");
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
-  }, [statusFilter, dateFrom, dateTo])
+  }, [statusFilter, dateFrom, dateTo]);
 
   useEffect(() => {
-    load()
-  }, [load])
+    load();
+  }, [load]);
 
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-slate-900 pb-20">
@@ -78,12 +79,13 @@ export const LeistungsnachweisList: React.FC = () => {
         <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-hide">
           {STATUS_FILTERS.map((f) => (
             <button
+              type="button"
               key={f.value}
-              onClick={() => setStatusFilter(f.value as LeistungsnachweisStatus | 'all')}
+              onClick={() => setStatusFilter(f.value as LeistungsnachweisStatus | "all")}
               className={`shrink-0 px-3 py-1.5 text-xs font-medium rounded-full transition-colors ${
                 statusFilter === f.value
-                  ? 'bg-primary-600 text-white'
-                  : 'bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-300'
+                  ? "bg-primary-600 text-white"
+                  : "bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-300"
               }`}
             >
               {f.label}
@@ -93,9 +95,7 @@ export const LeistungsnachweisList: React.FC = () => {
       </div>
 
       <div className="px-4 py-4 space-y-3">
-        <p className="text-caption text-slate-500 dark:text-slate-400">
-          {records.length} Einträge
-        </p>
+        <p className="text-caption text-slate-500 dark:text-slate-400">{records.length} Einträge</p>
 
         {loading ? (
           <div className="text-center py-12 text-body text-slate-500 dark:text-slate-400">
@@ -124,7 +124,7 @@ export const LeistungsnachweisList: React.FC = () => {
               <CardHeader className="pb-1">
                 <div className="flex items-start justify-between gap-2">
                   <p className="text-sm font-semibold text-slate-900 dark:text-slate-50">
-                    {new Date(rec.serviceDate).toLocaleDateString('de-DE')}
+                    {new Date(rec.serviceDate).toLocaleDateString("de-DE")}
                   </p>
                   <LnStatusBadge status={rec.status} size="sm" />
                 </div>
@@ -135,7 +135,7 @@ export const LeistungsnachweisList: React.FC = () => {
                 </p>
                 {rec.signedAt && (
                   <p className="text-xs text-success-600 dark:text-success-400 mt-0.5">
-                    Unterzeichnet {new Date(rec.signedAt).toLocaleDateString('de-DE')}
+                    Unterzeichnet {new Date(rec.signedAt).toLocaleDateString("de-DE")}
                   </p>
                 )}
               </CardContent>
@@ -144,7 +144,7 @@ export const LeistungsnachweisList: React.FC = () => {
         )}
       </div>
     </div>
-  )
-}
+  );
+};
 
-LeistungsnachweisList.displayName = 'LeistungsnachweisList'
+LeistungsnachweisList.displayName = "LeistungsnachweisList";

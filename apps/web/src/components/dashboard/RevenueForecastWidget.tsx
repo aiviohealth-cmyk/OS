@@ -65,7 +65,9 @@ export function RevenueForecastWidget() {
           </div>
           <div
             className={`text-xs font-medium mt-0.5 flex items-center gap-0.5 ${
-              istDiff.positive ? "text-green-600 dark:text-green-400" : "text-red-500 dark:text-red-400"
+              istDiff.positive
+                ? "text-green-600 dark:text-green-400"
+                : "text-red-500 dark:text-red-400"
             }`}
           >
             <span>{istDiff.positive ? "↑" : "↓"}</span>
@@ -81,7 +83,9 @@ export function RevenueForecastWidget() {
           </div>
           <div
             className={`text-xs font-medium mt-0.5 flex items-center gap-0.5 ${
-              forecastDiff.positive ? "text-green-600 dark:text-green-400" : "text-red-500 dark:text-red-400"
+              forecastDiff.positive
+                ? "text-green-600 dark:text-green-400"
+                : "text-red-500 dark:text-red-400"
             }`}
           >
             <span>{forecastDiff.positive ? "↑" : "↓"}</span>

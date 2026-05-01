@@ -119,12 +119,12 @@ ALTER TABLE "wound_documentation" ENABLE ROW LEVEL SECURITY;
 --> statement-breakpoint
 
 CREATE POLICY "tenant_isolation" ON "vital_signs"
-  USING (tenant_id = current_setting('app.tenant_id')::uuid);
+  USING (tenant_id = current_setting('app.tenant_id'));
 --> statement-breakpoint
 
 CREATE POLICY "tenant_isolation" ON "expert_assessments"
-  USING (tenant_id = current_setting('app.tenant_id')::uuid);
+  USING (tenant_id = current_setting('app.tenant_id'));
 --> statement-breakpoint
 
 CREATE POLICY "tenant_isolation" ON "wound_documentation"
-  USING (tenant_id = current_setting('app.tenant_id')::uuid);
+  USING (tenant_id = current_setting('app.tenant_id'));

@@ -1,11 +1,11 @@
-import type { Metadata } from 'next'
-import { PatientList } from '@/components/screens/PatientList'
+import type { Metadata } from "next";
+import { PatientList } from "@/components/screens/PatientList";
 
 export const metadata: Metadata = {
-  title: 'Stammdaten - Pflegekraft',
-  description: 'Patientenstammdaten und Verwaltung',
-}
+  title: "Stammdaten - Pflegekraft",
+  description: "Patientenstammdaten und Verwaltung",
+};
 
 export default function PatientsPage() {
-  return <PatientList />
+  return <PatientList />;
 }

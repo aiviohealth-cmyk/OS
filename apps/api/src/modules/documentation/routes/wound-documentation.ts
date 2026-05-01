@@ -49,7 +49,8 @@ export async function registerWoundDocumentationRoutes(fastify: any) {
         return reply.code(400).send({
           error: {
             code: "CREATE_ERROR",
-            message: error instanceof Error ? error.message : "Failed to create wound documentation",
+            message:
+              error instanceof Error ? error.message : "Failed to create wound documentation",
           },
         });
       }
@@ -106,7 +107,8 @@ export async function registerWoundDocumentationRoutes(fastify: any) {
         return reply.code(400).send({
           error: {
             code: "UPDATE_ERROR",
-            message: error instanceof Error ? error.message : "Failed to update wound documentation",
+            message:
+              error instanceof Error ? error.message : "Failed to update wound documentation",
           },
         });
       }
