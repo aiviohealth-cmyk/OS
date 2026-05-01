@@ -1,16 +1,7 @@
-import {
-  pgTable,
-  text,
-  timestamp,
-  doublePrecision,
-  pgEnum,
-} from "drizzle-orm/pg-core";
+import { pgTable, text, timestamp, doublePrecision, pgEnum } from "drizzle-orm/pg-core";
 import { tenants } from "./tenants.js";
 
-export const checkEventTypeEnum = pgEnum("check_event_type", [
-  "check_in",
-  "check_out",
-]);
+export const checkEventTypeEnum = pgEnum("check_event_type", ["check_in", "check_out"]);
 
 // Stores GPS + timestamp evidence for visit check-in/check-out events.
 // visit_id references visits.id (FK added once GRAAAAAA-337 lands).
