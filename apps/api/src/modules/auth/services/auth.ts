@@ -1,9 +1,62 @@
-import { scryptSync, randomBytes } from "crypto";
-import { users, refreshTokens } from "@aivio/db";
+import { scryptSync, randomBytes, timingSafeEqual } from "crypto";
+import { users, refreshTokens, tenants } from "@aivio/db";
 import { eq, and } from "@aivio/db";
 
 export class AuthService {
   constructor(private db: any) {}
+
+  async signup(data: {
+    tenantName: string;
+    tenantSlug: string;
+    bundesland: string;
+    ikNummer?: string;
+    email: string;
+    password: string;
+    firstName: string;
+    lastName: string;
+  }) {
+    const { tenantName, tenantSlug, bundesland, ikNummer, email, password, firstName, lastName } = data;
+
+    const [existingEmail] = await this.db
+      .select({ id: users.id })
+      .from(users)
+      .where(eq(users.email, email))
+      .limit(1);
+    if (existingEmail) throw new Error("Email already registered");
+
+    const [existingSlug] = await this.db
+      .select({ id: tenants.id })
+      .from(tenants)
+      .where(eq(tenants.slug, tenantSlug))
+      .limit(1);
+    if (existingSlug) throw new Error("Tenant slug already taken");
+
+    const passwordHash = this.hashPassword(password);
+
+    const { tenantId, userId } = await this.db.transaction(async (tx: any) => {
+      const [tenant] = await tx
+        .insert(tenants)
+        .values({ name: tenantName, slug: tenantSlug, bundesland, ikNummer: ikNummer ?? null })
+        .returning({ id: tenants.id });
+
+      const [user] = await tx
+        .insert(users)
+        .values({
+          tenantId: tenant.id,
+          email,
+          passwordHash,
+          firstName,
+          lastName,
+          role: "admin",
+          active: true,
+        })
+        .returning({ id: users.id });
+
+      return { tenantId: tenant.id, userId: user.id };
+    });
+
+    return { tenantId, userId };
+  }
 
   async login(email: string, password: string, tenantId: string) {
     const user = await this.db
@@ -108,6 +161,6 @@ export class AuthService {
     const salt = parts[0]!;
     const storedHash = parts[1]!;
     const computed = scryptSync(password, salt, 32).toString("hex");
-    return computed === storedHash;
+    return timingSafeEqual(Buffer.from(computed, "hex"), Buffer.from(storedHash, "hex"));
   }
 }

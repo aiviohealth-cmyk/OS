@@ -1,0 +1,359 @@
+'use client'
+
+import { useState, useId } from 'react'
+import { useRouter } from 'next/navigation'
+import Link from 'next/link'
+
+const BUNDESLAENDER = [
+  { value: 'BW', label: 'Baden-Württemberg' },
+  { value: 'BY', label: 'Bayern' },
+  { value: 'BE', label: 'Berlin' },
+  { value: 'BB', label: 'Brandenburg' },
+  { value: 'HB', label: 'Bremen' },
+  { value: 'HH', label: 'Hamburg' },
+  { value: 'HE', label: 'Hessen' },
+  { value: 'MV', label: 'Mecklenburg-Vorpommern' },
+  { value: 'NI', label: 'Niedersachsen' },
+  { value: 'NW', label: 'Nordrhein-Westfalen' },
+  { value: 'RP', label: 'Rheinland-Pfalz' },
+  { value: 'SL', label: 'Saarland' },
+  { value: 'SN', label: 'Sachsen' },
+  { value: 'ST', label: 'Sachsen-Anhalt' },
+  { value: 'SH', label: 'Schleswig-Holstein' },
+  { value: 'TH', label: 'Thüringen' },
+] as const
+
+function toSlug(name: string): string {
+  return name
+    .toLowerCase()
+    .replace(/ä/g, 'ae')
+    .replace(/ö/g, 'oe')
+    .replace(/ü/g, 'ue')
+    .replace(/ß/g, 'ss')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+}
+
+type FieldErrors = Partial<Record<string, string>>
+
+export default function SignupForm() {
+  const router = useRouter()
+  const uid = useId()
+
+  const [tenantName, setTenantName] = useState('')
+  const [bundesland, setBundesland] = useState('')
+  const [ikNummer, setIkNummer] = useState('')
+  const [tenantSlug, setTenantSlug] = useState('')
+  const [slugEdited, setSlugEdited] = useState(false)
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [firstName, setFirstName] = useState('')
+  const [lastName, setLastName] = useState('')
+
+  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({})
+  const [globalError, setGlobalError] = useState('')
+  const [isLoading, setIsLoading] = useState(false)
+
+  function handleTenantNameChange(value: string) {
+    setTenantName(value)
+    if (!slugEdited) {
+      setTenantSlug(toSlug(value))
+    }
+  }
+
+  function validate(): FieldErrors {
+    const errors: FieldErrors = {}
+    if (!tenantName.trim()) errors.tenantName = 'Pflegedienstname ist erforderlich'
+    if (!bundesland) errors.bundesland = 'Bundesland ist erforderlich'
+    if (!tenantSlug.trim()) errors.tenantSlug = 'Slug ist erforderlich'
+    if (!/^[a-z0-9-]+$/.test(tenantSlug)) errors.tenantSlug = 'Nur Kleinbuchstaben, Zahlen und Bindestriche erlaubt'
+    if (!email.trim()) errors.email = 'E-Mail ist erforderlich'
+    if (!password) errors.password = 'Passwort ist erforderlich'
+    if (password.length > 0 && password.length < 8) errors.password = 'Mindestens 8 Zeichen'
+    if (!firstName.trim()) errors.firstName = 'Vorname ist erforderlich'
+    if (!lastName.trim()) errors.lastName = 'Nachname ist erforderlich'
+    return errors
+  }
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault()
+    setGlobalError('')
+
+    const errors = validate()
+    setFieldErrors(errors)
+    if (Object.keys(errors).length > 0) return
+
+    setIsLoading(true)
+    try {
+      const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3001'
+      const body: Record<string, string> = {
+        tenantName: tenantName.trim(),
+        bundesland,
+        tenantSlug: tenantSlug.trim(),
+        email: email.trim(),
+        password,
+        firstName: firstName.trim(),
+        lastName: lastName.trim(),
+      }
+      if (ikNummer.trim()) body.ikNummer = ikNummer.trim()
+
+      const res = await fetch(`${apiUrl}/api/v1/auth/signup`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      })
+
+      if (res.ok) {
+        router.push('/login')
+        return
+      }
+
+      const data = await res.json().catch(() => ({}))
+
+      if (res.status === 409) {
+        const msg: string = data.error ?? data.message ?? ''
+        if (msg.toLowerCase().includes('slug')) {
+          setFieldErrors({ tenantSlug: 'Dieser Slug ist bereits vergeben' })
+        } else if (msg.toLowerCase().includes('email') || msg.toLowerCase().includes('mail')) {
+          setFieldErrors({ email: 'Diese E-Mail-Adresse ist bereits registriert' })
+        } else {
+          setGlobalError(msg || 'Ein Konflikt ist aufgetreten')
+        }
+        return
+      }
+
+      if (res.status === 422 && data.errors) {
+        const mapped: FieldErrors = {}
+        for (const err of data.errors as Array<{ field?: string; message: string }>) {
+          if (err.field) mapped[err.field] = err.message
+        }
+        setFieldErrors(mapped)
+        return
+      }
+
+      setGlobalError(data.error ?? data.message ?? 'Registrierung fehlgeschlagen')
+    } catch {
+      setGlobalError('Verbindung zum Server fehlgeschlagen')
+    } finally {
+      setIsLoading(false)
+    }
+  }
+
+  const inputClass = (field: string) =>
+    `w-full px-3 py-3 text-sm rounded-lg border bg-white text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:border-transparent transition-colors ${
+      fieldErrors[field]
+        ? 'border-red-400 focus:ring-red-400'
+        : 'border-slate-300 focus:ring-blue-500'
+    }`
+
+  const labelClass = 'block text-sm font-medium text-slate-700 mb-1'
+  const errorClass = 'text-xs text-red-600 mt-1'
+
+  return (
+    <div className="w-full max-w-lg">
+      <div className="text-center mb-8">
+        <h1 className="text-2xl font-bold text-slate-900">Aivio Health</h1>
+        <p className="text-slate-500 text-sm mt-1">Pflegedienst registrieren</p>
+      </div>
+
+      <div className="bg-white rounded-xl border border-slate-200 p-6 sm:p-8">
+        <form onSubmit={handleSubmit} noValidate className="space-y-5">
+
+          {/* Pflegedienstname */}
+          <div>
+            <label htmlFor={`${uid}-tenantName`} className={labelClass}>
+              Pflegedienstname <span aria-hidden="true" className="text-red-500">*</span>
+            </label>
+            <input
+              id={`${uid}-tenantName`}
+              type="text"
+              autoComplete="organization"
+              value={tenantName}
+              onChange={e => handleTenantNameChange(e.target.value)}
+              placeholder="Pflegedienst Müller GmbH"
+              className={inputClass('tenantName')}
+              aria-describedby={fieldErrors.tenantName ? `${uid}-tenantName-err` : undefined}
+            />
+            {fieldErrors.tenantName && (
+              <p id={`${uid}-tenantName-err`} className={errorClass}>{fieldErrors.tenantName}</p>
+            )}
+          </div>
+
+          {/* Bundesland */}
+          <div>
+            <label htmlFor={`${uid}-bundesland`} className={labelClass}>
+              Bundesland <span aria-hidden="true" className="text-red-500">*</span>
+            </label>
+            <select
+              id={`${uid}-bundesland`}
+              value={bundesland}
+              onChange={e => setBundesland(e.target.value)}
+              className={`${inputClass('bundesland')} appearance-none bg-[url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")] bg-no-repeat bg-[right_12px_center]`}
+              aria-describedby={fieldErrors.bundesland ? `${uid}-bundesland-err` : undefined}
+            >
+              <option value="">Bitte wählen…</option>
+              {BUNDESLAENDER.map(bl => (
+                <option key={bl.value} value={bl.value}>{bl.label}</option>
+              ))}
+            </select>
+            {fieldErrors.bundesland && (
+              <p id={`${uid}-bundesland-err`} className={errorClass}>{fieldErrors.bundesland}</p>
+            )}
+          </div>
+
+          {/* Slug */}
+          <div>
+            <label htmlFor={`${uid}-tenantSlug`} className={labelClass}>
+              Organisations-Slug <span aria-hidden="true" className="text-red-500">*</span>
+            </label>
+            <input
+              id={`${uid}-tenantSlug`}
+              type="text"
+              value={tenantSlug}
+              onChange={e => { setSlugEdited(true); setTenantSlug(e.target.value) }}
+              placeholder="pflegedienst-mueller"
+              className={inputClass('tenantSlug')}
+              aria-describedby={`${uid}-tenantSlug-hint${fieldErrors.tenantSlug ? ` ${uid}-tenantSlug-err` : ''}`}
+            />
+            <p id={`${uid}-tenantSlug-hint`} className="text-xs text-slate-500 mt-1">
+              Wird automatisch aus dem Namen generiert · nur Kleinbuchstaben, Zahlen und Bindestriche
+            </p>
+            {fieldErrors.tenantSlug && (
+              <p id={`${uid}-tenantSlug-err`} className={errorClass}>{fieldErrors.tenantSlug}</p>
+            )}
+          </div>
+
+          {/* IK-Nummer (optional) */}
+          <div>
+            <label htmlFor={`${uid}-ikNummer`} className={labelClass}>
+              IK-Nummer <span className="text-slate-400 font-normal">(optional)</span>
+            </label>
+            <input
+              id={`${uid}-ikNummer`}
+              type="text"
+              value={ikNummer}
+              onChange={e => setIkNummer(e.target.value)}
+              placeholder="123456789"
+              className={inputClass('ikNummer')}
+            />
+          </div>
+
+          <hr className="border-slate-100" />
+
+          {/* Vorname + Nachname */}
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label htmlFor={`${uid}-firstName`} className={labelClass}>
+                Vorname <span aria-hidden="true" className="text-red-500">*</span>
+              </label>
+              <input
+                id={`${uid}-firstName`}
+                type="text"
+                autoComplete="given-name"
+                value={firstName}
+                onChange={e => setFirstName(e.target.value)}
+                placeholder="Maria"
+                className={inputClass('firstName')}
+                aria-describedby={fieldErrors.firstName ? `${uid}-firstName-err` : undefined}
+              />
+              {fieldErrors.firstName && (
+                <p id={`${uid}-firstName-err`} className={errorClass}>{fieldErrors.firstName}</p>
+              )}
+            </div>
+            <div>
+              <label htmlFor={`${uid}-lastName`} className={labelClass}>
+                Nachname <span aria-hidden="true" className="text-red-500">*</span>
+              </label>
+              <input
+                id={`${uid}-lastName`}
+                type="text"
+                autoComplete="family-name"
+                value={lastName}
+                onChange={e => setLastName(e.target.value)}
+                placeholder="Müller"
+                className={inputClass('lastName')}
+                aria-describedby={fieldErrors.lastName ? `${uid}-lastName-err` : undefined}
+              />
+              {fieldErrors.lastName && (
+                <p id={`${uid}-lastName-err`} className={errorClass}>{fieldErrors.lastName}</p>
+              )}
+            </div>
+          </div>
+
+          {/* E-Mail */}
+          <div>
+            <label htmlFor={`${uid}-email`} className={labelClass}>
+              E-Mail <span aria-hidden="true" className="text-red-500">*</span>
+            </label>
+            <input
+              id={`${uid}-email`}
+              type="email"
+              autoComplete="email"
+              value={email}
+              onChange={e => setEmail(e.target.value)}
+              placeholder="maria@pflegedienst-mueller.de"
+              className={inputClass('email')}
+              aria-describedby={fieldErrors.email ? `${uid}-email-err` : undefined}
+            />
+            {fieldErrors.email && (
+              <p id={`${uid}-email-err`} className={errorClass}>{fieldErrors.email}</p>
+            )}
+          </div>
+
+          {/* Passwort */}
+          <div>
+            <label htmlFor={`${uid}-password`} className={labelClass}>
+              Passwort <span aria-hidden="true" className="text-red-500">*</span>
+            </label>
+            <input
+              id={`${uid}-password`}
+              type="password"
+              autoComplete="new-password"
+              value={password}
+              onChange={e => setPassword(e.target.value)}
+              placeholder="Mindestens 8 Zeichen"
+              className={inputClass('password')}
+              aria-describedby={fieldErrors.password ? `${uid}-password-err` : undefined}
+            />
+            {fieldErrors.password && (
+              <p id={`${uid}-password-err`} className={errorClass}>{fieldErrors.password}</p>
+            )}
+          </div>
+
+          {/* Global error */}
+          {globalError && (
+            <div role="alert" className="rounded-lg bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700">
+              {globalError}
+            </div>
+          )}
+
+          {/* Submit */}
+          <button
+            type="submit"
+            disabled={isLoading}
+            className="w-full min-h-[48px] bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-700 active:bg-blue-800 disabled:opacity-50 disabled:cursor-not-allowed transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2"
+          >
+            {isLoading ? (
+              <span className="inline-flex items-center gap-2">
+                <svg className="h-4 w-4 animate-spin" viewBox="0 0 24 24" fill="none">
+                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+                </svg>
+                Registrierung läuft…
+              </span>
+            ) : (
+              'Jetzt registrieren'
+            )}
+          </button>
+        </form>
+
+        <p className="text-center text-sm text-slate-500 mt-6">
+          Bereits registriert?{' '}
+          <Link href="/login" className="text-blue-600 hover:underline font-medium">
+            Zum Login
+          </Link>
+        </p>
+      </div>
+    </div>
+  )
+}
