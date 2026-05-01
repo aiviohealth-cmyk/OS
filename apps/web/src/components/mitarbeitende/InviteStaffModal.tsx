@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useId } from 'react'
+import { useState, useId, useCallback } from 'react'
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3001'
 
@@ -26,6 +26,15 @@ export default function InviteStaffModal({ onClose, onInvited }: Props) {
   const [error, setError] = useState('')
   const [isLoading, setIsLoading] = useState(false)
   const [success, setSuccess] = useState(false)
+  const [inviteLink, setInviteLink] = useState<string | null>(null)
+  const [linkCopied, setLinkCopied] = useState(false)
+
+  const handleCopyLink = useCallback(async () => {
+    if (!inviteLink) return
+    await navigator.clipboard.writeText(inviteLink)
+    setLinkCopied(true)
+    setTimeout(() => setLinkCopied(false), 2000)
+  }, [inviteLink])
 
   const inputClass = (hasError: boolean) =>
     `w-full px-3 py-3 text-sm rounded-lg border bg-white text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:border-transparent transition-colors ${
@@ -57,6 +66,11 @@ export default function InviteStaffModal({ onClose, onInvited }: Props) {
       })
 
       if (res.ok) {
+        const data = await res.json().catch(() => ({}))
+        if (data.inviteToken) {
+          const origin = typeof window !== 'undefined' ? window.location.origin : ''
+          setInviteLink(`${origin}/invite/accept?token=${data.inviteToken}`)
+        }
         setSuccess(true)
         onInvited(email.trim())
         return
@@ -125,15 +139,47 @@ export default function InviteStaffModal({ onClose, onInvited }: Props) {
               </svg>
             </div>
             <div>
-              <p className="font-medium text-slate-800">Einladung gespeichert</p>
+              <p className="font-medium text-slate-800">Einladung erstellt</p>
               <p className="text-sm text-slate-500 mt-1">
                 <strong>{email}</strong> wurde als {ROLE_OPTIONS.find(r => r.value === role)?.label ?? role} angelegt.
               </p>
             </div>
-            <div className="bg-amber-50 border border-amber-200 rounded-lg p-3 text-sm text-amber-700 text-left">
-              <strong>Hinweis:</strong> Die Einladungsmail wird zugestellt, sobald die DNS-Konfiguration
-              abgeschlossen ist (ausstehend).
-            </div>
+
+            {inviteLink ? (
+              <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 text-left space-y-2">
+                <p className="text-xs font-semibold text-blue-700 uppercase tracking-wide">
+                  Einladungslink
+                </p>
+                <p className="text-xs text-blue-600">
+                  E-Mail-Versand steht noch aus. Teilen Sie diesen Link direkt mit der Person:
+                </p>
+                <div className="flex items-center gap-2">
+                  <input
+                    readOnly
+                    value={inviteLink}
+                    className="flex-1 min-w-0 text-xs bg-white border border-blue-300 rounded px-2 py-1.5 text-slate-700 select-all focus:outline-none focus:ring-1 focus:ring-blue-400"
+                    onFocus={e => e.target.select()}
+                    aria-label="Einladungslink"
+                  />
+                  <button
+                    type="button"
+                    onClick={handleCopyLink}
+                    className="flex-shrink-0 px-3 py-1.5 bg-blue-600 text-white text-xs font-medium rounded hover:bg-blue-700 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+                    aria-label="Link kopieren"
+                  >
+                    {linkCopied ? 'Kopiert!' : 'Kopieren'}
+                  </button>
+                </div>
+                <p className="text-xs text-blue-500">
+                  Der Link ist 7 Tage gültig.
+                </p>
+              </div>
+            ) : (
+              <div className="bg-amber-50 border border-amber-200 rounded-lg p-3 text-sm text-amber-700 text-left">
+                <strong>Hinweis:</strong> Die Einladungsmail wird zugestellt, sobald der E-Mail-Dienst
+                konfiguriert ist.
+              </div>
+            )}
             <button
               type="button"
               onClick={onClose}

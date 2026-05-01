@@ -262,8 +262,9 @@ export async function registerAuthRoutes(fastify: any) {
               userId: { type: "string" },
               email: { type: "string" },
               role: { type: "string" },
-              inviteToken: { type: "string" },
               message: { type: "string" },
+              emailSent: { type: "boolean" },
+              inviteToken: { type: "string" },
             },
           },
         },
@@ -280,13 +281,20 @@ export async function registerAuthRoutes(fastify: any) {
         const { email, role, firstName, lastName } = InviteStaffSchema.parse(request.body);
         const result = await authService.inviteStaff(tenantId, email, role, firstName, lastName);
 
-        return reply.code(201).send({
+        const emailSent = false; // set to true once RESEND_API_KEY is configured and email is dispatched
+        const payload: Record<string, unknown> = {
           userId: result.userId,
           email: result.email,
           role: result.role,
-          inviteToken: result.inviteToken,
-          message: "Einladung gespeichert. E-Mail-Zustellung erfolgt nach DNS-Konfiguration.",
-        });
+          message: emailSent
+            ? "Einladungsmail wurde versendet."
+            : "Einladung gespeichert. E-Mail-Zustellung erfolgt nach DNS-Konfiguration.",
+          emailSent,
+        };
+        if (!process.env.RESEND_API_KEY) {
+          payload.inviteToken = result.inviteToken;
+        }
+        return reply.code(201).send(payload);
       } catch (error: any) {
         const statusCode = error.message?.includes("already exists") ? 409 : 400;
         return reply.code(statusCode).send({ error: error.message || "Einladung fehlgeschlagen" });
