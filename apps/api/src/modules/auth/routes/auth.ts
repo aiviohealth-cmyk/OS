@@ -27,24 +27,13 @@ export async function registerAuthRoutes(fastify: any) {
         description: "Login with email or composite-ID (tenantNumber:employeeNumber)",
         tags: ["Auth"],
         body: {
-          oneOf: [
-            {
-              type: "object",
-              required: ["email", "password"],
-              properties: {
-                email: { type: "string", format: "email" },
-                password: { type: "string", minLength: 6 },
-              },
-            },
-            {
-              type: "object",
-              required: ["compositeId", "password"],
-              properties: {
-                compositeId: { type: "string", pattern: "^\\d+:\\d+$" },
-                password: { type: "string", minLength: 6 },
-              },
-            },
-          ],
+          type: "object",
+          required: ["password"],
+          properties: {
+            email: { type: "string" },
+            compositeId: { type: "string" },
+            password: { type: "string" },
+          },
         },
         response: {
           200: {
