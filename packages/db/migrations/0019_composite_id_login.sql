@@ -2,15 +2,14 @@
 -- Adds sequential tenant_number and employee_number for ID-based login.
 -- Format: {tenant_number}:{employee_number}
 
--- 1. tenant_number: global SERIAL, immutable after assignment
-ALTER TABLE tenants ADD COLUMN IF NOT EXISTS tenant_number SERIAL;
-ALTER TABLE tenants ADD CONSTRAINT tenants_tenant_number_unique UNIQUE (tenant_number);
-
--- 2. employee_number: per-tenant sequential integer
-ALTER TABLE users ADD COLUMN IF NOT EXISTS employee_number INTEGER;
-ALTER TABLE users ADD CONSTRAINT users_employee_tenant_unique UNIQUE (tenant_id, employee_number);
-
--- 3. Backfill employee_number for all existing users (ordered by created_at)
+ALTER TABLE "tenants" ADD COLUMN IF NOT EXISTS "tenant_number" serial;
+--> statement-breakpoint
+ALTER TABLE "tenants" ADD CONSTRAINT "tenants_tenant_number_unique" UNIQUE("tenant_number");
+--> statement-breakpoint
+ALTER TABLE "users" ADD COLUMN IF NOT EXISTS "employee_number" integer;
+--> statement-breakpoint
+ALTER TABLE "users" ADD CONSTRAINT "users_employee_tenant_unique" UNIQUE("tenant_id", "employee_number");
+--> statement-breakpoint
 WITH ranked AS (
   SELECT id, tenant_id,
     ROW_NUMBER() OVER (PARTITION BY tenant_id ORDER BY created_at) AS rn
@@ -18,11 +17,10 @@ WITH ranked AS (
   WHERE employee_number IS NULL
 )
 UPDATE users
-SET employee_number = ranked.rn
+SET employee_number = ranked.rn::integer
 FROM ranked
 WHERE users.id = ranked.id;
-
--- 4. Trigger: auto-assign next employee_number per tenant on insert
+--> statement-breakpoint
 CREATE OR REPLACE FUNCTION assign_employee_number()
 RETURNS TRIGGER AS $$
 BEGIN
@@ -35,15 +33,15 @@ BEGIN
   RETURN NEW;
 END;
 $$ LANGUAGE plpgsql;
-
+--> statement-breakpoint
 DROP TRIGGER IF EXISTS trg_assign_employee_number ON users;
+--> statement-breakpoint
 CREATE TRIGGER trg_assign_employee_number
 BEFORE INSERT ON users
 FOR EACH ROW EXECUTE FUNCTION assign_employee_number();
-
--- 5. Make email nullable for non-admin employee accounts
-ALTER TABLE users ALTER COLUMN email DROP NOT NULL;
--- Relax the UNIQUE constraint to allow multiple NULL emails
-ALTER TABLE users DROP CONSTRAINT IF EXISTS users_email_unique;
-ALTER TABLE users DROP CONSTRAINT IF EXISTS users_email_key;
-CREATE UNIQUE INDEX IF NOT EXISTS users_email_unique ON users (email) WHERE email IS NOT NULL;
+--> statement-breakpoint
+ALTER TABLE "users" ALTER COLUMN "email" DROP NOT NULL;
+--> statement-breakpoint
+ALTER TABLE "users" DROP CONSTRAINT IF EXISTS "users_email_unique";
+--> statement-breakpoint
+CREATE UNIQUE INDEX IF NOT EXISTS "users_email_unique_idx" ON "users"("email") WHERE email IS NOT NULL;
