@@ -18,8 +18,9 @@ export class AuthService {
     password: string;
     firstName: string;
     lastName: string;
+    consentGivenAt: Date;
   }) {
-    const { tenantName, tenantSlug, bundesland, ikNummer, email, password, firstName, lastName } = data;
+    const { tenantName, tenantSlug, bundesland, ikNummer, email, password, firstName, lastName, consentGivenAt } = data;
 
     const [existingEmail] = await this.db
       .select({ id: users.id })
@@ -53,6 +54,7 @@ export class AuthService {
           lastName,
           role: "admin",
           active: true,
+          consentGivenAt,
         })
         .returning({ id: users.id });
 

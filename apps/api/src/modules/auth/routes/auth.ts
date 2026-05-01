@@ -14,6 +14,7 @@ const SignupSchema = z.object({
   password: z.string().min(8),
   firstName: z.string().min(1).max(100),
   lastName: z.string().min(1).max(100),
+  consent: z.boolean(),
 });
 
 const LoginSchema = z.union([
@@ -48,7 +49,7 @@ export async function registerAuthRoutes(fastify: any) {
         tags: ["Auth"],
         body: {
           type: "object",
-          required: ["tenantName", "tenantSlug", "bundesland", "email", "password", "firstName", "lastName"],
+          required: ["tenantName", "tenantSlug", "bundesland", "email", "password", "firstName", "lastName", "consent"],
           properties: {
             tenantName: { type: "string", minLength: 2, maxLength: 255 },
             tenantSlug: { type: "string", minLength: 2, maxLength: 100, pattern: "^[a-z0-9-]+$" },
@@ -58,6 +59,7 @@ export async function registerAuthRoutes(fastify: any) {
             password: { type: "string", minLength: 8 },
             firstName: { type: "string", minLength: 1, maxLength: 100 },
             lastName: { type: "string", minLength: 1, maxLength: 100 },
+            consent: { type: "boolean", description: "DSGVO-Einwilligung — muss true sein" },
           },
         },
         response: {
@@ -75,7 +77,12 @@ export async function registerAuthRoutes(fastify: any) {
     async (request: FastifyRequest, reply: FastifyReply) => {
       try {
         const data = SignupSchema.parse(request.body);
-        const result = await authService.signup(data);
+        if (!data.consent) {
+          return reply.code(422).send({
+            errors: [{ field: "consent", message: "DSGVO-Einwilligung ist erforderlich" }],
+          });
+        }
+        const result = await authService.signup({ ...data, consentGivenAt: new Date() });
         return reply.code(201).send({
           ...result,
           message: "Registration successful. You can now log in.",

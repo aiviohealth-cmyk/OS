@@ -89,7 +89,7 @@ export default function SignupForm() {
     setIsLoading(true)
     try {
       const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3001'
-      const body: Record<string, string> = {
+      const body: Record<string, string | boolean> = {
         tenantName: tenantName.trim(),
         bundesland,
         tenantSlug: tenantSlug.trim(),
@@ -97,6 +97,7 @@ export default function SignupForm() {
         password,
         firstName: firstName.trim(),
         lastName: lastName.trim(),
+        consent: true,
       }
       if (ikNummer.trim()) body.ikNummer = ikNummer.trim()
 
