@@ -3,8 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { VoiceRecorder, type VoiceDraft } from "@/components/organisms/VoiceRecorder";
-
-const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001";
+import { API_BASE } from "@/lib/constants";
 
 export default function VoiceDokuPage() {
   const [draft, setDraft] = useState<VoiceDraft | null>(null);
