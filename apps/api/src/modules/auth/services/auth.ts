@@ -137,6 +137,35 @@ export class AuthService {
       .where(eq(refreshTokens.token, refreshTokenValue));
   }
 
+  async inviteStaff(tenantId: string, email: string, role: string, firstName: string, lastName: string) {
+    const [existing] = await this.db
+      .select({ id: users.id })
+      .from(users)
+      .where(and(eq(users.email, email), eq(users.tenantId, tenantId)))
+      .limit(1);
+
+    if (existing) throw new Error("Email already exists in this organisation");
+
+    // Placeholder hash — user will set password via accept-invite flow
+    const inviteToken = randomBytes(32).toString("hex");
+    const placeholderHash = this.hashPassword(inviteToken);
+
+    const [user] = await this.db
+      .insert(users)
+      .values({
+        tenantId,
+        email,
+        passwordHash: placeholderHash,
+        firstName,
+        lastName,
+        role: role as any,
+        active: false,
+      })
+      .returning({ id: users.id });
+
+    return { userId: user!.id, email, role, inviteToken };
+  }
+
   private async createRefreshToken(userId: string) {
     const token = randomBytes(32).toString("hex");
     const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000); // 7 days

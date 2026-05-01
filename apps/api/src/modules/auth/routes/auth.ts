@@ -30,6 +30,13 @@ const LogoutSchema = z.object({
   refreshToken: z.string(),
 });
 
+const InviteStaffSchema = z.object({
+  email: z.string().email(),
+  role: z.enum(["admin", "coordinator", "caregiver", "billing", "readonly"]),
+  firstName: z.string().min(1).max(100),
+  lastName: z.string().min(1).max(100),
+});
+
 export async function registerAuthRoutes(fastify: any) {
   const authService = new AuthService(db);
 
@@ -212,6 +219,61 @@ export async function registerAuthRoutes(fastify: any) {
         return reply.code(401).send({
           error: error.message || "Refresh failed",
         });
+      }
+    }
+  );
+
+  // POST /api/v1/auth/invite — invite a staff member (creates inactive user account)
+  fastify.post(
+    "/api/v1/auth/invite",
+    {
+      onRequest: [fastify.authenticate],
+      schema: {
+        description: "Invite a staff member by email (creates inactive account; email delivery pending DNS setup)",
+        tags: ["Auth"],
+        body: {
+          type: "object",
+          required: ["email", "role", "firstName", "lastName"],
+          properties: {
+            email: { type: "string", format: "email" },
+            role: { type: "string", enum: ["admin", "coordinator", "caregiver", "billing", "readonly"] },
+            firstName: { type: "string", minLength: 1, maxLength: 100 },
+            lastName: { type: "string", minLength: 1, maxLength: 100 },
+          },
+        },
+        response: {
+          201: {
+            type: "object",
+            properties: {
+              userId: { type: "string" },
+              email: { type: "string" },
+              role: { type: "string" },
+              message: { type: "string" },
+            },
+          },
+        },
+      },
+    },
+    async (request: FastifyRequest, reply: FastifyReply) => {
+      try {
+        const tenantId = (request.user as any).tenantId;
+        const callerRole = (request.user as any).role;
+        if (callerRole !== "admin" && callerRole !== "coordinator") {
+          return reply.code(403).send({ error: "Nur Admins und Koordinatoren können Mitarbeitende einladen" });
+        }
+
+        const { email, role, firstName, lastName } = InviteStaffSchema.parse(request.body);
+        const result = await authService.inviteStaff(tenantId, email, role, firstName, lastName);
+
+        return reply.code(201).send({
+          userId: result.userId,
+          email: result.email,
+          role: result.role,
+          message: "Einladung gespeichert. E-Mail-Zustellung erfolgt nach DNS-Konfiguration.",
+        });
+      } catch (error: any) {
+        const statusCode = error.message?.includes("already exists") ? 409 : 400;
+        return reply.code(statusCode).send({ error: error.message || "Einladung fehlgeschlagen" });
       }
     }
   );

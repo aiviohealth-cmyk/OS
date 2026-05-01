@@ -2,6 +2,7 @@
 
 import { useState, FormEvent, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import Link from "next/link";
 import { setStoredUser, getDefaultRouteForRole } from "@/lib/auth";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001";
@@ -9,6 +10,7 @@ const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001";
 function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const registered = searchParams.get("registered") === "1";
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [tenantId, setTenantId] = useState("");
@@ -57,6 +59,12 @@ function LoginForm() {
       className="bg-white rounded-2xl border border-slate-200 p-6 space-y-4 shadow-sm"
     >
       <h2 className="text-lg font-semibold text-slate-800">Anmelden</h2>
+
+      {registered && (
+        <div className="bg-green-50 border border-green-200 text-green-700 text-sm rounded-lg px-3 py-2">
+          Registrierung erfolgreich! Bitte melden Sie sich an.
+        </div>
+      )}
 
       {error && (
         <div className="bg-red-50 border border-red-200 text-red-700 text-sm rounded-lg px-3 py-2">
@@ -136,7 +144,14 @@ export default function LoginPage() {
           <LoginForm />
         </Suspense>
 
-        <p className="text-center text-xs text-slate-400 mt-6">
+        <p className="text-center text-sm text-slate-500 mt-4">
+          Noch kein Konto?{" "}
+          <Link href="/signup" className="text-blue-600 hover:underline font-medium">
+            Jetzt registrieren
+          </Link>
+        </p>
+
+        <p className="text-center text-xs text-slate-400 mt-4">
           Aivio Health · DSGVO-konform · Daten in der EU
         </p>
       </div>

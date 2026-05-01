@@ -3,6 +3,7 @@
 import { useState, useId } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
+import { setStoredUser } from '@/lib/auth'
 
 const BUNDESLAENDER = [
   { value: 'BW', label: 'Baden-Württemberg' },
@@ -50,6 +51,7 @@ export default function SignupForm() {
   const [firstName, setFirstName] = useState('')
   const [lastName, setLastName] = useState('')
 
+  const [consent, setConsent] = useState(false)
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({})
   const [globalError, setGlobalError] = useState('')
   const [isLoading, setIsLoading] = useState(false)
@@ -72,6 +74,7 @@ export default function SignupForm() {
     if (password.length > 0 && password.length < 8) errors.password = 'Mindestens 8 Zeichen'
     if (!firstName.trim()) errors.firstName = 'Vorname ist erforderlich'
     if (!lastName.trim()) errors.lastName = 'Nachname ist erforderlich'
+    if (!consent) errors.consent = 'Bitte stimmen Sie der Datenschutzerklärung zu'
     return errors
   }
 
@@ -104,7 +107,26 @@ export default function SignupForm() {
       })
 
       if (res.ok) {
-        router.push('/login')
+        const signupData = await res.json().catch(() => ({}))
+        const tenantId: string = signupData.tenantId
+
+        // Auto-login with the newly created credentials
+        const loginRes = await fetch(`${apiUrl}/api/v1/auth/login`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: email.trim(), password, tenantId }),
+        })
+
+        if (loginRes.ok) {
+          const { accessToken, refreshToken, user } = await loginRes.json()
+          localStorage.setItem('auth-token', accessToken)
+          localStorage.setItem('refresh-token', refreshToken)
+          setStoredUser(user)
+          document.cookie = `auth-token=${accessToken}; path=/; SameSite=Lax; max-age=900`
+          router.push('/onboarding')
+        } else {
+          router.push('/login?registered=1')
+        }
         return
       }
 
@@ -317,6 +339,29 @@ export default function SignupForm() {
             />
             {fieldErrors.password && (
               <p id={`${uid}-password-err`} className={errorClass}>{fieldErrors.password}</p>
+            )}
+          </div>
+
+          {/* DSGVO Consent */}
+          <div>
+            <label className="flex items-start gap-3 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={consent}
+                onChange={e => setConsent(e.target.checked)}
+                className="mt-0.5 h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+                aria-describedby={fieldErrors.consent ? `${uid}-consent-err` : undefined}
+              />
+              <span className="text-sm text-slate-600">
+                Ich stimme der{' '}
+                <a href="/datenschutz" className="text-blue-600 hover:underline" target="_blank" rel="noreferrer">
+                  Datenschutzerklärung
+                </a>{' '}
+                zu und bestätige, dass meine Daten gemäß DSGVO verarbeitet werden.
+              </span>
+            </label>
+            {fieldErrors.consent && (
+              <p id={`${uid}-consent-err`} className={errorClass}>{fieldErrors.consent}</p>
             )}
           </div>
 
