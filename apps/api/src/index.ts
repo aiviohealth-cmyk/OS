@@ -1,3 +1,8 @@
+import { migrate } from "drizzle-orm/postgres-js/migrator";
+import { drizzle } from "drizzle-orm/postgres-js";
+import postgres from "postgres";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import Fastify, { type FastifyRequest, type FastifyReply } from "fastify";
 import cors from "@fastify/cors";
 import helmet from "@fastify/helmet";
@@ -18,6 +23,18 @@ import { registerStripeModule } from "./modules/stripe/index.js";
 import { requireActiveBilling } from "./middleware/requireActiveBilling.js";
 
 const isDev = process.env["NODE_ENV"] === "development";
+
+// Run DB migrations on startup so they are always applied before serving traffic.
+const dbUrl = process.env["DATABASE_URL"];
+if (!dbUrl) throw new Error("DATABASE_URL is required");
+{
+  const client = postgres(dbUrl, { max: 1 });
+  const db = drizzle(client);
+  const __dirname = path.dirname(fileURLToPath(import.meta.url));
+  const migrationsFolder = path.resolve(__dirname, "../../packages/db/migrations");
+  await migrate(db, { migrationsFolder });
+  await client.end();
+}
 
 const app = Fastify({
   logger: isDev
