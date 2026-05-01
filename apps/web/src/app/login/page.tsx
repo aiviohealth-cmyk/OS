@@ -4,37 +4,47 @@ import { useState, type FormEvent, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { setStoredUser, getDefaultRouteForRole } from "@/lib/auth";
 import { Logo } from "@/components/atoms/Logo";
+import { login } from "@/lib/api/auth";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001";
+const COMPOSITE_ID_REGEX = /^\d+:\d+$/;
+
+function isEmail(value: string): boolean {
+  return value.includes("@");
+}
+
+function isCompositeId(value: string): boolean {
+  return COMPOSITE_ID_REGEX.test(value);
+}
 
 function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const [email, setEmail] = useState("");
+  const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
-  const [tenantId, setTenantId] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+
+  function validateIdentifier(): string | null {
+    if (!identifier) return null;
+    if (isEmail(identifier) || isCompositeId(identifier)) return null;
+    return 'Bitte geben Sie Ihre Benutzer-ID im Format Mandant:Mitarbeiter ein (z.B. 1:42) oder Ihre E-Mail-Adresse.';
+  }
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     setError(null);
+
+    const validationError = validateIdentifier();
+    if (validationError) {
+      setError(validationError);
+      return;
+    }
+
     setLoading(true);
 
     try {
-      const res = await fetch(`${API_URL}/api/v1/auth/login`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, password, tenantId }),
-      });
+      const { accessToken, refreshToken, user } = await login(identifier, password);
 
-      if (!res.ok) {
-        const body = await res.json().catch(() => ({}));
-        setError(body?.message || "Anmeldung fehlgeschlagen. Bitte Zugangsdaten prüfen.");
-        return;
-      }
-
-      const { accessToken, refreshToken, user } = await res.json();
       localStorage.setItem("auth-token", accessToken);
       localStorage.setItem("refresh-token", refreshToken);
       setStoredUser(user);
@@ -44,12 +54,22 @@ function LoginForm() {
       const returnTo = searchParams.get("returnTo");
       const destination = returnTo?.startsWith("/") ? returnTo : getDefaultRouteForRole(user.role);
       router.push(destination);
-    } catch {
-      setError("Verbindungsfehler. Bitte erneut versuchen.");
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : null;
+      if (message === "INVALID_CREDENTIALS") {
+        setError("Benutzer-ID oder Passwort falsch.");
+      } else if (message === "CONNECTION_ERROR") {
+        setError("Verbindungsfehler. Bitte erneut versuchen.");
+      } else {
+        setError("Anmeldung fehlgeschlagen. Bitte Zugangsdaten prüfen.");
+      }
     } finally {
       setLoading(false);
     }
   }
+
+  const identifierIsComposite = isCompositeId(identifier);
+  const showCompositeHint = identifier.length > 0 && !isEmail(identifier) && !identifierIsComposite;
 
   return (
     <form
@@ -59,41 +79,36 @@ function LoginForm() {
       <h2 className="text-lg font-semibold text-slate-800">Anmelden</h2>
 
       {error && (
-        <div className="bg-red-50 border border-red-200 text-red-700 text-sm rounded-lg px-3 py-2">
+        <div role="alert" className="bg-red-50 border border-red-200 text-red-700 text-sm rounded-lg px-3 py-2">
           {error}
         </div>
       )}
 
       <div className="space-y-1">
-        <label htmlFor="tenantId" className="text-sm font-medium text-slate-700">
-          Mandanten-ID
+        <label htmlFor="identifier" className="text-sm font-medium text-slate-700">
+          Benutzer-ID oder E-Mail
         </label>
         <input
-          id="tenantId"
+          id="identifier"
           type="text"
-          autoComplete="organization"
+          autoComplete="username"
           required
-          value={tenantId}
-          onChange={(e) => setTenantId(e.target.value)}
-          placeholder="z.B. pflegedienst-xyz"
+          value={identifier}
+          onChange={(e) => setIdentifier(e.target.value)}
+          placeholder="z.B. 1:42"
+          inputMode={identifierIsComposite ? "numeric" : "text"}
           className="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+          aria-describedby="identifier-hint"
         />
-      </div>
-
-      <div className="space-y-1">
-        <label htmlFor="email" className="text-sm font-medium text-slate-700">
-          E-Mail
-        </label>
-        <input
-          id="email"
-          type="email"
-          autoComplete="email"
-          required
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          placeholder="name@pflegedienst.de"
-          className="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-        />
+        {showCompositeHint ? (
+          <p id="identifier-hint" className="text-xs text-amber-600">
+            Format: Mandant:Mitarbeiter (z.B. <code>1:42</code>) oder E-Mail-Adresse
+          </p>
+        ) : (
+          <p id="identifier-hint" className="text-xs text-slate-400">
+            Ihre Benutzer-ID erhalten Sie von Ihrem Administrator.
+          </p>
+        )}
       </div>
 
       <div className="space-y-1">
