@@ -256,6 +256,7 @@ export async function registerAuthRoutes(fastify: any) {
               userId: { type: "string" },
               email: { type: "string" },
               role: { type: "string" },
+              inviteToken: { type: "string" },
               message: { type: "string" },
             },
           },
@@ -277,6 +278,7 @@ export async function registerAuthRoutes(fastify: any) {
           userId: result.userId,
           email: result.email,
           role: result.role,
+          inviteToken: result.inviteToken,
           message: "Einladung gespeichert. E-Mail-Zustellung erfolgt nach DNS-Konfiguration.",
         });
       } catch (error: any) {

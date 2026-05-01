@@ -5,24 +5,17 @@ import { useRouter } from 'next/navigation'
 import { getStoredUser } from '@/lib/auth'
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3001'
+const APP_URL = process.env.NEXT_PUBLIC_APP_URL ?? 'https://app.aivio.health'
 
 type Step = 0 | 1 | 2
 
-const STEP_LABELS = ['Pflegedienst', 'Erste Pflegekraft', 'Fertig']
+const STEP_LABELS = ['Pflegedienst', 'Ersten Mitarbeiter einladen', 'Fertig']
 
-const QUALIFICATION_OPTIONS = [
-  { value: 'examinierte_pflegefachkraft', label: 'Examinierte Pflegefachkraft' },
-  { value: 'pflegehelfer', label: 'Pflegehelfer/in' },
-  { value: 'pflegeassistenz', label: 'Pflegeassistenz' },
-  { value: 'wundexperte', label: 'Wundexperte/in' },
-  { value: 'palliativpflege', label: 'Palliativpflege' },
-]
-
-const EMPLOYMENT_OPTIONS = [
-  { value: 'vollzeit', label: 'Vollzeit' },
-  { value: 'teilzeit', label: 'Teilzeit' },
-  { value: 'minijob', label: 'Minijob' },
-  { value: 'freelance', label: 'Freiberuflich' },
+const ROLE_OPTIONS = [
+  { value: 'coordinator', label: 'Pflegedienstleitung / Koordination' },
+  { value: 'caregiver', label: 'Pflegekraft' },
+  { value: 'billing', label: 'Abrechnung' },
+  { value: 'readonly', label: 'Lesezugriff' },
 ]
 
 function StepIndicator({ current }: { current: Step }) {
@@ -53,7 +46,7 @@ function StepIndicator({ current }: { current: Step }) {
               )}
             </div>
             <span
-              className={`text-xs mt-1 ${
+              className={`text-xs mt-1 whitespace-nowrap ${
                 i === current ? 'text-blue-600 font-medium' : 'text-slate-400'
               }`}
             >
@@ -105,7 +98,7 @@ function Step1Review() {
 
       <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
         <p className="text-sm text-blue-700">
-          <strong>Nächster Schritt:</strong> Legen Sie Ihre erste Pflegekraft an – oder überspringen
+          <strong>Nächster Schritt:</strong> Laden Sie Ihr erstes Teammitglied ein – oder überspringen
           Sie diesen Schritt und erledigen Sie es später unter{' '}
           <strong>Mitarbeitende</strong>.
         </p>
@@ -114,70 +107,219 @@ function Step1Review() {
   )
 }
 
-interface Step2Props {
-  onCreated: () => void
-  onSkip: () => void
+interface MagicLinkDisplayProps {
+  invitedName: string
+  invitedEmail: string
+  inviteLink: string
+  onInviteAnother: () => void
+  onContinue: () => void
 }
 
-function Step2Staff({ onCreated, onSkip }: Step2Props) {
-  const uid = useId()
-  const [firstName, setFirstName] = useState('')
-  const [lastName, setLastName] = useState('')
-  const [qualification, setQualification] = useState('')
-  const [employmentType, setEmploymentType] = useState('vollzeit')
-  const [error, setError] = useState('')
-  const [isLoading, setIsLoading] = useState(false)
+function MagicLinkDisplay({
+  invitedName,
+  invitedEmail,
+  inviteLink,
+  onInviteAnother,
+  onContinue,
+}: MagicLinkDisplayProps) {
+  const [copied, setCopied] = useState(false)
 
-  const inputClass = (hasError: boolean) =>
-    `w-full px-3 py-3 text-sm rounded-lg border bg-white text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:border-transparent transition-colors ${
-      hasError ? 'border-red-400 focus:ring-red-400' : 'border-slate-300 focus:ring-blue-500'
-    }`
-
-  async function handleCreate() {
-    if (!firstName.trim() || !lastName.trim()) {
-      setError('Vor- und Nachname sind erforderlich')
-      return
-    }
-    setError('')
-    setIsLoading(true)
+  async function handleCopy() {
     try {
-      const token = localStorage.getItem('auth-token')
-      const body: Record<string, unknown> = {
-        firstName: firstName.trim(),
-        lastName: lastName.trim(),
-        employmentType,
-      }
-      if (qualification) body.qualifications = [qualification]
-
-      const res = await fetch(`${API_URL}/api/v1/staff`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify(body),
-      })
-
-      if (res.ok) {
-        onCreated()
-      } else {
-        const data = await res.json().catch(() => ({}))
-        setError(data?.error?.message ?? 'Fehler beim Anlegen der Pflegekraft')
-      }
+      await navigator.clipboard.writeText(inviteLink)
+      setCopied(true)
+      setTimeout(() => setCopied(false), 2500)
     } catch {
-      setError('Verbindungsfehler. Bitte erneut versuchen.')
-    } finally {
-      setIsLoading(false)
+      // fallback: select the text in the input
+      const el = document.getElementById('invite-link-input') as HTMLInputElement | null
+      el?.select()
     }
   }
 
   return (
     <div className="space-y-4">
+      <div className="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center mx-auto">
+        <svg className="w-6 h-6 text-green-600" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+          <path
+            fillRule="evenodd"
+            d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
+            clipRule="evenodd"
+          />
+        </svg>
+      </div>
+
+      <div className="text-center">
+        <h2 className="text-base font-semibold text-slate-800">
+          Einladungslink für {invitedName}
+        </h2>
+        <p className="text-sm text-slate-500 mt-1">
+          Sende diesen Link an <strong>{invitedEmail}</strong>.{' '}
+          E-Mail-Versand wird in Kürze automatisch aktiviert.
+        </p>
+      </div>
+
+      <div className="space-y-2">
+        <input
+          id="invite-link-input"
+          type="text"
+          readOnly
+          value={inviteLink}
+          className="w-full px-3 py-2.5 text-xs rounded-lg border border-slate-300 bg-slate-50 text-slate-700 font-mono focus:outline-none focus:ring-2 focus:ring-blue-500"
+          aria-label="Einladungslink"
+          onClick={e => (e.target as HTMLInputElement).select()}
+        />
+        <button
+          type="button"
+          onClick={handleCopy}
+          className={`w-full min-h-[44px] rounded-lg text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 ${
+            copied
+              ? 'bg-green-600 text-white focus-visible:ring-green-500'
+              : 'bg-blue-600 text-white hover:bg-blue-700 active:bg-blue-800 focus-visible:ring-blue-500'
+          }`}
+        >
+          {copied ? 'Link kopiert ✓' : 'Link kopieren'}
+        </button>
+      </div>
+
+      <div className="bg-amber-50 border border-amber-200 rounded-lg p-3 text-sm text-amber-700">
+        <strong>Hinweis:</strong> E-Mail-Versand ist noch nicht aktiv (DNS ausstehend). Bitte teile den Link manuell.
+      </div>
+
+      <div className="flex flex-col gap-2 pt-1">
+        <button
+          type="button"
+          onClick={onInviteAnother}
+          className="w-full min-h-[48px] bg-white text-blue-600 rounded-lg text-sm font-medium border border-blue-200 hover:bg-blue-50 active:bg-blue-100 transition-colors"
+        >
+          Weitere einladen
+        </button>
+        <button
+          type="button"
+          onClick={onContinue}
+          className="w-full min-h-[48px] bg-slate-100 text-slate-700 rounded-lg text-sm font-medium hover:bg-slate-200 active:bg-slate-300 transition-colors"
+        >
+          Weiter →
+        </button>
+      </div>
+    </div>
+  )
+}
+
+interface Step2Props {
+  onDone: () => void
+  onSkip: () => void
+}
+
+function Step2Invite({ onDone, onSkip }: Step2Props) {
+  const uid = useId()
+  const [firstName, setFirstName] = useState('')
+  const [lastName, setLastName] = useState('')
+  const [email, setEmail] = useState('')
+  const [role, setRole] = useState('caregiver')
+  const [errors, setErrors] = useState<{ firstName?: string; lastName?: string; email?: string; api?: string }>({})
+  const [isLoading, setIsLoading] = useState(false)
+  const [inviteResult, setInviteResult] = useState<{
+    name: string
+    email: string
+    link: string
+  } | null>(null)
+
+  const inputClass = (field: keyof typeof errors) =>
+    `w-full px-3 py-3 text-sm rounded-lg border bg-white text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:border-transparent transition-colors ${
+      errors[field] ? 'border-red-400 focus:ring-red-400' : 'border-slate-300 focus:ring-blue-500'
+    }`
+
+  function validate() {
+    const next: typeof errors = {}
+    if (!firstName.trim()) next.firstName = 'Vorname ist erforderlich'
+    if (!lastName.trim()) next.lastName = 'Nachname ist erforderlich'
+    if (!email.trim()) {
+      next.email = 'E-Mail ist erforderlich'
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      next.email = 'Ungültiges E-Mail-Format'
+    }
+    return next
+  }
+
+  async function handleInvite() {
+    const validation = validate()
+    if (Object.keys(validation).length > 0) {
+      setErrors(validation)
+      return
+    }
+    setErrors({})
+    setIsLoading(true)
+    try {
+      const token = localStorage.getItem('auth-token')
+      const res = await fetch(`${API_URL}/api/v1/auth/invite`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          firstName: firstName.trim(),
+          lastName: lastName.trim(),
+          email: email.trim(),
+          role,
+        }),
+      })
+
+      const data = await res.json().catch(() => ({}))
+
+      if (res.ok || res.status === 201) {
+        const inviteToken = data.inviteToken as string
+        const inviteLink = `${APP_URL}/invite/accept?token=${inviteToken}`
+        setInviteResult({
+          name: `${firstName.trim()} ${lastName.trim()}`,
+          email: email.trim(),
+          link: inviteLink,
+        })
+        return
+      }
+
+      if (res.status === 409) {
+        setErrors({ email: 'Diese E-Mail-Adresse ist in Ihrer Organisation bereits vorhanden.' })
+      } else if (res.status === 403) {
+        setErrors({ api: 'Sie haben keine Berechtigung, Mitarbeitende einzuladen.' })
+      } else {
+        setErrors({ api: data.error ?? 'Einladung fehlgeschlagen. Bitte erneut versuchen.' })
+      }
+    } catch {
+      setErrors({ api: 'Verbindungsfehler. Bitte erneut versuchen.' })
+    } finally {
+      setIsLoading(false)
+    }
+  }
+
+  function handleInviteAnother() {
+    setFirstName('')
+    setLastName('')
+    setEmail('')
+    setRole('caregiver')
+    setErrors({})
+    setInviteResult(null)
+  }
+
+  if (inviteResult) {
+    return (
+      <MagicLinkDisplay
+        invitedName={inviteResult.name}
+        invitedEmail={inviteResult.email}
+        inviteLink={inviteResult.link}
+        onInviteAnother={handleInviteAnother}
+        onContinue={onDone}
+      />
+    )
+  }
+
+  return (
+    <div className="space-y-4">
       <div>
-        <h2 className="text-lg font-semibold text-slate-800 mb-1">Erste Pflegekraft anlegen</h2>
+        <h2 className="text-lg font-semibold text-slate-800 mb-1">Ersten Mitarbeiter einladen</h2>
         <p className="text-sm text-slate-500">
-          Fügen Sie jetzt Ihr erstes Teammitglied hinzu. Sie können jederzeit weitere unter{' '}
-          <strong>Mitarbeitende</strong> anlegen.
+          Laden Sie Ihr erstes Teammitglied ein. Sie können jederzeit weitere unter{' '}
+          <strong>Mitarbeitende</strong> einladen.
         </p>
       </div>
 
@@ -191,10 +333,14 @@ function Step2Staff({ onCreated, onSkip }: Step2Props) {
             type="text"
             autoComplete="given-name"
             value={firstName}
-            onChange={e => setFirstName(e.target.value)}
+            onChange={e => { setFirstName(e.target.value); setErrors((p: typeof errors) => ({ ...p, firstName: undefined })) }}
             placeholder="Anna"
-            className={inputClass(false)}
+            className={inputClass('firstName')}
+            aria-describedby={errors.firstName ? `${uid}-firstName-err` : undefined}
           />
+          {errors.firstName && (
+            <p id={`${uid}-firstName-err`} role="alert" className="mt-1 text-xs text-red-600">{errors.firstName}</p>
+          )}
         </div>
         <div>
           <label htmlFor={`${uid}-lastName`} className="block text-sm font-medium text-slate-700 mb-1">
@@ -205,70 +351,66 @@ function Step2Staff({ onCreated, onSkip }: Step2Props) {
             type="text"
             autoComplete="family-name"
             value={lastName}
-            onChange={e => setLastName(e.target.value)}
+            onChange={e => { setLastName(e.target.value); setErrors((p: typeof errors) => ({ ...p, lastName: undefined })) }}
             placeholder="Schmidt"
-            className={inputClass(false)}
+            className={inputClass('lastName')}
+            aria-describedby={errors.lastName ? `${uid}-lastName-err` : undefined}
           />
+          {errors.lastName && (
+            <p id={`${uid}-lastName-err`} role="alert" className="mt-1 text-xs text-red-600">{errors.lastName}</p>
+          )}
         </div>
       </div>
 
       <div>
-        <label htmlFor={`${uid}-qualification`} className="block text-sm font-medium text-slate-700 mb-1">
-          Qualifikation <span className="text-slate-400 font-normal">(optional)</span>
+        <label htmlFor={`${uid}-email`} className="block text-sm font-medium text-slate-700 mb-1">
+          E-Mail-Adresse <span aria-hidden="true" className="text-red-500">*</span>
+        </label>
+        <input
+          id={`${uid}-email`}
+          type="email"
+          autoComplete="email"
+          value={email}
+          onChange={e => { setEmail(e.target.value); setErrors((p: typeof errors) => ({ ...p, email: undefined })) }}
+          placeholder="anna.schmidt@pflegedienst.de"
+          className={inputClass('email')}
+          aria-describedby={errors.email ? `${uid}-email-err` : undefined}
+        />
+        {errors.email && (
+          <p id={`${uid}-email-err`} role="alert" className="mt-1 text-xs text-red-600">{errors.email}</p>
+        )}
+      </div>
+
+      <div>
+        <label htmlFor={`${uid}-role`} className="block text-sm font-medium text-slate-700 mb-1">
+          Rolle
         </label>
         <select
-          id={`${uid}-qualification`}
-          value={qualification}
-          onChange={e => setQualification(e.target.value)}
-          className={`${inputClass(false)} appearance-none bg-[url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")] bg-no-repeat bg-[right_12px_center]`}
+          id={`${uid}-role`}
+          value={role}
+          onChange={e => setRole(e.target.value)}
+          className={`${inputClass('api')} appearance-none bg-[url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")] bg-no-repeat bg-[right_12px_center]`}
         >
-          <option value="">Bitte wählen…</option>
-          {QUALIFICATION_OPTIONS.map(opt => (
+          {ROLE_OPTIONS.map(opt => (
             <option key={opt.value} value={opt.value}>{opt.label}</option>
           ))}
         </select>
       </div>
 
-      <div>
-        <label className="block text-sm font-medium text-slate-700 mb-2">Beschäftigung</label>
-        <div className="grid grid-cols-2 gap-2">
-          {EMPLOYMENT_OPTIONS.map(opt => (
-            <label
-              key={opt.value}
-              className={`flex items-center gap-2 px-3 py-2.5 rounded-lg border cursor-pointer transition-colors text-sm ${
-                employmentType === opt.value
-                  ? 'border-blue-500 bg-blue-50 text-blue-700 font-medium'
-                  : 'border-slate-200 text-slate-700 hover:bg-slate-50'
-              }`}
-            >
-              <input
-                type="radio"
-                name="employmentType"
-                value={opt.value}
-                checked={employmentType === opt.value}
-                onChange={() => setEmploymentType(opt.value)}
-                className="sr-only"
-              />
-              {opt.label}
-            </label>
-          ))}
-        </div>
-      </div>
-
-      {error && (
+      {errors.api && (
         <div role="alert" className="rounded-lg bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700">
-          {error}
+          {errors.api}
         </div>
       )}
 
       <div className="flex flex-col gap-2 pt-2">
         <button
           type="button"
-          onClick={handleCreate}
+          onClick={handleInvite}
           disabled={isLoading}
           className="w-full min-h-[48px] bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-700 active:bg-blue-800 disabled:opacity-50 disabled:cursor-not-allowed transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2"
         >
-          {isLoading ? 'Wird angelegt…' : 'Pflegekraft anlegen'}
+          {isLoading ? 'Einladung läuft…' : 'Einladungslink erstellen'}
         </button>
         <button
           type="button"
@@ -276,7 +418,7 @@ function Step2Staff({ onCreated, onSkip }: Step2Props) {
           disabled={isLoading}
           className="w-full min-h-[48px] bg-white text-slate-600 rounded-lg text-sm font-medium border border-slate-200 hover:bg-slate-50 active:bg-slate-100 disabled:opacity-50 transition-colors"
         >
-          Später einrichten
+          Jetzt überspringen
         </button>
       </div>
     </div>
@@ -367,8 +509,8 @@ export default function OnboardingWizard() {
         )}
 
         {step === 1 && (
-          <Step2Staff
-            onCreated={() => setStep(2)}
+          <Step2Invite
+            onDone={() => setStep(2)}
             onSkip={() => setStep(2)}
           />
         )}
