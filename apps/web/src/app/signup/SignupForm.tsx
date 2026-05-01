@@ -3,7 +3,7 @@
 import { useState, useId } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
-import { setStoredUser } from '@/lib/auth'
+import { setStoredUser, setStoredTenant } from '@/lib/auth'
 
 const BUNDESLAENDER = [
   { value: 'BW', label: 'Baden-Württemberg' },
@@ -111,6 +111,8 @@ export default function SignupForm() {
         const signupData = await res.json().catch(() => ({}))
         const tenantId: string = signupData.tenantId
 
+        localStorage.setItem('onboarding-tenant-name', tenantName.trim())
+
         // Auto-login with the newly created credentials
         const loginRes = await fetch(`${apiUrl}/api/v1/auth/login`, {
           method: 'POST',
@@ -123,6 +125,12 @@ export default function SignupForm() {
           localStorage.setItem('auth-token', accessToken)
           localStorage.setItem('refresh-token', refreshToken)
           setStoredUser(user)
+          setStoredTenant({
+            tenantId: user.tenantId as string,
+            tenantName: tenantName.trim(),
+            bundesland,
+            ikNummer: ikNummer.trim() || undefined,
+          })
           document.cookie = `auth-token=${accessToken}; path=/; SameSite=Lax; max-age=900`
           router.push('/onboarding')
         } else {
