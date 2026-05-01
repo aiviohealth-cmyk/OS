@@ -65,6 +65,19 @@ export class APIClient {
         throw new APIError("Session expired", 401);
       }
 
+      if (response.status === 402) {
+        let body: unknown;
+        try {
+          body = await response.clone().json();
+        } catch {
+          body = {};
+        }
+        if (typeof window !== 'undefined') {
+          window.dispatchEvent(new CustomEvent('payment:required', { detail: body }));
+        }
+        throw new APIError('Payment required', 402, JSON.stringify(body));
+      }
+
       if (!response.ok) {
         throw new APIError(`HTTP ${response.status}`, response.status, await response.text());
       }
