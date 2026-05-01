@@ -1,4 +1,4 @@
-import { pgTable, text, timestamp, boolean, varchar } from "drizzle-orm/pg-core";
+import { pgTable, text, timestamp, boolean, varchar, serial } from "drizzle-orm/pg-core";
 import { subscriptionStatusEnum } from "./stripe_subscriptions.js";
 
 // Tenants (Pflegedienste)
@@ -8,6 +8,7 @@ export const tenants = pgTable("tenants", {
   slug: varchar("slug", { length: 100 }).notNull().unique(),
   bundesland: varchar("bundesland", { length: 50 }).notNull(), // NRW, HE, BY, etc.
   ikNummer: varchar("ik_nummer", { length: 20 }), // Institutionskennzeichen (SGB XI)
+  tenantNumber: serial("tenant_number").unique().notNull(),
   active: boolean("active").notNull().default(true),
   // Stripe EU subscription fields
   stripeCustomerId: text("stripe_customer_id").unique(),
