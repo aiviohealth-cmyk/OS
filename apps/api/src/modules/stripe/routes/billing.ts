@@ -219,7 +219,7 @@ export async function billingRoutes(fastify: FastifyInstance): Promise<void> {
       try {
         const pdfUrl = await subscriptionService.getInvoicePdfUrl(tenantId, request.params.invoiceId);
         // Redirect to the Stripe-hosted PDF URL — no local storage (DSGVO compliant).
-        return reply.redirect(302, pdfUrl);
+        return reply.status(302).redirect(pdfUrl);
       } catch (err) {
         if (err instanceof ForbiddenError) {
           return reply.status(403).send({ error: err.message });
