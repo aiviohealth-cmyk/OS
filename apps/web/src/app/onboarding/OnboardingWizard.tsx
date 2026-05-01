@@ -462,7 +462,7 @@ function Step2Invite({ onDone, onSkip }: Step2Props) {
 
       if (res.ok || res.status === 201) {
         const inviteToken = data.inviteToken as string
-        const inviteLink = `${APP_URL}/invite/accept?token=${inviteToken}`
+        const inviteLink = `${APP_URL}/invite/accept?token=${inviteToken}&email=${encodeURIComponent(email.trim())}`
         setInviteResult({
           name: `${firstName.trim()} ${lastName.trim()}`,
           email: email.trim(),

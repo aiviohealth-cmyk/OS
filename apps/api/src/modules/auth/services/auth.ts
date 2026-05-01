@@ -171,6 +171,31 @@ export class AuthService {
     await this.db.delete(refreshTokens).where(eq(refreshTokens.token, refreshTokenValue));
   }
 
+  async acceptInvite(email: string, inviteToken: string, newPassword: string) {
+    const [user] = await this.db
+      .select()
+      .from(users)
+      .where(and(eq(users.email, email), eq(users.active, false)))
+      .limit(1);
+
+    if (!user) {
+      throw new Error("Invalid invite or already accepted");
+    }
+
+    if (!this.verifyPassword(inviteToken, user.passwordHash)) {
+      throw new Error("Invalid invite token");
+    }
+
+    const newHash = this.hashPassword(newPassword);
+
+    await this.db
+      .update(users)
+      .set({ passwordHash: newHash, active: true })
+      .where(eq(users.id, user.id));
+
+    return { email: user.email!, tenantId: user.tenantId, userId: user.id };
+  }
+
   async inviteStaff(tenantId: string, email: string, role: string, firstName: string, lastName: string) {
     const [existing] = await this.db
       .select({ id: users.id })

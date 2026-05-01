@@ -15,6 +15,36 @@ export interface LoginResponse {
   };
 }
 
+export interface AcceptInviteResponse {
+  email: string;
+  tenantId: string;
+  userId: string;
+}
+
+export async function acceptInvite(
+  email: string,
+  token: string,
+  newPassword: string
+): Promise<AcceptInviteResponse> {
+  let res: Response;
+  try {
+    res = await fetch(`${API_URL}/api/v1/auth/invite/accept`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email, token, newPassword }),
+    });
+  } catch {
+    throw new Error("CONNECTION_ERROR");
+  }
+
+  if (!res.ok) {
+    const data = await res.json().catch(() => ({}));
+    throw new Error(data.error || "ACCEPT_FAILED");
+  }
+
+  return res.json() as Promise<AcceptInviteResponse>;
+}
+
 export async function login(identifier: string, password: string): Promise<LoginResponse> {
   const body = COMPOSITE_ID_REGEX.test(identifier)
     ? { compositeId: identifier, password }

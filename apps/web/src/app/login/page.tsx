@@ -21,7 +21,9 @@ function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const registered = searchParams.get("registered") === "1";
-  const [identifier, setIdentifier] = useState("");
+  const invited = searchParams.get("invited") === "1";
+  const prefillEmail = searchParams.get("email") ?? "";
+  const [identifier, setIdentifier] = useState(prefillEmail);
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -86,6 +88,12 @@ function LoginForm() {
         </div>
       )}
 
+      {invited && (
+        <div className="bg-green-50 border border-green-200 text-green-700 text-sm rounded-lg px-3 py-2">
+          Konto aktiviert! Bitte melden Sie sich mit Ihren neuen Zugangsdaten an.
+        </div>
+      )}
+
       {error && (
         <div
           role="alert"
@@ -108,12 +116,20 @@ function LoginForm() {
           onChange={(e) => setIdentifier(e.target.value)}
           placeholder="z.B. 1:42"
           inputMode={identifierIsComposite ? "numeric" : "text"}
-          className="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+          className={`w-full border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
+            prefillEmail && identifier === prefillEmail
+              ? "bg-slate-50 border-slate-300 text-slate-600"
+              : "border-slate-200"
+          }`}
           aria-describedby="identifier-hint"
         />
         {showCompositeHint ? (
           <p id="identifier-hint" className="text-xs text-amber-600">
             Format: Mandant:Mitarbeiter (z.B. <code>1:42</code>) oder E-Mail-Adresse
+          </p>
+        ) : prefillEmail && identifier === prefillEmail ? (
+          <p id="identifier-hint" className="text-xs text-blue-500">
+            E-Mail aus Einladungslink vorausgefüllt — Sie können diese ändern.
           </p>
         ) : (
           <p id="identifier-hint" className="text-xs text-slate-400">

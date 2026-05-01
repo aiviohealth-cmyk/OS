@@ -37,6 +37,12 @@ const InviteStaffSchema = z.object({
   lastName: z.string().min(1).max(100),
 });
 
+const AcceptInviteSchema = z.object({
+  email: z.string().email(),
+  token: z.string().min(1),
+  newPassword: z.string().min(8),
+});
+
 export async function registerAuthRoutes(fastify: any) {
   const authService = new AuthService(db);
 
@@ -284,6 +290,49 @@ export async function registerAuthRoutes(fastify: any) {
       } catch (error: any) {
         const statusCode = error.message?.includes("already exists") ? 409 : 400;
         return reply.code(statusCode).send({ error: error.message || "Einladung fehlgeschlagen" });
+      }
+    }
+  );
+
+  // POST /api/v1/auth/invite/accept — set password and activate an invited user
+  fastify.post(
+    "/api/v1/auth/invite/accept",
+    {
+      schema: {
+        description: "Accept an invite: verify token, set new password, activate user",
+        tags: ["Auth"],
+        body: {
+          type: "object",
+          required: ["email", "token", "newPassword"],
+          properties: {
+            email: { type: "string", format: "email" },
+            token: { type: "string" },
+            newPassword: { type: "string", minLength: 8 },
+          },
+        },
+        response: {
+          200: {
+            type: "object",
+            properties: {
+              email: { type: "string" },
+              tenantId: { type: "string" },
+              userId: { type: "string" },
+            },
+          },
+        },
+      },
+    },
+    async (request: FastifyRequest, reply: FastifyReply) => {
+      try {
+        const { email, token, newPassword } = AcceptInviteSchema.parse(request.body);
+        const result = await authService.acceptInvite(email, token, newPassword);
+        return reply.code(200).send(result);
+      } catch (error: any) {
+        const statusCode =
+          error.message === "Invalid invite token" || error.message === "Invalid invite or already accepted"
+            ? 400
+            : 400;
+        return reply.code(statusCode).send({ error: error.message || "Invite acceptance failed" });
       }
     }
   );
