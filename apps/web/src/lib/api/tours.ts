@@ -1,6 +1,24 @@
 import { apiClient } from "./client";
 import type { Tour, Visit, CheckEvent } from "../types";
 
+// Raw visit shape returned by /v1/visits — includes staffId not in the shared Visit type
+export interface ApiVisit {
+  id: string;
+  tenantId: string;
+  tourId: string | null;
+  patientId: string;
+  staffId: string | null;
+  sortOrder: number;
+  scheduledAt: string | null;
+  durationMin: number | null;
+  actualCheckinAt: string | null;
+  actualCheckoutAt: string | null;
+  status: "scheduled" | "in_progress" | "completed" | "missed" | "cancelled" | "unassigned";
+  notes: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export const tourAPI = {
   /**
    * Get all tours with filters
@@ -138,6 +156,24 @@ export const tourAPI = {
   },
 
   /**
+   * Get all tours for today (GF Dashboard — all nurses)
+   * GET /v1/tours?date={today}
+   */
+  getTodayTours: async () => {
+    const today = new Date().toISOString().split("T")[0]!;
+    return apiClient.get<Tour[]>(`/v1/tours?date=${today}`);
+  },
+
+  /**
+   * Get all visits for a given date across all nurses
+   * GET /v1/visits?date={date}
+   */
+  getAllVisitsByDate: async (date?: string) => {
+    const d = date ?? new Date().toISOString().split("T")[0]!;
+    return apiClient.get<ApiVisit[]>(`/v1/visits?date=${d}`);
+  },
+
+  /**
    * Subscribe to real-time tour updates (Server-Sent Events)
    * GET /v1/tours/live
    * Returns EventSource for streaming updates
@@ -162,7 +198,7 @@ export const tourAPI = {
 
     eventSource.onerror = () => {
       console.error("SSE connection error");
-      eventSource.close();
+      // Reconnect with backoff is handled by the caller (useGFDashboard)
     };
 
     return eventSource;
@@ -170,6 +206,14 @@ export const tourAPI = {
 };
 
 export type TourLiveEvent = {
-  type: "visit:checkin" | "visit:checkout" | "tour:status_changed";
+  type:
+    | "visit:checkin"
+    | "visit:checkout"
+    | "visit:assigned"
+    | "visit:unassigned"
+    | "tour:status_changed"
+    | "tour:reordered"
+    | "connected"
+    | "heartbeat";
   data: Record<string, unknown>;
 };
