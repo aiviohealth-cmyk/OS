@@ -330,7 +330,42 @@ export async function registerAuthRoutes(fastify: any) {
         const { email, role, firstName, lastName } = InviteStaffSchema.parse(request.body);
         const result = await authService.inviteStaff(tenantId, email, role, firstName, lastName);
 
-        const emailSent = false; // set to true once RESEND_API_KEY is configured and email is dispatched
+        let emailSent = false;
+        const sendgridApiKey = process.env["SENDGRID_API_KEY"];
+        if (sendgridApiKey) {
+          const appUrl = process.env["APP_URL"] ?? "https://app.aivio.health";
+          const inviteUrl = `${appUrl}/invite/accept?token=${result.inviteToken}&email=${encodeURIComponent(result.email)}`;
+          try {
+            const sgRes = await fetch("https://api.sendgrid.com/v3/mail/send", {
+              method: "POST",
+              headers: {
+                Authorization: `Bearer ${sendgridApiKey}`,
+                "Content-Type": "application/json",
+              },
+              body: JSON.stringify({
+                personalizations: [
+                  { to: [{ email: result.email, name: `${firstName} ${lastName}` }] },
+                ],
+                from: { email: "noreply@aivio.health", name: "Aivio Health" },
+                subject: "Einladung zu Aivio Health",
+                content: [
+                  {
+                    type: "text/html",
+                    value: `<p>Hallo ${firstName},</p><p>Sie wurden von Ihrem Team zu Aivio Health eingeladen.</p><p><a href="${inviteUrl}" style="background:#2563eb;color:#fff;padding:10px 20px;border-radius:6px;text-decoration:none;display:inline-block;">Einladung annehmen</a></p><p>Oder kopieren Sie diesen Link: ${inviteUrl}</p>`,
+                  },
+                ],
+              }),
+            });
+            if (sgRes.ok) {
+              emailSent = true;
+            } else {
+              fastify.log.error({ status: sgRes.status }, "SendGrid: invite email failed");
+            }
+          } catch (emailErr: any) {
+            fastify.log.error({ err: emailErr }, "SendGrid: invite email error");
+          }
+        }
+
         const payload: Record<string, unknown> = {
           userId: result.userId,
           email: result.email,
@@ -340,7 +375,7 @@ export async function registerAuthRoutes(fastify: any) {
             : "Einladung gespeichert. E-Mail-Zustellung erfolgt nach DNS-Konfiguration.",
           emailSent,
         };
-        if (!process.env.RESEND_API_KEY) {
+        if (!emailSent) {
           payload.inviteToken = result.inviteToken;
         }
         return reply.code(201).send(payload);
