@@ -3,6 +3,7 @@ import { registerStaffRoutes } from "./routes/staff.js";
 import { registerContractRoutes } from "./routes/contracts.js";
 import { registerKostentraegerRoutes } from "./routes/kostentraeger.js";
 import { registerLeistungskomplexeRoutes } from "./routes/leistungskomplexe.js";
+import { registerConsentGateRoutes } from "./routes/consent-gates.js";
 
 export async function registerStammdatenModule(fastify: any) {
   // Register all stammdaten routes
@@ -11,6 +12,7 @@ export async function registerStammdatenModule(fastify: any) {
   await registerContractRoutes(fastify);
   await registerKostentraegerRoutes(fastify);
   await registerLeistungskomplexeRoutes(fastify);
+  await registerConsentGateRoutes(fastify);
 }
 
 export {
@@ -19,4 +21,5 @@ export {
   ContractsService,
   KostentraegerService,
   LeistungskomplexeService,
+  AnnexService,
 } from "./services/index.js";

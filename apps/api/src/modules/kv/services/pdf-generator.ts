@@ -1,6 +1,6 @@
 // @ts-nocheck
 import PdfPrinter from "pdfmake";
-import type { TDocumentDefinitions } from "pdfmake/interfaces.js";
+import type { Content, TDocumentDefinitions } from "pdfmake/interfaces.js";
 import { getLogoDataUrl } from "../../../assets/logo.js";
 
 // pdfmake requires font descriptors; using built-in Roboto via the standard path
@@ -79,59 +79,81 @@ export class PdfGeneratorService {
     return this.pdfToBuffer(docDef);
   }
 
-  async generatePflegevertragPdf(contract: any): Promise<Buffer> {
-    const docDef: TDocumentDefinitions = {
-      content: [
-        ...this.logoBlock(),
-        { text: "Pflegevertrag", style: "header" },
-        { text: "gemäß § 120 SGB XI", alignment: "center", margin: [0, 0, 0, 10] },
-        { text: `Vertragsnummer: ${contract.contractNumber}` },
-        { text: `Gültig ab: ${contract.validFrom}` },
-        ...(contract.validTo ? [{ text: `Gültig bis: ${contract.validTo}` }] : []),
-        { text: " " },
-        ...(contract.careGoals
-          ? [
-              { text: "Pflegeziele", style: "sectionHeader" },
-              { text: contract.careGoals, margin: [10, 0, 0, 0] },
-            ]
-          : []),
-        ...(contract.leistungen?.length
-          ? [
-              { text: "Vereinbarte Leistungen", style: "sectionHeader" },
-              {
-                table: {
-                  headerRows: 1,
-                  widths: ["*", "auto", "auto", "auto"],
-                  body: [
-                    ["Leistung", "Häufigkeit", "Menge", "Preis"],
-                    ...contract.leistungen.map((l: any) => [
-                      l.description,
-                      l.frequency,
-                      String(l.unitsPerPeriod),
-                      euros(l.priceCents),
-                    ]),
-                  ],
-                },
+  async generatePflegevertragPdf(
+    contract: any,
+    annexesContent?: Content[]
+  ): Promise<Buffer> {
+    const contractContent: Content[] = [
+      ...this.logoBlock(),
+      { text: "Pflegevertrag", style: "header" },
+      { text: "gemäß § 120 SGB XI", alignment: "center", margin: [0, 0, 0, 10] },
+      { text: `Vertragsnummer: ${contract.contractNumber}` },
+      { text: `Gültig ab: ${contract.validFrom}` },
+      ...(contract.validTo ? [{ text: `Gültig bis: ${contract.validTo}` }] : []),
+      { text: " " },
+      ...(contract.careGoals
+        ? [
+            { text: "Pflegeziele", style: "sectionHeader" },
+            { text: contract.careGoals, margin: [10, 0, 0, 0] },
+          ]
+        : []),
+      ...(contract.leistungen?.length
+        ? [
+            { text: "Vereinbarte Leistungen", style: "sectionHeader" },
+            {
+              table: {
+                headerRows: 1,
+                widths: ["*", "auto", "auto", "auto"],
+                body: [
+                  ["Leistung", "Häufigkeit", "Menge", "Preis"],
+                  ...contract.leistungen.map((l: any) => [
+                    l.description,
+                    l.frequency,
+                    String(l.unitsPerPeriod),
+                    euros(l.priceCents),
+                  ]),
+                ],
               },
-            ]
-          : []),
-        ...(contract.paymentTerms
-          ? [
-              { text: "Zahlungsbedingungen", style: "sectionHeader" },
-              { text: contract.paymentTerms, margin: [10, 0, 0, 0] },
-            ]
-          : []),
-        { text: " " },
-        { text: " " },
-        { text: "Unterschrift Patient / Gesetzlicher Betreuer:" },
-        { canvas: [{ type: "line", x1: 0, y1: 0, x2: 200, y2: 0, lineWidth: 1 }] },
-        { text: " " },
-        { text: "Unterschrift Pflegekraft / Pflegedienstleitung:" },
-        { canvas: [{ type: "line", x1: 0, y1: 0, x2: 200, y2: 0, lineWidth: 1 }] },
-      ],
+            },
+          ]
+        : []),
+      ...(contract.paymentTerms
+        ? [
+            { text: "Zahlungsbedingungen", style: "sectionHeader" },
+            { text: contract.paymentTerms, margin: [10, 0, 0, 0] },
+          ]
+        : []),
+      { text: " " },
+      { text: " " },
+      { text: "Unterschrift Patient / Gesetzlicher Betreuer:" },
+      { canvas: [{ type: "line", x1: 0, y1: 0, x2: 200, y2: 0, lineWidth: 1 }] },
+      { text: " " },
+      { text: "Unterschrift Pflegekraft / Pflegedienstleitung:" },
+      { canvas: [{ type: "line", x1: 0, y1: 0, x2: 200, y2: 0, lineWidth: 1 }] },
+    ];
+
+    // Append annexes as separate pages when provided
+    if (annexesContent?.length) {
+      contractContent.push({ text: "", pageBreak: "before" } as Content);
+      contractContent.push(...annexesContent);
+    }
+
+    const docDef: TDocumentDefinitions = {
+      content: contractContent,
       styles: {
         header: { fontSize: 20, bold: true, margin: [0, 0, 0, 4], alignment: "center" },
         sectionHeader: { fontSize: 13, bold: true, margin: [0, 10, 0, 4] },
+        // Annex styles (used when annexes are appended)
+        annexTitle: { fontSize: 16, bold: true, margin: [0, 0, 0, 2], alignment: "center" },
+        annexSubtitle: {
+          fontSize: 12,
+          italics: true,
+          margin: [0, 0, 0, 6],
+          alignment: "center",
+        },
+        providerName: { fontSize: 11, bold: true, margin: [0, 6, 0, 2] },
+        providerAddress: { fontSize: 10, margin: [0, 0, 0, 4] },
+        legalReview: { fontSize: 9, color: "#cc4400", italics: true },
       },
       defaultStyle: { font: "Roboto", fontSize: 11 },
     };

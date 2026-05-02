@@ -22,3 +22,5 @@ export { PflegevertragService } from "./services/pflegevertraege.js";
 export { LeistungsnachweisService } from "./services/leistungsnachweise.js";
 export { SignaturesService } from "./services/signatures.js";
 export { PdfGeneratorService } from "./services/pdf-generator.js";
+export { AnnexPdfService } from "./services/annex-pdf.js";
+export type { TenantBranding, PatientInfo } from "./services/annex-pdf.js";

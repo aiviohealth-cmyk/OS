@@ -3,6 +3,7 @@ import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import { PflegevertragService } from "../services/pflegevertraege.js";
 import { PdfGeneratorService } from "../services/pdf-generator.js";
+import { AnnexPdfService } from "../services/annex-pdf.js";
 
 const createContractSchema = z.object({
   validFrom: z.string().date(),
@@ -127,7 +128,7 @@ export async function pflegevertraegeRoutes(fastify: FastifyInstance) {
     }
   );
 
-  // GET /v1/kv/contracts/:id/pdf
+  // GET /v1/kv/contracts/:id/pdf — contract PDF with all 4 DSGVO annexes appended
   fastify.get(
     "/v1/kv/contracts/:id/pdf",
     { onRequest: [fastify.authenticate] },
@@ -140,13 +141,53 @@ export async function pflegevertraegeRoutes(fastify: FastifyInstance) {
       const contract = await contractSvc.getWithLeistungen(id);
       if (!contract) return reply.status(404).send({ error: "Not found" });
 
+      const annexSvc = new AnnexPdfService(tenantId);
+      const [branding, patientInfo] = await Promise.all([
+        annexSvc.getTenantBranding(),
+        annexSvc.getPatientInfo(contract.patientId),
+      ]);
+
+      const patient = patientInfo ?? {
+        firstName: "[Vorname]",
+        lastName: "[Nachname]",
+        dateOfBirth: "[Geburtsdatum]",
+        adresse: "[Adresse]",
+      };
+
+      const annexesContent = annexSvc.buildAllAnnexesContent(branding, patient);
+
       const pdfSvc = new PdfGeneratorService(tenantId);
-      const buffer = await pdfSvc.generatePflegevertragPdf(contract);
+      const buffer = await pdfSvc.generatePflegevertragPdf(contract, annexesContent);
 
       reply.header("Content-Type", "application/pdf");
       reply.header(
         "Content-Disposition",
         `attachment; filename="Pflegevertrag-${contract.contractNumber}.pdf"`
+      );
+      return reply.send(buffer);
+    }
+  );
+
+  // GET /v1/kv/contracts/:id/annexes/pdf — standalone DSGVO annexes PDF (A, B, C, D)
+  fastify.get(
+    "/v1/kv/contracts/:id/annexes/pdf",
+    { onRequest: [fastify.authenticate] },
+    async (request, reply) => {
+      const tenantId = request.user?.tenantId;
+      if (!tenantId) return reply.status(401).send({ error: "Unauthorized" });
+
+      const { id } = request.params as { id: string };
+      const contractSvc = new PflegevertragService(tenantId);
+      const contract = await contractSvc.getWithLeistungen(id);
+      if (!contract) return reply.status(404).send({ error: "Not found" });
+
+      const annexSvc = new AnnexPdfService(tenantId);
+      const buffer = await annexSvc.generateAnnexesPdf(contract.patientId);
+
+      reply.header("Content-Type", "application/pdf");
+      reply.header(
+        "Content-Disposition",
+        `attachment; filename="DSGVO-Anhaenge-${contract.contractNumber}.pdf"`
       );
       return reply.send(buffer);
     }

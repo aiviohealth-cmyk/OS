@@ -1,7 +1,10 @@
 import type { FastifyRequest, FastifyReply } from "fastify";
 import { ContractsService } from "../services/contracts.js";
+import { AnnexService, type AnnexType } from "../services/annex.js";
 import { ContractCreateSchema, ContractUpdateSchema } from "../../../schemas/stammdaten.js";
 import { EventsService, EventTypes } from "../../events/index.js";
+
+const VALID_ANNEXES = new Set<AnnexType>(["A", "B", "C", "D"]);
 
 const eventsSvc = new EventsService();
 
@@ -287,6 +290,120 @@ export async function registerContractRoutes(fastify: any) {
             message: error instanceof Error ? error.message : "Failed to remove Leistungskomplex",
           },
         });
+      }
+    }
+  );
+
+  // POST /api/v1/contracts/:id/annexes/:annex/sign
+  fastify.post(
+    "/api/v1/contracts/:id/annexes/:annex/sign",
+    {
+      onRequest: [fastify.authenticate],
+      schema: {
+        description: "Sign a DSGVO annex for a contract (A/B/C/D)",
+        tags: ["DSGVO"],
+        params: {
+          type: "object",
+          properties: {
+            id: { type: "string" },
+            annex: { type: "string", enum: ["A", "B", "C", "D"] },
+          },
+        },
+        body: { type: "object", properties: { deviceId: { type: "string" } } },
+      },
+    },
+    async (request: FastifyRequest, reply: FastifyReply) => {
+      try {
+        const tenantId = (request.user as any).tenantId;
+        const { id, annex } = request.params as { id: string; annex: string };
+        const { deviceId } = (request.body as any) ?? {};
+
+        if (!VALID_ANNEXES.has(annex as AnnexType)) {
+          return reply.code(422).send({ error: { code: "INVALID_ANNEX", message: "annex must be A, B, C or D" } });
+        }
+
+        const svc = new AnnexService(tenantId);
+        const updated = await svc.signAnnex(id, annex as AnnexType, {
+          deviceId,
+          ipAddress: request.ip,
+          actorUserId: (request.user as any).sub,
+        });
+
+        return reply.code(200).send({ data: updated });
+      } catch (error) {
+        const msg = error instanceof Error ? error.message : "Failed to sign annex";
+        const code = msg === "Contract not found" ? 404 : 400;
+        return reply.code(code).send({ error: { code: code === 404 ? "NOT_FOUND" : "SIGN_ERROR", message: msg } });
+      }
+    }
+  );
+
+  // POST /api/v1/contracts/:id/annexes/:annex/revoke
+  fastify.post(
+    "/api/v1/contracts/:id/annexes/:annex/revoke",
+    {
+      onRequest: [fastify.authenticate],
+      schema: {
+        description: "Revoke a DSGVO annex for a contract (A/B/C/D)",
+        tags: ["DSGVO"],
+        params: {
+          type: "object",
+          properties: {
+            id: { type: "string" },
+            annex: { type: "string", enum: ["A", "B", "C", "D"] },
+          },
+        },
+      },
+    },
+    async (request: FastifyRequest, reply: FastifyReply) => {
+      try {
+        const tenantId = (request.user as any).tenantId;
+        const { id, annex } = request.params as { id: string; annex: string };
+
+        if (!VALID_ANNEXES.has(annex as AnnexType)) {
+          return reply.code(422).send({ error: { code: "INVALID_ANNEX", message: "annex must be A, B, C or D" } });
+        }
+
+        const svc = new AnnexService(tenantId);
+        const updated = await svc.revokeAnnex(id, annex as AnnexType, {
+          ipAddress: request.ip,
+          actorUserId: (request.user as any).sub,
+        });
+
+        return reply.code(200).send({ data: updated });
+      } catch (error) {
+        const msg = error instanceof Error ? error.message : "Failed to revoke annex";
+        const code = msg === "Contract not found" ? 404 : 400;
+        return reply.code(code).send({ error: { code: code === 404 ? "NOT_FOUND" : "REVOKE_ERROR", message: msg } });
+      }
+    }
+  );
+
+  // GET /api/v1/contracts/:id/annexes/audit-log
+  fastify.get(
+    "/api/v1/contracts/:id/annexes/audit-log",
+    {
+      onRequest: [fastify.authenticate],
+      schema: {
+        description: "Get DSGVO annex audit log for a contract",
+        tags: ["DSGVO"],
+        params: {
+          type: "object",
+          properties: { id: { type: "string" } },
+        },
+      },
+    },
+    async (request: FastifyRequest, reply: FastifyReply) => {
+      try {
+        const tenantId = (request.user as any).tenantId;
+        const { id } = request.params as { id: string };
+
+        const svc = new AnnexService(tenantId);
+        const log = await svc.getAuditLog(id);
+
+        return reply.code(200).send({ data: log });
+      } catch (error) {
+        return reply.code(400).send({ error: { code: "GET_ERROR", message: error instanceof Error ? error.message : "Failed to get audit log" } });
       }
     }
   );
