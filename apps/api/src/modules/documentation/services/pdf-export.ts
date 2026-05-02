@@ -38,9 +38,7 @@ export async function generatePatientPdf(
 
   const logoDataUrl = getLogoDataUrl();
   const content: any[] = [
-    ...(logoDataUrl
-      ? [{ image: logoDataUrl, width: 160, margin: [0, 0, 0, 12] }]
-      : []),
+    ...(logoDataUrl ? [{ image: logoDataUrl, width: 160, margin: [0, 0, 0, 12] }] : []),
     { text: "MDK Pflegedokumentation", style: "header" },
     {
       text: `${patientName}${birthdate ? `, geb. ${birthdate}` : ""}`,

@@ -42,12 +42,7 @@ export class HessenDTAAdapter {
         status: billingClaims.status,
       })
       .from(billingClaims)
-      .where(
-        and(
-          eq(billingClaims.id, claimId),
-          eq(billingClaims.tenantId, tenantId)
-        )
-      )
+      .where(and(eq(billingClaims.id, claimId), eq(billingClaims.tenantId, tenantId)))
       .then((r) => r[0]);
 
     if (!claim) throw new Error(`Claim ${claimId} not found`);
@@ -223,12 +218,8 @@ class HessenDTA302Builder {
     // Hessen Meldungskennung segment (HE-specific)
     this.lines.push(`MLD|HE|${this.config.billingPeriod}|AMP`);
 
-    this.lines.push(
-      `NAM|${this.config.patient.lastName}|${this.config.patient.firstName}`
-    );
-    this.lines.push(
-      `ADR|${this.config.patient.street}|${this.config.patient.houseNumber}`
-    );
+    this.lines.push(`NAM|${this.config.patient.lastName}|${this.config.patient.firstName}`);
+    this.lines.push(`ADR|${this.config.patient.street}|${this.config.patient.houseNumber}`);
     this.lines.push(`PLZ|${this.config.patient.postalCode}|${this.config.patient.city}`);
     this.lines.push(`DOB|${dob.replace(/-/g, "")}`);
 
@@ -241,10 +232,7 @@ class HessenDTA302Builder {
       const posCents = pos.quantity * pos.unitCents;
       totalCents += posCents;
 
-      const performedDate = pos.performedAt
-        .toISOString()
-        .split("T")[0]
-        .replace(/-/g, "");
+      const performedDate = pos.performedAt.toISOString().split("T")[0].replace(/-/g, "");
 
       this.lines.push(
         `SLF|${pos.lkNumber}|${pos.quantity}|${pos.unitCents}|${posCents}|${performedDate}`

@@ -2,9 +2,7 @@ import { scryptSync, randomBytes, timingSafeEqual } from "node:crypto";
 import { users, refreshTokens, tenants } from "@aivio/db";
 import { eq, and } from "@aivio/db";
 
-type LoginInput =
-  | { email: string; password: string }
-  | { compositeId: string; password: string };
+type LoginInput = { email: string; password: string } | { compositeId: string; password: string };
 
 export class AuthService {
   constructor(private db: any) {}
@@ -20,7 +18,17 @@ export class AuthService {
     lastName: string;
     consentGivenAt: Date;
   }) {
-    const { tenantName, tenantSlug, bundesland, ikNummer, email, password, firstName, lastName, consentGivenAt } = data;
+    const {
+      tenantName,
+      tenantSlug,
+      bundesland,
+      ikNummer,
+      email,
+      password,
+      firstName,
+      lastName,
+      consentGivenAt,
+    } = data;
 
     const [existingEmail] = await this.db
       .select({ id: users.id })
@@ -65,7 +73,7 @@ export class AuthService {
   }
 
   async login(input: LoginInput) {
-    let foundUser: (typeof users.$inferSelect) | undefined;
+    let foundUser: typeof users.$inferSelect | undefined;
 
     if ("compositeId" in input) {
       const [tenantPart, employeePart] = input.compositeId.split(":");
@@ -196,7 +204,13 @@ export class AuthService {
     return { email: user.email!, tenantId: user.tenantId, userId: user.id };
   }
 
-  async inviteStaff(tenantId: string, email: string, role: string, firstName: string, lastName: string) {
+  async inviteStaff(
+    tenantId: string,
+    email: string,
+    role: string,
+    firstName: string,
+    lastName: string
+  ) {
     const [existing] = await this.db
       .select({ id: users.id })
       .from(users)

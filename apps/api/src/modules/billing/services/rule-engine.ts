@@ -374,17 +374,14 @@ export class RuleEngine {
     // HE_LK_DAILY_MAX: Maximale LK-Anzahl pro Tag in Hessen (max. 5 LK/Tag)
     this.heRules.set("HE_LK_DAILY_MAX", {
       id: "HE_LK_DAILY_MAX",
-      description:
-        "Maximale LK-Anzahl pro Tag in Hessen: max. 5 verschiedene LKs pro Patient/Tag",
+      description: "Maximale LK-Anzahl pro Tag in Hessen: max. 5 verschiedene LKs pro Patient/Tag",
       severity: "error",
       evaluate: async (claim, positions) => {
         const maxPerDay = 5;
         const byPatientDate: Map<string, string[]> = new Map();
 
         for (const pos of positions) {
-          const date = new Date(pos.serviceRecord.performedAt)
-            .toISOString()
-            .split("T")[0];
+          const date = new Date(pos.serviceRecord.performedAt).toISOString().split("T")[0];
           const key = `${pos.serviceRecord.patientId}:${date}`;
           if (!byPatientDate.has(key)) byPatientDate.set(key, []);
           byPatientDate.get(key)!.push(pos.id);
@@ -407,12 +404,19 @@ export class RuleEngine {
     // HE_LK_QUALIFICATION: Qualifikationsanforderungen HE-spezifisch (HE11–HE19 = Behandlungspflege)
     this.heRules.set("HE_LK_QUALIFICATION", {
       id: "HE_LK_QUALIFICATION",
-      description:
-        "HE Behandlungspflege-LKs (HE11–HE19) erfordern Pflegefachkraft oder Arzt",
+      description: "HE Behandlungspflege-LKs (HE11–HE19) erfordern Pflegefachkraft oder Arzt",
       severity: "error",
       evaluate: async (claim, positions) => {
         const treatmentLks = [
-          "HE11", "HE12", "HE13", "HE14", "HE15", "HE16", "HE17", "HE18", "HE19",
+          "HE11",
+          "HE12",
+          "HE13",
+          "HE14",
+          "HE15",
+          "HE16",
+          "HE17",
+          "HE18",
+          "HE19",
         ];
         const errors = [];
 
@@ -441,8 +445,7 @@ export class RuleEngine {
     // HE_TOUR_ALIGNMENT: Tour-Zeiten müssen mit HE-Vertragszeiten übereinstimmen (±20 Min.)
     this.heRules.set("HE_TOUR_ALIGNMENT", {
       id: "HE_TOUR_ALIGNMENT",
-      description:
-        "HE: Service Record muss einem Visit entsprechen (±20 Min. — strenger als NRW)",
+      description: "HE: Service Record muss einem Visit entsprechen (±20 Min. — strenger als NRW)",
       severity: "error",
       evaluate: async (claim, positions) => {
         const toleranceMinutes = 20; // Hessen: stricter than NRW's 30 min
@@ -470,9 +473,7 @@ export class RuleEngine {
             }
 
             const recordTime = new Date(record.performedAt).getTime();
-            const visitTime = new Date(
-              visit.scheduledTime || visit.startTime
-            ).getTime();
+            const visitTime = new Date(visit.scheduledTime || visit.startTime).getTime();
             const diffMinutes = Math.abs(recordTime - visitTime) / (1000 * 60);
 
             if (diffMinutes > toleranceMinutes) {
@@ -495,8 +496,7 @@ export class RuleEngine {
     // HE_KOSTENTRAEGER_RULES: HE-spezifische Kostenträger-Regeln (HE IK-Nummern 580xxxxxx)
     this.heRules.set("HE_KOSTENTRAEGER_RULES", {
       id: "HE_KOSTENTRAEGER_RULES",
-      description:
-        "HE: Kostenträger muss ein Hessen-IK haben (IK beginnt mit '580')",
+      description: "HE: Kostenträger muss ein Hessen-IK haben (IK beginnt mit '580')",
       severity: "error",
       evaluate: async (claim) => {
         const errors = [];
@@ -515,8 +515,7 @@ export class RuleEngine {
     // HE_DOCUMENTATION_REQUIRED: Pflicht-Dokumentation für HE-Abrechnung
     this.heRules.set("HE_DOCUMENTATION_REQUIRED", {
       id: "HE_DOCUMENTATION_REQUIRED",
-      description:
-        "HE: Jeder Service Record muss eine Dokumentationseintrag-Referenz haben",
+      description: "HE: Jeder Service Record muss eine Dokumentationseintrag-Referenz haben",
       severity: "error",
       evaluate: async (claim, positions) => {
         const errors = [];
@@ -538,13 +537,20 @@ export class RuleEngine {
     // HE_PFLEGEGRAD_BILLING: Pflegegrad-spezifische Abrechnungsregeln HE
     this.heRules.set("HE_PFLEGEGRAD_BILLING", {
       id: "HE_PFLEGEGRAD_BILLING",
-      description:
-        "HE: Pflegegrad muss für abgerechneten LK-Typ ausreichen (PG1 nur Grundpflege)",
+      description: "HE: Pflegegrad muss für abgerechneten LK-Typ ausreichen (PG1 nur Grundpflege)",
       severity: "error",
       evaluate: async (claim, positions) => {
         // Behandlungspflege (HE11–HE19) requires at least PG2
         const treatmentLks = [
-          "HE11", "HE12", "HE13", "HE14", "HE15", "HE16", "HE17", "HE18", "HE19",
+          "HE11",
+          "HE12",
+          "HE13",
+          "HE14",
+          "HE15",
+          "HE16",
+          "HE17",
+          "HE18",
+          "HE19",
         ];
         const errors = [];
 
@@ -569,8 +575,7 @@ export class RuleEngine {
     // HE_MONTHLY_BUDGET: Monatliches Budget-Cap für HE (Betreuungsleistungen max. 4x/Monat)
     this.heRules.set("HE_MONTHLY_BUDGET", {
       id: "HE_MONTHLY_BUDGET",
-      description:
-        "HE: Betreuungsleistungen (HE23, HE24) max. 4x pro Monat abrechnungsfähig",
+      description: "HE: Betreuungsleistungen (HE23, HE24) max. 4x pro Monat abrechnungsfähig",
       severity: "warning",
       evaluate: async (claim, positions) => {
         const monthlyLimits: Record<string, number> = {
@@ -615,17 +620,12 @@ export class RuleEngine {
           ["HE06", "HE07"], // Nahrungsaufnahme + Mahlzeitzubereitung nicht kombinierbar
         ];
 
-        const byPatientDate: Map<
-          string,
-          { lkNumber: string; posId: string }[]
-        > = new Map();
+        const byPatientDate: Map<string, { lkNumber: string; posId: string }[]> = new Map();
 
         for (const pos of positions) {
           const lk = await this.getLK(pos.lkId);
           if (!lk) continue;
-          const date = new Date(pos.serviceRecord.performedAt)
-            .toISOString()
-            .split("T")[0];
+          const date = new Date(pos.serviceRecord.performedAt).toISOString().split("T")[0];
           const key = `${pos.serviceRecord.patientId}:${date}`;
           if (!byPatientDate.has(key)) byPatientDate.set(key, []);
           byPatientDate.get(key)!.push({ lkNumber: lk.lkNumber, posId: pos.id });
@@ -654,8 +654,7 @@ export class RuleEngine {
     // HE_MULTI_SERVICE: Mehrfachleistungen HE-Regelwerk — max. 2 Besuche/Tag/Patient
     this.heRules.set("HE_MULTI_SERVICE", {
       id: "HE_MULTI_SERVICE",
-      description:
-        "HE: Maximal 2 Pflegebesuche pro Patient und Tag ohne Sondergenehmigung",
+      description: "HE: Maximal 2 Pflegebesuche pro Patient und Tag ohne Sondergenehmigung",
       severity: "warning",
       evaluate: async (claim, positions) => {
         const maxVisitsPerDay = 2;
@@ -676,9 +675,7 @@ export class RuleEngine {
             const [, date] = key.split(":");
             const allPositions = positions
               .filter((p) => {
-                const d = new Date(p.serviceRecord.performedAt)
-                  .toISOString()
-                  .split("T")[0];
+                const d = new Date(p.serviceRecord.performedAt).toISOString().split("T")[0];
                 return d === date;
               })
               .map((p) => p.id);

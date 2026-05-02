@@ -43,7 +43,8 @@ export async function registerConsentGateRoutes(fastify: any) {
     {
       onRequest: [fastify.authenticate],
       schema: {
-        description: "Check whether a client has consented to voice recordings (Annex A + C required)",
+        description:
+          "Check whether a client has consented to voice recordings (Annex A + C required)",
         tags: ["DSGVO"],
         params: {
           type: "object",

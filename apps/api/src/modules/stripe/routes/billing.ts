@@ -139,7 +139,7 @@ export async function billingRoutes(fastify: FastifyInstance): Promise<void> {
         request.log.error({ err }, "Failed to create portal session");
         return reply.status(500).send({ error: "Failed to create portal session" });
       }
-    },
+    }
   );
 
   // GET /api/billing/invoices
@@ -190,7 +190,7 @@ export async function billingRoutes(fastify: FastifyInstance): Promise<void> {
         request.log.error({ err }, "Failed to list invoices");
         return reply.status(500).send({ error: "Failed to list invoices" });
       }
-    },
+    }
   );
 
   // GET /api/billing/invoices/:invoiceId/pdf
@@ -217,7 +217,10 @@ export async function billingRoutes(fastify: FastifyInstance): Promise<void> {
       if (!tenantId) return reply.status(401).send({ error: "Unauthorized" });
 
       try {
-        const pdfUrl = await subscriptionService.getInvoicePdfUrl(tenantId, request.params.invoiceId);
+        const pdfUrl = await subscriptionService.getInvoicePdfUrl(
+          tenantId,
+          request.params.invoiceId
+        );
         // Redirect to the Stripe-hosted PDF URL — no local storage (DSGVO compliant).
         return reply.status(302).redirect(pdfUrl);
       } catch (err) {
@@ -227,6 +230,6 @@ export async function billingRoutes(fastify: FastifyInstance): Promise<void> {
         request.log.error({ err }, "Failed to get invoice PDF");
         return reply.status(500).send({ error: "Failed to get invoice PDF" });
       }
-    },
+    }
   );
 }

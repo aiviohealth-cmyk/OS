@@ -79,10 +79,7 @@ export class PdfGeneratorService {
     return this.pdfToBuffer(docDef);
   }
 
-  async generatePflegevertragPdf(
-    contract: any,
-    annexesContent?: Content[]
-  ): Promise<Buffer> {
+  async generatePflegevertragPdf(contract: any, annexesContent?: Content[]): Promise<Buffer> {
     const contractContent: Content[] = [
       ...this.logoBlock(),
       { text: "Pflegevertrag", style: "header" },

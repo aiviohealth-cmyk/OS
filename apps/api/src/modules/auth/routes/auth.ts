@@ -3,11 +3,32 @@ import { z } from "zod";
 import { AuthService } from "../services/auth.js";
 import { db } from "@aivio/db";
 
-const BUNDESLAENDER = ["BW", "BY", "BE", "BB", "HB", "HH", "HE", "MV", "NI", "NW", "RP", "SL", "SN", "ST", "SH", "TH"] as const;
+const BUNDESLAENDER = [
+  "BW",
+  "BY",
+  "BE",
+  "BB",
+  "HB",
+  "HH",
+  "HE",
+  "MV",
+  "NI",
+  "NW",
+  "RP",
+  "SL",
+  "SN",
+  "ST",
+  "SH",
+  "TH",
+] as const;
 
 const SignupSchema = z.object({
   tenantName: z.string().min(2).max(255),
-  tenantSlug: z.string().min(2).max(100).regex(/^[a-z0-9-]+$/),
+  tenantSlug: z
+    .string()
+    .min(2)
+    .max(100)
+    .regex(/^[a-z0-9-]+$/),
   bundesland: z.enum(BUNDESLAENDER),
   ikNummer: z.string().optional(),
   email: z.string().email(),
@@ -55,7 +76,16 @@ export async function registerAuthRoutes(fastify: any) {
         tags: ["Auth"],
         body: {
           type: "object",
-          required: ["tenantName", "tenantSlug", "bundesland", "email", "password", "firstName", "lastName", "consent"],
+          required: [
+            "tenantName",
+            "tenantSlug",
+            "bundesland",
+            "email",
+            "password",
+            "firstName",
+            "lastName",
+            "consent",
+          ],
           properties: {
             tenantName: { type: "string", minLength: 2, maxLength: 255 },
             tenantSlug: { type: "string", minLength: 2, maxLength: 100, pattern: "^[a-z0-9-]+$" },
@@ -104,7 +134,10 @@ export async function registerAuthRoutes(fastify: any) {
           message: "Registration successful. You can now log in.",
         });
       } catch (error: any) {
-        if (error.message === "Email already registered" || error.message === "Tenant slug already taken") {
+        if (
+          error.message === "Email already registered" ||
+          error.message === "Tenant slug already taken"
+        ) {
           return reply.code(409).send({ error: error.message });
         }
         return reply.code(400).send({ error: error.message || "Signup failed" });
@@ -253,14 +286,18 @@ export async function registerAuthRoutes(fastify: any) {
     {
       onRequest: [fastify.authenticate],
       schema: {
-        description: "Invite a staff member by email (creates inactive account; email delivery pending DNS setup)",
+        description:
+          "Invite a staff member by email (creates inactive account; email delivery pending DNS setup)",
         tags: ["Auth"],
         body: {
           type: "object",
           required: ["email", "role", "firstName", "lastName"],
           properties: {
             email: { type: "string", format: "email" },
-            role: { type: "string", enum: ["admin", "coordinator", "caregiver", "billing", "readonly"] },
+            role: {
+              type: "string",
+              enum: ["admin", "coordinator", "caregiver", "billing", "readonly"],
+            },
             firstName: { type: "string", minLength: 1, maxLength: 100 },
             lastName: { type: "string", minLength: 1, maxLength: 100 },
           },
@@ -285,7 +322,9 @@ export async function registerAuthRoutes(fastify: any) {
         const tenantId = (request.user as any).tenantId;
         const callerRole = (request.user as any).role;
         if (callerRole !== "admin" && callerRole !== "coordinator") {
-          return reply.code(403).send({ error: "Nur Admins und Koordinatoren können Mitarbeitende einladen" });
+          return reply
+            .code(403)
+            .send({ error: "Nur Admins und Koordinatoren können Mitarbeitende einladen" });
         }
 
         const { email, role, firstName, lastName } = InviteStaffSchema.parse(request.body);
@@ -347,7 +386,8 @@ export async function registerAuthRoutes(fastify: any) {
         return reply.code(200).send(result);
       } catch (error: any) {
         const statusCode =
-          error.message === "Invalid invite token" || error.message === "Invalid invite or already accepted"
+          error.message === "Invalid invite token" ||
+          error.message === "Invalid invite or already accepted"
             ? 400
             : 400;
         return reply.code(statusCode).send({ error: error.message || "Invite acceptance failed" });

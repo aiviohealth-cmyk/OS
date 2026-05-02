@@ -175,11 +175,7 @@ describe("RuleEngine — Hessen (HE) Compliance Rules", () => {
         }))
       );
 
-      const errors = await engine.executePlausibilityCheck(
-        TENANT_ID,
-        claim!.id,
-        "HE"
-      );
+      const errors = await engine.executePlausibilityCheck(TENANT_ID, claim!.id, "HE");
 
       const dailyMaxErrors = errors.filter((e) => e.ruleId === "HE_LK_DAILY_MAX");
       expect(dailyMaxErrors.length).toBeGreaterThan(0);
@@ -228,11 +224,7 @@ describe("RuleEngine — Hessen (HE) Compliance Rules", () => {
         }))
       );
 
-      const errors = await engine.executePlausibilityCheck(
-        TENANT_ID,
-        claim!.id,
-        "HE"
-      );
+      const errors = await engine.executePlausibilityCheck(TENANT_ID, claim!.id, "HE");
 
       const dailyMaxErrors = errors.filter((e) => e.ruleId === "HE_LK_DAILY_MAX");
       expect(dailyMaxErrors.length).toBe(0);
@@ -278,11 +270,7 @@ describe("RuleEngine — Hessen (HE) Compliance Rules", () => {
         totalCents: 1230,
       });
 
-      const errors = await engine.executePlausibilityCheck(
-        TENANT_ID,
-        claim!.id,
-        "HE"
-      );
+      const errors = await engine.executePlausibilityCheck(TENANT_ID, claim!.id, "HE");
 
       const qualErrors = errors.filter((e) => e.ruleId === "HE_LK_QUALIFICATION");
       expect(qualErrors.length).toBeGreaterThan(0);
@@ -316,16 +304,42 @@ describe("RuleEngine — Hessen (HE) Compliance Rules", () => {
 
       const [sr1] = await db
         .insert(serviceRecords)
-        .values({ tenantId: TENANT_ID, patientId: PATIENT_ID, lkId: HE01_ID, performedAt: today, status: "confirmed" })
+        .values({
+          tenantId: TENANT_ID,
+          patientId: PATIENT_ID,
+          lkId: HE01_ID,
+          performedAt: today,
+          status: "confirmed",
+        })
         .returning();
       const [sr2] = await db
         .insert(serviceRecords)
-        .values({ tenantId: TENANT_ID, patientId: PATIENT_ID, lkId: HE02_ID, performedAt: today, status: "confirmed" })
+        .values({
+          tenantId: TENANT_ID,
+          patientId: PATIENT_ID,
+          lkId: HE02_ID,
+          performedAt: today,
+          status: "confirmed",
+        })
         .returning();
 
       await db.insert(billingPositions).values([
-        { claimId: claim!.id, serviceRecordId: sr1!.id, lkId: HE01_ID, quantity: 1, unitCents: 1890, totalCents: 1890 },
-        { claimId: claim!.id, serviceRecordId: sr2!.id, lkId: HE02_ID, quantity: 1, unitCents: 3120, totalCents: 3120 },
+        {
+          claimId: claim!.id,
+          serviceRecordId: sr1!.id,
+          lkId: HE01_ID,
+          quantity: 1,
+          unitCents: 1890,
+          totalCents: 1890,
+        },
+        {
+          claimId: claim!.id,
+          serviceRecordId: sr2!.id,
+          lkId: HE02_ID,
+          quantity: 1,
+          unitCents: 3120,
+          totalCents: 3120,
+        },
       ]);
 
       const errors = await engine.executePlausibilityCheck(TENANT_ID, claim!.id, "HE");
@@ -352,7 +366,13 @@ describe("RuleEngine — Hessen (HE) Compliance Rules", () => {
 
       const [sr] = await db
         .insert(serviceRecords)
-        .values({ tenantId: TENANT_ID, patientId: PATIENT_ID, lkId: HE01_ID, performedAt: new Date(), status: "confirmed" })
+        .values({
+          tenantId: TENANT_ID,
+          patientId: PATIENT_ID,
+          lkId: HE01_ID,
+          performedAt: new Date(),
+          status: "confirmed",
+        })
         .returning();
 
       await db.insert(billingPositions).values({
@@ -390,7 +410,13 @@ describe("RuleEngine — Hessen (HE) Compliance Rules", () => {
 
       const [sr] = await db
         .insert(serviceRecords)
-        .values({ tenantId: TENANT_ID, patientId: PATIENT_ID, lkId: HE01_ID, performedAt: new Date(), status: "confirmed" })
+        .values({
+          tenantId: TENANT_ID,
+          patientId: PATIENT_ID,
+          lkId: HE01_ID,
+          performedAt: new Date(),
+          status: "confirmed",
+        })
         .returning();
 
       await db.insert(billingPositions).values({
@@ -425,7 +451,13 @@ describe("RuleEngine — Hessen (HE) Compliance Rules", () => {
 
       const [sr] = await db
         .insert(serviceRecords)
-        .values({ tenantId: TENANT_ID, patientId: PATIENT_ID, lkId: HE01_ID, performedAt: new Date(), status: "confirmed" })
+        .values({
+          tenantId: TENANT_ID,
+          patientId: PATIENT_ID,
+          lkId: HE01_ID,
+          performedAt: new Date(),
+          status: "confirmed",
+        })
         .returning();
 
       await db.insert(billingPositions).values({
@@ -467,7 +499,13 @@ describe("RuleEngine — Hessen (HE) Compliance Rules", () => {
         date.setDate(date.getDate() - i);
         const [sr] = await db
           .insert(serviceRecords)
-          .values({ tenantId: TENANT_ID, patientId: PATIENT_ID, lkId: HE23_ID, performedAt: date, status: "confirmed" })
+          .values({
+            tenantId: TENANT_ID,
+            patientId: PATIENT_ID,
+            lkId: HE23_ID,
+            performedAt: date,
+            status: "confirmed",
+          })
           .returning();
         records.push(sr!);
       }
@@ -510,7 +548,13 @@ describe("RuleEngine — Hessen (HE) Compliance Rules", () => {
         date.setDate(date.getDate() - i);
         const [sr] = await db
           .insert(serviceRecords)
-          .values({ tenantId: TENANT_ID, patientId: PATIENT_ID, lkId: HE23_ID, performedAt: date, status: "confirmed" })
+          .values({
+            tenantId: TENANT_ID,
+            patientId: PATIENT_ID,
+            lkId: HE23_ID,
+            performedAt: date,
+            status: "confirmed",
+          })
           .returning();
         records.push(sr!);
       }
