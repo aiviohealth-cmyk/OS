@@ -38,7 +38,7 @@ interface WarningDialog {
 }
 
 export function PlanningBoard() {
-  const today = new Date().toISOString().split("T")[0];
+  const today = new Date().toISOString().slice(0, 10);
   const [selectedDate, setSelectedDate] = useState(today);
   const [showNewTour, setShowNewTour] = useState(false);
   const [warningDialog, setWarningDialog] = useState<WarningDialog | null>(null);
@@ -211,6 +211,10 @@ export function PlanningBoard() {
             onDragStart({ active }) {
               const d = getActiveDragData(String(active.id));
               return `Aufgenommen: ${d?.visit.patientName ?? "Einsatz"}. Ziehen zum Zuweisen.`;
+            },
+            onDragOver({ active }) {
+              const d = getActiveDragData(String(active.id));
+              return `${d?.visit.patientName ?? "Einsatz"} wird über Zielbereich gezogen.`;
             },
             onDragEnd({ active, over }) {
               const d = getActiveDragData(String(active.id));

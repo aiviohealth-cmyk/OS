@@ -7,7 +7,7 @@ const FIXTURES_TOURS: PlanningTour[] = [
     id: "tour-1",
     nurseId: "nurse-1",
     nurseName: "Anna Schmidt",
-    date: new Date().toISOString().split("T")[0],
+    date: new Date().toISOString().slice(0, 10),
     startTime: "08:30",
     status: "draft",
     visits: [
@@ -50,7 +50,7 @@ const FIXTURES_TOURS: PlanningTour[] = [
     id: "tour-2",
     nurseId: "nurse-2",
     nurseName: "Michael Weber",
-    date: new Date().toISOString().split("T")[0],
+    date: new Date().toISOString().slice(0, 10),
     startTime: "09:00",
     status: "draft",
     visits: [
