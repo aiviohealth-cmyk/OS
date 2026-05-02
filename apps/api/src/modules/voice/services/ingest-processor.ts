@@ -3,16 +3,12 @@
 
 import {
   type TenantId,
-  createTenantDb,
+  createReleasableTenantDb,
   voiceTranscriptions,
   docEntries,
-  contracts,
-  contractLeistungen,
-  leistungskomplexe,
   users,
   eq,
   and,
-  isNull,
   sql,
 } from "@aivio/db";
 import { db } from "@aivio/db";
@@ -22,6 +18,7 @@ import { CAMPAIGN_ID } from "../../../email/voice-documentation-sequence.config.
 import { NlpProcessor } from "./nlp-processor.js";
 import { ComplianceValidator } from "./compliance.js";
 import { ZusatzleistungsDetectionService } from "../../zusatzleistungen/services/detection.service.js";
+import { loadPlannedLkNumbers } from "../../zusatzleistungen/services/lk-helper.js";
 import type { ZusatzleistungDetection } from "../../zusatzleistungen/schemas/index.js";
 import type {
   VoiceIngestRequest,
@@ -75,102 +72,83 @@ export class IngestProcessor {
       req.patientId
     );
 
-    const tenantDb = await createTenantDb(tenantId);
+    const { db: tenantDb, release } = createReleasableTenantDb(tenantId);
 
-    // Phase 3: run Zusatzleistungs-Erkennungs-Engine
-    const plannedLkNumbers = await this.loadPlannedLkNumbers(tenantDb, tenantId, req.patientId);
-    const detectedZusatzleistungen = detectionService.detect({
-      transcript: nlpSource,
-      structuredDoc: structured,
-      plannedLkNumbers,
-    });
+    let docEntry: { id: string; createdAt: Date | null };
+    try {
+      // Phase 3: run Zusatzleistungs-Erkennungs-Engine
+      const plannedLkNumbers = await loadPlannedLkNumbers(tenantDb, tenantId, req.patientId);
+      const detectedZusatzleistungen = detectionService.detect({
+        transcript: nlpSource,
+        structuredDoc: structured,
+        plannedLkNumbers,
+      });
 
-    // Create DRAFT doc entry
-    const [docEntry] = await tenantDb
-      .insert(docEntries)
-      .values({
+      // Create DRAFT doc entry
+      const [entry] = await tenantDb
+        .insert(docEntries)
+        .values({
+          tenantId,
+          patientId: req.patientId,
+          docType: "VISIT_NOTE",
+          createdBy: req.context.caregiverId,
+          content: {
+            source: "voice",
+            transcript: req.transcript,
+            caregiverTranscript: nlpSource,
+            structured,
+            visitId: req.visitId ?? null,
+            locale: req.context.locale,
+            // Note: no audio data stored — DSGVO compliant
+            onDevice: true,
+            detectedZusatzleistungen,
+          },
+          status: "DRAFT",
+          clientId: null,
+        } as any)
+        .returning();
+      docEntry = entry;
+
+      // Store transcription metadata (speaker segments, fall detection, processing info)
+      await tenantDb.insert(voiceTranscriptions).values({
         tenantId,
-        patientId: req.patientId,
-        docType: "VISIT_NOTE",
+        docEntryId: docEntry.id,
+        audioStorageKey: "on-device-processed",
+        rawTranscript: req.transcript,
+        caregiverTranscript: nlpSource,
+        speakerSegments: req.speakerSegments ?? null,
+        caregiverSpeaker: req.caregiverSpeaker ?? null,
+        structuredOutput: structured as unknown as Record<string, unknown>,
+        fallDetected,
+        audioProcessingMetadata: req.audioMetadata ?? null,
+        status: validationResult.valid ? "DONE" : "DONE",
         createdBy: req.context.caregiverId,
-        content: {
-          source: "voice",
-          transcript: req.transcript,
-          caregiverTranscript: nlpSource,
-          structured,
-          visitId: req.visitId ?? null,
-          locale: req.context.locale,
-          // Note: no audio data stored — DSGVO compliant
-          onDevice: true,
-          detectedZusatzleistungen,
+      } as any);
+
+      // Async: fire activation event on first confirmed voice doc
+      this.maybeFireActivationEvent(
+        req.context.caregiverId,
+        tenantId,
+        req.transcript
+      ).catch(() => {});
+
+      return {
+        transcript: req.transcript,
+        caregiverTranscript: nlpSource,
+        structured,
+        fallDetected,
+        detectedZusatzleistungen,
+        compliance: {
+          valid: validationResult.valid,
+          errors: validationResult.errors,
+          warnings: validationResult.warnings,
         },
-        status: "DRAFT",
-        clientId: null,
-      } as any)
-      .returning();
-
-    // Store transcription metadata (speaker segments, fall detection, processing info)
-    await tenantDb.insert(voiceTranscriptions).values({
-      tenantId,
-      docEntryId: docEntry.id,
-      audioStorageKey: "on-device-processed",
-      rawTranscript: req.transcript,
-      caregiverTranscript: nlpSource,
-      speakerSegments: req.speakerSegments ?? null,
-      caregiverSpeaker: req.caregiverSpeaker ?? null,
-      structuredOutput: structured as unknown as Record<string, unknown>,
-      fallDetected,
-      audioProcessingMetadata: req.audioMetadata ?? null,
-      status: validationResult.valid ? "DONE" : "DONE",
-      createdBy: req.context.caregiverId,
-    } as any);
-
-    // Async: fire activation event on first confirmed voice doc
-    this.maybeFireActivationEvent(
-      req.context.caregiverId,
-      tenantId,
-      req.transcript
-    ).catch(() => {});
-
-    return {
-      transcript: req.transcript,
-      caregiverTranscript: nlpSource,
-      structured,
-      fallDetected,
-      detectedZusatzleistungen,
-      compliance: {
-        valid: validationResult.valid,
-        errors: validationResult.errors,
-        warnings: validationResult.warnings,
-      },
-      draftDocumentId: docEntry.id,
-      savedAt: docEntry.createdAt?.toISOString() ?? new Date().toISOString(),
-    };
-  }
-
-  private async loadPlannedLkNumbers(
-    db: Awaited<ReturnType<typeof createTenantDb>>,
-    tenantId: TenantId,
-    patientId: string
-  ): Promise<string[]> {
-    const contract = await db.query.contracts.findFirst({
-      where: and(
-        eq(contracts.patientId, patientId),
-        eq(contracts.tenantId, tenantId),
-        eq(contracts.status, "active"),
-        isNull(contracts.deletedAt)
-      ),
-    });
-
-    if (!contract) return [];
-
-    const rows = await db
-      .select({ lkNumber: leistungskomplexe.lkNumber })
-      .from(contractLeistungen)
-      .innerJoin(leistungskomplexe, eq(contractLeistungen.leistungskomplexId, leistungskomplexe.id))
-      .where(eq(contractLeistungen.contractId, contract.id));
-
-    return rows.map((r) => r.lkNumber);
+        draftDocumentId: docEntry.id,
+        savedAt: docEntry.createdAt?.toISOString() ?? new Date().toISOString(),
+      };
+    } finally {
+      await release();
+    }
   }
 
   private async maybeFireActivationEvent(

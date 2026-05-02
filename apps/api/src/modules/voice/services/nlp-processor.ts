@@ -27,8 +27,8 @@ const ZUSATZLEISTUNG_KEYWORDS: Record<string, string> = {
   stoma: "ZL-Stomapflege",
 };
 
-// Sturz-Erkennung keywords
-const FALL_KEYWORDS = [
+// Sturz-Erkennung keywords — also exported for use in on-demand detection routes
+export const FALL_KEYWORDS = [
   "gestürzt",
   "sturz",
   "gefallen",
@@ -38,6 +38,11 @@ const FALL_KEYWORDS = [
   "lag auf dem boden",
   "stürzte",
 ];
+
+export function detectFallFromText(text: string): boolean {
+  const lower = text.toLowerCase();
+  return FALL_KEYWORDS.some((kw) => lower.includes(kw));
+}
 
 const SYSTEM_PROMPT = `Du bist ein spezialisierter KI-Assistent für ambulante Pflegedokumentation nach SGB XI.
 

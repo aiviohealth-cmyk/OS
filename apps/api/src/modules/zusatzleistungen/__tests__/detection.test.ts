@@ -151,6 +151,17 @@ describe("Rule SHOWER_INSTEAD_PARTIAL", () => {
     expect(result.some((d) => d.ruleId === "SHOWER_INSTEAD_PARTIAL")).toBe(false);
   });
 
+  it("REGRESSION: LK27 (wound care) in plannedLkNumbers must NOT suppress shower detection", () => {
+    // "lk2".startsWith("lk27") is false but "lk27".startsWith("lk2") was true under the old
+    // prefix-based check, causing wound-care LKs to be mistaken for shower LKs.
+    const ctx = makeCtx({
+      transcript: "Patient wurde geduscht.",
+      plannedLkNumbers: ["LK27", "LK01"], // wound care + partial hygiene, NO shower LK
+    });
+    const result = service.detect(ctx);
+    expect(result.some((d) => d.ruleId === "SHOWER_INSTEAD_PARTIAL")).toBe(true);
+  });
+
   it("does NOT trigger when no shower keyword present", () => {
     const ctx = makeCtx({
       transcript: "Grundpflege und Medikamente.",

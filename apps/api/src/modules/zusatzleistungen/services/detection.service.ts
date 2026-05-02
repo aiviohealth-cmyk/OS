@@ -26,19 +26,21 @@ const PAIN_KEYWORDS = [
   "brennt", "drückt", "sticht", "pein",
 ];
 
-// LK prefix groups — NRW SGB XI catalog patterns
-// Wound care / Behandlungspflege LKs (exact match on lkNumber prefix)
-const WOUND_LK_PREFIXES = ["lk27", "lk28", "lk29", "lk30", "lk31", "lk32", "lk33", "lk34", "lk35"];
-// Full body hygiene LKs (large/full Körperpflege)
-const SHOWER_LK_PREFIXES = ["lk2", "lk02"];
+// LK code sets — NRW SGB XI catalog (exact codes after normalization)
+// Wound care / Behandlungspflege LKs
+const WOUND_LK_CODES = new Set(["lk27", "lk28", "lk29", "lk30", "lk31", "lk32", "lk33", "lk34", "lk35"]);
+// Full body hygiene LKs (Große Körperpflege)
+const SHOWER_LK_CODES = new Set(["lk02"]);
 // Partial hygiene LKs
-const PARTIAL_LK_PREFIXES = ["lk1", "lk01", "lk3", "lk03", "lk4", "lk04"];
+const PARTIAL_LK_CODES = new Set(["lk01", "lk03", "lk04"]);
 
 // Time overrun threshold: 25% over planned duration triggers detection
 const OVERRUN_THRESHOLD_FACTOR = 1.25;
 
 function normalizeLk(lk: string): string {
-  return lk.toLowerCase().replace(/\s+/g, "");
+  const lower = lk.toLowerCase().replace(/\s+/g, "");
+  // Pad single-digit numbers to prevent startsWith boundary issues: "lk2" → "lk02"
+  return lower.replace(/^lk(\d)$/, "lk0$1");
 }
 
 function hasKeyword(text: string, keywords: string[]): boolean {
@@ -46,11 +48,8 @@ function hasKeyword(text: string, keywords: string[]): boolean {
   return keywords.some((kw) => lower.includes(kw));
 }
 
-function hasPlannedLkPrefix(plannedLkNumbers: string[], prefixes: string[]): boolean {
-  return plannedLkNumbers.some((lk) => {
-    const normalized = normalizeLk(lk);
-    return prefixes.some((p) => normalized.startsWith(p));
-  });
+function hasPlannedLk(plannedLkNumbers: string[], lkCodes: Set<string>): boolean {
+  return plannedLkNumbers.some((lk) => lkCodes.has(normalizeLk(lk)));
 }
 
 export class ZusatzleistungsDetectionService {
@@ -89,7 +88,7 @@ export class ZusatzleistungsDetectionService {
     if (!hasKeyword(searchText, WOUND_KEYWORDS)) return null;
 
     // Only trigger if wound care LK is NOT already planned
-    if (hasPlannedLkPrefix(plannedLkNumbers, WOUND_LK_PREFIXES)) return null;
+    if (hasPlannedLk(plannedLkNumbers, WOUND_LK_CODES)) return null;
 
     return {
       ruleId: "WOUND_UNPLANNED_BODYPART" as ZusatzleistungRuleId,
@@ -129,8 +128,8 @@ export class ZusatzleistungsDetectionService {
     if (!hasKeyword(searchText, SHOWER_KEYWORDS)) return null;
 
     // Only flag if planned LKs are partial-wash only (no full shower LK planned)
-    const hasPlannedShower = hasPlannedLkPrefix(plannedLkNumbers, SHOWER_LK_PREFIXES);
-    const hasPlannedPartial = hasPlannedLkPrefix(plannedLkNumbers, PARTIAL_LK_PREFIXES);
+    const hasPlannedShower = hasPlannedLk(plannedLkNumbers, SHOWER_LK_CODES);
+    const hasPlannedPartial = hasPlannedLk(plannedLkNumbers, PARTIAL_LK_CODES);
 
     // If shower is already planned, no Zusatz needed
     if (hasPlannedShower) return null;

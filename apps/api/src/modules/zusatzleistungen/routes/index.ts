@@ -1,18 +1,16 @@
 import type { FastifyInstance, FastifyRequest, FastifyReply } from "fastify";
 import {
-  createTenantDb,
+  createReleasableTenantDb,
   sessions,
-  contracts,
-  contractLeistungen,
-  leistungskomplexe,
   eq,
   and,
-  isNull,
 } from "@aivio/db";
 import type { TenantId } from "@aivio/db";
 import { AbrechnungPrecheckRequestSchema } from "../schemas/index.js";
 import { AbrechnungPrecheckService } from "../services/precheck.service.js";
 import { ZusatzleistungsDetectionService } from "../services/detection.service.js";
+import { loadPlannedLkNumbers } from "../services/lk-helper.js";
+import { detectFallFromText } from "../../voice/services/nlp-processor.js";
 
 const precheckService = new AbrechnungPrecheckService();
 const detectionService = new ZusatzleistungsDetectionService();
@@ -31,14 +29,12 @@ export async function registerZusatzleistungenRoutes(fastify: FastifyInstance) {
     "/api/v1/sessions/:sessionId/abrechnung-precheck",
     auth,
     async (request: FastifyRequest, reply: FastifyReply) => {
+      const tenantId = (request.user as any).tenantId as TenantId;
+      const { sessionId } = request.params as { sessionId: string };
+      const body = AbrechnungPrecheckRequestSchema.parse(request.body);
+
+      const { db, release } = createReleasableTenantDb(tenantId);
       try {
-        const tenantId = (request.user as any).tenantId as TenantId;
-        const { sessionId } = request.params as { sessionId: string };
-        const body = AbrechnungPrecheckRequestSchema.parse(request.body);
-
-        const db = await createTenantDb(tenantId);
-
-        // Load session to get patientId
         const session = await db.query.sessions.findFirst({
           where: and(eq(sessions.id, sessionId), eq(sessions.tenantId, tenantId)),
         });
@@ -49,11 +45,7 @@ export async function registerZusatzleistungenRoutes(fastify: FastifyInstance) {
           });
         }
 
-        const result = await precheckService.runPrecheck(
-          db,
-          session.patientId,
-          body
-        );
+        const result = await precheckService.runPrecheck(db, session.patientId, body);
 
         return reply.code(200).send({ data: result });
       } catch (error) {
@@ -62,6 +54,8 @@ export async function registerZusatzleistungenRoutes(fastify: FastifyInstance) {
         return reply.code(statusCode).send({
           error: { code: "PRECHECK_ERROR", message },
         });
+      } finally {
+        await release();
       }
     }
   );
@@ -77,13 +71,11 @@ export async function registerZusatzleistungenRoutes(fastify: FastifyInstance) {
     "/api/v1/sessions/:sessionId/detect-zusatzleistungen",
     auth,
     async (request: FastifyRequest, reply: FastifyReply) => {
+      const tenantId = (request.user as any).tenantId as TenantId;
+      const { sessionId } = request.params as { sessionId: string };
+
+      const { db, release } = createReleasableTenantDb(tenantId);
       try {
-        const tenantId = (request.user as any).tenantId as TenantId;
-        const { sessionId } = request.params as { sessionId: string };
-
-        const db = await createTenantDb(tenantId);
-
-        // Load session with transcription chunks
         const session = await db.query.sessions.findFirst({
           where: and(eq(sessions.id, sessionId), eq(sessions.tenantId, tenantId)),
         });
@@ -94,7 +86,6 @@ export async function registerZusatzleistungenRoutes(fastify: FastifyInstance) {
           });
         }
 
-        // Load transcription chunks
         const chunks = await db.query.sessionTranscriptionChunks.findMany({
           where: and(
             eq(sessions.id, sessionId),
@@ -102,22 +93,14 @@ export async function registerZusatzleistungenRoutes(fastify: FastifyInstance) {
           ),
         });
 
-        // Aggregate raw text across all chunks
         const transcriptText = chunks.map((c) => c.rawText ?? "").join(" ");
 
-        // Aggregate extracted services from all chunks
         const extractedLkNumbers: string[] = chunks.flatMap(
           (c) => (c.extractedLeistungen as string[] | null) ?? []
         );
 
-        // Load patient's planned LK numbers from active contract
-        const plannedLkNumbers = await loadPlannedLkNumbers(
-          db,
-          tenantId,
-          session.patientId
-        );
+        const plannedLkNumbers = await loadPlannedLkNumbers(db, tenantId, session.patientId);
 
-        // Compute session duration
         const sessionDurationMinutes =
           session.stoppedAt && session.createdAt
             ? Math.round(
@@ -131,9 +114,8 @@ export async function registerZusatzleistungenRoutes(fastify: FastifyInstance) {
           transcript: transcriptText,
           structuredDoc: {
             leistungskomplexe: extractedLkNumbers,
-            sturz_erkannt: chunks.some(
-              (c) => (c.extractedZusatzleistungen as any[])?.some((z) => z.code === "STURZ")
-            ),
+            // Use the same keyword detection as the NLP processor (ingest path)
+            sturz_erkannt: detectFallFromText(transcriptText),
           },
           plannedLkNumbers,
           sessionDurationMinutes,
@@ -145,36 +127,9 @@ export async function registerZusatzleistungenRoutes(fastify: FastifyInstance) {
         return reply.code(422).send({
           error: { code: "DETECTION_ERROR", message },
         });
+      } finally {
+        await release();
       }
     }
   );
-}
-
-async function loadPlannedLkNumbers(
-  db: Awaited<ReturnType<typeof createTenantDb>>,
-  tenantId: TenantId,
-  patientId: string
-): Promise<string[]> {
-  const today = new Date().toISOString().split("T")[0]!;
-
-  // Find active contract for patient
-  const contract = await db.query.contracts.findFirst({
-    where: and(
-      eq(contracts.patientId, patientId),
-      eq(contracts.tenantId, tenantId),
-      eq(contracts.status, "active"),
-      isNull(contracts.deletedAt)
-    ),
-  });
-
-  if (!contract) return [];
-
-  // Load LK numbers from contract leistungen
-  const rows = await db
-    .select({ lkNumber: leistungskomplexe.lkNumber })
-    .from(contractLeistungen)
-    .innerJoin(leistungskomplexe, eq(contractLeistungen.leistungskomplexId, leistungskomplexe.id))
-    .where(eq(contractLeistungen.contractId, contract.id));
-
-  return rows.map((r) => r.lkNumber);
 }
