@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { SubscriptionService } from "../services/subscription.js";
+import { SubscriptionService, mapToFrontendStatus } from "../services/subscription.js";
 
 describe("SubscriptionService.isAccessAllowed", () => {
   const svc = new SubscriptionService();
@@ -72,5 +72,39 @@ describe("SubscriptionService.isAccessAllowed", () => {
     expect(
       svc.isAccessAllowed({ subscriptionStatus: "unpaid", trialEndsAt: null, gracePeriodEnd: null })
     ).toBe(false);
+  });
+});
+
+describe("mapToFrontendStatus", () => {
+  it("maps trialing to trial", () => {
+    expect(mapToFrontendStatus("trialing")).toBe("trial");
+  });
+
+  it("maps active to active", () => {
+    expect(mapToFrontendStatus("active")).toBe("active");
+  });
+
+  it("maps past_due to past_due", () => {
+    expect(mapToFrontendStatus("past_due")).toBe("past_due");
+  });
+
+  it("maps canceled to canceled", () => {
+    expect(mapToFrontendStatus("canceled")).toBe("canceled");
+  });
+
+  it("maps paused to suspended", () => {
+    expect(mapToFrontendStatus("paused")).toBe("suspended");
+  });
+
+  it("maps unpaid to suspended", () => {
+    expect(mapToFrontendStatus("unpaid")).toBe("suspended");
+  });
+
+  it("maps null to suspended", () => {
+    expect(mapToFrontendStatus(null)).toBe("suspended");
+  });
+
+  it("maps unknown value to suspended", () => {
+    expect(mapToFrontendStatus("something_else")).toBe("suspended");
   });
 });
