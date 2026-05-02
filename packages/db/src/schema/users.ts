@@ -1,4 +1,4 @@
-import { pgTable, text, timestamp, boolean, varchar, integer, pgEnum } from "drizzle-orm/pg-core";
+import { pgTable, text, timestamp, boolean, varchar, integer, pgEnum, jsonb } from "drizzle-orm/pg-core";
 import { tenants } from "./tenants.js";
 
 export const userRoleEnum = pgEnum("user_role", [
@@ -24,6 +24,17 @@ export const users = pgTable("users", {
   active: boolean("active").notNull().default(true),
   lastLoginAt: timestamp("last_login_at", { withTimezone: true }),
   consentGivenAt: timestamp("consent_given_at", { withTimezone: true }),
+  settings: jsonb("settings")
+    .$type<{
+      language?: string;
+      notifications?: {
+        email?: boolean;
+        push?: boolean;
+        sms?: boolean;
+      };
+      [key: string]: unknown;
+    }>()
+    .default({}),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
