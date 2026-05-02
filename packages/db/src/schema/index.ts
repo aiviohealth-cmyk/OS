@@ -44,3 +44,7 @@ export * from "./email_preferences.js";
 export * from "./annex_audit_log.js";
 export * from "./tenant_config.js";
 export * from "./sessions.js";
+export * from "./ti_einrichtungen.js";
+export * from "./ti_smcb_antraege.js";
+export * from "./ti_kim_nachrichten.js";
+export * from "./evo_verordnungen.js";
