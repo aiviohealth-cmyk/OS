@@ -50,3 +50,6 @@ export * from "./ti_kim_nachrichten.js";
 export * from "./evo_verordnungen.js";
 export * from "./leistungsplanungen.js";
 export * from "./leistungsplanung_positionen.js";
+export * from "./user_tenants.js";
+export * from "./employee_documents.js";
+export * from "./private_appointments.js";
