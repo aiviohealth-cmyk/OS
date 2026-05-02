@@ -43,3 +43,5 @@ export * from "./email_sequence_enrollments.js";
 export * from "./email_preferences.js";
 export * from "./annex_audit_log.js";
 export * from "./tenant_config.js";
+export * from "./tour_versions.js";
+export * from "./tour_auto_assign_drafts.js";
