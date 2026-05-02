@@ -43,3 +43,4 @@ export * from "./email_sequence_enrollments.js";
 export * from "./email_preferences.js";
 export * from "./annex_audit_log.js";
 export * from "./tenant_config.js";
+export * from "./sessions.js";
