@@ -11,6 +11,104 @@ const createPortalSessionSchema = z.object({
 });
 
 export async function billingRoutes(fastify: FastifyInstance): Promise<void> {
+  // GET /api/billing/subscription
+  // Returns the full subscription object for the authenticated tenant.
+  // Derives status, trial days, and plan details from tenant row + live Stripe data.
+  fastify.get(
+    "/api/billing/subscription",
+    {
+      onRequest: [fastify.authenticate],
+      schema: {
+        tags: ["Billing"],
+        summary: "Get tenant subscription",
+        response: {
+          200: {
+            type: "object",
+            properties: {
+              id: { type: "string" },
+              status: { type: "string" },
+              plan: {
+                nullable: true,
+                oneOf: [
+                  {
+                    type: "object",
+                    properties: {
+                      id: { type: "string" },
+                      name: { type: "string" },
+                      interval: { type: "string" },
+                      amountCents: { type: "number" },
+                      currency: { type: "string" },
+                    },
+                  },
+                  { type: "null" },
+                ],
+              },
+              trialDaysRemaining: { type: "number", nullable: true },
+              trialEndsAt: { type: "string", nullable: true },
+              currentPeriodEnd: { type: "string", nullable: true },
+              gracePeriodEndsAt: { type: "string", nullable: true },
+              cancelAtPeriodEnd: { type: "boolean" },
+            },
+          },
+        },
+      },
+    },
+    async (request: FastifyRequest, reply: FastifyReply) => {
+      const tenantId = request.user?.tenantId;
+      if (!tenantId) return reply.status(401).send({ error: "Unauthorized" });
+
+      try {
+        const subscription = await subscriptionService.getSubscription(tenantId);
+        return reply.send(subscription);
+      } catch (err) {
+        request.log.error({ err }, "Failed to get subscription");
+        return reply.status(500).send({ error: "Failed to get subscription" });
+      }
+    }
+  );
+
+  // GET /api/billing/plans
+  // Returns available subscription plans fetched from Stripe using
+  // STRIPE_MONTHLY_PRICE_ID and STRIPE_ANNUAL_PRICE_ID env vars.
+  fastify.get(
+    "/api/billing/plans",
+    {
+      onRequest: [fastify.authenticate],
+      schema: {
+        tags: ["Billing"],
+        summary: "Get available subscription plans",
+        response: {
+          200: {
+            type: "array",
+            items: {
+              type: "object",
+              properties: {
+                id: { type: "string" },
+                name: { type: "string" },
+                interval: { type: "string" },
+                amountCents: { type: "number" },
+                currency: { type: "string" },
+                annualSavingsPercent: { type: "number" },
+              },
+            },
+          },
+        },
+      },
+    },
+    async (request: FastifyRequest, reply: FastifyReply) => {
+      const tenantId = request.user?.tenantId;
+      if (!tenantId) return reply.status(401).send({ error: "Unauthorized" });
+
+      try {
+        const plans = await subscriptionService.getAvailablePlans();
+        return reply.send(plans);
+      } catch (err) {
+        request.log.error({ err }, "Failed to get available plans");
+        return reply.status(500).send({ error: "Failed to get available plans" });
+      }
+    }
+  );
+
   // POST /api/billing/payment-intent
   // Creates a Stripe subscription with incomplete status and returns the client_secret
   // for Stripe.js to confirm payment on the frontend.

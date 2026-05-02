@@ -6,7 +6,146 @@ const GRACE_PERIOD_DAYS = 7;
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type TenantUpdate = Record<string, any>;
 
+export type SubscriptionStatus = "trial" | "active" | "past_due" | "canceled" | "suspended";
+
+export interface Subscription {
+  id: string;
+  status: SubscriptionStatus;
+  plan: SubscriptionPlan | null;
+  trialDaysRemaining: number | null;
+  trialEndsAt: string | null;
+  currentPeriodEnd: string | null;
+  gracePeriodEndsAt: string | null;
+  cancelAtPeriodEnd: boolean;
+}
+
+export interface SubscriptionPlan {
+  id: string;
+  name: string;
+  interval: "monthly" | "annual";
+  amountCents: number;
+  currency: string;
+}
+
+export interface AvailablePlan {
+  id: string;
+  name: string;
+  interval: "monthly" | "annual";
+  amountCents: number;
+  currency: "EUR";
+  annualSavingsPercent?: number;
+}
+
+export function mapToFrontendStatus(dbStatus: string | null): SubscriptionStatus {
+  switch (dbStatus) {
+    case "active": return "active";
+    case "trialing": return "trial";
+    case "past_due": return "past_due";
+    case "canceled": return "canceled";
+    case "paused":
+    case "unpaid":
+      return "suspended";
+    default: return "suspended";
+  }
+}
+
 export class SubscriptionService {
+  async getSubscription(tenantId: string): Promise<Subscription> {
+    const stripe = getStripeClient();
+    const [tenant] = await db.select().from(tenants).where(eq(tenants.id, tenantId)).limit(1);
+    if (!tenant) throw new Error(`Tenant ${tenantId} not found`);
+
+    const status = mapToFrontendStatus(tenant.subscriptionStatus);
+    const now = Date.now();
+
+    let trialDaysRemaining: number | null = null;
+    if (tenant.subscriptionStatus === "trialing" && tenant.trialEndsAt) {
+      trialDaysRemaining = Math.max(0, Math.ceil((tenant.trialEndsAt.getTime() - now) / 86400000));
+    }
+
+    let plan: SubscriptionPlan | null = null;
+    let cancelAtPeriodEnd = false;
+
+    if (tenant.stripeSubscriptionId) {
+      try {
+        const stripeSub = await stripe.subscriptions.retrieve(tenant.stripeSubscriptionId, {
+          expand: ["items.data.price"],
+        });
+        cancelAtPeriodEnd = stripeSub.cancel_at_period_end;
+
+        const item = stripeSub.items.data[0];
+        if (item) {
+          const price = item.price;
+          const interval = price.recurring?.interval === "year" ? "annual" : "monthly";
+          plan = {
+            id: price.id,
+            name: interval === "annual" ? "Jährlich" : "Monatlich",
+            interval,
+            amountCents: price.unit_amount ?? 0,
+            currency: price.currency.toUpperCase(),
+          };
+        }
+      } catch {
+        // Stripe unreachable — return DB-only data without plan details
+      }
+    }
+
+    return {
+      id: tenant.stripeSubscriptionId ?? tenantId,
+      status,
+      plan,
+      trialDaysRemaining,
+      trialEndsAt: tenant.trialEndsAt?.toISOString() ?? null,
+      currentPeriodEnd: tenant.currentPeriodEnd?.toISOString() ?? null,
+      gracePeriodEndsAt: tenant.gracePeriodEnd?.toISOString() ?? null,
+      cancelAtPeriodEnd,
+    };
+  }
+
+  async getAvailablePlans(): Promise<AvailablePlan[]> {
+    const stripe = getStripeClient();
+    const monthlyPriceId = process.env["STRIPE_MONTHLY_PRICE_ID"];
+    const annualPriceId = process.env["STRIPE_ANNUAL_PRICE_ID"];
+
+    if (!monthlyPriceId || !annualPriceId) {
+      throw new Error("STRIPE_MONTHLY_PRICE_ID and STRIPE_ANNUAL_PRICE_ID must be set");
+    }
+
+    const [monthlyPrice, annualPrice] = await Promise.all([
+      stripe.prices.retrieve(monthlyPriceId),
+      stripe.prices.retrieve(annualPriceId),
+    ]);
+
+    const monthlyAmountCents = monthlyPrice.unit_amount ?? 0;
+    const annualAmountCents = annualPrice.unit_amount ?? 0;
+
+    // Savings vs paying monthly for 12 months
+    const annualSavingsPercent =
+      monthlyAmountCents > 0
+        ? Math.round((1 - annualAmountCents / (monthlyAmountCents * 12)) * 100)
+        : undefined;
+
+    return [
+      {
+        id: monthlyPrice.id,
+        name: "Monatlich",
+        interval: "monthly",
+        amountCents: monthlyAmountCents,
+        currency: "EUR",
+      },
+      {
+        id: annualPrice.id,
+        name: "Jährlich",
+        interval: "annual",
+        amountCents: annualAmountCents,
+        currency: "EUR",
+        ...(annualSavingsPercent !== undefined && annualSavingsPercent > 0
+          ? { annualSavingsPercent }
+          : {}),
+      },
+    ];
+  }
+
   async getOrCreateCustomer(tenantId: string): Promise<string> {
     const stripe = getStripeClient();
 
