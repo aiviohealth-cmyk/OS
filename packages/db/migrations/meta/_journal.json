@@ -141,6 +141,48 @@
       "when": 1777712785018,
       "tag": "0020_dsgvo_annex_module",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1777712785019,
+      "tag": "0020_tenant_config",
+      "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1747238400000,
+      "tag": "0021_sessions_module",
+      "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1747324800000,
+      "tag": "0022_audio_pipeline_phase2",
+      "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1746144000000,
+      "tag": "0023_ti_evo_module",
+      "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1746230400000,
+      "tag": "0024_evo_bundle_unique",
+      "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1746316800000,
+      "tag": "0025_annex_tenant_config_rls",
+      "breakpoints": true
     }
   ]
 }
