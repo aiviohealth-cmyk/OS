@@ -5,6 +5,7 @@ import { visits } from "@aivio/db";
 import { eq, and, asc } from "@aivio/db";
 import { toursService } from "../services/tours.js";
 import { broadcast } from "../services/sse-broker.js";
+import { TourShiftSyncService } from "../../dienstplanung/services/tour-shift-sync.js";
 
 const createTourSchema = z.object({
   staffId: z.string().min(1),
@@ -143,6 +144,10 @@ export async function toursRoutes(fastify: any) {
       try {
         const data = createTourSchema.parse(request.body);
         const tour = await toursService.createTour(tenantId, data as any);
+
+        // Sync shift ↔ tour linkage
+        const syncSvc = new TourShiftSyncService(tenantId);
+        await syncSvc.syncOnTourAssignment(tour.id, tour.staffId, tour.date);
 
         broadcast(tenantId, { type: "tour:status_changed", data: { tour } });
 

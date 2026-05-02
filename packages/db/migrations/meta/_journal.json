@@ -155,6 +155,55 @@
       "when": 1746144000000,
       "tag": "0023_ti_evo_module",
       "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1746230400000,
+      "tag": "0024_evo_bundle_unique",
+      "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1746316800000,
+      "tag": "0025_annex_tenant_config_rls",
+      "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1746403200000,
+      "tag": "0027_onboarding_demo",
+      "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1746489600000,
+      "tag": "0028_sepa_production",
+      "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1746576000000,
+      "tag": "0029_stage2_wizard",
+      "breakpoints": true
+    },
+    {
+      "idx": 27,
+      "version": "7",
+      "when": 1746662400000,
+      "tag": "0030_tour_vehicles_schema",
+      "breakpoints": true
+    },
+    {
+      "idx": 28,
+      "version": "7",
+      "when": 1746748800000,
+      "tag": "0032_dienstplanung_20",
+      "breakpoints": true
     }
   ]
 }

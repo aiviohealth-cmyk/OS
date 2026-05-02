@@ -59,3 +59,7 @@ export * from "./tour_vehicle_assignments.js";
 export * from "./dunning_configs.js";
 export * from "./dunning_cases.js";
 export * from "./dunning_events.js";
+export * from "./staff_documents.js";
+export * from "./staff_private_appointments.js";
+export * from "./employee_documents.js";
+export * from "./staff_qualifications.js";
