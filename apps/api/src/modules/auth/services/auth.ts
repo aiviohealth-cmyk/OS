@@ -86,6 +86,70 @@ export class AuthService {
     await this.db.delete(refreshTokens).where(eq(refreshTokens.token, refreshTokenValue));
   }
 
+  async acceptInvite(email: string, inviteToken: string, newPassword: string) {
+    const [user] = await this.db
+      .select()
+      .from(users)
+      .where(and(eq(users.email, email), eq(users.active, false)))
+      .limit(1);
+
+    if (!user || !user.inviteToken) {
+      throw new Error("Invalid invite or already accepted");
+    }
+
+    if (user.inviteTokenExpiresAt && user.inviteTokenExpiresAt < new Date()) {
+      throw new Error("Invite token expired");
+    }
+
+    const stored = Buffer.from(user.inviteToken, "utf8");
+    const provided = Buffer.from(inviteToken, "utf8");
+    const lengthMatch = stored.length === provided.length;
+    const tokenMatch = lengthMatch && timingSafeEqual(stored, provided);
+    if (!tokenMatch) {
+      throw new Error("Invalid invite token");
+    }
+
+    const newHash = this.hashPassword(newPassword);
+
+    await this.db
+      .update(users)
+      .set({ passwordHash: newHash, active: true, inviteToken: null, inviteTokenExpiresAt: null })
+      .where(eq(users.id, user.id));
+
+    return { email: user.email!, tenantId: user.tenantId, userId: user.id };
+  }
+
+  async inviteStaff(tenantId: string, email: string, role: string, firstName: string, lastName: string) {
+    const [existing] = await this.db
+      .select({ id: users.id })
+      .from(users)
+      .where(and(eq(users.email, email), eq(users.tenantId, tenantId)))
+      .limit(1);
+
+    if (existing) throw new Error("Email already exists in this organisation");
+
+    const inviteToken = randomBytes(32).toString("hex");
+    const inviteTokenExpiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
+    const placeholderHash = this.hashPassword(randomBytes(16).toString("hex"));
+
+    const [user] = await this.db
+      .insert(users)
+      .values({
+        tenantId,
+        email,
+        passwordHash: placeholderHash,
+        inviteToken,
+        inviteTokenExpiresAt,
+        firstName,
+        lastName,
+        role: role as any,
+        active: false,
+      })
+      .returning({ id: users.id });
+
+    return { userId: user!.id, email, role, inviteToken };
+  }
+
   private async createRefreshToken(userId: string) {
     const token = randomBytes(32).toString("hex");
     const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000); // 7 days

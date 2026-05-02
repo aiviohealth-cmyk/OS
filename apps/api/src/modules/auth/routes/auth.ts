@@ -153,6 +153,107 @@ export async function registerAuthRoutes(fastify: any) {
     }
   );
 
+  // POST /api/v1/auth/invite — invite a staff member (creates inactive user account)
+  fastify.post(
+    "/api/v1/auth/invite",
+    {
+      onRequest: [fastify.authenticate],
+      schema: {
+        description: "Invite a staff member by email (creates inactive account; email delivery pending DNS setup)",
+        tags: ["Auth"],
+        body: {
+          type: "object",
+          required: ["email", "role", "firstName", "lastName"],
+          properties: {
+            email: { type: "string", format: "email" },
+            role: { type: "string", enum: ["admin", "coordinator", "caregiver", "billing", "readonly"] },
+            firstName: { type: "string", minLength: 1, maxLength: 100 },
+            lastName: { type: "string", minLength: 1, maxLength: 100 },
+          },
+        },
+        response: {
+          201: {
+            type: "object",
+            properties: {
+              userId: { type: "string" },
+              email: { type: "string" },
+              role: { type: "string" },
+              inviteToken: { type: "string" },
+              message: { type: "string" },
+            },
+          },
+        },
+      },
+    },
+    async (request: FastifyRequest, reply: FastifyReply) => {
+      try {
+        const tenantId = (request.user as any).tenantId;
+        const callerRole = (request.user as any).role;
+        if (callerRole !== "admin" && callerRole !== "coordinator") {
+          return reply.code(403).send({ error: "Nur Admins und Koordinatoren können Mitarbeitende einladen" });
+        }
+
+        const { email, role, firstName, lastName } = InviteStaffSchema.parse(request.body);
+        const result = await authService.inviteStaff(tenantId, email, role, firstName, lastName);
+
+        return reply.code(201).send({
+          userId: result.userId,
+          email: result.email,
+          role: result.role,
+          message: "Einladung gespeichert. E-Mail-Zustellung erfolgt nach DNS-Konfiguration.",
+        });
+      } catch (error: any) {
+        const statusCode = error.message?.includes("already exists") ? 409 : 400;
+        return reply.code(statusCode).send({ error: error.message || "Einladung fehlgeschlagen" });
+      }
+    }
+  );
+
+  // POST /api/v1/auth/invite/accept — set password and activate an invited user
+  fastify.post(
+    "/api/v1/auth/invite/accept",
+    {
+      schema: {
+        description: "Accept an invite: verify token, set new password, activate user",
+        tags: ["Auth"],
+        body: {
+          type: "object",
+          required: ["email", "token", "newPassword"],
+          properties: {
+            email: { type: "string", format: "email" },
+            token: { type: "string" },
+            newPassword: { type: "string", minLength: 8 },
+          },
+        },
+        response: {
+          200: {
+            type: "object",
+            properties: {
+              email: { type: "string" },
+              tenantId: { type: "string" },
+              userId: { type: "string" },
+            },
+          },
+        },
+      },
+    },
+    async (request: FastifyRequest, reply: FastifyReply) => {
+      try {
+        const { email, token, newPassword } = AcceptInviteSchema.parse(request.body);
+        const result = await authService.acceptInvite(email, token, newPassword);
+        return reply.code(200).send(result);
+      } catch (error: any) {
+        const statusCode =
+          error.message === "Invalid invite token" ||
+          error.message === "Invalid invite or already accepted" ||
+          error.message === "Invite token expired"
+            ? 400
+            : 500;
+        return reply.code(statusCode).send({ error: error.message || "Invite acceptance failed" });
+      }
+    }
+  );
+
   // POST /api/v1/auth/logout
   fastify.post(
     "/api/v1/auth/logout",
