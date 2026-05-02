@@ -12,10 +12,6 @@ export type EstimateStatus = "draft" | "sent" | "accepted" | "rejected" | "expir
 
 export type PflegevertragStatus = "draft" | "active" | "suspended" | "terminated";
 
-export type AnnexType = "a" | "b" | "c" | "d";
-
-export type AnnexStatus = "pending" | "signed" | "revoked";
-
 export type LeistungsnachweisStatus = "draft" | "signed" | "submitted" | "billed";
 
 export type SignerRole = "patient" | "guardian" | "staff" | "supervisor";
@@ -92,23 +88,6 @@ export interface Pflegevertrag {
 export interface PflegevertragFull extends Pflegevertrag {
   leistungen: PflegevertragLeistung[];
   signatures: DocumentSignature[];
-}
-
-export interface ContractAnnex {
-  contractId: string;
-  annexType: AnnexType;
-  status: AnnexStatus;
-  signerName?: string;
-  signatureData?: string;
-  signedAt?: string;
-  deviceInfo?: string;
-  revokedAt?: string;
-}
-
-export interface SignAnnexInput {
-  signerName: string;
-  signatureData?: string;
-  deviceInfo: string;
 }
 
 export interface LeistungsnachweisItem {
@@ -312,32 +291,6 @@ export async function generateTours(contractId: string): Promise<void> {
 
 export function getContractPdfUrl(id: string): string {
   return `${process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001"}/v1/kv/contracts/${id}/pdf`;
-}
-
-// Contract Annexes (DSGVO)
-export async function listAnnexes(contractId: string): Promise<ContractAnnex[]> {
-  return apiClient.get<ContractAnnex[]>(`/v1/kv/contracts/${contractId}/annexes`);
-}
-
-export async function signAnnex(
-  contractId: string,
-  annexType: AnnexType,
-  data: SignAnnexInput
-): Promise<ContractAnnex> {
-  return apiClient.post<ContractAnnex>(
-    `/v1/kv/contracts/${contractId}/annexes/${annexType}/sign`,
-    data
-  );
-}
-
-export async function revokeAnnex(
-  contractId: string,
-  annexType: AnnexType
-): Promise<ContractAnnex> {
-  return apiClient.post<ContractAnnex>(
-    `/v1/kv/contracts/${contractId}/annexes/${annexType}/revoke`,
-    {}
-  );
 }
 
 // Leistungsnachweise

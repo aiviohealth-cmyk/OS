@@ -17,6 +17,7 @@ import { registerDienstplanungModule } from "./modules/dienstplanung/index.js";
 import { registerSessionsModule } from "./modules/sessions/index.js";
 import { registerZusatzleistungenModule } from "./modules/zusatzleistungen/index.js";
 import { registerTiModule } from "./modules/ti/index.js";
+import { registerOnboardingModule } from "./modules/onboarding/index.js";
 
 const isDev = process.env["NODE_ENV"] === "development";
 
@@ -74,6 +75,7 @@ await registerDienstplanungModule(app);
 await registerSessionsModule(app);
 await registerZusatzleistungenModule(app);
 await registerTiModule(app);
+await registerOnboardingModule(app);
 
 // Start server
 const PORT = Number(process.env["PORT"] ?? 3001);

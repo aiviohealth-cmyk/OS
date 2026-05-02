@@ -10,8 +10,6 @@ import { SignatureCapture } from "./SignatureCapture";
 import { SignatureCard } from "./SignatureCard";
 import { getContract, signContract, generateTours, getContractPdfUrl } from "@/lib/api/kv";
 import type { PflegevertragFull, SignerRole } from "@/lib/api/kv";
-import { VertragAnnexSection } from "./VertragAnnexSection";
-import { EinwilligungsAuditTrail } from "./EinwilligungsAuditTrail";
 
 interface PflegevertragDetailViewProps {
   id: string;
@@ -26,7 +24,6 @@ export const PflegevertragDetailView: React.FC<PflegevertragDetailViewProps> = (
   const [signerName, setSignerName] = useState("");
   const [signerRole, setSignerRole] = useState<SignerRole>("patient");
   const [actionLoading, setActionLoading] = useState(false);
-  const [annexRefreshKey, setAnnexRefreshKey] = useState(0);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -259,16 +256,6 @@ export const PflegevertragDetailView: React.FC<PflegevertragDetailViewProps> = (
             )}
           </CardContent>
         </Card>
-
-        {/* DSGVO Annexes + Digital Signature */}
-        <VertragAnnexSection
-          contractId={id}
-          onAllSigned={load}
-          onSigned={() => setAnnexRefreshKey((k) => k + 1)}
-        />
-
-        {/* Einwilligungs-Audit-Trail */}
-        <EinwilligungsAuditTrail contractId={id} refreshKey={annexRefreshKey} />
 
         {/* Actions */}
         <div className="space-y-2">

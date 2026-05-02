@@ -6,6 +6,7 @@ import {
   VoiceDocumentConfirmSchema,
   VoiceIngestRequestSchema,
 } from "../schemas/index.js";
+import { CircuitOpenError, anthropicCircuitBreaker } from "../services/circuit-breaker.js";
 import type { TenantId } from "@aivio/db";
 
 export async function registerVoiceRoutes(fastify: any) {
@@ -24,13 +25,15 @@ export async function registerVoiceRoutes(fastify: any) {
         const statusCode = result.compliance.valid ? 201 : 202;
         return reply.code(statusCode).send({ data: result });
       } catch (error) {
+        if (error instanceof CircuitOpenError) {
+          return reply.code(503).send({ error: { code: "NLP_CIRCUIT_OPEN", message: error.message } });
+        }
         const message = error instanceof Error ? error.message : "Voice processing failed";
         const code = message.includes("STT service")
           ? "STT_UNAVAILABLE"
-          : message.includes("ANTHROPIC")
+          : message.includes("ANTHROPIC") || message.includes("timeout")
             ? "NLP_UNAVAILABLE"
             : "VOICE_PROCESS_ERROR";
-
         return reply.code(422).send({ error: { code, message } });
       }
     }
@@ -92,6 +95,26 @@ export async function registerVoiceRoutes(fastify: any) {
     }
   );
 
+  // GET /api/v1/voice/status — circuit breaker state for frontend fallback UI
+  fastify.get(
+    "/api/v1/voice/status",
+    { onRequest: [fastify.authenticate] },
+    async (_request: FastifyRequest, reply: FastifyReply) => {
+      const { state, failureCount, lastFailureAt } = anthropicCircuitBreaker.getStatus();
+      return reply.code(200).send({
+        data: {
+          nlp: {
+            available: state !== "open",
+            circuitState: state,
+            fallbackMode: state === "open",
+            failureCount,
+            lastFailureAt: lastFailureAt?.toISOString() ?? null,
+          },
+        },
+      });
+    }
+  );
+
   // POST /api/v1/voice/ingest — Phase 2: ingest pre-processed transcription from on-device pipeline
   // DSGVO: no audio accepted here — only structured text output from Whisper + pyannote on phone
   fastify.post(
@@ -108,8 +131,13 @@ export async function registerVoiceRoutes(fastify: any) {
         const statusCode = result.compliance.valid ? 201 : 202;
         return reply.code(statusCode).send({ data: result });
       } catch (error) {
+        if (error instanceof CircuitOpenError) {
+          return reply.code(503).send({ error: { code: "NLP_CIRCUIT_OPEN", message: error.message } });
+        }
         const message = error instanceof Error ? error.message : "Voice ingest failed";
-        const code = message.includes("ANTHROPIC") ? "NLP_UNAVAILABLE" : "INGEST_ERROR";
+        const code = message.includes("ANTHROPIC") || message.includes("timeout")
+          ? "NLP_UNAVAILABLE"
+          : "INGEST_ERROR";
         return reply.code(422).send({ error: { code, message } });
       }
     }

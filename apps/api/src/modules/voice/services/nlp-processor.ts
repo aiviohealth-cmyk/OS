@@ -3,6 +3,7 @@
 
 import Anthropic from "@anthropic-ai/sdk";
 import type { StructuredDocument } from "../schemas/index.js";
+import { anthropicCircuitBreaker } from "./circuit-breaker.js";
 
 // Zusatzleistungs-Signale keyword catalog (Konzept Section 2.4)
 const ZUSATZLEISTUNG_KEYWORDS: Record<string, string> = {
@@ -152,21 +153,26 @@ export class NlpProcessor {
           },
     ]);
 
-    const response = await this.client.messages.create({
-      model: "claude-sonnet-4-6",
-      max_tokens: 1024,
-      system: [
+    const response = await anthropicCircuitBreaker.execute(() =>
+      this.client.messages.create(
         {
-          type: "text",
-          text: SYSTEM_PROMPT,
-          cache_control: { type: "ephemeral" },
+          model: "claude-sonnet-4-6",
+          max_tokens: 1024,
+          system: [
+            {
+              type: "text",
+              text: SYSTEM_PROMPT,
+              cache_control: { type: "ephemeral" },
+            },
+          ],
+          messages: [
+            ...fewShotMessages,
+            { role: "user" as const, content: `Transkript: ${transcript}` },
+          ],
         },
-      ],
-      messages: [
-        ...fewShotMessages,
-        { role: "user" as const, content: `Transkript: ${transcript}` },
-      ],
-    });
+        { timeout: 25_000 }
+      )
+    );
 
     const textBlock = response.content.find((b) => b.type === "text");
     if (!textBlock || textBlock.type !== "text") {
@@ -174,7 +180,6 @@ export class NlpProcessor {
     }
 
     const raw = textBlock.text.trim();
-    // Strip markdown code fences if present
     const jsonStr = raw.replace(/^```(?:json)?\n?/, "").replace(/\n?```$/, "");
 
     let parsed: Record<string, unknown>;
