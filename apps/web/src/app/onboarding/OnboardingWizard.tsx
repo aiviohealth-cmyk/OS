@@ -806,7 +806,7 @@ function Step3Done({ tenantName }: Step3DoneProps) {
             { color: "#3b82f6", angle: 240 },
             { color: "#f59e0b", angle: 280 },
             { color: "#10b981", angle: 320 },
-          ].map((p) => (
+          ].map((p, i) => (
             <span
               key={`${p.color}-${p.angle}`}
               className="confetti-particle"

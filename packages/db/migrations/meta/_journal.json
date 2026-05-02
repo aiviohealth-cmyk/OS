@@ -183,6 +183,13 @@
       "when": 1746316800000,
       "tag": "0025_annex_tenant_config_rls",
       "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1746403200001,
+      "tag": "0016_dsgvo_consent",
+      "breakpoints": true
     }
   ]
 }
