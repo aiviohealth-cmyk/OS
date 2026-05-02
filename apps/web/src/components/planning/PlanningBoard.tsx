@@ -1,6 +1,6 @@
-'use client'
+"use client";
 
-import React, { useState, useCallback } from 'react'
+import React, { useState, useCallback } from "react";
 import {
   DndContext,
   DragOverlay,
@@ -13,35 +13,35 @@ import {
   type DragStartEvent,
   type DragEndEvent,
   type DragOverEvent,
-} from '@dnd-kit/core'
-import { sortableKeyboardCoordinates, arrayMove } from '@dnd-kit/sortable'
-import { usePlanningBoard } from '@/hooks/usePlanningBoard'
-import { UnplannedPanel } from './UnplannedPanel'
-import { TourColumn } from './TourColumn'
-import { VisitDragCard } from './VisitDragCard'
-import { NewTourDialog } from './NewTourDialog'
-import { QualificationBadge } from './QualificationBadge'
-import type { PlanningTour, UnplannedVisit, QualificationStatus } from '@/lib/api/planning'
+} from "@dnd-kit/core";
+import { sortableKeyboardCoordinates, arrayMove } from "@dnd-kit/sortable";
+import { usePlanningBoard } from "@/hooks/usePlanningBoard";
+import { UnplannedPanel } from "./UnplannedPanel";
+import { TourColumn } from "./TourColumn";
+import { VisitDragCard } from "./VisitDragCard";
+import { NewTourDialog } from "./NewTourDialog";
+import { QualificationBadge } from "./QualificationBadge";
+import type { PlanningTour, UnplannedVisit, QualificationStatus } from "@/lib/api/planning";
 
-const UNPLANNED_ID = 'unplanned'
+const UNPLANNED_ID = "unplanned";
 
 interface ActiveDragData {
-  visit: UnplannedVisit | PlanningTour['visits'][0]
-  containerId: string
-  kind: 'unplanned' | 'planned'
+  visit: UnplannedVisit | PlanningTour["visits"][0];
+  containerId: string;
+  kind: "unplanned" | "planned";
 }
 
 interface WarningDialog {
-  visitId: string
-  tourId: string
-  qualStatus: QualificationStatus
+  visitId: string;
+  tourId: string;
+  qualStatus: QualificationStatus;
 }
 
 export function PlanningBoard() {
-  const today = new Date().toISOString().split('T')[0]
-  const [selectedDate, setSelectedDate] = useState(today)
-  const [showNewTour, setShowNewTour] = useState(false)
-  const [warningDialog, setWarningDialog] = useState<WarningDialog | null>(null)
+  const today = new Date().toISOString().split("T")[0];
+  const [selectedDate, setSelectedDate] = useState(today);
+  const [showNewTour, setShowNewTour] = useState(false);
+  const [warningDialog, setWarningDialog] = useState<WarningDialog | null>(null);
 
   const {
     tours,
@@ -53,121 +53,118 @@ export function PlanningBoard() {
     unassignVisit,
     reorderVisits,
     createTour,
-  } = usePlanningBoard(selectedDate)
+  } = usePlanningBoard(selectedDate);
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 8 } }),
     useSensor(TouchSensor, { activationConstraint: { delay: 400, tolerance: 5 } }),
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
-  )
+  );
 
   const findContainerId = useCallback(
     (visitId: string): string => {
-      if (unplannedVisits.find((v) => v.id === visitId)) return UNPLANNED_ID
-      const tour = tours.find((t) => t.visits.find((v) => v.id === visitId))
-      return tour?.id ?? UNPLANNED_ID
+      if (unplannedVisits.find((v) => v.id === visitId)) return UNPLANNED_ID;
+      const tour = tours.find((t) => t.visits.find((v) => v.id === visitId));
+      return tour?.id ?? UNPLANNED_ID;
     },
     [tours, unplannedVisits]
-  )
+  );
 
   const getActiveDragData = useCallback(
     (visitId: string): ActiveDragData | null => {
-      const unplanned = unplannedVisits.find((v) => v.id === visitId)
-      if (unplanned) return { visit: unplanned, containerId: UNPLANNED_ID, kind: 'unplanned' }
+      const unplanned = unplannedVisits.find((v) => v.id === visitId);
+      if (unplanned) return { visit: unplanned, containerId: UNPLANNED_ID, kind: "unplanned" };
 
       for (const tour of tours) {
-        const planned = tour.visits.find((v) => v.id === visitId)
-        if (planned) return { visit: planned, containerId: tour.id, kind: 'planned' }
+        const planned = tour.visits.find((v) => v.id === visitId);
+        if (planned) return { visit: planned, containerId: tour.id, kind: "planned" };
       }
 
-      return null
+      return null;
     },
     [tours, unplannedVisits]
-  )
+  );
 
   const handleDragStart = useCallback(
     (event: DragStartEvent) => {
-      setActiveVisitId(String(event.active.id))
+      setActiveVisitId(String(event.active.id));
     },
     [setActiveVisitId]
-  )
+  );
 
-  const handleDragOver = useCallback(
-    (_event: DragOverEvent) => {
-      // Visual-only cross-container indicator; actual state updated on dragEnd
-    },
-    []
-  )
+  const handleDragOver = useCallback((_event: DragOverEvent) => {
+    // Visual-only cross-container indicator; actual state updated on dragEnd
+  }, []);
 
   const handleDragEnd = useCallback(
     async (event: DragEndEvent) => {
-      setActiveVisitId(null)
-      const { active, over } = event
-      if (!over) return
+      setActiveVisitId(null);
+      const { active, over } = event;
+      if (!over) return;
 
-      const visitId = String(active.id)
-      const overId = String(over.id)
+      const visitId = String(active.id);
+      const overId = String(over.id);
 
-      const fromContainerId = findContainerId(visitId)
+      const fromContainerId = findContainerId(visitId);
 
       // Determine target container: could be a tour id, 'unplanned', or another visit id
-      let toContainerId = overId
+      let toContainerId = overId;
       if (overId !== UNPLANNED_ID) {
-        const tourById = tours.find((t) => t.id === overId)
+        const tourById = tours.find((t) => t.id === overId);
         if (!tourById) {
           // overId is a visit id — find its container
-          toContainerId = findContainerId(overId)
+          toContainerId = findContainerId(overId);
         }
       }
 
       if (fromContainerId === toContainerId) {
         // Reorder within same container
-        if (fromContainerId === UNPLANNED_ID) return // no reorder for unplanned
+        if (fromContainerId === UNPLANNED_ID) return; // no reorder for unplanned
 
-        const tour = tours.find((t) => t.id === fromContainerId)
-        if (!tour) return
+        const tour = tours.find((t) => t.id === fromContainerId);
+        if (!tour) return;
 
-        const oldIndex = tour.visits.findIndex((v) => v.id === visitId)
-        const newIndex = tour.visits.findIndex((v) => v.id === overId)
-        if (oldIndex === newIndex || newIndex === -1) return
+        const oldIndex = tour.visits.findIndex((v) => v.id === visitId);
+        const newIndex = tour.visits.findIndex((v) => v.id === overId);
+        if (oldIndex === newIndex || newIndex === -1) return;
 
         const newOrder = arrayMove(
           tour.visits.map((v) => v.id),
           oldIndex,
           newIndex
-        )
-        await reorderVisits(fromContainerId, newOrder)
-        return
+        );
+        await reorderVisits(fromContainerId, newOrder);
+        return;
       }
 
       // Cross-container move
       if (fromContainerId !== UNPLANNED_ID && toContainerId === UNPLANNED_ID) {
-        await unassignVisit(visitId, fromContainerId)
-        return
+        await unassignVisit(visitId, fromContainerId);
+        return;
       }
 
       if (toContainerId !== UNPLANNED_ID) {
-        const qualStatus = await assignVisit(visitId, toContainerId)
+        const qualStatus = await assignVisit(visitId, toContainerId);
 
-        if (qualStatus.status === 'blocked') {
-          await unassignVisit(visitId, toContainerId)
-          setWarningDialog({ visitId, tourId: toContainerId, qualStatus })
-        } else if (qualStatus.status === 'warning') {
-          setWarningDialog({ visitId, tourId: toContainerId, qualStatus })
+        if (qualStatus.status === "blocked") {
+          await unassignVisit(visitId, toContainerId);
+          setWarningDialog({ visitId, tourId: toContainerId, qualStatus });
+        } else if (qualStatus.status === "warning") {
+          setWarningDialog({ visitId, tourId: toContainerId, qualStatus });
         }
       }
     },
     [findContainerId, tours, assignVisit, unassignVisit, reorderVisits, setActiveVisitId]
-  )
+  );
 
-  const activeDragData = activeVisitId ? getActiveDragData(activeVisitId) : null
+  const activeDragData = activeVisitId ? getActiveDragData(activeVisitId) : null;
 
-  const formattedDate = new Date(selectedDate + 'T00:00:00').toLocaleDateString('de-DE', {
-    weekday: 'long',
-    day: '2-digit',
-    month: '2-digit',
-    year: 'numeric',
-  })
+  const formattedDate = new Date(`${selectedDate}T00:00:00`).toLocaleDateString("de-DE", {
+    weekday: "long",
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+  });
 
   return (
     <div className="flex flex-col h-full">
@@ -175,9 +172,7 @@ export function PlanningBoard() {
       <header className="shrink-0 border-b border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-4 py-3 md:px-6">
         <div className="flex flex-wrap items-center gap-3">
           <div className="flex-1 min-w-0">
-            <h1 className="text-lg font-bold text-slate-900 dark:text-slate-50">
-              Tourenplanung
-            </h1>
+            <h1 className="text-lg font-bold text-slate-900 dark:text-slate-50">Tourenplanung</h1>
             <p className="text-sm text-slate-500 dark:text-slate-400 mt-0.5">
               {formattedDate} · {unplannedVisits.length} Einsätze offen
             </p>
@@ -214,20 +209,20 @@ export function PlanningBoard() {
         accessibility={{
           announcements: {
             onDragStart({ active }) {
-              const d = getActiveDragData(String(active.id))
-              return `Aufgenommen: ${d?.visit.patientName ?? 'Einsatz'}. Ziehen zum Zuweisen.`
+              const d = getActiveDragData(String(active.id));
+              return `Aufgenommen: ${d?.visit.patientName ?? "Einsatz"}. Ziehen zum Zuweisen.`;
             },
             onDragEnd({ active, over }) {
-              const d = getActiveDragData(String(active.id))
-              if (!over) return `${d?.visit.patientName ?? 'Einsatz'} abgelegt – keine Änderung.`
-              const tour = tours.find((t) => t.id === String(over.id))
+              const d = getActiveDragData(String(active.id));
+              if (!over) return `${d?.visit.patientName ?? "Einsatz"} abgelegt – keine Änderung.`;
+              const tour = tours.find((t) => t.id === String(over.id));
               return tour
-                ? `${d?.visit.patientName ?? 'Einsatz'} zu Tour ${tour.nurseName} hinzugefügt.`
-                : `${d?.visit.patientName ?? 'Einsatz'} zurück in „Nicht verplant".`
+                ? `${d?.visit.patientName ?? "Einsatz"} zu Tour ${tour.nurseName} hinzugefügt.`
+                : `${d?.visit.patientName ?? "Einsatz"} zurück in „Nicht verplant".`;
             },
             onDragCancel({ active }) {
-              const d = getActiveDragData(String(active.id))
-              return `Abgebrochen: ${d?.visit.patientName ?? 'Einsatz'} nicht verschoben.`
+              const d = getActiveDragData(String(active.id));
+              return `Abgebrochen: ${d?.visit.patientName ?? "Einsatz"} nicht verschoben.`;
             },
           },
         }}
@@ -242,13 +237,13 @@ export function PlanningBoard() {
               tours={tours}
               onAssignToTour={(visitId, tourId) => {
                 assignVisit(visitId, tourId).then((qs) => {
-                  if (qs.status === 'blocked') {
-                    unassignVisit(visitId, tourId)
-                    setWarningDialog({ visitId, tourId, qualStatus: qs })
-                  } else if (qs.status === 'warning') {
-                    setWarningDialog({ visitId, tourId, qualStatus: qs })
+                  if (qs.status === "blocked") {
+                    unassignVisit(visitId, tourId);
+                    setWarningDialog({ visitId, tourId, qualStatus: qs });
+                  } else if (qs.status === "warning") {
+                    setWarningDialog({ visitId, tourId, qualStatus: qs });
                   }
-                })
+                });
               }}
               isLoading={isLoading}
             />
@@ -272,16 +267,16 @@ export function PlanningBoard() {
         <DragOverlay dropAnimation={null}>
           {activeDragData ? (
             <div className="w-64 opacity-90 rotate-2 shadow-2xl">
-              {activeDragData.kind === 'unplanned' ? (
+              {activeDragData.kind === "unplanned" ? (
                 <VisitDragCard
-                  data={{ kind: 'unplanned', visit: activeDragData.visit as UnplannedVisit }}
+                  data={{ kind: "unplanned", visit: activeDragData.visit as UnplannedVisit }}
                   overlay
                 />
               ) : (
                 <VisitDragCard
                   data={{
-                    kind: 'planned',
-                    visit: activeDragData.visit as PlanningTour['visits'][0],
+                    kind: "planned",
+                    visit: activeDragData.visit as PlanningTour["visits"][0],
                     tourId: activeDragData.containerId,
                   }}
                   overlay
@@ -308,7 +303,10 @@ export function PlanningBoard() {
           aria-labelledby="qual-warn-title"
         >
           <div className="w-full max-w-sm rounded-xl bg-white dark:bg-slate-900 shadow-xl p-6">
-            <h2 id="qual-warn-title" className="text-base font-semibold text-slate-900 dark:text-slate-50 mb-3">
+            <h2
+              id="qual-warn-title"
+              className="text-base font-semibold text-slate-900 dark:text-slate-50 mb-3"
+            >
               Qualifikationshinweis
             </h2>
             <div className="mb-4">
@@ -319,7 +317,7 @@ export function PlanningBoard() {
                 ))}
               </ul>
             </div>
-            {warningDialog.qualStatus.status === 'warning' ? (
+            {warningDialog.qualStatus.status === "warning" ? (
               <p className="text-sm text-slate-500 mb-4">
                 Einsatz wurde trotzdem zugewiesen. Bitte sicherstellen, dass die notwendige
                 Qualifikation vorhanden ist oder eine Supervision arrangiert wird.
@@ -340,5 +338,5 @@ export function PlanningBoard() {
         </div>
       )}
     </div>
-  )
+  );
 }

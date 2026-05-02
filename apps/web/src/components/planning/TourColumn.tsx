@@ -1,30 +1,30 @@
-'use client'
+"use client";
 
-import React from 'react'
-import { useDroppable } from '@dnd-kit/core'
-import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable'
-import { VisitDragCard } from './VisitDragCard'
-import { TourMetrics } from './TourMetrics'
-import type { PlanningTour } from '@/lib/api/planning'
+import type React from "react";
+import { useDroppable } from "@dnd-kit/core";
+import { SortableContext, verticalListSortingStrategy } from "@dnd-kit/sortable";
+import { VisitDragCard } from "./VisitDragCard";
+import { TourMetrics } from "./TourMetrics";
+import type { PlanningTour } from "@/lib/api/planning";
 
 interface TourColumnProps {
-  tour: PlanningTour
-  isOver?: boolean
+  tour: PlanningTour;
+  isOver?: boolean;
 }
 
 const statusLabel = {
-  draft: 'Entwurf',
-  scheduled: 'Geplant',
-  in_progress: 'Aktiv',
-  completed: 'Abgeschlossen',
-}
+  draft: "Entwurf",
+  scheduled: "Geplant",
+  in_progress: "Aktiv",
+  completed: "Abgeschlossen",
+};
 
 export const TourColumn: React.FC<TourColumnProps> = ({ tour }) => {
-  const { setNodeRef, isOver } = useDroppable({ id: tour.id })
-  const visitIds = tour.visits.map((v) => v.id)
+  const { setNodeRef, isOver } = useDroppable({ id: tour.id });
+  const visitIds = tour.visits.map((v) => v.id);
 
-  const warningCount = tour.visits.filter((v) => v.qualificationStatus.status === 'warning').length
-  const blockedCount = tour.visits.filter((v) => v.qualificationStatus.status === 'blocked').length
+  const warningCount = tour.visits.filter((v) => v.qualificationStatus.status === "warning").length;
+  const blockedCount = tour.visits.filter((v) => v.qualificationStatus.status === "blocked").length;
 
   return (
     <article
@@ -65,7 +65,7 @@ export const TourColumn: React.FC<TourColumnProps> = ({ tour }) => {
       <div
         ref={setNodeRef}
         className={`flex-1 p-3 space-y-3 min-h-[120px] transition-colors ${
-          isOver ? 'bg-primary-50 dark:bg-primary-900/20' : 'bg-slate-50 dark:bg-slate-800/50'
+          isOver ? "bg-primary-50 dark:bg-primary-900/20" : "bg-slate-50 dark:bg-slate-800/50"
         }`}
         aria-label={`Einsätze für ${tour.nurseName}. ${tour.visits.length} Einsätze.`}
       >
@@ -73,7 +73,9 @@ export const TourColumn: React.FC<TourColumnProps> = ({ tour }) => {
           {tour.visits.length === 0 ? (
             <div
               className={`flex h-20 items-center justify-center rounded-md border-2 border-dashed text-sm text-slate-400 transition-colors ${
-                isOver ? 'border-primary-400 text-primary-500' : 'border-slate-300 dark:border-slate-600'
+                isOver
+                  ? "border-primary-400 text-primary-500"
+                  : "border-slate-300 dark:border-slate-600"
               }`}
               aria-label="Leere Tour – Einsatz hierher ziehen"
             >
@@ -81,10 +83,7 @@ export const TourColumn: React.FC<TourColumnProps> = ({ tour }) => {
             </div>
           ) : (
             tour.visits.map((visit) => (
-              <VisitDragCard
-                key={visit.id}
-                data={{ kind: 'planned', visit, tourId: tour.id }}
-              />
+              <VisitDragCard key={visit.id} data={{ kind: "planned", visit, tourId: tour.id }} />
             ))
           )}
         </SortableContext>
@@ -93,5 +92,5 @@ export const TourColumn: React.FC<TourColumnProps> = ({ tour }) => {
       {/* Metrics footer */}
       <TourMetrics metrics={tour.metrics} />
     </article>
-  )
-}
+  );
+};

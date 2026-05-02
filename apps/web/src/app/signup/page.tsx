@@ -1,10 +1,10 @@
-import type { Metadata } from 'next'
-import { Suspense } from 'react'
-import SignupForm from './SignupForm'
+import type { Metadata } from "next";
+import { Suspense } from "react";
+import SignupForm from "./SignupForm";
 
 export const metadata: Metadata = {
-  title: 'Registrieren – Aivio Health',
-}
+  title: "Registrieren – Aivio Health",
+};
 
 export default function SignupPage() {
   return (
@@ -13,5 +13,5 @@ export default function SignupPage() {
         <SignupForm />
       </Suspense>
     </main>
-  )
+  );
 }

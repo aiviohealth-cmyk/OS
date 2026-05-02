@@ -19,12 +19,7 @@ interface VoiceRecorderProps {
 }
 
 function detectMimeType(): string {
-  const candidates = [
-    "audio/webm;codecs=opus",
-    "audio/webm",
-    "audio/mp4",
-    "audio/ogg;codecs=opus",
-  ];
+  const candidates = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg;codecs=opus"];
   for (const type of candidates) {
     if (typeof MediaRecorder !== "undefined" && MediaRecorder.isTypeSupported(type)) {
       return type;
@@ -48,13 +43,15 @@ export function VoiceRecorder({ onTranscriptReady }: VoiceRecorderProps) {
   const autoStopRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   // Stable ref keeps onTranscriptReady fresh inside async onstop closure
   const onTranscriptReadyRef = useRef(onTranscriptReady);
-  useEffect(() => { onTranscriptReadyRef.current = onTranscriptReady; }, [onTranscriptReady]);
+  useEffect(() => {
+    onTranscriptReadyRef.current = onTranscriptReady;
+  }, [onTranscriptReady]);
 
   useEffect(() => {
     return () => {
       if (timerRef.current) clearInterval(timerRef.current);
       if (autoStopRef.current) clearTimeout(autoStopRef.current);
-      mediaRecorderRef.current?.stream?.getTracks().forEach((t) => t.stop());
+      for (const t of mediaRecorderRef.current?.stream?.getTracks() ?? []) t.stop();
     };
   }, []);
 
@@ -80,7 +77,7 @@ export function VoiceRecorder({ onTranscriptReady }: VoiceRecorderProps) {
       };
 
       mediaRecorder.onstop = async () => {
-        stream.getTracks().forEach((track) => track.stop());
+        for (const track of stream.getTracks()) track.stop();
         if (timerRef.current) clearInterval(timerRef.current);
         if (autoStopRef.current) clearTimeout(autoStopRef.current);
 
@@ -148,16 +145,18 @@ export function VoiceRecorder({ onTranscriptReady }: VoiceRecorderProps) {
 
       {state === "recording" && (
         <>
-          <div className={`w-28 h-28 rounded-full flex items-center justify-center shadow-lg ${isNearLimit ? "bg-orange-500" : "bg-red-600 animate-pulse"}`}>
+          <div
+            className={`w-28 h-28 rounded-full flex items-center justify-center shadow-lg ${isNearLimit ? "bg-orange-500" : "bg-red-600 animate-pulse"}`}
+          >
             <MicIcon className="w-12 h-12 text-white" />
           </div>
-          <p className={`text-sm font-mono font-semibold ${isNearLimit ? "text-orange-600" : "text-red-600"}`}>
+          <p
+            className={`text-sm font-mono font-semibold ${isNearLimit ? "text-orange-600" : "text-red-600"}`}
+          >
             {fmtElapsed(elapsed)}
             {isNearLimit && ` — endet in ${remaining}s`}
           </p>
-          {!isNearLimit && (
-            <p className="text-xs text-gray-400">max. {fmtElapsed(MAX_SECONDS)}</p>
-          )}
+          {!isNearLimit && <p className="text-xs text-gray-400">max. {fmtElapsed(MAX_SECONDS)}</p>}
           <button
             type="button"
             onClick={stopRecording}
@@ -171,7 +170,10 @@ export function VoiceRecorder({ onTranscriptReady }: VoiceRecorderProps) {
 
       {state === "uploading" && (
         <div className="flex flex-col items-center gap-4">
-          <div className="w-12 h-12 border-4 border-blue-500 border-t-transparent rounded-full animate-spin" aria-label="Wird verarbeitet" />
+          <div
+            className="w-12 h-12 border-4 border-blue-500 border-t-transparent rounded-full animate-spin"
+            aria-label="Wird verarbeitet"
+          />
           <p className="text-gray-600">Transkription läuft…</p>
         </div>
       )}
@@ -196,9 +198,7 @@ export function VoiceRecorder({ onTranscriptReady }: VoiceRecorderProps) {
       )}
 
       {state === "done" && (
-        <p className="text-green-600 text-sm font-medium">
-          Neue Aufnahme starten?
-        </p>
+        <p className="text-green-600 text-sm font-medium">Neue Aufnahme starten?</p>
       )}
     </section>
   );
