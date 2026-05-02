@@ -84,7 +84,9 @@ await runMigrations(dbUrl);
     FOR EACH ROW EXECUTE FUNCTION assign_employee_number()
   `);
   // 0016_dsgvo_consent was missing from journal; guard ensures it applies even if Drizzle skips it
-  await patchDb.execute(sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS consent_given_at timestamptz`);
+  await patchDb.execute(
+    sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS consent_given_at timestamptz`
+  );
 }
 
 const app = Fastify({

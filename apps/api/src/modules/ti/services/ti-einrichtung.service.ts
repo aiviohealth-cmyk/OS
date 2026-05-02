@@ -68,7 +68,7 @@ export class TiEinrichtungService {
         id: crypto.randomUUID(),
         tenantId,
         anbieter: data.anbieter,
-        status: "entwurf" as any,
+        status: "entwurf" as const,
         einrichtungsname: data.einrichtungsname,
         ikNummer: data.ikNummer,
         ansprechpartnerName: data.ansprechpartnerName ?? null,
