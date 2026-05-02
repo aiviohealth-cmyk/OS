@@ -134,6 +134,13 @@
       "when": 1746403200000,
       "tag": "0019_composite_id_login",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1777712785018,
+      "tag": "0020_dsgvo_annex_module",
+      "breakpoints": true
     }
   ]
 }
