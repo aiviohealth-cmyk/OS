@@ -205,19 +205,23 @@ ALTER TABLE "evo_verordnungen" ENABLE ROW LEVEL SECURITY;
 
 CREATE POLICY "ti_einrichtungen_tenant_isolation"
   ON "ti_einrichtungen"
-  USING (tenant_id = current_setting('app.tenant_id', true));
+  USING (tenant_id = COALESCE(current_setting('app.current_tenant_id', true), ''))
+  WITH CHECK (tenant_id = COALESCE(current_setting('app.current_tenant_id', true), ''));
 --> statement-breakpoint
 
 CREATE POLICY "ti_smcb_antraege_tenant_isolation"
   ON "ti_smcb_antraege"
-  USING (tenant_id = current_setting('app.tenant_id', true));
+  USING (tenant_id = COALESCE(current_setting('app.current_tenant_id', true), ''))
+  WITH CHECK (tenant_id = COALESCE(current_setting('app.current_tenant_id', true), ''));
 --> statement-breakpoint
 
 CREATE POLICY "ti_kim_nachrichten_tenant_isolation"
   ON "ti_kim_nachrichten"
-  USING (tenant_id = current_setting('app.tenant_id', true));
+  USING (tenant_id = COALESCE(current_setting('app.current_tenant_id', true), ''))
+  WITH CHECK (tenant_id = COALESCE(current_setting('app.current_tenant_id', true), ''));
 --> statement-breakpoint
 
 CREATE POLICY "evo_verordnungen_tenant_isolation"
   ON "evo_verordnungen"
-  USING (tenant_id = current_setting('app.tenant_id', true));
+  USING (tenant_id = COALESCE(current_setting('app.current_tenant_id', true), ''))
+  WITH CHECK (tenant_id = COALESCE(current_setting('app.current_tenant_id', true), ''));
