@@ -1,0 +1,20 @@
+import { pgTable, text, timestamp, varchar } from "drizzle-orm/pg-core";
+import { tenants } from "./tenants.js";
+
+// Per-tenant configuration for PDF branding and DSGVO annex generation
+export const tenantConfig = pgTable("tenant_config", {
+  tenantId: text("tenant_id")
+    .primaryKey()
+    .references(() => tenants.id, { onDelete: "cascade" }),
+  logoUrl: text("logo_url"),
+  strasseHausnummer: varchar("strasse_hausnummer", { length: 255 }),
+  plzOrt: varchar("plz_ort", { length: 100 }),
+  telefon: varchar("telefon", { length: 30 }),
+  email: varchar("email", { length: 255 }),
+  datenschutzbeauftragterName: varchar("datenschutzbeauftragter_name", { length: 200 }),
+  datenschutzbeauftragterEmail: varchar("datenschutzbeauftragter_email", { length: 255 }),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export type TenantConfig = typeof tenantConfig.$inferSelect;
+export type NewTenantConfig = typeof tenantConfig.$inferInsert;

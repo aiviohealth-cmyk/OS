@@ -5,9 +5,13 @@ on:
     branches: [develop]
   workflow_dispatch:
 
+permissions:
+  contents: read
+  packages: write
+
 env:
   REGISTRY: ghcr.io
-  IMAGE_PREFIX: ghcr.io/${{ github.repository_owner }}
+  IMAGE_PREFIX: ghcr.io/aivio-health
   DEPLOY_HOST: 178.105.36.41  # aivio-staging Hetzner server
   NODE_VERSION: "22"
   PNPM_VERSION: "9.15.0"
@@ -39,6 +43,9 @@ jobs:
       - name: Build
         run: pnpm build
 
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
       - name: Log in to GHCR
         uses: docker/login-action@v3
         with:
@@ -63,33 +70,9 @@ jobs:
           file: apps/web/Dockerfile
           push: true
           tags: ${{ env.IMAGE_PREFIX }}/aivio-web:staging-${{ github.sha }}
+          build-args: NEXT_PUBLIC_API_URL=https://staging.aivio.health
           cache-from: type=gha
           cache-to: type=gha,mode=max
-
-      - name: Deploy to staging server
-        uses: appleboy/ssh-action@v1
-        with:
-          host: ${{ env.DEPLOY_HOST }}
-          username: root
-          key: ${{ secrets.STAGING_SSH_KEY }}
-          script: |
-            set -e
-            export IMAGE_TAG=staging-${{ github.sha }}
-            export API_IMAGE=${{ env.IMAGE_PREFIX }}/aivio-api:$IMAGE_TAG
-            export WEB_IMAGE=${{ env.IMAGE_PREFIX }}/aivio-web:$IMAGE_TAG
-            export KUBECONFIG=/etc/rancher/k3s/k3s.yaml
-
-            # Ensure namespace exists
-            kubectl apply -f /opt/aivio/k8s/base/namespace-staging.yaml 2>/dev/null || true
-
-            # Rolling image update
-            kubectl set image deployment/aivio-api api=$API_IMAGE -n aivio-staging
-            kubectl set image deployment/aivio-web web=$WEB_IMAGE -n aivio-staging
-            kubectl rollout status deployment/aivio-api -n aivio-staging --timeout=5m
-            kubectl rollout status deployment/aivio-web -n aivio-staging --timeout=5m
-
-            # Run DB migrations
-            kubectl exec -n aivio-staging deployment/aivio-api -- node apps/api/dist/db/migrate.js 2>/dev/null || true
 
       - name: Sync k8s manifests to staging
         uses: appleboy/scp-action@v0.1.7
@@ -99,6 +82,57 @@ jobs:
           key: ${{ secrets.STAGING_SSH_KEY }}
           source: "k8s/"
           target: "/opt/aivio/"
+
+      - name: Deploy to staging server
+        uses: appleboy/ssh-action@v1
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GHCR_USER: ${{ github.actor }}
+          SENDGRID_API_KEY: ${{ secrets.SENDGRID_API_KEY_STAGING }}
+        with:
+          host: ${{ env.DEPLOY_HOST }}
+          username: root
+          key: ${{ secrets.STAGING_SSH_KEY }}
+          envs: GHCR_TOKEN,GHCR_USER,SENDGRID_API_KEY
+          script: |
+            set -e
+            export IMAGE_TAG=staging-${{ github.sha }}
+            export API_IMAGE=${{ env.IMAGE_PREFIX }}/aivio-api:$IMAGE_TAG
+            export WEB_IMAGE=${{ env.IMAGE_PREFIX }}/aivio-web:$IMAGE_TAG
+            export KUBECONFIG=/etc/rancher/k3s/k3s.yaml
+
+            # Patch SendGrid API key into aivio-secrets (only when secret is present)
+            if [ -n "${SENDGRID_API_KEY}" ]; then
+              kubectl patch secret aivio-secrets -n aivio-staging \
+                --type=json \
+                -p="[{\"op\":\"add\",\"path\":\"/data/sendgrid-api-key\",\"value\":\"$(echo -n "${SENDGRID_API_KEY}" | base64 -w 0)\"}]"
+              echo "SendGrid API key patched into aivio-secrets."
+            fi
+
+            # Create/refresh GHCR image pull secret
+            kubectl create secret docker-registry ghcr-pull-secret \
+              --docker-server=ghcr.io \
+              --docker-username="${GHCR_USER}" \
+              --docker-password="${GHCR_TOKEN}" \
+              -n aivio-staging \
+              --dry-run=client -o yaml | kubectl apply -f -
+
+            # Apply manifests with image substitution (handles first deploy + updates)
+            envsubst < /opt/aivio/k8s/staging/api.yaml | kubectl apply -f -
+            envsubst < /opt/aivio/k8s/staging/web.yaml | kubectl apply -f -
+            kubectl apply -f /opt/aivio/k8s/staging/ingress.yaml
+
+            # Wait for rollout
+            kubectl rollout status deployment/aivio-api -n aivio-staging --timeout=5m
+            kubectl rollout status deployment/aivio-web -n aivio-staging --timeout=5m
+
+            # Run DB migrations
+            kubectl exec -n aivio-staging deployment/aivio-api -- \
+              node packages/db/dist/migrate.js 2>/dev/null || true
+
+            # Seed demo data (idempotent — safe to run on every deploy)
+            kubectl exec -n aivio-staging deployment/aivio-api -- \
+              node packages/db/dist/seed-demo.js 2>/dev/null || true
 
       - name: Post deployment status
         if: always()

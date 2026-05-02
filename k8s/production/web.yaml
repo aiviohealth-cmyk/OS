@@ -22,9 +22,11 @@ spec:
         app: aivio-web
         environment: production
     spec:
+      imagePullSecrets:
+        - name: ghcr-pull-secret
       containers:
         - name: web
-          image: ghcr.io/aivio-health/aivio-web:latest
+          image: ${WEB_IMAGE}
           ports:
             - containerPort: 3000
           env:

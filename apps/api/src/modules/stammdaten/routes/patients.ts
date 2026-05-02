@@ -1,0 +1,272 @@
+import type { FastifyRequest, FastifyReply } from "fastify";
+import { PatientsService } from "../services/patients.js";
+import {
+  PatientCreateSchema,
+  PatientUpdateSchema,
+  PaginationSchema,
+  PatientFilterSchema,
+} from "../../../schemas/stammdaten.js";
+import { EventsService, EventTypes } from "../../events/index.js";
+
+const eventsSvc = new EventsService();
+
+export async function registerPatientRoutes(fastify: any) {
+  // GET /api/v1/patients - List patients
+  fastify.get(
+    "/api/v1/patients",
+    {
+      onRequest: [fastify.authenticate],
+      schema: {
+        description: "List patients",
+        tags: ["Stammdaten"],
+        querystring: {
+          type: "object",
+          properties: {
+            page: { type: "number", default: 1 },
+            limit: { type: "number", default: 50 },
+            search: { type: "string" },
+            status: { type: "string" },
+            pflegeGrad: { type: "string" },
+            kostentraegerId: { type: "string" },
+          },
+        },
+      },
+    },
+    async (request: FastifyRequest, reply: FastifyReply) => {
+      try {
+        const tenantId = (request.user as any).tenantId;
+        const params = PaginationSchema.merge(PatientFilterSchema).parse(request.query);
+
+        const service = new PatientsService(tenantId);
+        const result = await service.list(params.page, params.limit, {
+          search: params.search,
+          status: params.status,
+          pflegeGrad: params.pflegeGrad,
+          kostentraegerId: params.kostentraegerId,
+        });
+
+        return reply.code(200).send({
+          data: result.data,
+          meta: {
+            page: params.page,
+            limit: params.limit,
+            total: result.total,
+          },
+        });
+      } catch (error) {
+        return reply.code(400).send({
+          error: {
+            code: "LIST_ERROR",
+            message: error instanceof Error ? error.message : "Failed to list patients",
+          },
+        });
+      }
+    }
+  );
+
+  // POST /api/v1/patients - Create patient
+  fastify.post(
+    "/api/v1/patients",
+    {
+      onRequest: [fastify.authenticate],
+      schema: {
+        description: "Create a new patient",
+        tags: ["Stammdaten"],
+        body: { type: "object" },
+      },
+    },
+    async (request: FastifyRequest, reply: FastifyReply) => {
+      try {
+        const tenantId = (request.user as any).tenantId;
+        const data = PatientCreateSchema.parse(request.body);
+
+        const service = new PatientsService(tenantId);
+        const patient = await service.create(data);
+
+        // Fire-and-forget: never block the response on event tracking
+        eventsSvc
+          .track({
+            eventType: EventTypes.STAMMDATEN_PATIENT_CREATED,
+            tenantId,
+            userId: (request.user as any).sub,
+            source: "server",
+            properties: { patientId: patient?.id },
+          })
+          .catch(() => {});
+
+        return reply.code(201).send({
+          data: patient,
+        });
+      } catch (error) {
+        if (error instanceof Error && error.message.includes("validation")) {
+          return reply.code(422).send({
+            error: {
+              code: "VALIDATION_ERROR",
+              message: error.message,
+            },
+          });
+        }
+        return reply.code(400).send({
+          error: {
+            code: "CREATE_ERROR",
+            message: error instanceof Error ? error.message : "Failed to create patient",
+          },
+        });
+      }
+    }
+  );
+
+  // GET /api/v1/patients/:id - Get patient by ID
+  fastify.get(
+    "/api/v1/patients/:id",
+    {
+      onRequest: [fastify.authenticate],
+      schema: {
+        description: "Get patient details",
+        tags: ["Stammdaten"],
+        params: {
+          type: "object",
+          properties: { id: { type: "string" } },
+        },
+      },
+    },
+    async (request: FastifyRequest, reply: FastifyReply) => {
+      try {
+        const tenantId = (request.user as any).tenantId;
+        const { id } = request.params as { id: string };
+
+        const service = new PatientsService(tenantId);
+        const patient = await service.findById(id);
+
+        if (!patient) {
+          return reply.code(404).send({
+            error: {
+              code: "NOT_FOUND",
+              message: "Patient not found",
+            },
+          });
+        }
+
+        return reply.code(200).send({
+          data: patient,
+        });
+      } catch (error) {
+        return reply.code(400).send({
+          error: {
+            code: "GET_ERROR",
+            message: error instanceof Error ? error.message : "Failed to get patient",
+          },
+        });
+      }
+    }
+  );
+
+  // PATCH /api/v1/patients/:id - Update patient
+  fastify.patch(
+    "/api/v1/patients/:id",
+    {
+      onRequest: [fastify.authenticate],
+      schema: {
+        description: "Update patient",
+        tags: ["Stammdaten"],
+        params: {
+          type: "object",
+          properties: { id: { type: "string" } },
+        },
+        body: { type: "object" },
+      },
+    },
+    async (request: FastifyRequest, reply: FastifyReply) => {
+      try {
+        const tenantId = (request.user as any).tenantId;
+        const { id } = request.params as { id: string };
+        const data = PatientUpdateSchema.parse(request.body);
+
+        const service = new PatientsService(tenantId);
+        const patient = await service.update(id, data);
+
+        if (!patient) {
+          return reply.code(404).send({
+            error: {
+              code: "NOT_FOUND",
+              message: "Patient not found",
+            },
+          });
+        }
+
+        eventsSvc
+          .track({
+            eventType: EventTypes.STAMMDATEN_PATIENT_UPDATED,
+            tenantId,
+            userId: (request.user as any).sub,
+            source: "server",
+            properties: { patientId: id },
+          })
+          .catch(() => {});
+
+        return reply.code(200).send({
+          data: patient,
+        });
+      } catch (error) {
+        if (error instanceof Error && error.message.includes("validation")) {
+          return reply.code(422).send({
+            error: {
+              code: "VALIDATION_ERROR",
+              message: error.message,
+            },
+          });
+        }
+        return reply.code(400).send({
+          error: {
+            code: "UPDATE_ERROR",
+            message: error instanceof Error ? error.message : "Failed to update patient",
+          },
+        });
+      }
+    }
+  );
+
+  // DELETE /api/v1/patients/:id - Soft delete patient
+  fastify.delete(
+    "/api/v1/patients/:id",
+    {
+      onRequest: [fastify.authenticate],
+      schema: {
+        description: "Delete patient (soft delete)",
+        tags: ["Stammdaten"],
+        params: {
+          type: "object",
+          properties: { id: { type: "string" } },
+        },
+      },
+    },
+    async (request: FastifyRequest, reply: FastifyReply) => {
+      try {
+        const tenantId = (request.user as any).tenantId;
+        const { id } = request.params as { id: string };
+
+        const service = new PatientsService(tenantId);
+        await service.softDelete(id);
+
+        eventsSvc
+          .track({
+            eventType: EventTypes.STAMMDATEN_PATIENT_DELETED,
+            tenantId,
+            userId: (request.user as any).sub,
+            source: "server",
+            properties: { patientId: id },
+          })
+          .catch(() => {});
+
+        return reply.code(204).send();
+      } catch (error) {
+        return reply.code(400).send({
+          error: {
+            code: "DELETE_ERROR",
+            message: error instanceof Error ? error.message : "Failed to delete patient",
+          },
+        });
+      }
+    }
+  );
+}

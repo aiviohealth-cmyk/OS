@@ -1,0 +1,162 @@
+import { type TenantId, createTenantDb, staff } from "@aivio/db";
+import { eq, and, desc, sql } from "@aivio/db";
+import type { StaffCreate, StaffUpdate } from "../../../schemas/stammdaten.js";
+
+export class StaffService {
+  private tenantId: TenantId;
+
+  constructor(tenantId: TenantId) {
+    this.tenantId = tenantId;
+  }
+
+  async create(data: StaffCreate) {
+    const db = await createTenantDb(this.tenantId);
+
+    const result = await db
+      .insert(staff)
+      .values({
+        tenantId: this.tenantId,
+        firstName: data.firstName,
+        lastName: data.lastName,
+        dateOfBirth: data.dateOfBirth,
+        gender: data.gender,
+        phone: data.phone,
+        email: data.email,
+        street: data.street,
+        houseNumber: data.houseNumber,
+        postalCode: data.postalCode,
+        city: data.city,
+        qualifications: data.qualifications,
+        employmentType: data.employmentType,
+        weeklyHours: data.weeklyHours,
+        startDate: data.startDate,
+        endDate: data.endDate,
+        availability: data.availability as any,
+        status: "active",
+      } as any)
+      .returning();
+
+    return result[0];
+  }
+
+  async findById(id: string) {
+    const db = await createTenantDb(this.tenantId);
+
+    return db.query.staff.findFirst({
+      where: and(eq(staff.id, id), eq(staff.tenantId, this.tenantId)),
+    });
+  }
+
+  async list(
+    page: number = 1,
+    limit: number = 50,
+    filters?: {
+      search?: string;
+      status?: string;
+      employmentType?: string;
+    }
+  ) {
+    const db = await createTenantDb(this.tenantId);
+    const offset = (page - 1) * limit;
+
+    const whereConditions: any[] = [
+      eq(staff.tenantId, this.tenantId),
+      // Exclude soft-deleted records
+      sql`${staff.deletedAt} IS NULL`,
+    ];
+
+    if (filters?.status) {
+      whereConditions.push(eq(staff.status, filters.status as any));
+    }
+
+    if (filters?.employmentType) {
+      whereConditions.push(eq(staff.employmentType, filters.employmentType as any));
+    }
+
+    if (filters?.search) {
+      const searchTerm = `%${filters.search}%`;
+      whereConditions.push(
+        sql`(${staff.firstName} ILIKE ${searchTerm} OR ${staff.lastName} ILIKE ${searchTerm})`
+      );
+    }
+
+    const [data, countResult] = await Promise.all([
+      db
+        .select()
+        .from(staff)
+        .where(and(...whereConditions))
+        .orderBy(desc(staff.createdAt))
+        .limit(limit)
+        .offset(offset),
+      db
+        .select({ count: sql<number>`COUNT(*)` })
+        .from(staff)
+        .where(and(...whereConditions)),
+    ]);
+
+    return {
+      data,
+      total: Number(countResult[0]?.count ?? 0),
+    };
+  }
+
+  async update(id: string, data: StaffUpdate) {
+    const db = await createTenantDb(this.tenantId);
+
+    const updateData: any = {
+      updatedAt: new Date(),
+    };
+
+    if (data.firstName) updateData.firstName = data.firstName;
+    if (data.lastName) updateData.lastName = data.lastName;
+    if (data.dateOfBirth) updateData.dateOfBirth = data.dateOfBirth;
+    if (data.gender !== undefined) updateData.gender = data.gender;
+    if (data.phone !== undefined) updateData.phone = data.phone;
+    if (data.email !== undefined) updateData.email = data.email;
+    if (data.street !== undefined) updateData.street = data.street;
+    if (data.houseNumber !== undefined) updateData.houseNumber = data.houseNumber;
+    if (data.postalCode !== undefined) updateData.postalCode = data.postalCode;
+    if (data.city !== undefined) updateData.city = data.city;
+    if (data.qualifications !== undefined) updateData.qualifications = data.qualifications;
+    if (data.employmentType !== undefined) updateData.employmentType = data.employmentType;
+    if (data.weeklyHours !== undefined) updateData.weeklyHours = data.weeklyHours;
+    if (data.startDate !== undefined) updateData.startDate = data.startDate;
+    if (data.endDate !== undefined) updateData.endDate = data.endDate;
+    if (data.availability !== undefined) updateData.availability = data.availability;
+
+    const result = await db
+      .update(staff)
+      .set(updateData)
+      .where(and(eq(staff.id, id), eq(staff.tenantId, this.tenantId)))
+      .returning();
+
+    return result[0];
+  }
+
+  async updateAvailability(
+    id: string,
+    availability: Record<string, Array<{ start: string; end: string }>>
+  ) {
+    const db = await createTenantDb(this.tenantId);
+
+    const result = await db
+      .update(staff)
+      .set({ availability: availability as any, updatedAt: new Date() } as any)
+      .where(and(eq(staff.id, id), eq(staff.tenantId, this.tenantId)))
+      .returning();
+
+    return result[0];
+  }
+
+  async softDelete(id: string) {
+    const db = await createTenantDb(this.tenantId);
+
+    const result = await db
+      .update(staff)
+      .set({ deletedAt: new Date() } as any)
+      .where(and(eq(staff.id, id), eq(staff.tenantId, this.tenantId)))
+      .returning();
+
+    return result[0];
+  }
+}

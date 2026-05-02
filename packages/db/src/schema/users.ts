@@ -1,19 +1,12 @@
-import {
-  pgTable,
-  text,
-  timestamp,
-  boolean,
-  varchar,
-  pgEnum,
-} from "drizzle-orm/pg-core";
+import { pgTable, text, timestamp, boolean, varchar, pgEnum } from "drizzle-orm/pg-core";
 import { tenants } from "./tenants.js";
 
 export const userRoleEnum = pgEnum("user_role", [
-  "admin",        // Geschäftsführung
-  "coordinator",  // Pflegedienstleitung / Einsatzplanung
-  "caregiver",    // Pflegekraft (Mobile App)
-  "billing",      // Abrechnung
-  "readonly",     // Lesezugriff
+  "admin", // Geschäftsführung
+  "coordinator", // Pflegedienstleitung / Einsatzplanung
+  "caregiver", // Pflegekraft (Mobile App)
+  "billing", // Abrechnung
+  "readonly", // Lesezugriff
 ]);
 
 // Users (Mitarbeitende)
@@ -29,12 +22,8 @@ export const users = pgTable("users", {
   role: userRoleEnum("role").notNull().default("caregiver"),
   active: boolean("active").notNull().default(true),
   lastLoginAt: timestamp("last_login_at", { withTimezone: true }),
-  createdAt: timestamp("created_at", { withTimezone: true })
-    .notNull()
-    .defaultNow(),
-  updatedAt: timestamp("updated_at", { withTimezone: true })
-    .notNull()
-    .defaultNow(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
 export type User = typeof users.$inferSelect;

@@ -1,17 +1,32 @@
-import Fastify from "fastify";
+import Fastify, { type FastifyRequest, type FastifyReply } from "fastify";
 import cors from "@fastify/cors";
 import helmet from "@fastify/helmet";
 import jwt from "@fastify/jwt";
 import rateLimit from "@fastify/rate-limit";
+import { registerAuthModule } from "./modules/auth/index.js";
+import { registerStammdatenModule } from "./modules/stammdaten/index.js";
+import { registerEventsRoutes } from "./modules/events/index.js";
+import { registerBillingModule } from "./modules/billing/index.js";
+import { registerDashboardRoutes } from "./modules/dashboards/index.js";
+import { registerDocumentationRoutes } from "./modules/documentation/index.js";
+import { registerVoiceRoutes } from "./modules/voice/index.js";
+import { registerToursModule } from "./modules/tours/index.js";
+import { registerEmailModule } from "./modules/email/index.js";
+import { registerKvModule } from "./modules/kv/index.js";
+import { registerDienstplanungModule } from "./modules/dienstplanung/index.js";
+import { registerSessionsModule } from "./modules/sessions/index.js";
+
+const isDev = process.env["NODE_ENV"] === "development";
 
 const app = Fastify({
-  logger: {
-    level: process.env["LOG_LEVEL"] ?? "info",
-    transport:
-      process.env["NODE_ENV"] === "development"
-        ? { target: "pino-pretty" }
-        : undefined,
-  },
+  logger: isDev
+    ? {
+        level: process.env["LOG_LEVEL"] ?? "debug",
+        transport: { target: "pino-pretty" },
+      }
+    : {
+        level: process.env["LOG_LEVEL"] ?? "info",
+      },
 });
 
 // Security & middleware
@@ -24,14 +39,37 @@ await app.register(rateLimit, {
   max: 100,
   timeWindow: "1 minute",
 });
-await app.register(jwt, {
-  secret: process.env["JWT_SECRET"] ?? (() => { throw new Error("JWT_SECRET is required"); })(),
+const jwtSecret = process.env["JWT_SECRET"];
+if (!jwtSecret) throw new Error("JWT_SECRET is required");
+await app.register(jwt, { secret: jwtSecret });
+
+// JWT authenticate decorator — used by all protected route handlers via onRequest
+app.decorate("authenticate", async (request: FastifyRequest, reply: FastifyReply) => {
+  try {
+    await request.jwtVerify();
+  } catch (err) {
+    reply.send(err);
+  }
 });
 
 // Health check
 app.get("/health", async () => {
   return { status: "ok", version: process.env["npm_package_version"] ?? "0.0.1" };
 });
+
+// Register modules
+await registerAuthModule(app);
+await registerStammdatenModule(app);
+await registerBillingModule(app);
+await registerEventsRoutes(app);
+await registerDashboardRoutes(app);
+await registerDocumentationRoutes(app);
+await registerVoiceRoutes(app);
+await registerToursModule(app);
+await registerEmailModule(app);
+await registerKvModule(app);
+await registerDienstplanungModule(app);
+await registerSessionsModule(app);
 
 // Start server
 const PORT = Number(process.env["PORT"] ?? 3001);
