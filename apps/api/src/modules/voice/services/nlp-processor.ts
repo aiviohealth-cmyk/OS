@@ -66,22 +66,38 @@ export class NlpProcessor {
   }
 
   async extractStructuredDoc(transcript: string): Promise<StructuredDocument> {
-    const userContent = [
-      ...FEW_SHOT_EXAMPLES.flatMap((ex) => [
-        { role: "user" as const, content: `Transkript: ${ex.input}` },
-        { role: "assistant" as const, content: ex.output },
-      ]),
-      {
-        role: "user" as const,
-        content: `Transkript: ${transcript}`,
-      },
-    ];
+    // Cache system prompt + all few-shot pairs; only the dynamic transcript turn is billed at full price.
+    const lastIdx = FEW_SHOT_EXAMPLES.length - 1;
+    const fewShotMessages = FEW_SHOT_EXAMPLES.flatMap((ex, i) => [
+      { role: "user" as const, content: `Transkript: ${ex.input}` },
+      i < lastIdx
+        ? { role: "assistant" as const, content: ex.output }
+        : {
+            role: "assistant" as const,
+            content: [
+              {
+                type: "text" as const,
+                text: ex.output,
+                cache_control: { type: "ephemeral" as const },
+              },
+            ],
+          },
+    ]);
 
     const response = await this.client.messages.create({
       model: "claude-sonnet-4-6",
       max_tokens: 1024,
-      system: SYSTEM_PROMPT,
-      messages: userContent,
+      system: [
+        {
+          type: "text",
+          text: SYSTEM_PROMPT,
+          cache_control: { type: "ephemeral" },
+        },
+      ],
+      messages: [
+        ...fewShotMessages,
+        { role: "user" as const, content: `Transkript: ${transcript}` },
+      ],
     });
 
     const textBlock = response.content.find((b) => b.type === "text");
