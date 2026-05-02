@@ -173,7 +173,7 @@ export default function LoginPage() {
     >
       <div className="w-full max-w-sm">
         <div className="mb-8 flex justify-center">
-          <Logo className="w-[120px] md:w-[160px] lg:w-[180px]" />
+          <Logo className="w-full max-w-[280px]" />
         </div>
 
         <Suspense
