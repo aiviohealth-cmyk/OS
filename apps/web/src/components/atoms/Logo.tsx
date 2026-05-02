@@ -1,18 +1,14 @@
-import Image from "next/image";
-
 interface LogoProps {
   className?: string;
 }
 
 export function Logo({ className }: LogoProps) {
   return (
-    <Image
+    <img
       src="/logo.png"
       alt="AIvio Healthcare Pflegedienste"
-      width={300}
-      height={150}
+      style={{ height: "auto" }}
       className={className}
-      priority
     />
   );
 }
