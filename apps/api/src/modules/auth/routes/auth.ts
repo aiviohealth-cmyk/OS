@@ -88,7 +88,17 @@ export async function registerAuthRoutes(fastify: any) {
             errors: [{ field: "consent", message: "DSGVO-Einwilligung ist erforderlich" }],
           });
         }
-        const result = await authService.signup({ ...data, consentGivenAt: new Date() });
+        const result = await authService.signup({
+          tenantName: data.tenantName,
+          tenantSlug: data.tenantSlug,
+          bundesland: data.bundesland,
+          ikNummer: data.ikNummer,
+          email: data.email,
+          password: data.password,
+          firstName: data.firstName,
+          lastName: data.lastName,
+          consentGivenAt: new Date(),
+        });
         return reply.code(201).send({
           ...result,
           message: "Registration successful. You can now log in.",
