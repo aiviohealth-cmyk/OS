@@ -1,6 +1,11 @@
 import type { FastifyRequest, FastifyReply } from "fastify";
 import { VoiceProcessor } from "../services/voice-processor.js";
-import { VoiceDocumentRequestSchema, VoiceDocumentConfirmSchema } from "../schemas/index.js";
+import { IngestProcessor } from "../services/ingest-processor.js";
+import {
+  VoiceDocumentRequestSchema,
+  VoiceDocumentConfirmSchema,
+  VoiceIngestRequestSchema,
+} from "../schemas/index.js";
 import type { TenantId } from "@aivio/db";
 
 export async function registerVoiceRoutes(fastify: any) {
@@ -83,6 +88,29 @@ export async function registerVoiceRoutes(fastify: any) {
             message,
           },
         });
+      }
+    }
+  );
+
+  // POST /api/v1/voice/ingest — Phase 2: ingest pre-processed transcription from on-device pipeline
+  // DSGVO: no audio accepted here — only structured text output from Whisper + pyannote on phone
+  fastify.post(
+    "/api/v1/voice/ingest",
+    { onRequest: [fastify.authenticate] },
+    async (request: FastifyRequest, reply: FastifyReply) => {
+      try {
+        const tenantId = (request.user as any).tenantId as TenantId;
+        const body = VoiceIngestRequestSchema.parse(request.body);
+
+        const processor = new IngestProcessor();
+        const result = await processor.ingest(tenantId, body);
+
+        const statusCode = result.compliance.valid ? 201 : 202;
+        return reply.code(statusCode).send({ data: result });
+      } catch (error) {
+        const message = error instanceof Error ? error.message : "Voice ingest failed";
+        const code = message.includes("ANTHROPIC") ? "NLP_UNAVAILABLE" : "INGEST_ERROR";
+        return reply.code(422).send({ error: { code, message } });
       }
     }
   );

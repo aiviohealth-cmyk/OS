@@ -25,3 +25,18 @@ export async function createTenantDb(tenantId: TenantId) {
   });
   return drizzle(tenantClient, { schema });
 }
+
+// Same as createTenantDb but returns a release() function to close the pool.
+// Use this in request handlers where the pool must not outlive the request.
+export function createReleasableTenantDb(tenantId: TenantId) {
+  const tenantClient = postgres(connectionString, {
+    max: 5,
+    connection: {
+      "app.current_tenant_id": tenantId,
+    },
+  });
+  return {
+    db: drizzle(tenantClient, { schema }),
+    release: () => tenantClient.end(),
+  };
+}
