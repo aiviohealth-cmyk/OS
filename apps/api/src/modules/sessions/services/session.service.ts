@@ -101,7 +101,8 @@ export class SessionService {
 
     const session = await this.findOwnedSession(db, sessionId, staffId);
     if (!session) throw new Error("Session not found or not owned by staff member");
-    if (session.status === "released") throw new Error("Cannot add transcription to released session");
+    if (session.status === "released")
+      throw new Error("Cannot add transcription to released session");
 
     const [chunk] = await db
       .insert(sessionTranscriptionChunks)
@@ -184,12 +185,17 @@ export class SessionService {
       });
 
       if (existing) {
-        results.push({ sessionLocalId: item.sessionLocalId, status: "skipped", sessionId: existing.id });
+        results.push({
+          sessionLocalId: item.sessionLocalId,
+          status: "skipped",
+          sessionId: existing.id,
+        });
         continue;
       }
 
       // Determine final session status
-      const finalStatus = item.status === "released" ? "released" : item.status === "stopped" ? "stopped" : "synced";
+      const finalStatus =
+        item.status === "released" ? "released" : item.status === "stopped" ? "stopped" : "synced";
 
       let docEntryId: string | null = null;
       if (item.releaseData && finalStatus === "released") {
@@ -204,8 +210,12 @@ export class SessionService {
               vitalSigns: item.releaseData.vitalSigns ?? {},
               completedLeistungen: item.releaseData.completedLeistungen ?? [],
               pflegebericht: item.releaseData.pflegebericht ?? "",
-              zusatzleistungen: (item.releaseData.zusatzleistungen ?? []).filter((z) => z.confirmed),
-              zusatzleistungenPending: (item.releaseData.zusatzleistungen ?? []).filter((z) => !z.confirmed),
+              zusatzleistungen: (item.releaseData.zusatzleistungen ?? []).filter(
+                (z) => z.confirmed
+              ),
+              zusatzleistungenPending: (item.releaseData.zusatzleistungen ?? []).filter(
+                (z) => !z.confirmed
+              ),
               uncompletedLeistungen: item.releaseData.uncompletedLeistungen ?? [],
               offlineSync: true,
             },
@@ -253,13 +263,21 @@ export class SessionService {
         );
       }
 
-      results.push({ sessionLocalId: item.sessionLocalId, status: "created", sessionId: session!.id });
+      results.push({
+        sessionLocalId: item.sessionLocalId,
+        status: "created",
+        sessionId: session!.id,
+      });
     }
 
     return results;
   }
 
-  private async findOwnedSession(db: Awaited<ReturnType<typeof createTenantDb>>, sessionId: string, staffId: string) {
+  private async findOwnedSession(
+    db: Awaited<ReturnType<typeof createTenantDb>>,
+    sessionId: string,
+    staffId: string
+  ) {
     return db.query.sessions.findFirst({
       where: and(
         eq(sessions.id, sessionId),

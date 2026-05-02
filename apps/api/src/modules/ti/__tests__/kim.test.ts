@@ -11,11 +11,12 @@ import {
 import type { TenantId } from "@aivio/db";
 import { KimService } from "../services/kim.service.js";
 import { TiEinrichtungService } from "../services/ti-einrichtung.service.js";
-import {
-  StubTiGatewayAdapter,
-  TiGatewayNotConfiguredError,
-} from "../gateway/stub.adapter.js";
-import type { TiGatewayAdapter, KimSendResult, KimInboxMessage } from "../gateway/ti-gateway.interface.js";
+import { StubTiGatewayAdapter, TiGatewayNotConfiguredError } from "../gateway/stub.adapter.js";
+import type {
+  TiGatewayAdapter,
+  KimSendResult,
+  KimInboxMessage,
+} from "../gateway/ti-gateway.interface.js";
 
 let TENANT_ID: TenantId;
 let tenantDb: Awaited<ReturnType<typeof createTenantDb>>;

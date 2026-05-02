@@ -1,11 +1,4 @@
-import {
-  createTenantDb,
-  tiKimNachrichten,
-  tiEinrichtungen,
-  eq,
-  and,
-  desc,
-} from "@aivio/db";
+import { type createTenantDb, tiKimNachrichten, tiEinrichtungen, eq, and, desc } from "@aivio/db";
 import type { TenantId } from "@aivio/db";
 import type { TiGatewayAdapter } from "../gateway/ti-gateway.interface.js";
 import type { KimSend } from "../schemas/index.js";
@@ -88,10 +81,7 @@ export class KimService {
 
   async getInbox(db: TenantDb, tenantId: TenantId) {
     return db.query.tiKimNachrichten.findMany({
-      where: and(
-        eq(tiKimNachrichten.tenantId, tenantId),
-        eq(tiKimNachrichten.richtung, "inbound")
-      ),
+      where: and(eq(tiKimNachrichten.tenantId, tenantId), eq(tiKimNachrichten.richtung, "inbound")),
       orderBy: [desc(tiKimNachrichten.empfangenAm)],
     });
   }

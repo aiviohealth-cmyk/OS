@@ -1,8 +1,5 @@
 import { describe, it, expect } from "vitest";
-import {
-  parseFhirEvoBundle,
-  parseFhirAttachment,
-} from "../evo/fhir-parser.js";
+import { parseFhirEvoBundle, parseFhirAttachment } from "../evo/fhir-parser.js";
 
 // Minimal KBV FHIR bundle factory helpers
 function makeBundle(overrides: Record<string, unknown> = {}) {
@@ -48,9 +45,7 @@ function makeCompositionEntry(date: string, category?: string) {
     resource: {
       resourceType: "Composition",
       date,
-      ...(category
-        ? { category: [{ coding: [{ code: category }] }] }
-        : {}),
+      ...(category ? { category: [{ coding: [{ code: category }] }] } : {}),
     },
   };
 }
@@ -119,10 +114,7 @@ describe("parseFhirEvoBundle", () => {
   it("refines generic ERP bundle type via Composition.category", () => {
     const bundle = makeBundle({
       meta: { profile: ["https://fhir.kbv.de/StructureDefinition/KBV_PR_ERP_Bundle|1.0"] },
-      entry: [
-        makeCompositionEntry("2026-05-01", "heilmittel"),
-        makePatientEntry("E333333333"),
-      ],
+      entry: [makeCompositionEntry("2026-05-01", "heilmittel"), makePatientEntry("E333333333")],
     });
     expect(parseFhirEvoBundle(bundle)!.verordnungstyp).toBe("heilmittel");
   });

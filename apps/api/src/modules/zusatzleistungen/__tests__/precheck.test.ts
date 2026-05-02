@@ -15,7 +15,12 @@ function makeMockDb(fixtures: {
 }): TenantDb {
   const {
     patient = { id: PATIENT_ID, pflegeGrad: "pg2", kostentraegerId: "kt-1" },
-    contract = { id: "contract-1", status: "active", kostentraegerId: "kt-1", patientId: PATIENT_ID },
+    contract = {
+      id: "contract-1",
+      status: "active",
+      kostentraegerId: "kt-1",
+      patientId: PATIENT_ID,
+    },
     kt = { id: "kt-1", active: true },
     lkRows = [{ lkNumber: "LK02", id: "lk-02" }],
   } = fixtures;
@@ -82,7 +87,9 @@ describe("ZUSATZ_KOERPERPFLEGE_ERWEITERT (SGB XI)", () => {
   it("returns OK for PG2 patient with active contract and Kostenträger", async () => {
     const db = makeMockDb({});
     const result = await runPrecheck(db, {
-      zusatzleistungen: [{ code: "ZUSATZ_KOERPERPFLEGE_ERWEITERT", description: "Dusche statt Teilwäsche" }],
+      zusatzleistungen: [
+        { code: "ZUSATZ_KOERPERPFLEGE_ERWEITERT", description: "Dusche statt Teilwäsche" },
+      ],
     });
     expect(result.items[0]?.status).toBe("OK");
     expect(result.items[0]?.sgbType).toBe("XI");
@@ -96,7 +103,9 @@ describe("ZUSATZ_KOERPERPFLEGE_ERWEITERT (SGB XI)", () => {
       patient: { id: PATIENT_ID, pflegeGrad: "pg0", kostentraegerId: "kt-1" },
     });
     const result = await runPrecheck(db, {
-      zusatzleistungen: [{ code: "ZUSATZ_KOERPERPFLEGE_ERWEITERT", description: "Erweiterte Körperpflege" }],
+      zusatzleistungen: [
+        { code: "ZUSATZ_KOERPERPFLEGE_ERWEITERT", description: "Erweiterte Körperpflege" },
+      ],
     });
     expect(result.items[0]?.status).toBe("ABGELEHNT");
     expect(result.overallStatus).toBe("ABGELEHNT");
@@ -161,7 +170,7 @@ describe("overall status aggregation", () => {
     });
     const result = await runPrecheck(db, {
       zusatzleistungen: [
-        { code: "STURZ_DOKUMENTATION", description: "Sturzdoku" },         // OK
+        { code: "STURZ_DOKUMENTATION", description: "Sturzdoku" }, // OK
         { code: "ZUSATZ_KOERPERPFLEGE_ERWEITERT", description: "Dusche" }, // ABGELEHNT
       ],
     });
@@ -173,7 +182,7 @@ describe("overall status aggregation", () => {
     const db = makeMockDb({});
     const result = await runPrecheck(db, {
       zusatzleistungen: [
-        { code: "STURZ_DOKUMENTATION", description: "Sturzdoku" },       // OK
+        { code: "STURZ_DOKUMENTATION", description: "Sturzdoku" }, // OK
         { code: "ZUSATZ_WUNDVERSORGUNG", description: "Wundversorgung" }, // WARNUNG
       ],
     });

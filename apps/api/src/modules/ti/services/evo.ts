@@ -1,4 +1,4 @@
-import { createTenantDb, type TenantId } from "@aivio/db";
+import type { createTenantDb, TenantId } from "@aivio/db";
 import { eq, and, desc, sql, inArray } from "@aivio/db";
 import { evoVerordnungen, type EvoVerordnung } from "@aivio/db";
 import type { EvoVerordnungstyp } from "../evo/fhir-parser.js";
@@ -16,7 +16,10 @@ export interface EvoListFilter {
 export class EvoService {
   constructor(private readonly tenantId: TenantId) {}
 
-  async list(db: TenantDb, filter: EvoListFilter = {}): Promise<{
+  async list(
+    db: TenantDb,
+    filter: EvoListFilter = {}
+  ): Promise<{
     data: EvoVerordnung[];
     total: number;
   }> {
@@ -24,9 +27,7 @@ export class EvoService {
     const limit = Math.min(100, filter.limit ?? 50);
     const offset = (page - 1) * limit;
 
-    const conditions: ReturnType<typeof eq>[] = [
-      eq(evoVerordnungen.tenantId, this.tenantId),
-    ];
+    const conditions: ReturnType<typeof eq>[] = [eq(evoVerordnungen.tenantId, this.tenantId)];
 
     if (filter.patientId) {
       conditions.push(eq(evoVerordnungen.patientId, filter.patientId) as any);
@@ -35,19 +36,12 @@ export class EvoService {
       conditions.push(eq(evoVerordnungen.verordnungstyp, filter.verordnungstyp) as any);
     }
     if (filter.status) {
-      const statuses = Array.isArray(filter.status)
-        ? filter.status
-        : [filter.status];
+      const statuses = Array.isArray(filter.status) ? filter.status : [filter.status];
       if (statuses.length === 1) {
-        conditions.push(
-          eq(evoVerordnungen.status, statuses[0] as EvoVerordnung["status"]) as any
-        );
+        conditions.push(eq(evoVerordnungen.status, statuses[0] as EvoVerordnung["status"]) as any);
       } else {
         conditions.push(
-          inArray(
-            evoVerordnungen.status,
-            statuses as EvoVerordnung["status"][]
-          ) as any
+          inArray(evoVerordnungen.status, statuses as EvoVerordnung["status"][]) as any
         );
       }
     }
@@ -62,10 +56,7 @@ export class EvoService {
         .orderBy(desc(evoVerordnungen.createdAt))
         .limit(limit)
         .offset(offset),
-      db
-        .select({ count: sql<number>`COUNT(*)` })
-        .from(evoVerordnungen)
-        .where(where),
+      db.select({ count: sql<number>`COUNT(*)` }).from(evoVerordnungen).where(where),
     ]);
 
     return {
@@ -78,12 +69,7 @@ export class EvoService {
     const rows = await db
       .select()
       .from(evoVerordnungen)
-      .where(
-        and(
-          eq(evoVerordnungen.id, id),
-          eq(evoVerordnungen.tenantId, this.tenantId)
-        )
-      )
+      .where(and(eq(evoVerordnungen.id, id), eq(evoVerordnungen.tenantId, this.tenantId)))
       .limit(1);
     return rows[0] ?? null;
   }
@@ -115,12 +101,7 @@ export class EvoService {
     const rows = await db
       .update(evoVerordnungen)
       .set(updateData as any)
-      .where(
-        and(
-          eq(evoVerordnungen.id, id),
-          eq(evoVerordnungen.tenantId, this.tenantId)
-        )
-      )
+      .where(and(eq(evoVerordnungen.id, id), eq(evoVerordnungen.tenantId, this.tenantId)))
       .returning();
 
     return rows[0] ?? null;
@@ -146,10 +127,7 @@ export class EvoService {
       .select()
       .from(evoVerordnungen)
       .where(
-        and(
-          eq(evoVerordnungen.tenantId, this.tenantId),
-          eq(evoVerordnungen.patientId, patientId)
-        )
+        and(eq(evoVerordnungen.tenantId, this.tenantId), eq(evoVerordnungen.patientId, patientId))
       )
       .orderBy(desc(evoVerordnungen.createdAt));
   }

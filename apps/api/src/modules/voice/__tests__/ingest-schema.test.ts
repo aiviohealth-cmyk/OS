@@ -74,7 +74,12 @@ describe("VoiceIngestRequestSchema", () => {
   it("rejects audioMetadata with non-positive duration", () => {
     const result = VoiceIngestRequestSchema.safeParse({
       ...VALID_BASE,
-      audioMetadata: { durationSeconds: 0, languageCode: "de", whisperModel: "small", pipelineVersion: "1.0.0" },
+      audioMetadata: {
+        durationSeconds: 0,
+        languageCode: "de",
+        whisperModel: "small",
+        pipelineVersion: "1.0.0",
+      },
     });
     expect(result.success).toBe(false);
   });

@@ -3,11 +3,7 @@
 // Verbandsmittel, and HKP (§37 SGB V) prescriptions.
 // Input is a parsed FHIR JSON object (already decoded from base64 KIM attachment).
 
-export type EvoVerordnungstyp =
-  | "hilfsmittel"
-  | "heilmittel"
-  | "verbandsmittel"
-  | "hkp";
+export type EvoVerordnungstyp = "hilfsmittel" | "heilmittel" | "verbandsmittel" | "hkp";
 
 export interface ParsedEvo {
   fhirBundleId: string | null;
@@ -99,9 +95,7 @@ function detectTypFromComposition(c: FhirResource): EvoVerordnungstyp | null {
 function extractKvnr(patient: FhirResource): string | null {
   for (const id of patient.identifier ?? []) {
     const codes = id.type?.coding ?? [];
-    const isGkvPkv = codes.some(
-      (c) => c.code === "GKV" || c.code === "PKV" || c.code === "KVK"
-    );
+    const isGkvPkv = codes.some((c) => c.code === "GKV" || c.code === "PKV" || c.code === "KVK");
     const isVersichertenNummer =
       id.system?.includes("gkv.kvid-10") ||
       id.system?.includes("pkv.kvid-10") ||
@@ -122,9 +116,7 @@ function extractKvnr(patient: FhirResource): string | null {
 function extractLanr(practitioner: FhirResource): string | null {
   for (const id of practitioner.identifier ?? []) {
     const codes = id.type?.coding ?? [];
-    const isLanr = codes.some(
-      (c) => c.code === "LANR" || c.code === "lanr"
-    );
+    const isLanr = codes.some((c) => c.code === "LANR" || c.code === "lanr");
     if (isLanr && id.value) return id.value;
     if (id.system?.includes("lanr") && id.value) return id.value;
   }
@@ -134,9 +126,7 @@ function extractLanr(practitioner: FhirResource): string | null {
 function extractBsnr(practitioner: FhirResource): string | null {
   for (const id of practitioner.identifier ?? []) {
     const codes = id.type?.coding ?? [];
-    const isBsnr = codes.some(
-      (c) => c.code === "BSNR" || c.code === "bsnr"
-    );
+    const isBsnr = codes.some((c) => c.code === "BSNR" || c.code === "bsnr");
     if (isBsnr && id.value) return id.value;
     if (id.system?.includes("bsnr") && id.value) return id.value;
   }
@@ -155,13 +145,10 @@ function extractArztName(practitioner: FhirResource): string | null {
 function parseDate(value: string | undefined): Date | null {
   if (!value) return null;
   const d = new Date(value);
-  return isNaN(d.getTime()) ? null : d;
+  return Number.isNaN(d.getTime()) ? null : d;
 }
 
-function extractGueltigBis(
-  entries: FhirEntry[],
-  composition: FhirResource | null
-): Date | null {
+function extractGueltigBis(entries: FhirEntry[], composition: FhirResource | null): Date | null {
   // Check Composition.extension for validity period
   if (composition) {
     for (const ext of composition.extension ?? []) {
@@ -174,10 +161,7 @@ function extractGueltigBis(
   for (const entry of entries) {
     const r = entry.resource;
     if (!r) continue;
-    if (
-      r.resourceType === "ServiceRequest" ||
-      r.resourceType === "MedicationRequest"
-    ) {
+    if (r.resourceType === "ServiceRequest" || r.resourceType === "MedicationRequest") {
       if (r.occurrencePeriod?.end) return parseDate(r.occurrencePeriod.end);
       if (r.occurrenceTiming?.repeat?.boundsPeriod?.end)
         return parseDate(r.occurrenceTiming.repeat.boundsPeriod.end);
@@ -210,8 +194,7 @@ export function parseFhirEvoBundle(bundle: unknown): ParsedEvo | null {
 
   // Only process document bundles from known KBV profiles
   const isKnownProfile =
-    profile !== null &&
-    (profile.includes("kbv.de") || profile.includes("gematik.de"));
+    profile !== null && (profile.includes("kbv.de") || profile.includes("gematik.de"));
   if (!isKnownProfile && entries.length === 0) return null;
 
   // Index resources by type
@@ -236,10 +219,7 @@ export function parseFhirEvoBundle(bundle: unknown): ParsedEvo | null {
     for (const entry of entries) {
       const r = entry.resource;
       if (!r) continue;
-      if (
-        r.resourceType === "ServiceRequest" ||
-        r.resourceType === "MedicationRequest"
-      ) {
+      if (r.resourceType === "ServiceRequest" || r.resourceType === "MedicationRequest") {
         ausstelldatum = parseDate(r.authoredOn);
         if (ausstelldatum) break;
       }
@@ -264,10 +244,7 @@ export function parseFhirEvoBundle(bundle: unknown): ParsedEvo | null {
  * Handles both raw JSON strings and base64-encoded JSON content.
  * Returns null on parse failure.
  */
-export function parseFhirAttachment(
-  content: string,
-  mimeType: string
-): ParsedEvo | null {
+export function parseFhirAttachment(content: string, mimeType: string): ParsedEvo | null {
   try {
     let jsonStr = content;
 

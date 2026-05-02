@@ -1,6 +1,6 @@
 import {
   type TenantId,
-  createTenantDb,
+  type createTenantDb,
   contracts,
   contractLeistungen,
   leistungskomplexe,

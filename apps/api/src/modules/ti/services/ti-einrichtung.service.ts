@@ -1,11 +1,4 @@
-import {
-  createTenantDb,
-  tiEinrichtungen,
-  tiSmcbAntraege,
-  eq,
-  and,
-  desc,
-} from "@aivio/db";
+import { type createTenantDb, tiEinrichtungen, tiSmcbAntraege, eq, and, desc } from "@aivio/db";
 import type { TenantId } from "@aivio/db";
 import type { SmcbAntragCreate, SmcbAntragUpdate, TiStatusUpdate } from "../schemas/index.js";
 
@@ -25,8 +18,10 @@ export class TiEinrichtungService {
     const patch: any = { updatedAt: new Date() };
     if (data.smcbInhaber !== undefined) patch.smcbInhaber = data.smcbInhaber;
     if (data.smcbIkNummer !== undefined) patch.smcbIkNummer = data.smcbIkNummer;
-    if (data.smcbAusstellerAnbieter !== undefined) patch.smcbAusstellerAnbieter = data.smcbAusstellerAnbieter;
-    if (data.smcbAusgestelltAm !== undefined) patch.smcbAusgestelltAm = new Date(data.smcbAusgestelltAm);
+    if (data.smcbAusstellerAnbieter !== undefined)
+      patch.smcbAusstellerAnbieter = data.smcbAusstellerAnbieter;
+    if (data.smcbAusgestelltAm !== undefined)
+      patch.smcbAusgestelltAm = new Date(data.smcbAusgestelltAm);
     if (data.smcbGueltigBis !== undefined) patch.smcbGueltigBis = new Date(data.smcbGueltigBis);
     if (data.kimAdresse !== undefined) {
       patch.kimAdresse = data.kimAdresse;
@@ -49,13 +44,12 @@ export class TiEinrichtungService {
         .where(eq(tiEinrichtungen.tenantId, tenantId))
         .returning();
       return updated!;
-    } else {
-      const [created] = await db
-        .insert(tiEinrichtungen)
-        .values({ id: crypto.randomUUID(), tenantId, ...patch } as any)
-        .returning();
-      return created!;
     }
+    const [created] = await db
+      .insert(tiEinrichtungen)
+      .values({ id: crypto.randomUUID(), tenantId, ...patch } as any)
+      .returning();
+    return created!;
   }
 
   // ---- SMC-B Anträge ----
@@ -93,17 +87,9 @@ export class TiEinrichtungService {
     return antrag!;
   }
 
-  async updateAntrag(
-    db: TenantDb,
-    tenantId: TenantId,
-    antragId: string,
-    data: SmcbAntragUpdate
-  ) {
+  async updateAntrag(db: TenantDb, tenantId: TenantId, antragId: string, data: SmcbAntragUpdate) {
     const existing = await db.query.tiSmcbAntraege.findFirst({
-      where: and(
-        eq(tiSmcbAntraege.id, antragId),
-        eq(tiSmcbAntraege.tenantId, tenantId)
-      ),
+      where: and(eq(tiSmcbAntraege.id, antragId), eq(tiSmcbAntraege.tenantId, tenantId)),
     });
     if (!existing) return null;
 
@@ -118,9 +104,7 @@ export class TiEinrichtungService {
     const [updated] = await db
       .update(tiSmcbAntraege)
       .set(patch)
-      .where(
-        and(eq(tiSmcbAntraege.id, antragId), eq(tiSmcbAntraege.tenantId, tenantId))
-      )
+      .where(and(eq(tiSmcbAntraege.id, antragId), eq(tiSmcbAntraege.tenantId, tenantId)))
       .returning();
     return updated!;
   }

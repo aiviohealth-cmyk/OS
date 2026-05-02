@@ -38,14 +38,19 @@ export interface AvailablePlan {
 
 export function mapToFrontendStatus(dbStatus: string | null): SubscriptionStatus {
   switch (dbStatus) {
-    case "active": return "active";
-    case "trialing": return "trial";
-    case "past_due": return "past_due";
-    case "canceled": return "canceled";
+    case "active":
+      return "active";
+    case "trialing":
+      return "trial";
+    case "past_due":
+      return "past_due";
+    case "canceled":
+      return "canceled";
     case "paused":
     case "unpaid":
       return "suspended";
-    default: return "suspended";
+    default:
+      return "suspended";
   }
 }
 

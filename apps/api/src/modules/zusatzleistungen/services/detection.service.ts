@@ -1,34 +1,80 @@
 // Zusatzleistungs-Erkennungs-Engine — concept Section 2.4 rules
 // Pure service: no DB access. Caller resolves planned LKs and session timing.
 
-import type { DetectionContext, ZusatzleistungDetection, ZusatzleistungRuleId } from "../schemas/index.js";
+import type {
+  DetectionContext,
+  ZusatzleistungDetection,
+  ZusatzleistungRuleId,
+} from "../schemas/index.js";
 
 // ---- keyword tables (lowercase, German) ----
 const WOUND_KEYWORDS = [
-  "wunde", "wunden", "wundversorgung", "verbandswechsel", "verband", "verbände",
-  "wundrand", "wundheilung", "wundexsudat", "kompresse", "kompressen",
-  "wundauflage", "wundgebiet", "wundbehandlung",
+  "wunde",
+  "wunden",
+  "wundversorgung",
+  "verbandswechsel",
+  "verband",
+  "verbände",
+  "wundrand",
+  "wundheilung",
+  "wundexsudat",
+  "kompresse",
+  "kompressen",
+  "wundauflage",
+  "wundgebiet",
+  "wundbehandlung",
 ];
 
 const SHOWER_KEYWORDS = [
-  "dusche", "duschen", "geduscht", "vollbad", "vollwäsche", "gebadet",
-  "haare gewaschen", "haarwäsche",
+  "dusche",
+  "duschen",
+  "geduscht",
+  "vollbad",
+  "vollwäsche",
+  "gebadet",
+  "haare gewaschen",
+  "haarwäsche",
 ];
 
 const PARTIAL_KEYWORDS = [
-  "teilwäsche", "körperpflege teilweise", "intimpflege", "handtuchbad",
-  "waschen", "abgewaschen",
+  "teilwäsche",
+  "körperpflege teilweise",
+  "intimpflege",
+  "handtuchbad",
+  "waschen",
+  "abgewaschen",
 ];
 
 const PAIN_KEYWORDS = [
-  "schmerz", "schmerzen", "schmerzend", "schmerzt", "tut weh", "weh",
-  "schmerzscore", "nrs", "visuelle analog", "schmerzangabe",
-  "brennt", "drückt", "sticht", "pein",
+  "schmerz",
+  "schmerzen",
+  "schmerzend",
+  "schmerzt",
+  "tut weh",
+  "weh",
+  "schmerzscore",
+  "nrs",
+  "visuelle analog",
+  "schmerzangabe",
+  "brennt",
+  "drückt",
+  "sticht",
+  "pein",
 ];
 
 // LK code sets — NRW SGB XI catalog (exact codes after normalization)
 // Wound care / Behandlungspflege LKs
-const WOUND_LK_CODES = new Set(["lk27", "lk28", "lk29", "lk30", "lk31", "lk32", "lk33", "lk34", "lk35"]);
+const WOUND_LK_CODES = new Set([
+  "lk27",
+  "lk28",
+  "lk29",
+  "lk30",
+  "lk31",
+  "lk32",
+  "lk33",
+  "lk34",
+  "lk35",
+]);
 // Full body hygiene LKs (Große Körperpflege)
 const SHOWER_LK_CODES = new Set(["lk02"]);
 // Partial hygiene LKs
