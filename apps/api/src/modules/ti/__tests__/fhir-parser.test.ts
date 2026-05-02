@@ -296,4 +296,13 @@ describe("parseFhirAttachment", () => {
     const nonBundle = JSON.stringify({ resourceType: "Patient", id: "p1" });
     expect(parseFhirAttachment(nonBundle, "application/json")).toBeNull();
   });
+
+  // Documents that XML FHIR is not parseable — callers must check mimeType first
+  // and emit a structured warning rather than silently discarding.
+  it("returns null for XML FHIR content regardless of mime type", () => {
+    const xmlFhir = `<?xml version="1.0"?><Bundle xmlns="http://hl7.org/fhir"><id value="xml-bundle"/></Bundle>`;
+    expect(parseFhirAttachment(xmlFhir, "application/fhir+xml")).toBeNull();
+    expect(parseFhirAttachment(xmlFhir, "text/xml")).toBeNull();
+    expect(parseFhirAttachment(xmlFhir, "application/xml")).toBeNull();
+  });
 });

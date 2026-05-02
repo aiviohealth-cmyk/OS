@@ -14,8 +14,13 @@ import { parseFhirAttachment } from "./fhir-parser.js";
 
 const EVO_MIME_TYPES = new Set([
   "application/fhir+json",
-  "application/fhir+xml",
   "application/json",
+]);
+
+// XML MIME types are structurally detectable as eVO but cannot be parsed yet.
+// Any message carrying only XML FHIR attachments gets a structured warning log.
+const XML_MIME_TYPES = new Set([
+  "application/fhir+xml",
   "text/xml",
   "application/xml",
 ]);
@@ -41,16 +46,19 @@ function looksLikeEvoMessage(nachricht: TiKimNachricht): boolean {
   return anhaenge.some(
     (a) =>
       EVO_MIME_TYPES.has(a.mimeType ?? "") ||
+      XML_MIME_TYPES.has(a.mimeType ?? "") ||
       a.dateiname?.endsWith(".json") ||
       a.dateiname?.endsWith(".xml")
   );
 }
 
+type TenantDb = Awaited<ReturnType<typeof createTenantDb>>;
+
 async function findPatientIdByKvnr(
+  db: TenantDb,
   tenantId: TenantId,
   versichertenNummer: string
 ): Promise<string | null> {
-  const db = await createTenantDb(tenantId);
   const rows = await db
     .select({ id: patients.id })
     .from(patients)
@@ -77,11 +85,13 @@ export interface EvoProcessResult {
  *
  * @param nachricht - Loaded KIM message record from DB
  * @param attachmentPayloads - Map of s3Key → raw content (base64 or JSON string)
+ * @param _db - Optional pre-created DB connection; created internally if omitted
  */
 export async function processKimNachrichtForEvo(
   tenantId: TenantId,
   nachricht: TiKimNachricht,
-  attachmentPayloads: Map<string, string>
+  attachmentPayloads: Map<string, string>,
+  _db?: TenantDb
 ): Promise<EvoProcessResult> {
   if (!looksLikeEvoMessage(nachricht)) {
     return {
@@ -92,7 +102,7 @@ export async function processKimNachrichtForEvo(
     };
   }
 
-  const db = await createTenantDb(tenantId);
+  const db = _db ?? (await createTenantDb(tenantId));
 
   const existing = await db
     .select({ id: evoVerordnungen.id })
@@ -116,18 +126,39 @@ export async function processKimNachrichtForEvo(
       s3Key?: string;
     }> | null) ?? [];
 
+  let hasXmlAttachment = false;
+
   for (const anhang of anhaenge) {
+    const mimeType = anhang.mimeType ?? "";
+
+    // XML FHIR parsing is not yet supported. Log a structured warning so ops
+    // can identify practices that send XML before the July 2026 deadline.
+    if (XML_MIME_TYPES.has(mimeType) || (!mimeType && anhang.dateiname?.endsWith(".xml"))) {
+      console.warn(
+        JSON.stringify({
+          event: "evo_xml_attachment_skipped",
+          tenantId,
+          nachrichtId: nachricht.id,
+          mimeType: mimeType || null,
+          dateiname: anhang.dateiname ?? null,
+          msg: "XML FHIR attachment received; XML parsing not yet supported",
+        })
+      );
+      hasXmlAttachment = true;
+      continue;
+    }
+
     const payload = anhang.s3Key
       ? attachmentPayloads.get(anhang.s3Key)
       : undefined;
     if (!payload) continue;
 
-    const parsed = parseFhirAttachment(payload, anhang.mimeType ?? "application/json");
+    const parsed = parseFhirAttachment(payload, mimeType || "application/json");
     if (!parsed) continue;
 
     let patientId: string | null = null;
     if (parsed.versichertenNummer) {
-      patientId = await findPatientIdByKvnr(tenantId, parsed.versichertenNummer);
+      patientId = await findPatientIdByKvnr(db, tenantId, parsed.versichertenNummer);
     }
 
     let fhirJson: unknown = null;
@@ -137,7 +168,7 @@ export async function processKimNachrichtForEvo(
         : Buffer.from(payload, "base64").toString("utf-8");
       fhirJson = JSON.parse(raw);
     } catch {
-      // non-JSON attachment (e.g. XML) — store null
+      // non-JSON attachment — store null
     }
 
     const [inserted] = await db
@@ -172,7 +203,7 @@ export async function processKimNachrichtForEvo(
     if (parsed) {
       let patientId: string | null = null;
       if (parsed.versichertenNummer) {
-        patientId = await findPatientIdByKvnr(tenantId, parsed.versichertenNummer);
+        patientId = await findPatientIdByKvnr(db, tenantId, parsed.versichertenNummer);
       }
 
       let fhirJson: unknown = null;
@@ -210,7 +241,7 @@ export async function processKimNachrichtForEvo(
     nachrichtId: nachricht.id,
     evoId: null,
     skipped: true,
-    reason: "no_parseable_fhir_attachment",
+    reason: hasXmlAttachment ? "xml_fhir_not_supported" : "no_parseable_fhir_attachment",
   };
 }
 
@@ -239,7 +270,8 @@ export async function processInboundKimMessagesForEvo(
     const result = await processKimNachrichtForEvo(
       tenantId,
       nachricht,
-      attachmentPayloads
+      attachmentPayloads,
+      db
     );
     results.push(result);
   }

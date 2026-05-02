@@ -37,7 +37,7 @@ export async function registerEvoRoutes(fastify: FastifyInstance) {
       const { db, release } = createReleasableTenantDb(tenantId);
       try {
         const svc = new EvoService(tenantId);
-        const result = await svc.list({
+        const result = await svc.list(db, {
           status: query.status,
           verordnungstyp: query.verordnungstyp,
           patientId: query.patientId,
@@ -74,7 +74,7 @@ export async function registerEvoRoutes(fastify: FastifyInstance) {
       const { db, release } = createReleasableTenantDb(tenantId);
       try {
         const svc = new EvoService(tenantId);
-        const evo = await svc.findById(id);
+        const evo = await svc.findById(db, id);
         if (!evo) {
           return reply.code(404).send({
             error: { code: "NOT_FOUND", message: "eVO nicht gefunden" },
@@ -103,7 +103,7 @@ export async function registerEvoRoutes(fastify: FastifyInstance) {
       try {
         const body = EvoStatusUpdateSchema.parse(request.body);
         const svc = new EvoService(tenantId);
-        const updated = await svc.updateStatus(id, body.status, userId, body.notizen);
+        const updated = await svc.updateStatus(db, id, body.status, userId, body.notizen);
         if (!updated) {
           return reply.code(404).send({
             error: { code: "NOT_FOUND", message: "eVO nicht gefunden" },
@@ -141,7 +141,7 @@ export async function registerEvoRoutes(fastify: FastifyInstance) {
       const { db, release } = createReleasableTenantDb(tenantId);
       try {
         const svc = new EvoService(tenantId);
-        const evos = await svc.listByPatient(patientId);
+        const evos = await svc.listByPatient(db, patientId);
         return reply.code(200).send({ data: evos });
       } finally {
         await release();
@@ -153,19 +153,38 @@ export async function registerEvoRoutes(fastify: FastifyInstance) {
    * POST /api/v1/ti/evo/sync-from-kim
    * Process unread inbound KIM messages and extract/create eVO records.
    * In production, triggered by KIM gateway webhook or scheduled sync job.
-   * Accepts optional attachmentPayloads map for testing without S3.
+   * Restricted to admin users. In production, payloads are loaded from S3
+   * internally; attachmentPayloads override is only accepted when
+   * KIM_PAYLOAD_OVERRIDE=1 is set (integration test environments only).
    */
   fastify.post(
     "/api/v1/ti/evo/sync-from-kim",
     auth,
     async (request: FastifyRequest, reply: FastifyReply) => {
-      const tenantId = (request.user as any).tenantId as TenantId;
-      const { db, release } = createReleasableTenantDb(tenantId);
+      const user = request.user as any;
+      if (user.role !== "admin") {
+        return reply.code(403).send({
+          error: {
+            code: "FORBIDDEN",
+            message: "Nur Administratoren können den KIM-Sync auslösen",
+          },
+        });
+      }
+
+      const tenantId = user.tenantId as TenantId;
+      const { release } = createReleasableTenantDb(tenantId);
       try {
         const body = (request.body ?? {}) as {
           attachmentPayloads?: Record<string, string>;
         };
-        const payloads = new Map(Object.entries(body.attachmentPayloads ?? {}));
+
+        // attachmentPayloads override is only accepted in integration test mode.
+        // In production the processor will load payloads from S3 internally.
+        const allowOverride = process.env["KIM_PAYLOAD_OVERRIDE"] === "1";
+        const payloads = allowOverride
+          ? new Map(Object.entries(body.attachmentPayloads ?? {}))
+          : new Map<string, string>();
+
         const results = await processInboundKimMessagesForEvo(tenantId, payloads);
         const created = results.filter((r) => !r.skipped).length;
         return reply.code(200).send({

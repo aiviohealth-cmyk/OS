@@ -3,6 +3,8 @@ import { eq, and, desc, sql, inArray } from "@aivio/db";
 import { evoVerordnungen, type EvoVerordnung } from "@aivio/db";
 import type { EvoVerordnungstyp } from "../evo/fhir-parser.js";
 
+type TenantDb = Awaited<ReturnType<typeof createTenantDb>>;
+
 export interface EvoListFilter {
   status?: string | string[];
   patientId?: string;
@@ -14,11 +16,10 @@ export interface EvoListFilter {
 export class EvoService {
   constructor(private readonly tenantId: TenantId) {}
 
-  async list(filter: EvoListFilter = {}): Promise<{
+  async list(db: TenantDb, filter: EvoListFilter = {}): Promise<{
     data: EvoVerordnung[];
     total: number;
   }> {
-    const db = await createTenantDb(this.tenantId);
     const page = Math.max(1, filter.page ?? 1);
     const limit = Math.min(100, filter.limit ?? 50);
     const offset = (page - 1) * limit;
@@ -73,8 +74,7 @@ export class EvoService {
     };
   }
 
-  async findById(id: string): Promise<EvoVerordnung | null> {
-    const db = await createTenantDb(this.tenantId);
+  async findById(db: TenantDb, id: string): Promise<EvoVerordnung | null> {
     const rows = await db
       .select()
       .from(evoVerordnungen)
@@ -89,12 +89,12 @@ export class EvoService {
   }
 
   async updateStatus(
+    db: TenantDb,
     id: string,
     status: EvoVerordnung["status"],
     userId: string,
     notizen?: string
   ): Promise<EvoVerordnung | null> {
-    const db = await createTenantDb(this.tenantId);
     const now = new Date();
     const updateData: Record<string, unknown> = {
       status,
@@ -126,8 +126,7 @@ export class EvoService {
     return rows[0] ?? null;
   }
 
-  async markExpiredBatch(): Promise<number> {
-    const db = await createTenantDb(this.tenantId);
+  async markExpiredBatch(db: TenantDb): Promise<number> {
     const result = await db
       .update(evoVerordnungen)
       .set({ status: "abgelaufen", updatedAt: new Date() } as any)
@@ -142,8 +141,7 @@ export class EvoService {
     return result.length;
   }
 
-  async listByPatient(patientId: string): Promise<EvoVerordnung[]> {
-    const db = await createTenantDb(this.tenantId);
+  async listByPatient(db: TenantDb, patientId: string): Promise<EvoVerordnung[]> {
     return db
       .select()
       .from(evoVerordnungen)

@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeAll, afterAll } from "vitest";
+import { describe, it, expect, beforeAll, afterAll, vi } from "vitest";
 import {
   db,
   createTenantDb,
@@ -197,6 +197,33 @@ describe("KIM-eVO Processor", () => {
       expect(evo!.gueltigBis).toBeInstanceOf(Date);
     });
 
+    it("skips XML FHIR attachment with reason xml_fhir_not_supported", async () => {
+      const [xmlMsg] = await tenantDb
+        .insert(tiKimNachrichten)
+        .values({
+          id: crypto.randomUUID(),
+          tenantId: TENANT_ID,
+          richtung: "inbound",
+          status: "pending",
+          absenderKim: "arztpraxis-alt@kim.test.de",
+          empfaengerKim: "pflege@kim.test.de",
+          betreff: "eVO Hilfsmittelverordnung",
+          nachrichtBody: "",
+          anhaenge: [
+            { dateiname: "verordnung.xml", mimeType: "application/fhir+xml", s3Key: "test/evo-bundle.xml" },
+          ],
+          sendeVersucheAnzahl: 0,
+        } as any)
+        .returning();
+
+      const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
+      const result = await processKimNachrichtForEvo(TENANT_ID, xmlMsg!, new Map());
+      warnSpy.mockRestore();
+
+      expect(result.skipped).toBe(true);
+      expect(result.reason).toBe("xml_fhir_not_supported");
+    });
+
     it("skips re-processing the same KIM message (deduplication)", async () => {
       const nachricht = await tenantDb.query.tiKimNachrichten.findFirst({
         where: eq(tiKimNachrichten.id, kimNachrichtId),
@@ -249,50 +276,50 @@ describe("KIM-eVO Processor", () => {
   describe("EvoService", () => {
     it("lists eVOs with total count", async () => {
       const svc = new EvoService(TENANT_ID);
-      const result = await svc.list();
+      const result = await svc.list(tenantDb);
       expect(result.total).toBeGreaterThanOrEqual(2);
       expect(Array.isArray(result.data)).toBe(true);
     });
 
     it("filters by status=eingegangen", async () => {
       const svc = new EvoService(TENANT_ID);
-      const result = await svc.list({ status: "eingegangen" });
+      const result = await svc.list(tenantDb, { status: "eingegangen" });
       expect(result.data.every((e) => e.status === "eingegangen")).toBe(true);
     });
 
     it("filters by verordnungstyp=hilfsmittel", async () => {
       const svc = new EvoService(TENANT_ID);
-      const result = await svc.list({ verordnungstyp: "hilfsmittel" });
+      const result = await svc.list(tenantDb, { verordnungstyp: "hilfsmittel" });
       expect(result.data.every((e) => e.verordnungstyp === "hilfsmittel")).toBe(true);
     });
 
     it("listByPatient returns eVOs for specific patient", async () => {
       const svc = new EvoService(TENANT_ID);
-      const evos = await svc.listByPatient(patientId);
+      const evos = await svc.listByPatient(tenantDb, patientId);
       expect(evos.length).toBeGreaterThanOrEqual(1);
       expect(evos.every((e) => e.patientId === patientId)).toBe(true);
     });
 
     it("findById returns the correct eVO", async () => {
       const svc = new EvoService(TENANT_ID);
-      const all = await svc.list();
+      const all = await svc.list(tenantDb);
       const first = all.data[0]!;
-      const found = await svc.findById(first.id);
+      const found = await svc.findById(tenantDb, first.id);
       expect(found).not.toBeNull();
       expect(found!.id).toBe(first.id);
     });
 
     it("findById returns null for unknown ID", async () => {
       const svc = new EvoService(TENANT_ID);
-      expect(await svc.findById("00000000-0000-0000-0000-000000000000")).toBeNull();
+      expect(await svc.findById(tenantDb, "00000000-0000-0000-0000-000000000000")).toBeNull();
     });
 
     it("updateStatus advances eVO to bearbeitet and records userId", async () => {
       const svc = new EvoService(TENANT_ID);
-      const all = await svc.list({ status: "eingegangen" });
+      const all = await svc.list(tenantDb, { status: "eingegangen" });
       const evo = all.data[0]!;
 
-      const updated = await svc.updateStatus(evo.id, "bearbeitet", "user-test-id", "Geprüft");
+      const updated = await svc.updateStatus(tenantDb, evo.id, "bearbeitet", "user-test-id", "Geprüft");
       expect(updated).not.toBeNull();
       expect(updated!.status).toBe("bearbeitet");
       expect(updated!.bearbeitetVon).toBe("user-test-id");
@@ -302,10 +329,10 @@ describe("KIM-eVO Processor", () => {
 
     it("updateStatus advances eVO to abgerechnet and sets abgerechnetAm", async () => {
       const svc = new EvoService(TENANT_ID);
-      const all = await svc.list({ status: "bearbeitet" });
+      const all = await svc.list(tenantDb, { status: "bearbeitet" });
       const evo = all.data[0]!;
 
-      const updated = await svc.updateStatus(evo.id, "abgerechnet", "user-test-id");
+      const updated = await svc.updateStatus(tenantDb, evo.id, "abgerechnet", "user-test-id");
       expect(updated!.status).toBe("abgerechnet");
       expect(updated!.abgerechnetAm).toBeInstanceOf(Date);
     });
@@ -321,10 +348,10 @@ describe("KIM-eVO Processor", () => {
         gueltigBis: new Date("2020-01-01"), // way in the past
       } as any);
 
-      const count = await svc.markExpiredBatch();
+      const count = await svc.markExpiredBatch(tenantDb);
       expect(count).toBeGreaterThanOrEqual(1);
 
-      const expiredEvos = await svc.list({ status: "abgelaufen" });
+      const expiredEvos = await svc.list(tenantDb, { status: "abgelaufen" });
       expect(expiredEvos.total).toBeGreaterThanOrEqual(1);
     });
   });
