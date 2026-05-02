@@ -1,25 +1,14 @@
-import {
-  pgTable,
-  text,
-  timestamp,
-  varchar,
-  pgEnum,
-  jsonb,
-  integer,
-} from "drizzle-orm/pg-core";
+import { pgTable, text, timestamp, varchar, pgEnum, jsonb, integer } from "drizzle-orm/pg-core";
 import { tenants } from "./tenants.js";
 
-export const kimNachrichtRichtungEnum = pgEnum("kim_nachricht_richtung", [
-  "outbound",
-  "inbound",
-]);
+export const kimNachrichtRichtungEnum = pgEnum("kim_nachricht_richtung", ["outbound", "inbound"]);
 
 export const kimNachrichtStatusEnum = pgEnum("kim_nachricht_status", [
-  "pending",     // outbound: queued, inbound: unread
-  "sent",        // outbound: delivered to gateway
-  "delivered",   // outbound: confirmed delivered to recipient
-  "read",        // inbound: read by user
-  "failed",      // gateway error
+  "pending", // outbound: queued, inbound: unread
+  "sent", // outbound: delivered to gateway
+  "delivered", // outbound: confirmed delivered to recipient
+  "read", // inbound: read by user
+  "failed", // gateway error
 ]);
 
 // KIM message store — outbox and inbox per tenant
@@ -41,14 +30,15 @@ export const tiKimNachrichten = pgTable("ti_kim_nachrichten", {
   nachrichtBody: text("nachricht_body").notNull(),
 
   // MIME attachments metadata (stored in S3; URLs not in DB)
-  anhaenge: jsonb("anhaenge").$type<
-    Array<{
-      dateiname: string;
-      mimeType: string;
-      groesseBytes: number;
-      s3Key: string;
-    }>
-  >(),
+  anhaenge:
+    jsonb("anhaenge").$type<
+      Array<{
+        dateiname: string;
+        mimeType: string;
+        groesseBytes: number;
+        s3Key: string;
+      }>
+    >(),
 
   // Gateway tracking
   gatewayMessageId: varchar("gateway_message_id", { length: 255 }),

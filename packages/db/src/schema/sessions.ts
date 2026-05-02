@@ -75,8 +75,9 @@ export const sessionTranscriptionChunks = pgTable("session_transcription_chunks"
   // NLP-extracted structured content (no raw audio, DSGVO-compliant)
   extractedVitalSigns: jsonb("extracted_vital_signs").$type<Record<string, unknown>>(),
   extractedLeistungen: jsonb("extracted_leistungen").$type<string[]>(),
-  extractedZusatzleistungen:
-    jsonb("extracted_zusatzleistungen").$type<Array<{ code: string; description: string }>>(),
+  extractedZusatzleistungen: jsonb("extracted_zusatzleistungen").$type<
+    Array<{ code: string; description: string }>
+  >(),
   rawText: text("raw_text"),
   chunkIndex: text("chunk_index").notNull().default("0"),
   clientTimestamp: timestamp("client_timestamp", { withTimezone: true }),
