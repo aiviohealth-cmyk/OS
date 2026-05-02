@@ -67,14 +67,14 @@ export class TiEinrichtungService {
       .values({
         tenantId,
         anbieter: data.anbieter,
-        status: "entwurf" as const,
+        status: "entwurf",
         einrichtungsname: data.einrichtungsname,
         ikNummer: data.ikNummer,
         ansprechpartnerName: data.ansprechpartnerName ?? null,
         ansprechpartnerEmail: data.ansprechpartnerEmail ?? null,
         ansprechpartnerTelefon: data.ansprechpartnerTelefon ?? null,
         notizen: data.notizen ?? null,
-      })
+      } as any)
       .returning();
 
     // Advance TI onboarding status to "smcb_beantragt" if not already further along
