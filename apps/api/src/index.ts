@@ -18,6 +18,7 @@ import { registerDienstplanungModule } from "./modules/dienstplanung/index.js";
 import { registerStripeModule } from "./modules/stripe/index.js";
 import { requireActiveBilling } from "./middleware/requireActiveBilling.js";
 import { registerSessionsModule } from "./modules/sessions/index.js";
+import { registerZusatzleistungenModule } from "./modules/zusatzleistungen/index.js";
 
 const isDev = process.env["NODE_ENV"] === "development";
 
@@ -140,6 +141,7 @@ await registerKvModule(app);
 await registerDienstplanungModule(app);
 await registerStripeModule(app);
 await registerSessionsModule(app);
+await registerZusatzleistungenModule(app);
 
 // Start server
 const PORT = Number(process.env["PORT"] ?? 3001);

@@ -6,9 +6,13 @@ import {
   createTenantDb,
   voiceTranscriptions,
   docEntries,
+  contracts,
+  contractLeistungen,
+  leistungskomplexe,
   users,
   eq,
   and,
+  isNull,
   sql,
 } from "@aivio/db";
 import { db } from "@aivio/db";
@@ -17,6 +21,8 @@ import { EventTypes } from "../../events/types.js";
 import { CAMPAIGN_ID } from "../../../email/voice-documentation-sequence.config.js";
 import { NlpProcessor } from "./nlp-processor.js";
 import { ComplianceValidator } from "./compliance.js";
+import { ZusatzleistungsDetectionService } from "../../zusatzleistungen/services/detection.service.js";
+import type { ZusatzleistungDetection } from "../../zusatzleistungen/schemas/index.js";
 import type {
   VoiceIngestRequest,
   StructuredDocument,
@@ -24,6 +30,7 @@ import type {
 } from "../schemas/index.js";
 
 const eventsService = new EventsService();
+const detectionService = new ZusatzleistungsDetectionService();
 
 export interface IngestResult {
   transcript: string;
@@ -35,6 +42,8 @@ export interface IngestResult {
     errors: ComplianceError[];
     warnings: ComplianceError[];
   };
+  // ⚡ Phase 3: Zusatzleistungs-Erkennungs-Engine results for summary screen
+  detectedZusatzleistungen: ZusatzleistungDetection[];
   draftDocumentId: string;
   savedAt: string;
 }
@@ -68,6 +77,14 @@ export class IngestProcessor {
 
     const tenantDb = await createTenantDb(tenantId);
 
+    // Phase 3: run Zusatzleistungs-Erkennungs-Engine
+    const plannedLkNumbers = await this.loadPlannedLkNumbers(tenantDb, tenantId, req.patientId);
+    const detectedZusatzleistungen = detectionService.detect({
+      transcript: nlpSource,
+      structuredDoc: structured,
+      plannedLkNumbers,
+    });
+
     // Create DRAFT doc entry
     const [docEntry] = await tenantDb
       .insert(docEntries)
@@ -85,6 +102,7 @@ export class IngestProcessor {
           locale: req.context.locale,
           // Note: no audio data stored — DSGVO compliant
           onDevice: true,
+          detectedZusatzleistungen,
         },
         status: "DRAFT",
         clientId: null,
@@ -119,6 +137,7 @@ export class IngestProcessor {
       caregiverTranscript: nlpSource,
       structured,
       fallDetected,
+      detectedZusatzleistungen,
       compliance: {
         valid: validationResult.valid,
         errors: validationResult.errors,
@@ -127,6 +146,31 @@ export class IngestProcessor {
       draftDocumentId: docEntry.id,
       savedAt: docEntry.createdAt?.toISOString() ?? new Date().toISOString(),
     };
+  }
+
+  private async loadPlannedLkNumbers(
+    db: Awaited<ReturnType<typeof createTenantDb>>,
+    tenantId: TenantId,
+    patientId: string
+  ): Promise<string[]> {
+    const contract = await db.query.contracts.findFirst({
+      where: and(
+        eq(contracts.patientId, patientId),
+        eq(contracts.tenantId, tenantId),
+        eq(contracts.status, "active"),
+        isNull(contracts.deletedAt)
+      ),
+    });
+
+    if (!contract) return [];
+
+    const rows = await db
+      .select({ lkNumber: leistungskomplexe.lkNumber })
+      .from(contractLeistungen)
+      .innerJoin(leistungskomplexe, eq(contractLeistungen.leistungskomplexId, leistungskomplexe.id))
+      .where(eq(contractLeistungen.contractId, contract.id));
+
+    return rows.map((r) => r.lkNumber);
   }
 
   private async maybeFireActivationEvent(
