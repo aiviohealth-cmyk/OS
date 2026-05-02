@@ -65,7 +65,6 @@ export class TiEinrichtungService {
     const [antrag] = await db
       .insert(tiSmcbAntraege)
       .values({
-        id: crypto.randomUUID(),
         tenantId,
         anbieter: data.anbieter,
         status: "entwurf" as const,
