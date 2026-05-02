@@ -1,5 +1,5 @@
 // @ts-nocheck
-import { createHash } from "crypto";
+import { createHash } from "node:crypto";
 import { db } from "@aivio/db";
 import {
   dta_files,
@@ -247,7 +247,7 @@ class HessenDTA302Builder {
       .padStart(6, "0");
     this.lines.push(`CHK|${checksum}`);
 
-    return Buffer.from(this.lines.join("\r\n") + "\r\n", "utf-8");
+    return Buffer.from(`${this.lines.join("\r\n")}\r\n`, "utf-8");
   }
 }
 

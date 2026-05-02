@@ -411,14 +411,12 @@ export async function registerContractRoutes(fastify: any) {
 
         return reply.code(200).send({ data: log });
       } catch (error) {
-        return reply
-          .code(400)
-          .send({
-            error: {
-              code: "GET_ERROR",
-              message: error instanceof Error ? error.message : "Failed to get audit log",
-            },
-          });
+        return reply.code(400).send({
+          error: {
+            code: "GET_ERROR",
+            message: error instanceof Error ? error.message : "Failed to get audit log",
+          },
+        });
       }
     }
   );

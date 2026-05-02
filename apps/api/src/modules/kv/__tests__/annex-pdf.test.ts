@@ -224,12 +224,13 @@ function extractTexts(content: any[]): string[] {
   function walk(node: any) {
     if (!node || typeof node !== "object") return;
     if (typeof node.text === "string") results.push(node.text);
-    if (Array.isArray(node.text)) node.text.forEach(walk);
-    if (Array.isArray(node.ul)) node.ul.forEach(walk);
-    if (Array.isArray(node.ol)) node.ol.forEach(walk);
-    if (Array.isArray(node)) node.forEach(walk);
-    if (node.table?.body) node.table.body.forEach((row: any[]) => row.forEach(walk));
+    if (Array.isArray(node.text)) for (const child of node.text) walk(child);
+    if (Array.isArray(node.ul)) for (const child of node.ul) walk(child);
+    if (Array.isArray(node.ol)) for (const child of node.ol) walk(child);
+    if (Array.isArray(node)) for (const child of node) walk(child);
+    if (node.table?.body)
+      for (const row of node.table.body) for (const cell of row as any[]) walk(cell);
   }
-  content.forEach(walk);
+  for (const child of content) walk(child);
   return results;
 }
