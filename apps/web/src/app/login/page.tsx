@@ -51,9 +51,10 @@ function LoginForm() {
       // Set cookie for middleware route protection (Edge Runtime can't read localStorage)
       document.cookie = `auth-token=${accessToken}; path=/; SameSite=Lax; max-age=900`;
 
-      const returnTo = searchParams.get("returnTo");
-      const destination = returnTo?.startsWith("/") ? returnTo : getDefaultRouteForRole(user.role);
-      router.push(destination);
+      // Clear any stale session-expired state from previous sessions
+      window.dispatchEvent(new CustomEvent("session:restored"));
+
+      router.push(getDefaultRouteForRole(user.role));
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : null;
       if (message === "INVALID_CREDENTIALS") {

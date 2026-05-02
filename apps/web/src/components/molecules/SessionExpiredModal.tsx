@@ -11,8 +11,15 @@ export function SessionExpiredModal() {
     function handleSessionExpired() {
       setVisible(true);
     }
+    function handleSessionRestored() {
+      setVisible(false);
+    }
     window.addEventListener("session:expired", handleSessionExpired);
-    return () => window.removeEventListener("session:expired", handleSessionExpired);
+    window.addEventListener("session:restored", handleSessionRestored);
+    return () => {
+      window.removeEventListener("session:expired", handleSessionExpired);
+      window.removeEventListener("session:restored", handleSessionRestored);
+    };
   }, []);
 
   if (!visible) return null;
