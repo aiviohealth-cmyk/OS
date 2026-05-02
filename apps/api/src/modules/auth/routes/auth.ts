@@ -24,6 +24,9 @@ export async function registerAuthRoutes(fastify: any) {
   fastify.post(
     "/api/v1/auth/login",
     {
+      config: {
+        rateLimit: { max: 10, timeWindow: "1 minute" },
+      },
       schema: {
         description: "Login with email and password",
         tags: ["Auth"],
@@ -92,6 +95,9 @@ export async function registerAuthRoutes(fastify: any) {
   fastify.post(
     "/api/v1/auth/refresh",
     {
+      config: {
+        rateLimit: { max: 10, timeWindow: "1 minute" },
+      },
       schema: {
         description: "Refresh access token using refresh token",
         tags: ["Auth"],
@@ -259,6 +265,9 @@ export async function registerAuthRoutes(fastify: any) {
     "/api/v1/auth/logout",
     {
       onRequest: [fastify.authenticate],
+      config: {
+        rateLimit: { max: 10, timeWindow: "1 minute" },
+      },
       schema: {
         description: "Logout and invalidate refresh token",
         tags: ["Auth"],
