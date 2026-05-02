@@ -190,6 +190,13 @@
       "when": 1746403200001,
       "tag": "0016_dsgvo_consent",
       "breakpoints": true
+    },
+    {
+      "idx": 27,
+      "version": "7",
+      "when": 1746489600000,
+      "tag": "0027_leistungsplanung_module",
+      "breakpoints": true
     }
   ]
 }
