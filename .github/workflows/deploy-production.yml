@@ -139,9 +139,9 @@ jobs:
             kubectl rollout status deployment/aivio-api -n aivio-production --timeout=10m
             kubectl rollout status deployment/aivio-web -n aivio-production --timeout=10m
 
-            # Run DB migrations (idempotent)
+            # Run DB migrations — fail the deploy if migrations fail
             kubectl exec -n aivio-production deployment/aivio-api -- \
-              node packages/db/dist/migrate.js 2>/dev/null || true
+              node packages/db/dist/migrate.js
 
       - name: Verify deployment health
         run: |
