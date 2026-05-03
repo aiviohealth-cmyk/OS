@@ -204,6 +204,13 @@
       "when": 1746576000000,
       "tag": "0037_data_imports",
       "breakpoints": true
+    },
+    {
+      "idx": 29,
+      "version": "7",
+      "when": 1746662400000,
+      "tag": "0035_abrechnung2_schema",
+      "breakpoints": true
     }
   ]
 }
