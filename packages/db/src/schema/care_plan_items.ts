@@ -1,4 +1,4 @@
-import { pgTable, text, integer, jsonb } from "drizzle-orm/pg-core";
+import { pgTable, text, integer, jsonb, time } from "drizzle-orm/pg-core";
 import { carePlans } from "./care_plans.js";
 import { leistungskomplexe } from "./leistungskomplexe.js";
 
@@ -12,11 +12,18 @@ export const carePlanItems = pgTable("care_plan_items", {
     onDelete: "set null",
   }),
   description: text("description").notNull(),
-  // Frequency pattern (e.g., { times_per_day: 2, days_of_week: [1,2,3] })
   frequency: jsonb("frequency").$type<Record<string, unknown>>(),
   responsibleQualification: text("responsible_qualification"),
   sortOrder: integer("sort_order").notNull(),
   notes: text("notes"),
+  // Intervallplanung
+  wochentage: integer("wochentage").array().default([]),
+  zeitfensterVon: time("zeitfenster_von"),
+  zeitfensterBis: time("zeitfenster_bis"),
+  frequenzArt: text("frequenz_art").default("weekly"),
+  frequenzWert: integer("frequenz_wert").default(1),
+  sgbType: text("sgb_type"),
+  budgetArt: text("budget_art"),
 });
 
 export type CarePlanItem = typeof carePlanItems.$inferSelect;

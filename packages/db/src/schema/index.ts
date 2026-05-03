@@ -48,6 +48,8 @@ export * from "./ti_einrichtungen.js";
 export * from "./ti_smcb_antraege.js";
 export * from "./ti_kim_nachrichten.js";
 export * from "./evo_verordnungen.js";
+export * from "./verordnungen.js";
+export * from "./pflegebudget_config.js";
 export * from "./leistungsplanungen.js";
 export * from "./leistungsplanung_positionen.js";
 export * from "./employee_documents.js";

@@ -65,6 +65,8 @@ export const patients = pgTable("patients", {
   // Geo-Koordinaten für Tourenplanung
   lat: integer("lat_microdeg"), // Breite * 1e6
   lng: integer("lng_microdeg"), // Länge * 1e6
+  // Behandlungspflege-Budget (SGB V, manuell eingebbar)
+  behandlungspflegeBudgetCents: integer("behandlungspflege_budget_cents"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
