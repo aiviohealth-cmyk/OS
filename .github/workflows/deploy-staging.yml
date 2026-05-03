@@ -88,12 +88,13 @@ jobs:
         env:
           GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GHCR_USER: ${{ github.actor }}
-          SENDGRID_API_KEY: ${{ secrets.SENDGRID_API_KEY_STAGING }}
+          MAILTRAP_API_TOKEN: ${{ secrets.MAILTRAP_API_TOKEN }}
+          MAILTRAP_INBOX_ID: ${{ secrets.MAILTRAP_INBOX_ID }}
         with:
           host: ${{ env.DEPLOY_HOST }}
           username: root
           key: ${{ secrets.STAGING_SSH_KEY }}
-          envs: GHCR_TOKEN,GHCR_USER,SENDGRID_API_KEY
+          envs: GHCR_TOKEN,GHCR_USER,MAILTRAP_API_TOKEN,MAILTRAP_INBOX_ID
           script: |
             set -e
             export IMAGE_TAG=staging-${{ github.sha }}
@@ -101,12 +102,15 @@ jobs:
             export WEB_IMAGE=${{ env.IMAGE_PREFIX }}/aivio-web:$IMAGE_TAG
             export KUBECONFIG=/etc/rancher/k3s/k3s.yaml
 
-            # Patch SendGrid API key into aivio-secrets (only when secret is present)
-            if [ -n "${SENDGRID_API_KEY}" ]; then
+            # Patch Mailtrap credentials into aivio-secrets for staging email testing
+            if [ -n "${MAILTRAP_API_TOKEN}" ]; then
               kubectl patch secret aivio-secrets -n aivio-staging \
                 --type=json \
-                -p="[{\"op\":\"add\",\"path\":\"/data/sendgrid-api-key\",\"value\":\"$(echo -n "${SENDGRID_API_KEY}" | base64 -w 0)\"}]"
-              echo "SendGrid API key patched into aivio-secrets."
+                -p="[
+                  {\"op\":\"add\",\"path\":\"/data/mailtrap-api-token\",\"value\":\"$(echo -n "${MAILTRAP_API_TOKEN}" | base64 -w 0)\"},
+                  {\"op\":\"add\",\"path\":\"/data/mailtrap-inbox-id\",\"value\":\"$(echo -n "${MAILTRAP_INBOX_ID}" | base64 -w 0)\"}
+                ]"
+              echo "Mailtrap credentials patched into aivio-secrets."
             fi
 
             # Create/refresh GHCR image pull secret

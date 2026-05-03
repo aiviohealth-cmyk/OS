@@ -15,7 +15,12 @@ export function SessionExpiredModal() {
     return () => window.removeEventListener("session:expired", handleSessionExpired);
   }, []);
 
-  if (!visible) return null;
+  const isAuthPage =
+    pathname?.startsWith("/login") ||
+    pathname?.startsWith("/signup") ||
+    pathname?.startsWith("/onboarding");
+
+  if (!visible || isAuthPage) return null;
 
   const returnTo = pathname && pathname !== "/login" ? pathname : undefined;
   const loginHref = returnTo ? `/login?returnTo=${encodeURIComponent(returnTo)}` : "/login";
