@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import Link from "next/link";
 import { Button } from "../atoms/Button";
 import { Input } from "../atoms/Input";
 import { Card, CardContent, CardHeader } from "../molecules/Card";
@@ -74,9 +75,7 @@ const QualificationsEditDialog: React.FC<QualificationsEditDialogProps> = ({
     }
   };
 
-  const unusedSuggestions = PREDEFINED_QUALIFICATIONS.filter(
-    (q) => !qualifications.includes(q)
-  );
+  const unusedSuggestions = PREDEFINED_QUALIFICATIONS.filter((q) => !qualifications.includes(q));
 
   return (
     <Modal
@@ -233,6 +232,11 @@ const StaffListImpl: React.FC<StaffListProps> = ({ onStaffSelect }) => {
           <p className="text-caption text-slate-600 dark:text-slate-400">
             {filteredStaff.length} von {staff.length} Mitarbeitende
           </p>
+          <Link href="/mitarbeitende/import">
+            <Button size="sm" variant="secondary">
+              Importieren
+            </Button>
+          </Link>
         </div>
 
         {/* Staff List */}
@@ -287,11 +291,13 @@ const StaffListImpl: React.FC<StaffListProps> = ({ onStaffSelect }) => {
                         {q}
                       </span>
                     ))}
-                    {!member.licensedNurse && !member.careAssistant && member.qualifications.length === 0 && (
-                      <span className="text-caption text-slate-400 dark:text-slate-500 italic">
-                        Keine Qualifikationen hinterlegt
-                      </span>
-                    )}
+                    {!member.licensedNurse &&
+                      !member.careAssistant &&
+                      member.qualifications.length === 0 && (
+                        <span className="text-caption text-slate-400 dark:text-slate-500 italic">
+                          Keine Qualifikationen hinterlegt
+                        </span>
+                      )}
                   </div>
                 </CardContent>
               </Card>

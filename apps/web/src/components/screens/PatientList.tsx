@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import Link from "next/link";
 import { Button } from "../atoms/Button";
 import { Input } from "../atoms/Input";
 import { Card, CardContent, CardHeader } from "../molecules/Card";
@@ -49,9 +50,16 @@ const PatientListImpl: React.FC<PatientListProps> = ({ onPatientSelect }) => {
           <p className="text-caption text-slate-600 dark:text-slate-400">
             {filteredPatients.length} von {patients.length} Patienten
           </p>
-          <Button size="sm" onClick={() => setShowAddForm(!showAddForm)}>
-            + Neu
-          </Button>
+          <div className="flex items-center gap-2">
+            <Link href="/patients/import">
+              <Button size="sm" variant="secondary">
+                Importieren
+              </Button>
+            </Link>
+            <Button size="sm" onClick={() => setShowAddForm(!showAddForm)}>
+              + Neu
+            </Button>
+          </div>
         </div>
 
         {/* Add Patient Form */}
