@@ -48,17 +48,6 @@ spec:
                 secretKeyRef:
                   name: aivio-secrets
                   key: jwt-secret
-            - name: SMTP_HOST
-              value: smtp.sendgrid.net
-            - name: SMTP_PORT
-              value: "587"
-            - name: SMTP_USER
-              value: apikey
-            - name: SMTP_PASS
-              valueFrom:
-                secretKeyRef:
-                  name: aivio-secrets
-                  key: sendgrid-api-key
             - name: SMTP_FROM
               value: noreply@aivio.health
             - name: SENDGRID_API_KEY
@@ -66,6 +55,16 @@ spec:
                 secretKeyRef:
                   name: aivio-secrets
                   key: sendgrid-api-key
+            - name: MAILTRAP_API_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: aivio-secrets
+                  key: mailtrap-api-token
+            - name: MAILTRAP_INBOX_ID
+              valueFrom:
+                secretKeyRef:
+                  name: aivio-secrets
+                  key: mailtrap-inbox-id
           readinessProbe:
             httpGet:
               path: /health
