@@ -232,6 +232,27 @@
       "when": 1777712785030,
       "tag": "0027_dienstplanung_self_service",
       "breakpoints": true
+    },
+    {
+      "idx": 33,
+      "version": "7",
+      "when": 1777712785031,
+      "tag": "0038_tenant_groups",
+      "breakpoints": true
+    },
+    {
+      "idx": 34,
+      "version": "7",
+      "when": 1777712785032,
+      "tag": "0039_group_invoices",
+      "breakpoints": true
+    },
+    {
+      "idx": 35,
+      "version": "7",
+      "when": 1777712785033,
+      "tag": "0040_invoices_nullable_claim_id",
+      "breakpoints": true
     }
   ]
 }
