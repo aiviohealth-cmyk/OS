@@ -130,9 +130,9 @@ jobs:
             kubectl rollout status deployment/aivio-api -n aivio-staging --timeout=5m
             kubectl rollout status deployment/aivio-web -n aivio-staging --timeout=5m
 
-            # Run DB migrations
+            # Run DB migrations — fail the deploy if migrations fail
             kubectl exec -n aivio-staging deployment/aivio-api -- \
-              node packages/db/dist/migrate.js 2>/dev/null || true
+              node packages/db/dist/migrate.js
 
             # Seed demo data (idempotent — safe to run on every deploy)
             kubectl exec -n aivio-staging deployment/aivio-api -- \
