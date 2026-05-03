@@ -5,9 +5,11 @@ import {
   tenants,
   kostentraeger,
   patients,
+  staff,
   leistungskomplexe,
   serviceRecords,
   billingClaims,
+  billingPeriods,
   billingPositions,
   plausibilityResults,
   eq,
@@ -17,6 +19,8 @@ import { RuleEngine } from "../services/rule-engine.js";
 
 let TENANT_ID: TenantId;
 let PATIENT_ID: string;
+let BILLING_PERIOD_ID: string;
+let STAFF_ID: string;
 let HE01_ID: string; // Kleine Morgentoilette
 let HE02_ID: string; // Große Morgentoilette
 let HE11_ID: string; // Medikamentengabe (Behandlungspflege)
@@ -38,6 +42,26 @@ describe("RuleEngine — Hessen (HE) Compliance Rules", () => {
       })
       .returning();
     TENANT_ID = asTenantId(tenant!.id);
+
+    const [bp] = await db
+      .insert(billingPeriods)
+      .values({
+        tenantId: TENANT_ID,
+        year: 2026,
+        month: 5,
+      })
+      .returning();
+    BILLING_PERIOD_ID = bp!.id;
+
+    const [staffMember] = await db
+      .insert(staff)
+      .values({
+        tenantId: TENANT_ID,
+        firstName: "Test",
+        lastName: "Pflegekraft",
+      })
+      .returning();
+    STAFF_ID = staffMember!.id;
 
     const [kt] = await db
       .insert(kostentraeger)
@@ -126,6 +150,10 @@ describe("RuleEngine — Hessen (HE) Compliance Rules", () => {
 
   afterAll(async () => {
     if (TENANT_ID) {
+      // Delete billing claims first — cascades to billing_positions.
+      // billing_positions.service_record_id has onDelete:restrict so we must
+      // clear positions before service_records can be removed by tenant cascade.
+      await db.delete(billingClaims).where(eq(billingClaims.tenantId, TENANT_ID));
       await db.delete(tenants).where(eq(tenants.id, TENANT_ID));
     }
   });
@@ -143,7 +171,7 @@ describe("RuleEngine — Hessen (HE) Compliance Rules", () => {
           kostentraegerName: "AOK Hessen",
           totalCents: 10000,
           status: "draft",
-          billingPeriodId: "",
+          billingPeriodId: BILLING_PERIOD_ID,
           bundesland: "HE",
         })
         .returning();
@@ -158,6 +186,7 @@ describe("RuleEngine — Hessen (HE) Compliance Rules", () => {
             patientId: PATIENT_ID,
             lkId: HE01_ID,
             performedAt: today,
+            staffId: STAFF_ID,
             status: "confirmed",
           })
           .returning();
@@ -192,7 +221,7 @@ describe("RuleEngine — Hessen (HE) Compliance Rules", () => {
           kostentraegerName: "AOK Hessen",
           totalCents: 5000,
           status: "draft",
-          billingPeriodId: "",
+          billingPeriodId: BILLING_PERIOD_ID,
           bundesland: "HE",
         })
         .returning();
@@ -207,6 +236,7 @@ describe("RuleEngine — Hessen (HE) Compliance Rules", () => {
             patientId: PATIENT_ID,
             lkId: HE01_ID,
             performedAt: today,
+            staffId: STAFF_ID,
             status: "confirmed",
           })
           .returning();
@@ -244,7 +274,7 @@ describe("RuleEngine — Hessen (HE) Compliance Rules", () => {
           kostentraegerName: "AOK Hessen",
           totalCents: 1230,
           status: "draft",
-          billingPeriodId: "",
+          billingPeriodId: BILLING_PERIOD_ID,
           bundesland: "HE",
         })
         .returning();
@@ -256,6 +286,7 @@ describe("RuleEngine — Hessen (HE) Compliance Rules", () => {
           patientId: PATIENT_ID,
           lkId: HE11_ID,
           performedAt: new Date(),
+          staffId: STAFF_ID,
           status: "confirmed",
           // no staff qualification
         })
@@ -295,7 +326,7 @@ describe("RuleEngine — Hessen (HE) Compliance Rules", () => {
           kostentraegerName: "AOK Hessen",
           totalCents: 5010,
           status: "draft",
-          billingPeriodId: "",
+          billingPeriodId: BILLING_PERIOD_ID,
           bundesland: "HE",
         })
         .returning();
@@ -309,6 +340,7 @@ describe("RuleEngine — Hessen (HE) Compliance Rules", () => {
           patientId: PATIENT_ID,
           lkId: HE01_ID,
           performedAt: today,
+          staffId: STAFF_ID,
           status: "confirmed",
         })
         .returning();
@@ -319,6 +351,7 @@ describe("RuleEngine — Hessen (HE) Compliance Rules", () => {
           patientId: PATIENT_ID,
           lkId: HE02_ID,
           performedAt: today,
+          staffId: STAFF_ID,
           status: "confirmed",
         })
         .returning();
@@ -359,7 +392,7 @@ describe("RuleEngine — Hessen (HE) Compliance Rules", () => {
           kostentraegerName: "AOK Hessen",
           totalCents: 1890,
           status: "draft",
-          billingPeriodId: "",
+          billingPeriodId: BILLING_PERIOD_ID,
           bundesland: "HE",
         })
         .returning();
@@ -371,6 +404,7 @@ describe("RuleEngine — Hessen (HE) Compliance Rules", () => {
           patientId: PATIENT_ID,
           lkId: HE01_ID,
           performedAt: new Date(),
+          staffId: STAFF_ID,
           status: "confirmed",
         })
         .returning();
@@ -403,7 +437,7 @@ describe("RuleEngine — Hessen (HE) Compliance Rules", () => {
           kostentraegerName: "AOK NRW",
           totalCents: 1890,
           status: "draft",
-          billingPeriodId: "",
+          billingPeriodId: BILLING_PERIOD_ID,
           bundesland: "HE",
         })
         .returning();
@@ -415,6 +449,7 @@ describe("RuleEngine — Hessen (HE) Compliance Rules", () => {
           patientId: PATIENT_ID,
           lkId: HE01_ID,
           performedAt: new Date(),
+          staffId: STAFF_ID,
           status: "confirmed",
         })
         .returning();
@@ -444,7 +479,7 @@ describe("RuleEngine — Hessen (HE) Compliance Rules", () => {
           kostentraegerName: "AOK Hessen",
           totalCents: 1890,
           status: "draft",
-          billingPeriodId: "",
+          billingPeriodId: BILLING_PERIOD_ID,
           bundesland: "HE",
         })
         .returning();
@@ -456,6 +491,7 @@ describe("RuleEngine — Hessen (HE) Compliance Rules", () => {
           patientId: PATIENT_ID,
           lkId: HE01_ID,
           performedAt: new Date(),
+          staffId: STAFF_ID,
           status: "confirmed",
         })
         .returning();
@@ -488,7 +524,7 @@ describe("RuleEngine — Hessen (HE) Compliance Rules", () => {
           kostentraegerName: "AOK Hessen",
           totalCents: 8400,
           status: "draft",
-          billingPeriodId: "",
+          billingPeriodId: BILLING_PERIOD_ID,
           bundesland: "HE",
         })
         .returning();
@@ -504,6 +540,7 @@ describe("RuleEngine — Hessen (HE) Compliance Rules", () => {
             patientId: PATIENT_ID,
             lkId: HE23_ID,
             performedAt: date,
+            staffId: STAFF_ID,
             status: "confirmed",
           })
           .returning();
@@ -537,7 +574,7 @@ describe("RuleEngine — Hessen (HE) Compliance Rules", () => {
           kostentraegerName: "AOK Hessen",
           totalCents: 6720,
           status: "draft",
-          billingPeriodId: "",
+          billingPeriodId: BILLING_PERIOD_ID,
           bundesland: "HE",
         })
         .returning();
@@ -553,6 +590,7 @@ describe("RuleEngine — Hessen (HE) Compliance Rules", () => {
             patientId: PATIENT_ID,
             lkId: HE23_ID,
             performedAt: date,
+            staffId: STAFF_ID,
             status: "confirmed",
           })
           .returning();

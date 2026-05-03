@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { Logo } from "@/components/atoms/Logo";
 import SignupForm from "./SignupForm";
 
 export const metadata: Metadata = {
@@ -8,10 +9,27 @@ export const metadata: Metadata = {
 
 export default function SignupPage() {
   return (
-    <main className="min-h-screen bg-slate-50 flex flex-col items-center justify-center p-4 sm:p-8">
-      <Suspense>
-        <SignupForm />
-      </Suspense>
+    <main
+      className="min-h-screen bg-slate-50 flex flex-col items-center px-4 pb-8"
+      style={{ paddingTop: "calc(24px + env(safe-area-inset-top, 0px))" }}
+    >
+      <div className="w-full max-w-sm">
+        <div className="mb-8 flex justify-center">
+          <Logo className="w-full max-w-[280px]" />
+        </div>
+
+        <Suspense
+          fallback={
+            <div className="h-64 bg-white rounded-2xl border border-slate-200 animate-pulse" />
+          }
+        >
+          <SignupForm />
+        </Suspense>
+
+        <p className="text-center text-xs text-slate-400 mt-6">
+          Aivio Health · DSGVO-konform · Daten in der EU
+        </p>
+      </div>
     </main>
   );
 }

@@ -86,6 +86,33 @@ export interface DTAFile {
   generatedAt: string;
 }
 
+// eLNW (Elektronische Leistungsnachweise)
+export interface ElnwSubmission {
+  id: string;
+  periodId: string;
+  kostentraegerIk: string;
+  kostentraegerName: string;
+  status: "pending" | "submitted" | "confirmed" | "rejected";
+  submittedAt?: string;
+  confirmedAt?: string;
+  referenceId?: string;
+  errorMessage?: string;
+}
+
+// Factoring / Zahlungsziel
+export interface FactoringOption {
+  id: string;
+  label: string;
+  daysUntilPayment: number;
+  feePercent: number;
+}
+
+export interface PaymentTermsConfig {
+  mode: "standard" | "factoring";
+  factoringOptionId?: string;
+  saveAsDefault?: boolean;
+}
+
 export class BillingClient {
   // Service Records API
   async createServiceRecord(data: {
@@ -216,6 +243,62 @@ export class BillingClient {
       errorRate: number;
       awaitingCassettes: number;
       rejectedCount: number;
+    }>;
+  }
+
+  // Dispatch summary
+  async getDispatchSummary(periodId: string) {
+    const response = await apiClient.get(`/v1/billing/periods/${periodId}/dispatch-summary`);
+    return response.json() as Promise<{
+      totalRevenueCents: number;
+      kostentraegerCount: number;
+      caseCount: number;
+      positionCount: number;
+      periodLabel: string;
+      kostentraeger: Array<{ ik: string; name: string }>;
+    }>;
+  }
+
+  // Payment Terms (Zahlungsziel)
+  async getFactoringTerms() {
+    const response = await apiClient.get("/v1/billing/factoring/options");
+    return response.json() as Promise<{ data: FactoringOption[] }>;
+  }
+
+  async setPaymentTerms(periodId: string, terms: PaymentTermsConfig) {
+    const response = await apiClient.post(`/v1/billing/periods/${periodId}/payment-terms`, terms);
+    return response.json() as Promise<{ data: PaymentTermsConfig }>;
+  }
+
+  // eLNW API (Elektronische Leistungsnachweise, §105 SGB XI)
+  async getElnwSubmissions(periodId: string) {
+    const response = await apiClient.get(`/v1/billing/periods/${periodId}/elnw-submissions`);
+    return response.json() as Promise<{ data: ElnwSubmission[] }>;
+  }
+
+  async submitElnw(periodId: string, kostentraegerIk?: string) {
+    const body = kostentraegerIk ? { kostentraegerIk } : {};
+    const response = await apiClient.post(`/v1/billing/periods/${periodId}/elnw-submissions`, body);
+    return response.json() as Promise<{ data: ElnwSubmission[] }>;
+  }
+
+  // Batch DTA export for entire period
+  async batchExportDTA(periodId: string) {
+    const response = await apiClient.post(`/v1/billing/periods/${periodId}/batch-export-dta`, {});
+    return response.json() as Promise<{
+      jobs: Array<{ kostentraegerIk: string; claimId: string; jobId: string }>;
+    }>;
+  }
+
+  async getDTABatchJob(jobId: string) {
+    const response = await apiClient.get(`/v1/billing/dta-jobs/${jobId}`);
+    return response.json() as Promise<{
+      jobId: string;
+      kostentraegerIk: string;
+      status: "queued" | "processing" | "done" | "failed";
+      dtaFileId?: string;
+      fileName?: string;
+      errorMessage?: string;
     }>;
   }
 }

@@ -21,6 +21,12 @@ import { registerSessionsModule } from "./modules/sessions/index.js";
 import { registerZusatzleistungenModule } from "./modules/zusatzleistungen/index.js";
 import { registerTiModule } from "./modules/ti/index.js";
 import { registerLeistungsplanungModule } from "./modules/leistungsplanung/index.js";
+import { registerOnboardingModule } from "./modules/onboarding/index.js";
+import { registerSelfServiceModule } from "./modules/self-service/index.js";
+import { registerUsersModule } from "./modules/users/index.js";
+import { registerImportModule } from "./modules/import/index.js";
+import { db } from "@aivio/db";
+import { tenants, eq } from "@aivio/db";
 
 const isDev = process.env["NODE_ENV"] === "development";
 
@@ -150,6 +156,10 @@ await registerSessionsModule(app);
 await registerZusatzleistungenModule(app);
 await registerTiModule(app);
 await registerLeistungsplanungModule(app);
+await registerOnboardingModule(app);
+await registerSelfServiceModule(app);
+await registerUsersModule(app);
+await registerImportModule(app);
 
 // Start server
 const PORT = Number(process.env["PORT"] ?? 3001);
