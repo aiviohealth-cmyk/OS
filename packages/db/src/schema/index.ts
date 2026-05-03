@@ -61,3 +61,5 @@ export * from "./payments.js";
 export * from "./payment_matches.js";
 export * from "./factoring_assignments.js";
 export * from "./elnw_submissions.js";
+export * from "./tenant_groups.js";
+export * from "./user_group_memberships.js";
