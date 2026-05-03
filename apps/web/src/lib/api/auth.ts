@@ -71,3 +71,32 @@ export async function login(identifier: string, password: string): Promise<Login
 
   return res.json() as Promise<LoginResponse>;
 }
+
+export async function acceptInvite(
+  email: string,
+  token: string,
+  newPassword: string
+): Promise<{ email: string; tenantId: string; userId: string }> {
+  let res: Response;
+  try {
+    res = await fetch(`${API_URL}/api/v1/auth/invite/accept`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email, token, newPassword }),
+    });
+  } catch {
+    throw new Error("CONNECTION_ERROR");
+  }
+
+  if (res.status === 400) {
+    const data = (await res.json()) as { error?: string };
+    if (data.error?.toLowerCase().includes("expired")) throw new Error("INVITE_EXPIRED");
+    throw new Error("INVITE_INVALID");
+  }
+
+  if (!res.ok) {
+    throw new Error("INVITE_INVALID");
+  }
+
+  return res.json() as Promise<{ email: string; tenantId: string; userId: string }>;
+}
