@@ -53,7 +53,11 @@ export class UserSettingsService {
 
   async updateSettings(
     userId: string,
-    patch: { language?: string; notifications?: { email?: boolean; push?: boolean; sms?: boolean }; [key: string]: unknown }
+    patch: {
+      language?: string;
+      notifications?: { email?: boolean; push?: boolean; sms?: boolean };
+      [key: string]: unknown;
+    }
   ) {
     const db = await createTenantDb(this.tenantId);
 

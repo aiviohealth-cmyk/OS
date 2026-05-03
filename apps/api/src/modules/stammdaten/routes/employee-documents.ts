@@ -1,11 +1,7 @@
 import type { FastifyRequest, FastifyReply } from "fastify";
 import { z } from "zod";
 import { EmployeeDocumentsService } from "../services/employee-documents.js";
-import {
-  uploadFile,
-  getPresignedUrl,
-  deleteFile,
-} from "../../documentation/services/storage.js";
+import { uploadFile, getPresignedUrl, deleteFile } from "../../documentation/services/storage.js";
 
 const ALLOWED_MIME_TYPES = [
   "application/pdf",
@@ -86,10 +82,15 @@ export async function registerEmployeeDocumentsRoutes(fastify: any) {
         return reply.code(201).send({ data: doc });
       } catch (error) {
         if (error instanceof z.ZodError) {
-          return reply.code(422).send({ error: { code: "VALIDATION_ERROR", message: error.message } });
+          return reply
+            .code(422)
+            .send({ error: { code: "VALIDATION_ERROR", message: error.message } });
         }
         return reply.code(400).send({
-          error: { code: "UPLOAD_ERROR", message: error instanceof Error ? error.message : "Upload failed" },
+          error: {
+            code: "UPLOAD_ERROR",
+            message: error instanceof Error ? error.message : "Upload failed",
+          },
         });
       }
     }
@@ -112,7 +113,9 @@ export async function registerEmployeeDocumentsRoutes(fastify: any) {
       const doc = await service.findById(docId, staffId);
 
       if (!doc) {
-        return reply.code(404).send({ error: { code: "NOT_FOUND", message: "Document not found" } });
+        return reply
+          .code(404)
+          .send({ error: { code: "NOT_FOUND", message: "Document not found" } });
       }
 
       const url = await getPresignedUrl(doc.storageKey, 900);
@@ -137,7 +140,9 @@ export async function registerEmployeeDocumentsRoutes(fastify: any) {
       const doc = await service.findById(docId, staffId);
 
       if (!doc) {
-        return reply.code(404).send({ error: { code: "NOT_FOUND", message: "Document not found" } });
+        return reply
+          .code(404)
+          .send({ error: { code: "NOT_FOUND", message: "Document not found" } });
       }
 
       await deleteFile(doc.storageKey);
@@ -164,7 +169,9 @@ export async function registerEmployeeDocumentsRoutes(fastify: any) {
       const versions = await service.listVersions(docId, staffId);
 
       if (!versions) {
-        return reply.code(404).send({ error: { code: "NOT_FOUND", message: "Document not found" } });
+        return reply
+          .code(404)
+          .send({ error: { code: "NOT_FOUND", message: "Document not found" } });
       }
 
       return reply.code(200).send({ data: versions });

@@ -23,7 +23,7 @@ import { registerTiModule } from "./modules/ti/index.js";
 import { registerOnboardingModule } from "./modules/onboarding/index.js";
 import { registerSelfServiceModule } from "./modules/self-service/index.js";
 import { registerUsersModule } from "./modules/users/index.js";
-import { dunningService } from "./modules/billing/index.js";
+import { registerImportModule } from "./modules/import/index.js";
 import { db } from "@aivio/db";
 import { tenants, eq } from "@aivio/db";
 
@@ -157,6 +157,7 @@ await registerTiModule(app);
 await registerOnboardingModule(app);
 await registerSelfServiceModule(app);
 await registerUsersModule(app);
+await registerImportModule(app);
 
 // Start server
 const PORT = Number(process.env["PORT"] ?? 3001);

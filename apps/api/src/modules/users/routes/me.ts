@@ -51,11 +51,15 @@ export async function registerUserMeRoutes(fastify: any) {
         return reply.code(204).send();
       } catch (error) {
         if (error instanceof z.ZodError) {
-          return reply.code(422).send({ error: { code: "VALIDATION_ERROR", message: error.message } });
+          return reply
+            .code(422)
+            .send({ error: { code: "VALIDATION_ERROR", message: error.message } });
         }
         const msg = error instanceof Error ? error.message : "Failed";
         const statusCode = msg === "Current password is incorrect" ? 403 : 400;
-        return reply.code(statusCode).send({ error: { code: "PASSWORD_CHANGE_ERROR", message: msg } });
+        return reply
+          .code(statusCode)
+          .send({ error: { code: "PASSWORD_CHANGE_ERROR", message: msg } });
       }
     }
   );
@@ -74,10 +78,15 @@ export async function registerUserMeRoutes(fastify: any) {
         return reply.code(200).send({ data: updated });
       } catch (error) {
         if (error instanceof z.ZodError) {
-          return reply.code(422).send({ error: { code: "VALIDATION_ERROR", message: error.message } });
+          return reply
+            .code(422)
+            .send({ error: { code: "VALIDATION_ERROR", message: error.message } });
         }
         return reply.code(400).send({
-          error: { code: "SETTINGS_ERROR", message: error instanceof Error ? error.message : "Failed" },
+          error: {
+            code: "SETTINGS_ERROR",
+            message: error instanceof Error ? error.message : "Failed",
+          },
         });
       }
     }

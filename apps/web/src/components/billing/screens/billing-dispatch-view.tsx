@@ -306,9 +306,7 @@ function DTATab({ periodId, year, month }: { periodId: string; year: number; mon
       failed: { label: "Fehler", cls: "bg-red-100 text-red-700" },
     };
     const s = map[status];
-    return (
-      <span className={`px-2 py-0.5 rounded text-xs font-medium ${s.cls}`}>{s.label}</span>
-    );
+    return <span className={`px-2 py-0.5 rounded text-xs font-medium ${s.cls}`}>{s.label}</span>;
   };
 
   return (
@@ -442,10 +440,7 @@ function ElnwTab({ periodId }: { periodId: string }) {
 
       <div className="flex-1 overflow-y-auto space-y-2">
         {submissions.map((sub) => (
-          <div
-            key={sub.id}
-            className="p-3 border border-gray-200 rounded-lg bg-white"
-          >
+          <div key={sub.id} className="p-3 border border-gray-200 rounded-lg bg-white">
             <div className="flex items-start justify-between gap-2">
               <div className="flex-1 min-w-0">
                 <div className="font-medium text-sm text-gray-900 truncate">
@@ -485,9 +480,7 @@ function ElnwTab({ periodId }: { periodId: string }) {
                 {sub.referenceId && (
                   <div className="text-xs text-gray-500">Ref: {sub.referenceId}</div>
                 )}
-                {sub.errorMessage && (
-                  <div className="text-xs text-red-600">{sub.errorMessage}</div>
-                )}
+                {sub.errorMessage && <div className="text-xs text-red-600">{sub.errorMessage}</div>}
               </div>
             )}
           </div>

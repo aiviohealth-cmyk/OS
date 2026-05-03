@@ -1,4 +1,13 @@
-import { pgTable, text, timestamp, boolean, varchar, integer, pgEnum, jsonb } from "drizzle-orm/pg-core";
+import {
+  pgTable,
+  text,
+  timestamp,
+  boolean,
+  varchar,
+  integer,
+  pgEnum,
+  jsonb,
+} from "drizzle-orm/pg-core";
 import { tenants } from "./tenants.js";
 
 export const userRoleEnum = pgEnum("user_role", [

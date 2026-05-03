@@ -278,10 +278,7 @@ export class BillingClient {
 
   async submitElnw(periodId: string, kostentraegerIk?: string) {
     const body = kostentraegerIk ? { kostentraegerIk } : {};
-    const response = await apiClient.post(
-      `/v1/billing/periods/${periodId}/elnw-submissions`,
-      body
-    );
+    const response = await apiClient.post(`/v1/billing/periods/${periodId}/elnw-submissions`, body);
     return response.json() as Promise<{ data: ElnwSubmission[] }>;
   }
 
