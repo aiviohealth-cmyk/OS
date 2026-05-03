@@ -4,6 +4,7 @@ import { billingClaimsRoutes } from "./routes/billing-claims.js";
 import { billingPeriodsRoutes } from "./routes/billing-periods.js";
 import { dtaExportRoutes } from "./routes/dta-export.js";
 import { elnwRoutes } from "./routes/elnw.js";
+import { groupInvoiceRoutes } from "./routes/group-invoices.js";
 import { elnwSubmissionsService } from "./services/elnw-submissions.js";
 import { db } from "@aivio/db";
 import { tenants, eq } from "@aivio/db";
@@ -18,6 +19,7 @@ export async function registerBillingModule(fastify: FastifyInstance) {
     await billingPeriodsRoutes(instance);
     await dtaExportRoutes(instance);
     await elnwRoutes(instance);
+    await groupInvoiceRoutes(instance);
   });
 
   // Register hourly eLNW status polling cron
@@ -54,3 +56,4 @@ export { elnwSubmissionsService } from "./services/elnw-submissions.js";
 export { elnwGenerator } from "./services/elnw-generator.js";
 export { elnwClearinghouse } from "./services/elnw-clearinghouse.js";
 export type { IElnwClearinghouse } from "./services/elnw-clearinghouse.js";
+export { groupInvoiceService } from "./services/group-invoice.js";
