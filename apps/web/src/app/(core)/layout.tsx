@@ -3,9 +3,9 @@ import { AppShell } from "@/components/organisms/AppShell";
 import { TenantProvider } from "@/contexts/TenantContext";
 
 export default function CoreLayout({ children }: { children: ReactNode }) {
-	return (
-		<TenantProvider>
-			<AppShell>{children}</AppShell>
-		</TenantProvider>
-	);
+  return (
+    <TenantProvider>
+      <AppShell>{children}</AppShell>
+    </TenantProvider>
+  );
 }

@@ -3,18 +3,18 @@
 import { useEffect, useState } from "react";
 
 export function MSWProvider({ children }: { children: React.ReactNode }) {
-	const [ready, setReady] = useState(process.env.NODE_ENV !== "development");
+  const [ready, setReady] = useState(process.env.NODE_ENV !== "development");
 
-	useEffect(() => {
-		if (process.env.NODE_ENV !== "development") return;
+  useEffect(() => {
+    if (process.env.NODE_ENV !== "development") return;
 
-		import("@/mocks/browser")
-			.then(({ worker }) => worker.start({ onUnhandledRequest: "bypass" }))
-			.then(() => setReady(true))
-			.catch(console.error);
-	}, []);
+    import("@/mocks/browser")
+      .then(({ worker }) => worker.start({ onUnhandledRequest: "bypass" }))
+      .then(() => setReady(true))
+      .catch(console.error);
+  }, []);
 
-	if (!ready) return null;
+  if (!ready) return null;
 
-	return <>{children}</>;
+  return <>{children}</>;
 }

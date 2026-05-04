@@ -4,46 +4,46 @@
 
 /* Base styles */
 @layer base {
-	html {
-		@apply scroll-smooth antialiased;
-	}
+  html {
+    @apply scroll-smooth antialiased;
+  }
 
-	body {
-		@apply bg-white text-slate-900 dark:bg-slate-950 dark:text-slate-50;
-	}
+  body {
+    @apply bg-white text-slate-900 dark:bg-slate-950 dark:text-slate-50;
+  }
 
-	/* Ensure tap highlight is accessible */
-	button,
-	a,
-	input,
-	select,
-	textarea {
-		@apply outline-none;
-	}
+  /* Ensure tap highlight is accessible */
+  button,
+  a,
+  input,
+  select,
+  textarea {
+    @apply outline-none;
+  }
 
-	/* Touch target minimum size */
-	button,
-	[role="button"],
-	input[type="checkbox"],
-	input[type="radio"] {
-		@apply min-h-touch min-w-touch;
-	}
+  /* Touch target minimum size */
+  button,
+  [role="button"],
+  input[type="checkbox"],
+  input[type="radio"] {
+    @apply min-h-touch min-w-touch;
+  }
 }
 
 /* Utility components */
 @layer components {
-	/* Focus visible for accessibility */
-	.focus-visible {
-		@apply outline-2 outline-offset-2 outline-primary-500;
-	}
+  /* Focus visible for accessibility */
+  .focus-visible {
+    @apply outline-2 outline-offset-2 outline-primary-500;
+  }
 
-	/* Disabled state */
-	.disabled {
-		@apply cursor-not-allowed opacity-disabled;
-	}
+  /* Disabled state */
+  .disabled {
+    @apply cursor-not-allowed opacity-disabled;
+  }
 
-	/* Responsive container */
-	.container-safe {
-		@apply px-4 sm:px-6 md:px-8;
-	}
+  /* Responsive container */
+  .container-safe {
+    @apply px-4 sm:px-6 md:px-8;
+  }
 }
