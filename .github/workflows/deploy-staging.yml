@@ -126,6 +126,11 @@ jobs:
             envsubst < /opt/aivio/k8s/staging/web.yaml | kubectl apply -f -
             kubectl apply -f /opt/aivio/k8s/staging/ingress.yaml
 
+            # Force a fresh rollout so pods restart even when the manifest is unchanged
+            # (needed after secret bootstrap or after a previously-failed progress deadline)
+            kubectl rollout restart deployment/aivio-api -n aivio-staging
+            kubectl rollout restart deployment/aivio-web -n aivio-staging
+
             # Wait for rollout
             kubectl rollout status deployment/aivio-api -n aivio-staging --timeout=5m
             kubectl rollout status deployment/aivio-web -n aivio-staging --timeout=5m
