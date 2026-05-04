@@ -211,16 +211,13 @@ const StaffListImpl: React.FC<StaffListProps> = ({ onStaffSelect }) => {
   const { staff, filteredStaff, isLoading, updateQualifications } = useStaff(searchQuery);
 
   function handleInvited(email: string) {
-    setInvitedEmails(prev => [...prev, email])
+    setInvitedEmails((prev) => [...prev, email]);
   }
 
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-slate-900 pb-20">
       {inviteOpen && (
-        <InviteStaffModal
-          onClose={() => setInviteOpen(false)}
-          onInvited={handleInvited}
-        />
+        <InviteStaffModal onClose={() => setInviteOpen(false)} onInvited={handleInvited} />
       )}
 
       {/* Header */}
@@ -255,8 +252,10 @@ const StaffListImpl: React.FC<StaffListProps> = ({ onStaffSelect }) => {
         {/* Pending invites banner */}
         {invitedEmails.length > 0 && (
           <div className="bg-amber-50 border border-amber-200 rounded-lg px-4 py-3 text-sm text-amber-800">
-            <strong>{invitedEmails.length} Einladung{invitedEmails.length > 1 ? 'en' : ''} ausstehend</strong>
-            {' '}– E-Mail-Zustellung nach DNS-Konfiguration.
+            <strong>
+              {invitedEmails.length} Einladung{invitedEmails.length > 1 ? "en" : ""} ausstehend
+            </strong>{" "}
+            – E-Mail-Zustellung nach DNS-Konfiguration.
           </div>
         )}
 

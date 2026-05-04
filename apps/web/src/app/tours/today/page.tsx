@@ -5,14 +5,7 @@ import { TourHeader, VisitList, NavigationFAB } from "@/components/tours";
 import { useTourData } from "@/hooks/useTourData";
 
 export default function TodayTourPage() {
-  const {
-    visits,
-    checkIn,
-    checkOut,
-    isOnline,
-    isSyncing,
-    isLoading,
-  } = useTourData({
+  const { visits, checkIn, checkOut, isOnline, isSyncing, isLoading } = useTourData({
     autoRefresh: true,
     refetchInterval: 30000,
     subscribeLive: true,
@@ -23,7 +16,7 @@ export default function TodayTourPage() {
   const handleNavigate = useCallback(async () => {
     const activeVisit = visits.find((v) => v.status === "active");
     if (!activeVisit) return;
-    const url = `https://maps.google.com/?q=${encodeURIComponent(activeVisit.patientAddress)}`;
+    const url = `https://maps.google.com/?q=${encodeURIComponent(activeVisit.patientAddress ?? "")}`;
     window.open(url, "_blank");
   }, [visits]);
 
@@ -51,7 +44,7 @@ export default function TodayTourPage() {
       />
 
       <VisitList
-        visits={visits}
+        visits={visits as any}
         onCheckIn={checkIn}
         onCheckOut={checkOut}
         loadingVisitId={isSyncing ? "pending" : null}
@@ -59,8 +52,8 @@ export default function TodayTourPage() {
 
       {activeVisit && (
         <NavigationFAB
-          targetAddress={activeVisit.patientAddress}
-          nextAddressPreview={nextVisit?.patientAddress}
+          targetAddress={activeVisit.patientAddress ?? ""}
+          nextAddressPreview={nextVisit?.patientAddress ?? ""}
           onClick={handleNavigate}
         />
       )}

@@ -17,8 +17,7 @@ export function GFDashboard() {
   const activeStaffCount = staffIds.filter((s) =>
     visits.some((v) => v.staffId === s && v.status === "active")
   ).length;
-  const besuchsquote =
-    visits.length > 0 ? Math.round((completed / visits.length) * 100) : 0;
+  const besuchsquote = visits.length > 0 ? Math.round((completed / visits.length) * 100) : 0;
 
   React.useEffect(() => {
     if (showDetailDrawer) {
@@ -48,20 +47,16 @@ export function GFDashboard() {
     {} as Record<string, GFVisitBlock[]>
   );
 
-  const visibleVisits =
-    selectedStaff != null ? (groupedByStaff[selectedStaff] ?? []) : null;
+  const visibleVisits = selectedStaff != null ? (groupedByStaff[selectedStaff] ?? []) : null;
 
   function staffLabel(staffId: string) {
     return `Mitarbeiter …${staffId.slice(-6)}`;
   }
 
   function visitStatusClass(status: GFVisitBlock["status"]) {
-    if (status === "completed")
-      return "bg-success-50 border-l-success-500 dark:bg-success-950";
-    if (status === "active")
-      return "bg-primary-50 border-l-primary-500 dark:bg-primary-950";
-    if (status === "late")
-      return "bg-accent-50 border-l-accent-500 dark:bg-accent-950";
+    if (status === "completed") return "bg-success-50 border-l-success-500 dark:bg-success-950";
+    if (status === "active") return "bg-primary-50 border-l-primary-500 dark:bg-primary-950";
+    if (status === "late") return "bg-accent-50 border-l-accent-500 dark:bg-accent-950";
     return "bg-slate-50 border-l-slate-300 dark:bg-slate-800";
   }
 
@@ -83,8 +78,7 @@ export function GFDashboard() {
   }
 
   function alertBgClass(type: GFAlertItem["type"]) {
-    if (type === "late")
-      return "bg-accent-50 dark:bg-accent-950 border-l-2 border-l-accent-500";
+    if (type === "late") return "bg-accent-50 dark:bg-accent-950 border-l-2 border-l-accent-500";
     if (type === "synced")
       return "bg-success-50 dark:bg-success-950 border-l-2 border-l-success-500";
     return "bg-slate-50 dark:bg-slate-800";
@@ -178,10 +172,11 @@ export function GFDashboard() {
                 <div className="space-y-3">
                   {visibleVisits != null
                     ? visibleVisits.map((visit) => (
-                        <div
+                        <button
                           key={visit.id}
+                          type="button"
                           onClick={() => handleVisitClick(visit)}
-                          className={`p-4 rounded-lg border-l-4 cursor-pointer transition-all hover:shadow-md ${visitStatusClass(visit.status)}`}
+                          className={`w-full text-left p-4 rounded-lg border-l-4 cursor-pointer transition-all hover:shadow-md ${visitStatusClass(visit.status)}`}
                         >
                           <div className="flex items-start justify-between">
                             <div>
@@ -193,11 +188,13 @@ export function GFDashboard() {
                                 {visit.durationMin > 0 ? ` (ca. ${visit.durationMin} Min.)` : ""}
                               </p>
                             </div>
-                            <span className={`text-xs font-medium px-2 py-1 rounded ${visitBadgeClass(visit.status)}`}>
+                            <span
+                              className={`text-xs font-medium px-2 py-1 rounded ${visitBadgeClass(visit.status)}`}
+                            >
                               {visitBadgeLabel(visit.status)}
                             </span>
                           </div>
-                        </div>
+                        </button>
                       ))
                     : staffIds.map((staffId) => (
                         <div
@@ -209,10 +206,11 @@ export function GFDashboard() {
                           </h3>
                           <div className="space-y-2">
                             {(groupedByStaff[staffId] ?? []).map((visit) => (
-                              <div
+                              <button
                                 key={visit.id}
+                                type="button"
                                 onClick={() => handleVisitClick(visit)}
-                                className={`p-3 rounded text-sm cursor-pointer ${
+                                className={`w-full text-left p-3 rounded text-sm cursor-pointer ${
                                   visit.status === "completed"
                                     ? "bg-success-100 text-success-900 dark:bg-success-900 dark:text-success-100"
                                     : visit.status === "active"
@@ -228,7 +226,7 @@ export function GFDashboard() {
                                   </span>
                                   <span className="text-xs">{visit.startTime}</span>
                                 </div>
-                              </div>
+                              </button>
                             ))}
                           </div>
                         </div>
@@ -248,7 +246,9 @@ export function GFDashboard() {
             <div className="space-y-2 text-sm">
               <div className="flex justify-between">
                 <span className="text-slate-600 dark:text-slate-400">Insgesamt</span>
-                <span className="font-semibold text-slate-900 dark:text-slate-50">{visits.length}</span>
+                <span className="font-semibold text-slate-900 dark:text-slate-50">
+                  {visits.length}
+                </span>
               </div>
               <div className="flex justify-between text-success-600 dark:text-success-400">
                 <span>Abgeschlossen</span>
@@ -256,11 +256,15 @@ export function GFDashboard() {
               </div>
               <div className="flex justify-between text-primary-600 dark:text-primary-400">
                 <span>Aktiv</span>
-                <span className="font-semibold">{visits.filter((v) => v.status === "active").length}</span>
+                <span className="font-semibold">
+                  {visits.filter((v) => v.status === "active").length}
+                </span>
               </div>
               <div className="flex justify-between text-accent-600 dark:text-accent-400">
                 <span>Verspätet</span>
-                <span className="font-semibold">{visits.filter((v) => v.status === "late").length}</span>
+                <span className="font-semibold">
+                  {visits.filter((v) => v.status === "late").length}
+                </span>
               </div>
             </div>
           </div>
@@ -300,6 +304,9 @@ export function GFDashboard() {
         <div
           className="fixed inset-0 bg-black/50 z-50 lg:hidden"
           onClick={() => setShowDetailDrawer(false)}
+          onKeyDown={(e) => {
+            if (e.key === "Escape") setShowDetailDrawer(false);
+          }}
           role="presentation"
         >
           <div
@@ -307,6 +314,8 @@ export function GFDashboard() {
             tabIndex={-1}
             className="fixed bottom-0 left-0 right-0 bg-white dark:bg-slate-900 rounded-t-lg p-6 max-h-[80vh] overflow-y-auto"
             onClick={(e) => e.stopPropagation()}
+            onKeyDown={(e) => e.stopPropagation()}
+            // biome-ignore lint/a11y/useSemanticElements: bottom-sheet drawer uses div for custom positioning
             role="dialog"
             aria-labelledby="detail-drawer-title"
             aria-modal="true"

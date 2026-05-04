@@ -53,7 +53,7 @@ describe("AuthService", () => {
 
   describe("login", () => {
     it("should login successfully with valid credentials", async () => {
-      const result = await service.login(TEST_EMAIL, TEST_PASSWORD, TENANT_ID);
+      const result = await service.login({ email: TEST_EMAIL, password: TEST_PASSWORD });
 
       expect(result).toBeDefined();
       expect(result.user).toBeDefined();
@@ -63,13 +63,13 @@ describe("AuthService", () => {
     });
 
     it("should fail with invalid email", async () => {
-      await expect(service.login("invalid@example.com", TEST_PASSWORD, TENANT_ID)).rejects.toThrow(
-        "Invalid credentials"
-      );
+      await expect(
+        service.login({ email: "invalid@example.com", password: TEST_PASSWORD })
+      ).rejects.toThrow("Invalid credentials");
     });
 
     it("should fail with invalid password", async () => {
-      await expect(service.login(TEST_EMAIL, "wrongpassword", TENANT_ID)).rejects.toThrow(
+      await expect(service.login({ email: TEST_EMAIL, password: "wrongpassword" })).rejects.toThrow(
         "Invalid credentials"
       );
     });
@@ -89,9 +89,9 @@ describe("AuthService", () => {
         })
         .returning();
 
-      await expect(service.login("inactive@example.com", "Test@1234", TENANT_ID)).rejects.toThrow(
-        "User account is inactive"
-      );
+      await expect(
+        service.login({ email: "inactive@example.com", password: "Test@1234" })
+      ).rejects.toThrow("User account is inactive");
 
       // Cleanup
       await db.delete(users).where(eq(users.id, inactiveUser!.id));
@@ -101,7 +101,7 @@ describe("AuthService", () => {
   describe("refresh", () => {
     it("should generate new access token with valid refresh token", async () => {
       // First login
-      const { refreshToken } = await service.login(TEST_EMAIL, TEST_PASSWORD, TENANT_ID);
+      const { refreshToken } = await service.login({ email: TEST_EMAIL, password: TEST_PASSWORD });
 
       // Then refresh
       const result = await service.refresh(refreshToken);
@@ -121,7 +121,7 @@ describe("AuthService", () => {
   describe("logout", () => {
     it("should invalidate refresh token", async () => {
       // Login
-      const { refreshToken } = await service.login(TEST_EMAIL, TEST_PASSWORD, TENANT_ID);
+      const { refreshToken } = await service.login({ email: TEST_EMAIL, password: TEST_PASSWORD });
 
       // Logout
       await service.logout(refreshToken);

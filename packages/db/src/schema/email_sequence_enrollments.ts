@@ -64,6 +64,7 @@ export const emailSequenceLogs = pgTable(
     scheduledAt: timestamp("scheduled_at", { withTimezone: true }).notNull(),
     sentAt: timestamp("sent_at", { withTimezone: true }),
     status: emailSendStatusEnum("status").notNull().default("scheduled"),
+    retryCount: integer("retry_count").notNull().default(0),
     isTestSend: boolean("is_test_send").notNull().default(false),
     trackingToken: text("tracking_token"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),

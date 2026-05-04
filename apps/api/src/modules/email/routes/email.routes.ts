@@ -1,6 +1,7 @@
 import type { FastifyInstance, FastifyRequest, FastifyReply } from "fastify";
 import { z } from "zod";
 import { EmailSequenceService } from "../services/email-sequence.service.js";
+import { EmailDispatchService } from "../services/email-dispatch.service.js";
 import { EventsService } from "../../events/service.js";
 import { EventTypes } from "../../events/types.js";
 
@@ -26,7 +27,7 @@ const TrackClickQuerySchema = z.object({
   url: z.string().url(),
 });
 
-export async function registerEmailRoutes(fastify: FastifyInstance) {
+export async function registerEmailRoutes(fastify: FastifyInstance, dispatchService: EmailDispatchService) {
   // -----------------------------------------------------------------------
   // Open tracking pixel — fires voice_activation_email_opened event
   // GET /api/email/track/open?token={{TOKEN}}
@@ -102,11 +103,11 @@ export async function registerEmailRoutes(fastify: FastifyInstance) {
 
     const { token, url: destinationUrl } = parsed.data;
 
-    // Whitelist: only allow redirects to aivio.de domains
+    // Whitelist: only allow redirects to aivio.health domains
     let safeUrl: URL;
     try {
       safeUrl = new URL(destinationUrl);
-      if (!safeUrl.hostname.endsWith("aivio.de") && safeUrl.hostname !== "aivio.de") {
+      if (!safeUrl.hostname.endsWith("aivio.health") && safeUrl.hostname !== "aivio.health") {
         reply.status(400).send({ error: "Redirect target not allowed" });
         return;
       }
@@ -190,7 +191,7 @@ export async function registerEmailRoutes(fastify: FastifyInstance) {
       await sequenceService.unsubscribe(payload.userId, payload.sequenceId);
 
       // Redirect to the app's unsubscribe confirmation page
-      const appUrl = process.env["APP_URL"] ?? "https://app.aivio.de";
+      const appUrl = process.env["APP_URL"] ?? "https://app.aivio.health";
       reply.redirect(`${appUrl}/email/unsubscribed?confirmed=1`, 302);
     }
   );
@@ -217,6 +218,45 @@ export async function registerEmailRoutes(fastify: FastifyInstance) {
 
       await sequenceService.enrollUser(parsed.data.userId, new Date(parsed.data.userCreatedAt));
       reply.status(201).send({ enrolled: true });
+    }
+  );
+
+  // -----------------------------------------------------------------------
+  // Internal: force-send a specific sequence day for staging verification
+  // POST /api/email/internal/test-send
+  // Body: { userId, day, toOverride? }
+  // Sends immediately regardless of scheduledAt; marks isTestSend=true.
+  // -----------------------------------------------------------------------
+  fastify.post(
+    "/api/email/internal/test-send",
+    { onRequest: [(fastify as any).authenticate] },
+    async (request: FastifyRequest, reply: FastifyReply) => {
+      const schema = z.object({
+        userId: z.string().uuid(),
+        day: z.number().int().refine((d) => [3, 5, 7].includes(d), {
+          message: "day must be 3, 5, or 7",
+        }),
+        toOverride: z.string().email().optional(),
+      });
+
+      if ((request.user as any).role !== "admin") {
+        reply.status(403).send({ error: "Admin role required" });
+        return;
+      }
+
+      const parsed = schema.safeParse(request.body);
+      if (!parsed.success) {
+        reply.status(400).send({ error: "Invalid payload", details: parsed.error.issues });
+        return;
+      }
+
+      await dispatchService.sendTestEmail({
+        userId: parsed.data.userId,
+        day: parsed.data.day,
+        toOverride: parsed.data.toOverride,
+      });
+
+      reply.status(200).send({ sent: true, day: parsed.data.day });
     }
   );
 }

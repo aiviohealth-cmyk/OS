@@ -4,6 +4,7 @@ import cors from "@fastify/cors";
 import helmet from "@fastify/helmet";
 import jwt from "@fastify/jwt";
 import rateLimit from "@fastify/rate-limit";
+import cron from "node-cron";
 import { registerAuthModule } from "./modules/auth/index.js";
 import { registerStammdatenModule } from "./modules/stammdaten/index.js";
 import { registerEventsRoutes } from "./modules/events/index.js";
@@ -17,6 +18,21 @@ import { registerKvModule } from "./modules/kv/index.js";
 import { registerDienstplanungModule } from "./modules/dienstplanung/index.js";
 import { registerStripeModule } from "./modules/stripe/index.js";
 import { requireActiveBilling } from "./middleware/requireActiveBilling.js";
+import { registerSessionsModule } from "./modules/sessions/index.js";
+import { registerZusatzleistungenModule } from "./modules/zusatzleistungen/index.js";
+import { registerTiModule } from "./modules/ti/index.js";
+import { registerLeistungsplanungModule } from "./modules/leistungsplanung/index.js";
+import { registerOnboardingModule } from "./modules/onboarding/index.js";
+import { registerSelfServiceModule } from "./modules/self-service/index.js";
+import { registerUsersModule } from "./modules/users/index.js";
+import { registerImportModule } from "./modules/import/index.js";
+import { registerTenantGroupsModule } from "./modules/tenant-groups/index.js";
+import { registerReportsModule } from "./modules/reports/index.js";
+import { EmailDispatchService } from "./modules/email/services/email-dispatch.service.js";
+import { db } from "@aivio/db";
+import { tenants, eq } from "@aivio/db";
+
+const emailDispatchService = new EmailDispatchService();
 
 const isDev = process.env["NODE_ENV"] === "development";
 
@@ -80,6 +96,14 @@ await runMigrations(dbUrl);
     BEFORE INSERT ON users
     FOR EACH ROW EXECUTE FUNCTION assign_employee_number()
   `);
+  // 0016_dsgvo_consent was missing from journal; guard ensures it applies even if Drizzle skips it
+  await patchDb.execute(
+    sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS consent_given_at timestamptz`
+  );
+  // Retry cap column added post-initial migration; idempotent guard
+  await patchDb.execute(
+    sql`ALTER TABLE email_sequence_logs ADD COLUMN IF NOT EXISTS retry_count INTEGER NOT NULL DEFAULT 0`
+  );
 }
 
 const app = Fastify({
@@ -125,6 +149,22 @@ app.get("/health", async () => {
   return { status: "ok", version: process.env["npm_package_version"] ?? "0.0.1" };
 });
 
+// Email sequence dispatch: runs every minute to find and send due scheduled emails.
+cron.schedule(
+  "* * * * *",
+  async () => {
+    try {
+      const result = await emailDispatchService.dispatchDueEmails();
+      if (result.sent > 0 || result.failed > 0) {
+        app.log.info({ sent: result.sent, failed: result.failed, skipped: result.skipped }, "Email dispatch tick");
+      }
+    } catch (err) {
+      app.log.error({ err }, "Email dispatch cron failed");
+    }
+  },
+  { timezone: "UTC" }
+);
+
 // Register modules
 await registerAuthModule(app);
 await registerStammdatenModule(app);
@@ -134,10 +174,20 @@ await registerDashboardRoutes(app);
 await registerDocumentationRoutes(app);
 await registerVoiceRoutes(app);
 await registerToursModule(app);
-await registerEmailModule(app);
+await registerEmailModule(app, emailDispatchService);
 await registerKvModule(app);
 await registerDienstplanungModule(app);
 await registerStripeModule(app);
+await registerSessionsModule(app);
+await registerZusatzleistungenModule(app);
+await registerTiModule(app);
+await registerLeistungsplanungModule(app);
+await registerOnboardingModule(app);
+await registerSelfServiceModule(app);
+await registerUsersModule(app);
+await registerImportModule(app);
+await registerTenantGroupsModule(app);
+await registerReportsModule(app);
 
 // Start server
 const PORT = Number(process.env["PORT"] ?? 3001);

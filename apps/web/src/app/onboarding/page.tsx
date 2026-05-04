@@ -1,10 +1,10 @@
-import type { Metadata } from 'next'
-import { Suspense } from 'react'
-import OnboardingWizard from './OnboardingWizard'
+import type { Metadata } from "next";
+import { Suspense } from "react";
+import OnboardingWizard from "./OnboardingWizard";
 
 export const metadata: Metadata = {
-  title: 'Willkommen – Aivio Health',
-}
+  title: "Willkommen – Aivio Health",
+};
 
 export default function OnboardingPage() {
   return (
@@ -13,5 +13,5 @@ export default function OnboardingPage() {
         <OnboardingWizard />
       </Suspense>
     </main>
-  )
+  );
 }

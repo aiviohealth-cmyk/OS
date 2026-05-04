@@ -200,4 +200,88 @@ export async function estimatesRoutes(fastify: FastifyInstance) {
       return reply.send(buffer);
     }
   );
+
+  // POST /v1/kv/estimates/:id/email — KVA als PDF an Kostenträger senden
+  fastify.post(
+    "/v1/kv/estimates/:id/email",
+    { onRequest: [fastify.authenticate] },
+    async (request, reply) => {
+      const tenantId = request.user?.tenantId;
+      if (!tenantId) return reply.status(401).send({ error: "Unauthorized" });
+
+      const { id } = request.params as { id: string };
+      const estimateSvc = new EstimatesService(tenantId);
+      const estimate = await estimateSvc.getWithItems(id);
+      if (!estimate) return reply.status(404).send({ error: "Not found" });
+
+      if (estimate.status !== "draft" && estimate.status !== "sent") {
+        return reply.status(409).send({
+          error: "KVA kann nur im Status 'draft' oder 'sent' per E-Mail versandt werden",
+        });
+      }
+
+      const resendKey = process.env["RESEND_API_KEY"];
+      if (!resendKey) {
+        return reply.status(503).send({
+          error: "E-Mail-Versand nicht konfiguriert (RESEND_API_KEY fehlt)",
+        });
+      }
+
+      const pdfSvc = new PdfGeneratorService(tenantId);
+      const pdfBuffer = await pdfSvc.generateEstimatePdf(estimate);
+
+      // Resolve Kostenträger email from patient record
+      const { db } = await import("@aivio/db");
+      const { patients, kostentraeger } = await import("@aivio/db");
+      const { eq, and } = await import("@aivio/db");
+
+      const [row] = await db
+        .select({ ktContact: kostentraeger.contact, ktName: kostentraeger.name })
+        .from(patients)
+        .innerJoin(kostentraeger, eq(patients.kostentraegerId, kostentraeger.id))
+        .where(and(eq(patients.id, estimate.patientId), eq(patients.tenantId, tenantId)));
+
+      const recipientEmail = (row?.ktContact as any)?.email as string | undefined;
+      if (!recipientEmail) {
+        return reply.status(422).send({
+          error: "Kein E-Mail-Adresse für den Kostenträger hinterlegt",
+        });
+      }
+
+      const emailPayload = {
+        from: "KV-Versand <kv@aivio.health>",
+        to: [recipientEmail],
+        subject: `Kostenvoranschlag ${estimate.estimateNumber}`,
+        html: `<p>Sehr geehrte Damen und Herren,</p><p>anbei erhalten Sie den Kostenvoranschlag <strong>${estimate.estimateNumber}</strong> (gültig ${estimate.validFrom} – ${estimate.validTo}).</p><p>Mit freundlichen Grüßen</p>`,
+        attachments: [
+          {
+            filename: `KV-${estimate.estimateNumber}.pdf`,
+            content: pdfBuffer.toString("base64"),
+          },
+        ],
+      };
+
+      const emailRes = await fetch("https://api.resend.com/emails", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${resendKey}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(emailPayload),
+      });
+
+      if (!emailRes.ok) {
+        const errText = await emailRes.text();
+        return reply.status(502).send({ error: `E-Mail-Versand fehlgeschlagen: ${errText}` });
+      }
+
+      await estimateSvc.transition(id, "sent");
+
+      return reply.send({
+        success: true,
+        recipient: recipientEmail,
+        estimateNumber: estimate.estimateNumber,
+      });
+    }
+  );
 }

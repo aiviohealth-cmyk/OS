@@ -1,18 +1,18 @@
-'use client'
+"use client";
 
-import React from 'react'
-import { useDroppable } from '@dnd-kit/core'
-import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable'
-import { VisitDragCard } from './VisitDragCard'
-import type { UnplannedVisit, PlanningTour } from '@/lib/api/planning'
+import type React from "react";
+import { useDroppable } from "@dnd-kit/core";
+import { SortableContext, verticalListSortingStrategy } from "@dnd-kit/sortable";
+import { VisitDragCard } from "./VisitDragCard";
+import type { UnplannedVisit, PlanningTour } from "@/lib/api/planning";
 
-const UNPLANNED_CONTAINER_ID = 'unplanned'
+const UNPLANNED_CONTAINER_ID = "unplanned";
 
 interface UnplannedPanelProps {
-  visits: UnplannedVisit[]
-  tours: PlanningTour[]
-  onAssignToTour: (visitId: string, tourId: string) => void
-  isLoading: boolean
+  visits: UnplannedVisit[];
+  tours: PlanningTour[];
+  onAssignToTour: (visitId: string, tourId: string) => void;
+  isLoading: boolean;
 }
 
 export const UnplannedPanel: React.FC<UnplannedPanelProps> = ({
@@ -21,9 +21,9 @@ export const UnplannedPanel: React.FC<UnplannedPanelProps> = ({
   onAssignToTour,
   isLoading,
 }) => {
-  const { setNodeRef, isOver } = useDroppable({ id: UNPLANNED_CONTAINER_ID })
-  const visitIds = visits.map((v) => v.id)
-  const tourOptions = tours.map((t) => ({ id: t.id, nurseName: t.nurseName }))
+  const { setNodeRef, isOver } = useDroppable({ id: UNPLANNED_CONTAINER_ID });
+  const visitIds = visits.map((v) => v.id);
+  const tourOptions = tours.map((t) => ({ id: t.id, nurseName: t.nurseName }));
 
   return (
     <aside
@@ -43,9 +43,9 @@ export const UnplannedPanel: React.FC<UnplannedPanelProps> = ({
       <div
         ref={setNodeRef}
         className={`flex-1 p-3 space-y-3 overflow-y-auto transition-colors ${
-          isOver ? 'bg-primary-50 dark:bg-primary-900/20' : 'bg-slate-50 dark:bg-slate-800/50'
+          isOver ? "bg-primary-50 dark:bg-primary-900/20" : "bg-slate-50 dark:bg-slate-800/50"
         }`}
-        style={{ maxHeight: 'calc(100vh - 280px)', minHeight: 120 }}
+        style={{ maxHeight: "calc(100vh - 280px)", minHeight: 120 }}
       >
         {isLoading ? (
           <div className="space-y-3">
@@ -65,7 +65,7 @@ export const UnplannedPanel: React.FC<UnplannedPanelProps> = ({
             {visits.map((visit) => (
               <VisitDragCard
                 key={visit.id}
-                data={{ kind: 'unplanned', visit }}
+                data={{ kind: "unplanned", visit }}
                 onAssignToTour={(tourId) => onAssignToTour(visit.id, tourId)}
                 tourOptions={tourOptions}
               />
@@ -74,5 +74,5 @@ export const UnplannedPanel: React.FC<UnplannedPanelProps> = ({
         )}
       </div>
     </aside>
-  )
-}
+  );
+};

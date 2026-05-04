@@ -1,50 +1,55 @@
-'use client'
+"use client";
 
-import React, { useState } from 'react'
+import type React from "react";
+import { useState } from "react";
 
 interface NewTourDialogProps {
-  isOpen: boolean
-  onClose: () => void
-  onCreate: (nurseName: string, startTime: string) => Promise<void>
+  isOpen: boolean;
+  onClose: () => void;
+  onCreate: (nurseName: string, startTime: string) => Promise<void>;
 }
 
 export const NewTourDialog: React.FC<NewTourDialogProps> = ({ isOpen, onClose, onCreate }) => {
-  const [nurseName, setNurseName] = useState('')
-  const [startTime, setStartTime] = useState('08:00')
-  const [isSubmitting, setIsSubmitting] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+  const [nurseName, setNurseName] = useState("");
+  const [startTime, setStartTime] = useState("08:00");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
-    if (!nurseName.trim()) return
+    e.preventDefault();
+    if (!nurseName.trim()) return;
 
-    setIsSubmitting(true)
-    setError(null)
+    setIsSubmitting(true);
+    setError(null);
 
     try {
-      await onCreate(nurseName.trim(), startTime)
-      setNurseName('')
-      setStartTime('08:00')
-      onClose()
+      await onCreate(nurseName.trim(), startTime);
+      setNurseName("");
+      setStartTime("08:00");
+      onClose();
     } catch {
-      setError('Tour konnte nicht erstellt werden. Bitte erneut versuchen.')
+      setError("Tour konnte nicht erstellt werden. Bitte erneut versuchen.");
     } finally {
-      setIsSubmitting(false)
+      setIsSubmitting(false);
     }
-  }
+  };
 
-  if (!isOpen) return null
+  if (!isOpen) return null;
 
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+      // biome-ignore lint/a11y/useSemanticElements: overlay div for full-screen modal positioning
       role="dialog"
       aria-modal="true"
       aria-labelledby="new-tour-title"
     >
       <div className="w-full max-w-md rounded-xl bg-white dark:bg-slate-900 shadow-xl">
         <div className="border-b border-slate-200 dark:border-slate-700 px-6 py-4">
-          <h2 id="new-tour-title" className="text-lg font-semibold text-slate-900 dark:text-slate-50">
+          <h2
+            id="new-tour-title"
+            className="text-lg font-semibold text-slate-900 dark:text-slate-50"
+          >
             Neue Tour anlegen
           </h2>
         </div>
@@ -65,7 +70,6 @@ export const NewTourDialog: React.FC<NewTourDialogProps> = ({ isOpen, onClose, o
               onChange={(e) => setNurseName(e.target.value)}
               placeholder="z.B. Anna Schmidt"
               className="w-full rounded-md border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 px-3 py-2 text-sm text-slate-900 dark:text-slate-50 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-primary-500"
-              autoFocus
             />
           </div>
 
@@ -104,11 +108,11 @@ export const NewTourDialog: React.FC<NewTourDialogProps> = ({ isOpen, onClose, o
               disabled={!nurseName.trim() || isSubmitting}
               className="flex-1 rounded-md bg-primary-600 px-4 py-2 text-sm font-medium text-white hover:bg-primary-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
             >
-              {isSubmitting ? 'Erstellen…' : 'Tour erstellen'}
+              {isSubmitting ? "Erstellen…" : "Tour erstellen"}
             </button>
           </div>
         </form>
       </div>
     </div>
-  )
-}
+  );
+};
