@@ -1,7 +1,7 @@
 export const ROLES = {
-  GF: "Geschaeftsfuehrung",
-  PDL: "PDL",
-  PFLEGEKRAFT: "Pflegekraft",
+  GF: "admin",
+  PDL: "coordinator",
+  PFLEGEKRAFT: "caregiver",
 } as const;
 
 export type UserRole = (typeof ROLES)[keyof typeof ROLES];
