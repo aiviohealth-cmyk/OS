@@ -5,6 +5,7 @@ import { visits, tours, staff } from "@aivio/db";
 import { eq, and, asc, sql, isNull } from "@aivio/db";
 import { checkEventsService } from "../services/check-events.js";
 import { broadcast } from "../services/sse-broker.js";
+import { autoAssignService } from "../services/auto-assign.js";
 
 const checkEventSchema = z.object({
   clientTimestamp: z.string().datetime().optional(),
@@ -307,6 +308,43 @@ export async function visitsRoutes(fastify: any) {
         return reply.status(201).send(event);
       } catch (error) {
         return reply.status(400).send({ error: String(error) });
+      }
+    }
+  );
+
+  // GET /v1/visits/:id/recommendation — KI-Einsatz-Empfehlung beim Aufheben
+  fastify.get(
+    "/v1/visits/:id/recommendation",
+    {
+      onRequest: [fastify.authenticate],
+      schema: {
+        description:
+          "KI-Einsatz-Empfehlung: returns top-3 tour slot recommendations for an unassigned " +
+          "visit, ranked by Deckungsbeitrag (revenue minus travel costs). " +
+          "Use after unassigning a visit (PATCH /v1/visits/:id with tourId=null).",
+        tags: ["Tours"],
+        params: {
+          type: "object",
+          properties: { id: { type: "string" } },
+          required: ["id"],
+        },
+      },
+    },
+    async (request: any, reply: any) => {
+      const tenantId = (request.user as any)?.tenantId;
+      if (!tenantId) return reply.status(401).send({ error: "Unauthorized" });
+
+      try {
+        const recommendations = await autoAssignService.getVisitRecommendation(
+          tenantId,
+          request.params.id
+        );
+        return reply.send({ recommendations });
+      } catch (err) {
+        if ((err as Error).message.includes("not found")) {
+          return reply.status(404).send({ error: "Visit not found" });
+        }
+        return reply.status(400).send({ error: String(err) });
       }
     }
   );
