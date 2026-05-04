@@ -131,8 +131,15 @@ jobs:
             kubectl rollout restart deployment/aivio-api -n aivio-staging
             kubectl rollout restart deployment/aivio-web -n aivio-staging
 
-            # Wait for rollout
-            kubectl rollout status deployment/aivio-api -n aivio-staging --timeout=5m
+            # Wait for rollout — 8m to give pods time on cold start
+            kubectl rollout status deployment/aivio-api -n aivio-staging --timeout=8m || {
+              echo "=== aivio-api pod describe ==="
+              kubectl describe pod -n aivio-staging -l app=aivio-api --tail=30 || true
+              echo "=== aivio-api pod logs ==="
+              kubectl logs -n aivio-staging -l app=aivio-api --tail=80 --previous 2>/dev/null || \
+              kubectl logs -n aivio-staging -l app=aivio-api --tail=80 || true
+              exit 1
+            }
             kubectl rollout status deployment/aivio-web -n aivio-staging --timeout=5m
 
             # Run DB migrations — fail the deploy if migrations fail
