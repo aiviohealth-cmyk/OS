@@ -5,9 +5,10 @@ import type {
   PlanningVisit,
   UnplannedVisit,
   QualificationStatus,
+  TourRecommendation,
 } from "@/lib/api/planning";
 
-export type { PlanningTour, PlanningVisit, UnplannedVisit, QualificationStatus };
+export type { PlanningTour, PlanningVisit, UnplannedVisit, QualificationStatus, TourRecommendation };
 
 const FIXTURES_TOURS: PlanningTour[] = [
   {
@@ -99,6 +100,8 @@ export function usePlanningBoard(date: string) {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<Error | null>(null);
   const [activeVisitId, setActiveVisitId] = useState<string | null>(null);
+  const [recommendations, setRecommendations] = useState<TourRecommendation[]>([]);
+  const [isLoadingRecommendations, setIsLoadingRecommendations] = useState(false);
   const sseRef = useRef<EventSource | null>(null);
   const visitQualificationsRef = useRef<Map<string, string[]>>(new Map());
 
@@ -363,6 +366,25 @@ export function usePlanningBoard(date: string) {
     [date]
   );
 
+  const onDragStart = useCallback(async (visitId: string) => {
+    setActiveVisitId(visitId);
+    setIsLoadingRecommendations(true);
+    try {
+      const recs = await planningAPI.getTourRecommendations(visitId);
+      setRecommendations(recs);
+    } catch {
+      setRecommendations([]);
+    } finally {
+      setIsLoadingRecommendations(false);
+    }
+  }, []);
+
+  const onDragEnd = useCallback(() => {
+    setActiveVisitId(null);
+    setRecommendations([]);
+    setIsLoadingRecommendations(false);
+  }, []);
+
   return {
     tours,
     unplannedVisits,
@@ -372,6 +394,10 @@ export function usePlanningBoard(date: string) {
     error,
     activeVisitId,
     setActiveVisitId,
+    recommendations,
+    isLoadingRecommendations,
+    onDragStart,
+    onDragEnd,
     assignVisit,
     unassignVisit,
     moveVisit,

@@ -16,11 +16,16 @@ import {
 } from "@dnd-kit/core";
 import { sortableKeyboardCoordinates, arrayMove } from "@dnd-kit/sortable";
 import { usePlanningBoard } from "@/hooks/usePlanningBoard";
+import { usePlanningVersions } from "@/hooks/usePlanningVersions";
 import { UnplannedPanel } from "./UnplannedPanel";
 import { TourColumn } from "./TourColumn";
 import { VisitDragCard } from "./VisitDragCard";
 import { NewTourDialog } from "./NewTourDialog";
 import { QualificationBadge } from "./QualificationBadge";
+import { VersionSelectorBar } from "./VersionSelectorBar";
+import { DraftBanner } from "./DraftBanner";
+import { PublishDraftButton } from "./PublishDraftButton";
+import { CompareView } from "./CompareView";
 import type { PlanningTour, UnplannedVisit, QualificationStatus } from "@/lib/api/planning";
 
 const UNPLANNED_ID = "unplanned";
@@ -41,6 +46,7 @@ export function PlanningBoard() {
   const today = new Date().toISOString().split("T")[0]!;
   const [selectedDate, setSelectedDate] = useState(today);
   const [showNewTour, setShowNewTour] = useState(false);
+  const [showCompare, setShowCompare] = useState(false);
   const [warningDialog, setWarningDialog] = useState<WarningDialog | null>(null);
   const warningDialogRef = useRef<HTMLDialogElement>(null);
 
@@ -55,17 +61,37 @@ export function PlanningBoard() {
   }, [warningDialog]);
 
   const {
+    snapshots,
+    selectedId: selectedSnapshotId,
+    setSelectedId: setSelectedSnapshotId,
+    selectedSnapshot,
+    isLoading: versionsLoading,
+    refresh: refreshSnapshots,
+  } = usePlanningVersions(selectedDate);
+
+  const {
     tours,
     unplannedVisits,
     isLoading,
     activeVisitId,
-    setActiveVisitId,
+    recommendations,
+    isLoadingRecommendations,
+    onDragStart: boardDragStart,
+    onDragEnd: boardDragEnd,
     assignVisit,
     unassignVisit,
     moveVisit,
     reorderVisits,
     createTour,
   } = usePlanningBoard(selectedDate);
+
+  const isDraft = selectedSnapshot?.status === "draft" || (!selectedSnapshot && true);
+  const publishedSnapshot =
+    [...snapshots].reverse().find((s) => s.status === "published") ?? null;
+
+  const handlePublished = useCallback(() => {
+    refreshSnapshots();
+  }, [refreshSnapshots]);
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 8 } }),
@@ -99,9 +125,9 @@ export function PlanningBoard() {
 
   const handleDragStart = useCallback(
     (event: DragStartEvent) => {
-      setActiveVisitId(String(event.active.id));
+      boardDragStart(String(event.active.id));
     },
-    [setActiveVisitId]
+    [boardDragStart]
   );
 
   const handleDragOver = useCallback((_event: DragOverEvent) => {
@@ -110,7 +136,7 @@ export function PlanningBoard() {
 
   const handleDragEnd = useCallback(
     async (event: DragEndEvent) => {
-      setActiveVisitId(null);
+      boardDragEnd();
       const { active, over } = event;
       if (!over) return;
 
@@ -179,7 +205,7 @@ export function PlanningBoard() {
         }
       }
     },
-    [findContainerId, tours, assignVisit, unassignVisit, moveVisit, reorderVisits, setActiveVisitId]
+    [findContainerId, tours, assignVisit, unassignVisit, moveVisit, reorderVisits, boardDragEnd]
   );
 
   const activeDragData = activeVisitId ? getActiveDragData(activeVisitId) : null;
@@ -211,6 +237,35 @@ export function PlanningBoard() {
               className="rounded-md border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 px-3 py-1.5 text-sm text-slate-900 dark:text-slate-50 focus:outline-none focus:ring-2 focus:ring-primary-500"
               aria-label="Planungsdatum wählen"
             />
+            {isDraft && publishedSnapshot && (
+              <button
+                type="button"
+                onClick={() => setShowCompare(true)}
+                className="hidden sm:flex items-center gap-1.5 rounded-md border border-slate-300 dark:border-slate-600 px-3 py-1.5 text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
+                aria-label="Entwurf mit letzter Freigabe vergleichen"
+              >
+                <svg
+                  aria-hidden="true"
+                  className="h-4 w-4 shrink-0"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  strokeWidth={2}
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2z"
+                  />
+                </svg>
+                Vergleichen
+              </button>
+            )}
+            <PublishDraftButton
+              snapshot={selectedSnapshot}
+              publishedSnapshot={publishedSnapshot}
+              onPublished={handlePublished}
+            />
             <button
               type="button"
               onClick={() => setShowNewTour(true)}
@@ -223,6 +278,31 @@ export function PlanningBoard() {
           </div>
         </div>
       </header>
+
+      {/* Version selector */}
+      <VersionSelectorBar
+        snapshots={snapshots}
+        selectedId={selectedSnapshotId}
+        onSelect={setSelectedSnapshotId}
+        isLoading={versionsLoading}
+      />
+
+      {/* Draft mode banner */}
+      {isDraft && (
+        <DraftBanner
+          endActions={
+            publishedSnapshot ? (
+              <button
+                type="button"
+                onClick={() => setShowCompare(true)}
+                className="shrink-0 text-xs font-medium text-amber-700 underline-offset-2 hover:underline dark:text-amber-300 sm:hidden"
+              >
+                Vergleichen
+              </button>
+            ) : undefined
+          }
+        />
+      )}
 
       {/* Board */}
       <DndContext
@@ -282,7 +362,12 @@ export function PlanningBoard() {
             />
 
             {tours.map((tour) => (
-              <TourColumn key={tour.id} tour={tour} />
+              <TourColumn
+                key={tour.id}
+                tour={tour}
+                recommendation={recommendations.find((r) => r.tourId === tour.id)}
+                isLoadingRecommendation={isLoadingRecommendations}
+              />
             ))}
 
             {/* Add tour placeholder */}
@@ -326,6 +411,16 @@ export function PlanningBoard() {
         onClose={() => setShowNewTour(false)}
         onCreate={createTour}
       />
+
+      {/* Snapshot compare view */}
+      {showCompare && selectedSnapshot?.status === "draft" && publishedSnapshot && (
+        <CompareView
+          draftSnapshot={selectedSnapshot}
+          publishedSnapshot={publishedSnapshot}
+          isOpen={showCompare}
+          onClose={() => setShowCompare(false)}
+        />
+      )}
 
       {/* Qualification warning dialog — native <dialog> provides focus-trap + ESC */}
       <dialog

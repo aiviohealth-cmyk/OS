@@ -6,30 +6,61 @@ import { SortableContext, verticalListSortingStrategy } from "@dnd-kit/sortable"
 import { VisitDragCard } from "./VisitDragCard";
 import { TourMetrics } from "./TourMetrics";
 import type { PlanningTour } from "@/lib/api/planning";
+import type { TourRecommendation } from "@/lib/api/planning";
 
 interface TourColumnProps {
   tour: PlanningTour;
+  recommendation?: TourRecommendation;
+  isLoadingRecommendation?: boolean;
 }
 
-const statusLabel = {
+const statusLabel: Record<PlanningTour["status"], string> = {
   draft: "Entwurf",
-  scheduled: "Geplant",
+  scheduled: "Freigegeben",
   in_progress: "Aktiv",
   completed: "Abgeschlossen",
 };
 
-export const TourColumn: React.FC<TourColumnProps> = ({ tour }) => {
+const statusBadgeClass: Record<PlanningTour["status"], string> = {
+  draft: "bg-amber-400/30 text-amber-100 ring-1 ring-amber-400/60",
+  scheduled: "bg-emerald-500/30 text-emerald-100 ring-1 ring-emerald-400/60",
+  in_progress: "bg-primary-500/60 text-white",
+  completed: "bg-slate-500/30 text-slate-200",
+};
+
+export const TourColumn: React.FC<TourColumnProps> = ({
+  tour,
+  recommendation,
+  isLoadingRecommendation = false,
+}) => {
   const { setNodeRef, isOver } = useDroppable({ id: tour.id });
   const visitIds = tour.visits.map((v) => v.id);
 
   const warningCount = tour.visits.filter((v) => v.qualificationStatus.status === "warning").length;
   const blockedCount = tour.visits.filter((v) => v.qualificationStatus.status === "blocked").length;
 
+  const isRecommended = recommendation?.recommended === true;
+  const hasRecommendation = !!recommendation;
+
+  // Subtle tint intensity for non-top recommendations (score 0-100 → opacity 0.05–0.25)
+  const tintOpacity = hasRecommendation && !isRecommended
+    ? 0.05 + (recommendation.score / 100) * 0.2
+    : 0;
+
+  let articleClass =
+    "flex flex-col rounded-xl border bg-white dark:bg-slate-900 shadow-sm min-w-[280px] w-72 shrink-0 transition-all duration-200 relative";
+
+  if (isRecommended) {
+    articleClass +=
+      " border-amber-400 dark:border-amber-400 ring-2 ring-amber-400/70 shadow-md shadow-amber-200/60 dark:shadow-amber-900/40 scale-[1.01] z-10";
+  } else if (hasRecommendation) {
+    articleClass += " border-orange-300 dark:border-orange-500/50";
+  } else {
+    articleClass += " border-slate-200 dark:border-slate-700";
+  }
+
   return (
-    <article
-      className="flex flex-col rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-sm min-w-[280px] w-72 shrink-0"
-      aria-label={`Tour ${tour.nurseName}`}
-    >
+    <article className={articleClass} aria-label={`Tour ${tour.nurseName}`}>
       {/* Header */}
       <header className="rounded-t-xl bg-primary-600 dark:bg-primary-800 px-4 py-3 text-white">
         <div className="flex items-center justify-between gap-2">
@@ -39,9 +70,35 @@ export const TourColumn: React.FC<TourColumnProps> = ({ tour }) => {
               Start {tour.startTime} · {tour.visits.length} Einsätze
             </p>
           </div>
-          <span className="shrink-0 rounded bg-primary-500/60 px-2 py-0.5 text-xs font-medium">
-            {statusLabel[tour.status]}
-          </span>
+          <div className="flex items-center gap-1.5 shrink-0">
+            {tour.shiftSyncStatus === "conflict" && (
+              <span
+                aria-label="Dienstplan-Konflikt"
+                title="Dienstplan-Konflikt"
+                className="text-orange-400"
+              >
+                <svg
+                  aria-hidden="true"
+                  className="h-4 w-4"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  strokeWidth={2}
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    d="M12 9v3m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"
+                  />
+                </svg>
+              </span>
+            )}
+            <span
+              className={`rounded px-2 py-0.5 text-xs font-medium ${statusBadgeClass[tour.status]}`}
+            >
+              {statusLabel[tour.status]}
+            </span>
+          </div>
         </div>
 
         {(warningCount > 0 || blockedCount > 0) && (
@@ -58,7 +115,61 @@ export const TourColumn: React.FC<TourColumnProps> = ({ tour }) => {
             )}
           </div>
         )}
+
+        {/* AI recommendation badge or skeleton */}
+        {isLoadingRecommendation && (
+          <div className="mt-2">
+            <div className="h-6 w-32 animate-pulse rounded bg-white/20" aria-hidden="true" />
+          </div>
+        )}
+
+        {!isLoadingRecommendation && hasRecommendation && (
+          <div className="mt-2 relative group">
+            <button
+              type="button"
+              className={`inline-flex items-center gap-1 rounded px-2 py-0.5 text-xs font-semibold cursor-default select-none
+                ${isRecommended
+                  ? "bg-amber-400/90 text-amber-900 ring-1 ring-amber-300"
+                  : "bg-white/10 text-white/80 ring-1 ring-white/20"
+                }`}
+              aria-label={`KI-Empfehlung: ${recommendation.score}%`}
+            >
+              {isRecommended ? "⭐" : "·"} {isRecommended ? "Empfohlen" : "Möglich"}{" "}
+              <span className="opacity-80">{recommendation.score}%</span>
+            </button>
+
+            {/* Begründungs-Tooltip */}
+            {recommendation.reasons.length > 0 && (
+              <div
+                role="tooltip"
+                className="pointer-events-none absolute left-0 top-full mt-1.5 z-50 w-64 rounded-lg bg-slate-900 dark:bg-slate-800 px-3 py-2.5 text-xs text-white shadow-xl
+                  opacity-0 group-hover:opacity-100 transition-opacity duration-150"
+              >
+                <p className="font-semibold mb-1.5">
+                  {isRecommended ? "⭐ Empfohlen" : "· Möglich"} ({recommendation.score}%)
+                </p>
+                <ul className="space-y-1">
+                  {recommendation.reasons.map((r) => (
+                    <li key={r.text} className="flex items-start gap-1.5">
+                      <span className="shrink-0 w-3 text-center">{r.icon}</span>
+                      <span className="text-slate-300">{r.text}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </div>
+        )}
       </header>
+
+      {/* Subtle score tint overlay for non-top recommendations */}
+      {hasRecommendation && !isRecommended && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 rounded-xl"
+          style={{ backgroundColor: `rgba(249, 115, 22, ${tintOpacity})` }}
+        />
+      )}
 
       {/* Visit list drop zone */}
       <div
