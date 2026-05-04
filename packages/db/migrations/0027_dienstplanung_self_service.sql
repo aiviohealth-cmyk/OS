@@ -30,9 +30,11 @@ CREATE INDEX IF NOT EXISTS idx_employee_documents_tenant_staff
 -- Row-level security: only same-tenant access
 ALTER TABLE employee_documents ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY IF NOT EXISTS employee_documents_tenant_isolation
-  ON employee_documents
-  USING (tenant_id = current_setting('app.tenant_id', true));
+DO $$ BEGIN
+  CREATE POLICY employee_documents_tenant_isolation
+    ON employee_documents
+    USING (tenant_id = current_setting('app.tenant_id', true));
+EXCEPTION WHEN duplicate_object THEN NULL; END $$;
 
 -- private_appointments: staff-private calendar entries (blocked to admin)
 CREATE TABLE IF NOT EXISTS private_appointments (
@@ -56,9 +58,11 @@ CREATE INDEX IF NOT EXISTS idx_private_appointments_date
 
 ALTER TABLE private_appointments ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY IF NOT EXISTS private_appointments_tenant_isolation
-  ON private_appointments
-  USING (tenant_id = current_setting('app.tenant_id', true));
+DO $$ BEGIN
+  CREATE POLICY private_appointments_tenant_isolation
+    ON private_appointments
+    USING (tenant_id = current_setting('app.tenant_id', true));
+EXCEPTION WHEN duplicate_object THEN NULL; END $$;
 
 -- Add self_service_pin_hash to staff
 ALTER TABLE staff
