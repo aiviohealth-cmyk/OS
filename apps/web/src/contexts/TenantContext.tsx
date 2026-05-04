@@ -1,12 +1,12 @@
 "use client";
 
 import {
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useState,
-  type ReactNode,
+	createContext,
+	useCallback,
+	useContext,
+	useEffect,
+	useState,
+	type ReactNode,
 } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { getTenants, switchTenant, type Tenant } from "@/lib/api/tenants";
@@ -14,66 +14,69 @@ import { getTenants, switchTenant, type Tenant } from "@/lib/api/tenants";
 const ACTIVE_TENANT_KEY = "active-tenant-id";
 
 interface TenantContextValue {
-  tenants: Tenant[];
-  activeTenantId: string | null;
-  activeTenant: Tenant | null;
-  loading: boolean;
-  switchTo: (tenantId: string) => Promise<void>;
+	tenants: Tenant[];
+	activeTenantId: string | null;
+	activeTenant: Tenant | null;
+	loading: boolean;
+	switchTo: (tenantId: string) => Promise<void>;
 }
 
 const TenantContext = createContext<TenantContextValue | null>(null);
 
 export function TenantProvider({ children }: { children: ReactNode }) {
-  const queryClient = useQueryClient();
-  const [tenants, setTenants] = useState<Tenant[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [activeTenantId, setActiveTenantId] = useState<string | null>(() => {
-    if (typeof window === "undefined") return null;
-    return localStorage.getItem(ACTIVE_TENANT_KEY);
-  });
+	const queryClient = useQueryClient();
+	const [tenants, setTenants] = useState<Tenant[]>([]);
+	const [loading, setLoading] = useState(true);
+	const [activeTenantId, setActiveTenantId] = useState<string | null>(() => {
+		if (typeof window === "undefined") return null;
+		return localStorage.getItem(ACTIVE_TENANT_KEY);
+	});
 
-  useEffect(() => {
-    getTenants()
-      .then((data) => {
-        setTenants(data);
-        if (!activeTenantId && data.length > 0 && data[0]) {
-          const firstId = data[0].id;
-          setActiveTenantId(firstId);
-          localStorage.setItem(ACTIVE_TENANT_KEY, firstId);
-        }
-      })
-      .catch(() => {
-        // silently fall back to stored state on error
-      })
-      .finally(() => setLoading(false));
-  }, [activeTenantId]);
+	useEffect(() => {
+		getTenants()
+			.then((data) => {
+				setTenants(data);
+				if (!activeTenantId && data.length > 0 && data[0]) {
+					const firstId = data[0].id;
+					setActiveTenantId(firstId);
+					localStorage.setItem(ACTIVE_TENANT_KEY, firstId);
+				}
+			})
+			.catch(() => {
+				// silently fall back to stored state on error
+			})
+			.finally(() => setLoading(false));
+	}, [activeTenantId]);
 
-  const switchTo = useCallback(
-    async (tenantId: string) => {
-      if (tenantId === activeTenantId) return;
-      const result = await switchTenant(tenantId);
-      if (result.token) {
-        localStorage.setItem("auth-token", result.token);
-        document.cookie = `auth-token=${result.token}; path=/; SameSite=Lax; max-age=900`;
-      }
-      localStorage.setItem(ACTIVE_TENANT_KEY, tenantId);
-      setActiveTenantId(tenantId);
-      await queryClient.invalidateQueries();
-    },
-    [activeTenantId, queryClient]
-  );
+	const switchTo = useCallback(
+		async (tenantId: string) => {
+			if (tenantId === activeTenantId) return;
+			const result = await switchTenant(tenantId);
+			if (result.token) {
+				localStorage.setItem("auth-token", result.token);
+				document.cookie = `auth-token=${result.token}; path=/; SameSite=Lax; max-age=900`;
+			}
+			localStorage.setItem(ACTIVE_TENANT_KEY, tenantId);
+			setActiveTenantId(tenantId);
+			await queryClient.invalidateQueries();
+		},
+		[activeTenantId, queryClient],
+	);
 
-  const activeTenant = tenants.find((t: Tenant) => t.id === activeTenantId) ?? null;
+	const activeTenant =
+		tenants.find((t: Tenant) => t.id === activeTenantId) ?? null;
 
-  return (
-    <TenantContext.Provider value={{ tenants, activeTenantId, activeTenant, loading, switchTo }}>
-      {children}
-    </TenantContext.Provider>
-  );
+	return (
+		<TenantContext.Provider
+			value={{ tenants, activeTenantId, activeTenant, loading, switchTo }}
+		>
+			{children}
+		</TenantContext.Provider>
+	);
 }
 
 export function useTenant(): TenantContextValue {
-  const ctx = useContext(TenantContext);
-  if (!ctx) throw new Error("useTenant must be used inside TenantProvider");
-  return ctx;
+	const ctx = useContext(TenantContext);
+	if (!ctx) throw new Error("useTenant must be used inside TenantProvider");
+	return ctx;
 }

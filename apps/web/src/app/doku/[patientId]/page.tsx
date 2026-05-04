@@ -6,108 +6,119 @@ import { OfflineIndicator } from "@/components/offline-indicator";
 import { useState, useEffect } from "react";
 
 const TABS = [
-  { id: "vitals", label: "Vitals", href: (id: string) => `/doku/${id}/vitals` },
-  { id: "sis", label: "SIS", href: (id: string) => `/doku/${id}/sis` },
-  { id: "care-plan", label: "Maßnahmen", href: (id: string) => `/doku/${id}/care-plan` },
-  {
-    id: "expert",
-    label: "Expertenstandards",
-    href: (id: string) => `/doku/${id}/expert/DEKUBITUS`,
-  },
-  { id: "wounds", label: "Wunden", href: (id: string) => `/doku/${id}/wounds` },
-  { id: "visit-notes", label: "Visit Notes", href: (id: string) => `/doku/${id}/visit-notes/new` },
+	{ id: "vitals", label: "Vitals", href: (id: string) => `/doku/${id}/vitals` },
+	{ id: "sis", label: "SIS", href: (id: string) => `/doku/${id}/sis` },
+	{
+		id: "care-plan",
+		label: "Maßnahmen",
+		href: (id: string) => `/doku/${id}/care-plan`,
+	},
+	{
+		id: "expert",
+		label: "Expertenstandards",
+		href: (id: string) => `/doku/${id}/expert/DEKUBITUS`,
+	},
+	{ id: "wounds", label: "Wunden", href: (id: string) => `/doku/${id}/wounds` },
+	{
+		id: "visit-notes",
+		label: "Visit Notes",
+		href: (id: string) => `/doku/${id}/visit-notes/new`,
+	},
 ] as const;
 
 export default function PatientDokuPage() {
-  const params = useParams();
-  const pathname = usePathname();
-  const router = useRouter();
-  const patientId = params?.patientId as string;
-  const [isOnline, setIsOnline] = useState(true);
+	const params = useParams();
+	const pathname = usePathname();
+	const router = useRouter();
+	const patientId = params?.patientId as string;
+	const [isOnline, setIsOnline] = useState(true);
 
-  useEffect(() => {
-    setIsOnline(navigator.onLine);
-    const onOnline = () => setIsOnline(true);
-    const onOffline = () => setIsOnline(false);
-    window.addEventListener("online", onOnline);
-    window.addEventListener("offline", onOffline);
-    return () => {
-      window.removeEventListener("online", onOnline);
-      window.removeEventListener("offline", onOffline);
-    };
-  }, []);
+	useEffect(() => {
+		setIsOnline(navigator.onLine);
+		const onOnline = () => setIsOnline(true);
+		const onOffline = () => setIsOnline(false);
+		window.addEventListener("online", onOnline);
+		window.addEventListener("offline", onOffline);
+		return () => {
+			window.removeEventListener("online", onOnline);
+			window.removeEventListener("offline", onOffline);
+		};
+	}, []);
 
-  const activeTab = TABS.find((t) => pathname.includes(`/${t.id}`))?.id ?? "vitals";
+	const activeTab =
+		TABS.find((t) => pathname.includes(`/${t.id}`))?.id ?? "vitals";
 
-  return (
-    <div className="min-h-screen bg-gray-50">
-      <OfflineIndicator isOnline={isOnline} />
+	return (
+		<div className="min-h-screen bg-gray-50">
+			<OfflineIndicator isOnline={isOnline} />
 
-      <header className="bg-white border-b border-gray-200 sticky top-0 z-40">
-        <div className="max-w-4xl mx-auto px-4">
-          <div className="flex items-center justify-between py-4">
-            <button
-              type="button"
-              onClick={() => router.push("/doku")}
-              className="flex items-center gap-2 text-gray-600 hover:text-gray-900 text-sm font-medium"
-            >
-              <span>&#8592;</span> Übersicht
-            </button>
-            <h1 className="text-base font-semibold text-gray-900">Pflegedokumentation</h1>
-            <div className="w-20" />
-          </div>
+			<header className="bg-white border-b border-gray-200 sticky top-0 z-40">
+				<div className="max-w-4xl mx-auto px-4">
+					<div className="flex items-center justify-between py-4">
+						<button
+							type="button"
+							onClick={() => router.push("/doku")}
+							className="flex items-center gap-2 text-gray-600 hover:text-gray-900 text-sm font-medium"
+						>
+							<span>&#8592;</span> Übersicht
+						</button>
+						<h1 className="text-base font-semibold text-gray-900">
+							Pflegedokumentation
+						</h1>
+						<div className="w-20" />
+					</div>
 
-          <nav
-            className="flex overflow-x-auto -mx-4 px-4 gap-1 pb-0"
-            aria-label="Dokumentations-Navigation"
-          >
-            {TABS.map((tab) => (
-              <Link
-                key={tab.id}
-                href={tab.href(patientId)}
-                className={[
-                  "flex-shrink-0 px-4 py-3 text-sm font-medium border-b-2 transition-colors whitespace-nowrap",
-                  activeTab === tab.id
-                    ? "border-blue-600 text-blue-600"
-                    : "border-transparent text-gray-500 hover:text-gray-900 hover:border-gray-300",
-                ].join(" ")}
-              >
-                {tab.label}
-              </Link>
-            ))}
-          </nav>
-        </div>
-      </header>
+					<nav
+						className="flex overflow-x-auto -mx-4 px-4 gap-1 pb-0"
+						aria-label="Dokumentations-Navigation"
+					>
+						{TABS.map((tab) => (
+							<Link
+								key={tab.id}
+								href={tab.href(patientId)}
+								className={[
+									"flex-shrink-0 px-4 py-3 text-sm font-medium border-b-2 transition-colors whitespace-nowrap",
+									activeTab === tab.id
+										? "border-blue-600 text-blue-600"
+										: "border-transparent text-gray-500 hover:text-gray-900 hover:border-gray-300",
+								].join(" ")}
+							>
+								{tab.label}
+							</Link>
+						))}
+					</nav>
+				</div>
+			</header>
 
-      <main className="max-w-4xl mx-auto px-4 py-6">
-        <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-          {TABS.map((tab) => (
-            <Link
-              key={tab.id}
-              href={tab.href(patientId)}
-              className="bg-white rounded-xl border border-gray-200 p-5 hover:border-blue-400 hover:shadow-md transition-all active:scale-95"
-            >
-              <div className="text-2xl mb-2">
-                {tab.id === "vitals" && "📊"}
-                {tab.id === "sis" && "📋"}
-                {tab.id === "care-plan" && "📝"}
-                {tab.id === "expert" && "🔬"}
-                {tab.id === "wounds" && "🩹"}
-                {tab.id === "visit-notes" && "📄"}
-              </div>
-              <h3 className="font-semibold text-gray-900">{tab.label}</h3>
-              <p className="text-xs text-gray-500 mt-1">
-                {tab.id === "vitals" && "Messwerte erfassen & Verlauf"}
-                {tab.id === "sis" && "6 Themenfelder Risikobewertung"}
-                {tab.id === "care-plan" && "Maßnahmenplan & Signatur"}
-                {tab.id === "expert" && "Braden, MNA, NRS, Sturz..."}
-                {tab.id === "wounds" && "Wundkarte & Verbandwechsel"}
-                {tab.id === "visit-notes" && "Schnelldokumentation"}
-              </p>
-            </Link>
-          ))}
-        </div>
-      </main>
-    </div>
-  );
+			<main className="max-w-4xl mx-auto px-4 py-6">
+				<div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+					{TABS.map((tab) => (
+						<Link
+							key={tab.id}
+							href={tab.href(patientId)}
+							className="bg-white rounded-xl border border-gray-200 p-5 hover:border-blue-400 hover:shadow-md transition-all active:scale-95"
+						>
+							<div className="text-2xl mb-2">
+								{tab.id === "vitals" && "📊"}
+								{tab.id === "sis" && "📋"}
+								{tab.id === "care-plan" && "📝"}
+								{tab.id === "expert" && "🔬"}
+								{tab.id === "wounds" && "🩹"}
+								{tab.id === "visit-notes" && "📄"}
+							</div>
+							<h3 className="font-semibold text-gray-900">{tab.label}</h3>
+							<p className="text-xs text-gray-500 mt-1">
+								{tab.id === "vitals" && "Messwerte erfassen & Verlauf"}
+								{tab.id === "sis" && "6 Themenfelder Risikobewertung"}
+								{tab.id === "care-plan" && "Maßnahmenplan & Signatur"}
+								{tab.id === "expert" && "Braden, MNA, NRS, Sturz..."}
+								{tab.id === "wounds" && "Wundkarte & Verbandwechsel"}
+								{tab.id === "visit-notes" && "Schnelldokumentation"}
+							</p>
+						</Link>
+					))}
+				</div>
+			</main>
+		</div>
+	);
 }

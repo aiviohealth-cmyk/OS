@@ -1,97 +1,105 @@
 import { apiClient } from "./client";
 
-export type SubscriptionStatus = "trial" | "active" | "past_due" | "canceled" | "suspended";
+export type SubscriptionStatus =
+	| "trial"
+	| "active"
+	| "past_due"
+	| "canceled"
+	| "suspended";
 export type PlanInterval = "monthly" | "annual";
 
 export interface SubscriptionPlan {
-  id: string;
-  name: string;
-  interval: PlanInterval;
-  amountCents: number;
-  currency: "EUR";
+	id: string;
+	name: string;
+	interval: PlanInterval;
+	amountCents: number;
+	currency: "EUR";
 }
 
 export interface Subscription {
-  id: string;
-  status: SubscriptionStatus;
-  plan: SubscriptionPlan | null;
-  trialDaysRemaining: number | null;
-  trialEndsAt: string | null;
-  currentPeriodEnd: string | null;
-  gracePeriodEndsAt: string | null;
-  cancelAtPeriodEnd: boolean;
+	id: string;
+	status: SubscriptionStatus;
+	plan: SubscriptionPlan | null;
+	trialDaysRemaining: number | null;
+	trialEndsAt: string | null;
+	currentPeriodEnd: string | null;
+	gracePeriodEndsAt: string | null;
+	cancelAtPeriodEnd: boolean;
 }
 
 export interface Invoice {
-  id: string;
-  date: string;
-  amountCents: number;
-  currency: "EUR";
-  status: "paid" | "open" | "void" | "uncollectible";
-  pdfUrl: string | null;
+	id: string;
+	date: string;
+	amountCents: number;
+	currency: "EUR";
+	status: "paid" | "open" | "void" | "uncollectible";
+	pdfUrl: string | null;
 }
 
 export interface PaymentMethod {
-  brand: string;
-  last4: string;
-  expMonth: number;
-  expYear: number;
+	brand: string;
+	last4: string;
+	expMonth: number;
+	expYear: number;
 }
 
 export interface BillingInfo {
-  subscription: Subscription;
-  invoices: Invoice[];
-  paymentMethod: PaymentMethod | null;
-  portalUrl: string | null;
+	subscription: Subscription;
+	invoices: Invoice[];
+	paymentMethod: PaymentMethod | null;
+	portalUrl: string | null;
 }
 
 export interface CreatePaymentIntentRequest {
-  planId: string;
+	planId: string;
 }
 
 export interface CreatePaymentIntentResponse {
-  clientSecret: string;
-  publishableKey: string;
+	clientSecret: string;
+	publishableKey: string;
 }
 
 export interface AvailablePlan {
-  id: string;
-  name: string;
-  interval: PlanInterval;
-  amountCents: number;
-  currency: "EUR";
-  annualSavingsPercent?: number;
+	id: string;
+	name: string;
+	interval: PlanInterval;
+	amountCents: number;
+	currency: "EUR";
+	annualSavingsPercent?: number;
 }
 
 class SubscriptionClient {
-  async getSubscription(): Promise<Subscription> {
-    return apiClient.get<Subscription>("/api/billing/subscription");
-  }
+	async getSubscription(): Promise<Subscription> {
+		return apiClient.get<Subscription>("/api/billing/subscription");
+	}
 
-  async getBillingInfo(): Promise<BillingInfo> {
-    return apiClient.get<BillingInfo>("/api/billing/info");
-  }
+	async getBillingInfo(): Promise<BillingInfo> {
+		return apiClient.get<BillingInfo>("/api/billing/info");
+	}
 
-  async getAvailablePlans(): Promise<AvailablePlan[]> {
-    return apiClient.get<AvailablePlan[]>("/api/billing/plans");
-  }
+	async getAvailablePlans(): Promise<AvailablePlan[]> {
+		return apiClient.get<AvailablePlan[]>("/api/billing/plans");
+	}
 
-  async createPaymentIntent(
-    data: CreatePaymentIntentRequest
-  ): Promise<CreatePaymentIntentResponse> {
-    return apiClient.post<CreatePaymentIntentResponse>("/api/billing/payment-intent", data);
-  }
+	async createPaymentIntent(
+		data: CreatePaymentIntentRequest,
+	): Promise<CreatePaymentIntentResponse> {
+		return apiClient.post<CreatePaymentIntentResponse>(
+			"/api/billing/payment-intent",
+			data,
+		);
+	}
 
-  async getPortalUrl(): Promise<{ url: string }> {
-    return apiClient.post<{ url: string }>("/api/billing/portal", {});
-  }
+	async getPortalUrl(): Promise<{ url: string }> {
+		return apiClient.post<{ url: string }>("/api/billing/portal", {});
+	}
 }
 
 export const subscriptionClient = new SubscriptionClient();
 
 export function formatEUR(amountCents: number): string {
-  return new Intl.NumberFormat("de-DE", {
-    style: "currency",
-    currency: "EUR",
-  }).format(amountCents / 100);
+	return new Intl.NumberFormat("de-DE", {
+		style: "currency",
+		currency: "EUR",
+	}).format(amountCents / 100);
 }

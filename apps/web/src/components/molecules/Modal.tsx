@@ -1,70 +1,72 @@
 import type React from "react";
 
 interface ModalProps {
-  isOpen: boolean;
-  onClose: () => void;
-  title: string;
-  children: React.ReactNode;
-  footer?: React.ReactNode;
-  closeOnBackdrop?: boolean;
+	isOpen: boolean;
+	onClose: () => void;
+	title: string;
+	children: React.ReactNode;
+	footer?: React.ReactNode;
+	closeOnBackdrop?: boolean;
 }
 
 export const Modal: React.FC<ModalProps> = ({
-  isOpen,
-  onClose,
-  title,
-  children,
-  footer,
-  closeOnBackdrop = true,
+	isOpen,
+	onClose,
+	title,
+	children,
+	footer,
+	closeOnBackdrop = true,
 }) => {
-  if (!isOpen) return null;
+	if (!isOpen) return null;
 
-  return (
-    <div className="fixed inset-0 z-50 overflow-y-auto">
-      {/* Backdrop */}
-      {/* biome-ignore lint/a11y/useKeyWithClickEvents: backdrop click-to-close; ESC handled by dialog focus management */}
-      <div
-        className="fixed inset-0 bg-black/50 transition-opacity"
-        onClick={closeOnBackdrop ? onClose : undefined}
-        role="presentation"
-      />
+	return (
+		<div className="fixed inset-0 z-50 overflow-y-auto">
+			{/* Backdrop */}
+			{/* biome-ignore lint/a11y/useKeyWithClickEvents: backdrop click-to-close; ESC handled by dialog focus management */}
+			<div
+				className="fixed inset-0 bg-black/50 transition-opacity"
+				onClick={closeOnBackdrop ? onClose : undefined}
+				role="presentation"
+			/>
 
-      {/* Modal */}
-      <div className="flex min-h-screen items-center justify-center p-4">
-        <dialog
-          open
-          className="relative w-full max-w-sm bg-white dark:bg-slate-800 rounded-lg shadow-lg m-0 p-0 border-0"
-          aria-labelledby="modal-title"
-        >
-          {/* Header */}
-          <div className="flex items-start justify-between border-b border-slate-200 dark:border-slate-700 p-4">
-            <h2
-              id="modal-title"
-              className="text-h3 font-semibold text-slate-900 dark:text-slate-50"
-            >
-              {title}
-            </h2>
-            <button
-              type="button"
-              onClick={onClose}
-              className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 transition-colors"
-              aria-label="Schließen"
-            >
-              ✕
-            </button>
-          </div>
+			{/* Modal */}
+			<div className="flex min-h-screen items-center justify-center p-4">
+				<dialog
+					open
+					className="relative w-full max-w-sm bg-white dark:bg-slate-800 rounded-lg shadow-lg m-0 p-0 border-0"
+					aria-labelledby="modal-title"
+				>
+					{/* Header */}
+					<div className="flex items-start justify-between border-b border-slate-200 dark:border-slate-700 p-4">
+						<h2
+							id="modal-title"
+							className="text-h3 font-semibold text-slate-900 dark:text-slate-50"
+						>
+							{title}
+						</h2>
+						<button
+							type="button"
+							onClick={onClose}
+							className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 transition-colors"
+							aria-label="Schließen"
+						>
+							✕
+						</button>
+					</div>
 
-          {/* Content */}
-          <div className="p-4">{children}</div>
+					{/* Content */}
+					<div className="p-4">{children}</div>
 
-          {/* Footer */}
-          {footer && (
-            <div className="border-t border-slate-200 dark:border-slate-700 p-4">{footer}</div>
-          )}
-        </dialog>
-      </div>
-    </div>
-  );
+					{/* Footer */}
+					{footer && (
+						<div className="border-t border-slate-200 dark:border-slate-700 p-4">
+							{footer}
+						</div>
+					)}
+				</dialog>
+			</div>
+		</div>
+	);
 };
 
 Modal.displayName = "Modal";
