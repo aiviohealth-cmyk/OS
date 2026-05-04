@@ -1,4 +1,14 @@
-import { pgTable, text, integer, date, timestamp, pgEnum, unique, varchar, jsonb } from "drizzle-orm/pg-core";
+import {
+  pgTable,
+  text,
+  integer,
+  date,
+  timestamp,
+  pgEnum,
+  unique,
+  varchar,
+  jsonb,
+} from "drizzle-orm/pg-core";
 import { tenants } from "./tenants.js";
 import { billingClaims } from "./billing_claims.js";
 import { tenantGroups } from "./tenant_groups.js";
@@ -19,8 +29,7 @@ export const invoices = pgTable(
     tenantId: text("tenant_id")
       .notNull()
       .references(() => tenants.id, { onDelete: "cascade" }),
-    claimId: text("claim_id")
-      .references(() => billingClaims.id, { onDelete: "restrict" }),
+    claimId: text("claim_id").references(() => billingClaims.id, { onDelete: "restrict" }),
     invoiceNumber: text("invoice_number").notNull(),
     invoiceDate: date("invoice_date").notNull(),
     dueDateDays: integer("due_date_days").notNull(),

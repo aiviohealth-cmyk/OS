@@ -25,10 +25,9 @@ export const leistungsplanungen = pgTable("leistungsplanungen", {
     onDelete: "set null",
   }),
   // Self-reference for versioning (new draft created from a released plan)
-  parentPlanungId: text("parent_planung_id").references(
-    (): AnyPgColumn => leistungsplanungen.id,
-    { onDelete: "set null" }
-  ),
+  parentPlanungId: text("parent_planung_id").references((): AnyPgColumn => leistungsplanungen.id, {
+    onDelete: "set null",
+  }),
   version: integer("version").notNull().default(1),
   status: leistungsplanungStatusEnum("status").notNull().default("entwurf"),
   validFrom: date("valid_from").notNull(),

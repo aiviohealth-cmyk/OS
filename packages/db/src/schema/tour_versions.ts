@@ -1,12 +1,4 @@
-import {
-  pgTable,
-  text,
-  timestamp,
-  integer,
-  jsonb,
-  boolean,
-  index,
-} from "drizzle-orm/pg-core";
+import { pgTable, text, timestamp, integer, jsonb, boolean, index } from "drizzle-orm/pg-core";
 import { tenants } from "./tenants.js";
 import { tours } from "./tours.js";
 
@@ -34,10 +26,7 @@ export const tourVersions = pgTable(
       .references(() => tours.id, { onDelete: "cascade" }),
     versionNumber: integer("version_number").notNull(),
     comment: text("comment"),
-    visitsSnapshot: jsonb("visits_snapshot")
-      .$type<VisitSnapshot[]>()
-      .notNull()
-      .default([]),
+    visitsSnapshot: jsonb("visits_snapshot").$type<VisitSnapshot[]>().notNull().default([]),
     isReleased: boolean("is_released").notNull().default(false),
     releasedAt: timestamp("released_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),

@@ -19,9 +19,7 @@ export const tenants = pgTable("tenants", {
   currentPeriodEnd: timestamp("current_period_end", { withTimezone: true }),
   gracePeriodEnd: timestamp("grace_period_end", { withTimezone: true }),
   groupId: text("group_id").references(() => tenantGroups.id, { onDelete: "set null" }),
-  billingInvoiceTarget: varchar("billing_invoice_target", { length: 10 })
-    .notNull()
-    .default("self"),
+  billingInvoiceTarget: varchar("billing_invoice_target", { length: 10 }).notNull().default("self"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });

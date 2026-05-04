@@ -14,8 +14,8 @@ export const privateAppointments = pgTable("private_appointments", {
     .notNull()
     .references(() => staff.id, { onDelete: "cascade" }),
   appointmentDate: varchar("appointment_date", { length: 10 }).notNull(), // YYYY-MM-DD
-  startTime: varchar("start_time", { length: 5 }),  // HH:MM
-  endTime: varchar("end_time", { length: 5 }),      // HH:MM
+  startTime: varchar("start_time", { length: 5 }), // HH:MM
+  endTime: varchar("end_time", { length: 5 }), // HH:MM
   allDay: boolean("all_day").notNull().default(false),
   title: text("title"),
   note: text("note"),

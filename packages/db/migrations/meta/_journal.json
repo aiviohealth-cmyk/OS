@@ -253,6 +253,13 @@
       "when": 1777712785033,
       "tag": "0040_invoices_nullable_claim_id",
       "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "7",
+      "when": 1777712785034,
+      "tag": "0021_tour_versioning_auto_assign",
+      "breakpoints": true
     }
   ]
 }
