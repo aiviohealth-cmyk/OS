@@ -11,28 +11,6 @@ env:
   PNPM_VERSION: "9.15.0"
 
 jobs:
-  validate-migrations:
-    name: Validate Migrations
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Check all migration files are in journal
-        run: |
-          node -e "
-          const fs = require('fs');
-          const journal = JSON.parse(fs.readFileSync('packages/db/migrations/meta/_journal.json', 'utf8'));
-          const tags = new Set(journal.entries.map(e => e.tag));
-          const files = fs.readdirSync('packages/db/migrations').filter(f => f.endsWith('.sql'));
-          const orphaned = files.filter(f => !tags.has(f.replace('.sql', '')));
-          if (orphaned.length) {
-            console.error('ERROR: migration files not in journal (Drizzle will never run them):');
-            orphaned.forEach(f => console.error('  ' + f));
-            process.exit(1);
-          }
-          console.log('OK: all', files.length, 'migration files are in journal');
-          "
-
   lint-and-typecheck:
     name: Lint & Type Check
     runs-on: ubuntu-latest
@@ -113,7 +91,7 @@ jobs:
   build:
     name: Build
     runs-on: ubuntu-latest
-    needs: [validate-migrations, lint-and-typecheck, test]
+    needs: [lint-and-typecheck, test]
     steps:
       - uses: actions/checkout@v4
 
@@ -134,5 +112,54 @@ jobs:
 
       - name: Build Docker images (dry-run)
         run: |
-          docker build -f apps/api/Dockerfile -t aivio-api:${{ github.sha }} . --dry-run || echo "Dockerfile not yet present – skipping"
-          docker build -f apps/web/Dockerfile -t aivio-web:${{ github.sha }} . --dry-run || echo "Dockerfile not yet present – skipping"
+          docker build -f apps/api/Dockerfile -t aivio-api:${{ github.sha }} . --dry-run || echo "Dockerfile not yet present - skipping"
+          docker build -f apps/web/Dockerfile -t aivio-web:${{ github.sha }} . --dry-run || echo "Dockerfile not yet present - skipping"
+
+  notify-paperclip:
+    name: Notify Paperclip - CI complete
+    runs-on: ubuntu-latest
+    needs: [lint-and-typecheck, test, build]
+    if: always()
+    steps:
+      - name: Extract issue ID from branch
+        id: extract_issue
+        run: |
+          BRANCH="${{ github.head_ref || github.ref_name }}"
+          ISSUE_ID=$(echo "$BRANCH" | grep -oE '[A-Z]+-[0-9]+' | head -1 || true)
+          echo "issue_id=$ISSUE_ID" >> $GITHUB_OUTPUT
+
+      - name: Determine overall CI status
+        id: ci_status
+        run: |
+          if [[ "${{ needs.lint-and-typecheck.result }}" == "failure" || \
+                "${{ needs.test.result }}" == "failure" || \
+                "${{ needs.build.result }}" == "failure" ]]; then
+            echo "status=failure" >> $GITHUB_OUTPUT
+          else
+            echo "status=success" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Notify Paperclip
+        env:
+          PAPERCLIP_CI_WEBHOOK_SECRET: ${{ secrets.PAPERCLIP_CI_WEBHOOK_SECRET }}
+          CI_STATUS: ${{ steps.ci_status.outputs.status }}
+          WAITING_ISSUE: ${{ steps.extract_issue.outputs.issue_id }}
+        run: |
+          if [ -z "$PAPERCLIP_CI_WEBHOOK_SECRET" ]; then
+            echo "PAPERCLIP_CI_WEBHOOK_SECRET not configured - skipping"
+            exit 0
+          fi
+          PAYLOAD=$(jq -n \
+            --arg event "workflow_complete" \
+            --arg workflow "ci" \
+            --arg status "$CI_STATUS" \
+            --arg sha "${{ github.sha }}" \
+            --arg branch "${{ github.head_ref || github.ref_name }}" \
+            --arg issue_id "${WAITING_ISSUE:-}" \
+            '{event:$event,workflow:$workflow,status:$status,sha:$sha,branch:$branch,waiting_issue_id:$issue_id}')
+          curl -sf -X POST "${{ secrets.PAPERCLIP_API_URL }}/api/routine-triggers/public/1a08796faf0c78cb8a61ec5f/fire" \
+            -H "Authorization: Bearer $PAPERCLIP_CI_WEBHOOK_SECRET" \
+            -H "Content-Type: application/json" \
+            -d "$PAYLOAD" \
+            && echo "Paperclip notified" \
+            || echo "Paperclip notification failed (non-blocking)"

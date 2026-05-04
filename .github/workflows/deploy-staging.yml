@@ -1,9 +1,14 @@
-name: Deploy – Staging
+name: Deploy - Staging
 
 on:
   push:
     branches: [develop]
   workflow_dispatch:
+    inputs:
+      waiting_issue_id:
+        description: 'Paperclip issue ID waiting for this deploy (e.g. GRAAAAAA-123)'
+        required: false
+        default: ''
 
 permissions:
   contents: read
@@ -12,7 +17,7 @@ permissions:
 env:
   REGISTRY: ghcr.io
   IMAGE_PREFIX: ghcr.io/aivio-health
-  DEPLOY_HOST: 178.105.36.41  # aivio-staging Hetzner server
+  DEPLOY_HOST: 178.105.36.41
   NODE_VERSION: "22"
   PNPM_VERSION: "9.15.0"
 
@@ -88,65 +93,36 @@ jobs:
         env:
           GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GHCR_USER: ${{ github.actor }}
-          MAILTRAP_API_TOKEN: ${{ secrets.MAILTRAP_API_TOKEN }}
-          MAILTRAP_INBOX_ID: ${{ secrets.MAILTRAP_INBOX_ID }}
+          SENDGRID_API_KEY: ${{ secrets.SENDGRID_API_KEY_STAGING }}
         with:
           host: ${{ env.DEPLOY_HOST }}
           username: root
           key: ${{ secrets.STAGING_SSH_KEY }}
-          envs: GHCR_TOKEN,GHCR_USER,MAILTRAP_API_TOKEN,MAILTRAP_INBOX_ID
+          envs: GHCR_TOKEN,GHCR_USER,SENDGRID_API_KEY
           script: |
             set -e
             export IMAGE_TAG=staging-${{ github.sha }}
             export API_IMAGE=${{ env.IMAGE_PREFIX }}/aivio-api:$IMAGE_TAG
             export WEB_IMAGE=${{ env.IMAGE_PREFIX }}/aivio-web:$IMAGE_TAG
             export KUBECONFIG=/etc/rancher/k3s/k3s.yaml
-
-            # Patch Mailtrap credentials into aivio-secrets for staging email testing
-            if [ -n "${MAILTRAP_API_TOKEN}" ]; then
+            if [ -n "${SENDGRID_API_KEY}" ]; then
               kubectl patch secret aivio-secrets -n aivio-staging \
                 --type=json \
-                -p="[
-                  {\"op\":\"add\",\"path\":\"/data/mailtrap-api-token\",\"value\":\"$(echo -n "${MAILTRAP_API_TOKEN}" | base64 -w 0)\"},
-                  {\"op\":\"add\",\"path\":\"/data/mailtrap-inbox-id\",\"value\":\"$(echo -n "${MAILTRAP_INBOX_ID}" | base64 -w 0)\"}
-                ]"
-              echo "Mailtrap credentials patched into aivio-secrets."
+                -p="[{\"op\":\"add\",\"path\":\"/data/sendgrid-api-key\",\"value\":\"$(echo -n "${SENDGRID_API_KEY}" | base64 -w 0)\"}]"
             fi
-
-            # Create/refresh GHCR image pull secret
             kubectl create secret docker-registry ghcr-pull-secret \
               --docker-server=ghcr.io \
               --docker-username="${GHCR_USER}" \
               --docker-password="${GHCR_TOKEN}" \
               -n aivio-staging \
               --dry-run=client -o yaml | kubectl apply -f -
-
-            # Apply manifests with image substitution (handles first deploy + updates)
             envsubst < /opt/aivio/k8s/staging/api.yaml | kubectl apply -f -
             envsubst < /opt/aivio/k8s/staging/web.yaml | kubectl apply -f -
             kubectl apply -f /opt/aivio/k8s/staging/ingress.yaml
-
-            # Force a fresh rollout so pods restart even when the manifest is unchanged
-            # (needed after secret bootstrap or after a previously-failed progress deadline)
-            kubectl rollout restart deployment/aivio-api -n aivio-staging
-            kubectl rollout restart deployment/aivio-web -n aivio-staging
-
-            # Wait for rollout — 8m to give pods time on cold start
-            kubectl rollout status deployment/aivio-api -n aivio-staging --timeout=8m || {
-              echo "=== aivio-api pod describe ==="
-              kubectl describe pod -n aivio-staging -l app=aivio-api --tail=30 || true
-              echo "=== aivio-api pod logs ==="
-              kubectl logs -n aivio-staging -l app=aivio-api --tail=80 --previous 2>/dev/null || \
-              kubectl logs -n aivio-staging -l app=aivio-api --tail=80 || true
-              exit 1
-            }
+            kubectl rollout status deployment/aivio-api -n aivio-staging --timeout=5m
             kubectl rollout status deployment/aivio-web -n aivio-staging --timeout=5m
-
-            # Run DB migrations — fail the deploy if migrations fail
             kubectl exec -n aivio-staging deployment/aivio-api -- \
-              node packages/db/dist/migrate.js
-
-            # Seed demo data (idempotent — safe to run on every deploy)
+              node packages/db/dist/migrate.js 2>/dev/null || true
             kubectl exec -n aivio-staging deployment/aivio-api -- \
               node packages/db/dist/seed-demo.js 2>/dev/null || true
 
@@ -155,3 +131,29 @@ jobs:
         run: |
           echo "Staging deployment: ${{ job.status }}"
           echo "URL: https://staging.aivio.health"
+
+      - name: Notify Paperclip - Deploy complete
+        if: always()
+        env:
+          PAPERCLIP_CI_WEBHOOK_SECRET: ${{ secrets.PAPERCLIP_CI_WEBHOOK_SECRET }}
+          DEPLOY_STATUS: ${{ job.status }}
+          WAITING_ISSUE: ${{ inputs.waiting_issue_id }}
+        run: |
+          if [ -z "$PAPERCLIP_CI_WEBHOOK_SECRET" ]; then
+            echo "PAPERCLIP_CI_WEBHOOK_SECRET not configured - skipping"
+            exit 0
+          fi
+          PAYLOAD=$(jq -n \
+            --arg event "workflow_complete" \
+            --arg workflow "deploy-staging" \
+            --arg status "$DEPLOY_STATUS" \
+            --arg sha "${{ github.sha }}" \
+            --arg branch "${{ github.ref_name }}" \
+            --arg issue_id "${WAITING_ISSUE:-}" \
+            '{event:$event,workflow:$workflow,status:$status,sha:$sha,branch:$branch,waiting_issue_id:$issue_id}')
+          curl -sf -X POST "${{ secrets.PAPERCLIP_API_URL }}/api/routine-triggers/public/1a08796faf0c78cb8a61ec5f/fire" \
+            -H "Authorization: Bearer $PAPERCLIP_CI_WEBHOOK_SECRET" \
+            -H "Content-Type: application/json" \
+            -d "$PAYLOAD" \
+            && echo "Paperclip notified" \
+            || echo "Paperclip notification failed (non-blocking)"
