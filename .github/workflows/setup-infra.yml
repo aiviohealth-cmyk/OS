@@ -32,11 +32,16 @@ jobs:
 
       - name: Bootstrap staging server
         uses: appleboy/ssh-action@v1
+        env:
+          SENDGRID_API_KEY: ${{ secrets.SENDGRID_API_KEY_STAGING }}
+          MAILTRAP_API_TOKEN: ${{ secrets.MAILTRAP_API_TOKEN }}
+          MAILTRAP_INBOX_ID: ${{ secrets.MAILTRAP_INBOX_ID }}
         with:
           host: 178.105.36.41
           username: root
           key: ${{ secrets.STAGING_SSH_KEY }}
           timeout: 600s
+          envs: SENDGRID_API_KEY,MAILTRAP_API_TOKEN,MAILTRAP_INBOX_ID
           script: |
             set -e
             export KUBECONFIG=/etc/rancher/k3s/k3s.yaml
@@ -98,6 +103,9 @@ jobs:
             kubectl create secret generic aivio-secrets \
               --from-literal=database-url="postgresql://aivio:${DB_PASS}@aivio-pg-postgresql.aivio-staging.svc.cluster.local:5432/aivio_staging" \
               --from-literal=jwt-secret="${JWT_SECRET}" \
+              --from-literal=sendgrid-api-key="${SENDGRID_API_KEY}" \
+              --from-literal=mailtrap-api-token="${MAILTRAP_API_TOKEN}" \
+              --from-literal=mailtrap-inbox-id="${MAILTRAP_INBOX_ID}" \
               -n aivio-staging \
               --dry-run=client -o yaml | kubectl apply -f -
 
