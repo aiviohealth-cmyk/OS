@@ -26,15 +26,27 @@ const setPinSchema = z.object({
 const createAvailabilitySchema = z.object({
   availabilityDate: z.string().date(),
   availabilityType: z.enum(AVAILABILITY_TYPES),
-  startTime: z.string().regex(/^\d{2}:\d{2}$/).optional(),
-  endTime: z.string().regex(/^\d{2}:\d{2}$/).optional(),
+  startTime: z
+    .string()
+    .regex(/^\d{2}:\d{2}$/)
+    .optional(),
+  endTime: z
+    .string()
+    .regex(/^\d{2}:\d{2}$/)
+    .optional(),
   note: z.string().optional(),
 });
 
 const createPrivateAppointmentSchema = z.object({
   appointmentDate: z.string().date(),
-  startTime: z.string().regex(/^\d{2}:\d{2}$/).optional(),
-  endTime: z.string().regex(/^\d{2}:\d{2}$/).optional(),
+  startTime: z
+    .string()
+    .regex(/^\d{2}:\d{2}$/)
+    .optional(),
+  endTime: z
+    .string()
+    .regex(/^\d{2}:\d{2}$/)
+    .optional(),
   allDay: z.boolean().default(false),
   title: z.string().optional(),
   note: z.string().optional(),

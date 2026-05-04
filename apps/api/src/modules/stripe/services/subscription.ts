@@ -189,6 +189,7 @@ export class SubscriptionService {
     });
 
     const invoice = subscription.latest_invoice as import("stripe").Stripe.Invoice;
+    // @ts-ignore — payment_intent property renamed in newer Stripe SDK; runtime expand still works
     const paymentIntent = invoice?.payment_intent as import("stripe").Stripe.PaymentIntent;
 
     if (!paymentIntent?.client_secret) {

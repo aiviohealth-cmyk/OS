@@ -29,10 +29,7 @@ export class LeistungsplanungService {
   async listByPatient(patientId: string) {
     const db = await createTenantDb(this.tenantId);
     return db.query.carePlans.findMany({
-      where: and(
-        eq(carePlans.patientId, patientId),
-        eq(carePlans.tenantId, this.tenantId)
-      ),
+      where: and(eq(carePlans.patientId, patientId), eq(carePlans.tenantId, this.tenantId)),
       orderBy: desc(carePlans.validFrom),
     });
   }
@@ -155,9 +152,7 @@ export class LeistungsplanungService {
       ),
     });
     if (billedLn) {
-      throw new Error(
-        "BILLED_RECORDS_EXIST: Cannot revoke plan with billed Leistungsnachweise"
-      );
+      throw new Error("BILLED_RECORDS_EXIST: Cannot revoke plan with billed Leistungsnachweise");
     }
 
     const [result] = await db
@@ -261,9 +256,7 @@ export class LeistungsplanungService {
         ...(data.sgbType !== undefined && { sgbType: data.sgbType }),
         ...(data.budgetArt !== undefined && { budgetArt: data.budgetArt }),
       } as any)
-      .where(
-        and(eq(carePlanItems.id, itemId), eq(carePlanItems.carePlanId, planId))
-      )
+      .where(and(eq(carePlanItems.id, itemId), eq(carePlanItems.carePlanId, planId)))
       .returning();
 
     return result;
@@ -282,9 +275,7 @@ export class LeistungsplanungService {
 
     await db
       .delete(carePlanItems)
-      .where(
-        and(eq(carePlanItems.id, itemId), eq(carePlanItems.carePlanId, planId))
-      );
+      .where(and(eq(carePlanItems.id, itemId), eq(carePlanItems.carePlanId, planId)));
   }
 
   // Touren-Integration: Einsätze aus freigegebenem Plan generieren

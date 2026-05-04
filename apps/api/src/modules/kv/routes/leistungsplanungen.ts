@@ -65,10 +65,7 @@ export async function leistungsplanungenRoutes(fastify: FastifyInstance) {
         const { patientId } = request.params as { patientId: string };
         const data = createSchema.parse(request.body);
         const svc = new LeistungsplanungService(tenantId);
-        const result = await svc.create(
-          { ...data, patientId },
-          request.user.userId
-        );
+        const result = await svc.create({ ...data, patientId }, request.user.userId);
         return reply.status(201).send(result);
       } catch (error) {
         return reply.status(400).send({ error: String(error) });

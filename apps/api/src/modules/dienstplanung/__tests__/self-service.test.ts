@@ -114,7 +114,10 @@ describe("Self-Service & SOLL/IST (integration)", () => {
       const deleted = await svc.deleteAvailability(record.id, STAFF_ID);
       expect(deleted).toBe(true);
 
-      const list = await svc.listAvailability(STAFF_ID, { dateFrom: "2026-06-11", dateTo: "2026-06-11" });
+      const list = await svc.listAvailability(STAFF_ID, {
+        dateFrom: "2026-06-11",
+        dateTo: "2026-06-11",
+      });
       expect(list.every((a) => a.id !== record.id)).toBe(true);
     });
 

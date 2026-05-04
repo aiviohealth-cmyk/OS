@@ -597,7 +597,7 @@ export default function MigrationPanel({ onSkip, onDone }: Props) {
         setDuplicates([
           {
             id: "dup-1",
-            newRow: toImport[0],
+            newRow: toImport[0]!,
             existingName: "Maria Müller (bestehend)",
             confidence: 0.92,
           },

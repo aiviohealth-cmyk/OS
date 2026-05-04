@@ -9,6 +9,7 @@ export {
   and,
   or,
   not,
+  ne,
   sql,
   desc,
   asc,

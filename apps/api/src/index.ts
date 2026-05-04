@@ -156,7 +156,10 @@ cron.schedule(
     try {
       const result = await emailDispatchService.dispatchDueEmails();
       if (result.sent > 0 || result.failed > 0) {
-        app.log.info({ sent: result.sent, failed: result.failed, skipped: result.skipped }, "Email dispatch tick");
+        app.log.info(
+          { sent: result.sent, failed: result.failed, skipped: result.skipped },
+          "Email dispatch tick"
+        );
       }
     } catch (err) {
       app.log.error({ err }, "Email dispatch cron failed");

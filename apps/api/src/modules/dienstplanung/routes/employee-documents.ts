@@ -36,17 +36,13 @@ export async function employeeDocumentsRoutes(fastify: FastifyInstance) {
         return reply.status(403).send({ error: "Forbidden" });
       }
 
-      const {
-        staffId,
-        docType,
-        fileName,
-        year,
-        month,
-      } = request.query as Record<string, string>;
+      const { staffId, docType, fileName, year, month } = request.query as Record<string, string>;
 
       if (!staffId) return reply.status(400).send({ error: "staffId query param is required" });
       if (!docType || !VALID_DOC_TYPES.includes(docType as any)) {
-        return reply.status(400).send({ error: `docType must be one of: ${VALID_DOC_TYPES.join(", ")}` });
+        return reply
+          .status(400)
+          .send({ error: `docType must be one of: ${VALID_DOC_TYPES.join(", ")}` });
       }
       if (!fileName) return reply.status(400).send({ error: "fileName query param is required" });
 

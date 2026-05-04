@@ -9,11 +9,7 @@ export class TourVersionsService {
    * Save current tour state as a new version snapshot.
    * Returns the created version record.
    */
-  async saveDraft(
-    tenantId: string,
-    tourId: string,
-    comment?: string
-  ): Promise<TourVersion> {
+  async saveDraft(tenantId: string, tourId: string, comment?: string): Promise<TourVersion> {
     const db = await createTenantDb(asTenantId(tenantId));
 
     // Verify tour exists

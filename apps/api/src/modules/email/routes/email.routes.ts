@@ -1,7 +1,7 @@
 import type { FastifyInstance, FastifyRequest, FastifyReply } from "fastify";
 import { z } from "zod";
 import { EmailSequenceService } from "../services/email-sequence.service.js";
-import { EmailDispatchService } from "../services/email-dispatch.service.js";
+import type { EmailDispatchService } from "../services/email-dispatch.service.js";
 import { EventsService } from "../../events/service.js";
 import { EventTypes } from "../../events/types.js";
 
@@ -27,7 +27,10 @@ const TrackClickQuerySchema = z.object({
   url: z.string().url(),
 });
 
-export async function registerEmailRoutes(fastify: FastifyInstance, dispatchService: EmailDispatchService) {
+export async function registerEmailRoutes(
+  fastify: FastifyInstance,
+  dispatchService: EmailDispatchService
+) {
   // -----------------------------------------------------------------------
   // Open tracking pixel — fires voice_activation_email_opened event
   // GET /api/email/track/open?token={{TOKEN}}
@@ -233,9 +236,12 @@ export async function registerEmailRoutes(fastify: FastifyInstance, dispatchServ
     async (request: FastifyRequest, reply: FastifyReply) => {
       const schema = z.object({
         userId: z.string().uuid(),
-        day: z.number().int().refine((d) => [3, 5, 7].includes(d), {
-          message: "day must be 3, 5, or 7",
-        }),
+        day: z
+          .number()
+          .int()
+          .refine((d) => [3, 5, 7].includes(d), {
+            message: "day must be 3, 5, or 7",
+          }),
         toOverride: z.string().email().optional(),
       });
 

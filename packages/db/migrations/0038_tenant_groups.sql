@@ -93,7 +93,7 @@ CREATE POLICY "group_reporting" ON "invoices"
     )
   );--> statement-breakpoint
 
-CREATE POLICY "group_reporting" ON "documents"
+CREATE POLICY "group_reporting" ON "doc_entries"
   FOR SELECT
   USING (
     current_setting('app.current_group_id', true) <> ''

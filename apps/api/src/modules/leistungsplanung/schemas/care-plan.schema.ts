@@ -4,12 +4,18 @@ export const CreateCarePlanSchema = z.object({
   patientId: z.string().uuid(),
   sisId: z.string().uuid(),
   validFrom: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
-  validTo: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+  validTo: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/)
+    .optional(),
   linkedEstimateId: z.string().uuid().optional(),
 });
 
 export const UpdateCarePlanSchema = z.object({
-  validTo: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+  validTo: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/)
+    .optional(),
   linkedEstimateId: z.string().uuid().nullable().optional(),
 });
 
@@ -21,9 +27,7 @@ export const RevokePlanSchema = z.object({
   reason: z.string().min(1).max(500),
 });
 
-const WochentageSchema = z
-  .array(z.number().int().min(1).max(7))
-  .default([]);
+const WochentageSchema = z.array(z.number().int().min(1).max(7)).default([]);
 
 export const CreateCarePlanItemSchema = z.object({
   leistungskomplexId: z.string().uuid().optional(),

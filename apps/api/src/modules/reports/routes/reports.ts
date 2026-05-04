@@ -40,35 +40,32 @@ export async function reportsRoutes(fastify: FastifyInstance) {
   );
 
   // GET /v1/reports/kpis?groupId=:id
-  fastify.get<{ Querystring: { groupId: string } }>(
-    "/v1/reports/kpis",
-    {
-      onRequest: [fastify.authenticate],
-      schema: {
-        description: "KPI summary for a tenant group",
-        tags: ["Reports"],
-        querystring: {
-          type: "object",
-          required: ["groupId"],
-          properties: {
-            groupId: { type: "string" },
-          },
+  fastify.get<{ Querystring: { groupId: string } }>("/v1/reports/kpis", {
+    onRequest: [fastify.authenticate],
+    schema: {
+      description: "KPI summary for a tenant group",
+      tags: ["Reports"],
+      querystring: {
+        type: "object",
+        required: ["groupId"],
+        properties: {
+          groupId: { type: "string" },
         },
       },
-      handler: async (request, reply) => {
-        const user = request.user;
-        if (!user) return reply.status(401).send({ error: "Unauthorized" });
+    },
+    handler: async (request, reply) => {
+      const user = request.user;
+      if (!user) return reply.status(401).send({ error: "Unauthorized" });
 
-        const { groupId } = request.query;
+      const { groupId } = request.query;
 
-        const membership = await tenantGroupsService.getUserMembership(user.id, groupId);
-        if (!membership) return reply.status(403).send({ error: "Not a group member" });
+      const membership = await tenantGroupsService.getUserMembership(user.id, groupId);
+      if (!membership) return reply.status(403).send({ error: "Not a group member" });
 
-        await setGroupContext(groupId, user.id);
+      await setGroupContext(groupId, user.id);
 
-        const kpis = await revenueReportService.kpis(groupId);
-        return reply.send(kpis);
-      },
-    }
-  );
+      const kpis = await revenueReportService.kpis(groupId);
+      return reply.send(kpis);
+    },
+  });
 }

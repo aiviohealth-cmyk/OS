@@ -7,8 +7,14 @@ export const ParseQrSchema = z.object({
 export const CreateVerordnungSchema = z.object({
   verordnungArt: z.enum(["HKP", "KG", "VO", "REHA", "SONSTIGES"]),
   ausstellungsDatum: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
-  gueltigVon: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
-  gueltigBis: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+  gueltigVon: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/)
+    .optional(),
+  gueltigBis: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/)
+    .optional(),
   arztName: z.string().optional(),
   arztLanr: z.string().optional(),
   arztBsnr: z.string().optional(),
@@ -27,7 +33,10 @@ export const CreateVerordnungSchema = z.object({
 });
 
 export const UpdateVerordnungSchema = z.object({
-  gueltigBis: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+  gueltigBis: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/)
+    .optional(),
   status: z.enum(["active", "expired", "cancelled"]).optional(),
   arztName: z.string().optional(),
   diagnoseIcd: z.array(z.string()).optional(),
@@ -51,9 +60,9 @@ export const ParsedVerordnungSchema = z.object({
   arztLanr: z.string().optional(),
   arztBsnr: z.string().optional(),
   diagnoseIcd: z.array(z.string()).default([]),
-  leistungen: z.array(
-    z.object({ code: z.string(), beschreibung: z.string(), menge: z.number() })
-  ).default([]),
+  leistungen: z
+    .array(z.object({ code: z.string(), beschreibung: z.string(), menge: z.number() }))
+    .default([]),
   patientVorname: z.string().optional(),
   patientNachname: z.string().optional(),
   patientGeburtsdatum: z.string().optional(),

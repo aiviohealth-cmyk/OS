@@ -44,7 +44,9 @@ describe("ApprovePlanSchema", () => {
   });
 
   it("accepts freigabeNote", () => {
-    expect(ApprovePlanSchema.safeParse({ freigabeNote: "Geprüft und freigegeben" }).success).toBe(true);
+    expect(ApprovePlanSchema.safeParse({ freigabeNote: "Geprüft und freigegeben" }).success).toBe(
+      true
+    );
   });
 });
 

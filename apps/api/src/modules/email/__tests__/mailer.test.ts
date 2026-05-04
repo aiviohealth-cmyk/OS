@@ -22,16 +22,24 @@ const baseMsg = { to: "test@example.com", subject: "Test Subject", html: "<p>Hel
 describe("sendSequenceEmail — transport selection", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    // biome-ignore lint/performance/noDelete: process.env is special — setting to undefined stores string "undefined" (truthy); delete truly removes the key
     delete process.env["MAILTRAP_API_TOKEN"];
+    // biome-ignore lint/performance/noDelete: same as above
     delete process.env["MAILTRAP_INBOX_ID"];
+    // biome-ignore lint/performance/noDelete: same as above
     delete process.env["SENDGRID_API_KEY"];
+    // biome-ignore lint/performance/noDelete: same as above
     delete process.env["SMTP_HOST"];
+    // biome-ignore lint/performance/noDelete: same as above
     delete process.env["SMTP_FROM"];
   });
 
   afterEach(() => {
+    // biome-ignore lint/performance/noDelete: process.env is special — setting to undefined stores string "undefined" (truthy); delete truly removes the key
     delete process.env["MAILTRAP_API_TOKEN"];
+    // biome-ignore lint/performance/noDelete: same as above
     delete process.env["MAILTRAP_INBOX_ID"];
+    // biome-ignore lint/performance/noDelete: same as above
     delete process.env["SENDGRID_API_KEY"];
   });
 

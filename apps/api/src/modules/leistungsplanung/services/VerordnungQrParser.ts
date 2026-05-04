@@ -54,10 +54,7 @@ export class VerordnungQrParser {
       });
     }
 
-    if (
-      parsed.patientGeburtsdatum &&
-      parsed.patientGeburtsdatum !== patient.dateOfBirth
-    ) {
+    if (parsed.patientGeburtsdatum && parsed.patientGeburtsdatum !== patient.dateOfBirth) {
       mismatches.push({
         field: "geburtsdatum",
         qrValue: parsed.patientGeburtsdatum,
@@ -86,7 +83,8 @@ export class VerordnungQrParser {
       return (
         typeof obj === "object" &&
         obj !== null &&
-        (obj.resourceType === "Bundle" || obj.resourceType === "MedicationRequest" ||
+        (obj.resourceType === "Bundle" ||
+          obj.resourceType === "MedicationRequest" ||
           obj.resourceType === "ServiceRequest")
       );
     } catch {
@@ -130,7 +128,8 @@ export class VerordnungQrParser {
       }
 
       const name = patientResource?.name?.[0];
-      const authoredOn: string = serviceRequest?.authoredOn ?? new Date().toISOString().split("T")[0]!;
+      const authoredOn: string =
+        serviceRequest?.authoredOn ?? new Date().toISOString().split("T")[0]!;
 
       const icdCodes: string[] = [];
       for (const reason of serviceRequest?.reasonCode ?? []) {

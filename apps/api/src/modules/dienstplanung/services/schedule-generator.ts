@@ -38,7 +38,7 @@ function timeToMinutes(t: string): number {
 }
 
 function shiftDurationHours(startTime: string, endTime: string): number {
-  let start = timeToMinutes(startTime);
+  const start = timeToMinutes(startTime);
   let end = timeToMinutes(endTime);
   if (end <= start) end += 24 * 60;
   return (end - start) / 60;
@@ -72,7 +72,11 @@ export class ScheduleGeneratorService {
         .select()
         .from(staff)
         .where(
-          and(eq(staff.tenantId, this.tenantId), eq(staff.status, "active"), isNull(staff.deletedAt))
+          and(
+            eq(staff.tenantId, this.tenantId),
+            eq(staff.status, "active"),
+            isNull(staff.deletedAt)
+          )
         ),
       db
         .select()
@@ -124,9 +128,7 @@ export class ScheduleGeneratorService {
       }
     }
 
-    const existingKeys = new Set(
-      existing.map((s) => `${s.staffId}|${s.shiftDate}|${s.shiftType}`)
-    );
+    const existingKeys = new Set(existing.map((s) => `${s.staffId}|${s.shiftDate}|${s.shiftType}`));
 
     // Track planned hours per staff to honour SOLL-Stunden (weeklyHours * weeks_in_month)
     const staffSollHours = new Map<string, number>();
@@ -222,7 +224,12 @@ export class ScheduleGeneratorService {
     );
 
     if (dryRun) {
-      return { generated: toCreate.length, skipped, conflicts, shifts: toCreate as unknown as Shift[] };
+      return {
+        generated: toCreate.length,
+        skipped,
+        conflicts,
+        shifts: toCreate as unknown as Shift[],
+      };
     }
 
     let created: Shift[] = [];
@@ -244,7 +251,11 @@ export class ScheduleGeneratorService {
         .select()
         .from(staff)
         .where(
-          and(eq(staff.tenantId, this.tenantId), eq(staff.status, "active"), isNull(staff.deletedAt))
+          and(
+            eq(staff.tenantId, this.tenantId),
+            eq(staff.status, "active"),
+            isNull(staff.deletedAt)
+          )
         ),
       db
         .select()

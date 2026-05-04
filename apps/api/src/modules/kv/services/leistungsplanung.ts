@@ -50,7 +50,9 @@ export class LeistungsplanungService {
     let query = db
       .select()
       .from(leistungsplanungen)
-      .where(and(eq(leistungsplanungen.tenantId, this.tenantId), isNull(leistungsplanungen.deletedAt)));
+      .where(
+        and(eq(leistungsplanungen.tenantId, this.tenantId), isNull(leistungsplanungen.deletedAt))
+      );
 
     if (filters.patientId) {
       query = query.where(
@@ -91,7 +93,10 @@ export class LeistungsplanungService {
     return { ...planung, positionen };
   }
 
-  async create(input: CreateInput, createdByUserId?: string): Promise<LeistungsplanungWithPositionen> {
+  async create(
+    input: CreateInput,
+    createdByUserId?: string
+  ): Promise<LeistungsplanungWithPositionen> {
     const [planung] = await db
       .insert(leistungsplanungen)
       .values({
@@ -139,12 +144,7 @@ export class LeistungsplanungService {
         notes: input.notes !== undefined ? input.notes : existing.notes,
         updatedAt: new Date(),
       })
-      .where(
-        and(
-          eq(leistungsplanungen.id, id),
-          eq(leistungsplanungen.tenantId, this.tenantId)
-        )
-      )
+      .where(and(eq(leistungsplanungen.id, id), eq(leistungsplanungen.tenantId, this.tenantId)))
       .returning();
 
     let positionen = existing.positionen;
@@ -192,12 +192,7 @@ export class LeistungsplanungService {
         freigegebenByUserId,
         updatedAt: new Date(),
       })
-      .where(
-        and(
-          eq(leistungsplanungen.id, id),
-          eq(leistungsplanungen.tenantId, this.tenantId)
-        )
-      )
+      .where(and(eq(leistungsplanungen.id, id), eq(leistungsplanungen.tenantId, this.tenantId)))
       .returning();
 
     return updated;
@@ -263,9 +258,7 @@ export class LeistungsplanungService {
     await db
       .update(leistungsplanungen)
       .set({ deletedAt: new Date(), updatedAt: new Date() })
-      .where(
-        and(eq(leistungsplanungen.id, id), eq(leistungsplanungen.tenantId, this.tenantId))
-      );
+      .where(and(eq(leistungsplanungen.id, id), eq(leistungsplanungen.tenantId, this.tenantId)));
   }
 
   // Mark as in_abrechnung (triggered by billing module)

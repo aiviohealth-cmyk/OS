@@ -28,54 +28,74 @@ describe("groupInvoiceService", () => {
       .values({
         name: "Test Holding GmbH",
         holdingName: "Test Holding GmbH",
-        holdingAddress: { street: "Holdingstr. 1", postalCode: "40210", city: "Düsseldorf", country: "DE" },
+        holdingAddress: {
+          street: "Holdingstr. 1",
+          postalCode: "40210",
+          city: "Düsseldorf",
+          country: "DE",
+        },
       })
       .returning();
     GROUP_ID = group!.id;
 
     // Create tenants
-    const [tA] = await db.insert(tenants).values({
-      name: "Pflegedienst Alpha",
-      slug: `gi-alpha-${ts}`,
-      bundesland: "NRW",
-      groupId: GROUP_ID,
-      billingInvoiceTarget: "group",
-    }).returning();
+    const [tA] = await db
+      .insert(tenants)
+      .values({
+        name: "Pflegedienst Alpha",
+        slug: `gi-alpha-${ts}`,
+        bundesland: "NRW",
+        groupId: GROUP_ID,
+        billingInvoiceTarget: "group",
+      })
+      .returning();
     TENANT_A_ID = tA!.id;
 
-    const [tB] = await db.insert(tenants).values({
-      name: "Pflegedienst Beta",
-      slug: `gi-beta-${ts}`,
-      bundesland: "NRW",
-      groupId: GROUP_ID,
-      billingInvoiceTarget: "group",
-    }).returning();
+    const [tB] = await db
+      .insert(tenants)
+      .values({
+        name: "Pflegedienst Beta",
+        slug: `gi-beta-${ts}`,
+        bundesland: "NRW",
+        groupId: GROUP_ID,
+        billingInvoiceTarget: "group",
+      })
+      .returning();
     TENANT_B_ID = tB!.id;
 
     // Tenant with billing_invoice_target='self' — must be excluded from Sammelrechnung
-    const [tSelf] = await db.insert(tenants).values({
-      name: "Pflegedienst Self",
-      slug: `gi-self-${ts}`,
-      bundesland: "NRW",
-      groupId: GROUP_ID,
-      billingInvoiceTarget: "self",
-    }).returning();
+    const [tSelf] = await db
+      .insert(tenants)
+      .values({
+        name: "Pflegedienst Self",
+        slug: `gi-self-${ts}`,
+        bundesland: "NRW",
+        groupId: GROUP_ID,
+        billingInvoiceTarget: "self",
+      })
+      .returning();
     TENANT_SELF_ID = tSelf!.id;
 
     // Create kostentraeger per tenant
-    const [ktA] = await db.insert(kostentraeger).values({
-      tenantId: TENANT_A_ID,
-      name: "AOK NRW Alpha",
-      type: "pflegekasse",
-      ikNummer: "680111201",
-    }).returning();
+    const [ktA] = await db
+      .insert(kostentraeger)
+      .values({
+        tenantId: TENANT_A_ID,
+        name: "AOK NRW Alpha",
+        type: "pflegekasse",
+        ikNummer: "680111201",
+      })
+      .returning();
 
-    const [ktB] = await db.insert(kostentraeger).values({
-      tenantId: TENANT_B_ID,
-      name: "AOK NRW Beta",
-      type: "pflegekasse",
-      ikNummer: "680111202",
-    }).returning();
+    const [ktB] = await db
+      .insert(kostentraeger)
+      .values({
+        tenantId: TENANT_B_ID,
+        name: "AOK NRW Beta",
+        type: "pflegekasse",
+        ikNummer: "680111202",
+      })
+      .returning();
 
     // Create patients
     const patientBase = {
@@ -87,51 +107,75 @@ describe("groupInvoiceService", () => {
       city: "Düsseldorf",
     };
 
-    const [patA] = await db.insert(patients).values({
-      tenantId: TENANT_A_ID,
-      firstName: "Anna",
-      lastName: "Alpha",
-      kostentraegerId: ktA!.id,
-      ...patientBase,
-    }).returning();
+    const [patA] = await db
+      .insert(patients)
+      .values({
+        tenantId: TENANT_A_ID,
+        firstName: "Anna",
+        lastName: "Alpha",
+        kostentraegerId: ktA!.id,
+        ...patientBase,
+      })
+      .returning();
 
-    const [patB] = await db.insert(patients).values({
-      tenantId: TENANT_B_ID,
-      firstName: "Bernd",
-      lastName: "Beta",
-      kostentraegerId: ktB!.id,
-      ...patientBase,
-    }).returning();
+    const [patB] = await db
+      .insert(patients)
+      .values({
+        tenantId: TENANT_B_ID,
+        firstName: "Bernd",
+        lastName: "Beta",
+        kostentraegerId: ktB!.id,
+        ...patientBase,
+      })
+      .returning();
 
     // Create billing periods
-    const [periodA] = await db.insert(billingPeriods).values({
-      tenantId: TENANT_A_ID, year: 2026, month: 4, status: "closed",
-    }).returning();
+    const [periodA] = await db
+      .insert(billingPeriods)
+      .values({
+        tenantId: TENANT_A_ID,
+        year: 2026,
+        month: 4,
+        status: "closed",
+      })
+      .returning();
 
-    const [periodB] = await db.insert(billingPeriods).values({
-      tenantId: TENANT_B_ID, year: 2026, month: 4, status: "closed",
-    }).returning();
+    const [periodB] = await db
+      .insert(billingPeriods)
+      .values({
+        tenantId: TENANT_B_ID,
+        year: 2026,
+        month: 4,
+        status: "closed",
+      })
+      .returning();
 
     // Create billing_claims
-    const [claimA] = await db.insert(billingClaims).values({
-      tenantId: TENANT_A_ID,
-      billingPeriodId: periodA!.id,
-      patientId: patA!.id,
-      kostentraegerIk: "680111201",
-      kostentraegerName: "AOK NRW Alpha",
-      totalCents: 150000,
-      status: "accepted",
-    }).returning();
+    const [claimA] = await db
+      .insert(billingClaims)
+      .values({
+        tenantId: TENANT_A_ID,
+        billingPeriodId: periodA!.id,
+        patientId: patA!.id,
+        kostentraegerIk: "680111201",
+        kostentraegerName: "AOK NRW Alpha",
+        totalCents: 150000,
+        status: "accepted",
+      })
+      .returning();
 
-    const [claimB] = await db.insert(billingClaims).values({
-      tenantId: TENANT_B_ID,
-      billingPeriodId: periodB!.id,
-      patientId: patB!.id,
-      kostentraegerIk: "680111202",
-      kostentraegerName: "AOK NRW Beta",
-      totalCents: 200000,
-      status: "accepted",
-    }).returning();
+    const [claimB] = await db
+      .insert(billingClaims)
+      .values({
+        tenantId: TENANT_B_ID,
+        billingPeriodId: periodB!.id,
+        patientId: patB!.id,
+        kostentraegerIk: "680111202",
+        kostentraegerName: "AOK NRW Beta",
+        totalCents: 200000,
+        status: "accepted",
+      })
+      .returning();
 
     // Single invoices referenced by the Sammelrechnung aggregation query
     await db.insert(invoices).values({
@@ -212,9 +256,9 @@ describe("groupInvoiceService", () => {
         .returning();
 
       try {
-        await expect(
-          groupInvoiceService.generate(emptyGroup!.id, "2026-04")
-        ).rejects.toThrow("No tenants with billing_invoice_target=group found");
+        await expect(groupInvoiceService.generate(emptyGroup!.id, "2026-04")).rejects.toThrow(
+          "No tenants with billing_invoice_target=group found"
+        );
       } finally {
         await db.delete(tenantGroups).where(eq(tenantGroups.id, emptyGroup!.id));
       }
@@ -224,8 +268,8 @@ describe("groupInvoiceService", () => {
       const inv1 = await groupInvoiceService.generate(GROUP_ID, "2026-04");
       const inv2 = await groupInvoiceService.generate(GROUP_ID, "2026-04");
 
-      const seq1 = parseInt(inv1.invoiceNumber.split("-")[2]!);
-      const seq2 = parseInt(inv2.invoiceNumber.split("-")[2]!);
+      const seq1 = Number.parseInt(inv1.invoiceNumber.split("-")[2]!);
+      const seq2 = Number.parseInt(inv2.invoiceNumber.split("-")[2]!);
       expect(seq2).toBeGreaterThan(seq1);
 
       await db.delete(invoices).where(eq(invoices.id, inv1.id));

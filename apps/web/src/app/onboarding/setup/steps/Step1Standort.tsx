@@ -65,6 +65,7 @@ export default function Step1Standort({ data, onNext, onBack }: Props) {
       </div>
 
       {/* Mode toggle */}
+      {/* biome-ignore lint/a11y/useSemanticElements: role=group on div is correct for a button group, no semantic HTML equivalent */}
       <div role="group" aria-label="Einzugsgebiet-Modus" className="flex gap-2">
         {(["plz", "radius"] as const).map((m) => (
           <button

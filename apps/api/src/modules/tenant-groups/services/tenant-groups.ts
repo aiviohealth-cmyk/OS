@@ -1,5 +1,5 @@
 import { db, tenantGroups, tenants, userGroupMemberships } from "@aivio/db";
-import { eq, and } from "drizzle-orm";
+import { eq, and } from "@aivio/db";
 
 export type CreateGroupInput = {
   name: string;
@@ -43,7 +43,7 @@ export const tenantGroupsService = {
         name: input.name,
         holdingName: input.holdingName,
         holdingAddress: input.holdingAddress,
-      })
+      } as any)
       .returning();
     return group;
   },
@@ -54,7 +54,7 @@ export const tenantGroupsService = {
       .set({
         ...input,
         updatedAt: new Date(),
-      })
+      } as any)
       .where(eq(tenantGroups.id, groupId))
       .returning();
     return group ?? null;
@@ -63,7 +63,7 @@ export const tenantGroupsService = {
   async addTenant(groupId: string, tenantId: string) {
     const [tenant] = await db
       .update(tenants)
-      .set({ groupId, updatedAt: new Date() })
+      .set({ groupId, updatedAt: new Date() } as any)
       .where(eq(tenants.id, tenantId))
       .returning();
     return tenant ?? null;
@@ -72,7 +72,7 @@ export const tenantGroupsService = {
   async removeTenant(groupId: string, tenantId: string) {
     const [tenant] = await db
       .update(tenants)
-      .set({ groupId: null, updatedAt: new Date() })
+      .set({ groupId: null, updatedAt: new Date() } as any)
       .where(and(eq(tenants.id, tenantId), eq(tenants.groupId, groupId)))
       .returning();
     return tenant ?? null;
@@ -87,10 +87,7 @@ export const tenantGroupsService = {
       .select()
       .from(userGroupMemberships)
       .where(
-        and(
-          eq(userGroupMemberships.userId, userId),
-          eq(userGroupMemberships.groupId, groupId)
-        )
+        and(eq(userGroupMemberships.userId, userId), eq(userGroupMemberships.groupId, groupId))
       )
       .limit(1);
     return row ?? null;

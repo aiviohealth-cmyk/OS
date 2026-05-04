@@ -55,11 +55,21 @@ const mockDbChain = {
 
 vi.mock("@aivio/db", () => ({
   db: mockDbChain,
-  leistungsplanungen: { id: "id", tenantId: "tenant_id", patientId: "patient_id", status: "status", deletedAt: "deleted_at" },
+  leistungsplanungen: {
+    id: "id",
+    tenantId: "tenant_id",
+    patientId: "patient_id",
+    status: "status",
+    deletedAt: "deleted_at",
+  },
   leistungsplanungPositionen: { leistungsplanungId: "leistungsplanung_id", tenantId: "tenant_id" },
   patients: { id: "id", tenantId: "tenant_id", kostentraegerId: "kostentraeger_id" },
   leistungskomplexe: { id: "id", basePriceCents: "base_price_cents" },
-  leistungskomplexPreise: { lkId: "lk_id", effectiveTo: "effective_to", preiseCents: "preise_cents" },
+  leistungskomplexPreise: {
+    lkId: "lk_id",
+    effectiveTo: "effective_to",
+    preiseCents: "preise_cents",
+  },
   estimates: { id: "id", tenantId: "tenant_id" },
   estimateItems: { id: "id" },
   eq: vi.fn((a, b) => ({ eq: [a, b] })),

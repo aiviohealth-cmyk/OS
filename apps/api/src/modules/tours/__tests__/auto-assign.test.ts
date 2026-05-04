@@ -8,9 +8,7 @@ function haversineKm(lat1: number, lng1: number, lat2: number, lng2: number): nu
   const dLng = ((lng2 - lng1) * Math.PI) / 180;
   const a =
     Math.sin(dLat / 2) ** 2 +
-    Math.cos((lat1 * Math.PI) / 180) *
-      Math.cos((lat2 * Math.PI) / 180) *
-      Math.sin(dLng / 2) ** 2;
+    Math.cos((lat1 * Math.PI) / 180) * Math.cos((lat2 * Math.PI) / 180) * Math.sin(dLng / 2) ** 2;
   return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 }
 
@@ -38,7 +36,7 @@ function bestInsertionIndex(visit: TestVisit, chain: TestVisit[]): InsertionResu
     return { afterIndex: chain.length - 1, travelDeltaKm: 0 };
   }
 
-  let bestCost = Infinity;
+  let bestCost = Number.POSITIVE_INFINITY;
   let bestIdx = -1;
 
   for (let i = -1; i < chain.length; i++) {

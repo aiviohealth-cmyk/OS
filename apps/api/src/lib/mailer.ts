@@ -26,7 +26,7 @@ async function sendViaMailtrap(msg: EmailMessage): Promise<void> {
   const token = process.env["MAILTRAP_API_TOKEN"]!;
   const inboxId = process.env["MAILTRAP_INBOX_ID"]!;
 
-  const fromEmail = (msg.from ?? FROM).match(/<(.+)>/)?.[1] ?? (msg.from ?? FROM);
+  const fromEmail = (msg.from ?? FROM).match(/<(.+)>/)?.[1] ?? msg.from ?? FROM;
 
   const response = await fetch(`https://sandbox.api.mailtrap.io/api/send/${inboxId}`, {
     method: "POST",
@@ -108,18 +108,18 @@ export async function sendProductionReadyEmail(opts: {
     to: opts.to,
     subject: "Ihr AIvio-Produktivsystem ist bereit",
     text: [
-      `Hallo,`,
-      ``,
+      "Hallo,",
+      "",
       `Ihr Produktivsystem für ${opts.name} wurde erfolgreich eingerichtet.`,
-      ``,
+      "",
       `Login: ${opts.loginUrl}`,
       `E-Mail: ${opts.to}`,
       `Passwort: ${opts.adminPassword}`,
-      ``,
-      `Bitte ändern Sie Ihr Passwort nach dem ersten Login.`,
-      ``,
-      `Mit freundlichen Grüßen,`,
-      `Ihr AIvio-Team`,
+      "",
+      "Bitte ändern Sie Ihr Passwort nach dem ersten Login.",
+      "",
+      "Mit freundlichen Grüßen,",
+      "Ihr AIvio-Team",
     ].join("\n"),
     html: `
 <!DOCTYPE html>

@@ -70,7 +70,8 @@ export async function registerCarePlansRoutes(fastify: FastifyInstance) {
       const { id } = request.params as { id: string };
       const svc = new LeistungsplanungService(tenantId);
       const plan = await svc.findById(id);
-      if (!plan) return reply.code(404).send({ error: { code: "NOT_FOUND", message: "Plan not found" } });
+      if (!plan)
+        return reply.code(404).send({ error: { code: "NOT_FOUND", message: "Plan not found" } });
       return reply.code(200).send({ data: plan });
     }
   );

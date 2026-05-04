@@ -57,7 +57,11 @@ export async function tenantGroupsRoutes(fastify: FastifyInstance) {
       if (!["admin"].includes(user.role)) {
         return reply.status(403).send({ error: "Requires admin role" });
       }
-      const body = request.body as { name: string; holdingName?: string; holdingAddress?: Record<string, unknown> };
+      const body = request.body as {
+        name: string;
+        holdingName?: string;
+        holdingAddress?: Record<string, unknown>;
+      };
       const group = await tenantGroupsService.create(body);
       return reply.status(201).send(group);
     },
@@ -91,7 +95,11 @@ export async function tenantGroupsRoutes(fastify: FastifyInstance) {
         return reply.status(403).send({ error: "Requires group_admin role" });
       }
 
-      const body = request.body as { name?: string; holdingName?: string; holdingAddress?: Record<string, unknown> };
+      const body = request.body as {
+        name?: string;
+        holdingName?: string;
+        holdingAddress?: Record<string, unknown>;
+      };
       const group = await tenantGroupsService.update(request.params.id, body);
       if (!group) return reply.status(404).send({ error: "Group not found" });
       return reply.send(group);

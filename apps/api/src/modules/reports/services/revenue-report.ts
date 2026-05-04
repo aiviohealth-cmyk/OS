@@ -22,8 +22,14 @@ export type RevenueForecastResponse = {
 };
 
 const PALETTE = [
-  "#4F81C7", "#E87040", "#6BAA5E", "#9B59B6",
-  "#E74C3C", "#1ABC9C", "#F39C12", "#2C3E50",
+  "#4F81C7",
+  "#E87040",
+  "#6BAA5E",
+  "#9B59B6",
+  "#E74C3C",
+  "#1ABC9C",
+  "#F39C12",
+  "#2C3E50",
 ];
 
 function tenantColor(tenantId: string): string {
@@ -111,7 +117,14 @@ export const revenueReportService = {
   },
 
   async kpis(groupId: string): Promise<{
-    tenants: Array<{ tenantId: string; tenantName: string; color: string; staffCount: number; clients: number; activeVisitsThisMonth: number }>;
+    tenants: Array<{
+      tenantId: string;
+      tenantName: string;
+      color: string;
+      staffCount: number;
+      clients: number;
+      activeVisitsThisMonth: number;
+    }>;
     consolidated: { staffCount: number; clients: number; activeVisitsThisMonth: number };
   }> {
     const groupTenants = await db
@@ -153,7 +166,8 @@ export const revenueReportService = {
     for (const r of staffRows.rows) staffMap.set(r.tenant_id as string, Number(r.staff_count ?? 0));
 
     const clientMap = new Map<string, number>();
-    for (const r of clientRows.rows) clientMap.set(r.tenant_id as string, Number(r.client_count ?? 0));
+    for (const r of clientRows.rows)
+      clientMap.set(r.tenant_id as string, Number(r.client_count ?? 0));
 
     const visitMap = new Map<string, number>();
     for (const r of visitRows.rows) visitMap.set(r.tenant_id as string, Number(r.visit_count ?? 0));

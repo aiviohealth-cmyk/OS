@@ -1,6 +1,6 @@
 import { db } from "@aivio/db";
 import { userGroupMemberships } from "@aivio/db";
-import { eq, and } from "drizzle-orm";
+import { eq, and } from "@aivio/db";
 
 export class ForbiddenError extends Error {
   statusCode = 403;
@@ -14,12 +14,7 @@ export async function setGroupContext(groupId: string, userId: string): Promise<
   const rows = await db
     .select({ roles: userGroupMemberships.roles })
     .from(userGroupMemberships)
-    .where(
-      and(
-        eq(userGroupMemberships.userId, userId),
-        eq(userGroupMemberships.groupId, groupId)
-      )
-    )
+    .where(and(eq(userGroupMemberships.userId, userId), eq(userGroupMemberships.groupId, groupId)))
     .limit(1);
 
   if (rows.length === 0) {

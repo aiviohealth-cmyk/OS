@@ -90,9 +90,7 @@ export class VerordnungenService {
         ...(data.leistungen !== undefined && { leistungen: data.leistungen as any }),
         updatedAt: new Date(),
       } as any)
-      .where(
-        and(eq(verordnungen.id, id), eq(verordnungen.tenantId, this.tenantId))
-      )
+      .where(and(eq(verordnungen.id, id), eq(verordnungen.tenantId, this.tenantId)))
       .returning();
 
     return result;
@@ -105,19 +103,14 @@ export class VerordnungenService {
     if (!v) throw new Error("VERORDNUNG_NOT_FOUND");
 
     const plan = await db.query.carePlans.findFirst({
-      where: and(
-        eq(carePlans.id, planId),
-        eq(carePlans.tenantId, this.tenantId)
-      ),
+      where: and(eq(carePlans.id, planId), eq(carePlans.tenantId, this.tenantId)),
     });
     if (!plan) throw new Error("PLAN_NOT_FOUND");
 
     const [result] = await db
       .update(verordnungen)
       .set({ carePlanId: planId, updatedAt: new Date() } as any)
-      .where(
-        and(eq(verordnungen.id, verordnungId), eq(verordnungen.tenantId, this.tenantId))
-      )
+      .where(and(eq(verordnungen.id, verordnungId), eq(verordnungen.tenantId, this.tenantId)))
       .returning();
 
     return result;

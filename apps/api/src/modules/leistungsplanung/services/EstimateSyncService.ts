@@ -29,10 +29,7 @@ export class EstimateSyncService {
     const estimateId = (plan as any).linkedEstimateId as string;
 
     const estimate = await db.query.estimates.findFirst({
-      where: and(
-        eq(estimates.id, estimateId),
-        eq(estimates.tenantId, this.tenantId)
-      ),
+      where: and(eq(estimates.id, estimateId), eq(estimates.tenantId, this.tenantId)),
     });
 
     if (!estimate) return;
@@ -45,10 +42,7 @@ export class EstimateSyncService {
     await db
       .delete(estimateItems)
       .where(
-        and(
-          eq(estimateItems.estimateId, estimateId),
-          eq(estimateItems.tenantId, this.tenantId)
-        )
+        and(eq(estimateItems.estimateId, estimateId), eq(estimateItems.tenantId, this.tenantId))
       );
 
     if (items.length > 0) {
@@ -70,8 +64,6 @@ export class EstimateSyncService {
     await db
       .update(estimates)
       .set({ status: "draft", updatedAt: new Date() } as any)
-      .where(
-        and(eq(estimates.id, estimateId), eq(estimates.tenantId, this.tenantId))
-      );
+      .where(and(eq(estimates.id, estimateId), eq(estimates.tenantId, this.tenantId)));
   }
 }

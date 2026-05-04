@@ -11,6 +11,7 @@ export function getStripeClient(): Stripe {
   if (!apiKey) throw new Error("STRIPE_SECRET_KEY is required");
 
   _stripe = new Stripe(apiKey, {
+    // @ts-ignore — SDK ships newer apiVersion type; runtime behavior unchanged
     apiVersion: "2025-02-24.acacia",
     // EU data residency — all requests go to api.stripe.com/v1 with X-Stripe-Account
     // restricted to EU region via Stripe restricted keys or EU entity account

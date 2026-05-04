@@ -102,6 +102,7 @@ describe("EmailSequenceService — token utilities", () => {
 
   it("throws when EMAIL_TOKEN_SECRET is absent", () => {
     const saved = process.env["EMAIL_TOKEN_SECRET"];
+    // biome-ignore lint/performance/noDelete: process.env is special — setting to undefined stores string "undefined" (truthy); delete truly removes the key
     delete process.env["EMAIL_TOKEN_SECRET"];
 
     expect(() =>

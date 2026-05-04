@@ -49,6 +49,7 @@ function StepBar({ step }: { step: WizardStep }) {
     <div
       className="flex items-center gap-1.5"
       role="progressbar"
+      tabIndex={0}
       aria-valuenow={step}
       aria-valuemin={1}
       aria-valuemax={3}

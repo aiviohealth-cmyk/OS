@@ -36,9 +36,7 @@ describe("VerordnungQrParser — FHIR R4", () => {
           resource: {
             resourceType: "Practitioner",
             name: [{ family: "Schulz", given: ["Dr. Karl"] }],
-            identifier: [
-              { type: { coding: [{ code: "LANR" }] }, value: "123456789" },
-            ],
+            identifier: [{ type: { coding: [{ code: "LANR" }] }, value: "123456789" }],
           },
         },
       ],

@@ -49,7 +49,7 @@ export class PflegebudgetService {
     const configs = await db.query.pflegebudgetConfig.findMany({
       where: and(
         eq(pflegebudgetConfig.pflegegrad, pflegegrad),
-        lte(pflegebudgetConfig.gueltigAb, targetMonat + "-01")
+        lte(pflegebudgetConfig.gueltigAb, `${targetMonat}-01`)
       ),
     });
 

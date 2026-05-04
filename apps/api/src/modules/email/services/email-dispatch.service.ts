@@ -113,15 +113,13 @@ export class EmailDispatchService {
           // No email address — suppress so we don't retry forever
           await db
             .update(emailSequenceLogs)
-            .set({ status: "suppressed" as "suppressed" })
+            .set({ status: "suppressed" as const } as any)
             .where(eq(emailSequenceLogs.id, log.logId));
           result.skipped++;
           continue;
         }
 
-        const sequenceEntry = VOICE_DOCUMENTATION_SEQUENCE.find(
-          (e) => e.day === log.sequenceDay
-        );
+        const sequenceEntry = VOICE_DOCUMENTATION_SEQUENCE.find((e) => e.day === log.sequenceDay);
         if (!sequenceEntry) {
           result.skipped++;
           continue;
@@ -161,10 +159,11 @@ export class EmailDispatchService {
       } catch (err) {
         const newRetryCount = (log.retryCount ?? 0) + 1;
         // Suppress after MAX_RETRIES to prevent infinite retries on permanently undeliverable addresses
-        const nextStatus = newRetryCount >= MAX_RETRIES ? ("suppressed" as const) : ("scheduled" as const);
+        const nextStatus =
+          newRetryCount >= MAX_RETRIES ? ("suppressed" as const) : ("scheduled" as const);
         await db
           .update(emailSequenceLogs)
-          .set({ status: nextStatus, retryCount: newRetryCount })
+          .set({ status: nextStatus, retryCount: newRetryCount } as any)
           .where(eq(emailSequenceLogs.id, log.logId));
         result.failed++;
       }
@@ -201,7 +200,13 @@ export class EmailDispatchService {
       VOICE_DOCUMENTATION_SEQUENCE_ID
     );
 
-    const html = buildTemplateHtml(opts.userId, opts.day, openToken, unsubToken, getCtaDestination(opts.day));
+    const html = buildTemplateHtml(
+      opts.userId,
+      opts.day,
+      openToken,
+      unsubToken,
+      getCtaDestination(opts.day)
+    );
 
     await sendSequenceEmail({
       to: toAddress,

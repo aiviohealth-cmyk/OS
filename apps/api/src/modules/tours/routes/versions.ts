@@ -107,11 +107,7 @@ export async function tourVersionsRoutes(fastify: any) {
 
       try {
         const { comment } = saveDraftBody.parse(request.body ?? {});
-        const version = await tourVersionsService.saveDraft(
-          tenantId,
-          request.params.id,
-          comment
-        );
+        const version = await tourVersionsService.saveDraft(tenantId, request.params.id, comment);
         return reply.status(201).send(version);
       } catch (err) {
         if ((err as Error).message.includes("not found")) {
@@ -152,11 +148,7 @@ export async function tourVersionsRoutes(fastify: any) {
 
       try {
         const { comment } = releaseBody.parse(request.body ?? {});
-        const result = await tourVersionsService.releaseTour(
-          tenantId,
-          request.params.id,
-          comment
-        );
+        const result = await tourVersionsService.releaseTour(tenantId, request.params.id, comment);
 
         broadcast(tenantId, {
           type: "tour:released",

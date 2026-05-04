@@ -1,11 +1,7 @@
 // @ts-nocheck
 import { createTenantDb, asTenantId } from "@aivio/db";
 import { tours, visits, staff, patients, tourAutoAssignDrafts } from "@aivio/db";
-import type {
-  Tour,
-  TourAutoAssignDraft,
-  AutoAssignProposal,
-} from "@aivio/db";
+import type { Tour, TourAutoAssignDraft, AutoAssignProposal } from "@aivio/db";
 import { eq, and, asc, isNull, sql } from "@aivio/db";
 
 // Microdegree precision (stored as lat_microdeg / lng_microdeg = degrees * 1e6)
@@ -19,20 +15,13 @@ const COST_PER_KM_EUR = 0.3;
 const DRAFT_TTL_MS = 30 * 60 * 1000;
 
 /** Haversine distance in kilometres between two lat/lng points. */
-function haversineKm(
-  lat1: number,
-  lng1: number,
-  lat2: number,
-  lng2: number
-): number {
+function haversineKm(lat1: number, lng1: number, lat2: number, lng2: number): number {
   const R = 6371;
   const dLat = ((lat2 - lat1) * Math.PI) / 180;
   const dLng = ((lng2 - lng1) * Math.PI) / 180;
   const a =
     Math.sin(dLat / 2) ** 2 +
-    Math.cos((lat1 * Math.PI) / 180) *
-      Math.cos((lat2 * Math.PI) / 180) *
-      Math.sin(dLng / 2) ** 2;
+    Math.cos((lat1 * Math.PI) / 180) * Math.cos((lat2 * Math.PI) / 180) * Math.sin(dLng / 2) ** 2;
   return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 }
 
@@ -94,13 +83,7 @@ export class AutoAssignService {
     const dateTours = await db
       .select()
       .from(tours)
-      .where(
-        and(
-          eq(tours.tenantId, tenantId),
-          eq(tours.date, date),
-          isNull(tours.deletedAt)
-        )
-      );
+      .where(and(eq(tours.tenantId, tenantId), eq(tours.date, date), isNull(tours.deletedAt)));
 
     if (dateTours.length === 0) {
       // No tours available: nothing can be assigned
@@ -140,25 +123,15 @@ export class AutoAssignService {
       .orderBy(asc(visits.scheduledAt));
 
     // Load patients for coordinate data
-    const patientIds = [
-      ...new Set(unassignedVisitRows.map((v) => v.patientId)),
-    ];
-    const patientRows = await db
-      .select()
-      .from(patients)
-      .where(eq(patients.tenantId, tenantId));
+    const patientIds = [...new Set(unassignedVisitRows.map((v) => v.patientId))];
+    const patientRows = await db.select().from(patients).where(eq(patients.tenantId, tenantId));
     const patientMap = new Map(patientRows.map((p) => [p.id, p]));
 
     // Load already-assigned visits per tour (for insertion ordering)
     const assignedVisitRows = await db
       .select()
       .from(visits)
-      .where(
-        and(
-          eq(visits.tenantId, tenantId),
-          sql`${visits.scheduledAt}::date = ${date}::date`
-        )
-      )
+      .where(and(eq(visits.tenantId, tenantId), sql`${visits.scheduledAt}::date = ${date}::date`))
       .orderBy(asc(visits.sortOrder), asc(visits.scheduledAt));
 
     // Build initial tour slots with existing visits
@@ -221,10 +194,7 @@ export class AutoAssignService {
 
         for (const [tourId, slot] of tourSlots) {
           // Qualification check
-          if (
-            slot.staffQualifications.length === 0 &&
-            visit.qualificationRequired.length > 0
-          ) {
+          if (slot.staffQualifications.length === 0 && visit.qualificationRequired.length > 0) {
             continue; // blocked
           }
 
@@ -270,10 +240,7 @@ export class AutoAssignService {
     }
 
     // Compute expected Deckungsbeitrag delta (travel cost saved vs worst-case random assignment)
-    const totalSavedKm = [...tourSlots.values()].reduce(
-      (sum, s) => sum + s.totalTravelKm,
-      0
-    );
+    const totalSavedKm = [...tourSlots.values()].reduce((sum, s) => sum + s.totalTravelKm, 0);
     const deckungsbeitragDelta = -(totalSavedKm * COST_PER_KM_EUR);
 
     const [draft] = await db
@@ -305,10 +272,7 @@ export class AutoAssignService {
       .select()
       .from(tourAutoAssignDrafts)
       .where(
-        and(
-          eq(tourAutoAssignDrafts.id, draftId),
-          eq(tourAutoAssignDrafts.tenantId, tenantId)
-        )
+        and(eq(tourAutoAssignDrafts.id, draftId), eq(tourAutoAssignDrafts.tenantId, tenantId))
       );
 
     if (!draft) throw new Error(`Draft ${draftId} not found`);
@@ -330,10 +294,7 @@ export class AutoAssignService {
     await db
       .delete(tourAutoAssignDrafts)
       .where(
-        and(
-          eq(tourAutoAssignDrafts.id, draftId),
-          eq(tourAutoAssignDrafts.tenantId, tenantId)
-        )
+        and(eq(tourAutoAssignDrafts.id, draftId), eq(tourAutoAssignDrafts.tenantId, tenantId))
       );
 
     return { updatedCount: proposals.length, proposals };
@@ -347,29 +308,20 @@ export class AutoAssignService {
     await db
       .delete(tourAutoAssignDrafts)
       .where(
-        and(
-          eq(tourAutoAssignDrafts.id, draftId),
-          eq(tourAutoAssignDrafts.tenantId, tenantId)
-        )
+        and(eq(tourAutoAssignDrafts.id, draftId), eq(tourAutoAssignDrafts.tenantId, tenantId))
       );
   }
 
   /**
    * Get a draft by ID.
    */
-  async getDraft(
-    tenantId: string,
-    draftId: string
-  ): Promise<TourAutoAssignDraft | undefined> {
+  async getDraft(tenantId: string, draftId: string): Promise<TourAutoAssignDraft | undefined> {
     const db = await createTenantDb(asTenantId(tenantId));
     const [draft] = await db
       .select()
       .from(tourAutoAssignDrafts)
       .where(
-        and(
-          eq(tourAutoAssignDrafts.id, draftId),
-          eq(tourAutoAssignDrafts.tenantId, tenantId)
-        )
+        and(eq(tourAutoAssignDrafts.id, draftId), eq(tourAutoAssignDrafts.tenantId, tenantId))
       );
     return draft;
   }
@@ -379,10 +331,7 @@ export class AutoAssignService {
    * Returns null if no geo data is available (visit or tour has no coordinates).
    * Uses cheapest-insertion heuristic: minimize additional distance.
    */
-  private bestInsertionScore(
-    visit: VisitWithCoords,
-    slot: TourSlot
-  ): InsertionScore | null {
+  private bestInsertionScore(visit: VisitWithCoords, slot: TourSlot): InsertionScore | null {
     const { lat: vLat, lng: vLng } = visit;
 
     if (vLat === null || vLng === null) {
@@ -408,7 +357,7 @@ export class AutoAssignService {
       };
     }
 
-    let bestCost = Infinity;
+    let bestCost = Number.POSITIVE_INFINITY;
     let bestIdx = -1;
 
     // Try inserting at every position
@@ -494,35 +443,25 @@ export class AutoAssignService {
     const visitLng = patient?.lng != null ? patient.lng * MICRODEG_TO_DEG : null;
 
     // Get all tours for the same date as this visit
-    const visitDate = (visit.scheduledAt instanceof Date ? visit.scheduledAt : new Date(visit.scheduledAt))
+    const visitDate = (
+      visit.scheduledAt instanceof Date ? visit.scheduledAt : new Date(visit.scheduledAt)
+    )
       .toISOString()
       .split("T")[0];
 
     const dateTours = await db
       .select()
       .from(tours)
-      .where(
-        and(
-          eq(tours.tenantId, tenantId),
-          eq(tours.date, visitDate),
-          isNull(tours.deletedAt)
-        )
-      );
+      .where(and(eq(tours.tenantId, tenantId), eq(tours.date, visitDate), isNull(tours.deletedAt)));
 
     if (dateTours.length === 0) return [];
 
     // Load staff info
-    const staffRows = await db
-      .select()
-      .from(staff)
-      .where(eq(staff.tenantId, tenantId));
+    const staffRows = await db.select().from(staff).where(eq(staff.tenantId, tenantId));
     const staffMap = new Map(staffRows.map((s) => [s.id, s]));
 
     // Load patients for coordinate data
-    const patientRows = await db
-      .select()
-      .from(patients)
-      .where(eq(patients.tenantId, tenantId));
+    const patientRows = await db.select().from(patients).where(eq(patients.tenantId, tenantId));
     const patientMap = new Map(patientRows.map((p) => [p.id, p]));
 
     // Load existing tour visits
@@ -530,10 +469,7 @@ export class AutoAssignService {
       .select()
       .from(visits)
       .where(
-        and(
-          eq(visits.tenantId, tenantId),
-          sql`${visits.scheduledAt}::date = ${visitDate}::date`
-        )
+        and(eq(visits.tenantId, tenantId), sql`${visits.scheduledAt}::date = ${visitDate}::date`)
       )
       .orderBy(asc(visits.sortOrder), asc(visits.scheduledAt));
 
@@ -545,7 +481,8 @@ export class AutoAssignService {
       id: visit.id,
       patientId: visit.patientId,
       staffId: visit.staffId,
-      scheduledAt: visit.scheduledAt instanceof Date ? visit.scheduledAt : new Date(visit.scheduledAt),
+      scheduledAt:
+        visit.scheduledAt instanceof Date ? visit.scheduledAt : new Date(visit.scheduledAt),
       sortOrder: visit.sortOrder ?? 0,
       status: visit.status,
       lat: visitLat,
@@ -581,11 +518,9 @@ export class AutoAssignService {
       const score = this.bestInsertionScore(vObj, slot);
       if (!score) continue;
 
-      const qualStatus: "ok" | "warning" =
-        tourStaff?.qualifications?.length ? "ok" : "warning";
+      const qualStatus: "ok" | "warning" = tourStaff?.qualifications?.length ? "ok" : "warning";
 
-      const afterVisit =
-        score.afterIndex >= 0 ? slot.currentVisits[score.afterIndex] : null;
+      const afterVisit = score.afterIndex >= 0 ? slot.currentVisits[score.afterIndex] : null;
       const nextVisit =
         score.afterIndex + 1 < slot.currentVisits.length
           ? slot.currentVisits[score.afterIndex + 1]
@@ -609,8 +544,8 @@ export class AutoAssignService {
         score.deckungsbeitragDeltaEur < 0
           ? `${staffName}, Slot ${slotLabel} — ${deltaPct}% niedrigerer Deckungsbeitrag`
           : score.deckungsbeitragDeltaEur === 0
-          ? `${staffName}, Slot ${slotLabel} — kein Unterschied`
-          : `${staffName}, Slot ${slotLabel} — ${deltaPct}% höherer Deckungsbeitrag`;
+            ? `${staffName}, Slot ${slotLabel} — kein Unterschied`
+            : `${staffName}, Slot ${slotLabel} — ${deltaPct}% höherer Deckungsbeitrag`;
 
       results.push({
         tourId: tour.id,
@@ -619,7 +554,9 @@ export class AutoAssignService {
         staffName,
         insertAfterVisitId: afterVisit?.id ?? null,
         scheduledAtSlot: slotTime
-          ? (slotTime instanceof Date ? slotTime.toISOString() : String(slotTime))
+          ? slotTime instanceof Date
+            ? slotTime.toISOString()
+            : String(slotTime)
           : null,
         travelTimeMinutes: Math.round(score.travelDeltaMinutes),
         travelDistanceKm: Math.round(score.travelDeltaKm * 10) / 10,
