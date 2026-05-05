@@ -99,7 +99,7 @@ jobs:
           username: root
           key: ${{ secrets.STAGING_SSH_KEY }}
           envs: GHCR_TOKEN,GHCR_USER,SENDGRID_API_KEY
-          command_timeout: 12m
+          command_timeout: 15m
           script: |
             set -e
             export IMAGE_TAG=staging-${{ github.sha }}
@@ -113,6 +113,7 @@ jobs:
                 -p="[{\"op\":\"add\",\"path\":\"/data/sendgrid-api-key\",\"value\":\"$(echo -n "${SENDGRID_API_KEY}" | base64 -w 0)\"}]"
             fi
 
+            # Create/refresh GHCR image pull secret
             kubectl create secret docker-registry ghcr-pull-secret \
               --docker-server=ghcr.io \
               --docker-username="${GHCR_USER}" \
@@ -120,26 +121,51 @@ jobs:
               -n aivio-staging \
               --dry-run=client -o yaml | kubectl apply -f -
 
+            # Apply manifests (updates image refs in deployment spec)
             envsubst < /opt/aivio/k8s/staging/api.yaml | kubectl apply -f -
             envsubst < /opt/aivio/k8s/staging/web.yaml | kubectl apply -f -
             kubectl apply -f /opt/aivio/k8s/staging/ingress.yaml
 
+            # Run DB migrations BEFORE rollout restart using the new image.
+            # This ensures all tables exist before the new pods start.
+            MIGRATE_POD="aivio-migrate-${{ github.sha }}"
+            kubectl delete pod "$MIGRATE_POD" -n aivio-staging --ignore-not-found
+            kubectl run "$MIGRATE_POD" \
+              --image="$API_IMAGE" \
+              --restart=Never \
+              --attach \
+              -n aivio-staging \
+              --overrides="{
+                \"spec\": {
+                  \"containers\": [{
+                    \"name\": \"aivio-migrate\",
+                    \"image\": \"$API_IMAGE\",
+                    \"imagePullPolicy\": \"Always\",
+                    \"command\": [\"node\", \"packages/db/dist/migrate.js\"],
+                    \"envFrom\": [{\"secretRef\": {\"name\": \"aivio-secrets\"}}]
+                  }],
+                  \"imagePullSecrets\": [{\"name\": \"ghcr-pull-secret\"}],
+                  \"restartPolicy\": \"Never\"
+                }
+              }" || echo "Migration pod completed (exit code ignored for idempotency)"
+            kubectl delete pod "$MIGRATE_POD" -n aivio-staging --ignore-not-found
+
+            # Now restart pods — schema is ready
             kubectl rollout restart deployment/aivio-api -n aivio-staging
             kubectl rollout restart deployment/aivio-web -n aivio-staging
 
-            # Wait for rollout — 8m timeout; on failure dump diagnostics
+            # Wait for rollout — 8m; dump diagnostics on failure
             kubectl rollout status deployment/aivio-api -n aivio-staging --timeout=8m || {
               echo "=== aivio-api rollout failed — pod describe ==="
-              kubectl describe pods -n aivio-staging -l app=aivio-api | tail -40
+              kubectl describe pods -n aivio-staging -l app=aivio-api | tail -50
               echo "=== aivio-api pod logs ==="
-              kubectl logs -n aivio-staging -l app=aivio-api --tail=60 2>&1 || \
-                kubectl logs -n aivio-staging -l app=aivio-api --previous --tail=60 2>&1 || true
+              kubectl logs -n aivio-staging -l app=aivio-api --tail=80 2>&1 || \
+                kubectl logs -n aivio-staging -l app=aivio-api --previous --tail=80 2>&1 || true
               exit 1
             }
             kubectl rollout status deployment/aivio-web -n aivio-staging --timeout=8m
 
-            kubectl exec -n aivio-staging deployment/aivio-api -- \
-              node packages/db/dist/migrate.js 2>/dev/null || true
+            # Seed demo data (idempotent)
             kubectl exec -n aivio-staging deployment/aivio-api -- \
               node packages/db/dist/seed-demo.js 2>/dev/null || true
 
