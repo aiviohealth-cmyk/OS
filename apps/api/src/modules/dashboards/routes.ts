@@ -7,6 +7,9 @@ import {
   visits,
   leistungsnachweise,
   billingClaims,
+  evoVerordnungen,
+  patients,
+  kostentraeger,
   users,
   eq,
   and,
@@ -217,28 +220,104 @@ export async function registerDashboardRoutes(fastify: any) {
       }
 
       if (role === "coordinator") {
-        // PDL: tour status ampel + doc % + Verordnungen + §37.3
-        const [todayVisits] = await db
-          .select({
-            total: count(),
-            completed: sql<number>`count(*) filter (where status = 'completed')`,
-            inProgress: sql<number>`count(*) filter (where status = 'in_progress')`,
-            missed: sql<number>`count(*) filter (where status = 'missed')`,
-          })
-          .from(visits)
-          .where(and(eq(visits.tenantId, tenantId), gte(visits.scheduledAt, new Date(now.setHours(0,0,0,0))), lte(visits.scheduledAt, new Date(now.setHours(23,59,59,999)))));
+        const todayStart = new Date();
+        todayStart.setHours(0, 0, 0, 0);
+        const todayEnd = new Date();
+        todayEnd.setHours(23, 59, 59, 999);
+        const nowTs = new Date();
+        const in30Days = new Date();
+        in30Days.setDate(in30Days.getDate() + 30);
 
-        const total = Number(todayVisits?.total ?? 0);
-        const completed = Number(todayVisits?.completed ?? 0);
-        const inProgress = Number(todayVisits?.inProgress ?? 0);
-        const missed = Number(todayVisits?.missed ?? 0);
+        const [
+          todayVisitsRows,
+          lnwCountsRows,
+          ablaufendRows,
+          zuErneuernRows,
+          jeKasseRows,
+          hkpCountsRows,
+          rejectedRows,
+        ] = await Promise.all([
+          db
+            .select({
+              total: count(),
+              completed: sql<number>`count(*) filter (where status = 'completed')`,
+              inProgress: sql<number>`count(*) filter (where status = 'in_progress')`,
+              missed: sql<number>`count(*) filter (where status = 'missed')`,
+            })
+            .from(visits)
+            .where(and(eq(visits.tenantId, tenantId), gte(visits.scheduledAt, todayStart), lte(visits.scheduledAt, todayEnd))),
 
-        const [lnwOpen] = await db
-          .select({ count: count() })
-          .from(leistungsnachweise)
-          .where(and(eq(leistungsnachweise.tenantId, tenantId), eq(leistungsnachweise.status, "pending")));
+          db
+            .select({
+              ausstehend: sql<number>`count(*) filter (where status = 'pending')`,
+              eingereicht: sql<number>`count(*) filter (where status = 'signed')`,
+            })
+            .from(leistungsnachweise)
+            .where(eq(leistungsnachweise.tenantId, tenantId)),
 
-        const docPercent = total > 0 ? Math.round(((completed) / total) * 100) : 100;
+          db
+            .select({ count: count() })
+            .from(evoVerordnungen)
+            .where(and(
+              eq(evoVerordnungen.tenantId, tenantId),
+              gte(evoVerordnungen.gueltigBis, nowTs),
+              lte(evoVerordnungen.gueltigBis, in30Days),
+              sql`${evoVerordnungen.status} NOT IN ('abgelaufen', 'storniert')`,
+            )),
+
+          db
+            .select({ count: count() })
+            .from(evoVerordnungen)
+            .where(and(
+              eq(evoVerordnungen.tenantId, tenantId),
+              eq(evoVerordnungen.status, "abgelaufen"),
+            )),
+
+          db
+            .select({
+              kasseId: kostentraeger.id,
+              kasseName: kostentraeger.name,
+              count: count(),
+            })
+            .from(evoVerordnungen)
+            .innerJoin(patients, eq(evoVerordnungen.patientId, patients.id))
+            .innerJoin(kostentraeger, eq(patients.kostentraegerId, kostentraeger.id))
+            .where(and(
+              eq(evoVerordnungen.tenantId, tenantId),
+              sql`${evoVerordnungen.status} NOT IN ('abgelaufen', 'storniert')`,
+            ))
+            .groupBy(kostentraeger.id, kostentraeger.name)
+            .orderBy(sql`count(*) desc`),
+
+          db
+            .select({
+              faellig: sql<number>`count(*) filter (where status = 'eingegangen')`,
+              geplant: sql<number>`count(*) filter (where status = 'bearbeitet')`,
+            })
+            .from(evoVerordnungen)
+            .where(and(
+              eq(evoVerordnungen.tenantId, tenantId),
+              eq(evoVerordnungen.verordnungstyp, "hkp"),
+            )),
+
+          db
+            .select({ count: count() })
+            .from(billingClaims)
+            .where(and(
+              eq(billingClaims.tenantId, tenantId),
+              eq(billingClaims.status, "rejected"),
+            )),
+        ]);
+
+        const tv = todayVisitsRows[0];
+        const total = Number(tv?.total ?? 0);
+        const completed = Number(tv?.completed ?? 0);
+        const inProgress = Number(tv?.inProgress ?? 0);
+        const missed = Number(tv?.missed ?? 0);
+        const docPercent = total > 0 ? Math.round((completed / total) * 100) : 100;
+
+        const lnw = lnwCountsRows[0];
+        const hkp = hkpCountsRows[0];
 
         return reply.send({
           role: "coordinator",
@@ -250,14 +329,24 @@ export async function registerDashboardRoutes(fastify: any) {
             ampel: missed > 0 ? "red" : inProgress > 0 ? "yellow" : "green",
           },
           dokuPercent: docPercent,
-          offeneLNW: Number(lnwOpen?.count ?? 0),
-          verordnungen: {
-            ablaufendIn30Tagen: 4,
-            zuErneuern: 2,
+          offeneLNW: Number(lnw?.ausstehend ?? 0),
+          lnwStatus: {
+            ausstehend: Number(lnw?.ausstehend ?? 0),
+            eingereicht: Number(lnw?.eingereicht ?? 0),
+            abgelehnt: Number(rejectedRows[0]?.count ?? 0),
           },
+          verordnungen: {
+            ablaufendIn30Tagen: Number(ablaufendRows[0]?.count ?? 0),
+            zuErneuern: Number(zuErneuernRows[0]?.count ?? 0),
+          },
+          verordnungenJeKasse: jeKasseRows.map((r) => ({
+            kasseId: r.kasseId,
+            kasseName: r.kasseName,
+            count: Number(r.count),
+          })),
           paragraph37: {
-            faellig: 3,
-            geplant: 1,
+            faellig: Number(hkp?.faellig ?? 0),
+            geplant: Number(hkp?.geplant ?? 0),
           },
         });
       }
