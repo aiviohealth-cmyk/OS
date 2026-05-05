@@ -1,4 +1,5 @@
 import { registerPatientRoutes } from "./routes/patients.js";
+import { registerTenantSettingsRoutes } from "./routes/tenant-settings.js";
 import { registerStaffRoutes } from "./routes/staff.js";
 import { registerContractRoutes } from "./routes/contracts.js";
 import { registerKostentraegerRoutes } from "./routes/kostentraeger.js";
@@ -10,6 +11,7 @@ import { registerStaffQualificationsRoutes } from "./routes/staff-qualifications
 
 export async function registerStammdatenModule(fastify: any) {
   // Register all stammdaten routes
+  await registerTenantSettingsRoutes(fastify);
   await registerPatientRoutes(fastify);
   await registerStaffRoutes(fastify);
   await registerContractRoutes(fastify);

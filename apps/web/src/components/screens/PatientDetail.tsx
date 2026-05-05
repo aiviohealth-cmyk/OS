@@ -124,6 +124,222 @@ const DSGVO_FIELDS: EditableField[] = [
   { key: "bewertungsinstanz", label: "Bewertungsinstanz (MDK-Region)" },
 ];
 
+const PFLEGESITUATION_FIELDS: EditableField[] = [
+  {
+    key: "mobilitaet",
+    label: "Mobilität",
+    type: "select",
+    options: [
+      { value: "selbststaendig", label: "Selbstständig" },
+      { value: "eingeschraenkt", label: "Eingeschränkt" },
+      { value: "abhaengig", label: "Abhängig" },
+      { value: "bettlaegerig", label: "Bettlägerig" },
+    ],
+  },
+  {
+    key: "hygienebedarf",
+    label: "Hygienebedarf",
+    type: "select",
+    options: [
+      { value: "keine_besonderheiten", label: "Keine Besonderheiten" },
+      { value: "kontaktisolation", label: "Kontaktisolation" },
+      { value: "troepfchenisolation", label: "Tröpfchenisolation" },
+      { value: "vollschutz", label: "Vollschutz" },
+    ],
+  },
+  {
+    key: "ernaehrungsform",
+    label: "Ernährungsform",
+    type: "select",
+    options: [
+      { value: "normal", label: "Normal (oral)" },
+      { value: "sonde", label: "Sonde" },
+      { value: "partiell", label: "Partiell" },
+      { value: "parenteral", label: "Parenteral (i.v.)" },
+    ],
+  },
+  {
+    key: "kommunikation",
+    label: "Kommunikation",
+    type: "select",
+    options: [
+      { value: "uneingeschraenkt", label: "Uneingeschränkt" },
+      { value: "eingeschraenkt", label: "Eingeschränkt" },
+      { value: "nonverbal", label: "Nonverbal" },
+    ],
+  },
+  {
+    key: "kognitiverStatus",
+    label: "Kognitiver Status",
+    type: "select",
+    options: [
+      { value: "orientiert", label: "Orientiert" },
+      { value: "leicht_eingeschraenkt", label: "Leicht eingeschränkt" },
+      { value: "mittel_eingeschraenkt", label: "Mittel eingeschränkt" },
+      { value: "schwer_eingeschraenkt", label: "Schwer eingeschränkt" },
+    ],
+  },
+  {
+    key: "sturzrisiko",
+    label: "Sturzrisiko",
+    type: "select",
+    options: [
+      { value: "niedrig", label: "Niedrig" },
+      { value: "mittel", label: "Mittel" },
+      { value: "hoch", label: "Hoch" },
+    ],
+  },
+  {
+    key: "dekubitusrisiko",
+    label: "Dekubitusrisiko (Braden)",
+    type: "select",
+    options: [
+      { value: "kein", label: "Kein Risiko" },
+      { value: "niedrig", label: "Niedrig" },
+      { value: "mittel", label: "Mittel" },
+      { value: "hoch", label: "Hoch" },
+    ],
+  },
+];
+
+const VORSORGE_FIELDS: EditableField[] = [
+  { key: "vorsorgevollmachtDatum", label: "Vorsorgevollmacht ausgestellt am", type: "date" },
+  { key: "patientenverfuegungDatum", label: "Patientenverfügung ausgestellt am", type: "date" },
+  { key: "betreuungsgerichtBez", label: "Zuständiges Betreuungsgericht" },
+  { key: "betreuungsgerichtAz", label: "Betreuungsgericht Aktenzeichen" },
+  { key: "naechsterAngehoerigeName", label: "Nächster Angehöriger (informiert, nicht bevollmächtigt)" },
+];
+
+// Generic JSONB array inline editor
+function JsonbArrayEditor<T extends Record<string, unknown>>({
+  label,
+  value,
+  fieldDefs,
+  emptyItem,
+  onSave,
+}: {
+  label: string;
+  value: T[] | null | undefined;
+  fieldDefs: { key: keyof T; label: string; type?: "text" | "select"; options?: { value: string; label: string }[] }[];
+  emptyItem: T;
+  onSave: (rows: T[]) => Promise<void>;
+}) {
+  const [editing, setEditing] = React.useState(false);
+  const [rows, setRows] = React.useState<T[]>([]);
+  const [saving, setSaving] = React.useState(false);
+
+  const startEdit = () => {
+    setRows(value ? [...value] : []);
+    setEditing(true);
+  };
+
+  const cancel = () => setEditing(false);
+
+  const save = async () => {
+    setSaving(true);
+    try {
+      await onSave(rows);
+      setEditing(false);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const updateRow = (idx: number, key: keyof T, val: string) => {
+    setRows((prev) => prev.map((r, i) => (i === idx ? { ...r, [key]: val } : r)));
+  };
+
+  const addRow = () => setRows((prev) => [...prev, { ...emptyItem }]);
+
+  const removeRow = (idx: number) => setRows((prev) => prev.filter((_, i) => i !== idx));
+
+  const displayRows = value && value.length > 0 ? value : null;
+
+  return (
+    <div className="py-1 border-b border-slate-100 dark:border-slate-800 last:border-0">
+      <div className="flex items-start justify-between gap-2">
+        <p className="text-caption font-medium text-slate-500 dark:text-slate-400">{label}</p>
+        {!editing && (
+          <button
+            type="button"
+            onClick={startEdit}
+            className="text-caption text-primary-500 hover:text-primary-700 dark:hover:text-primary-300 transition-colors shrink-0"
+          >
+            Bearbeiten
+          </button>
+        )}
+      </div>
+      {editing ? (
+        <div className="mt-2 space-y-2">
+          {rows.map((row, idx) => (
+            <div key={idx} className="flex flex-wrap gap-2 items-start border border-slate-200 dark:border-slate-700 rounded-md p-2">
+              {fieldDefs.map((fd) => (
+                <div key={String(fd.key)} className="flex-1 min-w-24">
+                  <p className="text-caption text-slate-500 dark:text-slate-400 mb-0.5">{fd.label}</p>
+                  {fd.type === "select" && fd.options ? (
+                    <select
+                      value={String(row[fd.key] ?? "")}
+                      onChange={(e) => updateRow(idx, fd.key, e.target.value)}
+                      className="w-full text-caption rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-50 px-1.5 py-1"
+                    >
+                      <option value="">— Wählen —</option>
+                      {fd.options.map((o) => (
+                        <option key={o.value} value={o.value}>{o.label}</option>
+                      ))}
+                    </select>
+                  ) : (
+                    <input
+                      type="text"
+                      value={String(row[fd.key] ?? "")}
+                      onChange={(e) => updateRow(idx, fd.key, e.target.value)}
+                      className="w-full text-caption rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-50 px-1.5 py-1"
+                    />
+                  )}
+                </div>
+              ))}
+              <button
+                type="button"
+                onClick={() => removeRow(idx)}
+                className="mt-5 text-caption text-red-500 hover:text-red-700"
+                aria-label="Eintrag entfernen"
+              >
+                ✕
+              </button>
+            </div>
+          ))}
+          <div className="flex gap-2">
+            <button
+              type="button"
+              onClick={addRow}
+              className="text-caption text-primary-500 hover:text-primary-700 dark:hover:text-primary-300"
+            >
+              + Hinzufügen
+            </button>
+          </div>
+          <div className="flex gap-2 mt-1">
+            <Button size="sm" onClick={save} isLoading={saving} disabled={saving}>Speichern</Button>
+            <Button size="sm" variant="ghost" onClick={cancel} disabled={saving}>Abbrechen</Button>
+          </div>
+        </div>
+      ) : (
+        <div className="mt-1">
+          {displayRows ? (
+            <ul className="space-y-0.5">
+              {displayRows.map((row, idx) => (
+                <li key={idx} className="text-body text-slate-900 dark:text-slate-50 text-caption">
+                  {fieldDefs.map((fd) => row[fd.key] ? String(row[fd.key]) : "").filter(Boolean).join(" · ")}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="text-body text-slate-900 dark:text-slate-50">—</p>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
 function StammdatenTab({
   patient,
   onUpdate,
@@ -255,6 +471,9 @@ function StammdatenTab({
 
   const showKassengruppe = patient.kostentraegerTyp === "gkv";
   const hasVertreter = patient.vertreterTyp && patient.vertreterTyp !== "keine";
+
+  const schluckstoerungWarning =
+    patient.schluckstoerung && patient.ernaehrungsform === "normal";
 
   return (
     <div className="space-y-4">
@@ -403,6 +622,148 @@ function StammdatenTab({
         </CardHeader>
         <CardContent className="space-y-3">
           {DSGVO_FIELDS.map(renderField)}
+        </CardContent>
+      </Card>
+
+      {/* Klinische Informationen (MDK QPR Ambulant) */}
+      <Card>
+        <CardHeader>
+          <h3 className="text-h3 font-semibold text-slate-900 dark:text-slate-50">
+            Klinische Informationen
+          </h3>
+          <p className="text-caption text-slate-500 dark:text-slate-400 mt-0.5">MDK QPR Ambulant-prüfungsrelevant ab 01.07.2026</p>
+        </CardHeader>
+        <CardContent className="space-y-3">
+          <JsonbArrayEditor
+            label="Diagnosen (ICD-10)"
+            value={patient.icdCodes}
+            fieldDefs={[
+              { key: "code" as const, label: "ICD-Code" },
+              { key: "bezeichnung" as const, label: "Bezeichnung" },
+              { key: "typ" as const, label: "Typ", type: "select", options: [{ value: "haupt", label: "Hauptdiagnose" }, { value: "neben", label: "Nebendiagnose" }] },
+              { key: "datum" as const, label: "Datum" },
+            ]}
+            emptyItem={{ code: "", bezeichnung: "", typ: "neben" as const, datum: "" }}
+            onSave={(rows) => onUpdate({ icdCodes: rows.filter((r) => r.code) as PatientDetailType["icdCodes"] })}
+          />
+          <JsonbArrayEditor
+            label="Allergien"
+            value={patient.allergien}
+            fieldDefs={[
+              { key: "allergen" as const, label: "Allergen" },
+              { key: "schweregrad" as const, label: "Schweregrad", type: "select", options: [{ value: "mild", label: "Mild" }, { value: "moderat", label: "Moderat" }, { value: "schwer", label: "Schwer" }] },
+              { key: "reaktion" as const, label: "Reaktion" },
+            ]}
+            emptyItem={{ allergen: "", schweregrad: "mild" as const, reaktion: "" }}
+            onSave={(rows) => onUpdate({ allergien: rows.filter((r) => r.allergen) as PatientDetailType["allergien"] })}
+          />
+          <div className="flex items-start justify-between gap-2 py-1 border-b border-slate-100 dark:border-slate-800">
+            <div className="flex-1">
+              <p className="text-caption font-medium text-slate-500 dark:text-slate-400">Kontraindikationen</p>
+              {editingField === "kontraindikationen" ? (
+                <div className="flex gap-2 mt-1">
+                  <textarea
+                    value={fieldValue}
+                    onChange={(e) => setFieldValue(e.target.value)}
+                    rows={3}
+                    className="flex-1 text-body rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-50 px-2 py-1 focus:outline-none focus:ring-2 focus:ring-primary-500"
+                  />
+                  <Button size="sm" onClick={() => saveField({ key: "kontraindikationen", label: "Kontraindikationen", type: "textarea" })} isLoading={isSaving} disabled={isSaving}>✓</Button>
+                  <Button size="sm" variant="ghost" onClick={cancelEdit} disabled={isSaving}>✕</Button>
+                </div>
+              ) : (
+                <p className="text-body text-slate-900 dark:text-slate-50">{patient.kontraindikationen ?? "—"}</p>
+              )}
+            </div>
+            {editingField !== "kontraindikationen" && (
+              <button type="button" onClick={() => startEdit({ key: "kontraindikationen", label: "Kontraindikationen", type: "textarea" })} className="text-caption text-primary-500 hover:text-primary-700 dark:hover:text-primary-300 shrink-0 mt-4">Bearbeiten</button>
+            )}
+          </div>
+          <JsonbArrayEditor
+            label="Medikamente"
+            value={patient.medikamente}
+            fieldDefs={[
+              { key: "name" as const, label: "Name" },
+              { key: "wirkstoff" as const, label: "Wirkstoff" },
+              { key: "dosis" as const, label: "Dosis" },
+              { key: "einnahme" as const, label: "Einnahme" },
+            ]}
+            emptyItem={{ name: "", wirkstoff: "", dosis: "", einnahme: "" }}
+            onSave={(rows) => onUpdate({ medikamente: rows.filter((r) => r.name) as PatientDetailType["medikamente"] })}
+          />
+        </CardContent>
+      </Card>
+
+      {/* Pflegesituation (MDK QPR Ambulant) */}
+      <Card>
+        <CardHeader>
+          <h3 className="text-h3 font-semibold text-slate-900 dark:text-slate-50">
+            Pflegesituation / Versorgungslage
+          </h3>
+        </CardHeader>
+        <CardContent className="space-y-3">
+          {schluckstoerungWarning && (
+            <div className="rounded-md bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-700 px-3 py-2">
+              <p className="text-caption font-medium text-amber-800 dark:text-amber-200">
+                Hinweis: Schluckstörung bei oraler Ernährung — bitte Versorgungsplan prüfen.
+              </p>
+            </div>
+          )}
+          {PFLEGESITUATION_FIELDS.map(renderField)}
+          {/* Schluckstörung toggle */}
+          <div className="flex items-center justify-between py-1 border-b border-slate-100 dark:border-slate-800">
+            <div>
+              <p className="text-caption font-medium text-slate-500 dark:text-slate-400">Schluckstörung</p>
+              <p className="text-body text-slate-900 dark:text-slate-50">{patient.schluckstoerung ? "Ja" : "Nein"}</p>
+            </div>
+            <button
+              type="button"
+              onClick={() => toggleBoolean("schluckstoerung", patient.schluckstoerung ?? false)}
+              disabled={isSaving}
+              className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-primary-500 ${patient.schluckstoerung ? "bg-primary-500" : "bg-slate-300 dark:bg-slate-600"}`}
+              aria-label="Schluckstörung umschalten"
+            >
+              <span className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${patient.schluckstoerung ? "translate-x-6" : "translate-x-1"}`} />
+            </button>
+          </div>
+          <JsonbArrayEditor
+            label="Hilfsmittel"
+            value={patient.hilfsmittel}
+            fieldDefs={[
+              { key: "bezeichnung" as const, label: "Bezeichnung" },
+              { key: "hilfsmittelnummer" as const, label: "Hilfsmittelnummer" },
+            ]}
+            emptyItem={{ bezeichnung: "", hilfsmittelnummer: "" }}
+            onSave={(rows) => onUpdate({ hilfsmittel: rows.filter((r) => r.bezeichnung) as PatientDetailType["hilfsmittel"] })}
+          />
+        </CardContent>
+      </Card>
+
+      {/* Vorsorge & Erweiterte Rechtliche Vertretung */}
+      <Card>
+        <CardHeader>
+          <h3 className="text-h3 font-semibold text-slate-900 dark:text-slate-50">
+            Vorsorge &amp; Erweiterte Vertretung
+          </h3>
+        </CardHeader>
+        <CardContent className="space-y-3">
+          {/* Patientenverfügung toggle */}
+          <div className="flex items-center justify-between py-1 border-b border-slate-100 dark:border-slate-800">
+            <div>
+              <p className="text-caption font-medium text-slate-500 dark:text-slate-400">Patientenverfügung vorhanden</p>
+              <p className="text-body text-slate-900 dark:text-slate-50">{patient.patientenverfuegungVorhanden ? "Ja" : "Nein"}</p>
+            </div>
+            <button
+              type="button"
+              onClick={() => toggleBoolean("patientenverfuegungVorhanden", patient.patientenverfuegungVorhanden ?? false)}
+              disabled={isSaving}
+              className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-primary-500 ${patient.patientenverfuegungVorhanden ? "bg-primary-500" : "bg-slate-300 dark:bg-slate-600"}`}
+              aria-label="Patientenverfügung umschalten"
+            >
+              <span className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${patient.patientenverfuegungVorhanden ? "translate-x-6" : "translate-x-1"}`} />
+            </button>
+          </div>
+          {VORSORGE_FIELDS.map(renderField)}
         </CardContent>
       </Card>
     </div>

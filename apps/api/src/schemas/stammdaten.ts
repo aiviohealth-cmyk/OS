@@ -47,6 +47,36 @@ export const KassengruppeEnum = z.enum([
   "sonstige",
 ]);
 
+// MDK QPR Ambulant — Pflegesituation enums (GRAAAAAA-1040)
+export const MobilitaetEnum = z.enum([
+  "selbststaendig",
+  "eingeschraenkt",
+  "abhaengig",
+  "bettlaegerig",
+]);
+
+export const HygienebedarfEnum = z.enum([
+  "keine_besonderheiten",
+  "kontaktisolation",
+  "troepfchenisolation",
+  "vollschutz",
+]);
+
+export const ErnaehrungsformEnum = z.enum(["normal", "sonde", "partiell", "parenteral"]);
+
+export const KommunikationEnum = z.enum(["uneingeschraenkt", "eingeschraenkt", "nonverbal"]);
+
+export const KognitiverStatusEnum = z.enum([
+  "orientiert",
+  "leicht_eingeschraenkt",
+  "mittel_eingeschraenkt",
+  "schwer_eingeschraenkt",
+]);
+
+export const SturzrisikoEnum = z.enum(["niedrig", "mittel", "hoch"]);
+
+export const DekubitusrisikoEnum = z.enum(["kein", "niedrig", "mittel", "hoch"]);
+
 export const ContractStatusEnum = z.enum(["active", "suspended", "terminated"]);
 
 export const FrequencyEnum = z.enum(["daily", "weekly", "as_needed"]);
@@ -101,6 +131,65 @@ export const PatientCreateSchema = z.object({
   // Identität / DSGVO (DTA §302)
   versichertenGruppenSchluessel: z.string().max(20).nullable().optional(),
   bewertungsinstanz: z.string().max(100).nullable().optional(),
+  // MDK QPR Ambulant — Diagnosen & Medizin (GRAAAAAA-1040)
+  icdCodes: z
+    .array(
+      z.object({
+        code: z.string().max(10),
+        bezeichnung: z.string().max(255),
+        datum: z.string().date().optional(),
+        typ: z.enum(["haupt", "neben"]),
+      })
+    )
+    .nullable()
+    .optional(),
+  allergien: z
+    .array(
+      z.object({
+        allergen: z.string().max(255),
+        schweregrad: z.enum(["mild", "moderat", "schwer"]),
+        reaktion: z.string().max(500),
+      })
+    )
+    .nullable()
+    .optional(),
+  kontraindikationen: z.string().nullable().optional(),
+  medikamente: z
+    .array(
+      z.object({
+        name: z.string().max(255),
+        wirkstoff: z.string().max(255).optional(),
+        dosis: z.string().max(100),
+        einnahme: z.string().max(255),
+      })
+    )
+    .nullable()
+    .optional(),
+  // MDK QPR Ambulant — Pflegesituation / Versorgungslage
+  mobilitaet: MobilitaetEnum.nullable().optional(),
+  hilfsmittel: z
+    .array(
+      z.object({
+        bezeichnung: z.string().max(255),
+        hilfsmittelnummer: z.string().max(50).optional(),
+      })
+    )
+    .nullable()
+    .optional(),
+  hygienebedarf: HygienebedarfEnum.nullable().optional(),
+  ernaehrungsform: ErnaehrungsformEnum.nullable().optional(),
+  schluckstoerung: z.boolean().nullable().optional(),
+  kommunikation: KommunikationEnum.nullable().optional(),
+  kognitiverStatus: KognitiverStatusEnum.nullable().optional(),
+  sturzrisiko: SturzrisikoEnum.nullable().optional(),
+  dekubitusrisiko: DekubitusrisikoEnum.nullable().optional(),
+  // MDK QPR Ambulant — Erweiterte Rechtliche Vertretung
+  vorsorgevollmachtDatum: z.string().date().nullable().optional(),
+  patientenverfuegungVorhanden: z.boolean().nullable().optional(),
+  patientenverfuegungDatum: z.string().date().nullable().optional(),
+  betreuungsgerichtBez: z.string().max(255).nullable().optional(),
+  betreuungsgerichtAz: z.string().max(100).nullable().optional(),
+  naechsterAngehoerigeName: z.string().max(255).nullable().optional(),
 });
 
 export const PatientUpdateSchema = PatientCreateSchema.partial();

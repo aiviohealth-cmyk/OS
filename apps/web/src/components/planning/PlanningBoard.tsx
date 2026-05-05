@@ -27,6 +27,7 @@ import { DraftBanner } from "./DraftBanner";
 import { PublishDraftButton } from "./PublishDraftButton";
 import { CompareView } from "./CompareView";
 import { CopyFromPreviousDay } from "./CopyFromPreviousDay/CopyFromPreviousDay";
+import { DateRangePicker } from "@/components/ui/DateRangePicker";
 import type { PlanningTour, UnplannedVisit, QualificationStatus } from "@/lib/api/planning";
 
 const UNPLANNED_ID = "unplanned";
@@ -45,7 +46,20 @@ interface WarningDialog {
 
 export function PlanningBoard() {
   const today = new Date().toISOString().split("T")[0]!;
-  const [selectedDate, setSelectedDate] = useState(today);
+  const [selectedDate, setSelectedDate] = useState({ from: today, to: today });
+  // Initialize to this week on first load
+  useEffect(() => {
+    if (selectedDate.from === today && selectedDate.to === today) {
+      const thisWeekStart = new Date();
+      thisWeekStart.setDate(thisWeekStart.getDate() - thisWeekStart.getDay());
+      const thisWeekEnd = new Date(thisWeekStart);
+      thisWeekEnd.setDate(thisWeekEnd.getDate() + 6);
+      setSelectedDate({
+        from: thisWeekStart.toISOString().split('T')[0]!,
+        to: thisWeekEnd.toISOString().split('T')[0]!,
+      });
+    }
+  }, [today]);
   const [showNewTour, setShowNewTour] = useState(false);
   const [showCompare, setShowCompare] = useState(false);
   const [warningDialog, setWarningDialog] = useState<WarningDialog | null>(null);
@@ -68,7 +82,7 @@ export function PlanningBoard() {
     selectedSnapshot,
     isLoading: versionsLoading,
     refresh: refreshSnapshots,
-  } = usePlanningVersions(selectedDate);
+  } = usePlanningVersions(selectedDate.from);
 
   const {
     tours,
@@ -85,9 +99,7 @@ export function PlanningBoard() {
     reorderVisits,
     createTour,
     refetch: toursRefetch
-  } = usePlanningBoard(selectedDate);
-  
-  const { refetch: unplannedVisitsRefetch } = usePlanningBoard(selectedDate);
+  } = usePlanningBoard(selectedDate.from);
 
   const isDraft = selectedSnapshot?.status === "draft" || (!selectedSnapshot && true);
   const publishedSnapshot =
@@ -214,7 +226,7 @@ export function PlanningBoard() {
 
   const activeDragData = activeVisitId ? getActiveDragData(activeVisitId) : null;
 
-  const formattedDate = new Date(`${selectedDate}T00:00:00`).toLocaleDateString("de-DE", {
+  const formattedDate = new Date(`${selectedDate.from}T00:00:00`).toLocaleDateString("de-DE", {
     weekday: "long",
     day: "2-digit",
     month: "2-digit",
@@ -222,9 +234,7 @@ export function PlanningBoard() {
   });
 
   const handleCopySuccess = () => {
-    // Force refresh of tours and unplanned visits
     toursRefetch();
-    unplannedVisitsRefetch();
   };
 
   return (
@@ -235,18 +245,22 @@ export function PlanningBoard() {
           <div className="flex-1 min-w-0">
             <h1 className="text-lg font-bold text-slate-900 dark:text-slate-50">Tourenplanung</h1>
             <p className="text-sm text-slate-500 dark:text-slate-400 mt-0.5">
-              {formattedDate} · {unplannedVisits.length} Einsätze offen
+              {unplannedVisits.length} Einsätze offen
             </p>
           </div>
 
            <div className="flex items-center gap-2">
-             <input
-               type="date"
-               value={selectedDate}
-               onChange={(e) => setSelectedDate(e.target.value)}
-               className="rounded-md border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 px-3 py-1.5 text-sm text-slate-900 dark:text-slate-50 focus:outline-none focus:ring-2 focus:ring-primary-500"
-               aria-label="Planungsdatum wählen"
-             />
+                 <DateRangePicker
+                   value={selectedDate}
+                   onChange={setSelectedDate}
+                 />
+                 <div className="flex-1 min-w-0">
+                   <p className="text-sm text-slate-500 dark:text-slate-400 truncate">
+                     {selectedDate.from === selectedDate.to
+                       ? formattedDate
+                       : `${new Date(selectedDate.from).toLocaleDateString('de-DE')} – ${new Date(selectedDate.to).toLocaleDateString('de-DE')}`}
+                   </p>
+                 </div>
              {isDraft && publishedSnapshot && (
                <button
                  type="button"
@@ -277,7 +291,7 @@ export function PlanningBoard() {
                onPublished={handlePublished}
              />
              <CopyFromPreviousDay
-               currentDateString={selectedDate}
+               currentDateString={selectedDate.from}
                onCopySuccess={handleCopySuccess}
              />
              <button
@@ -316,6 +330,39 @@ export function PlanningBoard() {
             ) : undefined
           }
         />
+      )}
+
+      {/* Date tab bar for multi-day range */}
+      {selectedDate.from !== selectedDate.to && (
+        <div className="shrink-0 flex overflow-x-auto gap-1.5 px-4 md:px-6 py-2 border-b border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900">
+          {Array.from({
+            length:
+              Math.floor(
+                (new Date(selectedDate.to).getTime() -
+                  new Date(selectedDate.from).getTime()) /
+                  (1000 * 60 * 60 * 24)
+              ) + 1,
+          }, (_, i) => {
+            const date = new Date(`${selectedDate.from}T00:00:00`);
+            date.setDate(date.getDate() + i);
+            const dateString = date.toISOString().split("T")[0]!;
+            const isActive = selectedDate.from === dateString && selectedDate.to === dateString;
+            return (
+              <button
+                key={dateString}
+                type="button"
+                onClick={() => setSelectedDate({ from: dateString, to: dateString })}
+                className={`shrink-0 rounded px-3 py-1 text-sm font-medium whitespace-nowrap transition-colors ${
+                  isActive
+                    ? "bg-primary-600 text-white"
+                    : "bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700"
+                }`}
+              >
+                {date.toLocaleDateString("de-DE", { weekday: "short", day: "2-digit", month: "2-digit" })}
+              </button>
+            );
+          })}
+        </div>
       )}
 
       {/* Board */}
@@ -358,7 +405,7 @@ export function PlanningBoard() {
           className="flex-1 overflow-x-auto overflow-y-hidden"
           aria-label="Tourenplanungs-Pinboard"
         >
-          <div className="flex gap-4 p-4 md:p-6 h-full min-w-max">
+           <div className="flex gap-4 p-4 md:p-6 h-full min-w-max">
             <UnplannedPanel
               visits={unplannedVisits}
               tours={tours}

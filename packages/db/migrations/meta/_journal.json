@@ -225,6 +225,13 @@
       "when": 1778025600000,
       "tag": "0035_patient_pflichtfelder",
       "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "7",
+      "when": 1746457200000,
+      "tag": "0036_patient_mdk_audit_felder",
+      "breakpoints": true
     }
   ]
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import type React from "react";
+import React, { useState } from "react";
 import { useDroppable } from "@dnd-kit/core";
 import { SortableContext, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { VisitDragCard } from "./VisitDragCard";
@@ -79,13 +79,35 @@ export const TourColumn: React.FC<TourColumnProps> = ({
               Start {tour.startTime} · {tour.visits.length} Einsätze
             </p>
           </div>
-          {highestQual && (
-           <div className="flex items-center gap-1">
-             <span className="text-xs text-primary-200">[</span>
-             <span className="inline-flex items-center gap-1 rounded bg-white/20 px-1.5 py-0.5 text-xs text-white">
-               🎓 {highestQual}
-             </span>
-             <span className="text-xs text-primary-200">]</span>
+           {highestQual && (
+            <div className="flex items-center gap-1">
+              <span className="text-xs text-primary-200">[</span>
+              <span className="inline-flex items-center gap-1 rounded bg-white/20 px-1.5 py-0.5 text-xs text-white">
+                🎓 {highestQual}
+              </span>
+              <span className="text-xs text-primary-200">]</span>
+              {warningCount > 0 && (
+                <div className="relative group cursor-default">
+                  <span className="ml-1 text-accent-200">⚠ {warningCount}</span>
+                  <div
+                    role="tooltip"
+                    className="pointer-events-none absolute left-0 top-full mt-1.5 z-50 w-64 rounded-lg bg-slate-900 dark:bg-slate-800 px-3 py-2.5 text-xs text-white shadow-xl
+                      opacity-0 group-hover:opacity-100 transition-opacity duration-150"
+                  >
+                    <p className="font-semibold mb-1.5">Tour-Warnungen</p>
+                    <ul className="space-y-1">
+                      {tour.visits
+                        .filter(v => v.qualificationStatus.status === "warning")
+                        .map(v => (
+                          <li key={v.id} className="flex items-start gap-1.5">
+                            <span className="shrink-0 w-3 text-center">⚠</span>
+                            <span className="text-slate-300">{v.patientName}: {v.qualificationStatus.reasons.join(', ')}</span>
+                          </li>
+                        ))}
+                    </ul>
+                  </div>
+                </div>
+              )}
              <div className="h-4 w-px bg-white/30 mx-1" aria-hidden="true" />
              <VehicleSelector
                tourId={tour.id}

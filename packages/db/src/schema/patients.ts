@@ -46,6 +46,45 @@ export const kassengruppeEnum = pgEnum("kassengruppe", [
   "sonstige",
 ]);
 
+// MDK QPR Ambulant — Pflegesituation enums (GRAAAAAA-1040)
+export const mobilitaetEnum = pgEnum("mobilitaet", [
+  "selbststaendig",
+  "eingeschraenkt",
+  "abhaengig",
+  "bettlaegerig",
+]);
+
+export const hygienebedarfEnum = pgEnum("hygienebedarf", [
+  "keine_besonderheiten",
+  "kontaktisolation",
+  "troepfchenisolation",
+  "vollschutz",
+]);
+
+export const ernaehrungsformEnum = pgEnum("ernaehrungsform", [
+  "normal",
+  "sonde",
+  "partiell",
+  "parenteral",
+]);
+
+export const kommunikationEnum = pgEnum("kommunikation", [
+  "uneingeschraenkt",
+  "eingeschraenkt",
+  "nonverbal",
+]);
+
+export const kognitiverStatusEnum = pgEnum("kognitiver_status", [
+  "orientiert",
+  "leicht_eingeschraenkt",
+  "mittel_eingeschraenkt",
+  "schwer_eingeschraenkt",
+]);
+
+export const sturzrisikoEnum = pgEnum("sturzrisiko", ["niedrig", "mittel", "hoch"]);
+
+export const dekubitusrisikoEnum = pgEnum("dekubitusrisiko", ["kein", "niedrig", "mittel", "hoch"]);
+
 // Patienten (Pflegebedürftige)
 export const patients = pgTable("patients", {
   id: text("id").primaryKey().default("gen_random_uuid()"),
@@ -111,6 +150,36 @@ export const patients = pgTable("patients", {
   // Identität / DSGVO (DTA §302)
   versichertenGruppenSchluessel: varchar("versicherten_gruppen_schluessel", { length: 20 }),
   bewertungsinstanz: varchar("bewertungsinstanz", { length: 100 }),
+  // MDK QPR Ambulant — Diagnosen & Medizin (GRAAAAAA-1040)
+  icdCodes: jsonb("icd_codes").$type<
+    { code: string; bezeichnung: string; datum?: string; typ: "haupt" | "neben" }[]
+  >(),
+  allergien: jsonb("allergien").$type<
+    { allergen: string; schweregrad: "mild" | "moderat" | "schwer"; reaktion: string }[]
+  >(),
+  kontraindikationen: text("kontraindikationen"),
+  medikamente: jsonb("medikamente").$type<
+    { name: string; wirkstoff?: string; dosis: string; einnahme: string }[]
+  >(),
+  // MDK QPR Ambulant — Pflegesituation / Versorgungslage
+  mobilitaet: mobilitaetEnum("mobilitaet"),
+  hilfsmittel: jsonb("hilfsmittel").$type<
+    { bezeichnung: string; hilfsmittelnummer?: string }[]
+  >(),
+  hygienebedarf: hygienebedarfEnum("hygienebedarf"),
+  ernaehrungsform: ernaehrungsformEnum("ernaehrungsform"),
+  schluckstoerung: boolean("schluckstoerung"),
+  kommunikation: kommunikationEnum("kommunikation"),
+  kognitiverStatus: kognitiverStatusEnum("kognitiver_status"),
+  sturzrisiko: sturzrisikoEnum("sturzrisiko"),
+  dekubitusrisiko: dekubitusrisikoEnum("dekubitusrisiko"),
+  // MDK QPR Ambulant — Erweiterte Rechtliche Vertretung
+  vorsorgevollmachtDatum: date("vorsorgevollmacht_datum"),
+  patientenverfuegungVorhanden: boolean("patientenverfuegung_vorhanden"),
+  patientenverfuegungDatum: date("patientenverfuegung_datum"),
+  betreuungsgerichtBez: varchar("betreuungsgericht_bez", { length: 255 }),
+  betreuungsgerichtAz: varchar("betreuungsgericht_az", { length: 100 }),
+  naechsterAngehoerigeName: varchar("naechster_angehoerige_name", { length: 255 }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });

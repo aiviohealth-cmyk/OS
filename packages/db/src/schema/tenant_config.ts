@@ -1,4 +1,5 @@
 import { pgTable, text, timestamp, varchar, boolean } from "drizzle-orm/pg-core";
+import { sql } from "drizzle-orm";
 import { tenants } from "./tenants.js";
 
 // Per-tenant configuration for PDF branding and DSGVO annex generation
@@ -15,6 +16,7 @@ export const tenantConfig = pgTable("tenant_config", {
   datenschutzbeauftragterEmail: varchar("datenschutzbeauftragter_email", { length: 255 }),
   autoSchedulingEnabled: boolean("auto_scheduling_enabled").notNull().default(true),
   selfServiceAvailabilityEnabled: boolean("self_service_availability_enabled").notNull().default(true),
+  aktivierteLkIds: text("aktivierte_lk_ids").array().notNull().default(sql`'{}'`),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
 

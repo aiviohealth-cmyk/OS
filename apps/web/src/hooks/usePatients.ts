@@ -65,6 +65,28 @@ export interface PatientDetail {
   // Identität / DSGVO (DTA §302)
   versichertenGruppenSchluessel?: string | null;
   bewertungsinstanz?: string | null;
+  // MDK QPR Ambulant — Diagnosen & Medizin (GRAAAAAA-1040)
+  icdCodes?: { code: string; bezeichnung: string; datum?: string; typ: "haupt" | "neben" }[] | null;
+  allergien?: { allergen: string; schweregrad: "mild" | "moderat" | "schwer"; reaktion: string }[] | null;
+  kontraindikationen?: string | null;
+  medikamente?: { name: string; wirkstoff?: string; dosis: string; einnahme: string }[] | null;
+  // MDK QPR Ambulant — Pflegesituation / Versorgungslage
+  mobilitaet?: "selbststaendig" | "eingeschraenkt" | "abhaengig" | "bettlaegerig" | null;
+  hilfsmittel?: { bezeichnung: string; hilfsmittelnummer?: string }[] | null;
+  hygienebedarf?: "keine_besonderheiten" | "kontaktisolation" | "troepfchenisolation" | "vollschutz" | null;
+  ernaehrungsform?: "normal" | "sonde" | "partiell" | "parenteral" | null;
+  schluckstoerung?: boolean | null;
+  kommunikation?: "uneingeschraenkt" | "eingeschraenkt" | "nonverbal" | null;
+  kognitiverStatus?: "orientiert" | "leicht_eingeschraenkt" | "mittel_eingeschraenkt" | "schwer_eingeschraenkt" | null;
+  sturzrisiko?: "niedrig" | "mittel" | "hoch" | null;
+  dekubitusrisiko?: "kein" | "niedrig" | "mittel" | "hoch" | null;
+  // MDK QPR Ambulant — Erweiterte Rechtliche Vertretung
+  vorsorgevollmachtDatum?: string | null;
+  patientenverfuegungVorhanden?: boolean | null;
+  patientenverfuegungDatum?: string | null;
+  betreuungsgerichtBez?: string | null;
+  betreuungsgerichtAz?: string | null;
+  naechsterAngehoerigeName?: string | null;
   createdAt: string;
   updatedAt: string;
 }
