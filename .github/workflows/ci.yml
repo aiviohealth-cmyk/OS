@@ -91,7 +91,11 @@ jobs:
   build:
     name: Build
     runs-on: ubuntu-latest
-    needs: [lint-and-typecheck, test]
+    # Build runs as soon as tests pass, REGARDLESS of lint status.
+    # This ensures webpack/module-resolution errors (e.g. missing @/lib/api/* imports)
+    # are caught even when lint has formatting failures. Lint failures are low-severity;
+    # build failures block staging deploys and must be visible immediately.
+    needs: [test]
     steps:
       - uses: actions/checkout@v4
 
@@ -112,54 +116,45 @@ jobs:
 
       - name: Build Docker images (dry-run)
         run: |
-          docker build -f apps/api/Dockerfile -t aivio-api:${{ github.sha }} . --dry-run || echo "Dockerfile not yet present - skipping"
-          docker build -f apps/web/Dockerfile -t aivio-web:${{ github.sha }} . --dry-run || echo "Dockerfile not yet present - skipping"
+          docker build -f apps/api/Dockerfile -t aivio-api:${{ github.sha }} . --dry-run || echo "Dockerfile not yet present \xe2\x80\x93 skipping"
+          docker build -f apps/web/Dockerfile -t aivio-web:${{ github.sha }} . --dry-run || echo "Dockerfile not yet present \xe2\x80\x93 skipping"
 
   notify-paperclip:
-    name: Notify Paperclip - CI complete
+    name: Notify Paperclip
     runs-on: ubuntu-latest
     needs: [lint-and-typecheck, test, build]
     if: always()
     steps:
-      - name: Extract issue ID from branch
-        id: extract_issue
+      - name: Check secrets availability
+        id: check-secrets
         run: |
-          BRANCH="${{ github.head_ref || github.ref_name }}"
-          ISSUE_ID=$(echo "$BRANCH" | grep -oE '[A-Z]+-[0-9]+' | head -1 || true)
-          echo "issue_id=$ISSUE_ID" >> $GITHUB_OUTPUT
-
-      - name: Determine overall CI status
-        id: ci_status
-        run: |
-          if [[ "${{ needs.lint-and-typecheck.result }}" == "failure" || \
-                "${{ needs.test.result }}" == "failure" || \
-                "${{ needs.build.result }}" == "failure" ]]; then
-            echo "status=failure" >> $GITHUB_OUTPUT
+          if [ -n "$PAPERCLIP_CI_WEBHOOK_SECRET" ] && [ -n "$PAPERCLIP_API_URL" ]; then
+            echo "secrets_available=true" >> $GITHUB_OUTPUT
           else
-            echo "status=success" >> $GITHUB_OUTPUT
+            echo "secrets_available=false" >> $GITHUB_OUTPUT
+            echo "Paperclip secrets not configured - skipping notification"
           fi
-
-      - name: Notify Paperclip
         env:
           PAPERCLIP_CI_WEBHOOK_SECRET: ${{ secrets.PAPERCLIP_CI_WEBHOOK_SECRET }}
-          CI_STATUS: ${{ steps.ci_status.outputs.status }}
-          WAITING_ISSUE: ${{ steps.extract_issue.outputs.issue_id }}
+          PAPERCLIP_API_URL: ${{ secrets.PAPERCLIP_API_URL }}
+
+      - name: Fire CI completion webhook
+        if: steps.check-secrets.outputs.secrets_available == 'true'
         run: |
-          if [ -z "$PAPERCLIP_CI_WEBHOOK_SECRET" ]; then
-            echo "PAPERCLIP_CI_WEBHOOK_SECRET not configured - skipping"
-            exit 0
+          if [ "${{ needs.lint-and-typecheck.result }}" = "success" ] && \
+             [ "${{ needs.test.result }}" = "success" ] && \
+             [ "${{ needs.build.result }}" = "success" ]; then
+            CI_STATUS="succeeded"
+          else
+            CI_STATUS="failed"
           fi
-          PAYLOAD=$(jq -n \
-            --arg event "workflow_complete" \
-            --arg workflow "ci" \
-            --arg status "$CI_STATUS" \
-            --arg sha "${{ github.sha }}" \
-            --arg branch "${{ github.head_ref || github.ref_name }}" \
-            --arg issue_id "${WAITING_ISSUE:-}" \
-            '{event:$event,workflow:$workflow,status:$status,sha:$sha,branch:$branch,waiting_issue_id:$issue_id}')
-          curl -sf -X POST "${{ secrets.PAPERCLIP_API_URL }}/api/routine-triggers/public/1a08796faf0c78cb8a61ec5f/fire" \
+          curl -sf -X POST \
+            "$PAPERCLIP_API_URL/api/routine-triggers/public/1a08796faf0c78cb8a61ec5f/fire" \
             -H "Authorization: Bearer $PAPERCLIP_CI_WEBHOOK_SECRET" \
             -H "Content-Type: application/json" \
-            -d "$PAYLOAD" \
-            && echo "Paperclip notified" \
-            || echo "Paperclip notification failed (non-blocking)"
+            -d "{\"workflow\":\"ci\",\"status\":\"${CI_STATUS}\",\"branch\":\"${{ github.ref_name }}\",\"sha\":\"${{ github.sha }}\"}" \
+            && echo "Paperclip CI webhook fired (status: ${CI_STATUS})" || echo "Paperclip webhook failed (non-blocking)"
+        env:
+          PAPERCLIP_CI_WEBHOOK_SECRET: ${{ secrets.PAPERCLIP_CI_WEBHOOK_SECRET }}
+          PAPERCLIP_API_URL: ${{ secrets.PAPERCLIP_API_URL }}
+
