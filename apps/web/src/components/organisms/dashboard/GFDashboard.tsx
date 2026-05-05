@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState, useCallback } from "react";
 import { Button } from "@/components/atoms/Button";
+import { GFDashboardCharts } from "./GFDashboardCharts";
 
 interface VisitBlock {
   id: string;
@@ -155,12 +156,13 @@ export function GFDashboard() {
         </div>
       </div>
 
+      {/* GF Revenue Charts */}
+      <div className="p-4 sm:p-6 pb-2">
+        <GFDashboardCharts />
+      </div>
+
       {/* KPI Row */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 p-4 sm:p-6 pb-0">
-        <div className="bg-white dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-700 p-4">
-          <p className="text-xs text-slate-500 dark:text-slate-400 mb-1">Umsatz heute</p>
-          <p className="text-2xl font-bold text-slate-900 dark:text-slate-50">2.450 €</p>
-        </div>
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 px-4 sm:px-6 pb-0">
         <div className="bg-white dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-700 p-4">
           <p className="text-xs text-slate-500 dark:text-slate-400 mb-1">Besuchsquote</p>
           <p className="text-2xl font-bold text-slate-900 dark:text-slate-50">{besuchsquote}%</p>
@@ -168,10 +170,6 @@ export function GFDashboard() {
         <div className="bg-white dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-700 p-4">
           <p className="text-xs text-slate-500 dark:text-slate-400 mb-1">Team aktiv</p>
           <p className="text-2xl font-bold text-slate-900 dark:text-slate-50">{activeNurseCount}</p>
-        </div>
-        <div className="bg-white dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-700 p-4">
-          <p className="text-xs text-slate-500 dark:text-slate-400 mb-1">Offene LNs</p>
-          <p className="text-2xl font-bold text-slate-900 dark:text-slate-50">3</p>
         </div>
       </div>
 

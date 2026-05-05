@@ -1,10 +1,9 @@
 "use client";
 
 import { useAuth } from "@/hooks/useAuth";
-import { ROLES } from "@/lib/auth";
 import { GFDashboard } from "@/components/organisms/dashboard/GFDashboard";
-import { PDLDashboardPlaceholder } from "@/components/organisms/dashboard/PDLDashboardPlaceholder";
-import { PflegekraftDashboardPlaceholder } from "@/components/organisms/dashboard/PflegekraftDashboardPlaceholder";
+import { PDLDashboard } from "@/components/organisms/dashboard/PDLDashboard";
+import { PflegekraftDashboard } from "@/components/organisms/dashboard/PflegekraftDashboard";
 
 export default function DashboardPage() {
   const { user, loading } = useAuth();
@@ -19,7 +18,8 @@ export default function DashboardPage() {
 
   if (!user) return null;
 
-  if (user.role === ROLES.GF) return <GFDashboard />;
-  if (user.role === ROLES.PDL) return <PDLDashboardPlaceholder />;
-  return <PflegekraftDashboardPlaceholder />;
+  // DB roles: admin=GF, coordinator=PDL, caregiver=Pflegekraft
+  if (user.role === "admin") return <GFDashboard />;
+  if (user.role === "coordinator") return <PDLDashboard />;
+  return <PflegekraftDashboard />;
 }

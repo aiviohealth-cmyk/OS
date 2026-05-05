@@ -1,10 +1,21 @@
+// DB role values (must match userRoleEnum in packages/db)
 export const ROLES = {
-  GF: "Geschaeftsfuehrung",
-  PDL: "PDL",
-  PFLEGEKRAFT: "Pflegekraft",
+  GF: "admin",
+  PDL: "coordinator",
+  PFLEGEKRAFT: "caregiver",
+  BILLING: "billing",
+  READONLY: "readonly",
 } as const;
 
 export type UserRole = (typeof ROLES)[keyof typeof ROLES];
+
+export const ROLE_LABELS: Record<string, string> = {
+  admin: "Admin / GF",
+  coordinator: "PDL / Koordination",
+  caregiver: "Pflegekraft",
+  billing: "Abrechnung",
+  readonly: "Lesezugriff",
+};
 
 export interface AuthUser {
   id: string;
@@ -16,7 +27,7 @@ export interface AuthUser {
 }
 
 export function getDefaultRouteForRole(role: string): string {
-  if (role === ROLES.GF || role === ROLES.PDL) return "/dashboard";
+  if (role === ROLES.GF || role === ROLES.PDL || role === ROLES.BILLING || role === ROLES.READONLY) return "/dashboard";
   return "/tours";
 }
 

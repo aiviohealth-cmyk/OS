@@ -19,6 +19,8 @@ import { registerZusatzleistungenModule } from "./modules/zusatzleistungen/index
 import { registerTiModule } from "./modules/ti/index.js";
 import { registerOnboardingModule } from "./modules/onboarding/index.js";
 import { registerSelfServiceModule } from "./modules/self-service/index.js";
+import { registerTasksRoutes } from "./modules/tasks/index.js";
+import { registerUsersRoutes } from "./modules/users/index.js";
 import { dunningService } from "./modules/billing/index.js";
 import { db } from "@aivio/db";
 import { tenants, eq } from "@aivio/db";
@@ -99,6 +101,8 @@ await registerZusatzleistungenModule(app);
 await registerTiModule(app);
 await registerOnboardingModule(app);
 await registerSelfServiceModule(app);
+await registerTasksRoutes(app);
+await registerUsersRoutes(app);
 
 // Start server
 const PORT = Number(process.env["PORT"] ?? 3001);

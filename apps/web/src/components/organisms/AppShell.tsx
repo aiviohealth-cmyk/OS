@@ -16,6 +16,7 @@ const NAV_ITEMS = [
   { href: "/leistungsnachweise", label: "LN", exact: false },
   { href: "/patients", label: "Stamm", exact: false },
   { href: "/mitarbeitende", label: "MA", exact: false },
+  { href: "/aufgaben", label: "Aufgaben", exact: false },
 ];
 
 const MOBILE_NAV_ITEMS = [
@@ -116,9 +117,17 @@ export function AppShell({ children }: { children: ReactNode }) {
                     {user.firstName} {user.lastName}
                   </p>
                   <p className="text-xs text-slate-500 truncate">{user.email}</p>
-                  <p className="text-xs text-slate-400 mt-0.5">{user.role}</p>
+                  <p className="text-xs text-slate-400 mt-0.5 capitalize">{user.role}</p>
                 </div>
               )}
+              <Link
+                href="/settings"
+                role="menuitem"
+                onClick={() => setMenuOpen(false)}
+                className="flex items-center px-4 py-2 text-sm text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
+              >
+                Profil bearbeiten
+              </Link>
               <Link
                 href="/settings"
                 role="menuitem"
@@ -128,21 +137,23 @@ export function AppShell({ children }: { children: ReactNode }) {
                 Einstellungen
               </Link>
               <Link
-                href="/mitarbeitende"
+                href="/aufgaben"
                 role="menuitem"
                 onClick={() => setMenuOpen(false)}
                 className="flex items-center px-4 py-2 text-sm text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
               >
-                Mitarbeitende
+                Aufgaben
               </Link>
-              <Link
-                href="/reporting"
-                role="menuitem"
-                onClick={() => setMenuOpen(false)}
-                className="flex items-center px-4 py-2 text-sm text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
-              >
-                Reporting
-              </Link>
+              {user?.role === "admin" && (
+                <Link
+                  href="/nutzerverwaltung"
+                  role="menuitem"
+                  onClick={() => setMenuOpen(false)}
+                  className="flex items-center px-4 py-2 text-sm text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
+                >
+                  Nutzerverwaltung
+                </Link>
+              )}
               <hr className="my-1 border-slate-100 dark:border-slate-800" />
               <button
                 type="button"
