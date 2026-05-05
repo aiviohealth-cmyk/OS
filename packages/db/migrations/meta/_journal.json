@@ -218,6 +218,13 @@
       "when": 1746921600000,
       "tag": "0034_tasks",
       "breakpoints": true
+    },
+    {
+      "idx": 31,
+      "version": "7",
+      "when": 1778025600000,
+      "tag": "0035_patient_pflichtfelder",
+      "breakpoints": true
     }
   ]
 }

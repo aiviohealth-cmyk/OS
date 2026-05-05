@@ -42,6 +42,29 @@ export interface PatientDetail {
   lat?: number;
   lng?: number;
   consentGivenAt?: string;
+  // Hausarzt-Block (SGB V §37)
+  hausarztName?: string | null;
+  hausarztAdresse?: string | null;
+  hausarztTelefon?: string | null;
+  hausarztFax?: string | null;
+  lanr?: string | null;
+  // Rechtliche Vertretung
+  rechtlicherVertreterName?: string | null;
+  rechtlicherVertreterTelefon?: string | null;
+  vertreterTyp?: "betreuer" | "vorsorgevollmacht" | "elternteil" | "keine" | null;
+  bevollmaechtigterName?: string | null;
+  bevollmaechtigterTelefon?: string | null;
+  betreuungsbeschlussReferenz?: string | null;
+  // Abrechnung / Versicherung
+  kostentraegerTyp?: "gkv" | "pkv" | "beihilfe" | "selbstzahler" | null;
+  kassengruppe?: "aok" | "bkk" | "ersatzkasse" | "ikk" | "sonstige" | null;
+  zuzahlungsbefreiung?: boolean;
+  zuzahlungsbefreiungBis?: string | null;
+  genehmigungsNummer?: string | null;
+  genehmigteStundenProWoche?: string | null;
+  // Identität / DSGVO (DTA §302)
+  versichertenGruppenSchluessel?: string | null;
+  bewertungsinstanz?: string | null;
   createdAt: string;
   updatedAt: string;
 }

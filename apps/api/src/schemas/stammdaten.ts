@@ -25,6 +25,28 @@ export const KostentraegerTypeEnum = z.enum([
   "privat",
 ]);
 
+export const VertreterTypEnum = z.enum([
+  "betreuer",
+  "vorsorgevollmacht",
+  "elternteil",
+  "keine",
+]);
+
+export const KostentraegerTypEnum = z.enum([
+  "gkv",
+  "pkv",
+  "beihilfe",
+  "selbstzahler",
+]);
+
+export const KassengruppeEnum = z.enum([
+  "aok",
+  "bkk",
+  "ersatzkasse",
+  "ikk",
+  "sonstige",
+]);
+
 export const ContractStatusEnum = z.enum(["active", "suspended", "terminated"]);
 
 export const FrequencyEnum = z.enum(["daily", "weekly", "as_needed"]);
@@ -56,6 +78,29 @@ export const PatientCreateSchema = z.object({
   lat: z.number().int().optional(), // microdegrees
   lng: z.number().int().optional(),
   consentGivenAt: z.string().datetime().optional(),
+  // Hausarzt-Block (SGB V §37)
+  hausarztName: z.string().max(255).optional(),
+  hausarztAdresse: z.string().max(255).optional(),
+  hausarztTelefon: z.string().max(30).optional(),
+  hausarztFax: z.string().max(30).optional(),
+  lanr: z.string().max(9).optional(),
+  // Rechtliche Vertretung
+  rechtlicherVertreterName: z.string().max(255).optional(),
+  rechtlicherVertreterTelefon: z.string().max(30).optional(),
+  vertreterTyp: VertreterTypEnum.optional(),
+  bevollmaechtigterName: z.string().max(255).nullable().optional(),
+  bevollmaechtigterTelefon: z.string().max(30).nullable().optional(),
+  betreuungsbeschlussReferenz: z.string().max(100).nullable().optional(),
+  // Abrechnung / Versicherung
+  kostentraegerTyp: KostentraegerTypEnum.optional(),
+  kassengruppe: KassengruppeEnum.nullable().optional(),
+  zuzahlungsbefreiung: z.boolean().optional(),
+  zuzahlungsbefreiungBis: z.string().date().nullable().optional(),
+  genehmigungsNummer: z.string().max(50).nullable().optional(),
+  genehmigteStundenProWoche: z.number().min(0).max(999.99).nullable().optional(),
+  // Identität / DSGVO (DTA §302)
+  versichertenGruppenSchluessel: z.string().max(20).nullable().optional(),
+  bewertungsinstanz: z.string().max(100).nullable().optional(),
 });
 
 export const PatientUpdateSchema = PatientCreateSchema.partial();

@@ -12,18 +12,27 @@ import { QrCamera } from "../leistungsplanung/VerordnungsQrScanner/QrCamera";
 
 type Mode = "manual" | "qr" | "nfc";
 
+const KOSTENTRAEGER_TYP_OPTIONS = [
+  { value: "gkv", label: "GKV (Gesetzliche Krankenversicherung)" },
+  { value: "pkv", label: "PKV (Private Krankenversicherung)" },
+  { value: "beihilfe", label: "Beihilfe" },
+  { value: "selbstzahler", label: "Selbstzahler" },
+] as const;
+
 interface ManualFormData {
   firstName: string;
   lastName: string;
   dateOfBirth: string;
   pflegeGrad: string;
   kostentraegerId: string;
+  kostentraegerTyp: string;
   versichertenNummer: string;
   street: string;
   houseNumber: string;
   postalCode: string;
   city: string;
   phone: string;
+  hausarztName: string;
   addressDisplay: string;
   lat?: number;
   lng?: number;
@@ -35,12 +44,14 @@ const EMPTY_FORM: ManualFormData = {
   dateOfBirth: "",
   pflegeGrad: "pg2",
   kostentraegerId: "",
+  kostentraegerTyp: "gkv",
   versichertenNummer: "",
   street: "",
   houseNumber: "",
   postalCode: "",
   city: "",
   phone: "",
+  hausarztName: "",
   addressDisplay: "",
 };
 
@@ -106,10 +117,12 @@ function ManualForm({ onSuccess }: ManualFormProps) {
       houseNumber: form.houseNumber.trim(),
       postalCode: form.postalCode.trim(),
       city: form.city.trim(),
+      kostentraegerTyp: form.kostentraegerTyp,
     };
     if (form.phone.trim()) payload.phone = form.phone.trim();
     if (form.kostentraegerId) payload.kostentraegerId = form.kostentraegerId;
     if (form.versichertenNummer.trim()) payload.versichertenNummer = form.versichertenNummer.trim();
+    if (form.hausarztName.trim()) payload.hausarztName = form.hausarztName.trim();
     if (form.lat != null) payload.lat = form.lat;
     if (form.lng != null) payload.lng = form.lng;
 
@@ -157,6 +170,22 @@ function ManualForm({ onSuccess }: ManualFormProps) {
           className="w-full px-3 py-2 text-body rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-50 focus:outline-none focus:ring-2 focus:ring-primary-500"
         >
           {PFLEGEGRAD_OPTIONS.map((opt) => (
+            <option key={opt.value} value={opt.value}>{opt.label}</option>
+          ))}
+        </select>
+      </div>
+
+      <div>
+        <label htmlFor="create-kostentraegerTyp" className="block text-body font-medium text-slate-900 dark:text-slate-50 mb-2">
+          Kostenträger-Typ *
+        </label>
+        <select
+          id="create-kostentraegerTyp"
+          value={form.kostentraegerTyp}
+          onChange={(e) => setField("kostentraegerTyp", e.target.value)}
+          className="w-full px-3 py-2 text-body rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-50 focus:outline-none focus:ring-2 focus:ring-primary-500"
+        >
+          {KOSTENTRAEGER_TYP_OPTIONS.map((opt) => (
             <option key={opt.value} value={opt.value}>{opt.label}</option>
           ))}
         </select>
@@ -242,6 +271,13 @@ function ManualForm({ onSuccess }: ManualFormProps) {
         type="tel"
         value={form.phone}
         onChange={(e) => setField("phone", e.target.value)}
+      />
+
+      <Input
+        id="create-hausarztName"
+        label="Hausarzt Name (SGB V §37)"
+        value={form.hausarztName}
+        onChange={(e) => setField("hausarztName", e.target.value)}
       />
 
       <Button type="submit" fullWidth isLoading={isPending} disabled={isPending}>

@@ -22,7 +22,7 @@ const STATUS_OPTIONS = [
 interface EditableField {
   key: keyof PatientDetailType;
   label: string;
-  type?: "text" | "date" | "select" | "tel" | "email" | "textarea";
+  type?: "text" | "date" | "select" | "tel" | "email" | "textarea" | "number";
   options?: { value: string; label: string }[];
 }
 
@@ -63,6 +63,67 @@ const STAMMDATEN_FIELDS: EditableField[] = [
   { key: "notes", label: "Notizen", type: "textarea" },
 ];
 
+const HAUSARZT_FIELDS: EditableField[] = [
+  { key: "hausarztName", label: "Name" },
+  { key: "hausarztAdresse", label: "Adresse" },
+  { key: "hausarztTelefon", label: "Telefon", type: "tel" },
+  { key: "hausarztFax", label: "Fax", type: "tel" },
+  { key: "lanr", label: "LANR (Arztnummer)" },
+];
+
+const VERTRETER_FIELDS: EditableField[] = [
+  {
+    key: "vertreterTyp",
+    label: "Art der Vertretung",
+    type: "select",
+    options: [
+      { value: "betreuer", label: "Gesetzlicher Betreuer" },
+      { value: "vorsorgevollmacht", label: "Vorsorgevollmacht" },
+      { value: "elternteil", label: "Elternteil" },
+      { value: "keine", label: "Keine" },
+    ],
+  },
+  { key: "rechtlicherVertreterName", label: "Name des Vertreters" },
+  { key: "rechtlicherVertreterTelefon", label: "Telefon des Vertreters", type: "tel" },
+  { key: "bevollmaechtigterName", label: "Bevollmächtigter Name" },
+  { key: "bevollmaechtigterTelefon", label: "Bevollmächtigter Telefon", type: "tel" },
+  { key: "betreuungsbeschlussReferenz", label: "Betreuungsbeschluss-Aktenzeichen" },
+];
+
+const ABRECHNUNG_FIELDS: EditableField[] = [
+  {
+    key: "kostentraegerTyp",
+    label: "Kostenträger-Typ",
+    type: "select",
+    options: [
+      { value: "gkv", label: "GKV (Gesetzliche Krankenversicherung)" },
+      { value: "pkv", label: "PKV (Private Krankenversicherung)" },
+      { value: "beihilfe", label: "Beihilfe" },
+      { value: "selbstzahler", label: "Selbstzahler" },
+    ],
+  },
+  {
+    key: "kassengruppe",
+    label: "Kassengruppe (nur GKV)",
+    type: "select",
+    options: [
+      { value: "aok", label: "AOK" },
+      { value: "bkk", label: "BKK" },
+      { value: "ersatzkasse", label: "Ersatzkasse" },
+      { value: "ikk", label: "IKK" },
+      { value: "sonstige", label: "Sonstige" },
+    ],
+  },
+  { key: "genehmigungsNummer", label: "KV-Genehmigungsnummer" },
+  { key: "genehmigteStundenProWoche", label: "Genehmigte Stunden/Woche", type: "number" },
+  { key: "zuzahlungsbefreiungBis", label: "Zuzahlungsbefreiung bis", type: "date" },
+];
+
+const DSGVO_FIELDS: EditableField[] = [
+  { key: "versichertenGruppenSchluessel", label: "Versicherten-Gruppen-Schlüssel (DTA §302)" },
+  { key: "bewertungsinstanz", label: "Bewertungsinstanz (MDK-Region)" },
+];
+
 function StammdatenTab({
   patient,
   onUpdate,
@@ -88,7 +149,11 @@ function StammdatenTab({
   const saveField = async (field: EditableField) => {
     setIsSaving(true);
     try {
-      await onUpdate({ [field.key]: fieldValue });
+      let value: unknown = fieldValue || null;
+      if (field.type === "number" && fieldValue !== "") {
+        value = parseFloat(fieldValue);
+      }
+      await onUpdate({ [field.key]: value });
       setEditingField(null);
     } catch {
       // error shown via toast/alert
@@ -97,12 +162,103 @@ function StammdatenTab({
     }
   };
 
+  const toggleBoolean = async (key: keyof PatientDetailType, current: boolean | undefined) => {
+    setIsSaving(true);
+    try {
+      await onUpdate({ [key]: !current });
+    } catch {
+      // error shown via toast/alert
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const renderField = (field: EditableField) => {
+    const value = patient[field.key];
+    const isEditing = editingField === field.key;
+
+    return (
+      <div key={field.key} className="flex items-start justify-between gap-2 py-1 border-b border-slate-100 dark:border-slate-800 last:border-0">
+        <div className="flex-1 min-w-0">
+          <p className="text-caption font-medium text-slate-500 dark:text-slate-400">
+            {field.label}
+          </p>
+          {isEditing ? (
+            <div className="flex gap-2 mt-1">
+              {field.type === "select" && field.options ? (
+                <select
+                  value={fieldValue}
+                  onChange={(e) => setFieldValue(e.target.value)}
+                  className="flex-1 text-body rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-50 px-2 py-1 focus:outline-none focus:ring-2 focus:ring-primary-500"
+                >
+                  <option value="">— Bitte wählen —</option>
+                  {field.options.map((opt) => (
+                    <option key={opt.value} value={opt.value}>
+                      {opt.label}
+                    </option>
+                  ))}
+                </select>
+              ) : field.type === "textarea" ? (
+                <textarea
+                  value={fieldValue}
+                  onChange={(e) => setFieldValue(e.target.value)}
+                  rows={3}
+                  className="flex-1 text-body rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-50 px-2 py-1 focus:outline-none focus:ring-2 focus:ring-primary-500"
+                />
+              ) : (
+                <Input
+                  id={`edit-${field.key}`}
+                  type={field.type === "number" ? "number" : (field.type ?? "text")}
+                  value={fieldValue}
+                  onChange={(e) => setFieldValue(e.target.value)}
+                  className="flex-1"
+                  autoFocus
+                />
+              )}
+              <Button
+                size="sm"
+                onClick={() => saveField(field)}
+                isLoading={isSaving}
+                disabled={isSaving}
+              >
+                ✓
+              </Button>
+              <Button size="sm" variant="ghost" onClick={cancelEdit} disabled={isSaving}>
+                ✕
+              </Button>
+            </div>
+          ) : (
+            <p className="text-body text-slate-900 dark:text-slate-50">
+              {field.type === "select" && field.options
+                ? (field.options.find((o) => o.value === String(value ?? ""))?.label ?? (value != null ? String(value) : "—"))
+                : (value != null && value !== "" ? String(value) : "—")}
+            </p>
+          )}
+        </div>
+        {!isEditing && (
+          <button
+            type="button"
+            onClick={() => startEdit(field)}
+            className="text-caption text-primary-500 hover:text-primary-700 dark:hover:text-primary-300 transition-colors shrink-0 mt-4"
+            aria-label={`${field.label} bearbeiten`}
+          >
+            Bearbeiten
+          </button>
+        )}
+      </div>
+    );
+  };
+
   const age = Math.floor(
     (Date.now() - new Date(patient.dateOfBirth).getTime()) / (1000 * 60 * 60 * 24 * 365.25)
   );
 
+  const showKassengruppe = patient.kostentraegerTyp === "gkv";
+  const hasVertreter = patient.vertreterTyp && patient.vertreterTyp !== "keine";
+
   return (
     <div className="space-y-4">
+      {/* Basisdaten */}
       <Card>
         <CardHeader>
           <div className="flex items-center justify-between">
@@ -132,83 +288,11 @@ function StammdatenTab({
           </p>
         </CardHeader>
         <CardContent className="space-y-3">
-          {STAMMDATEN_FIELDS.map((field) => {
-            const value = patient[field.key];
-            const isEditing = editingField === field.key;
-
-            return (
-              <div key={field.key} className="flex items-start justify-between gap-2 py-1 border-b border-slate-100 dark:border-slate-800 last:border-0">
-                <div className="flex-1 min-w-0">
-                  <p className="text-caption font-medium text-slate-500 dark:text-slate-400">
-                    {field.label}
-                  </p>
-                  {isEditing ? (
-                    <div className="flex gap-2 mt-1">
-                      {field.type === "select" && field.options ? (
-                        <select
-                          value={fieldValue}
-                          onChange={(e) => setFieldValue(e.target.value)}
-                          className="flex-1 text-body rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-50 px-2 py-1 focus:outline-none focus:ring-2 focus:ring-primary-500"
-                        >
-                          {field.options.map((opt) => (
-                            <option key={opt.value} value={opt.value}>
-                              {opt.label}
-                            </option>
-                          ))}
-                        </select>
-                      ) : field.type === "textarea" ? (
-                        <textarea
-                          value={fieldValue}
-                          onChange={(e) => setFieldValue(e.target.value)}
-                          rows={3}
-                          className="flex-1 text-body rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-50 px-2 py-1 focus:outline-none focus:ring-2 focus:ring-primary-500"
-                        />
-                      ) : (
-                        <Input
-                          id={`edit-${field.key}`}
-                          type={field.type ?? "text"}
-                          value={fieldValue}
-                          onChange={(e) => setFieldValue(e.target.value)}
-                          className="flex-1"
-                          autoFocus
-                        />
-                      )}
-                      <Button
-                        size="sm"
-                        onClick={() => saveField(field)}
-                        isLoading={isSaving}
-                        disabled={isSaving}
-                      >
-                        ✓
-                      </Button>
-                      <Button size="sm" variant="ghost" onClick={cancelEdit} disabled={isSaving}>
-                        ✕
-                      </Button>
-                    </div>
-                  ) : (
-                    <p className="text-body text-slate-900 dark:text-slate-50">
-                      {field.type === "select" && field.options
-                        ? (field.options.find((o) => o.value === String(value ?? ""))?.label ?? String(value ?? "—"))
-                        : String(value ?? "—")}
-                    </p>
-                  )}
-                </div>
-                {!isEditing && (
-                  <button
-                    type="button"
-                    onClick={() => startEdit(field)}
-                    className="text-caption text-primary-500 hover:text-primary-700 dark:hover:text-primary-300 transition-colors shrink-0 mt-4"
-                    aria-label={`${field.label} bearbeiten`}
-                  >
-                    Bearbeiten
-                  </button>
-                )}
-              </div>
-            );
-          })}
+          {STAMMDATEN_FIELDS.map(renderField)}
         </CardContent>
       </Card>
 
+      {/* Notfallkontakt */}
       {patient.emergencyContact && (
         <Card>
           <CardHeader>
@@ -238,6 +322,89 @@ function StammdatenTab({
           </CardContent>
         </Card>
       )}
+
+      {/* Hausarzt (SGB V §37) */}
+      <Card>
+        <CardHeader>
+          <h3 className="text-h3 font-semibold text-slate-900 dark:text-slate-50">
+            Hausarzt (SGB V §37)
+          </h3>
+        </CardHeader>
+        <CardContent className="space-y-3">
+          {HAUSARZT_FIELDS.map(renderField)}
+        </CardContent>
+      </Card>
+
+      {/* Rechtliche Vertretung */}
+      <Card>
+        <CardHeader>
+          <h3 className="text-h3 font-semibold text-slate-900 dark:text-slate-50">
+            Rechtliche Vertretung
+          </h3>
+        </CardHeader>
+        <CardContent className="space-y-3">
+          {VERTRETER_FIELDS.filter((f) =>
+            f.key === "vertreterTyp" ||
+            f.key === "rechtlicherVertreterName" ||
+            f.key === "rechtlicherVertreterTelefon" ||
+            hasVertreter
+          ).map(renderField)}
+        </CardContent>
+      </Card>
+
+      {/* Abrechnung / Versicherung */}
+      <Card>
+        <CardHeader>
+          <h3 className="text-h3 font-semibold text-slate-900 dark:text-slate-50">
+            Abrechnung / Versicherung
+          </h3>
+        </CardHeader>
+        <CardContent className="space-y-3">
+          {ABRECHNUNG_FIELDS.filter(
+            (f) => f.key !== "kassengruppe" || showKassengruppe
+          ).map(renderField)}
+          {/* Zuzahlungsbefreiung toggle */}
+          <div className="flex items-center justify-between py-1 border-b border-slate-100 dark:border-slate-800">
+            <div>
+              <p className="text-caption font-medium text-slate-500 dark:text-slate-400">
+                Zuzahlungsbefreiung
+              </p>
+              <p className="text-body text-slate-900 dark:text-slate-50">
+                {patient.zuzahlungsbefreiung ? "Ja" : "Nein"}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => toggleBoolean("zuzahlungsbefreiung", patient.zuzahlungsbefreiung)}
+              disabled={isSaving}
+              className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-primary-500 ${
+                patient.zuzahlungsbefreiung
+                  ? "bg-primary-500"
+                  : "bg-slate-300 dark:bg-slate-600"
+              }`}
+              aria-label="Zuzahlungsbefreiung umschalten"
+            >
+              <span
+                className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
+                  patient.zuzahlungsbefreiung ? "translate-x-6" : "translate-x-1"
+                }`}
+              />
+            </button>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Identität / DSGVO */}
+      <Card>
+        <CardHeader>
+          <h3 className="text-h3 font-semibold text-slate-900 dark:text-slate-50">
+            Identität / DSGVO
+          </h3>
+        </CardHeader>
+        <CardContent className="space-y-3">
+          {DSGVO_FIELDS.map(renderField)}
+        </CardContent>
+      </Card>
     </div>
   );
 }

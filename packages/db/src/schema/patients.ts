@@ -8,6 +8,7 @@ import {
   integer,
   jsonb,
   boolean,
+  numeric,
 } from "drizzle-orm/pg-core";
 import { tenants } from "./tenants.js";
 import { kostentraeger } from "./kostentraeger.js";
@@ -22,6 +23,28 @@ export const pflegeGradEnum = pgEnum("pflege_grad", [
 ]);
 
 export const patientStatusEnum = pgEnum("patient_status", ["active", "inactive", "deceased"]);
+
+export const vertreterTypEnum = pgEnum("vertreter_typ", [
+  "betreuer",
+  "vorsorgevollmacht",
+  "elternteil",
+  "keine",
+]);
+
+export const kostentraegerTypEnum = pgEnum("kostentraeger_typ", [
+  "gkv",
+  "pkv",
+  "beihilfe",
+  "selbstzahler",
+]);
+
+export const kassengruppeEnum = pgEnum("kassengruppe", [
+  "aok",
+  "bkk",
+  "ersatzkasse",
+  "ikk",
+  "sonstige",
+]);
 
 // Patienten (Pflegebedürftige)
 export const patients = pgTable("patients", {
@@ -65,6 +88,29 @@ export const patients = pgTable("patients", {
   // Geo-Koordinaten für Tourenplanung
   lat: integer("lat_microdeg"), // Breite * 1e6
   lng: integer("lng_microdeg"), // Länge * 1e6
+  // Hausarzt-Block (SGB V §37)
+  hausarztName: varchar("hausarzt_name", { length: 255 }),
+  hausarztAdresse: varchar("hausarzt_adresse", { length: 255 }),
+  hausarztTelefon: varchar("hausarzt_telefon", { length: 30 }),
+  hausarztFax: varchar("hausarzt_fax", { length: 30 }),
+  lanr: varchar("lanr", { length: 9 }),
+  // Rechtliche Vertretung
+  rechtlicherVertreterName: varchar("rechtlicher_vertreter_name", { length: 255 }),
+  rechtlicherVertreterTelefon: varchar("rechtlicher_vertreter_telefon", { length: 30 }),
+  vertreterTyp: vertreterTypEnum("vertreter_typ"),
+  bevollmaechtigterName: varchar("bevollmaechtigter_name", { length: 255 }),
+  bevollmaechtigterTelefon: varchar("bevollmaechtigter_telefon", { length: 30 }),
+  betreuungsbeschlussReferenz: varchar("betreuungsbeschluss_referenz", { length: 100 }),
+  // Abrechnung / Versicherung
+  kostentraegerTyp: kostentraegerTypEnum("kostentraeger_typ"),
+  kassengruppe: kassengruppeEnum("kassengruppe"),
+  zuzahlungsbefreiung: boolean("zuzahlungsbefreiung").notNull().default(false),
+  zuzahlungsbefreiungBis: date("zuzahlungsbefreiung_bis"),
+  genehmigungsNummer: varchar("genehmigungsnummer", { length: 50 }),
+  genehmigteStundenProWoche: numeric("genehmigte_stunden_pro_woche", { precision: 5, scale: 2 }),
+  // Identität / DSGVO (DTA §302)
+  versichertenGruppenSchluessel: varchar("versicherten_gruppen_schluessel", { length: 20 }),
+  bewertungsinstanz: varchar("bewertungsinstanz", { length: 100 }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
