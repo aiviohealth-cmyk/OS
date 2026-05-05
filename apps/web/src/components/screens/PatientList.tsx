@@ -2,10 +2,11 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Button } from "../atoms/Button";
 import { Input } from "../atoms/Input";
-import { Card, CardContent, CardHeader } from "../molecules/Card";
 import { PatientCard } from "../organisms/PatientCard";
+import { CreatePatientModal } from "./CreatePatientModal";
 import { usePatients } from "@/hooks/usePatients";
 
 interface PatientListProps {
@@ -15,14 +16,16 @@ interface PatientListProps {
 const PatientListImpl: React.FC<PatientListProps> = ({ onPatientSelect }) => {
   const [searchQuery, setSearchQuery] = useState("");
   const { patients, filteredPatients: filtered, isLoading } = usePatients(searchQuery);
-  const [showAddForm, setShowAddForm] = useState(false);
+  const [showCreateModal, setShowCreateModal] = useState(false);
+  const router = useRouter();
 
   const filteredPatients = filtered;
 
-  const handleDelete = (patientId: string) => {
-    if (confirm("Sind Sie sicher, dass Sie diesen Patienten löschen möchten?")) {
-      // Delete functionality to be implemented
-      console.log("Delete patient:", patientId);
+  const handleSelect = (patientId: string) => {
+    if (onPatientSelect) {
+      onPatientSelect(patientId);
+    } else {
+      router.push(`/patients/${patientId}`);
     }
   };
 
@@ -48,7 +51,7 @@ const PatientListImpl: React.FC<PatientListProps> = ({ onPatientSelect }) => {
         {/* Patient Count */}
         <div className="flex items-center justify-between">
           <p className="text-caption text-slate-600 dark:text-slate-400">
-            {filteredPatients.length} von {patients.length} Patienten
+            {filteredPatients.length} von {patients.length} Klienten
           </p>
           <div className="flex items-center gap-2">
             <Link href="/patients/import">
@@ -56,28 +59,11 @@ const PatientListImpl: React.FC<PatientListProps> = ({ onPatientSelect }) => {
                 Importieren
               </Button>
             </Link>
-            <Button size="sm" onClick={() => setShowAddForm(!showAddForm)}>
-              + Neu
+            <Button size="sm" onClick={() => setShowCreateModal(true)}>
+              + Klient anlegen
             </Button>
           </div>
         </div>
-
-        {/* Add Patient Form */}
-        {showAddForm && (
-          <Card>
-            <CardHeader>
-              <h2 className="text-h3 font-semibold">Neuer Patient</h2>
-            </CardHeader>
-            <CardContent className="space-y-3">
-              <p className="text-caption text-slate-600 dark:text-slate-400">
-                Diese Funktion wird in Phase 2 implementiert
-              </p>
-              <Button size="sm" variant="secondary" onClick={() => setShowAddForm(false)}>
-                Schließen
-              </Button>
-            </CardContent>
-          </Card>
-        )}
 
         {/* Patient List */}
         {isLoading ? (
@@ -90,24 +76,32 @@ const PatientListImpl: React.FC<PatientListProps> = ({ onPatientSelect }) => {
               <PatientCard
                 key={patient.id}
                 patient={patient}
-                onSelect={() => onPatientSelect?.(patient.id)}
-                onDelete={() => handleDelete(patient.id)}
+                onSelect={() => handleSelect(patient.id)}
               />
             ))}
           </div>
         ) : (
           <div className="text-center py-12">
             <p className="text-body text-slate-600 dark:text-slate-400 mb-3">
-              {searchQuery ? "Keine Patienten gefunden" : "Keine Patienten vorhanden"}
+              {searchQuery ? "Keine Klienten gefunden" : "Noch keine Klienten vorhanden"}
             </p>
-            {searchQuery && (
+            {searchQuery ? (
               <Button size="sm" variant="secondary" onClick={() => setSearchQuery("")}>
                 Suche zurücksetzen
+              </Button>
+            ) : (
+              <Button size="sm" onClick={() => setShowCreateModal(true)}>
+                Ersten Klient anlegen
               </Button>
             )}
           </div>
         )}
       </div>
+
+      <CreatePatientModal
+        isOpen={showCreateModal}
+        onClose={() => setShowCreateModal(false)}
+      />
     </div>
   );
 };
