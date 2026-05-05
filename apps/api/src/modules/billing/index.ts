@@ -6,6 +6,8 @@ import { dtaExportRoutes } from "./routes/dta-export.js";
 import { elnwRoutes } from "./routes/elnw.js";
 import { groupInvoiceRoutes } from "./routes/group-invoices.js";
 import { factoringRoutes } from "./routes/factoring.js";
+import { bankAccountsRoutes } from "./routes/bank-accounts.js";
+import { openItemsRoutes } from "./routes/open-items.js";
 import { elnwSubmissionsService } from "./services/elnw-submissions.js";
 import { db } from "@aivio/db";
 import { tenants, eq } from "@aivio/db";
@@ -22,6 +24,8 @@ export async function registerBillingModule(fastify: FastifyInstance) {
     await elnwRoutes(instance);
     await groupInvoiceRoutes(instance);
     await factoringRoutes(instance);
+    await bankAccountsRoutes(instance);
+    await openItemsRoutes(instance);
   });
 
   // Register hourly eLNW status polling cron
@@ -60,3 +64,7 @@ export { elnwClearinghouse } from "./services/elnw-clearinghouse.js";
 export type { IElnwClearinghouse } from "./services/elnw-clearinghouse.js";
 export { groupInvoiceService } from "./services/group-invoice.js";
 export { factoringService } from "./services/factoring.js";
+export { openBankingService } from "./services/open-banking-service.js";
+export { openItemsService } from "./services/open-items.js";
+export { paymentMatcher } from "./services/payment-matcher.js";
+export { dunningService } from "./services/dunning.js";
