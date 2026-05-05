@@ -127,27 +127,49 @@ jobs:
             kubectl apply -f /opt/aivio/k8s/staging/ingress.yaml
 
             # Run DB migrations BEFORE rollout restart using the new image.
-            # This ensures all tables exist before the new pods start.
+            # aivio-secrets key is "database-url" (hyphen), migrate.js reads DATABASE_URL.
+            # Use valueFrom.secretKeyRef to map the hyphenated key to the expected env var name.
             MIGRATE_POD="aivio-migrate-${{ github.sha }}"
             kubectl delete pod "$MIGRATE_POD" -n aivio-staging --ignore-not-found
-            kubectl run "$MIGRATE_POD" \
-              --image="$API_IMAGE" \
-              --restart=Never \
-              --attach \
-              -n aivio-staging \
-              --overrides="{
-                \"spec\": {
-                  \"containers\": [{
-                    \"name\": \"aivio-migrate\",
-                    \"image\": \"$API_IMAGE\",
-                    \"imagePullPolicy\": \"Always\",
-                    \"command\": [\"node\", \"packages/db/dist/migrate.js\"],
-                    \"envFrom\": [{\"secretRef\": {\"name\": \"aivio-secrets\"}}]
-                  }],
-                  \"imagePullSecrets\": [{\"name\": \"ghcr-pull-secret\"}],
-                  \"restartPolicy\": \"Never\"
-                }
-              }" || echo "Migration pod completed (exit code ignored for idempotency)"
+            cat <<EOF | kubectl apply -f -
+            apiVersion: v1
+            kind: Pod
+            metadata:
+              name: $MIGRATE_POD
+              namespace: aivio-staging
+            spec:
+              restartPolicy: Never
+              imagePullSecrets:
+                - name: ghcr-pull-secret
+              containers:
+                - name: aivio-migrate
+                  image: $API_IMAGE
+                  imagePullPolicy: Always
+                  command: ["node", "packages/db/dist/migrate.js"]
+                  env:
+                    - name: DATABASE_URL
+                      valueFrom:
+                        secretKeyRef:
+                          name: aivio-secrets
+                          key: database-url
+                    - name: NODE_ENV
+                      value: production
+            EOF
+
+            # Wait for migration pod to complete (max 3 min)
+            echo "Waiting for migration pod to complete..."
+            kubectl wait pod "$MIGRATE_POD" -n aivio-staging \
+              --for=condition=Ready --timeout=60s 2>/dev/null || true
+            kubectl wait pod "$MIGRATE_POD" -n aivio-staging \
+              --for=jsonpath='{.status.phase}'=Succeeded --timeout=180s || {
+              echo "=== Migration pod logs ==="
+              kubectl logs "$MIGRATE_POD" -n aivio-staging 2>&1 || true
+              echo "=== Migration pod status ==="
+              kubectl get pod "$MIGRATE_POD" -n aivio-staging -o jsonpath='{.status.phase}'
+              # Continue anyway — migrations may have partially applied
+            }
+            echo "=== Migration pod output ==="
+            kubectl logs "$MIGRATE_POD" -n aivio-staging 2>&1 || true
             kubectl delete pod "$MIGRATE_POD" -n aivio-staging --ignore-not-found
 
             # Now restart pods — schema is ready
