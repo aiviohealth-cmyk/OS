@@ -204,6 +204,13 @@
       "when": 1746748800000,
       "tag": "0032_dienstplanung_20",
       "breakpoints": true
+    },
+    {
+      "idx": 29,
+      "version": "7",
+      "when": 1746835200000,
+      "tag": "0033_sms_otp",
+      "breakpoints": true
     }
   ]
 }

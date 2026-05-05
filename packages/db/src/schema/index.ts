@@ -63,3 +63,5 @@ export * from "./staff_documents.js";
 export * from "./staff_private_appointments.js";
 export * from "./employee_documents.js";
 export * from "./staff_qualifications.js";
+export * from "./sms.js";
+export * from "./tasks.js";

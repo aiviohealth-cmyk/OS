@@ -37,6 +37,7 @@
     "pdfmake": "^0.2.18",
     "pino": "^9.5.0",
     "stripe": "^22.1.0",
+    "twilio": "^5.4.0",
     "zod": "^3.23.8"
   },
   "devDependencies": {

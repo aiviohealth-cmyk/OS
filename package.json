@@ -12,12 +12,15 @@
     "db:migrate": "turbo run db:migrate --filter=@aivio/db",
     "db:generate": "turbo run db:generate --filter=@aivio/db",
     "format": "prettier --write \"**/*.{ts,tsx,md,json}\"",
-    "clean": "turbo run clean && rm -rf node_modules"
+    "clean": "turbo run clean && rm -rf node_modules",
+    "drizzle:generate": "drizzle-kit generate -c drizzle.config.json"
   },
   "devDependencies": {
     "@biomejs/biome": "^1.9.4",
+    "drizzle-kit": "^0.30.6",
+    "drizzle-orm": "^0.38.0",
     "prettier": "^3.3.3",
-    "turbo": "^2.3.3",
+    "turbo": "^2.9.6",
     "typescript": "^5.7.2"
   },
   "packageManager": "pnpm@9.15.0",
