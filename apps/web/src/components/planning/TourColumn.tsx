@@ -7,6 +7,8 @@ import { VisitDragCard } from "./VisitDragCard";
 import { TourMetrics } from "./TourMetrics";
 import type { PlanningTour } from "@/lib/api/planning";
 import type { TourRecommendation } from "@/lib/api/planning";
+import { getHighestQualification } from "./lib/qualificationUtils";
+import { VehicleSelector } from "../VehicleSelector/VehicleSelector";
 
 interface TourColumnProps {
   tour: PlanningTour;
@@ -39,6 +41,10 @@ export const TourColumn: React.FC<TourColumnProps> = ({
   const warningCount = tour.visits.filter((v) => v.qualificationStatus.status === "warning").length;
   const blockedCount = tour.visits.filter((v) => v.qualificationStatus.status === "blocked").length;
 
+  // Ableiten der benötigten Qualifikationen aus den Einsätzen
+  const requiredQuals = [...new Set(tour.visits.flatMap(v => v.requiredQualifications))];
+  const highestQual = getHighestQualification(requiredQuals);
+
   const isRecommended = recommendation?.recommended === true;
   const hasRecommendation = !!recommendation;
 
@@ -46,6 +52,9 @@ export const TourColumn: React.FC<TourColumnProps> = ({
   const tintOpacity = hasRecommendation && !isRecommended
     ? 0.05 + (recommendation.score / 100) * 0.2
     : 0;
+
+  // Vehicle selection
+  const [selectedVehicleId, setSelectedVehicleId] = useState<string | null>(null);
 
   let articleClass =
     "flex flex-col rounded-xl border bg-white dark:bg-slate-900 shadow-sm min-w-[280px] w-72 shrink-0 transition-all duration-200 relative";
@@ -62,7 +71,7 @@ export const TourColumn: React.FC<TourColumnProps> = ({
   return (
     <article className={articleClass} aria-label={`Tour ${tour.nurseName}`}>
       {/* Header */}
-      <header className="rounded-t-xl bg-primary-600 dark:bg-primary-800 px-4 py-3 text-white">
+       <header className="rounded-t-xl bg-primary-600 dark:bg-primary-800 px-4 py-3 text-white">
         <div className="flex items-center justify-between gap-2">
           <div className="flex-1 min-w-0">
             <h3 className="font-semibold text-sm truncate">{tour.nurseName}</h3>
@@ -70,6 +79,21 @@ export const TourColumn: React.FC<TourColumnProps> = ({
               Start {tour.startTime} · {tour.visits.length} Einsätze
             </p>
           </div>
+          {highestQual && (
+           <div className="flex items-center gap-1">
+             <span className="text-xs text-primary-200">[</span>
+             <span className="inline-flex items-center gap-1 rounded bg-white/20 px-1.5 py-0.5 text-xs text-white">
+               🎓 {highestQual}
+             </span>
+             <span className="text-xs text-primary-200">]</span>
+             <div className="h-4 w-px bg-white/30 mx-1" aria-hidden="true" />
+             <VehicleSelector
+               tourId={tour.id}
+               initialVehicleId={selectedVehicleId}
+               onChange={setSelectedVehicleId}
+             />
+           </div>
+          )}
           <div className="flex items-center gap-1.5 shrink-0">
             {tour.shiftSyncStatus === "conflict" && (
               <span
@@ -101,20 +125,58 @@ export const TourColumn: React.FC<TourColumnProps> = ({
           </div>
         </div>
 
-        {(warningCount > 0 || blockedCount > 0) && (
-          <div className="mt-2 flex gap-2 text-xs">
-            {blockedCount > 0 && (
-              <span className="rounded bg-error-500/30 px-1.5 py-0.5 text-error-200">
-                ✗ {blockedCount} blockiert
-              </span>
-            )}
-            {warningCount > 0 && (
-              <span className="rounded bg-accent-500/30 px-1.5 py-0.5 text-accent-200">
-                ⚠ {warningCount} Warnung
-              </span>
-            )}
-          </div>
-        )}
+          {(warningCount > 0 || blockedCount > 0) && (
+            <div className="mt-2 flex gap-2 text-xs">
+              {blockedCount > 0 && (
+                <span className="rounded bg-error-500/30 px-1.5 py-0.5 text-error-200 relative group cursor-default">
+                  ✗ {blockedCount} blockiert
+                  {tour.visits.some(v => v.qualificationStatus.status === "blocked") && (
+                    <div
+                      role="tooltip"
+                      className="pointer-events-none absolute left-0 top-full mt-1.5 z-50 w-64 rounded-lg bg-slate-900 dark:bg-slate-800 px-3 py-2.5 text-xs text-white shadow-xl
+                        opacity-0 group-hover:opacity-100 transition-opacity duration-150"
+                    >
+                      <p className="font-semibold mb-1.5">Blockierte Einsätze</p>
+                      <ul className="space-y-1">
+                        {tour.visits
+                          .filter(v => v.qualificationStatus.status === "blocked")
+                          .map(v => (
+                            <li key={v.id} className="flex items-start gap-1.5">
+                              <span className="shrink-0 w-3 text-center">✗</span>
+                              <span className="text-slate-300">{v.patientName}: {v.qualificationStatus.reasons.join(', ')}</span>
+                            </li>
+                          ))}
+                      </ul>
+                    </div>
+                  )}
+                </span>
+              )}
+              {warningCount > 0 && (
+                <span className="rounded bg-accent-500/30 px-1.5 py-0.5 text-accent-200 relative group cursor-default">
+                  ⚠ {warningCount} Warnung
+                  {tour.visits.some(v => v.qualificationStatus.status === "warning") && (
+                    <div
+                      role="tooltip"
+                      className="pointer-events-none absolute left-0 top-full mt-1.5 z-50 w-64 rounded-lg bg-slate-900 dark:bg-slate-800 px-3 py-2.5 text-xs text-white shadow-xl
+                        opacity-0 group-hover:opacity-100 transition-opacity duration-150"
+                    >
+                      <p className="font-semibold mb-1.5">Einsätze mit Warnung</p>
+                      <ul className="space-y-1">
+                        {tour.visits
+                          .filter(v => v.qualificationStatus.status === "warning")
+                          .map(v => (
+                            <li key={v.id} className="flex items-start gap-1.5">
+                              <span className="shrink-0 w-3 text-center">⚠</span>
+                              <span className="text-slate-300">{v.patientName}: {v.qualificationStatus.reasons.join(', ')}</span>
+                            </li>
+                          ))}
+                      </ul>
+                    </div>
+                  )}
+                </span>
+              )}
+            </div>
+          )}
 
         {/* AI recommendation badge or skeleton */}
         {isLoadingRecommendation && (

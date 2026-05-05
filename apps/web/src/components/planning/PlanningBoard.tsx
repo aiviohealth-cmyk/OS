@@ -26,6 +26,7 @@ import { VersionSelectorBar } from "./VersionSelectorBar";
 import { DraftBanner } from "./DraftBanner";
 import { PublishDraftButton } from "./PublishDraftButton";
 import { CompareView } from "./CompareView";
+import { CopyFromPreviousDay } from "./CopyFromPreviousDay/CopyFromPreviousDay";
 import type { PlanningTour, UnplannedVisit, QualificationStatus } from "@/lib/api/planning";
 
 const UNPLANNED_ID = "unplanned";
@@ -83,7 +84,10 @@ export function PlanningBoard() {
     moveVisit,
     reorderVisits,
     createTour,
+    refetch: toursRefetch
   } = usePlanningBoard(selectedDate);
+  
+  const { refetch: unplannedVisitsRefetch } = usePlanningBoard(selectedDate);
 
   const isDraft = selectedSnapshot?.status === "draft" || (!selectedSnapshot && true);
   const publishedSnapshot =
@@ -217,6 +221,12 @@ export function PlanningBoard() {
     year: "numeric",
   });
 
+  const handleCopySuccess = () => {
+    // Force refresh of tours and unplanned visits
+    toursRefetch();
+    unplannedVisitsRefetch();
+  };
+
   return (
     <div className="flex flex-col h-full">
       {/* Top bar */}
@@ -229,53 +239,57 @@ export function PlanningBoard() {
             </p>
           </div>
 
-          <div className="flex items-center gap-2">
-            <input
-              type="date"
-              value={selectedDate}
-              onChange={(e) => setSelectedDate(e.target.value)}
-              className="rounded-md border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 px-3 py-1.5 text-sm text-slate-900 dark:text-slate-50 focus:outline-none focus:ring-2 focus:ring-primary-500"
-              aria-label="Planungsdatum wählen"
-            />
-            {isDraft && publishedSnapshot && (
-              <button
-                type="button"
-                onClick={() => setShowCompare(true)}
-                className="hidden sm:flex items-center gap-1.5 rounded-md border border-slate-300 dark:border-slate-600 px-3 py-1.5 text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
-                aria-label="Entwurf mit letzter Freigabe vergleichen"
-              >
-                <svg
-                  aria-hidden="true"
-                  className="h-4 w-4 shrink-0"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                  strokeWidth={2}
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2z"
-                  />
-                </svg>
-                Vergleichen
-              </button>
-            )}
-            <PublishDraftButton
-              snapshot={selectedSnapshot}
-              publishedSnapshot={publishedSnapshot}
-              onPublished={handlePublished}
-            />
-            <button
-              type="button"
-              onClick={() => setShowNewTour(true)}
-              className="flex items-center gap-1.5 rounded-md bg-primary-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-primary-700 transition-colors"
-              aria-label="Neue Tour anlegen"
-            >
-              <span aria-hidden="true">+</span>
-              <span className="hidden sm:inline">Neue Tour</span>
-            </button>
-          </div>
+           <div className="flex items-center gap-2">
+             <input
+               type="date"
+               value={selectedDate}
+               onChange={(e) => setSelectedDate(e.target.value)}
+               className="rounded-md border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 px-3 py-1.5 text-sm text-slate-900 dark:text-slate-50 focus:outline-none focus:ring-2 focus:ring-primary-500"
+               aria-label="Planungsdatum wählen"
+             />
+             {isDraft && publishedSnapshot && (
+               <button
+                 type="button"
+                 onClick={() => setShowCompare(true)}
+                 className="hidden sm:flex items-center gap-1.5 rounded-md border border-slate-300 dark:border-slate-600 px-3 py-1.5 text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
+                 aria-label="Entwurf mit letzter Freigabe vergleichen"
+               >
+                 <svg
+                   aria-hidden="true"
+                   className="h-4 w-4 shrink-0"
+                   fill="none"
+                   viewBox="0 0 24 24"
+                   stroke="currentColor"
+                   strokeWidth={2}
+                 >
+                   <path
+                     strokeLinecap="round"
+                     strokeLinejoin="round"
+                     d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2z"
+                   />
+                 </svg>
+                 Vergleichen
+               </button>
+             )}
+             <PublishDraftButton
+               snapshot={selectedSnapshot}
+               publishedSnapshot={publishedSnapshot}
+               onPublished={handlePublished}
+             />
+             <CopyFromPreviousDay
+               currentDateString={selectedDate}
+               onCopySuccess={handleCopySuccess}
+             />
+             <button
+               type="button"
+               onClick={() => setShowNewTour(true)}
+               className="flex items-center gap-1.5 rounded-md bg-primary-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-primary-700 transition-colors"
+               aria-label="Neue Tour anlegen"
+             >
+               <span aria-hidden="true">+</span>
+               <span className="hidden sm:inline">Neue Tour</span>
+             </button>
+           </div>
         </div>
       </header>
 
