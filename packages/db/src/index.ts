@@ -1,26 +1,40 @@
+// Re-export db client and helpers
 export { db, createTenantDb, createReleasableTenantDb } from "./client.js";
 export { runMigrations } from "./migrate.js";
+
+// Re-export all schema tables and types
 export * from "./schema/index.js";
-export { asTenantId } from "./types.js";
-export type { TenantId } from "./types.js";
-// Re-export commonly used Drizzle operators so consumers don't need drizzle-orm as a direct dep
+
+// Re-export drizzle-orm operators for convenience (used by API routes)
 export {
   eq,
   and,
   or,
   not,
-  ne,
-  sql,
-  desc,
-  asc,
-  count,
-  inArray,
+  gt,
   gte,
+  lt,
   lte,
+  ne,
+  inArray,
+  notInArray,
   isNull,
   isNotNull,
-  max,
-  min,
+  like,
+  ilike,
+  between,
+  exists,
+  notExists,
+  sql,
+  asc,
+  desc,
+  count,
   sum,
   avg,
+  max,
+  min,
 } from "drizzle-orm";
+
+// Re-export types
+export type { TenantId } from "./types.js";
+export { asTenantId } from "./types.js";
