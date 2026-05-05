@@ -4,6 +4,11 @@ on:
   push:
     branches: [develop]
   workflow_dispatch:
+    inputs:
+      waiting_issue_id:
+        description: "Paperclip issue ID waiting for this deploy (e.g. GRAAAAAA-123)"
+        required: false
+        default: ""
 
 permissions:
   contents: read
@@ -134,8 +139,24 @@ jobs:
             kubectl exec -n aivio-staging deployment/aivio-api -- \
               node packages/db/dist/seed-demo.js 2>/dev/null || true
 
-      - name: Post deployment status
+      - name: Notify Paperclip – CI/Deploy completion
         if: always()
         run: |
-          echo "Staging deployment: ${{ job.status }}"
-          echo "URL: https://staging.aivio.health"
+          DEPLOY_STATUS="${{ job.status }}"
+          WAITING_ISSUE="${{ inputs.waiting_issue_id }}"
+          curl -sf -X POST \
+            "${{ secrets.PAPERCLIP_API_URL }}/api/routine-triggers/public/1a08796faf0c78cb8a61ec5f/fire" \
+            -H "Authorization: Bearer ${{ secrets.PAPERCLIP_CI_WEBHOOK_SECRET }}" \
+            -H "Content-Type: application/json" \
+            -d "{\"workflow\":\"deploy-staging\",\"status\":\"${DEPLOY_STATUS}\",\"branch\":\"${{ github.ref_name }}\",\"sha\":\"${{ github.sha }}\",\"waiting_issue_id\":\"${WAITING_ISSUE}\"}" \
+            && echo "✅ Paperclip CI/Deploy webhook fired" || echo "⚠️ Paperclip webhook failed (non-blocking)"
+
+      - name: Notify Paperclip – Staging deploy done
+        if: success()
+        run: |
+          curl -sf -X POST \
+            "${{ secrets.PAPERCLIP_API_URL }}/api/routine-triggers/public/cac0240aa770fb67a22d0676/fire" \
+            -H "Authorization: Bearer ${{ secrets.PAPERCLIP_STAGING_WEBHOOK_SECRET }}" \
+            -H "Content-Type: application/json" \
+            -d "{\"branch\":\"${{ github.ref_name }}\",\"sha\":\"${{ github.sha }}\",\"staging_url\":\"https://staging.aivio.health\"}" \
+            && echo "✅ Paperclip Staging webhook fired" || echo "⚠️ Paperclip staging webhook failed (non-blocking)"
