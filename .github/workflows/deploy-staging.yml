@@ -99,28 +99,45 @@ jobs:
           username: root
           key: ${{ secrets.STAGING_SSH_KEY }}
           envs: GHCR_TOKEN,GHCR_USER,SENDGRID_API_KEY
+          command_timeout: 12m
           script: |
             set -e
             export IMAGE_TAG=staging-${{ github.sha }}
             export API_IMAGE=${{ env.IMAGE_PREFIX }}/aivio-api:$IMAGE_TAG
             export WEB_IMAGE=${{ env.IMAGE_PREFIX }}/aivio-web:$IMAGE_TAG
             export KUBECONFIG=/etc/rancher/k3s/k3s.yaml
+
             if [ -n "${SENDGRID_API_KEY}" ]; then
               kubectl patch secret aivio-secrets -n aivio-staging \
                 --type=json \
                 -p="[{\"op\":\"add\",\"path\":\"/data/sendgrid-api-key\",\"value\":\"$(echo -n "${SENDGRID_API_KEY}" | base64 -w 0)\"}]"
             fi
+
             kubectl create secret docker-registry ghcr-pull-secret \
               --docker-server=ghcr.io \
               --docker-username="${GHCR_USER}" \
               --docker-password="${GHCR_TOKEN}" \
               -n aivio-staging \
               --dry-run=client -o yaml | kubectl apply -f -
+
             envsubst < /opt/aivio/k8s/staging/api.yaml | kubectl apply -f -
             envsubst < /opt/aivio/k8s/staging/web.yaml | kubectl apply -f -
             kubectl apply -f /opt/aivio/k8s/staging/ingress.yaml
-            kubectl rollout status deployment/aivio-api -n aivio-staging --timeout=5m
-            kubectl rollout status deployment/aivio-web -n aivio-staging --timeout=5m
+
+            kubectl rollout restart deployment/aivio-api -n aivio-staging
+            kubectl rollout restart deployment/aivio-web -n aivio-staging
+
+            # Wait for rollout — 8m timeout; on failure dump diagnostics
+            kubectl rollout status deployment/aivio-api -n aivio-staging --timeout=8m || {
+              echo "=== aivio-api rollout failed — pod describe ==="
+              kubectl describe pods -n aivio-staging -l app=aivio-api | tail -40
+              echo "=== aivio-api pod logs ==="
+              kubectl logs -n aivio-staging -l app=aivio-api --tail=60 2>&1 || \
+                kubectl logs -n aivio-staging -l app=aivio-api --previous --tail=60 2>&1 || true
+              exit 1
+            }
+            kubectl rollout status deployment/aivio-web -n aivio-staging --timeout=8m
+
             kubectl exec -n aivio-staging deployment/aivio-api -- \
               node packages/db/dist/migrate.js 2>/dev/null || true
             kubectl exec -n aivio-staging deployment/aivio-api -- \
@@ -136,11 +153,12 @@ jobs:
         if: always()
         env:
           PAPERCLIP_CI_WEBHOOK_SECRET: ${{ secrets.PAPERCLIP_CI_WEBHOOK_SECRET }}
+          PAPERCLIP_API_URL: ${{ secrets.PAPERCLIP_API_URL }}
           DEPLOY_STATUS: ${{ job.status }}
           WAITING_ISSUE: ${{ inputs.waiting_issue_id }}
         run: |
-          if [ -z "$PAPERCLIP_CI_WEBHOOK_SECRET" ]; then
-            echo "PAPERCLIP_CI_WEBHOOK_SECRET not configured - skipping"
+          if [ -z "$PAPERCLIP_CI_WEBHOOK_SECRET" ] || [ -z "$PAPERCLIP_API_URL" ]; then
+            echo "PAPERCLIP_CI_WEBHOOK_SECRET or PAPERCLIP_API_URL not configured - skipping"
             exit 0
           fi
           PAYLOAD=$(jq -n \
@@ -151,7 +169,7 @@ jobs:
             --arg branch "${{ github.ref_name }}" \
             --arg issue_id "${WAITING_ISSUE:-}" \
             '{event:$event,workflow:$workflow,status:$status,sha:$sha,branch:$branch,waiting_issue_id:$issue_id}')
-          curl -sf -X POST "${{ secrets.PAPERCLIP_API_URL }}/api/routine-triggers/public/1a08796faf0c78cb8a61ec5f/fire" \
+          curl -sf -X POST "${PAPERCLIP_API_URL}/api/routine-triggers/public/1a08796faf0c78cb8a61ec5f/fire" \
             -H "Authorization: Bearer $PAPERCLIP_CI_WEBHOOK_SECRET" \
             -H "Content-Type: application/json" \
             -d "$PAYLOAD" \
