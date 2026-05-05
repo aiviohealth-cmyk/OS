@@ -1,3 +1,4 @@
+"use client";
 // @ts-nocheck
 import React, { useState } from "react";
 import { billingClient, type BillingClaim } from "@/lib/api/billing";
