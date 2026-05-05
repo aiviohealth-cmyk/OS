@@ -13,6 +13,7 @@ const VEHICLE_FIELDS = {
 
 export default async function vehiclesRoutes(fastify: FastifyInstance) {
   fastify.get("/v1/vehicles", {
+    onRequest: [fastify.authenticate],
     schema: {
       querystring: {
         type: "object",
@@ -39,7 +40,7 @@ export default async function vehiclesRoutes(fastify: FastifyInstance) {
     }
   }, async (request, reply) => {
     const { status } = request.query as { status?: string };
-    const tenantId = request.tenantId;
+    const tenantId = (request.user as any).tenantId;
 
     let statusFilter = undefined;
     if (status) {
