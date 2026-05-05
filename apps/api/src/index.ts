@@ -21,6 +21,8 @@ import { registerOnboardingModule } from "./modules/onboarding/index.js";
 import { registerSelfServiceModule } from "./modules/self-service/index.js";
 import { registerTasksRoutes } from "./modules/tasks/index.js";
 import { registerUsersRoutes } from "./modules/users/index.js";
+import { registerDemoRoutes } from "./modules/demo/routes.js";
+import { registerReportingModule } from "./modules/reporting/index.js";
 import { dunningService } from "./modules/billing/index.js";
 import { db } from "@aivio/db";
 import { tenants, eq } from "@aivio/db";
@@ -103,6 +105,8 @@ await registerOnboardingModule(app);
 await registerSelfServiceModule(app);
 await registerTasksRoutes(app);
 await registerUsersRoutes(app);
+await registerDemoRoutes(app);
+await registerReportingModule(app);
 
 // Start server
 const PORT = Number(process.env["PORT"] ?? 3001);
