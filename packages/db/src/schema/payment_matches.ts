@@ -3,10 +3,7 @@ import { tenants } from "./tenants.js";
 import { payments } from "./payments.js";
 import { invoices } from "./invoices.js";
 
-export const matchTypeEnum = pgEnum("match_type", [
-  "automatic",
-  "manual",
-]);
+export const matchTypeEnum = pgEnum("match_type", ["automatic", "manual"]);
 
 export const paymentMatches = pgTable("payment_matches", {
   id: text("id").primaryKey().default("gen_random_uuid()"),

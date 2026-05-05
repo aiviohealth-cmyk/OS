@@ -93,9 +93,7 @@ export async function bankAccountsRoutes(fastify: FastifyInstance) {
 
       const accounts = await openBankingService.listAccounts(tenantId);
       // Strip encrypted token from response
-      return reply.send(
-        accounts.map(({ accessTokenEncrypted: _, ...acc }) => acc)
-      );
+      return reply.send(accounts.map(({ accessTokenEncrypted: _, ...acc }) => acc));
     }
   );
 

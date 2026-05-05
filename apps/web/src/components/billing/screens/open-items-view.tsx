@@ -10,14 +10,26 @@ function formatEUR(cents: number) {
 
 function OverdueBadge({ days }: { days: number }) {
   if (days <= 0) return <span className="text-xs text-green-600">Aktuell</span>;
-  if (days <= 30) return <span className="px-2 py-0.5 rounded text-xs bg-amber-100 text-amber-800">{days}d</span>;
-  if (days <= 60) return <span className="px-2 py-0.5 rounded text-xs bg-orange-100 text-orange-800">{days}d</span>;
-  return <span className="px-2 py-0.5 rounded text-xs bg-red-100 text-red-800">{days}d überfällig</span>;
+  if (days <= 30)
+    return <span className="px-2 py-0.5 rounded text-xs bg-amber-100 text-amber-800">{days}d</span>;
+  if (days <= 60)
+    return (
+      <span className="px-2 py-0.5 rounded text-xs bg-orange-100 text-orange-800">{days}d</span>
+    );
+  return (
+    <span className="px-2 py-0.5 rounded text-xs bg-red-100 text-red-800">{days}d überfällig</span>
+  );
 }
 
 function MatchBadge({ status }: { status?: string }) {
-  if (status === "matched") return <span className="px-2 py-0.5 rounded text-xs bg-green-100 text-green-800">✓ Abgeglichen</span>;
-  if (status === "partial") return <span className="px-2 py-0.5 rounded text-xs bg-blue-100 text-blue-800">Teilabgleich</span>;
+  if (status === "matched")
+    return (
+      <span className="px-2 py-0.5 rounded text-xs bg-green-100 text-green-800">✓ Abgeglichen</span>
+    );
+  if (status === "partial")
+    return (
+      <span className="px-2 py-0.5 rounded text-xs bg-blue-100 text-blue-800">Teilabgleich</span>
+    );
   return <span className="px-2 py-0.5 rounded text-xs bg-gray-100 text-gray-600">Offen</span>;
 }
 
@@ -56,7 +68,9 @@ export function OpenItemsView() {
             </div>
             <div className="p-2 bg-green-50 rounded">
               <div className="text-xs text-slate-500">Eingegangen (Monat)</div>
-              <div className="text-lg font-bold text-green-600">{formatEUR(data.totalReceivedThisMonthCents)}</div>
+              <div className="text-lg font-bold text-green-600">
+                {formatEUR(data.totalReceivedThisMonthCents)}
+              </div>
             </div>
           </div>
         )}
@@ -68,7 +82,10 @@ export function OpenItemsView() {
           <p className="text-xs font-medium text-slate-500 uppercase mb-2">Altersstruktur</p>
           <div className="grid grid-cols-4 gap-1">
             {data.buckets.map((b) => (
-              <div key={b.label} className="bg-white rounded border border-slate-200 p-2 text-center">
+              <div
+                key={b.label}
+                className="bg-white rounded border border-slate-200 p-2 text-center"
+              >
                 <div className="text-xs text-slate-500">{b.label}</div>
                 <div className="text-sm font-bold text-slate-800">{b.count}</div>
                 <div className="text-xs text-slate-500">{formatEUR(b.totalOpenCents)}</div>
@@ -85,16 +102,11 @@ export function OpenItemsView() {
           <div className="text-center py-12 text-slate-500">Keine offenen Posten.</div>
         ) : (
           items.map((item: OpenItem) => (
-            <div
-              key={item.invoiceId}
-              className="bg-white rounded-lg border border-slate-200 p-3"
-            >
+            <div key={item.invoiceId} className="bg-white rounded-lg border border-slate-200 p-3">
               <div className="flex justify-between items-start mb-1">
                 <div>
                   <p className="text-sm font-semibold text-slate-900">{item.invoiceNumber}</p>
-                  {item.patientName && (
-                    <p className="text-xs text-slate-500">{item.patientName}</p>
-                  )}
+                  {item.patientName && <p className="text-xs text-slate-500">{item.patientName}</p>}
                 </div>
                 <div className="text-sm font-bold text-slate-800">{formatEUR(item.openCents)}</div>
               </div>

@@ -1,5 +1,5 @@
-"use client";
 // @ts-nocheck
+"use client";
 import React, { useState, useMemo } from "react";
 import { billingClient, type LNStatusEntry, type LNStatus } from "@/lib/api/billing";
 import { useQuery } from "@tanstack/react-query";
@@ -51,8 +51,7 @@ function LNStatusBadge({ status }: { status: LNStatus }) {
 
 function LNProgressBar({ confirmed, expected }: { confirmed: number; expected: number }) {
   const pct = expected === 0 ? 100 : Math.round((confirmed / expected) * 100);
-  const color =
-    pct === 100 ? "bg-green-500" : pct >= 80 ? "bg-amber-400" : "bg-red-400";
+  const color = pct === 100 ? "bg-green-500" : pct >= 80 ? "bg-amber-400" : "bg-red-400";
   return (
     <div className="flex items-center gap-2">
       <div className="flex-1 h-1.5 bg-gray-200 rounded-full overflow-hidden">
@@ -105,19 +104,13 @@ export function LNStatusDashboard({
 
   const filteredPatients = useMemo(() => {
     const patients = data?.patients ?? [];
-    const filtered =
-      filter === "all" ? patients : patients.filter((p) => p.status === filter);
-    return [...filtered].sort(
-      (a, b) => STATUS_SORT_ORDER[a.status] - STATUS_SORT_ORDER[b.status]
-    );
+    const filtered = filter === "all" ? patients : patients.filter((p) => p.status === filter);
+    return [...filtered].sort((a, b) => STATUS_SORT_ORDER[a.status] - STATUS_SORT_ORDER[b.status]);
   }, [data?.patients, filter]);
 
   const summary = data?.summary;
   const allReady =
-    summary != null &&
-    summary.inProgress === 0 &&
-    summary.incomplete === 0 &&
-    summary.ready > 0;
+    summary != null && summary.inProgress === 0 && summary.incomplete === 0 && summary.ready > 0;
 
   return (
     <div className="flex flex-col h-full bg-white">
@@ -157,9 +150,7 @@ export function LNStatusDashboard({
               } bg-green-50`}
             >
               <div className="text-gray-600 text-xs">Abrechnungsbereit</div>
-              <div className="text-xl font-bold text-green-600">
-                🟢 {summary.ready}
-              </div>
+              <div className="text-xl font-bold text-green-600">🟢 {summary.ready}</div>
             </button>
             <button
               type="button"
@@ -169,9 +160,7 @@ export function LNStatusDashboard({
               } bg-amber-50`}
             >
               <div className="text-gray-600 text-xs">In Bearbeitung</div>
-              <div className="text-xl font-bold text-amber-600">
-                🟡 {summary.inProgress}
-              </div>
+              <div className="text-xl font-bold text-amber-600">🟡 {summary.inProgress}</div>
             </button>
             <button
               type="button"
@@ -181,9 +170,7 @@ export function LNStatusDashboard({
               } bg-red-50`}
             >
               <div className="text-gray-600 text-xs">Unvollständig</div>
-              <div className="text-xl font-bold text-red-600">
-                🔴 {summary.incomplete}
-              </div>
+              <div className="text-xl font-bold text-red-600">🔴 {summary.incomplete}</div>
             </button>
           </div>
         )}
@@ -208,9 +195,7 @@ export function LNStatusDashboard({
 
       {/* Patient list */}
       <div className="flex-1 overflow-y-auto p-4">
-        {isLoading && (
-          <div className="text-center text-gray-500 py-8">Laden...</div>
-        )}
+        {isLoading && <div className="text-center text-gray-500 py-8">Laden...</div>}
 
         {!isLoading && filteredPatients.length === 0 && (
           <div className="text-center text-gray-500 py-8">
@@ -236,19 +221,12 @@ export function LNStatusDashboard({
               className="w-full p-3 border border-gray-200 rounded-lg hover:border-blue-400 hover:bg-blue-50 transition text-left"
             >
               <div className="flex items-center justify-between mb-1.5">
-                <span className="font-medium text-gray-900 text-sm">
-                  {patient.patientName}
-                </span>
+                <span className="font-medium text-gray-900 text-sm">{patient.patientName}</span>
                 <LNStatusBadge status={patient.status} />
               </div>
-              <LNProgressBar
-                confirmed={patient.confirmedCount}
-                expected={patient.expectedCount}
-              />
+              <LNProgressBar confirmed={patient.confirmedCount} expected={patient.expectedCount} />
               {patient.hasPlausibilityErrors && (
-                <div className="mt-1.5 text-xs text-red-600">
-                  ⚠ Plausibilitätsfehler vorhanden
-                </div>
+                <div className="mt-1.5 text-xs text-red-600">⚠ Plausibilitätsfehler vorhanden</div>
               )}
             </button>
           ))}

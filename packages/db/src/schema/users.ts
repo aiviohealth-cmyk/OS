@@ -33,6 +33,7 @@ export const users = pgTable("users", {
   active: boolean("active").notNull().default(true),
   lastLoginAt: timestamp("last_login_at", { withTimezone: true }),
   consentGivenAt: timestamp("consent_given_at", { withTimezone: true }),
+  screenshotOptIn: boolean("screenshot_opt_in").notNull().default(false),
   settings: jsonb("settings")
     .$type<{
       language?: string;

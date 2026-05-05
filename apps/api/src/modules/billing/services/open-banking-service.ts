@@ -48,7 +48,10 @@ export interface IOpenBankingProvider {
   handleCallback(tenantId: string, code: string, state: string): Promise<ProviderBankAccount>;
 
   /** Fetch recent transactions from provider */
-  syncTransactions(bankAccountId: string, accessTokenEncrypted: string): Promise<ProviderTransaction[]>;
+  syncTransactions(
+    bankAccountId: string,
+    accessTokenEncrypted: string
+  ): Promise<ProviderTransaction[]>;
 
   /** Handle real-time webhook from provider */
   handleWebhook(payload: unknown): Promise<void>;
@@ -102,11 +105,7 @@ export class OpenBankingService {
     return this.provider.initiateConnection(tenantId);
   }
 
-  async handleCallback(
-    tenantId: string,
-    code: string,
-    state: string
-  ): Promise<BankAccount> {
+  async handleCallback(tenantId: string, code: string, state: string): Promise<BankAccount> {
     const providerAccount = await this.provider.handleCallback(tenantId, code, state);
 
     let [account] = await db

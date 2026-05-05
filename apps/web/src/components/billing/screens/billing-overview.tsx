@@ -62,7 +62,7 @@ export function BillingOverviewScreen({
         if (!acc[claim.patientId]) {
           acc[claim.patientId] = [];
         }
-        acc[claim.patientId].push(claim);
+        acc[claim.patientId]!.push(claim);
         return acc;
       },
       {} as Record<string, BillingClaim[]>

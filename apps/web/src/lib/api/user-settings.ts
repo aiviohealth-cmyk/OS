@@ -35,4 +35,3 @@ export async function updateUserSettings(patch: Partial<UserSettings>): Promise<
   );
   return response.data.settings ?? {};
 }
-

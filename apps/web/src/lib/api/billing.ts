@@ -310,6 +310,25 @@ export class BillingClient {
       errorMessage?: string;
     }>;
   }
+
+  async getLNStatus(year: number, month: number) {
+    const response = await apiClient.get(`/v1/billing/ln-status?year=${year}&month=${month}`);
+    return response.json() as Promise<{
+      patients: LNStatusEntry[];
+      summary: { ready: number; inProgress: number; incomplete: number };
+    }>;
+  }
+}
+
+export type LNStatus = "ready" | "inProgress" | "incomplete";
+
+export interface LNStatusEntry {
+  patientId: string;
+  patientName: string;
+  status: LNStatus;
+  confirmedCount: number;
+  expectedCount: number;
+  hasPlausibilityErrors: boolean;
 }
 
 export const billingClient = new BillingClient();

@@ -32,9 +32,7 @@ const CHANNEL_LABELS: Record<string, string> = {
 };
 
 function formatEUR(cents: number) {
-  return new Intl.NumberFormat("de-DE", { style: "currency", currency: "EUR" }).format(
-    cents / 100
-  );
+  return new Intl.NumberFormat("de-DE", { style: "currency", currency: "EUR" }).format(cents / 100);
 }
 
 function formatDate(iso: string) {
@@ -57,7 +55,12 @@ function DunningDetailsDrawer({ case_, onClose }: DrawerProps) {
       onClick={(e) => e.target === e.currentTarget && onClose()}
       onKeyDown={(e) => e.key === "Escape" && onClose()}
     >
-      <div className="fixed inset-0 bg-black/30" onClick={onClose} />
+      <div
+        className="fixed inset-0 bg-black/30"
+        onClick={onClose}
+        onKeyDown={(e) => e.key === "Escape" && onClose()}
+        role="presentation"
+      />
       <div className="relative w-full max-w-sm bg-white dark:bg-slate-800 h-full shadow-xl flex flex-col z-50">
         {/* Header */}
         <div className="flex items-center justify-between border-b border-gray-200 dark:border-slate-700 px-4 py-3">
@@ -65,7 +68,9 @@ function DunningDetailsDrawer({ case_, onClose }: DrawerProps) {
             <div className="font-semibold text-gray-900 dark:text-white text-sm">
               #{case_.invoiceNumber}
             </div>
-            <div className="text-xs text-gray-500 dark:text-gray-400">{case_.kostentraegerName}</div>
+            <div className="text-xs text-gray-500 dark:text-gray-400">
+              {case_.kostentraegerName}
+            </div>
           </div>
           <button
             type="button"
@@ -194,9 +199,7 @@ export function DunningDashboard() {
 
       {/* Cases list */}
       <div className="flex-1 overflow-y-auto">
-        {casesLoading && (
-          <div className="text-center text-gray-400 py-8">Laden…</div>
-        )}
+        {casesLoading && <div className="text-center text-gray-400 py-8">Laden…</div>}
 
         {!casesLoading && activeCases.length === 0 && (
           <div className="text-center text-gray-400 py-10">
@@ -208,12 +211,10 @@ export function DunningDashboard() {
         <div className="divide-y divide-gray-100 dark:divide-slate-700">
           {activeCases.map((c) => (
             <div key={c.id} className="px-4 py-3">
-              <div
-                className="flex items-start justify-between cursor-pointer"
+              <button
+                type="button"
+                className="flex items-start justify-between w-full text-left"
                 onClick={() => setSelectedCase(c)}
-                onKeyDown={(e) => e.key === "Enter" && setSelectedCase(c)}
-                role="button"
-                tabIndex={0}
               >
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2 flex-wrap">
@@ -235,12 +236,10 @@ export function DunningDashboard() {
                     {formatEUR(c.amountCents)}
                   </div>
                   {c.nextActionAt && (
-                    <div className="text-xs text-gray-400 mt-0.5">
-                      {formatDate(c.nextActionAt)}
-                    </div>
+                    <div className="text-xs text-gray-400 mt-0.5">{formatDate(c.nextActionAt)}</div>
                   )}
                 </div>
-              </div>
+              </button>
 
               {/* Row actions */}
               <div className="flex gap-2 mt-2">

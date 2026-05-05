@@ -43,15 +43,19 @@ export class DunningService {
         .where(
           and(
             eq(invoices.tenantId, tenantId),
-            lte(invoices.dueDate, new Date().toISOString().split("T")[0]),
-          ),
+            lte(invoices.dueDate, new Date().toISOString().split("T")[0])
+          )
         );
 
       const config = DEFAULT_CONFIG;
       const now = new Date();
 
       for (const invoice of overdueInvoices) {
-        if (invoice.status === "paid" || invoice.status === "written_off" || invoice.status === "factored") {
+        if (
+          invoice.status === "paid" ||
+          invoice.status === "written_off" ||
+          invoice.status === "factored"
+        ) {
           continue;
         }
         processed++;
@@ -66,12 +70,15 @@ export class DunningService {
           if (nextStage) {
             await db
               .update(invoices)
-              .set({ status: nextStage === "inkasso" ? "overdue" : "overdue", updatedAt: now } as any)
+              .set({
+                status: nextStage === "inkasso" ? "overdue" : "overdue",
+                updatedAt: now,
+              } as any)
               .where(eq(invoices.id, invoice.id));
 
             if (config.sendEmail && nextStage !== "inkasso") {
               await this.sendMahnungEmail(tenantId, invoice.id, nextStage, daysOverdue).catch(
-                (err) => console.error(`[Dunning] Email failed for invoice ${invoice.id}:`, err),
+                (err) => console.error(`[Dunning] Email failed for invoice ${invoice.id}:`, err)
               );
             }
             escalated++;
@@ -89,11 +96,11 @@ export class DunningService {
     tenantId: string,
     invoiceId: string,
     stage: DunningStage,
-    daysOverdue: number,
+    daysOverdue: number
   ): Promise<void> {
     const stageLabel = stage === "mahnung_1" ? "1. Mahnung" : "2. Mahnung";
     console.log(
-      `[Dunning] Sending ${stageLabel} for invoice ${invoiceId} (${daysOverdue} days overdue)`,
+      `[Dunning] Sending ${stageLabel} for invoice ${invoiceId} (${daysOverdue} days overdue)`
     );
   }
 
@@ -103,16 +110,13 @@ export class DunningService {
       .select({ id: invoices.id, dueDate: invoices.dueDate })
       .from(invoices)
       .where(
-        and(
-          eq(invoices.tenantId, tenantId),
-          lte(invoices.dueDate, now.toISOString().split("T")[0]),
-        ),
+        and(eq(invoices.tenantId, tenantId), lte(invoices.dueDate, now.toISOString().split("T")[0]))
       );
 
     return rows.map((r) => ({
       invoiceId: r.id,
       daysOverdue: Math.floor(
-        (now.getTime() - new Date(r.dueDate).getTime()) / (1000 * 60 * 60 * 24),
+        (now.getTime() - new Date(r.dueDate).getTime()) / (1000 * 60 * 60 * 24)
       ),
     }));
   }

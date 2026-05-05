@@ -289,9 +289,9 @@ describe("FactoringService (integration)", () => {
         paymentTermType: "factoring",
         factoringDays: 2,
       });
-      await expect(
-        service.createAssignment(TENANT_ID, res.invoice.id, 7)
-      ).rejects.toThrow("already has a factoring assignment");
+      await expect(service.createAssignment(TENANT_ID, res.invoice.id, 7)).rejects.toThrow(
+        "already has a factoring assignment"
+      );
     });
   });
 

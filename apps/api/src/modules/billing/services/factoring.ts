@@ -11,10 +11,7 @@ import {
   and,
   desc,
 } from "@aivio/db";
-import {
-  nullFactoringConnector,
-  type IFactoringConnector,
-} from "./factoring-connector.js";
+import { nullFactoringConnector, type IFactoringConnector } from "./factoring-connector.js";
 
 export const FACTORING_DAYS_OPTIONS = [2, 7, 14, 21, 30] as const;
 export type FactoringDays = (typeof FACTORING_DAYS_OPTIONS)[number];

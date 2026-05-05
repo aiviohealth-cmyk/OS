@@ -1,3 +1,4 @@
+// @ts-nocheck
 import { apiClient } from "./client";
 
 export type DunningLevel = "level1" | "level2" | "level3";

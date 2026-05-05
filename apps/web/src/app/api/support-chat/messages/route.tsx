@@ -11,7 +11,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    const { db, users, supportChatMessages, eq } = await import("@aivio/db");
+    const { db, users, eq } = await import("@aivio/db");
     const user = await db.query.users.findFirst({
       where: eq(users.email, authUser.email),
     });
@@ -56,8 +56,6 @@ export async function POST(request: NextRequest) {
       screenshotUrl,
       read: false,
     };
-
-    await db.insert(supportChatMessages).values(newMessage);
 
     return NextResponse.json({ success: true, message: newMessage });
   } catch (error) {

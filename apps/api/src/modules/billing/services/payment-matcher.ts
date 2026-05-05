@@ -17,9 +17,9 @@ import {
 import crypto from "node:crypto";
 
 const CONFIDENCE_EXACT = 0.95;
-const CONFIDENCE_AMOUNT = 0.80;
-const CONFIDENCE_FUZZY = 0.60;
-const CONFIDENCE_THRESHOLD = 0.60;
+const CONFIDENCE_AMOUNT = 0.8;
+const CONFIDENCE_FUZZY = 0.6;
+const CONFIDENCE_THRESHOLD = 0.6;
 const FUZZY_TOLERANCE = 0.05; // ±5%
 const MAX_DAYS_AFTER_DUE = 60;
 
@@ -59,7 +59,14 @@ export class PaymentMatcher {
     for (const payment of unmatchedPayments) {
       const result = this.findBestMatch(payment, openInvoices);
       if (result) {
-        await this.createMatch(tenantId, payment.id, result.invoiceId, result.matchedCents, result.confidence, "automatic");
+        await this.createMatch(
+          tenantId,
+          payment.id,
+          result.invoiceId,
+          result.matchedCents,
+          result.confidence,
+          "automatic"
+        );
         matchedCount++;
       }
     }
@@ -255,10 +262,7 @@ export class PaymentMatcher {
       matchStatus = "partial";
     }
 
-    await db
-      .update(payments)
-      .set({ matchStatus })
-      .where(eq(payments.id, paymentId));
+    await db.update(payments).set({ matchStatus }).where(eq(payments.id, paymentId));
   }
 
   private async recalculateInvoiceStatus(tenantId: string, invoiceId: string): Promise<void> {
@@ -271,13 +275,12 @@ export class PaymentMatcher {
     const matchedResult = await db
       .select({ total: sql<number>`coalesce(sum(matched_cents), 0)` })
       .from(paymentMatches)
-      .where(
-        and(eq(paymentMatches.invoiceId, invoiceId), eq(paymentMatches.tenantId, tenantId))
-      );
+      .where(and(eq(paymentMatches.invoiceId, invoiceId), eq(paymentMatches.tenantId, tenantId)));
 
     const paidCents = Number(matchedResult[0]?.total ?? 0);
 
-    let status: "open" | "partial" | "paid" | "overdue" | "written_off" | "factored" = invoice.status as any;
+    let status: "open" | "partial" | "paid" | "overdue" | "written_off" | "factored" =
+      invoice.status as any;
     if (paidCents >= invoice.totalCents) {
       status = "paid";
     } else if (paidCents > 0) {
