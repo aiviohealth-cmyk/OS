@@ -27,7 +27,10 @@ export const SmcbAntragUpdateSchema = z.object({
 
 export const TiStatusUpdateSchema = z.object({
   smcbInhaber: z.string().max(255).optional(),
-  smcbIkNummer: z.string().regex(/^\d{9}$/).optional(),
+  smcbIkNummer: z
+    .string()
+    .regex(/^\d{9}$/)
+    .optional(),
   smcbAusstellerAnbieter: z.string().max(50).optional(),
   smcbAusgestelltAm: z.string().datetime().optional(),
   smcbGueltigBis: z.string().datetime().optional(),

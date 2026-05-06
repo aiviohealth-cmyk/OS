@@ -10,9 +10,7 @@ import { subscriptionClient, formatEUR } from "@/lib/api/subscription";
 import { useAvailablePlans } from "@/hooks/useSubscription";
 import type { AvailablePlan } from "@/lib/api/subscription";
 
-const stripePromise = loadStripe(
-  process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY ?? ""
-);
+const stripePromise = loadStripe(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY ?? "");
 
 function SuccessScreen() {
   const router = useRouter();
@@ -86,7 +84,7 @@ function CheckoutPageContent() {
   useEffect(() => {
     if (plans && plans.length > 0 && !selectedPlanId) {
       const annual = plans.find((p: AvailablePlan) => p.interval === "annual");
-      setSelectedPlanId(annual?.id ?? plans[0].id);
+      setSelectedPlanId(annual?.id ?? plans[0]?.id ?? null);
     }
   }, [plans, selectedPlanId]);
 
@@ -105,7 +103,9 @@ function CheckoutPageContent() {
       })
       .catch(() => {
         if (!cancelled)
-          setIntentError("Zahlung konnte nicht initialisiert werden. Bitte versuchen Sie es erneut.");
+          setIntentError(
+            "Zahlung konnte nicht initialisiert werden. Bitte versuchen Sie es erneut."
+          );
       })
       .finally(() => {
         if (!cancelled) setIntentLoading(false);

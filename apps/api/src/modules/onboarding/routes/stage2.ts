@@ -26,9 +26,7 @@ const StaffMemberSchema = z.object({
 
 const QmSettingsSchema = z.object({
   system: z.string().max(255).optional(),
-  certificationStatus: z
-    .enum(["none", "in_progress", "certified"])
-    .optional(),
+  certificationStatus: z.enum(["none", "in_progress", "certified"]).optional(),
   lastAuditDate: z
     .string()
     .regex(/^\d{4}-\d{2}-\d{2}$/, "ISO date required (YYYY-MM-DD)")
@@ -83,9 +81,9 @@ function sendServiceError(error: unknown, reply: FastifyReply, fallbackCode: str
   if (err.code === "RESET_NOT_CONFIRMED") {
     return reply.code(400).send({ error: { code: err.code, message: err.message } });
   }
-  return reply
-    .code(500)
-    .send({ error: { code: fallbackCode, message: error instanceof Error ? error.message : "Fehler" } });
+  return reply.code(500).send({
+    error: { code: fallbackCode, message: error instanceof Error ? error.message : "Fehler" },
+  });
 }
 
 // ─── Route registration ───────────────────────────────────────────────────────
@@ -116,7 +114,7 @@ export async function registerStage2Routes(fastify: any) {
         }
 
         const parsed = Stage2PutBodySchema.parse(request.body);
-        const { wizard } = await saveWizardProgress(tenantId, parsed);
+        const { wizard } = await saveWizardProgress(tenantId, parsed as any);
 
         return reply.code(200).send({ data: wizard });
       } catch (error) {
@@ -202,8 +200,7 @@ export async function registerStage2Routes(fastify: any) {
     {
       onRequest: [fastify.authenticate],
       schema: {
-        description:
-          "Setzt den Stage-2-Wizard zurück. Erfordert confirmReset: true.",
+        description: "Setzt den Stage-2-Wizard zurück. Erfordert confirmReset: true.",
         tags: ["Onboarding"],
         params: { type: "object", properties: { id: { type: "string" } }, required: ["id"] },
         body: { type: "object" },

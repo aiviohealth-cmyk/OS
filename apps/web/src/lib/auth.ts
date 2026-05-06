@@ -27,7 +27,8 @@ export interface AuthUser {
 }
 
 export function getDefaultRouteForRole(role: string): string {
-  if (role === ROLES.GF || role === ROLES.PDL || role === ROLES.BILLING || role === ROLES.READONLY) return "/dashboard";
+  if (role === ROLES.GF || role === ROLES.PDL || role === ROLES.BILLING || role === ROLES.READONLY)
+    return "/dashboard";
   return "/tours";
 }
 

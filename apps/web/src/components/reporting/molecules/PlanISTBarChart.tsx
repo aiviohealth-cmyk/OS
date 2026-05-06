@@ -40,10 +40,7 @@ export function PlanISTBarChart({ data, height = 220 }: Props) {
             tickFormatter={(v) => `${Math.round(v / 1000)}k`}
             width={36}
           />
-          <Tooltip
-            formatter={(v: number) => [fmtEur(v), ""]}
-            labelStyle={{ fontWeight: "bold" }}
-          />
+          <Tooltip formatter={(v: number) => [fmtEur(v), ""]} labelStyle={{ fontWeight: "bold" }} />
           <Legend wrapperStyle={{ fontSize: 12 }} />
           <Bar dataKey="plan" name="Plan" fill="#94a3b8" radius={[3, 3, 0, 0]} />
           <Bar dataKey="ist" name="IST" fill="#3b82f6" radius={[3, 3, 0, 0]} />

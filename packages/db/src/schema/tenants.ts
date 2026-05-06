@@ -1,11 +1,6 @@
 import { pgTable, text, timestamp, boolean, varchar, pgEnum } from "drizzle-orm/pg-core";
 
-export const tenantTypeEnum = pgEnum("tenant_type", [
-  "pending",
-  "demo",
-  "trial",
-  "production",
-]);
+export const tenantTypeEnum = pgEnum("tenant_type", ["pending", "demo", "trial", "production"]);
 
 // Tenants (Pflegedienste)
 export const tenants = pgTable("tenants", {

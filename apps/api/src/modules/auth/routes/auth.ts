@@ -17,6 +17,19 @@ const LogoutSchema = z.object({
   refreshToken: z.string(),
 });
 
+const InviteStaffSchema = z.object({
+  email: z.string().email(),
+  role: z.enum(["admin", "coordinator", "caregiver", "billing", "readonly"]),
+  firstName: z.string().min(1).max(100),
+  lastName: z.string().min(1).max(100),
+});
+
+const AcceptInviteSchema = z.object({
+  email: z.string().email(),
+  token: z.string(),
+  newPassword: z.string().min(8),
+});
+
 export async function registerAuthRoutes(fastify: any) {
   const authService = new AuthService(db);
 
@@ -165,14 +178,18 @@ export async function registerAuthRoutes(fastify: any) {
     {
       onRequest: [fastify.authenticate],
       schema: {
-        description: "Invite a staff member by email (creates inactive account; email delivery pending DNS setup)",
+        description:
+          "Invite a staff member by email (creates inactive account; email delivery pending DNS setup)",
         tags: ["Auth"],
         body: {
           type: "object",
           required: ["email", "role", "firstName", "lastName"],
           properties: {
             email: { type: "string", format: "email" },
-            role: { type: "string", enum: ["admin", "coordinator", "caregiver", "billing", "readonly"] },
+            role: {
+              type: "string",
+              enum: ["admin", "coordinator", "caregiver", "billing", "readonly"],
+            },
             firstName: { type: "string", minLength: 1, maxLength: 100 },
             lastName: { type: "string", minLength: 1, maxLength: 100 },
           },
@@ -196,7 +213,9 @@ export async function registerAuthRoutes(fastify: any) {
         const tenantId = (request.user as any).tenantId;
         const callerRole = (request.user as any).role;
         if (callerRole !== "admin" && callerRole !== "coordinator") {
-          return reply.code(403).send({ error: "Nur Admins und Koordinatoren können Mitarbeitende einladen" });
+          return reply
+            .code(403)
+            .send({ error: "Nur Admins und Koordinatoren können Mitarbeitende einladen" });
         }
 
         const { email, role, firstName, lastName } = InviteStaffSchema.parse(request.body);

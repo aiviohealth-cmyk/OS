@@ -4,10 +4,9 @@ function createTransport() {
   return nodemailer.createTransport({
     host: process.env["SMTP_HOST"] ?? "localhost",
     port: Number(process.env["SMTP_PORT"] ?? 1025),
-    auth:
-      process.env["SMTP_USER"]
-        ? { user: process.env["SMTP_USER"], pass: process.env["SMTP_PASS"] ?? "" }
-        : undefined,
+    auth: process.env["SMTP_USER"]
+      ? { user: process.env["SMTP_USER"], pass: process.env["SMTP_PASS"] ?? "" }
+      : undefined,
     secure: false,
   });
 }
@@ -26,18 +25,18 @@ export async function sendProductionReadyEmail(opts: {
     to: opts.to,
     subject: "Ihr AIvio-Produktivsystem ist bereit",
     text: [
-      `Hallo,`,
-      ``,
+      "Hallo,",
+      "",
       `Ihr Produktivsystem für ${opts.name} wurde erfolgreich eingerichtet.`,
-      ``,
+      "",
       `Login: ${opts.loginUrl}`,
       `E-Mail: ${opts.to}`,
       `Passwort: ${opts.adminPassword}`,
-      ``,
-      `Bitte ändern Sie Ihr Passwort nach dem ersten Login.`,
-      ``,
-      `Mit freundlichen Grüßen,`,
-      `Ihr AIvio-Team`,
+      "",
+      "Bitte ändern Sie Ihr Passwort nach dem ersten Login.",
+      "",
+      "Mit freundlichen Grüßen,",
+      "Ihr AIvio-Team",
     ].join("\n"),
     html: `
 <!DOCTYPE html>

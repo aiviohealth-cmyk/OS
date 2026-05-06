@@ -24,7 +24,11 @@ interface GFKPIs {
 }
 
 function fmtEur(n: number): string {
-  return new Intl.NumberFormat("de-DE", { style: "currency", currency: "EUR", maximumFractionDigits: 0 }).format(n);
+  return new Intl.NumberFormat("de-DE", {
+    style: "currency",
+    currency: "EUR",
+    maximumFractionDigits: 0,
+  }).format(n);
 }
 
 export function GFDashboardCharts() {
@@ -64,27 +68,23 @@ export function GFDashboardCharts() {
           <p className="text-xl font-bold text-slate-900 dark:text-slate-50">
             {fmtEur(kpis?.currentMonth.ist ?? 0)}
           </p>
-          <p className={`text-xs mt-1 font-medium ${delta >= 0 ? "text-green-600" : "text-red-500"}`}>
+          <p
+            className={`text-xs mt-1 font-medium ${delta >= 0 ? "text-green-600" : "text-red-500"}`}
+          >
             {delta >= 0 ? "▲" : "▼"} {fmtEur(Math.abs(delta))}
           </p>
         </div>
         <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700 p-4">
           <p className="text-xs text-slate-500 mb-1">Offene Rechnungen</p>
-          <p className="text-xl font-bold text-amber-600">
-            {kpis?.offeneRechnungen.count ?? 0}
-          </p>
+          <p className="text-xl font-bold text-amber-600">{kpis?.offeneRechnungen.count ?? 0}</p>
           <p className="text-xs text-slate-400 mt-1">
             {fmtEur(kpis?.offeneRechnungen.volumeEur ?? 0)}
           </p>
         </div>
         <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700 p-4">
           <p className="text-xs text-slate-500 mb-1">Offene LNWs</p>
-          <p className="text-xl font-bold text-amber-600">
-            {kpis?.offeneLNW.count ?? 0}
-          </p>
-          <p className="text-xs text-slate-400 mt-1">
-            {fmtEur(kpis?.offeneLNW.volumeEur ?? 0)}
-          </p>
+          <p className="text-xl font-bold text-amber-600">{kpis?.offeneLNW.count ?? 0}</p>
+          <p className="text-xs text-slate-400 mt-1">{fmtEur(kpis?.offeneLNW.volumeEur ?? 0)}</p>
         </div>
       </div>
 
@@ -94,13 +94,13 @@ export function GFDashboardCharts() {
           Umsatz Plan vs. IST (Jahresverlauf)
         </h2>
         <ResponsiveContainer width="100%" height={240}>
-          <BarChart data={kpis?.monthlyRevenue ?? []} margin={{ top: 0, right: 0, left: 0, bottom: 0 }}>
+          <BarChart
+            data={kpis?.monthlyRevenue ?? []}
+            margin={{ top: 0, right: 0, left: 0, bottom: 0 }}
+          >
             <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
             <XAxis dataKey="month" tick={{ fontSize: 11 }} />
-            <YAxis
-              tick={{ fontSize: 11 }}
-              tickFormatter={(v) => `${Math.round(v / 1000)}k`}
-            />
+            <YAxis tick={{ fontSize: 11 }} tickFormatter={(v) => `${Math.round(v / 1000)}k`} />
             <Tooltip
               formatter={(v: number) => [fmtEur(v), ""]}
               labelStyle={{ fontWeight: "bold" }}
@@ -118,7 +118,10 @@ export function GFDashboardCharts() {
           Umsatzverlauf IST
         </h2>
         <ResponsiveContainer width="100%" height={120}>
-          <LineChart data={kpis?.monthlyRevenue?.filter((d) => d.ist > 0) ?? []} margin={{ top: 4, right: 4, left: 0, bottom: 0 }}>
+          <LineChart
+            data={kpis?.monthlyRevenue?.filter((d) => d.ist > 0) ?? []}
+            margin={{ top: 4, right: 4, left: 0, bottom: 0 }}
+          >
             <XAxis dataKey="month" tick={{ fontSize: 10 }} />
             <YAxis hide tickFormatter={(v) => `${Math.round(v / 1000)}k`} />
             <Tooltip formatter={(v: number) => [fmtEur(v), "IST"]} />

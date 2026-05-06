@@ -7,6 +7,7 @@ interface DraftBannerProps {
 }
 
 export const DraftBanner: React.FC<DraftBannerProps> = ({ endActions }) => (
+  // biome-ignore lint/a11y/useSemanticElements: no native HTML equivalent for live-region status banners
   <div
     role="status"
     aria-live="polite"

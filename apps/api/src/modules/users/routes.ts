@@ -97,7 +97,7 @@ export async function registerUsersRoutes(fastify: any) {
           ...(body.role !== undefined && { role: body.role }),
           ...(body.active !== undefined && { active: body.active }),
           updatedAt: new Date(),
-        })
+        } as any)
         .where(eq(users.id, id))
         .returning({
           id: users.id,
@@ -144,7 +144,10 @@ export async function registerUsersRoutes(fastify: any) {
 
       if (!existing) return reply.code(404).send({ error: "User not found" });
 
-      await db.update(users).set({ active: false, updatedAt: new Date() }).where(eq(users.id, id));
+      await db
+        .update(users)
+        .set({ active: false, updatedAt: new Date() } as any)
+        .where(eq(users.id, id));
 
       return reply.code(204).send();
     }

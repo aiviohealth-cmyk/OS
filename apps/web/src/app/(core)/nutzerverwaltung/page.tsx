@@ -35,6 +35,7 @@ export default function NutzerVerwaltungPage() {
   const [editRole, setEditRole] = useState<string>("");
   const [saving, setSaving] = useState(false);
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: router is stable; user is the only meaningful dep
   useEffect(() => {
     if (!user) return;
     if (user.role !== "admin") {
@@ -77,13 +78,19 @@ export default function NutzerVerwaltungPage() {
 
   function fmtDate(iso: string | null): string {
     if (!iso) return "—";
-    return new Date(iso).toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric" });
+    return new Date(iso).toLocaleDateString("de-DE", {
+      day: "2-digit",
+      month: "2-digit",
+      year: "numeric",
+    });
   }
 
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-slate-950">
       <div className="sticky top-0 z-20 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-700 px-4 sm:px-6 py-4 flex items-center justify-between">
-        <h1 className="text-xl font-semibold text-slate-900 dark:text-slate-50">Nutzerverwaltung</h1>
+        <h1 className="text-xl font-semibold text-slate-900 dark:text-slate-50">
+          Nutzerverwaltung
+        </h1>
         <a
           href="/invite"
           className="px-4 py-2 rounded-lg bg-blue-600 text-white text-sm font-medium hover:bg-blue-700 transition-colors"
@@ -103,9 +110,13 @@ export default function NutzerVerwaltungPage() {
               <thead>
                 <tr className="border-b border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800">
                   <th className="px-4 py-3 text-left font-medium text-slate-500">Name</th>
-                  <th className="px-4 py-3 text-left font-medium text-slate-500 hidden sm:table-cell">E-Mail</th>
+                  <th className="px-4 py-3 text-left font-medium text-slate-500 hidden sm:table-cell">
+                    E-Mail
+                  </th>
                   <th className="px-4 py-3 text-left font-medium text-slate-500">Rolle</th>
-                  <th className="px-4 py-3 text-left font-medium text-slate-500 hidden md:table-cell">Letzter Login</th>
+                  <th className="px-4 py-3 text-left font-medium text-slate-500 hidden md:table-cell">
+                    Letzter Login
+                  </th>
                   <th className="px-4 py-3 text-left font-medium text-slate-500">Status</th>
                   <th className="px-4 py-3 text-right font-medium text-slate-500">Aktionen</th>
                 </tr>
@@ -130,7 +141,9 @@ export default function NutzerVerwaltungPage() {
                             aria-label="Rolle auswählen"
                           >
                             {ROLES.map((r) => (
-                              <option key={r} value={r}>{ROLE_LABELS[r]}</option>
+                              <option key={r} value={r}>
+                                {ROLE_LABELS[r]}
+                              </option>
                             ))}
                           </select>
                           <button
@@ -159,7 +172,9 @@ export default function NutzerVerwaltungPage() {
                       {fmtDate(u.lastLoginAt)}
                     </td>
                     <td className="px-4 py-3">
-                      <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${u.active ? "bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-300" : "bg-slate-100 text-slate-500 dark:bg-slate-800"}`}>
+                      <span
+                        className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${u.active ? "bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-300" : "bg-slate-100 text-slate-500 dark:bg-slate-800"}`}
+                      >
                         {u.active ? "Aktiv" : "Inaktiv"}
                       </span>
                     </td>
@@ -168,7 +183,10 @@ export default function NutzerVerwaltungPage() {
                         <div className="flex items-center justify-end gap-2">
                           <button
                             type="button"
-                            onClick={() => { setEditingId(u.id); setEditRole(u.role); }}
+                            onClick={() => {
+                              setEditingId(u.id);
+                              setEditRole(u.role);
+                            }}
                             className="text-xs text-blue-600 hover:text-blue-800"
                           >
                             Rolle

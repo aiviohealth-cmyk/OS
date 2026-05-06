@@ -13,7 +13,8 @@ export async function registerDemoRoutes(fastify: any) {
     "/api/onboarding/demo/provision",
     {
       schema: {
-        description: "Provision a demo tenant after Stage 1. Requires onboardingToken in Authorization header.",
+        description:
+          "Provision a demo tenant after Stage 1. Requires onboardingToken in Authorization header.",
         tags: ["Onboarding"],
         body: { type: "object" },
       },
@@ -22,7 +23,9 @@ export async function registerDemoRoutes(fastify: any) {
       try {
         const authHeader = request.headers.authorization;
         if (!authHeader?.startsWith("Bearer ")) {
-          return reply.code(401).send({ error: { code: "MISSING_TOKEN", message: "onboardingToken required" } });
+          return reply
+            .code(401)
+            .send({ error: { code: "MISSING_TOKEN", message: "onboardingToken required" } });
         }
 
         const token = authHeader.slice(7);
@@ -30,17 +33,23 @@ export async function registerDemoRoutes(fastify: any) {
         try {
           payload = (fastify as any).jwt.verify(token) as OnboardingTokenPayload;
         } catch {
-          return reply.code(401).send({ error: { code: "INVALID_TOKEN", message: "Token invalid or expired" } });
+          return reply
+            .code(401)
+            .send({ error: { code: "INVALID_TOKEN", message: "Token invalid or expired" } });
         }
 
         if (payload.purpose !== "onboarding_session") {
-          return reply.code(401).send({ error: { code: "WRONG_TOKEN_PURPOSE", message: "Not an onboarding token" } });
+          return reply
+            .code(401)
+            .send({ error: { code: "WRONG_TOKEN_PURPOSE", message: "Not an onboarding token" } });
         }
 
         // Verify JTI matches the stored session (replay protection)
         const session = await getOnboardingSession(payload.sub);
         if (!session || session.tokenJti !== payload.jti) {
-          return reply.code(401).send({ error: { code: "TOKEN_REVOKED", message: "Token mismatch" } });
+          return reply
+            .code(401)
+            .send({ error: { code: "TOKEN_REVOKED", message: "Token mismatch" } });
         }
 
         const result = await provisionDemoTenant(payload.sub);

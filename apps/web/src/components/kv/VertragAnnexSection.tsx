@@ -172,7 +172,13 @@ const SignaturePad: React.FC<SignaturePadProps> = ({ onConfirm, onCancel }) => {
         />
       </div>
       <div className="flex gap-2 justify-end">
-        <Button variant="secondary" size="sm" onClick={handleClear} disabled={isEmpty} type="button">
+        <Button
+          variant="secondary"
+          size="sm"
+          onClick={handleClear}
+          disabled={isEmpty}
+          type="button"
+        >
           Löschen
         </Button>
         <Button variant="secondary" size="sm" onClick={onCancel} type="button">
@@ -236,9 +242,7 @@ export const VertragAnnexSection: React.FC<VertragAnnexSectionProps> = ({
       const data = await listAnnexes(contractId);
       setAnnexes(data);
       // Pre-mark already-signed annexes
-      const signed: AnnexType[] = data
-        .filter((a) => a.status === "signed")
-        .map((a) => a.annexType);
+      const signed: AnnexType[] = data.filter((a) => a.status === "signed").map((a) => a.annexType);
       setSuccessAnnexes(signed);
     } catch {
       setLoadError(null); // gracefully degrade — annexes may not exist yet
@@ -281,9 +285,7 @@ export const VertragAnnexSection: React.FC<VertragAnnexSectionProps> = ({
 
     const signatureData = useTypedSignature ? undefined : (drawnSignature ?? undefined);
     const deviceInfo = getDeviceInfo();
-    const typesToSign = pendingAnnexes
-      .filter((a) => acknowledged[a.type])
-      .map((a) => a.type);
+    const typesToSign = pendingAnnexes.filter((a) => acknowledged[a.type]).map((a) => a.type);
 
     const results: AnnexType[] = [];
     for (const annexType of typesToSign) {
@@ -422,9 +424,7 @@ export const VertragAnnexSection: React.FC<VertragAnnexSectionProps> = ({
 
         {pendingAnnexes.length > 0 && (
           <div className="pt-2 space-y-4 border-t border-slate-100 dark:border-slate-800">
-            <p className="text-sm font-medium text-slate-700 dark:text-slate-300">
-              Unterschrift
-            </p>
+            <p className="text-sm font-medium text-slate-700 dark:text-slate-300">Unterschrift</p>
 
             <div className="space-y-2">
               <label

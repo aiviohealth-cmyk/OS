@@ -24,7 +24,10 @@ export async function archiveExpiredDemoTenants(): Promise<number> {
   return result.length;
 }
 
-export function startDemoTtlCron(log: { info: (msg: string) => void; error: (msg: string, err?: unknown) => void }): NodeJS.Timeout {
+export function startDemoTtlCron(log: {
+  info: (msg: string) => void;
+  error: (msg: string, err?: unknown) => void;
+}): NodeJS.Timeout {
   return setInterval(async () => {
     try {
       const archived = await archiveExpiredDemoTenants();

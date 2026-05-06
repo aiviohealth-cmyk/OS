@@ -144,25 +144,36 @@ export class PatientsService {
     if (data.hausarztFax !== undefined) updateData.hausarztFax = data.hausarztFax;
     if (data.lanr !== undefined) updateData.lanr = data.lanr;
     // GRAAAAAA-1039: Rechtlicher Vertreter
-    if (data.rechtlicherVertreterName !== undefined) updateData.rechtlicherVertreterName = data.rechtlicherVertreterName;
-    if (data.rechtlicherVertreterTelefon !== undefined) updateData.rechtlicherVertreterTelefon = data.rechtlicherVertreterTelefon;
+    if (data.rechtlicherVertreterName !== undefined)
+      updateData.rechtlicherVertreterName = data.rechtlicherVertreterName;
+    if (data.rechtlicherVertreterTelefon !== undefined)
+      updateData.rechtlicherVertreterTelefon = data.rechtlicherVertreterTelefon;
     if (data.vertreterTyp !== undefined) updateData.vertreterTyp = data.vertreterTyp;
-    if (data.bevollmaechtigterName !== undefined) updateData.bevollmaechtigterName = data.bevollmaechtigterName;
-    if (data.bevollmaechtigterTelefon !== undefined) updateData.bevollmaechtigterTelefon = data.bevollmaechtigterTelefon;
-    if (data.betreuungsbeschlussReferenz !== undefined) updateData.betreuungsbeschlussReferenz = data.betreuungsbeschlussReferenz;
+    if (data.bevollmaechtigterName !== undefined)
+      updateData.bevollmaechtigterName = data.bevollmaechtigterName;
+    if (data.bevollmaechtigterTelefon !== undefined)
+      updateData.bevollmaechtigterTelefon = data.bevollmaechtigterTelefon;
+    if (data.betreuungsbeschlussReferenz !== undefined)
+      updateData.betreuungsbeschlussReferenz = data.betreuungsbeschlussReferenz;
     // GRAAAAAA-1039: Kostenträger / Abrechnung
     if (data.kostentraegerTyp !== undefined) updateData.kostentraegerTyp = data.kostentraegerTyp;
     if (data.kassengruppe !== undefined) updateData.kassengruppe = data.kassengruppe;
-    if (data.zuzahlungsbefreiung !== undefined) updateData.zuzahlungsbefreiung = data.zuzahlungsbefreiung;
-    if (data.zuzahlungsbefreiungBis !== undefined) updateData.zuzahlungsbefreiungBis = data.zuzahlungsbefreiungBis;
-    if (data.genehmigungsNummer !== undefined) updateData.genehmigungsNummer = data.genehmigungsNummer;
-    if (data.genehmigteStundenProWoche !== undefined) updateData.genehmigteStundenProWoche = data.genehmigteStundenProWoche;
-    if (data.versichertenGruppenSchluessel !== undefined) updateData.versichertenGruppenSchluessel = data.versichertenGruppenSchluessel;
+    if (data.zuzahlungsbefreiung !== undefined)
+      updateData.zuzahlungsbefreiung = data.zuzahlungsbefreiung;
+    if (data.zuzahlungsbefreiungBis !== undefined)
+      updateData.zuzahlungsbefreiungBis = data.zuzahlungsbefreiungBis;
+    if (data.genehmigungsNummer !== undefined)
+      updateData.genehmigungsNummer = data.genehmigungsNummer;
+    if (data.genehmigteStundenProWoche !== undefined)
+      updateData.genehmigteStundenProWoche = data.genehmigteStundenProWoche;
+    if (data.versichertenGruppenSchluessel !== undefined)
+      updateData.versichertenGruppenSchluessel = data.versichertenGruppenSchluessel;
     if (data.bewertungsinstanz !== undefined) updateData.bewertungsinstanz = data.bewertungsinstanz;
     // GRAAAAAA-1040: MDK-Audit — Diagnose
     if (data.icdCodes !== undefined) updateData.icdCodes = data.icdCodes;
     if (data.allergien !== undefined) updateData.allergien = data.allergien;
-    if (data.kontraindikationen !== undefined) updateData.kontraindikationen = data.kontraindikationen;
+    if (data.kontraindikationen !== undefined)
+      updateData.kontraindikationen = data.kontraindikationen;
     if (data.medikamente !== undefined) updateData.medikamente = data.medikamente;
     // GRAAAAAA-1040: MDK-Audit — Pflegezustand
     if (data.mobilitaet !== undefined) updateData.mobilitaet = data.mobilitaet;
@@ -176,12 +187,18 @@ export class PatientsService {
     if (data.sturzrisiko !== undefined) updateData.sturzrisiko = data.sturzrisiko;
     if (data.dekubitusrisiko !== undefined) updateData.dekubitusrisiko = data.dekubitusrisiko;
     // GRAAAAAA-1040: MDK-Audit — Rechtliche Dokumente
-    if (data.vorsorgevollmachtDatum !== undefined) updateData.vorsorgevollmachtDatum = data.vorsorgevollmachtDatum;
-    if (data.patientenverfuegungVorhanden !== undefined) updateData.patientenverfuegungVorhanden = data.patientenverfuegungVorhanden;
-    if (data.patientenverfuegungDatum !== undefined) updateData.patientenverfuegungDatum = data.patientenverfuegungDatum;
-    if (data.betreuungsgerichtBez !== undefined) updateData.betreuungsgerichtBez = data.betreuungsgerichtBez;
-    if (data.betreuungsgerichtAz !== undefined) updateData.betreuungsgerichtAz = data.betreuungsgerichtAz;
-    if (data.naechsterAngehoerigeName !== undefined) updateData.naechsterAngehoerigeName = data.naechsterAngehoerigeName;
+    if (data.vorsorgevollmachtDatum !== undefined)
+      updateData.vorsorgevollmachtDatum = data.vorsorgevollmachtDatum;
+    if (data.patientenverfuegungVorhanden !== undefined)
+      updateData.patientenverfuegungVorhanden = data.patientenverfuegungVorhanden;
+    if (data.patientenverfuegungDatum !== undefined)
+      updateData.patientenverfuegungDatum = data.patientenverfuegungDatum;
+    if (data.betreuungsgerichtBez !== undefined)
+      updateData.betreuungsgerichtBez = data.betreuungsgerichtBez;
+    if (data.betreuungsgerichtAz !== undefined)
+      updateData.betreuungsgerichtAz = data.betreuungsgerichtAz;
+    if (data.naechsterAngehoerigeName !== undefined)
+      updateData.naechsterAngehoerigeName = data.naechsterAngehoerigeName;
 
     const result = await db
       .update(patients)

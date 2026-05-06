@@ -66,10 +66,7 @@ export function RevenueOverviewTab() {
       {data && (
         <>
           <RevenueKPIGrid data={data} period={period} />
-          <YearProgressBar
-            istEur={data.year.jahresIstEur}
-            planEur={data.year.jahresplanEur}
-          />
+          <YearProgressBar istEur={data.year.jahresIstEur} planEur={data.year.jahresplanEur} />
           <PlanISTBarChart data={data.chartData} />
           <ISTSparkline data={data.chartData} />
         </>

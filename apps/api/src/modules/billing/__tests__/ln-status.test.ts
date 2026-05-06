@@ -47,7 +47,12 @@ describe("LnStatusService", () => {
 
     const [kt] = await db
       .insert(kostentraeger)
-      .values({ tenantId: TENANT_ID, name: "Test AOK LN", type: "pflegekasse", ikNummer: "680222222" })
+      .values({
+        tenantId: TENANT_ID,
+        name: "Test AOK LN",
+        type: "pflegekasse",
+        ikNummer: "680222222",
+      })
       .returning();
     KOSTENTRAEGER_ID = kt!.id;
 
@@ -77,7 +82,12 @@ describe("LnStatusService", () => {
 
     const [staffRow] = await db
       .insert(staff)
-      .values({ tenantId: TENANT_ID, firstName: "Test", lastName: "Pfleger", qualifications: ["altenpflege"] })
+      .values({
+        tenantId: TENANT_ID,
+        firstName: "Test",
+        lastName: "Pfleger",
+        qualifications: ["altenpflege"],
+      })
       .returning();
     STAFF_ID = staffRow!.id;
 

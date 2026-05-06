@@ -97,8 +97,15 @@ export class ScheduleGeneratorService {
     const lastShiftEndByStaff = new Map<string, { date: string; endMinutes: number }>();
     for (const s of existing) {
       const prev = lastShiftEndByStaff.get(s.staffId);
-      if (!prev || s.shiftDate > prev.date || (s.shiftDate === prev.date && timeToMinutes(s.endTime) > prev.endMinutes)) {
-        lastShiftEndByStaff.set(s.staffId, { date: s.shiftDate, endMinutes: timeToMinutes(s.endTime) });
+      if (
+        !prev ||
+        s.shiftDate > prev.date ||
+        (s.shiftDate === prev.date && timeToMinutes(s.endTime) > prev.endMinutes)
+      ) {
+        lastShiftEndByStaff.set(s.staffId, {
+          date: s.shiftDate,
+          endMinutes: timeToMinutes(s.endTime),
+        });
       }
     }
 
@@ -171,8 +178,7 @@ export class ScheduleGeneratorService {
         if (prev) {
           const prevEndMs = new Date(`${prev.date}T00:00:00Z`).getTime() + prev.endMinutes * 60000;
           const newStartMs =
-            new Date(`${dateStr}T00:00:00Z`).getTime() +
-            timeToMinutes(template.startTime) * 60000;
+            new Date(`${dateStr}T00:00:00Z`).getTime() + timeToMinutes(template.startTime) * 60000;
           const restHours = (newStartMs - prevEndMs) / 3600000;
           if (restHours < 11) {
             arbzgWarnings.push({

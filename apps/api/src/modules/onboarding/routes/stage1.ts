@@ -16,7 +16,8 @@ export async function registerStage1Routes(fastify: any) {
     "/api/onboarding/stage1",
     {
       schema: {
-        description: "Create a pending company record (Stage 1). Returns an onboardingToken (JWT, 24h TTL).",
+        description:
+          "Create a pending company record (Stage 1). Returns an onboardingToken (JWT, 24h TTL).",
         tags: ["Onboarding"],
         body: { type: "object" },
       },

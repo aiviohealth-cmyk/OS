@@ -1,11 +1,7 @@
 // @ts-nocheck
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
-import {
-  leistungsplaene,
-  leistungsplanPositionen,
-  leistungsplanStatusEnum,
-} from "@aivio/db";
+import { leistungsplaene, leistungsplanPositionen, leistungsplanStatusEnum } from "@aivio/db";
 import { db } from "@aivio/db";
 import { and, eq, isNull } from "@aivio/db";
 

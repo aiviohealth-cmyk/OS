@@ -1,9 +1,20 @@
-import { pgTable, text, timestamp, jsonb, pgEnum, varchar, integer, customType } from "drizzle-orm/pg-core";
+import {
+  pgTable,
+  text,
+  timestamp,
+  jsonb,
+  pgEnum,
+  varchar,
+  integer,
+  customType,
+} from "drizzle-orm/pg-core";
 import { tenants } from "./tenants.js";
 import { patients } from "./patients.js";
 
 const bytea = customType<{ data: Buffer; driverData: Buffer }>({
-  dataType() { return "bytea"; },
+  dataType() {
+    return "bytea";
+  },
 });
 
 export const elwStatusEnum = pgEnum("elw_status", [

@@ -39,6 +39,7 @@ export async function registerTasksRoutes(fastify: any) {
       const { tenantId, id: userId } = request.user as any;
       const view = (request.query as any).view ?? "all";
 
+      // biome-ignore lint/suspicious/noImplicitAnyLet: drizzle SQL condition type varies by branch
       let whereClause;
       if (view === "inbox") {
         whereClause = and(eq(tasks.tenantId, tenantId), eq(tasks.assigneeUserId, userId));
@@ -117,7 +118,7 @@ export async function registerTasksRoutes(fastify: any) {
           assigneeUserId: body.assigneeUserId,
           createdByUserId: userId,
           status: "open",
-        })
+        } as any)
         .returning();
 
       return reply.code(201).send(created);
@@ -168,7 +169,7 @@ export async function registerTasksRoutes(fastify: any) {
           ...(body.assigneeUserId !== undefined && { assigneeUserId: body.assigneeUserId }),
           ...(body.status !== undefined && { status: body.status }),
           updatedAt: new Date(),
-        })
+        } as any)
         .where(eq(tasks.id, id))
         .returning();
 

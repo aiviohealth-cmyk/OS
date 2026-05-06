@@ -1,4 +1,4 @@
-import { type FastifyInstance } from "fastify";
+import type { FastifyInstance } from "fastify";
 
 const MONTHLY_DATA = [
   { month: "Jan", plan: 48000, ist: 45200 },
@@ -173,10 +173,7 @@ export async function registerReportingModule(fastify: FastifyInstance) {
 
       if (format === "csv") {
         reply.header("Content-Type", "text/csv; charset=utf-8");
-        reply.header(
-          "Content-Disposition",
-          `attachment; filename="qpr-${quarter}.csv"`
-        );
+        reply.header("Content-Disposition", `attachment; filename="qpr-${quarter}.csv"`);
         return reply.send(csvLines.join("\n"));
       }
 

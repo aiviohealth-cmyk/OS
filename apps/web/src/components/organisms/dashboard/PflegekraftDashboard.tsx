@@ -63,15 +63,11 @@ export function PflegekraftDashboard() {
               <p className="text-xs text-slate-500 mt-1">Touren Woche</p>
             </div>
             <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700 p-4 text-center">
-              <p className="text-2xl font-bold text-green-600">
-                {kpis?.touren.completed ?? 0}
-              </p>
+              <p className="text-2xl font-bold text-green-600">{kpis?.touren.completed ?? 0}</p>
               <p className="text-xs text-slate-500 mt-1">Abgeschlossen</p>
             </div>
             <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700 p-4 text-center">
-              <p className="text-2xl font-bold text-blue-600">
-                {kpis?.touren.pending ?? 0}
-              </p>
+              <p className="text-2xl font-bold text-blue-600">{kpis?.touren.pending ?? 0}</p>
               <p className="text-xs text-slate-500 mt-1">Ausstehend</p>
             </div>
           </div>
@@ -94,8 +90,8 @@ export function PflegekraftDashboard() {
                       dataKey="value"
                       strokeWidth={0}
                     >
-                      {zeitkontoData.map((entry, i) => (
-                        <Cell key={i} fill={entry.color} />
+                      {zeitkontoData.map((entry) => (
+                        <Cell key={entry.color} fill={entry.color} />
                       ))}
                     </Pie>
                     <Tooltip
@@ -135,7 +131,9 @@ export function PflegekraftDashboard() {
           {(kpis?.dokuLuecken.count ?? 0) > 0 && (
             <div className="bg-amber-50 dark:bg-amber-950 border border-amber-200 dark:border-amber-800 rounded-xl p-4">
               <div className="flex items-start gap-3">
-                <span className="text-amber-500 text-lg shrink-0" aria-hidden>⚠</span>
+                <span className="text-amber-500 text-lg shrink-0" aria-hidden>
+                  ⚠
+                </span>
                 <div>
                   <p className="font-semibold text-amber-800 dark:text-amber-200">
                     {kpis?.dokuLuecken.count} Dokumentationslücken
@@ -151,7 +149,9 @@ export function PflegekraftDashboard() {
           {(kpis?.dokuLuecken.count ?? 0) === 0 && (
             <div className="bg-green-50 dark:bg-green-950 border border-green-200 dark:border-green-800 rounded-xl p-4">
               <div className="flex items-center gap-3">
-                <span className="text-green-500 text-lg" aria-hidden>✓</span>
+                <span className="text-green-500 text-lg" aria-hidden>
+                  ✓
+                </span>
                 <p className="font-semibold text-green-800 dark:text-green-200">
                   Dokumentation vollständig
                 </p>

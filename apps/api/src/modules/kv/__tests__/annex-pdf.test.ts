@@ -228,6 +228,7 @@ function extractTexts(content: any[]): string[] {
     if (Array.isArray(node.ul)) node.ul.forEach(walk);
     if (Array.isArray(node.ol)) node.ol.forEach(walk);
     if (Array.isArray(node)) node.forEach(walk);
+    // biome-ignore lint/complexity/noForEach: nested forEach for table body traversal
     if (node.table?.body) node.table.body.forEach((row: any[]) => row.forEach(walk));
   }
   content.forEach(walk);

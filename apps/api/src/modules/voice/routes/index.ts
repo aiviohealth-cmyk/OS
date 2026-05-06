@@ -26,7 +26,9 @@ export async function registerVoiceRoutes(fastify: any) {
         return reply.code(statusCode).send({ data: result });
       } catch (error) {
         if (error instanceof CircuitOpenError) {
-          return reply.code(503).send({ error: { code: "NLP_CIRCUIT_OPEN", message: error.message } });
+          return reply
+            .code(503)
+            .send({ error: { code: "NLP_CIRCUIT_OPEN", message: error.message } });
         }
         const message = error instanceof Error ? error.message : "Voice processing failed";
         const code = message.includes("STT service")
@@ -132,12 +134,15 @@ export async function registerVoiceRoutes(fastify: any) {
         return reply.code(statusCode).send({ data: result });
       } catch (error) {
         if (error instanceof CircuitOpenError) {
-          return reply.code(503).send({ error: { code: "NLP_CIRCUIT_OPEN", message: error.message } });
+          return reply
+            .code(503)
+            .send({ error: { code: "NLP_CIRCUIT_OPEN", message: error.message } });
         }
         const message = error instanceof Error ? error.message : "Voice ingest failed";
-        const code = message.includes("ANTHROPIC") || message.includes("timeout")
-          ? "NLP_UNAVAILABLE"
-          : "INGEST_ERROR";
+        const code =
+          message.includes("ANTHROPIC") || message.includes("timeout")
+            ? "NLP_UNAVAILABLE"
+            : "INGEST_ERROR";
         return reply.code(422).send({ error: { code, message } });
       }
     }

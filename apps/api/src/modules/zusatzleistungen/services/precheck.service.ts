@@ -4,7 +4,7 @@
 
 import {
   type TenantId,
-  createTenantDb,
+  type createTenantDb,
   contracts,
   patients,
   leistungskomplexe,
@@ -61,7 +61,8 @@ const BILLING_RULES: Record<string, ZusatzleistungBillingRule> = {
   },
   ZEITUEBERZIEHUNG: {
     sgbType: "documentation_only",
-    warningReason: "Zeitüberschreitung ist dokumentationspflichtig, aber nicht direkt abrechnungsfähig.",
+    warningReason:
+      "Zeitüberschreitung ist dokumentationspflichtig, aber nicht direkt abrechnungsfähig.",
   },
 };
 
@@ -139,7 +140,8 @@ export class AbrechnungPrecheckService {
             code: zusatz.code,
             description: zusatz.description,
             status: "OK",
-            reason: rule.warningReason ?? "Dokumentationspflicht erfüllt — keine direkte Abrechnung.",
+            reason:
+              rule.warningReason ?? "Dokumentationspflicht erfüllt — keine direkte Abrechnung.",
             sgbType: "documentation_only",
           };
           break;
@@ -151,7 +153,8 @@ export class AbrechnungPrecheckService {
               code: zusatz.code,
               description: zusatz.description,
               status: "ABGELEHNT",
-              reason: "Patient hat keinen gültigen Pflegegrad (pg0). SGB XI Abrechnung nicht möglich.",
+              reason:
+                "Patient hat keinen gültigen Pflegegrad (pg0). SGB XI Abrechnung nicht möglich.",
               sgbType: "XI",
               suggestedLkNumbers: rule.suggestedLkNumbers,
             };

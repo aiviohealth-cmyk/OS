@@ -10,8 +10,14 @@ const verifyPasswordSchema = z.object({
 
 const createAppointmentSchema = z.object({
   date: z.string().date(),
-  startTime: z.string().regex(/^\d{2}:\d{2}$/).optional(),
-  endTime: z.string().regex(/^\d{2}:\d{2}$/).optional(),
+  startTime: z
+    .string()
+    .regex(/^\d{2}:\d{2}$/)
+    .optional(),
+  endTime: z
+    .string()
+    .regex(/^\d{2}:\d{2}$/)
+    .optional(),
 });
 
 function verifyPassword(password: string, hash: string): boolean {

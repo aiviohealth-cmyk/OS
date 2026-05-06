@@ -232,6 +232,27 @@
       "when": 1746457200000,
       "tag": "0036_patient_mdk_audit_felder",
       "breakpoints": true
+    },
+    {
+      "idx": 33,
+      "version": "7",
+      "when": 1746543600000,
+      "tag": "0037_pflegedienst_settings",
+      "breakpoints": true
+    },
+    {
+      "idx": 34,
+      "version": "7",
+      "when": 1746630000000,
+      "tag": "0038_leistungsplanung",
+      "breakpoints": true
+    },
+    {
+      "idx": 35,
+      "version": "7",
+      "when": 1746716400000,
+      "tag": "0039_invite_token_column",
+      "breakpoints": true
     }
   ]
 }

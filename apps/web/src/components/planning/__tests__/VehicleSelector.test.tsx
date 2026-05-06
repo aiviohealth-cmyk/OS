@@ -1,56 +1,70 @@
+import { describe, it, expect, beforeEach, vi } from "vitest";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { VehicleSelector } from "../VehicleSelector/VehicleSelector";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { apiClient } from "@/lib/api/client";
 
-// Mock API client
-jest.mock("@/lib/api/client", () => ({
+vi.mock("@/lib/api/client", () => ({
   apiClient: {
-    get: jest.fn(),
-    patch: jest.fn()
-  }
+    get: vi.fn(),
+    patch: vi.fn(),
+  },
 }));
 
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
-      retry: false
-    }
-  }
+      retry: false,
+    },
+  },
 });
 
 const wrapper = ({ children }: { children: React.ReactNode }) => (
-  <QueryClientProvider client={queryClient}>
-    {children}
-  </QueryClientProvider>
+  <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
 );
 
 describe("VehicleSelector", () => {
   const mockVehicles = [
-    { id: "v1", name: "Fahrzeug A", licensePlate: "ABC-123", type: "pkw" as const, status: "active" as const, capacityPersons: 4 },
-    { id: "v2", name: "Fahrzeug B", licensePlate: "DEF-456", type: "transporter" as const, status: "active" as const, capacityPersons: 3 }
+    {
+      id: "v1",
+      name: "Fahrzeug A",
+      licensePlate: "ABC-123",
+      type: "pkw" as const,
+      status: "active" as const,
+      capacityPersons: 4,
+    },
+    {
+      id: "v2",
+      name: "Fahrzeug B",
+      licensePlate: "DEF-456",
+      type: "transporter" as const,
+      status: "active" as const,
+      capacityPersons: 3,
+    },
   ];
 
   beforeEach(() => {
-    jest.clearAllMocks();
-    (require("@/lib/api/client").apiClient.get as jest.Mock).mockResolvedValue(mockVehicles);
+    vi.clearAllMocks();
+    vi.mocked(apiClient.get).mockResolvedValue(mockVehicles);
   });
 
   it("renders loading state initially", () => {
-    render(<VehicleSelector tourId="t1" initialVehicleId={null} onChange={jest.fn()} />, { wrapper });
+    render(<VehicleSelector tourId="t1" initialVehicleId={null} onChange={vi.fn()} />, {
+      wrapper,
+    });
     expect(screen.getByText("Lädt..."));
   });
 
   it("displays vehicle options when clicked", async () => {
-    const onChange = jest.fn();
-    render(<VehicleSelector tourId="t1" initialVehicleId={null} onChange={onChange} />, { wrapper });
-    
-    // Wait for vehicles to load
+    const onChange = vi.fn();
+    render(<VehicleSelector tourId="t1" initialVehicleId={null} onChange={onChange} />, {
+      wrapper,
+    });
+
     await waitFor(() => expect(screen.getByText("Fahrzeug wählen")).toBeInTheDocument());
-    
-    // Click to open dropdown
+
     fireEvent.click(screen.getByText("Fahrzeug wählen"));
-    
-    // Check options are visible
+
     expect(screen.getByText("Kein Fahrzeug")).toBeInTheDocument();
     expect(screen.getByText("Fahrzeug A")).toBeInTheDocument();
     expect(screen.getByText("ABC-123")).toBeInTheDocument();
@@ -59,39 +73,36 @@ describe("VehicleSelector", () => {
   });
 
   it("calls onChange and API when vehicle is selected", async () => {
-    const onChange = jest.fn();
-    (require("@/lib/api/client").apiClient.patch as jest.Mock).mockResolvedValue({});
-    
-    render(<VehicleSelector tourId="t1" initialVehicleId={null} onChange={onChange} />, { wrapper });
-    
-    // Wait for load and open dropdown
+    const onChange = vi.fn();
+    vi.mocked(apiClient.patch).mockResolvedValue({});
+
+    render(<VehicleSelector tourId="t1" initialVehicleId={null} onChange={onChange} />, {
+      wrapper,
+    });
+
     await waitFor(() => expect(screen.getByText("Fahrzeug wählen")).toBeInTheDocument());
     fireEvent.click(screen.getByText("Fahrzeug wählen"));
-    
-    // Select a vehicle
+
     fireEvent.click(screen.getByText("Fahrzeug A"));
-    
-    // Verify onChange was called
+
     await waitFor(() => expect(onChange).toHaveBeenCalledWith("v1"));
-    
-    // Verify API was called
-    expect(require("@/lib/api/client").apiClient.patch).toHaveBeenCalledWith("/v1/tours/t1", { vehicleId: "v1" });
+
+    expect(apiClient.patch).toHaveBeenCalledWith("/v1/tours/t1", { vehicleId: "v1" });
   });
 
   it("handles API error gracefully", async () => {
-    const onChange = jest.fn();
-    (require("@/lib/api/client").apiClient.patch as jest.Mock).mockRejectedValue(new Error("Network error"));
-    
-    render(<VehicleSelector tourId="t1" initialVehicleId={null} onChange={onChange} />, { wrapper });
-    
-    // Wait for load and open dropdown
+    const onChange = vi.fn();
+    vi.mocked(apiClient.patch).mockRejectedValue(new Error("Network error"));
+
+    render(<VehicleSelector tourId="t1" initialVehicleId={null} onChange={onChange} />, {
+      wrapper,
+    });
+
     await waitFor(() => expect(screen.getByText("Fahrzeug wählen")).toBeInTheDocument());
     fireEvent.click(screen.getByText("Fahrzeug wählen"));
-    
-    // Select a vehicle
+
     fireEvent.click(screen.getByText("Fahrzeug A"));
-    
-    // Verify onChange was called with initial value after error
+
     await waitFor(() => expect(onChange).toHaveBeenCalledWith(null));
   });
 });

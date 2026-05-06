@@ -29,8 +29,14 @@ function makeMockDb(overrides: Record<string, any> = {}) {
       sessions: { findFirst: vi.fn(), findMany: vi.fn() },
       sessionTranscriptionChunks: { findMany: vi.fn() },
     },
-    insert: mockInsert.mockReturnValue({ values: mockValues.mockReturnValue({ returning: mockReturning }) }),
-    update: mockUpdate.mockReturnValue({ set: mockSet.mockReturnValue({ where: mockWhere.mockReturnValue({ returning: mockReturning }) }) }),
+    insert: mockInsert.mockReturnValue({
+      values: mockValues.mockReturnValue({ returning: mockReturning }),
+    }),
+    update: mockUpdate.mockReturnValue({
+      set: mockSet.mockReturnValue({
+        where: mockWhere.mockReturnValue({ returning: mockReturning }),
+      }),
+    }),
     ...overrides,
   };
 }
@@ -58,7 +64,10 @@ describe("SessionService — start", () => {
     vi.mocked(createTenantDb).mockResolvedValue(db as any);
 
     const service = new SessionService(TENANT_ID);
-    const result = await service.start({ patientId: PATIENT_ID, geofenceTrigger: false, sessionLocalId: "local-001" }, STAFF_ID);
+    const result = await service.start(
+      { patientId: PATIENT_ID, geofenceTrigger: false, sessionLocalId: "local-001" },
+      STAFF_ID
+    );
 
     expect(result).toEqual(existing);
     expect(db.insert).not.toHaveBeenCalled();
@@ -88,7 +97,9 @@ describe("SessionService — stop", () => {
     vi.mocked(createTenantDb).mockResolvedValue(db as any);
 
     const service = new SessionService(TENANT_ID);
-    await expect(service.stop("missing", { endReason: "manual" }, STAFF_ID)).rejects.toThrow("not found");
+    await expect(service.stop("missing", { endReason: "manual" }, STAFF_ID)).rejects.toThrow(
+      "not found"
+    );
   });
 
   it("throws when session is already stopped", async () => {
@@ -98,7 +109,9 @@ describe("SessionService — stop", () => {
     vi.mocked(createTenantDb).mockResolvedValue(db as any);
 
     const service = new SessionService(TENANT_ID);
-    await expect(service.stop("session-001", { endReason: "manual" }, STAFF_ID)).rejects.toThrow("not active");
+    await expect(service.stop("session-001", { endReason: "manual" }, STAFF_ID)).rejects.toThrow(
+      "not active"
+    );
   });
 });
 
@@ -168,14 +181,21 @@ describe("SessionService — release", () => {
   beforeEach(() => vi.clearAllMocks());
 
   it("creates doc entry and marks session released", async () => {
-    const stoppedSession = { id: "session-001", status: "stopped", staffId: STAFF_ID, patientId: PATIENT_ID };
+    const stoppedSession = {
+      id: "session-001",
+      status: "stopped",
+      staffId: STAFF_ID,
+      patientId: PATIENT_ID,
+    };
     const docEntry = { id: "doc-001", docType: "VISIT_NOTE" };
     const releasedSession = { ...stoppedSession, status: "released", docEntryId: "doc-001" };
     const db = makeMockDb();
     db.query.sessions.findFirst.mockResolvedValue(stoppedSession);
     // First insert = doc entry, second update = session
-    (db as any).insert().values().returning
-      .mockResolvedValueOnce([docEntry])
+    (db as any)
+      .insert()
+      .values()
+      .returning.mockResolvedValueOnce([docEntry])
       .mockResolvedValueOnce([releasedSession]);
     (db as any).update().set().where().returning.mockResolvedValue([releasedSession]);
     vi.mocked(createTenantDb).mockResolvedValue(db as any);
@@ -224,7 +244,15 @@ describe("SessionService — sync (idempotency)", () => {
 
     const service = new SessionService(TENANT_ID);
     const results = await service.sync(
-      [{ sessionLocalId: "local-001", patientId: PATIENT_ID, geofenceTrigger: false, startedAt: "2026-05-02T08:00:00.000Z", status: "stopped" }],
+      [
+        {
+          sessionLocalId: "local-001",
+          patientId: PATIENT_ID,
+          geofenceTrigger: false,
+          startedAt: "2026-05-02T08:00:00.000Z",
+          status: "stopped",
+        },
+      ],
       STAFF_ID
     );
 
@@ -239,7 +267,15 @@ describe("SessionService — sync (idempotency)", () => {
 
     const service = new SessionService(TENANT_ID);
     const results = await service.sync(
-      [{ sessionLocalId: "local-001", patientId: PATIENT_ID, geofenceTrigger: false, startedAt: "2026-05-02T08:00:00.000Z", status: "stopped" }],
+      [
+        {
+          sessionLocalId: "local-001",
+          patientId: PATIENT_ID,
+          geofenceTrigger: false,
+          startedAt: "2026-05-02T08:00:00.000Z",
+          status: "stopped",
+        },
+      ],
       STAFF_ID
     );
 

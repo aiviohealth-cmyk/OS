@@ -21,10 +21,10 @@ const ZUSATZLEISTUNG_KEYWORDS: Record<string, string> = {
   katheter: "ZL-Katheter",
   "katheter gewechselt": "ZL-Katheter",
   infusion: "ZL-Infusion",
-  "tracheo": "ZL-Tracheostoma",
+  tracheo: "ZL-Tracheostoma",
   peg: "ZL-PEG-Sonde",
-  "sondennahrung": "ZL-PEG-Sonde",
-  "stomapflege": "ZL-Stomapflege",
+  sondennahrung: "ZL-PEG-Sonde",
+  stomapflege: "ZL-Stomapflege",
   stoma: "ZL-Stomapflege",
 };
 
@@ -223,7 +223,10 @@ export class NlpProcessor {
     return this._applyKeywordSafetyNet(transcript, claudeResult);
   }
 
-  private _applyKeywordSafetyNet(transcript: string, result: StructuredDocument): StructuredDocument {
+  private _applyKeywordSafetyNet(
+    transcript: string,
+    result: StructuredDocument
+  ): StructuredDocument {
     const lower = transcript.toLowerCase();
 
     const sturzFromKeywords = FALL_KEYWORDS.some((kw) => lower.includes(kw));

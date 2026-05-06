@@ -1,4 +1,4 @@
-import { scryptSync, randomBytes } from "node:crypto";
+import { scryptSync, randomBytes, timingSafeEqual } from "node:crypto";
 import { users, refreshTokens } from "@aivio/db";
 import { eq, and } from "@aivio/db";
 
@@ -119,7 +119,13 @@ export class AuthService {
     return { email: user.email!, tenantId: user.tenantId, userId: user.id };
   }
 
-  async inviteStaff(tenantId: string, email: string, role: string, firstName: string, lastName: string) {
+  async inviteStaff(
+    tenantId: string,
+    email: string,
+    role: string,
+    firstName: string,
+    lastName: string
+  ) {
     const [existing] = await this.db
       .select({ id: users.id })
       .from(users)

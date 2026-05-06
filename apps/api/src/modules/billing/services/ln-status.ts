@@ -1,12 +1,4 @@
-import {
-  db,
-  sql,
-  patients,
-  billingPeriods,
-  eq,
-  and,
-  inArray,
-} from "@aivio/db";
+import { db, sql, patients, billingPeriods, eq, and, inArray } from "@aivio/db";
 
 type ConfirmedRow = { patient_id: string; confirmed_count: number };
 type ExpectedRow = { patient_id: string; expected_count: number };
@@ -131,21 +123,26 @@ export class LnStatusService {
       .from(patients)
       .where(and(eq(patients.tenantId, tenantId), inArray(patients.id, [...patientIds])));
 
-    const patientNameMap = new Map(
-      patientRows.map((p) => [p.id, `${p.lastName}, ${p.firstName}`])
-    );
+    const patientNameMap = new Map(patientRows.map((p) => [p.id, `${p.lastName}, ${p.firstName}`]));
 
     // 6. Determine per-patient status and build result
     const resultPatients: LnPatientRow[] = [];
     for (const patientId of patientIds) {
       const confirmedCount = confirmedMap.get(patientId) ?? 0;
       const expectedCount = expectedMap.get(patientId) ?? 0;
-      const plaus = plausibilityMap.get(patientId) ?? { hasOpenErrors: false, hasOpenWarnings: false };
+      const plaus = plausibilityMap.get(patientId) ?? {
+        hasOpenErrors: false,
+        hasOpenWarnings: false,
+      };
 
       let status: LnPatientStatus;
       if (plaus.hasOpenErrors || (expectedCount > 0 && confirmedCount < 0.8 * expectedCount)) {
         status = "incomplete";
-      } else if (confirmedCount >= expectedCount && !plaus.hasOpenErrors && !plaus.hasOpenWarnings) {
+      } else if (
+        confirmedCount >= expectedCount &&
+        !plaus.hasOpenErrors &&
+        !plaus.hasOpenWarnings
+      ) {
         status = "ready";
       } else {
         status = "inProgress";

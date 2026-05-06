@@ -166,7 +166,10 @@ export default function BillingSettingsPage() {
                 </button>
 
                 {portalError && (
-                  <p role="alert" className="text-xs text-red-600 dark:text-red-400 mt-1 text-center">
+                  <p
+                    role="alert"
+                    className="text-xs text-red-600 dark:text-red-400 mt-1 text-center"
+                  >
                     Portal konnte nicht geöffnet werden. Bitte versuchen Sie es erneut.
                   </p>
                 )}
@@ -244,6 +247,7 @@ export default function BillingSettingsPage() {
                       <InvoiceStatusBadge status={invoice.status} />
 
                       {invoice.pdfUrl ? (
+                        // biome-ignore lint/a11y/useAnchorContent: icon-only link; aria-label provides accessible name
                         <a
                           href={invoice.pdfUrl}
                           target="_blank"

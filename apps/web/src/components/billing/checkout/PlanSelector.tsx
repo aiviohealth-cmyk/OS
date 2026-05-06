@@ -19,9 +19,7 @@ export function PlanSelector({ plans, selectedPlanId, onSelect }: PlanSelectorPr
         if (!plan) return null;
         const isSelected = plan.id === selectedPlanId;
         const monthlyEquiv =
-          plan.interval === "annual"
-            ? Math.round(plan.amountCents / 12)
-            : plan.amountCents;
+          plan.interval === "annual" ? Math.round(plan.amountCents / 12) : plan.amountCents;
 
         return (
           <button

@@ -23,10 +23,10 @@ export default function VoiceDokuPage() {
     setConfirming(true);
     setConfirmError(null);
     try {
-      const res = await fetch(
-        `${API_BASE}/api/v1/voice/document/${draft.draftId}/confirm`,
-        { method: "PATCH", credentials: "include" }
-      );
+      const res = await fetch(`${API_BASE}/api/v1/voice/document/${draft.draftId}/confirm`, {
+        method: "PATCH",
+        credentials: "include",
+      });
       if (!res.ok) throw new Error(`Fehler beim Bestätigen (${res.status})`);
       setConfirmed(true);
     } catch (err) {
@@ -74,9 +74,7 @@ export default function VoiceDokuPage() {
                   {draft.transcript}
                 </p>
 
-                {confirmError && (
-                  <p className="mt-3 text-sm text-red-600">{confirmError}</p>
-                )}
+                {confirmError && <p className="mt-3 text-sm text-red-600">{confirmError}</p>}
 
                 <button
                   type="button"

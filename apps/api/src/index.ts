@@ -21,11 +21,7 @@ import { registerOnboardingModule } from "./modules/onboarding/index.js";
 import { registerSelfServiceModule } from "./modules/self-service/index.js";
 import { registerTasksRoutes } from "./modules/tasks/index.js";
 import { registerUsersRoutes } from "./modules/users/index.js";
-import { registerDemoRoutes } from "./modules/demo/routes.js";
 import { registerReportingModule } from "./modules/reporting/index.js";
-import { dunningService } from "./modules/billing/index.js";
-import { db } from "@aivio/db";
-import { tenants, eq } from "@aivio/db";
 
 const isDev = process.env["NODE_ENV"] === "development";
 
@@ -68,24 +64,6 @@ app.get("/health", async () => {
   return { status: "ok", version: process.env["npm_package_version"] ?? "0.0.1" };
 });
 
-// Internal: manually trigger the dunning job (no public auth — restrict at infra level)
-app.post("/internal/billing/dunning/trigger", async (request, reply) => {
-  const secret = process.env["INTERNAL_JOB_SECRET"];
-  if (secret && request.headers["x-internal-secret"] !== secret) {
-    return reply.status(403).send({ error: "Forbidden" });
-  }
-  const allTenants = await db.select({ id: tenants.id }).from(tenants).where(eq(tenants.active, true));
-  const results = await Promise.allSettled(
-    allTenants.map((t) => dunningService.runDailyDunningJob(t.id))
-  );
-  const summary = results.map((r, i) => ({
-    tenantId: allTenants[i]?.id,
-    status: r.status,
-    value: r.status === "fulfilled" ? r.value : String((r as PromiseRejectedResult).reason),
-  }));
-  return reply.send({ triggered: allTenants.length, summary });
-});
-
 // Register modules
 await registerAuthModule(app);
 await registerStammdatenModule(app);
@@ -105,7 +83,6 @@ await registerOnboardingModule(app);
 await registerSelfServiceModule(app);
 await registerTasksRoutes(app);
 await registerUsersRoutes(app);
-await registerDemoRoutes(app);
 await registerReportingModule(app);
 
 // Start server

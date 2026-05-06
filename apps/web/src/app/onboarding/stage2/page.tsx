@@ -21,6 +21,7 @@ export default function Stage2Page() {
     <div className="min-h-screen bg-white dark:bg-slate-950">
       {/* Success toast */}
       {toast && (
+        // biome-ignore lint/a11y/useSemanticElements: live-region toast has no native HTML equivalent
         <div
           role="status"
           aria-live="polite"
@@ -73,8 +74,7 @@ export default function Stage2Page() {
           Zahlung eingerichtet
         </h2>
         <p className="text-sm text-slate-600 dark:text-slate-400 mb-8">
-          Ihr SEPA-Mandat wurde erfolgreich bestätigt. Der nächste Schritt
-          folgt in Kürze.
+          Ihr SEPA-Mandat wurde erfolgreich bestätigt. Der nächste Schritt folgt in Kürze.
         </p>
 
         <button

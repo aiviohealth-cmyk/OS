@@ -98,7 +98,7 @@ describe("createSepaSetupIntent", () => {
   });
 
   afterEach(() => {
-    delete process.env["STRIPE_SECRET_KEY"];
+    process.env["STRIPE_SECRET_KEY"] = undefined;
   });
 
   it("creates SetupIntent and returns clientSecret + setupIntentId", async () => {
@@ -162,7 +162,7 @@ describe("confirmSepaMandate", () => {
   });
 
   afterEach(() => {
-    delete process.env["STRIPE_SECRET_KEY"];
+    process.env["STRIPE_SECRET_KEY"] = undefined;
   });
 
   it("returns mandate details on success", async () => {
@@ -201,7 +201,7 @@ describe("cancelSepaMandate", () => {
   });
 
   afterEach(() => {
-    delete process.env["STRIPE_SECRET_KEY"];
+    process.env["STRIPE_SECRET_KEY"] = undefined;
   });
 
   it("does nothing if mandate already cancelled", async () => {
@@ -264,8 +264,8 @@ describe("provisionProductionTenant", () => {
   });
 
   afterEach(() => {
-    delete process.env["APP_URL"];
-    delete process.env["STRIPE_SECRET_KEY"];
+    process.env["APP_URL"] = undefined;
+    process.env["STRIPE_SECRET_KEY"] = undefined;
   });
 
   it("throws if session not found", async () => {

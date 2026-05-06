@@ -1,10 +1,4 @@
-import {
-  pgTable,
-  text,
-  timestamp,
-  varchar,
-  pgEnum,
-} from "drizzle-orm/pg-core";
+import { pgTable, text, timestamp, varchar, pgEnum } from "drizzle-orm/pg-core";
 import { tenants } from "./tenants.js";
 
 export const smcbAntragStatusEnum = pgEnum("smcb_antrag_status", [
@@ -16,10 +10,7 @@ export const smcbAntragStatusEnum = pgEnum("smcb_antrag_status", [
   "storniert",
 ]);
 
-export const smcbAntragAnbieterEnum = pgEnum("smcb_antrag_anbieter", [
-  "d_trust",
-  "medisign",
-]);
+export const smcbAntragAnbieterEnum = pgEnum("smcb_antrag_anbieter", ["d_trust", "medisign"]);
 
 // SMC-B application tracking — one record per application attempt per tenant
 export const tiSmcbAntraege = pgTable("ti_smcb_antraege", {

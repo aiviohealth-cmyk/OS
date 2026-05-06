@@ -185,9 +185,9 @@ describe("saveWizardProgress — validation rejection", () => {
   });
 
   it("throws VALIDATION_ERROR for invalid HKP format", async () => {
-    await expect(
-      saveWizardProgress(TENANT_ID, { hkpNumber: "12345" })
-    ).rejects.toMatchObject({ code: "VALIDATION_ERROR" });
+    await expect(saveWizardProgress(TENANT_ID, { hkpNumber: "12345" })).rejects.toMatchObject({
+      code: "VALIDATION_ERROR",
+    });
   });
 
   it("accepts valid IK-Nummer without error (DB may fail but not from validation)", async () => {

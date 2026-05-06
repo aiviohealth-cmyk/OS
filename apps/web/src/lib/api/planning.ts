@@ -27,6 +27,7 @@ export interface PlanningVisit {
   scheduledAt: string;
   durationMin: number;
   services: string[];
+  requiredQualifications: string[];
   position: number;
   travelTimeMin: number;
   qualificationStatus: QualificationStatus;

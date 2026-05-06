@@ -23,12 +23,7 @@ export class LeistungsplanService {
     const positionen = await db
       .select()
       .from(leistungsplanPositionen)
-      .where(
-        and(
-          eq(leistungsplanPositionen.planId, id),
-          isNull(leistungsplanPositionen.deletedAt)
-        )
-      )
+      .where(and(eq(leistungsplanPositionen.planId, id), isNull(leistungsplanPositionen.deletedAt)))
       .orderBy(leistungsplanPositionen.position);
 
     return { ...plan, positionen };

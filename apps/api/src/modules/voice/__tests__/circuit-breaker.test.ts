@@ -1,14 +1,15 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
-import {
-  AnthropicCircuitBreaker,
-  CircuitOpenError,
-} from "../services/circuit-breaker.js";
+import { AnthropicCircuitBreaker, CircuitOpenError } from "../services/circuit-breaker.js";
 
 describe("AnthropicCircuitBreaker", () => {
   let cb: AnthropicCircuitBreaker;
 
   beforeEach(() => {
-    cb = new AnthropicCircuitBreaker({ failureThreshold: 3, recoveryTimeoutMs: 30_000, successThreshold: 1 });
+    cb = new AnthropicCircuitBreaker({
+      failureThreshold: 3,
+      recoveryTimeoutMs: 30_000,
+      successThreshold: 1,
+    });
   });
 
   describe("CLOSED state (normal operation)", () => {
@@ -86,7 +87,11 @@ describe("AnthropicCircuitBreaker", () => {
     it("transitions to half_open after recovery timeout", async () => {
       const fail = () => Promise.reject(new Error("err"));
       // Use a very short recovery timeout for this test
-      cb = new AnthropicCircuitBreaker({ failureThreshold: 3, recoveryTimeoutMs: 10, successThreshold: 1 });
+      cb = new AnthropicCircuitBreaker({
+        failureThreshold: 3,
+        recoveryTimeoutMs: 10,
+        successThreshold: 1,
+      });
       for (let i = 0; i < 3; i++) await expect(cb.execute(fail)).rejects.toThrow();
       expect(cb.getStatus().state).toBe("open");
 
@@ -100,7 +105,11 @@ describe("AnthropicCircuitBreaker", () => {
     });
 
     it("returns to OPEN on failure in HALF_OPEN", async () => {
-      cb = new AnthropicCircuitBreaker({ failureThreshold: 3, recoveryTimeoutMs: 10, successThreshold: 1 });
+      cb = new AnthropicCircuitBreaker({
+        failureThreshold: 3,
+        recoveryTimeoutMs: 10,
+        successThreshold: 1,
+      });
       const fail = () => Promise.reject(new Error("still broken"));
       for (let i = 0; i < 3; i++) await expect(cb.execute(fail)).rejects.toThrow();
 

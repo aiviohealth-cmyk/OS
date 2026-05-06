@@ -35,7 +35,10 @@ export default function AufgabenPage() {
   const [assignableUsers, setAssignableUsers] = useState<AssignableUser[]>([]);
   const [form, setForm] = useState({ title: "", description: "", dueDate: "", assigneeUserId: "" });
   const [saving, setSaving] = useState(false);
-  const [undoTask, setUndoTask] = useState<{ id: string; timer: ReturnType<typeof setTimeout> } | null>(null);
+  const [undoTask, setUndoTask] = useState<{
+    id: string;
+    timer: ReturnType<typeof setTimeout>;
+  } | null>(null);
   const modalRef = useRef<HTMLDialogElement>(null);
 
   async function fetchTasks() {
@@ -48,7 +51,10 @@ export default function AufgabenPage() {
     }
   }
 
-  useEffect(() => { fetchTasks(); }, [view]);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: fetchTasks is stable per component mount; only re-run on view change
+  useEffect(() => {
+    fetchTasks();
+  }, [view]);
 
   async function openModal() {
     setShowModal(true);
@@ -132,7 +138,11 @@ export default function AufgabenPage() {
 
   function fmtDate(iso: string | null): string {
     if (!iso) return "";
-    return new Date(iso).toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric" });
+    return new Date(iso).toLocaleDateString("de-DE", {
+      day: "2-digit",
+      month: "2-digit",
+      year: "numeric",
+    });
   }
 
   function isOverdue(iso: string | null): boolean {
@@ -186,7 +196,9 @@ export default function AufgabenPage() {
               >
                 <button
                   type="button"
-                  aria-label={task.status === "done" ? "Als offen markieren" : "Als erledigt markieren"}
+                  aria-label={
+                    task.status === "done" ? "Als offen markieren" : "Als erledigt markieren"
+                  }
                   onClick={() => toggleDone(task)}
                   className={`mt-0.5 w-5 h-5 rounded border-2 shrink-0 flex items-center justify-center transition-colors ${
                     task.status === "done"
@@ -195,14 +207,23 @@ export default function AufgabenPage() {
                   }`}
                 >
                   {task.status === "done" && (
-                    <svg className="w-3 h-3" fill="none" stroke="currentColor" strokeWidth={3} viewBox="0 0 24 24" aria-hidden>
+                    <svg
+                      className="w-3 h-3"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth={3}
+                      viewBox="0 0 24 24"
+                      aria-hidden={true}
+                    >
                       <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
                     </svg>
                   )}
                 </button>
 
                 <div className="flex-1 min-w-0">
-                  <p className={`font-medium text-slate-900 dark:text-slate-50 ${task.status === "done" ? "line-through" : ""}`}>
+                  <p
+                    className={`font-medium text-slate-900 dark:text-slate-50 ${task.status === "done" ? "line-through" : ""}`}
+                  >
                     {task.title}
                   </p>
                   {task.description && (
@@ -210,7 +231,9 @@ export default function AufgabenPage() {
                   )}
                   <div className="flex items-center gap-3 mt-1 flex-wrap">
                     {task.dueDate && (
-                      <span className={`text-xs ${isOverdue(task.dueDate) && task.status === "open" ? "text-red-500 font-medium" : "text-slate-400"}`}>
+                      <span
+                        className={`text-xs ${isOverdue(task.dueDate) && task.status === "open" ? "text-red-500 font-medium" : "text-slate-400"}`}
+                      >
                         Fällig: {fmtDate(task.dueDate)}
                       </span>
                     )}
@@ -229,7 +252,14 @@ export default function AufgabenPage() {
                     onClick={() => handleDelete(task.id)}
                     className="text-slate-400 hover:text-red-500 transition-colors shrink-0 p-1"
                   >
-                    <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24" aria-hidden>
+                    <svg
+                      className="w-4 h-4"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth={2}
+                      viewBox="0 0 24 24"
+                      aria-hidden={true}
+                    >
                       <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
                     </svg>
                   </button>
@@ -261,17 +291,27 @@ export default function AufgabenPage() {
         aria-label="Neue Aufgabe erstellen"
         className="fixed bottom-20 md:bottom-6 right-4 md:right-6 w-14 h-14 rounded-full bg-blue-600 text-white shadow-lg flex items-center justify-center hover:bg-blue-700 active:scale-95 transition-all z-40"
       >
-        <svg className="w-6 h-6" fill="none" stroke="currentColor" strokeWidth={2.5} viewBox="0 0 24 24" aria-hidden>
+        <svg
+          className="w-6 h-6"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth={2.5}
+          viewBox="0 0 24 24"
+          aria-hidden={true}
+        >
           <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
         </svg>
       </button>
 
       {/* Create Modal */}
       {showModal && (
+        // biome-ignore lint/a11y/useKeyWithClickEvents: backdrop dismiss is pointer-only by design
         <div
           className="fixed inset-0 bg-black/50 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4"
           role="presentation"
-          onClick={(e) => { if (e.target === e.currentTarget) closeModal(); }}
+          onClick={(e) => {
+            if (e.target === e.currentTarget) closeModal();
+          }}
         >
           <dialog
             ref={modalRef}
@@ -279,12 +319,18 @@ export default function AufgabenPage() {
             className="w-full sm:max-w-md bg-white dark:bg-slate-900 rounded-t-2xl sm:rounded-2xl p-6 m-0 border-0 shadow-2xl"
             aria-labelledby="modal-title"
           >
-            <h2 id="modal-title" className="text-lg font-semibold text-slate-900 dark:text-slate-50 mb-4">
+            <h2
+              id="modal-title"
+              className="text-lg font-semibold text-slate-900 dark:text-slate-50 mb-4"
+            >
               Neue Aufgabe
             </h2>
             <form onSubmit={handleCreate} className="space-y-4">
               <div>
-                <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1" htmlFor="task-title">
+                <label
+                  className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1"
+                  htmlFor="task-title"
+                >
                   Titel *
                 </label>
                 <input
@@ -299,7 +345,10 @@ export default function AufgabenPage() {
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1" htmlFor="task-desc">
+                <label
+                  className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1"
+                  htmlFor="task-desc"
+                >
                   Beschreibung
                 </label>
                 <textarea
@@ -313,7 +362,10 @@ export default function AufgabenPage() {
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1" htmlFor="task-due">
+                <label
+                  className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1"
+                  htmlFor="task-due"
+                >
                   Fälligkeitsdatum
                 </label>
                 <input
@@ -326,7 +378,10 @@ export default function AufgabenPage() {
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1" htmlFor="task-assignee">
+                <label
+                  className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1"
+                  htmlFor="task-assignee"
+                >
                   Zugewiesen an
                 </label>
                 <select

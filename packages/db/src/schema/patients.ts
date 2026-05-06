@@ -151,21 +151,22 @@ export const patients = pgTable("patients", {
   versichertenGruppenSchluessel: varchar("versicherten_gruppen_schluessel", { length: 20 }),
   bewertungsinstanz: varchar("bewertungsinstanz", { length: 100 }),
   // MDK QPR Ambulant — Diagnosen & Medizin (GRAAAAAA-1040)
-  icdCodes: jsonb("icd_codes").$type<
-    { code: string; bezeichnung: string; datum?: string; typ: "haupt" | "neben" }[]
-  >(),
-  allergien: jsonb("allergien").$type<
-    { allergen: string; schweregrad: "mild" | "moderat" | "schwer"; reaktion: string }[]
-  >(),
+  icdCodes:
+    jsonb("icd_codes").$type<
+      { code: string; bezeichnung: string; datum?: string; typ: "haupt" | "neben" }[]
+    >(),
+  allergien:
+    jsonb("allergien").$type<
+      { allergen: string; schweregrad: "mild" | "moderat" | "schwer"; reaktion: string }[]
+    >(),
   kontraindikationen: text("kontraindikationen"),
-  medikamente: jsonb("medikamente").$type<
-    { name: string; wirkstoff?: string; dosis: string; einnahme: string }[]
-  >(),
+  medikamente:
+    jsonb("medikamente").$type<
+      { name: string; wirkstoff?: string; dosis: string; einnahme: string }[]
+    >(),
   // MDK QPR Ambulant — Pflegesituation / Versorgungslage
   mobilitaet: mobilitaetEnum("mobilitaet"),
-  hilfsmittel: jsonb("hilfsmittel").$type<
-    { bezeichnung: string; hilfsmittelnummer?: string }[]
-  >(),
+  hilfsmittel: jsonb("hilfsmittel").$type<{ bezeichnung: string; hilfsmittelnummer?: string }[]>(),
   hygienebedarf: hygienebedarfEnum("hygienebedarf"),
   ernaehrungsform: ernaehrungsformEnum("ernaehrungsform"),
   schluckstoerung: boolean("schluckstoerung"),

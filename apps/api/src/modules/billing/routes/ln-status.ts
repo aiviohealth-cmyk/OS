@@ -8,7 +8,8 @@ export async function lnStatusRoutes(fastify: FastifyInstance) {
     {
       onRequest: [fastify.authenticate],
       schema: {
-        description: "Leistungsnachweis-Status: confirmed vs. expected LKs per patient for a billing month",
+        description:
+          "Leistungsnachweis-Status: confirmed vs. expected LKs per patient for a billing month",
         tags: ["Billing"],
         querystring: {
           type: "object",

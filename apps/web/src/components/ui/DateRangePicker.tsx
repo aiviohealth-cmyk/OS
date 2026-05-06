@@ -29,7 +29,13 @@ function isoWeekBounds(offset = 0): DateRangeValue {
 }
 
 const PRESETS: { label: string; getValue: () => DateRangeValue }[] = [
-  { label: "Heute", getValue: () => { const t = isoToday(); return { from: t, to: t }; } },
+  {
+    label: "Heute",
+    getValue: () => {
+      const t = isoToday();
+      return { from: t, to: t };
+    },
+  },
   { label: "Diese Woche", getValue: () => isoWeekBounds(0) },
   { label: "Letzte Woche", getValue: () => isoWeekBounds(-1) },
 ];
@@ -60,21 +66,41 @@ export const DateRangePicker: React.FC<DateRangePickerProps> = ({
             ? "cursor-not-allowed bg-gray-50 text-gray-400 border-gray-200"
             : "bg-white dark:bg-slate-800 text-gray-700 dark:text-slate-200 border-slate-300 dark:border-slate-600 hover:bg-gray-50 dark:hover:bg-slate-700"
         }`}
-        onClick={() => { if (!disabled) setIsOpen((o) => !o); }}
+        onClick={() => {
+          if (!disabled) setIsOpen((o) => !o);
+        }}
         disabled={disabled}
         aria-haspopup="dialog"
         aria-expanded={isOpen}
       >
-        <svg className="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+        <svg
+          aria-hidden={true}
+          className="h-4 w-4 shrink-0"
+          fill="none"
+          viewBox="0 0 24 24"
+          stroke="currentColor"
+        >
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth={2}
+            d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
+          />
         </svg>
         <span>{displayValue()}</span>
-        <svg className="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <svg
+          aria-hidden={true}
+          className="h-4 w-4 shrink-0"
+          fill="none"
+          viewBox="0 0 24 24"
+          stroke="currentColor"
+        >
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
         </svg>
       </button>
 
       {isOpen && !disabled && (
+        // biome-ignore lint/a11y/useSemanticElements: popover calendar is not a modal dialog
         <div
           role="dialog"
           aria-label="Datumsbereich wählen"
@@ -87,7 +113,10 @@ export const DateRangePicker: React.FC<DateRangePickerProps> = ({
                 key={preset.label}
                 type="button"
                 className="flex-1 rounded border border-slate-200 dark:border-slate-600 px-2 py-1 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors"
-                onClick={() => { onChange(preset.getValue()); setIsOpen(false); }}
+                onClick={() => {
+                  onChange(preset.getValue());
+                  setIsOpen(false);
+                }}
               >
                 {preset.label}
               </button>
@@ -97,7 +126,10 @@ export const DateRangePicker: React.FC<DateRangePickerProps> = ({
           {/* Manual inputs */}
           <div className="grid grid-cols-2 gap-3 mb-3">
             <div>
-              <label htmlFor="drp-from" className="block text-xs font-medium text-gray-600 dark:text-slate-400 mb-1">
+              <label
+                htmlFor="drp-from"
+                className="block text-xs font-medium text-gray-600 dark:text-slate-400 mb-1"
+              >
                 Von
               </label>
               <input
@@ -110,7 +142,10 @@ export const DateRangePicker: React.FC<DateRangePickerProps> = ({
               />
             </div>
             <div>
-              <label htmlFor="drp-to" className="block text-xs font-medium text-gray-600 dark:text-slate-400 mb-1">
+              <label
+                htmlFor="drp-to"
+                className="block text-xs font-medium text-gray-600 dark:text-slate-400 mb-1"
+              >
                 Bis
               </label>
               <input

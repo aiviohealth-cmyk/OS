@@ -96,6 +96,7 @@ export const EinwilligungsAuditTrail: React.FC<EinwilligungsAuditTrailProps> = (
     }
   }, [contractId]);
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: refreshKey is an external trigger, intentionally included
   useEffect(() => {
     load();
   }, [load, refreshKey]);
@@ -208,9 +209,7 @@ export const EinwilligungsAuditTrail: React.FC<EinwilligungsAuditTrailProps> = (
                     </p>
                   )}
                   {annex?.signerName && status === "signed" && (
-                    <p className="text-xs text-slate-500 dark:text-slate-400">
-                      {annex.signerName}
-                    </p>
+                    <p className="text-xs text-slate-500 dark:text-slate-400">{annex.signerName}</p>
                   )}
                 </div>
 

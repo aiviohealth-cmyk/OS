@@ -28,19 +28,15 @@ export async function registerTiStatusRoutes(fastify: FastifyInstance) {
    * PATCH /api/v1/ti/status
    * Update SMC-B / KIM status fields. Used by admin flows and automated onboarding callbacks.
    */
-  fastify.patch(
-    "/api/v1/ti/status",
-    auth,
-    async (request: FastifyRequest, reply: FastifyReply) => {
-      const tenantId = (request.user as any).tenantId as TenantId;
-      const body = TiStatusUpdateSchema.parse(request.body);
-      const { db, release } = createReleasableTenantDb(tenantId);
-      try {
-        const updated = await svc.upsertStatus(db, tenantId, body);
-        return reply.code(200).send({ data: updated });
-      } finally {
-        await release();
-      }
+  fastify.patch("/api/v1/ti/status", auth, async (request: FastifyRequest, reply: FastifyReply) => {
+    const tenantId = (request.user as any).tenantId as TenantId;
+    const body = TiStatusUpdateSchema.parse(request.body);
+    const { db, release } = createReleasableTenantDb(tenantId);
+    try {
+      const updated = await svc.upsertStatus(db, tenantId, body);
+      return reply.code(200).send({ data: updated });
+    } finally {
+      await release();
     }
-  );
+  });
 }

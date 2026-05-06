@@ -36,6 +36,7 @@ export function MDKScoreCard({ data }: Props) {
           <span className={`text-lg font-bold ${scoreColor}`}>{data.score} %</span>
         </div>
         <div className="w-full h-2.5 bg-slate-100 dark:bg-slate-700 rounded-full overflow-hidden">
+          {/* biome-ignore lint/a11y/useFocusableInteractive: progressbar is a non-interactive ARIA role */}
           <div
             className={`h-full rounded-full ${barColor}`}
             style={{ width: `${data.score}%` }}

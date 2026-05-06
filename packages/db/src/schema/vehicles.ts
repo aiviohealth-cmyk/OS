@@ -9,11 +9,7 @@ export const vehicleTypeEnum = pgEnum("vehicle_type", [
   "other",
 ]);
 
-export const vehicleStatusEnum = pgEnum("vehicle_status", [
-  "active",
-  "inactive",
-  "in_maintenance",
-]);
+export const vehicleStatusEnum = pgEnum("vehicle_status", ["active", "inactive", "in_maintenance"]);
 
 export const vehicles = pgTable("vehicles", {
   id: text("id").primaryKey().default("gen_random_uuid()"),

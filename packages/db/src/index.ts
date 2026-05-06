@@ -36,3 +36,4 @@ export {
 
 // Re-export types
 export type { TenantId } from "./types.js";
+export { asTenantId } from "./types.js";

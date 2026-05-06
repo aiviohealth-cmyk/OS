@@ -98,10 +98,7 @@ const PatientListImpl: React.FC<PatientListProps> = ({ onPatientSelect }) => {
         )}
       </div>
 
-      <CreatePatientModal
-        isOpen={showCreateModal}
-        onClose={() => setShowCreateModal(false)}
-      />
+      <CreatePatientModal isOpen={showCreateModal} onClose={() => setShowCreateModal(false)} />
     </div>
   );
 };

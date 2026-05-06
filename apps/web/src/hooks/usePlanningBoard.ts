@@ -8,7 +8,13 @@ import type {
   TourRecommendation,
 } from "@/lib/api/planning";
 
-export type { PlanningTour, PlanningVisit, UnplannedVisit, QualificationStatus, TourRecommendation };
+export type {
+  PlanningTour,
+  PlanningVisit,
+  UnplannedVisit,
+  QualificationStatus,
+  TourRecommendation,
+};
 
 const FIXTURES_TOURS: PlanningTour[] = [
   {
@@ -27,6 +33,7 @@ const FIXTURES_TOURS: PlanningTour[] = [
         scheduledAt: "08:30",
         durationMin: 60,
         services: ["Körperpflege"],
+        requiredQualifications: [],
         position: 0,
         travelTimeMin: 0,
         qualificationStatus: { status: "ok", reasons: [] },
@@ -39,6 +46,7 @@ const FIXTURES_TOURS: PlanningTour[] = [
         scheduledAt: "09:45",
         durationMin: 75,
         services: ["Hauswirtschaft"],
+        requiredQualifications: [],
         position: 1,
         travelTimeMin: 12,
         qualificationStatus: {
@@ -70,6 +78,7 @@ const FIXTURES_TOURS: PlanningTour[] = [
         scheduledAt: "09:00",
         durationMin: 75,
         services: ["Körperpflege"],
+        requiredQualifications: [],
         position: 0,
         travelTimeMin: 0,
         qualificationStatus: { status: "ok", reasons: [] },
@@ -167,6 +176,7 @@ export function usePlanningBoard(date: string) {
             scheduledAt: visit.scheduledAt,
             durationMin: visit.durationMin,
             services: visit.services,
+            requiredQualifications: visit.requiredQualifications,
             position: t.visits.length,
             travelTimeMin: 8,
             qualificationStatus: { status: "ok" as const, reasons: [] },

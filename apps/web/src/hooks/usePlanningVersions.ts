@@ -9,21 +9,18 @@ export function usePlanningVersions(date: string) {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
 
-  const fetchSnapshots = useCallback(
-    (dateStr: string) => {
-      setIsLoading(true);
-      return planningAPI
-        .getSnapshots(dateStr)
-        .then((snaps) => {
-          setSnapshots(snaps);
-          const latestDraft = [...snaps].reverse().find((s) => s.status === "draft");
-          setSelectedId((prev) => prev ?? latestDraft?.id ?? snaps[snaps.length - 1]?.id ?? null);
-        })
-        .catch(() => setSnapshots([]))
-        .finally(() => setIsLoading(false));
-    },
-    []
-  );
+  const fetchSnapshots = useCallback((dateStr: string) => {
+    setIsLoading(true);
+    return planningAPI
+      .getSnapshots(dateStr)
+      .then((snaps) => {
+        setSnapshots(snaps);
+        const latestDraft = [...snaps].reverse().find((s) => s.status === "draft");
+        setSelectedId((prev) => prev ?? latestDraft?.id ?? snaps[snaps.length - 1]?.id ?? null);
+      })
+      .catch(() => setSnapshots([]))
+      .finally(() => setIsLoading(false));
+  }, []);
 
   useEffect(() => {
     setSelectedId(null);

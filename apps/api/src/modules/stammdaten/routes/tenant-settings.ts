@@ -10,12 +10,12 @@ export async function registerTenantSettingsRoutes(fastify: any) {
       try {
         const tenantId = (request.user as any).tenantId;
 
-        const [tenant] = await db
-          .select()
-          .from(tenants)
-          .where(eq(tenants.id, tenantId));
+        const [tenant] = await db.select().from(tenants).where(eq(tenants.id, tenantId));
 
-        if (!tenant) return reply.code(404).send({ error: { code: "NOT_FOUND", message: "Tenant not found" } });
+        if (!tenant)
+          return reply
+            .code(404)
+            .send({ error: { code: "NOT_FOUND", message: "Tenant not found" } });
 
         const [config] = await db
           .select()
@@ -30,7 +30,9 @@ export async function registerTenantSettingsRoutes(fastify: any) {
           config: config ?? null,
         });
       } catch (err) {
-        return reply.code(500).send({ error: { code: "SERVER_ERROR", message: "Fehler beim Laden" } });
+        return reply
+          .code(500)
+          .send({ error: { code: "SERVER_ERROR", message: "Fehler beim Laden" } });
       }
     }
   );
@@ -76,7 +78,7 @@ export async function registerTenantSettingsRoutes(fastify: any) {
         if (existing) {
           await db
             .update(tenantConfig)
-            .set({ ...body, updatedAt: new Date() })
+            .set({ ...body, updatedAt: new Date() } as any)
             .where(eq(tenantConfig.tenantId, tenantId));
         } else {
           await db.insert(tenantConfig).values({ tenantId, ...body });
@@ -89,7 +91,9 @@ export async function registerTenantSettingsRoutes(fastify: any) {
 
         return reply.send(updated);
       } catch (err) {
-        return reply.code(500).send({ error: { code: "SERVER_ERROR", message: "Fehler beim Speichern" } });
+        return reply
+          .code(500)
+          .send({ error: { code: "SERVER_ERROR", message: "Fehler beim Speichern" } });
       }
     }
   );
@@ -107,7 +111,10 @@ export async function registerTenantSettingsRoutes(fastify: any) {
           .from(tenants)
           .where(eq(tenants.id, tenantId));
 
-        if (!tenant) return reply.code(404).send({ error: { code: "NOT_FOUND", message: "Tenant not found" } });
+        if (!tenant)
+          return reply
+            .code(404)
+            .send({ error: { code: "NOT_FOUND", message: "Tenant not found" } });
 
         const [config] = await db
           .select({ aktivierteLkIds: tenantConfig.aktivierteLkIds })
@@ -128,7 +135,9 @@ export async function registerTenantSettingsRoutes(fastify: any) {
 
         return reply.send(result);
       } catch (err) {
-        return reply.code(500).send({ error: { code: "SERVER_ERROR", message: "Fehler beim Laden" } });
+        return reply
+          .code(500)
+          .send({ error: { code: "SERVER_ERROR", message: "Fehler beim Laden" } });
       }
     }
   );
@@ -161,15 +170,17 @@ export async function registerTenantSettingsRoutes(fastify: any) {
         if (existing) {
           await db
             .update(tenantConfig)
-            .set({ aktivierteLkIds, updatedAt: new Date() })
+            .set({ aktivierteLkIds, updatedAt: new Date() } as any)
             .where(eq(tenantConfig.tenantId, tenantId));
         } else {
-          await db.insert(tenantConfig).values({ tenantId, aktivierteLkIds });
+          await db.insert(tenantConfig).values({ tenantId, aktivierteLkIds } as any);
         }
 
         return reply.send({ aktivierteLkIds });
       } catch (err) {
-        return reply.code(500).send({ error: { code: "SERVER_ERROR", message: "Fehler beim Speichern" } });
+        return reply
+          .code(500)
+          .send({ error: { code: "SERVER_ERROR", message: "Fehler beim Speichern" } });
       }
     }
   );

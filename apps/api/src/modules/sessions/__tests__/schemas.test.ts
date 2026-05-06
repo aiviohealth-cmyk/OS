@@ -76,7 +76,9 @@ describe("SessionTranscriptionSchema", () => {
   });
 
   it("rejects invalid clientTimestamp", () => {
-    expect(SessionTranscriptionSchema.safeParse({ clientTimestamp: "not-a-date" }).success).toBe(false);
+    expect(SessionTranscriptionSchema.safeParse({ clientTimestamp: "not-a-date" }).success).toBe(
+      false
+    );
   });
 });
 
@@ -124,7 +126,10 @@ describe("SessionSyncSchema", () => {
   });
 
   it("rejects sessions array exceeding 100", () => {
-    const tooMany = Array.from({ length: 101 }, (_, i) => ({ ...validSession, sessionLocalId: `local-${i}` }));
+    const tooMany = Array.from({ length: 101 }, (_, i) => ({
+      ...validSession,
+      sessionLocalId: `local-${i}`,
+    }));
     expect(SessionSyncSchema.safeParse({ sessions: tooMany }).success).toBe(false);
   });
 

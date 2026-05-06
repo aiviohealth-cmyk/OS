@@ -258,7 +258,12 @@ export interface QPRResponse {
 const REVENUE_KPI_MOCK: RevenueKPIResponse = {
   period: "month",
   month: { planEur: 65000, istEur: 64100, erreichungsgrad: 98.6, jahresIstEur: 634700 },
-  year: { jahresplanEur: 691000, jahresIstEur: 634700, avgMonatIstEur: 57700, prognosisEur: 692400 },
+  year: {
+    jahresplanEur: 691000,
+    jahresIstEur: 634700,
+    avgMonatIstEur: 57700,
+    prognosisEur: 692400,
+  },
   chartData: [
     { month: "Jan", plan: 48000, ist: 45200 },
     { month: "Feb", plan: 50000, ist: 51300 },
@@ -290,8 +295,22 @@ const MDK_MOCK: MDKResponse = {
 
 const QPR_MOCK: QPRResponse = {
   quarters: [
-    { id: "2026-Q1", label: "Q1 2026", umsatzEur: 146300, leistungen: 1240, personalauslastungPct: 88.4, status: "complete" },
-    { id: "2026-Q2", label: "Q2 2026", umsatzEur: 52600, leistungen: 438, personalauslastungPct: 84.7, status: "current" },
+    {
+      id: "2026-Q1",
+      label: "Q1 2026",
+      umsatzEur: 146300,
+      leistungen: 1240,
+      personalauslastungPct: 88.4,
+      status: "complete",
+    },
+    {
+      id: "2026-Q2",
+      label: "Q2 2026",
+      umsatzEur: 52600,
+      leistungen: 438,
+      personalauslastungPct: 84.7,
+      status: "current",
+    },
   ],
   currentQuarter: "2026-Q2",
 };

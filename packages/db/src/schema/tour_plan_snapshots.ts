@@ -37,7 +37,9 @@ export const tourPlanSnapshots = pgTable(
       onDelete: "set null",
     }),
   },
-  (t) => [unique("tour_plan_snapshots_tenant_date_version").on(t.tenantId, t.planDate, t.versionNumber)],
+  (t) => [
+    unique("tour_plan_snapshots_tenant_date_version").on(t.tenantId, t.planDate, t.versionNumber),
+  ]
 );
 
 export type TourPlanSnapshot = typeof tourPlanSnapshots.$inferSelect;

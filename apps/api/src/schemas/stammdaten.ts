@@ -25,27 +25,11 @@ export const KostentraegerTypeEnum = z.enum([
   "privat",
 ]);
 
-export const VertreterTypEnum = z.enum([
-  "betreuer",
-  "vorsorgevollmacht",
-  "elternteil",
-  "keine",
-]);
+export const VertreterTypEnum = z.enum(["betreuer", "vorsorgevollmacht", "elternteil", "keine"]);
 
-export const KostentraegerTypEnum = z.enum([
-  "gkv",
-  "pkv",
-  "beihilfe",
-  "selbstzahler",
-]);
+export const KostentraegerTypEnum = z.enum(["gkv", "pkv", "beihilfe", "selbstzahler"]);
 
-export const KassengruppeEnum = z.enum([
-  "aok",
-  "bkk",
-  "ersatzkasse",
-  "ikk",
-  "sonstige",
-]);
+export const KassengruppeEnum = z.enum(["aok", "bkk", "ersatzkasse", "ikk", "sonstige"]);
 
 // MDK QPR Ambulant — Pflegesituation enums (GRAAAAAA-1040)
 export const MobilitaetEnum = z.enum([

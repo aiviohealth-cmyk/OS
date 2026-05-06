@@ -1,11 +1,4 @@
-import {
-  db,
-  companyOnboardingWizard,
-  tenants,
-  eq,
-  and,
-  isNotNull,
-} from "@aivio/db";
+import { db, companyOnboardingWizard, tenants, eq, and, isNotNull } from "@aivio/db";
 
 // ─── Validation helpers ───────────────────────────────────────────────────────
 
@@ -178,7 +171,10 @@ function validateInput(input: Stage2WizardInput): Stage2ValidationError[] {
 export async function saveWizardProgress(
   tenantId: string,
   input: Stage2WizardInput
-): Promise<{ wizard: typeof companyOnboardingWizard.$inferSelect; errors: Stage2ValidationError[] }> {
+): Promise<{
+  wizard: typeof companyOnboardingWizard.$inferSelect;
+  errors: Stage2ValidationError[];
+}> {
   const errors = validateInput(input);
   if (errors.length > 0) {
     throw Object.assign(new Error("Validation failed"), { code: "VALIDATION_ERROR", errors });
@@ -205,14 +201,14 @@ export async function saveWizardProgress(
         qmSettings: input.qmSettings ?? null,
         completedSteps: [],
         updatedAt: now,
-      })
+      } as any)
       .returning();
 
     if (!row) throw new Error("Insert returned no row");
     const completedSteps = computeCompletedSteps(row);
     const [updated] = await db
       .update(companyOnboardingWizard)
-      .set({ completedSteps, updatedAt: now })
+      .set({ completedSteps, updatedAt: now } as any)
       .where(eq(companyOnboardingWizard.id, row.id))
       .returning();
     return { wizard: updated!, errors: [] };
@@ -220,7 +216,7 @@ export async function saveWizardProgress(
 
   const current = existing[0]!;
 
-  const patch: Partial<typeof companyOnboardingWizard.$inferInsert> = { updatedAt: now };
+  const patch: any = { updatedAt: now };
   if (input.hkpNumber !== undefined) patch.hkpNumber = input.hkpNumber;
   if (input.institutionskennzeichen !== undefined)
     patch.institutionskennzeichen = input.institutionskennzeichen;
@@ -256,22 +252,20 @@ export async function completeOnboarding(tenantId: string): Promise<{ completedA
     });
   }
 
-  const missing = REQUIRED_STEPS.filter(
-    (s) => !(wizard.completedSteps as string[]).includes(s)
-  );
+  const missing = REQUIRED_STEPS.filter((s) => !(wizard.completedSteps as string[]).includes(s));
 
   if (missing.length > 0) {
-    throw Object.assign(
-      new Error(`Pflichtfelder fehlen: ${missing.join(", ")}`),
-      { code: "WIZARD_INCOMPLETE", missingSteps: missing }
-    );
+    throw Object.assign(new Error(`Pflichtfelder fehlen: ${missing.join(", ")}`), {
+      code: "WIZARD_INCOMPLETE",
+      missingSteps: missing,
+    });
   }
 
   const completedAt = new Date();
 
   await db
     .update(tenants)
-    .set({ onboardingCompletedAt: completedAt, updatedAt: completedAt })
+    .set({ onboardingCompletedAt: completedAt, updatedAt: completedAt } as any)
     .where(eq(tenants.id, tenantId));
 
   return { completedAt };
@@ -305,20 +299,17 @@ export async function getWizardStatus(tenantId: string): Promise<{
 
 export async function resetWizard(tenantId: string, confirmReset: boolean): Promise<void> {
   if (!confirmReset) {
-    throw Object.assign(
-      new Error("confirmReset muss true sein, um den Wizard zurückzusetzen."),
-      { code: "RESET_NOT_CONFIRMED" }
-    );
+    throw Object.assign(new Error("confirmReset muss true sein, um den Wizard zurückzusetzen."), {
+      code: "RESET_NOT_CONFIRMED",
+    });
   }
 
   // Clear onboardingCompletedAt on tenant
   await db
     .update(tenants)
-    .set({ onboardingCompletedAt: null, updatedAt: new Date() })
+    .set({ onboardingCompletedAt: null, updatedAt: new Date() } as any)
     .where(eq(tenants.id, tenantId));
 
   // Delete wizard row (fresh start on next PUT)
-  await db
-    .delete(companyOnboardingWizard)
-    .where(eq(companyOnboardingWizard.tenantId, tenantId));
+  await db.delete(companyOnboardingWizard).where(eq(companyOnboardingWizard.tenantId, tenantId));
 }

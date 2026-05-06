@@ -191,9 +191,18 @@ export async function registerDashboardRoutes(fastify: any) {
       if (role === "caregiver") {
         // Pflegekraft: tours this week + time account + doc gaps
         const [weekVisits] = await db
-          .select({ total: count(), completed: sql<number>`count(*) filter (where status = 'completed')` })
+          .select({
+            total: count(),
+            completed: sql<number>`count(*) filter (where status = 'completed')`,
+          })
           .from(visits)
-          .where(and(eq(visits.tenantId, tenantId), gte(visits.scheduledAt, startOfWeek), lte(visits.scheduledAt, endOfWeek)));
+          .where(
+            and(
+              eq(visits.tenantId, tenantId),
+              gte(visits.scheduledAt, startOfWeek),
+              lte(visits.scheduledAt, endOfWeek)
+            )
+          );
 
         const totalVisits = Number(weekVisits?.total ?? 0);
         const completedVisits = Number(weekVisits?.completed ?? 0);
@@ -245,7 +254,13 @@ export async function registerDashboardRoutes(fastify: any) {
               missed: sql<number>`count(*) filter (where status = 'missed')`,
             })
             .from(visits)
-            .where(and(eq(visits.tenantId, tenantId), gte(visits.scheduledAt, todayStart), lte(visits.scheduledAt, todayEnd))),
+            .where(
+              and(
+                eq(visits.tenantId, tenantId),
+                gte(visits.scheduledAt, todayStart),
+                lte(visits.scheduledAt, todayEnd)
+              )
+            ),
 
           db
             .select({
@@ -258,20 +273,21 @@ export async function registerDashboardRoutes(fastify: any) {
           db
             .select({ count: count() })
             .from(evoVerordnungen)
-            .where(and(
-              eq(evoVerordnungen.tenantId, tenantId),
-              gte(evoVerordnungen.gueltigBis, nowTs),
-              lte(evoVerordnungen.gueltigBis, in30Days),
-              sql`${evoVerordnungen.status} NOT IN ('abgelaufen', 'storniert')`,
-            )),
+            .where(
+              and(
+                eq(evoVerordnungen.tenantId, tenantId),
+                gte(evoVerordnungen.gueltigBis, nowTs),
+                lte(evoVerordnungen.gueltigBis, in30Days),
+                sql`${evoVerordnungen.status} NOT IN ('abgelaufen', 'storniert')`
+              )
+            ),
 
           db
             .select({ count: count() })
             .from(evoVerordnungen)
-            .where(and(
-              eq(evoVerordnungen.tenantId, tenantId),
-              eq(evoVerordnungen.status, "abgelaufen"),
-            )),
+            .where(
+              and(eq(evoVerordnungen.tenantId, tenantId), eq(evoVerordnungen.status, "abgelaufen"))
+            ),
 
           db
             .select({
@@ -282,10 +298,12 @@ export async function registerDashboardRoutes(fastify: any) {
             .from(evoVerordnungen)
             .innerJoin(patients, eq(evoVerordnungen.patientId, patients.id))
             .innerJoin(kostentraeger, eq(patients.kostentraegerId, kostentraeger.id))
-            .where(and(
-              eq(evoVerordnungen.tenantId, tenantId),
-              sql`${evoVerordnungen.status} NOT IN ('abgelaufen', 'storniert')`,
-            ))
+            .where(
+              and(
+                eq(evoVerordnungen.tenantId, tenantId),
+                sql`${evoVerordnungen.status} NOT IN ('abgelaufen', 'storniert')`
+              )
+            )
             .groupBy(kostentraeger.id, kostentraeger.name)
             .orderBy(sql`count(*) desc`),
 
@@ -295,18 +313,14 @@ export async function registerDashboardRoutes(fastify: any) {
               geplant: sql<number>`count(*) filter (where status = 'bearbeitet')`,
             })
             .from(evoVerordnungen)
-            .where(and(
-              eq(evoVerordnungen.tenantId, tenantId),
-              eq(evoVerordnungen.verordnungstyp, "hkp"),
-            )),
+            .where(
+              and(eq(evoVerordnungen.tenantId, tenantId), eq(evoVerordnungen.verordnungstyp, "hkp"))
+            ),
 
           db
             .select({ count: count() })
             .from(billingClaims)
-            .where(and(
-              eq(billingClaims.tenantId, tenantId),
-              eq(billingClaims.status, "rejected"),
-            )),
+            .where(and(eq(billingClaims.tenantId, tenantId), eq(billingClaims.status, "rejected"))),
         ]);
 
         const tv = todayVisitsRows[0];
@@ -370,7 +384,9 @@ export async function registerDashboardRoutes(fastify: any) {
       const [lnwPending] = await db
         .select({ count: count() })
         .from(leistungsnachweise)
-        .where(and(eq(leistungsnachweise.tenantId, tenantId), eq(leistungsnachweise.status, "pending")));
+        .where(
+          and(eq(leistungsnachweise.tenantId, tenantId), eq(leistungsnachweise.status, "pending"))
+        );
 
       const [claimsDraft] = await db
         .select({ count: count() })

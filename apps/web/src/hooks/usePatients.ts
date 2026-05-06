@@ -67,17 +67,29 @@ export interface PatientDetail {
   bewertungsinstanz?: string | null;
   // MDK QPR Ambulant — Diagnosen & Medizin (GRAAAAAA-1040)
   icdCodes?: { code: string; bezeichnung: string; datum?: string; typ: "haupt" | "neben" }[] | null;
-  allergien?: { allergen: string; schweregrad: "mild" | "moderat" | "schwer"; reaktion: string }[] | null;
+  allergien?:
+    | { allergen: string; schweregrad: "mild" | "moderat" | "schwer"; reaktion: string }[]
+    | null;
   kontraindikationen?: string | null;
   medikamente?: { name: string; wirkstoff?: string; dosis: string; einnahme: string }[] | null;
   // MDK QPR Ambulant — Pflegesituation / Versorgungslage
   mobilitaet?: "selbststaendig" | "eingeschraenkt" | "abhaengig" | "bettlaegerig" | null;
   hilfsmittel?: { bezeichnung: string; hilfsmittelnummer?: string }[] | null;
-  hygienebedarf?: "keine_besonderheiten" | "kontaktisolation" | "troepfchenisolation" | "vollschutz" | null;
+  hygienebedarf?:
+    | "keine_besonderheiten"
+    | "kontaktisolation"
+    | "troepfchenisolation"
+    | "vollschutz"
+    | null;
   ernaehrungsform?: "normal" | "sonde" | "partiell" | "parenteral" | null;
   schluckstoerung?: boolean | null;
   kommunikation?: "uneingeschraenkt" | "eingeschraenkt" | "nonverbal" | null;
-  kognitiverStatus?: "orientiert" | "leicht_eingeschraenkt" | "mittel_eingeschraenkt" | "schwer_eingeschraenkt" | null;
+  kognitiverStatus?:
+    | "orientiert"
+    | "leicht_eingeschraenkt"
+    | "mittel_eingeschraenkt"
+    | "schwer_eingeschraenkt"
+    | null;
   sturzrisiko?: "niedrig" | "mittel" | "hoch" | null;
   dekubitusrisiko?: "kein" | "niedrig" | "mittel" | "hoch" | null;
   // MDK QPR Ambulant — Erweiterte Rechtliche Vertretung
@@ -136,9 +148,7 @@ export function usePatients(search?: string) {
     try {
       const params = new URLSearchParams({ limit: "100" });
       if (search) params.set("search", search);
-      const res = await apiClient.get<{ data: PatientDetail[] }>(
-        `/api/v1/patients?${params}`
-      );
+      const res = await apiClient.get<{ data: PatientDetail[] }>(`/api/v1/patients?${params}`);
       setData(res.data.map(toPatient));
     } catch (err) {
       setError(err instanceof Error ? err : new Error("Fehler beim Laden"));
@@ -246,7 +256,9 @@ export function useKostentraeger() {
     setIsLoading(true);
     setError(null);
     try {
-      const res = await apiClient.get<{ data: Kostentraeger[] }>("/api/v1/kostentraeger?limit=200&active=true");
+      const res = await apiClient.get<{ data: Kostentraeger[] }>(
+        "/api/v1/kostentraeger?limit=200&active=true"
+      );
       setData(res.data);
     } catch (err) {
       setError(err instanceof Error ? err : new Error("Fehler beim Laden"));

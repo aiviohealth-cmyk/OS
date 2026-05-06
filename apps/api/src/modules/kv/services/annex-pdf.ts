@@ -233,11 +233,7 @@ export class AnnexPdfService {
   buildAnnexCContent(branding: TenantBranding, patient: PatientInfo): Content[] {
     const patientLine = `${patient.firstName} ${patient.lastName}, geb. ${patient.dateOfBirth}, wohnhaft ${patient.adresse}`;
     return [
-      ...annexHeader(
-        "Anhang C",
-        "Einwilligung zur KI-gestützten Datenverarbeitung",
-        branding
-      ),
+      ...annexHeader("Anhang C", "Einwilligung zur KI-gestützten Datenverarbeitung", branding),
       LEGAL_REVIEW_NOTE,
       { text: "Einwilligungserklärung", style: "sectionHeader" },
       {

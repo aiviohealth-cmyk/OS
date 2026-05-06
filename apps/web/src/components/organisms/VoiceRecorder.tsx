@@ -33,7 +33,7 @@ export function VoiceRecorder({ onTranscriptReady }: VoiceRecorderProps) {
       };
 
       mediaRecorder.onstop = async () => {
-        stream.getTracks().forEach((track) => track.stop());
+        for (const track of stream.getTracks()) track.stop();
         const blob = new Blob(chunksRef.current, { type: mediaRecorder.mimeType || "audio/webm" });
         await uploadAudio(blob);
       };
@@ -114,7 +114,10 @@ export function VoiceRecorder({ onTranscriptReady }: VoiceRecorderProps) {
 
       {state === "uploading" && (
         <div className="flex flex-col items-center gap-4">
-          <div className="w-12 h-12 border-4 border-blue-500 border-t-transparent rounded-full animate-spin" aria-label="Wird verarbeitet" />
+          <div
+            className="w-12 h-12 border-4 border-blue-500 border-t-transparent rounded-full animate-spin"
+            aria-label="Wird verarbeitet"
+          />
           <p className="text-gray-600">Transkription läuft…</p>
         </div>
       )}
@@ -139,9 +142,7 @@ export function VoiceRecorder({ onTranscriptReady }: VoiceRecorderProps) {
       )}
 
       {state === "done" && (
-        <p className="text-green-600 text-sm font-medium">
-          Neue Aufnahme starten?
-        </p>
+        <p className="text-green-600 text-sm font-medium">Neue Aufnahme starten?</p>
       )}
     </section>
   );

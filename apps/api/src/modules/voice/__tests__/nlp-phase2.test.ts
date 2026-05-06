@@ -61,9 +61,7 @@ describe("NlpProcessor Phase 2 — BZ, Sturz, Zusatzleistungen", () => {
         zusatzleistungen: [],
       });
       const processor = new NlpProcessor();
-      const result = await processor.extractStructuredDoc(
-        "BZ 108 mg/dL. LK 1. 15 Minuten."
-      );
+      const result = await processor.extractStructuredDoc("BZ 108 mg/dL. LK 1. 15 Minuten.");
       expect(result.blutzucker).toBe("108 mg/dL");
     });
 
@@ -134,7 +132,9 @@ describe("NlpProcessor Phase 2 — BZ, Sturz, Zusatzleistungen", () => {
         zusatzleistungen: [],
       });
       const processor = new NlpProcessor();
-      const result = await processor.extractStructuredDoc("Grundpflege LK 1 abgeschlossen. 20 Minuten.");
+      const result = await processor.extractStructuredDoc(
+        "Grundpflege LK 1 abgeschlossen. 20 Minuten."
+      );
       expect(result.sturz_erkannt).toBeUndefined();
     });
   });
@@ -195,7 +195,8 @@ describe("NlpProcessor Phase 2 — BZ, Sturz, Zusatzleistungen", () => {
       expect(result.zusatzleistungen).toContain("ZL-Wundversorgung");
       expect(result.zusatzleistungen).toContain("ZL-Kompressionsstrümpfe");
       // No duplicates
-      const wundCount = result.zusatzleistungen?.filter((z) => z === "ZL-Wundversorgung").length ?? 0;
+      const wundCount =
+        result.zusatzleistungen?.filter((z) => z === "ZL-Wundversorgung").length ?? 0;
       expect(wundCount).toBe(1);
     });
   });

@@ -1,19 +1,12 @@
-import {
-  pgTable,
-  text,
-  timestamp,
-  varchar,
-  boolean,
-  pgEnum,
-} from "drizzle-orm/pg-core";
+import { pgTable, text, timestamp, varchar, boolean, pgEnum } from "drizzle-orm/pg-core";
 import { tenants } from "./tenants.js";
 
 export const tiOnboardingStatusEnum = pgEnum("ti_onboarding_status", [
   "not_started",
-  "smcb_beantragt",   // SMC-B application submitted to D-Trust/medisign
-  "smcb_erteilt",     // SMC-B issued, awaiting activation
-  "ti_aktiv",         // Fully TI-active (SMC-B + KIM operational)
-  "suspended",        // Temporarily suspended
+  "smcb_beantragt", // SMC-B application submitted to D-Trust/medisign
+  "smcb_erteilt", // SMC-B issued, awaiting activation
+  "ti_aktiv", // Fully TI-active (SMC-B + KIM operational)
+  "suspended", // Temporarily suspended
 ]);
 
 // TI-Status pro Einrichtung (Mandant) — tracks SMC-B + KIM readiness
@@ -25,9 +18,7 @@ export const tiEinrichtungen = pgTable("ti_einrichtungen", {
     .references(() => tenants.id, { onDelete: "cascade" }),
 
   // SMC-B details
-  onboardingStatus: tiOnboardingStatusEnum("onboarding_status")
-    .notNull()
-    .default("not_started"),
+  onboardingStatus: tiOnboardingStatusEnum("onboarding_status").notNull().default("not_started"),
   smcbInhaber: varchar("smcb_inhaber", { length: 255 }),
   smcbIkNummer: varchar("smcb_ik_nummer", { length: 9 }),
   smcbAusstellerAnbieter: varchar("smcb_aussteller_anbieter", { length: 50 }),

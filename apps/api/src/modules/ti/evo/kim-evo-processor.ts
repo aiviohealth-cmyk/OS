@@ -4,26 +4,14 @@
 
 import { createTenantDb, type TenantId } from "@aivio/db";
 import { eq, and, isNull } from "@aivio/db";
-import {
-  tiKimNachrichten,
-  evoVerordnungen,
-  patients,
-  type TiKimNachricht,
-} from "@aivio/db";
+import { tiKimNachrichten, evoVerordnungen, patients, type TiKimNachricht } from "@aivio/db";
 import { parseFhirAttachment } from "./fhir-parser.js";
 
-const EVO_MIME_TYPES = new Set([
-  "application/fhir+json",
-  "application/json",
-]);
+const EVO_MIME_TYPES = new Set(["application/fhir+json", "application/json"]);
 
 // XML MIME types are structurally detectable as eVO but cannot be parsed yet.
 // Any message carrying only XML FHIR attachments gets a structured warning log.
-const XML_MIME_TYPES = new Set([
-  "application/fhir+xml",
-  "text/xml",
-  "application/xml",
-]);
+const XML_MIME_TYPES = new Set(["application/fhir+xml", "text/xml", "application/xml"]);
 
 const EVO_SUBJECT_PATTERNS = [
   /eVO/i,
@@ -63,10 +51,7 @@ async function findPatientIdByKvnr(
     .select({ id: patients.id })
     .from(patients)
     .where(
-      and(
-        eq(patients.tenantId, tenantId),
-        eq(patients.versichertenNummer, versichertenNummer)
-      )
+      and(eq(patients.tenantId, tenantId), eq(patients.versichertenNummer, versichertenNummer))
     )
     .limit(1);
   return rows[0]?.id ?? null;
@@ -148,9 +133,7 @@ export async function processKimNachrichtForEvo(
       continue;
     }
 
-    const payload = anhang.s3Key
-      ? attachmentPayloads.get(anhang.s3Key)
-      : undefined;
+    const payload = anhang.s3Key ? attachmentPayloads.get(anhang.s3Key) : undefined;
     if (!payload) continue;
 
     const parsed = parseFhirAttachment(payload, mimeType || "application/json");
@@ -196,10 +179,7 @@ export async function processKimNachrichtForEvo(
 
   // Fallback: inline FHIR in message body
   if (nachricht.nachrichtBody.trimStart().startsWith("{")) {
-    const parsed = parseFhirAttachment(
-      nachricht.nachrichtBody,
-      "application/json"
-    );
+    const parsed = parseFhirAttachment(nachricht.nachrichtBody, "application/json");
     if (parsed) {
       let patientId: string | null = null;
       if (parsed.versichertenNummer) {
@@ -267,12 +247,7 @@ export async function processInboundKimMessagesForEvo(
 
   const results: EvoProcessResult[] = [];
   for (const nachricht of unread) {
-    const result = await processKimNachrichtForEvo(
-      tenantId,
-      nachricht,
-      attachmentPayloads,
-      db
-    );
+    const result = await processKimNachrichtForEvo(tenantId, nachricht, attachmentPayloads, db);
     results.push(result);
   }
   return results;

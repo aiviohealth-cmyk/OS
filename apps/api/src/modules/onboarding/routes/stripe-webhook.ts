@@ -27,7 +27,8 @@ export async function registerStripeWebhookRoute(fastify: any) {
       {
         config: { rateLimit: { max: 300, timeWindow: "1 minute" } },
         schema: {
-          description: "Stripe webhook receiver. Handles setup_intent.succeeded / setup_intent.setup_failed.",
+          description:
+            "Stripe webhook receiver. Handles setup_intent.succeeded / setup_intent.setup_failed.",
           tags: ["Webhooks"],
         },
       },
@@ -129,17 +130,20 @@ async function handleSetupIntentSucceeded(
   }
 
   if (mandate.status !== "pending") {
-    log.info({ setupIntentId, status: mandate.status }, "setup_intent.succeeded: mandate already processed");
+    log.info(
+      { setupIntentId, status: mandate.status },
+      "setup_intent.succeeded: mandate already processed"
+    );
     return;
   }
 
   // Mark mandate confirmed
   const pm = setupIntent.payment_method;
-  const paymentMethodId = typeof pm === "string" ? pm : pm?.id ?? null;
+  const paymentMethodId = typeof pm === "string" ? pm : (pm?.id ?? null);
   const mandateId =
     typeof setupIntent.mandate === "string"
       ? setupIntent.mandate
-      : (setupIntent.mandate as Stripe.Mandate | null)?.id ?? null;
+      : ((setupIntent.mandate as Stripe.Mandate | null)?.id ?? null);
 
   await db
     .update(sepaMandates)

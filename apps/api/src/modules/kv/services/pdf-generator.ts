@@ -72,10 +72,7 @@ export class PdfGeneratorService {
     return this.pdfToBuffer(docDef);
   }
 
-  async generatePflegevertragPdf(
-    contract: any,
-    annexesContent?: Content[]
-  ): Promise<Buffer> {
+  async generatePflegevertragPdf(contract: any, annexesContent?: Content[]): Promise<Buffer> {
     const contractContent: Content[] = [
       { text: "Pflegevertrag", style: "header" },
       { text: "gemäß § 120 SGB XI", alignment: "center", margin: [0, 0, 0, 10] },

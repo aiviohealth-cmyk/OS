@@ -1,10 +1,5 @@
 import type { FastifyInstance, FastifyRequest, FastifyReply } from "fastify";
-import {
-  createReleasableTenantDb,
-  sessions,
-  eq,
-  and,
-} from "@aivio/db";
+import { createReleasableTenantDb, sessions, eq, and } from "@aivio/db";
 import type { TenantId } from "@aivio/db";
 import { AbrechnungPrecheckRequestSchema } from "../schemas/index.js";
 import { AbrechnungPrecheckService } from "../services/precheck.service.js";
@@ -87,10 +82,7 @@ export async function registerZusatzleistungenRoutes(fastify: FastifyInstance) {
         }
 
         const chunks = await db.query.sessionTranscriptionChunks.findMany({
-          where: and(
-            eq(sessions.id, sessionId),
-            eq(sessions.tenantId, tenantId)
-          ),
+          where: and(eq(sessions.id, sessionId), eq(sessions.tenantId, tenantId)),
         });
 
         const transcriptText = chunks.map((c) => c.rawText ?? "").join(" ");
@@ -104,8 +96,7 @@ export async function registerZusatzleistungenRoutes(fastify: FastifyInstance) {
         const sessionDurationMinutes =
           session.stoppedAt && session.createdAt
             ? Math.round(
-                (new Date(session.stoppedAt).getTime() -
-                  new Date(session.createdAt).getTime()) /
+                (new Date(session.stoppedAt).getTime() - new Date(session.createdAt).getTime()) /
                   60000
               )
             : undefined;

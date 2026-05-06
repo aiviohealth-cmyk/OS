@@ -1,2 +1,2 @@
-export { AuthService } from './auth.js';
-export { OtpService } from './otp.js
+export { AuthService } from "./auth.js";
+export { OtpService } from "./otp.js";

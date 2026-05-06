@@ -1,6 +1,15 @@
 import { randomUUID } from "node:crypto";
 import { scryptSync, randomBytes } from "node:crypto";
-import { db, createReleasableTenantDb, tenants, users, onboardingSessions, sepaMandates, eq, asTenantId } from "@aivio/db";
+import {
+  db,
+  createReleasableTenantDb,
+  tenants,
+  users,
+  onboardingSessions,
+  sepaMandates,
+  eq,
+  asTenantId,
+} from "@aivio/db";
 import { sendProductionReadyEmail } from "../../../lib/mailer.js";
 import { cancelSepaMandate } from "./sepa.service.js";
 
@@ -78,14 +87,17 @@ export async function provisionProductionTenant(
 
     // Create admin user under the new production tenant
     const { db: tdb } = createReleasableTenantDb(asTenantId(tenantId));
-    const userRows = await tdb.insert(users).values({
-      tenantId,
-      email: session.email,
-      passwordHash: hashPassword(adminPassword),
-      firstName: session.name,
-      lastName: "",
-      role: "admin",
-    } as any).returning({ id: users.id });
+    const userRows = await tdb
+      .insert(users)
+      .values({
+        tenantId,
+        email: session.email,
+        passwordHash: hashPassword(adminPassword),
+        firstName: session.name,
+        lastName: "",
+        role: "admin",
+      } as any)
+      .returning({ id: users.id });
 
     userId = userRows[0]!.id;
 
@@ -123,4 +135,3 @@ export async function provisionProductionTenant(
 
   return { tenantId, userId, adminEmail: session.email, adminPassword };
 }
-

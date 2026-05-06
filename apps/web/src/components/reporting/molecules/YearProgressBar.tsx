@@ -26,6 +26,7 @@ export function YearProgressBar({ istEur, planEur }: Props) {
         <span className="text-sm font-bold text-slate-900 dark:text-slate-50">{pct} %</span>
       </div>
       <div className="w-full h-3 bg-slate-100 dark:bg-slate-700 rounded-full overflow-hidden">
+        {/* biome-ignore lint/a11y/useFocusableInteractive: progressbar is a non-interactive ARIA role */}
         <div
           className={`h-full rounded-full transition-all duration-500 ${barColor}`}
           style={{ width: `${pct}%` }}

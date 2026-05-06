@@ -148,9 +148,7 @@ export const CompareView: React.FC<CompareViewProps> = ({
     }
   }, [isOpen, load]);
 
-  const totalChanges = data
-    ? data.summary.added + data.summary.removed + data.summary.moved
-    : null;
+  const totalChanges = data ? data.summary.added + data.summary.removed + data.summary.moved : null;
 
   return (
     <dialog
@@ -327,7 +325,10 @@ export const CompareView: React.FC<CompareViewProps> = ({
       {data && (
         <div className="flex shrink-0 flex-wrap gap-4 rounded-b-xl border-t border-slate-200 bg-white px-4 py-2.5 text-xs text-slate-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-400">
           <span className="flex items-center gap-1.5">
-            <span aria-hidden="true" className="inline-block h-2.5 w-2.5 rounded-full bg-emerald-500" />
+            <span
+              aria-hidden="true"
+              className="inline-block h-2.5 w-2.5 rounded-full bg-emerald-500"
+            />
             Neu im Entwurf
           </span>
           <span className="flex items-center gap-1.5">
@@ -335,7 +336,10 @@ export const CompareView: React.FC<CompareViewProps> = ({
             Aus Freigabe entfernt
           </span>
           <span className="flex items-center gap-1.5">
-            <span aria-hidden="true" className="inline-block h-2.5 w-2.5 rounded-full bg-amber-500" />
+            <span
+              aria-hidden="true"
+              className="inline-block h-2.5 w-2.5 rounded-full bg-amber-500"
+            />
             Tour verschoben
           </span>
         </div>

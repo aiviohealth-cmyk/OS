@@ -111,9 +111,10 @@ export async function kostenvoranschlaegeRoutes(fastify: FastifyInstance) {
                   : pos.frequenzTyp === "nach_bedarf"
                     ? "as_needed"
                     : "weekly",
-              unitsPerPeriod: pos.frequenzTyp === "nach_bedarf"
-                ? pos.frequenzWert
-                : (frequenzToUnitsPerPeriod[pos.frequenzTyp] ?? 1),
+              unitsPerPeriod:
+                pos.frequenzTyp === "nach_bedarf"
+                  ? pos.frequenzWert
+                  : (frequenzToUnitsPerPeriod[pos.frequenzTyp] ?? 1),
               position: pos.position ?? i,
             })),
           },

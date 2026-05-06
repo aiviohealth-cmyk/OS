@@ -20,11 +20,7 @@ import { ComplianceValidator } from "./compliance.js";
 import { ZusatzleistungsDetectionService } from "../../zusatzleistungen/services/detection.service.js";
 import { loadPlannedLkNumbers } from "../../zusatzleistungen/services/lk-helper.js";
 import type { ZusatzleistungDetection } from "../../zusatzleistungen/schemas/index.js";
-import type {
-  VoiceIngestRequest,
-  StructuredDocument,
-  ComplianceError,
-} from "../schemas/index.js";
+import type { VoiceIngestRequest, StructuredDocument, ComplianceError } from "../schemas/index.js";
 
 const eventsService = new EventsService();
 const detectionService = new ZusatzleistungsDetectionService();
@@ -126,11 +122,9 @@ export class IngestProcessor {
       } as any);
 
       // Async: fire activation event on first confirmed voice doc
-      this.maybeFireActivationEvent(
-        req.context.caregiverId,
-        tenantId,
-        req.transcript
-      ).catch(() => {});
+      this.maybeFireActivationEvent(req.context.caregiverId, tenantId, req.transcript).catch(
+        () => {}
+      );
 
       return {
         transcript: req.transcript,

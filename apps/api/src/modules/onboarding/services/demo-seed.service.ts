@@ -76,7 +76,12 @@ export async function seedDemoTenant(input: SeedInput): Promise<void> {
         name: "AOK Rheinland/Hamburg",
         ikNummer: "104212505",
         type: "pflegekasse",
-        address: { street: "Kaiserstr.", houseNumber: "1", postalCode: "40213", city: "Düsseldorf" },
+        address: {
+          street: "Kaiserstr.",
+          houseNumber: "1",
+          postalCode: "40213",
+          city: "Düsseldorf",
+        },
         contact: { phone: "0211 1234560", email: "demo@aok-rh.de" },
         active: true,
       } as any)
@@ -155,11 +160,56 @@ export async function seedDemoTenant(input: SeedInput): Promise<void> {
 
   // 5 anonymous DSGVO-compliant sample patients
   const demoPatients = [
-    { firstName: "Erika", lastName: "Mustermann", dateOfBirth: "1942-03-15", pflegeGrad: "pg3" as const, street: "Musterstr.", houseNumber: "1", postalCode: "40213", city: "Düsseldorf" },
-    { firstName: "Hans", lastName: "Muster", dateOfBirth: "1938-07-22", pflegeGrad: "pg4" as const, street: "Hauptstr.", houseNumber: "12", postalCode: "40215", city: "Düsseldorf" },
-    { firstName: "Ingrid", lastName: "Beispiel", dateOfBirth: "1945-11-08", pflegeGrad: "pg2" as const, street: "Parkweg", houseNumber: "5a", postalCode: "40217", city: "Düsseldorf" },
-    { firstName: "Walter", lastName: "Probe", dateOfBirth: "1935-01-30", pflegeGrad: "pg5" as const, street: "Lindenallee", houseNumber: "23", postalCode: "40219", city: "Düsseldorf" },
-    { firstName: "Hildegard", lastName: "Demo", dateOfBirth: "1950-06-19", pflegeGrad: "pg2" as const, street: "Gartenstr.", houseNumber: "8", postalCode: "40221", city: "Düsseldorf" },
+    {
+      firstName: "Erika",
+      lastName: "Mustermann",
+      dateOfBirth: "1942-03-15",
+      pflegeGrad: "pg3" as const,
+      street: "Musterstr.",
+      houseNumber: "1",
+      postalCode: "40213",
+      city: "Düsseldorf",
+    },
+    {
+      firstName: "Hans",
+      lastName: "Muster",
+      dateOfBirth: "1938-07-22",
+      pflegeGrad: "pg4" as const,
+      street: "Hauptstr.",
+      houseNumber: "12",
+      postalCode: "40215",
+      city: "Düsseldorf",
+    },
+    {
+      firstName: "Ingrid",
+      lastName: "Beispiel",
+      dateOfBirth: "1945-11-08",
+      pflegeGrad: "pg2" as const,
+      street: "Parkweg",
+      houseNumber: "5a",
+      postalCode: "40217",
+      city: "Düsseldorf",
+    },
+    {
+      firstName: "Walter",
+      lastName: "Probe",
+      dateOfBirth: "1935-01-30",
+      pflegeGrad: "pg5" as const,
+      street: "Lindenallee",
+      houseNumber: "23",
+      postalCode: "40219",
+      city: "Düsseldorf",
+    },
+    {
+      firstName: "Hildegard",
+      lastName: "Demo",
+      dateOfBirth: "1950-06-19",
+      pflegeGrad: "pg2" as const,
+      street: "Gartenstr.",
+      houseNumber: "8",
+      postalCode: "40221",
+      city: "Düsseldorf",
+    },
   ];
 
   const patientIds: string[] = [];
@@ -210,11 +260,7 @@ export async function seedDemoTenant(input: SeedInput): Promise<void> {
       .select({ id: tours.id })
       .from(tours)
       .where(
-        and(
-          eq(tours.tenantId, tenantId),
-          eq(tours.staffId, staffIds[0]),
-          eq(tours.date, today)
-        )
+        and(eq(tours.tenantId, tenantId), eq(tours.staffId, staffIds[0]), eq(tours.date, today))
       )
       .limit(1);
 

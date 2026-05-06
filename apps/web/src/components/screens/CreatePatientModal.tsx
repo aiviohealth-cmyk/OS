@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useState, useCallback } from "react";
+import type React from "react";
+import { useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "../atoms/Button";
 import { Input } from "../atoms/Input";
@@ -160,7 +161,10 @@ function ManualForm({ onSuccess }: ManualFormProps) {
       />
 
       <div>
-        <label htmlFor="create-pflegeGrad" className="block text-body font-medium text-slate-900 dark:text-slate-50 mb-2">
+        <label
+          htmlFor="create-pflegeGrad"
+          className="block text-body font-medium text-slate-900 dark:text-slate-50 mb-2"
+        >
           Pflegegrad
         </label>
         <select
@@ -170,13 +174,18 @@ function ManualForm({ onSuccess }: ManualFormProps) {
           className="w-full px-3 py-2 text-body rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-50 focus:outline-none focus:ring-2 focus:ring-primary-500"
         >
           {PFLEGEGRAD_OPTIONS.map((opt) => (
-            <option key={opt.value} value={opt.value}>{opt.label}</option>
+            <option key={opt.value} value={opt.value}>
+              {opt.label}
+            </option>
           ))}
         </select>
       </div>
 
       <div>
-        <label htmlFor="create-kostentraegerTyp" className="block text-body font-medium text-slate-900 dark:text-slate-50 mb-2">
+        <label
+          htmlFor="create-kostentraegerTyp"
+          className="block text-body font-medium text-slate-900 dark:text-slate-50 mb-2"
+        >
           Kostenträger-Typ *
         </label>
         <select
@@ -186,13 +195,18 @@ function ManualForm({ onSuccess }: ManualFormProps) {
           className="w-full px-3 py-2 text-body rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-50 focus:outline-none focus:ring-2 focus:ring-primary-500"
         >
           {KOSTENTRAEGER_TYP_OPTIONS.map((opt) => (
-            <option key={opt.value} value={opt.value}>{opt.label}</option>
+            <option key={opt.value} value={opt.value}>
+              {opt.label}
+            </option>
           ))}
         </select>
       </div>
 
       <div>
-        <label htmlFor="create-kostentraeger" className="block text-body font-medium text-slate-900 dark:text-slate-50 mb-2">
+        <label
+          htmlFor="create-kostentraeger"
+          className="block text-body font-medium text-slate-900 dark:text-slate-50 mb-2"
+        >
           Kostenträger
         </label>
         <select
@@ -203,7 +217,9 @@ function ManualForm({ onSuccess }: ManualFormProps) {
         >
           <option value="">— Bitte wählen —</option>
           {kostentraeger.map((k) => (
-            <option key={k.id} value={k.id}>{k.name}</option>
+            <option key={k.id} value={k.id}>
+              {k.name}
+            </option>
           ))}
         </select>
       </div>
@@ -308,11 +324,13 @@ function QrScannerTab({ onClose }: { onClose: () => void }) {
               QR-Code erkannt
             </p>
             <p className="text-caption text-slate-600 dark:text-slate-400 mt-1 break-all">
-              {scanned.slice(0, 80)}{scanned.length > 80 ? "…" : ""}
+              {scanned.slice(0, 80)}
+              {scanned.length > 80 ? "…" : ""}
             </p>
           </div>
           <p className="text-caption text-slate-500 dark:text-slate-400">
-            Vollständige Verordnungsverarbeitung wird in Phase 2 implementiert. Bitte Klient manuell anlegen.
+            Vollständige Verordnungsverarbeitung wird in Phase 2 implementiert. Bitte Klient manuell
+            anlegen.
           </p>
           <Button size="sm" variant="secondary" onClick={() => setScanned(null)}>
             Erneut scannen
@@ -333,7 +351,9 @@ function NfcTab() {
           Klientendaten per NFC-Chip übernehmen
         </p>
       </div>
-      <Badge variant="warning" size="md">Phase 2</Badge>
+      <Badge variant="warning" size="md">
+        Phase 2
+      </Badge>
       <p className="text-caption text-slate-500 dark:text-slate-400">
         Diese Funktion wird in einer späteren Version verfügbar sein.
       </p>

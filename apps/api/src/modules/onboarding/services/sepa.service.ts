@@ -93,7 +93,7 @@ export async function confirmSepaMandate(setupIntentId: string): Promise<Mandate
   const mandateId =
     typeof setupIntent.mandate === "string"
       ? setupIntent.mandate
-      : (setupIntent.mandate as Stripe.Mandate | null)?.id ?? null;
+      : ((setupIntent.mandate as Stripe.Mandate | null)?.id ?? null);
   const paymentMethodId = pm?.id ?? null;
 
   await db

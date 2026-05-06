@@ -125,9 +125,7 @@ describe("KIM-eVO Processor", () => {
         empfaengerKim: "pflegedienst@kim.test.de",
         betreff: "eVO Hilfsmittelverordnung",
         nachrichtBody: "",
-        anhaenge: [
-          { dateiname: "verordnung.json", mimeType: "application/fhir+json", s3Key },
-        ],
+        anhaenge: [{ dateiname: "verordnung.json", mimeType: "application/fhir+json", s3Key }],
         sendeVersucheAnzahl: 0,
       } as any)
       .returning({ id: tiKimNachrichten.id });
@@ -210,7 +208,11 @@ describe("KIM-eVO Processor", () => {
           betreff: "eVO Hilfsmittelverordnung",
           nachrichtBody: "",
           anhaenge: [
-            { dateiname: "verordnung.xml", mimeType: "application/fhir+xml", s3Key: "test/evo-bundle.xml" },
+            {
+              dateiname: "verordnung.xml",
+              mimeType: "application/fhir+xml",
+              s3Key: "test/evo-bundle.xml",
+            },
           ],
           sendeVersucheAnzahl: 0,
         } as any)
@@ -251,9 +253,7 @@ describe("KIM-eVO Processor", () => {
             ...SAMPLE_FHIR_BUNDLE,
             id: "inline-bundle",
             meta: {
-              profile: [
-                "https://fhir.kbv.de/StructureDefinition/KBV_PR_MIO_Heilmittel|1.0",
-              ],
+              profile: ["https://fhir.kbv.de/StructureDefinition/KBV_PR_MIO_Heilmittel|1.0"],
             },
           }),
           anhaenge: null,
@@ -319,7 +319,13 @@ describe("KIM-eVO Processor", () => {
       const all = await svc.list(tenantDb, { status: "eingegangen" });
       const evo = all.data[0]!;
 
-      const updated = await svc.updateStatus(tenantDb, evo.id, "bearbeitet", "user-test-id", "Geprüft");
+      const updated = await svc.updateStatus(
+        tenantDb,
+        evo.id,
+        "bearbeitet",
+        "user-test-id",
+        "Geprüft"
+      );
       expect(updated).not.toBeNull();
       expect(updated!.status).toBe("bearbeitet");
       expect(updated!.bearbeitetVon).toBe("user-test-id");

@@ -50,7 +50,9 @@ export async function sollIstRoutes(fastify: FastifyInstance) {
         db
           .select()
           .from(staff)
-          .where(and(eq(staff.tenantId, tenantId), eq(staff.status, "active"), isNull(staff.deletedAt))),
+          .where(
+            and(eq(staff.tenantId, tenantId), eq(staff.status, "active"), isNull(staff.deletedAt))
+          ),
         db
           .select()
           .from(shifts)

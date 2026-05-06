@@ -61,7 +61,10 @@ describe("searchPlaces", () => {
     let capturedUrl = "";
     global.fetch = vi.fn().mockImplementationOnce((url: string) => {
       capturedUrl = url;
-      return Promise.resolve({ ok: true, json: async () => ({ status: "ZERO_RESULTS", predictions: [] }) });
+      return Promise.resolve({
+        ok: true,
+        json: async () => ({ status: "ZERO_RESULTS", predictions: [] }),
+      });
     });
 
     await searchPlaces("test");
@@ -114,7 +117,7 @@ describe("getPlaceDetails", () => {
   });
 
   it("throws when API key is missing", async () => {
-    delete process.env["GOOGLE_PLACES_API_KEY"];
+    process.env["GOOGLE_PLACES_API_KEY"] = "";
     await expect(getPlaceDetails("ChIJabc")).rejects.toThrow("GOOGLE_PLACES_API_KEY");
   });
 });
