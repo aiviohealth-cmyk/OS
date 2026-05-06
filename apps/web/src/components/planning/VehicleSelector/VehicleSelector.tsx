@@ -88,8 +88,8 @@ export function VehicleSelector({ tourId, initialVehicleId, onChange }: VehicleS
           </button>
           {vehicles?.map((vehicle) => (
             <button
-              key={vehicle.id}
               type="button"
+              key={vehicle.id}
               onClick={() => handleSelect(vehicle.id)}
               className={`w-full text-left px-3 py-2 text-sm ${selectedVehicleId === vehicle.id ? "bg-slate-100 dark:bg-slate-700" : "hover:bg-slate-50 dark:hover:bg-slate-700"}`}
             >

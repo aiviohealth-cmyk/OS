@@ -253,6 +253,13 @@
       "when": 1746716400000,
       "tag": "0039_invite_token_column",
       "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "7",
+      "when": 1746720000000,
+      "tag": "0040_composite_login",
+      "breakpoints": true
     }
   ]
 }

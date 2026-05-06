@@ -1,30 +1,52 @@
 import { scryptSync, randomBytes, timingSafeEqual } from "node:crypto";
-import { users, refreshTokens } from "@aivio/db";
+import { users, refreshTokens, tenants } from "@aivio/db";
 import { eq, and } from "@aivio/db";
+
+type LoginInput = { email: string; password: string } | { compositeId: string; password: string };
 
 export class AuthService {
   constructor(private db: any) {}
 
-  async login(email: string, password: string, tenantId: string) {
-    const user = await this.db
-      .select()
-      .from(users)
-      .where(and(eq(users.email, email), eq(users.tenantId, tenantId)))
-      .limit(1);
+  async login(input: LoginInput) {
+    let foundUser: typeof users.$inferSelect | undefined;
 
-    if (!user.length) {
+    if ("compositeId" in input) {
+      const [tenantPart, employeePart] = input.compositeId.split(":");
+      const tenantNumber = Number(tenantPart);
+      const employeeNumber = Number(employeePart);
+
+      const [tenant] = await this.db
+        .select({ id: tenants.id })
+        .from(tenants)
+        .where(eq(tenants.tenantNumber, tenantNumber))
+        .limit(1);
+
+      if (!tenant) throw new Error("Invalid credentials");
+
+      const [user] = await this.db
+        .select()
+        .from(users)
+        .where(and(eq(users.tenantId, tenant.id), eq(users.employeeNumber, employeeNumber)))
+        .limit(1);
+
+      foundUser = user;
+    } else {
+      const [user] = await this.db
+        .select()
+        .from(users)
+        .where(eq(users.email, input.email))
+        .limit(1);
+
+      foundUser = user;
+    }
+
+    if (!foundUser) throw new Error("Invalid credentials");
+
+    if (!this.verifyPassword(input.password, foundUser.passwordHash)) {
       throw new Error("Invalid credentials");
     }
 
-    const [foundUser] = user;
-
-    if (!this.verifyPassword(password, foundUser.passwordHash)) {
-      throw new Error("Invalid credentials");
-    }
-
-    if (!foundUser.active) {
-      throw new Error("User account is inactive");
-    }
+    if (!foundUser.active) throw new Error("User account is inactive");
 
     const refreshToken = await this.createRefreshToken(foundUser.id);
 
@@ -48,9 +70,7 @@ export class AuthService {
       .where(eq(refreshTokens.token, refreshTokenValue))
       .limit(1);
 
-    if (!tokenRecord) {
-      throw new Error("Invalid refresh token");
-    }
+    if (!tokenRecord) throw new Error("Invalid refresh token");
 
     if (new Date() > tokenRecord.expiresAt) {
       await this.db.delete(refreshTokens).where(eq(refreshTokens.id, tokenRecord.id));
@@ -63,9 +83,7 @@ export class AuthService {
       .where(eq(users.id, tokenRecord.userId))
       .limit(1);
 
-    if (!user || !user.active) {
-      throw new Error("User not found or inactive");
-    }
+    if (!user || !user.active) throw new Error("User not found or inactive");
 
     const newRefreshToken = await this.createRefreshToken(user.id);
 
@@ -93,9 +111,7 @@ export class AuthService {
       .where(and(eq(users.email, email), eq(users.active, false)))
       .limit(1);
 
-    if (!user || !user.inviteToken) {
-      throw new Error("Invalid invite or already accepted");
-    }
+    if (!user || !user.inviteToken) throw new Error("Invalid invite or already accepted");
 
     if (user.inviteTokenExpiresAt && user.inviteTokenExpiresAt < new Date()) {
       throw new Error("Invite token expired");
@@ -105,9 +121,7 @@ export class AuthService {
     const provided = Buffer.from(inviteToken, "utf8");
     const lengthMatch = stored.length === provided.length;
     const tokenMatch = lengthMatch && timingSafeEqual(stored, provided);
-    if (!tokenMatch) {
-      throw new Error("Invalid invite token");
-    }
+    if (!tokenMatch) throw new Error("Invalid invite token");
 
     const newHash = this.hashPassword(newPassword);
 
@@ -158,13 +172,9 @@ export class AuthService {
 
   private async createRefreshToken(userId: string) {
     const token = randomBytes(32).toString("hex");
-    const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000); // 7 days
+    const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
 
-    await this.db.insert(refreshTokens).values({
-      userId,
-      token,
-      expiresAt,
-    });
+    await this.db.insert(refreshTokens).values({ userId, token, expiresAt });
 
     return token;
   }

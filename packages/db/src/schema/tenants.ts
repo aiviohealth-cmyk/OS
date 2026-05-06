@@ -1,4 +1,4 @@
-import { pgTable, text, timestamp, boolean, varchar, pgEnum } from "drizzle-orm/pg-core";
+import { pgTable, text, timestamp, boolean, varchar, pgEnum, serial } from "drizzle-orm/pg-core";
 
 export const tenantTypeEnum = pgEnum("tenant_type", ["pending", "demo", "trial", "production"]);
 
@@ -7,6 +7,7 @@ export const tenants = pgTable("tenants", {
   id: text("id").primaryKey().default("gen_random_uuid()"),
   name: varchar("name", { length: 255 }).notNull(),
   slug: varchar("slug", { length: 100 }).notNull().unique(),
+  tenantNumber: serial("tenant_number").notNull().unique(),
   bundesland: varchar("bundesland", { length: 50 }).notNull(), // NRW, HE, BY, etc.
   ikNummer: varchar("ik_nummer", { length: 20 }), // Institutionskennzeichen (SGB XI)
   active: boolean("active").notNull().default(true),
