@@ -145,6 +145,17 @@ jobs:
             }
             kubectl rollout status deployment/aivio-web -n aivio-staging --timeout=5m
 
+            # Ensure invite_token columns exist (Drizzle may have recorded 0039 without applying it)
+            kubectl exec -n aivio-staging deployment/aivio-api -- \
+              node --input-type=module <<'JS'
+                import postgres from 'postgres';
+                const sql = postgres(process.env.DATABASE_URL);
+                await sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS invite_token text`;
+                await sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS invite_token_expires_at timestamptz`;
+                console.log('invite_token columns ensured.');
+                await sql.end();
+JS
+
             # Run DB migrations (stderr captured to stdout so failures are visible)
             kubectl exec -n aivio-staging deployment/aivio-api -- \
               node packages/db/dist/migrate.js 2>&1
