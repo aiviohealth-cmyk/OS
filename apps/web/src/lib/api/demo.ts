@@ -18,7 +18,6 @@ export interface DemoExitResponse {
 }
 
 class DemoClient {
-
   async exitDemo(data: DemoExitRequest): Promise<DemoExitResponse> {
     return apiClient.post<DemoExitResponse>("/api/demo/exit", data);
   }

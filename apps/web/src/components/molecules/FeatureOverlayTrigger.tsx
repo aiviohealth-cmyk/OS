@@ -16,7 +16,13 @@ interface FeatureOverlayTriggerProps {
  * Drop this component anywhere in a page to auto-show a feature overlay
  * the first time a demo-mode user lands there.
  */
-export function FeatureOverlayTrigger({ id, title, body, ctaLabel, ctaHref }: FeatureOverlayTriggerProps) {
+export function FeatureOverlayTrigger({
+  id,
+  title,
+  body,
+  ctaLabel,
+  ctaHref,
+}: FeatureOverlayTriggerProps) {
   const isDemo = useDemoMode();
   const { show } = useFeatureOverlay();
 

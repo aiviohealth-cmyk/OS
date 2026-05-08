@@ -80,6 +80,7 @@ function FeatureOverlayDialog({
   onDismiss: () => void;
 }) {
   return (
+    // biome-ignore lint/a11y/useSemanticElements: div preserves scroll-lock + backdrop; <dialog> lacks backdrop-blur support
     <div
       role="dialog"
       aria-modal="true"
@@ -87,10 +88,12 @@ function FeatureOverlayDialog({
       aria-describedby="fov-body"
       className="fixed inset-0 z-[9998] flex items-end sm:items-center justify-center p-4 bg-black/40 backdrop-blur-sm"
       onClick={onDismiss}
+      onKeyDown={(e) => e.key === "Escape" && onDismiss()}
     >
       <div
         className="w-full max-w-sm bg-white rounded-2xl shadow-2xl p-6 relative"
         onClick={(e) => e.stopPropagation()}
+        onKeyDown={(e) => e.stopPropagation()}
       >
         <button
           type="button"
