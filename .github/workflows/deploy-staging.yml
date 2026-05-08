@@ -131,15 +131,16 @@ jobs:
             kubectl rollout status deployment/aivio-api -n aivio-staging --timeout=5m || {
               echo "=== API rollout timeout — pod state ==="
               kubectl get pods -n aivio-staging -o wide || true
-              kubectl describe pods -n aivio-staging -l app=aivio-api | tail -60 || true
-              kubectl logs -n aivio-staging -l app=aivio-api --tail=50 --prefix || true
-              echo "=== Force-deleting stuck terminating pods ==="
-              kubectl get pods -n aivio-staging -l app=aivio-api \
-                --field-selector=status.phase=Running -o name | head -5 || true
-              kubectl get pods -n aivio-staging -l app=aivio-api -o json | \
-                grep -l '"deletionTimestamp"' 2>/dev/null || true
-              kubectl delete pods -n aivio-staging -l app=aivio-api \
-                --field-selector='status.phase!=Running' --force --grace-period=0 2>/dev/null || true
+              kubectl logs -n aivio-staging -l app=aivio-api --tail=30 --prefix || true
+              echo "=== Force-deleting pods stuck in Terminating state ==="
+              for POD in $(kubectl get pods -n aivio-staging -l app=aivio-api -o name); do
+                DELETION=$(kubectl get "$POD" -n aivio-staging \
+                  -o jsonpath='{.metadata.deletionTimestamp}' 2>/dev/null || true)
+                if [ -n "$DELETION" ]; then
+                  echo "  deleting stuck pod $POD (deletionTimestamp: $DELETION)"
+                  kubectl delete "$POD" -n aivio-staging --force --grace-period=0 || true
+                fi
+              done
               kubectl rollout status deployment/aivio-api -n aivio-staging --timeout=3m
             }
             kubectl rollout status deployment/aivio-web -n aivio-staging --timeout=5m
