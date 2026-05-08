@@ -288,6 +288,13 @@
       "when": 1746796400000,
       "tag": "0044_users_screenshot_opt_in",
       "breakpoints": true
+    },
+    {
+      "idx": 41,
+      "version": "7",
+      "when": 1746882800000,
+      "tag": "0045_invite_token_column",
+      "breakpoints": true
     }
   ]
 }
