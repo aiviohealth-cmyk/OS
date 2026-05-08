@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { DocumentationEditor } from "@/components/screens/DocumentationEditor";
 import { Breadcrumb } from "@/components/molecules/Breadcrumb";
-import { FeatureOverlayTrigger } from "@/components/molecules/FeatureOverlayTrigger
 import { FeatureOverlayTrigger } from "@/components/molecules/FeatureOverlayTrigger";
 
 export const metadata: Metadata = {
