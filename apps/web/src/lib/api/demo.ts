@@ -18,12 +18,15 @@ export interface DemoExitResponse {
 }
 
 class DemoClient {
+
   async exitDemo(data: DemoExitRequest): Promise<DemoExitResponse> {
     return apiClient.post<DemoExitResponse>("/api/demo/exit", data);
   }
 
   async validateIban(iban: string): Promise<{ valid: boolean; bankName?: string }> {
-    return apiClient.post<{ valid: boolean; bankName?: string }>("/api/demo/validate-iban", { iban });
+    return apiClient.post<{ valid: boolean; bankName?: string }>("/api/demo/validate-iban", {
+      iban,
+    });
   }
 }
 
