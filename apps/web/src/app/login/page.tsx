@@ -47,7 +47,7 @@ function LoginForm() {
 
       localStorage.setItem("auth-token", accessToken);
       localStorage.setItem("refresh-token", refreshToken);
-      setStoredUser(user);
+      setStoredUser({ ...user, isDemoTenant: user.isDemoTenant ?? false });
       // Set cookie for middleware route protection (Edge Runtime can't read localStorage)
       document.cookie = `auth-token=${accessToken}; path=/; SameSite=Lax; max-age=900`;
 
