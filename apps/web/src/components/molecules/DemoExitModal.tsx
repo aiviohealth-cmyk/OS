@@ -97,8 +97,14 @@ function FormStep({ onNext, onCancel }: FormStepProps) {
 
       <div className="space-y-4">
         <div>
-          <label htmlFor={`${uid}-holder`} className="block text-sm font-medium text-slate-700 mb-1">
-            Kontoinhaber <span aria-hidden="true" className="text-red-500">*</span>
+          <label
+            htmlFor={`${uid}-holder`}
+            className="block text-sm font-medium text-slate-700 mb-1"
+          >
+            Kontoinhaber{" "}
+            <span aria-hidden="true" className="text-red-500">
+              *
+            </span>
           </label>
           <input
             id={`${uid}-holder`}
@@ -113,13 +119,18 @@ function FormStep({ onNext, onCancel }: FormStepProps) {
             className={inputClass(!!errors.accountHolder)}
           />
           {errors.accountHolder && (
-            <p role="alert" className="text-xs text-red-600 mt-1">{errors.accountHolder}</p>
+            <p role="alert" className="text-xs text-red-600 mt-1">
+              {errors.accountHolder}
+            </p>
           )}
         </div>
 
         <div>
           <label htmlFor={`${uid}-iban`} className="block text-sm font-medium text-slate-700 mb-1">
-            IBAN <span aria-hidden="true" className="text-red-500">*</span>
+            IBAN{" "}
+            <span aria-hidden="true" className="text-red-500">
+              *
+            </span>
           </label>
           <input
             id={`${uid}-iban`}
@@ -133,7 +144,9 @@ function FormStep({ onNext, onCancel }: FormStepProps) {
             maxLength={34}
           />
           {errors.iban && (
-            <p role="alert" className="text-xs text-red-600 mt-1">{errors.iban}</p>
+            <p role="alert" className="text-xs text-red-600 mt-1">
+              {errors.iban}
+            </p>
           )}
         </div>
       </div>
@@ -185,7 +198,9 @@ function ConfirmStep({ iban, accountHolder, onConfirm, onBack }: ConfirmStepProp
         </div>
         <div className="flex justify-between gap-2">
           <span className="text-slate-500 shrink-0">IBAN</span>
-          <span className="font-mono font-medium text-slate-900 text-right tracking-wider">{iban}</span>
+          <span className="font-mono font-medium text-slate-900 text-right tracking-wider">
+            {iban}
+          </span>
         </div>
         <div className="flex justify-between gap-2">
           <span className="text-slate-500 shrink-0">Zahlungsart</span>
@@ -199,10 +214,7 @@ function ConfirmStep({ iban, accountHolder, onConfirm, onBack }: ConfirmStepProp
         einem neuen Einrichtungsassistenten weitergeleitet.
       </div>
 
-      <label
-        htmlFor={agreementId}
-        className="flex items-start gap-3 cursor-pointer group"
-      >
+      <label htmlFor={agreementId} className="flex items-start gap-3 cursor-pointer group">
         <div className="relative mt-0.5 shrink-0">
           <input
             id={agreementId}
@@ -213,24 +225,48 @@ function ConfirmStep({ iban, accountHolder, onConfirm, onBack }: ConfirmStepProp
           />
           <div
             className={`w-5 h-5 rounded border-2 flex items-center justify-center transition-colors ${
-              agreed ? "bg-blue-600 border-blue-600" : "border-slate-300 group-hover:border-blue-400"
+              agreed
+                ? "bg-blue-600 border-blue-600"
+                : "border-slate-300 group-hover:border-blue-400"
             }`}
             aria-hidden="true"
           >
             {agreed && (
-              <svg className="w-3 h-3 text-white" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true">
-                <path d="M10 3L5 8.5 2 5.5" stroke="white" strokeWidth="1.5" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+              <svg
+                className="w-3 h-3 text-white"
+                viewBox="0 0 12 12"
+                fill="currentColor"
+                aria-hidden="true"
+              >
+                <path
+                  d="M10 3L5 8.5 2 5.5"
+                  stroke="white"
+                  strokeWidth="1.5"
+                  fill="none"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
               </svg>
             )}
           </div>
         </div>
         <span className="text-xs text-slate-600 leading-relaxed">
           Ich erteile hiermit das SEPA-Lastschriftmandat und stimme den{" "}
-          <a href="/agb" target="_blank" rel="noopener noreferrer" className="text-blue-600 underline hover:text-blue-700">
+          <a
+            href="/agb"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-blue-600 underline hover:text-blue-700"
+          >
             AGB
           </a>{" "}
           sowie der{" "}
-          <a href="/datenschutz" target="_blank" rel="noopener noreferrer" className="text-blue-600 underline hover:text-blue-700">
+          <a
+            href="/datenschutz"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-blue-600 underline hover:text-blue-700"
+          >
             Datenschutzerklärung
           </a>{" "}
           zu.
@@ -269,7 +305,14 @@ function ProvisioningStep() {
           viewBox="0 0 24 24"
           aria-hidden="true"
         >
-          <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+          <circle
+            className="opacity-25"
+            cx="12"
+            cy="12"
+            r="10"
+            stroke="currentColor"
+            strokeWidth="4"
+          />
           <path
             className="opacity-75"
             fill="currentColor"
@@ -328,21 +371,27 @@ export function DemoExitModal({ open, onClose }: DemoExitModalProps) {
   }
 
   return (
+    // biome-ignore lint/a11y/useSemanticElements: div preserves scroll-lock + backdrop; <dialog> lacks backdrop-blur support
     <div
       role="dialog"
       aria-modal="true"
       aria-labelledby="demo-exit-title"
       className="fixed inset-0 z-[9999] flex items-end sm:items-center justify-center p-4 bg-black/50 backdrop-blur-sm"
       onClick={step !== "provisioning" ? handleClose : undefined}
+      onKeyDown={step !== "provisioning" ? (e) => e.key === "Escape" && handleClose() : undefined}
     >
       <div
         className="w-full max-w-md bg-white rounded-2xl shadow-2xl p-6 relative"
         onClick={(e) => e.stopPropagation()}
+        onKeyDown={(e) => e.stopPropagation()}
       >
         {step !== "provisioning" && <CloseButton onClick={handleClose} />}
 
         {error && (
-          <div role="alert" className="mb-4 rounded-xl bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700">
+          <div
+            role="alert"
+            className="mb-4 rounded-xl bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700"
+          >
             {error}
           </div>
         )}

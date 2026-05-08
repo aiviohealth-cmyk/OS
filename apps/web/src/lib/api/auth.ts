@@ -12,6 +12,7 @@ export interface LoginResponse {
     lastName: string;
     role: string;
     tenantId: string;
+    isDemoTenant?: boolean;
   };
 }
 

@@ -1,6 +1,6 @@
 import { randomInt, randomUUID } from "node:crypto";
 import { sms, eq, and, desc } from "@aivio/db";
-import { Twilio } from "twilio";
+import Twilio from "twilio";
 
 // German premium-rate and shared-cost prefixes that must not receive OTP codes
 const BLOCKED_DE_PREFIXES = ["+49900", "+49800", "+49700", "+49180", "+49137", "+49138"];
@@ -10,13 +10,13 @@ const RESEND_THROTTLE_MS = 60_000; // 60 s
 const OTP_TTL_MS = 10 * 60_000; // 10 min
 
 export class OtpService {
-  private twilioClient: Twilio | null;
+  private twilioClient: ReturnType<typeof Twilio> | null;
 
   constructor(private db: any) {
     // Gracefully degrade in staging when credentials are not yet provisioned
     this.twilioClient =
       process.env.TWILIO_ACCOUNT_SID && process.env.TWILIO_AUTH_TOKEN
-        ? new Twilio(process.env.TWILIO_ACCOUNT_SID, process.env.TWILIO_AUTH_TOKEN)
+        ? Twilio(process.env.TWILIO_ACCOUNT_SID, process.env.TWILIO_AUTH_TOKEN)
         : null;
   }
 
