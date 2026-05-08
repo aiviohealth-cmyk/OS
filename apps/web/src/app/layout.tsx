@@ -4,6 +4,8 @@ import { SessionExpiredModal } from "@/components/molecules/SessionExpiredModal"
 import { ReactQueryProvider } from "@/components/providers/ReactQueryProvider";
 import { TrialBanner } from "@/components/molecules/TrialBanner";
 import { PaymentGate } from "@/components/molecules/PaymentGate";
+import { DemoBanner } from "@/components/molecules/DemoBanner";
+import { FeatureOverlayProvider } from "@/components/providers/FeatureOverlayProvider";
 
 export const metadata: Metadata = {
   title: "Aivio Health",
@@ -26,10 +28,13 @@ export default function RootLayout({
       </head>
       <body className="bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-50">
         <ReactQueryProvider>
-          <TrialBanner />
-          {children}
-          <SessionExpiredModal />
-          <PaymentGate />
+          <FeatureOverlayProvider>
+            <DemoBanner />
+            <TrialBanner />
+            {children}
+            <SessionExpiredModal />
+            <PaymentGate />
+          </FeatureOverlayProvider>
         </ReactQueryProvider>
       </body>
     </html>
