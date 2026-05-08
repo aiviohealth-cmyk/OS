@@ -7,9 +7,26 @@ import { fileURLToPath } from "node:url";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const migrationsFolder = path.resolve(__dirname, "../migrations");
 
+// Idempotent column repairs — run before Drizzle so missing columns never block startup.
+// Covers cases where __drizzle_migrations has a hash recorded but the SQL never applied.
+const REPAIR_SQL = [
+  `ALTER TABLE users ADD COLUMN IF NOT EXISTS invite_token text`,
+  `ALTER TABLE users ADD COLUMN IF NOT EXISTS invite_token_expires_at timestamptz`,
+  `ALTER TABLE users ADD COLUMN IF NOT EXISTS screenshot_opt_in boolean NOT NULL DEFAULT false`,
+  `ALTER TABLE users ADD COLUMN IF NOT EXISTS employee_number integer`,
+  `ALTER TABLE tenants ADD COLUMN IF NOT EXISTS tenant_number integer`,
+];
+
 export async function runMigrations(connectionString: string): Promise<void> {
   const client = postgres(connectionString, { max: 1 });
   const db = drizzle(client);
+  for (const sql of REPAIR_SQL) {
+    try {
+      await client.unsafe(sql);
+    } catch (e) {
+      // ignore — column already exists or table not yet created (will be handled by migrations)
+    }
+  }
   await migrate(db, { migrationsFolder });
   await client.end();
 }
