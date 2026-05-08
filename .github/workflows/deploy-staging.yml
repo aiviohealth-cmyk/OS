@@ -145,13 +145,13 @@ jobs:
             }
             kubectl rollout status deployment/aivio-web -n aivio-staging --timeout=5m
 
-            # Run DB migrations
+            # Run DB migrations (stderr captured to stdout so failures are visible)
             kubectl exec -n aivio-staging deployment/aivio-api -- \
-              node packages/db/dist/migrate.js 2>/dev/null || true
+              node packages/db/dist/migrate.js 2>&1
 
             # Seed demo data (idempotent — safe to run on every deploy)
             kubectl exec -n aivio-staging deployment/aivio-api -- \
-              node packages/db/dist/seed-demo.js 2>/dev/null || true
+              node packages/db/dist/seed-demo.js 2>&1 || true
 
       - name: Notify Paperclip – CI/Deploy completion
         if: always()
