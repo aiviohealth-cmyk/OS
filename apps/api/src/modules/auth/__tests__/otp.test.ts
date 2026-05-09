@@ -1,6 +1,6 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { describe, it, expect, vi, beforeEach, beforeAll, afterAll } from "vitest";
 import { OtpService } from "../services/otp.service";
-import { db, otpCodes, eq } from "@aivio/db";
+import { db, otpCodes, tenants, eq } from "@aivio/db";
 
 vi.mock("twilio", () => {
   return {
@@ -12,11 +12,24 @@ vi.mock("twilio", () => {
   };
 });
 
-const tenantId = "tenant-123";
+const tenantId = "tenant-otp-test-123";
 const phoneNumber = "+4915112345678";
 
 describe("OtpService", () => {
   let otpService: OtpService;
+
+  beforeAll(async () => {
+    await db.insert(tenants).values({
+      id: tenantId,
+      name: "OTP Test Tenant",
+      slug: "otp-test-tenant-123",
+      bundesland: "NRW",
+    });
+  });
+
+  afterAll(async () => {
+    await db.delete(tenants).where(eq(tenants.id, tenantId));
+  });
 
   beforeEach(() => {
     vi.clearAllMocks();
@@ -86,6 +99,9 @@ describe("OtpService", () => {
     let validHash: string;
 
     beforeEach(async () => {
+      // Clean up leftover OTP rows from previous tests
+      await db.delete(otpCodes).where(eq(otpCodes.phoneNumber, phoneNumber));
+
       validCode = "123456";
       validHash = await otpService.hashCode(validCode);
 

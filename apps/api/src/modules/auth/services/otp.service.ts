@@ -49,8 +49,6 @@ export class OtpService {
       tenantId,
       code: hashedCode,
       expiresAt: tenMinutesLater,
-      attempts: 0,
-      verified: false,
     });
 
     await this.smsService.sendOtp(phoneNumber, code);
@@ -78,20 +76,23 @@ export class OtpService {
 
     if (newAttempts >= MAX_VERIFY_ATTEMPTS) {
       // Invalidate OTP after 3 attempts
+      const invalidatePayload = { verified: true, expiresAt: now };
       await db
         .update(otpCodes)
-        .set({ verified: true, expiresAt: now })
+        .set(invalidatePayload)
         .where(eq(otpCodes.id, otpRecord.id));
       return false;
     }
 
     // Update attempts
-    await db.update(otpCodes).set({ attempts: newAttempts }).where(eq(otpCodes.id, otpRecord.id));
+    const attemptsPayload = { attempts: newAttempts };
+    await db.update(otpCodes).set(attemptsPayload).where(eq(otpCodes.id, otpRecord.id));
 
     const isValid = await bcrypt.compare(inputCode, otpRecord.code);
 
     if (isValid) {
-      await db.update(otpCodes).set({ verified: true }).where(eq(otpCodes.id, otpRecord.id));
+      const verifyPayload = { verified: true };
+      await db.update(otpCodes).set(verifyPayload).where(eq(otpCodes.id, otpRecord.id));
     }
 
     return isValid;
