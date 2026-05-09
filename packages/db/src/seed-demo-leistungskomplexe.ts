@@ -48,5 +48,8 @@ async function seedLeistungskomplexe() {
   console.log(`✅ Seeded ${filteredLks.length} Leistungskomplexe for tenant.`);
 }
 
-seedLeistungskomplexe().catch(console.error).finally(async () => {
-  await client.end();
+seedLeistungskomplexe()
+  .catch(console.error)
+  .finally(async () => {
+    await client.end();
+  });
