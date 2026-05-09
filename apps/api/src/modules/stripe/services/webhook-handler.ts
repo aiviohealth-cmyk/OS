@@ -81,7 +81,7 @@ async function dispatchEvent(event: Stripe.Event): Promise<void> {
         };
         await db
           .update(tenants)
-          .set(trialingPayload)
+          .set(trialingPayload as any)
           .where(eq(tenants.stripeSubscriptionId, sub.id));
       }
       break;
@@ -116,7 +116,7 @@ async function dispatchEvent(event: Stripe.Event): Promise<void> {
         currentPeriodEnd: periodEnd,
         updatedAt: new Date(),
       };
-      await db.update(tenants).set(activePayload).where(eq(tenants.id, tenant.id));
+      await db.update(tenants).set(activePayload as any).where(eq(tenants.id, tenant.id));
       break;
     }
 

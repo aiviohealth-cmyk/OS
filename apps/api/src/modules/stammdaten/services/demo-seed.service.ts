@@ -23,13 +23,17 @@ export async function seedDemoTenantData(tenantId: string): Promise<void> {
     await db.insert(tenants).values({
       id: tid,
       name: "Pflegedienst Sonnenschein GmbH",
+      slug: "pflegedienst-sonnenschein",
       ikNummer: "123456789",
       bundesland: "NRW",
+    } as any);
+    await db.insert(tenantConfig).values({
+      tenantId: tid,
       strasseHausnummer: "Musterstraße 1",
       plzOrt: "40213 Düsseldorf",
       telefon: "0211 1234567",
       email: "info@sonnenschein-pflege.de",
-    });
+    } as any);
   }
 
   // Ensure tenant_config exists
@@ -38,8 +42,8 @@ export async function seedDemoTenantData(tenantId: string): Promise<void> {
     .from(tenantConfig)
     .where(eq(tenantConfig.tenantId, tid));
 
-  if (!existingConfig) {
-    await db.insert(tenantConfig).values({ tenantId: tid });
+  if (!existingConfig && existingTenant) {
+    await db.insert(tenantConfig).values({ tenantId: tid } as any);
   }
 
   // 2. Leistungskataloge (Tab 2)
@@ -241,7 +245,7 @@ export async function seedDemoTenantData(tenantId: string): Promise<void> {
   }
 
   // Aktiviere alle Leistungskomplexe im tenant_config
-  const [config] = await db
+  const config = await db
     .select({ id: leistungskomplexe.id })
     .from(leistungskomplexe)
     .where(eq(leistungskomplexe.bundesland, "NRW"));
@@ -250,7 +254,7 @@ export async function seedDemoTenantData(tenantId: string): Promise<void> {
 
   await db
     .update(tenantConfig)
-    .set({ aktivierteLkIds: lkIds })
+    .set({ aktivierteLkIds: lkIds } as any)
     .where(eq(tenantConfig.tenantId, tid));
 
   // 3. Fuhrparkverwaltung (Tab 3)

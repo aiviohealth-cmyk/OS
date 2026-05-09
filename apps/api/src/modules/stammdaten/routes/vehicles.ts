@@ -67,7 +67,7 @@ export async function registerVehicleRoutes(fastify: any) {
             capacityPersons: body.capacityPersons ?? 1,
             notes: body.notes,
             status: body.status ?? "active",
-          })
+          } as any)
           .returning();
 
         return reply.send(inserted);
@@ -132,7 +132,7 @@ export async function registerVehicleRoutes(fastify: any) {
 
         await db
           .update(vehicles)
-          .set({ ...body, updatedAt: new Date() })
+          .set({ ...body, updatedAt: new Date() } as any)
           .where(eq(vehicles.id, id));
 
         const [updated] = await db.select().from(vehicles).where(eq(vehicles.id, id));
