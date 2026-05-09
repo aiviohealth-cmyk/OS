@@ -36,35 +36,29 @@ export interface TourMetricsData {
   wirtschaftlichkeitPercent: number;
 }
 
-export interface TourDiff {
-  tourId: string;
-  changes: Array<{
-    field: string;
-    oldValue: any;
-    newValue: any;
-    timestamp: string;
-  }>;
-  summary: string;
-}
+export type VisitDiffStatus = "added" | "removed" | "moved" | "unchanged";
 
 export interface VisitDiff {
-  visitId: string;
-  changes: Array<{
-    field: string;
-    oldValue: any;
-    newValue: any;
-    timestamp: string;
-  }>;
-  summary: string;
+  id: string;
+  diffStatus: VisitDiffStatus;
+  scheduledAt: string;
+  patientName: string;
+  patientAddress: string;
+}
+
+export interface TourDiff {
+  tourId: string;
+  nurseName: string;
+  visits: VisitDiff[];
 }
 
 export interface SnapshotCompareResult {
-  tourDiffs: TourDiff[];
-  visitDiffs: VisitDiff[];
+  draft: { tours: TourDiff[] };
+  published: { tours: TourDiff[] };
   summary: {
-    totalToursChanged: number;
-    totalVisitsChanged: number;
-    timestamp: string;
+    added: number;
+    removed: number;
+    moved: number;
   };
 }
 
@@ -92,6 +86,10 @@ export interface CreateTourPayload {
   notes?: string;
 }
 
+export interface SnapshotPublishResponse {
+  newDraftSnapshot: { id: string };
+}
+
 export const planningAPI = {
   getUnplannedVisits: (date: string) =>
     apiClient.get<UnplannedVisit[]>(`/v1/visits?date=${date}&status=unassigned`),
@@ -117,4 +115,7 @@ export const planningAPI = {
     apiClient.get<SnapshotCompareResult>(
       `/v1/tours/snapshots/compare?baseId=${baseId}&compareId=${compareId}`
     ),
+
+  publishSnapshot: (snapshotId: string) =>
+    apiClient.post<SnapshotPublishResponse>(`/v1/tours/snapshots/${snapshotId}/publish`, {}),
 };
