@@ -10,10 +10,7 @@ export async function registerVehicleRoutes(fastify: any) {
       try {
         const tenantId = (request.user as any).tenantId;
 
-        const result = await db
-          .select()
-          .from(vehicles)
-          .where(eq(vehicles.tenantId, tenantId));
+        const result = await db.select().from(vehicles).where(eq(vehicles.tenantId, tenantId));
 
         return reply.send(result);
       } catch (err) {
@@ -39,10 +36,14 @@ export async function registerVehicleRoutes(fastify: any) {
             type: { type: "string", enum: ["pkw", "transporter", "fahrrad", "e-bike", "other"] },
             capacityPersons: { type: "integer", minimum: 1, default: 1 },
             notes: { type: "string", nullable: true },
-            status: { type: "string", enum: ["active", "inactive", "in_maintenance"], default: "active" }
-          }
-        }
-      }
+            status: {
+              type: "string",
+              enum: ["active", "inactive", "in_maintenance"],
+              default: "active",
+            },
+          },
+        },
+      },
     },
     async (request: FastifyRequest, reply: FastifyReply) => {
       try {
@@ -65,7 +66,7 @@ export async function registerVehicleRoutes(fastify: any) {
             type: body.type,
             capacityPersons: body.capacityPersons ?? 1,
             notes: body.notes,
-            status: body.status ?? "active"
+            status: body.status ?? "active",
           })
           .returning();
 
@@ -88,8 +89,8 @@ export async function registerVehicleRoutes(fastify: any) {
           type: "object",
           required: ["id"],
           properties: {
-            id: { type: "string" }
-          }
+            id: { type: "string" },
+          },
         },
         body: {
           type: "object",
@@ -99,10 +100,10 @@ export async function registerVehicleRoutes(fastify: any) {
             type: { type: "string", enum: ["pkw", "transporter", "fahrrad", "e-bike", "other"] },
             capacityPersons: { type: "integer", minimum: 1 },
             notes: { type: "string", nullable: true },
-            status: { type: "string", enum: ["active", "inactive", "in_maintenance"] }
-          }
-        }
-      }
+            status: { type: "string", enum: ["active", "inactive", "in_maintenance"] },
+          },
+        },
+      },
     },
     async (request: FastifyRequest, reply: FastifyReply) => {
       try {
@@ -134,10 +135,7 @@ export async function registerVehicleRoutes(fastify: any) {
           .set({ ...body, updatedAt: new Date() })
           .where(eq(vehicles.id, id));
 
-        const [updated] = await db
-          .select()
-          .from(vehicles)
-          .where(eq(vehicles.id, id));
+        const [updated] = await db.select().from(vehicles).where(eq(vehicles.id, id));
 
         return reply.send(updated);
       } catch (err) {
@@ -158,10 +156,10 @@ export async function registerVehicleRoutes(fastify: any) {
           type: "object",
           required: ["id"],
           properties: {
-            id: { type: "string" }
-          }
-        }
-      }
+            id: { type: "string" },
+          },
+        },
+      },
     },
     async (request: FastifyRequest, reply: FastifyReply) => {
       try {
