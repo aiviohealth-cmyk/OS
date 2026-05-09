@@ -113,5 +113,8 @@ export const planningAPI = {
 
   createTour: (payload: CreateTourPayload) => apiClient.post<PlanningTour>("/v1/tours", payload),
 
-  compareSnapshots: (baseId: string, compareId: string) => apiClient.get<SnapshotCompareResult>(`/v1/tours/snapshots/compare?baseId=${baseId}&compareId=${compareId}`),
+  compareSnapshots: (baseId: string, compareId: string) =>
+    apiClient.get<SnapshotCompareResult>(
+      `/v1/tours/snapshots/compare?baseId=${baseId}&compareId=${compareId}`
+    ),
 };
