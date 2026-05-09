@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 import type { FastifyInstance } from "fastify";
 import { registerKostentraegerRoutes } from "./kostentraeger.js";
 import { registerGkvDirectoryRoutes } from "./gkvDirectory.js";
@@ -9,7 +8,3 @@ export async function registerStammdatenRoutes(fastify: FastifyInstance) {
   await registerGkvDirectoryRoutes(fastify);
   await registerAddressRoutes(fastify);
 }
-=======
-export { registerTenantSettingsRoutes } from "./tenant-settings.js";
-export { registerVehicleRoutes } from "./vehicles.js";
->>>>>>> main
