@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useSubTenant } from "@/contexts/SubTenantContext";
-import { StandortSelector } from "@/components/organismen/StandortSelector";
+import StandortSelector from "@/components/organismen/StandortSelector";
 
 export default function GruppenansichtPage() {
   const { subTenants, activeSubTenant } = useSubTenant();

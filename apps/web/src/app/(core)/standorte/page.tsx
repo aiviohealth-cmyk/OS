@@ -1,7 +1,7 @@
 "use client";
 
 import { useSubTenant } from "@/contexts/SubTenantContext";
-import { StandortSelector } from "@/components/organismen/StandortSelector";
+import StandortSelector from "@/components/organismen/StandortSelector";
 
 export default function StandortePage() {
   const { subTenants } = useSubTenant();

@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useSubTenant } from "@/contexts/SubTenantContext";
-import { StandortSelector } from "@/components/organismen/StandortSelector";
+import StandortSelector from "@/components/organismen/StandortSelector";
 
 export default function StandortDeaktivierenPage() {
   const router = useRouter();
