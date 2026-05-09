@@ -1,5 +1,4 @@
 import type { FastifyRequest, FastifyReply } from "fastify";
-import { ZodError } from "zod";
 
 interface NominatimResult {
   display_name: string;
@@ -116,14 +115,6 @@ export async function registerAddressRoutes(fastify: any) {
           results,
         });
       } catch (error) {
-        if (error instanceof ZodError) {
-          return reply.code(400).send({
-            error: {
-              code: "VALIDATION_ERROR",
-              message: error.message,
-            },
-          });
-        }
         return reply.code(500).send({
           error: {
             code: "INTERNAL_ERROR",

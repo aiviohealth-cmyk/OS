@@ -1,8 +1,6 @@
-import { db } from "../src/db";
-import { gkvDirectory } from "../src/schema/gkvDirectory";
-import { eq } from "drizzle-orm";
+import { db } from "../src/client.js";
+import { gkvDirectory } from "../src/schema/index.js";
 
-// Seed data for central GKV directory
 const gkvEntries = [
   { name: "AOK Bayern", type: "AOK" },
   { name: "AOK Rheinland/Hamburg", type: "AOK" },
@@ -10,7 +8,6 @@ const gkvEntries = [
   { name: "AOK Nordost", type: "AOK" },
   { name: "AOK Baden-Württemberg", type: "AOK" },
   { name: "AOK Sachsen-Anhalt", type: "AOK" },
-  { name: "AOK Plus", type: "AOK" },
   { name: "AOK PLUS", type: "AOK" },
   { name: "AOK Hessen", type: "AOK" },
   { name: "AOK Niedersachsen", type: "AOK" },
@@ -26,22 +23,26 @@ const gkvEntries = [
   { name: "mhplus BKK", type: "BKK" },
   { name: "vivida BKK", type: "BKK" },
   { name: "BIG direkt gesund", type: "BIG" },
-  { name: "hkk", type: "hkk" },
+  { name: "hkk – Handelskrankenkasse", shortName: "hkk", type: "hkk" },
   { name: "IKK Classic", type: "IKK" },
   { name: "IKK Südwest", type: "IKK" },
   { name: "BKK VBU", type: "BKK" },
-  { name: "BKK ProVita", type: "BKK" }
+  { name: "BKK ProVita", type: "BKK" },
+  { name: "Audi BKK", type: "BKK" },
+  { name: "BKK Mobil Oil", type: "BKK" },
+  { name: "BKK firmus", type: "BKK" },
+  { name: "energie-BKK", type: "BKK" },
+  { name: "Debeka BKK", type: "BKK" },
+  { name: "Handelskrankenkasse", shortName: "hkk", type: "BKK" },
 ];
 
 export async function seedGkvDirectory() {
-  // Check if table is empty
-  const count = await db.select({ count: gkvDirectory.id }).from(gkvDirectory).limit(1);
-  if (count.length > 0) {
+  const existing = await db.select({ id: gkvDirectory.id }).from(gkvDirectory).limit(1);
+  if (existing.length > 0) {
     console.log("GKV directory already seeded, skipping");
     return;
   }
 
-  // Insert seed data
   await db.insert(gkvDirectory).values(gkvEntries);
   console.log(`Seeded ${gkvEntries.length} GKV entries`);
 }
