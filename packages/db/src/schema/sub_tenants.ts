@@ -1,5 +1,5 @@
 import { pgTable, uuid, varchar, timestamp, boolean, jsonb, primaryKey } from "drizzle-orm/pg-core";
-import { tenants } from "./tenants";
+import { tenants } from "./tenants.js";
 
 export const subTenants = pgTable("sub_tenants", {
   id: uuid("id").primaryKey().defaultRandom(),
@@ -27,5 +27,5 @@ export const employeeSubTenants = pgTable(
   },
   (t) => ({
     pk: primaryKey({ columns: [t.employeeId, t.subTenantId] }),
-  }),
+  })
 );
