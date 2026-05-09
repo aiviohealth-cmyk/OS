@@ -428,7 +428,8 @@ function FormField({
 }) {
   return (
     <div className={`flex flex-col gap-1 ${className ?? ""}`}>
-      <label htmlFor={name} className="flex flex-col gap-1 text-xs font-semibold text-gray-500">
+      {/* biome-ignore lint/a11y/noLabelWithoutControl: label wraps input control via children */}
+      <label className="flex flex-col gap-1 text-xs font-semibold text-gray-500">
         <span>
           {label}
           {required && <span className="text-red-500 ml-0.5">*</span>}
