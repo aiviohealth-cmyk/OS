@@ -1,0 +1,759 @@
+"use client";
+
+import { useState, useEffect, useCallback } from "react";
+import { apiClient } from "@/lib/api/client";
+import { Card, CardHeader, CardContent } from "@/components/molecules/Card";
+import { Button } from "@/components/atoms/Button";
+import { Input } from "@/components/atoms/Input";
+import { Modal } from "@/components/molecules/Modal";
+
+// ─── Types ───────────────────────────────────────────────────────────────────
+
+interface TenantConfig {
+  logoUrl?: string | null;
+  strasseHausnummer?: string | null;
+  plzOrt?: string | null;
+  telefon?: string | null;
+  email?: string | null;
+  datenschutzbeauftragterName?: string | null;
+  datenschutzbeauftragterEmail?: string | null;
+}
+
+interface TenantData {
+  id: string;
+  name: string;
+  bundesland: string;
+  ikNummer?: string | null;
+  config: TenantConfig | null;
+}
+
+interface Leistungskomplex {
+  id: string;
+  lkNumber: string;
+  name: string;
+  description?: string | null;
+  sgbType: "XI" | "V";
+  isAktiviert: boolean;
+}
+
+interface Vehicle {
+  id: string;
+  name: string;
+  licensePlate?: string | null;
+  type: "pkw" | "transporter" | "fahrrad" | "e-bike" | "other";
+  status: "active" | "inactive" | "in_maintenance";
+  capacityPersons: number;
+  notes?: string | null;
+}
+
+type Tab = "organisation" | "leistungen" | "fuhrpark";
+
+// ─── Toast ───────────────────────────────────────────────────────────────────
+
+function Toast({ message, onDone }: { message: string; onDone: () => void }) {
+  useEffect(() => {
+    const t = setTimeout(onDone, 3000);
+    return () => clearTimeout(t);
+  }, [onDone]);
+
+  return (
+    <div className="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-lg bg-green-600 text-white text-sm font-medium shadow-lg md:bottom-6">
+      {message}
+    </div>
+  );
+}
+
+// ─── Tab Bar ─────────────────────────────────────────────────────────────────
+
+const TABS: { key: Tab; label: string }[] = [
+  { key: "organisation", label: "Organisationsdaten" },
+  { key: "leistungen", label: "Leistungskataloge" },
+  { key: "fuhrpark", label: "Fuhrparkverwaltung" },
+];
+
+function TabBar({ active, onChange }: { active: Tab; onChange: (t: Tab) => void }) {
+  return (
+    <div className="flex border-b border-slate-200 dark:border-slate-700 overflow-x-auto">
+      {TABS.map((tab) => (
+        <button
+          key={tab.key}
+          type="button"
+          onClick={() => onChange(tab.key)}
+          className={`px-4 py-3 text-sm font-medium whitespace-nowrap border-b-2 transition-colors -mb-px ${
+            active === tab.key
+              ? "border-blue-600 text-blue-600 dark:text-blue-400 dark:border-blue-400"
+              : "border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200"
+          }`}
+        >
+          {tab.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+// ─── Tab 1: Organisationsdaten ────────────────────────────────────────────────
+
+function OrgTab({
+  tenant,
+  onSaved,
+}: {
+  tenant: TenantData | null;
+  onSaved: (msg: string) => void;
+}) {
+  const cfg = tenant?.config;
+  const [form, setForm] = useState({
+    logoUrl: cfg?.logoUrl ?? "",
+    strasseHausnummer: cfg?.strasseHausnummer ?? "",
+    plzOrt: cfg?.plzOrt ?? "",
+    telefon: cfg?.telefon ?? "",
+    email: cfg?.email ?? "",
+    datenschutzbeauftragterName: cfg?.datenschutzbeauftragterName ?? "",
+    datenschutzbeauftragterEmail: cfg?.datenschutzbeauftragterEmail ?? "",
+  });
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (cfg) {
+      setForm({
+        logoUrl: cfg.logoUrl ?? "",
+        strasseHausnummer: cfg.strasseHausnummer ?? "",
+        plzOrt: cfg.plzOrt ?? "",
+        telefon: cfg.telefon ?? "",
+        email: cfg.email ?? "",
+        datenschutzbeauftragterName: cfg.datenschutzbeauftragterName ?? "",
+        datenschutzbeauftragterEmail: cfg.datenschutzbeauftragterEmail ?? "",
+      });
+    }
+  }, [cfg]);
+
+  function set(field: string, value: string) {
+    setForm((f) => ({ ...f, [field]: value }));
+  }
+
+  async function handleSave(e: React.FormEvent) {
+    e.preventDefault();
+    setSaving(true);
+    setError(null);
+    try {
+      await apiClient.put("/api/v1/settings/tenant/config", {
+        ...form,
+        logoUrl: form.logoUrl || null,
+        strasseHausnummer: form.strasseHausnummer || null,
+        plzOrt: form.plzOrt || null,
+        telefon: form.telefon || null,
+        email: form.email || null,
+        datenschutzbeauftragterName: form.datenschutzbeauftragterName || null,
+        datenschutzbeauftragterEmail: form.datenschutzbeauftragterEmail || null,
+      });
+      onSaved("Organisationsdaten gespeichert");
+    } catch {
+      setError("Fehler beim Speichern. Bitte erneut versuchen.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <form onSubmit={handleSave} className="space-y-6">
+      <Card>
+        <CardHeader>
+          <h2 className="text-base font-semibold text-slate-900 dark:text-slate-50">
+            Pflegedienst
+          </h2>
+        </CardHeader>
+        <CardContent>
+          <div className="space-y-1 mb-4">
+            <p className="text-sm text-slate-500">Name</p>
+            <p className="text-sm font-medium text-slate-900 dark:text-slate-50">
+              {tenant?.name ?? "–"}
+            </p>
+          </div>
+          <div className="grid grid-cols-2 gap-4">
+            <div className="space-y-1">
+              <p className="text-sm text-slate-500">Bundesland</p>
+              <p className="text-sm font-medium text-slate-900 dark:text-slate-50">
+                {tenant?.bundesland ?? "–"}
+              </p>
+            </div>
+            <div className="space-y-1">
+              <p className="text-sm text-slate-500">IK-Nummer</p>
+              <p className="text-sm font-medium text-slate-900 dark:text-slate-50">
+                {tenant?.ikNummer ?? "–"}
+              </p>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <h2 className="text-base font-semibold text-slate-900 dark:text-slate-50">
+            Kontaktdaten
+          </h2>
+        </CardHeader>
+        <CardContent>
+          <div className="space-y-4">
+            <Input
+              label="Straße & Hausnummer"
+              value={form.strasseHausnummer}
+              onChange={(e) => set("strasseHausnummer", e.target.value)}
+              placeholder="Musterstraße 1"
+            />
+            <Input
+              label="PLZ & Ort"
+              value={form.plzOrt}
+              onChange={(e) => set("plzOrt", e.target.value)}
+              placeholder="12345 Musterstadt"
+            />
+            <Input
+              label="Telefon"
+              type="tel"
+              value={form.telefon}
+              onChange={(e) => set("telefon", e.target.value)}
+              placeholder="+49 221 123456"
+            />
+            <Input
+              label="E-Mail"
+              type="email"
+              value={form.email}
+              onChange={(e) => set("email", e.target.value)}
+              placeholder="kontakt@pflegedienst.de"
+            />
+          </div>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <h2 className="text-base font-semibold text-slate-900 dark:text-slate-50">Logo</h2>
+        </CardHeader>
+        <CardContent>
+          <Input
+            label="Logo-URL"
+            value={form.logoUrl}
+            onChange={(e) => set("logoUrl", e.target.value)}
+            placeholder="https://cdn.example.com/logo.png"
+            helperText="Öffentlich erreichbare URL des Logos (wird in PDFs eingebettet)"
+          />
+          {form.logoUrl && (
+            <img
+              src={form.logoUrl}
+              alt="Logo-Vorschau"
+              className="mt-3 h-16 w-auto object-contain rounded border border-slate-200 dark:border-slate-700 p-1"
+            />
+          )}
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <h2 className="text-base font-semibold text-slate-900 dark:text-slate-50">Datenschutz</h2>
+        </CardHeader>
+        <CardContent>
+          <div className="space-y-4">
+            <Input
+              label="Datenschutzbeauftragte(r) – Name"
+              value={form.datenschutzbeauftragterName}
+              onChange={(e) => set("datenschutzbeauftragterName", e.target.value)}
+              placeholder="Max Mustermann"
+            />
+            <Input
+              label="Datenschutzbeauftragte(r) – E-Mail"
+              type="email"
+              value={form.datenschutzbeauftragterEmail}
+              onChange={(e) => set("datenschutzbeauftragterEmail", e.target.value)}
+              placeholder="dsb@pflegedienst.de"
+            />
+          </div>
+        </CardContent>
+      </Card>
+
+      {error && <p className="text-sm text-red-600 dark:text-red-400">{error}</p>}
+
+      <div className="flex justify-end">
+        <Button type="submit" variant="primary" isLoading={saving}>
+          Speichern
+        </Button>
+      </div>
+    </form>
+  );
+}
+
+// ─── Tab 2: Leistungskataloge ─────────────────────────────────────────────────
+
+function LeistungenTab({ onSaved }: { onSaved: (msg: string) => void }) {
+  const [items, setItems] = useState<Leistungskomplex[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [search, setSearch] = useState("");
+  const [filter, setFilter] = useState<"all" | "XI" | "V">("all");
+  const [dirty, setDirty] = useState(false);
+
+  useEffect(() => {
+    apiClient
+      .get<Leistungskomplex[]>("/api/v1/settings/tenant/leistungskomplexe")
+      .then(setItems)
+      .catch(() => {})
+      .finally(() => setLoading(false));
+  }, []);
+
+  function toggleLk(id: string) {
+    setItems((prev) =>
+      prev.map((lk) => (lk.id === id ? { ...lk, isAktiviert: !lk.isAktiviert } : lk))
+    );
+    setDirty(true);
+  }
+
+  async function handleSave() {
+    setSaving(true);
+    try {
+      const aktivierteLkIds = items.filter((lk) => lk.isAktiviert).map((lk) => lk.id);
+      await apiClient.patch("/api/v1/settings/tenant/leistungskomplexe", { aktivierteLkIds });
+      setDirty(false);
+      onSaved("Leistungskataloge gespeichert");
+    } catch {
+      // keep dirty so user can retry
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  const filtered = items.filter((lk) => {
+    const matchSearch =
+      !search ||
+      lk.lkNumber.toLowerCase().includes(search.toLowerCase()) ||
+      lk.name.toLowerCase().includes(search.toLowerCase());
+    const matchFilter = filter === "all" || lk.sgbType === filter;
+    return matchSearch && matchFilter;
+  });
+
+  const aktiviert = items.filter((lk) => lk.isAktiviert).length;
+
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <p className="text-sm text-slate-500">
+          {aktiviert} von {items.length} Leistungskomplexe aktiviert
+        </p>
+        <Button
+          type="button"
+          variant="primary"
+          size="sm"
+          isLoading={saving}
+          onClick={handleSave}
+          disabled={!dirty}
+        >
+          Änderungen speichern
+        </Button>
+      </div>
+
+      <div className="flex flex-col gap-2 sm:flex-row">
+        <Input
+          placeholder="Suche nach LK-Nummer oder Name…"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+        />
+        <div className="flex gap-1 shrink-0">
+          {(["all", "XI", "V"] as const).map((f) => (
+            <button
+              key={f}
+              type="button"
+              onClick={() => setFilter(f)}
+              className={`px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
+                filter === f
+                  ? "bg-blue-50 text-blue-600 dark:bg-blue-950 dark:text-blue-400"
+                  : "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700"
+              }`}
+            >
+              {f === "all" ? "Alle" : `SGB ${f}`}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {loading ? (
+        <div className="py-12 text-center text-slate-400 text-sm">Lädt…</div>
+      ) : filtered.length === 0 ? (
+        <div className="py-12 text-center text-slate-400 text-sm">
+          Keine Leistungskomplexe gefunden
+        </div>
+      ) : (
+        <div className="divide-y divide-slate-200 dark:divide-slate-700 rounded-xl border border-slate-200 dark:border-slate-700 overflow-hidden">
+          {filtered.map((lk) => (
+            <div
+              key={lk.id}
+              className="flex items-center gap-3 px-4 py-3 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
+            >
+              <button
+                type="button"
+                role="switch"
+                aria-checked={lk.isAktiviert}
+                onClick={() => toggleLk(lk.id)}
+                className={`relative shrink-0 w-10 h-6 rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-1 ${
+                  lk.isAktiviert ? "bg-blue-600" : "bg-slate-300 dark:bg-slate-600"
+                }`}
+              >
+                <span
+                  className={`block w-4 h-4 bg-white rounded-full shadow transition-transform absolute top-1 ${
+                    lk.isAktiviert ? "left-5" : "left-1"
+                  }`}
+                />
+              </button>
+              <div className="flex-1 min-w-0">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <span className="text-xs font-mono text-slate-500">{lk.lkNumber}</span>
+                  <span
+                    className={`text-xs px-1.5 py-0.5 rounded font-medium ${
+                      lk.sgbType === "XI"
+                        ? "bg-purple-100 text-purple-700 dark:bg-purple-950 dark:text-purple-300"
+                        : "bg-orange-100 text-orange-700 dark:bg-orange-950 dark:text-orange-300"
+                    }`}
+                  >
+                    SGB {lk.sgbType}
+                  </span>
+                </div>
+                <p className="text-sm text-slate-900 dark:text-slate-50 truncate">{lk.name}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ─── Tab 3: Fuhrparkverwaltung ────────────────────────────────────────────────
+
+const VEHICLE_TYPE_LABELS: Record<Vehicle["type"], string> = {
+  pkw: "PKW",
+  transporter: "Transporter",
+  fahrrad: "Fahrrad",
+  "e-bike": "E-Bike",
+  other: "Sonstiges",
+};
+
+const VEHICLE_STATUS_LABELS: Record<Vehicle["status"], string> = {
+  active: "Aktiv",
+  inactive: "Inaktiv",
+  in_maintenance: "In Wartung",
+};
+
+function VehicleStatusBadge({ status }: { status: Vehicle["status"] }) {
+  const colors = {
+    active: "bg-green-100 text-green-700 dark:bg-green-950 dark:text-green-300",
+    inactive: "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400",
+    in_maintenance: "bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300",
+  };
+  return (
+    <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${colors[status]}`}>
+      {VEHICLE_STATUS_LABELS[status]}
+    </span>
+  );
+}
+
+interface VehicleFormData {
+  name: string;
+  licensePlate: string;
+  type: Vehicle["type"];
+  capacityPersons: number;
+  notes: string;
+  status: Vehicle["status"];
+}
+
+function VehicleModal({
+  vehicle,
+  onClose,
+  onSaved,
+}: {
+  vehicle: Vehicle | null;
+  onClose: () => void;
+  onSaved: (v: Vehicle) => void;
+}) {
+  const isEdit = !!vehicle;
+  const [form, setForm] = useState<VehicleFormData>({
+    name: vehicle?.name ?? "",
+    licensePlate: vehicle?.licensePlate ?? "",
+    type: vehicle?.type ?? "pkw",
+    capacityPersons: vehicle?.capacityPersons ?? 1,
+    notes: vehicle?.notes ?? "",
+    status: vehicle?.status ?? "active",
+  });
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  function set(field: keyof VehicleFormData, value: string | number) {
+    setForm((f) => ({ ...f, [field]: value }));
+  }
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!form.name || !form.type) {
+      setError("Name und Typ sind Pflichtfelder.");
+      return;
+    }
+    setSaving(true);
+    setError(null);
+    try {
+      const payload = {
+        ...form,
+        licensePlate: form.licensePlate || null,
+        notes: form.notes || null,
+      };
+      let result: Vehicle;
+      if (isEdit && vehicle) {
+        result = await apiClient.patch<Vehicle>(`/api/v1/vehicles/${vehicle.id}`, payload);
+      } else {
+        result = await apiClient.post<Vehicle>("/api/v1/vehicles", payload);
+      }
+      onSaved(result);
+    } catch {
+      setError("Fehler beim Speichern.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <Modal
+      isOpen
+      onClose={onClose}
+      title={isEdit ? "Fahrzeug bearbeiten" : "Fahrzeug anlegen"}
+      footer={
+        <div className="flex gap-2 justify-end">
+          <Button type="button" variant="secondary" onClick={onClose}>
+            Abbrechen
+          </Button>
+          <Button type="submit" form="vehicle-form" variant="primary" isLoading={saving}>
+            {isEdit ? "Speichern" : "Anlegen"}
+          </Button>
+        </div>
+      }
+    >
+      <form id="vehicle-form" onSubmit={handleSubmit} className="space-y-4">
+        <Input
+          label="Name / Bezeichnung"
+          value={form.name}
+          onChange={(e) => set("name", e.target.value)}
+          placeholder="VW Transporter T6"
+        />
+        <Input
+          label="Kennzeichen"
+          value={form.licensePlate}
+          onChange={(e) => set("licensePlate", e.target.value)}
+          placeholder="K-AB 1234"
+        />
+        <div>
+          <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
+            Fahrzeugtyp
+          </label>
+          <select
+            value={form.type}
+            onChange={(e) => set("type", e.target.value)}
+            className="w-full rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-50 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+          >
+            {(["pkw", "transporter", "fahrrad", "e-bike", "other"] as const).map((t) => (
+              <option key={t} value={t}>
+                {VEHICLE_TYPE_LABELS[t]}
+              </option>
+            ))}
+          </select>
+        </div>
+        <Input
+          label="Kapazität (Personen)"
+          type="number"
+          value={String(form.capacityPersons)}
+          onChange={(e) => set("capacityPersons", Number(e.target.value))}
+        />
+        {isEdit && (
+          <div>
+            <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
+              Status
+            </label>
+            <select
+              value={form.status}
+              onChange={(e) => set("status", e.target.value)}
+              className="w-full rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-50 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+            >
+              <option value="active">Aktiv</option>
+              <option value="inactive">Inaktiv</option>
+              <option value="in_maintenance">In Wartung</option>
+            </select>
+          </div>
+        )}
+        <div>
+          <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
+            Notizen
+          </label>
+          <textarea
+            value={form.notes}
+            onChange={(e) => set("notes", e.target.value)}
+            rows={2}
+            className="w-full rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-50 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
+            placeholder="Optionale Notizen…"
+          />
+        </div>
+        {error && <p className="text-sm text-red-600 dark:text-red-400">{error}</p>}
+      </form>
+    </Modal>
+  );
+}
+
+function FuhrparkTab({ onSaved }: { onSaved: (msg: string) => void }) {
+  const [vehicles, setVehicles] = useState<Vehicle[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [modalVehicle, setModalVehicle] = useState<Vehicle | null | "new">(null);
+
+  const load = useCallback(() => {
+    apiClient
+      .get<Vehicle[]>("/api/v1/vehicles")
+      .then(setVehicles)
+      .catch(() => {})
+      .finally(() => setLoading(false));
+  }, []);
+
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  function handleSaved(v: Vehicle) {
+    setVehicles((prev) => {
+      const idx = prev.findIndex((x) => x.id === v.id);
+      return idx >= 0 ? prev.map((x, i) => (i === idx ? v : x)) : [v, ...prev];
+    });
+    setModalVehicle(null);
+    onSaved(modalVehicle === "new" ? "Fahrzeug angelegt" : "Fahrzeug aktualisiert");
+  }
+
+  return (
+    <div className="space-y-4">
+      <div className="flex justify-end">
+        <Button type="button" variant="primary" size="sm" onClick={() => setModalVehicle("new")}>
+          + Fahrzeug anlegen
+        </Button>
+      </div>
+
+      {loading ? (
+        <div className="py-12 text-center text-slate-400 text-sm">Lädt…</div>
+      ) : vehicles.length === 0 ? (
+        <div className="py-12 text-center text-slate-400 text-sm">
+          Noch keine Fahrzeuge hinterlegt.
+        </div>
+      ) : (
+        <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-700">
+          <table className="min-w-full text-sm">
+            <thead>
+              <tr className="border-b border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800">
+                <th className="text-left px-4 py-3 font-medium text-slate-600 dark:text-slate-400">
+                  Fahrzeug
+                </th>
+                <th className="text-left px-4 py-3 font-medium text-slate-600 dark:text-slate-400">
+                  Kennzeichen
+                </th>
+                <th className="text-left px-4 py-3 font-medium text-slate-600 dark:text-slate-400 hidden sm:table-cell">
+                  Typ
+                </th>
+                <th className="text-left px-4 py-3 font-medium text-slate-600 dark:text-slate-400 hidden sm:table-cell">
+                  Kap.
+                </th>
+                <th className="text-left px-4 py-3 font-medium text-slate-600 dark:text-slate-400">
+                  Status
+                </th>
+                <th className="px-4 py-3" />
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-200 dark:divide-slate-700 bg-white dark:bg-slate-900">
+              {vehicles.map((v) => (
+                <tr
+                  key={v.id}
+                  className="hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
+                >
+                  <td className="px-4 py-3 font-medium text-slate-900 dark:text-slate-50">
+                    {v.name}
+                  </td>
+                  <td className="px-4 py-3 text-slate-600 dark:text-slate-400 font-mono text-xs">
+                    {v.licensePlate ?? "–"}
+                  </td>
+                  <td className="px-4 py-3 text-slate-600 dark:text-slate-400 hidden sm:table-cell">
+                    {VEHICLE_TYPE_LABELS[v.type]}
+                  </td>
+                  <td className="px-4 py-3 text-slate-600 dark:text-slate-400 hidden sm:table-cell">
+                    {v.capacityPersons}
+                  </td>
+                  <td className="px-4 py-3">
+                    <VehicleStatusBadge status={v.status} />
+                  </td>
+                  <td className="px-4 py-3 text-right">
+                    <button
+                      type="button"
+                      onClick={() => setModalVehicle(v)}
+                      className="text-xs text-blue-600 dark:text-blue-400 hover:underline"
+                    >
+                      Bearbeiten
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      {modalVehicle !== null && (
+        <VehicleModal
+          vehicle={modalVehicle === "new" ? null : modalVehicle}
+          onClose={() => setModalVehicle(null)}
+          onSaved={handleSaved}
+        />
+      )}
+    </div>
+  );
+}
+
+// ─── Page ─────────────────────────────────────────────────────────────────────
+
+export default function MeinPflegedienstPage() {
+  const [activeTab, setActiveTab] = useState<Tab>("organisation");
+  const [tenant, setTenant] = useState<TenantData | null>(null);
+  const [loadingTenant, setLoadingTenant] = useState(true);
+  const [toast, setToast] = useState<string | null>(null);
+
+  useEffect(() => {
+    apiClient
+      .get<TenantData>("/api/v1/settings/tenant")
+      .then(setTenant)
+      .catch(() => {})
+      .finally(() => setLoadingTenant(false));
+  }, []);
+
+  const clearToast = useCallback(() => setToast(null), []);
+
+  return (
+    <div className="max-w-2xl mx-auto px-4 py-6 space-y-0">
+      <div className="mb-6">
+        <h1 className="text-xl font-bold text-slate-900 dark:text-slate-50">Mein Pflegedienst</h1>
+        <p className="text-sm text-slate-500 mt-1">
+          Stammdaten, Leistungskatalog und Fuhrpark verwalten
+        </p>
+      </div>
+
+      <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700">
+        <TabBar active={activeTab} onChange={setActiveTab} />
+
+        <div className="p-4 md:p-6">
+          {activeTab === "organisation" &&
+            (loadingTenant ? (
+              <div className="py-12 text-center text-slate-400 text-sm">Lädt…</div>
+            ) : (
+              <OrgTab tenant={tenant} onSaved={setToast} />
+            ))}
+          {activeTab === "leistungen" && <LeistungenTab onSaved={setToast} />}
+          {activeTab === "fuhrpark" && <FuhrparkTab onSaved={setToast} />}
+        </div>
+      </div>
+
+      {toast && <Toast message={toast} onDone={clearToast} />}
+    </div>
+  );
+}
