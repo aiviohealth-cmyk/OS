@@ -17,7 +17,8 @@
     "db:migrate": "drizzle-kit migrate",
     "db:generate": "drizzle-kit generate",
     "db:studio": "drizzle-kit studio",
-    "clean": "rm -rf dist tsconfig.tsbuildinfo"
+    "clean": "rm -rf dist tsconfig.tsbuildinfo",
+    "seed:demo": "DEMO_TENANT_ID=demo-tenant-001 tsx scripts/seed-demo-tenant.ts"
   },
   "dependencies": {
     "@aivio/db": "workspace:*",
