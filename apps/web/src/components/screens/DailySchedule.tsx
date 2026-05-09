@@ -75,7 +75,7 @@ const DailySchedule: React.FC = () => {
       <div className="sticky top-0 bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 px-4 py-4 z-10">
         <div className="space-y-3">
           <div>
-            <h1 className="text-h1 font-bold text-primary-600 dark:text-primary-400">Tagesplan</h1>
+            <h1 className="text-h1 font-bold text-primary-600 dark:text-primary-400">Mein Tag</h1>
             <p className="text-caption text-slate-600 dark:text-slate-400 mt-1">
               {new Date().toLocaleDateString("de-DE", {
                 weekday: "long",

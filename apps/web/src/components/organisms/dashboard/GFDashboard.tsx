@@ -517,7 +517,7 @@ export function GFDashboard() {
 
   const tabs: { id: Tab; label: string }[] = [
     { id: "dashboard", label: "Dashboard" },
-    { id: "tagesplan", label: "Tagesplan" },
+    { id: "tagesplan", label: "Mein Tag" },
   ];
 
   if (isLoading) {

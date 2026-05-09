@@ -110,7 +110,7 @@ const TourDetail: React.FC<TourDetailProps> = ({ task, onBack, onDocumentationSt
                   type="checkbox"
                   checked={completedTasks.has(t.id)}
                   onChange={() => toggleTask(t.id)}
-                  className="w-5 h-5 rounded border-slate-300 text-primary-600 focus:ring-primary-500"
+                  className="w-4 h-4 rounded border-slate-300 text-primary-600 focus:ring-primary-500"
                 />
                 <span
                   className={`flex-1 text-body ${
