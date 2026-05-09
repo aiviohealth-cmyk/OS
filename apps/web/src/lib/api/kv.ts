@@ -8,9 +8,9 @@ export type Leistungsart =
   | "sgb_xi_behandlungspflege"
   | "sgb_xi_hauswirtschaft";
 
-export type AnnexType = "full" | "partial" | "trial";
+export type AnnexType = "a" | "b" | "c" | "d";
 
-export type ContractAnnexStatus = "draft" | "active" | "revoked" | "expired";
+export type ContractAnnexStatus = "signed" | "revoked" | "pending";
 
 export type EstimateStatus = "draft" | "sent" | "accepted" | "rejected" | "expired";
 
@@ -33,6 +33,10 @@ export interface ContractAnnex {
   status: ContractAnnexStatus;
   validFrom: string;
   validTo?: string;
+  signedAt?: string;
+  revokedAt?: string;
+  signerName?: string;
+  deviceInfo?: string;
   changes: Array<{
     field: string;
     oldValue: any;
