@@ -8,6 +8,10 @@ export type Leistungsart =
   | "sgb_xi_behandlungspflege"
   | "sgb_xi_hauswirtschaft";
 
+export type AnnexType = "full" | "partial" | "trial";
+
+export type ContractAnnexStatus = "draft" | "active" | "revoked" | "expired";
+
 export type EstimateStatus = "draft" | "sent" | "accepted" | "rejected" | "expired";
 
 export type PflegevertragStatus = "draft" | "active" | "suspended" | "terminated";
@@ -21,6 +25,24 @@ export type UnitType = "stunde" | "einsatz" | "monat" | "einheit";
 export type Frequency = "daily" | "weekly" | "as_needed";
 
 // ─── Domain Types ─────────────────────────────────────────────────────────────
+
+export interface ContractAnnex {
+  id: string;
+  contractId: string;
+  annexType: AnnexType;
+  status: ContractAnnexStatus;
+  validFrom: string;
+  validTo?: string;
+  changes: Array<{
+    field: string;
+    oldValue: any;
+    newValue: any;
+  }>;
+  reason?: string;
+  meta?: Record<string, any>;
+  createdAt: string;
+  updatedAt: string;
+}
 
 export interface EstimateItem {
   id: string;
@@ -210,6 +232,14 @@ export interface LnFilters {
 
 // ─── API Functions ────────────────────────────────────────────────────────────
 
+export async function listAnnexes(contractId: string): Promise<ContractAnnex[]> {
+  return apiClient.get<ContractAnnex[]>(`/v1/kv/contracts/${contractId}/annexes`);
+}
+
+export async function revokeAnnex(id: string, reason: string): Promise<ContractAnnex> {
+  return apiClient.post<ContractAnnex>(`/v1/kv/annexes/${id}/revoke`, { reason });
+}
+
 // Estimates
 export async function listEstimates(filters?: EstimateFilters): Promise<Estimate[]> {
   const params = new URLSearchParams();
@@ -283,6 +313,14 @@ export async function updateContract(
 
 export async function signContract(id: string, data: SignatureInput): Promise<void> {
   return apiClient.post<void>(`/v1/kv/contracts/${id}/sign`, data);
+}
+
+export async function getAnnex(id: string): Promise<ContractAnnex> {
+  const result = await apiClient.get<ContractAnnex>(`/v1/kv/annexes/${id}`);
+  return {
+    ...result,
+    meta: result.meta || {}
+  };
 }
 
 export async function generateTours(contractId: string): Promise<void> {
