@@ -69,17 +69,13 @@ export * from "./tenant_groups.js";
 export * from "./user_group_memberships.js";
 export * from "./dunning_cases.js";
 export * from "./vehicles.js";
-<<<<<<< HEAD
 export * from "./sub_tenants.js";
-export * from "./gkvDirectory.js"
-=======
+export * from "./gkvDirectory.js";
 export * from "./sepa_mandates.js";
 export * from "./onboarding_sessions.js";
 export * from "./company_onboarding_wizard.js";
 export * from "./tasks.js";
 export * from "./stripe_webhook_events.js";
-export * from "./sub_tenants.js";
 export * from "./support_chat_sessions.js";
 export * from "./otp_codes.js";
 export * from "./sms.js";
->>>>>>> main
