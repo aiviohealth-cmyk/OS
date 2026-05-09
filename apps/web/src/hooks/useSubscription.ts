@@ -31,16 +31,12 @@ export function useTrialStatus() {
   const { data: subscription } = useSubscription();
 
   if (!subscription)
-<<<<<<< HEAD
-    return { isTrial: false, isExpired: false, daysRemaining: null, isUrgent: false };
-=======
     return {
       isTrial: false,
       isExpired: false,
       daysRemaining: null,
       isUrgent: false,
     };
->>>>>>> develop
 
   const isTrial = subscription.status === "trial";
   const isExpired =

@@ -65,30 +65,16 @@ export class ShiftsService {
   async update(id: string, data: UpdateInput): Promise<Shift | null> {
     const [updated] = await db
       .update(shifts)
-<<<<<<< HEAD
-      .set({ ...data, updatedAt: new Date() } as any)
-=======
       .set({ ...data, updatedAt: new Date() })
->>>>>>> develop
       .where(and(eq(shifts.id, id), eq(shifts.tenantId, this.tenantId), isNull(shifts.deletedAt)))
       .returning();
     return updated ?? null;
   }
 
-<<<<<<< HEAD
-  async softDelete(id: string): Promise<boolean> {
-    const [updated] = await db
-      .update(shifts)
-      .set({ deletedAt: new Date(), updatedAt: new Date() } as any)
-      .where(and(eq(shifts.id, id), eq(shifts.tenantId, this.tenantId), isNull(shifts.deletedAt)))
-      .returning();
-    return updated !== undefined;
-=======
   async softDelete(id: string): Promise<void> {
     await db
       .update(shifts)
       .set({ deletedAt: new Date(), updatedAt: new Date() })
       .where(and(eq(shifts.id, id), eq(shifts.tenantId, this.tenantId)));
->>>>>>> develop
   }
 }

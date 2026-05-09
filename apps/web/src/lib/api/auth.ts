@@ -12,10 +12,6 @@ export interface LoginResponse {
     lastName: string;
     role: string;
     tenantId: string;
-<<<<<<< HEAD
-    isDemoTenant?: boolean;
-=======
->>>>>>> develop
   };
 }
 
@@ -45,8 +41,6 @@ export async function login(identifier: string, password: string): Promise<Login
 
   return res.json() as Promise<LoginResponse>;
 }
-<<<<<<< HEAD
-=======
 
 export async function acceptInvite(
   email: string,
@@ -80,4 +74,3 @@ export async function acceptInvite(
     userId: string;
   }>;
 }
->>>>>>> develop

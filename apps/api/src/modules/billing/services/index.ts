@@ -3,8 +3,6 @@ export { billingClaimsService, BillingClaimsService } from "./billing-claims.js"
 export { billingPeriodsService, BillingPeriodsService } from "./billing-periods.js";
 export { dtaExportService, DTAExportService } from "./dta-export.js";
 export { ruleEngine, RuleEngine } from "./rule-engine.js";
-<<<<<<< HEAD
-=======
 export { elnwGenerator, ElnwGenerator } from "./elnw-generator.js";
 export {
   elnwClearinghouse,
@@ -17,4 +15,3 @@ export type {
   SubmissionStatus,
 } from "./elnw-clearinghouse.js";
 export { elnwSubmissionsService, ElnwSubmissionsService } from "./elnw-submissions.js";
->>>>>>> develop

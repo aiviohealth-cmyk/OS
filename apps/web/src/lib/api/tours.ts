@@ -1,8 +1,6 @@
 import { apiClient } from "./client";
 import type { Tour, Visit, CheckEvent } from "../types";
 
-<<<<<<< HEAD
-=======
 // Raw visit shape returned by /v1/visits — includes staffId not in the shared Visit type
 export interface ApiVisit {
   id: string;
@@ -21,7 +19,6 @@ export interface ApiVisit {
   updatedAt: string;
 }
 
->>>>>>> develop
 export const tourAPI = {
   /**
    * Get all tours with filters
@@ -155,9 +152,6 @@ export const tourAPI = {
    * visitOrder: array of visitIds in the desired sequence (position = array index)
    */
   reorderVisits: async (tourId: string, visitOrder: string[]) => {
-<<<<<<< HEAD
-    return apiClient.put<Visit[]>(`/v1/tours/${tourId}/visits/order`, { visitOrder });
-=======
     return apiClient.put<Visit[]>(`/v1/tours/${tourId}/visits/order`, {
       visitOrder,
     });
@@ -179,7 +173,6 @@ export const tourAPI = {
   getAllVisitsByDate: async (date?: string) => {
     const d = date ?? new Date().toISOString().split("T")[0]!;
     return apiClient.get<ApiVisit[]>(`/v1/visits?date=${d}`);
->>>>>>> develop
   },
 
   /**
@@ -207,11 +200,7 @@ export const tourAPI = {
 
     eventSource.onerror = () => {
       console.error("SSE connection error");
-<<<<<<< HEAD
-      eventSource.close();
-=======
       // Reconnect with backoff is handled by the caller (useGFDashboard)
->>>>>>> develop
     };
 
     return eventSource;
@@ -219,9 +208,6 @@ export const tourAPI = {
 };
 
 export type TourLiveEvent = {
-<<<<<<< HEAD
-  type: "visit:checkin" | "visit:checkout" | "tour:status_changed";
-=======
   type:
     | "visit:checkin"
     | "visit:checkout"
@@ -231,6 +217,5 @@ export type TourLiveEvent = {
     | "tour:reordered"
     | "connected"
     | "heartbeat";
->>>>>>> develop
   data: Record<string, unknown>;
 };

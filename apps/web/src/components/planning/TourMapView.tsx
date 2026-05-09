@@ -57,13 +57,9 @@ export function TourMapView({
   );
 
   const hasCoords = stops.length >= 2;
-<<<<<<< HEAD
-  const { route, isLoading: routeLoading } = useRouting(stops, { enabled: hasCoords });
-=======
   const { route, isLoading: routeLoading } = useRouting(stops, {
     enabled: hasCoords,
   });
->>>>>>> develop
 
   // Drag-and-drop within the sidebar list
   const dragOverIndex = useRef<number | null>(null);

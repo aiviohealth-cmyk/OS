@@ -1,8 +1,5 @@
 import nodemailer from "nodemailer";
 
-<<<<<<< HEAD
-function createTransport() {
-=======
 export interface EmailMessage {
   from?: string;
   to: string;
@@ -72,7 +69,6 @@ async function sendViaSendGrid(msg: EmailMessage): Promise<void> {
 
 // Generic SMTP — used in local dev (e.g., Mailpit on localhost:1025).
 function createGenericTransport() {
->>>>>>> develop
   return nodemailer.createTransport({
     host: process.env["SMTP_HOST"] ?? "localhost",
     port: Number(process.env["SMTP_PORT"] ?? 1025),
@@ -83,10 +79,6 @@ function createGenericTransport() {
   });
 }
 
-<<<<<<< HEAD
-const FROM = process.env["SMTP_FROM"] ?? "noreply@aivio.health";
-
-=======
 // Environment-aware send: Mailtrap (staging) → SendGrid (prod) → generic SMTP (dev).
 export async function sendSequenceEmail(msg: EmailMessage): Promise<void> {
   if (isMailtrapConfigured()) {
@@ -105,19 +97,13 @@ export async function sendSequenceEmail(msg: EmailMessage): Promise<void> {
 }
 
 // Admin notification email (production-ready setup confirmation).
->>>>>>> develop
 export async function sendProductionReadyEmail(opts: {
   to: string;
   name: string;
   loginUrl: string;
   adminPassword: string;
 }): Promise<void> {
-<<<<<<< HEAD
-  const transporter = createTransport();
-  await transporter.sendMail({
-=======
   await sendSequenceEmail({
->>>>>>> develop
     from: FROM,
     to: opts.to,
     subject: "Ihr AIvio-Produktivsystem ist bereit",
@@ -139,11 +125,7 @@ export async function sendProductionReadyEmail(opts: {
 <!DOCTYPE html>
 <html lang="de">
 <body style="font-family:sans-serif;max-width:560px;margin:0 auto;padding:24px">
-<<<<<<< HEAD
-  <h2 style="color:#111">Ihr AIvio-Produktivsystem ist bereit 🎉</h2>
-=======
   <h2 style="color:#111">Ihr AIvio-Produktivsystem ist bereit</h2>
->>>>>>> develop
   <p>Hallo,</p>
   <p>Ihr Produktivsystem für <strong>${escapeHtml(opts.name)}</strong> wurde erfolgreich eingerichtet und ist sofort nutzbar.</p>
   <table style="background:#f4f4f4;padding:16px;border-radius:8px;width:100%">

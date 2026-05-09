@@ -4,13 +4,9 @@ import { useState, useRef, useEffect, type ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
 import { useAuth } from "@/hooks/useAuth";
-<<<<<<< HEAD
-import { clearAuth } from "@/lib/auth";
-=======
 import { clearAuth, ROLES } from "@/lib/auth";
 import { apiClient } from "@/lib/api/client";
 import { TenantSwitcher } from "@/components/molecules/TenantSwitcher";
->>>>>>> develop
 
 const NAV_ITEMS = [
   { href: "/dashboard", label: "Dashboard", exact: true },
@@ -20,15 +16,9 @@ const NAV_ITEMS = [
   { href: "/kv", label: "KV", exact: false },
   { href: "/vertraege", label: "Verträge", exact: false },
   { href: "/leistungsnachweise", label: "LN", exact: false },
-<<<<<<< HEAD
-  { href: "/patients", label: "Stamm", exact: false },
-  { href: "/mitarbeitende", label: "MA", exact: false },
-  { href: "/aufgaben", label: "Aufgaben", exact: false },
-=======
   { href: "/abrechnung", label: "Abrechnung", exact: false },
   { href: "/patients", label: "Stamm", exact: false },
   { href: "/mitarbeitende", label: "MA", exact: false },
->>>>>>> develop
 ];
 
 const MOBILE_NAV_ITEMS = [
@@ -62,10 +52,6 @@ export function AppShell({ children }: { children: ReactNode }) {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, [menuOpen]);
 
-<<<<<<< HEAD
-  function handleLogout() {
-    setMenuOpen(false);
-=======
   async function handleLogout() {
     setMenuOpen(false);
     const refreshToken =
@@ -77,7 +63,6 @@ export function AppShell({ children }: { children: ReactNode }) {
         // always clear local state regardless of server response
       }
     }
->>>>>>> develop
     clearAuth();
     router.push("/login");
   }
@@ -95,8 +80,6 @@ export function AppShell({ children }: { children: ReactNode }) {
           <img src="/logo.png" alt="AIvio Health" className="h-8 w-auto" />
         </Link>
 
-<<<<<<< HEAD
-=======
         {/* Tenant Switcher — visible for GF/PDL roles */}
         {user && (user.role === ROLES.GF || user.role === ROLES.PDL) && (
           <div className="ml-3 shrink-0">
@@ -104,7 +87,6 @@ export function AppShell({ children }: { children: ReactNode }) {
           </div>
         )}
 
->>>>>>> develop
         {/* Desktop Navigation */}
         <nav
           aria-label="Hauptnavigation"
@@ -153,11 +135,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                     {user.firstName} {user.lastName}
                   </p>
                   <p className="text-xs text-slate-500 truncate">{user.email}</p>
-<<<<<<< HEAD
-                  <p className="text-xs text-slate-400 mt-0.5 capitalize">{user.role}</p>
-=======
                   <p className="text-xs text-slate-400 mt-0.5">{user.role}</p>
->>>>>>> develop
                 </div>
               )}
               <Link
@@ -177,29 +155,11 @@ export function AppShell({ children }: { children: ReactNode }) {
                 Abrechnung
               </Link>
               <Link
-<<<<<<< HEAD
-                href="/aufgaben"
-=======
                 href="/mitarbeitende"
->>>>>>> develop
                 role="menuitem"
                 onClick={() => setMenuOpen(false)}
                 className="flex items-center px-4 py-2 text-sm text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
               >
-<<<<<<< HEAD
-                Aufgaben
-              </Link>
-              {user?.role === "admin" && (
-                <Link
-                  href="/nutzerverwaltung"
-                  role="menuitem"
-                  onClick={() => setMenuOpen(false)}
-                  className="flex items-center px-4 py-2 text-sm text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
-                >
-                  Nutzerverwaltung
-                </Link>
-              )}
-=======
                 Mitarbeitende
               </Link>
               <Link
@@ -210,7 +170,6 @@ export function AppShell({ children }: { children: ReactNode }) {
               >
                 Reporting
               </Link>
->>>>>>> develop
               <hr className="my-1 border-slate-100 dark:border-slate-800" />
               <button
                 type="button"

@@ -60,14 +60,10 @@ function currentPeriod(): string {
 }
 
 function euroStr(cents: number): string {
-<<<<<<< HEAD
-  return new Intl.NumberFormat("de-DE", { style: "currency", currency: "EUR" }).format(cents / 100);
-=======
   return new Intl.NumberFormat("de-DE", {
     style: "currency",
     currency: "EUR",
   }).format(cents / 100);
->>>>>>> develop
 }
 
 function pct(a: number, b: number): string {

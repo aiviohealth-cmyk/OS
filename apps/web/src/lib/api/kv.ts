@@ -322,46 +322,6 @@ export function getServiceRecordPdfUrl(id: string): string {
   return `${process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001"}/v1/kv/service-records/${id}/pdf`;
 }
 
-<<<<<<< HEAD
-// ─── Contract Annexes ────────────────────────────────────────────────────────
-
-export type AnnexType = "a" | "b" | "c" | "d";
-
-export interface ContractAnnex {
-  id: string;
-  contractId: string;
-  annexType: AnnexType;
-  status: "signed" | "revoked" | "pending";
-  signedAt?: string;
-  revokedAt?: string;
-  signerName?: string;
-  deviceInfo?: string;
-}
-
-export interface SignAnnexInput {
-  signerName: string;
-  signatureData?: string;
-  deviceInfo?: string;
-}
-
-export async function listAnnexes(contractId: string): Promise<ContractAnnex[]> {
-  return apiClient.get<ContractAnnex[]>(`/v1/kv/contracts/${contractId}/annexes`);
-}
-
-export async function signAnnex(
-  contractId: string,
-  type: AnnexType,
-  data: SignAnnexInput
-): Promise<void> {
-  return apiClient.post<void>(`/v1/kv/contracts/${contractId}/annexes/${type}/sign`, data);
-}
-
-export async function revokeAnnex(contractId: string, type: AnnexType): Promise<void> {
-  return apiClient.post<void>(`/v1/kv/contracts/${contractId}/annexes/${type}/revoke`, {});
-}
-
-=======
->>>>>>> develop
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
 export function leistungsartLabel(la: Leistungsart): string {
@@ -375,12 +335,8 @@ export function leistungsartLabel(la: Leistungsart): string {
 }
 
 export function formatCents(cents: number): string {
-<<<<<<< HEAD
-  return new Intl.NumberFormat("de-DE", { style: "currency", currency: "EUR" }).format(cents / 100);
-=======
   return new Intl.NumberFormat("de-DE", {
     style: "currency",
     currency: "EUR",
   }).format(cents / 100);
->>>>>>> develop
 }

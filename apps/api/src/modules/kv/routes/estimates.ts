@@ -200,8 +200,6 @@ export async function estimatesRoutes(fastify: FastifyInstance) {
       return reply.send(buffer);
     }
   );
-<<<<<<< HEAD
-=======
 
   // POST /v1/kv/estimates/:id/email — KVA als PDF an Kostenträger senden
   fastify.post(
@@ -286,5 +284,4 @@ export async function estimatesRoutes(fastify: FastifyInstance) {
       });
     }
   );
->>>>>>> develop
 }
