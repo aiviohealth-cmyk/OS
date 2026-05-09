@@ -10,25 +10,7 @@ export type Leistungsart =
 
 export type AnnexType = "full" | "partial" | "trial";
 
-export interface ContractAnnex {
-  id: string;
-  contractId: string;
-  annexType: AnnexType;
-  status: ContractAnnexStatus;
-  validFrom: string;
-  validTo?: string;
-  changes: Array<{
-    field: string;
-    oldValue: any;
-    newValue: any;
-  }>>;
-  reason?: string;
-  meta?: Record<string, any>;
-  createdAt: string;
-  updatedAt: string;
-}
-
-export type ContractAnnexStatus = "draft" | "active" | "revoked" | "expired"
+export type ContractAnnexStatus = "draft" | "active" | "revoked" | "expired";
 
 export type EstimateStatus = "draft" | "sent" | "accepted" | "rejected" | "expired";
 
@@ -337,7 +319,7 @@ export async function getAnnex(id: string): Promise<ContractAnnex> {
   const result = await apiClient.get<ContractAnnex>(`/v1/kv/annexes/${id}`);
   return {
     ...result,
-    meta: result.meta ?? {}
+    meta: result.meta ?? {},
   };
 }
 
