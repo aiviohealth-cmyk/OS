@@ -9,12 +9,7 @@ import { QrIntakeFlow } from "@/components/organisms/klienten/QrIntakeFlow";
 import { IntakeReviewForm } from "@/components/organisms/klienten/IntakeReviewForm";
 import type { IntakeMethod, KlientIntakeDaten } from "@/components/organisms/klienten/types";
 
-type WizardStep =
-  | "method_pick"
-  | "nfc_scan"
-  | "qr_scan"
-  | "review"
-  | "done";
+type WizardStep = "method_pick" | "nfc_scan" | "qr_scan" | "review" | "done";
 
 export default function NeuerKlientPage() {
   const router = useRouter();
@@ -74,7 +69,8 @@ export default function NeuerKlientPage() {
             onClick={() => {
               if (step === "review") {
                 if (method === "nfc") setStep("nfc_scan");
-                else if (method === "verordnung_qr" || method === "medikationsplan_qr") setStep("qr_scan");
+                else if (method === "verordnung_qr" || method === "medikationsplan_qr")
+                  setStep("qr_scan");
                 else setStep("method_pick");
               } else {
                 setStep("method_pick");
@@ -139,7 +135,8 @@ export default function NeuerKlientPage() {
               onSuccess={handleSuccess}
               onBack={() => {
                 if (method === "nfc") setStep("nfc_scan");
-                else if (method === "verordnung_qr" || method === "medikationsplan_qr") setStep("qr_scan");
+                else if (method === "verordnung_qr" || method === "medikationsplan_qr")
+                  setStep("qr_scan");
                 else setStep("method_pick");
               }}
             />
@@ -147,11 +144,13 @@ export default function NeuerKlientPage() {
         )}
 
         {step === "done" && (
-          <SuccessView onNewClient={() => {
-            setStep("method_pick");
-            setMethod(null);
-            setIntakeDaten({});
-          }} />
+          <SuccessView
+            onNewClient={() => {
+              setStep("method_pick");
+              setMethod(null);
+              setIntakeDaten({});
+            }}
+          />
         )}
       </div>
     </main>
@@ -166,9 +165,7 @@ function SuccessView({ onNewClient }: { onNewClient: () => void }) {
       </div>
       <div>
         <h2 className="text-xl font-bold text-gray-900">Klient angelegt</h2>
-        <p className="text-gray-500 text-sm mt-1">
-          Der neue Klient wurde erfolgreich gespeichert.
-        </p>
+        <p className="text-gray-500 text-sm mt-1">Der neue Klient wurde erfolgreich gespeichert.</p>
       </div>
       <div className="flex flex-col w-full gap-3">
         <Link
@@ -191,7 +188,16 @@ function SuccessView({ onNewClient }: { onNewClient: () => void }) {
 
 function ChevronLeftIcon({ className }: { className?: string }) {
   return (
-    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg
+      className={className}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2.5}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
       <polyline points="15 18 9 12 15 6" />
     </svg>
   );
@@ -199,7 +205,16 @@ function ChevronLeftIcon({ className }: { className?: string }) {
 
 function CheckIcon({ className }: { className?: string }) {
   return (
-    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg
+      className={className}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2.5}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
       <polyline points="20 6 9 17 4 12" />
     </svg>
   );
@@ -207,7 +222,16 @@ function CheckIcon({ className }: { className?: string }) {
 
 function CheckCircleIcon({ className }: { className?: string }) {
   return (
-    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg
+      className={className}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
       <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
       <polyline points="22 4 12 14.01 9 11.01" />
     </svg>

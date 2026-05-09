@@ -3,7 +3,7 @@
 import { useState, useRef, useEffect, useCallback } from "react";
 import type { KlientIntakeDaten, IntakeMethod, Medikament } from "./types";
 
-type QrState = "idle" | "scanning" | "success" | "error" | "unsupported";
+type QrState = "idle" | "scanning" | "success" | "error";
 
 interface QrIntakeFlowProps {
   mode: Extract<IntakeMethod, "verordnung_qr" | "medikationsplan_qr">;
@@ -16,13 +16,8 @@ interface QrIntakeFlowProps {
 function parseVerordnungQr(raw: string): KlientIntakeDaten {
   // Muster 10 / 13 / 16 QR encoding is a key=value or pipe-delimited format.
   // Reference: KBV_ITA_VGEX format used on German prescription QR codes.
-  // Format example:
-  //   HC1:... (for EU DCC)
-  // Or proprietary KBV format:
-  //   MR1\nPN|Mustermann|Max|19800101\nIC|F32.9\n...
   const data: KlientIntakeDaten = {};
 
-  // Attempt KBV-style pipe-delimited parse
   const lines = raw.split(/\r?\n/);
   for (const line of lines) {
     const [tag, ...parts] = line.split("|");
@@ -37,7 +32,7 @@ function parseVerordnungQr(raw: string): KlientIntakeDaten {
         data.krankenkasse = parts[1]?.trim() || undefined;
         break;
       case "IC": // ICD-Code
-        data.icdDiagnosen = [...(data.icdDiagnosen ?? []), ...(parts.filter(Boolean))];
+        data.icdDiagnosen = [...(data.icdDiagnosen ?? []), ...parts.filter(Boolean)];
         break;
       case "LS": // Leistung
         data.verordneteLeistungen = [...(data.verordneteLeistungen ?? []), parts.join(" ").trim()];
@@ -55,14 +50,11 @@ function parseVerordnungQr(raw: string): KlientIntakeDaten {
     }
   }
 
-  // If parsing yielded nothing, treat raw string as opaque and leave data mostly empty
-  // so the review form gives the user a chance to fill it in.
   return data;
 }
 
 function parseMedikationsplanQr(raw: string): KlientIntakeDaten {
   // AMTS-Standard (Aktionsplan Medikationssicherheit) QR format
-  // Segment identifiers: P (Patient), A (Arzt), M (Medikament), Z (Zusatzzeile)
   const data: KlientIntakeDaten = {};
   const medikamente: Medikament[] = [];
   let currentMed: Medikament | null = null;
@@ -106,7 +98,6 @@ function parseMedikationsplanQr(raw: string): KlientIntakeDaten {
 }
 
 function formatDate(raw: string): string {
-  // Normalize YYYYMMDD → YYYY-MM-DD or leave ISO format as-is
   if (/^\d{8}$/.test(raw)) {
     return `${raw.slice(0, 4)}-${raw.slice(4, 6)}-${raw.slice(6, 8)}`;
   }
@@ -119,7 +110,14 @@ const LABELS = {
   verordnung_qr: {
     title: "Verordnung (QR-Code)",
     subtitle: "Muster 10 / 13 / 16 — Kamera auf QR-Code richten",
-    fields: ["Name & Vorname", "Geburtsdatum", "Versicherungsnummer", "ICD-Diagnosen", "Verordnete Leistungen", "Arzt / Praxis"],
+    fields: [
+      "Name & Vorname",
+      "Geburtsdatum",
+      "Versicherungsnummer",
+      "ICD-Diagnosen",
+      "Verordnete Leistungen",
+      "Arzt / Praxis",
+    ],
   },
   medikationsplan_qr: {
     title: "Medikationsplan (QR-Code)",
@@ -134,22 +132,19 @@ export function QrIntakeFlow({ mode, onData, onCancel }: QrIntakeFlowProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const rafRef = useRef<number>(0);
-  const canvasRef = useRef<HTMLCanvasElement>(null);
 
   const label = LABELS[mode];
 
-  const isBarcodeDetectorSupported =
-    typeof window !== "undefined" && "BarcodeDetector" in window;
+  const isBarcodeDetectorSupported = typeof window !== "undefined" && "BarcodeDetector" in window;
 
   const stopCamera = useCallback(() => {
     cancelAnimationFrame(rafRef.current);
-    streamRef.current?.getTracks().forEach((t: MediaStreamTrack) => t.stop());
+    for (const t of streamRef.current?.getTracks() ?? []) t.stop();
     streamRef.current = null;
   }, []);
 
   const startScan = useCallback(async () => {
     setError(null);
-
     setState("scanning");
 
     try {
@@ -163,7 +158,9 @@ export function QrIntakeFlow({ mode, onData, onCancel }: QrIntakeFlowProps) {
         await videoRef.current.play();
       }
 
-      let detector;
+      let detector:
+        | { detect(source: HTMLVideoElement): Promise<Array<{ rawValue: string }>> }
+        | undefined;
       if (isBarcodeDetectorSupported) {
         // @ts-expect-error — BarcodeDetector not yet in TS lib
         detector = new BarcodeDetector({ formats: ["qr_code"] });
@@ -181,29 +178,7 @@ export function QrIntakeFlow({ mode, onData, onCancel }: QrIntakeFlowProps) {
               const raw: string = barcodes[0].rawValue;
               stopCamera();
               const parsed =
-                mode === "verordnung_qr"
-                  ? parseVerordnungQr(raw)
-                  : parseMedikationsplanQr(raw);
-              setState("success");
-              onData(parsed);
-              return;
-            }
-          } else if (jsQR) {
-            if (!canvasRef.current) return;
-            const canvas = canvasRef.current;
-            const context = canvas.getContext('2d');
-            if (!context) return;
-            canvas.width = videoRef.current.videoWidth;
-            canvas.height = videoRef.current.videoHeight;
-            context.drawImage(videoRef.current, 0, 0, canvas.width, canvas.height);
-            const imageData = context.getImageData(0, 0, canvas.width, canvas.height);
-            const code = jsQR(imageData.data, imageData.width, imageData.height, { inversionAttempts: "dontInvert" });
-            if (code) {
-              stopCamera();
-              const parsed =
-                mode === "verordnung_qr"
-                  ? parseVerordnungQr(code.data)
-                  : parseMedikationsplanQr(code.data);
+                mode === "verordnung_qr" ? parseVerordnungQr(raw) : parseMedikationsplanQr(raw);
               setState("success");
               onData(parsed);
               return;
@@ -226,7 +201,7 @@ export function QrIntakeFlow({ mode, onData, onCancel }: QrIntakeFlowProps) {
       );
       setState("error");
     }
-  }, [isBarcodeDetectorSupported, mode, onData, stopCamera, jsQR]);
+  }, [isBarcodeDetectorSupported, mode, onData, stopCamera]);
 
   useEffect(() => () => stopCamera(), [stopCamera]);
 
@@ -234,23 +209,6 @@ export function QrIntakeFlow({ mode, onData, onCancel }: QrIntakeFlowProps) {
     stopCamera();
     setState("idle");
   }, [stopCamera]);
-
-  // Remove dead code: state 'unsupported' is never set
-  // if (state === "unsupported") {
-  //   return (
-  //     <div className="flex flex-col items-center gap-5 py-8 text-center px-4">
-  //       <div className="w-16 h-16 bg-yellow-100 rounded-full flex items-center justify-center">
-  //         <AlertIcon className="w-8 h-8 text-yellow-500" />
-  //       </div>
-  //       <div>
-  //         <h3 className="font-semibold text-gray-900 text-lg">QR-Scan wird geladen...</h3>
-  //         <p className="text-sm text-gray-500 mt-1">
-  //           Für iOS wird der QR-Scanner initialisiert.
-  //         </p>
-  //       </div>
-  //     </div>
-  //   );
-  //
 
   if (state === "scanning") {
     return (
@@ -264,7 +222,6 @@ export function QrIntakeFlow({ mode, onData, onCancel }: QrIntakeFlowProps) {
             muted
             aria-label="Kamera-Vorschau"
           />
-          {/* Scan target overlay */}
           <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
             <div className="w-52 h-52 relative">
               <span className="absolute top-0 left-0 w-8 h-8 border-t-4 border-l-4 border-white rounded-tl-lg" />
@@ -314,10 +271,18 @@ export function QrIntakeFlow({ mode, onData, onCancel }: QrIntakeFlowProps) {
           <p className="text-sm text-gray-500 mt-1">{error}</p>
         </div>
         <div className="flex flex-col w-full gap-3">
-          <button type="button" onClick={startScan} className="w-full py-4 bg-blue-600 text-white font-semibold rounded-xl active:scale-95 transition-transform">
+          <button
+            type="button"
+            onClick={startScan}
+            className="w-full py-4 bg-blue-600 text-white font-semibold rounded-xl active:scale-95 transition-transform"
+          >
             Erneut versuchen
           </button>
-          <button type="button" onClick={onCancel} className="w-full py-3 bg-gray-100 text-gray-700 font-medium rounded-xl active:scale-95 transition-transform">
+          <button
+            type="button"
+            onClick={onCancel}
+            className="w-full py-3 bg-gray-100 text-gray-700 font-medium rounded-xl active:scale-95 transition-transform"
+          >
             Abbrechen
           </button>
         </div>
@@ -336,65 +301,22 @@ export function QrIntakeFlow({ mode, onData, onCancel }: QrIntakeFlowProps) {
         <p className="text-sm text-gray-500 mt-1 leading-relaxed">{label.subtitle}</p>
       </div>
       <div className="bg-blue-50 rounded-2xl p-4 w-full text-left">
-        <p className="text-xs font-semibold text-blue-700 uppercase tracking-wide mb-2">Übertragene Felder</p>
+        <p className="text-xs font-semibold text-blue-700 uppercase tracking-wide mb-2">
+          Übertragene Felder
+        </p>
         <ul className="text-sm text-blue-800 space-y-1">
           {label.fields.map((f) => (
             <li key={f}>• {f}</li>
           ))}
         </ul>
       </div>
-        <button
-          type="button"
-          onClick={startScan}
-          disabled={!isBarcodeDetectorSupported && !jsQR}
-          className="w-full py-5 bg-blue-600 text-white font-bold text-lg rounded-2xl shadow-md active:scale-95 transition-transform focus:outline-none focus:ring-4 focus:ring-blue-300 disabled:opacity-50 disabled:cursor-not-allowed"
-        >
-          {(!isBarcodeDetectorSupported && !jsQR) ? "Lädt..." : "Kamera starten"}
-        </button>
-    </div
-      <div>
-        <h3 className="font-semibold text-gray-900 text-lg">{label.title}</h3>
-        <p className="text-sm text-gray-500 mt-1 leading-relaxed">{label.subtitle}</p>
-      </div>
-      <div className="bg-blue-50 rounded-2xl p-4 w-full text-left">
-        <p className="text-xs font-semibold text-blue-700 uppercase tracking-wide mb-2">Übertragene Felder</p>
-        <ul className="text-sm text-blue-800 space-y-1">
-          {label.fields.map((f) => (
-            <li key={f}>• {f}</li>
-          ))}
-        </ul>
-      </div>
-        <button
-          type="button"
-          onClick={startScan}
-          disabled={!isBarcodeDetectorSupported && !jsQR}
-          className="w-full py-5 bg-blue-600 text-white font-bold text-lg rounded-2xl shadow-md active:scale-95 transition-transform focus:outline-none focus:ring-4 focus:ring-blue-300 disabled:opacity-50 disabled:cursor-not-allowed"
-        >
-          {(!isBarcodeDetectorSupported && !jsQR) ? "Lädt..." : "Kamera starten"}
-        </button>
-    </div>
-      <div>
-        <h3 className="font-semibold text-gray-900 text-lg">{label.title}</h3>
-        <p className="text-sm text-gray-500 mt-1 leading-relaxed">{label.subtitle}</p>
-      </div>
-      <div className="bg-blue-50 rounded-2xl p-4 w-full text-left">
-        <p className="text-xs font-semibold text-blue-700 uppercase tracking-wide mb-2">Übertragene Felder</p>
-        <ul className="text-sm text-blue-800 space-y-1">
-          {label.fields.map((f) => (
-            <li key={f}>• {f}</li>
-          ))}
-        </ul>
-      </div>
-        <button
-          type="button"
-          onClick={startScan}
-          disabled={!isBarcodeDetectorSupported && !jsQR}
-          className="w-full py-5 bg-blue-600 text-white font-bold text-lg rounded-2xl shadow-md active:scale-95 transition-transform focus:outline-none focus:ring-4 focus:ring-blue-300 disabled:opacity-50 disabled:cursor-not-allowed"
-        >
-          {(!isBarcodeDetectorSupported && !jsQR) ? "Lädt..." : "Kamera starten"}
-        </button>
-    </div>
-  );
+      <button
+        type="button"
+        onClick={startScan}
+        className="w-full py-5 bg-blue-600 text-white font-bold text-lg rounded-2xl shadow-md active:scale-95 transition-transform focus:outline-none focus:ring-4 focus:ring-blue-300"
+      >
+        Kamera starten
+      </button>
       <button type="button" onClick={onCancel} className="text-sm text-gray-400 underline">
         Abbrechen
       </button>
@@ -404,7 +326,16 @@ export function QrIntakeFlow({ mode, onData, onCancel }: QrIntakeFlowProps) {
 
 function QrCodeIcon({ className }: { className?: string }) {
   return (
-    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg
+      className={className}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.5}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
       <rect x="3" y="3" width="7" height="7" rx="1" />
       <rect x="14" y="3" width="7" height="7" rx="1" />
       <rect x="3" y="14" width="7" height="7" rx="1" />
@@ -418,7 +349,16 @@ function QrCodeIcon({ className }: { className?: string }) {
 
 function CheckIcon({ className }: { className?: string }) {
   return (
-    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg
+      className={className}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2.5}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
       <polyline points="20 6 9 17 4 12" />
     </svg>
   );
@@ -426,7 +366,16 @@ function CheckIcon({ className }: { className?: string }) {
 
 function AlertIcon({ className }: { className?: string }) {
   return (
-    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg
+      className={className}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
       <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
       <line x1="12" y1="9" x2="12" y2="13" />
       <line x1="12" y1="17" x2="12.01" y2="17" />

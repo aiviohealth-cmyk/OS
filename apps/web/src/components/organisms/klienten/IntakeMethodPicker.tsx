@@ -46,18 +46,19 @@ interface IntakeMethodPickerProps {
 
 export function IntakeMethodPicker({ onSelect, onClose, nfcSupported }: IntakeMethodPickerProps) {
   return (
-    <div
-      className="fixed inset-0 z-50 flex flex-col justify-end bg-black/40"
+    <dialog
+      open
+      className="fixed inset-0 z-50 m-0 flex h-full w-full max-h-none max-w-none flex-col justify-end border-0 bg-black/40 p-0"
       onClick={(e) => e.target === e.currentTarget && onClose()}
       onKeyDown={(e) => e.key === "Escape" && onClose()}
-      role="dialog"
-      aria-modal="true"
       aria-label="Klienten anlegen — Methode wählen"
     >
       <div className="bg-gray-50 rounded-t-3xl p-5 pb-8 max-h-[90vh] overflow-y-auto">
         <div className="w-10 h-1 bg-gray-300 rounded-full mx-auto mb-5" aria-hidden="true" />
         <h2 className="text-lg font-bold text-gray-900 mb-1 text-center">Neuer Klient</h2>
-        <p className="text-sm text-gray-500 mb-5 text-center">Wie möchten Sie die Daten erfassen?</p>
+        <p className="text-sm text-gray-500 mb-5 text-center">
+          Wie möchten Sie die Daten erfassen?
+        </p>
 
         <div className="flex flex-col gap-3">
           <MethodCard
@@ -101,13 +102,22 @@ export function IntakeMethodPicker({ onSelect, onClose, nfcSupported }: IntakeMe
           Abbrechen
         </button>
       </div>
-    </div>
+    </dialog>
   );
 }
 
 function PencilIcon({ className }: { className?: string }) {
   return (
-    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg
+      className={className}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
       <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
       <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
     </svg>
@@ -116,7 +126,16 @@ function PencilIcon({ className }: { className?: string }) {
 
 function NfcIcon({ className }: { className?: string }) {
   return (
-    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg
+      className={className}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
       <path d="M6 8.32a7.43 7.43 0 0 1 0 7.36" />
       <path d="M9.46 6.21a11.76 11.76 0 0 1 0 11.58" />
       <path d="M12.91 4.1a15.91 15.91 0 0 1 .01 15.8" />
@@ -127,7 +146,16 @@ function NfcIcon({ className }: { className?: string }) {
 
 function QrIcon({ className }: { className?: string }) {
   return (
-    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg
+      className={className}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
       <rect x="3" y="3" width="7" height="7" rx="1" />
       <rect x="14" y="3" width="7" height="7" rx="1" />
       <rect x="3" y="14" width="7" height="7" rx="1" />
@@ -141,7 +169,16 @@ function QrIcon({ className }: { className?: string }) {
 
 function PillIcon({ className }: { className?: string }) {
   return (
-    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg
+      className={className}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
       <path d="M10.5 20H4a2 2 0 0 1-2-2V5c0-1.1.9-2 2-2h3.93a2 2 0 0 1 1.66.9l.82 1.2a2 2 0 0 0 1.66.9H20a2 2 0 0 1 2 2v3" />
       <circle cx="18" cy="18" r="3" />
       <path d="M18 15v6M15 18h6" />
@@ -151,7 +188,16 @@ function PillIcon({ className }: { className?: string }) {
 
 function ChevronRightIcon({ className }: { className?: string }) {
   return (
-    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg
+      className={className}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2.5}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
       <polyline points="9 18 15 12 9 6" />
     </svg>
   );

@@ -14,7 +14,12 @@ interface IntakeReviewFormProps {
 
 type SubmitState = "idle" | "saving" | "done" | "error";
 
-export function IntakeReviewForm({ method, initialData, onSuccess, onBack }: IntakeReviewFormProps) {
+export function IntakeReviewForm({
+  method,
+  initialData,
+  onSuccess,
+  onBack,
+}: IntakeReviewFormProps) {
   const [data, setData] = useState<KlientIntakeDaten>(initialData);
   const [submitState, setSubmitState] = useState<SubmitState>("idle");
   const [submitError, setSubmitError] = useState<string | null>(null);
@@ -174,7 +179,10 @@ export function IntakeReviewForm({ method, initialData, onSuccess, onBack }: Int
               onChange={(e) =>
                 setData((prev) => ({
                   ...prev,
-                  icdDiagnosen: e.target.value.split(",").map((s) => s.trim()).filter(Boolean),
+                  icdDiagnosen: e.target.value
+                    .split(",")
+                    .map((s) => s.trim())
+                    .filter(Boolean),
                 }))
               }
               placeholder="F32.9, Z74.0"
@@ -187,7 +195,10 @@ export function IntakeReviewForm({ method, initialData, onSuccess, onBack }: Int
               onChange={(e) =>
                 setData((prev) => ({
                   ...prev,
-                  verordneteLeistungen: e.target.value.split(",").map((s) => s.trim()).filter(Boolean),
+                  verordneteLeistungen: e.target.value
+                    .split(",")
+                    .map((s) => s.trim())
+                    .filter(Boolean),
                 }))
               }
               placeholder="LK 1a, LK 4"
@@ -245,7 +256,7 @@ export function IntakeReviewForm({ method, initialData, onSuccess, onBack }: Int
           <div className="flex flex-col gap-3">
             {data.medikamente!.map((med, i) => (
               <MedikamentCard
-                key={`med-${i}`}
+                key={med.name}
                 med={med}
                 onChange={(updated) =>
                   setData((prev) => {
@@ -260,9 +271,7 @@ export function IntakeReviewForm({ method, initialData, onSuccess, onBack }: Int
         </>
       )}
 
-      {submitError && (
-        <p className="text-sm text-red-600 text-center">{submitError}</p>
-      )}
+      {submitError && <p className="text-sm text-red-600 text-center">{submitError}</p>}
 
       <div className="flex flex-col gap-3 pt-2">
         <button
@@ -291,24 +300,43 @@ function MedikamentCard({
   med: Medikament;
   onChange: (m: Medikament) => void;
 }) {
-  const set = (key: keyof Medikament, val: string) =>
-    onChange({ ...med, [key]: val || undefined });
+  const set = (key: keyof Medikament, val: string) => onChange({ ...med, [key]: val || undefined });
 
   return (
     <div className="bg-white rounded-2xl border border-gray-100 p-4 flex flex-col gap-3">
       <div className="grid grid-cols-2 gap-3">
         <FormField label="Medikament" className="col-span-2">
-          <input type="text" value={med.name} onChange={(e) => set("name", e.target.value)} className={inputClass} required />
+          <input
+            type="text"
+            value={med.name}
+            onChange={(e) => set("name", e.target.value)}
+            className={inputClass}
+            required
+          />
         </FormField>
         <FormField label="Stärke">
-          <input type="text" value={med.staerke ?? ""} onChange={(e) => set("staerke", e.target.value)} placeholder="10mg" className={inputClass} />
+          <input
+            type="text"
+            value={med.staerke ?? ""}
+            onChange={(e) => set("staerke", e.target.value)}
+            placeholder="10mg"
+            className={inputClass}
+          />
         </FormField>
         <FormField label="Form">
-          <input type="text" value={med.darreichungsform ?? ""} onChange={(e) => set("darreichungsform", e.target.value)} placeholder="Tablette" className={inputClass} />
+          <input
+            type="text"
+            value={med.darreichungsform ?? ""}
+            onChange={(e) => set("darreichungsform", e.target.value)}
+            placeholder="Tablette"
+            className={inputClass}
+          />
         </FormField>
       </div>
       <div>
-        <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-2">Dosierung</p>
+        <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-2">
+          Dosierung
+        </p>
         <div className="grid grid-cols-4 gap-2">
           {(
             [
@@ -333,7 +361,12 @@ function MedikamentCard({
       </div>
       {med.einnahmehinweis !== undefined && (
         <FormField label="Hinweis">
-          <input type="text" value={med.einnahmehinweis ?? ""} onChange={(e) => set("einnahmehinweis", e.target.value)} className={inputClass} />
+          <input
+            type="text"
+            value={med.einnahmehinweis ?? ""}
+            onChange={(e) => set("einnahmehinweis", e.target.value)}
+            className={inputClass}
+          />
         </FormField>
       )}
     </div>
@@ -355,16 +388,17 @@ function dataToApiPayload(d: KlientIntakeDaten) {
       postalCode: d.plz,
       city: d.ort,
     },
-    verordnung: d.icdDiagnosen || d.verordneteLeistungen
-      ? {
-          icdCodes: d.icdDiagnosen,
-          leistungen: d.verordneteLeistungen,
-          von: d.verordnungVon,
-          bis: d.verordnungBis,
-          arzt: d.arzt,
-          praxis: d.praxis,
-        }
-      : undefined,
+    verordnung:
+      d.icdDiagnosen || d.verordneteLeistungen
+        ? {
+            icdCodes: d.icdDiagnosen,
+            leistungen: d.verordneteLeistungen,
+            von: d.verordnungVon,
+            bis: d.verordnungBis,
+            arzt: d.arzt,
+            praxis: d.praxis,
+          }
+        : undefined,
     medikamente: d.medikamente,
   };
 }
@@ -394,11 +428,13 @@ function FormField({
 }) {
   return (
     <div className={`flex flex-col gap-1 ${className ?? ""}`}>
-      <label className="text-xs font-semibold text-gray-500">
-        {label}
-        {required && <span className="text-red-500 ml-0.5">*</span>}
+      <label className="flex flex-col gap-1 text-xs font-semibold text-gray-500">
+        <span>
+          {label}
+          {required && <span className="text-red-500 ml-0.5">*</span>}
+        </span>
+        {children}
       </label>
-      {children}
     </div>
   );
 }
@@ -427,7 +463,16 @@ function SectionHeader({
 
 function PersonIcon({ className }: { className?: string }) {
   return (
-    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg
+      className={className}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
       <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
       <circle cx="12" cy="7" r="4" />
     </svg>
@@ -436,7 +481,16 @@ function PersonIcon({ className }: { className?: string }) {
 
 function FileIcon({ className }: { className?: string }) {
   return (
-    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg
+      className={className}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
       <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
       <polyline points="14 2 14 8 20 8" />
       <line x1="16" y1="13" x2="8" y2="13" />
@@ -448,7 +502,16 @@ function FileIcon({ className }: { className?: string }) {
 
 function PillIcon({ className }: { className?: string }) {
   return (
-    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg
+      className={className}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
       <path d="M10.5 20H4a2 2 0 0 1-2-2V5c0-1.1.9-2 2-2h3.93a2 2 0 0 1 1.66.9l.82 1.2a2 2 0 0 0 1.66.9H20a2 2 0 0 1 2 2v3" />
       <circle cx="18" cy="18" r="3" />
       <path d="M18 15v6M15 18h6" />

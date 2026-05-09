@@ -51,7 +51,10 @@ function parseEgkNdefRecord(record: NDEFRecord): Partial<KlientIntakeDaten> {
 function parseVCard(vcard: string): Partial<KlientIntakeDaten> {
   const lines = vcard.split(/\r?\n/);
   const get = (prefix: string) =>
-    lines.find((l) => l.startsWith(prefix))?.slice(prefix.length).trim() ?? undefined;
+    lines
+      .find((l) => l.startsWith(prefix))
+      ?.slice(prefix.length)
+      .trim() ?? undefined;
 
   const fn = get("FN:");
   const nameParts = fn?.split(" ") ?? [];
@@ -142,8 +145,8 @@ export function NfcIntakeFlow({ onData, onFallback, onCancel }: NfcIntakeFlowPro
         <div>
           <h3 className="font-semibold text-gray-900 text-lg">NFC nicht verfügbar</h3>
           <p className="text-sm text-gray-500 mt-1">
-            Dieses Gerät oder der Browser unterstützt keine Web-NFC-Funktion.
-            Bitte Chrome auf Android verwenden oder manuell eingeben.
+            Dieses Gerät oder der Browser unterstützt keine Web-NFC-Funktion. Bitte Chrome auf
+            Android verwenden oder manuell eingeben.
           </p>
         </div>
         <button
@@ -238,11 +241,14 @@ export function NfcIntakeFlow({ onData, onFallback, onCancel }: NfcIntakeFlowPro
       <div>
         <h3 className="font-semibold text-gray-900 text-lg">Krankenkassenkarte (NFC)</h3>
         <p className="text-sm text-gray-500 mt-1 leading-relaxed">
-          Gerät muss NFC-fähig sein. Die Karte auflegen und Stammdaten werden automatisch übernommen.
+          Gerät muss NFC-fähig sein. Die Karte auflegen und Stammdaten werden automatisch
+          übernommen.
         </p>
       </div>
       <div className="bg-blue-50 rounded-2xl p-4 w-full text-left">
-        <p className="text-xs font-semibold text-blue-700 uppercase tracking-wide mb-2">Übertragene Felder</p>
+        <p className="text-xs font-semibold text-blue-700 uppercase tracking-wide mb-2">
+          Übertragene Felder
+        </p>
         <ul className="text-sm text-blue-800 space-y-1">
           <li>• Name &amp; Vorname</li>
           <li>• Geburtsdatum</li>
@@ -257,11 +263,7 @@ export function NfcIntakeFlow({ onData, onFallback, onCancel }: NfcIntakeFlowPro
       >
         NFC-Scan starten
       </button>
-      <button
-        type="button"
-        onClick={onFallback}
-        className="text-sm text-gray-400 underline"
-      >
+      <button type="button" onClick={onFallback} className="text-sm text-gray-400 underline">
         Stattdessen manuell eingeben
       </button>
     </div>
@@ -272,7 +274,16 @@ export function NfcIntakeFlow({ onData, onFallback, onCancel }: NfcIntakeFlowPro
 
 function NfcWaveIcon({ className }: { className?: string }) {
   return (
-    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg
+      className={className}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.5}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
       <path d="M6 8.32a7.43 7.43 0 0 1 0 7.36" />
       <path d="M9.46 6.21a11.76 11.76 0 0 1 0 11.58" />
       <path d="M12.91 4.1a15.91 15.91 0 0 1 .01 15.8" />
@@ -283,7 +294,16 @@ function NfcWaveIcon({ className }: { className?: string }) {
 
 function CheckIcon({ className }: { className?: string }) {
   return (
-    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg
+      className={className}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2.5}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
       <polyline points="20 6 9 17 4 12" />
     </svg>
   );
@@ -291,11 +311,19 @@ function CheckIcon({ className }: { className?: string }) {
 
 function AlertIcon({ className }: { className?: string }) {
   return (
-    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg
+      className={className}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
       <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
       <line x1="12" y1="9" x2="12" y2="13" />
       <line x1="12" y1="17" x2="12.01" y2="17" />
     </svg>
   );
 }
-
