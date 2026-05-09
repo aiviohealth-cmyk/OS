@@ -553,7 +553,7 @@ function StammdatenTab({
             </h2>
             <div className="flex gap-2">
               <Badge variant="info" size="sm">
-                {pflegeGradLabel(patient.pflegeGrad)}
+                {pflegeGradLabel(patient.pflegeGrad ?? "")}
               </Badge>
               <Badge
                 variant={
