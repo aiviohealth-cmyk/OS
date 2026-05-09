@@ -104,9 +104,7 @@ function ScanOverlay({ onClose }: { onClose: () => void }) {
             )}
           </div>
           <h2 className="text-base font-semibold text-slate-900">
-            {phase === "scanning"
-              ? "Vorsysteme werden gesucht…"
-              : "Kein Vorsystem gefunden"}
+            {phase === "scanning" ? "Vorsysteme werden gesucht…" : "Kein Vorsystem gefunden"}
           </h2>
           <p className="text-sm text-slate-500">
             {phase === "scanning"
@@ -162,8 +160,8 @@ function DropZone({
       return;
     }
     if (
-      !["text/xml", "text/csv", "application/xml", "application/csv"].some(
-        (t) => file.type.includes(t.split("/")[1] as string),
+      !["text/xml", "text/csv", "application/xml", "application/csv"].some((t) =>
+        file.type.includes(t.split("/")[1] as string)
       ) &&
       !file.name.match(/\.(xml|csv)$/i)
     ) {
@@ -217,9 +215,7 @@ function DropZone({
         </svg>
         <div className="text-center">
           <p className="text-sm font-medium text-slate-700">
-            {uploading
-              ? "Wird verarbeitet…"
-              : "Drag & Drop oder klicken zum Auswählen"}
+            {uploading ? "Wird verarbeitet…" : "Drag & Drop oder klicken zum Auswählen"}
           </p>
           <p className="text-xs text-slate-500 mt-1">XML, CSV · max. 50 MB</p>
         </div>
@@ -342,9 +338,7 @@ function DuplicateModal({
   pairs: DuplicatePair[];
   onResolve: (decisions: Record<string, "merge" | "skip">) => void;
 }) {
-  const [decisions, setDecisions] = useState<Record<string, "merge" | "skip">>(
-    {},
-  );
+  const [decisions, setDecisions] = useState<Record<string, "merge" | "skip">>({});
 
   function decide(id: string, action: "merge" | "skip") {
     setDecisions((p: Record<string, "merge" | "skip">) => ({
@@ -380,10 +374,7 @@ function DuplicateModal({
           {pairs.map((pair) => {
             const dec = decisions[pair.id];
             return (
-              <div
-                key={pair.id}
-                className="rounded-xl border border-slate-200 overflow-hidden"
-              >
+              <div key={pair.id} className="rounded-xl border border-slate-200 overflow-hidden">
                 <div className="px-4 py-3 bg-slate-50 border-b border-slate-100">
                   <div className="flex items-center justify-between">
                     <span className="text-xs text-slate-500">
@@ -401,9 +392,7 @@ function DuplicateModal({
                       {Math.round(pair.confidence * 100)}% Match
                     </span>
                   </div>
-                  <p className="text-xs text-slate-500 mt-0.5">
-                    Vorhanden: {pair.existingName}
-                  </p>
+                  <p className="text-xs text-slate-500 mt-0.5">Vorhanden: {pair.existingName}</p>
                 </div>
                 <div className="flex gap-2 px-4 py-3">
                   <button
@@ -548,36 +537,26 @@ export default function MigrationPanel({ onSkip, onDone }: Props) {
 
   function updateRow(id: string, field: keyof MigrationRow, value: string) {
     setRows((prev: MigrationRow[]) =>
-      prev.map((r: MigrationRow) =>
-        r.id === id ? { ...r, [field]: value } : r,
-      ),
+      prev.map((r: MigrationRow) => (r.id === id ? { ...r, [field]: value } : r))
     );
   }
 
   function deleteRow(id: string) {
-    setRows((prev: MigrationRow[]) =>
-      prev.filter((r: MigrationRow) => r.id !== id),
-    );
+    setRows((prev: MigrationRow[]) => prev.filter((r: MigrationRow) => r.id !== id));
   }
 
   function toggleRow(id: string) {
     setRows((prev: MigrationRow[]) =>
-      prev.map((r: MigrationRow) =>
-        r.id === id ? { ...r, selected: !r.selected } : r,
-      ),
+      prev.map((r: MigrationRow) => (r.id === id ? { ...r, selected: !r.selected } : r))
     );
   }
 
   function toggleAll(select: boolean) {
-    setRows((prev: MigrationRow[]) =>
-      prev.map((r: MigrationRow) => ({ ...r, selected: select })),
-    );
+    setRows((prev: MigrationRow[]) => prev.map((r: MigrationRow) => ({ ...r, selected: select })));
   }
 
   async function startImport(selectedOnly: boolean) {
-    const toImport = selectedOnly
-      ? rows.filter((r: MigrationRow) => r.selected)
-      : rows;
+    const toImport = selectedOnly ? rows.filter((r: MigrationRow) => r.selected) : rows;
     if (toImport.length === 0) return;
 
     setPhase("importing");
@@ -637,9 +616,7 @@ export default function MigrationPanel({ onSkip, onDone }: Props) {
     }
   }
 
-  function handleDuplicateResolve(
-    _decisions: Record<string, "merge" | "skip">,
-  ) {
+  function handleDuplicateResolve(_decisions: Record<string, "merge" | "skip">) {
     setPhase("done");
   }
 
@@ -668,12 +645,10 @@ export default function MigrationPanel({ onSkip, onDone }: Props) {
               </svg>
             </div>
             <div>
-              <h2 className="text-lg font-bold text-slate-900">
-                Daten aus Vorsystem importieren
-              </h2>
+              <h2 className="text-lg font-bold text-slate-900">Daten aus Vorsystem importieren</h2>
               <p className="text-sm text-slate-500 mt-1">
-                Wir suchen nach Medifox und anderen Vorsystemen — oder Sie laden
-                eine Exportdatei hoch.
+                Wir suchen nach Medifox und anderen Vorsystemen — oder Sie laden eine Exportdatei
+                hoch.
               </p>
             </div>
           </div>
@@ -704,12 +679,10 @@ export default function MigrationPanel({ onSkip, onDone }: Props) {
       {(phase === "upload" || phase === "uploading") && (
         <div className="bg-white rounded-xl border border-slate-200 p-6 sm:p-8 space-y-4">
           <div>
-            <h2 className="text-lg font-semibold text-slate-800 mb-1">
-              Exportdatei hochladen
-            </h2>
+            <h2 className="text-lg font-semibold text-slate-800 mb-1">Exportdatei hochladen</h2>
             <p className="text-sm text-slate-500">
-              Exportieren Sie Ihre Daten aus dem Vorsystem und laden Sie die
-              Datei hoch (XML oder CSV).
+              Exportieren Sie Ihre Daten aus dem Vorsystem und laden Sie die Datei hoch (XML oder
+              CSV).
             </p>
           </div>
           <DropZone onFile={handleFile} uploading={phase === "uploading"} />
@@ -744,8 +717,7 @@ export default function MigrationPanel({ onSkip, onDone }: Props) {
                   {rows.length} Einträge gefunden
                 </h2>
                 <p className="text-xs text-slate-500 mt-0.5">
-                  Bearbeiten Sie Daten direkt in der Tabelle, bevor Sie
-                  importieren.
+                  Bearbeiten Sie Daten direkt in der Tabelle, bevor Sie importieren.
                 </p>
               </div>
               <div className="flex items-center gap-2 flex-shrink-0">
@@ -769,12 +741,7 @@ export default function MigrationPanel({ onSkip, onDone }: Props) {
           </div>
 
           <div className="p-4">
-            <DataGrid
-              rows={rows}
-              onUpdate={updateRow}
-              onDelete={deleteRow}
-              onToggle={toggleRow}
-            />
+            <DataGrid rows={rows} onUpdate={updateRow} onDelete={deleteRow} onToggle={toggleRow} />
           </div>
 
           <div className="flex gap-3 px-4 pb-4">
@@ -801,9 +768,7 @@ export default function MigrationPanel({ onSkip, onDone }: Props) {
       {phase === "importing" && (
         <div className="bg-white rounded-xl border border-slate-200 p-8 text-center space-y-4">
           <div className="w-12 h-12 mx-auto border-4 border-blue-600 border-t-transparent rounded-full animate-spin" />
-          <p className="text-sm font-medium text-slate-700">
-            Daten werden importiert…
-          </p>
+          <p className="text-sm font-medium text-slate-700">Daten werden importiert…</p>
           <div
             className="h-2 bg-slate-200 rounded-full overflow-hidden"
             role="progressbar"
@@ -843,12 +808,8 @@ export default function MigrationPanel({ onSkip, onDone }: Props) {
             </svg>
           </div>
           <div>
-            <h2 className="text-lg font-bold text-slate-900">
-              Import abgeschlossen!
-            </h2>
-            <p className="text-sm text-slate-500 mt-1">
-              Ihre Daten wurden erfolgreich importiert.
-            </p>
+            <h2 className="text-lg font-bold text-slate-900">Import abgeschlossen!</h2>
+            <p className="text-sm text-slate-500 mt-1">Ihre Daten wurden erfolgreich importiert.</p>
           </div>
           <button
             type="button"

@@ -31,12 +31,8 @@ export const leistungsnachweise = pgTable("leistungsnachweise", {
   // Set when status → 'billed'; references billing.service_records.id
   billingServiceRecordId: text("billing_service_record_id"),
   deletedAt: timestamp("deleted_at", { withTimezone: true }),
-  createdAt: timestamp("created_at", { withTimezone: true })
-    .notNull()
-    .defaultNow(),
-  updatedAt: timestamp("updated_at", { withTimezone: true })
-    .notNull()
-    .defaultNow(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
 export type Leistungsnachweis = typeof leistungsnachweise.$inferSelect;

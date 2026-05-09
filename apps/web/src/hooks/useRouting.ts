@@ -18,10 +18,7 @@ interface UseRoutingReturn {
  * Re-fetches automatically whenever `stops` identity changes (new array ref).
  * Aborts any in-flight request when stops change mid-flight.
  */
-export function useRouting(
-  stops: LatLng[],
-  options: UseRoutingOptions = {},
-): UseRoutingReturn {
+export function useRouting(stops: LatLng[], options: UseRoutingOptions = {}): UseRoutingReturn {
   const { enabled = true } = options;
 
   const [route, setRoute] = useState<RouteResult | null>(null);

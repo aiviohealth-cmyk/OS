@@ -5,9 +5,7 @@ import { getPendingEntries, deleteOfflineEntry } from "../offline/db";
 import { docClient } from "../api/documentation";
 
 export function useOfflineSync() {
-  const [syncStatus, setSyncStatus] = useState<"idle" | "syncing" | "error">(
-    "idle",
-  );
+  const [syncStatus, setSyncStatus] = useState<"idle" | "syncing" | "error">("idle");
   const [pendingCount, setPendingCount] = useState(0);
 
   const syncPendingEntries = useCallback(async () => {
@@ -22,9 +20,7 @@ export function useOfflineSync() {
         return;
       }
 
-      const result = await docClient.bulkSyncEntries(
-        pending.map((entry) => entry.payload),
-      );
+      const result = await docClient.bulkSyncEntries(pending.map((entry) => entry.payload));
 
       for (const synced of result.synced) {
         await deleteOfflineEntry(synced.clientId);

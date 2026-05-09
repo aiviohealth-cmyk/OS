@@ -56,9 +56,7 @@ describe("documentation_only codes", () => {
   it("returns OK for STURZ_DOKUMENTATION", async () => {
     const db = makeMockDb({});
     const result = await runPrecheck(db, {
-      zusatzleistungen: [
-        { code: "STURZ_DOKUMENTATION", description: "Sturzdoku" },
-      ],
+      zusatzleistungen: [{ code: "STURZ_DOKUMENTATION", description: "Sturzdoku" }],
     });
     expect(result.overallStatus).toBe("OK");
     expect(result.items[0]?.status).toBe("OK");
@@ -68,9 +66,7 @@ describe("documentation_only codes", () => {
   it("returns OK for SCHMERZ_DOKUMENTATION", async () => {
     const db = makeMockDb({});
     const result = await runPrecheck(db, {
-      zusatzleistungen: [
-        { code: "SCHMERZ_DOKUMENTATION", description: "Schmerzdoku" },
-      ],
+      zusatzleistungen: [{ code: "SCHMERZ_DOKUMENTATION", description: "Schmerzdoku" }],
     });
     expect(result.items[0]?.status).toBe("OK");
   });
@@ -78,9 +74,7 @@ describe("documentation_only codes", () => {
   it("returns OK for ZEITUEBERZIEHUNG with documentation reason", async () => {
     const db = makeMockDb({});
     const result = await runPrecheck(db, {
-      zusatzleistungen: [
-        { code: "ZEITUEBERZIEHUNG", description: "Zeitüberschreitung" },
-      ],
+      zusatzleistungen: [{ code: "ZEITUEBERZIEHUNG", description: "Zeitüberschreitung" }],
     });
     expect(result.items[0]?.status).toBe("OK");
     expect(result.items[0]?.reason).toContain("dokumentationspflichtig");
@@ -128,9 +122,7 @@ describe("ZUSATZ_KOERPERPFLEGE_ERWEITERT (SGB XI)", () => {
   it("returns WARNUNG when no active contract", async () => {
     const db = makeMockDb({ contract: null });
     const result = await runPrecheck(db, {
-      zusatzleistungen: [
-        { code: "ZUSATZ_KOERPERPFLEGE_ERWEITERT", description: "Dusche" },
-      ],
+      zusatzleistungen: [{ code: "ZUSATZ_KOERPERPFLEGE_ERWEITERT", description: "Dusche" }],
     });
     expect(result.items[0]?.status).toBe("WARNUNG");
     expect(result.items[0]?.reason).toContain("Pflegevertrag");
@@ -139,9 +131,7 @@ describe("ZUSATZ_KOERPERPFLEGE_ERWEITERT (SGB XI)", () => {
   it("returns WARNUNG when Kostenträger is inactive", async () => {
     const db = makeMockDb({ kt: { id: "kt-1", active: false } });
     const result = await runPrecheck(db, {
-      zusatzleistungen: [
-        { code: "ZUSATZ_KOERPERPFLEGE_ERWEITERT", description: "Dusche" },
-      ],
+      zusatzleistungen: [{ code: "ZUSATZ_KOERPERPFLEGE_ERWEITERT", description: "Dusche" }],
     });
     expect(result.items[0]?.status).toBe("WARNUNG");
     expect(result.items[0]?.reason).toContain("Kostenträger");
@@ -154,9 +144,7 @@ describe("ZUSATZ_WUNDVERSORGUNG (SGB V)", () => {
   it("always returns WARNUNG — Verordnung required, cannot auto-confirm", async () => {
     const db = makeMockDb({});
     const result = await runPrecheck(db, {
-      zusatzleistungen: [
-        { code: "ZUSATZ_WUNDVERSORGUNG", description: "Wundversorgung" },
-      ],
+      zusatzleistungen: [{ code: "ZUSATZ_WUNDVERSORGUNG", description: "Wundversorgung" }],
     });
     expect(result.items[0]?.status).toBe("WARNUNG");
     expect(result.items[0]?.sgbType).toBe("V");
@@ -172,9 +160,7 @@ describe("unknown codes", () => {
   it("returns WARNUNG and prompts manual review", async () => {
     const db = makeMockDb({});
     const result = await runPrecheck(db, {
-      zusatzleistungen: [
-        { code: "UNKNOWN_CODE_XYZ", description: "Unbekannte Leistung" },
-      ],
+      zusatzleistungen: [{ code: "UNKNOWN_CODE_XYZ", description: "Unbekannte Leistung" }],
     });
     expect(result.items[0]?.status).toBe("WARNUNG");
     expect(result.items[0]?.reason).toContain("manuelle Prüfung");
@@ -213,9 +199,7 @@ describe("overall status aggregation", () => {
   it("checkedAt is a valid ISO datetime", async () => {
     const db = makeMockDb({});
     const result = await runPrecheck(db, {
-      zusatzleistungen: [
-        { code: "STURZ_DOKUMENTATION", description: "Sturzdoku" },
-      ],
+      zusatzleistungen: [{ code: "STURZ_DOKUMENTATION", description: "Sturzdoku" }],
     });
     expect(() => new Date(result.checkedAt)).not.toThrow();
     expect(new Date(result.checkedAt).getFullYear()).toBeGreaterThan(2020);

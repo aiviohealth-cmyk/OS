@@ -12,14 +12,10 @@ import {
 export class EmployeeDocumentService {
   constructor(private tenantId: string) {}
 
-  async list(
-    filters: { staffId?: string; docType?: string } = {},
-  ): Promise<EmployeeDocument[]> {
+  async list(filters: { staffId?: string; docType?: string } = {}): Promise<EmployeeDocument[]> {
     const conditions = [eq(employeeDocuments.tenantId, this.tenantId)];
-    if (filters.staffId)
-      conditions.push(eq(employeeDocuments.staffId, filters.staffId));
-    if (filters.docType)
-      conditions.push(eq(employeeDocuments.docType, filters.docType as any));
+    if (filters.staffId) conditions.push(eq(employeeDocuments.staffId, filters.staffId));
+    if (filters.docType) conditions.push(eq(employeeDocuments.docType, filters.docType as any));
     return db
       .select()
       .from(employeeDocuments)
@@ -31,19 +27,11 @@ export class EmployeeDocumentService {
     const [doc] = await db
       .select()
       .from(employeeDocuments)
-      .where(
-        and(
-          eq(employeeDocuments.id, id),
-          eq(employeeDocuments.tenantId, this.tenantId),
-        ),
-      );
+      .where(and(eq(employeeDocuments.id, id), eq(employeeDocuments.tenantId, this.tenantId)));
     return doc ?? null;
   }
 
-  async getByIdForStaff(
-    id: string,
-    staffId: string,
-  ): Promise<EmployeeDocument | null> {
+  async getByIdForStaff(id: string, staffId: string): Promise<EmployeeDocument | null> {
     const [doc] = await db
       .select()
       .from(employeeDocuments)
@@ -51,8 +39,8 @@ export class EmployeeDocumentService {
         and(
           eq(employeeDocuments.id, id),
           eq(employeeDocuments.tenantId, this.tenantId),
-          eq(employeeDocuments.staffId, staffId),
-        ),
+          eq(employeeDocuments.staffId, staffId)
+        )
       );
     return doc ?? null;
   }
@@ -71,9 +59,7 @@ export class EmployeeDocumentService {
     const [member] = await db
       .select({ id: staff.id })
       .from(staff)
-      .where(
-        and(eq(staff.id, params.staffId), eq(staff.tenantId, this.tenantId)),
-      );
+      .where(and(eq(staff.id, params.staffId), eq(staff.tenantId, this.tenantId)));
     if (!member) throw new Error("Staff not found");
 
     const key = `employee-docs/${this.tenantId}/${params.staffId}/${Date.now()}-${params.fileName}`;
@@ -115,11 +101,6 @@ export class EmployeeDocumentService {
     await deleteFile(doc.s3Key);
     await db
       .delete(employeeDocuments)
-      .where(
-        and(
-          eq(employeeDocuments.id, id),
-          eq(employeeDocuments.tenantId, this.tenantId),
-        ),
-      );
+      .where(and(eq(employeeDocuments.id, id), eq(employeeDocuments.tenantId, this.tenantId)));
   }
 }

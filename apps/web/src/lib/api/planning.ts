@@ -62,12 +62,9 @@ export interface CreateTourPayload {
 
 export const planningAPI = {
   getUnplannedVisits: (date: string) =>
-    apiClient.get<UnplannedVisit[]>(
-      `/v1/visits?date=${date}&status=unassigned`,
-    ),
+    apiClient.get<UnplannedVisit[]>(`/v1/visits?date=${date}&status=unassigned`),
 
-  getTours: (date: string) =>
-    apiClient.get<PlanningTour[]>(`/v1/tours?date=${date}&view=planning`),
+  getTours: (date: string) => apiClient.get<PlanningTour[]>(`/v1/tours?date=${date}&view=planning`),
 
   assignVisit: (visitId: string, tourId: string) =>
     apiClient.patch<AssignVisitResponse>(`/v1/visits/${visitId}`, { tourId }),
@@ -82,6 +79,5 @@ export const planningAPI = {
       visitIds,
     }),
 
-  createTour: (payload: CreateTourPayload) =>
-    apiClient.post<PlanningTour>("/v1/tours", payload),
+  createTour: (payload: CreateTourPayload) => apiClient.post<PlanningTour>("/v1/tours", payload),
 };

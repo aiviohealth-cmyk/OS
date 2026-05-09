@@ -9,10 +9,7 @@ import {
   isNull,
   desc,
 } from "@aivio/db";
-import type {
-  CreateVerordnung,
-  UpdateVerordnung,
-} from "../schemas/verordnung.schema.js";
+import type { CreateVerordnung, UpdateVerordnung } from "../schemas/verordnung.schema.js";
 
 export class VerordnungenService {
   private tenantId: TenantId;
@@ -27,7 +24,7 @@ export class VerordnungenService {
       where: and(
         eq(verordnungen.patientId, patientId),
         eq(verordnungen.tenantId, this.tenantId),
-        isNull(verordnungen.deletedAt),
+        isNull(verordnungen.deletedAt)
       ),
       orderBy: desc(verordnungen.ausstellungsDatum),
     });
@@ -39,7 +36,7 @@ export class VerordnungenService {
       where: and(
         eq(verordnungen.id, id),
         eq(verordnungen.tenantId, this.tenantId),
-        isNull(verordnungen.deletedAt),
+        isNull(verordnungen.deletedAt)
       ),
     });
     return v ?? null;
@@ -50,10 +47,7 @@ export class VerordnungenService {
 
     // Verify patient belongs to tenant
     const patient = await db.query.patients.findFirst({
-      where: and(
-        eq(patients.id, patientId),
-        eq(patients.tenantId, this.tenantId),
-      ),
+      where: and(eq(patients.id, patientId), eq(patients.tenantId, this.tenantId)),
     });
     if (!patient) throw new Error("PATIENT_NOT_FOUND");
 
@@ -100,9 +94,7 @@ export class VerordnungenService {
         }),
         updatedAt: new Date(),
       } as any)
-      .where(
-        and(eq(verordnungen.id, id), eq(verordnungen.tenantId, this.tenantId)),
-      )
+      .where(and(eq(verordnungen.id, id), eq(verordnungen.tenantId, this.tenantId)))
       .returning();
 
     return result;
@@ -115,22 +107,14 @@ export class VerordnungenService {
     if (!v) throw new Error("VERORDNUNG_NOT_FOUND");
 
     const plan = await db.query.carePlans.findFirst({
-      where: and(
-        eq(carePlans.id, planId),
-        eq(carePlans.tenantId, this.tenantId),
-      ),
+      where: and(eq(carePlans.id, planId), eq(carePlans.tenantId, this.tenantId)),
     });
     if (!plan) throw new Error("PLAN_NOT_FOUND");
 
     const [result] = await db
       .update(verordnungen)
       .set({ carePlanId: planId, updatedAt: new Date() } as any)
-      .where(
-        and(
-          eq(verordnungen.id, verordnungId),
-          eq(verordnungen.tenantId, this.tenantId),
-        ),
-      )
+      .where(and(eq(verordnungen.id, verordnungId), eq(verordnungen.tenantId, this.tenantId)))
       .returning();
 
     return result;

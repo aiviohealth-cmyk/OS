@@ -14,8 +14,7 @@ export function TenantSwitcher() {
   useEffect(() => {
     if (!open) return;
     function handleOutside(e: MouseEvent) {
-      if (ref.current && !ref.current.contains(e.target as Node))
-        setOpen(false);
+      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
     }
     document.addEventListener("mousedown", handleOutside);
     return () => document.removeEventListener("mousedown", handleOutside);
@@ -37,9 +36,7 @@ export function TenantSwitcher() {
   }
 
   if (loading) {
-    return (
-      <div className="h-8 w-32 bg-slate-100 dark:bg-slate-800 animate-pulse rounded-lg" />
-    );
+    return <div className="h-8 w-32 bg-slate-100 dark:bg-slate-800 animate-pulse rounded-lg" />;
   }
 
   const label = activeTenant?.name ?? "Mandant wählen";
@@ -55,10 +52,7 @@ export function TenantSwitcher() {
         disabled={switching}
         className="flex items-center gap-2 h-8 px-3 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors disabled:opacity-50 max-w-[200px]"
       >
-        <span
-          className="w-2 h-2 rounded-full bg-blue-500 shrink-0"
-          aria-hidden="true"
-        />
+        <span className="w-2 h-2 rounded-full bg-blue-500 shrink-0" aria-hidden="true" />
         <span className="truncate">{switching ? "Wechselt…" : label}</span>
         <svg
           className={`w-3.5 h-3.5 text-slate-400 shrink-0 transition-transform ${open ? "rotate-180" : ""}`}
@@ -68,11 +62,7 @@ export function TenantSwitcher() {
           strokeWidth={2}
           aria-hidden="true"
         >
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            d="M19 9l-7 7-7-7"
-          />
+          <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
         </svg>
       </button>
 
@@ -106,9 +96,7 @@ export function TenantSwitcher() {
                 >
                   <span
                     className={`w-2 h-2 rounded-full shrink-0 ${
-                      t.id === activeTenant?.id
-                        ? "bg-blue-500"
-                        : "bg-slate-300 dark:bg-slate-600"
+                      t.id === activeTenant?.id ? "bg-blue-500" : "bg-slate-300 dark:bg-slate-600"
                     }`}
                     aria-hidden="true"
                   />
@@ -122,11 +110,7 @@ export function TenantSwitcher() {
                       strokeWidth={2.5}
                       aria-hidden="true"
                     >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        d="M5 13l4 4L19 7"
-                      />
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
                     </svg>
                   )}
                 </button>
@@ -148,11 +132,7 @@ export function TenantSwitcher() {
               strokeWidth={2}
               aria-hidden="true"
             >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                d="M12 5v14M5 12h14"
-              />
+              <path strokeLinecap="round" strokeLinejoin="round" d="M12 5v14M5 12h14" />
             </svg>
             <span>Neuen Mandanten hinzufügen</span>
           </button>

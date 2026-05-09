@@ -5,18 +5,9 @@ import { useParams, useRouter } from "next/navigation";
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { OfflineIndicator } from "@/components/offline-indicator";
-import {
-  saveExpertAssessmentOffline,
-  type OfflineExpertAssessment,
-} from "@/lib/offline/vitals-db";
+import { saveExpertAssessmentOffline, type OfflineExpertAssessment } from "@/lib/offline/vitals-db";
 
-type StandardType =
-  | "DEKUBITUS"
-  | "STURZ"
-  | "ERNAEHRUNG"
-  | "SCHMERZ"
-  | "KONTINENZ"
-  | "WUNDEN";
+type StandardType = "DEKUBITUS" | "STURZ" | "ERNAEHRUNG" | "SCHMERZ" | "KONTINENZ" | "WUNDEN";
 
 const STANDARD_LABELS: Record<StandardType, string> = {
   DEKUBITUS: "Dekubitusprophylaxe",
@@ -129,15 +120,10 @@ const KONTINENZ_PROFILES = [
   "Nicht kompensierte Inkontinenz",
 ] as const;
 
-function getRiskLabel(
-  score: number,
-  standard: StandardType,
-): { label: string; color: string } {
+function getRiskLabel(score: number, standard: StandardType): { label: string; color: string } {
   if (standard === "DEKUBITUS") {
-    if (score <= 9)
-      return { label: "Sehr hohes Risiko", color: "text-red-600 bg-red-100" };
-    if (score <= 12)
-      return { label: "Hohes Risiko", color: "text-red-500 bg-red-50" };
+    if (score <= 9) return { label: "Sehr hohes Risiko", color: "text-red-600 bg-red-100" };
+    if (score <= 12) return { label: "Hohes Risiko", color: "text-red-500 bg-red-50" };
     if (score <= 14)
       return {
         label: "Mittleres Risiko",
@@ -149,8 +135,7 @@ function getRiskLabel(
     };
   }
   if (standard === "ERNAEHRUNG") {
-    if (score < 8)
-      return { label: "Mangelernährt", color: "text-red-600 bg-red-100" };
+    if (score < 8) return { label: "Mangelernährt", color: "text-red-600 bg-red-100" };
     if (score < 12)
       return {
         label: "Risiko der Mangelernährung",
@@ -159,8 +144,7 @@ function getRiskLabel(
     return { label: "Normal", color: "text-green-600 bg-green-100" };
   }
   if (standard === "SCHMERZ") {
-    if (score >= 7)
-      return { label: "Starke Schmerzen", color: "text-red-600 bg-red-100" };
+    if (score >= 7) return { label: "Starke Schmerzen", color: "text-red-600 bg-red-100" };
     if (score >= 4)
       return {
         label: "Moderate Schmerzen",
@@ -227,9 +211,7 @@ export default function ExpertStandardPage() {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4">
         <div className="text-center">
-          <p className="text-gray-500 mb-4">
-            Unbekannter Expertenstandard: {standard}
-          </p>
+          <p className="text-gray-500 mb-4">Unbekannter Expertenstandard: {standard}</p>
           <button
             type="button"
             onClick={() => router.back()}
@@ -247,9 +229,7 @@ export default function ExpertStandardPage() {
       <div className="min-h-screen bg-gray-50 flex items-center justify-center p-8">
         <div className="bg-white rounded-xl border border-gray-200 p-8 text-center max-w-sm">
           <div className="text-4xl mb-4">🩹</div>
-          <h2 className="text-lg font-semibold text-gray-900 mb-2">
-            Wundversorgung
-          </h2>
+          <h2 className="text-lg font-semibold text-gray-900 mb-2">Wundversorgung</h2>
           <p className="text-sm text-gray-500 mb-6">
             Die detaillierte Wunddokumentation ist im Wunden-Modul verfügbar.
           </p>
@@ -268,11 +248,7 @@ export default function ExpertStandardPage() {
   const mnaTotal = Object.values(mnaScores).reduce((a, b) => a + b, 0);
 
   const currentScore =
-    standard === "DEKUBITUS"
-      ? bradenTotal
-      : standard === "ERNAEHRUNG"
-        ? mnaTotal
-        : nrsScore;
+    standard === "DEKUBITUS" ? bradenTotal : standard === "ERNAEHRUNG" ? mnaTotal : nrsScore;
   const riskInfo = getRiskLabel(currentScore, standard);
 
   const handleTugStart = () => {
@@ -364,9 +340,7 @@ export default function ExpertStandardPage() {
           &#8592;
         </button>
         <div className="flex-1">
-          <h1 className="text-lg font-semibold text-gray-900">
-            {STANDARD_LABELS[standard]}
-          </h1>
+          <h1 className="text-lg font-semibold text-gray-900">{STANDARD_LABELS[standard]}</h1>
           <p className="text-xs text-gray-500">Expertenstandard Assessment</p>
         </div>
         <button
@@ -412,9 +386,7 @@ export default function ExpertStandardPage() {
         )}
 
         {/* Score Summary */}
-        {(standard === "DEKUBITUS" ||
-          standard === "ERNAEHRUNG" ||
-          standard === "SCHMERZ") && (
+        {(standard === "DEKUBITUS" || standard === "ERNAEHRUNG" || standard === "SCHMERZ") && (
           <div
             className={`rounded-xl border p-4 ${riskInfo.color} border-current border-opacity-30`}
           >
@@ -429,9 +401,8 @@ export default function ExpertStandardPage() {
                   <p className="text-xs opacity-75">
                     max.{" "}
                     {BRADEN_CATEGORIES.reduce(
-                      (a, c) =>
-                        a + (c.options[c.options.length - 1]?.value ?? 0),
-                      0,
+                      (a, c) => a + (c.options[c.options.length - 1]?.value ?? 0),
+                      0
                     )}{" "}
                     Punkte
                   </p>
@@ -449,9 +420,7 @@ export default function ExpertStandardPage() {
               <div className="space-y-4">
                 {BRADEN_CATEGORIES.map((cat) => (
                   <div key={cat.id}>
-                    <p className="text-sm font-medium text-gray-700 mb-2">
-                      {cat.label}
-                    </p>
+                    <p className="text-sm font-medium text-gray-700 mb-2">{cat.label}</p>
                     <div className="grid grid-cols-2 gap-2">
                       {cat.options.map((opt) => (
                         <button
@@ -470,8 +439,7 @@ export default function ExpertStandardPage() {
                               : "border-gray-200 text-gray-700 hover:border-blue-300",
                           ].join(" ")}
                         >
-                          <span className="font-bold">{opt.value}</span> —{" "}
-                          {opt.label}
+                          <span className="font-bold">{opt.value}</span> — {opt.label}
                         </button>
                       ))}
                     </div>
@@ -480,9 +448,7 @@ export default function ExpertStandardPage() {
               </div>
             </div>
             <div className="bg-white rounded-xl border border-gray-200 p-4">
-              <h2 className="font-semibold text-gray-900 mb-3">
-                Lagerungsplan
-              </h2>
+              <h2 className="font-semibold text-gray-900 mb-3">Lagerungsplan</h2>
               <textarea
                 value={lagerungsplan}
                 onChange={(e) => setLagerungsplan(e.target.value)}
@@ -492,9 +458,7 @@ export default function ExpertStandardPage() {
               />
             </div>
             <div className="bg-white rounded-xl border border-gray-200 p-4">
-              <h2 className="font-semibold text-gray-900 mb-3">
-                Hautinspektion
-              </h2>
+              <h2 className="font-semibold text-gray-900 mb-3">Hautinspektion</h2>
               <textarea
                 value={hautinspektion}
                 onChange={(e) => setHautinspektion(e.target.value)}
@@ -510,12 +474,9 @@ export default function ExpertStandardPage() {
         {standard === "STURZ" && (
           <>
             <div className="bg-white rounded-xl border border-gray-200 p-4">
-              <h2 className="font-semibold text-gray-900 mb-2">
-                Timed Up and Go (TUG)
-              </h2>
+              <h2 className="font-semibold text-gray-900 mb-2">Timed Up and Go (TUG)</h2>
               <p className="text-xs text-gray-500 mb-4">
-                Patient vom Stuhl aufstehen, 3 Meter gehen, umdrehen,
-                zurückgehen und hinsetzen.
+                Patient vom Stuhl aufstehen, 3 Meter gehen, umdrehen, zurückgehen und hinsetzen.
               </p>
               <div className="flex items-center gap-4">
                 <div className="flex-1 text-center">
@@ -573,9 +534,7 @@ export default function ExpertStandardPage() {
             </div>
             <div className="bg-white rounded-xl border border-gray-200 p-4">
               <div className="flex items-center justify-between mb-3">
-                <h2 className="font-semibold text-gray-900">
-                  Sturzpräventionsmaßnahmen
-                </h2>
+                <h2 className="font-semibold text-gray-900">Sturzpräventionsmaßnahmen</h2>
                 <button
                   type="button"
                   onClick={() => setSturzMeasures((p) => [...p, ""])}
@@ -602,9 +561,7 @@ export default function ExpertStandardPage() {
                     {sturzMeasures.length > 1 && (
                       <button
                         type="button"
-                        onClick={() =>
-                          setSturzMeasures((p) => p.filter((_, j) => j !== i))
-                        }
+                        onClick={() => setSturzMeasures((p) => p.filter((_, j) => j !== i))}
                         className="text-gray-400 hover:text-red-500 px-2"
                       >
                         ✕
@@ -627,17 +584,13 @@ export default function ExpertStandardPage() {
               <div className="space-y-4">
                 {MNA_ITEMS.map((item) => (
                   <div key={item.id}>
-                    <p className="text-sm font-medium text-gray-700 mb-2">
-                      {item.label}
-                    </p>
+                    <p className="text-sm font-medium text-gray-700 mb-2">{item.label}</p>
                     <div className="flex gap-2">
                       {[...Array(item.max + 1).keys()].map((score) => (
                         <button
                           key={`mna-${item.id}-score-${score}`}
                           type="button"
-                          onClick={() =>
-                            setMnaScores((p) => ({ ...p, [item.id]: score }))
-                          }
+                          onClick={() => setMnaScores((p) => ({ ...p, [item.id]: score }))}
                           className={[
                             "flex-1 py-2 rounded-lg border text-sm font-semibold transition-colors",
                             mnaScores[item.id] === score
@@ -692,20 +645,13 @@ export default function ExpertStandardPage() {
               {bmiWeight && bmiHeight && (
                 <div className="p-3 bg-blue-50 rounded-lg text-center">
                   <p className="text-sm text-blue-700 font-medium">
-                    BMI:{" "}
-                    {(
-                      Number(bmiWeight) /
-                      (Number(bmiHeight) / 100) ** 2
-                    ).toFixed(1)}{" "}
-                    kg/m²
+                    BMI: {(Number(bmiWeight) / (Number(bmiHeight) / 100) ** 2).toFixed(1)} kg/m²
                   </p>
                 </div>
               )}
             </div>
             <div className="bg-white rounded-xl border border-gray-200 p-4">
-              <h2 className="font-semibold text-gray-900 mb-3">
-                Trinkprotokoll
-              </h2>
+              <h2 className="font-semibold text-gray-900 mb-3">Trinkprotokoll</h2>
               <textarea
                 value={trinkprotokoll}
                 onChange={(e) => setTrinkprotokoll(e.target.value)}
@@ -721,9 +667,7 @@ export default function ExpertStandardPage() {
         {standard === "SCHMERZ" && (
           <>
             <div className="bg-white rounded-xl border border-gray-200 p-4">
-              <h2 className="font-semibold text-gray-900 mb-4">
-                Schmerzintensität (NRS)
-              </h2>
+              <h2 className="font-semibold text-gray-900 mb-4">Schmerzintensität (NRS)</h2>
               <div className="mb-4">
                 <div className="flex justify-between text-xs text-gray-500 mb-1">
                   <span>Kein Schmerz</span>
@@ -747,15 +691,11 @@ export default function ExpertStandardPage() {
               </div>
               <div className={`text-center p-3 rounded-lg ${riskInfo.color}`}>
                 <span className="text-2xl font-bold">{nrsScore}</span>
-                <span className="text-sm font-medium ml-2">
-                  {riskInfo.label}
-                </span>
+                <span className="text-sm font-medium ml-2">{riskInfo.label}</span>
               </div>
             </div>
             <div className="bg-white rounded-xl border border-gray-200 p-4">
-              <h2 className="font-semibold text-gray-900 mb-3">
-                Schmerztagebuch
-              </h2>
+              <h2 className="font-semibold text-gray-900 mb-3">Schmerztagebuch</h2>
               <textarea
                 value={schmerztagebuch}
                 onChange={(e) => setSchmerztagebuch(e.target.value)}
@@ -765,9 +705,7 @@ export default function ExpertStandardPage() {
               />
             </div>
             <div className="bg-white rounded-xl border border-gray-200 p-4">
-              <h2 className="font-semibold text-gray-900 mb-3">
-                Bedarfsmedikation
-              </h2>
+              <h2 className="font-semibold text-gray-900 mb-3">Bedarfsmedikation</h2>
               <textarea
                 value={bedarfsmedikation}
                 onChange={(e) => setBedarfsmedikation(e.target.value)}
@@ -783,9 +721,7 @@ export default function ExpertStandardPage() {
         {standard === "KONTINENZ" && (
           <>
             <div className="bg-white rounded-xl border border-gray-200 p-4">
-              <h2 className="font-semibold text-gray-900 mb-3">
-                Kontinenzprofil
-              </h2>
+              <h2 className="font-semibold text-gray-900 mb-3">Kontinenzprofil</h2>
               <div className="space-y-2">
                 {KONTINENZ_PROFILES.map((profile) => (
                   <button
@@ -805,9 +741,7 @@ export default function ExpertStandardPage() {
               </div>
             </div>
             <div className="bg-white rounded-xl border border-gray-200 p-4">
-              <h2 className="font-semibold text-gray-900 mb-3">
-                Miktionsprotokoll
-              </h2>
+              <h2 className="font-semibold text-gray-900 mb-3">Miktionsprotokoll</h2>
               <textarea
                 value={miktionsprotokoll}
                 onChange={(e) => setMiktionsprotokoll(e.target.value)}

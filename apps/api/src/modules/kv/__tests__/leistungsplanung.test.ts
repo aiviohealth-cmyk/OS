@@ -154,12 +154,8 @@ describe("LeistungsplanungService – State Machine", () => {
 
     it("transitions follow the correct order", () => {
       const order = validStatuses;
-      expect(order.indexOf("entwurf")).toBeLessThan(
-        order.indexOf("freigegeben"),
-      );
-      expect(order.indexOf("freigegeben")).toBeLessThan(
-        order.indexOf("in_abrechnung"),
-      );
+      expect(order.indexOf("entwurf")).toBeLessThan(order.indexOf("freigegeben"));
+      expect(order.indexOf("freigegeben")).toBeLessThan(order.indexOf("in_abrechnung"));
     });
   });
 });
@@ -170,10 +166,7 @@ describe("LeistungsplanungService – KVA Generation", () => {
       { priceCents: 2500, unitsPerPeriod: 5 }, // 12,500
       { priceCents: 1800, unitsPerPeriod: 3 }, //  5,400
     ];
-    const total = positionen.reduce(
-      (sum, p) => sum + p.priceCents * p.unitsPerPeriod,
-      0,
-    );
+    const total = positionen.reduce((sum, p) => sum + p.priceCents * p.unitsPerPeriod, 0);
     expect(total).toBe(17900);
   });
 

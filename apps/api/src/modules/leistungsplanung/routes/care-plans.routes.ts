@@ -40,7 +40,7 @@ export async function registerCarePlansRoutes(fastify: FastifyInstance) {
       const svc = new LeistungsplanungService(tenantId);
       const plans = await svc.listByPatient(patientId);
       return reply.code(200).send({ data: plans });
-    },
+    }
   );
 
   // POST /v1/leistungsplanung/patients/:patientId/plans
@@ -62,11 +62,9 @@ export async function registerCarePlansRoutes(fastify: FastifyInstance) {
       } catch (err) {
         const msg = err instanceof Error ? err.message : "Create failed";
         const code = msg.startsWith("APPROVED_PLAN_EXISTS") ? 422 : 400;
-        return reply
-          .code(code)
-          .send({ error: { code: "CREATE_PLAN_ERROR", message: msg } });
+        return reply.code(code).send({ error: { code: "CREATE_PLAN_ERROR", message: msg } });
       }
-    },
+    }
   );
 
   // GET /v1/leistungsplanung/plans/:id
@@ -79,11 +77,9 @@ export async function registerCarePlansRoutes(fastify: FastifyInstance) {
       const svc = new LeistungsplanungService(tenantId);
       const plan = await svc.findById(id);
       if (!plan)
-        return reply
-          .code(404)
-          .send({ error: { code: "NOT_FOUND", message: "Plan not found" } });
+        return reply.code(404).send({ error: { code: "NOT_FOUND", message: "Plan not found" } });
       return reply.code(200).send({ data: plan });
-    },
+    }
   );
 
   // PATCH /v1/leistungsplanung/plans/:id
@@ -100,16 +96,10 @@ export async function registerCarePlansRoutes(fastify: FastifyInstance) {
         return reply.code(200).send({ data: plan });
       } catch (err) {
         const msg = err instanceof Error ? err.message : "Update failed";
-        const code = msg.includes("NOT_FOUND")
-          ? 404
-          : msg.includes("APPROVED")
-            ? 422
-            : 400;
-        return reply
-          .code(code)
-          .send({ error: { code: "UPDATE_PLAN_ERROR", message: msg } });
+        const code = msg.includes("NOT_FOUND") ? 404 : msg.includes("APPROVED") ? 422 : 400;
+        return reply.code(code).send({ error: { code: "UPDATE_PLAN_ERROR", message: msg } });
       }
-    },
+    }
   );
 
   // POST /v1/leistungsplanung/plans/:id/approve
@@ -131,11 +121,9 @@ export async function registerCarePlansRoutes(fastify: FastifyInstance) {
       } catch (err) {
         const msg = err instanceof Error ? err.message : "Approve failed";
         const code = msg.includes("NOT_FOUND") ? 404 : 422;
-        return reply
-          .code(code)
-          .send({ error: { code: "APPROVE_PLAN_ERROR", message: msg } });
+        return reply.code(code).send({ error: { code: "APPROVE_PLAN_ERROR", message: msg } });
       }
-    },
+    }
   );
 
   // POST /v1/leistungsplanung/plans/:id/revoke
@@ -152,16 +140,10 @@ export async function registerCarePlansRoutes(fastify: FastifyInstance) {
         return reply.code(200).send({ data: plan });
       } catch (err) {
         const msg = err instanceof Error ? err.message : "Revoke failed";
-        const code = msg.includes("NOT_FOUND")
-          ? 404
-          : msg.includes("BILLED")
-            ? 422
-            : 400;
-        return reply
-          .code(code)
-          .send({ error: { code: "REVOKE_PLAN_ERROR", message: msg } });
+        const code = msg.includes("NOT_FOUND") ? 404 : msg.includes("BILLED") ? 422 : 400;
+        return reply.code(code).send({ error: { code: "REVOKE_PLAN_ERROR", message: msg } });
       }
-    },
+    }
   );
 
   // DELETE /v1/leistungsplanung/plans/:id
@@ -178,11 +160,9 @@ export async function registerCarePlansRoutes(fastify: FastifyInstance) {
       } catch (err) {
         const msg = err instanceof Error ? err.message : "Delete failed";
         const code = msg.includes("NOT_FOUND") ? 404 : 422;
-        return reply
-          .code(code)
-          .send({ error: { code: "DELETE_PLAN_ERROR", message: msg } });
+        return reply.code(code).send({ error: { code: "DELETE_PLAN_ERROR", message: msg } });
       }
-    },
+    }
   );
 
   // POST /v1/leistungsplanung/plans/:planId/items
@@ -200,11 +180,9 @@ export async function registerCarePlansRoutes(fastify: FastifyInstance) {
       } catch (err) {
         const msg = err instanceof Error ? err.message : "Add item failed";
         const code = msg.includes("NOT_FOUND") ? 404 : 422;
-        return reply
-          .code(code)
-          .send({ error: { code: "ADD_ITEM_ERROR", message: msg } });
+        return reply.code(code).send({ error: { code: "ADD_ITEM_ERROR", message: msg } });
       }
-    },
+    }
   );
 
   // PATCH /v1/leistungsplanung/plans/:planId/items/:itemId
@@ -225,11 +203,9 @@ export async function registerCarePlansRoutes(fastify: FastifyInstance) {
       } catch (err) {
         const msg = err instanceof Error ? err.message : "Update item failed";
         const code = msg.includes("NOT_FOUND") ? 404 : 422;
-        return reply
-          .code(code)
-          .send({ error: { code: "UPDATE_ITEM_ERROR", message: msg } });
+        return reply.code(code).send({ error: { code: "UPDATE_ITEM_ERROR", message: msg } });
       }
-    },
+    }
   );
 
   // DELETE /v1/leistungsplanung/plans/:planId/items/:itemId
@@ -249,10 +225,8 @@ export async function registerCarePlansRoutes(fastify: FastifyInstance) {
       } catch (err) {
         const msg = err instanceof Error ? err.message : "Delete item failed";
         const code = msg.includes("NOT_FOUND") ? 404 : 422;
-        return reply
-          .code(code)
-          .send({ error: { code: "DELETE_ITEM_ERROR", message: msg } });
+        return reply.code(code).send({ error: { code: "DELETE_ITEM_ERROR", message: msg } });
       }
-    },
+    }
   );
 }

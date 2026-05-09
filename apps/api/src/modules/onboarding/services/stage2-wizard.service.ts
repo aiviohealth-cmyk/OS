@@ -1,11 +1,4 @@
-import {
-  db,
-  companyOnboardingWizard,
-  tenants,
-  eq,
-  and,
-  isNotNull,
-} from "@aivio/db";
+import { db, companyOnboardingWizard, tenants, eq, and, isNotNull } from "@aivio/db";
 
 // ─── Validation helpers ───────────────────────────────────────────────────────
 
@@ -126,8 +119,7 @@ function computeCompletedSteps(row: {
   if (row.hkpNumber) steps.push("hkp");
   if (row.institutionskennzeichen) steps.push("ik");
   if (row.bankDetails) steps.push("bank");
-  if (Array.isArray(row.staff) && (row.staff as unknown[]).length > 0)
-    steps.push("staff");
+  if (Array.isArray(row.staff) && (row.staff as unknown[]).length > 0) steps.push("staff");
   if (row.qmSettings) steps.push("qm");
   return steps;
 }
@@ -151,8 +143,7 @@ function validateInput(input: Stage2WizardInput): Stage2ValidationError[] {
       errors.push({
         field: "hkpNumber",
         code: "HKP_INVALID_FORMAT",
-        message:
-          "HKP-Nummer muss 9 Ziffern haben (ggf. mit 2-stelligem Bundesland-Präfix).",
+        message: "HKP-Nummer muss 9 Ziffern haben (ggf. mit 2-stelligem Bundesland-Präfix).",
       });
     }
   }
@@ -179,7 +170,7 @@ function validateInput(input: Stage2WizardInput): Stage2ValidationError[] {
 
 export async function saveWizardProgress(
   tenantId: string,
-  input: Stage2WizardInput,
+  input: Stage2WizardInput
 ): Promise<{
   wizard: typeof companyOnboardingWizard.$inferSelect;
   errors: Stage2ValidationError[];
@@ -251,9 +242,7 @@ export async function saveWizardProgress(
 
 const REQUIRED_STEPS = ["hkp", "ik", "bank"] as const;
 
-export async function completeOnboarding(
-  tenantId: string,
-): Promise<{ completedAt: Date }> {
+export async function completeOnboarding(tenantId: string): Promise<{ completedAt: Date }> {
   const [wizard] = await db
     .select()
     .from(companyOnboardingWizard)
@@ -261,26 +250,18 @@ export async function completeOnboarding(
     .limit(1);
 
   if (!wizard) {
-    throw Object.assign(
-      new Error("Wizard-Daten nicht gefunden. Bitte zuerst Stage 2 ausfüllen."),
-      {
-        code: "WIZARD_NOT_STARTED",
-      },
-    );
+    throw Object.assign(new Error("Wizard-Daten nicht gefunden. Bitte zuerst Stage 2 ausfüllen."), {
+      code: "WIZARD_NOT_STARTED",
+    });
   }
 
-  const missing = REQUIRED_STEPS.filter(
-    (s) => !(wizard.completedSteps as string[]).includes(s),
-  );
+  const missing = REQUIRED_STEPS.filter((s) => !(wizard.completedSteps as string[]).includes(s));
 
   if (missing.length > 0) {
-    throw Object.assign(
-      new Error(`Pflichtfelder fehlen: ${missing.join(", ")}`),
-      {
-        code: "WIZARD_INCOMPLETE",
-        missingSteps: missing,
-      },
-    );
+    throw Object.assign(new Error(`Pflichtfelder fehlen: ${missing.join(", ")}`), {
+      code: "WIZARD_INCOMPLETE",
+      missingSteps: missing,
+    });
   }
 
   const completedAt = new Date();
@@ -319,17 +300,11 @@ export async function getWizardStatus(tenantId: string): Promise<{
   };
 }
 
-export async function resetWizard(
-  tenantId: string,
-  confirmReset: boolean,
-): Promise<void> {
+export async function resetWizard(tenantId: string, confirmReset: boolean): Promise<void> {
   if (!confirmReset) {
-    throw Object.assign(
-      new Error("confirmReset muss true sein, um den Wizard zurückzusetzen."),
-      {
-        code: "RESET_NOT_CONFIRMED",
-      },
-    );
+    throw Object.assign(new Error("confirmReset muss true sein, um den Wizard zurückzusetzen."), {
+      code: "RESET_NOT_CONFIRMED",
+    });
   }
 
   // Clear onboardingCompletedAt on tenant
@@ -339,7 +314,5 @@ export async function resetWizard(
     .where(eq(tenants.id, tenantId));
 
   // Delete wizard row (fresh start on next PUT)
-  await db
-    .delete(companyOnboardingWizard)
-    .where(eq(companyOnboardingWizard.tenantId, tenantId));
+  await db.delete(companyOnboardingWizard).where(eq(companyOnboardingWizard.tenantId, tenantId));
 }

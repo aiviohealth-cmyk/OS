@@ -84,18 +84,14 @@ describe("Dienstplanung Services (integration)", () => {
         dateTo: "2026-06-30",
       });
       expect(
-        juneShifts.every(
-          (s) => s.shiftDate >= "2026-06-01" && s.shiftDate <= "2026-06-30",
-        ),
+        juneShifts.every((s) => s.shiftDate >= "2026-06-01" && s.shiftDate <= "2026-06-30")
       ).toBe(true);
     });
 
     it("lists shifts by month", async () => {
       const svc = new ShiftsService(TENANT_ID);
       const results = await svc.listByMonth(2026, 5);
-      expect(results.every((s) => s.shiftDate.startsWith("2026-05"))).toBe(
-        true,
-      );
+      expect(results.every((s) => s.shiftDate.startsWith("2026-05"))).toBe(true);
     });
 
     it("updates a shift status", async () => {

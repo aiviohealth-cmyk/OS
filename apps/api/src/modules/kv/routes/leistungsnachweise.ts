@@ -17,7 +17,7 @@ const generateLnSchema = z.object({
         description: z.string().min(1),
         quantity: z.number().int().positive().default(1),
         performedAt: z.string().datetime(),
-      }),
+      })
     )
     .min(1),
 });
@@ -51,7 +51,7 @@ export async function leistungsnachweiseRoutes(fastify: FastifyInstance) {
         offset: Number(offset) || 0,
       });
       return reply.send(results);
-    },
+    }
   );
 
   // POST /v1/kv/service-records/generate
@@ -70,7 +70,7 @@ export async function leistungsnachweiseRoutes(fastify: FastifyInstance) {
       } catch (error) {
         return reply.status(400).send({ error: String(error) });
       }
-    },
+    }
   );
 
   // GET /v1/kv/service-records/:id
@@ -86,7 +86,7 @@ export async function leistungsnachweiseRoutes(fastify: FastifyInstance) {
       const ln = await svc.getWithItems(id);
       if (!ln) return reply.status(404).send({ error: "Not found" });
       return reply.send(ln);
-    },
+    }
   );
 
   // POST /v1/kv/service-records/:id/sign
@@ -106,7 +106,7 @@ export async function leistungsnachweiseRoutes(fastify: FastifyInstance) {
       } catch (error) {
         return reply.status(400).send({ error: String(error) });
       }
-    },
+    }
   );
 
   // GET /v1/kv/service-records/:id/pdf
@@ -126,11 +126,8 @@ export async function leistungsnachweiseRoutes(fastify: FastifyInstance) {
       const buffer = await pdfSvc.generateLeistungsnachweisPdf(ln);
 
       reply.header("Content-Type", "application/pdf");
-      reply.header(
-        "Content-Disposition",
-        `attachment; filename="LN-${id}.pdf"`,
-      );
+      reply.header("Content-Disposition", `attachment; filename="LN-${id}.pdf"`);
       return reply.send(buffer);
-    },
+    }
   );
 }

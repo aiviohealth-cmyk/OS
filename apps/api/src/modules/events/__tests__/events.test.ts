@@ -37,7 +37,7 @@ describe("EventsService", () => {
     it("should hash the IP address", async () => {
       const event = await svc.track(
         { eventType: EventTypes.USER_SIGNUP_COMPLETED, source: "web" },
-        "203.0.113.1",
+        "203.0.113.1"
       );
 
       expect(event!.ipHash).toHaveLength(64); // SHA-256 hex

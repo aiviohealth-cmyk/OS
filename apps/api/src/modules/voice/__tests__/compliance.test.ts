@@ -19,7 +19,7 @@ describe("ComplianceValidator", () => {
             field: "leistungskomplexe",
             severity: "required",
           }),
-        ]),
+        ])
       );
     });
 
@@ -29,9 +29,7 @@ describe("ComplianceValidator", () => {
         dauer_minuten: 30,
       };
       const result = validator.validate(doc, CAREGIVER_ID, PATIENT_ID);
-      const lkErrors = result.errors.filter(
-        (e) => e.field === "leistungskomplexe",
-      );
+      const lkErrors = result.errors.filter((e) => e.field === "leistungskomplexe");
       expect(lkErrors).toHaveLength(0);
     });
   });
@@ -49,7 +47,7 @@ describe("ComplianceValidator", () => {
             field: "dauer_minuten",
             severity: "required",
           }),
-        ]),
+        ])
       );
     });
 
@@ -60,9 +58,7 @@ describe("ComplianceValidator", () => {
       };
       const result = validator.validate(doc, CAREGIVER_ID, PATIENT_ID);
       expect(result.errors).toEqual(
-        expect.arrayContaining([
-          expect.objectContaining({ field: "dauer_minuten" }),
-        ]),
+        expect.arrayContaining([expect.objectContaining({ field: "dauer_minuten" })])
       );
     });
 
@@ -72,9 +68,7 @@ describe("ComplianceValidator", () => {
         dauer_minuten: 35,
       };
       const result = validator.validate(doc, CAREGIVER_ID, PATIENT_ID);
-      const durationErrors = result.errors.filter(
-        (e) => e.field === "dauer_minuten",
-      );
+      const durationErrors = result.errors.filter((e) => e.field === "dauer_minuten");
       expect(durationErrors).toHaveLength(0);
     });
   });
@@ -93,7 +87,7 @@ describe("ComplianceValidator", () => {
             field: "medikamentengabe",
             severity: "required",
           }),
-        ]),
+        ])
       );
     });
 
@@ -101,14 +95,10 @@ describe("ComplianceValidator", () => {
       const doc: StructuredDocument = {
         leistungskomplexe: ["LK 10"],
         dauer_minuten: 20,
-        medikamentengabe: [
-          { name: "Metformin", dosis: "500mg", route: "oral" },
-        ],
+        medikamentengabe: [{ name: "Metformin", dosis: "500mg", route: "oral" }],
       };
       const result = validator.validate(doc, CAREGIVER_ID, PATIENT_ID);
-      const medErrors = result.errors.filter(
-        (e) => e.field === "medikamentengabe",
-      );
+      const medErrors = result.errors.filter((e) => e.field === "medikamentengabe");
       expect(medErrors).toHaveLength(0);
     });
 
@@ -118,9 +108,7 @@ describe("ComplianceValidator", () => {
         dauer_minuten: 30,
       };
       const result = validator.validate(doc, CAREGIVER_ID, PATIENT_ID);
-      const medErrors = result.errors.filter(
-        (e) => e.field === "medikamentengabe",
-      );
+      const medErrors = result.errors.filter((e) => e.field === "medikamentengabe");
       expect(medErrors).toHaveLength(0);
     });
   });
@@ -139,7 +127,7 @@ describe("ComplianceValidator", () => {
             field: "vitalzeichen.temperatur",
             severity: "warning",
           }),
-        ]),
+        ])
       );
     });
 
@@ -150,9 +138,7 @@ describe("ComplianceValidator", () => {
         vitalzeichen: { blutdruck: "120/80", temperatur: 36.8 },
       };
       const result = validator.validate(doc, CAREGIVER_ID, PATIENT_ID);
-      const tempWarnings = result.warnings.filter(
-        (w) => w.field === "vitalzeichen.temperatur",
-      );
+      const tempWarnings = result.warnings.filter((w) => w.field === "vitalzeichen.temperatur");
       expect(tempWarnings).toHaveLength(0);
     });
   });

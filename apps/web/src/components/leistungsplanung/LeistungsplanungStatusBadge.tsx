@@ -8,9 +8,10 @@ interface LeistungsplanungStatusBadgeProps {
   className?: string;
 }
 
-export const LeistungsplanungStatusBadge: React.FC<
-  LeistungsplanungStatusBadgeProps
-> = ({ status, className = "" }) => {
+export const LeistungsplanungStatusBadge: React.FC<LeistungsplanungStatusBadgeProps> = ({
+  status,
+  className = "",
+}) => {
   const styles: Record<LeistungsplanStatus, string> = {
     entwurf:
       "bg-accent-100 text-accent-900 border border-accent-300 dark:bg-accent-900/20 dark:text-accent-300 dark:border-accent-700",

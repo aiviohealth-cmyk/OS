@@ -21,16 +21,12 @@ export async function GET(_request: NextRequest) {
 
     return NextResponse.json({
       language: (user.settings as Record<string, unknown> | null)?.language,
-      notifications: (user.settings as Record<string, unknown> | null)
-        ?.notifications,
+      notifications: (user.settings as Record<string, unknown> | null)?.notifications,
       screenshotOptIn: user.screenshotOptIn,
     });
   } catch (error) {
     console.error("Error fetching user settings:", error);
-    return NextResponse.json(
-      { error: "Failed to fetch user settings" },
-      { status: 500 },
-    );
+    return NextResponse.json({ error: "Failed to fetch user settings" }, { status: 500 });
   }
 }
 
@@ -55,10 +51,7 @@ export async function PATCH(request: NextRequest) {
     const updatedUser = await db
       .update(users)
       .set({
-        screenshotOptIn:
-          screenshotOptIn !== undefined
-            ? screenshotOptIn
-            : user.screenshotOptIn,
+        screenshotOptIn: screenshotOptIn !== undefined ? screenshotOptIn : user.screenshotOptIn,
         updatedAt: new Date(),
       })
       .where(eq(users.id, user.id))
@@ -67,15 +60,11 @@ export async function PATCH(request: NextRequest) {
     const updated = updatedUser[0];
     return NextResponse.json({
       language: (updated?.settings as Record<string, unknown> | null)?.language,
-      notifications: (updated?.settings as Record<string, unknown> | null)
-        ?.notifications,
+      notifications: (updated?.settings as Record<string, unknown> | null)?.notifications,
       screenshotOptIn: updated?.screenshotOptIn,
     });
   } catch (error) {
     console.error("Error updating user settings:", error);
-    return NextResponse.json(
-      { error: "Failed to update user settings" },
-      { status: 500 },
-    );
+    return NextResponse.json({ error: "Failed to update user settings" }, { status: 500 });
   }
 }

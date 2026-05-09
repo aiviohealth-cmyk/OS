@@ -52,8 +52,7 @@ const RevokeDialog: React.FC<RevokeDialogProps> = ({
         Wirklich widerrufen?
       </h3>
       <p className="text-sm text-slate-700 dark:text-slate-300">
-        Sie sind dabei, die Einwilligung für <strong>{annexLabel}</strong> zu
-        widerrufen.
+        Sie sind dabei, die Einwilligung für <strong>{annexLabel}</strong> zu widerrufen.
       </p>
       <div className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-md px-4 py-3">
         <p className="text-sm text-amber-800 dark:text-amber-300 font-medium">
@@ -61,22 +60,10 @@ const RevokeDialog: React.FC<RevokeDialogProps> = ({
         </p>
       </div>
       <div className="flex gap-3 justify-end">
-        <Button
-          variant="secondary"
-          size="md"
-          onClick={onCancel}
-          disabled={loading}
-          type="button"
-        >
+        <Button variant="secondary" size="md" onClick={onCancel} disabled={loading} type="button">
           Abbrechen
         </Button>
-        <Button
-          variant="danger"
-          size="md"
-          onClick={onConfirm}
-          isLoading={loading}
-          type="button"
-        >
+        <Button variant="danger" size="md" onClick={onConfirm} isLoading={loading} type="button">
           Widerrufen
         </Button>
       </div>
@@ -91,9 +78,10 @@ interface EinwilligungsAuditTrailProps {
   refreshKey?: number;
 }
 
-export const EinwilligungsAuditTrail: React.FC<
-  EinwilligungsAuditTrailProps
-> = ({ contractId, refreshKey }) => {
+export const EinwilligungsAuditTrail: React.FC<EinwilligungsAuditTrailProps> = ({
+  contractId,
+  refreshKey,
+}) => {
   const [annexes, setAnnexes] = useState<ContractAnnex[]>([]);
   const [revoking, setRevoking] = useState<AnnexType | null>(null);
   const [confirmRevoke, setConfirmRevoke] = useState<AnnexType | null>(null);
@@ -221,9 +209,7 @@ export const EinwilligungsAuditTrail: React.FC<
                     </p>
                   )}
                   {annex?.signerName && status === "signed" && (
-                    <p className="text-xs text-slate-500 dark:text-slate-400">
-                      {annex.signerName}
-                    </p>
+                    <p className="text-xs text-slate-500 dark:text-slate-400">{annex.signerName}</p>
                   )}
                 </div>
 

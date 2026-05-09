@@ -14,7 +14,7 @@ export interface IFactoringConnector {
   assignReceivable(
     invoiceId: string,
     totalCents: number,
-    paymentTermDays: number,
+    paymentTermDays: number
   ): Promise<FactoringAssignmentResult>;
 
   /** Poll the provider for the current status of an assignment. */
@@ -32,7 +32,7 @@ export class NullFactoringConnector implements IFactoringConnector {
   async assignReceivable(
     invoiceId: string,
     totalCents: number,
-    paymentTermDays: number,
+    paymentTermDays: number
   ): Promise<FactoringAssignmentResult> {
     const expectedPayoutDate = new Date();
     expectedPayoutDate.setDate(expectedPayoutDate.getDate() + paymentTermDays);
@@ -47,9 +47,7 @@ export class NullFactoringConnector implements IFactoringConnector {
     };
   }
 
-  async getAssignmentStatus(
-    _externalId: string,
-  ): Promise<FactoringStatusResult> {
+  async getAssignmentStatus(_externalId: string): Promise<FactoringStatusResult> {
     return "assigned";
   }
 }

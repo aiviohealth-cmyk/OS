@@ -37,7 +37,7 @@ export interface ProductionProvisionResult {
 }
 
 export async function provisionProductionTenant(
-  sessionId: string,
+  sessionId: string
 ): Promise<ProductionProvisionResult> {
   const sessions = await db
     .select()
@@ -47,8 +47,7 @@ export async function provisionProductionTenant(
 
   const session = sessions[0];
   if (!session) throw new Error("Session not found");
-  if (session.status === "production_provisioned")
-    throw new Error("Already provisioned");
+  if (session.status === "production_provisioned") throw new Error("Already provisioned");
 
   const validStatuses = ["sepa_pending", "demo_provisioned", "pending"];
   if (!validStatuses.includes(session.status)) {
@@ -113,10 +112,7 @@ export async function provisionProductionTenant(
   } catch (err) {
     // Rollback: cancel the SEPA mandate so the user can try again with a new mandate
     if (mandate) {
-      cancelSepaMandate(
-        mandate.stripeSetupIntentId,
-        "provisioning_failed",
-      ).catch(() => {});
+      cancelSepaMandate(mandate.stripeSetupIntentId, "provisioning_failed").catch(() => {});
     }
     // Reset session status
     await db
@@ -134,10 +130,7 @@ export async function provisionProductionTenant(
     loginUrl: `${appUrl}/login`,
     adminPassword,
   }).catch((err) => {
-    console.error(
-      `[onboarding] confirmation email failed for ${session.email}:`,
-      err,
-    );
+    console.error(`[onboarding] confirmation email failed for ${session.email}:`, err);
   });
 
   return { tenantId, userId, adminEmail: session.email, adminPassword };

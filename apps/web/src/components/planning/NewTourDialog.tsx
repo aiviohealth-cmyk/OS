@@ -9,11 +9,7 @@ interface NewTourDialogProps {
   onCreate: (nurseName: string, startTime: string) => Promise<void>;
 }
 
-export const NewTourDialog: React.FC<NewTourDialogProps> = ({
-  isOpen,
-  onClose,
-  onCreate,
-}) => {
+export const NewTourDialog: React.FC<NewTourDialogProps> = ({ isOpen, onClose, onCreate }) => {
   const [nurseName, setNurseName] = useState("");
   const [startTime, setStartTime] = useState("08:00");
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -94,10 +90,7 @@ export const NewTourDialog: React.FC<NewTourDialogProps> = ({
           </div>
 
           {error && (
-            <p
-              role="alert"
-              className="text-sm text-error-600 dark:text-error-400"
-            >
+            <p role="alert" className="text-sm text-error-600 dark:text-error-400">
               {error}
             </p>
           )}

@@ -14,8 +14,7 @@ import { useMemo } from "react";
 // Fix Leaflet's default icon path issue in webpack/Next.js builds.
 // Use self-hosted icons from /public/leaflet/ — unpkg.com is a US CDN and
 // loading assets from it would send user IPs to a third-party (DSGVO violation).
-(L.Icon.Default.prototype as unknown as Record<string, unknown>)._getIconUrl =
-  undefined;
+(L.Icon.Default.prototype as unknown as Record<string, unknown>)._getIconUrl = undefined;
 L.Icon.Default.mergeOptions({
   iconRetinaUrl: "/leaflet/marker-icon-2x.png",
   iconUrl: "/leaflet/marker-icon.png",
@@ -51,13 +50,11 @@ const DEFAULT_ZOOM = 12;
 export default function LeafletMap({ visits, route }: LeafletMapProps) {
   const geoVisits = useMemo(
     () => visits.filter((v) => v.gpsLat != null && v.gpsLng != null),
-    [visits],
+    [visits]
   );
 
   const center: [number, number] =
-    geoVisits.length > 0
-      ? [geoVisits[0]!.gpsLat!, geoVisits[0]!.gpsLng!]
-      : DEFAULT_CENTER;
+    geoVisits.length > 0 ? [geoVisits[0]!.gpsLat!, geoVisits[0]!.gpsLng!] : DEFAULT_CENTER;
 
   return (
     <MapContainer

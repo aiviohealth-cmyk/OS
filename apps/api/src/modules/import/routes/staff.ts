@@ -29,11 +29,9 @@ export async function registerStaffImportRoutes(fastify: any) {
         const tenantId = (request.user as any).tenantId;
         const data = await (request as any).file();
         if (!data) {
-          return reply
-            .code(400)
-            .send({
-              error: { code: "NO_FILE", message: "Keine Datei hochgeladen" },
-            });
+          return reply.code(400).send({
+            error: { code: "NO_FILE", message: "Keine Datei hochgeladen" },
+          });
         }
 
         const chunks: Buffer[] = [];
@@ -51,12 +49,11 @@ export async function registerStaffImportRoutes(fastify: any) {
         return reply.code(400).send({
           error: {
             code: "UPLOAD_ERROR",
-            message:
-              error instanceof Error ? error.message : "Upload fehlgeschlagen",
+            message: error instanceof Error ? error.message : "Upload fehlgeschlagen",
           },
         });
       }
-    },
+    }
   );
 
   // GET /api/v1/import/staff/:importId
@@ -82,11 +79,9 @@ export async function registerStaffImportRoutes(fastify: any) {
         const session = await svc.getSession(importId);
 
         if (!session) {
-          return reply
-            .code(404)
-            .send({
-              error: { code: "NOT_FOUND", message: "Session nicht gefunden" },
-            });
+          return reply.code(404).send({
+            error: { code: "NOT_FOUND", message: "Session nicht gefunden" },
+          });
         }
 
         return reply.code(200).send({ data: session });
@@ -94,14 +89,11 @@ export async function registerStaffImportRoutes(fastify: any) {
         return reply.code(400).send({
           error: {
             code: "GET_ERROR",
-            message:
-              error instanceof Error
-                ? error.message
-                : "Fehler beim Laden der Session",
+            message: error instanceof Error ? error.message : "Fehler beim Laden der Session",
           },
         });
       }
-    },
+    }
   );
 
   // GET /api/v1/import/staff/:importId/rows
@@ -137,24 +129,19 @@ export async function registerStaffImportRoutes(fastify: any) {
         const svc = new StaffImportService(tenantId);
         const result = await svc.getRows(importId, page, limit);
 
-        return reply
-          .code(200)
-          .send({
-            data: result.rows,
-            meta: { total: result.total, page, limit },
-          });
+        return reply.code(200).send({
+          data: result.rows,
+          meta: { total: result.total, page, limit },
+        });
       } catch (error) {
         return reply.code(400).send({
           error: {
             code: "GET_ROWS_ERROR",
-            message:
-              error instanceof Error
-                ? error.message
-                : "Fehler beim Laden der Zeilen",
+            message: error instanceof Error ? error.message : "Fehler beim Laden der Zeilen",
           },
         });
       }
-    },
+    }
   );
 
   // PATCH /api/v1/import/staff/:importId/mapping
@@ -179,25 +166,21 @@ export async function registerStaffImportRoutes(fastify: any) {
         const body = request.body as { columnMapping: Record<string, string> };
 
         if (!body.columnMapping || typeof body.columnMapping !== "object") {
-          return reply
-            .code(400)
-            .send({
-              error: {
-                code: "INVALID_MAPPING",
-                message: "columnMapping fehlt",
-              },
-            });
+          return reply.code(400).send({
+            error: {
+              code: "INVALID_MAPPING",
+              message: "columnMapping fehlt",
+            },
+          });
         }
 
         const svc = new StaffImportService(tenantId);
         const updated = await svc.updateMapping(importId, body.columnMapping);
 
         if (!updated) {
-          return reply
-            .code(404)
-            .send({
-              error: { code: "NOT_FOUND", message: "Session nicht gefunden" },
-            });
+          return reply.code(404).send({
+            error: { code: "NOT_FOUND", message: "Session nicht gefunden" },
+          });
         }
 
         return reply.code(200).send({ data: updated });
@@ -205,14 +188,11 @@ export async function registerStaffImportRoutes(fastify: any) {
         return reply.code(400).send({
           error: {
             code: "MAPPING_ERROR",
-            message:
-              error instanceof Error
-                ? error.message
-                : "Mapping-Update fehlgeschlagen",
+            message: error instanceof Error ? error.message : "Mapping-Update fehlgeschlagen",
           },
         });
       }
-    },
+    }
   );
 
   // POST /api/v1/import/staff/:importId/confirm
@@ -242,12 +222,11 @@ export async function registerStaffImportRoutes(fastify: any) {
         return reply.code(400).send({
           error: {
             code: "CONFIRM_ERROR",
-            message:
-              error instanceof Error ? error.message : "Import fehlgeschlagen",
+            message: error instanceof Error ? error.message : "Import fehlgeschlagen",
           },
         });
       }
-    },
+    }
   );
 
   // POST /api/v1/import/staff/:importId/cancel
@@ -273,11 +252,9 @@ export async function registerStaffImportRoutes(fastify: any) {
         const updated = await svc.cancelImport(importId);
 
         if (!updated) {
-          return reply
-            .code(404)
-            .send({
-              error: { code: "NOT_FOUND", message: "Session nicht gefunden" },
-            });
+          return reply.code(404).send({
+            error: { code: "NOT_FOUND", message: "Session nicht gefunden" },
+          });
         }
 
         return reply.code(200).send({ data: updated });
@@ -285,13 +262,10 @@ export async function registerStaffImportRoutes(fastify: any) {
         return reply.code(400).send({
           error: {
             code: "CANCEL_ERROR",
-            message:
-              error instanceof Error
-                ? error.message
-                : "Abbrechen fehlgeschlagen",
+            message: error instanceof Error ? error.message : "Abbrechen fehlgeschlagen",
           },
         });
       }
-    },
+    }
   );
 }

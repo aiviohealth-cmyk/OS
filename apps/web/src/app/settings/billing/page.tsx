@@ -11,8 +11,7 @@ function StatusBadge({ status }: { status: string }) {
     active: "bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-300",
     trial: "bg-blue-100 text-blue-700 dark:bg-blue-900 dark:text-blue-300",
     past_due: "bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-300",
-    canceled:
-      "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400",
+    canceled: "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400",
     suspended: "bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-300",
   };
   const label: Record<string, string> = {
@@ -44,11 +43,7 @@ function InvoiceStatusBadge({ status }: { status: Invoice["status"] }) {
     void: "Storniert",
     uncollectible: "Uneinbringlich",
   };
-  return (
-    <span className={`text-sm font-medium ${map[status]}`}>
-      {label[status]}
-    </span>
-  );
+  return <span className={`text-sm font-medium ${map[status]}`}>{label[status]}</span>;
 }
 
 export default function BillingSettingsPage() {
@@ -94,9 +89,7 @@ export default function BillingSettingsPage() {
             <polyline points="15 18 9 12 15 6" />
           </svg>
         </button>
-        <h1 className="text-lg font-semibold text-slate-900 dark:text-slate-50">
-          Abrechnung
-        </h1>
+        <h1 className="text-lg font-semibold text-slate-900 dark:text-slate-50">Abrechnung</h1>
       </header>
 
       <main className="px-4 py-6 max-w-lg mx-auto space-y-6">
@@ -110,8 +103,7 @@ export default function BillingSettingsPage() {
 
         {error && (
           <div className="rounded-lg bg-red-50 dark:bg-red-950 border border-red-200 dark:border-red-800 p-4 text-sm text-red-700 dark:text-red-300">
-            Abrechnungsdaten konnten nicht geladen werden. Bitte Seite neu
-            laden.
+            Abrechnungsdaten konnten nicht geladen werden. Bitte Seite neu laden.
           </div>
         )}
 
@@ -146,13 +138,14 @@ export default function BillingSettingsPage() {
                   <p className="text-sm text-slate-600 dark:text-slate-400">
                     Nächste Abbuchung:{" "}
                     <span className="font-medium text-slate-900 dark:text-slate-50">
-                      {new Date(
-                        billingInfo.subscription.currentPeriodEnd,
-                      ).toLocaleDateString("de-DE", {
-                        day: "2-digit",
-                        month: "long",
-                        year: "numeric",
-                      })}
+                      {new Date(billingInfo.subscription.currentPeriodEnd).toLocaleDateString(
+                        "de-DE",
+                        {
+                          day: "2-digit",
+                          month: "long",
+                          year: "numeric",
+                        }
+                      )}
                     </span>
                   </p>
                 )}
@@ -162,9 +155,7 @@ export default function BillingSettingsPage() {
                     Preis:{" "}
                     <span className="font-medium text-slate-900 dark:text-slate-50">
                       {formatEUR(billingInfo.subscription.plan.amountCents)}
-                      {billingInfo.subscription.plan.interval === "annual"
-                        ? "/Jahr"
-                        : "/Monat"}
+                      {billingInfo.subscription.plan.interval === "annual" ? "/Jahr" : "/Monat"}
                     </span>
                   </p>
                 )}
@@ -183,8 +174,7 @@ export default function BillingSettingsPage() {
                     role="alert"
                     className="text-xs text-red-600 dark:text-red-400 mt-1 text-center"
                   >
-                    Portal konnte nicht geöffnet werden. Bitte versuchen Sie es
-                    erneut.
+                    Portal konnte nicht geöffnet werden. Bitte versuchen Sie es erneut.
                   </p>
                 )}
               </div>
@@ -209,11 +199,8 @@ export default function BillingSettingsPage() {
                         •••• {billingInfo.paymentMethod.last4}
                       </p>
                       <p className="text-xs text-slate-500 dark:text-slate-400">
-                        {String(billingInfo.paymentMethod.expMonth).padStart(
-                          2,
-                          "0",
-                        )}
-                        /{billingInfo.paymentMethod.expYear}
+                        {String(billingInfo.paymentMethod.expMonth).padStart(2, "0")}/
+                        {billingInfo.paymentMethod.expYear}
                       </p>
                     </div>
                   </div>

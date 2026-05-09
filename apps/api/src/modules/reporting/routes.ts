@@ -18,10 +18,8 @@ const MONTHLY_DATA = [
 const JAHRESPLAN = MONTHLY_DATA.reduce((s, m) => s + m.plan, 0);
 const JAHRES_IST = MONTHLY_DATA.reduce((s, m) => s + m.ist, 0);
 const COMPLETED_MONTHS = MONTHLY_DATA.filter((m) => m.ist > 0).length;
-const AVG_MONAT_IST =
-  COMPLETED_MONTHS > 0 ? Math.round(JAHRES_IST / COMPLETED_MONTHS) : 0;
-const PROGNOSIS =
-  COMPLETED_MONTHS > 0 ? Math.round((JAHRES_IST / COMPLETED_MONTHS) * 12) : 0;
+const AVG_MONAT_IST = COMPLETED_MONTHS > 0 ? Math.round(JAHRES_IST / COMPLETED_MONTHS) : 0;
+const PROGNOSIS = COMPLETED_MONTHS > 0 ? Math.round((JAHRES_IST / COMPLETED_MONTHS) * 12) : 0;
 
 const MDK_CHECKLIST = [
   { label: "Pflegedokumentation vollständig", done: true },
@@ -85,8 +83,7 @@ export async function registerReportingModule(fastify: FastifyInstance) {
       const currentMonthData = MONTHLY_DATA[currentMonthIdx]!;
       const erreichungsgrad =
         currentMonthData.plan > 0
-          ? Math.round((currentMonthData.ist / currentMonthData.plan) * 1000) /
-            10
+          ? Math.round((currentMonthData.ist / currentMonthData.plan) * 1000) / 10
           : 0;
 
       return reply.send({
@@ -105,7 +102,7 @@ export async function registerReportingModule(fastify: FastifyInstance) {
         },
         chartData: MONTHLY_DATA,
       });
-    },
+    }
   );
 
   fastify.get(
@@ -129,7 +126,7 @@ export async function registerReportingModule(fastify: FastifyInstance) {
         checklist: MDK_CHECKLIST,
         lastUpdated: new Date().toISOString().slice(0, 10),
       });
-    },
+    }
   );
 
   fastify.get(
@@ -149,7 +146,7 @@ export async function registerReportingModule(fastify: FastifyInstance) {
         quarters: QPR_QUARTERS,
         currentQuarter: "2026-Q2",
       });
-    },
+    }
   );
 
   fastify.get(
@@ -186,10 +183,7 @@ export async function registerReportingModule(fastify: FastifyInstance) {
 
       if (format === "csv") {
         reply.header("Content-Type", "text/csv; charset=utf-8");
-        reply.header(
-          "Content-Disposition",
-          `attachment; filename="qpr-${quarter}.csv"`,
-        );
+        reply.header("Content-Disposition", `attachment; filename="qpr-${quarter}.csv"`);
         return reply.send(csvLines.join("\n"));
       }
 
@@ -200,6 +194,6 @@ export async function registerReportingModule(fastify: FastifyInstance) {
         data: q,
         generatedAt: new Date().toISOString(),
       });
-    },
+    }
   );
 }

@@ -1,9 +1,6 @@
 import type { FastifyInstance, FastifyRequest, FastifyReply } from "fastify";
 import { z } from "zod";
-import {
-  subscriptionService,
-  ForbiddenError,
-} from "../services/subscription.js";
+import { subscriptionService, ForbiddenError } from "../services/subscription.js";
 
 const createPaymentIntentSchema = z.object({
   priceId: z.string().min(1),
@@ -61,14 +58,13 @@ export async function billingRoutes(fastify: FastifyInstance): Promise<void> {
       if (!tenantId) return reply.status(401).send({ error: "Unauthorized" });
 
       try {
-        const subscription =
-          await subscriptionService.getSubscription(tenantId);
+        const subscription = await subscriptionService.getSubscription(tenantId);
         return reply.send(subscription);
       } catch (err) {
         request.log.error({ err }, "Failed to get subscription");
         return reply.status(500).send({ error: "Failed to get subscription" });
       }
-    },
+    }
   );
 
   // GET /api/billing/plans
@@ -108,11 +104,9 @@ export async function billingRoutes(fastify: FastifyInstance): Promise<void> {
         return reply.send(plans);
       } catch (err) {
         request.log.error({ err }, "Failed to get available plans");
-        return reply
-          .status(500)
-          .send({ error: "Failed to get available plans" });
+        return reply.status(500).send({ error: "Failed to get available plans" });
       }
-    },
+    }
   );
 
   // POST /api/billing/payment-intent
@@ -149,24 +143,17 @@ export async function billingRoutes(fastify: FastifyInstance): Promise<void> {
 
       const body = createPaymentIntentSchema.safeParse(request.body);
       if (!body.success) {
-        return reply
-          .status(400)
-          .send({ error: "Invalid request", details: body.error.flatten() });
+        return reply.status(400).send({ error: "Invalid request", details: body.error.flatten() });
       }
 
       try {
-        const result = await subscriptionService.createPaymentIntent(
-          tenantId,
-          body.data.priceId,
-        );
+        const result = await subscriptionService.createPaymentIntent(tenantId, body.data.priceId);
         return reply.send(result);
       } catch (err) {
         request.log.error({ err }, "Failed to create payment intent");
-        return reply
-          .status(500)
-          .send({ error: "Failed to create payment intent" });
+        return reply.status(500).send({ error: "Failed to create payment intent" });
       }
-    },
+    }
   );
 
   // GET /api/billing/info
@@ -203,7 +190,7 @@ export async function billingRoutes(fastify: FastifyInstance): Promise<void> {
         request.log.error({ err }, "Failed to get billing info");
         return reply.status(500).send({ error: "Failed to get billing info" });
       }
-    },
+    }
   );
 
   // POST /api/billing/portal
@@ -240,24 +227,17 @@ export async function billingRoutes(fastify: FastifyInstance): Promise<void> {
 
       const body = createPortalSessionSchema.safeParse(request.body);
       if (!body.success) {
-        return reply
-          .status(400)
-          .send({ error: "Invalid request", details: body.error.flatten() });
+        return reply.status(400).send({ error: "Invalid request", details: body.error.flatten() });
       }
 
       try {
-        const result = await subscriptionService.createPortalSession(
-          tenantId,
-          body.data.returnUrl,
-        );
+        const result = await subscriptionService.createPortalSession(tenantId, body.data.returnUrl);
         return reply.send(result);
       } catch (err) {
         request.log.error({ err }, "Failed to create portal session");
-        return reply
-          .status(500)
-          .send({ error: "Failed to create portal session" });
+        return reply.status(500).send({ error: "Failed to create portal session" });
       }
-    },
+    }
   );
 
   // GET /api/billing/invoices
@@ -308,7 +288,7 @@ export async function billingRoutes(fastify: FastifyInstance): Promise<void> {
         request.log.error({ err }, "Failed to list invoices");
         return reply.status(500).send({ error: "Failed to list invoices" });
       }
-    },
+    }
   );
 
   // GET /api/billing/invoices/:invoiceId/pdf
@@ -330,17 +310,14 @@ export async function billingRoutes(fastify: FastifyInstance): Promise<void> {
         },
       },
     },
-    async (
-      request: FastifyRequest<{ Params: { invoiceId: string } }>,
-      reply: FastifyReply,
-    ) => {
+    async (request: FastifyRequest<{ Params: { invoiceId: string } }>, reply: FastifyReply) => {
       const tenantId = request.user?.tenantId;
       if (!tenantId) return reply.status(401).send({ error: "Unauthorized" });
 
       try {
         const pdfUrl = await subscriptionService.getInvoicePdfUrl(
           tenantId,
-          request.params.invoiceId,
+          request.params.invoiceId
         );
         // Redirect to the Stripe-hosted PDF URL — no local storage (DSGVO compliant).
         return reply.status(302).redirect(pdfUrl);
@@ -351,6 +328,6 @@ export async function billingRoutes(fastify: FastifyInstance): Promise<void> {
         request.log.error({ err }, "Failed to get invoice PDF");
         return reply.status(500).send({ error: "Failed to get invoice PDF" });
       }
-    },
+    }
   );
 }

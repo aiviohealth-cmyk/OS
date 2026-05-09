@@ -12,20 +12,11 @@ type ListFilters = {
   offset?: number;
 };
 
-type CreateInput = Omit<
-  NewShift,
-  "id" | "tenantId" | "deletedAt" | "createdAt" | "updatedAt"
->;
+type CreateInput = Omit<NewShift, "id" | "tenantId" | "deletedAt" | "createdAt" | "updatedAt">;
 type UpdateInput = Partial<
   Pick<
     NewShift,
-    | "shiftDate"
-    | "shiftType"
-    | "startTime"
-    | "endTime"
-    | "status"
-    | "notes"
-    | "templateId"
+    "shiftDate" | "shiftType" | "startTime" | "endTime" | "status" | "notes" | "templateId"
   >
 >;
 
@@ -33,15 +24,10 @@ export class ShiftsService {
   constructor(private tenantId: string) {}
 
   async list(filters: ListFilters = {}): Promise<Shift[]> {
-    const conditions = [
-      eq(shifts.tenantId, this.tenantId),
-      isNull(shifts.deletedAt),
-    ];
+    const conditions = [eq(shifts.tenantId, this.tenantId), isNull(shifts.deletedAt)];
     if (filters.staffId) conditions.push(eq(shifts.staffId, filters.staffId));
-    if (filters.status)
-      conditions.push(eq(shifts.status, filters.status as Shift["status"]));
-    if (filters.dateFrom)
-      conditions.push(gte(shifts.shiftDate, filters.dateFrom));
+    if (filters.status) conditions.push(eq(shifts.status, filters.status as Shift["status"]));
+    if (filters.dateFrom) conditions.push(gte(shifts.shiftDate, filters.dateFrom));
     if (filters.dateTo) conditions.push(lte(shifts.shiftDate, filters.dateTo));
 
     return db
@@ -64,13 +50,7 @@ export class ShiftsService {
     const [shift] = await db
       .select()
       .from(shifts)
-      .where(
-        and(
-          eq(shifts.id, id),
-          eq(shifts.tenantId, this.tenantId),
-          isNull(shifts.deletedAt),
-        ),
-      );
+      .where(and(eq(shifts.id, id), eq(shifts.tenantId, this.tenantId), isNull(shifts.deletedAt)));
     return shift ?? null;
   }
 
@@ -86,13 +66,7 @@ export class ShiftsService {
     const [updated] = await db
       .update(shifts)
       .set({ ...data, updatedAt: new Date() })
-      .where(
-        and(
-          eq(shifts.id, id),
-          eq(shifts.tenantId, this.tenantId),
-          isNull(shifts.deletedAt),
-        ),
-      )
+      .where(and(eq(shifts.id, id), eq(shifts.tenantId, this.tenantId), isNull(shifts.deletedAt)))
       .returning();
     return updated ?? null;
   }

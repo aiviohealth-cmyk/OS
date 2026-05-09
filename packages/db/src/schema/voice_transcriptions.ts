@@ -1,21 +1,9 @@
-import {
-  pgTable,
-  text,
-  timestamp,
-  jsonb,
-  pgEnum,
-  boolean,
-} from "drizzle-orm/pg-core";
+import { pgTable, text, timestamp, jsonb, pgEnum, boolean } from "drizzle-orm/pg-core";
 import { tenants } from "./tenants.js";
 import { docEntries } from "./doc_entries.js";
 import { staff } from "./staff.js";
 
-export const voiceStatusEnum = pgEnum("voice_status", [
-  "PENDING",
-  "PROCESSING",
-  "DONE",
-  "FAILED",
-]);
+export const voiceStatusEnum = pgEnum("voice_status", ["PENDING", "PROCESSING", "DONE", "FAILED"]);
 
 export interface SpeakerSegment {
   speaker: string;
@@ -55,19 +43,13 @@ export const voiceTranscriptions = pgTable("voice_transcriptions", {
   // Fall detection flag (Sturz-Erkennung)
   fallDetected: boolean("fall_detected").notNull().default(false),
   // On-device processing metadata (duration, model version, etc.)
-  audioProcessingMetadata: jsonb(
-    "audio_processing_metadata",
-  ).$type<AudioProcessingMetadata>(),
+  audioProcessingMetadata: jsonb("audio_processing_metadata").$type<AudioProcessingMetadata>(),
   status: voiceStatusEnum("status").notNull().default("PENDING"),
   createdBy: text("created_by")
     .notNull()
     .references(() => staff.id, { onDelete: "restrict" }),
-  createdAt: timestamp("created_at", { withTimezone: true })
-    .notNull()
-    .defaultNow(),
-  updatedAt: timestamp("updated_at", { withTimezone: true })
-    .notNull()
-    .defaultNow(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
 export type VoiceTranscription = typeof voiceTranscriptions.$inferSelect;

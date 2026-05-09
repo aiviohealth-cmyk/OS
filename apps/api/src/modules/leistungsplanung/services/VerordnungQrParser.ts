@@ -28,7 +28,7 @@ export class VerordnungQrParser {
       lastName: string;
       dateOfBirth: string;
       versichertenNummer?: string | null;
-    },
+    }
   ): DataMismatch[] {
     const mismatches: DataMismatch[] = [];
 
@@ -54,10 +54,7 @@ export class VerordnungQrParser {
       });
     }
 
-    if (
-      parsed.patientGeburtsdatum &&
-      parsed.patientGeburtsdatum !== patient.dateOfBirth
-    ) {
+    if (parsed.patientGeburtsdatum && parsed.patientGeburtsdatum !== patient.dateOfBirth) {
       mismatches.push({
         field: "geburtsdatum",
         qrValue: parsed.patientGeburtsdatum,
@@ -98,11 +95,7 @@ export class VerordnungQrParser {
 
   private isBm8DataMatrix(payload: string): boolean {
     // BM8 DataMatrix: typically starts with a known prefix or has pipe-delimited fields
-    return (
-      payload.startsWith("BM8|") ||
-      payload.startsWith("0701") ||
-      /^\d{9}\|\d/.test(payload)
-    );
+    return payload.startsWith("BM8|") || payload.startsWith("0701") || /^\d{9}\|\d/.test(payload);
   }
 
   private parseFhirBundle(payload: string): ParsedVerordnung {
@@ -117,10 +110,7 @@ export class VerordnungQrParser {
       for (const entry of entries) {
         const r = entry.resource ?? entry;
         if (r.resourceType === "Patient") patientResource = r;
-        if (
-          r.resourceType === "ServiceRequest" ||
-          r.resourceType === "MedicationRequest"
-        ) {
+        if (r.resourceType === "ServiceRequest" || r.resourceType === "MedicationRequest") {
           serviceRequest = r;
         }
         if (r.resourceType === "Practitioner") practitioner = r;
@@ -144,18 +134,14 @@ export class VerordnungQrParser {
       const icdCodes: string[] = [];
       for (const reason of serviceRequest?.reasonCode ?? []) {
         for (const coding of reason.coding ?? []) {
-          if (
-            coding.system?.includes("icd") ||
-            coding.code?.match(/^[A-Z]\d/)
-          ) {
+          if (coding.system?.includes("icd") || coding.code?.match(/^[A-Z]\d/)) {
             icdCodes.push(coding.code);
           }
         }
       }
 
       const lanr = practitioner?.identifier?.find(
-        (i: any) =>
-          i.system?.includes("lanr") || i.type?.coding?.[0]?.code === "LANR",
+        (i: any) => i.system?.includes("lanr") || i.type?.coding?.[0]?.code === "LANR"
       )?.value;
 
       return {
@@ -171,9 +157,7 @@ export class VerordnungQrParser {
         patientNachname: name?.family,
         patientGeburtsdatum: patientResource?.birthDate,
         patientVersichertennummer: patientResource?.identifier?.find(
-          (i: any) =>
-            i.system?.includes("versichertenNummer") ||
-            i.type?.coding?.[0]?.code === "VN",
+          (i: any) => i.system?.includes("versichertenNummer") || i.type?.coding?.[0]?.code === "VN"
         )?.value,
         parseFormat: "fhir_r4",
       };

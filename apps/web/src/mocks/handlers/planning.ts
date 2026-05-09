@@ -97,17 +97,12 @@ const NURSE_QUALIFICATIONS: Record<string, string[]> = {
   "nurse-3": ["Pflegehilfskraft"],
 };
 
-function computeQualStatus(
-  visitId: string,
-  tourNurseId: string,
-): QualificationStatus {
+function computeQualStatus(visitId: string, tourNurseId: string): QualificationStatus {
   const visit = UNPLANNED_FIXTURE.find((v) => v.id === visitId);
   if (!visit) return { status: "ok", reasons: [] };
 
   const nurseQuals = NURSE_QUALIFICATIONS[tourNurseId] ?? ["Pflegefachkraft"];
-  const missing = visit.requiredQualifications.filter(
-    (q) => !nurseQuals.includes(q),
-  );
+  const missing = visit.requiredQualifications.filter((q) => !nurseQuals.includes(q));
 
   if (missing.length === 0) return { status: "ok", reasons: [] };
   if (missing.includes("Wundexpertin")) {
@@ -190,11 +185,8 @@ export const planningHandlers = [
     });
   }),
 
-  http.put(
-    `${baseUrl}/v1/tours/:tourId/visits/reorder`,
-    async ({ params: _ }) => {
-      await delay(150);
-      return HttpResponse.json({ ok: true });
-    },
-  ),
+  http.put(`${baseUrl}/v1/tours/:tourId/visits/reorder`, async ({ params: _ }) => {
+    await delay(150);
+    return HttpResponse.json({ ok: true });
+  }),
 ];

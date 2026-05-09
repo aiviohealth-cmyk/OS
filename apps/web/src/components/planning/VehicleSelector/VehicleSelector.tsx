@@ -19,14 +19,8 @@ interface VehicleSelectorProps {
   onChange: (vehicleId: string | null) => void;
 }
 
-export function VehicleSelector({
-  tourId,
-  initialVehicleId,
-  onChange,
-}: VehicleSelectorProps) {
-  const [selectedVehicleId, setSelectedVehicleId] = useState<string | null>(
-    initialVehicleId,
-  );
+export function VehicleSelector({ tourId, initialVehicleId, onChange }: VehicleSelectorProps) {
+  const [selectedVehicleId, setSelectedVehicleId] = useState<string | null>(initialVehicleId);
   const [isOpen, setIsOpen] = useState(false);
 
   const {
@@ -37,9 +31,7 @@ export function VehicleSelector({
     queryKey: ["vehicles"],
     queryFn: async () => {
       try {
-        const response = await apiClient.get<Vehicle[]>(
-          "/v1/vehicles?status=active",
-        );
+        const response = await apiClient.get<Vehicle[]>("/v1/vehicles?status=active");
         return response;
       } catch (err) {
         console.error("Failed to fetch vehicles:", err);
@@ -78,9 +70,7 @@ export function VehicleSelector({
         onClick={() => setIsOpen(!isOpen)}
         className="flex items-center gap-1.5 text-sm text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-slate-50"
         aria-label={
-          selectedVehicle
-            ? `Fahrzeug: ${selectedVehicle.name}`
-            : "Kein Fahrzeug ausgewählt"
+          selectedVehicle ? `Fahrzeug: ${selectedVehicle.name}` : "Kein Fahrzeug ausgewählt"
         }
       >
         <span aria-hidden="true">🚗</span>

@@ -58,9 +58,7 @@ function FormStep({ onNext, onCancel }: FormStepProps) {
   }>({});
   function inputClass(hasError: boolean) {
     return `w-full px-3 py-3 text-sm rounded-xl border bg-white text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:border-transparent transition-colors ${
-      hasError
-        ? "border-red-400 focus:ring-red-400"
-        : "border-slate-200 focus:ring-blue-500"
+      hasError ? "border-red-400 focus:ring-red-400" : "border-slate-200 focus:ring-blue-500"
     }`;
   }
 
@@ -72,8 +70,7 @@ function FormStep({ onNext, onCancel }: FormStepProps) {
 
   function validate() {
     const next: { iban?: string; accountHolder?: string } = {};
-    if (!accountHolder.trim())
-      next.accountHolder = "Kontoinhaber ist erforderlich";
+    if (!accountHolder.trim()) next.accountHolder = "Kontoinhaber ist erforderlich";
     if (!iban.trim()) {
       next.iban = "IBAN ist erforderlich";
     } else if (!isValidIbanFormat(iban)) {
@@ -94,13 +91,10 @@ function FormStep({ onNext, onCancel }: FormStepProps) {
   return (
     <div className="space-y-5">
       <div>
-        <h2 className="text-lg font-bold text-slate-900">
-          Demo beenden &amp; aktivieren
-        </h2>
+        <h2 className="text-lg font-bold text-slate-900">Demo beenden &amp; aktivieren</h2>
         <p className="text-sm text-slate-500 mt-1 leading-relaxed">
-          Geben Sie Ihre Zahlungsdaten ein. Wir richten Ihr Produktivsystem per
-          SEPA-Lastschrift ein. Demo-Daten werden <strong>nicht</strong>{" "}
-          übernommen.
+          Geben Sie Ihre Zahlungsdaten ein. Wir richten Ihr Produktivsystem per SEPA-Lastschrift
+          ein. Demo-Daten werden <strong>nicht</strong> übernommen.
         </p>
       </div>
 
@@ -122,8 +116,7 @@ function FormStep({ onNext, onCancel }: FormStepProps) {
             value={accountHolder}
             onChange={(e) => {
               setAccountHolder(e.target.value);
-              if (errors.accountHolder)
-                setErrors((er) => ({ ...er, accountHolder: undefined }));
+              if (errors.accountHolder) setErrors((er) => ({ ...er, accountHolder: undefined }));
             }}
             placeholder="Max Mustermann"
             className={inputClass(!!errors.accountHolder)}
@@ -136,10 +129,7 @@ function FormStep({ onNext, onCancel }: FormStepProps) {
         </div>
 
         <div>
-          <label
-            htmlFor={`${uid}-iban`}
-            className="block text-sm font-medium text-slate-700 mb-1"
-          >
+          <label htmlFor={`${uid}-iban`} className="block text-sm font-medium text-slate-700 mb-1">
             IBAN{" "}
             <span aria-hidden="true" className="text-red-500">
               *
@@ -191,21 +181,14 @@ interface ConfirmStepProps {
   onBack: () => void;
 }
 
-function ConfirmStep({
-  iban,
-  accountHolder,
-  onConfirm,
-  onBack,
-}: ConfirmStepProps) {
+function ConfirmStep({ iban, accountHolder, onConfirm, onBack }: ConfirmStepProps) {
   const [agreed, setAgreed] = useState(false);
   const agreementId = useId();
 
   return (
     <div className="space-y-5">
       <div>
-        <h2 className="text-lg font-bold text-slate-900">
-          SEPA-Lastschriftmandat bestätigen
-        </h2>
+        <h2 className="text-lg font-bold text-slate-900">SEPA-Lastschriftmandat bestätigen</h2>
         <p className="text-sm text-slate-500 mt-1 leading-relaxed">
           Bitte prüfen Sie Ihre Daten und erteilen Sie das SEPA-Mandat.
         </p>
@@ -214,9 +197,7 @@ function ConfirmStep({
       <div className="bg-slate-50 rounded-xl border border-slate-200 p-4 space-y-2 text-sm">
         <div className="flex justify-between gap-2">
           <span className="text-slate-500 shrink-0">Kontoinhaber</span>
-          <span className="font-medium text-slate-900 text-right">
-            {accountHolder}
-          </span>
+          <span className="font-medium text-slate-900 text-right">{accountHolder}</span>
         </div>
         <div className="flex justify-between gap-2">
           <span className="text-slate-500 shrink-0">IBAN</span>
@@ -231,16 +212,12 @@ function ConfirmStep({
       </div>
 
       <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 text-xs text-amber-800 leading-relaxed">
-        <strong>Wichtiger Hinweis:</strong> Demo-Daten (Musterklienten,
-        Beispieltouren) werden <strong>nicht</strong> in Ihr Produktivsystem
-        übernommen. Nach Aktivierung werden Sie zu einem neuen
-        Einrichtungsassistenten weitergeleitet.
+        <strong>Wichtiger Hinweis:</strong> Demo-Daten (Musterklienten, Beispieltouren) werden{" "}
+        <strong>nicht</strong> in Ihr Produktivsystem übernommen. Nach Aktivierung werden Sie zu
+        einem neuen Einrichtungsassistenten weitergeleitet.
       </div>
 
-      <label
-        htmlFor={agreementId}
-        className="flex items-start gap-3 cursor-pointer group"
-      >
+      <label htmlFor={agreementId} className="flex items-start gap-3 cursor-pointer group">
         <div className="relative mt-0.5 shrink-0">
           <input
             id={agreementId}
@@ -347,9 +324,7 @@ function ProvisioningStep() {
         </svg>
       </div>
       <div>
-        <h2 className="text-lg font-bold text-slate-900">
-          Produktivsystem wird eingerichtet…
-        </h2>
+        <h2 className="text-lg font-bold text-slate-900">Produktivsystem wird eingerichtet…</h2>
         <p className="text-sm text-slate-500 mt-1 leading-relaxed max-w-xs">
           Bitte warten Sie einen Moment. Sie werden automatisch weitergeleitet.
         </p>
@@ -396,9 +371,7 @@ export function DemoExitModal({ open, onClose }: DemoExitModalProps) {
 
       router.push(result.redirectTo ?? "/onboarding");
     } catch {
-      setError(
-        "Fehler beim Einrichten des Produktivsystems. Bitte versuchen Sie es erneut.",
-      );
+      setError("Fehler beim Einrichten des Produktivsystems. Bitte versuchen Sie es erneut.");
       setStep("confirm");
     }
   }
@@ -411,11 +384,7 @@ export function DemoExitModal({ open, onClose }: DemoExitModalProps) {
       aria-labelledby="demo-exit-title"
       className="fixed inset-0 z-[9999] flex items-end sm:items-center justify-center p-4 bg-black/50 backdrop-blur-sm"
       onClick={step !== "provisioning" ? handleClose : undefined}
-      onKeyDown={
-        step !== "provisioning"
-          ? (e) => e.key === "Escape" && handleClose()
-          : undefined
-      }
+      onKeyDown={step !== "provisioning" ? (e) => e.key === "Escape" && handleClose() : undefined}
     >
       <div
         className="w-full max-w-md bg-white rounded-2xl shadow-2xl p-6 relative"

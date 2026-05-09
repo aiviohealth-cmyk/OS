@@ -114,8 +114,7 @@ const FEW_SHOT_EXAMPLES = [
     output: JSON.stringify({
       leistungskomplexe: ["LK 1", "LK 5"],
       vitalzeichen: { blutdruck: "135/85" },
-      besonderheiten:
-        "Patient gestürzt, lag auf dem Boden. Wunde am Knie versorgt.",
+      besonderheiten: "Patient gestürzt, lag auf dem Boden. Wunde am Knie versorgt.",
       medikamentengabe: [{ name: "Insulin", dosis: "", route: "subkutan" }],
       dauer_minuten: 45,
       sturz_erkannt: true,
@@ -184,8 +183,7 @@ export class NlpProcessor {
         ? (parsed["medikamentengabe"] as Array<Record<string, unknown>>)
         : undefined,
       dauer_minuten:
-        typeof parsed["dauer_minuten"] === "number" &&
-        parsed["dauer_minuten"] > 0
+        typeof parsed["dauer_minuten"] === "number" && parsed["dauer_minuten"] > 0
           ? parsed["dauer_minuten"]
           : undefined,
       sturz_erkannt: parsed["sturz_erkannt"] === true ? true : undefined,
@@ -211,7 +209,7 @@ export class NlpProcessor {
    */
   private _applyKeywordSafetyNet(
     transcript: string,
-    result: StructuredDocument,
+    result: StructuredDocument
   ): StructuredDocument {
     const lower = transcript.toLowerCase();
 

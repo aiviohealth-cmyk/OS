@@ -3,12 +3,7 @@ import { eq, and, isNull, isNotNull, sql } from "@aivio/db";
 
 export interface EmployeeDocumentUpload {
   staffId: string;
-  documentType:
-    | "arbeitsvertrag"
-    | "lohnabrechnung"
-    | "zeugnis"
-    | "zertifikat"
-    | "sonstiges";
+  documentType: "arbeitsvertrag" | "lohnabrechnung" | "zeugnis" | "zertifikat" | "sonstiges";
   fileName: string;
   storageKey: string;
   mimeType: string;
@@ -32,8 +27,8 @@ export class EmployeeDocumentsService {
         and(
           eq(employeeDocuments.tenantId, this.tenantId),
           eq(employeeDocuments.staffId, staffId),
-          isNull(employeeDocuments.supersededAt),
-        ),
+          isNull(employeeDocuments.supersededAt)
+        )
       )
       .orderBy(employeeDocuments.createdAt);
   }
@@ -53,8 +48,8 @@ export class EmployeeDocumentsService {
           eq(employeeDocuments.tenantId, this.tenantId),
           eq(employeeDocuments.staffId, data.staffId),
           eq(employeeDocuments.documentType, data.documentType),
-          isNull(employeeDocuments.supersededAt),
-        ),
+          isNull(employeeDocuments.supersededAt)
+        )
       )
       .orderBy(sql`${employeeDocuments.versionNumber} DESC`)
       .limit(1);
@@ -69,8 +64,8 @@ export class EmployeeDocumentsService {
         .where(
           and(
             eq(employeeDocuments.id, prevVersion.id),
-            eq(employeeDocuments.tenantId, this.tenantId),
-          ),
+            eq(employeeDocuments.tenantId, this.tenantId)
+          )
         );
     }
 
@@ -101,8 +96,8 @@ export class EmployeeDocumentsService {
         and(
           eq(employeeDocuments.id, docId),
           eq(employeeDocuments.tenantId, this.tenantId),
-          eq(employeeDocuments.staffId, staffId),
-        ),
+          eq(employeeDocuments.staffId, staffId)
+        )
       )
       .limit(1);
     return doc ?? null;
@@ -119,8 +114,8 @@ export class EmployeeDocumentsService {
         and(
           eq(employeeDocuments.id, docId),
           eq(employeeDocuments.tenantId, this.tenantId),
-          eq(employeeDocuments.staffId, staffId),
-        ),
+          eq(employeeDocuments.staffId, staffId)
+        )
       )
       .limit(1);
 
@@ -133,8 +128,8 @@ export class EmployeeDocumentsService {
         and(
           eq(employeeDocuments.tenantId, this.tenantId),
           eq(employeeDocuments.staffId, staffId),
-          eq(employeeDocuments.documentType, doc.documentType),
-        ),
+          eq(employeeDocuments.documentType, doc.documentType)
+        )
       )
       .orderBy(sql`${employeeDocuments.versionNumber} DESC`);
   }
@@ -147,8 +142,8 @@ export class EmployeeDocumentsService {
         and(
           eq(employeeDocuments.id, docId),
           eq(employeeDocuments.tenantId, this.tenantId),
-          eq(employeeDocuments.staffId, staffId),
-        ),
+          eq(employeeDocuments.staffId, staffId)
+        )
       )
       .returning();
     return doc ?? null;

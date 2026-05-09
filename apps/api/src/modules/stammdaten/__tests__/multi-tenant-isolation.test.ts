@@ -322,7 +322,7 @@ describe("Stammdaten Multi-Tenant RLS Isolation", () => {
       // Verify that RLS is enabled on the audit_events table
       // db.execute() with postgres.js returns Row[] directly (no .rows wrapper)
       const result = await db.execute(
-        `SELECT relname, relrowsecurity FROM pg_class WHERE relname = 'audit_events'`,
+        `SELECT relname, relrowsecurity FROM pg_class WHERE relname = 'audit_events'`
       );
       const row = (result as any[])[0];
       expect(row).toBeDefined();
@@ -333,7 +333,7 @@ describe("Stammdaten Multi-Tenant RLS Isolation", () => {
   describe("RLS Enforcement Verification", () => {
     it("should verify RLS policies are enabled on patients table", async () => {
       const result = await db.execute(
-        `SELECT relname, relrowsecurity FROM pg_class WHERE relname = 'patients'`,
+        `SELECT relname, relrowsecurity FROM pg_class WHERE relname = 'patients'`
       );
       const row = (result as any[])[0];
       expect(row).toBeDefined();
@@ -342,7 +342,7 @@ describe("Stammdaten Multi-Tenant RLS Isolation", () => {
 
     it("should verify RLS policies are enabled on contracts table", async () => {
       const result = await db.execute(
-        `SELECT relname, relrowsecurity FROM pg_class WHERE relname = 'contracts'`,
+        `SELECT relname, relrowsecurity FROM pg_class WHERE relname = 'contracts'`
       );
       const row = (result as any[])[0];
       expect(row).toBeDefined();
@@ -352,7 +352,7 @@ describe("Stammdaten Multi-Tenant RLS Isolation", () => {
     it("should verify RLS policies exist on patients table", async () => {
       // pg_policies view uses 'policyname' (not 'polname')
       const result = await db.execute(
-        `SELECT policyname FROM pg_policies WHERE tablename = 'patients'`,
+        `SELECT policyname FROM pg_policies WHERE tablename = 'patients'`
       );
       expect((result as any[]).length).toBeGreaterThan(0);
       const policyNames = (result as any[]).map((row: any) => row.policyname);
@@ -363,7 +363,7 @@ describe("Stammdaten Multi-Tenant RLS Isolation", () => {
     it("should verify session variable app.current_tenant_id is used in RLS", async () => {
       // pg_policies view exposes qual as pg_get_expr(polqual, polrelid)
       const result = await db.execute(
-        `SELECT qual FROM pg_policies WHERE tablename = 'patients' AND policyname = 'rls_patients_select'`,
+        `SELECT qual FROM pg_policies WHERE tablename = 'patients' AND policyname = 'rls_patients_select'`
       );
       expect((result as any[]).length).toBeGreaterThan(0);
       const expr = (result as any[])[0];

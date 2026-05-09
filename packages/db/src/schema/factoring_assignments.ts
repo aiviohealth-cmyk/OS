@@ -1,20 +1,8 @@
-import {
-  pgTable,
-  text,
-  integer,
-  date,
-  timestamp,
-  pgEnum,
-  numeric,
-} from "drizzle-orm/pg-core";
+import { pgTable, text, integer, date, timestamp, pgEnum, numeric } from "drizzle-orm/pg-core";
 import { tenants } from "./tenants.js";
 import { invoices } from "./invoices.js";
 
-export const factoringStatusEnum = pgEnum("factoring_status", [
-  "assigned",
-  "paid_out",
-  "returned",
-]);
+export const factoringStatusEnum = pgEnum("factoring_status", ["assigned", "paid_out", "returned"]);
 
 export const factoringAssignments = pgTable("factoring_assignments", {
   id: text("id").primaryKey().default("gen_random_uuid()"),
@@ -25,9 +13,7 @@ export const factoringAssignments = pgTable("factoring_assignments", {
     .notNull()
     .references(() => invoices.id, { onDelete: "restrict" }),
   providerName: text("provider_name").notNull(),
-  assignedAt: timestamp("assigned_at", { withTimezone: true })
-    .notNull()
-    .defaultNow(),
+  assignedAt: timestamp("assigned_at", { withTimezone: true }).notNull().defaultNow(),
   paymentTermDays: integer("payment_term_days").notNull(),
   feePercent: numeric("fee_percent", { precision: 5, scale: 2 }).notNull(),
   feeCents: integer("fee_cents").notNull(),

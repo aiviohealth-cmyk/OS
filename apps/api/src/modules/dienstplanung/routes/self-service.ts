@@ -69,7 +69,7 @@ export async function selfServiceRoutes(fastify: FastifyInstance) {
       } catch (error) {
         return reply.status(400).send({ error: String(error) });
       }
-    },
+    }
   );
 
   // POST /v1/self-service/set-pin — admin sets a PIN for a staff member
@@ -91,7 +91,7 @@ export async function selfServiceRoutes(fastify: FastifyInstance) {
       } catch (error) {
         return reply.status(400).send({ error: String(error) });
       }
-    },
+    }
   );
 
   // GET /v1/self-service/settings — admin reads self-service settings
@@ -103,7 +103,7 @@ export async function selfServiceRoutes(fastify: FastifyInstance) {
       if (!tenantId) return reply.status(401).send({ error: "Unauthorized" });
       const svc = new SelfServiceService(tenantId);
       return reply.send(await svc.getSettings());
-    },
+    }
   );
 
   // PATCH /v1/self-service/settings — admin updates self-service settings
@@ -124,7 +124,7 @@ export async function selfServiceRoutes(fastify: FastifyInstance) {
         availabilityFeatureEnabled: body.availabilityFeatureEnabled,
       });
       return reply.send(settings);
-    },
+    }
   );
 
   // --- Availability (self-service) ---
@@ -143,14 +143,12 @@ export async function selfServiceRoutes(fastify: FastifyInstance) {
       const svc = new SelfServiceService(tenantId);
       const settings = await svc.getSettings();
       if (!settings.availabilityFeatureEnabled) {
-        return reply
-          .status(403)
-          .send({ error: "Availability feature is disabled" });
+        return reply.status(403).send({ error: "Availability feature is disabled" });
       }
 
       const records = await svc.listAvailability(staffId, { dateFrom, dateTo });
       return reply.send(records);
-    },
+    }
   );
 
   // POST /v1/self-service/:staffId/availability
@@ -166,9 +164,7 @@ export async function selfServiceRoutes(fastify: FastifyInstance) {
       const svc = new SelfServiceService(tenantId);
       const settings = await svc.getSettings();
       if (!settings.availabilityFeatureEnabled) {
-        return reply
-          .status(403)
-          .send({ error: "Availability feature is disabled" });
+        return reply.status(403).send({ error: "Availability feature is disabled" });
       }
 
       try {
@@ -178,7 +174,7 @@ export async function selfServiceRoutes(fastify: FastifyInstance) {
       } catch (error) {
         return reply.status(400).send({ error: String(error) });
       }
-    },
+    }
   );
 
   // DELETE /v1/self-service/:staffId/availability/:id
@@ -192,12 +188,9 @@ export async function selfServiceRoutes(fastify: FastifyInstance) {
       const { staffId, id } = request.params as { staffId: string; id: string };
       const svc = new SelfServiceService(tenantId);
       const deleted = await svc.deleteAvailability(id, staffId);
-      if (!deleted)
-        return reply
-          .status(404)
-          .send({ error: "Availability record not found" });
+      if (!deleted) return reply.status(404).send({ error: "Availability record not found" });
       return reply.status(204).send();
-    },
+    }
   );
 
   // --- Private appointments ---
@@ -219,7 +212,7 @@ export async function selfServiceRoutes(fastify: FastifyInstance) {
         dateTo,
       });
       return reply.send(records);
-    },
+    }
   );
 
   // POST /v1/self-service/:staffId/private-appointments
@@ -239,7 +232,7 @@ export async function selfServiceRoutes(fastify: FastifyInstance) {
       } catch (error) {
         return reply.status(400).send({ error: String(error) });
       }
-    },
+    }
   );
 
   // DELETE /v1/self-service/:staffId/private-appointments/:id
@@ -253,12 +246,9 @@ export async function selfServiceRoutes(fastify: FastifyInstance) {
       const { staffId, id } = request.params as { staffId: string; id: string };
       const svc = new SelfServiceService(tenantId);
       const deleted = await svc.deletePrivateAppointment(id, staffId);
-      if (!deleted)
-        return reply
-          .status(404)
-          .send({ error: "Private appointment not found" });
+      if (!deleted) return reply.status(404).send({ error: "Private appointment not found" });
       return reply.status(204).send();
-    },
+    }
   );
 
   // GET /v1/self-service/admin/private-blocks — admin sees opaque blocked periods
@@ -272,10 +262,7 @@ export async function selfServiceRoutes(fastify: FastifyInstance) {
       if (!["admin", "coordinator"].includes(role)) {
         return reply.status(403).send({ error: "Forbidden" });
       }
-      const { staffId, dateFrom, dateTo } = request.query as Record<
-        string,
-        string
-      >;
+      const { staffId, dateFrom, dateTo } = request.query as Record<string, string>;
       const svc = new SelfServiceService(tenantId);
       const blocks = await svc.listPrivateBlocksForAdmin({
         staffId,
@@ -283,6 +270,6 @@ export async function selfServiceRoutes(fastify: FastifyInstance) {
         dateTo,
       });
       return reply.send(blocks);
-    },
+    }
   );
 }

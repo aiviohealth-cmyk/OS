@@ -146,8 +146,8 @@ export async function seedDemoTenant(input: SeedInput): Promise<void> {
         and(
           eq(staff.tenantId, tenantId),
           eq(staff.firstName, s.firstName),
-          eq(staff.lastName, s.lastName),
-        ),
+          eq(staff.lastName, s.lastName)
+        )
       )
       .limit(1);
 
@@ -233,8 +233,8 @@ export async function seedDemoTenant(input: SeedInput): Promise<void> {
         and(
           eq(patients.tenantId, tenantId),
           eq(patients.firstName, p.firstName),
-          eq(patients.lastName, p.lastName),
-        ),
+          eq(patients.lastName, p.lastName)
+        )
       )
       .limit(1);
 
@@ -272,11 +272,7 @@ export async function seedDemoTenant(input: SeedInput): Promise<void> {
       .select({ id: tours.id })
       .from(tours)
       .where(
-        and(
-          eq(tours.tenantId, tenantId),
-          eq(tours.staffId, staffIds[0]),
-          eq(tours.date, today),
-        ),
+        and(eq(tours.tenantId, tenantId), eq(tours.staffId, staffIds[0]), eq(tours.date, today))
       )
       .limit(1);
 

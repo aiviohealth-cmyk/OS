@@ -50,7 +50,7 @@ export async function leistungsplanungenRoutes(fastify: FastifyInstance) {
         offset: Number(offset) || 0,
       });
       return reply.send(results);
-    },
+    }
   );
 
   // POST /v1/kv/patients/:patientId/leistungsplanungen
@@ -65,15 +65,12 @@ export async function leistungsplanungenRoutes(fastify: FastifyInstance) {
         const { patientId } = request.params as { patientId: string };
         const data = createSchema.parse(request.body);
         const svc = new LeistungsplanungService(tenantId);
-        const result = await svc.create(
-          { ...data, patientId },
-          request.user.userId,
-        );
+        const result = await svc.create({ ...data, patientId }, request.user.userId);
         return reply.status(201).send(result);
       } catch (error) {
         return reply.status(400).send({ error: String(error) });
       }
-    },
+    }
   );
 
   // GET /v1/kv/leistungsplanungen/:id
@@ -89,7 +86,7 @@ export async function leistungsplanungenRoutes(fastify: FastifyInstance) {
       const result = await svc.getWithPositionen(id);
       if (!result) return reply.status(404).send({ error: "Not found" });
       return reply.send(result);
-    },
+    }
   );
 
   // PATCH /v1/kv/leistungsplanungen/:id
@@ -113,7 +110,7 @@ export async function leistungsplanungenRoutes(fastify: FastifyInstance) {
         }
         return reply.status(400).send({ error: String(error) });
       }
-    },
+    }
   );
 
   // DELETE /v1/kv/leistungsplanungen/:id
@@ -132,7 +129,7 @@ export async function leistungsplanungenRoutes(fastify: FastifyInstance) {
       } catch (error) {
         return reply.status(409).send({ error: String(error) });
       }
-    },
+    }
   );
 
   // POST /v1/kv/leistungsplanungen/:id/freigeben
@@ -152,7 +149,7 @@ export async function leistungsplanungenRoutes(fastify: FastifyInstance) {
       } catch (error) {
         return reply.status(409).send({ error: String(error) });
       }
-    },
+    }
   );
 
   // POST /v1/kv/leistungsplanungen/:id/neue-version
@@ -172,7 +169,7 @@ export async function leistungsplanungenRoutes(fastify: FastifyInstance) {
       } catch (error) {
         return reply.status(409).send({ error: String(error) });
       }
-    },
+    }
   );
 
   // POST /v1/kv/leistungsplanungen/:id/kva/generate
@@ -192,7 +189,7 @@ export async function leistungsplanungenRoutes(fastify: FastifyInstance) {
       } catch (error) {
         return reply.status(400).send({ error: String(error) });
       }
-    },
+    }
   );
 
   // GET /v1/kv/leistungsplanungen/:id/kva/pdf
@@ -211,15 +208,12 @@ export async function leistungsplanungenRoutes(fastify: FastifyInstance) {
 
       const additionalMonthly = planung.positionen.reduce(
         (sum, p) => sum + p.priceCents * p.unitsPerPeriod,
-        0,
+        0
       );
 
       const budgetSvc = new PflegebudgetService(tenantId);
-      const check = await budgetSvc.checkBudget(
-        planung.patientId,
-        additionalMonthly,
-      );
+      const check = await budgetSvc.checkBudget(planung.patientId, additionalMonthly);
       return reply.send(check);
-    },
+    }
   );
 }

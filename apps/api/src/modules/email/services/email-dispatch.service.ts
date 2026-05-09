@@ -18,7 +18,7 @@ const sequenceService = new EmailSequenceService();
 
 const TEMPLATE_DIR = join(
   dirname(fileURLToPath(import.meta.url)),
-  "../templates/voice-documentation",
+  "../templates/voice-documentation"
 );
 
 // Loaded once at module level; small files, safe to cache.
@@ -37,7 +37,7 @@ function buildTemplateHtml(
   day: number,
   openToken: string,
   unsubToken: string,
-  ctaDestination: string,
+  ctaDestination: string
 ): string {
   const template = TEMPLATES[day];
   if (!template) throw new Error(`No template for sequence day ${day}`);
@@ -92,14 +92,14 @@ export class EmailDispatchService {
       .from(emailSequenceLogs)
       .innerJoin(
         emailSequenceEnrollments,
-        eq(emailSequenceLogs.enrollmentId, emailSequenceEnrollments.id),
+        eq(emailSequenceLogs.enrollmentId, emailSequenceEnrollments.id)
       )
       .where(
         and(
           eq(emailSequenceLogs.status, "scheduled"),
           lte(emailSequenceLogs.scheduledAt, now),
-          eq(emailSequenceEnrollments.status, "active"),
-        ),
+          eq(emailSequenceEnrollments.status, "active")
+        )
       )
       .limit(50); // process at most 50 per tick to keep latency low
 
@@ -119,9 +119,7 @@ export class EmailDispatchService {
           continue;
         }
 
-        const sequenceEntry = VOICE_DOCUMENTATION_SEQUENCE.find(
-          (e) => e.day === log.sequenceDay,
-        );
+        const sequenceEntry = VOICE_DOCUMENTATION_SEQUENCE.find((e) => e.day === log.sequenceDay);
         if (!sequenceEntry) {
           result.skipped++;
           continue;
@@ -130,7 +128,7 @@ export class EmailDispatchService {
         const openToken = log.trackingToken ?? "";
         const unsubToken = sequenceService.generateUnsubscribeToken(
           log.userId,
-          VOICE_DOCUMENTATION_SEQUENCE_ID,
+          VOICE_DOCUMENTATION_SEQUENCE_ID
         );
 
         const html = buildTemplateHtml(
@@ -140,7 +138,7 @@ export class EmailDispatchService {
           unsubToken,
           sequenceEntry.utmCampaign
             ? `https://aivio.health${getCtaPath(log.sequenceDay)}`
-            : "https://aivio.health",
+            : "https://aivio.health"
         );
 
         await sendSequenceEmail({
@@ -154,7 +152,7 @@ export class EmailDispatchService {
           log.userId,
           log.sequenceDay,
           sequenceEntry.emailType,
-          log.isTestSend,
+          log.isTestSend
         );
 
         result.sent++;
@@ -162,9 +160,7 @@ export class EmailDispatchService {
         const newRetryCount = (log.retryCount ?? 0) + 1;
         // Suppress after MAX_RETRIES to prevent infinite retries on permanently undeliverable addresses
         const nextStatus =
-          newRetryCount >= MAX_RETRIES
-            ? ("suppressed" as const)
-            : ("scheduled" as const);
+          newRetryCount >= MAX_RETRIES ? ("suppressed" as const) : ("scheduled" as const);
         await db
           .update(emailSequenceLogs)
           .set({ status: nextStatus, retryCount: newRetryCount } as any)
@@ -182,9 +178,7 @@ export class EmailDispatchService {
     day: number;
     toOverride?: string;
   }): Promise<void> {
-    const sequenceEntry = VOICE_DOCUMENTATION_SEQUENCE.find(
-      (e) => e.day === opts.day,
-    );
+    const sequenceEntry = VOICE_DOCUMENTATION_SEQUENCE.find((e) => e.day === opts.day);
     if (!sequenceEntry) throw new Error(`Unknown sequence day: ${opts.day}`);
 
     const user = await sequenceService.getUserById(opts.userId);
@@ -203,7 +197,7 @@ export class EmailDispatchService {
 
     const unsubToken = sequenceService.generateUnsubscribeToken(
       opts.userId,
-      VOICE_DOCUMENTATION_SEQUENCE_ID,
+      VOICE_DOCUMENTATION_SEQUENCE_ID
     );
 
     const html = buildTemplateHtml(
@@ -211,7 +205,7 @@ export class EmailDispatchService {
       opts.day,
       openToken,
       unsubToken,
-      getCtaDestination(opts.day),
+      getCtaDestination(opts.day)
     );
 
     await sendSequenceEmail({
@@ -220,12 +214,7 @@ export class EmailDispatchService {
       html,
     });
 
-    await sequenceService.trackEmailSent(
-      opts.userId,
-      opts.day,
-      sequenceEntry.emailType,
-      true,
-    );
+    await sequenceService.trackEmailSent(opts.userId, opts.day, sequenceEntry.emailType, true);
   }
 }
 

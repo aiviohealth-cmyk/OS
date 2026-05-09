@@ -54,10 +54,7 @@ export class LeistungsnachweisService {
       .select()
       .from(leistungsnachweise)
       .where(
-        and(
-          eq(leistungsnachweise.tenantId, this.tenantId),
-          isNull(leistungsnachweise.deletedAt),
-        ),
+        and(eq(leistungsnachweise.tenantId, this.tenantId), isNull(leistungsnachweise.deletedAt))
       )
       .orderBy(desc(leistungsnachweise.serviceDate))
       .limit(filters.limit ?? 50)
@@ -72,8 +69,8 @@ export class LeistungsnachweisService {
         and(
           eq(leistungsnachweise.id, id),
           eq(leistungsnachweise.tenantId, this.tenantId),
-          isNull(leistungsnachweise.deletedAt),
-        ),
+          isNull(leistungsnachweise.deletedAt)
+        )
       );
 
     if (!ln) return null;
@@ -112,35 +109,26 @@ export class LeistungsnachweisService {
           description: item.description,
           quantity: item.quantity,
           performedAt: new Date(item.performedAt),
-        })),
+        }))
       )
       .returning();
 
     return { ...ln, items };
   }
 
-  async sign(
-    id: string,
-    input: SignInput,
-    ipAddress?: string,
-  ): Promise<Leistungsnachweis> {
+  async sign(id: string, input: SignInput, ipAddress?: string): Promise<Leistungsnachweis> {
     const sigSvc = new SignaturesService(this.tenantId);
     await sigSvc.create(
       { documentType: "leistungsnachweis", documentId: id, ...input },
       undefined,
-      ipAddress,
+      ipAddress
     );
 
     // Transition to signed when staff signs
     const [updated] = await db
       .update(leistungsnachweise)
       .set({ status: "signed", updatedAt: new Date() })
-      .where(
-        and(
-          eq(leistungsnachweise.id, id),
-          eq(leistungsnachweise.tenantId, this.tenantId),
-        ),
-      )
+      .where(and(eq(leistungsnachweise.id, id), eq(leistungsnachweise.tenantId, this.tenantId)))
       .returning();
 
     // TODO: BackendEngineer to implement billing integration:

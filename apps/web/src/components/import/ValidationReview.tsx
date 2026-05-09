@@ -3,11 +3,7 @@
 import type React from "react";
 import { useState } from "react";
 import { Button } from "../atoms/Button";
-import type {
-  EntityType,
-  ImportRow,
-  ImportSession,
-} from "@/hooks/useImportSession";
+import type { EntityType, ImportRow, ImportSession } from "@/hooks/useImportSession";
 import { useImportRows } from "@/hooks/useImportSession";
 
 interface KostentraegerOption {
@@ -64,12 +60,7 @@ export const ValidationReview: React.FC<ValidationReviewProps> = ({
   const [kostentraegerId, setKostentraegerId] = useState("");
   const [kostentraegerOptions] = useState<KostentraegerOption[]>([]);
 
-  const { data, isLoading } = useImportRows(
-    entityType,
-    importId,
-    page,
-    PAGE_SIZE,
-  );
+  const { data, isLoading } = useImportRows(entityType, importId, page, PAGE_SIZE);
 
   const totalPages = data ? Math.ceil(data.total / PAGE_SIZE) : 1;
 
@@ -90,25 +81,17 @@ export const ValidationReview: React.FC<ValidationReviewProps> = ({
             <p className="text-h3 font-bold text-green-700 dark:text-green-300">
               {session.validRows}
             </p>
-            <p className="text-caption text-green-600 dark:text-green-400">
-              OK
-            </p>
+            <p className="text-caption text-green-600 dark:text-green-400">OK</p>
           </div>
           <div className="rounded-lg bg-red-50 dark:bg-red-900/20 border border-red-100 dark:border-red-800 px-3 py-2 text-center">
-            <p className="text-h3 font-bold text-red-700 dark:text-red-300">
-              {session.errorRows}
-            </p>
-            <p className="text-caption text-red-600 dark:text-red-400">
-              Fehler
-            </p>
+            <p className="text-h3 font-bold text-red-700 dark:text-red-300">{session.errorRows}</p>
+            <p className="text-caption text-red-600 dark:text-red-400">Fehler</p>
           </div>
           <div className="rounded-lg bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-100 dark:border-yellow-800 px-3 py-2 text-center">
             <p className="text-h3 font-bold text-yellow-700 dark:text-yellow-300">
               {session.skippedRows}
             </p>
-            <p className="text-caption text-yellow-600 dark:text-yellow-400">
-              Duplikate
-            </p>
+            <p className="text-caption text-yellow-600 dark:text-yellow-400">Duplikate</p>
           </div>
         </div>
       )}
@@ -148,23 +131,15 @@ export const ValidationReview: React.FC<ValidationReviewProps> = ({
       <div className="rounded-lg border border-slate-200 dark:border-slate-700 overflow-hidden">
         {/* Table header */}
         <div className="grid grid-cols-[auto_1fr_1fr] gap-0 bg-slate-100 dark:bg-slate-800 px-3 py-2">
-          <p className="text-caption font-semibold text-slate-700 dark:text-slate-300 w-12">
-            #
-          </p>
-          <p className="text-caption font-semibold text-slate-700 dark:text-slate-300">
-            Name
-          </p>
-          <p className="text-caption font-semibold text-slate-700 dark:text-slate-300">
-            Status
-          </p>
+          <p className="text-caption font-semibold text-slate-700 dark:text-slate-300 w-12">#</p>
+          <p className="text-caption font-semibold text-slate-700 dark:text-slate-300">Name</p>
+          <p className="text-caption font-semibold text-slate-700 dark:text-slate-300">Status</p>
         </div>
 
         {/* Rows */}
         {isLoading ? (
           <div className="px-4 py-6 text-center">
-            <p className="text-body text-slate-500 dark:text-slate-400">
-              Wird geladen…
-            </p>
+            <p className="text-body text-slate-500 dark:text-slate-400">Wird geladen…</p>
           </div>
         ) : data?.rows && data.rows.length > 0 ? (
           <div className="divide-y divide-slate-100 dark:divide-slate-700/50 max-h-72 overflow-y-auto">
@@ -176,9 +151,7 @@ export const ValidationReview: React.FC<ValidationReviewProps> = ({
                   </p>
                   <div className="min-w-0">
                     <p className="text-body text-slate-800 dark:text-slate-200 truncate">
-                      {[row.data.firstName, row.data.lastName]
-                        .filter(Boolean)
-                        .join(" ") || "—"}
+                      {[row.data.firstName, row.data.lastName].filter(Boolean).join(" ") || "—"}
                     </p>
                     {row.status === "skipped" && row.duplicateOf && (
                       <p className="text-caption text-yellow-600 dark:text-yellow-400 mt-0.5">
@@ -193,10 +166,7 @@ export const ValidationReview: React.FC<ValidationReviewProps> = ({
                 {row.errors && Object.keys(row.errors).length > 0 && (
                   <div className="px-3 pb-2 bg-red-50/50 dark:bg-red-900/10">
                     {Object.entries(row.errors).map(([field, msg]) => (
-                      <p
-                        key={field}
-                        className="text-caption text-red-600 dark:text-red-400"
-                      >
+                      <p key={field} className="text-caption text-red-600 dark:text-red-400">
                         <span className="font-medium">{field}:</span> {msg}
                       </p>
                     ))}
@@ -207,9 +177,7 @@ export const ValidationReview: React.FC<ValidationReviewProps> = ({
           </div>
         ) : (
           <div className="px-4 py-6 text-center">
-            <p className="text-body text-slate-500 dark:text-slate-400">
-              Keine Daten vorhanden
-            </p>
+            <p className="text-body text-slate-500 dark:text-slate-400">Keine Daten vorhanden</p>
           </div>
         )}
       </div>
@@ -240,10 +208,7 @@ export const ValidationReview: React.FC<ValidationReviewProps> = ({
       )}
 
       {confirmError && (
-        <p
-          role="alert"
-          className="text-caption text-error-600 dark:text-error-400 px-1"
-        >
+        <p role="alert" className="text-caption text-error-600 dark:text-error-400 px-1">
           {confirmError.message}
         </p>
       )}

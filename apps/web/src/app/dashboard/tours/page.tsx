@@ -2,11 +2,7 @@
 
 import React, { useCallback, useState } from "react";
 import { Button } from "@/components/atoms/Button";
-import {
-  useGFDashboard,
-  type GFVisitBlock,
-  type GFAlertItem,
-} from "@/hooks/useGFDashboard";
+import { useGFDashboard, type GFVisitBlock, type GFAlertItem } from "@/hooks/useGFDashboard";
 
 export default function ToursDashboardPage() {
   const { visits, alerts, isLoading, sseConnected } = useGFDashboard();
@@ -43,23 +39,19 @@ export default function ToursDashboardPage() {
       acc[staffId] = visits.filter((v) => v.staffId === staffId);
       return acc;
     },
-    {} as Record<string, GFVisitBlock[]>,
+    {} as Record<string, GFVisitBlock[]>
   );
 
-  const visibleVisits =
-    selectedStaff != null ? (groupedByStaff[selectedStaff] ?? []) : null;
+  const visibleVisits = selectedStaff != null ? (groupedByStaff[selectedStaff] ?? []) : null;
 
   function staffLabel(staffId: string) {
     return `Mitarbeiter …${staffId.slice(-6)}`;
   }
 
   function visitRowClass(status: GFVisitBlock["status"]) {
-    if (status === "completed")
-      return "bg-success-50 border-l-success-500 dark:bg-success-950";
-    if (status === "active")
-      return "bg-primary-50 border-l-primary-500 dark:bg-primary-950";
-    if (status === "late")
-      return "bg-accent-50 border-l-accent-500 dark:bg-accent-950";
+    if (status === "completed") return "bg-success-50 border-l-success-500 dark:bg-success-950";
+    if (status === "active") return "bg-primary-50 border-l-primary-500 dark:bg-primary-950";
+    if (status === "late") return "bg-accent-50 border-l-accent-500 dark:bg-accent-950";
     return "bg-slate-50 border-l-slate-300 dark:bg-slate-800";
   }
 
@@ -81,8 +73,7 @@ export default function ToursDashboardPage() {
   }
 
   function alertBgClass(type: GFAlertItem["type"]) {
-    if (type === "late")
-      return "bg-accent-50 dark:bg-accent-950 border-l-2 border-l-accent-500";
+    if (type === "late") return "bg-accent-50 dark:bg-accent-950 border-l-2 border-l-accent-500";
     if (type === "synced")
       return "bg-success-50 dark:bg-success-950 border-l-2 border-l-success-500";
     return "bg-slate-50 dark:bg-slate-800";
@@ -116,9 +107,7 @@ export default function ToursDashboardPage() {
             </h2>
 
             {isLoading ? (
-              <p className="text-caption text-slate-500 dark:text-slate-400">
-                Lade Tourplan…
-              </p>
+              <p className="text-caption text-slate-500 dark:text-slate-400">Lade Tourplan…</p>
             ) : visits.length === 0 ? (
               <p className="text-caption text-slate-500 dark:text-slate-400">
                 Keine Besuche für heute geplant.
@@ -137,9 +126,7 @@ export default function ToursDashboardPage() {
                   {staffIds.map((staffId) => (
                     <Button
                       key={staffId}
-                      variant={
-                        selectedStaff === staffId ? "primary" : "secondary"
-                      }
+                      variant={selectedStaff === staffId ? "primary" : "secondary"}
                       size="sm"
                       onClick={() => setSelectedStaff(staffId)}
                     >
@@ -165,9 +152,7 @@ export default function ToursDashboardPage() {
                               </h4>
                               <p className="text-caption text-slate-600 dark:text-slate-400">
                                 {visit.startTime}
-                                {visit.durationMin > 0
-                                  ? ` (ca. ${visit.durationMin} Min.)`
-                                  : ""}
+                                {visit.durationMin > 0 ? ` (ca. ${visit.durationMin} Min.)` : ""}
                               </p>
                             </div>
                             <span
@@ -206,9 +191,7 @@ export default function ToursDashboardPage() {
                                   <span className="font-medium">
                                     Patient …{visit.patientId.slice(-6)}
                                   </span>
-                                  <span className="text-xs">
-                                    {visit.startTime}
-                                  </span>
+                                  <span className="text-xs">{visit.startTime}</span>
                                 </div>
                               </button>
                             ))}
@@ -229,9 +212,7 @@ export default function ToursDashboardPage() {
             </h2>
             <div className="space-y-2 text-sm">
               <div className="flex justify-between">
-                <span className="text-slate-600 dark:text-slate-400">
-                  Insgesamt
-                </span>
+                <span className="text-slate-600 dark:text-slate-400">Insgesamt</span>
                 <span className="font-semibold text-slate-900 dark:text-slate-50">
                   {visits.length}
                 </span>
@@ -263,9 +244,7 @@ export default function ToursDashboardPage() {
             </h2>
             <div className="space-y-3">
               {alerts.length === 0 ? (
-                <p className="text-caption text-slate-500 dark:text-slate-400">
-                  Keine Meldungen
-                </p>
+                <p className="text-caption text-slate-500 dark:text-slate-400">Keine Meldungen</p>
               ) : (
                 alerts.map((alert) => (
                   <div
@@ -315,20 +294,14 @@ export default function ToursDashboardPage() {
             </h2>
             <div className="space-y-3 text-body">
               <div>
-                <p className="text-slate-600 dark:text-slate-400">
-                  Mitarbeiter
-                </p>
-                <p className="font-medium">
-                  {staffLabel(selectedVisit.staffId)}
-                </p>
+                <p className="text-slate-600 dark:text-slate-400">Mitarbeiter</p>
+                <p className="font-medium">{staffLabel(selectedVisit.staffId)}</p>
               </div>
               <div>
                 <p className="text-slate-600 dark:text-slate-400">Uhrzeit</p>
                 <p className="font-medium">
                   {selectedVisit.startTime}
-                  {selectedVisit.durationMin > 0
-                    ? ` (ca. ${selectedVisit.durationMin} Min.)`
-                    : ""}
+                  {selectedVisit.durationMin > 0 ? ` (ca. ${selectedVisit.durationMin} Min.)` : ""}
                 </p>
               </div>
               <div>

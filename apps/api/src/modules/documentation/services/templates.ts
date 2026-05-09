@@ -23,10 +23,7 @@ export class DocTemplatesService {
       where: (template, { and, or, eq: eq2 }) =>
         and(
           eq2(template.docType, docType as any),
-          or(
-            eq2(template.tenantId, this.tenantId),
-            eq2(template.isSystem, true),
-          ),
+          or(eq2(template.tenantId, this.tenantId), eq2(template.isSystem, true))
         ),
     });
   }

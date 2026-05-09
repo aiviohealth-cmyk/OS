@@ -53,9 +53,7 @@ export function useStaff(search?: string) {
         (s) =>
           s.name.toLowerCase().includes(search.toLowerCase()) ||
           s.title.toLowerCase().includes(search.toLowerCase()) ||
-          s.qualifications.some((q) =>
-            q.toLowerCase().includes(search.toLowerCase()),
-          ),
+          s.qualifications.some((q) => q.toLowerCase().includes(search.toLowerCase()))
       )
     : data;
 
@@ -63,7 +61,7 @@ export function useStaff(search?: string) {
     id: string,
     qualifications: string[],
     licensedNurse: boolean,
-    careAssistant: boolean,
+    careAssistant: boolean
   ): Promise<void> {
     setData((prev) =>
       prev.map((s) =>
@@ -75,8 +73,8 @@ export function useStaff(search?: string) {
               careAssistant,
               updatedAt: new Date(),
             }
-          : s,
-      ),
+          : s
+      )
     );
 
     const allQuals = [
@@ -84,9 +82,7 @@ export function useStaff(search?: string) {
       ...(careAssistant ? ["Pflegehelfer"] : []),
       ...qualifications,
     ];
-    apiClient
-      .patch(`/api/v1/staff/${id}`, { qualifications: allQuals })
-      .catch(() => {});
+    apiClient.patch(`/api/v1/staff/${id}`, { qualifications: allQuals }).catch(() => {});
   }
 
   return {

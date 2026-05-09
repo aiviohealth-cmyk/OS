@@ -49,9 +49,7 @@ export function IntakeReviewForm({
       setSubmitState("done");
       onSuccess();
     } catch (err) {
-      setSubmitError(
-        err instanceof Error ? err.message : "Speichern fehlgeschlagen",
-      );
+      setSubmitError(err instanceof Error ? err.message : "Speichern fehlgeschlagen");
       setSubmitState("error");
     }
   };
@@ -273,9 +271,7 @@ export function IntakeReviewForm({
         </>
       )}
 
-      {submitError && (
-        <p className="text-sm text-red-600 text-center">{submitError}</p>
-      )}
+      {submitError && <p className="text-sm text-red-600 text-center">{submitError}</p>}
 
       <div className="flex flex-col gap-3 pt-2">
         <button
@@ -304,8 +300,7 @@ function MedikamentCard({
   med: Medikament;
   onChange: (m: Medikament) => void;
 }) {
-  const set = (key: keyof Medikament, val: string) =>
-    onChange({ ...med, [key]: val || undefined });
+  const set = (key: keyof Medikament, val: string) => onChange({ ...med, [key]: val || undefined });
 
   return (
     <div className="bg-white rounded-2xl border border-gray-100 p-4 flex flex-col gap-3">

@@ -18,8 +18,7 @@ function makeCtx(overrides: Partial<DetectionContext>): DetectionContext {
 describe("Rule WOUND_UNPLANNED_BODYPART", () => {
   it("triggers when wound keyword in transcript and no wound LK planned", () => {
     const ctx = makeCtx({
-      transcript:
-        "Ich habe eine Wundversorgung am linken Unterschenkel durchgeführt.",
+      transcript: "Ich habe eine Wundversorgung am linken Unterschenkel durchgeführt.",
       plannedLkNumbers: ["LK01", "LK03"],
     });
     const result = service.detect(ctx);
@@ -40,9 +39,7 @@ describe("Rule WOUND_UNPLANNED_BODYPART", () => {
       plannedLkNumbers: ["LK01"],
     });
     const result = service.detect(ctx);
-    expect(result.some((d) => d.ruleId === "WOUND_UNPLANNED_BODYPART")).toBe(
-      true,
-    );
+    expect(result.some((d) => d.ruleId === "WOUND_UNPLANNED_BODYPART")).toBe(true);
   });
 
   it("does NOT trigger when wound LK (LK27) is already planned", () => {
@@ -51,9 +48,7 @@ describe("Rule WOUND_UNPLANNED_BODYPART", () => {
       plannedLkNumbers: ["LK01", "LK27"],
     });
     const result = service.detect(ctx);
-    expect(result.some((d) => d.ruleId === "WOUND_UNPLANNED_BODYPART")).toBe(
-      false,
-    );
+    expect(result.some((d) => d.ruleId === "WOUND_UNPLANNED_BODYPART")).toBe(false);
   });
 
   it("does NOT trigger when no wound keywords in transcript", () => {
@@ -62,9 +57,7 @@ describe("Rule WOUND_UNPLANNED_BODYPART", () => {
       plannedLkNumbers: ["LK01"],
     });
     const result = service.detect(ctx);
-    expect(result.some((d) => d.ruleId === "WOUND_UNPLANNED_BODYPART")).toBe(
-      false,
-    );
+    expect(result.some((d) => d.ruleId === "WOUND_UNPLANNED_BODYPART")).toBe(false);
   });
 
   it(">95% precision guard: does not fire on generic medical words", () => {
@@ -73,9 +66,7 @@ describe("Rule WOUND_UNPLANNED_BODYPART", () => {
       plannedLkNumbers: ["LK01"],
     });
     const result = service.detect(ctx);
-    expect(result.some((d) => d.ruleId === "WOUND_UNPLANNED_BODYPART")).toBe(
-      false,
-    );
+    expect(result.some((d) => d.ruleId === "WOUND_UNPLANNED_BODYPART")).toBe(false);
   });
 });
 
@@ -148,9 +139,7 @@ describe("Rule SHOWER_INSTEAD_PARTIAL", () => {
       plannedLkNumbers: ["LK01"],
     });
     const result = service.detect(ctx);
-    expect(result.some((d) => d.ruleId === "SHOWER_INSTEAD_PARTIAL")).toBe(
-      true,
-    );
+    expect(result.some((d) => d.ruleId === "SHOWER_INSTEAD_PARTIAL")).toBe(true);
   });
 
   it("does NOT trigger when shower LK (LK02) is already planned", () => {
@@ -159,9 +148,7 @@ describe("Rule SHOWER_INSTEAD_PARTIAL", () => {
       plannedLkNumbers: ["LK02", "LK03"],
     });
     const result = service.detect(ctx);
-    expect(result.some((d) => d.ruleId === "SHOWER_INSTEAD_PARTIAL")).toBe(
-      false,
-    );
+    expect(result.some((d) => d.ruleId === "SHOWER_INSTEAD_PARTIAL")).toBe(false);
   });
 
   it("REGRESSION: LK27 (wound care) in plannedLkNumbers must NOT suppress shower detection", () => {
@@ -172,9 +159,7 @@ describe("Rule SHOWER_INSTEAD_PARTIAL", () => {
       plannedLkNumbers: ["LK27", "LK01"], // wound care + partial hygiene, NO shower LK
     });
     const result = service.detect(ctx);
-    expect(result.some((d) => d.ruleId === "SHOWER_INSTEAD_PARTIAL")).toBe(
-      true,
-    );
+    expect(result.some((d) => d.ruleId === "SHOWER_INSTEAD_PARTIAL")).toBe(true);
   });
 
   it("does NOT trigger when no shower keyword present", () => {
@@ -183,9 +168,7 @@ describe("Rule SHOWER_INSTEAD_PARTIAL", () => {
       plannedLkNumbers: ["LK01"],
     });
     const result = service.detect(ctx);
-    expect(result.some((d) => d.ruleId === "SHOWER_INSTEAD_PARTIAL")).toBe(
-      false,
-    );
+    expect(result.some((d) => d.ruleId === "SHOWER_INSTEAD_PARTIAL")).toBe(false);
   });
 });
 

@@ -25,7 +25,7 @@ export const CreateVerordnungSchema = z.object({
         code: z.string(),
         beschreibung: z.string(),
         menge: z.number(),
-      }),
+      })
     )
     .default([]),
   storeQrRaw: z.boolean().default(false),
@@ -46,7 +46,7 @@ export const UpdateVerordnungSchema = z.object({
         code: z.string(),
         beschreibung: z.string(),
         menge: z.number(),
-      }),
+      })
     )
     .optional(),
 });
@@ -66,7 +66,7 @@ export const ParsedVerordnungSchema = z.object({
         code: z.string(),
         beschreibung: z.string(),
         menge: z.number(),
-      }),
+      })
     )
     .default([]),
   patientVorname: z.string().optional(),

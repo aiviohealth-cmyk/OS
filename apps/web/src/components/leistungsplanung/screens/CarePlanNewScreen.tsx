@@ -5,10 +5,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { CarePlanEditor } from "../CarePlanEditor";
 import { Button } from "@/components/atoms/Button";
-import {
-  useCreateLeistungsplan,
-  useLeistungskomplexe,
-} from "@/hooks/useLeistungsplanung";
+import { useCreateLeistungsplan, useLeistungskomplexe } from "@/hooks/useLeistungsplanung";
 import type { LeistungItem } from "@/lib/api/leistungsplanung";
 
 interface CarePlanNewScreenProps {
@@ -51,15 +48,10 @@ export function CarePlanNewScreen({ patientId }: CarePlanNewScreenProps) {
         >
           ←
         </button>
-        <h1 className="text-h2 font-bold text-slate-900 dark:text-slate-50 flex-1">
-          Neuer Plan
-        </h1>
+        <h1 className="text-h2 font-bold text-slate-900 dark:text-slate-50 flex-1">Neuer Plan</h1>
       </header>
 
-      <form
-        onSubmit={handleSubmit}
-        className="px-4 py-4 space-y-5 max-w-2xl mx-auto"
-      >
+      <form onSubmit={handleSubmit} className="px-4 py-4 space-y-5 max-w-2xl mx-auto">
         <div>
           <label
             htmlFor="plan-titel"
@@ -85,10 +77,7 @@ export function CarePlanNewScreen({ patientId }: CarePlanNewScreenProps) {
             aria-describedby={titleError ? "titel-error" : undefined}
           />
           {titleError && (
-            <p
-              id="titel-error"
-              className="text-caption text-error-600 dark:text-error-400 mt-1"
-            >
+            <p id="titel-error" className="text-caption text-error-600 dark:text-error-400 mt-1">
               {titleError}
             </p>
           )}
@@ -101,11 +90,7 @@ export function CarePlanNewScreen({ patientId }: CarePlanNewScreenProps) {
           {lkLoading ? (
             <div className="h-24 bg-slate-200 dark:bg-slate-800 animate-pulse rounded-lg" />
           ) : (
-            <CarePlanEditor
-              leistungen={leistungen}
-              lkItems={lkItems}
-              onChange={setLeistungen}
-            />
+            <CarePlanEditor leistungen={leistungen} lkItems={lkItems} onChange={setLeistungen} />
           )}
         </div>
 
@@ -115,13 +100,7 @@ export function CarePlanNewScreen({ patientId }: CarePlanNewScreenProps) {
           </p>
         )}
 
-        <Button
-          type="submit"
-          variant="primary"
-          size="lg"
-          fullWidth
-          isLoading={create.isPending}
-        >
+        <Button type="submit" variant="primary" size="lg" fullWidth isLoading={create.isPending}>
           Plan erstellen
         </Button>
       </form>

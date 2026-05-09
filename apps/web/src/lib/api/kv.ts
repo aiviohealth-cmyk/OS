@@ -8,24 +8,11 @@ export type Leistungsart =
   | "sgb_xi_behandlungspflege"
   | "sgb_xi_hauswirtschaft";
 
-export type EstimateStatus =
-  | "draft"
-  | "sent"
-  | "accepted"
-  | "rejected"
-  | "expired";
+export type EstimateStatus = "draft" | "sent" | "accepted" | "rejected" | "expired";
 
-export type PflegevertragStatus =
-  | "draft"
-  | "active"
-  | "suspended"
-  | "terminated";
+export type PflegevertragStatus = "draft" | "active" | "suspended" | "terminated";
 
-export type LeistungsnachweisStatus =
-  | "draft"
-  | "signed"
-  | "submitted"
-  | "billed";
+export type LeistungsnachweisStatus = "draft" | "signed" | "submitted" | "billed";
 
 export type SignerRole = "patient" | "guardian" | "staff" | "supervisor";
 
@@ -224,9 +211,7 @@ export interface LnFilters {
 // ─── API Functions ────────────────────────────────────────────────────────────
 
 // Estimates
-export async function listEstimates(
-  filters?: EstimateFilters,
-): Promise<Estimate[]> {
+export async function listEstimates(filters?: EstimateFilters): Promise<Estimate[]> {
   const params = new URLSearchParams();
   if (filters?.patientId) params.set("patientId", filters.patientId);
   if (filters?.status) params.set("status", filters.status);
@@ -236,9 +221,7 @@ export async function listEstimates(
   return apiClient.get<Estimate[]>(`/v1/kv/estimates?${params}`);
 }
 
-export async function createEstimate(
-  data: CreateEstimateInput,
-): Promise<Estimate> {
+export async function createEstimate(data: CreateEstimateInput): Promise<Estimate> {
   return apiClient.post<Estimate>("/v1/kv/estimates", data);
 }
 
@@ -246,10 +229,7 @@ export async function getEstimate(id: string): Promise<EstimateWithItems> {
   return apiClient.get<EstimateWithItems>(`/v1/kv/estimates/${id}`);
 }
 
-export async function updateEstimate(
-  id: string,
-  data: UpdateEstimateInput,
-): Promise<Estimate> {
+export async function updateEstimate(id: string, data: UpdateEstimateInput): Promise<Estimate> {
   return apiClient.patch<Estimate>(`/v1/kv/estimates/${id}`, data);
 }
 
@@ -276,17 +256,12 @@ export function getEstimatePdfUrl(id: string): string {
 // Pflegevertraege
 export async function generateContract(
   estimateId: string,
-  data: CreateContractInput,
+  data: CreateContractInput
 ): Promise<Pflegevertrag> {
-  return apiClient.post<Pflegevertrag>(
-    `/v1/kv/estimates/${estimateId}/contract`,
-    data,
-  );
+  return apiClient.post<Pflegevertrag>(`/v1/kv/estimates/${estimateId}/contract`, data);
 }
 
-export async function listContracts(
-  filters?: ContractFilters,
-): Promise<Pflegevertrag[]> {
+export async function listContracts(filters?: ContractFilters): Promise<Pflegevertrag[]> {
   const params = new URLSearchParams();
   if (filters?.patientId) params.set("patientId", filters.patientId);
   if (filters?.status) params.set("status", filters.status);
@@ -301,23 +276,17 @@ export async function getContract(id: string): Promise<PflegevertragFull> {
 
 export async function updateContract(
   id: string,
-  data: Partial<CreateContractInput>,
+  data: Partial<CreateContractInput>
 ): Promise<Pflegevertrag> {
   return apiClient.patch<Pflegevertrag>(`/v1/kv/contracts/${id}`, data);
 }
 
-export async function signContract(
-  id: string,
-  data: SignatureInput,
-): Promise<void> {
+export async function signContract(id: string, data: SignatureInput): Promise<void> {
   return apiClient.post<void>(`/v1/kv/contracts/${id}/sign`, data);
 }
 
 export async function generateTours(contractId: string): Promise<void> {
-  return apiClient.post<void>(
-    `/v1/kv/contracts/${contractId}/generate-tours`,
-    {},
-  );
+  return apiClient.post<void>(`/v1/kv/contracts/${contractId}/generate-tours`, {});
 }
 
 export function getContractPdfUrl(id: string): string {
@@ -325,9 +294,7 @@ export function getContractPdfUrl(id: string): string {
 }
 
 // Leistungsnachweise
-export async function listServiceRecords(
-  filters?: LnFilters,
-): Promise<Leistungsnachweis[]> {
+export async function listServiceRecords(filters?: LnFilters): Promise<Leistungsnachweis[]> {
   const params = new URLSearchParams();
   if (filters?.patientId) params.set("patientId", filters.patientId);
   if (filters?.staffId) params.set("staffId", filters.staffId);
@@ -339,25 +306,15 @@ export async function listServiceRecords(
   return apiClient.get<Leistungsnachweis[]>(`/v1/kv/service-records?${params}`);
 }
 
-export async function generateServiceRecord(
-  data: GenerateLnInput,
-): Promise<Leistungsnachweis> {
-  return apiClient.post<Leistungsnachweis>(
-    "/v1/kv/service-records/generate",
-    data,
-  );
+export async function generateServiceRecord(data: GenerateLnInput): Promise<Leistungsnachweis> {
+  return apiClient.post<Leistungsnachweis>("/v1/kv/service-records/generate", data);
 }
 
-export async function getServiceRecord(
-  id: string,
-): Promise<LeistungsnachweisDetail> {
+export async function getServiceRecord(id: string): Promise<LeistungsnachweisDetail> {
   return apiClient.get<LeistungsnachweisDetail>(`/v1/kv/service-records/${id}`);
 }
 
-export async function signServiceRecord(
-  id: string,
-  data: SignatureInput,
-): Promise<void> {
+export async function signServiceRecord(id: string, data: SignatureInput): Promise<void> {
   return apiClient.post<void>(`/v1/kv/service-records/${id}/sign`, data);
 }
 

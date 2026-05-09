@@ -24,8 +24,7 @@ export async function registerVoiceRoutes(fastify: any) {
         const statusCode = result.compliance.valid ? 201 : 202;
         return reply.code(statusCode).send({ data: result });
       } catch (error) {
-        const message =
-          error instanceof Error ? error.message : "Voice processing failed";
+        const message = error instanceof Error ? error.message : "Voice processing failed";
         const code = message.includes("STT service")
           ? "STT_UNAVAILABLE"
           : message.includes("ANTHROPIC")
@@ -34,7 +33,7 @@ export async function registerVoiceRoutes(fastify: any) {
 
         return reply.code(422).send({ error: { code, message } });
       }
-    },
+    }
   );
 
   // GET /api/v1/voice/document/:draftId — fetch draft for display / editing
@@ -50,9 +49,7 @@ export async function registerVoiceRoutes(fastify: any) {
         const result = await processor.getDraft(tenantId, draftId);
 
         if (!result) {
-          return reply
-            .code(404)
-            .send({ error: { code: "NOT_FOUND", message: "Draft not found" } });
+          return reply.code(404).send({ error: { code: "NOT_FOUND", message: "Draft not found" } });
         }
 
         return reply.code(200).send({ data: result });
@@ -60,12 +57,11 @@ export async function registerVoiceRoutes(fastify: any) {
         return reply.code(400).send({
           error: {
             code: "FETCH_ERROR",
-            message:
-              error instanceof Error ? error.message : "Failed to fetch draft",
+            message: error instanceof Error ? error.message : "Failed to fetch draft",
           },
         });
       }
-    },
+    }
   );
 
   // PATCH /api/v1/voice/document/:draftId/confirm — confirm draft (with optional corrections)
@@ -80,17 +76,11 @@ export async function registerVoiceRoutes(fastify: any) {
         const body = VoiceDocumentConfirmSchema.parse(request.body ?? {});
 
         const processor = new VoiceProcessor();
-        const confirmed = await processor.confirmDraft(
-          tenantId,
-          draftId,
-          userId,
-          body.overrides,
-        );
+        const confirmed = await processor.confirmDraft(tenantId, draftId, userId, body.overrides);
 
         return reply.code(200).send({ data: confirmed });
       } catch (error) {
-        const message =
-          error instanceof Error ? error.message : "Failed to confirm draft";
+        const message = error instanceof Error ? error.message : "Failed to confirm draft";
         const statusCode = message.includes("not found") ? 404 : 400;
         return reply.code(statusCode).send({
           error: {
@@ -99,7 +89,7 @@ export async function registerVoiceRoutes(fastify: any) {
           },
         });
       }
-    },
+    }
   );
 
   // POST /api/v1/voice/ingest — Phase 2: ingest pre-processed transcription from on-device pipeline
@@ -118,13 +108,10 @@ export async function registerVoiceRoutes(fastify: any) {
         const statusCode = result.compliance.valid ? 201 : 202;
         return reply.code(statusCode).send({ data: result });
       } catch (error) {
-        const message =
-          error instanceof Error ? error.message : "Voice ingest failed";
-        const code = message.includes("ANTHROPIC")
-          ? "NLP_UNAVAILABLE"
-          : "INGEST_ERROR";
+        const message = error instanceof Error ? error.message : "Voice ingest failed";
+        const code = message.includes("ANTHROPIC") ? "NLP_UNAVAILABLE" : "INGEST_ERROR";
         return reply.code(422).send({ error: { code, message } });
       }
-    },
+    }
   );
 }

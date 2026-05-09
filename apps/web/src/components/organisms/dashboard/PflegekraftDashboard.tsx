@@ -44,10 +44,7 @@ export function PflegekraftDashboard() {
         },
         {
           name: "Übrig",
-          value: Math.max(
-            0,
-            kpis.zeitkonto.plannedMinutes - kpis.zeitkonto.workedMinutes,
-          ),
+          value: Math.max(0, kpis.zeitkonto.plannedMinutes - kpis.zeitkonto.workedMinutes),
           color: "#e2e8f0",
         },
       ]
@@ -56,9 +53,7 @@ export function PflegekraftDashboard() {
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-slate-950">
       <div className="sticky top-0 z-20 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-700 px-4 sm:px-6 py-4">
-        <h1 className="text-xl font-semibold text-slate-900 dark:text-slate-50">
-          Mein Dashboard
-        </h1>
+        <h1 className="text-xl font-semibold text-slate-900 dark:text-slate-50">Mein Dashboard</h1>
       </div>
 
       {loading ? (
@@ -76,15 +71,11 @@ export function PflegekraftDashboard() {
               <p className="text-xs text-slate-500 mt-1">Touren Woche</p>
             </div>
             <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700 p-4 text-center">
-              <p className="text-2xl font-bold text-green-600">
-                {kpis?.touren.completed ?? 0}
-              </p>
+              <p className="text-2xl font-bold text-green-600">{kpis?.touren.completed ?? 0}</p>
               <p className="text-xs text-slate-500 mt-1">Abgeschlossen</p>
             </div>
             <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700 p-4 text-center">
-              <p className="text-2xl font-bold text-blue-600">
-                {kpis?.touren.pending ?? 0}
-              </p>
+              <p className="text-2xl font-bold text-blue-600">{kpis?.touren.pending ?? 0}</p>
               <p className="text-xs text-slate-500 mt-1">Ausstehend</p>
             </div>
           </div>
@@ -107,15 +98,12 @@ export function PflegekraftDashboard() {
                       dataKey="value"
                       strokeWidth={0}
                     >
-                      {zeitkontoData.map((entry, i) => (
-                        <Cell key={i} fill={entry.color} />
+                      {zeitkontoData.map((entry) => (
+                        <Cell key={entry.color} fill={entry.color} />
                       ))}
                     </Pie>
                     <Tooltip
-                      formatter={(v: number) => [
-                        `${Math.floor(v / 60)}h ${v % 60}min`,
-                        "",
-                      ]}
+                      formatter={(v: number) => [`${Math.floor(v / 60)}h ${v % 60}min`, ""]}
                     />
                   </PieChart>
                 </ResponsiveContainer>
@@ -137,9 +125,7 @@ export function PflegekraftDashboard() {
                   <span className="text-slate-500">Delta</span>
                   <span
                     className={`font-semibold ${
-                      (kpis?.zeitkonto.deltaMinutes ?? 0) >= 0
-                        ? "text-green-600"
-                        : "text-red-500"
+                      (kpis?.zeitkonto.deltaMinutes ?? 0) >= 0 ? "text-green-600" : "text-red-500"
                     }`}
                   >
                     {fmtMinutes(kpis?.zeitkonto.deltaMinutes ?? 0)}

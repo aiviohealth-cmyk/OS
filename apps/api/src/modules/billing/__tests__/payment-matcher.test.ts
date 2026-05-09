@@ -118,15 +118,11 @@ describe("PaymentMatcher — 3-tier matching algorithm", () => {
 
   afterAll(async () => {
     if (!TENANT_ID) return;
-    await db
-      .delete(paymentMatches)
-      .where(eq(paymentMatches.tenantId, TENANT_ID));
+    await db.delete(paymentMatches).where(eq(paymentMatches.tenantId, TENANT_ID));
     await db.delete(payments).where(eq(payments.tenantId, TENANT_ID));
     await db.delete(invoices).where(eq(invoices.tenantId, TENANT_ID));
     await db.delete(billingClaims).where(eq(billingClaims.tenantId, TENANT_ID));
-    await db
-      .delete(billingPeriods)
-      .where(eq(billingPeriods.tenantId, TENANT_ID));
+    await db.delete(billingPeriods).where(eq(billingPeriods.tenantId, TENANT_ID));
     await db.delete(patients).where(eq(patients.tenantId, TENANT_ID));
     await db.delete(kostentraeger).where(eq(kostentraeger.tenantId, TENANT_ID));
     await db.delete(tenants).where(eq(tenants.id, TENANT_ID));
@@ -160,10 +156,7 @@ describe("PaymentMatcher — 3-tier matching algorithm", () => {
     expect(match!.matchType).toBe("automatic");
 
     // Invoice should now be marked paid
-    const [inv] = await db
-      .select()
-      .from(invoices)
-      .where(eq(invoices.id, INVOICE_ID));
+    const [inv] = await db.select().from(invoices).where(eq(invoices.id, INVOICE_ID));
     expect(inv!.status).toBe("paid");
     expect(inv!.paidCents).toBe(100000);
 
@@ -261,10 +254,7 @@ describe("PaymentMatcher — 3-tier matching algorithm", () => {
     const matched = await matcher.runAutoMatch(TENANT_ID);
     expect(matched).toBe(0);
 
-    const [pmt] = await db
-      .select()
-      .from(payments)
-      .where(eq(payments.id, payment!.id));
+    const [pmt] = await db.select().from(payments).where(eq(payments.id, payment!.id));
     expect(pmt!.matchStatus).toBe("unmatched");
 
     await db.delete(payments).where(eq(payments.id, payment!.id));
@@ -283,12 +273,7 @@ describe("PaymentMatcher — 3-tier matching algorithm", () => {
       })
       .returning();
 
-    const match = await matcher.manualMatch(
-      TENANT_ID,
-      payment!.id,
-      INVOICE_ID,
-      100000,
-    );
+    const match = await matcher.manualMatch(TENANT_ID, payment!.id, INVOICE_ID, 100000);
     expect(match.confidence).toBe(1.0);
     expect(match.matchType).toBe("manual");
 

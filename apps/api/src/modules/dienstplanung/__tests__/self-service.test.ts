@@ -81,9 +81,7 @@ describe("Self-Service & SOLL/IST (integration)", () => {
 
     it("rejects non-numeric PIN", async () => {
       const svc = new SelfServiceService(TENANT_ID);
-      await expect(svc.setPin(STAFF_ID, "abcd")).rejects.toThrow(
-        "PIN must be numeric",
-      );
+      await expect(svc.setPin(STAFF_ID, "abcd")).rejects.toThrow("PIN must be numeric");
     });
 
     it("rejects PIN shorter than 4 digits", async () => {

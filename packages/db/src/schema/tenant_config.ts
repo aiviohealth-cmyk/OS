@@ -1,11 +1,4 @@
-import {
-  pgTable,
-  text,
-  timestamp,
-  varchar,
-  boolean,
-  integer,
-} from "drizzle-orm/pg-core";
+import { pgTable, text, timestamp, varchar, boolean, integer } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
 import { tenants } from "./tenants.js";
 
@@ -27,19 +20,12 @@ export const tenantConfig = pgTable("tenant_config", {
   }),
   // Employee Self-Service settings
   selfServiceEnabled: boolean("self_service_enabled").notNull().default(true),
-  availabilityFeatureEnabled: boolean("availability_feature_enabled")
-    .notNull()
-    .default(true),
-  aktivierteLkIds: text("aktivierte_lk_ids")
-    .array()
-    .notNull()
-    .default(sql`'{}'`),
+  availabilityFeatureEnabled: boolean("availability_feature_enabled").notNull().default(true),
+  aktivierteLkIds: text("aktivierte_lk_ids").array().notNull().default(sql`'{}'`),
   // Factoring preferences (migration 0042_factoring_preferences)
   defaultPaymentTermType: text("default_payment_term_type"),
   defaultFactoringDays: integer("default_factoring_days"),
-  updatedAt: timestamp("updated_at", { withTimezone: true })
-    .notNull()
-    .defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
 export type TenantConfig = typeof tenantConfig.$inferSelect;

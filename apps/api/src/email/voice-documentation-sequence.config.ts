@@ -17,8 +17,8 @@ export interface EmailScheduleEntry {
 }
 
 // Derived from canonical JSON so this file never drifts from the content spec.
-export const VOICE_DOCUMENTATION_SEQUENCE: EmailScheduleEntry[] =
-  sequenceJson.sequence.emails.map((email) => ({
+export const VOICE_DOCUMENTATION_SEQUENCE: EmailScheduleEntry[] = sequenceJson.sequence.emails.map(
+  (email) => ({
     emailId: email.id,
     day: email.day,
     subject: email.subject,
@@ -26,7 +26,8 @@ export const VOICE_DOCUMENTATION_SEQUENCE: EmailScheduleEntry[] =
     utmCampaign: `voice_day${email.day}`,
     utmContent: email.content.cta.link.match(/utm_content=([^&]+)/)?.[1] ?? "",
     emailType: email.type,
-  }));
+  })
+);
 
 export const SEQUENCE_TRIGGER_EVENT = sequenceJson.sequence.trigger.event; // "user_signed_up"
 export const SEQUENCE_SEGMENT = sequenceJson.sequence.trigger.segment;

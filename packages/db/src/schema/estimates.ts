@@ -19,12 +19,7 @@ export const leistungsartEnum = pgEnum("leistungsart", [
   "sgb_xi_hauswirtschaft",
 ]);
 
-export const unitTypeEnum = pgEnum("unit_type", [
-  "stunde",
-  "einsatz",
-  "monat",
-  "einheit",
-]);
+export const unitTypeEnum = pgEnum("unit_type", ["stunde", "einsatz", "monat", "einheit"]);
 
 export const estimateStatusEnum = pgEnum("estimate_status", [
   "draft",
@@ -55,16 +50,12 @@ export const estimates = pgTable(
     totalCents: integer("total_cents").notNull().default(0),
     notes: text("notes"),
     deletedAt: timestamp("deleted_at", { withTimezone: true }),
-    createdAt: timestamp("created_at", { withTimezone: true })
-      .notNull()
-      .defaultNow(),
-    updatedAt: timestamp("updated_at", { withTimezone: true })
-      .notNull()
-      .defaultNow(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => ({
     uniqueEstimateNumber: unique().on(table.tenantId, table.estimateNumber),
-  }),
+  })
 );
 
 export type Estimate = typeof estimates.$inferSelect;

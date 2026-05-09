@@ -19,7 +19,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       children,
       ...props
     },
-    ref,
+    ref
   ) => {
     const baseStyles =
       "inline-flex items-center justify-center font-medium rounded-md transition-colors focus-visible disabled:opacity-disabled disabled:cursor-not-allowed";
@@ -56,11 +56,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       >
         {isLoading ? (
           <>
-            <svg
-              className="mr-2 h-4 w-4 animate-spin"
-              viewBox="0 0 24 24"
-              aria-hidden="true"
-            >
+            <svg className="mr-2 h-4 w-4 animate-spin" viewBox="0 0 24 24" aria-hidden="true">
               <circle
                 className="opacity-25"
                 cx="12"
@@ -83,7 +79,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         )}
       </button>
     );
-  },
+  }
 );
 
 Button.displayName = "Button";

@@ -195,14 +195,10 @@ describe("LnStatusService", () => {
       .then((r) => r.map((c) => c.id));
 
     if (claimIds.length > 0) {
-      await db
-        .delete(plausibilityResults)
-        .where(inArray(plausibilityResults.claimId, claimIds));
+      await db.delete(plausibilityResults).where(inArray(plausibilityResults.claimId, claimIds));
     }
 
-    await db
-      .delete(serviceRecords)
-      .where(eq(serviceRecords.tenantId, TENANT_ID));
+    await db.delete(serviceRecords).where(eq(serviceRecords.tenantId, TENANT_ID));
     await db.delete(tenants).where(eq(tenants.id, TENANT_ID));
   });
 
@@ -214,21 +210,13 @@ describe("LnStatusService", () => {
   });
 
   it("returns all three patients for June 2026", async () => {
-    const result = await lnStatusService.getLnStatus(
-      TENANT_ID,
-      TEST_YEAR,
-      TEST_MONTH,
-    );
+    const result = await lnStatusService.getLnStatus(TENANT_ID, TEST_YEAR, TEST_MONTH);
     expect(result.period).toEqual({ year: TEST_YEAR, month: TEST_MONTH });
     expect(result.patients).toHaveLength(3);
   });
 
   it("assigns ready status when confirmedCount >= expectedCount and no plausibility issues", async () => {
-    const result = await lnStatusService.getLnStatus(
-      TENANT_ID,
-      TEST_YEAR,
-      TEST_MONTH,
-    );
+    const result = await lnStatusService.getLnStatus(TENANT_ID, TEST_YEAR, TEST_MONTH);
     const patientA = result.patients.find((p) => p.patientId === PATIENT_A_ID);
     expect(patientA).toBeDefined();
     expect(patientA!.confirmedCount).toBe(12);
@@ -238,11 +226,7 @@ describe("LnStatusService", () => {
   });
 
   it("assigns inProgress when confirmed >= 80% of expected but not all", async () => {
-    const result = await lnStatusService.getLnStatus(
-      TENANT_ID,
-      TEST_YEAR,
-      TEST_MONTH,
-    );
+    const result = await lnStatusService.getLnStatus(TENANT_ID, TEST_YEAR, TEST_MONTH);
     const patientB = result.patients.find((p) => p.patientId === PATIENT_B_ID);
     expect(patientB).toBeDefined();
     expect(patientB!.confirmedCount).toBe(10);
@@ -251,11 +235,7 @@ describe("LnStatusService", () => {
   });
 
   it("assigns incomplete when confirmed < 80% of expected", async () => {
-    const result = await lnStatusService.getLnStatus(
-      TENANT_ID,
-      TEST_YEAR,
-      TEST_MONTH,
-    );
+    const result = await lnStatusService.getLnStatus(TENANT_ID, TEST_YEAR, TEST_MONTH);
     const patientC = result.patients.find((p) => p.patientId === PATIENT_C_ID);
     expect(patientC).toBeDefined();
     expect(patientC!.confirmedCount).toBe(8);
@@ -264,22 +244,14 @@ describe("LnStatusService", () => {
   });
 
   it("computes correct summary counts", async () => {
-    const result = await lnStatusService.getLnStatus(
-      TENANT_ID,
-      TEST_YEAR,
-      TEST_MONTH,
-    );
+    const result = await lnStatusService.getLnStatus(TENANT_ID, TEST_YEAR, TEST_MONTH);
     expect(result.summary.ready).toBe(1);
     expect(result.summary.inProgress).toBe(1);
     expect(result.summary.incomplete).toBe(1);
   });
 
   it("returns patient names in Nachname, Vorname format sorted alphabetically", async () => {
-    const result = await lnStatusService.getLnStatus(
-      TENANT_ID,
-      TEST_YEAR,
-      TEST_MONTH,
-    );
+    const result = await lnStatusService.getLnStatus(TENANT_ID, TEST_YEAR, TEST_MONTH);
     const names = result.patients.map((p) => p.patientName);
     // Müller, Schmidt, Weber — expect same order after locale sort
     expect(names).toEqual([...names].sort((a, b) => a.localeCompare(b, "de")));
@@ -312,11 +284,7 @@ describe("LnStatusService", () => {
       resolvedAt: null,
     });
 
-    const result = await lnStatusService.getLnStatus(
-      TENANT_ID,
-      TEST_YEAR,
-      TEST_MONTH,
-    );
+    const result = await lnStatusService.getLnStatus(TENANT_ID, TEST_YEAR, TEST_MONTH);
     const patientA = result.patients.find((p) => p.patientId === PATIENT_A_ID);
     expect(patientA!.status).toBe("incomplete");
     expect(patientA!.hasPlausibilityErrors).toBe(true);
@@ -346,11 +314,7 @@ describe("LnStatusService", () => {
       resolvedAt: null,
     });
 
-    const result = await lnStatusService.getLnStatus(
-      TENANT_ID,
-      TEST_YEAR,
-      TEST_MONTH,
-    );
+    const result = await lnStatusService.getLnStatus(TENANT_ID, TEST_YEAR, TEST_MONTH);
     const patientB = result.patients.find((p) => p.patientId === PATIENT_B_ID);
     // Still inProgress because has warnings but only 83% confirmed
     expect(patientB!.status).toBe("inProgress");

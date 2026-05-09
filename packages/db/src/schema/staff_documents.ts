@@ -21,15 +21,11 @@ export const staffDocuments = pgTable("staff_documents", {
   documentType: staffDocumentTypeEnum("document_type").notNull(),
   filename: varchar("filename", { length: 255 }).notNull(),
   storageKey: text("storage_key").notNull(),
-  uploadedAt: timestamp("uploaded_at", { withTimezone: true })
-    .notNull()
-    .defaultNow(),
+  uploadedAt: timestamp("uploaded_at", { withTimezone: true }).notNull().defaultNow(),
   uploadedByUserId: text("uploaded_by_user_id").references(() => users.id, {
     onDelete: "set null",
   }),
-  createdAt: timestamp("created_at", { withTimezone: true })
-    .notNull()
-    .defaultNow(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
 export type StaffDocument = typeof staffDocuments.$inferSelect;

@@ -85,9 +85,7 @@ describe("detectConflicts", () => {
   });
 
   it("detects UNAVAILABLE when staff has shift on vacation day", () => {
-    const shifts = [
-      makeShift({ id: "s1", staffId: "staff-1", shiftDate: "2026-05-10" }),
-    ];
+    const shifts = [makeShift({ id: "s1", staffId: "staff-1", shiftDate: "2026-05-10" })];
     const availability: AvailabilityRecord[] = [
       {
         staffId: "staff-1",
@@ -100,9 +98,7 @@ describe("detectConflicts", () => {
   });
 
   it("detects UNAVAILABLE when staff has shift on sick day", () => {
-    const shifts = [
-      makeShift({ id: "s1", staffId: "staff-1", shiftDate: "2026-05-15" }),
-    ];
+    const shifts = [makeShift({ id: "s1", staffId: "staff-1", shiftDate: "2026-05-15" })];
     const availability: AvailabilityRecord[] = [
       {
         staffId: "staff-1",
@@ -115,9 +111,7 @@ describe("detectConflicts", () => {
   });
 
   it("does not flag UNAVAILABLE for requested_off availability type", () => {
-    const shifts = [
-      makeShift({ id: "s1", staffId: "staff-1", shiftDate: "2026-05-15" }),
-    ];
+    const shifts = [makeShift({ id: "s1", staffId: "staff-1", shiftDate: "2026-05-15" })];
     const availability: AvailabilityRecord[] = [
       {
         staffId: "staff-1",
@@ -191,7 +185,7 @@ describe("detectConflicts", () => {
           shiftDate: d,
           startTime: "07:00",
           endTime: "15:00",
-        }),
+        })
       );
     });
     const conflicts = detectConflicts(shifts, []);

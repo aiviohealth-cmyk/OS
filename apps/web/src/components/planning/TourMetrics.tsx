@@ -13,12 +13,7 @@ interface TourMetricsProps {
 }
 
 export const TourMetrics: React.FC<TourMetricsProps> = ({ metrics }) => {
-  const {
-    totalDurationMin,
-    contactTimeMin,
-    travelTimeMin,
-    wirtschaftlichkeitPercent,
-  } = metrics;
+  const { totalDurationMin, contactTimeMin, travelTimeMin, wirtschaftlichkeitPercent } = metrics;
 
   const effColor =
     wirtschaftlichkeitPercent >= 80
@@ -51,9 +46,7 @@ export const TourMetrics: React.FC<TourMetricsProps> = ({ metrics }) => {
         <div className="text-xs text-slate-400">Fahrt</div>
       </div>
       <div className="py-2 px-1">
-        <div className={`text-xs font-bold ${effColor}`}>
-          {wirtschaftlichkeitPercent}%
-        </div>
+        <div className={`text-xs font-bold ${effColor}`}>{wirtschaftlichkeitPercent}%</div>
         <div className="text-xs text-slate-400">Wirtschaftl.</div>
       </div>
     </div>

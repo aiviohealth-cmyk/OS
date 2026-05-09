@@ -17,14 +17,7 @@ export async function billingClaimsRoutes(fastify: FastifyInstance) {
           properties: {
             status: {
               type: "string",
-              enum: [
-                "draft",
-                "validated",
-                "submitted",
-                "accepted",
-                "rejected",
-                "corrected",
-              ],
+              enum: ["draft", "validated", "submitted", "accepted", "rejected", "corrected"],
             },
             billingPeriodId: { type: "string", format: "uuid" },
             patientId: { type: "string", format: "uuid" },
@@ -44,16 +37,12 @@ export async function billingClaimsRoutes(fastify: FastifyInstance) {
         status: request.query.status,
         billingPeriodId: request.query.billingPeriodId,
         patientId: request.query.patientId,
-        limit: request.query.limit
-          ? Number.parseInt(request.query.limit, 10)
-          : 100,
-        offset: request.query.offset
-          ? Number.parseInt(request.query.offset, 10)
-          : 0,
+        limit: request.query.limit ? Number.parseInt(request.query.limit, 10) : 100,
+        offset: request.query.offset ? Number.parseInt(request.query.offset, 10) : 0,
       });
 
       return reply.send(claims);
-    },
+    }
   );
 
   // GET /v1/billing/claims/:id
@@ -76,16 +65,13 @@ export async function billingClaimsRoutes(fastify: FastifyInstance) {
         return reply.status(401).send({ error: "Unauthorized" });
       }
 
-      const claim = await billingClaimsService.getClaim(
-        tenantId,
-        request.params.id,
-      );
+      const claim = await billingClaimsService.getClaim(tenantId, request.params.id);
       if (!claim) {
         return reply.status(404).send({ error: "Claim not found" });
       }
 
       return reply.send(claim);
-    },
+    }
   );
 
   // POST /v1/billing/claims/:id/validate
@@ -109,10 +95,7 @@ export async function billingClaimsRoutes(fastify: FastifyInstance) {
       }
 
       try {
-        const result = await billingClaimsService.validateClaim(
-          tenantId,
-          request.params.id,
-        );
+        const result = await billingClaimsService.validateClaim(tenantId, request.params.id);
         return reply.send(result);
       } catch (error) {
         if ((error as Error).message.includes("not found")) {
@@ -120,7 +103,7 @@ export async function billingClaimsRoutes(fastify: FastifyInstance) {
         }
         return reply.status(400).send({ error: String(error) });
       }
-    },
+    }
   );
 
   // GET /v1/billing/claims/:id/plausibility
@@ -146,7 +129,7 @@ export async function billingClaimsRoutes(fastify: FastifyInstance) {
       try {
         const results = await billingClaimsService.getClaimPlausibility(
           tenantId,
-          request.params.id,
+          request.params.id
         );
         return reply.send(results);
       } catch (error) {
@@ -155,7 +138,7 @@ export async function billingClaimsRoutes(fastify: FastifyInstance) {
         }
         return reply.status(400).send({ error: String(error) });
       }
-    },
+    }
   );
 
   // POST /v1/billing/claims/:id/plausibility/:resultId/resolve
@@ -198,12 +181,12 @@ export async function billingClaimsRoutes(fastify: FastifyInstance) {
           tenantId,
           request.params.resultId,
           overrideReason,
-          userId,
+          userId
         );
         return reply.send(result);
       } catch (error) {
         return reply.status(400).send({ error: String(error) });
       }
-    },
+    }
   );
 }

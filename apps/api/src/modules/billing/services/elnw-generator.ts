@@ -44,12 +44,7 @@ export class ElnwGenerator {
         status: billingClaims.status,
       })
       .from(billingClaims)
-      .where(
-        and(
-          eq(billingClaims.id, claimId),
-          eq(billingClaims.tenantId, tenantId),
-        ),
-      )
+      .where(and(eq(billingClaims.id, claimId), eq(billingClaims.tenantId, tenantId)))
       .then((r) => r[0]);
 
     if (!claim) throw new Error(`Claim ${claimId} not found`);
@@ -62,21 +57,15 @@ export class ElnwGenerator {
         totalCents: billingPositions.totalCents,
       })
       .from(billingPositions)
-      .leftJoin(
-        leistungskomplexe,
-        eq(billingPositions.lkId, leistungskomplexe.id),
-      )
+      .leftJoin(leistungskomplexe, eq(billingPositions.lkId, leistungskomplexe.id))
       .where(eq(billingPositions.claimId, claimId));
 
-    if (positions.length === 0)
-      throw new Error(`No positions for claim ${claimId}`);
+    if (positions.length === 0) throw new Error(`No positions for claim ${claimId}`);
 
     const patient = await db
       .select()
       .from(patients)
-      .where(
-        and(eq(patients.id, claim.patientId), eq(patients.tenantId, tenantId)),
-      )
+      .where(and(eq(patients.id, claim.patientId), eq(patients.tenantId, tenantId)))
       .then((r) => r[0]);
 
     if (!patient) throw new Error("Patient not found");
@@ -112,7 +101,7 @@ export class ElnwGenerator {
         <Anzahl>${p.quantity}</Anzahl>
         <Einzelbetrag>${centsToEuro(p.unitCents)}</Einzelbetrag>
         <Gesamtbetrag>${centsToEuro(p.totalCents)}</Gesamtbetrag>
-      </Leistung>`,
+      </Leistung>`
       )
       .join("\n");
 

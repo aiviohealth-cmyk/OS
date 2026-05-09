@@ -89,13 +89,13 @@ describe("UserSettingsService", () => {
   describe("changePassword", () => {
     it("should change password with correct old password", async () => {
       await expect(
-        service.changePassword(USER_ID, "testpassword123", "newpassword456"),
+        service.changePassword(USER_ID, "testpassword123", "newpassword456")
       ).resolves.toBeUndefined();
     });
 
     it("should throw with incorrect old password", async () => {
       await expect(
-        service.changePassword(USER_ID, "wrongpassword", "newpassword456"),
+        service.changePassword(USER_ID, "wrongpassword", "newpassword456")
       ).rejects.toThrow("Current password is incorrect");
     });
   });

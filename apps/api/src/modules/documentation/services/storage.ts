@@ -25,11 +25,7 @@ export function getS3Client(): S3Client {
 
 export const PHOTO_BUCKET = process.env["S3_BUCKET"] ?? "aivio-photos";
 
-export async function uploadFile(
-  key: string,
-  body: Buffer,
-  contentType: string,
-): Promise<void> {
+export async function uploadFile(key: string, body: Buffer, contentType: string): Promise<void> {
   const client = getS3Client();
   await client.send(
     new PutObjectCommand({
@@ -37,14 +33,11 @@ export async function uploadFile(
       Key: key,
       Body: body,
       ContentType: contentType,
-    }),
+    })
   );
 }
 
-export async function getPresignedUrl(
-  key: string,
-  expiresIn = 900,
-): Promise<string> {
+export async function getPresignedUrl(key: string, expiresIn = 900): Promise<string> {
   const client = getS3Client();
   const command = new GetObjectCommand({
     Bucket: PHOTO_BUCKET,
@@ -59,6 +52,6 @@ export async function deleteFile(key: string): Promise<void> {
     new DeleteObjectCommand({
       Bucket: PHOTO_BUCKET,
       Key: key,
-    }),
+    })
   );
 }

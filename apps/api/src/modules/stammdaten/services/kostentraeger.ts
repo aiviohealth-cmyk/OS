@@ -1,9 +1,6 @@
 import { type TenantId, createTenantDb, kostentraeger } from "@aivio/db";
 import { eq, and, desc, sql } from "@aivio/db";
-import type {
-  KostentraegerCreate,
-  KostentraegerUpdate,
-} from "../../../schemas/stammdaten.js";
+import type { KostentraegerCreate, KostentraegerUpdate } from "../../../schemas/stammdaten.js";
 
 export class KostentraegerService {
   private tenantId: TenantId;
@@ -35,10 +32,7 @@ export class KostentraegerService {
     const db = await createTenantDb(this.tenantId);
 
     return db.query.kostentraeger.findFirst({
-      where: and(
-        eq(kostentraeger.id, id),
-        eq(kostentraeger.tenantId, this.tenantId),
-      ),
+      where: and(eq(kostentraeger.id, id), eq(kostentraeger.tenantId, this.tenantId)),
     });
   }
 
@@ -46,10 +40,7 @@ export class KostentraegerService {
     const db = await createTenantDb(this.tenantId);
 
     return db.query.kostentraeger.findFirst({
-      where: and(
-        eq(kostentraeger.ikNummer, ikNummer),
-        eq(kostentraeger.tenantId, this.tenantId),
-      ),
+      where: and(eq(kostentraeger.ikNummer, ikNummer), eq(kostentraeger.tenantId, this.tenantId)),
     });
   }
 
@@ -60,7 +51,7 @@ export class KostentraegerService {
       search?: string;
       type?: string;
       active?: boolean;
-    },
+    }
   ) {
     const db = await createTenantDb(this.tenantId);
     const offset = (page - 1) * limit;
@@ -78,7 +69,7 @@ export class KostentraegerService {
     if (filters?.search) {
       const searchTerm = `%${filters.search}%`;
       whereConditions.push(
-        sql`(${kostentraeger.name} ILIKE ${searchTerm} OR ${kostentraeger.ikNummer} ILIKE ${searchTerm})`,
+        sql`(${kostentraeger.name} ILIKE ${searchTerm} OR ${kostentraeger.ikNummer} ILIKE ${searchTerm})`
       );
     }
 
@@ -118,12 +109,7 @@ export class KostentraegerService {
     const result = await db
       .update(kostentraeger)
       .set(updateData)
-      .where(
-        and(
-          eq(kostentraeger.id, id),
-          eq(kostentraeger.tenantId, this.tenantId),
-        ),
-      )
+      .where(and(eq(kostentraeger.id, id), eq(kostentraeger.tenantId, this.tenantId)))
       .returning();
 
     return result[0];
@@ -135,12 +121,7 @@ export class KostentraegerService {
     const result = await db
       .update(kostentraeger)
       .set({ active, updatedAt: new Date() } as any)
-      .where(
-        and(
-          eq(kostentraeger.id, id),
-          eq(kostentraeger.tenantId, this.tenantId),
-        ),
-      )
+      .where(and(eq(kostentraeger.id, id), eq(kostentraeger.tenantId, this.tenantId)))
       .returning();
 
     return result[0];

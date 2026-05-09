@@ -4,11 +4,7 @@ import type React from "react";
 import { useState, useCallback, useRef, useEffect } from "react";
 import { Button } from "@/components/atoms/Button";
 import { useRevenueForecast } from "@/hooks/useRevenueForecast";
-import {
-  useGFDashboard,
-  type GFVisitBlock,
-  type GFAlertItem,
-} from "@/hooks/useGFDashboard";
+import { useGFDashboard, type GFVisitBlock, type GFAlertItem } from "@/hooks/useGFDashboard";
 
 // ── Types ──────────────────────────────────────────────────────────────────
 
@@ -79,13 +75,9 @@ function KpiTile({
       {loading ? (
         <div className="h-8 w-24 bg-slate-200 dark:bg-slate-700 animate-pulse rounded" />
       ) : (
-        <p className="text-2xl font-bold text-slate-900 dark:text-slate-50">
-          {value}
-        </p>
+        <p className="text-2xl font-bold text-slate-900 dark:text-slate-50">{value}</p>
       )}
-      {sub && (
-        <p className="text-xs text-slate-400 dark:text-slate-500 mt-1">{sub}</p>
-      )}
+      {sub && <p className="text-xs text-slate-400 dark:text-slate-500 mt-1">{sub}</p>}
     </div>
   );
 }
@@ -100,13 +92,10 @@ function CompactVisitRow({
   onClick: () => void;
 }) {
   const statusColors: Record<GFVisitBlock["status"], string> = {
-    completed:
-      "bg-success-100 text-success-800 dark:bg-success-900 dark:text-success-100",
-    active:
-      "bg-primary-100 text-primary-800 dark:bg-primary-900 dark:text-primary-100",
+    completed: "bg-success-100 text-success-800 dark:bg-success-900 dark:text-success-100",
+    active: "bg-primary-100 text-primary-800 dark:bg-primary-900 dark:text-primary-100",
     late: "bg-accent-100 text-accent-800 dark:bg-accent-900 dark:text-accent-100",
-    pending:
-      "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300",
+    pending: "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300",
   };
   const statusLabels: Record<GFVisitBlock["status"], string> = {
     completed: "✓",
@@ -120,9 +109,7 @@ function CompactVisitRow({
       onClick={onClick}
       className="w-full text-left flex items-center gap-3 px-3 py-2 rounded hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
     >
-      <span
-        className={`text-xs font-medium px-1.5 py-0.5 rounded ${statusColors[visit.status]}`}
-      >
+      <span className={`text-xs font-medium px-1.5 py-0.5 rounded ${statusColors[visit.status]}`}>
         {statusLabels[visit.status]}
       </span>
       <span className="text-xs text-slate-500 dark:text-slate-400 w-12 shrink-0">
@@ -147,12 +134,8 @@ function CompactTaskRow({ task }: { task: TaskItem }) {
     low: "bg-slate-300 dark:bg-slate-600",
   };
   return (
-    <div
-      className={`flex items-center gap-3 px-3 py-2 rounded ${task.done ? "opacity-40" : ""}`}
-    >
-      <span
-        className={`w-2 h-2 rounded-full shrink-0 ${priorityDot[task.priority]}`}
-      />
+    <div className={`flex items-center gap-3 px-3 py-2 rounded ${task.done ? "opacity-40" : ""}`}>
+      <span className={`w-2 h-2 rounded-full shrink-0 ${priorityDot[task.priority]}`} />
       <span
         className={`text-sm text-slate-900 dark:text-slate-50 truncate ${task.done ? "line-through" : ""}`}
       >
@@ -187,9 +170,7 @@ function ResizablePanel({
         onClick={() => setExpanded((e) => !e)}
         aria-expanded={expanded}
       >
-        <span className="text-sm font-semibold text-slate-900 dark:text-slate-50">
-          {title}
-        </span>
+        <span className="text-sm font-semibold text-slate-900 dark:text-slate-50">{title}</span>
         <svg
           className={`w-4 h-4 text-slate-400 transition-transform ${expanded ? "rotate-180" : ""}`}
           viewBox="0 0 24 24"
@@ -198,11 +179,7 @@ function ResizablePanel({
           strokeWidth={2}
           aria-hidden="true"
         >
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            d="M19 9l-7 7-7-7"
-          />
+          <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
         </svg>
       </button>
       {expanded && <div className="flex-1 overflow-y-auto">{children}</div>}
@@ -232,11 +209,7 @@ function VisitDrawer({
 
   return (
     // biome-ignore lint/a11y/useKeyWithClickEvents: backdrop — ESC handled via dialogRef focus trap
-    <div
-      className="fixed inset-0 bg-black/50 z-50 lg:hidden"
-      onClick={onClose}
-      role="presentation"
-    >
+    <div className="fixed inset-0 bg-black/50 z-50 lg:hidden" onClick={onClose} role="presentation">
       <dialog
         ref={dialogRef}
         open
@@ -264,13 +237,7 @@ function VisitDrawer({
             <p className="font-medium capitalize">{visit.status}</p>
           </div>
         </div>
-        <Button
-          variant="ghost"
-          size="md"
-          fullWidth
-          onClick={onClose}
-          className="mt-6"
-        >
+        <Button variant="ghost" size="md" fullWidth onClick={onClose} className="mt-6">
           Schließen
         </Button>
       </dialog>
@@ -290,13 +257,12 @@ function DashboardTab({
   onVisitClick: (v: GFVisitBlock) => void;
 }) {
   const currentPeriod = new Date().toISOString().slice(0, 7);
-  const { data: forecast, isLoading: forecastLoading } =
-    useRevenueForecast(currentPeriod);
+  const { data: forecast, isLoading: forecastLoading } = useRevenueForecast(currentPeriod);
 
   const completed = visits.filter((v) => v.status === "completed").length;
   const staffIds = Array.from(new Set(visits.map((v) => v.staffId)));
   const activeStaffCount = staffIds.filter((s) =>
-    visits.some((v) => v.staffId === s && v.status === "active"),
+    visits.some((v) => v.staffId === s && v.status === "active")
   ).length;
 
   const monatsumsatz = forecast
@@ -318,16 +284,8 @@ function DashboardTab({
           sub={currentPeriod}
           loading={forecastLoading}
         />
-        <KpiTile
-          label="Offene Rechnungen"
-          value={offeneRechnungen}
-          loading={forecastLoading}
-        />
-        <KpiTile
-          label="Aktive Klienten"
-          value={String(visits.length)}
-          sub="heute im Einsatz"
-        />
+        <KpiTile label="Offene Rechnungen" value={offeneRechnungen} loading={forecastLoading} />
+        <KpiTile label="Aktive Klienten" value={String(visits.length)} sub="heute im Einsatz" />
         <KpiTile
           label="Mitarbeitereinsätze"
           value={`${activeStaffCount} / ${staffIds.length}`}
@@ -348,11 +306,7 @@ function DashboardTab({
           </div>
           <div className="py-1">
             {visits.map((v) => (
-              <CompactVisitRow
-                key={v.id}
-                visit={v}
-                onClick={() => onVisitClick(v)}
-              />
+              <CompactVisitRow key={v.id} visit={v} onClick={() => onVisitClick(v)} />
             ))}
           </div>
         </div>
@@ -379,9 +333,7 @@ function DashboardTab({
       {alerts.length > 0 && (
         <div className="bg-white dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-700">
           <div className="px-5 py-3 border-b border-slate-200 dark:border-slate-700">
-            <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-50">
-              Meldungen
-            </h2>
+            <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-50">Meldungen</h2>
           </div>
           <div className="divide-y divide-slate-100 dark:divide-slate-800">
             {alerts.map((alert) => (
@@ -401,9 +353,7 @@ function DashboardTab({
                   }`}
                 />
                 <div className="flex-1">
-                  <p className="font-medium text-slate-900 dark:text-slate-50">
-                    {alert.message}
-                  </p>
+                  <p className="font-medium text-slate-900 dark:text-slate-50">{alert.message}</p>
                   <p className="text-xs text-slate-500 dark:text-slate-400">
                     {alert.timestamp.toLocaleTimeString("de-DE", {
                       hour: "2-digit",
@@ -430,7 +380,7 @@ function TagesplanTab({
   onVisitClick: (v: GFVisitBlock) => void;
 }) {
   const [taskDone, setTaskDone] = useState<Record<string, boolean>>(() =>
-    Object.fromEntries(MOCK_TASKS.map((t) => [t.id, t.done])),
+    Object.fromEntries(MOCK_TASKS.map((t) => [t.id, t.done]))
   );
 
   const statusColors: Record<GFVisitBlock["status"], string> = {
@@ -446,13 +396,10 @@ function TagesplanTab({
     pending: "○ Ausstehend",
   };
   const statusBadge: Record<GFVisitBlock["status"], string> = {
-    completed:
-      "bg-success-200 text-success-900 dark:bg-success-800 dark:text-success-100",
-    active:
-      "bg-primary-200 text-primary-900 dark:bg-primary-800 dark:text-primary-100",
+    completed: "bg-success-200 text-success-900 dark:bg-success-800 dark:text-success-100",
+    active: "bg-primary-200 text-primary-900 dark:bg-primary-800 dark:text-primary-100",
     late: "bg-accent-200 text-accent-900 dark:bg-accent-800 dark:text-accent-100",
-    pending:
-      "bg-slate-200 text-slate-900 dark:bg-slate-700 dark:text-slate-100",
+    pending: "bg-slate-200 text-slate-900 dark:bg-slate-700 dark:text-slate-100",
   };
 
   const priorityLabel: Record<TaskItem["priority"], string> = {
@@ -462,8 +409,7 @@ function TagesplanTab({
   };
   const priorityStyle: Record<TaskItem["priority"], string> = {
     high: "bg-accent-100 text-accent-800 dark:bg-accent-900 dark:text-accent-200",
-    medium:
-      "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200",
+    medium: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200",
     low: "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300",
   };
 
@@ -485,8 +431,7 @@ function TagesplanTab({
                     Klient …{visit.patientId.slice(-6)}
                   </p>
                   <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
-                    {visit.startTime} · {visit.durationMin} Min. · MA …
-                    {visit.staffId.slice(-6)}
+                    {visit.startTime} · {visit.durationMin} Min. · MA …{visit.staffId.slice(-6)}
                   </p>
                 </div>
                 <span
@@ -506,18 +451,11 @@ function TagesplanTab({
       >
         <div className="divide-y divide-slate-100 dark:divide-slate-800">
           {MOCK_TASKS.map((task) => (
-            <div
-              key={task.id}
-              className={`p-4 ${taskDone[task.id] ? "opacity-50" : ""}`}
-            >
+            <div key={task.id} className={`p-4 ${taskDone[task.id] ? "opacity-50" : ""}`}>
               <div className="flex items-start gap-3">
                 <button
                   type="button"
-                  aria-label={
-                    taskDone[task.id]
-                      ? "Als offen markieren"
-                      : "Als erledigt markieren"
-                  }
+                  aria-label={taskDone[task.id] ? "Als offen markieren" : "Als erledigt markieren"}
                   onClick={() =>
                     setTaskDone((prev) => ({
                       ...prev,
@@ -612,9 +550,7 @@ export function GFDashboard() {
       {/* Header */}
       <div className="sticky top-0 z-20 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-700 px-4 sm:px-6">
         <div className="flex items-center justify-between py-3">
-          <h1 className="text-h2 font-semibold text-slate-900 dark:text-slate-50">
-            GF-Dashboard
-          </h1>
+          <h1 className="text-h2 font-semibold text-slate-900 dark:text-slate-50">GF-Dashboard</h1>
           <div className="flex items-center gap-2">
             <div
               className={`w-2 h-2 rounded-full ${sseConnected ? "bg-success-500" : "bg-slate-300"}`}
@@ -625,11 +561,7 @@ export function GFDashboard() {
           </div>
         </div>
         {/* Tabs */}
-        <div
-          className="flex gap-0 -mb-px"
-          role="tablist"
-          aria-label="Dashboard-Ansichten"
-        >
+        <div className="flex gap-0 -mb-px" role="tablist" aria-label="Dashboard-Ansichten">
           {tabs.map((tab) => (
             <button
               key={tab.id}
@@ -658,11 +590,7 @@ export function GFDashboard() {
           aria-labelledby="tab-dashboard"
           hidden={activeTab !== "dashboard"}
         >
-          <DashboardTab
-            visits={visits}
-            alerts={alerts}
-            onVisitClick={handleVisitClick}
-          />
+          <DashboardTab visits={visits} alerts={alerts} onVisitClick={handleVisitClick} />
         </div>
         <div
           role="tabpanel"
@@ -676,10 +604,7 @@ export function GFDashboard() {
 
       {/* Visit detail drawer */}
       {selectedVisit && (
-        <VisitDrawer
-          visit={selectedVisit}
-          onClose={() => setSelectedVisit(null)}
-        />
+        <VisitDrawer visit={selectedVisit} onClose={() => setSelectedVisit(null)} />
       )}
     </div>
   );

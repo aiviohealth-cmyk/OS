@@ -5,7 +5,7 @@ import { eq, and, desc } from "@aivio/db";
 export class CheckEventsService {
   async createCheckEvent(
     tenantId: string,
-    data: Omit<NewCheckEvent, "tenantId">,
+    data: Omit<NewCheckEvent, "tenantId">
   ): Promise<CheckEvent> {
     const db = await createTenantDb(asTenantId(tenantId));
     const [event] = await db
@@ -18,7 +18,7 @@ export class CheckEventsService {
   async getLatestForVisit(
     tenantId: string,
     visitId: string,
-    type: "check_in" | "check_out",
+    type: "check_in" | "check_out"
   ): Promise<CheckEvent | undefined> {
     const db = await createTenantDb(asTenantId(tenantId));
     const [event] = await db
@@ -28,8 +28,8 @@ export class CheckEventsService {
         and(
           eq(checkEvents.tenantId, tenantId),
           eq(checkEvents.visitId, visitId),
-          eq(checkEvents.type, type),
-        ),
+          eq(checkEvents.type, type)
+        )
       )
       .orderBy(desc(checkEvents.createdAt))
       .limit(1);
@@ -41,12 +41,7 @@ export class CheckEventsService {
     return db
       .select()
       .from(checkEvents)
-      .where(
-        and(
-          eq(checkEvents.tenantId, tenantId),
-          eq(checkEvents.visitId, visitId),
-        ),
-      )
+      .where(and(eq(checkEvents.tenantId, tenantId), eq(checkEvents.visitId, visitId)))
       .orderBy(desc(checkEvents.createdAt));
   }
 }

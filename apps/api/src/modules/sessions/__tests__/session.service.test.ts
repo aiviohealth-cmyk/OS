@@ -56,10 +56,7 @@ describe("SessionService — start", () => {
     vi.mocked(createTenantDb).mockResolvedValue(db as any);
 
     const service = new SessionService(TENANT_ID);
-    const result = await service.start(
-      { patientId: PATIENT_ID, geofenceTrigger: false },
-      STAFF_ID,
-    );
+    const result = await service.start({ patientId: PATIENT_ID, geofenceTrigger: false }, STAFF_ID);
 
     expect(result).toEqual(newSession);
   });
@@ -81,7 +78,7 @@ describe("SessionService — start", () => {
         geofenceTrigger: false,
         sessionLocalId: "local-001",
       },
-      STAFF_ID,
+      STAFF_ID
     );
 
     expect(result).toEqual(existing);
@@ -105,19 +102,11 @@ describe("SessionService — stop", () => {
     };
     const db = makeMockDb();
     db.query.sessions.findFirst.mockResolvedValue(activeSession);
-    (db as any)
-      .update()
-      .set()
-      .where()
-      .returning.mockResolvedValue([stoppedSession]);
+    (db as any).update().set().where().returning.mockResolvedValue([stoppedSession]);
     vi.mocked(createTenantDb).mockResolvedValue(db as any);
 
     const service = new SessionService(TENANT_ID);
-    const result = await service.stop(
-      "session-001",
-      { endReason: "manual" },
-      STAFF_ID,
-    );
+    const result = await service.stop("session-001", { endReason: "manual" }, STAFF_ID);
 
     expect(result.status).toBe("stopped");
   });
@@ -128,9 +117,9 @@ describe("SessionService — stop", () => {
     vi.mocked(createTenantDb).mockResolvedValue(db as any);
 
     const service = new SessionService(TENANT_ID);
-    await expect(
-      service.stop("missing", { endReason: "manual" }, STAFF_ID),
-    ).rejects.toThrow("not found");
+    await expect(service.stop("missing", { endReason: "manual" }, STAFF_ID)).rejects.toThrow(
+      "not found"
+    );
   });
 
   it("throws when session is already stopped", async () => {
@@ -144,9 +133,9 @@ describe("SessionService — stop", () => {
     vi.mocked(createTenantDb).mockResolvedValue(db as any);
 
     const service = new SessionService(TENANT_ID);
-    await expect(
-      service.stop("session-001", { endReason: "manual" }, STAFF_ID),
-    ).rejects.toThrow("not active");
+    await expect(service.stop("session-001", { endReason: "manual" }, STAFF_ID)).rejects.toThrow(
+      "not active"
+    );
   });
 });
 
@@ -201,7 +190,7 @@ describe("SessionService — addTranscription", () => {
     const result = await service.addTranscription(
       "session-001",
       { rawText: "test", chunkIndex: 0 },
-      STAFF_ID,
+      STAFF_ID
     );
     expect(result).toEqual(chunk);
   });
@@ -218,7 +207,7 @@ describe("SessionService — addTranscription", () => {
 
     const service = new SessionService(TENANT_ID);
     await expect(
-      service.addTranscription("session-001", { chunkIndex: 0 }, STAFF_ID),
+      service.addTranscription("session-001", { chunkIndex: 0 }, STAFF_ID)
     ).rejects.toThrow("released");
   });
 });
@@ -247,18 +236,14 @@ describe("SessionService — release", () => {
       .values()
       .returning.mockResolvedValueOnce([docEntry])
       .mockResolvedValueOnce([releasedSession]);
-    (db as any)
-      .update()
-      .set()
-      .where()
-      .returning.mockResolvedValue([releasedSession]);
+    (db as any).update().set().where().returning.mockResolvedValue([releasedSession]);
     vi.mocked(createTenantDb).mockResolvedValue(db as any);
 
     const service = new SessionService(TENANT_ID);
     const result = await service.release(
       "session-001",
       { pflegebericht: "Alles gut", completedLeistungen: ["LK 1"] },
-      STAFF_ID,
+      STAFF_ID
     );
 
     expect(result.session.status).toBe("released");
@@ -276,9 +261,7 @@ describe("SessionService — release", () => {
     vi.mocked(createTenantDb).mockResolvedValue(db as any);
 
     const service = new SessionService(TENANT_ID);
-    await expect(service.release("session-001", {}, STAFF_ID)).rejects.toThrow(
-      "already released",
-    );
+    await expect(service.release("session-001", {}, STAFF_ID)).rejects.toThrow("already released");
   });
 
   it("throws when session is still active (not stopped)", async () => {
@@ -292,9 +275,7 @@ describe("SessionService — release", () => {
     vi.mocked(createTenantDb).mockResolvedValue(db as any);
 
     const service = new SessionService(TENANT_ID);
-    await expect(service.release("session-001", {}, STAFF_ID)).rejects.toThrow(
-      "must be stopped",
-    );
+    await expect(service.release("session-001", {}, STAFF_ID)).rejects.toThrow("must be stopped");
   });
 });
 
@@ -323,7 +304,7 @@ describe("SessionService — sync (idempotency)", () => {
           status: "stopped",
         },
       ],
-      STAFF_ID,
+      STAFF_ID
     );
 
     expect(results[0]).toMatchObject({
@@ -349,7 +330,7 @@ describe("SessionService — sync (idempotency)", () => {
           status: "stopped",
         },
       ],
-      STAFF_ID,
+      STAFF_ID
     );
 
     expect(results[0]).toMatchObject({

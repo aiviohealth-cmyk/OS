@@ -65,7 +65,7 @@ export function BillingOverviewScreen({
         acc[claim.patientId]!.push(claim);
         return acc;
       },
-      {} as Record<string, BillingClaim[]>,
+      {} as Record<string, BillingClaim[]>
     ) || {};
 
   // Get status color
@@ -97,13 +97,10 @@ export function BillingOverviewScreen({
     return labels[status] || status;
   };
 
-  const monthName = new Date(currentYear, currentMonth - 1).toLocaleString(
-    "de-DE",
-    {
-      month: "long",
-      year: "numeric",
-    },
-  );
+  const monthName = new Date(currentYear, currentMonth - 1).toLocaleString("de-DE", {
+    month: "long",
+    year: "numeric",
+  });
 
   return (
     <div className="flex flex-col h-full bg-white">
@@ -119,9 +116,7 @@ export function BillingOverviewScreen({
             >
               &lt;
             </button>
-            <span className="px-3 py-1 font-medium text-center min-w-40">
-              {monthName}
-            </span>
+            <span className="px-3 py-1 font-medium text-center min-w-40">{monthName}</span>
             <button
               type="button"
               onClick={handleNextMonth}
@@ -137,9 +132,7 @@ export function BillingOverviewScreen({
           <div className="grid grid-cols-2 gap-2">
             <div className="p-2 bg-blue-50 rounded text-sm">
               <div className="text-gray-600">Offene Forderungen</div>
-              <div className="text-xl font-bold text-blue-600">
-                {dashboard.openClaims}
-              </div>
+              <div className="text-xl font-bold text-blue-600">{dashboard.openClaims}</div>
             </div>
             <div className="p-2 bg-green-50 rounded text-sm">
               <div className="text-gray-600">Fehlerquote</div>
@@ -149,15 +142,11 @@ export function BillingOverviewScreen({
             </div>
             <div className="p-2 bg-amber-50 rounded text-sm">
               <div className="text-gray-600">Ausstehende Kassen</div>
-              <div className="text-xl font-bold text-amber-600">
-                {dashboard.awaitingCassettes}
-              </div>
+              <div className="text-xl font-bold text-amber-600">{dashboard.awaitingCassettes}</div>
             </div>
             <div className="p-2 bg-red-50 rounded text-sm">
               <div className="text-gray-600">Abgelehnt</div>
-              <div className="text-xl font-bold text-red-600">
-                {dashboard.rejectedCount}
-              </div>
+              <div className="text-xl font-bold text-red-600">{dashboard.rejectedCount}</div>
             </div>
           </div>
         )}
@@ -168,9 +157,7 @@ export function BillingOverviewScreen({
         {isLoading && <div className="text-center text-gray-500">Laden...</div>}
 
         {claims && claims.length === 0 && (
-          <div className="text-center text-gray-500 py-8">
-            Keine Abrechnungen für {monthName}
-          </div>
+          <div className="text-center text-gray-500 py-8">Keine Abrechnungen für {monthName}</div>
         )}
 
         <div className="space-y-3">
@@ -186,13 +173,11 @@ export function BillingOverviewScreen({
                   <div className="font-medium text-gray-900">
                     Patient {claim.patientId.substring(0, 8)}
                   </div>
-                  <div className="text-sm text-gray-600">
-                    {claim.kostentraegerName}
-                  </div>
+                  <div className="text-sm text-gray-600">{claim.kostentraegerName}</div>
                 </div>
                 <span
                   className={`px-2 py-1 rounded text-xs font-medium whitespace-nowrap ${getStatusColor(
-                    claim.status,
+                    claim.status
                   )}`}
                 >
                   {getStatusLabel(claim.status)}
@@ -200,9 +185,7 @@ export function BillingOverviewScreen({
               </div>
 
               <div className="flex items-center justify-between text-sm">
-                <div className="text-gray-700">
-                  {(claim.totalCents / 100).toFixed(2)}€
-                </div>
+                <div className="text-gray-700">{(claim.totalCents / 100).toFixed(2)}€</div>
                 {claim.status === "draft" && (
                   <div className="text-xs bg-red-100 text-red-700 px-2 py-1 rounded">
                     ⚠ Fehler prüfen

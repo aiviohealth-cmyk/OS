@@ -1,8 +1,5 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
-import {
-  AnthropicCircuitBreaker,
-  CircuitOpenError,
-} from "../services/circuit-breaker.js";
+import { AnthropicCircuitBreaker, CircuitOpenError } from "../services/circuit-breaker.js";
 
 describe("AnthropicCircuitBreaker", () => {
   let cb: AnthropicCircuitBreaker;
@@ -49,8 +46,7 @@ describe("AnthropicCircuitBreaker", () => {
 
     it("records lastFailureAt when opening", async () => {
       const fail = () => Promise.reject(new Error("err"));
-      for (let i = 0; i < 3; i++)
-        await expect(cb.execute(fail)).rejects.toThrow();
+      for (let i = 0; i < 3; i++) await expect(cb.execute(fail)).rejects.toThrow();
       expect(cb.getStatus().lastFailureAt).toBeInstanceOf(Date);
     });
   });
@@ -59,8 +55,7 @@ describe("AnthropicCircuitBreaker", () => {
     beforeEach(async () => {
       // Trip the circuit
       const fail = () => Promise.reject(new Error("err"));
-      for (let i = 0; i < 3; i++)
-        await expect(cb.execute(fail)).rejects.toThrow();
+      for (let i = 0; i < 3; i++) await expect(cb.execute(fail)).rejects.toThrow();
       expect(cb.getStatus().state).toBe("open");
     });
 
@@ -83,9 +78,7 @@ describe("AnthropicCircuitBreaker", () => {
 
     it("stays open if recovery timeout has not elapsed", async () => {
       // lastFailureAt is recent — should stay open
-      await expect(cb.execute(async () => "x")).rejects.toThrow(
-        CircuitOpenError,
-      );
+      await expect(cb.execute(async () => "x")).rejects.toThrow(CircuitOpenError);
       expect(cb.getStatus().state).toBe("open");
     });
   });
@@ -99,8 +92,7 @@ describe("AnthropicCircuitBreaker", () => {
         recoveryTimeoutMs: 10,
         successThreshold: 1,
       });
-      for (let i = 0; i < 3; i++)
-        await expect(cb.execute(fail)).rejects.toThrow();
+      for (let i = 0; i < 3; i++) await expect(cb.execute(fail)).rejects.toThrow();
       expect(cb.getStatus().state).toBe("open");
 
       // Wait for recovery timeout
@@ -119,8 +111,7 @@ describe("AnthropicCircuitBreaker", () => {
         successThreshold: 1,
       });
       const fail = () => Promise.reject(new Error("still broken"));
-      for (let i = 0; i < 3; i++)
-        await expect(cb.execute(fail)).rejects.toThrow();
+      for (let i = 0; i < 3; i++) await expect(cb.execute(fail)).rejects.toThrow();
 
       await new Promise((r) => setTimeout(r, 20));
 
@@ -138,8 +129,7 @@ describe("AnthropicCircuitBreaker", () => {
         successThreshold: 2,
       });
       const fail = () => Promise.reject(new Error("err"));
-      for (let i = 0; i < 2; i++)
-        await expect(cb.execute(fail)).rejects.toThrow();
+      for (let i = 0; i < 2; i++) await expect(cb.execute(fail)).rejects.toThrow();
       await new Promise((r) => setTimeout(r, 20));
 
       // First success — still half_open (successThreshold=2)
@@ -167,8 +157,7 @@ describe("AnthropicCircuitBreaker", () => {
   describe("_reset helper", () => {
     it("resets all state back to closed", async () => {
       const fail = () => Promise.reject(new Error("err"));
-      for (let i = 0; i < 3; i++)
-        await expect(cb.execute(fail)).rejects.toThrow();
+      for (let i = 0; i < 3; i++) await expect(cb.execute(fail)).rejects.toThrow();
       expect(cb.getStatus().state).toBe("open");
       cb._reset();
       expect(cb.getStatus().state).toBe("closed");

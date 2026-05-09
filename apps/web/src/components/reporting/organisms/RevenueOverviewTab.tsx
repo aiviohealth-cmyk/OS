@@ -13,10 +13,7 @@ function Skeleton() {
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         {[...Array(4)].map((_, i) => (
           // biome-ignore lint/suspicious/noArrayIndexKey: static skeleton
-          <div
-            key={i}
-            className="h-24 bg-slate-100 dark:bg-slate-800 rounded-xl"
-          />
+          <div key={i} className="h-24 bg-slate-100 dark:bg-slate-800 rounded-xl" />
         ))}
       </div>
       <div className="h-4 w-24 bg-slate-100 dark:bg-slate-800 rounded" />
@@ -69,10 +66,7 @@ export function RevenueOverviewTab() {
       {data && (
         <>
           <RevenueKPIGrid data={data} period={period} />
-          <YearProgressBar
-            istEur={data.year.jahresIstEur}
-            planEur={data.year.jahresplanEur}
-          />
+          <YearProgressBar istEur={data.year.jahresIstEur} planEur={data.year.jahresplanEur} />
           <PlanISTBarChart data={data.chartData} />
           <ISTSparkline data={data.chartData} />
         </>

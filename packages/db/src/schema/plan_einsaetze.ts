@@ -1,12 +1,4 @@
-import {
-  pgEnum,
-  pgTable,
-  text,
-  timestamp,
-  date,
-  integer,
-  json,
-} from "drizzle-orm/pg-core";
+import { pgEnum, pgTable, text, timestamp, date, integer, json } from "drizzle-orm/pg-core";
 import { tenants } from "./tenants.js";
 import { patients } from "./patients.js";
 import { leistungsplaene } from "./leistungsplaene.js";
@@ -36,12 +28,8 @@ export const planEinsaetze = pgTable("plan_einsaetze", {
   visitId: text("visit_id").references(() => visits.id, {
     onDelete: "set null",
   }),
-  createdAt: timestamp("created_at", { withTimezone: true })
-    .notNull()
-    .defaultNow(),
-  updatedAt: timestamp("updated_at", { withTimezone: true })
-    .notNull()
-    .defaultNow(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
 export type PlanEinsatz = typeof planEinsaetze.$inferSelect;

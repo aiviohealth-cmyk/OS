@@ -5,12 +5,11 @@ import { TourHeader, VisitList, NavigationFAB } from "@/components/tours";
 import { useTourData } from "@/hooks/useTourData";
 
 export default function TodayTourPage() {
-  const { visits, checkIn, checkOut, isOnline, isSyncing, isLoading } =
-    useTourData({
-      autoRefresh: true,
-      refetchInterval: 30000,
-      subscribeLive: true,
-    });
+  const { visits, checkIn, checkOut, isOnline, isSyncing, isLoading } = useTourData({
+    autoRefresh: true,
+    refetchInterval: 30000,
+    subscribeLive: true,
+  });
 
   const syncStatus = isSyncing ? ("syncing" as const) : ("idle" as const);
 

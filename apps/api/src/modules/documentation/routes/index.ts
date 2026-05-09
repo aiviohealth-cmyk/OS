@@ -22,10 +22,7 @@ export async function registerDocumentationRoutes(fastify: any) {
       try {
         const tenantId = (request.user as any).tenantId;
         const { patientId } = request.params as { patientId: string };
-        const { docType, status, dateFrom, dateTo } = request.query as Record<
-          string,
-          string
-        >;
+        const { docType, status, dateFrom, dateTo } = request.query as Record<string, string>;
 
         const service = new DocEntriesService(tenantId);
         const entries = await service.findByPatientId(patientId, {
@@ -41,13 +38,11 @@ export async function registerDocumentationRoutes(fastify: any) {
           error: {
             code: "LIST_ERROR",
             message:
-              error instanceof Error
-                ? error.message
-                : "Failed to list documentation entries",
+              error instanceof Error ? error.message : "Failed to list documentation entries",
           },
         });
       }
-    },
+    }
   );
 
   fastify.post(
@@ -70,13 +65,11 @@ export async function registerDocumentationRoutes(fastify: any) {
           error: {
             code: "CREATE_ERROR",
             message:
-              error instanceof Error
-                ? error.message
-                : "Failed to create documentation entry",
+              error instanceof Error ? error.message : "Failed to create documentation entry",
           },
         });
       }
-    },
+    }
   );
 
   fastify.get(
@@ -104,14 +97,11 @@ export async function registerDocumentationRoutes(fastify: any) {
         return reply.code(400).send({
           error: {
             code: "FETCH_ERROR",
-            message:
-              error instanceof Error
-                ? error.message
-                : "Failed to fetch documentation entry",
+            message: error instanceof Error ? error.message : "Failed to fetch documentation entry",
           },
         });
       }
-    },
+    }
   );
 
   fastify.patch(
@@ -133,13 +123,11 @@ export async function registerDocumentationRoutes(fastify: any) {
           error: {
             code: "UPDATE_ERROR",
             message:
-              error instanceof Error
-                ? error.message
-                : "Failed to update documentation entry",
+              error instanceof Error ? error.message : "Failed to update documentation entry",
           },
         });
       }
-    },
+    }
   );
 
   fastify.post(
@@ -159,14 +147,11 @@ export async function registerDocumentationRoutes(fastify: any) {
         return reply.code(400).send({
           error: {
             code: "SIGN_ERROR",
-            message:
-              error instanceof Error
-                ? error.message
-                : "Failed to sign documentation entry",
+            message: error instanceof Error ? error.message : "Failed to sign documentation entry",
           },
         });
       }
-    },
+    }
   );
 
   fastify.delete(
@@ -186,13 +171,11 @@ export async function registerDocumentationRoutes(fastify: any) {
           error: {
             code: "DELETE_ERROR",
             message:
-              error instanceof Error
-                ? error.message
-                : "Failed to delete documentation entry",
+              error instanceof Error ? error.message : "Failed to delete documentation entry",
           },
         });
       }
-    },
+    }
   );
 
   fastify.post(
@@ -212,13 +195,11 @@ export async function registerDocumentationRoutes(fastify: any) {
           error: {
             code: "SYNC_ERROR",
             message:
-              error instanceof Error
-                ? error.message
-                : "Failed to sync documentation entries",
+              error instanceof Error ? error.message : "Failed to sync documentation entries",
           },
         });
       }
-    },
+    }
   );
 
   fastify.get(
@@ -246,14 +227,11 @@ export async function registerDocumentationRoutes(fastify: any) {
         return reply.code(400).send({
           error: {
             code: "DELTA_SYNC_ERROR",
-            message:
-              error instanceof Error
-                ? error.message
-                : "Failed to fetch delta sync",
+            message: error instanceof Error ? error.message : "Failed to fetch delta sync",
           },
         });
       }
-    },
+    }
   );
 
   fastify.get(
@@ -274,14 +252,11 @@ export async function registerDocumentationRoutes(fastify: any) {
         return reply.code(400).send({
           error: {
             code: "TEMPLATES_ERROR",
-            message:
-              error instanceof Error
-                ? error.message
-                : "Failed to fetch templates",
+            message: error instanceof Error ? error.message : "Failed to fetch templates",
           },
         });
       }
-    },
+    }
   );
 
   await registerVitalSignRoutes(fastify);

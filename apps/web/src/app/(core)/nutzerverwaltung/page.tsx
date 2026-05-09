@@ -24,13 +24,7 @@ const ROLE_LABELS: Record<string, string> = {
   readonly: "Lesezugriff",
 };
 
-const ROLES = [
-  "admin",
-  "coordinator",
-  "caregiver",
-  "billing",
-  "readonly",
-] as const;
+const ROLES = ["admin", "coordinator", "caregiver", "billing", "readonly"] as const;
 
 export default function NutzerVerwaltungPage() {
   const { user } = useAuth();
@@ -58,13 +52,8 @@ export default function NutzerVerwaltungPage() {
   async function handleRoleChange(userId: string) {
     setSaving(true);
     try {
-      const updated = await apiClient.patch<UserRow>(
-        `/api/v1/users/${userId}`,
-        { role: editRole },
-      );
-      setUsers((prev) =>
-        prev.map((u) => (u.id === userId ? { ...u, role: updated.role } : u)),
-      );
+      const updated = await apiClient.patch<UserRow>(`/api/v1/users/${userId}`, { role: editRole });
+      setUsers((prev) => prev.map((u) => (u.id === userId ? { ...u, role: updated.role } : u)));
       setEditingId(null);
     } catch {
     } finally {
@@ -76,23 +65,14 @@ export default function NutzerVerwaltungPage() {
     if (!confirm("Nutzer wirklich deaktivieren?")) return;
     try {
       await apiClient.delete(`/api/v1/users/${userId}`);
-      setUsers((prev) =>
-        prev.map((u) => (u.id === userId ? { ...u, active: false } : u)),
-      );
+      setUsers((prev) => prev.map((u) => (u.id === userId ? { ...u, active: false } : u)));
     } catch {}
   }
 
   async function handleReactivate(userId: string) {
     try {
-      const updated = await apiClient.patch<UserRow>(
-        `/api/v1/users/${userId}`,
-        { active: true },
-      );
-      setUsers((prev) =>
-        prev.map((u) =>
-          u.id === userId ? { ...u, active: updated.active } : u,
-        ),
-      );
+      const updated = await apiClient.patch<UserRow>(`/api/v1/users/${userId}`, { active: true });
+      setUsers((prev) => prev.map((u) => (u.id === userId ? { ...u, active: updated.active } : u)));
     } catch {}
   }
 
@@ -129,24 +109,16 @@ export default function NutzerVerwaltungPage() {
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800">
-                  <th className="px-4 py-3 text-left font-medium text-slate-500">
-                    Name
-                  </th>
+                  <th className="px-4 py-3 text-left font-medium text-slate-500">Name</th>
                   <th className="px-4 py-3 text-left font-medium text-slate-500 hidden sm:table-cell">
                     E-Mail
                   </th>
-                  <th className="px-4 py-3 text-left font-medium text-slate-500">
-                    Rolle
-                  </th>
+                  <th className="px-4 py-3 text-left font-medium text-slate-500">Rolle</th>
                   <th className="px-4 py-3 text-left font-medium text-slate-500 hidden md:table-cell">
                     Letzter Login
                   </th>
-                  <th className="px-4 py-3 text-left font-medium text-slate-500">
-                    Status
-                  </th>
-                  <th className="px-4 py-3 text-right font-medium text-slate-500">
-                    Aktionen
-                  </th>
+                  <th className="px-4 py-3 text-left font-medium text-slate-500">Status</th>
+                  <th className="px-4 py-3 text-right font-medium text-slate-500">Aktionen</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -158,9 +130,7 @@ export default function NutzerVerwaltungPage() {
                         <span className="ml-2 text-xs text-blue-500">(Du)</span>
                       )}
                     </td>
-                    <td className="px-4 py-3 text-slate-500 hidden sm:table-cell">
-                      {u.email}
-                    </td>
+                    <td className="px-4 py-3 text-slate-500 hidden sm:table-cell">{u.email}</td>
                     <td className="px-4 py-3">
                       {editingId === u.id ? (
                         <div className="flex items-center gap-2">

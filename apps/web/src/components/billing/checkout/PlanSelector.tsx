@@ -9,11 +9,7 @@ interface PlanSelectorProps {
   onSelect: (planId: string) => void;
 }
 
-export function PlanSelector({
-  plans,
-  selectedPlanId,
-  onSelect,
-}: PlanSelectorProps) {
+export function PlanSelector({ plans, selectedPlanId, onSelect }: PlanSelectorProps) {
   const monthly = plans.find((p) => p.interval === "monthly");
   const annual = plans.find((p) => p.interval === "annual");
 
@@ -23,9 +19,7 @@ export function PlanSelector({
         if (!plan) return null;
         const isSelected = plan.id === selectedPlanId;
         const monthlyEquiv =
-          plan.interval === "annual"
-            ? Math.round(plan.amountCents / 12)
-            : plan.amountCents;
+          plan.interval === "annual" ? Math.round(plan.amountCents / 12) : plan.amountCents;
 
         return (
           <button
@@ -50,9 +44,7 @@ export function PlanSelector({
 
             <p className="text-2xl font-bold text-slate-900 dark:text-slate-50">
               {formatEUR(monthlyEquiv)}
-              <span className="text-sm font-normal text-slate-500 dark:text-slate-400">
-                /Monat
-              </span>
+              <span className="text-sm font-normal text-slate-500 dark:text-slate-400">/Monat</span>
             </p>
 
             {plan.interval === "annual" && (

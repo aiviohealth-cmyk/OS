@@ -7,9 +7,7 @@ interface ServiceRecordItemRowProps {
   item: LeistungsnachweisItem;
 }
 
-export const ServiceRecordItemRow: React.FC<ServiceRecordItemRowProps> = ({
-  item,
-}) => {
+export const ServiceRecordItemRow: React.FC<ServiceRecordItemRowProps> = ({ item }) => {
   const performedTime = new Date(item.performedAt).toLocaleTimeString("de-DE", {
     hour: "2-digit",
     minute: "2-digit",
@@ -21,9 +19,7 @@ export const ServiceRecordItemRow: React.FC<ServiceRecordItemRowProps> = ({
         <p className="text-sm font-medium text-slate-900 dark:text-slate-100 truncate">
           {item.description}
         </p>
-        <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-          {performedTime} Uhr
-        </p>
+        <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{performedTime} Uhr</p>
       </div>
       <span className="shrink-0 text-sm font-medium text-slate-700 dark:text-slate-300">
         {item.quantity}×

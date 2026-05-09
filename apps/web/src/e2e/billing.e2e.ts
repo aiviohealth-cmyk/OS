@@ -45,14 +45,10 @@ test.describe("Billing Module E2E", () => {
 
     // Verify success and form reset
     await expect(page.locator("text=Leistung erfassen")).toBeVisible();
-    await expect(page.locator("button:has-text('LK01')")).not.toHaveClass(
-      /bg-blue-500/,
-    );
+    await expect(page.locator("button:has-text('LK01')")).not.toHaveClass(/bg-blue-500/);
   });
 
-  test("should display billing overview with status indicators", async ({
-    page,
-  }) => {
+  test("should display billing overview with status indicators", async ({ page }) => {
     // Verify KPI cards are displayed
     await expect(page.locator("text=Offene Forderungen")).toBeVisible();
     await expect(page.locator("text=Fehlerquote")).toBeVisible();
@@ -96,10 +92,7 @@ test.describe("Billing Module E2E", () => {
 
   test("should review and resolve plausibility errors", async ({ page }) => {
     // Click on a claim with errors
-    const claimWithError = page
-      .locator("text=⚠ Fehler prüfen")
-      .locator("..")
-      .first();
+    const claimWithError = page.locator("text=⚠ Fehler prüfen").locator("..").first();
     await claimWithError.click();
 
     // Should open plausibility cockpit
@@ -136,22 +129,16 @@ test.describe("Billing Module E2E", () => {
     await firstKostentraeger.locator("button:has-text('Validieren')").click();
 
     // Status should change to validated
-    await expect(
-      firstKostentraeger.locator("button:has-text('Exportieren')"),
-    ).toBeVisible();
+    await expect(firstKostentraeger.locator("button:has-text('Exportieren')")).toBeVisible();
 
     // Click export
     await firstKostentraeger.locator("button:has-text('Exportieren')").click();
 
     // Should show download button
-    await expect(
-      firstKostentraeger.locator("button:has-text('Herunterladen')"),
-    ).toBeVisible();
+    await expect(firstKostentraeger.locator("button:has-text('Herunterladen')")).toBeVisible();
 
     // Download button should be accessible
-    const downloadButton = firstKostentraeger.locator(
-      "button:has-text('Herunterladen')",
-    );
+    const downloadButton = firstKostentraeger.locator("button:has-text('Herunterladen')");
     await expect(downloadButton).toBeEnabled();
   });
 
@@ -202,9 +189,7 @@ test.describe("Billing Module E2E", () => {
 
   test("should show error messages on API failure", async ({ page }) => {
     // Mock API failure
-    await page.route("**/v1/billing/service-records", (route) =>
-      route.abort("failed"),
-    );
+    await page.route("**/v1/billing/service-records", (route) => route.abort("failed"));
 
     // Try to record service
     await page.click("button:has-text('Leistung erfassen')");

@@ -1,11 +1,7 @@
 // @ts-nocheck
 "use client";
 import React, { useState, useMemo } from "react";
-import {
-  billingClient,
-  type LNStatusEntry,
-  type LNStatus,
-} from "@/lib/api/billing";
+import { billingClient, type LNStatusEntry, type LNStatus } from "@/lib/api/billing";
 import { useQuery } from "@tanstack/react-query";
 
 interface LNStatusDashboardProps {
@@ -17,10 +13,7 @@ interface LNStatusDashboardProps {
 
 type FilterValue = "all" | LNStatus;
 
-const STATUS_CONFIG: Record<
-  LNStatus,
-  { label: string; dot: string; badge: string }
-> = {
+const STATUS_CONFIG: Record<LNStatus, { label: string; dot: string; badge: string }> = {
   ready: {
     label: "Bereit",
     dot: "🟢",
@@ -64,15 +57,11 @@ function LNProgressBar({
   expected: number;
 }) {
   const pct = expected === 0 ? 100 : Math.round((confirmed / expected) * 100);
-  const color =
-    pct === 100 ? "bg-green-500" : pct >= 80 ? "bg-amber-400" : "bg-red-400";
+  const color = pct === 100 ? "bg-green-500" : pct >= 80 ? "bg-amber-400" : "bg-red-400";
   return (
     <div className="flex items-center gap-2">
       <div className="flex-1 h-1.5 bg-gray-200 rounded-full overflow-hidden">
-        <div
-          className={`h-full rounded-full ${color}`}
-          style={{ width: `${pct}%` }}
-        />
+        <div className={`h-full rounded-full ${color}`} style={{ width: `${pct}%` }} />
       </div>
       <span className="text-xs text-gray-600 whitespace-nowrap">
         {confirmed} / {expected} LKs
@@ -114,29 +103,20 @@ export function LNStatusDashboard({
     }
   };
 
-  const monthName = new Date(currentYear, currentMonth - 1).toLocaleString(
-    "de-DE",
-    {
-      month: "long",
-      year: "numeric",
-    },
-  );
+  const monthName = new Date(currentYear, currentMonth - 1).toLocaleString("de-DE", {
+    month: "long",
+    year: "numeric",
+  });
 
   const filteredPatients = useMemo(() => {
     const patients = data?.patients ?? [];
-    const filtered =
-      filter === "all" ? patients : patients.filter((p) => p.status === filter);
-    return [...filtered].sort(
-      (a, b) => STATUS_SORT_ORDER[a.status] - STATUS_SORT_ORDER[b.status],
-    );
+    const filtered = filter === "all" ? patients : patients.filter((p) => p.status === filter);
+    return [...filtered].sort((a, b) => STATUS_SORT_ORDER[a.status] - STATUS_SORT_ORDER[b.status]);
   }, [data?.patients, filter]);
 
   const summary = data?.summary;
   const allReady =
-    summary != null &&
-    summary.inProgress === 0 &&
-    summary.incomplete === 0 &&
-    summary.ready > 0;
+    summary != null && summary.inProgress === 0 && summary.incomplete === 0 && summary.ready > 0;
 
   return (
     <div className="flex flex-col h-full bg-white">
@@ -153,9 +133,7 @@ export function LNStatusDashboard({
             >
               &#8249;
             </button>
-            <span className="px-3 py-1 font-medium text-center min-w-40">
-              {monthName}
-            </span>
+            <span className="px-3 py-1 font-medium text-center min-w-40">{monthName}</span>
             <button
               type="button"
               onClick={handleNextMonth}
@@ -178,37 +156,27 @@ export function LNStatusDashboard({
               } bg-green-50`}
             >
               <div className="text-gray-600 text-xs">Abrechnungsbereit</div>
-              <div className="text-xl font-bold text-green-600">
-                🟢 {summary.ready}
-              </div>
+              <div className="text-xl font-bold text-green-600">🟢 {summary.ready}</div>
             </button>
             <button
               type="button"
-              onClick={() =>
-                setFilter(filter === "inProgress" ? "all" : "inProgress")
-              }
+              onClick={() => setFilter(filter === "inProgress" ? "all" : "inProgress")}
               className={`p-2 rounded text-sm text-left transition ${
                 filter === "inProgress" ? "ring-2 ring-amber-400" : ""
               } bg-amber-50`}
             >
               <div className="text-gray-600 text-xs">In Bearbeitung</div>
-              <div className="text-xl font-bold text-amber-600">
-                🟡 {summary.inProgress}
-              </div>
+              <div className="text-xl font-bold text-amber-600">🟡 {summary.inProgress}</div>
             </button>
             <button
               type="button"
-              onClick={() =>
-                setFilter(filter === "incomplete" ? "all" : "incomplete")
-              }
+              onClick={() => setFilter(filter === "incomplete" ? "all" : "incomplete")}
               className={`p-2 rounded text-sm text-left transition ${
                 filter === "incomplete" ? "ring-2 ring-red-400" : ""
               } bg-red-50`}
             >
               <div className="text-gray-600 text-xs">Unvollständig</div>
-              <div className="text-xl font-bold text-red-600">
-                🔴 {summary.incomplete}
-              </div>
+              <div className="text-xl font-bold text-red-600">🔴 {summary.incomplete}</div>
             </button>
           </div>
         )}
@@ -218,8 +186,7 @@ export function LNStatusDashboard({
           <div className="flex items-center gap-2 text-xs text-gray-500">
             <span>Filter:</span>
             <span className="px-2 py-0.5 bg-blue-100 text-blue-700 rounded">
-              {STATUS_CONFIG[filter as LNStatus].dot}{" "}
-              {STATUS_CONFIG[filter as LNStatus].label}
+              {STATUS_CONFIG[filter as LNStatus].dot} {STATUS_CONFIG[filter as LNStatus].label}
             </span>
             <button
               type="button"
@@ -234,9 +201,7 @@ export function LNStatusDashboard({
 
       {/* Patient list */}
       <div className="flex-1 overflow-y-auto p-4">
-        {isLoading && (
-          <div className="text-center text-gray-500 py-8">Laden...</div>
-        )}
+        {isLoading && <div className="text-center text-gray-500 py-8">Laden...</div>}
 
         {!isLoading && filteredPatients.length === 0 && (
           <div className="text-center text-gray-500 py-8">
@@ -262,19 +227,12 @@ export function LNStatusDashboard({
               className="w-full p-3 border border-gray-200 rounded-lg hover:border-blue-400 hover:bg-blue-50 transition text-left"
             >
               <div className="flex items-center justify-between mb-1.5">
-                <span className="font-medium text-gray-900 text-sm">
-                  {patient.patientName}
-                </span>
+                <span className="font-medium text-gray-900 text-sm">{patient.patientName}</span>
                 <LNStatusBadge status={patient.status} />
               </div>
-              <LNProgressBar
-                confirmed={patient.confirmedCount}
-                expected={patient.expectedCount}
-              />
+              <LNProgressBar confirmed={patient.confirmedCount} expected={patient.expectedCount} />
               {patient.hasPlausibilityErrors && (
-                <div className="mt-1.5 text-xs text-red-600">
-                  ⚠ Plausibilitätsfehler vorhanden
-                </div>
+                <div className="mt-1.5 text-xs text-red-600">⚠ Plausibilitätsfehler vorhanden</div>
               )}
             </button>
           ))}
@@ -298,9 +256,7 @@ export function LNStatusDashboard({
               : "Noch nicht alle Leistungsnachweise abrechnungsbereit"
           }
         >
-          {allReady
-            ? "✓ Alle bereit — Weiter zum Versand"
-            : "Weiter zum Versand"}
+          {allReady ? "✓ Alle bereit — Weiter zum Versand" : "Weiter zum Versand"}
         </button>
       </div>
     </div>

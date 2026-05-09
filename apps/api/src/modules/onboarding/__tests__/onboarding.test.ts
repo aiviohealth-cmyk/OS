@@ -118,9 +118,7 @@ describe("getPlaceDetails", () => {
 
   it("throws when API key is missing", async () => {
     process.env["GOOGLE_PLACES_API_KEY"] = "";
-    await expect(getPlaceDetails("ChIJabc")).rejects.toThrow(
-      "GOOGLE_PLACES_API_KEY",
-    );
+    await expect(getPlaceDetails("ChIJabc")).rejects.toThrow("GOOGLE_PLACES_API_KEY");
   });
 });
 

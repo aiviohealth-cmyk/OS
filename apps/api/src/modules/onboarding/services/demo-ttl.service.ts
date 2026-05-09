@@ -16,8 +16,8 @@ export async function archiveExpiredDemoTenants(): Promise<number> {
       and(
         eq((tenants as any).type, "demo"),
         isNull((tenants as any).archivedAt),
-        lte((tenants as any).demoExpiresAt, sql`now()`),
-      ),
+        lte((tenants as any).demoExpiresAt, sql`now()`)
+      )
     )
     .returning({ id: tenants.id });
 

@@ -14,8 +14,7 @@ export function useDunningConfig() {
 export function useUpdateDunningConfig() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (config: Partial<DunningConfig>) =>
-      dunningClient.updateConfig(config),
+    mutationFn: (config: Partial<DunningConfig>) => dunningClient.updateConfig(config),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["dunning-config"] });
     },

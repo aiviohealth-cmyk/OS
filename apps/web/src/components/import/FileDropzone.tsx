@@ -38,9 +38,7 @@ export const FileDropzone: React.FC<FileDropzoneProps> = ({
   const handleFile = (file: File) => {
     setValidationError(null);
     if (!isValidFile(file)) {
-      setValidationError(
-        "Ungültiges Format. Bitte .csv, .xls oder .xlsx wählen.",
-      );
+      setValidationError("Ungültiges Format. Bitte .csv, .xls oder .xlsx wählen.");
       return;
     }
     setSelectedFileName(file.name);
@@ -122,9 +120,7 @@ export const FileDropzone: React.FC<FileDropzoneProps> = ({
               <p className="text-caption text-slate-500 dark:text-slate-400 mt-1">
                 oder klicken zum Auswählen
               </p>
-              <p className="text-caption text-slate-400 dark:text-slate-500 mt-1">
-                CSV, XLS, XLSX
-              </p>
+              <p className="text-caption text-slate-400 dark:text-slate-500 mt-1">CSV, XLS, XLSX</p>
             </div>
           )}
         </label>
@@ -149,25 +145,17 @@ export const FileDropzone: React.FC<FileDropzoneProps> = ({
             strokeWidth={2}
             viewBox="0 0 24 24"
           >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              d="m4.5 12.75 6 6 9-13.5"
-            />
+            <path strokeLinecap="round" strokeLinejoin="round" d="m4.5 12.75 6 6 9-13.5" />
           </svg>
           <p className="text-caption text-green-800 dark:text-green-200">
-            <span className="font-semibold">{detectedSourceSystem}</span>{" "}
-            erkannt
+            <span className="font-semibold">{detectedSourceSystem}</span> erkannt
           </p>
         </div>
       )}
 
       {/* Error */}
       {displayError && (
-        <p
-          role="alert"
-          className="text-caption text-error-600 dark:text-error-400 px-1"
-        >
+        <p role="alert" className="text-caption text-error-600 dark:text-error-400 px-1">
           {displayError}
         </p>
       )}

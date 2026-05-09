@@ -1,12 +1,7 @@
 import { z } from "zod";
 
 export const BudgetItemSchema = z.object({
-  art: z.enum([
-    "pflegegeld",
-    "sachleistung",
-    "entlastungsbetrag",
-    "behandlungspflege",
-  ]),
+  art: z.enum(["pflegegeld", "sachleistung", "entlastungsbetrag", "behandlungspflege"]),
   gesamtCents: z.number(),
   verplantCents: z.number(),
   verbrauchtCents: z.number(),

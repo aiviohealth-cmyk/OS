@@ -26,8 +26,8 @@ export class StaffQualificationsService {
       .where(
         and(
           eq(staffQualifications.tenantId, this.tenantId),
-          eq(staffQualifications.staffId, staffId),
-        ),
+          eq(staffQualifications.staffId, staffId)
+        )
       )
       .orderBy(staffQualifications.createdAt);
   }
@@ -52,8 +52,7 @@ export class StaffQualificationsService {
   async update(qualId: string, staffId: string, data: QualificationUpdate) {
     const db = await createTenantDb(this.tenantId);
     const updates: Record<string, unknown> = { updatedAt: new Date() };
-    if (data.qualificationName !== undefined)
-      updates.qualificationName = data.qualificationName;
+    if (data.qualificationName !== undefined) updates.qualificationName = data.qualificationName;
     if (data.issuedAt !== undefined) updates.issuedAt = data.issuedAt;
     if (data.expiresAt !== undefined) updates.expiresAt = data.expiresAt;
     if (data.certificateStorageKey !== undefined)
@@ -67,8 +66,8 @@ export class StaffQualificationsService {
         and(
           eq(staffQualifications.id, qualId),
           eq(staffQualifications.tenantId, this.tenantId),
-          eq(staffQualifications.staffId, staffId),
-        ),
+          eq(staffQualifications.staffId, staffId)
+        )
       )
       .returning();
     return qual ?? null;
@@ -82,8 +81,8 @@ export class StaffQualificationsService {
         and(
           eq(staffQualifications.id, qualId),
           eq(staffQualifications.tenantId, this.tenantId),
-          eq(staffQualifications.staffId, staffId),
-        ),
+          eq(staffQualifications.staffId, staffId)
+        )
       )
       .returning();
     return qual ?? null;
@@ -104,8 +103,8 @@ export class StaffQualificationsService {
           eq(staffQualifications.tenantId, this.tenantId),
           isNotNull(staffQualifications.expiresAt),
           sql`${staffQualifications.expiresAt} >= ${today}`,
-          sql`${staffQualifications.expiresAt} <= ${cutoffStr}`,
-        ),
+          sql`${staffQualifications.expiresAt} <= ${cutoffStr}`
+        )
       )
       .orderBy(staffQualifications.expiresAt);
   }

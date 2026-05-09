@@ -2,12 +2,7 @@
 import type { FastifyInstance } from "fastify";
 import { EmployeeDocumentService } from "../services/employee-documents.js";
 
-const VALID_DOC_TYPES = [
-  "arbeitsvertrag",
-  "lohnabrechnung",
-  "bescheinigung",
-  "other",
-] as const;
+const VALID_DOC_TYPES = ["arbeitsvertrag", "lohnabrechnung", "bescheinigung", "other"] as const;
 
 export async function employeeDocumentsRoutes(fastify: FastifyInstance) {
   // GET /v1/employee-documents — list (admin: all; filtered by staffId)
@@ -22,7 +17,7 @@ export async function employeeDocumentsRoutes(fastify: FastifyInstance) {
       const svc = new EmployeeDocumentService(tenantId);
       const docs = await svc.list({ staffId, docType });
       return reply.send(docs);
-    },
+    }
   );
 
   // POST /v1/employee-documents/upload
@@ -41,24 +36,15 @@ export async function employeeDocumentsRoutes(fastify: FastifyInstance) {
         return reply.status(403).send({ error: "Forbidden" });
       }
 
-      const { staffId, docType, fileName, year, month } =
-        request.query as Record<string, string>;
+      const { staffId, docType, fileName, year, month } = request.query as Record<string, string>;
 
-      if (!staffId)
-        return reply
-          .status(400)
-          .send({ error: "staffId query param is required" });
+      if (!staffId) return reply.status(400).send({ error: "staffId query param is required" });
       if (!docType || !VALID_DOC_TYPES.includes(docType as any)) {
-        return reply
-          .status(400)
-          .send({
-            error: `docType must be one of: ${VALID_DOC_TYPES.join(", ")}`,
-          });
+        return reply.status(400).send({
+          error: `docType must be one of: ${VALID_DOC_TYPES.join(", ")}`,
+        });
       }
-      if (!fileName)
-        return reply
-          .status(400)
-          .send({ error: "fileName query param is required" });
+      if (!fileName) return reply.status(400).send({ error: "fileName query param is required" });
 
       try {
         const chunks: Buffer[] = [];
@@ -68,11 +54,9 @@ export async function employeeDocumentsRoutes(fastify: FastifyInstance) {
           request.raw.on("error", reject);
         });
         const fileBuffer = Buffer.concat(chunks);
-        if (fileBuffer.length === 0)
-          return reply.status(400).send({ error: "Empty file body" });
+        if (fileBuffer.length === 0) return reply.status(400).send({ error: "Empty file body" });
 
-        const contentType =
-          request.headers["content-type"] ?? "application/pdf";
+        const contentType = request.headers["content-type"] ?? "application/pdf";
         const svc = new EmployeeDocumentService(tenantId);
         const doc = await svc.upload({
           staffId,
@@ -88,7 +72,7 @@ export async function employeeDocumentsRoutes(fastify: FastifyInstance) {
       } catch (error) {
         return reply.status(400).send({ error: String(error) });
       }
-    },
+    }
   );
 
   // GET /v1/employee-documents/:id — get document metadata
@@ -104,7 +88,7 @@ export async function employeeDocumentsRoutes(fastify: FastifyInstance) {
       const doc = await svc.getById(id);
       if (!doc) return reply.status(404).send({ error: "Document not found" });
       return reply.send(doc);
-    },
+    }
   );
 
   // GET /v1/employee-documents/:id/download — presigned download URL (admin/coordinator)
@@ -123,7 +107,7 @@ export async function employeeDocumentsRoutes(fastify: FastifyInstance) {
       } catch (error) {
         return reply.status(404).send({ error: String(error) });
       }
-    },
+    }
   );
 
   // GET /v1/employee-documents/:id/download-self/:staffId
@@ -143,7 +127,7 @@ export async function employeeDocumentsRoutes(fastify: FastifyInstance) {
       } catch (error) {
         return reply.status(404).send({ error: String(error) });
       }
-    },
+    }
   );
 
   // DELETE /v1/employee-documents/:id — admin deletes document
@@ -166,6 +150,6 @@ export async function employeeDocumentsRoutes(fastify: FastifyInstance) {
       } catch (error) {
         return reply.status(404).send({ error: String(error) });
       }
-    },
+    }
   );
 }

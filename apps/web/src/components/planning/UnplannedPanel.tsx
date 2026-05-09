@@ -2,10 +2,7 @@
 
 import type React from "react";
 import { useDroppable } from "@dnd-kit/core";
-import {
-  SortableContext,
-  verticalListSortingStrategy,
-} from "@dnd-kit/sortable";
+import { SortableContext, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { VisitDragCard } from "./VisitDragCard";
 import type { UnplannedVisit, PlanningTour } from "@/lib/api/planning";
 
@@ -46,9 +43,7 @@ export const UnplannedPanel: React.FC<UnplannedPanelProps> = ({
       <div
         ref={setNodeRef}
         className={`flex-1 p-3 space-y-3 overflow-y-auto transition-colors ${
-          isOver
-            ? "bg-primary-50 dark:bg-primary-900/20"
-            : "bg-slate-50 dark:bg-slate-800/50"
+          isOver ? "bg-primary-50 dark:bg-primary-900/20" : "bg-slate-50 dark:bg-slate-800/50"
         }`}
         style={{ maxHeight: "calc(100vh - 280px)", minHeight: 120 }}
       >
@@ -66,10 +61,7 @@ export const UnplannedPanel: React.FC<UnplannedPanelProps> = ({
             Alle Einsätze verplant ✓
           </div>
         ) : (
-          <SortableContext
-            items={visitIds}
-            strategy={verticalListSortingStrategy}
-          >
+          <SortableContext items={visitIds} strategy={verticalListSortingStrategy}>
             {visits.map((visit) => (
               <VisitDragCard
                 key={visit.id}

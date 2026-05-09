@@ -30,7 +30,7 @@ export interface IElnwClearinghouse {
       versichertenNummer: string;
       leistungszeitraumVon: string;
       leistungszeitraumBis: string;
-    },
+    }
   ): Promise<SubmissionResult>;
 
   /** Poll the clearinghouse for the current status of a submission. */
@@ -83,7 +83,7 @@ export class NClearinghouseConnector implements IElnwClearinghouse {
       versichertenNummer: string;
       leistungszeitraumVon: string;
       leistungszeitraumBis: string;
-    },
+    }
   ): Promise<SubmissionResult> {
     return withExponentialBackoff(async () => {
       const res = await fetch(`${this.baseUrl}/submissions`, {
@@ -103,9 +103,7 @@ export class NClearinghouseConnector implements IElnwClearinghouse {
 
       if (!res.ok) {
         const body = await res.text().catch(() => "");
-        throw new Error(
-          `nCara submission failed (HTTP ${res.status}): ${body}`,
-        );
+        throw new Error(`nCara submission failed (HTTP ${res.status}): ${body}`);
       }
 
       const data = (await res.json()) as {
@@ -124,22 +122,17 @@ export class NClearinghouseConnector implements IElnwClearinghouse {
 
   async getStatus(referenceId: string): Promise<SubmissionStatus> {
     return withExponentialBackoff(async () => {
-      const res = await fetch(
-        `${this.baseUrl}/submissions/${encodeURIComponent(referenceId)}`,
-        {
-          method: "GET",
-          headers: {
-            "X-API-Key": this.apiKey,
-            "X-Client-Id": this.clientId,
-          },
+      const res = await fetch(`${this.baseUrl}/submissions/${encodeURIComponent(referenceId)}`, {
+        method: "GET",
+        headers: {
+          "X-API-Key": this.apiKey,
+          "X-Client-Id": this.clientId,
         },
-      );
+      });
 
       if (!res.ok) {
         const body = await res.text().catch(() => "");
-        throw new Error(
-          `nCara status check failed (HTTP ${res.status}): ${body}`,
-        );
+        throw new Error(`nCara status check failed (HTTP ${res.status}): ${body}`);
       }
 
       const data = (await res.json()) as {
@@ -197,9 +190,7 @@ function buildConnector(): IElnwClearinghouse {
       : "https://sandbox.ncara.de/api/v1");
 
   if (!apiKey || !clientId) {
-    console.warn(
-      "[eLNW] NCARA_API_KEY or NCARA_CLIENT_ID not set — using stub clearinghouse",
-    );
+    console.warn("[eLNW] NCARA_API_KEY or NCARA_CLIENT_ID not set — using stub clearinghouse");
     return new StubElnwClearinghouse();
   }
 

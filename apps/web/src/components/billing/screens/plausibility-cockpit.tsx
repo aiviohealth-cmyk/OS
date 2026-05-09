@@ -9,15 +9,9 @@ interface PlausibilityCockpitProps {
   onCancel?: () => void;
 }
 
-export function PlausibilityCockpit({
-  claimId,
-  onResolved,
-  onCancel,
-}: PlausibilityCockpitProps) {
+export function PlausibilityCockpit({ claimId, onResolved, onCancel }: PlausibilityCockpitProps) {
   const [expandedErrorId, setExpandedErrorId] = useState<string | null>(null);
-  const [overrideReasons, setOverrideReasons] = useState<
-    Record<string, string>
-  >({});
+  const [overrideReasons, setOverrideReasons] = useState<Record<string, string>>({});
 
   // Fetch plausibility errors
   const {
@@ -52,13 +46,12 @@ export function PlausibilityCockpit({
       else acc.info++;
       return acc;
     },
-    { errors: 0, warnings: 0, info: 0 },
+    { errors: 0, warnings: 0, info: 0 }
   ) || { errors: 0, warnings: 0, info: 0 };
 
   const resolvedCount = errors?.filter((e) => e.resolvedAt).length || 0;
   const totalCount = errors?.length || 0;
-  const progressPercent =
-    totalCount > 0 ? (resolvedCount / totalCount) * 100 : 0;
+  const progressPercent = totalCount > 0 ? (resolvedCount / totalCount) * 100 : 0;
 
   const getSeverityBadge = (severity: string) => {
     switch (severity) {
@@ -107,9 +100,7 @@ export function PlausibilityCockpit({
             <span className="text-gray-700">
               {resolvedCount}/{totalCount} gelöst
             </span>
-            <span className="text-gray-600">
-              {Math.round(progressPercent)}%
-            </span>
+            <span className="text-gray-600">{Math.round(progressPercent)}%</span>
           </div>
           <div className="w-full h-2 bg-gray-200 rounded-full overflow-hidden">
             <div
@@ -144,9 +135,7 @@ export function PlausibilityCockpit({
         {isLoading && <div className="text-center text-gray-500">Laden...</div>}
 
         {errors && errors.length === 0 && (
-          <div className="text-center text-green-600 py-8">
-            ✓ Keine Fehler gefunden
-          </div>
+          <div className="text-center text-green-600 py-8">✓ Keine Fehler gefunden</div>
         )}
 
         <div className="space-y-2">
@@ -158,27 +147,19 @@ export function PlausibilityCockpit({
               {/* Error Summary */}
               <button
                 type="button"
-                onClick={() =>
-                  setExpandedErrorId(
-                    expandedErrorId === error.id ? null : error.id,
-                  )
-                }
+                onClick={() => setExpandedErrorId(expandedErrorId === error.id ? null : error.id)}
                 className="w-full text-left flex items-start justify-between"
               >
                 <div className="flex-1">
                   <div className="font-medium text-gray-900">
                     {getSeverityBadge(error.severity)}
                   </div>
-                  <div className="text-sm text-gray-700 mt-1">
-                    {error.message}
-                  </div>
-                  {error.affectedPositions &&
-                    error.affectedPositions.length > 0 && (
-                      <div className="text-xs text-gray-600 mt-1">
-                        Betroffene Positionen:{" "}
-                        {error.affectedPositions.join(", ")}
-                      </div>
-                    )}
+                  <div className="text-sm text-gray-700 mt-1">{error.message}</div>
+                  {error.affectedPositions && error.affectedPositions.length > 0 && (
+                    <div className="text-xs text-gray-600 mt-1">
+                      Betroffene Positionen: {error.affectedPositions.join(", ")}
+                    </div>
+                  )}
                 </div>
                 <span className="text-gray-500 ml-2">
                   {expandedErrorId === error.id ? "▼" : "▶"}
@@ -207,14 +188,10 @@ export function PlausibilityCockpit({
                   <button
                     type="button"
                     onClick={() => resolveMutation.mutate(error.id)}
-                    disabled={
-                      !overrideReasons[error.id] || resolveMutation.isPending
-                    }
+                    disabled={!overrideReasons[error.id] || resolveMutation.isPending}
                     className="mt-2 w-full px-3 py-2 bg-blue-500 text-white text-sm font-medium rounded hover:bg-blue-600 disabled:opacity-50"
                   >
-                    {resolveMutation.isPending
-                      ? "Wird gespeichert..."
-                      : "Übersteuern"}
+                    {resolveMutation.isPending ? "Wird gespeichert..." : "Übersteuern"}
                   </button>
                 </div>
               )}
@@ -222,8 +199,7 @@ export function PlausibilityCockpit({
               {/* Resolved Indicator */}
               {error.resolvedAt && (
                 <div className="mt-2 text-xs text-gray-600">
-                  ✓ Gelöst am{" "}
-                  {new Date(error.resolvedAt).toLocaleDateString("de-DE")}
+                  ✓ Gelöst am {new Date(error.resolvedAt).toLocaleDateString("de-DE")}
                   {error.overrideReason && (
                     <div className="mt-1 italic">{error.overrideReason}</div>
                   )}

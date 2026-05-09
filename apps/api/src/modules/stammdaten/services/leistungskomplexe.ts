@@ -12,7 +12,7 @@ export class LeistungskomplexeService {
     filters?: {
       sgbType?: string;
       search?: string;
-    },
+    }
   ) {
     const offset = (page - 1) * limit;
 
@@ -23,15 +23,13 @@ export class LeistungskomplexeService {
     ];
 
     if (filters?.sgbType) {
-      whereConditions.push(
-        eq(leistungskomplexe.sgbType, filters.sgbType as any),
-      );
+      whereConditions.push(eq(leistungskomplexe.sgbType, filters.sgbType as any));
     }
 
     if (filters?.search) {
       const searchTerm = `%${filters.search}%`;
       whereConditions.push(
-        sql`(${leistungskomplexe.lkNumber} ILIKE ${searchTerm} OR ${leistungskomplexe.name} ILIKE ${searchTerm})`,
+        sql`(${leistungskomplexe.lkNumber} ILIKE ${searchTerm} OR ${leistungskomplexe.name} ILIKE ${searchTerm})`
       );
     }
 
@@ -65,7 +63,7 @@ export class LeistungskomplexeService {
     return db.query.leistungskomplexe.findFirst({
       where: and(
         eq(leistungskomplexe.lkNumber, lkNumber),
-        eq(leistungskomplexe.bundesland, bundesland),
+        eq(leistungskomplexe.bundesland, bundesland)
       ),
     });
   }

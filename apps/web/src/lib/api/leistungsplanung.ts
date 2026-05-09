@@ -5,17 +5,9 @@ import { apiClient } from "./client";
 // ============================================================================
 
 export type Wochentag = 1 | 2 | 3 | 4 | 5 | 6 | 7;
-export type FrequenzEinheit =
-  | "taeglich"
-  | "woechentlich"
-  | "monatlich"
-  | "pro_einsatz";
+export type FrequenzEinheit = "taeglich" | "woechentlich" | "monatlich" | "pro_einsatz";
 export type LeistungsplanStatus = "entwurf" | "freigegeben";
-export type BudgetArt =
-  | "sachleistungen"
-  | "pflegegeld"
-  | "entlastungsbetrag"
-  | "behandlungspflege";
+export type BudgetArt = "sachleistungen" | "pflegegeld" | "entlastungsbetrag" | "behandlungspflege";
 
 export interface LeistungskomplexItem {
   id: string;
@@ -117,69 +109,46 @@ export interface CreateVerordnungData {
 // API functions
 // ============================================================================
 
-export async function listLeistungsplaene(
-  patientId: string,
-): Promise<Leistungsplan[]> {
-  return apiClient.get<Leistungsplan[]>(
-    `/v1/patients/${patientId}/leistungsplaene`,
-  );
+export async function listLeistungsplaene(patientId: string): Promise<Leistungsplan[]> {
+  return apiClient.get<Leistungsplan[]>(`/v1/patients/${patientId}/leistungsplaene`);
 }
 
 export async function getLeistungsplan(planId: string): Promise<Leistungsplan> {
   return apiClient.get<Leistungsplan>(`/v1/leistungsplaene/${planId}`);
 }
 
-export async function createLeistungsplan(
-  data: CreateLeistungsplanData,
-): Promise<Leistungsplan> {
+export async function createLeistungsplan(data: CreateLeistungsplanData): Promise<Leistungsplan> {
   return apiClient.post<Leistungsplan>("/v1/leistungsplaene", data);
 }
 
 export async function updateLeistungsplan(
   planId: string,
-  data: UpdateLeistungsplanData,
+  data: UpdateLeistungsplanData
 ): Promise<Leistungsplan> {
   return apiClient.patch<Leistungsplan>(`/v1/leistungsplaene/${planId}`, data);
 }
 
 export async function freigabeLeistungsplan(
   planId: string,
-  data: FreigabeData,
+  data: FreigabeData
 ): Promise<Leistungsplan> {
-  return apiClient.post<Leistungsplan>(
-    `/v1/leistungsplaene/${planId}/freigabe`,
-    data,
-  );
+  return apiClient.post<Leistungsplan>(`/v1/leistungsplaene/${planId}/freigabe`, data);
 }
 
 export async function revokeFreigabe(planId: string): Promise<Leistungsplan> {
-  return apiClient.post<Leistungsplan>(
-    `/v1/leistungsplaene/${planId}/freigabe/revoke`,
-    {},
-  );
+  return apiClient.post<Leistungsplan>(`/v1/leistungsplaene/${planId}/freigabe/revoke`, {});
 }
 
-export async function listLeistungskomplexe(
-  bundesland?: string,
-): Promise<LeistungskomplexItem[]> {
+export async function listLeistungskomplexe(bundesland?: string): Promise<LeistungskomplexItem[]> {
   const params = bundesland ? `?bundesland=${bundesland}` : "";
-  return apiClient.get<LeistungskomplexItem[]>(
-    `/v1/stammdaten/leistungskomplexe${params}`,
-  );
+  return apiClient.get<LeistungskomplexItem[]>(`/v1/stammdaten/leistungskomplexe${params}`);
 }
 
-export async function getPflegebudget(
-  patientId: string,
-  monat: string,
-): Promise<Pflegebudget> {
-  return apiClient.get<Pflegebudget>(
-    `/v1/patients/${patientId}/pflegebudget?monat=${monat}`,
-  );
+export async function getPflegebudget(patientId: string, monat: string): Promise<Pflegebudget> {
+  return apiClient.get<Pflegebudget>(`/v1/patients/${patientId}/pflegebudget?monat=${monat}`);
 }
 
-export async function parseVerordnungQr(
-  qrContent: string,
-): Promise<{
+export async function parseVerordnungQr(qrContent: string): Promise<{
   data: VerordnungsParsedData;
   mismatches: VerordnungMismatchField[];
 }> {
@@ -189,9 +158,7 @@ export async function parseVerordnungQr(
   }>("/v1/verordnungen/parse-qr", { qrContent });
 }
 
-export async function createVerordnung(
-  data: CreateVerordnungData,
-): Promise<{ id: string }> {
+export async function createVerordnung(data: CreateVerordnungData): Promise<{ id: string }> {
   return apiClient.post<{ id: string }>("/v1/verordnungen", data);
 }
 

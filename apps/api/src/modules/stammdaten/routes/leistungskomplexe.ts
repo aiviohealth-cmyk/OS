@@ -24,13 +24,7 @@ export async function registerLeistungskomplexeRoutes(fastify: any) {
     },
     async (request: FastifyRequest, reply: FastifyReply) => {
       try {
-        const {
-          bundesland = "NRW",
-          page = 1,
-          limit = 50,
-          sgbType,
-          search,
-        } = request.query as any;
+        const { bundesland = "NRW", page = 1, limit = 50, sgbType, search } = request.query as any;
 
         const service = new LeistungskomplexeService();
         const result = await service.list(bundesland, page, limit, {
@@ -51,14 +45,11 @@ export async function registerLeistungskomplexeRoutes(fastify: any) {
         return reply.code(400).send({
           error: {
             code: "LIST_ERROR",
-            message:
-              error instanceof Error
-                ? error.message
-                : "Failed to list Leistungskomplexe",
+            message: error instanceof Error ? error.message : "Failed to list Leistungskomplexe",
           },
         });
       }
-    },
+    }
   );
 
   // GET /api/v1/leistungskomplexe/:id - Get Leistungskomplex by ID
@@ -98,14 +89,11 @@ export async function registerLeistungskomplexeRoutes(fastify: any) {
         return reply.code(400).send({
           error: {
             code: "GET_ERROR",
-            message:
-              error instanceof Error
-                ? error.message
-                : "Failed to get Leistungskomplex",
+            message: error instanceof Error ? error.message : "Failed to get Leistungskomplex",
           },
         });
       }
-    },
+    }
   );
 
   // GET /api/v1/leistungskomplexe/bundesland/:bundesland/catalog - Get full catalog for Bundesland
@@ -114,8 +102,7 @@ export async function registerLeistungskomplexeRoutes(fastify: any) {
     {
       onRequest: [fastify.authenticate],
       schema: {
-        description:
-          "Get full catalog for a Bundesland (for tour/contract setup)",
+        description: "Get full catalog for a Bundesland (for tour/contract setup)",
         tags: ["Stammdaten"],
         params: {
           type: "object",
@@ -147,12 +134,11 @@ export async function registerLeistungskomplexeRoutes(fastify: any) {
         return reply.code(400).send({
           error: {
             code: "GET_ERROR",
-            message:
-              error instanceof Error ? error.message : "Failed to get catalog",
+            message: error instanceof Error ? error.message : "Failed to get catalog",
           },
         });
       }
-    },
+    }
   );
 
   // GET /api/v1/leistungskomplexe/supported-bundeslaender - Get all supported Bundesländer
@@ -161,8 +147,7 @@ export async function registerLeistungskomplexeRoutes(fastify: any) {
     {
       onRequest: [fastify.authenticate],
       schema: {
-        description:
-          "Get list of supported Bundesländer with Leistungskomplexe",
+        description: "Get list of supported Bundesländer with Leistungskomplexe",
         tags: ["Stammdaten"],
       },
     },
@@ -178,14 +163,11 @@ export async function registerLeistungskomplexeRoutes(fastify: any) {
         return reply.code(400).send({
           error: {
             code: "GET_ERROR",
-            message:
-              error instanceof Error
-                ? error.message
-                : "Failed to list Bundesländer",
+            message: error instanceof Error ? error.message : "Failed to list Bundesländer",
           },
         });
       }
-    },
+    }
   );
 
   // GET /api/v1/leistungskomplexe/:lkNumber/nrw - Get Leistungskomplex by number (NRW-specific shortcut)
@@ -225,13 +207,10 @@ export async function registerLeistungskomplexeRoutes(fastify: any) {
         return reply.code(400).send({
           error: {
             code: "GET_ERROR",
-            message:
-              error instanceof Error
-                ? error.message
-                : "Failed to get Leistungskomplex",
+            message: error instanceof Error ? error.message : "Failed to get Leistungskomplex",
           },
         });
       }
-    },
+    }
   );
 }

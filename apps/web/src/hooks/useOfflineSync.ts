@@ -11,12 +11,7 @@ import { watchOnlineStatus, isOnline } from "@/lib/offline/service-worker";
 import { apiClient } from "@/lib/api/client";
 import type { SyncState } from "@/lib/types";
 
-export type SyncErrorType =
-  | "network"
-  | "conflict"
-  | "validation"
-  | "server"
-  | "unknown";
+export type SyncErrorType = "network" | "conflict" | "validation" | "server" | "unknown";
 
 interface SyncError {
   type: SyncErrorType;
@@ -69,11 +64,7 @@ export function useOfflineSync() {
         };
       }
 
-      if (
-        message.includes("server") ||
-        message.includes("500") ||
-        message.includes("403")
-      ) {
+      if (message.includes("server") || message.includes("500") || message.includes("403")) {
         return {
           type: "server",
           message: error.message,

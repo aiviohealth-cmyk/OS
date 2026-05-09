@@ -27,16 +27,14 @@ export const VertragList: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [search, setSearch] = useState("");
-  const [statusFilter, setStatusFilter] = useState<PflegevertragStatus | "all">(
-    "all",
-  );
+  const [statusFilter, setStatusFilter] = useState<PflegevertragStatus | "all">("all");
 
   const load = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
       const data = await listContracts(
-        statusFilter !== "all" ? { status: statusFilter } : undefined,
+        statusFilter !== "all" ? { status: statusFilter } : undefined
       );
       setContracts(data);
     } catch {
@@ -51,17 +49,13 @@ export const VertragList: React.FC = () => {
   }, [load]);
 
   const filtered = search
-    ? contracts.filter((c) =>
-        c.contractNumber.toLowerCase().includes(search.toLowerCase()),
-      )
+    ? contracts.filter((c) => c.contractNumber.toLowerCase().includes(search.toLowerCase()))
     : contracts;
 
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-slate-900 pb-20">
       <div className="sticky top-0 bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 px-4 py-3 z-10">
-        <h1 className="text-h2 font-bold text-slate-900 dark:text-slate-50 mb-3">
-          Pflegeverträge
-        </h1>
+        <h1 className="text-h2 font-bold text-slate-900 dark:text-slate-50 mb-3">Pflegeverträge</h1>
         <Input
           id="vertrag-search"
           type="text"
@@ -74,9 +68,7 @@ export const VertragList: React.FC = () => {
             <button
               type="button"
               key={f.value}
-              onClick={() =>
-                setStatusFilter(f.value as PflegevertragStatus | "all")
-              }
+              onClick={() => setStatusFilter(f.value as PflegevertragStatus | "all")}
               className={`shrink-0 px-3 py-1.5 text-xs font-medium rounded-full transition-colors ${
                 statusFilter === f.value
                   ? "bg-primary-600 text-white"
@@ -100,9 +92,7 @@ export const VertragList: React.FC = () => {
           </div>
         ) : error ? (
           <div className="text-center py-12 space-y-3">
-            <p className="text-body text-error-600 dark:text-error-400">
-              {error}
-            </p>
+            <p className="text-body text-error-600 dark:text-error-400">{error}</p>
             <Button size="sm" variant="secondary" onClick={load}>
               Erneut versuchen
             </Button>

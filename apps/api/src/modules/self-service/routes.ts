@@ -36,8 +36,7 @@ export async function selfServiceRoutes(fastify: FastifyInstance) {
     async (request, reply) => {
       const tenantId = request.user?.tenantId;
       const userId = (request.user as any).id ?? (request.user as any).sub;
-      if (!tenantId || !userId)
-        return reply.status(401).send({ error: "Unauthorized" });
+      if (!tenantId || !userId) return reply.status(401).send({ error: "Unauthorized" });
 
       try {
         const { password } = verifyPasswordSchema.parse(request.body);
@@ -48,8 +47,7 @@ export async function selfServiceRoutes(fastify: FastifyInstance) {
           .where(and(eq(users.id, userId), eq(users.tenantId, tenantId)))
           .limit(1);
 
-        if (!user || !user.active)
-          return reply.status(401).send({ error: "Unauthorized" });
+        if (!user || !user.active) return reply.status(401).send({ error: "Unauthorized" });
         if (!verifyPassword(password, user.passwordHash)) {
           return reply.status(401).send({ error: "Invalid password" });
         }
@@ -62,9 +60,7 @@ export async function selfServiceRoutes(fastify: FastifyInstance) {
           .limit(1);
 
         if (!staffRecord) {
-          return reply
-            .status(403)
-            .send({ error: "No staff record linked to this account" });
+          return reply.status(403).send({ error: "No staff record linked to this account" });
         }
 
         const selfServiceToken = fastify.jwt.sign(
@@ -74,14 +70,14 @@ export async function selfServiceRoutes(fastify: FastifyInstance) {
             staffId: staffRecord.id,
             isSelfService: true,
           },
-          { expiresIn: "15m" },
+          { expiresIn: "15m" }
         );
 
         return reply.send({ selfServiceToken });
       } catch (error) {
         return reply.status(400).send({ error: String(error) });
       }
-    },
+    }
   );
 
   // GET /v1/self-service/appointments — own appointments only
@@ -103,13 +99,13 @@ export async function selfServiceRoutes(fastify: FastifyInstance) {
         .where(
           and(
             eq(staffPrivateAppointments.tenantId, tenantId),
-            eq(staffPrivateAppointments.staffId, staffId),
-          ),
+            eq(staffPrivateAppointments.staffId, staffId)
+          )
         )
         .orderBy(staffPrivateAppointments.appointmentDate);
 
       return reply.send({ data: appointments });
-    },
+    }
   );
 
   // POST /v1/self-service/appointments
@@ -143,7 +139,7 @@ export async function selfServiceRoutes(fastify: FastifyInstance) {
       } catch (error) {
         return reply.status(400).send({ error: String(error) });
       }
-    },
+    }
   );
 
   // DELETE /v1/self-service/appointments/:id
@@ -167,14 +163,13 @@ export async function selfServiceRoutes(fastify: FastifyInstance) {
           and(
             eq(staffPrivateAppointments.id, id),
             eq(staffPrivateAppointments.tenantId, tenantId),
-            eq(staffPrivateAppointments.staffId, staffId),
-          ),
+            eq(staffPrivateAppointments.staffId, staffId)
+          )
         )
         .returning();
 
-      if (!deleted.length)
-        return reply.status(404).send({ error: "Appointment not found" });
+      if (!deleted.length) return reply.status(404).send({ error: "Appointment not found" });
       return reply.status(204).send();
-    },
+    }
   );
 }

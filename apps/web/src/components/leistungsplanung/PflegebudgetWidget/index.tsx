@@ -15,9 +15,7 @@ function formatMonat(iso: string): string {
   return date.toLocaleDateString("de-DE", { month: "long", year: "numeric" });
 }
 
-export const PflegebudgetWidget: React.FC<PflegebudgetWidgetProps> = ({
-  budget,
-}) => {
+export const PflegebudgetWidget: React.FC<PflegebudgetWidgetProps> = ({ budget }) => {
   const anyOverrun =
     budget.sachleistungen.ueberschritten ||
     budget.entlastungsbetrag.ueberschritten ||

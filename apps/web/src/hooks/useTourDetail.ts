@@ -63,9 +63,7 @@ export function useTourDetail(task: ScheduleTask | null) {
 
     const interval = setInterval(() => {
       setElapsedMinutes((prev) => prev + 1);
-      setTourDetail((prev) =>
-        prev ? { ...prev, elapsedMinutes: prev.elapsedMinutes + 1 } : null,
-      );
+      setTourDetail((prev) => (prev ? { ...prev, elapsedMinutes: prev.elapsedMinutes + 1 } : null));
     }, 60000); // Update every minute
 
     return () => clearInterval(interval);
@@ -76,9 +74,7 @@ export function useTourDetail(task: ScheduleTask | null) {
       if (!prev) return null;
       return {
         ...prev,
-        tasks: prev.tasks.map((t) =>
-          t.id === taskId ? { ...t, completed: !t.completed } : t,
-        ),
+        tasks: prev.tasks.map((t) => (t.id === taskId ? { ...t, completed: !t.completed } : t)),
       };
     });
   }, []);

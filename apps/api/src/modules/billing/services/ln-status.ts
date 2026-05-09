@@ -26,11 +26,7 @@ export interface LnStatusResponse {
 }
 
 export class LnStatusService {
-  async getLnStatus(
-    tenantId: string,
-    year: number,
-    month: number,
-  ): Promise<LnStatusResponse> {
+  async getLnStatus(tenantId: string, year: number, month: number): Promise<LnStatusResponse> {
     const daysInMonth = new Date(year, month, 0).getDate();
     // Use ISO date strings for raw SQL parameters (postgres-js needs strings for timestamptz)
     const monthStartStr = new Date(year, month - 1, 1).toISOString();
@@ -48,7 +44,7 @@ export class LnStatusService {
             AND status IN ('confirmed', 'billed')
             AND performed_at >= ${monthStartStr}::timestamptz
             AND performed_at <= ${monthEndStr}::timestamptz
-          GROUP BY patient_id`,
+          GROUP BY patient_id`
     )) as ConfirmedRow[];
 
     // 2. Expected LK units per patient from active pflegevertraege
@@ -68,7 +64,7 @@ export class LnStatusService {
             AND pv.deleted_at IS NULL
             AND pv.valid_from <= ${monthEndDate}::date
             AND (pv.valid_to IS NULL OR pv.valid_to >= ${monthStartDate}::date)
-          GROUP BY pv.patient_id`,
+          GROUP BY pv.patient_id`
     )) as ExpectedRow[];
 
     // 3. Plausibility status per patient (only if a billing period exists for this month)
@@ -79,14 +75,11 @@ export class LnStatusService {
         and(
           eq(billingPeriods.tenantId, tenantId),
           eq(billingPeriods.year, year),
-          eq(billingPeriods.month, month),
-        ),
+          eq(billingPeriods.month, month)
+        )
       );
 
-    const plausibilityMap = new Map<
-      string,
-      { hasOpenErrors: boolean; hasOpenWarnings: boolean }
-    >();
+    const plausibilityMap = new Map<string, { hasOpenErrors: boolean; hasOpenWarnings: boolean }>();
     if (period) {
       const plausRows = (await db.execute(
         sql`SELECT bc.patient_id,
@@ -96,7 +89,7 @@ export class LnStatusService {
             JOIN plausibility_results pr ON pr.claim_id = bc.id
             WHERE bc.billing_period_id = ${period.id}
               AND bc.tenant_id = ${tenantId}
-            GROUP BY bc.patient_id`,
+            GROUP BY bc.patient_id`
       )) as PlausRow[];
       for (const row of plausRows) {
         plausibilityMap.set(row.patient_id, {
@@ -108,10 +101,10 @@ export class LnStatusService {
 
     // 4. Build lookup maps and collect all relevant patient IDs
     const confirmedMap = new Map<string, number>(
-      confirmedRows.map((r) => [r.patient_id, r.confirmed_count]),
+      confirmedRows.map((r) => [r.patient_id, r.confirmed_count])
     );
     const expectedMap = new Map<string, number>(
-      expectedRows.map((r) => [r.patient_id, r.expected_count]),
+      expectedRows.map((r) => [r.patient_id, r.expected_count])
     );
 
     const patientIds = new Set([
@@ -136,16 +129,9 @@ export class LnStatusService {
         lastName: patients.lastName,
       })
       .from(patients)
-      .where(
-        and(
-          eq(patients.tenantId, tenantId),
-          inArray(patients.id, [...patientIds]),
-        ),
-      );
+      .where(and(eq(patients.tenantId, tenantId), inArray(patients.id, [...patientIds])));
 
-    const patientNameMap = new Map(
-      patientRows.map((p) => [p.id, `${p.lastName}, ${p.firstName}`]),
-    );
+    const patientNameMap = new Map(patientRows.map((p) => [p.id, `${p.lastName}, ${p.firstName}`]));
 
     // 6. Determine per-patient status and build result
     const resultPatients: LnPatientRow[] = [];
@@ -158,10 +144,7 @@ export class LnStatusService {
       };
 
       let status: LnPatientStatus;
-      if (
-        plaus.hasOpenErrors ||
-        (expectedCount > 0 && confirmedCount < 0.8 * expectedCount)
-      ) {
+      if (plaus.hasOpenErrors || (expectedCount > 0 && confirmedCount < 0.8 * expectedCount)) {
         status = "incomplete";
       } else if (
         confirmedCount >= expectedCount &&
@@ -183,9 +166,7 @@ export class LnStatusService {
       });
     }
 
-    resultPatients.sort((a, b) =>
-      a.patientName.localeCompare(b.patientName, "de"),
-    );
+    resultPatients.sort((a, b) => a.patientName.localeCompare(b.patientName, "de"));
 
     // 7. Compute summary
     const summary = { ready: 0, inProgress: 0, incomplete: 0 };

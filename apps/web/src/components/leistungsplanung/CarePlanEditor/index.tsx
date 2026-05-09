@@ -41,12 +41,7 @@ export const CarePlanEditor: React.FC<CarePlanEditorProps> = ({
   disabled = false,
 }) => {
   const handleUpdate = useCallback(
-    (
-      id: string,
-      updates: Partial<
-        LeistungItem & { intervall: Partial<LeistungIntervall> }
-      >,
-    ) => {
+    (id: string, updates: Partial<LeistungItem & { intervall: Partial<LeistungIntervall> }>) => {
       onChange(
         leistungen.map((item) => {
           if (item.id !== id) return item;
@@ -54,21 +49,19 @@ export const CarePlanEditor: React.FC<CarePlanEditorProps> = ({
           return {
             ...item,
             ...rest,
-            intervall: intervallPatch
-              ? { ...item.intervall, ...intervallPatch }
-              : item.intervall,
+            intervall: intervallPatch ? { ...item.intervall, ...intervallPatch } : item.intervall,
           };
-        }),
+        })
       );
     },
-    [leistungen, onChange],
+    [leistungen, onChange]
   );
 
   const handleDelete = useCallback(
     (id: string) => {
       onChange(leistungen.filter((item) => item.id !== id));
     },
-    [leistungen, onChange],
+    [leistungen, onChange]
   );
 
   const handleAdd = () => {
@@ -97,13 +90,7 @@ export const CarePlanEditor: React.FC<CarePlanEditorProps> = ({
       )}
 
       {!disabled && (
-        <Button
-          variant="secondary"
-          size="md"
-          fullWidth
-          onClick={handleAdd}
-          type="button"
-        >
+        <Button variant="secondary" size="md" fullWidth onClick={handleAdd} type="button">
           + Leistung hinzufügen
         </Button>
       )}

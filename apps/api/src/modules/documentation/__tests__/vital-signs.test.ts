@@ -15,55 +15,37 @@ describe("VitalSignsService.computeAlertFlags", () => {
       o2Saturation: 98,
       painNrs: 2,
     };
-    const flags = (service as any).computeAlertFlags(
-      reading,
-      VITAL_SIGN_DEFAULTS,
-    );
+    const flags = (service as any).computeAlertFlags(reading, VITAL_SIGN_DEFAULTS);
     expect(Object.values(flags).every((v) => v === false)).toBe(true);
   });
 
   it("flags systolicBp when above max threshold", () => {
     const reading = { systolicBp: 190 };
-    const flags = (service as any).computeAlertFlags(
-      reading,
-      VITAL_SIGN_DEFAULTS,
-    );
+    const flags = (service as any).computeAlertFlags(reading, VITAL_SIGN_DEFAULTS);
     expect(flags["systolic_bp"]).toBe(true);
   });
 
   it("flags systolicBp when below min threshold", () => {
     const reading = { systolicBp: 80 };
-    const flags = (service as any).computeAlertFlags(
-      reading,
-      VITAL_SIGN_DEFAULTS,
-    );
+    const flags = (service as any).computeAlertFlags(reading, VITAL_SIGN_DEFAULTS);
     expect(flags["systolic_bp"]).toBe(true);
   });
 
   it("flags o2Saturation when below min threshold", () => {
     const reading = { o2Saturation: 88 };
-    const flags = (service as any).computeAlertFlags(
-      reading,
-      VITAL_SIGN_DEFAULTS,
-    );
+    const flags = (service as any).computeAlertFlags(reading, VITAL_SIGN_DEFAULTS);
     expect(flags["o2_saturation"]).toBe(true);
   });
 
   it("flags painNrs when above max threshold", () => {
     const reading = { painNrs: 7 };
-    const flags = (service as any).computeAlertFlags(
-      reading,
-      VITAL_SIGN_DEFAULTS,
-    );
+    const flags = (service as any).computeAlertFlags(reading, VITAL_SIGN_DEFAULTS);
     expect(flags["pain_nrs"]).toBe(true);
   });
 
   it("does not flag null/undefined metrics", () => {
     const reading = { systolicBp: null, pulse: undefined };
-    const flags = (service as any).computeAlertFlags(
-      reading,
-      VITAL_SIGN_DEFAULTS,
-    );
+    const flags = (service as any).computeAlertFlags(reading, VITAL_SIGN_DEFAULTS);
     expect(flags["systolic_bp"]).toBe(false);
     expect(flags["pulse"]).toBe(false);
   });
@@ -78,10 +60,7 @@ describe("VitalSignsService.computeAlertFlags", () => {
     expect(flags["systolic_bp"]).toBe(true);
 
     const readingOk = { systolicBp: 145 };
-    const flagsOk = (service as any).computeAlertFlags(
-      readingOk,
-      customThresholds,
-    );
+    const flagsOk = (service as any).computeAlertFlags(readingOk, customThresholds);
     expect(flagsOk["systolic_bp"]).toBe(false);
   });
 });

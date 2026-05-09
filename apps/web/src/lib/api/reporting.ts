@@ -206,7 +206,7 @@ export class ReportingClient {
   async getRevenueForecast(period: string): Promise<{ data: RevenueForecast }> {
     try {
       return await apiClient.get<{ data: RevenueForecast }>(
-        `/v1/reports/revenue-forecast?period=${encodeURIComponent(period)}`,
+        `/v1/reports/revenue-forecast?period=${encodeURIComponent(period)}`
       );
     } catch {
       return { data: { ...MOCK_FORECAST, period } };

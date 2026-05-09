@@ -94,10 +94,7 @@ describe("parseFhirEvoBundle", () => {
       meta: {
         profile: ["https://fhir.kbv.de/StructureDefinition/KBV_PR_MIO_HKP|1.0"],
       },
-      entry: [
-        makeCompositionEntry("2026-01-15"),
-        makePatientEntry("B987654321"),
-      ],
+      entry: [makeCompositionEntry("2026-01-15"), makePatientEntry("B987654321")],
     });
     const result = parseFhirEvoBundle(bundle);
     expect(result!.verordnungstyp).toBe("hkp");
@@ -107,14 +104,9 @@ describe("parseFhirEvoBundle", () => {
   it("parses Heilmittel bundle via KBV_PR_MIO_Heilmittel profile", () => {
     const bundle = makeBundle({
       meta: {
-        profile: [
-          "https://fhir.kbv.de/StructureDefinition/KBV_PR_MIO_Heilmittel|1.0",
-        ],
+        profile: ["https://fhir.kbv.de/StructureDefinition/KBV_PR_MIO_Heilmittel|1.0"],
       },
-      entry: [
-        makeCompositionEntry("2026-02-10"),
-        makePatientEntry("C111111111"),
-      ],
+      entry: [makeCompositionEntry("2026-02-10"), makePatientEntry("C111111111")],
     });
     expect(parseFhirEvoBundle(bundle)!.verordnungstyp).toBe("heilmittel");
   });
@@ -122,14 +114,9 @@ describe("parseFhirEvoBundle", () => {
   it("parses Verbandsmittel bundle via KBV_PR_MIO_Verbandsmittel profile", () => {
     const bundle = makeBundle({
       meta: {
-        profile: [
-          "https://fhir.kbv.de/StructureDefinition/KBV_PR_MIO_Verbandsmittel|1.0",
-        ],
+        profile: ["https://fhir.kbv.de/StructureDefinition/KBV_PR_MIO_Verbandsmittel|1.0"],
       },
-      entry: [
-        makeCompositionEntry("2026-04-20"),
-        makePatientEntry("D222222222"),
-      ],
+      entry: [makeCompositionEntry("2026-04-20"), makePatientEntry("D222222222")],
     });
     expect(parseFhirEvoBundle(bundle)!.verordnungstyp).toBe("verbandsmittel");
   });
@@ -137,14 +124,9 @@ describe("parseFhirEvoBundle", () => {
   it("refines generic ERP bundle type via Composition.category", () => {
     const bundle = makeBundle({
       meta: {
-        profile: [
-          "https://fhir.kbv.de/StructureDefinition/KBV_PR_ERP_Bundle|1.0",
-        ],
+        profile: ["https://fhir.kbv.de/StructureDefinition/KBV_PR_ERP_Bundle|1.0"],
       },
-      entry: [
-        makeCompositionEntry("2026-05-01", "heilmittel"),
-        makePatientEntry("E333333333"),
-      ],
+      entry: [makeCompositionEntry("2026-05-01", "heilmittel"), makePatientEntry("E333333333")],
     });
     expect(parseFhirEvoBundle(bundle)!.verordnungstyp).toBe("heilmittel");
   });
@@ -152,14 +134,9 @@ describe("parseFhirEvoBundle", () => {
   it("defaults to hilfsmittel for generic ERP bundle with unknown category", () => {
     const bundle = makeBundle({
       meta: {
-        profile: [
-          "https://fhir.kbv.de/StructureDefinition/KBV_PR_ERP_Bundle|1.0",
-        ],
+        profile: ["https://fhir.kbv.de/StructureDefinition/KBV_PR_ERP_Bundle|1.0"],
       },
-      entry: [
-        makeCompositionEntry("2026-05-01"),
-        makePatientEntry("F444444444"),
-      ],
+      entry: [makeCompositionEntry("2026-05-01"), makePatientEntry("F444444444")],
     });
     expect(parseFhirEvoBundle(bundle)!.verordnungstyp).toBe("hilfsmittel");
   });
@@ -263,9 +240,7 @@ describe("parseFhirEvoBundle", () => {
         {
           resource: {
             resourceType: "Practitioner",
-            identifier: [
-              { type: { coding: [{ code: "LANR" }] }, value: "111111111" },
-            ],
+            identifier: [{ type: { coding: [{ code: "LANR" }] }, value: "111111111" }],
             name: [{ given: ["Hans", "Georg"], family: "Schmidt" }],
           },
         },
@@ -323,10 +298,7 @@ describe("parseFhirAttachment", () => {
   };
 
   it("parses raw JSON string with application/fhir+json mime type", () => {
-    const result = parseFhirAttachment(
-      JSON.stringify(sampleBundle),
-      "application/fhir+json",
-    );
+    const result = parseFhirAttachment(JSON.stringify(sampleBundle), "application/fhir+json");
     expect(result).not.toBeNull();
     expect(result!.versichertenNummer).toBe("A123456789");
   });
@@ -339,9 +311,7 @@ describe("parseFhirAttachment", () => {
   });
 
   it("returns null for malformed JSON", () => {
-    expect(
-      parseFhirAttachment("not-json-at-all", "application/json"),
-    ).toBeNull();
+    expect(parseFhirAttachment("not-json-at-all", "application/json")).toBeNull();
   });
 
   it("returns null for valid JSON that is not a Bundle", () => {

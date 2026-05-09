@@ -41,10 +41,7 @@ export default function KlientenPage() {
 
   const filtered = klienten.filter((k: Klient) => {
     const q = search.toLowerCase();
-    return (
-      k.vorname.toLowerCase().includes(q) ||
-      k.nachname.toLowerCase().includes(q)
-    );
+    return k.vorname.toLowerCase().includes(q) || k.nachname.toLowerCase().includes(q);
   });
 
   return (
@@ -100,9 +97,7 @@ export default function KlientenPage() {
 function KlientCard({ klient }: { klient: Klient }) {
   const initials = `${klient.vorname[0]}${klient.nachname[0]}`.toUpperCase();
   const age = klient.geburtsdatum
-    ? Math.floor(
-        (Date.now() - new Date(klient.geburtsdatum).getTime()) / 31_557_600_000,
-      )
+    ? Math.floor((Date.now() - new Date(klient.geburtsdatum).getTime()) / 31_557_600_000)
     : null;
 
   return (
@@ -135,9 +130,7 @@ function EmptyState({ search }: { search: string }) {
         <PersonIcon className="w-7 h-7 text-gray-400" />
       </div>
       {search ? (
-        <p className="text-gray-500 text-sm">
-          Kein Klient gefunden für „{search}"
-        </p>
+        <p className="text-gray-500 text-sm">Kein Klient gefunden für „{search}"</p>
       ) : (
         <>
           <p className="text-gray-500 text-sm">Noch keine Klienten angelegt</p>

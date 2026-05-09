@@ -11,9 +11,7 @@ interface Props {
 
 export default function Step1Standort({ data, onNext, onBack }: Props) {
   const uid = useId();
-  const [modus, setModus] = useState<"plz" | "radius">(
-    data.einzugsgebietModus ?? "plz",
-  );
+  const [modus, setModus] = useState<"plz" | "radius">(data.einzugsgebietModus ?? "plz");
   const [plzList, setPlzList] = useState<string[]>(data.einzugsgebietPlz ?? []);
   const [plzInput, setPlzInput] = useState("");
   const [radius, setRadius] = useState(data.einzugsgebietRadius ?? 10);
@@ -62,12 +60,8 @@ export default function Step1Standort({ data, onNext, onBack }: Props) {
   return (
     <div className="space-y-5">
       <div>
-        <h2 className="text-lg font-semibold text-slate-800 mb-1">
-          Standort &amp; Einzugsgebiet
-        </h2>
-        <p className="text-sm text-slate-500">
-          Definieren Sie, in welchem Gebiet Sie tätig sind.
-        </p>
+        <h2 className="text-lg font-semibold text-slate-800 mb-1">Standort &amp; Einzugsgebiet</h2>
+        <p className="text-sm text-slate-500">Definieren Sie, in welchem Gebiet Sie tätig sind.</p>
       </div>
 
       {/* Mode toggle */}
@@ -132,24 +126,15 @@ export default function Step1Standort({ data, onNext, onBack }: Props) {
               </button>
             </div>
             {plzError && (
-              <p
-                id={`${uid}-plz-err`}
-                role="alert"
-                className="mt-1 text-xs text-red-600"
-              >
+              <p id={`${uid}-plz-err`} role="alert" className="mt-1 text-xs text-red-600">
                 {plzError}
               </p>
             )}
-            <p className="mt-1 text-xs text-slate-400">
-              Enter oder Komma zum Hinzufügen
-            </p>
+            <p className="mt-1 text-xs text-slate-400">Enter oder Komma zum Hinzufügen</p>
           </div>
 
           {plzList.length > 0 && (
-            <div
-              className="flex flex-wrap gap-2"
-              aria-label="Hinzugefügte PLZ-Codes"
-            >
+            <div className="flex flex-wrap gap-2" aria-label="Hinzugefügte PLZ-Codes">
               {plzList.map((code: string) => (
                 <span
                   key={code}
@@ -174,15 +159,10 @@ export default function Step1Standort({ data, onNext, onBack }: Props) {
       {modus === "radius" && (
         <div className="space-y-3">
           <div className="flex items-center justify-between">
-            <label
-              htmlFor={`${uid}-radius`}
-              className="text-sm font-medium text-slate-700"
-            >
+            <label htmlFor={`${uid}-radius`} className="text-sm font-medium text-slate-700">
               Radius
             </label>
-            <span className="text-sm font-semibold text-blue-600">
-              {radius} km
-            </span>
+            <span className="text-sm font-semibold text-blue-600">{radius} km</span>
           </div>
           <input
             id={`${uid}-radius`}

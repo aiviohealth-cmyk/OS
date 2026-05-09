@@ -2,9 +2,7 @@ import { scryptSync, randomBytes, timingSafeEqual } from "node:crypto";
 import { users, refreshTokens, tenants } from "@aivio/db";
 import { eq, and } from "@aivio/db";
 
-type LoginInput =
-  | { email: string; password: string }
-  | { compositeId: string; password: string };
+type LoginInput = { email: string; password: string } | { compositeId: string; password: string };
 
 export class AuthService {
   constructor(private db: any) {}
@@ -100,12 +98,7 @@ export class AuthService {
       const [user] = await this.db
         .select()
         .from(users)
-        .where(
-          and(
-            eq(users.tenantId, tenant.id),
-            eq(users.employeeNumber, employeeNumber),
-          ),
-        )
+        .where(and(eq(users.tenantId, tenant.id), eq(users.employeeNumber, employeeNumber)))
         .limit(1);
 
       foundUser = user;
@@ -158,9 +151,7 @@ export class AuthService {
     }
 
     if (new Date() > tokenRecord.expiresAt) {
-      await this.db
-        .delete(refreshTokens)
-        .where(eq(refreshTokens.id, tokenRecord.id));
+      await this.db.delete(refreshTokens).where(eq(refreshTokens.id, tokenRecord.id));
       throw new Error("Refresh token expired");
     }
 
@@ -190,9 +181,7 @@ export class AuthService {
   }
 
   async logout(refreshTokenValue: string) {
-    await this.db
-      .delete(refreshTokens)
-      .where(eq(refreshTokens.token, refreshTokenValue));
+    await this.db.delete(refreshTokens).where(eq(refreshTokens.token, refreshTokenValue));
   }
 
   async acceptInvite(email: string, inviteToken: string, newPassword: string) {
@@ -225,7 +214,7 @@ export class AuthService {
     email: string,
     role: string,
     firstName: string,
-    lastName: string,
+    lastName: string
   ) {
     const [existing] = await this.db
       .select({ id: users.id })
@@ -279,9 +268,6 @@ export class AuthService {
     const salt = parts[0]!;
     const storedHash = parts[1]!;
     const computed = scryptSync(password, salt, 32).toString("hex");
-    return timingSafeEqual(
-      Buffer.from(computed, "hex"),
-      Buffer.from(storedHash, "hex"),
-    );
+    return timingSafeEqual(Buffer.from(computed, "hex"), Buffer.from(storedHash, "hex"));
   }
 }

@@ -156,11 +156,9 @@ export async function registerAuthRoutes(fastify: any) {
         ) {
           return reply.code(409).send({ error: error.message });
         }
-        return reply
-          .code(400)
-          .send({ error: error.message || "Signup failed" });
+        return reply.code(400).send({ error: error.message || "Signup failed" });
       }
-    },
+    }
   );
 
   // POST /api/v1/auth/login
@@ -168,8 +166,7 @@ export async function registerAuthRoutes(fastify: any) {
     "/api/v1/auth/login",
     {
       schema: {
-        description:
-          "Login with email or composite-ID (tenantNumber:employeeNumber)",
+        description: "Login with email or composite-ID (tenantNumber:employeeNumber)",
         tags: ["Auth"],
         body: {
           type: "object",
@@ -217,7 +214,7 @@ export async function registerAuthRoutes(fastify: any) {
             tenantId: user.tenantId,
             role: user.role,
           },
-          { expiresIn: "15m" },
+          { expiresIn: "15m" }
         );
 
         return reply.code(200).send({
@@ -231,7 +228,7 @@ export async function registerAuthRoutes(fastify: any) {
           error: error.message || "Authentication failed",
         });
       }
-    },
+    }
   );
 
   // POST /api/v1/auth/refresh
@@ -274,8 +271,7 @@ export async function registerAuthRoutes(fastify: any) {
       try {
         const { refreshToken } = RefreshSchema.parse(request.body);
 
-        const { user, refreshToken: newRefreshToken } =
-          await authService.refresh(refreshToken);
+        const { user, refreshToken: newRefreshToken } = await authService.refresh(refreshToken);
 
         const accessToken = fastify.jwt.sign(
           {
@@ -284,7 +280,7 @@ export async function registerAuthRoutes(fastify: any) {
             tenantId: user.tenantId,
             role: user.role,
           },
-          { expiresIn: "15m" },
+          { expiresIn: "15m" }
         );
 
         return reply.code(200).send({
@@ -297,7 +293,7 @@ export async function registerAuthRoutes(fastify: any) {
           error: error.message || "Refresh failed",
         });
       }
-    },
+    }
   );
 
   // POST /api/v1/auth/invite — invite a staff member (creates inactive user account)
@@ -316,13 +312,7 @@ export async function registerAuthRoutes(fastify: any) {
             email: { type: "string", format: "email" },
             role: {
               type: "string",
-              enum: [
-                "admin",
-                "coordinator",
-                "caregiver",
-                "billing",
-                "readonly",
-              ],
+              enum: ["admin", "coordinator", "caregiver", "billing", "readonly"],
             },
             firstName: { type: "string", minLength: 1, maxLength: 100 },
             lastName: { type: "string", minLength: 1, maxLength: 100 },
@@ -348,24 +338,13 @@ export async function registerAuthRoutes(fastify: any) {
         const tenantId = (request.user as any).tenantId;
         const callerRole = (request.user as any).role;
         if (callerRole !== "admin" && callerRole !== "coordinator") {
-          return reply
-            .code(403)
-            .send({
-              error:
-                "Nur Admins und Koordinatoren können Mitarbeitende einladen",
-            });
+          return reply.code(403).send({
+            error: "Nur Admins und Koordinatoren können Mitarbeitende einladen",
+          });
         }
 
-        const { email, role, firstName, lastName } = InviteStaffSchema.parse(
-          request.body,
-        );
-        const result = await authService.inviteStaff(
-          tenantId,
-          email,
-          role,
-          firstName,
-          lastName,
-        );
+        const { email, role, firstName, lastName } = InviteStaffSchema.parse(request.body);
+        const result = await authService.inviteStaff(tenantId, email, role, firstName, lastName);
 
         let emailSent = false;
         const sendgridApiKey = process.env["SENDGRID_API_KEY"];
@@ -382,9 +361,7 @@ export async function registerAuthRoutes(fastify: any) {
               body: JSON.stringify({
                 personalizations: [
                   {
-                    to: [
-                      { email: result.email, name: `${firstName} ${lastName}` },
-                    ],
+                    to: [{ email: result.email, name: `${firstName} ${lastName}` }],
                   },
                 ],
                 from: { email: "noreply@aivio.health", name: "Aivio Health" },
@@ -400,16 +377,10 @@ export async function registerAuthRoutes(fastify: any) {
             if (sgRes.ok) {
               emailSent = true;
             } else {
-              fastify.log.error(
-                { status: sgRes.status },
-                "SendGrid: invite email failed",
-              );
+              fastify.log.error({ status: sgRes.status }, "SendGrid: invite email failed");
             }
           } catch (emailErr: any) {
-            fastify.log.error(
-              { err: emailErr },
-              "SendGrid: invite email error",
-            );
+            fastify.log.error({ err: emailErr }, "SendGrid: invite email error");
           }
         }
 
@@ -427,14 +398,10 @@ export async function registerAuthRoutes(fastify: any) {
         }
         return reply.code(201).send(payload);
       } catch (error: any) {
-        const statusCode = error.message?.includes("already exists")
-          ? 409
-          : 400;
-        return reply
-          .code(statusCode)
-          .send({ error: error.message || "Einladung fehlgeschlagen" });
+        const statusCode = error.message?.includes("already exists") ? 409 : 400;
+        return reply.code(statusCode).send({ error: error.message || "Einladung fehlgeschlagen" });
       }
-    },
+    }
   );
 
   // POST /api/v1/auth/invite/accept — set password and activate an invited user
@@ -442,8 +409,7 @@ export async function registerAuthRoutes(fastify: any) {
     "/api/v1/auth/invite/accept",
     {
       schema: {
-        description:
-          "Accept an invite: verify token, set new password, activate user",
+        description: "Accept an invite: verify token, set new password, activate user",
         tags: ["Auth"],
         body: {
           type: "object",
@@ -468,14 +434,8 @@ export async function registerAuthRoutes(fastify: any) {
     },
     async (request: FastifyRequest, reply: FastifyReply) => {
       try {
-        const { email, token, newPassword } = AcceptInviteSchema.parse(
-          request.body,
-        );
-        const result = await authService.acceptInvite(
-          email,
-          token,
-          newPassword,
-        );
+        const { email, token, newPassword } = AcceptInviteSchema.parse(request.body);
+        const result = await authService.acceptInvite(email, token, newPassword);
         return reply.code(200).send(result);
       } catch (error: any) {
         const statusCode =
@@ -483,11 +443,9 @@ export async function registerAuthRoutes(fastify: any) {
           error.message === "Invalid invite or already accepted"
             ? 400
             : 400;
-        return reply
-          .code(statusCode)
-          .send({ error: error.message || "Invite acceptance failed" });
+        return reply.code(statusCode).send({ error: error.message || "Invite acceptance failed" });
       }
-    },
+    }
   );
 
   // POST /api/v1/auth/logout
@@ -524,6 +482,6 @@ export async function registerAuthRoutes(fastify: any) {
           error: error.message || "Logout failed",
         });
       }
-    },
+    }
   );
 }

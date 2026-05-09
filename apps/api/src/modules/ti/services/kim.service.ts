@@ -1,11 +1,4 @@
-import {
-  type createTenantDb,
-  tiKimNachrichten,
-  tiEinrichtungen,
-  eq,
-  and,
-  desc,
-} from "@aivio/db";
+import { type createTenantDb, tiKimNachrichten, tiEinrichtungen, eq, and, desc } from "@aivio/db";
 import type { TenantId } from "@aivio/db";
 import type { TiGatewayAdapter } from "../gateway/ti-gateway.interface.js";
 import type { KimSend } from "../schemas/index.js";
@@ -22,9 +15,7 @@ export class KimService {
       where: eq(tiEinrichtungen.tenantId, tenantId),
     });
     if (!einrichtung?.kimAdresse) {
-      throw new Error(
-        "KIM_ADRESSE_FEHLT: Einrichtung hat keine KIM-Adresse konfiguriert.",
-      );
+      throw new Error("KIM_ADRESSE_FEHLT: Einrichtung hat keine KIM-Adresse konfiguriert.");
     }
 
     // Create outbound record first so we always have a trace even on gateway failure
@@ -78,9 +69,7 @@ export class KimService {
         .update(tiKimNachrichten)
         .set({
           status: "failed",
-          gatewayFehlerCode: isNotConfigured
-            ? "TI_GATEWAY_NOT_CONFIGURED"
-            : "GATEWAY_ERROR",
+          gatewayFehlerCode: isNotConfigured ? "TI_GATEWAY_NOT_CONFIGURED" : "GATEWAY_ERROR",
           gatewayFehlerText: err instanceof Error ? err.message : String(err),
           sendeVersucheAnzahl: 1,
           updatedAt: new Date(),
@@ -92,10 +81,7 @@ export class KimService {
 
   async getInbox(db: TenantDb, tenantId: TenantId) {
     return db.query.tiKimNachrichten.findMany({
-      where: and(
-        eq(tiKimNachrichten.tenantId, tenantId),
-        eq(tiKimNachrichten.richtung, "inbound"),
-      ),
+      where: and(eq(tiKimNachrichten.tenantId, tenantId), eq(tiKimNachrichten.richtung, "inbound")),
       orderBy: [desc(tiKimNachrichten.empfangenAm)],
     });
   }
@@ -105,9 +91,7 @@ export class KimService {
       where: eq(tiEinrichtungen.tenantId, tenantId),
     });
     if (!einrichtung?.kimAdresse) {
-      throw new Error(
-        "KIM_ADRESSE_FEHLT: Einrichtung hat keine KIM-Adresse konfiguriert.",
-      );
+      throw new Error("KIM_ADRESSE_FEHLT: Einrichtung hat keine KIM-Adresse konfiguriert.");
     }
 
     const messages = await this.gateway.kimFetchInbox(einrichtung.kimAdresse);
@@ -117,7 +101,7 @@ export class KimService {
         const existing = await db.query.tiKimNachrichten.findFirst({
           where: and(
             eq(tiKimNachrichten.tenantId, tenantId),
-            eq(tiKimNachrichten.gatewayMessageId, msg.gatewayMessageId),
+            eq(tiKimNachrichten.gatewayMessageId, msg.gatewayMessageId)
           ),
         });
         if (existing) return existing;
@@ -140,7 +124,7 @@ export class KimService {
           } as any)
           .returning();
         return created!;
-      }),
+      })
     );
 
     return stored;

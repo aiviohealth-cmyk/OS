@@ -1,9 +1,4 @@
-import {
-  type TenantId,
-  createTenantDb,
-  contracts,
-  annexAuditLog,
-} from "@aivio/db";
+import { type TenantId, createTenantDb, contracts, annexAuditLog } from "@aivio/db";
 import { eq, and, desc } from "@aivio/db";
 
 export type AnnexType = "A" | "B" | "C" | "D";
@@ -25,15 +20,12 @@ export class AnnexService {
   async signAnnex(
     contractId: string,
     annex: AnnexType,
-    opts: { deviceId?: string; ipAddress?: string; actorUserId?: string },
+    opts: { deviceId?: string; ipAddress?: string; actorUserId?: string }
   ) {
     const db = await createTenantDb(this.tenantId);
 
     const contract = await db.query.contracts.findFirst({
-      where: and(
-        eq(contracts.id, contractId),
-        eq(contracts.tenantId, this.tenantId),
-      ),
+      where: and(eq(contracts.id, contractId), eq(contracts.tenantId, this.tenantId)),
     });
     if (!contract) throw new Error("Contract not found");
 
@@ -44,12 +36,7 @@ export class AnnexService {
     const [updated] = await db
       .update(contracts)
       .set({ [colKey]: now, updatedAt: now } as any)
-      .where(
-        and(
-          eq(contracts.id, contractId),
-          eq(contracts.tenantId, this.tenantId),
-        ),
-      )
+      .where(and(eq(contracts.id, contractId), eq(contracts.tenantId, this.tenantId)))
       .returning();
 
     await db.insert(annexAuditLog).values({
@@ -69,15 +56,12 @@ export class AnnexService {
   async revokeAnnex(
     contractId: string,
     annex: AnnexType,
-    opts: { ipAddress?: string; actorUserId?: string },
+    opts: { ipAddress?: string; actorUserId?: string }
   ) {
     const db = await createTenantDb(this.tenantId);
 
     const contract = await db.query.contracts.findFirst({
-      where: and(
-        eq(contracts.id, contractId),
-        eq(contracts.tenantId, this.tenantId),
-      ),
+      where: and(eq(contracts.id, contractId), eq(contracts.tenantId, this.tenantId)),
     });
     if (!contract) throw new Error("Contract not found");
 
@@ -87,12 +71,7 @@ export class AnnexService {
     const [updated] = await db
       .update(contracts)
       .set({ [colKey]: null, updatedAt: now } as any)
-      .where(
-        and(
-          eq(contracts.id, contractId),
-          eq(contracts.tenantId, this.tenantId),
-        ),
-      )
+      .where(and(eq(contracts.id, contractId), eq(contracts.tenantId, this.tenantId)))
       .returning();
 
     await db.insert(annexAuditLog).values({
@@ -116,7 +95,7 @@ export class AnnexService {
       where: and(
         eq(contracts.tenantId, this.tenantId),
         eq(contracts.patientId, patientId),
-        eq(contracts.status, "active"),
+        eq(contracts.status, "active")
       ),
       orderBy: [desc(contracts.startDate)],
     });
@@ -144,9 +123,7 @@ export class AnnexService {
    * Voice features require Annex A (Datenverarbeitung) AND Annex C (Sprachaufnahmen).
    * Either missing → blocked.
    */
-  async canStartVoice(
-    patientId: string,
-  ): Promise<{ allowed: boolean; reason: string }> {
+  async canStartVoice(patientId: string): Promise<{ allowed: boolean; reason: string }> {
     const status = await this.getConsentStatus(patientId);
 
     if (!status.contractId) {
@@ -167,9 +144,7 @@ export class AnnexService {
   /**
    * Photo upload requires Annex B (Bildaufnahmen).
    */
-  async canUploadPhoto(
-    patientId: string,
-  ): Promise<{ allowed: boolean; reason: string }> {
+  async canUploadPhoto(patientId: string): Promise<{ allowed: boolean; reason: string }> {
     const status = await this.getConsentStatus(patientId);
 
     if (!status.contractId) {
@@ -187,7 +162,7 @@ export class AnnexService {
     return db.query.annexAuditLog.findMany({
       where: and(
         eq(annexAuditLog.contractId, contractId),
-        eq(annexAuditLog.tenantId, this.tenantId),
+        eq(annexAuditLog.tenantId, this.tenantId)
       ),
       orderBy: [desc(annexAuditLog.createdAt)],
     });

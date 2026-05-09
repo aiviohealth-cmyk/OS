@@ -14,25 +14,17 @@ export const leistungsnachweisItems = pgTable("leistungsnachweis_items", {
     .references(() => leistungsnachweise.id, { onDelete: "cascade" }),
   pflegevertragLeistungId: text("pflegevertrag_leistung_id").references(
     () => pflegevertragLeistungen.id,
-    { onDelete: "set null" },
+    { onDelete: "set null" }
   ),
-  leistungskomplexId: text("leistungskomplex_id").references(
-    () => leistungskomplexe.id,
-    {
-      onDelete: "restrict",
-    },
-  ),
+  leistungskomplexId: text("leistungskomplex_id").references(() => leistungskomplexe.id, {
+    onDelete: "restrict",
+  }),
   description: text("description").notNull(),
   quantity: integer("quantity").notNull().default(1),
   performedAt: timestamp("performed_at", { withTimezone: true }).notNull(),
-  createdAt: timestamp("created_at", { withTimezone: true })
-    .notNull()
-    .defaultNow(),
-  updatedAt: timestamp("updated_at", { withTimezone: true })
-    .notNull()
-    .defaultNow(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
 export type LeistungsnachweisItem = typeof leistungsnachweisItems.$inferSelect;
-export type NewLeistungsnachweisItem =
-  typeof leistungsnachweisItems.$inferInsert;
+export type NewLeistungsnachweisItem = typeof leistungsnachweisItems.$inferInsert;

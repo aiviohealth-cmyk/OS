@@ -28,11 +28,7 @@ function generateInvoiceNumber(period: YearMonth, sequence: number): string {
 }
 
 export const groupInvoiceService = {
-  async generate(
-    groupId: string,
-    period: YearMonth,
-    tenantIds?: string[],
-  ): Promise<GroupInvoice> {
+  async generate(groupId: string, period: YearMonth, tenantIds?: string[]): Promise<GroupInvoice> {
     const [group] = await db
       .select()
       .from(tenantGroups)
@@ -56,14 +52,12 @@ export const groupInvoiceService = {
 
     const targetTenants = tenantIds
       ? allGroupTenants.filter(
-          (t) => tenantIds.includes(t.id) && t.billingInvoiceTarget === "group",
+          (t) => tenantIds.includes(t.id) && t.billingInvoiceTarget === "group"
         )
       : allGroupTenants.filter((t) => t.billingInvoiceTarget === "group");
 
     if (targetTenants.length === 0) {
-      throw new Error(
-        "No tenants with billing_invoice_target=group found in this group",
-      );
+      throw new Error("No tenants with billing_invoice_target=group found in this group");
     }
 
     const targetTenantIds = targetTenants.map((t) => t.id);
@@ -81,8 +75,8 @@ export const groupInvoiceService = {
           inArray(billingClaims.tenantId, targetTenantIds),
           gte(invoices.invoiceDate, startDate),
           lte(invoices.invoiceDate, endDate),
-          eq(invoices.invoiceTarget, "single"),
-        ),
+          eq(invoices.invoiceTarget, "single")
+        )
       )
       .groupBy(billingClaims.tenantId);
 
@@ -106,10 +100,7 @@ export const groupInvoiceService = {
     const existingCount = Number((countRows as any[])[0]?.seq ?? 0);
     const invoiceNumber = generateInvoiceNumber(period, existingCount + 1);
     const invoiceDate = endDate;
-    const billedToAddress = group.holdingAddress as Record<
-      string,
-      unknown
-    > | null;
+    const billedToAddress = group.holdingAddress as Record<string, unknown> | null;
 
     const [inv] = await db
       .insert(invoices)
@@ -142,10 +133,7 @@ export const groupInvoiceService = {
   },
 
   async list(groupId: string, period?: string) {
-    const conditions = [
-      eq(invoices.groupId, groupId),
-      eq(invoices.invoiceTarget, "group"),
-    ];
+    const conditions = [eq(invoices.groupId, groupId), eq(invoices.invoiceTarget, "group")];
 
     if (period) {
       const [year, month] = period.split("-").map(Number);

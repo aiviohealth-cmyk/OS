@@ -59,12 +59,7 @@ describe("createTourSchema", () => {
   });
 
   it("accepts all valid status values", () => {
-    for (const status of [
-      "draft",
-      "scheduled",
-      "in_progress",
-      "completed",
-    ] as const) {
+    for (const status of ["draft", "scheduled", "in_progress", "completed"] as const) {
       const result = createTourSchema.safeParse({
         staffId: "s1",
         date: "2026-05-01",
@@ -139,8 +134,9 @@ describe("checkEventSchema", () => {
 
 describe("SSE broker", async () => {
   // Dynamically import to get a fresh module state per test suite
-  const { addSubscriber, removeSubscriber, broadcast, sendHeartbeat } =
-    await import("../services/sse-broker.js");
+  const { addSubscriber, removeSubscriber, broadcast, sendHeartbeat } = await import(
+    "../services/sse-broker.js"
+  );
 
   const makeReply = () => {
     const written: string[] = [];
@@ -210,8 +206,6 @@ describe("SSE broker", async () => {
     } as unknown as import("fastify").FastifyReply;
 
     addSubscriber(tenantId, badReply);
-    expect(() =>
-      broadcast(tenantId, { type: "visit:checkin", data: {} }),
-    ).not.toThrow();
+    expect(() => broadcast(tenantId, { type: "visit:checkin", data: {} })).not.toThrow();
   });
 });

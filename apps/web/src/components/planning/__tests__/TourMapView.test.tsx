@@ -94,28 +94,18 @@ describe("TourMapView", () => {
     // Sidebar <li> items contain numbered badges
     const listItems = screen.getAllByRole("listitem");
     expect(listItems.some((li) => li.textContent?.includes("1"))).toBe(true);
-    expect(listItems.some((li) => li.textContent?.includes("Patient 1"))).toBe(
-      true,
-    );
+    expect(listItems.some((li) => li.textContent?.includes("Patient 1"))).toBe(true);
   });
 
   it("calls onClose when close button clicked", () => {
-    render(
-      <TourMapView
-        planningTour={makeTour()}
-        onReorder={onReorder}
-        onClose={onClose}
-      />,
-    );
+    render(<TourMapView planningTour={makeTour()} onReorder={onReorder} onClose={onClose} />);
     fireEvent.click(screen.getByLabelText("Karte schließen"));
     expect(onClose).toHaveBeenCalledOnce();
   });
 
   it("shows empty state when tour has no visits", () => {
     render(<TourMapView planningTour={makeTour(0)} onReorder={onReorder} />);
-    expect(
-      screen.getByText("Keine Einsätze in dieser Tour"),
-    ).toBeInTheDocument();
+    expect(screen.getByText("Keine Einsätze in dieser Tour")).toBeInTheDocument();
   });
 
   it("shows no-coords fallback when visits lack GPS", () => {
@@ -125,9 +115,7 @@ describe("TourMapView", () => {
       v.gpsLng = undefined;
     }
     render(<TourMapView planningTour={tour} onReorder={onReorder} />);
-    expect(
-      screen.getByText("Keine GPS-Koordinaten vorhanden"),
-    ).toBeInTheDocument();
+    expect(screen.getByText("Keine GPS-Koordinaten vorhanden")).toBeInTheDocument();
   });
 
   it("calls onReorder with new order after drag drop", async () => {
@@ -147,13 +135,7 @@ describe("TourMapView", () => {
   });
 
   it("applies bottom-sheet layout class", () => {
-    render(
-      <TourMapView
-        planningTour={makeTour()}
-        onReorder={onReorder}
-        layout="bottom-sheet"
-      />,
-    );
+    render(<TourMapView planningTour={makeTour()} onReorder={onReorder} layout="bottom-sheet" />);
     const container = screen.getByTestId("tour-map-view");
     expect(container.className).toContain("flex-col");
   });

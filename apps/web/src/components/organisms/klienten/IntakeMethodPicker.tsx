@@ -11,14 +11,7 @@ interface MethodCardProps {
   badge?: string;
 }
 
-function MethodCard({
-  icon,
-  title,
-  subtitle,
-  onClick,
-  disabled,
-  badge,
-}: MethodCardProps) {
+function MethodCard({ icon, title, subtitle, onClick, disabled, badge }: MethodCardProps) {
   return (
     <button
       type="button"
@@ -51,11 +44,7 @@ interface IntakeMethodPickerProps {
   nfcSupported: boolean;
 }
 
-export function IntakeMethodPicker({
-  onSelect,
-  onClose,
-  nfcSupported,
-}: IntakeMethodPickerProps) {
+export function IntakeMethodPicker({ onSelect, onClose, nfcSupported }: IntakeMethodPickerProps) {
   return (
     <dialog
       open
@@ -65,13 +54,8 @@ export function IntakeMethodPicker({
       aria-label="Klienten anlegen — Methode wählen"
     >
       <div className="bg-gray-50 rounded-t-3xl p-5 pb-8 max-h-[90vh] overflow-y-auto">
-        <div
-          className="w-10 h-1 bg-gray-300 rounded-full mx-auto mb-5"
-          aria-hidden="true"
-        />
-        <h2 className="text-lg font-bold text-gray-900 mb-1 text-center">
-          Neuer Klient
-        </h2>
+        <div className="w-10 h-1 bg-gray-300 rounded-full mx-auto mb-5" aria-hidden="true" />
+        <h2 className="text-lg font-bold text-gray-900 mb-1 text-center">Neuer Klient</h2>
         <p className="text-sm text-gray-500 mb-5 text-center">
           Wie möchten Sie die Daten erfassen?
         </p>

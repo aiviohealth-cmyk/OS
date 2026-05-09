@@ -54,7 +54,7 @@ export class StaffService {
       search?: string;
       status?: string;
       employmentType?: string;
-    },
+    }
   ) {
     const db = await createTenantDb(this.tenantId);
     const offset = (page - 1) * limit;
@@ -70,15 +70,13 @@ export class StaffService {
     }
 
     if (filters?.employmentType) {
-      whereConditions.push(
-        eq(staff.employmentType, filters.employmentType as any),
-      );
+      whereConditions.push(eq(staff.employmentType, filters.employmentType as any));
     }
 
     if (filters?.search) {
       const searchTerm = `%${filters.search}%`;
       whereConditions.push(
-        sql`(${staff.firstName} ILIKE ${searchTerm} OR ${staff.lastName} ILIKE ${searchTerm})`,
+        sql`(${staff.firstName} ILIKE ${searchTerm} OR ${staff.lastName} ILIKE ${searchTerm})`
       );
     }
 
@@ -116,20 +114,15 @@ export class StaffService {
     if (data.phone !== undefined) updateData.phone = data.phone;
     if (data.email !== undefined) updateData.email = data.email;
     if (data.street !== undefined) updateData.street = data.street;
-    if (data.houseNumber !== undefined)
-      updateData.houseNumber = data.houseNumber;
+    if (data.houseNumber !== undefined) updateData.houseNumber = data.houseNumber;
     if (data.postalCode !== undefined) updateData.postalCode = data.postalCode;
     if (data.city !== undefined) updateData.city = data.city;
-    if (data.qualifications !== undefined)
-      updateData.qualifications = data.qualifications;
-    if (data.employmentType !== undefined)
-      updateData.employmentType = data.employmentType;
-    if (data.weeklyHours !== undefined)
-      updateData.weeklyHours = data.weeklyHours;
+    if (data.qualifications !== undefined) updateData.qualifications = data.qualifications;
+    if (data.employmentType !== undefined) updateData.employmentType = data.employmentType;
+    if (data.weeklyHours !== undefined) updateData.weeklyHours = data.weeklyHours;
     if (data.startDate !== undefined) updateData.startDate = data.startDate;
     if (data.endDate !== undefined) updateData.endDate = data.endDate;
-    if (data.availability !== undefined)
-      updateData.availability = data.availability;
+    if (data.availability !== undefined) updateData.availability = data.availability;
 
     const result = await db
       .update(staff)
@@ -142,7 +135,7 @@ export class StaffService {
 
   async updateAvailability(
     id: string,
-    availability: Record<string, Array<{ start: string; end: string }>>,
+    availability: Record<string, Array<{ start: string; end: string }>>
   ) {
     const db = await createTenantDb(this.tenantId);
 

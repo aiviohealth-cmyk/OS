@@ -8,12 +8,9 @@ export const carePlanItems = pgTable("care_plan_items", {
   carePlanId: text("care_plan_id")
     .notNull()
     .references(() => carePlans.id, { onDelete: "cascade" }),
-  leistungskomplexId: text("leistungskomplex_id").references(
-    () => leistungskomplexe.id,
-    {
-      onDelete: "set null",
-    },
-  ),
+  leistungskomplexId: text("leistungskomplex_id").references(() => leistungskomplexe.id, {
+    onDelete: "set null",
+  }),
   description: text("description").notNull(),
   frequency: jsonb("frequency").$type<Record<string, unknown>>(),
   responsibleQualification: text("responsible_qualification"),

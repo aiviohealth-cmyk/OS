@@ -13,7 +13,7 @@ import { ruleEngine } from "./rule-engine.js";
 export class BillingClaimsService {
   async createClaim(
     tenantId: string,
-    data: Omit<NewBillingClaim, "tenantId">,
+    data: Omit<NewBillingClaim, "tenantId">
   ): Promise<BillingClaim> {
     const [claim] = await db
       .insert(billingClaims)
@@ -22,19 +22,11 @@ export class BillingClaimsService {
     return claim;
   }
 
-  async getClaim(
-    tenantId: string,
-    claimId: string,
-  ): Promise<BillingClaim | undefined> {
+  async getClaim(tenantId: string, claimId: string): Promise<BillingClaim | undefined> {
     const [claim] = await db
       .select()
       .from(billingClaims)
-      .where(
-        and(
-          eq(billingClaims.id, claimId),
-          eq(billingClaims.tenantId, tenantId),
-        ),
-      );
+      .where(and(eq(billingClaims.id, claimId), eq(billingClaims.tenantId, tenantId)));
     return claim;
   }
 
@@ -46,21 +38,16 @@ export class BillingClaimsService {
       patientId?: string;
       limit?: number;
       offset?: number;
-    },
+    }
   ): Promise<BillingClaim[]> {
-    let query = db
-      .select()
-      .from(billingClaims)
-      .where(eq(billingClaims.tenantId, tenantId));
+    let query = db.select().from(billingClaims).where(eq(billingClaims.tenantId, tenantId));
 
     if (filters?.status) {
       query = query.where(eq(billingClaims.status, filters.status as any));
     }
 
     if (filters?.billingPeriodId) {
-      query = query.where(
-        eq(billingClaims.billingPeriodId, filters.billingPeriodId),
-      );
+      query = query.where(eq(billingClaims.billingPeriodId, filters.billingPeriodId));
     }
 
     if (filters?.patientId) {
@@ -120,7 +107,7 @@ export class BillingClaimsService {
     tenantId: string,
     resultId: string,
     overrideReason: string,
-    resolvedByUserId: string,
+    resolvedByUserId: string
   ) {
     const [updated] = await db
       .update(plausibilityResults)
@@ -138,7 +125,7 @@ export class BillingClaimsService {
   async updateClaimStatus(
     tenantId: string,
     claimId: string,
-    status: string,
+    status: string
   ): Promise<BillingClaim> {
     const [updated] = await db
       .update(billingClaims)
@@ -146,12 +133,7 @@ export class BillingClaimsService {
         status: status as any,
         updatedAt: new Date(),
       })
-      .where(
-        and(
-          eq(billingClaims.id, claimId),
-          eq(billingClaims.tenantId, tenantId),
-        ),
-      )
+      .where(and(eq(billingClaims.id, claimId), eq(billingClaims.tenantId, tenantId)))
       .returning();
 
     if (!updated) {

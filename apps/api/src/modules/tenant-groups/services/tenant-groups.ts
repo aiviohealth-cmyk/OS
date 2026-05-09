@@ -21,10 +21,7 @@ export const tenantGroupsService = {
         roles: userGroupMemberships.roles,
       })
       .from(userGroupMemberships)
-      .innerJoin(
-        tenantGroups,
-        eq(userGroupMemberships.groupId, tenantGroups.id),
-      )
+      .innerJoin(tenantGroups, eq(userGroupMemberships.groupId, tenantGroups.id))
       .where(eq(userGroupMemberships.userId, userId));
 
     return memberships.map((m) => ({ ...m.group, roles: m.roles }));
@@ -90,10 +87,7 @@ export const tenantGroupsService = {
       .select()
       .from(userGroupMemberships)
       .where(
-        and(
-          eq(userGroupMemberships.userId, userId),
-          eq(userGroupMemberships.groupId, groupId),
-        ),
+        and(eq(userGroupMemberships.userId, userId), eq(userGroupMemberships.groupId, groupId))
       )
       .limit(1);
     return row ?? null;

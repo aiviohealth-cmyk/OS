@@ -1,12 +1,4 @@
-import {
-  pgTable,
-  text,
-  timestamp,
-  varchar,
-  pgEnum,
-  jsonb,
-  uuid,
-} from "drizzle-orm/pg-core";
+import { pgTable, text, timestamp, varchar, pgEnum, jsonb, uuid } from "drizzle-orm/pg-core";
 import { tenants } from "./tenants.js";
 import { patients } from "./patients.js";
 import { staff } from "./staff.js";
@@ -20,12 +12,7 @@ export const docTypeEnum = pgEnum("doc_type", [
   "CUSTOM",
 ]);
 
-export const docStatusEnum = pgEnum("doc_status", [
-  "DRAFT",
-  "FINAL",
-  "CORRECTED",
-  "ARCHIVED",
-]);
+export const docStatusEnum = pgEnum("doc_status", ["DRAFT", "FINAL", "CORRECTED", "ARCHIVED"]);
 
 // Dokumentationseinträge (Haupt-Dokumentationsdatensatz)
 export const docEntries = pgTable("doc_entries", {
@@ -51,12 +38,8 @@ export const docEntries = pgTable("doc_entries", {
   // Offline-Erkennung & Idempotenz
   clientId: varchar("client_id", { length: 36 }).unique(),
   deletedAt: timestamp("deleted_at", { withTimezone: true }),
-  createdAt: timestamp("created_at", { withTimezone: true })
-    .notNull()
-    .defaultNow(),
-  updatedAt: timestamp("updated_at", { withTimezone: true })
-    .notNull()
-    .defaultNow(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
 export type DocEntry = typeof docEntries.$inferSelect;

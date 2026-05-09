@@ -21,10 +21,7 @@ export function Breadcrumb({ items }: BreadcrumbProps) {
               </span>
             )}
             {item.href ? (
-              <a
-                href={item.href}
-                className="hover:text-slate-700 transition-colors"
-              >
+              <a href={item.href} className="hover:text-slate-700 transition-colors">
                 {item.label}
               </a>
             ) : (

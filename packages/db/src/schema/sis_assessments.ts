@@ -29,9 +29,7 @@ export const sisAssessments = pgTable("sis_assessments", {
   validatedBy: text("validated_by").references(() => staff.id, {
     onDelete: "restrict",
   }),
-  createdAt: timestamp("created_at", { withTimezone: true })
-    .notNull()
-    .defaultNow(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
 export type SisAssessment = typeof sisAssessments.$inferSelect;

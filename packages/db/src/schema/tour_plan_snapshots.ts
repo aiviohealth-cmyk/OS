@@ -29,25 +29,17 @@ export const tourPlanSnapshots = pgTable(
     versionNumber: integer("version_number").notNull().default(1),
     status: tourPlanSnapshotStatusEnum("status").notNull().default("draft"),
     label: text("label").notNull(),
-    snapshotData: jsonb("snapshot_data")
-      .$type<Record<string, unknown>>()
-      .notNull(),
+    snapshotData: jsonb("snapshot_data").$type<Record<string, unknown>>().notNull(),
     autoAssigned: boolean("auto_assigned").notNull().default(false),
-    createdAt: timestamp("created_at", { withTimezone: true })
-      .notNull()
-      .defaultNow(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     publishedAt: timestamp("published_at", { withTimezone: true }),
     createdByStaffId: text("created_by_staff_id").references(() => staff.id, {
       onDelete: "set null",
     }),
   },
   (t) => [
-    unique("tour_plan_snapshots_tenant_date_version").on(
-      t.tenantId,
-      t.planDate,
-      t.versionNumber,
-    ),
-  ],
+    unique("tour_plan_snapshots_tenant_date_version").on(t.tenantId, t.planDate, t.versionNumber),
+  ]
 );
 
 export type TourPlanSnapshot = typeof tourPlanSnapshots.$inferSelect;

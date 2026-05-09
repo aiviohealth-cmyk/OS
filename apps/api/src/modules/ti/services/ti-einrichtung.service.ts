@@ -1,17 +1,6 @@
-import {
-  type createTenantDb,
-  tiEinrichtungen,
-  tiSmcbAntraege,
-  eq,
-  and,
-  desc,
-} from "@aivio/db";
+import { type createTenantDb, tiEinrichtungen, tiSmcbAntraege, eq, and, desc } from "@aivio/db";
 import type { TenantId } from "@aivio/db";
-import type {
-  SmcbAntragCreate,
-  SmcbAntragUpdate,
-  TiStatusUpdate,
-} from "../schemas/index.js";
+import type { SmcbAntragCreate, SmcbAntragUpdate, TiStatusUpdate } from "../schemas/index.js";
 
 export type TenantDb = Awaited<ReturnType<typeof createTenantDb>>;
 
@@ -33,14 +22,12 @@ export class TiEinrichtungService {
       patch.smcbAusstellerAnbieter = data.smcbAusstellerAnbieter;
     if (data.smcbAusgestelltAm !== undefined)
       patch.smcbAusgestelltAm = new Date(data.smcbAusgestelltAm);
-    if (data.smcbGueltigBis !== undefined)
-      patch.smcbGueltigBis = new Date(data.smcbGueltigBis);
+    if (data.smcbGueltigBis !== undefined) patch.smcbGueltigBis = new Date(data.smcbGueltigBis);
     if (data.kimAdresse !== undefined) {
       patch.kimAdresse = data.kimAdresse;
       patch.kimAdresseAktiviertAm = new Date();
     }
-    if (data.onboardingStatus !== undefined)
-      patch.onboardingStatus = data.onboardingStatus;
+    if (data.onboardingStatus !== undefined) patch.onboardingStatus = data.onboardingStatus;
     if (data.vzdRegistriert !== undefined) {
       patch.vzdRegistriert = data.vzdRegistriert;
       if (data.vzdRegistriert) patch.vzdRegistriertAm = new Date();
@@ -101,41 +88,24 @@ export class TiEinrichtungService {
     return antrag!;
   }
 
-  async updateAntrag(
-    db: TenantDb,
-    tenantId: TenantId,
-    antragId: string,
-    data: SmcbAntragUpdate,
-  ) {
+  async updateAntrag(db: TenantDb, tenantId: TenantId, antragId: string, data: SmcbAntragUpdate) {
     const existing = await db.query.tiSmcbAntraege.findFirst({
-      where: and(
-        eq(tiSmcbAntraege.id, antragId),
-        eq(tiSmcbAntraege.tenantId, tenantId),
-      ),
+      where: and(eq(tiSmcbAntraege.id, antragId), eq(tiSmcbAntraege.tenantId, tenantId)),
     });
     if (!existing) return null;
 
     const patch: any = { updatedAt: new Date() };
     if (data.status !== undefined) patch.status = data.status;
-    if (data.referenzNummer !== undefined)
-      patch.referenzNummer = data.referenzNummer;
-    if (data.eingereichtAm !== undefined)
-      patch.eingereichtAm = new Date(data.eingereichtAm);
-    if (data.bescheidAm !== undefined)
-      patch.bescheidAm = new Date(data.bescheidAm);
-    if (data.ablehnungsgrund !== undefined)
-      patch.ablehnungsgrund = data.ablehnungsgrund;
+    if (data.referenzNummer !== undefined) patch.referenzNummer = data.referenzNummer;
+    if (data.eingereichtAm !== undefined) patch.eingereichtAm = new Date(data.eingereichtAm);
+    if (data.bescheidAm !== undefined) patch.bescheidAm = new Date(data.bescheidAm);
+    if (data.ablehnungsgrund !== undefined) patch.ablehnungsgrund = data.ablehnungsgrund;
     if (data.notizen !== undefined) patch.notizen = data.notizen;
 
     const [updated] = await db
       .update(tiSmcbAntraege)
       .set(patch)
-      .where(
-        and(
-          eq(tiSmcbAntraege.id, antragId),
-          eq(tiSmcbAntraege.tenantId, tenantId),
-        ),
-      )
+      .where(and(eq(tiSmcbAntraege.id, antragId), eq(tiSmcbAntraege.tenantId, tenantId)))
       .returning();
     return updated!;
   }

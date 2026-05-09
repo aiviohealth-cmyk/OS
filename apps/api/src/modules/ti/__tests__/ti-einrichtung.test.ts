@@ -33,12 +33,8 @@ describe("TiEinrichtungService", () => {
 
   afterAll(async () => {
     if (TENANT_ID) {
-      await db
-        .delete(tiSmcbAntraege)
-        .where(eq(tiSmcbAntraege.tenantId, TENANT_ID));
-      await db
-        .delete(tiEinrichtungen)
-        .where(eq(tiEinrichtungen.tenantId, TENANT_ID));
+      await db.delete(tiSmcbAntraege).where(eq(tiSmcbAntraege.tenantId, TENANT_ID));
+      await db.delete(tiEinrichtungen).where(eq(tiEinrichtungen.tenantId, TENANT_ID));
       await db.delete(tenants).where(eq(tenants.id, TENANT_ID));
     }
   });
@@ -134,14 +130,9 @@ describe("TiEinrichtungService", () => {
     });
 
     it("returns null for unknown antragId", async () => {
-      const result = await svc.updateAntrag(
-        tenantDb,
-        TENANT_ID,
-        "non-existent",
-        {
-          status: "storniert",
-        },
-      );
+      const result = await svc.updateAntrag(tenantDb, TENANT_ID, "non-existent", {
+        status: "storniert",
+      });
       expect(result).toBeNull();
     });
   });

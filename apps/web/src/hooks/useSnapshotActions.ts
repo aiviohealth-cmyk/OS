@@ -2,10 +2,7 @@
 
 import { useState, useCallback } from "react";
 import { planningAPI } from "@/lib/api/planning";
-import type {
-  SnapshotPublishResponse,
-  SnapshotCompareResult,
-} from "@/lib/api/planning";
+import type { SnapshotPublishResponse, SnapshotCompareResult } from "@/lib/api/planning";
 
 export function usePublishSnapshot() {
   const [isLoading, setIsLoading] = useState(false);
@@ -24,16 +21,13 @@ export function usePublishSnapshot() {
         setIsLoading(false);
       }
     },
-    [],
+    []
   );
 
   return { publish, isLoading, error };
 }
 
-export function useSnapshotCompare(
-  draftId: string | null,
-  publishedId: string | null,
-) {
+export function useSnapshotCompare(draftId: string | null, publishedId: string | null) {
   const [data, setData] = useState<SnapshotCompareResult | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -45,9 +39,7 @@ export function useSnapshotCompare(
     try {
       setData(await planningAPI.compareSnapshots(draftId, publishedId));
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Fehler beim Laden des Vergleichs",
-      );
+      setError(err instanceof Error ? err.message : "Fehler beim Laden des Vergleichs");
     } finally {
       setIsLoading(false);
     }

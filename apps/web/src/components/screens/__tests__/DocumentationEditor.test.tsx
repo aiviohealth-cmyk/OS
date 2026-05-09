@@ -18,9 +18,7 @@ vi.mock("@/hooks/useDocumentation", () => ({
     saveEntry: vi.fn(() => ({ id: "entry-1" })),
     updateContent: vi.fn(),
     updateTitle: vi.fn(),
-    getTemplates: vi.fn(() => [
-      { id: "tpl-1", name: "Vorlage auswählen", content: "" },
-    ]),
+    getTemplates: vi.fn(() => [{ id: "tpl-1", name: "Vorlage auswählen", content: "" }]),
     applyTemplate: vi.fn(),
   }),
 }));
@@ -71,9 +69,7 @@ describe("DocumentationEditor", () => {
 
   it("has content textarea", () => {
     render(<DocumentationEditor {...defaultProps} />);
-    const textarea = screen.getByPlaceholderText(
-      /Dokumentieren Sie die durchgeführte Pflege/,
-    );
+    const textarea = screen.getByPlaceholderText(/Dokumentieren Sie die durchgeführte Pflege/);
     expect(textarea).toBeInTheDocument();
   });
 
@@ -85,9 +81,7 @@ describe("DocumentationEditor", () => {
 
   it("renders save and cancel buttons", () => {
     render(<DocumentationEditor {...defaultProps} />);
-    expect(
-      screen.getByRole("button", { name: /Speichern/i }),
-    ).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Speichern/i })).toBeInTheDocument();
     expect(screen.getByText("Abbrechen")).toBeInTheDocument();
   });
 

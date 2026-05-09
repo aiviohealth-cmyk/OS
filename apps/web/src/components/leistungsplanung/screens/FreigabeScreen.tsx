@@ -28,9 +28,7 @@ export function FreigabeScreen({ patientId, planId }: FreigabeScreenProps) {
   if (isError || !plan) {
     return (
       <div className="min-h-screen bg-slate-50 dark:bg-slate-900 flex flex-col items-center justify-center gap-3 p-8">
-        <p className="text-body text-slate-600 dark:text-slate-400">
-          Plan nicht gefunden.
-        </p>
+        <p className="text-body text-slate-600 dark:text-slate-400">Plan nicht gefunden.</p>
         <Button variant="secondary" size="md" onClick={() => router.back()}>
           Zurück
         </Button>
@@ -73,10 +71,7 @@ export function FreigabeScreen({ patientId, planId }: FreigabeScreenProps) {
           {plan.freigabe && (
             <div className="border-t border-slate-100 dark:border-slate-800 pt-3">
               <p className="text-caption text-slate-500 dark:text-slate-400">
-                Freigegeben am{" "}
-                {new Date(plan.freigabe.freigegebenAm).toLocaleDateString(
-                  "de-DE",
-                )}
+                Freigegeben am {new Date(plan.freigabe.freigegebenAm).toLocaleDateString("de-DE")}
                 {" von "}
                 {plan.freigabe.freigegebenVon}
               </p>
@@ -96,8 +91,7 @@ export function FreigabeScreen({ patientId, planId }: FreigabeScreenProps) {
               Bereit zur Freigabe
             </p>
             <p className="text-caption text-primary-700 dark:text-primary-300 mt-1">
-              Nach der Freigabe wird dieser Plan verbindlich und in die
-              Tourenplanung übernommen.
+              Nach der Freigabe wird dieser Plan verbindlich und in die Tourenplanung übernommen.
             </p>
           </div>
         ) : (
@@ -117,9 +111,7 @@ export function FreigabeScreen({ patientId, planId }: FreigabeScreenProps) {
           fullWidth
           onClick={() => setModalOpen(true)}
         >
-          {plan.status === "freigegeben"
-            ? "Freigabe zurückziehen"
-            : "Leistungsplanung freigeben"}
+          {plan.status === "freigegeben" ? "Freigabe zurückziehen" : "Leistungsplanung freigeben"}
         </Button>
       </main>
 

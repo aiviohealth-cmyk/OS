@@ -20,9 +20,7 @@ export const PublishDraftButton: React.FC<PublishDraftButtonProps> = ({
 }) => {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [isOpen, setIsOpen] = useState(false);
-  const [compareData, setCompareData] = useState<SnapshotCompareResult | null>(
-    null,
-  );
+  const [compareData, setCompareData] = useState<SnapshotCompareResult | null>(null);
   const [compareLoading, setCompareLoading] = useState(false);
   const { publish, isLoading, error } = usePublishSnapshot();
 
@@ -44,9 +42,7 @@ export const PublishDraftButton: React.FC<PublishDraftButtonProps> = ({
     if (snapshot && publishedSnapshot) {
       setCompareLoading(true);
       try {
-        setCompareData(
-          await planningAPI.compareSnapshots(snapshot.id, publishedSnapshot.id),
-        );
+        setCompareData(await planningAPI.compareSnapshots(snapshot.id, publishedSnapshot.id));
       } catch {
         // non-fatal: dialog shows without summary
       } finally {
@@ -71,9 +67,7 @@ export const PublishDraftButton: React.FC<PublishDraftButtonProps> = ({
 
   const totalChanges =
     compareData !== null
-      ? compareData.summary.added +
-        compareData.summary.removed +
-        compareData.summary.moved
+      ? compareData.summary.added + compareData.summary.removed + compareData.summary.moved
       : null;
 
   return (
@@ -99,11 +93,7 @@ export const PublishDraftButton: React.FC<PublishDraftButtonProps> = ({
           stroke="currentColor"
           strokeWidth={2}
         >
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            d="M5 13l4 4L19 7"
-          />
+          <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
         </svg>
         <span className="hidden sm:inline">Entwurf freigeben</span>
         <span className="sm:hidden">Freigeben</span>
@@ -204,10 +194,7 @@ export const PublishDraftButton: React.FC<PublishDraftButtonProps> = ({
           </div>
 
           {error && (
-            <p
-              role="alert"
-              className="mb-3 text-sm text-red-600 dark:text-red-400"
-            >
+            <p role="alert" className="mb-3 text-sm text-red-600 dark:text-red-400">
               {error}
             </p>
           )}

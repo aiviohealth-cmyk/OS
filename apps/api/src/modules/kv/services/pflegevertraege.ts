@@ -45,20 +45,13 @@ export class PflegevertragService {
     return db
       .select()
       .from(pflegevertraege)
-      .where(
-        and(
-          eq(pflegevertraege.tenantId, this.tenantId),
-          isNull(pflegevertraege.deletedAt),
-        ),
-      )
+      .where(and(eq(pflegevertraege.tenantId, this.tenantId), isNull(pflegevertraege.deletedAt)))
       .orderBy(desc(pflegevertraege.createdAt))
       .limit(filters.limit ?? 50)
       .offset(filters.offset ?? 0);
   }
 
-  async getWithLeistungen(
-    id: string,
-  ): Promise<PflegevertragWithLeistungen | null> {
+  async getWithLeistungen(id: string): Promise<PflegevertragWithLeistungen | null> {
     const [contract] = await db
       .select()
       .from(pflegevertraege)
@@ -66,8 +59,8 @@ export class PflegevertragService {
         and(
           eq(pflegevertraege.id, id),
           eq(pflegevertraege.tenantId, this.tenantId),
-          isNull(pflegevertraege.deletedAt),
-        ),
+          isNull(pflegevertraege.deletedAt)
+        )
       );
 
     if (!contract) return null;
@@ -82,17 +75,12 @@ export class PflegevertragService {
 
   async createFromEstimate(
     estimateId: string,
-    input: CreateFromEstimateInput,
+    input: CreateFromEstimateInput
   ): Promise<PflegevertragWithLeistungen> {
     const [estimate] = await db
       .select()
       .from(estimates)
-      .where(
-        and(
-          eq(estimates.id, estimateId),
-          eq(estimates.tenantId, this.tenantId),
-        ),
-      );
+      .where(and(eq(estimates.id, estimateId), eq(estimates.tenantId, this.tenantId)));
 
     if (!estimate) throw new Error("Estimate not found");
     if (estimate.status !== "accepted")
@@ -136,7 +124,7 @@ export class PflegevertragService {
               frequency: item.frequency,
               unitsPerPeriod: item.unitsPerPeriod,
               priceCents: item.priceCents,
-            })),
+            }))
           )
           .returning()
       : [];
@@ -149,13 +137,9 @@ export class PflegevertragService {
     data: Partial<
       Pick<
         NewPflegevertrag,
-        | "validFrom"
-        | "validTo"
-        | "careGoals"
-        | "specialRequirements"
-        | "paymentTerms"
+        "validFrom" | "validTo" | "careGoals" | "specialRequirements" | "paymentTerms"
       >
-    >,
+    >
   ): Promise<Pflegevertrag | null> {
     const [updated] = await db
       .update(pflegevertraege)
@@ -164,23 +148,19 @@ export class PflegevertragService {
         and(
           eq(pflegevertraege.id, id),
           eq(pflegevertraege.tenantId, this.tenantId),
-          isNull(pflegevertraege.deletedAt),
-        ),
+          isNull(pflegevertraege.deletedAt)
+        )
       )
       .returning();
     return updated ?? null;
   }
 
-  async sign(
-    id: string,
-    input: SignInput,
-    ipAddress?: string,
-  ): Promise<Pflegevertrag> {
+  async sign(id: string, input: SignInput, ipAddress?: string): Promise<Pflegevertrag> {
     const sigSvc = new SignaturesService(this.tenantId);
     await sigSvc.create(
       { documentType: "pflegevertrag", documentId: id, ...input },
       undefined,
-      ipAddress,
+      ipAddress
     );
 
     const now = new Date();
@@ -192,20 +172,11 @@ export class PflegevertragService {
     const [updated] = await db
       .update(pflegevertraege)
       .set({ ...patch, updatedAt: now })
-      .where(
-        and(
-          eq(pflegevertraege.id, id),
-          eq(pflegevertraege.tenantId, this.tenantId),
-        ),
-      )
+      .where(and(eq(pflegevertraege.id, id), eq(pflegevertraege.tenantId, this.tenantId)))
       .returning();
 
     // Activate contract when both patient and staff have signed
-    if (
-      updated.signedByPatientAt &&
-      updated.signedByStaffAt &&
-      updated.status === "draft"
-    ) {
+    if (updated.signedByPatientAt && updated.signedByStaffAt && updated.status === "draft") {
       const [activated] = await db
         .update(pflegevertraege)
         .set({ status: "active", updatedAt: new Date() })
@@ -230,10 +201,7 @@ export class PflegevertragService {
   private async nextContractNumber(): Promise<string> {
     // TODO: implement tenant-scoped sequence (e.g. PV-2026-0001)
     const year = new Date().getFullYear();
-    const count = await db.$count(
-      pflegevertraege,
-      eq(pflegevertraege.tenantId, this.tenantId),
-    );
+    const count = await db.$count(pflegevertraege, eq(pflegevertraege.tenantId, this.tenantId));
     return `PV-${year}-${String(count + 1).padStart(4, "0")}`;
   }
 }

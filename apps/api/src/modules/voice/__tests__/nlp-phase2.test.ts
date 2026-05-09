@@ -44,7 +44,7 @@ describe("NlpProcessor Phase 2 — BZ, Sturz, Zusatzleistungen", () => {
       });
       const processor = new NlpProcessor();
       const result = await processor.extractStructuredDoc(
-        "Blutzucker war 6.2 mmol. LK 1. 20 Minuten.",
+        "Blutzucker war 6.2 mmol. LK 1. 20 Minuten."
       );
       expect(result.blutzucker).toBe(6.2);
     });
@@ -61,9 +61,7 @@ describe("NlpProcessor Phase 2 — BZ, Sturz, Zusatzleistungen", () => {
         zusatzleistungen: [],
       });
       const processor = new NlpProcessor();
-      const result = await processor.extractStructuredDoc(
-        "BZ 108 mg/dL. LK 1. 15 Minuten.",
-      );
+      const result = await processor.extractStructuredDoc("BZ 108 mg/dL. LK 1. 15 Minuten.");
       expect(result.blutzucker).toBe("108 mg/dL");
     });
 
@@ -79,9 +77,7 @@ describe("NlpProcessor Phase 2 — BZ, Sturz, Zusatzleistungen", () => {
         zusatzleistungen: [],
       });
       const processor = new NlpProcessor();
-      const result = await processor.extractStructuredDoc(
-        "LK 1. Grundpflege. 15 Minuten.",
-      );
+      const result = await processor.extractStructuredDoc("LK 1. Grundpflege. 15 Minuten.");
       expect(result.blutzucker).toBeUndefined();
     });
   });
@@ -100,7 +96,7 @@ describe("NlpProcessor Phase 2 — BZ, Sturz, Zusatzleistungen", () => {
       });
       const processor = new NlpProcessor();
       const result = await processor.extractStructuredDoc(
-        "Patient ist heute gestürzt. LK 1. 30 Minuten.",
+        "Patient ist heute gestürzt. LK 1. 30 Minuten."
       );
       expect(result.sturz_erkannt).toBe(true);
     });
@@ -119,7 +115,7 @@ describe("NlpProcessor Phase 2 — BZ, Sturz, Zusatzleistungen", () => {
       const processor = new NlpProcessor();
       // Transcript explicitly mentions "gefallen" but Claude returned false
       const result = await processor.extractStructuredDoc(
-        "Der Patient ist hingefallen. LK 1. 30 Minuten.",
+        "Der Patient ist hingefallen. LK 1. 30 Minuten."
       );
       expect(result.sturz_erkannt).toBe(true);
     });
@@ -137,7 +133,7 @@ describe("NlpProcessor Phase 2 — BZ, Sturz, Zusatzleistungen", () => {
       });
       const processor = new NlpProcessor();
       const result = await processor.extractStructuredDoc(
-        "Grundpflege LK 1 abgeschlossen. 20 Minuten.",
+        "Grundpflege LK 1 abgeschlossen. 20 Minuten."
       );
       expect(result.sturz_erkannt).toBeUndefined();
     });
@@ -157,7 +153,7 @@ describe("NlpProcessor Phase 2 — BZ, Sturz, Zusatzleistungen", () => {
       });
       const processor = new NlpProcessor();
       const result = await processor.extractStructuredDoc(
-        "Wundversorgung am Unterschenkel. LK 1. 25 Minuten.",
+        "Wundversorgung am Unterschenkel. LK 1. 25 Minuten."
       );
       expect(result.zusatzleistungen).toContain("ZL-Wundversorgung");
     });
@@ -167,9 +163,7 @@ describe("NlpProcessor Phase 2 — BZ, Sturz, Zusatzleistungen", () => {
         leistungskomplexe: ["LK 10"],
         vitalzeichen: {},
         besonderheiten: "",
-        medikamentengabe: [
-          { name: "Insulin", dosis: "10 IE", route: "subkutan" },
-        ],
+        medikamentengabe: [{ name: "Insulin", dosis: "10 IE", route: "subkutan" }],
         dauer_minuten: 20,
         sturz_erkannt: false,
         blutzucker: 7.2,
@@ -177,7 +171,7 @@ describe("NlpProcessor Phase 2 — BZ, Sturz, Zusatzleistungen", () => {
       });
       const processor = new NlpProcessor();
       const result = await processor.extractStructuredDoc(
-        "Insulin subkutan injiziert. LK 10. 20 Minuten.",
+        "Insulin subkutan injiziert. LK 10. 20 Minuten."
       );
       expect(result.zusatzleistungen).toContain("ZL-Injektion");
     });
@@ -196,14 +190,13 @@ describe("NlpProcessor Phase 2 — BZ, Sturz, Zusatzleistungen", () => {
       const processor = new NlpProcessor();
       // Transcript mentions both wound and compression stockings
       const result = await processor.extractStructuredDoc(
-        "Wundversorgung und Kompressionsstrümpfe angelegt. LK 1. 30 Minuten.",
+        "Wundversorgung und Kompressionsstrümpfe angelegt. LK 1. 30 Minuten."
       );
       expect(result.zusatzleistungen).toContain("ZL-Wundversorgung");
       expect(result.zusatzleistungen).toContain("ZL-Kompressionsstrümpfe");
       // No duplicates
       const wundCount =
-        result.zusatzleistungen?.filter((z) => z === "ZL-Wundversorgung")
-          .length ?? 0;
+        result.zusatzleistungen?.filter((z) => z === "ZL-Wundversorgung").length ?? 0;
       expect(wundCount).toBe(1);
     });
   });

@@ -70,9 +70,7 @@ export async function initDokuDb(): Promise<IDBDatabase> {
   });
 }
 
-export async function saveVitalSignOffline(
-  entry: OfflineVitalSign,
-): Promise<void> {
+export async function saveVitalSignOffline(entry: OfflineVitalSign): Promise<void> {
   const database = await initDokuDb();
   return new Promise((resolve, reject) => {
     const tx = database.transaction(VITALS_STORE, "readwrite");
@@ -82,9 +80,7 @@ export async function saveVitalSignOffline(
   });
 }
 
-export async function getOfflineVitalsForPatient(
-  patientId: string,
-): Promise<OfflineVitalSign[]> {
+export async function getOfflineVitalsForPatient(patientId: string): Promise<OfflineVitalSign[]> {
   const database = await initDokuDb();
   return new Promise((resolve, reject) => {
     const tx = database.transaction(VITALS_STORE, "readonly");
@@ -109,7 +105,7 @@ export async function getPendingVitals(): Promise<OfflineVitalSign[]> {
 export async function updateVitalStatus(
   clientId: string,
   status: OfflineVitalSign["status"],
-  lastError?: string,
+  lastError?: string
 ): Promise<void> {
   const database = await initDokuDb();
   return new Promise((resolve, reject) => {
@@ -126,9 +122,7 @@ export async function updateVitalStatus(
   });
 }
 
-export async function saveExpertAssessmentOffline(
-  entry: OfflineExpertAssessment,
-): Promise<void> {
+export async function saveExpertAssessmentOffline(entry: OfflineExpertAssessment): Promise<void> {
   const database = await initDokuDb();
   return new Promise((resolve, reject) => {
     const tx = database.transaction(EXPERT_STORE, "readwrite");
@@ -139,7 +133,7 @@ export async function saveExpertAssessmentOffline(
 }
 
 export async function getOfflineExpertAssessmentsForPatient(
-  patientId: string,
+  patientId: string
 ): Promise<OfflineExpertAssessment[]> {
   const database = await initDokuDb();
   return new Promise((resolve, reject) => {
@@ -151,9 +145,7 @@ export async function getOfflineExpertAssessmentsForPatient(
   });
 }
 
-export async function getPendingExpertAssessments(): Promise<
-  OfflineExpertAssessment[]
-> {
+export async function getPendingExpertAssessments(): Promise<OfflineExpertAssessment[]> {
   const database = await initDokuDb();
   return new Promise((resolve, reject) => {
     const tx = database.transaction(EXPERT_STORE, "readonly");
@@ -166,7 +158,7 @@ export async function getPendingExpertAssessments(): Promise<
 
 export function countPendingItems(
   vitals: OfflineVitalSign[],
-  experts: OfflineExpertAssessment[],
+  experts: OfflineExpertAssessment[]
 ): number {
   return (
     vitals.filter((v) => v.status === "pending").length +

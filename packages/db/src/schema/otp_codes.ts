@@ -1,11 +1,4 @@
-import {
-  pgTable,
-  uuid,
-  varchar,
-  timestamp,
-  integer,
-  boolean,
-} from "drizzle-orm/pg-core";
+import { pgTable, uuid, varchar, timestamp, integer, boolean } from "drizzle-orm/pg-core";
 import { tenants } from "./tenants.js";
 
 export const otpCodes = pgTable("otp_codes", {

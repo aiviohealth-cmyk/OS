@@ -35,12 +35,7 @@ function StepIndicator({ current }: { current: Step }) {
               }`}
             >
               {i < current ? (
-                <svg
-                  className="w-4 h-4"
-                  viewBox="0 0 20 20"
-                  fill="currentColor"
-                  aria-hidden="true"
-                >
+                <svg className="w-4 h-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
                   <path
                     fillRule="evenodd"
                     d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
@@ -91,12 +86,10 @@ const BUNDESLAENDER_MAP: Record<string, string> = {
   TH: "Thüringen",
 };
 
-const BUNDESLAENDER_OPTIONS = Object.entries(BUNDESLAENDER_MAP).map(
-  ([value, label]) => ({
-    value,
-    label,
-  }),
-);
+const BUNDESLAENDER_OPTIONS = Object.entries(BUNDESLAENDER_MAP).map(([value, label]) => ({
+  value,
+  label,
+}));
 
 interface Step1ReviewProps {
   onTenantNameChange: (name: string) => void;
@@ -147,11 +140,7 @@ function Step1Review({ onTenantNameChange }: Step1ReviewProps) {
         setEditing(false);
         setSaved(true);
         setTimeout(() => setSaved(false), 3000);
-      } else if (
-        res.status === 404 ||
-        res.status === 405 ||
-        res.status === 501
-      ) {
+      } else if (res.status === 404 || res.status === 405 || res.status === 501) {
         // Endpoint not yet available — persist locally and show a hint
         const updated = {
           ...tenant,
@@ -162,13 +151,11 @@ function Step1Review({ onTenantNameChange }: Step1ReviewProps) {
         onTenantNameChange(updated.tenantName);
         setEditing(false);
         setSaveHint(
-          "Änderungen lokal gespeichert. Um Daten dauerhaft zu aktualisieren, wenden Sie sich an den Support.",
+          "Änderungen lokal gespeichert. Um Daten dauerhaft zu aktualisieren, wenden Sie sich an den Support."
         );
       } else {
         const data = await res.json().catch(() => ({}));
-        setSaveError(
-          data?.error ?? "Speichern fehlgeschlagen. Bitte erneut versuchen.",
-        );
+        setSaveError(data?.error ?? "Speichern fehlgeschlagen. Bitte erneut versuchen.");
       }
     } catch {
       setSaveError("Verbindungsfehler. Bitte erneut versuchen.");
@@ -191,13 +178,10 @@ function Step1Review({ onTenantNameChange }: Step1ReviewProps) {
       {/* Welcome header */}
       <div>
         <h2 className="text-xl font-bold text-slate-900 mb-1">
-          {tenant?.tenantName
-            ? tenant.tenantName
-            : "Willkommen bei Aivio Health!"}
+          {tenant?.tenantName ? tenant.tenantName : "Willkommen bei Aivio Health!"}
         </h2>
         <p className="text-sm text-slate-500">
-          Ihre Praxis wurde erfolgreich eingerichtet. Überprüfen Sie kurz Ihre
-          Daten.
+          Ihre Praxis wurde erfolgreich eingerichtet. Überprüfen Sie kurz Ihre Daten.
         </p>
       </div>
 
@@ -206,9 +190,7 @@ function Step1Review({ onTenantNameChange }: Step1ReviewProps) {
         {/* Tenant name row (read-only, always prominent) */}
         {tenant?.tenantName && (
           <div className="px-4 py-3 border-b border-slate-100 flex items-center justify-between gap-4">
-            <span className="text-sm text-slate-500 flex-shrink-0">
-              Pflegedienstname
-            </span>
+            <span className="text-sm text-slate-500 flex-shrink-0">Pflegedienstname</span>
             <span className="text-sm font-semibold text-slate-900 text-right truncate">
               {tenant.tenantName}
             </span>
@@ -217,9 +199,7 @@ function Step1Review({ onTenantNameChange }: Step1ReviewProps) {
 
         {/* Bundesland row */}
         <div className="px-4 py-3 border-b border-slate-100 flex items-center justify-between gap-4">
-          <span className="text-sm text-slate-500 flex-shrink-0">
-            Bundesland
-          </span>
+          <span className="text-sm text-slate-500 flex-shrink-0">Bundesland</span>
           {editing ? (
             <select
               id={`${uid}-bundesland`}
@@ -236,18 +216,14 @@ function Step1Review({ onTenantNameChange }: Step1ReviewProps) {
             </select>
           ) : (
             <span className="text-sm font-medium text-slate-800">
-              {displayBundesland || (
-                <span className="text-slate-400 italic">Nicht angegeben</span>
-              )}
+              {displayBundesland || <span className="text-slate-400 italic">Nicht angegeben</span>}
             </span>
           )}
         </div>
 
         {/* IK-Nummer row */}
         <div className="px-4 py-3 flex items-center justify-between gap-4">
-          <span className="text-sm text-slate-500 flex-shrink-0">
-            IK-Nummer
-          </span>
+          <span className="text-sm text-slate-500 flex-shrink-0">IK-Nummer</span>
           {editing ? (
             <input
               id={`${uid}-ikNummer`}
@@ -262,9 +238,7 @@ function Step1Review({ onTenantNameChange }: Step1ReviewProps) {
           ) : (
             <span className="text-sm font-medium text-slate-800">
               {tenant?.ikNummer || (
-                <span className="text-slate-400 italic text-xs">
-                  Noch nicht hinterlegt
-                </span>
+                <span className="text-slate-400 italic text-xs">Noch nicht hinterlegt</span>
               )}
             </span>
           )}
@@ -352,8 +326,8 @@ function Step1Review({ onTenantNameChange }: Step1ReviewProps) {
       {user && (
         <div className="bg-blue-50 border border-blue-100 rounded-lg px-4 py-3">
           <p className="text-xs text-blue-700">
-            <span className="font-semibold">Administrator:</span>{" "}
-            {user.firstName} {user.lastName} · {user.email}
+            <span className="font-semibold">Administrator:</span> {user.firstName} {user.lastName} ·{" "}
+            {user.email}
           </p>
         </div>
       )}
@@ -385,9 +359,7 @@ function MagicLinkDisplay({
       setTimeout(() => setCopied(false), 2500);
     } catch {
       // fallback: select the text in the input
-      const el = document.getElementById(
-        "invite-link-input",
-      ) as HTMLInputElement | null;
+      const el = document.getElementById("invite-link-input") as HTMLInputElement | null;
       el?.select();
     }
   }
@@ -410,12 +382,10 @@ function MagicLinkDisplay({
       </div>
 
       <div className="text-center">
-        <h2 className="text-base font-semibold text-slate-800">
-          Einladungslink für {invitedName}
-        </h2>
+        <h2 className="text-base font-semibold text-slate-800">Einladungslink für {invitedName}</h2>
         <p className="text-sm text-slate-500 mt-1">
-          Sende diesen Link an <strong>{invitedEmail}</strong>. E-Mail-Versand
-          wird in Kürze automatisch aktiviert.
+          Sende diesen Link an <strong>{invitedEmail}</strong>. E-Mail-Versand wird in Kürze
+          automatisch aktiviert.
         </p>
       </div>
 
@@ -443,8 +413,8 @@ function MagicLinkDisplay({
       </div>
 
       <div className="bg-amber-50 border border-amber-200 rounded-lg p-3 text-sm text-amber-700">
-        <strong>Hinweis:</strong> E-Mail-Versand ist noch nicht aktiv (DNS
-        ausstehend). Bitte teile den Link manuell.
+        <strong>Hinweis:</strong> E-Mail-Versand ist noch nicht aktiv (DNS ausstehend). Bitte teile
+        den Link manuell.
       </div>
 
       <div className="flex flex-col gap-2 pt-1">
@@ -493,9 +463,7 @@ function Step2Invite({ onDone, onSkip }: Step2Props) {
 
   const inputClass = (field: keyof typeof errors) =>
     `w-full px-3 py-3 text-sm rounded-lg border bg-white text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:border-transparent transition-colors ${
-      errors[field]
-        ? "border-red-400 focus:ring-red-400"
-        : "border-slate-300 focus:ring-blue-500"
+      errors[field] ? "border-red-400 focus:ring-red-400" : "border-slate-300 focus:ring-blue-500"
     }`;
 
   function validate() {
@@ -549,8 +517,7 @@ function Step2Invite({ onDone, onSkip }: Step2Props) {
 
       if (res.status === 409) {
         setErrors({
-          email:
-            "Diese E-Mail-Adresse ist in Ihrer Organisation bereits vorhanden.",
+          email: "Diese E-Mail-Adresse ist in Ihrer Organisation bereits vorhanden.",
         });
       } else if (res.status === 403) {
         setErrors({
@@ -558,8 +525,7 @@ function Step2Invite({ onDone, onSkip }: Step2Props) {
         });
       } else {
         setErrors({
-          api:
-            data.error ?? "Einladung fehlgeschlagen. Bitte erneut versuchen.",
+          api: data.error ?? "Einladung fehlgeschlagen. Bitte erneut versuchen.",
         });
       }
     } catch {
@@ -593,12 +559,10 @@ function Step2Invite({ onDone, onSkip }: Step2Props) {
   return (
     <div className="space-y-4">
       <div>
-        <h2 className="text-lg font-semibold text-slate-800 mb-1">
-          Ersten Mitarbeiter einladen
-        </h2>
+        <h2 className="text-lg font-semibold text-slate-800 mb-1">Ersten Mitarbeiter einladen</h2>
         <p className="text-sm text-slate-500">
-          Laden Sie Ihr erstes Teammitglied ein. Sie können jederzeit weitere
-          unter <strong>Mitarbeitende</strong> einladen.
+          Laden Sie Ihr erstes Teammitglied ein. Sie können jederzeit weitere unter{" "}
+          <strong>Mitarbeitende</strong> einladen.
         </p>
       </div>
 
@@ -624,16 +588,10 @@ function Step2Invite({ onDone, onSkip }: Step2Props) {
             }}
             placeholder="Anna"
             className={inputClass("firstName")}
-            aria-describedby={
-              errors.firstName ? `${uid}-firstName-err` : undefined
-            }
+            aria-describedby={errors.firstName ? `${uid}-firstName-err` : undefined}
           />
           {errors.firstName && (
-            <p
-              id={`${uid}-firstName-err`}
-              role="alert"
-              className="mt-1 text-xs text-red-600"
-            >
+            <p id={`${uid}-firstName-err`} role="alert" className="mt-1 text-xs text-red-600">
               {errors.firstName}
             </p>
           )}
@@ -659,16 +617,10 @@ function Step2Invite({ onDone, onSkip }: Step2Props) {
             }}
             placeholder="Schmidt"
             className={inputClass("lastName")}
-            aria-describedby={
-              errors.lastName ? `${uid}-lastName-err` : undefined
-            }
+            aria-describedby={errors.lastName ? `${uid}-lastName-err` : undefined}
           />
           {errors.lastName && (
-            <p
-              id={`${uid}-lastName-err`}
-              role="alert"
-              className="mt-1 text-xs text-red-600"
-            >
+            <p id={`${uid}-lastName-err`} role="alert" className="mt-1 text-xs text-red-600">
               {errors.lastName}
             </p>
           )}
@@ -676,10 +628,7 @@ function Step2Invite({ onDone, onSkip }: Step2Props) {
       </div>
 
       <div>
-        <label
-          htmlFor={`${uid}-email`}
-          className="block text-sm font-medium text-slate-700 mb-1"
-        >
+        <label htmlFor={`${uid}-email`} className="block text-sm font-medium text-slate-700 mb-1">
           E-Mail-Adresse{" "}
           <span aria-hidden="true" className="text-red-500">
             *
@@ -699,21 +648,14 @@ function Step2Invite({ onDone, onSkip }: Step2Props) {
           aria-describedby={errors.email ? `${uid}-email-err` : undefined}
         />
         {errors.email && (
-          <p
-            id={`${uid}-email-err`}
-            role="alert"
-            className="mt-1 text-xs text-red-600"
-          >
+          <p id={`${uid}-email-err`} role="alert" className="mt-1 text-xs text-red-600">
             {errors.email}
           </p>
         )}
       </div>
 
       <div>
-        <label
-          htmlFor={`${uid}-role`}
-          className="block text-sm font-medium text-slate-700 mb-1"
-        >
+        <label htmlFor={`${uid}-role`} className="block text-sm font-medium text-slate-700 mb-1">
           Rolle
         </label>
         <select
@@ -908,16 +850,12 @@ function Step3Done({ tenantName }: Step3DoneProps) {
 
         {/* Heading */}
         <div>
-          <h2 className="text-xl font-bold text-slate-900 mb-1">
-            Willkommen bei Aivio!
-          </h2>
+          <h2 className="text-xl font-bold text-slate-900 mb-1">Willkommen bei Aivio!</h2>
           <p className="text-base font-medium text-slate-700 mb-1">
             Ihr Pflegedienst ist eingerichtet.
           </p>
           {tenantName && (
-            <p className="text-sm text-green-700 font-semibold">
-              {tenantName} ist jetzt aktiv.
-            </p>
+            <p className="text-sm text-green-700 font-semibold">{tenantName} ist jetzt aktiv.</p>
           )}
         </div>
 
@@ -935,12 +873,8 @@ function Step3Done({ tenantName }: Step3DoneProps) {
               >
                 <div className="flex-shrink-0">{card.icon}</div>
                 <div>
-                  <p className="text-sm font-semibold text-slate-800">
-                    {card.title}
-                  </p>
-                  <p className="text-xs text-slate-500 mt-0.5">
-                    {card.description}
-                  </p>
+                  <p className="text-sm font-semibold text-slate-800">{card.title}</p>
+                  <p className="text-xs text-slate-500 mt-0.5">{card.description}</p>
                 </div>
                 <svg
                   className="w-4 h-4 text-slate-400 ml-auto flex-shrink-0"
@@ -950,11 +884,7 @@ function Step3Done({ tenantName }: Step3DoneProps) {
                   strokeWidth={2}
                   aria-hidden="true"
                 >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M9 5l7 7-7 7"
-                  />
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
                 </svg>
               </Link>
             ))}
@@ -1033,9 +963,7 @@ export default function OnboardingWizard() {
           </>
         )}
 
-        {step === 1 && (
-          <Step2Invite onDone={advanceToSuccess} onSkip={advanceToSuccess} />
-        )}
+        {step === 1 && <Step2Invite onDone={advanceToSuccess} onSkip={advanceToSuccess} />}
 
         {step === 2 && <Step3Done tenantName={tenantName} />}
       </div>

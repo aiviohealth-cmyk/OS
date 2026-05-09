@@ -1,10 +1,7 @@
 import type { FastifyRequest, FastifyReply } from "fastify";
 import { ContractsService } from "../services/contracts.js";
 import { AnnexService, type AnnexType } from "../services/annex.js";
-import {
-  ContractCreateSchema,
-  ContractUpdateSchema,
-} from "../../../schemas/stammdaten.js";
+import { ContractCreateSchema, ContractUpdateSchema } from "../../../schemas/stammdaten.js";
 import { EventsService, EventTypes } from "../../events/index.js";
 
 const VALID_ANNEXES = new Set<AnnexType>(["A", "B", "C", "D"]);
@@ -50,14 +47,11 @@ export async function registerContractRoutes(fastify: any) {
         return reply.code(400).send({
           error: {
             code: "LIST_ERROR",
-            message:
-              error instanceof Error
-                ? error.message
-                : "Failed to list contracts",
+            message: error instanceof Error ? error.message : "Failed to list contracts",
           },
         });
       }
-    },
+    }
   );
 
   // POST /api/v1/contracts - Create contract
@@ -104,14 +98,11 @@ export async function registerContractRoutes(fastify: any) {
         return reply.code(400).send({
           error: {
             code: "CREATE_ERROR",
-            message:
-              error instanceof Error
-                ? error.message
-                : "Failed to create contract",
+            message: error instanceof Error ? error.message : "Failed to create contract",
           },
         });
       }
-    },
+    }
   );
 
   // GET /api/v1/contracts/:id - Get contract by ID
@@ -157,12 +148,11 @@ export async function registerContractRoutes(fastify: any) {
         return reply.code(400).send({
           error: {
             code: "GET_ERROR",
-            message:
-              error instanceof Error ? error.message : "Failed to get contract",
+            message: error instanceof Error ? error.message : "Failed to get contract",
           },
         });
       }
-    },
+    }
   );
 
   // PATCH /api/v1/contracts/:id - Update contract
@@ -213,14 +203,11 @@ export async function registerContractRoutes(fastify: any) {
         return reply.code(400).send({
           error: {
             code: "UPDATE_ERROR",
-            message:
-              error instanceof Error
-                ? error.message
-                : "Failed to update contract",
+            message: error instanceof Error ? error.message : "Failed to update contract",
           },
         });
       }
-    },
+    }
   );
 
   // POST /api/v1/contracts/:id/leistungen - Add Leistungskomplex to contract
@@ -254,11 +241,7 @@ export async function registerContractRoutes(fastify: any) {
         }
 
         const service = new ContractsService(tenantId);
-        const leistung = await service.addLeistung(
-          id,
-          leistungskomplexId,
-          frequency,
-        );
+        const leistung = await service.addLeistung(id, leistungskomplexId, frequency);
 
         return reply.code(201).send({
           data: leistung,
@@ -267,14 +250,11 @@ export async function registerContractRoutes(fastify: any) {
         return reply.code(400).send({
           error: {
             code: "ADD_ERROR",
-            message:
-              error instanceof Error
-                ? error.message
-                : "Failed to add Leistungskomplex",
+            message: error instanceof Error ? error.message : "Failed to add Leistungskomplex",
           },
         });
       }
-    },
+    }
   );
 
   // DELETE /api/v1/contracts/:id/leistungen/:lkId - Remove Leistungskomplex from contract
@@ -307,14 +287,11 @@ export async function registerContractRoutes(fastify: any) {
         return reply.code(400).send({
           error: {
             code: "REMOVE_ERROR",
-            message:
-              error instanceof Error
-                ? error.message
-                : "Failed to remove Leistungskomplex",
+            message: error instanceof Error ? error.message : "Failed to remove Leistungskomplex",
           },
         });
       }
-    },
+    }
   );
 
   // POST /api/v1/contracts/:id/annexes/:annex/sign
@@ -342,14 +319,12 @@ export async function registerContractRoutes(fastify: any) {
         const { deviceId } = (request.body as any) ?? {};
 
         if (!VALID_ANNEXES.has(annex as AnnexType)) {
-          return reply
-            .code(422)
-            .send({
-              error: {
-                code: "INVALID_ANNEX",
-                message: "annex must be A, B, C or D",
-              },
-            });
+          return reply.code(422).send({
+            error: {
+              code: "INVALID_ANNEX",
+              message: "annex must be A, B, C or D",
+            },
+          });
         }
 
         const svc = new AnnexService(tenantId);
@@ -361,19 +336,16 @@ export async function registerContractRoutes(fastify: any) {
 
         return reply.code(200).send({ data: updated });
       } catch (error) {
-        const msg =
-          error instanceof Error ? error.message : "Failed to sign annex";
+        const msg = error instanceof Error ? error.message : "Failed to sign annex";
         const code = msg === "Contract not found" ? 404 : 400;
-        return reply
-          .code(code)
-          .send({
-            error: {
-              code: code === 404 ? "NOT_FOUND" : "SIGN_ERROR",
-              message: msg,
-            },
-          });
+        return reply.code(code).send({
+          error: {
+            code: code === 404 ? "NOT_FOUND" : "SIGN_ERROR",
+            message: msg,
+          },
+        });
       }
-    },
+    }
   );
 
   // POST /api/v1/contracts/:id/annexes/:annex/revoke
@@ -399,14 +371,12 @@ export async function registerContractRoutes(fastify: any) {
         const { id, annex } = request.params as { id: string; annex: string };
 
         if (!VALID_ANNEXES.has(annex as AnnexType)) {
-          return reply
-            .code(422)
-            .send({
-              error: {
-                code: "INVALID_ANNEX",
-                message: "annex must be A, B, C or D",
-              },
-            });
+          return reply.code(422).send({
+            error: {
+              code: "INVALID_ANNEX",
+              message: "annex must be A, B, C or D",
+            },
+          });
         }
 
         const svc = new AnnexService(tenantId);
@@ -417,19 +387,16 @@ export async function registerContractRoutes(fastify: any) {
 
         return reply.code(200).send({ data: updated });
       } catch (error) {
-        const msg =
-          error instanceof Error ? error.message : "Failed to revoke annex";
+        const msg = error instanceof Error ? error.message : "Failed to revoke annex";
         const code = msg === "Contract not found" ? 404 : 400;
-        return reply
-          .code(code)
-          .send({
-            error: {
-              code: code === 404 ? "NOT_FOUND" : "REVOKE_ERROR",
-              message: msg,
-            },
-          });
+        return reply.code(code).send({
+          error: {
+            code: code === 404 ? "NOT_FOUND" : "REVOKE_ERROR",
+            message: msg,
+          },
+        });
       }
-    },
+    }
   );
 
   // GET /api/v1/contracts/:id/annexes/audit-log
@@ -459,14 +426,11 @@ export async function registerContractRoutes(fastify: any) {
         return reply.code(400).send({
           error: {
             code: "GET_ERROR",
-            message:
-              error instanceof Error
-                ? error.message
-                : "Failed to get audit log",
+            message: error instanceof Error ? error.message : "Failed to get audit log",
           },
         });
       }
-    },
+    }
   );
 
   // GET /api/v1/patients/:patientId/contracts - Get contracts for a patient
@@ -511,13 +475,10 @@ export async function registerContractRoutes(fastify: any) {
         return reply.code(400).send({
           error: {
             code: "GET_ERROR",
-            message:
-              error instanceof Error
-                ? error.message
-                : "Failed to get patient contracts",
+            message: error instanceof Error ? error.message : "Failed to get patient contracts",
           },
         });
       }
-    },
+    }
   );
 }

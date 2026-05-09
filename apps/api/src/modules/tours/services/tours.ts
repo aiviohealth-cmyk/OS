@@ -4,10 +4,7 @@ import { tours, type Tour, type NewTour, visits, type Visit } from "@aivio/db";
 import { eq, and, asc, isNull } from "@aivio/db";
 
 export class ToursService {
-  async createTour(
-    tenantId: string,
-    data: Omit<NewTour, "tenantId">,
-  ): Promise<Tour> {
+  async createTour(tenantId: string, data: Omit<NewTour, "tenantId">): Promise<Tour> {
     const db = await createTenantDb(asTenantId(tenantId));
     const [tour] = await db
       .insert(tours)
@@ -18,19 +15,13 @@ export class ToursService {
 
   async getTour(
     tenantId: string,
-    tourId: string,
+    tourId: string
   ): Promise<{ tour: Tour; visits: Visit[] } | undefined> {
     const db = await createTenantDb(asTenantId(tenantId));
     const [tour] = await db
       .select()
       .from(tours)
-      .where(
-        and(
-          eq(tours.id, tourId),
-          eq(tours.tenantId, tenantId),
-          isNull(tours.deletedAt),
-        ),
-      );
+      .where(and(eq(tours.id, tourId), eq(tours.tenantId, tenantId), isNull(tours.deletedAt)));
     if (!tour) return undefined;
 
     const tourVisits = await db
@@ -50,7 +41,7 @@ export class ToursService {
       status?: Tour["status"];
       limit?: number;
       offset?: number;
-    },
+    }
   ): Promise<Tour[]> {
     const db = await createTenantDb(asTenantId(tenantId));
     const conditions = [eq(tours.tenantId, tenantId), isNull(tours.deletedAt)];
@@ -76,7 +67,7 @@ export class ToursService {
 
   async getTodayTour(
     tenantId: string,
-    staffId?: string,
+    staffId?: string
   ): Promise<{ tour: Tour; visits: Visit[] } | undefined> {
     const db = await createTenantDb(asTenantId(tenantId));
     const today = new Date().toISOString().split("T")[0];
@@ -110,19 +101,13 @@ export class ToursService {
   async updateTour(
     tenantId: string,
     tourId: string,
-    data: Partial<Pick<Tour, "date" | "staffId" | "status" | "notes">>,
+    data: Partial<Pick<Tour, "date" | "staffId" | "status" | "notes">>
   ): Promise<Tour> {
     const db = await createTenantDb(asTenantId(tenantId));
     const [tour] = await db
       .update(tours)
       .set({ ...data, updatedAt: new Date() } as any)
-      .where(
-        and(
-          eq(tours.id, tourId),
-          eq(tours.tenantId, tenantId),
-          isNull(tours.deletedAt),
-        ),
-      )
+      .where(and(eq(tours.id, tourId), eq(tours.tenantId, tenantId), isNull(tours.deletedAt)))
       .returning();
 
     if (!tour) {
@@ -136,13 +121,7 @@ export class ToursService {
     const [tour] = await db
       .update(tours)
       .set({ deletedAt: new Date(), updatedAt: new Date() } as any)
-      .where(
-        and(
-          eq(tours.id, tourId),
-          eq(tours.tenantId, tenantId),
-          isNull(tours.deletedAt),
-        ),
-      )
+      .where(and(eq(tours.id, tourId), eq(tours.tenantId, tenantId), isNull(tours.deletedAt)))
       .returning();
 
     if (!tour) {

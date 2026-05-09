@@ -49,8 +49,7 @@ export function useCreateLeistungsplan() {
 export function useUpdateLeistungsplan(planId: string) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (data: UpdateLeistungsplanData) =>
-      updateLeistungsplan(planId, data),
+    mutationFn: (data: UpdateLeistungsplanData) => updateLeistungsplan(planId, data),
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ["leistungsplan", planId] });
       queryClient.invalidateQueries({

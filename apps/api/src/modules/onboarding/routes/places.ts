@@ -13,13 +13,10 @@ const DetailsQuerySchema = z.object({
 export async function registerPlacesRoutes(fastify: any) {
   // Tighter rate limit for Places proxy: 60 req/min per IP
   await fastify.register(async (instance: any) => {
-    instance.addHook(
-      "onRequest",
-      async (_req: FastifyRequest, reply: FastifyReply) => {
-        // onboarding routes are public — no JWT check
-        void reply;
-      },
-    );
+    instance.addHook("onRequest", async (_req: FastifyRequest, reply: FastifyReply) => {
+      // onboarding routes are public — no JWT check
+      void reply;
+    });
 
     instance.get(
       "/api/onboarding/places/autocomplete",
@@ -52,12 +49,11 @@ export async function registerPlacesRoutes(fastify: any) {
           return reply.code(502).send({
             error: {
               code: "PLACES_API_ERROR",
-              message:
-                error instanceof Error ? error.message : "Places lookup failed",
+              message: error instanceof Error ? error.message : "Places lookup failed",
             },
           });
         }
-      },
+      }
     );
 
     instance.get(
@@ -65,8 +61,7 @@ export async function registerPlacesRoutes(fastify: any) {
       {
         config: { rateLimit: { max: 60, timeWindow: "1 minute" } },
         schema: {
-          description:
-            "Google Places details proxy — returns name, address, phone",
+          description: "Google Places details proxy — returns name, address, phone",
           tags: ["Onboarding"],
           querystring: {
             type: "object",
@@ -92,14 +87,11 @@ export async function registerPlacesRoutes(fastify: any) {
           return reply.code(502).send({
             error: {
               code: "PLACES_API_ERROR",
-              message:
-                error instanceof Error
-                  ? error.message
-                  : "Places details failed",
+              message: error instanceof Error ? error.message : "Places details failed",
             },
           });
         }
-      },
+      }
     );
   });
 }

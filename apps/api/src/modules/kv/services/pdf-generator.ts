@@ -66,9 +66,7 @@ export class PdfGeneratorService {
         { text: " " },
         { text: "Unterschrift Patient / Gesetzlicher Betreuer:" },
         {
-          canvas: [
-            { type: "line", x1: 0, y1: 0, x2: 200, y2: 0, lineWidth: 1 },
-          ],
+          canvas: [{ type: "line", x1: 0, y1: 0, x2: 200, y2: 0, lineWidth: 1 }],
         },
         { text: " " },
         { text: `Datum: ${estimate.validFrom}` },
@@ -88,10 +86,7 @@ export class PdfGeneratorService {
     return this.pdfToBuffer(docDef);
   }
 
-  async generatePflegevertragPdf(
-    contract: any,
-    annexesContent?: Content[],
-  ): Promise<Buffer> {
+  async generatePflegevertragPdf(contract: any, annexesContent?: Content[]): Promise<Buffer> {
     const contractContent: Content[] = [
       ...this.logoBlock(),
       { text: "Pflegevertrag", style: "header" },
@@ -102,9 +97,7 @@ export class PdfGeneratorService {
       },
       { text: `Vertragsnummer: ${contract.contractNumber}` },
       { text: `Gültig ab: ${contract.validFrom}` },
-      ...(contract.validTo
-        ? [{ text: `Gültig bis: ${contract.validTo}` }]
-        : []),
+      ...(contract.validTo ? [{ text: `Gültig bis: ${contract.validTo}` }] : []),
       { text: " " },
       ...(contract.careGoals
         ? [
@@ -224,9 +217,7 @@ export class PdfGeneratorService {
         { text: " " },
         { text: "Unterschrift Pflegekraft:" },
         {
-          canvas: [
-            { type: "line", x1: 0, y1: 0, x2: 200, y2: 0, lineWidth: 1 },
-          ],
+          canvas: [{ type: "line", x1: 0, y1: 0, x2: 200, y2: 0, lineWidth: 1 }],
         },
       ],
       styles: {

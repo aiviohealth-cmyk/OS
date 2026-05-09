@@ -11,10 +11,7 @@ import {
 import type { TenantId } from "@aivio/db";
 import { KimService } from "../services/kim.service.js";
 import { TiEinrichtungService } from "../services/ti-einrichtung.service.js";
-import {
-  StubTiGatewayAdapter,
-  TiGatewayNotConfiguredError,
-} from "../gateway/stub.adapter.js";
+import { StubTiGatewayAdapter, TiGatewayNotConfiguredError } from "../gateway/stub.adapter.js";
 import type {
   TiGatewayAdapter,
   KimSendResult,
@@ -48,12 +45,8 @@ describe("KimService", () => {
 
   afterAll(async () => {
     if (TENANT_ID) {
-      await db
-        .delete(tiKimNachrichten)
-        .where(eq(tiKimNachrichten.tenantId, TENANT_ID));
-      await db
-        .delete(tiEinrichtungen)
-        .where(eq(tiEinrichtungen.tenantId, TENANT_ID));
+      await db.delete(tiKimNachrichten).where(eq(tiKimNachrichten.tenantId, TENANT_ID));
+      await db.delete(tiEinrichtungen).where(eq(tiEinrichtungen.tenantId, TENANT_ID));
       await db.delete(tenants).where(eq(tenants.id, TENANT_ID));
     }
   });
@@ -68,13 +61,13 @@ describe("KimService", () => {
           empfaengerKim: "b@kim.test.de",
           betreff: "Test",
           nachrichtBody: "Inhalt",
-        }),
+        })
       ).rejects.toThrow(TiGatewayNotConfiguredError);
     });
 
     it("kimFetchInbox throws TiGatewayNotConfiguredError", async () => {
       await expect(stub.kimFetchInbox("a@kim.test.de")).rejects.toThrow(
-        TiGatewayNotConfiguredError,
+        TiGatewayNotConfiguredError
       );
     });
 
@@ -92,7 +85,7 @@ describe("KimService", () => {
           empfaengerKim: "empfaenger@kim.test.de",
           betreff: "Testnachricht",
           nachrichtBody: "Hello KIM",
-        }),
+        })
       ).rejects.toThrow(TiGatewayNotConfiguredError);
 
       // The failed outbound record must be persisted for audit
@@ -108,9 +101,7 @@ describe("KimService", () => {
   describe("sendNachricht with mock gateway (success path)", () => {
     it("stores a sent outbound message on gateway success", async () => {
       const mockGateway: TiGatewayAdapter = {
-        kimSend: vi
-          .fn()
-          .mockResolvedValue({ gatewayMessageId: "gw-123" } as KimSendResult),
+        kimSend: vi.fn().mockResolvedValue({ gatewayMessageId: "gw-123" } as KimSendResult),
         kimFetchInbox: vi.fn().mockResolvedValue([] as KimInboxMessage[]),
         vzdLookup: vi.fn().mockResolvedValue(null),
       };

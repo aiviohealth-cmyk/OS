@@ -26,7 +26,7 @@ import { eq, and } from "@aivio/db";
 export class HessenDTAAdapter {
   async generateDTA(
     tenantId: string,
-    claimId: string,
+    claimId: string
   ): Promise<{
     fileName: string;
     content: Buffer;
@@ -42,12 +42,7 @@ export class HessenDTAAdapter {
         status: billingClaims.status,
       })
       .from(billingClaims)
-      .where(
-        and(
-          eq(billingClaims.id, claimId),
-          eq(billingClaims.tenantId, tenantId),
-        ),
-      )
+      .where(and(eq(billingClaims.id, claimId), eq(billingClaims.tenantId, tenantId)))
       .then((r) => r[0]);
 
     if (!claim) throw new Error(`Claim ${claimId} not found`);
@@ -55,7 +50,7 @@ export class HessenDTAAdapter {
     // Hessen IK validation
     if (!claim.kostentraegerIk?.startsWith("580")) {
       throw new Error(
-        `HE DTA: Kostenträger-IK ${claim.kostentraegerIk} ist kein Hessen-Kostenträger (580xxxxxxx erwartet)`,
+        `HE DTA: Kostenträger-IK ${claim.kostentraegerIk} ist kein Hessen-Kostenträger (580xxxxxxx erwartet)`
       );
     }
 
@@ -72,14 +67,8 @@ export class HessenDTAAdapter {
         },
       })
       .from(billingPositions)
-      .leftJoin(
-        leistungskomplexe,
-        eq(billingPositions.lkId, leistungskomplexe.id),
-      )
-      .leftJoin(
-        serviceRecords,
-        eq(billingPositions.serviceRecordId, serviceRecords.id),
-      )
+      .leftJoin(leistungskomplexe, eq(billingPositions.lkId, leistungskomplexe.id))
+      .leftJoin(serviceRecords, eq(billingPositions.serviceRecordId, serviceRecords.id))
       .where(eq(billingPositions.claimId, claimId));
 
     if (positions.length === 0) {
@@ -89,9 +78,7 @@ export class HessenDTAAdapter {
     const patient = await db
       .select()
       .from(patients)
-      .where(
-        and(eq(patients.id, claim.patientId), eq(patients.tenantId, tenantId)),
-      )
+      .where(and(eq(patients.id, claim.patientId), eq(patients.tenantId, tenantId)))
       .then((r) => r[0]);
 
     if (!patient) throw new Error("Patient not found");
@@ -102,8 +89,7 @@ export class HessenDTAAdapter {
       .where(eq(tenants.id, tenantId))
       .then((r) => r[0]);
 
-    if (!tenant?.ikNummer)
-      throw new Error("Tenant or IK number not configured");
+    if (!tenant?.ikNummer) throw new Error("Tenant or IK number not configured");
 
     const cost = await db
       .select()
@@ -218,15 +204,13 @@ class HessenDTA302Builder {
 
     // Header — Hessen adds bundesland code "HE" in the FKT segment (position 6)
     this.lines.push(
-      `FKT|01|07|${this.config.senderIK}|${this.config.receiverIK}|${this.config.creationDate}|HE`,
+      `FKT|01|07|${this.config.senderIK}|${this.config.receiverIK}|${this.config.creationDate}|HE`
     );
 
     this.lines.push(
-      `SND|${this.config.senderIK}|${this.config.senderName}|${this.config.billingPeriod}`,
+      `SND|${this.config.senderIK}|${this.config.senderName}|${this.config.billingPeriod}`
     );
-    this.lines.push(
-      `REC|${this.config.receiverIK}|${this.config.receiverName}`,
-    );
+    this.lines.push(`REC|${this.config.receiverIK}|${this.config.receiverName}`);
 
     // Record type 13 = ambulante Pflege (SGB XI)
     this.lines.push("REC|13");
@@ -234,15 +218,9 @@ class HessenDTA302Builder {
     // Hessen Meldungskennung segment (HE-specific)
     this.lines.push(`MLD|HE|${this.config.billingPeriod}|AMP`);
 
-    this.lines.push(
-      `NAM|${this.config.patient.lastName}|${this.config.patient.firstName}`,
-    );
-    this.lines.push(
-      `ADR|${this.config.patient.street}|${this.config.patient.houseNumber}`,
-    );
-    this.lines.push(
-      `PLZ|${this.config.patient.postalCode}|${this.config.patient.city}`,
-    );
+    this.lines.push(`NAM|${this.config.patient.lastName}|${this.config.patient.firstName}`);
+    this.lines.push(`ADR|${this.config.patient.street}|${this.config.patient.houseNumber}`);
+    this.lines.push(`PLZ|${this.config.patient.postalCode}|${this.config.patient.city}`);
     this.lines.push(`DOB|${dob.replace(/-/g, "")}`);
 
     if (this.config.patient.versichertenNummer) {
@@ -254,13 +232,10 @@ class HessenDTA302Builder {
       const posCents = pos.quantity * pos.unitCents;
       totalCents += posCents;
 
-      const performedDate = pos.performedAt
-        .toISOString()
-        .split("T")[0]
-        .replace(/-/g, "");
+      const performedDate = pos.performedAt.toISOString().split("T")[0].replace(/-/g, "");
 
       this.lines.push(
-        `SLF|${pos.lkNumber}|${pos.quantity}|${pos.unitCents}|${posCents}|${performedDate}`,
+        `SLF|${pos.lkNumber}|${pos.quantity}|${pos.unitCents}|${posCents}|${performedDate}`
       );
     }
 

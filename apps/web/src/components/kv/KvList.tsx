@@ -10,14 +10,13 @@ import { KvStatusBadge } from "./KvStatusBadge";
 import { listEstimates, leistungsartLabel } from "@/lib/api/kv";
 import type { Estimate, EstimateStatus, Leistungsart } from "@/lib/api/kv";
 
-const STATUS_FILTERS: Array<{ value: EstimateStatus | "all"; label: string }> =
-  [
-    { value: "all", label: "Alle" },
-    { value: "draft", label: "Entwurf" },
-    { value: "sent", label: "Gesendet" },
-    { value: "accepted", label: "Akzeptiert" },
-    { value: "rejected", label: "Abgelehnt" },
-  ];
+const STATUS_FILTERS: Array<{ value: EstimateStatus | "all"; label: string }> = [
+  { value: "all", label: "Alle" },
+  { value: "draft", label: "Entwurf" },
+  { value: "sent", label: "Gesendet" },
+  { value: "accepted", label: "Akzeptiert" },
+  { value: "rejected", label: "Abgelehnt" },
+];
 
 export const KvList: React.FC = () => {
   const router = useRouter();
@@ -25,16 +24,14 @@ export const KvList: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [search, setSearch] = useState("");
-  const [statusFilter, setStatusFilter] = useState<EstimateStatus | "all">(
-    "all",
-  );
+  const [statusFilter, setStatusFilter] = useState<EstimateStatus | "all">("all");
 
   const load = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
       const data = await listEstimates(
-        statusFilter !== "all" ? { status: statusFilter } : undefined,
+        statusFilter !== "all" ? { status: statusFilter } : undefined
       );
       setEstimates(data);
     } catch {
@@ -52,9 +49,7 @@ export const KvList: React.FC = () => {
     ? estimates.filter(
         (e) =>
           e.estimateNumber.toLowerCase().includes(search.toLowerCase()) ||
-          leistungsartLabel(e.leistungsart)
-            .toLowerCase()
-            .includes(search.toLowerCase()),
+          leistungsartLabel(e.leistungsart).toLowerCase().includes(search.toLowerCase())
       )
     : estimates;
 
@@ -65,11 +60,7 @@ export const KvList: React.FC = () => {
           <h1 className="text-h2 font-bold text-slate-900 dark:text-slate-50">
             Kostenvoranschläge
           </h1>
-          <Button
-            size="sm"
-            variant="primary"
-            onClick={() => router.push("/kv/neu")}
-          >
+          <Button size="sm" variant="primary" onClick={() => router.push("/kv/neu")}>
             + Neu
           </Button>
         </div>
@@ -109,9 +100,7 @@ export const KvList: React.FC = () => {
           </div>
         ) : error ? (
           <div className="text-center py-12 space-y-3">
-            <p className="text-body text-error-600 dark:text-error-400">
-              {error}
-            </p>
+            <p className="text-body text-error-600 dark:text-error-400">{error}</p>
             <Button size="sm" variant="secondary" onClick={load}>
               Erneut versuchen
             </Button>
@@ -142,8 +131,8 @@ export const KvList: React.FC = () => {
                   {leistungsartLabel(est.leistungsart)}
                 </p>
                 <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                  Gültig: {new Date(est.validFrom).toLocaleDateString("de-DE")}{" "}
-                  – {new Date(est.validTo).toLocaleDateString("de-DE")}
+                  Gültig: {new Date(est.validFrom).toLocaleDateString("de-DE")} –{" "}
+                  {new Date(est.validTo).toLocaleDateString("de-DE")}
                 </p>
               </CardContent>
             </Card>

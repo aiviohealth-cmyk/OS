@@ -19,11 +19,7 @@ interface UseFormValidationOptions {
   validate?: (values: FormFields) => FormErrors;
 }
 
-export function useFormValidation({
-  initialValues,
-  onSubmit,
-  validate,
-}: UseFormValidationOptions) {
+export function useFormValidation({ initialValues, onSubmit, validate }: UseFormValidationOptions) {
   const [values, setValues] = useState<FormFields>(initialValues);
   const [errors, setErrors] = useState<FormErrors>({});
   const [touched, setTouched] = useState<FormTouched>({});
@@ -36,15 +32,11 @@ export function useFormValidation({
       const allErrors = validate({ ...values, [name]: value });
       return allErrors[name] || "";
     },
-    [values, validate],
+    [values, validate]
   );
 
   const handleChange = useCallback(
-    (
-      e: React.ChangeEvent<
-        HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
-      >,
-    ) => {
+    (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
       const { name, value, type } = e.target;
 
       let fieldValue: any = value;
@@ -64,15 +56,11 @@ export function useFormValidation({
         }));
       }
     },
-    [touched, validateField],
+    [touched, validateField]
   );
 
   const handleBlur = useCallback(
-    (
-      e: React.FocusEvent<
-        HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
-      >,
-    ) => {
+    (e: React.FocusEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
       const { name } = e.target;
 
       setTouched((prev) => ({ ...prev, [name]: true }));
@@ -83,7 +71,7 @@ export function useFormValidation({
         [name]: fieldError,
       }));
     },
-    [values, validateField],
+    [values, validateField]
   );
 
   const handleSubmit = useCallback(
@@ -122,7 +110,7 @@ export function useFormValidation({
         }
       }
     },
-    [values, validate, onSubmit],
+    [values, validate, onSubmit]
   );
 
   const reset = useCallback(() => {

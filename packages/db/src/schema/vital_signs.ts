@@ -1,12 +1,4 @@
-import {
-  pgTable,
-  text,
-  timestamp,
-  integer,
-  numeric,
-  varchar,
-  check,
-} from "drizzle-orm/pg-core";
+import { pgTable, text, timestamp, integer, numeric, varchar, check } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
 import { tenants } from "./tenants.js";
 import { patients } from "./patients.js";
@@ -25,9 +17,7 @@ export const vitalSigns = pgTable(
     recordedBy: text("recorded_by")
       .notNull()
       .references(() => staff.id, { onDelete: "restrict" }),
-    recordedAt: timestamp("recorded_at", { withTimezone: true })
-      .notNull()
-      .defaultNow(),
+    recordedAt: timestamp("recorded_at", { withTimezone: true }).notNull().defaultNow(),
     systolicBp: integer("systolic_bp"),
     diastolicBp: integer("diastolic_bp"),
     pulse: integer("pulse"),
@@ -38,19 +28,12 @@ export const vitalSigns = pgTable(
     painNrs: integer("pain_nrs"),
     notes: text("notes"),
     clientId: varchar("client_id", { length: 36 }).unique(),
-    createdAt: timestamp("created_at", { withTimezone: true })
-      .notNull()
-      .defaultNow(),
-    updatedAt: timestamp("updated_at", { withTimezone: true })
-      .notNull()
-      .defaultNow(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => ({
-    painNrsCheck: check(
-      "pain_nrs_check",
-      sql`${table.painNrs} >= 0 AND ${table.painNrs} <= 10`,
-    ),
-  }),
+    painNrsCheck: check("pain_nrs_check", sql`${table.painNrs} >= 0 AND ${table.painNrs} <= 10`),
+  })
 );
 
 export type VitalSign = typeof vitalSigns.$inferSelect;

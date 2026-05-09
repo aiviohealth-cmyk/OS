@@ -19,9 +19,7 @@ export async function pflegebudgetsRoutes(fastify: FastifyInstance) {
       const month = Number(query.month) || now.getMonth() + 1;
 
       if (month < 1 || month > 12) {
-        return reply
-          .status(400)
-          .send({ error: "month muss zwischen 1 und 12 liegen" });
+        return reply.status(400).send({ error: "month muss zwischen 1 und 12 liegen" });
       }
 
       try {
@@ -34,7 +32,7 @@ export async function pflegebudgetsRoutes(fastify: FastifyInstance) {
         }
         return reply.status(500).send({ error: String(error) });
       }
-    },
+    }
   );
 
   // GET /v1/kv/pflegebudgets/limits?pflegeGrad=pg3
@@ -50,6 +48,6 @@ export async function pflegebudgetsRoutes(fastify: FastifyInstance) {
 
       const limits = PflegebudgetService.getBudgetLimits(pflegeGrad);
       return reply.send({ pflegeGrad, ...limits });
-    },
+    }
   );
 }

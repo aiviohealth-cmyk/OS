@@ -1,8 +1,4 @@
-export type IntakeMethod =
-  | "manuell"
-  | "nfc"
-  | "verordnung_qr"
-  | "medikationsplan_qr";
+export type IntakeMethod = "manuell" | "nfc" | "verordnung_qr" | "medikationsplan_qr";
 
 export interface Medikament {
   name: string;

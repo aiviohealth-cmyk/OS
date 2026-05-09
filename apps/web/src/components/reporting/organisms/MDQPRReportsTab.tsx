@@ -39,11 +39,7 @@ export function MDQPRReportsTab() {
         {qprData ? (
           <div className="space-y-3">
             {qprData.quarters.map((q) => (
-              <QPRReportCard
-                key={q.id}
-                quarter={q}
-                isCurrent={q.id === qprData.currentQuarter}
-              />
+              <QPRReportCard key={q.id} quarter={q} isCurrent={q.id === qprData.currentQuarter} />
             ))}
           </div>
         ) : (

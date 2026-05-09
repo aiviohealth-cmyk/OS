@@ -31,10 +31,7 @@ export class PflegebudgetService {
     this.tenantId = tenantId;
   }
 
-  async getBudgetOverview(
-    patientId: string,
-    monat?: string,
-  ): Promise<BudgetOverview> {
+  async getBudgetOverview(patientId: string, monat?: string): Promise<BudgetOverview> {
     const db = await createTenantDb(this.tenantId);
 
     const targetMonat = monat ?? this.currentMonat();
@@ -42,10 +39,7 @@ export class PflegebudgetService {
 
     // Load patient
     const patient = await db.query.patients.findFirst({
-      where: and(
-        eq(patients.id, patientId),
-        eq(patients.tenantId, this.tenantId),
-      ),
+      where: and(eq(patients.id, patientId), eq(patients.tenantId, this.tenantId)),
     });
     if (!patient) throw new Error("PATIENT_NOT_FOUND");
 
@@ -55,7 +49,7 @@ export class PflegebudgetService {
     const configs = await db.query.pflegebudgetConfig.findMany({
       where: and(
         eq(pflegebudgetConfig.pflegegrad, pflegegrad),
-        lte(pflegebudgetConfig.gueltigAb, `${targetMonat}-01`),
+        lte(pflegebudgetConfig.gueltigAb, `${targetMonat}-01`)
       ),
     });
 
@@ -63,10 +57,7 @@ export class PflegebudgetService {
     const latestConfig: Record<string, number> = {};
     for (const c of configs) {
       const current = latestConfig[c.budgetArt];
-      if (
-        !current ||
-        c.gueltigAb > (latestConfig[`_date_${c.budgetArt}`] ?? "")
-      ) {
+      if (!current || c.gueltigAb > (latestConfig[`_date_${c.budgetArt}`] ?? "")) {
         latestConfig[c.budgetArt] = c.betragCents;
         latestConfig[`_date_${c.budgetArt}`] = c.gueltigAb as any;
       }
@@ -77,7 +68,7 @@ export class PflegebudgetService {
       where: and(
         eq(carePlans.patientId, patientId),
         eq(carePlans.tenantId, this.tenantId),
-        eq(carePlans.lpStatus as any, "approved"),
+        eq(carePlans.lpStatus as any, "approved")
       ),
     });
 
@@ -93,7 +84,7 @@ export class PflegebudgetService {
         const preis = await db.query.leistungskomplexPreise.findFirst({
           where: and(
             eq(leistungskomplexPreise.lkId, item.leistungskomplexId),
-            isNull(leistungskomplexPreise.effectiveTo),
+            isNull(leistungskomplexPreise.effectiveTo)
           ),
         });
         if (preis) {
@@ -109,7 +100,7 @@ export class PflegebudgetService {
         eq(serviceRecords.patientId, patientId),
         eq(serviceRecords.tenantId, this.tenantId),
         gte(serviceRecords.performedAt, monatStart),
-        lte(serviceRecords.performedAt, monatEnd),
+        lte(serviceRecords.performedAt, monatEnd)
       ),
     });
 
@@ -118,7 +109,7 @@ export class PflegebudgetService {
       const preis = await db.query.leistungskomplexPreise.findFirst({
         where: and(
           eq(leistungskomplexPreise.lkId, rec.lkId),
-          isNull(leistungskomplexPreise.effectiveTo),
+          isNull(leistungskomplexPreise.effectiveTo)
         ),
       });
       if (preis) {
@@ -126,20 +117,14 @@ export class PflegebudgetService {
       }
     }
 
-    const behandlungspflegeBudget =
-      (patient as any).behandlungspflegeBudgetCents ?? 0;
+    const behandlungspflegeBudget = (patient as any).behandlungspflegeBudgetCents ?? 0;
 
     const budgets: BudgetOverview["budgets"] = [];
 
-    for (const art of [
-      "pflegegeld",
-      "sachleistung",
-      "entlastungsbetrag",
-    ] as const) {
+    for (const art of ["pflegegeld", "sachleistung", "entlastungsbetrag"] as const) {
       const gesamtCents = latestConfig[art] ?? 0;
       const verplant = art === "sachleistung" ? verplantCentsSachleistung : 0;
-      const verbraucht =
-        art === "sachleistung" ? verbrauchtCentsSachleistung : 0;
+      const verbraucht = art === "sachleistung" ? verbrauchtCentsSachleistung : 0;
       const rest = gesamtCents - verbraucht;
       budgets.push({
         art,

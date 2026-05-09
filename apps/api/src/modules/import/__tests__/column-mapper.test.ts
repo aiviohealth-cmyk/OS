@@ -10,13 +10,7 @@ import {
 
 describe("autoMapColumns (patients)", () => {
   it("maps standard German headers", () => {
-    const result = autoMapColumns([
-      "Vorname",
-      "Nachname",
-      "Geburtsdatum",
-      "PLZ",
-      "Ort",
-    ]);
+    const result = autoMapColumns(["Vorname", "Nachname", "Geburtsdatum", "PLZ", "Ort"]);
     expect(result["Vorname"]).toBe("firstName");
     expect(result["Nachname"]).toBe("lastName");
     expect(result["Geburtsdatum"]).toBe("dateOfBirth");
@@ -25,12 +19,7 @@ describe("autoMapColumns (patients)", () => {
   });
 
   it("maps Medifox-style headers case-insensitively", () => {
-    const result = autoMapColumns([
-      "VORNAME",
-      "NACHNAME",
-      "GEB.DATUM",
-      "PFLEGEGRAD",
-    ]);
+    const result = autoMapColumns(["VORNAME", "NACHNAME", "GEB.DATUM", "PFLEGEGRAD"]);
     expect(result["VORNAME"]).toBe("firstName");
     expect(result["NACHNAME"]).toBe("lastName");
     expect(result["GEB.DATUM"]).toBe("dateOfBirth");

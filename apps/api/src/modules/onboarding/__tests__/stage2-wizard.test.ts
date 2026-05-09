@@ -172,7 +172,7 @@ vi.mock("@aivio/db", async () => {
 describe("saveWizardProgress — validation rejection", () => {
   it("throws VALIDATION_ERROR for invalid IK-Nummer", async () => {
     await expect(
-      saveWizardProgress(TENANT_ID, { institutionskennzeichen: "123456789" }),
+      saveWizardProgress(TENANT_ID, { institutionskennzeichen: "123456789" })
     ).rejects.toMatchObject({ code: "VALIDATION_ERROR" });
   });
 
@@ -183,14 +183,12 @@ describe("saveWizardProgress — validation rejection", () => {
           iban: "DE00000000000000000000",
           accountHolder: "Test GmbH",
         },
-      }),
+      })
     ).rejects.toMatchObject({ code: "VALIDATION_ERROR" });
   });
 
   it("throws VALIDATION_ERROR for invalid HKP format", async () => {
-    await expect(
-      saveWizardProgress(TENANT_ID, { hkpNumber: "12345" }),
-    ).rejects.toMatchObject({
+    await expect(saveWizardProgress(TENANT_ID, { hkpNumber: "12345" })).rejects.toMatchObject({
       code: "VALIDATION_ERROR",
     });
   });

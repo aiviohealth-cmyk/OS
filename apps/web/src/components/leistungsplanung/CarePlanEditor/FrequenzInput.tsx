@@ -12,12 +12,7 @@ interface FrequenzInputProps {
   disabled?: boolean;
 }
 
-const EINHEITEN: FrequenzEinheit[] = [
-  "taeglich",
-  "woechentlich",
-  "monatlich",
-  "pro_einsatz",
-];
+const EINHEITEN: FrequenzEinheit[] = ["taeglich", "woechentlich", "monatlich", "pro_einsatz"];
 
 export const FrequenzInput: React.FC<FrequenzInputProps> = ({
   frequenz,
@@ -33,11 +28,7 @@ export const FrequenzInput: React.FC<FrequenzInputProps> = ({
         min={1}
         max={99}
         value={frequenz}
-        onChange={(e) =>
-          onFrequenzChange(
-            Math.max(1, Number.parseInt(e.target.value, 10) || 1),
-          )
-        }
+        onChange={(e) => onFrequenzChange(Math.max(1, Number.parseInt(e.target.value, 10) || 1))}
         disabled={disabled}
         aria-label="Häufigkeit"
         className="

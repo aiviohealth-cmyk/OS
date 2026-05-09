@@ -25,8 +25,7 @@ export async function registerTasksRoutes(fastify: any) {
     {
       onRequest: [fastify.authenticate],
       schema: {
-        description:
-          "List tasks: inbox (assigned to me) + outbox (created by me)",
+        description: "List tasks: inbox (assigned to me) + outbox (created by me)",
         tags: ["Tasks"],
         querystring: {
           type: "object",
@@ -43,15 +42,9 @@ export async function registerTasksRoutes(fastify: any) {
       // biome-ignore lint/suspicious/noImplicitAnyLet: drizzle SQL condition type varies by branch
       let whereClause;
       if (view === "inbox") {
-        whereClause = and(
-          eq(tasks.tenantId, tenantId),
-          eq(tasks.assigneeUserId, userId),
-        );
+        whereClause = and(eq(tasks.tenantId, tenantId), eq(tasks.assigneeUserId, userId));
       } else if (view === "outbox") {
-        whereClause = and(
-          eq(tasks.tenantId, tenantId),
-          eq(tasks.createdByUserId, userId),
-        );
+        whereClause = and(eq(tasks.tenantId, tenantId), eq(tasks.createdByUserId, userId));
       } else {
         whereClause = eq(tasks.tenantId, tenantId);
       }
@@ -76,7 +69,7 @@ export async function registerTasksRoutes(fastify: any) {
         .orderBy(tasks.createdAt);
 
       return reply.send(rows);
-    },
+    }
   );
 
   // POST /api/v1/tasks
@@ -108,16 +101,9 @@ export async function registerTasksRoutes(fastify: any) {
         const [assignee] = await db
           .select({ id: users.id })
           .from(users)
-          .where(
-            and(
-              eq(users.id, body.assigneeUserId),
-              eq(users.tenantId, tenantId),
-            ),
-          );
+          .where(and(eq(users.id, body.assigneeUserId), eq(users.tenantId, tenantId)));
         if (!assignee) {
-          return reply
-            .code(400)
-            .send({ error: "Assignee not found in tenant" });
+          return reply.code(400).send({ error: "Assignee not found in tenant" });
         }
       }
 
@@ -136,7 +122,7 @@ export async function registerTasksRoutes(fastify: any) {
         .returning();
 
       return reply.code(201).send(created);
-    },
+    }
   );
 
   // PATCH /api/v1/tasks/:id
@@ -166,13 +152,8 @@ export async function registerTasksRoutes(fastify: any) {
       if (!existing) return reply.code(404).send({ error: "Task not found" });
 
       // Only creator or assignee may update
-      if (
-        existing.createdByUserId !== userId &&
-        existing.assigneeUserId !== userId
-      ) {
-        return reply
-          .code(403)
-          .send({ error: "Not authorized to update this task" });
+      if (existing.createdByUserId !== userId && existing.assigneeUserId !== userId) {
+        return reply.code(403).send({ error: "Not authorized to update this task" });
       }
 
       const body = UpdateTaskSchema.parse(request.body);
@@ -197,7 +178,7 @@ export async function registerTasksRoutes(fastify: any) {
         .returning();
 
       return reply.send(updated);
-    },
+    }
   );
 
   // DELETE /api/v1/tasks/:id
@@ -226,14 +207,12 @@ export async function registerTasksRoutes(fastify: any) {
 
       if (!existing) return reply.code(404).send({ error: "Task not found" });
       if (existing.createdByUserId !== userId) {
-        return reply
-          .code(403)
-          .send({ error: "Only the creator may delete a task" });
+        return reply.code(403).send({ error: "Only the creator may delete a task" });
       }
 
       await db.delete(tasks).where(eq(tasks.id, id));
       return reply.code(204).send();
-    },
+    }
   );
 
   // GET /api/v1/tasks/assignable-users — list users in tenant for assignment dropdown
@@ -260,6 +239,6 @@ export async function registerTasksRoutes(fastify: any) {
         .where(and(eq(users.tenantId, tenantId), eq(users.active, true)));
 
       return reply.send(rows);
-    },
+    }
   );
 }

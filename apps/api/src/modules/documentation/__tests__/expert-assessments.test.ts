@@ -12,10 +12,7 @@ describe("ExpertAssessmentsService.computeScore", () => {
         nutrition: 1,
         friction_shear: 1,
       };
-      const { score, riskLevel } = ExpertAssessmentsService.computeScore(
-        "DEKUBITUS",
-        data,
-      );
+      const { score, riskLevel } = ExpertAssessmentsService.computeScore("DEKUBITUS", data);
       expect(score).toBe(6);
       expect(riskLevel).toBe("HIGH");
     });
@@ -29,10 +26,7 @@ describe("ExpertAssessmentsService.computeScore", () => {
         nutrition: 2,
         friction_shear: 2,
       };
-      const { score, riskLevel } = ExpertAssessmentsService.computeScore(
-        "DEKUBITUS",
-        data,
-      );
+      const { score, riskLevel } = ExpertAssessmentsService.computeScore("DEKUBITUS", data);
       expect(score).toBe(12);
       expect(riskLevel).toBe("HIGH");
     });
@@ -46,10 +40,7 @@ describe("ExpertAssessmentsService.computeScore", () => {
         nutrition: 2,
         friction_shear: 2,
       };
-      const { score, riskLevel } = ExpertAssessmentsService.computeScore(
-        "DEKUBITUS",
-        data,
-      );
+      const { score, riskLevel } = ExpertAssessmentsService.computeScore("DEKUBITUS", data);
       expect(score).toBe(13);
       expect(riskLevel).toBe("MEDIUM");
     });
@@ -63,10 +54,7 @@ describe("ExpertAssessmentsService.computeScore", () => {
         nutrition: 3,
         friction_shear: 3,
       };
-      const { score, riskLevel } = ExpertAssessmentsService.computeScore(
-        "DEKUBITUS",
-        data,
-      );
+      const { score, riskLevel } = ExpertAssessmentsService.computeScore("DEKUBITUS", data);
       expect(score).toBe(18);
       expect(riskLevel).toBe("MEDIUM");
     });
@@ -80,10 +68,7 @@ describe("ExpertAssessmentsService.computeScore", () => {
         nutrition: 2,
         friction_shear: 1,
       };
-      const { score, riskLevel } = ExpertAssessmentsService.computeScore(
-        "DEKUBITUS",
-        data,
-      );
+      const { score, riskLevel } = ExpertAssessmentsService.computeScore("DEKUBITUS", data);
       expect(score).toBe(19);
       expect(riskLevel).toBe("LOW");
     });
@@ -97,10 +82,7 @@ describe("ExpertAssessmentsService.computeScore", () => {
         nutrition: 2,
         // friction_shear missing
       };
-      const { score, riskLevel } = ExpertAssessmentsService.computeScore(
-        "DEKUBITUS",
-        data,
-      );
+      const { score, riskLevel } = ExpertAssessmentsService.computeScore("DEKUBITUS", data);
       expect(score).toBeNull();
       expect(riskLevel).toBeNull();
     });
@@ -108,43 +90,31 @@ describe("ExpertAssessmentsService.computeScore", () => {
 
   describe("STURZ (Timed Up and Go)", () => {
     it("returns HIGH risk when tug_seconds > 12", () => {
-      const { score, riskLevel } = ExpertAssessmentsService.computeScore(
-        "STURZ",
-        {
-          tug_seconds: 15,
-        },
-      );
+      const { score, riskLevel } = ExpertAssessmentsService.computeScore("STURZ", {
+        tug_seconds: 15,
+      });
       expect(score).toBe(15);
       expect(riskLevel).toBe("HIGH");
     });
 
     it("returns MEDIUM risk when tug_seconds = 12", () => {
-      const { score, riskLevel } = ExpertAssessmentsService.computeScore(
-        "STURZ",
-        {
-          tug_seconds: 12,
-        },
-      );
+      const { score, riskLevel } = ExpertAssessmentsService.computeScore("STURZ", {
+        tug_seconds: 12,
+      });
       expect(score).toBe(12);
       expect(riskLevel).toBe("MEDIUM");
     });
 
     it("returns LOW risk when tug_seconds < 11", () => {
-      const { score, riskLevel } = ExpertAssessmentsService.computeScore(
-        "STURZ",
-        {
-          tug_seconds: 8,
-        },
-      );
+      const { score, riskLevel } = ExpertAssessmentsService.computeScore("STURZ", {
+        tug_seconds: 8,
+      });
       expect(score).toBe(8);
       expect(riskLevel).toBe("LOW");
     });
 
     it("returns null when tug_seconds is missing", () => {
-      const { score, riskLevel } = ExpertAssessmentsService.computeScore(
-        "STURZ",
-        {},
-      );
+      const { score, riskLevel } = ExpertAssessmentsService.computeScore("STURZ", {});
       expect(score).toBeNull();
       expect(riskLevel).toBeNull();
     });
@@ -152,54 +122,39 @@ describe("ExpertAssessmentsService.computeScore", () => {
 
   describe("ERNAEHRUNG (MNA)", () => {
     it("returns HIGH risk when mna_score < 17", () => {
-      const { score, riskLevel } = ExpertAssessmentsService.computeScore(
-        "ERNAEHRUNG",
-        {
-          mna_score: 14,
-        },
-      );
+      const { score, riskLevel } = ExpertAssessmentsService.computeScore("ERNAEHRUNG", {
+        mna_score: 14,
+      });
       expect(score).toBe(14);
       expect(riskLevel).toBe("HIGH");
     });
 
     it("returns MEDIUM risk when mna_score = 17", () => {
-      const { score, riskLevel } = ExpertAssessmentsService.computeScore(
-        "ERNAEHRUNG",
-        {
-          mna_score: 17,
-        },
-      );
+      const { score, riskLevel } = ExpertAssessmentsService.computeScore("ERNAEHRUNG", {
+        mna_score: 17,
+      });
       expect(score).toBe(17);
       expect(riskLevel).toBe("MEDIUM");
     });
 
     it("returns LOW risk when mna_score >= 24", () => {
-      const { score, riskLevel } = ExpertAssessmentsService.computeScore(
-        "ERNAEHRUNG",
-        {
-          mna_score: 25,
-        },
-      );
+      const { score, riskLevel } = ExpertAssessmentsService.computeScore("ERNAEHRUNG", {
+        mna_score: 25,
+      });
       expect(score).toBe(25);
       expect(riskLevel).toBe("LOW");
     });
 
     it("sums answers array when mna_score not provided", () => {
-      const { score, riskLevel } = ExpertAssessmentsService.computeScore(
-        "ERNAEHRUNG",
-        {
-          answers: [2, 3, 2, 1, 2, 1, 2, 1, 0, 1, 0, 1, 0, 1],
-        },
-      );
+      const { score, riskLevel } = ExpertAssessmentsService.computeScore("ERNAEHRUNG", {
+        answers: [2, 3, 2, 1, 2, 1, 2, 1, 0, 1, 0, 1, 0, 1],
+      });
       expect(score).toBe(17);
       expect(riskLevel).toBe("MEDIUM");
     });
 
     it("returns null when neither mna_score nor answers provided", () => {
-      const { score, riskLevel } = ExpertAssessmentsService.computeScore(
-        "ERNAEHRUNG",
-        {},
-      );
+      const { score, riskLevel } = ExpertAssessmentsService.computeScore("ERNAEHRUNG", {});
       expect(score).toBeNull();
       expect(riskLevel).toBeNull();
     });
@@ -246,34 +201,25 @@ describe("ExpertAssessmentsService.computeScore", () => {
 
   describe("WUNDEN", () => {
     it("returns LOW risk for 0 wounds", () => {
-      const { score, riskLevel } = ExpertAssessmentsService.computeScore(
-        "WUNDEN",
-        {
-          wound_count: 0,
-        },
-      );
+      const { score, riskLevel } = ExpertAssessmentsService.computeScore("WUNDEN", {
+        wound_count: 0,
+      });
       expect(score).toBe(0);
       expect(riskLevel).toBe("LOW");
     });
 
     it("returns MEDIUM risk for 2 wounds", () => {
-      const { score, riskLevel } = ExpertAssessmentsService.computeScore(
-        "WUNDEN",
-        {
-          wound_count: 2,
-        },
-      );
+      const { score, riskLevel } = ExpertAssessmentsService.computeScore("WUNDEN", {
+        wound_count: 2,
+      });
       expect(score).toBe(2);
       expect(riskLevel).toBe("MEDIUM");
     });
 
     it("returns HIGH risk for 3+ wounds", () => {
-      const { score, riskLevel } = ExpertAssessmentsService.computeScore(
-        "WUNDEN",
-        {
-          wound_count: 5,
-        },
-      );
+      const { score, riskLevel } = ExpertAssessmentsService.computeScore("WUNDEN", {
+        wound_count: 5,
+      });
       expect(score).toBe(5);
       expect(riskLevel).toBe("HIGH");
     });
@@ -281,10 +227,7 @@ describe("ExpertAssessmentsService.computeScore", () => {
 
   describe("Unknown type", () => {
     it("returns null for unknown standard type", () => {
-      const { score, riskLevel } = ExpertAssessmentsService.computeScore(
-        "UNKNOWN_TYPE",
-        {},
-      );
+      const { score, riskLevel } = ExpertAssessmentsService.computeScore("UNKNOWN_TYPE", {});
       expect(score).toBeNull();
       expect(riskLevel).toBeNull();
     });

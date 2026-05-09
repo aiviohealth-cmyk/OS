@@ -56,13 +56,7 @@ const mockTemplates: DocTemplate[] = [
     section: "sis",
     content:
       "Orientierung (Person/Ort/Zeit): __\nGedächtnisleistung: __\nKommunikationsfähigkeit: __\nVerhaltensauffälligkeiten: __\nPflegerelevante Besonderheiten: __",
-    fields: [
-      "Orientierung",
-      "Gedächtnis",
-      "Kommunikation",
-      "Verhalten",
-      "Besonderheiten",
-    ],
+    fields: ["Orientierung", "Gedächtnis", "Kommunikation", "Verhalten", "Besonderheiten"],
   },
   {
     id: "tmpl-9",
@@ -70,14 +64,7 @@ const mockTemplates: DocTemplate[] = [
     section: "sis",
     content:
       "Schmerzlokalisation: __\nSchmerzintensität (NRS 0-10): __\nSchmerzqualität: __\nSchmerzauslöser: __\nSchmerzlinderung durch: __\nAktuelle Schmerzmedikation: __",
-    fields: [
-      "Lokalisation",
-      "Intensität (NRS)",
-      "Qualität",
-      "Auslöser",
-      "Linderung",
-      "Medikation",
-    ],
+    fields: ["Lokalisation", "Intensität (NRS)", "Qualität", "Auslöser", "Linderung", "Medikation"],
   },
   // Care-Plan Templates
   {
@@ -93,13 +80,7 @@ const mockTemplates: DocTemplate[] = [
     section: "care-plan",
     content:
       "Geänderter Bereich: __\nBisherige Maßnahme: __\nNeue Maßnahme: __\nGrund der Änderung: __\nGültig ab: __",
-    fields: [
-      "Bereich",
-      "Bisherige Maßnahme",
-      "Neue Maßnahme",
-      "Grund",
-      "Datum",
-    ],
+    fields: ["Bereich", "Bisherige Maßnahme", "Neue Maßnahme", "Grund", "Datum"],
   },
   // Progress Templates
   {
@@ -132,14 +113,7 @@ const mockTemplates: DocTemplate[] = [
     section: "progress",
     content:
       "Medikament: __\nDosierung: __\nApplikationsform: __\nUhrzeit: __\nWirkung/Reaktion: __\nBesonderheiten: __",
-    fields: [
-      "Medikament",
-      "Dosierung",
-      "Form",
-      "Uhrzeit",
-      "Reaktion",
-      "Besonderheiten",
-    ],
+    fields: ["Medikament", "Dosierung", "Form", "Uhrzeit", "Reaktion", "Besonderheiten"],
   },
   {
     id: "tmpl-8",
@@ -162,29 +136,22 @@ const mockTemplates: DocTemplate[] = [
 
 export function useDocumentation() {
   const [entries, setEntries] = useState<DocEntry[]>([]);
-  const [currentEntry, setCurrentEntry] = useState<Partial<DocEntry> | null>(
-    null,
-  );
-  const [selectedTemplate, setSelectedTemplate] = useState<DocTemplate | null>(
-    null,
-  );
+  const [currentEntry, setCurrentEntry] = useState<Partial<DocEntry> | null>(null);
+  const [selectedTemplate, setSelectedTemplate] = useState<DocTemplate | null>(null);
 
-  const startEntry = useCallback(
-    (patientId: string, visitId: string, section: DocSection) => {
-      setCurrentEntry({
-        id: `doc-${Date.now()}`,
-        patientId,
-        visitId,
-        section,
-        title: "",
-        content: "",
-        status: "draft",
-        createdAt: new Date(),
-        updatedAt: new Date(),
-      });
-    },
-    [],
-  );
+  const startEntry = useCallback((patientId: string, visitId: string, section: DocSection) => {
+    setCurrentEntry({
+      id: `doc-${Date.now()}`,
+      patientId,
+      visitId,
+      section,
+      title: "",
+      content: "",
+      status: "draft",
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    });
+  }, []);
 
   const applyTemplate = useCallback(
     (template: DocTemplate) => {
@@ -198,7 +165,7 @@ export function useDocumentation() {
         });
       }
     },
-    [currentEntry],
+    [currentEntry]
   );
 
   const updateContent = useCallback(
@@ -211,7 +178,7 @@ export function useDocumentation() {
         });
       }
     },
-    [currentEntry],
+    [currentEntry]
   );
 
   const updateTitle = useCallback(
@@ -224,7 +191,7 @@ export function useDocumentation() {
         });
       }
     },
-    [currentEntry],
+    [currentEntry]
   );
 
   const saveEntry = useCallback(() => {

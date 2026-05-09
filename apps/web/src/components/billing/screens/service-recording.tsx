@@ -17,9 +17,7 @@ export function ServiceRecordingScreen({
   onCancel,
 }: ServiceRecordingScreenProps) {
   const [selectedLK, setSelectedLK] = useState<string | null>(null);
-  const [performedAt, setPerformedAt] = useState<string>(
-    new Date().toISOString().split("T")[0],
-  );
+  const [performedAt, setPerformedAt] = useState<string>(new Date().toISOString().split("T")[0]);
   const [quantity, setQuantity] = useState(1);
   const [isConfirming, setIsConfirming] = useState(false);
   const [recordId, setRecordId] = useState<string | null>(null);
@@ -112,9 +110,7 @@ export function ServiceRecordingScreen({
 
         <div className="flex-1 space-y-3">
           <div className="p-3 bg-blue-50 rounded border border-blue-200">
-            <p className="text-sm text-gray-700">
-              Bitte mit Fingerabdruck oder Face ID bestätigen
-            </p>
+            <p className="text-sm text-gray-700">Bitte mit Fingerabdruck oder Face ID bestätigen</p>
           </div>
 
           <div className="bg-gray-50 p-3 rounded space-y-2">
@@ -172,9 +168,7 @@ export function ServiceRecordingScreen({
         {/* Quick LK Selection */}
         <div>
           {/* biome-ignore lint/a11y/noLabelWithoutControl: section heading for LK buttons below, not a form control label */}
-          <label className="block text-sm font-medium text-gray-700 mb-2">
-            Leistung
-          </label>
+          <label className="block text-sm font-medium text-gray-700 mb-2">Leistung</label>
           <div className="grid grid-cols-2 gap-2">
             {commonLKs?.map((lk) => (
               <button
@@ -197,9 +191,7 @@ export function ServiceRecordingScreen({
         {/* Date/Time */}
         <div>
           {/* biome-ignore lint/a11y/noLabelWithoutControl: label for adjacent sibling date input below */}
-          <label className="block text-sm font-medium text-gray-700 mb-2">
-            Datum
-          </label>
+          <label className="block text-sm font-medium text-gray-700 mb-2">Datum</label>
           <input
             type="date"
             value={performedAt}
@@ -211,9 +203,7 @@ export function ServiceRecordingScreen({
         {/* Quantity */}
         <div>
           {/* biome-ignore lint/a11y/noLabelWithoutControl: section heading for quantity controls below */}
-          <label className="block text-sm font-medium text-gray-700 mb-2">
-            Menge
-          </label>
+          <label className="block text-sm font-medium text-gray-700 mb-2">Menge</label>
           <div className="flex items-center gap-2">
             <button
               type="button"
@@ -225,9 +215,7 @@ export function ServiceRecordingScreen({
             <input
               type="number"
               value={quantity}
-              onChange={(e) =>
-                setQuantity(Math.max(1, Number.parseInt(e.target.value) || 1))
-              }
+              onChange={(e) => setQuantity(Math.max(1, Number.parseInt(e.target.value) || 1))}
               className="flex-1 px-3 py-2 border border-gray-300 rounded-lg text-center"
             />
             <button

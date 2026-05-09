@@ -1,22 +1,13 @@
 // @ts-nocheck
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
-import {
-  leistungsplaene,
-  leistungsplanPositionen,
-  leistungsplanStatusEnum,
-} from "@aivio/db";
+import { leistungsplaene, leistungsplanPositionen, leistungsplanStatusEnum } from "@aivio/db";
 import { db } from "@aivio/db";
 import { and, eq, isNull } from "@aivio/db";
 
 const positionSchema = z.object({
   lkId: z.string(),
-  frequenzTyp: z.enum([
-    "taeglich",
-    "3x_woechentlich",
-    "woechentlich",
-    "nach_bedarf",
-  ]),
+  frequenzTyp: z.enum(["taeglich", "3x_woechentlich", "woechentlich", "nach_bedarf"]),
   frequenzWert: z.number().int().positive().default(1),
   priceCents: z.number().int().nonnegative().default(0),
   position: z.number().int().nonnegative().default(0),
@@ -64,7 +55,7 @@ export async function leistungsplaeneRoutes(fastify: FastifyInstance) {
               frequenzWert: pos.frequenzWert,
               priceCents: pos.priceCents,
               position: pos.position ?? i,
-            })),
+            }))
           );
         }
 
@@ -77,7 +68,7 @@ export async function leistungsplaeneRoutes(fastify: FastifyInstance) {
       } catch (error) {
         return reply.status(400).send({ error: String(error) });
       }
-    },
+    }
   );
 
   // GET /v1/patients/:patientId/leistungsplaene
@@ -97,12 +88,12 @@ export async function leistungsplaeneRoutes(fastify: FastifyInstance) {
           and(
             eq(leistungsplaene.tenantId, tenantId),
             eq(leistungsplaene.patientId, patientId),
-            isNull(leistungsplaene.deletedAt),
-          ),
+            isNull(leistungsplaene.deletedAt)
+          )
         );
 
       return reply.send(plans);
-    },
+    }
   );
 
   // GET /v1/leistungsplaene/:id
@@ -122,8 +113,8 @@ export async function leistungsplaeneRoutes(fastify: FastifyInstance) {
           and(
             eq(leistungsplaene.id, id),
             eq(leistungsplaene.tenantId, tenantId),
-            isNull(leistungsplaene.deletedAt),
-          ),
+            isNull(leistungsplaene.deletedAt)
+          )
         );
 
       if (!plan) return reply.status(404).send({ error: "Not found" });
@@ -132,15 +123,12 @@ export async function leistungsplaeneRoutes(fastify: FastifyInstance) {
         .select()
         .from(leistungsplanPositionen)
         .where(
-          and(
-            eq(leistungsplanPositionen.planId, id),
-            isNull(leistungsplanPositionen.deletedAt),
-          ),
+          and(eq(leistungsplanPositionen.planId, id), isNull(leistungsplanPositionen.deletedAt))
         )
         .orderBy(leistungsplanPositionen.position);
 
       return reply.send({ ...plan, positionen });
-    },
+    }
   );
 
   // PATCH /v1/leistungsplaene/:id
@@ -165,21 +153,17 @@ export async function leistungsplaeneRoutes(fastify: FastifyInstance) {
             and(
               eq(leistungsplaene.id, id),
               eq(leistungsplaene.tenantId, tenantId),
-              isNull(leistungsplaene.deletedAt),
-            ),
+              isNull(leistungsplaene.deletedAt)
+            )
           );
 
         if (!existing) return reply.status(404).send({ error: "Not found" });
 
         if (existing.status === "archiviert") {
-          return reply
-            .status(400)
-            .send({ error: "Archived plans cannot be modified" });
+          return reply.status(400).send({ error: "Archived plans cannot be modified" });
         }
         if (existing.status === "freigegeben" && status === "entwurf") {
-          return reply
-            .status(400)
-            .send({ error: "Released plans cannot be reverted to draft" });
+          return reply.status(400).send({ error: "Released plans cannot be reverted to draft" });
         }
 
         const [updated] = await db
@@ -192,7 +176,7 @@ export async function leistungsplaeneRoutes(fastify: FastifyInstance) {
       } catch (error) {
         return reply.status(400).send({ error: String(error) });
       }
-    },
+    }
   );
 
   // DELETE /v1/leistungsplaene/:id/positionen/:posId
@@ -215,28 +199,23 @@ export async function leistungsplaeneRoutes(fastify: FastifyInstance) {
           and(
             eq(leistungsplaene.id, planId),
             eq(leistungsplaene.tenantId, tenantId),
-            isNull(leistungsplaene.deletedAt),
-          ),
+            isNull(leistungsplaene.deletedAt)
+          )
         );
 
       if (!plan) return reply.status(404).send({ error: "Plan not found" });
       if (plan.status !== "entwurf") {
-        return reply
-          .status(400)
-          .send({ error: "Only draft plans can be modified" });
+        return reply.status(400).send({ error: "Only draft plans can be modified" });
       }
 
       await db
         .update(leistungsplanPositionen)
         .set({ deletedAt: new Date() })
         .where(
-          and(
-            eq(leistungsplanPositionen.id, posId),
-            eq(leistungsplanPositionen.planId, planId),
-          ),
+          and(eq(leistungsplanPositionen.id, posId), eq(leistungsplanPositionen.planId, planId))
         );
 
       return reply.status(204).send();
-    },
+    }
   );
 }

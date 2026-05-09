@@ -124,23 +124,17 @@ describe("Billing Module Integration Tests", () => {
         .then((rows) => rows.map((r) => r.id));
 
       if (claimIds.length > 0) {
-        await db
-          .delete(billingPositions)
-          .where(inArray(billingPositions.claimId, claimIds));
+        await db.delete(billingPositions).where(inArray(billingPositions.claimId, claimIds));
       }
 
       // Delete service_records explicitly before tenant (avoids service_records_lk_id_fk)
-      await db
-        .delete(serviceRecords)
-        .where(eq(serviceRecords.tenantId, TENANT_ID));
+      await db.delete(serviceRecords).where(eq(serviceRecords.tenantId, TENANT_ID));
 
       await db.delete(tenants).where(eq(tenants.id, TENANT_ID));
     }
     // Shared-catalog LK is not cascade-deleted with the tenant; delete it last
     if (LK01_ID) {
-      await db
-        .delete(leistungskomplexe)
-        .where(eq(leistungskomplexe.id, LK01_ID));
+      await db.delete(leistungskomplexe).where(eq(leistungskomplexe.id, LK01_ID));
     }
   });
 
@@ -196,11 +190,7 @@ describe("Billing Module Integration Tests", () => {
       });
 
       // Close period (should generate claims)
-      const { claimsGenerated } = await billingPeriodsService.closePeriod(
-        TENANT_ID,
-        2026,
-        4,
-      );
+      const { claimsGenerated } = await billingPeriodsService.closePeriod(TENANT_ID, 2026, 4);
 
       expect(claimsGenerated).toBeGreaterThan(0);
 
@@ -212,8 +202,8 @@ describe("Billing Module Integration Tests", () => {
           and(
             eq(billingPeriods.tenantId, TENANT_ID),
             eq(billingPeriods.year, 2026),
-            eq(billingPeriods.month, 4),
-          ),
+            eq(billingPeriods.month, 4)
+          )
         )
         .then((r) => r[0]);
 
@@ -225,12 +215,7 @@ describe("Billing Module Integration Tests", () => {
       const claims = await db
         .select()
         .from(billingClaims)
-        .where(
-          and(
-            eq(billingClaims.tenantId, TENANT_ID),
-            eq(billingClaims.patientId, PATIENT_ID),
-          ),
-        );
+        .where(and(eq(billingClaims.tenantId, TENANT_ID), eq(billingClaims.patientId, PATIENT_ID)));
 
       expect(claims.length).toBeGreaterThan(0);
       const claim = claims[0];
@@ -250,21 +235,13 @@ describe("Billing Module Integration Tests", () => {
       const claims = await db
         .select()
         .from(billingClaims)
-        .where(
-          and(
-            eq(billingClaims.tenantId, TENANT_ID),
-            eq(billingClaims.patientId, PATIENT_ID),
-          ),
-        );
+        .where(and(eq(billingClaims.tenantId, TENANT_ID), eq(billingClaims.patientId, PATIENT_ID)));
 
       expect(claims.length).toBeGreaterThan(0);
       const claim = claims[0];
 
       // Validate claim (runs all NRW plausibility rules)
-      const result = await billingClaimsService.validateClaim(
-        TENANT_ID,
-        claim!.id,
-      );
+      const result = await billingClaimsService.validateClaim(TENANT_ID, claim!.id);
 
       // Claim has multiple records for same LK on same day (LK_DOUBLE_DAY) and no visitId
       // (VISIT_ALIGNMENT) — rule engine detects errors and keeps status as draft
@@ -335,20 +312,14 @@ describe("Billing Module Integration Tests", () => {
         .select()
         .from(billingClaims)
         .where(
-          and(
-            eq(billingClaims.tenantId, TENANT_ID),
-            eq(billingClaims.patientId, patient2!.id),
-          ),
+          and(eq(billingClaims.tenantId, TENANT_ID), eq(billingClaims.patientId, patient2!.id))
         );
 
       expect(claims.length).toBeGreaterThan(0);
       const claim = claims[0];
 
       // Validate claim (should detect double LK error)
-      const result = await billingClaimsService.validateClaim(
-        TENANT_ID,
-        claim!.id,
-      );
+      const result = await billingClaimsService.validateClaim(TENANT_ID, claim!.id);
 
       // Claim should be draft with errors
       expect(result.claim.status).toBe("draft");
@@ -359,12 +330,7 @@ describe("Billing Module Integration Tests", () => {
       const claimsWithErrors = await db
         .select()
         .from(billingClaims)
-        .where(
-          and(
-            eq(billingClaims.tenantId, TENANT_ID),
-            eq(billingClaims.status, "draft"),
-          ),
-        );
+        .where(and(eq(billingClaims.tenantId, TENANT_ID), eq(billingClaims.status, "draft")));
 
       if (claimsWithErrors.length === 0) {
         console.warn("No claims with errors to test override");
@@ -374,10 +340,7 @@ describe("Billing Module Integration Tests", () => {
       const claim = claimsWithErrors[0];
 
       // Get plausibility errors
-      const errors = await billingClaimsService.getClaimPlausibility(
-        TENANT_ID,
-        claim!.id,
-      );
+      const errors = await billingClaimsService.getClaimPlausibility(TENANT_ID, claim!.id);
 
       if (errors.length === 0) {
         console.warn("No plausibility errors found");
@@ -443,26 +406,17 @@ describe("Billing Module Integration Tests", () => {
         .select()
         .from(billingClaims)
         .where(
-          and(
-            eq(billingClaims.tenantId, TENANT_ID),
-            eq(billingClaims.patientId, testPatient!.id),
-          ),
+          and(eq(billingClaims.tenantId, TENANT_ID), eq(billingClaims.patientId, testPatient!.id))
         );
 
       expect(claims.length).toBeGreaterThan(0);
       const claim = claims[0];
 
       // Validate claim (should detect missing visit)
-      const result = await billingClaimsService.validateClaim(
-        TENANT_ID,
-        claim!.id,
-      );
+      const result = await billingClaimsService.validateClaim(TENANT_ID, claim!.id);
 
       // Should find VISIT_ALIGNMENT error
-      const errors = await billingClaimsService.getClaimPlausibility(
-        TENANT_ID,
-        claim!.id,
-      );
+      const errors = await billingClaimsService.getClaimPlausibility(TENANT_ID, claim!.id);
 
       const visitErrors = errors.filter((e) => e.ruleId === "VISIT_ALIGNMENT");
       expect(visitErrors.length).toBeGreaterThan(0);
@@ -476,12 +430,7 @@ describe("Billing Module Integration Tests", () => {
       const claims = await db
         .select()
         .from(billingClaims)
-        .where(
-          and(
-            eq(billingClaims.tenantId, TENANT_ID),
-            eq(billingClaims.status, "validated"),
-          ),
-        )
+        .where(and(eq(billingClaims.tenantId, TENANT_ID), eq(billingClaims.status, "validated")))
         .limit(1);
 
       if (claims.length === 0) {

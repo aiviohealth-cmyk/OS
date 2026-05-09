@@ -13,13 +13,11 @@ export const userGroupMemberships = pgTable(
       .notNull()
       .references(() => tenantGroups.id, { onDelete: "cascade" }),
     roles: text("roles").array().notNull().default(["group_viewer"]),
-    createdAt: timestamp("created_at", { withTimezone: true })
-      .notNull()
-      .defaultNow(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => ({
     uniqueUserGroup: unique().on(table.userId, table.groupId),
-  }),
+  })
 );
 
 export type UserGroupMembership = typeof userGroupMemberships.$inferSelect;

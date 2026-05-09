@@ -39,13 +39,7 @@ export interface BillingClaim {
   kostentraegerIk: string;
   kostentraegerName: string;
   totalCents: number;
-  status:
-    | "draft"
-    | "validated"
-    | "submitted"
-    | "accepted"
-    | "rejected"
-    | "corrected";
+  status: "draft" | "validated" | "submitted" | "accepted" | "rejected" | "corrected";
   dtaFileId?: string;
   submittedAt?: string;
   responseAt?: string;
@@ -144,9 +138,7 @@ export class BillingClient {
     if (filters?.status) params.append("status", filters.status);
     if (filters?.period) params.append("period", filters.period);
 
-    const response = await apiClient.get(
-      `/v1/billing/service-records?${params}`,
-    );
+    const response = await apiClient.get(`/v1/billing/service-records?${params}`);
     return response.json() as Promise<{ data: ServiceRecord[] }>;
   }
 
@@ -156,26 +148,18 @@ export class BillingClient {
   }
 
   async confirmServiceRecord(id: string) {
-    const response = await apiClient.patch(
-      `/v1/billing/service-records/${id}/confirm`,
-      {},
-    );
+    const response = await apiClient.patch(`/v1/billing/service-records/${id}/confirm`, {});
     return response.json() as Promise<{ data: ServiceRecord }>;
   }
 
   async deleteServiceRecord(id: string) {
-    const response = await apiClient.delete(
-      `/v1/billing/service-records/${id}`,
-    );
+    const response = await apiClient.delete(`/v1/billing/service-records/${id}`);
     return response.ok;
   }
 
   // Billing Periods API
   async closeBillingPeriod(year: number, month: number) {
-    const response = await apiClient.post(
-      `/v1/billing/periods/${year}/${month}/close`,
-      {},
-    );
+    const response = await apiClient.post(`/v1/billing/periods/${year}/${month}/close`, {});
     return response.json() as Promise<{
       data: BillingPeriod;
       claimsGenerated: number;
@@ -206,8 +190,7 @@ export class BillingClient {
     if (filters?.patientId) params.append("patientId", filters.patientId);
     if (filters?.periodId) params.append("periodId", filters.periodId);
     if (filters?.status) params.append("status", filters.status);
-    if (filters?.kostentraegerIk)
-      params.append("kostentraegerIk", filters.kostentraegerIk);
+    if (filters?.kostentraegerIk) params.append("kostentraegerIk", filters.kostentraegerIk);
 
     const response = await apiClient.get(`/v1/billing/claims?${params}`);
     return response.json() as Promise<{ data: BillingClaim[] }>;
@@ -222,10 +205,7 @@ export class BillingClient {
   }
 
   async validateClaim(id: string) {
-    const response = await apiClient.post(
-      `/v1/billing/claims/${id}/validate`,
-      {},
-    );
+    const response = await apiClient.post(`/v1/billing/claims/${id}/validate`, {});
     return response.json() as Promise<{
       data: BillingClaim;
       errors: PlausibilityResult[];
@@ -233,54 +213,39 @@ export class BillingClient {
   }
 
   async getClaimPlausibility(id: string) {
-    const response = await apiClient.get(
-      `/v1/billing/claims/${id}/plausibility`,
-    );
+    const response = await apiClient.get(`/v1/billing/claims/${id}/plausibility`);
     return response.json() as Promise<{ data: PlausibilityResult[] }>;
   }
 
-  async resolvePlausibilityError(
-    claimId: string,
-    resultId: string,
-    overrideReason: string,
-  ) {
+  async resolvePlausibilityError(claimId: string, resultId: string, overrideReason: string) {
     const response = await apiClient.post(
       `/v1/billing/claims/${claimId}/plausibility/${resultId}/resolve`,
-      { overrideReason },
+      { overrideReason }
     );
     return response.json() as Promise<{ data: PlausibilityResult }>;
   }
 
   // DTA Export API
   async exportDTA(claimId: string) {
-    const response = await apiClient.post(
-      `/v1/billing/claims/${claimId}/export-dta`,
-      {},
-    );
+    const response = await apiClient.post(`/v1/billing/claims/${claimId}/export-dta`, {});
     // Response is a file download
     const blob = await response.blob();
     const fileName =
-      response.headers
-        .get("content-disposition")
-        ?.split("filename=")[1]
-        ?.replace(/"/g, "") || "DTA_export.txt";
+      response.headers.get("content-disposition")?.split("filename=")[1]?.replace(/"/g, "") ||
+      "DTA_export.txt";
 
     return { blob, fileName };
   }
 
   async downloadDTAFile(dtaFileId: string) {
-    const response = await apiClient.get(
-      `/v1/billing/dta-files/${dtaFileId}/download`,
-    );
+    const response = await apiClient.get(`/v1/billing/dta-files/${dtaFileId}/download`);
     const blob = await response.blob();
     return blob;
   }
 
   // Dashboard API
   async getBillingDashboard(year: number, month: number) {
-    const response = await apiClient.get(
-      `/v1/billing/dashboard?year=${year}&month=${month}`,
-    );
+    const response = await apiClient.get(`/v1/billing/dashboard?year=${year}&month=${month}`);
     return response.json() as Promise<{
       openClaims: number;
       totalBilled: number;
@@ -292,9 +257,7 @@ export class BillingClient {
 
   // Dispatch summary
   async getDispatchSummary(periodId: string) {
-    const response = await apiClient.get(
-      `/v1/billing/periods/${periodId}/dispatch-summary`,
-    );
+    const response = await apiClient.get(`/v1/billing/periods/${periodId}/dispatch-summary`);
     return response.json() as Promise<{
       totalRevenueCents: number;
       kostentraegerCount: number;
@@ -312,36 +275,25 @@ export class BillingClient {
   }
 
   async setPaymentTerms(periodId: string, terms: PaymentTermsConfig) {
-    const response = await apiClient.post(
-      `/v1/billing/periods/${periodId}/payment-terms`,
-      terms,
-    );
+    const response = await apiClient.post(`/v1/billing/periods/${periodId}/payment-terms`, terms);
     return response.json() as Promise<{ data: PaymentTermsConfig }>;
   }
 
   // eLNW API (Elektronische Leistungsnachweise, §105 SGB XI)
   async getElnwSubmissions(periodId: string) {
-    const response = await apiClient.get(
-      `/v1/billing/periods/${periodId}/elnw-submissions`,
-    );
+    const response = await apiClient.get(`/v1/billing/periods/${periodId}/elnw-submissions`);
     return response.json() as Promise<{ data: ElnwSubmission[] }>;
   }
 
   async submitElnw(periodId: string, kostentraegerIk?: string) {
     const body = kostentraegerIk ? { kostentraegerIk } : {};
-    const response = await apiClient.post(
-      `/v1/billing/periods/${periodId}/elnw-submissions`,
-      body,
-    );
+    const response = await apiClient.post(`/v1/billing/periods/${periodId}/elnw-submissions`, body);
     return response.json() as Promise<{ data: ElnwSubmission[] }>;
   }
 
   // Batch DTA export for entire period
   async batchExportDTA(periodId: string) {
-    const response = await apiClient.post(
-      `/v1/billing/periods/${periodId}/batch-export-dta`,
-      {},
-    );
+    const response = await apiClient.post(`/v1/billing/periods/${periodId}/batch-export-dta`, {});
     return response.json() as Promise<{
       jobs: Array<{ kostentraegerIk: string; claimId: string; jobId: string }>;
     }>;
@@ -360,9 +312,7 @@ export class BillingClient {
   }
 
   async getLNStatus(year: number, month: number) {
-    const response = await apiClient.get(
-      `/v1/billing/ln-status?year=${year}&month=${month}`,
-    );
+    const response = await apiClient.get(`/v1/billing/ln-status?year=${year}&month=${month}`);
     return response.json() as Promise<{
       patients: LNStatusEntry[];
       summary: { ready: number; inProgress: number; incomplete: number };

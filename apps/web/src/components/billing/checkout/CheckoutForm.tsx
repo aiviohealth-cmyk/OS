@@ -1,11 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import {
-  useStripe,
-  useElements,
-  PaymentElement,
-} from "@stripe/react-stripe-js";
+import { useStripe, useElements, PaymentElement } from "@stripe/react-stripe-js";
 
 interface CheckoutFormProps {
   onSuccess: () => void;
@@ -36,8 +32,7 @@ export function CheckoutForm({ onSuccess }: CheckoutFormProps) {
 
     if (error) {
       setErrorMessage(
-        error.message ??
-          "Ein Fehler ist aufgetreten. Bitte versuchen Sie es erneut.",
+        error.message ?? "Ein Fehler ist aufgetreten. Bitte versuchen Sie es erneut."
       );
       setIsLoading(false);
     } else {
@@ -104,8 +99,7 @@ export function CheckoutForm({ onSuccess }: CheckoutFormProps) {
       </button>
 
       <p className="text-xs text-center text-slate-400 dark:text-slate-500">
-        Sichere Zahlung über Stripe. 3D Secure (SCA) wird automatisch
-        durchgeführt.
+        Sichere Zahlung über Stripe. 3D Secure (SCA) wird automatisch durchgeführt.
       </p>
     </form>
   );

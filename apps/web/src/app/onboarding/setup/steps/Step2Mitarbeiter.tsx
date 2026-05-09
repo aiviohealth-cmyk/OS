@@ -28,16 +28,9 @@ interface Props {
   onBack: () => void;
 }
 
-export default function Step2Mitarbeiter({
-  data,
-  onNext,
-  onSkip,
-  onBack,
-}: Props) {
+export default function Step2Mitarbeiter({ data, onNext, onSkip, onBack }: Props) {
   const [staff, setStaff] = useState<StaffMember[]>([]);
-  const [selected, setSelected] = useState<Set<string>>(
-    new Set(data.mitarbeiterIds ?? []),
-  );
+  const [selected, setSelected] = useState<Set<string>>(new Set(data.mitarbeiterIds ?? []));
   const [qualMap, setQualMap] = useState<Record<string, string[]>>({});
   const [loading, setLoading] = useState(true);
 
@@ -78,9 +71,7 @@ export default function Step2Mitarbeiter({
   return (
     <div className="space-y-4">
       <div>
-        <h2 className="text-lg font-semibold text-slate-800 mb-1">
-          Mitarbeiter
-        </h2>
+        <h2 className="text-lg font-semibold text-slate-800 mb-1">Mitarbeiter</h2>
         <p className="text-sm text-slate-500">
           Weisen Sie Qualifikationen zu. Dieser Schritt ist optional.
         </p>
@@ -92,26 +83,17 @@ export default function Step2Mitarbeiter({
         </div>
       ) : staff.length === 0 ? (
         <div className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-8 text-center">
-          <p className="text-sm text-slate-500">
-            Noch keine Mitarbeitenden eingeladen.
-          </p>
+          <p className="text-sm text-slate-500">Noch keine Mitarbeitenden eingeladen.</p>
           <p className="text-xs text-slate-400 mt-1">
-            Sie können Mitarbeitende später unter <strong>Mitarbeitende</strong>{" "}
-            hinzufügen.
+            Sie können Mitarbeitende später unter <strong>Mitarbeitende</strong> hinzufügen.
           </p>
         </div>
       ) : (
-        <ul
-          className="space-y-3 max-h-80 overflow-y-auto"
-          aria-label="Mitarbeitende"
-        >
+        <ul className="space-y-3 max-h-80 overflow-y-auto" aria-label="Mitarbeitende">
           {staff.map((s: StaffMember) => {
             const isSelected = selected.has(s.id);
             return (
-              <li
-                key={s.id}
-                className="rounded-xl border border-slate-200 overflow-hidden"
-              >
+              <li key={s.id} className="rounded-xl border border-slate-200 overflow-hidden">
                 <div
                   className={`flex items-center gap-3 px-4 py-3 cursor-pointer transition-colors ${
                     isSelected ? "bg-blue-50" : "bg-white hover:bg-slate-50"
@@ -125,9 +107,7 @@ export default function Step2Mitarbeiter({
                 >
                   <div
                     className={`w-5 h-5 rounded border-2 flex items-center justify-center flex-shrink-0 transition-colors ${
-                      isSelected
-                        ? "bg-blue-600 border-blue-600"
-                        : "border-slate-300"
+                      isSelected ? "bg-blue-600 border-blue-600" : "border-slate-300"
                     }`}
                     aria-hidden="true"
                   >
@@ -156,9 +136,7 @@ export default function Step2Mitarbeiter({
 
                 {isSelected && (
                   <div className="px-4 pb-3 pt-2 border-t border-slate-100 bg-blue-50">
-                    <p className="text-xs font-medium text-slate-600 mb-2">
-                      Qualifikationen:
-                    </p>
+                    <p className="text-xs font-medium text-slate-600 mb-2">Qualifikationen:</p>
                     <div className="flex flex-wrap gap-2">
                       {QUALIFICATION_OPTIONS.map((q) => {
                         const active = (qualMap[s.id] ?? []).includes(q);

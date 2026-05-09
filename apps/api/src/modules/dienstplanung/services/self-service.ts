@@ -23,10 +23,7 @@ function verifyPinHash(pin: string, stored: string): boolean {
   const [salt, hash] = stored.split(":");
   if (!salt || !hash) return false;
   const computed = scryptSync(pin, salt, 32).toString("hex");
-  return timingSafeEqual(
-    Buffer.from(hash, "hex"),
-    Buffer.from(computed, "hex"),
-  );
+  return timingSafeEqual(Buffer.from(hash, "hex"), Buffer.from(computed, "hex"));
 }
 
 export class SelfServiceService {
@@ -56,9 +53,7 @@ export class SelfServiceService {
       .where(eq(tenantConfig.tenantId, this.tenantId));
 
     if (existing.length === 0) {
-      await db
-        .insert(tenantConfig)
-        .values({ tenantId: this.tenantId, ...data });
+      await db.insert(tenantConfig).values({ tenantId: this.tenantId, ...data });
     } else {
       await db
         .update(tenantConfig)
@@ -79,8 +74,7 @@ export class SelfServiceService {
   }
 
   async setPin(staffId: string, pin: string): Promise<void> {
-    if (pin.length < 4 || pin.length > 8)
-      throw new Error("PIN must be 4-8 digits");
+    if (pin.length < 4 || pin.length > 8) throw new Error("PIN must be 4-8 digits");
     if (!/^\d+$/.test(pin)) throw new Error("PIN must be numeric");
     const hash = hashPin(pin);
     await db
@@ -92,16 +86,14 @@ export class SelfServiceService {
   // Availability management (self-service: staff manages own)
   async listAvailability(
     staffId: string,
-    filters: { dateFrom?: string; dateTo?: string } = {},
+    filters: { dateFrom?: string; dateTo?: string } = {}
   ): Promise<Availability[]> {
     const conditions = [
       eq(availability.tenantId, this.tenantId),
       eq(availability.staffId, staffId),
     ];
-    if (filters.dateFrom)
-      conditions.push(gte(availability.availabilityDate, filters.dateFrom));
-    if (filters.dateTo)
-      conditions.push(lte(availability.availabilityDate, filters.dateTo));
+    if (filters.dateFrom) conditions.push(gte(availability.availabilityDate, filters.dateFrom));
+    if (filters.dateTo) conditions.push(lte(availability.availabilityDate, filters.dateTo));
     return db
       .select()
       .from(availability)
@@ -117,7 +109,7 @@ export class SelfServiceService {
       startTime?: string;
       endTime?: string;
       note?: string;
-    },
+    }
   ): Promise<Availability> {
     const [record] = await db
       .insert(availability)
@@ -134,8 +126,8 @@ export class SelfServiceService {
         and(
           eq(availability.id, id),
           eq(availability.staffId, staffId),
-          eq(availability.tenantId, this.tenantId),
-        ),
+          eq(availability.tenantId, this.tenantId)
+        )
       );
     if (!existing) return false;
     await db.delete(availability).where(eq(availability.id, id));
@@ -145,18 +137,15 @@ export class SelfServiceService {
   // Private appointments
   async listPrivateAppointments(
     staffId: string,
-    filters: { dateFrom?: string; dateTo?: string } = {},
+    filters: { dateFrom?: string; dateTo?: string } = {}
   ): Promise<PrivateAppointment[]> {
     const conditions = [
       eq(privateAppointments.tenantId, this.tenantId),
       eq(privateAppointments.staffId, staffId),
     ];
     if (filters.dateFrom)
-      conditions.push(
-        gte(privateAppointments.appointmentDate, filters.dateFrom),
-      );
-    if (filters.dateTo)
-      conditions.push(lte(privateAppointments.appointmentDate, filters.dateTo));
+      conditions.push(gte(privateAppointments.appointmentDate, filters.dateFrom));
+    if (filters.dateTo) conditions.push(lte(privateAppointments.appointmentDate, filters.dateTo));
     return db
       .select()
       .from(privateAppointments)
@@ -173,7 +162,7 @@ export class SelfServiceService {
       allDay?: boolean;
       title?: string;
       note?: string;
-    },
+    }
   ): Promise<PrivateAppointment> {
     const [record] = await db
       .insert(privateAppointments)
@@ -182,10 +171,7 @@ export class SelfServiceService {
     return record!;
   }
 
-  async deletePrivateAppointment(
-    id: string,
-    staffId: string,
-  ): Promise<boolean> {
+  async deletePrivateAppointment(id: string, staffId: string): Promise<boolean> {
     const [existing] = await db
       .select()
       .from(privateAppointments)
@@ -193,8 +179,8 @@ export class SelfServiceService {
         and(
           eq(privateAppointments.id, id),
           eq(privateAppointments.staffId, staffId),
-          eq(privateAppointments.tenantId, this.tenantId),
-        ),
+          eq(privateAppointments.tenantId, this.tenantId)
+        )
       );
     if (!existing) return false;
     await db.delete(privateAppointments).where(eq(privateAppointments.id, id));
@@ -203,17 +189,13 @@ export class SelfServiceService {
 
   // Admin view: private appointments as opaque "blocked" periods (no title/note)
   async listPrivateBlocksForAdmin(
-    filters: { staffId?: string; dateFrom?: string; dateTo?: string } = {},
+    filters: { staffId?: string; dateFrom?: string; dateTo?: string } = {}
   ) {
     const conditions = [eq(privateAppointments.tenantId, this.tenantId)];
-    if (filters.staffId)
-      conditions.push(eq(privateAppointments.staffId, filters.staffId));
+    if (filters.staffId) conditions.push(eq(privateAppointments.staffId, filters.staffId));
     if (filters.dateFrom)
-      conditions.push(
-        gte(privateAppointments.appointmentDate, filters.dateFrom),
-      );
-    if (filters.dateTo)
-      conditions.push(lte(privateAppointments.appointmentDate, filters.dateTo));
+      conditions.push(gte(privateAppointments.appointmentDate, filters.dateFrom));
+    if (filters.dateTo) conditions.push(lte(privateAppointments.appointmentDate, filters.dateTo));
 
     const rows = await db
       .select()

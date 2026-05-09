@@ -64,9 +64,7 @@ export function PDLDashboard() {
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-slate-950">
       <div className="sticky top-0 z-20 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-700 px-4 sm:px-6 py-4">
-        <h1 className="text-xl font-semibold text-slate-900 dark:text-slate-50">
-          PDL-Cockpit
-        </h1>
+        <h1 className="text-xl font-semibold text-slate-900 dark:text-slate-50">PDL-Cockpit</h1>
       </div>
 
       {loading ? (
@@ -106,13 +104,8 @@ export function PDLDashboard() {
                   color: "text-red-700 dark:text-red-300",
                 },
               ].map((item) => (
-                <div
-                  key={item.label}
-                  className="bg-white/60 dark:bg-slate-900/60 rounded-lg p-2"
-                >
-                  <p className={`text-xl font-bold ${item.color}`}>
-                    {item.value}
-                  </p>
+                <div key={item.label} className="bg-white/60 dark:bg-slate-900/60 rounded-lg p-2">
+                  <p className={`text-xl font-bold ${item.color}`}>{item.value}</p>
                   <p className="text-xs text-slate-500 mt-0.5">{item.label}</p>
                 </div>
               ))}
@@ -138,8 +131,8 @@ export function PDLDashboard() {
                         dataKey="value"
                         strokeWidth={0}
                       >
-                        {dokuData.map((e, i) => (
-                          <Cell key={i} fill={e.color} />
+                        {dokuData.map((e) => (
+                          <Cell key={e.color} fill={e.color} />
                         ))}
                       </Pie>
                     </PieChart>
@@ -155,9 +148,7 @@ export function PDLDashboard() {
               <h2 className="text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">
                 Offene LNWs
               </h2>
-              <p className="text-3xl font-bold text-amber-600">
-                {kpis?.offeneLNW ?? 0}
-              </p>
+              <p className="text-3xl font-bold text-amber-600">{kpis?.offeneLNW ?? 0}</p>
               <p className="text-xs text-slate-500 mt-1">ausstehend</p>
             </div>
           </div>
@@ -169,17 +160,13 @@ export function PDLDashboard() {
             </h2>
             <div className="space-y-2 text-sm">
               <div className="flex items-center justify-between">
-                <span className="text-slate-600 dark:text-slate-400">
-                  Ablaufend in 30 Tagen
-                </span>
+                <span className="text-slate-600 dark:text-slate-400">Ablaufend in 30 Tagen</span>
                 <span className="font-semibold text-amber-600">
                   {kpis?.verordnungen.ablaufendIn30Tagen ?? 0}
                 </span>
               </div>
               <div className="flex items-center justify-between">
-                <span className="text-slate-600 dark:text-slate-400">
-                  Nachfassen erforderlich
-                </span>
+                <span className="text-slate-600 dark:text-slate-400">Nachfassen erforderlich</span>
                 <span className="font-semibold text-red-600">
                   {kpis?.verordnungen.zuErneuern ?? 0}
                 </span>
@@ -196,8 +183,7 @@ export function PDLDashboard() {
                 </span>
                 <div>
                   <p className="font-semibold text-amber-800 dark:text-amber-200">
-                    §37.3 — {kpis?.paragraph37.faellig} fällig,{" "}
-                    {kpis?.paragraph37.geplant} geplant
+                    §37.3 — {kpis?.paragraph37.faellig} fällig, {kpis?.paragraph37.geplant} geplant
                   </p>
                   <p className="text-sm text-amber-700 dark:text-amber-300 mt-0.5">
                     Beratungsbesuche müssen koordiniert werden

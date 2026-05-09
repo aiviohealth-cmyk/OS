@@ -70,17 +70,12 @@ export function useSchedule() {
     setState((prev) => ({ ...prev, selectedTaskId: taskId }));
   }, []);
 
-  const updateTaskStatus = useCallback(
-    (taskId: string, status: ScheduleTask["status"]) => {
-      setState((prev) => ({
-        ...prev,
-        tasks: prev.tasks.map((task) =>
-          task.id === taskId ? { ...task, status } : task,
-        ),
-      }));
-    },
-    [],
-  );
+  const updateTaskStatus = useCallback((taskId: string, status: ScheduleTask["status"]) => {
+    setState((prev) => ({
+      ...prev,
+      tasks: prev.tasks.map((task) => (task.id === taskId ? { ...task, status } : task)),
+    }));
+  }, []);
 
   const getTodaysTasks = useCallback(() => {
     const today = new Date();

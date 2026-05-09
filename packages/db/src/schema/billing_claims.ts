@@ -34,12 +34,8 @@ export const billingClaims = pgTable("billing_claims", {
   submittedAt: timestamp("submitted_at", { withTimezone: true }),
   responseAt: timestamp("response_at", { withTimezone: true }),
   rejectionReason: text("rejection_reason"),
-  createdAt: timestamp("created_at", { withTimezone: true })
-    .notNull()
-    .defaultNow(),
-  updatedAt: timestamp("updated_at", { withTimezone: true })
-    .notNull()
-    .defaultNow(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
 export type BillingClaim = typeof billingClaims.$inferSelect;

@@ -1,11 +1,4 @@
-import {
-  pgTable,
-  text,
-  timestamp,
-  date,
-  integer,
-  varchar,
-} from "drizzle-orm/pg-core";
+import { pgTable, text, timestamp, date, integer, varchar } from "drizzle-orm/pg-core";
 import { tenants } from "./tenants.js";
 import { patients } from "./patients.js";
 import { staff } from "./staff.js";
@@ -39,12 +32,8 @@ export const woundDocumentation = pgTable("wound_documentation", {
     onDelete: "set null",
   }),
   clientId: varchar("client_id", { length: 36 }).unique(),
-  createdAt: timestamp("created_at", { withTimezone: true })
-    .notNull()
-    .defaultNow(),
-  updatedAt: timestamp("updated_at", { withTimezone: true })
-    .notNull()
-    .defaultNow(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
 export type WoundDocumentation = typeof woundDocumentation.$inferSelect;

@@ -7,9 +7,7 @@ interface ScreenshotButtonProps {
   onScreenshot: (dataUrl: string) => void;
 }
 
-export const ScreenshotButton: React.FC<ScreenshotButtonProps> = ({
-  onScreenshot,
-}) => {
+export const ScreenshotButton: React.FC<ScreenshotButtonProps> = ({ onScreenshot }) => {
   const [isCapturing, setIsCapturing] = useState(false);
   const { isScreenshotMode } = useScreenshot();
 

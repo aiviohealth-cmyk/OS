@@ -8,19 +8,9 @@ export const DocTypeEnum = z.enum([
   "MEDICATION",
   "CUSTOM",
 ]);
-export const DocStatusEnum = z.enum([
-  "DRAFT",
-  "FINAL",
-  "CORRECTED",
-  "ARCHIVED",
-]);
+export const DocStatusEnum = z.enum(["DRAFT", "FINAL", "CORRECTED", "ARCHIVED"]);
 export const CarePlanStatusEnum = z.enum(["ACTIVE", "EXPIRED", "SUPERSEDED"]);
-export const VoiceStatusEnum = z.enum([
-  "PENDING",
-  "PROCESSING",
-  "DONE",
-  "FAILED",
-]);
+export const VoiceStatusEnum = z.enum(["PENDING", "PROCESSING", "DONE", "FAILED"]);
 export const ExpertStandardTypeEnum = z.enum([
   "DEKUBITUS",
   "STURZ",
@@ -62,10 +52,9 @@ export const CreateSisAssessmentSchema = z.object({
   mainProblem: z.string().optional(),
 });
 
-export const UpdateSisAssessmentSchema =
-  CreateSisAssessmentSchema.partial().omit({
-    patientId: true,
-  });
+export const UpdateSisAssessmentSchema = CreateSisAssessmentSchema.partial().omit({
+  patientId: true,
+});
 
 // Care Plan schemas
 export const CreateCarePlanSchema = z.object({
@@ -177,10 +166,9 @@ export const CreateWoundDocumentationSchema = z.object({
   clientId: z.string().optional(),
 });
 
-export const UpdateWoundDocumentationSchema =
-  CreateWoundDocumentationSchema.partial().omit({
-    patientId: true,
-  });
+export const UpdateWoundDocumentationSchema = CreateWoundDocumentationSchema.partial().omit({
+  patientId: true,
+});
 
 // Template schemas
 export const CreateDocTemplateSchema = z.object({
@@ -216,18 +204,10 @@ export type UpdateCarePlanItem = z.infer<typeof UpdateCarePlanItemSchema>;
 export type CreateVitalSign = z.infer<typeof CreateVitalSignSchema>;
 export type UpdateVitalSign = z.infer<typeof UpdateVitalSignSchema>;
 export type VitalSignSyncPayload = z.infer<typeof VitalSignSyncPayloadSchema>;
-export type CreateExpertAssessment = z.infer<
-  typeof CreateExpertAssessmentSchema
->;
-export type UpdateExpertAssessment = z.infer<
-  typeof UpdateExpertAssessmentSchema
->;
-export type CreateWoundDocumentation = z.infer<
-  typeof CreateWoundDocumentationSchema
->;
-export type UpdateWoundDocumentation = z.infer<
-  typeof UpdateWoundDocumentationSchema
->;
+export type CreateExpertAssessment = z.infer<typeof CreateExpertAssessmentSchema>;
+export type UpdateExpertAssessment = z.infer<typeof UpdateExpertAssessmentSchema>;
+export type CreateWoundDocumentation = z.infer<typeof CreateWoundDocumentationSchema>;
+export type UpdateWoundDocumentation = z.infer<typeof UpdateWoundDocumentationSchema>;
 export type SetVitalSignThreshold = z.infer<typeof SetVitalSignThresholdSchema>;
 export type CreateDocTemplate = z.infer<typeof CreateDocTemplateSchema>;
 export type BulkSync = z.infer<typeof BulkSyncSchema>;

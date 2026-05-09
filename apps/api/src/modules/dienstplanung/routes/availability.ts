@@ -33,22 +33,15 @@ const updateAvailabilitySchema = createAvailabilitySchema
 
 export async function availabilityRoutes(fastify: FastifyInstance) {
   // GET /v1/availability
-  fastify.get(
-    "/v1/availability",
-    { onRequest: [fastify.authenticate] },
-    async (request, reply) => {
-      const tenantId = request.user?.tenantId;
-      if (!tenantId) return reply.status(401).send({ error: "Unauthorized" });
+  fastify.get("/v1/availability", { onRequest: [fastify.authenticate] }, async (request, reply) => {
+    const tenantId = request.user?.tenantId;
+    if (!tenantId) return reply.status(401).send({ error: "Unauthorized" });
 
-      const { staffId, dateFrom, dateTo } = request.query as Record<
-        string,
-        string
-      >;
-      const svc = new AvailabilityService(tenantId);
-      const results = await svc.list({ staffId, dateFrom, dateTo });
-      return reply.send(results);
-    },
-  );
+    const { staffId, dateFrom, dateTo } = request.query as Record<string, string>;
+    const svc = new AvailabilityService(tenantId);
+    const results = await svc.list({ staffId, dateFrom, dateTo });
+    return reply.send(results);
+  });
 
   // POST /v1/availability
   fastify.post(
@@ -66,7 +59,7 @@ export async function availabilityRoutes(fastify: FastifyInstance) {
       } catch (error) {
         return reply.status(400).send({ error: String(error) });
       }
-    },
+    }
   );
 
   // GET /v1/availability/:id
@@ -80,12 +73,9 @@ export async function availabilityRoutes(fastify: FastifyInstance) {
       const { id } = request.params as { id: string };
       const svc = new AvailabilityService(tenantId);
       const record = await svc.getById(id);
-      if (!record)
-        return reply
-          .status(404)
-          .send({ error: "Availability record not found" });
+      if (!record) return reply.status(404).send({ error: "Availability record not found" });
       return reply.send(record);
-    },
+    }
   );
 
   // PUT /v1/availability/:id
@@ -101,15 +91,12 @@ export async function availabilityRoutes(fastify: FastifyInstance) {
         const data = updateAvailabilitySchema.parse(request.body);
         const svc = new AvailabilityService(tenantId);
         const updated = await svc.update(id, data);
-        if (!updated)
-          return reply
-            .status(404)
-            .send({ error: "Availability record not found" });
+        if (!updated) return reply.status(404).send({ error: "Availability record not found" });
         return reply.send(updated);
       } catch (error) {
         return reply.status(400).send({ error: String(error) });
       }
-    },
+    }
   );
 
   // DELETE /v1/availability/:id
@@ -123,12 +110,9 @@ export async function availabilityRoutes(fastify: FastifyInstance) {
       const { id } = request.params as { id: string };
       const svc = new AvailabilityService(tenantId);
       const existing = await svc.getById(id);
-      if (!existing)
-        return reply
-          .status(404)
-          .send({ error: "Availability record not found" });
+      if (!existing) return reply.status(404).send({ error: "Availability record not found" });
       await svc.delete(id);
       return reply.status(204).send();
-    },
+    }
   );
 }

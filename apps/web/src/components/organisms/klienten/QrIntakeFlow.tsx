@@ -32,24 +32,14 @@ function parseVerordnungQr(raw: string): KlientIntakeDaten {
         data.krankenkasse = parts[1]?.trim() || undefined;
         break;
       case "IC": // ICD-Code
-        data.icdDiagnosen = [
-          ...(data.icdDiagnosen ?? []),
-          ...parts.filter(Boolean),
-        ];
+        data.icdDiagnosen = [...(data.icdDiagnosen ?? []), ...parts.filter(Boolean)];
         break;
       case "LS": // Leistung
-        data.verordneteLeistungen = [
-          ...(data.verordneteLeistungen ?? []),
-          parts.join(" ").trim(),
-        ];
+        data.verordneteLeistungen = [...(data.verordneteLeistungen ?? []), parts.join(" ").trim()];
         break;
       case "VZ": // Verordnungszeitraum (von|bis)
-        data.verordnungVon = parts[0]?.trim()
-          ? formatDate(parts[0].trim())
-          : undefined;
-        data.verordnungBis = parts[1]?.trim()
-          ? formatDate(parts[1].trim())
-          : undefined;
+        data.verordnungVon = parts[0]?.trim() ? formatDate(parts[0].trim()) : undefined;
+        data.verordnungBis = parts[1]?.trim() ? formatDate(parts[1].trim()) : undefined;
         break;
       case "AZ": // Arzt
         data.arzt = parts.filter(Boolean).join(" ").trim() || undefined;
@@ -81,8 +71,7 @@ function parseMedikationsplanQr(raw: string): KlientIntakeDaten {
         if (parts[3]?.trim()) data.geburtsdatum = formatDate(parts[3].trim());
         break;
       case "A": // Arzt / Praxis
-        data.arzt =
-          [parts[1], parts[2]].filter(Boolean).join(" ").trim() || undefined;
+        data.arzt = [parts[1], parts[2]].filter(Boolean).join(" ").trim() || undefined;
         data.praxis = parts[3]?.trim() || undefined;
         break;
       case "M": // Medikament
@@ -98,8 +87,7 @@ function parseMedikationsplanQr(raw: string): KlientIntakeDaten {
         };
         break;
       case "Z": // Zusatzzeile (Hinweis zum letzten Medikament)
-        if (currentMed)
-          currentMed.einnahmehinweis = parts[1]?.trim() || undefined;
+        if (currentMed) currentMed.einnahmehinweis = parts[1]?.trim() || undefined;
         break;
     }
   }
@@ -134,12 +122,7 @@ const LABELS = {
   medikationsplan_qr: {
     title: "Medikationsplan (QR-Code)",
     subtitle: "AMTS-Standard — Kamera auf QR-Code richten",
-    fields: [
-      "Name & Vorname",
-      "Medikamentenliste",
-      "Dosierung (Mo/Mi/Ab/Na)",
-      "Einnahmehinweise",
-    ],
+    fields: ["Name & Vorname", "Medikamentenliste", "Dosierung (Mo/Mi/Ab/Na)", "Einnahmehinweise"],
   },
 } as const;
 
@@ -152,8 +135,7 @@ export function QrIntakeFlow({ mode, onData, onCancel }: QrIntakeFlowProps) {
 
   const label = LABELS[mode];
 
-  const isBarcodeDetectorSupported =
-    typeof window !== "undefined" && "BarcodeDetector" in window;
+  const isBarcodeDetectorSupported = typeof window !== "undefined" && "BarcodeDetector" in window;
 
   const stopCamera = useCallback(() => {
     cancelAnimationFrame(rafRef.current);
@@ -178,9 +160,7 @@ export function QrIntakeFlow({ mode, onData, onCancel }: QrIntakeFlowProps) {
 
       let detector:
         | {
-            detect(
-              source: HTMLVideoElement,
-            ): Promise<Array<{ rawValue: string }>>;
+            detect(source: HTMLVideoElement): Promise<Array<{ rawValue: string }>>;
           }
         | undefined;
       if (isBarcodeDetectorSupported) {
@@ -200,9 +180,7 @@ export function QrIntakeFlow({ mode, onData, onCancel }: QrIntakeFlowProps) {
               const raw: string = barcodes[0]!.rawValue;
               stopCamera();
               const parsed =
-                mode === "verordnung_qr"
-                  ? parseVerordnungQr(raw)
-                  : parseMedikationsplanQr(raw);
+                mode === "verordnung_qr" ? parseVerordnungQr(raw) : parseMedikationsplanQr(raw);
               setState("success");
               onData(parsed);
               return;
@@ -219,11 +197,9 @@ export function QrIntakeFlow({ mode, onData, onCancel }: QrIntakeFlowProps) {
       stopCamera();
       const msg = (err as Error).message ?? "";
       setError(
-        msg.includes("permission") ||
-          msg.includes("denied") ||
-          msg.includes("NotAllowed")
+        msg.includes("permission") || msg.includes("denied") || msg.includes("NotAllowed")
           ? "Kamera-Zugriff verweigert. Bitte erlauben Sie den Kamera-Zugriff in den Browser-Einstellungen."
-          : "Kamera konnte nicht gestartet werden. Bitte erneut versuchen.",
+          : "Kamera konnte nicht gestartet werden. Bitte erneut versuchen."
       );
       setState("error");
     }
@@ -281,9 +257,7 @@ export function QrIntakeFlow({ mode, onData, onCancel }: QrIntakeFlowProps) {
           <CheckIcon className="w-8 h-8 text-green-600" />
         </div>
         <h3 className="font-semibold text-gray-900 text-lg">QR-Code gelesen</h3>
-        <p className="text-sm text-gray-500">
-          Daten werden in das Formular übertragen…
-        </p>
+        <p className="text-sm text-gray-500">Daten werden in das Formular übertragen…</p>
       </div>
     );
   }
@@ -326,9 +300,7 @@ export function QrIntakeFlow({ mode, onData, onCancel }: QrIntakeFlowProps) {
       </div>
       <div>
         <h3 className="font-semibold text-gray-900 text-lg">{label.title}</h3>
-        <p className="text-sm text-gray-500 mt-1 leading-relaxed">
-          {label.subtitle}
-        </p>
+        <p className="text-sm text-gray-500 mt-1 leading-relaxed">{label.subtitle}</p>
       </div>
       <div className="bg-blue-50 rounded-2xl p-4 w-full text-left">
         <p className="text-xs font-semibold text-blue-700 uppercase tracking-wide mb-2">
@@ -347,11 +319,7 @@ export function QrIntakeFlow({ mode, onData, onCancel }: QrIntakeFlowProps) {
       >
         Kamera starten
       </button>
-      <button
-        type="button"
-        onClick={onCancel}
-        className="text-sm text-gray-400 underline"
-      >
+      <button type="button" onClick={onCancel} className="text-sm text-gray-400 underline">
         Abbrechen
       </button>
     </div>

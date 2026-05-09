@@ -8,21 +8,14 @@ import { Button } from "@/components/atoms/Button";
 import { PflegevertragStatusBadge } from "./PflegevertragStatusBadge";
 import { SignatureCapture } from "./SignatureCapture";
 import { SignatureCard } from "./SignatureCard";
-import {
-  getContract,
-  signContract,
-  generateTours,
-  getContractPdfUrl,
-} from "@/lib/api/kv";
+import { getContract, signContract, generateTours, getContractPdfUrl } from "@/lib/api/kv";
 import type { PflegevertragFull, SignerRole } from "@/lib/api/kv";
 
 interface PflegevertragDetailViewProps {
   id: string;
 }
 
-export const PflegevertragDetailView: React.FC<
-  PflegevertragDetailViewProps
-> = ({ id }) => {
+export const PflegevertragDetailView: React.FC<PflegevertragDetailViewProps> = ({ id }) => {
   const router = useRouter();
   const [contract, setContract] = useState<PflegevertragFull | null>(null);
   const [loading, setLoading] = useState(true);
@@ -82,9 +75,7 @@ export const PflegevertragDetailView: React.FC<
   if (loading) {
     return (
       <div className="min-h-screen bg-slate-50 dark:bg-slate-900 flex items-center justify-center">
-        <p className="text-body text-slate-500 dark:text-slate-400">
-          Wird geladen…
-        </p>
+        <p className="text-body text-slate-500 dark:text-slate-400">Wird geladen…</p>
       </div>
     );
   }
@@ -96,11 +87,7 @@ export const PflegevertragDetailView: React.FC<
           <p className="text-body text-error-600 dark:text-error-400">
             {error ?? "Nicht gefunden"}
           </p>
-          <Button
-            size="sm"
-            variant="secondary"
-            onClick={() => router.push("/vertraege")}
-          >
+          <Button size="sm" variant="secondary" onClick={() => router.push("/vertraege")}>
             Zurück zur Liste
           </Button>
         </div>
@@ -133,25 +120,19 @@ export const PflegevertragDetailView: React.FC<
         {/* Overview */}
         <Card>
           <CardHeader>
-            <h2 className="text-h3 font-semibold text-slate-900 dark:text-slate-50">
-              Übersicht
-            </h2>
+            <h2 className="text-h3 font-semibold text-slate-900 dark:text-slate-50">Übersicht</h2>
           </CardHeader>
           <CardContent>
             <dl className="space-y-2 text-sm">
               <div className="flex justify-between">
-                <dt className="text-slate-500 dark:text-slate-400">
-                  Gültig ab
-                </dt>
+                <dt className="text-slate-500 dark:text-slate-400">Gültig ab</dt>
                 <dd className="font-medium text-slate-900 dark:text-slate-100">
                   {new Date(contract.validFrom).toLocaleDateString("de-DE")}
                 </dd>
               </div>
               {contract.validTo && (
                 <div className="flex justify-between">
-                  <dt className="text-slate-500 dark:text-slate-400">
-                    Gültig bis
-                  </dt>
+                  <dt className="text-slate-500 dark:text-slate-400">Gültig bis</dt>
                   <dd className="font-medium text-slate-900 dark:text-slate-100">
                     {new Date(contract.validTo).toLocaleDateString("de-DE")}
                   </dd>
@@ -159,22 +140,14 @@ export const PflegevertragDetailView: React.FC<
               )}
               {contract.careGoals && (
                 <div>
-                  <dt className="text-slate-500 dark:text-slate-400 mb-1">
-                    Pflegeziele
-                  </dt>
-                  <dd className="text-slate-900 dark:text-slate-100">
-                    {contract.careGoals}
-                  </dd>
+                  <dt className="text-slate-500 dark:text-slate-400 mb-1">Pflegeziele</dt>
+                  <dd className="text-slate-900 dark:text-slate-100">{contract.careGoals}</dd>
                 </div>
               )}
               {contract.paymentTerms && (
                 <div>
-                  <dt className="text-slate-500 dark:text-slate-400 mb-1">
-                    Zahlungsbedingungen
-                  </dt>
-                  <dd className="text-slate-900 dark:text-slate-100">
-                    {contract.paymentTerms}
-                  </dd>
+                  <dt className="text-slate-500 dark:text-slate-400 mb-1">Zahlungsbedingungen</dt>
+                  <dd className="text-slate-900 dark:text-slate-100">{contract.paymentTerms}</dd>
                 </div>
               )}
             </dl>
@@ -190,18 +163,14 @@ export const PflegevertragDetailView: React.FC<
           </CardHeader>
           <CardContent>
             {contract.leistungen.length === 0 ? (
-              <p className="text-sm text-slate-500 dark:text-slate-400">
-                Keine Leistungen.
-              </p>
+              <p className="text-sm text-slate-500 dark:text-slate-400">Keine Leistungen.</p>
             ) : (
               contract.leistungen.map((l) => (
                 <div
                   key={l.id}
                   className="flex justify-between py-2 border-b border-slate-100 dark:border-slate-700 last:border-0 text-sm"
                 >
-                  <span className="text-slate-900 dark:text-slate-100">
-                    {l.description}
-                  </span>
+                  <span className="text-slate-900 dark:text-slate-100">{l.description}</span>
                   <span className="text-slate-500 dark:text-slate-400">
                     {l.unitsPerPeriod}×{" "}
                     {l.frequency === "daily"
@@ -229,9 +198,7 @@ export const PflegevertragDetailView: React.FC<
                 Noch keine Unterschriften.
               </p>
             ) : (
-              contract.signatures.map((sig) => (
-                <SignatureCard key={sig.id} signature={sig} />
-              ))
+              contract.signatures.map((sig) => <SignatureCard key={sig.id} signature={sig} />)
             )}
 
             {!showSignature && contract.status !== "terminated" && (
@@ -269,9 +236,7 @@ export const PflegevertragDetailView: React.FC<
                     <select
                       className="w-full min-h-[44px] px-3 py-2 text-sm border border-slate-300 dark:border-slate-600 rounded-md bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100"
                       value={signerRole}
-                      onChange={(e) =>
-                        setSignerRole(e.target.value as SignerRole)
-                      }
+                      onChange={(e) => setSignerRole(e.target.value as SignerRole)}
                     >
                       <option value="patient">Patient/in</option>
                       <option value="guardian">Betreuer/in</option>

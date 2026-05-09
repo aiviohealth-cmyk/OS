@@ -51,9 +51,7 @@ export default function VisitNotePage() {
 
       router.push(`/doku/${patientId}`);
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Failed to save visit note",
-      );
+      setError(err instanceof Error ? err.message : "Failed to save visit note");
     } finally {
       setSaving(false);
     }
@@ -81,56 +79,41 @@ export default function VisitNotePage() {
 
         <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
           <div className="mb-6">
-            <label
-              htmlFor="observations"
-              className="block text-sm font-medium text-gray-700 mb-2"
-            >
+            <label htmlFor="observations" className="block text-sm font-medium text-gray-700 mb-2">
               Beobachtungen / Findings
             </label>
             <textarea
               id="observations"
               ref={observationsRef}
               value={formData.observations}
-              onChange={(e) =>
-                setFormData({ ...formData, observations: e.target.value })
-              }
+              onChange={(e) => setFormData({ ...formData, observations: e.target.value })}
               placeholder="Was haben Sie beobachtet? Wie geht es dem Patienten?"
               className="w-full h-32 p-4 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none text-base"
             />
           </div>
 
           <div className="mb-6">
-            <label
-              htmlFor="actions"
-              className="block text-sm font-medium text-gray-700 mb-2"
-            >
+            <label htmlFor="actions" className="block text-sm font-medium text-gray-700 mb-2">
               Maßnahmen / Actions
             </label>
             <textarea
               id="actions"
               value={formData.actions}
-              onChange={(e) =>
-                setFormData({ ...formData, actions: e.target.value })
-              }
+              onChange={(e) => setFormData({ ...formData, actions: e.target.value })}
               placeholder="Welche Maßnahmen wurden durchgeführt?"
               className="w-full h-24 p-4 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none text-base"
             />
           </div>
 
           <div className="mb-8">
-            <label
-              htmlFor="next-review"
-              className="block text-sm font-medium text-gray-700 mb-2"
-            >
+            <label htmlFor="next-review" className="block text-sm font-medium text-gray-700 mb-2">
               Nächste Kontrolle (Optional)
             </label>
             <input
               id="next-review"
               type="datetime-local"
               value={formData.nextReview}
-              onChange={(e) =>
-                setFormData({ ...formData, nextReview: e.target.value })
-              }
+              onChange={(e) => setFormData({ ...formData, nextReview: e.target.value })}
               className="w-full p-4 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-base"
             />
           </div>

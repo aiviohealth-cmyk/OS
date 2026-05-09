@@ -11,12 +11,8 @@ export const tenantGroups = pgTable("tenant_groups", {
     country?: string;
     [key: string]: unknown;
   }>(),
-  createdAt: timestamp("created_at", { withTimezone: true })
-    .notNull()
-    .defaultNow(),
-  updatedAt: timestamp("updated_at", { withTimezone: true })
-    .notNull()
-    .defaultNow(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
 export type TenantGroup = typeof tenantGroups.$inferSelect;

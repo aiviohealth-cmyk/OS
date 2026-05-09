@@ -1,11 +1,7 @@
 // @ts-nocheck
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
-import {
-  leistungsplaene,
-  leistungsplanPositionen,
-  planEinsaetze,
-} from "@aivio/db";
+import { leistungsplaene, leistungsplanPositionen, planEinsaetze } from "@aivio/db";
 import { db } from "@aivio/db";
 import { and, eq, isNull } from "@aivio/db";
 
@@ -16,7 +12,7 @@ const generateEinsaetzeSchema = z.object({
 
 function isDayMatch(
   frequenzTyp: string,
-  dayOfWeek: number, // 0=Sun, 1=Mon...6=Sat
+  dayOfWeek: number // 0=Sun, 1=Mon...6=Sat
 ): boolean {
   switch (frequenzTyp) {
     case "taeglich":
@@ -44,9 +40,7 @@ export async function planEinsaetzeRoutes(fastify: FastifyInstance) {
       const { id: planId } = request.params as { id: string };
 
       try {
-        const { startDate, endDate } = generateEinsaetzeSchema.parse(
-          request.body,
-        );
+        const { startDate, endDate } = generateEinsaetzeSchema.parse(request.body);
 
         const [plan] = await db
           .select()
@@ -55,16 +49,13 @@ export async function planEinsaetzeRoutes(fastify: FastifyInstance) {
             and(
               eq(leistungsplaene.id, planId),
               eq(leistungsplaene.tenantId, tenantId),
-              isNull(leistungsplaene.deletedAt),
-            ),
+              isNull(leistungsplaene.deletedAt)
+            )
           );
 
-        if (!plan)
-          return reply.status(404).send({ error: "Leistungsplan not found" });
+        if (!plan) return reply.status(404).send({ error: "Leistungsplan not found" });
         if (plan.status !== "freigegeben") {
-          return reply
-            .status(400)
-            .send({ error: "Only released plans can generate Einsätze" });
+          return reply.status(400).send({ error: "Only released plans can generate Einsätze" });
         }
 
         const positionen = await db
@@ -73,8 +64,8 @@ export async function planEinsaetzeRoutes(fastify: FastifyInstance) {
           .where(
             and(
               eq(leistungsplanPositionen.planId, planId),
-              isNull(leistungsplanPositionen.deletedAt),
-            ),
+              isNull(leistungsplanPositionen.deletedAt)
+            )
           );
 
         const start = new Date(startDate);
@@ -104,9 +95,7 @@ export async function planEinsaetzeRoutes(fastify: FastifyInstance) {
         }
 
         const inserted =
-          rows.length > 0
-            ? await db.insert(planEinsaetze).values(rows).returning()
-            : [];
+          rows.length > 0 ? await db.insert(planEinsaetze).values(rows).returning() : [];
 
         return reply.status(201).send({
           generated: inserted.length,
@@ -115,6 +104,6 @@ export async function planEinsaetzeRoutes(fastify: FastifyInstance) {
       } catch (error) {
         return reply.status(400).send({ error: String(error) });
       }
-    },
+    }
   );
 }

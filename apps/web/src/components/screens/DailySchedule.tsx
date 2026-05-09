@@ -7,10 +7,7 @@ import { Badge } from "../atoms/Badge";
 import { useOfflineSync } from "@/hooks/useOfflineSync";
 import { SyncErrorModal } from "../organisms/SyncErrorModal";
 
-class ErrorBoundary extends React.Component<
-  { children: React.ReactNode },
-  { hasError: boolean }
-> {
+class ErrorBoundary extends React.Component<{ children: React.ReactNode }, { hasError: boolean }> {
   constructor(props: { children: React.ReactNode }) {
     super(props);
     this.state = { hasError: false };
@@ -48,9 +45,7 @@ const DailySchedule: React.FC = () => {
   const [isRetrySyncing, setIsRetrySyncing] = useState(false);
 
   const todaysTasks = schedule.getTodaysTasks();
-  const completedCount = todaysTasks.filter(
-    (t) => t.status === "completed",
-  ).length;
+  const completedCount = todaysTasks.filter((t) => t.status === "completed").length;
   const totalTime = todaysTasks.reduce((sum, t) => sum + t.duration, 0);
 
   const handleStartTour = (taskId: string) => {
@@ -80,9 +75,7 @@ const DailySchedule: React.FC = () => {
       <div className="sticky top-0 bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 px-4 py-4 z-10">
         <div className="space-y-3">
           <div>
-            <h1 className="text-h1 font-bold text-primary-600 dark:text-primary-400">
-              Mein Tag
-            </h1>
+            <h1 className="text-h1 font-bold text-primary-600 dark:text-primary-400">Mein Tag</h1>
             <p className="text-caption text-slate-600 dark:text-slate-400 mt-1">
               {new Date().toLocaleDateString("de-DE", {
                 weekday: "long",
@@ -112,9 +105,7 @@ const DailySchedule: React.FC = () => {
                 {offlineSync.isOnline ? "Online" : "Offline"}
               </span>
               {offlineSync.queuedItems > 0 && (
-                <Badge variant="warning">
-                  {offlineSync.queuedItems} ausstehend
-                </Badge>
+                <Badge variant="warning">{offlineSync.queuedItems} ausstehend</Badge>
               )}
               {offlineSync.error && <Badge variant="error">⚠ Fehler</Badge>}
             </div>
@@ -136,9 +127,7 @@ const DailySchedule: React.FC = () => {
               <TourCard
                 task={task}
                 isSelected={expandedTaskId === task.id}
-                onSelect={() =>
-                  setExpandedTaskId(expandedTaskId === task.id ? null : task.id)
-                }
+                onSelect={() => setExpandedTaskId(expandedTaskId === task.id ? null : task.id)}
                 onStart={() => handleStartTour(task.id)}
               />
 
@@ -149,8 +138,7 @@ const DailySchedule: React.FC = () => {
                     ⏱ Tour läuft...
                   </p>
                   <p className="text-caption text-primary-700 dark:text-primary-300 mt-1">
-                    Tippen Sie auf die Doku-Schaltfläche, um die Pflegeleistung
-                    zu dokumentieren
+                    Tippen Sie auf die Doku-Schaltfläche, um die Pflegeleistung zu dokumentieren
                   </p>
                 </div>
               )}

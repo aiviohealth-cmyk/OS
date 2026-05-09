@@ -233,9 +233,7 @@ function OrgTab({
 
       <Card>
         <CardHeader>
-          <h2 className="text-base font-semibold text-slate-900 dark:text-slate-50">
-            Logo
-          </h2>
+          <h2 className="text-base font-semibold text-slate-900 dark:text-slate-50">Logo</h2>
         </CardHeader>
         <CardContent>
           <Input
@@ -257,36 +255,28 @@ function OrgTab({
 
       <Card>
         <CardHeader>
-          <h2 className="text-base font-semibold text-slate-900 dark:text-slate-50">
-            Datenschutz
-          </h2>
+          <h2 className="text-base font-semibold text-slate-900 dark:text-slate-50">Datenschutz</h2>
         </CardHeader>
         <CardContent>
           <div className="space-y-4">
             <Input
               label="Datenschutzbeauftragte(r) – Name"
               value={form.datenschutzbeauftragterName}
-              onChange={(e) =>
-                set("datenschutzbeauftragterName", e.target.value)
-              }
+              onChange={(e) => set("datenschutzbeauftragterName", e.target.value)}
               placeholder="Max Mustermann"
             />
             <Input
               label="Datenschutzbeauftragte(r) – E-Mail"
               type="email"
               value={form.datenschutzbeauftragterEmail}
-              onChange={(e) =>
-                set("datenschutzbeauftragterEmail", e.target.value)
-              }
+              onChange={(e) => set("datenschutzbeauftragterEmail", e.target.value)}
               placeholder="dsb@pflegedienst.de"
             />
           </div>
         </CardContent>
       </Card>
 
-      {error && (
-        <p className="text-sm text-red-600 dark:text-red-400">{error}</p>
-      )}
+      {error && <p className="text-sm text-red-600 dark:text-red-400">{error}</p>}
 
       <div className="flex justify-end">
         <Button type="submit" variant="primary" isLoading={saving}>
@@ -317,9 +307,7 @@ function LeistungenTab({ onSaved }: { onSaved: (msg: string) => void }) {
 
   function toggleLk(id: string) {
     setItems((prev) =>
-      prev.map((lk) =>
-        lk.id === id ? { ...lk, isAktiviert: !lk.isAktiviert } : lk,
-      ),
+      prev.map((lk) => (lk.id === id ? { ...lk, isAktiviert: !lk.isAktiviert } : lk))
     );
     setDirty(true);
   }
@@ -327,9 +315,7 @@ function LeistungenTab({ onSaved }: { onSaved: (msg: string) => void }) {
   async function handleSave() {
     setSaving(true);
     try {
-      const aktivierteLkIds = items
-        .filter((lk) => lk.isAktiviert)
-        .map((lk) => lk.id);
+      const aktivierteLkIds = items.filter((lk) => lk.isAktiviert).map((lk) => lk.id);
       await apiClient.patch("/api/v1/settings/tenant/leistungskomplexe", {
         aktivierteLkIds,
       });
@@ -414,9 +400,7 @@ function LeistungenTab({ onSaved }: { onSaved: (msg: string) => void }) {
                 aria-checked={lk.isAktiviert}
                 onClick={() => toggleLk(lk.id)}
                 className={`relative shrink-0 w-10 h-6 rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-1 ${
-                  lk.isAktiviert
-                    ? "bg-blue-600"
-                    : "bg-slate-300 dark:bg-slate-600"
+                  lk.isAktiviert ? "bg-blue-600" : "bg-slate-300 dark:bg-slate-600"
                 }`}
               >
                 <span
@@ -427,9 +411,7 @@ function LeistungenTab({ onSaved }: { onSaved: (msg: string) => void }) {
               </button>
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2 flex-wrap">
-                  <span className="text-xs font-mono text-slate-500">
-                    {lk.lkNumber}
-                  </span>
+                  <span className="text-xs font-mono text-slate-500">{lk.lkNumber}</span>
                   <span
                     className={`text-xs px-1.5 py-0.5 rounded font-medium ${
                       lk.sgbType === "XI"
@@ -440,9 +422,7 @@ function LeistungenTab({ onSaved }: { onSaved: (msg: string) => void }) {
                     SGB {lk.sgbType}
                   </span>
                 </div>
-                <p className="text-sm text-slate-900 dark:text-slate-50 truncate">
-                  {lk.name}
-                </p>
+                <p className="text-sm text-slate-900 dark:text-slate-50 truncate">{lk.name}</p>
               </div>
             </div>
           ))}
@@ -471,15 +451,11 @@ const VEHICLE_STATUS_LABELS: Record<Vehicle["status"], string> = {
 function VehicleStatusBadge({ status }: { status: Vehicle["status"] }) {
   const colors = {
     active: "bg-green-100 text-green-700 dark:bg-green-950 dark:text-green-300",
-    inactive:
-      "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400",
-    in_maintenance:
-      "bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300",
+    inactive: "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400",
+    in_maintenance: "bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300",
   };
   return (
-    <span
-      className={`text-xs px-2 py-0.5 rounded-full font-medium ${colors[status]}`}
-    >
+    <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${colors[status]}`}>
       {VEHICLE_STATUS_LABELS[status]}
     </span>
   );
@@ -535,10 +511,7 @@ function VehicleModal({
       };
       let result: Vehicle;
       if (isEdit && vehicle) {
-        result = await apiClient.patch<Vehicle>(
-          `/api/v1/vehicles/${vehicle.id}`,
-          payload,
-        );
+        result = await apiClient.patch<Vehicle>(`/api/v1/vehicles/${vehicle.id}`, payload);
       } else {
         result = await apiClient.post<Vehicle>("/api/v1/vehicles", payload);
       }
@@ -560,12 +533,7 @@ function VehicleModal({
           <Button type="button" variant="secondary" onClick={onClose}>
             Abbrechen
           </Button>
-          <Button
-            type="submit"
-            form="vehicle-form"
-            variant="primary"
-            isLoading={saving}
-          >
+          <Button type="submit" form="vehicle-form" variant="primary" isLoading={saving}>
             {isEdit ? "Speichern" : "Anlegen"}
           </Button>
         </div>
@@ -597,9 +565,7 @@ function VehicleModal({
             onChange={(e) => set("type", e.target.value)}
             className="w-full rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-50 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
           >
-            {(
-              ["pkw", "transporter", "fahrrad", "e-bike", "other"] as const
-            ).map((t) => (
+            {(["pkw", "transporter", "fahrrad", "e-bike", "other"] as const).map((t) => (
               <option key={t} value={t}>
                 {VEHICLE_TYPE_LABELS[t]}
               </option>
@@ -648,9 +614,7 @@ function VehicleModal({
             placeholder="Optionale Notizen…"
           />
         </div>
-        {error && (
-          <p className="text-sm text-red-600 dark:text-red-400">{error}</p>
-        )}
+        {error && <p className="text-sm text-red-600 dark:text-red-400">{error}</p>}
       </form>
     </Modal>
   );
@@ -659,9 +623,7 @@ function VehicleModal({
 function FuhrparkTab({ onSaved }: { onSaved: (msg: string) => void }) {
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
   const [loading, setLoading] = useState(true);
-  const [modalVehicle, setModalVehicle] = useState<Vehicle | null | "new">(
-    null,
-  );
+  const [modalVehicle, setModalVehicle] = useState<Vehicle | null | "new">(null);
 
   const load = useCallback(() => {
     apiClient
@@ -681,20 +643,13 @@ function FuhrparkTab({ onSaved }: { onSaved: (msg: string) => void }) {
       return idx >= 0 ? prev.map((x, i) => (i === idx ? v : x)) : [v, ...prev];
     });
     setModalVehicle(null);
-    onSaved(
-      modalVehicle === "new" ? "Fahrzeug angelegt" : "Fahrzeug aktualisiert",
-    );
+    onSaved(modalVehicle === "new" ? "Fahrzeug angelegt" : "Fahrzeug aktualisiert");
   }
 
   return (
     <div className="space-y-4">
       <div className="flex justify-end">
-        <Button
-          type="button"
-          variant="primary"
-          size="sm"
-          onClick={() => setModalVehicle("new")}
-        >
+        <Button type="button" variant="primary" size="sm" onClick={() => setModalVehicle("new")}>
           + Fahrzeug anlegen
         </Button>
       </div>
@@ -797,9 +752,7 @@ export default function MeinPflegedienstPage() {
   return (
     <div className="max-w-2xl mx-auto px-4 py-6 space-y-0">
       <div className="mb-6">
-        <h1 className="text-xl font-bold text-slate-900 dark:text-slate-50">
-          Mein Pflegedienst
-        </h1>
+        <h1 className="text-xl font-bold text-slate-900 dark:text-slate-50">Mein Pflegedienst</h1>
         <p className="text-sm text-slate-500 mt-1">
           Stammdaten, Leistungskatalog und Fuhrpark verwalten
         </p>
@@ -811,9 +764,7 @@ export default function MeinPflegedienstPage() {
         <div className="p-4 md:p-6">
           {activeTab === "organisation" &&
             (loadingTenant ? (
-              <div className="py-12 text-center text-slate-400 text-sm">
-                Lädt…
-              </div>
+              <div className="py-12 text-center text-slate-400 text-sm">Lädt…</div>
             ) : (
               <OrgTab tenant={tenant} onSaved={setToast} />
             ))}

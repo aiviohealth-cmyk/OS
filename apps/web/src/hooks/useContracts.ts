@@ -50,7 +50,7 @@ export function useContracts(search?: string) {
         (c) =>
           c.patientName.toLowerCase().includes(search.toLowerCase()) ||
           c.sgbType.toLowerCase().includes(search.toLowerCase()) ||
-          c.status.toLowerCase().includes(search.toLowerCase()),
+          c.status.toLowerCase().includes(search.toLowerCase())
       )
     : data;
 

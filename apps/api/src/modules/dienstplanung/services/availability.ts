@@ -4,10 +4,7 @@ import { availability, eq, and, gte, lte } from "@aivio/db";
 import type { Availability, NewAvailability } from "@aivio/db";
 
 type ListFilters = { staffId?: string; dateFrom?: string; dateTo?: string };
-type CreateInput = Omit<
-  NewAvailability,
-  "id" | "tenantId" | "createdAt" | "updatedAt"
->;
+type CreateInput = Omit<NewAvailability, "id" | "tenantId" | "createdAt" | "updatedAt">;
 type UpdateInput = Partial<
   Pick<NewAvailability, "availabilityType" | "startTime" | "endTime" | "note">
 >;
@@ -17,12 +14,9 @@ export class AvailabilityService {
 
   async list(filters: ListFilters = {}): Promise<Availability[]> {
     const conditions = [eq(availability.tenantId, this.tenantId)];
-    if (filters.staffId)
-      conditions.push(eq(availability.staffId, filters.staffId));
-    if (filters.dateFrom)
-      conditions.push(gte(availability.availabilityDate, filters.dateFrom));
-    if (filters.dateTo)
-      conditions.push(lte(availability.availabilityDate, filters.dateTo));
+    if (filters.staffId) conditions.push(eq(availability.staffId, filters.staffId));
+    if (filters.dateFrom) conditions.push(gte(availability.availabilityDate, filters.dateFrom));
+    if (filters.dateTo) conditions.push(lte(availability.availabilityDate, filters.dateTo));
     return db
       .select()
       .from(availability)
@@ -34,9 +28,7 @@ export class AvailabilityService {
     const [avail] = await db
       .select()
       .from(availability)
-      .where(
-        and(eq(availability.id, id), eq(availability.tenantId, this.tenantId)),
-      );
+      .where(and(eq(availability.id, id), eq(availability.tenantId, this.tenantId)));
     return avail ?? null;
   }
 
@@ -52,9 +44,7 @@ export class AvailabilityService {
     const [updated] = await db
       .update(availability)
       .set({ ...data, updatedAt: new Date() })
-      .where(
-        and(eq(availability.id, id), eq(availability.tenantId, this.tenantId)),
-      )
+      .where(and(eq(availability.id, id), eq(availability.tenantId, this.tenantId)))
       .returning();
     return updated ?? null;
   }
@@ -62,8 +52,6 @@ export class AvailabilityService {
   async delete(id: string): Promise<void> {
     await db
       .delete(availability)
-      .where(
-        and(eq(availability.id, id), eq(availability.tenantId, this.tenantId)),
-      );
+      .where(and(eq(availability.id, id), eq(availability.tenantId, this.tenantId)));
   }
 }

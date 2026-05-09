@@ -9,13 +9,8 @@ interface BudgetBarProps {
   gesamtCents: number;
 }
 
-export const BudgetBar: React.FC<BudgetBarProps> = ({
-  label,
-  verplantCents,
-  gesamtCents,
-}) => {
-  const percent =
-    gesamtCents > 0 ? Math.min((verplantCents / gesamtCents) * 100, 100) : 0;
+export const BudgetBar: React.FC<BudgetBarProps> = ({ label, verplantCents, gesamtCents }) => {
+  const percent = gesamtCents > 0 ? Math.min((verplantCents / gesamtCents) * 100, 100) : 0;
   const overflow = gesamtCents > 0 ? (verplantCents / gesamtCents) * 100 : 0;
   const overflowPercent = Math.max(0, overflow - 100);
 
@@ -29,9 +24,7 @@ export const BudgetBar: React.FC<BudgetBarProps> = ({
   return (
     <div>
       <div className="flex items-baseline justify-between mb-1">
-        <span className="text-caption font-medium text-slate-700 dark:text-slate-300">
-          {label}
-        </span>
+        <span className="text-caption font-medium text-slate-700 dark:text-slate-300">{label}</span>
         <span className="text-caption text-slate-500 dark:text-slate-400">
           {formatEuro(verplantCents)} / {formatEuro(gesamtCents)}
         </span>

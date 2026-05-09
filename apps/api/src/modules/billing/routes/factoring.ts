@@ -1,9 +1,6 @@
 // @ts-nocheck
 import type { FastifyInstance } from "fastify";
-import {
-  factoringService,
-  FACTORING_DAYS_OPTIONS,
-} from "../services/factoring.js";
+import { factoringService, FACTORING_DAYS_OPTIONS } from "../services/factoring.js";
 
 export async function factoringRoutes(fastify: FastifyInstance) {
   // GET /v1/billing/factoring/terms
@@ -23,7 +20,7 @@ export async function factoringRoutes(fastify: FastifyInstance) {
 
       const terms = await factoringService.getFactoringTerms(tenantId);
       return reply.send(terms);
-    },
+    }
   );
 
   // POST /v1/billing/factoring/assignments
@@ -45,8 +42,7 @@ export async function factoringRoutes(fastify: FastifyInstance) {
             paymentTermDays: {
               type: "integer",
               enum: [...FACTORING_DAYS_OPTIONS],
-              description:
-                "Factoring payment term in days: 2, 7, 14, 21, or 30",
+              description: "Factoring payment term in days: 2, 7, 14, 21, or 30",
             },
           },
         },
@@ -62,18 +58,16 @@ export async function factoringRoutes(fastify: FastifyInstance) {
         const assignment = await factoringService.createAssignment(
           tenantId,
           invoiceId,
-          paymentTermDays as any,
+          paymentTermDays as any
         );
         return reply.status(201).send(assignment);
       } catch (error) {
         const msg = (error as Error).message;
-        if (msg.includes("not found"))
-          return reply.status(404).send({ error: msg });
-        if (msg.includes("already has"))
-          return reply.status(409).send({ error: msg });
+        if (msg.includes("not found")) return reply.status(404).send({ error: msg });
+        if (msg.includes("already has")) return reply.status(409).send({ error: msg });
         return reply.status(400).send({ error: msg });
       }
-    },
+    }
   );
 
   // GET /v1/billing/factoring/assignments
@@ -82,8 +76,7 @@ export async function factoringRoutes(fastify: FastifyInstance) {
     {
       onRequest: [fastify.authenticate],
       schema: {
-        description:
-          "List all factoring assignments for this tenant, most recent first.",
+        description: "List all factoring assignments for this tenant, most recent first.",
         tags: ["Billing", "Factoring"],
         querystring: {
           type: "object",
@@ -105,15 +98,11 @@ export async function factoringRoutes(fastify: FastifyInstance) {
 
       const assignments = await factoringService.listAssignments(tenantId, {
         status: request.query.status,
-        limit: request.query.limit
-          ? Number.parseInt(request.query.limit, 10)
-          : 100,
-        offset: request.query.offset
-          ? Number.parseInt(request.query.offset, 10)
-          : 0,
+        limit: request.query.limit ? Number.parseInt(request.query.limit, 10) : 100,
+        offset: request.query.offset ? Number.parseInt(request.query.offset, 10) : 0,
       });
 
       return reply.send(assignments);
-    },
+    }
   );
 }

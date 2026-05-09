@@ -34,19 +34,13 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
           `}
           {...props}
         />
-        {error && (
-          <p className="text-caption text-error-600 dark:text-error-400 mt-1">
-            {error}
-          </p>
-        )}
+        {error && <p className="text-caption text-error-600 dark:text-error-400 mt-1">{error}</p>}
         {helperText && !error && (
-          <p className="text-caption text-slate-600 dark:text-slate-400 mt-1">
-            {helperText}
-          </p>
+          <p className="text-caption text-slate-600 dark:text-slate-400 mt-1">{helperText}</p>
         )}
       </div>
     );
-  },
+  }
 );
 
 Input.displayName = "Input";

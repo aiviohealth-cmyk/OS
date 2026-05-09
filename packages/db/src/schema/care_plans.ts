@@ -6,11 +6,7 @@ import { staff } from "./staff.js";
 import { users } from "./users.js";
 import { estimates } from "./estimates.js";
 
-export const carePlanStatusEnum = pgEnum("care_plan_status", [
-  "ACTIVE",
-  "EXPIRED",
-  "SUPERSEDED",
-]);
+export const carePlanStatusEnum = pgEnum("care_plan_status", ["ACTIVE", "EXPIRED", "SUPERSEDED"]);
 export const lpStatusEnum = pgEnum("lp_status", ["draft", "approved"]);
 
 // Maßnahmenpläne
@@ -37,12 +33,8 @@ export const carePlans = pgTable("care_plans", {
   approvedAt: timestamp("approved_at", { withTimezone: true }),
   freigabeNote: text("freigabe_note"),
   linkedEstimateId: text("linked_estimate_id").references(() => estimates.id),
-  createdAt: timestamp("created_at", { withTimezone: true })
-    .notNull()
-    .defaultNow(),
-  updatedAt: timestamp("updated_at", { withTimezone: true })
-    .notNull()
-    .defaultNow(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
 export type CarePlan = typeof carePlans.$inferSelect;

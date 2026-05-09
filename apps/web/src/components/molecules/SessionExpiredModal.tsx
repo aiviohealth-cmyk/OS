@@ -12,8 +12,7 @@ export function SessionExpiredModal() {
       setVisible(true);
     }
     window.addEventListener("session:expired", handleSessionExpired);
-    return () =>
-      window.removeEventListener("session:expired", handleSessionExpired);
+    return () => window.removeEventListener("session:expired", handleSessionExpired);
   }, []);
 
   const isAuthPage =
@@ -24,9 +23,7 @@ export function SessionExpiredModal() {
   if (!visible || isAuthPage) return null;
 
   const returnTo = pathname && pathname !== "/login" ? pathname : undefined;
-  const loginHref = returnTo
-    ? `/login?returnTo=${encodeURIComponent(returnTo)}`
-    : "/login";
+  const loginHref = returnTo ? `/login?returnTo=${encodeURIComponent(returnTo)}` : "/login";
 
   return (
     <div

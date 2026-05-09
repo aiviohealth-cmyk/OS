@@ -53,7 +53,7 @@ export function TourMapView({
       localVisits
         .filter((v) => v.gpsLat != null && v.gpsLng != null)
         .map((v) => ({ lat: v.gpsLat!, lng: v.gpsLng! })),
-    [localVisits],
+    [localVisits]
   );
 
   const hasCoords = stops.length >= 2;
@@ -92,7 +92,7 @@ export function TourMapView({
       try {
         await onReorder(
           tourId,
-          reordered.map((v) => v.id),
+          reordered.map((v) => v.id)
         );
       } catch {
         // Rollback on failure
@@ -101,13 +101,11 @@ export function TourMapView({
         setIsReordering(false);
       }
     },
-    [dragIndex, localVisits, onReorder, tourId, visits],
+    [dragIndex, localVisits, onReorder, tourId, visits]
   );
 
   const containerClass =
-    layout === "bottom-sheet"
-      ? "flex flex-col h-full max-h-[80vh]"
-      : "flex flex-row h-full";
+    layout === "bottom-sheet" ? "flex flex-col h-full max-h-[80vh]" : "flex flex-row h-full";
 
   return (
     <div
@@ -122,13 +120,9 @@ export function TourMapView({
         </div>
         <div className="flex items-center gap-3">
           {routeLoading && (
-            <span className="text-xs opacity-70 animate-pulse">
-              Route wird berechnet…
-            </span>
+            <span className="text-xs opacity-70 animate-pulse">Route wird berechnet…</span>
           )}
-          {isReordering && (
-            <span className="text-xs opacity-70 animate-pulse">Speichern…</span>
-          )}
+          {isReordering && <span className="text-xs opacity-70 animate-pulse">Speichern…</span>}
           {onClose && (
             <button
               type="button"
@@ -161,13 +155,7 @@ export function TourMapView({
         }
       >
         {/* Leaflet map */}
-        <div
-          className={
-            layout === "bottom-sheet"
-              ? "w-full h-56 shrink-0"
-              : "flex-1 min-w-0"
-          }
-        >
+        <div className={layout === "bottom-sheet" ? "w-full h-56 shrink-0" : "flex-1 min-w-0"}>
           {hasCoords ? (
             <LeafletMap visits={localVisits} route={route ?? undefined} />
           ) : (
@@ -185,9 +173,7 @@ export function TourMapView({
                 <circle cx="12" cy="9" r="2.5" />
               </svg>
               <p className="text-sm">Keine GPS-Koordinaten vorhanden</p>
-              <p className="text-xs">
-                Bitte Adressen in den Stammdaten pflegen
-              </p>
+              <p className="text-xs">Bitte Adressen in den Stammdaten pflegen</p>
             </div>
           )}
         </div>
@@ -217,9 +203,7 @@ export function TourMapView({
                   {i + 1}
                 </span>
                 <div className="min-w-0">
-                  <p className="text-sm font-medium text-gray-900 truncate">
-                    {visit.patientName}
-                  </p>
+                  <p className="text-sm font-medium text-gray-900 truncate">{visit.patientName}</p>
                   {visit.scheduledAt && (
                     <p className="text-xs text-gray-500">
                       {visit.scheduledAt}
@@ -228,11 +212,7 @@ export function TourMapView({
                   )}
                   {route?.segments[i] && (
                     <p className="text-xs text-[#1a5f7a] mt-0.5">
-                      →{" "}
-                      {Math.round(
-                        (route.segments[i]?.distanceMetres ?? 0) / 100,
-                      ) / 10}{" "}
-                      km
+                      → {Math.round((route.segments[i]?.distanceMetres ?? 0) / 100) / 10} km
                     </p>
                   )}
                 </div>

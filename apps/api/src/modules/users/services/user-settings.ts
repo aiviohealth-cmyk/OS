@@ -29,11 +29,7 @@ export class UserSettingsService {
     return user ?? null;
   }
 
-  async changePassword(
-    userId: string,
-    oldPassword: string,
-    newPassword: string,
-  ) {
+  async changePassword(userId: string, oldPassword: string, newPassword: string) {
     const db = await createTenantDb(this.tenantId);
 
     const [user] = await db
@@ -61,7 +57,7 @@ export class UserSettingsService {
       language?: string;
       notifications?: { email?: boolean; push?: boolean; sms?: boolean };
       [key: string]: unknown;
-    },
+    }
   ) {
     const db = await createTenantDb(this.tenantId);
 

@@ -95,13 +95,11 @@ export default function SignupForm() {
 
   function validateStep1(): FieldErrors {
     const errors: FieldErrors = {};
-    if (!tenantName.trim())
-      errors.tenantName = "Pflegedienstname ist erforderlich";
+    if (!tenantName.trim()) errors.tenantName = "Pflegedienstname ist erforderlich";
     if (!bundesland) errors.bundesland = "Bundesland ist erforderlich";
     if (!tenantSlug.trim()) errors.tenantSlug = "Slug ist erforderlich";
     if (tenantSlug.trim() && !/^[a-z0-9-]+$/.test(tenantSlug))
-      errors.tenantSlug =
-        "Nur Kleinbuchstaben, Zahlen und Bindestriche erlaubt";
+      errors.tenantSlug = "Nur Kleinbuchstaben, Zahlen und Bindestriche erlaubt";
     return errors;
   }
 
@@ -111,10 +109,8 @@ export default function SignupForm() {
     if (!lastName.trim()) errors.lastName = "Nachname ist erforderlich";
     if (!email.trim()) errors.email = "E-Mail ist erforderlich";
     if (!password) errors.password = "Passwort ist erforderlich";
-    if (password.length > 0 && password.length < 8)
-      errors.password = "Mindestens 8 Zeichen";
-    if (!consent)
-      errors.consent = "Bitte stimmen Sie der Datenschutzerklärung zu";
+    if (password.length > 0 && password.length < 8) errors.password = "Mindestens 8 Zeichen";
+    if (!consent) errors.consent = "Bitte stimmen Sie der Datenschutzerklärung zu";
     return errors;
   }
 
@@ -194,10 +190,7 @@ export default function SignupForm() {
         if (msg.toLowerCase().includes("slug")) {
           setFieldErrors({ tenantSlug: "Dieser Slug ist bereits vergeben" });
           setStep(1);
-        } else if (
-          msg.toLowerCase().includes("email") ||
-          msg.toLowerCase().includes("mail")
-        ) {
+        } else if (msg.toLowerCase().includes("email") || msg.toLowerCase().includes("mail")) {
           setFieldErrors({
             email: "Diese E-Mail-Adresse ist bereits registriert",
           });
@@ -219,9 +212,7 @@ export default function SignupForm() {
         return;
       }
 
-      setGlobalError(
-        data.error ?? data.message ?? "Registrierung fehlgeschlagen",
-      );
+      setGlobalError(data.error ?? data.message ?? "Registrierung fehlgeschlagen");
     } catch {
       setGlobalError("Verbindung zum Server fehlgeschlagen");
     } finally {
@@ -283,9 +274,7 @@ export default function SignupForm() {
                   onChange={(e) => handleTenantNameChange(e.target.value)}
                   placeholder="Pflegedienst Müller GmbH"
                   className={inputClass("tenantName")}
-                  aria-describedby={
-                    fieldErrors.tenantName ? `${uid}-tenantName-err` : undefined
-                  }
+                  aria-describedby={fieldErrors.tenantName ? `${uid}-tenantName-err` : undefined}
                 />
                 {fieldErrors.tenantName && (
                   <p id={`${uid}-tenantName-err`} className={errorClass}>
@@ -306,9 +295,7 @@ export default function SignupForm() {
                   value={bundesland}
                   onChange={(e) => setBundesland(e.target.value)}
                   className={`${inputClass("bundesland")} appearance-none bg-[url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")] bg-no-repeat bg-[right_12px_center]`}
-                  aria-describedby={
-                    fieldErrors.bundesland ? `${uid}-bundesland-err` : undefined
-                  }
+                  aria-describedby={fieldErrors.bundesland ? `${uid}-bundesland-err` : undefined}
                 >
                   <option value="">Bitte wählen…</option>
                   {BUNDESLAENDER.map((bl) => (
@@ -343,12 +330,9 @@ export default function SignupForm() {
                   className={inputClass("tenantSlug")}
                   aria-describedby={`${uid}-tenantSlug-hint${fieldErrors.tenantSlug ? ` ${uid}-tenantSlug-err` : ""}`}
                 />
-                <p
-                  id={`${uid}-tenantSlug-hint`}
-                  className="text-xs text-slate-500 mt-1"
-                >
-                  Wird automatisch aus dem Namen generiert · nur
-                  Kleinbuchstaben, Zahlen und Bindestriche
+                <p id={`${uid}-tenantSlug-hint`} className="text-xs text-slate-500 mt-1">
+                  Wird automatisch aus dem Namen generiert · nur Kleinbuchstaben, Zahlen und
+                  Bindestriche
                 </p>
                 {fieldErrors.tenantSlug && (
                   <p id={`${uid}-tenantSlug-err`} className={errorClass}>
@@ -359,8 +343,7 @@ export default function SignupForm() {
 
               <div>
                 <label htmlFor={`${uid}-ikNummer`} className={labelClass}>
-                  IK-Nummer{" "}
-                  <span className="text-slate-400 font-normal">(optional)</span>
+                  IK-Nummer <span className="text-slate-400 font-normal">(optional)</span>
                 </label>
                 <input
                   id={`${uid}-ikNummer`}
@@ -399,9 +382,7 @@ export default function SignupForm() {
                   onChange={(e) => setFirstName(e.target.value)}
                   placeholder="Maria"
                   className={inputClass("firstName")}
-                  aria-describedby={
-                    fieldErrors.firstName ? `${uid}-firstName-err` : undefined
-                  }
+                  aria-describedby={fieldErrors.firstName ? `${uid}-firstName-err` : undefined}
                 />
                 {fieldErrors.firstName && (
                   <p id={`${uid}-firstName-err`} className={errorClass}>
@@ -425,9 +406,7 @@ export default function SignupForm() {
                   onChange={(e) => setLastName(e.target.value)}
                   placeholder="Müller"
                   className={inputClass("lastName")}
-                  aria-describedby={
-                    fieldErrors.lastName ? `${uid}-lastName-err` : undefined
-                  }
+                  aria-describedby={fieldErrors.lastName ? `${uid}-lastName-err` : undefined}
                 />
                 {fieldErrors.lastName && (
                   <p id={`${uid}-lastName-err`} className={errorClass}>
@@ -451,9 +430,7 @@ export default function SignupForm() {
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="maria@pflegedienst-mueller.de"
                   className={inputClass("email")}
-                  aria-describedby={
-                    fieldErrors.email ? `${uid}-email-err` : undefined
-                  }
+                  aria-describedby={fieldErrors.email ? `${uid}-email-err` : undefined}
                 />
                 {fieldErrors.email && (
                   <p id={`${uid}-email-err`} className={errorClass}>
@@ -477,9 +454,7 @@ export default function SignupForm() {
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Mindestens 8 Zeichen"
                   className={inputClass("password")}
-                  aria-describedby={
-                    fieldErrors.password ? `${uid}-password-err` : undefined
-                  }
+                  aria-describedby={fieldErrors.password ? `${uid}-password-err` : undefined}
                 />
                 {fieldErrors.password && (
                   <p id={`${uid}-password-err`} className={errorClass}>
@@ -495,9 +470,7 @@ export default function SignupForm() {
                     checked={consent}
                     onChange={(e) => setConsent(e.target.checked)}
                     className="mt-0.5 h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
-                    aria-describedby={
-                      fieldErrors.consent ? `${uid}-consent-err` : undefined
-                    }
+                    aria-describedby={fieldErrors.consent ? `${uid}-consent-err` : undefined}
                   />
                   <span className="text-sm text-slate-600">
                     Ich stimme der{" "}
@@ -509,8 +482,7 @@ export default function SignupForm() {
                     >
                       Datenschutzerklärung
                     </a>{" "}
-                    zu und bestätige, dass meine Daten gemäß DSGVO verarbeitet
-                    werden.
+                    zu und bestätige, dass meine Daten gemäß DSGVO verarbeitet werden.
                   </span>
                 </label>
                 {fieldErrors.consent && (
@@ -603,10 +575,7 @@ export default function SignupForm() {
 
       <p className="text-center text-sm text-slate-500 mt-6">
         Bereits registriert?{" "}
-        <Link
-          href="/login"
-          className="text-blue-600 hover:underline font-medium"
-        >
+        <Link href="/login" className="text-blue-600 hover:underline font-medium">
           Zum Login
         </Link>
       </p>

@@ -44,8 +44,8 @@ export const DataMismatchAlert: React.FC<DataMismatchAlertProps> = ({
             Abweichungen gefunden
           </p>
           <p className="text-caption text-accent-700 dark:text-accent-300 mt-0.5">
-            QR-Daten weichen von den gespeicherten Stammdaten ab. Wählen Sie
-            Felder aus, die übernommen werden sollen.
+            QR-Daten weichen von den gespeicherten Stammdaten ab. Wählen Sie Felder aus, die
+            übernommen werden sollen.
           </p>
         </div>
       </div>
@@ -70,9 +70,7 @@ export const DataMismatchAlert: React.FC<DataMismatchAlertProps> = ({
               <div className="mt-1 space-y-0.5">
                 <p className="text-caption text-slate-500 dark:text-slate-400">
                   Aktuell:{" "}
-                  <span className="text-slate-700 dark:text-slate-300">
-                    {m.aktuellerWert}
-                  </span>
+                  <span className="text-slate-700 dark:text-slate-300">{m.aktuellerWert}</span>
                 </p>
                 <p className="text-caption text-success-700 dark:text-success-400">
                   QR: <span className="font-medium">{m.qrWert}</span>

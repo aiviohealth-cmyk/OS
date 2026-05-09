@@ -6,14 +6,9 @@ export class SmsService {
 
   constructor() {
     if (process.env.TWILIO_ACCOUNT_SID && process.env.TWILIO_AUTH_TOKEN) {
-      this.client = Twilio(
-        process.env.TWILIO_ACCOUNT_SID,
-        process.env.TWILIO_AUTH_TOKEN,
-      );
+      this.client = Twilio(process.env.TWILIO_ACCOUNT_SID, process.env.TWILIO_AUTH_TOKEN);
     } else {
-      logger.warn(
-        "Twilio credentials not set. SMS sending is disabled (sandbox mode).",
-      );
+      logger.warn("Twilio credentials not set. SMS sending is disabled (sandbox mode).");
     }
   }
 

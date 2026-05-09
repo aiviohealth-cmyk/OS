@@ -43,17 +43,13 @@ function AcceptInviteForm() {
       if (message === "CONNECTION_ERROR") {
         setError("Verbindungsfehler. Bitte erneut versuchen.");
       } else if (message === "Invalid invite or already accepted") {
-        setError(
-          "Dieser Einladungslink ist ungültig oder wurde bereits verwendet.",
-        );
+        setError("Dieser Einladungslink ist ungültig oder wurde bereits verwendet.");
       } else if (message === "Invalid invite token") {
         setError(
-          "Ungültiger Einladungstoken. Bitte beim Administrator einen neuen Link anfordern.",
+          "Ungültiger Einladungstoken. Bitte beim Administrator einen neuen Link anfordern."
         );
       } else {
-        setError(
-          "Fehler beim Aktivieren des Kontos. Bitte den Administrator kontaktieren.",
-        );
+        setError("Fehler beim Aktivieren des Kontos. Bitte den Administrator kontaktieren.");
       }
     } finally {
       setLoading(false);
@@ -79,13 +75,10 @@ function AcceptInviteForm() {
             />
           </svg>
         </div>
-        <h2 className="text-lg font-semibold text-slate-800">
-          Ungültiger Einladungslink
-        </h2>
+        <h2 className="text-lg font-semibold text-slate-800">Ungültiger Einladungslink</h2>
         <p className="text-sm text-slate-500">
-          Dieser Link ist unvollständig oder beschädigt. Bitte verwenden Sie den
-          vollständigen Link aus der Einladungs-E-Mail oder kontaktieren Sie
-          Ihren Administrator.
+          Dieser Link ist unvollständig oder beschädigt. Bitte verwenden Sie den vollständigen Link
+          aus der Einladungs-E-Mail oder kontaktieren Sie Ihren Administrator.
         </p>
         <Link
           href="/login"
@@ -103,9 +96,7 @@ function AcceptInviteForm() {
       className="bg-white rounded-2xl border border-slate-200 p-6 space-y-4 shadow-sm"
     >
       <div>
-        <h2 className="text-lg font-semibold text-slate-800">
-          Konto aktivieren
-        </h2>
+        <h2 className="text-lg font-semibold text-slate-800">Konto aktivieren</h2>
         <p className="text-sm text-slate-500 mt-1">
           Legen Sie ein Passwort für <strong>{email}</strong> fest.
         </p>
@@ -121,10 +112,7 @@ function AcceptInviteForm() {
       )}
 
       <div className="space-y-1">
-        <label
-          htmlFor="password"
-          className="text-sm font-medium text-slate-700"
-        >
+        <label htmlFor="password" className="text-sm font-medium text-slate-700">
           Neues Passwort
         </label>
         <input
@@ -141,10 +129,7 @@ function AcceptInviteForm() {
       </div>
 
       <div className="space-y-1">
-        <label
-          htmlFor="passwordConfirm"
-          className="text-sm font-medium text-slate-700"
-        >
+        <label htmlFor="passwordConfirm" className="text-sm font-medium text-slate-700">
           Passwort bestätigen
         </label>
         <input

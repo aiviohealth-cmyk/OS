@@ -1,11 +1,4 @@
-import {
-  pgTable,
-  text,
-  integer,
-  timestamp,
-  pgEnum,
-  unique,
-} from "drizzle-orm/pg-core";
+import { pgTable, text, integer, timestamp, pgEnum, unique } from "drizzle-orm/pg-core";
 import { tenants } from "./tenants.js";
 
 export const billingPeriodStatusEnum = pgEnum("billing_period_status", [
@@ -28,16 +21,12 @@ export const billingPeriods = pgTable(
     status: billingPeriodStatusEnum("status").notNull().default("open"),
     closedAt: timestamp("closed_at", { withTimezone: true }),
     submittedAt: timestamp("submitted_at", { withTimezone: true }),
-    createdAt: timestamp("created_at", { withTimezone: true })
-      .notNull()
-      .defaultNow(),
-    updatedAt: timestamp("updated_at", { withTimezone: true })
-      .notNull()
-      .defaultNow(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => ({
     uniquePerTenant: unique().on(table.tenantId, table.year, table.month),
-  }),
+  })
 );
 
 export type BillingPeriod = typeof billingPeriods.$inferSelect;

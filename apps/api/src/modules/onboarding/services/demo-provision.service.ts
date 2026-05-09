@@ -9,9 +9,7 @@ export interface ProvisionResult {
   adminPassword: string;
 }
 
-export async function provisionDemoTenant(
-  sessionId: string,
-): Promise<ProvisionResult> {
+export async function provisionDemoTenant(sessionId: string): Promise<ProvisionResult> {
   const sessions = await db
     .select()
     .from(onboardingSessions)
@@ -20,8 +18,7 @@ export async function provisionDemoTenant(
 
   const session = sessions[0];
   if (!session) throw new Error("Onboarding session not found");
-  if (session.status !== "pending")
-    throw new Error("Session already provisioned");
+  if (session.status !== "pending") throw new Error("Session already provisioned");
   if (new Date() > session.expiresAt) throw new Error("Session expired");
 
   const tenantId = randomUUID();

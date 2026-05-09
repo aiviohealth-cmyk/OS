@@ -17,10 +17,7 @@ function GracePeriodCountdown({ endsAt }: { endsAt: string }) {
   });
 
   useEffect(() => {
-    const initial = Math.max(
-      0,
-      Math.floor((new Date(endsAt).getTime() - Date.now()) / 1000),
-    );
+    const initial = Math.max(0, Math.floor((new Date(endsAt).getTime() - Date.now()) / 1000));
     if (initial <= 0) return;
     const id = setInterval(() => {
       setRemaining((prev) => {
@@ -69,8 +66,7 @@ export function PaymentGate() {
       setVisible(true);
     }
     window.addEventListener("payment:required", handlePaymentRequired);
-    return () =>
-      window.removeEventListener("payment:required", handlePaymentRequired);
+    return () => window.removeEventListener("payment:required", handlePaymentRequired);
   }, []);
 
   async function handlePortal() {
@@ -117,25 +113,17 @@ export function PaymentGate() {
           </div>
         </div>
 
-        <h1
-          id="payment-gate-title"
-          className="text-2xl font-bold text-white mb-2"
-        >
+        <h1 id="payment-gate-title" className="text-2xl font-bold text-white mb-2">
           Zugang gesperrt
         </h1>
 
-        <p
-          id="payment-gate-desc"
-          className="text-red-200 text-sm leading-relaxed"
-        >
+        <p id="payment-gate-desc" className="text-red-200 text-sm leading-relaxed">
           {detail?.trialExpired
             ? "Ihr kostenloser Testzeitraum ist abgelaufen. Bitte wählen Sie ein Abonnement, um Aivio weiter zu nutzen."
             : "Für den weiteren Zugang ist eine aktive Zahlung erforderlich."}
         </p>
 
-        {detail?.gracePeriodEndsAt && (
-          <GracePeriodCountdown endsAt={detail.gracePeriodEndsAt} />
-        )}
+        {detail?.gracePeriodEndsAt && <GracePeriodCountdown endsAt={detail.gracePeriodEndsAt} />}
 
         <div className="mt-8 flex flex-col gap-3">
           <button
@@ -157,18 +145,14 @@ export function PaymentGate() {
 
           {portalError && (
             <p role="alert" className="text-xs text-red-300 text-center">
-              Portal konnte nicht geöffnet werden. Bitte versuchen Sie es
-              erneut.
+              Portal konnte nicht geöffnet werden. Bitte versuchen Sie es erneut.
             </p>
           )}
         </div>
 
         <p className="mt-8 text-xs text-red-300">
           Fragen?{" "}
-          <a
-            href="mailto:support@aivio.de"
-            className="underline hover:text-white"
-          >
+          <a href="mailto:support@aivio.de" className="underline hover:text-white">
             support@aivio.de
           </a>
         </p>

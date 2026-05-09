@@ -9,24 +9,14 @@ export class TourVersionsService {
    * Save current tour state as a new version snapshot.
    * Returns the created version record.
    */
-  async saveDraft(
-    tenantId: string,
-    tourId: string,
-    comment?: string,
-  ): Promise<TourVersion> {
+  async saveDraft(tenantId: string, tourId: string, comment?: string): Promise<TourVersion> {
     const db = await createTenantDb(asTenantId(tenantId));
 
     // Verify tour exists
     const [tour] = await db
       .select()
       .from(tours)
-      .where(
-        and(
-          eq(tours.id, tourId),
-          eq(tours.tenantId, tenantId),
-          isNull(tours.deletedAt),
-        ),
-      );
+      .where(and(eq(tours.id, tourId), eq(tours.tenantId, tenantId), isNull(tours.deletedAt)));
     if (!tour) throw new Error(`Tour ${tourId} not found`);
 
     // Snapshot current visits
@@ -40,10 +30,7 @@ export class TourVersionsService {
       id: v.id,
       patientId: v.patientId,
       staffId: v.staffId,
-      scheduledAt:
-        v.scheduledAt instanceof Date
-          ? v.scheduledAt.toISOString()
-          : v.scheduledAt,
+      scheduledAt: v.scheduledAt instanceof Date ? v.scheduledAt.toISOString() : v.scheduledAt,
       sortOrder: v.sortOrder ?? 0,
       status: v.status,
       locationLat: v.locationLat ?? null,
@@ -81,7 +68,7 @@ export class TourVersionsService {
   async listVersions(
     tenantId: string,
     tourId: string,
-    limit = 10,
+    limit = 10
   ): Promise<Omit<TourVersion, "visitsSnapshot">[]> {
     const db = await createTenantDb(asTenantId(tenantId));
 
@@ -97,12 +84,7 @@ export class TourVersionsService {
         createdAt: tourVersions.createdAt,
       })
       .from(tourVersions)
-      .where(
-        and(
-          eq(tourVersions.tourId, tourId),
-          eq(tourVersions.tenantId, tenantId),
-        ),
-      )
+      .where(and(eq(tourVersions.tourId, tourId), eq(tourVersions.tenantId, tenantId)))
       .orderBy(desc(tourVersions.versionNumber))
       .limit(limit);
 
@@ -115,7 +97,7 @@ export class TourVersionsService {
   async getVersion(
     tenantId: string,
     tourId: string,
-    versionId: string,
+    versionId: string
   ): Promise<TourVersion | undefined> {
     const db = await createTenantDb(asTenantId(tenantId));
     const [version] = await db
@@ -125,8 +107,8 @@ export class TourVersionsService {
         and(
           eq(tourVersions.id, versionId),
           eq(tourVersions.tourId, tourId),
-          eq(tourVersions.tenantId, tenantId),
-        ),
+          eq(tourVersions.tenantId, tenantId)
+        )
       );
     return version;
   }
@@ -139,7 +121,7 @@ export class TourVersionsService {
   async releaseTour(
     tenantId: string,
     tourId: string,
-    comment?: string,
+    comment?: string
   ): Promise<{ version: TourVersion; nextDraftVersion: TourVersion }> {
     const db = await createTenantDb(asTenantId(tenantId));
 
@@ -147,13 +129,7 @@ export class TourVersionsService {
     const [tour] = await db
       .select()
       .from(tours)
-      .where(
-        and(
-          eq(tours.id, tourId),
-          eq(tours.tenantId, tenantId),
-          isNull(tours.deletedAt),
-        ),
-      );
+      .where(and(eq(tours.id, tourId), eq(tours.tenantId, tenantId), isNull(tours.deletedAt)));
     if (!tour) throw new Error(`Tour ${tourId} not found`);
 
     // Snapshot current visits
@@ -167,10 +143,7 @@ export class TourVersionsService {
       id: v.id,
       patientId: v.patientId,
       staffId: v.staffId,
-      scheduledAt:
-        v.scheduledAt instanceof Date
-          ? v.scheduledAt.toISOString()
-          : v.scheduledAt,
+      scheduledAt: v.scheduledAt instanceof Date ? v.scheduledAt.toISOString() : v.scheduledAt,
       sortOrder: v.sortOrder ?? 0,
       status: v.status,
       locationLat: v.locationLat ?? null,

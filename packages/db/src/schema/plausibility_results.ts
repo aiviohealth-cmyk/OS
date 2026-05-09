@@ -19,9 +19,7 @@ export const plausibilityResults = pgTable("plausibility_results", {
   resolvedAt: timestamp("resolved_at", { withTimezone: true }),
   resolvedByUserId: text("resolved_by_user_id"),
   overrideReason: text("override_reason"),
-  createdAt: timestamp("created_at", { withTimezone: true })
-    .notNull()
-    .defaultNow(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
 export type PlausibilityResult = typeof plausibilityResults.$inferSelect;

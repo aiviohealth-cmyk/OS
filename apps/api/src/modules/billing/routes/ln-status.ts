@@ -69,17 +69,8 @@ export async function lnStatusRoutes(fastify: FastifyInstance) {
       const year = Number.parseInt(request.query.year ?? "", 10);
       const month = Number.parseInt(request.query.month ?? "", 10);
 
-      if (
-        !year ||
-        !month ||
-        month < 1 ||
-        month > 12 ||
-        year < 2000 ||
-        year > 2100
-      ) {
-        return reply
-          .status(400)
-          .send({ error: "Invalid year or month. Use year=YYYY&month=M." });
+      if (!year || !month || month < 1 || month > 12 || year < 2000 || year > 2100) {
+        return reply.status(400).send({ error: "Invalid year or month. Use year=YYYY&month=M." });
       }
 
       try {
@@ -89,6 +80,6 @@ export async function lnStatusRoutes(fastify: FastifyInstance) {
         request.log.error({ err: error }, "Error fetching ln-status");
         return reply.status(500).send({ error: "Internal server error" });
       }
-    },
+    }
   );
 }

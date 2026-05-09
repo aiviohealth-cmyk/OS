@@ -2,9 +2,9 @@ import { eq, and, lt, desc } from "drizzle-orm";
 import { db } from "../../db";
 import { otpCodes } from "../../../db/src/schema/otp_codes";
 import { SmsService } from "./sms.service";
-import { randomInt } from "crypto";
+import { randomInt } from "node:crypto";
 import * as bcrypt from "bcrypt";
-import { timingSafeEqual } from "crypto";
+import { timingSafeEqual } from "node:crypto";
 
 const CODE_TTL_SECONDS = 600; // 10 minutes
 const MAX_SEND_ATTEMPTS = 5;
@@ -34,8 +34,8 @@ export class OtpService {
         and(
           eq(otpCodes.phoneNumber, phoneNumber),
           eq(otpCodes.tenantId, tenantId),
-          lt(otpCodes.createdAt, tenMinutesLater),
-        ),
+          lt(otpCodes.createdAt, tenMinutesLater)
+        )
       )
       .orderBy(desc(otpCodes.createdAt));
 
@@ -58,11 +58,7 @@ export class OtpService {
     await this.smsService.sendOtp(phoneNumber, code);
   }
 
-  async verifyOtp(
-    phoneNumber: string,
-    inputCode: string,
-    tenantId: string,
-  ): Promise<boolean> {
+  async verifyOtp(phoneNumber: string, inputCode: string, tenantId: string): Promise<boolean> {
     const now = new Date();
 
     const otpRecord = await db.query.otpCodes.findFirst({
@@ -70,7 +66,7 @@ export class OtpService {
         eq(otpCodes.phoneNumber, phoneNumber),
         eq(otpCodes.tenantId, tenantId),
         eq(otpCodes.verified, false),
-        lt(otpCodes.expiresAt, now),
+        lt(otpCodes.expiresAt, now)
       ),
       orderBy: [desc(otpCodes.createdAt)],
     });
@@ -92,10 +88,7 @@ export class OtpService {
     }
 
     // Update attempts
-    await db
-      .update(otpCodes)
-      .set({ attempts: newAttempts })
-      .where(eq(otpCodes.id, otpRecord.id));
+    await db.update(otpCodes).set({ attempts: newAttempts }).where(eq(otpCodes.id, otpRecord.id));
 
     // Timing-safe comparison
     const inputBuffer = Buffer.from(inputCode);
@@ -104,10 +97,7 @@ export class OtpService {
     const isValid = await bcrypt.compare(inputCode, otpRecord.code);
 
     if (isValid) {
-      await db
-        .update(otpCodes)
-        .set({ verified: true })
-        .where(eq(otpCodes.id, otpRecord.id));
+      await db.update(otpCodes).set({ verified: true }).where(eq(otpCodes.id, otpRecord.id));
     }
 
     return isValid;

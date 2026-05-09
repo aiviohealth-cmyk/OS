@@ -12,9 +12,7 @@ export interface SetupIntentResult {
   setupIntentId: string;
 }
 
-export async function createSepaSetupIntent(
-  sessionId: string,
-): Promise<SetupIntentResult> {
+export async function createSepaSetupIntent(sessionId: string): Promise<SetupIntentResult> {
   const sessions = await db
     .select()
     .from(onboardingSessions)
@@ -27,10 +25,8 @@ export async function createSepaSetupIntent(
 
   const validStatuses = ["pending", "demo_provisioned"];
   if (!validStatuses.includes(session.status)) {
-    if (session.status === "sepa_pending")
-      throw new Error("SEPA setup already initiated");
-    if (session.status === "production_provisioned")
-      throw new Error("Already provisioned");
+    if (session.status === "sepa_pending") throw new Error("SEPA setup already initiated");
+    if (session.status === "production_provisioned") throw new Error("Already provisioned");
     throw new Error(`Invalid session status: ${session.status}`);
   }
 
@@ -84,9 +80,7 @@ export interface MandateConfirmResult {
 // Called after Stripe Elements confirms the mandate client-side.
 // Verifies the SetupIntent status with Stripe and marks our record confirmed.
 // Production provisioning is triggered by the caller after this returns.
-export async function confirmSepaMandate(
-  setupIntentId: string,
-): Promise<MandateConfirmResult> {
+export async function confirmSepaMandate(setupIntentId: string): Promise<MandateConfirmResult> {
   const stripe = getStripe();
   const setupIntent = await stripe.setupIntents.retrieve(setupIntentId, {
     expand: ["payment_method", "mandate"],
@@ -122,10 +116,7 @@ export async function confirmSepaMandate(
 }
 
 // Rollback: cancels the Stripe mandate + marks our record cancelled
-export async function cancelSepaMandate(
-  setupIntentId: string,
-  reason: string,
-): Promise<void> {
+export async function cancelSepaMandate(setupIntentId: string, reason: string): Promise<void> {
   const rows = await db
     .select()
     .from(sepaMandates)

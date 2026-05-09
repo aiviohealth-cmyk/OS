@@ -3,14 +3,7 @@ import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import { TemplatesService } from "../services/templates.js";
 
-const SHIFT_TYPES = [
-  "morning",
-  "afternoon",
-  "evening",
-  "night",
-  "on_call",
-  "custom",
-] as const;
+const SHIFT_TYPES = ["morning", "afternoon", "evening", "night", "on_call", "custom"] as const;
 
 const createTemplateSchema = z.object({
   name: z.string().min(1).max(100),
@@ -36,7 +29,7 @@ export async function templatesRoutes(fastify: FastifyInstance) {
       const svc = new TemplatesService(tenantId);
       const results = await svc.list(activeOnly !== "false");
       return reply.send(results);
-    },
+    }
   );
 
   // POST /v1/shift-templates
@@ -55,7 +48,7 @@ export async function templatesRoutes(fastify: FastifyInstance) {
       } catch (error) {
         return reply.status(400).send({ error: String(error) });
       }
-    },
+    }
   );
 
   // GET /v1/shift-templates/:id
@@ -69,10 +62,9 @@ export async function templatesRoutes(fastify: FastifyInstance) {
       const { id } = request.params as { id: string };
       const svc = new TemplatesService(tenantId);
       const template = await svc.getById(id);
-      if (!template)
-        return reply.status(404).send({ error: "Template not found" });
+      if (!template) return reply.status(404).send({ error: "Template not found" });
       return reply.send(template);
-    },
+    }
   );
 
   // PUT /v1/shift-templates/:id
@@ -88,13 +80,12 @@ export async function templatesRoutes(fastify: FastifyInstance) {
         const data = updateTemplateSchema.parse(request.body);
         const svc = new TemplatesService(tenantId);
         const updated = await svc.update(id, data);
-        if (!updated)
-          return reply.status(404).send({ error: "Template not found" });
+        if (!updated) return reply.status(404).send({ error: "Template not found" });
         return reply.send(updated);
       } catch (error) {
         return reply.status(400).send({ error: String(error) });
       }
-    },
+    }
   );
 
   // DELETE /v1/shift-templates/:id
@@ -108,10 +99,9 @@ export async function templatesRoutes(fastify: FastifyInstance) {
       const { id } = request.params as { id: string };
       const svc = new TemplatesService(tenantId);
       const existing = await svc.getById(id);
-      if (!existing)
-        return reply.status(404).send({ error: "Template not found" });
+      if (!existing) return reply.status(404).send({ error: "Template not found" });
       await svc.delete(id);
       return reply.status(204).send();
-    },
+    }
   );
 }

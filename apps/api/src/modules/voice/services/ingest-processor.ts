@@ -20,11 +20,7 @@ import { ComplianceValidator } from "./compliance.js";
 import { ZusatzleistungsDetectionService } from "../../zusatzleistungen/services/detection.service.js";
 import { loadPlannedLkNumbers } from "../../zusatzleistungen/services/lk-helper.js";
 import type { ZusatzleistungDetection } from "../../zusatzleistungen/schemas/index.js";
-import type {
-  VoiceIngestRequest,
-  StructuredDocument,
-  ComplianceError,
-} from "../schemas/index.js";
+import type { VoiceIngestRequest, StructuredDocument, ComplianceError } from "../schemas/index.js";
 
 const eventsService = new EventsService();
 const detectionService = new ZusatzleistungsDetectionService();
@@ -54,10 +50,7 @@ export class IngestProcessor {
     this.compliance = new ComplianceValidator();
   }
 
-  async ingest(
-    tenantId: TenantId,
-    req: VoiceIngestRequest,
-  ): Promise<IngestResult> {
+  async ingest(tenantId: TenantId, req: VoiceIngestRequest): Promise<IngestResult> {
     // Use caregiver-filtered transcript for NLP if available (better signal-to-noise).
     // Falls back to full transcript if diarization wasn't performed.
     const nlpSource = req.caregiverTranscript?.trim() || req.transcript;
@@ -72,7 +65,7 @@ export class IngestProcessor {
     const validationResult = this.compliance.validate(
       structured,
       req.context.caregiverId,
-      req.patientId,
+      req.patientId
     );
 
     const { db: tenantDb, release } = createReleasableTenantDb(tenantId);
@@ -80,11 +73,7 @@ export class IngestProcessor {
     let docEntry: { id: string; createdAt: Date | null };
     try {
       // Phase 3: run Zusatzleistungs-Erkennungs-Engine
-      const plannedLkNumbers = await loadPlannedLkNumbers(
-        tenantDb,
-        tenantId,
-        req.patientId,
-      );
+      const plannedLkNumbers = await loadPlannedLkNumbers(tenantDb, tenantId, req.patientId);
       const detectedZusatzleistungen = detectionService.detect({
         transcript: nlpSource,
         structuredDoc: structured,
@@ -133,11 +122,9 @@ export class IngestProcessor {
       } as any);
 
       // Async: fire activation event on first confirmed voice doc
-      this.maybeFireActivationEvent(
-        req.context.caregiverId,
-        tenantId,
-        req.transcript,
-      ).catch(() => {});
+      this.maybeFireActivationEvent(req.context.caregiverId, tenantId, req.transcript).catch(
+        () => {}
+      );
 
       return {
         transcript: req.transcript,
@@ -161,7 +148,7 @@ export class IngestProcessor {
   private async maybeFireActivationEvent(
     userId: string,
     tenantId: TenantId,
-    transcript: string,
+    transcript: string
   ): Promise<void> {
     const [countRow] = await db
       .select({ count: sql<number>`COUNT(*)` })
@@ -171,8 +158,8 @@ export class IngestProcessor {
           eq(docEntries.tenantId, tenantId),
           eq(docEntries.createdBy, userId),
           eq(docEntries.status, "FINAL"),
-          sql`content->>'source' = 'voice'`,
-        ),
+          sql`content->>'source' = 'voice'`
+        )
       );
 
     if (Number(countRow?.count ?? 0) !== 1) return;

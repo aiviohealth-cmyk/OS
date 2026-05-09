@@ -1,10 +1,6 @@
 import { useState, useCallback, useEffect, useRef } from "react";
 import { planningAPI } from "@/lib/api/planning";
-import type {
-  PlanningTour,
-  UnplannedVisit,
-  QualificationStatus,
-} from "@/lib/api/planning";
+import type { PlanningTour, UnplannedVisit, QualificationStatus } from "@/lib/api/planning";
 
 const FIXTURES_TOURS: PlanningTour[] = [
   {
@@ -80,16 +76,12 @@ const FIXTURES_TOURS: PlanningTour[] = [
   },
 ];
 
-function computeMetrics(
-  visits: PlanningTour["visits"],
-): PlanningTour["metrics"] {
+function computeMetrics(visits: PlanningTour["visits"]): PlanningTour["metrics"] {
   const contactTimeMin = visits.reduce((s, v) => s + v.durationMin, 0);
   const travelTimeMin = visits.reduce((s, v) => s + v.travelTimeMin, 0);
   const totalDurationMin = contactTimeMin + travelTimeMin;
   const wirtschaftlichkeitPercent =
-    totalDurationMin > 0
-      ? Math.round((contactTimeMin / totalDurationMin) * 100)
-      : 0;
+    totalDurationMin > 0 ? Math.round((contactTimeMin / totalDurationMin) * 100) : 0;
   return {
     totalDurationMin,
     contactTimeMin,
@@ -131,9 +123,7 @@ export function usePlanningBoard(date: string) {
     es.addEventListener("tour:updated", (e: MessageEvent) => {
       try {
         const updated: PlanningTour = JSON.parse(e.data);
-        setTours((prev) =>
-          prev.map((t) => (t.id === updated.id ? updated : t)),
-        );
+        setTours((prev) => prev.map((t) => (t.id === updated.id ? updated : t)));
       } catch {
         // ignore malformed events
       }
@@ -177,7 +167,7 @@ export function usePlanningBoard(date: string) {
             visits: newVisits,
             metrics: computeMetrics(newVisits),
           };
-        }),
+        })
       );
 
       try {
@@ -187,22 +177,20 @@ export function usePlanningBoard(date: string) {
           prev.map((t) => {
             if (t.id !== tourId) return t;
             const newVisits = t.visits.map((v) =>
-              v.id === visitId
-                ? { ...v, qualificationStatus: result.qualificationStatus }
-                : v,
+              v.id === visitId ? { ...v, qualificationStatus: result.qualificationStatus } : v
             );
             return {
               ...t,
               visits: newVisits,
               metrics: computeMetrics(newVisits),
             };
-          }),
+          })
         );
         return result.qualificationStatus;
       } catch (err) {
         // Rollback
         setUnplannedVisits((prev) =>
-          prev.find((v) => v.id === visitId) ? prev : [...prev, visit],
+          prev.find((v) => v.id === visitId) ? prev : [...prev, visit]
         );
         setTours((prev) =>
           prev.map((t) => {
@@ -213,12 +201,12 @@ export function usePlanningBoard(date: string) {
               visits: newVisits,
               metrics: computeMetrics(newVisits),
             };
-          }),
+          })
         );
         throw err;
       }
     },
-    [unplannedVisits],
+    [unplannedVisits]
   );
 
   const unassignVisit = useCallback(
@@ -239,7 +227,7 @@ export function usePlanningBoard(date: string) {
             visits: newVisits,
             metrics: computeMetrics(newVisits),
           };
-        }),
+        })
       );
 
       // Optimistic: add back to unplanned
@@ -262,46 +250,41 @@ export function usePlanningBoard(date: string) {
         setTours((prev) =>
           prev.map((t) => {
             if (t.id !== fromTourId) return t;
-            const newVisits = [...t.visits, visit].sort(
-              (a, b) => a.position - b.position,
-            );
+            const newVisits = [...t.visits, visit].sort((a, b) => a.position - b.position);
             return {
               ...t,
               visits: newVisits,
               metrics: computeMetrics(newVisits),
             };
-          }),
+          })
         );
         setUnplannedVisits((prev) => prev.filter((v) => v.id !== visitId));
         throw err;
       }
     },
-    [tours],
+    [tours]
   );
 
-  const reorderVisits = useCallback(
-    async (tourId: string, newVisitIds: string[]) => {
-      setTours((prev) =>
-        prev.map((t) => {
-          if (t.id !== tourId) return t;
-          const reordered = newVisitIds
-            .map((id, i) => {
-              const v = t.visits.find((vv) => vv.id === id);
-              return v ? { ...v, position: i } : null;
-            })
-            .filter(Boolean) as PlanningTour["visits"];
-          return {
-            ...t,
-            visits: reordered,
-            metrics: computeMetrics(reordered),
-          };
-        }),
-      );
+  const reorderVisits = useCallback(async (tourId: string, newVisitIds: string[]) => {
+    setTours((prev) =>
+      prev.map((t) => {
+        if (t.id !== tourId) return t;
+        const reordered = newVisitIds
+          .map((id, i) => {
+            const v = t.visits.find((vv) => vv.id === id);
+            return v ? { ...v, position: i } : null;
+          })
+          .filter(Boolean) as PlanningTour["visits"];
+        return {
+          ...t,
+          visits: reordered,
+          metrics: computeMetrics(reordered),
+        };
+      })
+    );
 
-      await planningAPI.reorderVisits(tourId, newVisitIds);
-    },
-    [],
-  );
+    await planningAPI.reorderVisits(tourId, newVisitIds);
+  }, []);
 
   const createTour = useCallback(
     async (nurseName: string, startTime: string) => {
@@ -329,15 +312,13 @@ export function usePlanningBoard(date: string) {
           date,
           startTime,
         });
-        setTours((prev) =>
-          prev.map((t) => (t.id === newTour.id ? created : t)),
-        );
+        setTours((prev) => prev.map((t) => (t.id === newTour.id ? created : t)));
       } catch {
         setTours((prev) => prev.filter((t) => t.id !== newTour.id));
         throw new Error("Tour konnte nicht erstellt werden");
       }
     },
-    [date],
+    [date]
   );
 
   return {

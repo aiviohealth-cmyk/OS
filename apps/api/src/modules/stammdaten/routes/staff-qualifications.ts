@@ -30,15 +30,13 @@ export async function registerStaffQualificationsRoutes(fastify: any) {
       const { staffId } = request.params as { staffId: string };
 
       if (!requireAdminOrCoordinator(user)) {
-        return reply
-          .code(403)
-          .send({ error: { code: "FORBIDDEN", message: "Insufficient role" } });
+        return reply.code(403).send({ error: { code: "FORBIDDEN", message: "Insufficient role" } });
       }
 
       const service = new StaffQualificationsService(user.tenantId);
       const quals = await service.list(staffId);
       return reply.code(200).send({ data: quals });
-    },
+    }
   );
 
   // POST /api/v1/staff/:staffId/qualifications
@@ -50,9 +48,7 @@ export async function registerStaffQualificationsRoutes(fastify: any) {
       const { staffId } = request.params as { staffId: string };
 
       if (!requireAdminOrCoordinator(user)) {
-        return reply
-          .code(403)
-          .send({ error: { code: "FORBIDDEN", message: "Insufficient role" } });
+        return reply.code(403).send({ error: { code: "FORBIDDEN", message: "Insufficient role" } });
       }
 
       try {
@@ -62,11 +58,9 @@ export async function registerStaffQualificationsRoutes(fastify: any) {
         return reply.code(201).send({ data: qual });
       } catch (error) {
         if (error instanceof z.ZodError) {
-          return reply
-            .code(422)
-            .send({
-              error: { code: "VALIDATION_ERROR", message: error.message },
-            });
+          return reply.code(422).send({
+            error: { code: "VALIDATION_ERROR", message: error.message },
+          });
         }
         return reply.code(400).send({
           error: {
@@ -75,7 +69,7 @@ export async function registerStaffQualificationsRoutes(fastify: any) {
           },
         });
       }
-    },
+    }
   );
 
   // PATCH /api/v1/staff/:staffId/qualifications/:qualId
@@ -90,34 +84,24 @@ export async function registerStaffQualificationsRoutes(fastify: any) {
       };
 
       if (!requireAdminOrCoordinator(user)) {
-        return reply
-          .code(403)
-          .send({ error: { code: "FORBIDDEN", message: "Insufficient role" } });
+        return reply.code(403).send({ error: { code: "FORBIDDEN", message: "Insufficient role" } });
       }
 
       try {
         const data = QualificationUpdateSchema.parse(request.body);
         const service = new StaffQualificationsService(user.tenantId);
-        const qual = await service.update(
-          qualId,
-          staffId,
-          data as QualificationUpdate,
-        );
+        const qual = await service.update(qualId, staffId, data as QualificationUpdate);
         if (!qual) {
-          return reply
-            .code(404)
-            .send({
-              error: { code: "NOT_FOUND", message: "Qualification not found" },
-            });
+          return reply.code(404).send({
+            error: { code: "NOT_FOUND", message: "Qualification not found" },
+          });
         }
         return reply.code(200).send({ data: qual });
       } catch (error) {
         if (error instanceof z.ZodError) {
-          return reply
-            .code(422)
-            .send({
-              error: { code: "VALIDATION_ERROR", message: error.message },
-            });
+          return reply.code(422).send({
+            error: { code: "VALIDATION_ERROR", message: error.message },
+          });
         }
         return reply.code(400).send({
           error: {
@@ -126,7 +110,7 @@ export async function registerStaffQualificationsRoutes(fastify: any) {
           },
         });
       }
-    },
+    }
   );
 
   // DELETE /api/v1/staff/:staffId/qualifications/:qualId
@@ -141,23 +125,19 @@ export async function registerStaffQualificationsRoutes(fastify: any) {
       };
 
       if (!requireAdminOrCoordinator(user)) {
-        return reply
-          .code(403)
-          .send({ error: { code: "FORBIDDEN", message: "Insufficient role" } });
+        return reply.code(403).send({ error: { code: "FORBIDDEN", message: "Insufficient role" } });
       }
 
       const service = new StaffQualificationsService(user.tenantId);
       const qual = await service.delete(qualId, staffId);
 
       if (!qual) {
-        return reply
-          .code(404)
-          .send({
-            error: { code: "NOT_FOUND", message: "Qualification not found" },
-          });
+        return reply.code(404).send({
+          error: { code: "NOT_FOUND", message: "Qualification not found" },
+        });
       }
       return reply.code(204).send();
-    },
+    }
   );
 
   // GET /api/v1/qualifications/expiring?days=30 — Admin-only
@@ -168,25 +148,20 @@ export async function registerStaffQualificationsRoutes(fastify: any) {
       const user = request.user as any;
 
       if (user.role !== "admin" && user.role !== "coordinator") {
-        return reply
-          .code(403)
-          .send({
-            error: {
-              code: "FORBIDDEN",
-              message: "Admin or coordinator required",
-            },
-          });
+        return reply.code(403).send({
+          error: {
+            code: "FORBIDDEN",
+            message: "Admin or coordinator required",
+          },
+        });
       }
 
       const { days = "30" } = request.query as { days?: string };
-      const daysNum = Math.min(
-        Math.max(Number.parseInt(days, 10) || 30, 1),
-        365,
-      );
+      const daysNum = Math.min(Math.max(Number.parseInt(days, 10) || 30, 1), 365);
 
       const service = new StaffQualificationsService(user.tenantId);
       const expiring = await service.listExpiring(daysNum);
       return reply.code(200).send({ data: expiring, meta: { days: daysNum } });
-    },
+    }
   );
 }

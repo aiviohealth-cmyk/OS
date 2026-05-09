@@ -16,7 +16,7 @@ function stubConsentStatus(
     annexB?: Date | null;
     annexC?: Date | null;
     annexD?: Date | null;
-  },
+  }
 ) {
   // Use "contract-1" only when contractId was not provided at all (undefined).
   const contractId = "contractId" in status ? status.contractId : "contract-1";

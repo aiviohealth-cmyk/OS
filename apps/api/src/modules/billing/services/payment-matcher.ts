@@ -50,12 +50,7 @@ export class PaymentMatcher {
     const unmatchedPayments = await db
       .select()
       .from(payments)
-      .where(
-        and(
-          eq(payments.tenantId, tenantId),
-          eq(payments.matchStatus, "unmatched"),
-        ),
-      );
+      .where(and(eq(payments.tenantId, tenantId), eq(payments.matchStatus, "unmatched")));
 
     const openInvoices = await this.getOpenInvoices(tenantId);
     if (!openInvoices.length) return 0;
@@ -70,7 +65,7 @@ export class PaymentMatcher {
           result.invoiceId,
           result.matchedCents,
           result.confidence,
-          "automatic",
+          "automatic"
         );
         matchedCount++;
       }
@@ -86,7 +81,7 @@ export class PaymentMatcher {
     paymentId: string,
     invoiceId: string,
     amountCents: number,
-    userId?: string,
+    userId?: string
   ): Promise<PaymentMatch> {
     const [payment] = await db
       .select()
@@ -100,15 +95,7 @@ export class PaymentMatcher {
       .where(and(eq(invoices.id, invoiceId), eq(invoices.tenantId, tenantId)));
     if (!invoice) throw new Error(`Invoice ${invoiceId} not found`);
 
-    return this.createMatch(
-      tenantId,
-      paymentId,
-      invoiceId,
-      amountCents,
-      1.0,
-      "manual",
-      userId,
-    );
+    return this.createMatch(tenantId, paymentId, invoiceId, amountCents, 1.0, "manual", userId);
   }
 
   /**
@@ -118,12 +105,7 @@ export class PaymentMatcher {
     const [match] = await db
       .select()
       .from(paymentMatches)
-      .where(
-        and(
-          eq(paymentMatches.id, matchId),
-          eq(paymentMatches.tenantId, tenantId),
-        ),
-      );
+      .where(and(eq(paymentMatches.id, matchId), eq(paymentMatches.tenantId, tenantId)));
     if (!match) throw new Error(`Match ${matchId} not found`);
 
     await db.delete(paymentMatches).where(eq(paymentMatches.id, matchId));
@@ -136,10 +118,7 @@ export class PaymentMatcher {
 
   // ─── Private helpers ────────────────────────────────────────────────────────
 
-  private findBestMatch(
-    payment: Payment,
-    openItems: OpenItem[],
-  ): MatchResult | null {
+  private findBestMatch(payment: Payment, openItems: OpenItem[]): MatchResult | null {
     const candidates: MatchResult[] = [];
 
     for (const item of openItems) {
@@ -161,10 +140,7 @@ export class PaymentMatcher {
       }
 
       // Stage 2 — Amount match (80% confidence)
-      if (
-        payment.amountCents === openCents &&
-        this.isWithinDueDateWindow(item, payment)
-      ) {
+      if (payment.amountCents === openCents && this.isWithinDueDateWindow(item, payment)) {
         candidates.push({
           invoiceId: item.invoiceId,
           confidence: CONFIDENCE_AMOUNT,
@@ -206,7 +182,7 @@ export class PaymentMatcher {
     dueDate.setDate(dueDate.getDate() + item.dueDateDays);
     const paymentDate = new Date(payment.paymentDate);
     const daysAfterDue = Math.floor(
-      (paymentDate.getTime() - dueDate.getTime()) / (1000 * 60 * 60 * 24),
+      (paymentDate.getTime() - dueDate.getTime()) / (1000 * 60 * 60 * 24)
     );
     return daysAfterDue >= 0 && daysAfterDue <= MAX_DAYS_AFTER_DUE;
   }
@@ -218,8 +194,8 @@ export class PaymentMatcher {
       .where(
         and(
           eq(invoices.tenantId, tenantId),
-          inArray(invoices.status, ["open", "partial", "overdue"]),
-        ),
+          inArray(invoices.status, ["open", "partial", "overdue"])
+        )
       );
 
     return rows.map((inv) => ({
@@ -241,7 +217,7 @@ export class PaymentMatcher {
     matchedCents: number,
     confidence: number,
     matchType: "automatic" | "manual",
-    userId?: string,
+    userId?: string
   ): Promise<PaymentMatch> {
     const [match] = await db
       .insert(paymentMatches)
@@ -263,10 +239,7 @@ export class PaymentMatcher {
     return match;
   }
 
-  private async recalculatePaymentStatus(
-    tenantId: string,
-    paymentId: string,
-  ): Promise<void> {
+  private async recalculatePaymentStatus(tenantId: string, paymentId: string): Promise<void> {
     const [payment] = await db
       .select()
       .from(payments)
@@ -276,12 +249,7 @@ export class PaymentMatcher {
     const matchedResult = await db
       .select({ total: sql<number>`coalesce(sum(matched_cents), 0)` })
       .from(paymentMatches)
-      .where(
-        and(
-          eq(paymentMatches.paymentId, paymentId),
-          eq(paymentMatches.tenantId, tenantId),
-        ),
-      );
+      .where(and(eq(paymentMatches.paymentId, paymentId), eq(paymentMatches.tenantId, tenantId)));
 
     const totalMatched = Number(matchedResult[0]?.total ?? 0);
 
@@ -294,16 +262,10 @@ export class PaymentMatcher {
       matchStatus = "partial";
     }
 
-    await db
-      .update(payments)
-      .set({ matchStatus })
-      .where(eq(payments.id, paymentId));
+    await db.update(payments).set({ matchStatus }).where(eq(payments.id, paymentId));
   }
 
-  private async recalculateInvoiceStatus(
-    tenantId: string,
-    invoiceId: string,
-  ): Promise<void> {
+  private async recalculateInvoiceStatus(tenantId: string, invoiceId: string): Promise<void> {
     const [invoice] = await db
       .select()
       .from(invoices)
@@ -313,22 +275,12 @@ export class PaymentMatcher {
     const matchedResult = await db
       .select({ total: sql<number>`coalesce(sum(matched_cents), 0)` })
       .from(paymentMatches)
-      .where(
-        and(
-          eq(paymentMatches.invoiceId, invoiceId),
-          eq(paymentMatches.tenantId, tenantId),
-        ),
-      );
+      .where(and(eq(paymentMatches.invoiceId, invoiceId), eq(paymentMatches.tenantId, tenantId)));
 
     const paidCents = Number(matchedResult[0]?.total ?? 0);
 
-    let status:
-      | "open"
-      | "partial"
-      | "paid"
-      | "overdue"
-      | "written_off"
-      | "factored" = invoice.status as any;
+    let status: "open" | "partial" | "paid" | "overdue" | "written_off" | "factored" =
+      invoice.status as any;
     if (paidCents >= invoice.totalCents) {
       status = "paid";
     } else if (paidCents > 0) {

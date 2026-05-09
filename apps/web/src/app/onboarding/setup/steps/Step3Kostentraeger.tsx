@@ -47,9 +47,7 @@ export default function Step3Kostentraeger({ data, onNext, onBack }: Props) {
   const uid = useId();
   const [all, setAll] = useState<Kostentraeger[]>([]);
   const [query, setQuery] = useState("");
-  const [selected, setSelected] = useState<Set<string>>(
-    new Set(data.kostentraegerIds ?? []),
-  );
+  const [selected, setSelected] = useState<Set<string>>(new Set(data.kostentraegerIds ?? []));
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -59,9 +57,7 @@ export default function Step3Kostentraeger({ data, onNext, onBack }: Props) {
       headers: token ? { Authorization: `Bearer ${token}` } : {},
     })
       .then((r) => (r.ok ? r.json() : null))
-      .then((items) =>
-        setAll(items && items.length > 0 ? items : MOCK_KOSTENTRAEGER),
-      )
+      .then((items) => setAll(items && items.length > 0 ? items : MOCK_KOSTENTRAEGER))
       .catch(() => setAll(MOCK_KOSTENTRAEGER))
       .finally(() => setLoading(false));
   }, []);
@@ -69,8 +65,7 @@ export default function Step3Kostentraeger({ data, onNext, onBack }: Props) {
   const filtered = query.trim()
     ? all.filter(
         (k: Kostentraeger) =>
-          k.name.toLowerCase().includes(query.toLowerCase()) ||
-          (k.ikNummer ?? "").includes(query),
+          k.name.toLowerCase().includes(query.toLowerCase()) || (k.ikNummer ?? "").includes(query)
       )
     : all;
 
@@ -95,9 +90,7 @@ export default function Step3Kostentraeger({ data, onNext, onBack }: Props) {
   return (
     <div className="space-y-4">
       <div>
-        <h2 className="text-lg font-semibold text-slate-800 mb-1">
-          Kostenträger
-        </h2>
+        <h2 className="text-lg font-semibold text-slate-800 mb-1">Kostenträger</h2>
         <p className="text-sm text-slate-500">
           Wählen Sie die Kostenträger, mit denen Sie abrechnen.
         </p>
@@ -173,9 +166,7 @@ export default function Step3Kostentraeger({ data, onNext, onBack }: Props) {
                   >
                     <div
                       className={`w-5 h-5 rounded border-2 flex items-center justify-center flex-shrink-0 transition-colors ${
-                        isSelected
-                          ? "bg-blue-600 border-blue-600"
-                          : "border-slate-300"
+                        isSelected ? "bg-blue-600 border-blue-600" : "border-slate-300"
                       }`}
                       aria-hidden="true"
                     >
@@ -195,9 +186,7 @@ export default function Step3Kostentraeger({ data, onNext, onBack }: Props) {
                       )}
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className="text-sm font-medium text-slate-900 truncate">
-                        {kt.name}
-                      </p>
+                      <p className="text-sm font-medium text-slate-900 truncate">{kt.name}</p>
                       <p className="text-xs text-slate-500">
                         {kt.typ}
                         {kt.ikNummer ? ` · IK ${kt.ikNummer}` : ""}

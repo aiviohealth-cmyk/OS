@@ -8,11 +8,7 @@ export class TourShiftSyncService {
    * Called when a tour is assigned to a staff member.
    * Finds or creates a shift for that date with tourId set.
    */
-  async syncOnTourAssignment(
-    tourId: string,
-    staffId: string,
-    date: string,
-  ): Promise<void> {
+  async syncOnTourAssignment(tourId: string, staffId: string, date: string): Promise<void> {
     // Find existing shift for this staff on this date
     const [existing] = await db
       .select()
@@ -22,8 +18,8 @@ export class TourShiftSyncService {
           eq(shifts.tenantId, this.tenantId),
           eq(shifts.staffId, staffId),
           eq(shifts.shiftDate, date),
-          isNull(shifts.deletedAt),
-        ),
+          isNull(shifts.deletedAt)
+        )
       )
       .limit(1);
 
@@ -32,20 +28,14 @@ export class TourShiftSyncService {
       await db
         .update(shifts)
         .set({ tourId, updatedAt: new Date() } as any)
-        .where(
-          and(eq(shifts.id, existing.id), eq(shifts.tenantId, this.tenantId)),
-        );
+        .where(and(eq(shifts.id, existing.id), eq(shifts.tenantId, this.tenantId)));
     } else {
       // Get tour details to derive shift times from tour
       const [tour] = await db
         .select()
         .from(tours)
         .where(
-          and(
-            eq(tours.id, tourId),
-            eq(tours.tenantId, this.tenantId),
-            isNull(tours.deletedAt),
-          ),
+          and(eq(tours.id, tourId), eq(tours.tenantId, this.tenantId), isNull(tours.deletedAt))
         )
         .limit(1);
 

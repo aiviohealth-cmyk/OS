@@ -8,8 +8,7 @@ export async function elnwRoutes(fastify: FastifyInstance) {
     {
       onRequest: [fastify.authenticate],
       schema: {
-        description:
-          "Submit eLNW for all validated claims in a billing period via nCara",
+        description: "Submit eLNW for all validated claims in a billing period via nCara",
         tags: ["Billing", "eLNW"],
         params: {
           type: "object",
@@ -33,10 +32,7 @@ export async function elnwRoutes(fastify: FastifyInstance) {
       if (!tenantId) return reply.status(401).send({ error: "Unauthorized" });
 
       try {
-        const result = await elnwSubmissionsService.submitPeriod(
-          tenantId,
-          request.params.id,
-        );
+        const result = await elnwSubmissionsService.submitPeriod(tenantId, request.params.id);
         return reply.send(result);
       } catch (err) {
         if ((err as Error).message.includes("not found")) {
@@ -44,7 +40,7 @@ export async function elnwRoutes(fastify: FastifyInstance) {
         }
         return reply.status(400).send({ error: (err as Error).message });
       }
-    },
+    }
   );
 
   // GET /v1/billing/elnw-submissions
@@ -80,22 +76,15 @@ export async function elnwRoutes(fastify: FastifyInstance) {
       const tenantId = request.user?.tenantId;
       if (!tenantId) return reply.status(401).send({ error: "Unauthorized" });
 
-      const submissions = await elnwSubmissionsService.listSubmissions(
-        tenantId,
-        {
-          billingPeriodId: request.query.billingPeriodId,
-          status: request.query.status,
-          limit: request.query.limit
-            ? Number.parseInt(request.query.limit, 10)
-            : 100,
-          offset: request.query.offset
-            ? Number.parseInt(request.query.offset, 10)
-            : 0,
-        },
-      );
+      const submissions = await elnwSubmissionsService.listSubmissions(tenantId, {
+        billingPeriodId: request.query.billingPeriodId,
+        status: request.query.status,
+        limit: request.query.limit ? Number.parseInt(request.query.limit, 10) : 100,
+        offset: request.query.offset ? Number.parseInt(request.query.offset, 10) : 0,
+      });
 
       return reply.send(submissions);
-    },
+    }
   );
 
   // GET /v1/billing/elnw-submissions/:id
@@ -104,8 +93,7 @@ export async function elnwRoutes(fastify: FastifyInstance) {
     {
       onRequest: [fastify.authenticate],
       schema: {
-        description:
-          "Get eLNW submission details including XML payload and status",
+        description: "Get eLNW submission details including XML payload and status",
         tags: ["Billing", "eLNW"],
         params: {
           type: "object",
@@ -118,15 +106,11 @@ export async function elnwRoutes(fastify: FastifyInstance) {
       const tenantId = request.user?.tenantId;
       if (!tenantId) return reply.status(401).send({ error: "Unauthorized" });
 
-      const submission = await elnwSubmissionsService.getSubmission(
-        tenantId,
-        request.params.id,
-      );
+      const submission = await elnwSubmissionsService.getSubmission(tenantId, request.params.id);
 
-      if (!submission)
-        return reply.status(404).send({ error: "Submission not found" });
+      if (!submission) return reply.status(404).send({ error: "Submission not found" });
 
       return reply.send(submission);
-    },
+    }
   );
 }

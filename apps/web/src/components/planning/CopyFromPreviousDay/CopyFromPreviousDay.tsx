@@ -102,8 +102,7 @@ export function CopyFromPreviousDay({
               Touren kopieren
             </h3>
             <p className="text-slate-600 dark:text-slate-300 mb-6">
-              Möchten Sie Touren vom {formattedSourceDate} in den Plan vom{" "}
-              {targetDate} kopieren?
+              Möchten Sie Touren vom {formattedSourceDate} in den Plan vom {targetDate} kopieren?
             </p>
             <div className="flex gap-3">
               <button
@@ -133,11 +132,8 @@ export function CopyFromPreviousDay({
               <span className="text-amber-500 text-lg">⚠</span>
               <div>
                 <h3 className="text-lg font-semibold text-slate-900 dark:text-slate-50">
-                  {copiedTours.reduce(
-                    (acc, tour) => acc + tour.invalidVisits.length,
-                    0,
-                  )}{" "}
-                  Einsätze können nicht übernommen werden
+                  {copiedTours.reduce((acc, tour) => acc + tour.invalidVisits.length, 0)} Einsätze
+                  können nicht übernommen werden
                 </h3>
               </div>
             </div>
@@ -159,7 +155,7 @@ export function CopyFromPreviousDay({
                       }`}
                     </span>
                   </li>
-                )),
+                ))
               )}
             </ul>
             <div className="flex gap-3">

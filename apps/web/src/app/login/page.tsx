@@ -47,10 +47,7 @@ function LoginForm() {
     setLoading(true);
 
     try {
-      const { accessToken, refreshToken, user } = await login(
-        identifier,
-        password,
-      );
+      const { accessToken, refreshToken, user } = await login(identifier, password);
 
       localStorage.setItem("auth-token", accessToken);
       localStorage.setItem("refresh-token", refreshToken);
@@ -59,9 +56,7 @@ function LoginForm() {
       document.cookie = `auth-token=${accessToken}; path=/; SameSite=Lax; max-age=900`;
 
       const returnTo = searchParams.get("returnTo");
-      const destination = returnTo?.startsWith("/")
-        ? returnTo
-        : getDefaultRouteForRole(user.role);
+      const destination = returnTo?.startsWith("/") ? returnTo : getDefaultRouteForRole(user.role);
       router.push(destination);
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : null;
@@ -78,8 +73,7 @@ function LoginForm() {
   }
 
   const identifierIsComposite = isCompositeId(identifier);
-  const showCompositeHint =
-    identifier.length > 0 && !isEmail(identifier) && !identifierIsComposite;
+  const showCompositeHint = identifier.length > 0 && !isEmail(identifier) && !identifierIsComposite;
 
   return (
     <form
@@ -96,8 +90,7 @@ function LoginForm() {
 
       {invited && (
         <div className="bg-green-50 border border-green-200 text-green-700 text-sm rounded-lg px-3 py-2">
-          Konto aktiviert! Bitte melden Sie sich mit Ihren neuen Zugangsdaten
-          an.
+          Konto aktiviert! Bitte melden Sie sich mit Ihren neuen Zugangsdaten an.
         </div>
       )}
 
@@ -111,10 +104,7 @@ function LoginForm() {
       )}
 
       <div className="space-y-1">
-        <label
-          htmlFor="identifier"
-          className="text-sm font-medium text-slate-700"
-        >
+        <label htmlFor="identifier" className="text-sm font-medium text-slate-700">
           Benutzer-ID oder E-Mail
         </label>
         <input
@@ -135,8 +125,7 @@ function LoginForm() {
         />
         {showCompositeHint ? (
           <p id="identifier-hint" className="text-xs text-amber-600">
-            Format: Mandant:Mitarbeiter (z.B. <code>1:42</code>) oder
-            E-Mail-Adresse
+            Format: Mandant:Mitarbeiter (z.B. <code>1:42</code>) oder E-Mail-Adresse
           </p>
         ) : prefillEmail && identifier === prefillEmail ? (
           <p id="identifier-hint" className="text-xs text-blue-500">
@@ -150,10 +139,7 @@ function LoginForm() {
       </div>
 
       <div className="space-y-1">
-        <label
-          htmlFor="password"
-          className="text-sm font-medium text-slate-700"
-        >
+        <label htmlFor="password" className="text-sm font-medium text-slate-700">
           Passwort
         </label>
         <input
@@ -200,10 +186,7 @@ export default function LoginPage() {
 
         <p className="text-center text-sm text-slate-500 mt-4">
           Noch kein Konto?{" "}
-          <Link
-            href="/signup"
-            className="text-blue-600 hover:underline font-medium"
-          >
+          <Link href="/signup" className="text-blue-600 hover:underline font-medium">
             Jetzt registrieren
           </Link>
         </p>

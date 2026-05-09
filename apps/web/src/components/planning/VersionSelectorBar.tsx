@@ -54,10 +54,7 @@ export const VersionSelectorBar: React.FC<VersionSelectorBarProps> = ({
         Version:
       </span>
 
-      <div
-        className="flex gap-1 overflow-x-auto flex-1"
-        style={{ scrollbarWidth: "none" }}
-      >
+      <div className="flex gap-1 overflow-x-auto flex-1" style={{ scrollbarWidth: "none" }}>
         {snapshots.map((snap) => {
           const isSelected = snap.id === selectedId;
           const isDraft = snap.status === "draft";

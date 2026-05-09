@@ -69,9 +69,7 @@ export function DunningConfigModal({ open, onClose }: DunningConfigModalProps) {
                     type="checkbox"
                     className="sr-only peer"
                     checked={form.enabled}
-                    onChange={(e) =>
-                      setForm({ ...form, enabled: e.target.checked })
-                    }
+                    onChange={(e) => setForm({ ...form, enabled: e.target.checked })}
                   />
                   <div className="w-10 h-6 rounded-full bg-gray-300 peer-checked:bg-primary-500 transition-colors" />
                   <div className="absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white shadow transition-transform peer-checked:translate-x-4" />
@@ -132,9 +130,7 @@ export function DunningConfigModal({ open, onClose }: DunningConfigModalProps) {
                         })
                       }
                     >
-                      {DAYS_OPTIONS.filter(
-                        (d) => d > form.level1DaysAfterDue,
-                      ).map((d) => (
+                      {DAYS_OPTIONS.filter((d) => d > form.level1DaysAfterDue).map((d) => (
                         <option key={d} value={d}>
                           {d}
                         </option>
@@ -150,9 +146,7 @@ export function DunningConfigModal({ open, onClose }: DunningConfigModalProps) {
                     <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
                       Stufe 3
                     </span>
-                    <span className="ml-2 text-xs text-gray-500">
-                      (Inkasso)
-                    </span>
+                    <span className="ml-2 text-xs text-gray-500">(Inkasso)</span>
                   </div>
                   <div className="flex items-center gap-2">
                     <span className="text-sm text-gray-500">nach</span>
@@ -166,9 +160,7 @@ export function DunningConfigModal({ open, onClose }: DunningConfigModalProps) {
                         })
                       }
                     >
-                      {DAYS_OPTIONS.filter(
-                        (d) => d > form.level2DaysAfterDue,
-                      ).map((d) => (
+                      {DAYS_OPTIONS.filter((d) => d > form.level2DaysAfterDue).map((d) => (
                         <option key={d} value={d}>
                           {d}
                         </option>

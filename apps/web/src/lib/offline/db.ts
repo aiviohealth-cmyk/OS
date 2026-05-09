@@ -61,7 +61,7 @@ export async function getPendingEntries(): Promise<OfflineDocEntry[]> {
     request.onerror = () => reject(request.error);
     request.onsuccess = () => {
       const entries = (request.result || []).filter(
-        (entry: OfflineDocEntry) => entry.status === "pending",
+        (entry: OfflineDocEntry) => entry.status === "pending"
       );
       resolve(entries);
     };

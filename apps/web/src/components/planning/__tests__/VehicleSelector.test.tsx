@@ -49,35 +49,19 @@ describe("VehicleSelector", () => {
   });
 
   it("renders loading state initially", () => {
-    render(
-      <VehicleSelector
-        tourId="t1"
-        initialVehicleId={null}
-        onChange={vi.fn()}
-      />,
-      {
-        wrapper,
-      },
-    );
+    render(<VehicleSelector tourId="t1" initialVehicleId={null} onChange={vi.fn()} />, {
+      wrapper,
+    });
     expect(screen.getByText("Lädt..."));
   });
 
   it("displays vehicle options when clicked", async () => {
     const onChange = vi.fn();
-    render(
-      <VehicleSelector
-        tourId="t1"
-        initialVehicleId={null}
-        onChange={onChange}
-      />,
-      {
-        wrapper,
-      },
-    );
+    render(<VehicleSelector tourId="t1" initialVehicleId={null} onChange={onChange} />, {
+      wrapper,
+    });
 
-    await waitFor(() =>
-      expect(screen.getByText("Fahrzeug wählen")).toBeInTheDocument(),
-    );
+    await waitFor(() => expect(screen.getByText("Fahrzeug wählen")).toBeInTheDocument());
 
     fireEvent.click(screen.getByText("Fahrzeug wählen"));
 
@@ -92,20 +76,11 @@ describe("VehicleSelector", () => {
     const onChange = vi.fn();
     vi.mocked(apiClient.patch).mockResolvedValue({});
 
-    render(
-      <VehicleSelector
-        tourId="t1"
-        initialVehicleId={null}
-        onChange={onChange}
-      />,
-      {
-        wrapper,
-      },
-    );
+    render(<VehicleSelector tourId="t1" initialVehicleId={null} onChange={onChange} />, {
+      wrapper,
+    });
 
-    await waitFor(() =>
-      expect(screen.getByText("Fahrzeug wählen")).toBeInTheDocument(),
-    );
+    await waitFor(() => expect(screen.getByText("Fahrzeug wählen")).toBeInTheDocument());
     fireEvent.click(screen.getByText("Fahrzeug wählen"));
 
     fireEvent.click(screen.getByText("Fahrzeug A"));
@@ -121,20 +96,11 @@ describe("VehicleSelector", () => {
     const onChange = vi.fn();
     vi.mocked(apiClient.patch).mockRejectedValue(new Error("Network error"));
 
-    render(
-      <VehicleSelector
-        tourId="t1"
-        initialVehicleId={null}
-        onChange={onChange}
-      />,
-      {
-        wrapper,
-      },
-    );
+    render(<VehicleSelector tourId="t1" initialVehicleId={null} onChange={onChange} />, {
+      wrapper,
+    });
 
-    await waitFor(() =>
-      expect(screen.getByText("Fahrzeug wählen")).toBeInTheDocument(),
-    );
+    await waitFor(() => expect(screen.getByText("Fahrzeug wählen")).toBeInTheDocument());
     fireEvent.click(screen.getByText("Fahrzeug wählen"));
 
     fireEvent.click(screen.getByText("Fahrzeug A"));

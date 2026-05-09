@@ -5,17 +5,13 @@ import { db, users, eq, and } from "@aivio/db";
 const UpdateUserSchema = z.object({
   firstName: z.string().min(1).max(100).optional(),
   lastName: z.string().min(1).max(100).optional(),
-  role: z
-    .enum(["admin", "coordinator", "caregiver", "billing", "readonly"])
-    .optional(),
+  role: z.enum(["admin", "coordinator", "caregiver", "billing", "readonly"]).optional(),
   active: z.boolean().optional(),
 });
 
 function requireAdmin(reply: FastifyReply, role: string): boolean {
   if (role !== "admin") {
-    reply
-      .code(403)
-      .send({ error: "Nur Admins können Nutzerverwaltung durchführen" });
+    reply.code(403).send({ error: "Nur Admins können Nutzerverwaltung durchführen" });
     return false;
   }
   return true;
@@ -55,7 +51,7 @@ export async function registerUsersRoutes(fastify: any) {
         .orderBy(users.firstName);
 
       return reply.send(rows);
-    },
+    }
   );
 
   // PATCH /api/v1/users/:id — update user (admin only)
@@ -88,9 +84,7 @@ export async function registerUsersRoutes(fastify: any) {
 
       // Admin cannot downgrade themselves
       if (id === callerId) {
-        return reply
-          .code(400)
-          .send({ error: "Eigenes Konto kann nicht verändert werden" });
+        return reply.code(400).send({ error: "Eigenes Konto kann nicht verändert werden" });
       }
 
       const body = UpdateUserSchema.parse(request.body);
@@ -115,7 +109,7 @@ export async function registerUsersRoutes(fastify: any) {
         });
 
       return reply.send(updated);
-    },
+    }
   );
 
   // DELETE /api/v1/users/:id — deactivate user (admin only; soft delete)
@@ -140,9 +134,7 @@ export async function registerUsersRoutes(fastify: any) {
       const { id } = request.params as { id: string };
 
       if (id === callerId) {
-        return reply
-          .code(400)
-          .send({ error: "Eigenes Konto kann nicht deaktiviert werden" });
+        return reply.code(400).send({ error: "Eigenes Konto kann nicht deaktiviert werden" });
       }
 
       const [existing] = await db
@@ -158,6 +150,6 @@ export async function registerUsersRoutes(fastify: any) {
         .where(eq(users.id, id));
 
       return reply.code(204).send();
-    },
+    }
   );
 }

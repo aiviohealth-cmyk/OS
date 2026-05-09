@@ -13,19 +13,13 @@ interface PatientListProps {
 
 const PatientListImpl: React.FC<PatientListProps> = ({ onPatientSelect }) => {
   const [searchQuery, setSearchQuery] = useState("");
-  const {
-    patients,
-    filteredPatients: filtered,
-    isLoading,
-  } = usePatients(searchQuery);
+  const { patients, filteredPatients: filtered, isLoading } = usePatients(searchQuery);
   const [showAddForm, setShowAddForm] = useState(false);
 
   const filteredPatients = filtered;
 
   const handleDelete = (patientId: string) => {
-    if (
-      confirm("Sind Sie sicher, dass Sie diesen Patienten löschen möchten?")
-    ) {
+    if (confirm("Sind Sie sicher, dass Sie diesen Patienten löschen möchten?")) {
       // Delete functionality to be implemented
       console.log("Delete patient:", patientId);
     }
@@ -70,11 +64,7 @@ const PatientListImpl: React.FC<PatientListProps> = ({ onPatientSelect }) => {
               <p className="text-caption text-slate-600 dark:text-slate-400">
                 Diese Funktion wird in Phase 2 implementiert
               </p>
-              <Button
-                size="sm"
-                variant="secondary"
-                onClick={() => setShowAddForm(false)}
-              >
+              <Button size="sm" variant="secondary" onClick={() => setShowAddForm(false)}>
                 Schließen
               </Button>
             </CardContent>
@@ -84,9 +74,7 @@ const PatientListImpl: React.FC<PatientListProps> = ({ onPatientSelect }) => {
         {/* Patient List */}
         {isLoading ? (
           <div className="text-center py-12">
-            <p className="text-body text-slate-600 dark:text-slate-400">
-              Wird geladen...
-            </p>
+            <p className="text-body text-slate-600 dark:text-slate-400">Wird geladen...</p>
           </div>
         ) : filteredPatients.length > 0 ? (
           <div className="space-y-3">
@@ -102,16 +90,10 @@ const PatientListImpl: React.FC<PatientListProps> = ({ onPatientSelect }) => {
         ) : (
           <div className="text-center py-12">
             <p className="text-body text-slate-600 dark:text-slate-400 mb-3">
-              {searchQuery
-                ? "Keine Patienten gefunden"
-                : "Keine Patienten vorhanden"}
+              {searchQuery ? "Keine Patienten gefunden" : "Keine Patienten vorhanden"}
             </p>
             {searchQuery && (
-              <Button
-                size="sm"
-                variant="secondary"
-                onClick={() => setSearchQuery("")}
-              >
+              <Button size="sm" variant="secondary" onClick={() => setSearchQuery("")}>
                 Suche zurücksetzen
               </Button>
             )}

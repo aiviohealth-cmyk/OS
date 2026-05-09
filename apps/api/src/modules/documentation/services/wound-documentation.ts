@@ -1,15 +1,5 @@
-import {
-  type TenantId,
-  createTenantDb,
-  woundDocumentation,
-  eq,
-  and,
-  desc,
-} from "@aivio/db";
-import type {
-  CreateWoundDocumentation,
-  UpdateWoundDocumentation,
-} from "../schemas/index.js";
+import { type TenantId, createTenantDb, woundDocumentation, eq, and, desc } from "@aivio/db";
+import type { CreateWoundDocumentation, UpdateWoundDocumentation } from "../schemas/index.js";
 import { getPresignedUrl } from "./storage.js";
 
 export class WoundDocumentationService {
@@ -25,7 +15,7 @@ export class WoundDocumentationService {
     return db.query.woundDocumentation.findMany({
       where: and(
         eq(woundDocumentation.patientId, patientId),
-        eq(woundDocumentation.tenantId, this.tenantId),
+        eq(woundDocumentation.tenantId, this.tenantId)
       ),
       orderBy: desc(woundDocumentation.assessmentDate),
     });
@@ -35,10 +25,7 @@ export class WoundDocumentationService {
     const db = await createTenantDb(this.tenantId);
 
     return db.query.woundDocumentation.findFirst({
-      where: and(
-        eq(woundDocumentation.id, id),
-        eq(woundDocumentation.tenantId, this.tenantId),
-      ),
+      where: and(eq(woundDocumentation.id, id), eq(woundDocumentation.tenantId, this.tenantId)),
     });
   }
 
@@ -106,12 +93,7 @@ export class WoundDocumentationService {
         ...(data.notes !== undefined && { notes: data.notes }),
         updatedAt: new Date(),
       } as any)
-      .where(
-        and(
-          eq(woundDocumentation.id, id),
-          eq(woundDocumentation.tenantId, this.tenantId),
-        ),
-      )
+      .where(and(eq(woundDocumentation.id, id), eq(woundDocumentation.tenantId, this.tenantId)))
       .returning();
 
     return result;
@@ -126,12 +108,7 @@ export class WoundDocumentationService {
         photoStorageKey: storageKey,
         updatedAt: new Date(),
       } as any)
-      .where(
-        and(
-          eq(woundDocumentation.id, id),
-          eq(woundDocumentation.tenantId, this.tenantId),
-        ),
-      )
+      .where(and(eq(woundDocumentation.id, id), eq(woundDocumentation.tenantId, this.tenantId)))
       .returning();
 
     return result;
@@ -141,10 +118,7 @@ export class WoundDocumentationService {
     const db = await createTenantDb(this.tenantId);
 
     const record = await db.query.woundDocumentation.findFirst({
-      where: and(
-        eq(woundDocumentation.id, id),
-        eq(woundDocumentation.tenantId, this.tenantId),
-      ),
+      where: and(eq(woundDocumentation.id, id), eq(woundDocumentation.tenantId, this.tenantId)),
     });
 
     if (!record || !(record as any).photoStorageKey) {

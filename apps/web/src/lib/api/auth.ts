@@ -15,10 +15,7 @@ export interface LoginResponse {
   };
 }
 
-export async function login(
-  identifier: string,
-  password: string,
-): Promise<LoginResponse> {
+export async function login(identifier: string, password: string): Promise<LoginResponse> {
   const body = COMPOSITE_ID_REGEX.test(identifier)
     ? { compositeId: identifier, password }
     : { email: identifier, password };
@@ -48,7 +45,7 @@ export async function login(
 export async function acceptInvite(
   email: string,
   token: string,
-  newPassword: string,
+  newPassword: string
 ): Promise<{ email: string; tenantId: string; userId: string }> {
   let res: Response;
   try {
@@ -63,8 +60,7 @@ export async function acceptInvite(
 
   if (res.status === 400) {
     const data = (await res.json()) as { error?: string };
-    if (data.error?.toLowerCase().includes("expired"))
-      throw new Error("INVITE_EXPIRED");
+    if (data.error?.toLowerCase().includes("expired")) throw new Error("INVITE_EXPIRED");
     throw new Error("INVITE_INVALID");
   }
 

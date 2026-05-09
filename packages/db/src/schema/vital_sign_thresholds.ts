@@ -15,25 +15,18 @@ export const vitalSignThresholds = pgTable(
     metric: text("metric").notNull(),
     minValue: numeric("min_value", { precision: 7, scale: 2 }),
     maxValue: numeric("max_value", { precision: 7, scale: 2 }),
-    createdAt: timestamp("created_at", { withTimezone: true })
-      .notNull()
-      .defaultNow(),
-    updatedAt: timestamp("updated_at", { withTimezone: true })
-      .notNull()
-      .defaultNow(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => ({
     patientMetricUniq: unique().on(table.patientId, table.metric),
-  }),
+  })
 );
 
 export type VitalSignThreshold = typeof vitalSignThresholds.$inferSelect;
 export type NewVitalSignThreshold = typeof vitalSignThresholds.$inferInsert;
 
-export const VITAL_SIGN_DEFAULTS: Record<
-  string,
-  { min?: number; max?: number }
-> = {
+export const VITAL_SIGN_DEFAULTS: Record<string, { min?: number; max?: number }> = {
   systolic_bp: { min: 90, max: 180 },
   diastolic_bp: { min: 60, max: 110 },
   pulse: { min: 50, max: 100 },

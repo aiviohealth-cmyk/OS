@@ -6,12 +6,7 @@ import { Button } from "@/components/atoms/Button";
 import { Input } from "@/components/atoms/Input";
 import { Card, CardContent, CardHeader } from "@/components/molecules/Card";
 import { createEstimate, leistungsartLabel } from "@/lib/api/kv";
-import type {
-  Leistungsart,
-  CreateEstimateInput,
-  UnitType,
-  Frequency,
-} from "@/lib/api/kv";
+import type { Leistungsart, CreateEstimateInput, UnitType, Frequency } from "@/lib/api/kv";
 
 const LEISTUNGSARTEN: Leistungsart[] = [
   "privatleistung",
@@ -52,8 +47,7 @@ export const KvForm: React.FC = () => {
   const [patientId, setPatientId] = useState("");
 
   // Step 2: Leistungsart + validity
-  const [leistungsart, setLeistungsart] =
-    useState<Leistungsart>("sgb_xi_grundpflege");
+  const [leistungsart, setLeistungsart] = useState<Leistungsart>("sgb_xi_grundpflege");
   const [validFrom, setValidFrom] = useState("");
   const [validTo, setValidTo] = useState("");
   const [notes, setNotes] = useState("");
@@ -62,12 +56,9 @@ export const KvForm: React.FC = () => {
   const [items, setItems] = useState<ItemDraft[]>([newItemDraft()]);
 
   const addItem = () => setItems((prev) => [...prev, newItemDraft()]);
-  const removeItem = (key: string) =>
-    setItems((prev) => prev.filter((i) => i._key !== key));
+  const removeItem = (key: string) => setItems((prev) => prev.filter((i) => i._key !== key));
   const updateItem = (key: string, field: keyof ItemDraft, value: string) =>
-    setItems((prev) =>
-      prev.map((i) => (i._key === key ? { ...i, [field]: value } : i)),
-    );
+    setItems((prev) => prev.map((i) => (i._key === key ? { ...i, [field]: value } : i)));
 
   const validateStep = (): boolean => {
     setError(null);
@@ -138,9 +129,7 @@ export const KvForm: React.FC = () => {
             ←
           </button>
           <div className="flex-1">
-            <h1 className="text-h2 font-bold text-slate-900 dark:text-slate-50">
-              Neuer KV
-            </h1>
+            <h1 className="text-h2 font-bold text-slate-900 dark:text-slate-50">Neuer KV</h1>
           </div>
         </div>
 
@@ -170,9 +159,7 @@ export const KvForm: React.FC = () => {
               {i < STEPS.length - 1 && (
                 <div
                   className={`flex-1 h-0.5 transition-colors ${
-                    i < step
-                      ? "bg-primary-600"
-                      : "bg-slate-200 dark:bg-slate-700"
+                    i < step ? "bg-primary-600" : "bg-slate-200 dark:bg-slate-700"
                   }`}
                 />
               )}
@@ -298,9 +285,7 @@ export const KvForm: React.FC = () => {
                     type="text"
                     placeholder="z.B. Grundpflege, Körperpflege"
                     value={item.description}
-                    onChange={(e) =>
-                      updateItem(item._key, "description", e.target.value)
-                    }
+                    onChange={(e) => updateItem(item._key, "description", e.target.value)}
                   />
                   <Input
                     id={`price-${item._key}`}
@@ -308,9 +293,7 @@ export const KvForm: React.FC = () => {
                     type="number"
                     placeholder="z.B. 25.50"
                     value={item.priceCents}
-                    onChange={(e) =>
-                      updateItem(item._key, "priceCents", e.target.value)
-                    }
+                    onChange={(e) => updateItem(item._key, "priceCents", e.target.value)}
                   />
                   <div className="grid grid-cols-2 gap-3">
                     <div>
@@ -321,13 +304,7 @@ export const KvForm: React.FC = () => {
                       <select
                         className="w-full min-h-[44px] px-3 py-2 text-sm border border-slate-300 dark:border-slate-600 rounded-md bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100"
                         value={item.unit}
-                        onChange={(e) =>
-                          updateItem(
-                            item._key,
-                            "unit",
-                            e.target.value as UnitType,
-                          )
-                        }
+                        onChange={(e) => updateItem(item._key, "unit", e.target.value as UnitType)}
                       >
                         <option value="einsatz">Einsatz</option>
                         <option value="stunde">Stunde</option>
@@ -344,11 +321,7 @@ export const KvForm: React.FC = () => {
                         className="w-full min-h-[44px] px-3 py-2 text-sm border border-slate-300 dark:border-slate-600 rounded-md bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100"
                         value={item.frequency}
                         onChange={(e) =>
-                          updateItem(
-                            item._key,
-                            "frequency",
-                            e.target.value as Frequency,
-                          )
+                          updateItem(item._key, "frequency", e.target.value as Frequency)
                         }
                       >
                         <option value="daily">Täglich</option>
@@ -362,19 +335,12 @@ export const KvForm: React.FC = () => {
                     label="Anzahl pro Periode"
                     type="number"
                     value={item.unitsPerPeriod}
-                    onChange={(e) =>
-                      updateItem(item._key, "unitsPerPeriod", e.target.value)
-                    }
+                    onChange={(e) => updateItem(item._key, "unitsPerPeriod", e.target.value)}
                   />
                 </CardContent>
               </Card>
             ))}
-            <Button
-              variant="secondary"
-              size="md"
-              className="w-full"
-              onClick={addItem}
-            >
+            <Button variant="secondary" size="md" className="w-full" onClick={addItem}>
               + Position hinzufügen
             </Button>
           </div>
@@ -387,34 +353,26 @@ export const KvForm: React.FC = () => {
               <CardContent>
                 <dl className="space-y-2 text-sm">
                   <div className="flex justify-between">
-                    <dt className="text-slate-500 dark:text-slate-400">
-                      Patient
-                    </dt>
+                    <dt className="text-slate-500 dark:text-slate-400">Patient</dt>
                     <dd className="font-medium text-slate-900 dark:text-slate-100 text-right max-w-[200px] truncate">
                       {patientId}
                     </dd>
                   </div>
                   <div className="flex justify-between">
-                    <dt className="text-slate-500 dark:text-slate-400">
-                      Leistungsart
-                    </dt>
+                    <dt className="text-slate-500 dark:text-slate-400">Leistungsart</dt>
                     <dd className="font-medium text-slate-900 dark:text-slate-100">
                       {leistungsartLabel(leistungsart)}
                     </dd>
                   </div>
                   <div className="flex justify-between">
-                    <dt className="text-slate-500 dark:text-slate-400">
-                      Zeitraum
-                    </dt>
+                    <dt className="text-slate-500 dark:text-slate-400">Zeitraum</dt>
                     <dd className="font-medium text-slate-900 dark:text-slate-100">
                       {new Date(validFrom).toLocaleDateString("de-DE")} –{" "}
                       {new Date(validTo).toLocaleDateString("de-DE")}
                     </dd>
                   </div>
                   <div className="flex justify-between">
-                    <dt className="text-slate-500 dark:text-slate-400">
-                      Positionen
-                    </dt>
+                    <dt className="text-slate-500 dark:text-slate-400">Positionen</dt>
                     <dd className="font-medium text-slate-900 dark:text-slate-100">
                       {items.length}
                     </dd>
@@ -434,13 +392,9 @@ export const KvForm: React.FC = () => {
                     key={item._key}
                     className="flex justify-between py-2 border-b border-slate-100 dark:border-slate-700 last:border-0 text-sm"
                   >
-                    <span className="text-slate-900 dark:text-slate-100">
-                      {item.description}
-                    </span>
+                    <span className="text-slate-900 dark:text-slate-100">{item.description}</span>
                     <span className="text-slate-700 dark:text-slate-300">
-                      {item.priceCents
-                        ? `€${Number.parseFloat(item.priceCents).toFixed(2)}`
-                        : "—"}
+                      {item.priceCents ? `€${Number.parseFloat(item.priceCents).toFixed(2)}` : "—"}
                     </span>
                   </div>
                 ))}
@@ -452,22 +406,12 @@ export const KvForm: React.FC = () => {
         {/* Navigation buttons */}
         <div className="flex gap-3 pt-2">
           {step > 0 && (
-            <Button
-              variant="secondary"
-              size="lg"
-              className="flex-1"
-              onClick={prev}
-            >
+            <Button variant="secondary" size="lg" className="flex-1" onClick={prev}>
               Zurück
             </Button>
           )}
           {step < STEPS.length - 1 ? (
-            <Button
-              variant="primary"
-              size="lg"
-              className="flex-1"
-              onClick={next}
-            >
+            <Button variant="primary" size="lg" className="flex-1" onClick={next}>
               Weiter
             </Button>
           ) : (

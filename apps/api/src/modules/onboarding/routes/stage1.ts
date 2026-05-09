@@ -34,7 +34,7 @@ export async function registerStage1Routes(fastify: any) {
         };
 
         const result = await createStage1Session(input, (payload, opts) =>
-          (fastify as any).jwt.sign(payload, opts),
+          (fastify as any).jwt.sign(payload, opts)
         );
 
         return reply.code(201).send({ data: result });
@@ -54,6 +54,6 @@ export async function registerStage1Routes(fastify: any) {
           },
         });
       }
-    },
+    }
   );
 }

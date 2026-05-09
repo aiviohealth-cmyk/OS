@@ -1,13 +1,6 @@
 "use client";
 
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useState,
-  type ReactNode,
-} from "react";
+import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
 
 const SEEN_KEY = "demo-overlays-seen";
 
@@ -60,7 +53,7 @@ export function FeatureOverlayProvider({ children }: { children: ReactNode }) {
       if (seenIds.has(content.id)) return;
       setCurrent(content);
     },
-    [seenIds],
+    [seenIds]
   );
 
   function dismiss() {
@@ -74,9 +67,7 @@ export function FeatureOverlayProvider({ children }: { children: ReactNode }) {
   return (
     <FeatureOverlayContext.Provider value={{ show }}>
       {children}
-      {current && (
-        <FeatureOverlayDialog content={current} onDismiss={dismiss} />
-      )}
+      {current && <FeatureOverlayDialog content={current} onDismiss={dismiss} />}
     </FeatureOverlayContext.Provider>
   );
 }
@@ -137,18 +128,12 @@ function FeatureOverlayDialog({
           <span className="inline-block text-xs font-semibold text-blue-600 bg-blue-50 rounded-full px-2.5 py-0.5 mb-3">
             Funktion entdecken
           </span>
-          <h2
-            id="fov-title"
-            className="text-base font-bold text-slate-900 leading-snug"
-          >
+          <h2 id="fov-title" className="text-base font-bold text-slate-900 leading-snug">
             {content.title}
           </h2>
         </div>
 
-        <p
-          id="fov-body"
-          className="text-sm text-slate-600 leading-relaxed mt-2"
-        >
+        <p id="fov-body" className="text-sm text-slate-600 leading-relaxed mt-2">
           {content.body}
         </p>
 

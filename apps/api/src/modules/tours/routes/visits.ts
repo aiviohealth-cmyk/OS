@@ -41,14 +41,7 @@ export async function visitsRoutes(fastify: any) {
             },
             status: {
               type: "string",
-              enum: [
-                "unassigned",
-                "scheduled",
-                "in_progress",
-                "completed",
-                "cancelled",
-                "missed",
-              ],
+              enum: ["unassigned", "scheduled", "in_progress", "completed", "cancelled", "missed"],
             },
             staffId: { type: "string" },
           },
@@ -89,7 +82,7 @@ export async function visitsRoutes(fastify: any) {
         .orderBy(asc(visits.sortOrder), asc(visits.scheduledAt));
 
       return reply.send(result);
-    },
+    }
   );
 
   // PATCH /v1/visits/:id — assign or unassign a visit from a tour
@@ -98,8 +91,7 @@ export async function visitsRoutes(fastify: any) {
     {
       onRequest: [fastify.authenticate],
       schema: {
-        description:
-          "Assign or unassign a visit from a tour. Returns visit + qualificationStatus.",
+        description: "Assign or unassign a visit from a tour. Returns visit + qualificationStatus.",
         tags: ["Tours"],
         params: {
           type: "object",
@@ -149,11 +141,7 @@ export async function visitsRoutes(fastify: any) {
           .select()
           .from(tours)
           .where(
-            and(
-              eq(tours.id, data.tourId),
-              eq(tours.tenantId, tenantId),
-              isNull(tours.deletedAt),
-            ),
+            and(eq(tours.id, data.tourId), eq(tours.tenantId, tenantId), isNull(tours.deletedAt))
           );
         if (!tour) {
           return reply.status(404).send({ error: "Tour not found" });
@@ -200,7 +188,7 @@ export async function visitsRoutes(fastify: any) {
       });
 
       return reply.send({ visit: updatedVisit, qualificationStatus });
-    },
+    }
   );
 
   // POST /v1/visits/:id/checkin
@@ -209,8 +197,7 @@ export async function visitsRoutes(fastify: any) {
     {
       onRequest: [fastify.authenticate],
       schema: {
-        description:
-          "Check in at a visit (records GPS + timestamp, updates visit status)",
+        description: "Check in at a visit (records GPS + timestamp, updates visit status)",
         tags: ["Tours"],
         params: {
           type: "object",
@@ -245,9 +232,7 @@ export async function visitsRoutes(fastify: any) {
 
       try {
         const data = checkEventSchema.parse(request.body);
-        const clientTs = data.clientTimestamp
-          ? new Date(data.clientTimestamp)
-          : new Date();
+        const clientTs = data.clientTimestamp ? new Date(data.clientTimestamp) : new Date();
 
         await db
           .update(visits)
@@ -276,7 +261,7 @@ export async function visitsRoutes(fastify: any) {
       } catch (error) {
         return reply.status(400).send({ error: String(error) });
       }
-    },
+    }
   );
 
   // POST /v1/visits/:id/checkout
@@ -285,8 +270,7 @@ export async function visitsRoutes(fastify: any) {
     {
       onRequest: [fastify.authenticate],
       schema: {
-        description:
-          "Check out from a visit (records GPS + timestamp, marks visit completed)",
+        description: "Check out from a visit (records GPS + timestamp, marks visit completed)",
         tags: ["Tours"],
         params: {
           type: "object",
@@ -321,9 +305,7 @@ export async function visitsRoutes(fastify: any) {
 
       try {
         const data = checkEventSchema.parse(request.body);
-        const clientTs = data.clientTimestamp
-          ? new Date(data.clientTimestamp)
-          : new Date();
+        const clientTs = data.clientTimestamp ? new Date(data.clientTimestamp) : new Date();
 
         await db
           .update(visits)
@@ -352,7 +334,7 @@ export async function visitsRoutes(fastify: any) {
       } catch (error) {
         return reply.status(400).send({ error: String(error) });
       }
-    },
+    }
   );
 
   // GET /v1/visits/:id/recommendation — KI-Einsatz-Empfehlung beim Aufheben
@@ -380,7 +362,7 @@ export async function visitsRoutes(fastify: any) {
       try {
         const recommendations = await autoAssignService.getVisitRecommendation(
           tenantId,
-          request.params.id,
+          request.params.id
         );
         return reply.send({ recommendations });
       } catch (err) {
@@ -389,6 +371,6 @@ export async function visitsRoutes(fastify: any) {
         }
         return reply.status(400).send({ error: String(err) });
       }
-    },
+    }
   );
 }

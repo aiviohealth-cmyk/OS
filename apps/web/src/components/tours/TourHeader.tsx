@@ -17,8 +17,7 @@ export const TourHeader: React.FC<TourHeaderProps> = ({
   isOffline = false,
   syncStatus = "idle",
 }) => {
-  const progressPercent =
-    totalCount > 0 ? (completedCount / totalCount) * 100 : 0;
+  const progressPercent = totalCount > 0 ? (completedCount / totalCount) * 100 : 0;
 
   return (
     <div className="sticky top-0 z-10 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-700 px-4 sm:px-6 py-4">
@@ -31,9 +30,7 @@ export const TourHeader: React.FC<TourHeaderProps> = ({
             month: "long",
           })}
         </h1>
-        <p className="text-body text-slate-500 dark:text-slate-400">
-          {nurseName}
-        </p>
+        <p className="text-body text-slate-500 dark:text-slate-400">{nurseName}</p>
       </div>
 
       {/* Progress bar and status */}
@@ -57,9 +54,7 @@ export const TourHeader: React.FC<TourHeaderProps> = ({
           {isOffline && (
             <div className="inline-flex items-center gap-2 px-3 py-1 bg-slate-100 dark:bg-slate-800 rounded-full">
               <span className="w-2 h-2 bg-slate-500 rounded-full" />
-              <span className="text-caption text-slate-600 dark:text-slate-400">
-                Offline
-              </span>
+              <span className="text-caption text-slate-600 dark:text-slate-400">Offline</span>
             </div>
           )}
           {syncStatus === "syncing" && (
@@ -92,9 +87,7 @@ export const TourHeader: React.FC<TourHeaderProps> = ({
           {syncStatus === "error" && (
             <div className="inline-flex items-center gap-2 px-3 py-1 bg-error-100 dark:bg-error-900 rounded-full">
               <span className="w-2 h-2 bg-error-500 rounded-full" />
-              <span className="text-caption text-error-600 dark:text-error-400">
-                Sync Fehler
-              </span>
+              <span className="text-caption text-error-600 dark:text-error-400">Sync Fehler</span>
             </div>
           )}
         </div>

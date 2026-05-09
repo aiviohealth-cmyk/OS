@@ -58,9 +58,7 @@ describe("sendSequenceEmail — transport selection", () => {
     const [url, opts] = fetchMock.mock.calls[0] as [string, RequestInit];
     expect(url).toBe("https://sandbox.api.mailtrap.io/api/send/12345");
     expect(opts.method).toBe("POST");
-    expect((opts.headers as Record<string, string>)["Authorization"]).toBe(
-      "Bearer mt-token-abc",
-    );
+    expect((opts.headers as Record<string, string>)["Authorization"]).toBe("Bearer mt-token-abc");
 
     const body = JSON.parse(opts.body as string);
     expect(body.to).toEqual([{ email: "test@example.com" }]);
@@ -78,9 +76,7 @@ describe("sendSequenceEmail — transport selection", () => {
       text: async () => "Unprocessable Entity",
     });
 
-    await expect(sendSequenceEmail(baseMsg)).rejects.toThrow(
-      "Mailtrap API error 422",
-    );
+    await expect(sendSequenceEmail(baseMsg)).rejects.toThrow("Mailtrap API error 422");
   });
 
   it("routes to SendGrid SMTP when only SENDGRID_API_KEY is set", async () => {
@@ -96,13 +92,13 @@ describe("sendSequenceEmail — transport selection", () => {
         port: 587,
         secure: false,
         auth: { user: "apikey", pass: "SG.test-key" },
-      }),
+      })
     );
     expect(sendMailMock).toHaveBeenCalledWith(
       expect.objectContaining({
         to: "test@example.com",
         subject: "Test Subject",
-      }),
+      })
     );
   });
 
@@ -113,7 +109,7 @@ describe("sendSequenceEmail — transport selection", () => {
 
     expect(fetchMock).not.toHaveBeenCalled();
     expect(createTransportMock).toHaveBeenCalledWith(
-      expect.objectContaining({ host: "localhost", port: 1025 }),
+      expect.objectContaining({ host: "localhost", port: 1025 })
     );
     expect(sendMailMock).toHaveBeenCalledOnce();
   });

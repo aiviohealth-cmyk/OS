@@ -40,8 +40,7 @@ export function useTrialStatus() {
 
   const isTrial = subscription.status === "trial";
   const isExpired =
-    subscription.status === "suspended" ||
-    (isTrial && (subscription.trialDaysRemaining ?? 0) <= 0);
+    subscription.status === "suspended" || (isTrial && (subscription.trialDaysRemaining ?? 0) <= 0);
   const daysRemaining = subscription.trialDaysRemaining;
   const isUrgent = isTrial && daysRemaining !== null && daysRemaining <= 3;
 

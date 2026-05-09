@@ -137,9 +137,7 @@ describe("PatientsService", () => {
 
       const result = await service.list(1, 10, { search: "UniqueSearch" });
 
-      expect(
-        result.data.some((p) => p.firstName.includes("UniqueSearch")),
-      ).toBe(true);
+      expect(result.data.some((p) => p.firstName.includes("UniqueSearch"))).toBe(true);
     });
   });
 

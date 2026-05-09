@@ -9,8 +9,7 @@ export async function dtaExportRoutes(fastify: FastifyInstance) {
     {
       onRequest: [fastify.authenticate],
       schema: {
-        description:
-          "Generate and export DTA §302 file for a validated billing claim",
+        description: "Generate and export DTA §302 file for a validated billing claim",
         tags: ["Billing"],
         params: {
           type: "object",
@@ -23,40 +22,30 @@ export async function dtaExportRoutes(fastify: FastifyInstance) {
       const tenantIK = request.user?.tenantIK; // Assumes tenant has an IK number in JWT
 
       if (!tenantId || !tenantIK) {
-        return reply
-          .status(401)
-          .send({ error: "Unauthorized or missing tenant IK" });
+        return reply.status(401).send({ error: "Unauthorized or missing tenant IK" });
       }
 
       try {
         // Verify claim exists and is validated
-        const claim = await billingClaimsService.getClaim(
-          tenantId,
-          request.params.id,
-        );
+        const claim = await billingClaimsService.getClaim(tenantId, request.params.id);
         if (!claim) {
           return reply.status(404).send({ error: "Claim not found" });
         }
 
         if (claim.status === "draft") {
-          return reply
-            .status(400)
-            .send({ error: "Claim must be validated before export" });
+          return reply.status(400).send({ error: "Claim must be validated before export" });
         }
 
         // Generate DTA file
         const { file, fileName, content } = await dtaExportService.generateDTA(
           tenantId,
           request.params.id,
-          tenantIK,
+          tenantIK
         );
 
         // Return file with headers for download
         reply.header("Content-Type", "text/plain; charset=utf-8");
-        reply.header(
-          "Content-Disposition",
-          `attachment; filename="${fileName}"`,
-        );
+        reply.header("Content-Disposition", `attachment; filename="${fileName}"`);
         reply.header("X-DTA-Checksum", file.checksum);
         reply.header("X-DTA-File-ID", file.id);
 
@@ -67,6 +56,6 @@ export async function dtaExportRoutes(fastify: FastifyInstance) {
         }
         return reply.status(400).send({ error: String(error) });
       }
-    },
+    }
   );
 }

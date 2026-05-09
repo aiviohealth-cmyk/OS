@@ -21,7 +21,7 @@ export const SignatureCapture: React.FC<SignatureCaptureProps> = ({
 
   const getPoint = (
     e: React.MouseEvent | React.TouchEvent,
-    canvas: HTMLCanvasElement,
+    canvas: HTMLCanvasElement
   ): { x: number; y: number } => {
     const rect = canvas.getBoundingClientRect();
     const scaleX = canvas.width / rect.width;
@@ -43,11 +43,7 @@ export const SignatureCapture: React.FC<SignatureCaptureProps> = ({
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: uses only refs and pure event coords — no reactive deps needed
   const startDrawing = useCallback(
-    (
-      e:
-        | React.MouseEvent<HTMLCanvasElement>
-        | React.TouchEvent<HTMLCanvasElement>,
-    ) => {
+    (e: React.MouseEvent<HTMLCanvasElement> | React.TouchEvent<HTMLCanvasElement>) => {
       e.preventDefault();
       const canvas = canvasRef.current;
       if (!canvas) return;
@@ -60,16 +56,12 @@ export const SignatureCapture: React.FC<SignatureCaptureProps> = ({
       ctx.beginPath();
       ctx.moveTo(x, y);
     },
-    [],
+    []
   );
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: uses only refs and pure event coords — no reactive deps needed
   const draw = useCallback(
-    (
-      e:
-        | React.MouseEvent<HTMLCanvasElement>
-        | React.TouchEvent<HTMLCanvasElement>,
-    ) => {
+    (e: React.MouseEvent<HTMLCanvasElement> | React.TouchEvent<HTMLCanvasElement>) => {
       e.preventDefault();
       if (!isDrawingRef.current) return;
       const canvas = canvasRef.current;
@@ -84,7 +76,7 @@ export const SignatureCapture: React.FC<SignatureCaptureProps> = ({
       ctx.lineTo(x, y);
       ctx.stroke();
     },
-    [],
+    []
   );
 
   const stopDrawing = useCallback(() => {

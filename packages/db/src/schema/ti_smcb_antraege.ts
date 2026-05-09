@@ -10,10 +10,7 @@ export const smcbAntragStatusEnum = pgEnum("smcb_antrag_status", [
   "storniert",
 ]);
 
-export const smcbAntragAnbieterEnum = pgEnum("smcb_antrag_anbieter", [
-  "d_trust",
-  "medisign",
-]);
+export const smcbAntragAnbieterEnum = pgEnum("smcb_antrag_anbieter", ["d_trust", "medisign"]);
 
 // SMC-B application tracking — one record per application attempt per tenant
 export const tiSmcbAntraege = pgTable("ti_smcb_antraege", {
@@ -39,12 +36,8 @@ export const tiSmcbAntraege = pgTable("ti_smcb_antraege", {
   ablehnungsgrund: text("ablehnungsgrund"),
   notizen: text("notizen"),
 
-  createdAt: timestamp("created_at", { withTimezone: true })
-    .notNull()
-    .defaultNow(),
-  updatedAt: timestamp("updated_at", { withTimezone: true })
-    .notNull()
-    .defaultNow(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
 export type TiSmcbAntrag = typeof tiSmcbAntraege.$inferSelect;

@@ -43,9 +43,7 @@ const LEGAL_REVIEW_NOTE: Content = {
   margin: [0, 8, 0, 8],
 };
 
-function signatureBlock(
-  label = "Unterschrift Patient / Gesetzlicher Betreuer",
-): Content[] {
+function signatureBlock(label = "Unterschrift Patient / Gesetzlicher Betreuer"): Content[] {
   return [
     { text: " ", margin: [0, 16, 0, 0] },
     { text: label, margin: [0, 0, 0, 4] },
@@ -61,11 +59,7 @@ function signatureBlock(
   ];
 }
 
-function annexHeader(
-  title: string,
-  subtitle: string,
-  branding: TenantBranding,
-): Content[] {
+function annexHeader(title: string, subtitle: string, branding: TenantBranding): Content[] {
   return [
     { text: title, style: "annexTitle" },
     { text: subtitle, style: "annexSubtitle" },
@@ -82,10 +76,7 @@ export class AnnexPdfService {
   constructor(private tenantId: string) {}
 
   async getTenantBranding(): Promise<TenantBranding> {
-    const [tenant] = await db
-      .select()
-      .from(tenants)
-      .where(eq(tenants.id, this.tenantId));
+    const [tenant] = await db.select().from(tenants).where(eq(tenants.id, this.tenantId));
     const [config] = await db
       .select()
       .from(tenantConfig)
@@ -102,11 +93,9 @@ export class AnnexPdfService {
       pflegedienst_name: tenant.name,
       pflegedienst_adresse: adresse,
       datenschutzbeauftragter:
-        config?.datenschutzbeauftragterName ??
-        AIVIO_DEFAULTS.datenschutzbeauftragter,
+        config?.datenschutzbeauftragterName ?? AIVIO_DEFAULTS.datenschutzbeauftragter,
       datenschutzbeauftragter_email:
-        config?.datenschutzbeauftragterEmail ??
-        AIVIO_DEFAULTS.datenschutzbeauftragter_email,
+        config?.datenschutzbeauftragterEmail ?? AIVIO_DEFAULTS.datenschutzbeauftragter_email,
     };
   }
 
@@ -114,9 +103,7 @@ export class AnnexPdfService {
     const [patient] = await db
       .select()
       .from(patients)
-      .where(
-        and(eq(patients.id, patientId), eq(patients.tenantId, this.tenantId)),
-      );
+      .where(and(eq(patients.id, patientId), eq(patients.tenantId, this.tenantId)));
 
     if (!patient) return null;
 
@@ -128,17 +115,10 @@ export class AnnexPdfService {
     };
   }
 
-  buildAnnexAContent(
-    branding: TenantBranding,
-    patient: PatientInfo,
-  ): Content[] {
+  buildAnnexAContent(branding: TenantBranding, patient: PatientInfo): Content[] {
     const patientLine = `${patient.firstName} ${patient.lastName}, geb. ${patient.dateOfBirth}, wohnhaft ${patient.adresse}`;
     return [
-      ...annexHeader(
-        "Anhang A",
-        "Einwilligung zur Sprachdokumentation",
-        branding,
-      ),
+      ...annexHeader("Anhang A", "Einwilligung zur Sprachdokumentation", branding),
       LEGAL_REVIEW_NOTE,
       { text: "Einwilligungserklärung", style: "sectionHeader" },
       {
@@ -195,17 +175,10 @@ export class AnnexPdfService {
     ];
   }
 
-  buildAnnexBContent(
-    branding: TenantBranding,
-    patient: PatientInfo,
-  ): Content[] {
+  buildAnnexBContent(branding: TenantBranding, patient: PatientInfo): Content[] {
     const patientLine = `${patient.firstName} ${patient.lastName}, geb. ${patient.dateOfBirth}, wohnhaft ${patient.adresse}`;
     return [
-      ...annexHeader(
-        "Anhang B",
-        "Einwilligung zur Fotodokumentation (Wundfotos)",
-        branding,
-      ),
+      ...annexHeader("Anhang B", "Einwilligung zur Fotodokumentation (Wundfotos)", branding),
       LEGAL_REVIEW_NOTE,
       { text: "Einwilligungserklärung", style: "sectionHeader" },
       {
@@ -263,17 +236,10 @@ export class AnnexPdfService {
     ];
   }
 
-  buildAnnexCContent(
-    branding: TenantBranding,
-    patient: PatientInfo,
-  ): Content[] {
+  buildAnnexCContent(branding: TenantBranding, patient: PatientInfo): Content[] {
     const patientLine = `${patient.firstName} ${patient.lastName}, geb. ${patient.dateOfBirth}, wohnhaft ${patient.adresse}`;
     return [
-      ...annexHeader(
-        "Anhang C",
-        "Einwilligung zur KI-gestützten Datenverarbeitung",
-        branding,
-      ),
+      ...annexHeader("Anhang C", "Einwilligung zur KI-gestützten Datenverarbeitung", branding),
       LEGAL_REVIEW_NOTE,
       { text: "Einwilligungserklärung", style: "sectionHeader" },
       {
@@ -339,16 +305,13 @@ export class AnnexPdfService {
     ];
   }
 
-  buildAnnexDContent(
-    branding: TenantBranding,
-    patient: PatientInfo,
-  ): Content[] {
+  buildAnnexDContent(branding: TenantBranding, patient: PatientInfo): Content[] {
     const patientLine = `${patient.firstName} ${patient.lastName}, geb. ${patient.dateOfBirth}`;
     return [
       ...annexHeader(
         "Anhang D",
         "Datenschutzerklärung (Art. 13 / 14 DSGVO, Auftragsverarbeitung Art. 28 DSGVO)",
-        branding,
+        branding
       ),
       LEGAL_REVIEW_NOTE,
       { text: "Verantwortlicher (Art. 4 Nr. 7 DSGVO)", style: "sectionHeader" },
@@ -386,30 +349,12 @@ export class AnnexPdfService {
               { text: "Zweck", bold: true },
               { text: "Rechtsgrundlage", bold: true },
             ],
-            [
-              "Durchführung des Pflegevertrags",
-              "Art. 9 Abs. 2 lit. h DSGVO, § 35 SGB I",
-            ],
-            [
-              "Abrechnung mit Kranken-/Pflegekassen",
-              "Art. 6 Abs. 1 lit. c DSGVO, § 302 SGB V",
-            ],
-            [
-              "Qualitätssicherung und Dokumentation",
-              "Art. 6 Abs. 1 lit. c DSGVO, § 113 SGB XI",
-            ],
-            [
-              "Sprachdokumentation (Anhang A)",
-              "Art. 9 Abs. 2 lit. a DSGVO (Einwilligung)",
-            ],
-            [
-              "Fotodokumentation (Anhang B)",
-              "Art. 9 Abs. 2 lit. a DSGVO (Einwilligung)",
-            ],
-            [
-              "KI-gestützte Verarbeitung (Anhang C)",
-              "Art. 9 Abs. 2 lit. a DSGVO (Einwilligung)",
-            ],
+            ["Durchführung des Pflegevertrags", "Art. 9 Abs. 2 lit. h DSGVO, § 35 SGB I"],
+            ["Abrechnung mit Kranken-/Pflegekassen", "Art. 6 Abs. 1 lit. c DSGVO, § 302 SGB V"],
+            ["Qualitätssicherung und Dokumentation", "Art. 6 Abs. 1 lit. c DSGVO, § 113 SGB XI"],
+            ["Sprachdokumentation (Anhang A)", "Art. 9 Abs. 2 lit. a DSGVO (Einwilligung)"],
+            ["Fotodokumentation (Anhang B)", "Art. 9 Abs. 2 lit. a DSGVO (Einwilligung)"],
+            ["KI-gestützte Verarbeitung (Anhang C)", "Art. 9 Abs. 2 lit. a DSGVO (Einwilligung)"],
           ],
         },
         margin: [0, 0, 0, 8],
@@ -463,10 +408,7 @@ export class AnnexPdfService {
     ];
   }
 
-  buildAllAnnexesContent(
-    branding: TenantBranding,
-    patient: PatientInfo,
-  ): Content[] {
+  buildAllAnnexesContent(branding: TenantBranding, patient: PatientInfo): Content[] {
     return [
       ...this.buildAnnexAContent(branding, patient),
       { text: "", pageBreak: "before" },

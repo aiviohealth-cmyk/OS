@@ -11,10 +11,7 @@ import {
   and,
   desc,
 } from "@aivio/db";
-import {
-  nullFactoringConnector,
-  type IFactoringConnector,
-} from "./factoring-connector.js";
+import { nullFactoringConnector, type IFactoringConnector } from "./factoring-connector.js";
 
 export const FACTORING_DAYS_OPTIONS = [2, 7, 14, 21, 30] as const;
 export type FactoringDays = (typeof FACTORING_DAYS_OPTIONS)[number];
@@ -64,8 +61,7 @@ export class FactoringService {
       availableTermTypes: ["standard", "factoring"],
       factoringDaysOptions: [...FACTORING_DAYS_OPTIONS],
       tenantDefault: {
-        paymentTermType:
-          (config?.defaultPaymentTermType as PaymentTermType) ?? null,
+        paymentTermType: (config?.defaultPaymentTermType as PaymentTermType) ?? null,
         factoringDays: (config?.defaultFactoringDays as FactoringDays) ?? null,
       },
     };
@@ -80,46 +76,34 @@ export class FactoringService {
   async setPaymentTerms(
     tenantId: string,
     claimId: string,
-    input: SetPaymentTermsInput,
+    input: SetPaymentTermsInput
   ): Promise<SetPaymentTermsResult> {
     const { paymentTermType, factoringDays } = input;
 
     if (paymentTermType === "factoring" && !factoringDays) {
-      throw new Error(
-        "factoringDays is required when paymentTermType is 'factoring'",
-      );
+      throw new Error("factoringDays is required when paymentTermType is 'factoring'");
     }
     if (
       paymentTermType === "factoring" &&
       factoringDays !== undefined &&
       !FACTORING_DAYS_OPTIONS.includes(factoringDays)
     ) {
-      throw new Error(
-        `factoringDays must be one of ${FACTORING_DAYS_OPTIONS.join(", ")}`,
-      );
+      throw new Error(`factoringDays must be one of ${FACTORING_DAYS_OPTIONS.join(", ")}`);
     }
 
     const [claim] = await db
       .select()
       .from(billingClaims)
-      .where(
-        and(
-          eq(billingClaims.id, claimId),
-          eq(billingClaims.tenantId, tenantId),
-        ),
-      );
+      .where(and(eq(billingClaims.id, claimId), eq(billingClaims.tenantId, tenantId)));
     if (!claim) throw new Error(`Claim ${claimId} not found`);
 
-    const dueDateDays =
-      paymentTermType === "factoring" ? (factoringDays as number) : 30;
+    const dueDateDays = paymentTermType === "factoring" ? (factoringDays as number) : 30;
 
     // Find or create the invoice for this claim
     let [invoice] = await db
       .select()
       .from(invoices)
-      .where(
-        and(eq(invoices.claimId, claimId), eq(invoices.tenantId, tenantId)),
-      );
+      .where(and(eq(invoices.claimId, claimId), eq(invoices.tenantId, tenantId)));
 
     if (!invoice) {
       const invoiceNumber = await this.generateInvoiceNumber(tenantId);
@@ -143,9 +127,7 @@ export class FactoringService {
           status: paymentTermType === "factoring" ? "factored" : invoice.status,
           updatedAt: new Date(),
         })
-        .where(
-          and(eq(invoices.id, invoice.id), eq(invoices.tenantId, tenantId)),
-        )
+        .where(and(eq(invoices.id, invoice.id), eq(invoices.tenantId, tenantId)))
         .returning();
     }
 
@@ -155,7 +137,7 @@ export class FactoringService {
       const result = await this.connector.assignReceivable(
         invoice.id,
         invoice.totalCents,
-        factoringDays as number,
+        factoringDays as number
       );
 
       [assignment] = await db
@@ -175,18 +157,12 @@ export class FactoringService {
       [invoice] = await db
         .update(invoices)
         .set({ factoringAssignmentId: assignment.id, updatedAt: new Date() })
-        .where(
-          and(eq(invoices.id, invoice.id), eq(invoices.tenantId, tenantId)),
-        )
+        .where(and(eq(invoices.id, invoice.id), eq(invoices.tenantId, tenantId)))
         .returning();
     }
 
     // Persist tenant default
-    await this.upsertTenantDefault(
-      tenantId,
-      paymentTermType,
-      factoringDays ?? null,
-    );
+    await this.upsertTenantDefault(tenantId, paymentTermType, factoringDays ?? null);
 
     return {
       invoice,
@@ -199,12 +175,10 @@ export class FactoringService {
   async createAssignment(
     tenantId: string,
     invoiceId: string,
-    paymentTermDays: FactoringDays,
+    paymentTermDays: FactoringDays
   ): Promise<FactoringAssignment> {
     if (!FACTORING_DAYS_OPTIONS.includes(paymentTermDays)) {
-      throw new Error(
-        `paymentTermDays must be one of ${FACTORING_DAYS_OPTIONS.join(", ")}`,
-      );
+      throw new Error(`paymentTermDays must be one of ${FACTORING_DAYS_OPTIONS.join(", ")}`);
     }
 
     const [invoice] = await db
@@ -214,15 +188,13 @@ export class FactoringService {
     if (!invoice) throw new Error(`Invoice ${invoiceId} not found`);
 
     if (invoice.factoringAssignmentId) {
-      throw new Error(
-        `Invoice ${invoiceId} already has a factoring assignment`,
-      );
+      throw new Error(`Invoice ${invoiceId} already has a factoring assignment`);
     }
 
     const result = await this.connector.assignReceivable(
       invoice.id,
       invoice.totalCents,
-      paymentTermDays,
+      paymentTermDays
     );
 
     const [assignment] = await db
@@ -254,7 +226,7 @@ export class FactoringService {
   /** Lists all factoring assignments for a tenant, most recent first. */
   async listAssignments(
     tenantId: string,
-    filters?: { status?: string; limit?: number; offset?: number },
+    filters?: { status?: string; limit?: number; offset?: number }
   ): Promise<FactoringAssignment[]> {
     const limit = filters?.limit ?? 100;
     const offset = filters?.offset ?? 0;
@@ -271,8 +243,8 @@ export class FactoringService {
       query = query.where(
         and(
           eq(factoringAssignments.tenantId, tenantId),
-          eq(factoringAssignments.status, filters.status as any),
-        ),
+          eq(factoringAssignments.status, filters.status as any)
+        )
       );
     }
 
@@ -282,7 +254,7 @@ export class FactoringService {
   private async upsertTenantDefault(
     tenantId: string,
     paymentTermType: PaymentTermType,
-    factoringDays: FactoringDays | null,
+    factoringDays: FactoringDays | null
   ): Promise<void> {
     await db
       .insert(tenantConfig)

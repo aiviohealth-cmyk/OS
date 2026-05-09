@@ -74,14 +74,14 @@ describe("AuthService", () => {
         service.login({
           email: "invalid@example.com",
           password: TEST_PASSWORD,
-        }),
+        })
       ).rejects.toThrow("Invalid credentials");
     });
 
     it("should fail with invalid password", async () => {
-      await expect(
-        service.login({ email: TEST_EMAIL, password: "wrongpassword" }),
-      ).rejects.toThrow("Invalid credentials");
+      await expect(service.login({ email: TEST_EMAIL, password: "wrongpassword" })).rejects.toThrow(
+        "Invalid credentials"
+      );
     });
 
     it("should fail with inactive user", async () => {
@@ -100,7 +100,7 @@ describe("AuthService", () => {
         .returning();
 
       await expect(
-        service.login({ email: "inactive@example.com", password: "Test@1234" }),
+        service.login({ email: "inactive@example.com", password: "Test@1234" })
       ).rejects.toThrow("User account is inactive");
 
       // Cleanup
@@ -127,9 +127,7 @@ describe("AuthService", () => {
     });
 
     it("should fail with invalid refresh token", async () => {
-      await expect(service.refresh("invalid-token")).rejects.toThrow(
-        "Invalid refresh token",
-      );
+      await expect(service.refresh("invalid-token")).rejects.toThrow("Invalid refresh token");
     });
   });
 
@@ -145,9 +143,7 @@ describe("AuthService", () => {
       await service.logout(refreshToken);
 
       // Try to use the same refresh token
-      await expect(service.refresh(refreshToken)).rejects.toThrow(
-        "Invalid refresh token",
-      );
+      await expect(service.refresh(refreshToken)).rejects.toThrow("Invalid refresh token");
     });
   });
 });

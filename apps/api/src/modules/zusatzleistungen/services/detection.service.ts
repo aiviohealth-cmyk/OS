@@ -94,26 +94,17 @@ function hasKeyword(text: string, keywords: string[]): boolean {
   return keywords.some((kw) => lower.includes(kw));
 }
 
-function hasPlannedLk(
-  plannedLkNumbers: string[],
-  lkCodes: Set<string>,
-): boolean {
+function hasPlannedLk(plannedLkNumbers: string[], lkCodes: Set<string>): boolean {
   return plannedLkNumbers.some((lk) => lkCodes.has(normalizeLk(lk)));
 }
 
 export class ZusatzleistungsDetectionService {
   detect(ctx: DetectionContext): ZusatzleistungDetection[] {
     const detections: ZusatzleistungDetection[] = [];
-    const searchText = [
-      ctx.transcript,
-      ctx.structuredDoc.besonderheiten ?? "",
-    ].join(" ");
+    const searchText = [ctx.transcript, ctx.structuredDoc.besonderheiten ?? ""].join(" ");
 
     // Rule 1: Wound care at unplanned body part
-    const woundDetection = this.detectWoundUnplanned(
-      searchText,
-      ctx.plannedLkNumbers,
-    );
+    const woundDetection = this.detectWoundUnplanned(searchText, ctx.plannedLkNumbers);
     if (woundDetection) detections.push(woundDetection);
 
     // Rule 2: Time overrun
@@ -121,10 +112,7 @@ export class ZusatzleistungsDetectionService {
     if (overrunDetection) detections.push(overrunDetection);
 
     // Rule 3: Shower instead of partial wash
-    const showerDetection = this.detectShowerInsteadPartial(
-      searchText,
-      ctx.plannedLkNumbers,
-    );
+    const showerDetection = this.detectShowerInsteadPartial(searchText, ctx.plannedLkNumbers);
     if (showerDetection) detections.push(showerDetection);
 
     // Rule 4: Fall mention → mandatory fall documentation field
@@ -141,7 +129,7 @@ export class ZusatzleistungsDetectionService {
 
   private detectWoundUnplanned(
     searchText: string,
-    plannedLkNumbers: string[],
+    plannedLkNumbers: string[]
   ): ZusatzleistungDetection | null {
     if (!hasKeyword(searchText, WOUND_KEYWORDS)) return null;
 
@@ -160,12 +148,9 @@ export class ZusatzleistungsDetectionService {
     };
   }
 
-  private detectTimeOverrun(
-    ctx: DetectionContext,
-  ): ZusatzleistungDetection | null {
+  private detectTimeOverrun(ctx: DetectionContext): ZusatzleistungDetection | null {
     const planned = ctx.plannedDurationMinutes;
-    const actual =
-      ctx.sessionDurationMinutes ?? ctx.structuredDoc.dauer_minuten;
+    const actual = ctx.sessionDurationMinutes ?? ctx.structuredDoc.dauer_minuten;
 
     if (!planned || !actual) return null;
     if (actual <= planned * OVERRUN_THRESHOLD_FACTOR) return null;
@@ -184,7 +169,7 @@ export class ZusatzleistungsDetectionService {
 
   private detectShowerInsteadPartial(
     searchText: string,
-    plannedLkNumbers: string[],
+    plannedLkNumbers: string[]
   ): ZusatzleistungDetection | null {
     if (!hasKeyword(searchText, SHOWER_KEYWORDS)) return null;
 
@@ -225,9 +210,7 @@ export class ZusatzleistungsDetectionService {
     };
   }
 
-  private detectPainMention(
-    searchText: string,
-  ): ZusatzleistungDetection | null {
+  private detectPainMention(searchText: string): ZusatzleistungDetection | null {
     if (!hasKeyword(searchText, PAIN_KEYWORDS)) return null;
 
     return {

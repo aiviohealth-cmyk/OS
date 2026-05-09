@@ -1,9 +1,6 @@
 import { type TenantId, createTenantDb, patients } from "@aivio/db";
 import { eq, and, desc, sql } from "@aivio/db";
-import type {
-  PatientCreate,
-  PatientUpdate,
-} from "../../../schemas/stammdaten.js";
+import type { PatientCreate, PatientUpdate } from "../../../schemas/stammdaten.js";
 
 export class PatientsService {
   private tenantId: TenantId;
@@ -37,9 +34,7 @@ export class PatientsService {
         notes: data.notes,
         lat: data.lat,
         lng: data.lng,
-        consentGivenAt: data.consentGivenAt
-          ? new Date(data.consentGivenAt)
-          : null,
+        consentGivenAt: data.consentGivenAt ? new Date(data.consentGivenAt) : null,
       } as any)
       .returning();
 
@@ -62,7 +57,7 @@ export class PatientsService {
       status?: string;
       pflegeGrad?: string;
       kostentraegerId?: string;
-    },
+    }
   ) {
     const db = await createTenantDb(this.tenantId);
     const offset = (page - 1) * limit;
@@ -82,16 +77,14 @@ export class PatientsService {
     }
 
     if (filters?.kostentraegerId) {
-      whereConditions.push(
-        eq(patients.kostentraegerId, filters.kostentraegerId),
-      );
+      whereConditions.push(eq(patients.kostentraegerId, filters.kostentraegerId));
     }
 
     if (filters?.search) {
       // Full-text search on first_name and last_name
       const searchTerm = `%${filters.search}%`;
       whereConditions.push(
-        sql`(${patients.firstName} ILIKE ${searchTerm} OR ${patients.lastName} ILIKE ${searchTerm})`,
+        sql`(${patients.firstName} ILIKE ${searchTerm} OR ${patients.lastName} ILIKE ${searchTerm})`
       );
     }
 
@@ -137,15 +130,12 @@ export class PatientsService {
     if (data.city) updateData.city = data.city;
     if (data.phone !== undefined) updateData.phone = data.phone;
     if (data.email !== undefined) updateData.email = data.email;
-    if (data.emergencyContact !== undefined)
-      updateData.emergencyContact = data.emergencyContact;
+    if (data.emergencyContact !== undefined) updateData.emergencyContact = data.emergencyContact;
     if (data.notes !== undefined) updateData.notes = data.notes;
     if (data.lat !== undefined) updateData.lat = data.lat;
     if (data.lng !== undefined) updateData.lng = data.lng;
     if (data.consentGivenAt !== undefined)
-      updateData.consentGivenAt = data.consentGivenAt
-        ? new Date(data.consentGivenAt)
-        : null;
+      updateData.consentGivenAt = data.consentGivenAt ? new Date(data.consentGivenAt) : null;
 
     const result = await db
       .update(patients)

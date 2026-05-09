@@ -140,16 +140,10 @@ describe("KIM-eVO Processor", () => {
 
   afterAll(async () => {
     if (TENANT_ID) {
-      await db
-        .delete(evoVerordnungen)
-        .where(eq(evoVerordnungen.tenantId, TENANT_ID));
-      await db
-        .delete(tiKimNachrichten)
-        .where(eq(tiKimNachrichten.tenantId, TENANT_ID));
+      await db.delete(evoVerordnungen).where(eq(evoVerordnungen.tenantId, TENANT_ID));
+      await db.delete(tiKimNachrichten).where(eq(tiKimNachrichten.tenantId, TENANT_ID));
       await db.delete(patients).where(eq(patients.tenantId, TENANT_ID));
-      await db
-        .delete(kostentraeger)
-        .where(eq(kostentraeger.tenantId, TENANT_ID));
+      await db.delete(kostentraeger).where(eq(kostentraeger.tenantId, TENANT_ID));
       await db.delete(tenants).where(eq(tenants.id, TENANT_ID));
     }
   });
@@ -172,11 +166,7 @@ describe("KIM-eVO Processor", () => {
         } as any)
         .returning();
 
-      const result = await processKimNachrichtForEvo(
-        TENANT_ID,
-        irrelevantMsg!,
-        new Map(),
-      );
+      const result = await processKimNachrichtForEvo(TENANT_ID, irrelevantMsg!, new Map());
       expect(result.skipped).toBe(true);
       expect(result.reason).toBe("not_evo");
     });
@@ -191,11 +181,7 @@ describe("KIM-eVO Processor", () => {
       const s3Key = "test/evo-bundle.json";
       const payloads = new Map([[s3Key, payload]]);
 
-      const result = await processKimNachrichtForEvo(
-        TENANT_ID,
-        nachricht!,
-        payloads,
-      );
+      const result = await processKimNachrichtForEvo(TENANT_ID, nachricht!, payloads);
       expect(result.skipped).toBe(false);
       expect(result.evoId).toBeTruthy();
 
@@ -239,11 +225,7 @@ describe("KIM-eVO Processor", () => {
         .returning();
 
       const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
-      const result = await processKimNachrichtForEvo(
-        TENANT_ID,
-        xmlMsg!,
-        new Map(),
-      );
+      const result = await processKimNachrichtForEvo(TENANT_ID, xmlMsg!, new Map());
       warnSpy.mockRestore();
 
       expect(result.skipped).toBe(true);
@@ -257,11 +239,7 @@ describe("KIM-eVO Processor", () => {
       const payload = JSON.stringify(SAMPLE_FHIR_BUNDLE);
       const payloads = new Map([["test/evo-bundle.json", payload]]);
 
-      const result = await processKimNachrichtForEvo(
-        TENANT_ID,
-        nachricht!,
-        payloads,
-      );
+      const result = await processKimNachrichtForEvo(TENANT_ID, nachricht!, payloads);
       expect(result.skipped).toBe(true);
       expect(result.reason).toBe("already_processed");
     });
@@ -281,9 +259,7 @@ describe("KIM-eVO Processor", () => {
             ...SAMPLE_FHIR_BUNDLE,
             id: "inline-bundle",
             meta: {
-              profile: [
-                "https://fhir.kbv.de/StructureDefinition/KBV_PR_MIO_Heilmittel|1.0",
-              ],
+              profile: ["https://fhir.kbv.de/StructureDefinition/KBV_PR_MIO_Heilmittel|1.0"],
             },
           }),
           anhaenge: null,
@@ -291,11 +267,7 @@ describe("KIM-eVO Processor", () => {
         } as any)
         .returning();
 
-      const result = await processKimNachrichtForEvo(
-        TENANT_ID,
-        inlineMsg!,
-        new Map(),
-      );
+      const result = await processKimNachrichtForEvo(TENANT_ID, inlineMsg!, new Map());
       expect(result.skipped).toBe(false);
       expect(result.evoId).toBeTruthy();
 
@@ -326,9 +298,7 @@ describe("KIM-eVO Processor", () => {
       const result = await svc.list(tenantDb, {
         verordnungstyp: "hilfsmittel",
       });
-      expect(result.data.every((e) => e.verordnungstyp === "hilfsmittel")).toBe(
-        true,
-      );
+      expect(result.data.every((e) => e.verordnungstyp === "hilfsmittel")).toBe(true);
     });
 
     it("listByPatient returns eVOs for specific patient", async () => {
@@ -349,9 +319,7 @@ describe("KIM-eVO Processor", () => {
 
     it("findById returns null for unknown ID", async () => {
       const svc = new EvoService(TENANT_ID);
-      expect(
-        await svc.findById(tenantDb, "00000000-0000-0000-0000-000000000000"),
-      ).toBeNull();
+      expect(await svc.findById(tenantDb, "00000000-0000-0000-0000-000000000000")).toBeNull();
     });
 
     it("updateStatus advances eVO to bearbeitet and records userId", async () => {
@@ -364,7 +332,7 @@ describe("KIM-eVO Processor", () => {
         evo.id,
         "bearbeitet",
         "user-test-id",
-        "Geprüft",
+        "Geprüft"
       );
       expect(updated).not.toBeNull();
       expect(updated!.status).toBe("bearbeitet");
@@ -378,12 +346,7 @@ describe("KIM-eVO Processor", () => {
       const all = await svc.list(tenantDb, { status: "bearbeitet" });
       const evo = all.data[0]!;
 
-      const updated = await svc.updateStatus(
-        tenantDb,
-        evo.id,
-        "abgerechnet",
-        "user-test-id",
-      );
+      const updated = await svc.updateStatus(tenantDb, evo.id, "abgerechnet", "user-test-id");
       expect(updated!.status).toBe("abgerechnet");
       expect(updated!.abgerechnetAm).toBeInstanceOf(Date);
     });

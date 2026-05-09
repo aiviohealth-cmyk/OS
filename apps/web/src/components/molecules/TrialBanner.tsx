@@ -28,18 +28,14 @@ export function TrialBanner() {
   const { status, trialDaysRemaining } = subscription;
 
   const showBanner =
-    (status === "trial" &&
-      trialDaysRemaining !== null &&
-      trialDaysRemaining <= 7) ||
+    (status === "trial" && trialDaysRemaining !== null && trialDaysRemaining <= 7) ||
     status === "suspended";
 
   if (!showBanner || dismissed) return null;
 
   const isExpired =
-    status === "suspended" ||
-    (trialDaysRemaining !== null && trialDaysRemaining <= 0);
-  const isUrgent =
-    isExpired || (trialDaysRemaining !== null && trialDaysRemaining <= 3);
+    status === "suspended" || (trialDaysRemaining !== null && trialDaysRemaining <= 0);
+  const isUrgent = isExpired || (trialDaysRemaining !== null && trialDaysRemaining <= 3);
 
   function handleDismiss() {
     localStorage.setItem(DISMISS_KEY, String(Date.now()));

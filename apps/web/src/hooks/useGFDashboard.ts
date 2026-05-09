@@ -32,7 +32,7 @@ interface UseGFDashboardReturn {
 
 function toVisitStatus(
   raw: ApiVisit["status"],
-  scheduledAt: string | null,
+  scheduledAt: string | null
 ): GFVisitBlock["status"] {
   if (raw === "completed") return "completed";
   if (raw === "in_progress") return "active";
@@ -123,16 +123,12 @@ export function useGFDashboard(): UseGFDashboardReturn {
         if (event.type === "visit:checkin") {
           const { visitId } = event.data as { visitId: string };
           setVisits((prev) =>
-            prev.map((v) =>
-              v.id === visitId ? { ...v, status: "active" as const } : v,
-            ),
+            prev.map((v) => (v.id === visitId ? { ...v, status: "active" as const } : v))
           );
         } else if (event.type === "visit:checkout") {
           const { visitId } = event.data as { visitId: string };
           setVisits((prev) =>
-            prev.map((v) =>
-              v.id === visitId ? { ...v, status: "completed" as const } : v,
-            ),
+            prev.map((v) => (v.id === visitId ? { ...v, status: "completed" as const } : v))
           );
         } else if (
           event.type === "tour:status_changed" ||

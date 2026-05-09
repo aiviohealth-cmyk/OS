@@ -68,7 +68,7 @@ export default async function vehiclesRoutes(fastify: FastifyInstance) {
         .where(and(...filters));
 
       return reply.send(result);
-    },
+    }
   );
 
   fastify.post(
@@ -108,7 +108,7 @@ export default async function vehiclesRoutes(fastify: FastifyInstance) {
         .returning(VEHICLE_FIELDS);
 
       return reply.code(201).send(created);
-    },
+    }
   );
 
   fastify.patch(
@@ -155,13 +155,11 @@ export default async function vehiclesRoutes(fastify: FastifyInstance) {
         .returning(VEHICLE_FIELDS);
 
       if (!updated)
-        return reply
-          .code(404)
-          .send({
-            error: { code: "NOT_FOUND", message: "Fahrzeug nicht gefunden" },
-          });
+        return reply.code(404).send({
+          error: { code: "NOT_FOUND", message: "Fahrzeug nicht gefunden" },
+        });
 
       return reply.send(updated);
-    },
+    }
   );
 }

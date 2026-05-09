@@ -30,14 +30,11 @@ export async function registerConsentGateRoutes(fastify: any) {
         return reply.code(400).send({
           error: {
             code: "GET_ERROR",
-            message:
-              error instanceof Error
-                ? error.message
-                : "Failed to get consent status",
+            message: error instanceof Error ? error.message : "Failed to get consent status",
           },
         });
       }
-    },
+    }
   );
 
   // GET /api/v1/clients/:id/can-start-voice
@@ -69,14 +66,11 @@ export async function registerConsentGateRoutes(fastify: any) {
         return reply.code(400).send({
           error: {
             code: "GATE_ERROR",
-            message:
-              error instanceof Error
-                ? error.message
-                : "Failed to evaluate voice gate",
+            message: error instanceof Error ? error.message : "Failed to evaluate voice gate",
           },
         });
       }
-    },
+    }
   );
 
   // GET /api/v1/clients/:id/can-upload-photo
@@ -85,8 +79,7 @@ export async function registerConsentGateRoutes(fastify: any) {
     {
       onRequest: [fastify.authenticate],
       schema: {
-        description:
-          "Check whether a client has consented to photo uploads (Annex B required)",
+        description: "Check whether a client has consented to photo uploads (Annex B required)",
         tags: ["DSGVO"],
         params: {
           type: "object",
@@ -108,13 +101,10 @@ export async function registerConsentGateRoutes(fastify: any) {
         return reply.code(400).send({
           error: {
             code: "GATE_ERROR",
-            message:
-              error instanceof Error
-                ? error.message
-                : "Failed to evaluate photo gate",
+            message: error instanceof Error ? error.message : "Failed to evaluate photo gate",
           },
         });
       }
-    },
+    }
   );
 }

@@ -26,10 +26,7 @@ type ListFilters = {
   offset?: number;
 };
 
-type PositionInput = Omit<
-  NewLeistungsplanungPosition,
-  "tenantId" | "leistungsplanungId"
->;
+type PositionInput = Omit<NewLeistungsplanungPosition, "tenantId" | "leistungsplanungId">;
 
 type CreateInput = {
   patientId: string;
@@ -54,10 +51,7 @@ export class LeistungsplanungService {
       .select()
       .from(leistungsplanungen)
       .where(
-        and(
-          eq(leistungsplanungen.tenantId, this.tenantId),
-          isNull(leistungsplanungen.deletedAt),
-        ),
+        and(eq(leistungsplanungen.tenantId, this.tenantId), isNull(leistungsplanungen.deletedAt))
       );
 
     if (filters.patientId) {
@@ -65,8 +59,8 @@ export class LeistungsplanungService {
         and(
           eq(leistungsplanungen.tenantId, this.tenantId),
           eq(leistungsplanungen.patientId, filters.patientId),
-          isNull(leistungsplanungen.deletedAt),
-        ),
+          isNull(leistungsplanungen.deletedAt)
+        )
       );
     }
 
@@ -76,9 +70,7 @@ export class LeistungsplanungService {
       .offset(filters.offset ?? 0);
   }
 
-  async getWithPositionen(
-    id: string,
-  ): Promise<LeistungsplanungWithPositionen | null> {
+  async getWithPositionen(id: string): Promise<LeistungsplanungWithPositionen | null> {
     const [planung] = await db
       .select()
       .from(leistungsplanungen)
@@ -86,8 +78,8 @@ export class LeistungsplanungService {
         and(
           eq(leistungsplanungen.id, id),
           eq(leistungsplanungen.tenantId, this.tenantId),
-          isNull(leistungsplanungen.deletedAt),
-        ),
+          isNull(leistungsplanungen.deletedAt)
+        )
       );
 
     if (!planung) return null;
@@ -103,7 +95,7 @@ export class LeistungsplanungService {
 
   async create(
     input: CreateInput,
-    createdByUserId?: string,
+    createdByUserId?: string
   ): Promise<LeistungsplanungWithPositionen> {
     const [planung] = await db
       .insert(leistungsplanungen)
@@ -128,7 +120,7 @@ export class LeistungsplanungService {
               tenantId: this.tenantId,
               leistungsplanungId: planung.id,
               position: p.position ?? i,
-            })),
+            }))
           )
           .returning()
       : [];
@@ -137,16 +129,11 @@ export class LeistungsplanungService {
   }
 
   // Only allowed when status === 'entwurf'
-  async update(
-    id: string,
-    input: UpdateInput,
-  ): Promise<LeistungsplanungWithPositionen | null> {
+  async update(id: string, input: UpdateInput): Promise<LeistungsplanungWithPositionen | null> {
     const existing = await this.getWithPositionen(id);
     if (!existing) return null;
     if (existing.status !== "entwurf") {
-      throw new Error(
-        "Nur Leistungsplanungen im Entwurf-Status können bearbeitet werden",
-      );
+      throw new Error("Nur Leistungsplanungen im Entwurf-Status können bearbeitet werden");
     }
 
     const [updated] = await db
@@ -157,12 +144,7 @@ export class LeistungsplanungService {
         notes: input.notes !== undefined ? input.notes : existing.notes,
         updatedAt: new Date(),
       })
-      .where(
-        and(
-          eq(leistungsplanungen.id, id),
-          eq(leistungsplanungen.tenantId, this.tenantId),
-        ),
-      )
+      .where(and(eq(leistungsplanungen.id, id), eq(leistungsplanungen.tenantId, this.tenantId)))
       .returning();
 
     let positionen = existing.positionen;
@@ -181,7 +163,7 @@ export class LeistungsplanungService {
                 tenantId: this.tenantId,
                 leistungsplanungId: id,
                 position: p.position ?? i,
-              })),
+              }))
             )
             .returning()
         : [];
@@ -192,19 +174,14 @@ export class LeistungsplanungService {
 
   // Transition entwurf → freigegeben
   // Side effect: generates Einsätze (visits) in the tours module
-  async freigeben(
-    id: string,
-    freigegebenByUserId: string,
-  ): Promise<Leistungsplanung> {
+  async freigeben(id: string, freigegebenByUserId: string): Promise<Leistungsplanung> {
     const existing = await this.getWithPositionen(id);
     if (!existing) throw new Error("Leistungsplanung nicht gefunden");
     if (existing.status !== "entwurf") {
       throw new Error("Nur Entwürfe können freigegeben werden");
     }
     if (existing.positionen.length === 0) {
-      throw new Error(
-        "Leistungsplanung muss mindestens eine Position enthalten",
-      );
+      throw new Error("Leistungsplanung muss mindestens eine Position enthalten");
     }
 
     const [updated] = await db
@@ -215,12 +192,7 @@ export class LeistungsplanungService {
         freigegebenByUserId,
         updatedAt: new Date(),
       })
-      .where(
-        and(
-          eq(leistungsplanungen.id, id),
-          eq(leistungsplanungen.tenantId, this.tenantId),
-        ),
-      )
+      .where(and(eq(leistungsplanungen.id, id), eq(leistungsplanungen.tenantId, this.tenantId)))
       .returning();
 
     return updated;
@@ -228,16 +200,11 @@ export class LeistungsplanungService {
 
   // Create a new Entwurf version from a Freigegeben plan
   // The old plan stays Freigegeben until the new version is freed
-  async neueVersion(
-    id: string,
-    createdByUserId?: string,
-  ): Promise<LeistungsplanungWithPositionen> {
+  async neueVersion(id: string, createdByUserId?: string): Promise<LeistungsplanungWithPositionen> {
     const existing = await this.getWithPositionen(id);
     if (!existing) throw new Error("Leistungsplanung nicht gefunden");
     if (existing.status !== "freigegeben") {
-      throw new Error(
-        "Neue Versionen können nur von freigegebenen Planungen erstellt werden",
-      );
+      throw new Error("Neue Versionen können nur von freigegebenen Planungen erstellt werden");
     }
 
     const newVersion = existing.version + 1;
@@ -272,7 +239,7 @@ export class LeistungsplanungService {
               unitsPerPeriod: p.unitsPerPeriod,
               priceCents: p.priceCents,
               position: p.position,
-            })),
+            }))
           )
           .returning()
       : [];
@@ -291,12 +258,7 @@ export class LeistungsplanungService {
     await db
       .update(leistungsplanungen)
       .set({ deletedAt: new Date(), updatedAt: new Date() })
-      .where(
-        and(
-          eq(leistungsplanungen.id, id),
-          eq(leistungsplanungen.tenantId, this.tenantId),
-        ),
-      );
+      .where(and(eq(leistungsplanungen.id, id), eq(leistungsplanungen.tenantId, this.tenantId)));
   }
 
   // Mark as in_abrechnung (triggered by billing module)
@@ -308,8 +270,8 @@ export class LeistungsplanungService {
         and(
           eq(leistungsplanungen.id, id),
           eq(leistungsplanungen.tenantId, this.tenantId),
-          eq(leistungsplanungen.status, "freigegeben"),
-        ),
+          eq(leistungsplanungen.status, "freigegeben")
+        )
       )
       .returning();
     return updated ?? null;
@@ -329,12 +291,7 @@ export class LeistungsplanungService {
         versichertenNummer: patients.versichertenNummer,
       })
       .from(patients)
-      .where(
-        and(
-          eq(patients.id, planung.patientId),
-          eq(patients.tenantId, this.tenantId),
-        ),
-      );
+      .where(and(eq(patients.id, planung.patientId), eq(patients.tenantId, this.tenantId)));
 
     if (!patient) throw new Error("Patient nicht gefunden");
 
@@ -351,8 +308,8 @@ export class LeistungsplanungService {
           .where(
             and(
               eq(leistungskomplexPreise.lkId, pos.leistungskomplexId),
-              isNull(leistungskomplexPreise.effectiveTo),
-            ),
+              isNull(leistungskomplexPreise.effectiveTo)
+            )
           )
           .limit(1);
 
@@ -383,7 +340,7 @@ export class LeistungsplanungService {
 
     const totalCents = estimateItemsData.reduce(
       (sum, item) => sum + item.priceCents * item.unitsPerPeriod,
-      0,
+      0
     );
 
     const estimateNumber = await this.nextEstimateNumber();
@@ -411,7 +368,7 @@ export class LeistungsplanungService {
           ...item,
           tenantId: this.tenantId,
           estimateId: estimate.id,
-        })),
+        }))
       )
       .returning();
 
@@ -420,10 +377,7 @@ export class LeistungsplanungService {
 
   private async nextEstimateNumber(): Promise<string> {
     const year = new Date().getFullYear();
-    const count = await db.$count(
-      estimates,
-      eq(estimates.tenantId, this.tenantId),
-    );
+    const count = await db.$count(estimates, eq(estimates.tenantId, this.tenantId));
     return `KV-${year}-${String(count + 1).padStart(4, "0")}`;
   }
 }

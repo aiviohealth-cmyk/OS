@@ -15,9 +15,8 @@ export class APIClient {
   private refreshPromise: Promise<string | null> | null = null;
 
   constructor(
-    private baseUrl: string = process.env.NEXT_PUBLIC_API_URL ||
-      "http://localhost:3001",
-    private timeout = 30000,
+    private baseUrl: string = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001",
+    private timeout = 30000
   ) {}
 
   private async request<T>(
@@ -25,7 +24,7 @@ export class APIClient {
     path: string,
     data?: unknown,
     options?: RequestOptions,
-    isRetry = false,
+    isRetry = false
   ): Promise<T> {
     const url = `${this.baseUrl}${path}`;
     const queueIfOffline = options?.queueIfOffline ?? true;
@@ -35,10 +34,7 @@ export class APIClient {
       queueIfOffline &&
       (method === "POST" || method === "PUT" || method === "PATCH")
     ) {
-      throw new APIError(
-        "Offline: mutation cannot be completed without a connection",
-        0,
-      );
+      throw new APIError("Offline: mutation cannot be completed without a connection", 0);
     }
 
     const controller = new AbortController();
@@ -77,19 +73,13 @@ export class APIClient {
           body = {};
         }
         if (typeof window !== "undefined") {
-          window.dispatchEvent(
-            new CustomEvent("payment:required", { detail: body }),
-          );
+          window.dispatchEvent(new CustomEvent("payment:required", { detail: body }));
         }
         throw new APIError("Payment required", 402, JSON.stringify(body));
       }
 
       if (!response.ok) {
-        throw new APIError(
-          `HTTP ${response.status}`,
-          response.status,
-          await response.text(),
-        );
+        throw new APIError(`HTTP ${response.status}`, response.status, await response.text());
       }
 
       return response.json() as Promise<T>;
@@ -111,9 +101,7 @@ export class APIClient {
     this.refreshPromise = (async () => {
       try {
         const refreshToken =
-          typeof window !== "undefined"
-            ? localStorage.getItem("refresh-token")
-            : null;
+          typeof window !== "undefined" ? localStorage.getItem("refresh-token") : null;
         if (!refreshToken) return null;
 
         const res = await fetch(`${this.baseUrl}/api/v1/auth/refresh`, {
@@ -139,8 +127,7 @@ export class APIClient {
   }
 
   private getAuthHeaders(): Record<string, string> {
-    const token =
-      typeof window !== "undefined" ? localStorage.getItem("auth-token") : null;
+    const token = typeof window !== "undefined" ? localStorage.getItem("auth-token") : null;
     return token ? { Authorization: `Bearer ${token}` } : {};
   }
 
@@ -196,27 +183,15 @@ export class APIClient {
     return this.request<T>("GET", path, undefined, options);
   }
 
-  async post<T>(
-    path: string,
-    data: unknown,
-    options?: RequestOptions,
-  ): Promise<T> {
+  async post<T>(path: string, data: unknown, options?: RequestOptions): Promise<T> {
     return this.request<T>("POST", path, data, options);
   }
 
-  async put<T>(
-    path: string,
-    data: unknown,
-    options?: RequestOptions,
-  ): Promise<T> {
+  async put<T>(path: string, data: unknown, options?: RequestOptions): Promise<T> {
     return this.request<T>("PUT", path, data, options);
   }
 
-  async patch<T>(
-    path: string,
-    data: unknown,
-    options?: RequestOptions,
-  ): Promise<T> {
+  async patch<T>(path: string, data: unknown, options?: RequestOptions): Promise<T> {
     return this.request<T>("PATCH", path, data, options);
   }
 
@@ -229,7 +204,7 @@ export class APIError extends Error {
   constructor(
     message: string,
     public status: number,
-    public details?: string,
+    public details?: string
   ) {
     super(message);
     this.name = "APIError";

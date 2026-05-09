@@ -68,7 +68,7 @@ const SignaturePad: React.FC<SignaturePadProps> = ({ onConfirm, onCancel }) => {
 
   const getPoint = (
     e: React.MouseEvent | React.TouchEvent,
-    canvas: HTMLCanvasElement,
+    canvas: HTMLCanvasElement
   ): { x: number; y: number } => {
     const rect = canvas.getBoundingClientRect();
     const scaleX = canvas.width / rect.width;
@@ -89,11 +89,7 @@ const SignaturePad: React.FC<SignaturePadProps> = ({ onConfirm, onCancel }) => {
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: uses only refs and event coords
   const startDrawing = useCallback(
-    (
-      e:
-        | React.MouseEvent<HTMLCanvasElement>
-        | React.TouchEvent<HTMLCanvasElement>,
-    ) => {
+    (e: React.MouseEvent<HTMLCanvasElement> | React.TouchEvent<HTMLCanvasElement>) => {
       e.preventDefault();
       const canvas = canvasRef.current;
       if (!canvas) return;
@@ -105,16 +101,12 @@ const SignaturePad: React.FC<SignaturePadProps> = ({ onConfirm, onCancel }) => {
       ctx.beginPath();
       ctx.moveTo(x, y);
     },
-    [],
+    []
   );
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: uses only refs and event coords
   const draw = useCallback(
-    (
-      e:
-        | React.MouseEvent<HTMLCanvasElement>
-        | React.TouchEvent<HTMLCanvasElement>,
-    ) => {
+    (e: React.MouseEvent<HTMLCanvasElement> | React.TouchEvent<HTMLCanvasElement>) => {
       e.preventDefault();
       if (!isDrawingRef.current) return;
       const canvas = canvasRef.current;
@@ -128,7 +120,7 @@ const SignaturePad: React.FC<SignaturePadProps> = ({ onConfirm, onCancel }) => {
       ctx.lineTo(x, y);
       ctx.stroke();
     },
-    [],
+    []
   );
 
   const stopDrawing = useCallback(() => {
@@ -250,9 +242,7 @@ export const VertragAnnexSection: React.FC<VertragAnnexSectionProps> = ({
       const data = await listAnnexes(contractId);
       setAnnexes(data);
       // Pre-mark already-signed annexes
-      const signed: AnnexType[] = data
-        .filter((a) => a.status === "signed")
-        .map((a) => a.annexType);
+      const signed: AnnexType[] = data.filter((a) => a.status === "signed").map((a) => a.annexType);
       setSuccessAnnexes(signed);
     } catch {
       setLoadError(null); // gracefully degrade — annexes may not exist yet
@@ -266,12 +256,11 @@ export const VertragAnnexSection: React.FC<VertragAnnexSectionProps> = ({
   const pendingAnnexes = ANNEXES.filter(
     (a) =>
       !successAnnexes.includes(a.type) &&
-      !annexes.find((x) => x.annexType === a.type && x.status === "signed"),
+      !annexes.find((x) => x.annexType === a.type && x.status === "signed")
   );
 
   const allSignedNow =
-    ANNEXES.every((a) => successAnnexes.includes(a.type)) ||
-    pendingAnnexes.length === 0;
+    ANNEXES.every((a) => successAnnexes.includes(a.type)) || pendingAnnexes.length === 0;
 
   useEffect(() => {
     if (allSignedNow) onAllSigned?.();
@@ -294,13 +283,9 @@ export const VertragAnnexSection: React.FC<VertragAnnexSectionProps> = ({
     setSubmitting(true);
     setSubmitError(null);
 
-    const signatureData = useTypedSignature
-      ? undefined
-      : (drawnSignature ?? undefined);
+    const signatureData = useTypedSignature ? undefined : (drawnSignature ?? undefined);
     const deviceInfo = getDeviceInfo();
-    const typesToSign = pendingAnnexes
-      .filter((a) => acknowledged[a.type])
-      .map((a) => a.type);
+    const typesToSign = pendingAnnexes.filter((a) => acknowledged[a.type]).map((a) => a.type);
 
     const results: AnnexType[] = [];
     for (const annexType of typesToSign) {
@@ -369,8 +354,7 @@ export const VertragAnnexSection: React.FC<VertragAnnexSectionProps> = ({
       </CardHeader>
       <CardContent className="space-y-3">
         <p className="text-sm text-slate-600 dark:text-slate-400">
-          Bitte lesen Sie die folgenden Anhänge und bestätigen Sie die
-          Kenntnisnahme.
+          Bitte lesen Sie die folgenden Anhänge und bestätigen Sie die Kenntnisnahme.
         </p>
 
         {ANNEXES.map((annex) => {
@@ -406,9 +390,7 @@ export const VertragAnnexSection: React.FC<VertragAnnexSectionProps> = ({
                     <p className="text-sm font-medium text-slate-900 dark:text-slate-100">
                       {annex.label}
                     </p>
-                    <p className="text-xs text-slate-500 dark:text-slate-400">
-                      {annex.feature}
-                    </p>
+                    <p className="text-xs text-slate-500 dark:text-slate-400">{annex.feature}</p>
                   </div>
                 </div>
                 {!isSigned && (
@@ -428,9 +410,7 @@ export const VertragAnnexSection: React.FC<VertragAnnexSectionProps> = ({
                       type="checkbox"
                       className="mt-0.5 w-4 h-4 rounded border-slate-300 dark:border-slate-600 accent-primary-500"
                       checked={isAcknowledged}
-                      onChange={(e) =>
-                        handleAcknowledge(annex.type, e.target.checked)
-                      }
+                      onChange={(e) => handleAcknowledge(annex.type, e.target.checked)}
                     />
                     <span className="text-sm text-slate-700 dark:text-slate-300">
                       {annex.label} — Ich habe zur Kenntnis genommen
@@ -444,9 +424,7 @@ export const VertragAnnexSection: React.FC<VertragAnnexSectionProps> = ({
 
         {pendingAnnexes.length > 0 && (
           <div className="pt-2 space-y-4 border-t border-slate-100 dark:border-slate-800">
-            <p className="text-sm font-medium text-slate-700 dark:text-slate-300">
-              Unterschrift
-            </p>
+            <p className="text-sm font-medium text-slate-700 dark:text-slate-300">Unterschrift</p>
 
             <div className="space-y-2">
               <label
@@ -511,11 +489,7 @@ export const VertragAnnexSection: React.FC<VertragAnnexSectionProps> = ({
               <div className="space-y-2">
                 <div className="bg-slate-50 dark:bg-slate-800 rounded-md p-2 border border-slate-200 dark:border-slate-700">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={drawnSignature}
-                    alt="Unterschrift"
-                    className="max-h-16 w-auto"
-                  />
+                  <img src={drawnSignature} alt="Unterschrift" className="max-h-16 w-auto" />
                 </div>
                 <button
                   type="button"
@@ -542,9 +516,7 @@ export const VertragAnnexSection: React.FC<VertragAnnexSectionProps> = ({
             )}
 
             {submitError && (
-              <p className="text-sm text-error-600 dark:text-error-400">
-                {submitError}
-              </p>
+              <p className="text-sm text-error-600 dark:text-error-400">{submitError}</p>
             )}
 
             <Button
@@ -563,10 +535,7 @@ export const VertragAnnexSection: React.FC<VertragAnnexSectionProps> = ({
               {submitting
                 ? "Wird gespeichert…"
                 : `${pendingAnnexes.filter((a) => acknowledged[a.type]).length} Anhang${
-                    pendingAnnexes.filter((a) => acknowledged[a.type])
-                      .length !== 1
-                      ? "hänge"
-                      : ""
+                    pendingAnnexes.filter((a) => acknowledged[a.type]).length !== 1 ? "hänge" : ""
                   } unterschreiben`}
             </Button>
           </div>

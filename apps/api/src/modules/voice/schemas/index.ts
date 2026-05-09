@@ -90,6 +90,4 @@ export type VoiceDocumentConfirm = z.infer<typeof VoiceDocumentConfirmSchema>;
 export type ComplianceError = z.infer<typeof ComplianceErrorSchema>;
 export type StructuredDocument = z.infer<typeof StructuredDocumentSchema>;
 export type SpeakerSegment = z.infer<typeof SpeakerSegmentSchema>;
-export type AudioProcessingMetadata = z.infer<
-  typeof AudioProcessingMetadataSchema
->;
+export type AudioProcessingMetadata = z.infer<typeof AudioProcessingMetadataSchema>;

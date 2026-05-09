@@ -1,11 +1,6 @@
 import { apiClient } from "./client";
 
-export type SubscriptionStatus =
-  | "trial"
-  | "active"
-  | "past_due"
-  | "canceled"
-  | "suspended";
+export type SubscriptionStatus = "trial" | "active" | "past_due" | "canceled" | "suspended";
 export type PlanInterval = "monthly" | "annual";
 
 export interface SubscriptionPlan {
@@ -82,12 +77,9 @@ class SubscriptionClient {
   }
 
   async createPaymentIntent(
-    data: CreatePaymentIntentRequest,
+    data: CreatePaymentIntentRequest
   ): Promise<CreatePaymentIntentResponse> {
-    return apiClient.post<CreatePaymentIntentResponse>(
-      "/api/billing/payment-intent",
-      data,
-    );
+    return apiClient.post<CreatePaymentIntentResponse>("/api/billing/payment-intent", data);
   }
 
   async getPortalUrl(): Promise<{ url: string }> {

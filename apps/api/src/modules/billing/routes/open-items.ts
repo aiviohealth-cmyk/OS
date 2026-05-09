@@ -9,8 +9,7 @@ export async function openItemsRoutes(fastify: FastifyInstance) {
     {
       onRequest: [fastify.authenticate],
       schema: {
-        description:
-          "Get open receivables grouped by aging buckets (1-30, 31-60, 61-90, >90 days)",
+        description: "Get open receivables grouped by aging buckets (1-30, 31-60, 61-90, >90 days)",
         tags: ["Billing", "Open Items"],
         response: {
           200: {
@@ -57,6 +56,6 @@ export async function openItemsRoutes(fastify: FastifyInstance) {
 
       const summary = await openItemsService.getOpenItems(tenantId);
       return reply.send(summary);
-    },
+    }
   );
 }

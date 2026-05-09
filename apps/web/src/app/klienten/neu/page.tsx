@@ -7,10 +7,7 @@ import { IntakeMethodPicker } from "@/components/organisms/klienten/IntakeMethod
 import { NfcIntakeFlow } from "@/components/organisms/klienten/NfcIntakeFlow";
 import { QrIntakeFlow } from "@/components/organisms/klienten/QrIntakeFlow";
 import { IntakeReviewForm } from "@/components/organisms/klienten/IntakeReviewForm";
-import type {
-  IntakeMethod,
-  KlientIntakeDaten,
-} from "@/components/organisms/klienten/types";
+import type { IntakeMethod, KlientIntakeDaten } from "@/components/organisms/klienten/types";
 
 type WizardStep = "method_pick" | "nfc_scan" | "qr_scan" | "review" | "done";
 
@@ -49,10 +46,7 @@ export default function NeuerKlientPage() {
   const stepTitle: Record<WizardStep, string> = {
     method_pick: "Neuer Klient",
     nfc_scan: "NFC-Scan",
-    qr_scan:
-      method === "verordnung_qr"
-        ? "Verordnung scannen"
-        : "Medikationsplan scannen",
+    qr_scan: method === "verordnung_qr" ? "Verordnung scannen" : "Medikationsplan scannen",
     review: "Daten prüfen",
     done: "Abgeschlossen",
   };
@@ -75,10 +69,7 @@ export default function NeuerKlientPage() {
             onClick={() => {
               if (step === "review") {
                 if (method === "nfc") setStep("nfc_scan");
-                else if (
-                  method === "verordnung_qr" ||
-                  method === "medikationsplan_qr"
-                )
+                else if (method === "verordnung_qr" || method === "medikationsplan_qr")
                   setStep("qr_scan");
                 else setStep("method_pick");
               } else {
@@ -92,9 +83,7 @@ export default function NeuerKlientPage() {
             Zurück
           </button>
         ) : null}
-        <h1 className="text-base font-semibold text-gray-900">
-          {stepTitle[step]}
-        </h1>
+        <h1 className="text-base font-semibold text-gray-900">{stepTitle[step]}</h1>
       </header>
 
       <div className="max-w-lg mx-auto px-4 py-4">
@@ -120,16 +109,15 @@ export default function NeuerKlientPage() {
           </div>
         )}
 
-        {step === "qr_scan" &&
-          (method === "verordnung_qr" || method === "medikationsplan_qr") && (
-            <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
-              <QrIntakeFlow
-                mode={method}
-                onData={handleScanData}
-                onCancel={() => setStep("method_pick")}
-              />
-            </div>
-          )}
+        {step === "qr_scan" && (method === "verordnung_qr" || method === "medikationsplan_qr") && (
+          <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+            <QrIntakeFlow
+              mode={method}
+              onData={handleScanData}
+              onCancel={() => setStep("method_pick")}
+            />
+          </div>
+        )}
 
         {step === "review" && method && (
           <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-5">
@@ -147,10 +135,7 @@ export default function NeuerKlientPage() {
               onSuccess={handleSuccess}
               onBack={() => {
                 if (method === "nfc") setStep("nfc_scan");
-                else if (
-                  method === "verordnung_qr" ||
-                  method === "medikationsplan_qr"
-                )
+                else if (method === "verordnung_qr" || method === "medikationsplan_qr")
                   setStep("qr_scan");
                 else setStep("method_pick");
               }}
@@ -180,9 +165,7 @@ function SuccessView({ onNewClient }: { onNewClient: () => void }) {
       </div>
       <div>
         <h2 className="text-xl font-bold text-gray-900">Klient angelegt</h2>
-        <p className="text-gray-500 text-sm mt-1">
-          Der neue Klient wurde erfolgreich gespeichert.
-        </p>
+        <p className="text-gray-500 text-sm mt-1">Der neue Klient wurde erfolgreich gespeichert.</p>
       </div>
       <div className="flex flex-col w-full gap-3">
         <Link

@@ -44,19 +44,16 @@ describe("ApprovePlanSchema", () => {
   });
 
   it("accepts freigabeNote", () => {
-    expect(
-      ApprovePlanSchema.safeParse({ freigabeNote: "Geprüft und freigegeben" })
-        .success,
-    ).toBe(true);
+    expect(ApprovePlanSchema.safeParse({ freigabeNote: "Geprüft und freigegeben" }).success).toBe(
+      true
+    );
   });
 });
 
 describe("RevokePlanSchema", () => {
   it("requires reason", () => {
     expect(RevokePlanSchema.safeParse({}).success).toBe(false);
-    expect(
-      RevokePlanSchema.safeParse({ reason: "Änderungen notwendig" }).success,
-    ).toBe(true);
+    expect(RevokePlanSchema.safeParse({ reason: "Änderungen notwendig" }).success).toBe(true);
   });
 });
 

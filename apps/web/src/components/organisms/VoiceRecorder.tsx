@@ -19,17 +19,9 @@ interface VoiceRecorderProps {
 }
 
 function detectMimeType(): string {
-  const candidates = [
-    "audio/webm;codecs=opus",
-    "audio/webm",
-    "audio/mp4",
-    "audio/ogg;codecs=opus",
-  ];
+  const candidates = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg;codecs=opus"];
   for (const type of candidates) {
-    if (
-      typeof MediaRecorder !== "undefined" &&
-      MediaRecorder.isTypeSupported(type)
-    ) {
+    if (typeof MediaRecorder !== "undefined" && MediaRecorder.isTypeSupported(type)) {
       return type;
     }
   }
@@ -59,16 +51,12 @@ export function VoiceRecorder({ onTranscriptReady }: VoiceRecorderProps) {
     return () => {
       if (timerRef.current) clearInterval(timerRef.current);
       if (autoStopRef.current) clearTimeout(autoStopRef.current);
-      for (const t of mediaRecorderRef.current?.stream?.getTracks() ?? [])
-        t.stop();
+      for (const t of mediaRecorderRef.current?.stream?.getTracks() ?? []) t.stop();
     };
   }, []);
 
   const stopRecording = useCallback(() => {
-    if (
-      mediaRecorderRef.current &&
-      mediaRecorderRef.current.state !== "inactive"
-    ) {
+    if (mediaRecorderRef.current && mediaRecorderRef.current.state !== "inactive") {
       setState("uploading");
       mediaRecorderRef.current.stop();
     }
@@ -80,10 +68,7 @@ export function VoiceRecorder({ onTranscriptReady }: VoiceRecorderProps) {
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       const mimeType = detectMimeType();
-      const mediaRecorder = new MediaRecorder(
-        stream,
-        mimeType ? { mimeType } : {},
-      );
+      const mediaRecorder = new MediaRecorder(stream, mimeType ? { mimeType } : {});
       mediaRecorderRef.current = mediaRecorder;
       chunksRef.current = [];
 
@@ -113,9 +98,7 @@ export function VoiceRecorder({ onTranscriptReady }: VoiceRecorderProps) {
           setState("done");
           onTranscriptReadyRef.current(draft);
         } catch (err) {
-          setError(
-            err instanceof Error ? err.message : "Upload fehlgeschlagen",
-          );
+          setError(err instanceof Error ? err.message : "Upload fehlgeschlagen");
           setState("error");
         }
       };
@@ -132,9 +115,7 @@ export function VoiceRecorder({ onTranscriptReady }: VoiceRecorderProps) {
         }
       }, MAX_SECONDS * 1000);
     } catch {
-      setError(
-        "Mikrofon-Zugriff verweigert. Bitte erlauben Sie den Mikrofon-Zugriff.",
-      );
+      setError("Mikrofon-Zugriff verweigert. Bitte erlauben Sie den Mikrofon-Zugriff.");
       setState("error");
     }
   }, []);
@@ -175,11 +156,7 @@ export function VoiceRecorder({ onTranscriptReady }: VoiceRecorderProps) {
             {fmtElapsed(elapsed)}
             {isNearLimit && ` — endet in ${remaining}s`}
           </p>
-          {!isNearLimit && (
-            <p className="text-xs text-gray-400">
-              max. {fmtElapsed(MAX_SECONDS)}
-            </p>
-          )}
+          {!isNearLimit && <p className="text-xs text-gray-400">max. {fmtElapsed(MAX_SECONDS)}</p>}
           <button
             type="button"
             onClick={stopRecording}
@@ -221,9 +198,7 @@ export function VoiceRecorder({ onTranscriptReady }: VoiceRecorderProps) {
       )}
 
       {state === "done" && (
-        <p className="text-green-600 text-sm font-medium">
-          Neue Aufnahme starten?
-        </p>
+        <p className="text-green-600 text-sm font-medium">Neue Aufnahme starten?</p>
       )}
     </section>
   );

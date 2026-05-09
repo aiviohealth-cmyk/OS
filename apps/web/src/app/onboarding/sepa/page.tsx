@@ -3,18 +3,11 @@
 import { useCallback, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { loadStripe } from "@stripe/stripe-js";
-import {
-  Elements,
-  IbanElement,
-  useElements,
-  useStripe,
-} from "@stripe/react-stripe-js";
+import { Elements, IbanElement, useElements, useStripe } from "@stripe/react-stripe-js";
 import { apiClient } from "@/lib/api/client";
 import { useAuth } from "@/hooks/useAuth";
 
-const stripePromise = loadStripe(
-  process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY ?? "",
-);
+const stripePromise = loadStripe(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY ?? "");
 
 const IBAN_ELEMENT_OPTIONS: Parameters<typeof IbanElement>[0]["options"] = {
   supportedCountries: ["SEPA"],
@@ -59,21 +52,18 @@ function SepaForm() {
       setError(null);
 
       try {
-        const { paymentMethod, error: stripeError } =
-          await stripe.createPaymentMethod({
-            type: "sepa_debit",
-            sepa_debit: ibanElement,
-            billing_details: {
-              name: holderName.trim(),
-              // Stripe requires email for SEPA Direct Debit
-              email: user?.email ?? "",
-            },
-          });
+        const { paymentMethod, error: stripeError } = await stripe.createPaymentMethod({
+          type: "sepa_debit",
+          sepa_debit: ibanElement,
+          billing_details: {
+            name: holderName.trim(),
+            // Stripe requires email for SEPA Direct Debit
+            email: user?.email ?? "",
+          },
+        });
 
         if (stripeError) {
-          setError(
-            stripeError.message ?? "IBAN konnte nicht verifiziert werden.",
-          );
+          setError(stripeError.message ?? "IBAN konnte nicht verifiziert werden.");
           return;
         }
 
@@ -82,10 +72,7 @@ function SepaForm() {
           holderName: holderName.trim(),
         });
 
-        sessionStorage.setItem(
-          "onboarding_toast",
-          "Bankverbindung erfolgreich eingerichtet.",
-        );
+        sessionStorage.setItem("onboarding_toast", "Bankverbindung erfolgreich eingerichtet.");
         router.push("/onboarding/stage2");
       } catch (err: unknown) {
         if (err instanceof Error) {
@@ -98,11 +85,10 @@ function SepaForm() {
         submitLocked.current = false;
       }
     },
-    [stripe, elements, holderName, loading, router, user],
+    [stripe, elements, holderName, loading, router, user]
   );
 
-  const canSubmit =
-    !loading && holderName.trim().length > 0 && ibanComplete && !!stripe;
+  const canSubmit = !loading && holderName.trim().length > 0 && ibanComplete && !!stripe;
 
   return (
     <form onSubmit={handleSubmit} noValidate className="space-y-5">
@@ -155,14 +141,12 @@ function SepaForm() {
       {/* SEPA mandate text — must be visible before submit */}
       <div className="rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 p-4">
         <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-          Indem Sie auf „Mandat bestätigen" klicken, ermächtigen Sie aivio
-          Health GmbH und Stripe, unseren Zahlungsdienstleister, Zahlungen von
-          Ihrem Konto mittels SEPA-Lastschrift einzuziehen. Gleichzeitig weisen
-          Sie Ihr Kreditinstitut an, die von Stripe auf Ihr Konto gezogenen
-          Lastschriften einzulösen. Hinweis: Sie können innerhalb von acht
-          Wochen, beginnend mit dem Belastungsdatum, die Erstattung des
-          belasteten Betrages verlangen. Es gelten dabei die mit Ihrem
-          Kreditinstitut vereinbarten Bedingungen.
+          Indem Sie auf „Mandat bestätigen" klicken, ermächtigen Sie aivio Health GmbH und Stripe,
+          unseren Zahlungsdienstleister, Zahlungen von Ihrem Konto mittels SEPA-Lastschrift
+          einzuziehen. Gleichzeitig weisen Sie Ihr Kreditinstitut an, die von Stripe auf Ihr Konto
+          gezogenen Lastschriften einzulösen. Hinweis: Sie können innerhalb von acht Wochen,
+          beginnend mit dem Belastungsdatum, die Erstattung des belasteten Betrages verlangen. Es
+          gelten dabei die mit Ihrem Kreditinstitut vereinbarten Bedingungen.
         </p>
       </div>
 
@@ -205,8 +189,8 @@ export default function SepaPage() {
 
       <main className="px-4 py-6 max-w-lg mx-auto">
         <p className="text-sm text-slate-600 dark:text-slate-400 mb-6">
-          Richten Sie Ihr SEPA-Lastschriftmandat ein, damit Zahlungen
-          automatisch von Ihrem Konto eingezogen werden können.
+          Richten Sie Ihr SEPA-Lastschriftmandat ein, damit Zahlungen automatisch von Ihrem Konto
+          eingezogen werden können.
         </p>
 
         <Elements

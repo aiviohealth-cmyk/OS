@@ -13,13 +13,7 @@ export interface ApiVisit {
   durationMin: number | null;
   actualCheckinAt: string | null;
   actualCheckoutAt: string | null;
-  status:
-    | "scheduled"
-    | "in_progress"
-    | "completed"
-    | "missed"
-    | "cancelled"
-    | "unassigned";
+  status: "scheduled" | "in_progress" | "completed" | "missed" | "cancelled" | "unassigned";
   notes: string | null;
   createdAt: string;
   updatedAt: string;
@@ -123,12 +117,11 @@ export const tourAPI = {
       gpsLat?: number;
       gpsLng?: number;
       deviceId?: string;
-    },
+    }
   ) => {
     const payload = {
       ...data,
-      clientTimestamp:
-        data?.clientTimestamp?.toISOString() ?? new Date().toISOString(),
+      clientTimestamp: data?.clientTimestamp?.toISOString() ?? new Date().toISOString(),
     };
     return apiClient.post<CheckEvent>(`/v1/visits/${visitId}/checkin`, payload);
   },
@@ -144,17 +137,13 @@ export const tourAPI = {
       gpsLat?: number;
       gpsLng?: number;
       deviceId?: string;
-    },
+    }
   ) => {
     const payload = {
       ...data,
-      clientTimestamp:
-        data?.clientTimestamp?.toISOString() ?? new Date().toISOString(),
+      clientTimestamp: data?.clientTimestamp?.toISOString() ?? new Date().toISOString(),
     };
-    return apiClient.post<CheckEvent>(
-      `/v1/visits/${visitId}/checkout`,
-      payload,
-    );
+    return apiClient.post<CheckEvent>(`/v1/visits/${visitId}/checkout`, payload);
   },
 
   /**

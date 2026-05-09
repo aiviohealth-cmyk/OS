@@ -13,20 +13,14 @@ const statusConfig = {
   error: { label: "Sync Error", variant: "error" as const },
 };
 
-export const StatusBadge: React.FC<StatusBadgeProps> = ({
-  status,
-  size = "md",
-}) => {
+export const StatusBadge: React.FC<StatusBadgeProps> = ({ status, size = "md" }) => {
   const config = statusConfig[status];
 
   const variantStyles = {
     default: "bg-slate-100 text-slate-900 dark:bg-slate-800 dark:text-slate-50",
-    success:
-      "bg-success-100 text-success-900 dark:bg-success-900/20 dark:text-success-300",
-    error:
-      "bg-error-100 text-error-900 dark:bg-error-900/20 dark:text-error-300",
-    warning:
-      "bg-accent-100 text-accent-900 dark:bg-accent-900/20 dark:text-accent-300",
+    success: "bg-success-100 text-success-900 dark:bg-success-900/20 dark:text-success-300",
+    error: "bg-error-100 text-error-900 dark:bg-error-900/20 dark:text-error-300",
+    warning: "bg-accent-100 text-accent-900 dark:bg-accent-900/20 dark:text-accent-300",
     info: "bg-primary-100 text-primary-900 dark:bg-primary-900/20 dark:text-primary-300",
   };
 
@@ -47,9 +41,7 @@ export const StatusBadge: React.FC<StatusBadgeProps> = ({
     <span
       className={`inline-flex items-center gap-1.5 ${variantStyles[config.variant]} ${sizeStyles[size]}`}
     >
-      <span
-        className={`inline-block w-1.5 h-1.5 rounded-full ${dotColor[config.variant]}`}
-      />
+      <span className={`inline-block w-1.5 h-1.5 rounded-full ${dotColor[config.variant]}`} />
       {config.label}
     </span>
   );

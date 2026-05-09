@@ -63,7 +63,7 @@ interface RuleDefinition {
   evaluate: (
     claim: RuleClaimContext,
     positions: RulePosition[],
-    context: Record<string, unknown>,
+    context: Record<string, unknown>
   ) => Promise<RuleError[]>;
 }
 
@@ -88,8 +88,7 @@ export class RuleEngine {
     // LK_DOUBLE_DAY: LK darf pro Tag max. 1x abgerechnet werden (außer LK07, LK10)
     this.nrwRules.set("LK_DOUBLE_DAY", {
       id: "LK_DOUBLE_DAY",
-      description:
-        "LK darf pro Tag max. 1x abgerechnet werden (außer LK07, LK10 Ausnahmen)",
+      description: "LK darf pro Tag max. 1x abgerechnet werden (außer LK07, LK10 Ausnahmen)",
       severity: "error",
       evaluate: async (_claim, positions) => {
         const whitelistLks = ["LK07", "LK10"];
@@ -100,9 +99,7 @@ export class RuleEngine {
           if (!lk || whitelistLks.includes(lk.lkNumber)) continue;
           if (!pos.serviceRecord) continue;
 
-          const date = new Date(pos.serviceRecord.performedAt)
-            .toISOString()
-            .split("T")[0];
+          const date = new Date(pos.serviceRecord.performedAt).toISOString().split("T")[0];
           const key = `${pos.serviceRecord.patientId}:${date}:${lk.id}`;
 
           const existing = countByKey.get(key) ?? [];
@@ -127,8 +124,7 @@ export class RuleEngine {
     // LK_INCOMPATIBLE_PAIR: Bestimmte LK-Kombinationen am selben Tag ausgeschlossen
     this.nrwRules.set("LK_INCOMPATIBLE_PAIR", {
       id: "LK_INCOMPATIBLE_PAIR",
-      description:
-        "Bestimmte LK-Kombinationen am selben Tag ausgeschlossen (z.B. LK01 + LK02)",
+      description: "Bestimmte LK-Kombinationen am selben Tag ausgeschlossen (z.B. LK01 + LK02)",
       severity: "error",
       evaluate: async (_claim, positions) => {
         const incompatiblePairs: [string, string][] = [
@@ -136,18 +132,13 @@ export class RuleEngine {
           ["LK03", "LK04"],
         ];
 
-        const byPatientDate = new Map<
-          string,
-          { lkNumber: string; posId: string }[]
-        >();
+        const byPatientDate = new Map<string, { lkNumber: string; posId: string }[]>();
 
         for (const pos of positions) {
           const lk = await this.getLK(pos.lkId);
           if (!lk || !pos.serviceRecord) continue;
 
-          const date = new Date(pos.serviceRecord.performedAt)
-            .toISOString()
-            .split("T")[0];
+          const date = new Date(pos.serviceRecord.performedAt).toISOString().split("T")[0];
           const key = `${pos.serviceRecord.patientId}:${date}`;
 
           const existing = byPatientDate.get(key) ?? [];
@@ -180,8 +171,7 @@ export class RuleEngine {
     // LK_QUALIFICATION_REQUIRED: Bestimmte LK erfordern Pflegefachkraft
     this.nrwRules.set("LK_QUALIFICATION_REQUIRED", {
       id: "LK_QUALIFICATION_REQUIRED",
-      description:
-        "Bestimmte LK erfordern Pflegefachkraft (3-jährige Ausbildung)",
+      description: "Bestimmte LK erfordern Pflegefachkraft (3-jährige Ausbildung)",
       severity: "error",
       evaluate: async (_claim, positions) => {
         const requiredLks = ["LK31", "LK32", "LK33", "LK34", "LK35", "LK36"];
@@ -209,8 +199,7 @@ export class RuleEngine {
     // LK_MONTHLY_LIMIT: LK überschreitet maximale monatliche Abrechenbarkeit
     this.nrwRules.set("LK_MONTHLY_LIMIT", {
       id: "LK_MONTHLY_LIMIT",
-      description:
-        "LK überschreitet maximale monatliche Abrechenbarkeit (z.B. LK21 max 4x/Monat)",
+      description: "LK überschreitet maximale monatliche Abrechenbarkeit (z.B. LK21 max 4x/Monat)",
       severity: "warning",
       evaluate: async (_claim, positions) => {
         const limits: Record<string, number> = {
@@ -245,8 +234,7 @@ export class RuleEngine {
     // VISIT_ALIGNMENT: Service Record muss einem dokumentierten Visit entsprechen (±30 min Toleranz)
     this.nrwRules.set("VISIT_ALIGNMENT", {
       id: "VISIT_ALIGNMENT",
-      description:
-        "Service Record muss einem dokumentierten Visit entsprechen (±30 min Toleranz)",
+      description: "Service Record muss einem dokumentierten Visit entsprechen (±30 min Toleranz)",
       severity: "error",
       evaluate: async (_claim, positions) => {
         const toleranceMs = 30 * 60 * 1000;
@@ -316,8 +304,7 @@ export class RuleEngine {
     // KOSTENTRAEGER_ACTIVE: Kostenträger-Vertrag muss zum Leistungszeitpunkt aktiv sein
     this.nrwRules.set("KOSTENTRAEGER_ACTIVE", {
       id: "KOSTENTRAEGER_ACTIVE",
-      description:
-        "Kostenträger-Vertrag muss zum Leistungszeitpunkt aktiv sein",
+      description: "Kostenträger-Vertrag muss zum Leistungszeitpunkt aktiv sein",
       severity: "error",
       evaluate: async (claim) => {
         const errors: RuleError[] = [];
@@ -334,12 +321,7 @@ export class RuleEngine {
         const kt = await db
           .select()
           .from(kostentraeger)
-          .where(
-            and(
-              eq(kostentraeger.id, kostentraegerId),
-              eq(kostentraeger.active, true),
-            ),
-          )
+          .where(and(eq(kostentraeger.id, kostentraegerId), eq(kostentraeger.active, true)))
           .then((r) => r[0]);
 
         if (!kt) {
@@ -368,11 +350,8 @@ export class RuleEngine {
             .where(
               and(
                 eq(leistungskomplexPreise.lkId, pos.lkId),
-                eq(
-                  leistungskomplexPreise.kostentraegerIk,
-                  claim.kostentraegerIk,
-                ),
-              ),
+                eq(leistungskomplexPreise.kostentraegerIk, claim.kostentraegerIk)
+              )
             )
             .limit(1);
 
@@ -394,17 +373,14 @@ export class RuleEngine {
     // HE_LK_DAILY_MAX: Maximale LK-Anzahl pro Tag in Hessen (max. 5 LK/Tag)
     this.heRules.set("HE_LK_DAILY_MAX", {
       id: "HE_LK_DAILY_MAX",
-      description:
-        "Maximale LK-Anzahl pro Tag in Hessen: max. 5 verschiedene LKs pro Patient/Tag",
+      description: "Maximale LK-Anzahl pro Tag in Hessen: max. 5 verschiedene LKs pro Patient/Tag",
       severity: "error",
       evaluate: async (claim, positions) => {
         const maxPerDay = 5;
         const byPatientDate: Map<string, string[]> = new Map();
 
         for (const pos of positions) {
-          const date = new Date(pos.serviceRecord.performedAt)
-            .toISOString()
-            .split("T")[0];
+          const date = new Date(pos.serviceRecord.performedAt).toISOString().split("T")[0];
           const key = `${pos.serviceRecord.patientId}:${date}`;
           if (!byPatientDate.has(key)) byPatientDate.set(key, []);
           byPatientDate.get(key)!.push(pos.id);
@@ -427,8 +403,7 @@ export class RuleEngine {
     // HE_LK_QUALIFICATION: Qualifikationsanforderungen HE-spezifisch (HE11–HE19 = Behandlungspflege)
     this.heRules.set("HE_LK_QUALIFICATION", {
       id: "HE_LK_QUALIFICATION",
-      description:
-        "HE Behandlungspflege-LKs (HE11–HE19) erfordern Pflegefachkraft oder Arzt",
+      description: "HE Behandlungspflege-LKs (HE11–HE19) erfordern Pflegefachkraft oder Arzt",
       severity: "error",
       evaluate: async (claim, positions) => {
         const treatmentLks = [
@@ -448,8 +423,7 @@ export class RuleEngine {
           const lk = await this.getLK(pos.lkId);
           if (!lk || !treatmentLks.includes(lk.lkNumber)) continue;
 
-          const staffQualifications =
-            pos.serviceRecord?.staff?.qualifications ?? [];
+          const staffQualifications = pos.serviceRecord?.staff?.qualifications ?? [];
           const qualified =
             staffQualifications.includes("Pflegefachkraft") ||
             staffQualifications.includes("Arzt") ||
@@ -469,8 +443,7 @@ export class RuleEngine {
     // HE_TOUR_ALIGNMENT: Tour-Zeiten müssen mit HE-Vertragszeiten übereinstimmen (±20 Min.)
     this.heRules.set("HE_TOUR_ALIGNMENT", {
       id: "HE_TOUR_ALIGNMENT",
-      description:
-        "HE: Service Record muss einem Visit entsprechen (±20 Min. — strenger als NRW)",
+      description: "HE: Service Record muss einem Visit entsprechen (±20 Min. — strenger als NRW)",
       severity: "error",
       evaluate: async (claim, positions) => {
         const toleranceMinutes = 20; // Hessen: stricter than NRW's 30 min
@@ -498,9 +471,7 @@ export class RuleEngine {
             }
 
             const recordTime = new Date(record.performedAt).getTime();
-            const visitTime = new Date(
-              visit.actualCheckinAt ?? visit.scheduledAt,
-            ).getTime();
+            const visitTime = new Date(visit.actualCheckinAt ?? visit.scheduledAt).getTime();
             const diffMinutes = Math.abs(recordTime - visitTime) / (1000 * 60);
 
             if (diffMinutes > toleranceMinutes) {
@@ -523,8 +494,7 @@ export class RuleEngine {
     // HE_KOSTENTRAEGER_RULES: HE-spezifische Kostenträger-Regeln (HE IK-Nummern 580xxxxxx)
     this.heRules.set("HE_KOSTENTRAEGER_RULES", {
       id: "HE_KOSTENTRAEGER_RULES",
-      description:
-        "HE: Kostenträger muss ein Hessen-IK haben (IK beginnt mit '580')",
+      description: "HE: Kostenträger muss ein Hessen-IK haben (IK beginnt mit '580')",
       severity: "error",
       evaluate: async (claim) => {
         const errors = [];
@@ -543,8 +513,7 @@ export class RuleEngine {
     // HE_DOCUMENTATION_REQUIRED: Pflicht-Dokumentation für HE-Abrechnung
     this.heRules.set("HE_DOCUMENTATION_REQUIRED", {
       id: "HE_DOCUMENTATION_REQUIRED",
-      description:
-        "HE: Jeder Service Record muss eine Dokumentationseintrag-Referenz haben",
+      description: "HE: Jeder Service Record muss eine Dokumentationseintrag-Referenz haben",
       severity: "error",
       // TODO(GRAAAAAA-785): ServiceRecord schema hat noch keine docEntryId/docEntryRef-Felder.
       // Regel reaktivieren, sobald Pflegedokumentation-Verlinkung im Schema ergänzt wurde.
@@ -556,8 +525,7 @@ export class RuleEngine {
     // HE_PFLEGEGRAD_BILLING: Pflegegrad-spezifische Abrechnungsregeln HE
     this.heRules.set("HE_PFLEGEGRAD_BILLING", {
       id: "HE_PFLEGEGRAD_BILLING",
-      description:
-        "HE: Pflegegrad muss für abgerechneten LK-Typ ausreichen (PG1 nur Grundpflege)",
+      description: "HE: Pflegegrad muss für abgerechneten LK-Typ ausreichen (PG1 nur Grundpflege)",
       severity: "error",
       evaluate: async (claim, positions) => {
         // Behandlungspflege (HE11–HE19) requires at least PG2
@@ -595,8 +563,7 @@ export class RuleEngine {
     // HE_MONTHLY_BUDGET: Monatliches Budget-Cap für HE (Betreuungsleistungen max. 4x/Monat)
     this.heRules.set("HE_MONTHLY_BUDGET", {
       id: "HE_MONTHLY_BUDGET",
-      description:
-        "HE: Betreuungsleistungen (HE23, HE24) max. 4x pro Monat abrechnungsfähig",
+      description: "HE: Betreuungsleistungen (HE23, HE24) max. 4x pro Monat abrechnungsfähig",
       severity: "warning",
       evaluate: async (claim, positions) => {
         const monthlyLimits: Record<string, number> = {
@@ -641,22 +608,15 @@ export class RuleEngine {
           ["HE06", "HE07"], // Nahrungsaufnahme + Mahlzeitzubereitung nicht kombinierbar
         ];
 
-        const byPatientDate: Map<
-          string,
-          { lkNumber: string; posId: string }[]
-        > = new Map();
+        const byPatientDate: Map<string, { lkNumber: string; posId: string }[]> = new Map();
 
         for (const pos of positions) {
           const lk = await this.getLK(pos.lkId);
           if (!lk) continue;
-          const date = new Date(pos.serviceRecord.performedAt)
-            .toISOString()
-            .split("T")[0];
+          const date = new Date(pos.serviceRecord.performedAt).toISOString().split("T")[0];
           const key = `${pos.serviceRecord.patientId}:${date}`;
           if (!byPatientDate.has(key)) byPatientDate.set(key, []);
-          byPatientDate
-            .get(key)!
-            .push({ lkNumber: lk.lkNumber, posId: pos.id });
+          byPatientDate.get(key)!.push({ lkNumber: lk.lkNumber, posId: pos.id });
         }
 
         const errors = [];
@@ -682,8 +642,7 @@ export class RuleEngine {
     // HE_MULTI_SERVICE: Mehrfachleistungen HE-Regelwerk — max. 2 Besuche/Tag/Patient
     this.heRules.set("HE_MULTI_SERVICE", {
       id: "HE_MULTI_SERVICE",
-      description:
-        "HE: Maximal 2 Pflegebesuche pro Patient und Tag ohne Sondergenehmigung",
+      description: "HE: Maximal 2 Pflegebesuche pro Patient und Tag ohne Sondergenehmigung",
       severity: "warning",
       evaluate: async (claim, positions) => {
         const maxVisitsPerDay = 2;
@@ -694,8 +653,7 @@ export class RuleEngine {
           if (!record.visitId) continue;
           const date = new Date(record.performedAt).toISOString().split("T")[0];
           const key = `${record.patientId}:${date}`;
-          if (!visitsByPatientDate.has(key))
-            visitsByPatientDate.set(key, new Set());
+          if (!visitsByPatientDate.has(key)) visitsByPatientDate.set(key, new Set());
           visitsByPatientDate.get(key)!.add(record.visitId);
         }
 
@@ -705,9 +663,7 @@ export class RuleEngine {
             const [, date] = key.split(":");
             const allPositions = positions
               .filter((p) => {
-                const d = new Date(p.serviceRecord.performedAt)
-                  .toISOString()
-                  .split("T")[0];
+                const d = new Date(p.serviceRecord.performedAt).toISOString().split("T")[0];
                 return d === date;
               })
               .map((p) => p.id);
@@ -727,7 +683,7 @@ export class RuleEngine {
   async executePlausibilityCheck(
     tenantId: string,
     claimId: string,
-    bundesland?: string,
+    bundesland?: string
   ): Promise<PlausibilityError[]> {
     const claimRow = await db
       .select({
@@ -740,12 +696,7 @@ export class RuleEngine {
       })
       .from(billingClaims)
       .leftJoin(patients, eq(billingClaims.patientId, patients.id))
-      .where(
-        and(
-          eq(billingClaims.id, claimId),
-          eq(billingClaims.tenantId, tenantId),
-        ),
-      )
+      .where(and(eq(billingClaims.id, claimId), eq(billingClaims.tenantId, tenantId)))
       .then((r) => r[0]);
 
     if (!claimRow) {
@@ -783,10 +734,7 @@ export class RuleEngine {
         },
       })
       .from(billingPositions)
-      .leftJoin(
-        serviceRecords,
-        eq(billingPositions.serviceRecordId, serviceRecords.id),
-      )
+      .leftJoin(serviceRecords, eq(billingPositions.serviceRecordId, serviceRecords.id))
       .leftJoin(staff, eq(serviceRecords.staffId, staff.id))
       .leftJoin(patients, eq(serviceRecords.patientId, patients.id))
       .where(eq(billingPositions.claimId, claimId));

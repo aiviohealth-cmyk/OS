@@ -23,8 +23,7 @@ export default function ScreenshotSettingsPage() {
 
   // Mutation to update settings
   const updateMutation = useMutation({
-    mutationFn: (screenshotOptIn: boolean) =>
-      updateUserSettings({ screenshotOptIn }),
+    mutationFn: (screenshotOptIn: boolean) => updateUserSettings({ screenshotOptIn }),
     onSuccess: () => {
       // Invalidate and refetch
       queryClient.invalidateQueries({ queryKey: ["userSettings"] });
@@ -55,9 +54,8 @@ export default function ScreenshotSettingsPage() {
           <div className="flex-1">
             <h3 className="text-lg font-medium">Allow Screenshot Sharing</h3>
             <p className="text-gray-500 mt-1">
-              Enable this to allow sharing screenshots with support when
-              reporting issues. Screenshots will only be shared with your
-              explicit consent.
+              Enable this to allow sharing screenshots with support when reporting issues.
+              Screenshots will only be shared with your explicit consent.
             </p>
           </div>
           <button

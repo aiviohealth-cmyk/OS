@@ -7,8 +7,7 @@ const VALID_BASE = {
     caregiverId: "a1b2c3d4-0000-0000-0000-000000000002",
     locale: "de-DE",
   },
-  transcript:
-    "Grundpflege LK 1 abgeschlossen. Blutdruck 120 zu 80. 35 Minuten.",
+  transcript: "Grundpflege LK 1 abgeschlossen. Blutdruck 120 zu 80. 35 Minuten.",
 };
 
 describe("VoiceIngestRequestSchema", () => {
@@ -78,9 +77,7 @@ describe("VoiceIngestRequestSchema", () => {
   it("rejects segment with negative start", () => {
     const result = VoiceIngestRequestSchema.safeParse({
       ...VALID_BASE,
-      speakerSegments: [
-        { speaker: "SPEAKER_0", start: -1.0, end: 3.0, text: "Test" },
-      ],
+      speakerSegments: [{ speaker: "SPEAKER_0", start: -1.0, end: 3.0, text: "Test" }],
     });
     expect(result.success).toBe(false);
   });

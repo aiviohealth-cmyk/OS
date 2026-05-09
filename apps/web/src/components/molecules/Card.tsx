@@ -6,10 +6,7 @@ interface CardProps extends React.HTMLAttributes<HTMLDivElement> {
 }
 
 export const Card = React.forwardRef<HTMLDivElement, CardProps>(
-  (
-    { hoverable = false, interactive = false, className, children, ...props },
-    ref,
-  ) => {
+  ({ hoverable = false, interactive = false, className, children, ...props }, ref) => {
     return (
       <div
         ref={ref}
@@ -26,18 +23,14 @@ export const Card = React.forwardRef<HTMLDivElement, CardProps>(
         {children}
       </div>
     );
-  },
+  }
 );
 
 Card.displayName = "Card";
 
 interface CardHeaderProps extends React.HTMLAttributes<HTMLDivElement> {}
 
-export const CardHeader: React.FC<CardHeaderProps> = ({
-  className,
-  children,
-  ...props
-}) => {
+export const CardHeader: React.FC<CardHeaderProps> = ({ className, children, ...props }) => {
   return (
     <div
       className={`px-4 py-3 border-b border-slate-200 dark:border-slate-800 ${className}`}
@@ -52,11 +45,7 @@ CardHeader.displayName = "CardHeader";
 
 interface CardContentProps extends React.HTMLAttributes<HTMLDivElement> {}
 
-export const CardContent: React.FC<CardContentProps> = ({
-  className,
-  children,
-  ...props
-}) => {
+export const CardContent: React.FC<CardContentProps> = ({ className, children, ...props }) => {
   return (
     <div className={`px-4 py-4 ${className}`} {...props}>
       {children}
@@ -68,11 +57,7 @@ CardContent.displayName = "CardContent";
 
 interface CardFooterProps extends React.HTMLAttributes<HTMLDivElement> {}
 
-export const CardFooter: React.FC<CardFooterProps> = ({
-  className,
-  children,
-  ...props
-}) => {
+export const CardFooter: React.FC<CardFooterProps> = ({ className, children, ...props }) => {
   return (
     <div
       className={`px-4 py-3 border-t border-slate-200 dark:border-slate-800 ${className}`}

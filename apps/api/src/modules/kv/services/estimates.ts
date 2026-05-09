@@ -37,9 +37,7 @@ export class EstimatesService {
     return db
       .select()
       .from(estimates)
-      .where(
-        and(eq(estimates.tenantId, this.tenantId), isNull(estimates.deletedAt)),
-      )
+      .where(and(eq(estimates.tenantId, this.tenantId), isNull(estimates.deletedAt)))
       .orderBy(desc(estimates.createdAt))
       .limit(filters.limit ?? 50)
       .offset(filters.offset ?? 0);
@@ -53,8 +51,8 @@ export class EstimatesService {
         and(
           eq(estimates.id, id),
           eq(estimates.tenantId, this.tenantId),
-          isNull(estimates.deletedAt),
-        ),
+          isNull(estimates.deletedAt)
+        )
       );
 
     if (!estimate) return null;
@@ -68,14 +66,11 @@ export class EstimatesService {
     return { ...estimate, items };
   }
 
-  async create(
-    input: CreateInput,
-    createdByUserId?: string,
-  ): Promise<EstimateWithItems> {
+  async create(input: CreateInput, createdByUserId?: string): Promise<EstimateWithItems> {
     const estimateNumber = await this.nextEstimateNumber();
     const totalCents = input.items.reduce(
       (sum, item) => sum + item.priceCents * item.unitsPerPeriod,
-      0,
+      0
     );
 
     const [estimate] = await db
@@ -102,7 +97,7 @@ export class EstimatesService {
           tenantId: this.tenantId,
           estimateId: estimate.id,
           position: item.position ?? i,
-        })),
+        }))
       )
       .returning();
 
@@ -111,7 +106,7 @@ export class EstimatesService {
 
   async update(
     id: string,
-    data: Partial<Pick<NewEstimate, "validFrom" | "validTo" | "notes">>,
+    data: Partial<Pick<NewEstimate, "validFrom" | "validTo" | "notes">>
   ): Promise<Estimate | null> {
     const [updated] = await db
       .update(estimates)
@@ -120,8 +115,8 @@ export class EstimatesService {
         and(
           eq(estimates.id, id),
           eq(estimates.tenantId, this.tenantId),
-          isNull(estimates.deletedAt),
-        ),
+          isNull(estimates.deletedAt)
+        )
       )
       .returning();
     return updated ?? null;
@@ -129,7 +124,7 @@ export class EstimatesService {
 
   async transition(
     id: string,
-    status: "sent" | "accepted" | "rejected" | "expired",
+    status: "sent" | "accepted" | "rejected" | "expired"
   ): Promise<Estimate | null> {
     const [updated] = await db
       .update(estimates)
@@ -138,8 +133,8 @@ export class EstimatesService {
         and(
           eq(estimates.id, id),
           eq(estimates.tenantId, this.tenantId),
-          isNull(estimates.deletedAt),
-        ),
+          isNull(estimates.deletedAt)
+        )
       )
       .returning();
     return updated ?? null;
@@ -155,10 +150,7 @@ export class EstimatesService {
   private async nextEstimateNumber(): Promise<string> {
     // TODO: implement tenant-scoped sequence (e.g. KV-2026-0001)
     const year = new Date().getFullYear();
-    const count = await db.$count(
-      estimates,
-      eq(estimates.tenantId, this.tenantId),
-    );
+    const count = await db.$count(estimates, eq(estimates.tenantId, this.tenantId));
     return `KV-${year}-${String(count + 1).padStart(4, "0")}`;
   }
 }
