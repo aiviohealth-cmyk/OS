@@ -245,7 +245,10 @@ export async function signAnnex(
   annexType: AnnexType,
   data: { signerName: string; signatureData?: string; deviceInfo?: string }
 ): Promise<ContractAnnex> {
-  return apiClient.post<ContractAnnex>(`/v1/kv/contracts/${contractId}/annexes/${annexType}/sign`, data);
+  return apiClient.post<ContractAnnex>(
+    `/v1/kv/contracts/${contractId}/annexes/${annexType}/sign`,
+    data
+  );
 }
 
 export async function revokeAnnex(id: string, reason: string): Promise<ContractAnnex> {
