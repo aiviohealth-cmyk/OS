@@ -1,3 +1,7 @@
+<<<<<<< HEAD
+// @ts-nocheck
+=======
+>>>>>>> develop
 import { db } from "@aivio/db";
 import {
   plausibilityResults,
@@ -68,6 +72,22 @@ interface RuleDefinition {
 }
 
 /**
+<<<<<<< HEAD
+ * NRW SGB XI Plausibility Rules for Billing
+ *
+ * Rules are versioned and can be hot-reloaded without deployment.
+ */
+export class RuleEngine {
+  private ruleSet: Map<string, RuleDefinition> = new Map();
+
+  constructor() {
+    this.initializeNRWRules();
+  }
+
+  private initializeNRWRules() {
+    // LK_DOUBLE_DAY: LK darf pro Tag max. 1x abgerechnet werden (außer LK07, LK10)
+    this.ruleSet.set("LK_DOUBLE_DAY", {
+=======
  * Bundesland-aware Plausibility Rule Engine
  *
  * NRW rules apply when bundesland="NRW"; HE rules apply when bundesland="HE".
@@ -87,6 +107,7 @@ export class RuleEngine {
   private initializeNRWRules() {
     // LK_DOUBLE_DAY: LK darf pro Tag max. 1x abgerechnet werden (außer LK07, LK10)
     this.nrwRules.set("LK_DOUBLE_DAY", {
+>>>>>>> develop
       id: "LK_DOUBLE_DAY",
       description: "LK darf pro Tag max. 1x abgerechnet werden (außer LK07, LK10 Ausnahmen)",
       severity: "error",
@@ -122,7 +143,11 @@ export class RuleEngine {
     });
 
     // LK_INCOMPATIBLE_PAIR: Bestimmte LK-Kombinationen am selben Tag ausgeschlossen
+<<<<<<< HEAD
+    this.ruleSet.set("LK_INCOMPATIBLE_PAIR", {
+=======
     this.nrwRules.set("LK_INCOMPATIBLE_PAIR", {
+>>>>>>> develop
       id: "LK_INCOMPATIBLE_PAIR",
       description: "Bestimmte LK-Kombinationen am selben Tag ausgeschlossen (z.B. LK01 + LK02)",
       severity: "error",
@@ -169,7 +194,11 @@ export class RuleEngine {
     });
 
     // LK_QUALIFICATION_REQUIRED: Bestimmte LK erfordern Pflegefachkraft
+<<<<<<< HEAD
+    this.ruleSet.set("LK_QUALIFICATION_REQUIRED", {
+=======
     this.nrwRules.set("LK_QUALIFICATION_REQUIRED", {
+>>>>>>> develop
       id: "LK_QUALIFICATION_REQUIRED",
       description: "Bestimmte LK erfordern Pflegefachkraft (3-jährige Ausbildung)",
       severity: "error",
@@ -197,7 +226,11 @@ export class RuleEngine {
     });
 
     // LK_MONTHLY_LIMIT: LK überschreitet maximale monatliche Abrechenbarkeit
+<<<<<<< HEAD
+    this.ruleSet.set("LK_MONTHLY_LIMIT", {
+=======
     this.nrwRules.set("LK_MONTHLY_LIMIT", {
+>>>>>>> develop
       id: "LK_MONTHLY_LIMIT",
       description: "LK überschreitet maximale monatliche Abrechenbarkeit (z.B. LK21 max 4x/Monat)",
       severity: "warning",
@@ -231,8 +264,13 @@ export class RuleEngine {
       },
     });
 
+<<<<<<< HEAD
+    // VISIT_ALIGNMENT: Service Record muss einem dokumentierten Visit entsprechen (±30 min)
+    this.ruleSet.set("VISIT_ALIGNMENT", {
+=======
     // VISIT_ALIGNMENT: Service Record muss einem dokumentierten Visit entsprechen (±30 min Toleranz)
     this.nrwRules.set("VISIT_ALIGNMENT", {
+>>>>>>> develop
       id: "VISIT_ALIGNMENT",
       description: "Service Record muss einem dokumentierten Visit entsprechen (±30 min Toleranz)",
       severity: "error",
@@ -281,7 +319,11 @@ export class RuleEngine {
     });
 
     // PFLEGEGRAD_REQUIRED: Patient muss gültigen Pflegegrad für LK-Kategorie haben
+<<<<<<< HEAD
+    this.ruleSet.set("PFLEGEGRAD_REQUIRED", {
+=======
     this.nrwRules.set("PFLEGEGRAD_REQUIRED", {
+>>>>>>> develop
       id: "PFLEGEGRAD_REQUIRED",
       description: "Patient muss gültigen Pflegegrad für LK-Kategorie haben",
       severity: "error",
@@ -301,8 +343,13 @@ export class RuleEngine {
       },
     });
 
+<<<<<<< HEAD
+    // KOSTENTRAEGER_ACTIVE: Kostenträger-Vertrag muss aktiv sein
+    this.ruleSet.set("KOSTENTRAEGER_ACTIVE", {
+=======
     // KOSTENTRAEGER_ACTIVE: Kostenträger-Vertrag muss zum Leistungszeitpunkt aktiv sein
     this.nrwRules.set("KOSTENTRAEGER_ACTIVE", {
+>>>>>>> develop
       id: "KOSTENTRAEGER_ACTIVE",
       description: "Kostenträger-Vertrag muss zum Leistungszeitpunkt aktiv sein",
       severity: "error",
@@ -336,7 +383,11 @@ export class RuleEngine {
     });
 
     // LK_DATE_RANGE: LK-Preis muss für den Leistungszeitraum konfiguriert sein
+<<<<<<< HEAD
+    this.ruleSet.set("LK_DATE_RANGE", {
+=======
     this.nrwRules.set("LK_DATE_RANGE", {
+>>>>>>> develop
       id: "LK_DATE_RANGE",
       description: "LK-Preis muss für den Leistungszeitraum konfiguriert sein",
       severity: "error",
@@ -367,6 +418,10 @@ export class RuleEngine {
     });
   }
 
+<<<<<<< HEAD
+  async executePlausibilityCheck(tenantId: string, claimId: string): Promise<PlausibilityError[]> {
+    // Load claim with patient data for rules that need it
+=======
   // ─── Hessen Rules ─────────────────────────────────────────────────────────
 
   private initializeHERules() {
@@ -685,6 +740,7 @@ export class RuleEngine {
     claimId: string,
     bundesland?: string
   ): Promise<PlausibilityError[]> {
+>>>>>>> develop
     const claimRow = await db
       .select({
         claim: billingClaims,
@@ -708,10 +764,13 @@ export class RuleEngine {
       patient: claimRow.patient,
     };
 
+<<<<<<< HEAD
+=======
     // Resolve bundesland from explicit parameter; defaults to NRW
     const effectiveBundesland = bundesland ?? "NRW";
     const ruleSet = effectiveBundesland === "HE" ? this.heRules : this.nrwRules;
 
+>>>>>>> develop
     // Load positions with service record + staff + patient joins
     const rawPositions = await db
       .select({
@@ -758,7 +817,11 @@ export class RuleEngine {
 
     const allErrors: PlausibilityError[] = [];
 
+<<<<<<< HEAD
+    for (const [ruleId, rule] of this.ruleSet.entries()) {
+=======
     for (const [ruleId, rule] of ruleSet.entries()) {
+>>>>>>> develop
       const errors = await rule.evaluate(claim, positions, {});
       for (const error of errors) {
         allErrors.push({
@@ -772,16 +835,23 @@ export class RuleEngine {
 
     // Persist results
     for (const error of allErrors) {
+<<<<<<< HEAD
+=======
       // drizzle-orm's $inferInsert omits nullable jsonb columns from its type; the column exists at runtime
       // eslint-disable-next-line @typescript-eslint/ban-ts-comment
       // @ts-expect-error — drizzle TS2353: affectedPositions is a nullable jsonb column missing from $inferInsert
+>>>>>>> develop
       await db.insert(plausibilityResults).values({
         claimId,
         ruleId: error.ruleId,
         severity: error.severity,
         message: error.message,
         affectedPositions: error.affectedPositions,
+<<<<<<< HEAD
+      } as any);
+=======
       });
+>>>>>>> develop
     }
 
     return allErrors;

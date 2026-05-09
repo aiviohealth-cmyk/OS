@@ -3,6 +3,10 @@
 
 import Anthropic from "@anthropic-ai/sdk";
 import type { StructuredDocument } from "../schemas/index.js";
+<<<<<<< HEAD
+import { anthropicCircuitBreaker } from "./circuit-breaker.js";
+=======
+>>>>>>> develop
 
 // Zusatzleistungs-Signale keyword catalog (Konzept Section 2.4)
 const ZUSATZLEISTUNG_KEYWORDS: Record<string, string> = {
@@ -134,6 +138,46 @@ export class NlpProcessor {
   }
 
   async extractStructuredDoc(transcript: string): Promise<StructuredDocument> {
+<<<<<<< HEAD
+    // Cache system prompt + all few-shot pairs; only the dynamic transcript turn is billed at full price.
+    const lastIdx = FEW_SHOT_EXAMPLES.length - 1;
+    const fewShotMessages = FEW_SHOT_EXAMPLES.flatMap((ex, i) => [
+      { role: "user" as const, content: `Transkript: ${ex.input}` },
+      i < lastIdx
+        ? { role: "assistant" as const, content: ex.output }
+        : {
+            role: "assistant" as const,
+            content: [
+              {
+                type: "text" as const,
+                text: ex.output,
+                cache_control: { type: "ephemeral" as const },
+              },
+            ],
+          },
+    ]);
+
+    const response = await anthropicCircuitBreaker.execute(() =>
+      this.client.messages.create(
+        {
+          model: "claude-sonnet-4-6",
+          max_tokens: 1024,
+          system: [
+            {
+              type: "text",
+              text: SYSTEM_PROMPT,
+              cache_control: { type: "ephemeral" },
+            },
+          ],
+          messages: [
+            ...fewShotMessages,
+            { role: "user" as const, content: `Transkript: ${transcript}` },
+          ],
+        },
+        { timeout: 25_000 }
+      )
+    );
+=======
     const userContent = [
       ...FEW_SHOT_EXAMPLES.flatMap((ex) => [
         { role: "user" as const, content: `Transkript: ${ex.input}` },
@@ -151,6 +195,7 @@ export class NlpProcessor {
       system: SYSTEM_PROMPT,
       messages: userContent,
     });
+>>>>>>> develop
 
     const textBlock = response.content.find((b) => b.type === "text");
     if (!textBlock || textBlock.type !== "text") {
@@ -201,12 +246,15 @@ export class NlpProcessor {
     return this._applyKeywordSafetyNet(transcript, claudeResult);
   }
 
+<<<<<<< HEAD
+=======
   /**
    * Deterministic keyword scan applied on top of Claude extraction.
    * Adds fall detection and Zusatzleistungs-Signale that Claude may have missed
    * due to creative phrasing. Claude results always take precedence; this only
    * adds missing signals, never removes existing ones.
    */
+>>>>>>> develop
   private _applyKeywordSafetyNet(
     transcript: string,
     result: StructuredDocument

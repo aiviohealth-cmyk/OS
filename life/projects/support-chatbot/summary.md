@@ -1,0 +1,1 @@
+# Project: Support-Chatbot\n\nAI-native Support-Chatbot für Aivio-Plattform.\n\n- Board-Freigabe erteilt: [GRAAAAAA-941](/GRAAAAAA/issues/GRAAAAAA-941)\n- Sicherheitsanalyse: [GRAAAAAA-939](/GRAAAAAA/issues/GRAAAAAA-939)\n- HubSpot-Setup: [GRAAAAAA-932](/GRAAAAAA/issues/GRAAAAAA-932)

@@ -4,6 +4,13 @@ import type {
   PlanningVisit,
   QualificationStatus,
   AssignVisitResponse,
+<<<<<<< HEAD
+  PlanningTour,
+  CreateTourPayload,
+  PlanSnapshot,
+  TourRecommendation,
+=======
+>>>>>>> develop
 } from "@/lib/api/planning";
 
 const baseUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001";
@@ -106,6 +113,43 @@ function computeQualStatus(visitId: string, tourNurseId: string): QualificationS
 
   if (missing.length === 0) return { status: "ok", reasons: [] };
   if (missing.includes("Wundexpertin")) {
+<<<<<<< HEAD
+    return { status: "blocked", reasons: [`Qualifikation abgelaufen: ${missing.join(", ")}`] };
+  }
+  return { status: "warning", reasons: [`Fehlende Qualifikation: ${missing.join(", ")}`] };
+}
+
+const SNAPSHOTS_FIXTURE: PlanSnapshot[] = [
+  {
+    id: "snap-v1",
+    versionNumber: 1,
+    label: "Freigegeben v1",
+    status: "published",
+    autoAssigned: false,
+    createdAt: "2026-04-28T08:00:00.000Z",
+    publishedAt: "2026-04-28T09:30:00.000Z",
+  },
+  {
+    id: "snap-v2",
+    versionNumber: 2,
+    label: "Freigegeben v2",
+    status: "published",
+    autoAssigned: true,
+    createdAt: "2026-04-30T14:00:00.000Z",
+    publishedAt: "2026-04-30T15:00:00.000Z",
+  },
+  {
+    id: "snap-v3",
+    versionNumber: 3,
+    label: "Entwurf v3",
+    status: "draft",
+    autoAssigned: false,
+    createdAt: new Date().toISOString(),
+    publishedAt: null,
+  },
+];
+
+=======
     return {
       status: "blocked",
       reasons: [`Qualifikation abgelaufen: ${missing.join(", ")}`],
@@ -117,6 +161,7 @@ function computeQualStatus(visitId: string, tourNurseId: string): QualificationS
   };
 }
 
+>>>>>>> develop
 // Mutable state for demo
 let unplannedVisits = [...UNPLANNED_FIXTURE];
 
@@ -150,6 +195,10 @@ export const planningHandlers = [
         scheduledAt: original?.scheduledAt ?? "09:00",
         durationMin: original?.durationMin ?? 60,
         services: original?.services ?? [],
+<<<<<<< HEAD
+        requiredQualifications: original?.requiredQualifications ?? [],
+=======
+>>>>>>> develop
         position: 0,
         travelTimeMin: 0,
         qualificationStatus: { status: "ok", reasons: [] },
@@ -174,6 +223,10 @@ export const planningHandlers = [
       scheduledAt: original?.scheduledAt ?? "09:00",
       durationMin: original?.durationMin ?? 60,
       services: original?.services ?? [],
+<<<<<<< HEAD
+      requiredQualifications: original?.requiredQualifications ?? [],
+=======
+>>>>>>> develop
       position: 99,
       travelTimeMin: Math.floor(Math.random() * 15) + 5,
       qualificationStatus: qualStatus,
@@ -189,4 +242,68 @@ export const planningHandlers = [
     await delay(150);
     return HttpResponse.json({ ok: true });
   }),
+<<<<<<< HEAD
+
+  http.get(`${baseUrl}/v1/planning/snapshots`, async () => {
+    await delay(150);
+    return HttpResponse.json(SNAPSHOTS_FIXTURE);
+  }),
+
+  http.get(`${baseUrl}/v1/planning/snapshots/:snapId`, async ({ params }) => {
+    const { snapId } = params as { snapId: string };
+    const snap = SNAPSHOTS_FIXTURE.find((s) => s.id === snapId);
+    if (!snap) return HttpResponse.json({ error: "Not found" }, { status: 404 });
+    await delay(200);
+    return HttpResponse.json({ ...snap, tours: [] });
+  }),
+
+  http.post(`${baseUrl}/v1/tours`, async ({ request }) => {
+    const body = (await request.json()) as CreateTourPayload;
+    await delay(300);
+    const newTour: PlanningTour = {
+      id: `tour-${Date.now()}`,
+      nurseId: `nurse-${Date.now()}`,
+      nurseName: body.nurseName,
+      date: body.date,
+      startTime: body.startTime,
+      status: "draft",
+      visits: [],
+      metrics: {
+        totalDurationMin: 0,
+        contactTimeMin: 0,
+        travelTimeMin: 0,
+        wirtschaftlichkeitPercent: 0,
+      },
+    };
+    return HttpResponse.json(newTour, { status: 201 });
+  }),
+  http.get(`${baseUrl}/v1/visits/:visitId/tour-recommendations`, async ({ params }) => {
+    const { visitId } = params as { visitId: string };
+    void visitId; // visitId could seed tour-specific logic in future
+    await delay(150);
+    const recs: TourRecommendation[] = [
+      {
+        tourId: "tour-1",
+        recommended: true,
+        score: 92,
+        reasons: [
+          { icon: "✓", text: "Bevorzugte Tour des Klienten" },
+          { icon: "✓", text: "Alle Qualifikationen vorhanden" },
+          { icon: "↑", text: "+4,50€ Netto-Umsatz vs. Ø" },
+        ],
+      },
+      {
+        tourId: "tour-2",
+        recommended: false,
+        score: 64,
+        reasons: [
+          { icon: "✓", text: "Qualifikationen ausreichend" },
+          { icon: "✗", text: "Nicht bevorzugte Tour des Klienten" },
+        ],
+      },
+    ];
+    return HttpResponse.json(recs);
+  }),
+=======
+>>>>>>> develop
 ];

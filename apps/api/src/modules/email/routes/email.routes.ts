@@ -1,7 +1,10 @@
 import type { FastifyInstance, FastifyRequest, FastifyReply } from "fastify";
 import { z } from "zod";
 import { EmailSequenceService } from "../services/email-sequence.service.js";
+<<<<<<< HEAD
+=======
 import type { EmailDispatchService } from "../services/email-dispatch.service.js";
+>>>>>>> develop
 import { EventsService } from "../../events/service.js";
 import { EventTypes } from "../../events/types.js";
 
@@ -27,10 +30,14 @@ const TrackClickQuerySchema = z.object({
   url: z.string().url(),
 });
 
+<<<<<<< HEAD
+export async function registerEmailRoutes(fastify: FastifyInstance) {
+=======
 export async function registerEmailRoutes(
   fastify: FastifyInstance,
   dispatchService: EmailDispatchService
 ) {
+>>>>>>> develop
   // -----------------------------------------------------------------------
   // Open tracking pixel — fires voice_activation_email_opened event
   // GET /api/email/track/open?token={{TOKEN}}
@@ -106,11 +113,19 @@ export async function registerEmailRoutes(
 
     const { token, url: destinationUrl } = parsed.data;
 
+<<<<<<< HEAD
+    // Whitelist: only allow redirects to aivio.de domains
+    let safeUrl: URL;
+    try {
+      safeUrl = new URL(destinationUrl);
+      if (!safeUrl.hostname.endsWith("aivio.de") && safeUrl.hostname !== "aivio.de") {
+=======
     // Whitelist: only allow redirects to aivio.health domains
     let safeUrl: URL;
     try {
       safeUrl = new URL(destinationUrl);
       if (!safeUrl.hostname.endsWith("aivio.health") && safeUrl.hostname !== "aivio.health") {
+>>>>>>> develop
         reply.status(400).send({ error: "Redirect target not allowed" });
         return;
       }
@@ -194,7 +209,11 @@ export async function registerEmailRoutes(
       await sequenceService.unsubscribe(payload.userId, payload.sequenceId);
 
       // Redirect to the app's unsubscribe confirmation page
+<<<<<<< HEAD
+      const appUrl = process.env["APP_URL"] ?? "https://app.aivio.de";
+=======
       const appUrl = process.env["APP_URL"] ?? "https://app.aivio.health";
+>>>>>>> develop
       reply.redirect(`${appUrl}/email/unsubscribed?confirmed=1`, 302);
     }
   );
@@ -223,6 +242,8 @@ export async function registerEmailRoutes(
       reply.status(201).send({ enrolled: true });
     }
   );
+<<<<<<< HEAD
+=======
 
   // -----------------------------------------------------------------------
   // Internal: force-send a specific sequence day for staging verification
@@ -265,4 +286,5 @@ export async function registerEmailRoutes(
       reply.status(200).send({ sent: true, day: parsed.data.day });
     }
   );
+>>>>>>> develop
 }

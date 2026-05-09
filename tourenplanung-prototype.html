@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AIvio — Tourenplanung (Tour Planning) Module</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+            background-color: #f5f5f5;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        h1 {
+            color: #1a5f7a;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+
+        .section {
+            background: white;
+            border-radius: 8px;
+            padding: 25px;
+            margin-bottom: 35px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        h2 {
+            color: #1a5f7a;
+            font-size: 20px;
+            margin: 25px 0 15px 0;
+            border-bottom: 2px solid #1a5f7a;
+            padding-bottom: 10px;
+        }
+
+        h3 {
+            color: #1a5f7a;
+            font-size: 15px;
+            margin: 20px 0 10px 0;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+            margin: 20px 0;
+        }
+
+        @media (max-width: 1200px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .board {
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            background: white;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .board-header {
+            background: #1a5f7a;
+            color: white;
+            padding: 15px;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .board-content {
+            padding: 15px;
+            background: #f9fafb;
+            max-height: 700px;
+            overflow-y: auto;
+        }
+
+        .column {
+            margin-bottom: 20px;
+        }
+
+        .column-title {
+            font-weight: 600;
+            color: #1a5f7a;
+            margin-bottom: 12px;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .card {
+            background: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 10px;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+            cursor: grab;
+            transition: box-shadow 0.2s;
+        }
+
+        .card:hover {
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+
+        .card.dragging {
+            opacity: 0.7;
+            cursor: grabbing;
+        }
+
+        .card-title {
+            font-weight: 600;
+            color: #1a5f7a;
+            font-size: 13px;
+            margin-bottom: 6px;
+        }
+
+        .card-meta {
+            font-size: 11px;
+            color: #6b7280;
+            margin-bottom: 8px;
+            line-height: 1.4;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-size: 10px;
+            font-weight: 600;
+            margin-right: 4px;
+            margin-bottom: 4px;
+        }
+
+        .badge-time {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .badge-warning {
+            background: #fed7aa;
+            color: #92400e;
+        }
+
+        .badge-success {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .tour-row {
+            background: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 10px;
+        }
+
+        .tour-header {
+            font-weight: 600;
+            color: #1a5f7a;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .tour-meta {
+            font-size: 11px;
+            color: #6b7280;
+            margin-bottom: 8px;
+            line-height: 1.4;
+        }
+
+        .visit-item {
+            background: #f9fafb;
+            padding: 8px;
+            border-radius: 4px;
+            margin-bottom: 6px;
+            font-size: 12px;
+        }
+
+        .visit-title {
+            color: #1a5f7a;
+            font-weight: 500;
+        }
+
+        .visit-time {
+            color: #6b7280;
+            font-size: 11px;
+        }
+
+        .metrics {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin: 20px 0;
+        }
+
+        @media (max-width: 900px) {
+            .metrics {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .metric-box {
+            background: #f9fafb;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 12px;
+            text-align: center;
+        }
+
+        .metric-value {
+            font-size: 20px;
+            font-weight: 700;
+            color: #10b981;
+            margin-bottom: 4px;
+        }
+
+        .metric-label {
+            font-size: 12px;
+            color: #6b7280;
+        }
+
+        .warning-box {
+            background: #fef3c7;
+            border: 1px solid #fbbf24;
+            border-left: 4px solid #f59e0b;
+            border-radius: 8px;
+            padding: 12px;
+            margin: 15px 0;
+            font-size: 12px;
+            color: #92400e;
+        }
+
+        .success-box {
+            background: #f0fdf4;
+            border: 1px solid #d1fae5;
+            border-left: 4px solid #10b981;
+            border-radius: 8px;
+            padding: 12px;
+            margin: 15px 0;
+            font-size: 12px;
+            color: #166534;
+        }
+
+        .button {
+            display: inline-block;
+            padding: 8px 12px;
+            border-radius: 6px;
+            border: none;
+            font-size: 12px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .button-primary {
+            background: #10b981;
+            color: white;
+        }
+
+        .button-primary:hover {
+            background: #059669;
+        }
+
+        .button-secondary {
+            background: #f3f4f6;
+            color: #1a5f7a;
+            border: 1px solid #d1d5db;
+        }
+
+        .button-secondary:hover {
+            background: #e5e7eb;
+        }
+
+        .workflow-step {
+            margin-bottom: 12px;
+            padding-left: 20px;
+            position: relative;
+            font-size: 12px;
+            line-height: 1.5;
+        }
+
+        .workflow-step:before {
+            content: '→';
+            position: absolute;
+            left: 0;
+            color: #10b981;
+            font-weight: 600;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+            font-size: 12px;
+        }
+
+        table th {
+            background: #f3f4f6;
+            padding: 10px;
+            text-align: left;
+            font-weight: 600;
+            border-bottom: 2px solid #d1d5db;
+            color: #1a5f7a;
+        }
+
+        table td {
+            padding: 10px;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        ul {
+            margin-left: 20px;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        li {
+            margin-bottom: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>AIvio — Tourenplanung (Tour Planning) Module</h1>
+        <p style="color: #666; margin-bottom: 30px;">The tour planning module uses a kanban-style "Stecktafel" (pinboard) metaphor to organize unplanned visits into optimized tours with automatic qualification checking, travel time calculation, and cost efficiency metrics.</p>
+
+        <!-- CORE CONCEPTS -->
+        <div class="section">
+            <h2>Core Concepts</h2>
+            <ul>
+                <li><strong>Unplanned Visits:</strong> Visits from Leistungsplanung that haven't been assigned to a tour yet</li>
+                <li><strong>Tours:</strong> Daily routes with a assigned Mitarbeiter (employee), start location, and list of visits in sequence</li>
+                <li><strong>Drag-and-Drop Pinboard:</strong> Left side = unplanned visits, right side = active tours. Drag visit into tour, order is set by position in list.</li>
+                <li><strong>Auto-Calculation:</strong> Travel time between visits (via routing API), total tour duration, cost (employee hourly rate + KM costs)</li>
+                <li><strong>Qualification Check:</strong> When visit added to tour, system checks if employee has required qualifications. Shows warning if mismatch.</li>
+                <li><strong>Cost Efficiency Score:</strong> Real-time KPI: billable hours vs. travel/admin time. Shows utilization %.</li>
+            </ul>
+        </div>
+
+        <!-- PINBOARD VIEW -->
+        <div class="section">
+            <h2>Desktop: Kanban Pinboard View</h2>
+            <p style="margin-bottom: 15px; color: #666;">Two-column layout: Unplanned Visits (left) | Tours (right). Drag visits from left to right, into tours, and reorder by dragging within tour.</p>
+
+            <div class="board">
+                <div class="board-header">Tourenplanung für Montag, 30.04.2026 — 8 Einsätze offen</div>
+                <div class="board-content">
+                    <div style="display: grid; grid-template-columns: 1fr 1.5fr; gap: 15px;">
+                        <!-- LEFT: UNPLANNED -->
+                        <div>
+                            <div class="column-title">📋 Nicht verplant (8)</div>
+
+                            <div class="card">
+                                <div class="card-title">Maria Schmidt</div>
+                                <div class="card-meta">
+                                    09:00, 60 min | Körperpflege<br>
+                                    Musterstr. 42, München
+                                </div>
+                                <span class="badge badge-success">✓ Alle Qualifikationen ok</span>
+                            </div>
+
+                            <div class="card">
+                                <div class="card-title">Hans Müller</div>
+                                <div class="card-meta">
+                                    10:00, 45 min | Hausw. Vers.<br>
+                                    Leopoldstr. 55, München
+                                </div>
+                                <span class="badge badge-warning">⚠️ Spezialschulung nötig</span>
+                            </div>
+
+                            <div class="card">
+                                <div class="card-title">Gisela Weber</div>
+                                <div class="card-meta">
+                                    14:30, 30 min | Mobilisierung<br>
+                                    Sendlinger Str. 10, München
+                                </div>
+                                <span class="badge badge-success">✓ Alle Qualifikationen ok</span>
+                            </div>
+
+                            <div class="card" style="opacity: 0.6; background: #f3f4f6;">
+                                <div class="card-title">+ 5 mehr...</div>
+                                <div class="card-meta">Scroll down für weitere Einsätze</div>
+                            </div>
+                        </div>
+
+                        <!-- RIGHT: TOURS -->
+                        <div>
+                            <div class="column-title">🚗 Touren für Montag (5)</div>
+
+                            <div class="tour-row">
+                                <div class="tour-header">
+                                    <div>Tour 1 — Nord (Anna Schmidt)</div>
+                                    <div style="font-size: 12px; color: #6b7280; font-weight: normal;">→ 4 Einsätze</div>
+                                </div>
+                                <div class="tour-meta">
+                                    Start: 08:30 | Dauer: 4h 15min | Wirtschaftlichkeit: 78%
+                                </div>
+                                <div class="visit-item">
+                                    <div class="visit-title">1. Klaus Bauer — Körperpflege</div>
+                                    <div class="visit-time">08:30-09:30 (60 min) | Fahrt: 12 min</div>
+                                </div>
+                                <div class="visit-item">
+                                    <div class="visit-title">2. Petra Krause — Hauswirtschaft</div>
+                                    <div class="visit-time">09:45-11:00 (75 min) | Fahrt: 8 min</div>
+                                </div>
+                                <div class="visit-item">
+                                    <div class="visit-title">+ 2 mehr...</div>
+                                    <div class="visit-time">Insgesamt 2h 45min Einsatz | 45min Fahrtzeit</div>
+                                </div>
+                            </div>
+
+                            <div class="tour-row">
+                                <div class="tour-header">
+                                    <div>Tour 2 — Ost (Michael Weber)</div>
+                                    <div style="font-size: 12px; color: #6b7280; font-weight: normal;">→ 3 Einsätze</div>
+                                </div>
+                                <div class="tour-meta">
+                                    Start: 09:00 | Dauer: 3h 45min | Wirtschaftlichkeit: 82%
+                                </div>
+                                <div class="visit-item">
+                                    <div class="visit-title">1. Ingrid Hoffmann — Körperpflege</div>
+                                    <div class="visit-time">09:00-10:15 (75 min) | Fahrt: 0 min</div>
+                                </div>
+                                <div class="visit-item">
+                                    <div class="visit-title">+ 2 mehr...</div>
+                                    <div class="visit-time">Insgesamt 2h 15min Einsatz | 30min Fahrtzeit</div>
+                                </div>
+                            </div>
+
+                            <div class="tour-row" style="opacity: 0.6; background: #f3f4f6;">
+                                <div class="tour-header">+ 3 mehr Touren...</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <h3 style="margin-top: 25px;">Key Interactions</h3>
+            <ul>
+                <li><strong>Drag Visit to Tour:</strong> Click & hold visit card, drag into tour column. On drop, system calculates travel time and checks qualifications.</li>
+                <li><strong>Reorder Within Tour:</strong> Drag visit up/down within tour to change sequence. Recalculates travel times and efficiency score in real-time.</li>
+                <li><strong>Qualification Warning:</strong> If employee lacks required qualification, show yellow warning badge with "Spezialschulung nötig" and allow manual override with reason.</li>
+                <li><strong>Hover Metrics:</strong> Hover over tour → shows expanded metrics (total travel time, total billable hours, cost breakdown)</li>
+                <li><strong>Create New Tour:</strong> "+ Neue Tour" button → quick dialog: employee name, start time, start location → creates new tour column</li>
+            </ul>
+        </div>
+
+        <!-- METRICS & COST EFFICIENCY -->
+        <div class="section">
+            <h2>Real-Time Metrics & Cost Efficiency</h2>
+
+            <p style="margin-bottom: 15px;">For each tour, display:</p>
+
+            <div class="metrics">
+                <div class="metric-box">
+                    <div class="metric-value">4h 15min</div>
+                    <div class="metric-label">Tour-Dauer</div>
+                </div>
+                <div class="metric-box">
+                    <div class="metric-value">2h 45min</div>
+                    <div class="metric-label">Kundenkontakt</div>
+                </div>
+                <div class="metric-box">
+                    <div class="metric-value">45 min</div>
+                    <div class="metric-label">Fahrtzeit</div>
+                </div>
+                <div class="metric-box">
+                    <div class="metric-value">78%</div>
+                    <div class="metric-label">Wirtschaftlichkeit</div>
+                </div>
+            </div>
+
+            <h3>Cost Calculation Formula</h3>
+            <div style="background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 8px; padding: 15px; margin: 15px 0; font-size: 12px; font-family: monospace;">
+                <strong>Tour Cost = (Kundenkontakt-Stunden × Stundenhonorar) + (Fahrtkilometer × KM-Satz) + Overhead</strong><br><br>
+                Example:<br>
+                Kundenkontakt: 2h 45min @ €45/h = €123.75<br>
+                Fahrtkilometer: 22km @ €0.60/km = €13.20<br>
+                Overhead (admin, Fahrtzeit): 45min @ €30/h = €22.50<br>
+                <strong>Total Tour Cost: €159.45</strong><br><br>
+                <strong>Wirtschaftlichkeit = (Kundenkontakt-Stunden / Tour-Dauer) × 100 = 65% / 100% × 100 = 65%</strong>
+            </div>
+
+            <div class="success-box">
+                <strong>✓ Optimierungshinweis:</strong> Diese Tour hat 78% Wirtschaftlichkeit (Ziel: 80%). Um sie zu optimieren, könnten Sie einen zusätzlichen Einsatz in der gleichen Gegend hinzufügen.
+            </div>
+        </div>
+
+        <!-- MAP VIEW -->
+        <div class="section">
+            <h2>Map View (Desktop)</h2>
+
+            <p style="margin-bottom: 15px;">Visual display of tour route with:
+                <ul>
+                    <li>Customer locations as pins, numbered in sequence</li>
+                    <li>Travel routes between stops (with duration labels)</li>
+                    <li>Option to reorder visits by dragging pins on map</li>
+                    <li>Real-time distance + duration update</li>
+                    <li>Export as PDF route sheet for driver</li>
+                </ul>
+            </p>
+
+            <div style="background: #e5e7eb; border-radius: 8px; height: 400px; display: flex; align-items: center; justify-content: center; font-size: 14px; color: #6b7280; margin-bottom: 15px;">
+                [Map View Mockup: Google Maps API integration showing tour route with 4 stops, travel times, and distance labels]
+            </div>
+
+            <p style="font-size: 12px; color: #666;">
+                <strong>Technical Notes:</strong> Use Google Maps Platform (or OpenRouteService for GDPR compliance in EU). Fetch real driving times & distances, not just euclidean. Update on each drag-reorder within tour.
+            </p>
+        </div>
+
+        <!-- MOBILE VIEW -->
+        <div class="section">
+            <h2>Mobile View (Disposition on Tablet)</h2>
+
+            <p style="margin-bottom: 15px;">On mobile (≤ 768px), pinboard transitions to stacked view:</p>
+
+            <div class="grid">
+                <div class="board">
+                    <div class="board-header">Unplant Visits (swipe to scroll)</div>
+                    <div class="board-content" style="max-height: 500px;">
+                        <div class="card">
+                            <div class="card-title">Maria Schmidt</div>
+                            <div class="card-meta">09:00, 60 min | Körperpflege</div>
+                            <span class="badge badge-success">✓ Ok</span>
+                            <div style="margin-top: 8px; display: flex; gap: 6px;">
+                                <button class="button button-primary" style="flex: 1;">→ Tour 1</button>
+                                <button class="button button-secondary" style="flex: 1;">+ Tour</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="board">
+                    <div class="board-header">Tours (swipe to scroll)</div>
+                    <div class="board-content" style="max-height: 500px;">
+                        <div class="tour-row">
+                            <div class="tour-header">Tour 1 — Nord</div>
+                            <div class="tour-meta">Anna Schmidt | 4 Einsätze | 78% Effizienz</div>
+                            <div class="visit-item">
+                                <div class="visit-title">1. Klaus Bauer</div>
+                                <div class="visit-time">08:30-09:30</div>
+                            </div>
+                            <div style="margin-top: 8px;">
+                                <button class="button button-secondary" style="width: 100%; font-size: 11px;">Auf Karte anzeigen</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <p style="margin-top: 15px; font-size: 12px; color: #666;">
+                <strong>Mobile UX Pattern:</strong> Horizontal swipe to switch between "Unplanned" and "Tours" tabs. Tap visit → expand detail. Tap tour → expand visit list and show map button. Reduce clutter, focus on one action at a time.
+            </p>
+        </div>
+
+        <!-- WORKFLOWS -->
+        <div class="section">
+            <h2>User Workflows</h2>
+
+            <h3>Workflow 1: Plan a Tour from Scratch (Disposition)</h3>
+            <div class="success-box">
+                <div class="workflow-step">Click "+ Neue Tour" button</div>
+                <div class="workflow-step">Select Mitarbeiter (employee) from dropdown</div>
+                <div class="workflow-step">Set start location (Depot, or first patient)</div>
+                <div class="workflow-step">Set start time (e.g., 08:30)</div>
+                <div class="workflow-step">Drag unplanned visits into tour from left column</div>
+                <div class="workflow-step">System auto-calculates travel time, checks qualifications</div>
+                <div class="workflow-step">Reorder visits by dragging within tour</div>
+                <div class="workflow-step">Monitor Wirtschaftlichkeit % — add more visits if under 75%</div>
+                <div class="workflow-step">Review on map, adjust if needed</div>
+                <div class="workflow-step">Click "Speichern" → tour is locked, communicated to employee</div>
+            </div>
+
+            <h3>Workflow 2: Respond to a Constraint Change (PDL)</h3>
+            <div class="success-box">
+                <div class="workflow-step">PDL sees that employee Anna has doctor's appointment at 11:00</div>
+                <div class="workflow-step">Anna's tour is already planned with visits until 11:45</div>
+                <div class="workflow-step">PDL drags two visits from Anna's tour back to unplanned</div>
+                <div class="workflow-step">Tour shortens, efficiency improves</div>
+                <div class="workflow-step">PDL reassigns those visits to another tour or marks as overflow</div>
+                <div class="workflow-step">Saves plan, notifies affected employees</div>
+            </div>
+        </div>
+
+        <!-- QUALIFICATION LOGIC -->
+        <div class="section">
+            <h2>Qualification Checking & Conflict Resolution</h2>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Scenario</th>
+                        <th>Detection</th>
+                        <th>User Sees</th>
+                        <th>Resolution</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Required qualification present</strong></td>
+                        <td>System checks employee's qualifications against service requirements</td>
+                        <td>Green badge: ✓ Alle Qualifikationen ok</td>
+                        <td>Allow drop, auto-assign</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Missing qualification</strong></td>
+                        <td>Employee lacks certification for service (e.g., "Wundversorgung")</td>
+                        <td>Yellow badge: ⚠️ Spezialschulung nötig (e.g., "Wundversorgung missing")</td>
+                        <td>Allow drop with confirmation + optional reason/note field ("Employee in training", "Supervised", etc.)</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Qualification expired</strong></td>
+                        <td>Certification date is in the past</td>
+                        <td>Red badge: ✗ Qualifikation abgelaufen (date shown)</td>
+                        <td>Block assignment; prompt PDL to recertify or assign different employee</td>
+                    </tr>
+                    <tr>
+                        <td><strong>High-risk assignment</strong></td>
+                        <td>Patient requires specialized care, employee is intern/trainee</td>
+                        <td>Red badge: ⚠️ Nur mit Supervision erlaubt</td>
+                        <td>Allow with supervisor assignment (link to another experienced employee who'll be present)</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div class="warning_box">
+                <strong>⚠️ Safety Note:</strong> Qualification conflicts should never silently allow dangerous assignments. Show warnings, require explicit confirmation, and maintain an audit log of who approved the override and why.
+            </div>
+        </div>
+
+        <!-- ACCESSIBILITY & MOBILE -->
+        <div class="section">
+            <h2>Accessibility & Mobile-First Design</h2>
+
+            <ul>
+                <li><strong>Keyboard Navigation:</strong> Tab through tours, arrow keys to reorder, Enter to expand, spacebar to drag</li>
+                <li><strong>Screen Reader Support:</strong> Each card announces role: "Visit: Maria Schmidt, 60 min, Körperpflege. Assign to tour or leave unplanned"</li>
+                <li><strong>Touch Gestures (Mobile):</strong> Long-press to drag on mobile, or tap + confirm dialog for assignment</li>
+                <li><strong>Color & Icon:</strong> Don't rely on color alone for qualification status — use icons (✓, ⚠️, ✗) + text</li>
+                <li><strong>Contrast:</strong> All badges and text meet 4.5:1 WCAG AA contrast ratio</li>
+                <li><strong>Print Export:</strong> Export tour as PDF with route, times, qualifications check summary for employee</li>
+            </ul>
+        </div>
+
+        <!-- SUMMARY -->
+        <div class="section" style="background: #f0fdf4; border: 1px solid #10b981;">
+            <h2 style="border-color: #10b981; color: #166534;">✓ Tourenplanung Module Summary</h2>
+            <ul style="color: #166534;">
+                <li><strong>Kanban Pinboard:</strong> Unplanned visits (left) → Tours (right), drag-and-drop assignment</li>
+                <li><strong>Auto-Calculation:</strong> Travel time, total duration, cost, efficiency % updated in real-time</li>
+                <li><strong>Qualification Checking:</strong> Warns if employee lacks certification, allows override with audit trail</li>
+                <li><strong>Map View:</strong> Visual route display with reorder by dragging, route optimization hints</li>
+                <li><strong>Mobile Support:</strong> Stacked view on tablets, touch-friendly drag or tap-to-assign</li>
+                <li><strong>Cost Efficiency Metrics:</strong> Real-time KPI for billable vs. travel time, targets 80%+</li>
+                <li><strong>Accessibility:</strong> WCAG 2.2 AA, keyboard navigation, screen reader support, German labels</li>
+            </ul>
+        </div>
+    </div>
+</body>
+</html>

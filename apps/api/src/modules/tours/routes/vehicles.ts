@@ -1,4 +1,7 @@
+<<<<<<< HEAD
+=======
 // @ts-nocheck
+>>>>>>> develop
 import type { FastifyInstance } from "fastify";
 import { db, vehicles, eq, and } from "@aivio/db";
 
@@ -138,7 +141,11 @@ export default async function vehiclesRoutes(fastify: FastifyInstance) {
 
       const [updated] = await db
         .update(vehicles)
+<<<<<<< HEAD
+        .set({ ...body, updatedAt: new Date() } as any)
+=======
         .set({ ...body, updatedAt: new Date() })
+>>>>>>> develop
         .where(and(eq(vehicles.id, id), eq(vehicles.tenantId, tenantId)))
         .returning(VEHICLE_FIELDS);
 

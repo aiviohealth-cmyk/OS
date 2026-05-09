@@ -86,11 +86,15 @@ export class DocumentationClient {
   // Sync
   async bulkSyncEntries(entries: Array<any>) {
     const response = await apiClient.post("/v1/sync/doc-entries", { entries });
+<<<<<<< HEAD
+    return response.json() as Promise<{ synced: any[]; conflicts: any[]; errors: any[] }>;
+=======
     return response.json() as Promise<{
       synced: any[];
       conflicts: any[];
       errors: any[];
     }>;
+>>>>>>> develop
   }
 
   async getDeltaSync(after: Date) {

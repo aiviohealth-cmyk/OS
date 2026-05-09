@@ -51,11 +51,22 @@ function shiftsOverlap(a: ShiftSlot, b: ShiftSlot): boolean {
 
 function isoWeek(dateStr: string): string {
   const d = new Date(`${dateStr}T00:00:00Z`);
+<<<<<<< HEAD
+  // ISO week algorithm: week belongs to the year of its Thursday.
+  const dayOfWeek = d.getUTCDay() || 7; // 1=Mon … 7=Sun
+  const thursday = new Date(d);
+  thursday.setUTCDate(d.getUTCDate() + 4 - dayOfWeek);
+  const year = thursday.getUTCFullYear();
+  const jan1 = new Date(Date.UTC(year, 0, 1));
+  const weekNum = Math.ceil(((thursday.getTime() - jan1.getTime()) / 86400000 + 1) / 7);
+  return `${year}-W${String(weekNum).padStart(2, "0")}`;
+=======
   const jan4 = new Date(Date.UTC(d.getUTCFullYear(), 0, 4));
   const dayOfWeek = jan4.getUTCDay() || 7;
   jan4.setUTCDate(jan4.getUTCDate() + 1 - dayOfWeek);
   const weekNum = Math.ceil(((d.getTime() - jan4.getTime()) / 86400000 + 1) / 7);
   return `${d.getUTCFullYear()}-W${String(weekNum).padStart(2, "0")}`;
+>>>>>>> develop
 }
 
 export function detectConflicts(
@@ -109,7 +120,12 @@ export function detectConflicts(
       const key = `${staffId}|${shift.shiftDate}`;
       const dayAvail = availByStaffDate.get(key) ?? [];
       for (const a of dayAvail) {
+<<<<<<< HEAD
+        // training = staff in Fortbildung, not available for patient care
+        if (["unavailable", "sick", "vacation", "training"].includes(a.availabilityType)) {
+=======
         if (["unavailable", "sick", "vacation"].includes(a.availabilityType)) {
+>>>>>>> develop
           conflicts.push({
             type: "UNAVAILABLE",
             shiftId: shift.id,

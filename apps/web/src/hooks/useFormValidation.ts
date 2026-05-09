@@ -128,7 +128,11 @@ export function useFormValidation({ initialValues, onSubmit, validate }: UseForm
     setErrors((prev) => ({ ...prev, [name]: error }));
   }, []);
 
+<<<<<<< HEAD
+  const setFieldTouched = useCallback((name: string, touched: boolean = true) => {
+=======
   const setFieldTouched = useCallback((name: string, touched = true) => {
+>>>>>>> develop
     setTouched((prev) => ({ ...prev, [name]: touched }));
   }, []);
 

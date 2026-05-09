@@ -1,12 +1,19 @@
 "use client";
 
 import React, { useState } from "react";
+<<<<<<< HEAD
+import Link from "next/link";
+=======
+>>>>>>> develop
 import { Button } from "../atoms/Button";
 import { Input } from "../atoms/Input";
 import { Card, CardContent, CardHeader } from "../molecules/Card";
 import { Modal } from "../molecules/Modal";
 import { useStaff, type StaffMember } from "@/hooks/useStaff";
+<<<<<<< HEAD
+=======
 import InviteStaffModal from "@/components/mitarbeitende/InviteStaffModal";
+>>>>>>> develop
 
 interface StaffListProps {
   onStaffSelect?: (staffId: string) => void;
@@ -205,6 +212,16 @@ const QualificationsEditDialog: React.FC<QualificationsEditDialogProps> = ({
 
 const StaffListImpl: React.FC<StaffListProps> = ({ onStaffSelect }) => {
   const [searchQuery, setSearchQuery] = useState("");
+<<<<<<< HEAD
+  const [editingStaff, setEditingStaff] = useState<StaffMember | null>(null);
+  const { staff, filteredStaff, isLoading, updateQualifications } = useStaff(searchQuery);
+
+  return (
+    <div className="min-h-screen bg-slate-50 dark:bg-slate-900 pb-20">
+      {/* Header */}
+      <div className="sticky top-0 bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 px-4 py-3 z-10">
+        <h1 className="text-h2 font-bold mb-3">Mitarbeitende</h1>
+=======
   const [inviteOpen, setInviteOpen] = useState(false);
   const [invitedEmails, setInvitedEmails] = useState<string[]>([]);
   const [editingStaff, setEditingStaff] = useState<StaffMember | null>(null);
@@ -235,6 +252,7 @@ const StaffListImpl: React.FC<StaffListProps> = ({ onStaffSelect }) => {
             Einladen
           </button>
         </div>
+>>>>>>> develop
 
         {/* Search */}
         <Input
@@ -249,6 +267,8 @@ const StaffListImpl: React.FC<StaffListProps> = ({ onStaffSelect }) => {
 
       {/* Content */}
       <div className="px-4 py-4 space-y-4">
+<<<<<<< HEAD
+=======
         {/* Pending invites banner */}
         {invitedEmails.length > 0 && (
           <div className="bg-amber-50 border border-amber-200 rounded-lg px-4 py-3 text-sm text-amber-800">
@@ -260,11 +280,20 @@ const StaffListImpl: React.FC<StaffListProps> = ({ onStaffSelect }) => {
           </div>
         )}
 
+>>>>>>> develop
         {/* Count */}
         <div className="flex items-center justify-between">
           <p className="text-caption text-slate-600 dark:text-slate-400">
             {filteredStaff.length} von {staff.length} Mitarbeitende
           </p>
+<<<<<<< HEAD
+          <Link href="/mitarbeitende/import">
+            <Button size="sm" variant="secondary">
+              Importieren
+            </Button>
+          </Link>
+=======
+>>>>>>> develop
         </div>
 
         {/* Staff List */}

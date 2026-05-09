@@ -1,7 +1,10 @@
 // @ts-nocheck
 import PdfPrinter from "pdfmake";
 import type { Content, TDocumentDefinitions } from "pdfmake/interfaces.js";
+<<<<<<< HEAD
+=======
 import { getLogoDataUrl } from "../../../assets/logo.js";
+>>>>>>> develop
 
 // pdfmake requires font descriptors; using built-in Roboto via the standard path
 const fonts = {
@@ -22,6 +25,11 @@ function euros(cents: number): string {
 export class PdfGeneratorService {
   constructor(private tenantId: string) {}
 
+<<<<<<< HEAD
+  async generateEstimatePdf(estimate: any): Promise<Buffer> {
+    const docDef: TDocumentDefinitions = {
+      content: [
+=======
   private logoBlock(): any[] {
     const url = getLogoDataUrl();
     return url ? [{ image: url, width: 160, margin: [0, 0, 0, 12] }] : [];
@@ -31,6 +39,7 @@ export class PdfGeneratorService {
     const docDef: TDocumentDefinitions = {
       content: [
         ...this.logoBlock(),
+>>>>>>> develop
         { text: "Kostenvoranschlag", style: "header" },
         { text: `KV-Nummer: ${estimate.estimateNumber}` },
         { text: `Gültig: ${estimate.validFrom} – ${estimate.validTo}` },
@@ -81,7 +90,10 @@ export class PdfGeneratorService {
 
   async generatePflegevertragPdf(contract: any, annexesContent?: Content[]): Promise<Buffer> {
     const contractContent: Content[] = [
+<<<<<<< HEAD
+=======
       ...this.logoBlock(),
+>>>>>>> develop
       { text: "Pflegevertrag", style: "header" },
       { text: "gemäß § 120 SGB XI", alignment: "center", margin: [0, 0, 0, 10] },
       { text: `Vertragsnummer: ${contract.contractNumber}` },
@@ -161,7 +173,10 @@ export class PdfGeneratorService {
   async generateLeistungsnachweisPdf(ln: any): Promise<Buffer> {
     const docDef: TDocumentDefinitions = {
       content: [
+<<<<<<< HEAD
+=======
         ...this.logoBlock(),
+>>>>>>> develop
         { text: "Leistungsnachweis", style: "header" },
         { text: `Datum: ${ln.serviceDate}` },
         { text: `Status: ${ln.status}` },

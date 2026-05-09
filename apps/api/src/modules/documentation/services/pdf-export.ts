@@ -1,8 +1,14 @@
+<<<<<<< HEAD
+import type { TDocumentDefinitions } from "pdfmake/interfaces.js";
+import pdfMake from "pdfmake/build/pdfmake.js";
+import pdfFonts from "pdfmake/build/vfs_fonts.js";
+=======
 // @ts-ignore — @types/pdfmake not hoisted by pnpm; types resolve at runtime
 import type { TDocumentDefinitions } from "pdfmake/interfaces.js";
 import pdfMake from "pdfmake/build/pdfmake.js";
 import pdfFonts from "pdfmake/build/vfs_fonts.js";
 import { getLogoDataUrl } from "../../../assets/logo.js";
+>>>>>>> develop
 import {
   createTenantDb,
   patients,
@@ -37,9 +43,13 @@ export async function generatePatientPdf(
   const patientName = `${(patient as any).firstName} ${(patient as any).lastName}`;
   const birthdate = (patient as any).dateOfBirth ?? "";
 
+<<<<<<< HEAD
+  const content: any[] = [
+=======
   const logoDataUrl = getLogoDataUrl();
   const content: any[] = [
     ...(logoDataUrl ? [{ image: logoDataUrl, width: 160, margin: [0, 0, 0, 12] }] : []),
+>>>>>>> develop
     { text: "MDK Pflegedokumentation", style: "header" },
     {
       text: `${patientName}${birthdate ? `, geb. ${birthdate}` : ""}`,

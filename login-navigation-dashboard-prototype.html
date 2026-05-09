@@ -1,0 +1,897 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AIvio — Login, Navigation & Dashboard Prototype</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', sans-serif;
+            background-color: #f5f5f5;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .prototype-section {
+            background: white;
+            border-radius: 8px;
+            margin-bottom: 40px;
+            padding: 30px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .section-title {
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 30px;
+            color: #1a5f7a;
+            border-bottom: 3px solid #1a5f7a;
+            padding-bottom: 10px;
+        }
+
+        /* ============ SCREEN MOCKUPS ============ */
+        .screen-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 30px;
+        }
+
+        .screen {
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            background: white;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .screen-header {
+            background: #1a5f7a;
+            color: white;
+            padding: 15px;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .screen-content {
+            padding: 0;
+            aspect-ratio: 9/16;
+            overflow-y: auto;
+            font-size: 14px;
+        }
+
+        .screen-content-desktop {
+            aspect-ratio: 16/9;
+        }
+
+        /* ============ LOGIN SCREEN ============ */
+        .login-container {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            padding: 20px;
+            background: linear-gradient(135deg, #1a5f7a 0%, #0f3a47 100%);
+            color: white;
+        }
+
+        .login-logo {
+            text-align: center;
+            margin-top: 30px;
+            margin-bottom: 40px;
+        }
+
+        .logo-text {
+            font-size: 32px;
+            font-weight: 700;
+            letter-spacing: -1px;
+        }
+
+        .logo-subtext {
+            font-size: 13px;
+            opacity: 0.9;
+            margin-top: 5px;
+        }
+
+        .login-form {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 13px;
+            font-weight: 500;
+            margin-bottom: 6px;
+            color: #f0f0f0;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            background: rgba(255,255,255,0.95);
+            color: #333;
+        }
+
+        .form-input::placeholder {
+            color: #999;
+        }
+
+        .form-input:focus {
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(255,255,255,0.3);
+        }
+
+        .login-button {
+            width: 100%;
+            padding: 14px;
+            background: #10b981;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: background-color 0.3s;
+        }
+
+        .login-button:hover {
+            background-color: #059669;
+        }
+
+        .login-footer {
+            margin-top: 20px;
+            text-align: center;
+            font-size: 13px;
+        }
+
+        .forgot-password {
+            color: #a0d4e0;
+            text-decoration: none;
+        }
+
+        /* ============ NAVIGATION ============ */
+        .nav-desktop {
+            display: flex;
+            height: 100%;
+        }
+
+        .sidebar {
+            width: 250px;
+            background: #0f3a47;
+            color: white;
+            padding: 20px 0;
+            border-right: 1px solid #1a5f7a;
+        }
+
+        .sidebar-logo {
+            padding: 15px 20px;
+            border-bottom: 1px solid #1a5f7a;
+            margin-bottom: 20px;
+            font-weight: 700;
+            font-size: 16px;
+        }
+
+        .nav-section {
+            margin-bottom: 25px;
+        }
+
+        .nav-section-title {
+            padding: 10px 20px;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            color: #7a9ba8;
+            letter-spacing: 0.5px;
+        }
+
+        .nav-item {
+            padding: 12px 20px;
+            cursor: pointer;
+            transition: all 0.2s;
+            border-left: 3px solid transparent;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .nav-item:hover {
+            background: rgba(255,255,255,0.08);
+        }
+
+        .nav-item.active {
+            background: rgba(16, 185, 129, 0.15);
+            color: #10b981;
+            border-left-color: #10b981;
+        }
+
+        .nav-icon {
+            width: 20px;
+            text-align: center;
+        }
+
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: #f9fafb;
+        }
+
+        .topbar {
+            background: white;
+            padding: 15px 25px;
+            border-bottom: 1px solid #e5e7eb;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 14px;
+        }
+
+        .topbar-title {
+            font-weight: 600;
+            color: #1a5f7a;
+        }
+
+        .topbar-user {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .user-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: #10b981;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 13px;
+        }
+
+        .content-area {
+            flex: 1;
+            padding: 25px;
+            overflow-y: auto;
+        }
+
+        /* ============ DASHBOARD ============ */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+            border: 1px solid #e5e7eb;
+        }
+
+        .card-title {
+            font-weight: 600;
+            color: #1a5f7a;
+            margin-bottom: 15px;
+            font-size: 15px;
+        }
+
+        .metric {
+            font-size: 32px;
+            font-weight: 700;
+            color: #10b981;
+            margin-bottom: 5px;
+        }
+
+        .metric-label {
+            font-size: 13px;
+            color: #6b7280;
+        }
+
+        .alert-badge {
+            display: inline-block;
+            background: #fee2e2;
+            color: #991b1b;
+            padding: 6px 12px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 500;
+            margin-top: 10px;
+        }
+
+        .role-badge {
+            display: inline-block;
+            background: #dbeafe;
+            color: #1e40af;
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 500;
+            margin-bottom: 15px;
+        }
+
+        .quick-action-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .quick-action-btn {
+            padding: 12px;
+            background: #f3f4f6;
+            border: 1px solid #e5e7eb;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 500;
+            text-align: center;
+            transition: all 0.2s;
+        }
+
+        .quick-action-btn:hover {
+            background: #e5e7eb;
+        }
+
+        /* ============ SPECIFICATIONS TABLE ============ */
+        .spec-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            font-size: 13px;
+        }
+
+        .spec-table th {
+            background: #f3f4f6;
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+            border-bottom: 2px solid #d1d5db;
+            color: #1a5f7a;
+        }
+
+        .spec-table td {
+            padding: 12px;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .spec-table tr:hover {
+            background: #f9fafb;
+        }
+
+        .code-block {
+            background: #1a1a1a;
+            color: #d4d4d4;
+            padding: 15px;
+            border-radius: 6px;
+            overflow-x: auto;
+            font-family: 'Monaco', 'Courier New', monospace;
+            font-size: 12px;
+            margin-top: 15px;
+        }
+
+        .highlight {
+            color: #10b981;
+            font-weight: 600;
+        }
+
+        /* ============ MOBILE VIEWPORT ============ */
+        @media (max-width: 1024px) {
+            .screen-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1 style="margin-bottom: 40px; color: #1a5f7a;">AIvio — Login, Navigation & Dashboard Refinement</h1>
+
+        <!-- LOGIN SCREEN -->
+        <div class="prototype-section">
+            <h2 class="section-title">1. Login Screen Refinement</h2>
+            <p style="margin-bottom: 20px; color: #666;">
+                <strong>Problem:</strong> Currently users land directly in the app with credentials shown. This violates security best practices and creates a poor UX impression.
+            </p>
+            <p style="margin-bottom: 30px; color: #666;">
+                <strong>Solution:</strong> Professional login flow with email/password input, no credential leakage, password reset capability, and clear error messaging.
+            </p>
+
+            <div class="screen-grid" style="max-width: 500px;">
+                <div class="screen">
+                    <div class="screen-header">Mobile Login (Portrait)</div>
+                    <div class="screen-content">
+                        <div class="login-container">
+                            <div class="login-logo">
+                                <div class="logo-text">AIvio</div>
+                                <div class="logo-subtext">Ambulante Pflegedienstmanagement</div>
+                            </div>
+                            <div class="login-form">
+                                <div class="form-group">
+                                    <label class="form-label">E-Mail Adresse</label>
+                                    <input class="form-input" type="email" placeholder="name@example.de" value="">
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Passwort</label>
+                                    <input class="form-input" type="password" placeholder="••••••••">
+                                </div>
+                                <button class="login-button">Anmelden</button>
+                                <div class="login-footer">
+                                    <a href="#" class="forgot-password">Passwort vergessen?</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <table class="spec-table">
+                <thead>
+                    <tr>
+                        <th>Element</th>
+                        <th>Specification</th>
+                        <th>Accessibility Notes</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Logo Area</strong></td>
+                        <td>Brand + tagline centered, prominent. "Ambulante Pflegedienstmanagement" reinforces purpose.</td>
+                        <td>Logo has alt text. Text meets 4.5:1 contrast ratio (WCAG AA)</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Email Input</strong></td>
+                        <td>Type="email" for mobile keyboard optimization. Placeholder shows format. No char limit.</td>
+                        <td>Label explicitly associated. Error states shown with aria-live region.</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Password Input</strong></td>
+                        <td>Masked by default. Option to "show" password (toggle) for accessibility. NO field pre-fill allowed.</td>
+                        <td>Label explicitly associated. Screen reader announces "password field".</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Login Button</strong></td>
+                        <td>Primary green (#10b981), 44px touch target minimum, "Anmelden" text is clear action verb.</td>
+                        <td>Keyboard accessible, adequate color contrast. Loading state shows spinner during auth.</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Forgot Password Link</strong></td>
+                        <td>Secondary navigation to password reset flow. Not a button (semantic HTML).</td>
+                        <td>Distinguishable underline. 4.5:1 contrast on light blue.</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h3 style="margin-top: 30px; margin-bottom: 15px; color: #1a5f7a;">Error States & Error Messaging</h3>
+            <table class="spec-table">
+                <thead>
+                    <tr>
+                        <th>Error Scenario</th>
+                        <th>Message (German)</th>
+                        <th>Recovery Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Invalid email format</td>
+                        <td>"Bitte geben Sie eine gültige E-Mail-Adresse ein."</td>
+                        <td>Inline red error below input. Focus returns to email field.</td>
+                    </tr>
+                    <tr>
+                        <td>Missing password</td>
+                        <td>"Passwort ist erforderlich."</td>
+                        <td>Inline red error below input. Focus returns to password field.</td>
+                    </tr>
+                    <tr>
+                        <td>Wrong email/password</td>
+                        <td>"E-Mail-Adresse oder Passwort ungültig. Bitte versuchen Sie es erneut."</td>
+                        <td>Generic message for security (don't reveal which field is wrong). Clear password field. Focus to email.</td>
+                    </tr>
+                    <tr>
+                        <td>Account locked (too many attempts)</td>
+                        <td>"Zu viele fehlgeschlagene Anmeldeversuche. Bitte versuchen Sie in 15 Minuten erneut oder setzen Sie Ihr Passwort zurück."</td>
+                        <td>Link to password reset. Countdown timer (if applicable).</td>
+                    </tr>
+                    <tr>
+                        <td>Server error / Network error</td>
+                        <td>"Anmeldeversuch fehlgeschlagen. Bitte überprüfen Sie Ihre Internetverbindung und versuchen Sie erneut."</td>
+                        <td>Retry button. Show spinner while retrying.</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h3 style="margin-top: 30px; margin-bottom: 15px; color: #1a5f7a;">Password Reset Flow</h3>
+            <p style="margin-bottom: 15px; color: #666;">
+                User clicks "Passwort vergessen?" → Enters email → System sends reset link via email → User clicks link → Sets new password → Confirms password → Success screen → Redirects to login
+            </p>
+        </div>
+
+        <!-- NAVIGATION MENU -->
+        <div class="prototype-section">
+            <h2 class="section-title">2. Main Navigation Structure</h2>
+            <p style="margin-bottom: 30px; color: #666;">
+                <strong>Problem:</strong> No professional menu structure. Users cannot navigate between modules clearly.
+            </p>
+            <p style="margin-bottom: 30px; color: #666;">
+                <strong>Solution:</strong> Persistent left sidebar (desktop) with collapsible mobile hamburger. Organized into functional sections (Core, Management, Insights).
+            </p>
+
+            <div class="screen">
+                <div class="screen-header">Desktop Navigation & Layout</div>
+                <div class="screen-content screen-content-desktop">
+                    <div class="nav-desktop">
+                        <div class="sidebar">
+                            <div class="sidebar-logo">AIvio</div>
+
+                            <div class="nav-section">
+                                <div class="nav-section-title">KERN</div>
+                                <div class="nav-item active">
+                                    <div class="nav-icon">📊</div>
+                                    <div>Dashboard</div>
+                                </div>
+                                <div class="nav-item">
+                                    <div class="nav-icon">👥</div>
+                                    <div>Stammdaten</div>
+                                </div>
+                                <div class="nav-item">
+                                    <div class="nav-icon">🚗</div>
+                                    <div>Tourenplanung</div>
+                                </div>
+                                <div class="nav-item">
+                                    <div class="nav-icon">📝</div>
+                                    <div>Dokumentation</div>
+                                </div>
+                            </div>
+
+                            <div class="nav-section">
+                                <div class="nav-section-title">VERWALTUNG</div>
+                                <div class="nav-item">
+                                    <div class="nav-icon">👔</div>
+                                    <div>Dienstplanung</div>
+                                </div>
+                                <div class="nav-item">
+                                    <div class="nav-icon">💼</div>
+                                    <div>Abrechnung</div>
+                                </div>
+                            </div>
+
+                            <div class="nav-section">
+                                <div class="nav-section-title">LEITUNG</div>
+                                <div class="nav-item">
+                                    <div class="nav-icon">⚙️</div>
+                                    <div>PDL-Cockpit</div>
+                                </div>
+                                <div class="nav-item">
+                                    <div class="nav-icon">📈</div>
+                                    <div>Auswertungen</div>
+                                </div>
+                            </div>
+
+                            <div class="nav-section">
+                                <div class="nav-section-title">SYSTEM</div>
+                                <div class="nav-item">
+                                    <div class="nav-icon">⚙️</div>
+                                    <div>Einstellungen</div>
+                                </div>
+                                <div class="nav-item">
+                                    <div class="nav-icon">❓</div>
+                                    <div>Hilfe & Support</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="main-content">
+                            <div class="topbar">
+                                <div class="topbar-title">Dashboard</div>
+                                <div class="topbar-user">
+                                    <span>Anna Schmidt</span>
+                                    <div class="user-avatar">AS</div>
+                                </div>
+                            </div>
+                            <div class="content-area">
+                                <p style="color: #999; text-align: center; padding: 40px 20px;">Dashboard content would load here</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <h3 style="margin-top: 30px; margin-bottom: 15px; color: #1a5f7a;">Navigation Logic & Role-Based Access</h3>
+            <table class="spec-table">
+                <thead>
+                    <tr>
+                        <th>Role (Rechteprofil)</th>
+                        <th>Visible Modules</th>
+                        <th>Admin Features</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Pflegekraft</strong> (Care Worker)</td>
+                        <td>Dashboard (limited), Stammdaten (read-only patient view), Tourenplanung (view only), Dokumentation (my visits only)</td>
+                        <td>None. Self-service documentation & sign-off only.</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Disposition / Tourenplaner</strong></td>
+                        <td>Dashboard, Stammdaten (full), Tourenplanung (full), Dienstplanung (full), Dokumentation (view/audit)</td>
+                        <td>Plan tours, assign staff, create schedules, approve documentation.</td>
+                    </tr>
+                    <tr>
+                        <td><strong>PDL (Pflegedienstleitung)</strong></td>
+                        <td>All Core + Administration + Leadership modules</td>
+                        <td>PDL-Cockpit, Auswertungen, Abrechnung, billing oversight, staff management.</td>
+                    </tr>
+                    <tr>
+                        <td><strong>GF (Geschäftsführung)</strong></td>
+                        <td>All modules (read access to operational; full access to Auswertungen + Abrechnung)</td>
+                        <td>Full system admin, user management, financial oversight, compliance reporting.</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h3 style="margin-top: 30px; margin-bottom: 15px; color: #1a5f7a;">Mobile Navigation (Hamburger)</h3>
+            <p style="color: #666; margin-bottom: 15px;">
+                On mobile (< 768px): Left sidebar becomes hidden behind a hamburger menu (☰) in the top-left corner. Tap to toggle. Automatically closes when a nav item is tapped. Same menu structure, but displayed as a full-screen overlay or side drawer.
+            </p>
+        </div>
+
+        <!-- DASHBOARD -->
+        <div class="prototype-section">
+            <h2 class="section-title">3. Dashboard — Role-Based Views</h2>
+            <p style="margin-bottom: 30px; color: #666;">
+                <strong>Strategy:</strong> Each role sees the most critical KPIs and quick actions for their job. GF sees financials. PDL sees operational health. Pflegekraft sees their own schedule.
+            </p>
+
+            <h3 style="margin: 30px 0 20px 0; color: #1a5f7a; font-size: 18px;">3a. Pflegekraft Dashboard (Care Worker)</h3>
+            <div class="screen-grid" style="max-width: 800px;">
+                <div class="screen">
+                    <div class="screen-header">Mobile View</div>
+                    <div class="screen-content">
+                        <div style="padding: 15px; background: #f9fafb; border-bottom: 1px solid #e5e7eb;">
+                            <div style="font-weight: 600; color: #1a5f7a; margin-bottom: 5px;">Guten Morgen, Anna</div>
+                            <div style="font-size: 12px; color: #6b7280;">Montag, 30. April 2026</div>
+                        </div>
+
+                        <div style="padding: 15px;">
+                            <div class="card" style="margin-bottom: 15px; border: 1px solid #dbeafe; background: #eff6ff;">
+                                <div style="font-weight: 600; color: #1e40af; font-size: 15px; margin-bottom: 10px;">Ihre heutige Tour</div>
+                                <div style="background: white; padding: 10px; border-radius: 6px; margin-bottom: 10px;">
+                                    <div style="font-weight: 500; color: #333;">Tour 7 — Osten</div>
+                                    <div style="font-size: 12px; color: #6b7280; margin-top: 3px;">4 Einsätze • 3h 45min</div>
+                                </div>
+                                <button class="quick-action-btn" style="background: #1e40af; color: white; border: none;">Tour starten</button>
+                            </div>
+
+                            <div class="card" style="margin-bottom: 15px;">
+                                <div class="card-title">Zu unterzeichnende Dokumente</div>
+                                <div style="background: #fff3cd; color: #856404; padding: 10px; border-radius: 6px; font-size: 13px;">
+                                    ⚠️ 2 Leistungsnachweise warten auf Ihre Unterschrift
+                                </div>
+                                <button class="quick-action-btn" style="margin-top: 10px; width: 100%; background: #fff3cd; border-color: #ffc107; color: #856404;">Unterzeichnen</button>
+                            </div>
+
+                            <div class="card">
+                                <div class="card-title">Nächste Einsätze (Diese Woche)</div>
+                                <div style="font-size: 13px; color: #6b7280;">
+                                    <div style="margin-bottom: 10px; padding-bottom: 10px; border-bottom: 1px solid #e5e7eb;">
+                                        <div style="font-weight: 500; color: #333;">Dienstag: Tour 7 Osten, 09:00</div>
+                                    </div>
+                                    <div style="margin-bottom: 10px; padding-bottom: 10px; border-bottom: 1px solid #e5e7eb;">
+                                        <div style="font-weight: 500; color: #333;">Mittwoch: Tour 3 West, 08:30</div>
+                                    </div>
+                                    <div>
+                                        <div style="font-weight: 500; color: #333;">Donnerstag: Tour 7 Osten, 09:00</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <h3 style="margin: 30px 0 20px 0; color: #1a5f7a; font-size: 18px;">3b. PDL Dashboard (Leadership)</h3>
+            <div style="background: #f9fafb; padding: 15px; border-radius: 8px; margin-bottom: 30px;">
+                <div style="font-size: 13px; color: #6b7280; margin-bottom: 20px;">
+                    <strong>PDL (Pflegedienstleitung) sees operational health and compliance status. Key sections:</strong>
+                </div>
+
+                <div class="dashboard-grid">
+                    <div class="card">
+                        <div class="card-title">PLAN vs. IST (Diese Woche)</div>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                            <div>
+                                <div style="font-size: 11px; color: #6b7280; margin-bottom: 3px;">Geplante Einsätze</div>
+                                <div class="metric" style="font-size: 24px;">42</div>
+                            </div>
+                            <div>
+                                <div style="font-size: 11px; color: #6b7280; margin-bottom: 3px;">Durchgeführt</div>
+                                <div class="metric" style="font-size: 24px; color: #10b981;">38</div>
+                            </div>
+                        </div>
+                        <div style="font-size: 12px; color: #6b7280; margin-top: 10px;">⚠️ 4 Abweichungen erkannt</div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-title">Dokumentationslücken</div>
+                        <div class="metric" style="color: #ef4444;">3</div>
+                        <div class="metric-label">Offene Dokumentationen</div>
+                        <button class="quick-action-btn" style="margin-top: 10px; width: 100%;">Anzeigen</button>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-title">Mitarbeiter-Status</div>
+                        <div style="font-size: 13px; color: #6b7280;">
+                            <div style="margin-bottom: 8px;">🟢 8 im Dienst</div>
+                            <div style="margin-bottom: 8px;">🟡 2 in Pausen</div>
+                            <div>⚪ 5 im Dienst</div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-title">MDK Audit Vorbereitung</div>
+                        <div style="background: #f0fdf4; color: #166534; padding: 10px; border-radius: 6px; font-size: 13px; margin-bottom: 10px;">
+                            ✓ Dokumentation 98% vollständig
+                        </div>
+                        <button class="quick-action-btn" style="width: 100%;">MD-Cockpit öffnen</button>
+                    </div>
+                </div>
+            </div>
+
+            <h3 style="margin: 30px 0 20px 0; color: #1a5f7a; font-size: 18px;">3c. GF Dashboard (Geschäftsführung)</h3>
+            <p style="color: #666; margin-bottom: 15px;">GF sees financial health, operational capacity, and revenue trends. Focus: business KPIs, not operational details.</p>
+            <table class="spec-table">
+                <thead>
+                    <tr>
+                        <th>Widget / Card</th>
+                        <th>Key Data</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Monatsumsatz (MTD)</strong></td>
+                        <td>€ 45.230 | +12% vs. last month | Forecast: €58k end of month</td>
+                        <td>Drill into Auswertungen for detail</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Abrechnung Status</strong></td>
+                        <td>April: 847 services submitted, 823 (97%) approved, €39.5k paid</td>
+                        <td>View Abrechnung module</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Mitarbeiterverfügbarkeit</strong></td>
+                        <td>92 / 94 FTE available this week (98%)</td>
+                        <td>View Dienstplanung for absences</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Compliance Summary</strong></td>
+                        <td>MDK audit readiness: 98% docs complete. 0 open audit findings.</td>
+                        <td>View PDL-Cockpit or Auswertungen</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Quick Actions</strong></td>
+                        <td>Create new patient | View abrechnung | Run compliance report</td>
+                        <td>One-click access to most-used modules</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- COMPONENT SPECS -->
+        <div class="prototype-section">
+            <h2 class="section-title">4. Reusable Components & Interaction Patterns</h2>
+
+            <h3 style="margin: 30px 0 20px 0; color: #1a5f7a; font-size: 18px;">Buttons & CTA Hierarchy</h3>
+            <table class="spec-table">
+                <thead>
+                    <tr>
+                        <th>Button Type</th>
+                        <th>Visual</th>
+                        <th>Usage</th>
+                        <th>Keyboard</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Primary</strong></td>
+                        <td>Solid green (#10b981), white text, 44px min height</td>
+                        <td>Main action on every screen (Submit, Confirm, Save, Sign-off)</td>
+                        <td>Enter key, Tab-navigable, :focus outline</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Secondary</strong></td>
+                        <td>Outline gray, dark text, 44px min height</td>
+                        <td>Alternative action (Cancel, Back, Decline)</td>
+                        <td>Tab-navigable, :focus outline</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Tertiary / Link</strong></td>
+                        <td>No border, colored text, underline on hover</td>
+                        <td>Low-priority actions, links within text</td>
+                        <td>Tab-navigable, :focus underline</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Danger</strong></td>
+                        <td>Solid red (#ef4444), white text, 44px min height</td>
+                        <td>Delete, Void, Reject (rare, intentional)</td>
+                        <td>Tab-navigable, requires explicit confirmation modal</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h3 style="margin: 30px 0 20px 0; color: #1a5f7a; font-size: 18px;">Form Patterns</h3>
+            <table class="spec-table">
+                <thead>
+                    <tr>
+                        <th>Pattern</th>
+                        <th>Behavior</th>
+                        <th>Mobile vs. Desktop</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Inline Validation</strong></td>
+                        <td>Real-time validation as user types. Error message appears below field in red. No form submission until errors clear.</td>
+                        <td>Mobile: Keyboard doesn't dismiss on error. Desktop: Same behavior.</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Required Field Indicator</strong></td>
+                        <td>Asterisk (*) next to label. "Required" in aria-label for accessibility.</td>
+                        <td>Same on both.</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Error Summary</strong></td>
+                        <td>If form has errors, show a summary at the top: "Bitte beheben Sie X Fehler bevor Sie fortfahren."</td>
+                        <td>Mobile: sticky at top. Desktop: fixed or scrollable depending on form length.</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Multi-Step Forms (Wizards)</strong></td>
+                        <td>Progress indicator (e.g., "Schritt 2 von 5"). Can navigate back. Current step validation only (not all steps).</td>
+                        <td>Mobile: Stacked vertically. Desktop: Side-by-side progress bar.</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Disabled Fields</strong></td>
+                        <td>Gray background, reduced opacity (0.6), no cursor change, screen reader announces "disabled".</td>
+                        <td>Same on both.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- CLOSING NOTES -->
+        <div class="prototype-section" style="background: #f0fdf4; border: 1px solid #10b981;">
+            <h2 style="color: #166534; margin-bottom: 15px;">✓ Deliverables Summary</h2>
+            <ul style="color: #166534; margin-left: 20px; line-height: 1.8;">
+                <li><strong>Login Screen:</strong> Secure email/password flow, no credential leakage, password reset, comprehensive error messaging</li>
+                <li><strong>Navigation Structure:</strong> Role-based sidebar with 3 sections (Core, Management, Leadership) + mobile hamburger menu</li>
+                <li><strong>Dashboards:</strong> Role-specific views for Pflegekraft, PDL, and GF with actionable KPIs and quick actions</li>
+                <li><strong>Component Library:</strong> Reusable buttons, form patterns, validation, accessibility standards (WCAG 2.2 AA)</li>
+                <li><strong>German UX Copy:</strong> All labels, error messages, and CTAs in professional German</li>
+                <li><strong>Accessibility:</strong> Full keyboard navigation, ARIA labels, high contrast (4.5:1), mobile-first responsive design</li>
+            </ul>
+        </div>
+    </div>
+</body>
+</html>

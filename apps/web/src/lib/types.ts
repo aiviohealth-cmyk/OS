@@ -113,7 +113,10 @@ export interface Visit extends BaseEntity {
   actualStart?: string;
   actualEnd?: string;
   status: "pending" | "active" | "completed";
+<<<<<<< HEAD
+=======
   patientAddress?: string;
+>>>>>>> develop
 }
 
 // Leistung (care service at a visit)

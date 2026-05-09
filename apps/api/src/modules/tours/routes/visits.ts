@@ -5,7 +5,10 @@ import { visits, tours, staff } from "@aivio/db";
 import { eq, and, asc, sql, isNull } from "@aivio/db";
 import { checkEventsService } from "../services/check-events.js";
 import { broadcast } from "../services/sse-broker.js";
+<<<<<<< HEAD
+=======
 import { autoAssignService } from "../services/auto-assign.js";
+>>>>>>> develop
 
 const checkEventSchema = z.object({
   clientTimestamp: z.string().datetime().optional(),
@@ -311,6 +314,8 @@ export async function visitsRoutes(fastify: any) {
       }
     }
   );
+<<<<<<< HEAD
+=======
 
   // GET /v1/visits/:id/recommendation — KI-Einsatz-Empfehlung beim Aufheben
   fastify.get(
@@ -348,4 +353,5 @@ export async function visitsRoutes(fastify: any) {
       }
     }
   );
+>>>>>>> develop
 }

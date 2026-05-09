@@ -8,22 +8,30 @@ import { useState, useEffect } from "react";
 const TABS = [
   { id: "vitals", label: "Vitals", href: (id: string) => `/doku/${id}/vitals` },
   { id: "sis", label: "SIS", href: (id: string) => `/doku/${id}/sis` },
+<<<<<<< HEAD
+  { id: "care-plan", label: "Maßnahmen", href: (id: string) => `/doku/${id}/care-plan` },
+=======
   {
     id: "care-plan",
     label: "Maßnahmen",
     href: (id: string) => `/doku/${id}/care-plan`,
   },
+>>>>>>> develop
   {
     id: "expert",
     label: "Expertenstandards",
     href: (id: string) => `/doku/${id}/expert/DEKUBITUS`,
   },
   { id: "wounds", label: "Wunden", href: (id: string) => `/doku/${id}/wounds` },
+<<<<<<< HEAD
+  { id: "visit-notes", label: "Visit Notes", href: (id: string) => `/doku/${id}/visit-notes/new` },
+=======
   {
     id: "visit-notes",
     label: "Visit Notes",
     href: (id: string) => `/doku/${id}/visit-notes/new`,
   },
+>>>>>>> develop
 ] as const;
 
 export default function PatientDokuPage() {

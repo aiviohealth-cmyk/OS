@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AIvio — Remaining Modules (6-9) Specifications</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+            background-color: #f5f5f5;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        h1 {
+            color: #1a5f7a;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 15px;
+        }
+
+        .module-section {
+            background: white;
+            border-radius: 8px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            border-left: 4px solid #1a5f7a;
+        }
+
+        .module-title {
+            color: #1a5f7a;
+            font-size: 22px;
+            margin-bottom: 15px;
+            font-weight: 700;
+        }
+
+        h2 {
+            color: #0f3a47;
+            font-size: 16px;
+            margin: 20px 0 12px 0;
+            padding-bottom: 8px;
+            border-bottom: 2px solid #10b981;
+        }
+
+        .subsection {
+            margin-bottom: 20px;
+        }
+
+        .subsection-title {
+            font-weight: 600;
+            color: #1a5f7a;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        ul {
+            margin-left: 20px;
+            font-size: 13px;
+        }
+
+        li {
+            margin-bottom: 8px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+            font-size: 12px;
+        }
+
+        table th {
+            background: #f3f4f6;
+            padding: 10px;
+            text-align: left;
+            font-weight: 600;
+            border-bottom: 2px solid #d1d5db;
+            color: #1a5f7a;
+        }
+
+        table td {
+            padding: 10px;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .feature-box {
+            background: #f0fdf4;
+            border: 1px solid #10b981;
+            border-radius: 6px;
+            padding: 12px;
+            margin: 12px 0;
+            font-size: 12px;
+        }
+
+        .feature-box strong {
+            color: #166534;
+        }
+
+        .warning-box {
+            background: #fef3c7;
+            border: 1px solid #fbbf24;
+            border-radius: 6px;
+            padding: 12px;
+            margin: 12px 0;
+            font-size: 12px;
+            color: #92400e;
+        }
+
+        .code {
+            background: #1a1a1a;
+            color: #d4d4d4;
+            padding: 12px;
+            border-radius: 4px;
+            overflow-x: auto;
+            font-family: monospace;
+            font-size: 11px;
+            margin: 12px 0;
+        }
+
+        .layout-diagram {
+            background: #f9fafb;
+            border: 1px solid #e5e7eb;
+            border-radius: 6px;
+            padding: 12px;
+            margin: 12px 0;
+            font-family: monospace;
+            font-size: 11px;
+            overflow-x: auto;
+        }
+
+        .summary-box {
+            background: #eff6ff;
+            border-left: 4px solid #3b82f6;
+            padding: 12px;
+            margin: 12px 0;
+            font-size: 12px;
+        }
+
+        .summary-box strong {
+            color: #1e40af;
+        }
+
+        .pill {
+            display: inline-block;
+            background: #dbeafe;
+            color: #1e40af;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+            margin-right: 6px;
+            margin-bottom: 6px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>AIvio — Modules 6-9 (Remaining) Specifications</h1>
+        <p class="subtitle">Consolidated UX specifications for Dienstplanung, PDL-Cockpit, Abrechnung, Auswertungen, and Mobile App.</p>
+
+        <!-- MODULE 6: DIENSTPLANUNG -->
+        <div class="module-section">
+            <div class="module-title">6. Dienstplanung (Shift Planning)</div>
+
+            <div class="subsection">
+                <div class="subsection-title">Purpose</div>
+                <p>Monthly staff scheduling: assign Mitarbeiter to shifts/tours/days. Links to Tourenplanung and calendar system.</p>
+            </div>
+
+            <h2>Core Views</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>View</th>
+                        <th>User</th>
+                        <th>Key Elements</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Month Calendar</strong></td>
+                        <td>PDL, Disposition</td>
+                        <td>Grid calendar, each day shows assigned shifts/tours. Drag employee to shift, auto-check availability.</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Employee Row View</strong></td>
+                        <td>PDL, HR</td>
+                        <td>One row per employee, monthly timeline. Show shifts, absences, vacations. Color code by type (tour, on-call, off).</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Shift Templates</strong></td>
+                        <td>PDL</td>
+                        <td>Pre-configured shift patterns (e.g., "Full-time Mon-Fri 8-16h", "Part-time Tue/Thu"). Copy-to-month.</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Conflict Detection</strong></td>
+                        <td>PDL (auto-warnings)</td>
+                        <td>Warn if employee assigned to overlapping shifts, missing breaks, exceeds max hours.</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h2>Interaction Patterns</h2>
+            <ul>
+                <li><strong>Drag-and-Drop:</strong> Drag employee from sidebar into calendar cell → assign to shift. Drag to move shift to different day.</li>
+                <li><strong>Absence Tracking:</strong> Mark vacation, sick leave, training as separate event type. Gray out employee availability.</li>
+                <li><strong>Copy Previous Month:</strong> One-click "Use April's schedule" button → prepopulates May with same pattern.</li>
+                <li><strong>Vacation Request Integration:</strong> Sync with HR system (if available) to auto-block vacation dates.</li>
+                <li><strong>Print/Export:</strong> Monthly schedule as PDF for posting in break room or email to staff.</li>
+            </ul>
+
+            <div class="feature-box">
+                <strong>Mobile Support:</strong> On tablets, allow drag-drop to assign shifts. On phones, switch to table view (employee name | Mon | Tue | Wed...) with tap-to-assign.
+            </div>
+
+            <h2>Validation Rules</h2>
+            <ul>
+                <li>No more than 10h consecutive work (German labor law)</li>
+                <li>Minimum 11h break between shifts (German law)</li>
+                <li>No assignment to shifts requiring qualifications employee doesn't have</li>
+                <li>Part-time employee not over-booked beyond contract hours</li>
+                <li>Full-time coverage maintained (if needed) — suggest reassignment if gap appears</li>
+            </ul>
+        </div>
+
+        <!-- MODULE 7: PDL-COCKPIT -->
+        <div class="module-section">
+            <div class="module-title">7. PDL-Cockpit (Leadership Dashboard & Audit)</div>
+
+            <div class="subsection">
+                <div class="subsection-title">Purpose</div>
+                <p>Real-time operational and compliance oversight for Pflegedienstleitung. Two sub-views: PLAN-IST (operations) and MD-Cockpit (compliance).</p>
+            </div>
+
+            <h2>Sub-Module A: PLAN-IST (Operations Audit)</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Metric</th>
+                        <th>Definition</th>
+                        <th>Alert Threshold</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Tour Completion %</strong></td>
+                        <td>Tours started vs. planned this month</td>
+                        <td>Red if < 95%</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Unfinished Tours</strong></td>
+                        <td>Tours started but not completed (Gestoppte touren)</td>
+                        <td>Red if any</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Documentation Gaps</strong></td>
+                        <td>Visits without signed Leistungsnachweise</td>
+                        <td>Yellow if > 5</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Revenue Variance</strong></td>
+                        <td>PLAN revenue vs. IST (billed) revenue</td>
+                        <td>Yellow if > 5% variance</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Cost Efficiency</strong></td>
+                        <td>Avg Wirtschaftlichkeit % across tours</td>
+                        <td>Yellow if < 75%</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div class="layout-diagram">
+┌─────────────────────────────────────────────┐
+│ PLAN-IST Overview (Monthly)                 │
+├─────────────────────────────────────────────┤
+│                                             │
+│  [4 KPI Cards]:                             │
+│  ✓ 98% Tours Completed                      │
+│  ⚠️  3 Docs Unsigned                       │
+│  ✓ Revenue €45.2k (PLAN €43.8k)             │
+│  ✓ Avg Efficiency: 81%                      │
+│                                             │
+│  [Detail Drill-Down Button]:                │
+│  → "Einzelne Touren anschauen"              │
+│                                             │
+└─────────────────────────────────────────────┘
+            </div>
+
+            <h2>Sub-Module B: MD-Cockpit (Compliance & MDK Audit Prep)</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Check</th>
+                        <th>What We Track</th>
+                        <th>PDL Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Documentation Completeness</strong></td>
+                        <td>% of visits with SIS, care plan, vitals, assessments per Expertenstandards</td>
+                        <td>Drill down to patient, see gaps, generate AI-suggested corrections</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Qualification Review</strong></td>
+                        <td>All staff certifications valid? Any expired, any flagged overrides?</td>
+                        <td>View staff list, filter by certification type, see expiration dates</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Quality Findings</strong></td>
+                        <td>AI anomaly detection: unusual vital signs, missed documentation patterns</td>
+                        <td>Review flagged cases, approve/dismiss, escalate if needed</td>
+                    </tr>
+                    <tr>
+                        <td><strong>MDK Preparation Checklist</strong></td>
+                        <td>Pre-audit checklist: all required docs, no gaps, staff files complete</td>
+                        <td>One-click export of audit-ready documentation package</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div class="feature-box">
+                <strong>AI-Powered Suggestions:</strong> Claude NLP analyzes care documentation and suggests corrections for common errors (missing timestamps, vague notes, incomplete assessments). PDL reviews and approves before Leistungsnachweise submission.
+            </div>
+
+            <h2>Key Workflows</h2>
+            <div class="subsection">
+                <div class="subsection-title">Workflow: Investigate a Variance</div>
+                <ul>
+                    <li>PDL sees "3 unsigned docs" warning on PLAN-IST dashboard</li>
+                    <li>Clicks "Details anschauen" → filtered list of unsigned Leistungsnachweise</li>
+                    <li>For each: patient name, service, date, staff member, reason unsigned</li>
+                    <li>Click to send notification to staff member: "Please sign by end of day"</li>
+                    <li>Auto-escalate if unsigned after 24h</li>
+                </ul>
+            </div>
+
+            <div class="subsection">
+                <div class="subsection-title">Workflow: Prepare for MDK Audit</div>
+                <ul>
+                    <li>PDL clicks "MD-Cockpit" tab, sees audit readiness checklist</li>
+                    <li>98% docs complete, 0 expired certs, 2 flagged quality findings</li>
+                    <li>Click on flagged findings, review AI-suggested corrections</li>
+                    <li>Approve suggestions or manually edit</li>
+                    <li>Click "Exportieren für MDK" → PDF package ready for auditor</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- MODULE 8: ABRECHNUNG -->
+        <div class="module-section">
+            <div class="module-title">8. Abrechnung (Billing / DTA Submission)</div>
+
+            <div class="subsection">
+                <div class="subsection-title">Purpose</div>
+                <p>Monthly billing overview: which months/services already submitted to insurance, which still pending. DTA (Datentransferformat) file generation for Krankenkasse submission.</p>
+            </div>
+
+            <h2>Core Views</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>View</th>
+                        <th>User</th>
+                        <th>Key Data</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Billing Calendar</strong></td>
+                        <td>PDL, Buchhalter</td>
+                        <td>Grid: months × patients. Color: Green (submitted), Yellow (pending), Red (with error). Click for detail.</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Monthly Summary</strong></td>
+                        <td>PDL, Buchhalter</td>
+                        <td>Total services billed this month, total revenue claimed, # of Leistungsnachweise submitted, approval %, expected reimbursement.</td>
+                    </tr>
+                    <tr>
+                        <td><strong>DTA Submission</strong></td>
+                        <td>PDL, Buchhalter</td>
+                        <td>Generate DTA file for chosen month/insurance, validate, download, submit to Krankenkasse (or use integration).</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Billing History</strong></td>
+                        <td>PDL, Buchhalter, GF</td>
+                        <td>Archive of submitted DTAs, approval dates, reimbursement status, any rejections/adjustments from Krankenkasse.</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h2>Workflow: Monthly DTA Submission</h2>
+            <div class="feature-box">
+                1. PDL clicks "April 2026" in billing calendar<br>
+                2. Sees: 42 patients × ~8 services each = ~320 Leistungsnachweise<br>
+                3. Status: 298 signed, 22 pending signature (shows which ones + staff names)<br>
+                4. "Alle unterzeichnet?" check: NO → prompt PDL to chase signatures<br>
+                5. Once all signed: "DTA generieren" button<br>
+                6. System validates: All docs complete? Insurance data correct? No errors?<br>
+                7. Download DTA file (encrypted ZIP) + submit via portal or email<br>
+                8. Track submission date, insurance acknowledgment (auto-import if integrated)<br>
+            </div>
+
+            <h2>Error Handling</h2>
+            <ul>
+                <li><strong>Missing Patient Insurance:</strong> Alert if insurance type or fund ID missing before DTA generation</li>
+                <li><strong>Service Not in Catalog:</strong> If custom service used, flag as non-standard, allow override with notes</li>
+                <li><strong>Duplicate Billing:</strong> Check for overlapping Leistungsnachweise for same patient/service/date → warn before submit</li>
+                <li><strong>Rejection from Krankenkasse:</strong> If received (via manual upload or API), log in history, flag for PDL review + correction</li>
+            </ul>
+
+            <div class="warning-box">
+                <strong>⚠️ Compliance:</strong> All DTA submissions must be legally signed by GF or authorized PDL. Audit trail required: who submitted, when, file hash, insurance response.
+            </div>
+        </div>
+
+        <!-- MODULE 9: AUSWERTUNGEN -->
+        <div class="module-section">
+            <div class="module-title">9. Auswertungen (Business Analytics / Sießegger Reports)</div>
+
+            <div class="subsection">
+                <div class="subsection-title">Purpose</div>
+                <p>Business intelligence dashboards aligned with Sießegger ambulante Pflege profitability framework. KPIs for financial health, operational efficiency, staffing.</p>
+            </div>
+
+            <h2>Sießegger Framework Overview</h2>
+            <p>The Sießegger methodology is a German ambulante Pflege profitability model focused on:</p>
+            <ul>
+                <li><strong>Erlös (Revenue):</strong> Actual billings to Krankenkasse per service/patient</li>
+                <li><strong>Kosten (Costs):</strong> Mitarbeiterlohnkosten, Overhead, material, Fahrtkosten</li>
+                <li><strong>Deckungsbeitrag (Contribution Margin):</strong> Erlös - variable Kosten (Gewinn pro Leistung)</li>
+                <li><strong>Gemeinkosten (Overhead):</strong> Fixed costs (Miete, Verwaltung, etc.), allocated across services</li>
+                <li><strong>Wirtschaftlichkeit (Efficiency):</strong> Billable hours vs. total labor hours</li>
+            </ul>
+
+            <h2>Key Dashboards</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Dashboard</th>
+                        <th>Metrics</th>
+                        <th>Frequency</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Monthly P&L</strong></td>
+                        <td>Revenue (planned vs. actual), labor costs, overhead, contribution margin, net profit</td>
+                        <td>Updated daily, finalized monthly</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Profitability by Service</strong></td>
+                        <td>Erlös, variable cost, margin % for each Leistung type</td>
+                        <td>Monthly</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Profitability by Patient</strong></td>
+                        <td>Total revenue vs. cost for each patient (highlight high/low margin)</td>
+                        <td>Monthly</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Staff Utilization</strong></td>
+                        <td>Billable hours, overhead hours, efficiency % per staff member or team</td>
+                        <td>Weekly</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Trend Analysis</strong></td>
+                        <td>Revenue, margin, efficiency over 3/6/12 months. Forecast next quarter.</td>
+                        <td>Monthly</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div class="layout-diagram">
+┌────────────────────────────────────────────────┐
+│ Monthly P&L Dashboard                          │
+├────────────────────────────────────────────────┤
+│                                                │
+│ Planned Revenue:   €50.000 ────┐              │
+│ Actual Revenue:    €48.200 ─┐  │ ✓ 96%       │
+│                             │  │              │
+│ Labor Costs:       €32.000  │  │ (65% ratio) │
+│ Material:          €1.200   │                 │
+│ Fahrtkosten:       €2.100   │                 │
+│ Overhead (Miete):  €4.500   │                 │
+│                             │                 │
+│ Contribution:      €8.400   └──────> 17.4%   │
+│                                                │
+└────────────────────────────────────────────────┘
+            </div>
+
+            <h2>Key Features</h2>
+            <ul>
+                <li><strong>Drill-Down:</strong> Click on any metric → drill to service level, patient level, staff level</li>
+                <li><strong>Comparison:</strong> Month-over-month, year-over-year, vs. budget (if set)</li>
+                <li><strong>Forecasting:</strong> Simple forecast based on 3-month trend (machine learning optional)</li>
+                <li><strong>Export:</strong> PDF reports (for GF, accounting), Excel for detailed analysis</li>
+                <li><strong>Alerts:</strong> Automated alerts if key KPIs deviate > 10% from target</li>
+            </ul>
+
+            <div class="feature-box">
+                <strong>AI-Powered Insights:</strong> Claude analyzes P&L trends and suggests operational improvements (e.g., "Service X has low margin; consider renegotiating rates or removing" or "Mitarbeiter Y has 75% utilization; consider more patient assignments or outsourcing").
+            </div>
+        </div>
+
+        <!-- MODULE 10: MOBILE APP -->
+        <div class="module-section">
+            <div class="module-title">10. Mobile App (iOS + Android) for Pflegekräfte</div>
+
+            <div class="subsection">
+                <div class="subsection-title">Purpose</div>
+                <p>Self-service app for care workers: view assigned tour, navigate between patients, capture documentation, sign off on services. Works offline; syncs when connectivity returns.</p>
+            </div>
+
+            <h2>Platform Requirements</h2>
+            <ul>
+                <li><strong>iOS:</strong> 14.0+ (iPhone 6+, iPad)</li>
+                <li><strong>Android:</strong> 10+ (API 29+)</li>
+                <li><strong>Tech Stack:</strong> React Native or Flutter for code sharing; native modules for Maps, Camera (signature/documentation photo), Offline sync (SQLite)</li>
+            </ul>
+
+            <h2>Core Screens</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Screen</th>
+                        <th>Purpose</th>
+                        <th>Key Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Login</strong></td>
+                        <td>Auth via company credentials (same as web login)</td>
+                        <td>Email/password, phone verification (optional), biometric unlock option</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Today's Tour</strong></td>
+                        <td>Home screen: today's assigned tour, all visits, time, location, notes</td>
+                        <td>Start tour, pause, resume, navigate to patient</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Patient Detail</strong></td>
+                        <td>Patient summary: care plan, vitals, allergies, emergency contact, care level, special notes</td>
+                        <td>View care instructions, call emergency contact, share patient location with office</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Service Documentation</strong></td>
+                        <td>Capture proof of service: vital signs, activity notes, signature</td>
+                        <td>Fill form (vitals, checkbox items), take photo of patient instructions (optional), patient signature (pad or PIN)</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Navigation</strong></td>
+                        <td>Route to next patient from current location</td>
+                        <td>Integrated Apple Maps/Google Maps, estimated arrival time, address copied from patient file</td>
+                    </tr>
+                    <tr>
+                        <td><strong>My Schedule</strong></td>
+                        <td>Weekly view of assigned tours, days off, training</td>
+                        <td>Swap shift requests (if enabled), call PDL with questions</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Time Tracking</strong></td>
+                        <td>Manual check-in/out at patients (if no auto-detection)</td>
+                        <td>Start/stop timer for billable hours, track breaks</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Messages / Alerts</strong></td>
+                        <td>Notifications from PDL: last-minute changes, urgent notes, new tasks</td>
+                        <td>Read, acknowledge, reply if needed</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div class="layout-diagram">
+┌─────────────────────────────────────┐
+│ Mobile App: Today's Tour Screen     │
+├─────────────────────────────────────┤
+│                                     │
+│ Tour 7 — Nord                       │
+│ 4 Einsätze | Start: 08:30           │
+│ Anna Schmidt                         │
+│                                     │
+│ [↓ Scroll]                          │
+│                                     │
+│ 1. ⏱️ Klaus Bauer        08:30      │
+│    Körperpflege | 60 min            │
+│    Musterstr. 42, München           │
+│    [→ Navigate] [Start]             │
+│                                     │
+│ 2. ⏱️ Petra Krause        09:45      │
+│    Hauswirtschaft | 75 min          │
+│    Leopoldstr. 55, München          │
+│    [→ Navigate] [Start]             │
+│                                     │
+│ ... 2 mehr ...                      │
+│                                     │
+│ [🔴 Tour beenden]                   │
+└─────────────────────────────────────┘
+            </div>
+
+            <h2>Key Patterns</h2>
+            <ul>
+                <li><strong>Offline-First Sync:</strong> All tour, patient, documentation data cached locally. Queued for sync when online. Never lose work.</li>
+                <li><strong>Auto-Geolocation:</strong> Optional GPS tracking (with consent) to auto-start visit timer. Respect privacy: data only stored if enabled, deleted after shift.</li>
+                <li><strong>Signature Capture:</strong> Lightweight canvas-based signature pad (or PIN fallback). Auto-timestamp. No external API needed.</li>
+                <li><strong>Vital Signs Form:</strong> Large input fields, numeric keyboard, autocomplete previous vitals (optional). Inline plausibility warnings.</li>
+                <li><strong>Dark Mode:</strong> System-level dark mode support for visibility in outdoor/bright light.</li>
+                <li><strong>Battery Saver:</strong> Minimize background sync, allow manual "sync now" button to save battery life.</li>
+                <li><strong>Biometric Login:</strong> Face ID / fingerprint unlock after initial login for faster re-entry.</li>
+            </ul>
+
+            <h2>Accessibility</h2>
+            <ul>
+                <li><strong>Large Tap Targets:</strong> All buttons 44px minimum, even on small phones</li>
+                <li><strong>High Contrast:</strong> 4.5:1 text contrast, dark text on light background</li>
+                <li><strong>Screen Reader:</strong> Full VoiceOver (iOS) / TalkBack (Android) support with labels and descriptions</li>
+                <li><strong>Text Size:</strong> Respect system font size setting; no fixed small fonts</li>
+                <li><strong>One-Handed UI:</strong> Key actions (Start, End, Save) within thumb-reach zone of screen</li>
+            </ul>
+
+            <div class="feature-box">
+                <strong>Offline Support:</strong> All core functionality works offline (tour view, documentation capture, navigation). Sync automatically on WiFi/cellular reconnect. Never prompt user to "sync now" unless explicitly requested.
+            </div>
+
+            <div class="warning-box">
+                <strong>Privacy & Security:</strong> No sensitive data (patient info, signatures, vitals) logged to analytics. Geolocation opt-in only. All data encrypted in transit and at rest. App does NOT work after logout or session expiration.
+            </div>
+
+            <h2>Compliance & Data Protection</h2>
+            <ul>
+                <li><strong>DSGVO-Compliant:</strong> No data synced to US servers (if using Firebase, use EU instance or self-hosted backend)</li>
+                <li><strong>Audit Log:</strong> Who accessed which patient data, when, and what was documented</li>
+                <li><strong>Consent Management:</strong> Geolocation, biometric, photo capture all require explicit consent</li>
+                <li><strong>App-Level Security:</strong> Session timeout (15 min default), forced reauth on app background > 1 hour</li>
+            </ul>
+        </div>
+
+        <!-- SUMMARY TABLE -->
+        <div class="module-section" style="background: #f0fdf4; border-left-color: #10b981;">
+            <div class="module-title" style="color: #166534;">✓ All 9 Modules Complete — Summary</div>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Module</th>
+                        <th>Primary Users</th>
+                        <th>Key Complexity</th>
+                        <th>Mobile Support</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>1. Login</td>
+                        <td>All</td>
+                        <td>Security (no credential leakage), password reset</td>
+                        <td>Mobile + Desktop</td>
+                    </tr>
+                    <tr>
+                        <td>2. Navigation</td>
+                        <td>All</td>
+                        <td>Role-based visibility, consistent structure</td>
+                        <td>Sidebar (desktop) + Hamburger (mobile)</td>
+                    </tr>
+                    <tr>
+                        <td>3. Dashboard</td>
+                        <td>All (role-specific)</td>
+                        <td>KPI selection per role, real-time data</td>
+                        <td>Mobile-first responsive</td>
+                    </tr>
+                    <tr>
+                        <td>4. Stammdaten</td>
+                        <td>PDL, Pflegekraft, Admin</td>
+                        <td>6 sub-modules, offline sync, qualification checks</td>
+                        <td>Desktop + mobile (docs, vitals)</td>
+                    </tr>
+                    <tr>
+                        <td>5. Tourenplanung</td>
+                        <td>Disposition, PDL</td>
+                        <td>Kanban drag-drop, cost calculation, qual checks, maps</td>
+                        <td>Desktop primary, tablet support</td>
+                    </tr>
+                    <tr>
+                        <td>6. Dienstplanung</td>
+                        <td>PDL, Disposition, HR</td>
+                        <td>Calendar view, labor law validation, shift templates</td>
+                        <td>Desktop + tablet</td>
+                    </tr>
+                    <tr>
+                        <td>7. PDL-Cockpit</td>
+                        <td>PDL, GF</td>
+                        <td>Real-time PLAN-IST, MD audit, AI-powered suggestions</td>
+                        <td>Desktop primary</td>
+                    </tr>
+                    <tr>
+                        <td>8. Abrechnung</td>
+                        <td>PDL, Buchhalter, GF</td>
+                        <td>DTA generation, compliance, Krankenkasse integration</td>
+                        <td>Desktop primary</td>
+                    </tr>
+                    <tr>
+                        <td>9. Auswertungen</td>
+                        <td>PDL, GF, Buchhalter</td>
+                        <td>Sießegger P&L, drill-down analytics, forecasting</td>
+                        <td>Desktop + mobile dashboard</td>
+                    </tr>
+                    <tr>
+                        <td>10. Mobile App</td>
+                        <td>Pflegekraft</td>
+                        <td>Offline-first sync, geolocation, biometric auth, real-time nav</td>
+                        <td>iOS 14+ / Android 10+</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div style="margin-top: 20px; padding: 15px; background: white; border-radius: 6px;">
+                <p style="font-size: 13px; color: #166534; margin-bottom: 10px;">
+                    <strong>Accessibility Compliance:</strong> All modules meet WCAG 2.2 AA standards (4.5:1 contrast, 44px touch targets, full keyboard nav, ARIA labels, mobile-first responsive, German UX copy).
+                </p>
+                <p style="font-size: 13px; color: #166534;">
+                    <strong>User Testing:</strong> Recommend 5+ interviews per module with target users (Pflegekraft, PDL, Disposition, GF) to validate workflows before implementation.
+                </p>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

@@ -11,6 +11,10 @@ import {
 } from "drizzle-orm/pg-core";
 import { tenants } from "./tenants.js";
 import { staff } from "./staff.js";
+<<<<<<< HEAD
+import { tours } from "./tours.js";
+=======
+>>>>>>> develop
 
 export const shiftTypeEnum = pgEnum("shift_type", [
   "morning",
@@ -45,7 +49,12 @@ export const shifts = pgTable("shifts", {
   staffId: text("staff_id")
     .notNull()
     .references(() => staff.id, { onDelete: "restrict" }),
+<<<<<<< HEAD
+  templateId: text("template_id").references(() => shiftTemplates.id, { onDelete: "set null" }),
+  tourId: text("tour_id").references(() => tours.id, { onDelete: "set null" }),
+=======
   templateId: text("template_id"),
+>>>>>>> develop
   shiftDate: date("shift_date").notNull(),
   shiftType: shiftTypeEnum("shift_type").notNull(),
   startTime: time("start_time").notNull(),

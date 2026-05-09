@@ -1,10 +1,19 @@
 "use client";
 
 import React, { useState } from "react";
+<<<<<<< HEAD
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { Button } from "../atoms/Button";
+import { Input } from "../atoms/Input";
+import { PatientCard } from "../organisms/PatientCard";
+import { CreatePatientModal } from "./CreatePatientModal";
+=======
 import { Button } from "../atoms/Button";
 import { Input } from "../atoms/Input";
 import { Card, CardContent, CardHeader } from "../molecules/Card";
 import { PatientCard } from "../organisms/PatientCard";
+>>>>>>> develop
 import { usePatients } from "@/hooks/usePatients";
 
 interface PatientListProps {
@@ -14,6 +23,18 @@ interface PatientListProps {
 const PatientListImpl: React.FC<PatientListProps> = ({ onPatientSelect }) => {
   const [searchQuery, setSearchQuery] = useState("");
   const { patients, filteredPatients: filtered, isLoading } = usePatients(searchQuery);
+<<<<<<< HEAD
+  const [showCreateModal, setShowCreateModal] = useState(false);
+  const router = useRouter();
+
+  const filteredPatients = filtered;
+
+  const handleSelect = (patientId: string) => {
+    if (onPatientSelect) {
+      onPatientSelect(patientId);
+    } else {
+      router.push(`/patients/${patientId}`);
+=======
   const [showAddForm, setShowAddForm] = useState(false);
 
   const filteredPatients = filtered;
@@ -22,6 +43,7 @@ const PatientListImpl: React.FC<PatientListProps> = ({ onPatientSelect }) => {
     if (confirm("Sind Sie sicher, dass Sie diesen Patienten löschen möchten?")) {
       // Delete functionality to be implemented
       console.log("Delete patient:", patientId);
+>>>>>>> develop
     }
   };
 
@@ -47,6 +69,22 @@ const PatientListImpl: React.FC<PatientListProps> = ({ onPatientSelect }) => {
         {/* Patient Count */}
         <div className="flex items-center justify-between">
           <p className="text-caption text-slate-600 dark:text-slate-400">
+<<<<<<< HEAD
+            {filteredPatients.length} von {patients.length} Klienten
+          </p>
+          <div className="flex items-center gap-2">
+            <Link href="/patients/import">
+              <Button size="sm" variant="secondary">
+                Importieren
+              </Button>
+            </Link>
+            <Button size="sm" onClick={() => setShowCreateModal(true)}>
+              + Klient anlegen
+            </Button>
+          </div>
+        </div>
+
+=======
             {filteredPatients.length} von {patients.length} Patienten
           </p>
           <Button size="sm" onClick={() => setShowAddForm(!showAddForm)}>
@@ -71,6 +109,7 @@ const PatientListImpl: React.FC<PatientListProps> = ({ onPatientSelect }) => {
           </Card>
         )}
 
+>>>>>>> develop
         {/* Patient List */}
         {isLoading ? (
           <div className="text-center py-12">
@@ -82,24 +121,46 @@ const PatientListImpl: React.FC<PatientListProps> = ({ onPatientSelect }) => {
               <PatientCard
                 key={patient.id}
                 patient={patient}
+<<<<<<< HEAD
+                onSelect={() => handleSelect(patient.id)}
+=======
                 onSelect={() => onPatientSelect?.(patient.id)}
                 onDelete={() => handleDelete(patient.id)}
+>>>>>>> develop
               />
             ))}
           </div>
         ) : (
           <div className="text-center py-12">
             <p className="text-body text-slate-600 dark:text-slate-400 mb-3">
+<<<<<<< HEAD
+              {searchQuery ? "Keine Klienten gefunden" : "Noch keine Klienten vorhanden"}
+            </p>
+            {searchQuery ? (
+              <Button size="sm" variant="secondary" onClick={() => setSearchQuery("")}>
+                Suche zurücksetzen
+              </Button>
+            ) : (
+              <Button size="sm" onClick={() => setShowCreateModal(true)}>
+                Ersten Klient anlegen
+              </Button>
+=======
               {searchQuery ? "Keine Patienten gefunden" : "Keine Patienten vorhanden"}
             </p>
             {searchQuery && (
               <Button size="sm" variant="secondary" onClick={() => setSearchQuery("")}>
                 Suche zurücksetzen
               </Button>
+>>>>>>> develop
             )}
           </div>
         )}
       </div>
+<<<<<<< HEAD
+
+      <CreatePatientModal isOpen={showCreateModal} onClose={() => setShowCreateModal(false)} />
+=======
+>>>>>>> develop
     </div>
   );
 };

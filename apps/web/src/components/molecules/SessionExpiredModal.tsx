@@ -11,6 +11,20 @@ export function SessionExpiredModal() {
     function handleSessionExpired() {
       setVisible(true);
     }
+<<<<<<< HEAD
+    function handleSessionRestored() {
+      setVisible(false);
+    }
+    window.addEventListener("session:expired", handleSessionExpired);
+    window.addEventListener("session:restored", handleSessionRestored);
+    return () => {
+      window.removeEventListener("session:expired", handleSessionExpired);
+      window.removeEventListener("session:restored", handleSessionRestored);
+    };
+  }, []);
+
+  if (!visible) return null;
+=======
     window.addEventListener("session:expired", handleSessionExpired);
     return () => window.removeEventListener("session:expired", handleSessionExpired);
   }, []);
@@ -21,6 +35,7 @@ export function SessionExpiredModal() {
     pathname?.startsWith("/onboarding");
 
   if (!visible || isAuthPage) return null;
+>>>>>>> develop
 
   const returnTo = pathname && pathname !== "/login" ? pathname : undefined;
   const loginHref = returnTo ? `/login?returnTo=${encodeURIComponent(returnTo)}` : "/login";
