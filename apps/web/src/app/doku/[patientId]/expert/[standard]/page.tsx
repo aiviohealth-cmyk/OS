@@ -94,10 +94,25 @@ const BRADEN_CATEGORIES = [
 // ─── MNA: Mini Nutritional Assessment ────────────────────────────────────────
 
 const MNA_ITEMS = [
+<<<<<<< HEAD
   { id: "q1", label: "Hat in den letzten 3 Monaten Nahrungsaufnahme abgenommen?", max: 2 },
   { id: "q2", label: "Gewichtsverlust in den letzten 3 Monaten?", max: 3 },
   { id: "q3", label: "Mobilität", max: 2 },
   { id: "q4", label: "Akute Erkrankung oder Stress in den letzten 3 Monaten?", max: 2 },
+=======
+  {
+    id: "q1",
+    label: "Hat in den letzten 3 Monaten Nahrungsaufnahme abgenommen?",
+    max: 2,
+  },
+  { id: "q2", label: "Gewichtsverlust in den letzten 3 Monaten?", max: 3 },
+  { id: "q3", label: "Mobilität", max: 2 },
+  {
+    id: "q4",
+    label: "Akute Erkrankung oder Stress in den letzten 3 Monaten?",
+    max: 2,
+  },
+>>>>>>> develop
   { id: "q5", label: "Neuropsychologische Probleme?", max: 2 },
   { id: "q6", label: "BMI (kg/m²)", max: 3 },
 ] as const;
@@ -116,19 +131,50 @@ function getRiskLabel(score: number, standard: StandardType): { label: string; c
   if (standard === "DEKUBITUS") {
     if (score <= 9) return { label: "Sehr hohes Risiko", color: "text-red-600 bg-red-100" };
     if (score <= 12) return { label: "Hohes Risiko", color: "text-red-500 bg-red-50" };
+<<<<<<< HEAD
     if (score <= 14) return { label: "Mittleres Risiko", color: "text-yellow-600 bg-yellow-100" };
     return { label: "Kein erhöhtes Risiko", color: "text-green-600 bg-green-100" };
+=======
+    if (score <= 14)
+      return {
+        label: "Mittleres Risiko",
+        color: "text-yellow-600 bg-yellow-100",
+      };
+    return {
+      label: "Kein erhöhtes Risiko",
+      color: "text-green-600 bg-green-100",
+    };
+>>>>>>> develop
   }
   if (standard === "ERNAEHRUNG") {
     if (score < 8) return { label: "Mangelernährt", color: "text-red-600 bg-red-100" };
     if (score < 12)
+<<<<<<< HEAD
       return { label: "Risiko der Mangelernährung", color: "text-yellow-600 bg-yellow-100" };
+=======
+      return {
+        label: "Risiko der Mangelernährung",
+        color: "text-yellow-600 bg-yellow-100",
+      };
+>>>>>>> develop
     return { label: "Normal", color: "text-green-600 bg-green-100" };
   }
   if (standard === "SCHMERZ") {
     if (score >= 7) return { label: "Starke Schmerzen", color: "text-red-600 bg-red-100" };
+<<<<<<< HEAD
     if (score >= 4) return { label: "Moderate Schmerzen", color: "text-yellow-600 bg-yellow-100" };
     return { label: "Leichte / Keine Schmerzen", color: "text-green-600 bg-green-100" };
+=======
+    if (score >= 4)
+      return {
+        label: "Moderate Schmerzen",
+        color: "text-yellow-600 bg-yellow-100",
+      };
+    return {
+      label: "Leichte / Keine Schmerzen",
+      color: "text-green-600 bg-green-100",
+    };
+>>>>>>> develop
   }
   return { label: "—", color: "text-gray-600 bg-gray-100" };
 }
@@ -401,7 +447,16 @@ export default function ExpertStandardPage() {
                         <button
                           key={opt.value}
                           type="button"
+<<<<<<< HEAD
                           onClick={() => setBradenScores((p) => ({ ...p, [cat.id]: opt.value }))}
+=======
+                          onClick={() =>
+                            setBradenScores((p) => ({
+                              ...p,
+                              [cat.id]: opt.value,
+                            }))
+                          }
+>>>>>>> develop
                           className={[
                             "p-2.5 rounded-lg border text-left text-xs transition-colors",
                             bradenScores[cat.id] === opt.value

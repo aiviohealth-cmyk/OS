@@ -1,4 +1,13 @@
-import { pgTable, text, timestamp, boolean, varchar, pgEnum, integer } from "drizzle-orm/pg-core";
+import {
+  pgTable,
+  text,
+  timestamp,
+  boolean,
+  varchar,
+  integer,
+  pgEnum,
+  jsonb,
+} from "drizzle-orm/pg-core";
 import { tenants } from "./tenants.js";
 
 export const userRoleEnum = pgEnum("user_role", [
@@ -22,9 +31,20 @@ export const users = pgTable("users", {
   lastName: varchar("last_name", { length: 100 }).notNull(),
   role: userRoleEnum("role").notNull().default("caregiver"),
   active: boolean("active").notNull().default(true),
-  inviteToken: text("invite_token"),
-  inviteTokenExpiresAt: timestamp("invite_token_expires_at", { withTimezone: true }),
   lastLoginAt: timestamp("last_login_at", { withTimezone: true }),
+  consentGivenAt: timestamp("consent_given_at", { withTimezone: true }),
+  screenshotOptIn: boolean("screenshot_opt_in").notNull().default(false),
+  settings: jsonb("settings")
+    .$type<{
+      language?: string;
+      notifications?: {
+        email?: boolean;
+        push?: boolean;
+        sms?: boolean;
+      };
+      [key: string]: unknown;
+    }>()
+    .default({}),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });

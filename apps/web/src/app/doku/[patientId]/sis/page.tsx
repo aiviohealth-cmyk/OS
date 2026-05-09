@@ -49,7 +49,15 @@ interface FieldData {
 }
 
 type FormData = Record<string, FieldData>;
+<<<<<<< HEAD
 type MeasuresDerived = Array<{ field: string; risk: RiskLevel; measures: string }>;
+=======
+type MeasuresDerived = Array<{
+  field: string;
+  risk: RiskLevel;
+  measures: string;
+}>;
+>>>>>>> develop
 
 const RISK_COLORS: Record<RiskLevel, string> = {
   niedrig: "bg-green-100 text-green-800 border-green-300",

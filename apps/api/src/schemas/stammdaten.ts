@@ -25,6 +25,7 @@ export const KostentraegerTypeEnum = z.enum([
   "privat",
 ]);
 
+<<<<<<< HEAD
 export const VertreterTypEnum = z.enum(["betreuer", "vorsorgevollmacht", "elternteil", "keine"]);
 
 export const KostentraegerTypEnum = z.enum(["gkv", "pkv", "beihilfe", "selbstzahler"]);
@@ -61,6 +62,8 @@ export const SturzrisikoEnum = z.enum(["niedrig", "mittel", "hoch"]);
 
 export const DekubitusrisikoEnum = z.enum(["kein", "niedrig", "mittel", "hoch"]);
 
+=======
+>>>>>>> develop
 export const ContractStatusEnum = z.enum(["active", "suspended", "terminated"]);
 
 export const FrequencyEnum = z.enum(["daily", "weekly", "as_needed"]);
@@ -92,6 +95,7 @@ export const PatientCreateSchema = z.object({
   lat: z.number().int().optional(), // microdegrees
   lng: z.number().int().optional(),
   consentGivenAt: z.string().datetime().optional(),
+<<<<<<< HEAD
   // Hausarzt-Block (SGB V §37)
   hausarztName: z.string().max(255).optional(),
   hausarztAdresse: z.string().max(255).optional(),
@@ -174,6 +178,8 @@ export const PatientCreateSchema = z.object({
   betreuungsgerichtBez: z.string().max(255).nullable().optional(),
   betreuungsgerichtAz: z.string().max(100).nullable().optional(),
   naechsterAngehoerigeName: z.string().max(255).nullable().optional(),
+=======
+>>>>>>> develop
 });
 
 export const PatientUpdateSchema = PatientCreateSchema.partial();

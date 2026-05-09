@@ -3,6 +3,44 @@ import { z } from "zod";
 import { AuthService } from "../services/auth.js";
 import { db } from "@aivio/db";
 
+<<<<<<< HEAD
+=======
+const BUNDESLAENDER = [
+  "BW",
+  "BY",
+  "BE",
+  "BB",
+  "HB",
+  "HH",
+  "HE",
+  "MV",
+  "NI",
+  "NW",
+  "RP",
+  "SL",
+  "SN",
+  "ST",
+  "SH",
+  "TH",
+] as const;
+
+const SignupSchema = z.object({
+  tenantName: z.string().min(2).max(255),
+  tenantSlug: z
+    .string()
+    .min(2)
+    .max(100)
+    .regex(/^[a-z0-9-]+$/),
+  bundesland: z.enum(BUNDESLAENDER),
+  ikNummer: z.string().optional(),
+  email: z.string().email(),
+  password: z.string().min(8),
+  firstName: z.string().min(1).max(100),
+  lastName: z.string().min(1).max(100),
+  consent: z.boolean(),
+});
+
+>>>>>>> develop
 const LoginSchema = z.union([
   z.object({ email: z.string().email(), password: z.string().min(6) }),
   z.object({ compositeId: z.string().regex(/^\d+:\d+$/), password: z.string().min(6) }),
@@ -25,20 +63,108 @@ const InviteStaffSchema = z.object({
 
 const AcceptInviteSchema = z.object({
   email: z.string().email(),
+<<<<<<< HEAD
   token: z.string(),
+=======
+  token: z.string().min(1),
+>>>>>>> develop
   newPassword: z.string().min(8),
 });
 
 export async function registerAuthRoutes(fastify: any) {
   const authService = new AuthService(db);
 
+<<<<<<< HEAD
+=======
+  // POST /api/v1/auth/signup
+  fastify.post(
+    "/api/v1/auth/signup",
+    {
+      schema: {
+        description: "Register a new Pflegedienst (tenant) and admin user",
+        tags: ["Auth"],
+        body: {
+          type: "object",
+          required: [
+            "tenantName",
+            "tenantSlug",
+            "bundesland",
+            "email",
+            "password",
+            "firstName",
+            "lastName",
+            "consent",
+          ],
+          properties: {
+            tenantName: { type: "string", minLength: 2, maxLength: 255 },
+            tenantSlug: { type: "string", minLength: 2, maxLength: 100, pattern: "^[a-z0-9-]+$" },
+            bundesland: { type: "string", enum: [...BUNDESLAENDER] },
+            ikNummer: { type: "string" },
+            email: { type: "string", format: "email" },
+            password: { type: "string", minLength: 8 },
+            firstName: { type: "string", minLength: 1, maxLength: 100 },
+            lastName: { type: "string", minLength: 1, maxLength: 100 },
+            consent: { type: "boolean", description: "DSGVO-Einwilligung — muss true sein" },
+          },
+        },
+        response: {
+          201: {
+            type: "object",
+            properties: {
+              tenantId: { type: "string" },
+              userId: { type: "string" },
+              message: { type: "string" },
+            },
+          },
+        },
+      },
+    },
+    async (request: FastifyRequest, reply: FastifyReply) => {
+      try {
+        const data = SignupSchema.parse(request.body);
+        if (!data.consent) {
+          return reply.code(422).send({
+            errors: [{ field: "consent", message: "DSGVO-Einwilligung ist erforderlich" }],
+          });
+        }
+        const result = await authService.signup({
+          tenantName: data.tenantName,
+          tenantSlug: data.tenantSlug,
+          bundesland: data.bundesland,
+          ikNummer: data.ikNummer,
+          email: data.email,
+          password: data.password,
+          firstName: data.firstName,
+          lastName: data.lastName,
+          consentGivenAt: new Date(),
+        });
+        return reply.code(201).send({
+          ...result,
+          message: "Registration successful. You can now log in.",
+        });
+      } catch (error: any) {
+        if (
+          error.message === "Email already registered" ||
+          error.message === "Tenant slug already taken"
+        ) {
+          return reply.code(409).send({ error: error.message });
+        }
+        return reply.code(400).send({ error: error.message || "Signup failed" });
+      }
+    }
+  );
+
+>>>>>>> develop
   // POST /api/v1/auth/login
   fastify.post(
     "/api/v1/auth/login",
     {
+<<<<<<< HEAD
       config: {
         rateLimit: { max: 10, timeWindow: "1 minute" },
       },
+=======
+>>>>>>> develop
       schema: {
         description: "Login with email or composite-ID (tenantNumber:employeeNumber)",
         tags: ["Auth"],
@@ -109,9 +235,12 @@ export async function registerAuthRoutes(fastify: any) {
   fastify.post(
     "/api/v1/auth/refresh",
     {
+<<<<<<< HEAD
       config: {
         rateLimit: { max: 10, timeWindow: "1 minute" },
       },
+=======
+>>>>>>> develop
       schema: {
         description: "Refresh access token using refresh token",
         tags: ["Auth"],
@@ -202,8 +331,14 @@ export async function registerAuthRoutes(fastify: any) {
               userId: { type: "string" },
               email: { type: "string" },
               role: { type: "string" },
+<<<<<<< HEAD
               inviteToken: { type: "string" },
               message: { type: "string" },
+=======
+              message: { type: "string" },
+              emailSent: { type: "boolean" },
+              inviteToken: { type: "string" },
+>>>>>>> develop
             },
           },
         },
@@ -222,12 +357,64 @@ export async function registerAuthRoutes(fastify: any) {
         const { email, role, firstName, lastName } = InviteStaffSchema.parse(request.body);
         const result = await authService.inviteStaff(tenantId, email, role, firstName, lastName);
 
+<<<<<<< HEAD
         return reply.code(201).send({
           userId: result.userId,
           email: result.email,
           role: result.role,
           message: "Einladung gespeichert. E-Mail-Zustellung erfolgt nach DNS-Konfiguration.",
         });
+=======
+        let emailSent = false;
+        const sendgridApiKey = process.env["SENDGRID_API_KEY"];
+        if (sendgridApiKey) {
+          const appUrl = process.env["APP_URL"] ?? "https://app.aivio.health";
+          const inviteUrl = `${appUrl}/invite/accept?token=${result.inviteToken}&email=${encodeURIComponent(result.email)}`;
+          try {
+            const sgRes = await fetch("https://api.sendgrid.com/v3/mail/send", {
+              method: "POST",
+              headers: {
+                Authorization: `Bearer ${sendgridApiKey}`,
+                "Content-Type": "application/json",
+              },
+              body: JSON.stringify({
+                personalizations: [
+                  { to: [{ email: result.email, name: `${firstName} ${lastName}` }] },
+                ],
+                from: { email: "noreply@aivio.health", name: "Aivio Health" },
+                subject: "Einladung zu Aivio Health",
+                content: [
+                  {
+                    type: "text/html",
+                    value: `<p>Hallo ${firstName},</p><p>Sie wurden von Ihrem Team zu Aivio Health eingeladen.</p><p><a href="${inviteUrl}" style="background:#2563eb;color:#fff;padding:10px 20px;border-radius:6px;text-decoration:none;display:inline-block;">Einladung annehmen</a></p><p>Oder kopieren Sie diesen Link: ${inviteUrl}</p>`,
+                  },
+                ],
+              }),
+            });
+            if (sgRes.ok) {
+              emailSent = true;
+            } else {
+              fastify.log.error({ status: sgRes.status }, "SendGrid: invite email failed");
+            }
+          } catch (emailErr: any) {
+            fastify.log.error({ err: emailErr }, "SendGrid: invite email error");
+          }
+        }
+
+        const payload: Record<string, unknown> = {
+          userId: result.userId,
+          email: result.email,
+          role: result.role,
+          message: emailSent
+            ? "Einladungsmail wurde versendet."
+            : "Einladung gespeichert. E-Mail-Zustellung erfolgt nach DNS-Konfiguration.",
+          emailSent,
+        };
+        if (!emailSent) {
+          payload.inviteToken = result.inviteToken;
+        }
+        return reply.code(201).send(payload);
+>>>>>>> develop
       } catch (error: any) {
         const statusCode = error.message?.includes("already exists") ? 409 : 400;
         return reply.code(statusCode).send({ error: error.message || "Einladung fehlgeschlagen" });
@@ -271,10 +458,16 @@ export async function registerAuthRoutes(fastify: any) {
       } catch (error: any) {
         const statusCode =
           error.message === "Invalid invite token" ||
+<<<<<<< HEAD
           error.message === "Invalid invite or already accepted" ||
           error.message === "Invite token expired"
             ? 400
             : 500;
+=======
+          error.message === "Invalid invite or already accepted"
+            ? 400
+            : 400;
+>>>>>>> develop
         return reply.code(statusCode).send({ error: error.message || "Invite acceptance failed" });
       }
     }
@@ -285,9 +478,12 @@ export async function registerAuthRoutes(fastify: any) {
     "/api/v1/auth/logout",
     {
       onRequest: [fastify.authenticate],
+<<<<<<< HEAD
       config: {
         rateLimit: { max: 10, timeWindow: "1 minute" },
       },
+=======
+>>>>>>> develop
       schema: {
         description: "Logout and invalidate refresh token",
         tags: ["Auth"],

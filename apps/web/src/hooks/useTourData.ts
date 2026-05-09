@@ -120,7 +120,15 @@ export const useTourData = (options: UseTourDataOptions = {}): UseTourDataReturn
           setVisits((prev) =>
             prev.map((v) =>
               v.id === visitId
+<<<<<<< HEAD
                 ? { ...v, status: "active", actualStart: new Date().toISOString() }
+=======
+                ? {
+                    ...v,
+                    status: "active",
+                    actualStart: new Date().toISOString(),
+                  }
+>>>>>>> develop
                 : v
             )
           );
@@ -129,7 +137,15 @@ export const useTourData = (options: UseTourDataOptions = {}): UseTourDataReturn
           setVisits((prev) =>
             prev.map((v) =>
               v.id === visitId
+<<<<<<< HEAD
                 ? { ...v, status: "completed", actualEnd: new Date().toISOString() }
+=======
+                ? {
+                    ...v,
+                    status: "completed",
+                    actualEnd: new Date().toISOString(),
+                  }
+>>>>>>> develop
                 : v
             )
           );

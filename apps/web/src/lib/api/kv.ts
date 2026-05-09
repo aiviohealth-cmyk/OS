@@ -322,6 +322,7 @@ export function getServiceRecordPdfUrl(id: string): string {
   return `${process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001"}/v1/kv/service-records/${id}/pdf`;
 }
 
+<<<<<<< HEAD
 // ─── Contract Annexes ────────────────────────────────────────────────────────
 
 export type AnnexType = "a" | "b" | "c" | "d";
@@ -359,6 +360,8 @@ export async function revokeAnnex(contractId: string, type: AnnexType): Promise<
   return apiClient.post<void>(`/v1/kv/contracts/${contractId}/annexes/${type}/revoke`, {});
 }
 
+=======
+>>>>>>> develop
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
 export function leistungsartLabel(la: Leistungsart): string {
@@ -372,5 +375,12 @@ export function leistungsartLabel(la: Leistungsart): string {
 }
 
 export function formatCents(cents: number): string {
+<<<<<<< HEAD
   return new Intl.NumberFormat("de-DE", { style: "currency", currency: "EUR" }).format(cents / 100);
+=======
+  return new Intl.NumberFormat("de-DE", {
+    style: "currency",
+    currency: "EUR",
+  }).format(cents / 100);
+>>>>>>> develop
 }

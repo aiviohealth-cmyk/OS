@@ -1,6 +1,10 @@
 import { type NextRequest, NextResponse } from "next/server";
 
+<<<<<<< HEAD
 const PUBLIC_PATHS = ["/login", "/verify-email"];
+=======
+const PUBLIC_PATHS = ["/login", "/signup", "/onboarding", "/verify-email"];
+>>>>>>> develop
 
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
@@ -15,7 +19,12 @@ export function middleware(request: NextRequest) {
     pathname.startsWith("/_next") ||
     pathname.startsWith("/favicon") ||
     pathname.startsWith("/icons") ||
+<<<<<<< HEAD
     pathname.startsWith("/manifest")
+=======
+    pathname.startsWith("/manifest") ||
+    pathname === "/logo.png"
+>>>>>>> develop
   ) {
     return NextResponse.next();
   }

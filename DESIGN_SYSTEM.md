@@ -1,6 +1,16 @@
-# Aivio Health Design System
+# AIvio Design System
 
-Complete design system for mobile-first healthcare app. All components follow WCAG 2.1 AA standards with accessible touch targets and dark mode support.
+Complete design system for mobile-first ambulante Pflege app. All components follow WCAG 2.1 AA standards with accessible touch targets and dark mode support.
+
+## Brand Identity
+
+### Logo (updated 2026-05-09, GRAAAAAA-1140)
+- **Current:** Pure AIvio wordmark — blue (#2563EB), three sparkle stars on the left
+- **File:** `/public/logo.png` (74KB PNG)
+- **Previous:** AIvio + "HEALTHCARE Pflegedienste" subline — removed per brand simplification
+- **Alt text:** `"AIvio"` (no subline)
+- **Usage:** `<Logo />` atom component — renders `/logo.png` via `<img>`
+- **Don't:** Add "Healthcare" or "Pflegedienste" text alongside the wordmark logo
 
 ## Design Tokens
 

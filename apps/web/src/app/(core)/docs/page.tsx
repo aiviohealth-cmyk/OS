@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
 import { DocumentationEditor } from "@/components/screens/DocumentationEditor";
+<<<<<<< HEAD
 import { Breadcrumb } from "@/components/molecules/Breadcrumb";
 import { FeatureOverlayTrigger } from "@/components/molecules/FeatureOverlayTrigger";
+=======
+>>>>>>> develop
 
 export const metadata: Metadata = {
   title: "Dokumentation - Pflegekraft",
@@ -10,6 +13,7 @@ export const metadata: Metadata = {
 
 export default function DocsPage() {
   return (
+<<<<<<< HEAD
     <>
       <FeatureOverlayTrigger
         id="demo-doku"
@@ -23,5 +27,8 @@ export default function DocsPage() {
       </div>
       <DocumentationEditor patientName="Maria Schmidt" visitId="visit-123" patientId="patient-1" />
     </>
+=======
+    <DocumentationEditor patientName="Maria Schmidt" visitId="visit-123" patientId="patient-1" />
+>>>>>>> develop
   );
 }

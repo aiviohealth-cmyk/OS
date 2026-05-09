@@ -4,13 +4,15 @@ import { SessionExpiredModal } from "@/components/molecules/SessionExpiredModal"
 import { ReactQueryProvider } from "@/components/providers/ReactQueryProvider";
 import { TrialBanner } from "@/components/molecules/TrialBanner";
 import { PaymentGate } from "@/components/molecules/PaymentGate";
-import { DemoBanner } from "@/components/molecules/DemoBanner";
-import { FeatureOverlayProvider } from "@/components/providers/FeatureOverlayProvider";
 
 export const metadata: Metadata = {
-  title: "Aivio Health",
+  title: "AIvio",
   description: "Ambulante Pflege – digitalisiert.",
   viewport: "width=device-width, initial-scale=1, maximum-scale=5, user-scalable=yes",
+  icons: {
+    icon: "/logo.png",
+    apple: "/logo.png",
+  },
 };
 
 export default function RootLayout({
@@ -28,13 +30,10 @@ export default function RootLayout({
       </head>
       <body className="bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-50">
         <ReactQueryProvider>
-          <FeatureOverlayProvider>
-            <DemoBanner />
-            <TrialBanner />
-            {children}
-            <SessionExpiredModal />
-            <PaymentGate />
-          </FeatureOverlayProvider>
+          <TrialBanner />
+          {children}
+          <SessionExpiredModal />
+          <PaymentGate />
         </ReactQueryProvider>
       </body>
     </html>

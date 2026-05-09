@@ -1,3 +1,7 @@
+<<<<<<< HEAD
+=======
+"use client";
+>>>>>>> develop
 // @ts-nocheck
 import React, { useState } from "react";
 import { billingClient, type BillingClaim } from "@/lib/api/billing";
@@ -61,7 +65,11 @@ export function BillingOverviewScreen({
         if (!acc[claim.patientId]) {
           acc[claim.patientId] = [];
         }
+<<<<<<< HEAD
         acc[claim.patientId].push(claim);
+=======
+        acc[claim.patientId]!.push(claim);
+>>>>>>> develop
         return acc;
       },
       {} as Record<string, BillingClaim[]>

@@ -137,6 +137,7 @@ export class PatientsService {
     if (data.consentGivenAt !== undefined)
       updateData.consentGivenAt = data.consentGivenAt ? new Date(data.consentGivenAt) : null;
 
+<<<<<<< HEAD
     // GRAAAAAA-1039: Hausarzt
     if (data.hausarztName !== undefined) updateData.hausarztName = data.hausarztName;
     if (data.hausarztAdresse !== undefined) updateData.hausarztAdresse = data.hausarztAdresse;
@@ -200,6 +201,8 @@ export class PatientsService {
     if (data.naechsterAngehoerigeName !== undefined)
       updateData.naechsterAngehoerigeName = data.naechsterAngehoerigeName;
 
+=======
+>>>>>>> develop
     const result = await db
       .update(patients)
       .set(updateData)

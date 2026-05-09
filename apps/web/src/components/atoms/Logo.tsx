@@ -3,6 +3,7 @@ interface LogoProps {
 }
 
 export function Logo({ className }: LogoProps) {
+<<<<<<< HEAD
   return (
     <svg viewBox="0 0 120 50" aria-label="Aivio Health Logo" role="img" className={className}>
       <text
@@ -30,4 +31,7 @@ export function Logo({ className }: LogoProps) {
       </text>
     </svg>
   );
+=======
+  return <img src="/logo.png" alt="AIvio" style={{ height: "auto" }} className={className} />;
+>>>>>>> develop
 }

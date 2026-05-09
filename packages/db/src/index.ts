@@ -1,5 +1,6 @@
 // Re-export db client and helpers
 export { db, createTenantDb, createReleasableTenantDb } from "./client.js";
+export { runMigrations } from "./migrate.js";
 
 // Re-export all schema tables and types
 export * from "./schema/index.js";

@@ -53,12 +53,24 @@ export async function initDokuDb(): Promise<IDBDatabase> {
     request.onupgradeneeded = (event) => {
       const database = (event.target as IDBOpenDBRequest).result;
       if (!database.objectStoreNames.contains(VITALS_STORE)) {
+<<<<<<< HEAD
         const vitalsStore = database.createObjectStore(VITALS_STORE, { keyPath: "clientId" });
+=======
+        const vitalsStore = database.createObjectStore(VITALS_STORE, {
+          keyPath: "clientId",
+        });
+>>>>>>> develop
         vitalsStore.createIndex("patientId", "patientId", { unique: false });
         vitalsStore.createIndex("status", "status", { unique: false });
       }
       if (!database.objectStoreNames.contains(EXPERT_STORE)) {
+<<<<<<< HEAD
         const expertStore = database.createObjectStore(EXPERT_STORE, { keyPath: "clientId" });
+=======
+        const expertStore = database.createObjectStore(EXPERT_STORE, {
+          keyPath: "clientId",
+        });
+>>>>>>> develop
         expertStore.createIndex("patientId", "patientId", { unique: false });
         expertStore.createIndex("status", "status", { unique: false });
       }

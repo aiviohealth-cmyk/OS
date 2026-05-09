@@ -1,5 +1,6 @@
 import { useState, useCallback, useEffect, useRef } from "react";
 import { planningAPI } from "@/lib/api/planning";
+<<<<<<< HEAD
 import type {
   PlanningTour,
   PlanningVisit,
@@ -15,13 +16,20 @@ export type {
   QualificationStatus,
   TourRecommendation,
 };
+=======
+import type { PlanningTour, UnplannedVisit, QualificationStatus } from "@/lib/api/planning";
+>>>>>>> develop
 
 const FIXTURES_TOURS: PlanningTour[] = [
   {
     id: "tour-1",
     nurseId: "nurse-1",
     nurseName: "Anna Schmidt",
+<<<<<<< HEAD
     date: new Date().toISOString().split("T")[0]!,
+=======
+    date: new Date().toISOString().slice(0, 10),
+>>>>>>> develop
     startTime: "08:30",
     status: "draft",
     visits: [
@@ -33,7 +41,10 @@ const FIXTURES_TOURS: PlanningTour[] = [
         scheduledAt: "08:30",
         durationMin: 60,
         services: ["Körperpflege"],
+<<<<<<< HEAD
         requiredQualifications: [],
+=======
+>>>>>>> develop
         position: 0,
         travelTimeMin: 0,
         qualificationStatus: { status: "ok", reasons: [] },
@@ -46,7 +57,10 @@ const FIXTURES_TOURS: PlanningTour[] = [
         scheduledAt: "09:45",
         durationMin: 75,
         services: ["Hauswirtschaft"],
+<<<<<<< HEAD
         requiredQualifications: [],
+=======
+>>>>>>> develop
         position: 1,
         travelTimeMin: 12,
         qualificationStatus: {
@@ -66,7 +80,11 @@ const FIXTURES_TOURS: PlanningTour[] = [
     id: "tour-2",
     nurseId: "nurse-2",
     nurseName: "Michael Weber",
+<<<<<<< HEAD
     date: new Date().toISOString().split("T")[0]!,
+=======
+    date: new Date().toISOString().slice(0, 10),
+>>>>>>> develop
     startTime: "09:00",
     status: "draft",
     visits: [
@@ -78,7 +96,10 @@ const FIXTURES_TOURS: PlanningTour[] = [
         scheduledAt: "09:00",
         durationMin: 75,
         services: ["Körperpflege"],
+<<<<<<< HEAD
         requiredQualifications: [],
+=======
+>>>>>>> develop
         position: 0,
         travelTimeMin: 0,
         qualificationStatus: { status: "ok", reasons: [] },
@@ -99,12 +120,22 @@ function computeMetrics(visits: PlanningTour["visits"]): PlanningTour["metrics"]
   const totalDurationMin = contactTimeMin + travelTimeMin;
   const wirtschaftlichkeitPercent =
     totalDurationMin > 0 ? Math.round((contactTimeMin / totalDurationMin) * 100) : 0;
+<<<<<<< HEAD
   return { totalDurationMin, contactTimeMin, travelTimeMin, wirtschaftlichkeitPercent };
+=======
+  return {
+    totalDurationMin,
+    contactTimeMin,
+    travelTimeMin,
+    wirtschaftlichkeitPercent,
+  };
+>>>>>>> develop
 }
 
 export function usePlanningBoard(date: string) {
   const [tours, setTours] = useState<PlanningTour[]>(FIXTURES_TOURS);
   const [unplannedVisits, setUnplannedVisits] = useState<UnplannedVisit[]>([]);
+<<<<<<< HEAD
   const [selectedTourId, setSelectedTourId] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<Error | null>(null);
@@ -113,15 +144,24 @@ export function usePlanningBoard(date: string) {
   const [isLoadingRecommendations, setIsLoadingRecommendations] = useState(false);
   const sseRef = useRef<EventSource | null>(null);
   const visitQualificationsRef = useRef<Map<string, string[]>>(new Map());
+=======
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<Error | null>(null);
+  const [activeVisitId, setActiveVisitId] = useState<string | null>(null);
+  const sseRef = useRef<EventSource | null>(null);
+>>>>>>> develop
 
   const fetchUnplanned = useCallback(async () => {
     try {
       setIsLoading(true);
       const data = await planningAPI.getUnplannedVisits(date);
       setUnplannedVisits(data);
+<<<<<<< HEAD
       for (const v of data) {
         visitQualificationsRef.current.set(v.id, v.requiredQualifications);
       }
+=======
+>>>>>>> develop
     } catch (err) {
       setError(err instanceof Error ? err : new Error("Fehler beim Laden"));
     } finally {
@@ -133,7 +173,11 @@ export function usePlanningBoard(date: string) {
     fetchUnplanned();
   }, [fetchUnplanned]);
 
+<<<<<<< HEAD
   // SSE for live tour updates
+=======
+  // SSE for live tour updates (existing endpoint from branch)
+>>>>>>> develop
   useEffect(() => {
     const baseUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001";
     const es = new EventSource(`${baseUrl}/v1/tours/live?date=${date}`);
@@ -176,25 +220,48 @@ export function usePlanningBoard(date: string) {
             scheduledAt: visit.scheduledAt,
             durationMin: visit.durationMin,
             services: visit.services,
+<<<<<<< HEAD
             requiredQualifications: visit.requiredQualifications,
+=======
+>>>>>>> develop
             position: t.visits.length,
             travelTimeMin: 8,
             qualificationStatus: { status: "ok" as const, reasons: [] },
           };
           const newVisits = [...t.visits, newVisit];
+<<<<<<< HEAD
           return { ...t, visits: newVisits, metrics: computeMetrics(newVisits) };
+=======
+          return {
+            ...t,
+            visits: newVisits,
+            metrics: computeMetrics(newVisits),
+          };
+>>>>>>> develop
         })
       );
 
       try {
         const result = await planningAPI.assignVisit(visitId, tourId);
+<<<<<<< HEAD
+=======
+        // Update qual badge from real response
+>>>>>>> develop
         setTours((prev) =>
           prev.map((t) => {
             if (t.id !== tourId) return t;
             const newVisits = t.visits.map((v) =>
               v.id === visitId ? { ...v, qualificationStatus: result.qualificationStatus } : v
             );
+<<<<<<< HEAD
             return { ...t, visits: newVisits, metrics: computeMetrics(newVisits) };
+=======
+            return {
+              ...t,
+              visits: newVisits,
+              metrics: computeMetrics(newVisits),
+            };
+>>>>>>> develop
           })
         );
         return result.qualificationStatus;
@@ -207,7 +274,15 @@ export function usePlanningBoard(date: string) {
           prev.map((t) => {
             if (t.id !== tourId) return t;
             const newVisits = t.visits.filter((v) => v.id !== visitId);
+<<<<<<< HEAD
             return { ...t, visits: newVisits, metrics: computeMetrics(newVisits) };
+=======
+            return {
+              ...t,
+              visits: newVisits,
+              metrics: computeMetrics(newVisits),
+            };
+>>>>>>> develop
           })
         );
         throw err;
@@ -229,7 +304,15 @@ export function usePlanningBoard(date: string) {
           const newVisits = t.visits
             .filter((v) => v.id !== visitId)
             .map((v, i) => ({ ...v, position: i }));
+<<<<<<< HEAD
           return { ...t, visits: newVisits, metrics: computeMetrics(newVisits) };
+=======
+          return {
+            ...t,
+            visits: newVisits,
+            metrics: computeMetrics(newVisits),
+          };
+>>>>>>> develop
         })
       );
 
@@ -242,7 +325,11 @@ export function usePlanningBoard(date: string) {
         scheduledAt: visit.scheduledAt,
         durationMin: visit.durationMin,
         services: visit.services,
+<<<<<<< HEAD
         requiredQualifications: visitQualificationsRef.current.get(visitId) ?? [],
+=======
+        requiredQualifications: [],
+>>>>>>> develop
       };
       setUnplannedVisits((prev) => [...prev, unplanned]);
 
@@ -254,7 +341,15 @@ export function usePlanningBoard(date: string) {
           prev.map((t) => {
             if (t.id !== fromTourId) return t;
             const newVisits = [...t.visits, visit].sort((a, b) => a.position - b.position);
+<<<<<<< HEAD
             return { ...t, visits: newVisits, metrics: computeMetrics(newVisits) };
+=======
+            return {
+              ...t,
+              visits: newVisits,
+              metrics: computeMetrics(newVisits),
+            };
+>>>>>>> develop
           })
         );
         setUnplannedVisits((prev) => prev.filter((v) => v.id !== visitId));
@@ -264,6 +359,7 @@ export function usePlanningBoard(date: string) {
     [tours]
   );
 
+<<<<<<< HEAD
   const moveVisit = useCallback(
     async (visitId: string, fromTourId: string, toTourId: string): Promise<QualificationStatus> => {
       const fromTour = tours.find((t) => t.id === fromTourId);
@@ -324,6 +420,8 @@ export function usePlanningBoard(date: string) {
     [tours]
   );
 
+=======
+>>>>>>> develop
   const reorderVisits = useCallback(async (tourId: string, newVisitIds: string[]) => {
     setTours((prev) =>
       prev.map((t) => {
@@ -334,7 +432,15 @@ export function usePlanningBoard(date: string) {
             return v ? { ...v, position: i } : null;
           })
           .filter(Boolean) as PlanningTour["visits"];
+<<<<<<< HEAD
         return { ...t, visits: reordered, metrics: computeMetrics(reordered) };
+=======
+        return {
+          ...t,
+          visits: reordered,
+          metrics: computeMetrics(reordered),
+        };
+>>>>>>> develop
       })
     );
 
@@ -376,6 +482,7 @@ export function usePlanningBoard(date: string) {
     [date]
   );
 
+<<<<<<< HEAD
   const onDragStart = useCallback(async (visitId: string) => {
     setActiveVisitId(visitId);
     setIsLoadingRecommendations(true);
@@ -400,10 +507,16 @@ export function usePlanningBoard(date: string) {
     unplannedVisits,
     selectedTourId,
     selectTour: setSelectedTourId,
+=======
+  return {
+    tours,
+    unplannedVisits,
+>>>>>>> develop
     isLoading,
     error,
     activeVisitId,
     setActiveVisitId,
+<<<<<<< HEAD
     recommendations,
     isLoadingRecommendations,
     onDragStart,
@@ -411,6 +524,10 @@ export function usePlanningBoard(date: string) {
     assignVisit,
     unassignVisit,
     moveVisit,
+=======
+    assignVisit,
+    unassignVisit,
+>>>>>>> develop
     reorderVisits,
     createTour,
     refetch: fetchUnplanned,

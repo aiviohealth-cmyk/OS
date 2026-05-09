@@ -61,6 +61,11 @@ spec:
                   key: sendgrid-api-key
             - name: SMTP_FROM
               value: noreply@aivio.health
+            - name: SENDGRID_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: aivio-secrets
+                  key: sendgrid-api-key
           readinessProbe:
             httpGet:
               path: /health

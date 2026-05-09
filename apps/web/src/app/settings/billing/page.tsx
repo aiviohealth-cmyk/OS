@@ -140,7 +140,15 @@ export default function BillingSettingsPage() {
                     <span className="font-medium text-slate-900 dark:text-slate-50">
                       {new Date(billingInfo.subscription.currentPeriodEnd).toLocaleDateString(
                         "de-DE",
+<<<<<<< HEAD
                         { day: "2-digit", month: "long", year: "numeric" }
+=======
+                        {
+                          day: "2-digit",
+                          month: "long",
+                          year: "numeric",
+                        }
+>>>>>>> develop
                       )}
                     </span>
                   </p>
@@ -247,14 +255,23 @@ export default function BillingSettingsPage() {
                       <InvoiceStatusBadge status={invoice.status} />
 
                       {invoice.pdfUrl ? (
+<<<<<<< HEAD
                         // biome-ignore lint/a11y/useAnchorContent: icon-only link; aria-label provides accessible name
+=======
+>>>>>>> develop
                         <a
                           href={invoice.pdfUrl}
                           target="_blank"
                           rel="noopener noreferrer"
+<<<<<<< HEAD
                           aria-label={`Rechnung vom ${new Date(invoice.date).toLocaleDateString("de-DE")} herunterladen`}
                           className="shrink-0 rounded-lg p-2 text-slate-500 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
                         >
+=======
+                          className="shrink-0 rounded-lg p-2 text-slate-500 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+                        >
+                          <span className="sr-only">PDF herunterladen</span>
+>>>>>>> develop
                           <svg
                             xmlns="http://www.w3.org/2000/svg"
                             width="18"

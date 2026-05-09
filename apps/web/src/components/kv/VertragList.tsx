@@ -10,7 +10,14 @@ import { PflegevertragStatusBadge } from "./PflegevertragStatusBadge";
 import { listContracts } from "@/lib/api/kv";
 import type { Pflegevertrag, PflegevertragStatus } from "@/lib/api/kv";
 
+<<<<<<< HEAD
 const STATUS_FILTERS: Array<{ value: PflegevertragStatus | "all"; label: string }> = [
+=======
+const STATUS_FILTERS: Array<{
+  value: PflegevertragStatus | "all";
+  label: string;
+}> = [
+>>>>>>> develop
   { value: "all", label: "Alle" },
   { value: "draft", label: "Entwurf" },
   { value: "active", label: "Aktiv" },

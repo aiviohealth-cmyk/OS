@@ -10,7 +10,14 @@ import { LnStatusBadge } from "./LnStatusBadge";
 import { listServiceRecords } from "@/lib/api/kv";
 import type { Leistungsnachweis, LeistungsnachweisStatus } from "@/lib/api/kv";
 
+<<<<<<< HEAD
 const STATUS_FILTERS: Array<{ value: LeistungsnachweisStatus | "all"; label: string }> = [
+=======
+const STATUS_FILTERS: Array<{
+  value: LeistungsnachweisStatus | "all";
+  label: string;
+}> = [
+>>>>>>> develop
   { value: "all", label: "Alle" },
   { value: "draft", label: "Entwurf" },
   { value: "signed", label: "Unterzeichnet" },

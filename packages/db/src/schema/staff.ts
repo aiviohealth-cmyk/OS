@@ -56,6 +56,11 @@ export const staff = pgTable("staff", {
     sun?: Array<{ start: string; end: string }>;
   }>(),
   status: staffStatusEnum("status").notNull().default("active"),
+<<<<<<< HEAD
+=======
+  // Hashed PIN for Self-Service portal re-authentication (bcrypt, nullable)
+  selfServicePinHash: text("self_service_pin_hash"),
+>>>>>>> develop
   // Soft delete
   deletedAt: timestamp("deleted_at", { withTimezone: true }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),

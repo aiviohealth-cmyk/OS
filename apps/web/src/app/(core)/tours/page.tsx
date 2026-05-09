@@ -1,4 +1,5 @@
 import { DailySchedule } from "@/components/screens/DailySchedule";
+<<<<<<< HEAD
 import { Breadcrumb } from "@/components/molecules/Breadcrumb";
 import { FeatureOverlayTrigger } from "@/components/molecules/FeatureOverlayTrigger";
 
@@ -22,4 +23,13 @@ export default function ToursPage() {
       <DailySchedule />
     </>
   );
+=======
+
+export const metadata = {
+  title: "Mein Tag | Aivio Health",
+};
+
+export default function ToursPage() {
+  return <DailySchedule />;
+>>>>>>> develop
 }

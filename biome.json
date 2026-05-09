@@ -32,6 +32,9 @@
       "style": {
         "noNonNullAssertion": "off",
         "noInferrableTypes": "off"
+      },
+      "a11y": {
+        "noLabelWithoutControl": "warn"
       }
     }
   }

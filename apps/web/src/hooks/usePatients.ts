@@ -1,7 +1,11 @@
 "use client";
 
+<<<<<<< HEAD
 import { useState, useEffect, useCallback } from "react";
 import { apiClient } from "@/lib/api/client";
+=======
+import { useState } from "react";
+>>>>>>> develop
 
 export interface Patient {
   id: string;
@@ -16,6 +20,7 @@ export interface Patient {
   updatedAt: Date;
 }
 
+<<<<<<< HEAD
 export interface PatientDetail {
   id: string;
   firstName: string;
@@ -160,6 +165,51 @@ export function usePatients(search?: string) {
   useEffect(() => {
     load();
   }, [load]);
+=======
+const mockPatients: Patient[] = [
+  {
+    id: "1",
+    name: "Maria Schmidt",
+    dateOfBirth: "1938-05-12",
+    address: "Hauptstraße 42, 10115 Berlin",
+    phone: "030-123456",
+    insurance: "AOK Berlin",
+    careLevel: "Stufe 3",
+    primaryConditions: ["Hypertonie", "Diabetes Typ 2"],
+    notes: "Benötigt Unterstützung bei Mobilisation",
+    updatedAt: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000),
+  },
+  {
+    id: "2",
+    name: "Hans Mueller",
+    dateOfBirth: "1945-08-23",
+    address: "Königstraße 15, 10115 Berlin",
+    phone: "030-654321",
+    insurance: "Techniker Krankenkasse",
+    careLevel: "Stufe 2",
+    primaryConditions: ["Arthrose"],
+    notes: "Magensensibel - nur bestimmte Lebensmittel",
+    updatedAt: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000),
+  },
+  {
+    id: "3",
+    name: "Grete Hoffman",
+    dateOfBirth: "1952-03-09",
+    address: "Alexanderplatz 8, 10178 Berlin",
+    phone: "030-789012",
+    insurance: "Barmer",
+    careLevel: "Stufe 4",
+    primaryConditions: ["Demenz", "Inkontinenz", "Immobilität"],
+    notes: "Rund-um-Uhr-Betreuung notwendig",
+    updatedAt: new Date(),
+  },
+];
+
+export function usePatients(search?: string) {
+  const [data] = useState<Patient[]>(mockPatients);
+  const isLoading = false;
+  const error: Error | null = null;
+>>>>>>> develop
 
   const searchPatients = (query: string) => {
     const q = query.toLowerCase();
@@ -179,6 +229,7 @@ export function usePatients(search?: string) {
     isLoading,
     error,
     searchPatients,
+<<<<<<< HEAD
     reload: load,
   };
 }
@@ -273,3 +324,7 @@ export function useKostentraeger() {
 
   return { kostentraeger: data, isLoading, error };
 }
+=======
+  };
+}
+>>>>>>> develop

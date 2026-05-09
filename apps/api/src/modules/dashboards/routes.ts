@@ -2,6 +2,7 @@
 import { FastifyPluginCallback, type FastifyRequest, type FastifyReply } from "fastify";
 import { DashboardService } from "./service.js";
 import type { DashboardQueryParams } from "./types.js";
+<<<<<<< HEAD
 import {
   db,
   visits,
@@ -18,6 +19,8 @@ import {
   gte,
   lte,
 } from "@aivio/db";
+=======
+>>>>>>> develop
 
 export async function registerDashboardRoutes(fastify: any) {
   // CMO Executive Dashboard
@@ -163,6 +166,7 @@ export async function registerDashboardRoutes(fastify: any) {
   fastify.get("/api/v1/dashboards/health", async (request, reply) => {
     return reply.send({ status: "ok", timestamp: new Date().toISOString() });
   });
+<<<<<<< HEAD
 
   // GET /api/v1/dashboards/care/kpis — role-based care KPIs
   fastify.get(
@@ -412,4 +416,6 @@ export async function registerDashboardRoutes(fastify: any) {
       });
     }
   );
+=======
+>>>>>>> develop
 }

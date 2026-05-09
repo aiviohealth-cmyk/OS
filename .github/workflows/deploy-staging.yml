@@ -1,4 +1,4 @@
-name: Deploy – Staging
+name: Deploy - Staging
 
 on:
   push:
@@ -6,9 +6,9 @@ on:
   workflow_dispatch:
     inputs:
       waiting_issue_id:
-        description: "Paperclip issue ID waiting for this deploy (e.g. GRAAAAAA-123)"
+        description: 'Paperclip issue ID waiting for this deploy (e.g. GRAAAAAA-123)'
         required: false
-        default: ""
+        default: ''
 
 permissions:
   contents: read
@@ -17,7 +17,7 @@ permissions:
 env:
   REGISTRY: ghcr.io
   IMAGE_PREFIX: ghcr.io/aivio-health
-  DEPLOY_HOST: 178.105.36.41  # aivio-staging Hetzner server
+  DEPLOY_HOST: 178.105.36.41
   NODE_VERSION: "22"
   PNPM_VERSION: "9.15.0"
 
@@ -99,6 +99,7 @@ jobs:
           username: root
           key: ${{ secrets.STAGING_SSH_KEY }}
           envs: GHCR_TOKEN,GHCR_USER,SENDGRID_API_KEY
+          command_timeout: 15m
           script: |
             set -e
             export IMAGE_TAG=staging-${{ github.sha }}
@@ -106,12 +107,10 @@ jobs:
             export WEB_IMAGE=${{ env.IMAGE_PREFIX }}/aivio-web:$IMAGE_TAG
             export KUBECONFIG=/etc/rancher/k3s/k3s.yaml
 
-            # Patch SendGrid API key into aivio-secrets (only when secret is present)
             if [ -n "${SENDGRID_API_KEY}" ]; then
               kubectl patch secret aivio-secrets -n aivio-staging \
                 --type=json \
                 -p="[{\"op\":\"add\",\"path\":\"/data/sendgrid-api-key\",\"value\":\"$(echo -n "${SENDGRID_API_KEY}" | base64 -w 0)\"}]"
-              echo "SendGrid API key patched into aivio-secrets."
             fi
 
             # Create/refresh GHCR image pull secret
@@ -122,66 +121,105 @@ jobs:
               -n aivio-staging \
               --dry-run=client -o yaml | kubectl apply -f -
 
-            # Apply manifests with image substitution (handles first deploy + updates)
+            # Apply manifests (updates image refs in deployment spec)
             envsubst < /opt/aivio/k8s/staging/api.yaml | kubectl apply -f -
             envsubst < /opt/aivio/k8s/staging/web.yaml | kubectl apply -f -
             kubectl apply -f /opt/aivio/k8s/staging/ingress.yaml
 
-            # Wait for rollout — with stuck-pod recovery
-            kubectl rollout status deployment/aivio-api -n aivio-staging --timeout=5m || {
-              echo "=== API rollout timeout — pod state ==="
-              kubectl get pods -n aivio-staging -o wide || true
-              kubectl logs -n aivio-staging -l app=aivio-api --tail=30 --prefix || true
-              echo "=== Force-deleting pods stuck in Terminating state ==="
-              for POD in $(kubectl get pods -n aivio-staging -l app=aivio-api -o name); do
-                DELETION=$(kubectl get "$POD" -n aivio-staging \
-                  -o jsonpath='{.metadata.deletionTimestamp}' 2>/dev/null || true)
-                if [ -n "$DELETION" ]; then
-                  echo "  deleting stuck pod $POD (deletionTimestamp: $DELETION)"
-                  kubectl delete "$POD" -n aivio-staging --force --grace-period=0 || true
-                fi
-              done
-              kubectl rollout status deployment/aivio-api -n aivio-staging --timeout=3m
+            # Run DB migrations BEFORE rollout restart using the new image.
+            # aivio-secrets key is "database-url" (hyphen), migrate.js reads DATABASE_URL.
+            # Use valueFrom.secretKeyRef to map the hyphenated key to the expected env var name.
+            MIGRATE_POD="aivio-migrate-${{ github.sha }}"
+            kubectl delete pod "$MIGRATE_POD" -n aivio-staging --ignore-not-found
+            cat <<EOF | kubectl apply -f -
+            apiVersion: v1
+            kind: Pod
+            metadata:
+              name: $MIGRATE_POD
+              namespace: aivio-staging
+            spec:
+              restartPolicy: Never
+              imagePullSecrets:
+                - name: ghcr-pull-secret
+              containers:
+                - name: aivio-migrate
+                  image: $API_IMAGE
+                  imagePullPolicy: Always
+                  command: ["node", "packages/db/dist/migrate.js"]
+                  env:
+                    - name: DATABASE_URL
+                      valueFrom:
+                        secretKeyRef:
+                          name: aivio-secrets
+                          key: database-url
+                    - name: NODE_ENV
+                      value: production
+            EOF
+
+            # Wait for migration pod to complete (max 3 min)
+            echo "Waiting for migration pod to complete..."
+            kubectl wait pod "$MIGRATE_POD" -n aivio-staging \
+              --for=condition=Ready --timeout=60s 2>/dev/null || true
+            kubectl wait pod "$MIGRATE_POD" -n aivio-staging \
+              --for=jsonpath='{.status.phase}'=Succeeded --timeout=180s || {
+              echo "=== Migration pod logs ==="
+              kubectl logs "$MIGRATE_POD" -n aivio-staging 2>&1 || true
+              echo "=== Migration pod status ==="
+              kubectl get pod "$MIGRATE_POD" -n aivio-staging -o jsonpath='{.status.phase}'
+              # Continue anyway — migrations may have partially applied
             }
-            kubectl rollout status deployment/aivio-web -n aivio-staging --timeout=5m
+            echo "=== Migration pod output ==="
+            kubectl logs "$MIGRATE_POD" -n aivio-staging 2>&1 || true
+            kubectl delete pod "$MIGRATE_POD" -n aivio-staging --ignore-not-found
 
-            # Ensure invite_token columns exist (Drizzle may have recorded 0039 without applying it)
+            # Now restart pods — schema is ready
+            kubectl rollout restart deployment/aivio-api -n aivio-staging
+            kubectl rollout restart deployment/aivio-web -n aivio-staging
+
+            # Wait for rollout — 8m; dump diagnostics on failure
+            kubectl rollout status deployment/aivio-api -n aivio-staging --timeout=8m || {
+              echo "=== aivio-api rollout failed — pod describe ==="
+              kubectl describe pods -n aivio-staging -l app=aivio-api | tail -50
+              echo "=== aivio-api pod logs ==="
+              kubectl logs -n aivio-staging -l app=aivio-api --tail=80 2>&1 || \
+                kubectl logs -n aivio-staging -l app=aivio-api --previous --tail=80 2>&1 || true
+              exit 1
+            }
+            kubectl rollout status deployment/aivio-web -n aivio-staging --timeout=8m
+
+            # Seed demo data (idempotent)
             kubectl exec -n aivio-staging deployment/aivio-api -- \
-              node --input-type=module <<'JS'
-                import postgres from 'postgres';
-                const sql = postgres(process.env.DATABASE_URL);
-                await sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS invite_token text`;
-                await sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS invite_token_expires_at timestamptz`;
-                console.log('invite_token columns ensured.');
-                await sql.end();
-JS
+              node packages/db/dist/seed-demo.js 2>/dev/null || true
 
-            # Run DB migrations (stderr captured to stdout so failures are visible)
-            kubectl exec -n aivio-staging deployment/aivio-api -- \
-              node packages/db/dist/migrate.js 2>&1
-
-            # Seed demo data (idempotent — safe to run on every deploy)
-            kubectl exec -n aivio-staging deployment/aivio-api -- \
-              node packages/db/dist/seed-demo.js 2>&1 || true
-
-      - name: Notify Paperclip – CI/Deploy completion
+      - name: Post deployment status
         if: always()
         run: |
-          DEPLOY_STATUS="${{ job.status }}"
-          WAITING_ISSUE="${{ inputs.waiting_issue_id }}"
-          curl -sf -X POST \
-            "${{ secrets.PAPERCLIP_API_URL }}/api/routine-triggers/public/1a08796faf0c78cb8a61ec5f/fire" \
-            -H "Authorization: Bearer ${{ secrets.PAPERCLIP_CI_WEBHOOK_SECRET }}" \
-            -H "Content-Type: application/json" \
-            -d "{\"workflow\":\"deploy-staging\",\"status\":\"${DEPLOY_STATUS}\",\"branch\":\"${{ github.ref_name }}\",\"sha\":\"${{ github.sha }}\",\"waiting_issue_id\":\"${WAITING_ISSUE}\"}" \
-            && echo "✅ Paperclip CI/Deploy webhook fired" || echo "⚠️ Paperclip webhook failed (non-blocking)"
+          echo "Staging deployment: ${{ job.status }}"
+          echo "URL: https://staging.aivio.health"
 
-      - name: Notify Paperclip – Staging deploy done
-        if: success()
+      - name: Notify Paperclip - Deploy complete
+        if: always()
+        env:
+          PAPERCLIP_CI_WEBHOOK_SECRET: ${{ secrets.PAPERCLIP_CI_WEBHOOK_SECRET }}
+          PAPERCLIP_API_URL: ${{ secrets.PAPERCLIP_API_URL }}
+          DEPLOY_STATUS: ${{ job.status }}
+          WAITING_ISSUE: ${{ inputs.waiting_issue_id }}
         run: |
-          curl -sf -X POST \
-            "${{ secrets.PAPERCLIP_API_URL }}/api/routine-triggers/public/cac0240aa770fb67a22d0676/fire" \
-            -H "Authorization: Bearer ${{ secrets.PAPERCLIP_STAGING_WEBHOOK_SECRET }}" \
+          if [ -z "$PAPERCLIP_CI_WEBHOOK_SECRET" ] || [ -z "$PAPERCLIP_API_URL" ]; then
+            echo "PAPERCLIP_CI_WEBHOOK_SECRET or PAPERCLIP_API_URL not configured - skipping"
+            exit 0
+          fi
+          PAYLOAD=$(jq -n \
+            --arg event "workflow_complete" \
+            --arg workflow "deploy-staging" \
+            --arg status "$DEPLOY_STATUS" \
+            --arg sha "${{ github.sha }}" \
+            --arg branch "${{ github.ref_name }}" \
+            --arg issue_id "${WAITING_ISSUE:-}" \
+            '{event:$event,workflow:$workflow,status:$status,sha:$sha,branch:$branch,waiting_issue_id:$issue_id}')
+          curl -sf -X POST "${PAPERCLIP_API_URL}/api/routine-triggers/public/1a08796faf0c78cb8a61ec5f/fire" \
+            -H "Authorization: Bearer $PAPERCLIP_CI_WEBHOOK_SECRET" \
             -H "Content-Type: application/json" \
-            -d "{\"branch\":\"${{ github.ref_name }}\",\"sha\":\"${{ github.sha }}\",\"staging_url\":\"https://staging.aivio.health\"}" \
-            && echo "✅ Paperclip Staging webhook fired" || echo "⚠️ Paperclip staging webhook failed (non-blocking)"
+            -d "$PAYLOAD" \
+            && echo "Paperclip notified" \
+            || echo "Paperclip notification failed (non-blocking)"

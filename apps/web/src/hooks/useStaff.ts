@@ -66,7 +66,17 @@ export function useStaff(search?: string) {
     setData((prev) =>
       prev.map((s) =>
         s.id === id
+<<<<<<< HEAD
           ? { ...s, qualifications, licensedNurse, careAssistant, updatedAt: new Date() }
+=======
+          ? {
+              ...s,
+              qualifications,
+              licensedNurse,
+              careAssistant,
+              updatedAt: new Date(),
+            }
+>>>>>>> develop
           : s
       )
     );

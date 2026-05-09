@@ -24,7 +24,15 @@ export const TourHeader: React.FC<TourHeaderProps> = ({
       {/* Date and nurse name */}
       <div className="mb-4">
         <h1 className="text-h2 font-semibold text-slate-900 dark:text-slate-50">
+<<<<<<< HEAD
           {date.toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long" })}
+=======
+          {date.toLocaleDateString("de-DE", {
+            weekday: "long",
+            day: "numeric",
+            month: "long",
+          })}
+>>>>>>> develop
         </h1>
         <p className="text-body text-slate-500 dark:text-slate-400">{nurseName}</p>
       </div>

@@ -1,7 +1,10 @@
 import { apiClient } from "./client";
+<<<<<<< HEAD
 import type { PlanSnapshot } from "@/lib/types/planning";
 
 export type { PlanSnapshot };
+=======
+>>>>>>> develop
 
 export interface UnplannedVisit {
   id: string;
@@ -27,12 +30,18 @@ export interface PlanningVisit {
   scheduledAt: string;
   durationMin: number;
   services: string[];
+<<<<<<< HEAD
   requiredQualifications: string[];
   position: number;
   travelTimeMin: number;
   qualificationStatus: QualificationStatus;
   gpsLat?: number | null;
   gpsLng?: number | null;
+=======
+  position: number;
+  travelTimeMin: number;
+  qualificationStatus: QualificationStatus;
+>>>>>>> develop
 }
 
 export interface TourMetricsData {
@@ -49,7 +58,10 @@ export interface PlanningTour {
   date: string;
   startTime: string;
   status: "draft" | "scheduled" | "in_progress" | "completed";
+<<<<<<< HEAD
   shiftSyncStatus?: "ok" | "conflict";
+=======
+>>>>>>> develop
   visits: PlanningVisit[];
   metrics: TourMetricsData;
 }
@@ -59,6 +71,7 @@ export interface AssignVisitResponse {
   qualificationStatus: QualificationStatus;
 }
 
+<<<<<<< HEAD
 export interface TourRecommendationReason {
   icon: string;
   text: string;
@@ -71,6 +84,8 @@ export interface TourRecommendation {
   reasons: TourRecommendationReason[];
 }
 
+=======
+>>>>>>> develop
 export interface CreateTourPayload {
   nurseId: string;
   nurseName: string;
@@ -89,6 +104,7 @@ export const planningAPI = {
     apiClient.patch<AssignVisitResponse>(`/v1/visits/${visitId}`, { tourId }),
 
   unassignVisit: (visitId: string) =>
+<<<<<<< HEAD
     apiClient.patch<AssignVisitResponse>(`/v1/visits/${visitId}`, { tourId: null }),
 
   reorderVisits: (tourId: string, visitIds: string[]) =>
@@ -154,3 +170,16 @@ export interface SnapshotCompareResult {
     moved: number;
   };
 }
+=======
+    apiClient.patch<AssignVisitResponse>(`/v1/visits/${visitId}`, {
+      tourId: null,
+    }),
+
+  reorderVisits: (tourId: string, visitIds: string[]) =>
+    apiClient.put<{ ok: boolean }>(`/v1/tours/${tourId}/visits/reorder`, {
+      visitIds,
+    }),
+
+  createTour: (payload: CreateTourPayload) => apiClient.post<PlanningTour>("/v1/tours", payload),
+};
+>>>>>>> develop

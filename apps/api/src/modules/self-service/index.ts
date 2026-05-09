@@ -1,4 +1,5 @@
 import type { FastifyInstance } from "fastify";
+<<<<<<< HEAD
 import { selfServiceRoutes } from "./routes.js";
 
 export async function registerSelfServiceModule(fastify: FastifyInstance) {
@@ -7,4 +8,9 @@ export async function registerSelfServiceModule(fastify: FastifyInstance) {
     await selfServiceRoutes(instance);
   });
   fastify.log.info("Self-Service Module registered");
+=======
+
+export async function registerSelfServiceModule(_fastify: FastifyInstance) {
+  // TODO: Self-service module not yet implemented
+>>>>>>> develop
 }

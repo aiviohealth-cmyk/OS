@@ -29,11 +29,31 @@ export function ServiceRecordingScreen({
       // Mock: In production, fetch from API
       // GET /v1/billing/leistungskomplexe?frequent=true
       return [
+<<<<<<< HEAD
         { id: "lk01", lkNumber: "LK01", bezeichnung: "Kleine Morgen-/Abendtoilette" },
         { id: "lk03", lkNumber: "LK03", bezeichnung: "Große Morgen-/Abendtoilette" },
         { id: "lk05", lkNumber: "LK05", bezeichnung: "Behandlungspflege" },
         { id: "lk10", lkNumber: "LK10", bezeichnung: "Hausbesuch-Zuschlag" },
         { id: "lk21", lkNumber: "LK21", bezeichnung: "Hauswirtschaftliche Versorgung" },
+=======
+        {
+          id: "lk01",
+          lkNumber: "LK01",
+          bezeichnung: "Kleine Morgen-/Abendtoilette",
+        },
+        {
+          id: "lk03",
+          lkNumber: "LK03",
+          bezeichnung: "Große Morgen-/Abendtoilette",
+        },
+        { id: "lk05", lkNumber: "LK05", bezeichnung: "Behandlungspflege" },
+        { id: "lk10", lkNumber: "LK10", bezeichnung: "Hausbesuch-Zuschlag" },
+        {
+          id: "lk21",
+          lkNumber: "LK21",
+          bezeichnung: "Hauswirtschaftliche Versorgung",
+        },
+>>>>>>> develop
       ];
     },
   });

@@ -1,6 +1,10 @@
 "use client";
 
+<<<<<<< HEAD
 import React, { useState, useCallback, useRef, useEffect } from "react";
+=======
+import React, { useState, useCallback } from "react";
+>>>>>>> develop
 import {
   DndContext,
   DragOverlay,
@@ -16,18 +20,24 @@ import {
 } from "@dnd-kit/core";
 import { sortableKeyboardCoordinates, arrayMove } from "@dnd-kit/sortable";
 import { usePlanningBoard } from "@/hooks/usePlanningBoard";
+<<<<<<< HEAD
 import { usePlanningVersions } from "@/hooks/usePlanningVersions";
+=======
+>>>>>>> develop
 import { UnplannedPanel } from "./UnplannedPanel";
 import { TourColumn } from "./TourColumn";
 import { VisitDragCard } from "./VisitDragCard";
 import { NewTourDialog } from "./NewTourDialog";
 import { QualificationBadge } from "./QualificationBadge";
+<<<<<<< HEAD
 import { VersionSelectorBar } from "./VersionSelectorBar";
 import { DraftBanner } from "./DraftBanner";
 import { PublishDraftButton } from "./PublishDraftButton";
 import { CompareView } from "./CompareView";
 import { CopyFromPreviousDay } from "./CopyFromPreviousDay/CopyFromPreviousDay";
 import { DateRangePicker } from "@/components/ui/DateRangePicker";
+=======
+>>>>>>> develop
 import type { PlanningTour, UnplannedVisit, QualificationStatus } from "@/lib/api/planning";
 
 const UNPLANNED_ID = "unplanned";
@@ -45,6 +55,7 @@ interface WarningDialog {
 }
 
 export function PlanningBoard() {
+<<<<<<< HEAD
   const today = new Date().toISOString().split("T")[0]!;
   const [selectedDate, setSelectedDate] = useState({ from: today, to: today });
   // Initialize to this week on first load
@@ -84,12 +95,19 @@ export function PlanningBoard() {
     isLoading: versionsLoading,
     refresh: refreshSnapshots,
   } = usePlanningVersions(selectedDate.from);
+=======
+  const today = new Date().toISOString().slice(0, 10);
+  const [selectedDate, setSelectedDate] = useState(today);
+  const [showNewTour, setShowNewTour] = useState(false);
+  const [warningDialog, setWarningDialog] = useState<WarningDialog | null>(null);
+>>>>>>> develop
 
   const {
     tours,
     unplannedVisits,
     isLoading,
     activeVisitId,
+<<<<<<< HEAD
     recommendations,
     isLoadingRecommendations,
     onDragStart: boardDragStart,
@@ -113,6 +131,23 @@ export function PlanningBoard() {
     useSensor(PointerSensor, { activationConstraint: { distance: 8 } }),
     useSensor(TouchSensor, { activationConstraint: { delay: 400, tolerance: 5 } }),
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
+=======
+    setActiveVisitId,
+    assignVisit,
+    unassignVisit,
+    reorderVisits,
+    createTour,
+  } = usePlanningBoard(selectedDate);
+
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 8 } }),
+    useSensor(TouchSensor, {
+      activationConstraint: { delay: 400, tolerance: 5 },
+    }),
+    useSensor(KeyboardSensor, {
+      coordinateGetter: sortableKeyboardCoordinates,
+    })
+>>>>>>> develop
   );
 
   const findContainerId = useCallback(
@@ -127,7 +162,16 @@ export function PlanningBoard() {
   const getActiveDragData = useCallback(
     (visitId: string): ActiveDragData | null => {
       const unplanned = unplannedVisits.find((v) => v.id === visitId);
+<<<<<<< HEAD
       if (unplanned) return { visit: unplanned, containerId: UNPLANNED_ID, kind: "unplanned" };
+=======
+      if (unplanned)
+        return {
+          visit: unplanned,
+          containerId: UNPLANNED_ID,
+          kind: "unplanned",
+        };
+>>>>>>> develop
 
       for (const tour of tours) {
         const planned = tour.visits.find((v) => v.id === visitId);
@@ -141,9 +185,15 @@ export function PlanningBoard() {
 
   const handleDragStart = useCallback(
     (event: DragStartEvent) => {
+<<<<<<< HEAD
       boardDragStart(String(event.active.id));
     },
     [boardDragStart]
+=======
+      setActiveVisitId(String(event.active.id));
+    },
+    [setActiveVisitId]
+>>>>>>> develop
   );
 
   const handleDragOver = useCallback((_event: DragOverEvent) => {
@@ -152,7 +202,11 @@ export function PlanningBoard() {
 
   const handleDragEnd = useCallback(
     async (event: DragEndEvent) => {
+<<<<<<< HEAD
       boardDragEnd();
+=======
+      setActiveVisitId(null);
+>>>>>>> develop
       const { active, over } = event;
       if (!over) return;
 
@@ -197,6 +251,7 @@ export function PlanningBoard() {
         return;
       }
 
+<<<<<<< HEAD
       // Tour → Different Tour
       if (fromContainerId !== UNPLANNED_ID && toContainerId !== UNPLANNED_ID) {
         const qualStatus = await moveVisit(visitId, fromContainerId, toContainerId);
@@ -210,6 +265,8 @@ export function PlanningBoard() {
       }
 
       // Unplanned → Tour
+=======
+>>>>>>> develop
       if (toContainerId !== UNPLANNED_ID) {
         const qualStatus = await assignVisit(visitId, toContainerId);
 
@@ -221,22 +278,33 @@ export function PlanningBoard() {
         }
       }
     },
+<<<<<<< HEAD
     [findContainerId, tours, assignVisit, unassignVisit, moveVisit, reorderVisits, boardDragEnd]
+=======
+    [findContainerId, tours, assignVisit, unassignVisit, reorderVisits, setActiveVisitId]
+>>>>>>> develop
   );
 
   const activeDragData = activeVisitId ? getActiveDragData(activeVisitId) : null;
 
+<<<<<<< HEAD
   const formattedDate = new Date(`${selectedDate.from}T00:00:00`).toLocaleDateString("de-DE", {
+=======
+  const formattedDate = new Date(`${selectedDate}T00:00:00`).toLocaleDateString("de-DE", {
+>>>>>>> develop
     weekday: "long",
     day: "2-digit",
     month: "2-digit",
     year: "numeric",
   });
 
+<<<<<<< HEAD
   const handleCopySuccess = () => {
     toursRefetch();
   };
 
+=======
+>>>>>>> develop
   return (
     <div className="flex flex-col h-full">
       {/* Top bar */}
@@ -245,11 +313,16 @@ export function PlanningBoard() {
           <div className="flex-1 min-w-0">
             <h1 className="text-lg font-bold text-slate-900 dark:text-slate-50">Tourenplanung</h1>
             <p className="text-sm text-slate-500 dark:text-slate-400 mt-0.5">
+<<<<<<< HEAD
               {unplannedVisits.length} Einsätze offen
+=======
+              {formattedDate} · {unplannedVisits.length} Einsätze offen
+>>>>>>> develop
             </p>
           </div>
 
           <div className="flex items-center gap-2">
+<<<<<<< HEAD
             <DateRangePicker value={selectedDate} onChange={setSelectedDate} />
             <div className="flex-1 min-w-0">
               <p className="text-sm text-slate-500 dark:text-slate-400 truncate">
@@ -290,6 +363,14 @@ export function PlanningBoard() {
             <CopyFromPreviousDay
               currentDateString={selectedDate.from}
               onCopySuccess={handleCopySuccess}
+=======
+            <input
+              type="date"
+              value={selectedDate}
+              onChange={(e) => setSelectedDate(e.target.value)}
+              className="rounded-md border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 px-3 py-1.5 text-sm text-slate-900 dark:text-slate-50 focus:outline-none focus:ring-2 focus:ring-primary-500"
+              aria-label="Planungsdatum wählen"
+>>>>>>> develop
             />
             <button
               type="button"
@@ -304,6 +385,7 @@ export function PlanningBoard() {
         </div>
       </header>
 
+<<<<<<< HEAD
       {/* Version selector */}
       <VersionSelectorBar
         snapshots={snapshots}
@@ -368,6 +450,8 @@ export function PlanningBoard() {
         </div>
       )}
 
+=======
+>>>>>>> develop
       {/* Board */}
       <DndContext
         sensors={sensors}
@@ -381,6 +465,7 @@ export function PlanningBoard() {
               const d = getActiveDragData(String(active.id));
               return `Aufgenommen: ${d?.visit.patientName ?? "Einsatz"}. Ziehen zum Zuweisen.`;
             },
+<<<<<<< HEAD
             onDragOver({ active, over }) {
               if (!over) return "";
               const d = getActiveDragData(String(active.id));
@@ -388,6 +473,11 @@ export function PlanningBoard() {
               return tour
                 ? `${d?.visit.patientName ?? "Einsatz"} über Tour ${tour.nurseName}.`
                 : `${d?.visit.patientName ?? "Einsatz"} über „Nicht verplant".`;
+=======
+            onDragOver({ active }) {
+              const d = getActiveDragData(String(active.id));
+              return `${d?.visit.patientName ?? "Einsatz"} wird über Zielbereich gezogen.`;
+>>>>>>> develop
             },
             onDragEnd({ active, over }) {
               const d = getActiveDragData(String(active.id));
@@ -426,12 +516,16 @@ export function PlanningBoard() {
             />
 
             {tours.map((tour) => (
+<<<<<<< HEAD
               <TourColumn
                 key={tour.id}
                 tour={tour}
                 recommendation={recommendations.find((r) => r.tourId === tour.id)}
                 isLoadingRecommendation={isLoadingRecommendations}
               />
+=======
+              <TourColumn key={tour.id} tour={tour} />
+>>>>>>> develop
             ))}
 
             {/* Add tour placeholder */}
@@ -451,7 +545,14 @@ export function PlanningBoard() {
             <div className="w-64 opacity-90 rotate-2 shadow-2xl">
               {activeDragData.kind === "unplanned" ? (
                 <VisitDragCard
+<<<<<<< HEAD
                   data={{ kind: "unplanned", visit: activeDragData.visit as UnplannedVisit }}
+=======
+                  data={{
+                    kind: "unplanned",
+                    visit: activeDragData.visit as UnplannedVisit,
+                  }}
+>>>>>>> develop
                   overlay
                 />
               ) : (
@@ -476,6 +577,7 @@ export function PlanningBoard() {
         onCreate={createTour}
       />
 
+<<<<<<< HEAD
       {/* Snapshot compare view */}
       {showCompare && selectedSnapshot?.status === "draft" && publishedSnapshot && (
         <CompareView
@@ -498,6 +600,17 @@ export function PlanningBoard() {
       >
         {warningDialog && (
           <div className="p-6">
+=======
+      {/* Qualification warning dialog */}
+      {warningDialog && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+          role="alertdialog"
+          aria-modal="true"
+          aria-labelledby="qual-warn-title"
+        >
+          <div className="w-full max-w-sm rounded-xl bg-white dark:bg-slate-900 shadow-xl p-6">
+>>>>>>> develop
             <h2
               id="qual-warn-title"
               className="text-base font-semibold text-slate-900 dark:text-slate-50 mb-3"
@@ -524,16 +637,24 @@ export function PlanningBoard() {
             )}
             <button
               type="button"
+<<<<<<< HEAD
               // biome-ignore lint/a11y/noAutofocus: dialog focus management — moves focus to primary action per WCAG 2.2
               autoFocus
+=======
+>>>>>>> develop
               onClick={() => setWarningDialog(null)}
               className="w-full rounded-md bg-primary-600 px-4 py-2 text-sm font-medium text-white hover:bg-primary-700 transition-colors"
             >
               Verstanden
             </button>
           </div>
+<<<<<<< HEAD
         )}
       </dialog>
+=======
+        </div>
+      )}
+>>>>>>> develop
     </div>
   );
 }

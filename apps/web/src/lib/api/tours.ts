@@ -1,6 +1,27 @@
 import { apiClient } from "./client";
 import type { Tour, Visit, CheckEvent } from "../types";
 
+<<<<<<< HEAD
+=======
+// Raw visit shape returned by /v1/visits — includes staffId not in the shared Visit type
+export interface ApiVisit {
+  id: string;
+  tenantId: string;
+  tourId: string | null;
+  patientId: string;
+  staffId: string | null;
+  sortOrder: number;
+  scheduledAt: string | null;
+  durationMin: number | null;
+  actualCheckinAt: string | null;
+  actualCheckoutAt: string | null;
+  status: "scheduled" | "in_progress" | "completed" | "missed" | "cancelled" | "unassigned";
+  notes: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+>>>>>>> develop
 export const tourAPI = {
   /**
    * Get all tours with filters
@@ -134,7 +155,31 @@ export const tourAPI = {
    * visitOrder: array of visitIds in the desired sequence (position = array index)
    */
   reorderVisits: async (tourId: string, visitOrder: string[]) => {
+<<<<<<< HEAD
     return apiClient.put<Visit[]>(`/v1/tours/${tourId}/visits/order`, { visitOrder });
+=======
+    return apiClient.put<Visit[]>(`/v1/tours/${tourId}/visits/order`, {
+      visitOrder,
+    });
+  },
+
+  /**
+   * Get all tours for today (GF Dashboard — all nurses)
+   * GET /v1/tours?date={today}
+   */
+  getTodayTours: async () => {
+    const today = new Date().toISOString().split("T")[0]!;
+    return apiClient.get<Tour[]>(`/v1/tours?date=${today}`);
+  },
+
+  /**
+   * Get all visits for a given date across all nurses
+   * GET /v1/visits?date={date}
+   */
+  getAllVisitsByDate: async (date?: string) => {
+    const d = date ?? new Date().toISOString().split("T")[0]!;
+    return apiClient.get<ApiVisit[]>(`/v1/visits?date=${d}`);
+>>>>>>> develop
   },
 
   /**
@@ -162,7 +207,11 @@ export const tourAPI = {
 
     eventSource.onerror = () => {
       console.error("SSE connection error");
+<<<<<<< HEAD
       eventSource.close();
+=======
+      // Reconnect with backoff is handled by the caller (useGFDashboard)
+>>>>>>> develop
     };
 
     return eventSource;
@@ -170,6 +219,18 @@ export const tourAPI = {
 };
 
 export type TourLiveEvent = {
+<<<<<<< HEAD
   type: "visit:checkin" | "visit:checkout" | "tour:status_changed";
+=======
+  type:
+    | "visit:checkin"
+    | "visit:checkout"
+    | "visit:assigned"
+    | "visit:unassigned"
+    | "tour:status_changed"
+    | "tour:reordered"
+    | "connected"
+    | "heartbeat";
+>>>>>>> develop
   data: Record<string, unknown>;
 };

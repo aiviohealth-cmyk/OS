@@ -1,5 +1,6 @@
 "use client";
 
+<<<<<<< HEAD
 import React, { useEffect, useState, useCallback } from "react";
 import { Button } from "@/components/atoms/Button";
 
@@ -121,13 +122,34 @@ export default function ToursDashboardPage() {
 
   // Focus trap and restoration for modal
   useEffect(() => {
+=======
+import React, { useCallback, useState } from "react";
+import { Button } from "@/components/atoms/Button";
+import { useGFDashboard, type GFVisitBlock, type GFAlertItem } from "@/hooks/useGFDashboard";
+
+export default function ToursDashboardPage() {
+  const { visits, alerts, isLoading, sseConnected } = useGFDashboard();
+  const [selectedStaff, setSelectedStaff] = useState<string | null>(null);
+  const [showDetailDrawer, setShowDetailDrawer] = useState(false);
+  const [selectedVisit, setSelectedVisit] = useState<GFVisitBlock | null>(null);
+  const dialogRef = React.useRef<HTMLDivElement>(null);
+  const lastFocusedElement = React.useRef<HTMLElement | null>(null);
+
+  const staffIds = Array.from(new Set(visits.map((v) => v.staffId)));
+
+  React.useEffect(() => {
+>>>>>>> develop
     if (showDetailDrawer) {
       lastFocusedElement.current = document.activeElement as HTMLElement;
       dialogRef.current?.focus();
       const handleKeyDown = (e: KeyboardEvent) => {
+<<<<<<< HEAD
         if (e.key === "Escape") {
           setShowDetailDrawer(false);
         }
+=======
+        if (e.key === "Escape") setShowDetailDrawer(false);
+>>>>>>> develop
       };
       document.addEventListener("keydown", handleKeyDown);
       return () => document.removeEventListener("keydown", handleKeyDown);
@@ -137,11 +159,16 @@ export default function ToursDashboardPage() {
     }
   }, [showDetailDrawer]);
 
+<<<<<<< HEAD
   const handleVisitClick = useCallback((visit: VisitBlock) => {
+=======
+  const handleVisitClick = useCallback((visit: GFVisitBlock) => {
+>>>>>>> develop
     setSelectedVisit(visit);
     setShowDetailDrawer(true);
   }, []);
 
+<<<<<<< HEAD
   const filteredVisits = selectedNurse
     ? visits.filter((v) => v.nurseName === selectedNurse)
     : visits;
@@ -154,6 +181,53 @@ export default function ToursDashboardPage() {
     {} as Record<string, VisitBlock[]>
   );
 
+=======
+  const groupedByStaff = staffIds.reduce(
+    (acc, staffId) => {
+      acc[staffId] = visits.filter((v) => v.staffId === staffId);
+      return acc;
+    },
+    {} as Record<string, GFVisitBlock[]>
+  );
+
+  const visibleVisits = selectedStaff != null ? (groupedByStaff[selectedStaff] ?? []) : null;
+
+  function staffLabel(staffId: string) {
+    return `Mitarbeiter …${staffId.slice(-6)}`;
+  }
+
+  function visitRowClass(status: GFVisitBlock["status"]) {
+    if (status === "completed") return "bg-success-50 border-l-success-500 dark:bg-success-950";
+    if (status === "active") return "bg-primary-50 border-l-primary-500 dark:bg-primary-950";
+    if (status === "late") return "bg-accent-50 border-l-accent-500 dark:bg-accent-950";
+    return "bg-slate-50 border-l-slate-300 dark:bg-slate-800";
+  }
+
+  function visitBadgeClass(status: GFVisitBlock["status"]) {
+    if (status === "completed")
+      return "bg-success-200 text-success-900 dark:bg-success-800 dark:text-success-100";
+    if (status === "active")
+      return "bg-primary-200 text-primary-900 dark:bg-primary-800 dark:text-primary-100";
+    if (status === "late")
+      return "bg-accent-200 text-accent-900 dark:bg-accent-800 dark:text-accent-100";
+    return "bg-slate-200 text-slate-900 dark:bg-slate-700 dark:text-slate-100";
+  }
+
+  function visitBadgeLabel(status: GFVisitBlock["status"]) {
+    if (status === "completed") return "✓ Abgeschlossen";
+    if (status === "active") return "→ Aktiv";
+    if (status === "late") return "⚠ Verspätet";
+    return "○ Ausstehend";
+  }
+
+  function alertBgClass(type: GFAlertItem["type"]) {
+    if (type === "late") return "bg-accent-50 dark:bg-accent-950 border-l-2 border-l-accent-500";
+    if (type === "synced")
+      return "bg-success-50 dark:bg-success-950 border-l-2 border-l-success-500";
+    return "bg-slate-50 dark:bg-slate-800";
+  }
+
+>>>>>>> develop
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-slate-950">
       {/* Header */}
@@ -174,13 +248,18 @@ export default function ToursDashboardPage() {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 p-4 sm:p-6">
+<<<<<<< HEAD
         {/* Main grid view */}
+=======
+        {/* Main grid */}
+>>>>>>> develop
         <div className="lg:col-span-2 space-y-6">
           <div className="bg-white dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-700 p-6">
             <h2 className="text-h3 font-semibold mb-4 text-slate-900 dark:text-slate-50">
               Tagesplan
             </h2>
 
+<<<<<<< HEAD
             {/* Nurse tabs */}
             <div className="flex gap-2 mb-6 overflow-x-auto pb-2">
               <Button
@@ -303,11 +382,116 @@ export default function ToursDashboardPage() {
         {/* Right sidebar: Alerts & Status */}
         <div className="space-y-6">
           {/* Live Status Panel */}
+=======
+            {isLoading ? (
+              <p className="text-caption text-slate-500 dark:text-slate-400">Lade Tourplan…</p>
+            ) : visits.length === 0 ? (
+              <p className="text-caption text-slate-500 dark:text-slate-400">
+                Keine Besuche für heute geplant.
+              </p>
+            ) : (
+              <>
+                {/* Staff tabs */}
+                <div className="flex gap-2 mb-6 overflow-x-auto pb-2">
+                  <Button
+                    variant={selectedStaff === null ? "primary" : "secondary"}
+                    size="sm"
+                    onClick={() => setSelectedStaff(null)}
+                  >
+                    Alle ({staffIds.length})
+                  </Button>
+                  {staffIds.map((staffId) => (
+                    <Button
+                      key={staffId}
+                      variant={selectedStaff === staffId ? "primary" : "secondary"}
+                      size="sm"
+                      onClick={() => setSelectedStaff(staffId)}
+                    >
+                      {staffLabel(staffId)}
+                    </Button>
+                  ))}
+                </div>
+
+                {/* Visit cards */}
+                <div className="space-y-3">
+                  {visibleVisits != null
+                    ? visibleVisits.map((visit) => (
+                        <button
+                          key={visit.id}
+                          type="button"
+                          onClick={() => handleVisitClick(visit)}
+                          className={`w-full text-left p-4 rounded-lg border-l-4 cursor-pointer transition-all hover:shadow-md ${visitRowClass(visit.status)}`}
+                        >
+                          <div className="flex items-start justify-between">
+                            <div>
+                              <h4 className="font-semibold text-slate-900 dark:text-slate-50">
+                                Patient …{visit.patientId.slice(-6)}
+                              </h4>
+                              <p className="text-caption text-slate-600 dark:text-slate-400">
+                                {visit.startTime}
+                                {visit.durationMin > 0 ? ` (ca. ${visit.durationMin} Min.)` : ""}
+                              </p>
+                            </div>
+                            <span
+                              className={`text-xs font-medium px-2 py-1 rounded ${visitBadgeClass(visit.status)}`}
+                            >
+                              {visitBadgeLabel(visit.status)}
+                            </span>
+                          </div>
+                        </button>
+                      ))
+                    : staffIds.map((staffId) => (
+                        <div
+                          key={staffId}
+                          className="border-t border-slate-200 dark:border-slate-700 pt-4 first:border-t-0 first:pt-0"
+                        >
+                          <h3 className="font-semibold text-slate-700 dark:text-slate-300 mb-3">
+                            {staffLabel(staffId)}
+                          </h3>
+                          <div className="space-y-2">
+                            {(groupedByStaff[staffId] ?? []).map((visit) => (
+                              <button
+                                key={visit.id}
+                                type="button"
+                                onClick={() => handleVisitClick(visit)}
+                                className={`w-full text-left p-3 rounded text-sm cursor-pointer ${
+                                  visit.status === "completed"
+                                    ? "bg-success-100 text-success-900 dark:bg-success-900 dark:text-success-100"
+                                    : visit.status === "active"
+                                      ? "bg-primary-100 text-primary-900 dark:bg-primary-900 dark:text-primary-100"
+                                      : visit.status === "late"
+                                        ? "bg-accent-100 text-accent-900 dark:bg-accent-900 dark:text-accent-100"
+                                        : "bg-slate-100 text-slate-900 dark:bg-slate-800 dark:text-slate-100"
+                                }`}
+                              >
+                                <div className="flex justify-between">
+                                  <span className="font-medium">
+                                    Patient …{visit.patientId.slice(-6)}
+                                  </span>
+                                  <span className="text-xs">{visit.startTime}</span>
+                                </div>
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                      ))}
+                </div>
+              </>
+            )}
+          </div>
+        </div>
+
+        {/* Right sidebar */}
+        <div className="space-y-6">
+>>>>>>> develop
           <div className="bg-white dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-700 p-6">
             <h2 className="text-h3 font-semibold mb-4 text-slate-900 dark:text-slate-50">
               Live Status
             </h2>
+<<<<<<< HEAD
 
+=======
+>>>>>>> develop
             <div className="space-y-2 text-sm">
               <div className="flex justify-between">
                 <span className="text-slate-600 dark:text-slate-400">Insgesamt</span>
@@ -336,12 +520,18 @@ export default function ToursDashboardPage() {
             </div>
           </div>
 
+<<<<<<< HEAD
           {/* Alert List */}
+=======
+>>>>>>> develop
           <div className="bg-white dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-700 p-6">
             <h2 className="text-h3 font-semibold mb-4 text-slate-900 dark:text-slate-50">
               Meldungen
             </h2>
+<<<<<<< HEAD
 
+=======
+>>>>>>> develop
             <div className="space-y-3">
               {alerts.length === 0 ? (
                 <p className="text-caption text-slate-500 dark:text-slate-400">Keine Meldungen</p>
@@ -349,6 +539,7 @@ export default function ToursDashboardPage() {
                 alerts.map((alert) => (
                   <div
                     key={alert.id}
+<<<<<<< HEAD
                     className={`
                       p-3 rounded-lg text-sm
                       ${
@@ -359,6 +550,9 @@ export default function ToursDashboardPage() {
                             : "bg-slate-50 dark:bg-slate-800"
                       }
                     `}
+=======
+                    className={`p-3 rounded-lg text-sm ${alertBgClass(alert.type)}`}
+>>>>>>> develop
                   >
                     <div className="font-medium text-slate-900 dark:text-slate-50">
                       {alert.message}
@@ -382,6 +576,7 @@ export default function ToursDashboardPage() {
         <div
           className="fixed inset-0 bg-black/50 z-50 lg:hidden"
           onClick={() => setShowDetailDrawer(false)}
+<<<<<<< HEAD
           onKeyDown={(e) => e.key === "Escape" && setShowDetailDrawer(false)}
           role="presentation"
         >
@@ -400,10 +595,36 @@ export default function ToursDashboardPage() {
               <div>
                 <p className="text-slate-600 dark:text-slate-400">Pflegekraft</p>
                 <p className="font-medium">{selectedVisit.nurseName}</p>
+=======
+          onKeyDown={(e) => {
+            if (e.key === "Escape") setShowDetailDrawer(false);
+          }}
+          role="presentation"
+        >
+          <div
+            ref={dialogRef}
+            tabIndex={-1}
+            className="fixed bottom-0 left-0 right-0 bg-white dark:bg-slate-900 rounded-t-lg p-6 max-h-[80vh] overflow-y-auto"
+            onClick={(e) => e.stopPropagation()}
+            onKeyDown={(e) => e.stopPropagation()}
+            // biome-ignore lint/a11y/useSemanticElements: bottom-sheet drawer uses div for custom positioning
+            role="dialog"
+            aria-labelledby="detail-drawer-title"
+            aria-modal="true"
+          >
+            <h2 id="detail-drawer-title" className="text-h2 font-semibold mb-4">
+              Patient …{selectedVisit.patientId.slice(-6)}
+            </h2>
+            <div className="space-y-3 text-body">
+              <div>
+                <p className="text-slate-600 dark:text-slate-400">Mitarbeiter</p>
+                <p className="font-medium">{staffLabel(selectedVisit.staffId)}</p>
+>>>>>>> develop
               </div>
               <div>
                 <p className="text-slate-600 dark:text-slate-400">Uhrzeit</p>
                 <p className="font-medium">
+<<<<<<< HEAD
                   {selectedVisit.startTime} (ca. {selectedVisit.durationMin} Min.)
                 </p>
               </div>
@@ -412,6 +633,13 @@ export default function ToursDashboardPage() {
                 <p className="font-medium">{selectedVisit.address}</p>
               </div>
               <div>
+=======
+                  {selectedVisit.startTime}
+                  {selectedVisit.durationMin > 0 ? ` (ca. ${selectedVisit.durationMin} Min.)` : ""}
+                </p>
+              </div>
+              <div>
+>>>>>>> develop
                 <p className="text-slate-600 dark:text-slate-400">Status</p>
                 <p className="font-medium capitalize">{selectedVisit.status}</p>
               </div>
@@ -425,7 +653,11 @@ export default function ToursDashboardPage() {
             >
               Schließen
             </Button>
+<<<<<<< HEAD
           </dialog>
+=======
+          </div>
+>>>>>>> develop
         </div>
       )}
     </div>

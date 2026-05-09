@@ -72,15 +72,41 @@ const MOCK_FORECAST: Omit<RevenueForecast, "period"> = {
     { leistungsart: "Privat", totalCents: 440000, recordCount: 17 },
   ],
   byKostentraeger: [
+<<<<<<< HEAD
     { kostentraegerIk: "104212505", kostentraegerName: "AOK NordWest", totalCents: 1820000 },
+=======
+    {
+      kostentraegerIk: "104212505",
+      kostentraegerName: "AOK NordWest",
+      totalCents: 1820000,
+    },
+>>>>>>> develop
     {
       kostentraegerIk: "105213140",
       kostentraegerName: "TK – Techniker Krankenkasse",
       totalCents: 1240000,
     },
+<<<<<<< HEAD
     { kostentraegerIk: "104026190", kostentraegerName: "DAK-Gesundheit", totalCents: 860000 },
     { kostentraegerIk: "104212530", kostentraegerName: "BKK Mobil Oil", totalCents: 360000 },
     { kostentraegerIk: "000000000", kostentraegerName: "Privat / Sonstige", totalCents: 240000 },
+=======
+    {
+      kostentraegerIk: "104026190",
+      kostentraegerName: "DAK-Gesundheit",
+      totalCents: 860000,
+    },
+    {
+      kostentraegerIk: "104212530",
+      kostentraegerName: "BKK Mobil Oil",
+      totalCents: 360000,
+    },
+    {
+      kostentraegerIk: "000000000",
+      kostentraegerName: "Privat / Sonstige",
+      totalCents: 240000,
+    },
+>>>>>>> develop
   ],
   byPflegegrad: [
     { pflegeGrad: "PG 2", totalCents: 1640000, recordCount: 52 },
@@ -204,6 +230,7 @@ export class ReportingClient {
 }
 
 export const reportingClient = new ReportingClient();
+<<<<<<< HEAD
 
 // ─── New /reporting endpoints ──────────────────────────────────────────────────
 
@@ -347,3 +374,5 @@ export class ReportingV2Client {
 }
 
 export const reportingV2Client = new ReportingV2Client();
+=======
+>>>>>>> develop

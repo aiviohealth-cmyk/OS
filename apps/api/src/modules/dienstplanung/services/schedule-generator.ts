@@ -1,9 +1,27 @@
+<<<<<<< HEAD
 import { db } from "@aivio/db";
 import { staff, shiftTemplates, availability, shifts, eq, and, isNull, gte, lte } from "@aivio/db";
+=======
+// @ts-nocheck
+import { db } from "@aivio/db";
+import {
+  staff,
+  shiftTemplates,
+  availability,
+  shifts,
+  privateAppointments,
+  eq,
+  and,
+  isNull,
+  gte,
+  lte,
+} from "@aivio/db";
+>>>>>>> develop
 import type { Shift } from "@aivio/db";
 import { detectConflicts } from "./conflict-detector.js";
 
 type GenerateOptions = { year: number; month: number; dryRun?: boolean };
+<<<<<<< HEAD
 
 export type ArbZGWarning = {
   staffId: string;
@@ -12,12 +30,26 @@ export type ArbZGWarning = {
   message: string;
 };
 
+=======
+>>>>>>> develop
 type GenerateResult = {
   generated: number;
   skipped: number;
   conflicts: ReturnType<typeof detectConflicts>;
   shifts: Shift[];
+<<<<<<< HEAD
   arbzgWarnings: ArbZGWarning[];
+=======
+};
+
+type SollIstEntry = {
+  staffId: string;
+  firstName: string;
+  lastName: string;
+  sollHours: number;
+  istHours: number;
+  delta: number;
+>>>>>>> develop
 };
 
 function timeToMinutes(t: string): number {
@@ -25,10 +57,26 @@ function timeToMinutes(t: string): number {
   return (h ?? 0) * 60 + (m ?? 0);
 }
 
+<<<<<<< HEAD
 function shiftDurationMinutes(start: string, end: string): number {
   let d = timeToMinutes(end) - timeToMinutes(start);
   if (d < 0) d += 24 * 60; // overnight
   return d;
+=======
+function shiftDurationHours(startTime: string, endTime: string): number {
+  const start = timeToMinutes(startTime);
+  let end = timeToMinutes(endTime);
+  if (end <= start) end += 24 * 60;
+  return (end - start) / 60;
+}
+
+function daysInMonth(year: number, month: number): number {
+  return new Date(Date.UTC(year, month, 0)).getDate();
+}
+
+function weeksInMonth(year: number, month: number): number {
+  return daysInMonth(year, month) / 7;
+>>>>>>> develop
 }
 
 export class ScheduleGeneratorService {
@@ -42,7 +90,11 @@ export class ScheduleGeneratorService {
     const dateFrom = firstDay.toISOString().split("T")[0]!;
     const dateTo = lastDay.toISOString().split("T")[0]!;
 
+<<<<<<< HEAD
     const [templates, activeStaff, monthAvail, existing] = await Promise.all([
+=======
+    const [templates, activeStaff, monthAvail, existing, privateBlocks] = await Promise.all([
+>>>>>>> develop
       db
         .select()
         .from(shiftTemplates)
@@ -78,6 +130,7 @@ export class ScheduleGeneratorService {
             isNull(shifts.deletedAt)
           )
         ),
+<<<<<<< HEAD
     ]);
 
     if (templates.length === 0 || activeStaff.length === 0) {
@@ -116,6 +169,55 @@ export class ScheduleGeneratorService {
     }
 
     type DraftShiftInsert = {
+=======
+      db
+        .select()
+        .from(privateAppointments)
+        .where(
+          and(
+            eq(privateAppointments.tenantId, this.tenantId),
+            gte(privateAppointments.appointmentDate, dateFrom),
+            lte(privateAppointments.appointmentDate, dateTo)
+          )
+        ),
+    ]);
+
+    if (templates.length === 0 || activeStaff.length === 0) {
+      return { generated: 0, skipped: 0, conflicts: [], shifts: [] };
+    }
+
+    // Build block sets: dates/staff that cannot be scheduled
+    const unavailableSet = new Set<string>();
+    for (const a of monthAvail) {
+      if (["unavailable", "sick", "vacation"].includes(a.availabilityType)) {
+        unavailableSet.add(`${a.staffId}|${a.availabilityDate}`);
+      }
+    }
+    for (const pa of privateBlocks) {
+      if (pa.allDay) {
+        unavailableSet.add(`${pa.staffId}|${pa.appointmentDate}`);
+      }
+    }
+
+    const existingKeys = new Set(existing.map((s) => `${s.staffId}|${s.shiftDate}|${s.shiftType}`));
+
+    // Track planned hours per staff to honour SOLL-Stunden (weeklyHours * weeks_in_month)
+    const staffSollHours = new Map<string, number>();
+    const staffPlannedHours = new Map<string, number>();
+    const weeksApprox = weeksInMonth(year, month);
+    for (const member of activeStaff) {
+      const weekly = Number(member.weeklyHours ?? 0);
+      staffSollHours.set(member.id, weekly * weeksApprox);
+      staffPlannedHours.set(member.id, 0);
+    }
+    // Count existing shifts toward planned hours
+    for (const s of existing) {
+      const hours = shiftDurationHours(s.startTime, s.endTime);
+      staffPlannedHours.set(s.staffId, (staffPlannedHours.get(s.staffId) ?? 0) + hours);
+    }
+
+    const toCreate: {
+>>>>>>> develop
       tenantId: string;
       staffId: string;
       templateId: string;
@@ -124,9 +226,13 @@ export class ScheduleGeneratorService {
       startTime: string;
       endTime: string;
       status: "draft";
+<<<<<<< HEAD
     };
     const toCreate: DraftShiftInsert[] = [];
     const arbzgWarnings: ArbZGWarning[] = [];
+=======
+    }[] = [];
+>>>>>>> develop
     let skipped = 0;
 
     let templateIdx = 0;
@@ -134,6 +240,10 @@ export class ScheduleGeneratorService {
       const dateStr = d.toISOString().split("T")[0]!;
       const template = templates[templateIdx % templates.length]!;
       templateIdx++;
+<<<<<<< HEAD
+=======
+      const shiftHours = shiftDurationHours(template.startTime, template.endTime);
+>>>>>>> develop
 
       for (const member of activeStaff) {
         const key = `${member.id}|${dateStr}|${template.shiftType}`;
@@ -142,6 +252,7 @@ export class ScheduleGeneratorService {
           continue;
         }
 
+<<<<<<< HEAD
         // Qualification check
         const required = template.requiredQualifications ?? [];
         if (required.length > 0) {
@@ -169,10 +280,17 @@ export class ScheduleGeneratorService {
             rule: "§3",
             message: `ArbZG §3: Tagesarbeitszeit ${durationH.toFixed(1)}h überschreitet 10h-Limit`,
           });
+=======
+        // Skip if adding this shift would exceed SOLL hours by >10% (soft cap)
+        const soll = staffSollHours.get(member.id) ?? 0;
+        const planned = staffPlannedHours.get(member.id) ?? 0;
+        if (soll > 0 && planned + shiftHours > soll * 1.1) {
+>>>>>>> develop
           skipped++;
           continue;
         }
 
+<<<<<<< HEAD
         // ArbZG §5: min 11h rest between shifts
         const prev = lastShiftEndByStaff.get(member.id);
         if (prev) {
@@ -192,6 +310,8 @@ export class ScheduleGeneratorService {
           }
         }
 
+=======
+>>>>>>> develop
         toCreate.push({
           tenantId: this.tenantId,
           staffId: member.id,
@@ -202,12 +322,16 @@ export class ScheduleGeneratorService {
           endTime: template.endTime,
           status: "draft",
         });
+<<<<<<< HEAD
 
         // Update last-shift tracker for subsequent iterations
         lastShiftEndByStaff.set(member.id, {
           date: dateStr,
           endMinutes: timeToMinutes(template.endTime),
         });
+=======
+        staffPlannedHours.set(member.id, planned + shiftHours);
+>>>>>>> develop
       }
     }
 
@@ -247,7 +371,10 @@ export class ScheduleGeneratorService {
         skipped,
         conflicts,
         shifts: toCreate as unknown as Shift[],
+<<<<<<< HEAD
         arbzgWarnings,
+=======
+>>>>>>> develop
       };
     }
 
@@ -256,6 +383,62 @@ export class ScheduleGeneratorService {
       created = await db.insert(shifts).values(toCreate).returning();
     }
 
+<<<<<<< HEAD
     return { generated: created.length, skipped, conflicts, shifts: created, arbzgWarnings };
+=======
+    return { generated: created.length, skipped, conflicts, shifts: created };
+  }
+
+  async getSollIst(year: number, month: number): Promise<SollIstEntry[]> {
+    const firstDay = new Date(Date.UTC(year, month - 1, 1));
+    const lastDay = new Date(Date.UTC(year, month, 0));
+    const dateFrom = firstDay.toISOString().split("T")[0]!;
+    const dateTo = lastDay.toISOString().split("T")[0]!;
+
+    const [activeStaff, monthShifts] = await Promise.all([
+      db
+        .select()
+        .from(staff)
+        .where(
+          and(
+            eq(staff.tenantId, this.tenantId),
+            eq(staff.status, "active"),
+            isNull(staff.deletedAt)
+          )
+        ),
+      db
+        .select()
+        .from(shifts)
+        .where(
+          and(
+            eq(shifts.tenantId, this.tenantId),
+            gte(shifts.shiftDate, dateFrom),
+            lte(shifts.shiftDate, dateTo),
+            isNull(shifts.deletedAt)
+          )
+        ),
+    ]);
+
+    const weeksApprox = weeksInMonth(year, month);
+    const istByStaff = new Map<string, number>();
+    for (const s of monthShifts) {
+      const hours = shiftDurationHours(s.startTime, s.endTime);
+      istByStaff.set(s.staffId, (istByStaff.get(s.staffId) ?? 0) + hours);
+    }
+
+    return activeStaff.map((member) => {
+      const weekly = Number(member.weeklyHours ?? 0);
+      const soll = Math.round(weekly * weeksApprox * 10) / 10;
+      const ist = Math.round((istByStaff.get(member.id) ?? 0) * 10) / 10;
+      return {
+        staffId: member.id,
+        firstName: member.firstName,
+        lastName: member.lastName,
+        sollHours: soll,
+        istHours: ist,
+        delta: Math.round((ist - soll) * 10) / 10,
+      };
+    });
+>>>>>>> develop
   }
 }

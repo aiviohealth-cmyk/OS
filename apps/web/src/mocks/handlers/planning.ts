@@ -4,10 +4,13 @@ import type {
   PlanningVisit,
   QualificationStatus,
   AssignVisitResponse,
+<<<<<<< HEAD
   PlanningTour,
   CreateTourPayload,
   PlanSnapshot,
   TourRecommendation,
+=======
+>>>>>>> develop
 } from "@/lib/api/planning";
 
 const baseUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001";
@@ -110,6 +113,7 @@ function computeQualStatus(visitId: string, tourNurseId: string): QualificationS
 
   if (missing.length === 0) return { status: "ok", reasons: [] };
   if (missing.includes("Wundexpertin")) {
+<<<<<<< HEAD
     return { status: "blocked", reasons: [`Qualifikation abgelaufen: ${missing.join(", ")}`] };
   }
   return { status: "warning", reasons: [`Fehlende Qualifikation: ${missing.join(", ")}`] };
@@ -145,6 +149,19 @@ const SNAPSHOTS_FIXTURE: PlanSnapshot[] = [
   },
 ];
 
+=======
+    return {
+      status: "blocked",
+      reasons: [`Qualifikation abgelaufen: ${missing.join(", ")}`],
+    };
+  }
+  return {
+    status: "warning",
+    reasons: [`Fehlende Qualifikation: ${missing.join(", ")}`],
+  };
+}
+
+>>>>>>> develop
 // Mutable state for demo
 let unplannedVisits = [...UNPLANNED_FIXTURE];
 
@@ -178,7 +195,10 @@ export const planningHandlers = [
         scheduledAt: original?.scheduledAt ?? "09:00",
         durationMin: original?.durationMin ?? 60,
         services: original?.services ?? [],
+<<<<<<< HEAD
         requiredQualifications: original?.requiredQualifications ?? [],
+=======
+>>>>>>> develop
         position: 0,
         travelTimeMin: 0,
         qualificationStatus: { status: "ok", reasons: [] },
@@ -203,7 +223,10 @@ export const planningHandlers = [
       scheduledAt: original?.scheduledAt ?? "09:00",
       durationMin: original?.durationMin ?? 60,
       services: original?.services ?? [],
+<<<<<<< HEAD
       requiredQualifications: original?.requiredQualifications ?? [],
+=======
+>>>>>>> develop
       position: 99,
       travelTimeMin: Math.floor(Math.random() * 15) + 5,
       qualificationStatus: qualStatus,
@@ -219,6 +242,7 @@ export const planningHandlers = [
     await delay(150);
     return HttpResponse.json({ ok: true });
   }),
+<<<<<<< HEAD
 
   http.get(`${baseUrl}/v1/planning/snapshots`, async () => {
     await delay(150);
@@ -280,4 +304,6 @@ export const planningHandlers = [
     ];
     return HttpResponse.json(recs);
   }),
+=======
+>>>>>>> develop
 ];

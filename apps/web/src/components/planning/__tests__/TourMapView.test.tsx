@@ -30,7 +30,16 @@ vi.mock("next/dynamic", () => ({
 }));
 
 vi.mock("@/hooks/useRouting", () => ({
+<<<<<<< HEAD
   useRouting: () => ({ route: null, isLoading: false, error: null, refetch: vi.fn() }),
+=======
+  useRouting: () => ({
+    route: null,
+    isLoading: false,
+    error: null,
+    refetch: vi.fn(),
+  }),
+>>>>>>> develop
 }));
 
 const makeTour = (visitCount = 3): PlanningTour => ({

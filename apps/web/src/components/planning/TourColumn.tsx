@@ -1,12 +1,16 @@
 "use client";
 
 import type React from "react";
+<<<<<<< HEAD
 import { useState } from "react";
+=======
+>>>>>>> develop
 import { useDroppable } from "@dnd-kit/core";
 import { SortableContext, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { VisitDragCard } from "./VisitDragCard";
 import { TourMetrics } from "./TourMetrics";
 import type { PlanningTour } from "@/lib/api/planning";
+<<<<<<< HEAD
 import type { TourRecommendation } from "@/lib/api/planning";
 import { getHighestQualification } from "./lib/qualificationUtils";
 import { VehicleSelector } from "./VehicleSelector/VehicleSelector";
@@ -20,10 +24,22 @@ interface TourColumnProps {
 const statusLabel: Record<PlanningTour["status"], string> = {
   draft: "Entwurf",
   scheduled: "Freigegeben",
+=======
+
+interface TourColumnProps {
+  tour: PlanningTour;
+  isOver?: boolean;
+}
+
+const statusLabel = {
+  draft: "Entwurf",
+  scheduled: "Geplant",
+>>>>>>> develop
   in_progress: "Aktiv",
   completed: "Abgeschlossen",
 };
 
+<<<<<<< HEAD
 const statusBadgeClass: Record<PlanningTour["status"], string> = {
   draft: "bg-amber-400/30 text-amber-100 ring-1 ring-amber-400/60",
   scheduled: "bg-emerald-500/30 text-emerald-100 ring-1 ring-emerald-400/60",
@@ -36,12 +52,16 @@ export const TourColumn: React.FC<TourColumnProps> = ({
   recommendation,
   isLoadingRecommendation = false,
 }) => {
+=======
+export const TourColumn: React.FC<TourColumnProps> = ({ tour }) => {
+>>>>>>> develop
   const { setNodeRef, isOver } = useDroppable({ id: tour.id });
   const visitIds = tour.visits.map((v) => v.id);
 
   const warningCount = tour.visits.filter((v) => v.qualificationStatus.status === "warning").length;
   const blockedCount = tour.visits.filter((v) => v.qualificationStatus.status === "blocked").length;
 
+<<<<<<< HEAD
   // Ableiten der benötigten Qualifikationen aus den Einsätzen
   const requiredQuals = [...new Set(tour.visits.flatMap((v) => v.requiredQualifications))];
   const highestQual = getHighestQualification(requiredQuals);
@@ -70,6 +90,13 @@ export const TourColumn: React.FC<TourColumnProps> = ({
 
   return (
     <article className={articleClass} aria-label={`Tour ${tour.nurseName}`}>
+=======
+  return (
+    <article
+      className="flex flex-col rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-sm min-w-[280px] w-72 shrink-0"
+      aria-label={`Tour ${tour.nurseName}`}
+    >
+>>>>>>> develop
       {/* Header */}
       <header className="rounded-t-xl bg-primary-600 dark:bg-primary-800 px-4 py-3 text-white">
         <div className="flex items-center justify-between gap-2">
@@ -79,6 +106,7 @@ export const TourColumn: React.FC<TourColumnProps> = ({
               Start {tour.startTime} · {tour.visits.length} Einsätze
             </p>
           </div>
+<<<<<<< HEAD
           {highestQual && (
             <div className="flex items-center gap-1">
               <span className="text-xs text-primary-200">[</span>
@@ -147,11 +175,17 @@ export const TourColumn: React.FC<TourColumnProps> = ({
               {statusLabel[tour.status]}
             </span>
           </div>
+=======
+          <span className="shrink-0 rounded bg-primary-500/60 px-2 py-0.5 text-xs font-medium">
+            {statusLabel[tour.status]}
+          </span>
+>>>>>>> develop
         </div>
 
         {(warningCount > 0 || blockedCount > 0) && (
           <div className="mt-2 flex gap-2 text-xs">
             {blockedCount > 0 && (
+<<<<<<< HEAD
               <span className="rounded bg-error-500/30 px-1.5 py-0.5 text-error-200 relative group cursor-default">
                 ✗ {blockedCount} blockiert
                 {tour.visits.some((v) => v.qualificationStatus.status === "blocked") && (
@@ -201,10 +235,20 @@ export const TourColumn: React.FC<TourColumnProps> = ({
                     </ul>
                   </div>
                 )}
+=======
+              <span className="rounded bg-error-500/30 px-1.5 py-0.5 text-error-200">
+                ✗ {blockedCount} blockiert
+              </span>
+            )}
+            {warningCount > 0 && (
+              <span className="rounded bg-accent-500/30 px-1.5 py-0.5 text-accent-200">
+                ⚠ {warningCount} Warnung
+>>>>>>> develop
               </span>
             )}
           </div>
         )}
+<<<<<<< HEAD
 
         {/* AI recommendation badge or skeleton */}
         {isLoadingRecommendation && (
@@ -262,6 +306,10 @@ export const TourColumn: React.FC<TourColumnProps> = ({
         />
       )}
 
+=======
+      </header>
+
+>>>>>>> develop
       {/* Visit list drop zone */}
       <div
         ref={setNodeRef}

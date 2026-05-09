@@ -32,6 +32,7 @@ COPY packages/ui/package.json ./packages/ui/
 RUN pnpm install --frozen-lockfile --prod
 
 COPY --from=builder /app/apps/api/dist ./apps/api/dist
+COPY --from=builder /app/apps/api/src/modules/email/templates ./apps/api/dist/modules/email/templates
 COPY --from=builder /app/packages/db/dist ./packages/db/dist
 COPY packages/db/migrations ./packages/db/migrations
 

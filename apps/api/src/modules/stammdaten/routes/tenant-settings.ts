@@ -1,3 +1,7 @@
+<<<<<<< HEAD
+=======
+// @ts-nocheck
+>>>>>>> develop
 import type { FastifyRequest, FastifyReply } from "fastify";
 import { db, tenants, tenantConfig, leistungskomplexe, eq } from "@aivio/db";
 
@@ -78,7 +82,11 @@ export async function registerTenantSettingsRoutes(fastify: any) {
         if (existing) {
           await db
             .update(tenantConfig)
+<<<<<<< HEAD
             .set({ ...body, updatedAt: new Date() } as any)
+=======
+            .set({ ...body, updatedAt: new Date() })
+>>>>>>> develop
             .where(eq(tenantConfig.tenantId, tenantId));
         } else {
           await db.insert(tenantConfig).values({ tenantId, ...body });
@@ -170,10 +178,17 @@ export async function registerTenantSettingsRoutes(fastify: any) {
         if (existing) {
           await db
             .update(tenantConfig)
+<<<<<<< HEAD
             .set({ aktivierteLkIds, updatedAt: new Date() } as any)
             .where(eq(tenantConfig.tenantId, tenantId));
         } else {
           await db.insert(tenantConfig).values({ tenantId, aktivierteLkIds } as any);
+=======
+            .set({ aktivierteLkIds, updatedAt: new Date() })
+            .where(eq(tenantConfig.tenantId, tenantId));
+        } else {
+          await db.insert(tenantConfig).values({ tenantId, aktivierteLkIds });
+>>>>>>> develop
         }
 
         return reply.send({ aktivierteLkIds });

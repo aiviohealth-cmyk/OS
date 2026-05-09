@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 import { registerPlacesRoutes } from "./routes/places.js";
 import { registerStage1Routes } from "./routes/stage1.js";
 import { registerDemoRoutes } from "./routes/demo.js";
@@ -19,4 +20,10 @@ export async function registerOnboardingModule(fastify: any) {
   fastify.addHook("onClose", () => {
     clearInterval(timer);
   });
+=======
+import type { FastifyInstance } from "fastify";
+
+export async function registerOnboardingModule(_fastify: FastifyInstance) {
+  // TODO: Onboarding module not yet implemented
+>>>>>>> develop
 }
