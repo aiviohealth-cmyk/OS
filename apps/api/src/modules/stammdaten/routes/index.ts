@@ -1,4 +1,4 @@
-import { FastifyInstance } from "fastify";
+import type { FastifyInstance } from "fastify";
 import { registerKostentraegerRoutes } from "./kostentraeger.js";
 import { registerGkvDirectoryRoutes } from "./gkvDirectory.js";
 import { registerAddressRoutes } from "./address.js";
