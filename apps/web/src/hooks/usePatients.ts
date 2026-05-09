@@ -15,15 +15,52 @@ export interface Patient {
   updatedAt: Date;
 }
 
+export interface Kostentraeger {
+  id: string;
+  name: string;
+}
+
 export interface PatientDetail extends Patient {
+  firstName?: string;
+  lastName?: string;
+  gender?: "male" | "female" | "other";
+  email?: string;
+  street?: string;
+  houseNumber?: string;
+  postalCode?: string;
+  city?: string;
+  pflegeGrad?: string;
+  pflegeGradSince?: string;
+  versichertenNummer?: string;
+  status?: "active" | "inactive" | "deceased";
+  hausarztName?: string;
+  hausarztAdresse?: string;
+  hausarztTelefon?: string;
+  hausarztFax?: string;
+  lanr?: string;
+  vertreterTyp?: string;
+  rechtlicherVertreterName?: string;
+  rechtlicherVertreterTelefon?: string;
+  bevollmaechtigterName?: string;
+  bevollmaechtigterTelefon?: string;
+  betreuungsbeschlussReferenz?: string;
+  naechsterAngehoerigeName?: string;
+  kostentraegerTyp?: string;
+  kassengruppe?: string;
+  genehmigungsNummer?: string;
+  genehmigteStundenProWoche?: number;
+  zuzahlungsbefreiung?: boolean;
+  zuzahlungsbefreiungBis?: string;
+  versichertenGruppenSchluessel?: string;
+  bewertungsinstanz?: string;
   medicalHistory: string;
   medications: string[];
-  emergencyContact: {
+  emergencyContact?: {
     name: string;
     phone: string;
     relationship: string;
   };
-  carePlan: {
+  carePlan?: {
     goals: string[];
     services: string[];
     frequency: string;
@@ -49,19 +86,29 @@ export function useCreatePatient() {
 
 export function useKostentraeger() {
   return {
-    kostentraeger: undefined as unknown,
+    kostentraeger: [] as Kostentraeger[],
     isLoading: false,
     error: null as Error | null,
   };
 }
 
-export const pflegeGradLabel: Record<string, string> = {
+const PFLEGEGRAD_LABELS: Record<string, string> = {
   "Stufe 1": "Pflegegrad 1",
   "Stufe 2": "Pflegegrad 2",
   "Stufe 3": "Pflegegrad 3",
   "Stufe 4": "Pflegegrad 4",
   "Stufe 5": "Pflegegrad 5",
+  pg0: "Pflegegrad 0",
+  pg1: "Pflegegrad 1",
+  pg2: "Pflegegrad 2",
+  pg3: "Pflegegrad 3",
+  pg4: "Pflegegrad 4",
+  pg5: "Pflegegrad 5",
 };
+
+export function pflegeGradLabel(pg: string): string {
+  return PFLEGEGRAD_LABELS[pg] ?? pg;
+}
 
 const mockPatients: Patient[] = [
   {
