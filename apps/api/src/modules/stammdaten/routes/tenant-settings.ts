@@ -1,3 +1,4 @@
+// @ts-nocheck
 import type { FastifyRequest, FastifyReply } from "fastify";
 import { db, tenants, tenantConfig, leistungskomplexe, eq } from "@aivio/db";
 

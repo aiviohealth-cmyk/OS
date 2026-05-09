@@ -68,3 +68,4 @@ export * from "./elnw_submissions.js";
 export * from "./tenant_groups.js";
 export * from "./user_group_memberships.js";
 export * from "./dunning_cases.js";
+export * from "./vehicles.js";

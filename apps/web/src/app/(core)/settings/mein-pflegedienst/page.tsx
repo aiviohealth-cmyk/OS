@@ -159,21 +159,29 @@ function OrgTab({
     <form onSubmit={handleSave} className="space-y-6">
       <Card>
         <CardHeader>
-          <h2 className="text-base font-semibold text-slate-900 dark:text-slate-50">Pflegedienst</h2>
+          <h2 className="text-base font-semibold text-slate-900 dark:text-slate-50">
+            Pflegedienst
+          </h2>
         </CardHeader>
         <CardContent>
           <div className="space-y-1 mb-4">
             <p className="text-sm text-slate-500">Name</p>
-            <p className="text-sm font-medium text-slate-900 dark:text-slate-50">{tenant?.name ?? "–"}</p>
+            <p className="text-sm font-medium text-slate-900 dark:text-slate-50">
+              {tenant?.name ?? "–"}
+            </p>
           </div>
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-1">
               <p className="text-sm text-slate-500">Bundesland</p>
-              <p className="text-sm font-medium text-slate-900 dark:text-slate-50">{tenant?.bundesland ?? "–"}</p>
+              <p className="text-sm font-medium text-slate-900 dark:text-slate-50">
+                {tenant?.bundesland ?? "–"}
+              </p>
             </div>
             <div className="space-y-1">
               <p className="text-sm text-slate-500">IK-Nummer</p>
-              <p className="text-sm font-medium text-slate-900 dark:text-slate-50">{tenant?.ikNummer ?? "–"}</p>
+              <p className="text-sm font-medium text-slate-900 dark:text-slate-50">
+                {tenant?.ikNummer ?? "–"}
+              </p>
             </div>
           </div>
         </CardContent>
@@ -181,7 +189,9 @@ function OrgTab({
 
       <Card>
         <CardHeader>
-          <h2 className="text-base font-semibold text-slate-900 dark:text-slate-50">Kontaktdaten</h2>
+          <h2 className="text-base font-semibold text-slate-900 dark:text-slate-50">
+            Kontaktdaten
+          </h2>
         </CardHeader>
         <CardContent>
           <div className="space-y-4">
@@ -260,9 +270,7 @@ function OrgTab({
         </CardContent>
       </Card>
 
-      {error && (
-        <p className="text-sm text-red-600 dark:text-red-400">{error}</p>
-      )}
+      {error && <p className="text-sm text-red-600 dark:text-red-400">{error}</p>}
 
       <div className="flex justify-end">
         <Button type="submit" variant="primary" isLoading={saving}>
@@ -368,7 +376,9 @@ function LeistungenTab({ onSaved }: { onSaved: (msg: string) => void }) {
       {loading ? (
         <div className="py-12 text-center text-slate-400 text-sm">Lädt…</div>
       ) : filtered.length === 0 ? (
-        <div className="py-12 text-center text-slate-400 text-sm">Keine Leistungskomplexe gefunden</div>
+        <div className="py-12 text-center text-slate-400 text-sm">
+          Keine Leistungskomplexe gefunden
+        </div>
       ) : (
         <div className="divide-y divide-slate-200 dark:divide-slate-700 rounded-xl border border-slate-200 dark:border-slate-700 overflow-hidden">
           {filtered.map((lk) => (
@@ -544,7 +554,9 @@ function VehicleModal({
             className="w-full rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-50 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
           >
             {(["pkw", "transporter", "fahrrad", "e-bike", "other"] as const).map((t) => (
-              <option key={t} value={t}>{VEHICLE_TYPE_LABELS[t]}</option>
+              <option key={t} value={t}>
+                {VEHICLE_TYPE_LABELS[t]}
+              </option>
             ))}
           </select>
         </div>
@@ -633,21 +645,42 @@ function FuhrparkTab({ onSaved }: { onSaved: (msg: string) => void }) {
           <table className="min-w-full text-sm">
             <thead>
               <tr className="border-b border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800">
-                <th className="text-left px-4 py-3 font-medium text-slate-600 dark:text-slate-400">Fahrzeug</th>
-                <th className="text-left px-4 py-3 font-medium text-slate-600 dark:text-slate-400">Kennzeichen</th>
-                <th className="text-left px-4 py-3 font-medium text-slate-600 dark:text-slate-400 hidden sm:table-cell">Typ</th>
-                <th className="text-left px-4 py-3 font-medium text-slate-600 dark:text-slate-400 hidden sm:table-cell">Kap.</th>
-                <th className="text-left px-4 py-3 font-medium text-slate-600 dark:text-slate-400">Status</th>
+                <th className="text-left px-4 py-3 font-medium text-slate-600 dark:text-slate-400">
+                  Fahrzeug
+                </th>
+                <th className="text-left px-4 py-3 font-medium text-slate-600 dark:text-slate-400">
+                  Kennzeichen
+                </th>
+                <th className="text-left px-4 py-3 font-medium text-slate-600 dark:text-slate-400 hidden sm:table-cell">
+                  Typ
+                </th>
+                <th className="text-left px-4 py-3 font-medium text-slate-600 dark:text-slate-400 hidden sm:table-cell">
+                  Kap.
+                </th>
+                <th className="text-left px-4 py-3 font-medium text-slate-600 dark:text-slate-400">
+                  Status
+                </th>
                 <th className="px-4 py-3" />
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-200 dark:divide-slate-700 bg-white dark:bg-slate-900">
               {vehicles.map((v) => (
-                <tr key={v.id} className="hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors">
-                  <td className="px-4 py-3 font-medium text-slate-900 dark:text-slate-50">{v.name}</td>
-                  <td className="px-4 py-3 text-slate-600 dark:text-slate-400 font-mono text-xs">{v.licensePlate ?? "–"}</td>
-                  <td className="px-4 py-3 text-slate-600 dark:text-slate-400 hidden sm:table-cell">{VEHICLE_TYPE_LABELS[v.type]}</td>
-                  <td className="px-4 py-3 text-slate-600 dark:text-slate-400 hidden sm:table-cell">{v.capacityPersons}</td>
+                <tr
+                  key={v.id}
+                  className="hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
+                >
+                  <td className="px-4 py-3 font-medium text-slate-900 dark:text-slate-50">
+                    {v.name}
+                  </td>
+                  <td className="px-4 py-3 text-slate-600 dark:text-slate-400 font-mono text-xs">
+                    {v.licensePlate ?? "–"}
+                  </td>
+                  <td className="px-4 py-3 text-slate-600 dark:text-slate-400 hidden sm:table-cell">
+                    {VEHICLE_TYPE_LABELS[v.type]}
+                  </td>
+                  <td className="px-4 py-3 text-slate-600 dark:text-slate-400 hidden sm:table-cell">
+                    {v.capacityPersons}
+                  </td>
                   <td className="px-4 py-3">
                     <VehicleStatusBadge status={v.status} />
                   </td>
@@ -700,20 +733,21 @@ export default function MeinPflegedienstPage() {
     <div className="max-w-2xl mx-auto px-4 py-6 space-y-0">
       <div className="mb-6">
         <h1 className="text-xl font-bold text-slate-900 dark:text-slate-50">Mein Pflegedienst</h1>
-        <p className="text-sm text-slate-500 mt-1">Stammdaten, Leistungskatalog und Fuhrpark verwalten</p>
+        <p className="text-sm text-slate-500 mt-1">
+          Stammdaten, Leistungskatalog und Fuhrpark verwalten
+        </p>
       </div>
 
       <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700">
         <TabBar active={activeTab} onChange={setActiveTab} />
 
         <div className="p-4 md:p-6">
-          {activeTab === "organisation" && (
-            loadingTenant ? (
+          {activeTab === "organisation" &&
+            (loadingTenant ? (
               <div className="py-12 text-center text-slate-400 text-sm">Lädt…</div>
             ) : (
               <OrgTab tenant={tenant} onSaved={setToast} />
-            )
-          )}
+            ))}
           {activeTab === "leistungen" && <LeistungenTab onSaved={setToast} />}
           {activeTab === "fuhrpark" && <FuhrparkTab onSaved={setToast} />}
         </div>

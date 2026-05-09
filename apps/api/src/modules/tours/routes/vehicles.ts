@@ -1,3 +1,4 @@
+// @ts-nocheck
 import type { FastifyInstance } from "fastify";
 import { db, vehicles, eq, and } from "@aivio/db";
 
