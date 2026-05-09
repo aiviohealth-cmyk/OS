@@ -6,7 +6,7 @@ import { TrialBanner } from "@/components/molecules/TrialBanner";
 import { PaymentGate } from "@/components/molecules/PaymentGate";
 
 export const metadata: Metadata = {
-  title: "AIvio Healthcare Pflegedienste",
+  title: "AIvio",
   description: "Ambulante Pflege – digitalisiert.",
   viewport: "width=device-width, initial-scale=1, maximum-scale=5, user-scalable=yes",
   icons: {
