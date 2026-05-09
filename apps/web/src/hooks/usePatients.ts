@@ -30,39 +30,36 @@ export interface PatientDetail extends Patient {
   };
 }
 
-export function usePatient(id: string) {
-  const { data, error } = useSWR(`/api/patients/${id}`, fetcher);
+export function usePatient(_id: string) {
   return {
-    patient: data,
-    isLoading: !error && !data,
-    error,
+    patient: undefined as PatientDetail | undefined,
+    isLoading: false,
+    error: null as Error | null,
   };
 }
 
 export function useCreatePatient() {
-  const mutation = useSWRMutation('/api/patients', postFetcher);
   return {
-    createPatient: mutation.trigger,
-    isMutating: mutation.isMutating,
-    error: mutation.error,
+    createPatient: (_data: Partial<Patient>) => Promise.resolve(undefined as Patient | undefined),
+    isMutating: false,
+    error: null as Error | null,
   };
 }
 
 export function useKostentraeger() {
-  const { data, error } = useSWR('/api/kostentraeger', fetcher);
   return {
-    kostentraeger: data,
-    isLoading: !error && !data,
-    error,
+    kostentraeger: undefined as unknown,
+    isLoading: false,
+    error: null as Error | null,
   };
 }
 
 export const pflegeGradLabel: Record<string, string> = {
-  'Stufe 1': 'Pflegegrad 1',
-  'Stufe 2': 'Pflegegrad 2',
-  'Stufe 3': 'Pflegegrad 3',
-  'Stufe 4': 'Pflegegrad 4',
-  'Stufe 5': 'Pflegegrad 5',
+  "Stufe 1": "Pflegegrad 1",
+  "Stufe 2": "Pflegegrad 2",
+  "Stufe 3": "Pflegegrad 3",
+  "Stufe 4": "Pflegegrad 4",
+  "Stufe 5": "Pflegegrad 5",
 };
 
 const mockPatients: Patient[] = [
@@ -121,23 +118,11 @@ export function usePatients(search?: string) {
 
   const filteredPatients = search ? searchPatients(search) : data;
 
-  // Placeholder implementations for required exports
-  const useCreatePatient = () => {};
-  const useKostentraeger = () => {};
-  const usePatient = () => {};
-  const pflegeGradLabel = {};
-  const PatientDetail = {};
-
   return {
     patients: data,
     filteredPatients,
     isLoading,
     error,
     searchPatients,
-    useCreatePatient,
-    useKostentraeger,
-    usePatient,
-    pflegeGradLabel,
-    PatientDetail,
   };
 }

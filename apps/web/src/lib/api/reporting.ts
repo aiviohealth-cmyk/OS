@@ -82,7 +82,7 @@ export interface QPRQuarter {
     score: number;
     maxScore: number;
   }>;
-  trend: 'up' | 'down' | 'stable';
+  trend: "up" | "down" | "stable";
 }
 
 export interface RevenueKPIResponse {
@@ -100,7 +100,7 @@ export interface RevenueKPIResponse {
     billableHours: number;
     utilizationRate: number;
   };
-  trend: 'up' | 'down' | 'stable';
+  trend: "up" | "down" | "stable";
 }
 
 export interface RevenueForecast {
