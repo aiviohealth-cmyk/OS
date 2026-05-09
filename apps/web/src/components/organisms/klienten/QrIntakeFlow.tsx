@@ -175,7 +175,7 @@ export function QrIntakeFlow({ mode, onData, onCancel }: QrIntakeFlowProps) {
           if (isBarcodeDetectorSupported && detector) {
             const barcodes = await detector.detect(videoRef.current);
             if (barcodes.length > 0) {
-              const raw: string = barcodes[0].rawValue;
+              const raw: string = barcodes[0]!.rawValue;
               stopCamera();
               const parsed =
                 mode === "verordnung_qr" ? parseVerordnungQr(raw) : parseMedikationsplanQr(raw);

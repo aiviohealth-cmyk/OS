@@ -54,7 +54,8 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   async function handleLogout() {
     setMenuOpen(false);
-    const refreshToken = typeof window !== "undefined" ? localStorage.getItem("refresh-token") : null;
+    const refreshToken =
+      typeof window !== "undefined" ? localStorage.getItem("refresh-token") : null;
     if (refreshToken) {
       try {
         await apiClient.post("/api/v1/auth/logout", { refreshToken });

@@ -545,7 +545,10 @@ function VehicleModal({
           placeholder="K-AB 1234"
         />
         <div>
-          <label htmlFor="vehicle-type" className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
+          <label
+            htmlFor="vehicle-type"
+            className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1"
+          >
             Fahrzeugtyp
           </label>
           <select
@@ -569,7 +572,10 @@ function VehicleModal({
         />
         {isEdit && (
           <div>
-            <label htmlFor="vehicle-status" className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
+            <label
+              htmlFor="vehicle-status"
+              className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1"
+            >
               Status
             </label>
             <select
@@ -585,7 +591,10 @@ function VehicleModal({
           </div>
         )}
         <div>
-          <label htmlFor="vehicle-notes" className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
+          <label
+            htmlFor="vehicle-notes"
+            className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1"
+          >
             Notizen
           </label>
           <textarea
