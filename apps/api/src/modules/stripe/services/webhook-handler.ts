@@ -44,14 +44,14 @@ export async function handleStripeEvent(event: Stripe.Event): Promise<void> {
     const processedPayload = { processedAt: new Date() };
     await db
       .update(stripeWebhookEvents)
-      .set(processedPayload)
+      .set(processedPayload as any)
       .where(eq(stripeWebhookEvents.stripeEventId, event.id));
   } catch (err) {
     const processingError = err instanceof Error ? err.message : String(err);
     const errorPayload = { processingError };
     await db
       .update(stripeWebhookEvents)
-      .set(errorPayload)
+      .set(errorPayload as any)
       .where(eq(stripeWebhookEvents.stripeEventId, event.id));
     throw err;
   }
@@ -74,8 +74,15 @@ async function dispatchEvent(event: Stripe.Event): Promise<void> {
         await subscriptionService.cancelSubscription(tenantId);
       } else if (sub.status === "trialing") {
         const trialEnd = (sub as any).trial_end ? new Date((sub as any).trial_end * 1000) : null;
-        const trialingPayload = { subscriptionStatus: "trialing" as const, trialEndsAt: trialEnd, updatedAt: new Date() };
-        await db.update(tenants).set(trialingPayload).where(eq(tenants.stripeSubscriptionId, sub.id));
+        const trialingPayload = {
+          subscriptionStatus: "trialing" as const,
+          trialEndsAt: trialEnd,
+          updatedAt: new Date(),
+        };
+        await db
+          .update(tenants)
+          .set(trialingPayload)
+          .where(eq(tenants.stripeSubscriptionId, sub.id));
       }
       break;
     }
@@ -103,7 +110,12 @@ async function dispatchEvent(event: Stripe.Event): Promise<void> {
       const periodEnd = (invoice as any).period_end
         ? new Date((invoice as any).period_end * 1000)
         : null;
-      const activePayload = { subscriptionStatus: "active" as const, gracePeriodEnd: null, currentPeriodEnd: periodEnd, updatedAt: new Date() };
+      const activePayload = {
+        subscriptionStatus: "active" as const,
+        gracePeriodEnd: null,
+        currentPeriodEnd: periodEnd,
+        updatedAt: new Date(),
+      };
       await db.update(tenants).set(activePayload).where(eq(tenants.id, tenant.id));
       break;
     }

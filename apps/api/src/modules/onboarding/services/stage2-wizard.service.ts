@@ -267,7 +267,10 @@ export async function completeOnboarding(tenantId: string): Promise<{ completedA
   const completedAt = new Date();
 
   const completePayload = { onboardingCompletedAt: completedAt, updatedAt: completedAt };
-  await db.update(tenants).set(completePayload).where(eq(tenants.id, tenantId));
+  await db
+    .update(tenants)
+    .set(completePayload as any)
+    .where(eq(tenants.id, tenantId));
 
   return { completedAt };
 }
@@ -307,7 +310,10 @@ export async function resetWizard(tenantId: string, confirmReset: boolean): Prom
 
   // Clear onboardingCompletedAt on tenant
   const resetPayload = { onboardingCompletedAt: null, updatedAt: new Date() };
-  await db.update(tenants).set(resetPayload).where(eq(tenants.id, tenantId));
+  await db
+    .update(tenants)
+    .set(resetPayload as any)
+    .where(eq(tenants.id, tenantId));
 
   // Delete wizard row (fresh start on next PUT)
   await db.delete(companyOnboardingWizard).where(eq(companyOnboardingWizard.tenantId, tenantId));

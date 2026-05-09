@@ -77,19 +77,28 @@ export class OtpService {
     if (newAttempts >= MAX_VERIFY_ATTEMPTS) {
       // Invalidate OTP after 3 attempts
       const invalidatePayload = { verified: true, expiresAt: now };
-      await db.update(otpCodes).set(invalidatePayload).where(eq(otpCodes.id, otpRecord.id));
+      await db
+        .update(otpCodes)
+        .set(invalidatePayload as any)
+        .where(eq(otpCodes.id, otpRecord.id));
       return false;
     }
 
     // Update attempts
     const attemptsPayload = { attempts: newAttempts };
-    await db.update(otpCodes).set(attemptsPayload).where(eq(otpCodes.id, otpRecord.id));
+    await db
+      .update(otpCodes)
+      .set(attemptsPayload as any)
+      .where(eq(otpCodes.id, otpRecord.id));
 
     const isValid = await bcrypt.compare(inputCode, otpRecord.code);
 
     if (isValid) {
       const verifyPayload = { verified: true };
-      await db.update(otpCodes).set(verifyPayload).where(eq(otpCodes.id, otpRecord.id));
+      await db
+        .update(otpCodes)
+        .set(verifyPayload as any)
+        .where(eq(otpCodes.id, otpRecord.id));
     }
 
     return isValid;
