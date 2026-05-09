@@ -26,6 +26,7 @@
     "@stripe/react-stripe-js": "^2.7.0",
     "@stripe/stripe-js": "^4.0.0",
     "@tanstack/react-query": "^5.60.0",
+    "jsqr": "^1.4.0",
     "leaflet": "^1.9.4",
     "msw": "^2.7.3",
     "next": "^15.1.0",
