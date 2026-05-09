@@ -116,7 +116,10 @@ async function dispatchEvent(event: Stripe.Event): Promise<void> {
         currentPeriodEnd: periodEnd,
         updatedAt: new Date(),
       };
-      await db.update(tenants).set(activePayload as any).where(eq(tenants.id, tenant.id));
+      await db
+        .update(tenants)
+        .set(activePayload as any)
+        .where(eq(tenants.id, tenant.id));
       break;
     }
 
