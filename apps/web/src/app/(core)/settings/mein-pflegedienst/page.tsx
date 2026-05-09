@@ -545,10 +545,11 @@ function VehicleModal({
           placeholder="K-AB 1234"
         />
         <div>
-          <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
+          <label htmlFor="vehicle-type" className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
             Fahrzeugtyp
           </label>
           <select
+            id="vehicle-type"
             value={form.type}
             onChange={(e) => set("type", e.target.value)}
             className="w-full rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-50 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
@@ -568,10 +569,11 @@ function VehicleModal({
         />
         {isEdit && (
           <div>
-            <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
+            <label htmlFor="vehicle-status" className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
               Status
             </label>
             <select
+              id="vehicle-status"
               value={form.status}
               onChange={(e) => set("status", e.target.value)}
               className="w-full rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-50 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
@@ -583,10 +585,11 @@ function VehicleModal({
           </div>
         )}
         <div>
-          <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
+          <label htmlFor="vehicle-notes" className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
             Notizen
           </label>
           <textarea
+            id="vehicle-notes"
             value={form.notes}
             onChange={(e) => set("notes", e.target.value)}
             rows={2}
