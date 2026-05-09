@@ -12,11 +12,7 @@ describe("StaffQualificationsService", () => {
   beforeAll(async () => {
     const [tenant] = await db
       .insert(tenants)
-      .values({
-        name: "Test Pflege Qual",
-        slug: "test-qual-ci",
-        bundesland: "NRW",
-      })
+      .values({ name: "Test Pflege Qual", slug: "test-qual-ci", bundesland: "NRW" })
       .returning();
     TENANT_ID = asTenantId(tenant!.id);
 

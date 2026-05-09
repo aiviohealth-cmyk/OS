@@ -40,10 +40,7 @@ const SignupSchema = z.object({
 
 const LoginSchema = z.union([
   z.object({ email: z.string().email(), password: z.string().min(6) }),
-  z.object({
-    compositeId: z.string().regex(/^\d+:\d+$/),
-    password: z.string().min(6),
-  }),
+  z.object({ compositeId: z.string().regex(/^\d+:\d+$/), password: z.string().min(6) }),
 ]);
 
 const RefreshSchema = z.object({
@@ -91,22 +88,14 @@ export async function registerAuthRoutes(fastify: any) {
           ],
           properties: {
             tenantName: { type: "string", minLength: 2, maxLength: 255 },
-            tenantSlug: {
-              type: "string",
-              minLength: 2,
-              maxLength: 100,
-              pattern: "^[a-z0-9-]+$",
-            },
+            tenantSlug: { type: "string", minLength: 2, maxLength: 100, pattern: "^[a-z0-9-]+$" },
             bundesland: { type: "string", enum: [...BUNDESLAENDER] },
             ikNummer: { type: "string" },
             email: { type: "string", format: "email" },
             password: { type: "string", minLength: 8 },
             firstName: { type: "string", minLength: 1, maxLength: 100 },
             lastName: { type: "string", minLength: 1, maxLength: 100 },
-            consent: {
-              type: "boolean",
-              description: "DSGVO-Einwilligung — muss true sein",
-            },
+            consent: { type: "boolean", description: "DSGVO-Einwilligung — muss true sein" },
           },
         },
         response: {
@@ -126,12 +115,7 @@ export async function registerAuthRoutes(fastify: any) {
         const data = SignupSchema.parse(request.body);
         if (!data.consent) {
           return reply.code(422).send({
-            errors: [
-              {
-                field: "consent",
-                message: "DSGVO-Einwilligung ist erforderlich",
-              },
-            ],
+            errors: [{ field: "consent", message: "DSGVO-Einwilligung ist erforderlich" }],
           });
         }
         const result = await authService.signup({
@@ -165,7 +149,6 @@ export async function registerAuthRoutes(fastify: any) {
   fastify.post(
     "/api/v1/auth/login",
     {
-      config: { rateLimit: { max: 10, timeWindow: "1 minute" } },
       schema: {
         description: "Login with email or composite-ID (tenantNumber:employeeNumber)",
         tags: ["Auth"],
@@ -236,7 +219,6 @@ export async function registerAuthRoutes(fastify: any) {
   fastify.post(
     "/api/v1/auth/refresh",
     {
-      config: { rateLimit: { max: 10, timeWindow: "1 minute" } },
       schema: {
         description: "Refresh access token using refresh token",
         tags: ["Auth"],
@@ -340,9 +322,9 @@ export async function registerAuthRoutes(fastify: any) {
         const tenantId = (request.user as any).tenantId;
         const callerRole = (request.user as any).role;
         if (callerRole !== "admin" && callerRole !== "coordinator") {
-          return reply.code(403).send({
-            error: "Nur Admins und Koordinatoren können Mitarbeitende einladen",
-          });
+          return reply
+            .code(403)
+            .send({ error: "Nur Admins und Koordinatoren können Mitarbeitende einladen" });
         }
 
         const { email, role, firstName, lastName } = InviteStaffSchema.parse(request.body);
@@ -362,9 +344,7 @@ export async function registerAuthRoutes(fastify: any) {
               },
               body: JSON.stringify({
                 personalizations: [
-                  {
-                    to: [{ email: result.email, name: `${firstName} ${lastName}` }],
-                  },
+                  { to: [{ email: result.email, name: `${firstName} ${lastName}` }] },
                 ],
                 from: { email: "noreply@aivio.health", name: "Aivio Health" },
                 subject: "Einladung zu Aivio Health",
@@ -454,7 +434,6 @@ export async function registerAuthRoutes(fastify: any) {
   fastify.post(
     "/api/v1/auth/logout",
     {
-      config: { rateLimit: { max: 10, timeWindow: "1 minute" } },
       onRequest: [fastify.authenticate],
       schema: {
         description: "Logout and invalidate refresh token",

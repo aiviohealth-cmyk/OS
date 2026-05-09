@@ -25,18 +25,12 @@ describe("SessionStartSchema", () => {
   });
 
   it("accepts optional sessionLocalId", () => {
-    const result = SessionStartSchema.safeParse({
-      ...validBase,
-      sessionLocalId: "local-abc",
-    });
+    const result = SessionStartSchema.safeParse({ ...validBase, sessionLocalId: "local-abc" });
     expect(result.success).toBe(true);
   });
 
   it("rejects sessionLocalId exceeding 64 chars", () => {
-    const result = SessionStartSchema.safeParse({
-      ...validBase,
-      sessionLocalId: "x".repeat(65),
-    });
+    const result = SessionStartSchema.safeParse({ ...validBase, sessionLocalId: "x".repeat(65) });
     expect(result.success).toBe(false);
   });
 
@@ -145,11 +139,7 @@ describe("SessionSyncSchema", () => {
         {
           ...validSession,
           transcriptionChunks: [
-            {
-              rawText: "test",
-              chunkIndex: 0,
-              clientTimestamp: "2026-05-02T08:30:00.000Z",
-            },
+            { rawText: "test", chunkIndex: 0, clientTimestamp: "2026-05-02T08:30:00.000Z" },
           ],
         },
       ],

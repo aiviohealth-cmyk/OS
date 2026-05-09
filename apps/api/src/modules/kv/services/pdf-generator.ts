@@ -65,19 +65,12 @@ export class PdfGeneratorService {
         { text: " " },
         { text: " " },
         { text: "Unterschrift Patient / Gesetzlicher Betreuer:" },
-        {
-          canvas: [{ type: "line", x1: 0, y1: 0, x2: 200, y2: 0, lineWidth: 1 }],
-        },
+        { canvas: [{ type: "line", x1: 0, y1: 0, x2: 200, y2: 0, lineWidth: 1 }] },
         { text: " " },
         { text: `Datum: ${estimate.validFrom}` },
       ],
       styles: {
-        header: {
-          fontSize: 20,
-          bold: true,
-          margin: [0, 0, 0, 10],
-          alignment: "center",
-        },
+        header: { fontSize: 20, bold: true, margin: [0, 0, 0, 10], alignment: "center" },
         sectionHeader: { fontSize: 14, bold: true, margin: [0, 10, 0, 4] },
       },
       defaultStyle: { font: "Roboto", fontSize: 11 },
@@ -90,11 +83,7 @@ export class PdfGeneratorService {
     const contractContent: Content[] = [
       ...this.logoBlock(),
       { text: "Pflegevertrag", style: "header" },
-      {
-        text: "gemäß § 120 SGB XI",
-        alignment: "center",
-        margin: [0, 0, 0, 10],
-      },
+      { text: "gemäß § 120 SGB XI", alignment: "center", margin: [0, 0, 0, 10] },
       { text: `Vertragsnummer: ${contract.contractNumber}` },
       { text: `Gültig ab: ${contract.validFrom}` },
       ...(contract.validTo ? [{ text: `Gültig bis: ${contract.validTo}` }] : []),
@@ -134,14 +123,10 @@ export class PdfGeneratorService {
       { text: " " },
       { text: " " },
       { text: "Unterschrift Patient / Gesetzlicher Betreuer:" },
-      {
-        canvas: [{ type: "line", x1: 0, y1: 0, x2: 200, y2: 0, lineWidth: 1 }],
-      },
+      { canvas: [{ type: "line", x1: 0, y1: 0, x2: 200, y2: 0, lineWidth: 1 }] },
       { text: " " },
       { text: "Unterschrift Pflegekraft / Pflegedienstleitung:" },
-      {
-        canvas: [{ type: "line", x1: 0, y1: 0, x2: 200, y2: 0, lineWidth: 1 }],
-      },
+      { canvas: [{ type: "line", x1: 0, y1: 0, x2: 200, y2: 0, lineWidth: 1 }] },
     ];
 
     // Append annexes as separate pages when provided
@@ -153,20 +138,10 @@ export class PdfGeneratorService {
     const docDef: TDocumentDefinitions = {
       content: contractContent,
       styles: {
-        header: {
-          fontSize: 20,
-          bold: true,
-          margin: [0, 0, 0, 4],
-          alignment: "center",
-        },
+        header: { fontSize: 20, bold: true, margin: [0, 0, 0, 4], alignment: "center" },
         sectionHeader: { fontSize: 13, bold: true, margin: [0, 10, 0, 4] },
         // Annex styles (used when annexes are appended)
-        annexTitle: {
-          fontSize: 16,
-          bold: true,
-          margin: [0, 0, 0, 2],
-          alignment: "center",
-        },
+        annexTitle: { fontSize: 16, bold: true, margin: [0, 0, 0, 2], alignment: "center" },
         annexSubtitle: {
           fontSize: 12,
           italics: true,
@@ -216,17 +191,10 @@ export class PdfGeneratorService {
         { text: " " },
         { text: " " },
         { text: "Unterschrift Pflegekraft:" },
-        {
-          canvas: [{ type: "line", x1: 0, y1: 0, x2: 200, y2: 0, lineWidth: 1 }],
-        },
+        { canvas: [{ type: "line", x1: 0, y1: 0, x2: 200, y2: 0, lineWidth: 1 }] },
       ],
       styles: {
-        header: {
-          fontSize: 20,
-          bold: true,
-          margin: [0, 0, 0, 10],
-          alignment: "center",
-        },
+        header: { fontSize: 20, bold: true, margin: [0, 0, 0, 10], alignment: "center" },
         sectionHeader: { fontSize: 13, bold: true, margin: [0, 10, 0, 4] },
       },
       defaultStyle: { font: "Roboto", fontSize: 11 },

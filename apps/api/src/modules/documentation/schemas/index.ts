@@ -103,9 +103,7 @@ export const CreateVitalSignSchema = z.object({
   clientId: z.string().optional(),
 });
 
-export const UpdateVitalSignSchema = CreateVitalSignSchema.partial().omit({
-  patientId: true,
-});
+export const UpdateVitalSignSchema = CreateVitalSignSchema.partial().omit({ patientId: true });
 
 export const VitalSignSyncPayloadSchema = z.object({
   clientId: z.string(),

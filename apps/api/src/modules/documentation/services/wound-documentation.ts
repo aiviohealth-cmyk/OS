@@ -122,9 +122,7 @@ export class WoundDocumentationService {
     });
 
     if (!record || !(record as any).photoStorageKey) {
-      throw Object.assign(new Error("Foto nicht gefunden"), {
-        statusCode: 404,
-      });
+      throw Object.assign(new Error("Foto nicht gefunden"), { statusCode: 404 });
     }
 
     return getPresignedUrl((record as any).photoStorageKey);

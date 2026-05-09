@@ -86,12 +86,8 @@ export class VerordnungenService {
         ...(data.gueltigBis !== undefined && { gueltigBis: data.gueltigBis }),
         ...(data.status !== undefined && { status: data.status }),
         ...(data.arztName !== undefined && { arztName: data.arztName }),
-        ...(data.diagnoseIcd !== undefined && {
-          diagnoseIcd: data.diagnoseIcd,
-        }),
-        ...(data.leistungen !== undefined && {
-          leistungen: data.leistungen as any,
-        }),
+        ...(data.diagnoseIcd !== undefined && { diagnoseIcd: data.diagnoseIcd }),
+        ...(data.leistungen !== undefined && { leistungen: data.leistungen as any }),
         updatedAt: new Date(),
       } as any)
       .where(and(eq(verordnungen.id, id), eq(verordnungen.tenantId, this.tenantId)))

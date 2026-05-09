@@ -45,10 +45,7 @@ export async function registerVitalSignRoutes(fastify: any) {
         const userId = (request.user as any).sub;
         const { patientId } = request.params as { patientId: string };
 
-        const data = {
-          ...CreateVitalSignSchema.parse(request.body),
-          patientId,
-        };
+        const data = { ...CreateVitalSignSchema.parse(request.body), patientId };
 
         const service = new VitalSignsService(tenantId);
         const entry = await service.create(data, userId);

@@ -80,9 +80,7 @@ export class TiEinrichtungService {
     // Advance TI onboarding status to "smcb_beantragt" if not already further along
     const tiStatus = await this.getStatus(db, tenantId);
     if (!tiStatus || tiStatus.onboardingStatus === "not_started") {
-      await this.upsertStatus(db, tenantId, {
-        onboardingStatus: "smcb_beantragt",
-      });
+      await this.upsertStatus(db, tenantId, { onboardingStatus: "smcb_beantragt" });
     }
 
     return antrag!;

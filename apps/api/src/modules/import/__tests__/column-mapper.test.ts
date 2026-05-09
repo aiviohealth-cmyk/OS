@@ -57,17 +57,9 @@ describe("autoMapStaffColumns", () => {
 describe("applyMapping", () => {
   it("applies column mapping to raw row", () => {
     const rawRow = { Vorname: "Hans", Nachname: "Müller", PLZ: "12345" };
-    const mapping = {
-      Vorname: "firstName",
-      Nachname: "lastName",
-      PLZ: "postalCode",
-    };
+    const mapping = { Vorname: "firstName", Nachname: "lastName", PLZ: "postalCode" };
     const result = applyMapping(rawRow, mapping);
-    expect(result).toEqual({
-      firstName: "Hans",
-      lastName: "Müller",
-      postalCode: "12345",
-    });
+    expect(result).toEqual({ firstName: "Hans", lastName: "Müller", postalCode: "12345" });
   });
 
   it("skips headers not in raw row", () => {
@@ -80,32 +72,16 @@ describe("applyMapping", () => {
 
 describe("applyStaffMapping", () => {
   it("applies staff column mapping", () => {
-    const rawRow = {
-      Vorname: "Anna",
-      Nachname: "Schmidt",
-      Eintrittsdatum: "2020-01-01",
-    };
-    const mapping = {
-      Vorname: "firstName",
-      Nachname: "lastName",
-      Eintrittsdatum: "startDate",
-    };
+    const rawRow = { Vorname: "Anna", Nachname: "Schmidt", Eintrittsdatum: "2020-01-01" };
+    const mapping = { Vorname: "firstName", Nachname: "lastName", Eintrittsdatum: "startDate" };
     const result = applyStaffMapping(rawRow, mapping);
-    expect(result).toEqual({
-      firstName: "Anna",
-      lastName: "Schmidt",
-      startDate: "2020-01-01",
-    });
+    expect(result).toEqual({ firstName: "Anna", lastName: "Schmidt", startDate: "2020-01-01" });
   });
 });
 
 describe("validateMappedRow (patients)", () => {
   it("returns null for valid row", () => {
-    const row = {
-      firstName: "Hans",
-      lastName: "Müller",
-      dateOfBirth: "1950-01-15",
-    };
+    const row = { firstName: "Hans", lastName: "Müller", dateOfBirth: "1950-01-15" };
     expect(validateMappedRow(row)).toBeNull();
   });
 
@@ -125,11 +101,7 @@ describe("validateMappedRow (patients)", () => {
   });
 
   it("returns error for empty string values", () => {
-    const row = {
-      firstName: "",
-      lastName: "Müller",
-      dateOfBirth: "1950-01-15",
-    };
+    const row = { firstName: "", lastName: "Müller", dateOfBirth: "1950-01-15" };
     expect(validateMappedRow(row)).toContain("firstName");
   });
 });

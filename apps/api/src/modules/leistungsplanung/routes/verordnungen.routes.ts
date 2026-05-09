@@ -72,9 +72,9 @@ export async function registerVerordnungenRoutes(fastify: FastifyInstance) {
       const svc = new VerordnungenService(tenantId);
       const v = await svc.findById(id);
       if (!v)
-        return reply.code(404).send({
-          error: { code: "NOT_FOUND", message: "Verordnung not found" },
-        });
+        return reply
+          .code(404)
+          .send({ error: { code: "NOT_FOUND", message: "Verordnung not found" } });
       return reply.code(200).send({ data: v });
     }
   );

@@ -149,11 +149,8 @@ export async function groupInvoiceRoutes(fastify: FastifyInstance) {
 
 async function generateGroupInvoicePdf(inv: any): Promise<Buffer> {
   const billedTo = (inv.billedToAddress as Record<string, any>) ?? {};
-  const lineItems: Array<{
-    tenantName: string;
-    description: string;
-    totalCents: number;
-  }> = billedTo.lineItems ?? [];
+  const lineItems: Array<{ tenantName: string; description: string; totalCents: number }> =
+    billedTo.lineItems ?? [];
 
   const lines = lineItems
     .map(

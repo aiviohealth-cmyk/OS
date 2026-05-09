@@ -131,12 +131,6 @@ CREATE POLICY "rls_shift_templates_delete" ON "shift_templates"
   );
 --> statement-breakpoint
 
--- FK: shifts.template_id → shift_templates.id (added after shift_templates exists)
-ALTER TABLE "shifts"
-  ADD CONSTRAINT "shifts_template_id_fkey"
-  FOREIGN KEY ("template_id") REFERENCES "shift_templates"("id") ON DELETE SET NULL;
---> statement-breakpoint
-
 -- ── availability ─────────────────────────────────────────────────────────────
 
 CREATE TABLE "availability" (

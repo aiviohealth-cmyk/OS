@@ -61,13 +61,7 @@ export const ParsedVerordnungSchema = z.object({
   arztBsnr: z.string().optional(),
   diagnoseIcd: z.array(z.string()).default([]),
   leistungen: z
-    .array(
-      z.object({
-        code: z.string(),
-        beschreibung: z.string(),
-        menge: z.number(),
-      })
-    )
+    .array(z.object({ code: z.string(), beschreibung: z.string(), menge: z.number() }))
     .default([]),
   patientVorname: z.string().optional(),
   patientNachname: z.string().optional(),

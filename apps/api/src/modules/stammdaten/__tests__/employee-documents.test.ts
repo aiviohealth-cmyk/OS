@@ -13,11 +13,7 @@ describe("EmployeeDocumentsService", () => {
   beforeAll(async () => {
     const [tenant] = await db
       .insert(tenants)
-      .values({
-        name: "Test Pflege EmpDoc",
-        slug: "test-empdoc-ci",
-        bundesland: "NRW",
-      })
+      .values({ name: "Test Pflege EmpDoc", slug: "test-empdoc-ci", bundesland: "NRW" })
       .returning();
     TENANT_ID = asTenantId(tenant!.id);
 

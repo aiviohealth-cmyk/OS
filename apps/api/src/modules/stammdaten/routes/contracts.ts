@@ -319,12 +319,9 @@ export async function registerContractRoutes(fastify: any) {
         const { deviceId } = (request.body as any) ?? {};
 
         if (!VALID_ANNEXES.has(annex as AnnexType)) {
-          return reply.code(422).send({
-            error: {
-              code: "INVALID_ANNEX",
-              message: "annex must be A, B, C or D",
-            },
-          });
+          return reply
+            .code(422)
+            .send({ error: { code: "INVALID_ANNEX", message: "annex must be A, B, C or D" } });
         }
 
         const svc = new AnnexService(tenantId);
@@ -338,12 +335,9 @@ export async function registerContractRoutes(fastify: any) {
       } catch (error) {
         const msg = error instanceof Error ? error.message : "Failed to sign annex";
         const code = msg === "Contract not found" ? 404 : 400;
-        return reply.code(code).send({
-          error: {
-            code: code === 404 ? "NOT_FOUND" : "SIGN_ERROR",
-            message: msg,
-          },
-        });
+        return reply
+          .code(code)
+          .send({ error: { code: code === 404 ? "NOT_FOUND" : "SIGN_ERROR", message: msg } });
       }
     }
   );
@@ -371,12 +365,9 @@ export async function registerContractRoutes(fastify: any) {
         const { id, annex } = request.params as { id: string; annex: string };
 
         if (!VALID_ANNEXES.has(annex as AnnexType)) {
-          return reply.code(422).send({
-            error: {
-              code: "INVALID_ANNEX",
-              message: "annex must be A, B, C or D",
-            },
-          });
+          return reply
+            .code(422)
+            .send({ error: { code: "INVALID_ANNEX", message: "annex must be A, B, C or D" } });
         }
 
         const svc = new AnnexService(tenantId);
@@ -389,12 +380,9 @@ export async function registerContractRoutes(fastify: any) {
       } catch (error) {
         const msg = error instanceof Error ? error.message : "Failed to revoke annex";
         const code = msg === "Contract not found" ? 404 : 400;
-        return reply.code(code).send({
-          error: {
-            code: code === 404 ? "NOT_FOUND" : "REVOKE_ERROR",
-            message: msg,
-          },
-        });
+        return reply
+          .code(code)
+          .send({ error: { code: code === 404 ? "NOT_FOUND" : "REVOKE_ERROR", message: msg } });
       }
     }
   );

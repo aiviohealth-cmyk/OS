@@ -65,14 +65,8 @@ describe("EventsService", () => {
     it("should ingest multiple events at once", async () => {
       const events = await svc.trackBatch([
         { eventType: EventTypes.TRIAL_ACTIVATED, tenantId: "test-batch" },
-        {
-          eventType: EventTypes.ONBOARDING_WIZARD_STARTED,
-          tenantId: "test-batch",
-        },
-        {
-          eventType: EventTypes.ONBOARDING_WIZARD_COMPLETED,
-          tenantId: "test-batch",
-        },
+        { eventType: EventTypes.ONBOARDING_WIZARD_STARTED, tenantId: "test-batch" },
+        { eventType: EventTypes.ONBOARDING_WIZARD_COMPLETED, tenantId: "test-batch" },
       ]);
 
       expect(events).toHaveLength(3);

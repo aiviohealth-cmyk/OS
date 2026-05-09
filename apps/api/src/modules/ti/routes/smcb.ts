@@ -67,10 +67,7 @@ export async function registerSmcbRoutes(fastify: FastifyInstance) {
         const updated = await svc.updateAntrag(db, tenantId, antragId, body);
         if (!updated) {
           return reply.code(404).send({
-            error: {
-              code: "ANTRAG_NOT_FOUND",
-              message: "Antrag nicht gefunden",
-            },
+            error: { code: "ANTRAG_NOT_FOUND", message: "Antrag nicht gefunden" },
           });
         }
         return reply.code(200).send({ data: updated });

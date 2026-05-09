@@ -22,11 +22,7 @@ describe("AuthService", () => {
     // Insert test tenant
     const [tenant] = await db
       .insert(tenants)
-      .values({
-        name: "Auth Test Tenant",
-        slug: "auth-test-tenant-ci",
-        bundesland: "NRW",
-      })
+      .values({ name: "Auth Test Tenant", slug: "auth-test-tenant-ci", bundesland: "NRW" })
       .returning();
     TENANT_ID = asTenantId(tenant!.id);
 
@@ -57,10 +53,7 @@ describe("AuthService", () => {
 
   describe("login", () => {
     it("should login successfully with valid credentials", async () => {
-      const result = await service.login({
-        email: TEST_EMAIL,
-        password: TEST_PASSWORD,
-      });
+      const result = await service.login({ email: TEST_EMAIL, password: TEST_PASSWORD });
 
       expect(result).toBeDefined();
       expect(result.user).toBeDefined();
@@ -71,10 +64,7 @@ describe("AuthService", () => {
 
     it("should fail with invalid email", async () => {
       await expect(
-        service.login({
-          email: "invalid@example.com",
-          password: TEST_PASSWORD,
-        })
+        service.login({ email: "invalid@example.com", password: TEST_PASSWORD })
       ).rejects.toThrow("Invalid credentials");
     });
 
@@ -111,10 +101,7 @@ describe("AuthService", () => {
   describe("refresh", () => {
     it("should generate new access token with valid refresh token", async () => {
       // First login
-      const { refreshToken } = await service.login({
-        email: TEST_EMAIL,
-        password: TEST_PASSWORD,
-      });
+      const { refreshToken } = await service.login({ email: TEST_EMAIL, password: TEST_PASSWORD });
 
       // Then refresh
       const result = await service.refresh(refreshToken);
@@ -134,10 +121,7 @@ describe("AuthService", () => {
   describe("logout", () => {
     it("should invalidate refresh token", async () => {
       // Login
-      const { refreshToken } = await service.login({
-        email: TEST_EMAIL,
-        password: TEST_PASSWORD,
-      });
+      const { refreshToken } = await service.login({ email: TEST_EMAIL, password: TEST_PASSWORD });
 
       // Logout
       await service.logout(refreshToken);

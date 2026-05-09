@@ -28,9 +28,7 @@ describe("VerordnungQrParser — FHIR R4", () => {
             resourceType: "ServiceRequest",
             authoredOn: "2025-03-01",
             reasonCode: [
-              {
-                coding: [{ system: "http://fhir.de/CodeSystem/icd10-gm", code: "I10" }],
-              },
+              { coding: [{ system: "http://fhir.de/CodeSystem/icd10-gm", code: "I10" }] },
             ],
           },
         },

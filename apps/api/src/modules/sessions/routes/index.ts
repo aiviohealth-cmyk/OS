@@ -77,9 +77,9 @@ export async function registerSessionRoutes(fastify: FastifyInstance) {
         const session = await service.get(id);
 
         if (!session)
-          return reply.code(404).send({
-            error: { code: "NOT_FOUND", message: "Session not found" },
-          });
+          return reply
+            .code(404)
+            .send({ error: { code: "NOT_FOUND", message: "Session not found" } });
 
         return reply.code(200).send({ data: session });
       } catch (error) {

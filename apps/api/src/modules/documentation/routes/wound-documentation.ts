@@ -39,10 +39,7 @@ export async function registerWoundDocumentationRoutes(fastify: any) {
         const userId = (request.user as any).sub;
         const { patientId } = request.params as { patientId: string };
 
-        const data = {
-          ...CreateWoundDocumentationSchema.parse(request.body),
-          patientId,
-        };
+        const data = { ...CreateWoundDocumentationSchema.parse(request.body), patientId };
 
         const service = new WoundDocumentationService(tenantId);
         const entry = await service.create(data, userId);

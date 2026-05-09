@@ -36,10 +36,7 @@ export async function registerExpertAssessmentRoutes(fastify: any) {
         const userId = (request.user as any).sub;
         const { patientId } = request.params as { patientId: string };
 
-        const data = {
-          ...CreateExpertAssessmentSchema.parse(request.body),
-          patientId,
-        };
+        const data = { ...CreateExpertAssessmentSchema.parse(request.body), patientId };
 
         const service = new ExpertAssessmentsService(tenantId);
         const entry = await service.create(data, userId);

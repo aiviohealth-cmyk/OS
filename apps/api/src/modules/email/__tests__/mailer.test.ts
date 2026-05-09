@@ -17,11 +17,7 @@ vi.stubGlobal("fetch", fetchMock);
 
 import { sendSequenceEmail } from "../../../lib/mailer.js";
 
-const baseMsg = {
-  to: "test@example.com",
-  subject: "Test Subject",
-  html: "<p>Hello</p>",
-};
+const baseMsg = { to: "test@example.com", subject: "Test Subject", html: "<p>Hello</p>" };
 
 describe("sendSequenceEmail — transport selection", () => {
   beforeEach(() => {
@@ -95,10 +91,7 @@ describe("sendSequenceEmail — transport selection", () => {
       })
     );
     expect(sendMailMock).toHaveBeenCalledWith(
-      expect.objectContaining({
-        to: "test@example.com",
-        subject: "Test Subject",
-      })
+      expect.objectContaining({ to: "test@example.com", subject: "Test Subject" })
     );
   });
 
@@ -131,10 +124,7 @@ describe("sendSequenceEmail — transport selection", () => {
     process.env["MAILTRAP_INBOX_ID"] = "1";
     fetchMock.mockResolvedValueOnce({ ok: true, status: 200 });
 
-    await sendSequenceEmail({
-      ...baseMsg,
-      from: "Aivio Health <noreply@aivio.health>",
-    });
+    await sendSequenceEmail({ ...baseMsg, from: "Aivio Health <noreply@aivio.health>" });
 
     const body = JSON.parse(fetchMock.mock.calls[0][1].body as string);
     expect(body.from.email).toBe("noreply@aivio.health");

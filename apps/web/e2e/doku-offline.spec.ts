@@ -33,7 +33,7 @@ test.describe("Documentation Module - Offline Scenarios", () => {
     // Fill in minimal fields
     await page.fill(
       "textarea[placeholder*='beobachtet']",
-      "Patient Alert und responsiv",
+      "Patient Alert und responsiv"
     );
 
     // Measure time to save
@@ -48,16 +48,16 @@ test.describe("Documentation Module - Offline Scenarios", () => {
     await expect(page).toHaveURL(/\/doku\/patient-123/);
   });
 
-  test("should queue entries for sync when offline", async ({
-    page,
-    context,
-  }) => {
+  test("should queue entries for sync when offline", async ({ page, context }) => {
     // Go offline
     await context.setOffline(true);
 
     // Create a visit note
     await page.click("button:has-text('Quick Note')");
-    await page.fill("textarea[placeholder*='beobachtet']", "Offline entry");
+    await page.fill(
+      "textarea[placeholder*='beobachtet']",
+      "Offline entry"
+    );
     await page.click("button:has-text('Sign')");
 
     // Should still succeed locally
@@ -74,7 +74,10 @@ test.describe("Documentation Module - Offline Scenarios", () => {
 
   test("should support optimistic UI updates", async ({ page }) => {
     await page.click("button:has-text('Quick Note')");
-    await page.fill("textarea[placeholder*='beobachtet']", "Test observation");
+    await page.fill(
+      "textarea[placeholder*='beobachtet']",
+      "Test observation"
+    );
 
     // Don't wait for response - should update UI immediately
     await page.click("button:has-text('Sign')");
@@ -99,8 +102,8 @@ test.describe("Documentation Module - Offline Scenarios", () => {
     page,
   }) => {
     const textarea = page.locator("textarea").first();
-    const fontSize = await textarea.evaluate(
-      (el) => window.getComputedStyle(el).fontSize,
+    const fontSize = await textarea.evaluate((el) =>
+      window.getComputedStyle(el).fontSize
     );
 
     const pixelSize = parseInt(fontSize);

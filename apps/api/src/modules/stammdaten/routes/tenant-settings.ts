@@ -14,9 +14,9 @@ export async function registerTenantSettingsRoutes(fastify: any) {
         const [tenant] = await db.select().from(tenants).where(eq(tenants.id, tenantId));
 
         if (!tenant)
-          return reply.code(404).send({
-            error: { code: "NOT_FOUND", message: "Tenant not found" },
-          });
+          return reply
+            .code(404)
+            .send({ error: { code: "NOT_FOUND", message: "Tenant not found" } });
 
         const [config] = await db
           .select()
@@ -31,9 +31,9 @@ export async function registerTenantSettingsRoutes(fastify: any) {
           config: config ?? null,
         });
       } catch (err) {
-        return reply.code(500).send({
-          error: { code: "SERVER_ERROR", message: "Fehler beim Laden" },
-        });
+        return reply
+          .code(500)
+          .send({ error: { code: "SERVER_ERROR", message: "Fehler beim Laden" } });
       }
     }
   );
@@ -92,9 +92,9 @@ export async function registerTenantSettingsRoutes(fastify: any) {
 
         return reply.send(updated);
       } catch (err) {
-        return reply.code(500).send({
-          error: { code: "SERVER_ERROR", message: "Fehler beim Speichern" },
-        });
+        return reply
+          .code(500)
+          .send({ error: { code: "SERVER_ERROR", message: "Fehler beim Speichern" } });
       }
     }
   );
@@ -113,9 +113,9 @@ export async function registerTenantSettingsRoutes(fastify: any) {
           .where(eq(tenants.id, tenantId));
 
         if (!tenant)
-          return reply.code(404).send({
-            error: { code: "NOT_FOUND", message: "Tenant not found" },
-          });
+          return reply
+            .code(404)
+            .send({ error: { code: "NOT_FOUND", message: "Tenant not found" } });
 
         const [config] = await db
           .select({ aktivierteLkIds: tenantConfig.aktivierteLkIds })
@@ -136,9 +136,9 @@ export async function registerTenantSettingsRoutes(fastify: any) {
 
         return reply.send(result);
       } catch (err) {
-        return reply.code(500).send({
-          error: { code: "SERVER_ERROR", message: "Fehler beim Laden" },
-        });
+        return reply
+          .code(500)
+          .send({ error: { code: "SERVER_ERROR", message: "Fehler beim Laden" } });
       }
     }
   );
@@ -161,9 +161,7 @@ export async function registerTenantSettingsRoutes(fastify: any) {
     async (request: FastifyRequest, reply: FastifyReply) => {
       try {
         const tenantId = (request.user as any).tenantId;
-        const { aktivierteLkIds } = request.body as {
-          aktivierteLkIds: string[];
-        };
+        const { aktivierteLkIds } = request.body as { aktivierteLkIds: string[] };
 
         const [existing] = await db
           .select({ tenantId: tenantConfig.tenantId })
@@ -181,9 +179,9 @@ export async function registerTenantSettingsRoutes(fastify: any) {
 
         return reply.send({ aktivierteLkIds });
       } catch (err) {
-        return reply.code(500).send({
-          error: { code: "SERVER_ERROR", message: "Fehler beim Speichern" },
-        });
+        return reply
+          .code(500)
+          .send({ error: { code: "SERVER_ERROR", message: "Fehler beim Speichern" } });
       }
     }
   );

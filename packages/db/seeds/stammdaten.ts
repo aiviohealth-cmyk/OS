@@ -17,16 +17,13 @@ async function seedStammdaten() {
 
   // 1. Create test tenant
   console.log("  → Creating tenant...");
-  await db
-    .insert(tenants)
-    .values({
-      id: TENANT_ID,
-      name: "Test Pflegedienst",
-      slug: "test-pflegedienst",
-      bundesland: "NRW",
-      ikNummer: "123456789",
-    })
-    .onConflictDoNothing();
+  await db.insert(tenants).values({
+    id: TENANT_ID,
+    name: "Test Pflegedienst",
+    slug: "test-pflegedienst",
+    bundesland: "NRW",
+    ikNummer: "123456789",
+  }).onConflictDoNothing();
 
   // 2. Seed Kostenträger (NRW Krankenversicherungen)
   console.log("  → Creating Kostenträger...");
@@ -91,30 +88,20 @@ async function seedStammdaten() {
     tenantId: TENANT_ID,
     firstName: name.first,
     lastName: name.last,
-    dateOfBirth: new Date(
-      1940 + Math.floor(index / 5),
-      Math.random() * 12,
-      Math.random() * 28 + 1,
-    )
+    dateOfBirth: new Date(1940 + Math.floor(index / 5), Math.random() * 12, Math.random() * 28 + 1)
       .toISOString()
       .split("T")[0],
     gender: index % 2 === 0 ? "female" : "male",
-    pflegeGrad: (["pg1", "pg2", "pg3", "pg4", "pg5"] as const)[
-      Math.floor(Math.random() * 5)
-    ],
+    pflegeGrad: (["pg1", "pg2", "pg3", "pg4", "pg5"] as const)[Math.floor(Math.random() * 5)],
     pflegeGradSince: new Date(2024, 0, 1).toISOString().split("T")[0],
     kostentraegerId: kostentraegerIds[index % kostentraegerIds.length],
     versichertenNummer: `V${Math.random().toString(36).substr(2, 9).toUpperCase()}`,
     street: `${Math.floor(Math.random() * 150) + 1}. Markt`,
     houseNumber: (index + 1).toString(),
-    postalCode: `4${Math.floor(Math.random() * 8)}${Math.floor(
-      Math.random() * 100,
-    )
+    postalCode: `4${Math.floor(Math.random() * 8)}${Math.floor(Math.random() * 100)
       .toString()
       .padStart(2, "0")}`,
-    city: ["Düsseldorf", "Köln", "Dortmund", "Essen", "Duisburg", "Bochum"][
-      index % 6
-    ],
+    city: ["Düsseldorf", "Köln", "Dortmund", "Essen", "Duisburg", "Bochum"][index % 6],
     phone: `+49${Math.floor(Math.random() * 9000000000)
       .toString()
       .padStart(10, "0")}`,
@@ -123,11 +110,7 @@ async function seedStammdaten() {
     consentGivenAt: new Date().toISOString(),
   }));
 
-  const patientResult = await db
-    .insert(patients)
-    .values(patientData)
-    .onConflictDoNothing()
-    .returning();
+  const patientResult = await db.insert(patients).values(patientData).onConflictDoNothing().returning();
   const patientIds = patientResult.map((p) => p.id);
 
   // 4. Seed Staff (10 test staff members)
@@ -149,11 +132,7 @@ async function seedStammdaten() {
     tenantId: TENANT_ID,
     firstName: name.first,
     lastName: name.last,
-    dateOfBirth: new Date(
-      1990 + Math.floor(index / 5),
-      Math.random() * 12,
-      Math.random() * 28 + 1,
-    )
+    dateOfBirth: new Date(1990 + Math.floor(index / 5), Math.random() * 12, Math.random() * 28 + 1)
       .toISOString()
       .split("T")[0],
     gender: "female" as const,
@@ -163,9 +142,7 @@ async function seedStammdaten() {
     email: `${name.first.toLowerCase()}.${name.last.toLowerCase()}@aivio.test`,
     street: `${Math.floor(Math.random() * 150) + 1}. Str.`,
     houseNumber: (index + 1).toString(),
-    postalCode: `4${Math.floor(Math.random() * 8)}${Math.floor(
-      Math.random() * 100,
-    )
+    postalCode: `4${Math.floor(Math.random() * 8)}${Math.floor(Math.random() * 100)
       .toString()
       .padStart(2, "0")}`,
     city: ["Düsseldorf", "Köln", "Dortmund", "Essen", "Duisburg"][index % 5],
@@ -183,11 +160,7 @@ async function seedStammdaten() {
     },
   }));
 
-  const staffResult = await db
-    .insert(staff)
-    .values(staffData)
-    .onConflictDoNothing()
-    .returning();
+  const staffResult = await db.insert(staff).values(staffData).onConflictDoNothing().returning();
   const staffIds = staffResult.map((s) => s.id);
 
   // 5. Seed Contracts (assign patients to kostentraeger with contracts)
@@ -203,11 +176,7 @@ async function seedStammdaten() {
     status: "active" as const,
   }));
 
-  const contractResult = await db
-    .insert(contracts)
-    .values(contractData)
-    .onConflictDoNothing()
-    .returning();
+  const contractResult = await db.insert(contracts).values(contractData).onConflictDoNothing().returning();
   const contractIds = contractResult.map((c) => c.id);
 
   // 6. Seed Leistungskomplexe NRW (basic LK catalog)
@@ -221,23 +190,18 @@ async function seedStammdaten() {
   if (sampleLks.length > 0) {
     // 7. Seed Contract Leistungen (assign LKs to contracts)
     console.log("  → Creating contract Leistungen assignments...");
-    const contractLeistungenData = contractIds
-      .slice(0, 10)
-      .flatMap((contractId, i) =>
-        sampleLks.slice(0, 3).map((lk) => ({
-          tenantId: TENANT_ID,
-          contractId,
-          leistungskomplexId: lk.id,
-          frequency: "daily" as const,
-          unitsPerWeek: 5 + Math.floor(Math.random() * 3),
-          validFrom: new Date(2024, 0, 1).toISOString().split("T")[0],
-        })),
-      );
+    const contractLeistungenData = contractIds.slice(0, 10).flatMap((contractId, i) =>
+      sampleLks.slice(0, 3).map((lk) => ({
+        tenantId: TENANT_ID,
+        contractId,
+        leistungskomplexId: lk.id,
+        frequency: "daily" as const,
+        unitsPerWeek: 5 + Math.floor(Math.random() * 3),
+        validFrom: new Date(2024, 0, 1).toISOString().split("T")[0],
+      }))
+    );
 
-    await db
-      .insert(contractLeistungen)
-      .values(contractLeistungenData)
-      .onConflictDoNothing();
+    await db.insert(contractLeistungen).values(contractLeistungenData).onConflictDoNothing();
   }
 
   console.log("✅ Stammdaten seeding complete!");

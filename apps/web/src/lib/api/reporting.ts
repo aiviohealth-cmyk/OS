@@ -48,89 +48,6 @@ export interface AusfallItem {
   revenueLossCents: number;
 }
 
-export interface RevenueChartEntry {
-  period: string;
-  month: string;
-  revenue: number;
-  ist: number;
-  billableHours: number;
-  target: number;
-}
-
-export interface MDKResponse {
-  patientId: string;
-  assessmentDate: string;
-  lastUpdated: string;
-  score: number;
-  categories: Array<{
-    name: string;
-    score: number;
-    maxScore: number;
-  }>;
-  checklist: Array<{ label: string; done: boolean }>;
-  recommendations: string[];
-  documents: Array<{
-    id: string;
-    name: string;
-    url: string;
-  }>;
-}
-
-export interface QPRQuarter {
-  id: string;
-  label: string;
-  status: "upcoming" | "complete" | "current";
-  year: number;
-  quarter: number;
-  umsatzEur: number;
-  leistungen: number;
-  personalauslastungPct: number;
-  totalScore: number;
-  maxScore: number;
-  categories: Array<{
-    name: string;
-    score: number;
-    maxScore: number;
-  }>;
-  trend: "up" | "down" | "stable";
-}
-
-export interface QPRResponse {
-  quarters: QPRQuarter[];
-  currentQuarter: string;
-}
-
-export interface RevenueKPIResponse {
-  year: {
-    jahresplanEur: number;
-    jahresIstEur: number;
-    avgMonatIstEur: number;
-    prognosisEur: number;
-  };
-  month: {
-    planEur: number;
-    istEur: number;
-    erreichungsgrad: number;
-    jahresIstEur: number;
-  };
-  chartData: RevenueChartEntry[];
-  currentPeriod: {
-    revenue: number;
-    target: number;
-    growthRate: number;
-    billableHours: number;
-    utilizationRate: number;
-  };
-  previousPeriod: {
-    revenue: number;
-    target: number;
-    growthRate: number;
-    billableHours: number;
-    utilizationRate: number;
-  };
-  trend: "up" | "down" | "stable";
-}
-
 export interface RevenueForecast {
   period: string;
   summary: RevenueSummary;
@@ -296,51 +213,10 @@ export class ReportingClient {
     }
   }
 
-  async getRevenueKPIs(_period: "month" | "year"): Promise<RevenueKPIResponse> {
-    return {
-      year: { jahresplanEur: 0, jahresIstEur: 0, avgMonatIstEur: 0, prognosisEur: 0 },
-      month: { planEur: 0, istEur: 0, erreichungsgrad: 0, jahresIstEur: 0 },
-      chartData: [],
-      currentPeriod: { revenue: 0, target: 0, growthRate: 0, billableHours: 0, utilizationRate: 0 },
-      previousPeriod: {
-        revenue: 0,
-        target: 0,
-        growthRate: 0,
-        billableHours: 0,
-        utilizationRate: 0,
-      },
-      trend: "stable",
-    };
-  }
-
-  async getMDK(): Promise<MDKResponse> {
-    return {
-      patientId: "",
-      assessmentDate: new Date().toISOString(),
-      lastUpdated: new Date().toISOString(),
-      score: 0,
-      categories: [],
-      checklist: [],
-      recommendations: [],
-      documents: [],
-    };
-  }
-
-  async getQPR(): Promise<QPRResponse> {
-    return { quarters: [], currentQuarter: "" };
-  }
-
   getExportUrl(period: string, format: "csv" | "xlsx"): string {
     const base = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001";
     return `${base}/v1/reports/revenue-forecast/export?period=${encodeURIComponent(period)}&format=${format}`;
   }
-
-  getQPRExportUrl(quarterId: string, format: "pdf" | "csv"): string {
-    const base = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001";
-    return `${base}/v1/reports/qpr/export?quarterId=${encodeURIComponent(quarterId)}&format=${format}`;
-  }
 }
 
 export const reportingClient = new ReportingClient();
-
-export const reportingV2Client = reportingClient;

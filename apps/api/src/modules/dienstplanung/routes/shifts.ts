@@ -185,12 +185,7 @@ export async function shiftsRoutes(fastify: FastifyInstance) {
       }));
 
       const conflicts = detectConflicts(shiftSlots, availRecords);
-      return reply.send({
-        dateFrom,
-        dateTo,
-        conflicts,
-        total: conflicts.length,
-      });
+      return reply.send({ dateFrom, dateTo, conflicts, total: conflicts.length });
     }
   );
 

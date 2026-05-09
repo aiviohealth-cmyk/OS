@@ -161,18 +161,12 @@ export class SubscriptionService {
 
     const customer = await stripe.customers.create({
       name: tenant.name,
-      metadata: {
-        tenantId,
-        aivio_env: process.env["NODE_ENV"] ?? "production",
-      },
+      metadata: { tenantId, aivio_env: process.env["NODE_ENV"] ?? "production" },
     });
 
     await db
       .update(tenants)
-      .set({
-        stripeCustomerId: customer.id,
-        updatedAt: new Date(),
-      } as TenantUpdate)
+      .set({ stripeCustomerId: customer.id, updatedAt: new Date() } as TenantUpdate)
       .where(eq(tenants.id, tenantId));
 
     return customer.id;
@@ -211,10 +205,7 @@ export class SubscriptionService {
       } as TenantUpdate)
       .where(eq(tenants.id, tenantId));
 
-    return {
-      clientSecret: paymentIntent.client_secret,
-      subscriptionId: subscription.id,
-    };
+    return { clientSecret: paymentIntent.client_secret, subscriptionId: subscription.id };
   }
 
   async getBillingInfo(tenantId: string) {

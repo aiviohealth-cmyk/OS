@@ -30,8 +30,4 @@ export { AnnexPdfService } from "./services/annex-pdf.js";
 export { LeistungsplanungService } from "./services/leistungsplanung.js";
 export { PflegebudgetService } from "./services/pflegebudget.js";
 export type { TenantBranding, PatientInfo } from "./services/annex-pdf.js";
-export type {
-  BudgetType,
-  BudgetPosition,
-  PflegebudgetSummary,
-} from "./services/pflegebudget.js";
+export type { BudgetType, BudgetPosition, PflegebudgetSummary } from "./services/pflegebudget.js";

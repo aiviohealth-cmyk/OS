@@ -474,12 +474,7 @@ function Vital({
   value,
   unit,
   alert,
-}: {
-  label: string;
-  value: string;
-  unit: string;
-  alert: boolean;
-}) {
+}: { label: string; value: string; unit: string; alert: boolean }) {
   return (
     <div className={`rounded-lg p-2 ${alert ? "bg-red-100" : "bg-gray-50"}`}>
       <p className="text-xs text-gray-500">{label}</p>

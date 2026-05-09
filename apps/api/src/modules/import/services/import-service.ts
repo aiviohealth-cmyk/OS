@@ -162,11 +162,7 @@ export class ImportService {
       if (validationError) {
         await db
           .update(dataImportRows)
-          .set({
-            status: "error",
-            error: validationError,
-            mappedData: mapped,
-          } as any)
+          .set({ status: "error", error: validationError, mappedData: mapped } as any)
           .where(eq(dataImportRows.id, row.id));
         errorRows++;
         continue;

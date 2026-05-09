@@ -49,9 +49,7 @@ describe("Self-Service & SOLL/IST (integration)", () => {
 
     it("updates settings", async () => {
       const svc = new SelfServiceService(TENANT_ID);
-      const updated = await svc.updateSettings({
-        availabilityFeatureEnabled: false,
-      });
+      const updated = await svc.updateSettings({ availabilityFeatureEnabled: false });
       expect(updated.availabilityFeatureEnabled).toBe(false);
 
       const retrieved = await svc.getSettings();

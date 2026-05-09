@@ -17,24 +17,11 @@ jobs:
   sync-to-paperclip:
     name: Sync to Paperclip
     runs-on: ubuntu-latest
-    if: always()
+    # Skip if no Paperclip URL configured
+    if: vars.PAPERCLIP_ENABLED == 'true' || secrets.PAPERCLIP_API_URL != ''
     steps:
-      - name: Check Paperclip secrets
-        id: check
-        run: |
-          if [ -z "$PAPERCLIP_API_URL" ] && [ "$PAPERCLIP_ENABLED" != "true" ]; then
-            echo "configured=false" >> $GITHUB_OUTPUT
-            echo "Paperclip not configured - skipping sync"
-          else
-            echo "configured=true" >> $GITHUB_OUTPUT
-          fi
-        env:
-          PAPERCLIP_API_URL: ${{ secrets.PAPERCLIP_API_URL }}
-          PAPERCLIP_ENABLED: ${{ vars.PAPERCLIP_ENABLED }}
-
       - name: Extract issue ID from branch name
         id: extract
-        if: steps.check.outputs.configured == 'true'
         run: |
           BRANCH="${{ github.head_ref || github.ref_name }}"
           # Match GRAAAAAA-N pattern (uppercase identifier)
@@ -42,13 +29,13 @@ jobs:
           echo "issue_id=$ISSUE_ID" >> $GITHUB_OUTPUT
           echo "branch=$BRANCH" >> $GITHUB_OUTPUT
           if [ -n "$ISSUE_ID" ]; then
-            echo "Found Paperclip issue: $ISSUE_ID"
+            echo "✅ Found Paperclip issue: $ISSUE_ID"
           else
-            echo "No Paperclip issue ID in branch name - skipping"
+            echo "ℹ️ No Paperclip issue ID in branch name – skipping"
           fi
 
       - name: Comment on Paperclip issue (PR opened)
-        if: steps.check.outputs.configured == 'true' && github.event_name == 'pull_request' && github.event.action == 'opened' && steps.extract.outputs.issue_id != ''
+        if: github.event_name == 'pull_request' && github.event.action == 'opened' && steps.extract.outputs.issue_id != ''
         run: |
           curl -sf -X POST "${{ secrets.PAPERCLIP_API_URL }}/api/issues/${{ steps.extract.outputs.issue_id }}/comments" \
             -H "Authorization: Bearer ${{ secrets.PAPERCLIP_API_KEY }}" \
@@ -58,7 +45,7 @@ jobs:
             }' && echo "✅ Paperclip comment posted" || echo "⚠️ Paperclip comment failed (non-blocking)"
 
       - name: Move issue in_review on PR opened
-        if: steps.check.outputs.configured == 'true' && github.event_name == 'pull_request' && github.event.action == 'opened' && steps.extract.outputs.issue_id != '' && github.base_ref == 'main'
+        if: github.event_name == 'pull_request' && github.event.action == 'opened' && steps.extract.outputs.issue_id != '' && github.base_ref == 'main'
         run: |
           curl -sf -X PATCH "${{ secrets.PAPERCLIP_API_URL }}/api/issues/${{ steps.extract.outputs.issue_id }}" \
             -H "Authorization: Bearer ${{ secrets.PAPERCLIP_API_KEY }}" \
@@ -67,7 +54,7 @@ jobs:
             && echo "✅ Issue moved to in_review" || echo "⚠️ Status update failed (non-blocking)"
 
       - name: Comment on Paperclip issue (PR merged to main → done)
-        if: steps.check.outputs.configured == 'true' && github.event_name == 'pull_request' && github.event.action == 'closed' && github.event.pull_request.merged == true && github.base_ref == 'main' && steps.extract.outputs.issue_id != ''
+        if: github.event_name == 'pull_request' && github.event.action == 'closed' && github.event.pull_request.merged == true && github.base_ref == 'main' && steps.extract.outputs.issue_id != ''
         run: |
           curl -sf -X PATCH "${{ secrets.PAPERCLIP_API_URL }}/api/issues/${{ steps.extract.outputs.issue_id }}" \
             -H "Authorization: Bearer ${{ secrets.PAPERCLIP_API_KEY }}" \
@@ -76,7 +63,7 @@ jobs:
             && echo "✅ Issue marked done" || echo "⚠️ Status update failed (non-blocking)"
 
       - name: Comment on Paperclip issue (PR merged to develop → in_progress)
-        if: steps.check.outputs.configured == 'true' && github.event_name == 'pull_request' && github.event.action == 'closed' && github.event.pull_request.merged == true && github.base_ref == 'develop' && steps.extract.outputs.issue_id != ''
+        if: github.event_name == 'pull_request' && github.event.action == 'closed' && github.event.pull_request.merged == true && github.base_ref == 'develop' && steps.extract.outputs.issue_id != ''
         run: |
           curl -sf -X POST "${{ secrets.PAPERCLIP_API_URL }}/api/issues/${{ steps.extract.outputs.issue_id }}/comments" \
             -H "Authorization: Bearer ${{ secrets.PAPERCLIP_API_KEY }}" \
@@ -85,7 +72,7 @@ jobs:
             && echo "✅ Comment posted" || echo "⚠️ Comment failed (non-blocking)"
 
       - name: PR closed without merge
-        if: steps.check.outputs.configured == 'true' && github.event_name == 'pull_request' && github.event.action == 'closed' && github.event.pull_request.merged == false && steps.extract.outputs.issue_id != ''
+        if: github.event_name == 'pull_request' && github.event.action == 'closed' && github.event.pull_request.merged == false && steps.extract.outputs.issue_id != ''
         run: |
           curl -sf -X POST "${{ secrets.PAPERCLIP_API_URL }}/api/issues/${{ steps.extract.outputs.issue_id }}/comments" \
             -H "Authorization: Bearer ${{ secrets.PAPERCLIP_API_KEY }}" \

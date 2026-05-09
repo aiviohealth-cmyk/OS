@@ -236,10 +236,7 @@ export async function estimatesRoutes(fastify: FastifyInstance) {
       const { eq, and } = await import("@aivio/db");
 
       const [row] = await db
-        .select({
-          ktContact: kostentraeger.contact,
-          ktName: kostentraeger.name,
-        })
+        .select({ ktContact: kostentraeger.contact, ktName: kostentraeger.name })
         .from(patients)
         .innerJoin(kostentraeger, eq(patients.kostentraegerId, kostentraeger.id))
         .where(and(eq(patients.id, estimate.patientId), eq(patients.tenantId, tenantId)));

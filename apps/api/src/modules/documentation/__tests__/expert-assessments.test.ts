@@ -162,23 +162,17 @@ describe("ExpertAssessmentsService.computeScore", () => {
 
   describe("SCHMERZ (NRS)", () => {
     it("returns LOW risk for NRS 0", () => {
-      const { riskLevel } = ExpertAssessmentsService.computeScore("SCHMERZ", {
-        nrs_score: 0,
-      });
+      const { riskLevel } = ExpertAssessmentsService.computeScore("SCHMERZ", { nrs_score: 0 });
       expect(riskLevel).toBe("LOW");
     });
 
     it("returns MEDIUM risk for NRS 5", () => {
-      const { riskLevel } = ExpertAssessmentsService.computeScore("SCHMERZ", {
-        nrs_score: 5,
-      });
+      const { riskLevel } = ExpertAssessmentsService.computeScore("SCHMERZ", { nrs_score: 5 });
       expect(riskLevel).toBe("MEDIUM");
     });
 
     it("returns HIGH risk for NRS 8", () => {
-      const { riskLevel } = ExpertAssessmentsService.computeScore("SCHMERZ", {
-        nrs_score: 8,
-      });
+      const { riskLevel } = ExpertAssessmentsService.computeScore("SCHMERZ", { nrs_score: 8 });
       expect(riskLevel).toBe("HIGH");
     });
   });

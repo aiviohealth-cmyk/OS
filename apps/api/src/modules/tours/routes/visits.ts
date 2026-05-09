@@ -35,10 +35,7 @@ export async function visitsRoutes(fastify: any) {
         querystring: {
           type: "object",
           properties: {
-            date: {
-              type: "string",
-              description: "YYYY-MM-DD — filters by scheduled_at::date",
-            },
+            date: { type: "string", description: "YYYY-MM-DD — filters by scheduled_at::date" },
             status: {
               type: "string",
               enum: ["unassigned", "scheduled", "in_progress", "completed", "cancelled", "missed"],
@@ -116,9 +113,7 @@ export async function visitsRoutes(fastify: any) {
       const visitId = request.params.id;
       let data: { tourId: string | null | undefined };
       try {
-        data = assignVisitSchema.parse(request.body) as {
-          tourId: string | null | undefined;
-        };
+        data = assignVisitSchema.parse(request.body) as { tourId: string | null | undefined };
       } catch (error) {
         return reply.status(400).send({ error: String(error) });
       }
@@ -156,10 +151,7 @@ export async function visitsRoutes(fastify: any) {
         .returning();
 
       // Qualification check: compare tour staff qualifications against a minimal threshold
-      let qualificationStatus: {
-        status: "ok" | "warning" | "blocked";
-        reasons: string[];
-      } = {
+      let qualificationStatus: { status: "ok" | "warning" | "blocked"; reasons: string[] } = {
         status: "ok",
         reasons: [],
       };
@@ -182,10 +174,7 @@ export async function visitsRoutes(fastify: any) {
       }
 
       const eventType = data.tourId ? "visit:assigned" : "visit:unassigned";
-      broadcast(tenantId, {
-        type: eventType,
-        data: { visit: updatedVisit, qualificationStatus },
-      });
+      broadcast(tenantId, { type: eventType, data: { visit: updatedVisit, qualificationStatus } });
 
       return reply.send({ visit: updatedVisit, qualificationStatus });
     }
@@ -236,11 +225,7 @@ export async function visitsRoutes(fastify: any) {
 
         await db
           .update(visits)
-          .set({
-            actualCheckinAt: clientTs,
-            status: "in_progress",
-            updatedAt: new Date(),
-          } as any)
+          .set({ actualCheckinAt: clientTs, status: "in_progress", updatedAt: new Date() } as any)
           .where(and(eq(visits.id, visitId), eq(visits.tenantId, tenantId)));
 
         const event = await checkEventsService.createCheckEvent(tenantId, {
@@ -252,10 +237,7 @@ export async function visitsRoutes(fastify: any) {
           deviceId: data.deviceId,
         } as any);
 
-        broadcast(tenantId, {
-          type: "visit:checkin",
-          data: { visitId, checkEvent: event },
-        });
+        broadcast(tenantId, { type: "visit:checkin", data: { visitId, checkEvent: event } });
 
         return reply.status(201).send(event);
       } catch (error) {
@@ -309,11 +291,7 @@ export async function visitsRoutes(fastify: any) {
 
         await db
           .update(visits)
-          .set({
-            actualCheckoutAt: clientTs,
-            status: "completed",
-            updatedAt: new Date(),
-          } as any)
+          .set({ actualCheckoutAt: clientTs, status: "completed", updatedAt: new Date() } as any)
           .where(and(eq(visits.id, visitId), eq(visits.tenantId, tenantId)));
 
         const event = await checkEventsService.createCheckEvent(tenantId, {
@@ -325,10 +303,7 @@ export async function visitsRoutes(fastify: any) {
           deviceId: data.deviceId,
         } as any);
 
-        broadcast(tenantId, {
-          type: "visit:checkout",
-          data: { visitId, checkEvent: event },
-        });
+        broadcast(tenantId, { type: "visit:checkout", data: { visitId, checkEvent: event } });
 
         return reply.status(201).send(event);
       } catch (error) {

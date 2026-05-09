@@ -21,17 +21,17 @@ aivio-platform/
 
 ## Tech Stack
 
-| Layer       | Technology                                   |
-| ----------- | -------------------------------------------- |
-| Frontend    | Next.js 15, React 19, TypeScript             |
-| Backend     | Fastify 5, Node.js 22                        |
-| Database    | PostgreSQL 16 (RLS multi-tenancy)            |
-| ORM         | Drizzle ORM                                  |
-| AI          | Anthropic Claude (voice-to-doc, agent layer) |
-| CI/CD       | GitHub Actions + GHCR                        |
-| Infra       | Hetzner Cloud (Nürnberg), k3s                |
-| Monitoring  | Sentry (self-hosted), Prometheus, Grafana    |
-| Package Mgr | pnpm 9 + Turborepo 2                         |
+| Layer | Technology |
+|---|---|
+| Frontend | Next.js 15, React 19, TypeScript |
+| Backend | Fastify 5, Node.js 22 |
+| Database | PostgreSQL 16 (RLS multi-tenancy) |
+| ORM | Drizzle ORM |
+| AI | Anthropic Claude (voice-to-doc, agent layer) |
+| CI/CD | GitHub Actions + GHCR |
+| Infra | Hetzner Cloud (Nürnberg), k3s |
+| Monitoring | Sentry (self-hosted), Prometheus, Grafana |
+| Package Mgr | pnpm 9 + Turborepo 2 |
 
 ## Quick Start (Local Development)
 
@@ -68,10 +68,10 @@ Example: `GRAAAAAA-15/dev-environment-setup`
 
 ## Deployment
 
-| Environment | Trigger           | URL                          |
-| ----------- | ----------------- | ---------------------------- |
-| Staging     | Push to `develop` | https://staging.aivio.health |
-| Production  | Git tag `v*.*.*`  | https://aivio.health         |
+| Environment | Trigger | URL |
+|---|---|---|
+| Staging | Push to `develop` | https://staging.aivio.health |
+| Production | Git tag `v*.*.*` | https://aivio.health |
 
 ## Infrastructure
 
@@ -80,7 +80,6 @@ Example: `GRAAAAAA-15/dev-environment-setup`
 - **Load Balancer:** 46.225.38.202
 
 DNS Records needed at your domain registrar:
-
 ```
 A   aivio.health          → 46.225.38.202
 A   staging.aivio.health  → 178.105.36.41

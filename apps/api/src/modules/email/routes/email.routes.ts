@@ -156,10 +156,7 @@ export async function registerEmailRoutes(
   fastify.post("/api/email/unsubscribe", async (request: FastifyRequest, reply: FastifyReply) => {
     const parsed = UnsubscribeBodySchema.safeParse(request.body);
     if (!parsed.success) {
-      reply.status(400).send({
-        error: "Invalid request body",
-        details: parsed.error.issues,
-      });
+      reply.status(400).send({ error: "Invalid request body", details: parsed.error.issues });
       return;
     }
 

@@ -8,11 +8,7 @@ describe("SubscriptionService.isAccessAllowed", () => {
 
   it("allows active subscriptions", () => {
     expect(
-      svc.isAccessAllowed({
-        subscriptionStatus: "active",
-        trialEndsAt: null,
-        gracePeriodEnd: null,
-      })
+      svc.isAccessAllowed({ subscriptionStatus: "active", trialEndsAt: null, gracePeriodEnd: null })
     ).toBe(true);
   });
 
@@ -68,21 +64,13 @@ describe("SubscriptionService.isAccessAllowed", () => {
 
   it("blocks null subscription status", () => {
     expect(
-      svc.isAccessAllowed({
-        subscriptionStatus: null,
-        trialEndsAt: null,
-        gracePeriodEnd: null,
-      })
+      svc.isAccessAllowed({ subscriptionStatus: null, trialEndsAt: null, gracePeriodEnd: null })
     ).toBe(false);
   });
 
   it("blocks unpaid status", () => {
     expect(
-      svc.isAccessAllowed({
-        subscriptionStatus: "unpaid",
-        trialEndsAt: null,
-        gracePeriodEnd: null,
-      })
+      svc.isAccessAllowed({ subscriptionStatus: "unpaid", trialEndsAt: null, gracePeriodEnd: null })
     ).toBe(false);
   });
 });

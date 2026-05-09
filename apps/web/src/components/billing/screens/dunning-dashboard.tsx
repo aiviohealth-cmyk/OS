@@ -32,10 +32,7 @@ const CHANNEL_LABELS: Record<string, string> = {
 };
 
 function formatEUR(cents: number) {
-  return new Intl.NumberFormat("de-DE", {
-    style: "currency",
-    currency: "EUR",
-  }).format(cents / 100);
+  return new Intl.NumberFormat("de-DE", { style: "currency", currency: "EUR" }).format(cents / 100);
 }
 
 function formatDate(iso: string) {

@@ -3,8 +3,8 @@
 import { useAuth } from "@/hooks/useAuth";
 import { ROLES } from "@/lib/auth";
 import { GFDashboard } from "@/components/organisms/dashboard/GFDashboard";
-import { PDLDashboard } from "@/components/organisms/dashboard/PDLDashboard";
-import { PflegekraftDashboard } from "@/components/organisms/dashboard/PflegekraftDashboard";
+import { PDLDashboardPlaceholder } from "@/components/organisms/dashboard/PDLDashboardPlaceholder";
+import { PflegekraftDashboardPlaceholder } from "@/components/organisms/dashboard/PflegekraftDashboardPlaceholder";
 
 export default function DashboardPage() {
   const { user, loading } = useAuth();
@@ -20,6 +20,6 @@ export default function DashboardPage() {
   if (!user) return null;
 
   if (user.role === ROLES.GF) return <GFDashboard />;
-  if (user.role === ROLES.PDL) return <PDLDashboard />;
-  return <PflegekraftDashboard />;
+  if (user.role === ROLES.PDL) return <PDLDashboardPlaceholder />;
+  return <PflegekraftDashboardPlaceholder />;
 }

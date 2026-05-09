@@ -119,9 +119,6 @@ export class EventsService {
       .groupBy(trackingEvents.eventType)
       .orderBy(desc(sql`COUNT(*)`));
 
-    return rows.map((r) => ({
-      eventType: r.eventType,
-      count: Number(r.count),
-    }));
+    return rows.map((r) => ({ eventType: r.eventType, count: Number(r.count) }));
   }
 }

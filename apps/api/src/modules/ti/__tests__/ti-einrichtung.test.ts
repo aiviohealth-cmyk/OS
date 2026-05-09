@@ -90,9 +90,7 @@ describe("TiEinrichtungService", () => {
 
     it("creates an SMC-B Antrag and advances onboarding status", async () => {
       // Reset status to not_started so the advancement check triggers
-      await svc.upsertStatus(tenantDb, TENANT_ID, {
-        onboardingStatus: "not_started",
-      });
+      await svc.upsertStatus(tenantDb, TENANT_ID, { onboardingStatus: "not_started" });
 
       const antrag = await svc.createAntrag(tenantDb, TENANT_ID, {
         anbieter: "d_trust",

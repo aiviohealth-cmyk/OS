@@ -159,9 +159,7 @@ export function QrIntakeFlow({ mode, onData, onCancel }: QrIntakeFlowProps) {
       }
 
       let detector:
-        | {
-            detect(source: HTMLVideoElement): Promise<Array<{ rawValue: string }>>;
-          }
+        | { detect(source: HTMLVideoElement): Promise<Array<{ rawValue: string }>> }
         | undefined;
       if (isBarcodeDetectorSupported) {
         // @ts-expect-error — BarcodeDetector not yet in TS lib

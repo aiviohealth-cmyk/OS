@@ -146,10 +146,7 @@ app.addHook("preHandler", requireActiveBilling);
 
 // Health check
 app.get("/health", async () => {
-  return {
-    status: "ok",
-    version: process.env["npm_package_version"] ?? "0.0.1",
-  };
+  return { status: "ok", version: process.env["npm_package_version"] ?? "0.0.1" };
 });
 
 // Email sequence dispatch: runs every minute to find and send due scheduled emails.

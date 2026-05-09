@@ -191,9 +191,7 @@ export async function generatePatientPdf(
     content.push({ text: "Expertenstandards", style: "sectionTitle" });
 
     if (assessments.length === 0) {
-      content.push({
-        text: "Keine Expertenstandard-Einschätzungen vorhanden.",
-      });
+      content.push({ text: "Keine Expertenstandard-Einschätzungen vorhanden." });
     } else {
       const grouped: Record<string, any[]> = {};
       for (const a of assessments as any[]) {

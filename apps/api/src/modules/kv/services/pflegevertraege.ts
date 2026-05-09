@@ -16,12 +16,7 @@ type PflegevertragWithLeistungen = Pflegevertrag & {
   leistungen: PflegevertragLeistung[];
 };
 
-type ListFilters = {
-  patientId?: string;
-  status?: string;
-  limit?: number;
-  offset?: number;
-};
+type ListFilters = { patientId?: string; status?: string; limit?: number; offset?: number };
 
 type CreateFromEstimateInput = {
   validFrom: string;

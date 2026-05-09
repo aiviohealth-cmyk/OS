@@ -29,9 +29,9 @@ export async function registerStaffImportRoutes(fastify: any) {
         const tenantId = (request.user as any).tenantId;
         const data = await (request as any).file();
         if (!data) {
-          return reply.code(400).send({
-            error: { code: "NO_FILE", message: "Keine Datei hochgeladen" },
-          });
+          return reply
+            .code(400)
+            .send({ error: { code: "NO_FILE", message: "Keine Datei hochgeladen" } });
         }
 
         const chunks: Buffer[] = [];
@@ -64,10 +64,7 @@ export async function registerStaffImportRoutes(fastify: any) {
       schema: {
         description: "Get a staff import session",
         tags: ["Import"],
-        params: {
-          type: "object",
-          properties: { importId: { type: "string" } },
-        },
+        params: { type: "object", properties: { importId: { type: "string" } } },
       },
     },
     async (request: FastifyRequest, reply: FastifyReply) => {
@@ -79,9 +76,9 @@ export async function registerStaffImportRoutes(fastify: any) {
         const session = await svc.getSession(importId);
 
         if (!session) {
-          return reply.code(404).send({
-            error: { code: "NOT_FOUND", message: "Session nicht gefunden" },
-          });
+          return reply
+            .code(404)
+            .send({ error: { code: "NOT_FOUND", message: "Session nicht gefunden" } });
         }
 
         return reply.code(200).send({ data: session });
@@ -104,10 +101,7 @@ export async function registerStaffImportRoutes(fastify: any) {
       schema: {
         description: "Get rows for a staff import session",
         tags: ["Import"],
-        params: {
-          type: "object",
-          properties: { importId: { type: "string" } },
-        },
+        params: { type: "object", properties: { importId: { type: "string" } } },
         querystring: {
           type: "object",
           properties: {
@@ -121,18 +115,14 @@ export async function registerStaffImportRoutes(fastify: any) {
       try {
         const tenantId = (request.user as any).tenantId;
         const { importId } = request.params as { importId: string };
-        const { page = 1, limit = 100 } = request.query as {
-          page?: number;
-          limit?: number;
-        };
+        const { page = 1, limit = 100 } = request.query as { page?: number; limit?: number };
 
         const svc = new StaffImportService(tenantId);
         const result = await svc.getRows(importId, page, limit);
 
-        return reply.code(200).send({
-          data: result.rows,
-          meta: { total: result.total, page, limit },
-        });
+        return reply
+          .code(200)
+          .send({ data: result.rows, meta: { total: result.total, page, limit } });
       } catch (error) {
         return reply.code(400).send({
           error: {
@@ -152,10 +142,7 @@ export async function registerStaffImportRoutes(fastify: any) {
       schema: {
         description: "Update column mapping for a staff import session",
         tags: ["Import"],
-        params: {
-          type: "object",
-          properties: { importId: { type: "string" } },
-        },
+        params: { type: "object", properties: { importId: { type: "string" } } },
         body: { type: "object" },
       },
     },
@@ -166,21 +153,18 @@ export async function registerStaffImportRoutes(fastify: any) {
         const body = request.body as { columnMapping: Record<string, string> };
 
         if (!body.columnMapping || typeof body.columnMapping !== "object") {
-          return reply.code(400).send({
-            error: {
-              code: "INVALID_MAPPING",
-              message: "columnMapping fehlt",
-            },
-          });
+          return reply
+            .code(400)
+            .send({ error: { code: "INVALID_MAPPING", message: "columnMapping fehlt" } });
         }
 
         const svc = new StaffImportService(tenantId);
         const updated = await svc.updateMapping(importId, body.columnMapping);
 
         if (!updated) {
-          return reply.code(404).send({
-            error: { code: "NOT_FOUND", message: "Session nicht gefunden" },
-          });
+          return reply
+            .code(404)
+            .send({ error: { code: "NOT_FOUND", message: "Session nicht gefunden" } });
         }
 
         return reply.code(200).send({ data: updated });
@@ -203,10 +187,7 @@ export async function registerStaffImportRoutes(fastify: any) {
       schema: {
         description: "Confirm and execute a staff import session",
         tags: ["Import"],
-        params: {
-          type: "object",
-          properties: { importId: { type: "string" } },
-        },
+        params: { type: "object", properties: { importId: { type: "string" } } },
       },
     },
     async (request: FastifyRequest, reply: FastifyReply) => {
@@ -237,10 +218,7 @@ export async function registerStaffImportRoutes(fastify: any) {
       schema: {
         description: "Cancel a staff import session",
         tags: ["Import"],
-        params: {
-          type: "object",
-          properties: { importId: { type: "string" } },
-        },
+        params: { type: "object", properties: { importId: { type: "string" } } },
       },
     },
     async (request: FastifyRequest, reply: FastifyReply) => {
@@ -252,9 +230,9 @@ export async function registerStaffImportRoutes(fastify: any) {
         const updated = await svc.cancelImport(importId);
 
         if (!updated) {
-          return reply.code(404).send({
-            error: { code: "NOT_FOUND", message: "Session nicht gefunden" },
-          });
+          return reply
+            .code(404)
+            .send({ error: { code: "NOT_FOUND", message: "Session nicht gefunden" } });
         }
 
         return reply.code(200).send({ data: updated });

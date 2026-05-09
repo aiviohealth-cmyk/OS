@@ -34,10 +34,7 @@ export interface SetPaymentTermsInput {
 export interface SetPaymentTermsResult {
   invoice: Invoice;
   factoringAssignment: FactoringAssignment | null;
-  tenantDefault: {
-    paymentTermType: PaymentTermType;
-    factoringDays: FactoringDays | null;
-  };
+  tenantDefault: { paymentTermType: PaymentTermType; factoringDays: FactoringDays | null };
 }
 
 export class FactoringService {
