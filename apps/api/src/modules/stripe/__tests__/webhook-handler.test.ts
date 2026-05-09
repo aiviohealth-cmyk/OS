@@ -71,7 +71,9 @@ describe("handleStripeEvent", () => {
   });
 
   it("skips already-processed events", async () => {
-    (db as any).limit = vi.fn().mockResolvedValue([{ id: "evt_test_123", processedAt: new Date() }]);
+    (db as any).limit = vi
+      .fn()
+      .mockResolvedValue([{ id: "evt_test_123", processedAt: new Date() }]);
     const event = {
       ...baseEvent,
       type: "invoice.payment_failed" as any,

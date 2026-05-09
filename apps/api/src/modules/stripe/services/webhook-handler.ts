@@ -72,14 +72,14 @@ async function dispatchEvent(event: Stripe.Event): Promise<void> {
         await subscriptionService.cancelSubscription(tenantId);
       } else if (sub.status === "trialing") {
         const trialEnd = (sub as any).trial_end ? new Date((sub as any).trial_end * 1000) : null;
-      await db
-        .update(tenants)
-        .set({
-          subscriptionStatus: "trialing",
-          trialEndsAt: trialEnd,
-          updatedAt: new Date(),
-        })
-        .where(eq(tenants.stripeSubscriptionId, sub.id))
+        await db
+          .update(tenants)
+          .set({
+            subscriptionStatus: "trialing",
+            trialEndsAt: trialEnd,
+            updatedAt: new Date(),
+          })
+          .where(eq(tenants.stripeSubscriptionId, sub.id));
       }
       break;
     }
@@ -107,15 +107,15 @@ async function dispatchEvent(event: Stripe.Event): Promise<void> {
       const periodEnd = (invoice as any).period_end
         ? new Date((invoice as any).period_end * 1000)
         : null;
-        await db
-          .update(tenants)
-          .set({
-            subscriptionStatus: "active",
-            gracePeriodEnd: null,
-            currentPeriodEnd: periodEnd,
-            updatedAt: new Date(),
-          })
-          .where(eq(tenants.id, tenant.id))
+      await db
+        .update(tenants)
+        .set({
+          subscriptionStatus: "active",
+          gracePeriodEnd: null,
+          currentPeriodEnd: periodEnd,
+          updatedAt: new Date(),
+        })
+        .where(eq(tenants.id, tenant.id));
       break;
     }
 

@@ -1,10 +1,10 @@
-import { pgTable, uuid, varchar, timestamp, integer, boolean } from "drizzle-orm/pg-core";
+import { pgTable, uuid, text, varchar, timestamp, integer, boolean } from "drizzle-orm/pg-core";
 import { tenants } from "./tenants.js";
 
 export const otpCodes = pgTable("otp_codes", {
   id: uuid("id").primaryKey().defaultRandom(),
   phoneNumber: varchar("phone_number", { length: 20 }).notNull(),
-  tenantId: uuid("tenant_id")
+  tenantId: text("tenant_id")
     .notNull()
     .references(() => tenants.id, { onDelete: "cascade" }),
   code: varchar("code", { length: 60 }).notNull(), // bcrypt hash

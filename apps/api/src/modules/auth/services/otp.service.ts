@@ -1,4 +1,4 @@
-import { eq, and, lt, gt, gte, desc, db, otpCodes } from "@aivio/db";
+import { eq, and, gt, gte, desc, db, otpCodes } from "@aivio/db";
 import { SmsService } from "./sms.service.js";
 import { randomInt } from "node:crypto";
 import * as bcrypt from "bcrypt";
@@ -22,6 +22,7 @@ export class OtpService {
   async createOtp(phoneNumber: string, tenantId: string): Promise<void> {
     const now = new Date();
     const tenMinutesLater = new Date(now.getTime() + CODE_TTL_SECONDS * 1000);
+    const tenMinutesAgo = new Date(now.getTime() - CODE_TTL_SECONDS * 1000);
 
     // Check recent OTPs to enforce rate limiting
     const recentOtps = await db
@@ -31,7 +32,7 @@ export class OtpService {
         and(
           eq(otpCodes.phoneNumber, phoneNumber),
           eq(otpCodes.tenantId, tenantId),
-          lt(otpCodes.createdAt, tenMinutesLater)
+          gte(otpCodes.createdAt, tenMinutesAgo)
         )
       )
       .orderBy(desc(otpCodes.createdAt));
@@ -63,7 +64,7 @@ export class OtpService {
         eq(otpCodes.phoneNumber, phoneNumber),
         eq(otpCodes.tenantId, tenantId),
         eq(otpCodes.verified, false),
-        lt(otpCodes.expiresAt, now)
+        gt(otpCodes.expiresAt, now)
       ),
       orderBy: [desc(otpCodes.createdAt)],
     });

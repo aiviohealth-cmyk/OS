@@ -4,7 +4,7 @@
 CREATE TABLE IF NOT EXISTS "otp_codes" (
   "id" uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   "phone_number" varchar(20) NOT NULL,
-  "tenant_id" uuid NOT NULL REFERENCES "tenants"("id") ON DELETE CASCADE,
+  "tenant_id" text NOT NULL REFERENCES "tenants"("id") ON DELETE CASCADE,
   "code" varchar(60) NOT NULL,
   "expires_at" timestamp with time zone NOT NULL,
   "attempts" integer DEFAULT 0,
