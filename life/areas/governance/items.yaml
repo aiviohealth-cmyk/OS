@@ -1,0 +1,30 @@
+facts:
+  - id: concept-gate-mandatory-date
+    fact: "Concept-Gate process is mandatory for all new feature tickets from 2026-05-13"
+    source: GRAAAAAA-677
+    date: 2026-05-02
+    status: active
+
+  - id: concept-gate-approval-requirement
+    fact: "Concept-Doc requires unanimous approval from CEO, CTO, and UXDesigner before any feature ticket can start development"
+    source: GRAAAAAA-677
+    date: 2026-05-02
+    status: active
+
+  - id: concept-gate-backend-checklist
+    fact: "BackendEngineer must: (1) verify Concept-Doc exists with all 3 approvals before starting feature; (2) hold feature and inform CTO if not; (3) never start without Concept-Doc"
+    source: GRAAAAAA-677
+    date: 2026-05-02
+    status: active
+
+  - id: concept-gate-cto-criteria
+    fact: "CTO evaluates: API surface area, data model changes/migrations, infrastructure impact, security/DSGVO implications, third-party integrations. Vague descriptions are rejected."
+    source: GRAAAAAA-677
+    date: 2026-05-02
+    status: active
+
+  - id: concept-gate-notion-adr
+    fact: "Notion ADR for Concept-Gate: https://www.notion.so/ADR-Concept-Gate-Process-Feature-Development-Governance-354e243de7dd81af9358f5033fba50e4"
+    source: GRAAAAAA-677
+    date: 2026-05-02
+    status: active

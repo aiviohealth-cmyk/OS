@@ -1,0 +1,13 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1778323379377,
+      "tag": "0000_0047_sub_tenants_schema",
+      "breakpoints": true
+    }
+  ]
+}

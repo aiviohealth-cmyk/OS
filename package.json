@@ -1,31 +1,19 @@
 {
-  "name": "aivio-platform",
-  "version": "0.0.1",
-  "private": true,
-  "description": "Aivio Health Platform – ambulante Pflege SaaS (Monorepo)",
+  "name": "dff9ada9-9319-47d2-a8c8-b0789af04b66",
+  "version": "1.0.0",
+  "description": "",
+  "main": "check-db.js",
+  "directories": {
+    "doc": "docs"
+  },
   "scripts": {
-    "build": "turbo run build",
-    "dev": "turbo run dev --parallel",
-    "lint": "turbo run lint",
-    "test": "turbo run test",
-    "type-check": "turbo run type-check",
-    "db:migrate": "turbo run db:migrate --filter=@aivio/db",
-    "db:generate": "turbo run db:generate --filter=@aivio/db",
-    "format": "prettier --write \"**/*.{ts,tsx,md,json}\"",
-    "clean": "turbo run clean && rm -rf node_modules",
-    "drizzle:generate": "drizzle-kit generate -c drizzle.config.json"
+    "test": "echo \"Error: no test specified\" && exit 1"
   },
-  "devDependencies": {
-    "@biomejs/biome": "^1.9.4",
-    "drizzle-kit": "^0.30.6",
-    "drizzle-orm": "^0.38.0",
-    "prettier": "^3.3.3",
-    "turbo": "^2.9.6",
-    "typescript": "^5.7.2"
-  },
-  "packageManager": "pnpm@9.15.0",
-  "engines": {
-    "node": ">=22.0.0",
-    "pnpm": ">=9.0.0"
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "dependencies": {
+    "pg": "^8.20.0"
   }
 }
