@@ -319,7 +319,7 @@ export async function getAnnex(id: string): Promise<ContractAnnex> {
   const result = await apiClient.get<ContractAnnex>(`/v1/kv/annexes/${id}`);
   return {
     ...result,
-    meta: result.meta || {}
+    meta: result.meta ?? {}
   };
 }
 
