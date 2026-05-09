@@ -25,7 +25,7 @@ async function seedLeistungskomplexe() {
   const leistungskomplexe = await db.query.leistungskomplexe.findMany({
     where: and(
       eq(schema.leistungskomplexe.bundesland, bundesland),
-      lte(schema.leistungskomplexe.validFrom, new Date())
+      lte(schema.leistungskomplexe.validFrom, new Date().toISOString().split("T")[0])
     ),
   });
 
@@ -37,7 +37,7 @@ async function seedLeistungskomplexe() {
   // Insert into tenant's contract_leistungen (assuming many-to-many join table)
   for (const lk of filteredLks) {
     await db
-      .insert(schema.contract_leistungen)
+      .insert(schema.contractLeistungen)
       .values({
         tenantId: TENANT_ID,
         leistungskomplexId: lk.id,
