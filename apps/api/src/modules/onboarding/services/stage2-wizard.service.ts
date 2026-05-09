@@ -268,7 +268,7 @@ export async function completeOnboarding(tenantId: string): Promise<{ completedA
 
   await db
     .update(tenants)
-    .set({ onboardingCompletedAt: completedAt, updatedAt: completedAt } as any)
+    .set({ onboardingCompletedAt: completedAt, updatedAt: completedAt })
     .where(eq(tenants.id, tenantId));
 
   return { completedAt };
@@ -310,7 +310,7 @@ export async function resetWizard(tenantId: string, confirmReset: boolean): Prom
   // Clear onboardingCompletedAt on tenant
   await db
     .update(tenants)
-    .set({ onboardingCompletedAt: null, updatedAt: new Date() } as any)
+    .set({ onboardingCompletedAt: null, updatedAt: new Date() })
     .where(eq(tenants.id, tenantId));
 
   // Delete wizard row (fresh start on next PUT)

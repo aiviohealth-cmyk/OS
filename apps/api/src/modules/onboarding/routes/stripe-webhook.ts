@@ -6,7 +6,7 @@ import { provisionProductionTenant } from "../services/production-provision.serv
 function getStripe(): Stripe {
   const key = process.env["STRIPE_SECRET_KEY"];
   if (!key) throw new Error("STRIPE_SECRET_KEY is required");
-  return new Stripe(key, { apiVersion: "2026-04-22.dahlia" });
+  return new Stripe(key, { apiVersion: "2025-02-24.acacia" });
 }
 
 // Registers the Stripe webhook endpoint in its own plugin context so the
@@ -51,7 +51,7 @@ export async function registerStripeWebhookRoute(fastify: any) {
             request.body as Buffer,
             sig as string,
             webhookSecret
-          );
+          ) as unknown as Stripe.Event;
         } catch (err) {
           request.log.warn({ err }, "Stripe webhook signature verification failed");
           return reply.code(400).send({ error: "Invalid signature" });
@@ -69,11 +69,11 @@ export async function registerStripeWebhookRoute(fastify: any) {
         }
 
         // Insert log row immediately (before processing) so concurrent retries are deduped
-        await db.insert(stripeWebhookEvents).values({
-          stripeEventId: event.id,
-          type: event.type,
-          payload: event as any,
-        } as any);
+    await db.insert(stripeWebhookEvents).values({
+      stripeEventId: event.id,
+      type: event.type,
+      payload: event as any,
+    });
 
         let processingError: string | null = null;
 
@@ -94,7 +94,7 @@ export async function registerStripeWebhookRoute(fastify: any) {
           .set({
             processedAt: new Date(),
             processingError,
-          } as any)
+          })
           .where(eq(stripeWebhookEvents.stripeEventId, event.id));
 
         // Always return 200 so Stripe stops retrying — errors are logged internally

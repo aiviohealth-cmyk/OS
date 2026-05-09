@@ -1,10 +1,7 @@
-import { eq, and, lt, desc } from "drizzle-orm";
-import { db } from "../../db";
-import { otpCodes } from "../../../db/src/schema/otp_codes";
-import { SmsService } from "./sms.service";
+import { eq, and, lt, desc, db, otpCodes } from "@aivio/db";
+import { SmsService } from "./sms.service.js";
 import { randomInt } from "node:crypto";
 import * as bcrypt from "bcrypt";
-import { timingSafeEqual } from "node:crypto";
 
 const CODE_TTL_SECONDS = 600; // 10 minutes
 const MAX_SEND_ATTEMPTS = 5;
@@ -38,7 +35,7 @@ export class OtpService {
         )
       )
       .orderBy(desc(otpCodes.createdAt));
-
+      
     if (recentOtps.length >= MAX_SEND_ATTEMPTS) {
       throw new Error("Too many OTP requests");
     }
@@ -70,7 +67,7 @@ export class OtpService {
       ),
       orderBy: [desc(otpCodes.createdAt)],
     });
-
+    
     if (!otpRecord) {
       return false;
     }
@@ -90,16 +87,12 @@ export class OtpService {
     // Update attempts
     await db.update(otpCodes).set({ attempts: newAttempts }).where(eq(otpCodes.id, otpRecord.id));
 
-    // Timing-safe comparison
-    const inputBuffer = Buffer.from(inputCode);
-    const hashBuffer = Buffer.from(otpRecord.code);
-
     const isValid = await bcrypt.compare(inputCode, otpRecord.code);
 
     if (isValid) {
       await db.update(otpCodes).set({ verified: true }).where(eq(otpCodes.id, otpRecord.id));
     }
-
+    
     return isValid;
   }
 }

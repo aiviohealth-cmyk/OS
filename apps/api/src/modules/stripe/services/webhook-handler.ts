@@ -2,9 +2,6 @@ import type Stripe from "stripe";
 import { db, stripeWebhookEvents, tenants, eq } from "@aivio/db";
 import { subscriptionService } from "./subscription.js";
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-type AnyUpdate = Record<string, any>;
-
 type HandledEventType =
   | "customer.subscription.created"
   | "customer.subscription.updated"
@@ -27,16 +24,14 @@ export async function handleStripeEvent(event: Stripe.Event): Promise<void> {
   const [existing] = await db
     .select()
     .from(stripeWebhookEvents)
-    .where(eq(stripeWebhookEvents.id, event.id))
+    .where(eq(stripeWebhookEvents.stripeEventId, event.id))
     .limit(1);
 
-  if (existing?.processed) return;
+  if (existing?.processedAt) return;
 
-  // Insert or mark as in-flight
   await db
     .insert(stripeWebhookEvents)
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    .values({ id: event.id, type: event.type, processed: false } as any)
+    .values({ stripeEventId: event.id, type: event.type, payload: event as unknown as Record<string, unknown> })
     .onConflictDoNothing();
 
   try {
@@ -44,14 +39,14 @@ export async function handleStripeEvent(event: Stripe.Event): Promise<void> {
 
     await db
       .update(stripeWebhookEvents)
-      .set({ processed: true, processedAt: new Date() } as AnyUpdate)
-      .where(eq(stripeWebhookEvents.id, event.id));
+      .set({ processedAt: new Date() })
+      .where(eq(stripeWebhookEvents.stripeEventId, event.id));
   } catch (err) {
-    const error = err instanceof Error ? err.message : String(err);
+    const processingError = err instanceof Error ? err.message : String(err);
     await db
       .update(stripeWebhookEvents)
-      .set({ error } as AnyUpdate)
-      .where(eq(stripeWebhookEvents.id, event.id));
+      .set({ processingError })
+      .where(eq(stripeWebhookEvents.stripeEventId, event.id));
     throw err;
   }
 }
@@ -73,14 +68,14 @@ async function dispatchEvent(event: Stripe.Event): Promise<void> {
         await subscriptionService.cancelSubscription(tenantId);
       } else if (sub.status === "trialing") {
         const trialEnd = (sub as any).trial_end ? new Date((sub as any).trial_end * 1000) : null;
-        await db
-          .update(tenants)
-          .set({
-            subscriptionStatus: "trialing",
-            trialEndsAt: trialEnd,
-            updatedAt: new Date(),
-          } as AnyUpdate)
-          .where(eq(tenants.stripeSubscriptionId, sub.id));
+      await db
+        .update(tenants)
+        .set({
+          subscriptionStatus: "trialing",
+          trialEndsAt: trialEnd,
+          updatedAt: new Date(),
+        })
+        .where(eq(tenants.stripeSubscriptionId, sub.id))
       }
       break;
     }
@@ -108,15 +103,15 @@ async function dispatchEvent(event: Stripe.Event): Promise<void> {
       const periodEnd = (invoice as any).period_end
         ? new Date((invoice as any).period_end * 1000)
         : null;
-      await db
-        .update(tenants)
-        .set({
-          subscriptionStatus: "active",
-          gracePeriodEnd: null,
-          currentPeriodEnd: periodEnd,
-          updatedAt: new Date(),
-        } as AnyUpdate)
-        .where(eq(tenants.id, tenant.id));
+        await db
+          .update(tenants)
+          .set({
+            subscriptionStatus: "active",
+            gracePeriodEnd: null,
+            currentPeriodEnd: periodEnd,
+            updatedAt: new Date(),
+          })
+          .where(eq(tenants.id, tenant.id))
       break;
     }
 

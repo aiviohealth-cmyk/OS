@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { OtpService } from "../services/otp.service";
 import { db } from "@aivio/db";
-import { otpCodes } from "../../../db/src/schema/otp_codes";
+import { otpCodes } from "@aivio/db";
 import { eq } from "drizzle-orm";
 
 vi.mock("twilio", () => {

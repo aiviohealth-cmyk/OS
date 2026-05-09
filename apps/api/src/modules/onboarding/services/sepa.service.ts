@@ -4,7 +4,7 @@ import { db, onboardingSessions, sepaMandates, eq } from "@aivio/db";
 function getStripe(): Stripe {
   const key = process.env["STRIPE_SECRET_KEY"];
   if (!key) throw new Error("STRIPE_SECRET_KEY is required");
-  return new Stripe(key, { apiVersion: "2026-04-22.dahlia" });
+  return new Stripe(key, { apiVersion: "2025-02-24.acacia" });
 }
 
 export interface SetupIntentResult {
