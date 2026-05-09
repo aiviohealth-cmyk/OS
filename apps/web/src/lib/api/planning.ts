@@ -36,6 +36,38 @@ export interface TourMetricsData {
   wirtschaftlichkeitPercent: number;
 }
 
+export interface TourDiff {
+  tourId: string;
+  changes: Array<{
+    field: string;
+    oldValue: any;
+    newValue: any;
+    timestamp: string;
+  }>;
+  summary: string;
+}
+
+export interface VisitDiff {
+  visitId: string;
+  changes: Array<{
+    field: string;
+    oldValue: any;
+    newValue: any;
+    timestamp: string;
+  }>;
+  summary: string;
+}
+
+export interface SnapshotCompareResult {
+  tourDiffs: TourDiff[];
+  visitDiffs: VisitDiff[];
+  summary: {
+    totalToursChanged: number;
+    totalVisitsChanged: number;
+    timestamp: string;
+  };
+}
+
 export interface PlanningTour {
   id: string;
   nurseId: string;
@@ -80,4 +112,6 @@ export const planningAPI = {
     }),
 
   createTour: (payload: CreateTourPayload) => apiClient.post<PlanningTour>("/v1/tours", payload),
+
+  compareSnapshots: (baseId: string, compareId: string) => apiClient.get<SnapshotCompareResult>(`/v1/tours/snapshots/compare?baseId=${baseId}&compareId=${compareId}`),
 };

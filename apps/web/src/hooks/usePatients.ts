@@ -15,6 +15,56 @@ export interface Patient {
   updatedAt: Date;
 }
 
+export interface PatientDetail extends Patient {
+  medicalHistory: string;
+  medications: string[];
+  emergencyContact: {
+    name: string;
+    phone: string;
+    relationship: string;
+  };
+  carePlan: {
+    goals: string[];
+    services: string[];
+    frequency: string;
+  };
+}
+
+export function usePatient(id: string) {
+  const { data, error } = useSWR(`/api/patients/${id}`, fetcher);
+  return {
+    patient: data,
+    isLoading: !error && !data,
+    error,
+  };
+}
+
+export function useCreatePatient() {
+  const mutation = useSWRMutation('/api/patients', postFetcher);
+  return {
+    createPatient: mutation.trigger,
+    isMutating: mutation.isMutating,
+    error: mutation.error,
+  };
+}
+
+export function useKostentraeger() {
+  const { data, error } = useSWR('/api/kostentraeger', fetcher);
+  return {
+    kostentraeger: data,
+    isLoading: !error && !data,
+    error,
+  };
+}
+
+export const pflegeGradLabel: Record<string, string> = {
+  'Stufe 1': 'Pflegegrad 1',
+  'Stufe 2': 'Pflegegrad 2',
+  'Stufe 3': 'Pflegegrad 3',
+  'Stufe 4': 'Pflegegrad 4',
+  'Stufe 5': 'Pflegegrad 5',
+};
+
 const mockPatients: Patient[] = [
   {
     id: "1",

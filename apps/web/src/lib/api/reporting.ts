@@ -48,6 +48,61 @@ export interface AusfallItem {
   revenueLossCents: number;
 }
 
+export interface RevenueChartEntry {
+  period: string;
+  revenue: number;
+  billableHours: number;
+  target: number;
+}
+
+export interface MDKResponse {
+  patientId: string;
+  assessmentDate: string;
+  score: number;
+  categories: Array<{
+    name: string;
+    score: number;
+    maxScore: number;
+  }>;
+  recommendations: string[];
+  documents: Array<{
+    id: string;
+    name: string;
+    url: string;
+  }>;
+}
+
+export interface QPRQuarter {
+  year: number;
+  quarter: number;
+  totalScore: number;
+  maxScore: number;
+  categories: Array<{
+    name: string;
+    score: number;
+    maxScore: number;
+  }>;
+  trend: 'up' | 'down' | 'stable';
+}
+
+export interface RevenueKPIResponse {
+  currentPeriod: {
+    revenue: number;
+    target: number;
+    growthRate: number;
+    billableHours: number;
+    utilizationRate: number;
+  };
+  previousPeriod: {
+    revenue: number;
+    target: number;
+    growthRate: number;
+    billableHours: number;
+    utilizationRate: number;
+  };
+  trend: 'up' | 'down' | 'stable';
+}
+
 export interface RevenueForecast {
   period: string;
   summary: RevenueSummary;
@@ -220,3 +275,5 @@ export class ReportingClient {
 }
 
 export const reportingClient = new ReportingClient();
+
+export const reportingV2Client = reportingClient;
