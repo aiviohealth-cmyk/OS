@@ -16,7 +16,13 @@ function fieldClass(error?: string) {
 }
 
 type Errors = Partial<
-  Record<keyof Pick<SetupData, "strasse" | "hausNr" | "plz" | "ort" | "telefon" | "email">, string>
+  Record<
+    keyof Pick<
+      SetupData,
+      "strasse" | "hausNr" | "plz" | "ort" | "telefon" | "email"
+    >,
+    string
+  >
 >;
 
 export default function Step0Unternehmensdaten({ data, onNext }: Props) {
@@ -39,7 +45,8 @@ export default function Step0Unternehmensdaten({ data, onNext }: Props) {
     if (!ort.trim()) e.ort = "Pflichtfeld";
     if (!telefon.trim()) e.telefon = "Pflichtfeld";
     if (!email.trim()) e.email = "Pflichtfeld";
-    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) e.email = "Ungültiges E-Mail-Format";
+    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()))
+      e.email = "Ungültiges E-Mail-Format";
     return e;
   }
 
@@ -67,7 +74,9 @@ export default function Step0Unternehmensdaten({ data, onNext }: Props) {
   return (
     <div className="space-y-4">
       <div>
-        <h2 className="text-lg font-semibold text-slate-800 mb-1">Unternehmensdaten</h2>
+        <h2 className="text-lg font-semibold text-slate-800 mb-1">
+          Unternehmensdaten
+        </h2>
         <p className="text-sm text-slate-500">
           Hinterlegen Sie die Kontaktdaten Ihres Pflegedienstes.
         </p>
@@ -99,7 +108,11 @@ export default function Step0Unternehmensdaten({ data, onNext }: Props) {
             aria-describedby={errors.strasse ? `${uid}-strasse-err` : undefined}
           />
           {errors.strasse && (
-            <p id={`${uid}-strasse-err`} role="alert" className="mt-1 text-xs text-red-600">
+            <p
+              id={`${uid}-strasse-err`}
+              role="alert"
+              className="mt-1 text-xs text-red-600"
+            >
               {errors.strasse}
             </p>
           )}
@@ -127,7 +140,11 @@ export default function Step0Unternehmensdaten({ data, onNext }: Props) {
             aria-describedby={errors.hausNr ? `${uid}-hausnr-err` : undefined}
           />
           {errors.hausNr && (
-            <p id={`${uid}-hausnr-err`} role="alert" className="mt-1 text-xs text-red-600">
+            <p
+              id={`${uid}-hausnr-err`}
+              role="alert"
+              className="mt-1 text-xs text-red-600"
+            >
               {errors.hausNr}
             </p>
           )}
@@ -137,7 +154,10 @@ export default function Step0Unternehmensdaten({ data, onNext }: Props) {
       {/* PLZ / Ort row */}
       <div className="flex gap-3">
         <div className="w-32">
-          <label htmlFor={`${uid}-plz`} className="block text-sm font-medium text-slate-700 mb-1">
+          <label
+            htmlFor={`${uid}-plz`}
+            className="block text-sm font-medium text-slate-700 mb-1"
+          >
             PLZ{" "}
             <span className="text-red-500" aria-hidden="true">
               *
@@ -159,13 +179,20 @@ export default function Step0Unternehmensdaten({ data, onNext }: Props) {
             aria-describedby={errors.plz ? `${uid}-plz-err` : undefined}
           />
           {errors.plz && (
-            <p id={`${uid}-plz-err`} role="alert" className="mt-1 text-xs text-red-600">
+            <p
+              id={`${uid}-plz-err`}
+              role="alert"
+              className="mt-1 text-xs text-red-600"
+            >
               {errors.plz}
             </p>
           )}
         </div>
         <div className="flex-1">
-          <label htmlFor={`${uid}-ort`} className="block text-sm font-medium text-slate-700 mb-1">
+          <label
+            htmlFor={`${uid}-ort`}
+            className="block text-sm font-medium text-slate-700 mb-1"
+          >
             Ort{" "}
             <span className="text-red-500" aria-hidden="true">
               *
@@ -185,7 +212,11 @@ export default function Step0Unternehmensdaten({ data, onNext }: Props) {
             aria-describedby={errors.ort ? `${uid}-ort-err` : undefined}
           />
           {errors.ort && (
-            <p id={`${uid}-ort-err`} role="alert" className="mt-1 text-xs text-red-600">
+            <p
+              id={`${uid}-ort-err`}
+              role="alert"
+              className="mt-1 text-xs text-red-600"
+            >
               {errors.ort}
             </p>
           )}
@@ -194,7 +225,10 @@ export default function Step0Unternehmensdaten({ data, onNext }: Props) {
 
       {/* Telefon */}
       <div>
-        <label htmlFor={`${uid}-telefon`} className="block text-sm font-medium text-slate-700 mb-1">
+        <label
+          htmlFor={`${uid}-telefon`}
+          className="block text-sm font-medium text-slate-700 mb-1"
+        >
           Telefon{" "}
           <span className="text-red-500" aria-hidden="true">
             *
@@ -214,7 +248,11 @@ export default function Step0Unternehmensdaten({ data, onNext }: Props) {
           aria-describedby={errors.telefon ? `${uid}-telefon-err` : undefined}
         />
         {errors.telefon && (
-          <p id={`${uid}-telefon-err`} role="alert" className="mt-1 text-xs text-red-600">
+          <p
+            id={`${uid}-telefon-err`}
+            role="alert"
+            className="mt-1 text-xs text-red-600"
+          >
             {errors.telefon}
           </p>
         )}
@@ -222,7 +260,10 @@ export default function Step0Unternehmensdaten({ data, onNext }: Props) {
 
       {/* E-Mail */}
       <div>
-        <label htmlFor={`${uid}-email`} className="block text-sm font-medium text-slate-700 mb-1">
+        <label
+          htmlFor={`${uid}-email`}
+          className="block text-sm font-medium text-slate-700 mb-1"
+        >
           Geschäftliche E-Mail{" "}
           <span className="text-red-500" aria-hidden="true">
             *
@@ -242,7 +283,11 @@ export default function Step0Unternehmensdaten({ data, onNext }: Props) {
           aria-describedby={errors.email ? `${uid}-email-err` : undefined}
         />
         {errors.email && (
-          <p id={`${uid}-email-err`} role="alert" className="mt-1 text-xs text-red-600">
+          <p
+            id={`${uid}-email-err`}
+            role="alert"
+            className="mt-1 text-xs text-red-600"
+          >
             {errors.email}
           </p>
         )}
@@ -250,8 +295,12 @@ export default function Step0Unternehmensdaten({ data, onNext }: Props) {
 
       {/* Website (optional) */}
       <div>
-        <label htmlFor={`${uid}-website`} className="block text-sm font-medium text-slate-700 mb-1">
-          Website <span className="text-xs text-slate-400 font-normal">(optional)</span>
+        <label
+          htmlFor={`${uid}-website`}
+          className="block text-sm font-medium text-slate-700 mb-1"
+        >
+          Website{" "}
+          <span className="text-xs text-slate-400 font-normal">(optional)</span>
         </label>
         <input
           id={`${uid}-website`}

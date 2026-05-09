@@ -63,53 +63,59 @@ export class ScheduleGeneratorService {
     const dateFrom = firstDay.toISOString().split("T")[0]!;
     const dateTo = lastDay.toISOString().split("T")[0]!;
 
-    const [templates, activeStaff, monthAvail, existing, privateBlocks] = await Promise.all([
-      db
-        .select()
-        .from(shiftTemplates)
-        .where(and(eq(shiftTemplates.tenantId, this.tenantId), eq(shiftTemplates.isActive, true))),
-      db
-        .select()
-        .from(staff)
-        .where(
-          and(
-            eq(staff.tenantId, this.tenantId),
-            eq(staff.status, "active"),
-            isNull(staff.deletedAt)
-          )
-        ),
-      db
-        .select()
-        .from(availability)
-        .where(
-          and(
-            eq(availability.tenantId, this.tenantId),
-            gte(availability.availabilityDate, dateFrom),
-            lte(availability.availabilityDate, dateTo)
-          )
-        ),
-      db
-        .select()
-        .from(shifts)
-        .where(
-          and(
-            eq(shifts.tenantId, this.tenantId),
-            gte(shifts.shiftDate, dateFrom),
-            lte(shifts.shiftDate, dateTo),
-            isNull(shifts.deletedAt)
-          )
-        ),
-      db
-        .select()
-        .from(privateAppointments)
-        .where(
-          and(
-            eq(privateAppointments.tenantId, this.tenantId),
-            gte(privateAppointments.appointmentDate, dateFrom),
-            lte(privateAppointments.appointmentDate, dateTo)
-          )
-        ),
-    ]);
+    const [templates, activeStaff, monthAvail, existing, privateBlocks] =
+      await Promise.all([
+        db
+          .select()
+          .from(shiftTemplates)
+          .where(
+            and(
+              eq(shiftTemplates.tenantId, this.tenantId),
+              eq(shiftTemplates.isActive, true),
+            ),
+          ),
+        db
+          .select()
+          .from(staff)
+          .where(
+            and(
+              eq(staff.tenantId, this.tenantId),
+              eq(staff.status, "active"),
+              isNull(staff.deletedAt),
+            ),
+          ),
+        db
+          .select()
+          .from(availability)
+          .where(
+            and(
+              eq(availability.tenantId, this.tenantId),
+              gte(availability.availabilityDate, dateFrom),
+              lte(availability.availabilityDate, dateTo),
+            ),
+          ),
+        db
+          .select()
+          .from(shifts)
+          .where(
+            and(
+              eq(shifts.tenantId, this.tenantId),
+              gte(shifts.shiftDate, dateFrom),
+              lte(shifts.shiftDate, dateTo),
+              isNull(shifts.deletedAt),
+            ),
+          ),
+        db
+          .select()
+          .from(privateAppointments)
+          .where(
+            and(
+              eq(privateAppointments.tenantId, this.tenantId),
+              gte(privateAppointments.appointmentDate, dateFrom),
+              lte(privateAppointments.appointmentDate, dateTo),
+            ),
+          ),
+      ]);
 
     if (templates.length === 0 || activeStaff.length === 0) {
       return { generated: 0, skipped: 0, conflicts: [], shifts: [] };
@@ -128,7 +134,9 @@ export class ScheduleGeneratorService {
       }
     }
 
-    const existingKeys = new Set(existing.map((s) => `${s.staffId}|${s.shiftDate}|${s.shiftType}`));
+    const existingKeys = new Set(
+      existing.map((s) => `${s.staffId}|${s.shiftDate}|${s.shiftType}`),
+    );
 
     // Track planned hours per staff to honour SOLL-Stunden (weeklyHours * weeks_in_month)
     const staffSollHours = new Map<string, number>();
@@ -142,7 +150,10 @@ export class ScheduleGeneratorService {
     // Count existing shifts toward planned hours
     for (const s of existing) {
       const hours = shiftDurationHours(s.startTime, s.endTime);
-      staffPlannedHours.set(s.staffId, (staffPlannedHours.get(s.staffId) ?? 0) + hours);
+      staffPlannedHours.set(
+        s.staffId,
+        (staffPlannedHours.get(s.staffId) ?? 0) + hours,
+      );
     }
 
     const toCreate: {
@@ -158,15 +169,25 @@ export class ScheduleGeneratorService {
     let skipped = 0;
 
     let templateIdx = 0;
-    for (let d = new Date(firstDay); d <= lastDay; d.setUTCDate(d.getUTCDate() + 1)) {
+    for (
+      let d = new Date(firstDay);
+      d <= lastDay;
+      d.setUTCDate(d.getUTCDate() + 1)
+    ) {
       const dateStr = d.toISOString().split("T")[0]!;
       const template = templates[templateIdx % templates.length]!;
       templateIdx++;
-      const shiftHours = shiftDurationHours(template.startTime, template.endTime);
+      const shiftHours = shiftDurationHours(
+        template.startTime,
+        template.endTime,
+      );
 
       for (const member of activeStaff) {
         const key = `${member.id}|${dateStr}|${template.shiftType}`;
-        if (unavailableSet.has(`${member.id}|${dateStr}`) || existingKeys.has(key)) {
+        if (
+          unavailableSet.has(`${member.id}|${dateStr}`) ||
+          existingKeys.has(key)
+        ) {
           skipped++;
           continue;
         }
@@ -220,7 +241,7 @@ export class ScheduleGeneratorService {
         availabilityType: a.availabilityType,
         startTime: a.startTime,
         endTime: a.endTime,
-      }))
+      })),
     );
 
     if (dryRun) {
@@ -254,8 +275,8 @@ export class ScheduleGeneratorService {
           and(
             eq(staff.tenantId, this.tenantId),
             eq(staff.status, "active"),
-            isNull(staff.deletedAt)
-          )
+            isNull(staff.deletedAt),
+          ),
         ),
       db
         .select()
@@ -265,8 +286,8 @@ export class ScheduleGeneratorService {
             eq(shifts.tenantId, this.tenantId),
             gte(shifts.shiftDate, dateFrom),
             lte(shifts.shiftDate, dateTo),
-            isNull(shifts.deletedAt)
-          )
+            isNull(shifts.deletedAt),
+          ),
         ),
     ]);
 

@@ -7,7 +7,11 @@ import { apiClient } from "@/lib/api/client";
 interface CaregiverKPIs {
   role: "caregiver";
   touren: { total: number; completed: number; pending: number };
-  zeitkonto: { plannedMinutes: number; workedMinutes: number; deltaMinutes: number };
+  zeitkonto: {
+    plannedMinutes: number;
+    workedMinutes: number;
+    deltaMinutes: number;
+  };
   dokuLuecken: { count: number; label: string };
 }
 
@@ -33,10 +37,17 @@ export function PflegekraftDashboard() {
 
   const zeitkontoData = kpis
     ? [
-        { name: "Gearbeitet", value: kpis.zeitkonto.workedMinutes, color: "#3b82f6" },
+        {
+          name: "Gearbeitet",
+          value: kpis.zeitkonto.workedMinutes,
+          color: "#3b82f6",
+        },
         {
           name: "Übrig",
-          value: Math.max(0, kpis.zeitkonto.plannedMinutes - kpis.zeitkonto.workedMinutes),
+          value: Math.max(
+            0,
+            kpis.zeitkonto.plannedMinutes - kpis.zeitkonto.workedMinutes,
+          ),
           color: "#e2e8f0",
         },
       ]
@@ -45,7 +56,9 @@ export function PflegekraftDashboard() {
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-slate-950">
       <div className="sticky top-0 z-20 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-700 px-4 sm:px-6 py-4">
-        <h1 className="text-xl font-semibold text-slate-900 dark:text-slate-50">Mein Dashboard</h1>
+        <h1 className="text-xl font-semibold text-slate-900 dark:text-slate-50">
+          Mein Dashboard
+        </h1>
       </div>
 
       {loading ? (
@@ -99,7 +112,10 @@ export function PflegekraftDashboard() {
                       ))}
                     </Pie>
                     <Tooltip
-                      formatter={(v: number) => [`${Math.floor(v / 60)}h ${v % 60}min`, ""]}
+                      formatter={(v: number) => [
+                        `${Math.floor(v / 60)}h ${v % 60}min`,
+                        "",
+                      ]}
                     />
                   </PieChart>
                 </ResponsiveContainer>
@@ -121,7 +137,9 @@ export function PflegekraftDashboard() {
                   <span className="text-slate-500">Delta</span>
                   <span
                     className={`font-semibold ${
-                      (kpis?.zeitkonto.deltaMinutes ?? 0) >= 0 ? "text-green-600" : "text-red-500"
+                      (kpis?.zeitkonto.deltaMinutes ?? 0) >= 0
+                        ? "text-green-600"
+                        : "text-red-500"
                     }`}
                   >
                     {fmtMinutes(kpis?.zeitkonto.deltaMinutes ?? 0)}
@@ -135,7 +153,9 @@ export function PflegekraftDashboard() {
           {(kpis?.dokuLuecken.count ?? 0) > 0 && (
             <div className="bg-amber-50 dark:bg-amber-950 border border-amber-200 dark:border-amber-800 rounded-xl p-4">
               <div className="flex items-start gap-3">
-                <span className="text-amber-500 text-lg shrink-0" aria-hidden>⚠</span>
+                <span className="text-amber-500 text-lg shrink-0" aria-hidden>
+                  ⚠
+                </span>
                 <div>
                   <p className="font-semibold text-amber-800 dark:text-amber-200">
                     {kpis?.dokuLuecken.count} Dokumentationslücken
@@ -151,7 +171,9 @@ export function PflegekraftDashboard() {
           {(kpis?.dokuLuecken.count ?? 0) === 0 && (
             <div className="bg-green-50 dark:bg-green-950 border border-green-200 dark:border-green-800 rounded-xl p-4">
               <div className="flex items-center gap-3">
-                <span className="text-green-500 text-lg" aria-hidden>✓</span>
+                <span className="text-green-500 text-lg" aria-hidden>
+                  ✓
+                </span>
                 <p className="font-semibold text-green-800 dark:text-green-200">
                   Dokumentation vollständig
                 </p>

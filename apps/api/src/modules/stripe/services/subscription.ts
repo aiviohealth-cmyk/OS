@@ -6,7 +6,12 @@ const GRACE_PERIOD_DAYS = 7;
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type TenantUpdate = Record<string, any>;
 
-export type SubscriptionStatus = "trial" | "active" | "past_due" | "canceled" | "suspended";
+export type SubscriptionStatus =
+  | "trial"
+  | "active"
+  | "past_due"
+  | "canceled"
+  | "suspended";
 
 export interface Subscription {
   id: string;
@@ -36,7 +41,9 @@ export interface AvailablePlan {
   annualSavingsPercent?: number;
 }
 
-export function mapToFrontendStatus(dbStatus: string | null): SubscriptionStatus {
+export function mapToFrontendStatus(
+  dbStatus: string | null,
+): SubscriptionStatus {
   switch (dbStatus) {
     case "active":
       return "active";
@@ -57,7 +64,11 @@ export function mapToFrontendStatus(dbStatus: string | null): SubscriptionStatus
 export class SubscriptionService {
   async getSubscription(tenantId: string): Promise<Subscription> {
     const stripe = getStripeClient();
-    const [tenant] = await db.select().from(tenants).where(eq(tenants.id, tenantId)).limit(1);
+    const [tenant] = await db
+      .select()
+      .from(tenants)
+      .where(eq(tenants.id, tenantId))
+      .limit(1);
     if (!tenant) throw new Error(`Tenant ${tenantId} not found`);
 
     const status = mapToFrontendStatus(tenant.subscriptionStatus);
@@ -65,7 +76,10 @@ export class SubscriptionService {
 
     let trialDaysRemaining: number | null = null;
     if (tenant.subscriptionStatus === "trialing" && tenant.trialEndsAt) {
-      trialDaysRemaining = Math.max(0, Math.ceil((tenant.trialEndsAt.getTime() - now) / 86400000));
+      trialDaysRemaining = Math.max(
+        0,
+        Math.ceil((tenant.trialEndsAt.getTime() - now) / 86400000),
+      );
     }
 
     let plan: SubscriptionPlan | null = null;
@@ -73,15 +87,19 @@ export class SubscriptionService {
 
     if (tenant.stripeSubscriptionId) {
       try {
-        const stripeSub = await stripe.subscriptions.retrieve(tenant.stripeSubscriptionId, {
-          expand: ["items.data.price"],
-        });
+        const stripeSub = await stripe.subscriptions.retrieve(
+          tenant.stripeSubscriptionId,
+          {
+            expand: ["items.data.price"],
+          },
+        );
         cancelAtPeriodEnd = stripeSub.cancel_at_period_end;
 
         const item = stripeSub.items.data[0];
         if (item) {
           const price = item.price;
-          const interval = price.recurring?.interval === "year" ? "annual" : "monthly";
+          const interval =
+            price.recurring?.interval === "year" ? "annual" : "monthly";
           plan = {
             id: price.id,
             name: interval === "annual" ? "Jährlich" : "Monatlich",
@@ -113,7 +131,9 @@ export class SubscriptionService {
     const annualPriceId = process.env["STRIPE_ANNUAL_PRICE_ID"];
 
     if (!monthlyPriceId || !annualPriceId) {
-      throw new Error("STRIPE_MONTHLY_PRICE_ID and STRIPE_ANNUAL_PRICE_ID must be set");
+      throw new Error(
+        "STRIPE_MONTHLY_PRICE_ID and STRIPE_ANNUAL_PRICE_ID must be set",
+      );
     }
 
     const [monthlyPrice, annualPrice] = await Promise.all([
@@ -154,19 +174,29 @@ export class SubscriptionService {
   async getOrCreateCustomer(tenantId: string): Promise<string> {
     const stripe = getStripeClient();
 
-    const [tenant] = await db.select().from(tenants).where(eq(tenants.id, tenantId)).limit(1);
+    const [tenant] = await db
+      .select()
+      .from(tenants)
+      .where(eq(tenants.id, tenantId))
+      .limit(1);
     if (!tenant) throw new Error(`Tenant ${tenantId} not found`);
 
     if (tenant.stripeCustomerId) return tenant.stripeCustomerId;
 
     const customer = await stripe.customers.create({
       name: tenant.name,
-      metadata: { tenantId, aivio_env: process.env["NODE_ENV"] ?? "production" },
+      metadata: {
+        tenantId,
+        aivio_env: process.env["NODE_ENV"] ?? "production",
+      },
     });
 
     await db
       .update(tenants)
-      .set({ stripeCustomerId: customer.id, updatedAt: new Date() } as TenantUpdate)
+      .set({
+        stripeCustomerId: customer.id,
+        updatedAt: new Date(),
+      } as TenantUpdate)
       .where(eq(tenants.id, tenantId));
 
     return customer.id;
@@ -174,7 +204,7 @@ export class SubscriptionService {
 
   async createPaymentIntent(
     tenantId: string,
-    priceId: string
+    priceId: string,
   ): Promise<{ clientSecret: string; subscriptionId: string }> {
     const stripe = getStripeClient();
     const customerId = await this.getOrCreateCustomer(tenantId);
@@ -188,9 +218,11 @@ export class SubscriptionService {
       metadata: { tenantId },
     });
 
-    const invoice = subscription.latest_invoice as import("stripe").Stripe.Invoice;
+    const invoice =
+      subscription.latest_invoice as import("stripe").Stripe.Invoice;
     // @ts-ignore — payment_intent property renamed in newer Stripe SDK; runtime expand still works
-    const paymentIntent = invoice?.payment_intent as import("stripe").Stripe.PaymentIntent;
+    const paymentIntent =
+      invoice?.payment_intent as import("stripe").Stripe.PaymentIntent;
 
     if (!paymentIntent?.client_secret) {
       throw new Error("Failed to get client_secret from payment intent");
@@ -205,11 +237,18 @@ export class SubscriptionService {
       } as TenantUpdate)
       .where(eq(tenants.id, tenantId));
 
-    return { clientSecret: paymentIntent.client_secret, subscriptionId: subscription.id };
+    return {
+      clientSecret: paymentIntent.client_secret,
+      subscriptionId: subscription.id,
+    };
   }
 
   async getBillingInfo(tenantId: string) {
-    const [tenant] = await db.select().from(tenants).where(eq(tenants.id, tenantId)).limit(1);
+    const [tenant] = await db
+      .select()
+      .from(tenants)
+      .where(eq(tenants.id, tenantId))
+      .limit(1);
     if (!tenant) throw new Error(`Tenant ${tenantId} not found`);
 
     return {
@@ -230,8 +269,14 @@ export class SubscriptionService {
     const status = tenant.subscriptionStatus;
 
     if (status === "active") return true;
-    if (status === "trialing" && tenant.trialEndsAt && tenant.trialEndsAt > now) return true;
-    if (status === "past_due" && tenant.gracePeriodEnd && tenant.gracePeriodEnd > now) return true;
+    if (status === "trialing" && tenant.trialEndsAt && tenant.trialEndsAt > now)
+      return true;
+    if (
+      status === "past_due" &&
+      tenant.gracePeriodEnd &&
+      tenant.gracePeriodEnd > now
+    )
+      return true;
 
     return false;
   }
@@ -253,7 +298,7 @@ export class SubscriptionService {
   async activateSubscription(
     tenantId: string,
     subscriptionId: string,
-    currentPeriodEnd: Date
+    currentPeriodEnd: Date,
   ): Promise<void> {
     await db
       .update(tenants)
@@ -278,7 +323,10 @@ export class SubscriptionService {
       .where(eq(tenants.id, tenantId));
   }
 
-  async createPortalSession(tenantId: string, returnUrl: string): Promise<{ url: string }> {
+  async createPortalSession(
+    tenantId: string,
+    returnUrl: string,
+  ): Promise<{ url: string }> {
     const stripe = getStripeClient();
     const customerId = await this.getOrCreateCustomer(tenantId);
 

@@ -1,4 +1,12 @@
-import { pgTable, text, timestamp, boolean, varchar, pgEnum, jsonb } from "drizzle-orm/pg-core";
+import {
+  pgTable,
+  text,
+  timestamp,
+  boolean,
+  varchar,
+  pgEnum,
+  jsonb,
+} from "drizzle-orm/pg-core";
 import { tenants } from "./tenants.js";
 
 export const kostentraegerTypeEnum = pgEnum("kostentraeger_type", [
@@ -29,8 +37,12 @@ export const kostentraeger = pgTable("kostentraeger", {
     contactPerson?: string;
   }>(),
   active: boolean("active").notNull().default(true),
-  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
-  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  createdAt: timestamp("created_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
 });
 
 export type Kostentraeger = typeof kostentraeger.$inferSelect;

@@ -21,7 +21,9 @@ const mockDb = makeMockDb();
 
 vi.mock("@aivio/db", () => ({
   db: mockDb,
-  createReleasableTenantDb: vi.fn().mockReturnValue({ db: mockDb, release: vi.fn() }),
+  createReleasableTenantDb: vi
+    .fn()
+    .mockReturnValue({ db: mockDb, release: vi.fn() }),
   onboardingSessions: {},
   sepaMandates: {},
   stripeWebhookEvents: {},
@@ -104,7 +106,8 @@ describe("createSepaSetupIntent", () => {
   it("creates SetupIntent and returns clientSecret + setupIntentId", async () => {
     mockDb.limit.mockResolvedValueOnce([mockSession]);
 
-    const { createSepaSetupIntent } = await import("../services/sepa.service.js");
+    const { createSepaSetupIntent } =
+      await import("../services/sepa.service.js");
     const result = await createSepaSetupIntent("session-1");
 
     expect(result.clientSecret).toBe("seti_test123_secret");
@@ -114,8 +117,11 @@ describe("createSepaSetupIntent", () => {
   it("throws if session not found", async () => {
     mockDb.limit.mockResolvedValueOnce([]);
 
-    const { createSepaSetupIntent } = await import("../services/sepa.service.js");
-    await expect(createSepaSetupIntent("missing")).rejects.toThrow("Session not found");
+    const { createSepaSetupIntent } =
+      await import("../services/sepa.service.js");
+    await expect(createSepaSetupIntent("missing")).rejects.toThrow(
+      "Session not found",
+    );
   });
 
   it("throws if session expired", async () => {
@@ -123,28 +129,42 @@ describe("createSepaSetupIntent", () => {
       { ...mockSession, expiresAt: new Date(Date.now() - 1000) },
     ]);
 
-    const { createSepaSetupIntent } = await import("../services/sepa.service.js");
-    await expect(createSepaSetupIntent("session-1")).rejects.toThrow("Session expired");
+    const { createSepaSetupIntent } =
+      await import("../services/sepa.service.js");
+    await expect(createSepaSetupIntent("session-1")).rejects.toThrow(
+      "Session expired",
+    );
   });
 
   it("throws if session already in sepa_pending", async () => {
-    mockDb.limit.mockResolvedValueOnce([{ ...mockSession, status: "sepa_pending" }]);
+    mockDb.limit.mockResolvedValueOnce([
+      { ...mockSession, status: "sepa_pending" },
+    ]);
 
-    const { createSepaSetupIntent } = await import("../services/sepa.service.js");
-    await expect(createSepaSetupIntent("session-1")).rejects.toThrow("already initiated");
+    const { createSepaSetupIntent } =
+      await import("../services/sepa.service.js");
+    await expect(createSepaSetupIntent("session-1")).rejects.toThrow(
+      "already initiated",
+    );
   });
 
   it("throws if already provisioned", async () => {
-    mockDb.limit.mockResolvedValueOnce([{ ...mockSession, status: "production_provisioned" }]);
+    mockDb.limit.mockResolvedValueOnce([
+      { ...mockSession, status: "production_provisioned" },
+    ]);
 
-    const { createSepaSetupIntent } = await import("../services/sepa.service.js");
-    await expect(createSepaSetupIntent("session-1")).rejects.toThrow("Already provisioned");
+    const { createSepaSetupIntent } =
+      await import("../services/sepa.service.js");
+    await expect(createSepaSetupIntent("session-1")).rejects.toThrow(
+      "Already provisioned",
+    );
   });
 
   it("accepts pending status (user skips demo)", async () => {
     mockDb.limit.mockResolvedValueOnce([{ ...mockSession, status: "pending" }]);
 
-    const { createSepaSetupIntent } = await import("../services/sepa.service.js");
+    const { createSepaSetupIntent } =
+      await import("../services/sepa.service.js");
     const result = await createSepaSetupIntent("session-1");
     expect(result.clientSecret).toBeDefined();
   });
@@ -183,7 +203,9 @@ describe("confirmSepaMandate", () => {
     });
 
     const { confirmSepaMandate } = await import("../services/sepa.service.js");
-    await expect(confirmSepaMandate("seti_failed")).rejects.toThrow("SetupIntent not succeeded");
+    await expect(confirmSepaMandate("seti_failed")).rejects.toThrow(
+      "SetupIntent not succeeded",
+    );
   });
 });
 
@@ -271,10 +293,11 @@ describe("provisionProductionTenant", () => {
   it("throws if session not found", async () => {
     mockDb.limit.mockResolvedValueOnce([]);
 
-    const { provisionProductionTenant } = await import(
-      "../services/production-provision.service.js"
+    const { provisionProductionTenant } =
+      await import("../services/production-provision.service.js");
+    await expect(provisionProductionTenant("missing")).rejects.toThrow(
+      "Session not found",
     );
-    await expect(provisionProductionTenant("missing")).rejects.toThrow("Session not found");
   });
 
   it("throws if already provisioned", async () => {
@@ -288,10 +311,11 @@ describe("provisionProductionTenant", () => {
       },
     ]);
 
-    const { provisionProductionTenant } = await import(
-      "../services/production-provision.service.js"
+    const { provisionProductionTenant } =
+      await import("../services/production-provision.service.js");
+    await expect(provisionProductionTenant("s-1")).rejects.toThrow(
+      "Already provisioned",
     );
-    await expect(provisionProductionTenant("s-1")).rejects.toThrow("Already provisioned");
   });
 
   it("provisions a production tenant and returns credentials", async () => {
@@ -307,9 +331,8 @@ describe("provisionProductionTenant", () => {
       ])
       .mockResolvedValueOnce([]); // sepa_mandates lookup
 
-    const { provisionProductionTenant } = await import(
-      "../services/production-provision.service.js"
-    );
+    const { provisionProductionTenant } =
+      await import("../services/production-provision.service.js");
     const result = await provisionProductionTenant("s-1");
 
     expect(result.adminEmail).toBe("admin@pflege.de");
@@ -331,7 +354,7 @@ describe("sendProductionReadyEmail", () => {
         name: "Test GmbH",
         loginUrl: "http://localhost:3000/login",
         adminPassword: "TestPass123!",
-      })
+      }),
     ).resolves.toBeUndefined();
   });
 });

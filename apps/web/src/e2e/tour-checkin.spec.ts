@@ -29,7 +29,9 @@ test.describe("Tour Check-in Flow", () => {
     await expect(completion).toBeVisible();
   });
 
-  test("should allow check-in with <3 second response time", async ({ page }) => {
+  test("should allow check-in with <3 second response time", async ({
+    page,
+  }) => {
     // Find first pending visit card
     const pendingCard = page.locator("text=Ausstehend").first().locator("..");
 
@@ -82,7 +84,9 @@ test.describe("Tour Check-in Flow", () => {
     await expect(activeCard).toBeVisible();
 
     // Check if navigation FAB is visible
-    const navFAB = page.locator("button").filter({ hasText: /Navigation|Maps/ });
+    const navFAB = page
+      .locator("button")
+      .filter({ hasText: /Navigation|Maps/ });
     // FAB may not be visible if no visit is active yet, so we check for it conditionally
     if ((await navFAB.count()) > 0) {
       await expect(navFAB).toBeVisible();
@@ -127,7 +131,10 @@ test.describe("Tour Check-in Flow", () => {
     expect(loadTime).toBeLessThan(5000); // Allow some headroom
   });
 
-  test("should display offline indicator when disconnected", async ({ page, context }) => {
+  test("should display offline indicator when disconnected", async ({
+    page,
+    context,
+  }) => {
     // Go offline
     await context.setOffline(true);
 

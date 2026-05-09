@@ -53,7 +53,7 @@ export class DocEntriesService {
       status?: string;
       dateFrom?: string;
       dateTo?: string;
-    }
+    },
   ) {
     const db = await createTenantDb(this.tenantId);
 
@@ -122,8 +122,8 @@ export class DocEntriesService {
         and(
           eq(docEntries.id, id),
           eq(docEntries.tenantId, this.tenantId),
-          eq(docEntries.status, "DRAFT")
-        )
+          eq(docEntries.status, "DRAFT"),
+        ),
       )
       .returning();
 
@@ -178,7 +178,10 @@ export class DocEntriesService {
     const db = await createTenantDb(this.tenantId);
 
     return db.query.docEntries.findMany({
-      where: and(eq(docEntries.tenantId, this.tenantId), sql`${docEntries.updatedAt} > ${after}`),
+      where: and(
+        eq(docEntries.tenantId, this.tenantId),
+        sql`${docEntries.updatedAt} > ${after}`,
+      ),
       orderBy: desc(docEntries.updatedAt),
     });
   }

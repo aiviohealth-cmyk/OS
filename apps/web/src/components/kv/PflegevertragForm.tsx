@@ -149,7 +149,13 @@ export const PflegevertragForm: React.FC<PflegevertragFormProps> = ({
           </CardContent>
         </Card>
 
-        <Button type="submit" variant="primary" size="lg" className="w-full" disabled={submitting}>
+        <Button
+          type="submit"
+          variant="primary"
+          size="lg"
+          className="w-full"
+          disabled={submitting}
+        >
           {submitting ? "Wird erstellt…" : "Pflegevertrag erstellen"}
         </Button>
       </form>

@@ -1,4 +1,11 @@
-import { pgTable, text, integer, date, timestamp, unique } from "drizzle-orm/pg-core";
+import {
+  pgTable,
+  text,
+  integer,
+  date,
+  timestamp,
+  unique,
+} from "drizzle-orm/pg-core";
 import { tenants } from "./tenants.js";
 import { bankAccounts } from "./bank_accounts.js";
 
@@ -20,11 +27,16 @@ export const bankTransactions = pgTable(
     purpose: text("purpose"),
     counterpartyName: text("counterparty_name"),
     counterpartyIban: text("counterparty_iban"),
-    importedAt: timestamp("imported_at", { withTimezone: true }).notNull().defaultNow(),
+    importedAt: timestamp("imported_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
   },
   (table) => ({
-    uniqueExternalPerAccount: unique().on(table.bankAccountId, table.externalTransactionId),
-  })
+    uniqueExternalPerAccount: unique().on(
+      table.bankAccountId,
+      table.externalTransactionId,
+    ),
+  }),
 );
 
 export type BankTransaction = typeof bankTransactions.$inferSelect;

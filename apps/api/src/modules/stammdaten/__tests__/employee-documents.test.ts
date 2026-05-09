@@ -1,5 +1,13 @@
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
-import { db, asTenantId, tenants, staff, users, employeeDocuments, eq } from "@aivio/db";
+import {
+  db,
+  asTenantId,
+  tenants,
+  staff,
+  users,
+  employeeDocuments,
+  eq,
+} from "@aivio/db";
 import type { TenantId } from "@aivio/db";
 import { EmployeeDocumentsService } from "../services/employee-documents.js";
 
@@ -13,7 +21,11 @@ describe("EmployeeDocumentsService", () => {
   beforeAll(async () => {
     const [tenant] = await db
       .insert(tenants)
-      .values({ name: "Test Pflege EmpDoc", slug: "test-empdoc-ci", bundesland: "NRW" })
+      .values({
+        name: "Test Pflege EmpDoc",
+        slug: "test-empdoc-ci",
+        bundesland: "NRW",
+      })
       .returning();
     TENANT_ID = asTenantId(tenant!.id);
 
@@ -87,7 +99,9 @@ describe("EmployeeDocumentsService", () => {
   describe("listCurrent", () => {
     it("should return only non-superseded documents", async () => {
       const docs = await service.listCurrent(STAFF_ID);
-      const arbeitsvertragDocs = docs.filter((d) => d.documentType === "arbeitsvertrag");
+      const arbeitsvertragDocs = docs.filter(
+        (d) => d.documentType === "arbeitsvertrag",
+      );
       expect(arbeitsvertragDocs).toHaveLength(1);
       expect(arbeitsvertragDocs[0]!.versionNumber).toBe(2);
     });
@@ -96,7 +110,9 @@ describe("EmployeeDocumentsService", () => {
   describe("listVersions", () => {
     it("should return all versions for the document type", async () => {
       const current = await service.listCurrent(STAFF_ID);
-      const docId = current.find((d) => d.documentType === "arbeitsvertrag")!.id;
+      const docId = current.find(
+        (d) => d.documentType === "arbeitsvertrag",
+      )!.id;
       const versions = await service.listVersions(docId, STAFF_ID);
       expect(versions).toHaveLength(2);
       expect(versions![0]!.versionNumber).toBe(2);

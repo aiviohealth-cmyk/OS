@@ -35,7 +35,9 @@ describe("AnnexPdfService — buildAnnexAContent", () => {
     const svc = makeService();
     const content = svc.buildAnnexAContent(MOCK_BRANDING, MOCK_PATIENT);
     const texts = extractTexts(content);
-    expect(texts.some((t) => t.includes("Maria") && t.includes("Muster"))).toBe(true);
+    expect(texts.some((t) => t.includes("Maria") && t.includes("Muster"))).toBe(
+      true,
+    );
     expect(texts.some((t) => t.includes("1945-03-15"))).toBe(true);
   });
 
@@ -43,7 +45,9 @@ describe("AnnexPdfService — buildAnnexAContent", () => {
     const svc = makeService();
     const content = svc.buildAnnexAContent(MOCK_BRANDING, MOCK_PATIENT);
     const texts = extractTexts(content);
-    expect(texts.some((t) => t.includes("Muster Pflegedienst GmbH"))).toBe(true);
+    expect(texts.some((t) => t.includes("Muster Pflegedienst GmbH"))).toBe(
+      true,
+    );
   });
 
   it("includes Datenschutzbeauftragter info", () => {
@@ -160,7 +164,7 @@ describe("AnnexPdfService — buildAllAnnexesContent", () => {
     const svc = makeService();
     const content = svc.buildAllAnnexesContent(MOCK_BRANDING, MOCK_PATIENT);
     const pageBreaks = content.filter(
-      (c: any) => typeof c === "object" && c.pageBreak === "before"
+      (c: any) => typeof c === "object" && c.pageBreak === "before",
     );
     expect(pageBreaks).toHaveLength(3);
   });
@@ -171,7 +175,8 @@ describe("AnnexPdfService — getTenantBranding fallback", () => {
     const svc = makeService();
     vi.spyOn(svc, "getTenantBranding").mockResolvedValue({
       pflegedienst_name: "AIvio Pflegedienst GmbH",
-      pflegedienst_adresse: "[Adresse — bitte in Tenant-Konfiguration hinterlegen]",
+      pflegedienst_adresse:
+        "[Adresse — bitte in Tenant-Konfiguration hinterlegen]",
       datenschutzbeauftragter: "[TODO: Datenschutzbeauftragter konfigurieren]",
       datenschutzbeauftragter_email: "datenschutz@aivio.de",
     });
@@ -185,7 +190,9 @@ describe("AnnexPdfService — getTenantBranding fallback", () => {
     vi.spyOn(svc, "getTenantBranding").mockResolvedValue(MOCK_BRANDING);
     const branding = await svc.getTenantBranding();
     expect(branding.pflegedienst_name).toBe("Muster Pflegedienst GmbH");
-    expect(branding.pflegedienst_adresse).toBe("Musterstraße 1, 40210 Düsseldorf");
+    expect(branding.pflegedienst_adresse).toBe(
+      "Musterstraße 1, 40210 Düsseldorf",
+    );
     expect(branding.datenschutzbeauftragter).toBe("Max Mustermann");
   });
 });
@@ -229,7 +236,8 @@ function extractTexts(content: any[]): string[] {
     if (Array.isArray(node.ol)) for (const child of node.ol) walk(child);
     if (Array.isArray(node)) for (const child of node) walk(child);
     if (node.table?.body)
-      for (const row of node.table.body) for (const cell of row as any[]) walk(cell);
+      for (const row of node.table.body)
+        for (const cell of row as any[]) walk(cell);
   }
   for (const child of content) walk(child);
   return results;

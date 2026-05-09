@@ -1,4 +1,8 @@
-import { addSubscriber, removeSubscriber, sendHeartbeat } from "../services/sse-broker.js";
+import {
+  addSubscriber,
+  removeSubscriber,
+  sendHeartbeat,
+} from "../services/sse-broker.js";
 
 const HEARTBEAT_INTERVAL_MS = 30_000;
 
@@ -9,7 +13,8 @@ export async function sseRoutes(fastify: any) {
     {
       onRequest: [fastify.authenticate],
       schema: {
-        description: "SSE stream for real-time tour/visit events within a tenant",
+        description:
+          "SSE stream for real-time tour/visit events within a tenant",
         tags: ["Tours"],
       },
     },
@@ -43,6 +48,6 @@ export async function sseRoutes(fastify: any) {
       await new Promise<void>((resolve) => {
         request.raw.on("close", resolve);
       });
-    }
+    },
   );
 }

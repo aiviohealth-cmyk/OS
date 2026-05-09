@@ -38,7 +38,12 @@ interface Props {
   onBack: () => void;
 }
 
-export default function Step4Tarifvertraege({ data, onNext, onSkip, onBack }: Props) {
+export default function Step4Tarifvertraege({
+  data,
+  onNext,
+  onSkip,
+  onBack,
+}: Props) {
   const uid = useId();
   const [selected, setSelected] = useState(data.tarifvertrag ?? "");
 
@@ -49,9 +54,12 @@ export default function Step4Tarifvertraege({ data, onNext, onSkip, onBack }: Pr
   return (
     <div className="space-y-4">
       <div>
-        <h2 className="text-lg font-semibold text-slate-800 mb-1">Tarifverträge</h2>
+        <h2 className="text-lg font-semibold text-slate-800 mb-1">
+          Tarifverträge
+        </h2>
         <p className="text-sm text-slate-500">
-          Welcher Tarifvertrag gilt für Ihren Pflegedienst? Dieser Schritt ist optional.
+          Welcher Tarifvertrag gilt für Ihren Pflegedienst? Dieser Schritt ist
+          optional.
         </p>
       </div>
 
@@ -85,11 +93,17 @@ export default function Step4Tarifvertraege({ data, onNext, onSkip, onBack }: Pr
                   }`}
                   aria-hidden="true"
                 >
-                  {isSelected && <div className="w-2.5 h-2.5 rounded-full bg-blue-600" />}
+                  {isSelected && (
+                    <div className="w-2.5 h-2.5 rounded-full bg-blue-600" />
+                  )}
                 </div>
                 <div>
-                  <p className="text-sm font-semibold text-slate-900">{opt.label}</p>
-                  <p className="text-xs text-slate-500 mt-0.5">{opt.description}</p>
+                  <p className="text-sm font-semibold text-slate-900">
+                    {opt.label}
+                  </p>
+                  <p className="text-xs text-slate-500 mt-0.5">
+                    {opt.description}
+                  </p>
                 </div>
               </label>
             );

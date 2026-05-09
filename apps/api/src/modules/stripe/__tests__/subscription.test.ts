@@ -1,5 +1,8 @@
 import { describe, it, expect } from "vitest";
-import { SubscriptionService, mapToFrontendStatus } from "../services/subscription.js";
+import {
+  SubscriptionService,
+  mapToFrontendStatus,
+} from "../services/subscription.js";
 
 describe("SubscriptionService.isAccessAllowed", () => {
   const svc = new SubscriptionService();
@@ -8,7 +11,11 @@ describe("SubscriptionService.isAccessAllowed", () => {
 
   it("allows active subscriptions", () => {
     expect(
-      svc.isAccessAllowed({ subscriptionStatus: "active", trialEndsAt: null, gracePeriodEnd: null })
+      svc.isAccessAllowed({
+        subscriptionStatus: "active",
+        trialEndsAt: null,
+        gracePeriodEnd: null,
+      }),
     ).toBe(true);
   });
 
@@ -18,7 +25,7 @@ describe("SubscriptionService.isAccessAllowed", () => {
         subscriptionStatus: "trialing",
         trialEndsAt: futureDate,
         gracePeriodEnd: null,
-      })
+      }),
     ).toBe(true);
   });
 
@@ -28,7 +35,7 @@ describe("SubscriptionService.isAccessAllowed", () => {
         subscriptionStatus: "trialing",
         trialEndsAt: pastDate,
         gracePeriodEnd: null,
-      })
+      }),
     ).toBe(false);
   });
 
@@ -38,7 +45,7 @@ describe("SubscriptionService.isAccessAllowed", () => {
         subscriptionStatus: "past_due",
         trialEndsAt: null,
         gracePeriodEnd: futureDate,
-      })
+      }),
     ).toBe(true);
   });
 
@@ -48,7 +55,7 @@ describe("SubscriptionService.isAccessAllowed", () => {
         subscriptionStatus: "past_due",
         trialEndsAt: null,
         gracePeriodEnd: pastDate,
-      })
+      }),
     ).toBe(false);
   });
 
@@ -58,19 +65,27 @@ describe("SubscriptionService.isAccessAllowed", () => {
         subscriptionStatus: "canceled",
         trialEndsAt: null,
         gracePeriodEnd: null,
-      })
+      }),
     ).toBe(false);
   });
 
   it("blocks null subscription status", () => {
     expect(
-      svc.isAccessAllowed({ subscriptionStatus: null, trialEndsAt: null, gracePeriodEnd: null })
+      svc.isAccessAllowed({
+        subscriptionStatus: null,
+        trialEndsAt: null,
+        gracePeriodEnd: null,
+      }),
     ).toBe(false);
   });
 
   it("blocks unpaid status", () => {
     expect(
-      svc.isAccessAllowed({ subscriptionStatus: "unpaid", trialEndsAt: null, gracePeriodEnd: null })
+      svc.isAccessAllowed({
+        subscriptionStatus: "unpaid",
+        trialEndsAt: null,
+        gracePeriodEnd: null,
+      }),
     ).toBe(false);
   });
 });

@@ -18,7 +18,7 @@ export class EvoService {
 
   async list(
     db: TenantDb,
-    filter: EvoListFilter = {}
+    filter: EvoListFilter = {},
   ): Promise<{
     data: EvoVerordnung[];
     total: number;
@@ -27,21 +27,35 @@ export class EvoService {
     const limit = Math.min(100, filter.limit ?? 50);
     const offset = (page - 1) * limit;
 
-    const conditions: ReturnType<typeof eq>[] = [eq(evoVerordnungen.tenantId, this.tenantId)];
+    const conditions: ReturnType<typeof eq>[] = [
+      eq(evoVerordnungen.tenantId, this.tenantId),
+    ];
 
     if (filter.patientId) {
       conditions.push(eq(evoVerordnungen.patientId, filter.patientId) as any);
     }
     if (filter.verordnungstyp) {
-      conditions.push(eq(evoVerordnungen.verordnungstyp, filter.verordnungstyp) as any);
+      conditions.push(
+        eq(evoVerordnungen.verordnungstyp, filter.verordnungstyp) as any,
+      );
     }
     if (filter.status) {
-      const statuses = Array.isArray(filter.status) ? filter.status : [filter.status];
+      const statuses = Array.isArray(filter.status)
+        ? filter.status
+        : [filter.status];
       if (statuses.length === 1) {
-        conditions.push(eq(evoVerordnungen.status, statuses[0] as EvoVerordnung["status"]) as any);
+        conditions.push(
+          eq(
+            evoVerordnungen.status,
+            statuses[0] as EvoVerordnung["status"],
+          ) as any,
+        );
       } else {
         conditions.push(
-          inArray(evoVerordnungen.status, statuses as EvoVerordnung["status"][]) as any
+          inArray(
+            evoVerordnungen.status,
+            statuses as EvoVerordnung["status"][],
+          ) as any,
         );
       }
     }
@@ -56,7 +70,10 @@ export class EvoService {
         .orderBy(desc(evoVerordnungen.createdAt))
         .limit(limit)
         .offset(offset),
-      db.select({ count: sql<number>`COUNT(*)` }).from(evoVerordnungen).where(where),
+      db
+        .select({ count: sql<number>`COUNT(*)` })
+        .from(evoVerordnungen)
+        .where(where),
     ]);
 
     return {
@@ -69,7 +86,12 @@ export class EvoService {
     const rows = await db
       .select()
       .from(evoVerordnungen)
-      .where(and(eq(evoVerordnungen.id, id), eq(evoVerordnungen.tenantId, this.tenantId)))
+      .where(
+        and(
+          eq(evoVerordnungen.id, id),
+          eq(evoVerordnungen.tenantId, this.tenantId),
+        ),
+      )
       .limit(1);
     return rows[0] ?? null;
   }
@@ -79,7 +101,7 @@ export class EvoService {
     id: string,
     status: EvoVerordnung["status"],
     userId: string,
-    notizen?: string
+    notizen?: string,
   ): Promise<EvoVerordnung | null> {
     const now = new Date();
     const updateData: Record<string, unknown> = {
@@ -101,7 +123,12 @@ export class EvoService {
     const rows = await db
       .update(evoVerordnungen)
       .set(updateData as any)
-      .where(and(eq(evoVerordnungen.id, id), eq(evoVerordnungen.tenantId, this.tenantId)))
+      .where(
+        and(
+          eq(evoVerordnungen.id, id),
+          eq(evoVerordnungen.tenantId, this.tenantId),
+        ),
+      )
       .returning();
 
     return rows[0] ?? null;
@@ -115,19 +142,25 @@ export class EvoService {
         and(
           eq(evoVerordnungen.tenantId, this.tenantId),
           eq(evoVerordnungen.status, "eingegangen"),
-          sql`${evoVerordnungen.gueltigBis} IS NOT NULL AND ${evoVerordnungen.gueltigBis} < now()`
-        )
+          sql`${evoVerordnungen.gueltigBis} IS NOT NULL AND ${evoVerordnungen.gueltigBis} < now()`,
+        ),
       )
       .returning({ id: evoVerordnungen.id });
     return result.length;
   }
 
-  async listByPatient(db: TenantDb, patientId: string): Promise<EvoVerordnung[]> {
+  async listByPatient(
+    db: TenantDb,
+    patientId: string,
+  ): Promise<EvoVerordnung[]> {
     return db
       .select()
       .from(evoVerordnungen)
       .where(
-        and(eq(evoVerordnungen.tenantId, this.tenantId), eq(evoVerordnungen.patientId, patientId))
+        and(
+          eq(evoVerordnungen.tenantId, this.tenantId),
+          eq(evoVerordnungen.patientId, patientId),
+        ),
       )
       .orderBy(desc(evoVerordnungen.createdAt));
   }

@@ -20,7 +20,7 @@ interface LeistungItemRowProps {
   editable?: boolean;
   onUpdate: (
     id: string,
-    updates: Partial<LeistungItem & { intervall: Partial<LeistungIntervall> }>
+    updates: Partial<LeistungItem & { intervall: Partial<LeistungIntervall> }>,
   ) => void;
   onDelete: (id: string) => void;
 }
@@ -40,7 +40,9 @@ export const LeistungItemRow: React.FC<LeistungItemRowProps> = ({
     onUpdate(item.id, { intervall: { ...intervall, ...patch } });
   };
 
-  const selectedDayLabels = intervall.wochentage.map((d) => WOCHENTAG_LABELS[d]).join(", ");
+  const selectedDayLabels = intervall.wochentage
+    .map((d) => WOCHENTAG_LABELS[d])
+    .join(", ");
 
   return (
     <div className="border border-slate-200 dark:border-slate-700 rounded-lg overflow-hidden">
@@ -50,7 +52,8 @@ export const LeistungItemRow: React.FC<LeistungItemRowProps> = ({
           <p className="text-body font-medium text-slate-900 dark:text-slate-50 truncate">
             {lk ? (
               <>
-                <span className="font-semibold">{lk.lkNumber}</span> – {lk.bezeichnung}
+                <span className="font-semibold">{lk.lkNumber}</span> –{" "}
+                {lk.bezeichnung}
               </>
             ) : (
               <span className="text-slate-400">Leistungskomplex wählen</span>
@@ -102,7 +105,9 @@ export const LeistungItemRow: React.FC<LeistungItemRowProps> = ({
             </p>
             <LkSelector
               value={item.lkId}
-              onChange={(lkId, selected) => onUpdate(item.id, { lkId, lk: selected })}
+              onChange={(lkId, selected) =>
+                onUpdate(item.id, { lkId, lk: selected })
+              }
               items={lkItems}
             />
           </div>

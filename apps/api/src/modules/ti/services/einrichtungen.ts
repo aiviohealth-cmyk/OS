@@ -1,6 +1,11 @@
 import { createTenantDb, type TenantId } from "@aivio/db";
 import { eq, and } from "@aivio/db";
-import { tiEinrichtungen, tiSmcbAntraege, type TiEinrichtung, type TiSmcbAntrag } from "@aivio/db";
+import {
+  tiEinrichtungen,
+  tiSmcbAntraege,
+  type TiEinrichtung,
+  type TiSmcbAntrag,
+} from "@aivio/db";
 
 export class TiEinrichtungenService {
   constructor(private readonly tenantId: TenantId) {}
@@ -63,7 +68,7 @@ export class TiEinrichtungenService {
       | "ansprechpartnerEmail"
       | "ansprechpartnerTelefon"
       | "notizen"
-    >
+    >,
   ): Promise<TiSmcbAntrag> {
     const db = await createTenantDb(this.tenantId);
     const [created] = await db
@@ -78,15 +83,25 @@ export class TiEinrichtungenService {
     data: Partial<
       Pick<
         TiSmcbAntrag,
-        "status" | "referenzNummer" | "eingereichtAm" | "bescheidAm" | "ablehnungsgrund" | "notizen"
+        | "status"
+        | "referenzNummer"
+        | "eingereichtAm"
+        | "bescheidAm"
+        | "ablehnungsgrund"
+        | "notizen"
       >
-    >
+    >,
   ): Promise<TiSmcbAntrag | null> {
     const db = await createTenantDb(this.tenantId);
     const rows = await db
       .update(tiSmcbAntraege)
       .set({ ...data, updatedAt: new Date() } as any)
-      .where(and(eq(tiSmcbAntraege.id, antragId), eq(tiSmcbAntraege.tenantId, this.tenantId)))
+      .where(
+        and(
+          eq(tiSmcbAntraege.id, antragId),
+          eq(tiSmcbAntraege.tenantId, this.tenantId),
+        ),
+      )
       .returning();
     return rows[0] ?? null;
   }

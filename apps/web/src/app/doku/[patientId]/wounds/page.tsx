@@ -203,8 +203,12 @@ export default function WoundsPage() {
           &#8592;
         </button>
         <div className="flex-1">
-          <h1 className="text-lg font-semibold text-gray-900">Wunddokumentation</h1>
-          <p className="text-xs text-gray-500">Wundkarte, Verlauf & Verbandwechsel</p>
+          <h1 className="text-lg font-semibold text-gray-900">
+            Wunddokumentation
+          </h1>
+          <p className="text-xs text-gray-500">
+            Wundkarte, Verlauf & Verbandwechsel
+          </p>
         </div>
         <button
           type="button"
@@ -243,7 +247,9 @@ export default function WoundsPage() {
                 <select
                   id="wound-location"
                   value={form.woundLocation}
-                  onChange={(e) => setForm({ ...form, woundLocation: e.target.value })}
+                  onChange={(e) =>
+                    setForm({ ...form, woundLocation: e.target.value })
+                  }
                   className="w-full p-3 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                 >
                   {WOUND_LOCATIONS.map((l) => (
@@ -263,7 +269,9 @@ export default function WoundsPage() {
                 <select
                   id="wound-type"
                   value={form.woundType}
-                  onChange={(e) => setForm({ ...form, woundType: e.target.value })}
+                  onChange={(e) =>
+                    setForm({ ...form, woundType: e.target.value })
+                  }
                   className="w-full p-3 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                 >
                   {WOUND_TYPES.map((t) => (
@@ -286,24 +294,33 @@ export default function WoundsPage() {
                 id="assessment-date"
                 type="date"
                 value={form.assessmentDate}
-                onChange={(e) => setForm({ ...form, assessmentDate: e.target.value })}
+                onChange={(e) =>
+                  setForm({ ...form, assessmentDate: e.target.value })
+                }
                 className="w-full p-3 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
               />
             </div>
 
             <div>
-              <p className="block text-xs font-medium text-gray-700 mb-2">Wundgröße</p>
+              <p className="block text-xs font-medium text-gray-700 mb-2">
+                Wundgröße
+              </p>
               <div className="grid grid-cols-3 gap-2">
                 {(["lengthMm", "widthMm", "depthMm"] as const).map((dim, i) => (
                   <div key={dim}>
-                    <label htmlFor={dim} className="block text-xs text-gray-500 mb-1">
+                    <label
+                      htmlFor={dim}
+                      className="block text-xs text-gray-500 mb-1"
+                    >
                       {["Länge", "Breite", "Tiefe"][i]} (mm)
                     </label>
                     <input
                       id={dim}
                       type="number"
                       value={form[dim]}
-                      onChange={(e) => setForm({ ...form, [dim]: e.target.value })}
+                      onChange={(e) =>
+                        setForm({ ...form, [dim]: e.target.value })
+                      }
                       placeholder="—"
                       className="w-full p-3 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                       inputMode="numeric"
@@ -324,7 +341,9 @@ export default function WoundsPage() {
                 <select
                   id="wound-stage"
                   value={form.woundStage}
-                  onChange={(e) => setForm({ ...form, woundStage: e.target.value })}
+                  onChange={(e) =>
+                    setForm({ ...form, woundStage: e.target.value })
+                  }
                   className="w-full p-3 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                 >
                   <option value="">— auswählen —</option>
@@ -336,11 +355,15 @@ export default function WoundsPage() {
                 </select>
               </div>
               <div>
-                <p className="block text-xs font-medium text-gray-700 mb-1">Exsudat</p>
+                <p className="block text-xs font-medium text-gray-700 mb-1">
+                  Exsudat
+                </p>
                 <div className="flex gap-1">
                   <select
                     value={form.exudateType}
-                    onChange={(e) => setForm({ ...form, exudateType: e.target.value })}
+                    onChange={(e) =>
+                      setForm({ ...form, exudateType: e.target.value })
+                    }
                     className="flex-1 p-3 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                   >
                     <option value="">Typ</option>
@@ -352,7 +375,9 @@ export default function WoundsPage() {
                   </select>
                   <select
                     value={form.exudateAmount}
-                    onChange={(e) => setForm({ ...form, exudateAmount: e.target.value })}
+                    onChange={(e) =>
+                      setForm({ ...form, exudateAmount: e.target.value })
+                    }
                     className="flex-1 p-3 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                   >
                     <option value="">Menge</option>
@@ -377,7 +402,9 @@ export default function WoundsPage() {
                 id="surrounding-tissue"
                 type="text"
                 value={form.surroundingTissue}
-                onChange={(e) => setForm({ ...form, surroundingTissue: e.target.value })}
+                onChange={(e) =>
+                  setForm({ ...form, surroundingTissue: e.target.value })
+                }
                 placeholder="Rötung, Mazeration, Ödem, Kallosität..."
                 className="w-full p-3 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
               />
@@ -395,7 +422,9 @@ export default function WoundsPage() {
                   id="dressing-type"
                   type="text"
                   value={form.dressingType}
-                  onChange={(e) => setForm({ ...form, dressingType: e.target.value })}
+                  onChange={(e) =>
+                    setForm({ ...form, dressingType: e.target.value })
+                  }
                   placeholder="Hydrokolloid, Alginat..."
                   className="w-full p-3 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                 />
@@ -411,7 +440,9 @@ export default function WoundsPage() {
                   id="treatment-used"
                   type="text"
                   value={form.treatmentUsed}
-                  onChange={(e) => setForm({ ...form, treatmentUsed: e.target.value })}
+                  onChange={(e) =>
+                    setForm({ ...form, treatmentUsed: e.target.value })
+                  }
                   placeholder="Antiseptikum, Salbe..."
                   className="w-full p-3 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                 />
@@ -457,7 +488,10 @@ export default function WoundsPage() {
                     type="button"
                     onClick={() => {
                       if (fileInputRef.current) {
-                        fileInputRef.current.setAttribute("capture", "environment");
+                        fileInputRef.current.setAttribute(
+                          "capture",
+                          "environment",
+                        );
                         fileInputRef.current.click();
                       }
                     }}
@@ -484,7 +518,10 @@ export default function WoundsPage() {
             </div>
 
             <div>
-              <label htmlFor="wound-notes" className="block text-xs font-medium text-gray-700 mb-1">
+              <label
+                htmlFor="wound-notes"
+                className="block text-xs font-medium text-gray-700 mb-1"
+              >
                 Notizen
               </label>
               <textarea
@@ -534,15 +571,22 @@ export default function WoundsPage() {
           ) : (
             <div className="space-y-3">
               {wounds.map((wound) => (
-                <div key={wound.id} className="bg-white rounded-xl border border-gray-200 p-4">
+                <div
+                  key={wound.id}
+                  className="bg-white rounded-xl border border-gray-200 p-4"
+                >
                   <div className="flex items-start justify-between mb-3">
                     <div>
-                      <h3 className="font-semibold text-gray-900">{wound.woundLocation}</h3>
+                      <h3 className="font-semibold text-gray-900">
+                        {wound.woundLocation}
+                      </h3>
                       <p className="text-xs text-gray-500">{wound.woundType}</p>
                     </div>
                     <div className="text-right">
                       <p className="text-xs font-medium text-gray-700">
-                        {new Date(wound.assessmentDate).toLocaleDateString("de-DE")}
+                        {new Date(wound.assessmentDate).toLocaleDateString(
+                          "de-DE",
+                        )}
                       </p>
                       {wound.woundStage && (
                         <span className="text-xs bg-orange-100 text-orange-700 px-2 py-0.5 rounded-full font-medium">
@@ -562,16 +606,27 @@ export default function WoundsPage() {
                   )}
 
                   <div className="grid grid-cols-3 gap-2 text-center">
-                    {wound.lengthMm && <Metric label="Länge" value={`${wound.lengthMm}mm`} />}
-                    {wound.widthMm && <Metric label="Breite" value={`${wound.widthMm}mm`} />}
-                    {wound.depthMm && <Metric label="Tiefe" value={`${wound.depthMm}mm`} />}
-                    {wound.exudateType && <Metric label="Exsudat" value={wound.exudateType} />}
-                    {wound.exudateAmount && <Metric label="Menge" value={wound.exudateAmount} />}
+                    {wound.lengthMm && (
+                      <Metric label="Länge" value={`${wound.lengthMm}mm`} />
+                    )}
+                    {wound.widthMm && (
+                      <Metric label="Breite" value={`${wound.widthMm}mm`} />
+                    )}
+                    {wound.depthMm && (
+                      <Metric label="Tiefe" value={`${wound.depthMm}mm`} />
+                    )}
+                    {wound.exudateType && (
+                      <Metric label="Exsudat" value={wound.exudateType} />
+                    )}
+                    {wound.exudateAmount && (
+                      <Metric label="Menge" value={wound.exudateAmount} />
+                    )}
                   </div>
 
                   {wound.dressingType && (
                     <p className="text-xs text-gray-500 mt-2">
-                      <span className="font-medium">Verband:</span> {wound.dressingType}
+                      <span className="font-medium">Verband:</span>{" "}
+                      {wound.dressingType}
                       {wound.treatmentUsed && ` / ${wound.treatmentUsed}`}
                     </p>
                   )}

@@ -32,7 +32,10 @@ export async function runMigrations(connectionString: string): Promise<void> {
 }
 
 // Script entrypoint: node packages/db/dist/migrate.js
-if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {
+if (
+  process.argv[1] &&
+  fileURLToPath(import.meta.url) === path.resolve(process.argv[1])
+) {
   const connectionString = process.env["DATABASE_URL"];
   if (!connectionString) throw new Error("DATABASE_URL is required");
   console.log("Running migrations from:", migrationsFolder);

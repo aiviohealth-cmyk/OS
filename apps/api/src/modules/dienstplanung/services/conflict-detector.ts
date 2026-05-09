@@ -15,7 +15,11 @@ export type AvailabilityRecord = {
   endTime?: string | null;
 };
 
-export type ConflictType = "DOUBLE_BOOKED" | "UNAVAILABLE" | "REST_PERIOD" | "OVERTIME_WEEKLY";
+export type ConflictType =
+  | "DOUBLE_BOOKED"
+  | "UNAVAILABLE"
+  | "REST_PERIOD"
+  | "OVERTIME_WEEKLY";
 
 export type Conflict = {
   type: ConflictType;
@@ -54,13 +58,15 @@ function isoWeek(dateStr: string): string {
   const jan4 = new Date(Date.UTC(d.getUTCFullYear(), 0, 4));
   const dayOfWeek = jan4.getUTCDay() || 7;
   jan4.setUTCDate(jan4.getUTCDate() + 1 - dayOfWeek);
-  const weekNum = Math.ceil(((d.getTime() - jan4.getTime()) / 86400000 + 1) / 7);
+  const weekNum = Math.ceil(
+    ((d.getTime() - jan4.getTime()) / 86400000 + 1) / 7,
+  );
   return `${d.getUTCFullYear()}-W${String(weekNum).padStart(2, "0")}`;
 }
 
 export function detectConflicts(
   shifts: ShiftSlot[],
-  availabilities: AvailabilityRecord[]
+  availabilities: AvailabilityRecord[],
 ): Conflict[] {
   const conflicts: Conflict[] = [];
 
@@ -153,11 +159,16 @@ export function detectConflicts(
     const weekHours = new Map<string, number>();
     for (const shift of staffShifts) {
       const week = isoWeek(shift.shiftDate);
-      weekHours.set(week, (weekHours.get(week) ?? 0) + shiftDurationMinutes(shift));
+      weekHours.set(
+        week,
+        (weekHours.get(week) ?? 0) + shiftDurationMinutes(shift),
+      );
     }
     for (const [week, totalMins] of weekHours.entries()) {
       if (totalMins > 48 * 60) {
-        const overShift = staffShifts.find((s) => isoWeek(s.shiftDate) === week)!;
+        const overShift = staffShifts.find(
+          (s) => isoWeek(s.shiftDate) === week,
+        )!;
         conflicts.push({
           type: "OVERTIME_WEEKLY",
           shiftId: overShift.id,

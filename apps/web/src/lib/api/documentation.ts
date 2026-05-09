@@ -5,7 +5,13 @@ export interface DocEntry {
   id: string;
   tenantId: string;
   patientId: string;
-  docType: "SIS" | "CARE_PLAN" | "VISIT_NOTE" | "WOUND" | "MEDICATION" | "CUSTOM";
+  docType:
+    | "SIS"
+    | "CARE_PLAN"
+    | "VISIT_NOTE"
+    | "WOUND"
+    | "MEDICATION"
+    | "CUSTOM";
   templateId?: string;
   createdBy: string;
   signedBy?: string;
@@ -38,12 +44,17 @@ export interface SisAssessment {
 
 export class DocumentationClient {
   // Doc Entries
-  async listPatientDocuments(patientId: string, filters?: { docType?: string; status?: string }) {
+  async listPatientDocuments(
+    patientId: string,
+    filters?: { docType?: string; status?: string },
+  ) {
     const params = new URLSearchParams();
     if (filters?.docType) params.append("docType", filters.docType);
     if (filters?.status) params.append("status", filters.status);
 
-    const response = await apiClient.get(`/v1/patients/${patientId}/doc-entries?${params}`);
+    const response = await apiClient.get(
+      `/v1/patients/${patientId}/doc-entries?${params}`,
+    );
     return response.json() as Promise<{ data: DocEntry[] }>;
   }
 
@@ -54,9 +65,12 @@ export class DocumentationClient {
       content: Record<string, unknown>;
       templateId?: string;
       clientId?: string;
-    }
+    },
   ) {
-    const response = await apiClient.post(`/v1/patients/${patientId}/doc-entries`, data);
+    const response = await apiClient.post(
+      `/v1/patients/${patientId}/doc-entries`,
+      data,
+    );
     return response.json() as Promise<{ data: DocEntry }>;
   }
 
@@ -67,14 +81,17 @@ export class DocumentationClient {
 
   async updateDocumentEntry(
     entryId: string,
-    data: { content?: Record<string, unknown>; status?: string }
+    data: { content?: Record<string, unknown>; status?: string },
   ) {
     const response = await apiClient.patch(`/v1/doc-entries/${entryId}`, data);
     return response.json() as Promise<{ data: DocEntry }>;
   }
 
   async signDocumentEntry(entryId: string) {
-    const response = await apiClient.post(`/v1/doc-entries/${entryId}/sign`, {});
+    const response = await apiClient.post(
+      `/v1/doc-entries/${entryId}/sign`,
+      {},
+    );
     return response.json() as Promise<{ data: DocEntry }>;
   }
 
@@ -94,7 +111,9 @@ export class DocumentationClient {
   }
 
   async getDeltaSync(after: Date) {
-    const response = await apiClient.get(`/v1/sync/doc-entries?after=${after.toISOString()}`);
+    const response = await apiClient.get(
+      `/v1/sync/doc-entries?after=${after.toISOString()}`,
+    );
     return response.json() as Promise<{ data: DocEntry[] }>;
   }
 }

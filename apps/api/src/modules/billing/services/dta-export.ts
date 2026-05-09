@@ -27,7 +27,7 @@ export class DTAExportService {
   async generateDTA(
     tenantId: string,
     claimId: string,
-    senderIK: string
+    senderIK: string,
   ): Promise<{
     file: DTAFile;
     fileName: string;
@@ -44,7 +44,12 @@ export class DTAExportService {
         status: billingClaims.status,
       })
       .from(billingClaims)
-      .where(and(eq(billingClaims.id, claimId), eq(billingClaims.tenantId, tenantId)))
+      .where(
+        and(
+          eq(billingClaims.id, claimId),
+          eq(billingClaims.tenantId, tenantId),
+        ),
+      )
       .then((r) => r[0]);
 
     if (!claim) {
@@ -65,8 +70,14 @@ export class DTAExportService {
         },
       })
       .from(billingPositions)
-      .leftJoin(leistungskomplexe, eq(billingPositions.lkId, leistungskomplexe.id))
-      .leftJoin(serviceRecords, eq(billingPositions.serviceRecordId, serviceRecords.id))
+      .leftJoin(
+        leistungskomplexe,
+        eq(billingPositions.lkId, leistungskomplexe.id),
+      )
+      .leftJoin(
+        serviceRecords,
+        eq(billingPositions.serviceRecordId, serviceRecords.id),
+      )
       .where(eq(billingPositions.claimId, claimId));
 
     if (positions.length === 0) {
@@ -77,7 +88,9 @@ export class DTAExportService {
     const patient = await db
       .select()
       .from(patients)
-      .where(and(eq(patients.id, claim.patientId), eq(patients.tenantId, tenantId)))
+      .where(
+        and(eq(patients.id, claim.patientId), eq(patients.tenantId, tenantId)),
+      )
       .then((r) => r[0]);
 
     if (!patient) {
@@ -241,24 +254,32 @@ class DTA302Builder {
 
     // Header line: function code, version, sender IK, receiver IK, creation date
     this.lines.push(
-      `FKT|01|07|${this.config.senderIK}|${this.config.receiverIK}|${this.config.creationDate}`
+      `FKT|01|07|${this.config.senderIK}|${this.config.receiverIK}|${this.config.creationDate}`,
     );
 
     // Sender (provider) info
     this.lines.push(
-      `SND|${this.config.senderIK}|${this.config.senderName}|${this.config.billingPeriod}`
+      `SND|${this.config.senderIK}|${this.config.senderName}|${this.config.billingPeriod}`,
     );
 
     // Receiver (insurance fund) info
-    this.lines.push(`REC|${this.config.receiverIK}|${this.config.receiverName}`);
+    this.lines.push(
+      `REC|${this.config.receiverIK}|${this.config.receiverName}`,
+    );
 
     // Record type: 13 = ambulante Pflege (SGB XI)
     this.lines.push("REC|13");
 
     // Patient info (NAM = name, ADR = address, DOB = date of birth)
-    this.lines.push(`NAM|${this.config.patient.lastName}|${this.config.patient.firstName}`);
-    this.lines.push(`ADR|${this.config.patient.street}|${this.config.patient.houseNumber}`);
-    this.lines.push(`PLZ|${this.config.patient.postalCode}|${this.config.patient.city}`);
+    this.lines.push(
+      `NAM|${this.config.patient.lastName}|${this.config.patient.firstName}`,
+    );
+    this.lines.push(
+      `ADR|${this.config.patient.street}|${this.config.patient.houseNumber}`,
+    );
+    this.lines.push(
+      `PLZ|${this.config.patient.postalCode}|${this.config.patient.city}`,
+    );
     this.lines.push(`DOB|${dob.replace(/-/g, "")}`);
 
     if (this.config.patient.versichertenNummer) {
@@ -271,10 +292,13 @@ class DTA302Builder {
       const posCents = pos.quantity * pos.unitCents;
       totalCents += posCents;
 
-      const performedDate = pos.performedAt.toISOString().split("T")[0].replace(/-/g, "");
+      const performedDate = pos.performedAt
+        .toISOString()
+        .split("T")[0]
+        .replace(/-/g, "");
 
       this.lines.push(
-        `SLF|${pos.lkNumber}|${pos.quantity}|${pos.unitCents}|${posCents}|${performedDate}`
+        `SLF|${pos.lkNumber}|${pos.quantity}|${pos.unitCents}|${posCents}|${performedDate}`,
       );
     }
 

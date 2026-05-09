@@ -46,7 +46,9 @@ function scheduleElnwPollingJob(): void {
           });
         }
       })
-      .catch((err) => console.error("[eLNW] Failed to fetch tenants for polling:", err));
+      .catch((err) =>
+        console.error("[eLNW] Failed to fetch tenants for polling:", err),
+      );
   }
 
   // Run immediately after startup, then every hour

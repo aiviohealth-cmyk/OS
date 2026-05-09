@@ -14,7 +14,11 @@ describe("PatientsService", () => {
     // Insert test tenant
     const [tenant] = await db
       .insert(tenants)
-      .values({ name: "Test Pflegedienst", slug: "test-pflegedienst-ci", bundesland: "NRW" })
+      .values({
+        name: "Test Pflegedienst",
+        slug: "test-pflegedienst-ci",
+        bundesland: "NRW",
+      })
       .returning();
     TENANT_ID = asTenantId(tenant!.id);
 
@@ -133,7 +137,9 @@ describe("PatientsService", () => {
 
       const result = await service.list(1, 10, { search: "UniqueSearch" });
 
-      expect(result.data.some((p) => p.firstName.includes("UniqueSearch"))).toBe(true);
+      expect(
+        result.data.some((p) => p.firstName.includes("UniqueSearch")),
+      ).toBe(true);
     });
   });
 

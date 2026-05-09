@@ -35,7 +35,9 @@ export async function registerPatientRoutes(fastify: any) {
     async (request: FastifyRequest, reply: FastifyReply) => {
       try {
         const tenantId = (request.user as any).tenantId;
-        const params = PaginationSchema.merge(PatientFilterSchema).parse(request.query);
+        const params = PaginationSchema.merge(PatientFilterSchema).parse(
+          request.query,
+        );
 
         const service = new PatientsService(tenantId);
         const result = await service.list(params.page, params.limit, {
@@ -57,11 +59,14 @@ export async function registerPatientRoutes(fastify: any) {
         return reply.code(400).send({
           error: {
             code: "LIST_ERROR",
-            message: error instanceof Error ? error.message : "Failed to list patients",
+            message:
+              error instanceof Error
+                ? error.message
+                : "Failed to list patients",
           },
         });
       }
-    }
+    },
   );
 
   // POST /api/v1/patients - Create patient
@@ -109,11 +114,14 @@ export async function registerPatientRoutes(fastify: any) {
         return reply.code(400).send({
           error: {
             code: "CREATE_ERROR",
-            message: error instanceof Error ? error.message : "Failed to create patient",
+            message:
+              error instanceof Error
+                ? error.message
+                : "Failed to create patient",
           },
         });
       }
-    }
+    },
   );
 
   // GET /api/v1/patients/:id - Get patient by ID
@@ -154,11 +162,12 @@ export async function registerPatientRoutes(fastify: any) {
         return reply.code(400).send({
           error: {
             code: "GET_ERROR",
-            message: error instanceof Error ? error.message : "Failed to get patient",
+            message:
+              error instanceof Error ? error.message : "Failed to get patient",
           },
         });
       }
-    }
+    },
   );
 
   // PATCH /api/v1/patients/:id - Update patient
@@ -219,11 +228,14 @@ export async function registerPatientRoutes(fastify: any) {
         return reply.code(400).send({
           error: {
             code: "UPDATE_ERROR",
-            message: error instanceof Error ? error.message : "Failed to update patient",
+            message:
+              error instanceof Error
+                ? error.message
+                : "Failed to update patient",
           },
         });
       }
-    }
+    },
   );
 
   // DELETE /api/v1/patients/:id - Soft delete patient
@@ -263,10 +275,13 @@ export async function registerPatientRoutes(fastify: any) {
         return reply.code(400).send({
           error: {
             code: "DELETE_ERROR",
-            message: error instanceof Error ? error.message : "Failed to delete patient",
+            message:
+              error instanceof Error
+                ? error.message
+                : "Failed to delete patient",
           },
         });
       }
-    }
+    },
   );
 }

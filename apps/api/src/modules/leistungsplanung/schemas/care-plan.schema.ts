@@ -45,7 +45,9 @@ export const CreateCarePlanItemSchema = z.object({
     .string()
     .regex(/^\d{2}:\d{2}$/)
     .optional(),
-  frequenzArt: z.enum(["daily", "weekly", "monthly", "per_visit"]).default("weekly"),
+  frequenzArt: z
+    .enum(["daily", "weekly", "monthly", "per_visit"])
+    .default("weekly"),
   frequenzWert: z.number().int().min(1).default(1),
   sgbType: z.enum(["XI", "V", "PRIVAT"]).optional(),
   budgetArt: z.string().optional(),

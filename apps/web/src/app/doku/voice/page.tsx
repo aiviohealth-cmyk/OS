@@ -2,7 +2,10 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { VoiceRecorder, type VoiceDraft } from "@/components/organisms/VoiceRecorder";
+import {
+  VoiceRecorder,
+  type VoiceDraft,
+} from "@/components/organisms/VoiceRecorder";
 import { API_BASE } from "@/lib/constants";
 
 export default function VoiceDokuPage() {
@@ -22,14 +25,19 @@ export default function VoiceDokuPage() {
     setConfirming(true);
     setConfirmError(null);
     try {
-      const res = await fetch(`${API_BASE}/api/v1/voice/document/${draft.draftId}/confirm`, {
-        method: "PATCH",
-        credentials: "include",
-      });
+      const res = await fetch(
+        `${API_BASE}/api/v1/voice/document/${draft.draftId}/confirm`,
+        {
+          method: "PATCH",
+          credentials: "include",
+        },
+      );
       if (!res.ok) throw new Error(`Fehler beim Bestätigen (${res.status})`);
       setConfirmed(true);
     } catch (err) {
-      setConfirmError(err instanceof Error ? err.message : "Fehler beim Speichern");
+      setConfirmError(
+        err instanceof Error ? err.message : "Fehler beim Speichern",
+      );
     } finally {
       setConfirming(false);
     }
@@ -52,7 +60,9 @@ export default function VoiceDokuPage() {
           <ChevronLeftIcon className="w-4 h-4" />
           Dokumentation
         </Link>
-        <h1 className="text-base font-semibold text-gray-900">Sprach-Dokumentation</h1>
+        <h1 className="text-base font-semibold text-gray-900">
+          Sprach-Dokumentation
+        </h1>
       </header>
 
       <div className="max-w-lg mx-auto px-4 py-6 flex flex-col gap-4">
@@ -73,7 +83,9 @@ export default function VoiceDokuPage() {
                   {draft.transcript}
                 </p>
 
-                {confirmError && <p className="mt-3 text-sm text-red-600">{confirmError}</p>}
+                {confirmError && (
+                  <p className="mt-3 text-sm text-red-600">{confirmError}</p>
+                )}
 
                 <button
                   type="button"
@@ -81,7 +93,9 @@ export default function VoiceDokuPage() {
                   disabled={confirming}
                   className="mt-5 w-full py-4 bg-blue-600 text-white font-semibold rounded-xl text-base disabled:opacity-50 active:scale-95 transition-transform focus:outline-none focus:ring-4 focus:ring-blue-300"
                 >
-                  {confirming ? "Wird gespeichert…" : "Dokumentation bestätigen"}
+                  {confirming
+                    ? "Wird gespeichert…"
+                    : "Dokumentation bestätigen"}
                 </button>
 
                 <button

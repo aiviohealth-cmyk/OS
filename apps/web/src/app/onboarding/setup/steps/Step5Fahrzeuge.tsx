@@ -20,7 +20,9 @@ interface Props {
 }
 
 type FahrzeugForm = Omit<Fahrzeug, "id">;
-type FahrzeugErrors = Partial<Record<"marke" | "modell" | "kennzeichen", string>>;
+type FahrzeugErrors = Partial<
+  Record<"marke" | "modell" | "kennzeichen", string>
+>;
 
 const EMPTY_FORM = (): FahrzeugForm => ({
   marke: "",
@@ -68,11 +70,16 @@ function FahrzeugForm({
 
   return (
     <div className="rounded-xl border border-blue-200 bg-blue-50 p-4 space-y-3">
-      <h3 className="text-sm font-semibold text-slate-800">Fahrzeug hinzufügen</h3>
+      <h3 className="text-sm font-semibold text-slate-800">
+        Fahrzeug hinzufügen
+      </h3>
 
       <div className="grid grid-cols-2 gap-3">
         <div>
-          <label htmlFor={`${uid}-marke`} className="block text-xs font-medium text-slate-700 mb-1">
+          <label
+            htmlFor={`${uid}-marke`}
+            className="block text-xs font-medium text-slate-700 mb-1"
+          >
             Marke <span className="text-red-500">*</span>
           </label>
           <input
@@ -147,7 +154,10 @@ function FahrzeugForm({
           )}
         </div>
         <div>
-          <label htmlFor={`${uid}-sitze`} className="block text-xs font-medium text-slate-700 mb-1">
+          <label
+            htmlFor={`${uid}-sitze`}
+            className="block text-xs font-medium text-slate-700 mb-1"
+          >
             Sitze
           </label>
           <input
@@ -212,30 +222,42 @@ function FahrzeugForm({
   );
 }
 
-export default function Step5Fahrzeuge({ data, onNext, onSkip, onBack }: Props) {
+export default function Step5Fahrzeuge({
+  data,
+  onNext,
+  onSkip,
+  onBack,
+}: Props) {
   const [fahrzeuge, setFahrzeuge] = useState<Fahrzeug[]>(
-    (data.fahrzeuge ?? []).map((f, i) => ({ ...f, id: `existing-${i}` }))
+    (data.fahrzeuge ?? []).map((f, i) => ({ ...f, id: `existing-${i}` })),
   );
   const [showForm, setShowForm] = useState(false);
 
   function addFahrzeug(f: FahrzeugForm) {
-    setFahrzeuge((prev: Fahrzeug[]) => [...prev, { ...f, id: `fz-${Date.now()}` }]);
+    setFahrzeuge((prev: Fahrzeug[]) => [
+      ...prev,
+      { ...f, id: `fz-${Date.now()}` },
+    ]);
     setShowForm(false);
   }
 
   function removeFahrzeug(id: string) {
-    setFahrzeuge((prev: Fahrzeug[]) => prev.filter((f: Fahrzeug) => f.id !== id));
+    setFahrzeuge((prev: Fahrzeug[]) =>
+      prev.filter((f: Fahrzeug) => f.id !== id),
+    );
   }
 
   function handleNext() {
     onNext({
-      fahrzeuge: fahrzeuge.map(({ marke, modell, kennzeichen, sitze, elektro }: Fahrzeug) => ({
-        marke,
-        modell,
-        kennzeichen,
-        sitze,
-        elektro,
-      })),
+      fahrzeuge: fahrzeuge.map(
+        ({ marke, modell, kennzeichen, sitze, elektro }: Fahrzeug) => ({
+          marke,
+          modell,
+          kennzeichen,
+          sitze,
+          elektro,
+        }),
+      ),
     });
   }
 
@@ -282,7 +304,11 @@ export default function Step5Fahrzeuge({ data, onNext, onSkip, onBack }: Props) 
                   strokeWidth={2}
                   aria-hidden="true"
                 >
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    d="M6 18L18 6M6 6l12 12"
+                  />
                 </svg>
               </button>
             </li>

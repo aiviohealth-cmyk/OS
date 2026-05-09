@@ -1,6 +1,10 @@
 // @ts-nocheck
 import { db } from "@aivio/db";
-import { documentSignatures, type DocumentSignature, NewDocumentSignature } from "@aivio/db";
+import {
+  documentSignatures,
+  type DocumentSignature,
+  NewDocumentSignature,
+} from "@aivio/db";
 import { eq, and } from "@aivio/db";
 
 type CreateInput = {
@@ -17,7 +21,7 @@ export class SignaturesService {
   async create(
     input: CreateInput,
     signerUserId?: string,
-    ipAddress?: string
+    ipAddress?: string,
   ): Promise<DocumentSignature> {
     const [sig] = await db
       .insert(documentSignatures)
@@ -36,7 +40,10 @@ export class SignaturesService {
     return sig;
   }
 
-  async listForDocument(documentType: string, documentId: string): Promise<DocumentSignature[]> {
+  async listForDocument(
+    documentType: string,
+    documentId: string,
+  ): Promise<DocumentSignature[]> {
     return db
       .select()
       .from(documentSignatures)
@@ -44,8 +51,8 @@ export class SignaturesService {
         and(
           eq(documentSignatures.tenantId, this.tenantId),
           eq(documentSignatures.documentType, documentType as any),
-          eq(documentSignatures.documentId, documentId)
-        )
+          eq(documentSignatures.documentId, documentId),
+        ),
       )
       .orderBy(documentSignatures.signedAt);
   }

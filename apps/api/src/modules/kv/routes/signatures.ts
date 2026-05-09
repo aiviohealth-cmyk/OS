@@ -23,12 +23,16 @@ export async function signaturesRoutes(fastify: FastifyInstance) {
       try {
         const data = createSignatureSchema.parse(request.body);
         const svc = new SignaturesService(tenantId);
-        const signature = await svc.create(data, request.user.userId, request.ip);
+        const signature = await svc.create(
+          data,
+          request.user.userId,
+          request.ip,
+        );
         return reply.status(201).send(signature);
       } catch (error) {
         return reply.status(400).send({ error: String(error) });
       }
-    }
+    },
   );
 
   // GET /v1/kv/signatures/:documentType/:documentId
@@ -47,6 +51,6 @@ export async function signaturesRoutes(fastify: FastifyInstance) {
       const svc = new SignaturesService(tenantId);
       const signatures = await svc.listForDocument(documentType, documentId);
       return reply.send(signatures);
-    }
+    },
   );
 }

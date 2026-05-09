@@ -14,4 +14,5 @@ export const leistungskomplexPreise = pgTable("leistungskomplex_preise", {
 });
 
 export type LeistungskomplexPreis = typeof leistungskomplexPreise.$inferSelect;
-export type NewLeistungskomplexPreis = typeof leistungskomplexPreise.$inferInsert;
+export type NewLeistungskomplexPreis =
+  typeof leistungskomplexPreise.$inferInsert;

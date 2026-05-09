@@ -32,7 +32,7 @@ export class SessionService {
       const existing = await db.query.sessions.findFirst({
         where: and(
           eq(sessions.tenantId, this.tenantId),
-          eq(sessions.sessionLocalId, data.sessionLocalId)
+          eq(sessions.sessionLocalId, data.sessionLocalId),
         ),
       });
       if (existing) return existing;
@@ -60,7 +60,8 @@ export class SessionService {
     const db = await createTenantDb(this.tenantId);
 
     const session = await this.findOwnedSession(db, sessionId, staffId);
-    if (!session) throw new Error("Session not found or not owned by staff member");
+    if (!session)
+      throw new Error("Session not found or not owned by staff member");
     if (session.status !== "active") throw new Error("Session is not active");
 
     const [updated] = await db
@@ -71,7 +72,9 @@ export class SessionService {
         stoppedAt: new Date(),
         updatedAt: new Date(),
       } as any)
-      .where(and(eq(sessions.id, sessionId), eq(sessions.tenantId, this.tenantId)))
+      .where(
+        and(eq(sessions.id, sessionId), eq(sessions.tenantId, this.tenantId)),
+      )
       .returning();
 
     return updated;
@@ -81,7 +84,10 @@ export class SessionService {
     const db = await createTenantDb(this.tenantId);
 
     const session = await db.query.sessions.findFirst({
-      where: and(eq(sessions.id, sessionId), eq(sessions.tenantId, this.tenantId)),
+      where: and(
+        eq(sessions.id, sessionId),
+        eq(sessions.tenantId, this.tenantId),
+      ),
     });
 
     if (!session) return null;
@@ -89,18 +95,23 @@ export class SessionService {
     const chunks = await db.query.sessionTranscriptionChunks.findMany({
       where: and(
         eq(sessionTranscriptionChunks.sessionId, sessionId),
-        eq(sessionTranscriptionChunks.tenantId, this.tenantId)
+        eq(sessionTranscriptionChunks.tenantId, this.tenantId),
       ),
     });
 
     return { ...session, transcriptionChunks: chunks };
   }
 
-  async addTranscription(sessionId: string, data: SessionTranscription, staffId: string) {
+  async addTranscription(
+    sessionId: string,
+    data: SessionTranscription,
+    staffId: string,
+  ) {
     const db = await createTenantDb(this.tenantId);
 
     const session = await this.findOwnedSession(db, sessionId, staffId);
-    if (!session) throw new Error("Session not found or not owned by staff member");
+    if (!session)
+      throw new Error("Session not found or not owned by staff member");
     if (session.status === "released")
       throw new Error("Cannot add transcription to released session");
 
@@ -114,7 +125,9 @@ export class SessionService {
         extractedLeistungen: data.extractedLeistungen ?? null,
         extractedZusatzleistungen: data.extractedZusatzleistungen ?? null,
         chunkIndex: String(data.chunkIndex),
-        clientTimestamp: data.clientTimestamp ? new Date(data.clientTimestamp) : null,
+        clientTimestamp: data.clientTimestamp
+          ? new Date(data.clientTimestamp)
+          : null,
       } as any)
       .returning();
 
@@ -125,9 +138,12 @@ export class SessionService {
     const db = await createTenantDb(this.tenantId);
 
     const session = await this.findOwnedSession(db, sessionId, staffId);
-    if (!session) throw new Error("Session not found or not owned by staff member");
-    if (session.status === "released") throw new Error("Session already released");
-    if (session.status === "active") throw new Error("Session must be stopped before release");
+    if (!session)
+      throw new Error("Session not found or not owned by staff member");
+    if (session.status === "released")
+      throw new Error("Session already released");
+    if (session.status === "active")
+      throw new Error("Session must be stopped before release");
 
     // Write release data into a VISIT_NOTE doc_entry for this patient
     const [docEntry] = await db
@@ -142,8 +158,12 @@ export class SessionService {
           completedLeistungen: data.completedLeistungen ?? [],
           pflegebericht: data.pflegebericht ?? "",
           // ⚡ Zusatzleistungs-Markierungen stored separately for Phase 3 engine
-          zusatzleistungen: (data.zusatzleistungen ?? []).filter((z) => z.confirmed),
-          zusatzleistungenPending: (data.zusatzleistungen ?? []).filter((z) => !z.confirmed),
+          zusatzleistungen: (data.zusatzleistungen ?? []).filter(
+            (z) => z.confirmed,
+          ),
+          zusatzleistungenPending: (data.zusatzleistungen ?? []).filter(
+            (z) => !z.confirmed,
+          ),
           uncompletedLeistungen: data.uncompletedLeistungen ?? [],
           sessionId,
         },
@@ -160,7 +180,9 @@ export class SessionService {
         docEntryId: docEntry!.id,
         updatedAt: new Date(),
       } as any)
-      .where(and(eq(sessions.id, sessionId), eq(sessions.tenantId, this.tenantId)))
+      .where(
+        and(eq(sessions.id, sessionId), eq(sessions.tenantId, this.tenantId)),
+      )
       .returning();
 
     return { session: updated, docEntry };
@@ -180,7 +202,7 @@ export class SessionService {
       const existing = await db.query.sessions.findFirst({
         where: and(
           eq(sessions.tenantId, this.tenantId),
-          eq(sessions.sessionLocalId, item.sessionLocalId)
+          eq(sessions.sessionLocalId, item.sessionLocalId),
         ),
       });
 
@@ -195,7 +217,11 @@ export class SessionService {
 
       // Determine final session status
       const finalStatus =
-        item.status === "released" ? "released" : item.status === "stopped" ? "stopped" : "synced";
+        item.status === "released"
+          ? "released"
+          : item.status === "stopped"
+            ? "stopped"
+            : "synced";
 
       let docEntryId: string | null = null;
       if (item.releaseData && finalStatus === "released") {
@@ -210,13 +236,14 @@ export class SessionService {
               vitalSigns: item.releaseData.vitalSigns ?? {},
               completedLeistungen: item.releaseData.completedLeistungen ?? [],
               pflegebericht: item.releaseData.pflegebericht ?? "",
-              zusatzleistungen: (item.releaseData.zusatzleistungen ?? []).filter(
-                (z) => z.confirmed
-              ),
-              zusatzleistungenPending: (item.releaseData.zusatzleistungen ?? []).filter(
-                (z) => !z.confirmed
-              ),
-              uncompletedLeistungen: item.releaseData.uncompletedLeistungen ?? [],
+              zusatzleistungen: (
+                item.releaseData.zusatzleistungen ?? []
+              ).filter((z) => z.confirmed),
+              zusatzleistungenPending: (
+                item.releaseData.zusatzleistungen ?? []
+              ).filter((z) => !z.confirmed),
+              uncompletedLeistungen:
+                item.releaseData.uncompletedLeistungen ?? [],
               offlineSync: true,
             },
             status: "FINAL",
@@ -238,7 +265,8 @@ export class SessionService {
           startLng: item.startLng ?? null,
           endReason: item.endReason ?? null,
           stoppedAt: item.stoppedAt ? new Date(item.stoppedAt) : null,
-          releasedAt: item.releaseData && finalStatus === "released" ? new Date() : null,
+          releasedAt:
+            item.releaseData && finalStatus === "released" ? new Date() : null,
           releaseData: item.releaseData ?? null,
           sessionLocalId: item.sessionLocalId,
           docEntryId,
@@ -258,8 +286,10 @@ export class SessionService {
             extractedLeistungen: chunk.extractedLeistungen ?? null,
             extractedZusatzleistungen: chunk.extractedZusatzleistungen ?? null,
             chunkIndex: String(chunk.chunkIndex),
-            clientTimestamp: chunk.clientTimestamp ? new Date(chunk.clientTimestamp) : null,
-          })) as any
+            clientTimestamp: chunk.clientTimestamp
+              ? new Date(chunk.clientTimestamp)
+              : null,
+          })) as any,
         );
       }
 
@@ -276,13 +306,13 @@ export class SessionService {
   private async findOwnedSession(
     db: Awaited<ReturnType<typeof createTenantDb>>,
     sessionId: string,
-    staffId: string
+    staffId: string,
   ) {
     return db.query.sessions.findFirst({
       where: and(
         eq(sessions.id, sessionId),
         eq(sessions.tenantId, this.tenantId),
-        eq(sessions.staffId, staffId)
+        eq(sessions.staffId, staffId),
       ),
     });
   }

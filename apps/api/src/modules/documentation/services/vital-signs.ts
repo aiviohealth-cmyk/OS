@@ -12,7 +12,11 @@ import {
   inArray,
   sql,
 } from "@aivio/db";
-import type { CreateVitalSign, UpdateVitalSign, VitalSignSyncPayload } from "../schemas/index.js";
+import type {
+  CreateVitalSign,
+  UpdateVitalSign,
+  VitalSignSyncPayload,
+} from "../schemas/index.js";
 
 const METRIC_KEYS = [
   "systolic_bp",
@@ -43,7 +47,7 @@ export class VitalSignsService {
 
   private computeAlertFlags(
     reading: Record<string, any>,
-    thresholds: Record<string, { min?: number; max?: number }>
+    thresholds: Record<string, { min?: number; max?: number }>,
   ): Record<string, boolean> {
     const flags: Record<string, boolean> = {};
     for (const metric of METRIC_KEYS) {
@@ -62,13 +66,15 @@ export class VitalSignsService {
     return flags;
   }
 
-  async getThresholds(patientId: string): Promise<Record<string, { min?: number; max?: number }>> {
+  async getThresholds(
+    patientId: string,
+  ): Promise<Record<string, { min?: number; max?: number }>> {
     const db = await createTenantDb(this.tenantId);
 
     const rows = await db.query.vitalSignThresholds.findMany({
       where: and(
         eq(vitalSignThresholds.patientId, patientId),
-        eq(vitalSignThresholds.tenantId, this.tenantId)
+        eq(vitalSignThresholds.tenantId, this.tenantId),
       ),
     });
 
@@ -86,7 +92,12 @@ export class VitalSignsService {
     return merged;
   }
 
-  async setThreshold(patientId: string, metric: string, minValue?: number, maxValue?: number) {
+  async setThreshold(
+    patientId: string,
+    metric: string,
+    minValue?: number,
+    maxValue?: number,
+  ) {
     const db = await createTenantDb(this.tenantId);
 
     const [result] = await db
@@ -117,7 +128,7 @@ export class VitalSignsService {
 
   async findByPatientId(
     patientId: string,
-    filters?: { from?: string; to?: string; metrics?: string[] }
+    filters?: { from?: string; to?: string; metrics?: string[] },
   ) {
     const db = await createTenantDb(this.tenantId);
     const thresholds = await this.getThresholds(patientId);
@@ -176,7 +187,8 @@ export class VitalSignsService {
         diastolicBp: data.diastolicBp ?? null,
         pulse: data.pulse ?? null,
         temperature: data.temperature != null ? String(data.temperature) : null,
-        bloodGlucose: data.bloodGlucose != null ? String(data.bloodGlucose) : null,
+        bloodGlucose:
+          data.bloodGlucose != null ? String(data.bloodGlucose) : null,
         o2Saturation: data.o2Saturation ?? null,
         weight: data.weight != null ? String(data.weight) : null,
         painNrs: data.painNrs ?? null,
@@ -208,10 +220,12 @@ export class VitalSignsService {
         }),
         ...(data.pulse !== undefined && { pulse: data.pulse }),
         ...(data.temperature !== undefined && {
-          temperature: data.temperature != null ? String(data.temperature) : null,
+          temperature:
+            data.temperature != null ? String(data.temperature) : null,
         }),
         ...(data.bloodGlucose !== undefined && {
-          bloodGlucose: data.bloodGlucose != null ? String(data.bloodGlucose) : null,
+          bloodGlucose:
+            data.bloodGlucose != null ? String(data.bloodGlucose) : null,
         }),
         ...(data.o2Saturation !== undefined && {
           o2Saturation: data.o2Saturation,
@@ -247,7 +261,9 @@ export class VitalSignsService {
     return result;
   }
 
-  async bulkSync(entries: VitalSignSyncPayload[]): Promise<{ synced: any[]; errors: any[] }> {
+  async bulkSync(
+    entries: VitalSignSyncPayload[],
+  ): Promise<{ synced: any[]; errors: any[] }> {
     const db = await createTenantDb(this.tenantId);
 
     const synced: any[] = [];
@@ -271,8 +287,10 @@ export class VitalSignsService {
               systolicBp: entry.systolicBp ?? null,
               diastolicBp: entry.diastolicBp ?? null,
               pulse: entry.pulse ?? null,
-              temperature: entry.temperature != null ? String(entry.temperature) : null,
-              bloodGlucose: entry.bloodGlucose != null ? String(entry.bloodGlucose) : null,
+              temperature:
+                entry.temperature != null ? String(entry.temperature) : null,
+              bloodGlucose:
+                entry.bloodGlucose != null ? String(entry.bloodGlucose) : null,
               o2Saturation: entry.o2Saturation ?? null,
               weight: entry.weight != null ? String(entry.weight) : null,
               painNrs: entry.painNrs ?? null,
@@ -295,7 +313,10 @@ export class VitalSignsService {
     const db = await createTenantDb(this.tenantId);
 
     return db.query.vitalSigns.findMany({
-      where: and(eq(vitalSigns.tenantId, this.tenantId), sql`${vitalSigns.updatedAt} > ${after}`),
+      where: and(
+        eq(vitalSigns.tenantId, this.tenantId),
+        sql`${vitalSigns.updatedAt} > ${after}`,
+      ),
       orderBy: desc(vitalSigns.updatedAt),
     });
   }

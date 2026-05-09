@@ -1,6 +1,13 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useState,
+  type ReactNode,
+} from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { getTenants, switchTenant, type Tenant } from "@/lib/api/tenants";
 
@@ -53,13 +60,16 @@ export function TenantProvider({ children }: { children: ReactNode }) {
       setActiveTenantId(tenantId);
       await queryClient.invalidateQueries();
     },
-    [activeTenantId, queryClient]
+    [activeTenantId, queryClient],
   );
 
-  const activeTenant = tenants.find((t: Tenant) => t.id === activeTenantId) ?? null;
+  const activeTenant =
+    tenants.find((t: Tenant) => t.id === activeTenantId) ?? null;
 
   return (
-    <TenantContext.Provider value={{ tenants, activeTenantId, activeTenant, loading, switchTo }}>
+    <TenantContext.Provider
+      value={{ tenants, activeTenantId, activeTenant, loading, switchTo }}
+    >
       {children}
     </TenantContext.Provider>
   );

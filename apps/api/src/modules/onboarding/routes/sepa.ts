@@ -1,6 +1,9 @@
 import type { FastifyRequest, FastifyReply } from "fastify";
 import { z } from "zod";
-import { createSepaSetupIntent, confirmSepaMandate } from "../services/sepa.service.js";
+import {
+  createSepaSetupIntent,
+  confirmSepaMandate,
+} from "../services/sepa.service.js";
 import { provisionProductionTenant } from "../services/production-provision.service.js";
 import { getOnboardingSession } from "../services/onboarding.service.js";
 
@@ -12,7 +15,7 @@ interface OnboardingTokenPayload {
 
 function verifyOnboardingToken(
   fastify: any,
-  authHeader: string | undefined
+  authHeader: string | undefined,
 ): OnboardingTokenPayload {
   if (!authHeader?.startsWith("Bearer ")) {
     throw Object.assign(new Error("onboardingToken required"), {
@@ -21,7 +24,9 @@ function verifyOnboardingToken(
     });
   }
   try {
-    const payload = fastify.jwt.verify(authHeader.slice(7)) as OnboardingTokenPayload;
+    const payload = fastify.jwt.verify(
+      authHeader.slice(7),
+    ) as OnboardingTokenPayload;
     if (payload.purpose !== "onboarding_session") {
       throw Object.assign(new Error("Not an onboarding token"), {
         statusCode: 401,
@@ -70,23 +75,30 @@ export async function registerSepaRoutes(fastify: any) {
       if (!session || session.tokenJti !== payload.jti) {
         return reply
           .code(401)
-          .send({ error: { code: "TOKEN_REVOKED", message: "Token mismatch" } });
+          .send({
+            error: { code: "TOKEN_REVOKED", message: "Token mismatch" },
+          });
       }
 
       try {
         const result = await createSepaSetupIntent(payload.sub);
         return reply.code(201).send({ data: result });
       } catch (error) {
-        const msg = error instanceof Error ? error.message : "Setup intent creation failed";
+        const msg =
+          error instanceof Error
+            ? error.message
+            : "Setup intent creation failed";
         const statusCode =
           msg === "Session expired"
             ? 410
             : msg.includes("already initiated") || msg === "Already provisioned"
               ? 409
               : 400;
-        return reply.code(statusCode).send({ error: { code: "SEPA_SETUP_ERROR", message: msg } });
+        return reply
+          .code(statusCode)
+          .send({ error: { code: "SEPA_SETUP_ERROR", message: msg } });
       }
-    }
+    },
   );
 
   // ─── POST /api/onboarding/sepa/confirm ────────────────────────────────────
@@ -117,13 +129,18 @@ export async function registerSepaRoutes(fastify: any) {
       if (!session || session.tokenJti !== payload.jti) {
         return reply
           .code(401)
-          .send({ error: { code: "TOKEN_REVOKED", message: "Token mismatch" } });
+          .send({
+            error: { code: "TOKEN_REVOKED", message: "Token mismatch" },
+          });
       }
 
       const parsed = ConfirmBodySchema.safeParse(request.body);
       if (!parsed.success) {
         return reply.code(422).send({
-          error: { code: "VALIDATION_ERROR", message: parsed.error.errors[0]?.message },
+          error: {
+            code: "VALIDATION_ERROR",
+            message: parsed.error.errors[0]?.message,
+          },
         });
       }
 
@@ -142,7 +159,7 @@ export async function registerSepaRoutes(fastify: any) {
             tenantId: provision.tenantId,
             role: "admin",
           },
-          { expiresIn: "1h" }
+          { expiresIn: "1h" },
         );
 
         return reply.code(201).send({
@@ -154,7 +171,8 @@ export async function registerSepaRoutes(fastify: any) {
           },
         });
       } catch (error) {
-        const msg = error instanceof Error ? error.message : "Confirmation failed";
+        const msg =
+          error instanceof Error ? error.message : "Confirmation failed";
         const statusCode =
           msg === "SetupIntent not succeeded: requires_payment_method"
             ? 402
@@ -163,8 +181,10 @@ export async function registerSepaRoutes(fastify: any) {
               : msg === "Already provisioned"
                 ? 409
                 : 400;
-        return reply.code(statusCode).send({ error: { code: "SEPA_CONFIRM_ERROR", message: msg } });
+        return reply
+          .code(statusCode)
+          .send({ error: { code: "SEPA_CONFIRM_ERROR", message: msg } });
       }
-    }
+    },
   );
 }

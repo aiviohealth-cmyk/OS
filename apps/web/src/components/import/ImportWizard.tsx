@@ -71,7 +71,9 @@ function StepIndicator({ currentStep }: { currentStep: Step }) {
               {!isLast && (
                 <div
                   className={`flex-1 h-0.5 mx-1 transition-colors ${
-                    idx < currentStep ? "bg-primary-500" : "bg-slate-200 dark:bg-slate-700"
+                    idx < currentStep
+                      ? "bg-primary-500"
+                      : "bg-slate-200 dark:bg-slate-700"
                   }`}
                 />
               )}
@@ -233,7 +235,11 @@ export const ImportWizard: React.FC<ImportWizardProps> = ({ entityType }) => {
                 strokeWidth={2.5}
                 viewBox="0 0 24 24"
               >
-                <path strokeLinecap="round" strokeLinejoin="round" d="m4.5 12.75 6 6 9-13.5" />
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="m4.5 12.75 6 6 9-13.5"
+                />
               </svg>
             </div>
             <div>
@@ -246,7 +252,8 @@ export const ImportWizard: React.FC<ImportWizardProps> = ({ entityType }) => {
               {session && (
                 <p className="text-body text-slate-600 dark:text-slate-400 mt-2">
                   {session.validRows} {entityLabel} erfolgreich importiert
-                  {session.skippedRows > 0 && `, ${session.skippedRows} Duplikate übersprungen`}
+                  {session.skippedRows > 0 &&
+                    `, ${session.skippedRows} Duplikate übersprungen`}
                   {session.errorRows > 0 && `, ${session.errorRows} Fehler`}.
                 </p>
               )}

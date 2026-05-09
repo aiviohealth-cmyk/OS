@@ -76,15 +76,21 @@ export function GFDashboardCharts() {
         </div>
         <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700 p-4">
           <p className="text-xs text-slate-500 mb-1">Offene Rechnungen</p>
-          <p className="text-xl font-bold text-amber-600">{kpis?.offeneRechnungen.count ?? 0}</p>
+          <p className="text-xl font-bold text-amber-600">
+            {kpis?.offeneRechnungen.count ?? 0}
+          </p>
           <p className="text-xs text-slate-400 mt-1">
             {fmtEur(kpis?.offeneRechnungen.volumeEur ?? 0)}
           </p>
         </div>
         <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700 p-4">
           <p className="text-xs text-slate-500 mb-1">Offene LNWs</p>
-          <p className="text-xl font-bold text-amber-600">{kpis?.offeneLNW.count ?? 0}</p>
-          <p className="text-xs text-slate-400 mt-1">{fmtEur(kpis?.offeneLNW.volumeEur ?? 0)}</p>
+          <p className="text-xl font-bold text-amber-600">
+            {kpis?.offeneLNW.count ?? 0}
+          </p>
+          <p className="text-xs text-slate-400 mt-1">
+            {fmtEur(kpis?.offeneLNW.volumeEur ?? 0)}
+          </p>
         </div>
       </div>
 
@@ -100,14 +106,27 @@ export function GFDashboardCharts() {
           >
             <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
             <XAxis dataKey="month" tick={{ fontSize: 11 }} />
-            <YAxis tick={{ fontSize: 11 }} tickFormatter={(v) => `${Math.round(v / 1000)}k`} />
+            <YAxis
+              tick={{ fontSize: 11 }}
+              tickFormatter={(v) => `${Math.round(v / 1000)}k`}
+            />
             <Tooltip
               formatter={(v: number) => [fmtEur(v), ""]}
               labelStyle={{ fontWeight: "bold" }}
             />
             <Legend wrapperStyle={{ fontSize: 12 }} />
-            <Bar dataKey="plan" name="Plan" fill="#94a3b8" radius={[3, 3, 0, 0]} />
-            <Bar dataKey="ist" name="IST" fill="#3b82f6" radius={[3, 3, 0, 0]} />
+            <Bar
+              dataKey="plan"
+              name="Plan"
+              fill="#94a3b8"
+              radius={[3, 3, 0, 0]}
+            />
+            <Bar
+              dataKey="ist"
+              name="IST"
+              fill="#3b82f6"
+              radius={[3, 3, 0, 0]}
+            />
           </BarChart>
         </ResponsiveContainer>
       </div>

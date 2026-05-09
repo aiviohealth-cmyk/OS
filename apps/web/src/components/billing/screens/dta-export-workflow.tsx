@@ -18,7 +18,9 @@ export function DTAExportWorkflow({
   onComplete,
   onCancel,
 }: DTAExportWorkflowProps) {
-  const [activeKostentraegerId, setActiveKostentraegerId] = useState<string | null>(null);
+  const [activeKostentraegerId, setActiveKostentraegerId] = useState<
+    string | null
+  >(null);
   const [validationStatus, setValidationStatus] = useState<
     Record<string, "pending" | "validated" | "exported" | "downloading">
   >({});
@@ -104,7 +106,9 @@ export function DTAExportWorkflow({
     return labels[status] || "Ausstehend";
   };
 
-  const allExported = kostentraeger.every((kt) => validationStatus[kt.ik] === "exported");
+  const allExported = kostentraeger.every(
+    (kt) => validationStatus[kt.ik] === "exported",
+  );
 
   const periodLabel = `${year}-${String(month).padStart(2, "0")}`;
 
@@ -132,13 +136,16 @@ export function DTAExportWorkflow({
         <div className="space-y-3">
           {kostentraeger.map((kt) => {
             const status = validationStatus[kt.ik] || "pending";
-            const isProcessing = validateMutation.isPending || exportMutation.isPending;
+            const isProcessing =
+              validateMutation.isPending || exportMutation.isPending;
 
             return (
               <div
                 key={kt.ik}
                 onClick={() => setActiveKostentraegerId(kt.ik)}
-                onKeyDown={(e) => e.key === "Enter" && setActiveKostentraegerId(kt.ik)}
+                onKeyDown={(e) =>
+                  e.key === "Enter" && setActiveKostentraegerId(kt.ik)
+                }
                 className={`p-3 border rounded-lg cursor-pointer transition ${
                   activeKostentraegerId === kt.ik
                     ? "border-blue-500 bg-blue-50"
@@ -150,7 +157,9 @@ export function DTAExportWorkflow({
                     <div className="font-medium text-gray-900">{kt.name}</div>
                     <div className="text-xs text-gray-600">IK: {kt.ik}</div>
                   </div>
-                  <span className="text-lg font-bold">{getStatusIcon(status)}</span>
+                  <span className="text-lg font-bold">
+                    {getStatusIcon(status)}
+                  </span>
                 </div>
 
                 <div className="flex gap-2">
@@ -213,11 +222,15 @@ export function DTAExportWorkflow({
         {/* Submission Timeline */}
         {allExported && (
           <div className="mt-6 p-4 bg-green-50 rounded-lg border border-green-200">
-            <div className="font-medium text-green-900 mb-3">✓ Alle DTA-Dateien erstellt</div>
+            <div className="font-medium text-green-900 mb-3">
+              ✓ Alle DTA-Dateien erstellt
+            </div>
             <div className="space-y-2 text-sm">
               <div className="flex items-center gap-2">
                 <span className="text-green-600">✅</span>
-                <span>{new Date().toLocaleDateString("de-DE")} — Exportiert</span>
+                <span>
+                  {new Date().toLocaleDateString("de-DE")} — Exportiert
+                </span>
               </div>
               <div className="flex items-center gap-2 text-gray-600">
                 <span>📤</span>

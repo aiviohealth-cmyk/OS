@@ -19,12 +19,17 @@ export const WochentageSelector: React.FC<WochentageSelectorProps> = ({
 }) => {
   const toggle = (day: Wochentag) => {
     if (disabled) return;
-    const next = value.includes(day) ? value.filter((d) => d !== day) : [...value, day];
+    const next = value.includes(day)
+      ? value.filter((d) => d !== day)
+      : [...value, day];
     onChange(next.sort((a, b) => a - b) as Wochentag[]);
   };
 
   return (
-    <fieldset className="flex flex-wrap gap-1.5 border-0 p-0 m-0" aria-label="Wochentage auswählen">
+    <fieldset
+      className="flex flex-wrap gap-1.5 border-0 p-0 m-0"
+      aria-label="Wochentage auswählen"
+    >
       {ALL_DAYS.map((day) => {
         const selected = value.includes(day);
         return (

@@ -30,13 +30,16 @@ export const LkSelector: React.FC<LkSelectorProps> = ({
     ? items.filter(
         (i) =>
           i.lkNumber.toLowerCase().includes(query.toLowerCase()) ||
-          i.bezeichnung.toLowerCase().includes(query.toLowerCase())
+          i.bezeichnung.toLowerCase().includes(query.toLowerCase()),
       )
     : items;
 
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
-      if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
+      if (
+        containerRef.current &&
+        !containerRef.current.contains(e.target as Node)
+      ) {
         setOpen(false);
       }
     };
@@ -74,7 +77,8 @@ export const LkSelector: React.FC<LkSelectorProps> = ({
       >
         {selected ? (
           <span className="text-slate-900 dark:text-slate-50 truncate">
-            <span className="font-medium">{selected.lkNumber}</span> – {selected.bezeichnung}
+            <span className="font-medium">{selected.lkNumber}</span> –{" "}
+            {selected.bezeichnung}
           </span>
         ) : (
           <span className="text-slate-400">{placeholder}</span>
@@ -101,7 +105,9 @@ export const LkSelector: React.FC<LkSelectorProps> = ({
           </div>
           <ul aria-label="Leistungskomplexe" className="overflow-y-auto flex-1">
             {filtered.length === 0 ? (
-              <li className="px-3 py-3 text-body text-slate-400 text-center">Keine Ergebnisse</li>
+              <li className="px-3 py-3 text-body text-slate-400 text-center">
+                Keine Ergebnisse
+              </li>
             ) : (
               filtered.map((item) => (
                 <li key={item.id}>

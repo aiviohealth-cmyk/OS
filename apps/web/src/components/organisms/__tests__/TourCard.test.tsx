@@ -58,7 +58,7 @@ describe("TourCard", () => {
         task={{ ...defaultTask, status: "pending" }}
         onSelect={mockOnSelect}
         onStart={mockOnStart}
-      />
+      />,
     );
     expect(screen.getByText("Start Check-in")).toBeInTheDocument();
   });
@@ -71,7 +71,7 @@ describe("TourCard", () => {
         task={{ ...defaultTask, status: "pending" }}
         onSelect={mockOnSelect}
         onStart={mockOnStart}
-      />
+      />,
     );
     const startButton = screen.getByText("Start Check-in");
     fireEvent.click(startButton);
@@ -86,7 +86,7 @@ describe("TourCard", () => {
         task={{ ...defaultTask, status: "completed" }}
         onSelect={mockOnSelect}
         onStart={mockOnStart}
-      />
+      />,
     );
     expect(screen.queryByText("Start Check-in")).not.toBeInTheDocument();
   });
@@ -94,7 +94,7 @@ describe("TourCard", () => {
   it("shows selected state with aria-pressed", () => {
     const mockOnSelect = vi.fn();
     const { container } = render(
-      <TourCard task={defaultTask} onSelect={mockOnSelect} isSelected={true} />
+      <TourCard task={defaultTask} onSelect={mockOnSelect} isSelected={true} />,
     );
     const button = screen.getByRole("button");
     expect(button).toHaveAttribute("aria-pressed", "true");

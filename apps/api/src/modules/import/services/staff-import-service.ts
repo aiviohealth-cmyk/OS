@@ -7,7 +7,11 @@ import {
 } from "@aivio/db";
 import { eq, and, sql } from "@aivio/db";
 import * as XLSX from "xlsx";
-import { autoMapStaffColumns, applyStaffMapping, validateMappedStaffRow } from "./column-mapper.js";
+import {
+  autoMapStaffColumns,
+  applyStaffMapping,
+  validateMappedStaffRow,
+} from "./column-mapper.js";
 import { StaffService } from "../../stammdaten/services/staff.js";
 
 export class StaffImportService {
@@ -19,7 +23,7 @@ export class StaffImportService {
 
   async uploadFile(
     fileBuffer: Buffer,
-    fileName: string
+    fileName: string,
   ): Promise<{
     sessionId: string;
     suggestedMapping: Record<string, string>;
@@ -64,7 +68,7 @@ export class StaffImportService {
         rowIndex,
         rawData,
         status: "pending" as const,
-      })) as any
+      })) as any,
     );
 
     return {
@@ -81,7 +85,7 @@ export class StaffImportService {
       where: and(
         eq(dataImportSessions.id, sessionId),
         eq(dataImportSessions.tenantId, this.tenantId),
-        eq(dataImportSessions.entityType, "staff")
+        eq(dataImportSessions.entityType, "staff"),
       ),
     });
   }
@@ -94,7 +98,7 @@ export class StaffImportService {
       db.query.dataImportRows.findMany({
         where: and(
           eq(dataImportRows.sessionId, sessionId),
-          eq(dataImportRows.tenantId, this.tenantId)
+          eq(dataImportRows.tenantId, this.tenantId),
         ),
         limit,
         offset,
@@ -104,14 +108,20 @@ export class StaffImportService {
         .select({ count: sql<number>`count(*)::int` })
         .from(dataImportRows)
         .where(
-          and(eq(dataImportRows.sessionId, sessionId), eq(dataImportRows.tenantId, this.tenantId))
+          and(
+            eq(dataImportRows.sessionId, sessionId),
+            eq(dataImportRows.tenantId, this.tenantId),
+          ),
         ),
     ]);
 
     return { rows, total: countResult[0]?.count ?? 0 };
   }
 
-  async updateMapping(sessionId: string, columnMapping: Record<string, string>) {
+  async updateMapping(
+    sessionId: string,
+    columnMapping: Record<string, string>,
+  ) {
     const db = await createTenantDb(this.tenantId);
 
     const [updated] = await db
@@ -121,8 +131,8 @@ export class StaffImportService {
         and(
           eq(dataImportSessions.id, sessionId),
           eq(dataImportSessions.tenantId, this.tenantId),
-          eq(dataImportSessions.entityType, "staff")
-        )
+          eq(dataImportSessions.entityType, "staff"),
+        ),
       )
       .returning();
 
@@ -130,20 +140,22 @@ export class StaffImportService {
   }
 
   async confirmImport(
-    sessionId: string
+    sessionId: string,
   ): Promise<{ importedRows: number; errorRows: number; skippedRows: number }> {
     const db = await createTenantDb(this.tenantId);
 
     const session = await this.getSession(sessionId);
     if (!session) throw new Error("Import-Session nicht gefunden");
-    if (session.status === "confirmed") throw new Error("Import wurde bereits ausgeführt");
-    if (session.status === "cancelled") throw new Error("Import wurde abgebrochen");
+    if (session.status === "confirmed")
+      throw new Error("Import wurde bereits ausgeführt");
+    if (session.status === "cancelled")
+      throw new Error("Import wurde abgebrochen");
 
     const mapping = session.columnMapping as Record<string, string>;
     const allRows = await db.query.dataImportRows.findMany({
       where: and(
         eq(dataImportRows.sessionId, sessionId),
-        eq(dataImportRows.tenantId, this.tenantId)
+        eq(dataImportRows.tenantId, this.tenantId),
       ),
       orderBy: (t, { asc }) => [asc(t.rowIndex)],
     });
@@ -161,7 +173,11 @@ export class StaffImportService {
       if (validationError) {
         await db
           .update(dataImportRows)
-          .set({ status: "error", error: validationError, mappedData: mapped } as any)
+          .set({
+            status: "error",
+            error: validationError,
+            mappedData: mapped,
+          } as any)
           .where(eq(dataImportRows.id, row.id));
         errorRows++;
         continue;
@@ -267,8 +283,8 @@ export class StaffImportService {
         and(
           eq(dataImportSessions.id, sessionId),
           eq(dataImportSessions.tenantId, this.tenantId),
-          eq(dataImportSessions.entityType, "staff")
-        )
+          eq(dataImportSessions.entityType, "staff"),
+        ),
       )
       .returning();
 

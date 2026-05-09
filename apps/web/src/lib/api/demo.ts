@@ -22,10 +22,15 @@ class DemoClient {
     return apiClient.post<DemoExitResponse>("/api/demo/exit", data);
   }
 
-  async validateIban(iban: string): Promise<{ valid: boolean; bankName?: string }> {
-    return apiClient.post<{ valid: boolean; bankName?: string }>("/api/demo/validate-iban", {
-      iban,
-    });
+  async validateIban(
+    iban: string,
+  ): Promise<{ valid: boolean; bankName?: string }> {
+    return apiClient.post<{ valid: boolean; bankName?: string }>(
+      "/api/demo/validate-iban",
+      {
+        iban,
+      },
+    );
   }
 }
 

@@ -22,8 +22,11 @@ export const leistungsplanPositionen = pgTable("leistungsplan_positionen", {
   priceCents: integer("price_cents").notNull().default(0),
   position: integer("position").notNull().default(0),
   deletedAt: timestamp("deleted_at", { withTimezone: true }),
-  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  createdAt: timestamp("created_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
 });
 
 export type LeistungsplanPosition = typeof leistungsplanPositionen.$inferSelect;
-export type NewLeistungsplanPosition = typeof leistungsplanPositionen.$inferInsert;
+export type NewLeistungsplanPosition =
+  typeof leistungsplanPositionen.$inferInsert;

@@ -34,14 +34,17 @@ export async function registerStage1Routes(fastify: any) {
         };
 
         const result = await createStage1Session(input, (payload, opts) =>
-          (fastify as any).jwt.sign(payload, opts)
+          (fastify as any).jwt.sign(payload, opts),
         );
 
         return reply.code(201).send({ data: result });
       } catch (error) {
         if (error instanceof z.ZodError) {
           return reply.code(422).send({
-            error: { code: "VALIDATION_ERROR", message: error.errors[0]?.message },
+            error: {
+              code: "VALIDATION_ERROR",
+              message: error.errors[0]?.message,
+            },
           });
         }
         return reply.code(400).send({
@@ -51,6 +54,6 @@ export async function registerStage1Routes(fastify: any) {
           },
         });
       }
-    }
+    },
   );
 }

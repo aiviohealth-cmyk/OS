@@ -8,7 +8,8 @@ export async function groupInvoiceRoutes(fastify: FastifyInstance) {
   fastify.post("/v1/billing/group-invoices", {
     onRequest: [fastify.authenticate],
     schema: {
-      description: "Generate a group invoice (Sammelrechnung) for all tenants in the group",
+      description:
+        "Generate a group invoice (Sammelrechnung) for all tenants in the group",
       tags: ["Billing", "GroupInvoices"],
       body: {
         type: "object",
@@ -30,48 +31,61 @@ export async function groupInvoiceRoutes(fastify: FastifyInstance) {
         tenantIds?: string[];
       };
 
-      const membership = await tenantGroupsService.getUserMembership(user.id, groupId);
-      if (!membership || !membership.roles.some((r) => ["group_admin", "admin"].includes(r))) {
+      const membership = await tenantGroupsService.getUserMembership(
+        user.id,
+        groupId,
+      );
+      if (
+        !membership ||
+        !membership.roles.some((r) => ["group_admin", "admin"].includes(r))
+      ) {
         return reply.status(403).send({ error: "Requires group_admin role" });
       }
 
       const invoice = await groupInvoiceService.generate(
         groupId,
         period as `${number}-${string}`,
-        tenantIds
+        tenantIds,
       );
       return reply.status(201).send(invoice);
     },
   });
 
   // GET /v1/billing/group-invoices?groupId=:id&period=YYYY-MM
-  fastify.get<{ Querystring: { groupId: string; period?: string } }>("/v1/billing/group-invoices", {
-    onRequest: [fastify.authenticate],
-    schema: {
-      description: "List group invoices for a group",
-      tags: ["Billing", "GroupInvoices"],
-      querystring: {
-        type: "object",
-        required: ["groupId"],
-        properties: {
-          groupId: { type: "string" },
-          period: { type: "string", pattern: "^\\d{4}-\\d{2}$" },
+  fastify.get<{ Querystring: { groupId: string; period?: string } }>(
+    "/v1/billing/group-invoices",
+    {
+      onRequest: [fastify.authenticate],
+      schema: {
+        description: "List group invoices for a group",
+        tags: ["Billing", "GroupInvoices"],
+        querystring: {
+          type: "object",
+          required: ["groupId"],
+          properties: {
+            groupId: { type: "string" },
+            period: { type: "string", pattern: "^\\d{4}-\\d{2}$" },
+          },
         },
       },
+      handler: async (request, reply) => {
+        const user = request.user;
+        if (!user) return reply.status(401).send({ error: "Unauthorized" });
+
+        const { groupId, period } = request.query;
+
+        const membership = await tenantGroupsService.getUserMembership(
+          user.id,
+          groupId,
+        );
+        if (!membership)
+          return reply.status(403).send({ error: "Not a group member" });
+
+        const invoices = await groupInvoiceService.list(groupId, period);
+        return reply.send(invoices);
+      },
     },
-    handler: async (request, reply) => {
-      const user = request.user;
-      if (!user) return reply.status(401).send({ error: "Unauthorized" });
-
-      const { groupId, period } = request.query;
-
-      const membership = await tenantGroupsService.getUserMembership(user.id, groupId);
-      if (!membership) return reply.status(403).send({ error: "Not a group member" });
-
-      const invoices = await groupInvoiceService.list(groupId, period);
-      return reply.send(invoices);
-    },
-  });
+  );
 
   // GET /v1/billing/group-invoices/:id
   fastify.get<{ Params: { id: string }; Querystring: { groupId: string } }>(
@@ -97,14 +111,21 @@ export async function groupInvoiceRoutes(fastify: FastifyInstance) {
 
         const { groupId } = request.query;
 
-        const membership = await tenantGroupsService.getUserMembership(user.id, groupId);
-        if (!membership) return reply.status(403).send({ error: "Not a group member" });
+        const membership = await tenantGroupsService.getUserMembership(
+          user.id,
+          groupId,
+        );
+        if (!membership)
+          return reply.status(403).send({ error: "Not a group member" });
 
-        const inv = await groupInvoiceService.getById(request.params.id, groupId);
+        const inv = await groupInvoiceService.getById(
+          request.params.id,
+          groupId,
+        );
         if (!inv) return reply.status(404).send({ error: "Invoice not found" });
         return reply.send(inv);
       },
-    }
+    },
   );
 
   // GET /v1/billing/group-invoices/:id/pdf — PDF with sections per tenant
@@ -131,31 +152,44 @@ export async function groupInvoiceRoutes(fastify: FastifyInstance) {
 
         const { groupId } = request.query;
 
-        const membership = await tenantGroupsService.getUserMembership(user.id, groupId);
-        if (!membership) return reply.status(403).send({ error: "Not a group member" });
+        const membership = await tenantGroupsService.getUserMembership(
+          user.id,
+          groupId,
+        );
+        if (!membership)
+          return reply.status(403).send({ error: "Not a group member" });
 
-        const inv = await groupInvoiceService.getById(request.params.id, groupId);
+        const inv = await groupInvoiceService.getById(
+          request.params.id,
+          groupId,
+        );
         if (!inv) return reply.status(404).send({ error: "Invoice not found" });
 
         const pdf = await generateGroupInvoicePdf(inv);
         return reply
           .header("Content-Type", "application/pdf")
-          .header("Content-Disposition", `attachment; filename="${inv.invoiceNumber}.pdf"`)
+          .header(
+            "Content-Disposition",
+            `attachment; filename="${inv.invoiceNumber}.pdf"`,
+          )
           .send(pdf);
       },
-    }
+    },
   );
 }
 
 async function generateGroupInvoicePdf(inv: any): Promise<Buffer> {
   const billedTo = (inv.billedToAddress as Record<string, any>) ?? {};
-  const lineItems: Array<{ tenantName: string; description: string; totalCents: number }> =
-    billedTo.lineItems ?? [];
+  const lineItems: Array<{
+    tenantName: string;
+    description: string;
+    totalCents: number;
+  }> = billedTo.lineItems ?? [];
 
   const lines = lineItems
     .map(
       (li) =>
-        `  Mandant: ${li.tenantName}\n  Leistung: ${li.description}\n  Betrag: EUR ${(li.totalCents / 100).toFixed(2)}\n`
+        `  Mandant: ${li.tenantName}\n  Leistung: ${li.description}\n  Betrag: EUR ${(li.totalCents / 100).toFixed(2)}\n`,
     )
     .join("\n");
 

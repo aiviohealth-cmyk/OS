@@ -3,7 +3,14 @@ import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import { ConstraintsService } from "../services/constraints.js";
 
-const SHIFT_TYPES = ["morning", "afternoon", "evening", "night", "on_call", "custom"] as const;
+const SHIFT_TYPES = [
+  "morning",
+  "afternoon",
+  "evening",
+  "night",
+  "on_call",
+  "custom",
+] as const;
 
 const createConstraintSchema = z.object({
   shiftType: z.enum(SHIFT_TYPES),
@@ -27,7 +34,7 @@ export async function constraintsRoutes(fastify: FastifyInstance) {
       const svc = new ConstraintsService(tenantId);
       const results = await svc.list(shiftType);
       return reply.send(results);
-    }
+    },
   );
 
   // POST /v1/qualification-constraints
@@ -46,7 +53,7 @@ export async function constraintsRoutes(fastify: FastifyInstance) {
       } catch (error) {
         return reply.status(400).send({ error: String(error) });
       }
-    }
+    },
   );
 
   // GET /v1/qualification-constraints/:id
@@ -60,9 +67,10 @@ export async function constraintsRoutes(fastify: FastifyInstance) {
       const { id } = request.params as { id: string };
       const svc = new ConstraintsService(tenantId);
       const constraint = await svc.getById(id);
-      if (!constraint) return reply.status(404).send({ error: "Constraint not found" });
+      if (!constraint)
+        return reply.status(404).send({ error: "Constraint not found" });
       return reply.send(constraint);
-    }
+    },
   );
 
   // PUT /v1/qualification-constraints/:id
@@ -78,12 +86,13 @@ export async function constraintsRoutes(fastify: FastifyInstance) {
         const data = updateConstraintSchema.parse(request.body);
         const svc = new ConstraintsService(tenantId);
         const updated = await svc.update(id, data);
-        if (!updated) return reply.status(404).send({ error: "Constraint not found" });
+        if (!updated)
+          return reply.status(404).send({ error: "Constraint not found" });
         return reply.send(updated);
       } catch (error) {
         return reply.status(400).send({ error: String(error) });
       }
-    }
+    },
   );
 
   // DELETE /v1/qualification-constraints/:id
@@ -97,9 +106,10 @@ export async function constraintsRoutes(fastify: FastifyInstance) {
       const { id } = request.params as { id: string };
       const svc = new ConstraintsService(tenantId);
       const existing = await svc.getById(id);
-      if (!existing) return reply.status(404).send({ error: "Constraint not found" });
+      if (!existing)
+        return reply.status(404).send({ error: "Constraint not found" });
       await svc.delete(id);
       return reply.status(204).send();
-    }
+    },
   );
 }

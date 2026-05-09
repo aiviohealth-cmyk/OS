@@ -2,7 +2,10 @@ import type { FastifyInstance, FastifyRequest, FastifyReply } from "fastify";
 import { createReleasableTenantDb } from "@aivio/db";
 import type { TenantId } from "@aivio/db";
 import { KimService } from "../services/kim.service.js";
-import { StubTiGatewayAdapter, TiGatewayNotConfiguredError } from "../gateway/stub.adapter.js";
+import {
+  StubTiGatewayAdapter,
+  TiGatewayNotConfiguredError,
+} from "../gateway/stub.adapter.js";
 import { KimSendSchema } from "../schemas/index.js";
 
 const gateway = new StubTiGatewayAdapter();
@@ -27,7 +30,7 @@ export async function registerKimRoutes(fastify: FastifyInstance) {
       } finally {
         await release();
       }
-    }
+    },
   );
 
   /**
@@ -50,7 +53,10 @@ export async function registerKimRoutes(fastify: FastifyInstance) {
             error: { code: err.code, message: err.message },
           });
         }
-        if (err instanceof Error && err.message.startsWith("KIM_ADRESSE_FEHLT")) {
+        if (
+          err instanceof Error &&
+          err.message.startsWith("KIM_ADRESSE_FEHLT")
+        ) {
           return reply.code(422).send({
             error: { code: "KIM_ADRESSE_FEHLT", message: err.message },
           });
@@ -59,7 +65,7 @@ export async function registerKimRoutes(fastify: FastifyInstance) {
       } finally {
         await release();
       }
-    }
+    },
   );
 
   /**
@@ -83,7 +89,10 @@ export async function registerKimRoutes(fastify: FastifyInstance) {
             error: { code: err.code, message: err.message },
           });
         }
-        if (err instanceof Error && err.message.startsWith("KIM_ADRESSE_FEHLT")) {
+        if (
+          err instanceof Error &&
+          err.message.startsWith("KIM_ADRESSE_FEHLT")
+        ) {
           return reply.code(422).send({
             error: { code: "KIM_ADRESSE_FEHLT", message: err.message },
           });
@@ -92,6 +101,6 @@ export async function registerKimRoutes(fastify: FastifyInstance) {
       } finally {
         await release();
       }
-    }
+    },
   );
 }

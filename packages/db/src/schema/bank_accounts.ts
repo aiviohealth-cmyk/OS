@@ -20,8 +20,12 @@ export const bankAccounts = pgTable("bank_accounts", {
   lastSyncAt: timestamp("last_sync_at", { withTimezone: true }),
   status: bankAccountStatusEnum("status").notNull().default("active"),
   accessTokenEncrypted: text("access_token_encrypted").notNull(),
-  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
-  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  createdAt: timestamp("created_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
 });
 
 export type BankAccount = typeof bankAccounts.$inferSelect;

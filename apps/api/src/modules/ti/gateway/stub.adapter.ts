@@ -13,13 +13,16 @@ import type {
 export class StubTiGatewayAdapter implements TiGatewayAdapter {
   async kimSend(_request: KimSendRequest): Promise<KimSendResult> {
     throw new TiGatewayNotConfiguredError(
-      "KIM-Versand noch nicht verfügbar — TI-Gateway-Partner noch nicht konfiguriert."
+      "KIM-Versand noch nicht verfügbar — TI-Gateway-Partner noch nicht konfiguriert.",
     );
   }
 
-  async kimFetchInbox(_kimAdresse: string, _since?: Date): Promise<KimInboxMessage[]> {
+  async kimFetchInbox(
+    _kimAdresse: string,
+    _since?: Date,
+  ): Promise<KimInboxMessage[]> {
     throw new TiGatewayNotConfiguredError(
-      "KIM-Posteingang noch nicht verfügbar — TI-Gateway-Partner noch nicht konfiguriert."
+      "KIM-Posteingang noch nicht verfügbar — TI-Gateway-Partner noch nicht konfiguriert.",
     );
   }
 

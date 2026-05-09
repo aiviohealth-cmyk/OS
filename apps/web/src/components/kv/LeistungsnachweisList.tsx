@@ -28,7 +28,9 @@ export const LeistungsnachweisList: React.FC = () => {
   const [error, setError] = useState<string | null>(null);
   const [dateFrom, setDateFrom] = useState("");
   const [dateTo, setDateTo] = useState("");
-  const [statusFilter, setStatusFilter] = useState<LeistungsnachweisStatus | "all">("all");
+  const [statusFilter, setStatusFilter] = useState<
+    LeistungsnachweisStatus | "all"
+  >("all");
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -84,7 +86,9 @@ export const LeistungsnachweisList: React.FC = () => {
             <button
               type="button"
               key={f.value}
-              onClick={() => setStatusFilter(f.value as LeistungsnachweisStatus | "all")}
+              onClick={() =>
+                setStatusFilter(f.value as LeistungsnachweisStatus | "all")
+              }
               className={`shrink-0 px-3 py-1.5 text-xs font-medium rounded-full transition-colors ${
                 statusFilter === f.value
                   ? "bg-primary-600 text-white"
@@ -98,7 +102,9 @@ export const LeistungsnachweisList: React.FC = () => {
       </div>
 
       <div className="px-4 py-4 space-y-3">
-        <p className="text-caption text-slate-500 dark:text-slate-400">{records.length} Einträge</p>
+        <p className="text-caption text-slate-500 dark:text-slate-400">
+          {records.length} Einträge
+        </p>
 
         {loading ? (
           <div className="text-center py-12 text-body text-slate-500 dark:text-slate-400">
@@ -106,7 +112,9 @@ export const LeistungsnachweisList: React.FC = () => {
           </div>
         ) : error ? (
           <div className="text-center py-12 space-y-3">
-            <p className="text-body text-error-600 dark:text-error-400">{error}</p>
+            <p className="text-body text-error-600 dark:text-error-400">
+              {error}
+            </p>
             <Button size="sm" variant="secondary" onClick={load}>
               Erneut versuchen
             </Button>
@@ -138,7 +146,8 @@ export const LeistungsnachweisList: React.FC = () => {
                 </p>
                 {rec.signedAt && (
                   <p className="text-xs text-success-600 dark:text-success-400 mt-0.5">
-                    Unterzeichnet {new Date(rec.signedAt).toLocaleDateString("de-DE")}
+                    Unterzeichnet{" "}
+                    {new Date(rec.signedAt).toLocaleDateString("de-DE")}
                   </p>
                 )}
               </CardContent>

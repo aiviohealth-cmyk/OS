@@ -14,7 +14,11 @@ export class SttClient {
     this.serviceUrl = process.env["STT_SERVICE_URL"] ?? "http://localhost:8765";
   }
 
-  async transcribe(audioBase64: string, format: string, locale: string): Promise<TranscriptResult> {
+  async transcribe(
+    audioBase64: string,
+    format: string,
+    locale: string,
+  ): Promise<TranscriptResult> {
     const url = `${this.serviceUrl}/transcribe`;
 
     const response = await fetch(url, {

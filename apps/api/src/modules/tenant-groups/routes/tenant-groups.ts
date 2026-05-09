@@ -90,8 +90,14 @@ export async function tenantGroupsRoutes(fastify: FastifyInstance) {
       const user = request.user;
       if (!user) return reply.status(401).send({ error: "Unauthorized" });
 
-      const membership = await tenantGroupsService.getUserMembership(user.id, request.params.id);
-      if (!membership || !membership.roles.some((r) => ["group_admin", "admin"].includes(r))) {
+      const membership = await tenantGroupsService.getUserMembership(
+        user.id,
+        request.params.id,
+      );
+      if (
+        !membership ||
+        !membership.roles.some((r) => ["group_admin", "admin"].includes(r))
+      ) {
         return reply.status(403).send({ error: "Requires group_admin role" });
       }
 
@@ -129,7 +135,10 @@ export async function tenantGroupsRoutes(fastify: FastifyInstance) {
         return reply.status(403).send({ error: "Requires admin role" });
       }
       const { tenantId } = request.body as { tenantId: string };
-      const tenant = await tenantGroupsService.addTenant(request.params.id, tenantId);
+      const tenant = await tenantGroupsService.addTenant(
+        request.params.id,
+        tenantId,
+      );
       if (!tenant) return reply.status(404).send({ error: "Tenant not found" });
       return reply.send(tenant);
     },
@@ -159,12 +168,13 @@ export async function tenantGroupsRoutes(fastify: FastifyInstance) {
         }
         const tenant = await tenantGroupsService.removeTenant(
           request.params.id,
-          request.params.tenantId
+          request.params.tenantId,
         );
-        if (!tenant) return reply.status(404).send({ error: "Tenant not found in group" });
+        if (!tenant)
+          return reply.status(404).send({ error: "Tenant not found in group" });
         return reply.send({ success: true });
       },
-    }
+    },
   );
 
   // GET /v1/tenant-groups/:id/tenants — list tenants in group
@@ -182,8 +192,12 @@ export async function tenantGroupsRoutes(fastify: FastifyInstance) {
       const user = request.user;
       if (!user) return reply.status(401).send({ error: "Unauthorized" });
 
-      const membership = await tenantGroupsService.getUserMembership(user.id, request.params.id);
-      if (!membership) return reply.status(403).send({ error: "Not a group member" });
+      const membership = await tenantGroupsService.getUserMembership(
+        user.id,
+        request.params.id,
+      );
+      if (!membership)
+        return reply.status(403).send({ error: "Not a group member" });
 
       const tenants = await tenantGroupsService.listTenants(request.params.id);
       return reply.send(tenants);

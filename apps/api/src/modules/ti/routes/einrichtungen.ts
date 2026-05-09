@@ -20,7 +20,7 @@ export async function registerTiEinrichtungenRoutes(fastify: any) {
           },
         });
       }
-    }
+    },
   );
 
   // PATCH /api/v1/ti/einrichtung — Update TI / KIM / SMC-B configuration
@@ -45,7 +45,7 @@ export async function registerTiEinrichtungenRoutes(fastify: any) {
           },
         });
       }
-    }
+    },
   );
 
   // GET /api/v1/ti/smcb-antraege — List SMC-B applications
@@ -66,7 +66,7 @@ export async function registerTiEinrichtungenRoutes(fastify: any) {
           },
         });
       }
-    }
+    },
   );
 
   // POST /api/v1/ti/smcb-antraege — Create SMC-B application
@@ -99,7 +99,7 @@ export async function registerTiEinrichtungenRoutes(fastify: any) {
           },
         });
       }
-    }
+    },
   );
 
   // PATCH /api/v1/ti/smcb-antraege/:id — Update SMC-B application status
@@ -130,6 +130,6 @@ export async function registerTiEinrichtungenRoutes(fastify: any) {
           },
         });
       }
-    }
+    },
   );
 }

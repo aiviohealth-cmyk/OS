@@ -48,7 +48,9 @@ await runMigrations(dbUrl);
 {
   const { db: patchDb } = await import("@aivio/db");
   const { sql } = await import("@aivio/db");
-  await patchDb.execute(sql`ALTER TABLE tenants ADD COLUMN IF NOT EXISTS tenant_number SERIAL`);
+  await patchDb.execute(
+    sql`ALTER TABLE tenants ADD COLUMN IF NOT EXISTS tenant_number SERIAL`,
+  );
   await patchDb.execute(sql`
     DO $$ BEGIN
       IF NOT EXISTS (
@@ -58,7 +60,9 @@ await runMigrations(dbUrl);
       END IF;
     END $$
   `);
-  await patchDb.execute(sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS employee_number INTEGER`);
+  await patchDb.execute(
+    sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS employee_number INTEGER`,
+  );
   await patchDb.execute(sql`
     DO $$ BEGIN
       IF NOT EXISTS (
@@ -90,7 +94,9 @@ await runMigrations(dbUrl);
     END;
     $$ LANGUAGE plpgsql
   `);
-  await patchDb.execute(sql`DROP TRIGGER IF EXISTS trg_assign_employee_number ON users`);
+  await patchDb.execute(
+    sql`DROP TRIGGER IF EXISTS trg_assign_employee_number ON users`,
+  );
   await patchDb.execute(sql`
     CREATE TRIGGER trg_assign_employee_number
     BEFORE INSERT ON users
@@ -98,11 +104,11 @@ await runMigrations(dbUrl);
   `);
   // 0016_dsgvo_consent was missing from journal; guard ensures it applies even if Drizzle skips it
   await patchDb.execute(
-    sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS consent_given_at timestamptz`
+    sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS consent_given_at timestamptz`,
   );
   // Retry cap column added post-initial migration; idempotent guard
   await patchDb.execute(
-    sql`ALTER TABLE email_sequence_logs ADD COLUMN IF NOT EXISTS retry_count INTEGER NOT NULL DEFAULT 0`
+    sql`ALTER TABLE email_sequence_logs ADD COLUMN IF NOT EXISTS retry_count INTEGER NOT NULL DEFAULT 0`,
   );
 }
 
@@ -132,13 +138,16 @@ if (!jwtSecret) throw new Error("JWT_SECRET is required");
 await app.register(jwt, { secret: jwtSecret });
 
 // JWT authenticate decorator — used by all protected route handlers via onRequest
-app.decorate("authenticate", async (request: FastifyRequest, reply: FastifyReply) => {
-  try {
-    await request.jwtVerify();
-  } catch (err) {
-    reply.send(err);
-  }
-});
+app.decorate(
+  "authenticate",
+  async (request: FastifyRequest, reply: FastifyReply) => {
+    try {
+      await request.jwtVerify();
+    } catch (err) {
+      reply.send(err);
+    }
+  },
+);
 
 // Billing gate — returns HTTP 402 for tenants with expired subscription/trial.
 // Exempt: /api/auth/*, /api/billing/*, /api/webhooks/*, /health
@@ -146,7 +155,10 @@ app.addHook("preHandler", requireActiveBilling);
 
 // Health check
 app.get("/health", async () => {
-  return { status: "ok", version: process.env["npm_package_version"] ?? "0.0.1" };
+  return {
+    status: "ok",
+    version: process.env["npm_package_version"] ?? "0.0.1",
+  };
 });
 
 // Email sequence dispatch: runs every minute to find and send due scheduled emails.
@@ -158,14 +170,14 @@ cron.schedule(
       if (result.sent > 0 || result.failed > 0) {
         app.log.info(
           { sent: result.sent, failed: result.failed, skipped: result.skipped },
-          "Email dispatch tick"
+          "Email dispatch tick",
         );
       }
     } catch (err) {
       app.log.error({ err }, "Email dispatch cron failed");
     }
   },
-  { timezone: "UTC" }
+  { timezone: "UTC" },
 );
 
 // Register modules

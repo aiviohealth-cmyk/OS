@@ -7,8 +7,14 @@ import { Button } from "@/components/atoms/Button";
 import { QrCamera } from "./QrCamera";
 import { VerordnungsPreview } from "./VerordnungsPreview";
 import { DataMismatchAlert } from "./DataMismatchAlert";
-import { useParseVerordnungQr, useCreateVerordnung } from "@/hooks/useLeistungsplanung";
-import type { VerordnungsParsedData, VerordnungMismatchField } from "@/lib/api/leistungsplanung";
+import {
+  useParseVerordnungQr,
+  useCreateVerordnung,
+} from "@/hooks/useLeistungsplanung";
+import type {
+  VerordnungsParsedData,
+  VerordnungMismatchField,
+} from "@/lib/api/leistungsplanung";
 
 type Phase = "scan" | "review";
 
@@ -28,9 +34,13 @@ export const VerordnungsQrScanner: React.FC<VerordnungsQrScannerProps> = ({
   onSuccess,
 }) => {
   const [phase, setPhase] = useState<Phase>("scan");
-  const [parsedData, setParsedData] = useState<VerordnungsParsedData | null>(null);
+  const [parsedData, setParsedData] = useState<VerordnungsParsedData | null>(
+    null,
+  );
   const [mismatches, setMismatches] = useState<VerordnungMismatchField[]>([]);
-  const [stammdatenOverrides, setStammdatenOverrides] = useState<Record<string, string>>({});
+  const [stammdatenOverrides, setStammdatenOverrides] = useState<
+    Record<string, string>
+  >({});
 
   const parseQr = useParseVerordnungQr();
   const createVerordnung = useCreateVerordnung();
@@ -47,7 +57,7 @@ export const VerordnungsQrScanner: React.FC<VerordnungsQrScannerProps> = ({
         // keep scanning on error
       }
     },
-    [parseQr.mutateAsync]
+    [parseQr.mutateAsync],
   );
 
   const handleSave = async () => {
@@ -57,7 +67,9 @@ export const VerordnungsQrScanner: React.FC<VerordnungsQrScannerProps> = ({
       parsedData,
       planId,
       stammdatenOverrides:
-        Object.keys(stammdatenOverrides).length > 0 ? stammdatenOverrides : undefined,
+        Object.keys(stammdatenOverrides).length > 0
+          ? stammdatenOverrides
+          : undefined,
     });
     onSuccess?.();
     handleClose();
@@ -87,7 +99,12 @@ export const VerordnungsQrScanner: React.FC<VerordnungsQrScannerProps> = ({
       footer={
         phase === "review" ? (
           <div className="flex gap-2">
-            <Button variant="secondary" size="md" onClick={handleRescan} className="flex-1">
+            <Button
+              variant="secondary"
+              size="md"
+              onClick={handleRescan}
+              className="flex-1"
+            >
               Neu scannen
             </Button>
             <Button
@@ -126,7 +143,10 @@ export const VerordnungsQrScanner: React.FC<VerordnungsQrScannerProps> = ({
         {phase === "review" && parsedData && (
           <>
             <VerordnungsPreview data={parsedData} />
-            <DataMismatchAlert mismatches={mismatches} onOverridesChange={setStammdatenOverrides} />
+            <DataMismatchAlert
+              mismatches={mismatches}
+              onOverridesChange={setStammdatenOverrides}
+            />
             {createVerordnung.isError && (
               <p className="text-caption text-error-600 dark:text-error-400 text-center">
                 Speichern fehlgeschlagen. Bitte erneut versuchen.

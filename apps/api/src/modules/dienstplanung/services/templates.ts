@@ -3,11 +3,19 @@ import { db } from "@aivio/db";
 import { shiftTemplates, eq, and } from "@aivio/db";
 import type { ShiftTemplate, NewShiftTemplate } from "@aivio/db";
 
-type CreateInput = Omit<NewShiftTemplate, "id" | "tenantId" | "createdAt" | "updatedAt">;
+type CreateInput = Omit<
+  NewShiftTemplate,
+  "id" | "tenantId" | "createdAt" | "updatedAt"
+>;
 type UpdateInput = Partial<
   Pick<
     NewShiftTemplate,
-    "name" | "shiftType" | "startTime" | "endTime" | "requiredQualifications" | "isActive"
+    | "name"
+    | "shiftType"
+    | "startTime"
+    | "endTime"
+    | "requiredQualifications"
+    | "isActive"
   >
 >;
 
@@ -28,7 +36,12 @@ export class TemplatesService {
     const [tpl] = await db
       .select()
       .from(shiftTemplates)
-      .where(and(eq(shiftTemplates.id, id), eq(shiftTemplates.tenantId, this.tenantId)));
+      .where(
+        and(
+          eq(shiftTemplates.id, id),
+          eq(shiftTemplates.tenantId, this.tenantId),
+        ),
+      );
     return tpl ?? null;
   }
 
@@ -44,7 +57,12 @@ export class TemplatesService {
     const [updated] = await db
       .update(shiftTemplates)
       .set({ ...data, updatedAt: new Date() })
-      .where(and(eq(shiftTemplates.id, id), eq(shiftTemplates.tenantId, this.tenantId)))
+      .where(
+        and(
+          eq(shiftTemplates.id, id),
+          eq(shiftTemplates.tenantId, this.tenantId),
+        ),
+      )
       .returning();
     return updated ?? null;
   }
@@ -52,6 +70,11 @@ export class TemplatesService {
   async delete(id: string): Promise<void> {
     await db
       .delete(shiftTemplates)
-      .where(and(eq(shiftTemplates.id, id), eq(shiftTemplates.tenantId, this.tenantId)));
+      .where(
+        and(
+          eq(shiftTemplates.id, id),
+          eq(shiftTemplates.tenantId, this.tenantId),
+        ),
+      );
   }
 }

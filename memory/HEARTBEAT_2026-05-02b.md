@@ -9,6 +9,7 @@ type: project
 Completed GRAAAAAA-695 (eVO) and GRAAAAAA-694 (KIM-Basis) in a single commit.
 
 **What was done:**
+
 - process_lost_retry: previous session had written all code but never committed
 - Applied DB migration 0023 (4 TI/eVO tables, 7 enums, RLS policies)
 - Fixed slug collision in KIM+TI tests (added random suffix)

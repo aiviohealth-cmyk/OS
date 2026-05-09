@@ -1,11 +1,20 @@
 // @ts-nocheck
 import { db } from "@aivio/db";
 import { qualificationConstraints, eq, and } from "@aivio/db";
-import type { QualificationConstraint, NewQualificationConstraint } from "@aivio/db";
+import type {
+  QualificationConstraint,
+  NewQualificationConstraint,
+} from "@aivio/db";
 
-type CreateInput = Omit<NewQualificationConstraint, "id" | "tenantId" | "createdAt" | "updatedAt">;
+type CreateInput = Omit<
+  NewQualificationConstraint,
+  "id" | "tenantId" | "createdAt" | "updatedAt"
+>;
 type UpdateInput = Partial<
-  Pick<NewQualificationConstraint, "shiftType" | "requiredQualification" | "minCount" | "maxCount">
+  Pick<
+    NewQualificationConstraint,
+    "shiftType" | "requiredQualification" | "minCount" | "maxCount"
+  >
 >;
 
 export class ConstraintsService {
@@ -15,7 +24,10 @@ export class ConstraintsService {
     const conditions = [eq(qualificationConstraints.tenantId, this.tenantId)];
     if (shiftType)
       conditions.push(
-        eq(qualificationConstraints.shiftType, shiftType as QualificationConstraint["shiftType"])
+        eq(
+          qualificationConstraints.shiftType,
+          shiftType as QualificationConstraint["shiftType"],
+        ),
       );
     return db
       .select()
@@ -31,8 +43,8 @@ export class ConstraintsService {
       .where(
         and(
           eq(qualificationConstraints.id, id),
-          eq(qualificationConstraints.tenantId, this.tenantId)
-        )
+          eq(qualificationConstraints.tenantId, this.tenantId),
+        ),
       );
     return c ?? null;
   }
@@ -45,15 +57,18 @@ export class ConstraintsService {
     return c!;
   }
 
-  async update(id: string, data: UpdateInput): Promise<QualificationConstraint | null> {
+  async update(
+    id: string,
+    data: UpdateInput,
+  ): Promise<QualificationConstraint | null> {
     const [updated] = await db
       .update(qualificationConstraints)
       .set({ ...data, updatedAt: new Date() })
       .where(
         and(
           eq(qualificationConstraints.id, id),
-          eq(qualificationConstraints.tenantId, this.tenantId)
-        )
+          eq(qualificationConstraints.tenantId, this.tenantId),
+        ),
       )
       .returning();
     return updated ?? null;
@@ -65,8 +80,8 @@ export class ConstraintsService {
       .where(
         and(
           eq(qualificationConstraints.id, id),
-          eq(qualificationConstraints.tenantId, this.tenantId)
-        )
+          eq(qualificationConstraints.tenantId, this.tenantId),
+        ),
       );
   }
 }

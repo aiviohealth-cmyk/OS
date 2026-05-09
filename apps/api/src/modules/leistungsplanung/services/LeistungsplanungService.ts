@@ -29,7 +29,10 @@ export class LeistungsplanungService {
   async listByPatient(patientId: string) {
     const db = await createTenantDb(this.tenantId);
     return db.query.carePlans.findMany({
-      where: and(eq(carePlans.patientId, patientId), eq(carePlans.tenantId, this.tenantId)),
+      where: and(
+        eq(carePlans.patientId, patientId),
+        eq(carePlans.tenantId, this.tenantId),
+      ),
       orderBy: desc(carePlans.validFrom),
     });
   }
@@ -54,11 +57,13 @@ export class LeistungsplanungService {
       where: and(
         eq(carePlans.patientId, data.patientId),
         eq(carePlans.tenantId, this.tenantId),
-        eq(carePlans.lpStatus as any, "approved")
+        eq(carePlans.lpStatus as any, "approved"),
       ),
     });
     if (existingApproved) {
-      throw new Error("APPROVED_PLAN_EXISTS: Patient already has an approved care plan");
+      throw new Error(
+        "APPROVED_PLAN_EXISTS: Patient already has an approved care plan",
+      );
     }
 
     const [result] = await db
@@ -109,7 +114,10 @@ export class LeistungsplanungService {
     const db = await createTenantDb(this.tenantId);
 
     const plan = await db.query.carePlans.findFirst({
-      where: and(eq(carePlans.id, planId), eq(carePlans.tenantId, this.tenantId)),
+      where: and(
+        eq(carePlans.id, planId),
+        eq(carePlans.tenantId, this.tenantId),
+      ),
     });
     if (!plan) throw new Error("PLAN_NOT_FOUND");
     if ((plan as any).lpStatus === "approved") {
@@ -126,7 +134,9 @@ export class LeistungsplanungService {
         freigabeNote: dto.freigabeNote ?? null,
         updatedAt: now,
       } as any)
-      .where(and(eq(carePlans.id, planId), eq(carePlans.tenantId, this.tenantId)))
+      .where(
+        and(eq(carePlans.id, planId), eq(carePlans.tenantId, this.tenantId)),
+      )
       .returning();
 
     return result;
@@ -136,7 +146,10 @@ export class LeistungsplanungService {
     const db = await createTenantDb(this.tenantId);
 
     const plan = await db.query.carePlans.findFirst({
-      where: and(eq(carePlans.id, planId), eq(carePlans.tenantId, this.tenantId)),
+      where: and(
+        eq(carePlans.id, planId),
+        eq(carePlans.tenantId, this.tenantId),
+      ),
     });
     if (!plan) throw new Error("PLAN_NOT_FOUND");
     if ((plan as any).lpStatus !== "approved") {
@@ -148,11 +161,13 @@ export class LeistungsplanungService {
       where: and(
         eq(leistungsnachweise.patientId, (plan as any).patientId),
         eq(leistungsnachweise.tenantId, this.tenantId),
-        eq(leistungsnachweise.status, "billed")
+        eq(leistungsnachweise.status, "billed"),
       ),
     });
     if (billedLn) {
-      throw new Error("BILLED_RECORDS_EXIST: Cannot revoke plan with billed Leistungsnachweise");
+      throw new Error(
+        "BILLED_RECORDS_EXIST: Cannot revoke plan with billed Leistungsnachweise",
+      );
     }
 
     const [result] = await db
@@ -164,7 +179,9 @@ export class LeistungsplanungService {
         freigabeNote: dto.reason,
         updatedAt: new Date(),
       } as any)
-      .where(and(eq(carePlans.id, planId), eq(carePlans.tenantId, this.tenantId)))
+      .where(
+        and(eq(carePlans.id, planId), eq(carePlans.tenantId, this.tenantId)),
+      )
       .returning();
 
     return result;
@@ -174,7 +191,10 @@ export class LeistungsplanungService {
     const db = await createTenantDb(this.tenantId);
 
     const plan = await db.query.carePlans.findFirst({
-      where: and(eq(carePlans.id, planId), eq(carePlans.tenantId, this.tenantId)),
+      where: and(
+        eq(carePlans.id, planId),
+        eq(carePlans.tenantId, this.tenantId),
+      ),
     });
     if (!plan) throw new Error("PLAN_NOT_FOUND");
     if ((plan as any).lpStatus === "approved") {
@@ -183,14 +203,19 @@ export class LeistungsplanungService {
 
     await db
       .delete(carePlans)
-      .where(and(eq(carePlans.id, planId), eq(carePlans.tenantId, this.tenantId)));
+      .where(
+        and(eq(carePlans.id, planId), eq(carePlans.tenantId, this.tenantId)),
+      );
   }
 
   async addItem(planId: string, data: CreateCarePlanItem) {
     const db = await createTenantDb(this.tenantId);
 
     const plan = await db.query.carePlans.findFirst({
-      where: and(eq(carePlans.id, planId), eq(carePlans.tenantId, this.tenantId)),
+      where: and(
+        eq(carePlans.id, planId),
+        eq(carePlans.tenantId, this.tenantId),
+      ),
     });
     if (!plan) throw new Error("PLAN_NOT_FOUND");
     if ((plan as any).lpStatus === "approved") {
@@ -224,7 +249,10 @@ export class LeistungsplanungService {
     const db = await createTenantDb(this.tenantId);
 
     const plan = await db.query.carePlans.findFirst({
-      where: and(eq(carePlans.id, planId), eq(carePlans.tenantId, this.tenantId)),
+      where: and(
+        eq(carePlans.id, planId),
+        eq(carePlans.tenantId, this.tenantId),
+      ),
     });
     if (!plan) throw new Error("PLAN_NOT_FOUND");
     if ((plan as any).lpStatus === "approved") {
@@ -234,7 +262,9 @@ export class LeistungsplanungService {
     const [result] = await db
       .update(carePlanItems)
       .set({
-        ...(data.description !== undefined && { description: data.description }),
+        ...(data.description !== undefined && {
+          description: data.description,
+        }),
         ...(data.leistungskomplexId !== undefined && {
           leistungskomplexId: data.leistungskomplexId,
         }),
@@ -251,12 +281,18 @@ export class LeistungsplanungService {
         ...(data.zeitfensterBis !== undefined && {
           zeitfensterBis: data.zeitfensterBis,
         }),
-        ...(data.frequenzArt !== undefined && { frequenzArt: data.frequenzArt }),
-        ...(data.frequenzWert !== undefined && { frequenzWert: data.frequenzWert }),
+        ...(data.frequenzArt !== undefined && {
+          frequenzArt: data.frequenzArt,
+        }),
+        ...(data.frequenzWert !== undefined && {
+          frequenzWert: data.frequenzWert,
+        }),
         ...(data.sgbType !== undefined && { sgbType: data.sgbType }),
         ...(data.budgetArt !== undefined && { budgetArt: data.budgetArt }),
       } as any)
-      .where(and(eq(carePlanItems.id, itemId), eq(carePlanItems.carePlanId, planId)))
+      .where(
+        and(eq(carePlanItems.id, itemId), eq(carePlanItems.carePlanId, planId)),
+      )
       .returning();
 
     return result;
@@ -266,16 +302,23 @@ export class LeistungsplanungService {
     const db = await createTenantDb(this.tenantId);
 
     const plan = await db.query.carePlans.findFirst({
-      where: and(eq(carePlans.id, planId), eq(carePlans.tenantId, this.tenantId)),
+      where: and(
+        eq(carePlans.id, planId),
+        eq(carePlans.tenantId, this.tenantId),
+      ),
     });
     if (!plan) throw new Error("PLAN_NOT_FOUND");
     if ((plan as any).lpStatus === "approved") {
-      throw new Error("PLAN_APPROVED: Cannot remove items from an approved plan");
+      throw new Error(
+        "PLAN_APPROVED: Cannot remove items from an approved plan",
+      );
     }
 
     await db
       .delete(carePlanItems)
-      .where(and(eq(carePlanItems.id, itemId), eq(carePlanItems.carePlanId, planId)));
+      .where(
+        and(eq(carePlanItems.id, itemId), eq(carePlanItems.carePlanId, planId)),
+      );
   }
 
   // Touren-Integration: Einsätze aus freigegebenem Plan generieren

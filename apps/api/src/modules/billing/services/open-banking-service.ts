@@ -45,12 +45,16 @@ export interface IOpenBankingProvider {
   initiateConnection(tenantId: string): Promise<ConnectionUrl>;
 
   /** Handle OAuth callback — persists account, returns stored BankAccount */
-  handleCallback(tenantId: string, code: string, state: string): Promise<ProviderBankAccount>;
+  handleCallback(
+    tenantId: string,
+    code: string,
+    state: string,
+  ): Promise<ProviderBankAccount>;
 
   /** Fetch recent transactions from provider */
   syncTransactions(
     bankAccountId: string,
-    accessTokenEncrypted: string
+    accessTokenEncrypted: string,
   ): Promise<ProviderTransaction[]>;
 
   /** Handle real-time webhook from provider */
@@ -73,7 +77,7 @@ export class MockOpenBankingProvider implements IOpenBankingProvider {
   async handleCallback(
     _tenantId: string,
     _code: string,
-    _state: string
+    _state: string,
   ): Promise<ProviderBankAccount> {
     return {
       externalAccountId: `mock-${crypto.randomBytes(8).toString("hex")}`,
@@ -86,7 +90,7 @@ export class MockOpenBankingProvider implements IOpenBankingProvider {
 
   async syncTransactions(
     _bankAccountId: string,
-    _accessTokenEncrypted: string
+    _accessTokenEncrypted: string,
   ): Promise<ProviderTransaction[]> {
     return [];
   }
@@ -99,14 +103,24 @@ export class MockOpenBankingProvider implements IOpenBankingProvider {
 // ─── Open Banking Service ─────────────────────────────────────────────────────
 
 export class OpenBankingService {
-  constructor(private provider: IOpenBankingProvider = new MockOpenBankingProvider()) {}
+  constructor(
+    private provider: IOpenBankingProvider = new MockOpenBankingProvider(),
+  ) {}
 
   async initiateConnection(tenantId: string): Promise<ConnectionUrl> {
     return this.provider.initiateConnection(tenantId);
   }
 
-  async handleCallback(tenantId: string, code: string, state: string): Promise<BankAccount> {
-    const providerAccount = await this.provider.handleCallback(tenantId, code, state);
+  async handleCallback(
+    tenantId: string,
+    code: string,
+    state: string,
+  ): Promise<BankAccount> {
+    const providerAccount = await this.provider.handleCallback(
+      tenantId,
+      code,
+      state,
+    );
 
     let [account] = await db
       .insert(bankAccounts)
@@ -131,8 +145,11 @@ export class OpenBankingService {
         .where(
           and(
             eq(bankAccounts.tenantId, tenantId),
-            eq(bankAccounts.externalAccountId, providerAccount.externalAccountId)
-          )
+            eq(
+              bankAccounts.externalAccountId,
+              providerAccount.externalAccountId,
+            ),
+          ),
         );
     }
 
@@ -143,20 +160,33 @@ export class OpenBankingService {
     return db
       .select()
       .from(bankAccounts)
-      .where(and(eq(bankAccounts.tenantId, tenantId), eq(bankAccounts.status, "active")));
+      .where(
+        and(
+          eq(bankAccounts.tenantId, tenantId),
+          eq(bankAccounts.status, "active"),
+        ),
+      );
   }
 
-  async syncTransactions(tenantId: string, bankAccountId: string): Promise<number> {
+  async syncTransactions(
+    tenantId: string,
+    bankAccountId: string,
+  ): Promise<number> {
     const [account] = await db
       .select()
       .from(bankAccounts)
-      .where(and(eq(bankAccounts.id, bankAccountId), eq(bankAccounts.tenantId, tenantId)));
+      .where(
+        and(
+          eq(bankAccounts.id, bankAccountId),
+          eq(bankAccounts.tenantId, tenantId),
+        ),
+      );
 
     if (!account) throw new Error(`Bank account ${bankAccountId} not found`);
 
     const providerTxns = await this.provider.syncTransactions(
       bankAccountId,
-      account.accessTokenEncrypted
+      account.accessTokenEncrypted,
     );
 
     let imported = 0;

@@ -28,9 +28,15 @@ export const companyOnboardingWizard = pgTable("company_onboarding_wizard", {
   // Tracks which wizard steps have been filled (e.g. ["hkp","ik","bank","staff","qm"])
   completedSteps: jsonb("completed_steps").$type<string[]>().default([]),
 
-  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
-  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  createdAt: timestamp("created_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
 });
 
-export type CompanyOnboardingWizard = typeof companyOnboardingWizard.$inferSelect;
-export type NewCompanyOnboardingWizard = typeof companyOnboardingWizard.$inferInsert;
+export type CompanyOnboardingWizard =
+  typeof companyOnboardingWizard.$inferSelect;
+export type NewCompanyOnboardingWizard =
+  typeof companyOnboardingWizard.$inferInsert;

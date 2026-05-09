@@ -41,10 +41,10 @@ export async function tourVersionsRoutes(fastify: any) {
       const versions = await tourVersionsService.listVersions(
         tenantId,
         request.params.id,
-        request.query.limit ?? 10
+        request.query.limit ?? 10,
       );
       return reply.send(versions);
-    }
+    },
   );
 
   // GET /v1/tours/:id/versions/:versionId — get full version including visits snapshot
@@ -53,7 +53,8 @@ export async function tourVersionsRoutes(fastify: any) {
     {
       onRequest: [fastify.authenticate],
       schema: {
-        description: "Get a specific tour version including its full visits snapshot.",
+        description:
+          "Get a specific tour version including its full visits snapshot.",
         tags: ["Tours"],
         params: {
           type: "object",
@@ -72,11 +73,12 @@ export async function tourVersionsRoutes(fastify: any) {
       const version = await tourVersionsService.getVersion(
         tenantId,
         request.params.id,
-        request.params.versionId
+        request.params.versionId,
       );
-      if (!version) return reply.status(404).send({ error: "Version not found" });
+      if (!version)
+        return reply.status(404).send({ error: "Version not found" });
       return reply.send(version);
-    }
+    },
   );
 
   // POST /v1/tours/:id/versions — save current state as a new draft version
@@ -107,7 +109,11 @@ export async function tourVersionsRoutes(fastify: any) {
 
       try {
         const { comment } = saveDraftBody.parse(request.body ?? {});
-        const version = await tourVersionsService.saveDraft(tenantId, request.params.id, comment);
+        const version = await tourVersionsService.saveDraft(
+          tenantId,
+          request.params.id,
+          comment,
+        );
         return reply.status(201).send(version);
       } catch (err) {
         if ((err as Error).message.includes("not found")) {
@@ -115,7 +121,7 @@ export async function tourVersionsRoutes(fastify: any) {
         }
         return reply.status(400).send({ error: String(err) });
       }
-    }
+    },
   );
 
   // POST /v1/tours/:id/release — release tour (Pfleger sehen die Tour), creates new draft version
@@ -148,7 +154,11 @@ export async function tourVersionsRoutes(fastify: any) {
 
       try {
         const { comment } = releaseBody.parse(request.body ?? {});
-        const result = await tourVersionsService.releaseTour(tenantId, request.params.id, comment);
+        const result = await tourVersionsService.releaseTour(
+          tenantId,
+          request.params.id,
+          comment,
+        );
 
         broadcast(tenantId, {
           type: "tour:released",
@@ -165,6 +175,6 @@ export async function tourVersionsRoutes(fastify: any) {
         }
         return reply.status(400).send({ error: String(err) });
       }
-    }
+    },
   );
 }

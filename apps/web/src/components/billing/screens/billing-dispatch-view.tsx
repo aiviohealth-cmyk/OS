@@ -42,7 +42,11 @@ function EconomicSummary({
   periodId,
   year,
   month,
-}: { periodId: string; year: number; month: number }) {
+}: {
+  periodId: string;
+  year: number;
+  month: number;
+}) {
   const { data } = useQuery({
     queryKey: ["dispatch-summary", periodId],
     queryFn: () => billingClient.getDispatchSummary(periodId),
@@ -68,7 +72,9 @@ function EconomicSummary({
 
   return (
     <div className="bg-gray-50 border border-gray-200 rounded-lg p-4">
-      <div className="font-semibold text-gray-900 mb-1">Abrechnung {periodLabel}</div>
+      <div className="font-semibold text-gray-900 mb-1">
+        Abrechnung {periodLabel}
+      </div>
       <div className="text-2xl font-bold text-gray-900 mb-3">
         {data
           ? ((data.totalRevenueCents ?? 0) / 100).toLocaleString("de-DE", {
@@ -79,15 +85,21 @@ function EconomicSummary({
       </div>
       <div className="grid grid-cols-3 gap-2 text-sm text-center">
         <div className="bg-white rounded p-2 border border-gray-100">
-          <div className="font-bold text-gray-900">{data?.kostentraegerCount ?? "—"}</div>
+          <div className="font-bold text-gray-900">
+            {data?.kostentraegerCount ?? "—"}
+          </div>
           <div className="text-gray-500 text-xs">Kostenträger</div>
         </div>
         <div className="bg-white rounded p-2 border border-gray-100">
-          <div className="font-bold text-gray-900">{data?.caseCount ?? "—"}</div>
+          <div className="font-bold text-gray-900">
+            {data?.caseCount ?? "—"}
+          </div>
           <div className="text-gray-500 text-xs">Fälle</div>
         </div>
         <div className="bg-white rounded p-2 border border-gray-100">
-          <div className="font-bold text-gray-900">{data?.positionCount ?? "—"}</div>
+          <div className="font-bold text-gray-900">
+            {data?.positionCount ?? "—"}
+          </div>
           <div className="text-gray-500 text-xs">Positionen</div>
         </div>
       </div>
@@ -162,7 +174,9 @@ function PaymentTermsSelector({
           />
           <div>
             <div className="text-sm font-medium text-gray-900">Standard</div>
-            <div className="text-xs text-gray-500">kassenkonforme Zahlungsfrist</div>
+            <div className="text-xs text-gray-500">
+              kassenkonforme Zahlungsfrist
+            </div>
           </div>
         </label>
 
@@ -186,7 +200,9 @@ function PaymentTermsSelector({
             {terms.mode === "factoring" && (
               <select
                 value={terms.factoringOptionId ?? ""}
-                onChange={(e) => onChange({ ...terms, factoringOptionId: e.target.value })}
+                onChange={(e) =>
+                  onChange({ ...terms, factoringOptionId: e.target.value })
+                }
                 className="mt-1 w-full text-sm border border-gray-300 rounded px-2 py-1 bg-white"
               >
                 {options.map((opt) => (
@@ -210,10 +226,14 @@ function PaymentTermsSelector({
         <input
           type="checkbox"
           checked={terms.saveAsDefault ?? false}
-          onChange={(e) => onChange({ ...terms, saveAsDefault: e.target.checked })}
+          onChange={(e) =>
+            onChange({ ...terms, saveAsDefault: e.target.checked })
+          }
           className="text-blue-600"
         />
-        <span className="text-xs text-gray-600">Als Standard für nächste Abrechnung speichern</span>
+        <span className="text-xs text-gray-600">
+          Als Standard für nächste Abrechnung speichern
+        </span>
       </label>
     </div>
   );
@@ -221,9 +241,19 @@ function PaymentTermsSelector({
 
 // ─── DTA-Versand Tab ──────────────────────────────────────────────────────────
 
-function DTATab({ periodId, year, month }: { periodId: string; year: number; month: number }) {
+function DTATab({
+  periodId,
+  year,
+  month,
+}: {
+  periodId: string;
+  year: number;
+  month: number;
+}) {
   const [jobStates, setJobStates] = useState<Record<string, DTAJobState>>({});
-  const [allBatchJobIds, setAllBatchJobIds] = useState<Record<string, string>>({});
+  const [allBatchJobIds, setAllBatchJobIds] = useState<Record<string, string>>(
+    {},
+  );
 
   const { data: summaryData } = useQuery({
     queryKey: ["dispatch-summary", periodId],
@@ -243,13 +273,17 @@ function DTATab({ periodId, year, month }: { periodId: string; year: number; mon
   const hasBatchJobs = Object.keys(allBatchJobIds).length > 0;
   const allTerminal =
     hasBatchJobs &&
-    Object.values(jobStates).every((j) => j.status === "done" || j.status === "failed");
+    Object.values(jobStates).every(
+      (j) => j.status === "done" || j.status === "failed",
+    );
 
   const { data: polledResults } = useQuery({
     queryKey: ["dta-batch-jobs", periodId],
     queryFn: () =>
       Promise.all(
-        Object.values(allBatchJobIds).map((jobId) => billingClient.getDTABatchJob(jobId))
+        Object.values(allBatchJobIds).map((jobId) =>
+          billingClient.getDTABatchJob(jobId),
+        ),
       ),
     enabled: hasBatchJobs && !allTerminal,
     refetchInterval: hasBatchJobs && !allTerminal ? 2000 : false,
@@ -310,13 +344,16 @@ function DTATab({ periodId, year, month }: { periodId: string; year: number; mon
         kostentraegerIk: kt.ik,
         kostentraegerName: kt.name,
         status: "idle" as const,
-      }
+      },
   );
 
-  const allDone = displayItems.length > 0 && displayItems.every((j) => j.status === "done");
+  const allDone =
+    displayItems.length > 0 && displayItems.every((j) => j.status === "done");
   const anyProcessing =
     batchExportMutation.isPending ||
-    displayItems.some((j) => j.status === "queued" || j.status === "processing");
+    displayItems.some(
+      (j) => j.status === "queued" || j.status === "processing",
+    );
 
   const handleDownload = async (job: DTAJobState) => {
     if (!job.dtaFileId) return;
@@ -341,13 +378,19 @@ function DTATab({ periodId, year, month }: { periodId: string; year: number; mon
       failed: { label: "Fehler", cls: "bg-red-100 text-red-700" },
     };
     const s = map[status];
-    return <span className={`px-2 py-0.5 rounded text-xs font-medium ${s.cls}`}>{s.label}</span>;
+    return (
+      <span className={`px-2 py-0.5 rounded text-xs font-medium ${s.cls}`}>
+        {s.label}
+      </span>
+    );
   };
 
   return (
     <div className="flex flex-col h-full">
       <div className="flex items-center justify-between mb-3">
-        <p className="text-sm text-gray-600">DTA §302 — Batch-Versand aller Kostenträger</p>
+        <p className="text-sm text-gray-600">
+          DTA §302 — Batch-Versand aller Kostenträger
+        </p>
         <button
           type="button"
           onClick={handleBatchExport}
@@ -368,12 +411,18 @@ function DTATab({ periodId, year, month }: { periodId: string; year: number; mon
               <div className="font-medium text-sm text-gray-900 truncate">
                 {job.kostentraegerName}
               </div>
-              <div className="text-xs text-gray-500">IK: {job.kostentraegerIk}</div>
+              <div className="text-xs text-gray-500">
+                IK: {job.kostentraegerIk}
+              </div>
               {job.status === "done" && job.fileName && (
-                <div className="text-xs text-green-600 mt-0.5 truncate">{job.fileName}</div>
+                <div className="text-xs text-green-600 mt-0.5 truncate">
+                  {job.fileName}
+                </div>
               )}
               {job.status === "failed" && job.errorMessage && (
-                <div className="text-xs text-red-600 mt-0.5">{job.errorMessage}</div>
+                <div className="text-xs text-red-600 mt-0.5">
+                  {job.errorMessage}
+                </div>
               )}
             </div>
 
@@ -405,14 +454,19 @@ function DTATab({ periodId, year, month }: { periodId: string; year: number; mon
 // ─── eLNW-Tab ────────────────────────────────────────────────────────────────
 
 function ElnwStatusBadge({ status }: { status: ElnwSubmission["status"] }) {
-  const map: Record<ElnwSubmission["status"], { label: string; cls: string }> = {
-    pending: { label: "Ausstehend", cls: "bg-gray-100 text-gray-600" },
-    submitted: { label: "Eingereicht", cls: "bg-blue-100 text-blue-700" },
-    confirmed: { label: "Bestätigt", cls: "bg-green-100 text-green-700" },
-    rejected: { label: "Abgelehnt", cls: "bg-red-100 text-red-700" },
-  };
+  const map: Record<ElnwSubmission["status"], { label: string; cls: string }> =
+    {
+      pending: { label: "Ausstehend", cls: "bg-gray-100 text-gray-600" },
+      submitted: { label: "Eingereicht", cls: "bg-blue-100 text-blue-700" },
+      confirmed: { label: "Bestätigt", cls: "bg-green-100 text-green-700" },
+      rejected: { label: "Abgelehnt", cls: "bg-red-100 text-red-700" },
+    };
   const s = map[status];
-  return <span className={`px-2 py-0.5 rounded text-xs font-medium ${s.cls}`}>{s.label}</span>;
+  return (
+    <span className={`px-2 py-0.5 rounded text-xs font-medium ${s.cls}`}>
+      {s.label}
+    </span>
+  );
 }
 
 function ElnwTab({ periodId }: { periodId: string }) {
@@ -427,10 +481,18 @@ function ElnwTab({ periodId }: { periodId: string }) {
         periodId,
         kostentraegerIk: kt.ik,
         kostentraegerName: kt.name,
-        status: (["pending", "submitted", "confirmed", "pending", "rejected", "pending"] as const)[
-          i % 6
-        ],
-        submittedAt: i > 0 ? new Date(Date.now() - i * 3600000).toISOString() : undefined,
+        status: (
+          [
+            "pending",
+            "submitted",
+            "confirmed",
+            "pending",
+            "rejected",
+            "pending",
+          ] as const
+        )[i % 6],
+        submittedAt:
+          i > 0 ? new Date(Date.now() - i * 3600000).toISOString() : undefined,
         referenceId: i > 0 ? `REF-${kt.ik}-001` : undefined,
         errorMessage: i === 4 ? "Ungültige IK-Nummer" : undefined,
       })) as ElnwSubmission[],
@@ -473,17 +535,24 @@ function ElnwTab({ periodId }: { periodId: string }) {
         </button>
       </div>
 
-      {isLoading && <div className="text-center text-gray-500 py-4 text-sm">Laden…</div>}
+      {isLoading && (
+        <div className="text-center text-gray-500 py-4 text-sm">Laden…</div>
+      )}
 
       <div className="flex-1 overflow-y-auto space-y-2">
         {submissions.map((sub) => (
-          <div key={sub.id} className="p-3 border border-gray-200 rounded-lg bg-white">
+          <div
+            key={sub.id}
+            className="p-3 border border-gray-200 rounded-lg bg-white"
+          >
             <div className="flex items-start justify-between gap-2">
               <div className="flex-1 min-w-0">
                 <div className="font-medium text-sm text-gray-900 truncate">
                   {sub.kostentraegerName}
                 </div>
-                <div className="text-xs text-gray-500">IK: {sub.kostentraegerIk}</div>
+                <div className="text-xs text-gray-500">
+                  IK: {sub.kostentraegerIk}
+                </div>
               </div>
               <div className="flex items-center gap-2 shrink-0">
                 <ElnwStatusBadge status={sub.status} />
@@ -515,9 +584,13 @@ function ElnwTab({ periodId }: { periodId: string }) {
                   </div>
                 )}
                 {sub.referenceId && (
-                  <div className="text-xs text-gray-500">Ref: {sub.referenceId}</div>
+                  <div className="text-xs text-gray-500">
+                    Ref: {sub.referenceId}
+                  </div>
                 )}
-                {sub.errorMessage && <div className="text-xs text-red-600">{sub.errorMessage}</div>}
+                {sub.errorMessage && (
+                  <div className="text-xs text-red-600">{sub.errorMessage}</div>
+                )}
               </div>
             )}
           </div>
@@ -542,7 +615,8 @@ export function BillingDispatchView({
   });
 
   const saveTermsMutation = useMutation({
-    mutationFn: () => billingClient.setPaymentTerms(billingPeriodId, paymentTerms),
+    mutationFn: () =>
+      billingClient.setPaymentTerms(billingPeriodId, paymentTerms),
   });
 
   const handleComplete = async () => {
@@ -554,7 +628,9 @@ export function BillingDispatchView({
     <div className="flex flex-col h-full bg-white">
       {/* Header */}
       <div className="p-4 border-b border-gray-200 flex items-center justify-between">
-        <h2 className="text-lg font-bold text-gray-900">Abrechnung Versenden</h2>
+        <h2 className="text-lg font-bold text-gray-900">
+          Abrechnung Versenden
+        </h2>
         <button
           type="button"
           onClick={onCancel}

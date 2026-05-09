@@ -15,14 +15,22 @@ export async function registerPdfExportRoutes(fastify: any) {
           ? modules.split(",")
           : ["vitals", "sis", "care-plan", "expert", "wounds"];
 
-        const pdfBuffer = await generatePatientPdf(patientId, tenantId, moduleList);
+        const pdfBuffer = await generatePatientPdf(
+          patientId,
+          tenantId,
+          moduleList,
+        );
 
         reply.header("Content-Type", "application/pdf");
-        reply.header("Content-Disposition", `attachment; filename="patient-${patientId}.pdf"`);
+        reply.header(
+          "Content-Disposition",
+          `attachment; filename="patient-${patientId}.pdf"`,
+        );
 
         return reply.send(pdfBuffer);
       } catch (error) {
-        const message = error instanceof Error ? error.message : "Failed to generate PDF";
+        const message =
+          error instanceof Error ? error.message : "Failed to generate PDF";
         if (message.toLowerCase().includes("not found")) {
           return reply.code(404).send({
             error: {
@@ -38,6 +46,6 @@ export async function registerPdfExportRoutes(fastify: any) {
           },
         });
       }
-    }
+    },
   );
 }

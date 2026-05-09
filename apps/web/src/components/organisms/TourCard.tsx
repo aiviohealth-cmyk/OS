@@ -60,7 +60,9 @@ export const TourCard: React.FC<TourCardProps> = ({
               <h3 className="text-h3 font-semibold text-slate-900 dark:text-slate-50">
                 {task.patientName}
               </h3>
-              <p className="text-caption text-slate-600 dark:text-slate-400 mt-1">{task.address}</p>
+              <p className="text-caption text-slate-600 dark:text-slate-400 mt-1">
+                {task.address}
+              </p>
             </div>
 
             {/* Care Type Badge */}

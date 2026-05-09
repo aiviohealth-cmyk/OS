@@ -1,6 +1,10 @@
 import { useState, useEffect } from "react";
 import { reportingV2Client } from "@/lib/api/reporting";
-import type { RevenueKPIResponse, MDKResponse, QPRResponse } from "@/lib/api/reporting";
+import type {
+  RevenueKPIResponse,
+  MDKResponse,
+  QPRResponse,
+} from "@/lib/api/reporting";
 
 interface UseRevenueKPIsResult {
   data: RevenueKPIResponse | null;
@@ -9,7 +13,9 @@ interface UseRevenueKPIsResult {
   refetch: () => void;
 }
 
-export function useRevenueKPIs(period: "month" | "year" = "month"): UseRevenueKPIsResult {
+export function useRevenueKPIs(
+  period: "month" | "year" = "month",
+): UseRevenueKPIsResult {
   const [data, setData] = useState<RevenueKPIResponse | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [isError, setIsError] = useState(false);

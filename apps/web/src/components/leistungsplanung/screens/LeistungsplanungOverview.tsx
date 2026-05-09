@@ -2,7 +2,10 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { useLeistungsplaene, usePflegebudget } from "@/hooks/useLeistungsplanung";
+import {
+  useLeistungsplaene,
+  usePflegebudget,
+} from "@/hooks/useLeistungsplanung";
 import { PflegebudgetWidget } from "../PflegebudgetWidget";
 import { LeistungsplanungStatusBadge } from "../LeistungsplanungStatusBadge";
 import { VerordnungsQrScanner } from "../VerordnungsQrScanner";
@@ -17,8 +20,15 @@ function currentMonthIso(): string {
   return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
 }
 
-export function LeistungsplanungOverview({ patientId }: LeistungsplanungOverviewProps) {
-  const { data: plaene, isLoading, isError, refetch } = useLeistungsplaene(patientId);
+export function LeistungsplanungOverview({
+  patientId,
+}: LeistungsplanungOverviewProps) {
+  const {
+    data: plaene,
+    isLoading,
+    isError,
+    refetch,
+  } = useLeistungsplaene(patientId);
   const { data: budget } = usePflegebudget(patientId, currentMonthIso());
   const [scannerOpen, setScannerOpen] = useState(false);
 
@@ -26,7 +36,9 @@ export function LeistungsplanungOverview({ patientId }: LeistungsplanungOverview
     <div className="min-h-screen bg-slate-50 dark:bg-slate-900 pb-20">
       {/* Header */}
       <header className="sticky top-0 z-10 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-700 px-4 py-3 flex items-center justify-between">
-        <h1 className="text-h2 font-bold text-slate-900 dark:text-slate-50">Leistungsplanung</h1>
+        <h1 className="text-h2 font-bold text-slate-900 dark:text-slate-50">
+          Leistungsplanung
+        </h1>
         <div className="flex items-center gap-2">
           <Button
             variant="secondary"
@@ -50,7 +62,9 @@ export function LeistungsplanungOverview({ patientId }: LeistungsplanungOverview
 
         {/* Plans list */}
         <section>
-          <h2 className="text-h3 font-semibold text-slate-900 dark:text-slate-50 mb-3">Pläne</h2>
+          <h2 className="text-h3 font-semibold text-slate-900 dark:text-slate-50 mb-3">
+            Pläne
+          </h2>
 
           {isLoading && (
             <div className="space-y-2">
@@ -65,8 +79,15 @@ export function LeistungsplanungOverview({ patientId }: LeistungsplanungOverview
 
           {isError && (
             <div className="rounded-lg bg-error-50 dark:bg-error-900/20 border border-error-200 dark:border-error-700 p-4 text-center">
-              <p className="text-body text-error-700 dark:text-error-300">Fehler beim Laden.</p>
-              <Button variant="ghost" size="sm" onClick={() => refetch()} className="mt-2">
+              <p className="text-body text-error-700 dark:text-error-300">
+                Fehler beim Laden.
+              </p>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => refetch()}
+                className="mt-2"
+              >
                 Erneut versuchen
               </Button>
             </div>

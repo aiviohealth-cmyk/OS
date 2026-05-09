@@ -33,7 +33,12 @@ export default function AufgabenPage() {
   const [loading, setLoading] = useState(true);
   const [showModal, setShowModal] = useState(false);
   const [assignableUsers, setAssignableUsers] = useState<AssignableUser[]>([]);
-  const [form, setForm] = useState({ title: "", description: "", dueDate: "", assigneeUserId: "" });
+  const [form, setForm] = useState({
+    title: "",
+    description: "",
+    dueDate: "",
+    assigneeUserId: "",
+  });
   const [saving, setSaving] = useState(false);
   const [undoTask, setUndoTask] = useState<{
     id: string;
@@ -60,7 +65,9 @@ export default function AufgabenPage() {
     setShowModal(true);
     if (assignableUsers.length === 0) {
       try {
-        const data = await apiClient.get<AssignableUser[]>("/api/v1/tasks/assignable-users");
+        const data = await apiClient.get<AssignableUser[]>(
+          "/api/v1/tasks/assignable-users",
+        );
         setAssignableUsers(data);
       } catch {}
     }
@@ -79,7 +86,9 @@ export default function AufgabenPage() {
       await apiClient.post("/api/v1/tasks", {
         title: form.title.trim(),
         description: form.description.trim() || undefined,
-        dueDate: form.dueDate ? new Date(form.dueDate).toISOString() : undefined,
+        dueDate: form.dueDate
+          ? new Date(form.dueDate).toISOString()
+          : undefined,
         assigneeUserId: form.assigneeUserId || undefined,
       });
       closeModal();
@@ -93,7 +102,9 @@ export default function AufgabenPage() {
     const newStatus = task.status === "done" ? "open" : "done";
 
     // Optimistic update
-    setTasks((prev) => prev.map((t) => (t.id === task.id ? { ...t, status: newStatus } : t)));
+    setTasks((prev) =>
+      prev.map((t) => (t.id === task.id ? { ...t, status: newStatus } : t)),
+    );
 
     if (newStatus === "done") {
       // 5s undo window
@@ -102,7 +113,9 @@ export default function AufgabenPage() {
         try {
           await apiClient.patch(`/api/v1/tasks/${task.id}`, { status: "done" });
         } catch {
-          setTasks((prev) => prev.map((t) => (t.id === task.id ? { ...t, status: "open" } : t)));
+          setTasks((prev) =>
+            prev.map((t) => (t.id === task.id ? { ...t, status: "open" } : t)),
+          );
         }
       }, 5000);
       setUndoTask((prev) => {
@@ -117,7 +130,9 @@ export default function AufgabenPage() {
       try {
         await apiClient.patch(`/api/v1/tasks/${task.id}`, { status: "open" });
       } catch {
-        setTasks((prev) => prev.map((t) => (t.id === task.id ? { ...t, status: "done" } : t)));
+        setTasks((prev) =>
+          prev.map((t) => (t.id === task.id ? { ...t, status: "done" } : t)),
+        );
       }
     }
   }
@@ -126,7 +141,9 @@ export default function AufgabenPage() {
     if (!undoTask) return;
     clearTimeout(undoTask.timer);
     setUndoTask(null);
-    setTasks((prev) => prev.map((t) => (t.id === undoTask.id ? { ...t, status: "open" } : t)));
+    setTasks((prev) =>
+      prev.map((t) => (t.id === undoTask.id ? { ...t, status: "open" } : t)),
+    );
   }
 
   async function handleDelete(id: string) {
@@ -154,7 +171,9 @@ export default function AufgabenPage() {
     <div className="min-h-screen bg-slate-50 dark:bg-slate-950">
       {/* Header */}
       <div className="sticky top-0 z-20 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-700 px-4 sm:px-6 py-4 flex items-center justify-between">
-        <h1 className="text-xl font-semibold text-slate-900 dark:text-slate-50">Aufgaben</h1>
+        <h1 className="text-xl font-semibold text-slate-900 dark:text-slate-50">
+          Aufgaben
+        </h1>
       </div>
 
       {/* Tabs */}
@@ -183,7 +202,9 @@ export default function AufgabenPage() {
         ) : tasks.length === 0 ? (
           <div className="text-center py-16 text-slate-400">
             <p className="text-lg">Keine Aufgaben</p>
-            <p className="text-sm mt-1">Erstelle eine neue Aufgabe mit dem + Button</p>
+            <p className="text-sm mt-1">
+              Erstelle eine neue Aufgabe mit dem + Button
+            </p>
           </div>
         ) : (
           <div className="space-y-2">
@@ -197,7 +218,9 @@ export default function AufgabenPage() {
                 <button
                   type="button"
                   aria-label={
-                    task.status === "done" ? "Als offen markieren" : "Als erledigt markieren"
+                    task.status === "done"
+                      ? "Als offen markieren"
+                      : "Als erledigt markieren"
                   }
                   onClick={() => toggleDone(task)}
                   className={`mt-0.5 w-5 h-5 rounded border-2 shrink-0 flex items-center justify-center transition-colors ${
@@ -215,7 +238,11 @@ export default function AufgabenPage() {
                       viewBox="0 0 24 24"
                       aria-hidden={true}
                     >
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        d="M5 13l4 4L19 7"
+                      />
                     </svg>
                   )}
                 </button>
@@ -227,7 +254,9 @@ export default function AufgabenPage() {
                     {task.title}
                   </p>
                   {task.description && (
-                    <p className="text-sm text-slate-500 mt-0.5 truncate">{task.description}</p>
+                    <p className="text-sm text-slate-500 mt-0.5 truncate">
+                      {task.description}
+                    </p>
                   )}
                   <div className="flex items-center gap-3 mt-1 flex-wrap">
                     {task.dueDate && (
@@ -260,7 +289,11 @@ export default function AufgabenPage() {
                       viewBox="0 0 24 24"
                       aria-hidden={true}
                     >
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        d="M6 18L18 6M6 6l12 12"
+                      />
                     </svg>
                   </button>
                 )}
@@ -299,7 +332,11 @@ export default function AufgabenPage() {
           viewBox="0 0 24 24"
           aria-hidden={true}
         >
-          <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            d="M12 4v16m8-8H4"
+          />
         </svg>
       </button>
 
@@ -338,7 +375,9 @@ export default function AufgabenPage() {
                   type="text"
                   required
                   value={form.title}
-                  onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))}
+                  onChange={(e) =>
+                    setForm((f) => ({ ...f, title: e.target.value }))
+                  }
                   placeholder="Was muss erledigt werden?"
                   className="w-full border border-slate-300 dark:border-slate-600 rounded-lg px-3 py-2 text-sm bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-50 focus:outline-none focus:ring-2 focus:ring-blue-500"
                 />
@@ -355,7 +394,9 @@ export default function AufgabenPage() {
                   id="task-desc"
                   rows={2}
                   value={form.description}
-                  onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))}
+                  onChange={(e) =>
+                    setForm((f) => ({ ...f, description: e.target.value }))
+                  }
                   placeholder="Optionale Details…"
                   className="w-full border border-slate-300 dark:border-slate-600 rounded-lg px-3 py-2 text-sm bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-50 focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
                 />
@@ -372,7 +413,9 @@ export default function AufgabenPage() {
                   id="task-due"
                   type="date"
                   value={form.dueDate}
-                  onChange={(e) => setForm((f) => ({ ...f, dueDate: e.target.value }))}
+                  onChange={(e) =>
+                    setForm((f) => ({ ...f, dueDate: e.target.value }))
+                  }
                   className="w-full border border-slate-300 dark:border-slate-600 rounded-lg px-3 py-2 text-sm bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-50 focus:outline-none focus:ring-2 focus:ring-blue-500"
                 />
               </div>
@@ -387,7 +430,9 @@ export default function AufgabenPage() {
                 <select
                   id="task-assignee"
                   value={form.assigneeUserId}
-                  onChange={(e) => setForm((f) => ({ ...f, assigneeUserId: e.target.value }))}
+                  onChange={(e) =>
+                    setForm((f) => ({ ...f, assigneeUserId: e.target.value }))
+                  }
                   className="w-full border border-slate-300 dark:border-slate-600 rounded-lg px-3 py-2 text-sm bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-50 focus:outline-none focus:ring-2 focus:ring-blue-500"
                 >
                   <option value="">Niemandem zugewiesen</option>

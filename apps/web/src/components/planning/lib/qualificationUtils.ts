@@ -10,6 +10,8 @@ export function getHighestQualification(quals: string[]): string | null {
   const first = quals[0];
   if (first === undefined) return null;
   return quals.reduce((highest, q) => {
-    return (QUALIFICATION_RANK[q] ?? 0) > (QUALIFICATION_RANK[highest] ?? 0) ? q : highest;
+    return (QUALIFICATION_RANK[q] ?? 0) > (QUALIFICATION_RANK[highest] ?? 0)
+      ? q
+      : highest;
   }, first);
 }

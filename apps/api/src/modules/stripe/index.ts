@@ -2,7 +2,9 @@ import type { FastifyInstance } from "fastify";
 import { billingRoutes } from "./routes/billing.js";
 import { registerWebhookRoute } from "./routes/webhook.js";
 
-export async function registerStripeModule(fastify: FastifyInstance): Promise<void> {
+export async function registerStripeModule(
+  fastify: FastifyInstance,
+): Promise<void> {
   // Authenticated billing endpoints (/api/billing/*)
   await fastify.register(async (instance) => {
     await billingRoutes(instance);
@@ -23,7 +25,7 @@ export async function registerStripeModule(fastify: FastifyInstance): Promise<vo
         } catch (err) {
           done(err as Error, undefined);
         }
-      }
+      },
     );
 
     await registerWebhookRoute(instance);

@@ -17,7 +17,8 @@ export const PatientCard: React.FC<PatientCardProps> = ({
   onEdit,
   onDelete,
 }) => {
-  const age = new Date().getFullYear() - new Date(patient.dateOfBirth).getFullYear();
+  const age =
+    new Date().getFullYear() - new Date(patient.dateOfBirth).getFullYear();
 
   const careLevelColors: Record<string, "info" | "warning" | "error"> = {
     "Stufe 1": "info",
@@ -74,21 +75,24 @@ export const PatientCard: React.FC<PatientCardProps> = ({
             </div>
 
             {/* Conditions */}
-            {patient.primaryConditions && patient.primaryConditions.length > 0 && (
-              <div>
-                <p className="text-caption font-medium text-slate-700 dark:text-slate-300 mb-1">
-                  Hauptdiagnosen:
-                </p>
-                <p className="text-caption text-slate-600 dark:text-slate-400">
-                  {patient.primaryConditions.join(", ")}
-                </p>
-              </div>
-            )}
+            {patient.primaryConditions &&
+              patient.primaryConditions.length > 0 && (
+                <div>
+                  <p className="text-caption font-medium text-slate-700 dark:text-slate-300 mb-1">
+                    Hauptdiagnosen:
+                  </p>
+                  <p className="text-caption text-slate-600 dark:text-slate-400">
+                    {patient.primaryConditions.join(", ")}
+                  </p>
+                </div>
+              )}
 
             {/* Notes */}
             {patient.notes && (
               <div className="p-2 bg-slate-50 dark:bg-slate-800 rounded border border-slate-200 dark:border-slate-700">
-                <p className="text-caption text-slate-700 dark:text-slate-300">{patient.notes}</p>
+                <p className="text-caption text-slate-700 dark:text-slate-300">
+                  {patient.notes}
+                </p>
               </div>
             )}
           </div>

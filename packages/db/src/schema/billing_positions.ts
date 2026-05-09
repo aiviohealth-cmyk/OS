@@ -17,7 +17,9 @@ export const billingPositions = pgTable("billing_positions", {
   quantity: integer("quantity").notNull(),
   unitCents: integer("unit_cents").notNull(),
   totalCents: integer("total_cents").notNull(),
-  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  createdAt: timestamp("created_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
 });
 
 export type BillingPosition = typeof billingPositions.$inferSelect;

@@ -33,8 +33,12 @@ describe("TiEinrichtungService", () => {
 
   afterAll(async () => {
     if (TENANT_ID) {
-      await db.delete(tiSmcbAntraege).where(eq(tiSmcbAntraege.tenantId, TENANT_ID));
-      await db.delete(tiEinrichtungen).where(eq(tiEinrichtungen.tenantId, TENANT_ID));
+      await db
+        .delete(tiSmcbAntraege)
+        .where(eq(tiSmcbAntraege.tenantId, TENANT_ID));
+      await db
+        .delete(tiEinrichtungen)
+        .where(eq(tiEinrichtungen.tenantId, TENANT_ID));
       await db.delete(tenants).where(eq(tenants.id, TENANT_ID));
     }
   });
@@ -90,7 +94,9 @@ describe("TiEinrichtungService", () => {
 
     it("creates an SMC-B Antrag and advances onboarding status", async () => {
       // Reset status to not_started so the advancement check triggers
-      await svc.upsertStatus(tenantDb, TENANT_ID, { onboardingStatus: "not_started" });
+      await svc.upsertStatus(tenantDb, TENANT_ID, {
+        onboardingStatus: "not_started",
+      });
 
       const antrag = await svc.createAntrag(tenantDb, TENANT_ID, {
         anbieter: "d_trust",
@@ -128,9 +134,14 @@ describe("TiEinrichtungService", () => {
     });
 
     it("returns null for unknown antragId", async () => {
-      const result = await svc.updateAntrag(tenantDb, TENANT_ID, "non-existent", {
-        status: "storniert",
-      });
+      const result = await svc.updateAntrag(
+        tenantDb,
+        TENANT_ID,
+        "non-existent",
+        {
+          status: "storniert",
+        },
+      );
       expect(result).toBeNull();
     });
   });

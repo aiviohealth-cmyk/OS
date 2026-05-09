@@ -1,6 +1,9 @@
 import type { FastifyRequest, FastifyReply } from "fastify";
 import { StaffService } from "../services/staff.js";
-import { StaffCreateSchema, StaffUpdateSchema } from "../../../schemas/stammdaten.js";
+import {
+  StaffCreateSchema,
+  StaffUpdateSchema,
+} from "../../../schemas/stammdaten.js";
 
 export async function registerStaffRoutes(fastify: any) {
   // GET /api/v1/staff - List staff
@@ -26,7 +29,13 @@ export async function registerStaffRoutes(fastify: any) {
     async (request: FastifyRequest, reply: FastifyReply) => {
       try {
         const tenantId = (request.user as any).tenantId;
-        const { page = 1, limit = 50, search, status, employmentType } = request.query as any;
+        const {
+          page = 1,
+          limit = 50,
+          search,
+          status,
+          employmentType,
+        } = request.query as any;
 
         const service = new StaffService(tenantId);
         const result = await service.list(page, limit, {
@@ -47,11 +56,12 @@ export async function registerStaffRoutes(fastify: any) {
         return reply.code(400).send({
           error: {
             code: "LIST_ERROR",
-            message: error instanceof Error ? error.message : "Failed to list staff",
+            message:
+              error instanceof Error ? error.message : "Failed to list staff",
           },
         });
       }
-    }
+    },
   );
 
   // POST /api/v1/staff - Create staff
@@ -88,11 +98,14 @@ export async function registerStaffRoutes(fastify: any) {
         return reply.code(400).send({
           error: {
             code: "CREATE_ERROR",
-            message: error instanceof Error ? error.message : "Failed to create staff member",
+            message:
+              error instanceof Error
+                ? error.message
+                : "Failed to create staff member",
           },
         });
       }
-    }
+    },
   );
 
   // GET /api/v1/staff/:id - Get staff by ID
@@ -133,11 +146,14 @@ export async function registerStaffRoutes(fastify: any) {
         return reply.code(400).send({
           error: {
             code: "GET_ERROR",
-            message: error instanceof Error ? error.message : "Failed to get staff member",
+            message:
+              error instanceof Error
+                ? error.message
+                : "Failed to get staff member",
           },
         });
       }
-    }
+    },
   );
 
   // PATCH /api/v1/staff/:id - Update staff
@@ -188,11 +204,14 @@ export async function registerStaffRoutes(fastify: any) {
         return reply.code(400).send({
           error: {
             code: "UPDATE_ERROR",
-            message: error instanceof Error ? error.message : "Failed to update staff member",
+            message:
+              error instanceof Error
+                ? error.message
+                : "Failed to update staff member",
           },
         });
       }
-    }
+    },
   );
 
   // PUT /api/v1/staff/:id/availability - Update availability
@@ -244,11 +263,14 @@ export async function registerStaffRoutes(fastify: any) {
         return reply.code(400).send({
           error: {
             code: "UPDATE_ERROR",
-            message: error instanceof Error ? error.message : "Failed to update availability",
+            message:
+              error instanceof Error
+                ? error.message
+                : "Failed to update availability",
           },
         });
       }
-    }
+    },
   );
 
   // DELETE /api/v1/staff/:id - Soft delete staff
@@ -278,10 +300,13 @@ export async function registerStaffRoutes(fastify: any) {
         return reply.code(400).send({
           error: {
             code: "DELETE_ERROR",
-            message: error instanceof Error ? error.message : "Failed to delete staff member",
+            message:
+              error instanceof Error
+                ? error.message
+                : "Failed to delete staff member",
           },
         });
       }
-    }
+    },
   );
 }

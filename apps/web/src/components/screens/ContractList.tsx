@@ -10,7 +10,9 @@ interface ContractListProps {
   onContractSelect?: (contractId: string) => void;
 }
 
-const ContractListImpl: React.FC<ContractListProps> = ({ onContractSelect }) => {
+const ContractListImpl: React.FC<ContractListProps> = ({
+  onContractSelect,
+}) => {
   const [searchQuery, setSearchQuery] = useState("");
   const { contracts, filteredContracts, isLoading } = useContracts(searchQuery);
 
@@ -56,7 +58,9 @@ const ContractListImpl: React.FC<ContractListProps> = ({ onContractSelect }) => 
         {/* Contract List */}
         {isLoading ? (
           <div className="text-center py-12">
-            <p className="text-body text-slate-600 dark:text-slate-400">Wird geladen...</p>
+            <p className="text-body text-slate-600 dark:text-slate-400">
+              Wird geladen...
+            </p>
           </div>
         ) : filteredContracts.length > 0 ? (
           <div className="space-y-3">
@@ -64,7 +68,9 @@ const ContractListImpl: React.FC<ContractListProps> = ({ onContractSelect }) => 
               <Card key={contract.id}>
                 <CardHeader className="pb-2">
                   <div className="flex items-start justify-between">
-                    <h3 className="text-h3 font-semibold">{contract.patientName}</h3>
+                    <h3 className="text-h3 font-semibold">
+                      {contract.patientName}
+                    </h3>
                     <button
                       type="button"
                       onClick={() => onContractSelect?.(contract.id)}
@@ -82,16 +88,26 @@ const ContractListImpl: React.FC<ContractListProps> = ({ onContractSelect }) => 
                       </span>
                       <span
                         className={`inline-block px-2 py-1 text-xs font-semibold rounded ${getStatusColor(
-                          contract.status
+                          contract.status,
                         )}`}
                       >
                         {contract.status}
                       </span>
                     </div>
                     <div className="text-caption text-slate-600 dark:text-slate-400">
-                      <p>Beginn: {new Date(contract.startDate).toLocaleDateString("de-DE")}</p>
+                      <p>
+                        Beginn:{" "}
+                        {new Date(contract.startDate).toLocaleDateString(
+                          "de-DE",
+                        )}
+                      </p>
                       {contract.endDate && (
-                        <p>Ende: {new Date(contract.endDate).toLocaleDateString("de-DE")}</p>
+                        <p>
+                          Ende:{" "}
+                          {new Date(contract.endDate).toLocaleDateString(
+                            "de-DE",
+                          )}
+                        </p>
                       )}
                     </div>
                   </div>
@@ -102,10 +118,16 @@ const ContractListImpl: React.FC<ContractListProps> = ({ onContractSelect }) => 
         ) : (
           <div className="text-center py-12">
             <p className="text-body text-slate-600 dark:text-slate-400 mb-3">
-              {searchQuery ? "Keine Verträge gefunden" : "Keine Verträge vorhanden"}
+              {searchQuery
+                ? "Keine Verträge gefunden"
+                : "Keine Verträge vorhanden"}
             </p>
             {searchQuery && (
-              <Button size="sm" variant="secondary" onClick={() => setSearchQuery("")}>
+              <Button
+                size="sm"
+                variant="secondary"
+                onClick={() => setSearchQuery("")}
+              >
                 Suche zurücksetzen
               </Button>
             )}

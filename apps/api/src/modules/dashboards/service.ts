@@ -20,7 +20,10 @@ function parseDateRange(params: DashboardQueryParams) {
 }
 
 // Helper: Calculate WoW % change
-function calculateWoWChange(currentValue: number, previousValue: number): number {
+function calculateWoWChange(
+  currentValue: number,
+  previousValue: number,
+): number {
   if (previousValue === 0) return 0;
   return Math.round(((currentValue - previousValue) / previousValue) * 100);
 }
@@ -29,7 +32,7 @@ export const DashboardService = {
   // CMO Executive Dashboard
   async getCMOExecutiveDashboard(
     tenantId: string,
-    params: DashboardQueryParams = {}
+    params: DashboardQueryParams = {},
   ): Promise<CMOExecutiveDashboard> {
     const { startDate, endDate } = parseDateRange(params);
 
@@ -43,7 +46,7 @@ export const DashboardService = {
         FROM mv_activation_rate_daily
         WHERE tenant_id = ${tenantId}
         AND signup_date BETWEEN ${startDate} AND ${endDate}
-      `
+      `,
     )) as any[];
 
     const ttfMetrics = (await db.execute(
@@ -55,7 +58,7 @@ export const DashboardService = {
         FROM mv_ttf_distribution_daily
         WHERE tenant_id = ${tenantId}
         AND signup_date BETWEEN ${startDate} AND ${endDate}
-      `
+      `,
     )) as any[];
 
     const selfServeMetrics = (await db.execute(
@@ -65,7 +68,7 @@ export const DashboardService = {
         FROM mv_self_serve_share_daily
         WHERE tenant_id = ${tenantId}
         AND signup_date BETWEEN ${startDate} AND ${endDate}
-      `
+      `,
     )) as any[];
 
     const churnMetrics = (await db.execute(
@@ -75,7 +78,7 @@ export const DashboardService = {
           total_active_tenants
         FROM mv_churn_rate_daily
         LIMIT 1
-      `
+      `,
     )) as any[];
 
     const funnelMetrics = (await db.execute(
@@ -86,7 +89,7 @@ export const DashboardService = {
         FROM mv_funnel_stage_counts_daily
         WHERE tenant_id = ${tenantId}
         AND signup_date BETWEEN ${startDate} AND ${endDate}
-      `
+      `,
     )) as any[];
 
     // Trend data
@@ -97,7 +100,7 @@ export const DashboardService = {
         WHERE tenant_id = ${tenantId}
         AND signup_date BETWEEN ${startDate} AND ${endDate}
         ORDER BY signup_date ASC
-      `
+      `,
     )) as any[];
 
     const cumulativeData = (await db.execute(
@@ -111,7 +114,7 @@ export const DashboardService = {
         AND occurred_at BETWEEN ${startDate} AND ${endDate}
         GROUP BY DATE(occurred_at)
         ORDER BY date ASC
-      `
+      `,
     )) as any[];
 
     const current = currentMetrics[0] || { activation_rate: 0 };
@@ -187,7 +190,7 @@ export const DashboardService = {
   // MarketingAnalyst Funnel Dashboard
   async getFunnelDashboard(
     tenantId: string,
-    params: DashboardQueryParams = {}
+    params: DashboardQueryParams = {},
   ): Promise<FunnelDashboard> {
     const { startDate, endDate } = parseDateRange(params);
 
@@ -201,7 +204,7 @@ export const DashboardService = {
         FROM mv_funnel_stage_counts_daily
         WHERE tenant_id = ${tenantId}
         AND signup_date BETWEEN ${startDate} AND ${endDate}
-      `
+      `,
     )) as any[];
 
     const f = funnelData[0] || {
@@ -211,7 +214,9 @@ export const DashboardService = {
       activation: 0,
     };
 
-    const funnel: any[] = [{ stage: "Signup", count: f.signups, conversionRate: 100 }];
+    const funnel: any[] = [
+      { stage: "Signup", count: f.signups, conversionRate: 100 },
+    ];
 
     if (f.signups > 0) {
       funnel.push({
@@ -222,12 +227,16 @@ export const DashboardService = {
       funnel.push({
         stage: "Onboarding",
         count: f.onboarding,
-        conversionRate: f.trial > 0 ? Math.round((f.onboarding / f.trial) * 100) : 0,
+        conversionRate:
+          f.trial > 0 ? Math.round((f.onboarding / f.trial) * 100) : 0,
       });
       funnel.push({
         stage: "Activation",
         count: f.activation,
-        conversionRate: f.onboarding > 0 ? Math.round((f.activation / f.onboarding) * 100) : 0,
+        conversionRate:
+          f.onboarding > 0
+            ? Math.round((f.activation / f.onboarding) * 100)
+            : 0,
       });
     }
 
@@ -243,7 +252,7 @@ export const DashboardService = {
         AND signup_date BETWEEN ${startDate} AND ${endDate}
         GROUP BY region
         ORDER BY activation_rate DESC
-      `
+      `,
     )) as any[];
 
     return {
@@ -255,7 +264,12 @@ export const DashboardService = {
         dropOffPct: 100 - stage.conversionRate,
       })),
       featureAdoption: {
-        features: ["tour_created", "visit_checkin", "billing_prepared", "billing_submitted"],
+        features: [
+          "tour_created",
+          "visit_checkin",
+          "billing_prepared",
+          "billing_submitted",
+        ],
         cohorts: [], // TODO: implement feature adoption heatmap from events
       },
       regionalBreakdown: regionalData.map((row) => ({
@@ -269,7 +283,7 @@ export const DashboardService = {
   // Product Insights Dashboard
   async getProductInsightsDashboard(
     tenantId: string,
-    params: DashboardQueryParams = {}
+    params: DashboardQueryParams = {},
   ): Promise<ProductInsightsDashboard> {
     const { startDate, endDate } = parseDateRange(params);
 
@@ -286,7 +300,7 @@ export const DashboardService = {
         GROUP BY properties->>'feature'
         ORDER BY error_count DESC
         LIMIT 10
-      `
+      `,
     )) as any[];
 
     const deviceData = (await db.execute(
@@ -300,7 +314,7 @@ export const DashboardService = {
         AND occurred_at BETWEEN ${startDate} AND ${endDate}
         AND source IN ('web', 'mobile')
         GROUP BY source
-      `
+      `,
     )) as any[];
 
     const apiData = (await db.execute(
@@ -312,13 +326,13 @@ export const DashboardService = {
         WHERE tenant_id = ${tenantId}
         AND event_type = 'api.integration_connected'
         AND occurred_at BETWEEN ${startDate} AND ${endDate}
-      `
+      `,
     )) as any[];
 
     const totalUsers = (await db.execute(
       sql`
         SELECT COUNT(DISTINCT id)::integer as total FROM users WHERE tenant_id = ${tenantId}
-      `
+      `,
     )) as any[];
 
     const devices: Record<string, any> = {
@@ -327,7 +341,8 @@ export const DashboardService = {
     };
 
     for (const row of deviceData as any[]) {
-      const rate = row.total > 0 ? Math.round((row.activated / row.total) * 100) : 0;
+      const rate =
+        row.total > 0 ? Math.round((row.activated / row.total) * 100) : 0;
       devices[row.source] = {
         activationRate: rate,
         signupCount: row.total,
@@ -336,7 +351,8 @@ export const DashboardService = {
 
     const api = apiData[0] || { api_users: 0, api_activated: 0 };
     const total = totalUsers[0] || { total: 0 };
-    const apiRate = total.total > 0 ? Math.round((api.api_users / total.total) * 100) : 0;
+    const apiRate =
+      total.total > 0 ? Math.round((api.api_users / total.total) * 100) : 0;
 
     return {
       period: `${startDate.toISOString().split("T")[0]} to ${endDate.toISOString().split("T")[0]}`,
@@ -361,7 +377,7 @@ export const DashboardService = {
     metric: string,
     tenantId: string,
     period: "day" | "week" | "month" = "day",
-    params: DashboardQueryParams = {}
+    params: DashboardQueryParams = {},
   ): Promise<TimeseriesMetric> {
     const { startDate, endDate } = parseDateRange(params);
 
@@ -378,7 +394,7 @@ export const DashboardService = {
             WHERE tenant_id = ${tenantId}
             AND signup_date BETWEEN ${startDate} AND ${endDate}
             ORDER BY date ASC
-          `
+          `,
         )) as any[];
         break;
 
@@ -392,7 +408,7 @@ export const DashboardService = {
             WHERE tenant_id = ${tenantId}
             AND signup_date BETWEEN ${startDate} AND ${endDate}
             ORDER BY date ASC
-          `
+          `,
         )) as any[];
         break;
 
@@ -406,7 +422,7 @@ export const DashboardService = {
             WHERE tenant_id = ${tenantId}
             AND signup_date BETWEEN ${startDate} AND ${endDate}
             ORDER BY date ASC
-          `
+          `,
         )) as any[];
         break;
     }

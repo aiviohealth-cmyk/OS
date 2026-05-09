@@ -25,31 +25,45 @@ describe("SessionStartSchema", () => {
   });
 
   it("accepts optional sessionLocalId", () => {
-    const result = SessionStartSchema.safeParse({ ...validBase, sessionLocalId: "local-abc" });
+    const result = SessionStartSchema.safeParse({
+      ...validBase,
+      sessionLocalId: "local-abc",
+    });
     expect(result.success).toBe(true);
   });
 
   it("rejects sessionLocalId exceeding 64 chars", () => {
-    const result = SessionStartSchema.safeParse({ ...validBase, sessionLocalId: "x".repeat(65) });
+    const result = SessionStartSchema.safeParse({
+      ...validBase,
+      sessionLocalId: "x".repeat(65),
+    });
     expect(result.success).toBe(false);
   });
 
   it("rejects missing patientId", () => {
-    expect(SessionStartSchema.safeParse({ geofenceTrigger: false }).success).toBe(false);
+    expect(
+      SessionStartSchema.safeParse({ geofenceTrigger: false }).success,
+    ).toBe(false);
   });
 });
 
 describe("SessionStopSchema", () => {
   it("accepts geofence_exit", () => {
-    expect(SessionStopSchema.safeParse({ endReason: "geofence_exit" }).success).toBe(true);
+    expect(
+      SessionStopSchema.safeParse({ endReason: "geofence_exit" }).success,
+    ).toBe(true);
   });
 
   it("accepts manual", () => {
-    expect(SessionStopSchema.safeParse({ endReason: "manual" }).success).toBe(true);
+    expect(SessionStopSchema.safeParse({ endReason: "manual" }).success).toBe(
+      true,
+    );
   });
 
   it("rejects unknown end reason", () => {
-    expect(SessionStopSchema.safeParse({ endReason: "timeout" }).success).toBe(false);
+    expect(SessionStopSchema.safeParse({ endReason: "timeout" }).success).toBe(
+      false,
+    );
   });
 });
 
@@ -72,13 +86,16 @@ describe("SessionTranscriptionSchema", () => {
   });
 
   it("rejects negative chunkIndex", () => {
-    expect(SessionTranscriptionSchema.safeParse({ chunkIndex: -1 }).success).toBe(false);
+    expect(
+      SessionTranscriptionSchema.safeParse({ chunkIndex: -1 }).success,
+    ).toBe(false);
   });
 
   it("rejects invalid clientTimestamp", () => {
-    expect(SessionTranscriptionSchema.safeParse({ clientTimestamp: "not-a-date" }).success).toBe(
-      false
-    );
+    expect(
+      SessionTranscriptionSchema.safeParse({ clientTimestamp: "not-a-date" })
+        .success,
+    ).toBe(false);
   });
 });
 
@@ -88,7 +105,9 @@ describe("SessionReleaseSchema", () => {
       vitalSigns: { systolic: 130 },
       completedLeistungen: ["LK 1"],
       pflegebericht: "Patient war kooperativ",
-      zusatzleistungen: [{ code: "Z1", description: "Wundversorgung Arm", confirmed: true }],
+      zusatzleistungen: [
+        { code: "Z1", description: "Wundversorgung Arm", confirmed: true },
+      ],
       uncompletedLeistungen: [{ code: "LK 3", reason: "Patient verweigert" }],
     });
     expect(result.success).toBe(true);
@@ -118,7 +137,9 @@ describe("SessionSyncSchema", () => {
   };
 
   it("accepts valid sync payload", () => {
-    expect(SessionSyncSchema.safeParse({ sessions: [validSession] }).success).toBe(true);
+    expect(
+      SessionSyncSchema.safeParse({ sessions: [validSession] }).success,
+    ).toBe(true);
   });
 
   it("rejects empty sessions array", () => {
@@ -130,7 +151,9 @@ describe("SessionSyncSchema", () => {
       ...validSession,
       sessionLocalId: `local-${i}`,
     }));
-    expect(SessionSyncSchema.safeParse({ sessions: tooMany }).success).toBe(false);
+    expect(SessionSyncSchema.safeParse({ sessions: tooMany }).success).toBe(
+      false,
+    );
   });
 
   it("accepts sessions with transcription chunks", () => {
@@ -139,7 +162,11 @@ describe("SessionSyncSchema", () => {
         {
           ...validSession,
           transcriptionChunks: [
-            { rawText: "test", chunkIndex: 0, clientTimestamp: "2026-05-02T08:30:00.000Z" },
+            {
+              rawText: "test",
+              chunkIndex: 0,
+              clientTimestamp: "2026-05-02T08:30:00.000Z",
+            },
           ],
         },
       ],
@@ -149,6 +176,8 @@ describe("SessionSyncSchema", () => {
 
   it("rejects session without sessionLocalId", () => {
     const { sessionLocalId, ...rest } = validSession;
-    expect(SessionSyncSchema.safeParse({ sessions: [rest] }).success).toBe(false);
+    expect(SessionSyncSchema.safeParse({ sessions: [rest] }).success).toBe(
+      false,
+    );
   });
 });

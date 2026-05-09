@@ -1,4 +1,11 @@
-import { pgTable, text, timestamp, boolean, index, unique } from "drizzle-orm/pg-core";
+import {
+  pgTable,
+  text,
+  timestamp,
+  boolean,
+  index,
+  unique,
+} from "drizzle-orm/pg-core";
 import { users } from "./users.js";
 
 // Per-user email opt-out preferences (DSGVO/CAN-SPAM compliance).
@@ -13,13 +20,17 @@ export const emailPreferences = pgTable(
     // Globally unsubscribed from all marketing email sequences
     unsubscribedAll: boolean("unsubscribed_all").notNull().default(false),
     unsubscribedAt: timestamp("unsubscribed_at", { withTimezone: true }),
-    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
-    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
   },
   (table) => [
     unique("uq_email_preferences_user").on(table.userId),
     index("email_preferences_user_idx").on(table.userId),
-  ]
+  ],
 );
 
 export type EmailPreferences = typeof emailPreferences.$inferSelect;

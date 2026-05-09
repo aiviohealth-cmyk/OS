@@ -1,4 +1,11 @@
-import { pgTable, text, timestamp, varchar, date, pgEnum } from "drizzle-orm/pg-core";
+import {
+  pgTable,
+  text,
+  timestamp,
+  varchar,
+  date,
+  pgEnum,
+} from "drizzle-orm/pg-core";
 import { tenants } from "./tenants.js";
 import { patients } from "./patients.js";
 import { kostentraeger } from "./kostentraeger.js";
@@ -9,7 +16,11 @@ export const sgbTypeEnum = pgEnum("sgb_type", [
   "privat", // Private Versicherung
 ]);
 
-export const contractStatusEnum = pgEnum("contract_status", ["active", "suspended", "terminated"]);
+export const contractStatusEnum = pgEnum("contract_status", [
+  "active",
+  "suspended",
+  "terminated",
+]);
 
 // Contracts / Pflegeverträge (Patient ↔ Leistungskomplexe)
 export const contracts = pgTable("contracts", {
@@ -34,11 +45,17 @@ export const contracts = pgTable("contracts", {
   annexASignedAt: timestamp("annex_a_signed_at", { withTimezone: true }),
   annexBSignedAt: timestamp("annex_b_signed_at", { withTimezone: true }),
   annexCSignedAt: timestamp("annex_c_signed_at", { withTimezone: true }),
-  annexDAcknowledgedAt: timestamp("annex_d_acknowledged_at", { withTimezone: true }),
+  annexDAcknowledgedAt: timestamp("annex_d_acknowledged_at", {
+    withTimezone: true,
+  }),
   // Soft delete
   deletedAt: timestamp("deleted_at", { withTimezone: true }),
-  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
-  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  createdAt: timestamp("created_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
 });
 
 export type Contract = typeof contracts.$inferSelect;

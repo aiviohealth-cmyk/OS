@@ -85,27 +85,45 @@ describe("detectConflicts", () => {
   });
 
   it("detects UNAVAILABLE when staff has shift on vacation day", () => {
-    const shifts = [makeShift({ id: "s1", staffId: "staff-1", shiftDate: "2026-05-10" })];
+    const shifts = [
+      makeShift({ id: "s1", staffId: "staff-1", shiftDate: "2026-05-10" }),
+    ];
     const availability: AvailabilityRecord[] = [
-      { staffId: "staff-1", availabilityDate: "2026-05-10", availabilityType: "vacation" },
+      {
+        staffId: "staff-1",
+        availabilityDate: "2026-05-10",
+        availabilityType: "vacation",
+      },
     ];
     const conflicts = detectConflicts(shifts, availability);
     expect(conflicts.some((c) => c.type === "UNAVAILABLE")).toBe(true);
   });
 
   it("detects UNAVAILABLE when staff has shift on sick day", () => {
-    const shifts = [makeShift({ id: "s1", staffId: "staff-1", shiftDate: "2026-05-15" })];
+    const shifts = [
+      makeShift({ id: "s1", staffId: "staff-1", shiftDate: "2026-05-15" }),
+    ];
     const availability: AvailabilityRecord[] = [
-      { staffId: "staff-1", availabilityDate: "2026-05-15", availabilityType: "sick" },
+      {
+        staffId: "staff-1",
+        availabilityDate: "2026-05-15",
+        availabilityType: "sick",
+      },
     ];
     const conflicts = detectConflicts(shifts, availability);
     expect(conflicts.some((c) => c.type === "UNAVAILABLE")).toBe(true);
   });
 
   it("does not flag UNAVAILABLE for requested_off availability type", () => {
-    const shifts = [makeShift({ id: "s1", staffId: "staff-1", shiftDate: "2026-05-15" })];
+    const shifts = [
+      makeShift({ id: "s1", staffId: "staff-1", shiftDate: "2026-05-15" }),
+    ];
     const availability: AvailabilityRecord[] = [
-      { staffId: "staff-1", availabilityDate: "2026-05-15", availabilityType: "requested_off" },
+      {
+        staffId: "staff-1",
+        availabilityDate: "2026-05-15",
+        availabilityType: "requested_off",
+      },
     ];
     const conflicts = detectConflicts(shifts, availability);
     expect(conflicts.filter((c) => c.type === "UNAVAILABLE")).toHaveLength(0);
@@ -173,7 +191,7 @@ describe("detectConflicts", () => {
           shiftDate: d,
           startTime: "07:00",
           endTime: "15:00",
-        })
+        }),
       );
     });
     const conflicts = detectConflicts(shifts, []);
@@ -186,7 +204,11 @@ describe("detectConflicts", () => {
       makeShift({ id: "s2", staffId: "staff-2", shiftDate: "2026-05-10" }),
     ];
     const availability: AvailabilityRecord[] = [
-      { staffId: "staff-1", availabilityDate: "2026-05-10", availabilityType: "vacation" },
+      {
+        staffId: "staff-1",
+        availabilityDate: "2026-05-10",
+        availabilityType: "vacation",
+      },
     ];
     const conflicts = detectConflicts(shifts, availability);
     const affectedStaff = conflicts.map((c) => c.staffId);

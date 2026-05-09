@@ -29,7 +29,9 @@ export const invoices = pgTable(
     tenantId: text("tenant_id")
       .notNull()
       .references(() => tenants.id, { onDelete: "cascade" }),
-    claimId: text("claim_id").references(() => billingClaims.id, { onDelete: "restrict" }),
+    claimId: text("claim_id").references(() => billingClaims.id, {
+      onDelete: "restrict",
+    }),
     invoiceNumber: text("invoice_number").notNull(),
     invoiceDate: date("invoice_date").notNull(),
     dueDateDays: integer("due_date_days").notNull(),
@@ -38,8 +40,12 @@ export const invoices = pgTable(
     status: invoiceStatusEnum("status").notNull().default("open"),
     // factoringAssignmentId FK added after factoring_assignments table is created (circular ref)
     factoringAssignmentId: text("factoring_assignment_id"),
-    invoiceTarget: varchar("invoice_target", { length: 10 }).notNull().default("single"),
-    groupId: text("group_id").references(() => tenantGroups.id, { onDelete: "set null" }),
+    invoiceTarget: varchar("invoice_target", { length: 10 })
+      .notNull()
+      .default("single"),
+    groupId: text("group_id").references(() => tenantGroups.id, {
+      onDelete: "set null",
+    }),
     billedToAddress: jsonb("billed_to_address").$type<{
       name?: string;
       street?: string;
@@ -48,12 +54,19 @@ export const invoices = pgTable(
       country?: string;
       [key: string]: unknown;
     }>(),
-    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
-    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
   },
   (table) => ({
-    uniqueInvoiceNumberPerTenant: unique().on(table.tenantId, table.invoiceNumber),
-  })
+    uniqueInvoiceNumberPerTenant: unique().on(
+      table.tenantId,
+      table.invoiceNumber,
+    ),
+  }),
 );
 
 export type Invoice = typeof invoices.$inferSelect;

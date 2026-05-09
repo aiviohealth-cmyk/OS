@@ -1,5 +1,12 @@
 // @ts-nocheck
-import { db, tenants, invoices, patients, visits, billing_claims } from "@aivio/db";
+import {
+  db,
+  tenants,
+  invoices,
+  patients,
+  visits,
+  billing_claims,
+} from "@aivio/db";
 import { eq, and, sql, gte, lte, isNull, ne } from "@aivio/db";
 
 export type TenantRevenueRow = {
@@ -41,7 +48,10 @@ function tenantColor(tenantId: string): string {
 }
 
 export const revenueReportService = {
-  async revenueForecast(groupId: string, period: string): Promise<RevenueForecastResponse> {
+  async revenueForecast(
+    groupId: string,
+    period: string,
+  ): Promise<RevenueForecastResponse> {
     const [year, month] = period.split("-").map(Number);
     const startDate = new Date(year, month - 1, 1).toISOString().slice(0, 10);
     const endDate = new Date(year, month, 0).toISOString().slice(0, 10);
@@ -82,7 +92,10 @@ export const revenueReportService = {
       GROUP BY tenant_id
     `);
 
-    const revenueMap = new Map<string, { revenue: number; openInvoices: number }>();
+    const revenueMap = new Map<
+      string,
+      { revenue: number; openInvoices: number }
+    >();
     for (const row of revenueRows.rows) {
       revenueMap.set(row.tenant_id as string, {
         revenue: Number(row.revenue_cents ?? 0),
@@ -125,7 +138,11 @@ export const revenueReportService = {
       clients: number;
       activeVisitsThisMonth: number;
     }>;
-    consolidated: { staffCount: number; clients: number; activeVisitsThisMonth: number };
+    consolidated: {
+      staffCount: number;
+      clients: number;
+      activeVisitsThisMonth: number;
+    };
   }> {
     const groupTenants = await db
       .select({ id: tenants.id, name: tenants.name })
@@ -133,12 +150,19 @@ export const revenueReportService = {
       .where(eq(tenants.groupId, groupId));
 
     if (groupTenants.length === 0) {
-      return { tenants: [], consolidated: { staffCount: 0, clients: 0, activeVisitsThisMonth: 0 } };
+      return {
+        tenants: [],
+        consolidated: { staffCount: 0, clients: 0, activeVisitsThisMonth: 0 },
+      };
     }
 
     const tenantIds = groupTenants.map((t) => t.id);
     const now = new Date();
-    const monthStart = new Date(now.getFullYear(), now.getMonth(), 1).toISOString();
+    const monthStart = new Date(
+      now.getFullYear(),
+      now.getMonth(),
+      1,
+    ).toISOString();
 
     const staffRows = await db.execute(sql`
       SELECT tenant_id, COUNT(id) AS staff_count
@@ -163,14 +187,16 @@ export const revenueReportService = {
     `);
 
     const staffMap = new Map<string, number>();
-    for (const r of staffRows.rows) staffMap.set(r.tenant_id as string, Number(r.staff_count ?? 0));
+    for (const r of staffRows.rows)
+      staffMap.set(r.tenant_id as string, Number(r.staff_count ?? 0));
 
     const clientMap = new Map<string, number>();
     for (const r of clientRows.rows)
       clientMap.set(r.tenant_id as string, Number(r.client_count ?? 0));
 
     const visitMap = new Map<string, number>();
-    for (const r of visitRows.rows) visitMap.set(r.tenant_id as string, Number(r.visit_count ?? 0));
+    for (const r of visitRows.rows)
+      visitMap.set(r.tenant_id as string, Number(r.visit_count ?? 0));
 
     const tenantKpis = groupTenants.map((t) => ({
       tenantId: t.id,
@@ -186,7 +212,10 @@ export const revenueReportService = {
       consolidated: {
         staffCount: tenantKpis.reduce((s, r) => s + r.staffCount, 0),
         clients: tenantKpis.reduce((s, r) => s + r.clients, 0),
-        activeVisitsThisMonth: tenantKpis.reduce((s, r) => s + r.activeVisitsThisMonth, 0),
+        activeVisitsThisMonth: tenantKpis.reduce(
+          (s, r) => s + r.activeVisitsThisMonth,
+          0,
+        ),
       },
     };
   },

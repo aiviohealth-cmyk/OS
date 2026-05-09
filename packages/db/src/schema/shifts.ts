@@ -53,8 +53,12 @@ export const shifts = pgTable("shifts", {
   status: shiftStatusEnum("status").notNull().default("draft"),
   notes: text("notes"),
   deletedAt: timestamp("deleted_at", { withTimezone: true }),
-  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
-  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  createdAt: timestamp("created_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
 });
 
 export const shiftTemplates = pgTable("shift_templates", {
@@ -68,8 +72,12 @@ export const shiftTemplates = pgTable("shift_templates", {
   endTime: time("end_time").notNull(),
   requiredQualifications: text("required_qualifications").array().default([]),
   isActive: boolean("is_active").notNull().default(true),
-  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
-  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  createdAt: timestamp("created_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
 });
 
 export const availability = pgTable("availability", {
@@ -85,8 +93,12 @@ export const availability = pgTable("availability", {
   startTime: time("start_time"),
   endTime: time("end_time"),
   note: text("note"),
-  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
-  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  createdAt: timestamp("created_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
 });
 
 export const qualificationConstraints = pgTable("qualification_constraints", {
@@ -95,11 +107,17 @@ export const qualificationConstraints = pgTable("qualification_constraints", {
     .notNull()
     .references(() => tenants.id, { onDelete: "cascade" }),
   shiftType: shiftTypeEnum("shift_type").notNull(),
-  requiredQualification: varchar("required_qualification", { length: 100 }).notNull(),
+  requiredQualification: varchar("required_qualification", {
+    length: 100,
+  }).notNull(),
   minCount: integer("min_count").notNull().default(1),
   maxCount: integer("max_count"),
-  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
-  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  createdAt: timestamp("created_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
 });
 
 export type Shift = typeof shifts.$inferSelect;
@@ -108,5 +126,7 @@ export type ShiftTemplate = typeof shiftTemplates.$inferSelect;
 export type NewShiftTemplate = typeof shiftTemplates.$inferInsert;
 export type Availability = typeof availability.$inferSelect;
 export type NewAvailability = typeof availability.$inferInsert;
-export type QualificationConstraint = typeof qualificationConstraints.$inferSelect;
-export type NewQualificationConstraint = typeof qualificationConstraints.$inferInsert;
+export type QualificationConstraint =
+  typeof qualificationConstraints.$inferSelect;
+export type NewQualificationConstraint =
+  typeof qualificationConstraints.$inferInsert;

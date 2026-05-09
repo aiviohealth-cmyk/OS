@@ -1,6 +1,14 @@
-import { type TenantId, createTenantDb, contracts, contractLeistungen } from "@aivio/db";
+import {
+  type TenantId,
+  createTenantDb,
+  contracts,
+  contractLeistungen,
+} from "@aivio/db";
 import { eq, and, desc, sql } from "@aivio/db";
-import type { ContractCreate, ContractUpdate } from "../../../schemas/stammdaten.js";
+import type {
+  ContractCreate,
+  ContractUpdate,
+} from "../../../schemas/stammdaten.js";
 
 export class ContractsService {
   private tenantId: TenantId;
@@ -69,7 +77,11 @@ export class ContractsService {
     };
   }
 
-  async list(page: number = 1, limit: number = 50, filters?: { status?: string }) {
+  async list(
+    page: number = 1,
+    limit: number = 50,
+    filters?: { status?: string },
+  ) {
     const db = await createTenantDb(this.tenantId);
     const offset = (page - 1) * limit;
 
@@ -109,7 +121,8 @@ export class ContractsService {
     if (data.contractNumber) updateData.contractNumber = data.contractNumber;
     if (data.sgbType) updateData.sgbType = data.sgbType;
     if (data.endDate !== undefined) updateData.endDate = data.endDate;
-    if (data.documentUrl !== undefined) updateData.documentUrl = data.documentUrl;
+    if (data.documentUrl !== undefined)
+      updateData.documentUrl = data.documentUrl;
 
     const result = await db
       .update(contracts)
@@ -132,7 +145,11 @@ export class ContractsService {
     return result[0];
   }
 
-  async addLeistung(contractId: string, leistungskomplexId: string, frequency: string) {
+  async addLeistung(
+    contractId: string,
+    leistungskomplexId: string,
+    frequency: string,
+  ) {
     const db = await createTenantDb(this.tenantId);
 
     const result = await db
@@ -158,8 +175,8 @@ export class ContractsService {
         and(
           eq(contractLeistungen.contractId, contractId),
           eq(contractLeistungen.leistungskomplexId, leistungskomplexId),
-          eq(contractLeistungen.tenantId, this.tenantId)
-        )
+          eq(contractLeistungen.tenantId, this.tenantId),
+        ),
       );
 
     return { success: true };
@@ -171,7 +188,7 @@ export class ContractsService {
     return db.query.contractLeistungen.findMany({
       where: and(
         eq(contractLeistungen.contractId, contractId),
-        eq(contractLeistungen.tenantId, this.tenantId)
+        eq(contractLeistungen.tenantId, this.tenantId),
       ),
     });
   }

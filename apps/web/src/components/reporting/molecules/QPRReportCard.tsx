@@ -18,7 +18,10 @@ interface Props {
 
 export function QPRReportCard({ quarter, isCurrent }: Props) {
   function handleExport(format: "pdf" | "csv") {
-    window.open(reportingV2Client.getQPRExportUrl(quarter.id, format), "_blank");
+    window.open(
+      reportingV2Client.getQPRExportUrl(quarter.id, format),
+      "_blank",
+    );
   }
 
   return (
@@ -63,13 +66,17 @@ export function QPRReportCard({ quarter, isCurrent }: Props) {
           </p>
         </div>
         <div>
-          <p className="text-xs text-slate-500 dark:text-slate-400">Leistungen</p>
+          <p className="text-xs text-slate-500 dark:text-slate-400">
+            Leistungen
+          </p>
           <p className="text-sm font-bold text-slate-900 dark:text-slate-50 mt-0.5">
             {quarter.leistungen.toLocaleString("de-DE")}
           </p>
         </div>
         <div>
-          <p className="text-xs text-slate-500 dark:text-slate-400">Auslastung</p>
+          <p className="text-xs text-slate-500 dark:text-slate-400">
+            Auslastung
+          </p>
           <p className="text-sm font-bold text-slate-900 dark:text-slate-50 mt-0.5">
             {quarter.personalauslastungPct.toFixed(1)} %
           </p>

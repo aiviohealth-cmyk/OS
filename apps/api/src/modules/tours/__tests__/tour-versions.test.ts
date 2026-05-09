@@ -29,7 +29,7 @@ function isValidSnapshot(s: unknown): s is VisitSnapshot[] {
       typeof item.staffId === "string" &&
       typeof item.scheduledAt === "string" &&
       typeof item.sortOrder === "number" &&
-      typeof item.status === "string"
+      typeof item.status === "string",
   );
 }
 

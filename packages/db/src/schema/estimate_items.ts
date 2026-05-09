@@ -13,17 +13,24 @@ export const estimateItems = pgTable("estimate_items", {
   estimateId: text("estimate_id")
     .notNull()
     .references(() => estimates.id, { onDelete: "cascade" }),
-  leistungskomplexId: text("leistungskomplex_id").references(() => leistungskomplexe.id, {
-    onDelete: "restrict",
-  }),
+  leistungskomplexId: text("leistungskomplex_id").references(
+    () => leistungskomplexe.id,
+    {
+      onDelete: "restrict",
+    },
+  ),
   description: text("description").notNull(),
   unit: unitTypeEnum("unit").notNull().default("einsatz"),
   priceCents: integer("price_cents").notNull().default(0),
   frequency: frequencyEnum("frequency").notNull().default("weekly"),
   unitsPerPeriod: integer("units_per_period").notNull().default(1),
   position: integer("position").notNull().default(0),
-  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
-  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  createdAt: timestamp("created_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
 });
 
 export type EstimateItem = typeof estimateItems.$inferSelect;

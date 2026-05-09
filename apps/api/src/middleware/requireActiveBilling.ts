@@ -17,7 +17,7 @@ function isExempt(url: string): boolean {
 
 export async function requireActiveBilling(
   request: FastifyRequest,
-  reply: FastifyReply
+  reply: FastifyReply,
 ): Promise<void> {
   // Exempt routes never need a subscription check
   if (isExempt(request.url)) return;
@@ -42,7 +42,8 @@ export async function requireActiveBilling(
   if (!subscriptionService.isAccessAllowed(tenant)) {
     return reply.status(402).send({
       error: "SubscriptionRequired",
-      message: "Your subscription has expired. Please update your billing details.",
+      message:
+        "Your subscription has expired. Please update your billing details.",
       subscriptionStatus: tenant.subscriptionStatus,
     });
   }

@@ -1,7 +1,9 @@
 export class CircuitOpenError extends Error {
   readonly circuitState = "open";
   constructor() {
-    super("ANTHROPIC NLP circuit breaker is open — service temporarily unavailable");
+    super(
+      "ANTHROPIC NLP circuit breaker is open — service temporarily unavailable",
+    );
     this.name = "CircuitOpenError";
   }
 }
@@ -41,7 +43,8 @@ export class AnthropicCircuitBreaker {
     if (this.state === "open") {
       if (
         this.lastFailureAt &&
-        Date.now() - this.lastFailureAt.getTime() >= this.config.recoveryTimeoutMs
+        Date.now() - this.lastFailureAt.getTime() >=
+          this.config.recoveryTimeoutMs
       ) {
         this.transitionTo("half_open");
       } else {
@@ -90,7 +93,10 @@ export class AnthropicCircuitBreaker {
   private onFailure(): void {
     this.failureCount++;
     this.lastFailureAt = new Date();
-    if (this.state === "half_open" || this.failureCount >= this.config.failureThreshold) {
+    if (
+      this.state === "half_open" ||
+      this.failureCount >= this.config.failureThreshold
+    ) {
       this.transitionTo("open");
     }
   }

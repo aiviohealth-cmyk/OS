@@ -24,14 +24,17 @@ interface UserProfile {
 }
 
 export async function getUserSettings(): Promise<UserSettings> {
-  const response = await apiClient.get<{ data: UserProfile }>("/api/v1/users/me");
+  const response = await apiClient.get<{ data: UserProfile }>(
+    "/api/v1/users/me",
+  );
   return response.data.settings ?? {};
 }
 
-export async function updateUserSettings(patch: Partial<UserSettings>): Promise<UserSettings> {
-  const response = await apiClient.patch<{ data: { id: string; settings: UserSettings } }>(
-    "/api/v1/users/me/settings",
-    patch
-  );
+export async function updateUserSettings(
+  patch: Partial<UserSettings>,
+): Promise<UserSettings> {
+  const response = await apiClient.patch<{
+    data: { id: string; settings: UserSettings };
+  }>("/api/v1/users/me/settings", patch);
   return response.data.settings ?? {};
 }

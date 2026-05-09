@@ -45,7 +45,8 @@ export default function PatientDokuPage() {
     };
   }, []);
 
-  const activeTab = TABS.find((t) => pathname.includes(`/${t.id}`))?.id ?? "vitals";
+  const activeTab =
+    TABS.find((t) => pathname.includes(`/${t.id}`))?.id ?? "vitals";
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -61,7 +62,9 @@ export default function PatientDokuPage() {
             >
               <span>&#8592;</span> Übersicht
             </button>
-            <h1 className="text-base font-semibold text-gray-900">Pflegedokumentation</h1>
+            <h1 className="text-base font-semibold text-gray-900">
+              Pflegedokumentation
+            </h1>
             <div className="w-20" />
           </div>
 

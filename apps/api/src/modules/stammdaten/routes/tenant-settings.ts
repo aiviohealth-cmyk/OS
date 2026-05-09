@@ -11,12 +11,17 @@ export async function registerTenantSettingsRoutes(fastify: any) {
       try {
         const tenantId = (request.user as any).tenantId;
 
-        const [tenant] = await db.select().from(tenants).where(eq(tenants.id, tenantId));
+        const [tenant] = await db
+          .select()
+          .from(tenants)
+          .where(eq(tenants.id, tenantId));
 
         if (!tenant)
           return reply
             .code(404)
-            .send({ error: { code: "NOT_FOUND", message: "Tenant not found" } });
+            .send({
+              error: { code: "NOT_FOUND", message: "Tenant not found" },
+            });
 
         const [config] = await db
           .select()
@@ -33,9 +38,11 @@ export async function registerTenantSettingsRoutes(fastify: any) {
       } catch (err) {
         return reply
           .code(500)
-          .send({ error: { code: "SERVER_ERROR", message: "Fehler beim Laden" } });
+          .send({
+            error: { code: "SERVER_ERROR", message: "Fehler beim Laden" },
+          });
       }
-    }
+    },
   );
 
   // PUT /api/v1/settings/tenant/config — upsert Organisationsdaten
@@ -94,9 +101,11 @@ export async function registerTenantSettingsRoutes(fastify: any) {
       } catch (err) {
         return reply
           .code(500)
-          .send({ error: { code: "SERVER_ERROR", message: "Fehler beim Speichern" } });
+          .send({
+            error: { code: "SERVER_ERROR", message: "Fehler beim Speichern" },
+          });
       }
-    }
+    },
   );
 
   // GET /api/v1/settings/tenant/leistungskomplexe — full catalog with isAktiviert flag
@@ -115,7 +124,9 @@ export async function registerTenantSettingsRoutes(fastify: any) {
         if (!tenant)
           return reply
             .code(404)
-            .send({ error: { code: "NOT_FOUND", message: "Tenant not found" } });
+            .send({
+              error: { code: "NOT_FOUND", message: "Tenant not found" },
+            });
 
         const [config] = await db
           .select({ aktivierteLkIds: tenantConfig.aktivierteLkIds })
@@ -138,9 +149,11 @@ export async function registerTenantSettingsRoutes(fastify: any) {
       } catch (err) {
         return reply
           .code(500)
-          .send({ error: { code: "SERVER_ERROR", message: "Fehler beim Laden" } });
+          .send({
+            error: { code: "SERVER_ERROR", message: "Fehler beim Laden" },
+          });
       }
-    }
+    },
   );
 
   // PATCH /api/v1/settings/tenant/leistungskomplexe — save activated IDs
@@ -161,7 +174,9 @@ export async function registerTenantSettingsRoutes(fastify: any) {
     async (request: FastifyRequest, reply: FastifyReply) => {
       try {
         const tenantId = (request.user as any).tenantId;
-        const { aktivierteLkIds } = request.body as { aktivierteLkIds: string[] };
+        const { aktivierteLkIds } = request.body as {
+          aktivierteLkIds: string[];
+        };
 
         const [existing] = await db
           .select({ tenantId: tenantConfig.tenantId })
@@ -181,8 +196,10 @@ export async function registerTenantSettingsRoutes(fastify: any) {
       } catch (err) {
         return reply
           .code(500)
-          .send({ error: { code: "SERVER_ERROR", message: "Fehler beim Speichern" } });
+          .send({
+            error: { code: "SERVER_ERROR", message: "Fehler beim Speichern" },
+          });
       }
-    }
+    },
   );
 }

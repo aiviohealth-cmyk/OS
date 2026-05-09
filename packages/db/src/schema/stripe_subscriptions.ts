@@ -1,4 +1,11 @@
-import { pgTable, text, timestamp, pgEnum, boolean, index } from "drizzle-orm/pg-core";
+import {
+  pgTable,
+  text,
+  timestamp,
+  pgEnum,
+  boolean,
+  index,
+} from "drizzle-orm/pg-core";
 
 export const subscriptionStatusEnum = pgEnum("subscription_status", [
   "trialing",
@@ -17,9 +24,11 @@ export const stripeWebhookEvents = pgTable(
     processed: boolean("processed").notNull().default(false),
     processedAt: timestamp("processed_at", { withTimezone: true }),
     error: text("error"),
-    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
   },
-  (t) => [index("stripe_webhook_events_type_idx").on(t.type)]
+  (t) => [index("stripe_webhook_events_type_idx").on(t.type)],
 );
 
 export type StripeWebhookEvent = typeof stripeWebhookEvents.$inferSelect;

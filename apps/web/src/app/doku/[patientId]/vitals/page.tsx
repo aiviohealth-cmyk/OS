@@ -58,7 +58,12 @@ type VitalFormData = {
   recordedAt: string;
 };
 
-const CHART_FIELDS = ["systolicBp", "pulse", "o2Saturation", "temperature"] as const;
+const CHART_FIELDS = [
+  "systolicBp",
+  "pulse",
+  "o2Saturation",
+  "temperature",
+] as const;
 const CHART_COLORS = {
   systolicBp: "#ef4444",
   pulse: "#3b82f6",
@@ -104,10 +109,13 @@ export default function VitalsPage() {
     try {
       const local = await getOfflineVitalsForPatient(patientId);
       const sorted = local.sort(
-        (a, b) => new Date(b.recordedAt).getTime() - new Date(a.recordedAt).getTime()
+        (a, b) =>
+          new Date(b.recordedAt).getTime() - new Date(a.recordedAt).getTime(),
       );
       setHistory(sorted);
-      setOfflinePendingCount(local.filter((v) => v.status === "pending").length);
+      setOfflinePendingCount(
+        local.filter((v) => v.status === "pending").length,
+      );
     } catch {
       // IndexedDB not available (e.g. SSR guard)
     }
@@ -205,7 +213,9 @@ export default function VitalsPage() {
         >
           &#8592;
         </button>
-        <h1 className="text-lg font-semibold text-gray-900 flex-1">Vitalzeichen</h1>
+        <h1 className="text-lg font-semibold text-gray-900 flex-1">
+          Vitalzeichen
+        </h1>
         {offlinePendingCount > 0 && (
           <span className="text-xs bg-yellow-100 text-yellow-800 px-2 py-1 rounded-full font-medium">
             {offlinePendingCount} ausstehend
@@ -235,23 +245,32 @@ export default function VitalsPage() {
 
         {showForm && (
           <div className="bg-white rounded-xl border border-gray-200 p-4 shadow-sm">
-            <h2 className="font-semibold text-gray-900 mb-4">Neue Messung erfassen</h2>
+            <h2 className="font-semibold text-gray-900 mb-4">
+              Neue Messung erfassen
+            </h2>
 
             <div className="mb-4">
-              <label htmlFor="recorded-at" className="block text-sm font-medium text-gray-700 mb-1">
+              <label
+                htmlFor="recorded-at"
+                className="block text-sm font-medium text-gray-700 mb-1"
+              >
                 Messzeitpunkt
               </label>
               <input
                 id="recorded-at"
                 type="datetime-local"
                 value={form.recordedAt}
-                onChange={(e) => setForm({ ...form, recordedAt: e.target.value })}
+                onChange={(e) =>
+                  setForm({ ...form, recordedAt: e.target.value })
+                }
                 className="w-full p-3 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
               />
             </div>
 
             <div className="grid grid-cols-2 gap-3 mb-4">
-              {(Object.keys(FIELD_LABELS) as Array<keyof typeof FIELD_LABELS>).map((field) => (
+              {(
+                Object.keys(FIELD_LABELS) as Array<keyof typeof FIELD_LABELS>
+              ).map((field) => (
                 <div key={field}>
                   <label
                     htmlFor={`vital-${field}`}
@@ -264,7 +283,9 @@ export default function VitalsPage() {
                     type="number"
                     step={field === "temperature" ? "0.1" : "1"}
                     value={form[field as keyof VitalFormData]}
-                    onChange={(e) => setForm({ ...form, [field]: e.target.value })}
+                    onChange={(e) =>
+                      setForm({ ...form, [field]: e.target.value })
+                    }
                     placeholder="—"
                     className="w-full p-3 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                     inputMode="decimal"
@@ -303,7 +324,11 @@ export default function VitalsPage() {
                 disabled={saving}
                 className="flex-1 py-3 bg-blue-600 text-white rounded-lg text-sm font-semibold hover:bg-blue-700 disabled:opacity-50"
               >
-                {saving ? "Speichern..." : isOnline ? "Speichern" : "Offline speichern"}
+                {saving
+                  ? "Speichern..."
+                  : isOnline
+                    ? "Speichern"
+                    : "Offline speichern"}
               </button>
             </div>
           </div>
@@ -330,13 +355,20 @@ export default function VitalsPage() {
                       connectNulls
                     />
                   ))}
-                  <ReferenceLine y={90} stroke="#ef4444" strokeDasharray="4 4" />
+                  <ReferenceLine
+                    y={90}
+                    stroke="#ef4444"
+                    strokeDasharray="4 4"
+                  />
                 </LineChart>
               </ResponsiveContainer>
             </div>
             <div className="flex flex-wrap gap-3 mt-2">
               {CHART_FIELDS.map((field) => (
-                <span key={field} className="flex items-center gap-1 text-xs text-gray-600">
+                <span
+                  key={field}
+                  className="flex items-center gap-1 text-xs text-gray-600"
+                >
                   <span
                     className="inline-block w-3 h-3 rounded-full"
                     style={{ background: CHART_COLORS[field] }}
@@ -369,8 +401,12 @@ export default function VitalsPage() {
                   systolicBp: entry.systolicBp,
                   diastolicBp: entry.diastolicBp,
                   pulse: entry.pulse,
-                  temperature: entry.temperature ? Number(entry.temperature) : undefined,
-                  bloodGlucose: entry.bloodGlucose ? Number(entry.bloodGlucose) : undefined,
+                  temperature: entry.temperature
+                    ? Number(entry.temperature)
+                    : undefined,
+                  bloodGlucose: entry.bloodGlucose
+                    ? Number(entry.bloodGlucose)
+                    : undefined,
                   o2Saturation: entry.o2Saturation,
                   painNrs: entry.painNrs,
                 }) as [string, number | undefined][]
@@ -422,7 +458,10 @@ export default function VitalsPage() {
                         label="Temp"
                         value={String(entry.temperature)}
                         unit="°C"
-                        alert={isOutOfRange("temperature", Number(entry.temperature))}
+                        alert={isOutOfRange(
+                          "temperature",
+                          Number(entry.temperature),
+                        )}
                       />
                     )}
                     {entry.o2Saturation && (
@@ -438,11 +477,19 @@ export default function VitalsPage() {
                         label="BZ"
                         value={String(entry.bloodGlucose)}
                         unit="mg/dL"
-                        alert={isOutOfRange("bloodGlucose", Number(entry.bloodGlucose))}
+                        alert={isOutOfRange(
+                          "bloodGlucose",
+                          Number(entry.bloodGlucose),
+                        )}
                       />
                     )}
                     {entry.weight && (
-                      <Vital label="Gewicht" value={String(entry.weight)} unit="kg" alert={false} />
+                      <Vital
+                        label="Gewicht"
+                        value={String(entry.weight)}
+                        unit="kg"
+                        alert={false}
+                      />
                     )}
                     {entry.painNrs !== undefined && (
                       <Vital
@@ -474,11 +521,18 @@ function Vital({
   value,
   unit,
   alert,
-}: { label: string; value: string; unit: string; alert: boolean }) {
+}: {
+  label: string;
+  value: string;
+  unit: string;
+  alert: boolean;
+}) {
   return (
     <div className={`rounded-lg p-2 ${alert ? "bg-red-100" : "bg-gray-50"}`}>
       <p className="text-xs text-gray-500">{label}</p>
-      <p className={`text-base font-semibold ${alert ? "text-red-700" : "text-gray-900"}`}>
+      <p
+        className={`text-base font-semibold ${alert ? "text-red-700" : "text-gray-900"}`}
+      >
         {value}
         <span className="text-xs font-normal ml-1 text-gray-500">{unit}</span>
       </p>

@@ -1,12 +1,16 @@
 // @ts-nocheck
 import { db } from "@aivio/db";
-import { serviceRecords, type ServiceRecord, type NewServiceRecord } from "@aivio/db";
+import {
+  serviceRecords,
+  type ServiceRecord,
+  type NewServiceRecord,
+} from "@aivio/db";
 import { eq, and, desc } from "@aivio/db";
 
 export class ServiceRecordService {
   async createServiceRecord(
     tenantId: string,
-    data: Omit<NewServiceRecord, "tenantId">
+    data: Omit<NewServiceRecord, "tenantId">,
   ): Promise<ServiceRecord> {
     const [record] = await db
       .insert(serviceRecords)
@@ -15,11 +19,19 @@ export class ServiceRecordService {
     return record;
   }
 
-  async getServiceRecord(tenantId: string, recordId: string): Promise<ServiceRecord | undefined> {
+  async getServiceRecord(
+    tenantId: string,
+    recordId: string,
+  ): Promise<ServiceRecord | undefined> {
     const [record] = await db
       .select()
       .from(serviceRecords)
-      .where(and(eq(serviceRecords.id, recordId), eq(serviceRecords.tenantId, tenantId)));
+      .where(
+        and(
+          eq(serviceRecords.id, recordId),
+          eq(serviceRecords.tenantId, tenantId),
+        ),
+      );
     return record;
   }
 
@@ -31,9 +43,12 @@ export class ServiceRecordService {
       status?: string;
       limit?: number;
       offset?: number;
-    }
+    },
   ): Promise<ServiceRecord[]> {
-    let query = db.select().from(serviceRecords).where(eq(serviceRecords.tenantId, tenantId));
+    let query = db
+      .select()
+      .from(serviceRecords)
+      .where(eq(serviceRecords.tenantId, tenantId));
 
     if (filters?.patientId) {
       query = query.where(eq(serviceRecords.patientId, filters.patientId));
@@ -50,13 +65,16 @@ export class ServiceRecordService {
     const limit = filters?.limit ?? 100;
     const offset = filters?.offset ?? 0;
 
-    return query.orderBy(desc(serviceRecords.performedAt)).limit(limit).offset(offset);
+    return query
+      .orderBy(desc(serviceRecords.performedAt))
+      .limit(limit)
+      .offset(offset);
   }
 
   async confirmServiceRecord(
     tenantId: string,
     recordId: string,
-    confirmedByStaffId: string
+    confirmedByStaffId: string,
   ): Promise<ServiceRecord> {
     const [record] = await db
       .update(serviceRecords)
@@ -66,7 +84,12 @@ export class ServiceRecordService {
         confirmedAt: new Date(),
         updatedAt: new Date(),
       })
-      .where(and(eq(serviceRecords.id, recordId), eq(serviceRecords.tenantId, tenantId)))
+      .where(
+        and(
+          eq(serviceRecords.id, recordId),
+          eq(serviceRecords.tenantId, tenantId),
+        ),
+      )
       .returning();
 
     if (!record) {
@@ -76,14 +99,22 @@ export class ServiceRecordService {
     return record;
   }
 
-  async cancelServiceRecord(tenantId: string, recordId: string): Promise<ServiceRecord> {
+  async cancelServiceRecord(
+    tenantId: string,
+    recordId: string,
+  ): Promise<ServiceRecord> {
     const [record] = await db
       .update(serviceRecords)
       .set({
         status: "cancelled",
         updatedAt: new Date(),
       })
-      .where(and(eq(serviceRecords.id, recordId), eq(serviceRecords.tenantId, tenantId)))
+      .where(
+        and(
+          eq(serviceRecords.id, recordId),
+          eq(serviceRecords.tenantId, tenantId),
+        ),
+      )
       .returning();
 
     if (!record) {

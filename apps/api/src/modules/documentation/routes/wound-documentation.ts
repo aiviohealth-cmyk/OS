@@ -23,11 +23,14 @@ export async function registerWoundDocumentationRoutes(fastify: any) {
         return reply.code(400).send({
           error: {
             code: "LIST_ERROR",
-            message: error instanceof Error ? error.message : "Failed to list wound documentation",
+            message:
+              error instanceof Error
+                ? error.message
+                : "Failed to list wound documentation",
           },
         });
       }
-    }
+    },
   );
 
   fastify.post(
@@ -39,7 +42,10 @@ export async function registerWoundDocumentationRoutes(fastify: any) {
         const userId = (request.user as any).sub;
         const { patientId } = request.params as { patientId: string };
 
-        const data = { ...CreateWoundDocumentationSchema.parse(request.body), patientId };
+        const data = {
+          ...CreateWoundDocumentationSchema.parse(request.body),
+          patientId,
+        };
 
         const service = new WoundDocumentationService(tenantId);
         const entry = await service.create(data, userId);
@@ -50,11 +56,13 @@ export async function registerWoundDocumentationRoutes(fastify: any) {
           error: {
             code: "CREATE_ERROR",
             message:
-              error instanceof Error ? error.message : "Failed to create wound documentation",
+              error instanceof Error
+                ? error.message
+                : "Failed to create wound documentation",
           },
         });
       }
-    }
+    },
   );
 
   fastify.get(
@@ -82,11 +90,14 @@ export async function registerWoundDocumentationRoutes(fastify: any) {
         return reply.code(400).send({
           error: {
             code: "FETCH_ERROR",
-            message: error instanceof Error ? error.message : "Failed to fetch wound documentation",
+            message:
+              error instanceof Error
+                ? error.message
+                : "Failed to fetch wound documentation",
           },
         });
       }
-    }
+    },
   );
 
   fastify.patch(
@@ -108,11 +119,13 @@ export async function registerWoundDocumentationRoutes(fastify: any) {
           error: {
             code: "UPDATE_ERROR",
             message:
-              error instanceof Error ? error.message : "Failed to update wound documentation",
+              error instanceof Error
+                ? error.message
+                : "Failed to update wound documentation",
           },
         });
       }
-    }
+    },
   );
 
   fastify.post(
@@ -144,11 +157,14 @@ export async function registerWoundDocumentationRoutes(fastify: any) {
         return reply.code(400).send({
           error: {
             code: "PHOTO_UPLOAD_ERROR",
-            message: error instanceof Error ? error.message : "Failed to upload wound photo",
+            message:
+              error instanceof Error
+                ? error.message
+                : "Failed to upload wound photo",
           },
         });
       }
-    }
+    },
   );
 
   fastify.get(
@@ -164,7 +180,8 @@ export async function registerWoundDocumentationRoutes(fastify: any) {
 
         return reply.code(200).send({ data: { url } });
       } catch (error) {
-        const message = error instanceof Error ? error.message : "Failed to get photo URL";
+        const message =
+          error instanceof Error ? error.message : "Failed to get photo URL";
         if (message.toLowerCase().includes("not found")) {
           return reply.code(404).send({
             error: {
@@ -180,6 +197,6 @@ export async function registerWoundDocumentationRoutes(fastify: any) {
           },
         });
       }
-    }
+    },
   );
 }

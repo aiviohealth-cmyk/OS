@@ -77,7 +77,11 @@ export const FormExample: React.FC<FormExampleProps> = ({ onSubmit }) => {
             placeholder="Vollständiger Name"
             {...form.getFieldProps("name")}
             error={form.touched.name ? form.errors.name : undefined}
-            helperText={!form.errors.name ? "Geben Sie Ihren vollständigen Namen ein" : undefined}
+            helperText={
+              !form.errors.name
+                ? "Geben Sie Ihren vollständigen Namen ein"
+                : undefined
+            }
           />
 
           <Input
@@ -88,7 +92,9 @@ export const FormExample: React.FC<FormExampleProps> = ({ onSubmit }) => {
             {...form.getFieldProps("email")}
             error={form.touched.email ? form.errors.email : undefined}
             helperText={
-              !form.errors.email ? "Wir kontaktieren Sie unter dieser Adresse" : undefined
+              !form.errors.email
+                ? "Wir kontaktieren Sie unter dieser Adresse"
+                : undefined
             }
           />
 
@@ -99,7 +105,11 @@ export const FormExample: React.FC<FormExampleProps> = ({ onSubmit }) => {
             placeholder="+49 (0) 30 12345678"
             {...form.getFieldProps("phone")}
             error={form.touched.phone ? form.errors.phone : undefined}
-            helperText={!form.errors.phone ? "Optional: Telefonnummer für Rückfragen" : undefined}
+            helperText={
+              !form.errors.phone
+                ? "Optional: Telefonnummer für Rückfragen"
+                : undefined
+            }
           />
 
           <div>

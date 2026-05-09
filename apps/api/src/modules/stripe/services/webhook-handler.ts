@@ -66,13 +66,19 @@ async function dispatchEvent(event: Stripe.Event): Promise<void> {
 
       if (sub.status === "active") {
         const periodEnd = new Date((sub as any).current_period_end * 1000);
-        await subscriptionService.activateSubscription(tenantId, sub.id, periodEnd);
+        await subscriptionService.activateSubscription(
+          tenantId,
+          sub.id,
+          periodEnd,
+        );
       } else if (sub.status === "past_due") {
         await subscriptionService.applyGracePeriod(tenantId);
       } else if (sub.status === "canceled" || sub.status === "unpaid") {
         await subscriptionService.cancelSubscription(tenantId);
       } else if (sub.status === "trialing") {
-        const trialEnd = (sub as any).trial_end ? new Date((sub as any).trial_end * 1000) : null;
+        const trialEnd = (sub as any).trial_end
+          ? new Date((sub as any).trial_end * 1000)
+          : null;
         await db
           .update(tenants)
           .set({

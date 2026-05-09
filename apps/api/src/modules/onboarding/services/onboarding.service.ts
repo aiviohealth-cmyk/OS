@@ -16,7 +16,7 @@ export interface Stage1Result {
 
 export async function createStage1Session(
   input: Stage1Input,
-  signToken: (payload: object, opts: { expiresIn: string }) => string
+  signToken: (payload: object, opts: { expiresIn: string }) => string,
 ): Promise<Stage1Result> {
   const jti = randomUUID();
   const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000);
@@ -38,7 +38,7 @@ export async function createStage1Session(
 
   const token = signToken(
     { sub: sessionId, jti, purpose: "onboarding_session" },
-    { expiresIn: "24h" }
+    { expiresIn: "24h" },
   );
 
   return { sessionId, onboardingToken: token };

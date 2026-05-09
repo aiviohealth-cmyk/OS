@@ -22,12 +22,15 @@ import {
 export async function generatePatientPdf(
   patientId: string,
   tenantId: string,
-  modules: string[]
+  modules: string[],
 ): Promise<Buffer> {
   const db = await createTenantDb(tenantId as any);
 
   const patient = await db.query.patients.findFirst({
-    where: and(eq(patients.id, patientId), eq(patients.tenantId, tenantId as any)),
+    where: and(
+      eq(patients.id, patientId),
+      eq(patients.tenantId, tenantId as any),
+    ),
   });
 
   if (!patient) {
@@ -39,7 +42,9 @@ export async function generatePatientPdf(
 
   const logoDataUrl = getLogoDataUrl();
   const content: any[] = [
-    ...(logoDataUrl ? [{ image: logoDataUrl, width: 160, margin: [0, 0, 0, 12] }] : []),
+    ...(logoDataUrl
+      ? [{ image: logoDataUrl, width: 160, margin: [0, 0, 0, 12] }]
+      : []),
     { text: "MDK Pflegedokumentation", style: "header" },
     {
       text: `${patientName}${birthdate ? `, geb. ${birthdate}` : ""}`,
@@ -49,7 +54,10 @@ export async function generatePatientPdf(
 
   if (modules.includes("vitals")) {
     const rows = await db.query.vitalSigns.findMany({
-      where: and(eq(vitalSigns.patientId, patientId), eq(vitalSigns.tenantId, tenantId as any)),
+      where: and(
+        eq(vitalSigns.patientId, patientId),
+        eq(vitalSigns.tenantId, tenantId as any),
+      ),
       orderBy: desc(vitalSigns.recordedAt),
       limit: 10,
     } as any);
@@ -74,9 +82,13 @@ export async function generatePatientPdf(
 
       for (const row of rows) {
         const r = row as any;
-        const date = r.recordedAt ? new Date(r.recordedAt).toLocaleDateString("de-DE") : "";
+        const date = r.recordedAt
+          ? new Date(r.recordedAt).toLocaleDateString("de-DE")
+          : "";
         const bp =
-          r.systolicBp != null && r.diastolicBp != null ? `${r.systolicBp}/${r.diastolicBp}` : "-";
+          r.systolicBp != null && r.diastolicBp != null
+            ? `${r.systolicBp}/${r.diastolicBp}`
+            : "-";
         tableBody.push([
           date,
           bp,
@@ -100,7 +112,7 @@ export async function generatePatientPdf(
     const sis = await db.query.sisAssessments.findFirst({
       where: and(
         eq(sisAssessments.patientId, patientId),
-        eq(sisAssessments.tenantId, tenantId as any)
+        eq(sisAssessments.tenantId, tenantId as any),
       ),
       orderBy: desc(sisAssessments.assessmentDate),
     } as any);
@@ -150,7 +162,7 @@ export async function generatePatientPdf(
       where: and(
         eq(carePlans.patientId, patientId),
         eq(carePlans.tenantId, tenantId as any),
-        eq(carePlans.status, "ACTIVE" as any)
+        eq(carePlans.status, "ACTIVE" as any),
       ),
     } as any);
 
@@ -183,7 +195,7 @@ export async function generatePatientPdf(
     const assessments = await db.query.expertAssessments.findMany({
       where: and(
         eq(expertAssessments.patientId, patientId),
-        eq(expertAssessments.tenantId, tenantId as any)
+        eq(expertAssessments.tenantId, tenantId as any),
       ),
       orderBy: desc(expertAssessments.assessmentDate),
     } as any);
@@ -191,7 +203,9 @@ export async function generatePatientPdf(
     content.push({ text: "Expertenstandards", style: "sectionTitle" });
 
     if (assessments.length === 0) {
-      content.push({ text: "Keine Expertenstandard-Einschätzungen vorhanden." });
+      content.push({
+        text: "Keine Expertenstandard-Einschätzungen vorhanden.",
+      });
     } else {
       const grouped: Record<string, any[]> = {};
       for (const a of assessments as any[]) {
@@ -227,7 +241,7 @@ export async function generatePatientPdf(
     const wounds = await db.query.woundDocumentation.findMany({
       where: and(
         eq(woundDocumentation.patientId, patientId),
-        eq(woundDocumentation.tenantId, tenantId as any)
+        eq(woundDocumentation.tenantId, tenantId as any),
       ),
       orderBy: desc(woundDocumentation.assessmentDate),
     } as any);
@@ -259,7 +273,9 @@ export async function generatePatientPdf(
         }
 
         if (wound.exudateType || wound.exudateAmount) {
-          const ex = [wound.exudateType, wound.exudateAmount].filter(Boolean).join(", ");
+          const ex = [wound.exudateType, wound.exudateAmount]
+            .filter(Boolean)
+            .join(", ");
           details.push(`Exsudat: ${ex}`);
         }
 

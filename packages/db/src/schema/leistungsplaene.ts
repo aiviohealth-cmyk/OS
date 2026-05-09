@@ -1,4 +1,11 @@
-import { pgEnum, pgTable, text, timestamp, date, integer } from "drizzle-orm/pg-core";
+import {
+  pgEnum,
+  pgTable,
+  text,
+  timestamp,
+  date,
+  integer,
+} from "drizzle-orm/pg-core";
 import { tenants } from "./tenants.js";
 import { patients } from "./patients.js";
 import { users } from "./users.js";
@@ -22,10 +29,16 @@ export const leistungsplaene = pgTable("leistungsplaene", {
   gueltigAb: date("gueltig_ab").notNull(),
   gueltigBis: date("gueltig_bis"),
   pflegegradStufe: integer("pflegegrad_stufe").notNull(),
-  createdByUserId: text("created_by_user_id").references(() => users.id, { onDelete: "set null" }),
+  createdByUserId: text("created_by_user_id").references(() => users.id, {
+    onDelete: "set null",
+  }),
   deletedAt: timestamp("deleted_at", { withTimezone: true }),
-  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
-  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  createdAt: timestamp("created_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
 });
 
 export type Leistungsplan = typeof leistungsplaene.$inferSelect;

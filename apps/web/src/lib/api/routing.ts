@@ -81,7 +81,8 @@ export async function fetchRoute(stops: LatLng[]): Promise<RouteResult> {
     if (!from || !to) continue;
 
     const leg = legs[i];
-    const stepCount = leg?.steps?.reduce((n, s) => n + s.geometry.coordinates.length, 0) ?? 2;
+    const stepCount =
+      leg?.steps?.reduce((n, s) => n + s.geometry.coordinates.length, 0) ?? 2;
     const legCoords = coords.slice(offset, offset + stepCount);
     offset += legCoords.length;
 
@@ -103,7 +104,10 @@ export async function fetchRoute(stops: LatLng[]): Promise<RouteResult> {
   }
 
   const totalDurationSec = segments.reduce((n, s) => n + s.durationSec, 0);
-  const totalDistanceMetres = segments.reduce((n, s) => n + s.distanceMetres, 0);
+  const totalDistanceMetres = segments.reduce(
+    (n, s) => n + s.distanceMetres,
+    0,
+  );
   return { segments, totalDurationSec, totalDistanceMetres };
 }
 

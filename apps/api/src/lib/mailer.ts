@@ -13,7 +13,9 @@ const FROM = process.env["SMTP_FROM"] ?? "noreply@aivio.health";
 // --- Transport selection ---
 
 function isMailtrapConfigured(): boolean {
-  return !!(process.env["MAILTRAP_API_TOKEN"] && process.env["MAILTRAP_INBOX_ID"]);
+  return !!(
+    process.env["MAILTRAP_API_TOKEN"] && process.env["MAILTRAP_INBOX_ID"]
+  );
 }
 
 function isSendGridConfigured(): boolean {
@@ -28,20 +30,23 @@ async function sendViaMailtrap(msg: EmailMessage): Promise<void> {
 
   const fromEmail = (msg.from ?? FROM).match(/<(.+)>/)?.[1] ?? msg.from ?? FROM;
 
-  const response = await fetch(`https://sandbox.api.mailtrap.io/api/send/${inboxId}`, {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${token}`,
-      "Content-Type": "application/json",
+  const response = await fetch(
+    `https://sandbox.api.mailtrap.io/api/send/${inboxId}`,
+    {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${token}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        from: { email: fromEmail, name: "Aivio Health" },
+        to: [{ email: msg.to }],
+        subject: msg.subject,
+        html: msg.html,
+        ...(msg.text ? { text: msg.text } : {}),
+      }),
     },
-    body: JSON.stringify({
-      from: { email: fromEmail, name: "Aivio Health" },
-      to: [{ email: msg.to }],
-      subject: msg.subject,
-      html: msg.html,
-      ...(msg.text ? { text: msg.text } : {}),
-    }),
-  });
+  );
 
   if (!response.ok) {
     const body = await response.text();

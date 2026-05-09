@@ -8,10 +8,10 @@ Parent issue: GRAAAAAA-196
 
 ## Files
 
-| File | Send Day | Subject |
-|---|---|---|
-| `day-3-compliance-update.html` | Day 3 after Hessen signup | Compliance in Hessen: Das war Zeit für ein Update |
-| `day-7-abrechnungsfehler-kosten.html` | Day 7 after Hessen signup | Wie viel kostet Sie eine Abrechnungsreklamation? |
+| File                                  | Send Day                  | Subject                                           |
+| ------------------------------------- | ------------------------- | ------------------------------------------------- |
+| `day-3-compliance-update.html`        | Day 3 after Hessen signup | Compliance in Hessen: Das war Zeit für ein Update |
+| `day-7-abrechnungsfehler-kosten.html` | Day 7 after Hessen signup | Wie viel kostet Sie eine Abrechnungsreklamation?  |
 
 ---
 
@@ -19,12 +19,12 @@ Parent issue: GRAAAAAA-196
 
 Before uploading to your ESP, replace these placeholders:
 
-| Placeholder | Description | Source |
-|---|---|---|
-| `{{VORNAME}}` | Recipient first name | CRM contact field |
-| `{{EMAIL_ADDRESS}}` | Recipient email (DSGVO footer) | CRM contact field |
-| `{{TENANT_ID}}` | Aivio tenant ID for attribution | Platform tenant record |
-| `{{UNSUBSCRIBE_TOKEN}}` | Per-contact unsubscribe JWT | ESP-generated or platform auth |
+| Placeholder             | Description                     | Source                         |
+| ----------------------- | ------------------------------- | ------------------------------ |
+| `{{VORNAME}}`           | Recipient first name            | CRM contact field              |
+| `{{EMAIL_ADDRESS}}`     | Recipient email (DSGVO footer)  | CRM contact field              |
+| `{{TENANT_ID}}`         | Aivio tenant ID for attribution | Platform tenant record         |
+| `{{UNSUBSCRIBE_TOKEN}}` | Per-contact unsubscribe JWT     | ESP-generated or platform auth |
 
 ---
 
@@ -43,6 +43,7 @@ ref={{TENANT_ID}}          (tenant attribution)
 ### Link inventory
 
 **Day 3:**
+
 - Logo → `logo-day3`
 - Primary CTA (Aktivieren) → `cta-primary-day3`
 - Demo CTA → `cta-demo-day3`
@@ -50,6 +51,7 @@ ref={{TENANT_ID}}          (tenant attribution)
 - Unsubscribe → `unsub-day3` (no UTM, only unsubscribe token)
 
 **Day 7:**
+
 - Logo → `logo-day7`
 - Primary CTA (Aktivieren) → `cta-primary-day7`
 - Mailto support → `mailto-day7`
@@ -80,16 +82,17 @@ Both templates include:
 
 Templates use table-based layouts with inline styles for maximum compatibility:
 
-| Client | Status |
-|---|---|
+| Client                          | Status                                      |
+| ------------------------------- | ------------------------------------------- |
 | Outlook 2016/2019/365 (Windows) | ✅ Table layout, VML fallback head declared |
-| Gmail (web, Android, iOS) | ✅ Inline styles, no external CSS |
-| Apple Mail (macOS, iOS) | ✅ Full support |
-| Samsung Email | ✅ |
-| Outlook.com | ✅ |
-| Yahoo Mail | ✅ |
+| Gmail (web, Android, iOS)       | ✅ Inline styles, no external CSS           |
+| Apple Mail (macOS, iOS)         | ✅ Full support                             |
+| Samsung Email                   | ✅                                          |
+| Outlook.com                     | ✅                                          |
+| Yahoo Mail                      | ✅                                          |
 
 ### Known constraints applied
+
 - No `display:flex` or `display:grid` (not supported in Outlook)
 - No `background-image` on `<td>` without VML fallback
 - All fonts fall back to `Arial, Helvetica, sans-serif`
@@ -119,11 +122,11 @@ Suppression:
 
 ### Success metrics (targets from GRAAAAAA-196)
 
-| Metric | Target |
-|---|---|
-| Open rate | ≥ 30% |
-| CTR | ≥ 15% |
-| Activation lift vs NRW baseline | +3pp |
+| Metric                          | Target |
+| ------------------------------- | ------ |
+| Open rate                       | ≥ 30%  |
+| CTR                             | ≥ 15%  |
+| Activation lift vs NRW baseline | +3pp   |
 
 ---
 

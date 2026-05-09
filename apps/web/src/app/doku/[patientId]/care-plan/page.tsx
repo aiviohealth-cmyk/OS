@@ -6,7 +6,12 @@ import { OfflineIndicator } from "@/components/offline-indicator";
 import { SignatureCapture } from "@/components/doku/signature-capture";
 import { docClient } from "@/lib/api/documentation";
 
-type Frequency = "täglich" | "wöchentlich" | "bei Bedarf" | "2x täglich" | "3x täglich";
+type Frequency =
+  | "täglich"
+  | "wöchentlich"
+  | "bei Bedarf"
+  | "2x täglich"
+  | "3x täglich";
 type MeasureStatus = "aktiv" | "abgeschlossen" | "pausiert";
 
 interface Measure {
@@ -48,7 +53,9 @@ export default function CarePlanPage() {
       status: "aktiv",
     },
   ]);
-  const [validFrom, setValidFrom] = useState(new Date().toISOString().slice(0, 10));
+  const [validFrom, setValidFrom] = useState(
+    new Date().toISOString().slice(0, 10),
+  );
   const [validUntil, setValidUntil] = useState("");
   const [showSignature, setShowSignature] = useState(false);
   const [signature, setSignature] = useState<string | null>(null);
@@ -83,7 +90,9 @@ export default function CarePlanPage() {
   };
 
   const updateMeasure = (id: string, key: keyof Measure, value: string) => {
-    setMeasures((prev) => prev.map((m) => (m.id === id ? { ...m, [key]: value } : m)));
+    setMeasures((prev) =>
+      prev.map((m) => (m.id === id ? { ...m, [key]: value } : m)),
+    );
   };
 
   const removeMeasure = (id: string) => {
@@ -147,7 +156,9 @@ export default function CarePlanPage() {
         </button>
         <div className="flex-1">
           <h1 className="text-lg font-semibold text-gray-900">Maßnahmenplan</h1>
-          <p className="text-xs text-gray-500">Pflegeplanung & Durchführungsnachweis</p>
+          <p className="text-xs text-gray-500">
+            Pflegeplanung & Durchführungsnachweis
+          </p>
         </div>
         <button
           type="button"
@@ -173,10 +184,15 @@ export default function CarePlanPage() {
 
         {/* Validity Period */}
         <div className="bg-white rounded-xl border border-gray-200 p-4">
-          <h2 className="font-semibold text-gray-900 mb-3">Gültigkeitszeitraum</h2>
+          <h2 className="font-semibold text-gray-900 mb-3">
+            Gültigkeitszeitraum
+          </h2>
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label htmlFor="valid-from" className="block text-xs font-medium text-gray-700 mb-1">
+              <label
+                htmlFor="valid-from"
+                className="block text-xs font-medium text-gray-700 mb-1"
+              >
                 Gültig ab
               </label>
               <input
@@ -188,7 +204,10 @@ export default function CarePlanPage() {
               />
             </div>
             <div>
-              <label htmlFor="valid-until" className="block text-xs font-medium text-gray-700 mb-1">
+              <label
+                htmlFor="valid-until"
+                className="block text-xs font-medium text-gray-700 mb-1"
+              >
                 Gültig bis (optional)
               </label>
               <input
@@ -218,7 +237,10 @@ export default function CarePlanPage() {
 
           <div className="space-y-4">
             {measures.map((measure, idx) => (
-              <div key={measure.id} className="border border-gray-100 rounded-lg p-3">
+              <div
+                key={measure.id}
+                className="border border-gray-100 rounded-lg p-3"
+              >
                 <div className="flex items-center justify-between mb-2">
                   <span className="text-xs font-semibold text-gray-500 uppercase tracking-wide">
                     Maßnahme {idx + 1}
@@ -226,7 +248,9 @@ export default function CarePlanPage() {
                   <div className="flex items-center gap-2">
                     <select
                       value={measure.status}
-                      onChange={(e) => updateMeasure(measure.id, "status", e.target.value)}
+                      onChange={(e) =>
+                        updateMeasure(measure.id, "status", e.target.value)
+                      }
                       className={`text-xs font-medium px-2 py-1 rounded-full border-0 cursor-pointer ${STATUS_COLORS[measure.status]}`}
                     >
                       <option value="aktiv">aktiv</option>
@@ -248,7 +272,9 @@ export default function CarePlanPage() {
 
                 <textarea
                   value={measure.description}
-                  onChange={(e) => updateMeasure(measure.id, "description", e.target.value)}
+                  onChange={(e) =>
+                    updateMeasure(measure.id, "description", e.target.value)
+                  }
                   rows={2}
                   placeholder="Beschreibung der Maßnahme..."
                   className="w-full p-2.5 border border-gray-300 rounded-lg text-sm resize-none focus:ring-2 focus:ring-blue-500 focus:border-transparent mb-2"
@@ -265,7 +291,9 @@ export default function CarePlanPage() {
                     <select
                       id={`freq-${measure.id}`}
                       value={measure.frequency}
-                      onChange={(e) => updateMeasure(measure.id, "frequency", e.target.value)}
+                      onChange={(e) =>
+                        updateMeasure(measure.id, "frequency", e.target.value)
+                      }
                       className="w-full p-2 border border-gray-300 rounded-lg text-xs focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                     >
                       {FREQUENCY_OPTIONS.map((f) => (
@@ -285,7 +313,13 @@ export default function CarePlanPage() {
                     <select
                       id={`qual-${measure.id}`}
                       value={measure.qualification}
-                      onChange={(e) => updateMeasure(measure.id, "qualification", e.target.value)}
+                      onChange={(e) =>
+                        updateMeasure(
+                          measure.id,
+                          "qualification",
+                          e.target.value,
+                        )
+                      }
                       className="w-full p-2 border border-gray-300 rounded-lg text-xs focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                     >
                       <option>Pflegefachkraft</option>
@@ -305,7 +339,9 @@ export default function CarePlanPage() {
                       id={`lk-${measure.id}`}
                       type="text"
                       value={measure.lkReference}
-                      onChange={(e) => updateMeasure(measure.id, "lkReference", e.target.value)}
+                      onChange={(e) =>
+                        updateMeasure(measure.id, "lkReference", e.target.value)
+                      }
                       placeholder="z.B. LK 1a"
                       className="w-full p-2 border border-gray-300 rounded-lg text-xs focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                     />
@@ -318,7 +354,9 @@ export default function CarePlanPage() {
 
         {/* Signature */}
         <div className="bg-white rounded-xl border border-gray-200 p-4">
-          <h2 className="font-semibold text-gray-900 mb-3">Durchführungsnachweis</h2>
+          <h2 className="font-semibold text-gray-900 mb-3">
+            Durchführungsnachweis
+          </h2>
           {signature ? (
             <div>
               <div className="border border-gray-200 rounded-lg overflow-hidden mb-3">

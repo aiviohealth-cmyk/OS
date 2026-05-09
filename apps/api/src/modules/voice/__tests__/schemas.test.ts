@@ -1,5 +1,8 @@
 import { describe, it, expect } from "vitest";
-import { VoiceDocumentRequestSchema, VoiceDocumentConfirmSchema } from "../schemas/index.js";
+import {
+  VoiceDocumentRequestSchema,
+  VoiceDocumentConfirmSchema,
+} from "../schemas/index.js";
 
 describe("VoiceDocumentRequestSchema", () => {
   const validBase = {

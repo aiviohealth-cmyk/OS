@@ -7,7 +7,9 @@ interface VerordnungsPreviewProps {
   data: VerordnungsParsedData;
 }
 
-export const VerordnungsPreview: React.FC<VerordnungsPreviewProps> = ({ data }) => {
+export const VerordnungsPreview: React.FC<VerordnungsPreviewProps> = ({
+  data,
+}) => {
   return (
     <div className="space-y-3">
       <div className="rounded-lg bg-slate-50 dark:bg-slate-800 divide-y divide-slate-200 dark:divide-slate-700">
@@ -55,10 +57,17 @@ export const VerordnungsPreview: React.FC<VerordnungsPreviewProps> = ({ data }) 
   );
 };
 
-const PreviewRow: React.FC<{ label: string; value: string }> = ({ label, value }) => (
+const PreviewRow: React.FC<{ label: string; value: string }> = ({
+  label,
+  value,
+}) => (
   <div className="flex items-start gap-3 px-3 py-2.5">
-    <span className="text-caption text-slate-500 dark:text-slate-400 w-16 shrink-0">{label}</span>
-    <span className="text-body text-slate-900 dark:text-slate-50 flex-1">{value || "–"}</span>
+    <span className="text-caption text-slate-500 dark:text-slate-400 w-16 shrink-0">
+      {label}
+    </span>
+    <span className="text-body text-slate-900 dark:text-slate-50 flex-1">
+      {value || "–"}
+    </span>
   </div>
 );
 

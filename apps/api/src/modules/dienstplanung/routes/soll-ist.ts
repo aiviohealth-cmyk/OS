@@ -39,7 +39,9 @@ export async function sollIstRoutes(fastify: FastifyInstance) {
       const year = Number(request.query.year);
       const month = Number(request.query.month);
       if (!year || !month || month < 1 || month > 12) {
-        return reply.status(400).send({ error: "year and month query params required" });
+        return reply
+          .status(400)
+          .send({ error: "year and month query params required" });
       }
 
       const dateFrom = `${year}-${String(month).padStart(2, "0")}-01`;
@@ -51,7 +53,11 @@ export async function sollIstRoutes(fastify: FastifyInstance) {
           .select()
           .from(staff)
           .where(
-            and(eq(staff.tenantId, tenantId), eq(staff.status, "active"), isNull(staff.deletedAt))
+            and(
+              eq(staff.tenantId, tenantId),
+              eq(staff.status, "active"),
+              isNull(staff.deletedAt),
+            ),
           ),
         db
           .select()
@@ -61,8 +67,8 @@ export async function sollIstRoutes(fastify: FastifyInstance) {
               eq(shifts.tenantId, tenantId),
               gte(shifts.shiftDate, dateFrom),
               lte(shifts.shiftDate, dateTo),
-              isNull(shifts.deletedAt)
-            )
+              isNull(shifts.deletedAt),
+            ),
           ),
       ]);
 
@@ -73,7 +79,10 @@ export async function sollIstRoutes(fastify: FastifyInstance) {
       for (const s of monthShifts) {
         if (s.status !== "published" && s.status !== "confirmed") continue;
         const prev = istMap.get(s.staffId) ?? 0;
-        istMap.set(s.staffId, prev + shiftDurationHours(s.startTime, s.endTime));
+        istMap.set(
+          s.staffId,
+          prev + shiftDurationHours(s.startTime, s.endTime),
+        );
       }
 
       const entries = activeStaff.map((m) => {
@@ -92,6 +101,6 @@ export async function sollIstRoutes(fastify: FastifyInstance) {
       });
 
       return reply.send({ year, month, workingDays: wDays, entries });
-    }
+    },
   );
 }

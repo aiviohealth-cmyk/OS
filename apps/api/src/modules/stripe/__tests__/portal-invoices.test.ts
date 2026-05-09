@@ -1,5 +1,8 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { SubscriptionService, ForbiddenError } from "../services/subscription.js";
+import {
+  SubscriptionService,
+  ForbiddenError,
+} from "../services/subscription.js";
 
 // Mock @aivio/db
 vi.mock("@aivio/db", () => ({
@@ -37,7 +40,11 @@ function mockTenantWithCustomer() {
   (db as any).limit = vi
     .fn()
     .mockResolvedValue([
-      { id: TENANT_ID, name: "Pflegedienst GmbH", stripeCustomerId: CUSTOMER_ID },
+      {
+        id: TENANT_ID,
+        name: "Pflegedienst GmbH",
+        stripeCustomerId: CUSTOMER_ID,
+      },
     ]);
 }
 
@@ -68,9 +75,14 @@ describe("SubscriptionService.createPortalSession", () => {
   });
 
   it("returns portal session URL", async () => {
-    mockPortalSessionCreate.mockResolvedValue({ url: "https://billing.stripe.com/session/abc" });
+    mockPortalSessionCreate.mockResolvedValue({
+      url: "https://billing.stripe.com/session/abc",
+    });
 
-    const result = await svc.createPortalSession(TENANT_ID, "https://app.aivio.de/billing");
+    const result = await svc.createPortalSession(
+      TENANT_ID,
+      "https://app.aivio.de/billing",
+    );
 
     expect(mockPortalSessionCreate).toHaveBeenCalledWith({
       customer: CUSTOMER_ID,
@@ -82,7 +94,7 @@ describe("SubscriptionService.createPortalSession", () => {
   it("propagates Stripe errors", async () => {
     mockPortalSessionCreate.mockRejectedValue(new Error("Stripe error"));
     await expect(
-      svc.createPortalSession(TENANT_ID, "https://app.aivio.de/billing")
+      svc.createPortalSession(TENANT_ID, "https://app.aivio.de/billing"),
     ).rejects.toThrow("Stripe error");
   });
 });
@@ -101,7 +113,10 @@ describe("SubscriptionService.listInvoices", () => {
 
     const result = await svc.listInvoices(TENANT_ID);
 
-    expect(mockInvoicesList).toHaveBeenCalledWith({ customer: CUSTOMER_ID, limit: 24 });
+    expect(mockInvoicesList).toHaveBeenCalledWith({
+      customer: CUSTOMER_ID,
+      limit: 24,
+    });
     expect(result).toHaveLength(1);
     expect(result[0]).toMatchObject({
       id: "in_1",
@@ -117,7 +132,13 @@ describe("SubscriptionService.listInvoices", () => {
 
   it("handles invoices with null optional fields", async () => {
     mockInvoicesList.mockResolvedValue({
-      data: [makeStripeInvoice({ number: null, hosted_invoice_url: null, invoice_pdf: null })],
+      data: [
+        makeStripeInvoice({
+          number: null,
+          hosted_invoice_url: null,
+          invoice_pdf: null,
+        }),
+      ],
     });
 
     const result = await svc.listInvoices(TENANT_ID);
@@ -143,7 +164,9 @@ describe("SubscriptionService.getInvoicePdfUrl", () => {
   });
 
   it("returns PDF URL when invoice belongs to tenant's customer", async () => {
-    mockInvoicesRetrieve.mockResolvedValue(makeStripeInvoice({ customer: CUSTOMER_ID }));
+    mockInvoicesRetrieve.mockResolvedValue(
+      makeStripeInvoice({ customer: CUSTOMER_ID }),
+    );
 
     const url = await svc.getInvoicePdfUrl(TENANT_ID, "in_1");
     expect(url).toBe("https://pay.stripe.com/invoice/in_1/pdf");
@@ -155,19 +178,21 @@ describe("SubscriptionService.getInvoicePdfUrl", () => {
       makeStripeInvoice({
         customer: "cus_other",
         invoice_pdf: "https://pay.stripe.com/invoice/other/pdf",
-      })
+      }),
     );
 
-    await expect(svc.getInvoicePdfUrl(TENANT_ID, "in_other")).rejects.toThrow(ForbiddenError);
+    await expect(svc.getInvoicePdfUrl(TENANT_ID, "in_other")).rejects.toThrow(
+      ForbiddenError,
+    );
   });
 
   it("throws when invoice has no PDF URL", async () => {
     mockInvoicesRetrieve.mockResolvedValue(
-      makeStripeInvoice({ customer: CUSTOMER_ID, invoice_pdf: null })
+      makeStripeInvoice({ customer: CUSTOMER_ID, invoice_pdf: null }),
     );
 
     await expect(svc.getInvoicePdfUrl(TENANT_ID, "in_1")).rejects.toThrow(
-      "Invoice PDF not available"
+      "Invoice PDF not available",
     );
   });
 });

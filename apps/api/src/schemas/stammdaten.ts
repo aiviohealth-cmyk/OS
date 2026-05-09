@@ -14,7 +14,12 @@ export const PatientStatusEnum = z.enum(["active", "inactive", "deceased"]);
 
 export const SgbTypeEnum = z.enum(["XI", "V", "privat"]);
 
-export const EmploymentTypeEnum = z.enum(["vollzeit", "teilzeit", "minijob", "freelance"]);
+export const EmploymentTypeEnum = z.enum([
+  "vollzeit",
+  "teilzeit",
+  "minijob",
+  "freelance",
+]);
 
 export const StaffStatusEnum = z.enum(["active", "inactive", "on_leave"]);
 
@@ -25,11 +30,27 @@ export const KostentraegerTypeEnum = z.enum([
   "privat",
 ]);
 
-export const VertreterTypEnum = z.enum(["betreuer", "vorsorgevollmacht", "elternteil", "keine"]);
+export const VertreterTypEnum = z.enum([
+  "betreuer",
+  "vorsorgevollmacht",
+  "elternteil",
+  "keine",
+]);
 
-export const KostentraegerTypEnum = z.enum(["gkv", "pkv", "beihilfe", "selbstzahler"]);
+export const KostentraegerTypEnum = z.enum([
+  "gkv",
+  "pkv",
+  "beihilfe",
+  "selbstzahler",
+]);
 
-export const KassengruppeEnum = z.enum(["aok", "bkk", "ersatzkasse", "ikk", "sonstige"]);
+export const KassengruppeEnum = z.enum([
+  "aok",
+  "bkk",
+  "ersatzkasse",
+  "ikk",
+  "sonstige",
+]);
 
 // MDK QPR Ambulant — Pflegesituation enums (GRAAAAAA-1040)
 export const MobilitaetEnum = z.enum([
@@ -46,9 +67,18 @@ export const HygienebedarfEnum = z.enum([
   "vollschutz",
 ]);
 
-export const ErnaehrungsformEnum = z.enum(["normal", "sonde", "partiell", "parenteral"]);
+export const ErnaehrungsformEnum = z.enum([
+  "normal",
+  "sonde",
+  "partiell",
+  "parenteral",
+]);
 
-export const KommunikationEnum = z.enum(["uneingeschraenkt", "eingeschraenkt", "nonverbal"]);
+export const KommunikationEnum = z.enum([
+  "uneingeschraenkt",
+  "eingeschraenkt",
+  "nonverbal",
+]);
 
 export const KognitiverStatusEnum = z.enum([
   "orientiert",
@@ -59,7 +89,12 @@ export const KognitiverStatusEnum = z.enum([
 
 export const SturzrisikoEnum = z.enum(["niedrig", "mittel", "hoch"]);
 
-export const DekubitusrisikoEnum = z.enum(["kein", "niedrig", "mittel", "hoch"]);
+export const DekubitusrisikoEnum = z.enum([
+  "kein",
+  "niedrig",
+  "mittel",
+  "hoch",
+]);
 
 export const ContractStatusEnum = z.enum(["active", "suspended", "terminated"]);
 
@@ -111,7 +146,12 @@ export const PatientCreateSchema = z.object({
   zuzahlungsbefreiung: z.boolean().optional(),
   zuzahlungsbefreiungBis: z.string().date().nullable().optional(),
   genehmigungsNummer: z.string().max(50).nullable().optional(),
-  genehmigteStundenProWoche: z.number().min(0).max(999.99).nullable().optional(),
+  genehmigteStundenProWoche: z
+    .number()
+    .min(0)
+    .max(999.99)
+    .nullable()
+    .optional(),
   // Identität / DSGVO (DTA §302)
   versichertenGruppenSchluessel: z.string().max(20).nullable().optional(),
   bewertungsinstanz: z.string().max(100).nullable().optional(),
@@ -123,7 +163,7 @@ export const PatientCreateSchema = z.object({
         bezeichnung: z.string().max(255),
         datum: z.string().date().optional(),
         typ: z.enum(["haupt", "neben"]),
-      })
+      }),
     )
     .nullable()
     .optional(),
@@ -133,7 +173,7 @@ export const PatientCreateSchema = z.object({
         allergen: z.string().max(255),
         schweregrad: z.enum(["mild", "moderat", "schwer"]),
         reaktion: z.string().max(500),
-      })
+      }),
     )
     .nullable()
     .optional(),
@@ -145,7 +185,7 @@ export const PatientCreateSchema = z.object({
         wirkstoff: z.string().max(255).optional(),
         dosis: z.string().max(100),
         einnahme: z.string().max(255),
-      })
+      }),
     )
     .nullable()
     .optional(),
@@ -156,7 +196,7 @@ export const PatientCreateSchema = z.object({
       z.object({
         bezeichnung: z.string().max(255),
         hilfsmittelnummer: z.string().max(50).optional(),
-      })
+      }),
     )
     .nullable()
     .optional(),
@@ -232,8 +272,8 @@ export const StaffCreateSchema = z.object({
         z.object({
           start: z.string(), // HH:mm
           end: z.string(), // HH:mm
-        })
-      )
+        }),
+      ),
     )
     .optional(),
 });
@@ -270,10 +310,15 @@ export const ContractLeistungCreateSchema = z.object({
   validUntil: z.string().date().optional(),
 });
 
-export const ContractLeistungUpdateSchema = ContractLeistungCreateSchema.partial();
+export const ContractLeistungUpdateSchema =
+  ContractLeistungCreateSchema.partial();
 
-export type ContractLeistungCreate = z.infer<typeof ContractLeistungCreateSchema>;
-export type ContractLeistungUpdate = z.infer<typeof ContractLeistungUpdateSchema>;
+export type ContractLeistungCreate = z.infer<
+  typeof ContractLeistungCreateSchema
+>;
+export type ContractLeistungUpdate = z.infer<
+  typeof ContractLeistungUpdateSchema
+>;
 
 // Pagination & Filter Schemas
 export const PaginationSchema = z.object({

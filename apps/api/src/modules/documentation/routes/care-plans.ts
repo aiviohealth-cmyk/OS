@@ -23,11 +23,14 @@ export async function registerCarePlanRoutes(fastify: any) {
         return reply.code(400).send({
           error: {
             code: "LIST_ERROR",
-            message: error instanceof Error ? error.message : "Failed to list care plans",
+            message:
+              error instanceof Error
+                ? error.message
+                : "Failed to list care plans",
           },
         });
       }
-    }
+    },
   );
 
   fastify.post(
@@ -49,11 +52,14 @@ export async function registerCarePlanRoutes(fastify: any) {
         return reply.code(400).send({
           error: {
             code: "CREATE_ERROR",
-            message: error instanceof Error ? error.message : "Failed to create care plan",
+            message:
+              error instanceof Error
+                ? error.message
+                : "Failed to create care plan",
           },
         });
       }
-    }
+    },
   );
 
   fastify.get(
@@ -81,11 +87,14 @@ export async function registerCarePlanRoutes(fastify: any) {
         return reply.code(400).send({
           error: {
             code: "FETCH_ERROR",
-            message: error instanceof Error ? error.message : "Failed to fetch care plan",
+            message:
+              error instanceof Error
+                ? error.message
+                : "Failed to fetch care plan",
           },
         });
       }
-    }
+    },
   );
 
   fastify.patch(
@@ -106,11 +115,14 @@ export async function registerCarePlanRoutes(fastify: any) {
         return reply.code(400).send({
           error: {
             code: "UPDATE_ERROR",
-            message: error instanceof Error ? error.message : "Failed to update care plan",
+            message:
+              error instanceof Error
+                ? error.message
+                : "Failed to update care plan",
           },
         });
       }
-    }
+    },
   );
 
   fastify.post(
@@ -131,11 +143,14 @@ export async function registerCarePlanRoutes(fastify: any) {
         return reply.code(400).send({
           error: {
             code: "ADD_ITEM_ERROR",
-            message: error instanceof Error ? error.message : "Failed to add care plan item",
+            message:
+              error instanceof Error
+                ? error.message
+                : "Failed to add care plan item",
           },
         });
       }
-    }
+    },
   );
 
   fastify.delete(
@@ -154,10 +169,13 @@ export async function registerCarePlanRoutes(fastify: any) {
         return reply.code(400).send({
           error: {
             code: "REMOVE_ITEM_ERROR",
-            message: error instanceof Error ? error.message : "Failed to remove care plan item",
+            message:
+              error instanceof Error
+                ? error.message
+                : "Failed to remove care plan item",
           },
         });
       }
-    }
+    },
   );
 }

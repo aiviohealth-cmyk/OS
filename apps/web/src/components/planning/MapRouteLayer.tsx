@@ -22,7 +22,7 @@ export function MapRouteLayer({ route, autoFit = true }: MapRouteLayerProps) {
   useEffect(() => {
     if (!autoFit || route.segments.length === 0) return;
     const allCoords = route.segments.flatMap((s) =>
-      s.geometry.map(([lng, lat]) => [lat, lng] as [number, number])
+      s.geometry.map(([lng, lat]) => [lat, lng] as [number, number]),
     );
     if (allCoords.length > 0) {
       map.fitBounds(allCoords, { padding: [48, 48] });
@@ -32,7 +32,9 @@ export function MapRouteLayer({ route, autoFit = true }: MapRouteLayerProps) {
   return (
     <>
       {route.segments.map((seg, i) => {
-        const positions = seg.geometry.map(([lng, lat]) => [lat, lng] as [number, number]);
+        const positions = seg.geometry.map(
+          ([lng, lat]) => [lat, lng] as [number, number],
+        );
         return (
           <Polyline
             // biome-ignore lint/suspicious/noArrayIndexKey: route segments have no stable id; index is safe here since order never changes mid-render

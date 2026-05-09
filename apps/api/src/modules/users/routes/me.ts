@@ -31,10 +31,12 @@ export async function registerUserMeRoutes(fastify: any) {
       const profile = await service.getProfile(user.id);
 
       if (!profile) {
-        return reply.code(404).send({ error: { code: "NOT_FOUND", message: "User not found" } });
+        return reply
+          .code(404)
+          .send({ error: { code: "NOT_FOUND", message: "User not found" } });
       }
       return reply.code(200).send({ data: profile });
-    }
+    },
   );
 
   // PATCH /api/v1/users/me/password — change own password
@@ -45,7 +47,9 @@ export async function registerUserMeRoutes(fastify: any) {
       const user = request.user as any;
 
       try {
-        const { oldPassword, newPassword } = ChangePasswordSchema.parse(request.body);
+        const { oldPassword, newPassword } = ChangePasswordSchema.parse(
+          request.body,
+        );
         const service = new UserSettingsService(user.tenantId);
         await service.changePassword(user.id, oldPassword, newPassword);
         return reply.code(204).send();
@@ -53,7 +57,9 @@ export async function registerUserMeRoutes(fastify: any) {
         if (error instanceof z.ZodError) {
           return reply
             .code(422)
-            .send({ error: { code: "VALIDATION_ERROR", message: error.message } });
+            .send({
+              error: { code: "VALIDATION_ERROR", message: error.message },
+            });
         }
         const msg = error instanceof Error ? error.message : "Failed";
         const statusCode = msg === "Current password is incorrect" ? 403 : 400;
@@ -61,7 +67,7 @@ export async function registerUserMeRoutes(fastify: any) {
           .code(statusCode)
           .send({ error: { code: "PASSWORD_CHANGE_ERROR", message: msg } });
       }
-    }
+    },
   );
 
   // PATCH /api/v1/users/me/settings — merge JSONB settings
@@ -80,7 +86,9 @@ export async function registerUserMeRoutes(fastify: any) {
         if (error instanceof z.ZodError) {
           return reply
             .code(422)
-            .send({ error: { code: "VALIDATION_ERROR", message: error.message } });
+            .send({
+              error: { code: "VALIDATION_ERROR", message: error.message },
+            });
         }
         return reply.code(400).send({
           error: {
@@ -89,6 +97,6 @@ export async function registerUserMeRoutes(fastify: any) {
           },
         });
       }
-    }
+    },
   );
 }

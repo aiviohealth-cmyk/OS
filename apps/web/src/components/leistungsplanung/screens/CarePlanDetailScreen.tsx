@@ -21,7 +21,10 @@ interface CarePlanDetailScreenProps {
   planId: string;
 }
 
-export function CarePlanDetailScreen({ patientId, planId }: CarePlanDetailScreenProps) {
+export function CarePlanDetailScreen({
+  patientId,
+  planId,
+}: CarePlanDetailScreenProps) {
   const router = useRouter();
   const { user } = useAuth();
   const { data: plan, isLoading, isError, refetch } = useLeistungsplan(planId);
@@ -66,7 +69,9 @@ export function CarePlanDetailScreen({ patientId, planId }: CarePlanDetailScreen
   if (isError || !plan) {
     return (
       <div className="min-h-screen bg-slate-50 dark:bg-slate-900 flex flex-col items-center justify-center gap-3 p-8">
-        <p className="text-body text-slate-600 dark:text-slate-400">Plan nicht gefunden.</p>
+        <p className="text-body text-slate-600 dark:text-slate-400">
+          Plan nicht gefunden.
+        </p>
         <Button variant="secondary" size="md" onClick={() => router.back()}>
           Zurück
         </Button>
@@ -112,7 +117,9 @@ export function CarePlanDetailScreen({ patientId, planId }: CarePlanDetailScreen
               size="sm"
               onClick={() => setFreigabeOpen(true)}
             >
-              {plan.status === "freigegeben" ? "Freigabe zurückziehen" : "Freigeben"}
+              {plan.status === "freigegeben"
+                ? "Freigabe zurückziehen"
+                : "Freigeben"}
             </Button>
           )}
         </div>

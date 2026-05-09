@@ -28,7 +28,11 @@ describe("VerordnungQrParser — FHIR R4", () => {
             resourceType: "ServiceRequest",
             authoredOn: "2025-03-01",
             reasonCode: [
-              { coding: [{ system: "http://fhir.de/CodeSystem/icd10-gm", code: "I10" }] },
+              {
+                coding: [
+                  { system: "http://fhir.de/CodeSystem/icd10-gm", code: "I10" },
+                ],
+              },
             ],
           },
         },
@@ -36,7 +40,9 @@ describe("VerordnungQrParser — FHIR R4", () => {
           resource: {
             resourceType: "Practitioner",
             name: [{ family: "Schulz", given: ["Dr. Karl"] }],
-            identifier: [{ type: { coding: [{ code: "LANR" }] }, value: "123456789" }],
+            identifier: [
+              { type: { coding: [{ code: "LANR" }] }, value: "123456789" },
+            ],
           },
         },
       ],
@@ -66,7 +72,8 @@ describe("VerordnungQrParser — FHIR R4", () => {
 
 describe("VerordnungQrParser — BM8 DataMatrix", () => {
   it("parses BM8 pipe-delimited format", () => {
-    const payload = "BM8|123456789|789012345|01032025|Schmidt|Hans|15061945|A987654321|I10;E11";
+    const payload =
+      "BM8|123456789|789012345|01032025|Schmidt|Hans|15061945|A987654321|I10;E11";
 
     const result = parser.parse(payload);
 

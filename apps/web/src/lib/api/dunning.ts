@@ -79,8 +79,10 @@ class DunningClient {
     const res = await apiClient.get("/v1/dunning/inkasso-export");
     const blob = await res.blob();
     const fileName =
-      res.headers.get("content-disposition")?.split("filename=")[1]?.replace(/"/g, "") ||
-      "inkasso_export.csv";
+      res.headers
+        .get("content-disposition")
+        ?.split("filename=")[1]
+        ?.replace(/"/g, "") || "inkasso_export.csv";
     return { blob, fileName };
   }
 }

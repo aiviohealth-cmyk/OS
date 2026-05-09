@@ -1,4 +1,11 @@
-import { pgTable, text, integer, timestamp, pgEnum, real } from "drizzle-orm/pg-core";
+import {
+  pgTable,
+  text,
+  integer,
+  timestamp,
+  pgEnum,
+  real,
+} from "drizzle-orm/pg-core";
 import { tenants } from "./tenants.js";
 import { payments } from "./payments.js";
 import { invoices } from "./invoices.js";
@@ -19,7 +26,9 @@ export const paymentMatches = pgTable("payment_matches", {
   matchedCents: integer("matched_cents").notNull(),
   matchType: matchTypeEnum("match_type").notNull(),
   confidence: real("confidence"),
-  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  createdAt: timestamp("created_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
   createdByUserId: text("created_by_user_id"),
 });
 

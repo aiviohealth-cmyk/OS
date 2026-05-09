@@ -10,10 +10,16 @@ export const onboardingSessions = pgTable("onboarding_sessions", {
   placeId: text("place_id"),
   email: varchar("email", { length: 255 }).notNull(),
   status: text("status").notNull().default("pending"),
-  tenantId: text("tenant_id").references(() => tenants.id, { onDelete: "set null" }),
+  tenantId: text("tenant_id").references(() => tenants.id, {
+    onDelete: "set null",
+  }),
   expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
-  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
-  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  createdAt: timestamp("created_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
 });
 
 export type OnboardingSession = typeof onboardingSessions.$inferSelect;

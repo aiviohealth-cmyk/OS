@@ -1,5 +1,15 @@
-import { type TenantId, createTenantDb, expertAssessments, eq, and, desc } from "@aivio/db";
-import type { CreateExpertAssessment, UpdateExpertAssessment } from "../schemas/index.js";
+import {
+  type TenantId,
+  createTenantDb,
+  expertAssessments,
+  eq,
+  and,
+  desc,
+} from "@aivio/db";
+import type {
+  CreateExpertAssessment,
+  UpdateExpertAssessment,
+} from "../schemas/index.js";
 
 export class ExpertAssessmentsService {
   private tenantId: TenantId;
@@ -30,7 +40,10 @@ export class ExpertAssessmentsService {
     const db = await createTenantDb(this.tenantId);
 
     return db.query.expertAssessments.findFirst({
-      where: and(eq(expertAssessments.id, id), eq(expertAssessments.tenantId, this.tenantId)),
+      where: and(
+        eq(expertAssessments.id, id),
+        eq(expertAssessments.tenantId, this.tenantId),
+      ),
     });
   }
 
@@ -52,7 +65,7 @@ export class ExpertAssessmentsService {
 
     const { score, riskLevel } = ExpertAssessmentsService.computeScore(
       data.standardType,
-      data.data
+      data.data,
     );
 
     const [result] = await db
@@ -72,7 +85,10 @@ export class ExpertAssessmentsService {
     const db = await createTenantDb(this.tenantId);
 
     const existing = await db.query.expertAssessments.findFirst({
-      where: and(eq(expertAssessments.id, id), eq(expertAssessments.tenantId, this.tenantId)),
+      where: and(
+        eq(expertAssessments.id, id),
+        eq(expertAssessments.tenantId, this.tenantId),
+      ),
     });
 
     if (!existing) return null;
@@ -90,7 +106,7 @@ export class ExpertAssessmentsService {
       setFields["data"] = data.data;
       const { score, riskLevel } = ExpertAssessmentsService.computeScore(
         (existing as any).standardType,
-        data.data
+        data.data,
       );
       setFields["score"] = score != null ? String(score) : null;
       setFields["riskLevel"] = riskLevel;
@@ -99,7 +115,12 @@ export class ExpertAssessmentsService {
     const [result] = await db
       .update(expertAssessments)
       .set(setFields as any)
-      .where(and(eq(expertAssessments.id, id), eq(expertAssessments.tenantId, this.tenantId)))
+      .where(
+        and(
+          eq(expertAssessments.id, id),
+          eq(expertAssessments.tenantId, this.tenantId),
+        ),
+      )
       .returning();
 
     return result;
@@ -107,7 +128,7 @@ export class ExpertAssessmentsService {
 
   static computeScore(
     standardType: string,
-    data: Record<string, unknown>
+    data: Record<string, unknown>,
   ): { score: number | null; riskLevel: string | null } {
     if (standardType === "DEKUBITUS") {
       const keys = [
@@ -189,7 +210,8 @@ export class ExpertAssessmentsService {
     }
 
     if (standardType === "KONTINENZ") {
-      if (data["continence_profile"] == null) return { score: null, riskLevel: null };
+      if (data["continence_profile"] == null)
+        return { score: null, riskLevel: null };
       const profile = data["continence_profile"] as string;
       const map: Record<string, string> = {
         VOLLSTÄNDIG: "LOW",

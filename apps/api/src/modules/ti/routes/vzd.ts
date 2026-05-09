@@ -23,11 +23,12 @@ export async function registerVzdRoutes(fastify: FastifyInstance) {
         const result = await svc.lookup(query.ikNummer);
         return reply.code(200).send({ data: result });
       } catch (err) {
-        const message = err instanceof Error ? err.message : "VZD-Abfrage fehlgeschlagen";
+        const message =
+          err instanceof Error ? err.message : "VZD-Abfrage fehlgeschlagen";
         return reply.code(502).send({
           error: { code: "VZD_LOOKUP_FAILED", message },
         });
       }
-    }
+    },
   );
 }

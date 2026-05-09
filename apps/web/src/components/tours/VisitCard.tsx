@@ -34,12 +34,14 @@ export const VisitCard = React.forwardRef<HTMLDivElement, VisitCardProps>(
       onCheckOut,
       isLoading = false,
     },
-    ref
+    ref,
   ) => {
     const statusStyles = {
       pending: "border-l-4 border-l-slate-300 bg-slate-50 dark:bg-slate-900",
-      active: "border-l-4 border-l-success-500 bg-success-50 dark:bg-success-950",
-      completed: "border-l-4 border-l-primary-500 bg-primary-50 dark:bg-primary-950",
+      active:
+        "border-l-4 border-l-success-500 bg-success-50 dark:bg-success-950",
+      completed:
+        "border-l-4 border-l-primary-500 bg-primary-50 dark:bg-primary-950",
       late: "border-l-4 border-l-accent-500 bg-accent-50 dark:bg-accent-950",
     };
 
@@ -123,7 +125,13 @@ export const VisitCard = React.forwardRef<HTMLDivElement, VisitCardProps>(
               )}
               {status === "active" && onCheckOut && (
                 <>
-                  <Button variant="ghost" size="lg" onClick={onCheckIn} disabled className="flex-1">
+                  <Button
+                    variant="ghost"
+                    size="lg"
+                    onClick={onCheckIn}
+                    disabled
+                    className="flex-1"
+                  >
                     ✓ Gestartet
                   </Button>
                   <Button
@@ -147,7 +155,7 @@ export const VisitCard = React.forwardRef<HTMLDivElement, VisitCardProps>(
         </Card>
       </div>
     );
-  }
+  },
 );
 
 VisitCard.displayName = "VisitCard";

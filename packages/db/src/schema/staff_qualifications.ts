@@ -15,8 +15,12 @@ export const staffQualifications = pgTable("staff_qualifications", {
   expiresAt: date("expires_at"),
   certificateStorageKey: text("certificate_storage_key"),
   notes: text("notes"),
-  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
-  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  createdAt: timestamp("created_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
 });
 
 export type StaffQualification = typeof staffQualifications.$inferSelect;

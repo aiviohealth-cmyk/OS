@@ -29,11 +29,14 @@ export async function registerVitalSignRoutes(fastify: any) {
         return reply.code(400).send({
           error: {
             code: "LIST_ERROR",
-            message: error instanceof Error ? error.message : "Failed to list vital signs",
+            message:
+              error instanceof Error
+                ? error.message
+                : "Failed to list vital signs",
           },
         });
       }
-    }
+    },
   );
 
   fastify.post(
@@ -45,7 +48,10 @@ export async function registerVitalSignRoutes(fastify: any) {
         const userId = (request.user as any).sub;
         const { patientId } = request.params as { patientId: string };
 
-        const data = { ...CreateVitalSignSchema.parse(request.body), patientId };
+        const data = {
+          ...CreateVitalSignSchema.parse(request.body),
+          patientId,
+        };
 
         const service = new VitalSignsService(tenantId);
         const entry = await service.create(data, userId);
@@ -55,11 +61,14 @@ export async function registerVitalSignRoutes(fastify: any) {
         return reply.code(400).send({
           error: {
             code: "CREATE_ERROR",
-            message: error instanceof Error ? error.message : "Failed to create vital sign",
+            message:
+              error instanceof Error
+                ? error.message
+                : "Failed to create vital sign",
           },
         });
       }
-    }
+    },
   );
 
   fastify.get(
@@ -87,11 +96,14 @@ export async function registerVitalSignRoutes(fastify: any) {
         return reply.code(400).send({
           error: {
             code: "FETCH_ERROR",
-            message: error instanceof Error ? error.message : "Failed to fetch vital sign",
+            message:
+              error instanceof Error
+                ? error.message
+                : "Failed to fetch vital sign",
           },
         });
       }
-    }
+    },
   );
 
   fastify.patch(
@@ -112,11 +124,14 @@ export async function registerVitalSignRoutes(fastify: any) {
         return reply.code(400).send({
           error: {
             code: "UPDATE_ERROR",
-            message: error instanceof Error ? error.message : "Failed to update vital sign",
+            message:
+              error instanceof Error
+                ? error.message
+                : "Failed to update vital sign",
           },
         });
       }
-    }
+    },
   );
 
   fastify.delete(
@@ -135,11 +150,14 @@ export async function registerVitalSignRoutes(fastify: any) {
         return reply.code(400).send({
           error: {
             code: "DELETE_ERROR",
-            message: error instanceof Error ? error.message : "Failed to delete vital sign",
+            message:
+              error instanceof Error
+                ? error.message
+                : "Failed to delete vital sign",
           },
         });
       }
-    }
+    },
   );
 
   fastify.post(
@@ -158,11 +176,14 @@ export async function registerVitalSignRoutes(fastify: any) {
         return reply.code(400).send({
           error: {
             code: "SYNC_ERROR",
-            message: error instanceof Error ? error.message : "Failed to sync vital signs",
+            message:
+              error instanceof Error
+                ? error.message
+                : "Failed to sync vital signs",
           },
         });
       }
-    }
+    },
   );
 
   fastify.get(
@@ -190,11 +211,14 @@ export async function registerVitalSignRoutes(fastify: any) {
         return reply.code(400).send({
           error: {
             code: "DELTA_SYNC_ERROR",
-            message: error instanceof Error ? error.message : "Failed to fetch delta sync",
+            message:
+              error instanceof Error
+                ? error.message
+                : "Failed to fetch delta sync",
           },
         });
       }
-    }
+    },
   );
 
   fastify.get(
@@ -213,11 +237,14 @@ export async function registerVitalSignRoutes(fastify: any) {
         return reply.code(400).send({
           error: {
             code: "THRESHOLDS_ERROR",
-            message: error instanceof Error ? error.message : "Failed to fetch thresholds",
+            message:
+              error instanceof Error
+                ? error.message
+                : "Failed to fetch thresholds",
           },
         });
       }
-    }
+    },
   );
 
   fastify.put(
@@ -235,7 +262,7 @@ export async function registerVitalSignRoutes(fastify: any) {
           patientId,
           data.metric,
           data.minValue,
-          data.maxValue
+          data.maxValue,
         );
 
         return reply.code(200).send({ data: threshold });
@@ -243,10 +270,13 @@ export async function registerVitalSignRoutes(fastify: any) {
         return reply.code(400).send({
           error: {
             code: "SET_THRESHOLD_ERROR",
-            message: error instanceof Error ? error.message : "Failed to set threshold",
+            message:
+              error instanceof Error
+                ? error.message
+                : "Failed to set threshold",
           },
         });
       }
-    }
+    },
   );
 }

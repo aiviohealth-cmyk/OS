@@ -21,15 +21,23 @@ interface UseTourDataReturn {
   isSyncing: boolean;
 }
 
-export const useTourData = (options: UseTourDataOptions = {}): UseTourDataReturn => {
-  const { autoRefresh = true, refetchInterval = 30000, subscribeLive = false } = options;
+export const useTourData = (
+  options: UseTourDataOptions = {},
+): UseTourDataReturn => {
+  const {
+    autoRefresh = true,
+    refetchInterval = 30000,
+    subscribeLive = false,
+  } = options;
 
   const [tour, setTour] = useState<Tour | null>(null);
   const [visits, setVisits] = useState<Visit[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isError, setIsError] = useState(false);
   const [error, setError] = useState<Error | null>(null);
-  const [isOnline, setIsOnline] = useState(typeof window !== "undefined" ? navigator.onLine : true);
+  const [isOnline, setIsOnline] = useState(
+    typeof window !== "undefined" ? navigator.onLine : true,
+  );
   const [isSyncing, setIsSyncing] = useState(false);
 
   // Monitor network status
@@ -55,12 +63,15 @@ export const useTourData = (options: UseTourDataOptions = {}): UseTourDataReturn
       setIsError(false);
       setError(null);
 
-      const { tour: fetchedTour, visits: fetchedVisits } = await tourAPI.getTodayTour();
+      const { tour: fetchedTour, visits: fetchedVisits } =
+        await tourAPI.getTodayTour();
       setTour(fetchedTour);
       setVisits(fetchedVisits);
     } catch (err) {
       setIsError(true);
-      setError(err instanceof Error ? err : new Error("Failed to fetch tour data"));
+      setError(
+        err instanceof Error ? err : new Error("Failed to fetch tour data"),
+      );
       console.error("Error fetching tour data:", err);
     } finally {
       setIsLoading(false);
@@ -77,8 +88,10 @@ export const useTourData = (options: UseTourDataOptions = {}): UseTourDataReturn
 
       setVisits((prev) =>
         prev.map((v) =>
-          v.id === visitId ? { ...v, status: "active", actualStart: new Date().toISOString() } : v
-        )
+          v.id === visitId
+            ? { ...v, status: "active", actualStart: new Date().toISOString() }
+            : v,
+        ),
       );
     } catch (err) {
       console.error("Check-in failed:", err);
@@ -98,8 +111,10 @@ export const useTourData = (options: UseTourDataOptions = {}): UseTourDataReturn
 
       setVisits((prev) =>
         prev.map((v) =>
-          v.id === visitId ? { ...v, status: "completed", actualEnd: new Date().toISOString() } : v
-        )
+          v.id === visitId
+            ? { ...v, status: "completed", actualEnd: new Date().toISOString() }
+            : v,
+        ),
       );
     } catch (err) {
       console.error("Check-out failed:", err);
@@ -114,35 +129,37 @@ export const useTourData = (options: UseTourDataOptions = {}): UseTourDataReturn
     if (!subscribeLive) return;
 
     try {
-      const eventSource = tourAPI.subscribeLiveUpdates((event: TourLiveEvent) => {
-        if (event.type === "visit:checkin") {
-          const { visitId } = event.data as { visitId: string };
-          setVisits((prev) =>
-            prev.map((v) =>
-              v.id === visitId
-                ? {
-                    ...v,
-                    status: "active",
-                    actualStart: new Date().toISOString(),
-                  }
-                : v
-            )
-          );
-        } else if (event.type === "visit:checkout") {
-          const { visitId } = event.data as { visitId: string };
-          setVisits((prev) =>
-            prev.map((v) =>
-              v.id === visitId
-                ? {
-                    ...v,
-                    status: "completed",
-                    actualEnd: new Date().toISOString(),
-                  }
-                : v
-            )
-          );
-        }
-      });
+      const eventSource = tourAPI.subscribeLiveUpdates(
+        (event: TourLiveEvent) => {
+          if (event.type === "visit:checkin") {
+            const { visitId } = event.data as { visitId: string };
+            setVisits((prev) =>
+              prev.map((v) =>
+                v.id === visitId
+                  ? {
+                      ...v,
+                      status: "active",
+                      actualStart: new Date().toISOString(),
+                    }
+                  : v,
+              ),
+            );
+          } else if (event.type === "visit:checkout") {
+            const { visitId } = event.data as { visitId: string };
+            setVisits((prev) =>
+              prev.map((v) =>
+                v.id === visitId
+                  ? {
+                      ...v,
+                      status: "completed",
+                      actualEnd: new Date().toISOString(),
+                    }
+                  : v,
+              ),
+            );
+          }
+        },
+      );
 
       return () => {
         eventSource.close();

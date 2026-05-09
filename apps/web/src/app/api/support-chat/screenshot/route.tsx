@@ -23,25 +23,33 @@ export async function POST(request: NextRequest) {
     if (!user.screenshotOptIn) {
       return NextResponse.json(
         { error: "User has not opted in to screenshot sharing" },
-        { status: 403 }
+        { status: 403 },
       );
     }
 
     const { screenshot } = await request.json();
 
     if (!screenshot) {
-      return NextResponse.json({ error: "Screenshot is required" }, { status: 400 });
+      return NextResponse.json(
+        { error: "Screenshot is required" },
+        { status: 400 },
+      );
     }
 
     const imageData = screenshot.split(",")[1];
     if (!imageData) {
-      return NextResponse.json({ error: "Invalid screenshot data" }, { status: 400 });
+      return NextResponse.json(
+        { error: "Invalid screenshot data" },
+        { status: 400 },
+      );
     }
 
     const imageBuffer = Buffer.from(imageData, "base64");
     const filename = `screenshot-${uuidv4()}.png`;
     // TODO: persist to object storage (S3 / GCS)
-    console.log(`Screenshot received: ${filename}, size: ${imageBuffer.length} bytes`);
+    console.log(
+      `Screenshot received: ${filename}, size: ${imageBuffer.length} bytes`,
+    );
 
     return NextResponse.json({
       success: true,
@@ -50,6 +58,9 @@ export async function POST(request: NextRequest) {
     });
   } catch (error) {
     console.error("Error uploading screenshot:", error);
-    return NextResponse.json({ error: "Failed to upload screenshot" }, { status: 500 });
+    return NextResponse.json(
+      { error: "Failed to upload screenshot" },
+      { status: 500 },
+    );
   }
 }

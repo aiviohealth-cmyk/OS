@@ -87,7 +87,11 @@ interface KpiCardProps {
 function KpiCard({ label, value, sub, trend, highlight }: KpiCardProps) {
   const trendIcon = trend === "up" ? "↑" : trend === "down" ? "↓" : null;
   const trendColor =
-    trend === "up" ? "text-green-600" : trend === "down" ? "text-red-500" : "text-slate-500";
+    trend === "up"
+      ? "text-green-600"
+      : trend === "down"
+        ? "text-red-500"
+        : "text-slate-500";
 
   return (
     <div
@@ -104,7 +108,9 @@ function KpiCard({ label, value, sub, trend, highlight }: KpiCardProps) {
         {value}
       </span>
       {sub && (
-        <span className={`text-sm font-medium flex items-center gap-1 ${trendColor}`}>
+        <span
+          className={`text-sm font-medium flex items-center gap-1 ${trendColor}`}
+        >
           {trendIcon && <span>{trendIcon}</span>}
           {sub}
         </span>
@@ -119,7 +125,10 @@ function LoadingSkeleton() {
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {[...Array(4)].map((_, i) => (
           // biome-ignore lint/suspicious/noArrayIndexKey: skeleton placeholders are static and never reordered
-          <div key={i} className="h-24 bg-slate-100 dark:bg-slate-800 rounded-xl" />
+          <div
+            key={i}
+            className="h-24 bg-slate-100 dark:bg-slate-800 rounded-xl"
+          />
         ))}
       </div>
       <div className="h-10 bg-slate-100 dark:bg-slate-800 rounded-lg" />
@@ -200,7 +209,9 @@ function TabKostentraeger({ rows }: { rows: KostentraegerRevenue[] }) {
                 <div className="font-medium text-slate-800 dark:text-slate-200">
                   {row.kostentraegerName}
                 </div>
-                <div className="text-xs text-slate-400">{row.kostentraegerIk}</div>
+                <div className="text-xs text-slate-400">
+                  {row.kostentraegerIk}
+                </div>
               </td>
               <td className="py-3 px-4 text-right font-medium text-primary-700 dark:text-primary-400">
                 {euroStr(row.totalCents)}
@@ -348,7 +359,9 @@ function TabAusfallanalyse({ rows }: { rows: AusfallItem[] }) {
               <td className="py-3 px-4 font-medium text-slate-800 dark:text-slate-200">
                 {row.patientName}
               </td>
-              <td className="py-3 px-4 text-slate-600 dark:text-slate-400">{row.lkName}</td>
+              <td className="py-3 px-4 text-slate-600 dark:text-slate-400">
+                {row.lkName}
+              </td>
               <td className="py-3 px-4 text-slate-600 dark:text-slate-400">
                 {new Date(row.performedAt).toLocaleDateString("de-DE")}
               </td>
@@ -374,19 +387,26 @@ function TabAusfallanalyse({ rows }: { rows: AusfallItem[] }) {
 // Main Screen
 // ─────────────────────────────────────────────────────────────────────────────
 
-type Tab = "leistungsart" | "kostentraeger" | "pflegegrad" | "offene" | "ausfall";
+type Tab =
+  | "leistungsart"
+  | "kostentraeger"
+  | "pflegegrad"
+  | "offene"
+  | "ausfall";
 
 function renderForecast(
   forecast: RevenueForecast,
   activeTab: Tab,
   setActiveTab: (t: Tab) => void,
-  handleExport: (f: "csv" | "xlsx") => void
+  handleExport: (f: "csv" | "xlsx") => void,
 ) {
   const { summary, openPositions } = forecast;
   const openCount = openPositions.length;
 
-  const forecastTrend: "up" | "down" = summary.forecastTotal >= summary.sollTotal ? "up" : "down";
-  const istTrend: "up" | "down" = summary.istTotal >= summary.sollTotal ? "up" : "down";
+  const forecastTrend: "up" | "down" =
+    summary.forecastTotal >= summary.sollTotal ? "up" : "down";
+  const istTrend: "up" | "down" =
+    summary.istTotal >= summary.sollTotal ? "up" : "down";
 
   const tabs: { id: Tab; label: string }[] = [
     { id: "leistungsart", label: "Leistungsart" },
@@ -450,11 +470,21 @@ function renderForecast(
 
           {/* Tab Content */}
           <div className="min-h-48">
-            {activeTab === "leistungsart" && <TabLeistungsart rows={forecast.byLeistungsart} />}
-            {activeTab === "kostentraeger" && <TabKostentraeger rows={forecast.byKostentraeger} />}
-            {activeTab === "pflegegrad" && <TabPflegegrad rows={forecast.byPflegegrad} />}
-            {activeTab === "offene" && <TabOffenePositionen rows={forecast.openPositions} />}
-            {activeTab === "ausfall" && <TabAusfallanalyse rows={forecast.ausfallAnalyse} />}
+            {activeTab === "leistungsart" && (
+              <TabLeistungsart rows={forecast.byLeistungsart} />
+            )}
+            {activeTab === "kostentraeger" && (
+              <TabKostentraeger rows={forecast.byKostentraeger} />
+            )}
+            {activeTab === "pflegegrad" && (
+              <TabPflegegrad rows={forecast.byPflegegrad} />
+            )}
+            {activeTab === "offene" && (
+              <TabOffenePositionen rows={forecast.openPositions} />
+            )}
+            {activeTab === "ausfall" && (
+              <TabAusfallanalyse rows={forecast.ausfallAnalyse} />
+            )}
           </div>
         </div>
       </div>
@@ -494,7 +524,9 @@ export function UmsatzvorschauScreen() {
     <div className="min-h-screen bg-slate-50 dark:bg-slate-900 pb-20">
       {/* Header */}
       <div className="bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 px-4 pt-6 pb-4">
-        <h1 className="text-xl font-bold text-slate-900 dark:text-white mb-4">Umsatzvorschau</h1>
+        <h1 className="text-xl font-bold text-slate-900 dark:text-white mb-4">
+          Umsatzvorschau
+        </h1>
 
         {/* Period Selector */}
         <div className="flex items-center gap-3">
@@ -528,7 +560,8 @@ export function UmsatzvorschauScreen() {
         </div>
       )}
 
-      {forecast && renderForecast(forecast, activeTab, setActiveTab, handleExport)}
+      {forecast &&
+        renderForecast(forecast, activeTab, setActiveTab, handleExport)}
     </div>
   );
 }

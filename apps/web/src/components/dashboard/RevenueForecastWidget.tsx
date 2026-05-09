@@ -99,7 +99,9 @@ export function RevenueForecastWidget() {
 
       {openCount > 0 && (
         <div className="mt-3 pt-3 border-t border-slate-100 dark:border-slate-700 flex items-center justify-between">
-          <span className="text-xs text-slate-500 dark:text-slate-400">Offene Positionen</span>
+          <span className="text-xs text-slate-500 dark:text-slate-400">
+            Offene Positionen
+          </span>
           <span className="text-xs font-semibold text-amber-700 dark:text-amber-400">
             {openCount} · {euroStr(summary.openPositionsCents)}
           </span>

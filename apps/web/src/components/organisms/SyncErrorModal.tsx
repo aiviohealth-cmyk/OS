@@ -3,7 +3,12 @@ import { useState } from "react";
 import { Modal } from "../molecules/Modal";
 import { Button } from "../atoms/Button";
 
-export type SyncErrorType = "network" | "conflict" | "validation" | "server" | "unknown";
+export type SyncErrorType =
+  | "network"
+  | "conflict"
+  | "validation"
+  | "server"
+  | "unknown";
 
 interface SyncErrorModalProps {
   isOpen: boolean;
@@ -26,36 +31,39 @@ export const SyncErrorModal: React.FC<SyncErrorModalProps> = ({
 }) => {
   const [showDetails, setShowDetails] = useState(false);
 
-  const errorDetails: Record<SyncErrorType, { title: string; description: string; icon: string }> =
-    {
-      network: {
-        title: "Netzwerkfehler",
-        description:
-          "Die Verbindung zur Servern wurde unterbrochen. Überprüfen Sie Ihre Internetverbindung und versuchen Sie es später erneut.",
-        icon: "📡",
-      },
-      conflict: {
-        title: "Datenkollision",
-        description: `${itemCount} Einträge konnten nicht synchronisiert werden, da sie auf dem Server geändert wurden. Die lokalen Änderungen werden überschrieben.`,
-        icon: "⚠️",
-      },
-      validation: {
-        title: "Validierungsfehler",
-        description: `${itemCount} Einträge erfüllen nicht die erforderlichen Kriterien. Überprüfen Sie die Daten und versuchen Sie es erneut.`,
-        icon: "❌",
-      },
-      server: {
-        title: "Serverfehler",
-        description:
-          "Der Server hat einen Fehler gemeldet. Bitte versuchen Sie es später erneut. Wenn das Problem weiterhin besteht, kontaktieren Sie den Support.",
-        icon: "🖥️",
-      },
-      unknown: {
-        title: "Synchronisierungsfehler",
-        description: "Ein unbekannter Fehler ist aufgetreten. Bitte versuchen Sie es erneut.",
-        icon: "❓",
-      },
-    };
+  const errorDetails: Record<
+    SyncErrorType,
+    { title: string; description: string; icon: string }
+  > = {
+    network: {
+      title: "Netzwerkfehler",
+      description:
+        "Die Verbindung zur Servern wurde unterbrochen. Überprüfen Sie Ihre Internetverbindung und versuchen Sie es später erneut.",
+      icon: "📡",
+    },
+    conflict: {
+      title: "Datenkollision",
+      description: `${itemCount} Einträge konnten nicht synchronisiert werden, da sie auf dem Server geändert wurden. Die lokalen Änderungen werden überschrieben.`,
+      icon: "⚠️",
+    },
+    validation: {
+      title: "Validierungsfehler",
+      description: `${itemCount} Einträge erfüllen nicht die erforderlichen Kriterien. Überprüfen Sie die Daten und versuchen Sie es erneut.`,
+      icon: "❌",
+    },
+    server: {
+      title: "Serverfehler",
+      description:
+        "Der Server hat einen Fehler gemeldet. Bitte versuchen Sie es später erneut. Wenn das Problem weiterhin besteht, kontaktieren Sie den Support.",
+      icon: "🖥️",
+    },
+    unknown: {
+      title: "Synchronisierungsfehler",
+      description:
+        "Ein unbekannter Fehler ist aufgetreten. Bitte versuchen Sie es erneut.",
+      icon: "❓",
+    },
+  };
 
   const { title, description, icon } = errorDetails[errorType];
 
@@ -67,17 +75,31 @@ export const SyncErrorModal: React.FC<SyncErrorModalProps> = ({
       closeOnBackdrop={false}
       footer={
         <div className="flex gap-2">
-          <Button variant="ghost" size="md" onClick={onCancel} disabled={isRetrying} fullWidth>
+          <Button
+            variant="ghost"
+            size="md"
+            onClick={onCancel}
+            disabled={isRetrying}
+            fullWidth
+          >
             Abbrechen
           </Button>
-          <Button variant="primary" size="md" onClick={onRetry} isLoading={isRetrying} fullWidth>
+          <Button
+            variant="primary"
+            size="md"
+            onClick={onRetry}
+            isLoading={isRetrying}
+            fullWidth
+          >
             Erneut versuchen
           </Button>
         </div>
       }
     >
       <div className="space-y-4">
-        <p className="text-body text-slate-700 dark:text-slate-300">{description}</p>
+        <p className="text-body text-slate-700 dark:text-slate-300">
+          {description}
+        </p>
 
         {errorMessage && (
           <>
@@ -102,8 +124,8 @@ export const SyncErrorModal: React.FC<SyncErrorModalProps> = ({
         {/* Retry Info */}
         <div className="p-3 bg-primary-50 dark:bg-primary-950 rounded border border-primary-200 dark:border-primary-800">
           <p className="text-caption text-primary-900 dark:text-primary-100">
-            💡 Tipp: Die Daten werden automatisch erneut synchronisiert, wenn die Verbindung
-            wiederhergestellt ist.
+            💡 Tipp: Die Daten werden automatisch erneut synchronisiert, wenn
+            die Verbindung wiederhergestellt ist.
           </p>
         </div>
       </div>

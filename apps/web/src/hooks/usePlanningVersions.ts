@@ -15,8 +15,13 @@ export function usePlanningVersions(date: string) {
       .getSnapshots(dateStr)
       .then((snaps) => {
         setSnapshots(snaps);
-        const latestDraft = [...snaps].reverse().find((s) => s.status === "draft");
-        setSelectedId((prev) => prev ?? latestDraft?.id ?? snaps[snaps.length - 1]?.id ?? null);
+        const latestDraft = [...snaps]
+          .reverse()
+          .find((s) => s.status === "draft");
+        setSelectedId(
+          (prev) =>
+            prev ?? latestDraft?.id ?? snaps[snaps.length - 1]?.id ?? null,
+        );
       })
       .catch(() => setSnapshots([]))
       .finally(() => setIsLoading(false));
@@ -33,7 +38,9 @@ export function usePlanningVersions(date: string) {
       .getSnapshots(date)
       .then((snaps) => {
         setSnapshots(snaps);
-        const latestDraft = [...snaps].reverse().find((s) => s.status === "draft");
+        const latestDraft = [...snaps]
+          .reverse()
+          .find((s) => s.status === "draft");
         setSelectedId(latestDraft?.id ?? snaps[snaps.length - 1]?.id ?? null);
       })
       .catch(() => setSnapshots([]))
@@ -42,5 +49,12 @@ export function usePlanningVersions(date: string) {
 
   const selectedSnapshot = snapshots.find((s) => s.id === selectedId) ?? null;
 
-  return { snapshots, selectedId, setSelectedId, selectedSnapshot, isLoading, refresh };
+  return {
+    snapshots,
+    selectedId,
+    setSelectedId,
+    selectedSnapshot,
+    isLoading,
+    refresh,
+  };
 }

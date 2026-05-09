@@ -34,23 +34,27 @@ export function LKSelect({
 
       {/* Grid of quick/frequent LKs */}
       <div className="grid grid-cols-2 gap-2 mb-2">
-        {itemsToShow.slice(0, showAll ? allItems.length : quickItems.length).map((lk) => (
-          <button
-            key={lk.id}
-            type="button"
-            onClick={() => onChange(lk.id)}
-            disabled={disabled}
-            className={`p-2 text-sm rounded border transition text-left ${
-              value === lk.id
-                ? "bg-blue-500 text-white border-blue-600"
-                : "bg-gray-50 text-gray-900 border-gray-300 hover:bg-gray-100"
-            } ${disabled ? "opacity-50 cursor-not-allowed" : ""}`}
-          >
-            <div className="font-semibold">{lk.lkNumber}</div>
-            <div className="text-xs line-clamp-1">{lk.bezeichnung}</div>
-            {lk.punktwert && <div className="text-xs opacity-75">{lk.punktwert} Pkt</div>}
-          </button>
-        ))}
+        {itemsToShow
+          .slice(0, showAll ? allItems.length : quickItems.length)
+          .map((lk) => (
+            <button
+              key={lk.id}
+              type="button"
+              onClick={() => onChange(lk.id)}
+              disabled={disabled}
+              className={`p-2 text-sm rounded border transition text-left ${
+                value === lk.id
+                  ? "bg-blue-500 text-white border-blue-600"
+                  : "bg-gray-50 text-gray-900 border-gray-300 hover:bg-gray-100"
+              } ${disabled ? "opacity-50 cursor-not-allowed" : ""}`}
+            >
+              <div className="font-semibold">{lk.lkNumber}</div>
+              <div className="text-xs line-clamp-1">{lk.bezeichnung}</div>
+              {lk.punktwert && (
+                <div className="text-xs opacity-75">{lk.punktwert} Pkt</div>
+              )}
+            </button>
+          ))}
       </div>
 
       {/* Show/Hide all button */}

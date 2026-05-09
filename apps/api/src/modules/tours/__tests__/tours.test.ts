@@ -37,7 +37,10 @@ describe("createTourSchema", () => {
   });
 
   it("defaults status to undefined (optional)", () => {
-    const result = createTourSchema.safeParse({ staffId: "s1", date: "2026-05-01" });
+    const result = createTourSchema.safeParse({
+      staffId: "s1",
+      date: "2026-05-01",
+    });
     expect(result.success).toBe(true);
     if (result.success) expect(result.data.status).toBeUndefined();
   });
@@ -48,13 +51,25 @@ describe("createTourSchema", () => {
   });
 
   it("rejects badly formatted date", () => {
-    const result = createTourSchema.safeParse({ staffId: "s1", date: "01.05.2026" });
+    const result = createTourSchema.safeParse({
+      staffId: "s1",
+      date: "01.05.2026",
+    });
     expect(result.success).toBe(false);
   });
 
   it("accepts all valid status values", () => {
-    for (const status of ["draft", "scheduled", "in_progress", "completed"] as const) {
-      const result = createTourSchema.safeParse({ staffId: "s1", date: "2026-05-01", status });
+    for (const status of [
+      "draft",
+      "scheduled",
+      "in_progress",
+      "completed",
+    ] as const) {
+      const result = createTourSchema.safeParse({
+        staffId: "s1",
+        date: "2026-05-01",
+        status,
+      });
       expect(result.success).toBe(true);
     }
   });
@@ -124,9 +139,8 @@ describe("checkEventSchema", () => {
 
 describe("SSE broker", async () => {
   // Dynamically import to get a fresh module state per test suite
-  const { addSubscriber, removeSubscriber, broadcast, sendHeartbeat } = await import(
-    "../services/sse-broker.js"
-  );
+  const { addSubscriber, removeSubscriber, broadcast, sendHeartbeat } =
+    await import("../services/sse-broker.js");
 
   const makeReply = () => {
     const written: string[] = [];
@@ -196,6 +210,8 @@ describe("SSE broker", async () => {
     } as unknown as import("fastify").FastifyReply;
 
     addSubscriber(tenantId, badReply);
-    expect(() => broadcast(tenantId, { type: "visit:checkin", data: {} })).not.toThrow();
+    expect(() =>
+      broadcast(tenantId, { type: "visit:checkin", data: {} }),
+    ).not.toThrow();
   });
 });

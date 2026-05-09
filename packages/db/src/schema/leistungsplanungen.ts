@@ -1,4 +1,11 @@
-import { pgTable, pgEnum, text, timestamp, integer, date } from "drizzle-orm/pg-core";
+import {
+  pgTable,
+  pgEnum,
+  text,
+  timestamp,
+  integer,
+  date,
+} from "drizzle-orm/pg-core";
 import type { AnyPgColumn } from "drizzle-orm/pg-core";
 import { tenants } from "./tenants.js";
 import { patients } from "./patients.js";
@@ -21,13 +28,19 @@ export const leistungsplanungen = pgTable("leistungsplanungen", {
   createdByUserId: text("created_by_user_id").references(() => users.id, {
     onDelete: "set null",
   }),
-  freigegebenByUserId: text("freigegeben_by_user_id").references(() => users.id, {
-    onDelete: "set null",
-  }),
+  freigegebenByUserId: text("freigegeben_by_user_id").references(
+    () => users.id,
+    {
+      onDelete: "set null",
+    },
+  ),
   // Self-reference for versioning (new draft created from a released plan)
-  parentPlanungId: text("parent_planung_id").references((): AnyPgColumn => leistungsplanungen.id, {
-    onDelete: "set null",
-  }),
+  parentPlanungId: text("parent_planung_id").references(
+    (): AnyPgColumn => leistungsplanungen.id,
+    {
+      onDelete: "set null",
+    },
+  ),
   version: integer("version").notNull().default(1),
   status: leistungsplanungStatusEnum("status").notNull().default("entwurf"),
   validFrom: date("valid_from").notNull(),
@@ -35,8 +48,12 @@ export const leistungsplanungen = pgTable("leistungsplanungen", {
   notes: text("notes"),
   freigegebenAt: timestamp("freigegeben_at", { withTimezone: true }),
   deletedAt: timestamp("deleted_at", { withTimezone: true }),
-  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
-  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  createdAt: timestamp("created_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
 });
 
 export type Leistungsplanung = typeof leistungsplanungen.$inferSelect;

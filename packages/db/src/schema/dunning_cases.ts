@@ -1,4 +1,12 @@
-import { pgTable, text, integer, timestamp, pgEnum, jsonb, index } from "drizzle-orm/pg-core";
+import {
+  pgTable,
+  text,
+  integer,
+  timestamp,
+  pgEnum,
+  jsonb,
+  index,
+} from "drizzle-orm/pg-core";
 import { tenants } from "./tenants.js";
 import { invoices } from "./invoices.js";
 
@@ -27,14 +35,18 @@ export const dunningCases = pgTable(
     nextActionAt: timestamp("next_action_at", { withTimezone: true }),
     resolvedAt: timestamp("resolved_at", { withTimezone: true }),
     metadata: jsonb("metadata"),
-    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
-    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
   },
   (t) => [
     index("dunning_cases_tenant_idx").on(t.tenantId),
     index("dunning_cases_invoice_idx").on(t.invoiceId),
     index("dunning_cases_stage_idx").on(t.tenantId, t.stage),
-  ]
+  ],
 );
 
 export const dunningEvents = pgTable(
@@ -50,7 +62,9 @@ export const dunningEvents = pgTable(
     toStage: dunningStageEnum("to_stage"),
     triggeredBy: text("triggered_by").default("system"),
     notes: text("notes"),
-    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
   },
-  (t) => [index("dunning_events_case_idx").on(t.caseId)]
+  (t) => [index("dunning_events_case_idx").on(t.caseId)],
 );

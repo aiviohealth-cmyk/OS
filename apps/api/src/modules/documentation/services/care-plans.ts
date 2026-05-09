@@ -1,5 +1,17 @@
-import { type TenantId, createTenantDb, carePlans, carePlanItems, eq, and, desc } from "@aivio/db";
-import type { CreateCarePlan, UpdateCarePlan, CreateCarePlanItem } from "../schemas/index.js";
+import {
+  type TenantId,
+  createTenantDb,
+  carePlans,
+  carePlanItems,
+  eq,
+  and,
+  desc,
+} from "@aivio/db";
+import type {
+  CreateCarePlan,
+  UpdateCarePlan,
+  CreateCarePlanItem,
+} from "../schemas/index.js";
 
 export class CarePlansService {
   private tenantId: TenantId;
@@ -12,7 +24,10 @@ export class CarePlansService {
     const db = await createTenantDb(this.tenantId);
 
     return db.query.carePlans.findMany({
-      where: and(eq(carePlans.patientId, patientId), eq(carePlans.tenantId, this.tenantId)),
+      where: and(
+        eq(carePlans.patientId, patientId),
+        eq(carePlans.tenantId, this.tenantId),
+      ),
       orderBy: desc(carePlans.validFrom),
     });
   }
@@ -43,8 +58,8 @@ export class CarePlansService {
         and(
           eq(carePlans.patientId, data.patientId),
           eq(carePlans.tenantId, this.tenantId),
-          eq(carePlans.status, "ACTIVE" as any)
-        )
+          eq(carePlans.status, "ACTIVE" as any),
+        ),
       );
 
     const [result] = await db
@@ -103,7 +118,12 @@ export class CarePlansService {
 
     const [result] = await db
       .delete(carePlanItems)
-      .where(and(eq(carePlanItems.id, itemId), eq(carePlanItems.carePlanId, carePlanId)))
+      .where(
+        and(
+          eq(carePlanItems.id, itemId),
+          eq(carePlanItems.carePlanId, carePlanId),
+        ),
+      )
       .returning();
 
     return result;

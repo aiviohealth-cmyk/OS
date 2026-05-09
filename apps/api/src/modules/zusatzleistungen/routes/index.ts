@@ -31,7 +31,10 @@ export async function registerZusatzleistungenRoutes(fastify: FastifyInstance) {
       const { db, release } = createReleasableTenantDb(tenantId);
       try {
         const session = await db.query.sessions.findFirst({
-          where: and(eq(sessions.id, sessionId), eq(sessions.tenantId, tenantId)),
+          where: and(
+            eq(sessions.id, sessionId),
+            eq(sessions.tenantId, tenantId),
+          ),
         });
 
         if (!session) {
@@ -40,11 +43,16 @@ export async function registerZusatzleistungenRoutes(fastify: FastifyInstance) {
           });
         }
 
-        const result = await precheckService.runPrecheck(db, session.patientId, body);
+        const result = await precheckService.runPrecheck(
+          db,
+          session.patientId,
+          body,
+        );
 
         return reply.code(200).send({ data: result });
       } catch (error) {
-        const message = error instanceof Error ? error.message : "Precheck failed";
+        const message =
+          error instanceof Error ? error.message : "Precheck failed";
         const statusCode = message.includes("not found") ? 404 : 422;
         return reply.code(statusCode).send({
           error: { code: "PRECHECK_ERROR", message },
@@ -52,7 +60,7 @@ export async function registerZusatzleistungenRoutes(fastify: FastifyInstance) {
       } finally {
         await release();
       }
-    }
+    },
   );
 
   /**
@@ -72,7 +80,10 @@ export async function registerZusatzleistungenRoutes(fastify: FastifyInstance) {
       const { db, release } = createReleasableTenantDb(tenantId);
       try {
         const session = await db.query.sessions.findFirst({
-          where: and(eq(sessions.id, sessionId), eq(sessions.tenantId, tenantId)),
+          where: and(
+            eq(sessions.id, sessionId),
+            eq(sessions.tenantId, tenantId),
+          ),
         });
 
         if (!session) {
@@ -82,22 +93,30 @@ export async function registerZusatzleistungenRoutes(fastify: FastifyInstance) {
         }
 
         const chunks = await db.query.sessionTranscriptionChunks.findMany({
-          where: and(eq(sessions.id, sessionId), eq(sessions.tenantId, tenantId)),
+          where: and(
+            eq(sessions.id, sessionId),
+            eq(sessions.tenantId, tenantId),
+          ),
         });
 
         const transcriptText = chunks.map((c) => c.rawText ?? "").join(" ");
 
         const extractedLkNumbers: string[] = chunks.flatMap(
-          (c) => (c.extractedLeistungen as string[] | null) ?? []
+          (c) => (c.extractedLeistungen as string[] | null) ?? [],
         );
 
-        const plannedLkNumbers = await loadPlannedLkNumbers(db, tenantId, session.patientId);
+        const plannedLkNumbers = await loadPlannedLkNumbers(
+          db,
+          tenantId,
+          session.patientId,
+        );
 
         const sessionDurationMinutes =
           session.stoppedAt && session.createdAt
             ? Math.round(
-                (new Date(session.stoppedAt).getTime() - new Date(session.createdAt).getTime()) /
-                  60000
+                (new Date(session.stoppedAt).getTime() -
+                  new Date(session.createdAt).getTime()) /
+                  60000,
               )
             : undefined;
 
@@ -114,13 +133,14 @@ export async function registerZusatzleistungenRoutes(fastify: FastifyInstance) {
 
         return reply.code(200).send({ data: { detections } });
       } catch (error) {
-        const message = error instanceof Error ? error.message : "Detection failed";
+        const message =
+          error instanceof Error ? error.message : "Detection failed";
         return reply.code(422).send({
           error: { code: "DETECTION_ERROR", message },
         });
       } finally {
         await release();
       }
-    }
+    },
   );
 }

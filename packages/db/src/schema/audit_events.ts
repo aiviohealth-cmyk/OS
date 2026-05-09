@@ -22,7 +22,9 @@ export const auditEvents = pgTable("audit_events", {
   oldValues: jsonb("old_values"), // Previous values (null for CREATE)
   newValues: jsonb("new_values"), // New values (null for DELETE)
   // Immutable timestamp
-  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  createdAt: timestamp("created_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
 });
 
 export type AuditEvent = typeof auditEvents.$inferSelect;

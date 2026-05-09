@@ -5,12 +5,36 @@ export const stammdatenOpenAPISpec = {
         tags: ["Patients"],
         summary: "List patients",
         parameters: [
-          { name: "page", in: "query", schema: { type: "integer", default: 1 } },
-          { name: "limit", in: "query", schema: { type: "integer", default: 50, maximum: 100 } },
-          { name: "search", in: "query", schema: { type: "string" }, description: "Search by name" },
-          { name: "status", in: "query", schema: { type: "string", enum: ["active", "inactive", "deceased"] } },
+          {
+            name: "page",
+            in: "query",
+            schema: { type: "integer", default: 1 },
+          },
+          {
+            name: "limit",
+            in: "query",
+            schema: { type: "integer", default: 50, maximum: 100 },
+          },
+          {
+            name: "search",
+            in: "query",
+            schema: { type: "string" },
+            description: "Search by name",
+          },
+          {
+            name: "status",
+            in: "query",
+            schema: {
+              type: "string",
+              enum: ["active", "inactive", "deceased"],
+            },
+          },
           { name: "pflegeGrad", in: "query", schema: { type: "string" } },
-          { name: "kostentraegerId", in: "query", schema: { type: "string", format: "uuid" } },
+          {
+            name: "kostentraegerId",
+            in: "query",
+            schema: { type: "string", format: "uuid" },
+          },
         ],
         responses: {
           200: {
@@ -79,7 +103,14 @@ export const stammdatenOpenAPISpec = {
       get: {
         tags: ["Patients"],
         summary: "Get patient",
-        parameters: [{ name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }],
+        parameters: [
+          {
+            name: "id",
+            in: "path",
+            required: true,
+            schema: { type: "string", format: "uuid" },
+          },
+        ],
         responses: {
           200: {
             description: "Patient details",
@@ -100,7 +131,14 @@ export const stammdatenOpenAPISpec = {
       patch: {
         tags: ["Patients"],
         summary: "Update patient",
-        parameters: [{ name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }],
+        parameters: [
+          {
+            name: "id",
+            in: "path",
+            required: true,
+            schema: { type: "string", format: "uuid" },
+          },
+        ],
         requestBody: {
           required: true,
           content: {
@@ -129,7 +167,14 @@ export const stammdatenOpenAPISpec = {
       delete: {
         tags: ["Patients"],
         summary: "Delete patient (soft delete)",
-        parameters: [{ name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }],
+        parameters: [
+          {
+            name: "id",
+            in: "path",
+            required: true,
+            schema: { type: "string", format: "uuid" },
+          },
+        ],
         responses: {
           204: { description: "Patient deleted" },
           404: { description: "Patient not found" },
@@ -141,8 +186,16 @@ export const stammdatenOpenAPISpec = {
         tags: ["Staff"],
         summary: "List staff members",
         parameters: [
-          { name: "page", in: "query", schema: { type: "integer", default: 1 } },
-          { name: "limit", in: "query", schema: { type: "integer", default: 50 } },
+          {
+            name: "page",
+            in: "query",
+            schema: { type: "integer", default: 1 },
+          },
+          {
+            name: "limit",
+            in: "query",
+            schema: { type: "integer", default: 50 },
+          },
           { name: "search", in: "query", schema: { type: "string" } },
           { name: "status", in: "query", schema: { type: "string" } },
           { name: "employmentType", in: "query", schema: { type: "string" } },
@@ -196,8 +249,16 @@ export const stammdatenOpenAPISpec = {
         tags: ["Contracts"],
         summary: "List contracts",
         parameters: [
-          { name: "page", in: "query", schema: { type: "integer", default: 1 } },
-          { name: "limit", in: "query", schema: { type: "integer", default: 50 } },
+          {
+            name: "page",
+            in: "query",
+            schema: { type: "integer", default: 1 },
+          },
+          {
+            name: "limit",
+            in: "query",
+            schema: { type: "integer", default: 50 },
+          },
           { name: "status", in: "query", schema: { type: "string" } },
         ],
         responses: {
@@ -249,8 +310,16 @@ export const stammdatenOpenAPISpec = {
         tags: ["Kostenträger"],
         summary: "List Kostenträger (insurance carriers)",
         parameters: [
-          { name: "page", in: "query", schema: { type: "integer", default: 1 } },
-          { name: "limit", in: "query", schema: { type: "integer", default: 50 } },
+          {
+            name: "page",
+            in: "query",
+            schema: { type: "integer", default: 1 },
+          },
+          {
+            name: "limit",
+            in: "query",
+            schema: { type: "integer", default: 50 },
+          },
           { name: "search", in: "query", schema: { type: "string" } },
           { name: "type", in: "query", schema: { type: "string" } },
           { name: "active", in: "query", schema: { type: "boolean" } },
@@ -288,9 +357,21 @@ export const stammdatenOpenAPISpec = {
         tags: ["Leistungskomplexe"],
         summary: "List Leistungskomplexe (billing codes)",
         parameters: [
-          { name: "bundesland", in: "query", schema: { type: "string", default: "NRW" } },
-          { name: "page", in: "query", schema: { type: "integer", default: 1 } },
-          { name: "limit", in: "query", schema: { type: "integer", default: 50 } },
+          {
+            name: "bundesland",
+            in: "query",
+            schema: { type: "string", default: "NRW" },
+          },
+          {
+            name: "page",
+            in: "query",
+            schema: { type: "integer", default: 1 },
+          },
+          {
+            name: "limit",
+            in: "query",
+            schema: { type: "integer", default: 50 },
+          },
           { name: "sgbType", in: "query", schema: { type: "string" } },
           { name: "search", in: "query", schema: { type: "string" } },
         ],
@@ -313,7 +394,10 @@ export const stammdatenOpenAPISpec = {
           lastName: { type: "string" },
           dateOfBirth: { type: "string", format: "date" },
           gender: { type: "string", enum: ["male", "female", "other"] },
-          pflegeGrad: { type: "string", enum: ["pg0", "pg1", "pg2", "pg3", "pg4", "pg5"] },
+          pflegeGrad: {
+            type: "string",
+            enum: ["pg0", "pg1", "pg2", "pg3", "pg4", "pg5"],
+          },
           kostentraegerId: { type: "string", format: "uuid" },
           status: { type: "string", enum: ["active", "inactive", "deceased"] },
           createdAt: { type: "string", format: "date-time" },
@@ -323,7 +407,17 @@ export const stammdatenOpenAPISpec = {
       },
       PatientCreate: {
         type: "object",
-        required: ["firstName", "lastName", "dateOfBirth", "pflegeGrad", "kostentraegerId", "street", "houseNumber", "postalCode", "city"],
+        required: [
+          "firstName",
+          "lastName",
+          "dateOfBirth",
+          "pflegeGrad",
+          "kostentraegerId",
+          "street",
+          "houseNumber",
+          "postalCode",
+          "city",
+        ],
         properties: {
           firstName: { type: "string" },
           lastName: { type: "string" },
@@ -377,7 +471,13 @@ export const stammdatenOpenAPISpec = {
       },
       ContractCreate: {
         type: "object",
-        required: ["patientId", "kostentraegerId", "contractNumber", "sgbType", "startDate"],
+        required: [
+          "patientId",
+          "kostentraegerId",
+          "contractNumber",
+          "sgbType",
+          "startDate",
+        ],
         properties: {
           patientId: { type: "string", format: "uuid" },
           kostentraegerId: { type: "string", format: "uuid" },

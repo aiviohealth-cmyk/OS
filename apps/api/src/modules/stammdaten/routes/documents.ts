@@ -2,7 +2,11 @@
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import { db, staffDocuments, eq, and } from "@aivio/db";
-import { uploadFile, getPresignedUrl, deleteFile } from "../../documentation/services/storage.js";
+import {
+  uploadFile,
+  getPresignedUrl,
+  deleteFile,
+} from "../../documentation/services/storage.js";
 
 const ALLOWED_CONTENT_TYPES = [
   "application/pdf",
@@ -13,7 +17,12 @@ const ALLOWED_CONTENT_TYPES = [
 ];
 
 const uploadSchema = z.object({
-  documentType: z.enum(["arbeitsvertrag", "lohnabrechnung", "zeugnis", "sonstiges"]),
+  documentType: z.enum([
+    "arbeitsvertrag",
+    "lohnabrechnung",
+    "zeugnis",
+    "sonstiges",
+  ]),
   filename: z.string().min(1).max(255),
   contentType: z.string().refine((v) => ALLOWED_CONTENT_TYPES.includes(v), {
     message: "Unsupported content type",
@@ -32,7 +41,9 @@ export async function staffDocumentsRoutes(fastify: FastifyInstance) {
 
       const userRole = (request.user as any).role;
       if (userRole !== "admin") {
-        return reply.status(403).send({ error: "Nur Admins dürfen HR-Dokumente hochladen" });
+        return reply
+          .status(403)
+          .send({ error: "Nur Admins dürfen HR-Dokumente hochladen" });
       }
 
       const { staffId } = request.params;
@@ -43,7 +54,9 @@ export async function staffDocumentsRoutes(fastify: FastifyInstance) {
 
         const fileBuffer = Buffer.from(body.data, "base64");
         if (fileBuffer.length > 20 * 1024 * 1024) {
-          return reply.status(400).send({ error: "File too large (max 20 MB)" });
+          return reply
+            .status(400)
+            .send({ error: "File too large (max 20 MB)" });
         }
 
         const storageKey = `staff-docs/${tenantId}/${staffId}/${Date.now()}_${body.filename}`;
@@ -65,7 +78,7 @@ export async function staffDocumentsRoutes(fastify: FastifyInstance) {
       } catch (error) {
         return reply.status(400).send({ error: String(error) });
       }
-    }
+    },
   );
 
   // GET /v1/mitarbeitende/:staffId/documents — Admin + Self-Service-Token
@@ -88,11 +101,16 @@ export async function staffDocumentsRoutes(fastify: FastifyInstance) {
       const docs = await db
         .select()
         .from(staffDocuments)
-        .where(and(eq(staffDocuments.tenantId, tenantId), eq(staffDocuments.staffId, staffId)))
+        .where(
+          and(
+            eq(staffDocuments.tenantId, tenantId),
+            eq(staffDocuments.staffId, staffId),
+          ),
+        )
         .orderBy(staffDocuments.uploadedAt);
 
       return reply.send({ data: docs });
-    }
+    },
   );
 
   // GET /v1/mitarbeitende/:staffId/documents/:id/download — presigned URL
@@ -117,8 +135,8 @@ export async function staffDocumentsRoutes(fastify: FastifyInstance) {
           and(
             eq(staffDocuments.id, id),
             eq(staffDocuments.tenantId, tenantId),
-            eq(staffDocuments.staffId, staffId)
-          )
+            eq(staffDocuments.staffId, staffId),
+          ),
         )
         .limit(1);
 
@@ -126,7 +144,7 @@ export async function staffDocumentsRoutes(fastify: FastifyInstance) {
 
       const url = await getPresignedUrl(doc.storageKey, 900);
       return reply.send({ url, filename: doc.filename });
-    }
+    },
   );
 
   // DELETE /v1/mitarbeitende/:staffId/documents/:id — Admin-only
@@ -142,7 +160,9 @@ export async function staffDocumentsRoutes(fastify: FastifyInstance) {
 
       const userRole = (request.user as any).role;
       if (userRole !== "admin") {
-        return reply.status(403).send({ error: "Nur Admins dürfen HR-Dokumente löschen" });
+        return reply
+          .status(403)
+          .send({ error: "Nur Admins dürfen HR-Dokumente löschen" });
       }
 
       const { staffId, id } = request.params;
@@ -154,8 +174,8 @@ export async function staffDocumentsRoutes(fastify: FastifyInstance) {
           and(
             eq(staffDocuments.id, id),
             eq(staffDocuments.tenantId, tenantId),
-            eq(staffDocuments.staffId, staffId)
-          )
+            eq(staffDocuments.staffId, staffId),
+          ),
         )
         .limit(1);
 
@@ -164,9 +184,11 @@ export async function staffDocumentsRoutes(fastify: FastifyInstance) {
       await deleteFile(doc.storageKey);
       await db
         .delete(staffDocuments)
-        .where(and(eq(staffDocuments.id, id), eq(staffDocuments.tenantId, tenantId)));
+        .where(
+          and(eq(staffDocuments.id, id), eq(staffDocuments.tenantId, tenantId)),
+        );
 
       return reply.status(204).send();
-    }
+    },
   );
 }

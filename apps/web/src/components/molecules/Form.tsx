@@ -13,7 +13,7 @@ export const Form = React.forwardRef<HTMLFormElement, FormProps>(
         {children}
       </form>
     );
-  }
+  },
 );
 
 Form.displayName = "Form";

@@ -11,10 +11,13 @@ export async function registerServiceWorker(): Promise<ServiceWorkerContainer | 
   }
 
   try {
-    const registration = await navigator.serviceWorker.register("/sw/index.js", {
-      scope: "/",
-      updateViaCache: "none",
-    });
+    const registration = await navigator.serviceWorker.register(
+      "/sw/index.js",
+      {
+        scope: "/",
+        updateViaCache: "none",
+      },
+    );
 
     registration.addEventListener("updatefound", () => {
       const newWorker = registration.installing;
@@ -64,7 +67,9 @@ export function isOnline(): boolean {
   return navigator.onLine;
 }
 
-export function watchOnlineStatus(callback: (online: boolean) => void): () => void {
+export function watchOnlineStatus(
+  callback: (online: boolean) => void,
+): () => void {
   window.addEventListener("online", () => callback(true));
   window.addEventListener("offline", () => callback(false));
 

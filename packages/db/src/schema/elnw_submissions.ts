@@ -22,7 +22,9 @@ export const elnwSubmissions = pgTable("elnw_submissions", {
     .notNull()
     .references(() => billingClaims.id, { onDelete: "restrict" }),
   clearinghouse: text("clearinghouse").notNull(),
-  submittedAt: timestamp("submitted_at", { withTimezone: true }).notNull().defaultNow(),
+  submittedAt: timestamp("submitted_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
   status: elnwSubmissionStatusEnum("status").notNull().default("pending"),
   referenceId: text("reference_id"),
   xmlPayload: text("xml_payload").notNull(),

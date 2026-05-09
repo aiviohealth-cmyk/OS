@@ -1,7 +1,11 @@
 // @ts-nocheck
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
-import { leistungsplaene, leistungsplanPositionen, leistungskomplexe } from "@aivio/db";
+import {
+  leistungsplaene,
+  leistungsplanPositionen,
+  leistungskomplexe,
+} from "@aivio/db";
 import { db } from "@aivio/db";
 import { and, eq, isNull } from "@aivio/db";
 import { EstimatesService } from "../services/estimates.js";
@@ -41,15 +45,18 @@ export async function kostenvoranschlaegeRoutes(fastify: FastifyInstance) {
             and(
               eq(leistungsplaene.id, planId),
               eq(leistungsplaene.tenantId, tenantId),
-              isNull(leistungsplaene.deletedAt)
-            )
+              isNull(leistungsplaene.deletedAt),
+            ),
           );
 
-        if (!plan) return reply.status(404).send({ error: "Leistungsplan not found" });
+        if (!plan)
+          return reply.status(404).send({ error: "Leistungsplan not found" });
         if (plan.status !== "freigegeben") {
           return reply
             .status(400)
-            .send({ error: "Only released plans can generate a Kostenvoranschlag" });
+            .send({
+              error: "Only released plans can generate a Kostenvoranschlag",
+            });
         }
 
         const positionen = await db
@@ -58,8 +65,8 @@ export async function kostenvoranschlaegeRoutes(fastify: FastifyInstance) {
           .where(
             and(
               eq(leistungsplanPositionen.planId, planId),
-              isNull(leistungsplanPositionen.deletedAt)
-            )
+              isNull(leistungsplanPositionen.deletedAt),
+            ),
           );
 
         if (positionen.length === 0) {
@@ -81,7 +88,7 @@ export async function kostenvoranschlaegeRoutes(fastify: FastifyInstance) {
             frequenzTyp: p.frequenzTyp,
             frequenzWert: p.frequenzWert,
             priceCents: p.priceCents,
-          }))
+          })),
         );
 
         if (budget.status === "exceeded") {
@@ -118,18 +125,21 @@ export async function kostenvoranschlaegeRoutes(fastify: FastifyInstance) {
               position: pos.position ?? i,
             })),
           },
-          request.user.userId
+          request.user.userId,
         );
 
         return reply.status(201).send({
           estimate,
           budget,
-          warning: budget.status === "warning" ? "Budgetauslastung liegt über 90 %" : null,
+          warning:
+            budget.status === "warning"
+              ? "Budgetauslastung liegt über 90 %"
+              : null,
         });
       } catch (error) {
         return reply.status(400).send({ error: String(error) });
       }
-    }
+    },
   );
 
   // GET /v1/kostenvoranschlaege/:id/pdf
@@ -152,9 +162,9 @@ export async function kostenvoranschlaegeRoutes(fastify: FastifyInstance) {
       reply.header("Content-Type", "application/pdf");
       reply.header(
         "Content-Disposition",
-        `attachment; filename="KV-${estimate.estimateNumber}.pdf"`
+        `attachment; filename="KV-${estimate.estimateNumber}.pdf"`,
       );
       return reply.send(buffer);
-    }
+    },
   );
 }

@@ -1,6 +1,12 @@
 import type { FastifyRequest, FastifyReply } from "fastify";
 import Stripe from "stripe";
-import { db, sepaMandates, stripeWebhookEvents, onboardingSessions, eq } from "@aivio/db";
+import {
+  db,
+  sepaMandates,
+  stripeWebhookEvents,
+  onboardingSessions,
+  eq,
+} from "@aivio/db";
 import { provisionProductionTenant } from "../services/production-provision.service.js";
 
 function getStripe(): Stripe {
@@ -17,9 +23,13 @@ export async function registerStripeWebhookRoute(fastify: any) {
     instance.addContentTypeParser(
       "application/json",
       { parseAs: "buffer" },
-      (_req: FastifyRequest, body: Buffer, done: (err: null, result: Buffer) => void) => {
+      (
+        _req: FastifyRequest,
+        body: Buffer,
+        done: (err: null, result: Buffer) => void,
+      ) => {
         done(null, body);
-      }
+      },
     );
 
     instance.post(
@@ -41,7 +51,9 @@ export async function registerStripeWebhookRoute(fastify: any) {
 
         const sig = request.headers["stripe-signature"];
         if (!sig) {
-          return reply.code(400).send({ error: "Missing stripe-signature header" });
+          return reply
+            .code(400)
+            .send({ error: "Missing stripe-signature header" });
         }
 
         const stripe = getStripe();
@@ -50,10 +62,13 @@ export async function registerStripeWebhookRoute(fastify: any) {
           event = stripe.webhooks.constructEvent(
             request.body as Buffer,
             sig as string,
-            webhookSecret
+            webhookSecret,
           );
         } catch (err) {
-          request.log.warn({ err }, "Stripe webhook signature verification failed");
+          request.log.warn(
+            { err },
+            "Stripe webhook signature verification failed",
+          );
           return reply.code(400).send({ error: "Invalid signature" });
         }
 
@@ -79,14 +94,23 @@ export async function registerStripeWebhookRoute(fastify: any) {
 
         try {
           if (event.type === "setup_intent.succeeded") {
-            await handleSetupIntentSucceeded(event.data.object as Stripe.SetupIntent, request.log);
+            await handleSetupIntentSucceeded(
+              event.data.object as Stripe.SetupIntent,
+              request.log,
+            );
           } else if (event.type === "setup_intent.setup_failed") {
-            await handleSetupIntentFailed(event.data.object as Stripe.SetupIntent, request.log);
+            await handleSetupIntentFailed(
+              event.data.object as Stripe.SetupIntent,
+              request.log,
+            );
           }
           // Other event types are acknowledged but not processed
         } catch (err) {
           processingError = err instanceof Error ? err.message : String(err);
-          request.log.error({ err, eventId: event.id }, "Stripe webhook processing error");
+          request.log.error(
+            { err, eventId: event.id },
+            "Stripe webhook processing error",
+          );
         }
 
         await db
@@ -99,20 +123,23 @@ export async function registerStripeWebhookRoute(fastify: any) {
 
         // Always return 200 so Stripe stops retrying — errors are logged internally
         return reply.code(200).send({ received: true });
-      }
+      },
     );
   });
 }
 
 async function handleSetupIntentSucceeded(
   setupIntent: Stripe.SetupIntent,
-  log: FastifyRequest["log"]
+  log: FastifyRequest["log"],
 ): Promise<void> {
   const setupIntentId = setupIntent.id;
   const sessionId = setupIntent.metadata?.sessionId;
 
   if (!sessionId) {
-    log.warn({ setupIntentId }, "setup_intent.succeeded: no sessionId in metadata, skipping");
+    log.warn(
+      { setupIntentId },
+      "setup_intent.succeeded: no sessionId in metadata, skipping",
+    );
     return;
   }
 
@@ -125,14 +152,17 @@ async function handleSetupIntentSucceeded(
 
   const mandate = mandateRows[0];
   if (!mandate) {
-    log.warn({ setupIntentId }, "setup_intent.succeeded: no sepa_mandate record found, skipping");
+    log.warn(
+      { setupIntentId },
+      "setup_intent.succeeded: no sepa_mandate record found, skipping",
+    );
     return;
   }
 
   if (mandate.status !== "pending") {
     log.info(
       { setupIntentId, status: mandate.status },
-      "setup_intent.succeeded: mandate already processed"
+      "setup_intent.succeeded: mandate already processed",
     );
     return;
   }
@@ -176,7 +206,10 @@ async function handleSetupIntentSucceeded(
       await provisionProductionTenant(sessionId);
       log.info({ sessionId }, "Production tenant provisioned via webhook");
     } catch (err) {
-      log.error({ err, sessionId }, "Production provisioning via webhook failed");
+      log.error(
+        { err, sessionId },
+        "Production provisioning via webhook failed",
+      );
       throw err;
     }
   }
@@ -184,7 +217,7 @@ async function handleSetupIntentSucceeded(
 
 async function handleSetupIntentFailed(
   setupIntent: Stripe.SetupIntent,
-  log: FastifyRequest["log"]
+  log: FastifyRequest["log"],
 ): Promise<void> {
   const setupIntentId = setupIntent.id;
 

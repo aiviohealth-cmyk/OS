@@ -17,6 +17,9 @@ export { TiEinrichtungService } from "./services/ti-einrichtung.service.js";
 export { KimService } from "./services/kim.service.js";
 export { VzdService } from "./services/vzd.service.js";
 export { EvoService } from "./services/evo.js";
-export { StubTiGatewayAdapter, TiGatewayNotConfiguredError } from "./gateway/stub.adapter.js";
+export {
+  StubTiGatewayAdapter,
+  TiGatewayNotConfiguredError,
+} from "./gateway/stub.adapter.js";
 export type { TiGatewayAdapter } from "./gateway/ti-gateway.interface.js";
 export * from "./schemas/index.js";

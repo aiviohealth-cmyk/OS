@@ -26,7 +26,9 @@ export const ZusatzleistungDetectionSchema = z.object({
   requiresDocField: z.string().optional(),
 });
 
-export type ZusatzleistungDetection = z.infer<typeof ZusatzleistungDetectionSchema>;
+export type ZusatzleistungDetection = z.infer<
+  typeof ZusatzleistungDetectionSchema
+>;
 
 // Input for the detection engine (pure, no DB required)
 export const DetectionContextSchema = z.object({
@@ -59,12 +61,14 @@ export const AbrechnungPrecheckRequestSchema = z.object({
       z.object({
         code: z.string(),
         description: z.string(),
-      })
+      }),
     )
     .min(1),
 });
 
-export type AbrechnungPrecheckRequest = z.infer<typeof AbrechnungPrecheckRequestSchema>;
+export type AbrechnungPrecheckRequest = z.infer<
+  typeof AbrechnungPrecheckRequestSchema
+>;
 
 export const PrecheckItemStatusEnum = z.enum(["OK", "WARNUNG", "ABGELEHNT"]);
 export type PrecheckItemStatus = z.infer<typeof PrecheckItemStatusEnum>;
@@ -90,4 +94,6 @@ export const AbrechnungPrecheckResultSchema = z.object({
 });
 
 export type PrecheckItem = z.infer<typeof PrecheckItemSchema>;
-export type AbrechnungPrecheckResult = z.infer<typeof AbrechnungPrecheckResultSchema>;
+export type AbrechnungPrecheckResult = z.infer<
+  typeof AbrechnungPrecheckResultSchema
+>;

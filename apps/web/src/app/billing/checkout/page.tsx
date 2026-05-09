@@ -10,7 +10,9 @@ import { subscriptionClient, formatEUR } from "@/lib/api/subscription";
 import { useAvailablePlans } from "@/hooks/useSubscription";
 import type { AvailablePlan } from "@/lib/api/subscription";
 
-const stripePromise = loadStripe(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY ?? "");
+const stripePromise = loadStripe(
+  process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY ?? "",
+);
 
 function SuccessScreen() {
   const router = useRouter();
@@ -40,8 +42,8 @@ function SuccessScreen() {
           Abonnement aktiviert ✓
         </h1>
         <p className="text-slate-600 dark:text-slate-400 text-sm mb-8">
-          Vielen Dank! Ihr Abonnement ist jetzt aktiv. Ihre erste Rechnung können Sie in den
-          Abrechnungseinstellungen herunterladen.
+          Vielen Dank! Ihr Abonnement ist jetzt aktiv. Ihre erste Rechnung
+          können Sie in den Abrechnungseinstellungen herunterladen.
         </p>
         <div className="flex flex-col gap-3">
           <button
@@ -67,7 +69,11 @@ function SuccessScreen() {
 function CheckoutPageContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { data: plans, isLoading: plansLoading, error: plansError } = useAvailablePlans();
+  const {
+    data: plans,
+    isLoading: plansLoading,
+    error: plansError,
+  } = useAvailablePlans();
   const [selectedPlanId, setSelectedPlanId] = useState<string | null>(null);
   const [clientSecret, setClientSecret] = useState<string | null>(null);
   const [intentLoading, setIntentLoading] = useState(false);
@@ -104,7 +110,7 @@ function CheckoutPageContent() {
       .catch(() => {
         if (!cancelled)
           setIntentError(
-            "Zahlung konnte nicht initialisiert werden. Bitte versuchen Sie es erneut."
+            "Zahlung konnte nicht initialisiert werden. Bitte versuchen Sie es erneut.",
           );
       })
       .finally(() => {
@@ -116,7 +122,9 @@ function CheckoutPageContent() {
     };
   }, [selectedPlanId]);
 
-  const selectedPlan = plans?.find((p: AvailablePlan) => p.id === selectedPlanId);
+  const selectedPlan = plans?.find(
+    (p: AvailablePlan) => p.id === selectedPlanId,
+  );
 
   if (success) {
     return <SuccessScreen />;
@@ -181,7 +189,9 @@ function CheckoutPageContent() {
             {selectedPlan && (
               <div className="rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-4 py-3 flex items-center justify-between">
                 <span className="text-sm text-slate-600 dark:text-slate-400">
-                  {selectedPlan.interval === "monthly" ? "Monatlich" : "Jährlich"}
+                  {selectedPlan.interval === "monthly"
+                    ? "Monatlich"
+                    : "Jährlich"}
                 </span>
                 <span className="text-sm font-semibold text-slate-900 dark:text-slate-50">
                   {formatEUR(selectedPlan.amountCents)}

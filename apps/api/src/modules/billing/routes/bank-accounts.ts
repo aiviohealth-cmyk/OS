@@ -28,7 +28,7 @@ export async function bankAccountsRoutes(fastify: FastifyInstance) {
 
       const result = await openBankingService.initiateConnection(tenantId);
       return reply.send(result);
-    }
+    },
   );
 
   // GET /v1/billing/bank-accounts/callback
@@ -54,9 +54,13 @@ export async function bankAccountsRoutes(fastify: FastifyInstance) {
       if (!tenantId) return reply.status(401).send({ error: "Unauthorized" });
 
       const { code, state } = request.query;
-      const account = await openBankingService.handleCallback(tenantId, code, state);
+      const account = await openBankingService.handleCallback(
+        tenantId,
+        code,
+        state,
+      );
       return reply.status(201).send(account);
-    }
+    },
   );
 
   // GET /v1/billing/bank-accounts
@@ -93,8 +97,10 @@ export async function bankAccountsRoutes(fastify: FastifyInstance) {
 
       const accounts = await openBankingService.listAccounts(tenantId);
       // Strip encrypted token from response
-      return reply.send(accounts.map(({ accessTokenEncrypted: _, ...acc }) => acc));
-    }
+      return reply.send(
+        accounts.map(({ accessTokenEncrypted: _, ...acc }) => acc),
+      );
+    },
   );
 
   // POST /v1/billing/bank-accounts/:id/sync
@@ -124,7 +130,10 @@ export async function bankAccountsRoutes(fastify: FastifyInstance) {
       if (!tenantId) return reply.status(401).send({ error: "Unauthorized" });
 
       try {
-        const imported = await openBankingService.syncTransactions(tenantId, request.params.id);
+        const imported = await openBankingService.syncTransactions(
+          tenantId,
+          request.params.id,
+        );
         return reply.send({ imported });
       } catch (err: any) {
         if (err.message?.includes("not found")) {
@@ -132,7 +141,7 @@ export async function bankAccountsRoutes(fastify: FastifyInstance) {
         }
         throw err;
       }
-    }
+    },
   );
 
   // POST /v1/billing/bank-accounts/webhook
@@ -140,7 +149,8 @@ export async function bankAccountsRoutes(fastify: FastifyInstance) {
     "/v1/billing/bank-accounts/webhook",
     {
       schema: {
-        description: "Receive real-time transaction webhook from Open Banking provider",
+        description:
+          "Receive real-time transaction webhook from Open Banking provider",
         tags: ["Billing", "Open Banking"],
       },
     },
@@ -156,6 +166,6 @@ export async function bankAccountsRoutes(fastify: FastifyInstance) {
       }
       await openBankingService.handleWebhook(request.body);
       return reply.status(204).send();
-    }
+    },
   );
 }

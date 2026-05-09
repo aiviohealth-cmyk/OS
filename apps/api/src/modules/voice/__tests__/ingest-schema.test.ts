@@ -7,7 +7,8 @@ const VALID_BASE = {
     caregiverId: "a1b2c3d4-0000-0000-0000-000000000002",
     locale: "de-DE",
   },
-  transcript: "Grundpflege LK 1 abgeschlossen. Blutdruck 120 zu 80. 35 Minuten.",
+  transcript:
+    "Grundpflege LK 1 abgeschlossen. Blutdruck 120 zu 80. 35 Minuten.",
 };
 
 describe("VoiceIngestRequestSchema", () => {
@@ -21,7 +22,12 @@ describe("VoiceIngestRequestSchema", () => {
       ...VALID_BASE,
       visitId: "a1b2c3d4-0000-0000-0000-000000000003",
       speakerSegments: [
-        { speaker: "SPEAKER_0", start: 0.0, end: 5.0, text: "Grundpflege LK 1 abgeschlossen." },
+        {
+          speaker: "SPEAKER_0",
+          start: 0.0,
+          end: 5.0,
+          text: "Grundpflege LK 1 abgeschlossen.",
+        },
         { speaker: "SPEAKER_1", start: 5.0, end: 7.0, text: "Danke." },
       ],
       caregiverSpeaker: "SPEAKER_0",
@@ -46,12 +52,18 @@ describe("VoiceIngestRequestSchema", () => {
   });
 
   it("rejects empty transcript", () => {
-    const result = VoiceIngestRequestSchema.safeParse({ ...VALID_BASE, transcript: "" });
+    const result = VoiceIngestRequestSchema.safeParse({
+      ...VALID_BASE,
+      transcript: "",
+    });
     expect(result.success).toBe(false);
   });
 
   it("rejects invalid patientId", () => {
-    const result = VoiceIngestRequestSchema.safeParse({ ...VALID_BASE, patientId: "not-a-uuid" });
+    const result = VoiceIngestRequestSchema.safeParse({
+      ...VALID_BASE,
+      patientId: "not-a-uuid",
+    });
     expect(result.success).toBe(false);
   });
 
@@ -66,7 +78,9 @@ describe("VoiceIngestRequestSchema", () => {
   it("rejects segment with negative start", () => {
     const result = VoiceIngestRequestSchema.safeParse({
       ...VALID_BASE,
-      speakerSegments: [{ speaker: "SPEAKER_0", start: -1.0, end: 3.0, text: "Test" }],
+      speakerSegments: [
+        { speaker: "SPEAKER_0", start: -1.0, end: 3.0, text: "Test" },
+      ],
     });
     expect(result.success).toBe(false);
   });

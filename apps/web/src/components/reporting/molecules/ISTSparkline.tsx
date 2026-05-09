@@ -1,6 +1,13 @@
 "use client";
 
-import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer } from "recharts";
+import {
+  LineChart,
+  Line,
+  XAxis,
+  YAxis,
+  Tooltip,
+  ResponsiveContainer,
+} from "recharts";
 import type { RevenueChartEntry } from "@/lib/api/reporting";
 
 function fmtEur(n: number): string {
@@ -25,7 +32,10 @@ export function ISTSparkline({ data, height = 110 }: Props) {
         Umsatzverlauf IST
       </h3>
       <ResponsiveContainer width="100%" height={height}>
-        <LineChart data={nonZero} margin={{ top: 4, right: 4, left: 0, bottom: 0 }}>
+        <LineChart
+          data={nonZero}
+          margin={{ top: 4, right: 4, left: 0, bottom: 0 }}
+        >
           <XAxis dataKey="month" tick={{ fontSize: 10 }} />
           <YAxis hide tickFormatter={(v) => `${Math.round(v / 1000)}k`} />
           <Tooltip formatter={(v: number) => [fmtEur(v), "IST"]} />

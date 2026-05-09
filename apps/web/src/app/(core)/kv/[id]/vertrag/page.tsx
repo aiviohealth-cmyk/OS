@@ -18,7 +18,12 @@ function VertragFromKvPage({ estimateId }: { estimateId: string }) {
       .catch(() => setEstimateNumber(estimateId.slice(0, 8)));
   }, [estimateId]);
 
-  return <PflegevertragForm estimateId={estimateId} estimateNumber={estimateNumber || "…"} />;
+  return (
+    <PflegevertragForm
+      estimateId={estimateId}
+      estimateNumber={estimateNumber || "…"}
+    />
+  );
 }
 
 export default function KvVertragPage({ params }: Props) {

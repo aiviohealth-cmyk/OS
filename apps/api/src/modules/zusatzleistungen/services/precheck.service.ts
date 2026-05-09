@@ -67,12 +67,26 @@ const BILLING_RULES: Record<string, ZusatzleistungBillingRule> = {
 };
 
 function pflegeGradToNumber(pflegeGrad: string): number {
-  const map: Record<string, number> = { pg0: 0, pg1: 1, pg2: 2, pg3: 3, pg4: 4, pg5: 5 };
+  const map: Record<string, number> = {
+    pg0: 0,
+    pg1: 1,
+    pg2: 2,
+    pg3: 3,
+    pg4: 4,
+    pg5: 5,
+  };
   return map[pflegeGrad] ?? 0;
 }
 
-function worstStatus(a: PrecheckItemStatus, b: PrecheckItemStatus): PrecheckItemStatus {
-  const rank: Record<PrecheckItemStatus, number> = { OK: 0, WARNUNG: 1, ABGELEHNT: 2 };
+function worstStatus(
+  a: PrecheckItemStatus,
+  b: PrecheckItemStatus,
+): PrecheckItemStatus {
+  const rank: Record<PrecheckItemStatus, number> = {
+    OK: 0,
+    WARNUNG: 1,
+    ABGELEHNT: 2,
+  };
   return rank[a] >= rank[b] ? a : b;
 }
 
@@ -84,7 +98,7 @@ export class AbrechnungPrecheckService {
   async runPrecheck(
     db: TenantDb,
     patientId: string,
-    req: AbrechnungPrecheckRequest
+    req: AbrechnungPrecheckRequest,
   ): Promise<AbrechnungPrecheckResult> {
     const today = new Date().toISOString().split("T")[0]!;
 
@@ -103,7 +117,7 @@ export class AbrechnungPrecheckService {
       where: and(
         eq(contracts.patientId, patientId),
         eq(contracts.status, "active"),
-        isNull(contracts.deletedAt)
+        isNull(contracts.deletedAt),
       ),
     });
 
@@ -127,7 +141,8 @@ export class AbrechnungPrecheckService {
           code: zusatz.code,
           description: zusatz.description,
           status: "WARNUNG",
-          reason: "Unbekannter Zusatzleistungs-Code — manuelle Prüfung erforderlich.",
+          reason:
+            "Unbekannter Zusatzleistungs-Code — manuelle Prüfung erforderlich.",
         });
         continue;
       }
@@ -141,7 +156,8 @@ export class AbrechnungPrecheckService {
             description: zusatz.description,
             status: "OK",
             reason:
-              rule.warningReason ?? "Dokumentationspflicht erfüllt — keine direkte Abrechnung.",
+              rule.warningReason ??
+              "Dokumentationspflicht erfüllt — keine direkte Abrechnung.",
             sgbType: "documentation_only",
           };
           break;
@@ -172,7 +188,8 @@ export class AbrechnungPrecheckService {
               code: zusatz.code,
               description: zusatz.description,
               status: "WARNUNG",
-              reason: "Kein aktiver Pflegevertrag gefunden. Abrechnung vor Einreichung prüfen.",
+              reason:
+                "Kein aktiver Pflegevertrag gefunden. Abrechnung vor Einreichung prüfen.",
               sgbType: "XI",
               suggestedLkNumbers: rule.suggestedLkNumbers,
             };
@@ -181,14 +198,19 @@ export class AbrechnungPrecheckService {
               code: zusatz.code,
               description: zusatz.description,
               status: "WARNUNG",
-              reason: "Kostenträger nicht aktiv. Abrechnung vor Einreichung mit Kasse klären.",
+              reason:
+                "Kostenträger nicht aktiv. Abrechnung vor Einreichung mit Kasse klären.",
               sgbType: "XI",
               suggestedLkNumbers: rule.suggestedLkNumbers,
             };
           } else {
             // Check if LK exists in catalog for today's date
             const lkValid = rule.suggestedLkNumbers?.length
-              ? await this.checkLkValid(db as any, rule.suggestedLkNumbers, today)
+              ? await this.checkLkValid(
+                  db as any,
+                  rule.suggestedLkNumbers,
+                  today,
+                )
               : true;
 
             item = {
@@ -226,7 +248,7 @@ export class AbrechnungPrecheckService {
 
     const overallStatus = items.reduce<PrecheckItemStatus>(
       (acc, item) => worstStatus(acc, item.status),
-      "OK"
+      "OK",
     );
 
     // MDK-compliant if no ABGELEHNT items exist
@@ -243,7 +265,7 @@ export class AbrechnungPrecheckService {
   private async checkLkValid(
     db: Awaited<ReturnType<typeof createTenantDb>>,
     lkNumbers: string[],
-    today: string
+    today: string,
   ): Promise<boolean> {
     for (const lkNumber of lkNumbers) {
       const found = await db
@@ -253,8 +275,11 @@ export class AbrechnungPrecheckService {
           and(
             eq(leistungskomplexe.lkNumber, lkNumber),
             lte(leistungskomplexe.validFrom, today),
-            or(isNull(leistungskomplexe.validUntil), gte(leistungskomplexe.validUntil, today))
-          )
+            or(
+              isNull(leistungskomplexe.validUntil),
+              gte(leistungskomplexe.validUntil, today),
+            ),
+          ),
         )
         .limit(1);
       if (found.length > 0) return true;

@@ -35,7 +35,8 @@ export const EstimateItemRow: React.FC<EstimateItemRowProps> = ({
           {item.description}
         </p>
         <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-          {item.unitsPerPeriod}× {frequencyLabels[item.frequency]} · {unitLabels[item.unit]}
+          {item.unitsPerPeriod}× {frequencyLabels[item.frequency]} ·{" "}
+          {unitLabels[item.unit]}
         </p>
       </div>
       <div className="flex items-center gap-3 shrink-0">

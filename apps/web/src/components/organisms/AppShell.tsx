@@ -29,7 +29,11 @@ const MOBILE_NAV_ITEMS = [
   { href: "/patients", label: "Stamm", exact: false },
 ];
 
-function isActive(pathname: string | null, href: string, exact: boolean): boolean {
+function isActive(
+  pathname: string | null,
+  href: string,
+  exact: boolean,
+): boolean {
   if (!pathname) return false;
   return exact ? pathname === href : pathname.startsWith(href);
 }
@@ -55,7 +59,9 @@ export function AppShell({ children }: { children: ReactNode }) {
   async function handleLogout() {
     setMenuOpen(false);
     const refreshToken =
-      typeof window !== "undefined" ? localStorage.getItem("refresh-token") : null;
+      typeof window !== "undefined"
+        ? localStorage.getItem("refresh-token")
+        : null;
     if (refreshToken) {
       try {
         await apiClient.post("/api/v1/auth/logout", { refreshToken });
@@ -134,7 +140,9 @@ export function AppShell({ children }: { children: ReactNode }) {
                   <p className="text-sm font-semibold text-slate-900 dark:text-slate-50 truncate">
                     {user.firstName} {user.lastName}
                   </p>
-                  <p className="text-xs text-slate-500 truncate">{user.email}</p>
+                  <p className="text-xs text-slate-500 truncate">
+                    {user.email}
+                  </p>
                   <p className="text-xs text-slate-400 mt-0.5">{user.role}</p>
                 </div>
               )}

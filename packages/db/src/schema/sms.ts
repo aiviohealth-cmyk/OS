@@ -1,5 +1,11 @@
 import { relations } from "drizzle-orm";
-import { pgTable, text, timestamp, varchar, integer } from "drizzle-orm/pg-core";
+import {
+  pgTable,
+  text,
+  timestamp,
+  varchar,
+  integer,
+} from "drizzle-orm/pg-core";
 import { tenants } from "./tenants.js";
 
 export const sms = pgTable("sms", {
@@ -18,8 +24,12 @@ export const sms = pgTable("sms", {
   otpCode: varchar("otp_code", { length: 6 }),
   otpExpiresAt: timestamp("otp_expires_at", { withTimezone: true }),
   attemptCount: integer("attempt_count").notNull().default(0),
-  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
-  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  createdAt: timestamp("created_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
 });
 
 export const smsRelations = relations(sms, ({ one }) => ({

@@ -37,7 +37,10 @@ export default async function vehiclesRoutes(fastify: FastifyInstance) {
                   type: "string",
                   enum: ["pkw", "transporter", "fahrrad", "e-bike", "other"],
                 },
-                status: { type: "string", enum: ["active", "inactive", "in_maintenance"] },
+                status: {
+                  type: "string",
+                  enum: ["active", "inactive", "in_maintenance"],
+                },
                 capacityPersons: { type: "number" },
               },
             },
@@ -65,7 +68,7 @@ export default async function vehiclesRoutes(fastify: FastifyInstance) {
         .where(and(...filters));
 
       return reply.send(result);
-    }
+    },
   );
 
   fastify.post(
@@ -79,7 +82,10 @@ export default async function vehiclesRoutes(fastify: FastifyInstance) {
           properties: {
             name: { type: "string" },
             licensePlate: { type: "string", nullable: true },
-            type: { type: "string", enum: ["pkw", "transporter", "fahrrad", "e-bike", "other"] },
+            type: {
+              type: "string",
+              enum: ["pkw", "transporter", "fahrrad", "e-bike", "other"],
+            },
             capacityPersons: { type: "number", default: 1 },
             notes: { type: "string", nullable: true },
           },
@@ -102,7 +108,7 @@ export default async function vehiclesRoutes(fastify: FastifyInstance) {
         .returning(VEHICLE_FIELDS);
 
       return reply.code(201).send(created);
-    }
+    },
   );
 
   fastify.patch(
@@ -116,8 +122,14 @@ export default async function vehiclesRoutes(fastify: FastifyInstance) {
           properties: {
             name: { type: "string" },
             licensePlate: { type: "string", nullable: true },
-            type: { type: "string", enum: ["pkw", "transporter", "fahrrad", "e-bike", "other"] },
-            status: { type: "string", enum: ["active", "inactive", "in_maintenance"] },
+            type: {
+              type: "string",
+              enum: ["pkw", "transporter", "fahrrad", "e-bike", "other"],
+            },
+            status: {
+              type: "string",
+              enum: ["active", "inactive", "in_maintenance"],
+            },
             capacityPersons: { type: "number" },
             notes: { type: "string", nullable: true },
           },
@@ -145,9 +157,11 @@ export default async function vehiclesRoutes(fastify: FastifyInstance) {
       if (!updated)
         return reply
           .code(404)
-          .send({ error: { code: "NOT_FOUND", message: "Fahrzeug nicht gefunden" } });
+          .send({
+            error: { code: "NOT_FOUND", message: "Fahrzeug nicht gefunden" },
+          });
 
       return reply.send(updated);
-    }
+    },
   );
 }

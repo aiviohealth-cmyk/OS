@@ -24,9 +24,11 @@ export async function registerVerordnungenRoutes(fastify: FastifyInstance) {
         return reply.code(200).send({ data: parsed });
       } catch (err) {
         const msg = err instanceof Error ? err.message : "Parse failed";
-        return reply.code(422).send({ error: { code: "QR_PARSE_ERROR", message: msg } });
+        return reply
+          .code(422)
+          .send({ error: { code: "QR_PARSE_ERROR", message: msg } });
       }
-    }
+    },
   );
 
   // GET /v1/leistungsplanung/patients/:patientId/verordnungen
@@ -39,7 +41,7 @@ export async function registerVerordnungenRoutes(fastify: FastifyInstance) {
       const svc = new VerordnungenService(tenantId);
       const list = await svc.listByPatient(patientId);
       return reply.code(200).send({ data: list });
-    }
+    },
   );
 
   // POST /v1/leistungsplanung/patients/:patientId/verordnungen
@@ -57,9 +59,11 @@ export async function registerVerordnungenRoutes(fastify: FastifyInstance) {
       } catch (err) {
         const msg = err instanceof Error ? err.message : "Create failed";
         const code = msg.includes("NOT_FOUND") ? 404 : 400;
-        return reply.code(code).send({ error: { code: "CREATE_VERORDNUNG_ERROR", message: msg } });
+        return reply
+          .code(code)
+          .send({ error: { code: "CREATE_VERORDNUNG_ERROR", message: msg } });
       }
-    }
+    },
   );
 
   // GET /v1/leistungsplanung/verordnungen/:id
@@ -74,9 +78,11 @@ export async function registerVerordnungenRoutes(fastify: FastifyInstance) {
       if (!v)
         return reply
           .code(404)
-          .send({ error: { code: "NOT_FOUND", message: "Verordnung not found" } });
+          .send({
+            error: { code: "NOT_FOUND", message: "Verordnung not found" },
+          });
       return reply.code(200).send({ data: v });
-    }
+    },
   );
 
   // PATCH /v1/leistungsplanung/verordnungen/:id
@@ -94,9 +100,11 @@ export async function registerVerordnungenRoutes(fastify: FastifyInstance) {
       } catch (err) {
         const msg = err instanceof Error ? err.message : "Update failed";
         const code = msg.includes("NOT_FOUND") ? 404 : 400;
-        return reply.code(code).send({ error: { code: "UPDATE_VERORDNUNG_ERROR", message: msg } });
+        return reply
+          .code(code)
+          .send({ error: { code: "UPDATE_VERORDNUNG_ERROR", message: msg } });
       }
-    }
+    },
   );
 
   // POST /v1/leistungsplanung/verordnungen/:id/link-plan/:planId
@@ -113,8 +121,10 @@ export async function registerVerordnungenRoutes(fastify: FastifyInstance) {
       } catch (err) {
         const msg = err instanceof Error ? err.message : "Link failed";
         const code = msg.includes("NOT_FOUND") ? 404 : 400;
-        return reply.code(code).send({ error: { code: "LINK_PLAN_ERROR", message: msg } });
+        return reply
+          .code(code)
+          .send({ error: { code: "LINK_PLAN_ERROR", message: msg } });
       }
-    }
+    },
   );
 }

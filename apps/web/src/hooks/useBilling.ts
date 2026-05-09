@@ -1,7 +1,11 @@
 // @ts-nocheck
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { billingClient } from "@/lib/api/billing";
-import type { ServiceRecord, BillingPeriod, BillingClaim } from "@/lib/api/billing";
+import type {
+  ServiceRecord,
+  BillingPeriod,
+  BillingClaim,
+} from "@/lib/api/billing";
 
 // ============================================================================
 // Service Records Hooks
@@ -161,7 +165,12 @@ export function useResolvePlausibilityError() {
       claimId: string;
       resultId: string;
       overrideReason: string;
-    }) => billingClient.resolvePlausibilityError(data.claimId, data.resultId, data.overrideReason),
+    }) =>
+      billingClient.resolvePlausibilityError(
+        data.claimId,
+        data.resultId,
+        data.overrideReason,
+      ),
     onSuccess: (_, { claimId }) => {
       queryClient.invalidateQueries({
         queryKey: ["billing-claim-plausibility", claimId],

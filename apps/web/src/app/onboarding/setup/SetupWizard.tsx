@@ -26,7 +26,13 @@ const STEP_LABELS: { label: string; short: string }[] = [
   { label: "Bankverbindung", short: "Bank" },
 ];
 
-function StepIndicator({ current, completed }: { current: SetupStep; completed: Set<number> }) {
+function StepIndicator({
+  current,
+  completed,
+}: {
+  current: SetupStep;
+  completed: Set<number>;
+}) {
   return (
     <nav aria-label="Fortschritt" className="mb-8">
       {/* Desktop: horizontal with labels */}
@@ -90,7 +96,9 @@ function StepIndicator({ current, completed }: { current: SetupStep; completed: 
           <span className="text-sm font-medium text-blue-600">
             Schritt {current + 1} von {STEP_LABELS.length}
           </span>
-          <span className="text-sm text-slate-500">{STEP_LABELS[current]?.label}</span>
+          <span className="text-sm text-slate-500">
+            {STEP_LABELS[current]?.label}
+          </span>
         </div>
         <div className="h-1.5 bg-slate-200 rounded-full overflow-hidden">
           <div
@@ -141,8 +149,13 @@ export interface SetupData {
   kontoinhaber?: string;
 }
 
-async function persistProgress(tenantId: string, stepIndex: number, data: SetupData) {
-  const token = typeof window !== "undefined" ? localStorage.getItem("auth-token") : null;
+async function persistProgress(
+  tenantId: string,
+  stepIndex: number,
+  data: SetupData,
+) {
+  const token =
+    typeof window !== "undefined" ? localStorage.getItem("auth-token") : null;
   try {
     await fetch(`${API_URL}/api/v1/tenants/${tenantId}/setup-progress`, {
       method: "POST",
@@ -158,13 +171,17 @@ async function persistProgress(tenantId: string, stepIndex: number, data: SetupD
 }
 
 async function loadProgress(
-  tenantId: string
+  tenantId: string,
 ): Promise<{ currentStep: number; data: SetupData } | null> {
-  const token = typeof window !== "undefined" ? localStorage.getItem("auth-token") : null;
+  const token =
+    typeof window !== "undefined" ? localStorage.getItem("auth-token") : null;
   try {
-    const res = await fetch(`${API_URL}/api/v1/tenants/${tenantId}/setup-progress`, {
-      headers: token ? { Authorization: `Bearer ${token}` } : {},
-    });
+    const res = await fetch(
+      `${API_URL}/api/v1/tenants/${tenantId}/setup-progress`,
+      {
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+      },
+    );
     if (!res.ok) return null;
     return (await res.json()) as { currentStep: number; data: SetupData };
   } catch {
@@ -187,12 +204,15 @@ function DisclaimerModal({ onConfirm, onCancel }: DisclaimerModalProps) {
       className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40"
     >
       <div className="bg-white rounded-2xl shadow-xl max-w-sm w-full p-6 space-y-4">
-        <h2 id="disclaimer-title" className="text-base font-semibold text-slate-900">
+        <h2
+          id="disclaimer-title"
+          className="text-base font-semibold text-slate-900"
+        >
           Einrichtungsassistent neu starten?
         </h2>
         <p className="text-sm text-slate-600">
-          Bereits gespeicherte Daten bleiben erhalten. Sie können den Assistenten jederzeit erneut
-          abbrechen.
+          Bereits gespeicherte Daten bleiben erhalten. Sie können den
+          Assistenten jederzeit erneut abbrechen.
         </p>
         <div className="flex gap-3 pt-1">
           <button
@@ -263,7 +283,11 @@ export default function SetupWizard({ restart }: { restart?: boolean }) {
       // Persist progress
       const tenant = getStoredTenant();
       if (tenant) {
-        await persistProgress(tenant.tenantId, nextStep <= 6 ? nextStep : 6, merged);
+        await persistProgress(
+          tenant.tenantId,
+          nextStep <= 6 ? nextStep : 6,
+          merged,
+        );
       }
 
       if (step < 6) {
@@ -273,7 +297,7 @@ export default function SetupWizard({ restart }: { restart?: boolean }) {
         setShowMigration(true);
       }
     },
-    [step, setupData]
+    [step, setupData],
   );
 
   function handleFinish() {
@@ -326,9 +350,18 @@ export default function SetupWizard({ restart }: { restart?: boolean }) {
         <StepIndicator current={step} completed={completedSteps} />
 
         <div className="bg-white rounded-xl border border-slate-200 p-6 sm:p-8">
-          {step === 0 && <Step0Unternehmensdaten data={setupData} onNext={(d) => advance(d)} />}
+          {step === 0 && (
+            <Step0Unternehmensdaten
+              data={setupData}
+              onNext={(d) => advance(d)}
+            />
+          )}
           {step === 1 && (
-            <Step1Standort data={setupData} onNext={(d) => advance(d)} onBack={() => setStep(0)} />
+            <Step1Standort
+              data={setupData}
+              onNext={(d) => advance(d)}
+              onBack={() => setStep(0)}
+            />
           )}
           {step === 2 && (
             <Step2Mitarbeiter

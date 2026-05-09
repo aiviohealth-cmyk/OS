@@ -17,7 +17,8 @@ function formatIban(raw: string): string {
 function validateIban(iban: string): string | null {
   const clean = iban.replace(/\s+/g, "").toUpperCase();
   if (!clean.startsWith("DE")) return "IBAN muss mit DE beginnen";
-  if (clean.length !== 22) return "Deutsche IBAN hat 22 Zeichen (DE + 20 Stellen)";
+  if (clean.length !== 22)
+    return "Deutsche IBAN hat 22 Zeichen (DE + 20 Stellen)";
   if (!/^DE\d{20}$/.test(clean)) return "Ungültiges IBAN-Format";
   return null;
 }
@@ -72,15 +73,21 @@ export default function Step6Bankverbindung({ data, onNext, onBack }: Props) {
   return (
     <div className="space-y-4">
       <div>
-        <h2 className="text-lg font-semibold text-slate-800 mb-1">Bankverbindung</h2>
+        <h2 className="text-lg font-semibold text-slate-800 mb-1">
+          Bankverbindung
+        </h2>
         <p className="text-sm text-slate-500">
-          Für SEPA-Lastschrift und Abrechnungsversand benötigen wir Ihre Bankdaten.
+          Für SEPA-Lastschrift und Abrechnungsversand benötigen wir Ihre
+          Bankdaten.
         </p>
       </div>
 
       {/* Kontoinhaber */}
       <div>
-        <label htmlFor={`${uid}-inhaber`} className="block text-sm font-medium text-slate-700 mb-1">
+        <label
+          htmlFor={`${uid}-inhaber`}
+          className="block text-sm font-medium text-slate-700 mb-1"
+        >
           Kontoinhaber{" "}
           <span className="text-red-500" aria-hidden="true">
             *
@@ -97,10 +104,16 @@ export default function Step6Bankverbindung({ data, onNext, onBack }: Props) {
           }}
           placeholder="Pflegedienst Muster GmbH"
           className={fieldClass(errors.kontoinhaber)}
-          aria-describedby={errors.kontoinhaber ? `${uid}-inhaber-err` : undefined}
+          aria-describedby={
+            errors.kontoinhaber ? `${uid}-inhaber-err` : undefined
+          }
         />
         {errors.kontoinhaber && (
-          <p id={`${uid}-inhaber-err`} role="alert" className="mt-1 text-xs text-red-600">
+          <p
+            id={`${uid}-inhaber-err`}
+            role="alert"
+            className="mt-1 text-xs text-red-600"
+          >
             {errors.kontoinhaber}
           </p>
         )}
@@ -108,7 +121,10 @@ export default function Step6Bankverbindung({ data, onNext, onBack }: Props) {
 
       {/* IBAN */}
       <div>
-        <label htmlFor={`${uid}-iban`} className="block text-sm font-medium text-slate-700 mb-1">
+        <label
+          htmlFor={`${uid}-iban`}
+          className="block text-sm font-medium text-slate-700 mb-1"
+        >
           IBAN{" "}
           <span className="text-red-500" aria-hidden="true">
             *
@@ -125,11 +141,19 @@ export default function Step6Bankverbindung({ data, onNext, onBack }: Props) {
           maxLength={27}
           className={`${fieldClass(errors.iban)} font-mono tracking-wider`}
           aria-describedby={
-            errors.iban ? `${uid}-iban-err` : ibanLiveError ? `${uid}-iban-hint` : undefined
+            errors.iban
+              ? `${uid}-iban-err`
+              : ibanLiveError
+                ? `${uid}-iban-hint`
+                : undefined
           }
         />
         {errors.iban && (
-          <p id={`${uid}-iban-err`} role="alert" className="mt-1 text-xs text-red-600">
+          <p
+            id={`${uid}-iban-err`}
+            role="alert"
+            className="mt-1 text-xs text-red-600"
+          >
             {errors.iban}
           </p>
         )}
@@ -145,8 +169,12 @@ export default function Step6Bankverbindung({ data, onNext, onBack }: Props) {
 
       {/* BIC (optional) */}
       <div>
-        <label htmlFor={`${uid}-bic`} className="block text-sm font-medium text-slate-700 mb-1">
-          BIC <span className="text-xs text-slate-400 font-normal">(optional)</span>
+        <label
+          htmlFor={`${uid}-bic`}
+          className="block text-sm font-medium text-slate-700 mb-1"
+        >
+          BIC{" "}
+          <span className="text-xs text-slate-400 font-normal">(optional)</span>
         </label>
         <input
           id={`${uid}-bic`}
@@ -177,8 +205,8 @@ export default function Step6Bankverbindung({ data, onNext, onBack }: Props) {
           />
         </svg>
         <p className="text-xs text-slate-500 leading-relaxed">
-          Bankdaten werden verschlüsselt übertragen und nur für SEPA-Mandate und Abrechnungsversand
-          genutzt. Kein Zugriff Dritter.
+          Bankdaten werden verschlüsselt übertragen und nur für SEPA-Mandate und
+          Abrechnungsversand genutzt. Kein Zugriff Dritter.
         </p>
       </div>
 

@@ -1,7 +1,18 @@
-import { pgTable, text, timestamp, varchar, pgEnum, jsonb, integer } from "drizzle-orm/pg-core";
+import {
+  pgTable,
+  text,
+  timestamp,
+  varchar,
+  pgEnum,
+  jsonb,
+  integer,
+} from "drizzle-orm/pg-core";
 import { tenants } from "./tenants.js";
 
-export const kimNachrichtRichtungEnum = pgEnum("kim_nachricht_richtung", ["outbound", "inbound"]);
+export const kimNachrichtRichtungEnum = pgEnum("kim_nachricht_richtung", [
+  "outbound",
+  "inbound",
+]);
 
 export const kimNachrichtStatusEnum = pgEnum("kim_nachricht_status", [
   "pending", // outbound: queued, inbound: unread
@@ -30,15 +41,14 @@ export const tiKimNachrichten = pgTable("ti_kim_nachrichten", {
   nachrichtBody: text("nachricht_body").notNull(),
 
   // MIME attachments metadata (stored in S3; URLs not in DB)
-  anhaenge:
-    jsonb("anhaenge").$type<
-      Array<{
-        dateiname: string;
-        mimeType: string;
-        groesseBytes: number;
-        s3Key: string;
-      }>
-    >(),
+  anhaenge: jsonb("anhaenge").$type<
+    Array<{
+      dateiname: string;
+      mimeType: string;
+      groesseBytes: number;
+      s3Key: string;
+    }>
+  >(),
 
   // Gateway tracking
   gatewayMessageId: varchar("gateway_message_id", { length: 255 }),
@@ -50,8 +60,12 @@ export const tiKimNachrichten = pgTable("ti_kim_nachrichten", {
   gesendetAm: timestamp("gesendet_am", { withTimezone: true }),
   empfangenAm: timestamp("empfangen_am", { withTimezone: true }),
   gelesenAm: timestamp("gelesen_am", { withTimezone: true }),
-  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
-  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  createdAt: timestamp("created_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
 });
 
 export type TiKimNachricht = typeof tiKimNachrichten.$inferSelect;

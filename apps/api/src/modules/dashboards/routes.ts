@@ -1,5 +1,9 @@
 // @ts-nocheck
-import { FastifyPluginCallback, type FastifyRequest, type FastifyReply } from "fastify";
+import {
+  FastifyPluginCallback,
+  type FastifyRequest,
+  type FastifyReply,
+} from "fastify";
 import { DashboardService } from "./service.js";
 import type { DashboardQueryParams } from "./types.js";
 
@@ -33,9 +37,12 @@ export async function registerDashboardRoutes(fastify: any) {
         return reply.status(401).send({ error: "Unauthorized" });
       }
 
-      const dashboard = await DashboardService.getCMOExecutiveDashboard(tenantId, request.query);
+      const dashboard = await DashboardService.getCMOExecutiveDashboard(
+        tenantId,
+        request.query,
+      );
       return reply.send(dashboard);
-    }
+    },
   );
 
   // MarketingAnalyst Funnel Dashboard
@@ -61,9 +68,12 @@ export async function registerDashboardRoutes(fastify: any) {
         return reply.status(401).send({ error: "Unauthorized" });
       }
 
-      const dashboard = await DashboardService.getFunnelDashboard(tenantId, request.query);
+      const dashboard = await DashboardService.getFunnelDashboard(
+        tenantId,
+        request.query,
+      );
       return reply.send(dashboard);
-    }
+    },
   );
 
   // Product Insights Dashboard
@@ -71,7 +81,8 @@ export async function registerDashboardRoutes(fastify: any) {
     "/api/v1/dashboards/product/insights",
     {
       schema: {
-        description: "Product/CTO Insights Dashboard (errors, device, API adoption)",
+        description:
+          "Product/CTO Insights Dashboard (errors, device, API adoption)",
         tags: ["dashboards"],
         querystring: {
           type: "object",
@@ -89,9 +100,12 @@ export async function registerDashboardRoutes(fastify: any) {
         return reply.status(401).send({ error: "Unauthorized" });
       }
 
-      const dashboard = await DashboardService.getProductInsightsDashboard(tenantId, request.query);
+      const dashboard = await DashboardService.getProductInsightsDashboard(
+        tenantId,
+        request.query,
+      );
       return reply.send(dashboard);
-    }
+    },
   );
 
   // Flexible Timeseries Endpoint
@@ -131,16 +145,19 @@ export async function registerDashboardRoutes(fastify: any) {
       }
 
       const { metric } = request.params;
-      const period = (request.query.period || "day") as "day" | "week" | "month";
+      const period = (request.query.period || "day") as
+        | "day"
+        | "week"
+        | "month";
 
       const timeseries = await DashboardService.getTimeseries(
         metric,
         tenantId,
         period,
-        request.query
+        request.query,
       );
       return reply.send(timeseries);
-    }
+    },
   );
 
   // Health Check

@@ -59,7 +59,9 @@ export const Modal: React.FC<ModalProps> = ({
 
           {/* Footer */}
           {footer && (
-            <div className="border-t border-slate-200 dark:border-slate-700 p-4">{footer}</div>
+            <div className="border-t border-slate-200 dark:border-slate-700 p-4">
+              {footer}
+            </div>
           )}
         </dialog>
       </div>

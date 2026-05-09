@@ -1,5 +1,9 @@
 import { http, HttpResponse, delay } from "msw";
-import type { DunningCase, DunningConfig, DunningDashboardStats } from "@/lib/api/dunning";
+import type {
+  DunningCase,
+  DunningConfig,
+  DunningDashboardStats,
+} from "@/lib/api/dunning";
 
 const baseUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001";
 
@@ -103,7 +107,9 @@ export const dunningHandlers = [
   http.get(`${baseUrl}/v1/dunning/cases`, async ({ request }) => {
     const url = new URL(request.url);
     const statusFilter = url.searchParams.get("status");
-    const filtered = statusFilter ? cases.filter((c) => c.status === statusFilter) : cases;
+    const filtered = statusFilter
+      ? cases.filter((c) => c.status === statusFilter)
+      : cases;
     await delay(150);
     return HttpResponse.json({ data: filtered });
   }),
@@ -131,7 +137,7 @@ export const dunningHandlers = [
       "Rechnungsnummer;Kostenträger;Betrag (EUR);Stufe",
       ...inkasso.map(
         (c) =>
-          `${c.invoiceNumber};${c.kostentraegerName};${(c.amountCents / 100).toFixed(2)};Inkasso`
+          `${c.invoiceNumber};${c.kostentraegerName};${(c.amountCents / 100).toFixed(2)};Inkasso`,
       ),
     ].join("\n");
     const blob = new Blob([rows], { type: "text/csv; charset=utf-8" });

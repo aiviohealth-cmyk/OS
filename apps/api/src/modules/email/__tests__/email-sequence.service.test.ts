@@ -113,7 +113,7 @@ describe("EmailSequenceService — token utilities", () => {
         day: 3,
         type: "open",
         nonce: "n",
-      })
+      }),
     ).toThrow("EMAIL_TOKEN_SECRET is required");
 
     process.env["EMAIL_TOKEN_SECRET"] = saved!;

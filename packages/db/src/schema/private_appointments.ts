@@ -1,4 +1,10 @@
-import { pgTable, text, timestamp, varchar, boolean } from "drizzle-orm/pg-core";
+import {
+  pgTable,
+  text,
+  timestamp,
+  varchar,
+  boolean,
+} from "drizzle-orm/pg-core";
 import { tenants } from "./tenants.js";
 import { staff } from "./staff.js";
 
@@ -19,8 +25,12 @@ export const privateAppointments = pgTable("private_appointments", {
   allDay: boolean("all_day").notNull().default(false),
   title: text("title"),
   note: text("note"),
-  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
-  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  createdAt: timestamp("created_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
 });
 
 export type PrivateAppointment = typeof privateAppointments.$inferSelect;

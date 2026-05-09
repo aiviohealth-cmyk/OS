@@ -31,7 +31,14 @@ export type StaffField =
   | "startDate";
 
 export const PATIENT_FIELD_SYNONYMS: Record<PatientField, string[]> = {
-  firstName: ["vorname", "firstname", "first_name", "first name", "vornamen", "rufname"],
+  firstName: [
+    "vorname",
+    "firstname",
+    "first_name",
+    "first name",
+    "vornamen",
+    "rufname",
+  ],
   lastName: [
     "nachname",
     "lastname",
@@ -65,9 +72,32 @@ export const PATIENT_FIELD_SYNONYMS: Record<PatientField, string[]> = {
     "phone_number",
   ],
   email: ["email", "e-mail", "e_mail", "mail", "emailadresse", "email address"],
-  street: ["strasse", "straße", "street", "str.", "adresse", "strassenname", "straßenname"],
-  houseNumber: ["hausnummer", "haus-nr", "haus nr", "nr.", "house_number", "housenumber", "hnr"],
-  postalCode: ["plz", "postleitzahl", "postal_code", "postalcode", "zip", "zipcode"],
+  street: [
+    "strasse",
+    "straße",
+    "street",
+    "str.",
+    "adresse",
+    "strassenname",
+    "straßenname",
+  ],
+  houseNumber: [
+    "hausnummer",
+    "haus-nr",
+    "haus nr",
+    "nr.",
+    "house_number",
+    "housenumber",
+    "hnr",
+  ],
+  postalCode: [
+    "plz",
+    "postleitzahl",
+    "postal_code",
+    "postalcode",
+    "zip",
+    "zipcode",
+  ],
   city: ["ort", "stadt", "city", "wohnort", "gemeinde", "ort / stadt"],
   pflegeGrad: ["pflegegrad", "pg", "pflege_grad", "pflegestufe", "care_level"],
   versichertenNummer: [
@@ -77,12 +107,26 @@ export const PATIENT_FIELD_SYNONYMS: Record<PatientField, string[]> = {
     "krankenkassennummer",
     "insurance_number",
   ],
-  notes: ["notizen", "hinweise", "bemerkungen", "anmerkungen", "notes", "kommentar"],
+  notes: [
+    "notizen",
+    "hinweise",
+    "bemerkungen",
+    "anmerkungen",
+    "notes",
+    "kommentar",
+  ],
 };
 
 export const STAFF_FIELD_SYNONYMS: Record<StaffField, string[]> = {
   firstName: ["vorname", "firstname", "first_name", "first name", "vornamen"],
-  lastName: ["nachname", "lastname", "last_name", "last name", "familienname", "name"],
+  lastName: [
+    "nachname",
+    "lastname",
+    "last_name",
+    "last name",
+    "familienname",
+    "name",
+  ],
   dateOfBirth: [
     "geburtsdatum",
     "geburtstag",
@@ -131,7 +175,9 @@ function normalise(header: string): string {
   return header.trim().toLowerCase();
 }
 
-function buildReverseMap<F extends string>(synonyms: Record<F, string[]>): Map<string, F> {
+function buildReverseMap<F extends string>(
+  synonyms: Record<F, string[]>,
+): Map<string, F> {
   const map = new Map<string, F>();
   for (const [field, variants] of Object.entries(synonyms) as [F, string[]][]) {
     for (const v of variants) {
@@ -144,7 +190,9 @@ function buildReverseMap<F extends string>(synonyms: Record<F, string[]>): Map<s
 const PATIENT_REVERSE = buildReverseMap(PATIENT_FIELD_SYNONYMS);
 const STAFF_REVERSE = buildReverseMap(STAFF_FIELD_SYNONYMS);
 
-export function autoMapColumns(headers: string[]): Record<string, PatientField> {
+export function autoMapColumns(
+  headers: string[],
+): Record<string, PatientField> {
   const mapping: Record<string, PatientField> = {};
   for (const h of headers) {
     const field = PATIENT_REVERSE.get(normalise(h));
@@ -153,7 +201,9 @@ export function autoMapColumns(headers: string[]): Record<string, PatientField> 
   return mapping;
 }
 
-export function autoMapStaffColumns(headers: string[]): Record<string, StaffField> {
+export function autoMapStaffColumns(
+  headers: string[],
+): Record<string, StaffField> {
   const mapping: Record<string, StaffField> = {};
   for (const h of headers) {
     const field = STAFF_REVERSE.get(normalise(h));
@@ -165,7 +215,7 @@ export function autoMapStaffColumns(headers: string[]): Record<string, StaffFiel
 // Apply a column mapping to a raw row — returns { targetField: value }
 export function applyMapping(
   rawRow: Record<string, string>,
-  mapping: Record<string, string>
+  mapping: Record<string, string>,
 ): Record<string, string> {
   const out: Record<string, string> = {};
   for (const [sourceHeader, targetField] of Object.entries(mapping)) {
@@ -177,23 +227,31 @@ export function applyMapping(
 
 export function applyStaffMapping(
   rawRow: Record<string, string>,
-  mapping: Record<string, string>
+  mapping: Record<string, string>,
 ): Record<string, string> {
   return applyMapping(rawRow, mapping);
 }
 
-const PATIENT_REQUIRED: PatientField[] = ["firstName", "lastName", "dateOfBirth"];
+const PATIENT_REQUIRED: PatientField[] = [
+  "firstName",
+  "lastName",
+  "dateOfBirth",
+];
 
 const STAFF_REQUIRED: StaffField[] = ["firstName", "lastName"];
 
-export function validateMappedRow(mapped: Record<string, string>): string | null {
+export function validateMappedRow(
+  mapped: Record<string, string>,
+): string | null {
   for (const field of PATIENT_REQUIRED) {
     if (!mapped[field]?.trim()) return `Pflichtfeld fehlt: ${field}`;
   }
   return null;
 }
 
-export function validateMappedStaffRow(mapped: Record<string, string>): string | null {
+export function validateMappedStaffRow(
+  mapped: Record<string, string>,
+): string | null {
   for (const field of STAFF_REQUIRED) {
     if (!mapped[field]?.trim()) return `Pflichtfeld fehlt: ${field}`;
   }

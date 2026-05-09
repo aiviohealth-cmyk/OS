@@ -60,7 +60,9 @@ describe("OpenBankingService", () => {
 
   afterAll(async () => {
     await db.delete(payments).where(eq(payments.tenantId, TENANT_ID));
-    await db.delete(bankTransactions).where(eq(bankTransactions.tenantId, TENANT_ID));
+    await db
+      .delete(bankTransactions)
+      .where(eq(bankTransactions.tenantId, TENANT_ID));
     await db.delete(bankAccounts).where(eq(bankAccounts.tenantId, TENANT_ID));
     await db.delete(tenants).where(eq(tenants.id, TENANT_ID));
   });
@@ -72,7 +74,11 @@ describe("OpenBankingService", () => {
   });
 
   it("handleCallback persists bank account and returns it", async () => {
-    const account = await service.handleCallback(TENANT_ID, "code-123", "state-abc");
+    const account = await service.handleCallback(
+      TENANT_ID,
+      "code-123",
+      "state-abc",
+    );
     expect(account).toBeDefined();
     expect(account.iban).toBe(TEST_IBAN);
     expect(account.tenantId).toBe(TENANT_ID);
@@ -109,7 +115,10 @@ describe("OpenBankingService", () => {
     expect(imported).toBe(2); // both transactions are imported
 
     // But only the incoming one creates a payment
-    const pmts = await db.select().from(payments).where(eq(payments.tenantId, TENANT_ID));
+    const pmts = await db
+      .select()
+      .from(payments)
+      .where(eq(payments.tenantId, TENANT_ID));
     expect(pmts.length).toBe(1);
     expect(pmts[0]!.amountCents).toBe(50000);
     expect(pmts[0]!.source).toBe("open_banking");

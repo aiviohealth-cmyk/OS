@@ -1,7 +1,12 @@
 // @ts-nocheck
 import { createHmac, randomBytes } from "node:crypto";
 import { db } from "@aivio/db";
-import { users, emailSequenceEnrollments, emailSequenceLogs, emailPreferences } from "@aivio/db";
+import {
+  users,
+  emailSequenceEnrollments,
+  emailSequenceLogs,
+  emailPreferences,
+} from "@aivio/db";
 import { eq, and, inArray } from "@aivio/db";
 import { EventsService } from "../../events/service.js";
 import { EventTypes } from "../../events/types.js";
@@ -42,8 +47,11 @@ export class EmailSequenceService {
       .where(
         and(
           eq(emailSequenceEnrollments.userId, userId),
-          eq(emailSequenceEnrollments.sequenceId, VOICE_DOCUMENTATION_SEQUENCE_ID)
-        )
+          eq(
+            emailSequenceEnrollments.sequenceId,
+            VOICE_DOCUMENTATION_SEQUENCE_ID,
+          ),
+        ),
       )
       .limit(1);
 
@@ -93,8 +101,8 @@ export class EmailSequenceService {
       .where(
         and(
           eq(emailSequenceEnrollments.userId, userId),
-          eq(emailSequenceEnrollments.sequenceId, sequenceId)
-        )
+          eq(emailSequenceEnrollments.sequenceId, sequenceId),
+        ),
       );
 
     // Suppress all remaining scheduled emails in this sequence
@@ -105,8 +113,8 @@ export class EmailSequenceService {
         and(
           eq(emailSequenceLogs.userId, userId),
           eq(emailSequenceLogs.sequenceId, sequenceId),
-          eq(emailSequenceLogs.status, "scheduled")
-        )
+          eq(emailSequenceLogs.status, "scheduled"),
+        ),
       );
 
     if (pending.length > 0) {
@@ -116,8 +124,8 @@ export class EmailSequenceService {
         .where(
           inArray(
             emailSequenceLogs.id,
-            pending.map((r) => r.id)
-          )
+            pending.map((r) => r.id),
+          ),
         );
     }
 
@@ -150,8 +158,8 @@ export class EmailSequenceService {
       .where(
         and(
           eq(emailSequenceEnrollments.userId, userId),
-          eq(emailSequenceEnrollments.sequenceId, sequenceId)
-        )
+          eq(emailSequenceEnrollments.sequenceId, sequenceId),
+        ),
       )
       .limit(1);
 
@@ -163,7 +171,7 @@ export class EmailSequenceService {
     userId: string,
     day: number,
     emailType: string,
-    isTestSend = false
+    isTestSend = false,
   ): Promise<void> {
     const entry = VOICE_DOCUMENTATION_SEQUENCE.find((e) => e.day === day);
     if (!entry) return;
@@ -192,8 +200,8 @@ export class EmailSequenceService {
           eq(emailSequenceLogs.userId, userId),
           eq(emailSequenceLogs.sequenceId, VOICE_DOCUMENTATION_SEQUENCE_ID),
           eq(emailSequenceLogs.emailId, entry.emailId),
-          eq(emailSequenceLogs.status, "scheduled")
-        )
+          eq(emailSequenceLogs.status, "scheduled"),
+        ),
       );
   }
 
@@ -201,7 +209,9 @@ export class EmailSequenceService {
   generateTrackingToken(payload: TrackingTokenPayload): string {
     const data = JSON.stringify(payload);
     const b64 = Buffer.from(data).toString("base64url");
-    const sig = createHmac("sha256", getTokenSecret()).update(b64).digest("base64url");
+    const sig = createHmac("sha256", getTokenSecret())
+      .update(b64)
+      .digest("base64url");
     return `${b64}.${sig}`;
   }
 
@@ -210,11 +220,15 @@ export class EmailSequenceService {
     const [b64, sig] = token.split(".");
     if (!b64 || !sig) return null;
 
-    const expected = createHmac("sha256", getTokenSecret()).update(b64).digest("base64url");
+    const expected = createHmac("sha256", getTokenSecret())
+      .update(b64)
+      .digest("base64url");
     if (expected !== sig) return null;
 
     try {
-      return JSON.parse(Buffer.from(b64, "base64url").toString("utf8")) as TrackingTokenPayload;
+      return JSON.parse(
+        Buffer.from(b64, "base64url").toString("utf8"),
+      ) as TrackingTokenPayload;
     } catch {
       return null;
     }

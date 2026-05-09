@@ -38,7 +38,9 @@ export default function InviteStaffModal({ onClose, onInvited }: Props) {
 
   const inputClass = (hasError: boolean) =>
     `w-full px-3 py-3 text-sm rounded-lg border bg-white text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:border-transparent transition-colors ${
-      hasError ? "border-red-400 focus:ring-red-400" : "border-slate-300 focus:ring-blue-500"
+      hasError
+        ? "border-red-400 focus:ring-red-400"
+        : "border-slate-300 focus:ring-blue-500"
     }`;
 
   async function handleInvite(e: React.FormEvent) {
@@ -74,7 +76,8 @@ export default function InviteStaffModal({ onClose, onInvited }: Props) {
       if (res.ok) {
         const data = await res.json().catch(() => ({}));
         if (data.inviteToken) {
-          const origin = typeof window !== "undefined" ? window.location.origin : "";
+          const origin =
+            typeof window !== "undefined" ? window.location.origin : "";
           setInviteLink(`${origin}/invite/accept?token=${data.inviteToken}`);
         }
         setSuccess(true);
@@ -84,11 +87,15 @@ export default function InviteStaffModal({ onClose, onInvited }: Props) {
 
       const data = await res.json().catch(() => ({}));
       if (res.status === 409) {
-        setError("Diese E-Mail-Adresse ist in Ihrer Organisation bereits vorhanden.");
+        setError(
+          "Diese E-Mail-Adresse ist in Ihrer Organisation bereits vorhanden.",
+        );
       } else if (res.status === 403) {
         setError("Sie haben keine Berechtigung, Mitarbeitende einzuladen.");
       } else {
-        setError(data.error ?? "Einladung fehlgeschlagen. Bitte erneut versuchen.");
+        setError(
+          data.error ?? "Einladung fehlgeschlagen. Bitte erneut versuchen.",
+        );
       }
     } catch {
       setError("Verbindungsfehler. Bitte erneut versuchen.");
@@ -118,7 +125,10 @@ export default function InviteStaffModal({ onClose, onInvited }: Props) {
       {/* Modal */}
       <div className="relative w-full sm:max-w-md bg-white rounded-t-2xl sm:rounded-2xl shadow-xl p-6 sm:p-8 space-y-5">
         <div className="flex items-center justify-between">
-          <h2 id={`${uid}-title`} className="text-lg font-semibold text-slate-800">
+          <h2
+            id={`${uid}-title`}
+            className="text-lg font-semibold text-slate-800"
+          >
             Mitarbeitende einladen
           </h2>
           <button
@@ -127,7 +137,12 @@ export default function InviteStaffModal({ onClose, onInvited }: Props) {
             className="w-8 h-8 flex items-center justify-center rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors"
             aria-label="Schließen"
           >
-            <svg className="w-5 h-5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+            <svg
+              className="w-5 h-5"
+              viewBox="0 0 20 20"
+              fill="currentColor"
+              aria-hidden="true"
+            >
               <path
                 fillRule="evenodd"
                 d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"
@@ -157,7 +172,8 @@ export default function InviteStaffModal({ onClose, onInvited }: Props) {
               <p className="font-medium text-slate-800">Einladung erstellt</p>
               <p className="text-sm text-slate-500 mt-1">
                 <strong>{email}</strong> wurde als{" "}
-                {ROLE_OPTIONS.find((r) => r.value === role)?.label ?? role} angelegt.
+                {ROLE_OPTIONS.find((r) => r.value === role)?.label ?? role}{" "}
+                angelegt.
               </p>
             </div>
 
@@ -167,7 +183,8 @@ export default function InviteStaffModal({ onClose, onInvited }: Props) {
                   Einladungslink
                 </p>
                 <p className="text-xs text-blue-600">
-                  E-Mail-Versand steht noch aus. Teilen Sie diesen Link direkt mit der Person:
+                  E-Mail-Versand steht noch aus. Teilen Sie diesen Link direkt
+                  mit der Person:
                 </p>
                 <div className="flex items-center gap-2">
                   <input
@@ -186,12 +203,14 @@ export default function InviteStaffModal({ onClose, onInvited }: Props) {
                     {linkCopied ? "Kopiert!" : "Kopieren"}
                   </button>
                 </div>
-                <p className="text-xs text-blue-500">Der Link ist 7 Tage gültig.</p>
+                <p className="text-xs text-blue-500">
+                  Der Link ist 7 Tage gültig.
+                </p>
               </div>
             ) : (
               <div className="bg-amber-50 border border-amber-200 rounded-lg p-3 text-sm text-amber-700 text-left">
-                <strong>Hinweis:</strong> Die Einladungsmail wird zugestellt, sobald der
-                E-Mail-Dienst konfiguriert ist.
+                <strong>Hinweis:</strong> Die Einladungsmail wird zugestellt,
+                sobald der E-Mail-Dienst konfiguriert ist.
               </div>
             )}
             <button

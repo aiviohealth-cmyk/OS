@@ -153,7 +153,9 @@ describe("RuleEngine — Hessen (HE) Compliance Rules", () => {
       // Delete billing claims first — cascades to billing_positions.
       // billing_positions.service_record_id has onDelete:restrict so we must
       // clear positions before service_records can be removed by tenant cascade.
-      await db.delete(billingClaims).where(eq(billingClaims.tenantId, TENANT_ID));
+      await db
+        .delete(billingClaims)
+        .where(eq(billingClaims.tenantId, TENANT_ID));
       await db.delete(tenants).where(eq(tenants.id, TENANT_ID));
     }
   });
@@ -201,12 +203,18 @@ describe("RuleEngine — Hessen (HE) Compliance Rules", () => {
           quantity: 1,
           unitCents: 1890,
           totalCents: 1890,
-        }))
+        })),
       );
 
-      const errors = await engine.executePlausibilityCheck(TENANT_ID, claim!.id, "HE");
+      const errors = await engine.executePlausibilityCheck(
+        TENANT_ID,
+        claim!.id,
+        "HE",
+      );
 
-      const dailyMaxErrors = errors.filter((e) => e.ruleId === "HE_LK_DAILY_MAX");
+      const dailyMaxErrors = errors.filter(
+        (e) => e.ruleId === "HE_LK_DAILY_MAX",
+      );
       expect(dailyMaxErrors.length).toBeGreaterThan(0);
       expect(dailyMaxErrors[0].message).toContain("5 LKs");
     });
@@ -251,12 +259,18 @@ describe("RuleEngine — Hessen (HE) Compliance Rules", () => {
           quantity: 1,
           unitCents: 1890,
           totalCents: 1890,
-        }))
+        })),
       );
 
-      const errors = await engine.executePlausibilityCheck(TENANT_ID, claim!.id, "HE");
+      const errors = await engine.executePlausibilityCheck(
+        TENANT_ID,
+        claim!.id,
+        "HE",
+      );
 
-      const dailyMaxErrors = errors.filter((e) => e.ruleId === "HE_LK_DAILY_MAX");
+      const dailyMaxErrors = errors.filter(
+        (e) => e.ruleId === "HE_LK_DAILY_MAX",
+      );
       expect(dailyMaxErrors.length).toBe(0);
     });
   });
@@ -301,9 +315,15 @@ describe("RuleEngine — Hessen (HE) Compliance Rules", () => {
         totalCents: 1230,
       });
 
-      const errors = await engine.executePlausibilityCheck(TENANT_ID, claim!.id, "HE");
+      const errors = await engine.executePlausibilityCheck(
+        TENANT_ID,
+        claim!.id,
+        "HE",
+      );
 
-      const qualErrors = errors.filter((e) => e.ruleId === "HE_LK_QUALIFICATION");
+      const qualErrors = errors.filter(
+        (e) => e.ruleId === "HE_LK_QUALIFICATION",
+      );
       expect(qualErrors.length).toBeGreaterThan(0);
     });
 
@@ -375,8 +395,14 @@ describe("RuleEngine — Hessen (HE) Compliance Rules", () => {
         },
       ]);
 
-      const errors = await engine.executePlausibilityCheck(TENANT_ID, claim!.id, "HE");
-      const incompatErrors = errors.filter((e) => e.ruleId === "HE_LK_INCOMPATIBLE");
+      const errors = await engine.executePlausibilityCheck(
+        TENANT_ID,
+        claim!.id,
+        "HE",
+      );
+      const incompatErrors = errors.filter(
+        (e) => e.ruleId === "HE_LK_INCOMPATIBLE",
+      );
       expect(incompatErrors.length).toBeGreaterThan(0);
       expect(incompatErrors[0].message).toContain("HE01");
       expect(incompatErrors[0].message).toContain("HE02");
@@ -418,8 +444,14 @@ describe("RuleEngine — Hessen (HE) Compliance Rules", () => {
         totalCents: 1890,
       });
 
-      const errors = await engine.executePlausibilityCheck(TENANT_ID, claim!.id, "HE");
-      const incompatErrors = errors.filter((e) => e.ruleId === "HE_LK_INCOMPATIBLE");
+      const errors = await engine.executePlausibilityCheck(
+        TENANT_ID,
+        claim!.id,
+        "HE",
+      );
+      const incompatErrors = errors.filter(
+        (e) => e.ruleId === "HE_LK_INCOMPATIBLE",
+      );
       expect(incompatErrors.length).toBe(0);
     });
   });
@@ -463,8 +495,14 @@ describe("RuleEngine — Hessen (HE) Compliance Rules", () => {
         totalCents: 1890,
       });
 
-      const errors = await engine.executePlausibilityCheck(TENANT_ID, claim!.id, "HE");
-      const ktErrors = errors.filter((e) => e.ruleId === "HE_KOSTENTRAEGER_RULES");
+      const errors = await engine.executePlausibilityCheck(
+        TENANT_ID,
+        claim!.id,
+        "HE",
+      );
+      const ktErrors = errors.filter(
+        (e) => e.ruleId === "HE_KOSTENTRAEGER_RULES",
+      );
       expect(ktErrors.length).toBeGreaterThan(0);
       expect(ktErrors[0].message).toContain("580");
     });
@@ -505,8 +543,14 @@ describe("RuleEngine — Hessen (HE) Compliance Rules", () => {
         totalCents: 1890,
       });
 
-      const errors = await engine.executePlausibilityCheck(TENANT_ID, claim!.id, "HE");
-      const ktErrors = errors.filter((e) => e.ruleId === "HE_KOSTENTRAEGER_RULES");
+      const errors = await engine.executePlausibilityCheck(
+        TENANT_ID,
+        claim!.id,
+        "HE",
+      );
+      const ktErrors = errors.filter(
+        (e) => e.ruleId === "HE_KOSTENTRAEGER_RULES",
+      );
       expect(ktErrors.length).toBe(0);
     });
   });
@@ -555,11 +599,17 @@ describe("RuleEngine — Hessen (HE) Compliance Rules", () => {
           quantity: 1,
           unitCents: 1680,
           totalCents: 1680,
-        }))
+        })),
       );
 
-      const errors = await engine.executePlausibilityCheck(TENANT_ID, claim!.id, "HE");
-      const budgetErrors = errors.filter((e) => e.ruleId === "HE_MONTHLY_BUDGET");
+      const errors = await engine.executePlausibilityCheck(
+        TENANT_ID,
+        claim!.id,
+        "HE",
+      );
+      const budgetErrors = errors.filter(
+        (e) => e.ruleId === "HE_MONTHLY_BUDGET",
+      );
       expect(budgetErrors.length).toBeGreaterThan(0);
       expect(budgetErrors[0].severity).toBe("warning");
     });
@@ -605,11 +655,17 @@ describe("RuleEngine — Hessen (HE) Compliance Rules", () => {
           quantity: 1,
           unitCents: 1680,
           totalCents: 1680,
-        }))
+        })),
       );
 
-      const errors = await engine.executePlausibilityCheck(TENANT_ID, claim!.id, "HE");
-      const budgetErrors = errors.filter((e) => e.ruleId === "HE_MONTHLY_BUDGET");
+      const errors = await engine.executePlausibilityCheck(
+        TENANT_ID,
+        claim!.id,
+        "HE",
+      );
+      const budgetErrors = errors.filter(
+        (e) => e.ruleId === "HE_MONTHLY_BUDGET",
+      );
       expect(budgetErrors.length).toBe(0);
     });
   });

@@ -24,7 +24,10 @@ export interface BudgetResult {
   status: "ok" | "warning" | "exceeded";
 }
 
-function frequenzToMonthlyFactor(typ: Position["frequenzTyp"], wert: number): number {
+function frequenzToMonthlyFactor(
+  typ: Position["frequenzTyp"],
+  wert: number,
+): number {
   switch (typ) {
     case "taeglich":
       return 30;
@@ -43,11 +46,17 @@ export class BudgetEngine {
     const sgb45bBudget = SGB_XI_45B_BUDGET_CENTS;
 
     const totalCents = positionen.reduce((sum, pos) => {
-      const monthly = frequenzToMonthlyFactor(pos.frequenzTyp, pos.frequenzWert);
+      const monthly = frequenzToMonthlyFactor(
+        pos.frequenzTyp,
+        pos.frequenzWert,
+      );
       return sum + pos.priceCents * monthly;
     }, 0);
 
-    const eigenanteilCents = Math.max(0, totalCents - sgb36Budget - sgb45bBudget);
+    const eigenanteilCents = Math.max(
+      0,
+      totalCents - sgb36Budget - sgb45bBudget,
+    );
     const usedPercent = sgb36Budget > 0 ? (totalCents / sgb36Budget) * 100 : 0;
 
     let status: BudgetResult["status"] = "ok";

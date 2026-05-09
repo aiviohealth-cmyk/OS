@@ -20,7 +20,9 @@ export interface PlaceDetails {
   placeId: string;
 }
 
-export async function searchPlaces(query: string): Promise<AutocompleteResult[]> {
+export async function searchPlaces(
+  query: string,
+): Promise<AutocompleteResult[]> {
   const key = getApiKey();
   const url = new URL(`${PLACES_API_BASE}/autocomplete/json`);
   url.searchParams.set("input", query);
@@ -61,7 +63,10 @@ export async function getPlaceDetails(placeId: string): Promise<PlaceDetails> {
   url.searchParams.set("place_id", placeId);
   url.searchParams.set("key", key);
   url.searchParams.set("language", "de");
-  url.searchParams.set("fields", "name,formatted_address,formatted_phone_number");
+  url.searchParams.set(
+    "fields",
+    "name,formatted_address,formatted_phone_number",
+  );
 
   const response = await fetch(url.toString());
   if (!response.ok) {

@@ -21,7 +21,8 @@ const SIS_FIELDS = [
   {
     id: "field3",
     label: "3. Krankheitsbezogene Anforderungen",
-    description: "Medikamentengabe, Wundversorgung, Inhalation, Blutzuckermessung",
+    description:
+      "Medikamentengabe, Wundversorgung, Inhalation, Blutzuckermessung",
   },
   {
     id: "field4",
@@ -81,8 +82,11 @@ export default function SISPage() {
 
   const [formData, setFormData] = useState<FormData>(
     Object.fromEntries(
-      SIS_FIELDS.map((f) => [f.id, { assessment: "", risk: "niedrig" as RiskLevel, measures: "" }])
-    )
+      SIS_FIELDS.map((f) => [
+        f.id,
+        { assessment: "", risk: "niedrig" as RiskLevel, measures: "" },
+      ]),
+    ),
   );
 
   useEffect(() => {
@@ -97,7 +101,11 @@ export default function SISPage() {
     };
   }, []);
 
-  const updateField = (fieldId: string, key: keyof FieldData, value: string) => {
+  const updateField = (
+    fieldId: string,
+    key: keyof FieldData,
+    value: string,
+  ) => {
     setFormData((prev) => ({
       ...prev,
       [fieldId]: { ...prev[fieldId]!, [key]: value } as FieldData,
@@ -105,7 +113,8 @@ export default function SISPage() {
   };
 
   const derivedMeasures: MeasuresDerived = SIS_FIELDS.filter(
-    (f) => formData[f.id]!.risk !== "niedrig" || formData[f.id]!.measures.trim()
+    (f) =>
+      formData[f.id]!.risk !== "niedrig" || formData[f.id]!.measures.trim(),
   ).map((f) => ({
     field: f.label,
     risk: formData[f.id]!.risk,
@@ -144,7 +153,7 @@ export default function SISPage() {
       acc[formData[f.id]!.risk]++;
       return acc;
     },
-    { niedrig: 0, mittel: 0, hoch: 0 } as Record<RiskLevel, number>
+    { niedrig: 0, mittel: 0, hoch: 0 } as Record<RiskLevel, number>,
   );
 
   return (
@@ -160,8 +169,12 @@ export default function SISPage() {
           &#8592;
         </button>
         <div className="flex-1">
-          <h1 className="text-lg font-semibold text-gray-900">SIS-Assessment</h1>
-          <p className="text-xs text-gray-500">Strukturierte Informationssammlung</p>
+          <h1 className="text-lg font-semibold text-gray-900">
+            SIS-Assessment
+          </h1>
+          <p className="text-xs text-gray-500">
+            Strukturierte Informationssammlung
+          </p>
         </div>
         <button
           type="button"
@@ -203,7 +216,10 @@ export default function SISPage() {
 
         {/* Main Problem */}
         <div className="bg-white rounded-xl border border-gray-200 p-4">
-          <label htmlFor="main-problem" className="block text-sm font-medium text-gray-700 mb-2">
+          <label
+            htmlFor="main-problem"
+            className="block text-sm font-medium text-gray-700 mb-2"
+          >
             Hauptproblem / Pflegeschwerpunkt
           </label>
           <textarea
@@ -226,8 +242,12 @@ export default function SISPage() {
             >
               <div className="flex items-start justify-between mb-2">
                 <div>
-                  <h3 className="font-semibold text-gray-900 text-sm">{field.label}</h3>
-                  <p className="text-xs text-gray-500 mt-0.5">{field.description}</p>
+                  <h3 className="font-semibold text-gray-900 text-sm">
+                    {field.label}
+                  </h3>
+                  <p className="text-xs text-gray-500 mt-0.5">
+                    {field.description}
+                  </p>
                 </div>
                 <span
                   className={`px-2 py-1 rounded-full text-xs font-medium ml-2 flex-shrink-0 ${RISK_BADGE[data.risk]}`}
@@ -238,7 +258,9 @@ export default function SISPage() {
 
               <textarea
                 value={data.assessment}
-                onChange={(e) => updateField(field.id, "assessment", e.target.value)}
+                onChange={(e) =>
+                  updateField(field.id, "assessment", e.target.value)
+                }
                 rows={2}
                 placeholder="Befund / Beobachtung..."
                 className="w-full p-3 border border-gray-300 rounded-lg text-sm resize-none focus:ring-2 focus:ring-blue-500 focus:border-transparent mb-3"
@@ -265,7 +287,9 @@ export default function SISPage() {
               {data.risk !== "niedrig" && (
                 <textarea
                   value={data.measures}
-                  onChange={(e) => updateField(field.id, "measures", e.target.value)}
+                  onChange={(e) =>
+                    updateField(field.id, "measures", e.target.value)
+                  }
                   rows={2}
                   placeholder="Abgeleitete Maßnahmen..."
                   className="w-full p-3 border border-gray-300 rounded-lg text-sm resize-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
@@ -301,9 +325,13 @@ export default function SISPage() {
                       >
                         {m.risk}
                       </span>
-                      <span className="text-xs font-medium text-gray-700">{m.field}</span>
+                      <span className="text-xs font-medium text-gray-700">
+                        {m.field}
+                      </span>
                     </div>
-                    {m.measures && <p className="text-sm text-gray-600">{m.measures}</p>}
+                    {m.measures && (
+                      <p className="text-sm text-gray-600">{m.measures}</p>
+                    )}
                   </div>
                 ))}
               </div>

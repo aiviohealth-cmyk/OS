@@ -11,7 +11,13 @@ export interface UploadResponse {
 
 export interface ImportSession {
   importId: string;
-  status: "mapping" | "reviewing" | "importing" | "done" | "cancelled" | "error";
+  status:
+    | "mapping"
+    | "reviewing"
+    | "importing"
+    | "done"
+    | "cancelled"
+    | "error";
   entityType: EntityType;
   totalRows: number;
   validRows: number;
@@ -35,14 +41,19 @@ export interface ImportRowsResponse {
 }
 
 function getAuthToken(): string | null {
-  return typeof window !== "undefined" ? localStorage.getItem("auth-token") : null;
+  return typeof window !== "undefined"
+    ? localStorage.getItem("auth-token")
+    : null;
 }
 
 function apiBase(): string {
   return process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001";
 }
 
-async function uploadFile(entityType: EntityType, file: File): Promise<UploadResponse> {
+async function uploadFile(
+  entityType: EntityType,
+  file: File,
+): Promise<UploadResponse> {
   const form = new FormData();
   form.append("file", file);
   const token = getAuthToken();
@@ -55,14 +66,20 @@ async function uploadFile(entityType: EntityType, file: File): Promise<UploadRes
   return res.json() as Promise<UploadResponse>;
 }
 
-async function fetchSession(entityType: EntityType, importId: string): Promise<ImportSession> {
+async function fetchSession(
+  entityType: EntityType,
+  importId: string,
+): Promise<ImportSession> {
   const token = getAuthToken();
-  const res = await fetch(`${apiBase()}/api/v1/import/${entityType}/${importId}`, {
-    headers: {
-      "Content-Type": "application/json",
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+  const res = await fetch(
+    `${apiBase()}/api/v1/import/${entityType}/${importId}`,
+    {
+      headers: {
+        "Content-Type": "application/json",
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
     },
-  });
+  );
   if (!res.ok) throw new Error(`Session fetch failed: ${res.status}`);
   return res.json() as Promise<ImportSession>;
 }
@@ -70,17 +87,20 @@ async function fetchSession(entityType: EntityType, importId: string): Promise<I
 async function patchMapping(
   entityType: EntityType,
   importId: string,
-  mapping: Record<string, string>
+  mapping: Record<string, string>,
 ): Promise<void> {
   const token = getAuthToken();
-  const res = await fetch(`${apiBase()}/api/v1/import/${entityType}/${importId}/mapping`, {
-    method: "PATCH",
-    headers: {
-      "Content-Type": "application/json",
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+  const res = await fetch(
+    `${apiBase()}/api/v1/import/${entityType}/${importId}/mapping`,
+    {
+      method: "PATCH",
+      headers: {
+        "Content-Type": "application/json",
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
+      body: JSON.stringify({ mapping }),
     },
-    body: JSON.stringify({ mapping }),
-  });
+  );
   if (!res.ok) throw new Error(`Mapping update failed: ${res.status}`);
 }
 
@@ -88,7 +108,7 @@ async function getRows(
   entityType: EntityType,
   importId: string,
   page: number,
-  limit: number
+  limit: number,
 ): Promise<ImportRowsResponse> {
   const token = getAuthToken();
   const res = await fetch(
@@ -98,33 +118,45 @@ async function getRows(
         "Content-Type": "application/json",
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
       },
-    }
+    },
   );
   if (!res.ok) throw new Error(`Rows fetch failed: ${res.status}`);
   return res.json() as Promise<ImportRowsResponse>;
 }
 
-async function postConfirm(entityType: EntityType, importId: string): Promise<void> {
+async function postConfirm(
+  entityType: EntityType,
+  importId: string,
+): Promise<void> {
   const token = getAuthToken();
-  const res = await fetch(`${apiBase()}/api/v1/import/${entityType}/${importId}/confirm`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+  const res = await fetch(
+    `${apiBase()}/api/v1/import/${entityType}/${importId}/confirm`,
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
     },
-  });
+  );
   if (!res.ok) throw new Error(`Confirm failed: ${res.status}`);
 }
 
-async function postCancel(entityType: EntityType, importId: string): Promise<void> {
+async function postCancel(
+  entityType: EntityType,
+  importId: string,
+): Promise<void> {
   const token = getAuthToken();
-  const res = await fetch(`${apiBase()}/api/v1/import/${entityType}/${importId}/cancel`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+  const res = await fetch(
+    `${apiBase()}/api/v1/import/${entityType}/${importId}/cancel`,
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
     },
-  });
+  );
   if (!res.ok) throw new Error(`Cancel failed: ${res.status}`);
 }
 
@@ -144,16 +176,21 @@ export function useImportSession(entityType: EntityType) {
   });
 
   const mappingMutation = useMutation({
-    mutationFn: (mapping: Record<string, string>) => patchMapping(entityType, importId!, mapping),
+    mutationFn: (mapping: Record<string, string>) =>
+      patchMapping(entityType, importId!, mapping),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["import-session", entityType, importId] });
+      queryClient.invalidateQueries({
+        queryKey: ["import-session", entityType, importId],
+      });
     },
   });
 
   const confirmMutation = useMutation({
     mutationFn: () => postConfirm(entityType, importId!),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["import-session", entityType, importId] });
+      queryClient.invalidateQueries({
+        queryKey: ["import-session", entityType, importId],
+      });
     },
   });
 
@@ -185,7 +222,7 @@ export function useImportRows(
   entityType: EntityType,
   importId: string | null,
   page: number,
-  limit = 20
+  limit = 20,
 ) {
   return useQuery({
     queryKey: ["import-rows", entityType, importId, page, limit],

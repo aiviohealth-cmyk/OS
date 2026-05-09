@@ -19,8 +19,11 @@ export const tourVehicleAssignments = pgTable("tour_vehicle_assignments", {
   assignedByStaffId: text("assigned_by_staff_id").references(() => staff.id, {
     onDelete: "set null",
   }),
-  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  createdAt: timestamp("created_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
 });
 
 export type TourVehicleAssignment = typeof tourVehicleAssignments.$inferSelect;
-export type NewTourVehicleAssignment = typeof tourVehicleAssignments.$inferInsert;
+export type NewTourVehicleAssignment =
+  typeof tourVehicleAssignments.$inferInsert;

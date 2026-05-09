@@ -1,5 +1,15 @@
-import { type TenantId, createTenantDb, sisAssessments, eq, and, desc } from "@aivio/db";
-import type { CreateSisAssessment, UpdateSisAssessment } from "../schemas/index.js";
+import {
+  type TenantId,
+  createTenantDb,
+  sisAssessments,
+  eq,
+  and,
+  desc,
+} from "@aivio/db";
+import type {
+  CreateSisAssessment,
+  UpdateSisAssessment,
+} from "../schemas/index.js";
 
 export class SisAssessmentsService {
   private tenantId: TenantId;
@@ -14,7 +24,7 @@ export class SisAssessmentsService {
     return db.query.sisAssessments.findMany({
       where: and(
         eq(sisAssessments.patientId, patientId),
-        eq(sisAssessments.tenantId, this.tenantId)
+        eq(sisAssessments.tenantId, this.tenantId),
       ),
       orderBy: desc(sisAssessments.assessmentDate),
     });
@@ -24,7 +34,10 @@ export class SisAssessmentsService {
     const db = await createTenantDb(this.tenantId);
 
     return db.query.sisAssessments.findFirst({
-      where: and(eq(sisAssessments.id, id), eq(sisAssessments.tenantId, this.tenantId)),
+      where: and(
+        eq(sisAssessments.id, id),
+        eq(sisAssessments.tenantId, this.tenantId),
+      ),
     });
   }
 
@@ -87,7 +100,12 @@ export class SisAssessmentsService {
         }),
         updatedAt: new Date(),
       } as any)
-      .where(and(eq(sisAssessments.id, id), eq(sisAssessments.tenantId, this.tenantId)))
+      .where(
+        and(
+          eq(sisAssessments.id, id),
+          eq(sisAssessments.tenantId, this.tenantId),
+        ),
+      )
       .returning();
 
     return result;

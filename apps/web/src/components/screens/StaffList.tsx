@@ -30,7 +30,7 @@ interface QualificationsEditDialogProps {
     id: string,
     qualifications: string[],
     licensedNurse: boolean,
-    careAssistant: boolean
+    careAssistant: boolean,
   ) => Promise<void>;
   onClose: () => void;
 }
@@ -40,7 +40,9 @@ const QualificationsEditDialog: React.FC<QualificationsEditDialogProps> = ({
   onSave,
   onClose,
 }) => {
-  const [qualifications, setQualifications] = useState<string[]>(staff.qualifications);
+  const [qualifications, setQualifications] = useState<string[]>(
+    staff.qualifications,
+  );
   const [licensedNurse, setLicensedNurse] = useState(staff.licensedNurse);
   const [careAssistant, setCareAssistant] = useState(staff.careAssistant);
   const [newQual, setNewQual] = useState("");
@@ -75,7 +77,9 @@ const QualificationsEditDialog: React.FC<QualificationsEditDialogProps> = ({
     }
   };
 
-  const unusedSuggestions = PREDEFINED_QUALIFICATIONS.filter((q) => !qualifications.includes(q));
+  const unusedSuggestions = PREDEFINED_QUALIFICATIONS.filter(
+    (q) => !qualifications.includes(q),
+  );
 
   return (
     <Modal
@@ -84,7 +88,12 @@ const QualificationsEditDialog: React.FC<QualificationsEditDialogProps> = ({
       title={`Qualifikationen: ${staff.name}`}
       footer={
         <div className="flex gap-2 justify-end">
-          <Button variant="secondary" size="sm" onClick={onClose} disabled={isSaving}>
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={onClose}
+            disabled={isSaving}
+          >
             Abbrechen
           </Button>
           <Button size="sm" isLoading={isSaving} onClick={handleSave}>
@@ -95,7 +104,9 @@ const QualificationsEditDialog: React.FC<QualificationsEditDialogProps> = ({
     >
       {/* Role toggles */}
       <div className="mb-4">
-        <p className="text-caption text-slate-600 dark:text-slate-400 mb-2 font-medium">Rolle</p>
+        <p className="text-caption text-slate-600 dark:text-slate-400 mb-2 font-medium">
+          Rolle
+        </p>
         <div className="flex gap-2 flex-wrap">
           <button
             type="button"
@@ -208,7 +219,8 @@ const StaffListImpl: React.FC<StaffListProps> = ({ onStaffSelect }) => {
   const [inviteOpen, setInviteOpen] = useState(false);
   const [invitedEmails, setInvitedEmails] = useState<string[]>([]);
   const [editingStaff, setEditingStaff] = useState<StaffMember | null>(null);
-  const { staff, filteredStaff, isLoading, updateQualifications } = useStaff(searchQuery);
+  const { staff, filteredStaff, isLoading, updateQualifications } =
+    useStaff(searchQuery);
 
   function handleInvited(email: string) {
     setInvitedEmails((prev) => [...prev, email]);
@@ -217,7 +229,10 @@ const StaffListImpl: React.FC<StaffListProps> = ({ onStaffSelect }) => {
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-slate-900 pb-20">
       {inviteOpen && (
-        <InviteStaffModal onClose={() => setInviteOpen(false)} onInvited={handleInvited} />
+        <InviteStaffModal
+          onClose={() => setInviteOpen(false)}
+          onInvited={handleInvited}
+        />
       )}
 
       {/* Header */}
@@ -229,7 +244,12 @@ const StaffListImpl: React.FC<StaffListProps> = ({ onStaffSelect }) => {
             onClick={() => setInviteOpen(true)}
             className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[44px] bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 active:bg-blue-800 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2"
           >
-            <svg className="w-4 h-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+            <svg
+              className="w-4 h-4"
+              viewBox="0 0 20 20"
+              fill="currentColor"
+              aria-hidden="true"
+            >
               <path d="M8 9a3 3 0 100-6 3 3 0 000 6zM8 11a6 6 0 016 6H2a6 6 0 016-6zM16 7a1 1 0 10-2 0v1h-1a1 1 0 100 2h1v1a1 1 0 102 0v-1h1a1 1 0 100-2h-1V7z" />
             </svg>
             Einladen
@@ -270,7 +290,9 @@ const StaffListImpl: React.FC<StaffListProps> = ({ onStaffSelect }) => {
         {/* Staff List */}
         {isLoading ? (
           <div className="text-center py-12">
-            <p className="text-body text-slate-600 dark:text-slate-400">Wird geladen...</p>
+            <p className="text-body text-slate-600 dark:text-slate-400">
+              Wird geladen...
+            </p>
           </div>
         ) : filteredStaff.length > 0 ? (
           <div className="space-y-3">
@@ -297,7 +319,9 @@ const StaffListImpl: React.FC<StaffListProps> = ({ onStaffSelect }) => {
                       </button>
                     </div>
                   </div>
-                  <p className="text-body text-slate-600 dark:text-slate-400">{member.title}</p>
+                  <p className="text-body text-slate-600 dark:text-slate-400">
+                    {member.title}
+                  </p>
                 </CardHeader>
                 <CardContent>
                   <div className="flex flex-wrap gap-2">
@@ -334,10 +358,16 @@ const StaffListImpl: React.FC<StaffListProps> = ({ onStaffSelect }) => {
         ) : (
           <div className="text-center py-12">
             <p className="text-body text-slate-600 dark:text-slate-400 mb-3">
-              {searchQuery ? "Keine Mitarbeitenden gefunden" : "Keine Mitarbeitenden vorhanden"}
+              {searchQuery
+                ? "Keine Mitarbeitenden gefunden"
+                : "Keine Mitarbeitenden vorhanden"}
             </p>
             {searchQuery && (
-              <Button size="sm" variant="secondary" onClick={() => setSearchQuery("")}>
+              <Button
+                size="sm"
+                variant="secondary"
+                onClick={() => setSearchQuery("")}
+              >
                 Suche zurücksetzen
               </Button>
             )}

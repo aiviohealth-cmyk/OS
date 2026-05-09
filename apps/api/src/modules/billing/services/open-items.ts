@@ -1,6 +1,14 @@
 // @ts-nocheck
 import { db } from "@aivio/db";
-import { invoices, payments, paymentMatches, eq, and, inArray, sql } from "@aivio/db";
+import {
+  invoices,
+  payments,
+  paymentMatches,
+  eq,
+  and,
+  inArray,
+  sql,
+} from "@aivio/db";
 
 export interface AgingBucket {
   label: "1-30" | "31-60" | "61-90" | ">90";
@@ -39,8 +47,8 @@ export class OpenItemsService {
       .where(
         and(
           eq(invoices.tenantId, tenantId),
-          inArray(invoices.status, ["open", "partial", "overdue"])
-        )
+          inArray(invoices.status, ["open", "partial", "overdue"]),
+        ),
       );
 
     const items: OpenItemDetail[] = openInvoices.map((inv) => {
@@ -49,7 +57,9 @@ export class OpenItemsService {
       dueDate.setDate(dueDate.getDate() + inv.dueDateDays);
       const daysOverdue = Math.max(
         0,
-        Math.floor((today.getTime() - dueDate.getTime()) / (1000 * 60 * 60 * 24))
+        Math.floor(
+          (today.getTime() - dueDate.getTime()) / (1000 * 60 * 60 * 24),
+        ),
       );
 
       return {
@@ -92,8 +102,8 @@ export class OpenItemsService {
         and(
           eq(payments.tenantId, tenantId),
           sql`payment_date >= ${firstOfMonth.toISOString().substring(0, 10)}`,
-          inArray(payments.matchStatus, ["matched", "partial"])
-        )
+          inArray(payments.matchStatus, ["matched", "partial"]),
+        ),
       );
     const totalReceivedThisMonthCents = Number(receivedResult[0]?.total ?? 0);
 

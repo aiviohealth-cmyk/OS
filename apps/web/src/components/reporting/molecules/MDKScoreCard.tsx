@@ -8,9 +8,17 @@ interface Props {
 
 export function MDKScoreCard({ data }: Props) {
   const scoreColor =
-    data.score >= 90 ? "text-green-600" : data.score >= 70 ? "text-amber-600" : "text-red-500";
+    data.score >= 90
+      ? "text-green-600"
+      : data.score >= 70
+        ? "text-amber-600"
+        : "text-red-500";
   const barColor =
-    data.score >= 90 ? "bg-green-500" : data.score >= 70 ? "bg-amber-500" : "bg-red-500";
+    data.score >= 90
+      ? "bg-green-500"
+      : data.score >= 70
+        ? "bg-amber-500"
+        : "bg-red-500";
 
   return (
     <div className="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 p-5">
@@ -33,7 +41,9 @@ export function MDKScoreCard({ data }: Props) {
           <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">
             Bereitschaftsscore
           </span>
-          <span className={`text-lg font-bold ${scoreColor}`}>{data.score} %</span>
+          <span className={`text-lg font-bold ${scoreColor}`}>
+            {data.score} %
+          </span>
         </div>
         <div className="w-full h-2.5 bg-slate-100 dark:bg-slate-700 rounded-full overflow-hidden">
           {/* biome-ignore lint/a11y/useFocusableInteractive: progressbar is a non-interactive ARIA role */}

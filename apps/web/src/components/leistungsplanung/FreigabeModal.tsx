@@ -4,7 +4,10 @@ import type React from "react";
 import { useState } from "react";
 import { Modal } from "@/components/molecules/Modal";
 import { Button } from "@/components/atoms/Button";
-import { useFreigabeLeistungsplan, useRevokeFreigabe } from "@/hooks/useLeistungsplanung";
+import {
+  useFreigabeLeistungsplan,
+  useRevokeFreigabe,
+} from "@/hooks/useLeistungsplanung";
 import type { Leistungsplan } from "@/lib/api/leistungsplanung";
 import { ROLES } from "@/lib/auth";
 import { useAuth } from "@/hooks/useAuth";
@@ -70,7 +73,12 @@ export const FreigabeModal: React.FC<FreigabeModalProps> = ({
       footer={
         step === "confirm" ? (
           <div className="flex gap-2">
-            <Button variant="secondary" size="md" onClick={handleClose} className="flex-1">
+            <Button
+              variant="secondary"
+              size="md"
+              onClick={handleClose}
+              className="flex-1"
+            >
               Abbrechen
             </Button>
             <Button
@@ -120,8 +128,8 @@ export const FreigabeModal: React.FC<FreigabeModalProps> = ({
                   Achtung: Aktive Touren vorhanden
                 </p>
                 <p className="text-caption text-error-700 dark:text-error-400 mt-1">
-                  Für diese Planung existieren bereits Touren. Das Zurückziehen der Freigabe kann
-                  die Tourenplanung beeinflussen.
+                  Für diese Planung existieren bereits Touren. Das Zurückziehen
+                  der Freigabe kann die Tourenplanung beeinflussen.
                 </p>
               </div>
             )}
@@ -131,7 +139,8 @@ export const FreigabeModal: React.FC<FreigabeModalProps> = ({
             {step === "confirm" && (
               <>
                 <p className="text-body text-slate-700 dark:text-slate-300">
-                  Diese Planung wird verbindlich und in die Tourenplanung übernommen.
+                  Diese Planung wird verbindlich und in die Tourenplanung
+                  übernommen.
                 </p>
                 <div>
                   <label
@@ -163,9 +172,10 @@ export const FreigabeModal: React.FC<FreigabeModalProps> = ({
                   Freigabe bestätigen
                 </p>
                 <p className="text-caption text-primary-700 dark:text-primary-300 mt-1">
-                  Die Leistungsplanung von <strong>{plan.titel}</strong> wird verbindlich
-                  freigegeben und automatisch in die Tourenplanung übernommen. Diese Aktion kann
-                  nicht ohne Weiteres rückgängig gemacht werden.
+                  Die Leistungsplanung von <strong>{plan.titel}</strong> wird
+                  verbindlich freigegeben und automatisch in die Tourenplanung
+                  übernommen. Diese Aktion kann nicht ohne Weiteres rückgängig
+                  gemacht werden.
                 </p>
               </div>
             )}

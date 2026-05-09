@@ -20,12 +20,14 @@ const createEstimateSchema = z.object({
       z.object({
         leistungskomplexId: z.string().uuid().optional(),
         description: z.string().min(1),
-        unit: z.enum(["stunde", "einsatz", "monat", "einheit"]).default("einsatz"),
+        unit: z
+          .enum(["stunde", "einsatz", "monat", "einheit"])
+          .default("einsatz"),
         priceCents: z.number().int().nonnegative(),
         frequency: z.enum(["daily", "weekly", "as_needed"]).default("weekly"),
         unitsPerPeriod: z.number().int().positive().default(1),
         position: z.number().int().nonnegative().default(0),
-      })
+      }),
     )
     .min(1),
 });
@@ -38,24 +40,26 @@ const updateEstimateSchema = z.object({
 
 export async function estimatesRoutes(fastify: FastifyInstance) {
   // GET /v1/kv/estimates
-  fastify.get("/v1/kv/estimates", { onRequest: [fastify.authenticate] }, async (request, reply) => {
-    const tenantId = request.user?.tenantId;
-    if (!tenantId) return reply.status(401).send({ error: "Unauthorized" });
+  fastify.get(
+    "/v1/kv/estimates",
+    { onRequest: [fastify.authenticate] },
+    async (request, reply) => {
+      const tenantId = request.user?.tenantId;
+      if (!tenantId) return reply.status(401).send({ error: "Unauthorized" });
 
-    const { patientId, status, leistungsart, limit, offset } = request.query as Record<
-      string,
-      string
-    >;
-    const svc = new EstimatesService(tenantId);
-    const results = await svc.list({
-      patientId,
-      status,
-      leistungsart,
-      limit: Number(limit) || 50,
-      offset: Number(offset) || 0,
-    });
-    return reply.send(results);
-  });
+      const { patientId, status, leistungsart, limit, offset } =
+        request.query as Record<string, string>;
+      const svc = new EstimatesService(tenantId);
+      const results = await svc.list({
+        patientId,
+        status,
+        leistungsart,
+        limit: Number(limit) || 50,
+        offset: Number(offset) || 0,
+      });
+      return reply.send(results);
+    },
+  );
 
   // POST /v1/kv/estimates
   fastify.post(
@@ -73,7 +77,7 @@ export async function estimatesRoutes(fastify: FastifyInstance) {
       } catch (error) {
         return reply.status(400).send({ error: String(error) });
       }
-    }
+    },
   );
 
   // GET /v1/kv/estimates/:id
@@ -89,7 +93,7 @@ export async function estimatesRoutes(fastify: FastifyInstance) {
       const estimate = await svc.getWithItems(id);
       if (!estimate) return reply.status(404).send({ error: "Not found" });
       return reply.send(estimate);
-    }
+    },
   );
 
   // PATCH /v1/kv/estimates/:id
@@ -110,7 +114,7 @@ export async function estimatesRoutes(fastify: FastifyInstance) {
       } catch (error) {
         return reply.status(400).send({ error: String(error) });
       }
-    }
+    },
   );
 
   // DELETE /v1/kv/estimates/:id
@@ -125,7 +129,7 @@ export async function estimatesRoutes(fastify: FastifyInstance) {
       const svc = new EstimatesService(tenantId);
       await svc.softDelete(id);
       return reply.status(204).send();
-    }
+    },
   );
 
   // POST /v1/kv/estimates/:id/send
@@ -141,7 +145,7 @@ export async function estimatesRoutes(fastify: FastifyInstance) {
       const updated = await svc.transition(id, "sent");
       if (!updated) return reply.status(404).send({ error: "Not found" });
       return reply.send(updated);
-    }
+    },
   );
 
   // POST /v1/kv/estimates/:id/accept
@@ -157,7 +161,7 @@ export async function estimatesRoutes(fastify: FastifyInstance) {
       const updated = await svc.transition(id, "accepted");
       if (!updated) return reply.status(404).send({ error: "Not found" });
       return reply.send(updated);
-    }
+    },
   );
 
   // POST /v1/kv/estimates/:id/reject
@@ -173,7 +177,7 @@ export async function estimatesRoutes(fastify: FastifyInstance) {
       const updated = await svc.transition(id, "rejected");
       if (!updated) return reply.status(404).send({ error: "Not found" });
       return reply.send(updated);
-    }
+    },
   );
 
   // GET /v1/kv/estimates/:id/pdf
@@ -195,10 +199,10 @@ export async function estimatesRoutes(fastify: FastifyInstance) {
       reply.header("Content-Type", "application/pdf");
       reply.header(
         "Content-Disposition",
-        `attachment; filename="KV-${estimate.estimateNumber}.pdf"`
+        `attachment; filename="KV-${estimate.estimateNumber}.pdf"`,
       );
       return reply.send(buffer);
-    }
+    },
   );
 
   // POST /v1/kv/estimates/:id/email — KVA als PDF an Kostenträger senden
@@ -216,7 +220,8 @@ export async function estimatesRoutes(fastify: FastifyInstance) {
 
       if (estimate.status !== "draft" && estimate.status !== "sent") {
         return reply.status(409).send({
-          error: "KVA kann nur im Status 'draft' oder 'sent' per E-Mail versandt werden",
+          error:
+            "KVA kann nur im Status 'draft' oder 'sent' per E-Mail versandt werden",
         });
       }
 
@@ -236,12 +241,25 @@ export async function estimatesRoutes(fastify: FastifyInstance) {
       const { eq, and } = await import("@aivio/db");
 
       const [row] = await db
-        .select({ ktContact: kostentraeger.contact, ktName: kostentraeger.name })
+        .select({
+          ktContact: kostentraeger.contact,
+          ktName: kostentraeger.name,
+        })
         .from(patients)
-        .innerJoin(kostentraeger, eq(patients.kostentraegerId, kostentraeger.id))
-        .where(and(eq(patients.id, estimate.patientId), eq(patients.tenantId, tenantId)));
+        .innerJoin(
+          kostentraeger,
+          eq(patients.kostentraegerId, kostentraeger.id),
+        )
+        .where(
+          and(
+            eq(patients.id, estimate.patientId),
+            eq(patients.tenantId, tenantId),
+          ),
+        );
 
-      const recipientEmail = (row?.ktContact as any)?.email as string | undefined;
+      const recipientEmail = (row?.ktContact as any)?.email as
+        | string
+        | undefined;
       if (!recipientEmail) {
         return reply.status(422).send({
           error: "Kein E-Mail-Adresse für den Kostenträger hinterlegt",
@@ -272,7 +290,9 @@ export async function estimatesRoutes(fastify: FastifyInstance) {
 
       if (!emailRes.ok) {
         const errText = await emailRes.text();
-        return reply.status(502).send({ error: `E-Mail-Versand fehlgeschlagen: ${errText}` });
+        return reply
+          .status(502)
+          .send({ error: `E-Mail-Versand fehlgeschlagen: ${errText}` });
       }
 
       await estimateSvc.transition(id, "sent");
@@ -282,6 +302,6 @@ export async function estimatesRoutes(fastify: FastifyInstance) {
         recipient: recipientEmail,
         estimateNumber: estimate.estimateNumber,
       });
-    }
+    },
   );
 }

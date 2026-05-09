@@ -12,7 +12,11 @@ describe("StaffQualificationsService", () => {
   beforeAll(async () => {
     const [tenant] = await db
       .insert(tenants)
-      .values({ name: "Test Pflege Qual", slug: "test-qual-ci", bundesland: "NRW" })
+      .values({
+        name: "Test Pflege Qual",
+        slug: "test-qual-ci",
+        bundesland: "NRW",
+      })
       .returning();
     TENANT_ID = asTenantId(tenant!.id);
 
@@ -59,7 +63,9 @@ describe("StaffQualificationsService", () => {
     it("should list qualifications for staff member", async () => {
       const quals = await service.list(STAFF_ID);
       expect(quals.length).toBeGreaterThanOrEqual(1);
-      expect(quals.some((q) => q.qualificationName === "Pflegefachkraft")).toBe(true);
+      expect(quals.some((q) => q.qualificationName === "Pflegefachkraft")).toBe(
+        true,
+      );
     });
   });
 
@@ -94,7 +100,9 @@ describe("StaffQualificationsService", () => {
       });
 
       const expiring = await service.listExpiring(30);
-      expect(expiring.some((q) => q.qualificationName === "Ersthelfer")).toBe(true);
+      expect(expiring.some((q) => q.qualificationName === "Ersthelfer")).toBe(
+        true,
+      );
     });
 
     it("should not include qualifications expiring beyond the window", async () => {
@@ -106,7 +114,9 @@ describe("StaffQualificationsService", () => {
       });
 
       const expiring = await service.listExpiring(30);
-      expect(expiring.some((q) => q.qualificationName === "FernQual")).toBe(false);
+      expect(expiring.some((q) => q.qualificationName === "FernQual")).toBe(
+        false,
+      );
     });
   });
 

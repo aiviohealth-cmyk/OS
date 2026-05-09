@@ -118,15 +118,21 @@ describe("RuleEngine (NRW Plausibility Rules)", () => {
         .then((rows) => rows.map((r) => r.id));
 
       if (claimIds.length > 0) {
-        await db.delete(billingPositions).where(inArray(billingPositions.claimId, claimIds));
+        await db
+          .delete(billingPositions)
+          .where(inArray(billingPositions.claimId, claimIds));
       }
 
-      await db.delete(serviceRecords).where(eq(serviceRecords.tenantId, TENANT_ID));
+      await db
+        .delete(serviceRecords)
+        .where(eq(serviceRecords.tenantId, TENANT_ID));
       await db.delete(tenants).where(eq(tenants.id, TENANT_ID));
     }
     // Shared-catalog LK is not cascade-deleted with the tenant; delete it last
     if (LK01_ID) {
-      await db.delete(leistungskomplexe).where(eq(leistungskomplexe.id, LK01_ID));
+      await db
+        .delete(leistungskomplexe)
+        .where(eq(leistungskomplexe.id, LK01_ID));
     }
   });
 

@@ -54,7 +54,7 @@ describe("VisitCard", () => {
         status="active"
         actualStart={new Date().toISOString()}
         onCheckOut={mockCheckOut}
-      />
+      />,
     );
 
     expect(screen.getByText("Check-out")).toBeInTheDocument();

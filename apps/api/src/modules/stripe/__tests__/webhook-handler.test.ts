@@ -62,12 +62,18 @@ describe("handleStripeEvent", () => {
   });
 
   it("skips unhandled event types without error", async () => {
-    const event = { ...baseEvent, type: "charge.succeeded" as any, data: { object: {} } };
+    const event = {
+      ...baseEvent,
+      type: "charge.succeeded" as any,
+      data: { object: {} },
+    };
     await expect(handleStripeEvent(event as any)).resolves.toBeUndefined();
   });
 
   it("skips already-processed events", async () => {
-    (db as any).limit = vi.fn().mockResolvedValue([{ id: "evt_test_123", processed: true }]);
+    (db as any).limit = vi
+      .fn()
+      .mockResolvedValue([{ id: "evt_test_123", processed: true }]);
     const event = {
       ...baseEvent,
       type: "invoice.payment_failed" as any,
@@ -93,7 +99,7 @@ describe("handleStripeEvent", () => {
     expect(subscriptionService.activateSubscription).toHaveBeenCalledWith(
       "tenant_1",
       "sub_1",
-      expect.any(Date)
+      expect.any(Date),
     );
   });
 
@@ -109,17 +115,25 @@ describe("handleStripeEvent", () => {
       data: { object: sub },
     };
     await handleStripeEvent(event as any);
-    expect(subscriptionService.applyGracePeriod).toHaveBeenCalledWith("tenant_1");
+    expect(subscriptionService.applyGracePeriod).toHaveBeenCalledWith(
+      "tenant_1",
+    );
   });
 
   it("calls cancelSubscription for subscription.deleted", async () => {
-    const sub = { id: "sub_1", status: "canceled", metadata: { tenantId: "tenant_1" } };
+    const sub = {
+      id: "sub_1",
+      status: "canceled",
+      metadata: { tenantId: "tenant_1" },
+    };
     const event = {
       ...baseEvent,
       type: "customer.subscription.deleted" as any,
       data: { object: sub },
     };
     await handleStripeEvent(event as any);
-    expect(subscriptionService.cancelSubscription).toHaveBeenCalledWith("tenant_1");
+    expect(subscriptionService.cancelSubscription).toHaveBeenCalledWith(
+      "tenant_1",
+    );
   });
 });

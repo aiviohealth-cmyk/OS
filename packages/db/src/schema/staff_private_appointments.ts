@@ -13,9 +13,15 @@ export const staffPrivateAppointments = pgTable("staff_private_appointments", {
   appointmentDate: date("appointment_date").notNull(),
   startTime: time("start_time"),
   endTime: time("end_time"),
-  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
-  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  createdAt: timestamp("created_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
 });
 
-export type StaffPrivateAppointment = typeof staffPrivateAppointments.$inferSelect;
-export type NewStaffPrivateAppointment = typeof staffPrivateAppointments.$inferInsert;
+export type StaffPrivateAppointment =
+  typeof staffPrivateAppointments.$inferSelect;
+export type NewStaffPrivateAppointment =
+  typeof staffPrivateAppointments.$inferInsert;

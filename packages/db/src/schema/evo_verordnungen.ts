@@ -1,4 +1,11 @@
-import { pgTable, text, timestamp, varchar, pgEnum, jsonb } from "drizzle-orm/pg-core";
+import {
+  pgTable,
+  text,
+  timestamp,
+  varchar,
+  pgEnum,
+  jsonb,
+} from "drizzle-orm/pg-core";
 import { tenants } from "./tenants.js";
 import { patients } from "./patients.js";
 import { tiKimNachrichten } from "./ti_kim_nachrichten.js";
@@ -29,9 +36,12 @@ export const evoVerordnungen = pgTable("evo_verordnungen", {
   }),
 
   // Source KIM message (null for manually entered eVOs)
-  kimNachrichtId: text("kim_nachricht_id").references(() => tiKimNachrichten.id, {
-    onDelete: "set null",
-  }),
+  kimNachrichtId: text("kim_nachricht_id").references(
+    () => tiKimNachrichten.id,
+    {
+      onDelete: "set null",
+    },
+  ),
 
   verordnungstyp: evoVerordnungstypEnum("verordnungstyp").notNull(),
   status: evoStatusEnum("status").notNull().default("eingegangen"),
@@ -59,8 +69,12 @@ export const evoVerordnungen = pgTable("evo_verordnungen", {
   bearbeitetAm: timestamp("bearbeitet_am", { withTimezone: true }),
   abgerechnetAm: timestamp("abgerechnet_am", { withTimezone: true }),
 
-  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
-  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  createdAt: timestamp("created_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
 });
 
 export type EvoVerordnung = typeof evoVerordnungen.$inferSelect;

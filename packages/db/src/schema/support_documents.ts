@@ -1,6 +1,16 @@
-import { pgTable, uuid, text, jsonb, timestamp, pgEnum } from "drizzle-orm/pg-core";
+import {
+  pgTable,
+  uuid,
+  text,
+  jsonb,
+  timestamp,
+  pgEnum,
+} from "drizzle-orm/pg-core";
 
-export const tenantScopeEnum = pgEnum("tenant_scope_enum", ["global", "tenant"]);
+export const tenantScopeEnum = pgEnum("tenant_scope_enum", [
+  "global",
+  "tenant",
+]);
 
 export const supportDocuments = pgTable("support_documents", {
   id: uuid("id").primaryKey().defaultRandom(),
@@ -12,7 +22,9 @@ export const supportDocuments = pgTable("support_documents", {
     .$default(() => "global"),
   sourceUrl: text("source_url"),
   metadata: jsonb("metadata"),
-  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  createdAt: timestamp("created_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
 });
 
 export type SupportDocument = typeof supportDocuments.$inferSelect;

@@ -60,7 +60,8 @@ export const ColumnMappingDialog: React.FC<ColumnMappingDialogProps> = ({
     ...suggestedMapping,
   }));
 
-  const targetFields = entityType === "patients" ? PATIENT_FIELDS : STAFF_FIELDS;
+  const targetFields =
+    entityType === "patients" ? PATIENT_FIELDS : STAFF_FIELDS;
 
   const handleChange = (sourceCol: string, targetField: string) => {
     setMapping((prev) => ({ ...prev, [sourceCol]: targetField }));
@@ -68,15 +69,17 @@ export const ColumnMappingDialog: React.FC<ColumnMappingDialogProps> = ({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const filtered = Object.fromEntries(Object.entries(mapping).filter(([, v]) => v !== ""));
+    const filtered = Object.fromEntries(
+      Object.entries(mapping).filter(([, v]) => v !== ""),
+    );
     onSubmit(filtered);
   };
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
       <p className="text-caption text-slate-600 dark:text-slate-400">
-        Ordnen Sie die Quell-Spalten den AIvio-Feldern zu. Nicht benötigte Spalten auf{" "}
-        <em>nicht importieren</em> lassen.
+        Ordnen Sie die Quell-Spalten den AIvio-Feldern zu. Nicht benötigte
+        Spalten auf <em>nicht importieren</em> lassen.
       </p>
 
       {/* Mapping table */}
@@ -98,7 +101,10 @@ export const ColumnMappingDialog: React.FC<ColumnMappingDialogProps> = ({
               key={col}
               className="grid grid-cols-2 gap-3 items-center px-4 py-3 bg-white dark:bg-slate-800/30"
             >
-              <p className="text-body text-slate-800 dark:text-slate-200 truncate" title={col}>
+              <p
+                className="text-body text-slate-800 dark:text-slate-200 truncate"
+                title={col}
+              >
                 {col}
               </p>
               <select
@@ -119,13 +125,21 @@ export const ColumnMappingDialog: React.FC<ColumnMappingDialogProps> = ({
       </div>
 
       {error && (
-        <p role="alert" className="text-caption text-error-600 dark:text-error-400 px-1">
+        <p
+          role="alert"
+          className="text-caption text-error-600 dark:text-error-400 px-1"
+        >
           {error.message}
         </p>
       )}
 
       <div className="flex gap-3">
-        <Button type="button" variant="secondary" onClick={onBack} disabled={isPending}>
+        <Button
+          type="button"
+          variant="secondary"
+          onClick={onBack}
+          disabled={isPending}
+        >
           Zurück
         </Button>
         <Button type="submit" isLoading={isPending} fullWidth>

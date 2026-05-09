@@ -15,7 +15,10 @@ import {
   inArray,
 } from "@aivio/db";
 import type { TenantId } from "@aivio/db";
-import { FactoringService, FACTORING_DAYS_OPTIONS } from "../services/factoring.js";
+import {
+  FactoringService,
+  FACTORING_DAYS_OPTIONS,
+} from "../services/factoring.js";
 import { NullFactoringConnector } from "../services/factoring-connector.js";
 
 // ─── Unit: NullFactoringConnector ────────────────────────────────────────────
@@ -37,7 +40,9 @@ describe("NullFactoringConnector", () => {
     const before = new Date();
     const result = await connector.assignReceivable("invoice-x", 10000, 14);
     const payout = new Date(result.expectedPayoutDate);
-    const diff = Math.round((payout.getTime() - before.getTime()) / (1000 * 60 * 60 * 24));
+    const diff = Math.round(
+      (payout.getTime() - before.getTime()) / (1000 * 60 * 60 * 24),
+    );
     expect(diff).toBeGreaterThanOrEqual(13);
     expect(diff).toBeLessThanOrEqual(15);
   });
@@ -151,7 +156,9 @@ describe("FactoringService (integration)", () => {
     await db.delete(tenantConfig).where(eq(tenantConfig.tenantId, TENANT_ID));
     await db.delete(patients).where(eq(patients.tenantId, TENANT_ID));
     await db.delete(kostentraeger).where(eq(kostentraeger.tenantId, TENANT_ID));
-    await db.delete(billingPeriods).where(eq(billingPeriods.tenantId, TENANT_ID));
+    await db
+      .delete(billingPeriods)
+      .where(eq(billingPeriods.tenantId, TENANT_ID));
     await db.delete(tenants).where(eq(tenants.id, TENANT_ID));
   });
 
@@ -185,7 +192,9 @@ describe("FactoringService (integration)", () => {
 
     it("saves standard as tenant default", async () => {
       const claimId = await makeClaim();
-      await service.setPaymentTerms(TENANT_ID, claimId, { paymentTermType: "standard" });
+      await service.setPaymentTerms(TENANT_ID, claimId, {
+        paymentTermType: "standard",
+      });
 
       const terms = await service.getFactoringTerms(TENANT_ID);
       expect(terms.tenantDefault.paymentTermType).toBe("standard");
@@ -193,7 +202,9 @@ describe("FactoringService (integration)", () => {
 
     it("updates an existing invoice's dueDateDays", async () => {
       const claimId = await makeClaim();
-      await service.setPaymentTerms(TENANT_ID, claimId, { paymentTermType: "standard" });
+      await service.setPaymentTerms(TENANT_ID, claimId, {
+        paymentTermType: "standard",
+      });
       const result2 = await service.setPaymentTerms(TENANT_ID, claimId, {
         paymentTermType: "standard",
       });
@@ -202,7 +213,9 @@ describe("FactoringService (integration)", () => {
       const all = await db
         .select()
         .from(invoices)
-        .where(and(eq(invoices.claimId, claimId), eq(invoices.tenantId, TENANT_ID)));
+        .where(
+          and(eq(invoices.claimId, claimId), eq(invoices.tenantId, TENANT_ID)),
+        );
       expect(all).toHaveLength(1);
     });
   });
@@ -220,7 +233,9 @@ describe("FactoringService (integration)", () => {
       expect(result.factoringAssignment).not.toBeNull();
       expect(result.factoringAssignment!.paymentTermDays).toBe(7);
       expect(result.factoringAssignment!.providerName).toBe("manual");
-      expect(result.invoice.factoringAssignmentId).toBe(result.factoringAssignment!.id);
+      expect(result.invoice.factoringAssignmentId).toBe(
+        result.factoringAssignment!.id,
+      );
     });
 
     it("saves factoring + days as tenant default", async () => {
@@ -238,7 +253,9 @@ describe("FactoringService (integration)", () => {
     it("throws when factoringDays is missing for factoring type", async () => {
       const claimId = await makeClaim();
       await expect(
-        service.setPaymentTerms(TENANT_ID, claimId, { paymentTermType: "factoring" })
+        service.setPaymentTerms(TENANT_ID, claimId, {
+          paymentTermType: "factoring",
+        }),
       ).rejects.toThrow("factoringDays is required");
     });
 
@@ -248,15 +265,19 @@ describe("FactoringService (integration)", () => {
         service.setPaymentTerms(TENANT_ID, claimId, {
           paymentTermType: "factoring",
           factoringDays: 10 as any,
-        })
+        }),
       ).rejects.toThrow("factoringDays must be one of");
     });
 
     it("throws when claim is not found", async () => {
       await expect(
-        service.setPaymentTerms(TENANT_ID, "00000000-0000-0000-0000-000000000000", {
-          paymentTermType: "standard",
-        })
+        service.setPaymentTerms(
+          TENANT_ID,
+          "00000000-0000-0000-0000-000000000000",
+          {
+            paymentTermType: "standard",
+          },
+        ),
       ).rejects.toThrow("not found");
     });
   });
@@ -265,11 +286,15 @@ describe("FactoringService (integration)", () => {
     it("creates a factoring assignment for an existing invoice", async () => {
       const claimId = await makeClaim();
       // First create an invoice via standard payment terms
-      await service.setPaymentTerms(TENANT_ID, claimId, { paymentTermType: "standard" });
+      await service.setPaymentTerms(TENANT_ID, claimId, {
+        paymentTermType: "standard",
+      });
       const [inv] = await db
         .select()
         .from(invoices)
-        .where(and(eq(invoices.claimId, claimId), eq(invoices.tenantId, TENANT_ID)));
+        .where(
+          and(eq(invoices.claimId, claimId), eq(invoices.tenantId, TENANT_ID)),
+        );
 
       const assignment = await service.createAssignment(TENANT_ID, inv!.id, 21);
       expect(assignment.invoiceId).toBe(inv!.id);
@@ -279,7 +304,11 @@ describe("FactoringService (integration)", () => {
 
     it("throws when invoice is not found", async () => {
       await expect(
-        service.createAssignment(TENANT_ID, "00000000-0000-0000-0000-000000000000", 7)
+        service.createAssignment(
+          TENANT_ID,
+          "00000000-0000-0000-0000-000000000000",
+          7,
+        ),
       ).rejects.toThrow("not found");
     });
 
@@ -289,9 +318,9 @@ describe("FactoringService (integration)", () => {
         paymentTermType: "factoring",
         factoringDays: 2,
       });
-      await expect(service.createAssignment(TENANT_ID, res.invoice.id, 7)).rejects.toThrow(
-        "already has a factoring assignment"
-      );
+      await expect(
+        service.createAssignment(TENANT_ID, res.invoice.id, 7),
+      ).rejects.toThrow("already has a factoring assignment");
     });
   });
 
@@ -307,18 +336,28 @@ describe("FactoringService (integration)", () => {
     });
 
     it("filters by status", async () => {
-      const assigned = await service.listAssignments(TENANT_ID, { status: "assigned" });
+      const assigned = await service.listAssignments(TENANT_ID, {
+        status: "assigned",
+      });
       for (const item of assigned) {
         expect(item.status).toBe("assigned");
       }
 
-      const returned = await service.listAssignments(TENANT_ID, { status: "returned" });
+      const returned = await service.listAssignments(TENANT_ID, {
+        status: "returned",
+      });
       expect(returned).toHaveLength(0);
     });
 
     it("respects limit and offset", async () => {
-      const first = await service.listAssignments(TENANT_ID, { limit: 1, offset: 0 });
-      const second = await service.listAssignments(TENANT_ID, { limit: 1, offset: 1 });
+      const first = await service.listAssignments(TENANT_ID, {
+        limit: 1,
+        offset: 0,
+      });
+      const second = await service.listAssignments(TENANT_ID, {
+        limit: 1,
+        offset: 1,
+      });
       expect(first).toHaveLength(1);
       if (second.length > 0) {
         expect(first[0]!.id).not.toBe(second[0]!.id);

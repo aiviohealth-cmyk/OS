@@ -52,9 +52,16 @@ export class VoiceProcessor {
     this.compliance = new ComplianceValidator();
   }
 
-  async process(tenantId: TenantId, req: VoiceDocumentRequest): Promise<VoiceDocumentResult> {
+  async process(
+    tenantId: TenantId,
+    req: VoiceDocumentRequest,
+  ): Promise<VoiceDocumentResult> {
     // Step 1: STT — transcript from audio (in-memory, audio never stored)
-    const sttResult = await this.stt.transcribe(req.audio, req.format, req.context.locale);
+    const sttResult = await this.stt.transcribe(
+      req.audio,
+      req.format,
+      req.context.locale,
+    );
 
     // Step 2: Claude NLP — transcript → structured doc fields
     const structured = await this.nlp.extractStructuredDoc(sttResult.text);
@@ -63,7 +70,7 @@ export class VoiceProcessor {
     const validationResult = this.compliance.validate(
       structured,
       req.context.caregiverId,
-      req.patientId
+      req.patientId,
     );
 
     // Step 4: Persist draft doc entry + transcription record
@@ -125,7 +132,7 @@ export class VoiceProcessor {
     const transcription = await db.query.voiceTranscriptions.findFirst({
       where: and(
         eq(voiceTranscriptions.docEntryId, draftId),
-        eq(voiceTranscriptions.tenantId, tenantId)
+        eq(voiceTranscriptions.tenantId, tenantId),
       ),
     });
 
@@ -136,7 +143,7 @@ export class VoiceProcessor {
     tenantId: TenantId,
     draftId: string,
     confirmedBy: string,
-    overrides?: Partial<StructuredDocument>
+    overrides?: Partial<StructuredDocument>,
   ) {
     const db = await createTenantDb(tenantId);
 
@@ -170,7 +177,9 @@ export class VoiceProcessor {
       .returning();
 
     // Fire voice_documentation_activated on first-ever confirmed voice doc for this user.
-    this.maybeFireActivationEvent(confirmedBy, tenantId, currentContent).catch(() => {});
+    this.maybeFireActivationEvent(confirmedBy, tenantId, currentContent).catch(
+      () => {},
+    );
 
     return confirmed;
   }
@@ -178,7 +187,7 @@ export class VoiceProcessor {
   private async maybeFireActivationEvent(
     userId: string,
     tenantId: TenantId,
-    content: Record<string, unknown>
+    content: Record<string, unknown>,
   ): Promise<void> {
     // Count previously confirmed voice docs for this user (exclude the one just confirmed)
     const [countRow] = await db
@@ -189,8 +198,8 @@ export class VoiceProcessor {
           eq(docEntries.tenantId, tenantId),
           eq(docEntries.createdBy, userId),
           eq(docEntries.status, "FINAL"),
-          sql`content->>'source' = 'voice'`
-        )
+          sql`content->>'source' = 'voice'`,
+        ),
       );
 
     // Only fire if this is (now) exactly the first confirmed voice doc
@@ -208,7 +217,8 @@ export class VoiceProcessor {
       ? Math.floor((now.getTime() - user.createdAt.getTime()) / 86400000)
       : null;
 
-    const transcript: string = (content["transcript"] as string | undefined) ?? "";
+    const transcript: string =
+      (content["transcript"] as string | undefined) ?? "";
     const wordCount = transcript.split(/\s+/).filter(Boolean).length;
 
     await eventsService.track({

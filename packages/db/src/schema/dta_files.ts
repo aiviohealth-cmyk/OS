@@ -1,4 +1,10 @@
-import { pgTable, text, integer, timestamp, customType } from "drizzle-orm/pg-core";
+import {
+  pgTable,
+  text,
+  integer,
+  timestamp,
+  customType,
+} from "drizzle-orm/pg-core";
 import { tenants } from "./tenants.js";
 import { billingPeriods } from "./billing_periods.js";
 
@@ -21,8 +27,12 @@ export const dta_files = pgTable("dta_files", {
   content: bytea("content"),
   checksum: text("checksum").notNull(),
   fileSizeBytes: integer("file_size_bytes"),
-  generatedAt: timestamp("generated_at", { withTimezone: true }).notNull().defaultNow(),
-  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  generatedAt: timestamp("generated_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
+  createdAt: timestamp("created_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
 });
 
 export type DTAFile = typeof dta_files.$inferSelect;

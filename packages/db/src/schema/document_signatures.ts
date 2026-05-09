@@ -8,7 +8,12 @@ export const signatureDocumentTypeEnum = pgEnum("signature_document_type", [
   "leistungsnachweis",
 ]);
 
-export const signerRoleEnum = pgEnum("signer_role", ["patient", "guardian", "staff", "supervisor"]);
+export const signerRoleEnum = pgEnum("signer_role", [
+  "patient",
+  "guardian",
+  "staff",
+  "supervisor",
+]);
 
 export const documentSignatures = pgTable("document_signatures", {
   id: text("id").primaryKey().default("gen_random_uuid()"),
@@ -25,9 +30,13 @@ export const documentSignatures = pgTable("document_signatures", {
   }),
   // base64-encoded PNG captured from HTML5 canvas
   signatureData: text("signature_data").notNull(),
-  signedAt: timestamp("signed_at", { withTimezone: true }).notNull().defaultNow(),
+  signedAt: timestamp("signed_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
   ipAddress: varchar("ip_address", { length: 45 }),
-  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  createdAt: timestamp("created_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
 });
 
 export type DocumentSignature = typeof documentSignatures.$inferSelect;

@@ -10,16 +10,26 @@ export class ForbiddenError extends Error {
   }
 }
 
-export async function setGroupContext(groupId: string, userId: string): Promise<void> {
+export async function setGroupContext(
+  groupId: string,
+  userId: string,
+): Promise<void> {
   const rows = await db
     .select({ roles: userGroupMemberships.roles })
     .from(userGroupMemberships)
-    .where(and(eq(userGroupMemberships.userId, userId), eq(userGroupMemberships.groupId, groupId)))
+    .where(
+      and(
+        eq(userGroupMemberships.userId, userId),
+        eq(userGroupMemberships.groupId, groupId),
+      ),
+    )
     .limit(1);
 
   if (rows.length === 0) {
     throw new ForbiddenError("User is not a member of this group");
   }
 
-  await db.execute(`SET LOCAL app.current_group_id = '${groupId.replace(/'/g, "''")}'`);
+  await db.execute(
+    `SET LOCAL app.current_group_id = '${groupId.replace(/'/g, "''")}'`,
+  );
 }

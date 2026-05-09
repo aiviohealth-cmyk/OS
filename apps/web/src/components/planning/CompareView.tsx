@@ -92,7 +92,9 @@ function VisitDiffRow({ visit }: { visit: VisitDiff }) {
 }
 
 function TourDiffSection({ tour }: { tour: TourDiff }) {
-  const changedCount = tour.visits.filter((v) => v.diffStatus !== "unchanged").length;
+  const changedCount = tour.visits.filter(
+    (v) => v.diffStatus !== "unchanged",
+  ).length;
 
   return (
     <section className="mb-4">
@@ -112,7 +114,9 @@ function TourDiffSection({ tour }: { tour: TourDiff }) {
         )}
       </h3>
       {tour.visits.length === 0 ? (
-        <p className="pl-1 text-xs italic text-slate-400 dark:text-slate-600">Keine Einsätze</p>
+        <p className="pl-1 text-xs italic text-slate-400 dark:text-slate-600">
+          Keine Einsätze
+        </p>
       ) : (
         <ul className="space-y-1.5">
           {tour.visits.map((visit) => (
@@ -134,7 +138,7 @@ export const CompareView: React.FC<CompareViewProps> = ({
   const [activeTab, setActiveTab] = useState<"draft" | "published">("draft");
   const { data, isLoading, error, load } = useSnapshotCompare(
     draftSnapshot.id,
-    publishedSnapshot.id
+    publishedSnapshot.id,
   );
 
   useEffect(() => {
@@ -148,7 +152,9 @@ export const CompareView: React.FC<CompareViewProps> = ({
     }
   }, [isOpen, load]);
 
-  const totalChanges = data ? data.summary.added + data.summary.removed + data.summary.moved : null;
+  const totalChanges = data
+    ? data.summary.added + data.summary.removed + data.summary.moved
+    : null;
 
   return (
     <dialog
@@ -206,7 +212,11 @@ export const CompareView: React.FC<CompareViewProps> = ({
             stroke="currentColor"
             strokeWidth={2}
           >
-            <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              d="M6 18L18 6M6 6l12 12"
+            />
           </svg>
         </button>
       </div>
@@ -280,13 +290,19 @@ export const CompareView: React.FC<CompareViewProps> = ({
                   Entwurf v{draftSnapshot.versionNumber}
                 </span>
                 <span className="text-xs text-slate-400 dark:text-slate-500">
-                  {new Date(draftSnapshot.createdAt).toLocaleDateString("de-DE")}
+                  {new Date(draftSnapshot.createdAt).toLocaleDateString(
+                    "de-DE",
+                  )}
                 </span>
               </div>
               {data.draft.tours.length === 0 ? (
-                <p className="text-sm italic text-slate-400">Keine Touren im Entwurf</p>
+                <p className="text-sm italic text-slate-400">
+                  Keine Touren im Entwurf
+                </p>
               ) : (
-                data.draft.tours.map((tour) => <TourDiffSection key={tour.tourId} tour={tour} />)
+                data.draft.tours.map((tour) => (
+                  <TourDiffSection key={tour.tourId} tour={tour} />
+                ))
               )}
             </div>
 
@@ -305,12 +321,16 @@ export const CompareView: React.FC<CompareViewProps> = ({
                 </span>
                 {publishedSnapshot.publishedAt && (
                   <span className="text-xs text-slate-400 dark:text-slate-500">
-                    {new Date(publishedSnapshot.publishedAt).toLocaleDateString("de-DE")}
+                    {new Date(publishedSnapshot.publishedAt).toLocaleDateString(
+                      "de-DE",
+                    )}
                   </span>
                 )}
               </div>
               {data.published.tours.length === 0 ? (
-                <p className="text-sm italic text-slate-400">Keine Touren freigegeben</p>
+                <p className="text-sm italic text-slate-400">
+                  Keine Touren freigegeben
+                </p>
               ) : (
                 data.published.tours.map((tour) => (
                   <TourDiffSection key={tour.tourId} tour={tour} />
@@ -332,7 +352,10 @@ export const CompareView: React.FC<CompareViewProps> = ({
             Neu im Entwurf
           </span>
           <span className="flex items-center gap-1.5">
-            <span aria-hidden="true" className="inline-block h-2.5 w-2.5 rounded-full bg-red-500" />
+            <span
+              aria-hidden="true"
+              className="inline-block h-2.5 w-2.5 rounded-full bg-red-500"
+            />
             Aus Freigabe entfernt
           </span>
           <span className="flex items-center gap-1.5">

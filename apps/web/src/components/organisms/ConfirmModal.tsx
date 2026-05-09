@@ -33,10 +33,22 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
       closeOnBackdrop={!isLoading}
       footer={
         <div className="flex gap-2">
-          <Button variant="ghost" size="md" onClick={onCancel} disabled={isLoading} fullWidth>
+          <Button
+            variant="ghost"
+            size="md"
+            onClick={onCancel}
+            disabled={isLoading}
+            fullWidth
+          >
             {cancelText}
           </Button>
-          <Button variant={variant} size="md" onClick={onConfirm} isLoading={isLoading} fullWidth>
+          <Button
+            variant={variant}
+            size="md"
+            onClick={onConfirm}
+            isLoading={isLoading}
+            fullWidth
+          >
             {confirmText}
           </Button>
         </div>

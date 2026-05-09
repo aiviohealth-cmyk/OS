@@ -19,10 +19,13 @@ const LEVEL_LABELS: Record<string, string> = {
 };
 
 const LEVEL_COLORS: Record<string, string> = {
-  level1: "bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300",
-  level2: "bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-300",
+  level1:
+    "bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300",
+  level2:
+    "bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-300",
   level3: "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300",
-  inkasso: "bg-red-200 text-red-900 dark:bg-red-900/50 dark:text-red-200 font-semibold",
+  inkasso:
+    "bg-red-200 text-red-900 dark:bg-red-900/50 dark:text-red-200 font-semibold",
 };
 
 const CHANNEL_LABELS: Record<string, string> = {
@@ -32,7 +35,10 @@ const CHANNEL_LABELS: Record<string, string> = {
 };
 
 function formatEUR(cents: number) {
-  return new Intl.NumberFormat("de-DE", { style: "currency", currency: "EUR" }).format(cents / 100);
+  return new Intl.NumberFormat("de-DE", {
+    style: "currency",
+    currency: "EUR",
+  }).format(cents / 100);
 }
 
 function formatDate(iso: string) {
@@ -116,7 +122,9 @@ function DunningDetailsDrawer({ case_, onClose }: DrawerProps) {
             Verlauf
           </h3>
           {case_.events.length === 0 && (
-            <p className="text-sm text-gray-400">Noch keine Mahnungen versendet.</p>
+            <p className="text-sm text-gray-400">
+              Noch keine Mahnungen versendet.
+            </p>
           )}
           <ol className="relative border-l border-gray-200 dark:border-slate-600 space-y-4 ml-2">
             {case_.events.map((ev: DunningEvent) => (
@@ -133,7 +141,9 @@ function DunningDetailsDrawer({ case_, onClose }: DrawerProps) {
                   </span>
                   via {CHANNEL_LABELS[ev.channel] || ev.channel}
                   {ev.recipient && (
-                    <span className="text-gray-400 ml-1 text-xs">({ev.recipient})</span>
+                    <span className="text-gray-400 ml-1 text-xs">
+                      ({ev.recipient})
+                    </span>
                   )}
                 </div>
               </li>
@@ -163,7 +173,9 @@ export function DunningDashboard() {
       {/* Header */}
       <div className="px-4 pt-4 pb-3 border-b border-gray-200 dark:border-slate-700">
         <div className="flex items-center justify-between">
-          <h1 className="text-lg font-bold text-gray-900 dark:text-white">Mahnwesen</h1>
+          <h1 className="text-lg font-bold text-gray-900 dark:text-white">
+            Mahnwesen
+          </h1>
           <button
             type="button"
             onClick={() => setConfigOpen(true)}
@@ -177,19 +189,25 @@ export function DunningDashboard() {
         {/* KPI row */}
         <div className="grid grid-cols-3 gap-2 mt-3">
           <div className="rounded-lg bg-blue-50 dark:bg-blue-900/20 p-2.5 text-center">
-            <div className="text-xs text-gray-500 dark:text-gray-400">Aktive Fälle</div>
+            <div className="text-xs text-gray-500 dark:text-gray-400">
+              Aktive Fälle
+            </div>
             <div className="text-2xl font-bold text-blue-600 dark:text-blue-400">
               {statsLoading ? "—" : (stats?.activeCases ?? 0)}
             </div>
           </div>
           <div className="rounded-lg bg-amber-50 dark:bg-amber-900/20 p-2.5 text-center">
-            <div className="text-xs text-gray-500 dark:text-gray-400">Mahnung 1</div>
+            <div className="text-xs text-gray-500 dark:text-gray-400">
+              Mahnung 1
+            </div>
             <div className="text-2xl font-bold text-amber-600 dark:text-amber-400">
               {statsLoading ? "—" : (stats?.level1Count ?? 0)}
             </div>
           </div>
           <div className="rounded-lg bg-red-50 dark:bg-red-900/20 p-2.5 text-center">
-            <div className="text-xs text-gray-500 dark:text-gray-400">Inkasso</div>
+            <div className="text-xs text-gray-500 dark:text-gray-400">
+              Inkasso
+            </div>
             <div className="text-2xl font-bold text-red-600 dark:text-red-400">
               {statsLoading ? "—" : (stats?.inkassoCount ?? 0)}
             </div>
@@ -199,7 +217,9 @@ export function DunningDashboard() {
 
       {/* Cases list */}
       <div className="flex-1 overflow-y-auto">
-        {casesLoading && <div className="text-center text-gray-400 py-8">Laden…</div>}
+        {casesLoading && (
+          <div className="text-center text-gray-400 py-8">Laden…</div>
+        )}
 
         {!casesLoading && activeCases.length === 0 && (
           <div className="text-center text-gray-400 py-10">
@@ -236,7 +256,9 @@ export function DunningDashboard() {
                     {formatEUR(c.amountCents)}
                   </div>
                   {c.nextActionAt && (
-                    <div className="text-xs text-gray-400 mt-0.5">{formatDate(c.nextActionAt)}</div>
+                    <div className="text-xs text-gray-400 mt-0.5">
+                      {formatDate(c.nextActionAt)}
+                    </div>
                   )}
                 </div>
               </button>
@@ -287,11 +309,17 @@ export function DunningDashboard() {
       )}
 
       {/* Config modal */}
-      <DunningConfigModal open={configOpen} onClose={() => setConfigOpen(false)} />
+      <DunningConfigModal
+        open={configOpen}
+        onClose={() => setConfigOpen(false)}
+      />
 
       {/* Details drawer */}
       {selectedCase && (
-        <DunningDetailsDrawer case_={selectedCase} onClose={() => setSelectedCase(null)} />
+        <DunningDetailsDrawer
+          case_={selectedCase}
+          onClose={() => setSelectedCase(null)}
+        />
       )}
     </div>
   );

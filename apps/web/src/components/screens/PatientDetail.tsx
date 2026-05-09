@@ -15,7 +15,11 @@ import {
 } from "@/hooks/usePatients";
 import { LeistungsplanungOverview } from "../leistungsplanung/screens/LeistungsplanungOverview";
 
-type Tab = "stammdaten" | "leistungsplanung" | "dokumente" | "pflegedokumentation";
+type Tab =
+  | "stammdaten"
+  | "leistungsplanung"
+  | "dokumente"
+  | "pflegedokumentation";
 
 const PFLEGEGRAD_OPTIONS = ["pg0", "pg1", "pg2", "pg3", "pg4", "pg5"] as const;
 const STATUS_OPTIONS = [
@@ -49,7 +53,10 @@ const STAMMDATEN_FIELDS: EditableField[] = [
     key: "pflegeGrad",
     label: "Pflegegrad",
     type: "select",
-    options: PFLEGEGRAD_OPTIONS.map((pg) => ({ value: pg, label: pflegeGradLabel(pg) })),
+    options: PFLEGEGRAD_OPTIONS.map((pg) => ({
+      value: pg,
+      label: pflegeGradLabel(pg),
+    })),
   },
   { key: "pflegeGradSince", label: "Pflegegrad seit", type: "date" },
   { key: "street", label: "Straße" },
@@ -89,10 +96,21 @@ const VERTRETER_FIELDS: EditableField[] = [
     ],
   },
   { key: "rechtlicherVertreterName", label: "Name des Vertreters" },
-  { key: "rechtlicherVertreterTelefon", label: "Telefon des Vertreters", type: "tel" },
+  {
+    key: "rechtlicherVertreterTelefon",
+    label: "Telefon des Vertreters",
+    type: "tel",
+  },
   { key: "bevollmaechtigterName", label: "Bevollmächtigter Name" },
-  { key: "bevollmaechtigterTelefon", label: "Bevollmächtigter Telefon", type: "tel" },
-  { key: "betreuungsbeschlussReferenz", label: "Betreuungsbeschluss-Aktenzeichen" },
+  {
+    key: "bevollmaechtigterTelefon",
+    label: "Bevollmächtigter Telefon",
+    type: "tel",
+  },
+  {
+    key: "betreuungsbeschlussReferenz",
+    label: "Betreuungsbeschluss-Aktenzeichen",
+  },
 ];
 
 const ABRECHNUNG_FIELDS: EditableField[] = [
@@ -120,12 +138,23 @@ const ABRECHNUNG_FIELDS: EditableField[] = [
     ],
   },
   { key: "genehmigungsNummer", label: "KV-Genehmigungsnummer" },
-  { key: "genehmigteStundenProWoche", label: "Genehmigte Stunden/Woche", type: "number" },
-  { key: "zuzahlungsbefreiungBis", label: "Zuzahlungsbefreiung bis", type: "date" },
+  {
+    key: "genehmigteStundenProWoche",
+    label: "Genehmigte Stunden/Woche",
+    type: "number",
+  },
+  {
+    key: "zuzahlungsbefreiungBis",
+    label: "Zuzahlungsbefreiung bis",
+    type: "date",
+  },
 ];
 
 const DSGVO_FIELDS: EditableField[] = [
-  { key: "versichertenGruppenSchluessel", label: "Versicherten-Gruppen-Schlüssel (DTA §302)" },
+  {
+    key: "versichertenGruppenSchluessel",
+    label: "Versicherten-Gruppen-Schlüssel (DTA §302)",
+  },
   { key: "bewertungsinstanz", label: "Bewertungsinstanz (MDK-Region)" },
 ];
 
@@ -208,8 +237,16 @@ const PFLEGESITUATION_FIELDS: EditableField[] = [
 ];
 
 const VORSORGE_FIELDS: EditableField[] = [
-  { key: "vorsorgevollmachtDatum", label: "Vorsorgevollmacht ausgestellt am", type: "date" },
-  { key: "patientenverfuegungDatum", label: "Patientenverfügung ausgestellt am", type: "date" },
+  {
+    key: "vorsorgevollmachtDatum",
+    label: "Vorsorgevollmacht ausgestellt am",
+    type: "date",
+  },
+  {
+    key: "patientenverfuegungDatum",
+    label: "Patientenverfügung ausgestellt am",
+    type: "date",
+  },
   { key: "betreuungsgerichtBez", label: "Zuständiges Betreuungsgericht" },
   { key: "betreuungsgerichtAz", label: "Betreuungsgericht Aktenzeichen" },
   {
@@ -259,19 +296,24 @@ function JsonbArrayEditor<T extends Record<string, unknown>>({
   };
 
   const updateRow = (idx: number, key: keyof T, val: string) => {
-    setRows((prev) => prev.map((r, i) => (i === idx ? { ...r, [key]: val } : r)));
+    setRows((prev) =>
+      prev.map((r, i) => (i === idx ? { ...r, [key]: val } : r)),
+    );
   };
 
   const addRow = () => setRows((prev) => [...prev, { ...emptyItem }]);
 
-  const removeRow = (idx: number) => setRows((prev) => prev.filter((_, i) => i !== idx));
+  const removeRow = (idx: number) =>
+    setRows((prev) => prev.filter((_, i) => i !== idx));
 
   const displayRows = value && value.length > 0 ? value : null;
 
   return (
     <div className="py-1 border-b border-slate-100 dark:border-slate-800 last:border-0">
       <div className="flex items-start justify-between gap-2">
-        <p className="text-caption font-medium text-slate-500 dark:text-slate-400">{label}</p>
+        <p className="text-caption font-medium text-slate-500 dark:text-slate-400">
+          {label}
+        </p>
         {!editing && (
           <button
             type="button"
@@ -338,10 +380,20 @@ function JsonbArrayEditor<T extends Record<string, unknown>>({
             </button>
           </div>
           <div className="flex gap-2 mt-1">
-            <Button size="sm" onClick={save} isLoading={saving} disabled={saving}>
+            <Button
+              size="sm"
+              onClick={save}
+              isLoading={saving}
+              disabled={saving}
+            >
               Speichern
             </Button>
-            <Button size="sm" variant="ghost" onClick={cancel} disabled={saving}>
+            <Button
+              size="sm"
+              variant="ghost"
+              onClick={cancel}
+              disabled={saving}
+            >
               Abbrechen
             </Button>
           </div>
@@ -352,7 +404,10 @@ function JsonbArrayEditor<T extends Record<string, unknown>>({
             <ul className="space-y-0.5">
               {displayRows.map((row, idx) => (
                 // biome-ignore lint/suspicious/noArrayIndexKey: rows have no stable identifier
-                <li key={idx} className="text-body text-slate-900 dark:text-slate-50 text-caption">
+                <li
+                  key={idx}
+                  className="text-body text-slate-900 dark:text-slate-50 text-caption"
+                >
                   {fieldDefs
                     .map((fd) => (row[fd.key] ? String(row[fd.key]) : ""))
                     .filter(Boolean)
@@ -376,7 +431,9 @@ function StammdatenTab({
   patient: PatientDetailType;
   onUpdate: (data: Partial<PatientDetailType>) => Promise<void>;
 }) {
-  const [editingField, setEditingField] = useState<keyof PatientDetailType | null>(null);
+  const [editingField, setEditingField] = useState<
+    keyof PatientDetailType | null
+  >(null);
   const [fieldValue, setFieldValue] = useState<string>("");
   const [isSaving, setIsSaving] = useState(false);
 
@@ -407,7 +464,10 @@ function StammdatenTab({
     }
   };
 
-  const toggleBoolean = async (key: keyof PatientDetailType, current: boolean | undefined) => {
+  const toggleBoolean = async (
+    key: keyof PatientDetailType,
+    current: boolean | undefined,
+  ) => {
     setIsSaving(true);
     try {
       await onUpdate({ [key]: !current });
@@ -456,7 +516,9 @@ function StammdatenTab({
               ) : (
                 <Input
                   id={`edit-${field.key}`}
-                  type={field.type === "number" ? "number" : (field.type ?? "text")}
+                  type={
+                    field.type === "number" ? "number" : (field.type ?? "text")
+                  }
                   value={fieldValue}
                   onChange={(e) => setFieldValue(e.target.value)}
                   className="flex-1"
@@ -471,15 +533,20 @@ function StammdatenTab({
               >
                 ✓
               </Button>
-              <Button size="sm" variant="ghost" onClick={cancelEdit} disabled={isSaving}>
+              <Button
+                size="sm"
+                variant="ghost"
+                onClick={cancelEdit}
+                disabled={isSaving}
+              >
                 ✕
               </Button>
             </div>
           ) : (
             <p className="text-body text-slate-900 dark:text-slate-50">
               {field.type === "select" && field.options
-                ? (field.options.find((o) => o.value === String(value ?? ""))?.label ??
-                  (value != null ? String(value) : "—"))
+                ? (field.options.find((o) => o.value === String(value ?? ""))
+                    ?.label ?? (value != null ? String(value) : "—"))
                 : value != null && value !== ""
                   ? String(value)
                   : "—"}
@@ -501,13 +568,15 @@ function StammdatenTab({
   };
 
   const age = Math.floor(
-    (Date.now() - new Date(patient.dateOfBirth).getTime()) / (1000 * 60 * 60 * 24 * 365.25)
+    (Date.now() - new Date(patient.dateOfBirth).getTime()) /
+      (1000 * 60 * 60 * 24 * 365.25),
   );
 
   const showKassengruppe = patient.kostentraegerTyp === "gkv";
   const hasVertreter = patient.vertreterTyp && patient.vertreterTyp !== "keine";
 
-  const schluckstoerungWarning = patient.schluckstoerung && patient.ernaehrungsform === "normal";
+  const schluckstoerungWarning =
+    patient.schluckstoerung && patient.ernaehrungsform === "normal";
 
   return (
     <div className="space-y-4">
@@ -532,7 +601,8 @@ function StammdatenTab({
                 }
                 size="sm"
               >
-                {STATUS_OPTIONS.find((s) => s.value === patient.status)?.label ?? patient.status}
+                {STATUS_OPTIONS.find((s) => s.value === patient.status)
+                  ?.label ?? patient.status}
               </Badge>
             </div>
           </div>
@@ -540,7 +610,9 @@ function StammdatenTab({
             {age} Jahre • geb. {patient.dateOfBirth}
           </p>
         </CardHeader>
-        <CardContent className="space-y-3">{STAMMDATEN_FIELDS.map(renderField)}</CardContent>
+        <CardContent className="space-y-3">
+          {STAMMDATEN_FIELDS.map(renderField)}
+        </CardContent>
       </Card>
 
       {/* Notfallkontakt */}
@@ -554,13 +626,17 @@ function StammdatenTab({
           <CardContent className="space-y-2">
             {patient.emergencyContact.name && (
               <p className="text-body text-slate-900 dark:text-slate-50">
-                <span className="text-slate-500 dark:text-slate-400 text-caption">Name: </span>
+                <span className="text-slate-500 dark:text-slate-400 text-caption">
+                  Name:{" "}
+                </span>
                 {patient.emergencyContact.name}
               </p>
             )}
             {patient.emergencyContact.phone && (
               <p className="text-body text-slate-900 dark:text-slate-50">
-                <span className="text-slate-500 dark:text-slate-400 text-caption">Telefon: </span>
+                <span className="text-slate-500 dark:text-slate-400 text-caption">
+                  Telefon:{" "}
+                </span>
                 {patient.emergencyContact.phone}
               </p>
             )}
@@ -583,7 +659,9 @@ function StammdatenTab({
             Hausarzt (SGB V §37)
           </h3>
         </CardHeader>
-        <CardContent className="space-y-3">{HAUSARZT_FIELDS.map(renderField)}</CardContent>
+        <CardContent className="space-y-3">
+          {HAUSARZT_FIELDS.map(renderField)}
+        </CardContent>
       </Card>
 
       {/* Rechtliche Vertretung */}
@@ -599,7 +677,7 @@ function StammdatenTab({
               f.key === "vertreterTyp" ||
               f.key === "rechtlicherVertreterName" ||
               f.key === "rechtlicherVertreterTelefon" ||
-              hasVertreter
+              hasVertreter,
           ).map(renderField)}
         </CardContent>
       </Card>
@@ -612,9 +690,9 @@ function StammdatenTab({
           </h3>
         </CardHeader>
         <CardContent className="space-y-3">
-          {ABRECHNUNG_FIELDS.filter((f) => f.key !== "kassengruppe" || showKassengruppe).map(
-            renderField
-          )}
+          {ABRECHNUNG_FIELDS.filter(
+            (f) => f.key !== "kassengruppe" || showKassengruppe,
+          ).map(renderField)}
           {/* Zuzahlungsbefreiung toggle */}
           <div className="flex items-center justify-between py-1 border-b border-slate-100 dark:border-slate-800">
             <div>
@@ -627,16 +705,25 @@ function StammdatenTab({
             </div>
             <button
               type="button"
-              onClick={() => toggleBoolean("zuzahlungsbefreiung", patient.zuzahlungsbefreiung)}
+              onClick={() =>
+                toggleBoolean(
+                  "zuzahlungsbefreiung",
+                  patient.zuzahlungsbefreiung,
+                )
+              }
               disabled={isSaving}
               className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-primary-500 ${
-                patient.zuzahlungsbefreiung ? "bg-primary-500" : "bg-slate-300 dark:bg-slate-600"
+                patient.zuzahlungsbefreiung
+                  ? "bg-primary-500"
+                  : "bg-slate-300 dark:bg-slate-600"
               }`}
               aria-label="Zuzahlungsbefreiung umschalten"
             >
               <span
                 className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
-                  patient.zuzahlungsbefreiung ? "translate-x-6" : "translate-x-1"
+                  patient.zuzahlungsbefreiung
+                    ? "translate-x-6"
+                    : "translate-x-1"
                 }`}
               />
             </button>
@@ -651,7 +738,9 @@ function StammdatenTab({
             Identität / DSGVO
           </h3>
         </CardHeader>
-        <CardContent className="space-y-3">{DSGVO_FIELDS.map(renderField)}</CardContent>
+        <CardContent className="space-y-3">
+          {DSGVO_FIELDS.map(renderField)}
+        </CardContent>
       </Card>
 
       {/* Klinische Informationen (MDK QPR Ambulant) */}
@@ -682,9 +771,18 @@ function StammdatenTab({
               },
               { key: "datum" as const, label: "Datum" },
             ]}
-            emptyItem={{ code: "", bezeichnung: "", typ: "neben" as const, datum: "" }}
+            emptyItem={{
+              code: "",
+              bezeichnung: "",
+              typ: "neben" as const,
+              datum: "",
+            }}
             onSave={(rows) =>
-              onUpdate({ icdCodes: rows.filter((r) => r.code) as PatientDetailType["icdCodes"] })
+              onUpdate({
+                icdCodes: rows.filter(
+                  (r) => r.code,
+                ) as PatientDetailType["icdCodes"],
+              })
             }
           />
           <JsonbArrayEditor
@@ -704,10 +802,16 @@ function StammdatenTab({
               },
               { key: "reaktion" as const, label: "Reaktion" },
             ]}
-            emptyItem={{ allergen: "", schweregrad: "mild" as const, reaktion: "" }}
+            emptyItem={{
+              allergen: "",
+              schweregrad: "mild" as const,
+              reaktion: "",
+            }}
             onSave={(rows) =>
               onUpdate({
-                allergien: rows.filter((r) => r.allergen) as PatientDetailType["allergien"],
+                allergien: rows.filter(
+                  (r) => r.allergen,
+                ) as PatientDetailType["allergien"],
               })
             }
           />
@@ -738,7 +842,12 @@ function StammdatenTab({
                   >
                     ✓
                   </Button>
-                  <Button size="sm" variant="ghost" onClick={cancelEdit} disabled={isSaving}>
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    onClick={cancelEdit}
+                    disabled={isSaving}
+                  >
                     ✕
                   </Button>
                 </div>
@@ -776,7 +885,9 @@ function StammdatenTab({
             emptyItem={{ name: "", wirkstoff: "", dosis: "", einnahme: "" }}
             onSave={(rows) =>
               onUpdate({
-                medikamente: rows.filter((r) => r.name) as PatientDetailType["medikamente"],
+                medikamente: rows.filter(
+                  (r) => r.name,
+                ) as PatientDetailType["medikamente"],
               })
             }
           />
@@ -794,7 +905,8 @@ function StammdatenTab({
           {schluckstoerungWarning && (
             <div className="rounded-md bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-700 px-3 py-2">
               <p className="text-caption font-medium text-amber-800 dark:text-amber-200">
-                Hinweis: Schluckstörung bei oraler Ernährung — bitte Versorgungsplan prüfen.
+                Hinweis: Schluckstörung bei oraler Ernährung — bitte
+                Versorgungsplan prüfen.
               </p>
             </div>
           )}
@@ -811,7 +923,12 @@ function StammdatenTab({
             </div>
             <button
               type="button"
-              onClick={() => toggleBoolean("schluckstoerung", patient.schluckstoerung ?? false)}
+              onClick={() =>
+                toggleBoolean(
+                  "schluckstoerung",
+                  patient.schluckstoerung ?? false,
+                )
+              }
               disabled={isSaving}
               className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-primary-500 ${patient.schluckstoerung ? "bg-primary-500" : "bg-slate-300 dark:bg-slate-600"}`}
               aria-label="Schluckstörung umschalten"
@@ -831,7 +948,9 @@ function StammdatenTab({
             emptyItem={{ bezeichnung: "", hilfsmittelnummer: "" }}
             onSave={(rows) =>
               onUpdate({
-                hilfsmittel: rows.filter((r) => r.bezeichnung) as PatientDetailType["hilfsmittel"],
+                hilfsmittel: rows.filter(
+                  (r) => r.bezeichnung,
+                ) as PatientDetailType["hilfsmittel"],
               })
             }
           />
@@ -861,7 +980,7 @@ function StammdatenTab({
               onClick={() =>
                 toggleBoolean(
                   "patientenverfuegungVorhanden",
-                  patient.patientenverfuegungVorhanden ?? false
+                  patient.patientenverfuegungVorhanden ?? false,
                 )
               }
               disabled={isSaving}
@@ -889,7 +1008,8 @@ function DokumenteTab({ patientId }: { patientId: string }) {
           Dokumente-Verwaltung
         </p>
         <p className="text-caption text-slate-600 dark:text-slate-400">
-          Dokumenten-Upload und -Verwaltung wird in der nächsten Phase implementiert.
+          Dokumenten-Upload und -Verwaltung wird in der nächsten Phase
+          implementiert.
         </p>
         <Badge variant="warning" size="sm">
           Phase 2
@@ -931,7 +1051,10 @@ interface Props {
   initialTab?: Tab;
 }
 
-export function PatientDetailView({ patientId, initialTab = "stammdaten" }: Props) {
+export function PatientDetailView({
+  patientId,
+  initialTab = "stammdaten",
+}: Props) {
   const { patient, isLoading, error, update } = usePatient(patientId);
   const [activeTab, setActiveTab] = useState<Tab>(initialTab);
   const router = useRouter();
@@ -940,13 +1063,15 @@ export function PatientDetailView({ patientId, initialTab = "stammdaten" }: Prop
     async (data: Partial<PatientDetailType>) => {
       await update(data);
     },
-    [update]
+    [update],
   );
 
   if (isLoading) {
     return (
       <div className="flex items-center justify-center min-h-64">
-        <p className="text-body text-slate-600 dark:text-slate-400">Wird geladen…</p>
+        <p className="text-body text-slate-600 dark:text-slate-400">
+          Wird geladen…
+        </p>
       </div>
     );
   }
@@ -955,8 +1080,14 @@ export function PatientDetailView({ patientId, initialTab = "stammdaten" }: Prop
     return (
       <div className="flex items-center justify-center min-h-64">
         <div className="text-center space-y-3">
-          <p className="text-body text-slate-600 dark:text-slate-400">Klient nicht gefunden</p>
-          <Button size="sm" variant="secondary" onClick={() => router.push("/patients")}>
+          <p className="text-body text-slate-600 dark:text-slate-400">
+            Klient nicht gefunden
+          </p>
+          <Button
+            size="sm"
+            variant="secondary"
+            onClick={() => router.push("/patients")}
+          >
             Zurück zur Liste
           </Button>
         </div>
@@ -988,10 +1119,16 @@ export function PatientDetailView({ patientId, initialTab = "stammdaten" }: Prop
 
       {/* Tab content */}
       <div className="flex-1 overflow-y-auto p-4">
-        {activeTab === "stammdaten" && <StammdatenTab patient={patient} onUpdate={handleUpdate} />}
-        {activeTab === "leistungsplanung" && <LeistungsplanungOverview patientId={patientId} />}
+        {activeTab === "stammdaten" && (
+          <StammdatenTab patient={patient} onUpdate={handleUpdate} />
+        )}
+        {activeTab === "leistungsplanung" && (
+          <LeistungsplanungOverview patientId={patientId} />
+        )}
         {activeTab === "dokumente" && <DokumenteTab patientId={patientId} />}
-        {activeTab === "pflegedokumentation" && <PflegedokumentationTab patientId={patientId} />}
+        {activeTab === "pflegedokumentation" && (
+          <PflegedokumentationTab patientId={patientId} />
+        )}
       </div>
     </div>
   );
@@ -1022,7 +1159,9 @@ function PatientSidebar({
       </div>
       <div className="flex-1 overflow-y-auto">
         {isLoading ? (
-          <p className="text-caption text-slate-500 dark:text-slate-400 p-3">Lädt…</p>
+          <p className="text-caption text-slate-500 dark:text-slate-400 p-3">
+            Lädt…
+          </p>
         ) : (
           filteredPatients.map((p) => (
             <button
@@ -1039,7 +1178,9 @@ function PatientSidebar({
                 {p.name}
               </p>
               {p.careLevel && (
-                <p className="text-caption text-slate-500 dark:text-slate-400">{p.careLevel}</p>
+                <p className="text-caption text-slate-500 dark:text-slate-400">
+                  {p.careLevel}
+                </p>
               )}
             </button>
           ))
@@ -1056,7 +1197,7 @@ export function PatientDetail({ patientId }: { patientId: string }) {
     (id: string) => {
       router.push(`/patients/${id}`);
     },
-    [router]
+    [router],
   );
 
   return (
@@ -1080,7 +1221,10 @@ export function PatientDetail({ patientId }: { patientId: string }) {
       {/* Desktop layout: sidebar + detail */}
       <div className="hidden lg:flex h-screen overflow-hidden">
         <div className="w-64 xl:w-72 shrink-0 overflow-hidden">
-          <PatientSidebar currentPatientId={patientId} onSelect={handleSidebarSelect} />
+          <PatientSidebar
+            currentPatientId={patientId}
+            onSelect={handleSidebarSelect}
+          />
         </div>
         <div className="flex-1 overflow-hidden">
           <PatientDetailView patientId={patientId} />

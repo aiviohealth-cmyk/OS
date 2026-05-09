@@ -22,12 +22,15 @@ function DisclaimerModal({
       className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40"
     >
       <div className="bg-white rounded-2xl shadow-xl max-w-sm w-full p-6 space-y-4">
-        <h2 id="restart-title" className="text-base font-semibold text-slate-900">
+        <h2
+          id="restart-title"
+          className="text-base font-semibold text-slate-900"
+        >
           Einrichtungsassistent neu starten?
         </h2>
         <p className="text-sm text-slate-600">
-          Bereits gespeicherte Daten bleiben erhalten. Sie können den Assistenten jederzeit erneut
-          abbrechen.
+          Bereits gespeicherte Daten bleiben erhalten. Sie können den
+          Assistenten jederzeit erneut abbrechen.
         </p>
         <div className="flex gap-3 pt-1">
           <button
@@ -61,18 +64,21 @@ export default function EinstellungenPage() {
     if (rawTenant && token) {
       try {
         const tenant = JSON.parse(rawTenant) as { tenantId: string };
-        await fetch(`${API_URL}/api/v1/tenants/${tenant.tenantId}/setup-progress`, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`,
+        await fetch(
+          `${API_URL}/api/v1/tenants/${tenant.tenantId}/setup-progress`,
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${token}`,
+            },
+            body: JSON.stringify({
+              currentStep: 0,
+              stepsCompleted: [],
+              data: {},
+            }),
           },
-          body: JSON.stringify({
-            currentStep: 0,
-            stepsCompleted: [],
-            data: {},
-          }),
-        });
+        );
       } catch {
         // best-effort
       }
@@ -106,10 +112,16 @@ export default function EinstellungenPage() {
               strokeWidth={2}
               aria-hidden="true"
             >
-              <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                d="M15 19l-7-7 7-7"
+              />
             </svg>
           </Link>
-          <h1 className="text-base font-semibold text-slate-900">Einstellungen</h1>
+          <h1 className="text-base font-semibold text-slate-900">
+            Einstellungen
+          </h1>
         </header>
 
         <div className="max-w-lg mx-auto px-4 py-6 space-y-4">
@@ -122,9 +134,12 @@ export default function EinstellungenPage() {
             </div>
             <div className="px-4 py-4 flex items-center justify-between gap-4">
               <div>
-                <p className="text-sm font-medium text-slate-900">Einrichtungsassistent</p>
+                <p className="text-sm font-medium text-slate-900">
+                  Einrichtungsassistent
+                </p>
                 <p className="text-xs text-slate-500 mt-0.5">
-                  Unternehmensdaten, Standort, Team, Kostenträger und Bankverbindung
+                  Unternehmensdaten, Standort, Team, Kostenträger und
+                  Bankverbindung
                 </p>
               </div>
               <button
@@ -149,8 +164,12 @@ export default function EinstellungenPage() {
               className="px-4 py-4 flex items-center justify-between gap-4 hover:bg-slate-50 transition-colors"
             >
               <div>
-                <p className="text-sm font-medium text-slate-900">Abonnement &amp; Abrechnung</p>
-                <p className="text-xs text-slate-500 mt-0.5">Plan, Rechnungen, SEPA-Mandat</p>
+                <p className="text-sm font-medium text-slate-900">
+                  Abonnement &amp; Abrechnung
+                </p>
+                <p className="text-xs text-slate-500 mt-0.5">
+                  Plan, Rechnungen, SEPA-Mandat
+                </p>
               </div>
               <svg
                 className="w-4 h-4 text-slate-400 flex-shrink-0"
@@ -160,7 +179,11 @@ export default function EinstellungenPage() {
                 strokeWidth={2}
                 aria-hidden="true"
               >
-                <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="M9 5l7 7-7 7"
+                />
               </svg>
             </Link>
           </div>

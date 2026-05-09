@@ -5,7 +5,11 @@ import { patients } from "./patients.js";
 import { users } from "./users.js";
 
 export const annexTypeEnum = pgEnum("annex_type", ["A", "B", "C", "D"]);
-export const annexActionEnum = pgEnum("annex_action", ["signed", "revoked", "acknowledged"]);
+export const annexActionEnum = pgEnum("annex_action", [
+  "signed",
+  "revoked",
+  "acknowledged",
+]);
 
 export const annexAuditLog = pgTable("annex_audit_log", {
   id: text("id").primaryKey().default("gen_random_uuid()"),
@@ -22,8 +26,12 @@ export const annexAuditLog = pgTable("annex_audit_log", {
   action: annexActionEnum("action").notNull(),
   deviceId: text("device_id"),
   ipAddress: varchar("ip_address", { length: 45 }),
-  actorUserId: text("actor_user_id").references(() => users.id, { onDelete: "set null" }),
-  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  actorUserId: text("actor_user_id").references(() => users.id, {
+    onDelete: "set null",
+  }),
+  createdAt: timestamp("created_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
 });
 
 export type AnnexAuditLog = typeof annexAuditLog.$inferSelect;

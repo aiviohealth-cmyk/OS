@@ -33,13 +33,21 @@ export const leistungskomplexe = pgTable(
     validFrom: date("valid_from").notNull(),
     validUntil: date("valid_until"),
     // Timestamps
-    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
-    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
   },
   (table) => ({
     // UNIQUE constraint: one LK per (bundesland, lk_number, valid_from)
-    uniquePerValidFrom: unique().on(table.bundesland, table.lkNumber, table.validFrom),
-  })
+    uniquePerValidFrom: unique().on(
+      table.bundesland,
+      table.lkNumber,
+      table.validFrom,
+    ),
+  }),
 );
 
 export type Leistungskomplex = typeof leistungskomplexe.$inferSelect;

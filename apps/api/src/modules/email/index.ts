@@ -4,7 +4,7 @@ import type { EmailDispatchService } from "./services/email-dispatch.service.js"
 
 export async function registerEmailModule(
   fastify: FastifyInstance,
-  dispatchService: EmailDispatchService
+  dispatchService: EmailDispatchService,
 ) {
   await fastify.register(async (instance) => {
     await registerEmailRoutes(instance, dispatchService);

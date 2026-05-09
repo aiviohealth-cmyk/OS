@@ -7,7 +7,9 @@ export const stripeWebhookEvents = pgTable("stripe_webhook_events", {
   payload: jsonb("payload").notNull(),
   processedAt: timestamp("processed_at", { withTimezone: true }),
   processingError: text("processing_error"),
-  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  createdAt: timestamp("created_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
 });
 
 export type StripeWebhookEvent = typeof stripeWebhookEvents.$inferSelect;

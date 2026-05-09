@@ -32,12 +32,16 @@ export async function billingPeriodsRoutes(fastify: FastifyInstance) {
 
       const periods = await billingPeriodsService.listPeriods(tenantId, {
         status: request.query.status,
-        limit: request.query.limit ? Number.parseInt(request.query.limit, 10) : 100,
-        offset: request.query.offset ? Number.parseInt(request.query.offset, 10) : 0,
+        limit: request.query.limit
+          ? Number.parseInt(request.query.limit, 10)
+          : 100,
+        offset: request.query.offset
+          ? Number.parseInt(request.query.offset, 10)
+          : 0,
       });
 
       return reply.send(periods);
-    }
+    },
   );
 
   // GET /v1/billing/periods/:id
@@ -60,13 +64,16 @@ export async function billingPeriodsRoutes(fastify: FastifyInstance) {
         return reply.status(401).send({ error: "Unauthorized" });
       }
 
-      const period = await billingPeriodsService.getPeriod(tenantId, request.params.id);
+      const period = await billingPeriodsService.getPeriod(
+        tenantId,
+        request.params.id,
+      );
       if (!period) {
         return reply.status(404).send({ error: "Period not found" });
       }
 
       return reply.send(period);
-    }
+    },
   );
 
   // POST /v1/billing/periods/:year/:month/close
@@ -75,7 +82,8 @@ export async function billingPeriodsRoutes(fastify: FastifyInstance) {
     {
       onRequest: [fastify.authenticate],
       schema: {
-        description: "Close a billing period and generate claims from confirmed service records",
+        description:
+          "Close a billing period and generate claims from confirmed service records",
         tags: ["Billing"],
         params: {
           type: "object",
@@ -104,11 +112,15 @@ export async function billingPeriodsRoutes(fastify: FastifyInstance) {
           return reply.status(400).send({ error: "Invalid month" });
         }
 
-        const result = await billingPeriodsService.closePeriod(tenantId, year, month);
+        const result = await billingPeriodsService.closePeriod(
+          tenantId,
+          year,
+          month,
+        );
         return reply.status(201).send(result);
       } catch (error) {
         return reply.status(400).send({ error: String(error) });
       }
-    }
+    },
   );
 }

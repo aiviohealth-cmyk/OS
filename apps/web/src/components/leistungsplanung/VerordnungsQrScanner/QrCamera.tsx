@@ -88,7 +88,9 @@ export const QrCamera: React.FC<QrCameraProps> = ({ onScan, active }) => {
       })
       .catch((err) => {
         if (!cancelled) {
-          setError(err instanceof Error ? err.message : "Kamera nicht verfügbar");
+          setError(
+            err instanceof Error ? err.message : "Kamera nicht verfügbar",
+          );
         }
       });
 

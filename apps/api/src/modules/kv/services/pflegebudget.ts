@@ -81,12 +81,14 @@ export class PflegebudgetService {
   async getForPatient(
     patientId: string,
     year: number,
-    month: number
+    month: number,
   ): Promise<PflegebudgetSummary> {
     const [patient] = await db
       .select({ id: patients.id, pflegeGrad: patients.pflegeGrad })
       .from(patients)
-      .where(and(eq(patients.id, patientId), eq(patients.tenantId, this.tenantId)));
+      .where(
+        and(eq(patients.id, patientId), eq(patients.tenantId, this.tenantId)),
+      );
 
     if (!patient) throw new Error("Patient nicht gefunden");
 
@@ -107,7 +109,7 @@ export class PflegebudgetService {
         "monthly",
         SGB_XI_36_MONTHLY_CENTS[pg] ?? 0,
         plannedMonthly,
-        usedMonthly
+        usedMonthly,
       ),
       this.buildBudget(
         "sgb_xi_37",
@@ -115,7 +117,7 @@ export class PflegebudgetService {
         "monthly",
         SGB_XI_37_MONTHLY_CENTS[pg] ?? 0,
         0, // Pflegegeld is not planned via Leistungsplanung
-        0
+        0,
       ),
       this.buildBudget(
         "sgb_xi_39",
@@ -123,7 +125,7 @@ export class PflegebudgetService {
         "annual",
         SGB_XI_39_ANNUAL_CENTS[pg] ?? 0,
         0,
-        usedAnnual
+        usedAnnual,
       ),
       this.buildBudget(
         "sgb_xi_45b",
@@ -131,7 +133,7 @@ export class PflegebudgetService {
         "monthly",
         SGB_XI_45B_MONTHLY_CENTS[pg] ?? 0,
         0,
-        0
+        0,
       ),
     ];
 
@@ -153,18 +155,25 @@ export class PflegebudgetService {
   // Check if a new Leistungsplanung would exceed the §36 budget
   async checkBudget(
     patientId: string,
-    additionalMonthlyCents: number
-  ): Promise<{ withinBudget: boolean; remainingCents: number; pgBudgetCents: number }> {
+    additionalMonthlyCents: number,
+  ): Promise<{
+    withinBudget: boolean;
+    remainingCents: number;
+    pgBudgetCents: number;
+  }> {
     const [patient] = await db
       .select({ pflegeGrad: patients.pflegeGrad })
       .from(patients)
-      .where(and(eq(patients.id, patientId), eq(patients.tenantId, this.tenantId)));
+      .where(
+        and(eq(patients.id, patientId), eq(patients.tenantId, this.tenantId)),
+      );
 
     if (!patient) throw new Error("Patient nicht gefunden");
 
     const pgBudgetCents = SGB_XI_36_MONTHLY_CENTS[patient.pflegeGrad] ?? 0;
     const plannedCents = await this.calcPlannedMonthlyCents(patientId);
-    const remainingCents = pgBudgetCents - plannedCents - additionalMonthlyCents;
+    const remainingCents =
+      pgBudgetCents - plannedCents - additionalMonthlyCents;
 
     return {
       withinBudget: remainingCents >= 0,
@@ -179,7 +188,7 @@ export class PflegebudgetService {
     period: "monthly" | "annual",
     budgetCents: number,
     plannedCents: number,
-    usedCents: number
+    usedCents: number,
   ): BudgetPosition {
     const remainingCents = budgetCents - plannedCents - usedCents;
     return {
@@ -204,8 +213,8 @@ export class PflegebudgetService {
           eq(leistungsplanungen.tenantId, this.tenantId),
           eq(leistungsplanungen.patientId, patientId),
           eq(leistungsplanungen.status, "freigegeben"),
-          isNull(leistungsplanungen.deletedAt)
-        )
+          isNull(leistungsplanungen.deletedAt),
+        ),
       );
 
     if (activePlanungen.length === 0) return 0;
@@ -220,8 +229,8 @@ export class PflegebudgetService {
       .where(
         and(
           eq(leistungsplanungPositionen.tenantId, this.tenantId),
-          sql`"leistungsplanung_id" = ANY(${sql.raw(`ARRAY['${planungIds.join("','")}']::text[]`)})`
-        )
+          sql`"leistungsplanung_id" = ANY(${sql.raw(`ARRAY['${planungIds.join("','")}']::text[]`)})`,
+        ),
       );
 
     return Number(result[0]?.total ?? 0);
@@ -231,7 +240,7 @@ export class PflegebudgetService {
   private async calcUsedMonthlyCents(
     patientId: string,
     year: number,
-    month: number
+    month: number,
   ): Promise<number> {
     // leistungsnachweise are linked to patients via tours/visits
     // For now return 0 — full billing integration is in a follow-up
@@ -239,7 +248,10 @@ export class PflegebudgetService {
   }
 
   // Sum used cents from billed Leistungsnachweise for the whole year (for §39)
-  private async calcUsedAnnualCents(patientId: string, year: number): Promise<number> {
+  private async calcUsedAnnualCents(
+    patientId: string,
+    year: number,
+  ): Promise<number> {
     return 0;
   }
 

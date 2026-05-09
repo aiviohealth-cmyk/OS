@@ -47,7 +47,9 @@ export const DocumentationEditor: React.FC<DocumentationEditorProps> = ({
     if (!showTemplates) return;
     if (e.key === "ArrowDown") {
       e.preventDefault();
-      setSelectedTemplateIndex((prev) => (prev < templates.length - 1 ? prev + 1 : prev));
+      setSelectedTemplateIndex((prev) =>
+        prev < templates.length - 1 ? prev + 1 : prev,
+      );
     } else if (e.key === "ArrowUp") {
       e.preventDefault();
       setSelectedTemplateIndex((prev) => (prev > 0 ? prev - 1 : -1));
@@ -97,7 +99,9 @@ export const DocumentationEditor: React.FC<DocumentationEditorProps> = ({
             ✕
           </button>
         </div>
-        <p className="text-caption text-slate-600 dark:text-slate-400">{patientName}</p>
+        <p className="text-caption text-slate-600 dark:text-slate-400">
+          {patientName}
+        </p>
       </div>
 
       {/* Section Tabs */}
@@ -239,7 +243,9 @@ export const DocumentationEditor: React.FC<DocumentationEditorProps> = ({
           <div className="flex justify-between items-center">
             <Badge variant="info">Status: {doc.currentEntry.status}</Badge>
             <Badge variant="default">
-              {new Date(doc.currentEntry.updatedAt || Date.now()).toLocaleTimeString("de-DE", {
+              {new Date(
+                doc.currentEntry.updatedAt || Date.now(),
+              ).toLocaleTimeString("de-DE", {
                 hour: "2-digit",
                 minute: "2-digit",
               })}
@@ -253,7 +259,9 @@ export const DocumentationEditor: React.FC<DocumentationEditorProps> = ({
             <p className="text-body font-medium text-error-900 dark:text-error-100">
               ⚠ Fehler beim Speichern
             </p>
-            <p className="text-caption text-error-700 dark:text-error-300 mt-1">{saveError}</p>
+            <p className="text-caption text-error-700 dark:text-error-300 mt-1">
+              {saveError}
+            </p>
           </div>
         )}
 

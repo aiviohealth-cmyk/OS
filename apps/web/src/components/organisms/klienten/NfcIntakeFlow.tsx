@@ -63,7 +63,9 @@ function parseVCard(vcard: string): Partial<KlientIntakeDaten> {
   return {
     vorname: nameParts.slice(0, -1).join(" ") || undefined,
     nachname: nameParts[nameParts.length - 1] || undefined,
-    geburtsdatum: bday ? bday.replace(/(\d{4})(\d{2})(\d{2})/, "$1-$2-$3") : undefined,
+    geburtsdatum: bday
+      ? bday.replace(/(\d{4})(\d{2})(\d{2})/, "$1-$2-$3")
+      : undefined,
   };
 }
 
@@ -81,10 +83,15 @@ function parseEgkXml(xml: string): Partial<KlientIntakeDaten> {
   };
 }
 
-export function NfcIntakeFlow({ onData, onFallback, onCancel }: NfcIntakeFlowProps) {
+export function NfcIntakeFlow({
+  onData,
+  onFallback,
+  onCancel,
+}: NfcIntakeFlowProps) {
   const [state, setState] = useState<NfcState>("idle");
   const [error, setError] = useState<string | null>(null);
-  const [abortController, setAbortController] = useState<AbortController | null>(null);
+  const [abortController, setAbortController] =
+    useState<AbortController | null>(null);
 
   const isSupported = typeof window !== "undefined" && "NDEFReader" in window;
 
@@ -125,7 +132,7 @@ export function NfcIntakeFlow({ onData, onFallback, onCancel }: NfcIntakeFlowPro
       setError(
         msg.includes("permission") || msg.includes("denied")
           ? "NFC-Zugriff verweigert. Bitte prüfen Sie die Browser-Berechtigungen."
-          : msg
+          : msg,
       );
       setState("error");
     }
@@ -143,10 +150,12 @@ export function NfcIntakeFlow({ onData, onFallback, onCancel }: NfcIntakeFlowPro
           <AlertIcon className="w-8 h-8 text-yellow-500" />
         </div>
         <div>
-          <h3 className="font-semibold text-gray-900 text-lg">NFC nicht verfügbar</h3>
+          <h3 className="font-semibold text-gray-900 text-lg">
+            NFC nicht verfügbar
+          </h3>
           <p className="text-sm text-gray-500 mt-1">
-            Dieses Gerät oder der Browser unterstützt keine Web-NFC-Funktion. Bitte Chrome auf
-            Android verwenden oder manuell eingeben.
+            Dieses Gerät oder der Browser unterstützt keine Web-NFC-Funktion.
+            Bitte Chrome auf Android verwenden oder manuell eingeben.
           </p>
         </div>
         <button
@@ -156,7 +165,11 @@ export function NfcIntakeFlow({ onData, onFallback, onCancel }: NfcIntakeFlowPro
         >
           Manuell eingeben
         </button>
-        <button type="button" onClick={onCancel} className="text-sm text-gray-400">
+        <button
+          type="button"
+          onClick={onCancel}
+          className="text-sm text-gray-400"
+        >
           Abbrechen
         </button>
       </div>
@@ -174,7 +187,9 @@ export function NfcIntakeFlow({ onData, onFallback, onCancel }: NfcIntakeFlowPro
           </div>
         </div>
         <div>
-          <h3 className="font-semibold text-gray-900 text-lg">Karte auflegen</h3>
+          <h3 className="font-semibold text-gray-900 text-lg">
+            Karte auflegen
+          </h3>
           <p className="text-sm text-gray-500 mt-1">
             Halten Sie die Krankenkassenkarte an die Rückseite des Geräts
           </p>
@@ -197,7 +212,9 @@ export function NfcIntakeFlow({ onData, onFallback, onCancel }: NfcIntakeFlowPro
           <CheckIcon className="w-8 h-8 text-green-600" />
         </div>
         <h3 className="font-semibold text-gray-900 text-lg">Karte gelesen</h3>
-        <p className="text-sm text-gray-500">Daten werden in das Formular übertragen…</p>
+        <p className="text-sm text-gray-500">
+          Daten werden in das Formular übertragen…
+        </p>
       </div>
     );
   }
@@ -209,7 +226,9 @@ export function NfcIntakeFlow({ onData, onFallback, onCancel }: NfcIntakeFlowPro
           <AlertIcon className="w-8 h-8 text-red-500" />
         </div>
         <div>
-          <h3 className="font-semibold text-gray-900 text-lg">Fehler beim Lesen</h3>
+          <h3 className="font-semibold text-gray-900 text-lg">
+            Fehler beim Lesen
+          </h3>
           <p className="text-sm text-gray-500 mt-1">{error}</p>
         </div>
         <div className="flex flex-col w-full gap-3">
@@ -239,10 +258,12 @@ export function NfcIntakeFlow({ onData, onFallback, onCancel }: NfcIntakeFlowPro
         <NfcWaveIcon className="w-12 h-12 text-blue-500" />
       </div>
       <div>
-        <h3 className="font-semibold text-gray-900 text-lg">Krankenkassenkarte (NFC)</h3>
+        <h3 className="font-semibold text-gray-900 text-lg">
+          Krankenkassenkarte (NFC)
+        </h3>
         <p className="text-sm text-gray-500 mt-1 leading-relaxed">
-          Gerät muss NFC-fähig sein. Die Karte auflegen und Stammdaten werden automatisch
-          übernommen.
+          Gerät muss NFC-fähig sein. Die Karte auflegen und Stammdaten werden
+          automatisch übernommen.
         </p>
       </div>
       <div className="bg-blue-50 rounded-2xl p-4 w-full text-left">
@@ -263,7 +284,11 @@ export function NfcIntakeFlow({ onData, onFallback, onCancel }: NfcIntakeFlowPro
       >
         NFC-Scan starten
       </button>
-      <button type="button" onClick={onFallback} className="text-sm text-gray-400 underline">
+      <button
+        type="button"
+        onClick={onFallback}
+        className="text-sm text-gray-400 underline"
+      >
         Stattdessen manuell eingeben
       </button>
     </div>

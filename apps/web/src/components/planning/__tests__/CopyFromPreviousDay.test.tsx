@@ -30,23 +30,37 @@ describe("CopyFromPreviousDay", () => {
   });
 
   it("renders copy button", () => {
-    render(<CopyFromPreviousDay currentDateString="2026-05-06" onCopySuccess={onCopySuccess} />, {
-      wrapper,
-    });
+    render(
+      <CopyFromPreviousDay
+        currentDateString="2026-05-06"
+        onCopySuccess={onCopySuccess}
+      />,
+      {
+        wrapper,
+      },
+    );
     expect(screen.getByText("Aus Vortag kopieren")).toBeInTheDocument();
   });
 
   it("shows confirmation dialog when button is clicked", async () => {
-    render(<CopyFromPreviousDay currentDateString="2026-05-06" onCopySuccess={onCopySuccess} />, {
-      wrapper,
-    });
+    render(
+      <CopyFromPreviousDay
+        currentDateString="2026-05-06"
+        onCopySuccess={onCopySuccess}
+      />,
+      {
+        wrapper,
+      },
+    );
 
     fireEvent.click(screen.getByText("Aus Vortag kopieren"));
 
     await waitFor(() => {
       expect(screen.getByText("Touren kopieren")).toBeInTheDocument();
       expect(
-        screen.getByText(/Möchten Sie Touren vom 2026-05-05 in den Plan vom 2026-05-06 kopieren/)
+        screen.getByText(
+          /Möchten Sie Touren vom 2026-05-05 in den Plan vom 2026-05-06 kopieren/,
+        ),
       ).toBeInTheDocument();
     });
   });
@@ -54,19 +68,30 @@ describe("CopyFromPreviousDay", () => {
   it("calls API with correct parameters when confirmed", async () => {
     vi.mocked(apiClient.post).mockResolvedValue({ copiedTours: [] });
 
-    render(<CopyFromPreviousDay currentDateString="2026-05-06" onCopySuccess={onCopySuccess} />, {
-      wrapper,
-    });
+    render(
+      <CopyFromPreviousDay
+        currentDateString="2026-05-06"
+        onCopySuccess={onCopySuccess}
+      />,
+      {
+        wrapper,
+      },
+    );
 
     fireEvent.click(screen.getByText("Aus Vortag kopieren"));
-    await waitFor(() => expect(screen.getByText("Touren kopieren")).toBeInTheDocument());
+    await waitFor(() =>
+      expect(screen.getByText("Touren kopieren")).toBeInTheDocument(),
+    );
     fireEvent.click(screen.getByText("Kopieren"));
 
     await waitFor(() => {
-      expect(apiClient.post).toHaveBeenCalledWith("/v1/planning/copy-from-date", {
-        targetDate: "2026-05-06",
-        sourceDate: "2026-05-05",
-      });
+      expect(apiClient.post).toHaveBeenCalledWith(
+        "/v1/planning/copy-from-date",
+        {
+          targetDate: "2026-05-06",
+          sourceDate: "2026-05-05",
+        },
+      );
     });
 
     expect(onCopySuccess).toHaveBeenCalled();
@@ -92,17 +117,29 @@ describe("CopyFromPreviousDay", () => {
 
     vi.mocked(apiClient.post).mockResolvedValue(mockResponse);
 
-    render(<CopyFromPreviousDay currentDateString="2026-05-06" onCopySuccess={onCopySuccess} />, {
-      wrapper,
-    });
+    render(
+      <CopyFromPreviousDay
+        currentDateString="2026-05-06"
+        onCopySuccess={onCopySuccess}
+      />,
+      {
+        wrapper,
+      },
+    );
 
     fireEvent.click(screen.getByText("Aus Vortag kopieren"));
-    await waitFor(() => expect(screen.getByText("Touren kopieren")).toBeInTheDocument());
+    await waitFor(() =>
+      expect(screen.getByText("Touren kopieren")).toBeInTheDocument(),
+    );
     fireEvent.click(screen.getByText("Kopieren"));
 
     await waitFor(() => {
-      expect(screen.getByText(/1 Einsätze können nicht übernommen werden/)).toBeInTheDocument();
-      expect(screen.getByText("Erika Musterfrau — Klient inaktiv")).toBeInTheDocument();
+      expect(
+        screen.getByText(/1 Einsätze können nicht übernommen werden/),
+      ).toBeInTheDocument();
+      expect(
+        screen.getByText("Erika Musterfrau — Klient inaktiv"),
+      ).toBeInTheDocument();
     });
   });
 
@@ -126,18 +163,30 @@ describe("CopyFromPreviousDay", () => {
 
     vi.mocked(apiClient.post).mockResolvedValue(mockResponse);
 
-    render(<CopyFromPreviousDay currentDateString="2026-05-06" onCopySuccess={onCopySuccess} />, {
-      wrapper,
-    });
+    render(
+      <CopyFromPreviousDay
+        currentDateString="2026-05-06"
+        onCopySuccess={onCopySuccess}
+      />,
+      {
+        wrapper,
+      },
+    );
 
     fireEvent.click(screen.getByText("Aus Vortag kopieren"));
-    await waitFor(() => expect(screen.getByText("Touren kopieren")).toBeInTheDocument());
+    await waitFor(() =>
+      expect(screen.getByText("Touren kopieren")).toBeInTheDocument(),
+    );
     fireEvent.click(screen.getByText("Kopieren"));
 
     await waitFor(() =>
-      expect(screen.getByText(/1 Einsätze können nicht übernommen werden/)).toBeInTheDocument()
+      expect(
+        screen.getByText(/1 Einsätze können nicht übernommen werden/),
+      ).toBeInTheDocument(),
     );
-    fireEvent.click(screen.getByText("Trotzdem kopieren + ungültige entfernen"));
+    fireEvent.click(
+      screen.getByText("Trotzdem kopieren + ungültige entfernen"),
+    );
 
     await waitFor(() => expect(onCopySuccess).toHaveBeenCalled());
   });

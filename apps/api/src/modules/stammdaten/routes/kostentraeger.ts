@@ -32,13 +32,20 @@ export async function registerKostentraegerRoutes(fastify: any) {
     async (request: FastifyRequest, reply: FastifyReply) => {
       try {
         const tenantId = (request.user as any).tenantId;
-        const { page = 1, limit = 50, search, type, active } = request.query as any;
+        const {
+          page = 1,
+          limit = 50,
+          search,
+          type,
+          active,
+        } = request.query as any;
 
         const service = new KostentraegerService(tenantId);
         const result = await service.list(page, limit, {
           search,
           type,
-          active: active === "true" ? true : active === "false" ? false : undefined,
+          active:
+            active === "true" ? true : active === "false" ? false : undefined,
         });
 
         return reply.code(200).send({
@@ -53,11 +60,14 @@ export async function registerKostentraegerRoutes(fastify: any) {
         return reply.code(400).send({
           error: {
             code: "LIST_ERROR",
-            message: error instanceof Error ? error.message : "Failed to list Kostenträger",
+            message:
+              error instanceof Error
+                ? error.message
+                : "Failed to list Kostenträger",
           },
         });
       }
-    }
+    },
   );
 
   // POST /api/v1/kostentraeger - Create Kostenträger
@@ -104,11 +114,14 @@ export async function registerKostentraegerRoutes(fastify: any) {
         return reply.code(400).send({
           error: {
             code: "CREATE_ERROR",
-            message: error instanceof Error ? error.message : "Failed to create Kostenträger",
+            message:
+              error instanceof Error
+                ? error.message
+                : "Failed to create Kostenträger",
           },
         });
       }
-    }
+    },
   );
 
   // GET /api/v1/kostentraeger/:id - Get Kostenträger by ID
@@ -149,11 +162,14 @@ export async function registerKostentraegerRoutes(fastify: any) {
         return reply.code(400).send({
           error: {
             code: "GET_ERROR",
-            message: error instanceof Error ? error.message : "Failed to get Kostenträger",
+            message:
+              error instanceof Error
+                ? error.message
+                : "Failed to get Kostenträger",
           },
         });
       }
-    }
+    },
   );
 
   // GET /api/v1/kostentraeger/by-ik/:ikNummer - Get Kostenträger by IK-Nummer
@@ -194,11 +210,14 @@ export async function registerKostentraegerRoutes(fastify: any) {
         return reply.code(400).send({
           error: {
             code: "GET_ERROR",
-            message: error instanceof Error ? error.message : "Failed to get Kostenträger",
+            message:
+              error instanceof Error
+                ? error.message
+                : "Failed to get Kostenträger",
           },
         });
       }
-    }
+    },
   );
 
   // PATCH /api/v1/kostentraeger/:id - Update Kostenträger
@@ -249,11 +268,14 @@ export async function registerKostentraegerRoutes(fastify: any) {
         return reply.code(400).send({
           error: {
             code: "UPDATE_ERROR",
-            message: error instanceof Error ? error.message : "Failed to update Kostenträger",
+            message:
+              error instanceof Error
+                ? error.message
+                : "Failed to update Kostenträger",
           },
         });
       }
-    }
+    },
   );
 
   // PATCH /api/v1/kostentraeger/:id/active - Toggle active status
@@ -308,10 +330,13 @@ export async function registerKostentraegerRoutes(fastify: any) {
         return reply.code(400).send({
           error: {
             code: "UPDATE_ERROR",
-            message: error instanceof Error ? error.message : "Failed to update Kostenträger",
+            message:
+              error instanceof Error
+                ? error.message
+                : "Failed to update Kostenträger",
           },
         });
       }
-    }
+    },
   );
 }

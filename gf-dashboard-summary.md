@@ -1,7 +1,9 @@
 # GF Dashboard: Change Suggestions for v1
+
 From synthesis of all spec docs in workspace.
 
 ## Quick Wins (for GF Dashboard)
+
 1. **Multi-tenant switcher** placed at top right + tenant abbreviation
 2. **KPI tiles swipeable horizontally** (mobile 1-up, desktop in row)
 3. **Grid resize** – each KPI card’s grid can collapse/expand (subsume UI).
@@ -13,10 +15,12 @@ From synthesis of all spec docs in workspace.
 <br>
 
 ## Design inconsistencies
-- *0*. Resizing using browser resizing? use CSS `grid-template-columns: 1fr 1fr` for desktop.
+
+- _0_. Resizing using browser resizing? use CSS `grid-template-columns: 1fr 1fr` for desktop.
 - Touch-friendly zone (grid items) .
 
-## OKR: `dashboard-gf-v1` 
+## OKR: `dashboard-gf-v1`
+
 - KPI metrics: defintions not finalized. Will test with GF in research interviews (target 2 GF).<br/>
 - Mobile breakpoint threshold: < 640px<br/>
 - Grid fails gracefully between 2fx 1col.

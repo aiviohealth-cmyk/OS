@@ -26,7 +26,11 @@ export const elwStatusEnum = pgEnum("elw_status", [
   "corrected",
 ]);
 
-export const elwSgbParagraphEnum = pgEnum("elw_sgb_paragraph", ["36", "39", "45b"]);
+export const elwSgbParagraphEnum = pgEnum("elw_sgb_paragraph", [
+  "36",
+  "39",
+  "45b",
+]);
 
 export const elwRecords = pgTable("elw_records", {
   id: text("id").primaryKey().default("gen_random_uuid()"),
@@ -52,7 +56,9 @@ export const elwRecords = pgTable("elw_records", {
       leistungszeitraumBis: string;
     }>()
     .notNull(),
-  caregiverConfirmationAt: timestamp("caregiver_confirmation_at", { withTimezone: true }),
+  caregiverConfirmationAt: timestamp("caregiver_confirmation_at", {
+    withTimezone: true,
+  }),
   caregiverId: text("caregiver_id"),
   status: elwStatusEnum("status").notNull().default("draft"),
   kimNachrichtId: text("kim_nachricht_id"),
@@ -63,8 +69,12 @@ export const elwRecords = pgTable("elw_records", {
   rejectionReason: text("rejection_reason"),
   dtaPayload: bytea("dta_payload"),
   transmissionCount: integer("transmission_count").notNull().default(0),
-  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
-  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  createdAt: timestamp("created_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
 });
 
 export type ElwRecord = typeof elwRecords.$inferSelect;

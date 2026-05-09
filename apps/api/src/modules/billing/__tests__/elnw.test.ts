@@ -137,11 +137,19 @@ describe("eLNW XML Generator + Clearinghouse Submission", () => {
   });
 
   afterAll(async () => {
-    await db.delete(elnwSubmissions).where(eq(elnwSubmissions.tenantId, TENANT_ID));
-    await db.delete(billingPositions).where(eq(billingPositions.claimId, CLAIM_ID));
+    await db
+      .delete(elnwSubmissions)
+      .where(eq(elnwSubmissions.tenantId, TENANT_ID));
+    await db
+      .delete(billingPositions)
+      .where(eq(billingPositions.claimId, CLAIM_ID));
     await db.delete(billingClaims).where(eq(billingClaims.tenantId, TENANT_ID));
-    await db.delete(serviceRecords).where(eq(serviceRecords.tenantId, TENANT_ID));
-    await db.delete(billingPeriods).where(eq(billingPeriods.tenantId, TENANT_ID));
+    await db
+      .delete(serviceRecords)
+      .where(eq(serviceRecords.tenantId, TENANT_ID));
+    await db
+      .delete(billingPeriods)
+      .where(eq(billingPeriods.tenantId, TENANT_ID));
     await db.delete(patients).where(eq(patients.tenantId, TENANT_ID));
     await db.delete(staff).where(eq(staff.tenantId, TENANT_ID));
     await db.delete(kostentraeger).where(eq(kostentraeger.tenantId, TENANT_ID));
@@ -153,11 +161,15 @@ describe("eLNW XML Generator + Clearinghouse Submission", () => {
       const generator = new ElnwGenerator();
       const result = await generator.generateXml(TENANT_ID, CLAIM_ID);
 
-      expect(result.xml).toContain('xmlns="http://www.gkv-datenaustausch.de/schemas/elnw/6.0"');
+      expect(result.xml).toContain(
+        'xmlns="http://www.gkv-datenaustausch.de/schemas/elnw/6.0"',
+      );
       expect(result.xml).toContain("<Version>6.0</Version>");
       expect(result.xml).toContain("<IK>111222333</IK>");
       expect(result.xml).toContain("<IK>102111222</IK>");
-      expect(result.xml).toContain("<Versichertennummer>M123456789</Versichertennummer>");
+      expect(result.xml).toContain(
+        "<Versichertennummer>M123456789</Versichertennummer>",
+      );
       expect(result.xml).toContain("<Nachname>Müller</Nachname>");
       expect(result.xml).toContain("<Vorname>Gerta</Vorname>");
       expect(result.xml).toContain("<Von>2026-04-01</Von>");
@@ -183,7 +195,10 @@ describe("eLNW XML Generator + Clearinghouse Submission", () => {
     it("throws for unknown claim", async () => {
       const generator = new ElnwGenerator();
       await expect(
-        generator.generateXml(TENANT_ID, "00000000-0000-0000-0000-000000000000")
+        generator.generateXml(
+          TENANT_ID,
+          "00000000-0000-0000-0000-000000000000",
+        ),
       ).rejects.toThrow("not found");
     });
   });
@@ -205,14 +220,16 @@ describe("eLNW XML Generator + Clearinghouse Submission", () => {
     });
 
     it("skips resubmission when a pending record exists", async () => {
-      await expect(sharedService.submitClaim(TENANT_ID, CLAIM_ID)).rejects.toThrow(
-        "pending submission already exists"
-      );
+      await expect(
+        sharedService.submitClaim(TENANT_ID, CLAIM_ID),
+      ).rejects.toThrow("pending submission already exists");
     });
 
     it("polls pending submission and transitions to accepted", async () => {
       // Get the existing submission
-      const submissions = await sharedService.listSubmissions(TENANT_ID, { status: "pending" });
+      const submissions = await sharedService.listSubmissions(TENANT_ID, {
+        status: "pending",
+      });
       expect(submissions.length).toBeGreaterThanOrEqual(1);
 
       // First poll: still pending (pollCount < 2)
@@ -225,7 +242,9 @@ describe("eLNW XML Generator + Clearinghouse Submission", () => {
       expect(poll2.errors).toBe(0);
 
       // Verify DB record is now accepted
-      const accepted = await sharedService.listSubmissions(TENANT_ID, { status: "accepted" });
+      const accepted = await sharedService.listSubmissions(TENANT_ID, {
+        status: "accepted",
+      });
       expect(accepted.length).toBeGreaterThanOrEqual(1);
     });
 
@@ -245,7 +264,9 @@ describe("eLNW XML Generator + Clearinghouse Submission", () => {
 
       // The existing submission is now accepted, so no more pending — all claims can be submitted again
       // Reset by deleting accepted submissions first
-      await db.delete(elnwSubmissions).where(eq(elnwSubmissions.tenantId, TENANT_ID));
+      await db
+        .delete(elnwSubmissions)
+        .where(eq(elnwSubmissions.tenantId, TENANT_ID));
 
       const result = await service.submitPeriod(TENANT_ID, PERIOD_ID);
       expect(result.submitted).toBeGreaterThanOrEqual(1);

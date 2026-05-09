@@ -1,6 +1,9 @@
 import type { FastifyRequest, FastifyReply } from "fastify";
 import { SisAssessmentsService } from "../services/sis-assessments.js";
-import { CreateSisAssessmentSchema, UpdateSisAssessmentSchema } from "../schemas/index.js";
+import {
+  CreateSisAssessmentSchema,
+  UpdateSisAssessmentSchema,
+} from "../schemas/index.js";
 
 export async function registerSisAssessmentRoutes(fastify: any) {
   fastify.get(
@@ -19,11 +22,14 @@ export async function registerSisAssessmentRoutes(fastify: any) {
         return reply.code(400).send({
           error: {
             code: "LIST_ERROR",
-            message: error instanceof Error ? error.message : "Failed to list SIS assessments",
+            message:
+              error instanceof Error
+                ? error.message
+                : "Failed to list SIS assessments",
           },
         });
       }
-    }
+    },
   );
 
   fastify.post(
@@ -35,7 +41,10 @@ export async function registerSisAssessmentRoutes(fastify: any) {
         const userId = (request.user as any).sub;
         const { patientId } = request.params as { patientId: string };
 
-        const data = { ...CreateSisAssessmentSchema.parse(request.body), patientId };
+        const data = {
+          ...CreateSisAssessmentSchema.parse(request.body),
+          patientId,
+        };
 
         const service = new SisAssessmentsService(tenantId);
         const entry = await service.create(data, userId);
@@ -45,11 +54,14 @@ export async function registerSisAssessmentRoutes(fastify: any) {
         return reply.code(400).send({
           error: {
             code: "CREATE_ERROR",
-            message: error instanceof Error ? error.message : "Failed to create SIS assessment",
+            message:
+              error instanceof Error
+                ? error.message
+                : "Failed to create SIS assessment",
           },
         });
       }
-    }
+    },
   );
 
   fastify.get(
@@ -77,11 +89,14 @@ export async function registerSisAssessmentRoutes(fastify: any) {
         return reply.code(400).send({
           error: {
             code: "FETCH_ERROR",
-            message: error instanceof Error ? error.message : "Failed to fetch SIS assessment",
+            message:
+              error instanceof Error
+                ? error.message
+                : "Failed to fetch SIS assessment",
           },
         });
       }
-    }
+    },
   );
 
   fastify.patch(
@@ -102,10 +117,13 @@ export async function registerSisAssessmentRoutes(fastify: any) {
         return reply.code(400).send({
           error: {
             code: "UPDATE_ERROR",
-            message: error instanceof Error ? error.message : "Failed to update SIS assessment",
+            message:
+              error instanceof Error
+                ? error.message
+                : "Failed to update SIS assessment",
           },
         });
       }
-    }
+    },
   );
 }

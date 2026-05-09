@@ -37,24 +37,31 @@ export async function pflegevertraegeRoutes(fastify: FastifyInstance) {
       } catch (error) {
         return reply.status(400).send({ error: String(error) });
       }
-    }
+    },
   );
 
   // GET /v1/kv/contracts
-  fastify.get("/v1/kv/contracts", { onRequest: [fastify.authenticate] }, async (request, reply) => {
-    const tenantId = request.user?.tenantId;
-    if (!tenantId) return reply.status(401).send({ error: "Unauthorized" });
+  fastify.get(
+    "/v1/kv/contracts",
+    { onRequest: [fastify.authenticate] },
+    async (request, reply) => {
+      const tenantId = request.user?.tenantId;
+      if (!tenantId) return reply.status(401).send({ error: "Unauthorized" });
 
-    const { patientId, status, limit, offset } = request.query as Record<string, string>;
-    const svc = new PflegevertragService(tenantId);
-    const results = await svc.list({
-      patientId,
-      status,
-      limit: Number(limit) || 50,
-      offset: Number(offset) || 0,
-    });
-    return reply.send(results);
-  });
+      const { patientId, status, limit, offset } = request.query as Record<
+        string,
+        string
+      >;
+      const svc = new PflegevertragService(tenantId);
+      const results = await svc.list({
+        patientId,
+        status,
+        limit: Number(limit) || 50,
+        offset: Number(offset) || 0,
+      });
+      return reply.send(results);
+    },
+  );
 
   // GET /v1/kv/contracts/:id
   fastify.get(
@@ -69,7 +76,7 @@ export async function pflegevertraegeRoutes(fastify: FastifyInstance) {
       const contract = await svc.getWithLeistungen(id);
       if (!contract) return reply.status(404).send({ error: "Not found" });
       return reply.send(contract);
-    }
+    },
   );
 
   // PATCH /v1/kv/contracts/:id
@@ -90,7 +97,7 @@ export async function pflegevertraegeRoutes(fastify: FastifyInstance) {
       } catch (error) {
         return reply.status(400).send({ error: String(error) });
       }
-    }
+    },
   );
 
   // POST /v1/kv/contracts/:id/sign
@@ -110,7 +117,7 @@ export async function pflegevertraegeRoutes(fastify: FastifyInstance) {
       } catch (error) {
         return reply.status(400).send({ error: String(error) });
       }
-    }
+    },
   );
 
   // POST /v1/kv/contracts/:id/generate-tours
@@ -125,7 +132,7 @@ export async function pflegevertraegeRoutes(fastify: FastifyInstance) {
       const svc = new PflegevertragService(tenantId);
       const result = await svc.generateTours(id);
       return reply.send(result);
-    }
+    },
   );
 
   // GET /v1/kv/contracts/:id/pdf — contract PDF with all 4 DSGVO annexes appended
@@ -157,15 +164,18 @@ export async function pflegevertraegeRoutes(fastify: FastifyInstance) {
       const annexesContent = annexSvc.buildAllAnnexesContent(branding, patient);
 
       const pdfSvc = new PdfGeneratorService(tenantId);
-      const buffer = await pdfSvc.generatePflegevertragPdf(contract, annexesContent);
+      const buffer = await pdfSvc.generatePflegevertragPdf(
+        contract,
+        annexesContent,
+      );
 
       reply.header("Content-Type", "application/pdf");
       reply.header(
         "Content-Disposition",
-        `attachment; filename="Pflegevertrag-${contract.contractNumber}.pdf"`
+        `attachment; filename="Pflegevertrag-${contract.contractNumber}.pdf"`,
       );
       return reply.send(buffer);
-    }
+    },
   );
 
   // GET /v1/kv/contracts/:id/annexes/pdf — standalone DSGVO annexes PDF (A, B, C, D)
@@ -187,9 +197,9 @@ export async function pflegevertraegeRoutes(fastify: FastifyInstance) {
       reply.header("Content-Type", "application/pdf");
       reply.header(
         "Content-Disposition",
-        `attachment; filename="DSGVO-Anhaenge-${contract.contractNumber}.pdf"`
+        `attachment; filename="DSGVO-Anhaenge-${contract.contractNumber}.pdf"`,
       );
       return reply.send(buffer);
-    }
+    },
   );
 }

@@ -13,7 +13,11 @@ interface TourDetailProps {
   onDocumentationStart: () => void;
 }
 
-const TourDetail: React.FC<TourDetailProps> = ({ task, onBack, onDocumentationStart }) => {
+const TourDetail: React.FC<TourDetailProps> = ({
+  task,
+  onBack,
+  onDocumentationStart,
+}) => {
   const { isOnline } = useOfflineSync();
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
   const [completedTasks, setCompletedTasks] = useState<Set<string>>(new Set());
@@ -68,7 +72,9 @@ const TourDetail: React.FC<TourDetailProps> = ({ task, onBack, onDocumentationSt
           <h1 className="text-h2 font-bold text-primary-600 dark:text-primary-400">
             {task.patientName}
           </h1>
-          <p className="text-caption text-slate-600 dark:text-slate-400">{task.address}</p>
+          <p className="text-caption text-slate-600 dark:text-slate-400">
+            {task.address}
+          </p>
 
           {/* Timer */}
           <div className="flex items-center gap-3 pt-2">
@@ -86,7 +92,9 @@ const TourDetail: React.FC<TourDetailProps> = ({ task, onBack, onDocumentationSt
         {/* Care Type */}
         <Card>
           <CardContent className="py-4">
-            <p className="text-caption text-slate-600 dark:text-slate-400 mb-1">Leistungsart</p>
+            <p className="text-caption text-slate-600 dark:text-slate-400 mb-1">
+              Leistungsart
+            </p>
             <p className="text-h3 font-semibold text-slate-900 dark:text-slate-50">
               {task.careType}
             </p>
@@ -133,7 +141,9 @@ const TourDetail: React.FC<TourDetailProps> = ({ task, onBack, onDocumentationSt
               <h2 className="text-h3 font-semibold">📋 Notizen</h2>
             </CardHeader>
             <CardContent>
-              <p className="text-body text-slate-700 dark:text-slate-300">{task.notes}</p>
+              <p className="text-body text-slate-700 dark:text-slate-300">
+                {task.notes}
+              </p>
             </CardContent>
           </Card>
         )}
@@ -151,7 +161,12 @@ const TourDetail: React.FC<TourDetailProps> = ({ task, onBack, onDocumentationSt
           </Button>
 
           {!hasCheckedOut && (
-            <Button fullWidth variant="ghost" size="lg" onClick={() => setHasCheckedOut(true)}>
+            <Button
+              fullWidth
+              variant="ghost"
+              size="lg"
+              onClick={() => setHasCheckedOut(true)}
+            >
               ✓ Check-out
             </Button>
           )}

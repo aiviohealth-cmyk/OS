@@ -10,7 +10,9 @@ export class EventsService {
    * IP is hashed (SHA-256) before storage for DSGVO compliance.
    */
   async track(payload: TrackingEventPayload, rawIp?: string) {
-    const ipHash = rawIp ? createHash("sha256").update(rawIp).digest("hex") : null;
+    const ipHash = rawIp
+      ? createHash("sha256").update(rawIp).digest("hex")
+      : null;
 
     const result = await db
       .insert(trackingEvents)
@@ -23,7 +25,9 @@ export class EventsService {
         schemaVersion: payload.schemaVersion ?? "1",
         source: payload.source ?? "api",
         ipHash,
-        occurredAt: payload.occurredAt ? new Date(payload.occurredAt) : new Date(),
+        occurredAt: payload.occurredAt
+          ? new Date(payload.occurredAt)
+          : new Date(),
       } as any)
       .returning();
 
@@ -34,7 +38,9 @@ export class EventsService {
    * Batch-ingest multiple events in a single transaction.
    */
   async trackBatch(payloads: TrackingEventPayload[], rawIp?: string) {
-    const ipHash = rawIp ? createHash("sha256").update(rawIp).digest("hex") : null;
+    const ipHash = rawIp
+      ? createHash("sha256").update(rawIp).digest("hex")
+      : null;
 
     const rows = payloads.map((p) => ({
       tenantId: p.tenantId ?? null,
@@ -71,11 +77,15 @@ export class EventsService {
     const offset = (page - 1) * limit;
 
     const conditions: any[] = [];
-    if (opts.tenantId) conditions.push(eq(trackingEvents.tenantId, opts.tenantId));
+    if (opts.tenantId)
+      conditions.push(eq(trackingEvents.tenantId, opts.tenantId));
     if (opts.userId) conditions.push(eq(trackingEvents.userId, opts.userId));
-    if (opts.eventType) conditions.push(eq(trackingEvents.eventType, opts.eventType));
-    if (opts.from) conditions.push(gte(trackingEvents.occurredAt, new Date(opts.from)));
-    if (opts.to) conditions.push(lte(trackingEvents.occurredAt, new Date(opts.to)));
+    if (opts.eventType)
+      conditions.push(eq(trackingEvents.eventType, opts.eventType));
+    if (opts.from)
+      conditions.push(gte(trackingEvents.occurredAt, new Date(opts.from)));
+    if (opts.to)
+      conditions.push(lte(trackingEvents.occurredAt, new Date(opts.to)));
 
     const where = conditions.length > 0 ? and(...conditions) : undefined;
 
@@ -87,7 +97,10 @@ export class EventsService {
         .orderBy(desc(trackingEvents.occurredAt))
         .limit(limit)
         .offset(offset),
-      db.select({ count: sql<number>`COUNT(*)` }).from(trackingEvents).where(where),
+      db
+        .select({ count: sql<number>`COUNT(*)` })
+        .from(trackingEvents)
+        .where(where),
     ]);
 
     return {
@@ -107,7 +120,8 @@ export class EventsService {
       gte(trackingEvents.occurredAt, new Date(opts.from)),
       lte(trackingEvents.occurredAt, new Date(opts.to)),
     ];
-    if (opts.tenantId) conditions.push(eq(trackingEvents.tenantId, opts.tenantId));
+    if (opts.tenantId)
+      conditions.push(eq(trackingEvents.tenantId, opts.tenantId));
 
     const rows = await db
       .select({
@@ -119,6 +133,9 @@ export class EventsService {
       .groupBy(trackingEvents.eventType)
       .orderBy(desc(sql`COUNT(*)`));
 
-    return rows.map((r) => ({ eventType: r.eventType, count: Number(r.count) }));
+    return rows.map((r) => ({
+      eventType: r.eventType,
+      count: Number(r.count),
+    }));
   }
 }

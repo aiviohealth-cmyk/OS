@@ -8,6 +8,10 @@ export const metadata: Metadata = {
 
 export default function DocsPage() {
   return (
-    <DocumentationEditor patientName="Maria Schmidt" visitId="visit-123" patientId="patient-1" />
+    <DocumentationEditor
+      patientName="Maria Schmidt"
+      visitId="visit-123"
+      patientId="patient-1"
+    />
   );
 }

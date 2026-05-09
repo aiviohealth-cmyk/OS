@@ -1,4 +1,11 @@
-import { pgTable, text, timestamp, varchar, pgEnum, integer } from "drizzle-orm/pg-core";
+import {
+  pgTable,
+  text,
+  timestamp,
+  varchar,
+  pgEnum,
+  integer,
+} from "drizzle-orm/pg-core";
 import { tenants } from "./tenants.js";
 import { staff } from "./staff.js";
 import { users } from "./users.js";
@@ -28,7 +35,9 @@ export const employeeDocuments = pgTable("employee_documents", {
   uploadedByUserId: text("uploaded_by_user_id").references(() => users.id, {
     onDelete: "set null",
   }),
-  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  createdAt: timestamp("created_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
   supersededAt: timestamp("superseded_at", { withTimezone: true }),
 });
 

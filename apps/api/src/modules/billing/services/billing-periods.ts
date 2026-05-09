@@ -13,11 +13,19 @@ import {
 import { eq, and, gte, lte, inArray } from "@aivio/db";
 
 export class BillingPeriodsService {
-  async getPeriod(tenantId: string, periodId: string): Promise<BillingPeriod | undefined> {
+  async getPeriod(
+    tenantId: string,
+    periodId: string,
+  ): Promise<BillingPeriod | undefined> {
     const [period] = await db
       .select()
       .from(billingPeriods)
-      .where(and(eq(billingPeriods.id, periodId), eq(billingPeriods.tenantId, tenantId)));
+      .where(
+        and(
+          eq(billingPeriods.id, periodId),
+          eq(billingPeriods.tenantId, tenantId),
+        ),
+      );
     return period;
   }
 
@@ -27,9 +35,12 @@ export class BillingPeriodsService {
       status?: string;
       limit?: number;
       offset?: number;
-    }
+    },
   ): Promise<BillingPeriod[]> {
-    let query = db.select().from(billingPeriods).where(eq(billingPeriods.tenantId, tenantId));
+    let query = db
+      .select()
+      .from(billingPeriods)
+      .where(eq(billingPeriods.tenantId, tenantId));
 
     if (filters?.status) {
       query = query.where(eq(billingPeriods.status, filters.status as any));
@@ -44,7 +55,7 @@ export class BillingPeriodsService {
   async closePeriod(
     tenantId: string,
     year: number,
-    month: number
+    month: number,
   ): Promise<{
     period: BillingPeriod;
     claimsGenerated: number;
@@ -56,8 +67,8 @@ export class BillingPeriodsService {
         and(
           eq(billingPeriods.tenantId, tenantId),
           eq(billingPeriods.year, year),
-          eq(billingPeriods.month, month)
-        )
+          eq(billingPeriods.month, month),
+        ),
       )
       .then((r) => r[0]);
 
@@ -97,15 +108,20 @@ export class BillingPeriodsService {
           eq(serviceRecords.tenantId, tenantId),
           eq(serviceRecords.status, "confirmed"),
           gte(serviceRecords.performedAt, startDate),
-          lte(serviceRecords.performedAt, endDate)
-        )
+          lte(serviceRecords.performedAt, endDate),
+        ),
       );
 
     // Fetch kostentraeger info for all referenced patients
-    const ktIds = [...new Set(records.map((r) => r.kostentraegerId).filter(Boolean))];
+    const ktIds = [
+      ...new Set(records.map((r) => r.kostentraegerId).filter(Boolean)),
+    ];
     const ktRecords =
       ktIds.length > 0
-        ? await db.select().from(kostentraeger).where(inArray(kostentraeger.id, ktIds))
+        ? await db
+            .select()
+            .from(kostentraeger)
+            .where(inArray(kostentraeger.id, ktIds))
         : [];
     const ktMap = new Map(ktRecords.map((kt) => [kt.id, kt]));
 
@@ -113,7 +129,10 @@ export class BillingPeriodsService {
     const lkIds = [...new Set(records.map((r) => r.lkId))];
     const lkRecords =
       lkIds.length > 0
-        ? await db.select().from(leistungskomplexe).where(inArray(leistungskomplexe.id, lkIds))
+        ? await db
+            .select()
+            .from(leistungskomplexe)
+            .where(inArray(leistungskomplexe.id, lkIds))
         : [];
     const lkMap = new Map(lkRecords.map((lk) => [lk.id, lk]));
 

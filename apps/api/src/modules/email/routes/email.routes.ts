@@ -8,7 +8,7 @@ import { EventTypes } from "../../events/types.js";
 // 1×1 transparent GIF — returned by the open-tracking pixel endpoint.
 const TRACKING_PIXEL = Buffer.from(
   "R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7",
-  "base64"
+  "base64",
 );
 
 const sequenceService = new EmailSequenceService();
@@ -29,146 +29,166 @@ const TrackClickQuerySchema = z.object({
 
 export async function registerEmailRoutes(
   fastify: FastifyInstance,
-  dispatchService: EmailDispatchService
+  dispatchService: EmailDispatchService,
 ) {
   // -----------------------------------------------------------------------
   // Open tracking pixel — fires voice_activation_email_opened event
   // GET /api/email/track/open?token={{TOKEN}}
   // Public endpoint — no auth (called by email client rendering pixel).
   // -----------------------------------------------------------------------
-  fastify.get("/api/email/track/open", async (request: FastifyRequest, reply: FastifyReply) => {
-    const parsed = TrackOpenQuerySchema.safeParse(request.query);
+  fastify.get(
+    "/api/email/track/open",
+    async (request: FastifyRequest, reply: FastifyReply) => {
+      const parsed = TrackOpenQuerySchema.safeParse(request.query);
 
-    if (parsed.success) {
-      const payload = sequenceService.verifyTrackingToken(parsed.data.token);
-      if (payload?.userId) {
-        const ua = (request.headers["user-agent"] ?? "").toLowerCase();
-        const device = ua.includes("mobile")
-          ? "mobile"
-          : ua.includes("tablet")
-            ? "tablet"
-            : "desktop";
+      if (parsed.success) {
+        const payload = sequenceService.verifyTrackingToken(parsed.data.token);
+        if (payload?.userId) {
+          const ua = (request.headers["user-agent"] ?? "").toLowerCase();
+          const device = ua.includes("mobile")
+            ? "mobile"
+            : ua.includes("tablet")
+              ? "tablet"
+              : "desktop";
 
-        const client = ua.includes("gmail")
-          ? "gmail"
-          : ua.includes("outlook")
-            ? "outlook"
-            : ua.includes("apple mail") || ua.includes("applemail")
-              ? "apple"
-              : ua.includes("thunderbird")
-                ? "thunderbird"
-                : "unknown";
+          const client = ua.includes("gmail")
+            ? "gmail"
+            : ua.includes("outlook")
+              ? "outlook"
+              : ua.includes("apple mail") || ua.includes("applemail")
+                ? "apple"
+                : ua.includes("thunderbird")
+                  ? "thunderbird"
+                  : "unknown";
 
-        const openedAt = new Date();
+          const openedAt = new Date();
 
-        // Fire event without blocking reply
-        eventsService
-          .track({
-            eventType: EventTypes.VOICE_ACTIVATION_EMAIL_OPENED,
-            userId: payload.userId,
-            source: "server",
-            properties: {
-              email_sequence_day: payload.day,
-              email_id: payload.emailId,
-              client,
-              device,
-              client_detected_method: "user_agent",
-              campaign_id: payload.sequenceId,
-            },
-            occurredAt: openedAt.toISOString(),
-          })
-          .catch(() => {
-            // Non-fatal: pixel delivery must not fail due to analytics errors
-          });
+          // Fire event without blocking reply
+          eventsService
+            .track({
+              eventType: EventTypes.VOICE_ACTIVATION_EMAIL_OPENED,
+              userId: payload.userId,
+              source: "server",
+              properties: {
+                email_sequence_day: payload.day,
+                email_id: payload.emailId,
+                client,
+                device,
+                client_detected_method: "user_agent",
+                campaign_id: payload.sequenceId,
+              },
+              occurredAt: openedAt.toISOString(),
+            })
+            .catch(() => {
+              // Non-fatal: pixel delivery must not fail due to analytics errors
+            });
+        }
       }
-    }
 
-    reply
-      .header("Content-Type", "image/gif")
-      .header("Cache-Control", "no-store, no-cache, must-revalidate, private")
-      .header("Pragma", "no-cache")
-      .status(200)
-      .send(TRACKING_PIXEL);
-  });
+      reply
+        .header("Content-Type", "image/gif")
+        .header("Cache-Control", "no-store, no-cache, must-revalidate, private")
+        .header("Pragma", "no-cache")
+        .status(200)
+        .send(TRACKING_PIXEL);
+    },
+  );
 
   // -----------------------------------------------------------------------
   // Click redirect — fires voice_activation_email_clicked, then redirects
   // GET /api/email/track/click?token={{TOKEN}}&url={{ENCODED_URL}}
   // Public endpoint — no auth.
   // -----------------------------------------------------------------------
-  fastify.get("/api/email/track/click", async (request: FastifyRequest, reply: FastifyReply) => {
-    const parsed = TrackClickQuerySchema.safeParse(request.query);
+  fastify.get(
+    "/api/email/track/click",
+    async (request: FastifyRequest, reply: FastifyReply) => {
+      const parsed = TrackClickQuerySchema.safeParse(request.query);
 
-    if (!parsed.success) {
-      reply.status(400).send({ error: "Invalid tracking parameters" });
-      return;
-    }
-
-    const { token, url: destinationUrl } = parsed.data;
-
-    // Whitelist: only allow redirects to aivio.health domains
-    let safeUrl: URL;
-    try {
-      safeUrl = new URL(destinationUrl);
-      if (!safeUrl.hostname.endsWith("aivio.health") && safeUrl.hostname !== "aivio.health") {
-        reply.status(400).send({ error: "Redirect target not allowed" });
+      if (!parsed.success) {
+        reply.status(400).send({ error: "Invalid tracking parameters" });
         return;
       }
-    } catch {
-      reply.status(400).send({ error: "Invalid URL" });
-      return;
-    }
 
-    const payload = sequenceService.verifyTrackingToken(token);
-    if (payload?.userId) {
-      const utmCampaign = safeUrl.searchParams.get("utm_campaign") ?? undefined;
-      const utmContent = safeUrl.searchParams.get("utm_content") ?? undefined;
-      const utmMedium = safeUrl.searchParams.get("utm_medium") ?? undefined;
-      const utmSource = safeUrl.searchParams.get("utm_source") ?? undefined;
+      const { token, url: destinationUrl } = parsed.data;
 
-      eventsService
-        .track({
-          eventType: EventTypes.VOICE_ACTIVATION_EMAIL_CLICKED,
-          userId: payload.userId,
-          source: "server",
-          properties: {
-            email_sequence_day: payload.day,
-            email_id: payload.emailId,
-            link_url: destinationUrl,
-            utm_campaign: utmCampaign,
-            utm_content: utmContent,
-            utm_medium: utmMedium,
-            utm_source: utmSource,
-            campaign_id: payload.sequenceId,
-          },
-        })
-        .catch(() => {});
-    }
+      // Whitelist: only allow redirects to aivio.health domains
+      let safeUrl: URL;
+      try {
+        safeUrl = new URL(destinationUrl);
+        if (
+          !safeUrl.hostname.endsWith("aivio.health") &&
+          safeUrl.hostname !== "aivio.health"
+        ) {
+          reply.status(400).send({ error: "Redirect target not allowed" });
+          return;
+        }
+      } catch {
+        reply.status(400).send({ error: "Invalid URL" });
+        return;
+      }
 
-    reply.redirect(safeUrl.toString(), 302);
-  });
+      const payload = sequenceService.verifyTrackingToken(token);
+      if (payload?.userId) {
+        const utmCampaign =
+          safeUrl.searchParams.get("utm_campaign") ?? undefined;
+        const utmContent = safeUrl.searchParams.get("utm_content") ?? undefined;
+        const utmMedium = safeUrl.searchParams.get("utm_medium") ?? undefined;
+        const utmSource = safeUrl.searchParams.get("utm_source") ?? undefined;
+
+        eventsService
+          .track({
+            eventType: EventTypes.VOICE_ACTIVATION_EMAIL_CLICKED,
+            userId: payload.userId,
+            source: "server",
+            properties: {
+              email_sequence_day: payload.day,
+              email_id: payload.emailId,
+              link_url: destinationUrl,
+              utm_campaign: utmCampaign,
+              utm_content: utmContent,
+              utm_medium: utmMedium,
+              utm_source: utmSource,
+              campaign_id: payload.sequenceId,
+            },
+          })
+          .catch(() => {});
+      }
+
+      reply.redirect(safeUrl.toString(), 302);
+    },
+  );
 
   // -----------------------------------------------------------------------
   // Unsubscribe — POST /api/email/unsubscribe
   // Body: { token: string }
   // Idempotent: 200 on first and subsequent calls.
   // -----------------------------------------------------------------------
-  fastify.post("/api/email/unsubscribe", async (request: FastifyRequest, reply: FastifyReply) => {
-    const parsed = UnsubscribeBodySchema.safeParse(request.body);
-    if (!parsed.success) {
-      reply.status(400).send({ error: "Invalid request body", details: parsed.error.issues });
-      return;
-    }
+  fastify.post(
+    "/api/email/unsubscribe",
+    async (request: FastifyRequest, reply: FastifyReply) => {
+      const parsed = UnsubscribeBodySchema.safeParse(request.body);
+      if (!parsed.success) {
+        reply
+          .status(400)
+          .send({
+            error: "Invalid request body",
+            details: parsed.error.issues,
+          });
+        return;
+      }
 
-    const payload = sequenceService.verifyTrackingToken(parsed.data.token);
-    if (!payload || payload.type !== "unsubscribe") {
-      reply.status(400).send({ error: "Invalid or expired unsubscribe token" });
-      return;
-    }
+      const payload = sequenceService.verifyTrackingToken(parsed.data.token);
+      if (!payload || payload.type !== "unsubscribe") {
+        reply
+          .status(400)
+          .send({ error: "Invalid or expired unsubscribe token" });
+        return;
+      }
 
-    await sequenceService.unsubscribe(payload.userId, payload.sequenceId);
-    reply.status(200).send({ success: true });
-  });
+      await sequenceService.unsubscribe(payload.userId, payload.sequenceId);
+      reply.status(200).send({ success: true });
+    },
+  );
 
   // -----------------------------------------------------------------------
   // Unsubscribe confirmation page — browser-friendly redirect
@@ -187,7 +207,9 @@ export async function registerEmailRoutes(
 
       const payload = sequenceService.verifyTrackingToken(token);
       if (!payload || payload.type !== "unsubscribe") {
-        reply.status(400).send({ error: "Invalid or expired unsubscribe token" });
+        reply
+          .status(400)
+          .send({ error: "Invalid or expired unsubscribe token" });
         return;
       }
 
@@ -196,7 +218,7 @@ export async function registerEmailRoutes(
       // Redirect to the app's unsubscribe confirmation page
       const appUrl = process.env["APP_URL"] ?? "https://app.aivio.health";
       reply.redirect(`${appUrl}/email/unsubscribed?confirmed=1`, 302);
-    }
+    },
   );
 
   // -----------------------------------------------------------------------
@@ -215,13 +237,18 @@ export async function registerEmailRoutes(
 
       const parsed = schema.safeParse(request.body);
       if (!parsed.success) {
-        reply.status(400).send({ error: "Invalid payload", details: parsed.error.issues });
+        reply
+          .status(400)
+          .send({ error: "Invalid payload", details: parsed.error.issues });
         return;
       }
 
-      await sequenceService.enrollUser(parsed.data.userId, new Date(parsed.data.userCreatedAt));
+      await sequenceService.enrollUser(
+        parsed.data.userId,
+        new Date(parsed.data.userCreatedAt),
+      );
       reply.status(201).send({ enrolled: true });
-    }
+    },
   );
 
   // -----------------------------------------------------------------------
@@ -252,7 +279,9 @@ export async function registerEmailRoutes(
 
       const parsed = schema.safeParse(request.body);
       if (!parsed.success) {
-        reply.status(400).send({ error: "Invalid payload", details: parsed.error.issues });
+        reply
+          .status(400)
+          .send({ error: "Invalid payload", details: parsed.error.issues });
         return;
       }
 
@@ -263,6 +292,6 @@ export async function registerEmailRoutes(
       });
 
       reply.status(200).send({ sent: true, day: parsed.data.day });
-    }
+    },
   );
 }

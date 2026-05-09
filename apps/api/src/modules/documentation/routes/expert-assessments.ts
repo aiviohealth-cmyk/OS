@@ -1,6 +1,9 @@
 import type { FastifyRequest, FastifyReply } from "fastify";
 import { ExpertAssessmentsService } from "../services/expert-assessments.js";
-import { CreateExpertAssessmentSchema, UpdateExpertAssessmentSchema } from "../schemas/index.js";
+import {
+  CreateExpertAssessmentSchema,
+  UpdateExpertAssessmentSchema,
+} from "../schemas/index.js";
 
 export async function registerExpertAssessmentRoutes(fastify: any) {
   fastify.get(
@@ -20,11 +23,14 @@ export async function registerExpertAssessmentRoutes(fastify: any) {
         return reply.code(400).send({
           error: {
             code: "LIST_ERROR",
-            message: error instanceof Error ? error.message : "Failed to list expert assessments",
+            message:
+              error instanceof Error
+                ? error.message
+                : "Failed to list expert assessments",
           },
         });
       }
-    }
+    },
   );
 
   fastify.post(
@@ -36,7 +42,10 @@ export async function registerExpertAssessmentRoutes(fastify: any) {
         const userId = (request.user as any).sub;
         const { patientId } = request.params as { patientId: string };
 
-        const data = { ...CreateExpertAssessmentSchema.parse(request.body), patientId };
+        const data = {
+          ...CreateExpertAssessmentSchema.parse(request.body),
+          patientId,
+        };
 
         const service = new ExpertAssessmentsService(tenantId);
         const entry = await service.create(data, userId);
@@ -46,11 +55,14 @@ export async function registerExpertAssessmentRoutes(fastify: any) {
         return reply.code(400).send({
           error: {
             code: "CREATE_ERROR",
-            message: error instanceof Error ? error.message : "Failed to create expert assessment",
+            message:
+              error instanceof Error
+                ? error.message
+                : "Failed to create expert assessment",
           },
         });
       }
-    }
+    },
   );
 
   fastify.get(
@@ -78,11 +90,14 @@ export async function registerExpertAssessmentRoutes(fastify: any) {
         return reply.code(400).send({
           error: {
             code: "FETCH_ERROR",
-            message: error instanceof Error ? error.message : "Failed to fetch expert assessment",
+            message:
+              error instanceof Error
+                ? error.message
+                : "Failed to fetch expert assessment",
           },
         });
       }
-    }
+    },
   );
 
   fastify.patch(
@@ -103,10 +118,13 @@ export async function registerExpertAssessmentRoutes(fastify: any) {
         return reply.code(400).send({
           error: {
             code: "UPDATE_ERROR",
-            message: error instanceof Error ? error.message : "Failed to update expert assessment",
+            message:
+              error instanceof Error
+                ? error.message
+                : "Failed to update expert assessment",
           },
         });
       }
-    }
+    },
   );
 }

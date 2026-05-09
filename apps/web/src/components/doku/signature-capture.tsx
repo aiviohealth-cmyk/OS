@@ -124,8 +124,12 @@ export function SignatureCapture({
   return (
     <div className="bg-white rounded-xl border border-gray-200 p-4">
       {/* biome-ignore lint/a11y/noLabelWithoutControl: label for canvas signature area below; canvas is not a form control */}
-      <label className="block text-sm font-medium text-gray-700 mb-2">{label}</label>
-      <p className="text-xs text-gray-500 mb-3">Bitte hier unterschreiben (Finger oder Stift)</p>
+      <label className="block text-sm font-medium text-gray-700 mb-2">
+        {label}
+      </label>
+      <p className="text-xs text-gray-500 mb-3">
+        Bitte hier unterschreiben (Finger oder Stift)
+      </p>
 
       <div className="border-2 border-dashed border-gray-300 rounded-lg overflow-hidden touch-none">
         <canvas

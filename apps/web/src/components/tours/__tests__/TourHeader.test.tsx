@@ -50,7 +50,9 @@ describe("TourHeader", () => {
   });
 
   it("hides status indicators when idle and online", () => {
-    render(<TourHeader {...defaultProps} isOffline={false} syncStatus="idle" />);
+    render(
+      <TourHeader {...defaultProps} isOffline={false} syncStatus="idle" />,
+    );
     expect(screen.queryByText("Offline")).not.toBeInTheDocument();
     expect(screen.queryByText("Synchronisiert...")).not.toBeInTheDocument();
     expect(screen.queryByText("Sync Fehler")).not.toBeInTheDocument();
@@ -58,7 +60,7 @@ describe("TourHeader", () => {
 
   it("calculates progress percentage correctly", () => {
     const { container } = render(
-      <TourHeader {...defaultProps} completedCount={4} totalCount={8} />
+      <TourHeader {...defaultProps} completedCount={4} totalCount={8} />,
     );
     const progressBar = container.querySelector('div[style*="width"]');
     expect(progressBar).toHaveStyle({ width: "50%" });

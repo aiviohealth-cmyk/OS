@@ -41,7 +41,10 @@ export async function toursRoutes(fastify: any) {
           properties: {
             date: { type: "string", description: "YYYY-MM-DD" },
             staffId: { type: "string" },
-            status: { type: "string", enum: ["draft", "scheduled", "in_progress", "completed"] },
+            status: {
+              type: "string",
+              enum: ["draft", "scheduled", "in_progress", "completed"],
+            },
             limit: { type: "integer", minimum: 1, maximum: 1000, default: 100 },
             offset: { type: "integer", minimum: 0, default: 0 },
           },
@@ -61,7 +64,7 @@ export async function toursRoutes(fastify: any) {
       });
 
       return reply.send(result);
-    }
+    },
   );
 
   // GET /v1/tours/today — must be registered before /:id to avoid route conflict
@@ -86,7 +89,7 @@ export async function toursRoutes(fastify: any) {
       }
 
       return reply.send(result);
-    }
+    },
   );
 
   // GET /v1/tours/:id
@@ -113,7 +116,7 @@ export async function toursRoutes(fastify: any) {
       }
 
       return reply.send(result);
-    }
+    },
   );
 
   // POST /v1/tours
@@ -130,7 +133,10 @@ export async function toursRoutes(fastify: any) {
           properties: {
             staffId: { type: "string" },
             date: { type: "string", description: "YYYY-MM-DD" },
-            status: { type: "string", enum: ["draft", "scheduled", "in_progress", "completed"] },
+            status: {
+              type: "string",
+              enum: ["draft", "scheduled", "in_progress", "completed"],
+            },
             notes: { type: "string" },
           },
         },
@@ -150,7 +156,7 @@ export async function toursRoutes(fastify: any) {
       } catch (error) {
         return reply.status(400).send({ error: String(error) });
       }
-    }
+    },
   );
 
   // PATCH /v1/tours/:id
@@ -170,7 +176,10 @@ export async function toursRoutes(fastify: any) {
           properties: {
             staffId: { type: "string" },
             date: { type: "string" },
-            status: { type: "string", enum: ["draft", "scheduled", "in_progress", "completed"] },
+            status: {
+              type: "string",
+              enum: ["draft", "scheduled", "in_progress", "completed"],
+            },
             notes: { type: "string" },
           },
         },
@@ -182,7 +191,11 @@ export async function toursRoutes(fastify: any) {
 
       try {
         const data = updateTourSchema.parse(request.body);
-        const tour = await toursService.updateTour(tenantId, request.params.id, data);
+        const tour = await toursService.updateTour(
+          tenantId,
+          request.params.id,
+          data,
+        );
 
         broadcast(tenantId, { type: "tour:status_changed", data: { tour } });
 
@@ -193,7 +206,7 @@ export async function toursRoutes(fastify: any) {
         }
         return reply.status(400).send({ error: String(error) });
       }
-    }
+    },
   );
 
   // DELETE /v1/tours/:id (soft delete)
@@ -223,7 +236,7 @@ export async function toursRoutes(fastify: any) {
         }
         return reply.status(400).send({ error: String(error) });
       }
-    }
+    },
   );
 
   // GET /v1/tours/:id/visits — convenience alias for visits belonging to a tour
@@ -232,7 +245,8 @@ export async function toursRoutes(fastify: any) {
     {
       onRequest: [fastify.authenticate],
       schema: {
-        description: "List all visits for a tour, ordered by sort_order then scheduled_at",
+        description:
+          "List all visits for a tour, ordered by sort_order then scheduled_at",
         tags: ["Tours"],
         params: {
           type: "object",
@@ -254,7 +268,7 @@ export async function toursRoutes(fastify: any) {
         .orderBy(asc(visits.sortOrder), asc(visits.scheduledAt));
 
       return reply.send(tourVisits);
-    }
+    },
   );
 
   // PUT /v1/tours/:id/visits/reorder — reorder visits within a tour via sort_order
@@ -286,7 +300,9 @@ export async function toursRoutes(fastify: any) {
       const tourId = request.params.id;
       let data: { visitIds: string[] };
       try {
-        data = reorderVisitsSchema.parse(request.body) as { visitIds: string[] };
+        data = reorderVisitsSchema.parse(request.body) as {
+          visitIds: string[];
+        };
       } catch (error) {
         return reply.status(400).send({ error: String(error) });
       }
@@ -300,9 +316,13 @@ export async function toursRoutes(fastify: any) {
             .update(visits)
             .set({ sortOrder: index, updatedAt: new Date() } as any)
             .where(
-              and(eq(visits.id, visitId), eq(visits.tourId, tourId), eq(visits.tenantId, tenantId))
-            )
-        )
+              and(
+                eq(visits.id, visitId),
+                eq(visits.tourId, tourId),
+                eq(visits.tenantId, tenantId),
+              ),
+            ),
+        ),
       );
 
       const reorderedVisits = await db
@@ -311,9 +331,12 @@ export async function toursRoutes(fastify: any) {
         .where(and(eq(visits.tourId, tourId), eq(visits.tenantId, tenantId)))
         .orderBy(asc(visits.sortOrder), asc(visits.scheduledAt));
 
-      broadcast(tenantId, { type: "tour:reordered", data: { tourId, visits: reorderedVisits } });
+      broadcast(tenantId, {
+        type: "tour:reordered",
+        data: { tourId, visits: reorderedVisits },
+      });
 
       return reply.send(reorderedVisits);
-    }
+    },
   );
 }

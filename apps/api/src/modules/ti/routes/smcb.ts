@@ -2,7 +2,10 @@ import type { FastifyInstance, FastifyRequest, FastifyReply } from "fastify";
 import { createReleasableTenantDb } from "@aivio/db";
 import type { TenantId } from "@aivio/db";
 import { TiEinrichtungService } from "../services/ti-einrichtung.service.js";
-import { SmcbAntragCreateSchema, SmcbAntragUpdateSchema } from "../schemas/index.js";
+import {
+  SmcbAntragCreateSchema,
+  SmcbAntragUpdateSchema,
+} from "../schemas/index.js";
 
 const svc = new TiEinrichtungService();
 
@@ -25,7 +28,7 @@ export async function registerSmcbRoutes(fastify: FastifyInstance) {
       } finally {
         await release();
       }
-    }
+    },
   );
 
   /**
@@ -43,12 +46,17 @@ export async function registerSmcbRoutes(fastify: FastifyInstance) {
         const antrag = await svc.createAntrag(db, tenantId, body);
         return reply.code(201).send({ data: antrag });
       } catch (err) {
-        const message = err instanceof Error ? err.message : "Fehler beim Erstellen des Antrags";
-        return reply.code(422).send({ error: { code: "ANTRAG_CREATE_FAILED", message } });
+        const message =
+          err instanceof Error
+            ? err.message
+            : "Fehler beim Erstellen des Antrags";
+        return reply
+          .code(422)
+          .send({ error: { code: "ANTRAG_CREATE_FAILED", message } });
       } finally {
         await release();
       }
-    }
+    },
   );
 
   /**
@@ -67,13 +75,16 @@ export async function registerSmcbRoutes(fastify: FastifyInstance) {
         const updated = await svc.updateAntrag(db, tenantId, antragId, body);
         if (!updated) {
           return reply.code(404).send({
-            error: { code: "ANTRAG_NOT_FOUND", message: "Antrag nicht gefunden" },
+            error: {
+              code: "ANTRAG_NOT_FOUND",
+              message: "Antrag nicht gefunden",
+            },
           });
         }
         return reply.code(200).send({ data: updated });
       } finally {
         await release();
       }
-    }
+    },
   );
 }

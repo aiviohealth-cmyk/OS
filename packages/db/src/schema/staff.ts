@@ -19,7 +19,11 @@ export const employmentTypeEnum = pgEnum("employment_type", [
   "freelance", // Freelance / Honorarkraft
 ]);
 
-export const staffStatusEnum = pgEnum("staff_status", ["active", "inactive", "on_leave"]);
+export const staffStatusEnum = pgEnum("staff_status", [
+  "active",
+  "inactive",
+  "on_leave",
+]);
 
 // Staff / Mitarbeitende (Pflegekräfte, Koordinatoren, etc.)
 export const staff = pgTable("staff", {
@@ -41,7 +45,9 @@ export const staff = pgTable("staff", {
   // Qualifications (array of strings: e.g., ['Pflegefachkraft', 'HK', 'Hauswirtschaft'])
   qualifications: text("qualifications").array().default([]),
   // Employment details
-  employmentType: employmentTypeEnum("employment_type").notNull().default("teilzeit"),
+  employmentType: employmentTypeEnum("employment_type")
+    .notNull()
+    .default("teilzeit"),
   weeklyHours: numeric("weekly_hours", { precision: 4, scale: 1 }), // e.g. 20.5
   startDate: date("start_date"),
   endDate: date("end_date"),
@@ -60,8 +66,12 @@ export const staff = pgTable("staff", {
   selfServicePinHash: text("self_service_pin_hash"),
   // Soft delete
   deletedAt: timestamp("deleted_at", { withTimezone: true }),
-  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
-  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  createdAt: timestamp("created_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
 });
 
 export type Staff = typeof staff.$inferSelect;

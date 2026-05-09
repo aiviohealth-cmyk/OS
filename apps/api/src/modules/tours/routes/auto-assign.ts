@@ -41,7 +41,7 @@ export async function autoAssignRoutes(fastify: any) {
       } catch (err) {
         return reply.status(400).send({ error: String(err) });
       }
-    }
+    },
   );
 
   // GET /v1/tours/auto-assign/:draftId — get an existing draft
@@ -63,7 +63,10 @@ export async function autoAssignRoutes(fastify: any) {
       const tenantId = (request.user as any)?.tenantId;
       if (!tenantId) return reply.status(401).send({ error: "Unauthorized" });
 
-      const draft = await autoAssignService.getDraft(tenantId, request.params.draftId);
+      const draft = await autoAssignService.getDraft(
+        tenantId,
+        request.params.draftId,
+      );
       if (!draft) return reply.status(404).send({ error: "Draft not found" });
 
       if (new Date() > new Date(draft.expiresAt)) {
@@ -71,7 +74,7 @@ export async function autoAssignRoutes(fastify: any) {
       }
 
       return reply.send(draft);
-    }
+    },
   );
 
   // POST /v1/tours/auto-assign/:draftId/accept — apply draft to visits table
@@ -96,7 +99,10 @@ export async function autoAssignRoutes(fastify: any) {
       if (!tenantId) return reply.status(401).send({ error: "Unauthorized" });
 
       try {
-        const result = await autoAssignService.applyDraft(tenantId, request.params.draftId);
+        const result = await autoAssignService.applyDraft(
+          tenantId,
+          request.params.draftId,
+        );
 
         // Broadcast one bulk event
         broadcast(tenantId, {
@@ -121,7 +127,7 @@ export async function autoAssignRoutes(fastify: any) {
         }
         return reply.status(400).send({ error: msg });
       }
-    }
+    },
   );
 
   // DELETE /v1/tours/auto-assign/:draftId — discard draft without applying
@@ -145,6 +151,6 @@ export async function autoAssignRoutes(fastify: any) {
 
       await autoAssignService.discardDraft(tenantId, request.params.draftId);
       return reply.status(204).send();
-    }
+    },
   );
 }

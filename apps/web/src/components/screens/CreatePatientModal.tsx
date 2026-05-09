@@ -7,7 +7,10 @@ import { Button } from "../atoms/Button";
 import { Input } from "../atoms/Input";
 import { Badge } from "../atoms/Badge";
 import { Modal } from "../molecules/Modal";
-import { AddressAutocomplete, type AddressSelection } from "./AddressAutocomplete";
+import {
+  AddressAutocomplete,
+  type AddressSelection,
+} from "./AddressAutocomplete";
 import { useCreatePatient, useKostentraeger } from "@/hooks/usePatients";
 import { QrCamera } from "../leistungsplanung/VerordnungsQrScanner/QrCamera";
 
@@ -71,7 +74,9 @@ interface ManualFormProps {
 
 function ManualForm({ onSuccess }: ManualFormProps) {
   const [form, setForm] = useState<ManualFormData>(EMPTY_FORM);
-  const [errors, setErrors] = useState<Partial<Record<keyof ManualFormData, string>>>({});
+  const [errors, setErrors] = useState<
+    Partial<Record<keyof ManualFormData, string>>
+  >({});
   const { create, isPending } = useCreatePatient();
   const { kostentraeger } = useKostentraeger();
 
@@ -95,9 +100,11 @@ function ManualForm({ onSuccess }: ManualFormProps) {
 
   const validate = (): boolean => {
     const newErrors: Partial<Record<keyof ManualFormData, string>> = {};
-    if (!form.firstName.trim()) newErrors.firstName = "Vorname ist erforderlich";
+    if (!form.firstName.trim())
+      newErrors.firstName = "Vorname ist erforderlich";
     if (!form.lastName.trim()) newErrors.lastName = "Nachname ist erforderlich";
-    if (!form.dateOfBirth) newErrors.dateOfBirth = "Geburtsdatum ist erforderlich";
+    if (!form.dateOfBirth)
+      newErrors.dateOfBirth = "Geburtsdatum ist erforderlich";
     if (!form.street.trim()) newErrors.street = "Straße ist erforderlich";
     if (!form.postalCode.trim()) newErrors.postalCode = "PLZ ist erforderlich";
     if (!form.city.trim()) newErrors.city = "Stadt ist erforderlich";
@@ -122,8 +129,10 @@ function ManualForm({ onSuccess }: ManualFormProps) {
     };
     if (form.phone.trim()) payload.phone = form.phone.trim();
     if (form.kostentraegerId) payload.kostentraegerId = form.kostentraegerId;
-    if (form.versichertenNummer.trim()) payload.versichertenNummer = form.versichertenNummer.trim();
-    if (form.hausarztName.trim()) payload.hausarztName = form.hausarztName.trim();
+    if (form.versichertenNummer.trim())
+      payload.versichertenNummer = form.versichertenNummer.trim();
+    if (form.hausarztName.trim())
+      payload.hausarztName = form.hausarztName.trim();
     if (form.lat != null) payload.lat = form.lat;
     if (form.lng != null) payload.lng = form.lng;
 
@@ -296,7 +305,12 @@ function ManualForm({ onSuccess }: ManualFormProps) {
         onChange={(e) => setField("hausarztName", e.target.value)}
       />
 
-      <Button type="submit" fullWidth isLoading={isPending} disabled={isPending}>
+      <Button
+        type="submit"
+        fullWidth
+        isLoading={isPending}
+        disabled={isPending}
+      >
         Klient anlegen
       </Button>
     </form>
@@ -329,10 +343,14 @@ function QrScannerTab({ onClose }: { onClose: () => void }) {
             </p>
           </div>
           <p className="text-caption text-slate-500 dark:text-slate-400">
-            Vollständige Verordnungsverarbeitung wird in Phase 2 implementiert. Bitte Klient manuell
-            anlegen.
+            Vollständige Verordnungsverarbeitung wird in Phase 2 implementiert.
+            Bitte Klient manuell anlegen.
           </p>
-          <Button size="sm" variant="secondary" onClick={() => setScanned(null)}>
+          <Button
+            size="sm"
+            variant="secondary"
+            onClick={() => setScanned(null)}
+          >
             Erneut scannen
           </Button>
         </div>
@@ -346,7 +364,9 @@ function NfcTab() {
     <div className="py-8 text-center space-y-4">
       <div className="text-5xl">📡</div>
       <div>
-        <p className="text-body font-medium text-slate-900 dark:text-slate-50">NFC-Chip lesen</p>
+        <p className="text-body font-medium text-slate-900 dark:text-slate-50">
+          NFC-Chip lesen
+        </p>
         <p className="text-caption text-slate-600 dark:text-slate-400 mt-1">
           Klientendaten per NFC-Chip übernehmen
         </p>
@@ -366,7 +386,10 @@ interface CreatePatientModalProps {
   onClose: () => void;
 }
 
-export function CreatePatientModal({ isOpen, onClose }: CreatePatientModalProps) {
+export function CreatePatientModal({
+  isOpen,
+  onClose,
+}: CreatePatientModalProps) {
   const [mode, setMode] = useState<Mode>("manual");
   const router = useRouter();
 
@@ -375,7 +398,7 @@ export function CreatePatientModal({ isOpen, onClose }: CreatePatientModalProps)
       onClose();
       router.push(`/patients/${patientId}`);
     },
-    [onClose, router]
+    [onClose, router],
   );
 
   const modes: { id: Mode; label: string }[] = [

@@ -17,17 +17,25 @@ export const pflegevertragLeistungen = pgTable("pflegevertrag_leistungen", {
   estimateItemId: text("estimate_item_id").references(() => estimateItems.id, {
     onDelete: "set null",
   }),
-  leistungskomplexId: text("leistungskomplex_id").references(() => leistungskomplexe.id, {
-    onDelete: "restrict",
-  }),
+  leistungskomplexId: text("leistungskomplex_id").references(
+    () => leistungskomplexe.id,
+    {
+      onDelete: "restrict",
+    },
+  ),
   description: text("description").notNull(),
   unit: unitTypeEnum("unit").notNull().default("einsatz"),
   frequency: frequencyEnum("frequency").notNull().default("weekly"),
   unitsPerPeriod: integer("units_per_period").notNull().default(1),
   priceCents: integer("price_cents").notNull().default(0),
-  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
-  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  createdAt: timestamp("created_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
 });
 
 export type PflegevertragLeistung = typeof pflegevertragLeistungen.$inferSelect;
-export type NewPflegevertragLeistung = typeof pflegevertragLeistungen.$inferInsert;
+export type NewPflegevertragLeistung =
+  typeof pflegevertragLeistungen.$inferInsert;

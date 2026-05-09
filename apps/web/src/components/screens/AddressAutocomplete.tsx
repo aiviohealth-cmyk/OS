@@ -66,9 +66,12 @@ export function AddressAutocomplete({
         limit: "5",
         addressdetails: "1",
       });
-      const res = await fetch(`https://nominatim.openstreetmap.org/search?${params}`, {
-        headers: { "Accept-Language": "de" },
-      });
+      const res = await fetch(
+        `https://nominatim.openstreetmap.org/search?${params}`,
+        {
+          headers: { "Accept-Language": "de" },
+        },
+      );
       const data: NominatimResult[] = await res.json();
       setSuggestions(data);
       setIsOpen(data.length > 0);
@@ -98,7 +101,9 @@ export function AddressAutocomplete({
       lat: Number.parseFloat(result.lat),
       lng: Number.parseFloat(result.lon),
     };
-    onChange(`${selection.street} ${selection.houseNumber}, ${selection.postalCode} ${city}`);
+    onChange(
+      `${selection.street} ${selection.houseNumber}, ${selection.postalCode} ${city}`,
+    );
     setSuggestions([]);
     setIsOpen(false);
     onSelect(selection);
@@ -107,7 +112,10 @@ export function AddressAutocomplete({
   // Close on outside click
   useEffect(() => {
     const handler = (e: MouseEvent) => {
-      if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
+      if (
+        containerRef.current &&
+        !containerRef.current.contains(e.target as Node)
+      ) {
         setIsOpen(false);
       }
     };
@@ -126,7 +134,11 @@ export function AddressAutocomplete({
         placeholder="Straße, Hausnummer, PLZ Stadt"
         autoComplete="off"
       />
-      {isLoading && <p className="text-caption text-slate-500 dark:text-slate-400 mt-1">Suche…</p>}
+      {isLoading && (
+        <p className="text-caption text-slate-500 dark:text-slate-400 mt-1">
+          Suche…
+        </p>
+      )}
       {isOpen && suggestions.length > 0 && (
         <ul className="absolute z-50 w-full mt-1 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-md shadow-lg max-h-48 overflow-y-auto">
           {suggestions.map((s) => (

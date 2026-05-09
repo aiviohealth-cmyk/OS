@@ -33,7 +33,9 @@ export async function getServerAuthUser(): Promise<ServerAuthUser | null> {
       if (expected !== signature) return null;
     }
 
-    const decoded = JSON.parse(Buffer.from(payload, "base64url").toString("utf8"));
+    const decoded = JSON.parse(
+      Buffer.from(payload, "base64url").toString("utf8"),
+    );
 
     if (!decoded.userId || !decoded.email || !decoded.tenantId) return null;
 

@@ -62,7 +62,9 @@ export const KvDetailView: React.FC<KvDetailViewProps> = ({ id }) => {
   if (loading) {
     return (
       <div className="min-h-screen bg-slate-50 dark:bg-slate-900 flex items-center justify-center">
-        <p className="text-body text-slate-500 dark:text-slate-400">Wird geladen…</p>
+        <p className="text-body text-slate-500 dark:text-slate-400">
+          Wird geladen…
+        </p>
       </div>
     );
   }
@@ -74,7 +76,11 @@ export const KvDetailView: React.FC<KvDetailViewProps> = ({ id }) => {
           <p className="text-body text-error-600 dark:text-error-400">
             {error ?? "Nicht gefunden"}
           </p>
-          <Button size="sm" variant="secondary" onClick={() => router.push("/kv")}>
+          <Button
+            size="sm"
+            variant="secondary"
+            onClick={() => router.push("/kv")}
+          >
             Zurück zur Liste
           </Button>
         </div>
@@ -107,32 +113,44 @@ export const KvDetailView: React.FC<KvDetailViewProps> = ({ id }) => {
         {/* Overview */}
         <Card>
           <CardHeader>
-            <h2 className="text-h3 font-semibold text-slate-900 dark:text-slate-50">Übersicht</h2>
+            <h2 className="text-h3 font-semibold text-slate-900 dark:text-slate-50">
+              Übersicht
+            </h2>
           </CardHeader>
           <CardContent>
             <dl className="space-y-2 text-sm">
               <div className="flex justify-between">
-                <dt className="text-slate-500 dark:text-slate-400">Leistungsart</dt>
+                <dt className="text-slate-500 dark:text-slate-400">
+                  Leistungsart
+                </dt>
                 <dd className="font-medium text-slate-900 dark:text-slate-100">
                   {leistungsartLabel(estimate.leistungsart)}
                 </dd>
               </div>
               <div className="flex justify-between">
-                <dt className="text-slate-500 dark:text-slate-400">Gültig von</dt>
+                <dt className="text-slate-500 dark:text-slate-400">
+                  Gültig von
+                </dt>
                 <dd className="font-medium text-slate-900 dark:text-slate-100">
                   {new Date(estimate.validFrom).toLocaleDateString("de-DE")}
                 </dd>
               </div>
               <div className="flex justify-between">
-                <dt className="text-slate-500 dark:text-slate-400">Gültig bis</dt>
+                <dt className="text-slate-500 dark:text-slate-400">
+                  Gültig bis
+                </dt>
                 <dd className="font-medium text-slate-900 dark:text-slate-100">
                   {new Date(estimate.validTo).toLocaleDateString("de-DE")}
                 </dd>
               </div>
               {estimate.notes && (
                 <div>
-                  <dt className="text-slate-500 dark:text-slate-400 mb-1">Notizen</dt>
-                  <dd className="text-slate-900 dark:text-slate-100">{estimate.notes}</dd>
+                  <dt className="text-slate-500 dark:text-slate-400 mb-1">
+                    Notizen
+                  </dt>
+                  <dd className="text-slate-900 dark:text-slate-100">
+                    {estimate.notes}
+                  </dd>
                 </div>
               )}
             </dl>
@@ -152,7 +170,9 @@ export const KvDetailView: React.FC<KvDetailViewProps> = ({ id }) => {
                 Keine Positionen vorhanden.
               </p>
             ) : (
-              estimate.items.map((item) => <EstimateItemRow key={item.id} item={item} />)
+              estimate.items.map((item) => (
+                <EstimateItemRow key={item.id} item={item} />
+              ))
             )}
           </CardContent>
         </Card>

@@ -19,10 +19,13 @@ export async function registerPflegebudgetsRoutes(fastify: FastifyInstance) {
         const overview = await svc.getBudgetOverview(patientId, monat);
         return reply.code(200).send({ data: overview });
       } catch (err) {
-        const msg = err instanceof Error ? err.message : "Budget calculation failed";
+        const msg =
+          err instanceof Error ? err.message : "Budget calculation failed";
         const code = msg.includes("NOT_FOUND") ? 404 : 500;
-        return reply.code(code).send({ error: { code: "BUDGET_ERROR", message: msg } });
+        return reply
+          .code(code)
+          .send({ error: { code: "BUDGET_ERROR", message: msg } });
       }
-    }
+    },
   );
 }

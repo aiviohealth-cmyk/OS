@@ -37,7 +37,7 @@ describe("EventsService", () => {
     it("should hash the IP address", async () => {
       const event = await svc.track(
         { eventType: EventTypes.USER_SIGNUP_COMPLETED, source: "web" },
-        "203.0.113.1"
+        "203.0.113.1",
       );
 
       expect(event!.ipHash).toHaveLength(64); // SHA-256 hex
@@ -65,8 +65,14 @@ describe("EventsService", () => {
     it("should ingest multiple events at once", async () => {
       const events = await svc.trackBatch([
         { eventType: EventTypes.TRIAL_ACTIVATED, tenantId: "test-batch" },
-        { eventType: EventTypes.ONBOARDING_WIZARD_STARTED, tenantId: "test-batch" },
-        { eventType: EventTypes.ONBOARDING_WIZARD_COMPLETED, tenantId: "test-batch" },
+        {
+          eventType: EventTypes.ONBOARDING_WIZARD_STARTED,
+          tenantId: "test-batch",
+        },
+        {
+          eventType: EventTypes.ONBOARDING_WIZARD_COMPLETED,
+          tenantId: "test-batch",
+        },
       ]);
 
       expect(events).toHaveLength(3);

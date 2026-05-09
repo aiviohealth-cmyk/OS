@@ -65,7 +65,7 @@ export function usePatients(search?: string) {
       (p) =>
         p.name.toLowerCase().includes(q) ||
         p.address.toLowerCase().includes(q) ||
-        p.insurance?.toLowerCase().includes(q)
+        p.insurance?.toLowerCase().includes(q),
     );
   };
 

@@ -36,16 +36,21 @@ export const emailSequenceEnrollments = pgTable(
       .references(() => users.id, { onDelete: "cascade" }),
     sequenceId: varchar("sequence_id", { length: 100 }).notNull(),
     status: emailSequenceStatusEnum("status").notNull().default("active"),
-    enrolledAt: timestamp("enrolled_at", { withTimezone: true }).notNull().defaultNow(),
+    enrolledAt: timestamp("enrolled_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
     completedAt: timestamp("completed_at", { withTimezone: true }),
     unsubscribedAt: timestamp("unsubscribed_at", { withTimezone: true }),
   },
   (table) => [
-    unique("uq_email_enrollment_user_sequence").on(table.userId, table.sequenceId),
+    unique("uq_email_enrollment_user_sequence").on(
+      table.userId,
+      table.sequenceId,
+    ),
     index("email_enrollment_user_idx").on(table.userId),
     index("email_enrollment_sequence_idx").on(table.sequenceId),
     index("email_enrollment_status_idx").on(table.status),
-  ]
+  ],
 );
 
 // Tracks individual scheduled email sends within a sequence enrollment.
@@ -67,7 +72,9 @@ export const emailSequenceLogs = pgTable(
     retryCount: integer("retry_count").notNull().default(0),
     isTestSend: boolean("is_test_send").notNull().default(false),
     trackingToken: text("tracking_token"),
-    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
   },
   (table) => [
     index("email_log_enrollment_idx").on(table.enrollmentId),
@@ -75,10 +82,12 @@ export const emailSequenceLogs = pgTable(
     index("email_log_scheduled_at_idx").on(table.scheduledAt),
     index("email_log_status_idx").on(table.status),
     index("email_log_tracking_token_idx").on(table.trackingToken),
-  ]
+  ],
 );
 
-export type EmailSequenceEnrollment = typeof emailSequenceEnrollments.$inferSelect;
-export type NewEmailSequenceEnrollment = typeof emailSequenceEnrollments.$inferInsert;
+export type EmailSequenceEnrollment =
+  typeof emailSequenceEnrollments.$inferSelect;
+export type NewEmailSequenceEnrollment =
+  typeof emailSequenceEnrollments.$inferInsert;
 export type EmailSequenceLog = typeof emailSequenceLogs.$inferSelect;
 export type NewEmailSequenceLog = typeof emailSequenceLogs.$inferInsert;
