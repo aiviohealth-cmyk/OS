@@ -120,6 +120,5 @@ export const planningAPI = {
   publishSnapshot: (snapshotId: string) =>
     apiClient.post<SnapshotPublishResponse>(`/v1/tours/snapshots/${snapshotId}/publish`, {}),
 
-  getSnapshots: (date: string) =>
-    apiClient.get<PlanSnapshot[]>(`/v1/tours/snapshots?date=${date}`),
+  getSnapshots: (date: string) => apiClient.get<PlanSnapshot[]>(`/v1/tours/snapshots?date=${date}`),
 };

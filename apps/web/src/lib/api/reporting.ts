@@ -113,7 +113,7 @@ export interface RevenueKPIResponse {
     erreichungsgrad: number;
     jahresIstEur: number;
   };
-  chartData: Array<{ month: string; ist: number }>;
+  chartData: RevenueChartEntry[];
   currentPeriod: {
     revenue: number;
     target: number;

@@ -66,7 +66,11 @@ export interface PatientDetail extends Patient {
     frequency: string;
   };
   icdCodes?: Array<{ code: string; bezeichnung: string; typ: "haupt" | "neben"; datum: string }>;
-  allergien?: Array<{ allergen: string; schweregrad: "mild" | "moderat" | "schwer"; reaktion: string }>;
+  allergien?: Array<{
+    allergen: string;
+    schweregrad: "mild" | "moderat" | "schwer";
+    reaktion: string;
+  }>;
   kontraindikationen?: string;
   medikamente?: Array<{ name: string; wirkstoff: string; dosis: string; einnahme: string }>;
   schluckstoerung?: boolean;
