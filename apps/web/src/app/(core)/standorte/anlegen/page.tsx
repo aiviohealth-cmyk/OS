@@ -9,7 +9,7 @@ const STANDORT_TYPEN = [
   { value: "wg", label: "Wohngemeinschaft" },
   { value: "tagespflege", label: "Tagespflege" },
   { value: "intensiv", label: "Intensivpflege" },
-  { value: "sonstiges", label: "Sonstiges" }
+  { value: "sonstiges", label: "Sonstiges" },
 ];
 
 export default function StandortAnlegenPage() {
@@ -18,7 +18,7 @@ export default function StandortAnlegenPage() {
   const [formData, setFormData] = useState({
     name: "",
     type: "ambulant" as const,
-    description: ""
+    description: "",
   });
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -45,7 +45,7 @@ export default function StandortAnlegenPage() {
             id="name"
             required
             value={formData.name}
-            onChange={(e) => setFormData({...formData, name: e.target.value})}
+            onChange={(e) => setFormData({ ...formData, name: e.target.value })}
             className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
             placeholder="z.B. AIvio Berlin-Mitte"
           />
@@ -59,7 +59,7 @@ export default function StandortAnlegenPage() {
             id="type"
             required
             value={formData.type}
-            onChange={(e) => setFormData({...formData, type: e.target.value as any})}
+            onChange={(e) => setFormData({ ...formData, type: e.target.value as any })}
             className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
           >
             {STANDORT_TYPEN.map((typ) => (
@@ -77,7 +77,7 @@ export default function StandortAnlegenPage() {
           <textarea
             id="description"
             value={formData.description}
-            onChange={(e) => setFormData({...formData, description: e.target.value})}
+            onChange={(e) => setFormData({ ...formData, description: e.target.value })}
             rows={4}
             className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
             placeholder="Beschreiben Sie den Standort..."

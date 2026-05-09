@@ -20,11 +20,13 @@ export interface SubTenantSwitchResult {
 }
 
 export async function getSubTenants(): Promise<SubTenant[]> {
-  const res = await apiClient.get<SubTenant[]>('/api/v1/sub-tenants?status=all&includeStats=true');
+  const res = await apiClient.get<SubTenant[]>("/api/v1/sub-tenants?status=all&includeStats=true");
   return res.data;
 }
 
 export async function switchSubTenant(subTenantId: string): Promise<SubTenantSwitchResult> {
-  const res = await apiClient.post<SubTenantSwitchResult>(`/api/v1/sub-tenants/${subTenantId}/switch`);
+  const res = await apiClient.post<SubTenantSwitchResult>(
+    `/api/v1/sub-tenants/${subTenantId}/switch`,
+  );
   return res.data;
 }
