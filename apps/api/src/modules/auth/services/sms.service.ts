@@ -1,5 +1,5 @@
 import Twilio from "twilio";
-import { logger } from "../../utils/logger.js";
+import { logger } from "../../../utils/logger.js";
 
 export class SmsService {
   private client: Twilio.Twilio | null = null;

@@ -69,11 +69,11 @@ export async function registerStripeWebhookRoute(fastify: any) {
         }
 
         // Insert log row immediately (before processing) so concurrent retries are deduped
-    await db.insert(stripeWebhookEvents).values({
-      stripeEventId: event.id,
-      type: event.type,
-      payload: event as any,
-    });
+        await db.insert(stripeWebhookEvents).values({
+          stripeEventId: event.id,
+          type: event.type,
+          payload: event as any,
+        });
 
         let processingError: string | null = null;
 

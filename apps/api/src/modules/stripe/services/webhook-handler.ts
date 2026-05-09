@@ -31,7 +31,11 @@ export async function handleStripeEvent(event: Stripe.Event): Promise<void> {
 
   await db
     .insert(stripeWebhookEvents)
-    .values({ stripeEventId: event.id, type: event.type, payload: event as unknown as Record<string, unknown> })
+    .values({
+      stripeEventId: event.id,
+      type: event.type,
+      payload: event as unknown as Record<string, unknown>,
+    })
     .onConflictDoNothing();
 
   try {

@@ -1,4 +1,4 @@
-import { eq, and, lt, desc, db, otpCodes } from "@aivio/db";
+import { eq, and, lt, gt, gte, desc, db, otpCodes } from "@aivio/db";
 import { SmsService } from "./sms.service.js";
 import { randomInt } from "node:crypto";
 import * as bcrypt from "bcrypt";
@@ -35,7 +35,7 @@ export class OtpService {
         )
       )
       .orderBy(desc(otpCodes.createdAt));
-      
+
     if (recentOtps.length >= MAX_SEND_ATTEMPTS) {
       throw new Error("Too many OTP requests");
     }
@@ -67,7 +67,7 @@ export class OtpService {
       ),
       orderBy: [desc(otpCodes.createdAt)],
     });
-    
+
     if (!otpRecord) {
       return false;
     }
@@ -92,7 +92,7 @@ export class OtpService {
     if (isValid) {
       await db.update(otpCodes).set({ verified: true }).where(eq(otpCodes.id, otpRecord.id));
     }
-    
+
     return isValid;
   }
 }

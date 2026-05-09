@@ -1,8 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { OtpService } from "../services/otp.service";
-import { db } from "@aivio/db";
-import { otpCodes } from "@aivio/db";
-import { eq } from "drizzle-orm";
+import { db, otpCodes, eq } from "@aivio/db";
 
 vi.mock("twilio", () => {
   return {
@@ -45,9 +43,9 @@ describe("OtpService", () => {
 
   describe("createOtp", () => {
     it("should create a new OTP and send SMS", async () => {
-      const sendSpy = vi.spyOn(otpService as any, "smsService").mockImplementation({
-        sendOtp: vi.fn().mockResolvedValue(undefined),
-      });
+      const sendOtpSpy = vi
+        .spyOn((otpService as any).smsService, "sendOtp")
+        .mockResolvedValue(undefined);
 
       await otpService.createOtp(phoneNumber, tenantId);
 
@@ -61,7 +59,7 @@ describe("OtpService", () => {
       const diff = expiresAt.getTime() - now.getTime();
       expect(diff).toBeCloseTo(600000, -2); // 10 minutes
 
-      expect(sendSpy.sendOtp).toHaveBeenCalledWith(phoneNumber, expect.stringMatching(/^\d{6}$/));
+      expect(sendOtpSpy).toHaveBeenCalledWith(phoneNumber, expect.stringMatching(/^\d{6}$/));
     });
 
     it("should enforce rate limiting (max 5 sends per 10 minutes)", async () => {
