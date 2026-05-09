@@ -5,9 +5,7 @@ import { docTypeEnum } from "./doc_entries.js";
 // Dokumentationsvorlagen (templates)
 export const docTemplates = pgTable("doc_templates", {
   id: text("id").primaryKey().default("gen_random_uuid()"),
-  tenantId: text("tenant_id").references(() => tenants.id, {
-    onDelete: "cascade",
-  }),
+  tenantId: text("tenant_id").references(() => tenants.id, { onDelete: "cascade" }),
   name: varchar("name", { length: 200 }).notNull(),
   docType: docTypeEnum("doc_type").notNull(),
   // JSON Schema for content validation

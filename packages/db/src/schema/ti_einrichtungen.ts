@@ -27,16 +27,12 @@ export const tiEinrichtungen = pgTable("ti_einrichtungen", {
 
   // KIM address (assigned after SMC-B issued)
   kimAdresse: varchar("kim_adresse", { length: 255 }),
-  kimAdresseAktiviertAm: timestamp("kim_adresse_aktiviert_am", {
-    withTimezone: true,
-  }),
+  kimAdresseAktiviertAm: timestamp("kim_adresse_aktiviert_am", { withTimezone: true }),
 
   // TI-Gateway integration (partner set after GRAAAAAA-693 resolves)
   gatewayPartner: varchar("gateway_partner", { length: 100 }),
   gatewayKonfiguriert: boolean("gateway_konfiguriert").notNull().default(false),
-  gatewayKonfiguriertAm: timestamp("gateway_konfiguriert_am", {
-    withTimezone: true,
-  }),
+  gatewayKonfiguriertAm: timestamp("gateway_konfiguriert_am", { withTimezone: true }),
 
   // VZD registration state
   vzdRegistriert: boolean("vzd_registriert").notNull().default(false),

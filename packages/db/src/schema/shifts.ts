@@ -95,9 +95,7 @@ export const qualificationConstraints = pgTable("qualification_constraints", {
     .notNull()
     .references(() => tenants.id, { onDelete: "cascade" }),
   shiftType: shiftTypeEnum("shift_type").notNull(),
-  requiredQualification: varchar("required_qualification", {
-    length: 100,
-  }).notNull(),
+  requiredQualification: varchar("required_qualification", { length: 100 }).notNull(),
   minCount: integer("min_count").notNull().default(1),
   maxCount: integer("max_count"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),

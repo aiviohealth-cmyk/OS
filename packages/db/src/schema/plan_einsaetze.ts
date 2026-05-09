@@ -25,9 +25,7 @@ export const planEinsaetze = pgTable("plan_einsaetze", {
   lkNummern: json("lk_nummern").$type<string[]>().notNull().default([]),
   dauerMin: integer("dauer_min").notNull().default(30),
   status: planEinsatzStatusEnum("status").notNull().default("geplant"),
-  visitId: text("visit_id").references(() => visits.id, {
-    onDelete: "set null",
-  }),
+  visitId: text("visit_id").references(() => visits.id, { onDelete: "set null" }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });

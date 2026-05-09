@@ -28,9 +28,7 @@ export const billingClaims = pgTable("billing_claims", {
   kostentraegerName: text("kostentraeger_name").notNull(),
   totalCents: integer("total_cents").notNull(),
   status: billingClaimStatusEnum("status").notNull().default("draft"),
-  dtaFileId: text("dta_file_id").references(() => dta_files.id, {
-    onDelete: "set null",
-  }),
+  dtaFileId: text("dta_file_id").references(() => dta_files.id, { onDelete: "set null" }),
   submittedAt: timestamp("submitted_at", { withTimezone: true }),
   responseAt: timestamp("response_at", { withTimezone: true }),
   rejectionReason: text("rejection_reason"),

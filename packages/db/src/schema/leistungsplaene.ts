@@ -22,9 +22,7 @@ export const leistungsplaene = pgTable("leistungsplaene", {
   gueltigAb: date("gueltig_ab").notNull(),
   gueltigBis: date("gueltig_bis"),
   pflegegradStufe: integer("pflegegrad_stufe").notNull(),
-  createdByUserId: text("created_by_user_id").references(() => users.id, {
-    onDelete: "set null",
-  }),
+  createdByUserId: text("created_by_user_id").references(() => users.id, { onDelete: "set null" }),
   deletedAt: timestamp("deleted_at", { withTimezone: true }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),

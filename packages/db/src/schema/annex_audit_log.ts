@@ -22,9 +22,7 @@ export const annexAuditLog = pgTable("annex_audit_log", {
   action: annexActionEnum("action").notNull(),
   deviceId: text("device_id"),
   ipAddress: varchar("ip_address", { length: 45 }),
-  actorUserId: text("actor_user_id").references(() => users.id, {
-    onDelete: "set null",
-  }),
+  actorUserId: text("actor_user_id").references(() => users.id, { onDelete: "set null" }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 

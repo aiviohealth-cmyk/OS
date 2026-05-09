@@ -12,12 +12,8 @@ export const tenantConfig = pgTable("tenant_config", {
   plzOrt: varchar("plz_ort", { length: 100 }),
   telefon: varchar("telefon", { length: 30 }),
   email: varchar("email", { length: 255 }),
-  datenschutzbeauftragterName: varchar("datenschutzbeauftragter_name", {
-    length: 200,
-  }),
-  datenschutzbeauftragterEmail: varchar("datenschutzbeauftragter_email", {
-    length: 255,
-  }),
+  datenschutzbeauftragterName: varchar("datenschutzbeauftragter_name", { length: 200 }),
+  datenschutzbeauftragterEmail: varchar("datenschutzbeauftragter_email", { length: 255 }),
   // Employee Self-Service settings
   selfServiceEnabled: boolean("self_service_enabled").notNull().default(true),
   availabilityFeatureEnabled: boolean("availability_feature_enabled").notNull().default(true),

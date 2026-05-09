@@ -14,9 +14,7 @@ export const checkEvents = pgTable("check_events", {
     .notNull()
     .references(() => visits.id, { onDelete: "cascade" }),
   type: checkEventTypeEnum("type").notNull(),
-  clientTimestamp: timestamp("client_timestamp", {
-    withTimezone: true,
-  }).notNull(),
+  clientTimestamp: timestamp("client_timestamp", { withTimezone: true }).notNull(),
   gpsLat: doublePrecision("gps_lat"),
   gpsLng: doublePrecision("gps_lng"),
   deviceId: text("device_id"),

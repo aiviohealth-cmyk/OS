@@ -26,9 +26,7 @@ export const sisAssessments = pgTable("sis_assessments", {
   createdBy: text("created_by")
     .notNull()
     .references(() => staff.id, { onDelete: "restrict" }),
-  validatedBy: text("validated_by").references(() => staff.id, {
-    onDelete: "restrict",
-  }),
+  validatedBy: text("validated_by").references(() => staff.id, { onDelete: "restrict" }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 

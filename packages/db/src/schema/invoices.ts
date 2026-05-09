@@ -29,9 +29,7 @@ export const invoices = pgTable(
     tenantId: text("tenant_id")
       .notNull()
       .references(() => tenants.id, { onDelete: "cascade" }),
-    claimId: text("claim_id").references(() => billingClaims.id, {
-      onDelete: "restrict",
-    }),
+    claimId: text("claim_id").references(() => billingClaims.id, { onDelete: "restrict" }),
     invoiceNumber: text("invoice_number").notNull(),
     invoiceDate: date("invoice_date").notNull(),
     dueDateDays: integer("due_date_days").notNull(),
@@ -41,9 +39,7 @@ export const invoices = pgTable(
     // factoringAssignmentId FK added after factoring_assignments table is created (circular ref)
     factoringAssignmentId: text("factoring_assignment_id"),
     invoiceTarget: varchar("invoice_target", { length: 10 }).notNull().default("single"),
-    groupId: text("group_id").references(() => tenantGroups.id, {
-      onDelete: "set null",
-    }),
+    groupId: text("group_id").references(() => tenantGroups.id, { onDelete: "set null" }),
     billedToAddress: jsonb("billed_to_address").$type<{
       name?: string;
       street?: string;

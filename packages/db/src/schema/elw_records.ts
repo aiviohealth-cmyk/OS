@@ -52,9 +52,7 @@ export const elwRecords = pgTable("elw_records", {
       leistungszeitraumBis: string;
     }>()
     .notNull(),
-  caregiverConfirmationAt: timestamp("caregiver_confirmation_at", {
-    withTimezone: true,
-  }),
+  caregiverConfirmationAt: timestamp("caregiver_confirmation_at", { withTimezone: true }),
   caregiverId: text("caregiver_id"),
   status: elwStatusEnum("status").notNull().default("draft"),
   kimNachrichtId: text("kim_nachricht_id"),
