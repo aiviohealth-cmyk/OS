@@ -71,11 +71,23 @@ export function usePatients(search?: string) {
 
   const filteredPatients = search ? searchPatients(search) : data;
 
+  // Placeholder implementations for required exports
+  const useCreatePatient = () => {};
+  const useKostentraeger = () => {};
+  const usePatient = () => {};
+  const pflegeGradLabel = {};
+  const PatientDetail = {};
+
   return {
     patients: data,
     filteredPatients,
     isLoading,
     error,
     searchPatients,
+    useCreatePatient,
+    useKostentraeger,
+    usePatient,
+    pflegeGradLabel,
+    PatientDetail,
   };
 }
