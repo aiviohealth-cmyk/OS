@@ -59,7 +59,9 @@ export function SubTenantProvider({ children }: { children: ReactNode }) {
   const activeSubTenant = subTenants.find((t: SubTenant) => t.id === activeSubTenantId) ?? null;
 
   return (
-    <SubTenantContext.Provider value={{ subTenants, activeSubTenantId, activeSubTenant, loading, switchTo }}>
+    <SubTenantContext.Provider
+      value={{ subTenants, activeSubTenantId, activeSubTenant, loading, switchTo }}
+    >
       {children}
     </SubTenantContext.Provider>
   );

@@ -2,27 +2,52 @@
 
 import { useState } from "react";
 import { useSubTenant } from "@/contexts/SubTenantContext";
-import { StandortSelector } from "@/components/organismen/StandortSelector";
+import StandortSelector from "@/components/organismen/StandortSelector";
 
 // Mock data for demonstration
 const mockUsers = [
-  { id: "user-001", name: "Anna Müller", email: "anna.mueller@aivio.local", role: "Pflegefachkraft", status: "active" },
-  { id: "user-002", name: "Thomas Schmidt", email: "thomas.schmidt@aivio.local", role: "Pflegehelfer", status: "active" },
-  { id: "user-003", name: "Sarah Becker", email: "sarah.becker@aivio.local", role: "Leitung", status: "active" },
-  { id: "user-004", name: "Michael Wagner", email: "michael.wagner@aivio.local", role: "Pflegefachkraft", status: "inactive" },
+  {
+    id: "user-001",
+    name: "Anna Müller",
+    email: "anna.mueller@aivio.local",
+    role: "Pflegefachkraft",
+    status: "active",
+  },
+  {
+    id: "user-002",
+    name: "Thomas Schmidt",
+    email: "thomas.schmidt@aivio.local",
+    role: "Pflegehelfer",
+    status: "active",
+  },
+  {
+    id: "user-003",
+    name: "Sarah Becker",
+    email: "sarah.becker@aivio.local",
+    role: "Leitung",
+    status: "active",
+  },
+  {
+    id: "user-004",
+    name: "Michael Wagner",
+    email: "michael.wagner@aivio.local",
+    role: "Pflegefachkraft",
+    status: "inactive",
+  },
 ];
 
 export default function NutzerverwaltungPage() {
   const { activeSubTenant } = useSubTenant();
   const [filter, setFilter] = useState<"all" | "active" | "inactive">("all");
-  const [searchTerm, setSearchTerm} = useState("");
-  const [showInviteModal, setShowInviteModal} = useState(false);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [showInviteModal, setShowInviteModal] = useState(false);
 
   const filteredUsers = mockUsers.filter((user) => {
     const matchesFilter = filter === "all" || user.status === filter;
-    const matchesSearch = user.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                        user.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                        user.role.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesSearch =
+      user.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      user.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      user.role.toLowerCase().includes(searchTerm.toLowerCase());
     return matchesFilter && matchesSearch;
   });
 
@@ -39,11 +64,23 @@ export default function NutzerverwaltungPage() {
 
       <div className="flex flex-col sm:flex-row gap-4 mb-6">
         <div className="flex-1">
-          <label htmlFor="search" className="sr-only">Suchen</label>
+          <label htmlFor="search" className="sr-only">
+            Suchen
+          </label>
           <div className="relative rounded-md shadow-sm">
             <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-              <svg className="h-5 w-5 text-slate-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-                <path fillRule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clipRule="evenodd" />
+              <svg
+                className="h-5 w-5 text-slate-400"
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 20 20"
+                fill="currentColor"
+                aria-hidden="true"
+              >
+                <path
+                  fillRule="evenodd"
+                  d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z"
+                  clipRule="evenodd"
+                />
               </svg>
             </div>
             <input
@@ -59,6 +96,7 @@ export default function NutzerverwaltungPage() {
 
         <div className="flex space-x-2">
           <button
+            type="button"
             onClick={() => setFilter("all")}
             className={`px-3 py-2 text-sm font-medium rounded-md ${
               filter === "all"
@@ -69,6 +107,7 @@ export default function NutzerverwaltungPage() {
             Alle
           </button>
           <button
+            type="button"
             onClick={() => setFilter("active")}
             className={`px-3 py-2 text-sm font-medium rounded-md ${
               filter === "active"
@@ -79,6 +118,7 @@ export default function NutzerverwaltungPage() {
             Aktiv
           </button>
           <button
+            type="button"
             onClick={() => setFilter("inactive")}
             className={`px-3 py-2 text-sm font-medium rounded-md ${
               filter === "inactive"
@@ -89,6 +129,7 @@ export default function NutzerverwaltungPage() {
             Inaktiv
           </button>
           <button
+            type="button"
             onClick={() => setShowInviteModal(true)}
             className="px-3 py-2 text-sm font-medium rounded-md bg-blue-600 text-white hover:bg-blue-700"
           >
@@ -100,28 +141,30 @@ export default function NutzerverwaltungPage() {
       <div className="bg-white dark:bg-slate-800 shadow overflow-hidden rounded-lg">
         <ul className="divide-y divide-slate-200 dark:divide-slate-700">
           {filteredUsers.map((user) => (
-            <li key={user.id} className="p-4 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors">
+            <li
+              key={user.id}
+              className="p-4 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors"
+            >
               <div className="flex items-center justify-between">
                 <div className="flex-1">
                   <h3 className="text-sm font-medium text-slate-900 dark:text-slate-100">
                     {user.name}
                   </h3>
-                  <p className="text-sm text-slate-500 dark:text-slate-400">
-                    {user.email}
-                  </p>
-                  <p className="text-sm text-slate-500 dark:text-slate-400">
-                    {user.role}
-                  </p>
+                  <p className="text-sm text-slate-500 dark:text-slate-400">{user.email}</p>
+                  <p className="text-sm text-slate-500 dark:text-slate-400">{user.role}</p>
                 </div>
                 <div className="flex items-center space-x-4">
-                  <span className={`px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full ${
-                    user.status === "active"
-                      ? "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400"
-                      : "bg-gray-100 text-gray-800 dark:bg-gray-900/30 dark:text-gray-400"
-                  }`}>
+                  <span
+                    className={`px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full ${
+                      user.status === "active"
+                        ? "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400"
+                        : "bg-gray-100 text-gray-800 dark:bg-gray-900/30 dark:text-gray-400"
+                    }`}
+                  >
                     {user.status === "active" ? "Aktiv" : "Inaktiv"}
                   </span>
                   <button
+                    type="button"
                     className="text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 text-sm font-medium"
                   >
                     Bearbeiten
@@ -182,23 +225,23 @@ export default function NutzerverwaltungPage() {
                 </select>
               </div>
               <div className="flex justify-end space-x-3 pt-4">
-              <button
-                type="button"
-                onClick={() => setShowInviteModal(false)}
-                className="px-4 py-2 border border-slate-300 dark:border-slate-600 rounded-md text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800"
-              >
-                Abbrechen
-              </button>
-              <button
-                type="submit"
-                className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
-              >
-                Einladen
-              </button>
-            </div>
-          </form>
+                <button
+                  type="button"
+                  onClick={() => setShowInviteModal(false)}
+                  className="px-4 py-2 border border-slate-300 dark:border-slate-600 rounded-md text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800"
+                >
+                  Abbrechen
+                </button>
+                <button
+                  type="submit"
+                  className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+                >
+                  Einladen
+                </button>
+              </div>
+            </form>
+          </div>
         </div>
-      </div>
       )}
     </div>
   );

@@ -1,7 +1,7 @@
 "use client";
 
 import { useSubTenant } from "@/contexts/SubTenantContext";
-import { StandortSelector } from "@/components/organismen/StandortSelector";
+import StandortSelector from "@/components/organismen/StandortSelector";
 
 export default function StandorteLayout({ children }: { children: React.ReactNode }) {
   const { subTenants } = useSubTenant();
@@ -13,8 +13,7 @@ export default function StandorteLayout({ children }: { children: React.ReactNod
           <StandortSelector />
         </div>
       )}
-      <div className="flex-1 overflow-y-auto">
-        {children}
-      </div>
+      <div className="flex-1 overflow-y-auto">{children}</div>
     </div>
   );
+}

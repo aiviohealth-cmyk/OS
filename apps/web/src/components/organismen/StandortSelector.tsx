@@ -2,11 +2,8 @@
 
 import { useState, useEffect } from "react";
 import { useSubTenant } from "@/contexts/SubTenantContext";
-import { useState, useEffect } from "react";
-import { useSubTenant } from "@/contexts/SubTenantContext";
 import { getSubTenants } from "@/lib/api/sub-tenants";
 import { useTenant } from "@/contexts/TenantContext";
-import { Select } from "@/components/atoms/Select";
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -36,8 +33,9 @@ export default function StandortSelector({
         const active = data.filter((st) => st.status === "active");
         setSubTenants(active);
         // If no active sub-tenant is selected, default to first
-        if (!activeSubTenantId && active.length > 0) {
-          switchTo(active[0].id);
+        const first = active[0];
+        if (!activeSubTenantId && first) {
+          switchTo(first.id);
         }
       } catch (error) {
         console.error("Failed to load sub-tenants for tenant:", activeTenantId, error);
@@ -62,16 +60,16 @@ export default function StandortSelector({
   }
 
   return (
-    <Select
+    <select
       value={activeSubTenantId || ""}
-      onValueChange={handleChange}
-      className="w-48"
+      onChange={(e) => handleChange(e.target.value)}
+      className="w-48 px-2 py-1 text-sm border border-slate-300 dark:border-slate-600 rounded-md bg-white dark:bg-slate-800"
     >
       {subTenants.map((st) => (
         <option key={st.id} value={st.id}>
           {st.name}
         </option>
       ))}
-    </Select>
+    </select>
   );
 }

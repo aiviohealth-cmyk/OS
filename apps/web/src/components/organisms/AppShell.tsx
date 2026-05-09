@@ -7,7 +7,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { clearAuth, ROLES } from "@/lib/auth";
 import { apiClient } from "@/lib/api/client";
 import { TenantSwitcher } from "@/components/molecules/TenantSwitcher";
-import StandortSelector from "@/components/organismen/StandortSelector"
+import StandortSelector from "@/components/organismen/StandortSelector";
 
 const NAV_ITEMS = [
   { href: "/dashboard", label: "Dashboard", exact: true },
@@ -23,10 +23,7 @@ const NAV_ITEMS = [
 ];
 
 // Extended navigation for GF/PDL roles
-const EXTENDED_NAV_ITEMS = [
-  ...NAV_ITEMS,
-  { href: "/standorte", label: "Standorte", exact: false }
-];
+const EXTENDED_NAV_ITEMS = [...NAV_ITEMS, { href: "/standorte", label: "Standorte", exact: false }];
 
 const MOBILE_NAV_ITEMS = [
   { href: "/dashboard", label: "Start", exact: true },
@@ -39,7 +36,7 @@ const MOBILE_NAV_ITEMS = [
 // Extended mobile navigation for GF/PDL roles
 const EXTENDED_MOBILE_NAV_ITEMS = [
   ...MOBILE_NAV_ITEMS,
-  { href: "/standorte", label: "Stand", exact: false }
+  { href: "/standorte", label: "Stand", exact: false },
 ];
 
 function isActive(pathname: string | null, href: string, exact: boolean): boolean {
@@ -105,12 +102,15 @@ export function AppShell({ children }: { children: ReactNode }) {
           <StandortSelector />
         </div>
 
-         {/* Desktop Navigation */}
+        {/* Desktop Navigation */}
         <nav
           aria-label="Hauptnavigation"
           className="hidden md:flex items-center gap-0.5 flex-1 justify-center px-4"
         >
-          {(user && (user.role === ROLES.GF || user.role === ROLES.PDL) ? EXTENDED_NAV_ITEMS : NAV_ITEMS).map((item) => {
+          {(user && (user.role === ROLES.GF || user.role === ROLES.PDL)
+            ? EXTENDED_NAV_ITEMS
+            : NAV_ITEMS
+          ).map((item) => {
             const active = isActive(pathname, item.href, item.exact);
             return (
               <Link
@@ -205,31 +205,34 @@ export function AppShell({ children }: { children: ReactNode }) {
       {/* Main Content */}
       <main className="flex-1 overflow-y-auto pb-16 md:pb-0">{children}</main>
 
-        {/* Bottom Navigation — mobile only */}
-        <nav
-          aria-label="Mobile Navigation"
-          className="fixed bottom-0 left-0 right-0 bg-white dark:bg-slate-800 border-t border-slate-200 dark:border-slate-700 md:hidden z-30"
-        >
-          <div className="flex justify-around">
-            {(user && (user.role === ROLES.GF || user.role === ROLES.PDL) ? EXTENDED_MOBILE_NAV_ITEMS : MOBILE_NAV_ITEMS).map((item) => {
-              const active = isActive(pathname, item.href, item.exact);
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  aria-current={active ? "page" : undefined}
-                  className={`flex-1 flex items-center justify-center py-3 font-medium text-xs min-w-[44px] transition-colors ${
-                    active
-                      ? "text-blue-600 dark:text-blue-400"
-                      : "text-slate-600 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400"
-                  }`}
-                >
-                  {item.label}
-                </Link>
-              );
-            })}
-          </div>
-        </nav
+      {/* Bottom Navigation — mobile only */}
+      <nav
+        aria-label="Mobile Navigation"
+        className="fixed bottom-0 left-0 right-0 bg-white dark:bg-slate-800 border-t border-slate-200 dark:border-slate-700 md:hidden z-30"
+      >
+        <div className="flex justify-around">
+          {(user && (user.role === ROLES.GF || user.role === ROLES.PDL)
+            ? EXTENDED_MOBILE_NAV_ITEMS
+            : MOBILE_NAV_ITEMS
+          ).map((item) => {
+            const active = isActive(pathname, item.href, item.exact);
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                aria-current={active ? "page" : undefined}
+                className={`flex-1 flex items-center justify-center py-3 font-medium text-xs min-w-[44px] transition-colors ${
+                  active
+                    ? "text-blue-600 dark:text-blue-400"
+                    : "text-slate-600 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400"
+                }`}
+              >
+                {item.label}
+              </Link>
+            );
+          })}
+        </div>
+      </nav>
     </div>
   );
 }

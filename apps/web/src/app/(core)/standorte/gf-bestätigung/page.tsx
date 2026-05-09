@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useSubTenant } from "@/contexts/SubTenantContext";
-import { StandortSelector } from "@/components/organismen/StandortSelector";
+import StandortSelector from "@/components/organismen/StandortSelector";
 
 export default function GfBestaetigungPage() {
   const router = useRouter();
@@ -28,7 +28,9 @@ export default function GfBestaetigungPage() {
     return (
       <div className="p-4">
         <h1 className="text-2xl font-bold mb-4">GF-Bestätigung</h1>
-        <p className="text-slate-600 dark:text-slate-400">Bitte wählen Sie zunächst einen Standort aus.</p>
+        <p className="text-slate-600 dark:text-slate-400">
+          Bitte wählen Sie zunächst einen Standort aus.
+        </p>
       </div>
     );
   }
@@ -36,14 +38,14 @@ export default function GfBestaetigungPage() {
   return (
     <div className="p-4 max-w-2xl mx-auto">
       <h1 className="text-2xl font-bold mb-6">GF-Bestätigung für {activeSubTenant.name}</h1>
-      
+
       <div className="bg-blue-50 dark:bg-blue-900/30 border border-blue-200 dark:border-blue-800 rounded-lg p-4 mb-6">
         <h2 className="text-lg font-semibold text-blue-800 dark:text-blue-200 mb-2">
           Bestätigung der Geschäftsführung
         </h2>
         <p className="text-blue-700 dark:text-blue-300">
-          Als Geschäftsführer bestätige ich hiermit, dass ich die Verantwortung für den Standort 
-          "{activeSubTenant.name}" übernehme und die entsprechenden rechtlichen und organisatorischen 
+          Als Geschäftsführer bestätige ich hiermit, dass ich die Verantwortung für den Standort "
+          {activeSubTenant.name}" übernehme und die entsprechenden rechtlichen und organisatorischen
           Verpflichtungen erfülle.
         </p>
       </div>
@@ -66,8 +68,8 @@ export default function GfBestaetigungPage() {
           className="mt-1 h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
         />
         <label htmlFor="confirmation" className="text-sm text-slate-700 dark:text-slate-300">
-          Ich bestätige hiermit, dass ich die Verantwortung für den Standort übernehme und die oben genannten 
-          rechtlichen Hinweise zur Kenntnis genommen habe.
+          Ich bestätige hiermit, dass ich die Verantwortung für den Standort übernehme und die oben
+          genannten rechtlichen Hinweise zur Kenntnis genommen habe.
         </label>
       </div>
 
