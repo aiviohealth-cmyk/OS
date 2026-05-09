@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
 import { useAuth } from "@/hooks/useAuth";
 import { clearAuth, ROLES } from "@/lib/auth";
+import { apiClient } from "@/lib/api/client";
 import { TenantSwitcher } from "@/components/molecules/TenantSwitcher";
 
 const NAV_ITEMS = [
@@ -51,8 +52,16 @@ export function AppShell({ children }: { children: ReactNode }) {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, [menuOpen]);
 
-  function handleLogout() {
+  async function handleLogout() {
     setMenuOpen(false);
+    const refreshToken = typeof window !== "undefined" ? localStorage.getItem("refresh-token") : null;
+    if (refreshToken) {
+      try {
+        await apiClient.post("/api/v1/auth/logout", { refreshToken });
+      } catch {
+        // always clear local state regardless of server response
+      }
+    }
     clearAuth();
     router.push("/login");
   }
