@@ -72,4 +72,3 @@ runSeed()
   .finally(async () => {
     await client.end();
   });
-
