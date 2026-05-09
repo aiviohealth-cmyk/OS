@@ -65,6 +65,24 @@ export interface PatientDetail extends Patient {
     services: string[];
     frequency: string;
   };
+  icdCodes?: Array<{ code: string; bezeichnung: string; typ: "haupt" | "neben"; datum: string }>;
+  allergien?: Array<{ allergen: string; schweregrad: "mild" | "moderat" | "schwer"; reaktion: string }>;
+  kontraindikationen?: string;
+  medikamente?: Array<{ name: string; wirkstoff: string; dosis: string; einnahme: string }>;
+  schluckstoerung?: boolean;
+  hilfsmittel?: Array<{ bezeichnung: string; hilfsmittelnummer: string }>;
+  patientenverfuegungVorhanden?: boolean;
+  ernaehrungsform?: string;
+  mobilitaet?: string;
+  hygienebedarf?: string;
+  kommunikation?: string;
+  kognitiverStatus?: string;
+  sturzrisiko?: string;
+  dekubitusrisiko?: string;
+  vorsorgevollmachtDatum?: string;
+  patientenverfuegungDatum?: string;
+  betreuungsgerichtBez?: string;
+  betreuungsgerichtAz?: string;
 }
 
 export function usePatient(_id: string) {

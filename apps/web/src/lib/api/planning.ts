@@ -1,4 +1,5 @@
 import { apiClient } from "./client";
+import type { PlanSnapshot } from "@/lib/types/planning";
 
 export interface UnplannedVisit {
   id: string;
@@ -118,4 +119,7 @@ export const planningAPI = {
 
   publishSnapshot: (snapshotId: string) =>
     apiClient.post<SnapshotPublishResponse>(`/v1/tours/snapshots/${snapshotId}/publish`, {}),
+
+  getSnapshots: (date: string) =>
+    apiClient.get<PlanSnapshot[]>(`/v1/tours/snapshots?date=${date}`),
 };
