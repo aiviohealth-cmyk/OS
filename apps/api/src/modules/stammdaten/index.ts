@@ -5,6 +5,7 @@ import { registerContractRoutes } from "./routes/contracts.js";
 import { registerKostentraegerRoutes } from "./routes/kostentraeger.js";
 import { registerLeistungskomplexeRoutes } from "./routes/leistungskomplexe.js";
 import { registerConsentGateRoutes } from "./routes/consent-gates.js";
+import { registerVehicleRoutes } from "./routes/vehicles.js";
 
 export async function registerStammdatenModule(fastify: any) {
   // Register all stammdaten routes
@@ -15,6 +16,7 @@ export async function registerStammdatenModule(fastify: any) {
   await registerKostentraegerRoutes(fastify);
   await registerLeistungskomplexeRoutes(fastify);
   await registerConsentGateRoutes(fastify);
+  await registerVehicleRoutes(fastify);
 }
 
 export {
