@@ -2,7 +2,7 @@ import { drizzle } from 'drizzle-orm/node-postgres';
 import { Client } from 'pg';
 import * as fs from 'fs';
 import * as path from 'path';
-
+import OpenAI from 'openai';
 // Config
 const DB_URL = process.env.DATABASE_URL;
 const NEBIUS_API_KEY = process.env.NEBIUS_API_KEY;
@@ -11,11 +11,18 @@ const SUPPORT_DOCS_PATH = 'docs/support';
 if (!DB_URL) throw new Error('DATABASE_URL is not set');
 if (!NEBIUS_API_KEY) throw new Error('NEBIUS_API_KEY is not set');
 
-// Nebius API client (simplified)
+// Nebius API client
+const nebius = new OpenAI({
+  apiKey: process.env.NEBIUS_API_KEY,
+  baseURL: 'https://api.studio.nebius.ai/v1/',
+});
+
 async function getEmbedding(text: string): Promise<number[]> {
-  // In production, call Nebius API here
-  // For now, return dummy embedding
-  return Array(1536).fill(0.1);
+  const response = await nebius.embeddings.create({
+    model: 'BAAI/bge-en-icl',
+    input: text,
+  });
+  return response.data[0].embedding;
 }
 
 async function main() {
