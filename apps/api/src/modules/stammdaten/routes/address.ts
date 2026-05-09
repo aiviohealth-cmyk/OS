@@ -36,7 +36,11 @@ export async function registerAddressRoutes(fastify: any) {
     },
     async (request: FastifyRequest, reply: FastifyReply) => {
       try {
-        const { q, countrycodes = "de", limit = 5 } = request.query as {
+        const {
+          q,
+          countrycodes = "de",
+          limit = 5,
+        } = request.query as {
           q: string;
           countrycodes?: string;
           limit?: number;
@@ -107,8 +111,8 @@ export async function registerAddressRoutes(fastify: any) {
             houseNumber: item.address.house_number || "",
             postalCode: item.address.postcode || "",
             city: item.address.city || item.address.town || item.address.village || "",
-            lat: parseFloat(item.lat),
-            lon: parseFloat(item.lon),
+            lat: Number.parseFloat(item.lat),
+            lon: Number.parseFloat(item.lon),
           }));
 
         return reply.code(200).send({
