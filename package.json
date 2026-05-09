@@ -1,0 +1,19 @@
+{
+  "name": "dff9ada9-9319-47d2-a8c8-b0789af04b66",
+  "version": "1.0.0",
+  "description": "",
+  "main": "check-db.js",
+  "directories": {
+    "doc": "docs"
+  },
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "dependencies": {
+    "pg": "^8.20.0"
+  }
+}

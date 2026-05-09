@@ -1,4 +1,4 @@
 {
   "$schema": "https://opencode.ai/config.json",
-  "model": "nebius/Qwen/Qwen3-235B-A22B-Instruct-2507"
+  "model": "github-copilot/claude-opus-4.5"
 }
