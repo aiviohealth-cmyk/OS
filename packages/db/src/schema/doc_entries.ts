@@ -1,14 +1,7 @@
-<<<<<<< HEAD
-import { jsonb, pgEnum, pgTable, text, timestamp, varchar } from "drizzle-orm/pg-core";
-import { patients } from "./patients.js";
-import { staff } from "./staff.js";
-import { tenants } from "./tenants.js";
-=======
 import { pgTable, text, timestamp, varchar, pgEnum, jsonb, uuid } from "drizzle-orm/pg-core";
 import { tenants } from "./tenants.js";
 import { patients } from "./patients.js";
 import { staff } from "./staff.js";
->>>>>>> develop
 
 export const docTypeEnum = pgEnum("doc_type", [
   "SIS",
