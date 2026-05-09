@@ -89,12 +89,10 @@ export async function registerStripeWebhookRoute(fastify: any) {
           request.log.error({ err, eventId: event.id }, "Stripe webhook processing error");
         }
 
+        const webhookUpdatePayload = { processedAt: new Date(), processingError };
         await db
           .update(stripeWebhookEvents)
-          .set({
-            processedAt: new Date(),
-            processingError,
-          })
+          .set(webhookUpdatePayload)
           .where(eq(stripeWebhookEvents.stripeEventId, event.id));
 
         // Always return 200 so Stripe stops retrying — errors are logged internally

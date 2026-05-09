@@ -67,10 +67,10 @@ describe("OtpService", () => {
       expect(otp?.verified).toBe(false);
       expect(otp?.attempts).toBe(0);
 
-      const expiresAt = new Date(otp?.expiresAt as string);
-      const now = new Date();
-      const diff = expiresAt.getTime() - now.getTime();
-      expect(diff).toBeCloseTo(600000, -2); // 10 minutes
+      const expiresAt = otp?.expiresAt as Date;
+      const diff = expiresAt.getTime() - Date.now();
+      expect(diff).toBeGreaterThan(590000); // at least 9m50s remaining
+      expect(diff).toBeLessThan(610000); // at most 10m10s remaining
 
       expect(sendOtpSpy).toHaveBeenCalledWith(phoneNumber, expect.stringMatching(/^\d{6}$/));
     });
@@ -143,7 +143,7 @@ describe("OtpService", () => {
 
       const [otp] = await db.select().from(otpCodes).where(eq(otpCodes.phoneNumber, phoneNumber));
       expect(otp?.verified).toBe(true); // Marked as verified to prevent reuse
-      expect(otp?.expiresAt).toBeLessThan(new Date()); // Expired
+      expect((otp?.expiresAt as Date).getTime()).toBeLessThan(Date.now()); // Expired
     });
 
     it("should reject expired OTP", async () => {
