@@ -35,13 +35,14 @@ export function usePatient(_id: string) {
     patient: undefined as PatientDetail | undefined,
     isLoading: false,
     error: null as Error | null,
+    update: (_data: Partial<Patient>) => Promise.resolve(undefined as Patient | undefined),
   };
 }
 
 export function useCreatePatient() {
   return {
-    createPatient: (_data: Partial<Patient>) => Promise.resolve(undefined as Patient | undefined),
-    isMutating: false,
+    create: (_data: Record<string, unknown>) => Promise.resolve(undefined as Patient | undefined),
+    isPending: false,
     error: null as Error | null,
   };
 }
