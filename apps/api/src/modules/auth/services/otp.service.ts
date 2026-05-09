@@ -77,10 +77,7 @@ export class OtpService {
     if (newAttempts >= MAX_VERIFY_ATTEMPTS) {
       // Invalidate OTP after 3 attempts
       const invalidatePayload = { verified: true, expiresAt: now };
-      await db
-        .update(otpCodes)
-        .set(invalidatePayload)
-        .where(eq(otpCodes.id, otpRecord.id));
+      await db.update(otpCodes).set(invalidatePayload).where(eq(otpCodes.id, otpRecord.id));
       return false;
     }
 
