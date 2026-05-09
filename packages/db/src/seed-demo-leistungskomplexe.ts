@@ -1,7 +1,6 @@
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
 import * as schema from "./schema/index.js";
-import { and, eq, lte } from "drizzle-orm";
 
 const connectionString = process.env["DATABASE_URL"];
 if (!connectionString) throw new Error("DATABASE_URL is required");
@@ -9,43 +8,45 @@ if (!connectionString) throw new Error("DATABASE_URL is required");
 const client = postgres(connectionString, { max: 1 });
 const db = drizzle(client, { schema });
 
-const TENANT_ID = "test-tenant-001";
+const NRW_LKS = [
+  { lkNumber: "01a", name: "Kleine Körperpflege", sgbType: "XI" as const, basePriceCents: 1340, timeMinutes: 15 },
+  { lkNumber: "02", name: "Große Körperpflege", sgbType: "XI" as const, basePriceCents: 2380, timeMinutes: 25 },
+  { lkNumber: "04", name: "Mundgerechtes Zubereiten von Mahlzeiten", sgbType: "XI" as const, basePriceCents: 580, timeMinutes: 5 },
+  { lkNumber: "05", name: "Hilfe bei der Nahrungsaufnahme", sgbType: "XI" as const, basePriceCents: 1400, timeMinutes: 20 },
+  { lkNumber: "06", name: "Hilfe beim Aufsuchen/Verlassen des Bettes", sgbType: "XI" as const, basePriceCents: 940, timeMinutes: 10 },
+  { lkNumber: "07", name: "An-/Auskleiden", sgbType: "XI" as const, basePriceCents: 770, timeMinutes: 10 },
+  { lkNumber: "08", name: "Hilfe beim Transfer", sgbType: "XI" as const, basePriceCents: 1340, timeMinutes: 15 },
+  { lkNumber: "09", name: "Hilfe bei der Körperpflege (teilweise)", sgbType: "XI" as const, basePriceCents: 1050, timeMinutes: 12 },
+  { lkNumber: "10", name: "Darm- und Blasenpflege", sgbType: "XI" as const, basePriceCents: 1820, timeMinutes: 20 },
+  { lkNumber: "11", name: "Hilfe bei der Wohnungsreinigung", sgbType: "XI" as const, basePriceCents: 2380, timeMinutes: 30 },
+  { lkNumber: "12", name: "Hilfe beim Waschen der Wäsche", sgbType: "XI" as const, basePriceCents: 770, timeMinutes: 10 },
+  { lkNumber: "13", name: "Begleitung bei Arzt- und Behördengängen", sgbType: "XI" as const, basePriceCents: 2100, timeMinutes: 30 },
+  { lkNumber: "14", name: "Beratungs- und Koordinationsgespräch", sgbType: "XI" as const, basePriceCents: 1750, timeMinutes: 20 },
+  { lkNumber: "15", name: "Einkaufen", sgbType: "XI" as const, basePriceCents: 1680, timeMinutes: 25 },
+  { lkNumber: "16", name: "Kochen", sgbType: "XI" as const, basePriceCents: 1260, timeMinutes: 20 },
+];
+
+const VALID_FROM = "2024-01-01";
 
 async function seedLeistungskomplexe() {
-  console.log("🌱 Seeding Leistungskomplexe for NRW...");
+  console.log("🌱 Seeding NRW Leistungskomplexe catalog...");
 
-  // List of LKs to enable (example IDs)
-  const lkNumbers = [
-    "01a", "02", "04", "05", "06", "07", "08", "09", "10", "11", "12", "13", "14", "15", "16"
-  ];
-
-  const bundesland = "NRW";
-
-  // Fetch all LKs for NRW with valid_from on or before today
-  const leistungskomplexe = await db.query.leistungskomplexe.findMany({
-    where: and(
-      eq(schema.leistungskomplexe.bundesland, bundesland),
-      lte(schema.leistungskomplexe.validFrom, new Date().toISOString().split("T")[0])
-    ),
-  });
-
-  // Filter to only the desired LKs
-  const filteredLks = leistungskomplexe.filter(lk => lkNumbers.includes(lk.lkNumber));
-
-  console.log(`Found ${filteredLks.length} Leistungskomplexe to seed.`);
-
-  // Insert into tenant's contract_leistungen (assuming many-to-many join table)
-  for (const lk of filteredLks) {
+  for (const lk of NRW_LKS) {
     await db
-      .insert(schema.contractLeistungen)
+      .insert(schema.leistungskomplexe)
       .values({
-        tenantId: TENANT_ID,
-        leistungskomplexId: lk.id,
+        bundesland: "NRW",
+        lkNumber: lk.lkNumber,
+        name: lk.name,
+        sgbType: lk.sgbType,
+        basePriceCents: lk.basePriceCents,
+        timeMinutes: lk.timeMinutes,
+        validFrom: VALID_FROM,
       })
       .onConflictDoNothing();
   }
 
-  console.log(`✅ Seeded ${filteredLks.length} Leistungskomplexe for tenant.`);
+  console.log(`✅ Seeded ${NRW_LKS.length} NRW Leistungskomplexe.`);
 }
 
 seedLeistungskomplexe()
@@ -53,3 +54,4 @@ seedLeistungskomplexe()
   .finally(async () => {
     await client.end();
   });
+

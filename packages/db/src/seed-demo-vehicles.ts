@@ -55,3 +55,4 @@ seedVehicles()
   .finally(async () => {
     await client.end();
   });
+
