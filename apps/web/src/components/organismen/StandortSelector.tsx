@@ -2,8 +2,6 @@
 
 import { useState, useEffect } from "react";
 import { useSubTenant } from "@/contexts/SubTenantContext";
-import { useState, useEffect } from "react";
-import { useSubTenant } from "@/contexts/SubTenantContext";
 import { getSubTenants } from "@/lib/api/sub-tenants";
 import { useTenant } from "@/contexts/TenantContext";
 import { Select } from "@/components/atoms/Select";
@@ -62,11 +60,7 @@ export default function StandortSelector({
   }
 
   return (
-    <Select
-      value={activeSubTenantId || ""}
-      onValueChange={handleChange}
-      className="w-48"
-    >
+    <Select value={activeSubTenantId || ""} onValueChange={handleChange} className="w-48">
       {subTenants.map((st) => (
         <option key={st.id} value={st.id}>
           {st.name}

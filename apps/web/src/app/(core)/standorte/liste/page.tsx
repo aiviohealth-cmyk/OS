@@ -11,8 +11,9 @@ export default function StandorteListePage() {
 
   const filteredSubTenants = subTenants.filter((st) => {
     const matchesFilter = filter === "all" || st.status === filter;
-    const matchesSearch = st.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                        st.id.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesSearch =
+      st.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      st.id.toLowerCase().includes(searchTerm.toLowerCase());
     return matchesFilter && matchesSearch;
   });
 
@@ -30,11 +31,23 @@ export default function StandorteListePage() {
 
       <div className="flex flex-col sm:flex-row gap-4 mb-6">
         <div className="flex-1">
-          <label htmlFor="search" className="sr-only">Suchen</label>
+          <label htmlFor="search" className="sr-only">
+            Suchen
+          </label>
           <div className="relative rounded-md shadow-sm">
             <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-              <svg className="h-5 w-5 text-slate-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-                <path fillRule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clipRule="evenodd" />
+              <svg
+                className="h-5 w-5 text-slate-400"
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 20 20"
+                fill="currentColor"
+                aria-hidden="true"
+              >
+                <path
+                  fillRule="evenodd"
+                  d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z"
+                  clipRule="evenodd"
+                />
               </svg>
             </div>
             <input
@@ -50,6 +63,7 @@ export default function StandorteListePage() {
 
         <div className="flex space-x-2">
           <button
+            type="button"
             onClick={() => setFilter("all")}
             className={`px-3 py-2 text-sm font-medium rounded-md ${
               filter === "all"
@@ -60,6 +74,7 @@ export default function StandorteListePage() {
             Alle
           </button>
           <button
+            type="button"
             onClick={() => setFilter("active")}
             className={`px-3 py-2 text-sm font-medium rounded-md ${
               filter === "active"
@@ -70,6 +85,7 @@ export default function StandorteListePage() {
             Aktiv
           </button>
           <button
+            type="button"
             onClick={() => setFilter("inactive")}
             className={`px-3 py-2 text-sm font-medium rounded-md ${
               filter === "inactive"
@@ -85,25 +101,29 @@ export default function StandorteListePage() {
       <div className="bg-white dark:bg-slate-800 shadow overflow-hidden rounded-lg">
         <ul className="divide-y divide-slate-200 dark:divide-slate-700">
           {filteredSubTenants.map((subTenant) => (
-            <li key={subTenant.id} className="p-4 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors">
+            <li
+              key={subTenant.id}
+              className="p-4 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors"
+            >
               <div className="flex items-center justify-between">
                 <div className="flex-1">
                   <h3 className="text-sm font-medium text-slate-900 dark:text-slate-100">
                     {subTenant.name}
                   </h3>
-                  <p className="text-sm text-slate-500 dark:text-slate-400">
-                    ID: {subTenant.id}
-                  </p>
+                  <p className="text-sm text-slate-500 dark:text-slate-400">ID: {subTenant.id}</p>
                 </div>
                 <div className="flex items-center space-x-4">
-                  <span className={`px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full ${
-                    subTenant.status === "active"
-                      ? "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400"
-                      : "bg-gray-100 text-gray-800 dark:bg-gray-900/30 dark:text-gray-400"
-                  }`}>
+                  <span
+                    className={`px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full ${
+                      subTenant.status === "active"
+                        ? "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400"
+                        : "bg-gray-100 text-gray-800 dark:bg-gray-900/30 dark:text-gray-400"
+                    }`}
+                  >
                     {subTenant.status === "active" ? "Aktiv" : "Inaktiv"}
                   </span>
                   <button
+                    type="button"
                     onClick={() => handleSelect(subTenant.id)}
                     className="text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 text-sm font-medium"
                   >
@@ -122,3 +142,4 @@ export default function StandorteListePage() {
       </div>
     </div>
   );
+}

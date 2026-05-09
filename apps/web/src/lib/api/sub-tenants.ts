@@ -26,7 +26,7 @@ export async function getSubTenants(): Promise<SubTenant[]> {
 
 export async function switchSubTenant(subTenantId: string): Promise<SubTenantSwitchResult> {
   const res = await apiClient.post<SubTenantSwitchResult>(
-    `/api/v1/sub-tenants/${subTenantId}/switch`,
+    `/api/v1/sub-tenants/${subTenantId}/switch`
   );
   return res.data;
 }

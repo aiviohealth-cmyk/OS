@@ -13,7 +13,7 @@ export default function StandortDeaktivierenPage() {
 
   const handleDeactivate = async () => {
     if (!activeSubTenant) return;
-    
+
     if (confirmName !== activeSubTenant.name) {
       alert("Der eingegebene Name stimmt nicht mit dem aktuellen Standortnamen überein.");
       return;
@@ -36,7 +36,9 @@ export default function StandortDeaktivierenPage() {
     return (
       <div className="p-4">
         <h1 className="text-2xl font-bold mb-4">Standort deaktivieren</h1>
-        <p className="text-slate-600 dark:text-slate-400">Bitte wählen Sie zunächst einen Standort aus.</p>
+        <p className="text-slate-600 dark:text-slate-400">
+          Bitte wählen Sie zunächst einen Standort aus.
+        </p>
       </div>
     );
   }
@@ -44,22 +46,24 @@ export default function StandortDeaktivierenPage() {
   return (
     <div className="p-4 max-w-2xl mx-auto">
       <h1 className="text-2xl font-bold mb-6">Standort deaktivieren</h1>
-      
+
       <div className="bg-yellow-50 dark:bg-yellow-900/30 border border-yellow-200 dark:border-yellow-800 rounded-lg p-4 mb-6">
         <h2 className="text-lg font-semibold text-yellow-800 dark:text-yellow-200 mb-2">
           Achtung: Deaktivierung des Standorts
         </h2>
         <p className="text-yellow-700 dark:text-yellow-300">
-          Die Deaktivierung des Standorts "{activeSubTenant.name}" kann nicht rückgängig gemacht werden. 
-          Alle Daten bleiben erhalten, aber der Standort ist für neue Touren und Dokumentationen nicht mehr verfügbar.
+          Die Deaktivierung des Standorts "{activeSubTenant.name}" kann nicht rückgängig gemacht
+          werden. Alle Daten bleiben erhalten, aber der Standort ist für neue Touren und
+          Dokumentationen nicht mehr verfügbar.
         </p>
       </div>
 
       <div className="space-y-4">
         <p className="text-slate-700 dark:text-slate-300">
-          Um die Deaktivierung zu bestätigen, geben Sie bitte den vollständigen Namen des Standorts ein:
+          Um die Deaktivierung zu bestätigen, geben Sie bitte den vollständigen Namen des Standorts
+          ein:
         </p>
-        
+
         <div>
           <label htmlFor="confirm-name" className="block text-sm font-medium mb-1">
             Standortname zur Bestätigung *
