@@ -141,7 +141,13 @@ function ScanOverlay({ onClose }: { onClose: () => void }) {
   );
 }
 
-function DropZone({ onFile, uploading }: { onFile: (f: File) => void; uploading: boolean }) {
+function DropZone({
+  onFile,
+  uploading,
+}: {
+  onFile: (f: File) => void;
+  uploading: boolean;
+}) {
   const uid = useId();
   const inputRef = useRef<HTMLInputElement>(null);
   const [dragOver, setDragOver] = useState(false);

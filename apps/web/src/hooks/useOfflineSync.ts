@@ -95,15 +95,11 @@ export function useOfflineSync() {
       const queue = await getPendingEntries();
 
       if (queue.length === 0) {
-<<<<<<< HEAD
-        setState((prev) => ({ ...prev, isSyncing: false, lastSync: new Date() }));
-=======
         setState((prev) => ({
           ...prev,
           isSyncing: false,
           lastSync: new Date(),
         }));
->>>>>>> develop
         return;
       }
 

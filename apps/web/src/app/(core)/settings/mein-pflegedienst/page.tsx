@@ -71,7 +71,13 @@ const TABS: { key: Tab; label: string }[] = [
   { key: "fuhrpark", label: "Fuhrparkverwaltung" },
 ];
 
-function TabBar({ active, onChange }: { active: Tab; onChange: (t: Tab) => void }) {
+function TabBar({
+  active,
+  onChange,
+}: {
+  active: Tab;
+  onChange: (t: Tab) => void;
+}) {
   return (
     <div className="flex border-b border-slate-200 dark:border-slate-700 overflow-x-auto">
       {TABS.map((tab) => (
@@ -310,7 +316,9 @@ function LeistungenTab({ onSaved }: { onSaved: (msg: string) => void }) {
     setSaving(true);
     try {
       const aktivierteLkIds = items.filter((lk) => lk.isAktiviert).map((lk) => lk.id);
-      await apiClient.patch("/api/v1/settings/tenant/leistungskomplexe", { aktivierteLkIds });
+      await apiClient.patch("/api/v1/settings/tenant/leistungskomplexe", {
+        aktivierteLkIds,
+      });
       setDirty(false);
       onSaved("Leistungskataloge gespeichert");
     } catch {

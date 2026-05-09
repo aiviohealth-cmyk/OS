@@ -28,10 +28,6 @@ export function useTourDetail(task: ScheduleTask | null) {
         checkInTime: new Date(),
         elapsedMinutes: 0,
         tasks: [
-<<<<<<< HEAD
-          { id: "1", title: "Patient begrüßen", completed: false, requiresDocumentation: false },
-          { id: "2", title: "Vitalzeichen prüfen", completed: false, requiresDocumentation: true },
-=======
           {
             id: "1",
             title: "Patient begrüßen",
@@ -44,23 +40,18 @@ export function useTourDetail(task: ScheduleTask | null) {
             completed: false,
             requiresDocumentation: true,
           },
->>>>>>> develop
           {
             id: "3",
             title: "Medikation verabreichen",
             completed: false,
             requiresDocumentation: true,
           },
-<<<<<<< HEAD
-          { id: "4", title: "Wundversorgung", completed: false, requiresDocumentation: true },
-=======
           {
             id: "4",
             title: "Wundversorgung",
             completed: false,
             requiresDocumentation: true,
           },
->>>>>>> develop
         ],
       });
     }

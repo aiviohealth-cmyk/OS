@@ -2,7 +2,11 @@ import { db, sql, patients, billingPeriods, eq, and, inArray } from "@aivio/db";
 
 type ConfirmedRow = { patient_id: string; confirmed_count: number };
 type ExpectedRow = { patient_id: string; expected_count: number };
-type PlausRow = { patient_id: string; has_open_errors: boolean; has_open_warnings: boolean };
+type PlausRow = {
+  patient_id: string;
+  has_open_errors: boolean;
+  has_open_warnings: boolean;
+};
 
 export type LnPatientStatus = "ready" | "inProgress" | "incomplete";
 
@@ -119,7 +123,11 @@ export class LnStatusService {
 
     // 5. Fetch patient display names
     const patientRows = await db
-      .select({ id: patients.id, firstName: patients.firstName, lastName: patients.lastName })
+      .select({
+        id: patients.id,
+        firstName: patients.firstName,
+        lastName: patients.lastName,
+      })
       .from(patients)
       .where(and(eq(patients.tenantId, tenantId), inArray(patients.id, [...patientIds])));
 

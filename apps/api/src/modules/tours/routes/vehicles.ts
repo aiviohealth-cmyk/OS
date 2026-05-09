@@ -1,7 +1,4 @@
-<<<<<<< HEAD
-=======
 // @ts-nocheck
->>>>>>> develop
 import type { FastifyInstance } from "fastify";
 import { db, vehicles, eq, and } from "@aivio/db";
 
@@ -40,7 +37,10 @@ export default async function vehiclesRoutes(fastify: FastifyInstance) {
                   type: "string",
                   enum: ["pkw", "transporter", "fahrrad", "e-bike", "other"],
                 },
-                status: { type: "string", enum: ["active", "inactive", "in_maintenance"] },
+                status: {
+                  type: "string",
+                  enum: ["active", "inactive", "in_maintenance"],
+                },
                 capacityPersons: { type: "number" },
               },
             },
@@ -82,7 +82,10 @@ export default async function vehiclesRoutes(fastify: FastifyInstance) {
           properties: {
             name: { type: "string" },
             licensePlate: { type: "string", nullable: true },
-            type: { type: "string", enum: ["pkw", "transporter", "fahrrad", "e-bike", "other"] },
+            type: {
+              type: "string",
+              enum: ["pkw", "transporter", "fahrrad", "e-bike", "other"],
+            },
             capacityPersons: { type: "number", default: 1 },
             notes: { type: "string", nullable: true },
           },
@@ -119,8 +122,14 @@ export default async function vehiclesRoutes(fastify: FastifyInstance) {
           properties: {
             name: { type: "string" },
             licensePlate: { type: "string", nullable: true },
-            type: { type: "string", enum: ["pkw", "transporter", "fahrrad", "e-bike", "other"] },
-            status: { type: "string", enum: ["active", "inactive", "in_maintenance"] },
+            type: {
+              type: "string",
+              enum: ["pkw", "transporter", "fahrrad", "e-bike", "other"],
+            },
+            status: {
+              type: "string",
+              enum: ["active", "inactive", "in_maintenance"],
+            },
             capacityPersons: { type: "number" },
             notes: { type: "string", nullable: true },
           },
@@ -141,18 +150,14 @@ export default async function vehiclesRoutes(fastify: FastifyInstance) {
 
       const [updated] = await db
         .update(vehicles)
-<<<<<<< HEAD
-        .set({ ...body, updatedAt: new Date() } as any)
-=======
         .set({ ...body, updatedAt: new Date() })
->>>>>>> develop
         .where(and(eq(vehicles.id, id), eq(vehicles.tenantId, tenantId)))
         .returning(VEHICLE_FIELDS);
 
       if (!updated)
-        return reply
-          .code(404)
-          .send({ error: { code: "NOT_FOUND", message: "Fahrzeug nicht gefunden" } });
+        return reply.code(404).send({
+          error: { code: "NOT_FOUND", message: "Fahrzeug nicht gefunden" },
+        });
 
       return reply.send(updated);
     }

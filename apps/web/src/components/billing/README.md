@@ -30,9 +30,11 @@ atoms/                      # Already defined in components/atoms/ (reuse existi
 ## Implementation Plan (Days 4-7)
 
 ### Day 4: Service Recording Screen
+
 **Requirement:** Mobile-first, <3 seconds per service entry (per vision spec)
 
 **Screen Layout:**
+
 ```
 ┌─────────────────────────┐
 │ Quick LK Select         │  ← Most-used LKs (tap to expand)
@@ -48,21 +50,25 @@ atoms/                      # Already defined in components/atoms/ (reuse existi
 ```
 
 **Components to implement:**
+
 - `screens/service-recording.tsx` — Main screen logic + state mgmt
 - `organisms/service-record-form.tsx` — Form structure
 - `molecules/lk-select.tsx` — Fast LK picker
 - API integration: `billingClient.createServiceRecord()` + confirmation
 
 **API calls:**
+
 - POST /v1/billing/service-records (create)
 - PATCH /v1/billing/service-records/:id/confirm (staff confirmation)
 
 ---
 
 ### Day 5: Billing Overview Calendar
+
 **Requirement:** Month view with claim status per patient, error counts
 
 **Screen Layout:**
+
 ```
 ┌──────────────────────────────────┐
 │ April 2026        [<] [>]        │
@@ -79,12 +85,14 @@ atoms/                      # Already defined in components/atoms/ (reuse existi
 ```
 
 **Components to implement:**
+
 - `screens/billing-overview.tsx` — Calendar + period selector
 - `organisms/billing-claim-table.tsx` — Patient list with error counts
 - `molecules/claim-status-chip.tsx` — Status badge (✅, ⏳, ❌, ⚠)
 - `molecules/error-badge.tsx` — Error count display
 
 **API calls:**
+
 - GET /v1/billing/claims (list all claims for period)
 - GET /v1/billing/claims/:id/plausibility (error counts)
 - GET /v1/billing/dashboard (KPI summary)
@@ -92,9 +100,11 @@ atoms/                      # Already defined in components/atoms/ (reuse existi
 ---
 
 ### Day 6: Plausibility Cockpit
+
 **Requirement:** Error review + override workflow with audit trail
 
 **Screen Layout:**
+
 ```
 ┌──────────────────────────────────┐
 │ Claim Errors (X/Y resolved)      │
@@ -113,11 +123,13 @@ atoms/                      # Already defined in components/atoms/ (reuse existi
 ```
 
 **Components to implement:**
+
 - `screens/plausibility-cockpit.tsx` — Main cockpit logic
 - `organisms/plausibility-table.tsx` — Error table with inline actions
 - API integration: error resolution workflow
 
 **API calls:**
+
 - GET /v1/billing/claims/:id/plausibility (list errors)
 - POST /v1/billing/claims/:id/plausibility/:resultId/resolve (override with reason)
 - POST /v1/billing/claims/:id/validate (re-validate after overrides)
@@ -125,9 +137,11 @@ atoms/                      # Already defined in components/atoms/ (reuse existi
 ---
 
 ### Day 7: DTA Export Workflow + Testing
+
 **Requirement:** Per-Kostenträger validation, export, download, status tracking
 
 **Screen Layout:**
+
 ```
 ┌──────────────────────────────────┐
 │ DTA Export (April 2026)          │
@@ -149,12 +163,14 @@ atoms/                      # Already defined in components/atoms/ (reuse existi
 ```
 
 **Components to implement:**
+
 - `screens/dta-export-workflow.tsx` — DTA workflow orchestration
 - `organisms/dta-status-timeline.tsx` — Submission status tracker
 - `molecules/dta-export-button.tsx` — Export + download
 - Playwright E2E tests for full workflow
 
 **API calls:**
+
 - POST /v1/billing/claims/:id/validate (validate claim)
 - POST /v1/billing/claims/:id/export-dta (generate DTA)
 - GET /v1/billing/dta-files/:id/download (download file)
@@ -164,18 +180,21 @@ atoms/                      # Already defined in components/atoms/ (reuse existi
 ## Testing Strategy
 
 ### Unit Tests
+
 - Component rendering (vitest + React Testing Library)
 - Form validation logic
 - Status badge color logic
 - Date/time formatting
 
 ### E2E Tests (Playwright)
+
 - Service recording flow (create + confirm)
 - Billing period close (period selection → claim generation)
 - Plausibility error resolution (error found → override → re-validate)
 - DTA export (validate → generate → download)
 
 ### Manual Testing Checklist
+
 - [ ] Service recording on mobile (Tap time <3s, handschuh-friendly buttons)
 - [ ] Calendar loads without lag (1000+ patients OK?)
 - [ ] Error badge auto-updates after override

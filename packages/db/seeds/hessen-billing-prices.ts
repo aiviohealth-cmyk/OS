@@ -1,5 +1,8 @@
 import { db } from "../src/client.js";
-import { leistungskomplexPreise, leistungskomplexe } from "../src/schema/index.js";
+import {
+  leistungskomplexPreise,
+  leistungskomplexe,
+} from "../src/schema/index.js";
 import { sql } from "drizzle-orm";
 
 /**
@@ -36,14 +39,18 @@ async function seedHessenBillingPrices() {
     console.log(`  → Found ${lks.length} Hessen Leistungskomplexe`);
 
     if (lks.length === 0) {
-      console.warn("⚠️  No Hessen LKs found — run hessen-leistungskomplexe seed first");
+      console.warn(
+        "⚠️  No Hessen LKs found — run hessen-leistungskomplexe seed first",
+      );
       return;
     }
 
     for (const lk of lks) {
       for (const kt of HE_KOSTENTRAEGER) {
         const priceVariation = Math.floor(Math.random() * 5 + 98) / 100;
-        const adjustedPrice = Math.round((lk.basePriceCents ?? 0) * priceVariation);
+        const adjustedPrice = Math.round(
+          (lk.basePriceCents ?? 0) * priceVariation,
+        );
 
         await db
           .insert(leistungskomplexPreise)
@@ -58,7 +65,7 @@ async function seedHessenBillingPrices() {
     }
 
     console.log(
-      `  ✅ Seeded ${lks.length * HE_KOSTENTRAEGER.length} Hessen billing price entries`
+      `  ✅ Seeded ${lks.length * HE_KOSTENTRAEGER.length} Hessen billing price entries`,
     );
   } catch (err) {
     console.error("❌ Hessen billing prices seed failed:", err);

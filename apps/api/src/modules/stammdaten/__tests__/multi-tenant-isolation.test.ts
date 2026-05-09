@@ -64,14 +64,22 @@ describe("Stammdaten Multi-Tenant RLS Isolation", () => {
     // Create kostentraeger for Tenant A
     const [ktA] = await db
       .insert(kostentraeger)
-      .values({ tenantId: TENANT_A_ID, name: "AOK Nordrhein-Westfalen", type: "pflegekasse" })
+      .values({
+        tenantId: TENANT_A_ID,
+        name: "AOK Nordrhein-Westfalen",
+        type: "pflegekasse",
+      })
       .returning();
     KOSTENTRAEGER_A_ID = ktA!.id;
 
     // Create kostentraeger for Tenant B
     const [ktB] = await db
       .insert(kostentraeger)
-      .values({ tenantId: TENANT_B_ID, name: "Techniker Krankenkasse", type: "pflegekasse" })
+      .values({
+        tenantId: TENANT_B_ID,
+        name: "Techniker Krankenkasse",
+        type: "pflegekasse",
+      })
       .returning();
     KOSTENTRAEGER_B_ID = ktB!.id;
 

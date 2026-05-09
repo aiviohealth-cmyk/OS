@@ -40,7 +40,10 @@ export async function registerPlacesRoutes(fastify: any) {
         } catch (error) {
           if (error instanceof z.ZodError) {
             return reply.code(400).send({
-              error: { code: "VALIDATION_ERROR", message: error.errors[0]?.message },
+              error: {
+                code: "VALIDATION_ERROR",
+                message: error.errors[0]?.message,
+              },
             });
           }
           return reply.code(502).send({
@@ -75,7 +78,10 @@ export async function registerPlacesRoutes(fastify: any) {
         } catch (error) {
           if (error instanceof z.ZodError) {
             return reply.code(400).send({
-              error: { code: "VALIDATION_ERROR", message: error.errors[0]?.message },
+              error: {
+                code: "VALIDATION_ERROR",
+                message: error.errors[0]?.message,
+              },
             });
           }
           return reply.code(502).send({

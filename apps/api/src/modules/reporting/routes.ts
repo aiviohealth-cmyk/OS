@@ -60,8 +60,15 @@ export async function registerReportingModule(fastify: FastifyInstance) {
         querystring: {
           type: "object",
           properties: {
-            period: { type: "string", enum: ["month", "year"], default: "month" },
-            date: { type: "string", description: "YYYY-MM, defaults to current month" },
+            period: {
+              type: "string",
+              enum: ["month", "year"],
+              default: "month",
+            },
+            date: {
+              type: "string",
+              description: "YYYY-MM, defaults to current month",
+            },
           },
         },
       },
@@ -163,7 +170,10 @@ export async function registerReportingModule(fastify: FastifyInstance) {
       const tenantId = (request.user as any)?.tenantId;
       if (!tenantId) return reply.status(401).send({ error: "Unauthorized" });
 
-      const { quarter, format } = request.query as { quarter: string; format: string };
+      const { quarter, format } = request.query as {
+        quarter: string;
+        format: string;
+      };
       const q = QPR_QUARTERS.find((q) => q.id === quarter) ?? QPR_QUARTERS[0]!;
 
       const csvLines = [

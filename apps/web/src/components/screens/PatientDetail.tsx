@@ -49,7 +49,10 @@ const STAMMDATEN_FIELDS: EditableField[] = [
     key: "pflegeGrad",
     label: "Pflegegrad",
     type: "select",
-    options: PFLEGEGRAD_OPTIONS.map((pg) => ({ value: pg, label: pflegeGradLabel(pg) })),
+    options: PFLEGEGRAD_OPTIONS.map((pg) => ({
+      value: pg,
+      label: pflegeGradLabel(pg),
+    })),
   },
   { key: "pflegeGradSince", label: "Pflegegrad seit", type: "date" },
   { key: "street", label: "Straße" },
@@ -89,10 +92,21 @@ const VERTRETER_FIELDS: EditableField[] = [
     ],
   },
   { key: "rechtlicherVertreterName", label: "Name des Vertreters" },
-  { key: "rechtlicherVertreterTelefon", label: "Telefon des Vertreters", type: "tel" },
+  {
+    key: "rechtlicherVertreterTelefon",
+    label: "Telefon des Vertreters",
+    type: "tel",
+  },
   { key: "bevollmaechtigterName", label: "Bevollmächtigter Name" },
-  { key: "bevollmaechtigterTelefon", label: "Bevollmächtigter Telefon", type: "tel" },
-  { key: "betreuungsbeschlussReferenz", label: "Betreuungsbeschluss-Aktenzeichen" },
+  {
+    key: "bevollmaechtigterTelefon",
+    label: "Bevollmächtigter Telefon",
+    type: "tel",
+  },
+  {
+    key: "betreuungsbeschlussReferenz",
+    label: "Betreuungsbeschluss-Aktenzeichen",
+  },
 ];
 
 const ABRECHNUNG_FIELDS: EditableField[] = [
@@ -120,12 +134,23 @@ const ABRECHNUNG_FIELDS: EditableField[] = [
     ],
   },
   { key: "genehmigungsNummer", label: "KV-Genehmigungsnummer" },
-  { key: "genehmigteStundenProWoche", label: "Genehmigte Stunden/Woche", type: "number" },
-  { key: "zuzahlungsbefreiungBis", label: "Zuzahlungsbefreiung bis", type: "date" },
+  {
+    key: "genehmigteStundenProWoche",
+    label: "Genehmigte Stunden/Woche",
+    type: "number",
+  },
+  {
+    key: "zuzahlungsbefreiungBis",
+    label: "Zuzahlungsbefreiung bis",
+    type: "date",
+  },
 ];
 
 const DSGVO_FIELDS: EditableField[] = [
-  { key: "versichertenGruppenSchluessel", label: "Versicherten-Gruppen-Schlüssel (DTA §302)" },
+  {
+    key: "versichertenGruppenSchluessel",
+    label: "Versicherten-Gruppen-Schlüssel (DTA §302)",
+  },
   { key: "bewertungsinstanz", label: "Bewertungsinstanz (MDK-Region)" },
 ];
 
@@ -208,8 +233,16 @@ const PFLEGESITUATION_FIELDS: EditableField[] = [
 ];
 
 const VORSORGE_FIELDS: EditableField[] = [
-  { key: "vorsorgevollmachtDatum", label: "Vorsorgevollmacht ausgestellt am", type: "date" },
-  { key: "patientenverfuegungDatum", label: "Patientenverfügung ausgestellt am", type: "date" },
+  {
+    key: "vorsorgevollmachtDatum",
+    label: "Vorsorgevollmacht ausgestellt am",
+    type: "date",
+  },
+  {
+    key: "patientenverfuegungDatum",
+    label: "Patientenverfügung ausgestellt am",
+    type: "date",
+  },
   { key: "betreuungsgerichtBez", label: "Zuständiges Betreuungsgericht" },
   { key: "betreuungsgerichtAz", label: "Betreuungsgericht Aktenzeichen" },
   {
@@ -520,7 +553,7 @@ function StammdatenTab({
             </h2>
             <div className="flex gap-2">
               <Badge variant="info" size="sm">
-                {pflegeGradLabel(patient.pflegeGrad)}
+                {pflegeGradLabel(patient.pflegeGrad ?? "")}
               </Badge>
               <Badge
                 variant={
@@ -682,9 +715,16 @@ function StammdatenTab({
               },
               { key: "datum" as const, label: "Datum" },
             ]}
-            emptyItem={{ code: "", bezeichnung: "", typ: "neben" as const, datum: "" }}
+            emptyItem={{
+              code: "",
+              bezeichnung: "",
+              typ: "neben" as const,
+              datum: "",
+            }}
             onSave={(rows) =>
-              onUpdate({ icdCodes: rows.filter((r) => r.code) as PatientDetailType["icdCodes"] })
+              onUpdate({
+                icdCodes: rows.filter((r) => r.code) as PatientDetailType["icdCodes"],
+              })
             }
           />
           <JsonbArrayEditor
@@ -704,7 +744,11 @@ function StammdatenTab({
               },
               { key: "reaktion" as const, label: "Reaktion" },
             ]}
-            emptyItem={{ allergen: "", schweregrad: "mild" as const, reaktion: "" }}
+            emptyItem={{
+              allergen: "",
+              schweregrad: "mild" as const,
+              reaktion: "",
+            }}
             onSave={(rows) =>
               onUpdate({
                 allergien: rows.filter((r) => r.allergen) as PatientDetailType["allergien"],

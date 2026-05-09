@@ -29,9 +29,8 @@ export async function getUserSettings(): Promise<UserSettings> {
 }
 
 export async function updateUserSettings(patch: Partial<UserSettings>): Promise<UserSettings> {
-  const response = await apiClient.patch<{ data: { id: string; settings: UserSettings } }>(
-    "/api/v1/users/me/settings",
-    patch
-  );
+  const response = await apiClient.patch<{
+    data: { id: string; settings: UserSettings };
+  }>("/api/v1/users/me/settings", patch);
   return response.data.settings ?? {};
 }

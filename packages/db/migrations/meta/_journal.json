@@ -124,254 +124,146 @@
     {
       "idx": 17,
       "version": "7",
-<<<<<<< HEAD
-      "when": 1747065600000,
-      "tag": "0019_dsgvo_annex_module",
-=======
       "when": 1746144000002,
       "tag": "0018_stripe_billing",
->>>>>>> develop
       "breakpoints": true
     },
     {
       "idx": 18,
       "version": "7",
-<<<<<<< HEAD
-      "when": 1747152000000,
-      "tag": "0020_tenant_config",
-=======
       "when": 1746403200000,
       "tag": "0019_composite_id_login",
->>>>>>> develop
       "breakpoints": true
     },
     {
       "idx": 19,
       "version": "7",
-<<<<<<< HEAD
-      "when": 1747238400000,
-      "tag": "0021_sessions_module",
-=======
       "when": 1777712785018,
       "tag": "0020_dsgvo_annex_module",
->>>>>>> develop
       "breakpoints": true
     },
     {
       "idx": 20,
       "version": "7",
-<<<<<<< HEAD
-      "when": 1747324800000,
-      "tag": "0022_audio_pipeline_phase2",
-=======
       "when": 1777712785019,
       "tag": "0020_tenant_config",
->>>>>>> develop
       "breakpoints": true
     },
     {
       "idx": 21,
       "version": "7",
-<<<<<<< HEAD
-      "when": 1746144000000,
-      "tag": "0023_ti_evo_module",
-=======
       "when": 1777712785020,
       "tag": "0021_sessions_module",
->>>>>>> develop
       "breakpoints": true
     },
     {
       "idx": 22,
       "version": "7",
-<<<<<<< HEAD
-      "when": 1746230400000,
-      "tag": "0024_evo_bundle_unique",
-=======
       "when": 1777712785021,
       "tag": "0022_audio_pipeline_phase2",
->>>>>>> develop
       "breakpoints": true
     },
     {
       "idx": 23,
       "version": "7",
-<<<<<<< HEAD
-      "when": 1746316800000,
-      "tag": "0025_annex_tenant_config_rls",
-=======
       "when": 1777712785022,
       "tag": "0023_ti_evo_module",
->>>>>>> develop
       "breakpoints": true
     },
     {
       "idx": 24,
       "version": "7",
-<<<<<<< HEAD
-      "when": 1746403200000,
-      "tag": "0027_onboarding_demo",
-=======
       "when": 1777712785023,
       "tag": "0024_evo_bundle_unique",
->>>>>>> develop
       "breakpoints": true
     },
     {
       "idx": 25,
       "version": "7",
-<<<<<<< HEAD
-      "when": 1746489600000,
-      "tag": "0028_sepa_production",
-=======
       "when": 1777712785024,
       "tag": "0025_annex_tenant_config_rls",
->>>>>>> develop
       "breakpoints": true
     },
     {
       "idx": 26,
       "version": "7",
-<<<<<<< HEAD
-      "when": 1746576000000,
-      "tag": "0029_stage2_wizard",
-=======
       "when": 1777712785025,
       "tag": "0016_dsgvo_consent",
->>>>>>> develop
       "breakpoints": true
     },
     {
       "idx": 27,
       "version": "7",
-<<<<<<< HEAD
-      "when": 1746662400000,
-      "tag": "0030_tour_vehicles_schema",
-=======
       "when": 1746489600000,
       "tag": "0027_leistungsplanung_module",
->>>>>>> develop
       "breakpoints": true
     },
     {
       "idx": 28,
       "version": "7",
-<<<<<<< HEAD
-      "when": 1746748800000,
-      "tag": "0032_dienstplanung_20",
-=======
       "when": 1777712785026,
       "tag": "0033_nutzerverwaltung",
->>>>>>> develop
       "breakpoints": true
     },
     {
       "idx": 29,
       "version": "7",
-<<<<<<< HEAD
-      "when": 1746835200000,
-      "tag": "0033_sms_otp",
-=======
       "when": 1777712785027,
       "tag": "0037_data_imports",
->>>>>>> develop
       "breakpoints": true
     },
     {
       "idx": 30,
       "version": "7",
-<<<<<<< HEAD
-      "when": 1746921600000,
-      "tag": "0034_tasks",
-=======
       "when": 1777712785028,
       "tag": "0035_abrechnung2_schema",
->>>>>>> develop
       "breakpoints": true
     },
     {
       "idx": 31,
       "version": "7",
-<<<<<<< HEAD
-      "when": 1778025600000,
-      "tag": "0035_patient_pflichtfelder",
-=======
       "when": 1777712785029,
       "tag": "0021_leistungsplanung_entwurf_freigabe",
->>>>>>> develop
       "breakpoints": true
     },
     {
       "idx": 32,
       "version": "7",
-<<<<<<< HEAD
-      "when": 1746457200000,
-      "tag": "0036_patient_mdk_audit_felder",
-=======
       "when": 1777712785030,
       "tag": "0027_dienstplanung_self_service",
->>>>>>> develop
       "breakpoints": true
     },
     {
       "idx": 33,
       "version": "7",
-<<<<<<< HEAD
-      "when": 1746543600000,
-      "tag": "0037_pflegedienst_settings",
-=======
       "when": 1777712785031,
       "tag": "0038_tenant_groups",
->>>>>>> develop
       "breakpoints": true
     },
     {
       "idx": 34,
       "version": "7",
-<<<<<<< HEAD
-      "when": 1746630000000,
-      "tag": "0038_leistungsplanung",
-=======
       "when": 1777712785032,
       "tag": "0039_group_invoices",
->>>>>>> develop
       "breakpoints": true
     },
     {
       "idx": 35,
       "version": "7",
-<<<<<<< HEAD
-      "when": 1746716400000,
-      "tag": "0039_invite_token_column",
-=======
       "when": 1777712785033,
       "tag": "0040_invoices_nullable_claim_id",
->>>>>>> develop
       "breakpoints": true
     },
     {
       "idx": 36,
       "version": "7",
-<<<<<<< HEAD
-      "when": 1746720000000,
-      "tag": "0040_composite_login",
-=======
       "when": 1777712785034,
       "tag": "0021_tour_versioning_auto_assign",
->>>>>>> develop
       "breakpoints": true
     },
     {
       "idx": 37,
       "version": "7",
-<<<<<<< HEAD
-      "when": 1746806400000,
-      "tag": "0041_repair_invite_token",
-      "breakpoints": true
-    }
-  ]
-}
-=======
       "when": 1777900000000,
       "tag": "0041_email_sequence_tables",
       "breakpoints": true
@@ -410,7 +302,34 @@
       "when": 1746969244000,
       "tag": "0046_vehicles_schema",
       "breakpoints": true
+    },
+    {
+      "idx": 43,
+      "version": "7",
+      "when": 1747000000000,
+      "tag": "0029_stage2_wizard",
+      "breakpoints": true
+    },
+    {
+      "idx": 44,
+      "version": "7",
+      "when": 1747001000000,
+      "tag": "0033_sms_otp",
+      "breakpoints": true
+    },
+    {
+      "idx": 45,
+      "version": "7",
+      "when": 1747002000000,
+      "tag": "0047_otp_codes",
+      "breakpoints": true
+    },
+    {
+      "idx": 46,
+      "version": "7",
+      "when": 1747010000000,
+      "tag": "0048_onboarding_fixup",
+      "breakpoints": true
     }
   ]
 }
->>>>>>> develop

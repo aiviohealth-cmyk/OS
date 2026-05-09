@@ -33,7 +33,12 @@ export default function AufgabenPage() {
   const [loading, setLoading] = useState(true);
   const [showModal, setShowModal] = useState(false);
   const [assignableUsers, setAssignableUsers] = useState<AssignableUser[]>([]);
-  const [form, setForm] = useState({ title: "", description: "", dueDate: "", assigneeUserId: "" });
+  const [form, setForm] = useState({
+    title: "",
+    description: "",
+    dueDate: "",
+    assigneeUserId: "",
+  });
   const [saving, setSaving] = useState(false);
   const [undoTask, setUndoTask] = useState<{
     id: string;

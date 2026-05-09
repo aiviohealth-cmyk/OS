@@ -47,7 +47,10 @@ export async function lnStatusRoutes(fastify: FastifyInstance) {
                     patientName: { type: "string" },
                     confirmedCount: { type: "integer" },
                     expectedCount: { type: "integer" },
-                    status: { type: "string", enum: ["ready", "inProgress", "incomplete"] },
+                    status: {
+                      type: "string",
+                      enum: ["ready", "inProgress", "incomplete"],
+                    },
                     hasPlausibilityErrors: { type: "boolean" },
                   },
                 },

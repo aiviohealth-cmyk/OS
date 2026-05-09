@@ -223,12 +223,8 @@ export default function VitalsPage() {
       <div className="max-w-4xl mx-auto px-4 py-4 space-y-4">
         {success && (
           <div className="p-3 bg-green-100 border border-green-400 text-green-800 rounded-lg text-sm">
-<<<<<<< HEAD
-            Vitalzeichen gespeichert{!isOnline ? " (offline, wird synchronisiert)" : ""}
-=======
             Vitalzeichen gespeichert
             {!isOnline ? " (offline, wird synchronisiert)" : ""}
->>>>>>> develop
           </div>
         )}
         {error && (
@@ -398,12 +394,8 @@ export default function VitalsPage() {
                     </div>
                     {alerts.length > 0 && (
                       <span className="px-2 py-1 bg-red-100 text-red-700 text-xs font-semibold rounded-full">
-<<<<<<< HEAD
-                        ⚠ {alerts.length} Auffälligkeit{alerts.length > 1 ? "en" : ""}
-=======
                         ⚠ {alerts.length} Auffälligkeit
                         {alerts.length > 1 ? "en" : ""}
->>>>>>> develop
                       </span>
                     )}
                   </div>
@@ -482,7 +474,12 @@ function Vital({
   value,
   unit,
   alert,
-}: { label: string; value: string; unit: string; alert: boolean }) {
+}: {
+  label: string;
+  value: string;
+  unit: string;
+  alert: boolean;
+}) {
   return (
     <div className={`rounded-lg p-2 ${alert ? "bg-red-100" : "bg-gray-50"}`}>
       <p className="text-xs text-gray-500">{label}</p>

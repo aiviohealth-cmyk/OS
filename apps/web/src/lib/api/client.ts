@@ -104,11 +104,7 @@ export class APIClient {
           typeof window !== "undefined" ? localStorage.getItem("refresh-token") : null;
         if (!refreshToken) return null;
 
-<<<<<<< HEAD
-        const res = await fetch(`${this.baseUrl}/api/auth/refresh`, {
-=======
         const res = await fetch(`${this.baseUrl}/api/v1/auth/refresh`, {
->>>>>>> develop
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ refreshToken }),

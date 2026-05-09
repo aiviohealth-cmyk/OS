@@ -179,7 +179,10 @@ describe("saveWizardProgress — validation rejection", () => {
   it("throws VALIDATION_ERROR for invalid IBAN", async () => {
     await expect(
       saveWizardProgress(TENANT_ID, {
-        bankDetails: { iban: "DE00000000000000000000", accountHolder: "Test GmbH" },
+        bankDetails: {
+          iban: "DE00000000000000000000",
+          accountHolder: "Test GmbH",
+        },
       })
     ).rejects.toMatchObject({ code: "VALIDATION_ERROR" });
   });

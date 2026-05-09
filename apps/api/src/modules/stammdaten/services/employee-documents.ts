@@ -38,7 +38,10 @@ export class EmployeeDocumentsService {
 
     // Supersede any current version with the same documentType for this staff member
     const currentVersions = await db
-      .select({ id: employeeDocuments.id, versionNumber: employeeDocuments.versionNumber })
+      .select({
+        id: employeeDocuments.id,
+        versionNumber: employeeDocuments.versionNumber,
+      })
       .from(employeeDocuments)
       .where(
         and(

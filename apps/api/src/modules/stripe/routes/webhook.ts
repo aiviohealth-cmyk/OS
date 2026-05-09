@@ -14,7 +14,10 @@ export async function registerWebhookRoute(fastify: FastifyInstance): Promise<vo
         tags: ["Webhooks"],
         summary: "Stripe webhook receiver",
         response: {
-          200: { type: "object", properties: { received: { type: "boolean" } } },
+          200: {
+            type: "object",
+            properties: { received: { type: "boolean" } },
+          },
         },
       },
     },

@@ -187,7 +187,10 @@ export async function leistungsplaeneRoutes(fastify: FastifyInstance) {
       const tenantId = request.user?.tenantId;
       if (!tenantId) return reply.status(401).send({ error: "Unauthorized" });
 
-      const { id: planId, posId } = request.params as { id: string; posId: string };
+      const { id: planId, posId } = request.params as {
+        id: string;
+        posId: string;
+      };
 
       const [plan] = await db
         .select()

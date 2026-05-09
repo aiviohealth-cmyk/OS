@@ -52,7 +52,10 @@ export async function registerEventsRoutes(fastify: any) {
   fastify.post("/api/v1/events", async (request: FastifyRequest, reply: FastifyReply) => {
     const parsed = TrackEventSchema.safeParse(request.body);
     if (!parsed.success) {
-      reply.status(400).send({ error: "Invalid event payload", details: parsed.error.issues });
+      reply.status(400).send({
+        error: "Invalid event payload",
+        details: parsed.error.issues,
+      });
       return;
     }
     const ip = (request.headers["x-forwarded-for"] as string)?.split(",")[0]?.trim() || request.ip;
@@ -64,7 +67,10 @@ export async function registerEventsRoutes(fastify: any) {
   fastify.post("/api/v1/events/batch", async (request: FastifyRequest, reply: FastifyReply) => {
     const parsed = TrackBatchSchema.safeParse(request.body);
     if (!parsed.success) {
-      reply.status(400).send({ error: "Invalid batch payload", details: parsed.error.issues });
+      reply.status(400).send({
+        error: "Invalid batch payload",
+        details: parsed.error.issues,
+      });
       return;
     }
     const ip = (request.headers["x-forwarded-for"] as string)?.split(",")[0]?.trim() || request.ip;
@@ -79,7 +85,10 @@ export async function registerEventsRoutes(fastify: any) {
     async (request: FastifyRequest, reply: FastifyReply) => {
       const parsed = AdminListSchema.safeParse(request.query);
       if (!parsed.success) {
-        reply.status(400).send({ error: "Invalid query params", details: parsed.error.issues });
+        reply.status(400).send({
+          error: "Invalid query params",
+          details: parsed.error.issues,
+        });
         return;
       }
       const result = await svc.list(parsed.data);
@@ -94,7 +103,10 @@ export async function registerEventsRoutes(fastify: any) {
     async (request: FastifyRequest, reply: FastifyReply) => {
       const parsed = FunnelSummarySchema.safeParse(request.query);
       if (!parsed.success) {
-        reply.status(400).send({ error: "Invalid query params", details: parsed.error.issues });
+        reply.status(400).send({
+          error: "Invalid query params",
+          details: parsed.error.issues,
+        });
         return;
       }
       const result = await svc.funnelSummary(parsed.data as any);

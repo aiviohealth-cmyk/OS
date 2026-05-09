@@ -52,7 +52,10 @@ function FormStep({ onNext, onCancel }: FormStepProps) {
   const uid = useId();
   const [iban, setIban] = useState("");
   const [accountHolder, setAccountHolder] = useState("");
-  const [errors, setErrors] = useState<{ iban?: string; accountHolder?: string }>({});
+  const [errors, setErrors] = useState<{
+    iban?: string;
+    accountHolder?: string;
+  }>({});
   function inputClass(hasError: boolean) {
     return `w-full px-3 py-3 text-sm rounded-xl border bg-white text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:border-transparent transition-colors ${
       hasError ? "border-red-400 focus:ring-red-400" : "border-slate-200 focus:ring-blue-500"
@@ -333,7 +336,10 @@ function ProvisioningStep() {
 export function DemoExitModal({ open, onClose }: DemoExitModalProps) {
   const router = useRouter();
   const [step, setStep] = useState<Step>("form");
-  const [formData, setFormData] = useState<{ iban: string; accountHolder: string } | null>(null);
+  const [formData, setFormData] = useState<{
+    iban: string;
+    accountHolder: string;
+  } | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   if (!open) return null;

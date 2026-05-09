@@ -79,7 +79,10 @@ describe("Dienstplanung Services (integration)", () => {
         status: "draft",
       });
 
-      const juneShifts = await svc.list({ dateFrom: "2026-06-01", dateTo: "2026-06-30" });
+      const juneShifts = await svc.list({
+        dateFrom: "2026-06-01",
+        dateTo: "2026-06-30",
+      });
       expect(
         juneShifts.every((s) => s.shiftDate >= "2026-06-01" && s.shiftDate <= "2026-06-30")
       ).toBe(true);

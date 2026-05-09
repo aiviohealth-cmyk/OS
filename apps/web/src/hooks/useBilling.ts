@@ -228,13 +228,6 @@ export function useLeistungskomplexeList() {
       // TODO: Replace with actual API endpoint
       // For now, return mock frequently-used LKs
       return [
-<<<<<<< HEAD
-        { id: "lk01", lkNumber: "LK01", bezeichnung: "Kleine Morgen-/Abendtoilette" },
-        { id: "lk03", lkNumber: "LK03", bezeichnung: "Große Morgen-/Abendtoilette" },
-        { id: "lk05", lkNumber: "LK05", bezeichnung: "Behandlungspflege" },
-        { id: "lk10", lkNumber: "LK10", bezeichnung: "Hausbesuch-Zuschlag" },
-        { id: "lk21", lkNumber: "LK21", bezeichnung: "Hauswirtschaftliche Versorgung" },
-=======
         {
           id: "lk01",
           lkNumber: "LK01",
@@ -252,7 +245,6 @@ export function useLeistungskomplexeList() {
           lkNumber: "LK21",
           bezeichnung: "Hauswirtschaftliche Versorgung",
         },
->>>>>>> develop
       ];
     },
   });

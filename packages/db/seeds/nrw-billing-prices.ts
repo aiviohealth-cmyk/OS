@@ -1,5 +1,8 @@
 import { db } from "../src/client.js";
-import { leistungskomplexPreise, leistungskomplexe } from "../src/schema/index.js";
+import {
+  leistungskomplexPreise,
+  leistungskomplexe,
+} from "../src/schema/index.js";
 import { sql } from "drizzle-orm";
 
 /**
@@ -42,7 +45,9 @@ async function seedBillingPrices() {
         // Price variation: slight adjustments per kostenträger (±0-5%)
         // In production, these come from actual Vergütungsvereinbarungen
         const priceVariation = Math.floor(Math.random() * 5 + 98) / 100; // 98-103%
-        const adjustedPrice = Math.round((lk.basePriceCents ?? 0) * priceVariation);
+        const adjustedPrice = Math.round(
+          (lk.basePriceCents ?? 0) * priceVariation,
+        );
 
         await db
           .insert(leistungskomplexPreise)
@@ -58,7 +63,7 @@ async function seedBillingPrices() {
     }
 
     console.log(
-      `  → Created pricing for ${lks.length} LKs × ${NRW_KOSTENTRAEGER.length} kostenträger`
+      `  → Created pricing for ${lks.length} LKs × ${NRW_KOSTENTRAEGER.length} kostenträger`,
     );
     console.log("✅ Billing prices seeded successfully");
   } catch (error) {

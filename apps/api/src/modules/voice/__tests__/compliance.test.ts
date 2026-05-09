@@ -15,13 +15,19 @@ describe("ComplianceValidator", () => {
       expect(result.valid).toBe(false);
       expect(result.errors).toEqual(
         expect.arrayContaining([
-          expect.objectContaining({ field: "leistungskomplexe", severity: "required" }),
+          expect.objectContaining({
+            field: "leistungskomplexe",
+            severity: "required",
+          }),
         ])
       );
     });
 
     it("passes with at least one LK", () => {
-      const doc: StructuredDocument = { leistungskomplexe: ["LK 1"], dauer_minuten: 30 };
+      const doc: StructuredDocument = {
+        leistungskomplexe: ["LK 1"],
+        dauer_minuten: 30,
+      };
       const result = validator.validate(doc, CAREGIVER_ID, PATIENT_ID);
       const lkErrors = result.errors.filter((e) => e.field === "leistungskomplexe");
       expect(lkErrors).toHaveLength(0);
@@ -30,17 +36,26 @@ describe("ComplianceValidator", () => {
 
   describe("RULE 2 — Duration plausibility", () => {
     it("fails for duration < 5 minutes", () => {
-      const doc: StructuredDocument = { leistungskomplexe: ["LK 1"], dauer_minuten: 3 };
+      const doc: StructuredDocument = {
+        leistungskomplexe: ["LK 1"],
+        dauer_minuten: 3,
+      };
       const result = validator.validate(doc, CAREGIVER_ID, PATIENT_ID);
       expect(result.errors).toEqual(
         expect.arrayContaining([
-          expect.objectContaining({ field: "dauer_minuten", severity: "required" }),
+          expect.objectContaining({
+            field: "dauer_minuten",
+            severity: "required",
+          }),
         ])
       );
     });
 
     it("fails for duration > 240 minutes", () => {
-      const doc: StructuredDocument = { leistungskomplexe: ["LK 1"], dauer_minuten: 300 };
+      const doc: StructuredDocument = {
+        leistungskomplexe: ["LK 1"],
+        dauer_minuten: 300,
+      };
       const result = validator.validate(doc, CAREGIVER_ID, PATIENT_ID);
       expect(result.errors).toEqual(
         expect.arrayContaining([expect.objectContaining({ field: "dauer_minuten" })])
@@ -48,7 +63,10 @@ describe("ComplianceValidator", () => {
     });
 
     it("passes for duration in range [5, 240]", () => {
-      const doc: StructuredDocument = { leistungskomplexe: ["LK 1"], dauer_minuten: 35 };
+      const doc: StructuredDocument = {
+        leistungskomplexe: ["LK 1"],
+        dauer_minuten: 35,
+      };
       const result = validator.validate(doc, CAREGIVER_ID, PATIENT_ID);
       const durationErrors = result.errors.filter((e) => e.field === "dauer_minuten");
       expect(durationErrors).toHaveLength(0);
@@ -65,7 +83,10 @@ describe("ComplianceValidator", () => {
       const result = validator.validate(doc, CAREGIVER_ID, PATIENT_ID);
       expect(result.errors).toEqual(
         expect.arrayContaining([
-          expect.objectContaining({ field: "medikamentengabe", severity: "required" }),
+          expect.objectContaining({
+            field: "medikamentengabe",
+            severity: "required",
+          }),
         ])
       );
     });
@@ -102,7 +123,10 @@ describe("ComplianceValidator", () => {
       const result = validator.validate(doc, CAREGIVER_ID, PATIENT_ID);
       expect(result.warnings).toEqual(
         expect.arrayContaining([
-          expect.objectContaining({ field: "vitalzeichen.temperatur", severity: "warning" }),
+          expect.objectContaining({
+            field: "vitalzeichen.temperatur",
+            severity: "warning",
+          }),
         ])
       );
     });

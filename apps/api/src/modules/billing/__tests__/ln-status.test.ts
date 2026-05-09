@@ -175,7 +175,12 @@ describe("LnStatusService", () => {
     // Billing period shared by tests 8+9 (plausibility tests)
     const [bp] = await db
       .insert(billingPeriods)
-      .values({ tenantId: TENANT_ID, year: TEST_YEAR, month: TEST_MONTH, status: "closed" })
+      .values({
+        tenantId: TENANT_ID,
+        year: TEST_YEAR,
+        month: TEST_MONTH,
+        status: "closed",
+      })
       .returning();
     BILLING_PERIOD_ID = bp!.id;
   });

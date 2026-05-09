@@ -39,7 +39,9 @@ export function useCreateLeistungsplan() {
   return useMutation({
     mutationFn: (data: CreateLeistungsplanData) => createLeistungsplan(data),
     onSuccess: (data) => {
-      queryClient.invalidateQueries({ queryKey: ["leistungsplaene", data.patientId] });
+      queryClient.invalidateQueries({
+        queryKey: ["leistungsplaene", data.patientId],
+      });
     },
   });
 }
@@ -50,7 +52,9 @@ export function useUpdateLeistungsplan(planId: string) {
     mutationFn: (data: UpdateLeistungsplanData) => updateLeistungsplan(planId, data),
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ["leistungsplan", planId] });
-      queryClient.invalidateQueries({ queryKey: ["leistungsplaene", data.patientId] });
+      queryClient.invalidateQueries({
+        queryKey: ["leistungsplaene", data.patientId],
+      });
     },
   });
 }
@@ -61,7 +65,9 @@ export function useFreigabeLeistungsplan(planId: string) {
     mutationFn: (data: FreigabeData) => freigabeLeistungsplan(planId, data),
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ["leistungsplan", planId] });
-      queryClient.invalidateQueries({ queryKey: ["leistungsplaene", data.patientId] });
+      queryClient.invalidateQueries({
+        queryKey: ["leistungsplaene", data.patientId],
+      });
     },
   });
 }
@@ -72,7 +78,9 @@ export function useRevokeFreigabe(planId: string) {
     mutationFn: () => revokeFreigabe(planId),
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ["leistungsplan", planId] });
-      queryClient.invalidateQueries({ queryKey: ["leistungsplaene", data.patientId] });
+      queryClient.invalidateQueries({
+        queryKey: ["leistungsplaene", data.patientId],
+      });
     },
   });
 }
@@ -104,7 +112,9 @@ export function useCreateVerordnung() {
   return useMutation({
     mutationFn: (data: CreateVerordnungData) => createVerordnung(data),
     onSuccess: (_, variables) => {
-      queryClient.invalidateQueries({ queryKey: ["leistungsplaene", variables.patientId] });
+      queryClient.invalidateQueries({
+        queryKey: ["leistungsplaene", variables.patientId],
+      });
     },
   });
 }

@@ -38,13 +38,12 @@ export function CopyFromPreviousDay({
   const handleCopy = async () => {
     setIsLoading(true);
     try {
-      const response = await apiClient.post<{ copiedTours: CopiedTourResult[] }>(
-        "/v1/planning/copy-from-date",
-        {
-          targetDate,
-          sourceDate: formattedSourceDate,
-        }
-      );
+      const response = await apiClient.post<{
+        copiedTours: CopiedTourResult[];
+      }>("/v1/planning/copy-from-date", {
+        targetDate,
+        sourceDate: formattedSourceDate,
+      });
 
       setCopiedTours(response.copiedTours);
 

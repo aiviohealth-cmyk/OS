@@ -84,11 +84,7 @@ function CheckoutPageContent() {
   useEffect(() => {
     if (plans && plans.length > 0 && !selectedPlanId) {
       const annual = plans.find((p: AvailablePlan) => p.interval === "annual");
-<<<<<<< HEAD
-      setSelectedPlanId(annual?.id ?? plans[0]?.id ?? null);
-=======
       setSelectedPlanId(annual?.id ?? plans[0]!.id);
->>>>>>> develop
     }
   }, [plans, selectedPlanId]);
 

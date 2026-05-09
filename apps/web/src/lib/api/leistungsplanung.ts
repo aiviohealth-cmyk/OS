@@ -148,13 +148,14 @@ export async function getPflegebudget(patientId: string, monat: string): Promise
   return apiClient.get<Pflegebudget>(`/v1/patients/${patientId}/pflegebudget?monat=${monat}`);
 }
 
-export async function parseVerordnungQr(
-  qrContent: string
-): Promise<{ data: VerordnungsParsedData; mismatches: VerordnungMismatchField[] }> {
-  return apiClient.post<{ data: VerordnungsParsedData; mismatches: VerordnungMismatchField[] }>(
-    "/v1/verordnungen/parse-qr",
-    { qrContent }
-  );
+export async function parseVerordnungQr(qrContent: string): Promise<{
+  data: VerordnungsParsedData;
+  mismatches: VerordnungMismatchField[];
+}> {
+  return apiClient.post<{
+    data: VerordnungsParsedData;
+    mismatches: VerordnungMismatchField[];
+  }>("/v1/verordnungen/parse-qr", { qrContent });
 }
 
 export async function createVerordnung(data: CreateVerordnungData): Promise<{ id: string }> {
@@ -162,7 +163,10 @@ export async function createVerordnung(data: CreateVerordnungData): Promise<{ id
 }
 
 export function formatEuro(cents: number): string {
-  return new Intl.NumberFormat("de-DE", { style: "currency", currency: "EUR" }).format(cents / 100);
+  return new Intl.NumberFormat("de-DE", {
+    style: "currency",
+    currency: "EUR",
+  }).format(cents / 100);
 }
 
 export const WOCHENTAG_LABELS: Record<Wochentag, string> = {

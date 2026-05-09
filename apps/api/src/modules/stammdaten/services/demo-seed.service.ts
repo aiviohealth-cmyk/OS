@@ -1,4 +1,13 @@
-import { db, tenants, tenantConfig, leistungskomplexe, vehicles, eq, asTenantId, createTenantDb } from "@aivio/db";
+import {
+  db,
+  tenants,
+  tenantConfig,
+  leistungskomplexe,
+  vehicles,
+  eq,
+  asTenantId,
+  createTenantDb,
+} from "@aivio/db";
 
 export async function seedDemoTenantData(tenantId: string): Promise<void> {
   const tid = asTenantId(tenantId);
@@ -14,13 +23,17 @@ export async function seedDemoTenantData(tenantId: string): Promise<void> {
     await db.insert(tenants).values({
       id: tid,
       name: "Pflegedienst Sonnenschein GmbH",
+      slug: "pflegedienst-sonnenschein",
       ikNummer: "123456789",
       bundesland: "NRW",
+    } as any);
+    await db.insert(tenantConfig).values({
+      tenantId: tid,
       strasseHausnummer: "Musterstraße 1",
       plzOrt: "40213 Düsseldorf",
       telefon: "0211 1234567",
-      email: "info@sonnenschein-pflege.de"
-    });
+      email: "info@sonnenschein-pflege.de",
+    } as any);
   }
 
   // Ensure tenant_config exists
@@ -29,8 +42,8 @@ export async function seedDemoTenantData(tenantId: string): Promise<void> {
     .from(tenantConfig)
     .where(eq(tenantConfig.tenantId, tid));
 
-  if (!existingConfig) {
-    await db.insert(tenantConfig).values({ tenantId: tid });
+  if (!existingConfig && existingTenant) {
+    await db.insert(tenantConfig).values({ tenantId: tid } as any);
   }
 
   // 2. Leistungskataloge (Tab 2)
@@ -43,7 +56,7 @@ export async function seedDemoTenantData(tenantId: string): Promise<void> {
       sgbType: "XI" as const,
       basePriceCents: 1620,
       timeMinutes: 25,
-      validFrom: "2024-01-01"
+      validFrom: "2024-01-01",
     },
     {
       bundesland: "NRW" as const,
@@ -53,7 +66,7 @@ export async function seedDemoTenantData(tenantId: string): Promise<void> {
       sgbType: "XI" as const,
       basePriceCents: 3100,
       timeMinutes: 50,
-      validFrom: "2024-01-01"
+      validFrom: "2024-01-01",
     },
     {
       bundesland: "NRW" as const,
@@ -63,7 +76,7 @@ export async function seedDemoTenantData(tenantId: string): Promise<void> {
       sgbType: "XI" as const,
       basePriceCents: 870,
       timeMinutes: 15,
-      validFrom: "2024-01-01"
+      validFrom: "2024-01-01",
     },
     {
       bundesland: "NRW" as const,
@@ -73,7 +86,7 @@ export async function seedDemoTenantData(tenantId: string): Promise<void> {
       sgbType: "XI" as const,
       basePriceCents: 1280,
       timeMinutes: 20,
-      validFrom: "2024-01-01"
+      validFrom: "2024-01-01",
     },
     {
       bundesland: "NRW" as const,
@@ -83,7 +96,7 @@ export async function seedDemoTenantData(tenantId: string): Promise<void> {
       sgbType: "XI" as const,
       basePriceCents: 1450,
       timeMinutes: 20,
-      validFrom: "2024-01-01"
+      validFrom: "2024-01-01",
     },
     {
       bundesland: "NRW" as const,
@@ -93,7 +106,7 @@ export async function seedDemoTenantData(tenantId: string): Promise<void> {
       sgbType: "XI" as const,
       basePriceCents: 1850,
       timeMinutes: 30,
-      validFrom: "2024-01-01"
+      validFrom: "2024-01-01",
     },
     {
       bundesland: "NRW" as const,
@@ -103,7 +116,7 @@ export async function seedDemoTenantData(tenantId: string): Promise<void> {
       sgbType: "XI" as const,
       basePriceCents: 1620,
       timeMinutes: 25,
-      validFrom: "2024-01-01"
+      validFrom: "2024-01-01",
     },
     {
       bundesland: "NRW" as const,
@@ -113,7 +126,7 @@ export async function seedDemoTenantData(tenantId: string): Promise<void> {
       sgbType: "XI" as const,
       basePriceCents: 1620,
       timeMinutes: 25,
-      validFrom: "2024-01-01"
+      validFrom: "2024-01-01",
     },
     {
       bundesland: "NRW" as const,
@@ -123,7 +136,7 @@ export async function seedDemoTenantData(tenantId: string): Promise<void> {
       sgbType: "XI" as const,
       basePriceCents: 870,
       timeMinutes: 15,
-      validFrom: "2024-01-01"
+      validFrom: "2024-01-01",
     },
     {
       bundesland: "NRW" as const,
@@ -133,7 +146,7 @@ export async function seedDemoTenantData(tenantId: string): Promise<void> {
       sgbType: "XI" as const,
       basePriceCents: 870,
       timeMinutes: 15,
-      validFrom: "2024-01-01"
+      validFrom: "2024-01-01",
     },
     {
       bundesland: "NRW" as const,
@@ -143,7 +156,7 @@ export async function seedDemoTenantData(tenantId: string): Promise<void> {
       sgbType: "XI" as const,
       basePriceCents: 2450,
       timeMinutes: 40,
-      validFrom: "2024-01-01"
+      validFrom: "2024-01-01",
     },
     {
       bundesland: "NRW" as const,
@@ -153,7 +166,7 @@ export async function seedDemoTenantData(tenantId: string): Promise<void> {
       sgbType: "XI" as const,
       basePriceCents: 870,
       timeMinutes: 15,
-      validFrom: "2024-01-01"
+      validFrom: "2024-01-01",
     },
     {
       bundesland: "NRW" as const,
@@ -163,7 +176,7 @@ export async function seedDemoTenantData(tenantId: string): Promise<void> {
       sgbType: "XI" as const,
       basePriceCents: 1620,
       timeMinutes: 25,
-      validFrom: "2024-01-01"
+      validFrom: "2024-01-01",
     },
     {
       bundesland: "NRW" as const,
@@ -173,7 +186,7 @@ export async function seedDemoTenantData(tenantId: string): Promise<void> {
       sgbType: "XI" as const,
       basePriceCents: 1620,
       timeMinutes: 25,
-      validFrom: "2024-01-01"
+      validFrom: "2024-01-01",
     },
     {
       bundesland: "NRW" as const,
@@ -183,7 +196,7 @@ export async function seedDemoTenantData(tenantId: string): Promise<void> {
       sgbType: "XI" as const,
       basePriceCents: 1620,
       timeMinutes: 25,
-      validFrom: "2024-01-01"
+      validFrom: "2024-01-01",
     },
     {
       bundesland: "NRW" as const,
@@ -193,7 +206,7 @@ export async function seedDemoTenantData(tenantId: string): Promise<void> {
       sgbType: "XI" as const,
       basePriceCents: 870,
       timeMinutes: 15,
-      validFrom: "2024-01-01"
+      validFrom: "2024-01-01",
     },
     {
       bundesland: "NRW" as const,
@@ -203,7 +216,7 @@ export async function seedDemoTenantData(tenantId: string): Promise<void> {
       sgbType: "XI" as const,
       basePriceCents: 870,
       timeMinutes: 15,
-      validFrom: "2024-01-01"
+      validFrom: "2024-01-01",
     },
     {
       bundesland: "NRW" as const,
@@ -213,7 +226,7 @@ export async function seedDemoTenantData(tenantId: string): Promise<void> {
       sgbType: "XI" as const,
       basePriceCents: 870,
       timeMinutes: 15,
-      validFrom: "2024-01-01"
+      validFrom: "2024-01-01",
     },
     {
       bundesland: "NRW" as const,
@@ -223,28 +236,25 @@ export async function seedDemoTenantData(tenantId: string): Promise<void> {
       sgbType: "V" as const,
       basePriceCents: 1280,
       timeMinutes: 20,
-      validFrom: "2024-01-01"
-    }
+      validFrom: "2024-01-01",
+    },
   ];
 
   for (const entry of lkEntries) {
-    await db
-      .insert(leistungskomplexe)
-      .values(entry)
-      .onConflictDoNothing();
+    await db.insert(leistungskomplexe).values(entry).onConflictDoNothing();
   }
 
   // Aktiviere alle Leistungskomplexe im tenant_config
-  const [config] = await db
+  const config = await db
     .select({ id: leistungskomplexe.id })
     .from(leistungskomplexe)
     .where(eq(leistungskomplexe.bundesland, "NRW"));
 
-  const lkIds = config.map(c => c.id);
+  const lkIds = config.map((c) => c.id);
 
   await db
     .update(tenantConfig)
-    .set({ aktivierteLkIds: lkIds })
+    .set({ aktivierteLkIds: lkIds } as any)
     .where(eq(tenantConfig.tenantId, tid));
 
   // 3. Fuhrparkverwaltung (Tab 3)
@@ -255,7 +265,7 @@ export async function seedDemoTenantData(tenantId: string): Promise<void> {
       type: "pkw" as const,
       capacityPersons: 2,
       notes: "Hauptfahrzeug für Touren, guter Zustand",
-      status: "active" as const
+      status: "active" as const,
     },
     {
       name: "E-Bike Max",
@@ -263,7 +273,7 @@ export async function seedDemoTenantData(tenantId: string): Promise<void> {
       type: "e-bike" as const,
       capacityPersons: 1,
       notes: "Elektrofahrrad für kurze Strecken im Stadtzentrum",
-      status: "active" as const
+      status: "active" as const,
     },
     {
       name: "Opel Vivaro",
@@ -271,7 +281,7 @@ export async function seedDemoTenantData(tenantId: string): Promise<void> {
       type: "transporter" as const,
       capacityPersons: 2,
       notes: "Für Transport von Material und Geräten",
-      status: "active" as const
+      status: "active" as const,
     },
     {
       name: "Fahrrad Classic",
@@ -279,7 +289,7 @@ export async function seedDemoTenantData(tenantId: string): Promise<void> {
       type: "fahrrad" as const,
       capacityPersons: 1,
       notes: "Standardfahrrad für kurze Strecken",
-      status: "in_maintenance" as const
+      status: "in_maintenance" as const,
     },
     {
       name: "BMW i3",
@@ -287,8 +297,8 @@ export async function seedDemoTenantData(tenantId: string): Promise<void> {
       type: "pkw" as const,
       capacityPersons: 4,
       notes: "Elektrofahrzeug für längere Touren",
-      status: "active" as const
-    }
+      status: "active" as const,
+    },
   ];
 
   for (const vehicle of vehicleEntries) {
@@ -296,7 +306,7 @@ export async function seedDemoTenantData(tenantId: string): Promise<void> {
       .insert(vehicles)
       .values({
         tenantId: tid,
-        ...vehicle
+        ...vehicle,
       })
       .onConflictDoNothing();
   }

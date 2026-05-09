@@ -35,7 +35,10 @@ export async function registerSisAssessmentRoutes(fastify: any) {
         const userId = (request.user as any).sub;
         const { patientId } = request.params as { patientId: string };
 
-        const data = { ...CreateSisAssessmentSchema.parse(request.body), patientId };
+        const data = {
+          ...CreateSisAssessmentSchema.parse(request.body),
+          patientId,
+        };
 
         const service = new SisAssessmentsService(tenantId);
         const entry = await service.create(data, userId);

@@ -3,8 +3,6 @@ import { z } from "zod";
 import { AuthService } from "../services/auth.js";
 import { db } from "@aivio/db";
 
-<<<<<<< HEAD
-=======
 const BUNDESLAENDER = [
   "BW",
   "BY",
@@ -40,10 +38,12 @@ const SignupSchema = z.object({
   consent: z.boolean(),
 });
 
->>>>>>> develop
 const LoginSchema = z.union([
   z.object({ email: z.string().email(), password: z.string().min(6) }),
-  z.object({ compositeId: z.string().regex(/^\d+:\d+$/), password: z.string().min(6) }),
+  z.object({
+    compositeId: z.string().regex(/^\d+:\d+$/),
+    password: z.string().min(6),
+  }),
 ]);
 
 const RefreshSchema = z.object({
@@ -63,19 +63,13 @@ const InviteStaffSchema = z.object({
 
 const AcceptInviteSchema = z.object({
   email: z.string().email(),
-<<<<<<< HEAD
-  token: z.string(),
-=======
   token: z.string().min(1),
->>>>>>> develop
   newPassword: z.string().min(8),
 });
 
 export async function registerAuthRoutes(fastify: any) {
   const authService = new AuthService(db);
 
-<<<<<<< HEAD
-=======
   // POST /api/v1/auth/signup
   fastify.post(
     "/api/v1/auth/signup",
@@ -97,14 +91,22 @@ export async function registerAuthRoutes(fastify: any) {
           ],
           properties: {
             tenantName: { type: "string", minLength: 2, maxLength: 255 },
-            tenantSlug: { type: "string", minLength: 2, maxLength: 100, pattern: "^[a-z0-9-]+$" },
+            tenantSlug: {
+              type: "string",
+              minLength: 2,
+              maxLength: 100,
+              pattern: "^[a-z0-9-]+$",
+            },
             bundesland: { type: "string", enum: [...BUNDESLAENDER] },
             ikNummer: { type: "string" },
             email: { type: "string", format: "email" },
             password: { type: "string", minLength: 8 },
             firstName: { type: "string", minLength: 1, maxLength: 100 },
             lastName: { type: "string", minLength: 1, maxLength: 100 },
-            consent: { type: "boolean", description: "DSGVO-Einwilligung — muss true sein" },
+            consent: {
+              type: "boolean",
+              description: "DSGVO-Einwilligung — muss true sein",
+            },
           },
         },
         response: {
@@ -124,7 +126,12 @@ export async function registerAuthRoutes(fastify: any) {
         const data = SignupSchema.parse(request.body);
         if (!data.consent) {
           return reply.code(422).send({
-            errors: [{ field: "consent", message: "DSGVO-Einwilligung ist erforderlich" }],
+            errors: [
+              {
+                field: "consent",
+                message: "DSGVO-Einwilligung ist erforderlich",
+              },
+            ],
           });
         }
         const result = await authService.signup({
@@ -154,17 +161,11 @@ export async function registerAuthRoutes(fastify: any) {
     }
   );
 
->>>>>>> develop
   // POST /api/v1/auth/login
   fastify.post(
     "/api/v1/auth/login",
     {
-<<<<<<< HEAD
-      config: {
-        rateLimit: { max: 10, timeWindow: "1 minute" },
-      },
-=======
->>>>>>> develop
+      config: { rateLimit: { max: 10, timeWindow: "1 minute" } },
       schema: {
         description: "Login with email or composite-ID (tenantNumber:employeeNumber)",
         tags: ["Auth"],
@@ -235,12 +236,7 @@ export async function registerAuthRoutes(fastify: any) {
   fastify.post(
     "/api/v1/auth/refresh",
     {
-<<<<<<< HEAD
-      config: {
-        rateLimit: { max: 10, timeWindow: "1 minute" },
-      },
-=======
->>>>>>> develop
+      config: { rateLimit: { max: 10, timeWindow: "1 minute" } },
       schema: {
         description: "Refresh access token using refresh token",
         tags: ["Auth"],
@@ -331,14 +327,9 @@ export async function registerAuthRoutes(fastify: any) {
               userId: { type: "string" },
               email: { type: "string" },
               role: { type: "string" },
-<<<<<<< HEAD
-              inviteToken: { type: "string" },
-              message: { type: "string" },
-=======
               message: { type: "string" },
               emailSent: { type: "boolean" },
               inviteToken: { type: "string" },
->>>>>>> develop
             },
           },
         },
@@ -349,22 +340,14 @@ export async function registerAuthRoutes(fastify: any) {
         const tenantId = (request.user as any).tenantId;
         const callerRole = (request.user as any).role;
         if (callerRole !== "admin" && callerRole !== "coordinator") {
-          return reply
-            .code(403)
-            .send({ error: "Nur Admins und Koordinatoren können Mitarbeitende einladen" });
+          return reply.code(403).send({
+            error: "Nur Admins und Koordinatoren können Mitarbeitende einladen",
+          });
         }
 
         const { email, role, firstName, lastName } = InviteStaffSchema.parse(request.body);
         const result = await authService.inviteStaff(tenantId, email, role, firstName, lastName);
 
-<<<<<<< HEAD
-        return reply.code(201).send({
-          userId: result.userId,
-          email: result.email,
-          role: result.role,
-          message: "Einladung gespeichert. E-Mail-Zustellung erfolgt nach DNS-Konfiguration.",
-        });
-=======
         let emailSent = false;
         const sendgridApiKey = process.env["SENDGRID_API_KEY"];
         if (sendgridApiKey) {
@@ -379,7 +362,9 @@ export async function registerAuthRoutes(fastify: any) {
               },
               body: JSON.stringify({
                 personalizations: [
-                  { to: [{ email: result.email, name: `${firstName} ${lastName}` }] },
+                  {
+                    to: [{ email: result.email, name: `${firstName} ${lastName}` }],
+                  },
                 ],
                 from: { email: "noreply@aivio.health", name: "Aivio Health" },
                 subject: "Einladung zu Aivio Health",
@@ -414,7 +399,6 @@ export async function registerAuthRoutes(fastify: any) {
           payload.inviteToken = result.inviteToken;
         }
         return reply.code(201).send(payload);
->>>>>>> develop
       } catch (error: any) {
         const statusCode = error.message?.includes("already exists") ? 409 : 400;
         return reply.code(statusCode).send({ error: error.message || "Einladung fehlgeschlagen" });
@@ -458,16 +442,9 @@ export async function registerAuthRoutes(fastify: any) {
       } catch (error: any) {
         const statusCode =
           error.message === "Invalid invite token" ||
-<<<<<<< HEAD
-          error.message === "Invalid invite or already accepted" ||
-          error.message === "Invite token expired"
-            ? 400
-            : 500;
-=======
           error.message === "Invalid invite or already accepted"
             ? 400
             : 400;
->>>>>>> develop
         return reply.code(statusCode).send({ error: error.message || "Invite acceptance failed" });
       }
     }
@@ -477,13 +454,8 @@ export async function registerAuthRoutes(fastify: any) {
   fastify.post(
     "/api/v1/auth/logout",
     {
+      config: { rateLimit: { max: 10, timeWindow: "1 minute" } },
       onRequest: [fastify.authenticate],
-<<<<<<< HEAD
-      config: {
-        rateLimit: { max: 10, timeWindow: "1 minute" },
-      },
-=======
->>>>>>> develop
       schema: {
         description: "Logout and invalidate refresh token",
         tags: ["Auth"],

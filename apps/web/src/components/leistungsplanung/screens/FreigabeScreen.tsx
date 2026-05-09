@@ -61,7 +61,8 @@ export function FreigabeScreen({ patientId, planId }: FreigabeScreenProps) {
                 {plan.titel}
               </p>
               <p className="text-caption text-slate-500 dark:text-slate-400 mt-0.5">
-                {plan.leistungen.length} Leistung{plan.leistungen.length !== 1 ? "en" : ""}
+                {plan.leistungen.length} Leistung
+                {plan.leistungen.length !== 1 ? "en" : ""}
               </p>
             </div>
             <LeistungsplanungStatusBadge status={plan.status} />

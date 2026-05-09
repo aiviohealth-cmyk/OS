@@ -401,28 +401,17 @@
     "public.tenant_scope_enum": {
       "name": "tenant_scope_enum",
       "schema": "public",
-      "values": [
-        "global",
-        "tenant"
-      ]
+      "values": ["global", "tenant"]
     },
     "public.sub_tenant_status": {
       "name": "sub_tenant_status",
       "schema": "public",
-      "values": [
-        "draft",
-        "active",
-        "inactive"
-      ]
+      "values": ["draft", "active", "inactive"]
     },
     "public.sub_tenant_type": {
       "name": "sub_tenant_type",
       "schema": "public",
-      "values": [
-        "standort",
-        "wohngruppe",
-        "region"
-      ]
+      "values": ["standort", "wohngruppe", "region"]
     }
   },
   "schemas": {},

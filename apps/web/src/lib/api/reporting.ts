@@ -48,6 +48,89 @@ export interface AusfallItem {
   revenueLossCents: number;
 }
 
+export interface RevenueChartEntry {
+  period: string;
+  month: string;
+  revenue: number;
+  ist: number;
+  billableHours: number;
+  target: number;
+}
+
+export interface MDKResponse {
+  patientId: string;
+  assessmentDate: string;
+  lastUpdated: string;
+  score: number;
+  categories: Array<{
+    name: string;
+    score: number;
+    maxScore: number;
+  }>;
+  checklist: Array<{ label: string; done: boolean }>;
+  recommendations: string[];
+  documents: Array<{
+    id: string;
+    name: string;
+    url: string;
+  }>;
+}
+
+export interface QPRQuarter {
+  id: string;
+  label: string;
+  status: "upcoming" | "complete" | "current";
+  year: number;
+  quarter: number;
+  umsatzEur: number;
+  leistungen: number;
+  personalauslastungPct: number;
+  totalScore: number;
+  maxScore: number;
+  categories: Array<{
+    name: string;
+    score: number;
+    maxScore: number;
+  }>;
+  trend: "up" | "down" | "stable";
+}
+
+export interface QPRResponse {
+  quarters: QPRQuarter[];
+  currentQuarter: string;
+}
+
+export interface RevenueKPIResponse {
+  year: {
+    jahresplanEur: number;
+    jahresIstEur: number;
+    avgMonatIstEur: number;
+    prognosisEur: number;
+  };
+  month: {
+    planEur: number;
+    istEur: number;
+    erreichungsgrad: number;
+    jahresIstEur: number;
+  };
+  chartData: RevenueChartEntry[];
+  currentPeriod: {
+    revenue: number;
+    target: number;
+    growthRate: number;
+    billableHours: number;
+    utilizationRate: number;
+  };
+  previousPeriod: {
+    revenue: number;
+    target: number;
+    growthRate: number;
+    billableHours: number;
+    utilizationRate: number;
+  };
+  trend: "up" | "down" | "stable";
+}
+
 export interface RevenueForecast {
   period: string;
   summary: RevenueSummary;
@@ -72,25 +155,16 @@ const MOCK_FORECAST: Omit<RevenueForecast, "period"> = {
     { leistungsart: "Privat", totalCents: 440000, recordCount: 17 },
   ],
   byKostentraeger: [
-<<<<<<< HEAD
-    { kostentraegerIk: "104212505", kostentraegerName: "AOK NordWest", totalCents: 1820000 },
-=======
     {
       kostentraegerIk: "104212505",
       kostentraegerName: "AOK NordWest",
       totalCents: 1820000,
     },
->>>>>>> develop
     {
       kostentraegerIk: "105213140",
       kostentraegerName: "TK – Techniker Krankenkasse",
       totalCents: 1240000,
     },
-<<<<<<< HEAD
-    { kostentraegerIk: "104026190", kostentraegerName: "DAK-Gesundheit", totalCents: 860000 },
-    { kostentraegerIk: "104212530", kostentraegerName: "BKK Mobil Oil", totalCents: 360000 },
-    { kostentraegerIk: "000000000", kostentraegerName: "Privat / Sonstige", totalCents: 240000 },
-=======
     {
       kostentraegerIk: "104026190",
       kostentraegerName: "DAK-Gesundheit",
@@ -106,7 +180,6 @@ const MOCK_FORECAST: Omit<RevenueForecast, "period"> = {
       kostentraegerName: "Privat / Sonstige",
       totalCents: 240000,
     },
->>>>>>> develop
   ],
   byPflegegrad: [
     { pflegeGrad: "PG 2", totalCents: 1640000, recordCount: 52 },
@@ -223,156 +296,51 @@ export class ReportingClient {
     }
   }
 
+  async getRevenueKPIs(_period: "month" | "year"): Promise<RevenueKPIResponse> {
+    return {
+      year: { jahresplanEur: 0, jahresIstEur: 0, avgMonatIstEur: 0, prognosisEur: 0 },
+      month: { planEur: 0, istEur: 0, erreichungsgrad: 0, jahresIstEur: 0 },
+      chartData: [],
+      currentPeriod: { revenue: 0, target: 0, growthRate: 0, billableHours: 0, utilizationRate: 0 },
+      previousPeriod: {
+        revenue: 0,
+        target: 0,
+        growthRate: 0,
+        billableHours: 0,
+        utilizationRate: 0,
+      },
+      trend: "stable",
+    };
+  }
+
+  async getMDK(): Promise<MDKResponse> {
+    return {
+      patientId: "",
+      assessmentDate: new Date().toISOString(),
+      lastUpdated: new Date().toISOString(),
+      score: 0,
+      categories: [],
+      checklist: [],
+      recommendations: [],
+      documents: [],
+    };
+  }
+
+  async getQPR(): Promise<QPRResponse> {
+    return { quarters: [], currentQuarter: "" };
+  }
+
   getExportUrl(period: string, format: "csv" | "xlsx"): string {
     const base = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001";
     return `${base}/v1/reports/revenue-forecast/export?period=${encodeURIComponent(period)}&format=${format}`;
   }
+
+  getQPRExportUrl(quarterId: string, format: "pdf" | "csv"): string {
+    const base = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001";
+    return `${base}/v1/reports/qpr/export?quarterId=${encodeURIComponent(quarterId)}&format=${format}`;
+  }
 }
 
 export const reportingClient = new ReportingClient();
-<<<<<<< HEAD
 
-// ─── New /reporting endpoints ──────────────────────────────────────────────────
-
-export interface RevenueChartEntry {
-  month: string;
-  plan: number;
-  ist: number;
-}
-
-export interface RevenueKPIResponse {
-  period: "month" | "year";
-  month: {
-    planEur: number;
-    istEur: number;
-    erreichungsgrad: number;
-    jahresIstEur: number;
-  };
-  year: {
-    jahresplanEur: number;
-    jahresIstEur: number;
-    avgMonatIstEur: number;
-    prognosisEur: number;
-  };
-  chartData: RevenueChartEntry[];
-}
-
-export interface MDKChecklistItem {
-  label: string;
-  done: boolean;
-}
-
-export interface MDKResponse {
-  score: number;
-  checklist: MDKChecklistItem[];
-  lastUpdated: string;
-}
-
-export interface QPRQuarter {
-  id: string;
-  label: string;
-  umsatzEur: number;
-  leistungen: number;
-  personalauslastungPct: number;
-  status: "complete" | "current" | "upcoming";
-}
-
-export interface QPRResponse {
-  quarters: QPRQuarter[];
-  currentQuarter: string;
-}
-
-const REVENUE_KPI_MOCK: RevenueKPIResponse = {
-  period: "month",
-  month: { planEur: 65000, istEur: 64100, erreichungsgrad: 98.6, jahresIstEur: 634700 },
-  year: {
-    jahresplanEur: 691000,
-    jahresIstEur: 634700,
-    avgMonatIstEur: 57700,
-    prognosisEur: 692400,
-  },
-  chartData: [
-    { month: "Jan", plan: 48000, ist: 45200 },
-    { month: "Feb", plan: 50000, ist: 51300 },
-    { month: "Mär", plan: 52000, ist: 49800 },
-    { month: "Apr", plan: 53000, ist: 54100 },
-    { month: "Mai", plan: 55000, ist: 52600 },
-    { month: "Jun", plan: 57000, ist: 58200 },
-    { month: "Jul", plan: 58000, ist: 61000 },
-    { month: "Aug", plan: 60000, ist: 59400 },
-    { month: "Sep", plan: 62000, ist: 63800 },
-    { month: "Okt", plan: 64000, ist: 65200 },
-    { month: "Nov", plan: 65000, ist: 64100 },
-    { month: "Dez", plan: 67000, ist: 0 },
-  ],
-};
-
-const MDK_MOCK: MDKResponse = {
-  score: 67,
-  checklist: [
-    { label: "Pflegedokumentation vollständig", done: true },
-    { label: "Wundversorgungsprotokolle aktuell", done: true },
-    { label: "Medikamentenpläne vorhanden", done: true },
-    { label: "Biografiebögen vollständig", done: false },
-    { label: "Tourenplanung lückenlos", done: true },
-    { label: "Notfallprotokoll hinterlegt", done: false },
-  ],
-  lastUpdated: "2026-05-05",
-};
-
-const QPR_MOCK: QPRResponse = {
-  quarters: [
-    {
-      id: "2026-Q1",
-      label: "Q1 2026",
-      umsatzEur: 146300,
-      leistungen: 1240,
-      personalauslastungPct: 88.4,
-      status: "complete",
-    },
-    {
-      id: "2026-Q2",
-      label: "Q2 2026",
-      umsatzEur: 52600,
-      leistungen: 438,
-      personalauslastungPct: 84.7,
-      status: "current",
-    },
-  ],
-  currentQuarter: "2026-Q2",
-};
-
-export class ReportingV2Client {
-  async getRevenueKPIs(period: "month" | "year" = "month"): Promise<RevenueKPIResponse> {
-    try {
-      return await apiClient.get<RevenueKPIResponse>(`/v1/reporting/revenue?period=${period}`);
-    } catch {
-      return { ...REVENUE_KPI_MOCK, period };
-    }
-  }
-
-  async getMDK(): Promise<MDKResponse> {
-    try {
-      return await apiClient.get<MDKResponse>("/v1/reporting/mdk");
-    } catch {
-      return MDK_MOCK;
-    }
-  }
-
-  async getQPR(): Promise<QPRResponse> {
-    try {
-      return await apiClient.get<QPRResponse>("/v1/reporting/qpr");
-    } catch {
-      return QPR_MOCK;
-    }
-  }
-
-  getQPRExportUrl(quarter: string, format: "pdf" | "csv"): string {
-    const base = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001";
-    return `${base}/v1/reporting/qpr/export?quarter=${encodeURIComponent(quarter)}&format=${format}`;
-  }
-}
-
-export const reportingV2Client = new ReportingV2Client();
-=======
->>>>>>> develop
+export const reportingV2Client = reportingClient;

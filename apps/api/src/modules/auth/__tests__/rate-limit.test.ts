@@ -47,7 +47,11 @@ describe("Auth endpoint rate limiting", () => {
       await app.inject({
         method: "POST",
         url: "/api/v1/auth/login",
-        payload: { email: "x@example.com", password: "Test@123", tenantId: "t1" },
+        payload: {
+          email: "x@example.com",
+          password: "Test@123",
+          tenantId: "t1",
+        },
       });
     }
     const res = await app.inject({
@@ -75,7 +79,12 @@ describe("Auth endpoint rate limiting", () => {
   });
 
   it("blocks POST /api/v1/auth/logout after 10 requests per minute", async () => {
-    const validToken = app.jwt.sign({ id: "u1", email: "x@e.com", tenantId: "t1", role: "admin" });
+    const validToken = app.jwt.sign({
+      id: "u1",
+      email: "x@e.com",
+      tenantId: "t1",
+      role: "admin",
+    });
     const headers = { authorization: `Bearer ${validToken}` };
 
     for (let i = 0; i < 10; i++) {

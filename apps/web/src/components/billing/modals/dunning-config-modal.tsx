@@ -94,7 +94,10 @@ export function DunningConfigModal({ open, onClose }: DunningConfigModalProps) {
                       className="border border-gray-300 dark:border-slate-600 rounded px-2 py-1 text-sm bg-white dark:bg-slate-700 dark:text-white"
                       value={form.level1DaysAfterDue}
                       onChange={(e) =>
-                        setForm({ ...form, level1DaysAfterDue: Number(e.target.value) })
+                        setForm({
+                          ...form,
+                          level1DaysAfterDue: Number(e.target.value),
+                        })
                       }
                     >
                       {DAYS_OPTIONS.map((d) => (
@@ -121,7 +124,10 @@ export function DunningConfigModal({ open, onClose }: DunningConfigModalProps) {
                       className="border border-gray-300 dark:border-slate-600 rounded px-2 py-1 text-sm bg-white dark:bg-slate-700 dark:text-white"
                       value={form.level2DaysAfterDue}
                       onChange={(e) =>
-                        setForm({ ...form, level2DaysAfterDue: Number(e.target.value) })
+                        setForm({
+                          ...form,
+                          level2DaysAfterDue: Number(e.target.value),
+                        })
                       }
                     >
                       {DAYS_OPTIONS.filter((d) => d > form.level1DaysAfterDue).map((d) => (
@@ -148,7 +154,10 @@ export function DunningConfigModal({ open, onClose }: DunningConfigModalProps) {
                       className="border border-gray-300 dark:border-slate-600 rounded px-2 py-1 text-sm bg-white dark:bg-slate-700 dark:text-white"
                       value={form.level3DaysAfterDue}
                       onChange={(e) =>
-                        setForm({ ...form, level3DaysAfterDue: Number(e.target.value) })
+                        setForm({
+                          ...form,
+                          level3DaysAfterDue: Number(e.target.value),
+                        })
                       }
                     >
                       {DAYS_OPTIONS.filter((d) => d > form.level2DaysAfterDue).map((d) => (
@@ -177,7 +186,10 @@ export function DunningConfigModal({ open, onClose }: DunningConfigModalProps) {
                       className="w-20 border border-gray-300 dark:border-slate-600 rounded px-2 py-1 text-sm text-right bg-white dark:bg-slate-700 dark:text-white"
                       value={form.level2FeePct}
                       onChange={(e) =>
-                        setForm({ ...form, level2FeePct: Math.max(0, Number(e.target.value)) })
+                        setForm({
+                          ...form,
+                          level2FeePct: Math.max(0, Number(e.target.value)),
+                        })
                       }
                     />
                     <span className="text-sm text-gray-500">%</span>

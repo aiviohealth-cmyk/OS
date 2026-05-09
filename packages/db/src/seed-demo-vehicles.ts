@@ -50,6 +50,8 @@ async function seedVehicles() {
   console.log(`✅ Seeded ${vehicles.length} demo vehicles.`);
 }
 
-seedVehicles().catch(console.error).finally(async () => {
-  await client.end();
-});
+seedVehicles()
+  .catch(console.error)
+  .finally(async () => {
+    await client.end();
+  });

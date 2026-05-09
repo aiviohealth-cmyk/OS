@@ -48,8 +48,14 @@ function signatureBlock(label = "Unterschrift Patient / Gesetzlicher Betreuer"):
     { text: " ", margin: [0, 16, 0, 0] },
     { text: label, margin: [0, 0, 0, 4] },
     { canvas: [{ type: "line", x1: 0, y1: 0, x2: 250, y2: 0, lineWidth: 1 }] },
-    { text: "Name (Druckschrift): _________________________________", margin: [0, 6, 0, 0] },
-    { text: "Datum / Ort: _________________________________", margin: [0, 6, 0, 0] },
+    {
+      text: "Name (Druckschrift): _________________________________",
+      margin: [0, 6, 0, 0],
+    },
+    {
+      text: "Datum / Ort: _________________________________",
+      margin: [0, 6, 0, 0],
+    },
   ];
 }
 
@@ -250,7 +256,10 @@ export class AnnexPdfService {
         ],
         margin: [0, 0, 0, 8],
       },
-      { text: "Rechtsgrundlage und Ihre Rechte (Art. 22 DSGVO)", style: "sectionHeader" },
+      {
+        text: "Rechtsgrundlage und Ihre Rechte (Art. 22 DSGVO)",
+        style: "sectionHeader",
+      },
       {
         text: "KI-generierte Ergebnisse dienen ausschließlich als Entscheidungsunterstützung für qualifiziertes Pflegepersonal. Keine abschließende Entscheidung über Ihre Pflege oder Ihr Wohlbefinden wird ausschließlich auf Basis automatisierter Verarbeitung getroffen.",
         margin: [0, 0, 0, 4],
@@ -310,7 +319,10 @@ export class AnnexPdfService {
         text: `${branding.pflegedienst_name}\n${branding.pflegedienst_adresse}`,
         margin: [0, 0, 0, 8],
       },
-      { text: "Datenschutzbeauftragter (Art. 37 DSGVO)", style: "sectionHeader" },
+      {
+        text: "Datenschutzbeauftragter (Art. 37 DSGVO)",
+        style: "sectionHeader",
+      },
       {
         text: `Name: ${branding.datenschutzbeauftragter}\nE-Mail: ${branding.datenschutzbeauftragter_email}`,
         margin: [0, 0, 0, 8],
@@ -437,8 +449,18 @@ export class AnnexPdfService {
 
 export function annexDocStyles() {
   return {
-    annexTitle: { fontSize: 16, bold: true, margin: [0, 0, 0, 2], alignment: "center" },
-    annexSubtitle: { fontSize: 12, italics: true, margin: [0, 0, 0, 6], alignment: "center" },
+    annexTitle: {
+      fontSize: 16,
+      bold: true,
+      margin: [0, 0, 0, 2],
+      alignment: "center",
+    },
+    annexSubtitle: {
+      fontSize: 12,
+      italics: true,
+      margin: [0, 0, 0, 6],
+      alignment: "center",
+    },
     providerName: { fontSize: 11, bold: true, margin: [0, 6, 0, 2] },
     providerAddress: { fontSize: 10, margin: [0, 0, 0, 4] },
     sectionHeader: { fontSize: 11, bold: true, margin: [0, 8, 0, 3] },

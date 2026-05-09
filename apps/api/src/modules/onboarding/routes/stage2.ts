@@ -66,23 +66,34 @@ const Stage2ResetBodySchema = z.object({
 function sendServiceError(error: unknown, reply: FastifyReply, fallbackCode: string) {
   const err = error as any;
   if (err.code === "VALIDATION_ERROR") {
-    return reply
-      .code(422)
-      .send({ error: { code: "VALIDATION_ERROR", message: err.message, details: err.errors } });
+    return reply.code(422).send({
+      error: {
+        code: "VALIDATION_ERROR",
+        message: err.message,
+        details: err.errors,
+      },
+    });
   }
   if (err.code === "WIZARD_NOT_STARTED") {
     return reply.code(404).send({ error: { code: err.code, message: err.message } });
   }
   if (err.code === "WIZARD_INCOMPLETE") {
     return reply.code(422).send({
-      error: { code: err.code, message: err.message, missingSteps: err.missingSteps },
+      error: {
+        code: err.code,
+        message: err.message,
+        missingSteps: err.missingSteps,
+      },
     });
   }
   if (err.code === "RESET_NOT_CONFIRMED") {
     return reply.code(400).send({ error: { code: err.code, message: err.message } });
   }
   return reply.code(500).send({
-    error: { code: fallbackCode, message: error instanceof Error ? error.message : "Fehler" },
+    error: {
+      code: fallbackCode,
+      message: error instanceof Error ? error.message : "Fehler",
+    },
   });
 }
 
@@ -98,7 +109,11 @@ export async function registerStage2Routes(fastify: any) {
         description:
           "Speichert Wizard-Fortschritt (partial, idempotent). Mindestens ein Feld erforderlich.",
         tags: ["Onboarding"],
-        params: { type: "object", properties: { id: { type: "string" } }, required: ["id"] },
+        params: {
+          type: "object",
+          properties: { id: { type: "string" } },
+          required: ["id"],
+        },
         body: { type: "object" },
       },
     },
@@ -108,9 +123,9 @@ export async function registerStage2Routes(fastify: any) {
         const { id } = request.params as { id: string };
 
         if (id !== tenantId) {
-          return reply
-            .code(403)
-            .send({ error: { code: "FORBIDDEN", message: "Zugriff verweigert." } });
+          return reply.code(403).send({
+            error: { code: "FORBIDDEN", message: "Zugriff verweigert." },
+          });
         }
 
         const parsed = Stage2PutBodySchema.parse(request.body);
@@ -120,7 +135,10 @@ export async function registerStage2Routes(fastify: any) {
       } catch (error) {
         if (error instanceof z.ZodError) {
           return reply.code(422).send({
-            error: { code: "VALIDATION_ERROR", message: error.errors[0]?.message },
+            error: {
+              code: "VALIDATION_ERROR",
+              message: error.errors[0]?.message,
+            },
           });
         }
         return sendServiceError(error, reply, "STAGE2_SAVE_ERROR");
@@ -136,7 +154,11 @@ export async function registerStage2Routes(fastify: any) {
       schema: {
         description: "Gibt den aktuellen Completion-Status und befüllte Felder zurück.",
         tags: ["Onboarding"],
-        params: { type: "object", properties: { id: { type: "string" } }, required: ["id"] },
+        params: {
+          type: "object",
+          properties: { id: { type: "string" } },
+          required: ["id"],
+        },
       },
     },
     async (request: FastifyRequest, reply: FastifyReply) => {
@@ -145,9 +167,9 @@ export async function registerStage2Routes(fastify: any) {
         const { id } = request.params as { id: string };
 
         if (id !== tenantId) {
-          return reply
-            .code(403)
-            .send({ error: { code: "FORBIDDEN", message: "Zugriff verweigert." } });
+          return reply.code(403).send({
+            error: { code: "FORBIDDEN", message: "Zugriff verweigert." },
+          });
         }
 
         const status = await getWizardStatus(tenantId);
@@ -172,7 +194,11 @@ export async function registerStage2Routes(fastify: any) {
         description:
           "Markiert das Onboarding als abgeschlossen. Setzt company.onboardingCompletedAt.",
         tags: ["Onboarding"],
-        params: { type: "object", properties: { id: { type: "string" } }, required: ["id"] },
+        params: {
+          type: "object",
+          properties: { id: { type: "string" } },
+          required: ["id"],
+        },
       },
     },
     async (request: FastifyRequest, reply: FastifyReply) => {
@@ -181,9 +207,9 @@ export async function registerStage2Routes(fastify: any) {
         const { id } = request.params as { id: string };
 
         if (id !== tenantId) {
-          return reply
-            .code(403)
-            .send({ error: { code: "FORBIDDEN", message: "Zugriff verweigert." } });
+          return reply.code(403).send({
+            error: { code: "FORBIDDEN", message: "Zugriff verweigert." },
+          });
         }
 
         const { completedAt } = await completeOnboarding(tenantId);
@@ -202,7 +228,11 @@ export async function registerStage2Routes(fastify: any) {
       schema: {
         description: "Setzt den Stage-2-Wizard zurück. Erfordert confirmReset: true.",
         tags: ["Onboarding"],
-        params: { type: "object", properties: { id: { type: "string" } }, required: ["id"] },
+        params: {
+          type: "object",
+          properties: { id: { type: "string" } },
+          required: ["id"],
+        },
         body: { type: "object" },
       },
     },
@@ -212,9 +242,9 @@ export async function registerStage2Routes(fastify: any) {
         const { id } = request.params as { id: string };
 
         if (id !== tenantId) {
-          return reply
-            .code(403)
-            .send({ error: { code: "FORBIDDEN", message: "Zugriff verweigert." } });
+          return reply.code(403).send({
+            error: { code: "FORBIDDEN", message: "Zugriff verweigert." },
+          });
         }
 
         const parsed = Stage2ResetBodySchema.parse(request.body);
@@ -224,7 +254,10 @@ export async function registerStage2Routes(fastify: any) {
       } catch (error) {
         if (error instanceof z.ZodError) {
           return reply.code(422).send({
-            error: { code: "VALIDATION_ERROR", message: error.errors[0]?.message },
+            error: {
+              code: "VALIDATION_ERROR",
+              message: error.errors[0]?.message,
+            },
           });
         }
         return sendServiceError(error, reply, "STAGE2_RESET_ERROR");

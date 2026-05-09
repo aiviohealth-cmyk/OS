@@ -42,5 +42,12 @@ export function usePlanningVersions(date: string) {
 
   const selectedSnapshot = snapshots.find((s) => s.id === selectedId) ?? null;
 
-  return { snapshots, selectedId, setSelectedId, selectedSnapshot, isLoading, refresh };
+  return {
+    snapshots,
+    selectedId,
+    setSelectedId,
+    selectedSnapshot,
+    isLoading,
+    refresh,
+  };
 }

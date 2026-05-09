@@ -18,7 +18,10 @@ function requireRole(roles: string[]) {
     const role = (request.user as any).role;
     if (!roles.includes(role)) {
       reply.code(403).send({
-        error: { code: "FORBIDDEN", message: "Insufficient role for this action" },
+        error: {
+          code: "FORBIDDEN",
+          message: "Insufficient role for this action",
+        },
       });
     }
   };
@@ -48,7 +51,10 @@ export async function registerCarePlansRoutes(fastify: FastifyInstance) {
       const tenantId = (request.user as any).tenantId as TenantId;
       const userId = (request.user as any).id as string;
       const { patientId } = request.params as { patientId: string };
-      const body = CreateCarePlanSchema.parse({ ...(request.body as any), patientId });
+      const body = CreateCarePlanSchema.parse({
+        ...(request.body as any),
+        patientId,
+      });
       const svc = new LeistungsplanungService(tenantId);
       try {
         const plan = await svc.createPlan(body, userId);
@@ -185,7 +191,10 @@ export async function registerCarePlansRoutes(fastify: FastifyInstance) {
     auth,
     async (request: FastifyRequest, reply: FastifyReply) => {
       const tenantId = (request.user as any).tenantId as TenantId;
-      const { planId, itemId } = request.params as { planId: string; itemId: string };
+      const { planId, itemId } = request.params as {
+        planId: string;
+        itemId: string;
+      };
       const body = UpdateCarePlanItemSchema.parse(request.body);
       const svc = new LeistungsplanungService(tenantId);
       try {
@@ -205,7 +214,10 @@ export async function registerCarePlansRoutes(fastify: FastifyInstance) {
     auth,
     async (request: FastifyRequest, reply: FastifyReply) => {
       const tenantId = (request.user as any).tenantId as TenantId;
-      const { planId, itemId } = request.params as { planId: string; itemId: string };
+      const { planId, itemId } = request.params as {
+        planId: string;
+        itemId: string;
+      };
       const svc = new LeistungsplanungService(tenantId);
       try {
         await svc.deleteItem(planId, itemId);

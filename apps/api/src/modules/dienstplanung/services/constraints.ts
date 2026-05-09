@@ -48,11 +48,7 @@ export class ConstraintsService {
   async update(id: string, data: UpdateInput): Promise<QualificationConstraint | null> {
     const [updated] = await db
       .update(qualificationConstraints)
-<<<<<<< HEAD
-      .set({ ...data, updatedAt: new Date() } as any)
-=======
       .set({ ...data, updatedAt: new Date() })
->>>>>>> develop
       .where(
         and(
           eq(qualificationConstraints.id, id),
@@ -63,25 +59,14 @@ export class ConstraintsService {
     return updated ?? null;
   }
 
-<<<<<<< HEAD
-  async delete(id: string): Promise<QualificationConstraint | null> {
-    const [deleted] = await db
-=======
   async delete(id: string): Promise<void> {
     await db
->>>>>>> develop
       .delete(qualificationConstraints)
       .where(
         and(
           eq(qualificationConstraints.id, id),
           eq(qualificationConstraints.tenantId, this.tenantId)
         )
-<<<<<<< HEAD
-      )
-      .returning();
-    return deleted ?? null;
-=======
       );
->>>>>>> develop
   }
 }

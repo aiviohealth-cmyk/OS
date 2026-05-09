@@ -28,7 +28,10 @@ export async function registerOtpRoutes(fastify: any) {
           type: "object",
           required: ["phoneNumber", "tenantId"],
           properties: {
-            phoneNumber: { type: "string", description: "E.164 formatted phone number" },
+            phoneNumber: {
+              type: "string",
+              description: "E.164 formatted phone number",
+            },
             tenantId: { type: "string", description: "Tenant ID" },
           },
         },
@@ -82,7 +85,10 @@ export async function registerOtpRoutes(fastify: any) {
           type: "object",
           required: ["phoneNumber", "otpCode", "tenantId"],
           properties: {
-            phoneNumber: { type: "string", description: "E.164 formatted phone number" },
+            phoneNumber: {
+              type: "string",
+              description: "E.164 formatted phone number",
+            },
             otpCode: { type: "string", description: "6-digit OTP code" },
             tenantId: { type: "string", description: "Tenant ID" },
           },

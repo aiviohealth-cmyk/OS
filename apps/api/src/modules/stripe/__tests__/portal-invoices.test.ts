@@ -34,11 +34,13 @@ const TENANT_ID = "tenant-abc";
 const CUSTOMER_ID = "cus_existing";
 
 function mockTenantWithCustomer() {
-  (db as any).limit = vi
-    .fn()
-    .mockResolvedValue([
-      { id: TENANT_ID, name: "Pflegedienst GmbH", stripeCustomerId: CUSTOMER_ID },
-    ]);
+  (db as any).limit = vi.fn().mockResolvedValue([
+    {
+      id: TENANT_ID,
+      name: "Pflegedienst GmbH",
+      stripeCustomerId: CUSTOMER_ID,
+    },
+  ]);
 }
 
 function makeStripeInvoice(overrides: Record<string, unknown> = {}) {
@@ -68,7 +70,9 @@ describe("SubscriptionService.createPortalSession", () => {
   });
 
   it("returns portal session URL", async () => {
-    mockPortalSessionCreate.mockResolvedValue({ url: "https://billing.stripe.com/session/abc" });
+    mockPortalSessionCreate.mockResolvedValue({
+      url: "https://billing.stripe.com/session/abc",
+    });
 
     const result = await svc.createPortalSession(TENANT_ID, "https://app.aivio.de/billing");
 
@@ -101,7 +105,10 @@ describe("SubscriptionService.listInvoices", () => {
 
     const result = await svc.listInvoices(TENANT_ID);
 
-    expect(mockInvoicesList).toHaveBeenCalledWith({ customer: CUSTOMER_ID, limit: 24 });
+    expect(mockInvoicesList).toHaveBeenCalledWith({
+      customer: CUSTOMER_ID,
+      limit: 24,
+    });
     expect(result).toHaveLength(1);
     expect(result[0]).toMatchObject({
       id: "in_1",
@@ -117,7 +124,13 @@ describe("SubscriptionService.listInvoices", () => {
 
   it("handles invoices with null optional fields", async () => {
     mockInvoicesList.mockResolvedValue({
-      data: [makeStripeInvoice({ number: null, hosted_invoice_url: null, invoice_pdf: null })],
+      data: [
+        makeStripeInvoice({
+          number: null,
+          hosted_invoice_url: null,
+          invoice_pdf: null,
+        }),
+      ],
     });
 
     const result = await svc.listInvoices(TENANT_ID);

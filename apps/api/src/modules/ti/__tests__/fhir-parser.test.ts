@@ -6,7 +6,9 @@ function makeBundle(overrides: Record<string, unknown> = {}) {
   return {
     resourceType: "Bundle",
     id: "test-bundle-id",
-    meta: { profile: ["https://fhir.kbv.de/StructureDefinition/KBV_PR_MIO_HM|1.0"] },
+    meta: {
+      profile: ["https://fhir.kbv.de/StructureDefinition/KBV_PR_MIO_HM|1.0"],
+    },
     entry: [],
     ...overrides,
   };
@@ -59,13 +61,17 @@ describe("parseFhirEvoBundle", () => {
   });
 
   it("returns null for unknown profile with no entries", () => {
-    const bundle = makeBundle({ meta: { profile: ["http://unknown.org/SomeProfile"] } });
+    const bundle = makeBundle({
+      meta: { profile: ["http://unknown.org/SomeProfile"] },
+    });
     expect(parseFhirEvoBundle(bundle)).toBeNull();
   });
 
   it("parses Hilfsmittel bundle via KBV_PR_MIO_HM profile", () => {
     const bundle = makeBundle({
-      meta: { profile: ["https://fhir.kbv.de/StructureDefinition/KBV_PR_MIO_HM|1.0"] },
+      meta: {
+        profile: ["https://fhir.kbv.de/StructureDefinition/KBV_PR_MIO_HM|1.0"],
+      },
       entry: [
         makeCompositionEntry("2026-03-01"),
         makePatientEntry("A123456789"),
@@ -85,7 +91,9 @@ describe("parseFhirEvoBundle", () => {
 
   it("parses HKP bundle via KBV_PR_MIO_HKP profile", () => {
     const bundle = makeBundle({
-      meta: { profile: ["https://fhir.kbv.de/StructureDefinition/KBV_PR_MIO_HKP|1.0"] },
+      meta: {
+        profile: ["https://fhir.kbv.de/StructureDefinition/KBV_PR_MIO_HKP|1.0"],
+      },
       entry: [makeCompositionEntry("2026-01-15"), makePatientEntry("B987654321")],
     });
     const result = parseFhirEvoBundle(bundle);
@@ -95,7 +103,9 @@ describe("parseFhirEvoBundle", () => {
 
   it("parses Heilmittel bundle via KBV_PR_MIO_Heilmittel profile", () => {
     const bundle = makeBundle({
-      meta: { profile: ["https://fhir.kbv.de/StructureDefinition/KBV_PR_MIO_Heilmittel|1.0"] },
+      meta: {
+        profile: ["https://fhir.kbv.de/StructureDefinition/KBV_PR_MIO_Heilmittel|1.0"],
+      },
       entry: [makeCompositionEntry("2026-02-10"), makePatientEntry("C111111111")],
     });
     expect(parseFhirEvoBundle(bundle)!.verordnungstyp).toBe("heilmittel");
@@ -113,7 +123,9 @@ describe("parseFhirEvoBundle", () => {
 
   it("refines generic ERP bundle type via Composition.category", () => {
     const bundle = makeBundle({
-      meta: { profile: ["https://fhir.kbv.de/StructureDefinition/KBV_PR_ERP_Bundle|1.0"] },
+      meta: {
+        profile: ["https://fhir.kbv.de/StructureDefinition/KBV_PR_ERP_Bundle|1.0"],
+      },
       entry: [makeCompositionEntry("2026-05-01", "heilmittel"), makePatientEntry("E333333333")],
     });
     expect(parseFhirEvoBundle(bundle)!.verordnungstyp).toBe("heilmittel");
@@ -121,7 +133,9 @@ describe("parseFhirEvoBundle", () => {
 
   it("defaults to hilfsmittel for generic ERP bundle with unknown category", () => {
     const bundle = makeBundle({
-      meta: { profile: ["https://fhir.kbv.de/StructureDefinition/KBV_PR_ERP_Bundle|1.0"] },
+      meta: {
+        profile: ["https://fhir.kbv.de/StructureDefinition/KBV_PR_ERP_Bundle|1.0"],
+      },
       entry: [makeCompositionEntry("2026-05-01"), makePatientEntry("F444444444")],
     });
     expect(parseFhirEvoBundle(bundle)!.verordnungstyp).toBe("hilfsmittel");
@@ -129,7 +143,9 @@ describe("parseFhirEvoBundle", () => {
 
   it("extracts gueltigBis from ServiceRequest.occurrencePeriod", () => {
     const bundle = makeBundle({
-      meta: { profile: ["https://fhir.kbv.de/StructureDefinition/KBV_PR_MIO_HM|1.0"] },
+      meta: {
+        profile: ["https://fhir.kbv.de/StructureDefinition/KBV_PR_MIO_HM|1.0"],
+      },
       entry: [
         makeCompositionEntry("2026-03-01"),
         makePatientEntry("G555555555"),
@@ -149,7 +165,9 @@ describe("parseFhirEvoBundle", () => {
 
   it("extracts gueltigBis from Composition.extension validityPeriod", () => {
     const bundle = makeBundle({
-      meta: { profile: ["https://fhir.kbv.de/StructureDefinition/KBV_PR_MIO_HM|1.0"] },
+      meta: {
+        profile: ["https://fhir.kbv.de/StructureDefinition/KBV_PR_MIO_HM|1.0"],
+      },
       entry: [
         {
           resource: {
@@ -173,7 +191,9 @@ describe("parseFhirEvoBundle", () => {
 
   it("extracts KVNR via PKV identifier type", () => {
     const bundle = makeBundle({
-      meta: { profile: ["https://fhir.kbv.de/StructureDefinition/KBV_PR_MIO_HM|1.0"] },
+      meta: {
+        profile: ["https://fhir.kbv.de/StructureDefinition/KBV_PR_MIO_HM|1.0"],
+      },
       entry: [
         {
           resource: {
@@ -194,7 +214,9 @@ describe("parseFhirEvoBundle", () => {
 
   it("extracts KVNR via regex fallback (A + 9 digits)", () => {
     const bundle = makeBundle({
-      meta: { profile: ["https://fhir.kbv.de/StructureDefinition/KBV_PR_MIO_HM|1.0"] },
+      meta: {
+        profile: ["https://fhir.kbv.de/StructureDefinition/KBV_PR_MIO_HM|1.0"],
+      },
       entry: [
         {
           resource: {
@@ -209,7 +231,9 @@ describe("parseFhirEvoBundle", () => {
 
   it("assembles arztName from given + family when text is absent", () => {
     const bundle = makeBundle({
-      meta: { profile: ["https://fhir.kbv.de/StructureDefinition/KBV_PR_MIO_HM|1.0"] },
+      meta: {
+        profile: ["https://fhir.kbv.de/StructureDefinition/KBV_PR_MIO_HM|1.0"],
+      },
       entry: [
         makeCompositionEntry("2026-05-01"),
         makePatientEntry("A123456789"),
@@ -227,7 +251,9 @@ describe("parseFhirEvoBundle", () => {
 
   it("falls back to ausstelldatum from MedicationRequest.authoredOn", () => {
     const bundle = makeBundle({
-      meta: { profile: ["https://fhir.kbv.de/StructureDefinition/KBV_PR_MIO_HM|1.0"] },
+      meta: {
+        profile: ["https://fhir.kbv.de/StructureDefinition/KBV_PR_MIO_HM|1.0"],
+      },
       entry: [
         {
           resource: {
@@ -247,7 +273,9 @@ describe("parseFhirEvoBundle", () => {
     const bundle = {
       resourceType: "Bundle",
       id: "sparse",
-      meta: { profile: ["https://fhir.kbv.de/StructureDefinition/KBV_PR_MIO_HKP|1.0"] },
+      meta: {
+        profile: ["https://fhir.kbv.de/StructureDefinition/KBV_PR_MIO_HKP|1.0"],
+      },
       entry: [],
     };
     const result = parseFhirEvoBundle(bundle);
@@ -263,7 +291,9 @@ describe("parseFhirAttachment", () => {
   const sampleBundle = {
     resourceType: "Bundle",
     id: "attach-test",
-    meta: { profile: ["https://fhir.kbv.de/StructureDefinition/KBV_PR_MIO_HM|1.0"] },
+    meta: {
+      profile: ["https://fhir.kbv.de/StructureDefinition/KBV_PR_MIO_HM|1.0"],
+    },
     entry: [makePatientEntry("A123456789")],
   };
 

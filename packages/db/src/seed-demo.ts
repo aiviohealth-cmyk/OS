@@ -67,6 +67,8 @@ async function runSeed() {
   }
 }
 
-runSeed().catch(console.error).finally(async () => {
-  await client.end();
-});
+runSeed()
+  .catch(console.error)
+  .finally(async () => {
+    await client.end();
+  });

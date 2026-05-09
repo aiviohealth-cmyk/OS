@@ -43,28 +43,15 @@ export class TemplatesService {
   async update(id: string, data: UpdateInput): Promise<ShiftTemplate | null> {
     const [updated] = await db
       .update(shiftTemplates)
-<<<<<<< HEAD
-      .set({ ...data, updatedAt: new Date() } as any)
-=======
       .set({ ...data, updatedAt: new Date() })
->>>>>>> develop
       .where(and(eq(shiftTemplates.id, id), eq(shiftTemplates.tenantId, this.tenantId)))
       .returning();
     return updated ?? null;
   }
 
-<<<<<<< HEAD
-  async delete(id: string): Promise<ShiftTemplate | null> {
-    const [deleted] = await db
-      .delete(shiftTemplates)
-      .where(and(eq(shiftTemplates.id, id), eq(shiftTemplates.tenantId, this.tenantId)))
-      .returning();
-    return deleted ?? null;
-=======
   async delete(id: string): Promise<void> {
     await db
       .delete(shiftTemplates)
       .where(and(eq(shiftTemplates.id, id), eq(shiftTemplates.tenantId, this.tenantId)));
->>>>>>> develop
   }
 }

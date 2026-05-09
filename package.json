@@ -1,19 +1,29 @@
 {
-  "name": "dff9ada9-9319-47d2-a8c8-b0789af04b66",
-  "version": "1.0.0",
-  "description": "",
-  "main": "check-db.js",
-  "directories": {
-    "doc": "docs"
-  },
+  "name": "aivio-platform",
+  "version": "0.0.1",
+  "private": true,
+  "description": "Aivio Health Platform – ambulante Pflege SaaS (Monorepo)",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "build": "turbo run build",
+    "dev": "turbo run dev --parallel",
+    "lint": "turbo run lint",
+    "test": "turbo run test",
+    "type-check": "turbo run type-check",
+    "db:migrate": "turbo run db:migrate --filter=@aivio/db",
+    "db:generate": "turbo run db:generate --filter=@aivio/db",
+    "format": "prettier --write \"**/*.{ts,tsx,md,json}\"",
+    "clean": "turbo run clean && rm -rf node_modules"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
-  "type": "module",
-  "dependencies": {
-    "pg": "^8.20.0"
+  "devDependencies": {
+    "@biomejs/biome": "^1.9.4",
+    "@types/node": "^25.6.2",
+    "prettier": "^3.3.3",
+    "turbo": "^2.9.6",
+    "typescript": "^5.9.3"
+  },
+  "packageManager": "pnpm@9.15.0",
+  "engines": {
+    "node": ">=22.0.0",
+    "pnpm": ">=9.0.0"
   }
 }

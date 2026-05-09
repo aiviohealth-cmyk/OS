@@ -1,4 +1,4 @@
-import { pgTable, text, integer, jsonb, time } from "drizzle-orm/pg-core"
+import { pgTable, text, integer, jsonb, time } from "drizzle-orm/pg-core";
 import { carePlans } from "./care_plans.js";
 import { leistungskomplexe } from "./leistungskomplexe.js";
 

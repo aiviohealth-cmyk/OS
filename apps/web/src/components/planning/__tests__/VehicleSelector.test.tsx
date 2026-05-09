@@ -87,7 +87,9 @@ describe("VehicleSelector", () => {
 
     await waitFor(() => expect(onChange).toHaveBeenCalledWith("v1"));
 
-    expect(apiClient.patch).toHaveBeenCalledWith("/v1/tours/t1", { vehicleId: "v1" });
+    expect(apiClient.patch).toHaveBeenCalledWith("/v1/tours/t1", {
+      vehicleId: "v1",
+    });
   });
 
   it("handles API error gracefully", async () => {

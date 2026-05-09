@@ -121,9 +121,21 @@ export async function seedDemoTenant(input: SeedInput): Promise<void> {
   // 3 sample staff members
   const staffIds: string[] = [];
   const demoStaff = [
-    { firstName: "Maria", lastName: "Hoffmann", employmentType: "vollzeit" as const },
-    { firstName: "Thomas", lastName: "Becker", employmentType: "teilzeit" as const },
-    { firstName: "Sabine", lastName: "Werner", employmentType: "teilzeit" as const },
+    {
+      firstName: "Maria",
+      lastName: "Hoffmann",
+      employmentType: "vollzeit" as const,
+    },
+    {
+      firstName: "Thomas",
+      lastName: "Becker",
+      employmentType: "teilzeit" as const,
+    },
+    {
+      firstName: "Sabine",
+      lastName: "Werner",
+      employmentType: "teilzeit" as const,
+    },
   ];
 
   for (const s of demoStaff) {

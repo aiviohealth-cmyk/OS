@@ -47,9 +47,9 @@ export async function kostenvoranschlaegeRoutes(fastify: FastifyInstance) {
 
         if (!plan) return reply.status(404).send({ error: "Leistungsplan not found" });
         if (plan.status !== "freigegeben") {
-          return reply
-            .status(400)
-            .send({ error: "Only released plans can generate a Kostenvoranschlag" });
+          return reply.status(400).send({
+            error: "Only released plans can generate a Kostenvoranschlag",
+          });
         }
 
         const positionen = await db

@@ -86,8 +86,6 @@ export interface DTAFile {
   generatedAt: string;
 }
 
-<<<<<<< HEAD
-=======
 // eLNW (Elektronische Leistungsnachweise)
 export interface ElnwSubmission {
   id: string;
@@ -115,7 +113,6 @@ export interface PaymentTermsConfig {
   saveAsDefault?: boolean;
 }
 
->>>>>>> develop
 export class BillingClient {
   // Service Records API
   async createServiceRecord(data: {
@@ -163,14 +160,10 @@ export class BillingClient {
   // Billing Periods API
   async closeBillingPeriod(year: number, month: number) {
     const response = await apiClient.post(`/v1/billing/periods/${year}/${month}/close`, {});
-<<<<<<< HEAD
-    return response.json() as Promise<{ data: BillingPeriod; claimsGenerated: number }>;
-=======
     return response.json() as Promise<{
       data: BillingPeriod;
       claimsGenerated: number;
     }>;
->>>>>>> develop
   }
 
   async listBillingPeriods(filters?: { status?: string }) {
@@ -205,26 +198,18 @@ export class BillingClient {
 
   async getBillingClaim(id: string) {
     const response = await apiClient.get(`/v1/billing/claims/${id}`);
-<<<<<<< HEAD
-    return response.json() as Promise<{ data: BillingClaim; positions: BillingPosition[] }>;
-=======
     return response.json() as Promise<{
       data: BillingClaim;
       positions: BillingPosition[];
     }>;
->>>>>>> develop
   }
 
   async validateClaim(id: string) {
     const response = await apiClient.post(`/v1/billing/claims/${id}/validate`, {});
-<<<<<<< HEAD
-    return response.json() as Promise<{ data: BillingClaim; errors: PlausibilityResult[] }>;
-=======
     return response.json() as Promise<{
       data: BillingClaim;
       errors: PlausibilityResult[];
     }>;
->>>>>>> develop
   }
 
   async getClaimPlausibility(id: string) {
@@ -269,8 +254,6 @@ export class BillingClient {
       rejectedCount: number;
     }>;
   }
-<<<<<<< HEAD
-=======
 
   // Dispatch summary
   async getDispatchSummary(periodId: string) {
@@ -346,7 +329,6 @@ export interface LNStatusEntry {
   confirmedCount: number;
   expectedCount: number;
   hasPlausibilityErrors: boolean;
->>>>>>> develop
 }
 
 export const billingClient = new BillingClient();

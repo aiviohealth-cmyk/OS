@@ -146,14 +146,18 @@ export function useImportSession(entityType: EntityType) {
   const mappingMutation = useMutation({
     mutationFn: (mapping: Record<string, string>) => patchMapping(entityType, importId!, mapping),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["import-session", entityType, importId] });
+      queryClient.invalidateQueries({
+        queryKey: ["import-session", entityType, importId],
+      });
     },
   });
 
   const confirmMutation = useMutation({
     mutationFn: () => postConfirm(entityType, importId!),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["import-session", entityType, importId] });
+      queryClient.invalidateQueries({
+        queryKey: ["import-session", entityType, importId],
+      });
     },
   });
 

@@ -162,11 +162,15 @@ export async function registerTasksRoutes(fastify: any) {
         .update(tasks)
         .set({
           ...(body.title !== undefined && { title: body.title }),
-          ...(body.description !== undefined && { description: body.description }),
+          ...(body.description !== undefined && {
+            description: body.description,
+          }),
           ...(body.dueDate !== undefined && {
             dueDate: body.dueDate ? new Date(body.dueDate) : null,
           }),
-          ...(body.assigneeUserId !== undefined && { assigneeUserId: body.assigneeUserId }),
+          ...(body.assigneeUserId !== undefined && {
+            assigneeUserId: body.assigneeUserId,
+          }),
           ...(body.status !== undefined && { status: body.status }),
           updatedAt: new Date(),
         } as any)

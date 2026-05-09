@@ -43,6 +43,7 @@ iPhone Companion
 ## State Persistence
 
 All critical state (active deployment, pending chunks) is persisted to `UserDefaults` on every change so the watch app survives:
+
 - BLE interruptions mid-recording
 - Watch relaunch during a deployment
 - Background eviction
@@ -65,6 +66,7 @@ All critical state (active deployment, pending chunks) is persisted to `UserDefa
 
 Target: ≤ 30% battery per 8-hour shift across all deployments.
 Mitigation:
+
 - `pausesLocationUpdatesAutomatically = false` only during active monitoring
 - Audio session deactivated between deployments
 - BLE file transfer deferred until reachable

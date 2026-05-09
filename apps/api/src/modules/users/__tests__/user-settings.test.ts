@@ -12,7 +12,11 @@ describe("UserSettingsService", () => {
   beforeAll(async () => {
     const [tenant] = await db
       .insert(tenants)
-      .values({ name: "Test Pflege UserSettings", slug: "test-usersettings-ci", bundesland: "NRW" })
+      .values({
+        name: "Test Pflege UserSettings",
+        slug: "test-usersettings-ci",
+        bundesland: "NRW",
+      })
       .returning();
     TENANT_ID = asTenantId(tenant!.id);
 

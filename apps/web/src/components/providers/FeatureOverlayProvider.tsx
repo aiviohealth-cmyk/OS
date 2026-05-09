@@ -76,7 +76,13 @@ function FeatureOverlayDialog({
   content,
   onDismiss,
 }: {
-  content: { id: string; title: string; body: string; ctaLabel?: string; ctaHref?: string };
+  content: {
+    id: string;
+    title: string;
+    body: string;
+    ctaLabel?: string;
+    ctaHref?: string;
+  };
   onDismiss: () => void;
 }) {
   return (

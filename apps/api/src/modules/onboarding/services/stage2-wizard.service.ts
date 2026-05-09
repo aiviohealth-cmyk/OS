@@ -177,7 +177,10 @@ export async function saveWizardProgress(
 }> {
   const errors = validateInput(input);
   if (errors.length > 0) {
-    throw Object.assign(new Error("Validation failed"), { code: "VALIDATION_ERROR", errors });
+    throw Object.assign(new Error("Validation failed"), {
+      code: "VALIDATION_ERROR",
+      errors,
+    });
   }
 
   // Upsert — create row if none exists, patch provided fields otherwise
@@ -263,9 +266,10 @@ export async function completeOnboarding(tenantId: string): Promise<{ completedA
 
   const completedAt = new Date();
 
+  const completePayload = { onboardingCompletedAt: completedAt, updatedAt: completedAt };
   await db
     .update(tenants)
-    .set({ onboardingCompletedAt: completedAt, updatedAt: completedAt } as any)
+    .set(completePayload as any)
     .where(eq(tenants.id, tenantId));
 
   return { completedAt };
@@ -305,9 +309,10 @@ export async function resetWizard(tenantId: string, confirmReset: boolean): Prom
   }
 
   // Clear onboardingCompletedAt on tenant
+  const resetPayload = { onboardingCompletedAt: null, updatedAt: new Date() };
   await db
     .update(tenants)
-    .set({ onboardingCompletedAt: null, updatedAt: new Date() } as any)
+    .set(resetPayload as any)
     .where(eq(tenants.id, tenantId));
 
   // Delete wizard row (fresh start on next PUT)

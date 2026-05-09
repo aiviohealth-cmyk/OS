@@ -125,7 +125,13 @@ describe("KIM-eVO Processor", () => {
         empfaengerKim: "pflegedienst@kim.test.de",
         betreff: "eVO Hilfsmittelverordnung",
         nachrichtBody: "",
-        anhaenge: [{ dateiname: "verordnung.json", mimeType: "application/fhir+json", s3Key }],
+        anhaenge: [
+          {
+            dateiname: "verordnung.json",
+            mimeType: "application/fhir+json",
+            s3Key,
+          },
+        ],
         sendeVersucheAnzahl: 0,
       } as any)
       .returning({ id: tiKimNachrichten.id });
@@ -289,7 +295,9 @@ describe("KIM-eVO Processor", () => {
 
     it("filters by verordnungstyp=hilfsmittel", async () => {
       const svc = new EvoService(TENANT_ID);
-      const result = await svc.list(tenantDb, { verordnungstyp: "hilfsmittel" });
+      const result = await svc.list(tenantDb, {
+        verordnungstyp: "hilfsmittel",
+      });
       expect(result.data.every((e) => e.verordnungstyp === "hilfsmittel")).toBe(true);
     });
 

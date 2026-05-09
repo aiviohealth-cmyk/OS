@@ -68,9 +68,9 @@ export async function registerSepaRoutes(fastify: any) {
 
       const session = await getOnboardingSession(payload.sub);
       if (!session || session.tokenJti !== payload.jti) {
-        return reply
-          .code(401)
-          .send({ error: { code: "TOKEN_REVOKED", message: "Token mismatch" } });
+        return reply.code(401).send({
+          error: { code: "TOKEN_REVOKED", message: "Token mismatch" },
+        });
       }
 
       try {
@@ -115,15 +115,18 @@ export async function registerSepaRoutes(fastify: any) {
 
       const session = await getOnboardingSession(payload.sub);
       if (!session || session.tokenJti !== payload.jti) {
-        return reply
-          .code(401)
-          .send({ error: { code: "TOKEN_REVOKED", message: "Token mismatch" } });
+        return reply.code(401).send({
+          error: { code: "TOKEN_REVOKED", message: "Token mismatch" },
+        });
       }
 
       const parsed = ConfirmBodySchema.safeParse(request.body);
       if (!parsed.success) {
         return reply.code(422).send({
-          error: { code: "VALIDATION_ERROR", message: parsed.error.errors[0]?.message },
+          error: {
+            code: "VALIDATION_ERROR",
+            message: parsed.error.errors[0]?.message,
+          },
         });
       }
 

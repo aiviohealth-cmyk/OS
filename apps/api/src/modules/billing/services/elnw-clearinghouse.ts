@@ -168,7 +168,11 @@ export class StubElnwClearinghouse implements IElnwClearinghouse {
   async getStatus(referenceId: string): Promise<SubmissionStatus> {
     const entry = this.submissions.get(referenceId);
     if (!entry) {
-      return { referenceId, status: "rejected", message: "Unknown reference ID" };
+      return {
+        referenceId,
+        status: "rejected",
+        message: "Unknown reference ID",
+      };
     }
     entry.pollCount++;
     const status = entry.pollCount >= 2 ? "accepted" : "pending";

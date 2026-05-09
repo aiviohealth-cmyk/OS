@@ -72,7 +72,10 @@ export async function serviceRecordsRoutes(fastify: FastifyInstance) {
           properties: {
             patientId: { type: "string" },
             staffId: { type: "string" },
-            status: { type: "string", enum: ["draft", "confirmed", "billed", "cancelled"] },
+            status: {
+              type: "string",
+              enum: ["draft", "confirmed", "billed", "cancelled"],
+            },
             limit: { type: "string", default: "100" },
             offset: { type: "string", default: "0" },
           },

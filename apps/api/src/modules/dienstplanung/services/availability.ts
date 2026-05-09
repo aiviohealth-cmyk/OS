@@ -43,28 +43,15 @@ export class AvailabilityService {
   async update(id: string, data: UpdateInput): Promise<Availability | null> {
     const [updated] = await db
       .update(availability)
-<<<<<<< HEAD
-      .set({ ...data, updatedAt: new Date() } as any)
-=======
       .set({ ...data, updatedAt: new Date() })
->>>>>>> develop
       .where(and(eq(availability.id, id), eq(availability.tenantId, this.tenantId)))
       .returning();
     return updated ?? null;
   }
 
-<<<<<<< HEAD
-  async delete(id: string): Promise<Availability | null> {
-    const [deleted] = await db
-      .delete(availability)
-      .where(and(eq(availability.id, id), eq(availability.tenantId, this.tenantId)))
-      .returning();
-    return deleted ?? null;
-=======
   async delete(id: string): Promise<void> {
     await db
       .delete(availability)
       .where(and(eq(availability.id, id), eq(availability.tenantId, this.tenantId)));
->>>>>>> develop
   }
 }

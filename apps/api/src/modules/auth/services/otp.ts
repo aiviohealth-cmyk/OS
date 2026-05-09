@@ -1,6 +1,7 @@
 import { randomInt, randomUUID } from "node:crypto";
 import { sms, eq, and, desc } from "@aivio/db";
 import Twilio from "twilio";
+import { asTenantId } from "@aivio/db";
 
 // German premium-rate and shared-cost prefixes that must not receive OTP codes
 const BLOCKED_DE_PREFIXES = ["+49900", "+49800", "+49700", "+49180", "+49137", "+49138"];
@@ -110,7 +111,10 @@ export class OtpService {
     }
 
     if (record.status === "failed" || record.attemptCount >= MAX_VERIFY_ATTEMPTS) {
-      return { success: false, message: "Too many failed attempts. Please request a new code." };
+      return {
+        success: false,
+        message: "Too many failed attempts. Please request a new code.",
+      };
     }
 
     if (new Date() > new Date(record.otpExpiresAt)) {
@@ -122,7 +126,10 @@ export class OtpService {
       const locked = newCount >= MAX_VERIFY_ATTEMPTS;
       await this.db
         .update(sms)
-        .set({ attemptCount: newCount, status: locked ? "failed" : record.status })
+        .set({
+          attemptCount: newCount,
+          status: locked ? "failed" : record.status,
+        })
         .where(eq(sms.id, record.id));
 
       return {
