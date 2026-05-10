@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from "react";
 import type { KlientIntakeDaten, IntakeMethod, Medikament } from "./types";
+import { GkvSearchCombobox } from "../../molecules/GkvSearchCombobox";
+import { AddressAutocomplete } from "../../molecules/AddressAutocomplete";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001";
 
@@ -182,24 +184,31 @@ export function IntakeReviewForm({
       </FormField>
 
       <FormField label="Krankenkasse">
-        <input
-          type="text"
+        <GkvSearchCombobox
           value={data.krankenkasse ?? ""}
-          onChange={(e) => set("krankenkasse", e.target.value)}
-          placeholder="AOK Bayern"
-          className={inputClass}
+          inputClass={inputClass}
+          onChange={(val) => set("krankenkasse", val)}
+          onSelect={(name, id) =>
+            setData((prev) => ({ ...prev, krankenkasse: name, kostentraegerId: id }))
+          }
         />
       </FormField>
 
       <div className="grid grid-cols-3 gap-3">
         <FormField label="Straße" className="col-span-2">
-          <input
-            type="text"
+          <AddressAutocomplete
             value={data.strasse ?? ""}
-            onChange={(e) => set("strasse", e.target.value)}
-            placeholder="Musterstraße"
-            autoComplete="address-line1"
-            className={inputClass}
+            inputClass={inputClass}
+            onChange={(val) => set("strasse", val)}
+            onSelect={(addr) =>
+              setData((prev) => ({
+                ...prev,
+                strasse: addr.street,
+                hausnummer: addr.houseNumber,
+                plz: addr.postalCode,
+                ort: addr.city,
+              }))
+            }
           />
         </FormField>
         <FormField label="Nr.">
@@ -456,10 +465,13 @@ function dataToApiPayload(d: KlientIntakeDaten) {
     pflegeGrad: d.pflegeGrad,
     kostentraegerId: d.kostentraegerId,
     versichertenNummer: d.versichertenNummer,
-    street: d.strasse,
-    houseNumber: d.hausnummer,
-    postalCode: d.plz,
-    city: d.ort,
+    krankenkasse: d.krankenkasse,
+    address: {
+      street: d.strasse,
+      houseNumber: d.hausnummer,
+      postalCode: d.plz,
+      city: d.ort,
+    },
     verordnung:
       d.icdDiagnosen || d.verordneteLeistungen
         ? {

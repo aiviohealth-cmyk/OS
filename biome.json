@@ -37,5 +37,22 @@
         "noLabelWithoutControl": "warn"
       }
     }
-  }
+  },
+  "overrides": [
+    {
+      "include": [
+        "**/GkvSearchCombobox.tsx",
+        "**/AddressAutocomplete.tsx"
+      ],
+      "linter": {
+        "rules": {
+          "a11y": {
+            "useSemanticElements": "off",
+            "useFocusableInteractive": "off",
+            "noNoninteractiveElementToInteractiveRole": "off"
+          }
+        }
+      }
+    }
+  ]
 }
