@@ -13,6 +13,7 @@ const NAV_ITEMS = [
   { href: "/dashboard", label: "Dashboard", exact: true },
   { href: "/tours", label: "Touren", exact: false },
   { href: "/planning", label: "Planung", exact: false },
+  { href: "/dienstplanung", label: "Dienstplan", exact: false },
   { href: "/docs", label: "Doku", exact: false },
   { href: "/kv", label: "KV", exact: false },
   { href: "/vertraege", label: "Verträge", exact: false },

@@ -56,4 +56,44 @@ if (existing.length === 0) {
   console.log(`ℹ️  Board demo user already exists: ${DEMO_EMAIL}`);
 }
 
+// Fuhrparkverwaltung
+const demoVehicles: schema.NewVehicle[] = [
+  {
+    tenantId: TENANT_ID,
+    name: "VW Caddy",
+    licensePlate: "NRW-A123",
+    type: "transporter",
+    status: "active",
+  },
+  {
+    tenantId: TENANT_ID,
+    name: "Mercedes Vito",
+    licensePlate: "NRW-B456",
+    type: "transporter",
+    status: "active",
+  },
+  {
+    tenantId: TENANT_ID,
+    name: "E-Bike",
+    licensePlate: "NRW-E789",
+    type: "e-bike",
+    status: "active",
+  },
+  {
+    tenantId: TENANT_ID,
+    name: "Fahrrad",
+    licensePlate: "NRW-F012",
+    type: "fahrrad",
+    status: "active",
+  },
+  {
+    tenantId: TENANT_ID,
+    name: "Opel Combo",
+    licensePlate: "NRW-C789",
+    type: "transporter",
+    status: "active",
+  },
+];
+await db.insert(schema.vehicles).values(demoVehicles).onConflictDoNothing();
+
 await client.end();
