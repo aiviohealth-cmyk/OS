@@ -1,0 +1,23 @@
+name: Check K8s state (P0-SECURITY debug)
+on:
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: List K8s resources in aivio-production
+        uses: appleboy/ssh-action@v1
+        with:
+          host: 178.104.244.149
+          username: root
+          key: ${{ secrets.PROD_SSH_KEY }}
+          script: |
+            echo "=== Namespaces ==="
+            kubectl get namespaces
+            echo "=== Deployments in aivio-production ==="
+            kubectl get deployments -n aivio-production 2>/dev/null || echo "namespace not found or no deployments"
+            echo "=== All pods in aivio-production ==="
+            kubectl get pods -n aivio-production 2>/dev/null || echo "none"
+            echo "=== Secrets in aivio-production ==="
+            kubectl get secrets -n aivio-production 2>/dev/null || echo "none"
