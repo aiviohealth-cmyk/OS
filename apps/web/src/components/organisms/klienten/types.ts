@@ -16,6 +16,8 @@ export interface KlientIntakeDaten {
   vorname?: string;
   nachname?: string;
   geburtsdatum?: string;
+  pflegeGrad?: "pg0" | "pg1" | "pg2" | "pg3" | "pg4" | "pg5";
+  kostentraegerId?: string;
   versichertenNummer?: string;
   krankenkasse?: string;
   strasse?: string;
