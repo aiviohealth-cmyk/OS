@@ -11,6 +11,21 @@ env:
   PNPM_VERSION: "9.15.0"
 
 jobs:
+  security-check:
+    name: Security — No .env files committed
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Detect committed .env files
+        run: |
+          if git ls-files | grep -E '(^|/)\.(env)(\.|$)' | grep -v '\.env\.example'; then
+            echo "ERROR: .env file(s) detected in git tracking. Remove them immediately and rotate any exposed secrets."
+            exit 1
+          fi
+          echo "No .env files tracked — OK"
+
   lint-and-typecheck:
     name: Lint & Type Check
     runs-on: ubuntu-latest
