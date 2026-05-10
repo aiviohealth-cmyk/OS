@@ -1,6 +1,6 @@
 import type { FastifyRequest, FastifyReply } from "fastify";
 import Stripe from "stripe";
-import { db, stripeWebhookEvents, eq, sql } from "@aivio/db";
+import { db, stripeWebhookEvents, eq } from "@aivio/db";
 
 function getStripe(): Stripe {
   const key = process.env["STRIPE_SECRET_KEY"];
@@ -95,9 +95,9 @@ export async function registerStripeWebhookRoute(fastify: any) {
         await db
           .update(stripeWebhookEvents)
           .set({
-            processed: sql`true`,
-            processedAt: sql`NOW()`,
-            error: processingError === null ? sql`NULL` : sql`${processingError}`,
+            processed: true,
+            processedAt: new Date(),
+            error: processingError,
           })
           .where(eq(stripeWebhookEvents.id, event.id));
 
