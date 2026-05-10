@@ -73,33 +73,17 @@ export async function registerStripeWebhookRoute(fastify: any) {
           type: event.type,
         });
 
-        let processingError: string | null = null;
-
-        try {
-          if (event.type === "setup_intent.succeeded") {
-            request.log.info(
-              { eventId: event.id },
-              "setup_intent.succeeded received — SEPA mandate flow pending schema migration"
-            );
-          } else if (event.type === "setup_intent.setup_failed") {
-            request.log.warn(
-              { eventId: event.id },
-              "setup_intent.setup_failed received — SEPA mandate flow pending schema migration"
-            );
-          }
-        } catch (err) {
-          processingError = err instanceof Error ? err.message : String(err);
-          request.log.error({ err, eventId: event.id }, "Stripe webhook processing error");
+        if (event.type === "setup_intent.succeeded") {
+          request.log.info(
+            { eventId: event.id },
+            "setup_intent.succeeded received — SEPA mandate flow pending schema migration"
+          );
+        } else if (event.type === "setup_intent.setup_failed") {
+          request.log.warn(
+            { eventId: event.id },
+            "setup_intent.setup_failed received — SEPA mandate flow pending schema migration"
+          );
         }
-
-        await db
-          .update(stripeWebhookEvents)
-          .set({
-            processed: true,
-            processedAt: new Date(),
-            error: processingError,
-          })
-          .where(eq(stripeWebhookEvents.id, event.id));
 
         // Always return 200 so Stripe stops retrying — errors are logged internally
         return reply.code(200).send({ received: true });
