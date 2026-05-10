@@ -94,11 +94,13 @@ jobs:
           GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GHCR_USER: ${{ github.actor }}
           SENDGRID_API_KEY: ${{ secrets.SENDGRID_API_KEY_STAGING }}
+          PAPERCLIP_CRASHLOOP_SECRET: ${{ secrets.PAPERCLIP_CRASHLOOP_WEBHOOK_SECRET }}
+          PAPERCLIP_API_URL: ${{ secrets.PAPERCLIP_API_URL }}
         with:
           host: ${{ env.DEPLOY_HOST }}
           username: root
           key: ${{ secrets.STAGING_SSH_KEY }}
-          envs: GHCR_TOKEN,GHCR_USER,SENDGRID_API_KEY
+          envs: GHCR_TOKEN,GHCR_USER,SENDGRID_API_KEY,PAPERCLIP_CRASHLOOP_SECRET,PAPERCLIP_API_URL
           command_timeout: 15m
           script: |
             set -e
@@ -176,13 +178,29 @@ jobs:
             kubectl rollout restart deployment/aivio-api -n aivio-staging
             kubectl rollout restart deployment/aivio-web -n aivio-staging
 
-            # Wait for rollout — 8m; dump diagnostics on failure
+            # Wait for rollout — 8m; dump diagnostics and alert Paperclip on failure
             kubectl rollout status deployment/aivio-api -n aivio-staging --timeout=8m || {
               echo "=== aivio-api rollout failed — pod describe ==="
               kubectl describe pods -n aivio-staging -l app=aivio-api | tail -50
               echo "=== aivio-api pod logs ==="
-              kubectl logs -n aivio-staging -l app=aivio-api --tail=80 2>&1 || \
-                kubectl logs -n aivio-staging -l app=aivio-api --previous --tail=80 2>&1 || true
+              POD_LOGS=$(kubectl logs -n aivio-staging -l app=aivio-api --tail=50 2>&1 || \
+                kubectl logs -n aivio-staging -l app=aivio-api --previous --tail=50 2>&1 || \
+                echo "No logs available")
+              echo "$POD_LOGS"
+              RESTART_COUNT=$(kubectl get pods -n aivio-staging -l app=aivio-api \
+                -o jsonpath='{.items[0].status.containerStatuses[0].restartCount}' 2>/dev/null || echo "unknown")
+              POD_NAME=$(kubectl get pods -n aivio-staging -l app=aivio-api \
+                -o jsonpath='{.items[0].metadata.name}' 2>/dev/null || echo "unknown")
+              if [ -n "${PAPERCLIP_CRASHLOOP_SECRET}" ] && [ -n "${PAPERCLIP_API_URL}" ]; then
+                ALERT_PAYLOAD=$(printf '{"event":"crashloop_detected","pod_name":"%s","restart_count":"%s","sha":"%s","branch":"%s","logs":"%s"}' \
+                  "$POD_NAME" "$RESTART_COUNT" "${{ github.sha }}" "${{ github.ref_name }}" \
+                  "$(echo "$POD_LOGS" | tail -20 | sed 's/"/\\"/g; s/$/\\n/g' | tr -d '\n')")
+                curl -sf -X POST "${PAPERCLIP_API_URL}/api/routine-triggers/public/00a1fb6577265e594a64956f/fire" \
+                  -H "Authorization: Bearer ${PAPERCLIP_CRASHLOOP_SECRET}" \
+                  -H "Content-Type: application/json" \
+                  -d "$ALERT_PAYLOAD" && echo "CrashLoop alert sent to Paperclip" \
+                  || echo "CrashLoop Paperclip alert failed (non-blocking)"
+              fi
               exit 1
             }
             kubectl rollout status deployment/aivio-web -n aivio-staging --timeout=8m
