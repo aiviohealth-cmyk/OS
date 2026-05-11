@@ -1,11 +1,15 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTenant } from "@/contexts/TenantContext";
+import { useAuth } from "@/hooks/useAuth";
+import { ROLES } from "@/lib/auth";
 
 export function TenantSwitcher() {
   const { tenants, activeTenant, loading, switchTo } = useTenant();
+  const { user } = useAuth();
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [switching, setSwitching] = useState(false);
@@ -118,6 +122,28 @@ export function TenantSwitcher() {
             })
           )}
 
+          {user && (user.role === ROLES.GF || user.role === ROLES.PDL) && (
+            <>
+              <hr className="my-1 border-slate-100 dark:border-slate-800" />
+              <Link
+                href="/mandanten"
+                className="flex items-center gap-3 px-4 py-2.5 text-sm text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-950 transition-colors"
+                onClick={() => setOpen(false)}
+              >
+                <svg
+                  className="w-4 h-4 shrink-0"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth={2}
+                  aria-hidden="true"
+                >
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+                </svg>
+                <span>Alle Mandanten</span>
+              </Link>
+            </>
+          )}
           <hr className="my-1 border-slate-100 dark:border-slate-800" />
           <button
             type="button"

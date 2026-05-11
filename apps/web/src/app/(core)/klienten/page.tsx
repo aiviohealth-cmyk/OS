@@ -121,10 +121,10 @@ function KlientenContent() {
 
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [search, setSearch] = useState("");
-  const [showDrawer, setShowDrawer] = useState(false);
   const [activeTab, setActiveTab] = useState<Tab>("stammdaten");
   const [isEditing, setIsEditing] = useState(false);
   const [showFilterDropdown, setShowFilterDropdown] = useState(false);
+  const [showFilterPanel, setShowFilterPanel] = useState(false);
 
   function setFilter(f: StatusFilter) {
     const p = new URLSearchParams(searchParams.toString());
@@ -138,8 +138,10 @@ function KlientenContent() {
     if (pg) p.set("pg", pg);
     else p.delete("pg");
     router.replace(`/klienten?${p.toString()}`);
-    setShowDrawer(false);
+    setShowFilterPanel(false);
   }
+
+  const hasActiveFilters = activeFilter !== "all" || pgFilter !== "";
 
   const filtered = DEMO_KLIENTEN.filter((k) => {
     const q = search.toLowerCase();
@@ -191,67 +193,105 @@ function KlientenContent() {
           </div>
         </div>
 
-        {/* Filter button with dropdown */}
+        {/* Filter button - single button for all filters */}
         <div className="px-3 pb-2 shrink-0 relative">
           <div className="flex items-center gap-2">
             <button
               type="button"
-              onClick={() => setShowFilterDropdown(!showFilterDropdown)}
+              onClick={() => setShowFilterPanel(!showFilterPanel)}
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
-                activeFilter !== "all"
+                hasActiveFilters
                   ? "bg-blue-600 text-white"
                   : "bg-gray-100 text-gray-700 hover:bg-gray-200"
               }`}
               aria-label="Filter öffnen"
-              aria-expanded={showFilterDropdown}
+              aria-expanded={showFilterPanel}
             >
               <FilterIcon className="w-3.5 h-3.5" />
               Filter
-              {activeFilter !== "all" && (
+              {hasActiveFilters && (
                 <span className="ml-1 w-4 h-4 flex items-center justify-center bg-white/20 rounded-full text-xs">
-                  {FILTER_CHIPS.find((c) => c.id === activeFilter)?.label?.[0]}
+                  {hasActiveFilters ? "✓" : ""}
                 </span>
               )}
-            </button>
-            <button
-              type="button"
-              onClick={() => setShowDrawer(true)}
-              className={`flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
-                pgFilter
-                  ? "bg-blue-100 text-blue-700"
-                  : "bg-gray-100 text-gray-700 hover:bg-gray-200"
-              }`}
-              aria-label="Pflegegrad filtern"
-            >
-              <FilterIcon className="w-3.5 h-3.5" />
-              PG {pgFilter || ""}
             </button>
             <span className="text-xs text-gray-500">
               {filtered.length} {filtered.length === 1 ? "Klient" : "Klienten"}
             </span>
           </div>
 
-          {/* Filter dropdown */}
-          {showFilterDropdown && (
-            <div className="absolute top-full left-3 mt-1 bg-white border border-gray-200 rounded-lg shadow-lg py-1 z-10 min-w-[160px]">
-              {FILTER_CHIPS.map((chip) => (
-                <button
-                  key={chip.id}
-                  type="button"
-                  onClick={() => {
-                    setFilter(chip.id);
-                    setShowFilterDropdown(false);
-                  }}
-                  className={`w-full text-left px-3 py-2 text-xs font-medium transition-colors ${
-                    activeFilter === chip.id
-                      ? "bg-blue-600 text-white"
-                      : "text-gray-700 hover:bg-gray-100"
-                  }`}
-                  aria-pressed={activeFilter === chip.id}
-                >
-                  {chip.label}
-                </button>
-              ))}
+          {/* Combined filter panel */}
+          {showFilterPanel && (
+            <div className="absolute top-full left-0 mt-1 bg-white border border-gray-200 rounded-lg shadow-lg p-3 z-10 w-56">
+              <div className="space-y-3">
+                {/* Status filter */}
+                <div>
+                  <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">
+                    Status
+                  </p>
+                  <div className="space-y-1">
+                    {FILTER_CHIPS.map((chip) => (
+                      <button
+                        key={chip.id}
+                        type="button"
+                        onClick={() => {
+                          setFilter(chip.id);
+                          setShowFilterPanel(false);
+                        }}
+                        className={`w-full text-left px-2 py-1.5 text-xs font-medium transition-colors rounded ${
+                          activeFilter === chip.id
+                            ? "bg-blue-600 text-white"
+                            : "text-gray-700 hover:bg-gray-100"
+                        }`}
+                        aria-pressed={activeFilter === chip.id}
+                      >
+                        {chip.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* PG filter */}
+                <div className="pt-2 border-t border-gray-100">
+                  <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">
+                    Pflegegrad
+                  </p>
+                  <div className="flex flex-wrap gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setPgFilter("");
+                        setShowFilterPanel(false);
+                      }}
+                      className={`px-2 py-1 rounded text-xs font-medium transition-colors ${
+                        !pgFilter
+                          ? "bg-blue-600 text-white"
+                          : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+                      }`}
+                    >
+                      Alle
+                    </button>
+                    {PFLEGEGRADE.map((pg) => (
+                      <button
+                        key={pg}
+                        type="button"
+                        onClick={() => {
+                          setPgFilter(pg);
+                          setShowFilterPanel(false);
+                        }}
+                        className={`px-2 py-1 rounded text-xs font-medium transition-colors ${
+                          pgFilter === pg
+                            ? "bg-blue-600 text-white"
+                            : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+                        }`}
+                        aria-pressed={pgFilter === pg}
+                      >
+                        {pg}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
             </div>
           )}
         </div>
@@ -298,15 +338,6 @@ function KlientenContent() {
           </div>
         )}
       </div>
-
-      {/* Pflegegrad filter drawer */}
-      {showDrawer && (
-        <PflegegradDrawer
-          value={pgFilter}
-          onSelect={setPgFilter}
-          onClose={() => setShowDrawer(false)}
-        />
-      )}
     </div>
   );
 }
@@ -455,234 +486,317 @@ function StammdatenTab({
   klient: Klient;
   onEdit?: () => void;
 }) {
+  const [openSections, setOpenSections] = useState<Record<string, boolean>>({
+    basisdaten: true,
+  } as Record<string, boolean>);
   const [isEditing, setIsEditing] = useState(false);
-  const [formData, setFormData] = useState({
-    vorname: klient.vorname,
-    nachname: klient.nachname,
-    geburtsdatum: klient.geburtsdatum || "",
-    adresse: klient.adresse || "",
-    telefon: klient.telefon || "",
-    krankenkasse: klient.krankenkasse || "",
-    versicherungsnr: klient.versicherungsnr || "",
-    pflegeGrad: klient.pflegeGrad || "",
-  });
+  const [editData, setEditData] = useState<Klient>(klient);
+  const [isSaving, setIsSaving] = useState(false);
+
+  const toggleSection = (sectionId: string) => {
+    setOpenSections((prev) => ({ ...prev, [sectionId]: !prev[sectionId] }));
+  };
 
   const handleEdit = () => {
+    setEditData(klient);
     setIsEditing(true);
   };
 
-  const handleSave = () => {
-    // TODO: Call PATCH /api/v1/patients/:id
-    setIsEditing(false);
+  const handleSave = async () => {
+    setIsSaving(true);
+    try {
+      const response = await fetch(`/api/v1/patients/${klient.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          firstName: editData.vorname,
+          lastName: editData.nachname,
+          dateOfBirth: editData.geburtsdatum,
+          address: editData.adresse,
+          phone: editData.telefon,
+        }),
+      });
+      if (response.ok) {
+        setIsEditing(false);
+        onEdit?.();
+      }
+    } catch (error) {
+      console.error("Failed to save:", error);
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   const handleCancel = () => {
+    setEditData(klient);
     setIsEditing(false);
-    setFormData({
-      vorname: klient.vorname,
-      nachname: klient.nachname,
-      geburtsdatum: klient.geburtsdatum || "",
-      adresse: klient.adresse || "",
-      telefon: klient.telefon || "",
-      krankenkasse: klient.krankenkasse || "",
-      versicherungsnr: klient.versicherungsnr || "",
-      pflegeGrad: klient.pflegeGrad || "",
-    });
   };
 
-  const handleChange = (field: string, value: string) => {
-    setFormData((prev) => ({ ...prev, [field]: value }));
+  const updateField = (field: keyof Klient, value: string) => {
+    setEditData((prev) => ({ ...prev, [field]: value }));
   };
-
-  if (isEditing) {
-    return (
-      <div className="flex flex-col gap-4 max-w-xl">
-        <section className="bg-white rounded-xl border border-gray-200 overflow-hidden">
-          <div className="px-4 py-2.5 border-b border-gray-100 flex items-center justify-between">
-            <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wide">
-              Persönliche Daten
-            </h3>
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={handleCancel}
-                className="text-xs font-medium text-gray-600 hover:text-gray-700 px-2 py-1"
-              >
-                Abbrechen
-              </button>
-              <button
-                type="button"
-                onClick={handleSave}
-                className="text-xs font-medium text-white bg-blue-600 hover:bg-blue-700 px-3 py-1 rounded-lg"
-              >
-                Speichern
-              </button>
-            </div>
-          </div>
-          <div className="p-4 space-y-4">
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <label htmlFor="vorname" className="block text-xs font-medium text-gray-500 mb-1">
-                  Vorname
-                </label>
-                <input
-                  id="vorname"
-                  type="text"
-                  value={formData.vorname}
-                  onChange={(e) => handleChange("vorname", e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-400"
-                />
-              </div>
-              <div>
-                <label htmlFor="nachname" className="block text-xs font-medium text-gray-500 mb-1">
-                  Nachname
-                </label>
-                <input
-                  id="nachname"
-                  type="text"
-                  value={formData.nachname}
-                  onChange={(e) => handleChange("nachname", e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-400"
-                />
-              </div>
-            </div>
-            <div>
-              <label
-                htmlFor="geburtsdatum"
-                className="block text-xs font-medium text-gray-500 mb-1"
-              >
-                Geburtsdatum
-              </label>
-              <input
-                id="geburtsdatum"
-                type="date"
-                value={formData.geburtsdatum}
-                onChange={(e) => handleChange("geburtsdatum", e.target.value)}
-                className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-400"
-              />
-            </div>
-            <div>
-              <label htmlFor="adresse" className="block text-xs font-medium text-gray-500 mb-1">
-                Adresse
-              </label>
-              <input
-                id="adresse"
-                type="text"
-                value={formData.adresse}
-                onChange={(e) => handleChange("adresse", e.target.value)}
-                className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-400"
-              />
-            </div>
-            <div>
-              <label htmlFor="telefon" className="block text-xs font-medium text-gray-500 mb-1">
-                Telefon
-              </label>
-              <input
-                id="telefon"
-                type="tel"
-                value={formData.telefon}
-                onChange={(e) => handleChange("telefon", e.target.value)}
-                className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-400"
-              />
-            </div>
-          </div>
-        </section>
-
-        <section className="bg-white rounded-xl border border-gray-200 overflow-hidden">
-          <div className="px-4 py-2.5 border-b border-gray-100">
-            <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wide">
-              Krankenkasse
-            </h3>
-          </div>
-          <div className="p-4 space-y-4">
-            <div>
-              <label
-                htmlFor="krankenkasse"
-                className="block text-xs font-medium text-gray-500 mb-1"
-              >
-                Kasse
-              </label>
-              <input
-                id="krankenkasse"
-                type="text"
-                value={formData.krankenkasse}
-                onChange={(e) => handleChange("krankenkasse", e.target.value)}
-                className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-400"
-              />
-            </div>
-            <div>
-              <label
-                htmlFor="versicherungsnr"
-                className="block text-xs font-medium text-gray-500 mb-1"
-              >
-                Vers.-Nr.
-              </label>
-              <input
-                id="versicherungsnr"
-                type="text"
-                value={formData.versicherungsnr}
-                onChange={(e) => handleChange("versicherungsnr", e.target.value)}
-                className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-400"
-              />
-            </div>
-          </div>
-        </section>
-      </div>
-    );
-  }
 
   return (
-    <div className="flex flex-col gap-4 max-w-xl">
-      {/* Personal data card */}
-      <section className="bg-white rounded-xl border border-gray-200 overflow-hidden">
-        <div className="px-4 py-2.5 border-b border-gray-100 flex items-center justify-between">
-          <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wide">
-            Persönliche Daten
-          </h3>
-          {onEdit && (
+    <div className="flex flex-col gap-3 max-w-2xl">
+      {/* Edit controls */}
+      <div className="flex justify-end gap-2 mb-2">
+        {!isEditing ? (
+          <button
+            type="button"
+            onClick={handleEdit}
+            className="flex items-center gap-1.5 px-3 py-1.5 bg-blue-600 text-white text-sm font-semibold rounded-lg hover:bg-blue-700 transition-colors"
+          >
+            <EditIcon className="w-4 h-4" />
+            Bearbeiten
+          </button>
+        ) : (
+          <>
             <button
               type="button"
-              onClick={onEdit}
-              className="flex items-center gap-1 text-xs font-medium text-blue-600 hover:text-blue-700 active:scale-95 transition-transform"
-              aria-label="Stammdaten bearbeiten"
+              onClick={handleCancel}
+              className="flex items-center gap-1.5 px-3 py-1.5 bg-gray-100 text-gray-700 text-sm font-semibold rounded-lg hover:bg-gray-200 transition-colors"
             >
-              <EditIcon className="w-3.5 h-3.5" />
-              Bearbeiten
+              Abbrechen
             </button>
-          )}
-        </div>
-        <dl className="divide-y divide-gray-100">
-          {klient.geburtsdatum && (
-            <Row
-              label="Geburtsdatum"
-              value={new Date(klient.geburtsdatum).toLocaleDateString("de-DE")}
-            />
-          )}
-          {klient.adresse && <Row label="Adresse" value={klient.adresse} />}
-          {klient.telefon && <Row label="Telefon" value={klient.telefon} />}
-          <Row label="Status">
-            <StatusBadge status={klient.status} />
-          </Row>
-        </dl>
-      </section>
+            <button
+              type="button"
+              onClick={handleSave}
+              disabled={isSaving}
+              className="flex items-center gap-1.5 px-3 py-1.5 bg-blue-600 text-white text-sm font-semibold rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50"
+            >
+              {isSaving ? "Speichere..." : "Speichern"}
+            </button>
+          </>
+        )}
+      </div>
 
-      {/* Krankenkassenkarte */}
-      <section className="bg-white rounded-xl border border-gray-200 overflow-hidden">
-        <div className="px-4 py-2.5 border-b border-gray-100 flex items-center justify-between">
-          <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wide">
-            Krankenkasse
-          </h3>
-          {klient.pflegeGrad && (
-            <span className="text-xs font-semibold text-blue-600 bg-blue-50 px-2 py-0.5 rounded-full">
-              {klient.pflegeGrad}
-            </span>
-          )}
+      {/* Section 1: Basisdaten (always open by default) */}
+      <AccordionSection
+        id="basisdaten"
+        title="Basisdaten"
+        defaultOpen
+        status="complete"
+        isOpen={openSections.basisdaten}
+        onToggle={() => toggleSection("basisdaten")}
+      >
+        {isEditing ? (
+          <div className="divide-y divide-gray-100">
+            <EditRow
+              label="Vorname"
+              value={editData.vorname}
+              onChange={(v) => updateField("vorname", v)}
+            />
+            <EditRow
+              label="Nachname"
+              value={editData.nachname}
+              onChange={(v) => updateField("nachname", v)}
+            />
+            <EditRow
+              label="Geburtsdatum"
+              type="date"
+              value={editData.geburtsdatum}
+              onChange={(v) => updateField("geburtsdatum", v)}
+            />
+            <EditRow
+              label="Adresse"
+              value={editData.adresse}
+              onChange={(v) => updateField("adresse", v)}
+            />
+            <EditRow
+              label="Telefon"
+              value={editData.telefon}
+              onChange={(v) => updateField("telefon", v)}
+            />
+            <Row label="Status">
+              <StatusBadge status={klient.status} />
+            </Row>
+          </div>
+        ) : (
+          <dl className="divide-y divide-gray-100">
+            {klient.vorname && <Row label="Vorname" value={klient.vorname} />}
+            {klient.nachname && <Row label="Nachname" value={klient.nachname} />}
+            {klient.geburtsdatum && (
+              <Row
+                label="Geburtsdatum"
+                value={new Date(klient.geburtsdatum).toLocaleDateString("de-DE")}
+              />
+            )}
+            {klient.adresse && <Row label="Adresse" value={klient.adresse} />}
+            {klient.telefon && <Row label="Telefon" value={klient.telefon} />}
+            <Row label="Status">
+              <StatusBadge status={klient.status} />
+            </Row>
+          </dl>
+        )}
+      </AccordionSection>
+
+      {/* Section 2: Hausarzt */}
+      <AccordionSection
+        id="hausarzt"
+        title="Hausarzt"
+        status="empty"
+        isOpen={openSections.hausarzt}
+        onToggle={() => toggleSection("hausarzt")}
+      >
+        <div className="text-sm text-gray-500">
+          <p>Noch keine Daten eingetragen</p>
         </div>
+      </AccordionSection>
+
+      {/* Section 3: Rechtliche Vertretung */}
+      <AccordionSection
+        id="rechtliche-vertretung"
+        title="Rechtliche Vertretung"
+        status="empty"
+        isOpen={openSections.rechtlicheVertretung}
+        onToggle={() => toggleSection("rechtliche-vertretung")}
+      >
+        <div className="text-sm text-gray-500">
+          <p>Noch keine Daten eingetragen</p>
+        </div>
+      </AccordionSection>
+
+      {/* Section 4: Abrechnung & KV */}
+      <AccordionSection
+        id="abrechnung-kv"
+        title="Abrechnung & KV"
+        status="incomplete"
+        isOpen={openSections.abrechnungKv}
+        onToggle={() => toggleSection("abrechnung-kv")}
+      >
         <dl className="divide-y divide-gray-100">
           {klient.krankenkasse && <Row label="Kasse" value={klient.krankenkasse} />}
           {klient.versicherungsnr && <Row label="Vers.-Nr." value={klient.versicherungsnr} />}
+          {klient.pflegeGrad && (
+            <Row label="Pflegegrad">
+              <span className="text-xs font-semibold text-blue-600 bg-blue-50 px-2 py-0.5 rounded-full">
+                {klient.pflegeGrad}
+              </span>
+            </Row>
+          )}
         </dl>
-      </section>
+      </AccordionSection>
+
+      {/* Section 5: Klinische Informationen */}
+      <AccordionSection
+        id="klinische-informationen"
+        title="Klinische Informationen"
+        status="empty"
+        isOpen={openSections.klinischeInformationen}
+        onToggle={() => toggleSection("klinische-informationen")}
+      >
+        <div className="text-sm text-gray-500">
+          <p>Noch keine Daten eingetragen</p>
+        </div>
+      </AccordionSection>
+
+      {/* Section 6: Pflegesituation */}
+      <AccordionSection
+        id="pflegesituation"
+        title="Pflegesituation"
+        status="empty"
+        isOpen={openSections.pflegesituation}
+        onToggle={() => toggleSection("pflegesituation")}
+      >
+        <div className="text-sm text-gray-500">
+          <p>Noch keine Daten eingetragen</p>
+        </div>
+      </AccordionSection>
+
+      {/* Section 7: Vorsorge & Rechtsdokumente */}
+      <AccordionSection
+        id="vorsorge-rechtsdokumente"
+        title="Vorsorge & Rechtsdokumente"
+        status="empty"
+        isOpen={openSections.vorsorgeRechtsdokumente}
+        onToggle={() => toggleSection("vorsorge-rechtsdokumente")}
+      >
+        <div className="text-sm text-gray-500">
+          <p>Noch keine Daten eingetragen</p>
+        </div>
+      </AccordionSection>
+    </div>
+  );
+}
+
+function EditRow({
+  label,
+  value,
+  type = "text",
+  onChange,
+}: { label: string; value?: string; type?: string; onChange: (v: string) => void }) {
+  return (
+    <div className="flex items-center justify-between gap-4 px-4 py-2.5">
+      <label className="text-xs text-gray-500 shrink-0">{label}</label>
+      <input
+        type={type}
+        value={value ?? ""}
+        onChange={(e) => onChange(e.target.value)}
+        className="flex-1 max-w-xs px-3 py-1.5 bg-gray-50 border border-gray-200 rounded text-sm text-right focus:outline-none focus:ring-2 focus:ring-blue-400"
+      />
+    </div>
+  );
+}
+
+type AccordionStatus = "complete" | "incomplete" | "empty";
+
+interface AccordionSectionProps {
+  id: string;
+  title: string;
+  children: React.ReactNode;
+  defaultOpen?: boolean;
+  status?: AccordionStatus;
+  isOpen?: boolean;
+  onToggle?: () => void;
+}
+
+function AccordionSection({
+  id,
+  title,
+  children,
+  defaultOpen = false,
+  status = "empty",
+  isOpen: controlledIsOpen,
+  onToggle,
+}: AccordionSectionProps) {
+  const [internalIsOpen, setInternalIsOpen] = useState(defaultOpen);
+  const isOpen = controlledIsOpen !== undefined ? controlledIsOpen : internalIsOpen;
+  const toggle = onToggle || (() => setInternalIsOpen(!internalIsOpen));
+
+  const statusIcon = status === "complete" ? "✓" : status === "incomplete" ? "⚠" : "";
+
+  return (
+    <div className="border border-gray-200 rounded-lg overflow-hidden mb-3">
+      <button
+        type="button"
+        onClick={toggle}
+        className="w-full flex items-center justify-between px-4 py-3 bg-gray-50 hover:bg-gray-100 transition-colors"
+        aria-expanded={isOpen}
+        aria-controls={`accordion-content-${id}`}
+      >
+        <div className="flex items-center gap-2">
+          <span className="text-sm font-semibold text-gray-700">{title}</span>
+          {status && status !== "empty" && (
+            <span
+              className={`text-xs px-1.5 py-0.5 rounded ${
+                status === "complete"
+                  ? "bg-green-100 text-green-700"
+                  : "bg-yellow-100 text-yellow-700"
+              }`}
+            >
+              {statusIcon}
+            </span>
+          )}
+        </div>
+        <ChevronIcon
+          className={`w-4 h-4 text-gray-500 transition-transform ${isOpen ? "rotate-180" : ""}`}
+        />
+      </button>
+      {isOpen && (
+        <div id={`accordion-content-${id}`} className="px-4 py-3 bg-white border-t border-gray-200">
+          {children}
+        </div>
+      )}
     </div>
   );
 }
@@ -701,6 +815,23 @@ function Row({
       <dt className="text-xs text-gray-500 shrink-0">{label}</dt>
       <dd className="text-sm text-gray-900 font-medium text-right truncate">{children ?? value}</dd>
     </div>
+  );
+}
+
+function ChevronIcon({ className }: { className?: string }) {
+  return (
+    <svg
+      className={className}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <polyline points="6 9 12 15 18 9" />
+    </svg>
   );
 }
 
@@ -1250,72 +1381,6 @@ function VitalwerteTab({ patientId }: { patientId: string }) {
         <ArrowRightIcon className="w-4 h-4" />
       </Link>
     </div>
-  );
-}
-
-function PflegegradDrawer({
-  value,
-  onSelect,
-  onClose,
-}: {
-  value: string;
-  onSelect: (pg: string) => void;
-  onClose: () => void;
-}) {
-  return (
-    <>
-      {/* Backdrop */}
-      <button
-        type="button"
-        className="fixed inset-0 bg-black/30 z-40"
-        onClick={onClose}
-        aria-label="Drawer schließen"
-      />
-      {/* Drawer panel */}
-      <dialog
-        open
-        aria-label="Pflegegrad filtern"
-        className="fixed bottom-0 left-0 right-0 m-0 md:m-auto md:top-auto md:bottom-auto md:inset-0 md:w-80 bg-white rounded-t-2xl md:rounded-2xl shadow-xl z-50 p-4 border-0"
-      >
-        <div className="flex items-center justify-between mb-3">
-          <h2 className="text-sm font-bold text-gray-900">Pflegegrad filtern</h2>
-          <button
-            type="button"
-            onClick={onClose}
-            className="p-1.5 rounded-lg hover:bg-gray-100 text-gray-500"
-            aria-label="Schließen"
-          >
-            <XIcon className="w-4 h-4" />
-          </button>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <button
-            type="button"
-            onClick={() => onSelect("")}
-            className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
-              !value ? "bg-blue-600 text-white" : "bg-gray-100 text-gray-700 hover:bg-gray-200"
-            }`}
-          >
-            Alle PG
-          </button>
-          {PFLEGEGRADE.map((pg) => (
-            <button
-              key={pg}
-              type="button"
-              onClick={() => onSelect(pg)}
-              className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
-                value === pg
-                  ? "bg-blue-600 text-white"
-                  : "bg-gray-100 text-gray-700 hover:bg-gray-200"
-              }`}
-              aria-pressed={value === pg}
-            >
-              {pg}
-            </button>
-          ))}
-        </div>
-      </dialog>
-    </>
   );
 }
 

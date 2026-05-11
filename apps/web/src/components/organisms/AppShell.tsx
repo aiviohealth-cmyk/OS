@@ -22,6 +22,7 @@ const NAV_ITEMS = [
   { href: "/klienten", label: "Klienten", exact: false },
   { href: "/patients", label: "Stamm", exact: false },
   { href: "/mitarbeitende", label: "Nutzerverwaltung", exact: false },
+  { href: "/reporting", label: "Reporting", exact: false },
 ];
 
 // Extended navigation for GF/PDL roles
@@ -165,14 +166,6 @@ export function AppShell({ children }: { children: ReactNode }) {
                 className="flex items-center px-4 py-2 text-sm text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
               >
                 Mein Pflegedienst
-              </Link>
-              <Link
-                href="/settings/billing"
-                role="menuitem"
-                onClick={() => setMenuOpen(false)}
-                className="flex items-center px-4 py-2 text-sm text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
-              >
-                Abrechnung
               </Link>
               <Link
                 href="/mitarbeitende"
