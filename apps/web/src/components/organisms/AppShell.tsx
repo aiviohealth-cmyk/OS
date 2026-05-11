@@ -9,6 +9,7 @@ import { apiClient } from "@/lib/api/client";
 import { TenantSwitcher } from "@/components/molecules/TenantSwitcher";
 import StandortSelector from "@/components/organismen/StandortSelector";
 
+// HAUPTMENÜ EINGEFROREN — Board-Entscheidung 2026-05-11 (GRAAAAAA-1739). Keine weiteren Einträge ohne explizite Board-Freigabe.
 const NAV_ITEMS = [
   { href: "/dashboard", label: "Dashboard", exact: true },
   { href: "/klienten", label: "Klienten", exact: false },
@@ -17,11 +18,10 @@ const NAV_ITEMS = [
   { href: "/pdl-cockpit", label: "PDL Cockpit", exact: false },
   { href: "/abrechnung", label: "Abrechnung", exact: false },
   { href: "/reporting", label: "Auswertungen", exact: false },
-  { href: "/settings/mein-pflegedienst", label: "Mein Pflegedienst", exact: false },
 ];
 
-// Extended navigation for GF/PDL roles
-const EXTENDED_NAV_ITEMS = [...NAV_ITEMS, { href: "/standorte", label: "Standorte", exact: false }];
+// Extended navigation for GF/PDL roles — intentionally same as NAV_ITEMS per Board-Entscheidung 2026-05-11
+const EXTENDED_NAV_ITEMS = NAV_ITEMS;
 
 const MOBILE_NAV_ITEMS = [
   { href: "/dashboard", label: "Dashboard", exact: true },
@@ -31,11 +31,8 @@ const MOBILE_NAV_ITEMS = [
   { href: "/mein-tag", label: "Mein Tag", exact: false },
 ];
 
-// Extended mobile navigation for GF/PDL roles
-const EXTENDED_MOBILE_NAV_ITEMS = [
-  ...MOBILE_NAV_ITEMS,
-  { href: "/standorte", label: "Standorte", exact: false },
-];
+// Extended mobile navigation for GF/PDL roles — same as MOBILE_NAV_ITEMS per Board-Entscheidung 2026-05-11
+const EXTENDED_MOBILE_NAV_ITEMS = MOBILE_NAV_ITEMS;
 
 function isActive(pathname: string | null, href: string, exact: boolean): boolean {
   if (!pathname) return false;
