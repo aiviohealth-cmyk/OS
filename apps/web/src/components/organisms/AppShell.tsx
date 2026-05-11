@@ -19,6 +19,7 @@ const NAV_ITEMS = [
   { href: "/vertraege", label: "Verträge", exact: false },
   { href: "/leistungsnachweise", label: "LN", exact: false },
   { href: "/abrechnung", label: "Abrechnung", exact: false },
+  { href: "/klienten", label: "Klienten", exact: false },
   { href: "/patients", label: "Stamm", exact: false },
   { href: "/mitarbeitende", label: "MA", exact: false },
 ];

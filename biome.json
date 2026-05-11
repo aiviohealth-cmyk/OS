@@ -42,7 +42,8 @@
     {
       "include": [
         "**/GkvSearchCombobox.tsx",
-        "**/AddressAutocomplete.tsx"
+        "**/AddressAutocomplete.tsx",
+        "**/GooglePlacesAutocomplete.tsx"
       ],
       "linter": {
         "rules": {

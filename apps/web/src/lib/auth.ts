@@ -13,6 +13,7 @@ export interface AuthUser {
   lastName: string;
   role: string;
   tenantId: string;
+  isDemoTenant?: boolean;
 }
 
 export interface TenantData {
