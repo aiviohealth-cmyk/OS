@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import type { KlientIntakeDaten, IntakeMethod, Medikament } from "./types";
 import { GkvSearchCombobox } from "../../molecules/GkvSearchCombobox";
 import { AddressAutocomplete } from "../../molecules/AddressAutocomplete";
@@ -25,36 +25,12 @@ export function IntakeReviewForm({
   const [data, setData] = useState<KlientIntakeDaten>(initialData);
   const [submitState, setSubmitState] = useState<SubmitState>("idle");
   const [submitError, setSubmitError] = useState<string | null>(null);
-  const [kostentraeger, setKostentraeger] = useState<{ id: string; name: string }[]>([]);
-  const [loadingKostentraeger, setLoadingKostentraeger] = useState(true);
-  const [errorKostentraeger, setErrorKostentraeger] = useState<string | null>(null);
 
   const isVerordnung = method === "verordnung_qr";
   const isMedikationsplan = method === "medikationsplan_qr";
 
   const set = (key: keyof KlientIntakeDaten, value: string) =>
     setData((prev) => ({ ...prev, [key]: value }));
-
-  // Lade Kostenträger beim Mount
-  useEffect(() => {
-    const fetchKostentraeger = async () => {
-      try {
-        const res = await fetch(`${API_BASE}/api/v1/kostentraeger?limit=100`, {
-          credentials: "include",
-        });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const body = await res.json();
-        setKostentraeger(body.data || []);
-      } catch (err) {
-        setErrorKostentraeger(
-          err instanceof Error ? err.message : "Konnte Kostenträger nicht laden"
-        );
-      } finally {
-        setLoadingKostentraeger(false);
-      }
-    };
-    fetchKostentraeger();
-  }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -139,37 +115,6 @@ export function IntakeReviewForm({
           <option value="pg5">PG 5</option>
         </select>
       </FormField>
-
-      {/* Kostenträger Dropdown */}
-      <div className="flex flex-col gap-3">
-        {errorKostentraeger && (
-          <p className="text-sm text-red-600 text-center">{errorKostentraeger}</p>
-        )}
-
-        {loadingKostentraeger && <p className="text-sm text-gray-600 text-center">Laden...</p>}
-
-        {kostentraeger.length === 0 && !loadingKostentraeger && !errorKostentraeger && (
-          <p className="text-sm text-gray-600 text-center">Keine Kostenträger gefunden</p>
-        )}
-
-        {kostentraeger.length > 0 && (
-          <FormField label="Kostenträger" required>
-            <select
-              value={data.kostentraegerId ?? ""}
-              onChange={(e) => setData((prev) => ({ ...prev, kostentraegerId: e.target.value }))}
-              className={inputClass}
-              required
-            >
-              <option value="">Kostenträger auswählen</option>
-              {kostentraeger.map((kt) => (
-                <option key={kt.id} value={kt.id}>
-                  {kt.name}
-                </option>
-              ))}
-            </select>
-          </FormField>
-        )}
-      </div>
 
       <FormField label="Versicherungsnummer">
         <input

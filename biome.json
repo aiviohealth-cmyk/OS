@@ -41,15 +41,15 @@
   "overrides": [
     {
       "include": [
-        "**/GkvSearchCombobox.tsx",
-        "**/AddressAutocomplete.tsx",
-        "**/GooglePlacesAutocomplete.tsx"
+        "**/components/molecules/GkvSearchCombobox.tsx",
+        "**/components/molecules/AddressAutocomplete.tsx",
+        "**/components/molecules/GooglePlacesAutocomplete.tsx",
+        "**/onboarding/stage1/components/GooglePlacesAutocomplete.tsx"
       ],
       "linter": {
         "rules": {
           "a11y": {
             "useSemanticElements": "off",
-            "useFocusableInteractive": "off",
             "noNoninteractiveElementToInteractiveRole": "off"
           }
         }
