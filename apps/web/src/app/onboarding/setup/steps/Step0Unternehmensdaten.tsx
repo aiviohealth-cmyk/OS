@@ -2,6 +2,7 @@
 
 import { useState, useId } from "react";
 import type { SetupData } from "../SetupWizard";
+import { AddressAutocomplete } from "../../../../components/molecules/AddressAutocomplete";
 
 interface Props {
   data: SetupData;
@@ -85,18 +86,24 @@ export default function Step0Unternehmensdaten({ data, onNext }: Props) {
               *
             </span>
           </label>
-          <input
-            id={`${uid}-strasse`}
-            type="text"
-            autoComplete="street-address"
+          <AddressAutocomplete
             value={strasse}
-            onChange={(e) => {
-              setStrasse(e.target.value);
+            inputClass={fieldClass(errors.strasse)}
+            placeholder="Musterstraße"
+            onChange={(val) => {
+              setStrasse(val);
               clearError("strasse");
             }}
-            placeholder="Musterstraße"
-            className={fieldClass(errors.strasse)}
-            aria-describedby={errors.strasse ? `${uid}-strasse-err` : undefined}
+            onSelect={(addr) => {
+              setStrasse(addr.street);
+              if (addr.houseNumber) setHausNr(addr.houseNumber);
+              setPlz(addr.postalCode);
+              setOrt(addr.city);
+              clearError("strasse");
+              clearError("hausNr");
+              clearError("plz");
+              clearError("ort");
+            }}
           />
           {errors.strasse && (
             <p id={`${uid}-strasse-err`} role="alert" className="mt-1 text-xs text-red-600">

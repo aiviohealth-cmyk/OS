@@ -772,9 +772,6 @@ export class RuleEngine {
 
     // Persist results
     for (const error of allErrors) {
-      // drizzle-orm's $inferInsert omits nullable jsonb columns from its type; the column exists at runtime
-      // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-      // @ts-expect-error — drizzle TS2353: affectedPositions is a nullable jsonb column missing from $inferInsert
       await db.insert(plausibilityResults).values({
         claimId,
         ruleId: error.ruleId,

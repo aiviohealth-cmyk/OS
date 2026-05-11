@@ -67,6 +67,9 @@ export const patients = pgTable("patients", {
   lng: integer("lng_microdeg"), // Länge * 1e6
   // Behandlungspflege-Budget (SGB V, manuell eingebbar)
   behandlungspflegeBudgetCents: integer("behandlungspflege_budget_cents"),
+  // Versorgungszeitraum
+  versorgungsbeginn: date("versorgungsbeginn"),
+  versorgungsende: date("versorgungsende"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });

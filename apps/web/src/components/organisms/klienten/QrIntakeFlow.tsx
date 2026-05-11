@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useRef, useEffect, useCallback } from "react";
+import jsQR from "jsqr";
 import type { KlientIntakeDaten, IntakeMethod, Medikament } from "./types";
 
 type QrState = "idle" | "scanning" | "success" | "error";
@@ -132,6 +133,7 @@ export function QrIntakeFlow({ mode, onData, onCancel }: QrIntakeFlowProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const rafRef = useRef<number>(0);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
 
   const label = LABELS[mode];
 
@@ -183,9 +185,32 @@ export function QrIntakeFlow({ mode, onData, onCancel }: QrIntakeFlowProps) {
               onData(parsed);
               return;
             }
+          } else {
+            // Fallback to jsQR
+            if (!canvasRef.current) return;
+            const canvas = canvasRef.current;
+            const context = canvas.getContext("2d");
+            if (!context) return;
+            canvas.width = videoRef.current.videoWidth;
+            canvas.height = videoRef.current.videoHeight;
+            context.drawImage(videoRef.current, 0, 0, canvas.width, canvas.height);
+            const imageData = context.getImageData(0, 0, canvas.width, canvas.height);
+            const code = jsQR(imageData.data, imageData.width, imageData.height, {
+              inversionAttempts: "dontInvert",
+            });
+            if (code) {
+              stopCamera();
+              const parsed =
+                mode === "verordnung_qr"
+                  ? parseVerordnungQr(code.data)
+                  : parseMedikationsplanQr(code.data);
+              setState("success");
+              onData(parsed);
+              return;
+            }
           }
-        } catch {
-          // frame decode error — continue scanning
+        } catch (err) {
+          console.error("Scan frame error:", err);
         }
         rafRef.current = requestAnimationFrame(scanFrame);
       };
@@ -202,6 +227,10 @@ export function QrIntakeFlow({ mode, onData, onCancel }: QrIntakeFlowProps) {
       setState("error");
     }
   }, [isBarcodeDetectorSupported, mode, onData, stopCamera]);
+
+  useEffect(() => {
+    setState("idle");
+  }, []);
 
   useEffect(() => () => stopCamera(), [stopCamera]);
 

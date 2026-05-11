@@ -37,5 +37,23 @@
         "noLabelWithoutControl": "warn"
       }
     }
-  }
+  },
+  "overrides": [
+    {
+      "include": [
+        "**/components/molecules/GkvSearchCombobox.tsx",
+        "**/components/molecules/AddressAutocomplete.tsx",
+        "**/components/molecules/GooglePlacesAutocomplete.tsx",
+        "**/onboarding/stage1/components/GooglePlacesAutocomplete.tsx"
+      ],
+      "linter": {
+        "rules": {
+          "a11y": {
+            "useSemanticElements": "off",
+            "noNoninteractiveElementToInteractiveRole": "off"
+          }
+        }
+      }
+    }
+  ]
 }

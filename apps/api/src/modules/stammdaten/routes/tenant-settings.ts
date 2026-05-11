@@ -1,6 +1,7 @@
 // @ts-nocheck
 import type { FastifyRequest, FastifyReply } from "fastify";
 import { db, tenants, tenantConfig, leistungskomplexe, eq } from "@aivio/db";
+import { uploadFile, getPresignedUrl } from "../../../documentation/services/storage";
 
 export async function registerTenantSettingsRoutes(fastify: any) {
   // GET /api/v1/settings/tenant — tenant info + config merged
@@ -182,6 +183,76 @@ export async function registerTenantSettingsRoutes(fastify: any) {
         return reply
           .code(500)
           .send({ error: { code: "SERVER_ERROR", message: "Fehler beim Speichern" } });
+      }
+    }
+  );
+
+  // POST /api/v1/settings/tenant/logo — upload tenant logo (multipart/form-data)
+  fastify.post(
+    "/api/v1/settings/tenant/logo",
+    { onRequest: [fastify.authenticate] },
+    async (request: FastifyRequest, reply: FastifyReply) => {
+      try {
+        const tenantId = (request.user as any).tenantId;
+
+        const data = await request.file();
+        if (!data) {
+          return reply
+            .code(400)
+            .send({ error: { code: "BAD_REQUEST", message: "No file uploaded" } });
+        }
+
+        const allowedTypes = ["image/png", "image/jpeg", "image/svg+xml", "image/webp"];
+        if (!allowedTypes.includes(data.mimetype)) {
+          return reply.code(400).send({
+            error: {
+              code: "BAD_REQUEST",
+              message: "Only PNG, JPEG, SVG, or WebP images are allowed",
+            },
+          });
+        }
+
+        const chunks: Buffer[] = [];
+        for await (const chunk of data.file) {
+          chunks.push(chunk as Buffer);
+        }
+        const buffer = Buffer.concat(chunks);
+
+        if (buffer.length > 2 * 1024 * 1024) {
+          return reply.code(413).send({
+            error: {
+              code: "PAYLOAD_TOO_LARGE",
+              message: "File size exceeds maximum 2MB limit",
+            },
+          });
+        }
+
+        const fileExtension = data.filename.split(".").pop()?.toLowerCase() ?? "jpg";
+        const key = `tenant-logos/${tenantId}/logo.${Date.now()}.${fileExtension}`;
+
+        await uploadFile(key, buffer, data.mimetype);
+        const logoUrl = await getPresignedUrl(key, 31536000);
+
+        const [existing] = await db
+          .select({ tenantId: tenantConfig.tenantId })
+          .from(tenantConfig)
+          .where(eq(tenantConfig.tenantId, tenantId));
+
+        if (existing) {
+          await db
+            .update(tenantConfig)
+            .set({ logoUrl, updatedAt: new Date() })
+            .where(eq(tenantConfig.tenantId, tenantId));
+        } else {
+          await db.insert(tenantConfig).values({ tenantId, logoUrl });
+        }
+
+        return reply.send({ logoUrl });
+      } catch (err) {
+        console.error("Error uploading logo:", err);
+        return reply
+          .code(500)
+          .send({ error: { code: "SERVER_ERROR", message: "Fehler beim Hochladen des Logos" } });
       }
     }
   );

@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import type { KlientIntakeDaten, IntakeMethod, Medikament } from "./types";
+import { GkvSearchCombobox } from "../../molecules/GkvSearchCombobox";
+import { AddressAutocomplete } from "../../molecules/AddressAutocomplete";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001";
 
@@ -44,7 +46,7 @@ export function IntakeReviewForm({
       });
       if (!res.ok) {
         const body = await res.json().catch(() => ({}));
-        throw new Error(body?.message ?? `Fehler (${res.status})`);
+        throw new Error(body?.error?.message ?? body?.message ?? `Fehler (${res.status})`);
       }
       setSubmitState("done");
       onSuccess();
@@ -55,7 +57,7 @@ export function IntakeReviewForm({
   };
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-5 pb-8">
+    <form onSubmit={handleSubmit} className="flex flex-col gap-5 pb-8" noValidate>
       <SectionHeader
         icon={<PersonIcon className="w-5 h-5" />}
         title="Stammdaten"
@@ -96,6 +98,24 @@ export function IntakeReviewForm({
         />
       </FormField>
 
+      {/* Pflegegrad Dropdown */}
+      <FormField label="Pflegegrad" required>
+        <select
+          value={data.pflegeGrad ?? ""}
+          onChange={(e) => set("pflegeGrad", e.target.value)}
+          className={inputClass}
+          required
+        >
+          <option value="">Pflegegrad auswählen</option>
+          <option value="pg0">Beantragt (pg0)</option>
+          <option value="pg1">PG 1</option>
+          <option value="pg2">PG 2</option>
+          <option value="pg3">PG 3</option>
+          <option value="pg4">PG 4</option>
+          <option value="pg5">PG 5</option>
+        </select>
+      </FormField>
+
       <FormField label="Versicherungsnummer">
         <input
           type="text"
@@ -109,24 +129,31 @@ export function IntakeReviewForm({
       </FormField>
 
       <FormField label="Krankenkasse">
-        <input
-          type="text"
+        <GkvSearchCombobox
           value={data.krankenkasse ?? ""}
-          onChange={(e) => set("krankenkasse", e.target.value)}
-          placeholder="AOK Bayern"
-          className={inputClass}
+          inputClass={inputClass}
+          onChange={(val) => set("krankenkasse", val)}
+          onSelect={(name, id) =>
+            setData((prev) => ({ ...prev, krankenkasse: name, kostentraegerId: id }))
+          }
         />
       </FormField>
 
       <div className="grid grid-cols-3 gap-3">
         <FormField label="Straße" className="col-span-2">
-          <input
-            type="text"
+          <AddressAutocomplete
             value={data.strasse ?? ""}
-            onChange={(e) => set("strasse", e.target.value)}
-            placeholder="Musterstraße"
-            autoComplete="address-line1"
-            className={inputClass}
+            inputClass={inputClass}
+            onChange={(val) => set("strasse", val)}
+            onSelect={(addr) =>
+              setData((prev) => ({
+                ...prev,
+                strasse: addr.street,
+                hausnummer: addr.houseNumber,
+                plz: addr.postalCode,
+                ort: addr.city,
+              }))
+            }
           />
         </FormField>
         <FormField label="Nr.">
@@ -380,6 +407,8 @@ function dataToApiPayload(d: KlientIntakeDaten) {
     firstName: d.vorname,
     lastName: d.nachname,
     dateOfBirth: d.geburtsdatum,
+    pflegeGrad: d.pflegeGrad,
+    kostentraegerId: d.kostentraegerId,
     versichertenNummer: d.versichertenNummer,
     krankenkasse: d.krankenkasse,
     address: {

@@ -7,9 +7,9 @@ import { registerLeistungskomplexeRoutes } from "./routes/leistungskomplexe.js";
 import { registerConsentGateRoutes } from "./routes/consent-gates.js";
 import { registerGkvDirectoryRoutes } from "./routes/gkvDirectory.js";
 import { registerAddressRoutes } from "./routes/address.js";
+import { registerPatientDocumentsRoutes } from "./routes/patient-documents.js";
 
 export async function registerStammdatenModule(fastify: any) {
-  // Register all stammdaten routes
   await registerTenantSettingsRoutes(fastify);
   await registerPatientRoutes(fastify);
   await registerStaffRoutes(fastify);
@@ -19,6 +19,7 @@ export async function registerStammdatenModule(fastify: any) {
   await registerConsentGateRoutes(fastify);
   await registerGkvDirectoryRoutes(fastify);
   await registerAddressRoutes(fastify);
+  await registerPatientDocumentsRoutes(fastify);
 }
 
 export {
