@@ -1,6 +1,17 @@
 import type { FastifyInstance } from "fastify";
-import { AnnualTargetSchema, AnnualTargetUpdateSchema } from "../schemas/annual-target.schema.js";
 import { KpiService } from "../services/kpi.service.js";
+
+const annualTargetJsonSchema = {
+  type: "object",
+  properties: {
+    year: { type: "number" },
+    targetKpi: { type: "string" },
+    targetValue: { type: "number" },
+    currentValue: { type: "number" },
+    progress: { type: "number" },
+  },
+  required: ["year", "targetKpi", "targetValue"],
+} as const;
 
 const kpiService = new KpiService();
 
@@ -20,7 +31,7 @@ async function annualTargetRoutes(fastify: FastifyInstance) {
           required: ["year", "kpi"],
         },
         response: {
-          200: AnnualTargetSchema,
+          200: annualTargetJsonSchema,
           404: {
             type: "object",
             properties: {
@@ -56,9 +67,15 @@ async function annualTargetRoutes(fastify: FastifyInstance) {
           },
           required: ["year", "kpi"],
         },
-        body: AnnualTargetUpdateSchema,
+        body: {
+          type: "object",
+          properties: {
+            currentValue: { type: "number" },
+          },
+          required: ["currentValue"],
+        },
         response: {
-          200: AnnualTargetSchema,
+          200: annualTargetJsonSchema,
           404: {
             type: "object",
             properties: {
