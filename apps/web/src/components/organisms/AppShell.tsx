@@ -11,35 +11,30 @@ import StandortSelector from "@/components/organismen/StandortSelector";
 
 const NAV_ITEMS = [
   { href: "/dashboard", label: "Dashboard", exact: true },
-  { href: "/tours", label: "Touren", exact: false },
-  { href: "/planning", label: "Planung", exact: false },
-  { href: "/dienstplanung", label: "Dienstplan", exact: false },
-  { href: "/docs", label: "Doku", exact: false },
-  { href: "/kv", label: "KV", exact: false },
-  { href: "/vertraege", label: "Verträge", exact: false },
-  { href: "/leistungsnachweise", label: "LN", exact: false },
-  { href: "/abrechnung", label: "Abrechnung", exact: false },
   { href: "/klienten", label: "Klienten", exact: false },
-  { href: "/patients", label: "Stamm", exact: false },
-  { href: "/mitarbeitende", label: "Nutzerverwaltung", exact: false },
-  { href: "/reporting", label: "Reporting", exact: false },
+  { href: "/planning", label: "Tourenplanung", exact: false },
+  { href: "/dienstplanung", label: "Dienstplanung", exact: false },
+  { href: "/pdl-cockpit", label: "PDL Cockpit", exact: false },
+  { href: "/abrechnung", label: "Abrechnung", exact: false },
+  { href: "/reporting", label: "Auswertungen", exact: false },
+  { href: "/settings/mein-pflegedienst", label: "Mein Pflegedienst", exact: false },
 ];
 
 // Extended navigation for GF/PDL roles
 const EXTENDED_NAV_ITEMS = [...NAV_ITEMS, { href: "/standorte", label: "Standorte", exact: false }];
 
 const MOBILE_NAV_ITEMS = [
-  { href: "/dashboard", label: "Start", exact: true },
-  { href: "/tours", label: "Touren", exact: false },
-  { href: "/planning", label: "Planung", exact: false },
-  { href: "/docs", label: "Doku", exact: false },
-  { href: "/patients", label: "Stamm", exact: false },
+  { href: "/dashboard", label: "Dashboard", exact: true },
+  { href: "/klienten", label: "Klienten", exact: false },
+  { href: "/planning", label: "Tourenplanung", exact: false },
+  { href: "/dienstplanung", label: "Dienstplanung", exact: false },
+  { href: "/mein-tag", label: "Mein Tag", exact: false },
 ];
 
 // Extended mobile navigation for GF/PDL roles
 const EXTENDED_MOBILE_NAV_ITEMS = [
   ...MOBILE_NAV_ITEMS,
-  { href: "/standorte", label: "Stand", exact: false },
+  { href: "/standorte", label: "Standorte", exact: false },
 ];
 
 function isActive(pathname: string | null, href: string, exact: boolean): boolean {
@@ -168,7 +163,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 Mein Pflegedienst
               </Link>
               <Link
-                href="/mitarbeitende"
+                href="/nutzerverwaltung"
                 role="menuitem"
                 onClick={() => setMenuOpen(false)}
                 className="flex items-center px-4 py-2 text-sm text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
