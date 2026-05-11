@@ -3,11 +3,8 @@
 import { Suspense, useState, useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
-import {
-  usePflegebudgetSummary,
-  useLeistungsplanungen,
-  useLnwStatus,
-} from "@/hooks/useLeistungsplanung";
+import { usePflegebudgetSummary, useLeistungsplanungen } from "@/hooks/useLeistungsplanung";
+import { AddressAutocomplete } from "@/components/molecules/AddressAutocomplete";
 
 type StatusFilter = "active" | "interessent" | "archiv";
 type KlientStatus = "active" | "interessent" | "archiv";
@@ -207,7 +204,7 @@ function KlientenContent() {
   const selected = DEMO_KLIENTEN.find((k) => k.id === selectedId) ?? null;
 
   return (
-    <div className="flex h-full">
+    <div className="flex h-full relative">
       {/* Left panel — hidden on mobile when detail is open */}
       <aside
         className={`${
@@ -395,19 +392,19 @@ function KlientenContent() {
             )}
           </ul>
         </div>
-
-        {/* Expand button - visible when collapsed */}
-        {panelCollapsed && (
-          <button
-            type="button"
-            onClick={() => setPanelCollapsed(false)}
-            className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-1/2 md:-translate-x-1/2 p-1.5 rounded-full bg-white border border-gray-200 hover:bg-gray-50 transition-transform hover:scale-110 shadow-md z-20"
-            aria-label="Panel ausklappen"
-          >
-            <ChevronRightIcon className="w-4 h-4 text-gray-600" />
-          </button>
-        )}
       </aside>
+
+      {/* Expand button — outside aside so overflow-hidden does not clip it */}
+      {panelCollapsed && (
+        <button
+          type="button"
+          onClick={() => setPanelCollapsed(false)}
+          className="hidden md:flex absolute left-0 top-1/2 -translate-y-1/2 z-30 p-1.5 rounded-r-full bg-white border border-l-0 border-gray-200 hover:bg-gray-50 transition-transform hover:scale-110 shadow-md items-center justify-center"
+          aria-label="Panel ausklappen"
+        >
+          <ChevronRightIcon className="w-4 h-4 text-gray-600" />
+        </button>
+      )}
 
       {/* Right panel — detail view */}
       <div className={`${selected ? "flex" : "hidden md:flex"} flex-1 flex-col bg-gray-50 min-h-0`}>
@@ -572,7 +569,9 @@ function KlientDetail({
 
       {/* Tab content */}
       <div className="flex-1 overflow-y-auto p-4">
-        {activeTab === "stammdaten" && <StammdatenTab klient={klient} onEdit={onEdit} />}
+        {activeTab === "stammdaten" && (
+          <StammdatenTab klient={klient} onEdit={onEdit} onTabChange={onTabChange} />
+        )}
         {activeTab === "leistungsplanung" && <LeistungsplanungTab patientId={klient.id} />}
         {activeTab === "dokumente" && <DokumenteTab patientId={klient.id} />}
         {activeTab === "pflegedoku" && <PflegedokuTab patientId={klient.id} />}
@@ -584,16 +583,71 @@ function KlientDetail({
 function StammdatenTab({
   klient,
   onEdit,
+  onTabChange,
 }: {
   klient: Klient;
   onEdit?: () => void;
+  onTabChange?: (tab: Tab) => void;
 }) {
-  const [openSections, setOpenSections] = useState<Record<string, boolean>>({
-    basisdaten: true,
-  } as Record<string, boolean>);
+  const [openSections, setOpenSections] = useState<Record<string, boolean>>(() => {
+    if (typeof window !== "undefined") {
+      try {
+        const saved = localStorage.getItem("stammdaten-sections-open");
+        if (saved) return JSON.parse(saved) as Record<string, boolean>;
+      } catch {}
+    }
+    return {
+      basisdaten: true,
+      hausarzt: true,
+      kontakte: true,
+      "abrechnung-kv": true,
+      "klinische-informationen": true,
+      versorgung: true,
+    };
+  });
   const [isEditing, setIsEditing] = useState(false);
   const [editData, setEditData] = useState<Klient>(klient);
   const [isSaving, setIsSaving] = useState(false);
+  const [legalDocs, setLegalDocs] = useState<{
+    patientenverfuegung: boolean;
+    vorsorgevollmacht: boolean;
+    betreuungsverfuegung: boolean;
+  } | null>(null);
+
+  useEffect(() => {
+    localStorage.setItem("stammdaten-sections-open", JSON.stringify(openSections));
+  }, [openSections]);
+
+  useEffect(() => {
+    async function fetchDocs() {
+      try {
+        const res = await fetch(`/api/v1/patients/${klient.id}/documents`);
+        if (!res.ok) return;
+        const data = await res.json();
+        const docs: Array<{ name: string; category: string }> = data.documents ?? data ?? [];
+        setLegalDocs({
+          patientenverfuegung: docs.some(
+            (d) =>
+              d.category?.toLowerCase().includes("patientenverfügung") ||
+              d.name?.toLowerCase().includes("patientenverfügung")
+          ),
+          vorsorgevollmacht: docs.some(
+            (d) =>
+              d.category?.toLowerCase().includes("vorsorgevollmacht") ||
+              d.name?.toLowerCase().includes("vorsorgevollmacht")
+          ),
+          betreuungsverfuegung: docs.some(
+            (d) =>
+              d.category?.toLowerCase().includes("betreuungsverfügung") ||
+              d.name?.toLowerCase().includes("betreuungsverfügung")
+          ),
+        });
+      } catch {
+        // silent: badges stay as "Fehlt" if fetch fails
+      }
+    }
+    fetchDocs();
+  }, [klient.id]);
 
   const toggleSection = (sectionId: string) => {
     setOpenSections((prev) => ({ ...prev, [sectionId]: !prev[sectionId] }));
@@ -682,7 +736,7 @@ function StammdatenTab({
         onToggle={() => toggleSection("basisdaten")}
       >
         {isEditing ? (
-          <div className="divide-y divide-gray-100">
+          <div className="divide-y divide-gray-100 md:grid md:grid-cols-2 md:gap-x-6 md:divide-y-0">
             <EditRow
               label="Vorname"
               value={editData.vorname}
@@ -699,11 +753,22 @@ function StammdatenTab({
               value={editData.geburtsdatum}
               onChange={(v) => updateField("geburtsdatum", v)}
             />
-            <EditRow
-              label="Adresse"
-              value={editData.adresse}
-              onChange={(v) => updateField("adresse", v)}
-            />
+            <div className="flex items-center justify-between gap-4 px-4 py-2.5">
+              <span className="text-xs text-gray-500 shrink-0">Adresse</span>
+              <div className="flex-1 max-w-xs">
+                <AddressAutocomplete
+                  value={editData.adresse ?? ""}
+                  inputClass="w-full px-3 py-1.5 bg-gray-50 border border-gray-200 rounded text-sm text-right focus:outline-none focus:ring-2 focus:ring-blue-400"
+                  onChange={(v) => updateField("adresse", v)}
+                  onSelect={(addr) =>
+                    updateField(
+                      "adresse",
+                      `${addr.street} ${addr.houseNumber}, ${addr.postalCode} ${addr.city}`
+                    )
+                  }
+                />
+              </div>
+            </div>
             <EditRow
               label="Telefon"
               value={editData.telefon}
@@ -714,7 +779,7 @@ function StammdatenTab({
             </Row>
           </div>
         ) : (
-          <dl className="divide-y divide-gray-100">
+          <dl className="divide-y divide-gray-100 md:grid md:grid-cols-2 md:gap-x-6 md:divide-y-0">
             {klient.vorname && <Row label="Vorname" value={klient.vorname} />}
             {klient.nachname && <Row label="Nachname" value={klient.nachname} />}
             {klient.geburtsdatum && (
@@ -728,6 +793,40 @@ function StammdatenTab({
             <Row label="Status">
               <StatusBadge status={klient.status} />
             </Row>
+            <div className="px-4 py-3 md:col-span-2 border-t border-gray-100">
+              <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">
+                Rechtsdokumente
+              </p>
+              <div className="flex flex-col gap-1.5">
+                {(
+                  [
+                    { label: "Patientenverfügung", key: "patientenverfuegung" as const },
+                    { label: "Vorsorgevollmacht", key: "vorsorgevollmacht" as const },
+                    { label: "Betreuungsverfügung", key: "betreuungsverfuegung" as const },
+                  ] as const
+                ).map(({ label, key }) => {
+                  const vorhanden = legalDocs?.[key];
+                  return (
+                    <div key={key} className="flex items-center justify-between gap-3">
+                      <span className="text-xs text-gray-500">{label}</span>
+                      {vorhanden ? (
+                        <button
+                          type="button"
+                          onClick={() => onTabChange?.("dokumente")}
+                          className="flex items-center gap-1 text-xs font-medium text-green-700 bg-green-100 px-2 py-0.5 rounded-full hover:bg-green-200 transition-colors"
+                        >
+                          ✓ Vorhanden
+                        </button>
+                      ) : (
+                        <span className="text-xs font-medium text-orange-700 bg-orange-100 px-2 py-0.5 rounded-full">
+                          Fehlt
+                        </span>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
           </dl>
         )}
       </AccordionSection>
@@ -745,28 +844,28 @@ function StammdatenTab({
         </div>
       </AccordionSection>
 
-      {/* Section 3: Rechtliche Vertretung */}
+      {/* Section 3: Kontakte */}
       <AccordionSection
-        id="rechtliche-vertretung"
-        title="Rechtliche Vertretung"
+        id="kontakte"
+        title="Kontakte"
         status="empty"
-        isOpen={openSections.rechtlicheVertretung}
-        onToggle={() => toggleSection("rechtliche-vertretung")}
+        isOpen={openSections.kontakte}
+        onToggle={() => toggleSection("kontakte")}
       >
         <div className="text-sm text-gray-500">
           <p>Noch keine Daten eingetragen</p>
         </div>
       </AccordionSection>
 
-      {/* Section 4: Abrechnung & KV */}
+      {/* Section 4: Abrechnung und Kostenträger */}
       <AccordionSection
         id="abrechnung-kv"
-        title="Abrechnung & KV"
+        title="Abrechnung und Kostenträger"
         status="incomplete"
-        isOpen={openSections.abrechnungKv}
+        isOpen={openSections["abrechnung-kv"]}
         onToggle={() => toggleSection("abrechnung-kv")}
       >
-        <dl className="divide-y divide-gray-100">
+        <dl className="divide-y divide-gray-100 md:grid md:grid-cols-2 md:gap-x-6 md:divide-y-0">
           {klient.krankenkasse && <Row label="Kasse" value={klient.krankenkasse} />}
           {klient.versicherungsnr && <Row label="Vers.-Nr." value={klient.versicherungsnr} />}
           {klient.pflegeGrad && (
@@ -779,12 +878,12 @@ function StammdatenTab({
         </dl>
       </AccordionSection>
 
-      {/* Section 5: Klinische Informationen */}
+      {/* Section 5: Pflegerische Informationen & Diagnosen */}
       <AccordionSection
         id="klinische-informationen"
-        title="Klinische Informationen"
+        title="Pflegerische Informationen & Diagnosen"
         status="empty"
-        isOpen={openSections.klinischeInformationen}
+        isOpen={openSections["klinische-informationen"]}
         onToggle={() => toggleSection("klinische-informationen")}
       >
         <div className="text-sm text-gray-500">
@@ -792,26 +891,13 @@ function StammdatenTab({
         </div>
       </AccordionSection>
 
-      {/* Section 6: Pflegesituation */}
+      {/* Section 6: Versorgung */}
       <AccordionSection
-        id="pflegesituation"
-        title="Pflegesituation"
+        id="versorgung"
+        title="Versorgung"
         status="empty"
-        isOpen={openSections.pflegesituation}
-        onToggle={() => toggleSection("pflegesituation")}
-      >
-        <div className="text-sm text-gray-500">
-          <p>Noch keine Daten eingetragen</p>
-        </div>
-      </AccordionSection>
-
-      {/* Section 7: Vorsorge & Rechtsdokumente */}
-      <AccordionSection
-        id="vorsorge-rechtsdokumente"
-        title="Vorsorge & Rechtsdokumente"
-        status="empty"
-        isOpen={openSections.vorsorgeRechtsdokumente}
-        onToggle={() => toggleSection("vorsorge-rechtsdokumente")}
+        isOpen={openSections.versorgung}
+        onToggle={() => toggleSection("versorgung")}
       >
         <div className="text-sm text-gray-500">
           <p>Noch keine Daten eingetragen</p>
@@ -945,9 +1031,8 @@ function LeistungsplanungTab({ patientId }: { patientId: string }) {
     now.getMonth() + 1
   );
   const { data: leistungsplanungen, isLoading: lpLoading } = useLeistungsplanungen(patientId);
-  const { data: lnwStatus, isLoading: lnwLoading } = useLnwStatus(patientId);
 
-  const isLoading = budgetLoading || lpLoading || lnwLoading;
+  const isLoading = budgetLoading || lpLoading;
 
   if (isLoading) {
     return (
@@ -1033,61 +1118,6 @@ function LeistungsplanungTab({ patientId }: { patientId: string }) {
           description="Für diesen Klienten liegen noch keine Budgetdaten vor."
         />
       )}
-
-      {/* Leistungsnachweise */}
-      <section className="bg-white rounded-xl border border-gray-200 overflow-hidden">
-        <div className="px-4 py-2.5 border-b border-gray-100">
-          <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wide">
-            Leistungsnachweise
-          </h3>
-        </div>
-        {lnwStatus && lnwStatus.length > 0 ? (
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead className="bg-gray-50">
-                <tr>
-                  <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">
-                    Monat
-                  </th>
-                  <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">
-                    Status
-                  </th>
-                  <th className="px-4 py-2 text-right text-xs font-medium text-gray-500 uppercase">
-                    Betrag
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-gray-100">
-                {lnwStatus.map((lnw) => (
-                  <tr key={lnw.id}>
-                    <td className="px-4 py-2 text-gray-900">{formatMonth(lnw.month)}</td>
-                    <td className="px-4 py-2">
-                      <LeistungsplanungStatusBadge
-                        status={
-                          lnw.status === "billed"
-                            ? "abgerechnet"
-                            : lnw.status === "submitted"
-                              ? "eingereicht"
-                              : lnw.status === "signed"
-                                ? "signiert"
-                                : "entwurf"
-                        }
-                      />
-                    </td>
-                    <td className="px-4 py-2 text-right text-gray-900">
-                      {formatCents(lnw.amountCents)}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        ) : (
-          <div className="px-4 py-8 text-center">
-            <p className="text-sm text-gray-500">Keine Leistungsnachweise vorhanden</p>
-          </div>
-        )}
-      </section>
     </div>
   );
 }
