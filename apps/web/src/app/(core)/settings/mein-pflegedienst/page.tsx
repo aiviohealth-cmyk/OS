@@ -103,6 +103,8 @@ function OrgTab({
 }) {
   const cfg = tenant?.config;
   const [form, setForm] = useState({
+    name: tenant?.name ?? "",
+    ikNummer: tenant?.ikNummer ?? "",
     logoUrl: cfg?.logoUrl ?? "",
     strasseHausnummer: cfg?.strasseHausnummer ?? "",
     plzOrt: cfg?.plzOrt ?? "",
@@ -113,22 +115,25 @@ function OrgTab({
   });
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [ikError, setIkError] = useState<string | null>(null);
   const [logoUploading, setLogoUploading] = useState(false);
   const [logoUploadError, setLogoUploadError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (cfg) {
+    if (tenant) {
       setForm({
-        logoUrl: cfg.logoUrl ?? "",
-        strasseHausnummer: cfg.strasseHausnummer ?? "",
-        plzOrt: cfg.plzOrt ?? "",
-        telefon: cfg.telefon ?? "",
-        email: cfg.email ?? "",
-        datenschutzbeauftragterName: cfg.datenschutzbeauftragterName ?? "",
-        datenschutzbeauftragterEmail: cfg.datenschutzbeauftragterEmail ?? "",
+        name: tenant.name ?? "",
+        ikNummer: tenant.ikNummer ?? "",
+        logoUrl: cfg?.logoUrl ?? "",
+        strasseHausnummer: cfg?.strasseHausnummer ?? "",
+        plzOrt: cfg?.plzOrt ?? "",
+        telefon: cfg?.telefon ?? "",
+        email: cfg?.email ?? "",
+        datenschutzbeauftragterName: cfg?.datenschutzbeauftragterName ?? "",
+        datenschutzbeauftragterEmail: cfg?.datenschutzbeauftragterEmail ?? "",
       });
     }
-  }, [cfg]);
+  }, [tenant, cfg]);
 
   async function handleLogoFileChange(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
@@ -167,13 +172,30 @@ function OrgTab({
     setForm((f) => ({ ...f, [field]: value }));
   }
 
+  function validateIkNummer(value: string): string | null {
+    if (!value) return null;
+    if (!/^\d{9}$/.test(value)) {
+      return "IK-Nummer muss genau 9 Ziffern enthalten";
+    }
+    return null;
+  }
+
+  function setWithIkValidation(value: string) {
+    setForm((f) => ({ ...f, ikNummer: value }));
+    const error = validateIkNummer(value);
+    setIkError(error);
+  }
+
   async function handleSave(e: React.FormEvent) {
     e.preventDefault();
+    if (ikError) return;
     setSaving(true);
     setError(null);
     try {
       await apiClient.put("/api/v1/settings/tenant/config", {
         ...form,
+        name: form.name || null,
+        ikNummer: form.ikNummer || null,
         logoUrl: form.logoUrl || null,
         strasseHausnummer: form.strasseHausnummer || null,
         plzOrt: form.plzOrt || null,
@@ -199,11 +221,13 @@ function OrgTab({
           </h2>
         </CardHeader>
         <CardContent>
-          <div className="space-y-1 mb-4">
-            <p className="text-sm text-slate-500">Name</p>
-            <p className="text-sm font-medium text-slate-900 dark:text-slate-50">
-              {tenant?.name ?? "–"}
-            </p>
+          <div className="space-y-4 mb-4">
+            <Input
+              label="Name"
+              value={form.name}
+              onChange={(e) => set("name", e.target.value)}
+              placeholder="Pflegedienst Name"
+            />
           </div>
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-1">
@@ -211,12 +235,17 @@ function OrgTab({
               <p className="text-sm font-medium text-slate-900 dark:text-slate-50">
                 {tenant?.bundesland ?? "–"}
               </p>
+              <p className="text-xs text-slate-400 mt-1">Änderung über Support</p>
             </div>
             <div className="space-y-1">
-              <p className="text-sm text-slate-500">IK-Nummer</p>
-              <p className="text-sm font-medium text-slate-900 dark:text-slate-50">
-                {tenant?.ikNummer ?? "–"}
-              </p>
+              <Input
+                label="IK-Nummer"
+                value={form.ikNummer}
+                onChange={(e) => setWithIkValidation(e.target.value)}
+                placeholder="123456789"
+                maxLength={9}
+              />
+              {ikError && <p className="text-xs text-red-600 mt-1">{ikError}</p>}
             </div>
           </div>
         </CardContent>
