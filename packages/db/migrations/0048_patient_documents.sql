@@ -41,5 +41,5 @@ ALTER TABLE patient_documents ENABLE ROW LEVEL SECURITY;
 
 DROP POLICY IF EXISTS tenant_isolation_policy ON patient_documents;
 CREATE POLICY tenant_isolation_policy ON patient_documents
-  USING (tenant_id = current_setting('app.current_tenant')::uuid);
+  USING (tenant_id = current_setting('app.tenant_id', false));
 

@@ -56,6 +56,8 @@ export const PatientCreateSchema = z.object({
   lat: z.number().int().optional(), // microdegrees
   lng: z.number().int().optional(),
   consentGivenAt: z.string().datetime().optional(),
+  versorgungsbeginn: z.string().date().optional(),
+  versorgungsende: z.string().date().optional(),
 });
 
 export const PatientUpdateSchema = PatientCreateSchema.partial();
