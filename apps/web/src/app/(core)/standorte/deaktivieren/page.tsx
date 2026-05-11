@@ -1,66 +1,103 @@
 "use client";
 
-import { useState } from "react";
+export const dynamic = "force-dynamic";
+
+import { Suspense, useState, useEffect } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { getSubTenants } from "@/lib/api/sub-tenants";
 import { Button } from "@/components/atoms/Button";
-import { Modal } from "@/components/molecules/Modal";
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
-interface ImpactData {
-  tours: number;
-  patients: number;
-  kvClaims: number;
+interface SubTenant {
+  id: string;
+  name: string;
+  status: "draft" | "active" | "inactive";
+  stats: {
+    employees: number;
+    patients: number;
+    tours: number;
+    kvClaims: number;
+  };
 }
 
-// ─── Deactivate SubTenant Dialog ─────────────────────────────────────────────
+// ─── Inner component reads search params (must be inside Suspense) ────────────
 
-export default function StandortDeaktivieren({
-  isOpen,
-  onClose,
-  onConfirm,
-  subTenantName,
-  impactData,
-}: {
-  isOpen: boolean;
-  onClose: () => void;
-  onConfirm: () => void;
-  subTenantName: string;
-  impactData: ImpactData;
-}) {
+function DeaktivierenContent() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const subTenantId = searchParams.get("id");
+
+  const [subTenant, setSubTenant] = useState<SubTenant | null>(null);
+  const [loading, setLoading] = useState(true);
   const [confirmText, setConfirmText] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
-  const handleConfirm = async () => {
-    if (confirmText.toLowerCase().trim() !== "bestätigen") {
+  useEffect(() => {
+    if (!subTenantId) {
+      setLoading(false);
       return;
     }
+    getSubTenants()
+      .then((data) => {
+        const found = data.find((st) => st.id === subTenantId) ?? null;
+        setSubTenant(found);
+      })
+      .catch((err) => console.error("Failed to load sub-tenant:", err))
+      .finally(() => setLoading(false));
+  }, [subTenantId]);
+
+  const handleConfirm = async () => {
+    if (confirmText.toLowerCase().trim() !== "bestätigen" || !subTenant) return;
     setSubmitting(true);
     try {
-      // In real implementation, call API to deactivate sub-tenant
-      // await apiClient.post(`/api/v1/sub-tenants/${subTenantId}/deactivate`);
-      onConfirm();
-      onClose();
+      // await apiClient.post(`/api/v1/sub-tenants/${subTenant.id}/deactivate`);
+      router.push("/standorte/liste");
     } catch (error) {
       console.error("Failed to deactivate sub-tenant:", error);
-      // Handle error
     } finally {
       setSubmitting(false);
     }
   };
 
+  if (loading) {
+    return <div className="p-4 text-center text-slate-500">Lädt…</div>;
+  }
+
+  if (!subTenant) {
+    return (
+      <div className="max-w-md mx-auto p-8 text-center">
+        <p className="text-slate-500">Standort nicht gefunden.</p>
+        <Button
+          variant="secondary"
+          className="mt-4"
+          onClick={() => router.push("/standorte/liste")}
+        >
+          Zurück zur Liste
+        </Button>
+      </div>
+    );
+  }
+
   return (
-    <Modal isOpen={isOpen} onClose={onClose} title="Standort deaktivieren">
-      <div className="space-y-4">
-        <p>
-          Sie sind dabei, den Standort <strong>{subTenantName}</strong> zu deaktivieren. Dies hat
+    <div className="max-w-md mx-auto p-4">
+      <h1 className="text-xl font-bold text-slate-900 dark:text-slate-50 mb-6">
+        Standort deaktivieren
+      </h1>
+
+      <div className="bg-white dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-700 p-6 space-y-4">
+        <p className="text-slate-900 dark:text-slate-50">
+          Sie sind dabei, den Standort <strong>{subTenant.name}</strong> zu deaktivieren. Dies hat
           Auswirkungen auf:
         </p>
-        <ul className="list-disc list-inside space-y-1 ml-2">
-          <li>{impactData.tours} Touren</li>
-          <li>{impactData.patients} Patienten</li>
-          <li>{impactData.kvClaims} KV-Claims</li>
+        <ul className="list-disc list-inside space-y-1 ml-2 text-slate-700 dark:text-slate-300">
+          <li>{subTenant.stats.tours} Touren</li>
+          <li>{subTenant.stats.patients} Patienten</li>
+          <li>{subTenant.stats.kvClaims} KV-Claims</li>
         </ul>
-        <p>Diese Daten bleiben erhalten, aber der Standort ist nicht mehr aktiv.</p>
+        <p className="text-slate-600 dark:text-slate-400">
+          Diese Daten bleiben erhalten, aber der Standort ist nicht mehr aktiv.
+        </p>
         <p className="text-sm text-slate-500">
           Um die Deaktivierung zu bestätigen, geben Sie "bestätigen" ein:
         </p>
@@ -72,7 +109,7 @@ export default function StandortDeaktivieren({
           placeholder="bestätigen"
         />
         <div className="flex gap-2 justify-end pt-2">
-          <Button type="button" variant="secondary" onClick={onClose}>
+          <Button type="button" variant="secondary" onClick={() => router.push("/standorte/liste")}>
             Abbrechen
           </Button>
           <Button
@@ -86,6 +123,16 @@ export default function StandortDeaktivieren({
           </Button>
         </div>
       </div>
-    </Modal>
+    </div>
+  );
+}
+
+// ─── Page wraps inner component in Suspense ───────────────────────────────────
+
+export default function StandortDeaktivieren() {
+  return (
+    <Suspense fallback={<div className="p-4 text-center text-slate-500">Lädt…</div>}>
+      <DeaktivierenContent />
+    </Suspense>
   );
 }
