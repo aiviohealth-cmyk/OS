@@ -455,6 +455,182 @@ function StammdatenTab({
   klient: Klient;
   onEdit?: () => void;
 }) {
+  const [isEditing, setIsEditing] = useState(false);
+  const [formData, setFormData] = useState({
+    vorname: klient.vorname,
+    nachname: klient.nachname,
+    geburtsdatum: klient.geburtsdatum || "",
+    adresse: klient.adresse || "",
+    telefon: klient.telefon || "",
+    krankenkasse: klient.krankenkasse || "",
+    versicherungsnr: klient.versicherungsnr || "",
+    pflegeGrad: klient.pflegeGrad || "",
+  });
+
+  const handleEdit = () => {
+    setIsEditing(true);
+  };
+
+  const handleSave = () => {
+    // TODO: Call PATCH /api/v1/patients/:id
+    setIsEditing(false);
+  };
+
+  const handleCancel = () => {
+    setIsEditing(false);
+    setFormData({
+      vorname: klient.vorname,
+      nachname: klient.nachname,
+      geburtsdatum: klient.geburtsdatum || "",
+      adresse: klient.adresse || "",
+      telefon: klient.telefon || "",
+      krankenkasse: klient.krankenkasse || "",
+      versicherungsnr: klient.versicherungsnr || "",
+      pflegeGrad: klient.pflegeGrad || "",
+    });
+  };
+
+  const handleChange = (field: string, value: string) => {
+    setFormData((prev) => ({ ...prev, [field]: value }));
+  };
+
+  if (isEditing) {
+    return (
+      <div className="flex flex-col gap-4 max-w-xl">
+        <section className="bg-white rounded-xl border border-gray-200 overflow-hidden">
+          <div className="px-4 py-2.5 border-b border-gray-100 flex items-center justify-between">
+            <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wide">
+              Persönliche Daten
+            </h3>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={handleCancel}
+                className="text-xs font-medium text-gray-600 hover:text-gray-700 px-2 py-1"
+              >
+                Abbrechen
+              </button>
+              <button
+                type="button"
+                onClick={handleSave}
+                className="text-xs font-medium text-white bg-blue-600 hover:bg-blue-700 px-3 py-1 rounded-lg"
+              >
+                Speichern
+              </button>
+            </div>
+          </div>
+          <div className="p-4 space-y-4">
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <label htmlFor="vorname" className="block text-xs font-medium text-gray-500 mb-1">
+                  Vorname
+                </label>
+                <input
+                  id="vorname"
+                  type="text"
+                  value={formData.vorname}
+                  onChange={(e) => handleChange("vorname", e.target.value)}
+                  className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-400"
+                />
+              </div>
+              <div>
+                <label htmlFor="nachname" className="block text-xs font-medium text-gray-500 mb-1">
+                  Nachname
+                </label>
+                <input
+                  id="nachname"
+                  type="text"
+                  value={formData.nachname}
+                  onChange={(e) => handleChange("nachname", e.target.value)}
+                  className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-400"
+                />
+              </div>
+            </div>
+            <div>
+              <label
+                htmlFor="geburtsdatum"
+                className="block text-xs font-medium text-gray-500 mb-1"
+              >
+                Geburtsdatum
+              </label>
+              <input
+                id="geburtsdatum"
+                type="date"
+                value={formData.geburtsdatum}
+                onChange={(e) => handleChange("geburtsdatum", e.target.value)}
+                className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-400"
+              />
+            </div>
+            <div>
+              <label htmlFor="adresse" className="block text-xs font-medium text-gray-500 mb-1">
+                Adresse
+              </label>
+              <input
+                id="adresse"
+                type="text"
+                value={formData.adresse}
+                onChange={(e) => handleChange("adresse", e.target.value)}
+                className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-400"
+              />
+            </div>
+            <div>
+              <label htmlFor="telefon" className="block text-xs font-medium text-gray-500 mb-1">
+                Telefon
+              </label>
+              <input
+                id="telefon"
+                type="tel"
+                value={formData.telefon}
+                onChange={(e) => handleChange("telefon", e.target.value)}
+                className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-400"
+              />
+            </div>
+          </div>
+        </section>
+
+        <section className="bg-white rounded-xl border border-gray-200 overflow-hidden">
+          <div className="px-4 py-2.5 border-b border-gray-100">
+            <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wide">
+              Krankenkasse
+            </h3>
+          </div>
+          <div className="p-4 space-y-4">
+            <div>
+              <label
+                htmlFor="krankenkasse"
+                className="block text-xs font-medium text-gray-500 mb-1"
+              >
+                Kasse
+              </label>
+              <input
+                id="krankenkasse"
+                type="text"
+                value={formData.krankenkasse}
+                onChange={(e) => handleChange("krankenkasse", e.target.value)}
+                className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-400"
+              />
+            </div>
+            <div>
+              <label
+                htmlFor="versicherungsnr"
+                className="block text-xs font-medium text-gray-500 mb-1"
+              >
+                Vers.-Nr.
+              </label>
+              <input
+                id="versicherungsnr"
+                type="text"
+                value={formData.versicherungsnr}
+                onChange={(e) => handleChange("versicherungsnr", e.target.value)}
+                className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-400"
+              />
+            </div>
+          </div>
+        </section>
+      </div>
+    );
+  }
+
   return (
     <div className="flex flex-col gap-4 max-w-xl">
       {/* Personal data card */}

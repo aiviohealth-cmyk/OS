@@ -21,7 +21,7 @@ const NAV_ITEMS = [
   { href: "/abrechnung", label: "Abrechnung", exact: false },
   { href: "/klienten", label: "Klienten", exact: false },
   { href: "/patients", label: "Stamm", exact: false },
-  { href: "/mitarbeitende", label: "MA", exact: false },
+  { href: "/mitarbeitende", label: "Nutzerverwaltung", exact: false },
 ];
 
 // Extended navigation for GF/PDL roles
@@ -180,15 +180,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 onClick={() => setMenuOpen(false)}
                 className="flex items-center px-4 py-2 text-sm text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
               >
-                Mitarbeitende
-              </Link>
-              <Link
-                href="/reporting"
-                role="menuitem"
-                onClick={() => setMenuOpen(false)}
-                className="flex items-center px-4 py-2 text-sm text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
-              >
-                Reporting
+                Nutzerverwaltung
               </Link>
               <hr className="my-1 border-slate-100 dark:border-slate-800" />
               <button

@@ -26,7 +26,7 @@ export default function RootLayout({
         <meta name="mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-        <meta name="theme-color" content="#2563EB" />
+        <meta name="theme-color" content="#7C3AED" />
       </head>
       <body className="bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-50">
         <ReactQueryProvider>
