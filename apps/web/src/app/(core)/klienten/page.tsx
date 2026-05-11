@@ -9,8 +9,9 @@ import {
   useLnwStatus,
 } from "@/hooks/useLeistungsplanung";
 
-type StatusFilter = "all" | "active" | "interessent" | "37.3" | "archiv";
-type KlientStatus = "active" | "interessent" | "37.3" | "archiv";
+type StatusFilter = "active" | "interessent" | "archiv";
+type KlientStatus = "active" | "interessent" | "archiv";
+type Leistungsgrundlage = "sgb5_behandlungspflege" | "sgb11_grundpflege" | "sgb11_37_3";
 type Tab = "stammdaten" | "leistungsplanung" | "dokumente" | "pflegedoku";
 
 interface Klient {
@@ -22,6 +23,7 @@ interface Klient {
   versicherungsnr?: string;
   pflegeGrad?: string;
   status: KlientStatus;
+  leistungsgrundlage?: Leistungsgrundlage;
   adresse?: string;
   telefon?: string;
 }
@@ -36,6 +38,7 @@ const DEMO_KLIENTEN: Klient[] = [
     versicherungsnr: "A123456789",
     pflegeGrad: "PG2",
     status: "active",
+    leistungsgrundlage: "sgb11_grundpflege",
     adresse: "Musterstr. 1, 80331 München",
     telefon: "089 123456",
   },
@@ -48,6 +51,7 @@ const DEMO_KLIENTEN: Klient[] = [
     versicherungsnr: "B987654321",
     pflegeGrad: "PG3",
     status: "active",
+    leistungsgrundlage: "sgb11_grundpflege",
     adresse: "Hauptstr. 5, 80333 München",
     telefon: "089 654321",
   },
@@ -60,6 +64,7 @@ const DEMO_KLIENTEN: Klient[] = [
     versicherungsnr: "C555444333",
     pflegeGrad: "PG1",
     status: "interessent",
+    leistungsgrundlage: "sgb5_behandlungspflege",
     adresse: "Rosenstr. 12, 80538 München",
   },
   {
@@ -70,7 +75,8 @@ const DEMO_KLIENTEN: Klient[] = [
     krankenkasse: "Barmer",
     versicherungsnr: "D111222333",
     pflegeGrad: "PG2",
-    status: "37.3",
+    status: "active",
+    leistungsgrundlage: "sgb11_37_3",
     adresse: "Bergstr. 7, 81667 München",
     telefon: "089 789012",
   },
@@ -83,19 +89,24 @@ const DEMO_KLIENTEN: Klient[] = [
     versicherungsnr: "E777888999",
     pflegeGrad: "PG4",
     status: "archiv",
+    leistungsgrundlage: "sgb11_grundpflege",
     adresse: "Gartenstr. 3, 80636 München",
   },
 ];
 
-const FILTER_CHIPS: { id: StatusFilter; label: string }[] = [
-  { id: "all", label: "Alle" },
+const STATUS_OPTIONS: { id: StatusFilter; label: string }[] = [
   { id: "active", label: "Aktiv" },
-  { id: "interessent", label: "Interessenten" },
-  { id: "37.3", label: "§ 37.3" },
-  { id: "archiv", label: "Archiv" },
+  { id: "interessent", label: "Interessent" },
+  { id: "archiv", label: "Archiviert" },
 ];
 
-const PFLEGEGRADE = ["PG1", "PG2", "PG3", "PG4", "PG5"];
+const LEISTUNGSGRUNDLAGE_OPTIONS: { id: Leistungsgrundlage; label: string }[] = [
+  { id: "sgb5_behandlungspflege", label: "SGB-5 Behandlungspflege" },
+  { id: "sgb11_grundpflege", label: "SGB-11 Grundpflege" },
+  { id: "sgb11_37_3", label: "§37.3 Pflegeberatung" },
+];
+
+const PFLEGEGRADE_OPTIONS = ["PG1", "PG2", "PG3", "PG4", "PG5"];
 
 const TABS: { id: Tab; label: string }[] = [
   { id: "stammdaten", label: "Stammdaten" },
@@ -116,32 +127,66 @@ function KlientenContent() {
   const searchParams = useSearchParams();
   const router = useRouter();
 
-  const activeFilter = (searchParams.get("filter") as StatusFilter) ?? "all";
-  const pgFilter = searchParams.get("pg") ?? "";
+  const statusFilters = searchParams.getAll("status[]") as StatusFilter[];
+  const lgFilters = searchParams.getAll("lg[]") as Leistungsgrundlage[];
+  const pgFilters = searchParams.getAll("pg[]");
 
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [search, setSearch] = useState("");
   const [activeTab, setActiveTab] = useState<Tab>("stammdaten");
   const [isEditing, setIsEditing] = useState(false);
-  const [showFilterDropdown, setShowFilterDropdown] = useState(false);
   const [showFilterPanel, setShowFilterPanel] = useState(false);
+  const [panelCollapsed, setPanelCollapsed] = useState(false);
 
-  function setFilter(f: StatusFilter) {
+  useEffect(() => {
+    const saved = localStorage.getItem("klienten-panel-collapsed");
+    if (saved !== null) {
+      setPanelCollapsed(saved === "true");
+    }
+  }, []);
+
+  useEffect(() => {
+    localStorage.setItem("klienten-panel-collapsed", panelCollapsed.toString());
+  }, [panelCollapsed]);
+
+  function toggleStatusFilter(status: StatusFilter) {
     const p = new URLSearchParams(searchParams.toString());
-    if (f === "all") p.delete("filter");
-    else p.set("filter", f);
+    const current = p.getAll("status[]") as StatusFilter[];
+    p.delete("status[]");
+    const nextStatus = current.includes(status)
+      ? current.filter((s) => s !== status)
+      : [...current, status];
+    for (const s of nextStatus) p.append("status[]", s);
     router.replace(`/klienten?${p.toString()}`);
   }
 
-  function setPgFilter(pg: string) {
+  function toggleLgFilter(lg: Leistungsgrundlage) {
     const p = new URLSearchParams(searchParams.toString());
-    if (pg) p.set("pg", pg);
-    else p.delete("pg");
+    const current = p.getAll("lg[]") as Leistungsgrundlage[];
+    p.delete("lg[]");
+    const nextLg = current.includes(lg) ? current.filter((l) => l !== lg) : [...current, lg];
+    for (const l of nextLg) p.append("lg[]", l);
     router.replace(`/klienten?${p.toString()}`);
-    setShowFilterPanel(false);
   }
 
-  const hasActiveFilters = activeFilter !== "all" || pgFilter !== "";
+  function togglePgFilter(pg: string) {
+    const p = new URLSearchParams(searchParams.toString());
+    const current = p.getAll("pg[]");
+    p.delete("pg[]");
+    const nextPg = current.includes(pg) ? current.filter((v) => v !== pg) : [...current, pg];
+    for (const v of nextPg) p.append("pg[]", v);
+    router.replace(`/klienten?${p.toString()}`);
+  }
+
+  function clearAllFilters() {
+    const p = new URLSearchParams(searchParams.toString());
+    p.delete("status[]");
+    p.delete("lg[]");
+    p.delete("pg[]");
+    router.replace(`/klienten?${p.toString()}`);
+  }
+
+  const hasActiveFilters = statusFilters.length > 0 || lgFilters.length > 0 || pgFilters.length > 0;
 
   const filtered = DEMO_KLIENTEN.filter((k) => {
     const q = search.toLowerCase();
@@ -150,9 +195,13 @@ function KlientenContent() {
       k.vorname.toLowerCase().includes(q) ||
       k.nachname.toLowerCase().includes(q) ||
       k.krankenkasse?.toLowerCase().includes(q);
-    const matchesStatus = activeFilter === "all" || k.status === activeFilter;
-    const matchesPg = !pgFilter || k.pflegeGrad === pgFilter;
-    return matchesSearch && matchesStatus && matchesPg;
+    const matchesStatus = statusFilters.length === 0 || statusFilters.includes(k.status);
+    const matchesLg =
+      lgFilters.length === 0 ||
+      (k.leistungsgrundlage != null && lgFilters.includes(k.leistungsgrundlage));
+    const matchesPg =
+      pgFilters.length === 0 || (k.pflegeGrad != null && pgFilters.includes(k.pflegeGrad));
+    return matchesSearch && matchesStatus && matchesLg && matchesPg;
   });
 
   const selected = DEMO_KLIENTEN.find((k) => k.id === selectedId) ?? null;
@@ -163,128 +212,157 @@ function KlientenContent() {
       <aside
         className={`${
           selected ? "hidden md:flex" : "flex"
-        } flex-col w-full md:w-80 bg-white border-r border-gray-200 md:sticky md:top-0 md:h-[calc(100vh-56px)] shrink-0`}
+        } flex-col relative bg-white border-r border-gray-200 md:sticky md:top-0 md:h-[calc(100vh-56px)] shrink-0 transition-all duration-200 overflow-hidden ${
+          panelCollapsed ? "md:w-0" : "md:w-80"
+        }`}
       >
-        {/* Panel header */}
-        <div className="flex items-center justify-between px-4 py-3 border-b border-gray-200 shrink-0">
-          <h1 className="text-base font-bold text-gray-900">Klienten</h1>
-          <Link
-            href="/klienten/neu"
-            className="flex items-center gap-1 bg-blue-600 text-white text-sm font-semibold px-3 py-1.5 rounded-lg active:scale-95 transition-transform"
-            aria-label="Neuen Klienten anlegen"
+        {/* Collapse toggle button - visible when expanded */}
+        {!panelCollapsed && (
+          <button
+            type="button"
+            onClick={() => setPanelCollapsed(true)}
+            className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-1/2 md:translate-x-0 p-1.5 rounded-full bg-white border border-gray-200 hover:bg-gray-50 transition-transform hover:scale-110 shadow-md z-20"
+            aria-label="Panel einklappen"
           >
-            <PlusIcon className="w-4 h-4" />
-            Neu
-          </Link>
-        </div>
+            <ChevronLeftIcon className="w-4 h-4 text-gray-600" />
+          </button>
+        )}
 
-        {/* Search */}
-        <div className="px-3 py-2 shrink-0">
-          <div className="relative">
-            <SearchIcon className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-            <input
-              type="search"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Name oder Kasse suchen…"
-              className="w-full pl-9 pr-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-400"
-              aria-label="Klienten durchsuchen"
-            />
-          </div>
-        </div>
-
-        {/* Filter button - single button for all filters */}
-        <div className="px-3 pb-2 shrink-0 relative">
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setShowFilterPanel(!showFilterPanel)}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
-                hasActiveFilters
-                  ? "bg-blue-600 text-white"
-                  : "bg-gray-100 text-gray-700 hover:bg-gray-200"
-              }`}
-              aria-label="Filter öffnen"
-              aria-expanded={showFilterPanel}
+        {/* Panel content container - hidden when collapsed */}
+        <div className={`${panelCollapsed ? "invisible" : ""} flex flex-col h-full`}>
+          {/* Panel header */}
+          <div className="flex items-center justify-between px-4 py-3 border-b border-gray-200 shrink-0">
+            <h1 className="text-base font-bold text-gray-900">Klienten</h1>
+            <Link
+              href="/klienten/neu"
+              className="flex items-center gap-1 bg-blue-600 text-white text-sm font-semibold px-3 py-1.5 rounded-lg active:scale-95 transition-transform"
+              aria-label="Neuen Klienten anlegen"
             >
-              <FilterIcon className="w-3.5 h-3.5" />
-              Filter
-              {hasActiveFilters && (
-                <span className="ml-1 w-4 h-4 flex items-center justify-center bg-white/20 rounded-full text-xs">
-                  {hasActiveFilters ? "✓" : ""}
-                </span>
-              )}
-            </button>
-            <span className="text-xs text-gray-500">
-              {filtered.length} {filtered.length === 1 ? "Klient" : "Klienten"}
-            </span>
+              <PlusIcon className="w-4 h-4" />
+              Neu
+            </Link>
           </div>
 
-          {/* Combined filter panel */}
-          {showFilterPanel && (
-            <div className="absolute top-full left-0 mt-1 bg-white border border-gray-200 rounded-lg shadow-lg p-3 z-10 w-56">
-              <div className="space-y-3">
-                {/* Status filter */}
-                <div>
+          {/* Search */}
+          <div className="px-3 py-2 shrink-0">
+            <div className="relative">
+              <SearchIcon className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+              <input
+                type="search"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Name oder Kasse suchen…"
+                className="w-full pl-9 pr-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-400"
+                aria-label="Klienten durchsuchen"
+              />
+            </div>
+          </div>
+
+          {/* Filter button */}
+          <div className="px-3 pb-2 shrink-0 relative">
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setShowFilterPanel(!showFilterPanel)}
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
+                  hasActiveFilters
+                    ? "bg-blue-600 text-white"
+                    : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+                }`}
+                aria-label="Filter öffnen"
+                aria-expanded={showFilterPanel}
+              >
+                <FilterIcon className="w-3.5 h-3.5" />
+                Filter
+                {hasActiveFilters && (
+                  <span className="ml-1 min-w-[1rem] h-4 flex items-center justify-center bg-white/20 rounded-full text-xs px-0.5">
+                    {statusFilters.length + lgFilters.length + pgFilters.length}
+                  </span>
+                )}
+              </button>
+              {hasActiveFilters && (
+                <button
+                  type="button"
+                  onClick={clearAllFilters}
+                  className="text-xs text-gray-400 hover:text-gray-600 transition-colors"
+                  aria-label="Alle Filter zurücksetzen"
+                >
+                  Zurücksetzen
+                </button>
+              )}
+              <span className="text-xs text-gray-500 ml-auto">
+                {filtered.length} {filtered.length === 1 ? "Klient" : "Klienten"}
+              </span>
+            </div>
+
+            {/* 3-group multi-select filter panel */}
+            {showFilterPanel && (
+              <div className="absolute top-full left-0 right-0 mt-1 bg-white border border-gray-200 rounded-lg shadow-lg p-3 z-10">
+                {/* Status group */}
+                <div className="mb-3">
                   <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">
                     Status
                   </p>
-                  <div className="space-y-1">
-                    {FILTER_CHIPS.map((chip) => (
+                  <div className="flex flex-wrap gap-1.5">
+                    {STATUS_OPTIONS.map((opt) => (
                       <button
-                        key={chip.id}
+                        key={opt.id}
                         type="button"
-                        onClick={() => {
-                          setFilter(chip.id);
-                          setShowFilterPanel(false);
-                        }}
-                        className={`w-full text-left px-2 py-1.5 text-xs font-medium transition-colors rounded ${
-                          activeFilter === chip.id
+                        onClick={() => toggleStatusFilter(opt.id)}
+                        className={`px-2.5 py-1 rounded-full text-xs font-medium transition-colors ${
+                          statusFilters.includes(opt.id)
                             ? "bg-blue-600 text-white"
-                            : "text-gray-700 hover:bg-gray-100"
+                            : "bg-gray-100 text-gray-700 hover:bg-gray-200"
                         }`}
-                        aria-pressed={activeFilter === chip.id}
+                        aria-pressed={statusFilters.includes(opt.id)}
                       >
-                        {chip.label}
+                        {opt.label}
                       </button>
                     ))}
                   </div>
                 </div>
 
-                {/* PG filter */}
+                {/* Leistungsgrundlage group */}
+                <div className="mb-3 pt-2 border-t border-gray-100">
+                  <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">
+                    Leistungsgrundlage
+                  </p>
+                  <div className="flex flex-wrap gap-1.5">
+                    {LEISTUNGSGRUNDLAGE_OPTIONS.map((opt) => (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        onClick={() => toggleLgFilter(opt.id)}
+                        className={`px-2.5 py-1 rounded-full text-xs font-medium transition-colors ${
+                          lgFilters.includes(opt.id)
+                            ? "bg-blue-600 text-white"
+                            : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+                        }`}
+                        aria-pressed={lgFilters.includes(opt.id)}
+                      >
+                        {opt.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Pflegegrad group */}
                 <div className="pt-2 border-t border-gray-100">
                   <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">
                     Pflegegrad
                   </p>
                   <div className="flex flex-wrap gap-1.5">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setPgFilter("");
-                        setShowFilterPanel(false);
-                      }}
-                      className={`px-2 py-1 rounded text-xs font-medium transition-colors ${
-                        !pgFilter
-                          ? "bg-blue-600 text-white"
-                          : "bg-gray-100 text-gray-700 hover:bg-gray-200"
-                      }`}
-                    >
-                      Alle
-                    </button>
-                    {PFLEGEGRADE.map((pg) => (
+                    {PFLEGEGRADE_OPTIONS.map((pg) => (
                       <button
                         key={pg}
                         type="button"
-                        onClick={() => {
-                          setPgFilter(pg);
-                          setShowFilterPanel(false);
-                        }}
-                        className={`px-2 py-1 rounded text-xs font-medium transition-colors ${
-                          pgFilter === pg
+                        onClick={() => togglePgFilter(pg)}
+                        className={`px-2.5 py-1 rounded-full text-xs font-medium transition-colors ${
+                          pgFilters.includes(pg)
                             ? "bg-blue-600 text-white"
                             : "bg-gray-100 text-gray-700 hover:bg-gray-200"
                         }`}
-                        aria-pressed={pgFilter === pg}
+                        aria-pressed={pgFilters.includes(pg)}
                       >
                         {pg}
                       </button>
@@ -292,31 +370,43 @@ function KlientenContent() {
                   </div>
                 </div>
               </div>
-            </div>
-          )}
+            )}
+          </div>
+
+          {/* Scrollable list */}
+          <ul className="flex-1 overflow-y-auto divide-y divide-gray-100">
+            {filtered.length === 0 ? (
+              <li className="px-4 py-12 text-center">
+                <p className="text-sm text-gray-500">Keine Klienten gefunden</p>
+              </li>
+            ) : (
+              filtered.map((k) => (
+                <li key={k.id}>
+                  <KlientRow
+                    klient={k}
+                    selected={k.id === selectedId}
+                    onClick={() => {
+                      setSelectedId(k.id);
+                      setActiveTab("stammdaten");
+                    }}
+                  />
+                </li>
+              ))
+            )}
+          </ul>
         </div>
 
-        {/* Scrollable list */}
-        <ul className="flex-1 overflow-y-auto divide-y divide-gray-100">
-          {filtered.length === 0 ? (
-            <li className="px-4 py-12 text-center">
-              <p className="text-sm text-gray-500">Keine Klienten gefunden</p>
-            </li>
-          ) : (
-            filtered.map((k) => (
-              <li key={k.id}>
-                <KlientRow
-                  klient={k}
-                  selected={k.id === selectedId}
-                  onClick={() => {
-                    setSelectedId(k.id);
-                    setActiveTab("stammdaten");
-                  }}
-                />
-              </li>
-            ))
-          )}
-        </ul>
+        {/* Expand button - visible when collapsed */}
+        {panelCollapsed && (
+          <button
+            type="button"
+            onClick={() => setPanelCollapsed(false)}
+            className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-1/2 md:-translate-x-1/2 p-1.5 rounded-full bg-white border border-gray-200 hover:bg-gray-50 transition-transform hover:scale-110 shadow-md z-20"
+            aria-label="Panel ausklappen"
+          >
+            <ChevronRightIcon className="w-4 h-4 text-gray-600" />
+          </button>
+        )}
       </aside>
 
       {/* Right panel — detail view */}
@@ -340,6 +430,16 @@ function KlientenContent() {
       </div>
     </div>
   );
+}
+
+function leistungsgrundlageLabel(lg?: Leistungsgrundlage): string | null {
+  if (!lg) return null;
+  const map: Record<Leistungsgrundlage, string> = {
+    sgb5_behandlungspflege: "SGB V",
+    sgb11_grundpflege: "SGB XI",
+    sgb11_37_3: "§37.3",
+  };
+  return map[lg];
 }
 
 function KlientRow({
@@ -375,7 +475,11 @@ function KlientRow({
           {klient.nachname}, {klient.vorname}
         </p>
         <p className="text-xs text-gray-500 truncate">
-          {[age ? `${age} J.` : null, klient.pflegeGrad, klient.krankenkasse]
+          {[
+            age ? `${age} J.` : null,
+            klient.pflegeGrad,
+            leistungsgrundlageLabel(klient.leistungsgrundlage),
+          ]
             .filter(Boolean)
             .join(" · ")}
         </p>
@@ -389,13 +493,11 @@ function StatusBadge({ status }: { status: KlientStatus }) {
   const styles: Record<KlientStatus, string> = {
     active: "bg-green-100 text-green-700",
     interessent: "bg-yellow-100 text-yellow-700",
-    "37.3": "bg-purple-100 text-purple-700",
     archiv: "bg-gray-100 text-gray-500",
   };
   const labels: Record<KlientStatus, string> = {
     active: "Aktiv",
     interessent: "Interesse",
-    "37.3": "§37.3",
     archiv: "Archiv",
   };
   return (
@@ -1452,6 +1554,23 @@ function ChevronLeftIcon({ className }: { className?: string }) {
       aria-hidden="true"
     >
       <polyline points="15 18 9 12 15 6" />
+    </svg>
+  );
+}
+
+function ChevronRightIcon({ className }: { className?: string }) {
+  return (
+    <svg
+      className={className}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2.5}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <polyline points="9 18 15 12 9 6" />
     </svg>
   );
 }
