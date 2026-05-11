@@ -45,9 +45,13 @@ export function AddressAutocomplete({
     }
     setIsLoading(true);
     try {
+      const token = typeof window !== "undefined" ? localStorage.getItem("auth-token") : null;
       const res = await fetch(
         `${API_BASE}/api/v1/address/autocomplete?q=${encodeURIComponent(q)}&countrycodes=de&limit=5`,
-        { credentials: "include" }
+        {
+          credentials: "include",
+          headers: token ? { Authorization: `Bearer ${token}` } : {},
+        }
       );
       if (!res.ok) throw new Error();
       const data = await res.json();

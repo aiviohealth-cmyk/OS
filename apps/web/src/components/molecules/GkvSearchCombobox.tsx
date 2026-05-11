@@ -43,9 +43,13 @@ export function GkvSearchCombobox({
     }
     setIsLoading(true);
     try {
+      const token = typeof window !== "undefined" ? localStorage.getItem("auth-token") : null;
       const res = await fetch(
         `${API_BASE}/api/v1/gkv-directory/search?q=${encodeURIComponent(q)}&limit=8`,
-        { credentials: "include" }
+        {
+          credentials: "include",
+          headers: token ? { Authorization: `Bearer ${token}` } : {},
+        }
       );
       if (!res.ok) throw new Error();
       const data = await res.json();
