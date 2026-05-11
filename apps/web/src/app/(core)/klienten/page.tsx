@@ -8,6 +8,12 @@ import { useTenant } from "@/contexts/TenantContext";
 import { AddressAutocomplete } from "@/components/molecules/AddressAutocomplete";
 import { PflegegradVerlauf } from "@/components/molecules/PflegegradVerlauf";
 import { Icd10Combobox } from "@/components/molecules/Icd10Combobox";
+import {
+  usePflegebudgetSummary,
+  useLeistungsplanungen,
+  useLnwStatus,
+} from "@/hooks/useLeistungsplanung";
+import { ÄrzteSection } from "@/components/molecules/ärzte";
 
 type StatusFilter = "active" | "interessent" | "archiv";
 type KlientStatus = "active" | "interessent" | "archiv";
@@ -594,6 +600,8 @@ function KlientDetail({
   );
 }
 
+const STORAGE_KEY = "stammdaten-sections-open";
+
 function StammdatenTab({
   klient,
   onEdit,
@@ -603,23 +611,17 @@ function StammdatenTab({
   onEdit?: () => void;
   onTabChange?: (tab: Tab) => void;
 }) {
-  const [openSections, setOpenSections] = useState<Record<string, boolean>>(() => {
-    if (typeof window !== "undefined") {
-      try {
-        const saved = localStorage.getItem("stammdaten-sections-open");
-        if (saved) return JSON.parse(saved) as Record<string, boolean>;
-      } catch {}
-    }
-    return {
-      basisdaten: true,
-      hausarzt: true,
-      kontakte: true,
-      "abrechnung-kv": true,
-      "klinische-informationen": true,
-      versorgung: true,
-      "betreuung-vollmacht": true,
-      "dsgvo-einwilligung": true,
-    };
+<<<<<<< HEAD
+  const [openSections, setOpenSections] = useState<Record<string, boolean>>({
+    basisdaten: true,
+    ärzte: true,
+    hausarzt: true,
+    kontakte: true,
+    "abrechnung-kv": true,
+    "klinische-informationen": true,
+    versorgung: true,
+    "betreuung-vollmacht": true,
+    "dsgvo-einwilligung": true,
   });
   const [isEditing, setIsEditing] = useState(false);
   const [editData, setEditData] = useState<Klient>(klient);
@@ -665,8 +667,24 @@ function StammdatenTab({
     fetchDocs();
   }, [klient.id]);
 
+  useEffect(() => {
+    const stored = localStorage.getItem(STORAGE_KEY);
+    if (stored) {
+      try {
+        const parsed = JSON.parse(stored);
+        setOpenSections(parsed);
+      } catch {
+        // ignore parse errors
+      }
+    }
+  }, []);
+
   const toggleSection = (sectionId: string) => {
-    setOpenSections((prev) => ({ ...prev, [sectionId]: !prev[sectionId] }));
+    setOpenSections((prev) => {
+      const newState = { ...prev, [sectionId]: !prev[sectionId] };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(newState));
+      return newState;
+    });
   };
 
   const handleEdit = () => {
@@ -935,17 +953,15 @@ function StammdatenTab({
         )}
       </AccordionSection>
 
-      {/* Section 2: Hausarzt */}
+      {/* Section 2: Ärzte */}
       <AccordionSection
-        id="hausarzt"
-        title="Hausarzt"
-        status="empty"
-        isOpen={openSections.hausarzt}
-        onToggle={() => toggleSection("hausarzt")}
+        id="ärzte"
+        title="Ärzte"
+        status="incomplete"
+        isOpen={openSections.ärzte}
+        onToggle={() => toggleSection("ärzte")}
       >
-        <div className="text-sm text-gray-500">
-          <p>Noch keine Daten eingetragen</p>
-        </div>
+        <ÄrzteSection clientId={klient.id} />
       </AccordionSection>
 
       {/* Section 3: Kontakte */}
