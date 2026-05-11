@@ -3,9 +3,9 @@ import { db } from "../src/client.js";
 import { tenants, users } from "../src/schema/index.js";
 import { eq } from "drizzle-orm";
 
-const TENANT_ID = "test-tenant-001";
-const DEMO_EMAIL = "board@aivio.test";
-const DEMO_PASSWORD = "AivioDemo2026!";
+const TENANT_ID = "sonnenschein-demo-001";
+const DEMO_EMAIL = "board@sonnenschein.pflege";
+const DEMO_PASSWORD = "Sonnenschein2026!";
 
 function hashPassword(password: string): string {
   const salt = randomBytes(16).toString("hex");
