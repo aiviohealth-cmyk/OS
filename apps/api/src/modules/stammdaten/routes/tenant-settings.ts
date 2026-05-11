@@ -1,7 +1,7 @@
 // @ts-nocheck
 import type { FastifyRequest, FastifyReply } from "fastify";
 import { db, tenants, tenantConfig, leistungskomplexe, eq } from "@aivio/db";
-import { uploadFile, getPresignedUrl } from "../../documentation/services/storage";
+import { uploadFile, getPresignedUrl } from "../../documentation/services/storage.js";
 
 export async function registerTenantSettingsRoutes(fastify: any) {
   // GET /api/v1/settings/tenant — tenant info + config merged
