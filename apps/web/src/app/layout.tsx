@@ -10,8 +10,12 @@ export const metadata: Metadata = {
   description: "Ambulante Pflege – digitalisiert.",
   viewport: "width=device-width, initial-scale=1, maximum-scale=5, user-scalable=yes",
   icons: {
-    icon: "/logo.png",
-    apple: "/logo.png",
+    icon: [
+      { url: "/favicon-16x16.png", sizes: "16x16" },
+      { url: "/favicon-32x32.png", sizes: "32x32" },
+      { url: "/favicon-48x48.png", sizes: "48x48" },
+    ],
+    apple: "/apple-touch-icon-180x180.png",
   },
 };
 
