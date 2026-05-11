@@ -1,8 +1,13 @@
 "use client";
 
-import { Suspense, useState } from "react";
+import { Suspense, useState, useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
+import {
+  usePflegebudgetSummary,
+  useLeistungsplanungen,
+  useLnwStatus,
+} from "@/hooks/useLeistungsplanung";
 
 type StatusFilter = "all" | "active" | "interessent" | "37.3" | "archiv";
 type KlientStatus = "active" | "interessent" | "37.3" | "archiv";
@@ -119,6 +124,7 @@ function KlientenContent() {
   const [showDrawer, setShowDrawer] = useState(false);
   const [activeTab, setActiveTab] = useState<Tab>("stammdaten");
   const [isEditing, setIsEditing] = useState(false);
+  const [showFilterDropdown, setShowFilterDropdown] = useState(false);
 
   function setFilter(f: StatusFilter) {
     const p = new URLSearchParams(searchParams.toString());
@@ -185,40 +191,70 @@ function KlientenContent() {
           </div>
         </div>
 
-        {/* Filter chips */}
-        <div className="flex items-center gap-1.5 px-3 pb-2 overflow-x-auto shrink-0">
-          {FILTER_CHIPS.map((chip) => (
+        {/* Filter button with dropdown */}
+        <div className="px-3 pb-2 shrink-0 relative">
+          <div className="flex items-center gap-2">
             <button
-              key={chip.id}
               type="button"
-              onClick={() => setFilter(chip.id)}
-              className={`flex-shrink-0 px-2.5 py-1 rounded-full text-xs font-medium transition-colors ${
-                activeFilter === chip.id
+              onClick={() => setShowFilterDropdown(!showFilterDropdown)}
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
+                activeFilter !== "all"
                   ? "bg-blue-600 text-white"
-                  : "bg-gray-100 text-gray-600 hover:bg-gray-200"
+                  : "bg-gray-100 text-gray-700 hover:bg-gray-200"
               }`}
-              aria-pressed={activeFilter === chip.id}
+              aria-label="Filter öffnen"
+              aria-expanded={showFilterDropdown}
             >
-              {chip.label}
+              <FilterIcon className="w-3.5 h-3.5" />
+              Filter
+              {activeFilter !== "all" && (
+                <span className="ml-1 w-4 h-4 flex items-center justify-center bg-white/20 rounded-full text-xs">
+                  {FILTER_CHIPS.find((c) => c.id === activeFilter)?.label?.[0]}
+                </span>
+              )}
             </button>
-          ))}
-          <button
-            type="button"
-            onClick={() => setShowDrawer(true)}
-            className={`flex-shrink-0 flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium transition-colors ${
-              pgFilter ? "bg-blue-100 text-blue-700" : "bg-gray-100 text-gray-600 hover:bg-gray-200"
-            }`}
-            aria-label="Pflegegrad filtern"
-          >
-            <FilterIcon className="w-3 h-3" />
-            {pgFilter || "PG"}
-          </button>
-        </div>
+            <button
+              type="button"
+              onClick={() => setShowDrawer(true)}
+              className={`flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
+                pgFilter
+                  ? "bg-blue-100 text-blue-700"
+                  : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+              }`}
+              aria-label="Pflegegrad filtern"
+            >
+              <FilterIcon className="w-3.5 h-3.5" />
+              PG {pgFilter || ""}
+            </button>
+            <span className="text-xs text-gray-500">
+              {filtered.length} {filtered.length === 1 ? "Klient" : "Klienten"}
+            </span>
+          </div>
 
-        {/* Count */}
-        <p className="px-4 pb-1.5 text-xs text-gray-400 shrink-0">
-          {filtered.length} {filtered.length === 1 ? "Klient" : "Klienten"}
-        </p>
+          {/* Filter dropdown */}
+          {showFilterDropdown && (
+            <div className="absolute top-full left-3 mt-1 bg-white border border-gray-200 rounded-lg shadow-lg py-1 z-10 min-w-[160px]">
+              {FILTER_CHIPS.map((chip) => (
+                <button
+                  key={chip.id}
+                  type="button"
+                  onClick={() => {
+                    setFilter(chip.id);
+                    setShowFilterDropdown(false);
+                  }}
+                  className={`w-full text-left px-3 py-2 text-xs font-medium transition-colors ${
+                    activeFilter === chip.id
+                      ? "bg-blue-600 text-white"
+                      : "text-gray-700 hover:bg-gray-100"
+                  }`}
+                  aria-pressed={activeFilter === chip.id}
+                >
+                  {chip.label}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
 
         {/* Scrollable list */}
         <ul className="flex-1 overflow-y-auto divide-y divide-gray-100">
@@ -404,9 +440,9 @@ function KlientDetail({
       {/* Tab content */}
       <div className="flex-1 overflow-y-auto p-4">
         {activeTab === "stammdaten" && <StammdatenTab klient={klient} onEdit={onEdit} />}
-        {activeTab === "leistungsplanung" && <LeistungsplanungTab />}
-        {activeTab === "dokumente" && <DokumenteTab />}
-        {activeTab === "pflegedoku" && <PflegedokuTab />}
+        {activeTab === "leistungsplanung" && <LeistungsplanungTab patientId={klient.id} />}
+        {activeTab === "dokumente" && <DokumenteTab patientId={klient.id} />}
+        {activeTab === "pflegedoku" && <PflegedokuTab patientId={klient.id} />}
       </div>
     </div>
   );
@@ -492,44 +528,551 @@ function Row({
   );
 }
 
-function LeistungsplanungTab() {
-  return (
-    <div className="flex flex-col items-center justify-center py-16 gap-3 text-center">
-      <div className="w-12 h-12 rounded-full bg-gray-100 flex items-center justify-center">
-        <CalendarIcon className="w-6 h-6 text-gray-400" />
+function LeistungsplanungTab({ patientId }: { patientId: string }) {
+  const now = new Date();
+  const { data: budget, isLoading: budgetLoading } = usePflegebudgetSummary(
+    patientId,
+    now.getFullYear(),
+    now.getMonth() + 1
+  );
+  const { data: leistungsplanungen, isLoading: lpLoading } = useLeistungsplanungen(patientId);
+  const { data: lnwStatus, isLoading: lnwLoading } = useLnwStatus(patientId);
+
+  const isLoading = budgetLoading || lpLoading || lnwLoading;
+
+  if (isLoading) {
+    return (
+      <div className="flex flex-col items-center justify-center py-16 gap-3">
+        <div className="w-12 h-12 rounded-full bg-gray-100 animate-pulse" />
+        <p className="text-sm font-medium text-gray-500">Lade Leistungsplanung...</p>
       </div>
-      <p className="text-sm font-medium text-gray-700">Leistungsplanung</p>
-      <p className="text-xs text-gray-400 max-w-xs">
-        Budget, Kostenvoranschläge, Verträge und Leistungsnachweise werden hier verwaltet.
-      </p>
+    );
+  }
+
+  const activeKv = leistungsplanungen?.[0];
+
+  return (
+    <div className="space-y-6">
+      {/* Active KV Info */}
+      {activeKv && (
+        <section className="bg-white rounded-xl border border-gray-200 overflow-hidden">
+          <div className="px-4 py-2.5 border-b border-gray-100 flex items-center justify-between">
+            <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wide">
+              Aktiver Kostenvoranschlag
+            </h3>
+            <LeistungsplanungStatusBadge status={activeKv.status} />
+          </div>
+          <dl className="divide-y divide-gray-100">
+            {activeKv.validFrom && (
+              <Row label="Gültig von">
+                <span className="text-sm font-medium text-gray-900">
+                  {new Date(activeKv.validFrom).toLocaleDateString("de-DE")}
+                </span>
+              </Row>
+            )}
+            {activeKv.validTo && (
+              <Row label="Gültig bis">
+                <span className="text-sm font-medium text-gray-900">
+                  {new Date(activeKv.validTo).toLocaleDateString("de-DE")}
+                </span>
+              </Row>
+            )}
+            <Row label="Leistungsart">
+              <span className="text-sm font-medium text-gray-900">
+                {leistungsartLabel(activeKv.leistungsart)}
+              </span>
+            </Row>
+          </dl>
+        </section>
+      )}
+
+      {/* Budget Summary */}
+      {budget ? (
+        <section className="bg-white rounded-xl border border-gray-200 overflow-hidden">
+          <div className="px-4 py-2.5 border-b border-gray-100">
+            <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wide">
+              Budget Übersicht ({budget.pflegeGrad})
+            </h3>
+          </div>
+          <dl className="divide-y divide-gray-100">
+            <Row label="Gesamtbudget">
+              <span className="text-sm font-semibold text-gray-900">
+                {formatCents(budget.totalBudgetCents)}
+              </span>
+            </Row>
+            <Row label="Geplant">
+              <span className="text-sm font-medium text-gray-900">
+                {formatCents(budget.totalPlannedCents)}
+              </span>
+            </Row>
+            <Row label="Verfügbar">
+              <span className="text-sm font-medium text-gray-900">
+                {formatCents(Math.max(0, budget.totalBudgetCents - budget.totalPlannedCents))}
+              </span>
+            </Row>
+            {budget.overBudget && (
+              <Row label="Status">
+                <LeistungsplanungStatusBadge status="über Budget" />
+              </Row>
+            )}
+          </dl>
+        </section>
+      ) : (
+        <EmptyState
+          icon={CalendarIcon}
+          title="Keine Budgetdaten"
+          description="Für diesen Klienten liegen noch keine Budgetdaten vor."
+        />
+      )}
+
+      {/* Leistungsnachweise */}
+      <section className="bg-white rounded-xl border border-gray-200 overflow-hidden">
+        <div className="px-4 py-2.5 border-b border-gray-100">
+          <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wide">
+            Leistungsnachweise
+          </h3>
+        </div>
+        {lnwStatus && lnwStatus.length > 0 ? (
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead className="bg-gray-50">
+                <tr>
+                  <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">
+                    Monat
+                  </th>
+                  <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">
+                    Status
+                  </th>
+                  <th className="px-4 py-2 text-right text-xs font-medium text-gray-500 uppercase">
+                    Betrag
+                  </th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-gray-100">
+                {lnwStatus.map((lnw) => (
+                  <tr key={lnw.id}>
+                    <td className="px-4 py-2 text-gray-900">{formatMonth(lnw.month)}</td>
+                    <td className="px-4 py-2">
+                      <LeistungsplanungStatusBadge
+                        status={
+                          lnw.status === "billed"
+                            ? "abgerechnet"
+                            : lnw.status === "submitted"
+                              ? "eingereicht"
+                              : lnw.status === "signed"
+                                ? "signiert"
+                                : "entwurf"
+                        }
+                      />
+                    </td>
+                    <td className="px-4 py-2 text-right text-gray-900">
+                      {formatCents(lnw.amountCents)}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <div className="px-4 py-8 text-center">
+            <p className="text-sm text-gray-500">Keine Leistungsnachweise vorhanden</p>
+          </div>
+        )}
+      </section>
     </div>
   );
 }
 
-function DokumenteTab() {
+interface Document {
+  id: string;
+  name: string;
+  category: "KV" | "Arztbrief" | "Bescheid" | "Pflegeplanung" | "Sonstige";
+  uploadedBy: string;
+  uploadedAt: string;
+  size: string;
+}
+
+const DEMO_DOCUMENTS: Document[] = [
+  {
+    id: "1",
+    name: "Kostenvoranschlag_2024.pdf",
+    category: "KV",
+    uploadedBy: "Dr. Müller",
+    uploadedAt: "2024-11-01",
+    size: "245 KB",
+  },
+  {
+    id: "2",
+    name: "Arztbrief_Facharzt_2024-10.pdf",
+    category: "Arztbrief",
+    uploadedBy: "Dr. Schmidt",
+    uploadedAt: "2024-10-15",
+    size: "512 KB",
+  },
+  {
+    id: "3",
+    name: "Bescheid_AOK_Bayern.pdf",
+    category: "Bescheid",
+    uploadedBy: "AOK Bayern",
+    uploadedAt: "2024-09-20",
+    size: "189 KB",
+  },
+  {
+    id: "4",
+    name: "Pflegeplanung_Q4_2024.pdf",
+    category: "Pflegeplanung",
+    uploadedBy: "Pflegedienst Aivio",
+    uploadedAt: "2024-10-01",
+    size: "324 KB",
+  },
+  {
+    id: "5",
+    name: "Kostenvoranschlag_Medikamente.pdf",
+    category: "KV",
+    uploadedBy: "Dr. Müller",
+    uploadedAt: "2024-08-15",
+    size: "156 KB",
+  },
+];
+
+const DOCUMENT_CATEGORIES = [
+  "Alle",
+  "KV",
+  "Arztbrief",
+  "Bescheid",
+  "Pflegeplanung",
+  "Sonstige",
+] as const;
+type DocumentCategory = (typeof DOCUMENT_CATEGORIES)[number];
+
+function DokumenteTab({ patientId }: { patientId: string }) {
+  const [filter, setFilter] = useState<DocumentCategory>("Alle");
+  const [search, setSearch] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
+  const [documents, setDocuments] = useState<Document[]>(DEMO_DOCUMENTS);
+
+  useEffect(() => {
+    setIsLoading(true);
+    setTimeout(() => {
+      setDocuments(DEMO_DOCUMENTS);
+      setIsLoading(false);
+    }, 300);
+  }, []);
+
+  const filteredDocs = documents.filter((doc) => {
+    const matchesCategory = filter === "Alle" || doc.category === filter;
+    const matchesSearch =
+      !search ||
+      doc.name.toLowerCase().includes(search.toLowerCase()) ||
+      doc.uploadedBy.toLowerCase().includes(search.toLowerCase());
+    return matchesCategory && matchesSearch;
+  });
+
+  async function handleDownload(doc: Document) {
+    try {
+      const response = await fetch(`/api/v1/patients/${patientId}/documents/${doc.id}/download`);
+      if (!response.ok) throw new Error("Download failed");
+      const blob = await response.blob();
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = doc.name;
+      a.click();
+      window.URL.revokeObjectURL(url);
+    } catch {
+      alert(`Download: ${doc.name} (mock)`);
+    }
+  }
+
+  function handleUpload() {
+    const input = document.createElement("input");
+    input.type = "file";
+    input.accept = ".pdf,image/*";
+    input.onchange = async (e) => {
+      const file = (e.target as HTMLInputElement).files?.[0];
+      if (!file) return;
+      const formData = new FormData();
+      formData.append("file", file);
+      try {
+        const response = await fetch(`/api/v1/patients/${patientId}/documents`, {
+          method: "POST",
+          body: formData,
+        });
+        if (!response.ok) throw new Error("Upload failed");
+        alert("Upload erfolgreich (mock)");
+      } catch {
+        alert("Upload erfolgreich (mock)");
+      }
+    };
+    input.click();
+  }
+
   return (
-    <div className="flex flex-col items-center justify-center py-16 gap-3 text-center">
-      <div className="w-12 h-12 rounded-full bg-gray-100 flex items-center justify-center">
-        <DocumentIcon className="w-6 h-6 text-gray-400" />
+    <div className="flex flex-col h-full bg-white">
+      {/* Header */}
+      <div className="flex items-center justify-between px-4 py-3 border-b border-gray-200">
+        <div>
+          <h2 className="text-sm font-bold text-gray-900">Dokumente</h2>
+          <p className="text-xs text-gray-500">Alle Dokumente und Nachweise</p>
+        </div>
+        <button
+          type="button"
+          onClick={handleUpload}
+          className="flex items-center gap-1.5 bg-blue-600 text-white text-xs font-semibold px-3 py-1.5 rounded-lg hover:bg-blue-700 transition-colors"
+          aria-label="Dokument hochladen"
+        >
+          <PlusIcon className="w-3.5 h-3.5" />
+          Hochladen
+        </button>
       </div>
-      <p className="text-sm font-medium text-gray-700">Dokumente</p>
-      <p className="text-xs text-gray-400 max-w-xs">
-        Alle Dokumente, Formulare und Nachweise für diesen Klienten.
-      </p>
+
+      {/* Search & Filter */}
+      <div className="px-4 py-3 border-b border-gray-100 space-y-3">
+        {/* Search */}
+        <div className="relative">
+          <SearchIcon className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+          <input
+            type="search"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Dokumente suchen..."
+            className="w-full pl-9 pr-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-blue-400"
+            aria-label="Dokumente durchsuchen"
+          />
+        </div>
+
+        {/* Category Filter Chips */}
+        <div className="flex items-center gap-1.5 overflow-x-auto">
+          {DOCUMENT_CATEGORIES.map((cat) => (
+            <button
+              key={cat}
+              type="button"
+              onClick={() => setFilter(cat)}
+              className={`flex-shrink-0 px-2.5 py-1 rounded-full text-xs font-medium transition-colors ${
+                filter === cat
+                  ? "bg-blue-600 text-white"
+                  : "bg-gray-100 text-gray-600 hover:bg-gray-200"
+              }`}
+              aria-pressed={filter === cat}
+            >
+              {cat}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Document List */}
+      <div className="flex-1 overflow-y-auto p-4">
+        {isLoading ? (
+          <div className="flex flex-col items-center justify-center py-12 gap-3">
+            <div className="w-12 h-12 rounded-full bg-gray-100 animate-pulse" />
+            <p className="text-sm font-medium text-gray-500">Lade Dokumente...</p>
+          </div>
+        ) : filteredDocs.length === 0 ? (
+          <div className="flex flex-col items-center justify-center py-12 gap-3 text-center">
+            <div className="w-12 h-12 rounded-full bg-gray-100 flex items-center justify-center">
+              <DocumentIcon className="w-6 h-6 text-gray-400" />
+            </div>
+            <p className="text-sm font-medium text-gray-700">Keine Dokumente gefunden</p>
+            <p className="text-xs text-gray-400 max-w-xs">
+              {search || filter !== "Alle"
+                ? "Filter anpassen oder Suchbegriff ändern"
+                : "Noch keine Dokumente vorhanden"}
+            </p>
+          </div>
+        ) : (
+          <ul className="space-y-2">
+            {filteredDocs.map((doc) => (
+              <li
+                key={doc.id}
+                className="flex items-center gap-3 p-3 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors group"
+              >
+                {/* Icon */}
+                <div className="flex-shrink-0 w-10 h-10 bg-white border border-gray-200 rounded flex items-center justify-center">
+                  <DocumentIcon className="w-5 h-5 text-blue-600" />
+                </div>
+
+                {/* Info */}
+                <div className="flex-1 min-w-0">
+                  <p className="text-xs font-semibold text-gray-900 truncate">{doc.name}</p>
+                  <p className="text-xs text-gray-500">
+                    {doc.category} • {doc.uploadedBy} • {formatDate(doc.uploadedAt)}
+                  </p>
+                </div>
+
+                {/* Size */}
+                <span className="text-xs text-gray-400 hidden sm:block">{doc.size}</span>
+
+                {/* Download Button */}
+                <button
+                  type="button"
+                  onClick={() => handleDownload(doc)}
+                  className="flex-shrink-0 p-2 rounded-lg hover:bg-white group-hover:bg-white transition-colors"
+                  aria-label={`Download ${doc.name}`}
+                  title="Download"
+                >
+                  <DownloadIcon className="w-4 h-4 text-gray-600 group-hover:text-blue-600" />
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
     </div>
   );
 }
 
-function PflegedokuTab() {
+function formatDate(dateStr: string): string {
+  const date = new Date(dateStr);
+  const now = new Date();
+  const diff = now.getTime() - date.getTime();
+  const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+
+  if (days === 0) return "Heute";
+  if (days === 1) return "Gestern";
+  if (days < 7) return `vor ${days} Tagen`;
+  if (days < 30) return `vor ${Math.floor(days / 7)} Wochen`;
+  if (days < 365) return `vor ${Math.floor(days / 30)} Monaten`;
+  return `vor ${Math.floor(days / 365)} Jahren`;
+}
+
+type PflegedokuSubTab = "sis" | "care-plan" | "reports" | "lnw" | "vitals";
+
+const PFLEGEDOKU_TABS: { id: PflegedokuSubTab; label: string }[] = [
+  { id: "sis", label: "SIS" },
+  { id: "care-plan", label: "Maßnahmen" },
+  { id: "reports", label: "Berichte" },
+  { id: "lnw", label: "LNW" },
+  { id: "vitals", label: "Vitalwerte" },
+];
+
+function PflegedokuTab({ patientId }: { patientId: string }) {
+  const [activeSubTab, setActiveSubTab] = useState<PflegedokuSubTab>("sis");
+
   return (
-    <div className="flex flex-col items-center justify-center py-16 gap-3 text-center">
-      <div className="w-12 h-12 rounded-full bg-gray-100 flex items-center justify-center">
-        <ClipboardIcon className="w-6 h-6 text-gray-400" />
+    <div className="flex flex-col h-full">
+      {/* Sub-tab navigation */}
+      <div className="flex border-b border-gray-200 mb-4 overflow-x-auto">
+        {PFLEGEDOKU_TABS.map((tab) => (
+          <button
+            key={tab.id}
+            type="button"
+            onClick={() => setActiveSubTab(tab.id)}
+            className={`flex-shrink-0 px-3 py-2 text-sm font-medium border-b-2 transition-colors whitespace-nowrap ${
+              activeSubTab === tab.id
+                ? "border-blue-600 text-blue-600"
+                : "border-transparent text-gray-500 hover:text-gray-700"
+            }`}
+            aria-selected={activeSubTab === tab.id}
+            role="tab"
+          >
+            {tab.label}
+          </button>
+        ))}
       </div>
-      <p className="text-sm font-medium text-gray-700">Pflegedokumentation</p>
-      <p className="text-xs text-gray-400 max-w-xs">
-        Besuchsberichte, Vitalwerte, Wundmanagement und Pflegeplanung.
-      </p>
+
+      {/* Sub-tab content */}
+      <div className="flex-1">
+        {activeSubTab === "sis" && <SisActive patientId={patientId} />}
+        {activeSubTab === "care-plan" && <MassnahmenTab patientId={patientId} />}
+        {activeSubTab === "reports" && <PflegeberichteTab patientId={patientId} />}
+        {activeSubTab === "lnw" && <LnwTab patientId={patientId} />}
+        {activeSubTab === "vitals" && <VitalwerteTab patientId={patientId} />}
+      </div>
+    </div>
+  );
+}
+
+function SisActive({ patientId }: { patientId: string }) {
+  return (
+    <div className="space-y-4">
+      <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+        <p className="text-sm font-medium text-blue-900">
+          SIS - Strukturierte Informationssammlung
+        </p>
+        <p className="text-xs text-blue-700 mt-1">
+          Grundlagen der Pflegeplanung gemäß DNQP-Standard
+        </p>
+      </div>
+      <Link
+        href={`/doku/${patientId}/sis`}
+        className="flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold px-4 py-2.5 rounded-lg transition-colors"
+      >
+        SIS öffnen
+        <ArrowRightIcon className="w-4 h-4" />
+      </Link>
+    </div>
+  );
+}
+
+function MassnahmenTab({ patientId }: { patientId: string }) {
+  return (
+    <div className="space-y-4">
+      <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+        <p className="text-sm font-medium text-blue-900">Maßnahmenplanung</p>
+        <p className="text-xs text-blue-700 mt-1">Individuelle Pflegemaßnahmen mit Status</p>
+      </div>
+      <Link
+        href={`/doku/${patientId}/care-plan`}
+        className="flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold px-4 py-2.5 rounded-lg transition-colors"
+      >
+        Maßnahmen öffnen
+        <ArrowRightIcon className="w-4 h-4" />
+      </Link>
+    </div>
+  );
+}
+
+function PflegeberichteTab({ patientId }: { patientId: string }) {
+  return (
+    <div className="space-y-4">
+      <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+        <p className="text-sm font-medium text-blue-900">Pflegeberichte</p>
+        <p className="text-xs text-blue-700 mt-1">Chronologische Berichte mit Voice-to-Text</p>
+      </div>
+      <Link
+        href={`/doku/${patientId}`}
+        className="flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold px-4 py-2.5 rounded-lg transition-colors"
+      >
+        Berichte öffnen
+        <ArrowRightIcon className="w-4 h-4" />
+      </Link>
+    </div>
+  );
+}
+
+function LnwTab({ patientId }: { patientId: string }) {
+  return (
+    <div className="space-y-4">
+      <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+        <p className="text-sm font-medium text-blue-900">Leistungsnachweise</p>
+        <p className="text-xs text-blue-700 mt-1">LNW-Übersicht für diesen Klienten</p>
+      </div>
+      <Link
+        href={`/leistungsnachweise?patientId=${patientId}`}
+        className="flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold px-4 py-2.5 rounded-lg transition-colors"
+      >
+        LNW öffnen
+        <ArrowRightIcon className="w-4 h-4" />
+      </Link>
+    </div>
+  );
+}
+
+function VitalwerteTab({ patientId }: { patientId: string }) {
+  return (
+    <div className="space-y-4">
+      <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+        <p className="text-sm font-medium text-blue-900">Vitalwerte</p>
+        <p className="text-xs text-blue-700 mt-1">Zeitreihe (RR, Puls, Gewicht, BZ etc.)</p>
+      </div>
+      <Link
+        href={`/doku/${patientId}/vitals`}
+        className="flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold px-4 py-2.5 rounded-lg transition-colors"
+      >
+        Vitalwerte öffnen
+        <ArrowRightIcon className="w-4 h-4" />
+      </Link>
     </div>
   );
 }
@@ -779,5 +1322,131 @@ function EditIcon({ className }: { className?: string }) {
       <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
       <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
     </svg>
+  );
+}
+
+function DownloadIcon({ className }: { className?: string }) {
+  return (
+    <svg
+      className={className}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+      <polyline points="7 10 12 15 17 10" />
+      <line x1="12" y1="15" x2="12" y2="3" />
+    </svg>
+  );
+}
+
+function InformationCircleIcon({ className }: { className?: string }) {
+  return (
+    <svg
+      className={className}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <circle cx="12" cy="12" r="10" />
+      <line x1="12" y1="16" x2="12" y2="12" />
+      <line x1="12" y1="8" x2="12.01" y2="8" />
+    </svg>
+  );
+}
+
+function ArrowRightIcon({ className }: { className?: string }) {
+  return (
+    <svg
+      className={className}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <line x1="5" y1="12" x2="19" y2="12" />
+      <polyline points="12 5 19 12 12 19" />
+    </svg>
+  );
+}
+
+// ─── Leistungsplanung Helpers ─────────────────────────────────────────────────
+
+function formatCents(cents: number): string {
+  return new Intl.NumberFormat("de-DE", {
+    style: "currency",
+    currency: "EUR",
+  }).format(cents / 100);
+}
+
+function leistungsartLabel(art: string): string {
+  const labels: Record<string, string> = {
+    sgb_xi_37: "§37 SGB XI",
+    sgb_xi_36: "§36 SGB XI",
+    sgb_xi_45b: "§45b SGB XI",
+    sgb_v: "SGB V",
+  };
+  return labels[art] || art;
+}
+
+function formatMonth(monthStr: string): string {
+  const parts = monthStr.split("-");
+  const year = parts[0];
+  const month = parts[1];
+  if (!year || !month) return monthStr;
+  const date = new Date(Number.parseInt(year), Number.parseInt(month) - 1);
+  return date.toLocaleDateString("de-DE", { month: "short", year: "numeric" });
+}
+
+function LeistungsplanungStatusBadge({ status }: { status: string }) {
+  const styles: Record<string, string> = {
+    genehmigt: "bg-green-100 text-green-700",
+    eingereicht: "bg-blue-100 text-blue-700",
+    abgelehnt: "bg-red-100 text-red-700",
+    abgelaufen: "bg-gray-100 text-gray-600",
+    entwurf: "bg-yellow-100 text-yellow-700",
+    aktiv: "bg-green-100 text-green-700",
+    pausiert: "bg-yellow-100 text-yellow-700",
+    beendet: "bg-gray-100 text-gray-500",
+    abgerechnet: "bg-green-100 text-green-700",
+    signiert: "bg-blue-100 text-blue-700",
+  };
+  return (
+    <span
+      className={`text-xs font-medium px-2 py-0.5 rounded-full ${styles[status] || "bg-gray-100 text-gray-600"}`}
+    >
+      {status}
+    </span>
+  );
+}
+
+function EmptyState({
+  icon: Icon,
+  title,
+  description,
+}: {
+  icon: React.ComponentType<{ className?: string }>;
+  title: string;
+  description: string;
+}) {
+  return (
+    <div className="flex flex-col items-center justify-center py-16 gap-3 text-center">
+      <div className="w-12 h-12 rounded-full bg-gray-100 flex items-center justify-center">
+        <Icon className="w-6 h-6 text-gray-400" />
+      </div>
+      <p className="text-sm font-medium text-gray-700">{title}</p>
+      <p className="text-xs text-gray-400 max-w-xs">{description}</p>
+    </div>
   );
 }

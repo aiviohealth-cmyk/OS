@@ -148,6 +148,7 @@ export function GkvSearchCombobox({
         )}
       </div>
       {isOpen && (
+        // biome-ignore lint/a11y/useSemanticElements: custom ARIA combobox pattern
         <div
           id={listboxId}
           className="absolute z-50 mt-1 w-full bg-white border border-gray-200 rounded-xl shadow-lg max-h-64 overflow-y-auto"
@@ -155,11 +156,10 @@ export function GkvSearchCombobox({
           tabIndex={-1}
         >
           {results.length === 0 ? (
-            <div className="px-3 py-3 text-sm text-gray-400" role="option" aria-selected={false}>
-              Keine Kasse gefunden
-            </div>
+            <div className="px-3 py-3 text-sm text-gray-400">Keine Kasse gefunden</div>
           ) : (
             results.map((entry, i) => (
+              // biome-ignore lint/a11y/useSemanticElements: custom ARIA combobox option pattern
               <div
                 key={entry.id}
                 role="option"
