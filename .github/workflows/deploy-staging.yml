@@ -95,8 +95,15 @@ jobs:
           source: "k8s/"
           target: "/opt/aivio/"
 
+      - name: Setup SSH for deploy
+        run: |
+          mkdir -p ~/.ssh
+          echo "${{ secrets.STAGING_SSH_KEY }}" > ~/.ssh/staging_key
+          chmod 600 ~/.ssh/staging_key
+          ssh-keyscan -H ${{ env.DEPLOY_HOST }} >> ~/.ssh/known_hosts 2>/dev/null
+
       - name: Deploy to staging server
-        uses: appleboy/ssh-action@v1
+        timeout-minutes: 20
         env:
           GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GHCR_USER: ${{ github.actor }}
@@ -107,139 +114,149 @@ jobs:
           STRIPE_ANNUAL_PRICE_ID: ${{ secrets.STRIPE_ANNUAL_PRICE_ID }}
           PAPERCLIP_CRASHLOOP_SECRET: ${{ secrets.PAPERCLIP_CRASHLOOP_WEBHOOK_SECRET }}
           PAPERCLIP_API_URL: ${{ secrets.PAPERCLIP_API_URL }}
-        with:
-          host: ${{ env.DEPLOY_HOST }}
-          username: root
-          key: ${{ secrets.STAGING_SSH_KEY }}
-          envs: GHCR_TOKEN,GHCR_USER,SENDGRID_API_KEY,STRIPE_SECRET_KEY,STRIPE_WEBHOOK_SECRET,STRIPE_MONTHLY_PRICE_ID,STRIPE_ANNUAL_PRICE_ID,PAPERCLIP_CRASHLOOP_SECRET,PAPERCLIP_API_URL
-          command_timeout: 15m
-          script: |
-            set -e
-            export IMAGE_TAG=staging-${{ github.sha }}
-            export API_IMAGE=${{ env.IMAGE_PREFIX }}/aivio-api:$IMAGE_TAG
-            export WEB_IMAGE=${{ env.IMAGE_PREFIX }}/aivio-web:$IMAGE_TAG
-            export KUBECONFIG=/etc/rancher/k3s/k3s.yaml
+        run: |
+          set -e
+          IMAGE_TAG="staging-${{ github.sha }}"
+          API_IMAGE="${{ env.IMAGE_PREFIX }}/aivio-api:${IMAGE_TAG}"
+          WEB_IMAGE="${{ env.IMAGE_PREFIX }}/aivio-web:${IMAGE_TAG}"
+          DEPLOY_SHA="${{ github.sha }}"
+          DEPLOY_REF="${{ github.ref_name }}"
 
-            if [ -n "${SENDGRID_API_KEY}" ]; then
-              kubectl patch secret aivio-secrets -n aivio-staging \
-                --type=json \
-                -p="[{\"op\":\"add\",\"path\":\"/data/sendgrid-api-key\",\"value\":\"$(echo -n "${SENDGRID_API_KEY}" | base64 -w 0)\"}]"
-            fi
+          # Build safe export block for remote environment (printf %q handles special chars)
+          REMOTE_ENV=$(printf \
+            'export GHCR_TOKEN=%q; export GHCR_USER=%q; export SENDGRID_API_KEY=%q; export STRIPE_SECRET_KEY=%q; export STRIPE_WEBHOOK_SECRET=%q; export STRIPE_MONTHLY_PRICE_ID=%q; export STRIPE_ANNUAL_PRICE_ID=%q; export PAPERCLIP_CRASHLOOP_SECRET=%q; export PAPERCLIP_API_URL=%q; export IMAGE_TAG=%q; export API_IMAGE=%q; export WEB_IMAGE=%q; export DEPLOY_SHA=%q; export DEPLOY_REF=%q; export KUBECONFIG=/etc/rancher/k3s/k3s.yaml' \
+            "$GHCR_TOKEN" "$GHCR_USER" "$SENDGRID_API_KEY" "$STRIPE_SECRET_KEY" \
+            "$STRIPE_WEBHOOK_SECRET" "$STRIPE_MONTHLY_PRICE_ID" "$STRIPE_ANNUAL_PRICE_ID" \
+            "$PAPERCLIP_CRASHLOOP_SECRET" "$PAPERCLIP_API_URL" \
+            "$IMAGE_TAG" "$API_IMAGE" "$WEB_IMAGE" "$DEPLOY_SHA" "$DEPLOY_REF")
 
-            if [ -n "${STRIPE_SECRET_KEY}" ]; then
-              kubectl patch secret aivio-secrets -n aivio-staging \
-                --type=json \
-                -p="[{\"op\":\"add\",\"path\":\"/data/stripe-secret-key\",\"value\":\"$(echo -n "${STRIPE_SECRET_KEY}" | base64 -w 0)\"}]"
-            fi
-            if [ -n "${STRIPE_WEBHOOK_SECRET}" ]; then
-              kubectl patch secret aivio-secrets -n aivio-staging \
-                --type=json \
-                -p="[{\"op\":\"add\",\"path\":\"/data/stripe-webhook-secret\",\"value\":\"$(echo -n "${STRIPE_WEBHOOK_SECRET}" | base64 -w 0)\"}]"
-            fi
-            if [ -n "${STRIPE_MONTHLY_PRICE_ID}" ]; then
-              kubectl patch secret aivio-secrets -n aivio-staging \
-                --type=json \
-                -p="[{\"op\":\"add\",\"path\":\"/data/stripe-monthly-price-id\",\"value\":\"$(echo -n "${STRIPE_MONTHLY_PRICE_ID}" | base64 -w 0)\"}]"
-            fi
-            if [ -n "${STRIPE_ANNUAL_PRICE_ID}" ]; then
-              kubectl patch secret aivio-secrets -n aivio-staging \
-                --type=json \
-                -p="[{\"op\":\"add\",\"path\":\"/data/stripe-annual-price-id\",\"value\":\"$(echo -n "${STRIPE_ANNUAL_PRICE_ID}" | base64 -w 0)\"}]"
-            fi
+          ssh -i ~/.ssh/staging_key \
+            -o StrictHostKeyChecking=no \
+            -o ConnectTimeout=30 \
+            -o ServerAliveInterval=30 \
+            root@${{ env.DEPLOY_HOST }} \
+            "${REMOTE_ENV}; bash -s" << 'DEPLOY_SCRIPT'
+          set -e
 
-            # Create/refresh GHCR image pull secret
-            kubectl create secret docker-registry ghcr-pull-secret \
-              --docker-server=ghcr.io \
-              --docker-username="${GHCR_USER}" \
-              --docker-password="${GHCR_TOKEN}" \
-              -n aivio-staging \
-              --dry-run=client -o yaml | kubectl apply -f -
+          if [ -n "${SENDGRID_API_KEY}" ]; then
+            kubectl patch secret aivio-secrets -n aivio-staging \
+              --type=json \
+              -p="[{\"op\":\"add\",\"path\":\"/data/sendgrid-api-key\",\"value\":\"$(echo -n "${SENDGRID_API_KEY}" | base64 -w 0)\"}]"
+          fi
 
-            # Apply manifests (updates image refs in deployment spec)
-            envsubst < /opt/aivio/k8s/staging/api.yaml | kubectl apply -f -
-            envsubst < /opt/aivio/k8s/staging/web.yaml | kubectl apply -f -
-            kubectl apply -f /opt/aivio/k8s/staging/ingress.yaml
+          if [ -n "${STRIPE_SECRET_KEY}" ]; then
+            kubectl patch secret aivio-secrets -n aivio-staging \
+              --type=json \
+              -p="[{\"op\":\"add\",\"path\":\"/data/stripe-secret-key\",\"value\":\"$(echo -n "${STRIPE_SECRET_KEY}" | base64 -w 0)\"}]"
+          fi
+          if [ -n "${STRIPE_WEBHOOK_SECRET}" ]; then
+            kubectl patch secret aivio-secrets -n aivio-staging \
+              --type=json \
+              -p="[{\"op\":\"add\",\"path\":\"/data/stripe-webhook-secret\",\"value\":\"$(echo -n "${STRIPE_WEBHOOK_SECRET}" | base64 -w 0)\"}]"
+          fi
+          if [ -n "${STRIPE_MONTHLY_PRICE_ID}" ]; then
+            kubectl patch secret aivio-secrets -n aivio-staging \
+              --type=json \
+              -p="[{\"op\":\"add\",\"path\":\"/data/stripe-monthly-price-id\",\"value\":\"$(echo -n "${STRIPE_MONTHLY_PRICE_ID}" | base64 -w 0)\"}]"
+          fi
+          if [ -n "${STRIPE_ANNUAL_PRICE_ID}" ]; then
+            kubectl patch secret aivio-secrets -n aivio-staging \
+              --type=json \
+              -p="[{\"op\":\"add\",\"path\":\"/data/stripe-annual-price-id\",\"value\":\"$(echo -n "${STRIPE_ANNUAL_PRICE_ID}" | base64 -w 0)\"}]"
+          fi
 
-            # Run DB migrations BEFORE rollout restart using the new image.
-            # aivio-secrets key is "database-url" (hyphen), migrate.js reads DATABASE_URL.
-            # Use valueFrom.secretKeyRef to map the hyphenated key to the expected env var name.
-            MIGRATE_POD="aivio-migrate-${{ github.sha }}"
-            kubectl delete pod "$MIGRATE_POD" -n aivio-staging --ignore-not-found
-            cat <<EOF | kubectl apply -f -
-            apiVersion: v1
-            kind: Pod
-            metadata:
-              name: $MIGRATE_POD
-              namespace: aivio-staging
-            spec:
-              restartPolicy: Never
-              imagePullSecrets:
-                - name: ghcr-pull-secret
-              containers:
-                - name: aivio-migrate
-                  image: $API_IMAGE
-                  imagePullPolicy: Always
-                  command: ["node", "packages/db/dist/migrate.js"]
-                  env:
-                    - name: DATABASE_URL
-                      valueFrom:
-                        secretKeyRef:
-                          name: aivio-secrets
-                          key: database-url
-                    - name: NODE_ENV
-                      value: production
-            EOF
+          # Create/refresh GHCR image pull secret
+          kubectl create secret docker-registry ghcr-pull-secret \
+            --docker-server=ghcr.io \
+            --docker-username="${GHCR_USER}" \
+            --docker-password="${GHCR_TOKEN}" \
+            -n aivio-staging \
+            --dry-run=client -o yaml | kubectl apply -f -
 
-            # Wait for migration pod to complete (max 3 min)
-            echo "Waiting for migration pod to complete..."
-            kubectl wait pod "$MIGRATE_POD" -n aivio-staging \
-              --for=condition=Ready --timeout=60s 2>/dev/null || true
-            kubectl wait pod "$MIGRATE_POD" -n aivio-staging \
-              --for=jsonpath='{.status.phase}'=Succeeded --timeout=180s || {
-              echo "=== Migration pod logs ==="
-              kubectl logs "$MIGRATE_POD" -n aivio-staging 2>&1 || true
-              echo "=== Migration pod status ==="
-              kubectl get pod "$MIGRATE_POD" -n aivio-staging -o jsonpath='{.status.phase}'
-              # Continue anyway — migrations may have partially applied
-            }
-            echo "=== Migration pod output ==="
+          # Apply manifests (updates image refs in deployment spec)
+          envsubst < /opt/aivio/k8s/staging/api.yaml | kubectl apply -f -
+          envsubst < /opt/aivio/k8s/staging/web.yaml | kubectl apply -f -
+          kubectl apply -f /opt/aivio/k8s/staging/ingress.yaml
+
+          # Run DB migrations BEFORE rollout restart using the new image.
+          MIGRATE_POD="aivio-migrate-${DEPLOY_SHA}"
+          kubectl delete pod "$MIGRATE_POD" -n aivio-staging --ignore-not-found
+          cat <<EOF | kubectl apply -f -
+          apiVersion: v1
+          kind: Pod
+          metadata:
+            name: $MIGRATE_POD
+            namespace: aivio-staging
+          spec:
+            restartPolicy: Never
+            imagePullSecrets:
+              - name: ghcr-pull-secret
+            containers:
+              - name: aivio-migrate
+                image: $API_IMAGE
+                imagePullPolicy: Always
+                command: ["node", "packages/db/dist/migrate.js"]
+                env:
+                  - name: DATABASE_URL
+                    valueFrom:
+                      secretKeyRef:
+                        name: aivio-secrets
+                        key: database-url
+                  - name: NODE_ENV
+                    value: production
+          EOF
+
+          # Wait for migration pod to complete (max 3 min)
+          echo "Waiting for migration pod to complete..."
+          kubectl wait pod "$MIGRATE_POD" -n aivio-staging \
+            --for=condition=Ready --timeout=60s 2>/dev/null || true
+          kubectl wait pod "$MIGRATE_POD" -n aivio-staging \
+            --for=jsonpath='{.status.phase}'=Succeeded --timeout=180s || {
+            echo "=== Migration pod logs ==="
             kubectl logs "$MIGRATE_POD" -n aivio-staging 2>&1 || true
-            kubectl delete pod "$MIGRATE_POD" -n aivio-staging --ignore-not-found
+            echo "=== Migration pod status ==="
+            kubectl get pod "$MIGRATE_POD" -n aivio-staging -o jsonpath='{.status.phase}'
+            # Continue anyway — migrations may have partially applied
+          }
+          echo "=== Migration pod output ==="
+          kubectl logs "$MIGRATE_POD" -n aivio-staging 2>&1 || true
+          kubectl delete pod "$MIGRATE_POD" -n aivio-staging --ignore-not-found
 
-            # Now restart pods — schema is ready
-            kubectl rollout restart deployment/aivio-api -n aivio-staging
-            kubectl rollout restart deployment/aivio-web -n aivio-staging
+          # Now restart pods — schema is ready
+          kubectl rollout restart deployment/aivio-api -n aivio-staging
+          kubectl rollout restart deployment/aivio-web -n aivio-staging
 
-            # Wait for rollout — 8m; dump diagnostics and alert Paperclip on failure
-            kubectl rollout status deployment/aivio-api -n aivio-staging --timeout=8m || {
-              echo "=== aivio-api rollout failed — pod describe ==="
-              kubectl describe pods -n aivio-staging -l app=aivio-api | tail -50
-              echo "=== aivio-api pod logs ==="
-              POD_LOGS=$(kubectl logs -n aivio-staging -l app=aivio-api --tail=50 2>&1 || \
-                kubectl logs -n aivio-staging -l app=aivio-api --previous --tail=50 2>&1 || \
-                echo "No logs available")
-              echo "$POD_LOGS"
-              RESTART_COUNT=$(kubectl get pods -n aivio-staging -l app=aivio-api \
-                -o jsonpath='{.items[0].status.containerStatuses[0].restartCount}' 2>/dev/null || echo "unknown")
-              POD_NAME=$(kubectl get pods -n aivio-staging -l app=aivio-api \
-                -o jsonpath='{.items[0].metadata.name}' 2>/dev/null || echo "unknown")
-              if [ -n "${PAPERCLIP_CRASHLOOP_SECRET}" ] && [ -n "${PAPERCLIP_API_URL}" ]; then
-                ALERT_PAYLOAD=$(printf '{"event":"crashloop_detected","pod_name":"%s","restart_count":"%s","sha":"%s","branch":"%s","logs":"%s"}' \
-                  "$POD_NAME" "$RESTART_COUNT" "${{ github.sha }}" "${{ github.ref_name }}" \
-                  "$(echo "$POD_LOGS" | tail -20 | sed 's/"/\\"/g; s/$/\\n/g' | tr -d '\n')")
-                curl -sf -X POST "${PAPERCLIP_API_URL}/api/routine-triggers/public/00a1fb6577265e594a64956f/fire" \
-                  -H "Authorization: Bearer ${PAPERCLIP_CRASHLOOP_SECRET}" \
-                  -H "Content-Type: application/json" \
-                  -d "$ALERT_PAYLOAD" && echo "CrashLoop alert sent to Paperclip" \
-                  || echo "CrashLoop Paperclip alert failed (non-blocking)"
-              fi
-              exit 1
-            }
-            kubectl rollout status deployment/aivio-web -n aivio-staging --timeout=8m
+          # Wait for rollout — 8m; dump diagnostics and alert Paperclip on failure
+          kubectl rollout status deployment/aivio-api -n aivio-staging --timeout=8m || {
+            echo "=== aivio-api rollout failed — pod describe ==="
+            kubectl describe pods -n aivio-staging -l app=aivio-api | tail -50
+            echo "=== aivio-api pod logs ==="
+            POD_LOGS=$(kubectl logs -n aivio-staging -l app=aivio-api --tail=50 2>&1 || \
+              kubectl logs -n aivio-staging -l app=aivio-api --previous --tail=50 2>&1 || \
+              echo "No logs available")
+            echo "$POD_LOGS"
+            RESTART_COUNT=$(kubectl get pods -n aivio-staging -l app=aivio-api \
+              -o jsonpath='{.items[0].status.containerStatuses[0].restartCount}' 2>/dev/null || echo "unknown")
+            POD_NAME=$(kubectl get pods -n aivio-staging -l app=aivio-api \
+              -o jsonpath='{.items[0].metadata.name}' 2>/dev/null || echo "unknown")
+            if [ -n "${PAPERCLIP_CRASHLOOP_SECRET}" ] && [ -n "${PAPERCLIP_API_URL}" ]; then
+              ALERT_PAYLOAD=$(printf '{"event":"crashloop_detected","pod_name":"%s","restart_count":"%s","sha":"%s","branch":"%s","logs":"%s"}' \
+                "$POD_NAME" "$RESTART_COUNT" "$DEPLOY_SHA" "$DEPLOY_REF" \
+                "$(echo "$POD_LOGS" | tail -20 | sed 's/"/\\"/g; s/$/\\n/g' | tr -d '\n')")
+              curl -sf -X POST "${PAPERCLIP_API_URL}/api/routine-triggers/public/00a1fb6577265e594a64956f/fire" \
+                -H "Authorization: Bearer ${PAPERCLIP_CRASHLOOP_SECRET}" \
+                -H "Content-Type: application/json" \
+                -d "$ALERT_PAYLOAD" && echo "CrashLoop alert sent to Paperclip" \
+                || echo "CrashLoop Paperclip alert failed (non-blocking)"
+            fi
+            exit 1
+          }
+          kubectl rollout status deployment/aivio-web -n aivio-staging --timeout=8m
 
-            # Seed demo data (idempotent)
-            kubectl exec -n aivio-staging deployment/aivio-api -- \
-              node packages/db/dist/seed-demo.js 2>/dev/null || true
+          # Seed demo data (idempotent)
+          kubectl exec -n aivio-staging deployment/aivio-api -- \
+            node packages/db/dist/seed-demo.js 2>/dev/null || true
+          DEPLOY_SCRIPT
 
       - name: Post deployment status
         if: always()
