@@ -1,25 +1,42 @@
 "use client";
 
+import { useRouter } from "next/navigation";
+import { useTenant } from "@/contexts/TenantContext";
 import { useSubTenant } from "@/contexts/SubTenantContext";
-import StandortSelector from "@/components/organismen/StandortSelector";
+import { getSubTenants } from "@/lib/api/sub-tenants";
+import { useEffect } from "react";
+
+// ─── GF Bestätigung Flow ─────────────────────────────────────────────────────
+// Redirect to GF confirmation flow if there are draft sub-tenants
+// Otherwise, redirect to list view
 
 export default function StandortePage() {
-  const { subTenants } = useSubTenant();
+  const router = useRouter();
+  const { activeTenantId } = useTenant();
+  const { activeSubTenantId } = useSubTenant();
 
-  return (
-    <div className="p-4">
-      <h1 className="text-2xl font-bold mb-4">Standorte</h1>
-      <div className="mb-4">
-        <StandortSelector />
-      </div>
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        {subTenants.map((subTenant) => (
-          <div key={subTenant.id} className="border rounded-lg p-4 shadow-sm">
-            <h2 className="text-lg font-semibold">{subTenant.name}</h2>
-            <p className="text-sm text-slate-600 dark:text-slate-400">{subTenant.status}</p>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
+  useEffect(() => {
+    const checkDrafts = async () => {
+      try {
+        const subTenants = await getSubTenants();
+        const hasDrafts = subTenants.some((st) => st.status === "draft");
+        // Only show GF confirmation on first visit after login
+        const hasSeenConfirmation = localStorage.getItem(`gf-confirmation-seen-${activeTenantId}`);
+        if (hasDrafts && !hasSeenConfirmation) {
+          localStorage.setItem(`gf-confirmation-seen-${activeTenantId}`, "true");
+          router.push("/standorte/gf-best%C3%A4tigung");
+        } else {
+          router.push("/standorte/liste");
+        }
+      } catch (error) {
+        console.error("Failed to check draft sub-tenants:", error);
+        router.push("/standorte/liste");
+      }
+    };
+    if (activeTenantId && activeSubTenantId) {
+      checkDrafts();
+    }
+  }, [activeTenantId, activeSubTenantId, router]);
+
+  return <div>Redirecting...</div>;
 }

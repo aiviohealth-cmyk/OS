@@ -1,102 +1,91 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
-import { useSubTenant } from "@/contexts/SubTenantContext";
-import StandortSelector from "@/components/organismen/StandortSelector";
+import { Button } from "@/components/atoms/Button";
+import { Modal } from "@/components/molecules/Modal";
 
-export default function StandortDeaktivierenPage() {
-  const router = useRouter();
-  const { activeSubTenant, subTenants } = useSubTenant();
-  const [confirmName, setConfirmName] = useState("");
-  const [isDeactivating, setIsDeactivating] = useState(false);
+// ─── Types ───────────────────────────────────────────────────────────────────
 
-  const handleDeactivate = async () => {
-    if (!activeSubTenant) return;
+interface ImpactData {
+  tours: number;
+  patients: number;
+  kvClaims: number;
+}
 
-    if (confirmName !== activeSubTenant.name) {
-      alert("Der eingegebene Name stimmt nicht mit dem aktuellen Standortnamen überein.");
+// ─── Deactivate SubTenant Dialog ─────────────────────────────────────────────
+
+export default function StandortDeaktivieren({
+  isOpen,
+  onClose,
+  onConfirm,
+  subTenantName,
+  impactData,
+}: {
+  isOpen: boolean;
+  onClose: () => void;
+  onConfirm: () => void;
+  subTenantName: string;
+  impactData: ImpactData;
+}) {
+  const [confirmText, setConfirmText] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+
+  const handleConfirm = async () => {
+    if (confirmText.toLowerCase().trim() !== "bestätigen") {
       return;
     }
-
-    setIsDeactivating(true);
+    setSubmitting(true);
     try {
-      // TODO: Implement actual deactivation logic
-      console.log("Deactivating standort:", activeSubTenant);
-      // Simulate successful deactivation
-      // In real implementation, this would call an API endpoint
-      router.push("/standorte");
+      // In real implementation, call API to deactivate sub-tenant
+      // await apiClient.post(`/api/v1/sub-tenants/${subTenantId}/deactivate`);
+      onConfirm();
+      onClose();
     } catch (error) {
-      console.error("Failed to deactivate standort:", error);
-      setIsDeactivating(false);
+      console.error("Failed to deactivate sub-tenant:", error);
+      // Handle error
+    } finally {
+      setSubmitting(false);
     }
   };
 
-  if (!activeSubTenant) {
-    return (
-      <div className="p-4">
-        <h1 className="text-2xl font-bold mb-4">Standort deaktivieren</h1>
-        <p className="text-slate-600 dark:text-slate-400">
-          Bitte wählen Sie zunächst einen Standort aus.
-        </p>
-      </div>
-    );
-  }
-
   return (
-    <div className="p-4 max-w-2xl mx-auto">
-      <h1 className="text-2xl font-bold mb-6">Standort deaktivieren</h1>
-
-      <div className="bg-yellow-50 dark:bg-yellow-900/30 border border-yellow-200 dark:border-yellow-800 rounded-lg p-4 mb-6">
-        <h2 className="text-lg font-semibold text-yellow-800 dark:text-yellow-200 mb-2">
-          Achtung: Deaktivierung des Standorts
-        </h2>
-        <p className="text-yellow-700 dark:text-yellow-300">
-          Die Deaktivierung des Standorts "{activeSubTenant.name}" kann nicht rückgängig gemacht
-          werden. Alle Daten bleiben erhalten, aber der Standort ist für neue Touren und
-          Dokumentationen nicht mehr verfügbar.
-        </p>
-      </div>
-
+    <Modal isOpen={isOpen} onClose={onClose} title="Standort deaktivieren">
       <div className="space-y-4">
-        <p className="text-slate-700 dark:text-slate-300">
-          Um die Deaktivierung zu bestätigen, geben Sie bitte den vollständigen Namen des Standorts
-          ein:
+        <p>
+          Sie sind dabei, den Standort <strong>{subTenantName}</strong> zu deaktivieren. Dies hat
+          Auswirkungen auf:
         </p>
-
-        <div>
-          <label htmlFor="confirm-name" className="block text-sm font-medium mb-1">
-            Standortname zur Bestätigung *
-          </label>
-          <input
-            type="text"
-            id="confirm-name"
-            value={confirmName}
-            onChange={(e) => setConfirmName(e.target.value)}
-            className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-            placeholder={activeSubTenant.name}
-          />
-        </div>
-
-        <div className="flex justify-end space-x-3 pt-4">
-          <button
-            type="button"
-            onClick={() => router.back()}
-            className="px-4 py-2 border border-slate-300 dark:border-slate-600 rounded-md text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800"
-            disabled={isDeactivating}
-          >
+        <ul className="list-disc list-inside space-y-1 ml-2">
+          <li>{impactData.tours} Touren</li>
+          <li>{impactData.patients} Patienten</li>
+          <li>{impactData.kvClaims} KV-Claims</li>
+        </ul>
+        <p>Diese Daten bleiben erhalten, aber der Standort ist nicht mehr aktiv.</p>
+        <p className="text-sm text-slate-500">
+          Um die Deaktivierung zu bestätigen, geben Sie "bestätigen" ein:
+        </p>
+        <input
+          type="text"
+          value={confirmText}
+          onChange={(e) => setConfirmText(e.target.value)}
+          className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-50 focus:outline-none focus:ring-2 focus:ring-blue-500"
+          placeholder="bestätigen"
+        />
+        <div className="flex gap-2 justify-end pt-2">
+          <Button type="button" variant="secondary" onClick={onClose}>
             Abbrechen
-          </button>
-          <button
+          </Button>
+          <Button
             type="button"
-            onClick={handleDeactivate}
-            disabled={isDeactivating || confirmName !== activeSubTenant.name}
-            className="px-4 py-2 bg-red-600 text-white rounded-md hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed"
+            variant="danger"
+            onClick={handleConfirm}
+            disabled={confirmText.toLowerCase().trim() !== "bestätigen"}
+            isLoading={submitting}
           >
-            {isDeactivating ? "Wird deaktiviert..." : "Standort deaktivieren"}
-          </button>
+            Deaktivieren
+          </Button>
         </div>
       </div>
-    </div>
+    </Modal>
   );
 }
