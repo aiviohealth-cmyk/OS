@@ -1,6 +1,8 @@
 "use client";
 
-import { useState, useEffect } from "react";
+export const dynamic = "force-dynamic";
+
+import { Suspense, useState, useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { getSubTenants } from "@/lib/api/sub-tenants";
 import { Button } from "@/components/atoms/Button";
@@ -19,9 +21,9 @@ interface SubTenant {
   };
 }
 
-// ─── Deactivate SubTenant Page ───────────────────────────────────────────────
+// ─── Inner component reads search params (must be inside Suspense) ────────────
 
-export default function StandortDeaktivieren() {
+function DeaktivierenContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const subTenantId = searchParams.get("id");
@@ -122,5 +124,15 @@ export default function StandortDeaktivieren() {
         </div>
       </div>
     </div>
+  );
+}
+
+// ─── Page wraps inner component in Suspense ───────────────────────────────────
+
+export default function StandortDeaktivieren() {
+  return (
+    <Suspense fallback={<div className="p-4 text-center text-slate-500">Lädt…</div>}>
+      <DeaktivierenContent />
+    </Suspense>
   );
 }
