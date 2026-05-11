@@ -31,6 +31,13 @@ jobs:
       cancel-in-progress: true
 
     steps:
+      - name: Guard — only develop branch allowed on staging
+        if: github.ref_name != 'develop'
+        run: |
+          echo "❌ Branch '${{ github.ref_name }}' cannot be deployed to staging."
+          echo "Staging deploys exclusively from 'develop'. Refusing to proceed."
+          exit 1
+
       - uses: actions/checkout@v4
 
       - uses: pnpm/action-setup@v4
