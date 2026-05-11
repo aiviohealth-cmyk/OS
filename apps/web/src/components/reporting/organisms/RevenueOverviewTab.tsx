@@ -6,6 +6,7 @@ import { RevenueKPIGrid } from "../molecules/RevenueKPIGrid";
 import { PlanISTBarChart } from "../molecules/PlanISTBarChart";
 import { ISTSparkline } from "../molecules/ISTSparkline";
 import { YearProgressBar } from "../molecules/YearProgressBar";
+import { YearComparisonChart, YearAveragesChart } from "../molecules/YearComparisonChart";
 
 function Skeleton() {
   return (
@@ -67,8 +68,17 @@ export function RevenueOverviewTab() {
         <>
           <RevenueKPIGrid data={data} period={period} />
           <YearProgressBar istEur={data.year.jahresIstEur} planEur={data.year.jahresplanEur} />
-          <PlanISTBarChart data={data.chartData} />
-          <ISTSparkline data={data.chartData} />
+          {period === "month" ? (
+            <>
+              <PlanISTBarChart data={data.chartData} />
+              <ISTSparkline data={data.chartData} />
+            </>
+          ) : (
+            <>
+              <YearComparisonChart data={data.yearComparisonData || []} />
+              <YearAveragesChart data={data.yearComparisonData || []} />
+            </>
+          )}
         </>
       )}
     </div>

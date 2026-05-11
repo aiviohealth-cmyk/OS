@@ -211,6 +211,16 @@ export interface RevenueChartEntry {
   month: string;
   plan: number;
   ist: number;
+  avgPerClient?: number;
+  avgPerEmployee?: number;
+}
+
+export interface YearComparisonEntry {
+  year: number;
+  planEur: number;
+  istEur: number;
+  avgPerClientEur: number;
+  avgPerEmployeeEur: number;
 }
 
 export interface RevenueKPIResponse {
@@ -228,6 +238,7 @@ export interface RevenueKPIResponse {
     prognosisEur: number;
   };
   chartData: RevenueChartEntry[];
+  yearComparisonData?: YearComparisonEntry[];
 }
 
 export interface MDKChecklistItem {
@@ -265,18 +276,48 @@ const REVENUE_KPI_MOCK: RevenueKPIResponse = {
     prognosisEur: 692400,
   },
   chartData: [
-    { month: "Jan", plan: 48000, ist: 45200 },
-    { month: "Feb", plan: 50000, ist: 51300 },
-    { month: "Mär", plan: 52000, ist: 49800 },
-    { month: "Apr", plan: 53000, ist: 54100 },
-    { month: "Mai", plan: 55000, ist: 52600 },
-    { month: "Jun", plan: 57000, ist: 58200 },
-    { month: "Jul", plan: 58000, ist: 61000 },
-    { month: "Aug", plan: 60000, ist: 59400 },
-    { month: "Sep", plan: 62000, ist: 63800 },
-    { month: "Okt", plan: 64000, ist: 65200 },
-    { month: "Nov", plan: 65000, ist: 64100 },
-    { month: "Dez", plan: 67000, ist: 0 },
+    { month: "Jan", plan: 48000, ist: 45200, avgPerClient: 3200, avgPerEmployee: 48000 },
+    { month: "Feb", plan: 50000, ist: 51300, avgPerClient: 3300, avgPerEmployee: 49000 },
+    { month: "Mär", plan: 52000, ist: 49800, avgPerClient: 3250, avgPerEmployee: 48500 },
+    { month: "Apr", plan: 53000, ist: 54100, avgPerClient: 3400, avgPerEmployee: 50000 },
+    { month: "Mai", plan: 55000, ist: 52600, avgPerClient: 3350, avgPerEmployee: 49500 },
+    { month: "Jun", plan: 57000, ist: 58200, avgPerClient: 3450, avgPerEmployee: 51000 },
+    { month: "Jul", plan: 58000, ist: 61000, avgPerClient: 3500, avgPerEmployee: 52000 },
+    { month: "Aug", plan: 60000, ist: 59400, avgPerClient: 3480, avgPerEmployee: 51500 },
+    { month: "Sep", plan: 62000, ist: 63800, avgPerClient: 3550, avgPerEmployee: 52500 },
+    { month: "Okt", plan: 64000, ist: 65200, avgPerClient: 3600, avgPerEmployee: 53000 },
+    { month: "Nov", plan: 65000, ist: 64100, avgPerClient: 3580, avgPerEmployee: 52800 },
+    { month: "Dez", plan: 67000, ist: 0, avgPerClient: 0, avgPerEmployee: 0 },
+  ],
+  yearComparisonData: [
+    {
+      year: 2022,
+      istEur: 480000,
+      planEur: 500000,
+      avgPerClientEur: 3200,
+      avgPerEmployeeEur: 48000,
+    },
+    {
+      year: 2023,
+      istEur: 610000,
+      planEur: 600000,
+      avgPerClientEur: 3400,
+      avgPerEmployeeEur: 52000,
+    },
+    {
+      year: 2024,
+      istEur: 720000,
+      planEur: 700000,
+      avgPerClientEur: 3600,
+      avgPerEmployeeEur: 55000,
+    },
+    {
+      year: 2025,
+      istEur: 390000,
+      planEur: 800000,
+      avgPerClientEur: 3750,
+      avgPerEmployeeEur: 57000,
+    },
   ],
 };
 
@@ -322,6 +363,30 @@ export class ReportingV2Client {
     } catch {
       return { ...REVENUE_KPI_MOCK, period };
     }
+  }
+
+  async getAnnualTarget(
+    tenantId: string,
+    year: number
+  ): Promise<{ tenantId: string; year: number; targetCents: number } | null> {
+    try {
+      return await apiClient.get<{ tenantId: string; year: number; targetCents: number }>(
+        `/v1/reporting/annual-target?tenantId=${tenantId}&year=${year}`
+      );
+    } catch {
+      return null;
+    }
+  }
+
+  async saveAnnualTarget(
+    tenantId: string,
+    year: number,
+    targetCents: number
+  ): Promise<{ tenantId: string; year: number; targetCents: number }> {
+    return await apiClient.put<{ tenantId: string; year: number; targetCents: number }>(
+      "/v1/reporting/annual-target",
+      { tenantId, year, targetCents }
+    );
   }
 
   async getMDK(): Promise<MDKResponse> {
