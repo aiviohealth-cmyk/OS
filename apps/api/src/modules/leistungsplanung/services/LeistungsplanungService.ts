@@ -46,6 +46,10 @@ export class LeistungsplanungService {
     return { ...plan, items };
   }
 
+  async getWithPositionen(id: string) {
+    return this.findById(id);
+  }
+
   async createPlan(data: CreateCarePlan, createdBy: string) {
     const db = await createTenantDb(this.tenantId);
 

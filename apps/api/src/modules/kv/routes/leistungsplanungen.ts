@@ -5,6 +5,7 @@ import { LeistungsplanungService } from "../services/leistungsplanung.js";
 import { PflegebudgetService } from "../services/pflegebudget.js";
 import { EstimatesService } from "../services/estimates.js";
 import { PdfGeneratorService } from "../services/pdf-generator.js";
+import { PflegevertragService } from "../services/pflegevertraege.js";
 
 const positionSchema = z.object({
   leistungskomplexId: z.string().uuid().optional(),
@@ -214,6 +215,184 @@ export async function leistungsplanungenRoutes(fastify: FastifyInstance) {
       const budgetSvc = new PflegebudgetService(tenantId);
       const check = await budgetSvc.checkBudget(planung.patientId, additionalMonthly);
       return reply.send(check);
+    }
+  );
+
+  // GET /v1/kv/patients/:patientId/leistungsplanungen/:planId/budget-preview
+  // Calculates budget breakdown: sgb_xi, sgb_45b, sgb_37_3, sgb_v
+  fastify.get(
+    "/v1/kv/patients/:patientId/leistungsplanungen/:planId/budget-preview",
+    { onRequest: [fastify.authenticate] },
+    async (request, reply) => {
+      const tenantId = request.user?.tenantId;
+      if (!tenantId) return reply.status(401).send({ error: "Unauthorized" });
+
+      const { patientId, planId } = request.params as { patientId: string; planId: string };
+
+      try {
+        const svc = new LeistungsplanungService(tenantId);
+        const planung = await svc.getWithPositionen(planId);
+
+        if (!planung) return reply.status(404).send({ error: "Plan not found" });
+        if (planung.patientId !== patientId) {
+          return reply.status(400).send({ error: "Patient ID mismatch" });
+        }
+
+        // Calculate budget breakdown by SGB type
+        const breakdown = {
+          sgb_xi: 0,
+          sgb_45b: 0,
+          sgb_37_3: 0,
+          sgb_v: 0,
+        };
+
+        for (const position of planung.positionen) {
+          const sgbType = (position as any).sgbType || "sgb_xi";
+          const amount = position.priceCents * (position.unitsPerPeriod || 1);
+
+          if (sgbType === "sgb_xi") breakdown.sgb_xi += amount;
+          else if (sgbType === "sgb_45b") breakdown.sgb_45b += amount;
+          else if (sgbType === "sgb_37_3") breakdown.sgb_37_3 += amount;
+          else if (sgbType === "sgb_v") breakdown.sgb_v += amount;
+        }
+
+        return reply.send({
+          planId,
+          patientId,
+          breakdown,
+          total: breakdown.sgb_xi + breakdown.sgb_45b + breakdown.sgb_37_3 + breakdown.sgb_v,
+        });
+      } catch (error) {
+        return reply.status(400).send({ error: String(error) });
+      }
+    }
+  );
+
+  // POST /v1/kv/patients/:patientId/leistungsplanungen/:planId/generate-kv
+  // Generates Kostenvoranschlag from approved care plan
+  fastify.post(
+    "/v1/kv/patients/:patientId/leistungsplanungen/:planId/generate-kv",
+    { onRequest: [fastify.authenticate] },
+    async (request, reply) => {
+      const tenantId = request.user?.tenantId;
+      if (!tenantId) return reply.status(401).send({ error: "Unauthorized" });
+
+      const { patientId, planId } = request.params as { patientId: string; planId: string };
+
+      try {
+        const svc = new LeistungsplanungService(tenantId);
+        const planung = await svc.getWithPositionen(planId);
+
+        if (!planung) return reply.status(404).send({ error: "Plan not found" });
+        if (planung.patientId !== patientId) {
+          return reply.status(400).send({ error: "Patient ID mismatch" });
+        }
+        if ((planung as any).lpStatus !== "approved") {
+          return reply
+            .status(400)
+            .send({ error: "Plan must be approved (freigegeben) to generate KV" });
+        }
+
+        const estimateSvc = new EstimatesService(tenantId);
+        const items = planung.positionen.map((p: any, i: number) => ({
+          leistungskomplexId: p.leistungskomplexId,
+          description: p.description,
+          unit: p.unit || "einsatz",
+          frequency: p.frequency || "weekly",
+          unitsPerPeriod: p.unitsPerPeriod || 1,
+          priceCents: p.priceCents,
+          position: i,
+          sgbType: (p as any).sgbType || "sgb_xi",
+          budgetArt: (p as any).budgetArt || "sachleistung",
+        }));
+
+        const kv = await estimateSvc.create(
+          {
+            patientId,
+            leistungsart: "pflege",
+            validFrom: planung.validFrom,
+            validTo: planung.validTo || undefined,
+            notes: planung.notes || undefined,
+            items,
+          },
+          request.user?.userId
+        );
+
+        return reply.status(201).send(kv);
+      } catch (error) {
+        return reply.status(400).send({ error: String(error) });
+      }
+    }
+  );
+
+  // POST /v1/kv/patients/:patientId/leistungsplanungen/:planId/generate-pflegevertrag
+  // Generates Pflegevertrag from approved care plan
+  fastify.post(
+    "/v1/kv/patients/:patientId/leistungsplanungen/:planId/generate-pflegevertrag",
+    { onRequest: [fastify.authenticate] },
+    async (request, reply) => {
+      const tenantId = request.user?.tenantId;
+      if (!tenantId) return reply.status(401).send({ error: "Unauthorized" });
+
+      const { patientId, planId } = request.params as { patientId: string; planId: string };
+
+      try {
+        const svc = new LeistungsplanungService(tenantId);
+        const planung = await svc.getWithPositionen(planId);
+
+        if (!planung) return reply.status(404).send({ error: "Plan not found" });
+        if (planung.patientId !== patientId) {
+          return reply.status(400).send({ error: "Patient ID mismatch" });
+        }
+        if ((planung as any).lpStatus !== "approved") {
+          return reply
+            .status(400)
+            .send({ error: "Plan must be approved (freigegeben) to generate Pflegevertrag" });
+        }
+
+        // First generate a KV (Kostenvoranschlag) as base
+        const estimateSvc = new EstimatesService(tenantId);
+        const items = planung.positionen.map((p: any, i: number) => ({
+          leistungskomplexId: p.leistungskomplexId,
+          description: p.description,
+          unit: p.unit || "einsatz",
+          frequency: p.frequency || "weekly",
+          unitsPerPeriod: p.unitsPerPeriod || 1,
+          priceCents: p.priceCents,
+          position: i,
+          sgbType: (p as any).sgbType || "sgb_xi",
+          budgetArt: (p as any).budgetArt || "sachleistung",
+        }));
+
+        const kv = await estimateSvc.create(
+          {
+            patientId,
+            leistungsart: "pflege",
+            validFrom: planung.validFrom,
+            validTo: planung.validTo || undefined,
+            notes: planung.notes || undefined,
+            items,
+          },
+          request.user?.userId
+        );
+
+        // Accept the KV immediately to allow contract generation
+        await estimateSvc.transition(kv.id, "accepted");
+
+        // Generate Pflegevertrag from accepted KV
+        const vertragSvc = new PflegevertragService(tenantId);
+        const contract = await vertragSvc.createFromEstimate(kv.id, {
+          validFrom: planung.validFrom,
+          validTo: planung.validTo || undefined,
+          careGoals: planung.notes || undefined,
+          specialRequirements: undefined,
+          paymentTerms: undefined,
+        });
+
+        return reply.status(201).send(contract);
+      } catch (error) {
+        return reply.status(400).send({ error: String(error) });
+      }
     }
   );
 }
