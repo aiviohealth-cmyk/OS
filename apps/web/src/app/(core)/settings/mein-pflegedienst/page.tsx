@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback } from "react";
 import { apiClient } from "@/lib/api/client";
+import { getSubTenants } from "@/lib/api/sub-tenants";
 import { Card, CardHeader, CardContent } from "@/components/molecules/Card";
 import { Button } from "@/components/atoms/Button";
 import { Input } from "@/components/atoms/Input";
@@ -67,7 +68,21 @@ interface DriverAssignment {
   notes?: string | null;
 }
 
-type Tab = "organisation" | "leistungen" | "fuhrpark";
+interface SubTenant {
+  id: string;
+  name: string;
+  type: "ambulant" | "wg" | "tagespflege" | "intensiv" | "sonstiges";
+  description: string | null;
+  status: "draft" | "active" | "inactive";
+  stats: {
+    employees: number;
+    patients: number;
+    tours: number;
+    kvClaims: number;
+  };
+}
+
+type Tab = "organisation" | "leistungen" | "standorte" | "fuhrpark";
 
 // ─── Toast ───────────────────────────────────────────────────────────────────
 
@@ -89,6 +104,7 @@ function Toast({ message, onDone }: { message: string; onDone: () => void }) {
 const TABS: { key: Tab; label: string }[] = [
   { key: "organisation", label: "Organisationsdaten" },
   { key: "leistungen", label: "Leistungskataloge" },
+  { key: "standorte", label: "Standorte" },
   { key: "fuhrpark", label: "Fuhrparkverwaltung" },
 ];
 
@@ -509,6 +525,109 @@ function LeistungenTab({ onSaved }: { onSaved: (msg: string) => void }) {
                   </span>
                 </div>
                 <p className="text-sm text-slate-900 dark:text-slate-50 truncate">{lk.name}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ─── Tab 2: Standorte ─────────────────────────────────────────────────────────
+
+function StatusBadge({ status }: { status: SubTenant["status"] }) {
+  const colors = {
+    draft: "bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-200",
+    active: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200",
+    inactive: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200",
+  };
+  const labels = {
+    draft: "Entwurf",
+    active: "Aktiv",
+    inactive: "Inaktiv",
+  };
+
+  return (
+    <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${colors[status]}`}>
+      {labels[status]}
+    </span>
+  );
+}
+
+function StandorteTab({ onSaved }: { onSaved: (msg: string) => void }) {
+  const [subTenants, setSubTenants] = useState<SubTenant[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    getSubTenants()
+      .then(setSubTenants)
+      .catch(console.error)
+      .finally(() => setLoading(false));
+  }, []);
+
+  const handleEdit = (id: string) => {
+    console.log("Edit sub-tenant:", id);
+    onSaved("Standort bearbeiten (Mock)");
+  };
+
+  const handleDeactivate = (id: string) => {
+    console.log("Deactivate sub-tenant:", id);
+    onSaved("Standort deaktivieren (Mock)");
+  };
+
+  if (loading) {
+    return <div className="py-12 text-center text-slate-400 text-sm">Lädt…</div>;
+  }
+
+  return (
+    <div className="space-y-4">
+      {subTenants.length === 0 ? (
+        <div className="text-center py-12 text-slate-500">
+          <p>Keine Standorte vorhanden.</p>
+          <p className="text-sm text-slate-400 mt-2">Standorte werden automatisch verwaltet.</p>
+        </div>
+      ) : (
+        <div className="bg-white dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-700 overflow-hidden">
+          {subTenants.map((tenant) => (
+            <div
+              key={tenant.id}
+              className="flex items-center justify-between p-4 border-b border-slate-200 dark:border-slate-700 last:border-b-0"
+            >
+              <div className="flex-1">
+                <h3 className="font-medium text-slate-900 dark:text-slate-50">{tenant.name}</h3>
+                <p className="text-sm text-slate-500 dark:text-slate-400">
+                  {tenant.type === "ambulant"
+                    ? "Ambulanter Pflegedienst"
+                    : tenant.type === "wg"
+                      ? "Wohngemeinschaft"
+                      : tenant.type === "tagespflege"
+                        ? "Tagespflege"
+                        : tenant.type === "intensiv"
+                          ? "Intensivpflege"
+                          : "Sonstiges"}
+                </p>
+                {tenant.description && (
+                  <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
+                    {tenant.description}
+                  </p>
+                )}
+                <div className="flex flex-wrap gap-2 mt-2">
+                  <StatusBadge status={tenant.status} />
+                  <span className="text-xs text-slate-500 dark:text-slate-400">
+                    {tenant.stats.employees} Mitarbeiter, {tenant.stats.patients} Patienten
+                  </span>
+                </div>
+              </div>
+              <div className="flex gap-2">
+                <Button variant="secondary" size="sm" onClick={() => handleEdit(tenant.id)}>
+                  Bearbeiten
+                </Button>
+                {tenant.status !== "inactive" && (
+                  <Button variant="danger" size="sm" onClick={() => handleDeactivate(tenant.id)}>
+                    Deaktivieren
+                  </Button>
+                )}
               </div>
             </div>
           ))}
@@ -1242,6 +1361,7 @@ export default function MeinPflegedienstPage() {
               <OrgTab tenant={tenant} onSaved={setToast} />
             ))}
           {activeTab === "leistungen" && <LeistungenTab onSaved={setToast} />}
+          {activeTab === "standorte" && <StandorteTab onSaved={setToast} />}
           {activeTab === "fuhrpark" && <FuhrparkTab onSaved={setToast} />}
         </div>
       </div>
