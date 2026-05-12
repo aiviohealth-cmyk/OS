@@ -372,6 +372,13 @@
       "when": 1747487600000,
       "tag": "0056_patient_budget",
       "breakpoints": true
+    },
+    {
+      "idx": 53,
+      "version": "7",
+      "when": 1778503600000,
+      "tag": "0057_pflegedienst_punktwerte",
+      "breakpoints": true
     }
   ]
 }

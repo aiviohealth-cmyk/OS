@@ -1,6 +1,17 @@
 // @ts-nocheck
 import type { FastifyRequest, FastifyReply } from "fastify";
-import { db, tenants, tenantConfig, leistungskomplexe, privatleistungen, eq } from "@aivio/db";
+import {
+  and,
+  db,
+  desc,
+  eq,
+  isNull,
+  leistungskomplexe,
+  pflegedienstPunktwerte,
+  privatleistungen,
+  tenantConfig,
+  tenants,
+} from "@aivio/db";
 import { uploadFile, getPresignedUrl } from "../../documentation/services/storage.js";
 
 export async function registerTenantSettingsRoutes(fastify: any) {
@@ -279,6 +290,184 @@ export async function registerTenantSettingsRoutes(fastify: any) {
         return reply
           .code(500)
           .send({ error: { code: "SERVER_ERROR", message: "Fehler beim Hochladen des Logos" } });
+      }
+    }
+  );
+
+  // GET /api/v1/settings/tenant/punktwerte — historical point values for the tenant
+  fastify.get(
+    "/api/v1/settings/tenant/punktwerte",
+    { onRequest: [fastify.authenticate] },
+    async (request: FastifyRequest, reply: FastifyReply) => {
+      try {
+        const tenantId = (request.user as any).tenantId;
+        const rows = await db
+          .select()
+          .from(pflegedienstPunktwerte)
+          .where(eq(pflegedienstPunktwerte.tenantId, tenantId))
+          .orderBy(desc(pflegedienstPunktwerte.gueltigAb));
+        return reply.send({ data: rows });
+      } catch (err) {
+        return reply
+          .code(500)
+          .send({ error: { code: "SERVER_ERROR", message: "Fehler beim Laden der Punktwerte" } });
+      }
+    }
+  );
+
+  // POST /api/v1/settings/tenant/punktwerte — create new point value, auto-close previous period
+  fastify.post(
+    "/api/v1/settings/tenant/punktwerte",
+    {
+      onRequest: [fastify.authenticate],
+      schema: {
+        body: {
+          type: "object",
+          required: ["bundesland", "sgbTyp", "punktwertCentX10000", "gueltigAb"],
+          properties: {
+            bundesland: { type: "string" },
+            sgbTyp: { type: "string", enum: ["XI", "V"] },
+            punktwertCentX10000: { type: "integer", minimum: 0 },
+            gueltigAb: { type: "string", format: "date" },
+          },
+        },
+      },
+    },
+    async (request: FastifyRequest, reply: FastifyReply) => {
+      try {
+        const tenantId = (request.user as any).tenantId;
+        const { bundesland, sgbTyp, punktwertCentX10000, gueltigAb } = request.body as {
+          bundesland: string;
+          sgbTyp: "XI" | "V";
+          punktwertCentX10000: number;
+          gueltigAb: string;
+        };
+
+        const gueltigAbDate = new Date(gueltigAb);
+        if (Number.isNaN(gueltigAbDate.getTime())) {
+          return reply.code(400).send({ error: { code: "BAD_REQUEST", message: "Invalid date" } });
+        }
+
+        const result = await db.transaction(async (tx) => {
+          const [currentEntry] = await tx
+            .select()
+            .from(pflegedienstPunktwerte)
+            .where(
+              and(
+                eq(pflegedienstPunktwerte.tenantId, tenantId),
+                eq(pflegedienstPunktwerte.bundesland, bundesland),
+                eq(pflegedienstPunktwerte.sgbTyp, sgbTyp),
+                isNull(pflegedienstPunktwerte.gueltigBis)
+              )
+            )
+            .limit(1);
+
+          if (currentEntry) {
+            const prevGueltigBis = new Date(gueltigAbDate);
+            prevGueltigBis.setDate(prevGueltigBis.getDate() - 1);
+            await tx
+              .update(pflegedienstPunktwerte)
+              .set({ gueltigBis: prevGueltigBis.toISOString().split("T")[0] })
+              .where(eq(pflegedienstPunktwerte.id, currentEntry.id));
+          }
+
+          const [newEntry] = await tx
+            .insert(pflegedienstPunktwerte)
+            .values({ tenantId, bundesland, sgbTyp, punktwertCentX10000, gueltigAb })
+            .returning();
+
+          return newEntry;
+        });
+
+        return reply.code(201).send(result);
+      } catch (err) {
+        return reply
+          .code(500)
+          .send({ error: { code: "SERVER_ERROR", message: "Fehler beim Speichern" } });
+      }
+    }
+  );
+
+  // DELETE /api/v1/settings/tenant/punktwerte/:id — delete entry, reopen previous period
+  fastify.delete(
+    "/api/v1/settings/tenant/punktwerte/:id",
+    { onRequest: [fastify.authenticate] },
+    async (request: FastifyRequest, reply: FastifyReply) => {
+      try {
+        const tenantId = (request.user as any).tenantId;
+        const { id } = request.params as { id: string };
+
+        await db.transaction(async (tx) => {
+          const [entry] = await tx
+            .select()
+            .from(pflegedienstPunktwerte)
+            .where(
+              and(eq(pflegedienstPunktwerte.id, id), eq(pflegedienstPunktwerte.tenantId, tenantId))
+            );
+
+          if (!entry) {
+            return reply
+              .code(404)
+              .send({ error: { code: "NOT_FOUND", message: "Eintrag nicht gefunden" } });
+          }
+
+          const gueltigAbDate = new Date(entry.gueltigAb);
+          const today = new Date();
+          today.setHours(0, 0, 0, 0);
+
+          if (gueltigAbDate < today) {
+            const [successor] = await tx
+              .select()
+              .from(pflegedienstPunktwerte)
+              .where(
+                and(
+                  eq(pflegedienstPunktwerte.tenantId, tenantId),
+                  eq(pflegedienstPunktwerte.bundesland, entry.bundesland),
+                  eq(pflegedienstPunktwerte.sgbTyp, entry.sgbTyp),
+                  eq(pflegedienstPunktwerte.gueltigAb, entry.gueltigBis!)
+                )
+              )
+              .limit(1);
+
+            if (successor) {
+              return reply.code(400).send({
+                error: {
+                  code: "BAD_REQUEST",
+                  message: "Vergangenen Eintrag mit Nachfolger kann nicht gelöscht werden",
+                },
+              });
+            }
+          }
+
+          await tx.delete(pflegedienstPunktwerte).where(eq(pflegedienstPunktwerte.id, id));
+
+          const [previousEntry] = await tx
+            .select()
+            .from(pflegedienstPunktwerte)
+            .where(
+              and(
+                eq(pflegedienstPunktwerte.tenantId, tenantId),
+                eq(pflegedienstPunktwerte.bundesland, entry.bundesland),
+                eq(pflegedienstPunktwerte.sgbTyp, entry.sgbTyp),
+                eq(pflegedienstPunktwerte.gueltigBis, entry.gueltigAb)
+              )
+            )
+            .orderBy(desc(pflegedienstPunktwerte.gueltigAb))
+            .limit(1);
+
+          if (previousEntry) {
+            await tx
+              .update(pflegedienstPunktwerte)
+              .set({ gueltigBis: null })
+              .where(eq(pflegedienstPunktwerte.id, previousEntry.id));
+          }
+        });
+
+        return reply.code(204).send(null);
+      } catch (err) {
+        return reply
+          .code(500)
+          .send({ error: { code: "SERVER_ERROR", message: "Fehler beim Löschen" } });
       }
     }
   );
