@@ -11,5 +11,14 @@ export interface User {
 }
 
 export async function getUsers(): Promise<User[]> {
-  return apiClient.get<User[]>("/api/v1/users");
+  const response = await apiClient.get<{ data: User[] }>("/api/v1/users");
+  return response.data;
+}
+
+export async function updateUserScope(
+  userId: string,
+  scopeLevel: User["scopeLevel"],
+  subTenantIds: string[]
+): Promise<void> {
+  await apiClient.put(`/api/v1/users/${userId}/scope`, { scopeLevel, subTenantIds });
 }

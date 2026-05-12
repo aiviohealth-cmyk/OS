@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { getUsers } from "@/lib/api/users";
+import { getUsers, updateUserScope } from "@/lib/api/users";
 import { getSubTenants } from "@/lib/api/sub-tenants";
 import { Button } from "@/components/atoms/Button";
 import { Select } from "@/components/atoms/Select";
@@ -71,19 +71,11 @@ export default function Nutzerverwaltung() {
   const handleSave = async () => {
     setSaving(true);
     try {
-      // In real implementation, call API to update user scopes
-      // await Promise.all(
-      //   users.map((user) =>
-      //     apiClient.put(`/api/v1/users/${user.id}/scope`, {
-      //       scopeLevel: user.scopeLevel,
-      //       subTenantIds: user.subTenantIds,
-      //     })
-      //   )
-      // );
-      alert("Berechtigungen gespeichert");
+      await Promise.all(
+        users.map((user) => updateUserScope(user.id, user.scopeLevel, user.subTenantIds))
+      );
     } catch (error) {
       console.error("Failed to save permissions:", error);
-      // Handle error
     } finally {
       setSaving(false);
     }

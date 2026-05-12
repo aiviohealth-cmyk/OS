@@ -25,6 +25,7 @@ import { registerLeistungsplanungModule } from "./modules/leistungsplanung/index
 import { registerOnboardingModule } from "./modules/onboarding/index.js";
 import { registerSelfServiceModule } from "./modules/self-service/index.js";
 import { registerUsersModule } from "./modules/users/index.js";
+import { registerSubTenantsModule } from "./modules/sub-tenants/index.js";
 import { registerImportModule } from "./modules/import/index.js";
 import { registerTenantGroupsModule } from "./modules/tenant-groups/index.js";
 import { registerReportsModule } from "./modules/reports/index.js";
@@ -189,6 +190,7 @@ await registerLeistungsplanungModule(app);
 await registerOnboardingModule(app);
 await registerSelfServiceModule(app);
 await registerUsersModule(app);
+await registerSubTenantsModule(app);
 await registerImportModule(app);
 await registerTenantGroupsModule(app);
 await registerReportsModule(app);
