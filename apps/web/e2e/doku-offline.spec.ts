@@ -31,10 +31,7 @@ test.describe("Documentation Module - Offline Scenarios", () => {
     await page.click("button:has-text('Quick Note')");
 
     // Fill in minimal fields
-    await page.fill(
-      "textarea[placeholder*='beobachtet']",
-      "Patient Alert und responsiv"
-    );
+    await page.fill("textarea[placeholder*='beobachtet']", "Patient Alert und responsiv");
 
     // Measure time to save
     await page.click("button:has-text('Sign')");
@@ -54,10 +51,7 @@ test.describe("Documentation Module - Offline Scenarios", () => {
 
     // Create a visit note
     await page.click("button:has-text('Quick Note')");
-    await page.fill(
-      "textarea[placeholder*='beobachtet']",
-      "Offline entry"
-    );
+    await page.fill("textarea[placeholder*='beobachtet']", "Offline entry");
     await page.click("button:has-text('Sign')");
 
     // Should still succeed locally
@@ -74,10 +68,7 @@ test.describe("Documentation Module - Offline Scenarios", () => {
 
   test("should support optimistic UI updates", async ({ page }) => {
     await page.click("button:has-text('Quick Note')");
-    await page.fill(
-      "textarea[placeholder*='beobachtet']",
-      "Test observation"
-    );
+    await page.fill("textarea[placeholder*='beobachtet']", "Test observation");
 
     // Don't wait for response - should update UI immediately
     await page.click("button:has-text('Sign')");
@@ -86,9 +77,7 @@ test.describe("Documentation Module - Offline Scenarios", () => {
     await expect(page).toHaveURL(/\/doku\/patient-123/, { timeout: 1000 });
   });
 
-  test("should use large touch targets on mobile (<48px minimum)", async ({
-    page,
-  }) => {
+  test("should use large touch targets on mobile (<48px minimum)", async ({ page }) => {
     page.setViewportSize({ width: 412, height: 915 });
 
     const quickNoteButton = page.locator("button:has-text('Quick Note')");
@@ -98,15 +87,11 @@ test.describe("Documentation Module - Offline Scenarios", () => {
     expect(boundingBox?.height).toBeGreaterThanOrEqual(48);
   });
 
-  test("should have minimum 16px font size for accessibility", async ({
-    page,
-  }) => {
+  test("should have minimum 16px font size for accessibility", async ({ page }) => {
     const textarea = page.locator("textarea").first();
-    const fontSize = await textarea.evaluate((el) =>
-      window.getComputedStyle(el).fontSize
-    );
+    const fontSize = await textarea.evaluate((el) => window.getComputedStyle(el).fontSize);
 
-    const pixelSize = parseInt(fontSize);
+    const pixelSize = Number.parseInt(fontSize);
     expect(pixelSize).toBeGreaterThanOrEqual(16);
   });
 });

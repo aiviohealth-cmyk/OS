@@ -44,6 +44,9 @@ export const EventTypes = {
   STAMMDATEN_STAFF_UPDATED: "stammdaten.staff.updated",
   STAMMDATEN_CONTRACT_CREATED: "stammdaten.contract.created",
   STAMMDATEN_KOSTENTRAEGER_CREATED: "stammdaten.kostentraeger.created",
+  STAMMDATEN_PATIENT_CONTACT_CREATED: "stammdaten.patient_contact.created",
+  STAMMDATEN_PATIENT_CONTACT_UPDATED: "stammdaten.patient_contact.updated",
+  STAMMDATEN_PATIENT_CONTACT_DELETED: "stammdaten.patient_contact.deleted",
 
   // --- Voice Activation Email (server-side) ---
   VOICE_ACTIVATION_EMAIL_OPENED: "voice_activation_email_opened",

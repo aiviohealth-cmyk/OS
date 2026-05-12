@@ -74,16 +74,16 @@ const demoVehicles: schema.NewVehicle[] = [
   },
   {
     tenantId: TENANT_ID,
-    name: "E-Bike",
-    licensePlate: "NRW-E789",
-    type: "e-bike",
+    name: "Roller",
+    licensePlate: "NRW-R789",
+    type: "roller",
     status: "active",
   },
   {
     tenantId: TENANT_ID,
-    name: "Fahrrad",
-    licensePlate: "NRW-F012",
-    type: "fahrrad",
+    name: "Kleinbus",
+    licensePlate: "NRW-K012",
+    type: "kleinbus",
     status: "active",
   },
   {

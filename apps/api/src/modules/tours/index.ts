@@ -4,6 +4,7 @@ import { visitsRoutes } from "./routes/visits.js";
 import { sseRoutes } from "./routes/sse.js";
 import { tourVersionsRoutes } from "./routes/versions.js";
 import { autoAssignRoutes } from "./routes/auto-assign.js";
+import vehiclesRoutes from "./routes/vehicles.js";
 
 export async function registerToursModule(fastify: FastifyInstance) {
   console.log("🗺️  Registering Tours Module...");
@@ -16,6 +17,7 @@ export async function registerToursModule(fastify: FastifyInstance) {
     await toursRoutes(instance);
     await tourVersionsRoutes(instance);
     await visitsRoutes(instance);
+    await vehiclesRoutes(instance);
   });
 
   console.log("✅ Tours Module registered");

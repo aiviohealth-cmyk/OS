@@ -1,6 +1,7 @@
 import { pgTable, text, timestamp, varchar, boolean, integer } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
 import { tenants } from "./tenants.js";
+import { privatleistungen } from "./privatleistungen.js";
 
 // Per-tenant configuration for PDF branding, DSGVO annex, and Self-Service settings
 export const tenantConfig = pgTable("tenant_config", {
@@ -22,6 +23,10 @@ export const tenantConfig = pgTable("tenant_config", {
   defaultPaymentTermType: text("default_payment_term_type"),
   defaultFactoringDays: integer("default_factoring_days"),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  leistungsgrundlagen: text("leistungsgrundlagen")
+    .array()
+    .notNull()
+    .default(sql`ARRAY[sgb_xi, sgb_v]::text[]`),
 });
 
 export type TenantConfig = typeof tenantConfig.$inferSelect;

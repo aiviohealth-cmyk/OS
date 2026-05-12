@@ -30,6 +30,22 @@ export const ContractStatusEnum = z.enum(["active", "suspended", "terminated"]);
 export const FrequencyEnum = z.enum(["daily", "weekly", "as_needed"]);
 
 // Patient Schemas
+export const PatientContactCreateSchema = z.object({
+  firstName: z.string().min(1).max(100),
+  lastName: z.string().min(1).max(100),
+  relationship: z.enum(["family", "friend", "legal_guardian", "doctor", "other"]),
+  phone: z.string().max(20).optional(),
+  email: z.string().email().optional(),
+  isPrimary: z.boolean().optional().default(false),
+  notes: z.string().optional(),
+  consentGivenAt: z.string().datetime().optional(),
+});
+
+export const PatientContactUpdateSchema = PatientContactCreateSchema.partial();
+
+export type PatientContactCreate = z.infer<typeof PatientContactCreateSchema>;
+export type PatientContactUpdate = z.infer<typeof PatientContactUpdateSchema>;
+
 export const PatientCreateSchema = z.object({
   firstName: z.string().min(1).max(100),
   lastName: z.string().min(1).max(100),
@@ -189,3 +205,17 @@ export const ListResponseSchema = z.object({
     total: z.number().int(),
   }),
 });
+
+// Fahrzeuge Schemas
+export const FahrzeugCreateSchema = z.object({
+  name: z.string().min(1),
+  licensePlate: z.string().optional(),
+  type: z.enum(["pkw", "e_pkw", "transporter", "kleinbus", "roller", "other"]),
+  capacityPersons: z.number().int().min(1).max(20).default(1),
+  notes: z.string().optional(),
+});
+
+export const FahrzeugUpdateSchema = FahrzeugCreateSchema.partial();
+
+export type FahrzeugCreate = z.infer<typeof FahrzeugCreateSchema>;
+export type FahrzeugUpdate = z.infer<typeof FahrzeugUpdateSchema>;

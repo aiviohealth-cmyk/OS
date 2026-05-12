@@ -3,9 +3,10 @@ import { tenants } from "./tenants.js";
 
 export const vehicleTypeEnum = pgEnum("vehicle_type", [
   "pkw",
+  "e_pkw",
   "transporter",
-  "fahrrad",
-  "e-bike",
+  "kleinbus",
+  "roller",
   "other",
 ]);
 

@@ -351,6 +351,27 @@
       "when": 1778660000000,
       "tag": "0053_hkp_verordnungen",
       "breakpoints": true
+    },
+    {
+      "idx": 50,
+      "version": "7",
+      "when": 1747315000000,
+      "tag": "0054_privatleistungen_and_leistungsgrundlagen",
+      "breakpoints": true
+    },
+    {
+      "idx": 51,
+      "version": "7",
+      "when": 1747401200000,
+      "tag": "0055_vehicle_logbook_and_driver_assignments",
+      "breakpoints": true
+    },
+    {
+      "idx": 52,
+      "version": "7",
+      "when": 1747487600000,
+      "tag": "0056_patient_budget",
+      "breakpoints": true
     }
   ]
 }

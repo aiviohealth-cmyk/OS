@@ -2,8 +2,8 @@ import { scryptSync, randomBytes } from "node:crypto";
 import { db } from "../src/client.js";
 import { tenants, users } from "../src/schema/index.js";
 import { tenantConfig } from "../src/schema/tenant_config.js";
-import { vehicles, vehicleTypeEnum, vehicleStatusEnum } from "../src/schema/vehicles.js";
-import { leistungskomplexe, sgbTypeLkEnum } from "../src/schema/leistungskomplexe.js";
+import { vehicles } from "../src/schema/vehicles.js";
+import { leistungskomplexe } from "../src/schema/leistungskomplexe.js";
 import { eq } from "drizzle-orm";
 import { nrwLeistungskomplexe } from "./nrw-leistungskomplexe.js";
 
@@ -126,12 +126,11 @@ async function seedBoardDemo() {
       validFrom: "2026-01-01",
     }));
 
-    await db.insert(leistungskomplexe).values([
-      ...nrwSgbXILeistungen,
-      ...nrwSgbVLeistungen,
-    ]);
+    await db.insert(leistungskomplexe).values([...nrwSgbXILeistungen, ...nrwSgbVLeistungen]);
 
-    console.log(`✅ Leistungskomplexe seeded: ${nrwSgbXILeistungen.length} SGB XI + ${nrwSgbVLeistungen.length} SGB V (Tab 2 complete)`);
+    console.log(
+      `✅ Leistungskomplexe seeded: ${nrwSgbXILeistungen.length} SGB XI + ${nrwSgbVLeistungen.length} SGB V (Tab 2 complete)`
+    );
   } else {
     console.log("✅ Leistungskomplexe already exist");
   }
@@ -164,18 +163,18 @@ async function seedBoardDemo() {
       },
       {
         tenantId: TENANT_ID,
-        name: "Fahrrad E-Bike 1",
+        name: "E-Roller 1",
         licensePlate: null,
-        type: "e-bike",
+        type: "roller",
         capacityPersons: 1,
         notes: "Für schnelle Hausbesuche im Stadtzentrum",
         status: "active",
       },
       {
         tenantId: TENANT_ID,
-        name: "Fahrrad E-Bike 2",
+        name: "E-Roller 2",
         licensePlate: null,
-        type: "e-bike",
+        type: "roller",
         capacityPersons: 1,
         notes: "Reservefahrzeug",
         status: "active",
