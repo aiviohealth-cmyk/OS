@@ -8,9 +8,6 @@ import {
   useLeistungsplanungen,
   useLnwStatus,
 } from "@/hooks/useLeistungsplanung";
-import { HkpVerordnungenSection } from "@/components/molecules/HkpVerordnungenSection";
-import { useAuth } from "@/hooks/useAuth";
-import { LeistungsplanungWorkbench } from "@/components/leistungsplanung";
 
 type StatusFilter = "active" | "interessent" | "archiv";
 type KlientStatus = "active" | "interessent" | "archiv";
@@ -29,9 +26,6 @@ interface Klient {
   leistungsgrundlage?: Leistungsgrundlage;
   adresse?: string;
   telefon?: string;
-  schluesselNummer?: string;
-  sprachPraeferenz?: string;
-  besuchsHinweise?: string;
 }
 
 const DEMO_KLIENTEN: Klient[] = [
@@ -579,12 +573,7 @@ function KlientDetail({
       {/* Tab content */}
       <div className="flex-1 overflow-y-auto p-4">
         {activeTab === "stammdaten" && <StammdatenTab klient={klient} onEdit={onEdit} />}
-        {activeTab === "leistungsplanung" && (
-          <div className="space-y-6">
-            <LeistungsplanungWorkbench patientId={klient.id} tenantId="default" bundesland="BY" />
-            <HkpVerordnungenSection patientId={klient.id} />
-          </div>
-        )}
+        {activeTab === "leistungsplanung" && <LeistungsplanungTab patientId={klient.id} />}
         {activeTab === "dokumente" && <DokumenteTab patientId={klient.id} />}
         {activeTab === "pflegedoku" && <PflegedokuTab patientId={klient.id} />}
       </div>
@@ -745,44 +734,6 @@ function StammdatenTab({
               value={editData.telefon}
               onChange={(v) => updateField("telefon", v)}
             />
-            <EditRow
-              label="Schlüsselnummer"
-              value={editData.schluesselNummer}
-              onChange={(v) => updateField("schluesselNummer", v)}
-            />
-            <div className="flex items-center justify-between gap-4 px-4 py-2.5">
-              <span className="text-xs text-gray-500 shrink-0">Sprachpräferenz</span>
-              <select
-                value={editData.sprachPraeferenz ?? ""}
-                onChange={(e) =>
-                  setEditData((prev) => ({
-                    ...prev,
-                    sprachPraeferenz: e.target.value,
-                  }))
-                }
-                className="flex-1 max-w-xs px-3 py-1.5 bg-gray-50 border border-gray-200 rounded text-sm text-right focus:outline-none focus:ring-2 focus:ring-blue-400"
-              >
-                <option value="">Bitte wählen</option>
-                <option value="de">Deutsch</option>
-                <option value="tr">Türkisch</option>
-                <option value="ru">Russisch</option>
-                <option value="ar">Arabisch</option>
-                <option value="other">Andere</option>
-              </select>
-            </div>
-            <div className="px-4 py-2.5 md:col-span-2">
-              <label htmlFor="besuchsHinweise" className="text-xs text-gray-500 block mb-1">
-                Besuchshinweise
-              </label>
-              <textarea
-                id="besuchsHinweise"
-                value={editData.besuchsHinweise ?? ""}
-                onChange={(e) => updateField("besuchsHinweise", e.target.value)}
-                className="w-full px-3 py-1.5 bg-gray-50 border border-gray-200 rounded text-sm focus:outline-none focus:ring-2 focus:ring-blue-400"
-                rows={3}
-                placeholder="Parken, Haustier, Klingel etc."
-              />
-            </div>
             <Row label="Status">
               <StatusBadge status={klient.status} />
             </Row>
@@ -807,6 +758,17 @@ function StammdatenTab({
       </AccordionSection>
 
       {/* Section 2: Ärzte - TODO: Component not yet implemented */}
+      <AccordionSection
+        id="ärzte"
+        title="Ärzte"
+        status="incomplete"
+        isOpen={openSections.ärzte}
+        onToggle={() => toggleSection("ärzte")}
+      >
+        <div className="text-sm text-gray-500">
+          <p>Noch keine Daten eingetragen</p>
+        </div>
+      </AccordionSection>
 
       {/* Section 3: Rechtliche Vertretung */}
       <AccordionSection
@@ -890,14 +852,10 @@ function EditRow({
   type = "text",
   onChange,
 }: { label: string; value?: string; type?: string; onChange: (v: string) => void }) {
-  const inputId = `edit-row-${label.toLowerCase().replace(/\s+/g, "-")}`;
   return (
     <div className="flex items-center justify-between gap-4 px-4 py-2.5">
-      <label htmlFor={inputId} className="text-xs text-gray-500 shrink-0">
-        {label}
-      </label>
+      <label className="text-xs text-gray-500 shrink-0">{label}</label>
       <input
-        id={inputId}
         type={type}
         value={value ?? ""}
         onChange={(e) => onChange(e.target.value)}
@@ -1100,9 +1058,6 @@ function LeistungsplanungTab({ patientId }: { patientId: string }) {
           description="Für diesen Klienten liegen noch keine Budgetdaten vor."
         />
       )}
-
-      {/* HKP-Verordnungen Section */}
-      <HkpVerordnungenSection patientId={patientId} />
 
       {/* Leistungsnachweise */}
       <section className="bg-white rounded-xl border border-gray-200 overflow-hidden">
@@ -1415,7 +1370,7 @@ function formatDate(dateStr: string): string {
   return `vor ${Math.floor(days / 365)} Jahren`;
 }
 
-type PflegedokuSubTab = "sis" | "care-plan" | "reports" | "lnw" | "vitals" | "medikamente";
+type PflegedokuSubTab = "sis" | "care-plan" | "reports" | "lnw" | "vitals";
 
 const PFLEGEDOKU_TABS: { id: PflegedokuSubTab; label: string }[] = [
   { id: "sis", label: "SIS" },
@@ -1423,24 +1378,16 @@ const PFLEGEDOKU_TABS: { id: PflegedokuSubTab; label: string }[] = [
   { id: "reports", label: "Berichte" },
   { id: "lnw", label: "LNW" },
   { id: "vitals", label: "Vitalwerte" },
-  { id: "medikamente", label: "Medikamente" },
 ];
 
 function PflegedokuTab({ patientId }: { patientId: string }) {
-  const { user } = useAuth();
   const [activeSubTab, setActiveSubTab] = useState<PflegedokuSubTab>("sis");
-
-  // §71 Abs. 3 SGB XI: Pflegehilfe darf Medikamentengaben nicht dokumentieren
-  const isPflegehilfe = user?.roles?.includes("pflegehilfe") ?? false;
-  const visibleTabs = isPflegehilfe
-    ? PFLEGEDOKU_TABS.filter((t) => t.id !== "medikamente")
-    : PFLEGEDOKU_TABS;
 
   return (
     <div className="flex flex-col h-full">
       {/* Sub-tab navigation */}
       <div className="flex border-b border-gray-200 mb-4 overflow-x-auto">
-        {visibleTabs.map((tab) => (
+        {PFLEGEDOKU_TABS.map((tab) => (
           <button
             key={tab.id}
             type="button"
@@ -1465,7 +1412,6 @@ function PflegedokuTab({ patientId }: { patientId: string }) {
         {activeSubTab === "reports" && <PflegeberichteTab patientId={patientId} />}
         {activeSubTab === "lnw" && <LnwTab patientId={patientId} />}
         {activeSubTab === "vitals" && <VitalwerteTab patientId={patientId} />}
-        {activeSubTab === "medikamente" && <MedikamentenplanTab patientId={patientId} />}
       </div>
     </div>
   );
@@ -1561,453 +1507,6 @@ function VitalwerteTab({ patientId }: { patientId: string }) {
         Vitalwerte öffnen
         <ArrowRightIcon className="w-4 h-4" />
       </Link>
-    </div>
-  );
-}
-
-interface Medikament {
-  id: string;
-  wirkstoff: string;
-  handelsname: string | null;
-  darreichungsform: string | null;
-  staerke: string;
-  dosierungMorgens: string | null;
-  dosierungMittags: string | null;
-  dosierungAbends: string | null;
-  dosierungNachts: string | null;
-  einnahmeHinweis: string | null;
-  verordnetVon: string | null;
-  gueltigAb: string;
-  gueltigBis: string | null;
-  aktiv: boolean;
-}
-
-function MedikamentenplanTab({ patientId }: { patientId: string }) {
-  const [medikamente, setMedikamente] = useState<Medikament[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [showInactive, setShowInactive] = useState(false);
-  const [showModal, setShowModal] = useState(false);
-
-  useEffect(() => {
-    async function fetchMedikamente() {
-      setLoading(true);
-      setError(null);
-      try {
-        const res = await fetch(
-          `/api/v1/patients/${patientId}/medikamente?includeInactive=${showInactive}`
-        );
-        if (!res.ok) throw new Error("Fetch failed");
-        const data = await res.json();
-        setMedikamente(data.medikamente ?? data ?? []);
-      } catch {
-        setError("Konnte Medikamente nicht laden");
-      } finally {
-        setLoading(false);
-      }
-    }
-    fetchMedikamente();
-  }, [patientId, showInactive]);
-
-  async function handleAbsetzen(med: Medikament) {
-    try {
-      const res = await fetch(`/api/v1/patients/${patientId}/medikamente/${med.id}`, {
-        method: "DELETE",
-      });
-      if (!res.ok) throw new Error("Delete failed");
-      setMedikamente((prev) => prev.filter((m) => m.id !== med.id));
-    } catch {
-      alert("Absetzen fehlgeschlagen");
-    }
-  }
-
-  async function handleAddMedikament(newMed: Omit<Medikament, "id" | "aktiv">) {
-    try {
-      const res = await fetch(`/api/v1/patients/${patientId}/medikamente`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(newMed),
-      });
-      if (!res.ok) throw new Error("Create failed");
-      const created = await res.json();
-      setMedikamente((prev) => [...prev, created]);
-      setShowModal(false);
-    } catch {
-      alert("Erstellen fehlgeschlagen");
-    }
-  }
-
-  const filtered = medikamente.filter((m) => showInactive || m.aktiv);
-
-  if (loading) {
-    return (
-      <div className="flex flex-col items-center justify-center py-16 gap-3">
-        <div className="w-12 h-12 rounded-full bg-gray-100 animate-pulse" />
-        <p className="text-sm font-medium text-gray-500">Lade Medikamente...</p>
-      </div>
-    );
-  }
-
-  if (error) {
-    return (
-      <div className="text-sm text-red-600 bg-red-50 p-4 rounded-lg border border-red-200">
-        {error}
-      </div>
-    );
-  }
-
-  return (
-    <div className="space-y-4">
-      {/* Header */}
-      <div className="flex items-center justify-between gap-3">
-        <h3 className="text-sm font-bold text-gray-900">Medikamentenplan</h3>
-        <div className="flex items-center gap-2">
-          <label className="flex items-center gap-1.5 text-xs text-gray-600">
-            <input
-              type="checkbox"
-              checked={showInactive}
-              onChange={(e) => setShowInactive(e.target.checked)}
-              className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
-            />
-            Inaktive anzeigen
-          </label>
-          <button
-            type="button"
-            onClick={() => setShowModal(true)}
-            className="flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition-colors"
-          >
-            <PlusIcon className="w-3.5 h-3.5" />
-            Medikament
-          </button>
-        </div>
-      </div>
-
-      {/* Table */}
-      {filtered.length === 0 ? (
-        <div className="text-sm text-gray-500 bg-gray-50 rounded-lg p-8 text-center">
-          Keine Medikamente vorhanden
-        </div>
-      ) : (
-        <div className="overflow-x-auto">
-          <table className="min-w-full text-sm">
-            <thead className="bg-gray-50 border-b border-gray-200">
-              <tr>
-                <th className="px-3 py-2.5 text-left font-semibold text-gray-700">Wirkstoff</th>
-                <th className="px-3 py-2.5 text-left font-semibold text-gray-700">Stärke</th>
-                <th className="px-3 py-2.5 text-center font-semibold text-gray-700">M-M-A-N</th>
-                <th className="px-3 py-2.5 text-left font-semibold text-gray-700">Verordnet von</th>
-                <th className="px-3 py-2.5 text-left font-semibold text-gray-700">Gültig bis</th>
-                <th className="px-3 py-2.5 text-right font-semibold text-gray-700">Aktionen</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-gray-100">
-              {filtered.map((med) => (
-                <tr key={med.id} className={med.aktiv ? "" : "opacity-50"}>
-                  <td className="px-3 py-3">
-                    <div className="font-medium text-gray-900">{med.wirkstoff}</div>
-                    {med.handelsname && (
-                      <div className="text-xs text-gray-500">{med.handelsname}</div>
-                    )}
-                  </td>
-                  <td className="px-3 py-3 text-gray-900">{med.staerke}</td>
-                  <td className="px-3 py-3">
-                    <DosierungsSchema
-                      m={med.dosierungMorgens}
-                      mi={med.dosierungMittags}
-                      a={med.dosierungAbends}
-                      n={med.dosierungNachts}
-                    />
-                  </td>
-                  <td className="px-3 py-3 text-gray-900">{med.verordnetVon || "-"}</td>
-                  <td className="px-3 py-3 text-gray-900">
-                    {med.gueltigBis ? new Date(med.gueltigBis).toLocaleDateString("de-DE") : "-"}
-                  </td>
-                  <td className="px-3 py-3 text-right">
-                    {med.aktiv && (
-                      <button
-                        type="button"
-                        onClick={() => handleAbsetzen(med)}
-                        className="text-xs font-medium text-red-600 hover:text-red-700 hover:underline"
-                      >
-                        Absetzen
-                      </button>
-                    )}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
-
-      {/* Modal */}
-      {showModal && (
-        <AddMedikamentModal
-          patientId={patientId}
-          onClose={() => setShowModal(false)}
-          onAdd={handleAddMedikament}
-        />
-      )}
-    </div>
-  );
-}
-
-function DosierungsSchema({
-  m,
-  mi,
-  a,
-  n,
-}: {
-  m: string | null;
-  mi: string | null;
-  a: string | null;
-  n: string | null;
-}) {
-  const fmt = (v: string | null) => v ?? "-";
-  return (
-    <span className="font-mono text-sm text-gray-700">
-      {fmt(m)}-{fmt(mi)}-{fmt(a)}-{fmt(n)}
-    </span>
-  );
-}
-
-function AddMedikamentModal({
-  patientId,
-  onClose,
-  onAdd,
-}: {
-  patientId: string;
-  onClose: () => void;
-  onAdd: (med: Omit<Medikament, "id" | "aktiv">) => void;
-}) {
-  const [wirkstoff, setWirkstoff] = useState<string>("");
-  const [handelsname, setHandelsname] = useState<string>("");
-  const [darreichungsform, setDarreichungsform] = useState<string>("");
-  const [staerke, setStaerke] = useState<string>("");
-  const [dosMorgens, setDosMorgens] = useState<string>("");
-  const [dosMittags, setDosMittags] = useState<string>("");
-  const [dosAbends, setDosAbends] = useState<string>("");
-  const [dosNachts, setDosNachts] = useState<string>("");
-  const [verordnetVon, setVerordnetVon] = useState<string>("");
-  const [gueltigAb, setGueltigAb] = useState<string>(
-    () => new Date().toISOString().split("T")[0] ?? ""
-  );
-  const [gueltigBis, setGueltigBis] = useState<string>("");
-  const [einnahmeHinweis, setEinnahmeHinweis] = useState<string>("");
-  const [isSubmitting, setIsSubmitting] = useState(false);
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!wirkstoff.trim() || !staerke.trim()) return;
-
-    setIsSubmitting(true);
-    onAdd({
-      wirkstoff: wirkstoff.trim(),
-      handelsname: handelsname.trim() || null,
-      darreichungsform: darreichungsform || null,
-      staerke: staerke.trim(),
-      dosierungMorgens: dosMorgens || null,
-      dosierungMittags: dosMittags || null,
-      dosierungAbends: dosAbends || null,
-      dosierungNachts: dosNachts || null,
-      einnahmeHinweis: einnahmeHinweis.trim() || null,
-      verordnetVon: verordnetVon.trim() || null,
-      gueltigAb,
-      gueltigBis: gueltigBis || null,
-    });
-    setIsSubmitting(false);
-  };
-
-  return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
-        {/* Header */}
-        <div className="flex items-center justify-between px-4 py-3 border-b border-gray-200 sticky top-0 bg-white rounded-t-xl">
-          <h3 className="text-sm font-bold text-gray-900">Neues Medikament</h3>
-          <button
-            type="button"
-            onClick={onClose}
-            className="p-1.5 rounded-lg hover:bg-gray-100 text-gray-500"
-            aria-label="Schließen"
-          >
-            <XIcon className="w-4 h-4" />
-          </button>
-        </div>
-
-        {/* Form */}
-        <form onSubmit={handleSubmit} className="p-4 space-y-3">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-            {/* Wirkstoff */}
-            <div>
-              <label className="block text-xs font-medium text-gray-700 mb-1">Wirkstoff*</label>
-              <input
-                type="text"
-                value={wirkstoff}
-                onChange={(e) => setWirkstoff(e.target.value)}
-                required
-                className="w-full px-3 py-1.5 bg-gray-50 border border-gray-200 rounded text-sm focus:outline-none focus:ring-2 focus:ring-blue-400"
-                placeholder="z.B. Metformin"
-              />
-            </div>
-
-            {/* Handelsname */}
-            <div>
-              <label className="block text-xs font-medium text-gray-700 mb-1">Handelsname</label>
-              <input
-                type="text"
-                value={handelsname}
-                onChange={(e) => setHandelsname(e.target.value)}
-                className="w-full px-3 py-1.5 bg-gray-50 border border-gray-200 rounded text-sm focus:outline-none focus:ring-2 focus:ring-blue-400"
-                placeholder="z.B. Glucophage"
-              />
-            </div>
-
-            {/* Darreichungsform */}
-            <div>
-              <label className="block text-xs font-medium text-gray-700 mb-1">
-                Darreichungsform
-              </label>
-              <select
-                value={darreichungsform}
-                onChange={(e) => setDarreichungsform(e.target.value)}
-                className="w-full px-3 py-1.5 bg-gray-50 border border-gray-200 rounded text-sm focus:outline-none focus:ring-2 focus:ring-blue-400"
-              >
-                <option value="">Bitte wählen</option>
-                <option value="Tablette">Tablette</option>
-                <option value="Kapsel">Kapsel</option>
-                <option value="Tropfen">Tropfen</option>
-                <option value="Injektion">Injektion</option>
-                <option value="Pflaster">Pflaster</option>
-                <option value="Sonstige">Sonstige</option>
-              </select>
-            </div>
-
-            {/* Stärke */}
-            <div>
-              <label className="block text-xs font-medium text-gray-700 mb-1">Stärke*</label>
-              <input
-                type="text"
-                value={staerke}
-                onChange={(e) => setStaerke(e.target.value)}
-                required
-                className="w-full px-3 py-1.5 bg-gray-50 border border-gray-200 rounded text-sm focus:outline-none focus:ring-2 focus:ring-blue-400"
-                placeholder="z.B. 500 mg"
-              />
-            </div>
-
-            {/* Verordnet von */}
-            <div>
-              <label className="block text-xs font-medium text-gray-700 mb-1">Verordnet von</label>
-              <input
-                type="text"
-                value={verordnetVon}
-                onChange={(e) => setVerordnetVon(e.target.value)}
-                className="w-full px-3 py-1.5 bg-gray-50 border border-gray-200 rounded text-sm focus:outline-none focus:ring-2 focus:ring-blue-400"
-                placeholder="Arztname"
-              />
-            </div>
-
-            {/* Gültig ab */}
-            <div>
-              <label className="block text-xs font-medium text-gray-700 mb-1">Gültig ab</label>
-              <input
-                type="date"
-                value={gueltigAb}
-                onChange={(e) => setGueltigAb(e.target.value)}
-                className="w-full px-3 py-1.5 bg-gray-50 border border-gray-200 rounded text-sm focus:outline-none focus:ring-2 focus:ring-blue-400"
-              />
-            </div>
-
-            {/* Gültig bis */}
-            <div>
-              <label className="block text-xs font-medium text-gray-700 mb-1">Gültig bis</label>
-              <input
-                type="date"
-                value={gueltigBis}
-                onChange={(e) => setGueltigBis(e.target.value)}
-                className="w-full px-3 py-1.5 bg-gray-50 border border-gray-200 rounded text-sm focus:outline-none focus:ring-2 focus:ring-blue-400"
-              />
-            </div>
-          </div>
-
-          {/* Dosierung */}
-          <div>
-            <label className="block text-xs font-medium text-gray-700 mb-1">Dosierungsschema</label>
-            <div className="grid grid-cols-4 gap-2">
-              <div>
-                <span className="block text-xs text-gray-500 mb-1">Morgens</span>
-                <input
-                  type="number"
-                  value={dosMorgens}
-                  onChange={(e) => setDosMorgens(e.target.value)}
-                  className="w-full px-2 py-1.5 bg-gray-50 border border-gray-200 rounded text-sm text-center focus:outline-none focus:ring-2 focus:ring-blue-400"
-                  placeholder="-"
-                />
-              </div>
-              <div>
-                <span className="block text-xs text-gray-500 mb-1">Mittags</span>
-                <input
-                  type="number"
-                  value={dosMittags}
-                  onChange={(e) => setDosMittags(e.target.value)}
-                  className="w-full px-2 py-1.5 bg-gray-50 border border-gray-200 rounded text-sm text-center focus:outline-none focus:ring-2 focus:ring-blue-400"
-                  placeholder="-"
-                />
-              </div>
-              <div>
-                <span className="block text-xs text-gray-500 mb-1">Abends</span>
-                <input
-                  type="number"
-                  value={dosAbends}
-                  onChange={(e) => setDosAbends(e.target.value)}
-                  className="w-full px-2 py-1.5 bg-gray-50 border border-gray-200 rounded text-sm text-center focus:outline-none focus:ring-2 focus:ring-blue-400"
-                  placeholder="-"
-                />
-              </div>
-              <div>
-                <span className="block text-xs text-gray-500 mb-1">Nachts</span>
-                <input
-                  type="number"
-                  value={dosNachts}
-                  onChange={(e) => setDosNachts(e.target.value)}
-                  className="w-full px-2 py-1.5 bg-gray-50 border border-gray-200 rounded text-sm text-center focus:outline-none focus:ring-2 focus:ring-blue-400"
-                  placeholder="-"
-                />
-              </div>
-            </div>
-          </div>
-
-          {/* Einnahme-Hinweis */}
-          <div>
-            <label className="block text-xs font-medium text-gray-700 mb-1">Einnahme-Hinweis</label>
-            <textarea
-              value={einnahmeHinweis}
-              onChange={(e) => setEinnahmeHinweis(e.target.value)}
-              rows={2}
-              className="w-full px-3 py-1.5 bg-gray-50 border border-gray-200 rounded text-sm focus:outline-none focus:ring-2 focus:ring-blue-400"
-              placeholder="z.B. vor dem Essen"
-            />
-          </div>
-
-          {/* Actions */}
-          <div className="flex justify-end gap-2 pt-3 border-t border-gray-200">
-            <button
-              type="button"
-              onClick={onClose}
-              className="px-4 py-1.5 text-sm font-medium text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200 transition-colors"
-            >
-              Abbrechen
-            </button>
-            <button
-              type="submit"
-              disabled={isSubmitting}
-              className="px-4 py-1.5 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50"
-            >
-              {isSubmitting ? "Speichere..." : "Speichern"}
-            </button>
-          </div>
-        </form>
-      </div>
     </div>
   );
 }
@@ -2175,7 +1674,7 @@ function DocumentIcon({ className }: { className?: string }) {
   );
 }
 
-function _ClipboardIcon({ className }: { className?: string }) {
+function ClipboardIcon({ className }: { className?: string }) {
   return (
     <svg
       className={className}
@@ -2230,7 +1729,7 @@ function DownloadIcon({ className }: { className?: string }) {
   );
 }
 
-function _InformationCircleIcon({ className }: { className?: string }) {
+function InformationCircleIcon({ className }: { className?: string }) {
   return (
     <svg
       className={className}
@@ -2291,7 +1790,7 @@ function formatMonth(monthStr: string): string {
   const year = parts[0];
   const month = parts[1];
   if (!year || !month) return monthStr;
-  const date = new Date(Number.parseInt(year, 10), Number.parseInt(month, 10) - 1);
+  const date = new Date(Number.parseInt(year), Number.parseInt(month) - 1);
   return date.toLocaleDateString("de-DE", { month: "short", year: "numeric" });
 }
 
