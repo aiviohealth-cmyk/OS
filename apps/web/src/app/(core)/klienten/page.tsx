@@ -8,6 +8,7 @@ import {
   useLeistungsplanungen,
   useLnwStatus,
 } from "@/hooks/useLeistungsplanung";
+import { HkpVerordnungenSection } from "@/components/molecules/HkpVerordnungenSection";
 
 type StatusFilter = "active" | "interessent" | "archiv";
 type KlientStatus = "active" | "interessent" | "archiv";
@@ -1048,7 +1049,8 @@ function LeistungsplanungTab({ patientId }: { patientId: string }) {
         />
       )}
 
-      {/* HKP-Verordnungen Section - TODO: Component not yet implemented */}
+      {/* HKP-Verordnungen Section */}
+      <HkpVerordnungenSection patientId={patientId} />
 
       {/* Leistungsnachweise */}
       <section className="bg-white rounded-xl border border-gray-200 overflow-hidden">

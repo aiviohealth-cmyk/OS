@@ -1,6 +1,7 @@
 import type { FastifyRequest, FastifyReply } from "fastify";
 import { z } from "zod";
 import { AuthService } from "../services/auth.js";
+import { OtpService } from "../services/otp.service.js";
 import { db } from "@aivio/db";
 
 const BUNDESLAENDER = [
@@ -64,8 +65,18 @@ const AcceptInviteSchema = z.object({
   newPassword: z.string().min(8),
 });
 
+const SendOtpSchema = z.object({
+  phoneNumber: z.string().regex(/^\+[1-9]\d{1,14}$/),
+});
+
+const VerifyOtpSchema = z.object({
+  phoneNumber: z.string().regex(/^\+[1-9]\d{1,14}$/),
+  code: z.string().length(6),
+});
+
 export async function registerAuthRoutes(fastify: any) {
   const authService = new AuthService(db);
+  const otpService = new OtpService(db);
 
   // POST /api/v1/auth/signup
   fastify.post(
@@ -462,6 +473,105 @@ export async function registerAuthRoutes(fastify: any) {
       } catch (error: any) {
         return reply.code(400).send({
           error: error.message || "Logout failed",
+        });
+      }
+    }
+  );
+
+  // POST /api/v1/auth/send-otp
+  fastify.post(
+    "/api/v1/auth/send-otp",
+    {
+      config: { rateLimit: { max: 5, timeWindow: "10 minutes" } },
+      schema: {
+        description: "Send OTP code via SMS",
+        tags: ["Auth"],
+        body: {
+          type: "object",
+          required: ["phoneNumber"],
+          properties: {
+            phoneNumber: { type: "string", pattern: "^\\+[1-9]\\d{1,14}$" },
+          },
+        },
+        response: {
+          200: {
+            type: "object",
+            properties: {
+              success: { type: "boolean" },
+              expiresIn: { type: "number" },
+              message: { type: "string" },
+            },
+          },
+        },
+      },
+    },
+    async (request: FastifyRequest, reply: FastifyReply) => {
+      try {
+        const { phoneNumber } = SendOtpSchema.parse(request.body);
+        const tenantId = (request.user as any)?.tenantId;
+
+        if (!tenantId) {
+          return reply.code(401).send({ error: "Unauthorized" });
+        }
+
+        const result = await otpService.createOtp(phoneNumber, tenantId);
+
+        return reply.code(200).send({
+          success: result.success,
+          expiresIn: result.expiresIn,
+          message: "OTP sent successfully",
+        });
+      } catch (error: any) {
+        const statusCode = error.message === "Too many OTP requests" ? 429 : 400;
+        return reply.code(statusCode).send({
+          error: error.message || "Failed to send OTP",
+        });
+      }
+    }
+  );
+
+  // POST /api/v1/auth/verify-otp
+  fastify.post(
+    "/api/v1/auth/verify-otp",
+    {
+      config: { rateLimit: { max: 10, timeWindow: "10 minutes" } },
+      schema: {
+        description: "Verify OTP code",
+        tags: ["Auth"],
+        body: {
+          type: "object",
+          required: ["phoneNumber", "code"],
+          properties: {
+            phoneNumber: { type: "string", pattern: "^\\+[1-9]\\d{1,14}$" },
+            code: { type: "string", minLength: 6, maxLength: 6 },
+          },
+        },
+        response: {
+          200: {
+            type: "object",
+            properties: {
+              success: { type: "boolean" },
+              verified: { type: "boolean" },
+            },
+          },
+        },
+      },
+    },
+    async (request: FastifyRequest, reply: FastifyReply) => {
+      try {
+        const { phoneNumber, code } = VerifyOtpSchema.parse(request.body);
+        const tenantId = (request.user as any)?.tenantId;
+
+        if (!tenantId) {
+          return reply.code(401).send({ error: "Unauthorized" });
+        }
+
+        const result = await otpService.verifyOtp(phoneNumber, code, tenantId);
+
+        return reply.code(200).send(result);
+      } catch (error: any) {
+        return reply.code(400).send({
+          error: error.message || "Failed to verify OTP",
         });
       }
     }
