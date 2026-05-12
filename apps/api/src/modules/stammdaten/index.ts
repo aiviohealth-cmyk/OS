@@ -1,4 +1,3 @@
-import multipart from "@fastify/multipart";
 import { registerPatientRoutes } from "./routes/patients.js";
 import { registerPatientContactRoutes } from "./routes/patient_contacts.js";
 import { registerTenantSettingsRoutes } from "./routes/tenant-settings.js";
@@ -12,13 +11,6 @@ import { registerAddressRoutes } from "./routes/address.js";
 import { registerPatientDocumentsRoutes } from "./routes/patient-documents.js";
 
 export async function registerStammdatenModule(fastify: any) {
-  // Register multipart for file uploads (logo, documents)
-  await fastify.register(multipart, {
-    limits: {
-      fileSize: 2 * 1024 * 1024, // 2MB max for logo
-    },
-  });
-
   await registerTenantSettingsRoutes(fastify);
   await registerPatientRoutes(fastify);
   await registerPatientContactRoutes(fastify);

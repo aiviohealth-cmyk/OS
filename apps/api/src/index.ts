@@ -3,6 +3,7 @@ import Fastify, { type FastifyRequest, type FastifyReply } from "fastify";
 import cors from "@fastify/cors";
 import helmet from "@fastify/helmet";
 import jwt from "@fastify/jwt";
+import multipart from "@fastify/multipart";
 import rateLimit from "@fastify/rate-limit";
 import cron from "node-cron";
 import { registerAuthModule } from "./modules/auth/index.js";
@@ -131,6 +132,11 @@ await app.register(rateLimit, {
 const jwtSecret = process.env["JWT_SECRET"];
 if (!jwtSecret) throw new Error("JWT_SECRET is required");
 await app.register(jwt, { secret: jwtSecret });
+await app.register(multipart, {
+  limits: {
+    fileSize: 10 * 1024 * 1024, // 10 MB max (covers imports, logos, and documents)
+  },
+});
 
 // JWT authenticate decorator — used by all protected route handlers via onRequest
 app.decorate("authenticate", async (request: FastifyRequest, reply: FastifyReply) => {
