@@ -70,6 +70,20 @@ export const patients = pgTable("patients", {
   // Versorgungszeitraum
   versorgungsbeginn: date("versorgungsbeginn"),
   versorgungsende: date("versorgungsende"),
+  // Betreuer/Vorsorgevollmacht (BGB §1896)
+  betreuerName: text("betreuer_name"),
+  betreuerTelefon: text("betreuer_telefon"),
+  betreuerArt: text("betreuer_art"), // gesetzlich | vorsorgevollmacht | betreuungsverfuegung
+  betreuerUmfang: text("betreuer_umfang"),
+  betreuerRegisternummer: text("betreuer_registernummer"),
+  patientenverfuegungVorhanden: boolean("patientenverfuegung_vorhanden").notNull().default(false),
+  // DSGVO-Einwilligung (DSGVO Art. 9)
+  dsgvoEinwilligungDatum: timestamp("dsgvo_einwilligung_datum", { withTimezone: true }),
+  dsgvoWiderrufDatum: timestamp("dsgvo_widerruf_datum", { withTimezone: true }),
+  // UX-Qualität (P2)
+  schluesselNummer: text("schluessel_nummer"), // Schlüsselnummer/Keysafe-Code
+  sprachPraefenz: text("sprach_praeferenz"), // z.B. "de", "tr", "ru", "ar"
+  besuchsHinweise: text("besuchs_hinweise"), // Freitext: Parken, Haustier, Klingel etc.
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
