@@ -15,6 +15,9 @@ const REPAIR_SQL = [
   "ALTER TABLE users ADD COLUMN IF NOT EXISTS screenshot_opt_in boolean NOT NULL DEFAULT false",
   "ALTER TABLE users ADD COLUMN IF NOT EXISTS employee_number integer",
   "ALTER TABLE tenants ADD COLUMN IF NOT EXISTS tenant_number integer",
+  // RBAC: roles[] column — lost in merge conflict (GRAAAAAA-1914 root cause)
+  "ALTER TYPE user_role ADD VALUE IF NOT EXISTS 'pflegehilfe'",
+  "ALTER TABLE users ADD COLUMN IF NOT EXISTS roles user_role[] NOT NULL DEFAULT ARRAY[]::user_role[]",
 ];
 
 export async function runMigrations(connectionString: string): Promise<void> {
