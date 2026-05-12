@@ -2,7 +2,8 @@ import { scryptSync, randomBytes } from "node:crypto";
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
 import * as schema from "./schema/index.js";
-import { eq } from "drizzle-orm";
+import { eq, count } from "drizzle-orm";
+import { leistungskomplexe } from "./schema/leistungskomplexe.js";
 
 const connectionString = process.env["DATABASE_URL"];
 if (!connectionString) throw new Error("DATABASE_URL is required");
@@ -13,6 +14,96 @@ const db = drizzle(client, { schema });
 const TENANT_ID = "test-tenant-001";
 const DEMO_EMAIL = "board@aivio.test";
 const DEMO_PASSWORD = "AivioDemo2026!";
+const NRW_LK_DATA = [
+  {
+    bundesland: "NRW",
+    lkNumber: "01a",
+    name: "Grundpflege - Teilleistung - Körperpflege",
+    sgbType: "XI" as const,
+    basePriceCents: 2845,
+    timeMinutes: 25,
+  },
+  {
+    bundesland: "NRW",
+    lkNumber: "01b",
+    name: "Grundpflege - Teilleistung - Kontinenzförderung",
+    sgbType: "XI" as const,
+    basePriceCents: 1490,
+    timeMinutes: 10,
+  },
+  {
+    bundesland: "NRW",
+    lkNumber: "02",
+    name: "Grundpflege - Vollleistung",
+    sgbType: "XI" as const,
+    basePriceCents: 4840,
+    timeMinutes: 45,
+  },
+  {
+    bundesland: "NRW",
+    lkNumber: "03a",
+    name: "Behandlungspflege - Injektionen, Blutentnahmen, Verbandswechsel",
+    sgbType: "XI" as const,
+    basePriceCents: 2345,
+    timeMinutes: 15,
+  },
+  {
+    bundesland: "NRW",
+    lkNumber: "03b",
+    name: "Behandlungspflege - Kompressionstherapie, Wundbehandlung",
+    sgbType: "XI" as const,
+    basePriceCents: 2890,
+    timeMinutes: 20,
+  },
+  {
+    bundesland: "NRW",
+    lkNumber: "03c",
+    name: "Behandlungspflege - Katheteraustausch, Stomaversorgung",
+    sgbType: "XI" as const,
+    basePriceCents: 3450,
+    timeMinutes: 25,
+  },
+  {
+    bundesland: "NRW",
+    lkNumber: "04a",
+    name: "Hauswirtschaftliche Versorgung - Reinigung Wohnung",
+    sgbType: "XI" as const,
+    basePriceCents: 1995,
+    timeMinutes: 25,
+  },
+  {
+    bundesland: "NRW",
+    lkNumber: "04b",
+    name: "Hauswirtschaftliche Versorgung - Wäscheversorgung",
+    sgbType: "XI" as const,
+    basePriceCents: 1345,
+    timeMinutes: 15,
+  },
+  {
+    bundesland: "NRW",
+    lkNumber: "04c",
+    name: "Hauswirtschaftliche Versorgung - Versorgung mit Lebensmitteln",
+    sgbType: "XI" as const,
+    basePriceCents: 1595,
+    timeMinutes: 20,
+  },
+  {
+    bundesland: "NRW",
+    lkNumber: "04d",
+    name: "Hauswirtschaftliche Versorgung - Zubereitung von Mahlzeiten",
+    sgbType: "XI" as const,
+    basePriceCents: 1795,
+    timeMinutes: 20,
+  },
+  {
+    bundesland: "NRW",
+    lkNumber: "05a",
+    name: "Betreuung - Beaufsichtigung & Anleitung (grundsätzlich)",
+    sgbType: "XI" as const,
+    basePriceCents: 1445,
+    timeMinutes: 15,
+  },
+];
 
 function hashPassword(password: string): string {
   const salt = randomBytes(16).toString("hex");
@@ -56,13 +147,132 @@ if (existing.length === 0) {
   console.log(`ℹ️  Board demo user already exists: ${DEMO_EMAIL}`);
 }
 
-// Fuhrparkverwaltung
+// Tenant config with aktivierteLkIds (idempotent)
+await db
+  .insert(schema.tenantConfig)
+  .values({
+    tenantId: TENANT_ID,
+    strasseHausnummer: "Musterstraße 1",
+    plzOrt: "10115 Berlin",
+    telefon: "+49 30 12345678",
+    email: "info@test-pflegedienst.de",
+    datenschutzbeauftragterName: "Dr. Max Mustermann",
+    datenschutzbeauftragterEmail: "datenschutz@test-pflegedienst.de",
+    selfServiceEnabled: true,
+    availabilityFeatureEnabled: true,
+    aktivierteLkIds: [
+      "01a",
+      "01b",
+      "02",
+      "03a",
+      "03b",
+      "03c",
+      "04a",
+      "04b",
+      "04c",
+      "04d",
+      "05a",
+      "V01",
+      "V02",
+      "V03",
+      "V04",
+      "V05",
+    ],
+  })
+  .onConflictDoNothing();
+
+console.log("✅ Tenant config with aktivierteLkIds created/updated");
+
+// 3. Seed NRW Leistungskomplexe (for leistungskomplexe catalog)
+const existingLkCount = await db
+  .select({ count: count() })
+  .from(leistungskomplexe)
+  .where(eq(leistungskomplexe.bundesland, "NRW"));
+
+if (existingLkCount[0]?.count === 0 || !existingLkCount[0]) {
+  // Add SGB V entries for NRW (treatment nursing - Behandlungspflege)
+  const nrwSgbVLeistungen = [
+    {
+      bundesland: "NRW",
+      lkNumber: "V01",
+      name: "SGB V: Injektionen subkutan/intramuskulär",
+      description: "Verabreichung von Injektionen",
+      sgbType: "V" as const,
+      basePriceCents: 890,
+      timeMinutes: 10,
+      validFrom: "2026-01-01",
+    },
+    {
+      bundesland: "NRW",
+      lkNumber: "V02",
+      name: "SGB V: Verbandwechsel klein",
+      description: "Kleiner Verbandwechsel bis 10cm Wundfläche",
+      sgbType: "V" as const,
+      basePriceCents: 1290,
+      timeMinutes: 15,
+      validFrom: "2026-01-01",
+    },
+    {
+      bundesland: "NRW",
+      lkNumber: "V03",
+      name: "SGB V: Verbandwechsel groß",
+      description: "Großer Verbandwechsel ab 10cm Wundfläche",
+      sgbType: "V" as const,
+      basePriceCents: 2190,
+      timeMinutes: 25,
+      validFrom: "2026-01-01",
+    },
+    {
+      bundesland: "NRW",
+      lkNumber: "V04",
+      name: "SGB V: Blutentnahme",
+      description: "Venöse Blutentnahme für Laboruntersuchungen",
+      sgbType: "V" as const,
+      basePriceCents: 790,
+      timeMinutes: 8,
+      validFrom: "2026-01-01",
+    },
+    {
+      bundesland: "NRW",
+      lkNumber: "V05",
+      name: "SGB V: Katheteraustausch",
+      description: "Austausch eines transurethralen Katheters",
+      sgbType: "V" as const,
+      basePriceCents: 3490,
+      timeMinutes: 30,
+      validFrom: "2026-01-01",
+    },
+  ];
+
+  // Convert NRW SGB XI Leistungen
+  const nrwSgbXILeistungen = NRW_LK_DATA.map((lk) => ({
+    bundesland: lk.bundesland,
+    lkNumber: lk.lkNumber,
+    name: lk.name,
+    description: null,
+    sgbType: lk.sgbType as "XI" | "V",
+    basePriceCents: lk.basePriceCents,
+    timeMinutes: lk.timeMinutes,
+    validFrom: "2026-01-01",
+  }));
+
+  await db.insert(leistungskomplexe).values([...nrwSgbXILeistungen, ...nrwSgbVLeistungen]);
+
+  console.log(
+    `✅ Leistungskomplexe seeded: ${nrwSgbXILeistungen.length} SGB XI + ${nrwSgbVLeistungen.length} SGB V`
+  );
+} else {
+  console.log("✅ Leistungskomplexe already exist");
+}
+
+// 4. Fuhrparkverwaltung - Demo vehicles
 const demoVehicles: schema.NewVehicle[] = [
   {
     tenantId: TENANT_ID,
     name: "VW Caddy",
     licensePlate: "NRW-A123",
     type: "transporter",
+    capacityPersons: 2,
     status: "active",
   },
   {
@@ -70,6 +280,7 @@ const demoVehicles: schema.NewVehicle[] = [
     name: "Mercedes Vito",
     licensePlate: "NRW-B456",
     type: "transporter",
+    capacityPersons: 3,
     status: "active",
   },
   {
@@ -91,10 +302,12 @@ const demoVehicles: schema.NewVehicle[] = [
     name: "Opel Combo",
     licensePlate: "NRW-C789",
     type: "transporter",
+    capacityPersons: 2,
     status: "active",
   },
 ];
 await db.insert(schema.vehicles).values(demoVehicles).onConflictDoNothing();
+console.log("✅ Vehicles seeded: 5 demo vehicles");
 
 // GKV directory seeding (idempotent)
 const existingGkv = await db

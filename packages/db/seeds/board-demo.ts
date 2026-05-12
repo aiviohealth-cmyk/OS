@@ -47,7 +47,24 @@ async function seedBoardDemo() {
       datenschutzbeauftragterEmail: "datenschutz@sonnenschein-pflege.de",
       selfServiceEnabled: true,
       availabilityFeatureEnabled: true,
-      aktivierteLkIds: [],
+      aktivierteLkIds: [
+        "01a",
+        "01b",
+        "02",
+        "03a",
+        "03b",
+        "03c",
+        "04a",
+        "04b",
+        "04c",
+        "04d",
+        "05a",
+        "V01",
+        "V02",
+        "V03",
+        "V04",
+        "V05",
+      ],
     })
     .onConflictDoNothing();
 
@@ -224,7 +241,14 @@ async function seedBoardDemo() {
   console.log(`   Tenant:   ${TENANT_ID}`);
 }
 
-seedBoardDemo().catch((err) => {
-  console.error("❌ Board demo seed failed:", err);
-  process.exit(1);
-});
+// Export for use in other scripts
+export default seedBoardDemo;
+
+// Run if executed directly
+const isMainModule = import.meta.url === `file://${process.argv[1]}`;
+if (isMainModule) {
+  seedBoardDemo().catch((err) => {
+    console.error("❌ Board demo seed failed:", err);
+    process.exit(1);
+  });
+}
