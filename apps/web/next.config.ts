@@ -9,6 +9,15 @@ const nextConfig: NextConfig = {
     // Remove once all TypeScript issues are resolved.
     ignoreBuildErrors: true,
   },
+  async redirects() {
+    return [
+      {
+        source: "/nutzerverwaltung",
+        destination: "/standorte/nutzerverwaltung",
+        permanent: false,
+      },
+    ];
+  },
 };
 
 export default nextConfig;
