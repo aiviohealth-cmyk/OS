@@ -1,5 +1,4 @@
 import { useState } from "react";
-// @ts-expect-error
 import html2canvas from "html2canvas";
 import { useScreenshot } from "./ScreenshotContext";
 import { Modal } from "../molecules/Modal";
