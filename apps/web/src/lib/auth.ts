@@ -2,6 +2,8 @@ export const ROLES = {
   GF: "admin",
   PDL: "coordinator",
   PFLEGEKRAFT: "caregiver",
+  PFLEGEHILFE: "pflegehilfe",
+  VERWALTUNG: "billing",
 } as const;
 
 export type UserRole = (typeof ROLES)[keyof typeof ROLES];
@@ -12,8 +14,17 @@ export interface AuthUser {
   firstName: string;
   lastName: string;
   role: string;
+  roles: string[];
   tenantId: string;
   isDemoTenant?: boolean;
+}
+
+export function hasRole(user: AuthUser, role: string): boolean {
+  return user.roles ? user.roles.includes(role) : user.role === role;
+}
+
+export function hasAnyRole(user: AuthUser, roles: string[]): boolean {
+  return roles.some((r) => hasRole(user, r));
 }
 
 export interface TenantData {

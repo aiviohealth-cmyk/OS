@@ -208,6 +208,7 @@ export async function registerAuthRoutes(fastify: any) {
             email: user.email,
             tenantId: user.tenantId,
             role: user.role,
+            roles: user.roles || [user.role],
           },
           { expiresIn: "15m" }
         );
@@ -274,6 +275,7 @@ export async function registerAuthRoutes(fastify: any) {
             email: user.email,
             tenantId: user.tenantId,
             role: user.role,
+            roles: user.roles || [user.role],
           },
           { expiresIn: "15m" }
         );

@@ -29,6 +29,7 @@ export function HkpVerordnungenSection({ patientId }: HkpVerordnungenSectionProp
   const { doctors, isLoading: doctorsLoading } = useDoctors();
   const [verordnungen, setVerordnungen] = useState<HkpVerordnung[]>([]);
   const [showModal, setShowModal] = useState(false);
+  const [selectedVerordnung, setSelectedVerordnung] = useState<HkpVerordnung | null>(null);
   const [isLoadingVerordnungen, setIsLoadingVerordnungen] = useState(false);
   const [fetchError, setFetchError] = useState<string | null>(null);
   const [statusDropdownOpen, setStatusDropdownOpen] = useState<string | null>(null);
@@ -215,6 +216,13 @@ export function HkpVerordnungenSection({ patientId }: HkpVerordnungenSectionProp
                     <p>Leistungsart: {v.leistungsart}</p>
                   </div>
                 </div>
+                <button
+                  type="button"
+                  onClick={() => setSelectedVerordnung(v)}
+                  className="text-xs text-blue-600 hover:text-blue-700 font-medium"
+                >
+                  Bearbeiten
+                </button>
               </div>
             </div>
           ))

@@ -16,6 +16,7 @@ export const userRoleEnum = pgEnum("user_role", [
   "caregiver", // Pflegekraft (Mobile App)
   "billing", // Abrechnung
   "readonly", // Lesezugriff
+  "pflegehilfe", // Pflegehilfe (neu für RBAC)
 ]);
 
 // Users (Mitarbeitende)
@@ -30,6 +31,7 @@ export const users = pgTable("users", {
   firstName: varchar("first_name", { length: 100 }).notNull(),
   lastName: varchar("last_name", { length: 100 }).notNull(),
   role: userRoleEnum("role").notNull().default("caregiver"),
+  roles: userRoleEnum("roles").array().notNull().default([]),
   active: boolean("active").notNull().default(true),
   lastLoginAt: timestamp("last_login_at", { withTimezone: true }),
   consentGivenAt: timestamp("consent_given_at", { withTimezone: true }),

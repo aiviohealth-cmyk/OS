@@ -1,10 +1,7 @@
 "use client";
 
 import { useAuth } from "@/hooks/useAuth";
-import { ROLES } from "@/lib/auth";
-import { GFDashboard } from "@/components/organisms/dashboard/GFDashboard";
-import { PDLDashboard } from "@/components/organisms/dashboard/PDLDashboard";
-import { PflegekraftDashboard } from "@/components/organisms/dashboard/PflegekraftDashboard";
+import { DashboardSwitcher } from "@/components/organisms/dashboard/DashboardSwitcher";
 
 export default function DashboardPage() {
   const { user, loading } = useAuth();
@@ -19,7 +16,5 @@ export default function DashboardPage() {
 
   if (!user) return null;
 
-  if (user.role === ROLES.GF) return <GFDashboard />;
-  if (user.role === ROLES.PDL) return <PDLDashboard />;
-  return <PflegekraftDashboard />;
+  return <DashboardSwitcher user={user} />;
 }

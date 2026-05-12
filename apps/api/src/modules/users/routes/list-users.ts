@@ -19,6 +19,7 @@ export async function registerListUsersRoute(fastify: any) {
             lastName: users.lastName,
             email: users.email,
             role: users.role,
+            roles: users.roles,
           })
           .from(users)
           .where(and(eq(users.tenantId, tenantId)))
@@ -37,6 +38,7 @@ export async function registerListUsersRoute(fastify: any) {
               lastName: u.lastName,
               email: u.email ?? "",
               role: u.role,
+              roles: u.roles,
               scopeLevel: "tenant" as const,
               subTenantIds: subTenantRows.map((st) => st.subTenantId),
             };
