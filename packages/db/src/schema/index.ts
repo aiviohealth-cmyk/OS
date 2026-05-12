@@ -83,3 +83,4 @@ export * from "./pflegegrad_verlauf.js";
 export * from "./hkp_verordnungen.js";
 export * from "./otp_codes.js";
 export * from "./pflegedienst_punktwerte.js";
+export * from "./patient_assessments.js";

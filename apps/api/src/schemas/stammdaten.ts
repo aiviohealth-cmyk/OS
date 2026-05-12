@@ -219,3 +219,97 @@ export const FahrzeugUpdateSchema = FahrzeugCreateSchema.partial();
 
 export type FahrzeugCreate = z.infer<typeof FahrzeugCreateSchema>;
 export type FahrzeugUpdate = z.infer<typeof FahrzeugUpdateSchema>;
+
+// Patient Assessment Schemas
+export const PatientAssessmentTypeEnum = z.enum(["barthel", "nrs", "braden"]);
+
+export const BarthelScoresSchema = z.object({
+  essen: z
+    .number()
+    .int()
+    .refine((v) => [0, 5, 10, 15].includes(v)),
+  bad: z
+    .number()
+    .int()
+    .refine((v) => [0, 5, 10, 15].includes(v)),
+  koerperpflege: z
+    .number()
+    .int()
+    .refine((v) => [0, 5, 10, 15].includes(v)),
+  ankleiden: z
+    .number()
+    .int()
+    .refine((v) => [0, 5, 10, 15].includes(v)),
+  stuhlkontrolle: z
+    .number()
+    .int()
+    .refine((v) => [0, 5, 10, 15].includes(v)),
+  harnkontrolle: z
+    .number()
+    .int()
+    .refine((v) => [0, 5, 10, 15].includes(v)),
+  toilette: z
+    .number()
+    .int()
+    .refine((v) => [0, 5, 10, 15].includes(v)),
+  transfer: z
+    .number()
+    .int()
+    .refine((v) => [0, 5, 10, 15].includes(v)),
+  mobilitaet: z
+    .number()
+    .int()
+    .refine((v) => [0, 5, 10, 15].includes(v)),
+  treppensteigen: z
+    .number()
+    .int()
+    .refine((v) => [0, 5, 10, 15].includes(v)),
+});
+
+export const NrsScoresSchema = z.object({
+  score: z.number().int().min(0).max(10),
+  lokalisierung: z.string(),
+  charakter: z.string(),
+});
+
+export const BradenScoresSchema = z.object({
+  sensorik: z
+    .number()
+    .int()
+    .refine((v) => [1, 2, 3, 4].includes(v)),
+  feuchtigkeit: z
+    .number()
+    .int()
+    .refine((v) => [1, 2, 3, 4].includes(v)),
+  aktivitaet: z
+    .number()
+    .int()
+    .refine((v) => [1, 2, 3, 4].includes(v)),
+  mobilitaet: z
+    .number()
+    .int()
+    .refine((v) => [1, 2, 3, 4].includes(v)),
+  ernaehrung: z
+    .number()
+    .int()
+    .refine((v) => [1, 2, 3, 4].includes(v)),
+  reibung: z
+    .number()
+    .int()
+    .refine((v) => [1, 2, 3, 4].includes(v)),
+});
+
+export const PatientAssessmentCreateSchema = z.object({
+  assessmentType: PatientAssessmentTypeEnum,
+  assessmentDatum: z.string().date().optional(),
+  scoresDetail: z.union([BarthelScoresSchema, NrsScoresSchema, BradenScoresSchema]),
+  bewertetVon: z.string().uuid().optional(),
+  notizen: z.string().optional(),
+});
+
+export const PatientAssessmentListQuerySchema = z.object({
+  type: PatientAssessmentTypeEnum.optional(),
+});
+
+export type PatientAssessmentCreate = z.infer<typeof PatientAssessmentCreateSchema>;
+export type PatientAssessmentType = z.infer<typeof PatientAssessmentTypeEnum>;

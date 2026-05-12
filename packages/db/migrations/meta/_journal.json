@@ -393,6 +393,13 @@
       "when": 1747400000000,
       "tag": "0059_sub_tenants_patients_fk",
       "breakpoints": true
+    },
+    {
+      "idx": 56,
+      "version": "7",
+      "when": 1747487600001,
+      "tag": "0060_patient_assessments",
+      "breakpoints": true
     }
   ]
 }
