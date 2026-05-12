@@ -4,6 +4,7 @@
     "enabled": false
   },
   "files": {
+    "include": ["**/*"],
     "ignore": ["**/openapi.ts"]
   },
   "formatter": {

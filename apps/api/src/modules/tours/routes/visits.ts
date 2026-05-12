@@ -2,6 +2,7 @@
 import { z } from "zod";
 import { createTenantDb, asTenantId } from "@aivio/db";
 import { visits, tours, staff } from "@aivio/db";
+import { leftJoin } from "@aivio/db";
 import { eq, and, asc, sql, isNull } from "@aivio/db";
 import { checkEventsService } from "../services/check-events.js";
 import { broadcast } from "../services/sse-broker.js";
@@ -68,8 +69,26 @@ export async function visitsRoutes(fastify: any) {
         conditions.push(eq(visits.status, status as any));
       }
 
+      let query: any;
       if (staffId) {
-        conditions.push(eq(visits.staffId, staffId));
+        // LEFT JOIN with tours + post-filter: visit.staffId === staffId || tour.staffId === staffId
+        const allVisits = await db
+          .select()
+          .from(visits)
+          .leftJoin(tours, eq(visits.tourId, tours.id))
+          .where(and(...conditions))
+          .orderBy(asc(visits.sortOrder), asc(visits.scheduledAt));
+
+        // Post-filter: keep visits where staff matches (either via visit.staffId or tour.staffId)
+        const result = allVisits
+          .filter((row: any) => {
+            const visitStaffId = row.visits.staffId;
+            const tourStaffId = row.tours?.staffId;
+            return visitStaffId === staffId || tourStaffId === staffId;
+          })
+          .map((row: any) => row.visits);
+
+        return reply.send(result);
       }
 
       const result = await db

@@ -36,7 +36,7 @@ function travelCostEur(distanceKm: number): number {
 type VisitWithCoords = {
   id: string;
   patientId: string;
-  staffId: string;
+  staffId: string | null;
   scheduledAt: Date;
   sortOrder: number;
   status: string;
@@ -149,7 +149,7 @@ export class AutoAssignService {
             return {
               id: v.id,
               patientId: v.patientId,
-              staffId: v.staffId,
+              staffId: v.staffId ?? tour.staffId, // Derive from tour if not set
               scheduledAt: v.scheduledAt instanceof Date ? v.scheduledAt : new Date(v.scheduledAt),
               sortOrder: v.sortOrder ?? 0,
               status: v.status,
@@ -168,7 +168,7 @@ export class AutoAssignService {
       return {
         id: v.id,
         patientId: v.patientId,
-        staffId: v.staffId,
+        staffId: v.staffId ?? null, // Unassigned visits may not have staffId
         scheduledAt: v.scheduledAt instanceof Date ? v.scheduledAt : new Date(v.scheduledAt),
         sortOrder: v.sortOrder ?? 0,
         status: v.status,

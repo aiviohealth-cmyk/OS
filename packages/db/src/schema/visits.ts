@@ -21,9 +21,7 @@ export const visits = pgTable("visits", {
   patientId: text("patient_id")
     .notNull()
     .references(() => patients.id, { onDelete: "restrict" }),
-  staffId: text("staff_id")
-    .notNull()
-    .references(() => staff.id, { onDelete: "restrict" }),
+  staffId: text("staff_id").references(() => staff.id, { onDelete: "restrict" }),
   scheduledAt: timestamp("scheduled_at", { withTimezone: true }).notNull(),
   actualCheckinAt: timestamp("actual_checkin_at", { withTimezone: true }),
   actualCheckoutAt: timestamp("actual_checkout_at", { withTimezone: true }),

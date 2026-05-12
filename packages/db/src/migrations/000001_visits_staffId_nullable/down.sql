@@ -1,0 +1,1 @@
+ALTER TABLE visits ALTER COLUMN staff_id SET NOT NULL;

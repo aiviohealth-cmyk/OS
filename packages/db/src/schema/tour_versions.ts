@@ -6,7 +6,7 @@ import { tours } from "./tours.js";
 export type VisitSnapshot = {
   id: string;
   patientId: string;
-  staffId: string;
+  staffId: string | null;
   scheduledAt: string;
   sortOrder: number;
   status: string;
