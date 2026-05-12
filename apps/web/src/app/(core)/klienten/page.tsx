@@ -3,12 +3,8 @@
 import { Suspense, useState, useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
-import {
-  usePflegebudgetSummary,
-  useLeistungsplanungen,
-  useLnwStatus,
-} from "@/hooks/useLeistungsplanung";
 import { HkpVerordnungenSection } from "@/components/molecules/HkpVerordnungenSection";
+import { LeistungsplanungWorkbench } from "@/components/leistungsplanung";
 
 type StatusFilter = "active" | "interessent" | "archiv";
 type KlientStatus = "active" | "interessent" | "archiv";
@@ -574,7 +570,12 @@ function KlientDetail({
       {/* Tab content */}
       <div className="flex-1 overflow-y-auto p-4">
         {activeTab === "stammdaten" && <StammdatenTab klient={klient} onEdit={onEdit} />}
-        {activeTab === "leistungsplanung" && <LeistungsplanungTab patientId={klient.id} />}
+        {activeTab === "leistungsplanung" && (
+          <div className="space-y-6">
+            <LeistungsplanungWorkbench patientId={klient.id} tenantId="default" bundesland="BY" />
+            <HkpVerordnungenSection patientId={klient.id} />
+          </div>
+        )}
         {activeTab === "dokumente" && <DokumenteTab patientId={klient.id} />}
         {activeTab === "pflegedoku" && <PflegedokuTab patientId={klient.id} />}
       </div>
@@ -949,164 +950,6 @@ function ChevronIcon({ className }: { className?: string }) {
     >
       <polyline points="6 9 12 15 18 9" />
     </svg>
-  );
-}
-
-function LeistungsplanungTab({ patientId }: { patientId: string }) {
-  const now = new Date();
-  const { data: budget, isLoading: budgetLoading } = usePflegebudgetSummary(
-    patientId,
-    now.getFullYear(),
-    now.getMonth() + 1
-  );
-  const { data: leistungsplanungen, isLoading: lpLoading } = useLeistungsplanungen(patientId);
-  const { data: lnwStatus, isLoading: lnwLoading } = useLnwStatus(patientId);
-
-  const isLoading = budgetLoading || lpLoading || lnwLoading;
-
-  if (isLoading) {
-    return (
-      <div className="flex flex-col items-center justify-center py-16 gap-3">
-        <div className="w-12 h-12 rounded-full bg-gray-100 animate-pulse" />
-        <p className="text-sm font-medium text-gray-500">Lade Leistungsplanung...</p>
-      </div>
-    );
-  }
-
-  const activeKv = leistungsplanungen?.[0];
-
-  return (
-    <div className="space-y-6">
-      {/* Active KV Info */}
-      {activeKv && (
-        <section className="bg-white rounded-xl border border-gray-200 overflow-hidden">
-          <div className="px-4 py-2.5 border-b border-gray-100 flex items-center justify-between">
-            <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wide">
-              Aktiver Kostenvoranschlag
-            </h3>
-            <LeistungsplanungStatusBadge status={activeKv.status} />
-          </div>
-          <dl className="divide-y divide-gray-100">
-            {activeKv.validFrom && (
-              <Row label="Gültig von">
-                <span className="text-sm font-medium text-gray-900">
-                  {new Date(activeKv.validFrom).toLocaleDateString("de-DE")}
-                </span>
-              </Row>
-            )}
-            {activeKv.validTo && (
-              <Row label="Gültig bis">
-                <span className="text-sm font-medium text-gray-900">
-                  {new Date(activeKv.validTo).toLocaleDateString("de-DE")}
-                </span>
-              </Row>
-            )}
-            <Row label="Leistungsart">
-              <span className="text-sm font-medium text-gray-900">
-                {leistungsartLabel(activeKv.leistungsart)}
-              </span>
-            </Row>
-          </dl>
-        </section>
-      )}
-
-      {/* Budget Summary */}
-      {budget ? (
-        <section className="bg-white rounded-xl border border-gray-200 overflow-hidden">
-          <div className="px-4 py-2.5 border-b border-gray-100">
-            <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wide">
-              Budget Übersicht ({budget.pflegeGrad})
-            </h3>
-          </div>
-          <dl className="divide-y divide-gray-100">
-            <Row label="Gesamtbudget">
-              <span className="text-sm font-semibold text-gray-900">
-                {formatCents(budget.totalBudgetCents)}
-              </span>
-            </Row>
-            <Row label="Geplant">
-              <span className="text-sm font-medium text-gray-900">
-                {formatCents(budget.totalPlannedCents)}
-              </span>
-            </Row>
-            <Row label="Verfügbar">
-              <span className="text-sm font-medium text-gray-900">
-                {formatCents(Math.max(0, budget.totalBudgetCents - budget.totalPlannedCents))}
-              </span>
-            </Row>
-            {budget.overBudget && (
-              <Row label="Status">
-                <LeistungsplanungStatusBadge status="über Budget" />
-              </Row>
-            )}
-          </dl>
-        </section>
-      ) : (
-        <EmptyState
-          icon={CalendarIcon}
-          title="Keine Budgetdaten"
-          description="Für diesen Klienten liegen noch keine Budgetdaten vor."
-        />
-      )}
-
-      {/* HKP-Verordnungen Section */}
-      <HkpVerordnungenSection patientId={patientId} />
-
-      {/* Leistungsnachweise */}
-      <section className="bg-white rounded-xl border border-gray-200 overflow-hidden">
-        <div className="px-4 py-2.5 border-b border-gray-100">
-          <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wide">
-            Leistungsnachweise
-          </h3>
-        </div>
-        {lnwStatus && lnwStatus.length > 0 ? (
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead className="bg-gray-50">
-                <tr>
-                  <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">
-                    Monat
-                  </th>
-                  <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">
-                    Status
-                  </th>
-                  <th className="px-4 py-2 text-right text-xs font-medium text-gray-500 uppercase">
-                    Betrag
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-gray-100">
-                {lnwStatus.map((lnw) => (
-                  <tr key={lnw.id}>
-                    <td className="px-4 py-2 text-gray-900">{formatMonth(lnw.month)}</td>
-                    <td className="px-4 py-2">
-                      <LeistungsplanungStatusBadge
-                        status={
-                          lnw.status === "billed"
-                            ? "abgerechnet"
-                            : lnw.status === "submitted"
-                              ? "eingereicht"
-                              : lnw.status === "signed"
-                                ? "signiert"
-                                : "entwurf"
-                        }
-                      />
-                    </td>
-                    <td className="px-4 py-2 text-right text-gray-900">
-                      {formatCents(lnw.amountCents)}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        ) : (
-          <div className="px-4 py-8 text-center">
-            <p className="text-sm text-gray-500">Keine Leistungsnachweise vorhanden</p>
-          </div>
-        )}
-      </section>
-    </div>
   );
 }
 
