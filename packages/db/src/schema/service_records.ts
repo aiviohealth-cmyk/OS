@@ -1,4 +1,4 @@
-import { pgTable, text, integer, timestamp, pgEnum, uuid, foreignKey } from "drizzle-orm/pg-core";
+import { pgTable, text, integer, timestamp, pgEnum, foreignKey } from "drizzle-orm/pg-core";
 import { tenants } from "./tenants.js";
 import { patients } from "./patients.js";
 import { staff } from "./staff.js";

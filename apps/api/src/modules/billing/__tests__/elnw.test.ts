@@ -13,7 +13,6 @@ import {
   billingPositions,
   elnwSubmissions,
   eq,
-  and,
 } from "@aivio/db";
 import type { TenantId } from "@aivio/db";
 import { ElnwGenerator } from "../services/elnw-generator.js";

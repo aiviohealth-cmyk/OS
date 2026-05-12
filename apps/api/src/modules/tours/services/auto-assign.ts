@@ -1,7 +1,7 @@
 // @ts-nocheck
 import { createTenantDb, asTenantId } from "@aivio/db";
 import { tours, visits, staff, patients, tourAutoAssignDrafts } from "@aivio/db";
-import type { Tour, TourAutoAssignDraft, AutoAssignProposal } from "@aivio/db";
+import type { TourAutoAssignDraft, AutoAssignProposal } from "@aivio/db";
 import { eq, and, asc, isNull, sql } from "@aivio/db";
 
 // Microdegree precision (stored as lat_microdeg / lng_microdeg = degrees * 1e6)
@@ -102,7 +102,7 @@ export class AutoAssignService {
     }
 
     // Load staff for tours
-    const staffIds = [...new Set(dateTours.map((t) => t.staffId))];
+    const _staffIds = [...new Set(dateTours.map((t) => t.staffId))];
     const staffRows = await db
       .select()
       .from(staff)
@@ -123,7 +123,7 @@ export class AutoAssignService {
       .orderBy(asc(visits.scheduledAt));
 
     // Load patients for coordinate data
-    const patientIds = [...new Set(unassignedVisitRows.map((v) => v.patientId))];
+    const _patientIds = [...new Set(unassignedVisitRows.map((v) => v.patientId))];
     const patientRows = await db.select().from(patients).where(eq(patients.tenantId, tenantId));
     const patientMap = new Map(patientRows.map((p) => [p.id, p]));
 

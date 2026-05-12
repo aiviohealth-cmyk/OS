@@ -14,7 +14,8 @@
     "db:studio": "drizzle-kit studio",
     "lint": "biome check src/",
     "type-check": "tsc --noEmit",
-    "clean": "rm -rf dist tsconfig.tsbuildinfo"
+    "clean": "rm -rf dist tsconfig.tsbuildinfo",
+    "seed-test-accounts": "pnpm dlx tsx src/seed-test-accounts.ts"
   },
   "dependencies": {
     "drizzle-orm": "^0.45.2",

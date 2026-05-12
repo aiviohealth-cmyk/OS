@@ -6,9 +6,7 @@ import {
   staff,
   contracts,
   contractLeistungen,
-  leistungskomplexe,
 } from "../src/schema/index.js";
-import { sql } from "drizzle-orm";
 
 const TENANT_ID = "test-tenant-001";
 
@@ -168,7 +166,7 @@ async function seedStammdaten() {
   }));
 
   const staffResult = await db.insert(staff).values(staffData).onConflictDoNothing().returning();
-  const staffIds = staffResult.map((s) => s.id);
+  const _staffIds = staffResult.map((s) => s.id);
 
   // 5. Seed Contracts (assign patients to kostentraeger with contracts)
   console.log("  → Creating test contracts...");
@@ -201,7 +199,7 @@ async function seedStammdaten() {
   if (sampleLks.length > 0) {
     // 7. Seed Contract Leistungen (assign LKs to contracts)
     console.log("  → Creating contract Leistungen assignments...");
-    const contractLeistungenData = contractIds.slice(0, 10).flatMap((contractId, i) =>
+    const contractLeistungenData = contractIds.slice(0, 10).flatMap((contractId, _i) =>
       sampleLks.slice(0, 3).map((lk) => ({
         tenantId: TENANT_ID,
         contractId,

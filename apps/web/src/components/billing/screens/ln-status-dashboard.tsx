@@ -1,7 +1,7 @@
 // @ts-nocheck
 "use client";
-import React, { useState, useMemo } from "react";
-import { billingClient, type LNStatusEntry, type LNStatus } from "@/lib/api/billing";
+import { useState, useMemo } from "react";
+import { billingClient, type LNStatus } from "@/lib/api/billing";
 import { useQuery } from "@tanstack/react-query";
 
 interface LNStatusDashboardProps {

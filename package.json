@@ -34,6 +34,7 @@
     "pnpm": ">=9.0.0"
   },
   "dependencies": {
+    "@biomejs/cli-linux-x64": "1.9.4",
     "drizzle-orm": "^0.45.2"
   }
 }

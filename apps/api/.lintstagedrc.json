@@ -1,0 +1,6 @@
+{
+  "*.{js,ts}": [
+    "biome check",
+    "biome format --write"
+  ]
+}

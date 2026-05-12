@@ -30,10 +30,10 @@ export function YearProgressBar({ istEur, planEur }: Props) {
           className={`h-full rounded-full transition-all duration-500 ${barColor}`}
           style={{ width: `${pct}%` }}
           role="progressbar"
+          tabIndex={0}
           aria-valuenow={pct}
           aria-valuemin={0}
           aria-valuemax={100}
-          tabIndex={0}
         />
       </div>
       <div className="flex justify-between mt-2 text-xs text-slate-400">

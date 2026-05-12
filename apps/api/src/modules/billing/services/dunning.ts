@@ -1,6 +1,6 @@
 // @ts-nocheck
 import { db } from "@aivio/db";
-import { invoices, tenants, eq, lte, isNull, and } from "@aivio/db";
+import { invoices, eq, lte, and } from "@aivio/db";
 
 export type DunningStage = "overdue" | "mahnung_1" | "mahnung_2" | "inkasso" | "abgeschrieben";
 
@@ -93,7 +93,7 @@ export class DunningService {
   }
 
   private async sendMahnungEmail(
-    tenantId: string,
+    _tenantId: string,
     invoiceId: string,
     stage: DunningStage,
     daysOverdue: number

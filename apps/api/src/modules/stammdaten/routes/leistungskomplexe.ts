@@ -151,7 +151,7 @@ export async function registerLeistungskomplexeRoutes(fastify: any) {
         tags: ["Stammdaten"],
       },
     },
-    async (request: FastifyRequest, reply: FastifyReply) => {
+    async (_request: FastifyRequest, reply: FastifyReply) => {
       try {
         const service = new LeistungskomplexeService();
         const bundeslaender = await service.getSupportedBundeslaender();

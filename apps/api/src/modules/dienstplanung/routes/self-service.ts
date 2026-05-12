@@ -2,7 +2,6 @@
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import { SelfServiceService } from "../services/self-service.js";
-import { db, staff, eq, and, isNull } from "@aivio/db";
 
 const AVAILABILITY_TYPES = [
   "available",

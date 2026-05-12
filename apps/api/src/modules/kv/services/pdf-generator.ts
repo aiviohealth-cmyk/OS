@@ -20,8 +20,6 @@ function euros(cents: number): string {
 }
 
 export class PdfGeneratorService {
-  constructor(private tenantId: string) {}
-
   private logoBlock(): any[] {
     const url = getLogoDataUrl();
     return url ? [{ image: url, width: 160, margin: [0, 0, 0, 12] }] : [];

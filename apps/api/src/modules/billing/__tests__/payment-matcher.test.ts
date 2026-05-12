@@ -11,8 +11,6 @@ import {
   payments,
   paymentMatches,
   eq,
-  and,
-  inArray,
   type TenantId,
 } from "@aivio/db";
 import { PaymentMatcher } from "../services/payment-matcher.js";

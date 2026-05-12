@@ -18,7 +18,7 @@ const assignVisitSchema = z.object({
   tourId: z.string().uuid().nullable(),
 });
 
-const reorderVisitsSchema = z.object({
+const _reorderVisitsSchema = z.object({
   visitIds: z.array(z.string().uuid()).min(1),
 });
 

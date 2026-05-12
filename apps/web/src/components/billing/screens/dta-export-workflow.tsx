@@ -1,7 +1,6 @@
 // @ts-nocheck
-import React, { useState } from "react";
-import { billingClient } from "@/lib/api/billing";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useState } from "react";
+import { useMutation } from "@tanstack/react-query";
 
 interface DTAExportWorkflowProps {
   billingPeriodId: string;

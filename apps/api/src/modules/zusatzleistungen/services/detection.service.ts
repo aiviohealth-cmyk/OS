@@ -36,7 +36,7 @@ const SHOWER_KEYWORDS = [
   "haarwäsche",
 ];
 
-const PARTIAL_KEYWORDS = [
+const _PARTIAL_KEYWORDS = [
   "teilwäsche",
   "körperpflege teilweise",
   "intimpflege",

@@ -1,17 +1,5 @@
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
-import {
-  db,
-  asTenantId,
-  tenants,
-  kostentraeger,
-  patients,
-  contracts,
-  contractLeistungen,
-  staff,
-  auditEvents,
-  eq,
-  and,
-} from "@aivio/db";
+import { db, asTenantId, tenants, kostentraeger, eq } from "@aivio/db";
 import type { TenantId } from "@aivio/db";
 import { PatientsService } from "../services/patients.js";
 import { KostentraegerService } from "../services/kostentraeger.js";

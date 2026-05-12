@@ -8,7 +8,7 @@ import { Input } from "@/components/atoms/Input";
 import { Button } from "@/components/atoms/Button";
 import { KvStatusBadge } from "./KvStatusBadge";
 import { listEstimates, leistungsartLabel } from "@/lib/api/kv";
-import type { Estimate, EstimateStatus, Leistungsart } from "@/lib/api/kv";
+import type { Estimate, EstimateStatus } from "@/lib/api/kv";
 
 const STATUS_FILTERS: Array<{ value: EstimateStatus | "all"; label: string }> = [
   { value: "all", label: "Alle" },

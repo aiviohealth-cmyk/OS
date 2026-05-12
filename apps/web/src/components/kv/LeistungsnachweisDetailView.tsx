@@ -24,7 +24,7 @@ export const LeistungsnachweisDetailView: React.FC<LeistungsnachweisDetailViewPr
   const [showSignature, setShowSignature] = useState(false);
   const [signerName, setSignerName] = useState("");
   const [signerRole, setSignerRole] = useState<SignerRole>("patient");
-  const [actionLoading, setActionLoading] = useState(false);
+  const [_actionLoading, setActionLoading] = useState(false);
 
   const load = useCallback(async () => {
     setLoading(true);

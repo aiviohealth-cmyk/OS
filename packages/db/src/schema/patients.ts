@@ -11,6 +11,7 @@ import {
 } from "drizzle-orm/pg-core";
 import { tenants } from "./tenants.js";
 import { kostentraeger } from "./kostentraeger.js";
+import { subTenants } from "./sub_tenants.js";
 
 export const pflegeGradEnum = pgEnum("pflege_grad", [
   "pg0", // Beantragt
@@ -29,6 +30,7 @@ export const patients = pgTable("patients", {
   tenantId: text("tenant_id")
     .notNull()
     .references(() => tenants.id, { onDelete: "cascade" }),
+  subTenantId: text("sub_tenant_id").references(() => subTenants.id, { onDelete: "cascade" }),
   firstName: varchar("first_name", { length: 100 }).notNull(),
   lastName: varchar("last_name", { length: 100 }).notNull(),
   dateOfBirth: date("date_of_birth").notNull(),

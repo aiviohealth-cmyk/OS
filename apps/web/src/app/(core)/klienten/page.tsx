@@ -23,6 +23,9 @@ interface Klient {
   leistungsgrundlage?: Leistungsgrundlage;
   adresse?: string;
   telefon?: string;
+  schluesselNummer?: string;
+  sprachPraeferenz?: string;
+  besuchsHinweise?: string;
 }
 
 const DEMO_KLIENTEN: Klient[] = [
@@ -736,6 +739,44 @@ function StammdatenTab({
               value={editData.telefon}
               onChange={(v) => updateField("telefon", v)}
             />
+            <EditRow
+              label="Schlüsselnummer"
+              value={editData.schluesselNummer}
+              onChange={(v) => updateField("schluesselNummer", v)}
+            />
+            <div className="flex items-center justify-between gap-4 px-4 py-2.5">
+              <span className="text-xs text-gray-500 shrink-0">Sprachpräferenz</span>
+              <select
+                value={editData.sprachPraeferenz ?? ""}
+                onChange={(e) =>
+                  setEditData((prev) => ({
+                    ...prev,
+                    sprachPraeferenz: e.target.value,
+                  }))
+                }
+                className="flex-1 max-w-xs px-3 py-1.5 bg-gray-50 border border-gray-200 rounded text-sm text-right focus:outline-none focus:ring-2 focus:ring-blue-400"
+              >
+                <option value="">Bitte wählen</option>
+                <option value="de">Deutsch</option>
+                <option value="tr">Türkisch</option>
+                <option value="ru">Russisch</option>
+                <option value="ar">Arabisch</option>
+                <option value="other">Andere</option>
+              </select>
+            </div>
+            <div className="px-4 py-2.5 md:col-span-2">
+              <label htmlFor="besuchsHinweise" className="text-xs text-gray-500 block mb-1">
+                Besuchshinweise
+              </label>
+              <textarea
+                id="besuchsHinweise"
+                value={editData.besuchsHinweise ?? ""}
+                onChange={(e) => updateField("besuchsHinweise", e.target.value)}
+                className="w-full px-3 py-1.5 bg-gray-50 border border-gray-200 rounded text-sm focus:outline-none focus:ring-2 focus:ring-blue-400"
+                rows={3}
+                placeholder="Parken, Haustier, Klingel etc."
+              />
+            </div>
             <Row label="Status">
               <StatusBadge status={klient.status} />
             </Row>
@@ -843,10 +884,14 @@ function EditRow({
   type = "text",
   onChange,
 }: { label: string; value?: string; type?: string; onChange: (v: string) => void }) {
+  const inputId = `edit-row-${label.toLowerCase().replace(/\s+/g, "-")}`;
   return (
     <div className="flex items-center justify-between gap-4 px-4 py-2.5">
-      <label className="text-xs text-gray-500 shrink-0">{label}</label>
+      <label htmlFor={inputId} className="text-xs text-gray-500 shrink-0">
+        {label}
+      </label>
       <input
+        id={inputId}
         type={type}
         value={value ?? ""}
         onChange={(e) => onChange(e.target.value)}
@@ -1959,7 +2004,7 @@ function DocumentIcon({ className }: { className?: string }) {
   );
 }
 
-function ClipboardIcon({ className }: { className?: string }) {
+function _ClipboardIcon({ className }: { className?: string }) {
   return (
     <svg
       className={className}
@@ -2014,7 +2059,7 @@ function DownloadIcon({ className }: { className?: string }) {
   );
 }
 
-function InformationCircleIcon({ className }: { className?: string }) {
+function _InformationCircleIcon({ className }: { className?: string }) {
   return (
     <svg
       className={className}
@@ -2075,7 +2120,7 @@ function formatMonth(monthStr: string): string {
   const year = parts[0];
   const month = parts[1];
   if (!year || !month) return monthStr;
-  const date = new Date(Number.parseInt(year), Number.parseInt(month) - 1);
+  const date = new Date(Number.parseInt(year, 10), Number.parseInt(month, 10) - 1);
   return date.toLocaleDateString("de-DE", { month: "short", year: "numeric" });
 }
 

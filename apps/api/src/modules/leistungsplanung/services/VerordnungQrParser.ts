@@ -188,7 +188,7 @@ export class VerordnungQrParser {
     };
   }
 
-  private parsePlaintext(payload: string): ParsedVerordnung {
+  private parsePlaintext(_payload: string): ParsedVerordnung {
     return {
       verordnungArt: "SONSTIGES",
       ausstellungsDatum: new Date().toISOString().split("T")[0]!,

@@ -112,7 +112,7 @@ test.describe("Tour Check-in Flow", () => {
 
   test("should respond to slow network (3G throttling)", async ({ page }) => {
     // Create a new page with network throttling
-    const context = await page.context();
+    const _context = await page.context();
 
     // Simulate 3G network (1.6 Mbps down, 750 Kbps up)
     // This is typically done via Chrome DevTools Protocol or Playwright's built-in throttling
@@ -132,7 +132,7 @@ test.describe("Tour Check-in Flow", () => {
     await context.setOffline(true);
 
     // Should see offline indicator in header
-    const offlineIndicator = page.locator("text=Offline");
+    const _offlineIndicator = page.locator("text=Offline");
     // Indicator may or may not be visible depending on implementation
     // but the app should continue to work
 

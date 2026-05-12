@@ -4,17 +4,7 @@ import { z } from "zod";
 import { ShiftsService } from "../services/shifts.js";
 import { ScheduleGeneratorService } from "../services/schedule-generator.js";
 import { detectConflicts } from "../services/conflict-detector.js";
-import {
-  db,
-  availability,
-  shifts as shiftsTable,
-  staff,
-  eq,
-  and,
-  isNull,
-  gte,
-  lte,
-} from "@aivio/db";
+import { db, availability, shifts as shiftsTable, eq, and, isNull, gte, lte } from "@aivio/db";
 
 const SHIFT_TYPES = ["morning", "afternoon", "evening", "night", "on_call", "custom"] as const;
 const SHIFT_STATUSES = ["draft", "published", "confirmed", "cancelled"] as const;

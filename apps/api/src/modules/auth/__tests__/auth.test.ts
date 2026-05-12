@@ -5,7 +5,7 @@ import { AuthService } from "../services/auth.js";
 import { scryptSync, randomBytes } from "node:crypto";
 
 let TENANT_ID: TenantId;
-let TEST_USER_ID: string;
+let _TEST_USER_ID: string;
 const TEST_PASSWORD = "Test@1234";
 const TEST_EMAIL = "test-auth@example.com";
 
@@ -39,7 +39,7 @@ describe("AuthService", () => {
         active: true,
       })
       .returning();
-    TEST_USER_ID = user!.id;
+    _TEST_USER_ID = user!.id;
 
     service = new AuthService(db);
   });

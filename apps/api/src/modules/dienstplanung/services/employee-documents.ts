@@ -2,12 +2,7 @@
 import { db } from "@aivio/db";
 import { employeeDocuments, staff, eq, and } from "@aivio/db";
 import type { EmployeeDocument } from "@aivio/db";
-import {
-  uploadFile,
-  getPresignedUrl,
-  deleteFile,
-  PHOTO_BUCKET,
-} from "../../documentation/services/storage.js";
+import { uploadFile, getPresignedUrl, deleteFile } from "../../documentation/services/storage.js";
 
 export class EmployeeDocumentService {
   constructor(private tenantId: string) {}

@@ -5,7 +5,6 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   dienstplanungApi,
   type AvailabilityEntry,
-  type PrivateAppointment,
   type EmployeeDocument,
   type CreateAvailabilityPayload,
 } from "@/lib/api/dienstplanung";
@@ -217,7 +216,11 @@ function SectionTab({
   active,
   onClick,
   label,
-}: { active: boolean; onClick: () => void; label: string }) {
+}: {
+  active: boolean;
+  onClick: () => void;
+  label: string;
+}) {
   return (
     <button
       type="button"
@@ -349,7 +352,11 @@ function AddAvailabilityModal({
   staffId,
   onClose,
   onSaved,
-}: { staffId: string; onClose: () => void; onSaved: () => void }) {
+}: {
+  staffId: string;
+  onClose: () => void;
+  onSaved: () => void;
+}) {
   const today = new Date().toISOString().slice(0, 10);
   const [form, setForm] = useState<CreateAvailabilityPayload>({
     availabilityDate: today,
@@ -549,7 +556,11 @@ function AddTerminModal({
   staffId,
   onClose,
   onSaved,
-}: { staffId: string; onClose: () => void; onSaved: () => void }) {
+}: {
+  staffId: string;
+  onClose: () => void;
+  onSaved: () => void;
+}) {
   const today = new Date().toISOString().slice(0, 10);
   const [form, setForm] = useState({
     appointmentDate: today,

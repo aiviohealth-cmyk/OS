@@ -3,6 +3,7 @@ import { tenants } from "./tenants.js";
 import { patients } from "./patients.js";
 import { billingPeriods } from "./billing_periods.js";
 import { dta_files } from "./dta_files.js";
+import { subTenants } from "./sub_tenants.js";
 
 export const billingClaimStatusEnum = pgEnum("billing_claim_status", [
   "draft",
@@ -18,6 +19,7 @@ export const billingClaims = pgTable("billing_claims", {
   tenantId: text("tenant_id")
     .notNull()
     .references(() => tenants.id, { onDelete: "cascade" }),
+  subTenantId: text("sub_tenant_id").references(() => subTenants.id, { onDelete: "cascade" }),
   billingPeriodId: text("billing_period_id")
     .notNull()
     .references(() => billingPeriods.id, { onDelete: "restrict" }),

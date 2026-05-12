@@ -4,11 +4,9 @@ import {
   carePlans,
   carePlanItems,
   leistungsnachweise,
-  estimates,
   eq,
   and,
   desc,
-  ne,
 } from "@aivio/db";
 import type {
   CreateCarePlan,
@@ -284,7 +282,7 @@ export class LeistungsplanungService {
 
   // Touren-Integration: Einsätze aus freigegebenem Plan generieren
   async generateTouren(planId: string) {
-    const db = await createTenantDb(this.tenantId);
+    const _db = await createTenantDb(this.tenantId);
 
     const plan = await this.findById(planId);
     if (!plan) throw new Error("PLAN_NOT_FOUND");

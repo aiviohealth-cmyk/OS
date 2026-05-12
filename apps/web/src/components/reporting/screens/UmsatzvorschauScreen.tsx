@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import { useState } from "react";
 import { useRevenueForecast } from "@/hooks/useRevenueForecast";
 import { reportingClient } from "@/lib/api/reporting";
 import type {

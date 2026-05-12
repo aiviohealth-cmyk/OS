@@ -31,7 +31,7 @@ export async function groupInvoiceRoutes(fastify: FastifyInstance) {
       };
 
       const membership = await tenantGroupsService.getUserMembership(user.id, groupId);
-      if (!membership || !membership.roles.some((r) => ["group_admin", "admin"].includes(r))) {
+      if (!membership?.roles.some((r) => ["group_admin", "admin"].includes(r))) {
         return reply.status(403).send({ error: "Requires group_admin role" });
       }
 

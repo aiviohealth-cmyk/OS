@@ -1,6 +1,7 @@
 import { pgTable, text, timestamp, date, pgEnum } from "drizzle-orm/pg-core";
 import { tenants } from "./tenants.js";
 import { staff } from "./staff.js";
+import { subTenants } from "./sub_tenants.js";
 
 export const tourStatusEnum = pgEnum("tour_status", [
   "draft",
@@ -14,6 +15,7 @@ export const tours = pgTable("tours", {
   tenantId: text("tenant_id")
     .notNull()
     .references(() => tenants.id, { onDelete: "cascade" }),
+  subTenantId: text("sub_tenant_id").references(() => subTenants.id, { onDelete: "cascade" }),
   date: date("date").notNull(),
   staffId: text("staff_id")
     .notNull()

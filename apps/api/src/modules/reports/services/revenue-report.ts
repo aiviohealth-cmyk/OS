@@ -1,6 +1,6 @@
 // @ts-nocheck
-import { db, tenants, invoices, patients, visits, billing_claims } from "@aivio/db";
-import { eq, and, sql, gte, lte, isNull, ne } from "@aivio/db";
+import { db, tenants } from "@aivio/db";
+import { eq, sql } from "@aivio/db";
 
 export type TenantRevenueRow = {
   tenantId: string;

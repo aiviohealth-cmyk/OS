@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import { AnnexPdfService } from "../services/annex-pdf.js";
 import type { TenantBranding, PatientInfo } from "../services/annex-pdf.js";
 

@@ -6,8 +6,6 @@ import {
   docEntries,
   eq,
   and,
-  inArray,
-  sql,
 } from "@aivio/db";
 import type {
   SessionStart,

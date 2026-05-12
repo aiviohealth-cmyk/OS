@@ -1,4 +1,3 @@
-// @ts-ignore — @types/pdfmake not hoisted by pnpm; types resolve at runtime
 import type { TDocumentDefinitions } from "pdfmake/interfaces.js";
 import pdfMake from "pdfmake/build/pdfmake.js";
 import pdfFonts from "pdfmake/build/vfs_fonts.js";

@@ -1,5 +1,5 @@
 // @ts-nocheck
-import React, { useState, useEffect } from "react";
+import { useState } from "react";
 import { billingClient, type ServiceRecord } from "@/lib/api/billing";
 import { useQuery, useMutation } from "@tanstack/react-query";
 
@@ -215,7 +215,7 @@ export function ServiceRecordingScreen({
             <input
               type="number"
               value={quantity}
-              onChange={(e) => setQuantity(Math.max(1, Number.parseInt(e.target.value) || 1))}
+              onChange={(e) => setQuantity(Math.max(1, Number.parseInt(e.target.value, 10) || 1))}
               className="flex-1 px-3 py-2 border border-gray-300 rounded-lg text-center"
             />
             <button

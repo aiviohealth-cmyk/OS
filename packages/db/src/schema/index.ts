@@ -76,6 +76,7 @@ export * from "./vehicle_logbook.js";
 export * from "./vehicle_driver_assignments.js";
 export * from "./sub_tenants.js";
 export * from "./gkvDirectory.js";
+export * from "./support_chat.js";
 export * from "./patient_budget.js";
 export * from "./privatleistungen.js";
 export * from "./pflegegrad_verlauf.js";

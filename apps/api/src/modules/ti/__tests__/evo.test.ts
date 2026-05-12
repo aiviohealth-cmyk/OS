@@ -112,7 +112,7 @@ describe("KIM-eVO Processor", () => {
     patientId = patient!.id;
 
     // Create a KIM inbound message with a FHIR attachment
-    const payload = JSON.stringify(SAMPLE_FHIR_BUNDLE);
+    const _payload = JSON.stringify(SAMPLE_FHIR_BUNDLE);
     const s3Key = "test/evo-bundle.json";
     const [nachricht] = await tenantDb
       .insert(tiKimNachrichten)

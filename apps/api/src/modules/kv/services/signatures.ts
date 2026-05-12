@@ -1,6 +1,6 @@
 // @ts-nocheck
 import { db } from "@aivio/db";
-import { documentSignatures, type DocumentSignature, NewDocumentSignature } from "@aivio/db";
+import { documentSignatures, type DocumentSignature } from "@aivio/db";
 import { eq, and } from "@aivio/db";
 
 type CreateInput = {

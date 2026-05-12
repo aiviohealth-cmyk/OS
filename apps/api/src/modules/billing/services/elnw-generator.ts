@@ -6,7 +6,6 @@ import {
   leistungskomplexe,
   patients,
   tenants,
-  kostentraeger,
 } from "@aivio/db";
 import { eq, and } from "@aivio/db";
 

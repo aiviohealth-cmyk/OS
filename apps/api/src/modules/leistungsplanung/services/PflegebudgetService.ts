@@ -12,7 +12,6 @@ import {
   gte,
   lte,
   isNull,
-  sql,
 } from "@aivio/db";
 import type { BudgetOverview } from "../schemas/pflegebudget.schema.js";
 

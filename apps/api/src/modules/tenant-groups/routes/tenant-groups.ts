@@ -91,7 +91,7 @@ export async function tenantGroupsRoutes(fastify: FastifyInstance) {
       if (!user) return reply.status(401).send({ error: "Unauthorized" });
 
       const membership = await tenantGroupsService.getUserMembership(user.id, request.params.id);
-      if (!membership || !membership.roles.some((r) => ["group_admin", "admin"].includes(r))) {
+      if (!membership?.roles.some((r) => ["group_admin", "admin"].includes(r))) {
         return reply.status(403).send({ error: "Requires group_admin role" });
       }
 

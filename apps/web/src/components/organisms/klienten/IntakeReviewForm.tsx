@@ -320,13 +320,7 @@ export function IntakeReviewForm({
   );
 }
 
-function MedikamentCard({
-  med,
-  onChange,
-}: {
-  med: Medikament;
-  onChange: (m: Medikament) => void;
-}) {
+function MedikamentCard({ med, onChange }: { med: Medikament; onChange: (m: Medikament) => void }) {
   const set = (key: keyof Medikament, val: string) => onChange({ ...med, [key]: val || undefined });
 
   return (

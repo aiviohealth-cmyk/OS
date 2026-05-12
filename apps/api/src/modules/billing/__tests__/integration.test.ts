@@ -18,14 +18,13 @@ import {
 import type { TenantId } from "@aivio/db";
 import { billingPeriodsService } from "../services/billing-periods.js";
 import { billingClaimsService } from "../services/billing-claims.js";
-import { RuleEngine } from "../services/rule-engine.js";
 
 let TENANT_ID: TenantId;
 let KOSTENTRAEGER_ID: string;
 let PATIENT_ID: string;
 let STAFF_ID: string;
 let LK01_ID: string;
-let PERIOD_ID: string;
+let _PERIOD_ID: string;
 
 describe("Billing Module Integration Tests", () => {
   beforeAll(async () => {
@@ -109,7 +108,7 @@ describe("Billing Module Integration Tests", () => {
         status: "open",
       })
       .returning();
-    PERIOD_ID = period!.id;
+    _PERIOD_ID = period!.id;
   });
 
   afterAll(async () => {
@@ -290,7 +289,7 @@ describe("Billing Module Integration Tests", () => {
       ]);
 
       // Create new period for this test
-      const [period] = await db
+      const [_period] = await db
         .insert(billingPeriods)
         .values({
           tenantId: TENANT_ID,
@@ -384,7 +383,7 @@ describe("Billing Module Integration Tests", () => {
       });
 
       // Create new period for this test
-      const [period] = await db
+      const [_period] = await db
         .insert(billingPeriods)
         .values({
           tenantId: TENANT_ID,
@@ -409,7 +408,7 @@ describe("Billing Module Integration Tests", () => {
       const claim = claims[0];
 
       // Validate claim (should detect missing visit)
-      const result = await billingClaimsService.validateClaim(TENANT_ID, claim!.id);
+      const _result = await billingClaimsService.validateClaim(TENANT_ID, claim!.id);
 
       // Should find VISIT_ALIGNMENT error
       const errors = await billingClaimsService.getClaimPlausibility(TENANT_ID, claim!.id);

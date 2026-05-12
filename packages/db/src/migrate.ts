@@ -23,7 +23,7 @@ export async function runMigrations(connectionString: string): Promise<void> {
   for (const sql of REPAIR_SQL) {
     try {
       await client.unsafe(sql);
-    } catch (e) {
+    } catch (_e) {
       // ignore — column already exists or table not yet created (will be handled by migrations)
     }
   }

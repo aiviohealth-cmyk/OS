@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeAll, afterAll, vi } from "vitest";
+import { describe, it, expect, beforeAll } from "vitest";
 import { DocEntriesService } from "../services/doc-entries.js";
 
 // Mock tenant ID for testing

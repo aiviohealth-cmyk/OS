@@ -18,7 +18,7 @@ export interface CareTask {
 
 export function useTourDetail(task: ScheduleTask | null) {
   const [tourDetail, setTourDetail] = useState<TourDetail | null>(null);
-  const [elapsedMinutes, setElapsedMinutes] = useState(0);
+  const [_elapsedMinutes, setElapsedMinutes] = useState(0);
 
   // Initialize tour detail from task
   useEffect(() => {

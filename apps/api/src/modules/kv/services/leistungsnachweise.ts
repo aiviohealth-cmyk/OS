@@ -3,12 +3,10 @@ import { db } from "@aivio/db";
 import {
   leistungsnachweise,
   leistungsnachweisItems,
-  serviceRecords,
   type Leistungsnachweis,
-  NewLeistungsnachweis,
   type LeistungsnachweisItem,
 } from "@aivio/db";
-import { eq, and, isNull, desc, gte, lte } from "@aivio/db";
+import { eq, and, isNull, desc } from "@aivio/db";
 import { SignaturesService } from "./signatures.js";
 
 type LeistungsnachweisWithItems = Leistungsnachweis & {

@@ -27,7 +27,7 @@ export class DTAExportService {
   async generateDTA(
     tenantId: string,
     claimId: string,
-    senderIK: string
+    _senderIK: string
   ): Promise<{
     file: DTAFile;
     fileName: string;
@@ -91,7 +91,7 @@ export class DTAExportService {
       .where(eq(tenants.id, tenantId))
       .then((r) => r[0]);
 
-    if (!tenant || !tenant.ikNummer) {
+    if (!tenant?.ikNummer) {
       throw new Error("Tenant or IK number not configured");
     }
 

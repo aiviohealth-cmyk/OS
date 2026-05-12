@@ -1,12 +1,11 @@
 import { db } from "@aivio/db";
 import { sql } from "@aivio/db";
-import {
-  type CMOExecutiveDashboard,
-  type FunnelDashboard,
-  type ProductInsightsDashboard,
-  type TimeseriesMetric,
-  type DashboardQueryParams,
-  MetricCard,
+import type {
+  CMOExecutiveDashboard,
+  FunnelDashboard,
+  ProductInsightsDashboard,
+  TimeseriesMetric,
+  DashboardQueryParams,
 } from "./types.js";
 
 // Helper: Parse date range for queries
@@ -20,7 +19,7 @@ function parseDateRange(params: DashboardQueryParams) {
 }
 
 // Helper: Calculate WoW % change
-function calculateWoWChange(currentValue: number, previousValue: number): number {
+function _calculateWoWChange(currentValue: number, previousValue: number): number {
   if (previousValue === 0) return 0;
   return Math.round(((currentValue - previousValue) / previousValue) * 100);
 }

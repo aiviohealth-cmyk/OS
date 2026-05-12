@@ -1,5 +1,5 @@
 // @ts-nocheck
-import { FastifyPluginCallback, type FastifyRequest, type FastifyReply } from "fastify";
+import type { FastifyRequest, FastifyReply } from "fastify";
 import { DashboardService } from "./service.js";
 import type { DashboardQueryParams } from "./types.js";
 
@@ -144,7 +144,7 @@ export async function registerDashboardRoutes(fastify: any) {
   );
 
   // Health Check
-  fastify.get("/api/v1/dashboards/health", async (request, reply) => {
+  fastify.get("/api/v1/dashboards/health", async (_request, reply) => {
     return reply.send({ status: "ok", timestamp: new Date().toISOString() });
   });
 }

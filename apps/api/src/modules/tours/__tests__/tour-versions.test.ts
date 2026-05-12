@@ -37,7 +37,7 @@ function isValidSnapshot(s: unknown): s is VisitSnapshot[] {
 
 type TourStatus = "draft" | "scheduled" | "in_progress" | "completed";
 
-function releaseStateMachine(currentStatus: TourStatus): TourStatus {
+function releaseStateMachine(_currentStatus: TourStatus): TourStatus {
   // Releasing always transitions to "scheduled"
   return "scheduled";
 }

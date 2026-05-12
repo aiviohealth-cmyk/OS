@@ -30,8 +30,8 @@ export class NullFactoringConnector implements IFactoringConnector {
   private readonly DEFAULT_FEE_PERCENT = "0.00";
 
   async assignReceivable(
-    invoiceId: string,
-    totalCents: number,
+    _invoiceId: string,
+    _totalCents: number,
     paymentTermDays: number
   ): Promise<FactoringAssignmentResult> {
     const expectedPayoutDate = new Date();

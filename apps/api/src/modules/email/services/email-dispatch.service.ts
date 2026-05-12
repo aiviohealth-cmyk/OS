@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { join, dirname } from "node:path";
 import { db } from "@aivio/db";
-import { emailSequenceLogs, emailSequenceEnrollments, users } from "@aivio/db";
+import { emailSequenceLogs, emailSequenceEnrollments } from "@aivio/db";
 import { eq, and, lte } from "@aivio/db";
 
 const MAX_RETRIES = 3;
@@ -156,7 +156,7 @@ export class EmailDispatchService {
         );
 
         result.sent++;
-      } catch (err) {
+      } catch (_err) {
         const newRetryCount = (log.retryCount ?? 0) + 1;
         // Suppress after MAX_RETRIES to prevent infinite retries on permanently undeliverable addresses
         const nextStatus =
@@ -173,11 +173,7 @@ export class EmailDispatchService {
   }
 
   // Force-send a specific sequence day to an override address for staging tests.
-  async sendTestEmail(opts: {
-    userId: string;
-    day: number;
-    toOverride?: string;
-  }): Promise<void> {
+  async sendTestEmail(opts: { userId: string; day: number; toOverride?: string }): Promise<void> {
     const sequenceEntry = VOICE_DOCUMENTATION_SEQUENCE.find((e) => e.day === opts.day);
     if (!sequenceEntry) throw new Error(`Unknown sequence day: ${opts.day}`);
 

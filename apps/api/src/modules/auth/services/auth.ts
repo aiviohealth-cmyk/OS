@@ -156,7 +156,7 @@ export class AuthService {
       .where(eq(users.id, tokenRecord.userId))
       .limit(1);
 
-    if (!user || !user.active) {
+    if (!user?.active) {
       throw new Error("User not found or inactive");
     }
 

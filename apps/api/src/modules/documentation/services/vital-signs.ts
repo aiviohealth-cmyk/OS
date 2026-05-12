@@ -9,7 +9,6 @@ import {
   desc,
   gte,
   lte,
-  inArray,
   sql,
 } from "@aivio/db";
 import type { CreateVitalSign, UpdateVitalSign, VitalSignSyncPayload } from "../schemas/index.js";

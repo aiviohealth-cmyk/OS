@@ -268,8 +268,8 @@ describe("groupInvoiceService", () => {
       const inv1 = await groupInvoiceService.generate(GROUP_ID, "2026-04");
       const inv2 = await groupInvoiceService.generate(GROUP_ID, "2026-04");
 
-      const seq1 = Number.parseInt(inv1.invoiceNumber.split("-")[2]!);
-      const seq2 = Number.parseInt(inv2.invoiceNumber.split("-")[2]!);
+      const seq1 = Number.parseInt(inv1.invoiceNumber.split("-")[2]!, 10);
+      const seq2 = Number.parseInt(inv2.invoiceNumber.split("-")[2]!, 10);
       expect(seq2).toBeGreaterThan(seq1);
 
       await db.delete(invoices).where(eq(invoices.id, inv1.id));

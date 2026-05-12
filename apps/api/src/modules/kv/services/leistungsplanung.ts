@@ -9,7 +9,6 @@ import {
   estimates,
   estimateItems,
   type Leistungsplanung,
-  type NewLeistungsplanung,
   type LeistungsplanungPosition,
   type NewLeistungsplanungPosition,
 } from "@aivio/db";

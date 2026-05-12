@@ -1,4 +1,4 @@
-import { type TenantId, createTenantDb, docTemplates, eq } from "@aivio/db";
+import { type TenantId, createTenantDb, docTemplates } from "@aivio/db";
 
 export class DocTemplatesService {
   private tenantId: TenantId;
@@ -205,7 +205,7 @@ export class DocTemplatesService {
           } as any)
           .onConflictDoNothing();
       }
-    } catch (error) {
+    } catch (_error) {
       // Silently handle if templates already exist
     }
   }

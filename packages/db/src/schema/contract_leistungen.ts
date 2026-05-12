@@ -1,4 +1,4 @@
-import { pgTable, text, timestamp, varchar, date, pgEnum, integer } from "drizzle-orm/pg-core";
+import { pgTable, text, timestamp, date, pgEnum, integer } from "drizzle-orm/pg-core";
 import { tenants } from "./tenants.js";
 import { contracts } from "./contracts.js";
 import { leistungskomplexe } from "./leistungskomplexe.js";

@@ -1,12 +1,7 @@
 import type { FastifyRequest, FastifyReply } from "fastify";
 import { DocEntriesService } from "../services/doc-entries.js";
 import { DocTemplatesService } from "../services/templates.js";
-import {
-  CreateDocEntrySchema,
-  UpdateDocEntrySchema,
-  SignDocEntrySchema,
-  BulkSyncSchema,
-} from "../schemas/index.js";
+import { CreateDocEntrySchema, UpdateDocEntrySchema, BulkSyncSchema } from "../schemas/index.js";
 import { registerVitalSignRoutes } from "./vital-signs.js";
 import { registerSisAssessmentRoutes } from "./sis-assessments.js";
 import { registerCarePlanRoutes } from "./care-plans.js";

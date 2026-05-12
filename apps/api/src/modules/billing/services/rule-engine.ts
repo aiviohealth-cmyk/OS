@@ -375,7 +375,7 @@ export class RuleEngine {
       id: "HE_LK_DAILY_MAX",
       description: "Maximale LK-Anzahl pro Tag in Hessen: max. 5 verschiedene LKs pro Patient/Tag",
       severity: "error",
-      evaluate: async (claim, positions) => {
+      evaluate: async (_claim, positions) => {
         const maxPerDay = 5;
         const byPatientDate: Map<string, string[]> = new Map();
 
@@ -405,7 +405,7 @@ export class RuleEngine {
       id: "HE_LK_QUALIFICATION",
       description: "HE Behandlungspflege-LKs (HE11–HE19) erfordern Pflegefachkraft oder Arzt",
       severity: "error",
-      evaluate: async (claim, positions) => {
+      evaluate: async (_claim, positions) => {
         const treatmentLks = [
           "HE11",
           "HE12",
@@ -445,7 +445,7 @@ export class RuleEngine {
       id: "HE_TOUR_ALIGNMENT",
       description: "HE: Service Record muss einem Visit entsprechen (±20 Min. — strenger als NRW)",
       severity: "error",
-      evaluate: async (claim, positions) => {
+      evaluate: async (_claim, positions) => {
         const toleranceMinutes = 20; // Hessen: stricter than NRW's 30 min
         const errors = [];
 
@@ -527,7 +527,7 @@ export class RuleEngine {
       id: "HE_PFLEGEGRAD_BILLING",
       description: "HE: Pflegegrad muss für abgerechneten LK-Typ ausreichen (PG1 nur Grundpflege)",
       severity: "error",
-      evaluate: async (claim, positions) => {
+      evaluate: async (_claim, positions) => {
         // Behandlungspflege (HE11–HE19) requires at least PG2
         const treatmentLks = [
           "HE11",
@@ -565,7 +565,7 @@ export class RuleEngine {
       id: "HE_MONTHLY_BUDGET",
       description: "HE: Betreuungsleistungen (HE23, HE24) max. 4x pro Monat abrechnungsfähig",
       severity: "warning",
-      evaluate: async (claim, positions) => {
+      evaluate: async (_claim, positions) => {
         const monthlyLimits: Record<string, number> = {
           HE23: 4, // Betreuungsleistung 30 Min.
           HE24: 4, // Betreuungsleistung 60 Min.
@@ -601,7 +601,7 @@ export class RuleEngine {
       description:
         "HE: Inkompatible LK-Paare am selben Tag (HE01+HE02, HE03+HE04 nicht kombinierbar)",
       severity: "error",
-      evaluate: async (claim, positions) => {
+      evaluate: async (_claim, positions) => {
         const incompatiblePairs: [string, string][] = [
           ["HE01", "HE02"], // Kleine + Große Morgentoilette
           ["HE03", "HE04"], // Teilwäsche + Vollbad
@@ -644,7 +644,7 @@ export class RuleEngine {
       id: "HE_MULTI_SERVICE",
       description: "HE: Maximal 2 Pflegebesuche pro Patient und Tag ohne Sondergenehmigung",
       severity: "warning",
-      evaluate: async (claim, positions) => {
+      evaluate: async (_claim, positions) => {
         const maxVisitsPerDay = 2;
         const visitsByPatientDate: Map<string, Set<string>> = new Map();
 

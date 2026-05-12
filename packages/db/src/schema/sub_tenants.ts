@@ -1,9 +1,9 @@
-import { pgTable, uuid, varchar, timestamp, boolean, jsonb, primaryKey } from "drizzle-orm/pg-core";
+import { pgTable, text, varchar, timestamp, boolean, jsonb, primaryKey } from "drizzle-orm/pg-core";
 import { tenants } from "./tenants.js";
 
 export const subTenants = pgTable("sub_tenants", {
-  id: uuid("id").primaryKey().defaultRandom(),
-  tenantId: uuid("tenant_id")
+  id: text("id").primaryKey().default("gen_random_uuid()"),
+  tenantId: text("tenant_id")
     .notNull()
     .references(() => tenants.id),
   name: varchar("name", { length: 255 }).notNull(),
@@ -22,8 +22,8 @@ export const subTenants = pgTable("sub_tenants", {
 export const employeeSubTenants = pgTable(
   "employee_sub_tenants",
   {
-    employeeId: uuid("employee_id").notNull(),
-    subTenantId: uuid("sub_tenant_id").notNull(),
+    employeeId: text("employee_id").notNull(),
+    subTenantId: text("sub_tenant_id").notNull(),
   },
   (t) => ({
     pk: primaryKey({ columns: [t.employeeId, t.subTenantId] }),

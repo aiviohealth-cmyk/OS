@@ -1,6 +1,6 @@
 "use client";
 // @ts-nocheck
-import React, { useState } from "react";
+import { useState } from "react";
 import { billingClient, type BillingClaim } from "@/lib/api/billing";
 import { useQuery } from "@tanstack/react-query";
 
@@ -56,7 +56,7 @@ export function BillingOverviewScreen({
   };
 
   // Group claims by patient and get status
-  const claimsByPatient =
+  const _claimsByPatient =
     claims?.reduce(
       (acc, claim) => {
         if (!acc[claim.patientId]) {

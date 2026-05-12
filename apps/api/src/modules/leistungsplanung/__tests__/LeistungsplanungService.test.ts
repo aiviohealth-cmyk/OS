@@ -1,10 +1,9 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { describe, it, expect } from "vitest";
 
 // ── Schema validation tests (no DB required) ─────────────────────────────────
 
 import {
   CreateCarePlanSchema,
-  UpdateCarePlanSchema,
   ApprovePlanSchema,
   RevokePlanSchema,
   CreateCarePlanItemSchema,

@@ -159,7 +159,7 @@ export class NClearinghouseConnector implements IElnwClearinghouse {
 export class StubElnwClearinghouse implements IElnwClearinghouse {
   private submissions = new Map<string, { pollCount: number }>();
 
-  async submitElnw(xml: string): Promise<SubmissionResult> {
+  async submitElnw(_xml: string): Promise<SubmissionResult> {
     const referenceId = `STUB-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
     this.submissions.set(referenceId, { pollCount: 0 });
     return { referenceId, status: "pending" };

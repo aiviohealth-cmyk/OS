@@ -24,11 +24,7 @@ export const tourAPI = {
    * Get all tours with filters
    * GET /v1/tours?date={date}&nurseId={nurseId}&status={status}
    */
-  getTours: async (filters?: {
-    date?: Date;
-    nurseId?: string;
-    status?: Tour["status"];
-  }) => {
+  getTours: async (filters?: { date?: Date; nurseId?: string; status?: Tour["status"] }) => {
     const params = new URLSearchParams();
     if (filters?.date) {
       params.append("date", filters.date.toISOString().split("T")[0]!);

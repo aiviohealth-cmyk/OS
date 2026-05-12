@@ -11,7 +11,6 @@ import {
   billingClaims,
   billingPeriods,
   billingPositions,
-  plausibilityResults,
   eq,
 } from "@aivio/db";
 import type { TenantId } from "@aivio/db";

@@ -30,9 +30,8 @@ import { registerImportModule } from "./modules/import/index.js";
 import { registerTenantGroupsModule } from "./modules/tenant-groups/index.js";
 import { registerReportsModule } from "./modules/reports/index.js";
 import { registerReportingModule } from "./modules/reporting/index.js";
+import { chatRoutes } from "./modules/support-chat/chat.routes.js";
 import { EmailDispatchService } from "./modules/email/services/email-dispatch.service.js";
-import { db } from "@aivio/db";
-import { tenants, eq } from "@aivio/db";
 
 const emailDispatchService = new EmailDispatchService();
 
@@ -195,6 +194,7 @@ await registerImportModule(app);
 await registerTenantGroupsModule(app);
 await registerReportsModule(app);
 await registerReportingModule(app);
+await app.register(chatRoutes);
 
 // Start server
 const PORT = Number(process.env["PORT"] ?? 3001);

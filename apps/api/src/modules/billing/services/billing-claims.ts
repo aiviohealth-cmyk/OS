@@ -2,7 +2,6 @@
 import { db } from "@aivio/db";
 import {
   billingClaims,
-  billingPositions,
   type BillingClaim,
   type NewBillingClaim,
   plausibilityResults,
@@ -104,7 +103,7 @@ export class BillingClaimsService {
   }
 
   async resolvePlausibilityError(
-    tenantId: string,
+    _tenantId: string,
     resultId: string,
     overrideReason: string,
     resolvedByUserId: string

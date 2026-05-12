@@ -69,7 +69,7 @@ export class SelfServiceService {
       .from(staff)
       .where(and(eq(staff.id, staffId), eq(staff.tenantId, this.tenantId)));
 
-    if (!member || !member.selfServicePinHash) return false;
+    if (!member?.selfServicePinHash) return false;
     return verifyPinHash(pin, member.selfServicePinHash);
   }
 

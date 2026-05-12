@@ -1,6 +1,6 @@
 // @ts-nocheck
-import React, { useState } from "react";
-import { billingClient, type PlausibilityResult } from "@/lib/api/billing";
+import { useState } from "react";
+import { billingClient } from "@/lib/api/billing";
 import { useQuery, useMutation } from "@tanstack/react-query";
 
 interface PlausibilityCockpitProps {

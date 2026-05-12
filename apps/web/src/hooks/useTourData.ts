@@ -1,6 +1,6 @@
 import { useEffect, useState, useCallback } from "react";
 import { tourAPI, type TourLiveEvent } from "@/lib/api/tours";
-import type { Tour, Visit, CheckEvent } from "@/lib/types";
+import type { Tour, Visit } from "@/lib/types";
 
 interface UseTourDataOptions {
   autoRefresh?: boolean;
@@ -71,7 +71,7 @@ export const useTourData = (options: UseTourDataOptions = {}): UseTourDataReturn
   const handleCheckIn = useCallback(async (visitId: string) => {
     try {
       setIsSyncing(true);
-      const checkEvent = await tourAPI.checkIn(visitId, {
+      const _checkEvent = await tourAPI.checkIn(visitId, {
         clientTimestamp: new Date(),
       });
 
@@ -92,7 +92,7 @@ export const useTourData = (options: UseTourDataOptions = {}): UseTourDataReturn
   const handleCheckOut = useCallback(async (visitId: string) => {
     try {
       setIsSyncing(true);
-      const checkEvent = await tourAPI.checkOut(visitId, {
+      const _checkEvent = await tourAPI.checkOut(visitId, {
         clientTimestamp: new Date(),
       });
 

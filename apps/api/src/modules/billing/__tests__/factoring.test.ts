@@ -54,7 +54,7 @@ let TENANT_ID: TenantId;
 let PATIENT_ID: string;
 let KT_ID: string;
 let PERIOD_ID: string;
-let CLAIM_ID: string;
+let _CLAIM_ID: string;
 
 const service = new FactoringService(new NullFactoringConnector());
 
@@ -123,7 +123,7 @@ describe("FactoringService (integration)", () => {
       .returning();
     PERIOD_ID = period!.id;
 
-    CLAIM_ID = await makeClaim();
+    _CLAIM_ID = await makeClaim();
   });
 
   afterAll(async () => {

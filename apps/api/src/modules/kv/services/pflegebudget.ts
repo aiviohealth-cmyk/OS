@@ -1,13 +1,7 @@
 // @ts-nocheck
 import { db } from "@aivio/db";
-import {
-  patients,
-  leistungsplanungen,
-  leistungsplanungPositionen,
-  leistungsnachweise,
-  leistungsnachweisItems,
-} from "@aivio/db";
-import { eq, and, isNull, gte, lte, sql } from "@aivio/db";
+import { patients, leistungsplanungen, leistungsplanungPositionen } from "@aivio/db";
+import { eq, and, isNull, sql } from "@aivio/db";
 
 // SGB XI §36 Sachleistungsbeträge (2024, in Cent/Monat)
 // Source: § 36 Abs. 3 SGB XI i.d.F. vom 1. Januar 2024
@@ -229,9 +223,9 @@ export class PflegebudgetService {
 
   // Sum used cents from billed Leistungsnachweise for a specific month
   private async calcUsedMonthlyCents(
-    patientId: string,
-    year: number,
-    month: number
+    _patientId: string,
+    _year: number,
+    _month: number
   ): Promise<number> {
     // leistungsnachweise are linked to patients via tours/visits
     // For now return 0 — full billing integration is in a follow-up
@@ -239,7 +233,7 @@ export class PflegebudgetService {
   }
 
   // Sum used cents from billed Leistungsnachweise for the whole year (for §39)
-  private async calcUsedAnnualCents(patientId: string, year: number): Promise<number> {
+  private async calcUsedAnnualCents(_patientId: string, _year: number): Promise<number> {
     return 0;
   }
 

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import {
   billingClient,
   type ElnwSubmission,
@@ -42,7 +42,11 @@ function EconomicSummary({
   periodId,
   year,
   month,
-}: { periodId: string; year: number; month: number }) {
+}: {
+  periodId: string;
+  year: number;
+  month: number;
+}) {
   const { data } = useQuery({
     queryKey: ["dispatch-summary", periodId],
     queryFn: () => billingClient.getDispatchSummary(periodId),
