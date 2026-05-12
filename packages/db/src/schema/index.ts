@@ -74,3 +74,4 @@ export * from "./vehicles.js";
 export * from "./sub_tenants.js";
 export * from "./gkvDirectory.js";
 export * from "./pflegegrad_verlauf.js";
+export * from "./hkp_verordnungen.js";
