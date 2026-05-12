@@ -20,8 +20,11 @@ const NAV_ITEMS = [
   { href: "/reporting", label: "Auswertungen", exact: false },
 ];
 
-// Extended navigation for GF/PDL roles — intentionally same as NAV_ITEMS per Board-Entscheidung 2026-05-11
-const EXTENDED_NAV_ITEMS = NAV_ITEMS;
+// Extended navigation for GF/PDL roles
+const EXTENDED_NAV_ITEMS = [
+  ...NAV_ITEMS,
+  { href: "/verwaltung", label: "Verwaltung", exact: true },
+];
 
 const MOBILE_NAV_ITEMS = [
   { href: "/dashboard", label: "Dashboard", exact: true },
@@ -31,8 +34,11 @@ const MOBILE_NAV_ITEMS = [
   { href: "/mein-tag", label: "Mein Tag", exact: false },
 ];
 
-// Extended mobile navigation for GF/PDL roles — same as MOBILE_NAV_ITEMS per Board-Entscheidung 2026-05-11
-const EXTENDED_MOBILE_NAV_ITEMS = MOBILE_NAV_ITEMS;
+// Extended mobile navigation for GF/PDL roles
+const EXTENDED_MOBILE_NAV_ITEMS = [
+  ...MOBILE_NAV_ITEMS,
+  { href: "/verwaltung", label: "Verwaltung", exact: true },
+];
 
 function isActive(pathname: string | null, href: string, exact: boolean): boolean {
   if (!pathname) return false;
@@ -92,7 +98,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           </div>
         )}
 
-        {/* Standort Selector — visible for all users */}
+        {/* Teilmandant Selector — visible for all users */}
         <div className="ml-3 shrink-0">
           <StandortSelector />
         </div>
