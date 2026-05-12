@@ -24,6 +24,17 @@ interface Klient {
   leistungsgrundlage?: Leistungsgrundlage;
   adresse?: string;
   telefon?: string;
+  betreuerName?: string;
+  betreuerTelefon?: string;
+  betreuerArt?: "gesetzlich" | "vorsorgevollmacht" | "betreuungsverfuegung";
+  betreuerUmfang?: string;
+  betreuerRegisternummer?: string;
+  patientenverfuegungVorhanden?: boolean;
+  dsgvoEinwilligungDatum?: string;
+  dsgvoWiderrufDatum?: string;
+  schluesselNummer?: string;
+  sprachPraeferenz?: string;
+  besuchsHinweise?: string;
 }
 
 const DEMO_KLIENTEN: Klient[] = [
@@ -604,6 +615,8 @@ function StammdatenTab({
       "abrechnung-kv": true,
       "klinische-informationen": true,
       versorgung: true,
+      "betreuung-vollmacht": true,
+      "dsgvo-einwilligung": true,
     };
   });
   const [isEditing, setIsEditing] = useState(false);
@@ -671,6 +684,17 @@ function StammdatenTab({
           dateOfBirth: editData.geburtsdatum,
           address: editData.adresse,
           phone: editData.telefon,
+          betreuerName: editData.betreuerName,
+          betreuerTelefon: editData.betreuerTelefon,
+          betreuerArt: editData.betreuerArt,
+          betreuerUmfang: editData.betreuerUmfang,
+          betreuerRegisternummer: editData.betreuerRegisternummer,
+          patientenverfuegungVorhanden: editData.patientenverfuegungVorhanden,
+          dsgvoEinwilligungDatum: editData.dsgvoEinwilligungDatum,
+          dsgvoWiderrufDatum: editData.dsgvoWiderrufDatum,
+          schluesselNummer: editData.schluesselNummer,
+          sprachPraeferenz: editData.sprachPraeferenz,
+          besuchsHinweise: editData.besuchsHinweise,
         }),
       });
       if (response.ok) {
@@ -775,6 +799,41 @@ function StammdatenTab({
               value={editData.telefon}
               onChange={(v) => updateField("telefon", v)}
             />
+            <EditRow
+              label="Schlüsselnummer"
+              value={editData.schluesselNummer}
+              onChange={(v) => updateField("schluesselNummer", v)}
+            />
+            <div className="flex items-center justify-between gap-4 px-4 py-2.5">
+              <span className="text-xs text-gray-500 shrink-0">Sprachpräferenz</span>
+              <select
+                value={editData.sprachPraeferenz ?? ""}
+                onChange={(e) =>
+                  setEditData((prev) => ({
+                    ...prev,
+                    sprachPraeferenz: e.target.value,
+                  }))
+                }
+                className="flex-1 max-w-xs px-3 py-1.5 bg-gray-50 border border-gray-200 rounded text-sm text-right focus:outline-none focus:ring-2 focus:ring-blue-400"
+              >
+                <option value="">Bitte wählen</option>
+                <option value="de">Deutsch</option>
+                <option value="tr">Türkisch</option>
+                <option value="ru">Russisch</option>
+                <option value="ar">Arabisch</option>
+                <option value="other">Andere</option>
+              </select>
+            </div>
+            <div className="px-4 py-2.5 md:col-span-2">
+              <label className="text-xs text-gray-500 block mb-1">Besuchshinweise</label>
+              <textarea
+                value={editData.besuchsHinweise ?? ""}
+                onChange={(e) => updateField("besuchsHinweise", e.target.value)}
+                className="w-full px-3 py-1.5 bg-gray-50 border border-gray-200 rounded text-sm focus:outline-none focus:ring-2 focus:ring-blue-400"
+                rows={3}
+                placeholder="Parken, Haustier, Klingel etc."
+              />
+            </div>
             <Row label="Status">
               <StatusBadge status={klient.status} />
             </Row>
@@ -791,6 +850,30 @@ function StammdatenTab({
             )}
             {klient.adresse && <Row label="Adresse" value={klient.adresse} />}
             {klient.telefon && <Row label="Telefon" value={klient.telefon} />}
+            {klient.schluesselNummer && (
+              <Row label="Schlüsselnummer" value={klient.schluesselNummer} />
+            )}
+            {klient.sprachPraeferenz && (
+              <Row
+                label="Sprachpräferenz"
+                value={
+                  klient.sprachPraeferenz === "de"
+                    ? "Deutsch"
+                    : klient.sprachPraeferenz === "tr"
+                      ? "Türkisch"
+                      : klient.sprachPraeferenz === "ru"
+                        ? "Russisch"
+                        : klient.sprachPraeferenz === "ar"
+                          ? "Arabisch"
+                          : klient.sprachPraeferenz === "other"
+                            ? "Andere"
+                            : klient.sprachPraeferenz
+                }
+              />
+            )}
+            {klient.besuchsHinweise && (
+              <Row label="Besuchshinweise" value={klient.besuchsHinweise} />
+            )}
             <Row label="Status">
               <StatusBadge status={klient.status} />
             </Row>
@@ -901,6 +984,188 @@ function StammdatenTab({
         onToggle={() => toggleSection("versorgung")}
       >
         <PflegegradVerlauf patientId={klient.id} />
+      </AccordionSection>
+
+      {/* Section 7: Betreuung & Vollmacht */}
+      <AccordionSection
+        id="betreuung-vollmacht"
+        title="Betreuung & Vollmacht"
+        status="incomplete"
+        isOpen={openSections["betreuung-vollmacht"]}
+        onToggle={() => toggleSection("betreuung-vollmacht")}
+      >
+        <dl className="divide-y divide-gray-100 md:grid md:grid-cols-2 md:gap-x-6 md:divide-y-0">
+          {isEditing ? (
+            <div className="divide-y divide-gray-100 md:grid md:grid-cols-2 md:gap-x-6 md:divide-y-0">
+              <div className="flex items-center justify-between gap-4 px-4 py-2.5">
+                <span className="text-xs text-gray-500 shrink-0">Betreuungsart</span>
+                <select
+                  value={editData.betreuerArt ?? ""}
+                  onChange={(e) =>
+                    setEditData((prev) => ({
+                      ...prev,
+                      betreuerArt: e.target.value as Klient["betreuerArt"],
+                    }))
+                  }
+                  className="flex-1 max-w-xs px-3 py-1.5 bg-gray-50 border border-gray-200 rounded text-sm text-right focus:outline-none focus:ring-2 focus:ring-blue-400"
+                >
+                  <option value="">Bitte wählen</option>
+                  <option value="gesetzlich">Gesetzlich</option>
+                  <option value="vorsorgevollmacht">Vorsorgevollmacht</option>
+                  <option value="betreuungsverfuegung">Betreuungsverfügung</option>
+                </select>
+              </div>
+              <EditRow
+                label="Betreuer Name"
+                value={editData.betreuerName}
+                onChange={(v) => updateField("betreuerName", v)}
+              />
+              <EditRow
+                label="Telefon Betreuer"
+                value={editData.betreuerTelefon}
+                onChange={(v) => updateField("betreuerTelefon", v)}
+              />
+              <EditRow
+                label="Registernummer"
+                value={editData.betreuerRegisternummer}
+                onChange={(v) => updateField("betreuerRegisternummer", v)}
+              />
+              <div className="flex items-center justify-between gap-4 px-4 py-2.5 md:col-span-2">
+                <span className="text-xs text-gray-500 shrink-0">Patientenverfügung vorhanden</span>
+                <input
+                  type="checkbox"
+                  checked={editData.patientenverfuegungVorhanden ?? false}
+                  onChange={(e) =>
+                    setEditData((prev) => ({
+                      ...prev,
+                      patientenverfuegungVorhanden: e.target.checked,
+                    }))
+                  }
+                  className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                />
+              </div>
+            </div>
+          ) : (
+            <>
+              {klient.betreuerArt && (
+                <Row
+                  label="Betreuungsart"
+                  value={
+                    klient.betreuerArt === "gesetzlich"
+                      ? "Gesetzlich"
+                      : klient.betreuerArt === "vorsorgevollmacht"
+                        ? "Vorsorgevollmacht"
+                        : klient.betreuerArt === "betreuungsverfuegung"
+                          ? "Betreuungsverfügung"
+                          : klient.betreuerArt
+                  }
+                />
+              )}
+              {klient.betreuerName && <Row label="Betreuer Name" value={klient.betreuerName} />}
+              {klient.betreuerTelefon && <Row label="Telefon" value={klient.betreuerTelefon} />}
+              {klient.betreuerRegisternummer && (
+                <Row label="Registernummer" value={klient.betreuerRegisternummer} />
+              )}
+              <Row label="Patientenverfügung">
+                {klient.patientenverfuegungVorhanden ? (
+                  <span className="text-xs font-medium text-green-700 bg-green-100 px-2 py-0.5 rounded-full">
+                    ✓ Vorhanden
+                  </span>
+                ) : (
+                  <span className="text-xs font-medium text-orange-700 bg-orange-100 px-2 py-0.5 rounded-full">
+                    Fehlt
+                  </span>
+                )}
+              </Row>
+            </>
+          )}
+        </dl>
+      </AccordionSection>
+
+      {/* Section 8: DSGVO & Einwilligung */}
+      <AccordionSection
+        id="dsgvo-einwilligung"
+        title="DSGVO & Einwilligung"
+        status="incomplete"
+        isOpen={openSections["dsgvo-einwilligung"]}
+        onToggle={() => toggleSection("dsgvo-einwilligung")}
+      >
+        <dl className="divide-y divide-gray-100 md:grid md:grid-cols-2 md:gap-x-6 md:divide-y-0">
+          {isEditing ? (
+            <div className="divide-y divide-gray-100 md:grid md:grid-cols-2 md:gap-x-6 md:divide-y-0">
+              <div className="flex items-center justify-between gap-4 px-4 py-2.5">
+                <span className="text-xs text-gray-500 shrink-0">Einwilligungsdatum</span>
+                <input
+                  type="date"
+                  value={
+                    editData.dsgvoEinwilligungDatum
+                      ? new Date(editData.dsgvoEinwilligungDatum).toISOString().split("T")[0]
+                      : ""
+                  }
+                  onChange={(e) =>
+                    setEditData((prev) => ({
+                      ...prev,
+                      dsgvoEinwilligungDatum: e.target.value
+                        ? new Date(e.target.value).toISOString()
+                        : "",
+                    }))
+                  }
+                  className="flex-1 max-w-xs px-3 py-1.5 bg-gray-50 border border-gray-200 rounded text-sm text-right focus:outline-none focus:ring-2 focus:ring-blue-400"
+                />
+              </div>
+              <div className="flex items-center justify-between gap-4 px-4 py-2.5">
+                <span className="text-xs text-gray-500 shrink-0">Widerrufsdatum</span>
+                <input
+                  type="date"
+                  value={
+                    editData.dsgvoWiderrufDatum
+                      ? new Date(editData.dsgvoWiderrufDatum).toISOString().split("T")[0]
+                      : ""
+                  }
+                  onChange={(e) =>
+                    setEditData((prev) => ({
+                      ...prev,
+                      dsgvoWiderrufDatum: e.target.value
+                        ? new Date(e.target.value).toISOString()
+                        : "",
+                    }))
+                  }
+                  className="flex-1 max-w-xs px-3 py-1.5 bg-gray-50 border border-gray-200 rounded text-sm text-right focus:outline-none focus:ring-2 focus:ring-blue-400"
+                />
+              </div>
+            </div>
+          ) : (
+            <>
+              {klient.dsgvoEinwilligungDatum && (
+                <Row
+                  label="Einwilligungsdatum"
+                  value={new Date(klient.dsgvoEinwilligungDatum).toLocaleDateString("de-DE")}
+                />
+              )}
+              {klient.dsgvoWiderrufDatum && (
+                <Row
+                  label="Widerrufsdatum"
+                  value={new Date(klient.dsgvoWiderrufDatum).toLocaleDateString("de-DE")}
+                />
+              )}
+              <Row label="Status">
+                {klient.dsgvoWiderrufDatum ? (
+                  <span className="text-xs font-medium text-red-700 bg-red-100 px-2 py-0.5 rounded-full">
+                    Widerrufen
+                  </span>
+                ) : klient.dsgvoEinwilligungDatum ? (
+                  <span className="text-xs font-medium text-green-700 bg-green-100 px-2 py-0.5 rounded-full">
+                    ✓ Aktiv
+                  </span>
+                ) : (
+                  <span className="text-xs font-medium text-orange-700 bg-orange-100 px-2 py-0.5 rounded-full">
+                    Fehlt
+                  </span>
+                )}
+              </Row>
+            </>
+          )}
+        </dl>
       </AccordionSection>
     </div>
   );
