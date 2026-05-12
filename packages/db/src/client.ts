@@ -15,7 +15,7 @@ export const db = drizzle(queryClient, { schema });
 
 // Create a tenant-scoped DB connection using PostgreSQL RLS
 // Sets app.current_tenant_id for the session, which RLS policies reference
-export async function createTenantDb(tenantId: TenantId) {
+export function createTenantDb(tenantId: TenantId) {
   const tenantClient = postgres(connectionString, {
     max: 5,
     connection: {

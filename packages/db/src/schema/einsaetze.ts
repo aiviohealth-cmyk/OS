@@ -1,4 +1,5 @@
 import { pgTable, pgEnum, text, timestamp, integer, boolean } from "drizzle-orm/pg-core";
+import { relations } from "drizzle-orm";
 import { tenants } from "./tenants.js";
 import { leistungsplanungen } from "./leistungsplanungen.js";
 import { leistungskomplexe } from "./leistungskomplexe.js";
@@ -39,6 +40,21 @@ export const einsatzLeistungen = pgTable("einsatz_leistungen", {
   wochentage: text("wochentage").notNull().default("[]"),
   intervall: einsatzIntervallEnum("intervall").notNull().default("daily"),
 });
+
+export const einsaetzeRelations = relations(einsaetze, ({ many }) => ({
+  einsatzLeistungen: many(einsatzLeistungen),
+}));
+
+export const einsatzLeistungenRelations = relations(einsatzLeistungen, ({ one }) => ({
+  einsatz: one(einsaetze, {
+    fields: [einsatzLeistungen.einsatzId],
+    references: [einsaetze.id],
+  }),
+  leistungskomplex: one(leistungskomplexe, {
+    fields: [einsatzLeistungen.leistungskomplexId],
+    references: [leistungskomplexe.id],
+  }),
+}));
 
 export type Einsatz = typeof einsaetze.$inferSelect;
 export type NewEinsatz = typeof einsaetze.$inferInsert;

@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { usePflegebudgetSummary, useLeistungsplanungen } from "@/hooks/useLeistungsplanung";
 import { AddressAutocomplete } from "@/components/molecules/AddressAutocomplete";
+import { PflegegradVerlauf } from "@/components/molecules/PflegegradVerlauf";
 
 type StatusFilter = "active" | "interessent" | "archiv";
 type KlientStatus = "active" | "interessent" | "archiv";
@@ -895,13 +896,11 @@ function StammdatenTab({
       <AccordionSection
         id="versorgung"
         title="Versorgung"
-        status="empty"
+        status="incomplete"
         isOpen={openSections.versorgung}
         onToggle={() => toggleSection("versorgung")}
       >
-        <div className="text-sm text-gray-500">
-          <p>Noch keine Daten eingetragen</p>
-        </div>
+        <PflegegradVerlauf patientId={klient.id} />
       </AccordionSection>
     </div>
   );
