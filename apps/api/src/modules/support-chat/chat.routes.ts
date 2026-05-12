@@ -1,6 +1,5 @@
 import type { FastifyInstance } from "fastify";
-import { z } from "zod";
-import { CreateChatDto, ChatResponseSchema } from "./chat.schema.js";
+import { CreateChatDto } from "./chat.schema.js";
 import { SupportChatService } from "./chat.service.js";
 import { PiiScrubberService } from "./pii-scrubber/pii-scrubber.service.js";
 import { HubspotService } from "./hubspot/hubspot.service.js";
@@ -12,19 +11,10 @@ async function chatRoutes(fastify: FastifyInstance) {
 
   fastify.post(
     "/api/v1/support/chat",
-    {
-      onRequest: [fastify.authenticate],
-      schema: {
-        body: CreateChatDto,
-        response: {
-          200: ChatResponseSchema,
-          500: z.object({ error: z.string() }),
-        },
-      },
-    },
+    { onRequest: [fastify.authenticate] },
     async (request, reply) => {
       try {
-        const { message } = request.body as { message: string };
+        const { message } = CreateChatDto.parse(request.body);
         const sessionId = request.headers["x-session-id"] as string;
 
         const result = await service.processMessage(sessionId, { message });
