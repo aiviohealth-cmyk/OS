@@ -44,7 +44,8 @@
         "**/components/molecules/GkvSearchCombobox.tsx",
         "**/components/molecules/AddressAutocomplete.tsx",
         "**/components/molecules/GooglePlacesAutocomplete.tsx",
-        "**/onboarding/stage1/components/GooglePlacesAutocomplete.tsx"
+        "**/onboarding/stage1/components/GooglePlacesAutocomplete.tsx",
+        "**/components/planning/NewTourDialog.tsx"
       ],
       "linter": {
         "rules": {

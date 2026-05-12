@@ -205,6 +205,27 @@ export const tourAPI = {
 
     return eventSource;
   },
+
+  /**
+   * Get previous day's vehicle for a staff member
+   * GET /v1/tours/previous-vehicle/:staffId/:date
+   */
+  getPreviousVehicle: async (staffId: string, date: string) => {
+    return apiClient.get<Vehicle>(`/v1/tours/previous-vehicle/${staffId}/${date}`);
+  },
+
+  /**
+   * Get all vehicles
+   * GET /v1/vehicles
+   */
+  getVehicles: async (filters?: { status?: string }) => {
+    const params = new URLSearchParams();
+    if (filters?.status) {
+      params.append("status", filters.status);
+    }
+    const query = params.toString();
+    return apiClient.get<Vehicle[]>(`/v1/vehicles${query ? `?${query}` : ""}`);
+  },
 };
 
 export type TourLiveEvent = {
@@ -219,3 +240,13 @@ export type TourLiveEvent = {
     | "heartbeat";
   data: Record<string, unknown>;
 };
+
+export interface Vehicle {
+  id: string;
+  name: string;
+  licensePlate: string | null;
+  type: "pkw" | "transporter" | "fahrrad" | "e-bike" | "other";
+  status: "active" | "inactive" | "in_maintenance";
+  capacityPersons: number;
+  notes: string | null;
+}

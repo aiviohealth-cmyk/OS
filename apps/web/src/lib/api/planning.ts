@@ -58,6 +58,7 @@ export interface CreateTourPayload {
   date: string;
   startTime: string;
   notes?: string;
+  vehicleId?: string;
 }
 
 export const planningAPI = {

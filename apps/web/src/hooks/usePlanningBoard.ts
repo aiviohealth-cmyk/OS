@@ -287,7 +287,7 @@ export function usePlanningBoard(date: string) {
   }, []);
 
   const createTour = useCallback(
-    async (nurseName: string, startTime: string) => {
+    async (nurseName: string, startTime: string, vehicleId?: string) => {
       const newTour: PlanningTour = {
         id: `tour-${Date.now()}`,
         nurseId: `nurse-${Date.now()}`,
@@ -311,6 +311,7 @@ export function usePlanningBoard(date: string) {
           nurseName,
           date,
           startTime,
+          vehicleId,
         });
         setTours((prev) => prev.map((t) => (t.id === newTour.id ? created : t)));
       } catch {

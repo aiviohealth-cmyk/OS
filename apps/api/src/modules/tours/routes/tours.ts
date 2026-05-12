@@ -1,8 +1,8 @@
 // @ts-nocheck
 import { z } from "zod";
 import { createTenantDb, asTenantId } from "@aivio/db";
-import { visits } from "@aivio/db";
-import { eq, and, asc } from "@aivio/db";
+import { visits, tours, vehicles } from "@aivio/db";
+import { eq, and, asc, lt, desc } from "@aivio/db";
 import { toursService } from "../services/tours.js";
 import { broadcast } from "../services/sse-broker.js";
 
@@ -11,6 +11,7 @@ const createTourSchema = z.object({
   date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "date must be YYYY-MM-DD"),
   status: z.enum(["draft", "scheduled", "in_progress", "completed"]).optional(),
   notes: z.string().optional(),
+  vehicleId: z.string().optional(),
 });
 
 const updateTourSchema = z.object({
@@ -21,6 +22,7 @@ const updateTourSchema = z.object({
     .optional(),
   status: z.enum(["draft", "scheduled", "in_progress", "completed"]).optional(),
   notes: z.string().optional(),
+  vehicleId: z.string().optional(),
 });
 
 const reorderVisitsSchema = z.object({
@@ -132,6 +134,7 @@ export async function toursRoutes(fastify: any) {
             date: { type: "string", description: "YYYY-MM-DD" },
             status: { type: "string", enum: ["draft", "scheduled", "in_progress", "completed"] },
             notes: { type: "string" },
+            vehicleId: { type: "string", description: "Optional vehicle assignment" },
           },
         },
       },
@@ -172,6 +175,7 @@ export async function toursRoutes(fastify: any) {
             date: { type: "string" },
             status: { type: "string", enum: ["draft", "scheduled", "in_progress", "completed"] },
             notes: { type: "string" },
+            vehicleId: { type: "string" },
           },
         },
       },
@@ -314,6 +318,71 @@ export async function toursRoutes(fastify: any) {
       broadcast(tenantId, { type: "tour:reordered", data: { tourId, visits: reorderedVisits } });
 
       return reply.send(reorderedVisits);
+    }
+  );
+
+  // GET /v1/tours/previous-vehicle/:staffId/:date — get vehicle from previous day's tour
+  fastify.get(
+    "/v1/tours/previous-vehicle/:staffId/:date",
+    {
+      onRequest: [fastify.authenticate],
+      schema: {
+        description: "Get vehicle from previous day's tour for a staff member",
+        tags: ["Tours"],
+        params: {
+          type: "object",
+          properties: {
+            staffId: { type: "string" },
+            date: { type: "string", description: "YYYY-MM-DD" },
+          },
+        },
+      },
+    },
+    async (request: any, reply: any) => {
+      const tenantId = (request.user as any)?.tenantId;
+      if (!tenantId) return reply.status(401).send({ error: "Unauthorized" });
+
+      const { staffId, date } = request.params as { staffId: string; date: string };
+
+      try {
+        const db = await createTenantDb(asTenantId(tenantId));
+
+        // Find the most recent tour before the given date for this staff member
+        const previousTour = await db
+          .select()
+          .from(tours)
+          .where(
+            and(
+              eq(tours.staffId, staffId),
+              eq(tours.tenantId, tenantId),
+              lt(tours.date, date),
+              eq(tours.deletedAt, null)
+            )
+          )
+          .orderBy(desc(tours.date))
+          .limit(1);
+
+        if (!previousTour || previousTour.length === 0 || !previousTour[0]?.vehicleId) {
+          return reply.status(404).send({ error: "No vehicle found for previous day" });
+        }
+
+        const vehicleId = previousTour[0].vehicleId;
+
+        // Fetch the vehicle details
+        const vehicle = await db
+          .select()
+          .from(vehicles)
+          .where(and(eq(vehicles.id, vehicleId), eq(vehicles.tenantId, tenantId)))
+          .limit(1);
+
+        if (!vehicle || vehicle.length === 0) {
+          return reply.status(404).send({ error: "Vehicle not found" });
+        }
+
+        return reply.send(vehicle[0]);
+      } catch (error) {
+        return reply.status(500).send({ error: String(error) });
+      }
     }
   );
 }

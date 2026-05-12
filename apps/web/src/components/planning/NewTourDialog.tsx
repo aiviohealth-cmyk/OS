@@ -1,19 +1,59 @@
 "use client";
 
 import type React from "react";
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { tourAPI, type Vehicle } from "@/lib/api/tours";
 
 interface NewTourDialogProps {
   isOpen: boolean;
   onClose: () => void;
-  onCreate: (nurseName: string, startTime: string) => Promise<void>;
+  onCreate: (nurseName: string, startTime: string, vehicleId?: string) => Promise<void>;
 }
 
 export const NewTourDialog: React.FC<NewTourDialogProps> = ({ isOpen, onClose, onCreate }) => {
   const [nurseName, setNurseName] = useState("");
   const [startTime, setStartTime] = useState("08:00");
+  const [selectedDate, setSelectedDate] = useState(new Date().toISOString().split("T")[0]!);
+  const [vehicleId, setVehicleId] = useState<string>("");
+  const [vehicles, setVehicles] = useState<Vehicle[]>([]);
+  const [isLoadingVehicles, setIsLoadingVehicles] = useState(false);
+  const [previousVehicle, setPreviousVehicle] = useState<Vehicle | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (isOpen) {
+      loadVehicles();
+    }
+  }, [isOpen]);
+
+  const loadVehicles = async () => {
+    setIsLoadingVehicles(true);
+    try {
+      const result = await tourAPI.getVehicles({ status: "active" });
+      setVehicles(result);
+    } catch {
+      setVehicles([]);
+    } finally {
+      setIsLoadingVehicles(false);
+    }
+  };
+
+  const handleCopyFromPreviousDay = async () => {
+    if (!nurseName.trim()) {
+      setError("Bitte zuerst Mitarbeiter/in auswählen");
+      return;
+    }
+
+    try {
+      const previousVehicleData = await tourAPI.getPreviousVehicle(nurseName, selectedDate);
+      setPreviousVehicle(previousVehicleData);
+      setVehicleId(previousVehicleData.id);
+    } catch {
+      setPreviousVehicle(null);
+      setError("Kein Fahrzeug vom Vortag gefunden");
+    }
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -23,9 +63,11 @@ export const NewTourDialog: React.FC<NewTourDialogProps> = ({ isOpen, onClose, o
     setError(null);
 
     try {
-      await onCreate(nurseName.trim(), startTime);
+      await onCreate(nurseName.trim(), startTime, vehicleId || undefined);
       setNurseName("");
       setStartTime("08:00");
+      setVehicleId("");
+      setPreviousVehicle(null);
       onClose();
     } catch {
       setError("Tour konnte nicht erstellt werden. Bitte erneut versuchen.");
@@ -39,7 +81,6 @@ export const NewTourDialog: React.FC<NewTourDialogProps> = ({ isOpen, onClose, o
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
-      // biome-ignore lint/a11y/useSemanticElements: overlay div for full-screen modal positioning
       role="dialog"
       aria-modal="true"
       aria-labelledby="new-tour-title"
@@ -75,6 +116,22 @@ export const NewTourDialog: React.FC<NewTourDialogProps> = ({ isOpen, onClose, o
 
           <div>
             <label
+              htmlFor="selectedDate"
+              className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5"
+            >
+              Datum
+            </label>
+            <input
+              id="selectedDate"
+              type="date"
+              value={selectedDate}
+              onChange={(e) => setSelectedDate(e.target.value)}
+              className="w-full rounded-md border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 px-3 py-2 text-sm text-slate-900 dark:text-slate-50 focus:outline-none focus:ring-2 focus:ring-primary-500"
+            />
+          </div>
+
+          <div>
+            <label
               htmlFor="startTime"
               className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5"
             >
@@ -87,6 +144,46 @@ export const NewTourDialog: React.FC<NewTourDialogProps> = ({ isOpen, onClose, o
               onChange={(e) => setStartTime(e.target.value)}
               className="w-full rounded-md border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 px-3 py-2 text-sm text-slate-900 dark:text-slate-50 focus:outline-none focus:ring-2 focus:ring-primary-500"
             />
+          </div>
+
+          <div>
+            <div className="flex items-center justify-between mb-1.5">
+              <label
+                htmlFor="vehicle"
+                className="block text-sm font-medium text-slate-700 dark:text-slate-300"
+              >
+                Fahrzeug
+              </label>
+              <button
+                type="button"
+                onClick={handleCopyFromPreviousDay}
+                disabled={!nurseName.trim()}
+                className="text-xs font-medium text-primary-600 hover:text-primary-700 disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                Fahrzeug vom Vortag übernehmen
+              </button>
+            </div>
+            <select
+              id="vehicle"
+              value={vehicleId}
+              onChange={(e) => setVehicleId(e.target.value)}
+              className="w-full rounded-md border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 px-3 py-2 text-sm text-slate-900 dark:text-slate-50 focus:outline-none focus:ring-2 focus:ring-primary-500"
+            >
+              <option value="">Kein Fahrzeug</option>
+              {isLoadingVehicles && <option>Lade Fahrzeuge...</option>}
+              {!isLoadingVehicles &&
+                vehicles.map((vehicle) => (
+                  <option key={vehicle.id} value={vehicle.id}>
+                    {vehicle.name}
+                    {vehicle.licensePlate ? ` (${vehicle.licensePlate})` : ""}
+                  </option>
+                ))}
+            </select>
+            {previousVehicle && (
+              <p className="mt-1 text-xs text-green-600 dark:text-green-400">
+                Fahrzeug vom Vortag übernommen: {previousVehicle.name}
+              </p>
+            )}
           </div>
 
           {error && (
