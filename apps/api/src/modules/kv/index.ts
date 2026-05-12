@@ -5,6 +5,7 @@ import { leistungsnachweiseRoutes } from "./routes/leistungsnachweise.js";
 import { signaturesRoutes } from "./routes/signatures.js";
 import { leistungsplanungenRoutes } from "./routes/leistungsplanungen.js";
 import { pflegebudgetsRoutes } from "./routes/pflegebudgets.js";
+import { einsaetzeRoutes } from "./routes/einsaetze.js";
 
 export async function registerKvModule(fastify: FastifyInstance) {
   console.log("📝 Registering KV & Pflegevertrag Module...");
@@ -16,6 +17,7 @@ export async function registerKvModule(fastify: FastifyInstance) {
     await signaturesRoutes(instance);
     await leistungsplanungenRoutes(instance);
     await pflegebudgetsRoutes(instance);
+    await einsaetzeRoutes(instance);
   });
 
   console.log("✅ KV & Pflegevertrag Module registered");
