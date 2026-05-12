@@ -1,4 +1,5 @@
 import { registerPatientRoutes } from "./routes/patients.js";
+import { registerPatientContactRoutes } from "./routes/patient_contacts.js";
 import { registerTenantSettingsRoutes } from "./routes/tenant-settings.js";
 import { registerStaffRoutes } from "./routes/staff.js";
 import { registerContractRoutes } from "./routes/contracts.js";
@@ -12,6 +13,7 @@ import { registerPatientDocumentsRoutes } from "./routes/patient-documents.js";
 export async function registerStammdatenModule(fastify: any) {
   await registerTenantSettingsRoutes(fastify);
   await registerPatientRoutes(fastify);
+  await registerPatientContactRoutes(fastify);
   await registerStaffRoutes(fastify);
   await registerContractRoutes(fastify);
   await registerKostentraegerRoutes(fastify);

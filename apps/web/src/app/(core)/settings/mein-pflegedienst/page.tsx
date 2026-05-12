@@ -73,7 +73,7 @@ const TABS: { key: Tab; label: string }[] = [
 
 function TabBar({ active, onChange }: { active: Tab; onChange: (t: Tab) => void }) {
   return (
-    <div className="flex border-b border-slate-200 dark:border-slate-700 overflow-x-auto">
+    <div className="flex border-b border-slate-200 dark:border-slate-700">
       {TABS.map((tab) => (
         <button
           key={tab.key}
@@ -103,6 +103,8 @@ function OrgTab({
 }) {
   const cfg = tenant?.config;
   const [form, setForm] = useState({
+    name: tenant?.name ?? "",
+    ikNummer: tenant?.ikNummer ?? "",
     logoUrl: cfg?.logoUrl ?? "",
     strasseHausnummer: cfg?.strasseHausnummer ?? "",
     plzOrt: cfg?.plzOrt ?? "",
@@ -113,32 +115,87 @@ function OrgTab({
   });
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [ikError, setIkError] = useState<string | null>(null);
+  const [logoUploading, setLogoUploading] = useState(false);
+  const [logoUploadError, setLogoUploadError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (cfg) {
+    if (tenant) {
       setForm({
-        logoUrl: cfg.logoUrl ?? "",
-        strasseHausnummer: cfg.strasseHausnummer ?? "",
-        plzOrt: cfg.plzOrt ?? "",
-        telefon: cfg.telefon ?? "",
-        email: cfg.email ?? "",
-        datenschutzbeauftragterName: cfg.datenschutzbeauftragterName ?? "",
-        datenschutzbeauftragterEmail: cfg.datenschutzbeauftragterEmail ?? "",
+        name: tenant.name ?? "",
+        ikNummer: tenant.ikNummer ?? "",
+        logoUrl: cfg?.logoUrl ?? "",
+        strasseHausnummer: cfg?.strasseHausnummer ?? "",
+        plzOrt: cfg?.plzOrt ?? "",
+        telefon: cfg?.telefon ?? "",
+        email: cfg?.email ?? "",
+        datenschutzbeauftragterName: cfg?.datenschutzbeauftragterName ?? "",
+        datenschutzbeauftragterEmail: cfg?.datenschutzbeauftragterEmail ?? "",
       });
     }
-  }, [cfg]);
+  }, [tenant, cfg]);
+
+  async function handleLogoFileChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (!["image/png", "image/jpeg", "image/svg+xml"].includes(file.type)) {
+      setLogoUploadError("Nur PNG, JPG oder SVG erlaubt.");
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      setLogoUploadError("Datei darf max. 5 MB groß sein.");
+      return;
+    }
+    setLogoUploading(true);
+    setLogoUploadError(null);
+    try {
+      const formData = new FormData();
+      formData.append("file", file);
+      const token = typeof window !== "undefined" ? localStorage.getItem("auth-token") : null;
+      const baseUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001";
+      const res = await fetch(`${baseUrl}/api/v1/settings/tenant/logo`, {
+        method: "POST",
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+        body: formData,
+      });
+      if (!res.ok) throw new Error("Upload fehlgeschlagen");
+      const { logoUrl } = await res.json();
+      setForm((f) => ({ ...f, logoUrl }));
+    } catch {
+      setLogoUploadError("Logo-Upload fehlgeschlagen. Bitte erneut versuchen.");
+    } finally {
+      setLogoUploading(false);
+    }
+  }
 
   function set(field: string, value: string) {
     setForm((f) => ({ ...f, [field]: value }));
   }
 
+  function validateIkNummer(value: string): string | null {
+    if (!value) return null;
+    if (!/^\d{9}$/.test(value)) {
+      return "IK-Nummer muss genau 9 Ziffern enthalten";
+    }
+    return null;
+  }
+
+  function setWithIkValidation(value: string) {
+    setForm((f) => ({ ...f, ikNummer: value }));
+    const error = validateIkNummer(value);
+    setIkError(error);
+  }
+
   async function handleSave(e: React.FormEvent) {
     e.preventDefault();
+    if (ikError) return;
     setSaving(true);
     setError(null);
     try {
       await apiClient.put("/api/v1/settings/tenant/config", {
         ...form,
+        name: form.name || null,
+        ikNummer: form.ikNummer || null,
         logoUrl: form.logoUrl || null,
         strasseHausnummer: form.strasseHausnummer || null,
         plzOrt: form.plzOrt || null,
@@ -164,11 +221,13 @@ function OrgTab({
           </h2>
         </CardHeader>
         <CardContent>
-          <div className="space-y-1 mb-4">
-            <p className="text-sm text-slate-500">Name</p>
-            <p className="text-sm font-medium text-slate-900 dark:text-slate-50">
-              {tenant?.name ?? "–"}
-            </p>
+          <div className="space-y-4 mb-4">
+            <Input
+              label="Name"
+              value={form.name}
+              onChange={(e) => set("name", e.target.value)}
+              placeholder="Pflegedienst Name"
+            />
           </div>
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-1">
@@ -176,12 +235,17 @@ function OrgTab({
               <p className="text-sm font-medium text-slate-900 dark:text-slate-50">
                 {tenant?.bundesland ?? "–"}
               </p>
+              <p className="text-xs text-slate-400 mt-1">Änderung über Support</p>
             </div>
             <div className="space-y-1">
-              <p className="text-sm text-slate-500">IK-Nummer</p>
-              <p className="text-sm font-medium text-slate-900 dark:text-slate-50">
-                {tenant?.ikNummer ?? "–"}
-              </p>
+              <Input
+                label="IK-Nummer"
+                value={form.ikNummer}
+                onChange={(e) => setWithIkValidation(e.target.value)}
+                placeholder="123456789"
+                maxLength={9}
+              />
+              {ikError && <p className="text-xs text-red-600 mt-1">{ikError}</p>}
             </div>
           </div>
         </CardContent>
@@ -230,20 +294,29 @@ function OrgTab({
           <h2 className="text-base font-semibold text-slate-900 dark:text-slate-50">Logo</h2>
         </CardHeader>
         <CardContent>
-          <Input
-            label="Logo-URL"
-            value={form.logoUrl}
-            onChange={(e) => set("logoUrl", e.target.value)}
-            placeholder="https://cdn.example.com/logo.png"
-            helperText="Öffentlich erreichbare URL des Logos (wird in PDFs eingebettet)"
-          />
-          {form.logoUrl && (
-            <img
-              src={form.logoUrl}
-              alt="Logo-Vorschau"
-              className="mt-3 h-16 w-auto object-contain rounded border border-slate-200 dark:border-slate-700 p-1"
-            />
-          )}
+          <div className="space-y-3">
+            {form.logoUrl && (
+              <img
+                src={form.logoUrl}
+                alt="Logo-Vorschau"
+                className="h-16 w-auto object-contain rounded border border-slate-200 dark:border-slate-700 p-1"
+              />
+            )}
+            <label className="block">
+              <span className="text-sm font-medium text-slate-700 dark:text-slate-300">
+                Logo hochladen (PNG, JPG, SVG — max. 5 MB)
+              </span>
+              <input
+                type="file"
+                accept="image/png,image/jpeg,image/svg+xml"
+                onChange={handleLogoFileChange}
+                disabled={logoUploading}
+                className="mt-1 block w-full text-sm text-slate-500 file:mr-3 file:rounded file:border-0 file:bg-slate-100 file:px-3 file:py-1 file:text-sm file:font-medium file:text-slate-700 hover:file:bg-slate-200 dark:file:bg-slate-700 dark:file:text-slate-300 disabled:opacity-50"
+              />
+            </label>
+            {logoUploading && <p className="text-sm text-slate-500">Wird hochgeladen…</p>}
+            {logoUploadError && <p className="text-sm text-red-600">{logoUploadError}</p>}
+          </div>
         </CardContent>
       </Card>
 

@@ -1,6 +1,6 @@
 // @ts-nocheck
 import type { FastifyRequest, FastifyReply } from "fastify";
-import { db, tenants, tenantConfig, leistungskomplexe, eq } from "@aivio/db";
+import { db, tenants, tenantConfig, leistungskomplexe, privatleistungen, eq } from "@aivio/db";
 import { uploadFile, getPresignedUrl } from "../../../documentation/services/storage";
 
 export async function registerTenantSettingsRoutes(fastify: any) {
@@ -30,6 +30,7 @@ export async function registerTenantSettingsRoutes(fastify: any) {
           bundesland: tenant.bundesland,
           ikNummer: tenant.ikNummer,
           config: config ?? null,
+          leistungsgrundlagen: config?.leistungsgrundlagen ?? ["sgb_xi", "sgb_v"],
         });
       } catch (err) {
         return reply
@@ -119,21 +120,46 @@ export async function registerTenantSettingsRoutes(fastify: any) {
             .send({ error: { code: "NOT_FOUND", message: "Tenant not found" } });
 
         const [config] = await db
-          .select({ aktivierteLkIds: tenantConfig.aktivierteLkIds })
+          .select({
+            aktivierteLkIds: tenantConfig.aktivierteLkIds,
+            leistungsgrundlagen: tenantConfig.leistungsgrundlagen,
+          })
           .from(tenantConfig)
           .where(eq(tenantConfig.tenantId, tenantId));
 
         const aktivierte = config?.aktivierteLkIds ?? [];
+        const grundlagen = config?.leistungsgrundlagen ?? ["sgb_xi", "sgb_v"];
 
         const catalog = await db
           .select()
           .from(leistungskomplexe)
           .where(eq(leistungskomplexe.bundesland, tenant.bundesland));
 
-        const result = catalog.map((lk) => ({
+        let result = catalog.map((lk) => ({
           ...lk,
           isAktiviert: aktivierte.includes(lk.id),
         }));
+
+        if (grundlagen.includes("privat")) {
+          const privatleistungenList = await db
+            .select()
+            .from(privatleistungen)
+            .where(eq(privatleistungen.tenantId, tenantId));
+          result = result.concat(
+            privatleistungenList.map((pl) => ({
+              id: pl.id,
+              lkNumber: null,
+              name: pl.name,
+              description: pl.description,
+              sgbType: "privat" as const,
+              isAktiviert: pl.isAktiviert,
+              basePriceCents: pl.basePriceCents,
+              unitType: pl.unitType,
+              timeMinutes: pl.timeMinutes,
+              isPrivat: true,
+            }))
+          );
+        }
 
         return reply.send(result);
       } catch (err) {

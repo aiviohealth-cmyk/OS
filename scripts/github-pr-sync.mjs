@@ -18,18 +18,18 @@
  */
 
 const GITHUB_TOKEN = process.env.GITHUB_TOKEN;
-const PAPERCLIP_API_URL = process.env.PAPERCLIP_API_URL || 'http://localhost:3100';
+const PAPERCLIP_API_URL = process.env.PAPERCLIP_API_URL || "http://localhost:3100";
 const PAPERCLIP_API_KEY = process.env.PAPERCLIP_API_KEY;
-const GITHUB_REPO = process.env.GITHUB_REPO || 'aiviohealth-cmyk/platform';
-const ISSUE_PREFIX = process.env.ISSUE_PREFIX || 'GRAAAAAA';
-const DRY_RUN = process.env.DRY_RUN === '1';
+const GITHUB_REPO = process.env.GITHUB_REPO || "aiviohealth-cmyk/platform";
+const ISSUE_PREFIX = process.env.ISSUE_PREFIX || "GRAAAAAA";
+const DRY_RUN = process.env.DRY_RUN === "1";
 
 async function githubFetch(path) {
   const res = await fetch(`https://api.github.com${path}`, {
     headers: {
       Authorization: `Bearer ${GITHUB_TOKEN}`,
-      Accept: 'application/vnd.github.v3+json',
-      'X-GitHub-Api-Version': '2022-11-28',
+      Accept: "application/vnd.github.v3+json",
+      "X-GitHub-Api-Version": "2022-11-28",
     },
   });
   if (!res.ok) throw new Error(`GitHub ${res.status} ${res.statusText}: ${await res.text()}`);
@@ -41,7 +41,7 @@ async function paperclipFetch(method, path, body) {
     method,
     headers: {
       Authorization: `Bearer ${PAPERCLIP_API_KEY}`,
-      'Content-Type': 'application/json',
+      "Content-Type": "application/json",
     },
     body: body != null ? JSON.stringify(body) : undefined,
   });
@@ -60,12 +60,12 @@ async function listPRs(state) {
   let page = 1;
   while (true) {
     const batch = await githubFetch(
-      `/repos/${GITHUB_REPO}/pulls?state=${state}&per_page=100&page=${page}&sort=updated&direction=desc`,
+      `/repos/${GITHUB_REPO}/pulls?state=${state}&per_page=100&page=${page}&sort=updated&direction=desc`
     );
     results.push(...batch);
     if (batch.length < 100) break;
     // For closed PRs cap at 3 pages (300 PRs) to avoid unbounded API calls
-    if (state === 'closed' && page >= 3) break;
+    if (state === "closed" && page >= 3) break;
     page++;
   }
   return results;
@@ -73,15 +73,15 @@ async function listPRs(state) {
 
 async function getPaperclipIssue(identifier) {
   try {
-    return await paperclipFetch('GET', `/api/issues/${identifier}`);
+    return await paperclipFetch("GET", `/api/issues/${identifier}`);
   } catch (e) {
-    if (e.message.includes('404')) return null;
+    if (e.message.includes("404")) return null;
     throw e;
   }
 }
 
 async function getComments(issueId) {
-  return paperclipFetch('GET', `/api/issues/${issueId}/comments`);
+  return paperclipFetch("GET", `/api/issues/${issueId}/comments`);
 }
 
 function hasMarker(comments, marker) {
@@ -90,10 +90,10 @@ function hasMarker(comments, marker) {
 
 async function postComment(issueId, body) {
   if (DRY_RUN) {
-    console.log(`  [DRY RUN] post comment: ${body.slice(0, 80).replace(/\n/g, ' ')}...`);
+    console.log(`  [DRY RUN] post comment: ${body.slice(0, 80).replace(/\n/g, " ")}...`);
     return;
   }
-  return paperclipFetch('POST', `/api/issues/${issueId}/comments`, { body });
+  return paperclipFetch("POST", `/api/issues/${issueId}/comments`, { body });
 }
 
 async function updateIssue(issueId, fields) {
@@ -101,7 +101,7 @@ async function updateIssue(issueId, fields) {
     console.log(`  [DRY RUN] PATCH issue ${issueId}:`, JSON.stringify(fields).slice(0, 120));
     return;
   }
-  return paperclipFetch('PATCH', `/api/issues/${issueId}`, fields);
+  return paperclipFetch("PATCH", `/api/issues/${issueId}`, fields);
 }
 
 async function syncPR(pr, issue, comments) {
@@ -109,11 +109,11 @@ async function syncPR(pr, issue, comments) {
   const mergedMainMarker = `<!-- gh-pr-sync:merged-main:${pr.number} -->`;
   const mergedDevelopMarker = `<!-- gh-pr-sync:merged-develop:${pr.number} -->`;
 
-  if (pr.state === 'open' && !hasMarker(comments, openMarker)) {
+  if (pr.state === "open" && !hasMarker(comments, openMarker)) {
     console.log(`  → Post PR-open comment`);
     await postComment(
       issue.id,
-      `${openMarker}\n**Pull Request geöffnet:** [PR #${pr.number}: ${pr.title}](${pr.html_url})\n\nBranch: \`${pr.head.ref}\` → \`${pr.base.ref}\``,
+      `${openMarker}\n**Pull Request geöffnet:** [PR #${pr.number}: ${pr.title}](${pr.html_url})\n\nBranch: \`${pr.head.ref}\` → \`${pr.base.ref}\``
     );
     return; // avoid acting on open marker + merge on same run
   }
@@ -121,46 +121,48 @@ async function syncPR(pr, issue, comments) {
   if (pr.merged_at) {
     const target = pr.base.ref;
 
-    if (target === 'main' && !hasMarker(comments, mergedMainMarker)) {
+    if (target === "main" && !hasMarker(comments, mergedMainMarker)) {
       console.log(`  → Merged to main: mark done`);
-      const notTerminal = !['done', 'cancelled'].includes(issue.status);
+      const notTerminal = !["done", "cancelled"].includes(issue.status);
       if (notTerminal) {
         await updateIssue(issue.id, {
-          status: 'done',
+          status: "done",
           comment: `${mergedMainMarker}\nPR [#${pr.number}](${pr.html_url}) wurde in \`main\` gemergt. Issue abgeschlossen.`,
         });
       } else {
         await postComment(
           issue.id,
-          `${mergedMainMarker}\nPR [#${pr.number}](${pr.html_url}) wurde in \`main\` gemergt.`,
+          `${mergedMainMarker}\nPR [#${pr.number}](${pr.html_url}) wurde in \`main\` gemergt.`
         );
       }
     }
 
-    if (target === 'develop' && !hasMarker(comments, mergedDevelopMarker)) {
+    if (target === "develop" && !hasMarker(comments, mergedDevelopMarker)) {
       console.log(`  → Merged to develop: post staging note`);
       await postComment(
         issue.id,
-        `${mergedDevelopMarker}\n**Staging Deploy:** PR [#${pr.number}](${pr.html_url}) wurde in \`develop\` gemergt. Änderungen sind in Kürze auf dem Staging-Server verfügbar.`,
+        `${mergedDevelopMarker}\n**Staging Deploy:** PR [#${pr.number}](${pr.html_url}) wurde in \`develop\` gemergt. Änderungen sind in Kürze auf dem Staging-Server verfügbar.`
       );
     }
   }
 }
 
 async function main() {
-  if (!GITHUB_TOKEN) throw new Error('GITHUB_TOKEN env var is required');
-  if (!PAPERCLIP_API_KEY) throw new Error('PAPERCLIP_API_KEY env var is required');
+  if (!GITHUB_TOKEN) throw new Error("GITHUB_TOKEN env var is required");
+  if (!PAPERCLIP_API_KEY) throw new Error("PAPERCLIP_API_KEY env var is required");
 
-  console.log(`GitHub PR Sync — ${GITHUB_REPO} / prefix: ${ISSUE_PREFIX}${DRY_RUN ? ' [DRY RUN]' : ''}`);
+  console.log(
+    `GitHub PR Sync — ${GITHUB_REPO} / prefix: ${ISSUE_PREFIX}${DRY_RUN ? " [DRY RUN]" : ""}`
+  );
 
-  const [openPRs, closedPRs] = await Promise.all([listPRs('open'), listPRs('closed')]);
+  const [openPRs, closedPRs] = await Promise.all([listPRs("open"), listPRs("closed")]);
   const mergedPRs = closedPRs.filter((pr) => pr.merged_at);
 
   const allPRs = [...openPRs, ...mergedPRs];
   const matched = allPRs.filter((pr) => extractIdentifier(pr.head.ref));
 
   console.log(
-    `${openPRs.length} open PRs, ${mergedPRs.length} recently merged PRs — ${matched.length} match ${ISSUE_PREFIX}-{N}/... pattern`,
+    `${openPRs.length} open PRs, ${mergedPRs.length} recently merged PRs — ${matched.length} match ${ISSUE_PREFIX}-{N}/... pattern`
   );
 
   for (const pr of matched) {
@@ -178,10 +180,10 @@ async function main() {
     await syncPR(pr, issue, comments);
   }
 
-  console.log('\nSync complete.');
+  console.log("\nSync complete.");
 }
 
 main().catch((err) => {
-  console.error('Fatal:', err.message);
+  console.error("Fatal:", err.message);
   process.exit(1);
 });

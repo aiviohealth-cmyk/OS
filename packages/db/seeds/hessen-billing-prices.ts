@@ -28,10 +28,7 @@ async function seedHessenBillingPrices() {
   console.log("🌱 Seeding Hessen Billing Prices...");
 
   try {
-    const lks = await db
-      .select()
-      .from(leistungskomplexe)
-      .where(sql`bundesland = 'HE'`);
+    const lks = await db.select().from(leistungskomplexe).where(sql`bundesland = 'HE'`);
 
     console.log(`  → Found ${lks.length} Hessen Leistungskomplexe`);
 
@@ -57,9 +54,7 @@ async function seedHessenBillingPrices() {
       }
     }
 
-    console.log(
-      `  ✅ Seeded ${lks.length * HE_KOSTENTRAEGER.length} Hessen billing price entries`
-    );
+    console.log(`  ✅ Seeded ${lks.length * HE_KOSTENTRAEGER.length} Hessen billing price entries`);
   } catch (err) {
     console.error("❌ Hessen billing prices seed failed:", err);
     throw err;

@@ -3,24 +3,19 @@
  * Handles caching, background sync, and offline fallback
  */
 
-const CACHE_NAME = 'aivio-doku-v1';
-const API_CACHE = 'aivio-api-v1';
+const CACHE_NAME = "aivio-doku-v1";
+const API_CACHE = "aivio-api-v1";
 
-const RUNTIME_ASSETS = [
-  '/',
-  '/index.html',
-  '/manifest.json',
-  '/favicon.ico',
-];
+const RUNTIME_ASSETS = ["/", "/index.html", "/manifest.json", "/favicon.ico"];
 
 const API_ENDPOINTS = [
-  '/api/doc-entries',
-  '/api/care-plans',
-  '/api/sis-assessments',
-  '/api/doc-templates',
+  "/api/doc-entries",
+  "/api/care-plans",
+  "/api/sis-assessments",
+  "/api/doc-templates",
 ];
 
-self.addEventListener('install', (event) => {
+self.addEventListener("install", (event) => {
   event.waitUntil(
     (async () => {
       const cache = await caches.open(CACHE_NAME);
@@ -30,7 +25,7 @@ self.addEventListener('install', (event) => {
   );
 });
 
-self.addEventListener('activate', (event) => {
+self.addEventListener("activate", (event) => {
   event.waitUntil(
     (async () => {
       const keys = await caches.keys();
@@ -44,12 +39,12 @@ self.addEventListener('activate', (event) => {
   );
 });
 
-self.addEventListener('fetch', (event) => {
+self.addEventListener("fetch", (event) => {
   const { request } = event;
   const url = new URL(request.url);
 
   // Skip non-GET requests (handled by client-side queueing)
-  if (request.method !== 'GET') {
+  if (request.method !== "GET") {
     return;
   }
 
@@ -69,8 +64,8 @@ self.addEventListener('fetch', (event) => {
   event.respondWith(networkFirst(request));
 });
 
-self.addEventListener('sync', (event) => {
-  if (event.tag === 'sync-doku-entries') {
+self.addEventListener("sync", (event) => {
+  if (event.tag === "sync-doku-entries") {
     event.waitUntil(syncDokuEntries());
   }
 });
@@ -85,7 +80,7 @@ async function networkFirst(request) {
     return response;
   } catch {
     const cached = await caches.match(request);
-    return cached || new Response('Offline', { status: 503 });
+    return cached || new Response("Offline", { status: 503 });
   }
 }
 
@@ -101,7 +96,7 @@ async function cacheFirst(request) {
     }
     return response;
   } catch {
-    return new Response('Offline', { status: 503 });
+    return new Response("Offline", { status: 503 });
   }
 }
 
@@ -109,7 +104,7 @@ async function syncDokuEntries() {
   // Trigger sync via client message
   const clients = await self.clients.matchAll();
   clients.forEach((client) => {
-    client.postMessage({ type: 'SYNC_REQUEST' });
+    client.postMessage({ type: "SYNC_REQUEST" });
   });
 }
 

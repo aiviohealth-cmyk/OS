@@ -17,13 +17,16 @@ async function seedStammdaten() {
 
   // 1. Create test tenant
   console.log("  → Creating tenant...");
-  await db.insert(tenants).values({
-    id: TENANT_ID,
-    name: "Test Pflegedienst",
-    slug: "test-pflegedienst",
-    bundesland: "NRW",
-    ikNummer: "123456789",
-  }).onConflictDoNothing();
+  await db
+    .insert(tenants)
+    .values({
+      id: TENANT_ID,
+      name: "Test Pflegedienst",
+      slug: "test-pflegedienst",
+      bundesland: "NRW",
+      ikNummer: "123456789",
+    })
+    .onConflictDoNothing();
 
   // 2. Seed Kostenträger (NRW Krankenversicherungen)
   console.log("  → Creating Kostenträger...");
@@ -110,7 +113,11 @@ async function seedStammdaten() {
     consentGivenAt: new Date().toISOString(),
   }));
 
-  const patientResult = await db.insert(patients).values(patientData).onConflictDoNothing().returning();
+  const patientResult = await db
+    .insert(patients)
+    .values(patientData)
+    .onConflictDoNothing()
+    .returning();
   const patientIds = patientResult.map((p) => p.id);
 
   // 4. Seed Staff (10 test staff members)
@@ -176,7 +183,11 @@ async function seedStammdaten() {
     status: "active" as const,
   }));
 
-  const contractResult = await db.insert(contracts).values(contractData).onConflictDoNothing().returning();
+  const contractResult = await db
+    .insert(contracts)
+    .values(contractData)
+    .onConflictDoNothing()
+    .returning();
   const contractIds = contractResult.map((c) => c.id);
 
   // 6. Seed Leistungskomplexe NRW (basic LK catalog)

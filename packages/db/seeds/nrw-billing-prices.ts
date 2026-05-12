@@ -28,10 +28,7 @@ async function seedBillingPrices() {
 
   try {
     // Get all existing leistungskomplexe from NRW
-    const lks = await db
-      .select()
-      .from(leistungskomplexe)
-      .where(sql`bundesland = 'NRW'`);
+    const lks = await db.select().from(leistungskomplexe).where(sql`bundesland = 'NRW'`);
 
     console.log(`  → Found ${lks.length} NRW Leistungskomplexe`);
 

@@ -14,7 +14,12 @@ const gkvEntries = [
   { name: "Techniker Krankenkasse", shortName: "TK", ikNummer: "261101220", type: "TK" },
   { name: "Barmer", ikNummer: "260400397", type: "Barmer" },
   { name: "DAK-Gesundheit", ikNummer: "260600352", type: "DAK" },
-  { name: "KKH – Kaufmännische Krankenkasse", shortName: "KKH", ikNummer: "260900782", type: "KKH" },
+  {
+    name: "KKH – Kaufmännische Krankenkasse",
+    shortName: "KKH",
+    ikNummer: "260900782",
+    type: "KKH",
+  },
   { name: "HEK – Hanseatische Krankenkasse", shortName: "HEK", ikNummer: "260101220", type: "HEK" },
   { name: "HMK – Heimat Krankenkasse", shortName: "HMK", ikNummer: "260310358", type: "HMK" },
   { name: "Pronova BKK", type: "BKK" },

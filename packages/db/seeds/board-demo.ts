@@ -126,12 +126,11 @@ async function seedBoardDemo() {
       validFrom: "2026-01-01",
     }));
 
-    await db.insert(leistungskomplexe).values([
-      ...nrwSgbXILeistungen,
-      ...nrwSgbVLeistungen,
-    ]);
+    await db.insert(leistungskomplexe).values([...nrwSgbXILeistungen, ...nrwSgbVLeistungen]);
 
-    console.log(`✅ Leistungskomplexe seeded: ${nrwSgbXILeistungen.length} SGB XI + ${nrwSgbVLeistungen.length} SGB V (Tab 2 complete)`);
+    console.log(
+      `✅ Leistungskomplexe seeded: ${nrwSgbXILeistungen.length} SGB XI + ${nrwSgbVLeistungen.length} SGB V (Tab 2 complete)`
+    );
   } else {
     console.log("✅ Leistungskomplexe already exist");
   }

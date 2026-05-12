@@ -22,6 +22,10 @@ export const tenantConfig = pgTable("tenant_config", {
   defaultPaymentTermType: text("default_payment_term_type"),
   defaultFactoringDays: integer("default_factoring_days"),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  leistungsgrundlagen: text("leistungsgrundlagen")
+    .array()
+    .notNull()
+    .default(sql`ARRAY[sgb_xi, sgb_v]::text[]`),
 });
 
 export type TenantConfig = typeof tenantConfig.$inferSelect;

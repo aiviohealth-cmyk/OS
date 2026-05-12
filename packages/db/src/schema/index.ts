@@ -56,6 +56,8 @@ export * from "./leistungsplanungen.js";
 export * from "./leistungsplanung_positionen.js";
 export * from "./employee_documents.js";
 export * from "./patient_documents.js";
+export * from "./patient_contacts.js";
+export * from "./privatleistungen.js";
 export * from "./private_appointments.js";
 export * from "./staff_qualifications.js";
 export * from "./data_imports.js";

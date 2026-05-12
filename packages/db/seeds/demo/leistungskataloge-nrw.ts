@@ -170,7 +170,11 @@ async function seedLeistungskatalogeNRW() {
       .insert(leistungskomplexe)
       .values(lk)
       .onConflictDoUpdate({
-        target: [leistungskomplexe.bundesland, leistungskomplexe.lkNumber, leistungskomplexe.validFrom],
+        target: [
+          leistungskomplexe.bundesland,
+          leistungskomplexe.lkNumber,
+          leistungskomplexe.validFrom,
+        ],
         set: {
           name: lk.name,
           description: lk.description,

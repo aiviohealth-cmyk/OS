@@ -2,9 +2,17 @@ import type { FastifyInstance } from "fastify";
 import { registerKostentraegerRoutes } from "./kostentraeger.js";
 import { registerGkvDirectoryRoutes } from "./gkvDirectory.js";
 import { registerAddressRoutes } from "./address.js";
+import fahrzeugeRoutes from "./fahrzeuge/index.js";
+import { registerTenantSettingsRoutes } from "./tenant-settings.js";
+import { registerPrivatleistungenRoutes } from "./tenant-settings-privatleistungen.js";
+import { registerLeistungsgrundlagenRoutes } from "./leistungsgrundlagen.js";
 
 export async function registerStammdatenRoutes(fastify: FastifyInstance) {
   await registerKostentraegerRoutes(fastify);
   await registerGkvDirectoryRoutes(fastify);
   await registerAddressRoutes(fastify);
+  await fastify.register(fahrzeugeRoutes, { prefix: "/fahrzeuge" });
+  await registerTenantSettingsRoutes(fastify);
+  await registerPrivatleistungenRoutes(fastify);
+  await registerLeistungsgrundlagenRoutes(fastify);
 }
