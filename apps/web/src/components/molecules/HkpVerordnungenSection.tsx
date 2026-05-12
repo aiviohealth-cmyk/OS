@@ -29,8 +29,8 @@ export function HkpVerordnungenSection({ patientId }: HkpVerordnungenSectionProp
   const { doctors, isLoading: doctorsLoading } = useDoctors();
   const [verordnungen, setVerordnungen] = useState<HkpVerordnung[]>([]);
   const [showModal, setShowModal] = useState(false);
-  const [selectedVerordnung, setSelectedVerordnung] = useState<HkpVerordnung | null>(null);
   const [isLoadingVerordnungen, setIsLoadingVerordnungen] = useState(false);
+  const [fetchError, setFetchError] = useState<string | null>(null);
   const [statusDropdownOpen, setStatusDropdownOpen] = useState<string | null>(null);
 
   useEffect(() => {
@@ -51,11 +51,14 @@ export function HkpVerordnungenSection({ patientId }: HkpVerordnungenSectionProp
   useEffect(() => {
     async function fetchVerordnungen() {
       setIsLoadingVerordnungen(true);
+      setFetchError(null);
       try {
         const result = await apiClient.get<{ data: HkpVerordnung[] }>(
           `/api/v1/stammdaten/patients/${patientId}/hkp-verordnungen`
         );
         setVerordnungen(result.data || []);
+      } catch {
+        setFetchError("Verordnungen konnten nicht geladen werden.");
       } finally {
         setIsLoadingVerordnungen(false);
       }
@@ -108,6 +111,14 @@ export function HkpVerordnungenSection({ patientId }: HkpVerordnungenSectionProp
       <div className="flex flex-col items-center justify-center py-8 gap-3">
         <div className="w-10 h-10 rounded-full bg-gray-100 animate-pulse" />
         <p className="text-sm font-medium text-gray-500">Lade Verordnungen...</p>
+      </div>
+    );
+  }
+
+  if (fetchError) {
+    return (
+      <div className="p-8 text-center">
+        <p className="text-sm text-red-600">{fetchError}</p>
       </div>
     );
   }
@@ -204,13 +215,6 @@ export function HkpVerordnungenSection({ patientId }: HkpVerordnungenSectionProp
                     <p>Leistungsart: {v.leistungsart}</p>
                   </div>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => setSelectedVerordnung(v)}
-                  className="text-xs text-blue-600 hover:text-blue-700 font-medium"
-                >
-                  Bearbeiten
-                </button>
               </div>
             </div>
           ))
