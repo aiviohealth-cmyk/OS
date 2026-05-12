@@ -40,9 +40,30 @@ interface Vehicle {
   id: string;
   name: string;
   licensePlate?: string | null;
-  type: "pkw" | "transporter" | "fahrrad" | "e-bike" | "other";
+  type: "pkw" | "e_pkw" | "transporter" | "kleinbus" | "roller" | "fahrrad" | "e-bike" | "other";
   status: "active" | "inactive" | "in_maintenance";
   capacityPersons: number;
+  notes?: string | null;
+  currentDriverId?: string | null;
+}
+
+interface LogbookEntry {
+  id: string;
+  date: string;
+  kmStart: number;
+  kmEnd: number;
+  purpose: string;
+  driverName: string;
+  from: string;
+  to: string;
+}
+
+interface DriverAssignment {
+  id: string;
+  driverId: string;
+  driverName: string;
+  startDate: string;
+  endDate?: string | null;
   notes?: string | null;
 }
 
@@ -501,7 +522,10 @@ function LeistungenTab({ onSaved }: { onSaved: (msg: string) => void }) {
 
 const VEHICLE_TYPE_LABELS: Record<Vehicle["type"], string> = {
   pkw: "PKW",
+  e_pkw: "Elektroauto",
   transporter: "Transporter",
+  kleinbus: "Kleinbus",
+  roller: "Motorroller",
   fahrrad: "Fahrrad",
   "e-bike": "E-Bike",
   other: "Sonstiges",
@@ -523,6 +547,237 @@ function VehicleStatusBadge({ status }: { status: Vehicle["status"] }) {
     <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${colors[status]}`}>
       {VEHICLE_STATUS_LABELS[status]}
     </span>
+  );
+}
+
+function LogbookTable({
+  entries,
+  onAdd,
+}: {
+  entries: LogbookEntry[];
+  onAdd: () => void;
+}) {
+  if (entries.length === 0) {
+    return (
+      <div className="py-8 text-center text-slate-400 text-sm">
+        Keine Fahrtenbuch-Einträge vorhanden.
+        <button
+          type="button"
+          onClick={onAdd}
+          className="ml-2 text-blue-600 dark:text-blue-400 hover:underline"
+        >
+          Ersten Eintrag hinzufügen
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-3">
+      <div className="flex justify-end">
+        <Button type="button" variant="primary" size="sm" onClick={onAdd}>
+          + Eintrag hinzufügen
+        </Button>
+      </div>
+      <div className="overflow-x-auto">
+        <table className="min-w-full text-xs">
+          <thead>
+            <tr className="border-b border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800">
+              <th className="text-left px-3 py-2 font-medium text-slate-600 dark:text-slate-400">
+                Datum
+              </th>
+              <th className="text-left px-3 py-2 font-medium text-slate-600 dark:text-slate-400">
+                Km
+              </th>
+              <th className="text-left px-3 py-2 font-medium text-slate-600 dark:text-slate-400 hidden sm:table-cell">
+                Zweck
+              </th>
+              <th className="text-left px-3 py-2 font-medium text-slate-600 dark:text-slate-400 hidden sm:table-cell">
+                Fahrer
+              </th>
+              <th className="text-left px-3 py-2 font-medium text-slate-600 dark:text-slate-400 hidden md:table-cell">
+                Von → Nach
+              </th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-slate-200 dark:divide-slate-700 bg-white dark:bg-slate-900">
+            {entries.map((e) => (
+              <tr key={e.id} className="hover:bg-slate-50 dark:hover:bg-slate-800">
+                <td className="px-3 py-2 text-slate-900 dark:text-slate-50">{e.date}</td>
+                <td className="px-3 py-2 text-slate-600 dark:text-slate-400">
+                  {e.kmStart} → {e.kmEnd}
+                </td>
+                <td className="px-3 py-2 text-slate-600 dark:text-slate-400 hidden sm:table-cell truncate max-w-xs">
+                  {e.purpose}
+                </td>
+                <td className="px-3 py-2 text-slate-600 dark:text-slate-400 hidden sm:table-cell">
+                  {e.driverName}
+                </td>
+                <td className="px-3 py-2 text-slate-600 dark:text-slate-400 hidden md:table-cell truncate max-w-xs">
+                  {e.from} → {e.to}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
+function DriverHistoryTable({
+  assignments,
+}: {
+  assignments: DriverAssignment[];
+}) {
+  if (assignments.length === 0) {
+    return <div className="py-6 text-center text-slate-400 text-sm">Keine Fahrer-Historie</div>;
+  }
+
+  return (
+    <div className="overflow-x-auto">
+      <table className="min-w-full text-xs">
+        <thead>
+          <tr className="border-b border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800">
+            <th className="text-left px-3 py-2 font-medium text-slate-600 dark:text-slate-400">
+              Fahrer
+            </th>
+            <th className="text-left px-3 py-2 font-medium text-slate-600 dark:text-slate-400">
+              Von
+            </th>
+            <th className="text-left px-3 py-2 font-medium text-slate-600 dark:text-slate-400 hidden sm:table-cell">
+              Bis
+            </th>
+            <th className="text-left px-3 py-2 font-medium text-slate-600 dark:text-slate-400 hidden sm:table-cell">
+              Notizen
+            </th>
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-slate-200 dark:divide-slate-700 bg-white dark:bg-slate-900">
+          {assignments.map((a) => (
+            <tr key={a.id} className="hover:bg-slate-50 dark:hover:bg-slate-800">
+              <td className="px-3 py-2 font-medium text-slate-900 dark:text-slate-50">
+                {a.driverName}
+              </td>
+              <td className="px-3 py-2 text-slate-600 dark:text-slate-400">{a.startDate}</td>
+              <td className="px-3 py-2 text-slate-600 dark:text-slate-400 hidden sm:table-cell">
+                {a.endDate ?? "—"}
+              </td>
+              <td className="px-3 py-2 text-slate-600 dark:text-slate-400 hidden sm:table-cell truncate max-w-xs">
+                {a.notes ?? "—"}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+function DriverAssignmentModal({
+  vehicle,
+  onClose,
+  onAssigned,
+}: {
+  vehicle: Vehicle;
+  onClose: () => void;
+  onAssigned: () => void;
+}) {
+  const [driverId, setDriverId] = useState("");
+  const [startDate, setStartDate] = useState("");
+  const [notes, setNotes] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!driverId || !startDate) {
+      setError("Fahrer und Startdatum sind Pflicht.");
+      return;
+    }
+    setSaving(true);
+    setError(null);
+    try {
+      // Mock API call - will be implemented when BE is ready
+      await new Promise((resolve) => setTimeout(resolve, 300));
+      onAssigned();
+    } catch {
+      setError("Fehler beim Zuweisen.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  // Mock personnel list
+  const personnel = [
+    { id: "1", name: "Max Mustermann" },
+    { id: "2", name: "Erika Musterfrau" },
+    { id: "3", name: "Hans Müller" },
+  ];
+
+  return (
+    <Modal
+      isOpen
+      onClose={onClose}
+      title={`Fahrer zuweisen: ${vehicle.name}`}
+      footer={
+        <div className="flex gap-2 justify-end">
+          <Button type="button" variant="secondary" onClick={onClose}>
+            Abbrechen
+          </Button>
+          <Button type="submit" form="driver-assignment-form" variant="primary" isLoading={saving}>
+            Zuweisen
+          </Button>
+        </div>
+      }
+    >
+      <form id="driver-assignment-form" onSubmit={handleSubmit} className="space-y-4">
+        <div>
+          <label
+            htmlFor="driver-select"
+            className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1"
+          >
+            Fahrer auswählen
+          </label>
+          <select
+            id="driver-select"
+            value={driverId}
+            onChange={(e) => setDriverId(e.target.value)}
+            className="w-full rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-50 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+          >
+            <option value="">Bitte wählen...</option>
+            {personnel.map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.name}
+              </option>
+            ))}
+          </select>
+        </div>
+        <Input
+          label="Startdatum"
+          type="date"
+          value={startDate}
+          onChange={(e) => setStartDate(e.target.value)}
+        />
+        <div>
+          <label
+            htmlFor="assignment-notes"
+            className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1"
+          >
+            Notizen (optional)
+          </label>
+          <textarea
+            id="assignment-notes"
+            value={notes}
+            onChange={(e) => setNotes(e.target.value)}
+            rows={2}
+            className="w-full rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-50 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
+            placeholder="Optionale Notizen zur Zuweisung…"
+          />
+        </div>
+        {error && <p className="text-sm text-red-600 dark:text-red-400">{error}</p>}
+      </form>
+    </Modal>
   );
 }
 
@@ -689,6 +944,10 @@ function FuhrparkTab({ onSaved }: { onSaved: (msg: string) => void }) {
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
   const [loading, setLoading] = useState(true);
   const [modalVehicle, setModalVehicle] = useState<Vehicle | null | "new">(null);
+  const [expandedVehicleId, setExpandedVehicleId] = useState<string | null>(null);
+  const [logbooks, setLogbooks] = useState<Record<string, LogbookEntry[]>>({});
+  const [driverHistories, setDriverHistories] = useState<Record<string, DriverAssignment[]>>({});
+  const [showDriverModal, setShowDriverModal] = useState<Vehicle | null>(null);
 
   const load = useCallback(() => {
     apiClient
@@ -702,6 +961,56 @@ function FuhrparkTab({ onSaved }: { onSaved: (msg: string) => void }) {
     load();
   }, [load]);
 
+  useEffect(() => {
+    if (expandedVehicleId) {
+      // Mock logbook fetch - replace with actual API call when ready
+      const mockLogbook: LogbookEntry[] = [
+        {
+          id: "1",
+          date: "2026-05-10",
+          kmStart: 12000,
+          kmEnd: 12045,
+          purpose: "Patientenfahrt Müller",
+          driverName: "Max Mustermann",
+          from: "Büro",
+          to: "Patient Musterstraße",
+        },
+        {
+          id: "2",
+          date: "2026-05-09",
+          kmStart: 11960,
+          kmEnd: 12000,
+          purpose: "Schulung",
+          driverName: "Erika Musterfrau",
+          from: "Büro",
+          to: "Schulungszentrum",
+        },
+      ];
+      setLogbooks((prev) => ({ ...prev, [expandedVehicleId]: mockLogbook }));
+
+      // Mock driver history fetch
+      const mockHistory: DriverAssignment[] = [
+        {
+          id: "d1",
+          driverId: "1",
+          driverName: "Max Mustermann",
+          startDate: "2026-01-01",
+          endDate: null,
+          notes: "Hauptfahrer",
+        },
+        {
+          id: "d2",
+          driverId: "2",
+          driverName: "Erika Musterfrau",
+          startDate: "2025-06-01",
+          endDate: "2025-12-31",
+          notes: "Vertretung",
+        },
+      ];
+      setDriverHistories((prev) => ({ ...prev, [expandedVehicleId]: mockHistory }));
+    }
+  }, [expandedVehicleId]);
+
   function handleSaved(v: Vehicle) {
     setVehicles((prev) => {
       const idx = prev.findIndex((x) => x.id === v.id);
@@ -710,6 +1019,17 @@ function FuhrparkTab({ onSaved }: { onSaved: (msg: string) => void }) {
     setModalVehicle(null);
     onSaved(modalVehicle === "new" ? "Fahrzeug angelegt" : "Fahrzeug aktualisiert");
   }
+
+  function toggleExpand(vehicleId: string) {
+    setExpandedVehicleId((prev) => (prev === vehicleId ? null : vehicleId));
+  }
+
+  function handleDriverAssigned() {
+    setShowDriverModal(null);
+    onSaved("Fahrer zugewiesen");
+  }
+
+  const currentDriver = showDriverModal ? driverHistories[showDriverModal.id]?.[0] : null;
 
   return (
     <div className="space-y-4">
@@ -726,62 +1046,142 @@ function FuhrparkTab({ onSaved }: { onSaved: (msg: string) => void }) {
           Noch keine Fahrzeuge hinterlegt.
         </div>
       ) : (
-        <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-700">
-          <table className="min-w-full text-sm">
-            <thead>
-              <tr className="border-b border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800">
-                <th className="text-left px-4 py-3 font-medium text-slate-600 dark:text-slate-400">
-                  Fahrzeug
-                </th>
-                <th className="text-left px-4 py-3 font-medium text-slate-600 dark:text-slate-400">
-                  Kennzeichen
-                </th>
-                <th className="text-left px-4 py-3 font-medium text-slate-600 dark:text-slate-400 hidden sm:table-cell">
-                  Typ
-                </th>
-                <th className="text-left px-4 py-3 font-medium text-slate-600 dark:text-slate-400 hidden sm:table-cell">
-                  Kap.
-                </th>
-                <th className="text-left px-4 py-3 font-medium text-slate-600 dark:text-slate-400">
-                  Status
-                </th>
-                <th className="px-4 py-3" />
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-200 dark:divide-slate-700 bg-white dark:bg-slate-900">
-              {vehicles.map((v) => (
-                <tr
-                  key={v.id}
-                  className="hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
-                >
-                  <td className="px-4 py-3 font-medium text-slate-900 dark:text-slate-50">
-                    {v.name}
-                  </td>
-                  <td className="px-4 py-3 text-slate-600 dark:text-slate-400 font-mono text-xs">
-                    {v.licensePlate ?? "–"}
-                  </td>
-                  <td className="px-4 py-3 text-slate-600 dark:text-slate-400 hidden sm:table-cell">
-                    {VEHICLE_TYPE_LABELS[v.type]}
-                  </td>
-                  <td className="px-4 py-3 text-slate-600 dark:text-slate-400 hidden sm:table-cell">
-                    {v.capacityPersons}
-                  </td>
-                  <td className="px-4 py-3">
-                    <VehicleStatusBadge status={v.status} />
-                  </td>
-                  <td className="px-4 py-3 text-right">
-                    <button
-                      type="button"
-                      onClick={() => setModalVehicle(v)}
-                      className="text-xs text-blue-600 dark:text-blue-400 hover:underline"
-                    >
-                      Bearbeiten
-                    </button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+        <div className="space-y-2">
+          {vehicles.map((v) => {
+            const isExpanded = expandedVehicleId === v.id;
+            const vehicleLogbook = logbooks[v.id] || [];
+            const vehicleDrivers = driverHistories[v.id] || [];
+            const currentDriverInfo = vehicleDrivers[0];
+
+            return (
+              <div
+                key={v.id}
+                className={`rounded-xl border transition-all ${
+                  isExpanded
+                    ? "border-blue-300 dark:border-blue-700"
+                    : "border-slate-200 dark:border-slate-700"
+                }`}
+              >
+                <div className="overflow-x-auto">
+                  <table className="min-w-full text-sm">
+                    <thead>
+                      <tr className="border-b border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800">
+                        <th className="text-left px-4 py-3 font-medium text-slate-600 dark:text-slate-400 w-8">
+                          <button
+                            type="button"
+                            onClick={() => toggleExpand(v.id)}
+                            className="text-slate-500 hover:text-slate-700 dark:hover:text-slate-300"
+                          >
+                            {isExpanded ? "▼" : "▶"}
+                          </button>
+                        </th>
+                        <th className="text-left px-4 py-3 font-medium text-slate-600 dark:text-slate-400">
+                          Fahrzeug
+                        </th>
+                        <th className="text-left px-4 py-3 font-medium text-slate-600 dark:text-slate-400">
+                          Kennzeichen
+                        </th>
+                        <th className="text-left px-4 py-3 font-medium text-slate-600 dark:text-slate-400 hidden sm:table-cell">
+                          Typ
+                        </th>
+                        <th className="text-left px-4 py-3 font-medium text-slate-600 dark:text-slate-400 hidden sm:table-cell">
+                          Kap.
+                        </th>
+                        <th className="text-left px-4 py-3 font-medium text-slate-600 dark:text-slate-400">
+                          Aktueller Fahrer
+                        </th>
+                        <th className="text-left px-4 py-3 font-medium text-slate-600 dark:text-slate-400">
+                          Status
+                        </th>
+                        <th className="px-4 py-3" />
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-200 dark:divide-slate-700 bg-white dark:bg-slate-900">
+                      <tr className="hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors">
+                        <td className="px-4 py-3 text-slate-400">
+                          <button
+                            type="button"
+                            onClick={() => toggleExpand(v.id)}
+                            className="text-slate-500 hover:text-slate-700 dark:hover:text-slate-300"
+                          >
+                            {isExpanded ? "▼" : "▶"}
+                          </button>
+                        </td>
+                        <td className="px-4 py-3 font-medium text-slate-900 dark:text-slate-50">
+                          {v.name}
+                        </td>
+                        <td className="px-4 py-3 text-slate-600 dark:text-slate-400 font-mono text-xs">
+                          {v.licensePlate ?? "–"}
+                        </td>
+                        <td className="px-4 py-3 text-slate-600 dark:text-slate-400 hidden sm:table-cell">
+                          {VEHICLE_TYPE_LABELS[v.type]}
+                        </td>
+                        <td className="px-4 py-3 text-slate-600 dark:text-slate-400 hidden sm:table-cell">
+                          {v.capacityPersons}
+                        </td>
+                        <td className="px-4 py-3 text-slate-600 dark:text-slate-400">
+                          {currentDriverInfo ? (
+                            <span className="font-medium text-slate-900 dark:text-slate-50">
+                              {currentDriverInfo.driverName}
+                            </span>
+                          ) : (
+                            <span className="text-slate-400">–</span>
+                          )}
+                        </td>
+                        <td className="px-4 py-3">
+                          <VehicleStatusBadge status={v.status} />
+                        </td>
+                        <td className="px-4 py-3 text-right">
+                          <div className="flex gap-2 justify-end">
+                            <button
+                              type="button"
+                              onClick={() => setModalVehicle(v)}
+                              className="text-xs text-blue-600 dark:text-blue-400 hover:underline"
+                            >
+                              Bearbeiten
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setShowDriverModal(v)}
+                              className="text-xs text-green-600 dark:text-green-400 hover:underline"
+                            >
+                              Fahrer
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+
+                {isExpanded && (
+                  <div className="border-t border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 p-4">
+                    <div className="space-y-6">
+                      <div>
+                        <h4 className="text-sm font-semibold text-slate-700 dark:text-slate-300 mb-3">
+                          Fahrtenbuch
+                        </h4>
+                        <LogbookTable
+                          entries={vehicleLogbook}
+                          onAdd={() => {
+                            // TODO: Open logbook entry modal
+                            onSaved("Fahrtenbuch-Eintrag hinzufügen (Mock)");
+                          }}
+                        />
+                      </div>
+
+                      <div>
+                        <h4 className="text-sm font-semibold text-slate-700 dark:text-slate-300 mb-3">
+                          Fahrer-Historie
+                        </h4>
+                        <DriverHistoryTable assignments={vehicleDrivers} />
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
+            );
+          })}
         </div>
       )}
 
@@ -790,6 +1190,14 @@ function FuhrparkTab({ onSaved }: { onSaved: (msg: string) => void }) {
           vehicle={modalVehicle === "new" ? null : modalVehicle}
           onClose={() => setModalVehicle(null)}
           onSaved={handleSaved}
+        />
+      )}
+
+      {showDriverModal && (
+        <DriverAssignmentModal
+          vehicle={showDriverModal}
+          onClose={() => setShowDriverModal(null)}
+          onAssigned={handleDriverAssigned}
         />
       )}
     </div>
