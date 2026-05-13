@@ -8,12 +8,13 @@ import { useTenant } from "@/contexts/TenantContext";
 import { AddressAutocomplete } from "@/components/molecules/AddressAutocomplete";
 import { PflegegradVerlauf } from "@/components/molecules/PflegegradVerlauf";
 import { Icd10Combobox } from "@/components/molecules/Icd10Combobox";
+import { ÄrzteSection } from "@/components/molecules/ärzte";
+import { KontakteSection } from "@/components/molecules/Kontakte";
 import {
   usePflegebudgetSummary,
   useLeistungsplanungen,
   useLnwStatus,
 } from "@/hooks/useLeistungsplanung";
-import { ÄrzteSection } from "@/components/molecules/ärzte";
 
 type StatusFilter = "active" | "interessent" | "archiv";
 type KlientStatus = "active" | "interessent" | "archiv";
@@ -970,13 +971,11 @@ function StammdatenTab({
       <AccordionSection
         id="kontakte"
         title="Kontakte"
-        status="empty"
+        status="incomplete"
         isOpen={openSections.kontakte}
         onToggle={() => toggleSection("kontakte")}
       >
-        <div className="text-sm text-gray-500">
-          <p>Noch keine Daten eingetragen</p>
-        </div>
+        <KontakteSection patientId={klient.id} />
       </AccordionSection>
 
       {/* Section 4: Abrechnung und Kostenträger */}

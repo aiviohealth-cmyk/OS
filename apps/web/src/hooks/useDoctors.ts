@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { apiClient } from "@/lib/api/client";
 
 export interface Doctor {
@@ -8,9 +8,9 @@ export interface Doctor {
   firstName: string;
   lastName: string;
   title?: string;
+  fachgebiet?: string;
   lanr?: string;
   bsnr?: string;
-  practiceName?: string;
   street?: string;
   postalCode?: string;
   city?: string;
@@ -20,27 +20,29 @@ export interface Doctor {
   updatedAt: string;
 }
 
-export function useDoctors() {
+export function useDoctors(patientId?: string) {
   const [doctors, setDoctors] = useState<Doctor[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<Error | null>(null);
 
-  useEffect(() => {
-    async function fetchDoctors() {
-      try {
-        const data = await apiClient.get<{ data?: Doctor[] }>("/api/v1/doctors");
-        setDoctors(data.data || []);
-      } catch (err) {
-        setError(err instanceof Error ? err : new Error("Failed to fetch doctors"));
-      } finally {
-        setIsLoading(false);
-      }
+  const fetchDoctors = useCallback(async () => {
+    setIsLoading(true);
+    try {
+      const endpoint = patientId ? `/api/v1/patients/${patientId}/doctors` : "/api/v1/doctors";
+      const data = await apiClient.get<{ data?: Doctor[] }>(endpoint);
+      setDoctors(data.data || []);
+    } catch (err) {
+      setError(err instanceof Error ? err : new Error("Failed to fetch doctors"));
+    } finally {
+      setIsLoading(false);
     }
+  }, [patientId]);
 
+  useEffect(() => {
     fetchDoctors();
-  }, []);
+  }, [fetchDoctors]);
 
-  return { doctors, isLoading, error };
+  return { doctors, isLoading, error, refetch: fetchDoctors };
 }
 
 export function formatDoctorName(
