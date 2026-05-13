@@ -297,7 +297,7 @@ async function seedDienstplanungDemo() {
   availabilityData.push({
     tenantId: TENANT_ID,
     staffId: insertedStaff[0]!.id,
-    availabilityDate: new Date(currentMonth.start.getFullYear(), currentMonth.getMonth(), 15),
+    availabilityDate: new Date(currentMonth.start.getFullYear(), currentMonth.start.getMonth(), 15),
     availabilityType: "requested_off",
     note: "Urlaubsantrag",
   });
@@ -306,7 +306,7 @@ async function seedDienstplanungDemo() {
   availabilityData.push({
     tenantId: TENANT_ID,
     staffId: insertedStaff[1]!.id,
-    availabilityDate: new Date(currentMonth.start.getFullYear(), currentMonth.getMonth(), 20),
+    availabilityDate: new Date(currentMonth.start.getFullYear(), currentMonth.start.getMonth(), 20),
     availabilityType: "sick",
     note: "Krankmeldung",
   });
@@ -315,7 +315,7 @@ async function seedDienstplanungDemo() {
   availabilityData.push({
     tenantId: TENANT_ID,
     staffId: insertedStaff[2]!.id,
-    availabilityDate: new Date(currentMonth.start.getFullYear(), currentMonth.getMonth(), 10),
+    availabilityDate: new Date(currentMonth.start.getFullYear(), currentMonth.start.getMonth(), 10),
     availabilityType: "training",
     startTime: "08:00",
     endTime: "12:00",
