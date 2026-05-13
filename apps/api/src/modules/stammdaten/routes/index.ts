@@ -10,6 +10,7 @@ import { registerPatientRoutes } from "./patients.js";
 import { registerPflegegradVerlaufRoutes } from "./pflegegrad_verlauf.js";
 import { registerHkpVerordnungenRoutes } from "./hkp-verordnungen.js";
 import { registerPatientAssessmentsRoutes } from "./patient-assessments.js";
+import { registerPatientKostentraegerRoutes } from "./patient-kostentraeger.js";
 
 export async function registerStammdatenRoutes(fastify: FastifyInstance) {
   await registerKostentraegerRoutes(fastify);
@@ -23,4 +24,5 @@ export async function registerStammdatenRoutes(fastify: FastifyInstance) {
   await registerPflegegradVerlaufRoutes(fastify);
   await registerHkpVerordnungenRoutes(fastify);
   await registerPatientAssessmentsRoutes(fastify);
+  await registerPatientKostentraegerRoutes(fastify);
 }
