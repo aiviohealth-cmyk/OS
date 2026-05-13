@@ -282,10 +282,14 @@ function OrgTab({
         <CardContent>
           <div className="space-y-4 mb-4">
             <div className="space-y-1">
-              <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">
+              <label
+                htmlFor="pd-name"
+                className="block text-sm font-medium text-slate-700 dark:text-slate-300"
+              >
                 Name <span className="text-red-600">*</span>
               </label>
               <Input
+                id="pd-name"
                 value={form.name}
                 onChange={(e) => {
                   set("name", e.target.value);
@@ -305,10 +309,14 @@ function OrgTab({
               <p className="text-xs text-slate-400 mt-1">Änderung über Support</p>
             </div>
             <div className="space-y-1">
-              <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">
+              <label
+                htmlFor="pd-iknummer"
+                className="block text-sm font-medium text-slate-700 dark:text-slate-300"
+              >
                 IK-Nummer <span className="text-red-600">*</span>
               </label>
               <Input
+                id="pd-iknummer"
                 value={form.ikNummer}
                 onChange={(e) => {
                   setWithIkValidation(e.target.value);
@@ -335,7 +343,10 @@ function OrgTab({
         <CardContent>
           <div className="space-y-4">
             <div className="space-y-1">
-              <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">
+              <label
+                htmlFor="pd-strasse"
+                className="block text-sm font-medium text-slate-700 dark:text-slate-300"
+              >
                 Straße & Hausnummer <span className="text-red-600">*</span>
               </label>
               <AddressAutocomplete
@@ -362,10 +373,14 @@ function OrgTab({
               )}
             </div>
             <div className="space-y-1">
-              <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">
+              <label
+                htmlFor="pd-plzort"
+                className="block text-sm font-medium text-slate-700 dark:text-slate-300"
+              >
                 PLZ & Ort <span className="text-red-600">*</span>
               </label>
               <Input
+                id="pd-plzort"
                 value={form.plzOrt}
                 onChange={(e) => {
                   set("plzOrt", e.target.value);

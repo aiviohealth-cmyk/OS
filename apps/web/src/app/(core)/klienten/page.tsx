@@ -8,6 +8,12 @@ import { useTenant } from "@/contexts/TenantContext";
 import { AddressAutocomplete } from "@/components/molecules/AddressAutocomplete";
 import { PflegegradVerlauf } from "@/components/molecules/PflegegradVerlauf";
 import { Icd10Combobox } from "@/components/molecules/Icd10Combobox";
+import {
+  usePflegebudgetSummary,
+  useLeistungsplanungen,
+  useLnwStatus,
+} from "@/hooks/useLeistungsplanung";
+import { ÄrzteSection } from "@/components/molecules/ärzte";
 
 type StatusFilter = "active" | "interessent" | "archiv";
 type KlientStatus = "active" | "interessent" | "archiv";
@@ -594,6 +600,8 @@ function KlientDetail({
   );
 }
 
+const STORAGE_KEY = "stammdaten-sections-open";
+
 function StammdatenTab({
   klient,
   onEdit,
@@ -603,23 +611,16 @@ function StammdatenTab({
   onEdit?: () => void;
   onTabChange?: (tab: Tab) => void;
 }) {
-  const [openSections, setOpenSections] = useState<Record<string, boolean>>(() => {
-    if (typeof window !== "undefined") {
-      try {
-        const saved = localStorage.getItem("stammdaten-sections-open");
-        if (saved) return JSON.parse(saved) as Record<string, boolean>;
-      } catch {}
-    }
-    return {
-      basisdaten: true,
-      hausarzt: true,
-      kontakte: true,
-      "abrechnung-kv": true,
-      "klinische-informationen": true,
-      versorgung: true,
-      "betreuung-vollmacht": true,
-      "dsgvo-einwilligung": true,
-    };
+  const [openSections, setOpenSections] = useState<Record<string, boolean>>({
+    basisdaten: true,
+    ärzte: true,
+    hausarzt: true,
+    kontakte: true,
+    "abrechnung-kv": true,
+    "klinische-informationen": true,
+    versorgung: true,
+    "betreuung-vollmacht": true,
+    "dsgvo-einwilligung": true,
   });
   const [isEditing, setIsEditing] = useState(false);
   const [editData, setEditData] = useState<Klient>(klient);
@@ -665,8 +666,24 @@ function StammdatenTab({
     fetchDocs();
   }, [klient.id]);
 
+  useEffect(() => {
+    const stored = localStorage.getItem(STORAGE_KEY);
+    if (stored) {
+      try {
+        const parsed = JSON.parse(stored);
+        setOpenSections(parsed);
+      } catch {
+        // ignore parse errors
+      }
+    }
+  }, []);
+
   const toggleSection = (sectionId: string) => {
-    setOpenSections((prev) => ({ ...prev, [sectionId]: !prev[sectionId] }));
+    setOpenSections((prev) => {
+      const newState = { ...prev, [sectionId]: !prev[sectionId] };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(newState));
+      return newState;
+    });
   };
 
   const handleEdit = () => {
@@ -829,8 +846,11 @@ function StammdatenTab({
               </select>
             </div>
             <div className="px-4 py-2.5 md:col-span-2">
-              <label className="text-xs text-gray-500 block mb-1">Besuchshinweise</label>
+              <label htmlFor="besuchshinweise" className="text-xs text-gray-500 block mb-1">
+                Besuchshinweise
+              </label>
               <textarea
+                id="besuchshinweise"
                 value={editData.besuchsHinweise ?? ""}
                 onChange={(e) => updateField("besuchsHinweise", e.target.value)}
                 className="w-full px-3 py-1.5 bg-gray-50 border border-gray-200 rounded text-sm focus:outline-none focus:ring-2 focus:ring-blue-400"
@@ -935,17 +955,15 @@ function StammdatenTab({
         )}
       </AccordionSection>
 
-      {/* Section 2: Hausarzt */}
+      {/* Section 2: Ärzte */}
       <AccordionSection
-        id="hausarzt"
-        title="Hausarzt"
-        status="empty"
-        isOpen={openSections.hausarzt}
-        onToggle={() => toggleSection("hausarzt")}
+        id="ärzte"
+        title="Ärzte"
+        status="incomplete"
+        isOpen={openSections.ärzte}
+        onToggle={() => toggleSection("ärzte")}
       >
-        <div className="text-sm text-gray-500">
-          <p>Noch keine Daten eingetragen</p>
-        </div>
+        <ÄrzteSection clientId={klient.id} />
       </AccordionSection>
 
       {/* Section 3: Kontakte */}
@@ -996,10 +1014,14 @@ function StammdatenTab({
           {isEditing ? (
             <div className="space-y-4">
               <div>
-                <label className="text-xs font-semibold text-gray-500 uppercase tracking-wide block mb-2">
+                <label
+                  htmlFor="pflegedokumentation"
+                  className="text-xs font-semibold text-gray-500 uppercase tracking-wide block mb-2"
+                >
                   Pflegedokumentation (Freitext)
                 </label>
                 <textarea
+                  id="pflegedokumentation"
                   value={editData.notes ?? ""}
                   onChange={(e) => updateField("notes", e.target.value)}
                   className="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded text-sm focus:outline-none focus:ring-2 focus:ring-blue-400"
@@ -1008,7 +1030,10 @@ function StammdatenTab({
                 />
               </div>
               <div>
-                <label className="text-xs font-semibold text-gray-500 uppercase tracking-wide block mb-2">
+                <label
+                  htmlFor="icd10-diagnosen"
+                  className="text-xs font-semibold text-gray-500 uppercase tracking-wide block mb-2"
+                >
                   ICD-10 Diagnosen
                 </label>
                 <Icd10Combobox
@@ -1148,10 +1173,14 @@ function EditRow({
   type = "text",
   onChange,
 }: { label: string; value?: string; type?: string; onChange: (v: string) => void }) {
+  const id = `edit-${label.toLowerCase().replace(/\s+/g, "-")}`;
   return (
     <div className="flex items-center justify-between gap-4 px-4 py-2.5">
-      <label className="text-xs text-gray-500 shrink-0">{label}</label>
+      <label htmlFor={id} className="text-xs text-gray-500 shrink-0">
+        {label}
+      </label>
       <input
+        id={id}
         type={type}
         value={value ?? ""}
         onChange={(e) => onChange(e.target.value)}
