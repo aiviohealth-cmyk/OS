@@ -9,7 +9,7 @@ import {
   Availability,
   type NewAvailability,
 } from "../src/schema/shifts.js";
-import { tours, Tour, NewTour } from "../src/schema/tours.js";
+import { tours, type Tour, NewTour } from "../src/schema/tours.js";
 import { visits } from "../src/schema/visits.js";
 import { patients } from "../src/schema/patients.js";
 import { eq, sql, desc, and } from "drizzle-orm";
@@ -297,7 +297,9 @@ async function seedDienstplanungDemo() {
   availabilityData.push({
     tenantId: TENANT_ID,
     staffId: insertedStaff[0]!.id,
-    availabilityDate: new Date(currentMonth.start.getFullYear(), currentMonth.start.getMonth(), 15).toISOString().split("T")[0],
+    availabilityDate: new Date(currentMonth.start.getFullYear(), currentMonth.start.getMonth(), 15)
+      .toISOString()
+      .split("T")[0],
     availabilityType: "requested_off",
     note: "Urlaubsantrag",
   });
@@ -306,7 +308,9 @@ async function seedDienstplanungDemo() {
   availabilityData.push({
     tenantId: TENANT_ID,
     staffId: insertedStaff[1]!.id,
-    availabilityDate: new Date(currentMonth.start.getFullYear(), currentMonth.start.getMonth(), 20).toISOString().split("T")[0],
+    availabilityDate: new Date(currentMonth.start.getFullYear(), currentMonth.start.getMonth(), 20)
+      .toISOString()
+      .split("T")[0],
     availabilityType: "sick",
     note: "Krankmeldung",
   });
@@ -315,7 +319,9 @@ async function seedDienstplanungDemo() {
   availabilityData.push({
     tenantId: TENANT_ID,
     staffId: insertedStaff[2]!.id,
-    availabilityDate: new Date(currentMonth.start.getFullYear(), currentMonth.start.getMonth(), 10).toISOString().split("T")[0],
+    availabilityDate: new Date(currentMonth.start.getFullYear(), currentMonth.start.getMonth(), 10)
+      .toISOString()
+      .split("T")[0],
     availabilityType: "training",
     startTime: "08:00",
     endTime: "12:00",
@@ -326,13 +332,14 @@ async function seedDienstplanungDemo() {
   console.log(`✅ Availability entries created: ${availabilityData.length}`);
 
   // 4. Get existing tours to link with shifts
-  console.log("  → Fetching existing tours...");
-  const existingTours = await db
-    .select()
-    .from(tours)
-    .where(eq(tours.tenantId, TENANT_ID))
-    .limit(10);
-  console.log(`ℹ️  Found ${existingTours.length} existing tours`);
+  let existingTours: Tour[] = [];
+  try {
+    console.log("  → Fetching existing tours...");
+    existingTours = await db.select().from(tours).where(eq(tours.tenantId, TENANT_ID)).limit(10);
+    console.log(`ℹ️  Found ${existingTours.length} existing tours`);
+  } catch (err) {
+    console.log(`ℹ️  Skipping tour fetch (schema mismatch on staging): ${err}`);
+  }
 
   // 5. Seed shifts for current and previous month
   console.log("  → Creating shifts...");
