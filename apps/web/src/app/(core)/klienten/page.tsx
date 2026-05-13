@@ -225,23 +225,21 @@ function KlientenContent() {
           panelCollapsed ? "md:w-0" : "md:w-80"
         }`}
       >
-        {/* Collapse toggle button - visible when expanded */}
-        {!panelCollapsed && (
-          <button
-            type="button"
-            onClick={() => setPanelCollapsed(true)}
-            className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-1/2 md:translate-x-0 p-1.5 rounded-full bg-white border border-gray-200 hover:bg-gray-50 transition-transform hover:scale-110 shadow-md z-20"
-            aria-label="Panel einklappen"
-          >
-            <ChevronLeftIcon className="w-4 h-4 text-gray-600" />
-          </button>
-        )}
-
         {/* Panel content container - hidden when collapsed */}
         <div className={`${panelCollapsed ? "invisible" : ""} flex flex-col h-full`}>
           {/* Panel header */}
           <div className="flex items-center justify-between px-4 py-3 border-b border-gray-200 shrink-0">
-            <h1 className="text-base font-bold text-gray-900">Klienten</h1>
+            <div className="flex items-center gap-2">
+              <h1 className="text-base font-bold text-gray-900">Klienten</h1>
+              <button
+                type="button"
+                onClick={() => setPanelCollapsed(true)}
+                className="hidden md:flex p-1 rounded hover:bg-gray-100 transition-colors"
+                aria-label="Panel einklappen"
+              >
+                <ChevronLeftIcon className="w-4 h-4 text-gray-400" />
+              </button>
+            </div>
             <Link
               href="/klienten/neu"
               className="flex items-center gap-1 bg-blue-600 text-white text-sm font-semibold px-3 py-1.5 rounded-lg active:scale-95 transition-transform"
@@ -839,7 +837,7 @@ function StammdatenTab({
             </Row>
           </div>
         ) : (
-          <dl className="divide-y divide-gray-100 md:grid md:grid-cols-2 md:gap-x-6 md:divide-y-0">
+          <dl className="divide-y divide-gray-100">
             {klient.vorname && <Row label="Vorname" value={klient.vorname} />}
             {klient.nachname && <Row label="Nachname" value={klient.nachname} />}
             {klient.geburtsdatum && (
@@ -877,7 +875,7 @@ function StammdatenTab({
             <Row label="Status">
               <StatusBadge status={klient.status} />
             </Row>
-            <div className="px-4 py-3 md:col-span-2 border-t border-gray-100">
+            <div className="px-4 py-3 border-t border-gray-100">
               <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">
                 Rechtsdokumente
               </p>
@@ -909,6 +907,22 @@ function StammdatenTab({
                     </div>
                   );
                 })}
+                <div className="flex items-center justify-between gap-3">
+                  <span className="text-xs text-gray-500">DSGVO-Einwilligung</span>
+                  {klient.dsgvoWiderrufDatum ? (
+                    <span className="text-xs font-medium text-red-700 bg-red-100 px-2 py-0.5 rounded-full">
+                      Widerrufen
+                    </span>
+                  ) : klient.dsgvoEinwilligungDatum ? (
+                    <span className="text-xs font-medium text-green-700 bg-green-100 px-2 py-0.5 rounded-full">
+                      ✓ Aktiv
+                    </span>
+                  ) : (
+                    <span className="text-xs font-medium text-orange-700 bg-orange-100 px-2 py-0.5 rounded-full">
+                      Fehlt
+                    </span>
+                  )}
+                </div>
               </div>
             </div>
           </dl>
@@ -994,9 +1008,9 @@ function StammdatenTab({
         isOpen={openSections["betreuung-vollmacht"]}
         onToggle={() => toggleSection("betreuung-vollmacht")}
       >
-        <dl className="divide-y divide-gray-100 md:grid md:grid-cols-2 md:gap-x-6 md:divide-y-0">
+        <dl className="divide-y divide-gray-100">
           {isEditing ? (
-            <div className="divide-y divide-gray-100 md:grid md:grid-cols-2 md:gap-x-6 md:divide-y-0">
+            <div className="divide-y divide-gray-100">
               <div className="flex items-center justify-between gap-4 px-4 py-2.5">
                 <span className="text-xs text-gray-500 shrink-0">Betreuungsart</span>
                 <select
@@ -1030,20 +1044,6 @@ function StammdatenTab({
                 value={editData.betreuerRegisternummer}
                 onChange={(v) => updateField("betreuerRegisternummer", v)}
               />
-              <div className="flex items-center justify-between gap-4 px-4 py-2.5 md:col-span-2">
-                <span className="text-xs text-gray-500 shrink-0">Patientenverfügung vorhanden</span>
-                <input
-                  type="checkbox"
-                  checked={editData.patientenverfuegungVorhanden ?? false}
-                  onChange={(e) =>
-                    setEditData((prev) => ({
-                      ...prev,
-                      patientenverfuegungVorhanden: e.target.checked,
-                    }))
-                  }
-                  className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
-                />
-              </div>
             </div>
           ) : (
             <>
@@ -1066,103 +1066,6 @@ function StammdatenTab({
               {klient.betreuerRegisternummer && (
                 <Row label="Registernummer" value={klient.betreuerRegisternummer} />
               )}
-              <Row label="Patientenverfügung">
-                {klient.patientenverfuegungVorhanden ? (
-                  <span className="text-xs font-medium text-green-700 bg-green-100 px-2 py-0.5 rounded-full">
-                    ✓ Vorhanden
-                  </span>
-                ) : (
-                  <span className="text-xs font-medium text-orange-700 bg-orange-100 px-2 py-0.5 rounded-full">
-                    Fehlt
-                  </span>
-                )}
-              </Row>
-            </>
-          )}
-        </dl>
-      </AccordionSection>
-
-      {/* Section 8: DSGVO & Einwilligung */}
-      <AccordionSection
-        id="dsgvo-einwilligung"
-        title="DSGVO & Einwilligung"
-        status="incomplete"
-        isOpen={openSections["dsgvo-einwilligung"]}
-        onToggle={() => toggleSection("dsgvo-einwilligung")}
-      >
-        <dl className="divide-y divide-gray-100 md:grid md:grid-cols-2 md:gap-x-6 md:divide-y-0">
-          {isEditing ? (
-            <div className="divide-y divide-gray-100 md:grid md:grid-cols-2 md:gap-x-6 md:divide-y-0">
-              <div className="flex items-center justify-between gap-4 px-4 py-2.5">
-                <span className="text-xs text-gray-500 shrink-0">Einwilligungsdatum</span>
-                <input
-                  type="date"
-                  value={
-                    editData.dsgvoEinwilligungDatum
-                      ? new Date(editData.dsgvoEinwilligungDatum).toISOString().split("T")[0]
-                      : ""
-                  }
-                  onChange={(e) =>
-                    setEditData((prev) => ({
-                      ...prev,
-                      dsgvoEinwilligungDatum: e.target.value
-                        ? new Date(e.target.value).toISOString()
-                        : "",
-                    }))
-                  }
-                  className="flex-1 max-w-xs px-3 py-1.5 bg-gray-50 border border-gray-200 rounded text-sm text-right focus:outline-none focus:ring-2 focus:ring-blue-400"
-                />
-              </div>
-              <div className="flex items-center justify-between gap-4 px-4 py-2.5">
-                <span className="text-xs text-gray-500 shrink-0">Widerrufsdatum</span>
-                <input
-                  type="date"
-                  value={
-                    editData.dsgvoWiderrufDatum
-                      ? new Date(editData.dsgvoWiderrufDatum).toISOString().split("T")[0]
-                      : ""
-                  }
-                  onChange={(e) =>
-                    setEditData((prev) => ({
-                      ...prev,
-                      dsgvoWiderrufDatum: e.target.value
-                        ? new Date(e.target.value).toISOString()
-                        : "",
-                    }))
-                  }
-                  className="flex-1 max-w-xs px-3 py-1.5 bg-gray-50 border border-gray-200 rounded text-sm text-right focus:outline-none focus:ring-2 focus:ring-blue-400"
-                />
-              </div>
-            </div>
-          ) : (
-            <>
-              {klient.dsgvoEinwilligungDatum && (
-                <Row
-                  label="Einwilligungsdatum"
-                  value={new Date(klient.dsgvoEinwilligungDatum).toLocaleDateString("de-DE")}
-                />
-              )}
-              {klient.dsgvoWiderrufDatum && (
-                <Row
-                  label="Widerrufsdatum"
-                  value={new Date(klient.dsgvoWiderrufDatum).toLocaleDateString("de-DE")}
-                />
-              )}
-              <Row label="Status">
-                {klient.dsgvoWiderrufDatum ? (
-                  <span className="text-xs font-medium text-red-700 bg-red-100 px-2 py-0.5 rounded-full">
-                    Widerrufen
-                  </span>
-                ) : klient.dsgvoEinwilligungDatum ? (
-                  <span className="text-xs font-medium text-green-700 bg-green-100 px-2 py-0.5 rounded-full">
-                    ✓ Aktiv
-                  </span>
-                ) : (
-                  <span className="text-xs font-medium text-orange-700 bg-orange-100 px-2 py-0.5 rounded-full">
-                    Fehlt
-                  </span>
-                )}
-              </Row>
             </>
           )}
         </dl>

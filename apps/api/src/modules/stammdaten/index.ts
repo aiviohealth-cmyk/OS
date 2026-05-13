@@ -9,6 +9,15 @@ import { registerConsentGateRoutes } from "./routes/consent-gates.js";
 import { registerGkvDirectoryRoutes } from "./routes/gkvDirectory.js";
 import { registerAddressRoutes } from "./routes/address.js";
 import { registerPatientDocumentsRoutes } from "./routes/patient-documents.js";
+import { registerDoctorsRoutes } from "./routes/doctors.js";
+import { registerPflegegradVerlaufRoutes } from "./routes/pflegegrad_verlauf.js";
+import { registerHkpVerordnungenRoutes } from "./routes/hkp-verordnungen.js";
+import { registerPatientAssessmentsRoutes } from "./routes/patient-assessments.js";
+import { registerPrivatleistungenRoutes } from "./routes/tenant-settings-privatleistungen.js";
+import { registerLeistungsgrundlagenRoutes } from "./routes/leistungsgrundlagen.js";
+import { registerPatientKostentraegerRoutes } from "./routes/patient-kostentraeger.js";
+import { registerStaffQualificationsRoutes } from "./routes/staff-qualifications.js";
+import { registerEmployeeDocumentsRoutes } from "./routes/employee-documents.js";
 
 export async function registerStammdatenModule(fastify: any) {
   await registerTenantSettingsRoutes(fastify);
@@ -22,6 +31,15 @@ export async function registerStammdatenModule(fastify: any) {
   await registerGkvDirectoryRoutes(fastify);
   await registerAddressRoutes(fastify);
   await registerPatientDocumentsRoutes(fastify);
+  await registerDoctorsRoutes(fastify);
+  await registerPflegegradVerlaufRoutes(fastify);
+  await registerHkpVerordnungenRoutes(fastify);
+  await registerPatientAssessmentsRoutes(fastify);
+  await registerPrivatleistungenRoutes(fastify);
+  await registerLeistungsgrundlagenRoutes(fastify);
+  await registerPatientKostentraegerRoutes(fastify);
+  await registerStaffQualificationsRoutes(fastify);
+  await registerEmployeeDocumentsRoutes(fastify);
 }
 
 export {
