@@ -31,6 +31,27 @@ export interface StaffSummary {
   sickDays: number;
 }
 
+export function mapBackendShiftType(
+  backendType: string
+): "früh" | "spät" | "nacht" | "urlaub" | "krank" | "frei" {
+  switch (backendType) {
+    case "morning":
+      return "früh";
+    case "afternoon":
+      return "spät";
+    case "evening":
+      return "nacht";
+    case "night":
+      return "nacht";
+    case "vacation":
+      return "urlaub";
+    case "sick":
+      return "krank";
+    default:
+      return "frei";
+  }
+}
+
 export function getAmpelStatus(sollHours: number, istHours: number): "grün" | "gelb" | "rot" {
   if (sollHours === 0) return "grün";
   const diff = istHours - sollHours;
@@ -54,12 +75,17 @@ const SHIFT_CONFIG = {
   früh: { label: "F", color: "bg-blue-500", textColor: "text-blue-600", bgSoft: "bg-blue-50" },
   spät: {
     label: "S",
+    color: "bg-green-500",
+    textColor: "text-green-600",
+    bgSoft: "bg-green-50",
+  },
+  nacht: { label: "N", color: "bg-blue-900", textColor: "text-blue-900", bgSoft: "bg-blue-50" },
+  urlaub: {
+    label: "U",
     color: "bg-orange-500",
     textColor: "text-orange-600",
     bgSoft: "bg-orange-50",
   },
-  nacht: { label: "N", color: "bg-blue-900", textColor: "text-blue-900", bgSoft: "bg-blue-50" },
-  urlaub: { label: "U", color: "bg-green-500", textColor: "text-green-600", bgSoft: "bg-green-50" },
   krank: { label: "K", color: "bg-red-500", textColor: "text-red-600", bgSoft: "bg-red-50" },
   frei: { label: "-", color: "bg-gray-200", textColor: "text-gray-400", bgSoft: "bg-gray-50" },
 };

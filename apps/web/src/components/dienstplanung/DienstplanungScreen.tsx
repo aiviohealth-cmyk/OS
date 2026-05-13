@@ -11,6 +11,7 @@ import {
   type ShiftEntry,
   type DaySummary,
   type StaffSummary,
+  mapBackendShiftType,
 } from "./MitarbeiterTageGrid";
 
 const MONTHS = [
@@ -44,6 +45,34 @@ export function DienstplanungScreen() {
     queryKey: ["soll-ist", year, month],
     queryFn: () => dienstplanungApi.getSollIst(year, month),
   });
+
+  const { data: backendShifts } = useQuery({
+    queryKey: ["shifts", year, month],
+    queryFn: async () => {
+      const token = typeof window !== "undefined" ? localStorage.getItem("auth-token") : null;
+      const res = await fetch(
+        `${process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001"}/api/v1/shifts/month/${year}/${month}`,
+        {
+          headers: token ? { Authorization: `Bearer ${token}` } : {},
+        }
+      );
+      if (!res.ok) throw new Error("Failed to fetch shifts");
+      return res.json();
+    },
+  });
+
+  const shiftEntries: ShiftEntry[] =
+    backendShifts?.shifts?.map((shift: any) => ({
+      staffId: shift.staffId,
+      staffName: shift.staffName || "",
+      date: shift.shiftDate,
+      shiftType: mapBackendShiftType(shift.shiftType),
+      startTime: shift.startTime,
+      endTime: shift.endTime,
+      tourId: shift.tourId,
+      tourName: shift.tourName,
+      patientCount: shift.patientCount,
+    })) ?? [];
 
   const generateMutation = useMutation({
     mutationFn: () => dienstplanungApi.generate(year, month),
@@ -118,6 +147,7 @@ export function DienstplanungScreen() {
           generateConflicts={generateMutation.data?.conflicts ?? 0}
           sollIstEntries={sollIst?.entries ?? []}
           sollIstLoading={sollIstLoading}
+          shiftEntries={shiftEntries}
           toast={toast}
         />
       )}
@@ -137,6 +167,7 @@ interface MonatsansichtProps {
   generateConflicts: number;
   sollIstEntries: SollIstEntry[];
   sollIstLoading: boolean;
+  shiftEntries: ShiftEntry[];
   toast: { type: "success" | "error"; msg: string } | null;
 }
 
@@ -150,6 +181,7 @@ function MonatsansichtTab({
   generateConflicts,
   sollIstEntries,
   sollIstLoading,
+  shiftEntries,
   toast,
 }: MonatsansichtProps) {
   return (
@@ -225,7 +257,7 @@ function MonatsansichtTab({
           <MitarbeiterTageGrid
             year={year}
             month={month}
-            entries={[]}
+            entries={shiftEntries}
             daySummaries={[]}
             staffSummaries={sollIstEntries.map((entry) => ({
               staffId: entry.staffId,
@@ -239,6 +271,41 @@ function MonatsansichtTab({
             onStaffClick={(staffId) => console.log("Staff clicked:", staffId)}
             onDayClick={(date) => console.log("Day clicked:", date)}
           />
+
+          {/* Ampel-Legende */}
+          <div className="flex items-center gap-4 text-sm text-gray-600">
+            <span className="font-medium">Farbkodierung:</span>
+            <div className="flex items-center gap-2">
+              <span className="inline-flex w-6 h-6 rounded bg-blue-500 text-white text-xs items-center justify-center font-bold">
+                F
+              </span>
+              <span>Früh</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <span className="inline-flex w-6 h-6 rounded bg-green-500 text-white text-xs items-center justify-center font-bold">
+                S
+              </span>
+              <span>Spät</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <span className="inline-flex w-6 h-6 rounded bg-blue-900 text-white text-xs items-center justify-center font-bold">
+                N
+              </span>
+              <span>Nacht</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <span className="inline-flex w-6 h-6 rounded bg-orange-500 text-white text-xs items-center justify-center font-bold">
+                U
+              </span>
+              <span>Urlaub</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <span className="inline-flex w-6 h-6 rounded bg-red-500 text-white text-xs items-center justify-center font-bold">
+                K
+              </span>
+              <span>Krank</span>
+            </div>
+          </div>
 
           {/* Ampel-Legende */}
           <div className="flex items-center gap-4 text-sm text-gray-600">
