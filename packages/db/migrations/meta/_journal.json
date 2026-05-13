@@ -444,10 +444,24 @@
       "breakpoints": true
     },
     {
-      "idx": 68,
+      "idx": 63,
       "version": "7",
       "when": 1778889600000,
       "tag": "0068_doc_type_enum_extend",
+      "breakpoints": true
+    },
+    {
+      "idx": 64,
+      "version": "7",
+      "when": 1778900000002,
+      "tag": "0069_patient_care_periods",
+      "breakpoints": true
+    },
+    {
+      "idx": 65,
+      "version": "7",
+      "when": 1778900000003,
+      "tag": "0070_doctors_directory",
       "breakpoints": true
     }
   ]

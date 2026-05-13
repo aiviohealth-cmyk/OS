@@ -1,6 +1,5 @@
 import { db } from "../src/client.js";
 import { staff as staffTable, Staff, type NewStaff } from "../src/schema/staff.js";
-import { tenants } from "../src/schema/tenants.js";
 import {
   shifts,
   Shift,
@@ -9,7 +8,7 @@ import {
   Availability,
   type NewAvailability,
 } from "../src/schema/shifts.js";
-import { tours, type Tour, NewTour } from "../src/schema/tours.js";
+import { tours, Tour, NewTour } from "../src/schema/tours.js";
 import { visits } from "../src/schema/visits.js";
 import { patients } from "../src/schema/patients.js";
 import { eq, sql, desc, and } from "drizzle-orm";
@@ -49,19 +48,6 @@ function getDateRange() {
 
 async function seedDienstplanungDemo() {
   console.log("🌱 Seeding Dienstplanung demo data...");
-
-  // 0. Ensure tenant exists (required for FK constraint)
-  console.log("  → Ensuring demo tenant exists...");
-  await db
-    .insert(tenants)
-    .values({
-      id: TENANT_ID,
-      name: "Sonnenschein Pflegedienst (Demo)",
-      slug: "sonnenschein-demo",
-      bundesland: "NRW",
-    })
-    .onConflictDoNothing();
-  console.log("✅ Demo tenant ready");
 
   // 1. Seed demo staff (8 employees with different profiles)
   console.log("  → Creating staff members...");
@@ -280,7 +266,7 @@ async function seedDienstplanungDemo() {
         passwordHash: hashPassword(demoPassword),
         firstName: s.firstName,
         lastName: s.lastName,
-        role: "caregiver",
+        role: "staff",
         active: true,
       })
       .onConflictDoNothing()
@@ -297,9 +283,7 @@ async function seedDienstplanungDemo() {
   availabilityData.push({
     tenantId: TENANT_ID,
     staffId: insertedStaff[0]!.id,
-    availabilityDate: new Date(currentMonth.start.getFullYear(), currentMonth.start.getMonth(), 15)
-      .toISOString()
-      .split("T")[0],
+    availabilityDate: new Date(currentMonth.start.getFullYear(), currentMonth.getMonth(), 15),
     availabilityType: "requested_off",
     note: "Urlaubsantrag",
   });
@@ -308,9 +292,7 @@ async function seedDienstplanungDemo() {
   availabilityData.push({
     tenantId: TENANT_ID,
     staffId: insertedStaff[1]!.id,
-    availabilityDate: new Date(currentMonth.start.getFullYear(), currentMonth.start.getMonth(), 20)
-      .toISOString()
-      .split("T")[0],
+    availabilityDate: new Date(currentMonth.start.getFullYear(), currentMonth.getMonth(), 20),
     availabilityType: "sick",
     note: "Krankmeldung",
   });
@@ -319,9 +301,7 @@ async function seedDienstplanungDemo() {
   availabilityData.push({
     tenantId: TENANT_ID,
     staffId: insertedStaff[2]!.id,
-    availabilityDate: new Date(currentMonth.start.getFullYear(), currentMonth.start.getMonth(), 10)
-      .toISOString()
-      .split("T")[0],
+    availabilityDate: new Date(currentMonth.start.getFullYear(), currentMonth.getMonth(), 10),
     availabilityType: "training",
     startTime: "08:00",
     endTime: "12:00",
@@ -332,14 +312,13 @@ async function seedDienstplanungDemo() {
   console.log(`✅ Availability entries created: ${availabilityData.length}`);
 
   // 4. Get existing tours to link with shifts
-  let existingTours: Tour[] = [];
-  try {
-    console.log("  → Fetching existing tours...");
-    existingTours = await db.select().from(tours).where(eq(tours.tenantId, TENANT_ID)).limit(10);
-    console.log(`ℹ️  Found ${existingTours.length} existing tours`);
-  } catch (err) {
-    console.log(`ℹ️  Skipping tour fetch (schema mismatch on staging): ${err}`);
-  }
+  console.log("  → Fetching existing tours...");
+  const existingTours = await db
+    .select()
+    .from(tours)
+    .where(eq(tours.tenantId, TENANT_ID))
+    .limit(10);
+  console.log(`ℹ️  Found ${existingTours.length} existing tours`);
 
   // 5. Seed shifts for current and previous month
   console.log("  → Creating shifts...");
