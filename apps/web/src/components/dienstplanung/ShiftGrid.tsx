@@ -1,0 +1,246 @@
+"use client";
+
+import { useQuery } from "@tanstack/react-query";
+import {
+  dienstplanungApi,
+  type Shift,
+  type ShiftType,
+  type SollIstEntry,
+} from "@/lib/api/dienstplanung";
+import { useStaff } from "@/hooks/useStaff";
+
+const SHIFT_TYPE_COLORS: Record<ShiftType, string> = {
+  morning: "bg-blue-500",
+  afternoon: "bg-orange-500",
+  evening: "bg-purple-500",
+  night: "bg-slate-700",
+  on_call: "bg-gray-500",
+  custom: "bg-indigo-500",
+};
+
+const SHIFT_TYPE_LABELS: Record<ShiftType, string> = {
+  morning: "Früh",
+  afternoon: "Spät",
+  evening: "Abend",
+  night: "Nacht",
+  on_call: "RD",
+  custom: "Sonder",
+};
+
+interface ShiftGridProps {
+  year: number;
+  month: number;
+  onCellClick?: (staffId: string, date: string, shift?: Shift) => void;
+  sollIstEntries?: SollIstEntry[];
+}
+
+export function ShiftGrid({ year, month, onCellClick, sollIstEntries = [] }: ShiftGridProps) {
+  const { staff: staffMembers } = useStaff();
+  const daysInMonth = new Date(year, month, 0).getDate();
+
+  const { data: shiftsData, isLoading } = useQuery({
+    queryKey: ["monthly-shifts", year, month],
+    queryFn: () => dienstplanungApi.getMonthlyShifts(year, month),
+  });
+
+  const sollIstMap = new Map<string, SollIstEntry>();
+  for (const entry of sollIstEntries) {
+    sollIstMap.set(entry.staffId, entry);
+  }
+
+  const shiftsByStaffAndDate = new Map<string, Map<string, Shift>>();
+
+  if (shiftsData?.shifts) {
+    for (const shift of shiftsData.shifts) {
+      if (!shiftsByStaffAndDate.has(shift.staffId)) {
+        shiftsByStaffAndDate.set(shift.staffId, new Map());
+      }
+      shiftsByStaffAndDate.get(shift.staffId)!.set(shift.shiftDate, shift);
+    }
+  }
+
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center py-12">
+        <div className="text-gray-400">Wird geladen...</div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="bg-white rounded-xl shadow border border-gray-100 overflow-hidden">
+      {/* Header */}
+      <div className="px-6 py-4 border-b border-gray-100">
+        <h2 className="text-base font-semibold text-gray-900">
+          Dienstplan{" "}
+          {new Date(year, month - 1).toLocaleDateString("de-DE", {
+            month: "long",
+            year: "numeric",
+          })}
+        </h2>
+      </div>
+
+      {/* Grid Container - horizontal scrollable */}
+      <div className="overflow-x-auto">
+        <div className="min-w-max p-6">
+          <table className="w-full border-collapse">
+            <thead>
+              <tr>
+                {/* Empty corner cell */}
+                <th className="sticky left-0 z-10 bg-gray-50 border-r border-gray-200 px-4 py-3 text-left text-sm font-medium text-gray-500 w-48 min-w-[12rem]">
+                  Mitarbeiter
+                </th>
+                {/* Day headers */}
+                {Array.from({ length: daysInMonth }, (_, i) => {
+                  const date = new Date(year, month - 1, i + 1);
+                  const dayName = date.toLocaleDateString("de-DE", { weekday: "short" });
+                  const dayNum = i + 1;
+                  const isWeekend = date.getDay() === 0 || date.getDay() === 6;
+                  const key = `header-${i}`;
+
+                  return (
+                    <th
+                      key={key}
+                      className={`border-b border-r border-gray-200 px-2 py-3 text-center text-xs font-medium min-w-[3.5rem] ${
+                        isWeekend ? "bg-red-50 text-red-600" : "bg-gray-50 text-gray-500"
+                      }`}
+                    >
+                      <div>{dayName}</div>
+                      <div className="text-base">{dayNum}</div>
+                    </th>
+                  );
+                })}
+                {/* SOLL/IST header columns */}
+                <th className="border-b border-l border-gray-200 px-4 py-3 text-center text-xs font-medium text-gray-500 bg-blue-50 min-w-[4rem]">
+                  SOLL (h)
+                </th>
+                <th className="border-b border-l border-gray-200 px-4 py-3 text-center text-xs font-medium text-gray-500 bg-green-50 min-w-[4rem]">
+                  IST (h)
+                </th>
+                <th className="border-b border-l border-gray-200 px-4 py-3 text-center text-xs font-medium text-gray-500 bg-gray-50 min-w-[4rem]">
+                  Diff
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {staffMembers.map((staff, rowIndex) => (
+                <tr key={staff.id} className={rowIndex % 2 === 0 ? "bg-white" : "bg-gray-50"}>
+                  {/* Staff name column - sticky left */}
+                  <td className="sticky left-0 z-10 border-r border-gray-200 px-4 py-3">
+                    <div className="font-medium text-gray-900 text-sm">{staff.name}</div>
+                    <div className="text-xs text-gray-500">{staff.title}</div>
+                  </td>
+
+                  {/* Day cells */}
+                  {Array.from({ length: daysInMonth }, (_, i) => {
+                    const day = i + 1;
+                    const date = `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+                    const shift = shiftsByStaffAndDate.get(staff.id)?.get(date);
+                    const key = `cell-${staff.id}-${day}`;
+
+                    return (
+                      <td key={key} className="border-r border-b border-gray-200 p-1">
+                        <button
+                          type="button"
+                          className="w-full h-full min-h-[2.5rem] cursor-pointer hover:bg-blue-50 transition-colors text-left"
+                          onClick={() => onCellClick?.(staff.id, date, shift)}
+                        >
+                          {shift ? (
+                            <div
+                              className={`${SHIFT_TYPE_COLORS[shift.shiftType]} text-white text-xs p-2 rounded shadow-sm h-full`}
+                            >
+                              <div className="font-medium">
+                                {SHIFT_TYPE_LABELS[shift.shiftType]}
+                              </div>
+                              <div className="text-xs opacity-90">
+                                {shift.startTime}–{shift.endTime}
+                              </div>
+                            </div>
+                          ) : (
+                            <div className="h-full min-h-[2.5rem] flex items-center justify-center">
+                              <span className="text-gray-300 text-xs">+</span>
+                            </div>
+                          )}
+                        </button>
+                      </td>
+                    );
+                  })}
+
+                  {/* SOLL/IST summary columns */}
+                  <SollIstCell staffId={staff.id} sollIstEntry={sollIstMap.get(staff.id)} />
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function getTrafficLightColor(deltaHours: number): string {
+  // Grün: IST ≥ SOLL - 2h
+  // Gelb: IST < SOLL - 2h und > SOLL - 8h
+  // Rot: IST < SOLL - 8h
+  if (deltaHours >= -2) {
+    return "text-green-600";
+  }
+  if (deltaHours > -8) {
+    return "text-yellow-600";
+  }
+  return "text-red-600";
+}
+
+function getTrafficLightIcon(deltaHours: number): string {
+  if (deltaHours >= -2) {
+    return "🟢";
+  }
+  if (deltaHours > -8) {
+    return "🟡";
+  }
+  return "🔴";
+}
+
+interface SollIstCellProps {
+  staffId: string;
+  sollIstEntry?: SollIstEntry;
+}
+
+function SollIstCell({ staffId, sollIstEntry }: SollIstCellProps) {
+  if (!sollIstEntry) {
+    return (
+      <>
+        <td className="border-r border-b border-gray-200 px-4 py-3 text-center text-sm text-gray-600 bg-blue-50">
+          –
+        </td>
+        <td className="border-r border-b border-gray-200 px-4 py-3 text-center text-sm text-gray-600 bg-green-50">
+          –
+        </td>
+        <td className="border-r border-b border-gray-200 px-4 py-3 text-center text-sm text-gray-600 bg-gray-50">
+          –
+        </td>
+      </>
+    );
+  }
+
+  const { sollHours, istHours, deltaHours } = sollIstEntry;
+  const deltaColor = getTrafficLightColor(deltaHours);
+  const trafficLight = getTrafficLightIcon(deltaHours);
+
+  return (
+    <>
+      <td className="border-r border-b border-gray-200 px-4 py-3 text-center text-sm font-medium text-gray-700 bg-blue-50">
+        {sollHours.toFixed(1)}
+      </td>
+      <td className="border-r border-b border-gray-200 px-4 py-3 text-center text-sm font-medium text-gray-700 bg-green-50">
+        {istHours.toFixed(1)}
+      </td>
+      <td
+        className={`border-r border-b border-gray-200 px-4 py-3 text-center text-sm font-bold bg-gray-50 ${deltaColor}`}
+      >
+        {deltaHours > 0 ? "+" : ""}
+        {deltaHours.toFixed(1)} {trafficLight}
+      </td>
+    </>
+  );
+}

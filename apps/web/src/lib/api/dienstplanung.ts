@@ -1,10 +1,28 @@
 import { apiClient } from "./client";
 
+export type ShiftType = "morning" | "afternoon" | "evening" | "night" | "on_call" | "custom";
+
+export interface Shift {
+  id: string;
+  staffId: string;
+  shiftDate: string;
+  shiftType: ShiftType;
+  startTime?: string;
+  endTime?: string;
+  note?: string;
+}
+
+export interface MonthlyShiftsResponse {
+  year: number;
+  month: number;
+  shifts: Shift[];
+}
+
 export interface GenerateResult {
   generated: number;
   skipped: number;
   conflicts: number;
-  shifts: unknown[];
+  shifts: Shift[];
 }
 
 export interface SollIstEntry {
@@ -86,6 +104,9 @@ export const dienstplanungApi = {
 
   getSollIst: (year: number, month: number) =>
     apiClient.get<SollIstResponse>(`/api/v1/shifts/soll-ist/${year}/${month}`),
+
+  getMonthlyShifts: (year: number, month: number) =>
+    apiClient.get<MonthlyShiftsResponse>(`/api/v1/shifts/${year}/${month}`),
 
   verifyPin: (staffId: string, pin: string) =>
     apiClient.post<{ verified: boolean }>("/api/v1/self-service/verify-pin", { staffId, pin }),
