@@ -3,7 +3,8 @@
 import { Suspense, useState, useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { usePflegebudgetSummary, useLeistungsplanungen } from "@/hooks/useLeistungsplanung";
+import { LeistungsplanungWorkbench } from "@/components/leistungsplanung/LeistungsplanungWorkbench";
+import { useTenant } from "@/contexts/TenantContext";
 import { AddressAutocomplete } from "@/components/molecules/AddressAutocomplete";
 import { PflegegradVerlauf } from "@/components/molecules/PflegegradVerlauf";
 
@@ -1191,101 +1192,13 @@ function ChevronIcon({ className }: { className?: string }) {
 }
 
 function LeistungsplanungTab({ patientId }: { patientId: string }) {
-  const now = new Date();
-  const { data: budget, isLoading: budgetLoading } = usePflegebudgetSummary(
-    patientId,
-    now.getFullYear(),
-    now.getMonth() + 1
-  );
-  const { data: leistungsplanungen, isLoading: lpLoading } = useLeistungsplanungen(patientId);
-
-  const isLoading = budgetLoading || lpLoading;
-
-  if (isLoading) {
-    return (
-      <div className="flex flex-col items-center justify-center py-16 gap-3">
-        <div className="w-12 h-12 rounded-full bg-gray-100 animate-pulse" />
-        <p className="text-sm font-medium text-gray-500">Lade Leistungsplanung...</p>
-      </div>
-    );
-  }
-
-  const activeKv = leistungsplanungen?.[0];
-
+  const { activeTenantId, activeTenant } = useTenant();
   return (
-    <div className="space-y-6">
-      {/* Active KV Info */}
-      {activeKv && (
-        <section className="bg-white rounded-xl border border-gray-200 overflow-hidden">
-          <div className="px-4 py-2.5 border-b border-gray-100 flex items-center justify-between">
-            <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wide">
-              Aktiver Kostenvoranschlag
-            </h3>
-            <LeistungsplanungStatusBadge status={activeKv.status} />
-          </div>
-          <dl className="divide-y divide-gray-100">
-            {activeKv.validFrom && (
-              <Row label="Gültig von">
-                <span className="text-sm font-medium text-gray-900">
-                  {new Date(activeKv.validFrom).toLocaleDateString("de-DE")}
-                </span>
-              </Row>
-            )}
-            {activeKv.validTo && (
-              <Row label="Gültig bis">
-                <span className="text-sm font-medium text-gray-900">
-                  {new Date(activeKv.validTo).toLocaleDateString("de-DE")}
-                </span>
-              </Row>
-            )}
-            <Row label="Leistungsart">
-              <span className="text-sm font-medium text-gray-900">
-                {leistungsartLabel(activeKv.leistungsart)}
-              </span>
-            </Row>
-          </dl>
-        </section>
-      )}
-
-      {/* Budget Summary */}
-      {budget ? (
-        <section className="bg-white rounded-xl border border-gray-200 overflow-hidden">
-          <div className="px-4 py-2.5 border-b border-gray-100">
-            <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wide">
-              Budget Übersicht ({budget.pflegeGrad})
-            </h3>
-          </div>
-          <dl className="divide-y divide-gray-100">
-            <Row label="Gesamtbudget">
-              <span className="text-sm font-semibold text-gray-900">
-                {formatCents(budget.totalBudgetCents)}
-              </span>
-            </Row>
-            <Row label="Geplant">
-              <span className="text-sm font-medium text-gray-900">
-                {formatCents(budget.totalPlannedCents)}
-              </span>
-            </Row>
-            <Row label="Verfügbar">
-              <span className="text-sm font-medium text-gray-900">
-                {formatCents(Math.max(0, budget.totalBudgetCents - budget.totalPlannedCents))}
-              </span>
-            </Row>
-            {budget.overBudget && (
-              <Row label="Status">
-                <LeistungsplanungStatusBadge status="über Budget" />
-              </Row>
-            )}
-          </dl>
-        </section>
-      ) : (
-        <EmptyState
-          icon={CalendarIcon}
-          title="Keine Budgetdaten"
-          description="Für diesen Klienten liegen noch keine Budgetdaten vor."
-        />
-      )}
-    </div>
+    <LeistungsplanungWorkbench
+      patientId={patientId}
+      tenantId={activeTenantId ?? ""}
+      bundesland={activeTenant?.bundesland ?? "NRW"}
+    />
   );
 }
 
@@ -1808,26 +1721,6 @@ function XIcon({ className }: { className?: string }) {
   );
 }
 
-function CalendarIcon({ className }: { className?: string }) {
-  return (
-    <svg
-      className={className}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={2}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
-      <line x1="16" y1="2" x2="16" y2="6" />
-      <line x1="8" y1="2" x2="8" y2="6" />
-      <line x1="3" y1="10" x2="21" y2="10" />
-    </svg>
-  );
-}
-
 function DocumentIcon({ className }: { className?: string }) {
   return (
     <svg
@@ -1935,75 +1828,5 @@ function ArrowRightIcon({ className }: { className?: string }) {
       <line x1="5" y1="12" x2="19" y2="12" />
       <polyline points="12 5 19 12 12 19" />
     </svg>
-  );
-}
-
-// ─── Leistungsplanung Helpers ─────────────────────────────────────────────────
-
-function formatCents(cents: number): string {
-  return new Intl.NumberFormat("de-DE", {
-    style: "currency",
-    currency: "EUR",
-  }).format(cents / 100);
-}
-
-function leistungsartLabel(art: string): string {
-  const labels: Record<string, string> = {
-    sgb_xi_37: "§37 SGB XI",
-    sgb_xi_36: "§36 SGB XI",
-    sgb_xi_45b: "§45b SGB XI",
-    sgb_v: "SGB V",
-  };
-  return labels[art] || art;
-}
-
-function formatMonth(monthStr: string): string {
-  const parts = monthStr.split("-");
-  const year = parts[0];
-  const month = parts[1];
-  if (!year || !month) return monthStr;
-  const date = new Date(Number.parseInt(year), Number.parseInt(month) - 1);
-  return date.toLocaleDateString("de-DE", { month: "short", year: "numeric" });
-}
-
-function LeistungsplanungStatusBadge({ status }: { status: string }) {
-  const styles: Record<string, string> = {
-    genehmigt: "bg-green-100 text-green-700",
-    eingereicht: "bg-blue-100 text-blue-700",
-    abgelehnt: "bg-red-100 text-red-700",
-    abgelaufen: "bg-gray-100 text-gray-600",
-    entwurf: "bg-yellow-100 text-yellow-700",
-    aktiv: "bg-green-100 text-green-700",
-    pausiert: "bg-yellow-100 text-yellow-700",
-    beendet: "bg-gray-100 text-gray-500",
-    abgerechnet: "bg-green-100 text-green-700",
-    signiert: "bg-blue-100 text-blue-700",
-  };
-  return (
-    <span
-      className={`text-xs font-medium px-2 py-0.5 rounded-full ${styles[status] || "bg-gray-100 text-gray-600"}`}
-    >
-      {status}
-    </span>
-  );
-}
-
-function EmptyState({
-  icon: Icon,
-  title,
-  description,
-}: {
-  icon: React.ComponentType<{ className?: string }>;
-  title: string;
-  description: string;
-}) {
-  return (
-    <div className="flex flex-col items-center justify-center py-16 gap-3 text-center">
-      <div className="w-12 h-12 rounded-full bg-gray-100 flex items-center justify-center">
-        <Icon className="w-6 h-6 text-gray-400" />
-      </div>
-      <p className="text-sm font-medium text-gray-700">{title}</p>
-      <p className="text-xs text-gray-400 max-w-xs">{description}</p>
-    </div>
   );
 }
