@@ -44,17 +44,33 @@ jobs:
           chmod 600 ~/.ssh/staging_key
           ssh-keyscan -H ${{ env.DEPLOY_HOST }} >> ~/.ssh/known_hosts 2>/dev/null
 
-      - name: Read staging DB credentials and open SSH tunnel
+      - name: Open DB tunnel via kubectl port-forward
         run: |
-          # Read the DB password from the k8s secret on the staging server
-          DB_PASS=$(ssh -i ~/.ssh/staging_key root@${{ env.DEPLOY_HOST }} \
-            "KUBECONFIG=/etc/rancher/k3s/k3s.yaml kubectl get secret aivio-pg-postgresql -n aivio-staging -o jsonpath='{.data.password}' | base64 -d")
-          # Open SSH tunnel: localhost:15432 → staging internal PG
-          ssh -i ~/.ssh/staging_key \
-            -f -N \
-            -L 15432:aivio-pg-postgresql.aivio-staging.svc.cluster.local:5432 \
+          # Read the authoritative DATABASE_URL from aivio-secrets
+          # (same source as the migration pod — guaranteed correct credentials)
+          DB_URL=$(ssh -i ~/.ssh/staging_key root@${{ env.DEPLOY_HOST }} \
+            "KUBECONFIG=/etc/rancher/k3s/k3s.yaml kubectl get secret aivio-secrets \
+             -n aivio-staging -o jsonpath='{.data.database-url}' | base64 -d")
+
+          # kubectl port-forward uses the k8s API to proxy the connection,
+          # so it works from the host OS without needing cluster-internal DNS resolution.
+          # The previous SSH -L approach with .svc.cluster.local failed because
+          # host-level DNS cannot resolve k8s-internal service names.
+          ssh -i ~/.ssh/staging_key root@${{ env.DEPLOY_HOST }} \
+            "KUBECONFIG=/etc/rancher/k3s/k3s.yaml nohup kubectl port-forward \
+             svc/aivio-pg-postgresql -n aivio-staging 15432:5432 \
+             >/tmp/pf-seed.log 2>&1 & sleep 3"
+
+          # SSH tunnel: runner localhost:15432 → staging host kubectl port-forward
+          ssh -i ~/.ssh/staging_key -f -N \
+            -L 15432:127.0.0.1:15432 \
             root@${{ env.DEPLOY_HOST }}
-          echo "DATABASE_URL=postgresql://aivio:${DB_PASS}@localhost:15432/aivio_staging" >> $GITHUB_ENV
+
+          # Replace the cluster-internal host:port with our local tunnel endpoint
+          # ?sslmode=disable: staging PG has no SSL configured; postgres.js defaults
+          # to TLS negotiation which causes ECONNRESET against an unencrypted server
+          LOCAL_DB_URL=$(echo "$DB_URL" | sed -E 's|@[^/]+/|@localhost:15432/|')
+          echo "DATABASE_URL=${LOCAL_DB_URL}?sslmode=disable" >> $GITHUB_ENV
 
       - name: Run Dienstplanung seed on staging database
         run: pnpm --filter=@aivio/db seed-dienstplanung
