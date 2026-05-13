@@ -3,6 +3,7 @@ import { z } from "zod";
 import { AuthService } from "../services/auth.js";
 import { OtpService } from "../services/otp.service.js";
 import { db } from "@aivio/db";
+import { createHubSpotContact } from "../../hubspot/services/hubspot-client.js";
 
 const BUNDESLAENDER = [
   "BW",
@@ -139,6 +140,11 @@ export async function registerAuthRoutes(fastify: any) {
           firstName: data.firstName,
           lastName: data.lastName,
           consentGivenAt: new Date(),
+        });
+        createHubSpotContact({
+          firstName: data.firstName,
+          lastName: data.lastName,
+          email: data.email,
         });
         return reply.code(201).send({
           ...result,
