@@ -266,4 +266,54 @@ export async function shiftsRoutes(fastify: FastifyInstance) {
       return reply.send({ year: y, month: m, summaries });
     }
   );
+
+  // POST /v1/shifts/:id/sick-report — Mark shift as sick + create availability
+  fastify.post(
+    "/v1/shifts/:id/sick-report",
+    { onRequest: [fastify.authenticate] },
+    async (request, reply) => {
+      const tenantId = request.user?.tenantId;
+      if (!tenantId) return reply.status(401).send({ error: "Unauthorized" });
+
+      try {
+        const { id } = request.params as { id: string };
+        const { SickReportService } = await import("../services/sick-report-service.js");
+        const svc = new SickReportService(tenantId);
+        const result = await svc.reportSick(id);
+        return reply.send(result);
+      } catch (error: any) {
+        if (error.message.includes("not found")) {
+          return reply.status(404).send({ error: error.message });
+        }
+        return reply.status(400).send({ error: error.message });
+      }
+    }
+  );
+
+  // GET /v1/shifts/substitution-candidates — Get substitution candidates for a shift
+  fastify.get(
+    "/v1/shifts/substitution-candidates",
+    { onRequest: [fastify.authenticate] },
+    async (request, reply) => {
+      const tenantId = request.user?.tenantId;
+      if (!tenantId) return reply.status(401).send({ error: "Unauthorized" });
+
+      try {
+        const { shiftId } = request.query as { shiftId?: string };
+        if (!shiftId) {
+          return reply.status(400).send({ error: "shiftId query parameter required" });
+        }
+
+        const { SubstitutionService } = await import("../services/substitution-service.js");
+        const svc = new SubstitutionService(tenantId);
+        const candidates = await svc.getSubstitutionCandidates(shiftId);
+        return reply.send({ candidates });
+      } catch (error: any) {
+        if (error.message.includes("not found")) {
+          return reply.status(404).send({ error: error.message });
+        }
+        return reply.status(400).send({ error: error.message });
+      }
+    }
+  );
 }
