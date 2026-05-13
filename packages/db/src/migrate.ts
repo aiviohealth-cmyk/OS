@@ -25,6 +25,18 @@ const REPAIR_SQL = [
   "ALTER TABLE tenants ADD COLUMN IF NOT EXISTS grace_period_end timestamptz",
   // Set trialing for any tenants with null subscription_status so billing middleware allows access
   "UPDATE tenants SET subscription_status = 'trialing', trial_ends_at = now() + INTERVAL '365 days' WHERE subscription_status IS NULL",
+  // Additional Stripe + tenant columns that Drizzle schema expects (0018, 0038)
+  "ALTER TABLE tenants ADD COLUMN IF NOT EXISTS stripe_customer_id text",
+  "ALTER TABLE tenants ADD COLUMN IF NOT EXISTS stripe_subscription_id text",
+  "ALTER TABLE tenants ADD COLUMN IF NOT EXISTS current_period_end timestamptz",
+  "CREATE TABLE IF NOT EXISTS tenant_groups (id text PRIMARY KEY DEFAULT gen_random_uuid(), name varchar(255) NOT NULL, holding_name varchar(255), holding_address jsonb, created_at timestamptz NOT NULL DEFAULT now(), updated_at timestamptz NOT NULL DEFAULT now())",
+  "ALTER TABLE tenants ADD COLUMN IF NOT EXISTS group_id text REFERENCES tenant_groups(id) ON DELETE SET NULL",
+  "ALTER TABLE tenants ADD COLUMN IF NOT EXISTS billing_invoice_target varchar(10) NOT NULL DEFAULT 'self'",
+  // tenant_config columns (0027, 0042)
+  "ALTER TABLE tenant_config ADD COLUMN IF NOT EXISTS self_service_enabled boolean NOT NULL DEFAULT true",
+  "ALTER TABLE tenant_config ADD COLUMN IF NOT EXISTS availability_feature_enabled boolean NOT NULL DEFAULT true",
+  "ALTER TABLE tenant_config ADD COLUMN IF NOT EXISTS default_payment_term_type text",
+  "ALTER TABLE tenant_config ADD COLUMN IF NOT EXISTS default_factoring_days integer",
   // vehicle_type enum + new values (0046 + 1942 fix)
   "DO $$ BEGIN CREATE TYPE vehicle_type AS ENUM ('pkw', 'e_pkw', 'transporter', 'kleinbus', 'roller', 'fahrrad', 'e-bike', 'other'); EXCEPTION WHEN duplicate_object THEN null; END $$",
   "ALTER TYPE vehicle_type ADD VALUE IF NOT EXISTS 'e_pkw'",
