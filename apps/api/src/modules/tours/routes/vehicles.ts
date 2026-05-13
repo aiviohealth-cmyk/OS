@@ -14,7 +14,7 @@ const VEHICLE_FIELDS = {
 
 export default async function vehiclesRoutes(fastify: FastifyInstance) {
   fastify.get(
-    "/v1/vehicles",
+    "/api/v1/vehicles",
     {
       onRequest: [fastify.authenticate],
       schema: {
@@ -69,7 +69,7 @@ export default async function vehiclesRoutes(fastify: FastifyInstance) {
   );
 
   fastify.post(
-    "/v1/vehicles",
+    "/api/v1/vehicles",
     {
       onRequest: [fastify.authenticate],
       schema: {
@@ -109,7 +109,7 @@ export default async function vehiclesRoutes(fastify: FastifyInstance) {
   );
 
   fastify.patch(
-    "/v1/vehicles/:id",
+    "/api/v1/vehicles/:id",
     {
       onRequest: [fastify.authenticate],
       schema: {
@@ -158,7 +158,7 @@ export default async function vehiclesRoutes(fastify: FastifyInstance) {
   );
 
   fastify.get(
-    "/v1/vehicles/:id/logbook",
+    "/api/v1/vehicles/:id/logbook",
     {
       onRequest: [fastify.authenticate],
       schema: {
@@ -199,7 +199,7 @@ export default async function vehiclesRoutes(fastify: FastifyInstance) {
   );
 
   fastify.post(
-    "/v1/vehicles/:id/logbook",
+    "/api/v1/vehicles/:id/logbook",
     {
       onRequest: [fastify.authenticate],
       schema: {
@@ -238,7 +238,7 @@ export default async function vehiclesRoutes(fastify: FastifyInstance) {
   );
 
   fastify.patch(
-    "/v1/vehicles/:id/logbook",
+    "/api/v1/vehicles/:id/logbook",
     {
       onRequest: [fastify.authenticate],
       schema: {
@@ -290,7 +290,7 @@ export default async function vehiclesRoutes(fastify: FastifyInstance) {
   );
 
   fastify.delete(
-    "/v1/vehicles/:id/logbook/:logbookId",
+    "/api/v1/vehicles/:id/logbook/:logbookId",
     {
       onRequest: [fastify.authenticate],
       schema: {
@@ -328,7 +328,7 @@ export default async function vehiclesRoutes(fastify: FastifyInstance) {
   );
 
   fastify.get(
-    "/v1/vehicles/:id/drivers",
+    "/api/v1/vehicles/:id/drivers",
     {
       onRequest: [fastify.authenticate],
       schema: {
@@ -371,7 +371,7 @@ export default async function vehiclesRoutes(fastify: FastifyInstance) {
   );
 
   fastify.post(
-    "/v1/vehicles/:id/drivers",
+    "/api/v1/vehicles/:id/drivers",
     {
       onRequest: [fastify.authenticate],
       schema: {
@@ -408,7 +408,7 @@ export default async function vehiclesRoutes(fastify: FastifyInstance) {
   );
 
   fastify.patch(
-    "/v1/vehicles/:id/drivers/:assignmentId",
+    "/api/v1/vehicles/:id/drivers/:assignmentId",
     {
       onRequest: [fastify.authenticate],
       schema: {
@@ -460,7 +460,7 @@ export default async function vehiclesRoutes(fastify: FastifyInstance) {
   );
 
   fastify.delete(
-    "/v1/vehicles/:id/drivers/:assignmentId",
+    "/api/v1/vehicles/:id/drivers/:assignmentId",
     {
       onRequest: [fastify.authenticate],
       schema: {
