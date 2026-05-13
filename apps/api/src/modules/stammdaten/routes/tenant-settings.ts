@@ -51,7 +51,7 @@ export async function registerTenantSettingsRoutes(fastify: any) {
     }
   );
 
-  // PUT /api/v1/settings/tenant/config — upsert Organisationsdaten
+  // PUT /api/v1/settings/tenant/config — upsert Organisationsdaten (+ name/ikNummer on tenants table)
   fastify.put(
     "/api/v1/settings/tenant/config",
     {
@@ -60,6 +60,8 @@ export async function registerTenantSettingsRoutes(fastify: any) {
         body: {
           type: "object",
           properties: {
+            name: { type: "string", nullable: true },
+            ikNummer: { type: "string", nullable: true },
             logoUrl: { type: "string", nullable: true },
             strasseHausnummer: { type: "string", nullable: true },
             plzOrt: { type: "string", nullable: true },
@@ -75,6 +77,8 @@ export async function registerTenantSettingsRoutes(fastify: any) {
       try {
         const tenantId = (request.user as any).tenantId;
         const body = request.body as {
+          name?: string | null;
+          ikNummer?: string | null;
           logoUrl?: string | null;
           strasseHausnummer?: string | null;
           plzOrt?: string | null;
@@ -84,6 +88,16 @@ export async function registerTenantSettingsRoutes(fastify: any) {
           datenschutzbeauftragterEmail?: string | null;
         };
 
+        // Update name and ikNummer on the tenants table if provided
+        const tenantUpdates: Record<string, unknown> = {};
+        if (body.name !== undefined) tenantUpdates.name = body.name;
+        if (body.ikNummer !== undefined) tenantUpdates.ikNummer = body.ikNummer;
+        if (Object.keys(tenantUpdates).length > 0) {
+          await db.update(tenants).set(tenantUpdates).where(eq(tenants.id, tenantId));
+        }
+
+        const { name: _name, ikNummer: _ikNummer, ...configBody } = body;
+
         const [existing] = await db
           .select({ tenantId: tenantConfig.tenantId })
           .from(tenantConfig)
@@ -92,10 +106,10 @@ export async function registerTenantSettingsRoutes(fastify: any) {
         if (existing) {
           await db
             .update(tenantConfig)
-            .set({ ...body, updatedAt: new Date() })
+            .set({ ...configBody, updatedAt: new Date() })
             .where(eq(tenantConfig.tenantId, tenantId));
         } else {
-          await db.insert(tenantConfig).values({ tenantId, ...body });
+          await db.insert(tenantConfig).values({ tenantId, ...configBody });
         }
 
         const [updated] = await db

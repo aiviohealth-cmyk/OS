@@ -241,7 +241,7 @@ export interface Vehicle {
   id: string;
   name: string;
   licensePlate: string | null;
-  type: "pkw" | "transporter" | "fahrrad" | "e-bike" | "other";
+  type: "pkw" | "e_pkw" | "transporter" | "kleinbus" | "roller" | "other";
   status: "active" | "inactive" | "in_maintenance";
   capacityPersons: number;
   notes: string | null;
