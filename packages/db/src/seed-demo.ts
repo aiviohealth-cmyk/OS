@@ -155,6 +155,27 @@ if (existing.length === 0) {
   console.log(`ℹ️  Board demo user already exists: ${DEMO_EMAIL}`);
 }
 
+// Ensure CEO user is associated with the tenant (for staging)
+const CEO_EMAIL = "ceo@aivio.health";
+const ceoUser = await db
+  .select({ id: schema.users.id, tenantId: schema.users.tenantId })
+  .from(schema.users)
+  .where(eq(schema.users.email, CEO_EMAIL))
+  .limit(1);
+
+if (ceoUser.length > 0) {
+  const firstCeoUser = ceoUser[0];
+  if (firstCeoUser && firstCeoUser.tenantId !== TENANT_ID) {
+    await db
+      .update(schema.users)
+      .set({ tenantId: TENANT_ID })
+      .where(eq(schema.users.email, CEO_EMAIL));
+    console.log(`✅ CEO user ${CEO_EMAIL} associated with tenant ${TENANT_ID}`);
+  } else {
+    console.log(`ℹ️  CEO user already associated with tenant ${TENANT_ID}`);
+  }
+}
+
 // Tenant config with aktivierteLkIds (idempotent)
 await db
   .insert(schema.tenantConfig)
@@ -428,6 +449,67 @@ const demoLogbook: schema.NewVehicleLogbook[] = [
 ];
 await db.insert(schema.vehicleLogbook).values(demoLogbook).onConflictDoNothing();
 console.log("✅ Vehicle logbook entries seeded: 3 entries");
+
+// Sub-tenants seeding (Teilmandanten)
+const existingSubTenants = await db
+  .select({ id: schema.subTenants.id })
+  .from(schema.subTenants)
+  .where(eq(schema.subTenants.tenantId, TENANT_ID))
+  .limit(1);
+
+if (existingSubTenants.length === 0) {
+  const subTenantsData = [
+    {
+      tenantId: TENANT_ID,
+      name: "Zentrale Düsseldorf",
+      address: {
+        street: "Königsallee 61",
+        postalCode: "40212",
+        city: "Düsseldorf",
+        country: "DE",
+      },
+      contactPerson: "Petra Meier",
+      phoneNumber: "+49 211 1234567",
+      email: "duesseldorf@sonnenschein.pflege",
+      isActive: true,
+      isDraft: false,
+    },
+    {
+      tenantId: TENANT_ID,
+      name: "Filiale Köln",
+      address: {
+        street: "Hohe Straße 78",
+        postalCode: "50667",
+        city: "Köln",
+        country: "DE",
+      },
+      contactPerson: "Thomas Weber",
+      phoneNumber: "+49 221 9876543",
+      email: "koeln@sonnenschein.pflege",
+      isActive: true,
+      isDraft: false,
+    },
+    {
+      tenantId: TENANT_ID,
+      name: "Filiale Dortmund",
+      address: {
+        street: "Westenhellweg 150",
+        postalCode: "44135",
+        city: "Dortmund",
+        country: "DE",
+      },
+      contactPerson: "Sabine Hoffmann",
+      phoneNumber: "+49 231 1122334",
+      email: "dortmund@sonnenschein.pflege",
+      isActive: true,
+      isDraft: false,
+    },
+  ];
+  await db.insert(schema.subTenants).values(subTenantsData);
+  console.log("✅ Sub-tenants seeded: 3 branch offices (Düsseldorf, Köln, Dortmund)");
+} else {
+  console.log("ℹ️  Sub-tenants already exist, skipping");
+}
 
 // GKV directory seeding (idempotent)
 const existingGkv = await db
