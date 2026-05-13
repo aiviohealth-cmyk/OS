@@ -6,7 +6,12 @@ import { dienstplanungApi, type SollIstEntry } from "@/lib/api/dienstplanung";
 import { useAuth } from "@/hooks/useAuth";
 import { SelfServiceTab } from "./SelfServiceTab";
 import { AdminSelfServiceTab } from "./AdminSelfServiceTab";
-import { MitarbeiterTageGrid, type ShiftEntry, type DaySummary, type StaffSummary } from "./MitarbeiterTageGrid";
+import {
+  MitarbeiterTageGrid,
+  type ShiftEntry,
+  type DaySummary,
+  type StaffSummary,
+} from "./MitarbeiterTageGrid";
 
 const MONTHS = [
   "Januar",
@@ -216,44 +221,43 @@ function MonatsansichtTab({
           Wird geladen…
         </div>
       ) : (
-          <div className="space-y-4">
-            <MitarbeiterTageGrid
-              year={year}
-              month={month}
-              entries={[]}
-              daySummaries={[]}
-              staffSummaries={sollIstEntries.map((entry) => ({
-                staffId: entry.staffId,
-                staffName: entry.staffName,
-                sollHours: entry.sollHours,
-                istHours: entry.istHours,
-                vacationDays: 0,
-                sickDays: 0,
-              }))}
-              onCellClick={(entry) => console.log("Cell clicked:", entry)}
-              onStaffClick={(staffId) => console.log("Staff clicked:", staffId)}
-              onDayClick={(date) => console.log("Day clicked:", date)}
-            />
+        <div className="space-y-4">
+          <MitarbeiterTageGrid
+            year={year}
+            month={month}
+            entries={[]}
+            daySummaries={[]}
+            staffSummaries={sollIstEntries.map((entry) => ({
+              staffId: entry.staffId,
+              staffName: entry.staffName,
+              sollHours: entry.sollHours,
+              istHours: entry.istHours,
+              vacationDays: 0,
+              sickDays: 0,
+            }))}
+            onCellClick={(entry) => console.log("Cell clicked:", entry)}
+            onStaffClick={(staffId) => console.log("Staff clicked:", staffId)}
+            onDayClick={(date) => console.log("Day clicked:", date)}
+          />
 
-            {/* Ampel-Legende */}
-            <div className="flex items-center gap-4 text-sm text-gray-600">
-              <span className="font-medium">Ampel-Status:</span>
-              <div className="flex items-center gap-1">
-                <span className="inline-flex w-3 h-3 rounded-full bg-green-500" />
-                <span>100%+ abgedeckt</span>
-              </div>
-              <div className="flex items-center gap-1">
-                <span className="inline-flex w-3 h-3 rounded-full bg-yellow-500" />
-                <span>80-99% abgedeckt</span>
-              </div>
-              <div className="flex items-center gap-1">
-                <span className="inline-flex w-3 h-3 rounded-full bg-red-500" />
-                <span>&lt;80% abgedeckt</span>
-              </div>
+          {/* Ampel-Legende */}
+          <div className="flex items-center gap-4 text-sm text-gray-600">
+            <span className="font-medium">Ampel-Status:</span>
+            <div className="flex items-center gap-1">
+              <span className="inline-flex w-3 h-3 rounded-full bg-green-500" />
+              <span>100%+ abgedeckt</span>
+            </div>
+            <div className="flex items-center gap-1">
+              <span className="inline-flex w-3 h-3 rounded-full bg-yellow-500" />
+              <span>80-99% abgedeckt</span>
+            </div>
+            <div className="flex items-center gap-1">
+              <span className="inline-flex w-3 h-3 rounded-full bg-red-500" />
+              <span>&lt;80% abgedeckt</span>
             </div>
           </div>
-        )}
-      </div>
+        </div>
+      )}
     </div>
   );
 }

@@ -31,12 +31,12 @@ export interface StaffSummary {
   sickDays: number;
 }
 
-export function getAmpelStatus(sollHours: number, istHours: number): 'grün' | 'gelb' | 'rot' {
-  if (sollHours === 0) return 'grün';
+export function getAmpelStatus(sollHours: number, istHours: number): "grün" | "gelb" | "rot" {
+  if (sollHours === 0) return "grün";
   const diff = istHours - sollHours;
-  if (diff >= -2) return 'grün';
-  if (diff > -8) return 'gelb';
-  return 'rot';
+  if (diff >= -2) return "grün";
+  if (diff > -8) return "gelb";
+  return "rot";
 }
 
 interface MitarbeiterTageGridProps {
@@ -54,7 +54,12 @@ const SHIFT_CONFIG = {
   früh: { label: "F", color: "bg-blue-500", textColor: "text-blue-600", bgSoft: "bg-blue-50" },
   spät: { label: "S", color: "bg-green-500", textColor: "text-green-600", bgSoft: "bg-green-50" },
   nacht: { label: "N", color: "bg-slate-700", textColor: "text-slate-700", bgSoft: "bg-slate-50" },
-  urlaub: { label: "U", color: "bg-orange-400", textColor: "text-orange-600", bgSoft: "bg-orange-50" },
+  urlaub: {
+    label: "U",
+    color: "bg-orange-400",
+    textColor: "text-orange-600",
+    bgSoft: "bg-orange-50",
+  },
   krank: { label: "K", color: "bg-red-500", textColor: "text-red-600", bgSoft: "bg-red-50" },
   frei: { label: "-", color: "bg-gray-200", textColor: "text-gray-400", bgSoft: "bg-gray-50" },
 };
@@ -77,10 +82,8 @@ export function MitarbeiterTageGrid({
 }: MitarbeiterTageGridProps) {
   const daysInMonth = new Date(year, month, 0).getDate();
   const days = Array.from({ length: daysInMonth }, (_, i) => i + 1);
-  
-  const uniqueStaff = Array.from(
-    new Map(entries.map((e) => [e.staffId, e])).values()
-  ).map((e) => ({
+
+  const uniqueStaff = Array.from(new Map(entries.map((e) => [e.staffId, e])).values()).map((e) => ({
     staffId: e.staffId,
     staffName: e.staffName,
   }));
@@ -130,9 +133,13 @@ export function MitarbeiterTageGrid({
                   <th
                     key={day}
                     className={`px-3 py-3 text-center border-r border-gray-200 min-w-[60px] cursor-pointer hover:bg-gray-100 ${
-                      summary ? `border-b-4 ${summary.status === 'grün' ? 'border-green-500' : summary.status === 'gelb' ? 'border-yellow-500' : 'border-red-500'}` : ''
+                      summary
+                        ? `border-b-4 ${summary.status === "grün" ? "border-green-500" : summary.status === "gelb" ? "border-yellow-500" : "border-red-500"}`
+                        : ""
                     }`}
                     onClick={() => handleDayClick(day)}
+                    onKeyDown={(e) => e.key === "Enter" && handleDayClick(day)}
+                    scope="col"
                   >
                     <div className="text-xs text-gray-500 uppercase">{dayOfWeek}</div>
                     <div className="font-medium text-gray-900">{day}</div>
@@ -165,11 +172,14 @@ export function MitarbeiterTageGrid({
 
               return (
                 <tr key={staff.staffId} className="hover:bg-gray-50">
-                  <td
-                    className="px-4 py-3 font-medium text-gray-900 border-r border-gray-200 sticky left-0 bg-white z-10 cursor-pointer hover:bg-gray-50"
-                    onClick={() => handleStaffClick(staff.staffId, staff.staffName)}
-                  >
-                    {staff.staffName}
+                  <td className="border-r border-gray-200 sticky left-0 bg-white z-10">
+                    <button
+                      type="button"
+                      className="w-full px-4 py-3 text-left font-medium text-gray-900 hover:bg-gray-50"
+                      onClick={() => handleStaffClick(staff.staffId, staff.staffName)}
+                    >
+                      {staff.staffName}
+                    </button>
                   </td>
                   {days.map((day) => {
                     const entry = getEntryForDate(staff.staffId, day);
@@ -179,13 +189,15 @@ export function MitarbeiterTageGrid({
                     return (
                       <td
                         key={day}
-                        className={`px-3 py-3 text-center border-r border-gray-200 cursor-pointer hover:opacity-80 transition-opacity ${
-                          entry ? config.bgSoft : ""
-                        }`}
-                        onClick={() => entry && handleCellClick(entry)}
+                        className={`text-center border-r border-gray-200 ${entry ? config.bgSoft : ""}`}
                       >
                         {entry ? (
-                          <div className="flex flex-col items-center gap-1">
+                          <button
+                            type="button"
+                            className="w-full px-3 py-3 flex flex-col items-center gap-1 hover:opacity-80 transition-opacity"
+                            onClick={() => handleCellClick(entry)}
+                            aria-label={`${config.label} ${entry.startTime ?? ""}-${entry.endTime ?? ""}`}
+                          >
                             <span
                               className={`inline-flex items-center justify-center w-8 h-8 rounded ${config.color} text-white text-xs font-bold`}
                             >
@@ -201,9 +213,9 @@ export function MitarbeiterTageGrid({
                                 {entry.startTime}-{entry.endTime}
                               </span>
                             )}
-                          </div>
+                          </button>
                         ) : (
-                          <span className="text-gray-300">-</span>
+                          <span className="block px-3 py-3 text-gray-300">-</span>
                         )}
                       </td>
                     );
@@ -233,11 +245,13 @@ export function MitarbeiterTageGrid({
                       summary && summary.sollHours - summary.istHours < 0
                         ? "text-red-600"
                         : summary && summary.sollHours - summary.istHours > 0
-                        ? "text-green-600"
-                        : "text-gray-500"
+                          ? "text-green-600"
+                          : "text-gray-500"
                     }`}
                   >
-                    {summary ? `${(summary.sollHours - summary.istHours) > 0 ? "+" : ""}${(summary.sollHours - summary.istHours).toFixed(1)}` : "0.0"}
+                    {summary
+                      ? `${(summary.sollHours - summary.istHours) > 0 ? "+" : ""}${(summary.sollHours - summary.istHours).toFixed(1)}`
+                      : "0.0"}
                   </td>
                   <td className="px-4 py-3 text-center border-l-4 border-l-gray-300">
                     {summary && (summary.vacationDays > 0 || summary.sickDays > 0) ? (
