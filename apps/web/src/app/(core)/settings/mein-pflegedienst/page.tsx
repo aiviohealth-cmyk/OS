@@ -374,10 +374,14 @@ function OrgTab({
               )}
             </div>
             <div className="space-y-1">
-              <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">
+              <label
+                htmlFor="pd-plzort"
+                className="block text-sm font-medium text-slate-700 dark:text-slate-300"
+              >
                 PLZ & Ort <span className="text-red-600">*</span>
               </label>
               <Input
+                id="pd-plzort"
                 value={form.plzOrt}
                 onChange={(e) => {
                   set("plzOrt", e.target.value);
