@@ -2,7 +2,7 @@ import { scryptSync, randomBytes } from "node:crypto";
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
 import * as schema from "./schema/index.js";
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 
 const connectionString = process.env["DATABASE_URL"];
 if (!connectionString) throw new Error("DATABASE_URL is required");
@@ -10,7 +10,7 @@ if (!connectionString) throw new Error("DATABASE_URL is required");
 const client = postgres(connectionString, { max: 1 });
 const db = drizzle(client, { schema });
 
-const TENANT_ID = "test-tenant-001";
+const TENANT_ID = "sonnenschein-demo-001";
 const DEMO_EMAIL = "board@aivio.test";
 const DEMO_PASSWORD = "AivioDemo2026!";
 
@@ -32,7 +32,39 @@ await db
     bundesland: "NRW",
     ikNummer: "123456789",
   })
-  .onConflictDoNothing();
+  .onConflictDoUpdate({
+    target: schema.tenants.id,
+    set: {
+      name: "Test Pflegedienst",
+      slug: "test-pflegedienst",
+      bundesland: "NRW",
+      ikNummer: "123456789",
+    },
+  });
+
+// Idempotent tenant_config upsert (organization details)
+await db
+  .insert(schema.tenantConfig)
+  .values({
+    tenantId: TENANT_ID,
+    strasseHausnummer: "Musterstraße 123",
+    plzOrt: "10115 Berlin",
+    telefon: "+49 30 12345678",
+    email: "info@pflege-demo.de",
+    datenschutzbeauftragterName: "Max Mustermann",
+    datenschutzbeauftragterEmail: "dsb@pflege-demo.de",
+  })
+  .onConflictDoUpdate({
+    target: schema.tenantConfig.tenantId,
+    set: {
+      strasseHausnummer: "Musterstraße 123",
+      plzOrt: "10115 Berlin",
+      telefon: "+49 30 12345678",
+      email: "info@pflege-demo.de",
+      datenschutzbeauftragterName: "Max Mustermann",
+      datenschutzbeauftragterEmail: "dsb@pflege-demo.de",
+    },
+  });
 
 // Idempotent user upsert
 const existing = await db
@@ -94,7 +126,17 @@ const demoVehicles: schema.NewVehicle[] = [
     status: "active",
   },
 ];
-await db.insert(schema.vehicles).values(demoVehicles).onConflictDoNothing();
+await db
+  .insert(schema.vehicles)
+  .values(demoVehicles)
+  .onConflictDoUpdate({
+    target: schema.vehicles.licensePlate,
+    set: {
+      name: sql`excluded.name`,
+      type: sql`excluded.type`,
+      status: sql`excluded.status`,
+    },
+  });
 
 // GKV directory seeding (idempotent)
 const existingGkv = await db

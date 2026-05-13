@@ -38,3 +38,45 @@ Before asking for review, ensure the following pass on your branch:
 - `Build` (turbo build)
 
 Provide the CI run URL when requesting board review.
+
+### Common Patterns & Pitfalls
+
+#### Drizzle ORM — `onConflictDoUpdate` with excluded row
+
+`excluded` is **not** exported from `drizzle-orm`. To reference the PostgreSQL excluded pseudo-table in an upsert, use `sql` tagged template literals:
+
+```ts
+// ❌ WRONG — 'excluded' does not exist in drizzle-orm
+import { excluded } from "drizzle-orm";
+.onConflictDoUpdate({ set: { name: excluded.name } });
+
+// ✅ CORRECT
+import { sql } from "drizzle-orm";
+.onConflictDoUpdate({ set: { name: sql`excluded.name` } });
+```
+
+#### Biome Lint — `noLabelWithoutControl`
+
+`<label>` elements must be associated with a form control. Either:
+- Add `htmlFor="input-id"` to `<label>` and `id="input-id"` to the control, OR
+- Nest the control directly inside the `<label>`
+
+```tsx
+// ❌ WRONG
+<label>Name</label>
+<input name="name" />
+
+// ✅ CORRECT
+<label htmlFor="name">Name</label>
+<input id="name" name="name" />
+```
+
+#### TypeScript — Array index access may be undefined
+
+With `noUncheckedIndexedAccess`, `array[0]` returns `T | undefined`. Use destructuring or a non-null assertion after a length check:
+
+```ts
+const [first] = results;   // type: T | undefined — then guard with if (first)
+// or
+if (results.length > 0) { const item = results[0]!; }
+```
