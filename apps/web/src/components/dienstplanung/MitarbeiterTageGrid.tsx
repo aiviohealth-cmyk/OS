@@ -33,9 +33,9 @@ export interface StaffSummary {
 
 export function getAmpelStatus(sollHours: number, istHours: number): 'grün' | 'gelb' | 'rot' {
   if (sollHours === 0) return 'grün';
-  const coverage = istHours / sollHours;
-  if (coverage >= 1) return 'grün';
-  if (coverage >= 0.8) return 'gelb';
+  const diff = istHours - sollHours;
+  if (diff >= -2) return 'grün';
+  if (diff > -8) return 'gelb';
   return 'rot';
 }
 
