@@ -32,9 +32,10 @@ const REPAIR_SQL = [
   "CREATE TABLE IF NOT EXISTS tenant_groups (id text PRIMARY KEY DEFAULT gen_random_uuid(), name varchar(255) NOT NULL, holding_name varchar(255), holding_address jsonb, created_at timestamptz NOT NULL DEFAULT now(), updated_at timestamptz NOT NULL DEFAULT now())",
   "ALTER TABLE tenants ADD COLUMN IF NOT EXISTS group_id text REFERENCES tenant_groups(id) ON DELETE SET NULL",
   "ALTER TABLE tenants ADD COLUMN IF NOT EXISTS billing_invoice_target varchar(10) NOT NULL DEFAULT 'self'",
-  // tenant_config columns (0027, 0042)
+  // tenant_config columns (0027, 0042, 0046)
   "ALTER TABLE tenant_config ADD COLUMN IF NOT EXISTS self_service_enabled boolean NOT NULL DEFAULT true",
   "ALTER TABLE tenant_config ADD COLUMN IF NOT EXISTS availability_feature_enabled boolean NOT NULL DEFAULT true",
+  "ALTER TABLE tenant_config ADD COLUMN IF NOT EXISTS aktivierte_lk_ids TEXT[] NOT NULL DEFAULT '{}'",
   "ALTER TABLE tenant_config ADD COLUMN IF NOT EXISTS default_payment_term_type text",
   "ALTER TABLE tenant_config ADD COLUMN IF NOT EXISTS default_factoring_days integer",
   // vehicle_type enum + new values (0046 + 1942 fix)
