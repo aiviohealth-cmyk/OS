@@ -156,6 +156,7 @@ export const dienstplanungApi = {
       )
       .then((r) => r.candidates),
 
+
   verifyPin: (staffId: string, pin: string) =>
     apiClient.post<{ verified: boolean }>("/api/v1/self-service/verify-pin", { staffId, pin }),
 
