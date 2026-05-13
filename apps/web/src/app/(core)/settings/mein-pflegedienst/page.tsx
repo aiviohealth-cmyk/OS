@@ -7,6 +7,7 @@ import { Button } from "@/components/atoms/Button";
 import { Input } from "@/components/atoms/Input";
 import { Modal } from "@/components/molecules/Modal";
 import { AddressAutocomplete } from "@/components/molecules/AddressAutocomplete";
+import { tourAPI, type VehicleLogbookEntry, type VehicleDriverAssignment } from "@/lib/api/tours";
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -1290,6 +1291,21 @@ interface VehicleFormData {
   status: Vehicle["status"];
 }
 
+interface LogbookEntryForm {
+  userId: string;
+  reason: "tour" | "maintenance" | "private_use" | "other";
+  startedAt: string;
+  startMileage: string;
+  notes: string;
+}
+
+interface DriverAssignmentForm {
+  userId: string;
+  validFrom: string;
+  validTo: string;
+  notes: string;
+}
+
 function VehicleModal({
   vehicle,
   onClose,
@@ -1444,6 +1460,25 @@ function FuhrparkTab({ onSaved }: { onSaved: (msg: string) => void }) {
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
   const [loading, setLoading] = useState(true);
   const [modalVehicle, setModalVehicle] = useState<Vehicle | null | "new">(null);
+  const [selectedVehicle, setSelectedVehicle] = useState<Vehicle | null>(null);
+  const [logbook, setLogbook] = useState<VehicleLogbookEntry[]>([]);
+  const [drivers, setDrivers] = useState<VehicleDriverAssignment[]>([]);
+  const [users, setUsers] = useState<{ id: string; name: string }[]>([]);
+  const [showLogbookModal, setShowLogbookModal] = useState(false);
+  const [showDriverModal, setShowDriverModal] = useState(false);
+  const [logbookForm, setLogbookForm] = useState<LogbookEntryForm>({
+    userId: "",
+    reason: "tour",
+    startedAt: new Date().toISOString().slice(0, 16),
+    startMileage: "",
+    notes: "",
+  });
+  const [driverForm, setDriverForm] = useState<DriverAssignmentForm>({
+    userId: "",
+    validFrom: new Date().toISOString().split("T")[0]!,
+    validTo: "",
+    notes: "",
+  });
 
   const load = useCallback(() => {
     apiClient
@@ -1453,9 +1488,126 @@ function FuhrparkTab({ onSaved }: { onSaved: (msg: string) => void }) {
       .finally(() => setLoading(false));
   }, []);
 
+  const loadUsers = useCallback(async () => {
+    try {
+      const response = await fetch("/api/v1/staff");
+      if (response.ok) {
+        const result = await response.json();
+        const staff = result.data || result;
+        setUsers(
+          Array.isArray(staff)
+            ? staff.map((s: any) => ({
+                id: s.id,
+                name: `${s.firstName} ${s.lastName}`,
+              }))
+            : []
+        );
+      }
+    } catch (err) {
+      console.error("Failed to load users:", err);
+    }
+  }, []);
+
   useEffect(() => {
     load();
-  }, [load]);
+    loadUsers();
+  }, [load, loadUsers]);
+
+  const handleSelectVehicle = useCallback(async (vehicle: Vehicle) => {
+    setSelectedVehicle(vehicle);
+    try {
+      const [logbookData, driverData] = await Promise.all([
+        tourAPI.getVehicleLogbook(vehicle.id),
+        tourAPI.getVehicleDrivers(vehicle.id),
+      ]);
+      setLogbook(logbookData);
+      setDrivers(driverData);
+    } catch (err) {
+      console.error("Failed to load vehicle details:", err);
+    }
+  }, []);
+
+  const handleCreateLogbookEntry = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!selectedVehicle) return;
+
+    try {
+      await tourAPI.createLogbookEntry(selectedVehicle.id, {
+        userId: logbookForm.userId,
+        reason: logbookForm.reason,
+        status: "active",
+        startedAt: new Date(logbookForm.startedAt).toISOString(),
+        endedAt: null,
+        startMileage: logbookForm.startMileage ? Number.parseFloat(logbookForm.startMileage) : null,
+        endMileage: null,
+        notes: logbookForm.notes || null,
+      });
+      setShowLogbookModal(false);
+      setLogbookForm({
+        userId: "",
+        reason: "tour",
+        startedAt: new Date().toISOString().slice(0, 16),
+        startMileage: "",
+        notes: "",
+      });
+      handleSelectVehicle(selectedVehicle);
+      onSaved("Fahrtenbucheintrag erstellt");
+    } catch (err) {
+      console.error("Failed to create logbook entry:", err);
+    }
+  };
+
+  const handleDeleteLogbookEntry = async (entryId: string) => {
+    if (!selectedVehicle) return;
+    if (!confirm("Eintrag wirklich löschen?")) return;
+
+    try {
+      await tourAPI.deleteLogbookEntry(selectedVehicle.id, entryId);
+      handleSelectVehicle(selectedVehicle);
+      onSaved("Fahrtenbucheintrag gelöscht");
+    } catch (err) {
+      console.error("Failed to delete logbook entry:", err);
+    }
+  };
+
+  const handleCreateDriverAssignment = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!selectedVehicle) return;
+
+    try {
+      await tourAPI.createDriverAssignment(selectedVehicle.id, {
+        userId: driverForm.userId,
+        validFrom: new Date(driverForm.validFrom).toISOString(),
+        validTo: driverForm.validTo ? new Date(driverForm.validTo).toISOString() : null,
+        notes: driverForm.notes || null,
+        status: "active",
+      });
+      setShowDriverModal(false);
+      setDriverForm({
+        userId: "",
+        validFrom: new Date().toISOString().split("T")[0]!,
+        validTo: "",
+        notes: "",
+      });
+      handleSelectVehicle(selectedVehicle);
+      onSaved("Fahrer zugewiesen");
+    } catch (err) {
+      console.error("Failed to create driver assignment:", err);
+    }
+  };
+
+  const handleDeleteDriverAssignment = async (assignmentId: string) => {
+    if (!selectedVehicle) return;
+    if (!confirm("Fahrer-Zuordnung wirklich löschen?")) return;
+
+    try {
+      await tourAPI.deleteDriverAssignment(selectedVehicle.id, assignmentId);
+      handleSelectVehicle(selectedVehicle);
+      onSaved("Fahrer-Zuordnung gelöscht");
+    } catch (err) {
+      console.error("Failed to delete driver assignment:", err);
+    }
+  };
 
   function handleSaved(v: Vehicle) {
     setVehicles((prev) => {
@@ -1481,62 +1633,158 @@ function FuhrparkTab({ onSaved }: { onSaved: (msg: string) => void }) {
           Noch keine Fahrzeuge hinterlegt.
         </div>
       ) : (
-        <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-700">
-          <table className="min-w-full text-sm">
-            <thead>
-              <tr className="border-b border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800">
-                <th className="text-left px-4 py-3 font-medium text-slate-600 dark:text-slate-400">
-                  Fahrzeug
-                </th>
-                <th className="text-left px-4 py-3 font-medium text-slate-600 dark:text-slate-400">
-                  Kennzeichen
-                </th>
-                <th className="text-left px-4 py-3 font-medium text-slate-600 dark:text-slate-400 hidden sm:table-cell">
-                  Typ
-                </th>
-                <th className="text-left px-4 py-3 font-medium text-slate-600 dark:text-slate-400 hidden sm:table-cell">
-                  Kap.
-                </th>
-                <th className="text-left px-4 py-3 font-medium text-slate-600 dark:text-slate-400">
-                  Status
-                </th>
-                <th className="px-4 py-3" />
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-200 dark:divide-slate-700 bg-white dark:bg-slate-900">
-              {vehicles.map((v) => (
-                <tr
-                  key={v.id}
-                  className="hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
-                >
-                  <td className="px-4 py-3 font-medium text-slate-900 dark:text-slate-50">
-                    {v.name}
-                  </td>
-                  <td className="px-4 py-3 text-slate-600 dark:text-slate-400 font-mono text-xs">
-                    {v.licensePlate ?? "–"}
-                  </td>
-                  <td className="px-4 py-3 text-slate-600 dark:text-slate-400 hidden sm:table-cell">
-                    {VEHICLE_TYPE_LABELS[v.type]}
-                  </td>
-                  <td className="px-4 py-3 text-slate-600 dark:text-slate-400 hidden sm:table-cell">
-                    {v.capacityPersons}
-                  </td>
-                  <td className="px-4 py-3">
-                    <VehicleStatusBadge status={v.status} />
-                  </td>
-                  <td className="px-4 py-3 text-right">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          {/* Vehicle List */}
+          <div className="space-y-2">
+            {vehicles.map((vehicle) => (
+              <button
+                key={vehicle.id}
+                type="button"
+                className={`w-full text-left p-3 border rounded-lg cursor-pointer transition ${
+                  selectedVehicle?.id === vehicle.id
+                    ? "border-blue-500 bg-blue-50"
+                    : "border-gray-200 hover:border-gray-300"
+                }`}
+                onClick={() => handleSelectVehicle(vehicle)}
+              >
+                <div className="flex justify-between items-start">
+                  <div>
+                    <h3 className="font-medium">{vehicle.name}</h3>
+                    <p className="text-sm text-gray-600">
+                      {vehicle.licensePlate} • {VEHICLE_TYPE_LABELS[vehicle.type]}
+                    </p>
+                    {vehicle.capacityPersons && (
+                      <p className="text-xs text-gray-500">
+                        Kapazität: {vehicle.capacityPersons} Personen
+                      </p>
+                    )}
+                  </div>
+                  <VehicleStatusBadge status={vehicle.status} />
+                </div>
+              </button>
+            ))}
+          </div>
+
+          {/* Vehicle Details */}
+          <div className="bg-white rounded-lg shadow p-4">
+            {selectedVehicle ? (
+              <div>
+                <div className="flex justify-between items-start mb-4">
+                  <div>
+                    <h2 className="text-lg font-semibold">{selectedVehicle.name}</h2>
+                    <p className="text-sm text-gray-600">
+                      {selectedVehicle.licensePlate} • {VEHICLE_TYPE_LABELS[selectedVehicle.type]}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setModalVehicle(selectedVehicle)}
+                    className="px-3 py-1 text-sm bg-gray-100 hover:bg-gray-200 rounded"
+                  >
+                    Bearbeiten
+                  </button>
+                </div>
+
+                {/* Current Driver */}
+                <div className="mb-6">
+                  <h3 className="font-medium mb-2">Aktueller Fahrer</h3>
+                  {drivers.length > 0 ? (
+                    <div className="flex items-center gap-2">
+                      <span className="text-blue-600">
+                        {users.find((u) => u.id === drivers[0]?.userId)?.name || drivers[0]?.userId}
+                      </span>
+                    </div>
+                  ) : (
+                    <p className="text-gray-500 text-sm">Kein Fahrer zugewiesen</p>
+                  )}
+                </div>
+
+                {/* Logbook */}
+                <div className="mb-6">
+                  <div className="flex justify-between items-center mb-2">
+                    <h3 className="font-medium">Fahrtenbuch</h3>
                     <button
                       type="button"
-                      onClick={() => setModalVehicle(v)}
-                      className="text-xs text-blue-600 dark:text-blue-400 hover:underline"
+                      onClick={() => setShowLogbookModal(true)}
+                      className="px-3 py-1 text-sm bg-blue-500 text-white rounded hover:bg-blue-600"
                     >
-                      Bearbeiten
+                      Eintrag hinzufügen
                     </button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+                  </div>
+                  {logbook.length > 0 ? (
+                    <div className="space-y-2">
+                      {logbook.map((entry) => (
+                        <div
+                          key={entry.id}
+                          className="p-2 border rounded text-sm flex justify-between items-center"
+                        >
+                          <div>
+                            <p className="font-medium">
+                              {new Date(entry.startedAt).toLocaleDateString()}
+                            </p>
+                            <p className="text-gray-600 text-xs">
+                              Grund: {entry.reason} • Nutzer: {entry.userId}
+                            </p>
+                            {entry.notes && <p className="text-gray-500 text-xs">{entry.notes}</p>}
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteLogbookEntry(entry.id)}
+                            className="text-red-500 hover:text-red-700 text-sm"
+                          >
+                            Löschen
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <p className="text-gray-500 text-sm">Keine Einträge</p>
+                  )}
+                </div>
+
+                {/* Driver Assignments */}
+                <div>
+                  <div className="flex justify-between items-center mb-2">
+                    <h3 className="font-medium">Fahrer-Zuweisungen</h3>
+                    <button
+                      type="button"
+                      onClick={() => setShowDriverModal(true)}
+                      className="px-3 py-1 text-sm bg-blue-500 text-white rounded hover:bg-blue-600"
+                    >
+                      Fahrer zuweisen
+                    </button>
+                  </div>
+                  {drivers.map((driver) => (
+                    <div
+                      key={driver.id}
+                      className="p-2 border rounded text-sm flex justify-between items-center mb-2"
+                    >
+                      <div>
+                        <p className="font-medium">
+                          {users.find((u) => u.id === driver.userId)?.name || driver.userId}
+                        </p>
+                        <p className="text-gray-600 text-xs">
+                          Gültig: {new Date(driver.validFrom).toLocaleDateString()} bis{" "}
+                          {driver.validTo
+                            ? new Date(driver.validTo).toLocaleDateString()
+                            : "unbegrenzt"}
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteDriverAssignment(driver.id)}
+                        className="text-red-500 hover:text-red-700 text-sm"
+                      >
+                        Löschen
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ) : (
+              <div className="text-center py-8 text-gray-500">Fahrzeug auswählen für Details</div>
+            )}
+          </div>
         </div>
       )}
 
@@ -1546,6 +1794,191 @@ function FuhrparkTab({ onSaved }: { onSaved: (msg: string) => void }) {
           onClose={() => setModalVehicle(null)}
           onSaved={handleSaved}
         />
+      )}
+
+      {/* Logbook Entry Modal */}
+      {showLogbookModal && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+          <div className="bg-white rounded-lg p-6 max-w-md w-full mx-4">
+            <h2 className="text-lg font-semibold mb-4">Fahrtenbuch-Eintrag</h2>
+            <form onSubmit={handleCreateLogbookEntry} className="space-y-4">
+              <div>
+                <label htmlFor="logbook-user" className="block text-sm font-medium mb-1">
+                  Nutzer
+                </label>
+                <select
+                  id="logbook-user"
+                  value={logbookForm.userId}
+                  onChange={(e) => setLogbookForm({ ...logbookForm, userId: e.target.value })}
+                  className="w-full border rounded px-3 py-2"
+                  required
+                >
+                  <option value="">Auswählen</option>
+                  {users.map((user) => (
+                    <option key={user.id} value={user.id}>
+                      {user.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label htmlFor="logbook-reason" className="block text-sm font-medium mb-1">
+                  Grund
+                </label>
+                <select
+                  id="logbook-reason"
+                  value={logbookForm.reason}
+                  onChange={(e) =>
+                    setLogbookForm({
+                      ...logbookForm,
+                      reason: e.target.value as LogbookEntryForm["reason"],
+                    })
+                  }
+                  className="w-full border rounded px-3 py-2"
+                >
+                  <option value="tour">Tour</option>
+                  <option value="maintenance">Wartung</option>
+                  <option value="private_use">Privatnutzung</option>
+                  <option value="other">Sonstige</option>
+                </select>
+              </div>
+              <div>
+                <label htmlFor="logbook-startedAt" className="block text-sm font-medium mb-1">
+                  Startzeit
+                </label>
+                <input
+                  id="logbook-startedAt"
+                  type="datetime-local"
+                  value={logbookForm.startedAt}
+                  onChange={(e) => setLogbookForm({ ...logbookForm, startedAt: e.target.value })}
+                  className="w-full border rounded px-3 py-2"
+                  required
+                />
+              </div>
+              <div>
+                <label htmlFor="logbook-mileage" className="block text-sm font-medium mb-1">
+                  Kilometerstand
+                </label>
+                <input
+                  id="logbook-mileage"
+                  type="number"
+                  value={logbookForm.startMileage}
+                  onChange={(e) => setLogbookForm({ ...logbookForm, startMileage: e.target.value })}
+                  className="w-full border rounded px-3 py-2"
+                />
+              </div>
+              <div>
+                <label htmlFor="logbook-notes" className="block text-sm font-medium mb-1">
+                  Notiz
+                </label>
+                <input
+                  id="logbook-notes"
+                  type="text"
+                  value={logbookForm.notes}
+                  onChange={(e) => setLogbookForm({ ...logbookForm, notes: e.target.value })}
+                  className="w-full border rounded px-3 py-2"
+                />
+              </div>
+              <div className="flex gap-2 justify-end mt-4">
+                <button
+                  type="button"
+                  onClick={() => setShowLogbookModal(false)}
+                  className="px-4 py-2 text-gray-700 bg-gray-100 rounded hover:bg-gray-200"
+                >
+                  Abbrechen
+                </button>
+                <button
+                  type="submit"
+                  className="px-4 py-2 text-white bg-blue-500 rounded hover:bg-blue-600"
+                >
+                  Speichern
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Driver Assignment Modal */}
+      {showDriverModal && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+          <div className="bg-white rounded-lg p-6 max-w-md w-full mx-4">
+            <h2 className="text-lg font-semibold mb-4">Fahrer zuweisen</h2>
+            <form onSubmit={handleCreateDriverAssignment} className="space-y-4">
+              <div>
+                <label htmlFor="driver-user" className="block text-sm font-medium mb-1">
+                  Nutzer
+                </label>
+                <select
+                  id="driver-user"
+                  value={driverForm.userId}
+                  onChange={(e) => setDriverForm({ ...driverForm, userId: e.target.value })}
+                  className="w-full border rounded px-3 py-2"
+                  required
+                >
+                  <option value="">Auswählen</option>
+                  {users.map((user) => (
+                    <option key={user.id} value={user.id}>
+                      {user.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label htmlFor="driver-valid-from" className="block text-sm font-medium mb-1">
+                  Gültig ab
+                </label>
+                <input
+                  id="driver-valid-from"
+                  type="date"
+                  value={driverForm.validFrom}
+                  onChange={(e) => setDriverForm({ ...driverForm, validFrom: e.target.value })}
+                  className="w-full border rounded px-3 py-2"
+                  required
+                />
+              </div>
+              <div>
+                <label htmlFor="driver-valid-to" className="block text-sm font-medium mb-1">
+                  Gültig bis (optional)
+                </label>
+                <input
+                  id="driver-valid-to"
+                  type="date"
+                  value={driverForm.validTo}
+                  onChange={(e) => setDriverForm({ ...driverForm, validTo: e.target.value })}
+                  className="w-full border rounded px-3 py-2"
+                />
+              </div>
+              <div>
+                <label htmlFor="driver-notes" className="block text-sm font-medium mb-1">
+                  Notiz
+                </label>
+                <input
+                  id="driver-notes"
+                  type="text"
+                  value={driverForm.notes}
+                  onChange={(e) => setDriverForm({ ...driverForm, notes: e.target.value })}
+                  className="w-full border rounded px-3 py-2"
+                />
+              </div>
+              <div className="flex gap-2 justify-end mt-4">
+                <button
+                  type="button"
+                  onClick={() => setShowDriverModal(false)}
+                  className="px-4 py-2 text-gray-700 bg-gray-100 rounded hover:bg-gray-200"
+                >
+                  Abbrechen
+                </button>
+                <button
+                  type="submit"
+                  className="px-4 py-2 text-white bg-blue-500 rounded hover:bg-blue-600"
+                >
+                  Speichern
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
       )}
     </div>
   );
