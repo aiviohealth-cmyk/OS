@@ -120,14 +120,14 @@ await db
     id: TENANT_ID,
     name: "Pflegedienst Sonnenschein GmbH",
     slug: "test-pflegedienst",
-    bundesland: "NW",
+    bundesland: "NRW",
     ikNummer: "260123456",
   })
   .onConflictDoUpdate({
     target: schema.tenants.id,
     set: {
       name: "Pflegedienst Sonnenschein GmbH",
-      bundesland: "NW",
+      bundesland: "NRW",
       ikNummer: "260123456",
       updatedAt: new Date(),
     },
