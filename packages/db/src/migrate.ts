@@ -25,6 +25,29 @@ const REPAIR_SQL = [
   "ALTER TABLE tenants ADD COLUMN IF NOT EXISTS grace_period_end timestamptz",
   // Set trialing for any tenants with null subscription_status so billing middleware allows access
   "UPDATE tenants SET subscription_status = 'trialing', trial_ends_at = now() + INTERVAL '365 days' WHERE subscription_status IS NULL",
+  // vehicle_type enum + new values (0046 + 1942 fix)
+  "DO $$ BEGIN CREATE TYPE vehicle_type AS ENUM ('pkw', 'e_pkw', 'transporter', 'kleinbus', 'roller', 'fahrrad', 'e-bike', 'other'); EXCEPTION WHEN duplicate_object THEN null; END $$",
+  "ALTER TYPE vehicle_type ADD VALUE IF NOT EXISTS 'e_pkw'",
+  "ALTER TYPE vehicle_type ADD VALUE IF NOT EXISTS 'kleinbus'",
+  "ALTER TYPE vehicle_type ADD VALUE IF NOT EXISTS 'roller'",
+  "DO $$ BEGIN CREATE TYPE vehicle_status AS ENUM ('active', 'inactive', 'in_maintenance'); EXCEPTION WHEN duplicate_object THEN null; END $$",
+  // vehicles table (0046)
+  "CREATE TABLE IF NOT EXISTS vehicles (id TEXT PRIMARY KEY DEFAULT gen_random_uuid(), tenant_id TEXT NOT NULL REFERENCES tenants(id) ON DELETE CASCADE, name TEXT NOT NULL, license_plate TEXT, type vehicle_type NOT NULL DEFAULT 'pkw', capacity_persons INTEGER NOT NULL DEFAULT 1, notes TEXT, status vehicle_status NOT NULL DEFAULT 'active', created_at TIMESTAMPTZ NOT NULL DEFAULT now(), updated_at TIMESTAMPTZ NOT NULL DEFAULT now())",
+  "CREATE INDEX IF NOT EXISTS vehicles_tenant_id_idx ON vehicles (tenant_id)",
+  // privatleistungen + leistungsgrundlagen (0054)
+  "CREATE TABLE IF NOT EXISTS privatleistungen (id TEXT PRIMARY KEY DEFAULT gen_random_uuid(), tenant_id TEXT NOT NULL REFERENCES tenants(id) ON DELETE CASCADE, name VARCHAR(255) NOT NULL, description TEXT, unit_type TEXT NOT NULL DEFAULT 'einsatz', base_price_cents INTEGER NOT NULL DEFAULT 0, time_minutes INTEGER, is_aktiviert BOOLEAN NOT NULL DEFAULT TRUE, created_at TIMESTAMP NOT NULL DEFAULT NOW(), updated_at TIMESTAMP NOT NULL DEFAULT NOW())",
+  "CREATE INDEX IF NOT EXISTS idx_privatleistungen_tenant_id ON privatleistungen(tenant_id)",
+  "ALTER TABLE tenant_config ADD COLUMN IF NOT EXISTS leistungsgrundlagen TEXT[] NOT NULL DEFAULT ARRAY['sgb_xi', 'sgb_v']::TEXT[]",
+  // vehicle_logbook + vehicle_driver_assignments (0055)
+  "DO $$ BEGIN CREATE TYPE vehicle_logbook_reason AS ENUM ('tour', 'maintenance', 'private_use', 'other'); EXCEPTION WHEN duplicate_object THEN null; END $$",
+  "DO $$ BEGIN CREATE TYPE vehicle_logbook_status AS ENUM ('active', 'completed', 'cancelled'); EXCEPTION WHEN duplicate_object THEN null; END $$",
+  "DO $$ BEGIN CREATE TYPE vehicle_driver_assignment_status AS ENUM ('active', 'inactive'); EXCEPTION WHEN duplicate_object THEN null; END $$",
+  "CREATE TABLE IF NOT EXISTS vehicle_logbook (id TEXT PRIMARY KEY DEFAULT gen_random_uuid(), tenant_id TEXT NOT NULL REFERENCES tenants(id) ON DELETE CASCADE, vehicle_id TEXT NOT NULL, user_id TEXT NOT NULL, reason vehicle_logbook_reason NOT NULL DEFAULT 'other', status vehicle_logbook_status NOT NULL DEFAULT 'active', started_at TIMESTAMPTZ NOT NULL DEFAULT now(), ended_at TIMESTAMPTZ, start_mileage INTEGER, end_mileage INTEGER, notes TEXT, created_at TIMESTAMPTZ NOT NULL DEFAULT now(), updated_at TIMESTAMPTZ NOT NULL DEFAULT now())",
+  "CREATE INDEX IF NOT EXISTS vehicle_logbook_tenant_id_idx ON vehicle_logbook (tenant_id)",
+  "CREATE INDEX IF NOT EXISTS vehicle_logbook_vehicle_id_idx ON vehicle_logbook (vehicle_id)",
+  "CREATE TABLE IF NOT EXISTS vehicle_driver_assignments (id TEXT PRIMARY KEY DEFAULT gen_random_uuid(), tenant_id TEXT NOT NULL REFERENCES tenants(id) ON DELETE CASCADE, vehicle_id TEXT NOT NULL, user_id TEXT NOT NULL, status vehicle_driver_assignment_status NOT NULL DEFAULT 'active', valid_from TIMESTAMPTZ NOT NULL DEFAULT now(), valid_to TIMESTAMPTZ, notes TEXT, created_at TIMESTAMPTZ NOT NULL DEFAULT now(), updated_at TIMESTAMPTZ NOT NULL DEFAULT now())",
+  "CREATE INDEX IF NOT EXISTS vehicle_driver_assignments_tenant_id_idx ON vehicle_driver_assignments (tenant_id)",
+  "CREATE INDEX IF NOT EXISTS vehicle_driver_assignments_vehicle_id_idx ON vehicle_driver_assignments (vehicle_id)",
 ];
 
 export async function runMigrations(connectionString: string): Promise<void> {
