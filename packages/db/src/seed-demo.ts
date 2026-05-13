@@ -118,12 +118,20 @@ await db
   .insert(schema.tenants)
   .values({
     id: TENANT_ID,
-    name: "Test Pflegedienst",
+    name: "Pflegedienst Sonnenschein GmbH",
     slug: "test-pflegedienst",
-    bundesland: "NRW",
-    ikNummer: "123456789",
+    bundesland: "NW",
+    ikNummer: "260123456",
   })
-  .onConflictDoNothing();
+  .onConflictDoUpdate({
+    target: schema.tenants.id,
+    set: {
+      name: "Pflegedienst Sonnenschein GmbH",
+      bundesland: "NW",
+      ikNummer: "260123456",
+      updatedAt: new Date(),
+    },
+  });
 
 // Idempotent user upsert
 const existing = await db
@@ -152,12 +160,12 @@ await db
   .insert(schema.tenantConfig)
   .values({
     tenantId: TENANT_ID,
-    strasseHausnummer: "Musterstraße 1",
-    plzOrt: "10115 Berlin",
-    telefon: "+49 30 12345678",
-    email: "info@test-pflegedienst.de",
-    datenschutzbeauftragterName: "Dr. Max Mustermann",
-    datenschutzbeauftragterEmail: "datenschutz@test-pflegedienst.de",
+    strasseHausnummer: "Musterstraße 42",
+    plzOrt: "50667 Köln",
+    telefon: "+49 221 1234567",
+    email: "info@pflegedienst-sonnenschein.de",
+    datenschutzbeauftragterName: "Maria Muster",
+    datenschutzbeauftragterEmail: "datenschutz@pflegedienst-sonnenschein.de",
     selfServiceEnabled: true,
     availabilityFeatureEnabled: true,
     aktivierteLkIds: [
@@ -179,7 +187,38 @@ await db
       "V05",
     ],
   })
-  .onConflictDoNothing();
+  .onConflictDoUpdate({
+    target: schema.tenantConfig.tenantId,
+    set: {
+      strasseHausnummer: "Musterstraße 42",
+      plzOrt: "50667 Köln",
+      telefon: "+49 221 1234567",
+      email: "info@pflegedienst-sonnenschein.de",
+      datenschutzbeauftragterName: "Maria Muster",
+      datenschutzbeauftragterEmail: "datenschutz@pflegedienst-sonnenschein.de",
+      selfServiceEnabled: true,
+      availabilityFeatureEnabled: true,
+      aktivierteLkIds: [
+        "01a",
+        "01b",
+        "02",
+        "03a",
+        "03b",
+        "03c",
+        "04a",
+        "04b",
+        "04c",
+        "04d",
+        "05a",
+        "V01",
+        "V02",
+        "V03",
+        "V04",
+        "V05",
+      ],
+      updatedAt: new Date(),
+    },
+  });
 
 console.log("✅ Tenant config with aktivierteLkIds created/updated");
 
