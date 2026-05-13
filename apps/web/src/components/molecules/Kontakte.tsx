@@ -178,8 +178,11 @@ function ContactForm({
     >
       <div className="grid grid-cols-2 gap-3">
         <div>
-          <label className="block text-xs text-gray-500 mb-1">Vorname</label>
+          <label htmlFor="kontakt-vorname" className="block text-xs text-gray-500 mb-1">
+            Vorname
+          </label>
           <input
+            id="kontakt-vorname"
             type="text"
             value={formData.firstName}
             onChange={(e) => setFormData({ ...formData, firstName: e.target.value })}
@@ -188,8 +191,11 @@ function ContactForm({
           />
         </div>
         <div>
-          <label className="block text-xs text-gray-500 mb-1">Nachname</label>
+          <label htmlFor="kontakt-nachname" className="block text-xs text-gray-500 mb-1">
+            Nachname
+          </label>
           <input
+            id="kontakt-nachname"
             type="text"
             value={formData.lastName}
             onChange={(e) => setFormData({ ...formData, lastName: e.target.value })}
@@ -198,8 +204,11 @@ function ContactForm({
           />
         </div>
         <div>
-          <label className="block text-xs text-gray-500 mb-1">Beziehung</label>
+          <label htmlFor="kontakt-beziehung" className="block text-xs text-gray-500 mb-1">
+            Beziehung
+          </label>
           <select
+            id="kontakt-beziehung"
             value={formData.relationship}
             onChange={(e) =>
               setFormData({ ...formData, relationship: e.target.value as ContactType })
@@ -214,8 +223,11 @@ function ContactForm({
           </select>
         </div>
         <div>
-          <label className="block text-xs text-gray-500 mb-1">Telefon</label>
+          <label htmlFor="kontakt-telefon" className="block text-xs text-gray-500 mb-1">
+            Telefon
+          </label>
           <input
+            id="kontakt-telefon"
             type="tel"
             value={formData.phone}
             onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
@@ -223,8 +235,11 @@ function ContactForm({
           />
         </div>
         <div>
-          <label className="block text-xs text-gray-500 mb-1">E-Mail</label>
+          <label htmlFor="kontakt-email" className="block text-xs text-gray-500 mb-1">
+            E-Mail
+          </label>
           <input
+            id="kontakt-email"
             type="email"
             value={formData.email}
             onChange={(e) => setFormData({ ...formData, email: e.target.value })}
@@ -232,9 +247,12 @@ function ContactForm({
           />
         </div>
         <div className="col-span-2">
-          <label className="block text-xs text-gray-500 mb-1">Adresse</label>
+          <label htmlFor="kontakt-strasse" className="block text-xs text-gray-500 mb-1">
+            Adresse
+          </label>
           <div className="grid grid-cols-3 gap-2">
             <input
+              id="kontakt-strasse"
               type="text"
               value={formData.street}
               onChange={(e) => setFormData({ ...formData, street: e.target.value })}

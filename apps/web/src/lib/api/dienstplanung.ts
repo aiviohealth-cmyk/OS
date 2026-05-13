@@ -31,6 +31,21 @@ export interface SollIstEntry {
   sollHours: number;
   istHours: number;
   deltaHours: number;
+  vacationDays?: number;
+  sickDays?: number;
+}
+
+export interface DaySummaryEntry {
+  date: string;
+  required: number;
+  assigned: number;
+  status: "grün" | "gelb" | "rot";
+}
+
+export interface DaySummaryResponse {
+  year: number;
+  month: number;
+  summaries: DaySummaryEntry[];
 }
 
 export interface SollIstResponse {
@@ -107,6 +122,9 @@ export const dienstplanungApi = {
 
   getMonthlyShifts: (year: number, month: number) =>
     apiClient.get<MonthlyShiftsResponse>(`/api/v1/shifts/${year}/${month}`),
+
+  getDaySummaries: (year: number, month: number) =>
+    apiClient.get<DaySummaryResponse>(`/api/v1/shifts/day-summaries/${year}/${month}`),
 
   verifyPin: (staffId: string, pin: string) =>
     apiClient.post<{ verified: boolean }>("/api/v1/self-service/verify-pin", { staffId, pin }),

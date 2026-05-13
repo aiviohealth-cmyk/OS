@@ -48,30 +48,25 @@ export function DienstplanungScreen() {
 
   const { data: backendShifts } = useQuery({
     queryKey: ["shifts", year, month],
-    queryFn: async () => {
-      const token = typeof window !== "undefined" ? localStorage.getItem("auth-token") : null;
-      const res = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001"}/api/v1/shifts/month/${year}/${month}`,
-        {
-          headers: token ? { Authorization: `Bearer ${token}` } : {},
-        }
-      );
-      if (!res.ok) throw new Error("Failed to fetch shifts");
-      return res.json();
-    },
+    queryFn: () => dienstplanungApi.getMonthlyShifts(year, month),
   });
 
+  const { data: daySummaryData } = useQuery({
+    queryKey: ["day-summaries", year, month],
+    queryFn: () => dienstplanungApi.getDaySummaries(year, month),
+  });
+
+  // Build staffId→staffName map from SOLL-IST data (shifts table has no staffName)
+  const nameMap = new Map((sollIst?.entries ?? []).map((e) => [e.staffId, e.staffName]));
+
   const shiftEntries: ShiftEntry[] =
-    backendShifts?.shifts?.map((shift: any) => ({
+    backendShifts?.shifts?.map((shift) => ({
       staffId: shift.staffId,
-      staffName: shift.staffName || "",
+      staffName: nameMap.get(shift.staffId) ?? "",
       date: shift.shiftDate,
       shiftType: mapBackendShiftType(shift.shiftType),
       startTime: shift.startTime,
       endTime: shift.endTime,
-      tourId: shift.tourId,
-      tourName: shift.tourName,
-      patientCount: shift.patientCount,
     })) ?? [];
 
   const generateMutation = useMutation({
@@ -80,6 +75,8 @@ export function DienstplanungScreen() {
       const msg = `${result.generated} Schichten erstellt, ${result.skipped} übersprungen`;
       setToast({ type: "success", msg });
       queryClient.invalidateQueries({ queryKey: ["soll-ist", year, month] });
+      queryClient.invalidateQueries({ queryKey: ["shifts", year, month] });
+      queryClient.invalidateQueries({ queryKey: ["day-summaries", year, month] });
       setTimeout(() => setToast(null), 5000);
     },
     onError: (err: Error) => {
@@ -148,6 +145,7 @@ export function DienstplanungScreen() {
           sollIstEntries={sollIst?.entries ?? []}
           sollIstLoading={sollIstLoading}
           shiftEntries={shiftEntries}
+          daySummaries={(daySummaryData?.summaries ?? []) as DaySummary[]}
           toast={toast}
         />
       )}
@@ -168,6 +166,7 @@ interface MonatsansichtProps {
   sollIstEntries: SollIstEntry[];
   sollIstLoading: boolean;
   shiftEntries: ShiftEntry[];
+  daySummaries: DaySummary[];
   toast: { type: "success" | "error"; msg: string } | null;
 }
 
@@ -182,6 +181,7 @@ function MonatsansichtTab({
   sollIstEntries,
   sollIstLoading,
   shiftEntries,
+  daySummaries,
   toast,
 }: MonatsansichtProps) {
   return (
@@ -258,69 +258,49 @@ function MonatsansichtTab({
             year={year}
             month={month}
             entries={shiftEntries}
-            daySummaries={[]}
+            daySummaries={daySummaries}
             staffSummaries={sollIstEntries.map((entry) => ({
               staffId: entry.staffId,
               staffName: entry.staffName,
               sollHours: entry.sollHours,
               istHours: entry.istHours,
-              vacationDays: 0,
-              sickDays: 0,
+              vacationDays: entry.vacationDays ?? 0,
+              sickDays: entry.sickDays ?? 0,
             }))}
             onCellClick={(entry) => console.log("Cell clicked:", entry)}
             onStaffClick={(staffId) => console.log("Staff clicked:", staffId)}
             onDayClick={(date) => console.log("Day clicked:", date)}
           />
 
-          {/* Ampel-Legende */}
-          <div className="flex items-center gap-4 text-sm text-gray-600">
-            <span className="font-medium">Farbkodierung:</span>
-            <div className="flex items-center gap-2">
-              <span className="inline-flex w-6 h-6 rounded bg-blue-500 text-white text-xs items-center justify-center font-bold">
-                F
-              </span>
-              <span>Früh</span>
+          {/* Legenden */}
+          <div className="flex flex-wrap items-center gap-6 text-sm text-gray-600">
+            <div className="flex items-center gap-3">
+              <span className="font-medium">Schichttyp:</span>
+              {[
+                { color: "bg-blue-500", label: "Früh" },
+                { color: "bg-green-500", label: "Spät" },
+                { color: "bg-blue-900", label: "Nacht" },
+                { color: "bg-orange-500", label: "Urlaub" },
+                { color: "bg-red-500", label: "Krank" },
+              ].map(({ color, label }) => (
+                <div key={label} className="flex items-center gap-1">
+                  <span className={`inline-flex w-4 h-4 rounded ${color}`} />
+                  <span>{label}</span>
+                </div>
+              ))}
             </div>
-            <div className="flex items-center gap-2">
-              <span className="inline-flex w-6 h-6 rounded bg-green-500 text-white text-xs items-center justify-center font-bold">
-                S
-              </span>
-              <span>Spät</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <span className="inline-flex w-6 h-6 rounded bg-blue-900 text-white text-xs items-center justify-center font-bold">
-                N
-              </span>
-              <span>Nacht</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <span className="inline-flex w-6 h-6 rounded bg-orange-500 text-white text-xs items-center justify-center font-bold">
-                U
-              </span>
-              <span>Urlaub</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <span className="inline-flex w-6 h-6 rounded bg-red-500 text-white text-xs items-center justify-center font-bold">
-                K
-              </span>
-              <span>Krank</span>
-            </div>
-          </div>
-
-          {/* Ampel-Legende */}
-          <div className="flex items-center gap-4 text-sm text-gray-600">
-            <span className="font-medium">Ampel-Status:</span>
-            <div className="flex items-center gap-1">
-              <span className="inline-flex w-3 h-3 rounded-full bg-green-500" />
-              <span>≥ SOLL − 2h</span>
-            </div>
-            <div className="flex items-center gap-1">
-              <span className="inline-flex w-3 h-3 rounded-full bg-yellow-500" />
-              <span>SOLL − 2h bis − 8h</span>
-            </div>
-            <div className="flex items-center gap-1">
-              <span className="inline-flex w-3 h-3 rounded-full bg-red-500" />
-              <span>&lt; SOLL − 8h</span>
+            <div className="flex items-center gap-3">
+              <span className="font-medium">Besetzung/Tag:</span>
+              {[
+                { color: "bg-green-500", label: "OK" },
+                { color: "bg-yellow-500", label: "Knapp" },
+                { color: "bg-red-500", label: "Kritisch" },
+              ].map(({ color, label }) => (
+                <div key={label} className="flex items-center gap-1">
+                  <span className={`inline-flex w-3 h-3 rounded-full ${color}`} />
+                  <span>{label}</span>
+                </div>
+              ))}
             </div>
           </div>
         </div>

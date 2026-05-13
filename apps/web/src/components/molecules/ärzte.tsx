@@ -160,8 +160,11 @@ function DoctorForm({
     >
       <div className="grid grid-cols-2 gap-3">
         <div>
-          <label className="block text-xs text-gray-500 mb-1">Vorname</label>
+          <label htmlFor="arzt-vorname" className="block text-xs text-gray-500 mb-1">
+            Vorname
+          </label>
           <input
+            id="arzt-vorname"
             type="text"
             value={formData.firstName}
             onChange={(e) => setFormData({ ...formData, firstName: e.target.value })}
@@ -170,8 +173,11 @@ function DoctorForm({
           />
         </div>
         <div>
-          <label className="block text-xs text-gray-500 mb-1">Nachname</label>
+          <label htmlFor="arzt-nachname" className="block text-xs text-gray-500 mb-1">
+            Nachname
+          </label>
           <input
+            id="arzt-nachname"
             type="text"
             value={formData.lastName}
             onChange={(e) => setFormData({ ...formData, lastName: e.target.value })}
@@ -180,8 +186,11 @@ function DoctorForm({
           />
         </div>
         <div>
-          <label className="block text-xs text-gray-500 mb-1">Titel (optional)</label>
+          <label htmlFor="arzt-titel" className="block text-xs text-gray-500 mb-1">
+            Titel (optional)
+          </label>
           <input
+            id="arzt-titel"
             type="text"
             value={formData.title}
             onChange={(e) => setFormData({ ...formData, title: e.target.value })}
@@ -190,8 +199,11 @@ function DoctorForm({
           />
         </div>
         <div>
-          <label className="block text-xs text-gray-500 mb-1">Fachgebiet</label>
+          <label htmlFor="arzt-fachgebiet" className="block text-xs text-gray-500 mb-1">
+            Fachgebiet
+          </label>
           <input
+            id="arzt-fachgebiet"
             type="text"
             value={formData.fachgebiet}
             onChange={(e) => setFormData({ ...formData, fachgebiet: e.target.value })}
@@ -200,8 +212,11 @@ function DoctorForm({
           />
         </div>
         <div>
-          <label className="block text-xs text-gray-500 mb-1">LANR</label>
+          <label htmlFor="arzt-lanr" className="block text-xs text-gray-500 mb-1">
+            LANR
+          </label>
           <input
+            id="arzt-lanr"
             type="text"
             value={formData.lanr}
             onChange={(e) => setFormData({ ...formData, lanr: e.target.value })}
@@ -209,8 +224,11 @@ function DoctorForm({
           />
         </div>
         <div>
-          <label className="block text-xs text-gray-500 mb-1">BSNR</label>
+          <label htmlFor="arzt-bsnr" className="block text-xs text-gray-500 mb-1">
+            BSNR
+          </label>
           <input
+            id="arzt-bsnr"
             type="text"
             value={formData.bsnr}
             onChange={(e) => setFormData({ ...formData, bsnr: e.target.value })}
@@ -218,9 +236,12 @@ function DoctorForm({
           />
         </div>
         <div className="col-span-2">
-          <label className="block text-xs text-gray-500 mb-1">Adresse</label>
+          <label htmlFor="arzt-strasse" className="block text-xs text-gray-500 mb-1">
+            Adresse
+          </label>
           <div className="grid grid-cols-3 gap-2">
             <input
+              id="arzt-strasse"
               type="text"
               value={formData.street}
               onChange={(e) => setFormData({ ...formData, street: e.target.value })}
@@ -244,8 +265,11 @@ function DoctorForm({
           </div>
         </div>
         <div>
-          <label className="block text-xs text-gray-500 mb-1">Telefon</label>
+          <label htmlFor="arzt-telefon" className="block text-xs text-gray-500 mb-1">
+            Telefon
+          </label>
           <input
+            id="arzt-telefon"
             type="tel"
             value={formData.phone}
             onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
@@ -253,8 +277,11 @@ function DoctorForm({
           />
         </div>
         <div>
-          <label className="block text-xs text-gray-500 mb-1">E-Mail</label>
+          <label htmlFor="arzt-email" className="block text-xs text-gray-500 mb-1">
+            E-Mail
+          </label>
           <input
+            id="arzt-email"
             type="email"
             value={formData.email}
             onChange={(e) => setFormData({ ...formData, email: e.target.value })}
