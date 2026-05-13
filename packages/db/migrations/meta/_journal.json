@@ -421,6 +421,13 @@
       "when": 1747746800000,
       "tag": "0063_vehicle_tour_relations",
       "breakpoints": true
+    },
+    {
+      "idx": 60,
+      "version": "7",
+      "when": 1747833200000,
+      "tag": "0064_doctors_patient_doctors",
+      "breakpoints": true
     }
   ]
 }
