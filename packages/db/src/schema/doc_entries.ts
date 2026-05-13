@@ -10,6 +10,10 @@ export const docTypeEnum = pgEnum("doc_type", [
   "WOUND",
   "MEDICATION",
   "CUSTOM",
+  "CARE_REPORT",
+  "FALL_REPORT",
+  "MEDICATION_ERROR_REPORT",
+  "DOCTOR_INFO",
 ]);
 
 export const docStatusEnum = pgEnum("doc_status", ["DRAFT", "FINAL", "CORRECTED", "ARCHIVED"]);

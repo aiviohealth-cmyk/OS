@@ -1,5 +1,6 @@
 import { db } from "../src/client.js";
 import { staff as staffTable, Staff, type NewStaff } from "../src/schema/staff.js";
+import { tenants } from "../src/schema/tenants.js";
 import {
   shifts,
   Shift,
@@ -48,6 +49,19 @@ function getDateRange() {
 
 async function seedDienstplanungDemo() {
   console.log("🌱 Seeding Dienstplanung demo data...");
+
+  // 0. Ensure tenant exists (required for FK constraint)
+  console.log("  → Ensuring demo tenant exists...");
+  await db
+    .insert(tenants)
+    .values({
+      id: TENANT_ID,
+      name: "Sonnenschein Pflegedienst (Demo)",
+      slug: "sonnenschein-demo",
+      bundesland: "NRW",
+    })
+    .onConflictDoNothing();
+  console.log("✅ Demo tenant ready");
 
   // 1. Seed demo staff (8 employees with different profiles)
   console.log("  → Creating staff members...");

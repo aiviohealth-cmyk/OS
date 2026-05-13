@@ -442,6 +442,13 @@
       "when": 1778900000001,
       "tag": "0066_einsaetze_redesign",
       "breakpoints": true
+    },
+    {
+      "idx": 68,
+      "version": "7",
+      "when": 1778889600000,
+      "tag": "0068_doc_type_enum_extend",
+      "breakpoints": true
     }
   ]
 }
