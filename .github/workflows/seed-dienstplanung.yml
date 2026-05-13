@@ -14,6 +14,7 @@ permissions:
 env:
   NODE_VERSION: "22"
   PNPM_VERSION: "9.15.0"
+  DEPLOY_HOST: 178.105.36.41
 
 jobs:
   seed-dienstplanung:
@@ -36,15 +37,27 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Run Dienstplanung seed on staging database
-        env:
-          DATABASE_URL: ${{ secrets.DATABASE_URL_STAGING }}
+      - name: Setup SSH for staging access
         run: |
-          if [ -z "$DATABASE_URL" ]; then
-            echo "ERROR: DATABASE_URL_STAGING secret is not set"
-            exit 1
-          fi
-          pnpm --filter=@aivio/db seed-dienstplanung
+          mkdir -p ~/.ssh
+          echo "${{ secrets.STAGING_SSH_KEY }}" > ~/.ssh/staging_key
+          chmod 600 ~/.ssh/staging_key
+          ssh-keyscan -H ${{ env.DEPLOY_HOST }} >> ~/.ssh/known_hosts 2>/dev/null
+
+      - name: Read staging DB credentials and open SSH tunnel
+        run: |
+          # Read the DB password from the k8s secret on the staging server
+          DB_PASS=$(ssh -i ~/.ssh/staging_key root@${{ env.DEPLOY_HOST }} \
+            "KUBECONFIG=/etc/rancher/k3s/k3s.yaml kubectl get secret aivio-pg-postgresql -n aivio-staging -o jsonpath='{.data.password}' | base64 -d")
+          # Open SSH tunnel: localhost:15432 → staging internal PG
+          ssh -i ~/.ssh/staging_key \
+            -f -N \
+            -L 15432:aivio-pg-postgresql.aivio-staging.svc.cluster.local:5432 \
+            root@${{ env.DEPLOY_HOST }}
+          echo "DATABASE_URL=postgresql://aivio:${DB_PASS}@localhost:15432/aivio_staging" >> $GITHUB_ENV
+
+      - name: Run Dienstplanung seed on staging database
+        run: pnpm --filter=@aivio/db seed-dienstplanung
         id: seed
 
       - name: Comment on Paperclip issue
@@ -56,13 +69,13 @@ jobs:
         run: |
           STATUS="${{ job.status }}"
           RUN_ID="${{ github.run_id }}"
-          
+
           if [ "$STATUS" = "success" ]; then
             MESSAGE="✅ Dienstplanung demo seed completed successfully on staging. Run: https://github.com/${{ github.repository }}/actions/runs/${RUN_ID}"
           else
             MESSAGE="❌ Dienstplanung demo seed failed on staging. Run: https://github.com/${{ github.repository }}/actions/runs/${RUN_ID}"
           fi
-          
+
           curl -s -X PATCH "$PAPERCLIP_API_URL/api/issues/$WAITING_ISSUE_ID" \
             -H "Authorization: Bearer $PAPERCLIP_API_KEY" \
             -H "Content-Type: application/json" \
