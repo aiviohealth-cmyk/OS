@@ -69,7 +69,7 @@ export default function StandortAnlegen({
   };
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} title="Neuen Standort anlegen">
+    <Modal isOpen={isOpen} onClose={onClose} title="Neuen Teilmandanten anlegen">
       <form onSubmit={handleSubmit} className="space-y-4">
         <Input
           label="Name"

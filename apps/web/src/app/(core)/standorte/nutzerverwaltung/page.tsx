@@ -98,7 +98,7 @@ export default function Nutzerverwaltung() {
         <div className="grid grid-cols-5 gap-4 p-4 bg-slate-50 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 font-medium text-slate-700 dark:text-slate-300">
           <div className="col-span-2">Nutzer</div>
           <div>Berechtigung</div>
-          <div className="col-span-2">Zugewiesene Standorte</div>
+          <div className="col-span-2">Zugewiesene Teilmandanten</div>
         </div>
         <div className="divide-y divide-slate-200 dark:divide-slate-700">
           {users.map((user) => (
@@ -116,7 +116,7 @@ export default function Nutzerverwaltung() {
                 >
                   <option value="group">Gruppe</option>
                   <option value="tenant">Mandant</option>
-                  <option value="sub_tenant">Standort</option>
+                  <option value="sub_tenant">Teilmandant</option>
                 </Select>
               </div>
               <div className="col-span-2">
@@ -139,7 +139,9 @@ export default function Nutzerverwaltung() {
                   </div>
                 ) : (
                   <span className="text-sm text-slate-500 dark:text-slate-400">
-                    {user.scopeLevel === "group" ? "Keine Standort-Zuweisung" : "Alle Standorte"}
+                    {user.scopeLevel === "group"
+                      ? "Keine Teilmandanten-Zuweisung"
+                      : "Alle Teilmandanten"}
                   </span>
                 )}
               </div>

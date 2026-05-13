@@ -136,15 +136,15 @@ export default function StandorteListe() {
   return (
     <div className="max-w-2xl mx-auto">
       <div className="flex justify-between items-center mb-6">
-        <h1 className="text-xl font-bold text-slate-900 dark:text-slate-50">Standorte</h1>
-        <Button onClick={handleCreate}>+ Neuen Standort anlegen</Button>
+        <h1 className="text-xl font-bold text-slate-900 dark:text-slate-50">Teilmandanten</h1>
+        <Button onClick={handleCreate}>+ Neuen Teilmandanten anlegen</Button>
       </div>
 
       {subTenants.length === 0 ? (
         <div className="text-center py-12 text-slate-500">
-          <p>Keine Standorte vorhanden.</p>
+          <p>Keine Teilmandanten vorhanden.</p>
           <Button variant="primary" size="sm" className="mt-4" onClick={handleCreate}>
-            Ersten Standort anlegen
+            Ersten Teilmandanten anlegen
           </Button>
         </div>
       ) : (

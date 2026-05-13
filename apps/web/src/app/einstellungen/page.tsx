@@ -118,7 +118,7 @@ export default function EinstellungenPage() {
               <div>
                 <p className="text-sm font-medium text-slate-900">Einrichtungsassistent</p>
                 <p className="text-xs text-slate-500 mt-0.5">
-                  Unternehmensdaten, Standort, Team, Kostenträger und Bankverbindung
+                  Unternehmensdaten, Teilmandant, Team, Kostenträger und Bankverbindung
                 </p>
               </div>
               <button

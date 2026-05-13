@@ -71,7 +71,7 @@ export default function GfBestaetigungPage() {
           Willkommen bei Aivio Health
         </h1>
         <p className="text-slate-500 mt-2">
-          Alle Standorte wurden bestätigt. Sie können nun mit der Nutzung beginnen.
+          Alle Teilmandanten wurden bestätigt. Sie können nun mit der Nutzung beginnen.
         </p>
       </div>
     );
@@ -81,10 +81,10 @@ export default function GfBestaetigungPage() {
     <div className="max-w-2xl mx-auto">
       <div className="text-center mb-8">
         <h1 className="text-xl font-bold text-slate-900 dark:text-slate-50">
-          Standort-Bestätigung
+          Teilmandanten-Bestätigung
         </h1>
         <p className="text-slate-500 mt-2">
-          Bitte bestätigen Sie die folgenden Standorte, um sie aktiv zu schalten.
+          Bitte bestätigen Sie die folgenden Teilmandanten, um sie aktiv zu schalten.
         </p>
       </div>
 

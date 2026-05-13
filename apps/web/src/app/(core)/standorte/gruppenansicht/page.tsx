@@ -81,7 +81,7 @@ export default function Gruppenansicht() {
       <h1 className="text-xl font-bold text-slate-900 dark:text-slate-50 mb-6">Gruppenansicht</h1>
       {tenantData.length === 0 ? (
         <div className="text-center py-12 text-slate-500">
-          <p>Keine Mandanten mit Standorten gefunden.</p>
+          <p>Keine Mandanten mit Teilmandanten gefunden.</p>
         </div>
       ) : (
         <div className="space-y-6">
@@ -94,7 +94,7 @@ export default function Gruppenansicht() {
                 <h2 className="font-semibold text-slate-900 dark:text-slate-50">{tenant.name}</h2>
               </div>
               {subTenants.length === 0 ? (
-                <div className="p-4 text-slate-500">Keine Standorte</div>
+                <div className="p-4 text-slate-500">Keine Teilmandanten</div>
               ) : (
                 <div className="divide-y divide-slate-200 dark:divide-slate-700">
                   {subTenants.map((sub) => (
