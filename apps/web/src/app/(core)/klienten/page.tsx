@@ -846,11 +846,11 @@ function StammdatenTab({
               </select>
             </div>
             <div className="px-4 py-2.5 md:col-span-2">
-              <label htmlFor="besuchshinweise" className="text-xs text-gray-500 block mb-1">
+              <label htmlFor="edit-besuchs-hinweise" className="text-xs text-gray-500 block mb-1">
                 Besuchshinweise
               </label>
               <textarea
-                id="besuchshinweise"
+                id="edit-besuchs-hinweise"
                 value={editData.besuchsHinweise ?? ""}
                 onChange={(e) => updateField("besuchsHinweise", e.target.value)}
                 className="w-full px-3 py-1.5 bg-gray-50 border border-gray-200 rounded text-sm focus:outline-none focus:ring-2 focus:ring-blue-400"
@@ -1015,13 +1015,13 @@ function StammdatenTab({
             <div className="space-y-4">
               <div>
                 <label
-                  htmlFor="pflegedokumentation"
+                  htmlFor="edit-notes"
                   className="text-xs font-semibold text-gray-500 uppercase tracking-wide block mb-2"
                 >
                   Pflegedokumentation (Freitext)
                 </label>
                 <textarea
-                  id="pflegedokumentation"
+                  id="edit-notes"
                   value={editData.notes ?? ""}
                   onChange={(e) => updateField("notes", e.target.value)}
                   className="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded text-sm focus:outline-none focus:ring-2 focus:ring-blue-400"
@@ -1031,12 +1031,13 @@ function StammdatenTab({
               </div>
               <div>
                 <label
-                  htmlFor="icd10-diagnosen"
+                  htmlFor="edit-diagnosen"
                   className="text-xs font-semibold text-gray-500 uppercase tracking-wide block mb-2"
                 >
                   ICD-10 Diagnosen
                 </label>
                 <Icd10Combobox
+                  inputId="edit-diagnosen"
                   value={editData.diagnosen ?? []}
                   onChange={(entries) => setEditData((prev) => ({ ...prev, diagnosen: entries }))}
                   inputClass="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded text-sm focus:outline-none focus:ring-2 focus:ring-blue-400"
@@ -1173,7 +1174,7 @@ function EditRow({
   type = "text",
   onChange,
 }: { label: string; value?: string; type?: string; onChange: (v: string) => void }) {
-  const id = `edit-${label.toLowerCase().replace(/\s+/g, "-")}`;
+  const id = `edit-row-${label.toLowerCase().replace(/\s+/g, "-")}`;
   return (
     <div className="flex items-center justify-between gap-4 px-4 py-2.5">
       <label htmlFor={id} className="text-xs text-gray-500 shrink-0">

@@ -5,6 +5,7 @@ import { availabilityRoutes } from "./routes/availability.js";
 import { constraintsRoutes } from "./routes/constraints.js";
 import { selfServiceRoutes } from "./routes/self-service.js";
 import { employeeDocumentsRoutes } from "./routes/employee-documents.js";
+import { vertretungRoutes } from "./routes/vertretung.js";
 
 export async function registerDienstplanungModule(fastify: FastifyInstance) {
   console.log("📅 Registering Dienstplanung Module...");
@@ -16,6 +17,7 @@ export async function registerDienstplanungModule(fastify: FastifyInstance) {
     await constraintsRoutes(instance);
     await selfServiceRoutes(instance);
     await employeeDocumentsRoutes(instance);
+    await vertretungRoutes(instance);
   });
 
   console.log("✅ Dienstplanung Module registered");

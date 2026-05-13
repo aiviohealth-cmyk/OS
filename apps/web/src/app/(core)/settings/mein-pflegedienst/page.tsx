@@ -283,13 +283,13 @@ function OrgTab({
           <div className="space-y-4 mb-4">
             <div className="space-y-1">
               <label
-                htmlFor="pd-name"
+                htmlFor="form-name"
                 className="block text-sm font-medium text-slate-700 dark:text-slate-300"
               >
                 Name <span className="text-red-600">*</span>
               </label>
               <Input
-                id="pd-name"
+                id="form-name"
                 value={form.name}
                 onChange={(e) => {
                   set("name", e.target.value);
@@ -310,13 +310,13 @@ function OrgTab({
             </div>
             <div className="space-y-1">
               <label
-                htmlFor="pd-iknummer"
+                htmlFor="form-ik-nummer"
                 className="block text-sm font-medium text-slate-700 dark:text-slate-300"
               >
                 IK-Nummer <span className="text-red-600">*</span>
               </label>
               <Input
-                id="pd-iknummer"
+                id="form-ik-nummer"
                 value={form.ikNummer}
                 onChange={(e) => {
                   setWithIkValidation(e.target.value);
@@ -344,12 +344,13 @@ function OrgTab({
           <div className="space-y-4">
             <div className="space-y-1">
               <label
-                htmlFor="pd-strasse"
+                htmlFor="form-strasse-hausnummer"
                 className="block text-sm font-medium text-slate-700 dark:text-slate-300"
               >
                 Straße & Hausnummer <span className="text-red-600">*</span>
               </label>
               <AddressAutocomplete
+                inputId="form-strasse-hausnummer"
                 value={form.strasseHausnummer}
                 inputClass="w-full rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-50 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
                 placeholder="Musterstraße 1"
@@ -374,13 +375,13 @@ function OrgTab({
             </div>
             <div className="space-y-1">
               <label
-                htmlFor="pd-plzort"
+                htmlFor="form-plz-ort"
                 className="block text-sm font-medium text-slate-700 dark:text-slate-300"
               >
                 PLZ & Ort <span className="text-red-600">*</span>
               </label>
               <Input
-                id="pd-plzort"
+                id="form-plz-ort"
                 value={form.plzOrt}
                 onChange={(e) => {
                   set("plzOrt", e.target.value);

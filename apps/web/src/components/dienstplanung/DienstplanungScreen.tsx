@@ -215,7 +215,7 @@ function MonatsansichtTab({
         </button>
       </div>
 
-      {/* Neues Mitarbeiter × Tage Grid */}
+      {/* Mitarbeiter × Tage Grid */}
       {sollIstLoading ? (
         <div className="bg-white rounded-xl shadow border border-gray-100 p-8 text-center text-gray-400">
           Wird geladen…
@@ -245,15 +245,15 @@ function MonatsansichtTab({
             <span className="font-medium">Ampel-Status:</span>
             <div className="flex items-center gap-1">
               <span className="inline-flex w-3 h-3 rounded-full bg-green-500" />
-              <span>100%+ abgedeckt</span>
+              <span>≥ SOLL − 2h</span>
             </div>
             <div className="flex items-center gap-1">
               <span className="inline-flex w-3 h-3 rounded-full bg-yellow-500" />
-              <span>80-99% abgedeckt</span>
+              <span>SOLL − 2h bis − 8h</span>
             </div>
             <div className="flex items-center gap-1">
               <span className="inline-flex w-3 h-3 rounded-full bg-red-500" />
-              <span>&lt;80% abgedeckt</span>
+              <span>&lt; SOLL − 8h</span>
             </div>
           </div>
         </div>

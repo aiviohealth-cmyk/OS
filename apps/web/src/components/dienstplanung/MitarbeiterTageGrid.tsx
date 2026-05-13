@@ -52,14 +52,14 @@ interface MitarbeiterTageGridProps {
 
 const SHIFT_CONFIG = {
   früh: { label: "F", color: "bg-blue-500", textColor: "text-blue-600", bgSoft: "bg-blue-50" },
-  spät: { label: "S", color: "bg-green-500", textColor: "text-green-600", bgSoft: "bg-green-50" },
-  nacht: { label: "N", color: "bg-slate-700", textColor: "text-slate-700", bgSoft: "bg-slate-50" },
-  urlaub: {
-    label: "U",
-    color: "bg-orange-400",
+  spät: {
+    label: "S",
+    color: "bg-orange-500",
     textColor: "text-orange-600",
     bgSoft: "bg-orange-50",
   },
+  nacht: { label: "N", color: "bg-blue-900", textColor: "text-blue-900", bgSoft: "bg-blue-50" },
+  urlaub: { label: "U", color: "bg-green-500", textColor: "text-green-600", bgSoft: "bg-green-50" },
   krank: { label: "K", color: "bg-red-500", textColor: "text-red-600", bgSoft: "bg-red-50" },
   frei: { label: "-", color: "bg-gray-200", textColor: "text-gray-400", bgSoft: "bg-gray-50" },
 };

@@ -15,6 +15,7 @@ interface AddressResult {
 interface Props {
   value: string;
   inputClass?: string;
+  inputId?: string;
   placeholder?: string;
   onChange: (value: string) => void;
   onSelect: (
@@ -25,6 +26,7 @@ interface Props {
 export function AddressAutocomplete({
   value,
   inputClass,
+  inputId,
   placeholder = "Musterstraße",
   onChange,
   onSelect,
@@ -111,6 +113,7 @@ export function AddressAutocomplete({
     <div ref={containerRef} className="relative">
       <div className="relative">
         <input
+          id={inputId}
           type="text"
           value={value}
           onChange={(e) => onChange(e.target.value)}

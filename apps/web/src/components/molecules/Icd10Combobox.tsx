@@ -13,6 +13,7 @@ interface Props {
   onChange: (entries: Icd10Entry[]) => void;
   placeholder?: string;
   inputClass?: string;
+  inputId?: string;
 }
 
 export function Icd10Combobox({
@@ -20,6 +21,7 @@ export function Icd10Combobox({
   onChange,
   placeholder = "Diagnose suchen...",
   inputClass,
+  inputId,
 }: Props) {
   const [search, setSearch] = useState("");
   const [isOpen, setIsOpen] = useState(false);
@@ -84,6 +86,7 @@ export function Icd10Combobox({
     <div ref={containerRef} className="relative">
       <div className="relative">
         <input
+          id={inputId}
           type="text"
           value={search}
           onChange={(e) => {
