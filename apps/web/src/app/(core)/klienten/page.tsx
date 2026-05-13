@@ -7,6 +7,7 @@ import { LeistungsplanungWorkbench } from "@/components/leistungsplanung/Leistun
 import { useTenant } from "@/contexts/TenantContext";
 import { AddressAutocomplete } from "@/components/molecules/AddressAutocomplete";
 import { PflegegradVerlauf } from "@/components/molecules/PflegegradVerlauf";
+import { Icd10Combobox } from "@/components/molecules/Icd10Combobox";
 
 type StatusFilter = "active" | "interessent" | "archiv";
 type KlientStatus = "active" | "interessent" | "archiv";
@@ -36,6 +37,8 @@ interface Klient {
   schluesselNummer?: string;
   sprachPraeferenz?: string;
   besuchsHinweise?: string;
+  notes?: string;
+  diagnosen?: { code: string; name: string }[];
 }
 
 const DEMO_KLIENTEN: Klient[] = [
@@ -694,6 +697,8 @@ function StammdatenTab({
           schluesselNummer: editData.schluesselNummer,
           sprachPraeferenz: editData.sprachPraeferenz,
           besuchsHinweise: editData.besuchsHinweise,
+          notes: editData.notes,
+          diagnosen: editData.diagnosen,
         }),
       });
       if (response.ok) {
@@ -712,7 +717,7 @@ function StammdatenTab({
     setIsEditing(false);
   };
 
-  const updateField = (field: keyof Klient, value: string) => {
+  const updateField = (field: keyof Klient, value: string | { code: string; name: string }[]) => {
     setEditData((prev) => ({ ...prev, [field]: value }));
   };
 
@@ -981,13 +986,75 @@ function StammdatenTab({
       <AccordionSection
         id="klinische-informationen"
         title="Pflegerische Informationen & Diagnosen"
-        status="empty"
+        status={
+          klient.notes || (klient.diagnosen && klient.diagnosen.length > 0) ? "complete" : "empty"
+        }
         isOpen={openSections["klinische-informationen"]}
         onToggle={() => toggleSection("klinische-informationen")}
       >
-        <div className="text-sm text-gray-500">
-          <p>Noch keine Daten eingetragen</p>
-        </div>
+        <dl className="divide-y divide-gray-100">
+          {isEditing ? (
+            <div className="space-y-4">
+              <div>
+                <label className="text-xs font-semibold text-gray-500 uppercase tracking-wide block mb-2">
+                  Pflegedokumentation (Freitext)
+                </label>
+                <textarea
+                  value={editData.notes ?? ""}
+                  onChange={(e) => updateField("notes", e.target.value)}
+                  className="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded text-sm focus:outline-none focus:ring-2 focus:ring-blue-400"
+                  rows={4}
+                  placeholder="Pflegerische Hinweise, Besonderheiten,..."
+                />
+              </div>
+              <div>
+                <label className="text-xs font-semibold text-gray-500 uppercase tracking-wide block mb-2">
+                  ICD-10 Diagnosen
+                </label>
+                <Icd10Combobox
+                  value={editData.diagnosen ?? []}
+                  onChange={(entries) => setEditData((prev) => ({ ...prev, diagnosen: entries }))}
+                  inputClass="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded text-sm focus:outline-none focus:ring-2 focus:ring-blue-400"
+                  placeholder="Diagnose suchen (z.B. I10, E11.9)..."
+                />
+              </div>
+            </div>
+          ) : (
+            <>
+              {klient.notes ? (
+                <div className="py-2">
+                  <dt className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">
+                    Pflegedokumentation
+                  </dt>
+                  <dd className="text-sm text-gray-900 whitespace-pre-wrap">{klient.notes}</dd>
+                </div>
+              ) : (
+                <div className="py-2 text-sm text-gray-500">
+                  Keine pflegerischen Hinweise eingetragen
+                </div>
+              )}
+              {klient.diagnosen && klient.diagnosen.length > 0 ? (
+                <div className="py-2">
+                  <dt className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">
+                    Diagnosen
+                  </dt>
+                  <dd className="flex flex-wrap gap-1.5">
+                    {klient.diagnosen.map((diag) => (
+                      <span
+                        key={diag.code}
+                        className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800"
+                      >
+                        {diag.code}: {diag.name}
+                      </span>
+                    ))}
+                  </dd>
+                </div>
+              ) : (
+                <div className="py-2 text-sm text-gray-500">Keine Diagnosen eingetragen</div>
+              )}
+            </>
+          )}
+        </dl>
       </AccordionSection>
 
       {/* Section 6: Versorgung */}

@@ -6,6 +6,7 @@ import { Card, CardHeader, CardContent } from "@/components/molecules/Card";
 import { Button } from "@/components/atoms/Button";
 import { Input } from "@/components/atoms/Input";
 import { Modal } from "@/components/molecules/Modal";
+import { AddressAutocomplete } from "@/components/molecules/AddressAutocomplete";
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -151,6 +152,12 @@ function OrgTab({
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [ikError, setIkError] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<{
+    name?: string;
+    ikNummer?: string;
+    strasseHausnummer?: string;
+    plzOrt?: string;
+  }>({});
   const [logoUploading, setLogoUploading] = useState(false);
   const [logoUploadError, setLogoUploadError] = useState<string | null>(null);
 
@@ -224,8 +231,26 @@ function OrgTab({
   async function handleSave(e: React.FormEvent) {
     e.preventDefault();
     if (ikError) return;
+
+    const errors: {
+      name?: string;
+      ikNummer?: string;
+      strasseHausnummer?: string;
+      plzOrt?: string;
+    } = {};
+    if (!form.name) errors.name = "Dieses Feld ist erforderlich";
+    if (!form.ikNummer) errors.ikNummer = "Dieses Feld ist erforderlich";
+    if (!form.strasseHausnummer) errors.strasseHausnummer = "Dieses Feld ist erforderlich";
+    if (!form.plzOrt) errors.plzOrt = "Dieses Feld ist erforderlich";
+
+    if (Object.keys(errors).length > 0) {
+      setFieldErrors(errors);
+      return;
+    }
+
     setSaving(true);
     setError(null);
+    setFieldErrors({});
     try {
       await apiClient.put("/api/v1/settings/tenant/config", {
         name: form.name || null,
@@ -256,12 +281,20 @@ function OrgTab({
         </CardHeader>
         <CardContent>
           <div className="space-y-4 mb-4">
-            <Input
-              label="Name"
-              value={form.name}
-              onChange={(e) => set("name", e.target.value)}
-              placeholder="Pflegedienst Name"
-            />
+            <div className="space-y-1">
+              <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">
+                Name <span className="text-red-600">*</span>
+              </label>
+              <Input
+                value={form.name}
+                onChange={(e) => {
+                  set("name", e.target.value);
+                  if (fieldErrors.name) setFieldErrors({ ...fieldErrors, name: undefined });
+                }}
+                placeholder="Pflegedienst Name"
+              />
+              {fieldErrors.name && <p className="text-xs text-red-600 mt-1">{fieldErrors.name}</p>}
+            </div>
           </div>
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-1">
@@ -272,14 +305,22 @@ function OrgTab({
               <p className="text-xs text-slate-400 mt-1">Änderung über Support</p>
             </div>
             <div className="space-y-1">
+              <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">
+                IK-Nummer <span className="text-red-600">*</span>
+              </label>
               <Input
-                label="IK-Nummer"
                 value={form.ikNummer}
-                onChange={(e) => setWithIkValidation(e.target.value)}
+                onChange={(e) => {
+                  setWithIkValidation(e.target.value);
+                  if (fieldErrors.ikNummer) setFieldErrors({ ...fieldErrors, ikNummer: undefined });
+                }}
                 placeholder="123456789"
                 maxLength={9}
               />
               {ikError && <p className="text-xs text-red-600 mt-1">{ikError}</p>}
+              {fieldErrors.ikNummer && !ikError && (
+                <p className="text-xs text-red-600 mt-1">{fieldErrors.ikNummer}</p>
+              )}
             </div>
           </div>
         </CardContent>
@@ -293,18 +334,49 @@ function OrgTab({
         </CardHeader>
         <CardContent>
           <div className="space-y-4">
-            <Input
-              label="Straße & Hausnummer"
-              value={form.strasseHausnummer}
-              onChange={(e) => set("strasseHausnummer", e.target.value)}
-              placeholder="Musterstraße 1"
-            />
-            <Input
-              label="PLZ & Ort"
-              value={form.plzOrt}
-              onChange={(e) => set("plzOrt", e.target.value)}
-              placeholder="12345 Musterstadt"
-            />
+            <div className="space-y-1">
+              <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">
+                Straße & Hausnummer <span className="text-red-600">*</span>
+              </label>
+              <AddressAutocomplete
+                value={form.strasseHausnummer}
+                inputClass="w-full rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-50 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                placeholder="Musterstraße 1"
+                onChange={(value) => {
+                  set("strasseHausnummer", value);
+                  if (fieldErrors.strasseHausnummer)
+                    setFieldErrors({ ...fieldErrors, strasseHausnummer: undefined });
+                }}
+                onSelect={(address) => {
+                  const fullStreet = `${address.street} ${address.houseNumber}`.trim();
+                  const plzOrtValue = `${address.postalCode} ${address.city}`.trim();
+                  setForm((f) => ({
+                    ...f,
+                    strasseHausnummer: fullStreet,
+                    plzOrt: plzOrtValue,
+                  }));
+                }}
+              />
+              {fieldErrors.strasseHausnummer && (
+                <p className="text-xs text-red-600 mt-1">{fieldErrors.strasseHausnummer}</p>
+              )}
+            </div>
+            <div className="space-y-1">
+              <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">
+                PLZ & Ort <span className="text-red-600">*</span>
+              </label>
+              <Input
+                value={form.plzOrt}
+                onChange={(e) => {
+                  set("plzOrt", e.target.value);
+                  if (fieldErrors.plzOrt) setFieldErrors({ ...fieldErrors, plzOrt: undefined });
+                }}
+                placeholder="12345 Musterstadt"
+              />
+              {fieldErrors.plzOrt && (
+                <p className="text-xs text-red-600 mt-1">{fieldErrors.plzOrt}</p>
+              )}
+            </div>
             <Input
               label="Telefon"
               type="tel"

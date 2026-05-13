@@ -222,6 +222,110 @@ export const tourAPI = {
     const query = params.toString();
     return apiClient.get<Vehicle[]>(`/v1/vehicles${query ? `?${query}` : ""}`);
   },
+
+  /**
+   * Create a new vehicle
+   * POST /v1/vehicles
+   */
+  createVehicle: async (data: Omit<Vehicle, "id">) => {
+    return apiClient.post<Vehicle>("/v1/vehicles", data);
+  },
+
+  /**
+   * Update a vehicle
+   * PATCH /v1/vehicles/:id
+   */
+  updateVehicle: async (vehicleId: string, data: Partial<Omit<Vehicle, "id">>) => {
+    return apiClient.patch<Vehicle>(`/v1/vehicles/${vehicleId}`, data);
+  },
+
+  /**
+   * Get vehicle logbook entries
+   * GET /v1/vehicles/:id/logbook
+   */
+  getVehicleLogbook: async (vehicleId: string) => {
+    return apiClient.get<VehicleLogbookEntry[]>(`/v1/vehicles/${vehicleId}/logbook`);
+  },
+
+  /**
+   * Get vehicle tour history
+   * GET /v1/vehicles/:id/tour-history
+   */
+  getVehicleTourHistory: async (vehicleId: string) => {
+    return apiClient.get<VehicleTourHistoryEntry[]>(`/v1/vehicles/${vehicleId}/tour-history`);
+  },
+
+  /**
+   * Create a logbook entry
+   * POST /v1/vehicles/:id/logbook
+   */
+  createLogbookEntry: async (
+    vehicleId: string,
+    data: Omit<VehicleLogbookEntry, "id" | "vehicleId" | "createdAt" | "updatedAt">
+  ) => {
+    return apiClient.post<VehicleLogbookEntry>(`/v1/vehicles/${vehicleId}/logbook`, data);
+  },
+
+  /**
+   * Update a logbook entry
+   * PATCH /v1/vehicles/:id/logbook
+   */
+  updateLogbookEntry: async (
+    vehicleId: string,
+    data: { logbookId: string } & Partial<Omit<VehicleLogbookEntry, "id" | "vehicleId">>
+  ) => {
+    return apiClient.patch<VehicleLogbookEntry>(`/v1/vehicles/${vehicleId}/logbook`, data);
+  },
+
+  /**
+   * Delete a logbook entry
+   * DELETE /v1/vehicles/:id/logbook/:logbookId
+   */
+  deleteLogbookEntry: async (vehicleId: string, logbookId: string) => {
+    return apiClient.delete(`/v1/vehicles/${vehicleId}/logbook/${logbookId}`);
+  },
+
+  /**
+   * Get vehicle driver assignments
+   * GET /v1/vehicles/:id/drivers
+   */
+  getVehicleDrivers: async (vehicleId: string) => {
+    return apiClient.get<VehicleDriverAssignment[]>(`/v1/vehicles/${vehicleId}/drivers`);
+  },
+
+  /**
+   * Create a driver assignment
+   * POST /v1/vehicles/:id/drivers
+   */
+  createDriverAssignment: async (
+    vehicleId: string,
+    data: Omit<VehicleDriverAssignment, "id" | "vehicleId" | "createdAt" | "updatedAt">
+  ) => {
+    return apiClient.post<VehicleDriverAssignment>(`/v1/vehicles/${vehicleId}/drivers`, data);
+  },
+
+  /**
+   * Update a driver assignment
+   * PATCH /v1/vehicles/:id/drivers/:assignmentId
+   */
+  updateDriverAssignment: async (
+    vehicleId: string,
+    assignmentId: string,
+    data: Partial<Omit<VehicleDriverAssignment, "id" | "vehicleId">>
+  ) => {
+    return apiClient.patch<VehicleDriverAssignment>(
+      `/v1/vehicles/${vehicleId}/drivers/${assignmentId}`,
+      data
+    );
+  },
+
+  /**
+   * Delete a driver assignment
+   * DELETE /v1/vehicles/:id/drivers/:assignmentId
+   */
+  deleteDriverAssignment: async (vehicleId: string, assignmentId: string) => {
+    return apiClient.delete(`/v1/vehicles/${vehicleId}/drivers/${assignmentId}`);
+  },
 };
 
 export type TourLiveEvent = {
@@ -245,4 +349,42 @@ export interface Vehicle {
   status: "active" | "inactive" | "in_maintenance";
   capacityPersons: number;
   notes: string | null;
+}
+
+export interface VehicleLogbookEntry {
+  id: string;
+  vehicleId: string;
+  userId: string;
+  reason: "tour" | "maintenance" | "private_use" | "other";
+  status: "active" | "completed" | "cancelled";
+  startedAt: string;
+  endedAt: string | null;
+  startMileage: number | null;
+  endMileage: number | null;
+  notes: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface VehicleDriverAssignment {
+  id: string;
+  vehicleId: string;
+  userId: string;
+  status: "active" | "inactive";
+  validFrom: string;
+  validTo: string | null;
+  notes: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface VehicleTourHistoryEntry {
+  tourId: string;
+  tourName: string;
+  date: string;
+  driverName: string;
+  driverId: string;
+  startMileage: number;
+  endMileage: number;
+  km: number;
 }

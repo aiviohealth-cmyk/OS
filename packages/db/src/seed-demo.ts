@@ -345,8 +345,89 @@ const demoVehicles: schema.NewVehicle[] = [
     status: "active",
   },
 ];
-await db.insert(schema.vehicles).values(demoVehicles).onConflictDoNothing();
+const insertedVehicles = await db
+  .insert(schema.vehicles)
+  .values(demoVehicles)
+  .onConflictDoNothing()
+  .returning();
 console.log("✅ Vehicles seeded: 5 demo vehicles");
+
+// Get the main user for demo assignments
+const mainUser = await db
+  .select({ id: schema.users.id })
+  .from(schema.users)
+  .where(eq(schema.users.email, DEMO_EMAIL))
+  .limit(1);
+const mainUserId = mainUser[0]?.id || "user-001";
+
+// 5. Vehicle driver assignments - Demo assignments
+const demoDriverAssignments: schema.NewVehicleDriverAssignment[] = [
+  {
+    tenantId: TENANT_ID,
+    vehicleId: insertedVehicles[0]?.id || "",
+    userId: mainUserId,
+    status: "active",
+    validFrom: new Date("2025-01-01"),
+    validTo: null,
+    notes: "Hauptfahrer",
+  },
+  {
+    tenantId: TENANT_ID,
+    vehicleId: insertedVehicles[1]?.id || "",
+    userId: mainUserId,
+    status: "active",
+    validFrom: new Date("2025-01-01"),
+    validTo: null,
+    notes: "Hauptfahrer",
+  },
+];
+await db
+  .insert(schema.vehicleDriverAssignments)
+  .values(demoDriverAssignments)
+  .onConflictDoNothing();
+console.log("✅ Vehicle driver assignments seeded: 2 assignments");
+
+// 6. Vehicle logbook - Demo entries
+const demoLogbook: schema.NewVehicleLogbook[] = [
+  {
+    tenantId: TENANT_ID,
+    vehicleId: insertedVehicles[0]?.id || "",
+    userId: mainUserId,
+    reason: "tour",
+    status: "completed",
+    startedAt: new Date("2025-05-10T08:00:00Z"),
+    endedAt: new Date("2025-05-10T16:00:00Z"),
+    startMileage: 45230,
+    endMileage: 45310,
+    notes: "Morgentour - 3 Patienten",
+  },
+  {
+    tenantId: TENANT_ID,
+    vehicleId: insertedVehicles[0]?.id || "",
+    userId: mainUserId,
+    reason: "tour",
+    status: "completed",
+    startedAt: new Date("2025-05-11T08:00:00Z"),
+    endedAt: new Date("2025-05-11T14:00:00Z"),
+    startMileage: 45310,
+    endMileage: 45385,
+    notes: "Vormittagstour",
+  },
+  {
+    tenantId: TENANT_ID,
+    vehicleId: insertedVehicles[1]?.id || "",
+    userId: mainUserId,
+    reason: "maintenance",
+    status: "completed",
+    startedAt: new Date("2025-05-09T09:00:00Z"),
+    endedAt: new Date("2025-05-09T12:00:00Z"),
+    startMileage: 67200,
+    endMileage: 67200,
+    notes: "Regelmäßige Wartung",
+  },
+];
+await db.insert(schema.vehicleLogbook).values(demoLogbook).onConflictDoNothing();
+console.log("✅ Vehicle logbook entries seeded: 3 entries");
 
 // GKV directory seeding (idempotent)
 const existingGkv = await db
