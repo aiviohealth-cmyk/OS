@@ -18,6 +18,13 @@ const REPAIR_SQL = [
   // RBAC: roles[] column — lost in merge conflict (GRAAAAAA-1914 root cause)
   "ALTER TYPE user_role ADD VALUE IF NOT EXISTS 'pflegehilfe'",
   "ALTER TABLE users ADD COLUMN IF NOT EXISTS roles user_role[] NOT NULL DEFAULT ARRAY[]::user_role[]",
+  // Stripe billing columns (0018_stripe_billing.sql) — may not have applied on staging DB
+  "DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'subscription_status') THEN CREATE TYPE subscription_status AS ENUM('trialing', 'active', 'past_due', 'canceled', 'unpaid', 'paused'); END IF; END $$",
+  "ALTER TABLE tenants ADD COLUMN IF NOT EXISTS subscription_status subscription_status",
+  "ALTER TABLE tenants ADD COLUMN IF NOT EXISTS trial_ends_at timestamptz",
+  "ALTER TABLE tenants ADD COLUMN IF NOT EXISTS grace_period_end timestamptz",
+  // Set trialing for any tenants with null subscription_status so billing middleware allows access
+  "UPDATE tenants SET subscription_status = 'trialing', trial_ends_at = now() + INTERVAL '365 days' WHERE subscription_status IS NULL",
 ];
 
 export async function runMigrations(connectionString: string): Promise<void> {

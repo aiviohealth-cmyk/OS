@@ -43,6 +43,16 @@ interface Leistungskomplex {
   isAktiviert: boolean;
 }
 
+interface Privatleistung {
+  id: string;
+  name: string;
+  description?: string | null;
+  unitType: "einsatz" | "stunde" | "km";
+  basePriceCents: number;
+  timeMinutes?: number | null;
+  isAktiviert: boolean;
+}
+
 interface Vehicle {
   id: string;
   name: string;
@@ -378,6 +388,177 @@ function OrgTab({
   );
 }
 
+// ─── Privatleistungen helpers ────────────────────────────────────────────────
+
+function formatPrice(cents: number, unitType: string): string {
+  const euro = (cents / 100).toFixed(2).replace(".", ",");
+  const unitLabels: Record<string, string> = {
+    einsatz: "€/Eis.",
+    stunde: "€/Std.",
+    km: "€/km",
+  };
+  return `${euro} ${unitLabels[unitType] || "€"}`;
+}
+
+interface PrivatleistungFormData {
+  name: string;
+  description: string;
+  basePriceCents: number;
+  unitType: "einsatz" | "stunde" | "km";
+  timeMinutes: number;
+  isAktiviert: boolean;
+}
+
+function PrivatleistungModal({
+  privatleistung,
+  onClose,
+  onSaved,
+}: {
+  privatleistung: Privatleistung | null;
+  onClose: () => void;
+  onSaved: () => void;
+}) {
+  const isEdit = !!privatleistung?.id;
+  const [form, setForm] = useState<PrivatleistungFormData>({
+    name: privatleistung?.name ?? "",
+    description: privatleistung?.description ?? "",
+    basePriceCents: privatleistung?.basePriceCents ?? 0,
+    unitType: privatleistung?.unitType ?? "einsatz",
+    timeMinutes: privatleistung?.timeMinutes ?? 0,
+    isAktiviert: privatleistung?.isAktiviert ?? true,
+  });
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  function set(field: keyof PrivatleistungFormData, value: string | number | boolean) {
+    setForm((f) => ({ ...f, [field]: value }));
+  }
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!form.name || form.basePriceCents < 0) {
+      setError("Name und Preis sind Pflichtfelder.");
+      return;
+    }
+    setSaving(true);
+    setError(null);
+    try {
+      const payload = {
+        name: form.name,
+        description: form.description || null,
+        basePriceCents: form.basePriceCents,
+        unitType: form.unitType,
+        timeMinutes: form.timeMinutes || null,
+        isAktiviert: form.isAktiviert,
+      };
+      if (isEdit && privatleistung) {
+        await apiClient.put(
+          `/api/v1/settings/tenant/privatleistungen/${privatleistung.id}`,
+          payload
+        );
+      } else {
+        await apiClient.post("/api/v1/settings/tenant/privatleistungen", payload);
+      }
+      onSaved();
+    } catch {
+      setError("Fehler beim Speichern.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <Modal
+      isOpen
+      onClose={onClose}
+      title={isEdit ? "Privatleistung bearbeiten" : "Neue Privatleistung"}
+      footer={
+        <div className="flex gap-2 justify-end">
+          <Button type="button" variant="secondary" onClick={onClose}>
+            Abbrechen
+          </Button>
+          <Button type="submit" form="privatleistung-form" variant="primary" isLoading={saving}>
+            {isEdit ? "Speichern" : "Anlegen"}
+          </Button>
+        </div>
+      }
+    >
+      <form id="privatleistung-form" onSubmit={handleSubmit} className="space-y-4">
+        <Input
+          label="Name"
+          value={form.name}
+          onChange={(e) => set("name", e.target.value)}
+          placeholder="z.B. Haushaltsreinigung"
+        />
+        <div>
+          <label
+            htmlFor="pl-beschreibung"
+            className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1"
+          >
+            Beschreibung (optional)
+          </label>
+          <textarea
+            id="pl-beschreibung"
+            value={form.description}
+            onChange={(e) => set("description", e.target.value)}
+            rows={2}
+            className="w-full rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-50 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
+            placeholder="Optionale Beschreibung…"
+          />
+        </div>
+        <div className="grid grid-cols-2 gap-4">
+          <Input
+            label="Preis (in Euro)"
+            type="number"
+            value={form.basePriceCents ? (form.basePriceCents / 100).toString() : ""}
+            onChange={(e) => set("basePriceCents", Math.round(Number(e.target.value) * 100))}
+            placeholder="25.00"
+          />
+          <div>
+            <label
+              htmlFor="pl-unittype"
+              className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1"
+            >
+              Einheit
+            </label>
+            <select
+              id="pl-unittype"
+              value={form.unitType}
+              onChange={(e) =>
+                set("unitType", e.target.value as PrivatleistungFormData["unitType"])
+              }
+              className="w-full rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-50 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+            >
+              <option value="einsatz">Einsatz</option>
+              <option value="stunde">Stunde</option>
+              <option value="km">Kilometer</option>
+            </select>
+          </div>
+        </div>
+        <Input
+          label="Dauer (Minuten, optional)"
+          type="number"
+          value={form.timeMinutes ? form.timeMinutes.toString() : ""}
+          onChange={(e) => set("timeMinutes", Number(e.target.value) || 0)}
+        />
+        <div className="flex items-center gap-2">
+          <input
+            type="checkbox"
+            id="pl-aktiviert"
+            checked={form.isAktiviert}
+            onChange={(e) => set("isAktiviert", e.target.checked)}
+            className="rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+          />
+          <label htmlFor="pl-aktiviert" className="text-sm text-slate-700 dark:text-slate-300">
+            Aktiviert
+          </label>
+        </div>
+        {error && <p className="text-sm text-red-600 dark:text-red-400">{error}</p>}
+      </form>
+    </Modal>
+  );
+}
+
 // ─── Tab 2: Leistungskataloge ─────────────────────────────────────────────────
 
 function LeistungenTab({ onSaved }: { onSaved: (msg: string) => void }) {
@@ -385,13 +566,17 @@ function LeistungenTab({ onSaved }: { onSaved: (msg: string) => void }) {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [search, setSearch] = useState("");
-  const [filter, setFilter] = useState<"all" | "XI" | "V">("all");
+  const [filter, setFilter] = useState<"all" | "XI" | "V" | "privat">("all");
   const [dirty, setDirty] = useState(false);
+  const [privatleistungen, setPrivatleistungen] = useState<Privatleistung[]>([]);
   const [leistungsgrundlagen, setLeistungsgrundlagen] = useState<LeistungsgrundlagenConfig>({
     sgb_xi: true,
     sgb_v: true,
     privat: false,
   });
+  const [showPrivatleistungModal, setShowPrivatleistungModal] = useState<Privatleistung | null>(
+    null
+  );
 
   useEffect(() => {
     apiClient
@@ -399,6 +584,20 @@ function LeistungenTab({ onSaved }: { onSaved: (msg: string) => void }) {
       .then(setItems)
       .catch(() => {})
       .finally(() => setLoading(false));
+
+    apiClient
+      .get<Privatleistung[]>("/api/v1/settings/tenant/privatleistungen")
+      .then(setPrivatleistungen)
+      .catch(() => {});
+
+    apiClient
+      .get<{ leistungsgrundlagen?: LeistungsgrundlagenConfig }>("/api/v1/settings/tenant")
+      .then((data) => {
+        if (data.leistungsgrundlagen) {
+          setLeistungsgrundlagen(data.leistungsgrundlagen);
+        }
+      })
+      .catch(() => {});
   }, []);
 
   function toggleLk(id: string) {
@@ -422,6 +621,35 @@ function LeistungenTab({ onSaved }: { onSaved: (msg: string) => void }) {
     }
   }
 
+  async function handleLeistungsgrundlagenSave() {
+    setSaving(true);
+    try {
+      await apiClient.patch("/api/v1/settings/tenant/leistungsgrundlagen", leistungsgrundlagen);
+      onSaved("Leistungsgrundlagen gespeichert");
+    } catch {
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  function handlePrivatleistungSaved() {
+    setShowPrivatleistungModal(null);
+    apiClient
+      .get<Privatleistung[]>("/api/v1/settings/tenant/privatleistungen")
+      .then(setPrivatleistungen)
+      .catch(() => {});
+    onSaved("Privatleistung gespeichert");
+  }
+
+  async function handleDeletePrivatleistung(id: string) {
+    if (!confirm("Privatleistung wirklich löschen?")) return;
+    try {
+      await apiClient.delete(`/api/v1/settings/tenant/privatleistungen/${id}`);
+      setPrivatleistungen((prev) => prev.filter((p) => p.id !== id));
+      onSaved("Privatleistung gelöscht");
+    } catch {}
+  }
+
   const filtered = items.filter((lk) => {
     const matchSearch =
       !search ||
@@ -437,6 +665,59 @@ function LeistungenTab({ onSaved }: { onSaved: (msg: string) => void }) {
 
   return (
     <div className="space-y-4">
+      <Card>
+        <CardHeader>
+          <h2 className="text-base font-semibold text-slate-900 dark:text-slate-50">
+            Leistungsgrundlagen-Profil
+          </h2>
+        </CardHeader>
+        <CardContent>
+          <p className="text-sm text-slate-500 mb-3">
+            Welche Leistungsarten bietet Ihr Pflegedienst an?
+          </p>
+          <div className="space-y-2 mb-3">
+            {[
+              { key: "sgb_xi" as const, label: "SGB XI – Pflegeversicherung" },
+              { key: "sgb_v" as const, label: "SGB V – Krankenversicherung" },
+              { key: "privat" as const, label: "Privatleistungen" },
+            ].map((lg) => (
+              <div key={lg.key} className="flex items-center gap-2">
+                <input
+                  type="checkbox"
+                  id={`lg-${lg.key}`}
+                  checked={leistungsgrundlagen[lg.key]}
+                  onChange={(e) =>
+                    setLeistungsgrundlagen((prev) => ({ ...prev, [lg.key]: e.target.checked }))
+                  }
+                  className="rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+                />
+                <label
+                  htmlFor={`lg-${lg.key}`}
+                  className="text-sm text-slate-700 dark:text-slate-300"
+                >
+                  {lg.label}
+                </label>
+              </div>
+            ))}
+          </div>
+          <p className="text-xs text-slate-500 mb-3">
+            ℹ Aktivierte Leistungsgrundlagen bestimmen, welche Kataloge bei der
+            Kostenvoranschlagserstellung verfügbar sind.
+          </p>
+          <div className="flex justify-end">
+            <Button
+              type="button"
+              variant="primary"
+              size="sm"
+              isLoading={saving}
+              onClick={handleLeistungsgrundlagenSave}
+            >
+              Speichern
+            </Button>
+          </div>
+        </CardContent>
+      </Card>
+
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-sm text-slate-500">
           {aktiviert} von {items.length} Leistungskomplexe aktiviert
@@ -460,7 +741,7 @@ function LeistungenTab({ onSaved }: { onSaved: (msg: string) => void }) {
           onChange={(e) => setSearch(e.target.value)}
         />
         <div className="flex gap-1 shrink-0">
-          {(["all", "XI", "V"] as const).map((f) => (
+          {(["all", "XI", "V", "privat"] as const).map((f) => (
             <button
               key={f}
               type="button"
@@ -471,7 +752,7 @@ function LeistungenTab({ onSaved }: { onSaved: (msg: string) => void }) {
                   : "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700"
               }`}
             >
-              {f === "all" ? "Alle" : `SGB ${f}`}
+              {f === "all" ? "Alle" : f === "privat" ? "Privat" : `SGB ${f}`}
             </button>
           ))}
         </div>
@@ -523,6 +804,102 @@ function LeistungenTab({ onSaved }: { onSaved: (msg: string) => void }) {
             </div>
           ))}
         </div>
+      )}
+
+      {leistungsgrundlagen.privat && (
+        <Card>
+          <CardHeader>
+            <div className="flex items-center justify-between">
+              <h2 className="text-base font-semibold text-slate-900 dark:text-slate-50">
+                Privatleistungen
+              </h2>
+              <Button
+                type="button"
+                variant="primary"
+                size="sm"
+                onClick={() => setShowPrivatleistungModal({} as Privatleistung)}
+              >
+                + Hinzufügen
+              </Button>
+            </div>
+          </CardHeader>
+          <CardContent>
+            <p className="text-sm text-slate-500 mb-3">
+              {privatleistungen.filter((p) => p.isAktiviert).length} aktiviert /{" "}
+              {privatleistungen.length} gesamt
+            </p>
+            {privatleistungen.length === 0 ? (
+              <div className="py-8 text-center text-slate-400 text-sm">
+                Noch keine Privatleistungen hinterlegt.
+              </div>
+            ) : (
+              <div className="space-y-2">
+                {privatleistungen.map((p) => (
+                  <div
+                    key={p.id}
+                    className="flex items-center gap-3 px-4 py-3 bg-slate-50 dark:bg-slate-800 rounded-lg border border-slate-200 dark:border-slate-700"
+                  >
+                    <input
+                      type="checkbox"
+                      checked={p.isAktiviert}
+                      onChange={async () => {
+                        try {
+                          await apiClient.put(`/api/v1/settings/tenant/privatleistungen/${p.id}`, {
+                            ...p,
+                            isAktiviert: !p.isAktiviert,
+                          });
+                          setPrivatleistungen((prev) =>
+                            prev.map((item) =>
+                              item.id === p.id ? { ...item, isAktiviert: !item.isAktiviert } : item
+                            )
+                          );
+                        } catch {}
+                      }}
+                      className="rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+                    />
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center justify-between">
+                        <p className="text-sm font-medium text-slate-900 dark:text-slate-50">
+                          {p.name}
+                        </p>
+                        <span className="text-sm font-semibold text-blue-600 dark:text-blue-400">
+                          {formatPrice(p.basePriceCents, p.unitType)}
+                        </span>
+                      </div>
+                      {p.description && (
+                        <p className="text-xs text-slate-500 mt-1 truncate">{p.description}</p>
+                      )}
+                    </div>
+                    <div className="flex gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setShowPrivatleistungModal(p)}
+                        className="text-xs text-blue-600 dark:text-blue-400 hover:underline"
+                      >
+                        Bearbeiten
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleDeletePrivatleistung(p.id)}
+                        className="text-xs text-red-600 dark:text-red-400 hover:underline"
+                      >
+                        Löschen
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      )}
+
+      {showPrivatleistungModal && (
+        <PrivatleistungModal
+          privatleistung={showPrivatleistungModal}
+          onClose={() => setShowPrivatleistungModal(null)}
+          onSaved={handlePrivatleistungSaved}
+        />
       )}
     </div>
   );
