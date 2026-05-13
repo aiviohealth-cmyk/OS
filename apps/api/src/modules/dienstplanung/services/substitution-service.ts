@@ -1,7 +1,6 @@
 // @ts-nocheck
 import { db } from "@aivio/db";
-import { shifts, staff as staffTable, availability, eq, and, isNull, not } from "@aivio/db";
-import type { Shift } from "@aivio/db";
+import { shifts, staff as staffTable, availability, eq, ne, and, isNull } from "@aivio/db";
 
 export type SubstitutionCandidate = {
   staffId: string;
@@ -59,7 +58,7 @@ export class SubstitutionService {
           eq(shifts.tenantId, this.tenantId),
           eq(shifts.shiftDate, shiftDate),
           isNull(shifts.deletedAt),
-          eq(shifts.staffId, not(targetShift.staffId)) // Exclude the original staff member
+          ne(shifts.staffId, targetShift.staffId)
         )
       );
 
