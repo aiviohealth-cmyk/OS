@@ -106,6 +106,40 @@ await runMigrations(dbUrl);
   await patchDb.execute(
     sql`ALTER TABLE email_sequence_logs ADD COLUMN IF NOT EXISTS retry_count INTEGER NOT NULL DEFAULT 0`
   );
+  // Guard: privatleistungen table (migration 0054)
+  await patchDb.execute(sql`
+    CREATE TABLE IF NOT EXISTS privatleistungen (
+      id TEXT PRIMARY KEY,
+      tenant_id TEXT NOT NULL REFERENCES tenants(id) ON DELETE CASCADE,
+      name VARCHAR(255) NOT NULL,
+      description TEXT,
+      unit_type TEXT NOT NULL DEFAULT 'einsatz',
+      base_price_cents INTEGER NOT NULL DEFAULT 0,
+      time_minutes INTEGER,
+      is_aktiviert BOOLEAN NOT NULL DEFAULT TRUE,
+      created_at TIMESTAMP NOT NULL DEFAULT NOW(),
+      updated_at TIMESTAMP NOT NULL DEFAULT NOW()
+    )
+  `);
+  await patchDb.execute(sql`
+    CREATE INDEX IF NOT EXISTS idx_privatleistungen_tenant_id ON privatleistungen(tenant_id)
+  `);
+  // Guard: datenschutzbeauftragter columns on tenant_config (migration 0020)
+  await patchDb.execute(sql`
+    ALTER TABLE tenant_config ADD COLUMN IF NOT EXISTS datenschutzbeauftragter_name VARCHAR(200)
+  `);
+  await patchDb.execute(sql`
+    ALTER TABLE tenant_config ADD COLUMN IF NOT EXISTS datenschutzbeauftragter_email VARCHAR(255)
+  `);
+  // Guard: leistungsgrundlagen column on tenant_config (migration 0054)
+  await patchDb.execute(sql`
+    ALTER TABLE tenant_config
+    ADD COLUMN IF NOT EXISTS leistungsgrundlagen TEXT[] NOT NULL DEFAULT ARRAY['sgb_xi', 'sgb_v']::TEXT[]
+  `);
+  // Guard: logo_url column on tenant_config (migration 0020)
+  await patchDb.execute(sql`
+    ALTER TABLE tenant_config ADD COLUMN IF NOT EXISTS logo_url TEXT
+  `);
 }
 
 const app = Fastify({
