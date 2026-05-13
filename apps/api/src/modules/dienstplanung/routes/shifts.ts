@@ -245,4 +245,25 @@ export async function shiftsRoutes(fastify: FastifyInstance) {
       return reply.send({ year: y, month: m, entries: result });
     }
   );
+
+  // GET /v1/shifts/day-summaries/:year/:month — Daily staffing overview (Ampel)
+  fastify.get(
+    "/v1/shifts/day-summaries/:year/:month",
+    { onRequest: [fastify.authenticate] },
+    async (request, reply) => {
+      const tenantId = request.user?.tenantId;
+      if (!tenantId) return reply.status(401).send({ error: "Unauthorized" });
+
+      const { year, month } = request.params as { year: string; month: string };
+      const y = Number(year);
+      const m = Number(month);
+      if (Number.isNaN(y) || Number.isNaN(m) || m < 1 || m > 12) {
+        return reply.status(400).send({ error: "Invalid year/month" });
+      }
+
+      const svc = new ShiftsService(tenantId);
+      const summaries = await svc.getDaySummaries(y, m);
+      return reply.send({ year: y, month: m, summaries });
+    }
+  );
 }

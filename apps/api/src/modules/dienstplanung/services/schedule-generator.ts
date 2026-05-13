@@ -25,11 +25,14 @@ type GenerateResult = {
 
 type SollIstEntry = {
   staffId: string;
+  staffName: string;
   firstName: string;
   lastName: string;
   sollHours: number;
   istHours: number;
   delta: number;
+  vacationDays: number;
+  sickDays: number;
 };
 
 function timeToMinutes(t: string): number {
@@ -246,7 +249,7 @@ export class ScheduleGeneratorService {
     const dateFrom = firstDay.toISOString().split("T")[0]!;
     const dateTo = lastDay.toISOString().split("T")[0]!;
 
-    const [activeStaff, monthShifts] = await Promise.all([
+    const [activeStaff, monthShifts, monthAvailability] = await Promise.all([
       db
         .select()
         .from(staff)
@@ -268,6 +271,16 @@ export class ScheduleGeneratorService {
             isNull(shifts.deletedAt)
           )
         ),
+      db
+        .select()
+        .from(availability)
+        .where(
+          and(
+            eq(availability.tenantId, this.tenantId),
+            gte(availability.availabilityDate, dateFrom),
+            lte(availability.availabilityDate, dateTo)
+          )
+        ),
     ]);
 
     const weeksApprox = weeksInMonth(year, month);
@@ -277,17 +290,30 @@ export class ScheduleGeneratorService {
       istByStaff.set(s.staffId, (istByStaff.get(s.staffId) ?? 0) + hours);
     }
 
+    const vacationDaysByStaff = new Map<string, number>();
+    const sickDaysByStaff = new Map<string, number>();
+    for (const a of monthAvailability) {
+      if (a.availabilityType === "vacation") {
+        vacationDaysByStaff.set(a.staffId, (vacationDaysByStaff.get(a.staffId) ?? 0) + 1);
+      } else if (a.availabilityType === "sick") {
+        sickDaysByStaff.set(a.staffId, (sickDaysByStaff.get(a.staffId) ?? 0) + 1);
+      }
+    }
+
     return activeStaff.map((member) => {
       const weekly = Number(member.weeklyHours ?? 0);
       const soll = Math.round(weekly * weeksApprox * 10) / 10;
       const ist = Math.round((istByStaff.get(member.id) ?? 0) * 10) / 10;
       return {
         staffId: member.id,
+        staffName: `${member.firstName} ${member.lastName}`,
         firstName: member.firstName,
         lastName: member.lastName,
         sollHours: soll,
         istHours: ist,
         delta: Math.round((ist - soll) * 10) / 10,
+        vacationDays: vacationDaysByStaff.get(member.id) ?? 0,
+        sickDays: sickDaysByStaff.get(member.id) ?? 0,
       };
     });
   }
