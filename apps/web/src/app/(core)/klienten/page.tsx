@@ -242,14 +242,6 @@ function KlientenContent() {
           <div className="flex items-center justify-between px-4 py-3 border-b border-gray-200 shrink-0">
             <div className="flex items-center gap-2">
               <h1 className="text-base font-bold text-gray-900">Klienten</h1>
-              <button
-                type="button"
-                onClick={() => setPanelCollapsed(true)}
-                className="hidden md:flex p-1 rounded hover:bg-gray-100 transition-colors"
-                aria-label="Panel einklappen"
-              >
-                <ChevronLeftIcon className="w-4 h-4 text-gray-400" />
-              </button>
             </div>
             <Link
               href="/klienten/neu"
@@ -415,17 +407,21 @@ function KlientenContent() {
         </div>
       </aside>
 
-      {/* Expand button — outside aside so overflow-hidden does not clip it */}
-      {panelCollapsed && (
-        <button
-          type="button"
-          onClick={() => setPanelCollapsed(false)}
-          className="hidden md:flex absolute left-0 top-1/2 -translate-y-1/2 z-30 p-1.5 rounded-r-full bg-white border border-l-0 border-gray-200 hover:bg-gray-50 transition-transform hover:scale-110 shadow-md items-center justify-center"
-          aria-label="Panel ausklappen"
-        >
+      {/* Collapse/expand toggle — always at the panel border, same fixed height */}
+      <button
+        type="button"
+        onClick={() => setPanelCollapsed(!panelCollapsed)}
+        className={`hidden md:flex absolute z-30 top-3 p-1.5 rounded-r-full bg-white border border-l-0 border-gray-200 hover:bg-gray-50 shadow-md items-center justify-center transition-[left] duration-200 ${
+          panelCollapsed ? "left-0" : "left-80"
+        }`}
+        aria-label={panelCollapsed ? "Panel ausklappen" : "Panel einklappen"}
+      >
+        {panelCollapsed ? (
           <ChevronRightIcon className="w-4 h-4 text-gray-600" />
-        </button>
-      )}
+        ) : (
+          <ChevronLeftIcon className="w-4 h-4 text-gray-600" />
+        )}
+      </button>
 
       {/* Right panel — detail view */}
       <div className={`${selected ? "flex" : "hidden md:flex"} flex-1 flex-col bg-gray-50 min-h-0`}>
