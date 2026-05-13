@@ -350,7 +350,6 @@ function OrgTab({
                 Straße & Hausnummer <span className="text-red-600">*</span>
               </label>
               <AddressAutocomplete
-                inputId="pd-strasse"
                 value={form.strasseHausnummer}
                 inputClass="w-full rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-50 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
                 placeholder="Musterstraße 1"

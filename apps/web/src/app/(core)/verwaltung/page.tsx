@@ -152,7 +152,7 @@ function OrgchartView({
                         key={`connector-${grandchild.id}`}
                         className="absolute top-4 w-px h-4 bg-slate-300 dark:bg-slate-600"
                         style={{
-                          left: `${((grandchildIndex + 0.5) / child.children.length) * 100}%`,
+                          left: `${((grandchildIndex + 0.5) / (child.children?.length ?? 1)) * 100}%`,
                         }}
                       />
                     ))}

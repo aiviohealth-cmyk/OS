@@ -1037,7 +1037,6 @@ function StammdatenTab({
                   ICD-10 Diagnosen
                 </label>
                 <Icd10Combobox
-                  inputId="icd10-diagnosen"
                   value={editData.diagnosen ?? []}
                   onChange={(entries) => setEditData((prev) => ({ ...prev, diagnosen: entries }))}
                   inputClass="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded text-sm focus:outline-none focus:ring-2 focus:ring-blue-400"
