@@ -1,6 +1,16 @@
 // @ts-nocheck
 import type { FastifyInstance } from "fastify";
-import { db, vehicles, vehicleLogbook, vehicleDriverAssignments, eq, and } from "@aivio/db";
+import {
+  db,
+  vehicles,
+  vehicleLogbook,
+  vehicleDriverAssignments,
+  tours,
+  staff,
+  eq,
+  and,
+  desc,
+} from "@aivio/db";
 
 const VEHICLE_FIELDS = {
   id: vehicles.id,
@@ -494,6 +504,71 @@ export default async function vehiclesRoutes(fastify: FastifyInstance) {
           .send({ error: { code: "NOT_FOUND", message: "Fahrer-Zuordnung nicht gefunden" } });
 
       return reply.code(204).send();
+    }
+  );
+
+  fastify.get(
+    "/api/v1/vehicles/:id/tour-history",
+    {
+      onRequest: [fastify.authenticate],
+      schema: {
+        description: "Get tour history for a specific vehicle",
+        tags: ["Vehicles"],
+        params: {
+          type: "object",
+          properties: { id: { type: "string" } },
+        },
+        response: {
+          200: {
+            type: "array",
+            items: {
+              type: "object",
+              properties: {
+                tourId: { type: "string" },
+                tourName: { type: "string" },
+                date: { type: "string" },
+                driverName: { type: "string" },
+                driverId: { type: "string" },
+                startMileage: { type: "number", nullable: true },
+                endMileage: { type: "number", nullable: true },
+                km: { type: "number", nullable: true },
+              },
+            },
+          },
+        },
+      },
+    },
+    async (request, reply) => {
+      const tenantId = (request.user as any).tenantId;
+      const { id: vehicleId } = request.params as { id: string };
+
+      const result = await db
+        .select({
+          tourId: tours.id,
+          date: tours.date,
+          driverName: staff.name,
+          driverId: staff.id,
+          startMileage: vehicleLogbook.startMileage,
+          endMileage: vehicleLogbook.endMileage,
+        })
+        .from(tours)
+        .leftJoin(vehicleLogbook, eq(tours.id, vehicleLogbook.tourId))
+        .leftJoin(staff, eq(tours.staffId, staff.id))
+        .where(and(eq(tours.vehicleId, vehicleId), eq(tours.tenantId, tenantId)))
+        .orderBy(desc(tours.date));
+
+      const tourHistory = result.map((row) => ({
+        tourId: row.tourId,
+        tourName: `Tour ${row.date}`,
+        date: row.date,
+        driverName: row.driverName,
+        driverId: row.driverId,
+        startMileage: row.startMileage,
+        endMileage: row.endMileage,
+        km: row.endMileage && row.startMileage ? row.endMileage - row.startMileage : null,
+      }));
+
+      return reply.send(tourHistory);
     }
   );
 }

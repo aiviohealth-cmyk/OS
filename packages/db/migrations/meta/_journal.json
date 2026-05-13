@@ -407,6 +407,20 @@
       "when": 1747574000000,
       "tag": "0061_user_roles_multiselect",
       "breakpoints": true
+    },
+    {
+      "idx": 58,
+      "version": "7",
+      "when": 1747660400000,
+      "tag": "0062_patient_kostentraeger",
+      "breakpoints": true
+    },
+    {
+      "idx": 59,
+      "version": "7",
+      "when": 1747746800000,
+      "tag": "0063_vehicle_tour_relations",
+      "breakpoints": true
     }
   ]
 }
