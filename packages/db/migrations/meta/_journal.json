@@ -428,6 +428,20 @@
       "when": 1747833200000,
       "tag": "0064_doctors_patient_doctors",
       "breakpoints": true
+    },
+    {
+      "idx": 61,
+      "version": "7",
+      "when": 1778900000000,
+      "tag": "0065_unverplante_leistungen",
+      "breakpoints": true
+    },
+    {
+      "idx": 62,
+      "version": "7",
+      "when": 1778900000001,
+      "tag": "0066_einsaetze_redesign",
+      "breakpoints": true
     }
   ]
 }

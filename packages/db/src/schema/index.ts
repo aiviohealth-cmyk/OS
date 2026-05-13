@@ -56,6 +56,8 @@ export * from "./pflegebudget_config.js";
 export * from "./leistungsplanungen.js";
 export * from "./leistungsplanung_positionen.js";
 export * from "./einsaetze.js";
+export * from "./einsatz_leistungen.js";
+export * from "./unverplante_leistungen.js";
 export * from "./employee_documents.js";
 export * from "./patient_documents.js";
 export * from "./patient_contacts.js";
