@@ -330,6 +330,104 @@
       "when": 1747314800000,
       "tag": "0050_privatleistungen_and_leistungsgrundlagen",
       "breakpoints": true
+    },
+    {
+      "idx": 47,
+      "version": "7",
+      "when": 1778660000000,
+      "tag": "0053_hkp_verordnungen",
+      "breakpoints": true
+    },
+    {
+      "idx": 48,
+      "version": "7",
+      "when": 1778660000001,
+      "tag": "0054_leistungsplanung_kostentraeger",
+      "breakpoints": true
+    },
+    {
+      "idx": 49,
+      "version": "7",
+      "when": 1778660000002,
+      "tag": "0055_vehicle_logbook_and_driver_assignments",
+      "breakpoints": true
+    },
+    {
+      "idx": 50,
+      "version": "7",
+      "when": 1778660000003,
+      "tag": "0056_patient_budget",
+      "breakpoints": true
+    },
+    {
+      "idx": 51,
+      "version": "7",
+      "when": 1778660000004,
+      "tag": "0057_pflegedienst_punktwerte",
+      "breakpoints": true
+    },
+    {
+      "idx": 52,
+      "version": "7",
+      "when": 1778660000005,
+      "tag": "0058_support_chatbot_schema",
+      "breakpoints": true
+    },
+    {
+      "idx": 53,
+      "version": "7",
+      "when": 1778660000006,
+      "tag": "0059_sub_tenants_patients_fk",
+      "breakpoints": true
+    },
+    {
+      "idx": 54,
+      "version": "7",
+      "when": 1778660000007,
+      "tag": "0060_patient_assessments",
+      "breakpoints": true
+    },
+    {
+      "idx": 55,
+      "version": "7",
+      "when": 1778660000008,
+      "tag": "0061_user_roles_multiselect",
+      "breakpoints": true
+    },
+    {
+      "idx": 56,
+      "version": "7",
+      "when": 1778660000009,
+      "tag": "0062_patient_kostentraeger",
+      "breakpoints": true
+    },
+    {
+      "idx": 57,
+      "version": "7",
+      "when": 1778660000010,
+      "tag": "0063_vehicle_tour_relations",
+      "breakpoints": true
+    },
+    {
+      "idx": 58,
+      "version": "7",
+      "when": 1778660000011,
+      "tag": "0064_doctors_patient_doctors",
+      "breakpoints": true
+    },
+    {
+      "idx": 59,
+      "version": "7",
+      "when": 1747401073161,
+      "tag": "0065_unverplante_leistungen",
+      "breakpoints": true
+    },
+    {
+      "idx": 60,
+      "version": "7",
+      "when": 1778683705463,
+      "tag": "0066_einsaetze_and_einsatz_leistungen",
+      "breakpoints": true
     }
   ]
 }

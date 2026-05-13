@@ -73,3 +73,158 @@ export async function getLnwStatus(
   if (month) params.set("month", String(month));
   return apiClient.get<LnwStatus[]>(`/v1/kv/patients/${patientId}/lnw-status?${params}`);
 }
+
+// ─── Unverplante Leistungen ───────────────────────────────────────────────────
+
+export type UnverplanteLeistungSource = "catalog" | "hkp_verordnung" | "manual" | "privat";
+export type SgbType = "XI" | "V" | "privat";
+export type BudgetArt =
+  | "sachleistung"
+  | "entlastungsbetrag"
+  | "behandlungspflege"
+  | "verhinderungspflege"
+  | "privat";
+
+export interface UnverplanteLeistung {
+  id: string;
+  tenantId: string;
+  leistungsplanungId: string;
+  leistungskomplexId?: string;
+  privatleistungId?: string;
+  sourceType: UnverplanteLeistungSource;
+  sourceId?: string;
+  description: string;
+  unitType: string;
+  basePriceCents: number;
+  timeMinutes?: number;
+  sgbType?: SgbType;
+  budgetArt?: BudgetArt;
+  sortOrder: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface AddUnverplanteLeistungInput {
+  leistungskomplexId?: string;
+  privatleistungId?: string;
+  sourceType?: UnverplanteLeistungSource;
+  sourceId?: string;
+  description?: string;
+  unitType?: string;
+  basePriceCents?: number;
+  timeMinutes?: number;
+  sgbType?: SgbType;
+  budgetArt?: BudgetArt;
+}
+
+export interface LiveBudgetLine {
+  labelDe: string;
+  budgetCents: number;
+  plannedCents: number;
+  freeCents: number;
+  exceeded: boolean;
+}
+
+export interface LiveBudget {
+  sgb_xi_36: LiveBudgetLine;
+  sgb_xi_45b: LiveBudgetLine;
+  sgb_xi_37_3: LiveBudgetLine;
+  sgb_v: LiveBudgetLine;
+  privat: LiveBudgetLine;
+}
+
+export async function getUnverplanteLeistungen(
+  patientId: string,
+  planId: string
+): Promise<UnverplanteLeistung[]> {
+  return apiClient.get<UnverplanteLeistung[]>(
+    `/v1/patients/${patientId}/leistungsplanung/${planId}/unverplante`
+  );
+}
+
+export async function addUnverplanteLeistung(
+  patientId: string,
+  planId: string,
+  input: AddUnverplanteLeistungInput
+): Promise<UnverplanteLeistung> {
+  return apiClient.post<UnverplanteLeistung>(
+    `/v1/patients/${patientId}/leistungsplanung/${planId}/unverplante`,
+    input
+  );
+}
+
+export async function removeUnverplanteLeistung(
+  patientId: string,
+  planId: string,
+  id: string
+): Promise<UnverplanteLeistung> {
+  return apiClient.delete<UnverplanteLeistung>(
+    `/v1/patients/${patientId}/leistungsplanung/${planId}/unverplante/${id}`
+  );
+}
+
+export async function getLiveBudget(patientId: string, planId: string): Promise<LiveBudget> {
+  return apiClient.get<LiveBudget>(
+    `/v1/patients/${patientId}/leistungsplanung/${planId}/budget-live`
+  );
+}
+
+// ─── Einsatz Assignments ──────────────────────────────────────────────────────
+
+export interface EinsatzLeistungApiItem {
+  id: string;
+  unverplanteLeistungId: string;
+  description: string;
+  basePriceCents: number;
+  timeMinutes?: number;
+  sgbType?: string;
+  wochentage: number[];
+  sortOrder: number;
+}
+
+export interface EinsatzApiItem {
+  id: string;
+  einsatzKey: string;
+  name: string;
+  zeitfensterVon: string;
+  zeitfensterBis: string;
+  sortOrder: number;
+  leistungen: EinsatzLeistungApiItem[];
+}
+
+export interface EinsatzAssignmentsResponse {
+  einsaetze: EinsatzApiItem[];
+}
+
+export interface EinsatzAssignmentInput {
+  einsatzKey: string;
+  name: string;
+  zeitfensterVon: string;
+  zeitfensterBis: string;
+  sortOrder: number;
+  leistungen: Array<{
+    unverplanteLeistungId: string;
+    wochentage: number[];
+    sortOrder: number;
+  }>;
+}
+
+export async function getEinsatzAssignments(
+  patientId: string,
+  planId: string
+): Promise<EinsatzAssignmentsResponse> {
+  return apiClient.get<EinsatzAssignmentsResponse>(
+    `/v1/patients/${patientId}/leistungsplanung/${planId}/einsatz-assignments`
+  );
+}
+
+export async function putEinsatzAssignments(
+  patientId: string,
+  planId: string,
+  body: { einsaetze: EinsatzAssignmentInput[] }
+): Promise<EinsatzAssignmentsResponse> {
+  return apiClient.put<EinsatzAssignmentsResponse>(
+    `/v1/patients/${patientId}/leistungsplanung/${planId}/einsatz-assignments`,
+    body
+  );
+}

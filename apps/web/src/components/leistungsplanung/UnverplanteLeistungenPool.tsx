@@ -1,0 +1,230 @@
+"use client";
+
+import { useState } from "react";
+import {
+  Plus,
+  Trash2,
+  Clock,
+  GripVertical,
+  AlertCircle,
+  Stethoscope,
+  BookOpen,
+} from "lucide-react";
+import type { UnverplanteLeistung, AddUnverplanteLeistungInput } from "@/lib/api/leistungsplanung";
+import { LkKatalogModal } from "./LkKatalogModal";
+
+interface UnverplanteLeistungenPoolProps {
+  patientId: string;
+  planId: string;
+  leistungen: UnverplanteLeistung[];
+  bundesland?: string;
+  onAdd: (input: AddUnverplanteLeistungInput) => Promise<void>;
+  onRemove: (id: string) => Promise<void>;
+  isLoading?: boolean;
+}
+
+function formatCents(cents: number) {
+  return (cents / 100).toLocaleString("de-DE", { style: "currency", currency: "EUR" });
+}
+
+const SOURCE_BADGE: Record<string, { label: string; className: string }> = {
+  catalog: { label: "Katalog", className: "bg-emerald-50 text-emerald-700" },
+  hkp_verordnung: { label: "HKP", className: "bg-blue-50 text-blue-700" },
+  manual: { label: "Manuell", className: "bg-gray-100 text-gray-600" },
+  privat: { label: "Privat", className: "bg-purple-50 text-purple-700" },
+};
+
+const SGB_BADGE: Record<string, string> = {
+  XI: "SGB XI",
+  V: "SGB V",
+  privat: "Privat",
+};
+
+export function UnverplanteLeistungenPool({
+  patientId,
+  planId,
+  leistungen,
+  bundesland = "NRW",
+  onAdd,
+  onRemove,
+  isLoading,
+}: UnverplanteLeistungenPoolProps) {
+  const [showKatalog, setShowKatalog] = useState(false);
+  const [removingId, setRemovingId] = useState<string | null>(null);
+
+  const handleAdd = async (input: AddUnverplanteLeistungInput) => {
+    await onAdd(input);
+    setShowKatalog(false);
+  };
+
+  const handleRemove = async (id: string) => {
+    setRemovingId(id);
+    try {
+      await onRemove(id);
+    } finally {
+      setRemovingId(null);
+    }
+  };
+
+  return (
+    <>
+      <div className="bg-white rounded-2xl border border-gray-200 overflow-hidden">
+        {/* Header */}
+        <div className="flex items-center justify-between px-4 py-3 border-b border-gray-100">
+          <div>
+            <h3 className="text-sm font-semibold text-gray-900">Unverplante Leistungen</h3>
+            <p className="text-xs text-gray-500 mt-0.5">
+              {leistungen.length} Leistung{leistungen.length !== 1 ? "en" : ""} im Puffer
+            </p>
+          </div>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setShowKatalog(true)}
+              className="flex items-center gap-1.5 px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-medium rounded-lg transition-colors"
+            >
+              <BookOpen className="w-3.5 h-3.5" />
+              Katalog
+            </button>
+            <button
+              type="button"
+              onClick={() =>
+                onAdd({
+                  sourceType: "manual",
+                  description: "Neue Leistung",
+                  basePriceCents: 0,
+                  sgbType: "XI",
+                  budgetArt: "sachleistung",
+                })
+              }
+              className="flex items-center gap-1.5 px-3 py-1.5 bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-medium rounded-lg transition-colors"
+            >
+              <Plus className="w-3.5 h-3.5" />
+              Manuell
+            </button>
+          </div>
+        </div>
+
+        {/* Empty state */}
+        {!isLoading && leistungen.length === 0 && (
+          <div className="flex flex-col items-center justify-center py-10 px-6 gap-3">
+            <div className="w-10 h-10 rounded-xl bg-gray-50 flex items-center justify-center">
+              <Stethoscope className="w-5 h-5 text-gray-300" />
+            </div>
+            <div className="text-center">
+              <p className="text-sm font-medium text-gray-500">Noch keine Leistungen</p>
+              <p className="text-xs text-gray-400 mt-1">
+                Füge Leistungen aus dem Katalog, einer HKP-Verordnung oder manuell hinzu.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setShowKatalog(true)}
+              className="flex items-center gap-1.5 px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-medium rounded-lg transition-colors"
+            >
+              <Plus className="w-3.5 h-3.5" />
+              Aus Katalog hinzufügen
+            </button>
+          </div>
+        )}
+
+        {/* Loading */}
+        {isLoading && (
+          <div className="divide-y divide-gray-50">
+            {[1, 2, 3].map((i) => (
+              <div key={i} className="px-4 py-3 flex gap-3 animate-pulse">
+                <div className="w-5 h-5 bg-gray-100 rounded mt-0.5" />
+                <div className="flex-1 space-y-2">
+                  <div className="h-3 bg-gray-100 rounded w-3/4" />
+                  <div className="h-2.5 bg-gray-50 rounded w-1/2" />
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {/* List */}
+        {!isLoading && leistungen.length > 0 && (
+          <div className="divide-y divide-gray-50">
+            {leistungen.map((lk) => {
+              const sourceBadge = SOURCE_BADGE[lk.sourceType] || SOURCE_BADGE.manual;
+              const isRemoving = removingId === lk.id;
+              return (
+                <div
+                  key={lk.id}
+                  className={`flex items-start gap-3 px-4 py-3 transition-all ${
+                    isRemoving ? "opacity-50" : "hover:bg-gray-50/60"
+                  }`}
+                >
+                  {/* Drag handle placeholder — becomes active in EinsatzplanungTab */}
+                  <GripVertical className="w-4 h-4 text-gray-300 mt-0.5 flex-shrink-0 cursor-grab" />
+
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span
+                        className={`inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium ${sourceBadge!.className}`}
+                      >
+                        {sourceBadge!.label}
+                      </span>
+                      {lk.sgbType && (
+                        <span className="text-xs text-gray-400 font-medium">
+                          {SGB_BADGE[lk.sgbType] ?? lk.sgbType}
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-sm font-medium text-gray-900 mt-0.5 truncate">
+                      {lk.description}
+                    </p>
+                    <div className="flex items-center gap-3 mt-0.5">
+                      {lk.timeMinutes && (
+                        <span className="flex items-center gap-1 text-xs text-gray-500">
+                          <Clock className="w-3 h-3" />
+                          {lk.timeMinutes} min
+                        </span>
+                      )}
+                      <span className="text-xs text-gray-500">
+                        {formatCents(lk.basePriceCents)} / Einsatz
+                      </span>
+                    </div>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => handleRemove(lk.id)}
+                    disabled={isRemoving}
+                    className="flex-shrink-0 p-1.5 text-gray-300 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors disabled:pointer-events-none"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+        )}
+
+        {/* HKP entry point teaser */}
+        <div className="px-4 py-3 border-t border-gray-100 bg-blue-50/40">
+          <button
+            type="button"
+            className="flex items-center gap-2 text-xs text-blue-600 hover:text-blue-700 font-medium"
+            onClick={() => {
+              // HKP scan flow — placeholder for GRAAAAAA-2020
+              alert("HKP-Verordnung scannen (kommt in GRAAAAAA-2020)");
+            }}
+          >
+            <AlertCircle className="w-3.5 h-3.5" />
+            HKP-Verordnung erfassen (Scan oder manuell)
+          </button>
+        </div>
+      </div>
+
+      {showKatalog && (
+        <LkKatalogModal
+          bundesland={bundesland}
+          onAdd={handleAdd}
+          onClose={() => setShowKatalog(false)}
+        />
+      )}
+    </>
+  );
+}

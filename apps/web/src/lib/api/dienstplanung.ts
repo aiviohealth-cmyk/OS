@@ -7,6 +7,25 @@ export interface GenerateResult {
   shifts: unknown[];
 }
 
+export type ShiftType = "morning" | "afternoon" | "evening" | "night" | "on_call" | "custom";
+
+export interface Shift {
+  id: string;
+  staffId: string;
+  shiftDate: string;
+  shiftType: ShiftType;
+  startTime: string;
+  endTime: string;
+  status: string;
+}
+
+export interface MonthlyShiftsResponse {
+  year: number;
+  month: number;
+  shifts: Shift[];
+  staffIds: string[];
+}
+
 export interface SollIstEntry {
   staffId: string;
   staffName: string;
@@ -83,6 +102,9 @@ export interface EmployeeDocument {
 export const dienstplanungApi = {
   generate: (year: number, month: number) =>
     apiClient.post<GenerateResult>("/api/v1/shifts/generate", { year, month }),
+
+  getMonthlyShifts: (year: number, month: number) =>
+    apiClient.get<MonthlyShiftsResponse>(`/api/v1/shifts/month/${year}/${month}`),
 
   getSollIst: (year: number, month: number) =>
     apiClient.get<SollIstResponse>(`/api/v1/shifts/soll-ist/${year}/${month}`),
