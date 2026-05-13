@@ -6,6 +6,7 @@ import { dienstplanungApi, type SollIstEntry } from "@/lib/api/dienstplanung";
 import { useAuth } from "@/hooks/useAuth";
 import { SelfServiceTab } from "./SelfServiceTab";
 import { AdminSelfServiceTab } from "./AdminSelfServiceTab";
+import { MitarbeiterTageGrid, type ShiftEntry, type DaySummary, type StaffSummary } from "./MitarbeiterTageGrid";
 
 const MONTHS = [
   "Januar",
@@ -209,57 +210,47 @@ function MonatsansichtTab({
         </button>
       </div>
 
-      {/* SOLL/IST panel */}
-      <div className="bg-white rounded-xl shadow border border-gray-100 overflow-hidden">
-        <div className="px-6 py-4 border-b border-gray-100">
-          <h2 className="text-base font-semibold text-gray-900">
-            SOLL / IST – {MONTHS[month - 1]} {year}
-          </h2>
+      {/* Neues Mitarbeiter × Tage Grid */}
+      {sollIstLoading ? (
+        <div className="bg-white rounded-xl shadow border border-gray-100 p-8 text-center text-gray-400">
+          Wird geladen…
         </div>
+      ) : (
+          <div className="space-y-4">
+            <MitarbeiterTageGrid
+              year={year}
+              month={month}
+              entries={[]}
+              daySummaries={[]}
+              staffSummaries={sollIstEntries.map((entry) => ({
+                staffId: entry.staffId,
+                staffName: entry.staffName,
+                sollHours: entry.sollHours,
+                istHours: entry.istHours,
+                vacationDays: 0,
+                sickDays: 0,
+              }))}
+              onCellClick={(entry) => console.log("Cell clicked:", entry)}
+              onStaffClick={(staffId) => console.log("Staff clicked:", staffId)}
+              onDayClick={(date) => console.log("Day clicked:", date)}
+            />
 
-        {sollIstLoading ? (
-          <div className="p-8 text-center text-gray-400">Wird geladen…</div>
-        ) : sollIstEntries.length === 0 ? (
-          <div className="p-8 text-center text-gray-400">
-            Keine Daten für diesen Monat. Erstellen Sie zuerst einen Dienstplan.
-          </div>
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="bg-gray-50 text-left text-gray-500 text-xs uppercase tracking-wide">
-                  <th className="px-6 py-3 font-medium">Mitarbeiter</th>
-                  <th className="px-6 py-3 font-medium text-right">SOLL (h)</th>
-                  <th className="px-6 py-3 font-medium text-right">IST (h)</th>
-                  <th className="px-6 py-3 font-medium text-right">Differenz</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-gray-100">
-                {sollIstEntries.map((entry) => (
-                  <tr key={entry.staffId} className="hover:bg-gray-50">
-                    <td className="px-6 py-3 font-medium text-gray-900">{entry.staffName}</td>
-                    <td className="px-6 py-3 text-right text-gray-600">
-                      {entry.sollHours.toFixed(1)}
-                    </td>
-                    <td className="px-6 py-3 text-right text-gray-600">
-                      {entry.istHours.toFixed(1)}
-                    </td>
-                    <td
-                      className={`px-6 py-3 text-right font-medium ${
-                        entry.deltaHours < 0
-                          ? "text-red-600"
-                          : entry.deltaHours > 0
-                            ? "text-green-600"
-                            : "text-gray-500"
-                      }`}
-                    >
-                      {entry.deltaHours > 0 ? "+" : ""}
-                      {entry.deltaHours.toFixed(1)}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+            {/* Ampel-Legende */}
+            <div className="flex items-center gap-4 text-sm text-gray-600">
+              <span className="font-medium">Ampel-Status:</span>
+              <div className="flex items-center gap-1">
+                <span className="inline-flex w-3 h-3 rounded-full bg-green-500" />
+                <span>100%+ abgedeckt</span>
+              </div>
+              <div className="flex items-center gap-1">
+                <span className="inline-flex w-3 h-3 rounded-full bg-yellow-500" />
+                <span>80-99% abgedeckt</span>
+              </div>
+              <div className="flex items-center gap-1">
+                <span className="inline-flex w-3 h-3 rounded-full bg-red-500" />
+                <span>&lt;80% abgedeckt</span>
+              </div>
+            </div>
           </div>
         )}
       </div>
