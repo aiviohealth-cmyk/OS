@@ -313,3 +313,37 @@ export const PatientAssessmentListQuerySchema = z.object({
 
 export type PatientAssessmentCreate = z.infer<typeof PatientAssessmentCreateSchema>;
 export type PatientAssessmentType = z.infer<typeof PatientAssessmentTypeEnum>;
+
+// Doctor Schemas
+export const DoctorCreateSchema = z.object({
+  lanr: z.string().optional(),
+  nachname: z.string().min(1),
+  vorname: z.string().optional(),
+  fachgebiet: z.string().optional(),
+  strasse: z.string().optional(),
+  plz: z.string().optional(),
+  ort: z.string().optional(),
+  telefon: z.string().optional(),
+  fax: z.string().optional(),
+  bsnr: z.string().optional(),
+});
+
+export const DoctorUpdateSchema = DoctorCreateSchema.partial();
+
+export const PatientDoctorAssignSchema = z.object({
+  doctorId: z.string().uuid(),
+  isHausarzt: z.boolean().optional(),
+  gueltigVon: z.string().date().optional(),
+  gueltigBis: z.string().date().optional(),
+});
+
+export const PatientDoctorUpdateSchema = z.object({
+  isHausarzt: z.boolean().optional(),
+  gueltigVon: z.string().date().optional(),
+  gueltigBis: z.string().date().optional(),
+});
+
+export type DoctorCreate = z.infer<typeof DoctorCreateSchema>;
+export type DoctorUpdate = z.infer<typeof DoctorUpdateSchema>;
+export type PatientDoctorAssign = z.infer<typeof PatientDoctorAssignSchema>;
+export type PatientDoctorUpdate = z.infer<typeof PatientDoctorUpdateSchema>;
