@@ -280,7 +280,7 @@ async function seedDienstplanungDemo() {
         passwordHash: hashPassword(demoPassword),
         firstName: s.firstName,
         lastName: s.lastName,
-        role: "staff",
+        role: "caregiver",
         active: true,
       })
       .onConflictDoNothing()
