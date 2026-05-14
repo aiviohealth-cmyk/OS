@@ -10,8 +10,22 @@ export interface User {
   subTenantIds: string[];
 }
 
+export interface CreateUserInput {
+  email: string;
+  firstName: string;
+  lastName: string;
+  role: "admin" | "coordinator" | "caregiver" | "billing" | "readonly" | "pflegehilfe";
+  scopeLevel?: "group" | "tenant" | "sub_tenant";
+  subTenantIds?: string[];
+}
+
 export async function getUsers(): Promise<User[]> {
   const response = await apiClient.get<{ data: User[] }>("/api/v1/users");
+  return response.data;
+}
+
+export async function createUser(input: CreateUserInput): Promise<User> {
+  const response = await apiClient.post<{ data: User }>("/api/v1/users", input);
   return response.data;
 }
 

@@ -178,6 +178,52 @@ if (existing.length === 0) {
   console.log(`ℹ️  Board demo user already exists: ${DEMO_EMAIL}`);
 }
 
+// Demo-Mitarbeiter mit Rollen (GF, PDL, Pflegekraft)
+const demoEmployees = [
+  {
+    tenantId: TENANT_ID,
+    email: "gf@aivio.test",
+    passwordHash: hashPassword("AivioDemo2026!"),
+    firstName: "Geschäfts",
+    lastName: "Führung",
+    role: "admin" as const,
+    active: true,
+  },
+  {
+    tenantId: TENANT_ID,
+    email: "pdl@aivio.test",
+    passwordHash: hashPassword("AivioDemo2026!"),
+    firstName: "Pflege",
+    lastName: "Dienstleitung",
+    role: "coordinator" as const,
+    active: true,
+  },
+  {
+    tenantId: TENANT_ID,
+    email: "pflege@aivio.test",
+    passwordHash: hashPassword("AivioDemo2026!"),
+    firstName: "Pflege",
+    lastName: "Kraft",
+    role: "caregiver" as const,
+    active: true,
+  },
+];
+
+for (const emp of demoEmployees) {
+  const existingEmp = await db
+    .select({ id: schema.users.id })
+    .from(schema.users)
+    .where(eq(schema.users.email, emp.email))
+    .limit(1);
+
+  if (existingEmp.length === 0) {
+    await db.insert(schema.users).values(emp);
+    console.log(`✅ Demo employee created: ${emp.email} (${emp.role})`);
+  } else {
+    console.log(`ℹ️  Demo employee already exists: ${emp.email}`);
+  }
+}
+
 // Fuhrparkverwaltung
 const demoVehicles: schema.NewVehicle[] = [
   {

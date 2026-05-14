@@ -1,10 +1,12 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { getUsers, updateUserScope } from "@/lib/api/users";
+import { getUsers, updateUserScope, createUser, type CreateUserInput } from "@/lib/api/users";
 import { getSubTenants } from "@/lib/api/sub-tenants";
 import { Button } from "@/components/atoms/Button";
 import { Select } from "@/components/atoms/Select";
+import { Input } from "@/components/atoms/Input";
+import { Modal } from "@/components/molecules/Modal";
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -29,6 +31,8 @@ export default function Nutzerverwaltung() {
   const [subTenants, setSubTenants] = useState<SubTenant[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+  const [isCreating, setIsCreating] = useState(false);
 
   useEffect(() => {
     const load = async () => {
@@ -74,10 +78,41 @@ export default function Nutzerverwaltung() {
       await Promise.all(
         users.map((user) => updateUserScope(user.id, user.scopeLevel, user.subTenantIds))
       );
+      alert("Änderungen erfolgreich gespeichert");
     } catch (error) {
       console.error("Failed to save permissions:", error);
+      alert("Fehler beim Speichern der Änderungen");
     } finally {
       setSaving(false);
+    }
+  };
+
+  const handleAddUser = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setIsCreating(true);
+
+    const formData = new FormData(event.currentTarget);
+    const email = formData.get("email") as string;
+    const firstName = formData.get("firstName") as string;
+    const lastName = formData.get("lastName") as string;
+    const role = formData.get("role") as CreateUserInput["role"];
+
+    try {
+      const newUser = await createUser({
+        email,
+        firstName,
+        lastName,
+        role,
+        scopeLevel: "tenant",
+        subTenantIds: [],
+      });
+      setUsers((prev) => [...prev, newUser]);
+      setIsAddModalOpen(false);
+    } catch (error) {
+      console.error("Failed to create user:", error);
+      alert("Fehler beim Erstellen des Nutzers");
+    } finally {
+      setIsCreating(false);
     }
   };
 
@@ -89,9 +124,14 @@ export default function Nutzerverwaltung() {
     <div className="max-w-4xl mx-auto">
       <div className="flex justify-between items-center mb-6">
         <h1 className="text-xl font-bold text-slate-900 dark:text-slate-50">Nutzerverwaltung</h1>
-        <Button variant="primary" onClick={handleSave} isLoading={saving}>
-          Speichern
-        </Button>
+        <div className="flex gap-2">
+          <Button variant="secondary" onClick={() => setIsAddModalOpen(true)}>
+            Nutzer hinzufügen
+          </Button>
+          <Button variant="primary" onClick={handleSave} isLoading={saving}>
+            Speichern
+          </Button>
+        </div>
       </div>
 
       <div className="bg-white dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-700 overflow-hidden">
@@ -149,6 +189,48 @@ export default function Nutzerverwaltung() {
           ))}
         </div>
       </div>
+
+      <Modal
+        isOpen={isAddModalOpen}
+        onClose={() => setIsAddModalOpen(false)}
+        title="Nutzer hinzufügen"
+      >
+        <form onSubmit={handleAddUser} className="space-y-4">
+          <Input name="email" type="email" label="E-Mail" placeholder="name@beispiel.de" required />
+          <Input name="firstName" label="Vorname" placeholder="Max" required />
+          <Input name="lastName" label="Nachname" placeholder="Mustermann" required />
+          <div>
+            <label
+              htmlFor="role"
+              className="block text-body font-medium text-slate-900 dark:text-slate-50 mb-2"
+            >
+              Rolle
+            </label>
+            <select
+              name="role"
+              id="role"
+              defaultValue="caregiver"
+              className="w-full px-3 py-2 text-body rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-50 focus:outline-none focus:ring-2 focus:ring-primary-500"
+              required
+            >
+              <option value="admin">Admin</option>
+              <option value="coordinator">Koordinator</option>
+              <option value="caregiver">Pflegekraft</option>
+              <option value="billing">Abrechnung</option>
+              <option value="readonly">Nur lesen</option>
+              <option value="pflegehilfe">Pflegehilfe</option>
+            </select>
+          </div>
+          <div className="flex gap-2 pt-4">
+            <Button type="button" variant="ghost" onClick={() => setIsAddModalOpen(false)}>
+              Abbrechen
+            </Button>
+            <Button type="submit" variant="primary" isLoading={isCreating}>
+              Erstellen
+            </Button>
+          </div>
+        </form>
+      </Modal>
     </div>
   );
 }
