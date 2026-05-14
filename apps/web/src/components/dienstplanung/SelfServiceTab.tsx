@@ -205,11 +205,12 @@ function SelfServicePortal({ staffId, onLogout }: PortalProps) {
 
   const { data: availabilities = [] } = useQuery({
     queryKey: ["availability", staffId, year, month],
-    queryFn: () => dienstplanungApi.getAvailability(
-      staffId,
-      new Date(year, month, 1).toISOString().slice(0, 10),
-      new Date(year, month + 1, 0).toISOString().slice(0, 10)
-    ),
+    queryFn: () =>
+      dienstplanungApi.getAvailability(
+        staffId,
+        new Date(year, month, 1).toISOString().slice(0, 10),
+        new Date(year, month + 1, 0).toISOString().slice(0, 10)
+      ),
   });
 
   const createVacationMutation = useMutation({
@@ -228,7 +229,11 @@ function SelfServicePortal({ staffId, onLogout }: PortalProps) {
   });
 
   const handleVacationRequest = (date: string) => {
-    if (confirm(`Möchten Sie für den ${new Date(date).toLocaleDateString("de-DE")} Urlaub beantragen?`)) {
+    if (
+      confirm(
+        `Möchten Sie für den ${new Date(date).toLocaleDateString("de-DE")} Urlaub beantragen?`
+      )
+    ) {
       createVacationMutation.mutate(date);
     }
   };
@@ -267,8 +272,8 @@ function SelfServicePortal({ staffId, onLogout }: PortalProps) {
 
       {section === "verfuegbarkeiten" && availabilityEnabled && (
         <>
-          <NextShiftCard 
-            shifts={shifts} 
+          <NextShiftCard
+            shifts={shifts}
             availabilities={availabilities}
             staffId={staffId}
             onQuickAction={setQuickAction}
@@ -320,7 +325,13 @@ interface NextShiftCardProps {
   onRequestVacation: (date: string) => void;
 }
 
-function NextShiftCard({ shifts, availabilities, staffId, onQuickAction, onRequestVacation }: NextShiftCardProps) {
+function NextShiftCard({
+  shifts,
+  availabilities,
+  staffId,
+  onQuickAction,
+  onRequestVacation,
+}: NextShiftCardProps) {
   const today = new Date();
   today.setHours(0, 0, 0, 0);
 
@@ -442,6 +453,11 @@ function MonthlyView({ shifts, availabilities, staffId }: MonthlyViewProps) {
     allDays.push(null);
   }
 
+  const calendarCells = allDays.map((day, idx) => ({
+    key: day ? `${year}-${month}-${day.getDate()}` : `${year}-${month}-pad-${idx}`,
+    day,
+  }));
+
   const monthShifts = shifts.filter((s) => {
     const d = new Date(s.shiftDate);
     return d.getMonth() === month && d.getFullYear() === year;
@@ -519,13 +535,10 @@ function MonthlyView({ shifts, availabilities, staffId }: MonthlyViewProps) {
       </div>
 
       <div className="grid grid-cols-7 gap-1">
-        {allDays.map((day, idx) => {
+        {calendarCells.map(({ key, day }) => {
           if (!day) {
             return (
-              <div
-                key={`empty-${idx}`}
-                className="h-16 sm:h-24 bg-gray-50 rounded border border-gray-100"
-              />
+              <div key={key} className="h-16 sm:h-24 bg-gray-50 rounded border border-gray-100" />
             );
           }
 
@@ -539,11 +552,9 @@ function MonthlyView({ shifts, availabilities, staffId }: MonthlyViewProps) {
 
           return (
             <div
-              key={dateKey}
+              key={key}
               className={`h-16 sm:h-24 rounded border p-1 flex flex-col items-center justify-start ${
-                isToday
-                  ? "border-primary-500 bg-primary-50"
-                  : "border-gray-100 bg-white"
+                isToday ? "border-primary-500 bg-primary-50" : "border-gray-100 bg-white"
               }`}
             >
               <div
@@ -554,16 +565,14 @@ function MonthlyView({ shifts, availabilities, staffId }: MonthlyViewProps) {
                 {dayNum}
               </div>
               <div className="flex flex-wrap gap-0.5 justify-center">
-                {dots.slice(0, 6).map((dot, i) => (
+                {dots.slice(0, 6).map((dot) => (
                   <div
-                    key={`${dateKey}-${i}`}
+                    key={`${dateKey}-${dot.label}`}
                     className={`w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full ${dot.color}`}
                     title={dot.label}
                   />
                 ))}
-                {dots.length > 6 && (
-                  <div className="text-xs text-gray-500">+{dots.length - 6}</div>
-                )}
+                {dots.length > 6 && <div className="text-xs text-gray-500">+{dots.length - 6}</div>}
               </div>
             </div>
           );

@@ -224,10 +224,11 @@ export const dienstplanungApi = {
     apiClient.post<void>(`/api/v1/shifts/${shiftId}/sick-report`, { substituteStaffId }),
 
   getSubstitutionCandidates: (shiftId: string) =>
-    apiClient.get<SubstitutionCandidate[]>(`/api/v1/shifts/substitution-candidates?shiftId=${shiftId}`),
+    apiClient.get<SubstitutionCandidate[]>(
+      `/api/v1/shifts/substitution-candidates?shiftId=${shiftId}`
+    ),
 
-  swapShifts: (request: ShiftSwapRequest) =>
-    apiClient.post<void>("/api/v1/shifts/swap", request),
+  swapShifts: (request: ShiftSwapRequest) => apiClient.post<void>("/api/v1/shifts/swap", request),
 
   uploadDocument: (
     staffId: string,
