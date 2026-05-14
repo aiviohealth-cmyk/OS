@@ -8,8 +8,28 @@ import {
   type PrivateAppointment,
   type EmployeeDocument,
   type CreateAvailabilityPayload,
+  type Shift,
 } from "@/lib/api/dienstplanung";
 import { useStaff } from "@/hooks/useStaff";
+import { KrankmeldungModal } from "./KrankmeldungModal";
+
+const SHIFT_TYPE_COLORS: Record<string, string> = {
+  morning: "bg-blue-500",
+  afternoon: "bg-green-500",
+  evening: "bg-purple-500",
+  night: "bg-indigo-600",
+  on_call: "bg-amber-500",
+  custom: "bg-gray-500",
+};
+
+const SHIFT_TYPE_LABELS: Record<string, string> = {
+  morning: "Früh",
+  afternoon: "Spät",
+  evening: "Abend",
+  night: "Nacht",
+  on_call: "RD",
+  custom: "Sonder",
+};
 
 const AVAILABILITY_TYPE_LABELS: Record<AvailabilityEntry["availabilityType"], string> = {
   available: "Verfügbar",
@@ -164,6 +184,12 @@ type PortalSection = "verfuegbarkeiten" | "termine" | "dokumente";
 
 function SelfServicePortal({ staffId, onLogout }: PortalProps) {
   const [section, setSection] = useState<PortalSection>("verfuegbarkeiten");
+  const [quickAction, setQuickAction] = useState<{ type: "krank"; shift?: Shift } | null>(null);
+  const queryClient = useQueryClient();
+
+  const now = new Date();
+  const year = now.getFullYear();
+  const month = now.getMonth();
 
   const { data: settings } = useQuery({
     queryKey: ["self-service-settings"],
@@ -171,6 +197,46 @@ function SelfServicePortal({ staffId, onLogout }: PortalProps) {
   });
 
   const availabilityEnabled = settings?.availabilityFeatureEnabled ?? true;
+
+  const { data: shifts = [] } = useQuery({
+    queryKey: ["shifts", staffId, year, month],
+    queryFn: () => dienstplanungApi.getStaffShifts(staffId, year, month),
+  });
+
+  const { data: availabilities = [] } = useQuery({
+    queryKey: ["availability", staffId, year, month],
+    queryFn: () =>
+      dienstplanungApi.getAvailability(
+        staffId,
+        new Date(year, month, 1).toISOString().slice(0, 10),
+        new Date(year, month + 1, 0).toISOString().slice(0, 10)
+      ),
+  });
+
+  const createVacationMutation = useMutation({
+    mutationFn: (date: string) =>
+      dienstplanungApi.createAvailability(staffId, {
+        availabilityDate: date,
+        availabilityType: "vacation",
+      }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["availability", staffId] });
+      alert("Urlaubsantrag erfolgreich gestellt!");
+    },
+    onError: (err: Error) => {
+      alert(`Fehler: ${err.message}`);
+    },
+  });
+
+  const handleVacationRequest = (date: string) => {
+    if (
+      confirm(
+        `Möchten Sie für den ${new Date(date).toLocaleDateString("de-DE")} Urlaub beantragen?`
+      )
+    ) {
+      createVacationMutation.mutate(date);
+    }
+  };
 
   return (
     <div className="space-y-6">
@@ -205,10 +271,28 @@ function SelfServicePortal({ staffId, onLogout }: PortalProps) {
       </div>
 
       {section === "verfuegbarkeiten" && availabilityEnabled && (
-        <AvailabilitySection staffId={staffId} />
+        <>
+          <NextShiftCard
+            shifts={shifts}
+            availabilities={availabilities}
+            staffId={staffId}
+            onQuickAction={setQuickAction}
+            onRequestVacation={handleVacationRequest}
+          />
+          <MonthlyView shifts={shifts} availabilities={availabilities} staffId={staffId} />
+          <AvailabilitySection staffId={staffId} />
+        </>
       )}
       {section === "termine" && <PrivateTermineSection staffId={staffId} />}
       {section === "dokumente" && <DokumenteSection staffId={staffId} />}
+
+      {quickAction?.type === "krank" && (
+        <KrankmeldungModal
+          isOpen={true}
+          onClose={() => setQuickAction(null)}
+          shift={quickAction.shift}
+        />
+      )}
     </div>
   );
 }
@@ -228,6 +312,300 @@ function SectionTab({
     >
       {label}
     </button>
+  );
+}
+
+// ─── Nächster Dienst Card ──────────────────────────────────────────────────────
+
+interface NextShiftCardProps {
+  shifts: any[];
+  availabilities: any[];
+  staffId: string;
+  onQuickAction: (action: { type: "krank"; shift?: Shift }) => void;
+  onRequestVacation: (date: string) => void;
+}
+
+function NextShiftCard({
+  shifts,
+  availabilities,
+  staffId,
+  onQuickAction,
+  onRequestVacation,
+}: NextShiftCardProps) {
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+
+  const futureShifts = shifts
+    .filter((s) => new Date(s.shiftDate) >= today)
+    .sort((a, b) => new Date(a.shiftDate).getTime() - new Date(b.shiftDate).getTime());
+
+  const nextShift = futureShifts[0];
+
+  if (!nextShift) {
+    return (
+      <div className="bg-gradient-to-r from-primary-50 to-primary-100 rounded-xl p-6 border border-primary-200">
+        <div className="text-center text-gray-500">Keine kommenden Dienste geplant</div>
+      </div>
+    );
+  }
+
+  const nextDate = new Date(nextShift.shiftDate);
+  const dayNames = ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"];
+  const dayName = dayNames[nextDate.getDay()];
+  const formattedDate = nextDate.toLocaleDateString("de-DE", {
+    day: "2-digit",
+    month: "2-digit",
+  });
+
+  return (
+    <div className="bg-gradient-to-r from-primary-50 to-primary-100 rounded-xl p-6 border border-primary-200 space-y-4">
+      <div className="flex items-center justify-between">
+        <div>
+          <div className="text-xs font-medium text-primary-600 uppercase tracking-wide">
+            Nächster Dienst
+          </div>
+          <div className="mt-2 flex items-baseline gap-2">
+            <div className="text-2xl font-bold text-gray-900">
+              {dayName}, {formattedDate}
+            </div>
+            <div
+              className={`px-2 py-1 rounded text-xs font-medium text-white ${
+                SHIFT_TYPE_COLORS[nextShift.shiftType] || "bg-gray-500"
+              }`}
+            >
+              {SHIFT_TYPE_LABELS[nextShift.shiftType] || nextShift.shiftType}
+            </div>
+          </div>
+          {(nextShift.startTime || nextShift.endTime) && (
+            <div className="text-sm text-gray-600 mt-1">
+              {nextShift.startTime} – {nextShift.endTime}
+            </div>
+          )}
+        </div>
+        <div className="text-4xl">👋</div>
+      </div>
+
+      <div className="flex flex-wrap gap-3 pt-2">
+        <button
+          type="button"
+          onClick={() => onQuickAction({ type: "krank", shift: nextShift })}
+          className="px-4 py-2 bg-red-600 text-white text-sm font-medium rounded-lg hover:bg-red-700 transition-colors flex items-center gap-2"
+        >
+          🤒 Krank melden
+        </button>
+        <button
+          type="button"
+          onClick={() => onRequestVacation(nextShift.shiftDate)}
+          className="px-4 py-2 bg-orange-500 text-white text-sm font-medium rounded-lg hover:bg-orange-600 transition-colors flex items-center gap-2"
+        >
+          🏖️ Urlaub beantragen
+        </button>
+        <button
+          type="button"
+          onClick={() => alert("Diensttausch wird in Sprint 4 verfügbar sein")}
+          className="px-4 py-2 bg-gray-600 text-white text-sm font-medium rounded-lg hover:bg-gray-700 transition-colors flex items-center gap-2"
+        >
+          🔄 Dienst tauschen
+        </button>
+      </div>
+    </div>
+  );
+}
+
+// ─── Monthly View with Colored Dots ────────────────────────────────────────────
+
+interface MonthlyViewProps {
+  shifts: any[];
+  availabilities: any[];
+  staffId: string;
+}
+
+function MonthlyView({ shifts, availabilities, staffId }: MonthlyViewProps) {
+  const now = new Date();
+  const year = now.getFullYear();
+  const month = now.getMonth();
+
+  const firstDayOfMonth = new Date(year, month, 1);
+  const lastDayOfMonth = new Date(year, month + 1, 0);
+  const daysInMonth = lastDayOfMonth.getDate();
+
+  const startDayOfWeek = firstDayOfMonth.getDay();
+  const endDayOfWeek = lastDayOfMonth.getDay();
+
+  const daysBefore = startDayOfWeek === 0 ? 6 : startDayOfWeek - 1;
+  const daysAfter = 7 - ((daysInMonth + daysBefore) % 7);
+  if (daysAfter < 7) {
+    // padding already calculated correctly
+  }
+
+  const allDays: (Date | null)[] = [];
+
+  for (let i = 0; i < daysBefore; i++) {
+    allDays.push(null);
+  }
+
+  for (let day = 1; day <= daysInMonth; day++) {
+    allDays.push(new Date(year, month, day));
+  }
+
+  const remainingDays = 42 - allDays.length;
+  for (let i = 0; i < remainingDays; i++) {
+    allDays.push(null);
+  }
+
+  const calendarCells = allDays.map((day, idx) => ({
+    key: day ? `${year}-${month}-${day.getDate()}` : `${year}-${month}-pad-${idx}`,
+    day,
+  }));
+
+  const monthShifts = shifts.filter((s) => {
+    const d = new Date(s.shiftDate);
+    return d.getMonth() === month && d.getFullYear() === year;
+  });
+
+  const monthAvailabilities = availabilities.filter((a: any) => {
+    const d = new Date(a.availabilityDate);
+    return d.getMonth() === month && d.getFullYear() === year;
+  });
+
+  const getDotsForDay = (day: number) => {
+    const dateStr = `${year}-${String(month + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+
+    const dayShifts = monthShifts.filter((s: any) => s.shiftDate === dateStr);
+    const dayAvailabilities = monthAvailabilities.filter(
+      (a: any) => a.availabilityDate === dateStr
+    );
+
+    const dots: { type: string; color: string; label: string }[] = [];
+
+    for (const s of dayShifts) {
+      dots.push({
+        type: s.shiftType,
+        color: SHIFT_TYPE_COLORS[s.shiftType] || "bg-gray-500",
+        label: SHIFT_TYPE_LABELS[s.shiftType] || s.shiftType,
+      });
+    }
+
+    for (const a of dayAvailabilities) {
+      const colorMap: Record<string, string> = {
+        vacation: "bg-orange-500",
+        sick: "bg-red-500",
+        available: "bg-green-500",
+        unavailable: "bg-gray-400",
+        training: "bg-yellow-500",
+        requested_off: "bg-pink-500",
+      };
+      dots.push({
+        type: a.availabilityType,
+        color: colorMap[a.availabilityType] || "bg-gray-400",
+        label: a.availabilityType,
+      });
+    }
+
+    return dots;
+  };
+
+  const monthNames = [
+    "Januar",
+    "Februar",
+    "März",
+    "April",
+    "Mai",
+    "Juni",
+    "Juli",
+    "August",
+    "September",
+    "Oktober",
+    "November",
+    "Dezember",
+  ];
+
+  return (
+    <div className="bg-white rounded-xl border border-gray-200 shadow-sm p-4">
+      <h3 className="text-lg font-semibold text-gray-900 mb-4 text-center">
+        {monthNames[month]} {year}
+      </h3>
+
+      <div className="grid grid-cols-7 gap-1 mb-2">
+        {["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"].map((d) => (
+          <div key={d} className="text-xs font-medium text-gray-500 text-center py-2">
+            {d}
+          </div>
+        ))}
+      </div>
+
+      <div className="grid grid-cols-7 gap-1">
+        {calendarCells.map(({ key, day }) => {
+          if (!day) {
+            return (
+              <div key={key} className="h-16 sm:h-24 bg-gray-50 rounded border border-gray-100" />
+            );
+          }
+
+          const dayNum = day.getDate();
+          const isToday =
+            dayNum === new Date().getDate() &&
+            month === new Date().getMonth() &&
+            year === new Date().getFullYear();
+          const dots = getDotsForDay(dayNum);
+          const dateKey = `${year}-${month}-${dayNum}`;
+
+          return (
+            <div
+              key={key}
+              className={`h-16 sm:h-24 rounded border p-1 flex flex-col items-center justify-start ${
+                isToday ? "border-primary-500 bg-primary-50" : "border-gray-100 bg-white"
+              }`}
+            >
+              <div
+                className={`text-xs font-medium mb-1 ${
+                  isToday ? "text-primary-600" : "text-gray-700"
+                }`}
+              >
+                {dayNum}
+              </div>
+              <div className="flex flex-wrap gap-0.5 justify-center">
+                {dots.slice(0, 6).map((dot) => (
+                  <div
+                    key={`${dateKey}-${dot.label}`}
+                    className={`w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full ${dot.color}`}
+                    title={dot.label}
+                  />
+                ))}
+                {dots.length > 6 && <div className="text-xs text-gray-500">+{dots.length - 6}</div>}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      <div className="mt-4 flex flex-wrap gap-3 justify-center text-xs text-gray-600">
+        <div className="flex items-center gap-1">
+          <div className="w-3 h-3 rounded-full bg-blue-500" />
+          <span>Früh</span>
+        </div>
+        <div className="flex items-center gap-1">
+          <div className="w-3 h-3 rounded-full bg-green-500" />
+          <span>Spät</span>
+        </div>
+        <div className="flex items-center gap-1">
+          <div className="w-3 h-3 rounded-full bg-purple-500" />
+          <span>Abend</span>
+        </div>
+        <div className="flex items-center gap-1">
+          <div className="w-3 h-3 rounded-full bg-indigo-600" />
+          <span>Nacht</span>
+        </div>
+        <div className="flex items-center gap-1">
+          <div className="w-3 h-3 rounded-full bg-orange-500" />
+          <span>Urlaub</span>
+        </div>
+        <div className="flex items-center gap-1">
+          <div className="w-3 h-3 rounded-full bg-red-500" />
+          <span>Krank</span>
+        </div>
+      </div>
+    </div>
   );
 }
 

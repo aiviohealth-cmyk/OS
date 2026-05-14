@@ -88,6 +88,35 @@ export async function shiftsRoutes(fastify: FastifyInstance) {
     }
   );
 
+  // GET /v1/shifts/staff/:staffId — Get shifts for specific staff member
+  fastify.get(
+    "/v1/shifts/staff/:staffId",
+    { onRequest: [fastify.authenticate] },
+    async (request, reply) => {
+      const tenantId = request.user?.tenantId;
+      if (!tenantId) return reply.status(401).send({ error: "Unauthorized" });
+
+      const { staffId } = request.params as { staffId: string };
+      const { year, month } = request.query as { year?: string; month?: string };
+
+      if (!year || !month) {
+        return reply.status(400).send({ error: "year and month query params required" });
+      }
+
+      const y = Number(year);
+      const m = Number(month);
+      if (Number.isNaN(y) || Number.isNaN(m) || m < 1 || m > 12) {
+        return reply.status(400).send({ error: "Invalid year/month" });
+      }
+
+      const svc = new ShiftsService(tenantId);
+      const allShifts = await svc.listByMonth(y, m);
+      const staffShifts = allShifts.filter((s) => s.staffId === staffId);
+
+      return reply.send(staffShifts);
+    }
+  );
+
   // POST /v1/shifts/generate
   fastify.post(
     "/v1/shifts/generate",
