@@ -160,7 +160,7 @@ jobs:
           PAPERCLIP_API_URL: ${{ secrets.PAPERCLIP_API_URL }}
 
       - name: Fire CI completion webhook
-        if: steps.check-secrets.outputs.secrets_available == 'true' && inputs.waiting_issue_id != ''
+        if: steps.check-secrets.outputs.secrets_available == 'true'
         run: |
           if [ "${{ needs.lint-and-typecheck.result }}" = "success" ] && \
              [ "${{ needs.test.result }}" = "success" ] && \
@@ -169,12 +169,14 @@ jobs:
           else
             CI_STATUS="failed"
           fi
-          curl -sf -X POST \
+          WAITING_ISSUE="${{ inputs.waiting_issue_id }}"
+          curl -sf --retry 3 --retry-delay 5 -X POST \
             "$PAPERCLIP_API_URL/api/routine-triggers/public/1a08796faf0c78cb8a61ec5f/fire" \
             -H "Authorization: Bearer $PAPERCLIP_CI_WEBHOOK_SECRET" \
             -H "Content-Type: application/json" \
-            -d "{\"workflow\":\"ci\",\"status\":\"${CI_STATUS}\",\"branch\":\"${{ github.ref_name }}\",\"sha\":\"${{ github.sha }}\",\"waiting_issue_id\":\"${{ inputs.waiting_issue_id }}\"}" \
-            && echo "Paperclip CI webhook fired (status: ${CI_STATUS}, issue: ${{ inputs.waiting_issue_id }})" || echo "Paperclip webhook failed (non-blocking)"
+            -d "{\"workflow\":\"ci\",\"status\":\"${CI_STATUS}\",\"branch\":\"${{ github.ref_name }}\",\"sha\":\"${{ github.sha }}\",\"waiting_issue_id\":\"${WAITING_ISSUE}\"}" \
+            && echo "Paperclip CI webhook fired (status: ${CI_STATUS}, branch: ${{ github.ref_name }}, issue: ${WAITING_ISSUE})" \
+            || echo "Paperclip webhook failed after retries (non-blocking)"
         env:
           PAPERCLIP_CI_WEBHOOK_SECRET: ${{ secrets.PAPERCLIP_CI_WEBHOOK_SECRET }}
           PAPERCLIP_API_URL: ${{ secrets.PAPERCLIP_API_URL }}
