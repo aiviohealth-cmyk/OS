@@ -25,6 +25,7 @@ const NAV_ITEMS = [
 const EXTENDED_NAV_ITEMS = [
   ...NAV_ITEMS,
   { href: "/verwaltung", label: "Verwaltung", exact: true },
+  { href: "/fuhrpark", label: "Fuhrpark", exact: false },
 ];
 
 const MOBILE_NAV_ITEMS = [
@@ -39,6 +40,7 @@ const MOBILE_NAV_ITEMS = [
 const EXTENDED_MOBILE_NAV_ITEMS = [
   ...MOBILE_NAV_ITEMS,
   { href: "/standorte", label: "Standorte", exact: false },
+  { href: "/fuhrpark", label: "Fuhrpark", exact: false },
 ];
 
 function isActive(pathname: string | null, href: string, exact: boolean): boolean {
