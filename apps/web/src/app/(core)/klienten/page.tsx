@@ -245,17 +245,21 @@ function KlientenContent() {
           panelCollapsed ? "md:w-0" : "md:w-80"
         }`}
       >
-        {/* Collapse toggle button - visible when expanded */}
-        {!panelCollapsed && (
-          <button
-            type="button"
-            onClick={() => setPanelCollapsed(true)}
-            className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-1/2 md:translate-x-0 p-1.5 rounded-full bg-white border border-gray-200 hover:bg-gray-50 transition-transform hover:scale-110 shadow-md z-20"
-            aria-label="Panel einklappen"
-          >
+        {/* Panel toggle — single button that slides with the panel border */}
+        <button
+          type="button"
+          onClick={() => setPanelCollapsed(!panelCollapsed)}
+          className={`hidden md:flex absolute z-30 top-3 p-1.5 rounded-r-full bg-white border border-l-0 border-gray-200 hover:bg-gray-50 shadow-md items-center justify-center transition-[left] duration-200 ${
+            panelCollapsed ? "left-0" : "left-80"
+          }`}
+          aria-label={panelCollapsed ? "Panel ausklappen" : "Panel einklappen"}
+        >
+          {panelCollapsed ? (
+            <ChevronRightIcon className="w-4 h-4 text-gray-600" />
+          ) : (
             <ChevronLeftIcon className="w-4 h-4 text-gray-600" />
-          </button>
-        )}
+          )}
+        </button>
 
         {/* Panel content container - hidden when collapsed */}
         <div className={`${panelCollapsed ? "invisible" : ""} flex flex-col h-full`}>
@@ -414,18 +418,6 @@ function KlientenContent() {
             )}
           </ul>
         </div>
-
-        {/* Expand button - visible when collapsed */}
-        {panelCollapsed && (
-          <button
-            type="button"
-            onClick={() => setPanelCollapsed(false)}
-            className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-1/2 md:-translate-x-1/2 p-1.5 rounded-full bg-white border border-gray-200 hover:bg-gray-50 transition-transform hover:scale-110 shadow-md z-20"
-            aria-label="Panel ausklappen"
-          >
-            <ChevronRightIcon className="w-4 h-4 text-gray-600" />
-          </button>
-        )}
       </aside>
 
       {/* Right panel — detail view */}
