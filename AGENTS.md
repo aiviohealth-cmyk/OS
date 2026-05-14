@@ -39,6 +39,24 @@ Before asking for review, ensure the following pass on your branch:
 
 Provide the CI run URL when requesting board review.
 
+### Branch & Rebase Policy (Mandatory — GRAAAAAA-2137)
+
+**Before merging any feature branch to `develop`:**
+
+1. Rebase onto the latest `develop` (`git fetch origin && git rebase origin/develop`) before creating or updating a PR.
+2. After rebasing, verify that shared files (e.g. `klienten/page.tsx`, layout components) contain both the base branch changes AND your feature changes — not just one or the other.
+3. Never resolve a rebase conflict by simply keeping your version if the base branch has a newer change. Always inspect the diff carefully.
+
+**Root cause (GRAAAAAA-2137):** Sprint-rebase PR #443 overwrote the `klienten/page.tsx` panel-toggle fix from PR #399, causing a regression that required hotfix PR #446.
+
+**Staging Verification (verify-staging.sh):**
+
+After a deploy, use `scripts/verify-staging.sh` to verify a feature is live:
+```bash
+scripts/verify-staging.sh /klienten 403a7ce8
+# Checks: HTTP 200, deployed SHA matches expected SHA
+```
+
 ### Common Patterns & Pitfalls
 
 #### Drizzle ORM — `onConflictDoUpdate` with excluded row

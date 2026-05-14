@@ -56,6 +56,9 @@ jobs:
       - name: Type check
         run: pnpm type-check
 
+      - name: Check shared files integrity
+        run: ./scripts/check-shared-files.sh
+
   test:
     name: Tests
     runs-on: ubuntu-latest
