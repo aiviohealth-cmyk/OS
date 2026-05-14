@@ -156,12 +156,14 @@ await db
     },
   });
 
-// Idempotent user upsert
+// Idempotent user upsert — resolve effective tenantId from existing board user
 const existing = await db
-  .select({ id: schema.users.id })
+  .select({ id: schema.users.id, tenantId: schema.users.tenantId })
   .from(schema.users)
   .where(eq(schema.users.email, DEMO_EMAIL))
   .limit(1);
+
+let effectiveTenantId = TENANT_ID;
 
 if (existing.length === 0) {
   await db.insert(schema.users).values({
@@ -175,13 +177,14 @@ if (existing.length === 0) {
   });
   console.log(`✅ Board demo user created: ${DEMO_EMAIL} / ${DEMO_PASSWORD}`);
 } else {
-  console.log(`ℹ️  Board demo user already exists: ${DEMO_EMAIL}`);
+  effectiveTenantId = existing[0]!.tenantId ?? TENANT_ID;
+  console.log(`ℹ️  Board demo user already exists: ${DEMO_EMAIL} (tenant: ${effectiveTenantId})`);
 }
 
 // Demo-Mitarbeiter mit Rollen (GF, PDL, Pflegekraft)
 const demoEmployees = [
   {
-    tenantId: TENANT_ID,
+    tenantId: effectiveTenantId,
     email: "gf@aivio.test",
     passwordHash: hashPassword("AivioDemo2026!"),
     firstName: "Geschäfts",
@@ -190,7 +193,7 @@ const demoEmployees = [
     active: true,
   },
   {
-    tenantId: TENANT_ID,
+    tenantId: effectiveTenantId,
     email: "pdl@aivio.test",
     passwordHash: hashPassword("AivioDemo2026!"),
     firstName: "Pflege",
@@ -199,7 +202,7 @@ const demoEmployees = [
     active: true,
   },
   {
-    tenantId: TENANT_ID,
+    tenantId: effectiveTenantId,
     email: "pflege@aivio.test",
     passwordHash: hashPassword("AivioDemo2026!"),
     firstName: "Pflege",
@@ -210,18 +213,16 @@ const demoEmployees = [
 ];
 
 for (const emp of demoEmployees) {
-  const existingEmp = await db
-    .select({ id: schema.users.id })
-    .from(schema.users)
-    .where(eq(schema.users.email, emp.email))
-    .limit(1);
-
-  if (existingEmp.length === 0) {
-    await db.insert(schema.users).values(emp);
-    console.log(`✅ Demo employee created: ${emp.email} (${emp.role})`);
-  } else {
-    console.log(`ℹ️  Demo employee already exists: ${emp.email}`);
-  }
+  await db
+    .insert(schema.users)
+    .values(emp)
+    .onConflictDoUpdate({
+      target: schema.users.email,
+      set: { tenantId: effectiveTenantId, role: emp.role },
+    });
+  console.log(
+    `✅ Demo employee upserted: ${emp.email} (${emp.role}, tenant: ${effectiveTenantId})`
+  );
 }
 
 // Fuhrparkverwaltung
