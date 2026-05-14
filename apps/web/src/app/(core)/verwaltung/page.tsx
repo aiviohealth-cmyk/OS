@@ -316,10 +316,10 @@ export default function VerwaltungPage() {
   const isPDLView = isPDL;
 
   useEffect(() => {
-    if (activeTenantId) {
+    if (tenants.length > 0) {
       getSubTenants().then(setSubTenantsData).catch(console.error);
     }
-  }, [activeTenantId]);
+  }, [tenants.length]);
 
   const loading = authLoading || tenantLoading || subTenantLoading;
 
@@ -366,7 +366,7 @@ export default function VerwaltungPage() {
   if (isAdmin) {
     // GF view: Gruppe -> Mandanten -> Teilmandanten
     const mandantenNodes = tenants.map((tenant) => {
-      const tenantSubTenants = subTenantsData.filter((st) => st.id === activeTenantId);
+      const tenantSubTenants = tenant.id === activeTenantId ? subTenantsData : [];
       return buildTreeNode(
         tenant.name,
         "mandant",

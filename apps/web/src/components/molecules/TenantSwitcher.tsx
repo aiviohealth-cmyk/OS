@@ -126,7 +126,7 @@ export function TenantSwitcher() {
             <>
               <hr className="my-1 border-slate-100 dark:border-slate-800" />
               <Link
-                href="/mandanten"
+                href="/verwaltung"
                 className="flex items-center gap-3 px-4 py-2.5 text-sm text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-950 transition-colors"
                 onClick={() => setOpen(false)}
               >
