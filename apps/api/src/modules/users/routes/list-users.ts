@@ -27,10 +27,16 @@ export async function registerListUsersRoute(fastify: any) {
 
         const result = await Promise.all(
           allUsers.map(async (u) => {
-            const subTenantRows = await db
-              .select({ subTenantId: employeeSubTenants.subTenantId })
-              .from(employeeSubTenants)
-              .where(eq(employeeSubTenants.employeeId, u.id));
+            let subTenantIds: string[] = [];
+            try {
+              const subTenantRows = await db
+                .select({ subTenantId: employeeSubTenants.subTenantId })
+                .from(employeeSubTenants)
+                .where(eq(employeeSubTenants.employeeId, u.id));
+              subTenantIds = subTenantRows.map((st) => st.subTenantId);
+            } catch {
+              // employee_sub_tenants may not be populated for all tenants
+            }
 
             return {
               id: u.id,
@@ -40,7 +46,7 @@ export async function registerListUsersRoute(fastify: any) {
               role: u.role,
               roles: u.roles,
               scopeLevel: "tenant" as const,
-              subTenantIds: subTenantRows.map((st) => st.subTenantId),
+              subTenantIds,
             };
           })
         );
