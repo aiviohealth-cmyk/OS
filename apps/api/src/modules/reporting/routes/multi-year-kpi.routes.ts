@@ -1,6 +1,25 @@
 import type { FastifyInstance } from "fastify";
-import { MultiYearKpiSchema } from "../schemas/multi-year-kpi.schema.js";
 import { KpiService } from "../services/kpi.service.js";
+
+// Plain JSON Schema required by Fastify/AJV serializer — Zod schemas cause startup crash.
+const multiYearKpiJsonSchema = {
+  type: "object",
+  properties: {
+    kpi: { type: "string" },
+    years: {
+      type: "array",
+      items: {
+        type: "object",
+        properties: {
+          year: { type: "number" },
+          value: { type: "number" },
+        },
+        required: ["year", "value"],
+      },
+    },
+  },
+  required: ["kpi", "years"],
+} as const;
 
 const kpiService = new KpiService();
 
@@ -27,7 +46,7 @@ async function multiYearKpiRoutes(fastify: FastifyInstance) {
           required: ["startYear", "endYear"],
         },
         response: {
-          200: MultiYearKpiSchema,
+          200: multiYearKpiJsonSchema,
           400: {
             type: "object",
             properties: { error: { type: "string" } },
