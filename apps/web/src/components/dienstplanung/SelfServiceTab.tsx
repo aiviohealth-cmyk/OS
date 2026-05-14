@@ -462,15 +462,15 @@ function MonthlyView({ shifts, availabilities, staffId }: MonthlyViewProps) {
 
     const dots: { type: string; color: string; label: string }[] = [];
 
-    dayShifts.forEach((s: any) => {
+    for (const s of dayShifts) {
       dots.push({
         type: s.shiftType,
         color: SHIFT_TYPE_COLORS[s.shiftType] || "bg-gray-500",
         label: SHIFT_TYPE_LABELS[s.shiftType] || s.shiftType,
       });
-    });
+    }
 
-    dayAvailabilities.forEach((a: any) => {
+    for (const a of dayAvailabilities) {
       const colorMap: Record<string, string> = {
         vacation: "bg-orange-500",
         sick: "bg-red-500",
@@ -484,7 +484,7 @@ function MonthlyView({ shifts, availabilities, staffId }: MonthlyViewProps) {
         color: colorMap[a.availabilityType] || "bg-gray-400",
         label: a.availabilityType,
       });
-    });
+    }
 
     return dots;
   };
