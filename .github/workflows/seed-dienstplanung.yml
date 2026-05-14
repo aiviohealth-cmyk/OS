@@ -31,14 +31,24 @@ jobs:
 
       - name: Run Dienstplanung seed via kubectl exec
         id: seed
-        timeout-minutes: 5
         run: |
-          ssh -i ~/.ssh/staging_key \
+          # kubectl exec hangs after node exits waiting for the k8s API stream to close.
+          # timeout 60 kills kubectl exec if it outlives the node process.
+          # Success is verified via the completion marker in stdout, not exit code.
+          set +e
+          SSH_OUT=$(ssh -i ~/.ssh/staging_key \
             -o StrictHostKeyChecking=no \
             -o ConnectTimeout=30 \
             root@${{ env.DEPLOY_HOST }} \
-            "KUBECONFIG=/etc/rancher/k3s/k3s.yaml kubectl exec -n aivio-staging deployment/aivio-api -- \
-             node packages/db/dist/seeds/dienstplanung-demo.js"
+            "KUBECONFIG=/etc/rancher/k3s/k3s.yaml timeout 60 kubectl exec -n aivio-staging deployment/aivio-api -- \
+             node packages/db/dist/seeds/dienstplanung-demo.js 2>&1")
+          echo "$SSH_OUT"
+          if echo "$SSH_OUT" | grep -q "Dienstplanung demo seed complete"; then
+            echo "✅ Seed verified complete"
+          else
+            echo "❌ Seed completion marker not found in output"
+            exit 1
+          fi
 
       - name: Comment on Paperclip issue
         if: always()
