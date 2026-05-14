@@ -1,33 +1,38 @@
 import type { FastifyRequest, FastifyReply } from "fastify";
 
-interface NominatimResult {
-  display_name: string;
-  address: {
-    road?: string;
-    house_number?: string;
+interface PhotonFeature {
+  geometry?: {
+    coordinates?: [number, number];
+  };
+  properties?: {
+    name?: string;
+    street?: string;
+    housenumber?: string;
     postcode?: string;
     city?: string;
-    town?: string;
-    village?: string;
+    locality?: string;
+    streetdirection?: string;
+    country?: string;
+    countrycode?: string;
+    osm_key?: string;
+    osm_value?: string;
+    extent?: [number, number, number, number];
   };
-  lat: string;
-  lon: string;
 }
 
 export async function registerAddressRoutes(fastify: any) {
-  // GET /api/v1/address/autocomplete - Address autocomplete via Nominatim
+  // GET /api/v1/address/autocomplete - Address autocomplete via Photon (Komoot)
   fastify.get(
     "/api/v1/address/autocomplete",
     {
       onRequest: [fastify.authenticate],
       schema: {
-        description: "Address autocomplete using Nominatim",
+        description: "Address autocomplete using Photon (Komoot)",
         tags: ["Stammdaten"],
         querystring: {
           type: "object",
           properties: {
             q: { type: "string" },
-            countrycodes: { type: "string", default: "de" },
             limit: { type: "number", minimum: 1, maximum: 20, default: 5 },
           },
           required: ["q"],
@@ -36,13 +41,8 @@ export async function registerAddressRoutes(fastify: any) {
     },
     async (request: FastifyRequest, reply: FastifyReply) => {
       try {
-        const {
-          q,
-          countrycodes = "de",
-          limit = 5,
-        } = request.query as {
+        const { q, limit = 5 } = request.query as {
           q: string;
-          countrycodes?: string;
           limit?: number;
         };
 
@@ -57,7 +57,7 @@ export async function registerAddressRoutes(fastify: any) {
         }
 
         // Rate limiting: 1 req/s
-        const rateLimitKey = `address-autocomplete:${q}:${countrycodes}`;
+        const rateLimitKey = `address-autocomplete:${q}`;
         const rateLimitTtl = 1000; // 1 second
 
         // Simple in-memory rate limiting (in production use Redis)
@@ -74,15 +74,15 @@ export async function registerAddressRoutes(fastify: any) {
         (fastify as any).rateLimitStore = (fastify as any).rateLimitStore || new Map();
         (fastify as any).rateLimitStore.set(rateLimitKey, now);
 
-        // Proxy to Nominatim
-        const nominatimUrl = new URL("https://nominatim.openstreetmap.org/search");
-        nominatimUrl.searchParams.append("q", q);
-        nominatimUrl.searchParams.append("format", "jsonv2");
-        nominatimUrl.searchParams.append("countrycodes", countrycodes);
-        nominatimUrl.searchParams.append("addressdetails", "1");
-        nominatimUrl.searchParams.append("limit", limit.toString());
+        // Photon API URL with DE bounding box for better German address results
+        // bbox format: minLon,minLat,maxLon,maxLat (Germany: 5.9,47.3,15.0,55.1)
+        const photonUrl = new URL("https://photon.komoot.io/api/");
+        photonUrl.searchParams.append("q", q);
+        photonUrl.searchParams.append("lang", "de");
+        photonUrl.searchParams.append("limit", limit.toString());
+        photonUrl.searchParams.append("bbox", "5.9,47.3,15.0,55.1"); // Germany bounding box
 
-        const response = await fetch(nominatimUrl.toString(), {
+        const response = await fetch(photonUrl.toString(), {
           headers: {
             "User-Agent": "aivio-health/1.0 (support@aivio.health)",
           },
@@ -93,27 +93,44 @@ export async function registerAddressRoutes(fastify: any) {
             return reply.code(503).send({
               error: {
                 code: "EXTERNAL_RATE_LIMITED",
-                message: "Nominatim rate limit exceeded. Please try again later.",
+                message: "Photon rate limit exceeded. Please try again later.",
               },
             });
           }
-          throw new Error(`Nominatim error: ${response.status} ${response.statusText}`);
+          throw new Error(`Photon error: ${response.status} ${response.statusText}`);
         }
 
-        const data: NominatimResult[] = await response.json();
+        const photonData = await response.json();
+        const features: PhotonFeature[] = photonData.features || [];
 
-        // Transform and filter results
-        const results = data
-          .filter((item) => item.address.postcode) // Only addresses with postal code
-          .map((item) => ({
-            displayName: item.display_name,
-            street: item.address.road || "",
-            houseNumber: item.address.house_number || "",
-            postalCode: item.address.postcode || "",
-            city: item.address.city || item.address.town || item.address.village || "",
-            lat: Number.parseFloat(item.lat),
-            lon: Number.parseFloat(item.lon),
-          }));
+        // Transform and filter results from GeoJSON format
+        const results = features
+          .filter((feature) => {
+            const props = feature.properties;
+            return props && (props.postcode || props.city || props.locality);
+          })
+          .map((feature) => {
+            const props = feature.properties || {};
+            const coords = feature.geometry?.coordinates || [0, 0];
+
+            // Build display name from components
+            const parts = [
+              props.street,
+              props.housenumber,
+              props.postcode,
+              props.city || props.locality,
+            ].filter(Boolean);
+
+            return {
+              displayName: parts.join(", "),
+              street: props.street || "",
+              houseNumber: props.housenumber || "",
+              postalCode: props.postcode || "",
+              city: props.city || props.locality || "",
+              lat: coords[1] || 0,
+              lon: coords[0] || 0,
+            };
+          });
 
         return reply.code(200).send({
           results,
