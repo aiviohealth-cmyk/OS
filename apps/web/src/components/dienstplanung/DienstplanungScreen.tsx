@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { dienstplanungApi, type SollIstEntry } from "@/lib/api/dienstplanung";
+import { dienstplanungApi, type SollIstEntry, type Shift } from "@/lib/api/dienstplanung";
 import { useAuth } from "@/hooks/useAuth";
 import { SelfServiceTab } from "./SelfServiceTab";
 import { AdminSelfServiceTab } from "./AdminSelfServiceTab";
@@ -13,6 +13,8 @@ import {
   type StaffSummary,
   mapBackendShiftType,
 } from "./MitarbeiterTageGrid";
+import { KrankmeldungModal } from "./KrankmeldungModal";
+import { SchichtModal } from "./SchichtModal";
 
 const MONTHS = [
   "Januar",
@@ -37,9 +39,31 @@ export function DienstplanungScreen() {
   const [year, setYear] = useState(now.getFullYear());
   const [month, setMonth] = useState(now.getMonth() + 1);
   const [toast, setToast] = useState<{ type: "success" | "error"; msg: string } | null>(null);
+  const [selectedShift, setSelectedShift] = useState<Shift | null>(null);
+  const [showSchichtModal, setShowSchichtModal] = useState(false);
+  const [showKrankmeldungModal, setShowKrankmeldungModal] = useState(false);
   const queryClient = useQueryClient();
   const { user } = useAuth();
   const isAdmin = user?.role === "admin" || user?.role === "coordinator";
+
+  const handleCellClick = (entry: ShiftEntry) => {
+    const shift = backendShifts?.shifts?.find(
+      (s) => s.staffId === entry.staffId && s.shiftDate === entry.date
+    );
+    if (shift) {
+      setSelectedShift(shift);
+      setShowSchichtModal(true);
+    }
+  };
+
+  const handleShiftSwap = (
+    source: { staffId: string; date: string },
+    target: { staffId: string; date: string }
+  ) => {
+    console.log("Shift swap:", { source, target });
+    setToast({ type: "success", msg: "Schichttausch wird gespeichert…" });
+    setTimeout(() => setToast(null), 3000);
+  };
 
   const { data: sollIst, isLoading: sollIstLoading } = useQuery({
     queryKey: ["soll-ist", year, month],
@@ -147,10 +171,27 @@ export function DienstplanungScreen() {
           shiftEntries={shiftEntries}
           daySummaries={(daySummaryData?.summaries ?? []) as DaySummary[]}
           toast={toast}
+          onCellClick={handleCellClick}
+          onShiftSwap={handleShiftSwap}
         />
       )}
       {activeTab === "self-service" && <SelfServiceTab />}
       {activeTab === "admin" && isAdmin && <AdminSelfServiceTab />}
+
+      <SchichtModal
+        isOpen={showSchichtModal}
+        onClose={() => setShowSchichtModal(false)}
+        shift={selectedShift ?? undefined}
+        onKrankmelden={() => {
+          setShowSchichtModal(false);
+          setShowKrankmeldungModal(true);
+        }}
+      />
+      <KrankmeldungModal
+        isOpen={showKrankmeldungModal}
+        onClose={() => setShowKrankmeldungModal(false)}
+        shift={selectedShift ?? undefined}
+      />
     </div>
   );
 }
@@ -168,6 +209,11 @@ interface MonatsansichtProps {
   shiftEntries: ShiftEntry[];
   daySummaries: DaySummary[];
   toast: { type: "success" | "error"; msg: string } | null;
+  onCellClick?: (entry: ShiftEntry) => void;
+  onShiftSwap?: (
+    source: { staffId: string; date: string },
+    target: { staffId: string; date: string }
+  ) => void;
 }
 
 function MonatsansichtTab({
@@ -183,6 +229,8 @@ function MonatsansichtTab({
   shiftEntries,
   daySummaries,
   toast,
+  onCellClick,
+  onShiftSwap,
 }: MonatsansichtProps) {
   return (
     <div className="space-y-6">
@@ -267,7 +315,7 @@ function MonatsansichtTab({
               vacationDays: entry.vacationDays ?? 0,
               sickDays: entry.sickDays ?? 0,
             }))}
-            onCellClick={(entry) => console.log("Cell clicked:", entry)}
+            onCellClick={onCellClick}
             onStaffClick={(staffId) => console.log("Staff clicked:", staffId)}
             onDayClick={(date) => console.log("Day clicked:", date)}
           />

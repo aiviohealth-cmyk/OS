@@ -54,6 +54,24 @@ export interface SollIstResponse {
   entries: SollIstEntry[];
 }
 
+export interface SubstitutionCandidate {
+  staffId: string;
+  staffName: string;
+  hasShift: boolean;
+  hasConflict: boolean;
+  conflictReason: string | null;
+  qualificationMatch: boolean;
+  available?: boolean;
+  conflict?: string;
+}
+
+export interface SickReportResult {
+  shiftId: string;
+  staffId: string;
+  date: string;
+  substitutionNeeded: boolean;
+}
+
 export interface SelfServiceSettings {
   selfServiceEnabled: boolean;
   availabilityFeatureEnabled: boolean;
@@ -125,6 +143,18 @@ export const dienstplanungApi = {
 
   getDaySummaries: (year: number, month: number) =>
     apiClient.get<DaySummaryResponse>(`/api/v1/shifts/day-summaries/${year}/${month}`),
+
+  reportSick: (shiftId: string, substituteStaffId?: string) =>
+    apiClient.post<SickReportResult>(`/api/v1/shifts/${shiftId}/sick-report`, {
+      substituteStaffId,
+    }),
+
+  getSubstitutionCandidates: (shiftId: string) =>
+    apiClient
+      .get<{ candidates: SubstitutionCandidate[] }>(
+        `/api/v1/shifts/substitution-candidates?shiftId=${shiftId}`
+      )
+      .then((r) => r.candidates),
 
   verifyPin: (staffId: string, pin: string) =>
     apiClient.post<{ verified: boolean }>("/api/v1/self-service/verify-pin", { staffId, pin }),
