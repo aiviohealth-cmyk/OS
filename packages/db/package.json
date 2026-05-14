@@ -17,7 +17,7 @@
     "clean": "rm -rf dist tsconfig.tsbuildinfo",
     "seed-test-accounts": "pnpm dlx tsx src/seed-test-accounts.ts",
     "seed-staging": "pnpm dlx tsx src/seed-staging.ts",
-    "seed-dienstplanung": "pnpm dlx tsx seeds/dienstplanung-demo.ts"
+    "seed-dienstplanung": "pnpm dlx tsx src/seeds/dienstplanung-demo.ts"
   },
   "dependencies": {
     "drizzle-orm": "^0.45.2",
