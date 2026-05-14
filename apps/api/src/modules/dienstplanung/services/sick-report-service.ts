@@ -25,11 +25,7 @@ export class SickReportService {
       .select()
       .from(shifts)
       .where(
-        and(
-          eq(shifts.id, shiftId),
-          eq(shifts.tenantId, this.tenantId),
-          isNull(shifts.deletedAt)
-        )
+        and(eq(shifts.id, shiftId), eq(shifts.tenantId, this.tenantId), isNull(shifts.deletedAt))
       );
 
     if (!existingShift) {
@@ -44,9 +40,7 @@ export class SickReportService {
       .update(shifts)
       .set({
         status: "cancelled",
-        notes: existingShift.notes
-          ? `${existingShift.notes} | Krankmeldung`
-          : "Krankmeldung",
+        notes: existingShift.notes ? `${existingShift.notes} | Krankmeldung` : "Krankmeldung",
         updatedAt: new Date(),
       })
       .where(and(eq(shifts.id, shiftId), eq(shifts.tenantId, this.tenantId)));

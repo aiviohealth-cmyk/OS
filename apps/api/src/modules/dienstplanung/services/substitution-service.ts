@@ -24,11 +24,7 @@ export class SubstitutionService {
       .select()
       .from(shifts)
       .where(
-        and(
-          eq(shifts.id, shiftId),
-          eq(shifts.tenantId, this.tenantId),
-          isNull(shifts.deletedAt)
-        )
+        and(eq(shifts.id, shiftId), eq(shifts.tenantId, this.tenantId), isNull(shifts.deletedAt))
       );
 
     if (!targetShift) {
@@ -67,10 +63,7 @@ export class SubstitutionService {
       .select()
       .from(availability)
       .where(
-        and(
-          eq(availability.tenantId, this.tenantId),
-          eq(availability.availabilityDate, shiftDate)
-        )
+        and(eq(availability.tenantId, this.tenantId), eq(availability.availabilityDate, shiftDate))
       );
 
     const candidates: SubstitutionCandidate[] = [];
@@ -82,7 +75,7 @@ export class SubstitutionService {
       }
 
       const hasShift = shiftsOnDate.some((s) => s.staffId === member.id);
-      
+
       // Check availability conflicts
       const staffAvail = availOnDate.find((a) => a.staffId === member.id);
       let hasConflict = false;
