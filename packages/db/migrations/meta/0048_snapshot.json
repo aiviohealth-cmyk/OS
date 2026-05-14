@@ -190,12 +190,8 @@
           "name": "tenants_group_id_tenant_groups_id_fk",
           "tableFrom": "tenants",
           "tableTo": "tenant_groups",
-          "columnsFrom": [
-            "group_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["group_id"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         }
@@ -205,30 +201,22 @@
         "tenants_slug_unique": {
           "name": "tenants_slug_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "slug"
-          ]
+          "columns": ["slug"]
         },
         "tenants_tenant_number_unique": {
           "name": "tenants_tenant_number_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "tenant_number"
-          ]
+          "columns": ["tenant_number"]
         },
         "tenants_stripe_customer_id_unique": {
           "name": "tenants_stripe_customer_id_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "stripe_customer_id"
-          ]
+          "columns": ["stripe_customer_id"]
         },
         "tenants_stripe_subscription_id_unique": {
           "name": "tenants_stripe_subscription_id_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "stripe_subscription_id"
-          ]
+          "columns": ["stripe_subscription_id"]
         }
       },
       "policies": {},
@@ -344,12 +332,8 @@
           "name": "users_tenant_id_tenants_id_fk",
           "tableFrom": "users",
           "tableTo": "tenants",
-          "columnsFrom": [
-            "tenant_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["tenant_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -359,9 +343,7 @@
         "users_email_unique": {
           "name": "users_email_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "email"
-          ]
+          "columns": ["email"]
         }
       },
       "policies": {},
@@ -411,12 +393,8 @@
           "name": "refresh_tokens_user_id_users_id_fk",
           "tableFrom": "refresh_tokens",
           "tableTo": "users",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -426,9 +404,7 @@
         "refresh_tokens_token_unique": {
           "name": "refresh_tokens_token_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "token"
-          ]
+          "columns": ["token"]
         }
       },
       "policies": {},
@@ -626,12 +602,8 @@
           "name": "patients_tenant_id_tenants_id_fk",
           "tableFrom": "patients",
           "tableTo": "tenants",
-          "columnsFrom": [
-            "tenant_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["tenant_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -639,12 +611,8 @@
           "name": "patients_kostentraeger_id_kostentraeger_id_fk",
           "tableFrom": "patients",
           "tableTo": "kostentraeger",
-          "columnsFrom": [
-            "kostentraeger_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["kostentraeger_id"],
+          "columnsTo": ["id"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         }
@@ -731,12 +699,8 @@
           "name": "kostentraeger_tenant_id_tenants_id_fk",
           "tableFrom": "kostentraeger",
           "tableTo": "tenants",
-          "columnsFrom": [
-            "tenant_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["tenant_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -910,12 +874,8 @@
           "name": "staff_tenant_id_tenants_id_fk",
           "tableFrom": "staff",
           "tableTo": "tenants",
-          "columnsFrom": [
-            "tenant_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["tenant_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -923,12 +883,8 @@
           "name": "staff_user_id_users_id_fk",
           "tableFrom": "staff",
           "tableTo": "users",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         }
@@ -1065,12 +1021,8 @@
           "name": "contracts_tenant_id_tenants_id_fk",
           "tableFrom": "contracts",
           "tableTo": "tenants",
-          "columnsFrom": [
-            "tenant_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["tenant_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -1078,12 +1030,8 @@
           "name": "contracts_patient_id_patients_id_fk",
           "tableFrom": "contracts",
           "tableTo": "patients",
-          "columnsFrom": [
-            "patient_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["patient_id"],
+          "columnsTo": ["id"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         },
@@ -1091,12 +1039,8 @@
           "name": "contracts_kostentraeger_id_kostentraeger_id_fk",
           "tableFrom": "contracts",
           "tableTo": "kostentraeger",
-          "columnsFrom": [
-            "kostentraeger_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["kostentraeger_id"],
+          "columnsTo": ["id"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         }
@@ -1188,12 +1132,8 @@
           "name": "contract_leistungen_tenant_id_tenants_id_fk",
           "tableFrom": "contract_leistungen",
           "tableTo": "tenants",
-          "columnsFrom": [
-            "tenant_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["tenant_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -1201,12 +1141,8 @@
           "name": "contract_leistungen_contract_id_contracts_id_fk",
           "tableFrom": "contract_leistungen",
           "tableTo": "contracts",
-          "columnsFrom": [
-            "contract_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["contract_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -1214,12 +1150,8 @@
           "name": "contract_leistungen_leistungskomplex_id_leistungskomplexe_id_fk",
           "tableFrom": "contract_leistungen",
           "tableTo": "leistungskomplexe",
-          "columnsFrom": [
-            "leistungskomplex_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["leistungskomplex_id"],
+          "columnsTo": ["id"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         }
@@ -1318,11 +1250,7 @@
         "leistungskomplexe_bundesland_lk_number_valid_from_unique": {
           "name": "leistungskomplexe_bundesland_lk_number_valid_from_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "bundesland",
-            "lk_number",
-            "valid_from"
-          ]
+          "columns": ["bundesland", "lk_number", "valid_from"]
         }
       },
       "policies": {},
@@ -1377,12 +1305,8 @@
           "name": "leistungskomplex_preise_lk_id_leistungskomplexe_id_fk",
           "tableFrom": "leistungskomplex_preise",
           "tableTo": "leistungskomplexe",
-          "columnsFrom": [
-            "lk_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["lk_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -1466,12 +1390,8 @@
           "name": "audit_events_tenant_id_tenants_id_fk",
           "tableFrom": "audit_events",
           "tableTo": "tenants",
-          "columnsFrom": [
-            "tenant_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["tenant_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -1479,12 +1399,8 @@
           "name": "audit_events_changed_by_user_id_users_id_fk",
           "tableFrom": "audit_events",
           "tableTo": "users",
-          "columnsFrom": [
-            "changed_by_user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["changed_by_user_id"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         }
@@ -1711,12 +1627,8 @@
           "name": "billing_periods_tenant_id_tenants_id_fk",
           "tableFrom": "billing_periods",
           "tableTo": "tenants",
-          "columnsFrom": [
-            "tenant_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["tenant_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -1726,11 +1638,7 @@
         "billing_periods_tenant_id_year_month_unique": {
           "name": "billing_periods_tenant_id_year_month_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "tenant_id",
-            "year",
-            "month"
-          ]
+          "columns": ["tenant_id", "year", "month"]
         }
       },
       "policies": {},
@@ -1838,12 +1746,8 @@
           "name": "visits_tenant_id_tenants_id_fk",
           "tableFrom": "visits",
           "tableTo": "tenants",
-          "columnsFrom": [
-            "tenant_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["tenant_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -1851,12 +1755,8 @@
           "name": "visits_tour_id_tours_id_fk",
           "tableFrom": "visits",
           "tableTo": "tours",
-          "columnsFrom": [
-            "tour_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["tour_id"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         },
@@ -1864,12 +1764,8 @@
           "name": "visits_patient_id_patients_id_fk",
           "tableFrom": "visits",
           "tableTo": "patients",
-          "columnsFrom": [
-            "patient_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["patient_id"],
+          "columnsTo": ["id"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         },
@@ -1877,12 +1773,8 @@
           "name": "visits_staff_id_staff_id_fk",
           "tableFrom": "visits",
           "tableTo": "staff",
-          "columnsFrom": [
-            "staff_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["staff_id"],
+          "columnsTo": ["id"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         }
@@ -1988,12 +1880,8 @@
           "name": "service_records_tenant_id_tenants_id_fk",
           "tableFrom": "service_records",
           "tableTo": "tenants",
-          "columnsFrom": [
-            "tenant_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["tenant_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         },
@@ -2001,12 +1889,8 @@
           "name": "service_records_patient_id_patients_id_fk",
           "tableFrom": "service_records",
           "tableTo": "patients",
-          "columnsFrom": [
-            "patient_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["patient_id"],
+          "columnsTo": ["id"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         },
@@ -2014,12 +1898,8 @@
           "name": "service_records_staff_id_staff_id_fk",
           "tableFrom": "service_records",
           "tableTo": "staff",
-          "columnsFrom": [
-            "staff_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["staff_id"],
+          "columnsTo": ["id"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         },
@@ -2027,12 +1907,8 @@
           "name": "service_records_lk_id_leistungskomplexe_id_fk",
           "tableFrom": "service_records",
           "tableTo": "leistungskomplexe",
-          "columnsFrom": [
-            "lk_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["lk_id"],
+          "columnsTo": ["id"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         },
@@ -2040,12 +1916,8 @@
           "name": "service_records_confirmed_by_staff_id_staff_id_fk",
           "tableFrom": "service_records",
           "tableTo": "staff",
-          "columnsFrom": [
-            "confirmed_by_staff_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["confirmed_by_staff_id"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         }
@@ -2156,12 +2028,8 @@
           "name": "billing_claims_tenant_id_tenants_id_fk",
           "tableFrom": "billing_claims",
           "tableTo": "tenants",
-          "columnsFrom": [
-            "tenant_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["tenant_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -2169,12 +2037,8 @@
           "name": "billing_claims_billing_period_id_billing_periods_id_fk",
           "tableFrom": "billing_claims",
           "tableTo": "billing_periods",
-          "columnsFrom": [
-            "billing_period_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["billing_period_id"],
+          "columnsTo": ["id"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         },
@@ -2182,12 +2046,8 @@
           "name": "billing_claims_patient_id_patients_id_fk",
           "tableFrom": "billing_claims",
           "tableTo": "patients",
-          "columnsFrom": [
-            "patient_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["patient_id"],
+          "columnsTo": ["id"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         },
@@ -2195,12 +2055,8 @@
           "name": "billing_claims_dta_file_id_dta_files_id_fk",
           "tableFrom": "billing_claims",
           "tableTo": "dta_files",
-          "columnsFrom": [
-            "dta_file_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["dta_file_id"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         }
@@ -2272,12 +2128,8 @@
           "name": "billing_positions_claim_id_billing_claims_id_fk",
           "tableFrom": "billing_positions",
           "tableTo": "billing_claims",
-          "columnsFrom": [
-            "claim_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["claim_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -2285,12 +2137,8 @@
           "name": "billing_positions_service_record_id_service_records_id_fk",
           "tableFrom": "billing_positions",
           "tableTo": "service_records",
-          "columnsFrom": [
-            "service_record_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["service_record_id"],
+          "columnsTo": ["id"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         },
@@ -2298,12 +2146,8 @@
           "name": "billing_positions_lk_id_leistungskomplexe_id_fk",
           "tableFrom": "billing_positions",
           "tableTo": "leistungskomplexe",
-          "columnsFrom": [
-            "lk_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["lk_id"],
+          "columnsTo": ["id"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         }
@@ -2388,12 +2232,8 @@
           "name": "plausibility_results_claim_id_billing_claims_id_fk",
           "tableFrom": "plausibility_results",
           "tableTo": "billing_claims",
-          "columnsFrom": [
-            "claim_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["claim_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -2461,10 +2301,7 @@
         "rule_engine_configs_bundesland_version_unique": {
           "name": "rule_engine_configs_bundesland_version_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "bundesland",
-            "version"
-          ]
+          "columns": ["bundesland", "version"]
         }
       },
       "policies": {},
@@ -2546,12 +2383,8 @@
           "name": "dta_files_tenant_id_tenants_id_fk",
           "tableFrom": "dta_files",
           "tableTo": "tenants",
-          "columnsFrom": [
-            "tenant_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["tenant_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -2559,12 +2392,8 @@
           "name": "dta_files_billing_period_id_billing_periods_id_fk",
           "tableFrom": "dta_files",
           "tableTo": "billing_periods",
-          "columnsFrom": [
-            "billing_period_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["billing_period_id"],
+          "columnsTo": ["id"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         }
@@ -2676,12 +2505,8 @@
           "name": "doc_entries_tenant_id_tenants_id_fk",
           "tableFrom": "doc_entries",
           "tableTo": "tenants",
-          "columnsFrom": [
-            "tenant_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["tenant_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -2689,12 +2514,8 @@
           "name": "doc_entries_patient_id_patients_id_fk",
           "tableFrom": "doc_entries",
           "tableTo": "patients",
-          "columnsFrom": [
-            "patient_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["patient_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -2702,12 +2523,8 @@
           "name": "doc_entries_created_by_staff_id_fk",
           "tableFrom": "doc_entries",
           "tableTo": "staff",
-          "columnsFrom": [
-            "created_by"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["created_by"],
+          "columnsTo": ["id"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         },
@@ -2715,12 +2532,8 @@
           "name": "doc_entries_signed_by_staff_id_fk",
           "tableFrom": "doc_entries",
           "tableTo": "staff",
-          "columnsFrom": [
-            "signed_by"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["signed_by"],
+          "columnsTo": ["id"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         }
@@ -2730,9 +2543,7 @@
         "doc_entries_client_id_unique": {
           "name": "doc_entries_client_id_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "client_id"
-          ]
+          "columns": ["client_id"]
         }
       },
       "policies": {},
@@ -2842,12 +2653,8 @@
           "name": "sis_assessments_tenant_id_tenants_id_fk",
           "tableFrom": "sis_assessments",
           "tableTo": "tenants",
-          "columnsFrom": [
-            "tenant_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["tenant_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -2855,12 +2662,8 @@
           "name": "sis_assessments_patient_id_patients_id_fk",
           "tableFrom": "sis_assessments",
           "tableTo": "patients",
-          "columnsFrom": [
-            "patient_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["patient_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -2868,12 +2671,8 @@
           "name": "sis_assessments_created_by_staff_id_fk",
           "tableFrom": "sis_assessments",
           "tableTo": "staff",
-          "columnsFrom": [
-            "created_by"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["created_by"],
+          "columnsTo": ["id"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         },
@@ -2881,12 +2680,8 @@
           "name": "sis_assessments_validated_by_staff_id_fk",
           "tableFrom": "sis_assessments",
           "tableTo": "staff",
-          "columnsFrom": [
-            "validated_by"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["validated_by"],
+          "columnsTo": ["id"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         }
@@ -3004,12 +2799,8 @@
           "name": "care_plans_tenant_id_tenants_id_fk",
           "tableFrom": "care_plans",
           "tableTo": "tenants",
-          "columnsFrom": [
-            "tenant_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["tenant_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -3017,12 +2808,8 @@
           "name": "care_plans_patient_id_patients_id_fk",
           "tableFrom": "care_plans",
           "tableTo": "patients",
-          "columnsFrom": [
-            "patient_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["patient_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -3030,12 +2817,8 @@
           "name": "care_plans_sis_id_sis_assessments_id_fk",
           "tableFrom": "care_plans",
           "tableTo": "sis_assessments",
-          "columnsFrom": [
-            "sis_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["sis_id"],
+          "columnsTo": ["id"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         },
@@ -3043,12 +2826,8 @@
           "name": "care_plans_created_by_staff_id_fk",
           "tableFrom": "care_plans",
           "tableTo": "staff",
-          "columnsFrom": [
-            "created_by"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["created_by"],
+          "columnsTo": ["id"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         },
@@ -3056,12 +2835,8 @@
           "name": "care_plans_approved_by_user_id_users_id_fk",
           "tableFrom": "care_plans",
           "tableTo": "users",
-          "columnsFrom": [
-            "approved_by_user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["approved_by_user_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         },
@@ -3069,12 +2844,8 @@
           "name": "care_plans_linked_estimate_id_estimates_id_fk",
           "tableFrom": "care_plans",
           "tableTo": "estimates",
-          "columnsFrom": [
-            "linked_estimate_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["linked_estimate_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -3190,12 +2961,8 @@
           "name": "care_plan_items_care_plan_id_care_plans_id_fk",
           "tableFrom": "care_plan_items",
           "tableTo": "care_plans",
-          "columnsFrom": [
-            "care_plan_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["care_plan_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -3203,12 +2970,8 @@
           "name": "care_plan_items_leistungskomplex_id_leistungskomplexe_id_fk",
           "tableFrom": "care_plan_items",
           "tableTo": "leistungskomplexe",
-          "columnsFrom": [
-            "leistungskomplex_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["leistungskomplex_id"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         }
@@ -3289,12 +3052,8 @@
           "name": "doc_templates_tenant_id_tenants_id_fk",
           "tableFrom": "doc_templates",
           "tableTo": "tenants",
-          "columnsFrom": [
-            "tenant_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["tenant_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -3412,12 +3171,8 @@
           "name": "voice_transcriptions_tenant_id_tenants_id_fk",
           "tableFrom": "voice_transcriptions",
           "tableTo": "tenants",
-          "columnsFrom": [
-            "tenant_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["tenant_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -3425,12 +3180,8 @@
           "name": "voice_transcriptions_doc_entry_id_doc_entries_id_fk",
           "tableFrom": "voice_transcriptions",
           "tableTo": "doc_entries",
-          "columnsFrom": [
-            "doc_entry_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["doc_entry_id"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         },
@@ -3438,12 +3189,8 @@
           "name": "voice_transcriptions_created_by_staff_id_fk",
           "tableFrom": "voice_transcriptions",
           "tableTo": "staff",
-          "columnsFrom": [
-            "created_by"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["created_by"],
+          "columnsTo": ["id"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         }
@@ -3524,12 +3271,8 @@
           "name": "tours_tenant_id_tenants_id_fk",
           "tableFrom": "tours",
           "tableTo": "tenants",
-          "columnsFrom": [
-            "tenant_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["tenant_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -3537,12 +3280,8 @@
           "name": "tours_staff_id_staff_id_fk",
           "tableFrom": "tours",
           "tableTo": "staff",
-          "columnsFrom": [
-            "staff_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["staff_id"],
+          "columnsTo": ["id"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         }
@@ -3627,12 +3366,8 @@
           "name": "check_events_tenant_id_tenants_id_fk",
           "tableFrom": "check_events",
           "tableTo": "tenants",
-          "columnsFrom": [
-            "tenant_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["tenant_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -3640,12 +3375,8 @@
           "name": "check_events_visit_id_visits_id_fk",
           "tableFrom": "check_events",
           "tableTo": "visits",
-          "columnsFrom": [
-            "visit_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["visit_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -3773,12 +3504,8 @@
           "name": "vital_signs_tenant_id_tenants_id_fk",
           "tableFrom": "vital_signs",
           "tableTo": "tenants",
-          "columnsFrom": [
-            "tenant_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["tenant_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -3786,12 +3513,8 @@
           "name": "vital_signs_patient_id_patients_id_fk",
           "tableFrom": "vital_signs",
           "tableTo": "patients",
-          "columnsFrom": [
-            "patient_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["patient_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -3799,12 +3522,8 @@
           "name": "vital_signs_recorded_by_staff_id_fk",
           "tableFrom": "vital_signs",
           "tableTo": "staff",
-          "columnsFrom": [
-            "recorded_by"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["recorded_by"],
+          "columnsTo": ["id"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         }
@@ -3814,9 +3533,7 @@
         "vital_signs_client_id_unique": {
           "name": "vital_signs_client_id_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "client_id"
-          ]
+          "columns": ["client_id"]
         }
       },
       "policies": {},
@@ -3929,12 +3646,8 @@
           "name": "expert_assessments_tenant_id_tenants_id_fk",
           "tableFrom": "expert_assessments",
           "tableTo": "tenants",
-          "columnsFrom": [
-            "tenant_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["tenant_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -3942,12 +3655,8 @@
           "name": "expert_assessments_patient_id_patients_id_fk",
           "tableFrom": "expert_assessments",
           "tableTo": "patients",
-          "columnsFrom": [
-            "patient_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["patient_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -3955,12 +3664,8 @@
           "name": "expert_assessments_created_by_staff_id_fk",
           "tableFrom": "expert_assessments",
           "tableTo": "staff",
-          "columnsFrom": [
-            "created_by"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["created_by"],
+          "columnsTo": ["id"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         },
@@ -3968,12 +3673,8 @@
           "name": "expert_assessments_reviewed_by_staff_id_fk",
           "tableFrom": "expert_assessments",
           "tableTo": "staff",
-          "columnsFrom": [
-            "reviewed_by"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["reviewed_by"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         }
@@ -3983,9 +3684,7 @@
         "expert_assessments_client_id_unique": {
           "name": "expert_assessments_client_id_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "client_id"
-          ]
+          "columns": ["client_id"]
         }
       },
       "policies": {},
@@ -4138,12 +3837,8 @@
           "name": "wound_documentation_tenant_id_tenants_id_fk",
           "tableFrom": "wound_documentation",
           "tableTo": "tenants",
-          "columnsFrom": [
-            "tenant_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["tenant_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -4151,12 +3846,8 @@
           "name": "wound_documentation_patient_id_patients_id_fk",
           "tableFrom": "wound_documentation",
           "tableTo": "patients",
-          "columnsFrom": [
-            "patient_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["patient_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -4164,12 +3855,8 @@
           "name": "wound_documentation_created_by_staff_id_fk",
           "tableFrom": "wound_documentation",
           "tableTo": "staff",
-          "columnsFrom": [
-            "created_by"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["created_by"],
+          "columnsTo": ["id"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         },
@@ -4177,12 +3864,8 @@
           "name": "wound_documentation_reviewed_by_staff_id_fk",
           "tableFrom": "wound_documentation",
           "tableTo": "staff",
-          "columnsFrom": [
-            "reviewed_by"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["reviewed_by"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         }
@@ -4192,9 +3875,7 @@
         "wound_documentation_client_id_unique": {
           "name": "wound_documentation_client_id_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "client_id"
-          ]
+          "columns": ["client_id"]
         }
       },
       "policies": {},
@@ -4263,12 +3944,8 @@
           "name": "vital_sign_thresholds_tenant_id_tenants_id_fk",
           "tableFrom": "vital_sign_thresholds",
           "tableTo": "tenants",
-          "columnsFrom": [
-            "tenant_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["tenant_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -4276,12 +3953,8 @@
           "name": "vital_sign_thresholds_patient_id_patients_id_fk",
           "tableFrom": "vital_sign_thresholds",
           "tableTo": "patients",
-          "columnsFrom": [
-            "patient_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["patient_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -4291,10 +3964,7 @@
         "vital_sign_thresholds_patient_id_metric_unique": {
           "name": "vital_sign_thresholds_patient_id_metric_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "patient_id",
-            "metric"
-          ]
+          "columns": ["patient_id", "metric"]
         }
       },
       "policies": {},
@@ -4403,12 +4073,8 @@
           "name": "estimates_tenant_id_tenants_id_fk",
           "tableFrom": "estimates",
           "tableTo": "tenants",
-          "columnsFrom": [
-            "tenant_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["tenant_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -4416,12 +4082,8 @@
           "name": "estimates_patient_id_patients_id_fk",
           "tableFrom": "estimates",
           "tableTo": "patients",
-          "columnsFrom": [
-            "patient_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["patient_id"],
+          "columnsTo": ["id"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         },
@@ -4429,12 +4091,8 @@
           "name": "estimates_created_by_user_id_users_id_fk",
           "tableFrom": "estimates",
           "tableTo": "users",
-          "columnsFrom": [
-            "created_by_user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["created_by_user_id"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         }
@@ -4444,10 +4102,7 @@
         "estimates_tenant_id_estimate_number_unique": {
           "name": "estimates_tenant_id_estimate_number_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "tenant_id",
-            "estimate_number"
-          ]
+          "columns": ["tenant_id", "estimate_number"]
         }
       },
       "policies": {},
@@ -4547,12 +4202,8 @@
           "name": "estimate_items_tenant_id_tenants_id_fk",
           "tableFrom": "estimate_items",
           "tableTo": "tenants",
-          "columnsFrom": [
-            "tenant_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["tenant_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -4560,12 +4211,8 @@
           "name": "estimate_items_estimate_id_estimates_id_fk",
           "tableFrom": "estimate_items",
           "tableTo": "estimates",
-          "columnsFrom": [
-            "estimate_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["estimate_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -4573,12 +4220,8 @@
           "name": "estimate_items_leistungskomplex_id_leistungskomplexe_id_fk",
           "tableFrom": "estimate_items",
           "tableTo": "leistungskomplexe",
-          "columnsFrom": [
-            "leistungskomplex_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["leistungskomplex_id"],
+          "columnsTo": ["id"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         }
@@ -4708,12 +4351,8 @@
           "name": "pflegevertraege_tenant_id_tenants_id_fk",
           "tableFrom": "pflegevertraege",
           "tableTo": "tenants",
-          "columnsFrom": [
-            "tenant_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["tenant_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -4721,12 +4360,8 @@
           "name": "pflegevertraege_patient_id_patients_id_fk",
           "tableFrom": "pflegevertraege",
           "tableTo": "patients",
-          "columnsFrom": [
-            "patient_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["patient_id"],
+          "columnsTo": ["id"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         },
@@ -4734,12 +4369,8 @@
           "name": "pflegevertraege_estimate_id_estimates_id_fk",
           "tableFrom": "pflegevertraege",
           "tableTo": "estimates",
-          "columnsFrom": [
-            "estimate_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["estimate_id"],
+          "columnsTo": ["id"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         }
@@ -4749,10 +4380,7 @@
         "pflegevertraege_tenant_id_contract_number_unique": {
           "name": "pflegevertraege_tenant_id_contract_number_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "tenant_id",
-            "contract_number"
-          ]
+          "columns": ["tenant_id", "contract_number"]
         }
       },
       "policies": {},
@@ -4851,12 +4479,8 @@
           "name": "pflegevertrag_leistungen_tenant_id_tenants_id_fk",
           "tableFrom": "pflegevertrag_leistungen",
           "tableTo": "tenants",
-          "columnsFrom": [
-            "tenant_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["tenant_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -4864,12 +4488,8 @@
           "name": "pflegevertrag_leistungen_pflegevertrag_id_pflegevertraege_id_fk",
           "tableFrom": "pflegevertrag_leistungen",
           "tableTo": "pflegevertraege",
-          "columnsFrom": [
-            "pflegevertrag_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["pflegevertrag_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -4877,12 +4497,8 @@
           "name": "pflegevertrag_leistungen_estimate_item_id_estimate_items_id_fk",
           "tableFrom": "pflegevertrag_leistungen",
           "tableTo": "estimate_items",
-          "columnsFrom": [
-            "estimate_item_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["estimate_item_id"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         },
@@ -4890,12 +4506,8 @@
           "name": "pflegevertrag_leistungen_leistungskomplex_id_leistungskomplexe_id_fk",
           "tableFrom": "pflegevertrag_leistungen",
           "tableTo": "leistungskomplexe",
-          "columnsFrom": [
-            "leistungskomplex_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["leistungskomplex_id"],
+          "columnsTo": ["id"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         }
@@ -4994,12 +4606,8 @@
           "name": "leistungsnachweise_tenant_id_tenants_id_fk",
           "tableFrom": "leistungsnachweise",
           "tableTo": "tenants",
-          "columnsFrom": [
-            "tenant_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["tenant_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -5007,12 +4615,8 @@
           "name": "leistungsnachweise_pflegevertrag_id_pflegevertraege_id_fk",
           "tableFrom": "leistungsnachweise",
           "tableTo": "pflegevertraege",
-          "columnsFrom": [
-            "pflegevertrag_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["pflegevertrag_id"],
+          "columnsTo": ["id"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         },
@@ -5020,12 +4624,8 @@
           "name": "leistungsnachweise_patient_id_patients_id_fk",
           "tableFrom": "leistungsnachweise",
           "tableTo": "patients",
-          "columnsFrom": [
-            "patient_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["patient_id"],
+          "columnsTo": ["id"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         },
@@ -5033,12 +4633,8 @@
           "name": "leistungsnachweise_staff_id_staff_id_fk",
           "tableFrom": "leistungsnachweise",
           "tableTo": "staff",
-          "columnsFrom": [
-            "staff_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["staff_id"],
+          "columnsTo": ["id"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         }
@@ -5124,12 +4720,8 @@
           "name": "leistungsnachweis_items_tenant_id_tenants_id_fk",
           "tableFrom": "leistungsnachweis_items",
           "tableTo": "tenants",
-          "columnsFrom": [
-            "tenant_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["tenant_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -5137,12 +4729,8 @@
           "name": "leistungsnachweis_items_leistungsnachweis_id_leistungsnachweise_id_fk",
           "tableFrom": "leistungsnachweis_items",
           "tableTo": "leistungsnachweise",
-          "columnsFrom": [
-            "leistungsnachweis_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["leistungsnachweis_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -5150,12 +4738,8 @@
           "name": "leistungsnachweis_items_pflegevertrag_leistung_id_pflegevertrag_leistungen_id_fk",
           "tableFrom": "leistungsnachweis_items",
           "tableTo": "pflegevertrag_leistungen",
-          "columnsFrom": [
-            "pflegevertrag_leistung_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["pflegevertrag_leistung_id"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         },
@@ -5163,12 +4747,8 @@
           "name": "leistungsnachweis_items_leistungskomplex_id_leistungskomplexe_id_fk",
           "tableFrom": "leistungsnachweis_items",
           "tableTo": "leistungskomplexe",
-          "columnsFrom": [
-            "leistungskomplex_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["leistungskomplex_id"],
+          "columnsTo": ["id"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         }
@@ -5261,12 +4841,8 @@
           "name": "document_signatures_tenant_id_tenants_id_fk",
           "tableFrom": "document_signatures",
           "tableTo": "tenants",
-          "columnsFrom": [
-            "tenant_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["tenant_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -5274,12 +4850,8 @@
           "name": "document_signatures_signer_user_id_users_id_fk",
           "tableFrom": "document_signatures",
           "tableTo": "users",
-          "columnsFrom": [
-            "signer_user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["signer_user_id"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         }
@@ -5365,12 +4937,8 @@
           "name": "availability_tenant_id_tenants_id_fk",
           "tableFrom": "availability",
           "tableTo": "tenants",
-          "columnsFrom": [
-            "tenant_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["tenant_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -5378,12 +4946,8 @@
           "name": "availability_staff_id_staff_id_fk",
           "tableFrom": "availability",
           "tableTo": "staff",
-          "columnsFrom": [
-            "staff_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["staff_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -5458,12 +5022,8 @@
           "name": "qualification_constraints_tenant_id_tenants_id_fk",
           "tableFrom": "qualification_constraints",
           "tableTo": "tenants",
-          "columnsFrom": [
-            "tenant_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["tenant_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -5551,12 +5111,8 @@
           "name": "shift_templates_tenant_id_tenants_id_fk",
           "tableFrom": "shift_templates",
           "tableTo": "tenants",
-          "columnsFrom": [
-            "tenant_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["tenant_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -5662,12 +5218,8 @@
           "name": "shifts_tenant_id_tenants_id_fk",
           "tableFrom": "shifts",
           "tableTo": "tenants",
-          "columnsFrom": [
-            "tenant_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["tenant_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -5675,12 +5227,8 @@
           "name": "shifts_staff_id_staff_id_fk",
           "tableFrom": "shifts",
           "tableTo": "staff",
-          "columnsFrom": [
-            "staff_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["staff_id"],
+          "columnsTo": ["id"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         }
@@ -5794,12 +5342,8 @@
           "name": "email_sequence_enrollments_user_id_users_id_fk",
           "tableFrom": "email_sequence_enrollments",
           "tableTo": "users",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -5809,10 +5353,7 @@
         "uq_email_enrollment_user_sequence": {
           "name": "uq_email_enrollment_user_sequence",
           "nullsNotDistinct": false,
-          "columns": [
-            "user_id",
-            "sequence_id"
-          ]
+          "columns": ["user_id", "sequence_id"]
         }
       },
       "policies": {},
@@ -5990,12 +5531,8 @@
           "name": "email_sequence_logs_enrollment_id_email_sequence_enrollments_id_fk",
           "tableFrom": "email_sequence_logs",
           "tableTo": "email_sequence_enrollments",
-          "columnsFrom": [
-            "enrollment_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["enrollment_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -6073,12 +5610,8 @@
           "name": "email_preferences_user_id_users_id_fk",
           "tableFrom": "email_preferences",
           "tableTo": "users",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -6088,9 +5621,7 @@
         "uq_email_preferences_user": {
           "name": "uq_email_preferences_user",
           "nullsNotDistinct": false,
-          "columns": [
-            "user_id"
-          ]
+          "columns": ["user_id"]
         }
       },
       "policies": {},
@@ -6172,12 +5703,8 @@
           "name": "annex_audit_log_tenant_id_tenants_id_fk",
           "tableFrom": "annex_audit_log",
           "tableTo": "tenants",
-          "columnsFrom": [
-            "tenant_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["tenant_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -6185,12 +5712,8 @@
           "name": "annex_audit_log_contract_id_contracts_id_fk",
           "tableFrom": "annex_audit_log",
           "tableTo": "contracts",
-          "columnsFrom": [
-            "contract_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["contract_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -6198,12 +5721,8 @@
           "name": "annex_audit_log_patient_id_patients_id_fk",
           "tableFrom": "annex_audit_log",
           "tableTo": "patients",
-          "columnsFrom": [
-            "patient_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["patient_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -6211,12 +5730,8 @@
           "name": "annex_audit_log_actor_user_id_users_id_fk",
           "tableFrom": "annex_audit_log",
           "tableTo": "users",
-          "columnsFrom": [
-            "actor_user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["actor_user_id"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         }
@@ -6333,12 +5848,8 @@
           "name": "tenant_config_tenant_id_tenants_id_fk",
           "tableFrom": "tenant_config",
           "tableTo": "tenants",
-          "columnsFrom": [
-            "tenant_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["tenant_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -6455,12 +5966,8 @@
           "name": "tour_versions_tenant_id_tenants_id_fk",
           "tableFrom": "tour_versions",
           "tableTo": "tenants",
-          "columnsFrom": [
-            "tenant_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["tenant_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -6468,12 +5975,8 @@
           "name": "tour_versions_tour_id_tours_id_fk",
           "tableFrom": "tour_versions",
           "tableTo": "tours",
-          "columnsFrom": [
-            "tour_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["tour_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -6569,12 +6072,8 @@
           "name": "tour_auto_assign_drafts_tenant_id_tenants_id_fk",
           "tableFrom": "tour_auto_assign_drafts",
           "tableTo": "tenants",
-          "columnsFrom": [
-            "tenant_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["tenant_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -6659,12 +6158,8 @@
           "name": "session_transcription_chunks_tenant_id_tenants_id_fk",
           "tableFrom": "session_transcription_chunks",
           "tableTo": "tenants",
-          "columnsFrom": [
-            "tenant_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["tenant_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -6672,12 +6167,8 @@
           "name": "session_transcription_chunks_session_id_sessions_id_fk",
           "tableFrom": "session_transcription_chunks",
           "tableTo": "sessions",
-          "columnsFrom": [
-            "session_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["session_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -6808,12 +6299,8 @@
           "name": "sessions_tenant_id_tenants_id_fk",
           "tableFrom": "sessions",
           "tableTo": "tenants",
-          "columnsFrom": [
-            "tenant_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["tenant_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -6821,12 +6308,8 @@
           "name": "sessions_patient_id_patients_id_fk",
           "tableFrom": "sessions",
           "tableTo": "patients",
-          "columnsFrom": [
-            "patient_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["patient_id"],
+          "columnsTo": ["id"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         },
@@ -6834,12 +6317,8 @@
           "name": "sessions_staff_id_staff_id_fk",
           "tableFrom": "sessions",
           "tableTo": "staff",
-          "columnsFrom": [
-            "staff_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["staff_id"],
+          "columnsTo": ["id"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         },
@@ -6847,12 +6326,8 @@
           "name": "sessions_tour_id_tours_id_fk",
           "tableFrom": "sessions",
           "tableTo": "tours",
-          "columnsFrom": [
-            "tour_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["tour_id"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         },
@@ -6860,12 +6335,8 @@
           "name": "sessions_doc_entry_id_doc_entries_id_fk",
           "tableFrom": "sessions",
           "tableTo": "doc_entries",
-          "columnsFrom": [
-            "doc_entry_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["doc_entry_id"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         }
@@ -6875,9 +6346,7 @@
         "sessions_session_local_id_unique": {
           "name": "sessions_session_local_id_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "session_local_id"
-          ]
+          "columns": ["session_local_id"]
         }
       },
       "policies": {},
@@ -7004,12 +6473,8 @@
           "name": "ti_einrichtungen_tenant_id_tenants_id_fk",
           "tableFrom": "ti_einrichtungen",
           "tableTo": "tenants",
-          "columnsFrom": [
-            "tenant_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["tenant_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -7019,9 +6484,7 @@
         "ti_einrichtungen_tenant_id_unique": {
           "name": "ti_einrichtungen_tenant_id_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "tenant_id"
-          ]
+          "columns": ["tenant_id"]
         }
       },
       "policies": {},
@@ -7141,12 +6604,8 @@
           "name": "ti_smcb_antraege_tenant_id_tenants_id_fk",
           "tableFrom": "ti_smcb_antraege",
           "tableTo": "tenants",
-          "columnsFrom": [
-            "tenant_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["tenant_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -7283,12 +6742,8 @@
           "name": "ti_kim_nachrichten_tenant_id_tenants_id_fk",
           "tableFrom": "ti_kim_nachrichten",
           "tableTo": "tenants",
-          "columnsFrom": [
-            "tenant_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["tenant_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -7442,12 +6897,8 @@
           "name": "evo_verordnungen_tenant_id_tenants_id_fk",
           "tableFrom": "evo_verordnungen",
           "tableTo": "tenants",
-          "columnsFrom": [
-            "tenant_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["tenant_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -7455,12 +6906,8 @@
           "name": "evo_verordnungen_patient_id_patients_id_fk",
           "tableFrom": "evo_verordnungen",
           "tableTo": "patients",
-          "columnsFrom": [
-            "patient_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["patient_id"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         },
@@ -7468,12 +6915,8 @@
           "name": "evo_verordnungen_kim_nachricht_id_ti_kim_nachrichten_id_fk",
           "tableFrom": "evo_verordnungen",
           "tableTo": "ti_kim_nachrichten",
-          "columnsFrom": [
-            "kim_nachricht_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["kim_nachricht_id"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         }
@@ -7609,12 +7052,8 @@
           "name": "verordnungen_tenant_id_tenants_id_fk",
           "tableFrom": "verordnungen",
           "tableTo": "tenants",
-          "columnsFrom": [
-            "tenant_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["tenant_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -7622,12 +7061,8 @@
           "name": "verordnungen_patient_id_patients_id_fk",
           "tableFrom": "verordnungen",
           "tableTo": "patients",
-          "columnsFrom": [
-            "patient_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["patient_id"],
+          "columnsTo": ["id"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         },
@@ -7635,12 +7070,8 @@
           "name": "verordnungen_care_plan_id_care_plans_id_fk",
           "tableFrom": "verordnungen",
           "tableTo": "care_plans",
-          "columnsFrom": [
-            "care_plan_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["care_plan_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -7808,12 +7239,8 @@
           "name": "leistungsplanungen_tenant_id_tenants_id_fk",
           "tableFrom": "leistungsplanungen",
           "tableTo": "tenants",
-          "columnsFrom": [
-            "tenant_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["tenant_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -7821,12 +7248,8 @@
           "name": "leistungsplanungen_patient_id_patients_id_fk",
           "tableFrom": "leistungsplanungen",
           "tableTo": "patients",
-          "columnsFrom": [
-            "patient_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["patient_id"],
+          "columnsTo": ["id"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         },
@@ -7834,12 +7257,8 @@
           "name": "leistungsplanungen_created_by_user_id_users_id_fk",
           "tableFrom": "leistungsplanungen",
           "tableTo": "users",
-          "columnsFrom": [
-            "created_by_user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["created_by_user_id"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         },
@@ -7847,12 +7266,8 @@
           "name": "leistungsplanungen_freigegeben_by_user_id_users_id_fk",
           "tableFrom": "leistungsplanungen",
           "tableTo": "users",
-          "columnsFrom": [
-            "freigegeben_by_user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["freigegeben_by_user_id"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         },
@@ -7860,12 +7275,8 @@
           "name": "leistungsplanungen_parent_planung_id_leistungsplanungen_id_fk",
           "tableFrom": "leistungsplanungen",
           "tableTo": "leistungsplanungen",
-          "columnsFrom": [
-            "parent_planung_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["parent_planung_id"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         }
@@ -7969,12 +7380,8 @@
           "name": "leistungsplanung_positionen_tenant_id_tenants_id_fk",
           "tableFrom": "leistungsplanung_positionen",
           "tableTo": "tenants",
-          "columnsFrom": [
-            "tenant_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["tenant_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -7982,12 +7389,8 @@
           "name": "leistungsplanung_positionen_leistungsplanung_id_leistungsplanungen_id_fk",
           "tableFrom": "leistungsplanung_positionen",
           "tableTo": "leistungsplanungen",
-          "columnsFrom": [
-            "leistungsplanung_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["leistungsplanung_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -7995,12 +7398,8 @@
           "name": "leistungsplanung_positionen_leistungskomplex_id_leistungskomplexe_id_fk",
           "tableFrom": "leistungsplanung_positionen",
           "tableTo": "leistungskomplexe",
-          "columnsFrom": [
-            "leistungskomplex_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["leistungskomplex_id"],
+          "columnsTo": ["id"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         }
@@ -8098,12 +7497,8 @@
           "name": "employee_documents_tenant_id_tenants_id_fk",
           "tableFrom": "employee_documents",
           "tableTo": "tenants",
-          "columnsFrom": [
-            "tenant_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["tenant_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -8111,12 +7506,8 @@
           "name": "employee_documents_staff_id_staff_id_fk",
           "tableFrom": "employee_documents",
           "tableTo": "staff",
-          "columnsFrom": [
-            "staff_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["staff_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -8124,12 +7515,8 @@
           "name": "employee_documents_uploaded_by_user_id_users_id_fk",
           "tableFrom": "employee_documents",
           "tableTo": "users",
-          "columnsFrom": [
-            "uploaded_by_user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["uploaded_by_user_id"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         }
@@ -8227,12 +7614,8 @@
           "name": "patient_documents_tenant_id_tenants_id_fk",
           "tableFrom": "patient_documents",
           "tableTo": "tenants",
-          "columnsFrom": [
-            "tenant_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["tenant_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -8240,12 +7623,8 @@
           "name": "patient_documents_patient_id_patients_id_fk",
           "tableFrom": "patient_documents",
           "tableTo": "patients",
-          "columnsFrom": [
-            "patient_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["patient_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -8253,12 +7632,8 @@
           "name": "patient_documents_uploaded_by_user_id_users_id_fk",
           "tableFrom": "patient_documents",
           "tableTo": "users",
-          "columnsFrom": [
-            "uploaded_by_user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["uploaded_by_user_id"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         }
@@ -8357,12 +7732,8 @@
           "name": "patient_contacts_patient_id_patients_id_fk",
           "tableFrom": "patient_contacts",
           "tableTo": "patients",
-          "columnsFrom": [
-            "patient_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["patient_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -8449,12 +7820,8 @@
           "name": "privatleistungen_tenant_id_tenants_id_fk",
           "tableFrom": "privatleistungen",
           "tableTo": "tenants",
-          "columnsFrom": [
-            "tenant_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["tenant_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -8578,12 +7945,8 @@
           "name": "unverplante_leistungen_tenant_id_tenants_id_fk",
           "tableFrom": "unverplante_leistungen",
           "tableTo": "tenants",
-          "columnsFrom": [
-            "tenant_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["tenant_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -8591,12 +7954,8 @@
           "name": "unverplante_leistungen_leistungsplanung_id_leistungsplanungen_id_fk",
           "tableFrom": "unverplante_leistungen",
           "tableTo": "leistungsplanungen",
-          "columnsFrom": [
-            "leistungsplanung_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["leistungsplanung_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -8604,12 +7963,8 @@
           "name": "unverplante_leistungen_leistungskomplex_id_leistungskomplexe_id_fk",
           "tableFrom": "unverplante_leistungen",
           "tableTo": "leistungskomplexe",
-          "columnsFrom": [
-            "leistungskomplex_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["leistungskomplex_id"],
+          "columnsTo": ["id"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         },
@@ -8617,12 +7972,8 @@
           "name": "unverplante_leistungen_privatleistung_id_privatleistungen_id_fk",
           "tableFrom": "unverplante_leistungen",
           "tableTo": "privatleistungen",
-          "columnsFrom": [
-            "privatleistung_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["privatleistung_id"],
+          "columnsTo": ["id"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         }
@@ -8714,12 +8065,8 @@
           "name": "private_appointments_tenant_id_tenants_id_fk",
           "tableFrom": "private_appointments",
           "tableTo": "tenants",
-          "columnsFrom": [
-            "tenant_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["tenant_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -8727,12 +8074,8 @@
           "name": "private_appointments_staff_id_staff_id_fk",
           "tableFrom": "private_appointments",
           "tableTo": "staff",
-          "columnsFrom": [
-            "staff_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["staff_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -8817,12 +8160,8 @@
           "name": "staff_qualifications_tenant_id_tenants_id_fk",
           "tableFrom": "staff_qualifications",
           "tableTo": "tenants",
-          "columnsFrom": [
-            "tenant_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["tenant_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -8830,12 +8169,8 @@
           "name": "staff_qualifications_staff_id_staff_id_fk",
           "tableFrom": "staff_qualifications",
           "tableTo": "staff",
-          "columnsFrom": [
-            "staff_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["staff_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -8923,12 +8258,8 @@
           "name": "data_import_rows_tenant_id_tenants_id_fk",
           "tableFrom": "data_import_rows",
           "tableTo": "tenants",
-          "columnsFrom": [
-            "tenant_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["tenant_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -8936,12 +8267,8 @@
           "name": "data_import_rows_session_id_data_import_sessions_id_fk",
           "tableFrom": "data_import_rows",
           "tableTo": "data_import_sessions",
-          "columnsFrom": [
-            "session_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["session_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -9053,12 +8380,8 @@
           "name": "data_import_sessions_tenant_id_tenants_id_fk",
           "tableFrom": "data_import_sessions",
           "tableTo": "tenants",
-          "columnsFrom": [
-            "tenant_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["tenant_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -9177,12 +8500,8 @@
           "name": "invoices_tenant_id_tenants_id_fk",
           "tableFrom": "invoices",
           "tableTo": "tenants",
-          "columnsFrom": [
-            "tenant_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["tenant_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -9190,12 +8509,8 @@
           "name": "invoices_claim_id_billing_claims_id_fk",
           "tableFrom": "invoices",
           "tableTo": "billing_claims",
-          "columnsFrom": [
-            "claim_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["claim_id"],
+          "columnsTo": ["id"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         },
@@ -9203,12 +8518,8 @@
           "name": "invoices_group_id_tenant_groups_id_fk",
           "tableFrom": "invoices",
           "tableTo": "tenant_groups",
-          "columnsFrom": [
-            "group_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["group_id"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         }
@@ -9218,10 +8529,7 @@
         "invoices_tenant_id_invoice_number_unique": {
           "name": "invoices_tenant_id_invoice_number_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "tenant_id",
-            "invoice_number"
-          ]
+          "columns": ["tenant_id", "invoice_number"]
         }
       },
       "policies": {},
@@ -9316,12 +8624,8 @@
           "name": "bank_accounts_tenant_id_tenants_id_fk",
           "tableFrom": "bank_accounts",
           "tableTo": "tenants",
-          "columnsFrom": [
-            "tenant_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["tenant_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -9411,12 +8715,8 @@
           "name": "bank_transactions_tenant_id_tenants_id_fk",
           "tableFrom": "bank_transactions",
           "tableTo": "tenants",
-          "columnsFrom": [
-            "tenant_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["tenant_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -9424,12 +8724,8 @@
           "name": "bank_transactions_bank_account_id_bank_accounts_id_fk",
           "tableFrom": "bank_transactions",
           "tableTo": "bank_accounts",
-          "columnsFrom": [
-            "bank_account_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["bank_account_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -9439,10 +8735,7 @@
         "bank_transactions_bank_account_id_external_transaction_id_unique": {
           "name": "bank_transactions_bank_account_id_external_transaction_id_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "bank_account_id",
-            "external_transaction_id"
-          ]
+          "columns": ["bank_account_id", "external_transaction_id"]
         }
       },
       "policies": {},
@@ -9531,12 +8824,8 @@
           "name": "payments_tenant_id_tenants_id_fk",
           "tableFrom": "payments",
           "tableTo": "tenants",
-          "columnsFrom": [
-            "tenant_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["tenant_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -9544,12 +8833,8 @@
           "name": "payments_bank_transaction_id_bank_transactions_id_fk",
           "tableFrom": "payments",
           "tableTo": "bank_transactions",
-          "columnsFrom": [
-            "bank_transaction_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["bank_transaction_id"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         }
@@ -9628,12 +8913,8 @@
           "name": "payment_matches_tenant_id_tenants_id_fk",
           "tableFrom": "payment_matches",
           "tableTo": "tenants",
-          "columnsFrom": [
-            "tenant_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["tenant_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -9641,12 +8922,8 @@
           "name": "payment_matches_payment_id_payments_id_fk",
           "tableFrom": "payment_matches",
           "tableTo": "payments",
-          "columnsFrom": [
-            "payment_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["payment_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -9654,12 +8931,8 @@
           "name": "payment_matches_invoice_id_invoices_id_fk",
           "tableFrom": "payment_matches",
           "tableTo": "invoices",
-          "columnsFrom": [
-            "invoice_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["invoice_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -9751,12 +9024,8 @@
           "name": "factoring_assignments_tenant_id_tenants_id_fk",
           "tableFrom": "factoring_assignments",
           "tableTo": "tenants",
-          "columnsFrom": [
-            "tenant_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["tenant_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -9764,12 +9033,8 @@
           "name": "factoring_assignments_invoice_id_invoices_id_fk",
           "tableFrom": "factoring_assignments",
           "tableTo": "invoices",
-          "columnsFrom": [
-            "invoice_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["invoice_id"],
+          "columnsTo": ["id"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         }
@@ -9861,12 +9126,8 @@
           "name": "elnw_submissions_tenant_id_tenants_id_fk",
           "tableFrom": "elnw_submissions",
           "tableTo": "tenants",
-          "columnsFrom": [
-            "tenant_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["tenant_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -9874,12 +9135,8 @@
           "name": "elnw_submissions_billing_period_id_billing_periods_id_fk",
           "tableFrom": "elnw_submissions",
           "tableTo": "billing_periods",
-          "columnsFrom": [
-            "billing_period_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["billing_period_id"],
+          "columnsTo": ["id"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         },
@@ -9887,12 +9144,8 @@
           "name": "elnw_submissions_claim_id_billing_claims_id_fk",
           "tableFrom": "elnw_submissions",
           "tableTo": "billing_claims",
-          "columnsFrom": [
-            "claim_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["claim_id"],
+          "columnsTo": ["id"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         }
@@ -9999,12 +9252,8 @@
           "name": "user_group_memberships_user_id_users_id_fk",
           "tableFrom": "user_group_memberships",
           "tableTo": "users",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -10012,12 +9261,8 @@
           "name": "user_group_memberships_group_id_tenant_groups_id_fk",
           "tableFrom": "user_group_memberships",
           "tableTo": "tenant_groups",
-          "columnsFrom": [
-            "group_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["group_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -10027,10 +9272,7 @@
         "user_group_memberships_user_id_group_id_unique": {
           "name": "user_group_memberships_user_id_group_id_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "user_id",
-            "group_id"
-          ]
+          "columns": ["user_id", "group_id"]
         }
       },
       "policies": {},
@@ -10179,12 +9421,8 @@
           "name": "dunning_cases_tenant_id_tenants_id_fk",
           "tableFrom": "dunning_cases",
           "tableTo": "tenants",
-          "columnsFrom": [
-            "tenant_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["tenant_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -10192,12 +9430,8 @@
           "name": "dunning_cases_invoice_id_invoices_id_fk",
           "tableFrom": "dunning_cases",
           "tableTo": "invoices",
-          "columnsFrom": [
-            "invoice_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["invoice_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -10294,12 +9528,8 @@
           "name": "dunning_events_case_id_dunning_cases_id_fk",
           "tableFrom": "dunning_events",
           "tableTo": "dunning_cases",
-          "columnsFrom": [
-            "case_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["case_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -10388,12 +9618,8 @@
           "name": "vehicles_tenant_id_tenants_id_fk",
           "tableFrom": "vehicles",
           "tableTo": "tenants",
-          "columnsFrom": [
-            "tenant_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["tenant_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -10426,10 +9652,7 @@
       "compositePrimaryKeys": {
         "employee_sub_tenants_employee_id_sub_tenant_id_pk": {
           "name": "employee_sub_tenants_employee_id_sub_tenant_id_pk",
-          "columns": [
-            "employee_id",
-            "sub_tenant_id"
-          ]
+          "columns": ["employee_id", "sub_tenant_id"]
         }
       },
       "uniqueConstraints": {},
@@ -10518,12 +9741,8 @@
           "name": "sub_tenants_tenant_id_tenants_id_fk",
           "tableFrom": "sub_tenants",
           "tableTo": "tenants",
-          "columnsFrom": [
-            "tenant_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["tenant_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -10668,12 +9887,8 @@
           "name": "einsaetze_tenant_id_tenants_id_fk",
           "tableFrom": "einsaetze",
           "tableTo": "tenants",
-          "columnsFrom": [
-            "tenant_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["tenant_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -10681,12 +9896,8 @@
           "name": "einsaetze_leistungsplanung_id_leistungsplanungen_id_fk",
           "tableFrom": "einsaetze",
           "tableTo": "leistungsplanungen",
-          "columnsFrom": [
-            "leistungsplanung_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["leistungsplanung_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -10761,12 +9972,8 @@
           "name": "einsatz_leistungen_tenant_id_tenants_id_fk",
           "tableFrom": "einsatz_leistungen",
           "tableTo": "tenants",
-          "columnsFrom": [
-            "tenant_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["tenant_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -10774,12 +9981,8 @@
           "name": "einsatz_leistungen_einsatz_id_einsaetze_id_fk",
           "tableFrom": "einsatz_leistungen",
           "tableTo": "einsaetze",
-          "columnsFrom": [
-            "einsatz_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["einsatz_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -10787,12 +9990,8 @@
           "name": "einsatz_leistungen_unverplante_leistung_id_unverplante_leistungen_id_fk",
           "tableFrom": "einsatz_leistungen",
           "tableTo": "unverplante_leistungen",
-          "columnsFrom": [
-            "unverplante_leistung_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["unverplante_leistung_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -10808,262 +10007,132 @@
     "public.subscription_status": {
       "name": "subscription_status",
       "schema": "public",
-      "values": [
-        "trialing",
-        "active",
-        "past_due",
-        "canceled",
-        "unpaid",
-        "paused"
-      ]
+      "values": ["trialing", "active", "past_due", "canceled", "unpaid", "paused"]
     },
     "public.user_role": {
       "name": "user_role",
       "schema": "public",
-      "values": [
-        "admin",
-        "coordinator",
-        "caregiver",
-        "billing",
-        "readonly"
-      ]
+      "values": ["admin", "coordinator", "caregiver", "billing", "readonly"]
     },
     "public.patient_status": {
       "name": "patient_status",
       "schema": "public",
-      "values": [
-        "active",
-        "inactive",
-        "deceased"
-      ]
+      "values": ["active", "inactive", "deceased"]
     },
     "public.pflege_grad": {
       "name": "pflege_grad",
       "schema": "public",
-      "values": [
-        "pg0",
-        "pg1",
-        "pg2",
-        "pg3",
-        "pg4",
-        "pg5"
-      ]
+      "values": ["pg0", "pg1", "pg2", "pg3", "pg4", "pg5"]
     },
     "public.kostentraeger_type": {
       "name": "kostentraeger_type",
       "schema": "public",
-      "values": [
-        "pflegekasse",
-        "krankenversicherung",
-        "sozialhilfe",
-        "privat"
-      ]
+      "values": ["pflegekasse", "krankenversicherung", "sozialhilfe", "privat"]
     },
     "public.employment_type": {
       "name": "employment_type",
       "schema": "public",
-      "values": [
-        "vollzeit",
-        "teilzeit",
-        "minijob",
-        "freelance"
-      ]
+      "values": ["vollzeit", "teilzeit", "minijob", "freelance"]
     },
     "public.staff_status": {
       "name": "staff_status",
       "schema": "public",
-      "values": [
-        "active",
-        "inactive",
-        "on_leave"
-      ]
+      "values": ["active", "inactive", "on_leave"]
     },
     "public.contract_status": {
       "name": "contract_status",
       "schema": "public",
-      "values": [
-        "active",
-        "suspended",
-        "terminated"
-      ]
+      "values": ["active", "suspended", "terminated"]
     },
     "public.sgb_type": {
       "name": "sgb_type",
       "schema": "public",
-      "values": [
-        "XI",
-        "V",
-        "privat"
-      ]
+      "values": ["XI", "V", "privat"]
     },
     "public.frequency": {
       "name": "frequency",
       "schema": "public",
-      "values": [
-        "daily",
-        "weekly",
-        "as_needed"
-      ]
+      "values": ["daily", "weekly", "as_needed"]
     },
     "public.sgb_type_lk": {
       "name": "sgb_type_lk",
       "schema": "public",
-      "values": [
-        "XI",
-        "V"
-      ]
+      "values": ["XI", "V"]
     },
     "public.billing_period_status": {
       "name": "billing_period_status",
       "schema": "public",
-      "values": [
-        "open",
-        "closed",
-        "submitted",
-        "accepted",
-        "rejected"
-      ]
+      "values": ["open", "closed", "submitted", "accepted", "rejected"]
     },
     "public.visit_status": {
       "name": "visit_status",
       "schema": "public",
-      "values": [
-        "scheduled",
-        "in_progress",
-        "completed",
-        "cancelled",
-        "missed"
-      ]
+      "values": ["scheduled", "in_progress", "completed", "cancelled", "missed"]
     },
     "public.service_record_status": {
       "name": "service_record_status",
       "schema": "public",
-      "values": [
-        "draft",
-        "confirmed",
-        "billed",
-        "cancelled"
-      ]
+      "values": ["draft", "confirmed", "billed", "cancelled"]
     },
     "public.billing_claim_status": {
       "name": "billing_claim_status",
       "schema": "public",
-      "values": [
-        "draft",
-        "validated",
-        "submitted",
-        "accepted",
-        "rejected",
-        "corrected"
-      ]
+      "values": ["draft", "validated", "submitted", "accepted", "rejected", "corrected"]
     },
     "public.plausibility_severity": {
       "name": "plausibility_severity",
       "schema": "public",
-      "values": [
-        "error",
-        "warning",
-        "info"
-      ]
+      "values": ["error", "warning", "info"]
     },
     "public.doc_status": {
       "name": "doc_status",
       "schema": "public",
-      "values": [
-        "DRAFT",
-        "FINAL",
-        "CORRECTED",
-        "ARCHIVED"
-      ]
+      "values": ["DRAFT", "FINAL", "CORRECTED", "ARCHIVED"]
     },
     "public.doc_type": {
       "name": "doc_type",
       "schema": "public",
-      "values": [
-        "SIS",
-        "CARE_PLAN",
-        "VISIT_NOTE",
-        "WOUND",
-        "MEDICATION",
-        "CUSTOM"
-      ]
+      "values": ["SIS", "CARE_PLAN", "VISIT_NOTE", "WOUND", "MEDICATION", "CUSTOM"]
     },
     "public.care_plan_status": {
       "name": "care_plan_status",
       "schema": "public",
-      "values": [
-        "ACTIVE",
-        "EXPIRED",
-        "SUPERSEDED"
-      ]
+      "values": ["ACTIVE", "EXPIRED", "SUPERSEDED"]
     },
     "public.lp_status": {
       "name": "lp_status",
       "schema": "public",
-      "values": [
-        "draft",
-        "approved"
-      ]
+      "values": ["draft", "approved"]
     },
     "public.voice_status": {
       "name": "voice_status",
       "schema": "public",
-      "values": [
-        "PENDING",
-        "PROCESSING",
-        "DONE",
-        "FAILED"
-      ]
+      "values": ["PENDING", "PROCESSING", "DONE", "FAILED"]
     },
     "public.tour_status": {
       "name": "tour_status",
       "schema": "public",
-      "values": [
-        "draft",
-        "scheduled",
-        "in_progress",
-        "completed"
-      ]
+      "values": ["draft", "scheduled", "in_progress", "completed"]
     },
     "public.check_event_type": {
       "name": "check_event_type",
       "schema": "public",
-      "values": [
-        "check_in",
-        "check_out"
-      ]
+      "values": ["check_in", "check_out"]
     },
     "public.expert_standard_type": {
       "name": "expert_standard_type",
       "schema": "public",
-      "values": [
-        "DEKUBITUS",
-        "STURZ",
-        "ERNAEHRUNG",
-        "SCHMERZ",
-        "KONTINENZ",
-        "WUNDEN"
-      ]
+      "values": ["DEKUBITUS", "STURZ", "ERNAEHRUNG", "SCHMERZ", "KONTINENZ", "WUNDEN"]
     },
     "public.risk_level": {
       "name": "risk_level",
       "schema": "public",
-      "values": [
-        "LOW",
-        "MEDIUM",
-        "HIGH"
-      ]
+      "values": ["LOW", "MEDIUM", "HIGH"]
     },
     "public.estimate_status": {
       "name": "estimate_status",
       "schema": "public",
-      "values": [
-        "draft",
-        "sent",
-        "accepted",
-        "rejected",
-        "expired"
-      ]
+      "values": ["draft", "sent", "accepted", "rejected", "expired"]
     },
     "public.leistungsart": {
       "name": "leistungsart",
@@ -11078,378 +10147,192 @@
     "public.unit_type": {
       "name": "unit_type",
       "schema": "public",
-      "values": [
-        "stunde",
-        "einsatz",
-        "monat",
-        "einheit"
-      ]
+      "values": ["stunde", "einsatz", "monat", "einheit"]
     },
     "public.pflegevertrag_status": {
       "name": "pflegevertrag_status",
       "schema": "public",
-      "values": [
-        "draft",
-        "active",
-        "suspended",
-        "terminated"
-      ]
+      "values": ["draft", "active", "suspended", "terminated"]
     },
     "public.leistungsnachweis_status": {
       "name": "leistungsnachweis_status",
       "schema": "public",
-      "values": [
-        "pending",
-        "signed",
-        "billed"
-      ]
+      "values": ["pending", "signed", "billed"]
     },
     "public.signature_document_type": {
       "name": "signature_document_type",
       "schema": "public",
-      "values": [
-        "estimate",
-        "pflegevertrag",
-        "leistungsnachweis"
-      ]
+      "values": ["estimate", "pflegevertrag", "leistungsnachweis"]
     },
     "public.signer_role": {
       "name": "signer_role",
       "schema": "public",
-      "values": [
-        "patient",
-        "guardian",
-        "staff",
-        "supervisor"
-      ]
+      "values": ["patient", "guardian", "staff", "supervisor"]
     },
     "public.availability_type": {
       "name": "availability_type",
       "schema": "public",
-      "values": [
-        "available",
-        "unavailable",
-        "vacation",
-        "sick",
-        "training",
-        "requested_off"
-      ]
+      "values": ["available", "unavailable", "vacation", "sick", "training", "requested_off"]
     },
     "public.shift_status": {
       "name": "shift_status",
       "schema": "public",
-      "values": [
-        "draft",
-        "published",
-        "confirmed",
-        "cancelled"
-      ]
+      "values": ["draft", "published", "confirmed", "cancelled"]
     },
     "public.shift_type": {
       "name": "shift_type",
       "schema": "public",
-      "values": [
-        "morning",
-        "afternoon",
-        "evening",
-        "night",
-        "on_call",
-        "custom"
-      ]
+      "values": ["morning", "afternoon", "evening", "night", "on_call", "custom"]
     },
     "public.email_send_status": {
       "name": "email_send_status",
       "schema": "public",
-      "values": [
-        "scheduled",
-        "sent",
-        "suppressed",
-        "failed"
-      ]
+      "values": ["scheduled", "sent", "suppressed", "failed"]
     },
     "public.email_sequence_status": {
       "name": "email_sequence_status",
       "schema": "public",
-      "values": [
-        "active",
-        "paused",
-        "completed",
-        "unsubscribed"
-      ]
+      "values": ["active", "paused", "completed", "unsubscribed"]
     },
     "public.annex_action": {
       "name": "annex_action",
       "schema": "public",
-      "values": [
-        "signed",
-        "revoked",
-        "acknowledged"
-      ]
+      "values": ["signed", "revoked", "acknowledged"]
     },
     "public.annex_type": {
       "name": "annex_type",
       "schema": "public",
-      "values": [
-        "A",
-        "B",
-        "C",
-        "D"
-      ]
+      "values": ["A", "B", "C", "D"]
     },
     "public.session_end_reason": {
       "name": "session_end_reason",
       "schema": "public",
-      "values": [
-        "geofence_exit",
-        "manual"
-      ]
+      "values": ["geofence_exit", "manual"]
     },
     "public.session_status": {
       "name": "session_status",
       "schema": "public",
-      "values": [
-        "active",
-        "stopped",
-        "released",
-        "synced"
-      ]
+      "values": ["active", "stopped", "released", "synced"]
     },
     "public.ti_onboarding_status": {
       "name": "ti_onboarding_status",
       "schema": "public",
-      "values": [
-        "not_started",
-        "smcb_beantragt",
-        "smcb_erteilt",
-        "ti_aktiv",
-        "suspended"
-      ]
+      "values": ["not_started", "smcb_beantragt", "smcb_erteilt", "ti_aktiv", "suspended"]
     },
     "public.smcb_antrag_anbieter": {
       "name": "smcb_antrag_anbieter",
       "schema": "public",
-      "values": [
-        "d_trust",
-        "medisign"
-      ]
+      "values": ["d_trust", "medisign"]
     },
     "public.smcb_antrag_status": {
       "name": "smcb_antrag_status",
       "schema": "public",
-      "values": [
-        "entwurf",
-        "eingereicht",
-        "in_bearbeitung",
-        "genehmigt",
-        "abgelehnt",
-        "storniert"
-      ]
+      "values": ["entwurf", "eingereicht", "in_bearbeitung", "genehmigt", "abgelehnt", "storniert"]
     },
     "public.kim_nachricht_richtung": {
       "name": "kim_nachricht_richtung",
       "schema": "public",
-      "values": [
-        "outbound",
-        "inbound"
-      ]
+      "values": ["outbound", "inbound"]
     },
     "public.kim_nachricht_status": {
       "name": "kim_nachricht_status",
       "schema": "public",
-      "values": [
-        "pending",
-        "sent",
-        "delivered",
-        "read",
-        "failed"
-      ]
+      "values": ["pending", "sent", "delivered", "read", "failed"]
     },
     "public.evo_status": {
       "name": "evo_status",
       "schema": "public",
-      "values": [
-        "eingegangen",
-        "bearbeitet",
-        "abgerechnet",
-        "abgelaufen",
-        "storniert"
-      ]
+      "values": ["eingegangen", "bearbeitet", "abgerechnet", "abgelaufen", "storniert"]
     },
     "public.evo_verordnungstyp": {
       "name": "evo_verordnungstyp",
       "schema": "public",
-      "values": [
-        "hilfsmittel",
-        "heilmittel",
-        "verbandsmittel",
-        "hkp"
-      ]
+      "values": ["hilfsmittel", "heilmittel", "verbandsmittel", "hkp"]
     },
     "public.leistungsplanung_status": {
       "name": "leistungsplanung_status",
       "schema": "public",
-      "values": [
-        "entwurf",
-        "freigegeben",
-        "in_abrechnung"
-      ]
+      "values": ["entwurf", "freigegeben", "in_abrechnung"]
     },
     "public.employee_document_type": {
       "name": "employee_document_type",
       "schema": "public",
-      "values": [
-        "arbeitsvertrag",
-        "lohnabrechnung",
-        "zeugnis",
-        "zertifikat",
-        "sonstiges"
-      ]
+      "values": ["arbeitsvertrag", "lohnabrechnung", "zeugnis", "zertifikat", "sonstiges"]
     },
     "public.patient_document_type": {
       "name": "patient_document_type",
       "schema": "public",
-      "values": [
-        "kv",
-        "arztbrief",
-        "bescheid",
-        "pflegeplanung",
-        "sonstiges"
-      ]
+      "values": ["kv", "arztbrief", "bescheid", "pflegeplanung", "sonstiges"]
     },
     "public.contact_relationship": {
       "name": "contact_relationship",
       "schema": "public",
-      "values": [
-        "family",
-        "friend",
-        "legal_guardian",
-        "doctor",
-        "other"
-      ]
+      "values": ["family", "friend", "legal_guardian", "doctor", "other"]
     },
     "public.import_entity_type": {
       "name": "import_entity_type",
       "schema": "public",
-      "values": [
-        "patient",
-        "staff"
-      ]
+      "values": ["patient", "staff"]
     },
     "public.import_row_status": {
       "name": "import_row_status",
       "schema": "public",
-      "values": [
-        "pending",
-        "ok",
-        "error",
-        "skipped"
-      ]
+      "values": ["pending", "ok", "error", "skipped"]
     },
     "public.import_session_status": {
       "name": "import_session_status",
       "schema": "public",
-      "values": [
-        "pending",
-        "mapping",
-        "confirmed",
-        "cancelled"
-      ]
+      "values": ["pending", "mapping", "confirmed", "cancelled"]
     },
     "public.invoice_status": {
       "name": "invoice_status",
       "schema": "public",
-      "values": [
-        "open",
-        "partial",
-        "paid",
-        "overdue",
-        "written_off",
-        "factored"
-      ]
+      "values": ["open", "partial", "paid", "overdue", "written_off", "factored"]
     },
     "public.bank_account_status": {
       "name": "bank_account_status",
       "schema": "public",
-      "values": [
-        "active",
-        "disconnected",
-        "error"
-      ]
+      "values": ["active", "disconnected", "error"]
     },
     "public.payment_match_status": {
       "name": "payment_match_status",
       "schema": "public",
-      "values": [
-        "unmatched",
-        "matched",
-        "partial"
-      ]
+      "values": ["unmatched", "matched", "partial"]
     },
     "public.payment_source": {
       "name": "payment_source",
       "schema": "public",
-      "values": [
-        "manual",
-        "open_banking"
-      ]
+      "values": ["manual", "open_banking"]
     },
     "public.match_type": {
       "name": "match_type",
       "schema": "public",
-      "values": [
-        "automatic",
-        "manual"
-      ]
+      "values": ["automatic", "manual"]
     },
     "public.factoring_status": {
       "name": "factoring_status",
       "schema": "public",
-      "values": [
-        "assigned",
-        "paid_out",
-        "returned"
-      ]
+      "values": ["assigned", "paid_out", "returned"]
     },
     "public.elnw_submission_status": {
       "name": "elnw_submission_status",
       "schema": "public",
-      "values": [
-        "pending",
-        "accepted",
-        "rejected",
-        "timeout"
-      ]
+      "values": ["pending", "accepted", "rejected", "timeout"]
     },
     "public.dunning_stage": {
       "name": "dunning_stage",
       "schema": "public",
-      "values": [
-        "overdue",
-        "mahnung_1",
-        "mahnung_2",
-        "inkasso",
-        "abgeschrieben"
-      ]
+      "values": ["overdue", "mahnung_1", "mahnung_2", "inkasso", "abgeschrieben"]
     },
     "public.vehicle_status": {
       "name": "vehicle_status",
       "schema": "public",
-      "values": [
-        "active",
-        "inactive",
-        "in_maintenance"
-      ]
+      "values": ["active", "inactive", "in_maintenance"]
     },
     "public.vehicle_type": {
       "name": "vehicle_type",
       "schema": "public",
-      "values": [
-        "pkw",
-        "transporter",
-        "fahrrad",
-        "e-bike",
-        "other"
-      ]
+      "values": ["pkw", "transporter", "fahrrad", "e-bike", "other"]
     }
   },
   "schemas": {},
