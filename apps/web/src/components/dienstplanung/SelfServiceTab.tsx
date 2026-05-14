@@ -523,7 +523,7 @@ function MonthlyView({ shifts, availabilities, staffId }: MonthlyViewProps) {
           if (!day) {
             return (
               <div
-                key={idx}
+                key={`empty-${idx}`}
                 className="h-16 sm:h-24 bg-gray-50 rounded border border-gray-100"
               />
             );
@@ -535,10 +535,11 @@ function MonthlyView({ shifts, availabilities, staffId }: MonthlyViewProps) {
             month === new Date().getMonth() &&
             year === new Date().getFullYear();
           const dots = getDotsForDay(dayNum);
+          const dateKey = `${year}-${month}-${dayNum}`;
 
           return (
             <div
-              key={idx}
+              key={dateKey}
               className={`h-16 sm:h-24 rounded border p-1 flex flex-col items-center justify-start ${
                 isToday
                   ? "border-primary-500 bg-primary-50"
@@ -555,7 +556,7 @@ function MonthlyView({ shifts, availabilities, staffId }: MonthlyViewProps) {
               <div className="flex flex-wrap gap-0.5 justify-center">
                 {dots.slice(0, 6).map((dot, i) => (
                   <div
-                    key={i}
+                    key={`${dateKey}-${i}`}
                     className={`w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full ${dot.color}`}
                     title={dot.label}
                   />
