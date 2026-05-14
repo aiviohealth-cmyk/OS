@@ -4,7 +4,7 @@ export interface GenerateResult {
   generated: number;
   skipped: number;
   conflicts: number;
-  shifts: unknown[];
+  shifts: Shift[];
 }
 
 export type ShiftType = "morning" | "afternoon" | "evening" | "night" | "on_call" | "custom";
@@ -14,9 +14,10 @@ export interface Shift {
   staffId: string;
   shiftDate: string;
   shiftType: ShiftType;
-  startTime: string;
-  endTime: string;
-  status: string;
+  startTime?: string;
+  endTime?: string;
+  status?: string;
+  note?: string;
 }
 
 export interface MonthlyShiftsResponse {
@@ -70,13 +71,6 @@ export interface SickReportResult {
 export interface SelfServiceSettings {
   selfServiceEnabled: boolean;
   availabilityFeatureEnabled: boolean;
-}
-
-export interface SubstitutionCandidate {
-  staffId: string;
-  staffName: string;
-  available: boolean;
-  conflict?: string;
 }
 
 export interface ShiftSwapRequest {
@@ -145,7 +139,7 @@ export const dienstplanungApi = {
     apiClient.post<GenerateResult>("/api/v1/shifts/generate", { year, month }),
 
   getMonthlyShifts: (year: number, month: number) =>
-    apiClient.get<MonthlyShiftsResponse>(`/api/v1/shifts/monthly/${year}/${month}`),
+    apiClient.get<MonthlyShiftsResponse>(`/api/v1/shifts/month/${year}/${month}`),
 
   getStaffShifts: (staffId: string, year: number, month: number) =>
     apiClient.get<Shift[]>(`/api/v1/shifts/staff/${staffId}?year=${year}&month=${month}`),
@@ -218,15 +212,6 @@ export const dienstplanungApi = {
     ),
 
   deleteDocument: (id: string) => apiClient.delete<void>(`/api/v1/employee-documents/${id}`),
-
-  // Sprint 2: Krankmeldung & Substitution
-  reportSick: (shiftId: string, substituteStaffId?: string) =>
-    apiClient.post<void>(`/api/v1/shifts/${shiftId}/sick-report`, { substituteStaffId }),
-
-  getSubstitutionCandidates: (shiftId: string) =>
-    apiClient.get<SubstitutionCandidate[]>(
-      `/api/v1/shifts/substitution-candidates?shiftId=${shiftId}`
-    ),
 
   swapShifts: (request: ShiftSwapRequest) => apiClient.post<void>("/api/v1/shifts/swap", request),
 
