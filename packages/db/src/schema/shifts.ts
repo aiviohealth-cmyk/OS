@@ -11,6 +11,7 @@ import {
 } from "drizzle-orm/pg-core";
 import { tenants } from "./tenants.js";
 import { staff } from "./staff.js";
+import { tours } from "./tours.js";
 
 export const shiftTypeEnum = pgEnum("shift_type", [
   "morning",
@@ -52,6 +53,9 @@ export const shifts = pgTable("shifts", {
   endTime: time("end_time").notNull(),
   status: shiftStatusEnum("status").notNull().default("draft"),
   notes: text("notes"),
+  tourId: text("tour_id").references(() => tours.id, { onDelete: "set null" }),
+  tourName: text("tour_name"),
+  patientCount: integer("patient_count"),
   deletedAt: timestamp("deleted_at", { withTimezone: true }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),

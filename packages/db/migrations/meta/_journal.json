@@ -463,6 +463,13 @@
       "when": 1778900000003,
       "tag": "0070_doctors_directory",
       "breakpoints": true
+    },
+    {
+      "idx": 66,
+      "version": "7",
+      "when": 1778890000000,
+      "tag": "0071_shifts_tour_fields",
+      "breakpoints": true
     }
   ]
 }
