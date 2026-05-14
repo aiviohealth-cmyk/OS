@@ -1,5 +1,12 @@
 import { apiClient } from "./client";
 
+export interface GenerateResult {
+  generated: number;
+  skipped: number;
+  conflicts: number;
+  shifts: unknown[];
+}
+
 export type ShiftType = "morning" | "afternoon" | "evening" | "night" | "on_call" | "custom";
 
 export interface Shift {
@@ -7,22 +14,23 @@ export interface Shift {
   staffId: string;
   shiftDate: string;
   shiftType: ShiftType;
-  startTime?: string;
-  endTime?: string;
-  note?: string;
+  startTime: string;
+  endTime: string;
+  status: string;
 }
 
 export interface MonthlyShiftsResponse {
   year: number;
   month: number;
   shifts: Shift[];
+  staffIds: string[];
 }
 
-export interface GenerateResult {
-  generated: number;
-  skipped: number;
-  conflicts: number;
-  shifts: Shift[];
+export interface DaySummary {
+  date: string;
+  required: number;
+  assigned: number;
+  status: "grün" | "gelb" | "rot";
 }
 
 export interface SollIstEntry {
@@ -33,19 +41,6 @@ export interface SollIstEntry {
   deltaHours: number;
   vacationDays?: number;
   sickDays?: number;
-}
-
-export interface DaySummaryEntry {
-  date: string;
-  required: number;
-  assigned: number;
-  status: "grün" | "gelb" | "rot";
-}
-
-export interface DaySummaryResponse {
-  year: number;
-  month: number;
-  summaries: DaySummaryEntry[];
 }
 
 export interface SollIstResponse {
@@ -75,6 +70,20 @@ export interface SickReportResult {
 export interface SelfServiceSettings {
   selfServiceEnabled: boolean;
   availabilityFeatureEnabled: boolean;
+}
+
+export interface SubstitutionCandidate {
+  staffId: string;
+  staffName: string;
+  available: boolean;
+  conflict?: string;
+}
+
+export interface ShiftSwapRequest {
+  sourceStaffId: string;
+  sourceDate: string;
+  targetStaffId: string;
+  targetDate: string;
 }
 
 export interface AvailabilityEntry {
@@ -135,14 +144,19 @@ export const dienstplanungApi = {
   generate: (year: number, month: number) =>
     apiClient.post<GenerateResult>("/api/v1/shifts/generate", { year, month }),
 
+  getMonthlyShifts: (year: number, month: number) =>
+    apiClient.get<MonthlyShiftsResponse>(`/api/v1/shifts/monthly/${year}/${month}`),
+
+  getStaffShifts: (staffId: string, year: number, month: number) =>
+    apiClient.get<Shift[]>(`/api/v1/shifts/staff/${staffId}?year=${year}&month=${month}`),
+
   getSollIst: (year: number, month: number) =>
     apiClient.get<SollIstResponse>(`/api/v1/shifts/soll-ist/${year}/${month}`),
 
-  getMonthlyShifts: (year: number, month: number) =>
-    apiClient.get<MonthlyShiftsResponse>(`/api/v1/shifts/${year}/${month}`),
-
   getDaySummaries: (year: number, month: number) =>
-    apiClient.get<DaySummaryResponse>(`/api/v1/shifts/day-summaries/${year}/${month}`),
+    apiClient.get<{ year: number; month: number; summaries: DaySummary[] }>(
+      `/api/v1/shifts/day-summaries/${year}/${month}`
+    ),
 
   reportSick: (shiftId: string, substituteStaffId?: string) =>
     apiClient.post<SickReportResult>(`/api/v1/shifts/${shiftId}/sick-report`, {
@@ -204,6 +218,16 @@ export const dienstplanungApi = {
     ),
 
   deleteDocument: (id: string) => apiClient.delete<void>(`/api/v1/employee-documents/${id}`),
+
+  // Sprint 2: Krankmeldung & Substitution
+  reportSick: (shiftId: string, substituteStaffId?: string) =>
+    apiClient.post<void>(`/api/v1/shifts/${shiftId}/sick-report`, { substituteStaffId }),
+
+  getSubstitutionCandidates: (shiftId: string) =>
+    apiClient.get<SubstitutionCandidate[]>(`/api/v1/shifts/substitution-candidates?shiftId=${shiftId}`),
+
+  swapShifts: (request: ShiftSwapRequest) =>
+    apiClient.post<void>("/api/v1/shifts/swap", request),
 
   uploadDocument: (
     staffId: string,

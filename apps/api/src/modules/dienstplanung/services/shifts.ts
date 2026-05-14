@@ -20,13 +20,6 @@ type UpdateInput = Partial<
   >
 >;
 
-export type DaySummary = {
-  date: string;
-  required: number;
-  assigned: number;
-  status: "grün" | "gelb" | "rot";
-};
-
 export class ShiftsService {
   constructor(private tenantId: string) {}
 
@@ -83,44 +76,5 @@ export class ShiftsService {
       .update(shifts)
       .set({ deletedAt: new Date(), updatedAt: new Date() })
       .where(and(eq(shifts.id, id), eq(shifts.tenantId, this.tenantId)));
-  }
-
-  async getDaySummaries(year: number, month: number): Promise<DaySummary[]> {
-    const dateFrom = `${year}-${String(month).padStart(2, "0")}-01`;
-    const lastDay = new Date(year, month, 0).getDate();
-    const dateTo = `${year}-${String(month).padStart(2, "0")}-${String(lastDay).padStart(2, "0")}`;
-
-    const allShifts = await this.list({ dateFrom, dateTo, limit: 1000 });
-
-    const required = 3;
-    const summaries: DaySummary[] = [];
-
-    for (let day = 1; day <= lastDay; day++) {
-      const dateStr = `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
-
-      const dayShifts = allShifts.filter((s) => s.shiftDate === dateStr);
-      const publishedShifts = dayShifts.filter(
-        (s) => s.status !== "cancelled" && s.status !== "draft"
-      );
-      const assigned = publishedShifts.length > 0 ? publishedShifts.length : dayShifts.length;
-
-      let status: DaySummary["status"];
-      if (assigned >= required) {
-        status = "grün";
-      } else if (assigned >= required * 0.75) {
-        status = "gelb";
-      } else {
-        status = "rot";
-      }
-
-      summaries.push({
-        date: dateStr,
-        required,
-        assigned,
-        status,
-      });
-    }
-
-    return summaries;
   }
 }
