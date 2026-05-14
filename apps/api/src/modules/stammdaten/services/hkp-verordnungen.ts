@@ -44,13 +44,16 @@ export class HkpVerordnungService {
         patientId: data.patientId,
         tenantId: this.tenantId,
         arztId: data.arztId,
-        verordnungsdatum: data.verordnungsdatum,
+        verordnungsdatum: new Date(data.verordnungsdatum),
         icd10Codes: data.icd10Codes || [],
-        laufzeitVon: data.laufzeitVon,
-        laufzeitBis: data.laufzeitBis,
+        laufzeitVon: new Date(data.laufzeitVon),
+        laufzeitBis: new Date(data.laufzeitBis),
         leistungsart: data.leistungsart,
-        genehmigungStatus: data.genehmigungStatus || "ausstehend",
-        genehmigungDatum: data.genehmigungDatum,
+        genehmigungStatus: (data.genehmigungStatus || "ausstehend") as
+          | "ausstehend"
+          | "genehmigt"
+          | "abgelehnt",
+        genehmigungDatum: data.genehmigungDatum ? new Date(data.genehmigungDatum) : undefined,
         notizen: data.notizen,
       })
       .returning();
@@ -73,7 +76,24 @@ export class HkpVerordnungService {
   ): Promise<HkpVerordnung> {
     const result = await db
       .update(hkpVerordnungen)
-      .set({ ...data, updatedAt: new Date() })
+      .set({
+        ...(data.arztId !== undefined && { arztId: data.arztId }),
+        ...(data.verordnungsdatum !== undefined && {
+          verordnungsdatum: new Date(data.verordnungsdatum),
+        }),
+        ...(data.icd10Codes !== undefined && { icd10Codes: data.icd10Codes }),
+        ...(data.laufzeitVon !== undefined && { laufzeitVon: new Date(data.laufzeitVon) }),
+        ...(data.laufzeitBis !== undefined && { laufzeitBis: new Date(data.laufzeitBis) }),
+        ...(data.leistungsart !== undefined && { leistungsart: data.leistungsart }),
+        ...(data.genehmigungStatus !== undefined && {
+          genehmigungStatus: data.genehmigungStatus as "ausstehend" | "genehmigt" | "abgelehnt",
+        }),
+        ...(data.genehmigungDatum !== undefined && {
+          genehmigungDatum: data.genehmigungDatum ? new Date(data.genehmigungDatum) : null,
+        }),
+        ...(data.notizen !== undefined && { notizen: data.notizen }),
+        updatedAt: new Date(),
+      })
       .where(and(eq(hkpVerordnungen.id, id), eq(hkpVerordnungen.tenantId, this.tenantId)))
       .returning();
     if (!result[0]) {

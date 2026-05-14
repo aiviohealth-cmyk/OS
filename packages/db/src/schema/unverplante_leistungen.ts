@@ -21,13 +21,17 @@ export const unverplanteLeistungen = pgTable("unverplante_leistungen", {
   privatleistungId: text("privatleistung_id").references(() => privatleistungen.id, {
     onDelete: "restrict",
   }),
+  // 'catalog' | 'hkp_verordnung' | 'manual' | 'privat'
   sourceType: text("source_type").notNull().default("catalog"),
   sourceId: text("source_id"),
   description: text("description").notNull(),
+  // 'einsatz' | 'stunde' | 'monat' | 'einheit'
   unitType: text("unit_type").notNull().default("einsatz"),
   basePriceCents: integer("base_price_cents").notNull().default(0),
   timeMinutes: integer("time_minutes"),
+  // 'XI' | 'V' | 'privat'
   sgbType: text("sgb_type"),
+  // 'sachleistung' | 'entlastungsbetrag' | 'behandlungspflege' | 'privat'
   budgetArt: text("budget_art"),
   sortOrder: integer("sort_order").notNull().default(0),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),

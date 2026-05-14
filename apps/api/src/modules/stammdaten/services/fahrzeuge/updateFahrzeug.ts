@@ -1,5 +1,13 @@
 import { db, vehicles, eq, and } from "@aivio/db";
-import type { FahrzeugUpdate } from "../../../../schemas/stammdaten.js";
+
+export type FahrzeugUpdate = {
+  name?: string;
+  licensePlate?: string;
+  type?: "pkw" | "e_pkw" | "transporter" | "kleinbus" | "roller" | "other";
+  capacityPersons?: number;
+  notes?: string;
+  status?: "active" | "inactive" | "in_maintenance";
+};
 
 type UpdateFahrzeugOptions = {
   tenantId: string;
@@ -8,33 +16,15 @@ type UpdateFahrzeugOptions = {
 };
 
 export async function updateFahrzeug({ tenantId, fahrzeugId, input }: UpdateFahrzeugOptions) {
-  const [existing] = await db
-    .select()
-    .from(vehicles)
-    .where(and(eq(vehicles.id, fahrzeugId), eq(vehicles.tenantId, tenantId)))
-    .limit(1);
-
-  if (!existing) {
-    throw new Error("Fahrzeug not found");
-  }
-
-  if (input.licensePlate && input.licensePlate !== existing.licensePlate) {
-    const [conflict] = await db
-      .select()
-      .from(vehicles)
-      .where(eq(vehicles.licensePlate, input.licensePlate))
-      .limit(1);
-
-    if (conflict && conflict.id !== fahrzeugId) {
-      throw new Error("Kennzeichen already exists");
-    }
-  }
-
-  const [fahrzeug] = await db
+  const [vehicle] = await db
     .update(vehicles)
-    .set(input)
+    .set({ ...input, updatedAt: new Date() })
     .where(and(eq(vehicles.id, fahrzeugId), eq(vehicles.tenantId, tenantId)))
     .returning();
 
-  return fahrzeug;
+  if (!vehicle) {
+    throw new Error("Fahrzeug not found");
+  }
+
+  return vehicle;
 }

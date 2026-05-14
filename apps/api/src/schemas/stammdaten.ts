@@ -208,11 +208,11 @@ export const ListResponseSchema = z.object({
 
 // Fahrzeuge Schemas
 export const FahrzeugCreateSchema = z.object({
-  name: z.string().min(1),
-  licensePlate: z.string().optional(),
-  type: z.enum(["pkw", "e_pkw", "transporter", "kleinbus", "roller", "other"]),
-  capacityPersons: z.number().int().min(1).max(20).default(1),
-  notes: z.string().optional(),
+  marke: z.string().min(1),
+  modell: z.string().min(1),
+  kennzeichen: z.string().min(1),
+  sitze: z.number().int().min(1).max(20),
+  elektro: z.boolean(),
 });
 
 export const FahrzeugUpdateSchema = FahrzeugCreateSchema.partial();

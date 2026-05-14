@@ -19,14 +19,6 @@ export interface AuthUser {
   isDemoTenant?: boolean;
 }
 
-export function hasRole(user: AuthUser, role: string): boolean {
-  return user.roles ? user.roles.includes(role) : user.role === role;
-}
-
-export function hasAnyRole(user: AuthUser, roles: string[]): boolean {
-  return roles.some((r) => hasRole(user, r));
-}
-
 export interface TenantData {
   tenantId: string;
   tenantName: string;

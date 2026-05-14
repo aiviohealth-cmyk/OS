@@ -2,8 +2,8 @@ import { scryptSync, randomBytes } from "node:crypto";
 import { db } from "../src/client.js";
 import { tenants, users } from "../src/schema/index.js";
 import { tenantConfig } from "../src/schema/tenant_config.js";
-import { vehicles } from "../src/schema/vehicles.js";
-import { leistungskomplexe } from "../src/schema/leistungskomplexe.js";
+import { vehicles, vehicleTypeEnum, vehicleStatusEnum } from "../src/schema/vehicles.js";
+import { leistungskomplexe, sgbTypeLkEnum } from "../src/schema/leistungskomplexe.js";
 import { eq } from "drizzle-orm";
 import { nrwLeistungskomplexe } from "./nrw-leistungskomplexe.js";
 
@@ -47,24 +47,7 @@ async function seedBoardDemo() {
       datenschutzbeauftragterEmail: "datenschutz@sonnenschein-pflege.de",
       selfServiceEnabled: true,
       availabilityFeatureEnabled: true,
-      aktivierteLkIds: [
-        "01a",
-        "01b",
-        "02",
-        "03a",
-        "03b",
-        "03c",
-        "04a",
-        "04b",
-        "04c",
-        "04d",
-        "05a",
-        "V01",
-        "V02",
-        "V03",
-        "V04",
-        "V05",
-      ],
+      aktivierteLkIds: [],
     })
     .onConflictDoNothing();
 
@@ -180,18 +163,18 @@ async function seedBoardDemo() {
       },
       {
         tenantId: TENANT_ID,
-        name: "E-Roller 1",
+        name: "Fahrrad E-Bike 1",
         licensePlate: null,
-        type: "roller",
+        type: "e-bike",
         capacityPersons: 1,
         notes: "Für schnelle Hausbesuche im Stadtzentrum",
         status: "active",
       },
       {
         tenantId: TENANT_ID,
-        name: "E-Roller 2",
+        name: "Fahrrad E-Bike 2",
         licensePlate: null,
-        type: "roller",
+        type: "e-bike",
         capacityPersons: 1,
         notes: "Reservefahrzeug",
         status: "active",

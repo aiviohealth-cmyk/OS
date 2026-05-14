@@ -5,5 +5,6 @@ import "@testing-library/jest-dom";
 import * as React from "react";
 import { act } from "react";
 if (!(React as { act?: unknown }).act) {
+  // biome-ignore lint/suspicious/noExplicitAny: polyfill
   (React as unknown as Record<string, unknown>).act = act;
 }

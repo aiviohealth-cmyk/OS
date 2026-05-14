@@ -1,7 +1,7 @@
 import { db } from "../../src/client";
 import { leistungskomplexe } from "../src/schema/leistungskomplexe.js";
 
-const _SONNENSCHEIN_TENANT_ID = "sonnenschein-demo-001";
+const SONNENSCHEIN_TENANT_ID = "sonnenschein-demo-001";
 
 // NRW Leistungskomplexe (SGB XI) - Representative set (15 Komplexe)
 const nrwLeistungskomplexe = [

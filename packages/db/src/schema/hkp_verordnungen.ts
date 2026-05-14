@@ -1,10 +1,15 @@
-import { sql } from "drizzle-orm";
-import { date, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
-import { patients } from "./patients.js";
+import { pgTable, text, date, uuid, pgEnum, timestamp } from "drizzle-orm/pg-core";
 import { tenants } from "./tenants.js";
+import { patients } from "./patients.js";
+
+export const hkpGenehmigungStatusEnum = pgEnum("hkp_genehmigung_status", [
+  "ausstehend",
+  "genehmigt",
+  "abgelehnt",
+]);
 
 export const hkpVerordnungen = pgTable("hkp_verordnungen", {
-  id: uuid("id").primaryKey().defaultRandom(),
+  id: uuid("id").primaryKey().default("gen_random_uuid()"),
   tenantId: text("tenant_id")
     .notNull()
     .references(() => tenants.id, { onDelete: "cascade" }),
@@ -12,13 +17,13 @@ export const hkpVerordnungen = pgTable("hkp_verordnungen", {
     .notNull()
     .references(() => patients.id, { onDelete: "cascade" }),
   arztId: text("arzt_id"),
-  verordnungsdatum: date("verordnungsdatum").notNull(),
-  icd10Codes: text("icd10_codes").array().notNull().default(sql`'{}'`),
-  laufzeitVon: date("laufzeit_von").notNull(),
-  laufzeitBis: date("laufzeit_bis").notNull(),
+  verordnungsdatum: date("verordnungsdatum", { mode: "date" }).notNull(),
+  icd10Codes: text("icd10_codes").array().notNull().default([]),
+  laufzeitVon: date("laufzeit_von", { mode: "date" }).notNull(),
+  laufzeitBis: date("laufzeit_bis", { mode: "date" }).notNull(),
   leistungsart: text("leistungsart").notNull(),
-  genehmigungStatus: text("genehmigung_status").notNull().default("ausstehend"),
-  genehmigungDatum: date("genehmigung_datum"),
+  genehmigungStatus: hkpGenehmigungStatusEnum("genehmigung_status").notNull().default("ausstehend"),
+  genehmigungDatum: date("genehmigung_datum", { mode: "date" }),
   notizen: text("notizen"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),

@@ -1,23 +1,21 @@
-import { db, vehicles, eq, type NewVehicle } from "@aivio/db";
-import type { FahrzeugCreate } from "../../../../schemas/stammdaten.js";
+import { db, vehicles } from "@aivio/db";
+
+export type FahrzeugCreate = {
+  name: string;
+  licensePlate?: string;
+  type: "pkw" | "e_pkw" | "transporter" | "kleinbus" | "roller" | "other";
+  capacityPersons?: number;
+  notes?: string;
+};
 
 export async function createFahrzeug(tenantId: string, input: FahrzeugCreate) {
-  if (input.licensePlate) {
-    const [existing] = await db
-      .select()
-      .from(vehicles)
-      .where(eq(vehicles.licensePlate, input.licensePlate))
-      .limit(1);
-
-    if (existing) {
-      throw new Error("Kennzeichen already exists");
-    }
-  }
-
-  const [fahrzeug] = await db
+  const [vehicle] = await db
     .insert(vehicles)
-    .values({ ...input, tenantId } as NewVehicle)
+    .values({
+      ...input,
+      tenantId,
+    })
     .returning();
 
-  return fahrzeug;
+  return vehicle;
 }

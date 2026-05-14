@@ -37,6 +37,7 @@
     "react-leaflet": "^5.0.0",
     "html2canvas": "^1.4.1",
     "isomorphic-dompurify": "^2.15.0",
+    "lucide-react": "^0.469.0",
     "react-markdown": "^9.0.1",
     "recharts": "^2.13.0",
     "uuid": "^11.0.0",

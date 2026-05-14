@@ -1,5 +1,4 @@
-// @ts-nocheck — drizzle patterns (db.fn, chained .where) need refactor
-import { db, patientContacts, patients, eq, and } from "@aivio/db";
+import { db, eq, and, count, patientContacts, patients } from "@aivio/db";
 import type { PatientContact, NewPatientContact } from "@aivio/db";
 
 export class PatientContactsService {
@@ -16,44 +15,45 @@ export class PatientContactsService {
   ): Promise<{ data: PatientContact[]; total: number }> {
     const offset = (page - 1) * limit;
 
-    const [items, [{ total }]] = await Promise.all([
+    const filter = and(
+      eq(patientContacts.patientId, patientId),
+      eq(patients.tenantId, this.tenantId)
+    );
+
+    const [items, countResult] = await Promise.all([
       db
-        .select()
+        .select({ contact: patientContacts })
         .from(patientContacts)
-        .where(and(eq(patientContacts.patientId, patientId), eq(patients.tenantId, this.tenantId)))
         .innerJoin(patients, eq(patientContacts.patientId, patients.id))
+        .where(filter)
         .limit(limit)
         .offset(offset)
         .orderBy(patientContacts.lastName, patientContacts.firstName),
       db
-        .select({
-          total: db.fn.count().as("total"),
-        })
+        .select({ total: count() })
         .from(patientContacts)
         .innerJoin(patients, eq(patientContacts.patientId, patients.id))
-        .where(and(eq(patientContacts.patientId, patientId), eq(patients.tenantId, this.tenantId))),
+        .where(filter),
     ]);
 
     return {
-      data: items.map((i) => i.patient_contacts),
-      total,
+      data: items.map((i) => i.contact),
+      total: countResult[0]?.total ?? 0,
     };
   }
 
   async findById(id: string): Promise<PatientContact | null> {
     const result = await db
-      .select()
+      .select({ contact: patientContacts })
       .from(patientContacts)
-      .where(eq(patientContacts.id, id))
       .innerJoin(patients, eq(patientContacts.patientId, patients.id))
-      .where(eq(patients.tenantId, this.tenantId))
+      .where(and(eq(patientContacts.id, id), eq(patients.tenantId, this.tenantId)))
       .limit(1);
 
-    return result.length > 0 ? result[0].patient_contacts : null;
+    return result.length > 0 ? result[0].contact : null;
   }
 
   async create(data: NewPatientContact): Promise<PatientContact> {
-    // Validate patient exists and belongs to tenant
     const patientExists = await db
       .select({ id: patients.id })
       .from(patients)
@@ -77,7 +77,6 @@ export class PatientContactsService {
   }
 
   async update(id: string, data: Partial<NewPatientContact>): Promise<PatientContact | null> {
-    // Check if contact exists and belongs to tenant
     const existing = await this.findById(id);
     if (!existing) {
       return null;
@@ -96,7 +95,6 @@ export class PatientContactsService {
   }
 
   async delete(id: string): Promise<void> {
-    // Check if contact exists and belongs to tenant
     const existing = await this.findById(id);
     if (!existing) {
       throw new Error("Patient contact not found or does not belong to tenant");

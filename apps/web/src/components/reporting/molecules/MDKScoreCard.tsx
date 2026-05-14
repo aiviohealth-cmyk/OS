@@ -40,10 +40,10 @@ export function MDKScoreCard({ data }: Props) {
             className={`h-full rounded-full ${barColor}`}
             style={{ width: `${data.score}%` }}
             role="progressbar"
-            tabIndex={0}
             aria-valuenow={data.score}
             aria-valuemin={0}
             aria-valuemax={100}
+            tabIndex={0}
           />
         </div>
       </div>

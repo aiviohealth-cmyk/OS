@@ -1,5 +1,13 @@
 import { db } from "../../src/client.ts";
-import { tenants, sub_tenants, staff, kostentraeger, tenantConfig } from "../../src/schema/index";
+import {
+  tenants,
+  sub_tenants,
+  staff,
+  kostentraeger,
+  tenantConfig
+} from "../../src/schema/index";
+import { eq } from "drizzle-orm";
+import { leistungskomplexe } from "../../src/schema/leistungskomplexe"
 
 const SONNENSCHEIN_TENANT_ID = "sonnenschein-demo-001";
 
@@ -72,7 +80,10 @@ async function seedSonnenschein() {
     },
   ];
 
-  await db.insert(sub_tenants).values(subTenantsData).onConflictDoNothing();
+  await db
+    .insert(sub_tenants)
+    .values(subTenantsData)
+    .onConflictDoNothing();
 
   // 3. Add organizational staff members
   console.log("  → Adding organizational staff members");
@@ -134,7 +145,10 @@ async function seedSonnenschein() {
     },
   ];
 
-  await db.insert(staff).values(staffData).onConflictDoNothing();
+  await db
+    .insert(staff)
+    .values(staffData)
+    .onConflictDoNothing();
 
   // 4. Add billing and compliance metadata
   console.log("  → Adding billing and compliance metadata");
@@ -171,7 +185,10 @@ async function seedSonnenschein() {
     },
   ];
 
-  await db.insert(kostentraeger).values(kostentraegerData).onConflictDoNothing();
+  await db
+    .insert(kostentraeger)
+    .values(kostentraegerData)
+    .onConflictDoNothing();
 
   // Tenant configuration
   await db
@@ -214,4 +231,4 @@ async function seedSonnenschein() {
 seedSonnenschein().catch((err) => {
   console.error("❌ Seeding failed:", err);
   process.exit(1);
-});
+

@@ -1,4 +1,4 @@
-import { pgTable, text, timestamp, varchar, boolean, pgEnum } from "drizzle-orm/pg-core";
+import { pgTable, pgEnum, text, timestamp, varchar, boolean } from "drizzle-orm/pg-core";
 import { patients } from "./patients.js";
 
 export const contactRelationshipEnum = pgEnum("contact_relationship", [

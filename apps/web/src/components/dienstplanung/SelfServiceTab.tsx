@@ -5,6 +5,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   dienstplanungApi,
   type AvailabilityEntry,
+  type PrivateAppointment,
   type EmployeeDocument,
   type CreateAvailabilityPayload,
 } from "@/lib/api/dienstplanung";
@@ -216,11 +217,7 @@ function SectionTab({
   active,
   onClick,
   label,
-}: {
-  active: boolean;
-  onClick: () => void;
-  label: string;
-}) {
+}: { active: boolean; onClick: () => void; label: string }) {
   return (
     <button
       type="button"
@@ -239,6 +236,7 @@ function SectionTab({
 function AvailabilitySection({ staffId }: { staffId: string }) {
   const [weekOffset, setWeekOffset] = useState(0);
   const [showModal, setShowModal] = useState(false);
+  const [showVacationModal, setShowVacationModal] = useState(false);
   const queryClient = useQueryClient();
   const { dateFrom, dateTo } = weekRange(weekOffset);
 
@@ -259,9 +257,12 @@ function AvailabilitySection({ staffId }: { staffId: string }) {
         ? `${Math.abs(weekOffset)} Woche(n) zurück`
         : `In ${weekOffset} Woche(n)`;
 
+  const vacationEntries = entries.filter((e) => e.availabilityType === "vacation");
+  const hasVacationRequests = vacationEntries.length > 0;
+
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between flex-wrap gap-2">
         <div className="flex items-center gap-3">
           <button
             type="button"
@@ -279,14 +280,44 @@ function AvailabilitySection({ staffId }: { staffId: string }) {
             ›
           </button>
         </div>
-        <button
-          type="button"
-          onClick={() => setShowModal(true)}
-          className="px-3 py-1.5 bg-primary-600 text-white text-sm rounded-lg hover:bg-primary-700"
-        >
-          + Hinzufügen
-        </button>
+        <div className="flex gap-2">
+          <button
+            type="button"
+            onClick={() => setShowVacationModal(true)}
+            className="px-3 py-1.5 bg-orange-500 text-white text-sm rounded-lg hover:bg-orange-600"
+          >
+            🌴 Urlaub beantragen
+          </button>
+          <button
+            type="button"
+            onClick={() => setShowModal(true)}
+            className="px-3 py-1.5 bg-primary-600 text-white text-sm rounded-lg hover:bg-primary-700"
+          >
+            + Hinzufügen
+          </button>
+        </div>
       </div>
+
+      {hasVacationRequests && (
+        <div className="bg-orange-50 border border-orange-200 rounded-lg p-3">
+          <div className="text-sm font-medium text-orange-900 mb-2">
+            📋 Deine Urlaubsanträge ({vacationEntries.length})
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {vacationEntries.map((entry) => (
+              <div
+                key={entry.id}
+                className="px-2 py-1 bg-orange-100 text-orange-800 text-xs rounded"
+              >
+                {new Date(entry.availabilityDate).toLocaleDateString("de-DE", {
+                  day: "numeric",
+                  month: "short",
+                })}
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
 
       {isLoading ? (
         <div className="text-center py-6 text-gray-400">Wird geladen…</div>
@@ -344,6 +375,17 @@ function AvailabilitySection({ staffId }: { staffId: string }) {
           }}
         />
       )}
+
+      {showVacationModal && (
+        <VacationRequestModal
+          staffId={staffId}
+          onClose={() => setShowVacationModal(false)}
+          onSaved={() => {
+            setShowVacationModal(false);
+            queryClient.invalidateQueries({ queryKey: ["availability", staffId] });
+          }}
+        />
+      )}
     </div>
   );
 }
@@ -352,11 +394,7 @@ function AddAvailabilityModal({
   staffId,
   onClose,
   onSaved,
-}: {
-  staffId: string;
-  onClose: () => void;
-  onSaved: () => void;
-}) {
+}: { staffId: string; onClose: () => void; onSaved: () => void }) {
   const today = new Date().toISOString().slice(0, 10);
   const [form, setForm] = useState<CreateAvailabilityPayload>({
     availabilityDate: today,
@@ -463,6 +501,132 @@ function AddAvailabilityModal({
   );
 }
 
+// ─── Vacation Request Modal ───────────────────────────────────────────────────
+
+function VacationRequestModal({
+  staffId,
+  onClose,
+  onSaved,
+}: { staffId: string; onClose: () => void; onSaved: () => void }) {
+  const today = new Date().toISOString().slice(0, 10);
+  const [form, setForm] = useState<{
+    startDate: string;
+    endDate: string;
+    note: string;
+  }>({
+    startDate: today,
+    endDate: today,
+    note: "",
+  });
+  const [error, setError] = useState<string | null>(null);
+  const [success, setSuccess] = useState(false);
+
+  const mutation = useMutation({
+    mutationFn: async () => {
+      const start = new Date(form.startDate);
+      const end = new Date(form.endDate);
+      const diff = end.getTime() - start.getTime();
+      const days = Math.ceil(diff / (1000 * 60 * 60 * 24)) + 1;
+
+      const promises = [];
+      for (let i = 0; i < days; i++) {
+        const date = new Date(start);
+        date.setDate(date.getDate() + i);
+        const dateStr = date.toISOString().slice(0, 10);
+        promises.push(
+          dienstplanungApi.createAvailability(staffId, {
+            availabilityDate: dateStr,
+            availabilityType: "vacation",
+            note: form.note || undefined,
+          })
+        );
+      }
+
+      await Promise.all(promises);
+    },
+    onSuccess: () => {
+      setSuccess(true);
+      setTimeout(() => {
+        onSaved();
+      }, 1500);
+    },
+    onError: (err: Error) => setError(err.message),
+  });
+
+  return (
+    <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 p-4">
+      <div className="bg-white rounded-xl shadow-xl w-full max-w-md p-6 space-y-4">
+        <div className="text-center">
+          <div className="text-4xl mb-2">🌴</div>
+          <h3 className="text-lg font-semibold text-gray-900">Urlaub beantragen</h3>
+          <p className="text-sm text-gray-500 mt-1">Wähle den Zeitraum für deinen Urlaub</p>
+        </div>
+
+        {success && (
+          <div className="text-sm text-green-700 bg-green-50 rounded-lg px-3 py-2 border border-green-200 text-center">
+            ✓ Urlaubsantrag erfolgreich gestellt
+          </div>
+        )}
+
+        <div className="space-y-3">
+          <label className="block">
+            <span className="text-sm font-medium text-gray-700">Erster Tag</span>
+            <input
+              type="date"
+              value={form.startDate}
+              onChange={(e) => setForm((f) => ({ ...f, startDate: e.target.value }))}
+              className="mt-1 w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500"
+            />
+          </label>
+
+          <label className="block">
+            <span className="text-sm font-medium text-gray-700">Letzter Tag</span>
+            <input
+              type="date"
+              value={form.endDate}
+              onChange={(e) => setForm((f) => ({ ...f, endDate: e.target.value }))}
+              min={form.startDate}
+              className="mt-1 w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500"
+            />
+          </label>
+
+          <label className="block">
+            <span className="text-sm font-medium text-gray-700">Notiz (optional)</span>
+            <input
+              type="text"
+              value={form.note}
+              onChange={(e) => setForm((f) => ({ ...f, note: e.target.value }))}
+              className="mt-1 w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500"
+              placeholder="z.B. Familienurlaub"
+            />
+          </label>
+        </div>
+
+        {error && <p className="text-sm text-red-600">{error}</p>}
+
+        <div className="flex gap-3 justify-end">
+          <button
+            type="button"
+            onClick={onClose}
+            disabled={mutation.isPending}
+            className="px-4 py-2 text-sm text-gray-600 hover:text-gray-900"
+          >
+            Abbrechen
+          </button>
+          <button
+            type="button"
+            onClick={() => mutation.mutate()}
+            disabled={mutation.isPending || !form.startDate}
+            className="px-4 py-2 bg-orange-500 text-white text-sm rounded-lg hover:bg-orange-600 disabled:opacity-50"
+          >
+            {mutation.isPending ? "Wird beantragt…" : "Urlaub beantragen"}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 // ─── Private Termine ──────────────────────────────────────────────────────────
 
 function PrivateTermineSection({ staffId }: { staffId: string }) {
@@ -556,11 +720,7 @@ function AddTerminModal({
   staffId,
   onClose,
   onSaved,
-}: {
-  staffId: string;
-  onClose: () => void;
-  onSaved: () => void;
-}) {
+}: { staffId: string; onClose: () => void; onSaved: () => void }) {
   const today = new Date().toISOString().slice(0, 10);
   const [form, setForm] = useState({
     appointmentDate: today,

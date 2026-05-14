@@ -1,4 +1,3 @@
-// @ts-nocheck — type mismatches between Zod schema (string dates) and DB types (Date) need schema alignment
 import type { FastifyRequest, FastifyReply } from "fastify";
 import { PatientContactsService } from "../services/patient_contacts.js";
 import {
@@ -80,12 +79,22 @@ export async function registerPatientContactRoutes(fastify: any) {
         const tenantId = (request.user as any).tenantId;
         const { patientId } = request.params as { patientId: string };
         const data = PatientContactCreateSchema.parse({
-          ...(request.body as object),
+          ...(request.body as Record<string, unknown>),
           patientId,
         });
 
         const service = new PatientContactsService(tenantId);
-        const contact = await service.create(data);
+        const contact = await service.create({
+          firstName: data.firstName ?? "",
+          lastName: data.lastName ?? "",
+          relationship: data.relationship ?? "other",
+          patientId,
+          phone: data.phone,
+          email: data.email,
+          isPrimary: data.isPrimary ?? false,
+          notes: data.notes,
+          consentGivenAt: data.consentGivenAt ? new Date(data.consentGivenAt) : undefined,
+        });
 
         eventsSvc
           .track({
@@ -192,7 +201,10 @@ export async function registerPatientContactRoutes(fastify: any) {
         const data = PatientContactUpdateSchema.parse(request.body);
 
         const service = new PatientContactsService(tenantId);
-        const contact = await service.update(id, data);
+        const contact = await service.update(id, {
+          ...data,
+          consentGivenAt: data.consentGivenAt ? new Date(data.consentGivenAt) : undefined,
+        });
 
         if (!contact || contact.patientId !== patientId) {
           return reply.code(404).send({

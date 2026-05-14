@@ -1,5 +1,5 @@
 import { apiClient } from "./client";
-import type { Pflegevertrag, Estimate } from "./kv";
+import type { EstimateStatus, Pflegevertrag, Estimate, Leistungsnachweis } from "./kv";
 
 // ─── Types ─────────────────────────────────────────────────────────────────────
 

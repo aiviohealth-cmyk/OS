@@ -14,8 +14,8 @@ interface AddressResult {
 
 interface Props {
   value: string;
-  inputClass?: string;
   inputId?: string;
+  inputClass?: string;
   placeholder?: string;
   onChange: (value: string) => void;
   onSelect: (
@@ -25,8 +25,8 @@ interface Props {
 
 export function AddressAutocomplete({
   value,
-  inputClass,
   inputId,
+  inputClass,
   placeholder = "Musterstraße",
   onChange,
   onSelect,

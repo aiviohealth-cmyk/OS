@@ -1,14 +1,21 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   getPflegebudgetSummary,
   getLeistungsplanungen,
   getVertraegeSummary,
   getLnwStatus,
+  getUnverplanteLeistungen,
+  addUnverplanteLeistung,
+  removeUnverplanteLeistung,
+  getLiveBudget,
   type PflegebudgetSummary,
   type VertragSummary,
   type LnwStatus,
+  type UnverplanteLeistung,
+  type AddUnverplanteLeistungInput,
+  type LiveBudget,
 } from "@/lib/api/leistungsplanung";
 
 export function usePflegebudgetSummary(patientId: string, year: number, month: number) {
@@ -44,5 +51,49 @@ export function useLnwStatus(patientId: string, year?: number, month?: number) {
     queryFn: () => getLnwStatus(patientId, year, month),
     enabled: !!patientId,
     retry: false,
+  });
+}
+
+// ─── Unverplante Leistungen ───────────────────────────────────────────────────
+
+export function useUnverplanteLeistungen(patientId: string, planId: string) {
+  return useQuery<UnverplanteLeistung[]>({
+    queryKey: ["unverplante", patientId, planId],
+    queryFn: () => getUnverplanteLeistungen(patientId, planId),
+    enabled: !!patientId && !!planId,
+    retry: false,
+  });
+}
+
+export function useAddUnverplanteLeistung(patientId: string, planId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (input: AddUnverplanteLeistungInput) =>
+      addUnverplanteLeistung(patientId, planId, input),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["unverplante", patientId, planId] });
+      qc.invalidateQueries({ queryKey: ["live-budget", patientId, planId] });
+    },
+  });
+}
+
+export function useRemoveUnverplanteLeistung(patientId: string, planId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => removeUnverplanteLeistung(patientId, planId, id),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["unverplante", patientId, planId] });
+      qc.invalidateQueries({ queryKey: ["live-budget", patientId, planId] });
+    },
+  });
+}
+
+export function useLiveBudget(patientId: string, planId: string) {
+  return useQuery<LiveBudget>({
+    queryKey: ["live-budget", patientId, planId],
+    queryFn: () => getLiveBudget(patientId, planId),
+    enabled: !!patientId && !!planId,
+    retry: false,
+    refetchInterval: false,
   });
 }

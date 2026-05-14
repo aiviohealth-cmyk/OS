@@ -103,9 +103,9 @@ async function cacheFirst(request) {
 async function syncDokuEntries() {
   // Trigger sync via client message
   const clients = await self.clients.matchAll();
-  for (const client of clients) {
+  clients.forEach((client) => {
     client.postMessage({ type: "SYNC_REQUEST" });
-  }
+  });
 }
 
 function isAsset(url) {

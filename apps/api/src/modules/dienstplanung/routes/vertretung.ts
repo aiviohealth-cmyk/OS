@@ -3,15 +3,17 @@ import { z } from "zod";
 import {
   db,
   availability,
-  shifts,
+  shifts as shiftsTable,
   staff as staffTable,
   eq,
   and,
   gte,
   lte,
-  isNull,
   inArray,
+  not,
+  desc,
 } from "@aivio/db";
+import { ShiftsService } from "../services/shifts.js";
 
 const krankmeldungSchema = z.object({
   staffId: z.string().min(1),
@@ -37,43 +39,50 @@ export async function vertretungRoutes(fastify: FastifyInstance) {
       if (!tenantId) return reply.status(401).send({ error: "Unauthorized" });
 
       try {
-        const { staffId, fromDate, toDate, note } = krankmeldungSchema.parse(request.body);
+        const data = krankmeldungSchema.parse(request.body);
+        const { staffId, fromDate, toDate, note } = data;
 
-        // Create availability entries for each day in range
-        const startDate = new Date(fromDate);
-        const endDate = new Date(toDate);
-        const availabilityIds: string[] = [];
-
-        for (let date = startDate; date <= endDate; date.setDate(date.getDate() + 1)) {
-          const dateStr = date.toISOString().split("T")[0];
-          const [avail] = await db
-            .insert(availability)
-            .values({
-              tenantId,
-              staffId,
-              availabilityDate: dateStr,
-              availabilityType: "sick",
-              note: note || "Krankmeldung",
-            })
-            .returning();
-          if (avail) availabilityIds.push(avail.id);
+        if (new Date(fromDate) > new Date(toDate)) {
+          return reply.status(400).send({ error: "fromDate must be before toDate" });
         }
 
-        // Find affected shifts in this date range
         const affectedShifts = await db
           .select()
-          .from(shifts)
+          .from(shiftsTable)
           .where(
             and(
-              eq(shifts.tenantId, tenantId),
-              eq(shifts.staffId, staffId),
-              gte(shifts.shiftDate, fromDate),
-              lte(shifts.shiftDate, toDate),
-              isNull(shifts.deletedAt)
+              eq(shiftsTable.tenantId, tenantId),
+              eq(shiftsTable.staffId, staffId),
+              gte(shiftsTable.shiftDate, fromDate),
+              lte(shiftsTable.shiftDate, toDate),
+              not(eq(shiftsTable.status, "cancelled"))
             )
           );
 
-        return reply.send({ availabilityIds, affectedShifts });
+        const datesToCreate: string[] = [];
+        const currentDate = new Date(fromDate);
+        const endDate = new Date(toDate);
+        while (currentDate <= endDate) {
+          datesToCreate.push(currentDate.toISOString().split("T")[0]);
+          currentDate.setDate(currentDate.getDate() + 1);
+        }
+
+        const availabilityEntries = datesToCreate.map((date) => ({
+          tenantId,
+          staffId,
+          availabilityDate: date,
+          availabilityType: "sick" as const,
+          note: note || "Krankmeldung",
+        }));
+
+        if (availabilityEntries.length > 0) {
+          await db.insert(availability).values(availabilityEntries).onConflictDoNothing();
+        }
+
+        return reply.status(201).send({
+          availabilityIds: availabilityEntries.map((_, idx) => String(idx)),
+          affectedShifts,
+        });
       } catch (error) {
         return reply.status(400).send({ error: String(error) });
       }
@@ -88,93 +97,79 @@ export async function vertretungRoutes(fastify: FastifyInstance) {
       const tenantId = request.user?.tenantId;
       if (!tenantId) return reply.status(401).send({ error: "Unauthorized" });
 
-      const { staffId, date } = request.query as { staffId?: string; date?: string };
+      const { staffId, date, shiftType } = request.query as Record<string, string>;
 
       if (!date) {
-        return reply.status(400).send({ error: "date query param is required" });
+        return reply.status(400).send({ error: "date query parameter required" });
       }
 
-      try {
-        // Get all active staff
-        const allStaff = await db
-          .select()
-          .from(staffTable)
-          .where(and(eq(staffTable.tenantId, tenantId), isNull(staffTable.deletedAt)));
+      const allStaff = await db
+        .select()
+        .from(staffTable)
+        .where(and(eq(staffTable.tenantId, tenantId), eq(staffTable.status, "active")));
 
-        // Filter out staff who are sick/unavailable on this date
-        const unavailable = await db
-          .select({ staffId: availability.staffId })
-          .from(availability)
-          .where(
-            and(
-              eq(availability.tenantId, tenantId),
-              eq(availability.availabilityDate, date),
-              inArray(availability.availabilityType, ["sick", "vacation", "unavailable"])
-            )
-          );
+      const unavailableStaff = await db
+        .select({ staffId: availability.staffId })
+        .from(availability)
+        .where(
+          and(
+            eq(availability.tenantId, tenantId),
+            eq(availability.availabilityDate, date),
+            inArray(availability.availabilityType, ["unavailable", "vacation", "sick"])
+          )
+        );
 
-        const unavailableIds = new Set(unavailable.map((u) => u.staffId));
+      const unavailableIds = new Set(unavailableStaff.map((s) => s.staffId));
 
-        // Get shifts for this date to calculate current hours
-        const shiftsOnDate = await db
-          .select()
-          .from(shifts)
-          .where(
-            and(eq(shifts.tenantId, tenantId), eq(shifts.shiftDate, date), isNull(shifts.deletedAt))
-          );
+      const existingShifts = await db
+        .select({ staffId: shiftsTable.staffId, id: shiftsTable.id })
+        .from(shiftsTable)
+        .where(
+          and(
+            eq(shiftsTable.tenantId, tenantId),
+            eq(shiftsTable.shiftDate, date),
+            not(eq(shiftsTable.status, "cancelled"))
+          )
+        );
 
-        // Build suggestions
-        const suggestions = allStaff
-          .filter((s) => !unavailableIds.has(s.id))
-          .map((s) => {
-            // Calculate hours this week
-            const weekStart = new Date(date);
-            weekStart.setDate(weekStart.getDate() - weekStart.getDay());
-            const weekEnd = new Date(weekStart);
-            weekEnd.setDate(weekEnd.getDate() + 7);
+      const staffWithShiftsOnDate = new Set(existingShifts.map((s) => s.staffId));
 
-            const staffShiftsThisWeek = shiftsOnDate.filter((shift) => shift.staffId === s.id);
-            const hoursThisWeek = staffShiftsThisWeek.reduce((acc, shift) => {
-              // Simple estimation based on shift type
-              const hoursByType: Record<string, number> = {
-                morning: 8,
-                afternoon: 8,
-                evening: 6,
-                night: 10,
-                on_call: 12,
-                custom: 8,
-              };
-              return acc + (hoursByType[shift.shiftType] || 8);
-            }, 0);
+      const suggestions = [];
+      for (const member of allStaff) {
+        if (unavailableIds.has(member.id)) continue;
+        if (member.id === staffId) continue;
 
-            // Check if available (not already working a shift on this date)
-            const isAvailable = !shiftsOnDate.some((shift) => shift.staffId === s.id);
+        const weeklyHours = await calculateWeeklyHours(tenantId, member.id, date);
+        const hasQualification = !shiftType || member.qualifications?.includes(shiftType);
+        const hasShiftOnDate = staffWithShiftsOnDate.has(member.id);
 
-            // Qualification match (simplified - would need shift type to qualification mapping)
-            const qualifications = s.qualifications || [];
-
-            return {
-              staffId: s.id,
-              name: `${s.firstName} ${s.lastName}`,
-              availability: isAvailable ? "available" : "working",
-              qualifications,
-              currentHoursThisWeek: hoursThisWeek,
-              isAvailable,
-              reason: isAvailable ? "Verfügbar und qualifiziert" : "Bereits im Dienst",
-            };
-          });
-
-        // Sort: available + qualified first, then by hours (less hours = higher priority)
-        suggestions.sort((a, b) => {
-          if (a.isAvailable && !b.isAvailable) return -1;
-          if (!a.isAvailable && b.isAvailable) return 1;
-          return a.currentHoursThisWeek - b.currentHoursThisWeek;
+        suggestions.push({
+          staffId: member.id,
+          name: `${member.firstName} ${member.lastName}`,
+          availability: member.availability,
+          qualifications: member.qualifications || [],
+          currentHoursThisWeek: weeklyHours,
+          isAvailable: !hasShiftOnDate,
+          hasQualification,
+          reason: hasShiftOnDate
+            ? "Bereits geplant"
+            : hasQualification
+              ? "Verfügbar"
+              : "Verfügbar (andere Qualifikation)",
         });
-
-        return reply.send({ suggestions });
-      } catch (error) {
-        return reply.status(500).send({ error: String(error) });
       }
+
+      suggestions.sort((a, b) => {
+        if (a.isAvailable !== b.isAvailable) {
+          return a.isAvailable ? -1 : 1;
+        }
+        if (a.hasQualification !== b.hasQualification) {
+          return a.hasQualification ? -1 : 1;
+        }
+        return (a.currentHoursThisWeek || 0) - (b.currentHoursThisWeek || 0);
+      });
+
+      return reply.send({ suggestions });
     }
   );
 
@@ -187,33 +182,71 @@ export async function vertretungRoutes(fastify: FastifyInstance) {
       if (!tenantId) return reply.status(401).send({ error: "Unauthorized" });
 
       try {
-        const { originalStaffId, replacementStaffId, shiftId, notifyReplacement } =
-          vertretungConfirmSchema.parse(request.body);
+        const data = vertretungConfirmSchema.parse(request.body);
+        const { originalStaffId, replacementStaffId, shiftId, notifyReplacement } = data;
 
-        // Update the shift to new staff
-        const [updatedShift] = await db
-          .update(shifts)
-          .set({
-            staffId: replacementStaffId,
-            updatedAt: new Date(),
-            notes: notifyReplacement
-              ? `Vertretung: ${originalStaffId} → ${replacementStaffId}`
-              : undefined,
-          })
-          .where(and(eq(shifts.id, shiftId), eq(shifts.tenantId, tenantId)))
-          .returning();
+        const shift = await db
+          .select()
+          .from(shiftsTable)
+          .where(and(eq(shiftsTable.id, shiftId), eq(shiftsTable.tenantId, tenantId)))
+          .limit(1);
 
-        if (!updatedShift) {
+        if (shift.length === 0) {
           return reply.status(404).send({ error: "Shift not found" });
         }
 
-        // TODO: Send notification if notifyReplacement is true
-        // This would integrate with the notification service
+        const updatedShifts = await db
+          .update(shiftsTable)
+          .set({ staffId: replacementStaffId })
+          .where(eq(shiftsTable.id, shiftId))
+          .returning();
 
-        return reply.send({ updatedShift });
+        return reply.send({ updatedShift: updatedShifts[0] });
       } catch (error) {
         return reply.status(400).send({ error: String(error) });
       }
     }
   );
+}
+
+async function calculateWeeklyHours(
+  tenantId: string,
+  staffId: string,
+  date: string
+): Promise<number> {
+  const dateObj = new Date(date);
+  const dayOfWeek = dateObj.getDay();
+  const diff = dateObj.getDate() - dayOfWeek + (dayOfWeek === 0 ? -6 : 1);
+  const monday = new Date(dateObj.setDate(diff));
+  const sunday = new Date(dateObj.setDate(diff + 6));
+
+  const mondayStr = monday.toISOString().split("T")[0];
+  const sundayStr = sunday.toISOString().split("T")[0];
+
+  const shifts = await db
+    .select()
+    .from(shiftsTable)
+    .where(
+      and(
+        eq(shiftsTable.tenantId, tenantId),
+        eq(shiftsTable.staffId, staffId),
+        gte(shiftsTable.shiftDate, mondayStr),
+        lte(shiftsTable.shiftDate, sundayStr),
+        not(eq(shiftsTable.status, "cancelled"))
+      )
+    );
+
+  let totalHours = 0;
+  for (const shift of shifts) {
+    const start = shift.startTime;
+    const end = shift.endTime;
+    const startParts = start.split(":").map(Number);
+    const endParts = end.split(":").map(Number);
+    const startMinutes = startParts[0] * 60 + startParts[1];
+    const endMinutes = endParts[0] * 60 + endParts[1];
+    const duration = endMinutes - startMinutes;
+    totalHours += duration > 0 ? duration / 60 : 0;
+  }
+
+  return totalHours;
 }

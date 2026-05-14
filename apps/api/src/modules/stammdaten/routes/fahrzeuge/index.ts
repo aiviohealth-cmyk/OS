@@ -11,7 +11,7 @@ async function fahrzeugeRoutes(fastify: FastifyInstance) {
     "/",
     {
       schema: {
-        description: "Get all fahrzeuge for the current tenant",
+        description: "Get all Fahrzeuge for the current tenant",
         tags: ["fahrzeuge"],
         response: {
           200: {
@@ -20,11 +20,12 @@ async function fahrzeugeRoutes(fastify: FastifyInstance) {
               type: "object",
               properties: {
                 id: { type: "string" },
-                marke: { type: "string" },
-                modell: { type: "string" },
-                kennzeichen: { type: "string" },
-                sitze: { type: "number" },
-                elektro: { type: "boolean" },
+                name: { type: "string" },
+                licensePlate: { type: "string" },
+                type: { type: "string" },
+                capacityPersons: { type: "number" },
+                notes: { type: "string" },
+                status: { type: "string" },
               },
             },
           },
@@ -38,17 +39,20 @@ async function fahrzeugeRoutes(fastify: FastifyInstance) {
     "/",
     {
       schema: {
-        description: "Create a new fahrzeug",
+        description: "Create a new Fahrzeug",
         tags: ["fahrzeuge"],
         body: {
           type: "object",
-          required: ["marke", "modell", "kennzeichen", "sitze", "elektro"],
+          required: ["name", "type"],
           properties: {
-            marke: { type: "string" },
-            modell: { type: "string" },
-            kennzeichen: { type: "string" },
-            sitze: { type: "number" },
-            elektro: { type: "boolean" },
+            name: { type: "string" },
+            licensePlate: { type: "string" },
+            type: {
+              type: "string",
+              enum: ["pkw", "e_pkw", "transporter", "kleinbus", "roller", "other"],
+            },
+            capacityPersons: { type: "number" },
+            notes: { type: "string" },
           },
         },
         response: {
@@ -56,11 +60,12 @@ async function fahrzeugeRoutes(fastify: FastifyInstance) {
             type: "object",
             properties: {
               id: { type: "string" },
-              marke: { type: "string" },
-              modell: { type: "string" },
-              kennzeichen: { type: "string" },
-              sitze: { type: "number" },
-              elektro: { type: "boolean" },
+              name: { type: "string" },
+              licensePlate: { type: "string" },
+              type: { type: "string" },
+              capacityPersons: { type: "number" },
+              notes: { type: "string" },
+              status: { type: "string" },
             },
           },
         },
@@ -73,7 +78,7 @@ async function fahrzeugeRoutes(fastify: FastifyInstance) {
     "/:id",
     {
       schema: {
-        description: "Update a fahrzeug",
+        description: "Update a Fahrzeug",
         tags: ["fahrzeuge"],
         params: {
           type: "object",
@@ -85,11 +90,15 @@ async function fahrzeugeRoutes(fastify: FastifyInstance) {
         body: {
           type: "object",
           properties: {
-            marke: { type: "string" },
-            modell: { type: "string" },
-            kennzeichen: { type: "string" },
-            sitze: { type: "number" },
-            elektro: { type: "boolean" },
+            name: { type: "string" },
+            licensePlate: { type: "string" },
+            type: {
+              type: "string",
+              enum: ["pkw", "e_pkw", "transporter", "kleinbus", "roller", "other"],
+            },
+            capacityPersons: { type: "number" },
+            notes: { type: "string" },
+            status: { type: "string", enum: ["active", "inactive", "in_maintenance"] },
           },
         },
         response: {
@@ -97,11 +106,12 @@ async function fahrzeugeRoutes(fastify: FastifyInstance) {
             type: "object",
             properties: {
               id: { type: "string" },
-              marke: { type: "string" },
-              modell: { type: "string" },
-              kennzeichen: { type: "string" },
-              sitze: { type: "number" },
-              elektro: { type: "boolean" },
+              name: { type: "string" },
+              licensePlate: { type: "string" },
+              type: { type: "string" },
+              capacityPersons: { type: "number" },
+              notes: { type: "string" },
+              status: { type: "string" },
             },
           },
         },
@@ -114,7 +124,7 @@ async function fahrzeugeRoutes(fastify: FastifyInstance) {
     "/:id",
     {
       schema: {
-        description: "Delete a fahrzeug",
+        description: "Delete a Fahrzeug",
         tags: ["fahrzeuge"],
         params: {
           type: "object",

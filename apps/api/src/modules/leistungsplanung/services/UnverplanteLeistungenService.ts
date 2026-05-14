@@ -44,7 +44,7 @@ export class UnverplanteLeistungenService {
         .where(eq(leistungskomplexe.id, input.leistungskomplexId))
         .limit(1);
       if (!lk) throw new Error(`Leistungskomplex ${input.leistungskomplexId} not found`);
-      description = `${lk.lkNumber} â€” ${lk.name}`;
+      description = `${lk.lkNumber} — ${lk.name}`;
       basePriceCents = lk.basePriceCents;
       timeMinutes = lk.timeMinutes;
       sgbType = lk.sgbType;

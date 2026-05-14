@@ -79,10 +79,9 @@ export const NewTourDialog: React.FC<NewTourDialogProps> = ({ isOpen, onClose, o
   if (!isOpen) return null;
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
-      role="dialog"
-      aria-modal="true"
+    <dialog
+      open
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 m-0 w-full h-full max-w-none max-h-none border-none bg-transparent"
       aria-labelledby="new-tour-title"
     >
       <div className="w-full max-w-md rounded-xl bg-white dark:bg-slate-900 shadow-xl">
@@ -210,6 +209,6 @@ export const NewTourDialog: React.FC<NewTourDialogProps> = ({ isOpen, onClose, o
           </div>
         </form>
       </div>
-    </div>
+    </dialog>
   );
 };

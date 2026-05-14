@@ -8,6 +8,7 @@ export interface Doctor {
   firstName: string;
   lastName: string;
   title?: string;
+  practiceName?: string;
   fachgebiet?: string;
   lanr?: string;
   bsnr?: string;
@@ -42,7 +43,27 @@ export function useDoctors(patientId?: string) {
     fetchDoctors();
   }, [fetchDoctors]);
 
-  return { doctors, isLoading, error, refetch: fetchDoctors };
+  const createDoctor = async (doctorData: Omit<Doctor, "id" | "createdAt" | "updatedAt">) => {
+    const result = await apiClient.post<{ data: Doctor }>("/api/v1/doctors", doctorData);
+    setDoctors((prev) => [...prev, result.data]);
+    return result.data;
+  };
+
+  const updateDoctor = async (
+    id: string,
+    doctorData: Partial<Omit<Doctor, "id" | "createdAt" | "updatedAt">>
+  ) => {
+    const result = await apiClient.patch<{ data: Doctor }>(`/api/v1/doctors/${id}`, doctorData);
+    setDoctors((prev) => prev.map((d) => (d.id === id ? { ...d, ...result.data } : d)));
+    return result.data;
+  };
+
+  const deleteDoctor = async (id: string) => {
+    await apiClient.delete(`/api/v1/doctors/${id}`);
+    setDoctors((prev) => prev.filter((d) => d.id !== id));
+  };
+
+  return { doctors, isLoading, error, createDoctor, updateDoctor, deleteDoctor };
 }
 
 export function formatDoctorName(

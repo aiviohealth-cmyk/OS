@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
 import {
   usePatientContacts,
   formatContactRelationship,
@@ -150,6 +150,7 @@ function ContactForm({
   onSave: (data: Partial<PatientContact>) => void;
   onCancel: () => void;
 }) {
+  const fieldId = useId();
   const [formData, setFormData] = useState({
     firstName: contact?.firstName || "",
     lastName: contact?.lastName || "",
@@ -178,11 +179,11 @@ function ContactForm({
     >
       <div className="grid grid-cols-2 gap-3">
         <div>
-          <label htmlFor="kontakt-vorname" className="block text-xs text-gray-500 mb-1">
+          <label htmlFor={`${fieldId}-vorname`} className="block text-xs text-gray-500 mb-1">
             Vorname
           </label>
           <input
-            id="kontakt-vorname"
+            id={`${fieldId}-vorname`}
             type="text"
             value={formData.firstName}
             onChange={(e) => setFormData({ ...formData, firstName: e.target.value })}
@@ -191,11 +192,11 @@ function ContactForm({
           />
         </div>
         <div>
-          <label htmlFor="kontakt-nachname" className="block text-xs text-gray-500 mb-1">
+          <label htmlFor={`${fieldId}-nachname`} className="block text-xs text-gray-500 mb-1">
             Nachname
           </label>
           <input
-            id="kontakt-nachname"
+            id={`${fieldId}-nachname`}
             type="text"
             value={formData.lastName}
             onChange={(e) => setFormData({ ...formData, lastName: e.target.value })}
@@ -204,11 +205,11 @@ function ContactForm({
           />
         </div>
         <div>
-          <label htmlFor="kontakt-beziehung" className="block text-xs text-gray-500 mb-1">
+          <label htmlFor={`${fieldId}-beziehung`} className="block text-xs text-gray-500 mb-1">
             Beziehung
           </label>
           <select
-            id="kontakt-beziehung"
+            id={`${fieldId}-beziehung`}
             value={formData.relationship}
             onChange={(e) =>
               setFormData({ ...formData, relationship: e.target.value as ContactType })
@@ -223,11 +224,11 @@ function ContactForm({
           </select>
         </div>
         <div>
-          <label htmlFor="kontakt-telefon" className="block text-xs text-gray-500 mb-1">
+          <label htmlFor={`${fieldId}-telefon`} className="block text-xs text-gray-500 mb-1">
             Telefon
           </label>
           <input
-            id="kontakt-telefon"
+            id={`${fieldId}-telefon`}
             type="tel"
             value={formData.phone}
             onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
@@ -235,11 +236,11 @@ function ContactForm({
           />
         </div>
         <div>
-          <label htmlFor="kontakt-email" className="block text-xs text-gray-500 mb-1">
+          <label htmlFor={`${fieldId}-email`} className="block text-xs text-gray-500 mb-1">
             E-Mail
           </label>
           <input
-            id="kontakt-email"
+            id={`${fieldId}-email`}
             type="email"
             value={formData.email}
             onChange={(e) => setFormData({ ...formData, email: e.target.value })}
@@ -247,12 +248,10 @@ function ContactForm({
           />
         </div>
         <div className="col-span-2">
-          <label htmlFor="kontakt-strasse" className="block text-xs text-gray-500 mb-1">
-            Adresse
-          </label>
+          {/* biome-ignore lint/a11y/noLabelWithoutControl: address group spans multiple inputs */}
+          <label className="block text-xs text-gray-500 mb-1">Adresse</label>
           <div className="grid grid-cols-3 gap-2">
             <input
-              id="kontakt-strasse"
               type="text"
               value={formData.street}
               onChange={(e) => setFormData({ ...formData, street: e.target.value })}

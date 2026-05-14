@@ -5,7 +5,6 @@ import { GFDashboard } from "./GFDashboard";
 import { PDLDashboard } from "./PDLDashboard";
 import { PflegekraftDashboard } from "./PflegekraftDashboard";
 import type { AuthUser } from "@/lib/auth";
-import { hasRole } from "@/lib/auth";
 
 interface DashboardTab {
   id: string;

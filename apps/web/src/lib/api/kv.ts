@@ -45,6 +45,7 @@ export interface Estimate {
   status: EstimateStatus;
   validFrom: string;
   validTo: string;
+  version?: number;
   notes?: string;
   createdBy: string;
   createdAt: string;

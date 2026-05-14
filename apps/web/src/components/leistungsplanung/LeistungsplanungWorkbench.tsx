@@ -1,120 +1,285 @@
 "use client";
 
-import { useState, useMemo } from "react";
-import { DraftModeHeader } from "./DraftModeHeader";
-import { EinsatzList } from "./EinsatzList";
-import { BudgetPanel } from "./BudgetPanel";
-import { KvList } from "@/components/kv/KvList";
-import { VertragList } from "@/components/kv/VertragList";
-import { useEinsaetze, useActivatePlan } from "@/hooks/useEinsaetze";
-import { usePflegebudgetSummary, useLeistungsplanungen } from "@/hooks/useLeistungsplanung";
+import { useState } from "react";
+import { ListChecks, CalendarDays, BarChart3, FileText } from "lucide-react";
+import {
+  useUnverplanteLeistungen,
+  useAddUnverplanteLeistung,
+  useRemoveUnverplanteLeistung,
+  useLiveBudget,
+  useLeistungsplanungen,
+} from "@/hooks/useLeistungsplanung";
+import { UnverplanteLeistungenPool } from "./UnverplanteLeistungenPool";
+import { EinsatzplanungTab } from "./EinsatzplanungTab";
+import { LiveBudgetPanel } from "./LiveBudgetPanel";
+
+function Toast({ message, onClose }: { message: string; onClose: () => void }) {
+  useState(() => {
+    const timer = setTimeout(onClose, 3000);
+    return () => clearTimeout(timer);
+  });
+
+  return (
+    <div className="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-lg bg-gray-900 text-white text-sm font-medium shadow-lg">
+      {message}
+    </div>
+  );
+}
+
+// ─── Types ────────────────────────────────────────────────────────────────────
+
+type WorkbenchTab = "leistungsauswahl" | "einsatzplanung" | "budget" | "kv_vertraege";
+
+const TABS: {
+  id: WorkbenchTab;
+  label: string;
+  icon: React.ComponentType<{ className?: string }>;
+}[] = [
+  { id: "leistungsauswahl", label: "Leistungsauswahl", icon: ListChecks },
+  { id: "einsatzplanung", label: "Einsatzplanung", icon: CalendarDays },
+  { id: "budget", label: "Budget", icon: BarChart3 },
+  { id: "kv_vertraege", label: "KV & Verträge", icon: FileText },
+];
+
+// ─── Main Component ────────────────────────────────────────────────────────────
 
 interface LeistungsplanungWorkbenchProps {
   patientId: string;
-  tenantId: string;
-  bundesland: string;
+  bundesland?: string;
 }
 
 export function LeistungsplanungWorkbench({
   patientId,
-  tenantId,
-  bundesland,
+  bundesland = "NRW",
 }: LeistungsplanungWorkbenchProps) {
-  const now = new Date();
-  const [activePlanId, setActivePlanId] = useState<string | null>(null);
+  const [activeTab, setActiveTab] = useState<WorkbenchTab>("leistungsauswahl");
+  const [toast, setToast] = useState<string | null>(null);
 
-  const { data: leistungsplanungen, isLoading: lpLoading } = useLeistungsplanungen(patientId);
-  const { data: budget, isLoading: budgetLoading } = usePflegebudgetSummary(
+  // Data: get active plan (first entwurf or freigegeben)
+  const { data: planungen } = useLeistungsplanungen(patientId);
+  const activePlan = planungen?.[0];
+  const planId = activePlan?.id ?? "";
+
+  const handleComingSoon = () => {
+    setToast("Funktion kommt bald");
+  };
+
+  // Unverplante leistungen
+  const { data: poolLeistungen = [], isLoading: poolLoading } = useUnverplanteLeistungen(
     patientId,
-    now.getFullYear(),
-    now.getMonth() + 1
+    planId
   );
+  const addMutation = useAddUnverplanteLeistung(patientId, planId);
+  const removeMutation = useRemoveUnverplanteLeistung(patientId, planId);
 
-  const activePlan = useMemo(() => {
-    if (!leistungsplanungen || leistungsplanungen.length === 0) return null;
-    return leistungsplanungen[0];
-  }, [leistungsplanungen]);
+  // Live budget
+  const { data: liveBudget, isLoading: budgetLoading } = useLiveBudget(patientId, planId);
 
-  const planId = activePlan?.id || activePlanId;
-  const rawStatus = activePlan?.status || "draft";
-  const status = rawStatus === "draft" ? "draft" : "archived";
-
-  const { data: einsaetze = [], isLoading: einsaetzeLoading } = useEinsaetze(
-    patientId,
-    planId || ""
-  );
-
-  const activateMutation = useActivatePlan(patientId);
-
-  const handleActivate = () => {
-    if (planId) {
-      activateMutation.mutate(planId);
-    }
+  const handleAdd = async (input: Parameters<typeof addMutation.mutateAsync>[0]) => {
+    await addMutation.mutateAsync(input);
   };
 
-  const handleDiscard = () => {
-    // TODO: Implement discard logic
-    console.log("Discard plan", planId);
+  const handleRemove = async (id: string) => {
+    await removeMutation.mutateAsync(id);
   };
 
-  const handleCreateNewDraft = () => {
-    // TODO: Implement create new draft logic
-    console.log("Create new draft");
-  };
-
-  const isLoading = lpLoading || budgetLoading || einsaetzeLoading;
-
-  if (isLoading) {
-    return (
-      <div className="flex flex-col items-center justify-center py-16 gap-3">
-        <div className="w-12 h-12 rounded-full bg-gray-100 animate-pulse" />
-        <p className="text-sm font-medium text-gray-500">Lade Leistungsplanung...</p>
-      </div>
-    );
+  if (!activePlan) {
+    return <NoPlanState onComingSoon={handleComingSoon} />;
   }
 
   return (
-    <div className="space-y-6">
-      <DraftModeHeader
-        planId={planId || ""}
-        status={status}
-        lastModified={activePlan?.updatedAt}
-        validFrom={activePlan?.validFrom}
-        onActivate={handleActivate}
-        onDiscard={handleDiscard}
-        onCreateNewDraft={handleCreateNewDraft}
-      />
+    <div className="space-y-4">
+      {/* Plan status bar */}
+      <PlanStatusBar plan={activePlan} onComingSoon={handleComingSoon} />
 
-      <div className="grid grid-cols-1 lg:grid-cols-[65%_35%] gap-6">
-        {/* Grid 1: Einsätze */}
-        <div className="lg:col-span-1">
-          <EinsatzList
+      {/* Tab navigation */}
+      <div className="flex gap-1 p-1 bg-gray-100 rounded-xl">
+        {TABS.map((tab) => {
+          const Icon = tab.icon;
+          const isActive = activeTab === tab.id;
+          return (
+            <button
+              type="button"
+              key={tab.id}
+              onClick={() => setActiveTab(tab.id)}
+              className={`flex-1 flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg text-xs font-medium transition-all ${
+                isActive ? "bg-white text-gray-900 shadow-sm" : "text-gray-500 hover:text-gray-700"
+              }`}
+            >
+              <Icon className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">{tab.label}</span>
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Tab content */}
+      {activeTab === "leistungsauswahl" && (
+        <div className="grid grid-cols-1 lg:grid-cols-[1fr_300px] gap-4">
+          <UnverplanteLeistungenPool
             patientId={patientId}
-            planId={planId || ""}
+            planId={planId}
+            leistungen={poolLeistungen}
             bundesland={bundesland}
-            einsaetze={einsaetze}
-            isLoading={einsaetzeLoading}
+            onAdd={handleAdd}
+            onRemove={handleRemove}
+            isLoading={poolLoading}
+          />
+          <LiveBudgetPanel budget={liveBudget} isLoading={budgetLoading} />
+        </div>
+      )}
+
+      {activeTab === "einsatzplanung" && (
+        <div className="space-y-4">
+          <EinsatzplanungTab
+            patientId={patientId}
+            planId={planId}
+            poolLeistungen={poolLeistungen}
           />
         </div>
+      )}
 
-        {/* Grid 2: Budgets */}
-        <div className="lg:col-span-1">
-          <BudgetPanel isLoading={budgetLoading} />
+      {activeTab === "budget" && <LiveBudgetPanel budget={liveBudget} isLoading={budgetLoading} />}
+
+      {activeTab === "kv_vertraege" && (
+        <KvVertraegeTab patientId={patientId} planId={planId} onComingSoon={handleComingSoon} />
+      )}
+      {toast && <Toast message={toast} onClose={() => setToast(null)} />}
+    </div>
+  );
+}
+
+// ─── Sub-views ────────────────────────────────────────────────────────────────
+
+function NoPlanState({ onComingSoon }: { onComingSoon: () => void }) {
+  return (
+    <div className="flex flex-col items-center justify-center py-16 gap-4">
+      <div className="w-12 h-12 rounded-2xl bg-gray-50 flex items-center justify-center">
+        <ListChecks className="w-6 h-6 text-gray-300" />
+      </div>
+      <div className="text-center">
+        <p className="text-sm font-semibold text-gray-700">Kein Leistungsplan vorhanden</p>
+        <p className="text-xs text-gray-400 mt-1">
+          Lege einen neuen Leistungsplan an, um Leistungen hinzuzufügen.
+        </p>
+      </div>
+      <button
+        type="button"
+        onClick={onComingSoon}
+        className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium rounded-xl transition-colors"
+      >
+        Neuen Plan erstellen
+      </button>
+    </div>
+  );
+}
+
+function PlanStatusBar({
+  plan,
+  onComingSoon,
+}: {
+  plan: { status: string; validFrom?: string; version?: number };
+  onComingSoon: () => void;
+}) {
+  const statusConfig: Record<string, { label: string; className: string }> = {
+    entwurf: { label: "Entwurf", className: "bg-amber-50 text-amber-700 border-amber-200" },
+    freigegeben: {
+      label: "Freigegeben",
+      className: "bg-emerald-50 text-emerald-700 border-emerald-200",
+    },
+    in_abrechnung: {
+      label: "In Abrechnung",
+      className: "bg-blue-50 text-blue-700 border-blue-200",
+    },
+  };
+  const fallbackCfg: { label: string; className: string } = {
+    label: "Entwurf",
+    className: "bg-amber-50 text-amber-700 border-amber-200",
+  };
+  const cfg: { label: string; className: string } =
+    statusConfig[plan.status] ?? statusConfig["entwurf"] ?? fallbackCfg;
+
+  return (
+    <div className="flex items-center justify-between px-4 py-2.5 bg-white rounded-xl border border-gray-200">
+      <div className="flex items-center gap-3">
+        <span className={`px-2 py-1 rounded-lg text-xs font-semibold border ${cfg.className}`}>
+          {cfg.label}
+        </span>
+        <span className="text-xs text-gray-500">Version {plan.version ?? 1}</span>
+        {plan.validFrom && (
+          <span className="text-xs text-gray-400">
+            ab {new Date(plan.validFrom).toLocaleDateString("de-DE")}
+          </span>
+        )}
+      </div>
+      {plan.status === "entwurf" && (
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={onComingSoon}
+            className="px-3 py-1.5 text-xs font-medium text-gray-600 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+          >
+            Verwerfen
+          </button>
+          <button
+            type="button"
+            onClick={onComingSoon}
+            className="px-3 py-1.5 text-xs font-medium bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg transition-colors"
+          >
+            Plan freigeben
+          </button>
+        </div>
+      )}
+      {plan.status === "freigegeben" && (
+        <button
+          type="button"
+          onClick={onComingSoon}
+          className="px-3 py-1.5 text-xs font-medium bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg transition-colors"
+        >
+          Neue Version erstellen
+        </button>
+      )}
+    </div>
+  );
+}
+
+function KvVertraegeTab({
+  patientId,
+  planId,
+  onComingSoon,
+}: {
+  patientId: string;
+  planId: string;
+  onComingSoon: () => void;
+}) {
+  return (
+    <div className="space-y-4">
+      <div className="bg-white rounded-2xl border border-gray-200 overflow-hidden">
+        <div className="px-4 py-3 border-b border-gray-100 bg-gray-50/60">
+          <h3 className="text-sm font-semibold text-gray-900">Kostenvoranschlag (KV)</h3>
+        </div>
+        <div className="flex flex-col items-center justify-center py-10 px-6 gap-3">
+          <p className="text-sm text-gray-400">
+            Kein KV vorhanden. Plan muss zuerst freigegeben werden.
+          </p>
+          <button
+            type="button"
+            onClick={onComingSoon}
+            className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-medium rounded-xl transition-colors"
+          >
+            KV generieren
+          </button>
         </div>
       </div>
 
-      {/* Grid 3: Verträge (full width) */}
-      <div className="border-t pt-6">
-        <h3 className="text-lg font-semibold mb-4">Verträge und Kostenvoranschläge</h3>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div>
-            <h4 className="text-sm font-medium text-gray-700 mb-2">Kostenvoranschläge</h4>
-            <KvList />
-          </div>
-          <div>
-            <h4 className="text-sm font-medium text-gray-700 mb-2">Pflegeverträge</h4>
-            <VertragList />
-          </div>
+      <div className="bg-white rounded-2xl border border-gray-200 overflow-hidden">
+        <div className="px-4 py-3 border-b border-gray-100 bg-gray-50/60">
+          <h3 className="text-sm font-semibold text-gray-900">Pflegevertrag</h3>
+        </div>
+        <div className="flex flex-col items-center justify-center py-10 px-6 gap-3">
+          <p className="text-sm text-gray-400">
+            Pflegevertrag kann nach KV-Erstellung erstellt werden.
+          </p>
         </div>
       </div>
     </div>

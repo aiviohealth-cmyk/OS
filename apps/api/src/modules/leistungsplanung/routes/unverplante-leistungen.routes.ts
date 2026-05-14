@@ -48,6 +48,7 @@ const addSchema = z.object({
 });
 
 export async function unverplanteLeistungenRoutes(fastify: FastifyInstance) {
+  // GET /v1/patients/:patientId/leistungsplanung/:planId/unverplante
   fastify.get(
     "/v1/patients/:patientId/leistungsplanung/:planId/unverplante",
     { onRequest: [fastify.authenticate] },
@@ -64,6 +65,7 @@ export async function unverplanteLeistungenRoutes(fastify: FastifyInstance) {
     }
   );
 
+  // POST /v1/patients/:patientId/leistungsplanung/:planId/unverplante
   fastify.post(
     "/v1/patients/:patientId/leistungsplanung/:planId/unverplante",
     { onRequest: [fastify.authenticate] },
@@ -90,6 +92,7 @@ export async function unverplanteLeistungenRoutes(fastify: FastifyInstance) {
     }
   );
 
+  // DELETE /v1/patients/:patientId/leistungsplanung/:planId/unverplante/:id
   fastify.delete(
     "/v1/patients/:patientId/leistungsplanung/:planId/unverplante/:id",
     { onRequest: [fastify.authenticate] },
@@ -115,6 +118,7 @@ export async function unverplanteLeistungenRoutes(fastify: FastifyInstance) {
     }
   );
 
+  // PATCH /v1/patients/:patientId/leistungsplanung/:planId/unverplante/:id/reorder
   fastify.patch(
     "/v1/patients/:patientId/leistungsplanung/:planId/unverplante/:id/reorder",
     { onRequest: [fastify.authenticate] },
@@ -142,6 +146,7 @@ export async function unverplanteLeistungenRoutes(fastify: FastifyInstance) {
     }
   );
 
+  // GET /v1/patients/:patientId/leistungsplanung/:planId/budget-live
   fastify.get(
     "/v1/patients/:patientId/leistungsplanung/:planId/budget-live",
     { onRequest: [fastify.authenticate] },

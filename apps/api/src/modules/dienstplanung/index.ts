@@ -20,7 +20,7 @@ export async function registerDienstplanungModule(fastify: FastifyInstance) {
     await vertretungRoutes(instance);
   });
 
-  console.log("✅ Dienstplanung Module registered");
+  console.log("✅ Dienstplanung module registered");
 }
 
 export { ShiftsService } from "./services/shifts.js";

@@ -18,6 +18,7 @@ const NAV_ITEMS = [
   { href: "/pdl-cockpit", label: "PDL Cockpit", exact: false },
   { href: "/abrechnung", label: "Abrechnung", exact: false },
   { href: "/reporting", label: "Auswertungen", exact: false },
+  { href: "/settings/mein-pflegedienst", label: "Mein Pflegedienst", exact: false },
 ];
 
 // Extended navigation for GF/PDL roles
@@ -37,7 +38,7 @@ const MOBILE_NAV_ITEMS = [
 // Extended mobile navigation for GF/PDL roles
 const EXTENDED_MOBILE_NAV_ITEMS = [
   ...MOBILE_NAV_ITEMS,
-  { href: "/verwaltung", label: "Verwaltung", exact: true },
+  { href: "/standorte", label: "Standorte", exact: false },
 ];
 
 function isActive(pathname: string | null, href: string, exact: boolean): boolean {

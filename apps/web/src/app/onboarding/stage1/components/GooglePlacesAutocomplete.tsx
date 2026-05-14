@@ -17,28 +17,6 @@ interface GooglePlacesAutocompleteProps {
   placeholder?: string;
 }
 
-// Static mock suggestions (constant, defined outside component to avoid re-renders)
-const mockSuggestions = [
-  {
-    name: "Augsburger Straße 1, 80337 München",
-    postalCode: "80337",
-    latitude: 48.137154,
-    longitude: 11.576124,
-  },
-  {
-    name: "Augsburger Straße 21, 80337 München",
-    postalCode: "80337",
-    latitude: 48.138154,
-    longitude: 11.577124,
-  },
-  {
-    name: "Augsburger Platz 1, 80337 München",
-    postalCode: "80337",
-    latitude: 48.139154,
-    longitude: 11.578124,
-  },
-];
-
 export default function GooglePlacesAutocomplete({
   value,
   onChange,
@@ -50,6 +28,28 @@ export default function GooglePlacesAutocomplete({
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [loading, setLoading] = useState(false);
   const id = useId();
+
+  // Mock suggestions based on design spec
+  const mockSuggestions = [
+    {
+      name: "Augsburger Straße 1, 80337 München",
+      postalCode: "80337",
+      latitude: 48.137154,
+      longitude: 11.576124,
+    },
+    {
+      name: "Augsburger Straße 21, 80337 München",
+      postalCode: "80337",
+      latitude: 48.138154,
+      longitude: 11.577124,
+    },
+    {
+      name: "Augsburger Platz 1, 80337 München",
+      postalCode: "80337",
+      latitude: 48.139154,
+      longitude: 11.578124,
+    },
+  ];
 
   useEffect(() => {
     if (value.length === 0) {

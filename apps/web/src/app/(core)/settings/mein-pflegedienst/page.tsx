@@ -153,12 +153,7 @@ function OrgTab({
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [ikError, setIkError] = useState<string | null>(null);
-  const [fieldErrors, setFieldErrors] = useState<{
-    name?: string;
-    ikNummer?: string;
-    strasseHausnummer?: string;
-    plzOrt?: string;
-  }>({});
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string | undefined>>({});
   const [logoUploading, setLogoUploading] = useState(false);
   const [logoUploadError, setLogoUploadError] = useState<string | null>(null);
 
@@ -225,35 +220,19 @@ function OrgTab({
 
   function setWithIkValidation(value: string) {
     setForm((f) => ({ ...f, ikNummer: value }));
-    const err = validateIkNummer(value);
-    setIkError(err);
+    const error = validateIkNummer(value);
+    setIkError(error);
   }
 
   async function handleSave(e: React.FormEvent) {
     e.preventDefault();
     if (ikError) return;
-
-    const errors: {
-      name?: string;
-      ikNummer?: string;
-      strasseHausnummer?: string;
-      plzOrt?: string;
-    } = {};
-    if (!form.name) errors.name = "Dieses Feld ist erforderlich";
-    if (!form.ikNummer) errors.ikNummer = "Dieses Feld ist erforderlich";
-    if (!form.strasseHausnummer) errors.strasseHausnummer = "Dieses Feld ist erforderlich";
-    if (!form.plzOrt) errors.plzOrt = "Dieses Feld ist erforderlich";
-
-    if (Object.keys(errors).length > 0) {
-      setFieldErrors(errors);
-      return;
-    }
-
     setSaving(true);
     setError(null);
     setFieldErrors({});
     try {
       await apiClient.put("/api/v1/settings/tenant/config", {
+        ...form,
         name: form.name || null,
         ikNummer: form.ikNummer || null,
         logoUrl: form.logoUrl || null,
@@ -282,24 +261,12 @@ function OrgTab({
         </CardHeader>
         <CardContent>
           <div className="space-y-4 mb-4">
-            <div className="space-y-1">
-              <label
-                htmlFor="form-name"
-                className="block text-sm font-medium text-slate-700 dark:text-slate-300"
-              >
-                Name <span className="text-red-600">*</span>
-              </label>
-              <Input
-                id="form-name"
-                value={form.name}
-                onChange={(e) => {
-                  set("name", e.target.value);
-                  if (fieldErrors.name) setFieldErrors({ ...fieldErrors, name: undefined });
-                }}
-                placeholder="Pflegedienst Name"
-              />
-              {fieldErrors.name && <p className="text-xs text-red-600 mt-1">{fieldErrors.name}</p>}
-            </div>
+            <Input
+              label="Name"
+              value={form.name}
+              onChange={(e) => set("name", e.target.value)}
+              placeholder="Pflegedienst Name"
+            />
           </div>
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-1">
@@ -310,26 +277,14 @@ function OrgTab({
               <p className="text-xs text-slate-400 mt-1">Änderung über Support</p>
             </div>
             <div className="space-y-1">
-              <label
-                htmlFor="form-ik-nummer"
-                className="block text-sm font-medium text-slate-700 dark:text-slate-300"
-              >
-                IK-Nummer <span className="text-red-600">*</span>
-              </label>
               <Input
-                id="form-ik-nummer"
+                label="IK-Nummer"
                 value={form.ikNummer}
-                onChange={(e) => {
-                  setWithIkValidation(e.target.value);
-                  if (fieldErrors.ikNummer) setFieldErrors({ ...fieldErrors, ikNummer: undefined });
-                }}
+                onChange={(e) => setWithIkValidation(e.target.value)}
                 placeholder="123456789"
                 maxLength={9}
               />
               {ikError && <p className="text-xs text-red-600 mt-1">{ikError}</p>}
-              {fieldErrors.ikNummer && !ikError && (
-                <p className="text-xs text-red-600 mt-1">{fieldErrors.ikNummer}</p>
-              )}
             </div>
           </div>
         </CardContent>
