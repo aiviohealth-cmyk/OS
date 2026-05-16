@@ -296,63 +296,6 @@ export async function leistungsplanungenRoutes(fastify: FastifyInstance) {
     }
   );
 
-  // POST /v1/kv/patients/:patientId/leistungsplanungen/:planId/generate-kv
-  // Generates Kostenvoranschlag from approved care plan
-  fastify.post(
-    "/v1/kv/patients/:patientId/leistungsplanungen/:planId/generate-kv",
-    { onRequest: [fastify.authenticate] },
-    async (request, reply) => {
-      const tenantId = request.user?.tenantId;
-      if (!tenantId) return reply.status(401).send({ error: "Unauthorized" });
-
-      const { patientId, planId } = request.params as { patientId: string; planId: string };
-
-      try {
-        const svc = new LeistungsplanungService(tenantId);
-        const planung = await svc.getWithPositionen(planId);
-
-        if (!planung) return reply.status(404).send({ error: "Plan not found" });
-        if (planung.patientId !== patientId) {
-          return reply.status(400).send({ error: "Patient ID mismatch" });
-        }
-        if ((planung as any).lpStatus !== "approved") {
-          return reply
-            .status(400)
-            .send({ error: "Plan must be approved (freigegeben) to generate KV" });
-        }
-
-        const estimateSvc = new EstimatesService(tenantId);
-        const items = planung.positionen.map((p: any, i: number) => ({
-          leistungskomplexId: p.leistungskomplexId,
-          description: p.description,
-          unit: p.unit || "einsatz",
-          frequency: p.frequency || "weekly",
-          unitsPerPeriod: p.unitsPerPeriod || 1,
-          priceCents: p.priceCents,
-          position: i,
-          sgbType: (p as any).sgbType || "sgb_xi",
-          budgetArt: (p as any).budgetArt || "sachleistung",
-        }));
-
-        const kv = await estimateSvc.create(
-          {
-            patientId,
-            leistungsart: "pflege",
-            validFrom: planung.validFrom,
-            validTo: planung.validTo || undefined,
-            notes: planung.notes || undefined,
-            items,
-          },
-          request.user?.userId
-        );
-
-        return reply.status(201).send(kv);
-      } catch (error) {
-        return reply.status(400).send({ error: String(error) });
-      }
-    }
-  );
-
   // POST /v1/kv/patients/:patientId/leistungsplanungen/:planId/generate-pflegevertrag
   // Generates Pflegevertrag from approved care plan
   fastify.post(
