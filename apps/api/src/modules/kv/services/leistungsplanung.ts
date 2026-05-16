@@ -277,10 +277,14 @@ export class LeistungsplanungService {
   }
 
   // Auto-generate a KVA (Kostenvoranschlag) from this Leistungsplanung
+  // Only allowed when status === 'freigegeben' (aktiviert)
   // Looks up Kostenträger-specific prices, falls back to LK base prices
   async generateKva(id: string, createdByUserId?: string): Promise<any> {
     const planung = await this.getWithPositionen(id);
     if (!planung) throw new Error("Leistungsplanung nicht gefunden");
+    if (planung.status !== "freigegeben") {
+      throw new Error("KV-Generierung nur aus freigegebener Leistungsplanung möglich");
+    }
 
     // Fetch patient with Kostenträger IK
     const [patient] = await db
