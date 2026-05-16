@@ -181,6 +181,8 @@ if (existing.length === 0) {
   console.log(`ℹ️  Board demo user already exists: ${DEMO_EMAIL} (tenant: ${effectiveTenantId})`);
 }
 
+console.log(`🔑 Seeding demo employees into tenant: ${effectiveTenantId}`);
+
 // Demo-Mitarbeiter mit Rollen (GF, PDL, Pflegekraft)
 const demoEmployees = [
   {
@@ -218,7 +220,12 @@ for (const emp of demoEmployees) {
     .values(emp)
     .onConflictDoUpdate({
       target: schema.users.email,
-      set: { tenantId: effectiveTenantId, role: emp.role },
+      set: {
+        tenantId: effectiveTenantId,
+        role: emp.role,
+        passwordHash: emp.passwordHash,
+        active: true,
+      },
     });
   console.log(
     `✅ Demo employee upserted: ${emp.email} (${emp.role}, tenant: ${effectiveTenantId})`
