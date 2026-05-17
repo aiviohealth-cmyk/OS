@@ -1679,6 +1679,7 @@ function FuhrparkTab({ onSaved }: { onSaved: (msg: string) => void }) {
                     onClick={() => setModalVehicle(selectedVehicle)}
                     size="sm"
                     variant="secondary"
+                    className="border border-slate-300"
                   >
                     Bearbeiten
                   </Button>
@@ -1707,6 +1708,7 @@ function FuhrparkTab({ onSaved }: { onSaved: (msg: string) => void }) {
                       onClick={() => setShowLogbookModal(true)}
                       size="sm"
                       variant="primary"
+                      className="whitespace-nowrap"
                     >
                       Eintrag hinzufügen
                     </Button>
@@ -1752,6 +1754,7 @@ function FuhrparkTab({ onSaved }: { onSaved: (msg: string) => void }) {
                       onClick={() => setShowDriverModal(true)}
                       size="sm"
                       variant="primary"
+                      className="whitespace-nowrap"
                     >
                       Fahrer zuweisen
                     </Button>
