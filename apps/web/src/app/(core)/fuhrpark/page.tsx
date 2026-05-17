@@ -8,6 +8,7 @@ import {
   type VehicleDriverAssignment,
   type VehicleTourHistoryEntry,
 } from "@/lib/api/tours";
+import { Button } from "@/components/atoms/Button";
 
 interface LogbookEntryForm {
   userId: string;
@@ -281,23 +282,23 @@ export default function FuhrparkPage() {
         </div>
 
         {/* Vehicle Details */}
-        <div className="bg-white rounded-lg shadow p-4">
+        <div className="bg-white rounded-lg shadow p-6">
           {selectedVehicle ? (
             <div>
-              <div className="flex justify-between items-start mb-4">
+              <div className="flex justify-between items-start mb-6">
                 <div>
-                  <h2 className="text-lg font-semibold">{selectedVehicle.name}</h2>
+                  <h2 className="text-lg font-semibold mb-1">{selectedVehicle.name}</h2>
                   <p className="text-sm text-gray-600">
                     {selectedVehicle.licensePlate} • {getVehicleTypeLabel(selectedVehicle.type)}
                   </p>
                 </div>
-                <button
-                  type="button"
+                <Button
+                  size="sm"
+                  variant="secondary"
                   onClick={() => setEditingVehicle(selectedVehicle)}
-                  className="px-3 py-1 text-sm bg-gray-100 hover:bg-gray-200 rounded"
                 >
                   Bearbeiten
-                </button>
+                </Button>
               </div>
 
               {/* Current Driver */}
@@ -316,16 +317,13 @@ export default function FuhrparkPage() {
 
               {/* Logbook */}
               <div className="mb-6">
-                <div className="flex justify-between items-center mb-2">
+                <div className="flex justify-between items-center mb-3">
                   <h3 className="font-medium">Fahrtenbuch</h3>
-                  <button
-                    type="button"
-                    onClick={() => setShowLogbookModal(true)}
-                    className="px-3 py-1 text-sm bg-blue-500 text-white rounded hover:bg-blue-600"
-                  >
+                  <Button size="sm" onClick={() => setShowLogbookModal(true)}>
                     Eintrag hinzufügen
-                  </button>
+                  </Button>
                 </div>
+
                 {logbook.length > 0 ? (
                   <div className="space-y-2">
                     {logbook.map((entry) => (
@@ -342,13 +340,13 @@ export default function FuhrparkPage() {
                           </p>
                           {entry.notes && <p className="text-gray-500 text-xs">{entry.notes}</p>}
                         </div>
-                        <button
-                          type="button"
+                        <Button
+                          size="sm"
+                          variant="danger"
                           onClick={() => handleDeleteLogbookEntry(entry.id)}
-                          className="text-red-500 hover:text-red-700 text-sm"
                         >
                           Löschen
-                        </button>
+                        </Button>
                       </div>
                     ))}
                   </div>
@@ -359,15 +357,11 @@ export default function FuhrparkPage() {
 
               {/* Driver Assignments */}
               <div>
-                <div className="flex justify-between items-center mb-2">
-                  <h3 className="font-medium">Fahrer-Zuweisungen</h3>
-                  <button
-                    type="button"
-                    onClick={() => setShowDriverModal(true)}
-                    className="px-3 py-1 text-sm bg-blue-500 text-white rounded hover:bg-blue-600"
-                  >
+                <div className="flex justify-between items-center mb-3">
+                  <h3 className="font-medium whitespace-nowrap">Fahrer-Zuweisungen</h3>
+                  <Button size="sm" onClick={() => setShowDriverModal(true)}>
                     Fahrer zuweisen
-                  </button>
+                  </Button>
                 </div>
                 {drivers.map((driver) => (
                   <div
@@ -385,13 +379,13 @@ export default function FuhrparkPage() {
                           : "unbegrenzt"}
                       </p>
                     </div>
-                    <button
-                      type="button"
+                    <Button
+                      size="sm"
+                      variant="danger"
                       onClick={() => handleDeleteDriverAssignment(driver.id)}
-                      className="text-red-500 hover:text-red-700 text-sm"
                     >
                       Löschen
-                    </button>
+                    </Button>
                   </div>
                 ))}
               </div>
@@ -525,19 +519,12 @@ export default function FuhrparkPage() {
                 </select>
               </div>
               <div className="flex gap-2 justify-end mt-4">
-                <button
-                  type="button"
-                  onClick={() => setEditingVehicle(null)}
-                  className="px-4 py-2 text-gray-700 bg-gray-100 rounded hover:bg-gray-200"
-                >
+                <Button variant="secondary" onClick={() => setEditingVehicle(null)}>
                   Abbrechen
-                </button>
-                <button
-                  type="submit"
-                  className="px-4 py-2 text-white bg-blue-500 rounded hover:bg-blue-600"
-                >
+                </Button>
+                <Button type="submit" variant="primary">
                   Speichern
-                </button>
+                </Button>
               </div>
             </form>
           </div>
@@ -628,19 +615,12 @@ export default function FuhrparkPage() {
                 />
               </div>
               <div className="flex gap-2 justify-end mt-4">
-                <button
-                  type="button"
-                  onClick={() => setShowLogbookModal(false)}
-                  className="px-4 py-2 text-gray-700 bg-gray-100 rounded hover:bg-gray-200"
-                >
+                <Button variant="secondary" onClick={() => setShowLogbookModal(false)}>
                   Abbrechen
-                </button>
-                <button
-                  type="submit"
-                  className="px-4 py-2 text-white bg-blue-500 rounded hover:bg-blue-600"
-                >
+                </Button>
+                <Button type="submit" variant="primary">
                   Speichern
-                </button>
+                </Button>
               </div>
             </form>
           </div>
@@ -710,19 +690,12 @@ export default function FuhrparkPage() {
                 />
               </div>
               <div className="flex gap-2 justify-end mt-4">
-                <button
-                  type="button"
-                  onClick={() => setShowDriverModal(false)}
-                  className="px-4 py-2 text-gray-700 bg-gray-100 rounded hover:bg-gray-200"
-                >
+                <Button variant="secondary" onClick={() => setShowDriverModal(false)}>
                   Abbrechen
-                </button>
-                <button
-                  type="submit"
-                  className="px-4 py-2 text-white bg-blue-500 rounded hover:bg-blue-600"
-                >
+                </Button>
+                <Button type="submit" variant="primary">
                   Speichern
-                </button>
+                </Button>
               </div>
             </form>
           </div>
