@@ -1,0 +1,197 @@
+"use client";
+
+import { useState, useEffect, Suspense } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { fahrtenbuchAPI } from "@/lib/api/fahrtenbuch";
+import { Button } from "@/components/atoms/Button";
+import { Input } from "@/components/atoms/Input";
+import { Select } from "@/components/atoms/Select";
+import { ArrowLeft } from "@/components/icons/lucide-compat";
+
+function NewFahrtForm() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const [loading, setLoading] = useState(false);
+  const [formData, setFormData] = useState({
+    vehicleId: searchParams.get("vehicleId") || "",
+    startMileage: "",
+    startLocation: "",
+    endLocation: "",
+    purpose: "",
+    reason: "tour",
+    startedAt: new Date().toISOString().slice(0, 16),
+    notes: "",
+  });
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [vehicles, setVehicles] = useState<any[]>([]);
+
+  useEffect(() => {
+    fetchVehicles();
+  }, []);
+
+  async function fetchVehicles() {
+    try {
+      const data = await fahrtenbuchAPI.getLogbook();
+      const uniqueVehicles = Array.from(
+        new Map(data.map((e) => [e.vehicleId, { id: e.vehicleId, name: e.vehicleName }])).values()
+      );
+      setVehicles(uniqueVehicles);
+    } catch (error) {
+      console.error("Failed to fetch vehicles:", error);
+    }
+  }
+
+  const validate = () => {
+    const newErrors: Record<string, string> = {};
+    if (!formData.vehicleId) newErrors.vehicleId = "Fahrzeug erforderlich";
+    if (!formData.startMileage) newErrors.startMileage = "Kilometerstand erforderlich";
+    if (!formData.startLocation) newErrors.startLocation = "Startort erforderlich";
+    if (!formData.endLocation) newErrors.endLocation = "Zielort erforderlich";
+    if (!formData.purpose) newErrors.purpose = "Reisezweck erforderlich";
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!validate()) return;
+
+    setLoading(true);
+    try {
+      await fahrtenbuchAPI.createLogbookEntry({
+        vehicleId: formData.vehicleId,
+        userId: "current-user",
+        reason: formData.reason as any,
+        startedAt: new Date(formData.startedAt).toISOString(),
+        startMileage: Number.parseInt(formData.startMileage),
+        startLocation: formData.startLocation,
+        endLocation: formData.endLocation,
+        purpose: formData.purpose,
+        notes: formData.notes || undefined,
+      });
+      router.push("/fahrtenbuch");
+    } catch (error) {
+      console.error("Failed to create entry:", error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleChange = (field: string, value: string) => {
+    setFormData((prev) => ({ ...prev, [field]: value }));
+    if (errors[field]) {
+      setErrors((prev) => ({ ...prev, [field]: "" }));
+    }
+  };
+
+  return (
+    <div className="p-4">
+      <div className="flex items-center gap-2 mb-4">
+        <button
+          type="button"
+          onClick={() => router.back()}
+          className="p-2 hover:bg-slate-100 dark:hover:bg-slate-800 rounded"
+        >
+          <ArrowLeft className="h-5 w-5" />
+        </button>
+        <h1 className="text-2xl font-bold text-slate-900 dark:text-slate-50">Neue Fahrt</h1>
+      </div>
+
+      <form onSubmit={handleSubmit} className="space-y-4">
+        <Select
+          label="Fahrzeug"
+          value={formData.vehicleId}
+          onChange={(e) => handleChange("vehicleId", e.target.value)}
+          error={errors.vehicleId}
+        >
+          <option value="">Bitte wählen</option>
+          {vehicles.map((v) => (
+            <option key={v.id} value={v.id}>
+              {v.name || v.id}
+            </option>
+          ))}
+        </Select>
+
+        <Input
+          label="Kilometerstand (Start)"
+          type="number"
+          value={formData.startMileage}
+          onChange={(e) => handleChange("startMileage", e.target.value)}
+          error={errors.startMileage}
+          placeholder="z.B. 12345"
+        />
+
+        <Input
+          label="Startort"
+          value={formData.startLocation}
+          onChange={(e) => handleChange("startLocation", e.target.value)}
+          error={errors.startLocation}
+          placeholder="z.B. Büro"
+        />
+
+        <Input
+          label="Zielort"
+          value={formData.endLocation}
+          onChange={(e) => handleChange("endLocation", e.target.value)}
+          error={errors.endLocation}
+          placeholder="z.B. Klient Müller"
+        />
+
+        <Input
+          label="Reisezweck"
+          value={formData.purpose}
+          onChange={(e) => handleChange("purpose", e.target.value)}
+          error={errors.purpose}
+          placeholder="z.B. Hausbesuch"
+        />
+
+        <Select
+          label="Grund"
+          value={formData.reason}
+          onChange={(e) => handleChange("reason", e.target.value)}
+        >
+          <option value="tour">Tour</option>
+          <option value="maintenance">Wartung</option>
+          <option value="private_use">Privat</option>
+          <option value="other">Sonstiges</option>
+        </Select>
+
+        <Input
+          label="Datum und Uhrzeit"
+          type="datetime-local"
+          value={formData.startedAt}
+          onChange={(e) => handleChange("startedAt", e.target.value)}
+        />
+
+        <Input
+          label="Notizen (optional)"
+          value={formData.notes}
+          onChange={(e) => handleChange("notes", e.target.value)}
+          placeholder="Zusätzliche Informationen"
+        />
+
+        <div className="flex gap-3 pt-4">
+          <Button
+            type="button"
+            variant="secondary"
+            onClick={() => router.back()}
+            className="flex-1"
+          >
+            Abbrechen
+          </Button>
+          <Button type="submit" variant="primary" isLoading={loading} className="flex-1">
+            Speichern
+          </Button>
+        </div>
+      </form>
+    </div>
+  );
+}
+
+export default function NewFahrtPage() {
+  return (
+    <Suspense fallback={<div className="p-4 text-center">Lade...</div>}>
+      <NewFahrtForm />
+    </Suspense>
+  );
+}
