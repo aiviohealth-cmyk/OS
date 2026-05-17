@@ -82,7 +82,7 @@ interface PunktwerteFormData {
   gueltigAb: string;
 }
 
-type Tab = "organisation" | "leistungen" | "fuhrpark" | "punktwerte";
+type Tab = "organisation" | "leistungen" | "fuhrpark";
 
 // ─── Toast ───────────────────────────────────────────────────────────────────
 
@@ -105,7 +105,6 @@ const TABS: { key: Tab; label: string }[] = [
   { key: "organisation", label: "Organisationsdaten" },
   { key: "leistungen", label: "Leistungskataloge" },
   { key: "fuhrpark", label: "Fuhrparkverwaltung" },
-  { key: "punktwerte", label: "Punktwerte" },
 ];
 
 function TabBar({ active, onChange }: { active: Tab; onChange: (t: Tab) => void }) {
@@ -656,6 +655,8 @@ function LeistungenTab({ onSaved }: { onSaved: (msg: string) => void }) {
   const [showPrivatleistungModal, setShowPrivatleistungModal] = useState<Privatleistung | null>(
     null
   );
+  const [showPunktwertDialog, setShowPunktwertDialog] = useState(false);
+  const [punktwerteRefresh, setPunktwerteRefresh] = useState(0);
 
   useEffect(() => {
     apiClient
@@ -997,6 +998,36 @@ function LeistungenTab({ onSaved }: { onSaved: (msg: string) => void }) {
           onSaved={handlePrivatleistungSaved}
         />
       )}
+
+      {/* ─── Punktwerte ─── */}
+      <div className="mt-8">
+        <div className="flex items-center justify-between mb-4">
+          <div>
+            <h3 className="text-lg font-semibold">Punktwerte</h3>
+            <p className="text-sm text-muted-foreground">
+              Bundesland-spezifische Punktwerte für die Abrechnung
+            </p>
+          </div>
+          <Button
+            type="button"
+            variant="primary"
+            size="sm"
+            onClick={() => setShowPunktwertDialog(true)}
+          >
+            + Punktwert hinzufügen
+          </Button>
+        </div>
+        <PunktwerteSection onSaved={onSaved} refreshTrigger={punktwerteRefresh} />
+        <PunktwerteDialog
+          isOpen={showPunktwertDialog}
+          onClose={() => setShowPunktwertDialog(false)}
+          onSaved={() => {
+            setShowPunktwertDialog(false);
+            setPunktwerteRefresh((n) => n + 1);
+            onSaved("Punktwert hinzugefügt");
+          }}
+        />
+      </div>
     </div>
   );
 }
@@ -1119,10 +1150,15 @@ function PunktwerteDialog({
   );
 }
 
-function PunktwerteTab({ onSaved }: { onSaved: (msg: string) => void }) {
+function PunktwerteSection({
+  onSaved,
+  refreshTrigger,
+}: {
+  onSaved: (msg: string) => void;
+  refreshTrigger?: number;
+}) {
   const [entries, setEntries] = useState<PunktwerteEintrag[]>([]);
   const [loading, setLoading] = useState(true);
-  const [showDialog, setShowDialog] = useState(false);
   const [deletingId, setDeletingId] = useState<string | null>(null);
 
   const loadEntries = useCallback(() => {
@@ -1138,9 +1174,10 @@ function PunktwerteTab({ onSaved }: { onSaved: (msg: string) => void }) {
       .finally(() => setLoading(false));
   }, []);
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: refreshTrigger is used to force reload when dialog saves
   useEffect(() => {
     loadEntries();
-  }, [loadEntries]);
+  }, [loadEntries, refreshTrigger]);
 
   async function handleDelete(id: string) {
     if (!confirm("Diesen Punktwert-Eintrag wirklich löschen?")) return;
@@ -1150,7 +1187,6 @@ function PunktwerteTab({ onSaved }: { onSaved: (msg: string) => void }) {
       setEntries((prev) => prev.filter((e) => e.id !== id));
       onSaved("Punktwert gelöscht");
     } catch {
-      // handle error
     } finally {
       setDeletingId(null);
     }
@@ -1158,16 +1194,6 @@ function PunktwerteTab({ onSaved }: { onSaved: (msg: string) => void }) {
 
   return (
     <div className="space-y-4">
-      <div className="flex justify-between items-center">
-        <p className="text-sm text-slate-500">
-          {entries.filter((e) => e.gueltigBis === null).length} aktuelle / {entries.length}{" "}
-          historische Einträge
-        </p>
-        <Button type="button" variant="primary" size="sm" onClick={() => setShowDialog(true)}>
-          + Punktwert hinzufügen
-        </Button>
-      </div>
-
       {loading ? (
         <div className="py-12 text-center text-slate-400 text-sm">Lädt…</div>
       ) : entries.length === 0 ? (
@@ -1242,18 +1268,6 @@ function PunktwerteTab({ onSaved }: { onSaved: (msg: string) => void }) {
             </tbody>
           </table>
         </div>
-      )}
-
-      {showDialog && (
-        <PunktwerteDialog
-          isOpen={showDialog}
-          onClose={() => setShowDialog(false)}
-          onSaved={() => {
-            setShowDialog(false);
-            loadEntries();
-            onSaved("Punktwert hinzugefügt");
-          }}
-        />
       )}
     </div>
   );
@@ -2030,7 +2044,6 @@ export default function MeinPflegedienstPage() {
             ))}
           {activeTab === "leistungen" && <LeistungenTab onSaved={setToast} />}
           {activeTab === "fuhrpark" && <FuhrparkTab onSaved={setToast} />}
-          {activeTab === "punktwerte" && <PunktwerteTab onSaved={setToast} />}
         </div>
       </div>
 

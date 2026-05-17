@@ -66,6 +66,7 @@ export class PatientCarePeriodsService {
       const result = await tx
         .insert(patientCarePeriods)
         .values({
+          tenantId: this.tenantId,
           patientId,
           startDate: data.startDate,
           endDate: data.endDate,

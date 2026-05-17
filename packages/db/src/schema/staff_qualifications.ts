@@ -1,6 +1,22 @@
-import { pgTable, text, timestamp, date } from "drizzle-orm/pg-core";
+import { pgTable, text, timestamp, date, pgEnum } from "drizzle-orm/pg-core";
 import { tenants } from "./tenants.js";
 import { staff } from "./staff.js";
+
+export const qualificationCategoryEnum = pgEnum("qualification_category_type", [
+  "berufsabschluss",
+  "zusatzqualifikation",
+  "fortbildung",
+  "impfnachweis",
+  "sprachnachweis",
+]);
+
+export const impfTypEnum = pgEnum("impf_typ_type", [
+  "covid",
+  "hepatitis_b",
+  "masern",
+  "tuberkulose",
+  "influenza",
+]);
 
 export const staffQualifications = pgTable("staff_qualifications", {
   id: text("id").primaryKey().default("gen_random_uuid()"),
@@ -11,6 +27,11 @@ export const staffQualifications = pgTable("staff_qualifications", {
     .notNull()
     .references(() => staff.id, { onDelete: "cascade" }),
   qualificationName: text("qualification_name").notNull(),
+  qualificationCategory: qualificationCategoryEnum("qualification_category")
+    .notNull()
+    .default("berufsabschluss"),
+  impfTyp: impfTypEnum("impf_typ"),
+  expiryDate: date("expiry_date"),
   issuedAt: date("issued_at"),
   expiresAt: date("expires_at"),
   certificateStorageKey: text("certificate_storage_key"),

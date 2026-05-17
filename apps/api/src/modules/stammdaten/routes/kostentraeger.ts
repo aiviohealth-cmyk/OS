@@ -21,7 +21,7 @@ export async function registerKostentraegerRoutes(fastify: any) {
           type: "object",
           properties: {
             page: { type: "number", default: 1 },
-            limit: { type: "number", default: 50 },
+            limit: { type: "number", default: 10 },
             search: { type: "string" },
             type: { type: "string" },
             active: { type: "boolean" },
@@ -32,7 +32,7 @@ export async function registerKostentraegerRoutes(fastify: any) {
     async (request: FastifyRequest, reply: FastifyReply) => {
       try {
         const tenantId = (request.user as any).tenantId;
-        const { page = 1, limit = 50, search, type, active } = request.query as any;
+        const { page = 1, limit = 10, search, type, active } = request.query as any;
 
         const service = new KostentraegerService(tenantId);
         const result = await service.list(page, limit, {
@@ -41,8 +41,16 @@ export async function registerKostentraegerRoutes(fastify: any) {
           active: active === "true" ? true : active === "false" ? false : undefined,
         });
 
+        // Transform to autocomplete-friendly format
+        const formattedData = result.data.map((item: any) => ({
+          id: item.id,
+          name: item.name,
+          ikNummer: item.ikNummer,
+          type: item.type,
+        }));
+
         return reply.code(200).send({
-          data: result.data,
+          data: formattedData,
           meta: {
             page,
             limit,

@@ -470,6 +470,27 @@
       "when": 1778890000000,
       "tag": "0071_shifts_tour_fields",
       "breakpoints": true
+    },
+    {
+      "idx": 67,
+      "version": "7",
+      "when": 1747476000000,
+      "tag": "0072_care_periods_tenant_id",
+      "breakpoints": true
+    },
+    {
+      "idx": 68,
+      "version": "7",
+      "when": 1747476000001,
+      "tag": "0073_care_interruptions",
+      "breakpoints": true
+    },
+    {
+      "idx": 69,
+      "version": "7",
+      "when": 1747483200000,
+      "tag": "0074_staff_muss_felder",
+      "breakpoints": true
     }
   ]
 }

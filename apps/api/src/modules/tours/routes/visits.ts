@@ -1,9 +1,8 @@
 // @ts-nocheck
 import { z } from "zod";
 import { createTenantDb, asTenantId } from "@aivio/db";
-import { visits, tours, staff } from "@aivio/db";
-import { leftJoin } from "@aivio/db";
-import { eq, and, asc, sql, isNull } from "@aivio/db";
+import { visits, tours, staff, patients, careInterruptions } from "@aivio/db";
+import { leftJoin, eq, and, asc, sql, isNull, or } from "@aivio/db";
 import { checkEventsService } from "../services/check-events.js";
 import { broadcast } from "../services/sse-broker.js";
 import { autoAssignService } from "../services/auto-assign.js";
@@ -69,6 +68,18 @@ export async function visitsRoutes(fastify: any) {
         conditions.push(eq(visits.status, status as any));
       }
 
+      // Build subquery to exclude visits for patients with active care interruptions
+      const activeInterruptionSubquery = sql`
+        EXISTS (
+          SELECT 1 FROM care_interruptions ci
+          INNER JOIN patients p ON p.id = ci.patient_id
+          WHERE p.id = visits.patient_id
+            AND ci.tenant_id = ${tenantId}
+            AND ci.start_date <= CURRENT_DATE
+            AND (ci.end_date IS NULL OR ci.end_date > CURRENT_DATE)
+        )
+      `;
+
       let query: any;
       if (staffId) {
         // LEFT JOIN with tours + post-filter: visit.staffId === staffId || tour.staffId === staffId
@@ -76,7 +87,19 @@ export async function visitsRoutes(fastify: any) {
           .select()
           .from(visits)
           .leftJoin(tours, eq(visits.tourId, tours.id))
-          .where(and(...conditions))
+          .where(
+            and(
+              ...conditions,
+              sql`NOT EXISTS (
+                SELECT 1 FROM care_interruptions ci
+                INNER JOIN patients p ON p.id = ci.patient_id
+                WHERE p.id = visits.patient_id
+                  AND ci.tenant_id = ${tenantId}
+                  AND ci.start_date <= CURRENT_DATE
+                  AND (ci.end_date IS NULL OR ci.end_date > CURRENT_DATE)
+              )` as any
+            )
+          )
           .orderBy(asc(visits.sortOrder), asc(visits.scheduledAt));
 
         // Post-filter: keep visits where staff matches (either via visit.staffId or tour.staffId)
@@ -94,7 +117,19 @@ export async function visitsRoutes(fastify: any) {
       const result = await db
         .select()
         .from(visits)
-        .where(and(...conditions))
+        .where(
+          and(
+            ...conditions,
+            sql`NOT EXISTS (
+              SELECT 1 FROM care_interruptions ci
+              INNER JOIN patients p ON p.id = ci.patient_id
+              WHERE p.id = visits.patient_id
+                AND ci.tenant_id = ${tenantId}
+                AND ci.start_date <= CURRENT_DATE
+                AND (ci.end_date IS NULL OR ci.end_date > CURRENT_DATE)
+            )` as any
+          )
+        )
         .orderBy(asc(visits.sortOrder), asc(visits.scheduledAt));
 
       return reply.send(result);

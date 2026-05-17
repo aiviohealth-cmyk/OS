@@ -1,6 +1,6 @@
 // @ts-nocheck
 import { createTenantDb, asTenantId } from "@aivio/db";
-import { tours, visits, staff, patients, tourAutoAssignDrafts } from "@aivio/db";
+import { tours, visits, staff, patients, tourAutoAssignDrafts, careInterruptions } from "@aivio/db";
 import type { TourAutoAssignDraft, AutoAssignProposal } from "@aivio/db";
 import { eq, and, asc, isNull, sql } from "@aivio/db";
 
@@ -109,7 +109,7 @@ export class AutoAssignService {
       .where(and(eq(staff.tenantId, tenantId)));
     const staffMap = new Map(staffRows.map((s) => [s.id, s]));
 
-    // Load all unassigned visits for this date
+    // Load all unassigned visits for this date (excluding patients with active interruptions)
     const unassignedVisitRows = await db
       .select()
       .from(visits)
@@ -117,7 +117,15 @@ export class AutoAssignService {
         and(
           eq(visits.tenantId, tenantId),
           isNull(visits.tourId),
-          sql`${visits.scheduledAt}::date = ${date}::date`
+          sql`${visits.scheduledAt}::date = ${date}::date`,
+          sql`NOT EXISTS (
+            SELECT 1 FROM care_interruptions ci
+            INNER JOIN patients p ON p.id = ci.patient_id
+            WHERE p.id = visits.patient_id
+              AND ci.tenant_id = ${tenantId}
+              AND ci.start_date <= CURRENT_DATE
+              AND (ci.end_date IS NULL OR ci.end_date > CURRENT_DATE)
+          )` as any
         )
       )
       .orderBy(asc(visits.scheduledAt));

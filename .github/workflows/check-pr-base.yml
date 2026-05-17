@@ -1,0 +1,35 @@
+name: Block PRs targeting main from feature branches
+
+on:
+  pull_request:
+    branches: [main]
+
+jobs:
+  check-pr-base:
+    name: Enforce develop → main only
+    runs-on: ubuntu-latest
+    steps:
+      - name: Reject feature branch PRs targeting main
+        run: |
+          HEAD_BRANCH="${{ github.head_ref }}"
+          echo "PR source branch: $HEAD_BRANCH"
+
+          # Only develop and release/* / hotfix/* branches may target main
+          if [[ "$HEAD_BRANCH" == "develop" ]] || \
+             [[ "$HEAD_BRANCH" == release/* ]] || \
+             [[ "$HEAD_BRANCH" == hotfix/* ]]; then
+            echo "✅ Allowed: $HEAD_BRANCH → main"
+            exit 0
+          fi
+
+          echo "❌ ERROR: Feature branches must target 'develop', not 'main'."
+          echo ""
+          echo "  Source branch : $HEAD_BRANCH"
+          echo "  Requested base: main"
+          echo ""
+          echo "ACTION REQUIRED:"
+          echo "  1. Close this PR"
+          echo "  2. Reopen against 'develop': gh pr create --base develop"
+          echo ""
+          echo "See GRAAAAAA-2233 for context."
+          exit 1

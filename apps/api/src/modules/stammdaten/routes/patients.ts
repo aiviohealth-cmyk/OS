@@ -7,6 +7,7 @@ import {
   PatientFilterSchema,
 } from "../../../schemas/stammdaten.js";
 import { EventsService, EventTypes } from "../../events/index.js";
+import { CareInterruptionsService } from "../services/care-interruptions.js";
 
 const eventsSvc = new EventsService();
 
@@ -28,6 +29,7 @@ export async function registerPatientRoutes(fastify: any) {
             status: { type: "string" },
             pflegeGrad: { type: "string" },
             kostentraegerId: { type: "string" },
+            excludeInterrupted: { type: "boolean", default: false },
           },
         },
       },
@@ -36,14 +38,34 @@ export async function registerPatientRoutes(fastify: any) {
       try {
         const tenantId = (request.user as any).tenantId;
         const params = PaginationSchema.merge(PatientFilterSchema).parse(request.query);
+        const query = request.query as Record<string, unknown>;
+        const excludeInterrupted =
+          query.excludeInterrupted === true || query.excludeInterrupted === "true";
 
         const service = new PatientsService(tenantId);
-        const result = await service.list(params.page, params.limit, {
+        let result = await service.list(params.page, params.limit, {
           search: params.search,
           status: params.status,
           pflegeGrad: params.pflegeGrad,
           kostentraegerId: params.kostentraegerId,
         });
+
+        if (excludeInterrupted) {
+          const interruptionService = new CareInterruptionsService(tenantId);
+          const patientsWithActiveInterruption = new Set<string>();
+
+          for (const patient of result.data) {
+            const activeInterruption = await interruptionService.getActiveInterruption(patient.id);
+            if (activeInterruption) {
+              patientsWithActiveInterruption.add(patient.id);
+            }
+          }
+
+          result = {
+            ...result,
+            data: result.data.filter((p) => !patientsWithActiveInterruption.has(p.id)),
+          };
+        }
 
         return reply.code(200).send({
           data: result.data,

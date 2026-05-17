@@ -1,5 +1,5 @@
 import type { FastifyRequest, FastifyReply } from "fastify";
-import { createTenantDb, users, eq, and, employeeSubTenants } from "@aivio/db";
+import { createTenantDb, users, eq, and, employeeSubTenants, staff as staffTable } from "@aivio/db";
 
 export async function registerListUsersRoute(fastify: any) {
   fastify.get(
@@ -28,6 +28,14 @@ export async function registerListUsersRoute(fastify: any) {
         const result = await Promise.all(
           allUsers.map(async (u) => {
             let subTenantIds: string[] = [];
+            let staffData: {
+              primaryQualification?: string | null;
+              driverLicenseClass?: string | null;
+              homeLatitude?: number | null;
+              homeLongitude?: number | null;
+              languages?: string[] | null;
+            } = {};
+
             try {
               const subTenantRows = await db
                 .select({ subTenantId: employeeSubTenants.subTenantId })
@@ -36,6 +44,31 @@ export async function registerListUsersRoute(fastify: any) {
               subTenantIds = subTenantRows.map((st) => st.subTenantId);
             } catch {
               // employee_sub_tenants may not be populated for all tenants
+            }
+
+            try {
+              const staffRows: any[] = await db
+                .select({
+                  primaryQualification: (staffTable as any).primaryQualification,
+                  driverLicenseClass: (staffTable as any).driverLicenseClass,
+                  homeLatitude: (staffTable as any).homeLatitude,
+                  homeLongitude: (staffTable as any).homeLongitude,
+                  languages: (staffTable as any).languages,
+                })
+                .from(staffTable as any)
+                .where(eq((staffTable as any).userId, u.id));
+              if (staffRows.length > 0) {
+                const s = staffRows[0];
+                staffData = {
+                  primaryQualification: s.primaryQualification,
+                  driverLicenseClass: s.driverLicenseClass,
+                  homeLatitude: s.homeLatitude,
+                  homeLongitude: s.homeLongitude,
+                  languages: s.languages,
+                };
+              }
+            } catch {
+              // staff table may not be populated for all users
             }
 
             return {
@@ -47,6 +80,7 @@ export async function registerListUsersRoute(fastify: any) {
               roles: u.roles,
               scopeLevel: "tenant" as const,
               subTenantIds,
+              ...staffData,
             };
           })
         );
