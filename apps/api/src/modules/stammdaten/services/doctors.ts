@@ -1,4 +1,3 @@
-// @ts-nocheck — doctors DB schema (doctors, patientDoctors tables) not yet migrated
 import { type TenantId, createTenantDb, doctors, patientDoctors, patients } from "@aivio/db";
 import { eq, and, desc, sql } from "@aivio/db";
 import type {

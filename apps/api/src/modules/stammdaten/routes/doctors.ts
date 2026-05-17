@@ -1,4 +1,3 @@
-// @ts-nocheck — doctors DB schema (doctors, patientDoctors tables) not yet migrated
 import type { FastifyRequest, FastifyReply } from "fastify";
 import { DoctorsService } from "../services/doctors.js";
 import {

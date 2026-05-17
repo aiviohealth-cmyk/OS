@@ -357,6 +357,92 @@ if (existingGkv.length === 0) {
   console.log("GKV directory already seeded, skipping");
 }
 
+// Kostentraeger seeding ( Pflegekassen, Krankenkassen, Sozialhilfe, Privat )
+const existingKostentraeger = await db
+  .select({ id: schema.kostentraeger.id })
+  .from(schema.kostentraeger)
+  .where(eq(schema.kostentraeger.tenantId, effectiveTenantId))
+  .limit(1);
+
+if (existingKostentraeger.length === 0) {
+  const kostentraegerEntries: (typeof schema.kostentraeger.$inferInsert)[] = [
+    {
+      tenantId: effectiveTenantId,
+      name: "AOK Rheinland/Hamburg",
+      ikNummer: "260123456",
+      type: "pflegekasse",
+      active: true,
+    },
+    {
+      tenantId: effectiveTenantId,
+      name: "Techniker Krankenkasse",
+      ikNummer: "261101220",
+      type: "krankenversicherung",
+      active: true,
+    },
+    {
+      tenantId: effectiveTenantId,
+      name: "Barmer",
+      ikNummer: "260400397",
+      type: "krankenversicherung",
+      active: true,
+    },
+    {
+      tenantId: effectiveTenantId,
+      name: "DAK-Gesundheit",
+      ikNummer: "260600352",
+      type: "krankenversicherung",
+      active: true,
+    },
+    {
+      tenantId: effectiveTenantId,
+      name: "AOK Baden-Württemberg",
+      ikNummer: "260101220",
+      type: "pflegekasse",
+      active: true,
+    },
+    {
+      tenantId: effectiveTenantId,
+      name: "AOK NordWest",
+      ikNummer: "260201220",
+      type: "pflegekasse",
+      active: true,
+    },
+    {
+      tenantId: effectiveTenantId,
+      name: "Knappschaft",
+      ikNummer: "261201220",
+      type: "pflegekasse",
+      active: true,
+    },
+    {
+      tenantId: effectiveTenantId,
+      name: "Sozialhilfe Träger NRW",
+      ikNummer: "260700123",
+      type: "sozialhilfe",
+      active: true,
+    },
+    {
+      tenantId: effectiveTenantId,
+      name: "Privatversicherung",
+      ikNummer: null,
+      type: "privat",
+      active: true,
+    },
+    {
+      tenantId: effectiveTenantId,
+      name: "BKK VBU",
+      ikNummer: "260801220",
+      type: "krankenversicherung",
+      active: true,
+    },
+  ];
+  await db.insert(schema.kostentraeger).values(kostentraegerEntries);
+  console.log(`✅ Seeded ${kostentraegerEntries.length} Kostenträger entries`);
+} else {
+  console.log("Kostenträger already seeded, skipping");
+}
+
 // Teilmandanten (sub-tenants) — seed idempotently by name
 const demoSubTenants = [
   { name: "Zentrale Düsseldorf", isActive: true, isDraft: false },

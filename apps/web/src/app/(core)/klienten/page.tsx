@@ -9,6 +9,8 @@ import { AddressAutocomplete } from "@/components/molecules/AddressAutocomplete"
 import { Icd10Combobox } from "@/components/molecules/Icd10Combobox";
 import { ÄrzteSection } from "@/components/molecules/ärzte";
 import { KostentraegerSearchCombobox } from "@/components/molecules/KostentraegerSearchCombobox";
+import { KontakteSection } from "@/components/molecules/Kontakte";
+import { PflegegradVerlauf } from "@/components/molecules/PflegegradVerlauf";
 
 type StatusFilter = "all" | "active" | "interessent" | "archiv";
 type KlientStatus = "active" | "interessent" | "archiv";
@@ -993,19 +995,14 @@ function StammdatenTab({
         onSave={(notes, diagnosen) => setLocalKlient((prev) => ({ ...prev, notes, diagnosen }))}
       />
 
-      {/* Section 6: Versorgung */}
+      {/* Section 6: Pflegegradhistorie */}
       <AccordionSection
-        id="versorgung"
-        title="Versorgung"
-        isOpen={openSections.versorgung}
-        onToggle={() => toggleSection("versorgung")}
+        id="pflegegradhistorie"
+        title="Pflegegradhistorie"
+        isOpen={openSections.pflegegradhistorie}
+        onToggle={() => toggleSection("pflegegradhistorie")}
       >
-        <VersorgungSection
-          localKlient={localKlient}
-          onUpdate={(verlauf) =>
-            setLocalKlient((prev) => ({ ...prev, pflegegradVerlauf: verlauf }))
-          }
-        />
+        <PflegegradVerlauf patientId={klient.id} />
       </AccordionSection>
 
       {/* Section 7: Versorgungshistorie */}
@@ -1411,140 +1408,6 @@ function AbrechnungSection({
         </dl>
       )}
     </AccordionSection>
-  );
-}
-
-function VersorgungSection({
-  localKlient,
-  onUpdate,
-}: {
-  localKlient: Klient;
-  onUpdate: (verlauf: Klient["pflegegradVerlauf"]) => void;
-}) {
-  const [isAdding, setIsAdding] = useState(false);
-  const [newGrad, setNewGrad] = useState("PG1");
-  const [newAb, setNewAb] = useState(new Date().toISOString().split("T")[0]!);
-
-  const verlauf = localKlient.pflegegradVerlauf ?? [];
-
-  const handleAdd = () => {
-    const entry = { pflegeGrad: newGrad, gueltigAb: newAb };
-    const updated = [entry, ...verlauf.map((v) => ({ ...v, gueltigBis: v.gueltigBis ?? newAb }))];
-    onUpdate(updated);
-    setIsAdding(false);
-    setNewGrad("PG1");
-    setNewAb(new Date().toISOString().split("T")[0]!);
-  };
-
-  return (
-    <div className="space-y-3">
-      <div className="flex items-center justify-between">
-        <h3 className="text-sm font-semibold text-gray-900">Pflegegrad-Verlauf</h3>
-        <button
-          type="button"
-          onClick={() => setIsAdding(true)}
-          className="flex items-center gap-1.5 px-3 py-1.5 bg-blue-600 text-white text-xs font-semibold rounded-lg hover:bg-blue-700"
-        >
-          <span className="text-lg leading-none">+</span> Hinzufügen
-        </button>
-      </div>
-      {isAdding && (
-        <div className="bg-gray-50 border border-gray-200 rounded-lg p-3 space-y-3">
-          <div className="flex items-center gap-3">
-            <label htmlFor="new-pg-select" className="text-xs text-gray-500 shrink-0 w-20">
-              Pflegegrad
-            </label>
-            <select
-              id="new-pg-select"
-              value={newGrad}
-              onChange={(e) => setNewGrad(e.target.value)}
-              className="flex-1 px-3 py-1.5 bg-white border border-gray-200 rounded text-sm focus:outline-none focus:ring-2 focus:ring-blue-400"
-            >
-              {["PG1", "PG2", "PG3", "PG4", "PG5"].map((pg) => (
-                <option key={pg} value={pg}>
-                  {pg}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div className="flex items-center gap-3">
-            <label htmlFor="new-ab-input" className="text-xs text-gray-500 shrink-0 w-20">
-              Gültig ab
-            </label>
-            <input
-              id="new-ab-input"
-              type="date"
-              value={newAb}
-              onChange={(e) => setNewAb(e.target.value)}
-              className="flex-1 px-3 py-1.5 bg-white border border-gray-200 rounded text-sm focus:outline-none focus:ring-2 focus:ring-blue-400"
-            />
-          </div>
-          <div className="flex justify-end gap-2">
-            <button
-              type="button"
-              onClick={() => setIsAdding(false)}
-              className="px-3 py-1.5 text-sm font-semibold bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200"
-            >
-              Abbrechen
-            </button>
-            <button
-              type="button"
-              onClick={handleAdd}
-              className="px-3 py-1.5 text-sm font-semibold bg-blue-600 text-white rounded-lg hover:bg-blue-700"
-            >
-              Speichern
-            </button>
-          </div>
-        </div>
-      )}
-      {verlauf.length === 0 ? (
-        <p className="text-sm text-gray-500 bg-gray-50 rounded-lg p-4 text-center">
-          Noch keine Einträge vorhanden
-        </p>
-      ) : (
-        <div className="bg-white border border-gray-200 rounded-lg overflow-hidden">
-          <table className="min-w-full divide-y divide-gray-200">
-            <thead className="bg-gray-50">
-              <tr>
-                <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Pflegegrad
-                </th>
-                <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Gültig ab
-                </th>
-                <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Gültig bis
-                </th>
-              </tr>
-            </thead>
-            <tbody className="bg-white divide-y divide-gray-200">
-              {[...verlauf]
-                .sort((a, b) => b.gueltigAb.localeCompare(a.gueltigAb))
-                .map((entry) => (
-                  <tr key={entry.gueltigAb} className="hover:bg-gray-50">
-                    <td className="px-4 py-3 whitespace-nowrap">
-                      <span
-                        className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${!entry.gueltigBis ? "bg-green-100 text-green-800" : "bg-gray-100 text-gray-800"}`}
-                      >
-                        {entry.pflegeGrad}
-                        {!entry.gueltigBis && " (aktuell)"}
-                      </span>
-                    </td>
-                    <td className="px-4 py-3 whitespace-nowrap text-sm text-gray-900">
-                      {new Date(entry.gueltigAb).toLocaleDateString("de-DE")}
-                    </td>
-                    <td className="px-4 py-3 whitespace-nowrap text-sm text-gray-900">
-                      {entry.gueltigBis
-                        ? new Date(entry.gueltigBis).toLocaleDateString("de-DE")
-                        : "aktuell"}
-                    </td>
-                  </tr>
-                ))}
-            </tbody>
-          </table>
-        </div>
-      )}
-    </div>
   );
 }
 
