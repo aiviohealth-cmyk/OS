@@ -255,7 +255,7 @@ jobs:
 
           # Seed demo data (idempotent)
           kubectl exec -n aivio-staging deployment/aivio-api -- \
-            node packages/db/dist/seed-demo.js 2>&1 || true
+            node packages/db/dist/seed-demo.js
           DEPLOY_SCRIPT
 
       - name: Post deployment status

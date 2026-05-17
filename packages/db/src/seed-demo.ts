@@ -227,12 +227,13 @@ const demoEmployees = [
 for (const emp of demoEmployees) {
   await db
     .insert(schema.users)
-    .values(emp)
+    .values({ ...emp, roles: [emp.role] })
     .onConflictDoUpdate({
       target: schema.users.email,
       set: {
         tenantId: effectiveTenantId,
         role: emp.role,
+        roles: [emp.role],
         passwordHash: emp.passwordHash,
         active: true,
       },
