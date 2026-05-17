@@ -241,7 +241,7 @@ function KlientenContent() {
       <aside
         className={`${
           selected ? "hidden md:flex" : "flex"
-        } flex-col relative bg-white border-r border-gray-200 md:sticky md:top-0 md:h-[calc(100vh-56px)] shrink-0 transition-all duration-200 overflow-hidden ${
+        } flex-col relative bg-white border-r border-gray-200 md:sticky md:top-0 md:h-[calc(100vh-56px)] shrink-0 transition-all duration-200 ${
           panelCollapsed ? "md:w-0" : "md:w-80"
         }`}
       >
@@ -262,7 +262,9 @@ function KlientenContent() {
         </button>
 
         {/* Panel content container - hidden when collapsed */}
-        <div className={`${panelCollapsed ? "invisible" : ""} flex flex-col h-full`}>
+        <div
+          className={`overflow-hidden ${panelCollapsed ? "invisible" : ""} flex flex-col h-full`}
+        >
           {/* Panel header */}
           <div className="flex items-center justify-between px-4 py-3 border-b border-gray-200 shrink-0">
             <h1 className="text-base font-bold text-gray-900">Klienten</h1>

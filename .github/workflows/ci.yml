@@ -13,7 +13,7 @@ on:
         default: ''
 
 env:
-  NODE_VERSION: "22"
+  NODE_VERSION: "24"
   PNPM_VERSION: "9.15.0"
 
 jobs:
@@ -58,6 +58,9 @@ jobs:
 
       - name: Check shared files integrity
         run: ./scripts/check-shared-files.sh
+
+      - name: Check for duplicate Fastify routes
+        run: node scripts/check-duplicate-routes.mjs
 
   test:
     name: Tests

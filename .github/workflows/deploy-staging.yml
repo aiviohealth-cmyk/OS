@@ -18,7 +18,7 @@ env:
   REGISTRY: ghcr.io
   IMAGE_PREFIX: ghcr.io/aivio-health
   DEPLOY_HOST: 178.105.36.41
-  NODE_VERSION: "22"
+  NODE_VERSION: "24"
   PNPM_VERSION: "9.15.0"
 
 jobs:

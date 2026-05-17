@@ -19,7 +19,7 @@ env:
   IMAGE_PREFIX: ghcr.io/aivio-health
   DEPLOY_HOST: 178.104.244.149  # aivio-prod Hetzner server
   LB_IP: 46.225.38.202          # Production Load Balancer
-  NODE_VERSION: "22"
+  NODE_VERSION: "24"
   PNPM_VERSION: "9.15.0"
 
 jobs:

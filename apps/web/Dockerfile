@@ -1,4 +1,4 @@
-FROM node:22-alpine AS base
+FROM node:24-alpine AS base
 RUN npm install -g pnpm@9.15.0
 
 # --- Dependencies ---
@@ -24,7 +24,7 @@ RUN pnpm --filter @aivio/ui build 2>/dev/null || true
 RUN pnpm --filter @aivio/web build
 
 # --- Runner ---
-FROM node:22-alpine AS runner
+FROM node:24-alpine AS runner
 WORKDIR /app
 ENV NODE_ENV=production
 ENV NEXT_TELEMETRY_DISABLED=1
