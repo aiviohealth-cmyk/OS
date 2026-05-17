@@ -30,6 +30,7 @@ export default function Nutzerverwaltung() {
   const [users, setUsers] = useState<User[]>([]);
   const [subTenants, setSubTenants] = useState<SubTenant[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [isCreating, setIsCreating] = useState(false);
@@ -37,14 +38,19 @@ export default function Nutzerverwaltung() {
   useEffect(() => {
     const load = async () => {
       try {
-        const [usersData, subData] = await Promise.all([getUsers(), getSubTenants()]);
+        const usersData = await getUsers();
         setUsers(usersData);
-        setSubTenants(subData);
-      } catch (error) {
-        console.error("Failed to load data:", error);
-      } finally {
-        setLoading(false);
+      } catch (err) {
+        console.error("Failed to load users:", err);
+        setError("Nutzer konnten nicht geladen werden.");
       }
+      try {
+        const subData = await getSubTenants();
+        setSubTenants(subData);
+      } catch (err) {
+        console.error("Failed to load sub-tenants:", err);
+      }
+      setLoading(false);
     };
     load();
   }, []);
@@ -118,6 +124,16 @@ export default function Nutzerverwaltung() {
 
   if (loading) {
     return <div className="p-4 text-center text-slate-500">Lädt…</div>;
+  }
+
+  if (error) {
+    return (
+      <div className="max-w-4xl mx-auto p-4">
+        <div className="bg-red-50 dark:bg-red-950 border border-red-200 dark:border-red-800 rounded-lg p-4">
+          <p className="text-red-800 dark:text-red-200 font-medium">{error}</p>
+        </div>
+      </div>
+    );
   }
 
   return (
