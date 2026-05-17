@@ -8,6 +8,7 @@ import { useTenant } from "@/contexts/TenantContext";
 import { AddressAutocomplete } from "@/components/molecules/AddressAutocomplete";
 import { Icd10Combobox } from "@/components/molecules/Icd10Combobox";
 import { ÄrzteSection } from "@/components/molecules/ärzte";
+import { KostentraegerSearchCombobox } from "@/components/molecules/KostentraegerSearchCombobox";
 
 type StatusFilter = "all" | "active" | "interessent" | "archiv";
 type KlientStatus = "active" | "interessent" | "archiv";
@@ -1270,6 +1271,7 @@ function AbrechnungSection({
     versicherungsnr: localKlient.versicherungsnr ?? "",
     pflegeGrad: localKlient.pflegeGrad ?? "",
     kostentraegerSelbstanteil: localKlient.kostentraegerSelbstanteil ?? ("selbst" as const),
+    kostentraegerId: "",
   });
 
   const handleSave = () => {
@@ -1290,13 +1292,16 @@ function AbrechnungSection({
             <label htmlFor="edit-kasse" className="text-xs text-gray-500 shrink-0">
               Kasse
             </label>
-            <input
-              id="edit-kasse"
-              type="text"
-              value={localData.krankenkasse}
-              onChange={(e) => setLocalData((p) => ({ ...p, krankenkasse: e.target.value }))}
-              className="flex-1 max-w-xs px-3 py-1.5 bg-gray-50 border border-gray-200 rounded text-sm text-right focus:outline-none focus:ring-2 focus:ring-blue-400"
-            />
+            <div className="flex-1 max-w-xs">
+              <KostentraegerSearchCombobox
+                value={localData.krankenkasse}
+                inputClass="w-full px-3 py-1.5 bg-gray-50 border border-gray-200 rounded text-sm text-right focus:outline-none focus:ring-2 focus:ring-blue-400"
+                onChange={(v) => setLocalData((p) => ({ ...p, krankenkasse: v }))}
+                onSelect={(name, id) =>
+                  setLocalData((p) => ({ ...p, krankenkasse: name, kostentraegerId: id }))
+                }
+              />
+            </div>
           </div>
           <div className="flex items-center justify-between gap-4 px-4 py-2.5">
             <label htmlFor="edit-versnr" className="text-xs text-gray-500 shrink-0">
@@ -1375,6 +1380,7 @@ function AbrechnungSection({
                   versicherungsnr: localKlient.versicherungsnr ?? "",
                   pflegeGrad: localKlient.pflegeGrad ?? "",
                   kostentraegerSelbstanteil: localKlient.kostentraegerSelbstanteil ?? "selbst",
+                  kostentraegerId: "",
                 });
                 setLocalEditing(true);
               }}
