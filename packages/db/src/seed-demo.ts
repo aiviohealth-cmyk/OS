@@ -2,7 +2,7 @@ import { scryptSync, randomBytes } from "node:crypto";
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
 import * as schema from "./schema/index.js";
-import { eq, sql } from "drizzle-orm";
+import { eq, sql, and } from "drizzle-orm";
 
 const connectionString = process.env["DATABASE_URL"];
 if (!connectionString) throw new Error("DATABASE_URL is required");
@@ -125,10 +125,10 @@ await db
   .onConflictDoUpdate({
     target: schema.tenants.id,
     set: {
-      name: "Test Pflegedienst",
-      slug: "test-pflegedienst",
+      name: "Pflegedienst Sonnenschein GmbH",
+      slug: "sonnenschein-pflegedienst",
       bundesland: "NRW",
-      ikNummer: "123456789",
+      ikNummer: "260123456",
     },
   });
 
@@ -163,7 +163,7 @@ const existing = await db
   .where(eq(schema.users.email, DEMO_EMAIL))
   .limit(1);
 
-let effectiveTenantId = TENANT_ID;
+const effectiveTenantId = TENANT_ID;
 
 if (existing.length === 0) {
   await db.insert(schema.users).values({
@@ -177,8 +177,12 @@ if (existing.length === 0) {
   });
   console.log(`✅ Board demo user created: ${DEMO_EMAIL} / ${DEMO_PASSWORD}`);
 } else {
-  effectiveTenantId = existing[0]!.tenantId ?? TENANT_ID;
-  console.log(`ℹ️  Board demo user already exists: ${DEMO_EMAIL} (tenant: ${effectiveTenantId})`);
+  // Always align board user to the canonical demo tenant so sub-tenants resolve correctly
+  await db
+    .update(schema.users)
+    .set({ tenantId: TENANT_ID })
+    .where(eq(schema.users.email, DEMO_EMAIL));
+  console.log(`ℹ️  Board demo user aligned to demo tenant: ${TENANT_ID}`);
 }
 
 console.log(`🔑 Seeding demo employees into tenant: ${effectiveTenantId}`);
@@ -336,6 +340,37 @@ if (existingGkv.length === 0) {
   console.log(`Seeded ${gkvEntries.length} GKV entries`);
 } else {
   console.log("GKV directory already seeded, skipping");
+}
+
+// Teilmandanten (sub-tenants) — seed idempotently by name
+const demoSubTenants = [
+  { name: "Zentrale Düsseldorf", isActive: true, isDraft: false },
+  { name: "Filiale Köln", isActive: true, isDraft: false },
+  { name: "Filiale Dortmund", isActive: true, isDraft: false },
+];
+
+for (const st of demoSubTenants) {
+  const existingSt = await db
+    .select({ id: schema.subTenants.id })
+    .from(schema.subTenants)
+    .where(and(eq(schema.subTenants.tenantId, TENANT_ID), eq(schema.subTenants.name, st.name)))
+    .limit(1);
+
+  if (existingSt.length === 0) {
+    await db.insert(schema.subTenants).values({
+      tenantId: TENANT_ID,
+      name: st.name,
+      isActive: st.isActive,
+      isDraft: st.isDraft,
+    });
+    console.log(`✅ Teilmandant erstellt: ${st.name}`);
+  } else {
+    await db
+      .update(schema.subTenants)
+      .set({ isActive: st.isActive, isDraft: st.isDraft })
+      .where(eq(schema.subTenants.id, existingSt[0]!.id));
+    console.log(`ℹ️  Teilmandant bereits vorhanden: ${st.name}`);
+  }
 }
 
 await client.end();

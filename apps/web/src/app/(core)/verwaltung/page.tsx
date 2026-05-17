@@ -5,8 +5,6 @@ import { useAuth } from "@/hooks/useAuth";
 import { ROLES } from "@/lib/auth";
 import { useTenant } from "@/contexts/TenantContext";
 import { useSubTenant } from "@/contexts/SubTenantContext";
-import type { SubTenant } from "@/lib/api/sub-tenants";
-import type { Tenant } from "@/lib/api/tenants";
 
 type ViewMode = "orgchart" | "tree" | "list";
 type NodeType = "gruppe" | "mandant" | "teilmandant";
@@ -18,12 +16,6 @@ interface TreeNode {
   status?: "active" | "inactive" | "draft";
   children?: TreeNode[];
 }
-
-const statusColors = {
-  active: "bg-green-500",
-  inactive: "bg-slate-400",
-  draft: "bg-yellow-400",
-} as const;
 
 const statusLabels = {
   active: "Aktiv",
@@ -93,6 +85,49 @@ function NodeCard({
   );
 }
 
+function OrgchartConnectorRow({
+  nodes,
+  lineHeight = "h-8",
+  gap = "px-4",
+  isReadOnly = false,
+}: {
+  nodes: TreeNode[];
+  lineHeight?: string;
+  gap?: string;
+  isReadOnly?: boolean;
+}) {
+  return (
+    <div className="flex items-start">
+      {nodes.map((node, index) => {
+        const isFirst = index === 0;
+        const isLast = index === nodes.length - 1;
+        const isOnly = nodes.length === 1;
+        return (
+          <div key={node.id} className={`flex flex-col items-center ${gap}`}>
+            {/* Connector: horizontal bar at top + vertical drop */}
+            <div className={`relative w-full flex justify-center ${lineHeight}`}>
+              {!isOnly && !isFirst && (
+                <div className="absolute right-1/2 top-0 left-0 h-px bg-slate-300 dark:bg-slate-600" />
+              )}
+              {!isOnly && !isLast && (
+                <div className="absolute left-1/2 top-0 right-0 h-px bg-slate-300 dark:bg-slate-600" />
+              )}
+              <div className="w-px h-full bg-slate-300 dark:bg-slate-600" />
+            </div>
+            <NodeCard node={node} isReadOnly={isReadOnly} />
+            {node.children && node.children.length > 0 && (
+              <>
+                <div className="w-px h-4 bg-slate-300 dark:bg-slate-600" />
+                <OrgchartConnectorRow nodes={node.children} lineHeight="h-4" gap="px-2" />
+              </>
+            )}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
 function OrgchartView({
   groupNode,
   isPDLView,
@@ -102,74 +137,16 @@ function OrgchartView({
 }) {
   return (
     <div className="w-full overflow-x-auto">
-      <div className="min-w-max p-6">
-        {/* Root node (Gruppe or Mandant header) */}
-        <div className="flex justify-center mb-8">
-          <NodeCard node={groupNode} isReadOnly={isPDLView} />
-        </div>
+      <div className="min-w-max p-6 flex flex-col items-center">
+        {/* Root node */}
+        <NodeCard node={groupNode} isReadOnly={isPDLView} />
 
-        {/* Connector line */}
+        {/* Children with connectors */}
         {groupNode.children && groupNode.children.length > 0 && (
-          <div className="relative">
-            {/* Vertical line from root */}
-            <div className="absolute left-1/2 top-0 w-px h-8 bg-slate-300 dark:bg-slate-600 -translate-x-1/2" />
-
-            {/* Horizontal line */}
-            <div className="absolute top-8 left-0 right-0 h-px bg-slate-300 dark:bg-slate-600" />
-
-            {/* Vertical lines to children */}
-            {groupNode.children.map((child, index) => (
-              <div
-                key={child.id}
-                className="absolute top-8 w-px h-8 bg-slate-300 dark:bg-slate-600"
-                style={{
-                  left: `${((index + 0.5) / (groupNode.children?.length || 1)) * 100}%`,
-                }}
-              />
-            ))}
-          </div>
-        )}
-
-        {/* Children nodes */}
-        {groupNode.children && groupNode.children.length > 0 && (
-          <div className="flex justify-center gap-4 pt-8">
-            {groupNode.children.map((child) => (
-              <div key={child.id} className="flex flex-col items-center">
-                <NodeCard node={child} />
-
-                {/* Third level (Teilmandanten) with connectors */}
-                {child.children && child.children.length > 0 && (
-                  <div className="relative mt-4">
-                    {/* Vertical line */}
-                    <div className="absolute left-1/2 top-0 w-px h-4 bg-slate-300 dark:bg-slate-600 -translate-x-1/2" />
-
-                    {/* Horizontal line */}
-                    <div className="absolute top-4 left-0 right-0 h-px bg-slate-300 dark:bg-slate-600" />
-
-                    {/* Vertical lines to grandchildren */}
-                    {child.children.map((grandchild, grandchildIndex) => (
-                      <div
-                        key={`connector-${grandchild.id}`}
-                        className="absolute top-4 w-px h-4 bg-slate-300 dark:bg-slate-600"
-                        style={{
-                          left: `${((grandchildIndex + 0.5) / (child.children?.length ?? 1)) * 100}%`,
-                        }}
-                      />
-                    ))}
-                  </div>
-                )}
-
-                {/* Third level nodes */}
-                {child.children && child.children.length > 0 && (
-                  <div className="flex gap-2 pt-4">
-                    {child.children.map((grandchild) => (
-                      <NodeCard key={grandchild.id} node={grandchild} />
-                    ))}
-                  </div>
-                )}
-              </div>
-            ))}
-          </div>
+          <>
+            <div className="w-px h-8 bg-slate-300 dark:bg-slate-600" />
+            <OrgchartConnectorRow nodes={groupNode.children} />
+          </>
         )}
       </div>
     </div>
