@@ -42,6 +42,8 @@ interface Leistungskomplex {
   name: string;
   description?: string | null;
   sgbType: "XI" | "V";
+  basePriceCents: number;
+  timeMinutes: number;
   isAktiviert: boolean;
 }
 
@@ -868,21 +870,12 @@ function LeistungenTab({ onSaved }: { onSaved: (msg: string) => void }) {
               key={lk.id}
               className="flex items-center gap-3 px-4 py-3 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
             >
-              <button
-                type="button"
-                role="switch"
-                aria-checked={lk.isAktiviert}
-                onClick={() => toggleLk(lk.id)}
-                className={`relative shrink-0 w-10 h-6 rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-1 ${
-                  lk.isAktiviert ? "bg-blue-600" : "bg-slate-300 dark:bg-slate-600"
-                }`}
-              >
-                <span
-                  className={`block w-4 h-4 bg-white rounded-full shadow transition-transform absolute top-1 ${
-                    lk.isAktiviert ? "left-5" : "left-1"
-                  }`}
-                />
-              </button>
+              <input
+                type="checkbox"
+                checked={lk.isAktiviert}
+                onChange={() => toggleLk(lk.id)}
+                className="h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500 shrink-0 cursor-pointer"
+              />
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2 flex-wrap">
                   <span className="text-xs font-mono text-slate-500">{lk.lkNumber}</span>
@@ -897,6 +890,13 @@ function LeistungenTab({ onSaved }: { onSaved: (msg: string) => void }) {
                   </span>
                 </div>
                 <p className="text-sm text-slate-900 dark:text-slate-50 truncate">{lk.name}</p>
+                <div className="flex items-center gap-3 mt-0.5 text-xs text-slate-500">
+                  <span>{lk.timeMinutes} min</span>
+                  <span>{(lk.basePriceCents / 100).toFixed(2).replace(".", ",")} €</span>
+                  {lk.description && (
+                    <span className="truncate">{lk.description}</span>
+                  )}
+                </div>
               </div>
             </div>
           ))}
