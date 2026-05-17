@@ -476,4 +476,192 @@ for (const st of demoSubTenants) {
   }
 }
 
+// Demo staff data with realistic Vollkostensatz values
+console.log("👥 Seeding demo staff with Vollkostensatz fields...");
+
+const demoStaff = [
+  {
+    tenantId: effectiveTenantId,
+    firstName: "Maria",
+    lastName: "Schmidt",
+    dateOfBirth: "1985-03-15",
+    gender: "female",
+    phone: "+49 201 1234567",
+    email: "maria.schmidt@pflege-demo.de",
+    street: "Hauptstraße",
+    houseNumber: "42",
+    postalCode: "40210",
+    city: "Düsseldorf",
+    qualifications: ["Pflegefachkraft", "HK"],
+    employmentType: "vollzeit" as const,
+    weeklyHours: 40,
+    startDate: "2020-01-15",
+    salutation: "frau" as const,
+    mobilePhone: "+49 151 12345678",
+    emergencyContact: {
+      name: "Thomas Schmidt",
+      relationship: "Ehepartner",
+      phone: "+49 201 9876543",
+    },
+    taxId: "12 345 678 901",
+    socialSecurityNumber: "65 270560 K 007",
+    taxClass: "1" as const,
+    religiousAffiliation: "roman_catholic" as const,
+    healthInsurance: "AOK Rheinland",
+    iban: "DE89 3704 0044 0532 0130 00",
+    bic: "COBADEFFXXX",
+    grossSalaryCents: 380000,
+  },
+  {
+    tenantId: effectiveTenantId,
+    firstName: "Andreas",
+    lastName: "Müller",
+    dateOfBirth: "1990-07-22",
+    gender: "male",
+    phone: "+49 201 2345678",
+    email: "andreas.mueller@pflege-demo.de",
+    street: "Bahnhofstraße",
+    houseNumber: "15",
+    postalCode: "40211",
+    city: "Düsseldorf",
+    qualifications: ["Pflegehilfskraft"],
+    employmentType: "teilzeit" as const,
+    weeklyHours: 30,
+    startDate: "2021-06-01",
+    salutation: "herr" as const,
+    mobilePhone: "+49 151 23456789",
+    emergencyContact: {
+      name: "Sabine Müller",
+      relationship: "Ehepartnerin",
+      phone: "+49 201 8765432",
+    },
+    taxId: "23 456 789 012",
+    socialSecurityNumber: "12 150790 M 038",
+    taxClass: "3" as const,
+    religiousAffiliation: "protestant" as const,
+    healthInsurance: "Techniker Krankenkasse",
+    iban: "DE27 1007 0000 0123 4567 89",
+    bic: "DEUTDEDBXXX",
+    grossSalaryCents: 280000,
+  },
+  {
+    tenantId: effectiveTenantId,
+    firstName: "Julia",
+    lastName: "Wagner",
+    dateOfBirth: "1995-11-08",
+    gender: "female",
+    phone: "+49 201 3456789",
+    email: "julia.wagner@pflege-demo.de",
+    street: "Gartenweg",
+    houseNumber: "8",
+    postalCode: "40212",
+    city: "Düsseldorf",
+    qualifications: ["Pflegefachkraft", "Praxiseinleiterin"],
+    employmentType: "vollzeit" as const,
+    weeklyHours: 38.5,
+    startDate: "2019-09-01",
+    salutation: "frau" as const,
+    mobilePhone: "+49 151 34567890",
+    emergencyContact: {
+      name: "Michael Wagner",
+      relationship: "Bruder",
+      phone: "+49 201 7654321",
+    },
+    taxId: "34 567 890 123",
+    socialSecurityNumber: "78 081195 W 012",
+    taxClass: "2" as const,
+    religiousAffiliation: "none" as const,
+    healthInsurance: "Barmer",
+    iban: "DE12 5001 0517 1234 5678 90",
+    bic: "INGDDEFFXXX",
+    grossSalaryCents: 420000,
+  },
+  {
+    tenantId: effectiveTenantId,
+    firstName: "Stefan",
+    lastName: "Becker",
+    dateOfBirth: "1978-04-30",
+    gender: "male",
+    phone: "+49 201 4567890",
+    email: "stefan.becker@pflege-demo.de",
+    street: "Kirchplatz",
+    houseNumber: "3",
+    postalCode: "40213",
+    city: "Düsseldorf",
+    qualifications: ["Pflegefachkraft", "Wundmanager"],
+    employmentType: "vollzeit" as const,
+    weeklyHours: 40,
+    startDate: "2015-03-15",
+    salutation: "herr" as const,
+    mobilePhone: "+49 151 45678901",
+    emergencyContact: {
+      name: "Anna Becker",
+      relationship: "Ehefrau",
+      phone: "+49 201 6543210",
+    },
+    taxId: "45 678 901 234",
+    socialSecurityNumber: "30 300478 B 025",
+    taxClass: "4" as const,
+    religiousAffiliation: "roman_catholic" as const,
+    healthInsurance: "AOK Rheinland",
+    iban: "DE98 3706 0193 1234 5678 90",
+    bic: "GENODED1XXX",
+    grossSalaryCents: 450000,
+  },
+  {
+    tenantId: effectiveTenantId,
+    firstName: "Lisa",
+    lastName: "Hoffmann",
+    dateOfBirth: "1998-02-14",
+    gender: "female",
+    phone: "+49 201 5678901",
+    email: "lisa.hoffmann@pflege-demo.de",
+    street: "Lindenallee",
+    houseNumber: "27",
+    postalCode: "40214",
+    city: "Düsseldorf",
+    qualifications: ["Auszubildende"],
+    employmentType: "vollzeit" as const,
+    weeklyHours: 40,
+    startDate: "2024-08-01",
+    endDate: "2026-07-31",
+    salutation: "frau" as const,
+    mobilePhone: "+49 151 56789012",
+    emergencyContact: {
+      name: "Petra Hoffmann",
+      relationship: "Mutter",
+      phone: "+49 201 5432109",
+    },
+    taxId: "56 789 012 345",
+    socialSecurityNumber: "14 140298 H 089",
+    taxClass: "1" as const,
+    religiousAffiliation: "none" as const,
+    healthInsurance: "AOK Rheinland",
+    iban: "DE45 3704 0044 9876 5432 10",
+    bic: "COBADEFFXXX",
+    grossSalaryCents: 120000,
+  },
+];
+
+for (const staffData of demoStaff) {
+  const existingStaff = await db
+    .select({ id: schema.staff.id })
+    .from(schema.staff)
+    .where(
+      and(eq(schema.staff.tenantId, staffData.tenantId), eq(schema.staff.email, staffData.email!))
+    )
+    .limit(1);
+
+  if (existingStaff.length === 0) {
+    await db.insert(schema.staff).values(staffData as any);
+    console.log(
+      `✅ Demo staff created: ${staffData.firstName} ${staffData.lastName} (${staffData.email})`
+    );
+  } else {
+    console.log(
+      `ℹ️  Demo staff already exists: ${staffData.firstName} ${staffData.lastName} (${staffData.email})`
+    );
+  }
+}
+
 await client.end();

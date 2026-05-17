@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect } from "react";
+import { useTenant } from "@/contexts/TenantContext";
 
 export type DocumentType = "kv" | "arztbrief" | "bescheid" | "pflegeplanung" | "sonstiges";
 
@@ -23,42 +24,64 @@ const DOCUMENT_TYPE_LABELS: Record<DocumentType, string> = {
   sonstiges: "Sonstiges",
 };
 
-const DEMO_DOCUMENTS: ClientDocument[] = [
-  {
-    id: "1",
-    patientId: "1",
-    name: "KV_Mustermann_2024.pdf",
-    type: "kv",
-    uploadedBy: "Maria Schmidt",
-    uploadedAt: "2024-05-10T10:30:00Z",
-    size: 245000,
-  },
-  {
-    id: "2",
-    patientId: "1",
-    name: "Arztbrief_Dr_Meyer.pdf",
-    type: "arztbrief",
-    uploadedBy: "Maria Schmidt",
-    uploadedAt: "2024-05-08T14:15:00Z",
-    size: 128000,
-  },
-  {
-    id: "3",
-    patientId: "1",
-    name: "Pflegeplanung_Q2_2024.pdf",
-    type: "pflegeplanung",
-    uploadedBy: "Thomas Weber",
-    uploadedAt: "2024-05-05T09:00:00Z",
-    size: 312000,
-  },
-];
+interface PatientDocument {
+  id: string;
+  tenant_id: string;
+  patient_id: string;
+  document_type: DocumentType;
+  file_name: string;
+  storage_key: string;
+  mime_type: string;
+  size_bytes: number;
+  uploaded_by_user_id: string | null;
+  created_at: string;
+}
 
 export function DokumenteTab({ patientId }: { patientId: string }) {
-  const [documents, setDocuments] = useState<ClientDocument[]>(() =>
-    DEMO_DOCUMENTS.filter((doc) => doc.patientId === patientId)
-  );
+  const { activeTenant: tenant } = useTenant();
+  const [documents, setDocuments] = useState<ClientDocument[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
   const [isUploading, setIsUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  const fetchDocuments = useCallback(async () => {
+    if (!tenant?.id || typeof window === "undefined") return;
+
+    setIsLoading(true);
+    setError(null);
+
+    try {
+      const response = await fetch(`/api/v1/patient-documents?patientId=${patientId}`, {
+        headers: {
+          Authorization: `Bearer ${localStorage.getItem("auth-token")}`,
+        },
+      });
+
+      if (response.ok) {
+        const data: PatientDocument[] = await response.json();
+        const mapped: ClientDocument[] = data.map((doc) => ({
+          id: doc.id,
+          patientId: doc.patient_id,
+          name: doc.file_name,
+          type: doc.document_type,
+          uploadedBy: doc.uploaded_by_user_id || "Unknown",
+          uploadedAt: doc.created_at,
+          size: doc.size_bytes,
+        }));
+        setDocuments(mapped);
+      } else {
+        setError("Dokumente konnten nicht geladen werden.");
+      }
+    } catch (err) {
+      setError("Dokumente konnten nicht geladen werden.");
+    } finally {
+      setIsLoading(false);
+    }
+  }, [patientId, tenant?.id]);
+
+  useEffect(() => {
+    fetchDocuments();
+  }, [fetchDocuments]);
 
   const handleFileUpload = useCallback(
     async (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -69,17 +92,24 @@ export function DokumenteTab({ patientId }: { patientId: string }) {
       setError(null);
 
       try {
-        const newDoc: ClientDocument = {
-          id: Math.random().toString(36).substring(7),
-          patientId,
-          name: file.name,
-          type: "sonstiges",
-          uploadedBy: "Current User",
-          uploadedAt: new Date().toISOString(),
-          size: file.size,
-        };
+        const response = await fetch(
+          `/api/v1/patient-documents/upload?patientId=${patientId}&docType=sonstiges&fileName=${encodeURIComponent(file.name)}`,
+          {
+            method: "POST",
+            headers: {
+              Authorization: `Bearer ${typeof window !== "undefined" ? localStorage.getItem("auth-token") : ""}`,
+              "Content-Type": file.type || "application/octet-stream",
+            },
+            body: file,
+          }
+        );
 
-        setDocuments((prev) => [newDoc, ...prev]);
+        if (response.ok) {
+          fetchDocuments();
+        } else {
+          const errorData = await response.json().catch(() => ({}));
+          throw new Error(errorData.error || "Upload fehlgeschlagen");
+        }
       } catch (err) {
         setError("Upload fehlgeschlagen. Bitte versuchen Sie es erneut.");
       } finally {
@@ -89,19 +119,61 @@ export function DokumenteTab({ patientId }: { patientId: string }) {
         }
       }
     },
-    [patientId]
+    [patientId, fetchDocuments]
   );
 
-  const handleDownload = useCallback((doc: ClientDocument) => {
-    const link = document.createElement("a");
-    link.href = doc.url || "#";
-    link.download = doc.name;
-    link.click();
+  const handleDownload = useCallback(async (doc: ClientDocument) => {
+    if (typeof window === "undefined") return;
+
+    try {
+      const response = await fetch(
+        `/api/v1/patient-documents/${doc.id}/download-patient/${doc.patientId}`,
+        {
+          headers: {
+            Authorization: `Bearer ${localStorage.getItem("auth-token")}`,
+          },
+        }
+      );
+
+      if (response.ok) {
+        const data = await response.json();
+        if (data.url) {
+          const link = document.createElement("a");
+          link.href = data.url;
+          link.download = doc.name;
+          link.target = "_blank";
+          link.click();
+        }
+      } else {
+        setError("Download fehlgeschlagen.");
+      }
+    } catch (err) {
+      setError("Download fehlgeschlagen.");
+    }
   }, []);
 
-  const handleDelete = useCallback((docId: string) => {
-    if (confirm("Möchten Sie dieses Dokument wirklich löschen?")) {
-      setDocuments((prev) => prev.filter((doc) => doc.id !== docId));
+  const handleDelete = useCallback(async (docId: string) => {
+    if (typeof window === "undefined") return;
+
+    if (!confirm("Möchten Sie dieses Dokument wirklich löschen?")) {
+      return;
+    }
+
+    try {
+      const response = await fetch(`/api/v1/patient-documents/${docId}`, {
+        method: "DELETE",
+        headers: {
+          Authorization: `Bearer ${localStorage.getItem("auth-token")}`,
+        },
+      });
+
+      if (response.ok || response.status === 204) {
+        setDocuments((prev) => prev.filter((d) => d.id !== docId));
+      } else {
+        setError("Löschen fehlgeschlagen.");
+      }
+    } catch (err) {
+      setError("Löschen fehlgeschlagen.");
     }
   }, []);
 
@@ -159,7 +231,12 @@ export function DokumenteTab({ patientId }: { patientId: string }) {
           </h3>
         </div>
 
-        {sortedDocuments.length === 0 ? (
+        {isLoading ? (
+          <div className="p-12 text-center">
+            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto mb-3" />
+            <p className="text-sm text-gray-500">Lade Dokumente...</p>
+          </div>
+        ) : sortedDocuments.length === 0 ? (
           <div className="p-12 text-center">
             <FileIcon className="w-12 h-12 text-gray-300 mx-auto mb-3" />
             <p className="text-sm text-gray-500">Keine Dokumente vorhanden</p>

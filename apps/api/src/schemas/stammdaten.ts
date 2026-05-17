@@ -18,6 +18,20 @@ export const EmploymentTypeEnum = z.enum(["vollzeit", "teilzeit", "minijob", "fr
 
 export const StaffStatusEnum = z.enum(["active", "inactive", "on_leave"]);
 
+export const SalutationEnum = z.enum(["herr", "frau", "divers", "keine_angabe"]);
+
+export const TaxClassEnum = z.enum(["1", "2", "3", "4", "5", "6"]);
+
+export const ReligiousAffiliationEnum = z.enum([
+  "none",
+  "roman_catholic",
+  "protestant",
+  "jewish",
+  "islamic",
+  "free_church",
+  "other",
+]);
+
 export const KostentraegerTypeEnum = z.enum([
   "pflegekasse",
   "krankenversicherung",
@@ -136,6 +150,25 @@ export const StaffCreateSchema = z.object({
       )
     )
     .optional(),
+  // Person data (Personaldaten)
+  salutation: SalutationEnum.optional(),
+  mobilePhone: z.string().max(20).optional(),
+  emergencyContact: z
+    .object({
+      name: z.string().optional(),
+      relationship: z.string().optional(),
+      phone: z.string().optional(),
+    })
+    .optional(),
+  // Payroll / Lohnbuchhaltung
+  taxId: z.string().max(20).optional(),
+  socialSecurityNumber: z.string().max(30).optional(),
+  taxClass: TaxClassEnum.optional(),
+  religiousAffiliation: ReligiousAffiliationEnum.optional(),
+  healthInsurance: z.string().max(100).optional(),
+  iban: z.string().max(34).optional(),
+  bic: z.string().max(11).optional(),
+  grossSalaryCents: z.number().int().min(0).optional(),
   hourlyRate: z.number().min(0).max(999999.9999).optional(),
   costCenter: z.string().max(50).optional(),
 });

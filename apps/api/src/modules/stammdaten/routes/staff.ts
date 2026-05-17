@@ -26,14 +26,20 @@ export async function registerStaffRoutes(fastify: any) {
     async (request: FastifyRequest, reply: FastifyReply) => {
       try {
         const tenantId = (request.user as any).tenantId;
+        const userRole = (request.user as any).role;
         const { page = 1, limit = 50, search, status, employmentType } = request.query as any;
 
         const service = new StaffService(tenantId);
-        const result = await service.list(page, limit, {
-          search,
-          status,
-          employmentType,
-        });
+        const result = await service.list(
+          page,
+          limit,
+          {
+            search,
+            status,
+            employmentType,
+          },
+          userRole
+        );
 
         return reply.code(200).send({
           data: result.data,
@@ -112,10 +118,11 @@ export async function registerStaffRoutes(fastify: any) {
     async (request: FastifyRequest, reply: FastifyReply) => {
       try {
         const tenantId = (request.user as any).tenantId;
+        const userRole = (request.user as any).role;
         const { id } = request.params as { id: string };
 
         const service = new StaffService(tenantId);
-        const staffMember = await service.findById(id);
+        const staffMember = await service.findById(id, userRole);
 
         if (!staffMember) {
           return reply.code(404).send({

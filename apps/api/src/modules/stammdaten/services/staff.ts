@@ -9,6 +9,24 @@ export class StaffService {
     this.tenantId = tenantId;
   }
 
+  /**
+   * Filter sensitive fields based on user role
+   * Only admin and coordinator can see IBAN, BIC, and social security number
+   */
+  private filterSensitiveFields(staffMember: any, userRole?: string): any {
+    if (!staffMember) return staffMember;
+
+    const allowedRoles = ["admin", "coordinator"];
+    const canSeeSensitive = allowedRoles.includes(userRole || "");
+
+    if (!canSeeSensitive) {
+      const { iban, bic, socialSecurityNumber, ...rest } = staffMember;
+      return rest;
+    }
+
+    return staffMember;
+  }
+
   async create(data: StaffCreate) {
     const db = await createTenantDb(this.tenantId);
 
@@ -32,6 +50,19 @@ export class StaffService {
         startDate: data.startDate,
         endDate: data.endDate,
         availability: data.availability as any,
+        // Person data
+        salutation: data.salutation as any,
+        mobilePhone: data.mobilePhone,
+        emergencyContact: data.emergencyContact as any,
+        // Payroll
+        taxId: data.taxId,
+        socialSecurityNumber: data.socialSecurityNumber,
+        taxClass: data.taxClass as any,
+        religiousAffiliation: data.religiousAffiliation as any,
+        healthInsurance: data.healthInsurance,
+        iban: data.iban,
+        bic: data.bic,
+        grossSalaryCents: data.grossSalaryCents,
         hourlyRate: data.hourlyRate,
         costCenter: data.costCenter,
         status: "active",
@@ -41,12 +72,14 @@ export class StaffService {
     return result[0];
   }
 
-  async findById(id: string) {
+  async findById(id: string, userRole?: string) {
     const db = await createTenantDb(this.tenantId);
 
-    return db.query.staff.findFirst({
+    const result = await db.query.staff.findFirst({
       where: and(eq(staff.id, id), eq(staff.tenantId, this.tenantId)),
     });
+
+    return this.filterSensitiveFields(result, userRole);
   }
 
   async list(
@@ -56,7 +89,8 @@ export class StaffService {
       search?: string;
       status?: string;
       employmentType?: string;
-    }
+    },
+    userRole?: string
   ) {
     const db = await createTenantDb(this.tenantId);
     const offset = (page - 1) * limit;
@@ -96,8 +130,13 @@ export class StaffService {
         .where(and(...whereConditions)),
     ]);
 
+    // Filter sensitive fields for each staff member
+    const filteredData = data.map((staffMember: any) =>
+      this.filterSensitiveFields(staffMember, userRole)
+    );
+
     return {
-      data,
+      data: filteredData,
       total: Number(countResult[0]?.count ?? 0),
     };
   }
@@ -125,6 +164,21 @@ export class StaffService {
     if (data.startDate !== undefined) updateData.startDate = data.startDate;
     if (data.endDate !== undefined) updateData.endDate = data.endDate;
     if (data.availability !== undefined) updateData.availability = data.availability;
+    // Person data
+    if (data.salutation !== undefined) updateData.salutation = data.salutation;
+    if (data.mobilePhone !== undefined) updateData.mobilePhone = data.mobilePhone;
+    if (data.emergencyContact !== undefined) updateData.emergencyContact = data.emergencyContact;
+    // Payroll
+    if (data.taxId !== undefined) updateData.taxId = data.taxId;
+    if (data.socialSecurityNumber !== undefined)
+      updateData.socialSecurityNumber = data.socialSecurityNumber;
+    if (data.taxClass !== undefined) updateData.taxClass = data.taxClass;
+    if (data.religiousAffiliation !== undefined)
+      updateData.religiousAffiliation = data.religiousAffiliation;
+    if (data.healthInsurance !== undefined) updateData.healthInsurance = data.healthInsurance;
+    if (data.iban !== undefined) updateData.iban = data.iban;
+    if (data.bic !== undefined) updateData.bic = data.bic;
+    if (data.grossSalaryCents !== undefined) updateData.grossSalaryCents = data.grossSalaryCents;
     if (data.hourlyRate !== undefined) updateData.hourlyRate = data.hourlyRate;
     if (data.costCenter !== undefined) updateData.costCenter = data.costCenter;
 

@@ -8,6 +8,7 @@ import {
   jsonb,
   numeric,
   doublePrecision,
+  integer,
 } from "drizzle-orm/pg-core";
 import { tenants } from "./tenants.js";
 import { users } from "./users.js";
@@ -20,6 +21,25 @@ export const employmentTypeEnum = pgEnum("employment_type", [
 ]);
 
 export const staffStatusEnum = pgEnum("staff_status", ["active", "inactive", "on_leave"]);
+
+export const salutationTypeEnum = pgEnum("salutation_type", [
+  "herr",
+  "frau",
+  "divers",
+  "keine_angabe",
+]);
+
+export const taxClassEnum = pgEnum("tax_class_type", ["1", "2", "3", "4", "5", "6"]);
+
+export const religiousAffiliationEnum = pgEnum("religious_affiliation_type", [
+  "none",
+  "roman_catholic",
+  "protestant",
+  "jewish",
+  "islamic",
+  "free_church",
+  "other",
+]);
 
 export const primaryQualificationEnum = pgEnum("primary_qualification_type", [
   "pflegefachkraft",
@@ -86,6 +106,25 @@ export const staff = pgTable("staff", {
   languages: text("languages").array().default([]),
   // Self-service PIN hash (Dienstplanung self-service module)
   selfServicePinHash: text("self_service_pin_hash"),
+  // Person data (Personaldaten)
+  salutation: text("salutation").$type<"herr" | "frau" | "divers" | "keine_angabe">(),
+  mobilePhone: varchar("mobile_phone", { length: 20 }),
+  emergencyContact: jsonb("emergency_contact").$type<{
+    name?: string;
+    relationship?: string;
+    phone?: string;
+  }>(),
+  // Payroll / Lohnbuchhaltung
+  taxId: varchar("tax_id", { length: 20 }), // Steuer-ID
+  socialSecurityNumber: varchar("social_security_number", { length: 30 }), // Sozialversicherungsnummer
+  taxClass: text("tax_class").$type<"1" | "2" | "3" | "4" | "5" | "6">(), // Steuerklasse
+  religiousAffiliation: text("religious_affiliation").$type<
+    "none" | "roman_catholic" | "protestant" | "jewish" | "islamic" | "free_church" | "other"
+  >(),
+  healthInsurance: varchar("health_insurance", { length: 100 }), // Krankenkasse
+  iban: varchar("iban", { length: 34 }),
+  bic: varchar("bic", { length: 11 }),
+  grossSalaryCents: integer("gross_salary_cents"), // Bruttogehalt in Cent
   // Vollkostensatz (full cost rate for billing)
   hourlyRate: numeric("hourly_rate", { precision: 10, scale: 4 }), // e.g. 45.5000 EUR/h
   costCenter: varchar("cost_center", { length: 50 }), // Kostenstelle
