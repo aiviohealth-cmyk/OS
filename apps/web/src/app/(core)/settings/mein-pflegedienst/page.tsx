@@ -8,6 +8,7 @@ import { Input } from "@/components/atoms/Input";
 import { Modal } from "@/components/molecules/Modal";
 import { AddressAutocomplete } from "@/components/molecules/AddressAutocomplete";
 import { tourAPI, type VehicleLogbookEntry, type VehicleDriverAssignment } from "@/lib/api/tours";
+import { ToggleSwitch } from "@/components/ui/ToggleSwitch";
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -621,18 +622,11 @@ function PrivatleistungModal({
           value={form.timeMinutes ? form.timeMinutes.toString() : ""}
           onChange={(e) => set("timeMinutes", Number(e.target.value) || 0)}
         />
-        <div className="flex items-center gap-2">
-          <input
-            type="checkbox"
-            id="pl-aktiviert"
-            checked={form.isAktiviert}
-            onChange={(e) => set("isAktiviert", e.target.checked)}
-            className="h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
-          />
-          <label htmlFor="pl-aktiviert" className="text-sm text-slate-700 dark:text-slate-300">
-            Aktiviert
-          </label>
-        </div>
+        <ToggleSwitch
+          checked={form.isAktiviert}
+          onCheckedChange={(checked) => set("isAktiviert", checked)}
+          label="Aktiviert"
+        />
         {error && <p className="text-sm text-red-600 dark:text-red-400">{error}</p>}
       </form>
     </Modal>
@@ -781,23 +775,12 @@ function LeistungenTab({ onSaved }: { onSaved: (msg: string) => void }) {
               { key: "privat" as const, label: "Privatleistungen" },
             ].map((lg) => (
               <div key={lg.key} className="flex items-center gap-3">
-                <button
-                  type="button"
-                  role="switch"
-                  aria-checked={leistungsgrundlagen[lg.key]}
-                  onClick={() =>
+                <ToggleSwitch
+                  checked={leistungsgrundlagen[lg.key]}
+                  onCheckedChange={() =>
                     setLeistungsgrundlagen((prev) => ({ ...prev, [lg.key]: !prev[lg.key] }))
                   }
-                  className={`relative shrink-0 inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 ${
-                    leistungsgrundlagen[lg.key] ? "bg-blue-600" : "bg-slate-300 dark:bg-slate-600"
-                  }`}
-                >
-                  <span
-                    className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
-                      leistungsgrundlagen[lg.key] ? "translate-x-6" : "translate-x-1"
-                    }`}
-                  />
-                </button>
+                />
                 <span className="text-sm text-slate-700 dark:text-slate-300">{lg.label}</span>
               </div>
             ))}
@@ -873,12 +856,7 @@ function LeistungenTab({ onSaved }: { onSaved: (msg: string) => void }) {
               key={lk.id}
               className="flex items-center gap-3 px-4 py-3 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
             >
-              <input
-                type="checkbox"
-                checked={lk.isAktiviert}
-                onChange={() => toggleLk(lk.id)}
-                className="h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500 shrink-0 cursor-pointer"
-              />
+              <ToggleSwitch checked={lk.isAktiviert} onCheckedChange={() => toggleLk(lk.id)} />
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2 flex-wrap">
                   <span className="text-xs font-mono text-slate-500">{lk.lkNumber}</span>
@@ -937,10 +915,9 @@ function LeistungenTab({ onSaved }: { onSaved: (msg: string) => void }) {
                     key={p.id}
                     className="flex items-center gap-3 px-4 py-3 bg-slate-50 dark:bg-slate-800 rounded-lg border border-slate-200 dark:border-slate-700"
                   >
-                    <input
-                      type="checkbox"
+                    <ToggleSwitch
                       checked={p.isAktiviert}
-                      onChange={async () => {
+                      onCheckedChange={async () => {
                         try {
                           await apiClient.put(`/api/v1/settings/tenant/privatleistungen/${p.id}`, {
                             ...p,
@@ -953,7 +930,6 @@ function LeistungenTab({ onSaved }: { onSaved: (msg: string) => void }) {
                           );
                         } catch {}
                       }}
-                      className="h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
                     />
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center justify-between">

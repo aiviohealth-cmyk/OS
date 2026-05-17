@@ -2,6 +2,7 @@
 
 import { useState, useId } from "react";
 import type { SetupData } from "../SetupWizard";
+import { ToggleSwitch } from "@/components/ui/ToggleSwitch";
 
 interface Fahrzeug {
   id: string;
@@ -167,30 +168,16 @@ function FahrzeugForm({
         </div>
       </div>
 
-      <label className="flex items-center gap-3 cursor-pointer min-h-[44px]">
-        <div className="relative">
-          <input
-            type="checkbox"
-            checked={form.elektro}
-            onChange={(e) =>
-              setForm((p: FahrzeugForm) => ({
-                ...p,
-                elektro: e.target.checked,
-              }))
-            }
-            className="sr-only"
-          />
-          <div
-            className={`w-10 h-6 rounded-full transition-colors ${form.elektro ? "bg-green-500" : "bg-slate-300"}`}
-            aria-hidden="true"
-          >
-            <div
-              className={`absolute top-1 w-4 h-4 bg-white rounded-full shadow transition-transform ${form.elektro ? "translate-x-5" : "translate-x-1"}`}
-            />
-          </div>
-        </div>
-        <span className="text-sm text-slate-700">Elektrofahrzeug</span>
-      </label>
+      <ToggleSwitch
+        checked={form.elektro}
+        onCheckedChange={(checked) =>
+          setForm((p: FahrzeugForm) => ({
+            ...p,
+            elektro: checked,
+          }))
+        }
+        label="Elektrofahrzeug"
+      />
 
       <div className="flex gap-2">
         <button

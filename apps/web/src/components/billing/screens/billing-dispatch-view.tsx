@@ -6,6 +6,7 @@ import {
   type PaymentTermsConfig,
 } from "@/lib/api/billing";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { ToggleSwitch } from "@/components/ui/ToggleSwitch";
 
 interface BillingDispatchViewProps {
   billingPeriodId: string;
@@ -210,15 +211,13 @@ function PaymentTermsSelector({
         </label>
       </div>
 
-      <label className="flex items-center gap-2 mt-3 cursor-pointer">
-        <input
-          type="checkbox"
+      <div className="mt-3">
+        <ToggleSwitch
           checked={terms.saveAsDefault ?? false}
-          onChange={(e) => onChange({ ...terms, saveAsDefault: e.target.checked })}
-          className="text-blue-600"
+          onCheckedChange={(checked) => onChange({ ...terms, saveAsDefault: checked })}
+          label="Als Standard für nächste Abrechnung speichern"
         />
-        <span className="text-xs text-gray-600">Als Standard für nächste Abrechnung speichern</span>
-      </label>
+      </div>
     </div>
   );
 }

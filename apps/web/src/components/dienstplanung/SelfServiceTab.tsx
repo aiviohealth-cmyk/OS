@@ -12,6 +12,7 @@ import {
 } from "@/lib/api/dienstplanung";
 import { useStaff } from "@/hooks/useStaff";
 import { KrankmeldungModal } from "./KrankmeldungModal";
+import { ToggleSwitch } from "@/components/ui/ToggleSwitch";
 
 const SHIFT_TYPE_COLORS: Record<string, string> = {
   morning: "bg-blue-500",
@@ -1140,15 +1141,11 @@ function AddTerminModal({
             />
           </label>
 
-          <label className="flex items-center gap-2 cursor-pointer">
-            <input
-              type="checkbox"
-              checked={form.allDay}
-              onChange={(e) => setForm((f) => ({ ...f, allDay: e.target.checked }))}
-              className="w-4 h-4 rounded border-gray-300 text-primary-600 focus:ring-primary-500"
-            />
-            <span className="text-sm font-medium text-gray-700">Ganztägig</span>
-          </label>
+          <ToggleSwitch
+            checked={form.allDay}
+            onCheckedChange={(checked) => setForm((f) => ({ ...f, allDay: checked }))}
+            label="Ganztägig"
+          />
 
           {!form.allDay && (
             <div className="flex gap-3">

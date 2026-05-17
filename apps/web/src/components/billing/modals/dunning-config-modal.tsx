@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import type { DunningConfig } from "@/lib/api/dunning";
 import { useDunningConfig, useUpdateDunningConfig } from "@/hooks/useDunning";
+import { ToggleSwitch } from "@/components/ui/ToggleSwitch";
 
 interface DunningConfigModalProps {
   open: boolean;
@@ -63,21 +64,11 @@ export function DunningConfigModal({ open, onClose }: DunningConfigModalProps) {
           ) : (
             <>
               {/* Enable toggle */}
-              <label className="flex items-center gap-3 cursor-pointer">
-                <div className="relative">
-                  <input
-                    type="checkbox"
-                    className="sr-only peer"
-                    checked={form.enabled}
-                    onChange={(e) => setForm({ ...form, enabled: e.target.checked })}
-                  />
-                  <div className="w-10 h-6 rounded-full bg-gray-300 peer-checked:bg-primary-500 transition-colors" />
-                  <div className="absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white shadow transition-transform peer-checked:translate-x-4" />
-                </div>
-                <span className="text-sm font-medium text-gray-800 dark:text-gray-200">
-                  Mahnwesen aktiv
-                </span>
-              </label>
+              <ToggleSwitch
+                checked={form.enabled}
+                onCheckedChange={(checked) => setForm({ ...form, enabled: checked })}
+                label="Mahnwesen aktiv"
+              />
 
               <div className="space-y-3">
                 {/* Level 1 */}
