@@ -37,6 +37,7 @@ export function AddressAutocomplete({
   const [activeIndex, setActiveIndex] = useState(-1);
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
   const isFocusedRef = useRef(false);
   const justSelectedRef = useRef(false);
   const listboxId = useId();
@@ -109,6 +110,7 @@ export function AddressAutocomplete({
         justSelectedRef.current = true;
         onSelect(entry);
         setIsOpen(false);
+        inputRef.current?.blur();
       }
     } else if (e.key === "Escape") {
       setIsOpen(false);
@@ -120,6 +122,7 @@ export function AddressAutocomplete({
       <div className="relative">
         <input
           id={inputId}
+          ref={inputRef}
           type="text"
           value={value}
           onChange={(e) => onChange(e.target.value)}
@@ -183,6 +186,7 @@ export function AddressAutocomplete({
                 justSelectedRef.current = true;
                 onSelect(entry);
                 setIsOpen(false);
+                inputRef.current?.blur();
               }}
               onMouseEnter={() => setActiveIndex(i)}
               className={`px-3 py-2.5 cursor-pointer text-sm select-none ${
