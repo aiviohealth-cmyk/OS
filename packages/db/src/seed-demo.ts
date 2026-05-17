@@ -118,7 +118,7 @@ await db
   .values({
     id: TENANT_ID,
     name: "Pflegedienst Sonnenschein GmbH",
-    slug: "test-pflegedienst",
+    slug: "sonnenschein-pflegedienst",
     bundesland: "NRW",
     ikNummer: "260123456",
   })
@@ -163,7 +163,7 @@ const existing = await db
   .where(eq(schema.users.email, DEMO_EMAIL))
   .limit(1);
 
-const effectiveTenantId = TENANT_ID;
+let effectiveTenantId = TENANT_ID;
 
 if (existing.length === 0) {
   await db.insert(schema.users).values({
@@ -177,13 +177,31 @@ if (existing.length === 0) {
   });
   console.log(`✅ Board demo user created: ${DEMO_EMAIL} / ${DEMO_PASSWORD}`);
 } else {
-  // Always align board user to the canonical demo tenant so sub-tenants resolve correctly
-  await db
-    .update(schema.users)
-    .set({ tenantId: TENANT_ID })
-    .where(eq(schema.users.email, DEMO_EMAIL));
-  console.log(`ℹ️  Board demo user aligned to demo tenant: ${TENANT_ID}`);
+  // Keep the existing tenantId — changing it would break unique constraints on (tenant_id, employee_number)
+  effectiveTenantId = existing[0]!.tenantId ?? TENANT_ID;
+  console.log(`ℹ️  Board demo user already exists: ${DEMO_EMAIL} (tenant: ${effectiveTenantId})`);
 }
+
+// Ensure the effective tenant has the correct display name for the demo
+await db
+  .insert(schema.tenants)
+  .values({
+    id: effectiveTenantId,
+    name: "Pflegedienst Sonnenschein GmbH",
+    slug: "sonnenschein-pflegedienst",
+    bundesland: "NRW",
+    ikNummer: "260123456",
+  })
+  .onConflictDoUpdate({
+    target: schema.tenants.id,
+    set: {
+      name: "Pflegedienst Sonnenschein GmbH",
+      slug: "sonnenschein-pflegedienst",
+      bundesland: "NRW",
+      ikNummer: "260123456",
+    },
+  });
+console.log(`✅ Tenant name ensured: Pflegedienst Sonnenschein GmbH (${effectiveTenantId}`);
 
 console.log(`🔑 Seeding demo employees into tenant: ${effectiveTenantId}`);
 
@@ -353,12 +371,14 @@ for (const st of demoSubTenants) {
   const existingSt = await db
     .select({ id: schema.subTenants.id })
     .from(schema.subTenants)
-    .where(and(eq(schema.subTenants.tenantId, TENANT_ID), eq(schema.subTenants.name, st.name)))
+    .where(
+      and(eq(schema.subTenants.tenantId, effectiveTenantId), eq(schema.subTenants.name, st.name))
+    )
     .limit(1);
 
   if (existingSt.length === 0) {
     await db.insert(schema.subTenants).values({
-      tenantId: TENANT_ID,
+      tenantId: effectiveTenantId,
       name: st.name,
       isActive: st.isActive,
       isDraft: st.isDraft,
