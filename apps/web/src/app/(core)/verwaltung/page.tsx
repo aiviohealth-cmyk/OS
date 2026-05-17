@@ -7,6 +7,12 @@ import { useTenant } from "@/contexts/TenantContext";
 import { useSubTenant } from "@/contexts/SubTenantContext";
 import * as Dialog from "@radix-ui/react-dialog";
 import { X } from "lucide-react";
+import {
+  createSubTenant,
+  updateSubTenant,
+  createTenantGroup,
+  updateTenantGroup,
+} from "@/lib/api/sub-tenants";
 
 type ViewMode = "orgchart" | "tree" | "list";
 type NodeType = "gruppe" | "mandant" | "teilmandant";
@@ -55,7 +61,7 @@ function StatusBadge({ status }: { status?: "active" | "inactive" | "draft" }) {
 
 function canAddChild(parentType: NodeType, childType: NodeType): boolean {
   if (childType === "gruppe") {
-    return false;
+    return parentType === "gruppe";
   }
   if (childType === "mandant") {
     return parentType === "gruppe";
@@ -486,7 +492,7 @@ function CreateEditDialog({
 export default function VerwaltungPage() {
   const { user, loading: authLoading } = useAuth();
   const { tenants, activeTenantId, loading: tenantLoading } = useTenant();
-  const { subTenants, loading: subTenantLoading } = useSubTenant();
+  const { subTenants, loading: subTenantLoading, refreshSubTenants } = useSubTenant();
   const [viewMode, setViewMode] = useState<ViewMode>("orgchart");
   const [dialogState, setDialogState] = useState<{
     isOpen: boolean;
@@ -494,7 +500,16 @@ export default function VerwaltungPage() {
     nodeType: NodeType | null;
     nodeName?: string;
     parentNode: TreeNode | null;
-  }>({ isOpen: false, mode: "create", nodeType: null, parentNode: null });
+    targetNodeId?: string;
+    nodeSubTenantId?: string;
+  }>({
+    isOpen: false,
+    mode: "create",
+    nodeType: null,
+    parentNode: null,
+    targetNodeId: undefined,
+    nodeSubTenantId: undefined,
+  });
 
   const isAdmin = user?.role === ROLES.GF;
   const isPDL = user?.role === ROLES.PDL;
@@ -511,6 +526,8 @@ export default function VerwaltungPage() {
       nodeType: node.type,
       nodeName: node.name,
       parentNode: node,
+      targetNodeId: node.id,
+      nodeSubTenantId: node.subTenantId,
     });
   }, []);
 
@@ -520,15 +537,67 @@ export default function VerwaltungPage() {
       mode: "create",
       nodeType: childType,
       parentNode,
+      targetNodeId: undefined,
     });
   }, []);
 
   const handleSave = useCallback(
-    (name: string) => {
-      console.log(`Saving ${dialogState.mode} ${dialogState.nodeType} with name: ${name}`);
-      setDialogState({ isOpen: false, mode: "create", nodeType: null, parentNode: null });
+    async (name: string) => {
+      try {
+        if (dialogState.mode === "create") {
+          if (dialogState.nodeType === "teilmandant") {
+            await createSubTenant({
+              name,
+              tenantId: activeTenantId!,
+              type: "ambulant",
+            });
+            await refreshSubTenants();
+          } else if (dialogState.nodeType === "gruppe") {
+            await createTenantGroup({ name });
+            // TODO: Refresh tenant groups
+          } else if (dialogState.nodeType === "mandant") {
+            // TODO: Add createTenant API call when available
+            alert(
+              "Erstellung von Mandanten wird noch nicht unterstützt. Bitte wenden Sie sich an den Support."
+            );
+          }
+        } else if (dialogState.mode === "edit") {
+          if (dialogState.nodeSubTenantId && dialogState.nodeType === "teilmandant") {
+            await updateSubTenant(dialogState.nodeSubTenantId, { name });
+            await refreshSubTenants();
+          } else if (dialogState.nodeType === "gruppe") {
+            if (dialogState.targetNodeId) {
+              await updateTenantGroup(dialogState.targetNodeId, { name });
+              // TODO: Refresh tenant groups
+            }
+          } else if (dialogState.nodeType === "mandant") {
+            // TODO: Add updateTenant API call when available
+            alert(
+              "Bearbeiten von Mandanten wird noch nicht unterstützt. Bitte wenden Sie sich an den Support."
+            );
+          }
+        }
+        setDialogState({
+          isOpen: false,
+          mode: "create",
+          nodeType: null,
+          parentNode: null,
+          targetNodeId: undefined,
+          nodeSubTenantId: undefined,
+        });
+      } catch (error) {
+        console.error("Failed to save:", error);
+        alert("Speichern fehlgeschlagen. Bitte versuchen Sie es erneut.");
+      }
     },
-    [dialogState.mode, dialogState.nodeType]
+    [
+      dialogState.mode,
+      dialogState.nodeType,
+      dialogState.targetNodeId,
+      dialogState.nodeSubTenantId,
+      activeTenantId,
+      refreshSubTenants,
+    ]
   );
 
   if (loading) {

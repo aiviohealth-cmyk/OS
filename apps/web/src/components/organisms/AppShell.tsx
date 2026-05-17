@@ -6,8 +6,7 @@ import Link from "next/link";
 import { useAuth } from "@/hooks/useAuth";
 import { clearAuth, ROLES } from "@/lib/auth";
 import { apiClient } from "@/lib/api/client";
-import { TenantSwitcher } from "@/components/molecules/TenantSwitcher";
-import StandortSelector from "@/components/organismen/StandortSelector";
+import { HierarchyDropdown } from "@/components/molecules/HierarchyDropdown";
 
 // HAUPTMENÜ EINGEFROREN — Board-Entscheidung 2026-05-11 (GRAAAAAA-1739). Keine weiteren Einträge ohne explizite Board-Freigabe.
 const NAV_ITEMS = [
@@ -94,17 +93,12 @@ export function AppShell({ children }: { children: ReactNode }) {
           <img src="/logo.png" alt="AIvio Health" className="h-8 w-auto" />
         </Link>
 
-        {/* Tenant Switcher — visible for GF/PDL roles */}
+        {/* Unified Hierarchy Dropdown — replaces TenantSwitcher and StandortSelector */}
         {user && (user.role === ROLES.GF || user.role === ROLES.PDL) && (
           <div className="ml-3 shrink-0">
-            <TenantSwitcher />
+            <HierarchyDropdown />
           </div>
         )}
-
-        {/* Teilmandant Selector — visible for all users */}
-        <div className="ml-3 shrink-0">
-          <StandortSelector />
-        </div>
 
         {/* Desktop Navigation */}
         <nav

@@ -29,3 +29,57 @@ export async function getSubTenants(): Promise<SubTenant[]> {
 export async function switchSubTenant(subTenantId: string): Promise<SubTenantSwitchResult> {
   return apiClient.post<SubTenantSwitchResult>(`/api/v1/sub-tenants/${subTenantId}/switch`, {});
 }
+
+export async function createSubTenant(input: {
+  name: string;
+  tenantId: string;
+  type?: SubTenant["type"];
+  description?: string;
+}): Promise<SubTenant> {
+  return apiClient.post<SubTenant>("/api/v1/sub-tenants", input);
+}
+
+export async function updateSubTenant(id: string, input: { name?: string }): Promise<SubTenant> {
+  return apiClient.patch<SubTenant>(`/api/v1/sub-tenants/${id}`, input);
+}
+
+export interface TenantGroup {
+  id: string;
+  name: string;
+  holdingName: string | null;
+  holdingAddress: Record<string, unknown> | null;
+  roles: string[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+export async function getTenantGroups(): Promise<TenantGroup[]> {
+  return apiClient.get<TenantGroup[]>("/api/v1/tenant-groups");
+}
+
+export async function createTenantGroup(input: {
+  name: string;
+  holdingName?: string;
+  holdingAddress?: Record<string, unknown>;
+}): Promise<TenantGroup> {
+  return apiClient.post<TenantGroup>("/api/v1/tenant-groups", input);
+}
+
+export async function updateTenantGroup(
+  id: string,
+  input: { name?: string; holdingName?: string; holdingAddress?: Record<string, unknown> }
+): Promise<TenantGroup> {
+  return apiClient.patch<TenantGroup>(`/api/v1/tenant-groups/${id}`, input);
+}
+
+export interface Tenant {
+  id: string;
+  name: string;
+  slug: string;
+  bundesland?: string;
+  ikNummer?: string;
+}
+
+export async function getTenants(): Promise<Tenant[]> {
+  return apiClient.get<Tenant[]>("/api/v1/tenants");
+}

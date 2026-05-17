@@ -12,6 +12,7 @@ interface SubTenantContextValue {
   activeSubTenant: SubTenant | null;
   loading: boolean;
   switchTo: (subTenantId: string) => Promise<void>;
+  refreshSubTenants: () => Promise<void>;
 }
 
 const SubTenantContext = createContext<SubTenantContextValue | null>(null);
@@ -56,11 +57,23 @@ export function SubTenantProvider({ children }: { children: ReactNode }) {
     [activeSubTenantId, queryClient]
   );
 
+  const refreshSubTenants = useCallback(async () => {
+    const data = await getSubTenants();
+    setSubTenants(data);
+  }, []);
+
   const activeSubTenant = subTenants.find((t: SubTenant) => t.id === activeSubTenantId) ?? null;
 
   return (
     <SubTenantContext.Provider
-      value={{ subTenants, activeSubTenantId, activeSubTenant, loading, switchTo }}
+      value={{
+        subTenants,
+        activeSubTenantId,
+        activeSubTenant,
+        loading,
+        switchTo,
+        refreshSubTenants,
+      }}
     >
       {children}
     </SubTenantContext.Provider>

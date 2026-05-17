@@ -45,7 +45,8 @@
         "**/components/molecules/AddressAutocomplete.tsx",
         "**/components/molecules/GooglePlacesAutocomplete.tsx",
         "**/onboarding/stage1/components/GooglePlacesAutocomplete.tsx",
-        "**/components/molecules/Icd10Combobox.tsx"
+        "**/components/molecules/Icd10Combobox.tsx",
+        "**/components/molecules/HierarchyDropdown.tsx"
       ],
       "linter": {
         "rules": {

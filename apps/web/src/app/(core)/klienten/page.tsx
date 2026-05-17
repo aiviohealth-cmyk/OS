@@ -275,10 +275,10 @@ function KlientenContent() {
         <button
           type="button"
           onClick={() => setPanelCollapsed(!panelCollapsed)}
-          className={`hidden md:flex absolute z-30 top-3 p-1.5 rounded-r-full bg-white border border-l-0 border-gray-200 hover:bg-gray-50 shadow-md items-center justify-center transition-[left] duration-200 ${
+          className={`hidden md:flex absolute z-10 top-3 p-1.5 rounded-r-full bg-white border border-l-0 border-gray-200 hover:bg-gray-50 shadow-md items-center justify-center transition-[left] duration-200 ${
             panelCollapsed ? "left-0" : "left-80"
           }`}
-          aria-label={panelCollapsed ? "Panel ausklappen" : "Panel einklappen"}
+          aria-label={panelCollapsed ? "Panel einklappen" : "Panel ausklappen"}
         >
           {panelCollapsed ? (
             <ChevronRightIcon className="w-4 h-4 text-gray-600" />

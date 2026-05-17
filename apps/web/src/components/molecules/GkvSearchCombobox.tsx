@@ -17,7 +17,7 @@ interface Props {
   inputClass?: string;
   placeholder?: string;
   onChange: (value: string) => void;
-  onSelect: (name: string, id: string) => void;
+  onSelect: (name: string, id: string, ikNummer?: string | null) => void;
 }
 
 export function GkvSearchCombobox({
@@ -94,7 +94,7 @@ export function GkvSearchCombobox({
       e.preventDefault();
       const entry = results[activeIndex];
       if (entry) {
-        onSelect(entry.name, entry.id);
+        onSelect(entry.name, entry.id, entry.ikNummer);
         setIsOpen(false);
       }
     } else if (e.key === "Escape") {
@@ -102,12 +102,14 @@ export function GkvSearchCombobox({
     }
   }
 
+  const displayValue = value.includes("(IK:") ? value : value;
+
   return (
     <div ref={containerRef} className="relative">
       <div className="relative">
         <input
           type="text"
-          value={value}
+          value={displayValue}
           onChange={(e) => onChange(e.target.value)}
           onKeyDown={handleKeyDown}
           onFocus={() => {
@@ -165,7 +167,7 @@ export function GkvSearchCombobox({
                 tabIndex={-1}
                 onMouseDown={(e) => {
                   e.preventDefault();
-                  onSelect(entry.name, entry.id);
+                  onSelect(entry.name, entry.id, entry.ikNummer);
                   setIsOpen(false);
                 }}
                 onMouseEnter={() => setActiveIndex(i)}

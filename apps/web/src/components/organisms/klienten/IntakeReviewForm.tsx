@@ -405,12 +405,10 @@ function dataToApiPayload(d: KlientIntakeDaten) {
     kostentraegerId: d.kostentraegerId,
     versichertenNummer: d.versichertenNummer,
     krankenkasse: d.krankenkasse,
-    address: {
-      street: d.strasse,
-      houseNumber: d.hausnummer,
-      postalCode: d.plz,
-      city: d.ort,
-    },
+    street: d.strasse,
+    houseNumber: d.hausnummer,
+    postalCode: d.plz,
+    city: d.ort,
     verordnung:
       d.icdDiagnosen || d.verordneteLeistungen
         ? {

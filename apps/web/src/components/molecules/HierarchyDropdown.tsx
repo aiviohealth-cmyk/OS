@@ -1,0 +1,136 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { useTenant } from "@/contexts/TenantContext";
+import { useSubTenant } from "@/contexts/SubTenantContext";
+
+export function HierarchyDropdown() {
+  const { tenants, activeTenantId, loading: tenantLoading } = useTenant();
+  const { subTenants, activeSubTenantId, switchTo, loading: subTenantLoading } = useSubTenant();
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    function handleOutside(e: MouseEvent) {
+      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
+    }
+    document.addEventListener("mousedown", handleOutside);
+    return () => document.removeEventListener("mousedown", handleOutside);
+  }, [open]);
+
+  const loading = tenantLoading || subTenantLoading;
+
+  const getDisplayLabel = () => {
+    if (activeSubTenantId) {
+      return subTenants.find((st) => st.id === activeSubTenantId)?.name || "Teilmandant wählen";
+    }
+    if (activeTenantId) {
+      return tenants.find((t) => t.id === activeTenantId)?.name || "Mandant wählen";
+    }
+    return "Hierarchie wählen";
+  };
+
+  const handleSelect = async (id: string, isSubTenant = false) => {
+    if (isSubTenant) {
+      await switchTo(id);
+    }
+    setOpen(false);
+  };
+
+  if (loading) {
+    return <div className="h-8 w-32 bg-slate-100 dark:bg-slate-800 animate-pulse rounded-lg" />;
+  }
+
+  return (
+    <div className="relative" ref={ref}>
+      <button
+        type="button"
+        onClick={() => setOpen((o) => !o)}
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        aria-label="Hierarchie auswählen"
+        className="flex items-center gap-2 h-8 px-3 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors max-w-[240px]"
+      >
+        <span className="w-2 h-2 rounded-full bg-blue-500 shrink-0" aria-hidden="true" />
+        <span className="truncate">{getDisplayLabel()}</span>
+        <svg
+          className={`w-3.5 h-3.5 text-slate-400 shrink-0 transition-transform ${open ? "rotate-180" : ""}`}
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth={2}
+          aria-hidden="true"
+        >
+          <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
+        </svg>
+      </button>
+
+      {open && (
+        <div
+          role="listbox"
+          aria-label="Hierarchie"
+          tabIndex={0}
+          className="absolute left-0 top-full mt-1 w-72 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700 shadow-lg py-1 z-50 max-h-96 overflow-y-auto"
+        >
+          {tenants.length === 0 ? (
+            <p className="px-4 py-2.5 text-sm text-slate-400 dark:text-slate-500">
+              Keine Hierarchie-Einträge gefunden
+            </p>
+          ) : (
+            tenants.map((tenant) => (
+              <div key={tenant.id}>
+                <button
+                  key={tenant.id}
+                  type="button"
+                  role="option"
+                  aria-selected={activeTenantId === tenant.id}
+                  onClick={() => handleSelect(tenant.id, false)}
+                  className={`w-full text-left flex items-center gap-3 px-4 py-2.5 text-sm transition-colors ${
+                    activeTenantId === tenant.id
+                      ? "bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300 font-medium"
+                      : "text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800"
+                  }`}
+                >
+                  <span
+                    className={`w-2 h-2 rounded-full shrink-0 ${
+                      activeTenantId === tenant.id
+                        ? "bg-blue-500"
+                        : "bg-slate-300 dark:bg-slate-600"
+                    }`}
+                    aria-hidden="true"
+                  />
+                  <span className="truncate">{tenant.name}</span>
+                </button>
+                {subTenants.map((st) => (
+                  <button
+                    key={st.id}
+                    type="button"
+                    role="option"
+                    aria-selected={activeSubTenantId === st.id}
+                    onClick={() => handleSelect(st.id, true)}
+                    className={`w-full text-left flex items-center gap-3 px-4 py-2 pl-8 text-sm transition-colors ${
+                      activeSubTenantId === st.id
+                        ? "bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300 font-medium"
+                        : "text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800"
+                    }`}
+                  >
+                    <span
+                      className={`w-1.5 h-1.5 rounded-full shrink-0 ${
+                        activeSubTenantId === st.id
+                          ? "bg-blue-500"
+                          : "bg-slate-300 dark:bg-slate-600"
+                      }`}
+                      aria-hidden="true"
+                    />
+                    <span className="truncate">{st.name}</span>
+                  </button>
+                ))}
+              </div>
+            ))
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
