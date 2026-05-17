@@ -46,10 +46,12 @@ export async function updateUserScope(
 
 export interface UpdateUserStaffInput {
   primaryQualification?: string;
+  qualificationCategory?: string;
   driverLicenseClass?: string;
   homeLatitude?: number | null;
   homeLongitude?: number | null;
   languages?: string[];
+  vaccinationStatus?: string;
 }
 
 export async function updateUserStaff(

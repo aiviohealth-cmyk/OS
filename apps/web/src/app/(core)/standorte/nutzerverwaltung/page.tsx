@@ -49,10 +49,12 @@ export default function Nutzerverwaltung() {
   const [editingUser, setEditingUser] = useState<User | null>(null);
   const [editedUser, setEditedUser] = useState<{
     primaryQualification?: string;
+    qualificationCategory?: string;
     driverLicenseClass?: string;
     homeLatitude?: number;
     homeLongitude?: number;
     languages?: string;
+    vaccinationStatus?: string;
   }>({});
 
   useEffect(() => {
@@ -146,10 +148,12 @@ export default function Nutzerverwaltung() {
     setEditingUser(user);
     setEditedUser({
       primaryQualification: user.primaryQualification || undefined,
+      qualificationCategory: user.primaryQualification || undefined,
       driverLicenseClass: user.driverLicenseClass || undefined,
       homeLatitude: user.homeLatitude ?? undefined,
       homeLongitude: user.homeLongitude ?? undefined,
       languages: user.languages ? user.languages.join(", ") : undefined,
+      vaccinationStatus: user.primaryQualification || undefined,
     });
   };
 
@@ -165,10 +169,12 @@ export default function Nutzerverwaltung() {
         : [];
       await updateUserStaff(editingUser.id, {
         primaryQualification: editedUser.primaryQualification || undefined,
+        qualificationCategory: editedUser.qualificationCategory || undefined,
         driverLicenseClass: editedUser.driverLicenseClass || undefined,
         homeLatitude: editedUser.homeLatitude ?? null,
         homeLongitude: editedUser.homeLongitude ?? null,
         languages: languagesArray,
+        vaccinationStatus: editedUser.vaccinationStatus || undefined,
       });
       setUsers((prev) =>
         prev.map((u) =>
@@ -382,6 +388,31 @@ export default function Nutzerverwaltung() {
 
           <div>
             <label
+              htmlFor="edit-qualificationCategory"
+              className="block text-body font-medium text-slate-900 dark:text-slate-50 mb-2"
+            >
+              Qualifikationsstufe
+            </label>
+            <select
+              id="edit-qualificationCategory"
+              value={editedUser.qualificationCategory || ""}
+              onChange={(e) =>
+                setEditedUser({ ...editedUser, qualificationCategory: e.target.value })
+              }
+              className="w-full px-3 py-2 text-body rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-50 focus:outline-none focus:ring-2 focus:ring-primary-500"
+            >
+              <option value="">Bitte wählen</option>
+              <option value="pflegefachkraft">Pflegefachkraft</option>
+              <option value="pflegehilfskraft">Pflegehilfskraft</option>
+              <option value="pflegeassistent">Pflegeassistent</option>
+              <option value="auszubildende">Auszubildende</option>
+              <option value="honorarkraft">Honorarkraft</option>
+              <option value="sonstige">Sonstige</option>
+            </select>
+          </div>
+
+          <div>
+            <label
               htmlFor="edit-driverLicenseClass"
               className="block text-body font-medium text-slate-900 dark:text-slate-50 mb-2"
             >
@@ -463,6 +494,27 @@ export default function Nutzerverwaltung() {
               className="w-full px-3 py-2 text-body rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-50 focus:outline-none focus:ring-2 focus:ring-primary-500"
               placeholder="Deutsch, Englisch, Französisch"
             />
+          </div>
+
+          <div>
+            <label
+              htmlFor="edit-vaccinationStatus"
+              className="block text-body font-medium text-slate-900 dark:text-slate-50 mb-2"
+            >
+              Impfnachweis
+            </label>
+            <select
+              id="edit-vaccinationStatus"
+              value={editedUser.vaccinationStatus || ""}
+              onChange={(e) => setEditedUser({ ...editedUser, vaccinationStatus: e.target.value })}
+              className="w-full px-3 py-2 text-body rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-50 focus:outline-none focus:ring-2 focus:ring-primary-500"
+            >
+              <option value="">Bitte wählen</option>
+              <option value="vollständig">Vollständig geimpft</option>
+              <option value="teilweise">Teilweise geimpft</option>
+              <option value="nicht_geimpft">Nicht geimpft</option>
+              <option value="medizinische_ausnahme">Medizinische Ausnahme</option>
+            </select>
           </div>
 
           <div className="flex gap-2 pt-4">
