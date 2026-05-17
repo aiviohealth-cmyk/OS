@@ -91,4 +91,5 @@ export * from "./patient_assessments.js";
 export * from "./patient_kostentraeger.js";
 export * from "./patient_care_periods.js";
 export * from "./care_interruptions.js";
+export * from "./tenant_leistungskomplex_overrides.js";
 export * from "./trips.js";

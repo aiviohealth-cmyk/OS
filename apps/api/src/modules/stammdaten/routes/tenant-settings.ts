@@ -1,6 +1,15 @@
 // @ts-nocheck
 import type { FastifyRequest, FastifyReply } from "fastify";
-import { db, tenants, tenantConfig, leistungskomplexe, privatleistungen, eq } from "@aivio/db";
+import {
+  db,
+  tenants,
+  tenantConfig,
+  leistungskomplexe,
+  privatleistungen,
+  eq,
+  and,
+  tenantLeistungskomplexOverrides,
+} from "@aivio/db";
 import { uploadFile, getPresignedUrl } from "../../documentation/services/storage.js";
 
 export async function registerTenantSettingsRoutes(fastify: any) {
@@ -220,6 +229,129 @@ export async function registerTenantSettingsRoutes(fastify: any) {
 
         return reply.send({ aktivierteLkIds });
       } catch (err) {
+        return reply
+          .code(500)
+          .send({ error: { code: "SERVER_ERROR", message: "Fehler beim Speichern" } });
+      }
+    }
+  );
+
+  // PATCH /api/v1/settings/tenant/leistungskomplexe/:lkId/time — set custom time override
+  fastify.patch(
+    "/api/v1/settings/tenant/leistungskomplexe/:lkId/time",
+    {
+      onRequest: [fastify.authenticate],
+      schema: {
+        params: {
+          type: "object",
+          required: ["lkId"],
+          properties: {
+            lkId: { type: "string" },
+          },
+        },
+        body: {
+          type: "object",
+          required: ["customTimeMinutes"],
+          properties: {
+            customTimeMinutes: { type: "integer", nullable: true },
+          },
+        },
+      },
+    },
+    async (request: FastifyRequest, reply: FastifyReply) => {
+      try {
+        const tenantId = (request.user as any).tenantId;
+        const { lkId } = request.params as { lkId: string };
+        const { customTimeMinutes } = request.body as { customTimeMinutes: number | null };
+
+        const [tenant] = await db
+          .select({ bundesland: tenants.bundesland })
+          .from(tenants)
+          .where(eq(tenants.id, tenantId));
+
+        if (!tenant) {
+          return reply
+            .code(404)
+            .send({ error: { code: "NOT_FOUND", message: "Tenant not found" } });
+        }
+
+        const [lk] = await db
+          .select()
+          .from(leistungskomplexe)
+          .where(
+            and(eq(leistungskomplexe.id, lkId), eq(leistungskomplexe.bundesland, tenant.bundesland))
+          );
+
+        if (!lk) {
+          return reply
+            .code(404)
+            .send({ error: { code: "NOT_FOUND", message: "Leistungskomplex not found" } });
+        }
+
+        const [config] = await db
+          .select({ aktivierteLkIds: tenantConfig.aktivierteLkIds })
+          .from(tenantConfig)
+          .where(eq(tenantConfig.tenantId, tenantId));
+
+        const aktivierte = config?.aktivierteLkIds ?? [];
+        if (!aktivierte.includes(lkId)) {
+          return reply.code(400).send({
+            error: {
+              code: "BAD_REQUEST",
+              message: "Leistungskomplex ist für diesen Mandanten nicht aktiviert",
+            },
+          });
+        }
+
+        if (customTimeMinutes === null || customTimeMinutes === undefined) {
+          await db
+            .delete(tenantLeistungskomplexOverrides)
+            .where(
+              and(
+                eq(tenantLeistungskomplexOverrides.tenantId, tenantId),
+                eq(tenantLeistungskomplexOverrides.lkId, lkId)
+              )
+            );
+        } else {
+          const [existingOverride] = await db
+            .select()
+            .from(tenantLeistungskomplexOverrides)
+            .where(
+              and(
+                eq(tenantLeistungskomplexOverrides.tenantId, tenantId),
+                eq(tenantLeistungskomplexOverrides.lkId, lkId)
+              )
+            );
+
+          if (existingOverride) {
+            await db
+              .update(tenantLeistungskomplexOverrides)
+              .set({
+                customTimeMinutes,
+                updatedAt: new Date(),
+              })
+              .where(
+                and(
+                  eq(tenantLeistungskomplexOverrides.tenantId, tenantId),
+                  eq(tenantLeistungskomplexOverrides.lkId, lkId)
+                )
+              );
+          } else {
+            await db.insert(tenantLeistungskomplexOverrides).values({
+              tenantId,
+              lkId,
+              customTimeMinutes,
+            });
+          }
+        }
+
+        return reply.send({
+          lkId,
+          customTimeMinutes,
+          effectiveTimeMinutes: customTimeMinutes ?? lk.timeMinutes,
+        });
+      } catch (err) {
+        console.error("Error setting LK time override:", err);
         return reply
           .code(500)
           .send({ error: { code: "SERVER_ERROR", message: "Fehler beim Speichern" } });

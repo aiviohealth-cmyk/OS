@@ -1,4 +1,10 @@
-import { db, unverplanteLeistungen, leistungskomplexe, privatleistungen } from "@aivio/db";
+import {
+  db,
+  unverplanteLeistungen,
+  leistungskomplexe,
+  privatleistungen,
+  tenantLeistungskomplexOverrides,
+} from "@aivio/db";
 import { eq, and, asc } from "@aivio/db";
 
 export type CreateUnverplanteLeistungInput = {
@@ -17,6 +23,30 @@ export type CreateUnverplanteLeistungInput = {
 
 export class UnverplanteLeistungenService {
   constructor(private readonly tenantId: string) {}
+
+  private async getEffectiveTimeMinutes(lkId: string): Promise<number> {
+    const [override] = await db
+      .select()
+      .from(tenantLeistungskomplexOverrides)
+      .where(
+        and(
+          eq(tenantLeistungskomplexOverrides.tenantId, this.tenantId),
+          eq(tenantLeistungskomplexOverrides.lkId, lkId)
+        )
+      );
+
+    if (override?.customTimeMinutes !== null && override?.customTimeMinutes !== undefined) {
+      return override.customTimeMinutes;
+    }
+
+    const [lk] = await db
+      .select()
+      .from(leistungskomplexe)
+      .where(eq(leistungskomplexe.id, lkId))
+      .limit(1);
+
+    return lk?.timeMinutes ?? 0;
+  }
 
   async list(leistungsplanungId: string) {
     return db

@@ -1,4 +1,4 @@
-import { db, leistungskomplexe } from "@aivio/db";
+import { db, leistungskomplexe, tenantLeistungskomplexOverrides } from "@aivio/db";
 import { eq, and, sql } from "@aivio/db";
 
 export class LeistungskomplexeService {
@@ -99,5 +99,24 @@ export class LeistungskomplexeService {
   async getPrice(lkId: string): Promise<number | null> {
     const lk = await this.findById(lkId);
     return lk?.basePriceCents ?? null;
+  }
+
+  async getEffectiveTimeMinutes(lkId: string, tenantId: string): Promise<number> {
+    const [override] = await db
+      .select()
+      .from(tenantLeistungskomplexOverrides)
+      .where(
+        and(
+          eq(tenantLeistungskomplexOverrides.tenantId, tenantId),
+          eq(tenantLeistungskomplexOverrides.lkId, lkId)
+        )
+      );
+
+    if (override?.customTimeMinutes !== null && override?.customTimeMinutes !== undefined) {
+      return override.customTimeMinutes;
+    }
+
+    const lk = await this.findById(lkId);
+    return lk?.timeMinutes ?? 0;
   }
 }
