@@ -10,12 +10,14 @@ import {
   addUnverplanteLeistung,
   removeUnverplanteLeistung,
   getLiveBudget,
+  createCarePlan,
   type PflegebudgetSummary,
   type VertragSummary,
   type LnwStatus,
   type UnverplanteLeistung,
   type AddUnverplanteLeistungInput,
   type LiveBudget,
+  type CreateCarePlanInput,
 } from "@/lib/api/leistungsplanung";
 
 export function usePflegebudgetSummary(patientId: string, year: number, month: number) {
@@ -95,5 +97,17 @@ export function useLiveBudget(patientId: string, planId: string) {
     enabled: !!patientId && !!planId,
     retry: false,
     refetchInterval: false,
+  });
+}
+
+// ─── Create Care Plan ─────────────────────────────────────────────────────────
+
+export function useCreateCarePlan(patientId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (input: CreateCarePlanInput) => createCarePlan(patientId, input),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["leistungsplanung", "list", patientId] });
+    },
   });
 }

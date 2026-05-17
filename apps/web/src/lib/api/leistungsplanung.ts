@@ -228,3 +228,22 @@ export async function putEinsatzAssignments(
     body
   );
 }
+
+// ─── Create Care Plan ─────────────────────────────────────────────────────────
+
+export interface CreateCarePlanInput {
+  sisId: string;
+  validFrom: string;
+  validTo?: string;
+  linkedEstimateId?: string;
+}
+
+export async function createCarePlan(
+  patientId: string,
+  input: CreateCarePlanInput
+): Promise<{ data: { id: string } }> {
+  return apiClient.post<{ data: { id: string } }>(
+    `/v1/leistungsplanung/patients/${patientId}/plans`,
+    input
+  );
+}

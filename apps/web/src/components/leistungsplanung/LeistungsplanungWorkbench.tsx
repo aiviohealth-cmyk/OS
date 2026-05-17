@@ -12,6 +12,7 @@ import {
 import { UnverplanteLeistungenPool } from "./UnverplanteLeistungenPool";
 import { EinsatzplanungTab } from "./EinsatzplanungTab";
 import { LiveBudgetPanel } from "./LiveBudgetPanel";
+import { CreatePlanModal } from "./CreatePlanModal";
 
 function Toast({ message, onClose }: { message: string; onClose: () => void }) {
   useState(() => {
@@ -54,6 +55,7 @@ export function LeistungsplanungWorkbench({
 }: LeistungsplanungWorkbenchProps) {
   const [activeTab, setActiveTab] = useState<WorkbenchTab>("leistungsauswahl");
   const [toast, setToast] = useState<string | null>(null);
+  const [showCreateModal, setShowCreateModal] = useState(false);
 
   // Data: get active plan (first entwurf or freigegeben)
   const { data: planungen } = useLeistungsplanungen(patientId);
@@ -62,6 +64,10 @@ export function LeistungsplanungWorkbench({
 
   const handleComingSoon = () => {
     setToast("Funktion kommt bald");
+  };
+
+  const handlePlanCreated = () => {
+    setShowCreateModal(false);
   };
 
   // Unverplante leistungen
@@ -84,7 +90,17 @@ export function LeistungsplanungWorkbench({
   };
 
   if (!activePlan) {
-    return <NoPlanState onComingSoon={handleComingSoon} />;
+    return (
+      <>
+        <NoPlanState onCreatePlan={() => setShowCreateModal(true)} />
+        <CreatePlanModal
+          patientId={patientId}
+          isOpen={showCreateModal}
+          onClose={() => setShowCreateModal(false)}
+          onSuccess={handlePlanCreated}
+        />
+      </>
+    );
   }
 
   return (
@@ -151,7 +167,7 @@ export function LeistungsplanungWorkbench({
 
 // ─── Sub-views ────────────────────────────────────────────────────────────────
 
-function NoPlanState({ onComingSoon }: { onComingSoon: () => void }) {
+function NoPlanState({ onCreatePlan }: { onCreatePlan: () => void }) {
   return (
     <div className="flex flex-col items-center justify-center py-16 gap-4">
       <div className="w-12 h-12 rounded-2xl bg-gray-50 flex items-center justify-center">
@@ -165,7 +181,7 @@ function NoPlanState({ onComingSoon }: { onComingSoon: () => void }) {
       </div>
       <button
         type="button"
-        onClick={onComingSoon}
+        onClick={onCreatePlan}
         className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium rounded-xl transition-colors"
       >
         Neuen Plan erstellen

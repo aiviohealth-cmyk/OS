@@ -6,6 +6,7 @@ import Link from "next/link";
 import { setStoredUser, getDefaultRouteForRole } from "@/lib/auth";
 import { Logo } from "@/components/atoms/Logo";
 import { login } from "@/lib/api/auth";
+import { Eye, EyeOff } from "@/components/icons/lucide-compat";
 
 const COMPOSITE_ID_REGEX = /^\d+:\d+$/;
 
@@ -25,6 +26,7 @@ function LoginForm() {
   const prefillEmail = searchParams.get("email") ?? "";
   const [identifier, setIdentifier] = useState(prefillEmail);
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
@@ -142,16 +144,26 @@ function LoginForm() {
         <label htmlFor="password" className="text-sm font-medium text-slate-700">
           Passwort
         </label>
-        <input
-          id="password"
-          type="password"
-          autoComplete="current-password"
-          required
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          placeholder="••••••••"
-          className="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-        />
+        <div className="relative">
+          <input
+            id="password"
+            type={showPassword ? "text" : "password"}
+            autoComplete="current-password"
+            required
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            placeholder="••••••••"
+            className="w-full border border-slate-200 rounded-lg px-3 py-2 pr-10 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+          />
+          <button
+            type="button"
+            onClick={() => setShowPassword(!showPassword)}
+            className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 focus:outline-none focus:text-slate-600"
+            aria-label={showPassword ? "Passwort verbergen" : "Passwort anzeigen"}
+          >
+            {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
+          </button>
+        </div>
       </div>
 
       <button
