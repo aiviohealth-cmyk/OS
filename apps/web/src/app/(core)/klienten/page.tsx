@@ -8,8 +8,8 @@ import { useTenant } from "@/contexts/TenantContext";
 import { AddressAutocomplete } from "@/components/molecules/AddressAutocomplete";
 import { Icd10Combobox } from "@/components/molecules/Icd10Combobox";
 import { ÄrzteSection } from "@/components/molecules/ärzte";
-import { KostentraegerSearchCombobox } from "@/components/molecules/KostentraegerSearchCombobox";
 import { KontakteSection } from "@/components/molecules/Kontakte";
+import { KostentraegerSearchCombobox } from "@/components/molecules/KostentraegerSearchCombobox";
 import { PflegegradVerlauf } from "@/components/molecules/PflegegradVerlauf";
 
 type StatusFilter = "all" | "active" | "interessent" | "archiv";
@@ -642,6 +642,7 @@ function StammdatenTab({
     kontakte: true,
     "abrechnung-kv": true,
     "klinische-informationen": true,
+    pflegegradhistorie: true,
     versorgung: true,
     versorgungshistorie: true,
     "betreuung-vollmacht": true,
@@ -849,9 +850,35 @@ function StammdatenTab({
             <Row label="Status">
               <StatusBadge status={klient.status} />
             </Row>
+            <div className="flex justify-end gap-2 px-4 py-3">
+              <button
+                type="button"
+                onClick={handleCancel}
+                className="px-3 py-1.5 text-sm font-semibold bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200"
+              >
+                Abbrechen
+              </button>
+              <button
+                type="button"
+                onClick={handleSave}
+                disabled={isSaving}
+                className="px-3 py-1.5 text-sm font-semibold bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50"
+              >
+                {isSaving ? "Speichert..." : "Speichern"}
+              </button>
+            </div>
           </div>
         ) : (
           <dl className="divide-y divide-gray-100">
+            <div className="flex justify-end">
+              <button
+                type="button"
+                onClick={handleEdit}
+                className="flex items-center gap-1 text-xs font-medium text-blue-600 hover:text-blue-800"
+              >
+                <EditIcon className="w-3.5 h-3.5" /> Bearbeiten
+              </button>
+            </div>
             {localKlient.vorname && <Row label="Vorname" value={localKlient.vorname} />}
             {localKlient.nachname && <Row label="Nachname" value={localKlient.nachname} />}
             {localKlient.geburtsdatum && (
@@ -961,22 +988,7 @@ function StammdatenTab({
         isOpen={openSections.kontakte}
         onToggle={() => toggleSection("kontakte")}
       >
-        <div className="text-sm text-gray-500">
-          <p>Noch keine Daten eingetragen</p>
-        </div>
-        <dl className="divide-y divide-gray-100">
-          {klient.geburtsdatum && (
-            <Row
-              label="Geburtsdatum"
-              value={new Date(klient.geburtsdatum).toLocaleDateString("de-DE")}
-            />
-          )}
-          {klient.adresse && <Row label="Adresse" value={klient.adresse} />}
-          {klient.telefon && <Row label="Telefon" value={klient.telefon} />}
-          <Row label="Status">
-            <StatusBadge status={klient.status} />
-          </Row>
-        </dl>
+        <KontakteSection patientId={klient.id} />
       </AccordionSection>
 
       {/* Section 4: Abrechnung und Kostenträger */}

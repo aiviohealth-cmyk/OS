@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useCallback, useEffect } from "react";
-import { useTenant } from "@/contexts/TenantContext";
 
 export type DocumentType = "kv" | "arztbrief" | "bescheid" | "pflegeplanung" | "sonstiges";
 
@@ -12,7 +11,7 @@ export interface ClientDocument {
   type: DocumentType;
   uploadedBy: string;
   uploadedAt: string;
-  size: number;
+  size?: number;
   url?: string;
 }
 
@@ -24,60 +23,50 @@ const DOCUMENT_TYPE_LABELS: Record<DocumentType, string> = {
   sonstiges: "Sonstiges",
 };
 
-interface PatientDocument {
+interface ApiDocument {
   id: string;
-  tenant_id: string;
-  patient_id: string;
-  document_type: DocumentType;
-  file_name: string;
-  storage_key: string;
-  mime_type: string;
-  size_bytes: number;
-  uploaded_by_user_id: string | null;
-  created_at: string;
+  type: DocumentType;
+  name: string;
+  createdAt: string;
+  uploadedBy: string | null;
+  downloadUrl: string;
 }
 
 export function DokumenteTab({ patientId }: { patientId: string }) {
-  const { activeTenant: tenant } = useTenant();
   const [documents, setDocuments] = useState<ClientDocument[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isUploading, setIsUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const fetchDocuments = useCallback(async () => {
-    if (!tenant?.id || typeof window === "undefined") return;
-
     setIsLoading(true);
     setError(null);
 
     try {
-      const response = await fetch(`/api/v1/patient-documents?patientId=${patientId}`, {
-        headers: {
-          Authorization: `Bearer ${localStorage.getItem("auth-token")}`,
-        },
-      });
+      const response = await fetch(`/api/v1/patients/${patientId}/documents`);
 
       if (response.ok) {
-        const data: PatientDocument[] = await response.json();
-        const mapped: ClientDocument[] = data.map((doc) => ({
-          id: doc.id,
-          patientId: doc.patient_id,
-          name: doc.file_name,
-          type: doc.document_type,
-          uploadedBy: doc.uploaded_by_user_id || "Unknown",
-          uploadedAt: doc.created_at,
-          size: doc.size_bytes,
-        }));
-        setDocuments(mapped);
+        const { data }: { data: ApiDocument[] } = await response.json();
+        setDocuments(
+          data.map((doc) => ({
+            id: doc.id,
+            patientId,
+            name: doc.name,
+            type: doc.type,
+            uploadedBy: doc.uploadedBy ?? "Unbekannt",
+            uploadedAt: doc.createdAt,
+            url: doc.downloadUrl,
+          }))
+        );
       } else {
         setError("Dokumente konnten nicht geladen werden.");
       }
-    } catch (err) {
+    } catch {
       setError("Dokumente konnten nicht geladen werden.");
     } finally {
       setIsLoading(false);
     }
-  }, [patientId, tenant?.id]);
+  }, [patientId]);
 
   useEffect(() => {
     fetchDocuments();
@@ -92,25 +81,27 @@ export function DokumenteTab({ patientId }: { patientId: string }) {
       setError(null);
 
       try {
-        const response = await fetch(
-          `/api/v1/patient-documents/upload?patientId=${patientId}&docType=sonstiges&fileName=${encodeURIComponent(file.name)}`,
-          {
-            method: "POST",
-            headers: {
-              Authorization: `Bearer ${typeof window !== "undefined" ? localStorage.getItem("auth-token") : ""}`,
-              "Content-Type": file.type || "application/octet-stream",
-            },
-            body: file,
-          }
-        );
+        const arrayBuffer = await file.arrayBuffer();
+        const base64 = btoa(String.fromCharCode(...new Uint8Array(arrayBuffer)));
+
+        const response = await fetch(`/api/v1/patients/${patientId}/documents`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            documentType: "sonstiges",
+            fileName: file.name,
+            mimeType: file.type || "application/octet-stream",
+            data: base64,
+          }),
+        });
 
         if (response.ok) {
-          fetchDocuments();
+          await fetchDocuments();
         } else {
           const errorData = await response.json().catch(() => ({}));
-          throw new Error(errorData.error || "Upload fehlgeschlagen");
+          throw new Error(errorData.error?.message || "Upload fehlgeschlagen");
         }
-      } catch (err) {
+      } catch {
         setError("Upload fehlgeschlagen. Bitte versuchen Sie es erneut.");
       } finally {
         setIsUploading(false);
@@ -123,57 +114,21 @@ export function DokumenteTab({ patientId }: { patientId: string }) {
   );
 
   const handleDownload = useCallback(async (doc: ClientDocument) => {
-    if (typeof window === "undefined") return;
+    if (!doc.url) return;
 
     try {
-      const response = await fetch(
-        `/api/v1/patient-documents/${doc.id}/download-patient/${doc.patientId}`,
-        {
-          headers: {
-            Authorization: `Bearer ${localStorage.getItem("auth-token")}`,
-          },
-        }
-      );
+      const response = await fetch(doc.url);
 
       if (response.ok) {
-        const data = await response.json();
-        if (data.url) {
-          const link = document.createElement("a");
-          link.href = data.url;
-          link.download = doc.name;
-          link.target = "_blank";
-          link.click();
+        const { url } = await response.json();
+        if (url) {
+          window.open(url, "_blank");
         }
       } else {
         setError("Download fehlgeschlagen.");
       }
-    } catch (err) {
+    } catch {
       setError("Download fehlgeschlagen.");
-    }
-  }, []);
-
-  const handleDelete = useCallback(async (docId: string) => {
-    if (typeof window === "undefined") return;
-
-    if (!confirm("Möchten Sie dieses Dokument wirklich löschen?")) {
-      return;
-    }
-
-    try {
-      const response = await fetch(`/api/v1/patient-documents/${docId}`, {
-        method: "DELETE",
-        headers: {
-          Authorization: `Bearer ${localStorage.getItem("auth-token")}`,
-        },
-      });
-
-      if (response.ok || response.status === 204) {
-        setDocuments((prev) => prev.filter((d) => d.id !== docId));
-      } else {
-        setError("Löschen fehlgeschlagen.");
-      }
-    } catch (err) {
-      setError("Löschen fehlgeschlagen.");
     }
   }, []);
 
@@ -257,28 +212,22 @@ export function DokumenteTab({ patientId }: { patientId: string }) {
                     <span>{DOCUMENT_TYPE_LABELS[doc.type]}</span>
                     <span>•</span>
                     <span>{formatDate(doc.uploadedAt)}</span>
-                    <span>•</span>
-                    <span>{formatSize(doc.size)}</span>
+                    {doc.size != null && (
+                      <>
+                        <span>•</span>
+                        <span>{formatSize(doc.size)}</span>
+                      </>
+                    )}
                   </div>
                 </div>
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => handleDownload(doc)}
-                    className="p-2 rounded-lg hover:bg-gray-200 text-gray-600 transition-colors"
-                    aria-label="Dokument herunterladen"
-                  >
-                    <DownloadIcon className="w-4 h-4" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleDelete(doc.id)}
-                    className="p-2 rounded-lg hover:bg-red-100 text-red-600 transition-colors"
-                    aria-label="Dokument löschen"
-                  >
-                    <TrashIcon className="w-4 h-4" />
-                  </button>
-                </div>
+                <button
+                  type="button"
+                  onClick={() => handleDownload(doc)}
+                  className="p-2 rounded-lg hover:bg-gray-200 text-gray-600 transition-colors"
+                  aria-label="Dokument herunterladen"
+                >
+                  <DownloadIcon className="w-4 h-4" />
+                </button>
               </li>
             ))}
           </ul>
@@ -339,24 +288,6 @@ function DownloadIcon({ className }: { className?: string }) {
       <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
       <polyline points="7 10 12 15 17 10" />
       <line x1="12" y1="15" x2="12" y2="3" />
-    </svg>
-  );
-}
-
-function TrashIcon({ className }: { className?: string }) {
-  return (
-    <svg
-      className={className}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={2}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <polyline points="3 6 5 6 21 6" />
-      <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2" />
     </svg>
   );
 }
