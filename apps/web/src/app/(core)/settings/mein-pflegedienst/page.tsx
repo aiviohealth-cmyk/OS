@@ -670,10 +670,20 @@ function LeistungenTab({ onSaved }: { onSaved: (msg: string) => void }) {
       .catch(() => {});
 
     apiClient
-      .get<{ leistungsgrundlagen?: LeistungsgrundlagenConfig }>("/api/v1/settings/tenant")
+      .get<{ leistungsgrundlagen?: unknown }>("/api/v1/settings/tenant")
       .then((data) => {
         if (data.leistungsgrundlagen) {
-          setLeistungsgrundlagen(data.leistungsgrundlagen);
+          const raw = data.leistungsgrundlagen as unknown;
+          if (Array.isArray(raw)) {
+            const arr = raw as string[];
+            setLeistungsgrundlagen({
+              sgb_xi: arr.includes("sgb_xi"),
+              sgb_v: arr.includes("sgb_v"),
+              privat: arr.includes("privat"),
+            });
+          } else {
+            setLeistungsgrundlagen(data.leistungsgrundlagen as LeistungsgrundlagenConfig);
+          }
         }
       })
       .catch(() => {});
@@ -703,7 +713,14 @@ function LeistungenTab({ onSaved }: { onSaved: (msg: string) => void }) {
   async function handleLeistungsgrundlagenSave() {
     setSaving(true);
     try {
-      await apiClient.patch("/api/v1/settings/tenant/leistungsgrundlagen", leistungsgrundlagen);
+      const lgArray: Array<"sgb_xi" | "sgb_v" | "privat"> = [
+        ...(leistungsgrundlagen.sgb_xi ? ["sgb_xi" as const] : []),
+        ...(leistungsgrundlagen.sgb_v ? ["sgb_v" as const] : []),
+        ...(leistungsgrundlagen.privat ? ["privat" as const] : []),
+      ];
+      await apiClient.patch("/api/v1/settings/tenant/leistungsgrundlagen", {
+        leistungsgrundlagen: lgArray,
+      });
       onSaved("Leistungsgrundlagen gespeichert");
     } catch {
     } finally {
