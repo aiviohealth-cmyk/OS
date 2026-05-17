@@ -626,7 +626,7 @@ function PrivatleistungModal({
             id="pl-aktiviert"
             checked={form.isAktiviert}
             onChange={(e) => set("isAktiviert", e.target.checked)}
-            className="rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+            className="h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
           />
           <label htmlFor="pl-aktiviert" className="text-sm text-slate-700 dark:text-slate-300">
             Aktiviert
@@ -768,7 +768,7 @@ function LeistungenTab({ onSaved }: { onSaved: (msg: string) => void }) {
                   onChange={(e) =>
                     setLeistungsgrundlagen((prev) => ({ ...prev, [lg.key]: e.target.checked }))
                   }
-                  className="rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+                  className="h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
                 />
                 <label
                   htmlFor={`lg-${lg.key}`}
@@ -934,7 +934,7 @@ function LeistungenTab({ onSaved }: { onSaved: (msg: string) => void }) {
                           );
                         } catch {}
                       }}
-                      className="rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+                      className="h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
                     />
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center justify-between">
