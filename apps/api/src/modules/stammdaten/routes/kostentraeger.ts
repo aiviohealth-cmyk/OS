@@ -32,7 +32,7 @@ export async function registerKostentraegerRoutes(fastify: any) {
     async (request: FastifyRequest, reply: FastifyReply) => {
       try {
         const tenantId = (request.user as any).tenantId;
-        const { page = 1, limit = 50, search, type, active } = request.query as any;
+        const { page = 1, limit = 10, search, type, active } = request.query as any;
 
         const service = new KostentraegerService(tenantId);
         const result = await service.list(page, limit, {
