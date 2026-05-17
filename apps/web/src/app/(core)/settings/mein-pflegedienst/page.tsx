@@ -780,22 +780,25 @@ function LeistungenTab({ onSaved }: { onSaved: (msg: string) => void }) {
               { key: "sgb_v" as const, label: "SGB V – Krankenversicherung" },
               { key: "privat" as const, label: "Privatleistungen" },
             ].map((lg) => (
-              <div key={lg.key} className="flex items-center gap-2">
-                <input
-                  type="checkbox"
-                  id={`lg-${lg.key}`}
-                  checked={leistungsgrundlagen[lg.key]}
-                  onChange={(e) =>
-                    setLeistungsgrundlagen((prev) => ({ ...prev, [lg.key]: e.target.checked }))
+              <div key={lg.key} className="flex items-center gap-3">
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={leistungsgrundlagen[lg.key]}
+                  onClick={() =>
+                    setLeistungsgrundlagen((prev) => ({ ...prev, [lg.key]: !prev[lg.key] }))
                   }
-                  className="h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
-                />
-                <label
-                  htmlFor={`lg-${lg.key}`}
-                  className="text-sm text-slate-700 dark:text-slate-300"
+                  className={`relative shrink-0 w-10 h-6 rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-1 ${
+                    leistungsgrundlagen[lg.key] ? "bg-blue-600" : "bg-slate-300 dark:bg-slate-600"
+                  }`}
                 >
-                  {lg.label}
-                </label>
+                  <span
+                    className={`block w-4 h-4 bg-white rounded-full shadow transition-transform absolute top-1 ${
+                      leistungsgrundlagen[lg.key] ? "left-5" : "left-1"
+                    }`}
+                  />
+                </button>
+                <span className="text-sm text-slate-700 dark:text-slate-300">{lg.label}</span>
               </div>
             ))}
           </div>
