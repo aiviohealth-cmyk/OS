@@ -78,6 +78,35 @@ const REPAIR_SQL = [
   // staff hourly_rate + cost_center (0078) — may be missing if migration journal not updated
   "ALTER TABLE staff ADD COLUMN IF NOT EXISTS hourly_rate numeric(10, 4)",
   "ALTER TABLE staff ADD COLUMN IF NOT EXISTS cost_center varchar(50)",
+  // staff MUSS-Felder + staff_qualifications (0074) — same journal-gap pattern
+  "DO $$ BEGIN CREATE TYPE primary_qualification_type AS ENUM ('pflegefachkraft', 'pflegehilfskraft', 'pflegeassistent', 'auszubildende', 'honorarkraft', 'sonstige'); EXCEPTION WHEN duplicate_object THEN null; END $$",
+  "DO $$ BEGIN CREATE TYPE qualification_category_type AS ENUM ('berufsabschluss', 'zusatzqualifikation', 'fortbildung', 'impfnachweis', 'sprachnachweis'); EXCEPTION WHEN duplicate_object THEN null; END $$",
+  "DO $$ BEGIN CREATE TYPE impf_typ_type AS ENUM ('covid', 'hepatitis_b', 'masern', 'tuberkulose', 'influenza'); EXCEPTION WHEN duplicate_object THEN null; END $$",
+  "DO $$ BEGIN CREATE TYPE driver_license_class_type AS ENUM ('none', 'b', 'be', 'c1', 'c1e'); EXCEPTION WHEN duplicate_object THEN null; END $$",
+  "ALTER TABLE staff ADD COLUMN IF NOT EXISTS primary_qualification primary_qualification_type DEFAULT 'pflegehilfskraft'",
+  "ALTER TABLE staff ADD COLUMN IF NOT EXISTS driver_license_class driver_license_class_type DEFAULT 'none'",
+  "ALTER TABLE staff ADD COLUMN IF NOT EXISTS home_latitude DOUBLE PRECISION",
+  "ALTER TABLE staff ADD COLUMN IF NOT EXISTS home_longitude DOUBLE PRECISION",
+  "ALTER TABLE staff ADD COLUMN IF NOT EXISTS languages TEXT[]",
+  "ALTER TABLE staff ADD COLUMN IF NOT EXISTS self_service_pin_hash TEXT",
+  "ALTER TABLE staff_qualifications ADD COLUMN IF NOT EXISTS qualification_category qualification_category_type DEFAULT 'berufsabschluss'",
+  "ALTER TABLE staff_qualifications ADD COLUMN IF NOT EXISTS impf_typ impf_typ_type",
+  "ALTER TABLE staff_qualifications ADD COLUMN IF NOT EXISTS expiry_date DATE",
+  // staff Vollkostensatz/Lohnbuchhaltung (0079) — same journal-gap pattern
+  "DO $$ BEGIN CREATE TYPE salutation_type AS ENUM ('herr', 'frau', 'divers', 'keine_angabe'); EXCEPTION WHEN duplicate_object THEN null; END $$",
+  "DO $$ BEGIN CREATE TYPE tax_class_type AS ENUM ('1', '2', '3', '4', '5', '6'); EXCEPTION WHEN duplicate_object THEN null; END $$",
+  "DO $$ BEGIN CREATE TYPE religious_affiliation_type AS ENUM ('none', 'roman_catholic', 'protestant', 'jewish', 'islamic', 'free_church', 'other'); EXCEPTION WHEN duplicate_object THEN null; END $$",
+  "ALTER TABLE staff ADD COLUMN IF NOT EXISTS salutation salutation_type DEFAULT 'keine_angabe'",
+  "ALTER TABLE staff ADD COLUMN IF NOT EXISTS mobile_phone varchar(20)",
+  "ALTER TABLE staff ADD COLUMN IF NOT EXISTS emergency_contact jsonb",
+  "ALTER TABLE staff ADD COLUMN IF NOT EXISTS tax_id varchar(20)",
+  "ALTER TABLE staff ADD COLUMN IF NOT EXISTS social_security_number varchar(30)",
+  "ALTER TABLE staff ADD COLUMN IF NOT EXISTS tax_class tax_class_type",
+  "ALTER TABLE staff ADD COLUMN IF NOT EXISTS religious_affiliation religious_affiliation_type DEFAULT 'none'",
+  "ALTER TABLE staff ADD COLUMN IF NOT EXISTS health_insurance varchar(100)",
+  "ALTER TABLE staff ADD COLUMN IF NOT EXISTS iban varchar(34)",
+  "ALTER TABLE staff ADD COLUMN IF NOT EXISTS bic varchar(11)",
+  "ALTER TABLE staff ADD COLUMN IF NOT EXISTS gross_salary_cents integer",
 ];
 
 export async function runMigrations(connectionString: string): Promise<void> {
