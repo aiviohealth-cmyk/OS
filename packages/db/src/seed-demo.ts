@@ -182,26 +182,14 @@ if (existing.length === 0) {
   console.log(`ℹ️  Board demo user already exists: ${DEMO_EMAIL} (tenant: ${effectiveTenantId})`);
 }
 
-// Ensure the effective tenant has the correct display name for the demo
+// Ensure the effective tenant has the correct display name.
+// Only UPDATE (not INSERT) — the tenant must already exist since the board user references it via FK.
+// Avoid touching slug to prevent conflicts with other tenants.
 await db
-  .insert(schema.tenants)
-  .values({
-    id: effectiveTenantId,
-    name: "Pflegedienst Sonnenschein GmbH",
-    slug: "sonnenschein-pflegedienst",
-    bundesland: "NRW",
-    ikNummer: "260123456",
-  })
-  .onConflictDoUpdate({
-    target: schema.tenants.id,
-    set: {
-      name: "Pflegedienst Sonnenschein GmbH",
-      slug: "sonnenschein-pflegedienst",
-      bundesland: "NRW",
-      ikNummer: "260123456",
-    },
-  });
-console.log(`✅ Tenant name ensured: Pflegedienst Sonnenschein GmbH (${effectiveTenantId}`);
+  .update(schema.tenants)
+  .set({ name: "Pflegedienst Sonnenschein GmbH", bundesland: "NRW", ikNummer: "260123456" })
+  .where(eq(schema.tenants.id, effectiveTenantId));
+console.log(`✅ Tenant name ensured: Pflegedienst Sonnenschein GmbH (${effectiveTenantId})`);
 
 console.log(`🔑 Seeding demo employees into tenant: ${effectiveTenantId}`);
 
