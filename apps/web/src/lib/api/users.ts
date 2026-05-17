@@ -8,6 +8,13 @@ export interface User {
   role: string;
   scopeLevel: "group" | "tenant" | "sub_tenant";
   subTenantIds: string[];
+  primaryQualification?: string | null;
+  qualificationCategory?: string | null;
+  driverLicenseClass?: string | null;
+  languages?: string[] | null;
+  homeLatitude?: number | null;
+  homeLongitude?: number | null;
+  vaccinationStatus?: string | null;
 }
 
 export interface CreateUserInput {
@@ -35,4 +42,36 @@ export async function updateUserScope(
   subTenantIds: string[]
 ): Promise<void> {
   await apiClient.put(`/api/v1/users/${userId}/scope`, { scopeLevel, subTenantIds });
+}
+
+export interface UpdateUserStaffInput {
+  primaryQualification?: string;
+  driverLicenseClass?: string;
+  homeLatitude?: number | null;
+  homeLongitude?: number | null;
+  languages?: string[];
+}
+
+export async function updateUserStaff(
+  userId: string,
+  data: UpdateUserStaffInput
+): Promise<{
+  id: string;
+  primaryQualification: string | null;
+  driverLicenseClass: string | null;
+  homeLatitude: number | null;
+  homeLongitude: number | null;
+  languages: string[];
+}> {
+  const response = await apiClient.patch<{
+    data: {
+      id: string;
+      primaryQualification: string | null;
+      driverLicenseClass: string | null;
+      homeLatitude: number | null;
+      homeLongitude: number | null;
+      languages: string[];
+    };
+  }>(`/api/v1/users/${userId}/staff`, data);
+  return response.data;
 }

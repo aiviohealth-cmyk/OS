@@ -788,13 +788,13 @@ function LeistungenTab({ onSaved }: { onSaved: (msg: string) => void }) {
                   onClick={() =>
                     setLeistungsgrundlagen((prev) => ({ ...prev, [lg.key]: !prev[lg.key] }))
                   }
-                  className={`relative shrink-0 w-10 h-6 rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-1 ${
+                  className={`relative shrink-0 inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 ${
                     leistungsgrundlagen[lg.key] ? "bg-blue-600" : "bg-slate-300 dark:bg-slate-600"
                   }`}
                 >
                   <span
-                    className={`block w-4 h-4 bg-white rounded-full shadow transition-transform absolute top-1 ${
-                      leistungsgrundlagen[lg.key] ? "left-5" : "left-1"
+                    className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
+                      leistungsgrundlagen[lg.key] ? "translate-x-6" : "translate-x-1"
                     }`}
                   />
                 </button>
