@@ -1,11 +1,11 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { ROLES } from "@/lib/auth";
 import { useTenant } from "@/contexts/TenantContext";
 import { useSubTenant } from "@/contexts/SubTenantContext";
-import { getSubTenants, type SubTenant } from "@/lib/api/sub-tenants";
+import type { SubTenant } from "@/lib/api/sub-tenants";
 import type { Tenant } from "@/lib/api/tenants";
 
 type ViewMode = "orgchart" | "tree" | "list";
@@ -72,7 +72,7 @@ function NodeCard({
     <button
       type="button"
       onClick={onClick}
-      className={`min-w-[180px] p-3 bg-white dark:bg-slate-800 rounded-lg border transition-all text-left w-full ${
+      className={`min-w-[180px] max-w-xs p-3 bg-white dark:bg-slate-800 rounded-lg border transition-all text-left ${
         isReadOnly
           ? "border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-850"
           : isDraft
@@ -309,17 +309,13 @@ export default function VerwaltungPage() {
   const { tenants, activeTenantId, loading: tenantLoading } = useTenant();
   const { subTenants, loading: subTenantLoading } = useSubTenant();
   const [viewMode, setViewMode] = useState<ViewMode>("orgchart");
-  const [subTenantsData, setSubTenantsData] = useState<SubTenant[]>([]);
 
   const isAdmin = user?.role === ROLES.GF;
   const isPDL = user?.role === ROLES.PDL;
   const isPDLView = isPDL;
 
-  useEffect(() => {
-    if (tenants.length > 0) {
-      getSubTenants().then(setSubTenantsData).catch(console.error);
-    }
-  }, [tenants.length]);
+  // Use sub-tenants from context directly — already loaded on mount via JWT tenantId
+  const subTenantsData = subTenants;
 
   const loading = authLoading || tenantLoading || subTenantLoading;
 
@@ -365,8 +361,11 @@ export default function VerwaltungPage() {
 
   if (isAdmin) {
     // GF view: Gruppe -> Mandanten -> Teilmandanten
+    // subTenantsData is scoped to the user's JWT tenantId — assign to the matching tenant,
+    // or to all tenants when only one exists (covers the activeTenantId-not-yet-set case)
     const mandantenNodes = tenants.map((tenant) => {
-      const tenantSubTenants = tenant.id === activeTenantId ? subTenantsData : [];
+      const tenantSubTenants =
+        tenants.length === 1 || tenant.id === activeTenantId ? subTenantsData : [];
       return buildTreeNode(
         tenant.name,
         "mandant",
