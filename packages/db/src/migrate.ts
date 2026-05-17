@@ -70,6 +70,11 @@ const REPAIR_SQL = [
   "ALTER TABLE patients ADD COLUMN IF NOT EXISTS sub_tenant_id text REFERENCES sub_tenants(id) ON DELETE CASCADE",
   "ALTER TABLE billing_claims ADD COLUMN IF NOT EXISTS sub_tenant_id text REFERENCES sub_tenants(id) ON DELETE CASCADE",
   "ALTER TABLE tours ADD COLUMN IF NOT EXISTS sub_tenant_id text REFERENCES sub_tenants(id) ON DELETE CASCADE",
+  // sub_tenant_id on users + vehicles (0076) — same migration-gap pattern as 0059
+  "ALTER TABLE users ADD COLUMN IF NOT EXISTS sub_tenant_id text REFERENCES sub_tenants(id) ON DELETE SET NULL",
+  "CREATE INDEX IF NOT EXISTS idx_users_sub_tenant_id ON users (sub_tenant_id)",
+  "ALTER TABLE vehicles ADD COLUMN IF NOT EXISTS sub_tenant_id text REFERENCES sub_tenants(id) ON DELETE SET NULL",
+  "CREATE INDEX IF NOT EXISTS idx_vehicles_sub_tenant_id ON vehicles (sub_tenant_id)",
 ];
 
 export async function runMigrations(connectionString: string): Promise<void> {
