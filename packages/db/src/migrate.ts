@@ -61,6 +61,10 @@ const REPAIR_SQL = [
   "CREATE TABLE IF NOT EXISTS vehicle_driver_assignments (id TEXT PRIMARY KEY DEFAULT gen_random_uuid(), tenant_id TEXT NOT NULL REFERENCES tenants(id) ON DELETE CASCADE, vehicle_id TEXT NOT NULL, user_id TEXT NOT NULL, status vehicle_driver_assignment_status NOT NULL DEFAULT 'active', valid_from TIMESTAMPTZ NOT NULL DEFAULT now(), valid_to TIMESTAMPTZ, notes TEXT, created_at TIMESTAMPTZ NOT NULL DEFAULT now(), updated_at TIMESTAMPTZ NOT NULL DEFAULT now())",
   "CREATE INDEX IF NOT EXISTS vehicle_driver_assignments_tenant_id_idx ON vehicle_driver_assignments (tenant_id)",
   "CREATE INDEX IF NOT EXISTS vehicle_driver_assignments_vehicle_id_idx ON vehicle_driver_assignments (vehicle_id)",
+  // gkv_directory (0047) — missing from staging due to migration ordering gap
+  "CREATE TABLE IF NOT EXISTS gkv_directory (id TEXT PRIMARY KEY DEFAULT gen_random_uuid(), name VARCHAR(255) NOT NULL, short_name VARCHAR(100), ik_nummer VARCHAR(9), type VARCHAR(50), active BOOLEAN NOT NULL DEFAULT true, created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(), updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW())",
+  "CREATE INDEX IF NOT EXISTS idx_gkv_directory_name ON gkv_directory (name)",
+  "CREATE INDEX IF NOT EXISTS idx_gkv_directory_ik ON gkv_directory (ik_nummer)",
 ];
 
 export async function runMigrations(connectionString: string): Promise<void> {
