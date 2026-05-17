@@ -643,7 +643,6 @@ function StammdatenTab({
     "abrechnung-kv": true,
     "klinische-informationen": true,
     pflegegradhistorie: true,
-    versorgung: true,
     versorgungshistorie: true,
     "betreuung-vollmacht": true,
     "dsgvo-einwilligung": true,
@@ -850,7 +849,7 @@ function StammdatenTab({
             <Row label="Status">
               <StatusBadge status={klient.status} />
             </Row>
-            <div className="flex justify-end gap-2 px-4 py-3">
+            <div className="flex justify-end gap-2 px-4 py-3 border-t border-gray-100">
               <button
                 type="button"
                 onClick={handleCancel}
@@ -864,7 +863,7 @@ function StammdatenTab({
                 disabled={isSaving}
                 className="px-3 py-1.5 text-sm font-semibold bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50"
               >
-                {isSaving ? "Speichert..." : "Speichern"}
+                {isSaving ? "Speichern..." : "Speichern"}
               </button>
             </div>
           </div>
@@ -916,6 +915,15 @@ function StammdatenTab({
             <Row label="Status">
               <StatusBadge status={localKlient.status} />
             </Row>
+            <div className="flex justify-end px-4 py-3 border-t border-gray-100">
+              <button
+                type="button"
+                onClick={handleEdit}
+                className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200"
+              >
+                <EditIcon className="w-3.5 h-3.5" /> Bearbeiten
+              </button>
+            </div>
             <div className="px-4 py-3 border-t border-gray-100">
               <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">
                 Rechtsdokumente
