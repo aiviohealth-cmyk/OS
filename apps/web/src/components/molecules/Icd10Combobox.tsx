@@ -108,7 +108,7 @@ export function Icd10Combobox({
         {isOpen && (
           <div
             id={listboxId}
-            className="absolute z-50 mt-1 w-full bg-white border border-gray-200 rounded-xl shadow-lg max-h-64 overflow-y-auto"
+            className="absolute z-50 mt-1 w-full bg-white border border-gray-200 rounded-xl shadow-lg max-h-96 overflow-y-auto"
             role="listbox"
             tabIndex={-1}
           >

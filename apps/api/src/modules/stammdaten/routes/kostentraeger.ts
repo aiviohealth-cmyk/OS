@@ -21,7 +21,7 @@ export async function registerKostentraegerRoutes(fastify: any) {
           type: "object",
           properties: {
             page: { type: "number", default: 1 },
-            limit: { type: "number", default: 50 },
+            limit: { type: "number", default: 10 },
             search: { type: "string" },
             type: { type: "string" },
             active: { type: "boolean" },
@@ -41,8 +41,16 @@ export async function registerKostentraegerRoutes(fastify: any) {
           active: active === "true" ? true : active === "false" ? false : undefined,
         });
 
+        // Transform to autocomplete-friendly format
+        const formattedData = result.data.map((item: any) => ({
+          id: item.id,
+          name: item.name,
+          ikNummer: item.ikNummer,
+          type: item.type,
+        }));
+
         return reply.code(200).send({
-          data: result.data,
+          data: formattedData,
           meta: {
             page,
             limit,

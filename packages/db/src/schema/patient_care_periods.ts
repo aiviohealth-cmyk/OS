@@ -1,9 +1,13 @@
 import { pgTable, text, date, timestamp } from "drizzle-orm/pg-core";
 import { patients } from "./patients.js";
+import { tenants } from "./tenants.js";
 
 // Versorgung-zeiträume für Patienten (SGB XI/V)
 export const patientCarePeriods = pgTable("patient_care_periods", {
   id: text("id").primaryKey().default("gen_random_uuid()"),
+  tenantId: text("tenant_id")
+    .notNull()
+    .references(() => tenants.id, { onDelete: "cascade" }),
   patientId: text("patient_id")
     .notNull()
     .references(() => patients.id, { onDelete: "cascade" }),

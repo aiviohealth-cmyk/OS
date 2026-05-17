@@ -90,3 +90,4 @@ export * from "./pflegedienst_punktwerte.js";
 export * from "./patient_assessments.js";
 export * from "./patient_kostentraeger.js";
 export * from "./patient_care_periods.js";
+export * from "./care_interruptions.js";

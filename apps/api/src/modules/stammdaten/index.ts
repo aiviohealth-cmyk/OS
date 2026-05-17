@@ -19,6 +19,7 @@ import { registerPatientKostentraegerRoutes } from "./routes/patient-kostentraeg
 import { registerStaffQualificationsRoutes } from "./routes/staff-qualifications.js";
 import { registerEmployeeDocumentsRoutes } from "./routes/employee-documents.js";
 import { registerPatientCarePeriodsRoutes } from "./routes/patient-care-periods.js";
+import { registerCareInterruptionsRoutes } from "./routes/care-interruptions.js";
 import { registerDoctorsDirectoryRoutes } from "./routes/doctorsDirectory.js";
 import fahrzeugeRoutes from "./routes/fahrzeuge/index.js";
 
@@ -44,6 +45,7 @@ export async function registerStammdatenModule(fastify: any) {
   await registerStaffQualificationsRoutes(fastify);
   await registerEmployeeDocumentsRoutes(fastify);
   await registerPatientCarePeriodsRoutes(fastify);
+  await registerCareInterruptionsRoutes(fastify);
   await registerDoctorsDirectoryRoutes(fastify);
   await fastify.register(fahrzeugeRoutes, { prefix: "/fahrzeuge" });
 }
