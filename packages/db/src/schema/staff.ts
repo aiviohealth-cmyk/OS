@@ -7,6 +7,7 @@ import {
   date,
   jsonb,
   numeric,
+  doublePrecision,
 } from "drizzle-orm/pg-core";
 import { tenants } from "./tenants.js";
 import { users } from "./users.js";
@@ -19,6 +20,23 @@ export const employmentTypeEnum = pgEnum("employment_type", [
 ]);
 
 export const staffStatusEnum = pgEnum("staff_status", ["active", "inactive", "on_leave"]);
+
+export const primaryQualificationEnum = pgEnum("primary_qualification_type", [
+  "pflegefachkraft",
+  "pflegehilfskraft",
+  "pflegeassistent",
+  "auszubildende",
+  "honorarkraft",
+  "sonstige",
+]);
+
+export const driverLicenseClassEnum = pgEnum("driver_license_class_type", [
+  "none",
+  "b",
+  "be",
+  "c1",
+  "c1e",
+]);
 
 // Staff / Mitarbeitende (Pflegekräfte, Koordinatoren, etc.)
 export const staff = pgTable("staff", {
@@ -55,7 +73,18 @@ export const staff = pgTable("staff", {
     sun?: Array<{ start: string; end: string }>;
   }>(),
   status: staffStatusEnum("status").notNull().default("active"),
-  // Hashed PIN for Self-Service portal re-authentication (bcrypt, nullable)
+  // Primary qualification (SGB XI LK-Abrechnung)
+  primaryQualification: primaryQualificationEnum("primary_qualification")
+    .notNull()
+    .default("pflegehilfskraft"),
+  // Driver license class (Touren-Optimierung)
+  driverLicenseClass: driverLicenseClassEnum("driver_license_class").notNull().default("none"),
+  // Home coordinates for routing (nullable)
+  homeLatitude: doublePrecision("home_latitude"),
+  homeLongitude: doublePrecision("home_longitude"),
+  // Language skills (e.g. ["de", "tr", "ru"])
+  languages: text("languages").array().default([]),
+  // Self-service PIN hash (Dienstplanung self-service module)
   selfServicePinHash: text("self_service_pin_hash"),
   // Soft delete
   deletedAt: timestamp("deleted_at", { withTimezone: true }),

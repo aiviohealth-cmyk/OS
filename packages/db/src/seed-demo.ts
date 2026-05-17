@@ -126,9 +126,9 @@ await db
     target: schema.tenants.id,
     set: {
       name: "Pflegedienst Sonnenschein GmbH",
-      slug: "sonnenschein-pflegedienst",
       bundesland: "NRW",
       ikNummer: "260123456",
+      // slug absichtlich nicht aktualisieren — bestehenden Slug beibehalten
     },
   });
 

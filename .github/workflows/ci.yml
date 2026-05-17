@@ -143,8 +143,8 @@ jobs:
 
       - name: Build Docker images (dry-run)
         run: |
-          docker build -f apps/api/Dockerfile -t aivio-api:${{ github.sha }} . --dry-run || echo "Dockerfile not yet present \xe2\x80\x93 skipping"
-          docker build -f apps/web/Dockerfile -t aivio-web:${{ github.sha }} . --dry-run || echo "Dockerfile not yet present \xe2\x80\x93 skipping"
+          docker build -f apps/api/Dockerfile -t aivio-api:${{ github.sha }} . --check || echo "Dockerfile not yet present – skipping"
+          docker build -f apps/web/Dockerfile -t aivio-web:${{ github.sha }} . --check || echo "Dockerfile not yet present – skipping"
 
   notify-paperclip:
     name: Notify Paperclip

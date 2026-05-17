@@ -484,6 +484,13 @@
       "when": 1747476000001,
       "tag": "0073_care_interruptions",
       "breakpoints": true
+    },
+    {
+      "idx": 69,
+      "version": "7",
+      "when": 1747483200000,
+      "tag": "0074_staff_muss_felder",
+      "breakpoints": true
     }
   ]
 }
