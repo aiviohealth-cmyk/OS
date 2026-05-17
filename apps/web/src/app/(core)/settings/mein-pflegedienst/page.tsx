@@ -626,7 +626,7 @@ function PrivatleistungModal({
             id="pl-aktiviert"
             checked={form.isAktiviert}
             onChange={(e) => set("isAktiviert", e.target.checked)}
-            className="rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+            className="h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
           />
           <label htmlFor="pl-aktiviert" className="text-sm text-slate-700 dark:text-slate-300">
             Aktiviert
@@ -670,10 +670,20 @@ function LeistungenTab({ onSaved }: { onSaved: (msg: string) => void }) {
       .catch(() => {});
 
     apiClient
-      .get<{ leistungsgrundlagen?: LeistungsgrundlagenConfig }>("/api/v1/settings/tenant")
+      .get<{ leistungsgrundlagen?: unknown }>("/api/v1/settings/tenant")
       .then((data) => {
         if (data.leistungsgrundlagen) {
-          setLeistungsgrundlagen(data.leistungsgrundlagen);
+          const raw = data.leistungsgrundlagen as unknown;
+          if (Array.isArray(raw)) {
+            const arr = raw as string[];
+            setLeistungsgrundlagen({
+              sgb_xi: arr.includes("sgb_xi"),
+              sgb_v: arr.includes("sgb_v"),
+              privat: arr.includes("privat"),
+            });
+          } else {
+            setLeistungsgrundlagen(data.leistungsgrundlagen as LeistungsgrundlagenConfig);
+          }
         }
       })
       .catch(() => {});
@@ -703,7 +713,14 @@ function LeistungenTab({ onSaved }: { onSaved: (msg: string) => void }) {
   async function handleLeistungsgrundlagenSave() {
     setSaving(true);
     try {
-      await apiClient.patch("/api/v1/settings/tenant/leistungsgrundlagen", leistungsgrundlagen);
+      const lgArray: Array<"sgb_xi" | "sgb_v" | "privat"> = [
+        ...(leistungsgrundlagen.sgb_xi ? ["sgb_xi" as const] : []),
+        ...(leistungsgrundlagen.sgb_v ? ["sgb_v" as const] : []),
+        ...(leistungsgrundlagen.privat ? ["privat" as const] : []),
+      ];
+      await apiClient.patch("/api/v1/settings/tenant/leistungsgrundlagen", {
+        leistungsgrundlagen: lgArray,
+      });
       onSaved("Leistungsgrundlagen gespeichert");
     } catch {
     } finally {
@@ -768,7 +785,7 @@ function LeistungenTab({ onSaved }: { onSaved: (msg: string) => void }) {
                   onChange={(e) =>
                     setLeistungsgrundlagen((prev) => ({ ...prev, [lg.key]: e.target.checked }))
                   }
-                  className="rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+                  className="h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
                 />
                 <label
                   htmlFor={`lg-${lg.key}`}
@@ -934,7 +951,7 @@ function LeistungenTab({ onSaved }: { onSaved: (msg: string) => void }) {
                           );
                         } catch {}
                       }}
-                      className="rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+                      className="h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
                     />
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center justify-between">
