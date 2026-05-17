@@ -57,6 +57,7 @@ export class PatientsService {
       status?: string;
       pflegeGrad?: string;
       kostentraegerId?: string;
+      subTenantId?: string;
     }
   ) {
     const db = await createTenantDb(this.tenantId);
@@ -78,6 +79,10 @@ export class PatientsService {
 
     if (filters?.kostentraegerId) {
       whereConditions.push(eq(patients.kostentraegerId, filters.kostentraegerId));
+    }
+
+    if (filters?.subTenantId) {
+      whereConditions.push(eq(patients.subTenantId, filters.subTenantId));
     }
 
     if (filters?.search) {

@@ -11,6 +11,13 @@ export async function registerListUsersRoute(fastify: any) {
 
       try {
         const db = await createTenantDb(tenantId);
+        const query = request.query as any;
+        const subTenantId = query?.subTenantId;
+
+        const conditions: any[] = [eq(users.tenantId, tenantId)];
+        if (subTenantId) {
+          conditions.push(eq(users.subTenantId, subTenantId));
+        }
 
         const allUsers = await db
           .select({
@@ -20,9 +27,10 @@ export async function registerListUsersRoute(fastify: any) {
             email: users.email,
             role: users.role,
             roles: users.roles,
+            subTenantId: users.subTenantId,
           })
           .from(users)
-          .where(and(eq(users.tenantId, tenantId)))
+          .where(and(...conditions))
           .orderBy(users.createdAt);
 
         const result = await Promise.all(
@@ -78,7 +86,8 @@ export async function registerListUsersRoute(fastify: any) {
               email: u.email ?? "",
               role: u.role,
               roles: u.roles,
-              scopeLevel: "tenant" as const,
+              scopeLevel: subTenantId ? ("subTenant" as const) : ("tenant" as const),
+              subTenantId: u.subTenantId,
               subTenantIds,
               ...staffData,
             };

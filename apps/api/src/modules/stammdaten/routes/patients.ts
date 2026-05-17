@@ -30,6 +30,7 @@ export async function registerPatientRoutes(fastify: any) {
             pflegeGrad: { type: "string" },
             kostentraegerId: { type: "string" },
             excludeInterrupted: { type: "boolean", default: false },
+            subTenantId: { type: "string" },
           },
         },
       },
@@ -48,6 +49,7 @@ export async function registerPatientRoutes(fastify: any) {
           status: params.status,
           pflegeGrad: params.pflegeGrad,
           kostentraegerId: params.kostentraegerId,
+          subTenantId: params.subTenantId,
         });
 
         if (excludeInterrupted) {

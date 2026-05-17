@@ -186,6 +186,7 @@ export const PatientFilterSchema = z.object({
   status: PatientStatusEnum.optional(),
   pflegeGrad: PflegeGradEnum.optional(),
   kostentraegerId: z.string().uuid().optional(),
+  subTenantId: z.string().uuid().optional(),
 });
 
 // Response Schemas

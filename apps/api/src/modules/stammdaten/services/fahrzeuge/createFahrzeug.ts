@@ -6,6 +6,7 @@ export type FahrzeugCreate = {
   type: "pkw" | "e_pkw" | "transporter" | "kleinbus" | "roller" | "other";
   capacityPersons?: number;
   notes?: string;
+  subTenantId?: string;
 };
 
 export async function createFahrzeug(tenantId: string, input: FahrzeugCreate) {

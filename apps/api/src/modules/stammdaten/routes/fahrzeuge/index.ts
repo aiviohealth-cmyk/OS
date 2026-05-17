@@ -53,6 +53,7 @@ async function fahrzeugeRoutes(fastify: FastifyInstance) {
             },
             capacityPersons: { type: "number" },
             notes: { type: "string" },
+            subTenantId: { type: "string" },
           },
         },
         response: {

@@ -1,13 +1,7 @@
 import { db } from "../../src/client.ts";
-import {
-  tenants,
-  sub_tenants,
-  staff,
-  kostentraeger,
-  tenantConfig
-} from "../../src/schema/index";
+import { tenants, sub_tenants, staff, kostentraeger, tenantConfig } from "../../src/schema/index";
 import { eq } from "drizzle-orm";
-import { leistungskomplexe } from "../../src/schema/leistungskomplexe"
+import { leistungskomplexe } from "../../src/schema/leistungskomplexe";
 
 const SONNENSCHEIN_TENANT_ID = "sonnenschein-demo-001";
 
@@ -41,49 +35,82 @@ async function seedSonnenschein() {
   const subTenantsData = [
     {
       tenantId: SONNENSCHEIN_TENANT_ID,
-      name: "Zentrale Düsseldorf",
-      type: "branch",
-      status: "active",
-      addressStreet: "Königsallee",
-      addressHouseNumber: "61",
-      addressPostcode: "40212",
-      addressCity: "Düsseldorf",
-      addressCountryCode: "DE",
-      contactName: "Petra Meier",
-      contactPhone: "+49 211 1234567",
+      name: "Beratungsbüro",
+      address: {
+        street: "Königsallee",
+        houseNumber: "61",
+        postcode: "40212",
+        city: "Düsseldorf",
+        countryCode: "DE",
+      },
+      contactPerson: "Petra Meier",
+      phoneNumber: "+49 211 1234567",
+      isActive: true,
+      isDraft: false,
     },
     {
       tenantId: SONNENSCHEIN_TENANT_ID,
-      name: "Filiale Köln",
-      type: "branch",
-      status: "active",
-      addressStreet: "Hohe Straße",
-      addressHouseNumber: "78",
-      addressPostcode: "50667",
-      addressCity: "Köln",
-      addressCountryCode: "DE",
-      contactName: "Thomas Weber",
-      contactPhone: "+49 221 9876543",
+      name: "Wohngemeinschaft",
+      address: {
+        street: "Gartenstraße",
+        houseNumber: "45",
+        postcode: "50667",
+        city: "Köln",
+        countryCode: "DE",
+      },
+      contactPerson: "Thomas Weber",
+      phoneNumber: "+49 221 9876543",
+      isActive: true,
+      isDraft: false,
     },
     {
       tenantId: SONNENSCHEIN_TENANT_ID,
-      name: "Filiale Dortmund",
-      type: "branch",
-      status: "active",
-      addressStreet: "Westenhellweg",
-      addressHouseNumber: "150",
-      addressPostcode: "44135",
-      addressCity: "Dortmund",
-      addressCountryCode: "DE",
-      contactName: "Sabine Hoffmann",
-      contactPhone: "+49 231 1122334",
+      name: "Betreutes Wohnen",
+      address: {
+        street: "Hauptplatz",
+        houseNumber: "12",
+        postcode: "44135",
+        city: "Dortmund",
+        countryCode: "DE",
+      },
+      contactPerson: "Sabine Hoffmann",
+      phoneNumber: "+49 231 1122334",
+      isActive: true,
+      isDraft: false,
+    },
+    {
+      tenantId: SONNENSCHEIN_TENANT_ID,
+      name: "Integrierte Tagespflege",
+      address: {
+        street: "Bahnhofstraße",
+        houseNumber: "88",
+        postcode: "48143",
+        city: "Münster",
+        countryCode: "DE",
+      },
+      contactPerson: "Michael Schulz",
+      phoneNumber: "+49 251 5566778",
+      isActive: true,
+      isDraft: false,
+    },
+    {
+      tenantId: SONNENSCHEIN_TENANT_ID,
+      name: "Betreuungsgruppe",
+      address: {
+        street: "Kirchgasse",
+        houseNumber: "3",
+        postcode: "53111",
+        city: "Bonn",
+        countryCode: "DE",
+      },
+      contactPerson: "Anna Wagner",
+      phoneNumber: "+49 228 9988776",
+      isActive: true,
+      isDraft: false,
     },
   ];
 
-  await db
-    .insert(sub_tenants)
-    .values(subTenantsData)
-    .onConflictDoNothing();
+  await db.insert(sub_tenants).values(subTenantsData).onConflictDoNothing();
 
   // 3. Add organizational staff members
   console.log("  → Adding organizational staff members");
@@ -145,10 +172,7 @@ async function seedSonnenschein() {
     },
   ];
 
-  await db
-    .insert(staff)
-    .values(staffData)
-    .onConflictDoNothing();
+  await db.insert(staff).values(staffData).onConflictDoNothing();
 
   // 4. Add billing and compliance metadata
   console.log("  → Adding billing and compliance metadata");
@@ -185,10 +209,7 @@ async function seedSonnenschein() {
     },
   ];
 
-  await db
-    .insert(kostentraeger)
-    .values(kostentraegerData)
-    .onConflictDoNothing();
+  await db.insert(kostentraeger).values(kostentraegerData).onConflictDoNothing();
 
   // Tenant configuration
   await db
@@ -231,4 +252,4 @@ async function seedSonnenschein() {
 seedSonnenschein().catch((err) => {
   console.error("❌ Seeding failed:", err);
   process.exit(1);
-
+});

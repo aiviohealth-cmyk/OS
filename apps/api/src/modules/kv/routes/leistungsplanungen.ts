@@ -173,6 +173,33 @@ export async function leistungsplanungenRoutes(fastify: FastifyInstance) {
     }
   );
 
+  // POST /v1/kv/patients/:patientId/leistungsplanungen/:planId/generate-kv
+  // Auto-generates a Kostenvoranschlag from this activated (freigegeben) Leistungsplanung
+  fastify.post(
+    "/v1/kv/patients/:patientId/leistungsplanungen/:planId/generate-kv",
+    { onRequest: [fastify.authenticate] },
+    async (request, reply) => {
+      const tenantId = request.user?.tenantId;
+      if (!tenantId) return reply.status(401).send({ error: "Unauthorized" });
+
+      try {
+        const { patientId, planId } = request.params as { patientId: string; planId: string };
+        const svc = new LeistungsplanungService(tenantId);
+
+        // Validate that the planung belongs to the patient
+        const planung = await svc.getWithPositionen(planId);
+        if (!planung) throw new Error("Leistungsplanung nicht gefunden");
+        if (planung.patientId !== patientId) {
+          throw new Error("Leistungsplanung gehört nicht zu diesem Patienten");
+        }
+
+        const kva = await svc.generateKva(planId, request.user.userId);
+        return reply.status(201).send(kva);
+      } catch (error) {
+        return reply.status(400).send({ error: String(error) });
+      }
+    }
+  );
   // POST /v1/kv/leistungsplanungen/:id/kva/generate (legacy)
   // Auto-generates a Kostenvoranschlag from this Leistungsplanung
   fastify.post(
