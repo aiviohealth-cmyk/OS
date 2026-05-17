@@ -2,7 +2,7 @@ import { scryptSync, randomBytes } from "node:crypto";
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
 import * as schema from "./schema/index.js";
-import { eq, sql, and } from "drizzle-orm";
+import { eq, and } from "drizzle-orm";
 
 const connectionString = process.env["DATABASE_URL"];
 if (!connectionString) throw new Error("DATABASE_URL is required");
@@ -281,17 +281,25 @@ const demoVehicles: schema.NewVehicle[] = [
     status: "active",
   },
 ];
-await db
-  .insert(schema.vehicles)
-  .values(demoVehicles)
-  .onConflictDoUpdate({
-    target: schema.vehicles.licensePlate,
-    set: {
-      name: sql`excluded.name`,
-      type: sql`excluded.type`,
-      status: sql`excluded.status`,
-    },
-  });
+for (const vehicle of demoVehicles) {
+  const existingVehicle = await db
+    .select({ id: schema.vehicles.id })
+    .from(schema.vehicles)
+    .where(
+      and(
+        eq(schema.vehicles.tenantId, vehicle.tenantId),
+        eq(schema.vehicles.licensePlate, vehicle.licensePlate!)
+      )
+    )
+    .limit(1);
+
+  if (existingVehicle.length === 0) {
+    await db.insert(schema.vehicles).values(vehicle);
+    console.log(`✅ Demo vehicle created: ${vehicle.name} (${vehicle.licensePlate})`);
+  } else {
+    console.log(`ℹ️  Demo vehicle already exists: ${vehicle.name} (${vehicle.licensePlate})`);
+  }
+}
 
 // GKV directory seeding (idempotent)
 const existingGkv = await db
