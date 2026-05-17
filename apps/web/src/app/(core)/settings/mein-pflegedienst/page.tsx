@@ -1695,13 +1695,14 @@ function FuhrparkTab({ onSaved }: { onSaved: (msg: string) => void }) {
                       {selectedVehicle.licensePlate} • {VEHICLE_TYPE_LABELS[selectedVehicle.type]}
                     </p>
                   </div>
-                  <button
+                  <Button
                     type="button"
                     onClick={() => setModalVehicle(selectedVehicle)}
-                    className="px-3 py-1 text-sm bg-gray-100 hover:bg-gray-200 rounded"
+                    size="sm"
+                    variant="secondary"
                   >
                     Bearbeiten
-                  </button>
+                  </Button>
                 </div>
 
                 {/* Current Driver */}
@@ -1722,13 +1723,14 @@ function FuhrparkTab({ onSaved }: { onSaved: (msg: string) => void }) {
                 <div className="mb-6">
                   <div className="flex justify-between items-center mb-2">
                     <h3 className="font-medium">Fahrtenbuch</h3>
-                    <button
+                    <Button
                       type="button"
                       onClick={() => setShowLogbookModal(true)}
-                      className="px-3 py-1 text-sm bg-blue-500 text-white rounded hover:bg-blue-600"
+                      size="sm"
+                      variant="primary"
                     >
                       Eintrag hinzufügen
-                    </button>
+                    </Button>
                   </div>
                   {logbook.length > 0 ? (
                     <div className="space-y-2">
@@ -1746,13 +1748,14 @@ function FuhrparkTab({ onSaved }: { onSaved: (msg: string) => void }) {
                             </p>
                             {entry.notes && <p className="text-gray-500 text-xs">{entry.notes}</p>}
                           </div>
-                          <button
+                          <Button
                             type="button"
                             onClick={() => handleDeleteLogbookEntry(entry.id)}
-                            className="text-red-500 hover:text-red-700 text-sm"
+                            size="sm"
+                            variant="danger"
                           >
                             Löschen
-                          </button>
+                          </Button>
                         </div>
                       ))}
                     </div>
@@ -1764,14 +1767,15 @@ function FuhrparkTab({ onSaved }: { onSaved: (msg: string) => void }) {
                 {/* Driver Assignments */}
                 <div>
                   <div className="flex justify-between items-center mb-2">
-                    <h3 className="font-medium">Fahrer-Zuweisungen</h3>
-                    <button
+                    <h3 className="font-medium whitespace-nowrap">Fahrer-Zuweisungen</h3>
+                    <Button
                       type="button"
                       onClick={() => setShowDriverModal(true)}
-                      className="px-3 py-1 text-sm bg-blue-500 text-white rounded hover:bg-blue-600"
+                      size="sm"
+                      variant="primary"
                     >
                       Fahrer zuweisen
-                    </button>
+                    </Button>
                   </div>
                   {drivers.map((driver) => (
                     <div
@@ -1789,13 +1793,14 @@ function FuhrparkTab({ onSaved }: { onSaved: (msg: string) => void }) {
                             : "unbegrenzt"}
                         </p>
                       </div>
-                      <button
+                      <Button
                         type="button"
                         onClick={() => handleDeleteDriverAssignment(driver.id)}
-                        className="text-red-500 hover:text-red-700 text-sm"
+                        size="sm"
+                        variant="danger"
                       >
                         Löschen
-                      </button>
+                      </Button>
                     </div>
                   ))}
                 </div>
@@ -1899,19 +1904,17 @@ function FuhrparkTab({ onSaved }: { onSaved: (msg: string) => void }) {
                 />
               </div>
               <div className="flex gap-2 justify-end mt-4">
-                <button
+                <Button
                   type="button"
                   onClick={() => setShowLogbookModal(false)}
-                  className="px-4 py-2 text-gray-700 bg-gray-100 rounded hover:bg-gray-200"
+                  variant="secondary"
+                  size="sm"
                 >
                   Abbrechen
-                </button>
-                <button
-                  type="submit"
-                  className="px-4 py-2 text-white bg-blue-500 rounded hover:bg-blue-600"
-                >
+                </Button>
+                <Button type="submit" variant="primary" size="sm">
                   Speichern
-                </button>
+                </Button>
               </div>
             </form>
           </div>
@@ -1981,19 +1984,17 @@ function FuhrparkTab({ onSaved }: { onSaved: (msg: string) => void }) {
                 />
               </div>
               <div className="flex gap-2 justify-end mt-4">
-                <button
+                <Button
                   type="button"
                   onClick={() => setShowDriverModal(false)}
-                  className="px-4 py-2 text-gray-700 bg-gray-100 rounded hover:bg-gray-200"
+                  variant="secondary"
+                  size="sm"
                 >
                   Abbrechen
-                </button>
-                <button
-                  type="submit"
-                  className="px-4 py-2 text-white bg-blue-500 rounded hover:bg-blue-600"
-                >
+                </Button>
+                <Button type="submit" variant="primary" size="sm">
                   Speichern
-                </button>
+                </Button>
               </div>
             </form>
           </div>
