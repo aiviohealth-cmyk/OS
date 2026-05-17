@@ -37,6 +37,8 @@ export function AddressAutocomplete({
   const [activeIndex, setActiveIndex] = useState(-1);
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
+  const isFocusedRef = useRef(false);
+  const justSelectedRef = useRef(false);
   const listboxId = useId();
 
   const search = useCallback(async (q: string) => {
@@ -61,7 +63,7 @@ export function AddressAutocomplete({
         (r: AddressResult) => r.postalCode
       );
       setResults(items);
-      setIsOpen(items.length > 0);
+      setIsOpen(!justSelectedRef.current && isFocusedRef.current && items.length > 0);
       setActiveIndex(-1);
     } catch {
       setResults([]);
@@ -73,7 +75,10 @@ export function AddressAutocomplete({
 
   useEffect(() => {
     if (debounceRef.current) clearTimeout(debounceRef.current);
-    debounceRef.current = setTimeout(() => search(value), 300);
+    debounceRef.current = setTimeout(() => {
+      justSelectedRef.current = false;
+      search(value);
+    }, 300);
     return () => {
       if (debounceRef.current) clearTimeout(debounceRef.current);
     };
@@ -101,6 +106,7 @@ export function AddressAutocomplete({
       e.preventDefault();
       const entry = results[activeIndex];
       if (entry) {
+        justSelectedRef.current = true;
         onSelect(entry);
         setIsOpen(false);
       }
@@ -119,7 +125,11 @@ export function AddressAutocomplete({
           onChange={(e) => onChange(e.target.value)}
           onKeyDown={handleKeyDown}
           onFocus={() => {
+            isFocusedRef.current = true;
             if (results.length > 0) setIsOpen(true);
+          }}
+          onBlur={() => {
+            isFocusedRef.current = false;
           }}
           placeholder={placeholder}
           className={inputClass}
@@ -170,6 +180,7 @@ export function AddressAutocomplete({
               tabIndex={-1}
               onMouseDown={(e) => {
                 e.preventDefault();
+                justSelectedRef.current = true;
                 onSelect(entry);
                 setIsOpen(false);
               }}
