@@ -893,9 +893,7 @@ function LeistungenTab({ onSaved }: { onSaved: (msg: string) => void }) {
                 <div className="flex items-center gap-3 mt-0.5 text-xs text-slate-500">
                   <span>{lk.timeMinutes} min</span>
                   <span>{(lk.basePriceCents / 100).toFixed(2).replace(".", ",")} €</span>
-                  {lk.description && (
-                    <span className="truncate">{lk.description}</span>
-                  )}
+                  {lk.description && <span className="truncate">{lk.description}</span>}
                 </div>
               </div>
             </div>
