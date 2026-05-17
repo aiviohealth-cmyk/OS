@@ -136,6 +136,8 @@ export const StaffCreateSchema = z.object({
       )
     )
     .optional(),
+  hourlyRate: z.number().min(0).max(999999.9999).optional(),
+  costCenter: z.string().max(50).optional(),
 });
 
 export const StaffUpdateSchema = StaffCreateSchema.partial();

@@ -75,6 +75,9 @@ const REPAIR_SQL = [
   "CREATE INDEX IF NOT EXISTS idx_users_sub_tenant_id ON users (sub_tenant_id)",
   "ALTER TABLE vehicles ADD COLUMN IF NOT EXISTS sub_tenant_id text REFERENCES sub_tenants(id) ON DELETE SET NULL",
   "CREATE INDEX IF NOT EXISTS idx_vehicles_sub_tenant_id ON vehicles (sub_tenant_id)",
+  // staff hourly_rate + cost_center (0078) — may be missing if migration journal not updated
+  "ALTER TABLE staff ADD COLUMN IF NOT EXISTS hourly_rate numeric(10, 4)",
+  "ALTER TABLE staff ADD COLUMN IF NOT EXISTS cost_center varchar(50)",
 ];
 
 export async function runMigrations(connectionString: string): Promise<void> {

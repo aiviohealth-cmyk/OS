@@ -348,6 +348,8 @@ export const stammdatenOpenAPISpec = {
           qualifications: { type: "array", items: { type: "string" } },
           employmentType: { type: "string" },
           weeklyHours: { type: "number" },
+          hourlyRate: { type: "number", description: "Vollkostensatz (hourly billing rate)" },
+          costCenter: { type: "string", description: "Kostenstelle (cost center)" },
           status: { type: "string" },
         },
       },
@@ -360,6 +362,8 @@ export const stammdatenOpenAPISpec = {
           qualifications: { type: "array", items: { type: "string" } },
           employmentType: { type: "string" },
           weeklyHours: { type: "number" },
+          hourlyRate: { type: "number", description: "Vollkostensatz (hourly billing rate)" },
+          costCenter: { type: "string", description: "Kostenstelle (cost center)" },
         },
       },
       Contract: {

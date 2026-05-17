@@ -512,6 +512,20 @@
       "when": 1747619200000,
       "tag": "0077_tenant_lk_overrides",
       "breakpoints": true
+    },
+    {
+      "idx": 73,
+      "version": "7",
+      "when": 1747620000000,
+      "tag": "0078_staff_hourly_rate_cost_center",
+      "breakpoints": true
+    },
+    {
+      "idx": 74,
+      "version": "7",
+      "when": 1747620100000,
+      "tag": "0079_staff_vollkostensatz_complete",
+      "breakpoints": true
     }
   ]
 }

@@ -32,6 +32,8 @@ export class StaffService {
         startDate: data.startDate,
         endDate: data.endDate,
         availability: data.availability as any,
+        hourlyRate: data.hourlyRate,
+        costCenter: data.costCenter,
         status: "active",
       } as any)
       .returning();
@@ -123,6 +125,8 @@ export class StaffService {
     if (data.startDate !== undefined) updateData.startDate = data.startDate;
     if (data.endDate !== undefined) updateData.endDate = data.endDate;
     if (data.availability !== undefined) updateData.availability = data.availability;
+    if (data.hourlyRate !== undefined) updateData.hourlyRate = data.hourlyRate;
+    if (data.costCenter !== undefined) updateData.costCenter = data.costCenter;
 
     const result = await db
       .update(staff)

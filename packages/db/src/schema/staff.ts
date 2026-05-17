@@ -86,6 +86,9 @@ export const staff = pgTable("staff", {
   languages: text("languages").array().default([]),
   // Self-service PIN hash (Dienstplanung self-service module)
   selfServicePinHash: text("self_service_pin_hash"),
+  // Vollkostensatz (full cost rate for billing)
+  hourlyRate: numeric("hourly_rate", { precision: 10, scale: 4 }), // e.g. 45.5000 EUR/h
+  costCenter: varchar("cost_center", { length: 50 }), // Kostenstelle
   // Soft delete
   deletedAt: timestamp("deleted_at", { withTimezone: true }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
