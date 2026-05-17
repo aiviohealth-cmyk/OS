@@ -1,19 +1,23 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useCallback } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { ROLES } from "@/lib/auth";
 import { useTenant } from "@/contexts/TenantContext";
 import { useSubTenant } from "@/contexts/SubTenantContext";
+import * as Dialog from "@radix-ui/react-dialog";
+import { X } from "lucide-react";
 
 type ViewMode = "orgchart" | "tree" | "list";
 type NodeType = "gruppe" | "mandant" | "teilmandant";
+type SubTenantType = "ambulant" | "wg" | "tagespflege" | "intensiv" | "sonstiges";
 
 interface TreeNode {
   id: string;
   name: string;
   type: NodeType;
   status?: "active" | "inactive" | "draft";
+  subTenantId?: string;
   children?: TreeNode[];
 }
 
@@ -49,76 +53,144 @@ function StatusBadge({ status }: { status?: "active" | "inactive" | "draft" }) {
   );
 }
 
+function canAddChild(parentType: NodeType, childType: NodeType): boolean {
+  if (childType === "gruppe") {
+    return false;
+  }
+  if (childType === "mandant") {
+    return parentType === "gruppe";
+  }
+  if (childType === "teilmandant") {
+    return parentType === "mandant" || parentType === "teilmandant";
+  }
+  return false;
+}
+
+function getAddableChildTypes(parentType: NodeType): NodeType[] {
+  const types: NodeType[] = ["gruppe", "mandant", "teilmandant"];
+  return types.filter((type) => canAddChild(parentType, type));
+}
+
 function NodeCard({
   node,
   isReadOnly = false,
   onClick,
+  onEdit,
+  onAdd,
 }: {
   node: TreeNode;
   isReadOnly?: boolean;
   onClick?: () => void;
+  onEdit?: () => void;
+  onAdd?: (type: NodeType) => void;
 }) {
   const isDraft = node.status === "draft";
+  const addableTypes = onAdd ? getAddableChildTypes(node.type) : [];
+  const hasAddableChildren = addableTypes.length > 0;
 
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      className={`min-w-[180px] max-w-xs p-3 bg-white dark:bg-slate-800 rounded-lg border transition-all text-left ${
-        isReadOnly
-          ? "border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-850"
-          : isDraft
-            ? "border-yellow-300 dark:border-yellow-700 opacity-75"
-            : "border-slate-200 dark:border-slate-700 hover:border-blue-400 dark:hover:border-blue-600 hover:shadow-md"
-      } cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 dark:focus:ring-offset-slate-900`}
-      aria-label={`${node.type === "gruppe" ? "Gruppe" : node.type === "mandant" ? "Mandant" : "Teilmandant"} ${node.name}`}
-    >
-      <div className="flex flex-col gap-2">
-        <div className="flex items-start justify-between gap-2">
-          <h3 className="font-semibold text-slate-900 dark:text-white text-sm truncate">
-            {node.name}
-          </h3>
-          <StatusBadge status={node.status} />
+    <div className="relative inline-block">
+      <button
+        type="button"
+        onClick={onClick}
+        className={`min-w-[180px] max-w-xs p-3 bg-white dark:bg-slate-800 rounded-lg border transition-all text-left ${
+          isReadOnly
+            ? "border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-850"
+            : isDraft
+              ? "border-yellow-300 dark:border-yellow-700 opacity-75"
+              : "border-slate-200 dark:border-slate-700 hover:border-blue-400 dark:hover:border-blue-600 hover:shadow-md"
+        } cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 dark:focus:ring-offset-slate-900`}
+        aria-label={`${node.type === "gruppe" ? "Gruppe" : node.type === "mandant" ? "Mandant" : "Teilmandant"} ${node.name}`}
+      >
+        <div className="flex flex-col gap-2">
+          <div className="flex items-start justify-between gap-2">
+            <h3 className="font-semibold text-slate-900 dark:text-white text-sm truncate">
+              {node.name}
+            </h3>
+            <StatusBadge status={node.status} />
+          </div>
         </div>
-      </div>
-    </button>
+      </button>
+
+      {!isReadOnly && hasAddableChildren && onAdd && (
+        <div className="absolute -right-2 -top-2 flex gap-1 z-10">
+          {addableTypes.map((type) => (
+            <button
+              key={type}
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                onAdd(type);
+              }}
+              className="w-6 h-6 rounded-full bg-blue-600 text-white flex items-center justify-center text-sm hover:bg-blue-700 transition-colors shadow-md"
+              title={`${type === "mandant" ? "Mandant" : type === "teilmandant" ? "Teilmandant" : "Gruppe"} hinzufügen`}
+            >
+              +
+            </button>
+          ))}
+        </div>
+      )}
+      {!isReadOnly && onEdit && (
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            onEdit();
+          }}
+          className="absolute -left-2 -top-2 w-6 h-6 rounded-full bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300 flex items-center justify-center text-xs hover:bg-slate-300 dark:hover:bg-slate-600 transition-colors shadow-md z-10"
+          title="Bearbeiten"
+        >
+          ✏️
+        </button>
+      )}
+    </div>
   );
 }
 
 function OrgchartConnectorRow({
   nodes,
-  lineHeight = "h-8",
-  gap = "px-4",
   isReadOnly = false,
+  onEdit,
+  onAdd,
 }: {
   nodes: TreeNode[];
-  lineHeight?: string;
-  gap?: string;
   isReadOnly?: boolean;
+  onEdit?: (node: TreeNode) => void;
+  onAdd?: (node: TreeNode, childType: NodeType) => void;
 }) {
   return (
-    <div className="flex items-start">
+    <div className="flex items-start justify-center">
       {nodes.map((node, index) => {
         const isFirst = index === 0;
         const isLast = index === nodes.length - 1;
         const isOnly = nodes.length === 1;
+
         return (
-          <div key={node.id} className={`flex flex-col items-center ${gap}`}>
-            {/* Connector: horizontal bar at top + vertical drop */}
-            <div className={`relative w-full flex justify-center ${lineHeight}`}>
+          <div key={node.id} className="flex flex-col items-center px-4">
+            <div className="relative w-full flex justify-center h-8">
               {!isOnly && !isFirst && (
                 <div className="absolute right-1/2 top-0 left-0 h-px bg-slate-300 dark:bg-slate-600" />
               )}
               {!isOnly && !isLast && (
                 <div className="absolute left-1/2 top-0 right-0 h-px bg-slate-300 dark:bg-slate-600" />
               )}
-              <div className="w-px h-full bg-slate-300 dark:bg-slate-600" />
+              <div className="w-px h-4 bg-slate-300 dark:bg-slate-600" />
             </div>
-            <NodeCard node={node} isReadOnly={isReadOnly} />
+            <NodeCard
+              node={node}
+              isReadOnly={isReadOnly}
+              onEdit={onEdit ? () => onEdit(node) : undefined}
+              onAdd={onAdd ? (type) => onAdd(node, type) : undefined}
+            />
             {node.children && node.children.length > 0 && (
               <>
                 <div className="w-px h-4 bg-slate-300 dark:bg-slate-600" />
-                <OrgchartConnectorRow nodes={node.children} lineHeight="h-4" gap="px-2" />
+                <OrgchartConnectorRow
+                  nodes={node.children}
+                  isReadOnly={isReadOnly}
+                  onEdit={onEdit}
+                  onAdd={onAdd}
+                />
               </>
             )}
           </div>
@@ -131,21 +203,33 @@ function OrgchartConnectorRow({
 function OrgchartView({
   groupNode,
   isPDLView,
+  onEdit,
+  onAdd,
 }: {
   groupNode: TreeNode;
   isPDLView: boolean;
+  onEdit?: (node: TreeNode) => void;
+  onAdd?: (node: TreeNode, childType: NodeType) => void;
 }) {
   return (
     <div className="w-full overflow-x-auto">
       <div className="min-w-max p-6 flex flex-col items-center">
-        {/* Root node */}
-        <NodeCard node={groupNode} isReadOnly={isPDLView} />
+        <NodeCard
+          node={groupNode}
+          isReadOnly={isPDLView}
+          onEdit={!isPDLView && onEdit ? () => onEdit(groupNode) : undefined}
+          onAdd={!isPDLView && onAdd ? (type) => onAdd(groupNode, type) : undefined}
+        />
 
-        {/* Children with connectors */}
         {groupNode.children && groupNode.children.length > 0 && (
           <>
             <div className="w-px h-8 bg-slate-300 dark:bg-slate-600" />
-            <OrgchartConnectorRow nodes={groupNode.children} />
+            <OrgchartConnectorRow
+              nodes={groupNode.children}
+              isReadOnly={isPDLView}
+              onEdit={onEdit}
+              onAdd={onAdd}
+            />
           </>
         )}
       </div>
@@ -159,15 +243,19 @@ function TreeViewItem({
   isExpanded,
   onToggle,
   isReadOnly = false,
+  onEdit,
+  onAdd,
 }: {
   node: TreeNode;
   level?: number;
   isExpanded: boolean;
   onToggle: () => void;
   isReadOnly?: boolean;
+  onEdit?: (node: TreeNode) => void;
+  onAdd?: (node: TreeNode, childType: NodeType) => void;
 }) {
   const hasChildren = node.children && node.children.length > 0;
-  const paddingLeft = level * 24 + 16; // 24px per level + base padding
+  const paddingLeft = level * 24 + 16;
 
   return (
     <div>
@@ -178,7 +266,6 @@ function TreeViewItem({
         className="flex items-center gap-2 py-3 cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-inset w-full text-left"
         style={{ paddingLeft: `${paddingLeft}px` }}
       >
-        {/* Expand/Collapse icon */}
         {hasChildren ? (
           <svg
             className={`w-5 h-5 text-slate-500 transition-transform ${
@@ -195,13 +282,17 @@ function TreeViewItem({
           <div className="w-5 h-5" aria-hidden="true" />
         )}
 
-        {/* Node card */}
         <div className="flex-1 min-w-0">
-          <NodeCard node={node} isReadOnly={isReadOnly} onClick={onToggle} />
+          <NodeCard
+            node={node}
+            isReadOnly={isReadOnly}
+            onClick={onToggle}
+            onEdit={onEdit ? () => onEdit(node) : undefined}
+            onAdd={onAdd ? (type) => onAdd(node, type) : undefined}
+          />
         </div>
       </button>
 
-      {/* Children */}
       {hasChildren && isExpanded && (
         <div>
           {node.children!.map((child) => (
@@ -212,6 +303,8 @@ function TreeViewItem({
               isExpanded={false}
               onToggle={() => {}}
               isReadOnly={isReadOnly}
+              onEdit={onEdit}
+              onAdd={onAdd}
             />
           ))}
         </div>
@@ -223,9 +316,13 @@ function TreeViewItem({
 function TreeView({
   groupNode,
   isPDLView,
+  onEdit,
+  onAdd,
 }: {
   groupNode: TreeNode;
   isPDLView: boolean;
+  onEdit?: (node: TreeNode) => void;
+  onAdd?: (node: TreeNode, childType: NodeType) => void;
 }) {
   const [expandedNodes, setExpandedNodes] = useState<Set<string>>(new Set([groupNode.id]));
 
@@ -247,6 +344,8 @@ function TreeView({
         isExpanded={expandedNodes.has(groupNode.id)}
         onToggle={() => toggleNode(groupNode.id)}
         isReadOnly={isPDLView}
+        onEdit={onEdit}
+        onAdd={onAdd}
       />
     </div>
   );
@@ -255,29 +354,132 @@ function TreeView({
 function ListView({
   groupNode,
   isPDLView,
+  onEdit,
+  onAdd,
 }: {
   groupNode: TreeNode;
   isPDLView: boolean;
+  onEdit?: (node: TreeNode) => void;
+  onAdd?: (node: TreeNode, childType: NodeType) => void;
 }) {
   return (
     <div className="divide-y divide-slate-200 dark:divide-slate-700">
-      {/* Root */}
       <div className="p-4">
-        <NodeCard node={groupNode} isReadOnly={isPDLView} />
+        <NodeCard
+          node={groupNode}
+          isReadOnly={isPDLView}
+          onEdit={!isPDLView && onEdit ? () => onEdit(groupNode) : undefined}
+          onAdd={!isPDLView && onAdd ? (type) => onAdd(groupNode, type) : undefined}
+        />
       </div>
 
-      {/* Children */}
       {groupNode.children?.map((child) => (
-        <div key={child.id} className="p-4 pl-8">
-          <NodeCard node={child} />
-          {child.children?.map((grandchild) => (
-            <div key={grandchild.id} className="mt-2 pl-4">
-              <NodeCard node={grandchild} />
-            </div>
-          ))}
+        <div key={child.id} className="p-4 pl-8 flex items-center gap-4">
+          <NodeCard
+            node={child}
+            onEdit={!isPDLView && onEdit ? () => onEdit(child) : undefined}
+            onAdd={!isPDLView && onAdd ? (type) => onAdd(child, type) : undefined}
+          />
         </div>
       ))}
     </div>
+  );
+}
+
+interface CreateEditDialogProps {
+  isOpen: boolean;
+  onClose: () => void;
+  mode: "create" | "edit";
+  nodeType: NodeType;
+  nodeName?: string;
+  onSave: (name: string) => void;
+}
+
+function CreateEditDialog({
+  isOpen,
+  onClose,
+  mode,
+  nodeType,
+  nodeName,
+  onSave,
+}: CreateEditDialogProps) {
+  const [name, setName] = useState(nodeName || "");
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (name.trim()) {
+      onSave(name.trim());
+      onClose();
+    }
+  };
+
+  const getTypeLabel = (type: NodeType) => {
+    switch (type) {
+      case "gruppe":
+        return "Gruppe";
+      case "mandant":
+        return "Mandant";
+      case "teilmandant":
+        return "Teilmandant";
+    }
+  };
+
+  return (
+    <Dialog.Root open={isOpen} onOpenChange={onClose}>
+      <Dialog.Portal>
+        <Dialog.Overlay className="fixed inset-0 bg-black/50 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0" />
+        <Dialog.Content className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-md bg-white dark:bg-slate-800 rounded-lg shadow-lg p-6 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95">
+          <div className="flex items-center justify-between mb-4">
+            <Dialog.Title className="text-lg font-semibold text-slate-900 dark:text-white">
+              {mode === "create"
+                ? `${getTypeLabel(nodeType)} erstellen`
+                : `${getTypeLabel(nodeType)} bearbeiten`}
+            </Dialog.Title>
+            <button
+              type="button"
+              onClick={onClose}
+              className="text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          </div>
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div>
+              <label
+                htmlFor="name"
+                className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1"
+              >
+                Name
+              </label>
+              <input
+                id="name"
+                type="text"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 dark:bg-slate-700 dark:text-white"
+                placeholder="Name eingeben"
+              />
+            </div>
+            <div className="flex justify-end gap-3 pt-4">
+              <button
+                type="button"
+                onClick={onClose}
+                className="px-4 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-md hover:bg-slate-50 dark:hover:bg-slate-600"
+              >
+                Abbrechen
+              </button>
+              <button
+                type="submit"
+                disabled={!name.trim()}
+                className="px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-md hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                {mode === "create" ? "Erstellen" : "Speichern"}
+              </button>
+            </div>
+          </form>
+        </Dialog.Content>
+      </Dialog.Portal>
+    </Dialog.Root>
   );
 }
 
@@ -286,15 +488,48 @@ export default function VerwaltungPage() {
   const { tenants, activeTenantId, loading: tenantLoading } = useTenant();
   const { subTenants, loading: subTenantLoading } = useSubTenant();
   const [viewMode, setViewMode] = useState<ViewMode>("orgchart");
+  const [dialogState, setDialogState] = useState<{
+    isOpen: boolean;
+    mode: "create" | "edit";
+    nodeType: NodeType | null;
+    nodeName?: string;
+    parentNode: TreeNode | null;
+  }>({ isOpen: false, mode: "create", nodeType: null, parentNode: null });
 
   const isAdmin = user?.role === ROLES.GF;
   const isPDL = user?.role === ROLES.PDL;
   const isPDLView = isPDL;
 
-  // Use sub-tenants from context directly — already loaded on mount via JWT tenantId
   const subTenantsData = subTenants;
 
   const loading = authLoading || tenantLoading || subTenantLoading;
+
+  const handleEdit = useCallback((node: TreeNode) => {
+    setDialogState({
+      isOpen: true,
+      mode: "edit",
+      nodeType: node.type,
+      nodeName: node.name,
+      parentNode: node,
+    });
+  }, []);
+
+  const handleAdd = useCallback((parentNode: TreeNode, childType: NodeType) => {
+    setDialogState({
+      isOpen: true,
+      mode: "create",
+      nodeType: childType,
+      parentNode,
+    });
+  }, []);
+
+  const handleSave = useCallback(
+    (name: string) => {
+      console.log(`Saving ${dialogState.mode} ${dialogState.nodeType} with name: ${name}`);
+      setDialogState({ isOpen: false, mode: "create", nodeType: null, parentNode: null });
+    },
+    [dialogState.mode, dialogState.nodeType]
+  );
 
   if (loading) {
     return (
@@ -320,43 +555,42 @@ export default function VerwaltungPage() {
     );
   }
 
-  // Build tree data
   const buildTreeNode = (
     name: string,
     type: NodeType,
     children?: TreeNode[],
-    status?: "active" | "inactive" | "draft"
+    status?: "active" | "inactive" | "draft",
+    subTenantId?: string
   ): TreeNode => ({
-    id: `${type}-${name}`,
+    id: `${type}-${name}-${subTenantId || ""}`,
     name,
     type,
     status,
+    subTenantId,
     children,
   });
 
   let groupNode: TreeNode;
 
   if (isAdmin) {
-    // GF view: Gruppe -> Mandanten -> Teilmandanten
-    // subTenantsData is scoped to the user's JWT tenantId — assign to the matching tenant,
-    // or to all tenants when only one exists (covers the activeTenantId-not-yet-set case)
     const mandantenNodes = tenants.map((tenant) => {
       const tenantSubTenants =
         tenants.length === 1 || tenant.id === activeTenantId ? subTenantsData : [];
       return buildTreeNode(
         tenant.name,
         "mandant",
-        tenantSubTenants.map((st) => buildTreeNode(st.name, "teilmandant", undefined, st.status)),
+        tenantSubTenants.map((st) =>
+          buildTreeNode(st.name, "teilmandant", undefined, st.status, st.id)
+        ),
         "active"
       );
     });
 
     groupNode = buildTreeNode("Aivio Gruppe", "gruppe", mandantenNodes, "active");
   } else if (isPDL && activeTenantId) {
-    // PDL view: Mandant (Header) -> eigene Teilmandanten
     const activeTenant = tenants.find((t) => t.id === activeTenantId);
     const teilmandantenNodes = subTenantsData.map((st) =>
-      buildTreeNode(st.name, "teilmandant", undefined, st.status)
+      buildTreeNode(st.name, "teilmandant", undefined, st.status, st.id)
     );
 
     groupNode = buildTreeNode(
@@ -372,7 +606,6 @@ export default function VerwaltungPage() {
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-slate-900 p-4 sm:p-6">
       <div className="max-w-7xl mx-auto">
-        {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
           <div>
             <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Verwaltung</h1>
@@ -383,7 +616,6 @@ export default function VerwaltungPage() {
             </p>
           </div>
 
-          {/* View Toggle */}
           <div className="flex items-center gap-2 bg-white dark:bg-slate-800 rounded-lg p-1 border border-slate-200 dark:border-slate-700">
             <button
               type="button"
@@ -424,13 +656,46 @@ export default function VerwaltungPage() {
           </div>
         </div>
 
-        {/* Content */}
         <div className="bg-white dark:bg-slate-800 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700 overflow-hidden">
-          {viewMode === "orgchart" && <OrgchartView groupNode={groupNode} isPDLView={isPDLView} />}
-          {viewMode === "tree" && <TreeView groupNode={groupNode} isPDLView={isPDLView} />}
-          {viewMode === "list" && <ListView groupNode={groupNode} isPDLView={isPDLView} />}
+          {viewMode === "orgchart" && (
+            <OrgchartView
+              groupNode={groupNode}
+              isPDLView={isPDLView}
+              onEdit={!isPDLView ? handleEdit : undefined}
+              onAdd={!isPDLView ? handleAdd : undefined}
+            />
+          )}
+          {viewMode === "tree" && (
+            <TreeView
+              groupNode={groupNode}
+              isPDLView={isPDLView}
+              onEdit={!isPDLView ? handleEdit : undefined}
+              onAdd={!isPDLView ? handleAdd : undefined}
+            />
+          )}
+          {viewMode === "list" && (
+            <ListView
+              groupNode={groupNode}
+              isPDLView={isPDLView}
+              onEdit={!isPDLView ? handleEdit : undefined}
+              onAdd={!isPDLView ? handleAdd : undefined}
+            />
+          )}
         </div>
       </div>
+
+      {dialogState.isOpen && dialogState.nodeType && (
+        <CreateEditDialog
+          isOpen={dialogState.isOpen}
+          onClose={() =>
+            setDialogState({ isOpen: false, mode: "create", nodeType: null, parentNode: null })
+          }
+          mode={dialogState.mode}
+          nodeType={dialogState.nodeType}
+          nodeName={dialogState.nodeName}
+          onSave={handleSave}
+        />
+      )}
     </div>
   );
 }
