@@ -81,14 +81,6 @@ export default function Nutzerverwaltung() {
     load();
   }, []);
 
-  const handleScopeChange = (userId: string, scope: User["scopeLevel"]) => {
-    setUsers((prev) =>
-      prev.map((user) =>
-        user.id === userId ? { ...user, scopeLevel: scope, subTenantIds: [] } : user
-      )
-    );
-  };
-
   const handleSave = async () => {
     setSaving(true);
     try {
@@ -331,19 +323,8 @@ export default function Nutzerverwaltung() {
               <div className="text-slate-900 dark:text-slate-50">
                 {getQualificationLabel(user.primaryQualification)}
               </div>
-              <div>
-                <Select
-                  value={user.scopeLevel}
-                  onValueChange={(value) => handleScopeChange(user.id, value as User["scopeLevel"])}
-                >
-                  <option value="group">Gruppe</option>
-                  <option value="tenant">Mandant</option>
-                  {subTenants.map((st) => (
-                    <option key={st.id} value="sub_tenant">
-                      Teilmandant: {st.name}
-                    </option>
-                  ))}
-                </Select>
+              <div className="text-slate-900 dark:text-slate-50">
+                {getScopeLabel(user.scopeLevel, user.subTenantIds)}
               </div>
               <div className="flex justify-end">
                 <button
