@@ -138,9 +138,11 @@ function TabBar({ active, onChange }: { active: Tab; onChange: (t: Tab) => void 
 function OrgTab({
   tenant,
   onSaved,
+  onTenantUpdate,
 }: {
   tenant: TenantData | null;
   onSaved: (msg: string) => void;
+  onTenantUpdate: (updatedTenant: TenantData) => void;
 }) {
   const cfg = tenant?.config;
   const [form, setForm] = useState({
@@ -246,7 +248,7 @@ function OrgTab({
     setError(null);
     setFieldErrors({});
     try {
-      await apiClient.put("/api/v1/settings/tenant/config", {
+      const response = await apiClient.put<TenantData>("/api/v1/settings/tenant/config", {
         ...form,
         name: form.name || null,
         ikNummer: form.ikNummer || null,
@@ -258,6 +260,7 @@ function OrgTab({
         datenschutzbeauftragterName: form.datenschutzbeauftragterName || null,
         datenschutzbeauftragterEmail: form.datenschutzbeauftragterEmail || null,
       });
+      onTenantUpdate(response);
       onSaved("Organisationsdaten gespeichert");
     } catch {
       setError("Fehler beim Speichern. Bitte erneut versuchen.");
@@ -1913,8 +1916,7 @@ function FuhrparkTab({ onSaved }: { onSaved: (msg: string) => void }) {
                     type="button"
                     onClick={() => setModalVehicle(selectedVehicle)}
                     size="sm"
-                    variant="secondary"
-                    className="border border-slate-300"
+                    variant="primary"
                   >
                     Bearbeiten
                   </Button>
@@ -2256,7 +2258,13 @@ export default function MeinPflegedienstPage() {
             (loadingTenant ? (
               <div className="py-12 text-center text-slate-400 text-sm">Lädt…</div>
             ) : (
-              <OrgTab tenant={tenant} onSaved={setToast} />
+              <OrgTab
+                tenant={tenant}
+                onSaved={setToast}
+                onTenantUpdate={(updatedTenant) => {
+                  setTenant(updatedTenant);
+                }}
+              />
             ))}
           {activeTab === "leistungen" && <LeistungenTab onSaved={setToast} />}
           {activeTab === "fuhrpark" && <FuhrparkTab onSaved={setToast} />}
