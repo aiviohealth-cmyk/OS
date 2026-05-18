@@ -46,6 +46,8 @@ interface Leistungskomplex {
   basePriceCents: number;
   timeMinutes: number;
   isAktiviert: boolean;
+  customTimeMinutes: number | null;
+  effectiveTimeMinutes: number;
 }
 
 interface Privatleistung {
@@ -653,6 +655,10 @@ function LeistungenTab({ onSaved }: { onSaved: (msg: string) => void }) {
   );
   const [showPunktwertDialog, setShowPunktwertDialog] = useState(false);
   const [punktwerteRefresh, setPunktwerteRefresh] = useState(0);
+  const [editingLkId, setEditingLkId] = useState<string | null>(null);
+  const [editingValue, setEditingValue] = useState<string>("");
+  const [showBottomSheet, setShowBottomSheet] = useState(false);
+  const [selectedLk, setSelectedLk] = useState<Leistungskomplex | null>(null);
 
   useEffect(() => {
     apiClient
@@ -756,6 +762,94 @@ function LeistungenTab({ onSaved }: { onSaved: (msg: string) => void }) {
 
   const aktiviert = items.filter((lk) => lk.isAktiviert).length;
 
+  async function handleTimeChange(lkId: string, newValue: number | null) {
+    const originalItem = items.find((item) => item.id === lkId);
+    if (!originalItem) return;
+
+    const originalEffectiveTime = originalItem.effectiveTimeMinutes;
+    const originalCustomTime = originalItem.customTimeMinutes;
+
+    setItems((prev) =>
+      prev.map((item) => {
+        if (item.id === lkId) {
+          return {
+            ...item,
+            customTimeMinutes: newValue,
+            effectiveTimeMinutes: newValue ?? item.timeMinutes,
+          };
+        }
+        return item;
+      })
+    );
+
+    try {
+      await apiClient.patch(`/api/v1/settings/tenant/leistungskomplexe/${lkId}/time`, {
+        customTimeMinutes: newValue,
+      });
+      onSaved(newValue === null ? "Zeitvorgabe zurückgesetzt" : "Zeitvorgabe aktualisiert");
+    } catch (error) {
+      setItems((prev) =>
+        prev.map((item) => {
+          if (item.id === lkId) {
+            return {
+              ...item,
+              customTimeMinutes: originalCustomTime,
+              effectiveTimeMinutes: originalEffectiveTime,
+            };
+          }
+          return item;
+        })
+      );
+    }
+  }
+
+  function handleEditClick(lk: Leistungskomplex) {
+    setSelectedLk(lk);
+    setEditingValue(lk.customTimeMinutes?.toString() ?? "");
+    setEditingLkId(lk.id);
+  }
+
+  function handleEditSave() {
+    if (editingLkId) {
+      const newValue =
+        editingValue.trim() === "" ? null : Number.parseInt(editingValue, 10) || null;
+      handleTimeChange(editingLkId, newValue);
+      setEditingLkId(null);
+      setEditingValue("");
+    }
+  }
+
+  function handleEditCancel() {
+    setEditingLkId(null);
+    setEditingValue("");
+  }
+
+  function handleResetClick(lk: Leistungskomplex) {
+    handleTimeChange(lk.id, null);
+  }
+
+  function handleMobileSave() {
+    if (selectedLk) {
+      const newValue =
+        editingValue.trim() === "" ? null : Number.parseInt(editingValue, 10) || null;
+      handleTimeChange(selectedLk.id, newValue);
+      setShowBottomSheet(false);
+      setSelectedLk(null);
+    }
+  }
+
+  function handleMobileOpen(lk: Leistungskomplex) {
+    setSelectedLk(lk);
+    setEditingValue(lk.customTimeMinutes?.toString() ?? "");
+    setShowBottomSheet(true);
+  }
+
+  function handleMobileClose() {
+    setShowBottomSheet(false);
+    setSelectedLk(null);
+    setEditingValue("");
+  }
+
   return (
     <div className="space-y-4">
       <Card>
@@ -851,34 +945,95 @@ function LeistungenTab({ onSaved }: { onSaved: (msg: string) => void }) {
         </div>
       ) : (
         <div className="divide-y divide-slate-200 dark:divide-slate-700 rounded-xl border border-slate-200 dark:border-slate-700 overflow-hidden">
-          {filtered.map((lk) => (
-            <div
-              key={lk.id}
-              className="flex items-center gap-3 px-4 py-3 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
-            >
-              <ToggleSwitch checked={lk.isAktiviert} onCheckedChange={() => toggleLk(lk.id)} />
-              <div className="flex-1 min-w-0">
-                <div className="flex items-center gap-2 flex-wrap">
-                  <span className="text-xs font-mono text-slate-500">{lk.lkNumber}</span>
-                  <span
-                    className={`text-xs px-1.5 py-0.5 rounded font-medium ${
-                      lk.sgbType === "XI"
-                        ? "bg-purple-100 text-purple-700 dark:bg-purple-950 dark:text-purple-300"
-                        : "bg-orange-100 text-orange-700 dark:bg-orange-950 dark:text-orange-300"
-                    }`}
-                  >
-                    SGB {lk.sgbType}
-                  </span>
-                </div>
-                <p className="text-sm text-slate-900 dark:text-slate-50 truncate">{lk.name}</p>
-                <div className="flex items-center gap-3 mt-0.5 text-xs text-slate-500">
-                  <span>{lk.timeMinutes} min</span>
-                  <span>{(lk.basePriceCents / 100).toFixed(2).replace(".", ",")} €</span>
-                  {lk.description && <span className="truncate">{lk.description}</span>}
+          {filtered.map((lk) => {
+            const isEditing = editingLkId === lk.id;
+            const isDisabled = !lk.isAktiviert;
+
+            return (
+              <div
+                key={lk.id}
+                className="flex items-center gap-3 px-4 py-3 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
+              >
+                <ToggleSwitch checked={lk.isAktiviert} onCheckedChange={() => toggleLk(lk.id)} />
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className="text-xs font-mono text-slate-500">{lk.lkNumber}</span>
+                    <span
+                      className={`text-xs px-1.5 py-0.5 rounded font-medium ${
+                        lk.sgbType === "XI"
+                          ? "bg-purple-100 text-purple-700 dark:bg-purple-950 dark:text-purple-300"
+                          : "bg-orange-100 text-orange-700 dark:bg-orange-950 dark:text-orange-300"
+                      }`}
+                    >
+                      SGB {lk.sgbType}
+                    </span>
+                  </div>
+                  <p className="text-sm text-slate-900 dark:text-slate-50 truncate">{lk.name}</p>
+                  <div className="flex items-center gap-3 mt-0.5 text-xs text-slate-500 flex-wrap">
+                    <div className="flex items-center gap-1">
+                      {isEditing ? (
+                        <input
+                          type="number"
+                          value={editingValue}
+                          onChange={(e) => setEditingValue(e.target.value)}
+                          onBlur={handleEditSave}
+                          onKeyDown={(e) => {
+                            if (e.key === "Enter") handleEditSave();
+                            if (e.key === "Escape") handleEditCancel();
+                          }}
+                          className="w-16 px-1 py-0.5 border border-blue-500 rounded text-slate-900 dark:text-slate-50 bg-white dark:bg-slate-800 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                        />
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            if (isDisabled) return;
+                            if (typeof window !== "undefined" && window.innerWidth >= 768) {
+                              handleEditClick(lk);
+                            } else {
+                              handleMobileOpen(lk);
+                            }
+                          }}
+                          className={`hover:text-blue-600 dark:hover:text-blue-400 transition-colors ${
+                            isDisabled ? "cursor-not-allowed opacity-50" : ""
+                          }`}
+                          disabled={isDisabled}
+                        >
+                          {lk.effectiveTimeMinutes} min
+                        </button>
+                      )}
+                      {lk.customTimeMinutes !== null && (
+                        <button
+                          type="button"
+                          onClick={() => handleResetClick(lk)}
+                          className="text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
+                          title="Auf Zentral-Wert zurücksetzen"
+                          aria-label="Auf Zentral-Wert zurücksetzen"
+                        >
+                          <svg
+                            className="w-3.5 h-3.5"
+                            fill="none"
+                            stroke="currentColor"
+                            viewBox="0 0 24 24"
+                            aria-hidden="true"
+                          >
+                            <path
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              strokeWidth={2}
+                              d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
+                            />
+                          </svg>
+                        </button>
+                      )}
+                    </div>
+                    <span>{(lk.basePriceCents / 100).toFixed(2).replace(".", ",")} €</span>
+                    {lk.description && <span className="truncate">{lk.description}</span>}
+                  </div>
                 </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       )}
 
@@ -974,6 +1129,86 @@ function LeistungenTab({ onSaved }: { onSaved: (msg: string) => void }) {
           onClose={() => setShowPrivatleistungModal(null)}
           onSaved={handlePrivatleistungSaved}
         />
+      )}
+
+      {showBottomSheet && selectedLk && (
+        <div className="fixed inset-0 z-50 md:hidden">
+          <div
+            className="absolute inset-0 bg-black/50"
+            onClick={handleMobileClose}
+            onKeyDown={(e) => {
+              if (e.key === "Escape") handleMobileClose();
+            }}
+            role="button"
+            tabIndex={0}
+          />
+          <div className="absolute bottom-0 left-0 right-0 bg-white dark:bg-slate-900 rounded-t-xl p-4 max-h-[90vh] overflow-y-auto">
+            <div className="w-12 h-1 bg-slate-300 dark:bg-slate-700 rounded-full mx-auto mb-4" />
+            <h3 className="text-lg font-semibold text-slate-900 dark:text-slate-50 mb-1">
+              Zeitvorgabe bearbeiten
+            </h3>
+            <p className="text-sm text-slate-500 mb-4">
+              {selectedLk.lkNumber} – {selectedLk.name}
+            </p>
+
+            <div className="space-y-3">
+              <div>
+                <label
+                  htmlFor="time-input"
+                  className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1"
+                >
+                  Zeit in Minuten
+                </label>
+                <input
+                  id="time-input"
+                  type="number"
+                  value={editingValue}
+                  onChange={(e) => setEditingValue(e.target.value)}
+                  className="w-full rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-50 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  placeholder={selectedLk.timeMinutes.toString()}
+                />
+                <p className="text-xs text-slate-500 mt-1">
+                  Zentral-Wert: {selectedLk.timeMinutes} min
+                  {selectedLk.customTimeMinutes !== null && (
+                    <span> (Überschrieben: {selectedLk.customTimeMinutes} min)</span>
+                  )}
+                </p>
+              </div>
+
+              <div className="flex gap-2 pt-2">
+                <Button
+                  type="button"
+                  variant="secondary"
+                  onClick={handleMobileClose}
+                  className="flex-1"
+                >
+                  Abbrechen
+                </Button>
+                <Button
+                  type="button"
+                  variant="primary"
+                  onClick={handleMobileSave}
+                  className="flex-1"
+                >
+                  Speichern
+                </Button>
+              </div>
+
+              {selectedLk.customTimeMinutes !== null && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    handleResetClick(selectedLk);
+                    handleMobileClose();
+                  }}
+                  className="w-full text-sm text-red-600 dark:text-red-400 hover:underline py-2"
+                >
+                  Auf Zentral-Wert zurücksetzen
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
       )}
 
       {/* ─── Punktwerte ─── */}

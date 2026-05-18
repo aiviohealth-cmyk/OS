@@ -158,10 +158,25 @@ export async function registerTenantSettingsRoutes(fastify: any) {
           .from(leistungskomplexe)
           .where(eq(leistungskomplexe.bundesland, tenant.bundesland));
 
-        let result = catalog.map((lk) => ({
-          ...lk,
-          isAktiviert: aktivierte.includes(lk.id),
-        }));
+        const overrides = await db
+          .select()
+          .from(tenantLeistungskomplexOverrides)
+          .where(eq(tenantLeistungskomplexOverrides.tenantId, tenantId));
+
+        const overrideMap = new Map(overrides.map((o) => [o.lkId, o]));
+
+        let result = catalog.map((lk) => {
+          const override = overrideMap.get(lk.id);
+          const customTimeMinutes = override?.customTimeMinutes ?? null;
+          const effectiveTimeMinutes = customTimeMinutes ?? lk.timeMinutes;
+
+          return {
+            ...lk,
+            isAktiviert: aktivierte.includes(lk.id),
+            customTimeMinutes,
+            effectiveTimeMinutes,
+          };
+        });
 
         if (grundlagen.includes("privat")) {
           const privatleistungenList = await db
@@ -179,6 +194,8 @@ export async function registerTenantSettingsRoutes(fastify: any) {
               basePriceCents: pl.basePriceCents,
               unitType: pl.unitType,
               timeMinutes: pl.timeMinutes,
+              customTimeMinutes: null,
+              effectiveTimeMinutes: pl.timeMinutes ?? 0,
               isPrivat: true,
             }))
           );
