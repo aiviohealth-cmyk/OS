@@ -247,3 +247,9 @@ export async function createCarePlan(
     input
   );
 }
+
+export {
+  getSisAssessmentsByPatientId as getSisAssessments,
+  type SisAssessment,
+  type SisAssessmentListItem,
+} from "./documentation";

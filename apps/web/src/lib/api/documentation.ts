@@ -36,6 +36,32 @@ export interface SisAssessment {
   createdAt: string;
 }
 
+export interface SisAssessmentListItem {
+  id: string;
+  patientId: string;
+  label: string;
+  date: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export async function getSisAssessmentsByPatientId(
+  patientId: string
+): Promise<SisAssessmentListItem[]> {
+  const response = await apiClient.get(`/v1/patients/${patientId}/sis-assessments`);
+  const json = (response as any).data || response;
+  const assessments = Array.isArray(json) ? json : (json.data as SisAssessment[]);
+
+  return assessments.map((assessment: SisAssessment) => ({
+    id: assessment.id,
+    patientId: assessment.patientId,
+    label: `SIS vom ${new Date(assessment.assessmentDate).toLocaleDateString("de-DE")}`,
+    date: assessment.assessmentDate,
+    createdAt: assessment.createdAt,
+    updatedAt: assessment.createdAt,
+  }));
+}
+
 export class DocumentationClient {
   // Doc Entries
   async listPatientDocuments(patientId: string, filters?: { docType?: string; status?: string }) {

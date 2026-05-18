@@ -11,6 +11,7 @@ import {
   removeUnverplanteLeistung,
   getLiveBudget,
   createCarePlan,
+  getSisAssessments,
   type PflegebudgetSummary,
   type VertragSummary,
   type LnwStatus,
@@ -18,6 +19,7 @@ import {
   type AddUnverplanteLeistungInput,
   type LiveBudget,
   type CreateCarePlanInput,
+  type SisAssessmentListItem,
 } from "@/lib/api/leistungsplanung";
 
 export function usePflegebudgetSummary(patientId: string, year: number, month: number) {
@@ -109,5 +111,14 @@ export function useCreateCarePlan(patientId: string) {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["leistungsplanung", "list", patientId] });
     },
+  });
+}
+
+export function useSisAssessments(patientId: string) {
+  return useQuery<SisAssessmentListItem[]>({
+    queryKey: ["sis-assessments", patientId],
+    queryFn: () => getSisAssessments(patientId),
+    enabled: !!patientId,
+    retry: false,
   });
 }
