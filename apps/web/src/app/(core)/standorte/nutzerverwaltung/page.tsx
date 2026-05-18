@@ -85,21 +85,6 @@ export default function Nutzerverwaltung() {
     );
   };
 
-  const handleSubTenantToggle = (userId: string, subTenantId: string) => {
-    setUsers((prev) =>
-      prev.map((user) =>
-        user.id === userId
-          ? {
-              ...user,
-              subTenantIds: user.subTenantIds.includes(subTenantId)
-                ? user.subTenantIds.filter((id) => id !== subTenantId)
-                : [...user.subTenantIds, subTenantId],
-            }
-          : user
-      )
-    );
-  };
-
   const handleSave = async () => {
     setSaving(true);
     try {
@@ -219,31 +204,24 @@ export default function Nutzerverwaltung() {
       </div>
 
       <div className="bg-white dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-700 overflow-hidden">
-        <div className="grid grid-cols-6 gap-4 p-4 bg-slate-50 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 font-medium text-slate-700 dark:text-slate-300">
-          <div className="col-span-2">Nutzer</div>
-          <div>Qualifikation</div>
-          <div>Berechtigung</div>
-          <div className="col-span-2">Zugewiesene Teilmandanten</div>
+        <div className="grid grid-cols-5 gap-4 p-4 bg-slate-50 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 font-medium text-slate-700 dark:text-slate-300">
+          <div>Nachname</div>
+          <div>Vorname</div>
+          <div>Rechteprofil</div>
+          <div>Mandant+Teilmandant</div>
           <div />
         </div>
         <div className="divide-y divide-slate-200 dark:divide-slate-700">
           {users.map((user) => (
-            <div key={user.id} className="grid grid-cols-6 gap-4 p-4 items-center">
-              <div className="col-span-2">
-                <div className="font-medium text-slate-900 dark:text-slate-50">
-                  {user.firstName} {user.lastName}
-                </div>
-                <div className="text-sm text-slate-500 dark:text-slate-400">{user.email}</div>
-              </div>
+            <div key={user.id} className="grid grid-cols-5 gap-4 p-4 items-center">
+              <div className="font-medium text-slate-900 dark:text-slate-50">{user.lastName}</div>
+              <div className="text-slate-900 dark:text-slate-50">{user.firstName}</div>
               <div>
-                {user.primaryQualification ? (
-                  <span className="inline-flex items-center px-2 py-1 rounded text-xs font-medium bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200">
-                    {user.primaryQualification === "pflegefachkraft" && "Pflegefachkraft"}
-                    {user.primaryQualification === "pflegehilfskraft" && "Pflegehilfskraft"}
-                    {user.primaryQualification === "pflegeassistent" && "Pflegeassistent"}
-                    {user.primaryQualification === "auszubildende" && "Auszubildende"}
-                    {user.primaryQualification === "honorarkraft" && "Honorarkraft"}
-                    {user.primaryQualification === "sonstige" && "Sonstige"}
+                {user.scopeLevel ? (
+                  <span className="inline-flex items-center px-2 py-1 rounded text-xs font-medium bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200 capitalize">
+                    {user.scopeLevel === "group" && "Gruppe"}
+                    {user.scopeLevel === "tenant" && "Mandant"}
+                    {user.scopeLevel === "sub_tenant" && "Teilmandant"}
                   </span>
                 ) : (
                   <span className="text-sm text-slate-500 dark:text-slate-400">-</span>
@@ -256,34 +234,7 @@ export default function Nutzerverwaltung() {
                 >
                   <option value="group">Gruppe</option>
                   <option value="tenant">Mandant</option>
-                  <option value="sub_tenant">Teilmandant</option>
                 </Select>
-              </div>
-              <div className="col-span-2">
-                {user.scopeLevel === "sub_tenant" ? (
-                  <div className="flex flex-wrap gap-2">
-                    {subTenants.map((sub) => (
-                      <button
-                        key={sub.id}
-                        type="button"
-                        onClick={() => handleSubTenantToggle(user.id, sub.id)}
-                        className={`px-2 py-1 rounded text-xs font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 ${
-                          user.subTenantIds.includes(sub.id)
-                            ? "bg-blue-600 text-white"
-                            : "bg-slate-100 text-slate-800 dark:bg-slate-700 dark:text-slate-300"
-                        }`}
-                      >
-                        {sub.name}
-                      </button>
-                    ))}
-                  </div>
-                ) : (
-                  <span className="text-sm text-slate-500 dark:text-slate-400">
-                    {user.scopeLevel === "group"
-                      ? "Keine Teilmandanten-Zuweisung"
-                      : "Alle Teilmandanten"}
-                  </span>
-                )}
               </div>
               <div className="flex justify-end">
                 <button
