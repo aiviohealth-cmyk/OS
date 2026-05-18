@@ -6,8 +6,11 @@ import jwt from "@fastify/jwt";
 import multipart from "@fastify/multipart";
 import rateLimit from "@fastify/rate-limit";
 import cron from "node-cron";
+import * as fs from "node:fs/promises";
+import * as nodePath from "node:path";
 import { registerAuthModule } from "./modules/auth/index.js";
 import { registerStammdatenModule } from "./modules/stammdaten/index.js";
+import { LOCAL_UPLOADS_DIR } from "./modules/documentation/services/storage.js";
 import { registerEventsRoutes } from "./modules/events/index.js";
 import { registerBillingModule } from "./modules/billing/index.js";
 import { registerDashboardRoutes } from "./modules/dashboards/index.js";
@@ -187,6 +190,23 @@ app.addHook("preHandler", requireActiveBilling);
 // Health check
 app.get("/health", async () => {
   return { status: "ok", version: process.env["npm_package_version"] ?? "0.0.1" };
+});
+
+// Local file uploads — active only when S3 is not configured (e.g. staging without S3 creds)
+app.get("/api/v1/uploads/*", async (request: FastifyRequest, reply: FastifyReply) => {
+  const key = (request.params as Record<string, string>)["*"] ?? "";
+  const safePath = nodePath.normalize(key).replace(/^(\.\.(\/|\\|$))+/, "");
+  const filePath = nodePath.join(LOCAL_UPLOADS_DIR, safePath);
+  try {
+    const [content, contentType] = await Promise.all([
+      fs.readFile(filePath),
+      fs.readFile(`${filePath}.type`, "utf-8").catch(() => "application/octet-stream"),
+    ]);
+    reply.header("Cache-Control", "public, max-age=31536000, immutable");
+    return reply.type(contentType).send(content);
+  } catch {
+    return reply.code(404).send({ error: "Not found" });
+  }
 });
 
 // Email sequence dispatch: runs every minute to find and send due scheduled emails.
