@@ -77,3 +77,21 @@ export async function updateUserStaff(
   }>(`/api/v1/users/${userId}/staff`, data);
   return response.data;
 }
+
+export async function updateUserRoles(
+  userId: string,
+  role: string
+): Promise<{
+  userId: string;
+  roles: string[];
+  updatedAt: string;
+}> {
+  const response = await apiClient.patch<{
+    data: {
+      userId: string;
+      roles: string[];
+      updatedAt: string;
+    };
+  }>(`/api/v1/users/${userId}/roles`, { roles: [role] });
+  return response.data;
+}

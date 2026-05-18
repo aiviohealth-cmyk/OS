@@ -86,37 +86,87 @@ export async function registerTenantSettingsRoutes(fastify: any) {
           datenschutzbeauftragterEmail?: string | null;
         };
 
-        // Update name and ikNummer on the tenants table if provided
+        const [tenantCheck] = await db.select().from(tenants).where(eq(tenants.id, tenantId));
+
+        if (!tenantCheck) {
+          return reply
+            .code(404)
+            .send({ error: { code: "NOT_FOUND", message: "Tenant not found" } });
+        }
+
         const tenantUpdates: Record<string, unknown> = {};
         if (body.name !== undefined) tenantUpdates.name = body.name;
         if (body.ikNummer !== undefined) tenantUpdates.ikNummer = body.ikNummer;
         if (Object.keys(tenantUpdates).length > 0) {
-          await db.update(tenants).set(tenantUpdates).where(eq(tenants.id, tenantId));
+          const tenantResult = await db
+            .update(tenants)
+            .set(tenantUpdates)
+            .where(eq(tenants.id, tenantId));
+          if (tenantResult.rowCount === 0) {
+            return reply.code(500).send({
+              error: { code: "SERVER_ERROR", message: "Fehler beim Speichern der Tenant-Daten" },
+            });
+          }
         }
 
-        const { name: _name, ikNummer: _ikNummer, ...configBody } = body;
+        const configUpdates: Record<string, unknown> = {};
+        if (body.logoUrl !== undefined) configUpdates.logoUrl = body.logoUrl;
+        if (body.strasseHausnummer !== undefined)
+          configUpdates.strasseHausnummer = body.strasseHausnummer;
+        if (body.plzOrt !== undefined) configUpdates.plzOrt = body.plzOrt;
+        if (body.telefon !== undefined) configUpdates.telefon = body.telefon;
+        if (body.email !== undefined) configUpdates.email = body.email;
+        if (body.datenschutzbeauftragterName !== undefined)
+          configUpdates.datenschutzbeauftragterName = body.datenschutzbeauftragterName;
+        if (body.datenschutzbeauftragterEmail !== undefined)
+          configUpdates.datenschutzbeauftragterEmail = body.datenschutzbeauftragterEmail;
 
-        const [existing] = await db
+        const [existingConfig] = await db
           .select({ tenantId: tenantConfig.tenantId })
           .from(tenantConfig)
           .where(eq(tenantConfig.tenantId, tenantId));
 
-        if (existing) {
-          await db
-            .update(tenantConfig)
-            .set({ ...configBody, updatedAt: new Date() })
-            .where(eq(tenantConfig.tenantId, tenantId));
+        if (existingConfig) {
+          if (Object.keys(configUpdates).length > 0) {
+            const configResult = await db
+              .update(tenantConfig)
+              .set({ ...configUpdates, updatedAt: new Date() })
+              .where(eq(tenantConfig.tenantId, tenantId));
+            if (configResult.rowCount === 0) {
+              return reply.code(500).send({
+                error: {
+                  code: "SERVER_ERROR",
+                  message: "Fehler beim Speichern der Konfiguration",
+                },
+              });
+            }
+          }
         } else {
-          await db.insert(tenantConfig).values({ tenantId, ...configBody });
+          const insertResult = await db.insert(tenantConfig).values({ tenantId, ...configUpdates });
+          if (insertResult.rowCount === 0) {
+            return reply.code(500).send({
+              error: { code: "SERVER_ERROR", message: "Fehler beim Erstellen der Konfiguration" },
+            });
+          }
         }
 
-        const [updated] = await db
+        const [updatedTenant] = await db.select().from(tenants).where(eq(tenants.id, tenantId));
+
+        const [updatedConfig] = await db
           .select()
           .from(tenantConfig)
           .where(eq(tenantConfig.tenantId, tenantId));
 
-        return reply.send(updated);
+        return reply.send({
+          id: updatedTenant.id,
+          name: updatedTenant.name,
+          bundesland: updatedTenant.bundesland,
+          ikNummer: updatedTenant.ikNummer,
+          config: updatedConfig ?? null,
+          leistungsgrundlagen: updatedConfig?.leistungsgrundlagen ?? ["sgb_xi", "sgb_v"],
+        });
       } catch (err) {
+        console.error("Error updating tenant config:", err);
         return reply
           .code(500)
           .send({ error: { code: "SERVER_ERROR", message: "Fehler beim Speichern" } });

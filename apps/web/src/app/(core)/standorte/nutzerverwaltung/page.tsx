@@ -6,6 +6,7 @@ import {
   updateUserScope,
   createUser,
   updateUserStaff,
+  updateUserRoles,
   type CreateUserInput,
   type User as UserType,
 } from "@/lib/api/users";
@@ -22,6 +23,7 @@ interface User {
   firstName: string;
   lastName: string;
   email: string;
+  role: string;
   scopeLevel: "group" | "tenant" | "sub_tenant";
   subTenantIds: string[];
   primaryQualification?: string | null;
@@ -55,7 +57,9 @@ export default function Nutzerverwaltung() {
     homeLongitude?: number;
     languages?: string;
     vaccinationStatus?: string;
+    role?: string;
   }>({});
+  const [activeFilter, setActiveFilter] = useState<string>("all");
 
   useEffect(() => {
     const load = async () => {
@@ -138,7 +142,8 @@ export default function Nutzerverwaltung() {
       homeLatitude: user.homeLatitude ?? undefined,
       homeLongitude: user.homeLongitude ?? undefined,
       languages: user.languages ? user.languages.join(", ") : undefined,
-      vaccinationStatus: user.primaryQualification || undefined,
+      vaccinationStatus: undefined,
+      role: user.role || undefined,
     });
   };
 
@@ -161,9 +166,14 @@ export default function Nutzerverwaltung() {
         languages: languagesArray,
         vaccinationStatus: editedUser.vaccinationStatus || undefined,
       });
+      if (editedUser.role && editedUser.role !== editingUser.role) {
+        await updateUserRoles(editingUser.id, editedUser.role);
+      }
       setUsers((prev) =>
         prev.map((u) =>
-          u.id === editingUser.id ? { ...u, ...editedUser, languages: languagesArray } : u
+          u.id === editingUser.id
+            ? { ...u, ...editedUser, languages: languagesArray, role: editedUser.role || u.role }
+            : u
         )
       );
       setEditingUser(null);
@@ -174,6 +184,50 @@ export default function Nutzerverwaltung() {
       setSaving(false);
     }
   };
+
+  const getRoleLabel = (role: string) => {
+    const roleLabels: Record<string, string> = {
+      admin: "GF",
+      coordinator: "PDL",
+      caregiver: "Pflegefachkraft",
+      pflegehilfe: "Pflegehilfskraft",
+      billing: "Verwaltung",
+      readonly: "Nur lesen",
+    };
+    return roleLabels[role] || role;
+  };
+
+  const getQualificationLabel = (qualification?: string | null) => {
+    if (!qualification) return "-";
+    const qualLabels: Record<string, string> = {
+      pflegefachkraft: "Pflegefachkraft",
+      pflegehilfskraft: "Pflegehilfskraft",
+      pflegeassistent: "Pflegeassistent",
+      auszubildende: "Auszubildende",
+      honorarkraft: "Honorarkraft",
+      sonstige: "Sonstige",
+    };
+    return qualLabels[qualification] || "-";
+  };
+
+  const getScopeLabel = (scopeLevel: string, subTenantIds?: string[]) => {
+    if (scopeLevel === "group") return "Gruppe";
+    if (scopeLevel === "tenant") return "Mandant";
+    if (scopeLevel === "sub_tenant" && subTenantIds && subTenantIds.length > 0) {
+      const subTenant = subTenants.find((st) => st.id === subTenantIds[0]);
+      return subTenant ? `Teilmandant: ${subTenant.name}` : "Teilmandant";
+    }
+    return "Mandant";
+  };
+
+  const filteredUsers =
+    activeFilter === "all"
+      ? users
+      : users.filter((user) => {
+          if (activeFilter === "group") return user.scopeLevel === "group";
+          if (activeFilter === "tenant") return user.scopeLevel === "tenant";
+          return user.subTenantIds?.includes(activeFilter);
+        });
 
   if (loading) {
     return <div className="p-4 text-center text-slate-500">Lädt…</div>;
@@ -203,29 +257,79 @@ export default function Nutzerverwaltung() {
         </div>
       </div>
 
+      <div className="mb-4">
+        <div className="flex gap-2 flex-wrap">
+          <button
+            type="button"
+            onClick={() => setActiveFilter("all")}
+            className={`px-3 py-1 rounded-full text-sm font-medium transition-colors ${
+              activeFilter === "all"
+                ? "bg-blue-600 text-white"
+                : "bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
+            }`}
+          >
+            Alle
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveFilter("group")}
+            className={`px-3 py-1 rounded-full text-sm font-medium transition-colors ${
+              activeFilter === "group"
+                ? "bg-blue-600 text-white"
+                : "bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
+            }`}
+          >
+            Gruppe
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveFilter("tenant")}
+            className={`px-3 py-1 rounded-full text-sm font-medium transition-colors ${
+              activeFilter === "tenant"
+                ? "bg-blue-600 text-white"
+                : "bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
+            }`}
+          >
+            Mandant
+          </button>
+          {subTenants.map((st) => (
+            <button
+              key={st.id}
+              type="button"
+              onClick={() => setActiveFilter(st.id)}
+              className={`px-3 py-1 rounded-full text-sm font-medium transition-colors ${
+                activeFilter === st.id
+                  ? "bg-blue-600 text-white"
+                  : "bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
+              }`}
+            >
+              {st.name}
+            </button>
+          ))}
+        </div>
+      </div>
+
       <div className="bg-white dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-700 overflow-hidden">
-        <div className="grid grid-cols-5 gap-4 p-4 bg-slate-50 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 font-medium text-slate-700 dark:text-slate-300">
+        <div className="grid grid-cols-6 gap-4 p-4 bg-slate-50 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 font-medium text-slate-700 dark:text-slate-300">
           <div>Nachname</div>
           <div>Vorname</div>
           <div>Rechteprofil</div>
+          <div>Qualifikation</div>
           <div>Mandant+Teilmandant</div>
           <div />
         </div>
         <div className="divide-y divide-slate-200 dark:divide-slate-700">
-          {users.map((user) => (
-            <div key={user.id} className="grid grid-cols-5 gap-4 p-4 items-center">
+          {filteredUsers.map((user) => (
+            <div key={user.id} className="grid grid-cols-6 gap-4 p-4 items-center">
               <div className="font-medium text-slate-900 dark:text-slate-50">{user.lastName}</div>
               <div className="text-slate-900 dark:text-slate-50">{user.firstName}</div>
               <div>
-                {user.scopeLevel ? (
-                  <span className="inline-flex items-center px-2 py-1 rounded text-xs font-medium bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200 capitalize">
-                    {user.scopeLevel === "group" && "Gruppe"}
-                    {user.scopeLevel === "tenant" && "Mandant"}
-                    {user.scopeLevel === "sub_tenant" && "Teilmandant"}
-                  </span>
-                ) : (
-                  <span className="text-sm text-slate-500 dark:text-slate-400">-</span>
-                )}
+                <span className="inline-flex items-center px-2 py-1 rounded text-xs font-medium bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200">
+                  {getRoleLabel(user.role)}
+                </span>
+              </div>
+              <div className="text-slate-900 dark:text-slate-50">
+                {getQualificationLabel(user.primaryQualification)}
               </div>
               <div>
                 <Select
@@ -234,6 +338,11 @@ export default function Nutzerverwaltung() {
                 >
                   <option value="group">Gruppe</option>
                   <option value="tenant">Mandant</option>
+                  {subTenants.map((st) => (
+                    <option key={st.id} value="sub_tenant">
+                      Teilmandant: {st.name}
+                    </option>
+                  ))}
                 </Select>
               </div>
               <div className="flex justify-end">
@@ -287,12 +396,12 @@ export default function Nutzerverwaltung() {
               className="w-full px-3 py-2 text-body rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-50 focus:outline-none focus:ring-2 focus:ring-primary-500"
               required
             >
-              <option value="admin">Admin</option>
-              <option value="coordinator">Koordinator</option>
-              <option value="caregiver">Pflegekraft</option>
-              <option value="billing">Abrechnung</option>
+              <option value="admin">GF</option>
+              <option value="coordinator">PDL</option>
+              <option value="caregiver">Pflegefachkraft</option>
+              <option value="pflegehilfe">Pflegehilfskraft</option>
+              <option value="billing">Verwaltung</option>
               <option value="readonly">Nur lesen</option>
-              <option value="pflegehilfe">Pflegehilfe</option>
             </select>
           </div>
           <div className="flex gap-2 pt-4">
@@ -312,6 +421,29 @@ export default function Nutzerverwaltung() {
         title={`Stammdaten bearbeiten: ${editingUser?.firstName} ${editingUser?.lastName}`}
       >
         <div className="space-y-4">
+          <div>
+            <label
+              htmlFor="edit-role"
+              className="block text-body font-medium text-slate-900 dark:text-slate-50 mb-2"
+            >
+              Rolle
+            </label>
+            <select
+              id="edit-role"
+              value={editedUser.role || ""}
+              onChange={(e) => setEditedUser({ ...editedUser, role: e.target.value })}
+              className="w-full px-3 py-2 text-body rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-50 focus:outline-none focus:ring-2 focus:ring-primary-500"
+            >
+              <option value="">Bitte wählen</option>
+              <option value="admin">GF</option>
+              <option value="coordinator">PDL</option>
+              <option value="caregiver">Pflegefachkraft</option>
+              <option value="pflegehilfe">Pflegehilfskraft</option>
+              <option value="billing">Verwaltung</option>
+              <option value="readonly">Nur lesen</option>
+            </select>
+          </div>
+
           <div>
             <label
               htmlFor="edit-primaryQualification"
@@ -389,7 +521,7 @@ export default function Nutzerverwaltung() {
                 htmlFor="edit-homeLatitude"
                 className="block text-body font-medium text-slate-900 dark:text-slate-50 mb-2"
               >
-                Wohnort Latitude
+                Wohnort-Koordinaten (Latitude)
               </label>
               <input
                 id="edit-homeLatitude"
@@ -411,7 +543,7 @@ export default function Nutzerverwaltung() {
                 htmlFor="edit-homeLongitude"
                 className="block text-body font-medium text-slate-900 dark:text-slate-50 mb-2"
               >
-                Wohnort Longitude
+                Wohnort-Koordinaten (Longitude)
               </label>
               <input
                 id="edit-homeLongitude"
