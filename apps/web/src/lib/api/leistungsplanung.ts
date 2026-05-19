@@ -243,7 +243,7 @@ export async function createCarePlan(
   input: CreateCarePlanInput
 ): Promise<{ data: { id: string } }> {
   return apiClient.post<{ data: { id: string } }>(
-    `/v1/leistungsplanung/patients/${patientId}/plans`,
+    `/api/v1/leistungsplanung/patients/${patientId}/plans`,
     input
   );
 }
