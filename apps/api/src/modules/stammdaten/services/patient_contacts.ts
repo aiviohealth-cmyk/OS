@@ -1,10 +1,18 @@
-import { db, eq, and, count, patientContacts, patients } from "@aivio/db";
+import {
+  type TenantId,
+  createTenantDb,
+  eq,
+  and,
+  count,
+  patientContacts,
+  patients,
+} from "@aivio/db";
 import type { PatientContact, NewPatientContact } from "@aivio/db";
 
 export class PatientContactsService {
-  private tenantId: string;
+  private tenantId: TenantId;
 
-  constructor(tenantId: string) {
+  constructor(tenantId: TenantId) {
     this.tenantId = tenantId;
   }
 
@@ -13,6 +21,7 @@ export class PatientContactsService {
     page: number = 1,
     limit: number = 50
   ): Promise<{ data: PatientContact[]; total: number }> {
+    const db = await createTenantDb(this.tenantId);
     const offset = (page - 1) * limit;
 
     const filter = and(
@@ -43,6 +52,7 @@ export class PatientContactsService {
   }
 
   async findById(id: string): Promise<PatientContact | null> {
+    const db = await createTenantDb(this.tenantId);
     const result = await db
       .select({ contact: patientContacts })
       .from(patientContacts)
@@ -54,6 +64,7 @@ export class PatientContactsService {
   }
 
   async create(data: NewPatientContact): Promise<PatientContact> {
+    const db = await createTenantDb(this.tenantId);
     const patientExists = await db
       .select({ id: patients.id })
       .from(patients)
@@ -77,6 +88,7 @@ export class PatientContactsService {
   }
 
   async update(id: string, data: Partial<NewPatientContact>): Promise<PatientContact | null> {
+    const db = await createTenantDb(this.tenantId);
     const existing = await this.findById(id);
     if (!existing) {
       return null;
@@ -95,6 +107,7 @@ export class PatientContactsService {
   }
 
   async delete(id: string): Promise<void> {
+    const db = await createTenantDb(this.tenantId);
     const existing = await this.findById(id);
     if (!existing) {
       throw new Error("Patient contact not found or does not belong to tenant");

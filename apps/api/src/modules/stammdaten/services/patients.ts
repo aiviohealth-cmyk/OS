@@ -32,6 +32,10 @@ export class PatientsService {
         email: data.email,
         emergencyContact: data.emergencyContact as any,
         notes: data.notes,
+        diagnosen: data.diagnosen as any,
+        schluesselNummer: data.schluesselNummer,
+        sprachPraeferenz: data.sprachPraeferenz,
+        besuchsHinweise: data.besuchsHinweise,
         lat: data.lat,
         lng: data.lng,
         consentGivenAt: data.consentGivenAt ? new Date(data.consentGivenAt) : null,
@@ -120,27 +124,33 @@ export class PatientsService {
       updatedAt: new Date(),
     };
 
-    if (data.firstName) updateData.firstName = data.firstName;
-    if (data.lastName) updateData.lastName = data.lastName;
-    if (data.dateOfBirth) updateData.dateOfBirth = data.dateOfBirth;
+    if (data.firstName !== undefined) updateData.firstName = data.firstName;
+    if (data.lastName !== undefined) updateData.lastName = data.lastName;
+    if (data.dateOfBirth !== undefined) updateData.dateOfBirth = data.dateOfBirth;
     if (data.gender !== undefined) updateData.gender = data.gender;
-    if (data.pflegeGrad) updateData.pflegeGrad = data.pflegeGrad;
-    if (data.pflegeGradSince) updateData.pflegeGradSince = data.pflegeGradSince;
-    if (data.kostentraegerId) updateData.kostentraegerId = data.kostentraegerId;
+    if (data.pflegeGrad !== undefined) updateData.pflegeGrad = data.pflegeGrad;
+    if (data.pflegeGradSince !== undefined) updateData.pflegeGradSince = data.pflegeGradSince;
+    if (data.kostentraegerId !== undefined) updateData.kostentraegerId = data.kostentraegerId;
     if (data.versichertenNummer !== undefined)
       updateData.versichertenNummer = data.versichertenNummer;
-    if (data.street) updateData.street = data.street;
-    if (data.houseNumber) updateData.houseNumber = data.houseNumber;
-    if (data.postalCode) updateData.postalCode = data.postalCode;
-    if (data.city) updateData.city = data.city;
+    if (data.street !== undefined) updateData.street = data.street;
+    if (data.houseNumber !== undefined) updateData.houseNumber = data.houseNumber;
+    if (data.postalCode !== undefined) updateData.postalCode = data.postalCode;
+    if (data.city !== undefined) updateData.city = data.city;
     if (data.phone !== undefined) updateData.phone = data.phone;
     if (data.email !== undefined) updateData.email = data.email;
     if (data.emergencyContact !== undefined) updateData.emergencyContact = data.emergencyContact;
     if (data.notes !== undefined) updateData.notes = data.notes;
+    if (data.diagnosen !== undefined) updateData.diagnosen = data.diagnosen;
+    if (data.schluesselNummer !== undefined) updateData.schluesselNummer = data.schluesselNummer;
+    if (data.sprachPraeferenz !== undefined) updateData.sprachPraeferenz = data.sprachPraeferenz;
+    if (data.besuchsHinweise !== undefined) updateData.besuchsHinweise = data.besuchsHinweise;
     if (data.lat !== undefined) updateData.lat = data.lat;
     if (data.lng !== undefined) updateData.lng = data.lng;
     if (data.consentGivenAt !== undefined)
       updateData.consentGivenAt = data.consentGivenAt ? new Date(data.consentGivenAt) : null;
+    if (data.versorgungsbeginn !== undefined) updateData.versorgungsbeginn = data.versorgungsbeginn;
+    if (data.versorgungsende !== undefined) updateData.versorgungsende = data.versorgungsende;
 
     const result = await db
       .update(patients)

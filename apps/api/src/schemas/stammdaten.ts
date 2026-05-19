@@ -83,6 +83,10 @@ export const PatientCreateSchema = z.object({
     })
     .optional(),
   notes: z.string().optional(),
+  diagnosen: z.array(z.unknown()).optional(),
+  schluesselNummer: z.string().optional(),
+  sprachPraeferenz: z.string().optional(),
+  besuchsHinweise: z.string().optional(),
   lat: z.number().int().optional(), // microdegrees
   lng: z.number().int().optional(),
   consentGivenAt: z.string().datetime().optional(),

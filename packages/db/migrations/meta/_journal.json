@@ -533,6 +533,20 @@
       "when": 1747620200000,
       "tag": "0080_repair_staff_missing_columns",
       "breakpoints": true
+    },
+    {
+      "idx": 76,
+      "version": "7",
+      "when": 1747620300000,
+      "tag": "0081_add_tenant_id_to_pflegegrad_verlauf",
+      "breakpoints": true
+    },
+    {
+      "idx": 77,
+      "version": "7",
+      "when": 1747620400000,
+      "tag": "0082_add_patient_metadata_fields",
+      "breakpoints": true
     }
   ]
 }

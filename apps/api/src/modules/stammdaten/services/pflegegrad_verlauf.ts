@@ -14,7 +14,10 @@ export class PflegegradVerlaufService {
     const db = await createTenantDb(this.tenantId);
 
     return db.query.pflegegradVerlauf.findMany({
-      where: eq(pflegegradVerlauf.patientId, patientId),
+      where: and(
+        eq(pflegegradVerlauf.patientId, patientId),
+        eq(pflegegradVerlauf.tenantId, this.tenantId)
+      ),
       orderBy: [desc(pflegegradVerlauf.gueltigAb)],
     });
   }
@@ -39,6 +42,7 @@ export class PflegegradVerlaufService {
           .where(
             and(
               eq(pflegegradVerlauf.patientId, patientId),
+              eq(pflegegradVerlauf.tenantId, this.tenantId),
               eq(pflegegradVerlauf.gueltigBis, null),
               sql`${pflegegradVerlauf.gueltigAb} < ${data.gueltigAb}`
             )
@@ -50,6 +54,7 @@ export class PflegegradVerlaufService {
         .insert(pflegegradVerlauf)
         .values({
           patientId,
+          tenantId: this.tenantId,
           pflegeGrad: data.pflegeGrad as PflegeGrad,
           gueltigAb: data.gueltigAb,
           gueltigBis: data.gueltigBis,

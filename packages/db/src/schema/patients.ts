@@ -64,6 +64,13 @@ export const patients = pgTable("patients", {
   consentDocumentUrl: text("consent_document_url"),
   // Pflegerische Informationen
   notes: text("notes"),
+  diagnosen: jsonb("diagnoses"),
+  // Schlüsselnummer (externe Referenz)
+  schluesselNummer: text("schluessel_nummer"),
+  // Sprachpräferenz
+  sprachPraeferenz: text("sprach_präferenz").default("de"),
+  // Besuchshinweise
+  besuchsHinweise: text("besuchs_hinweise"),
   // Geo-Koordinaten für Tourenplanung
   lat: integer("lat_microdeg"), // Breite * 1e6
   lng: integer("lng_microdeg"), // Länge * 1e6
