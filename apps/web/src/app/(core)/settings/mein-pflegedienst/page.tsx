@@ -1869,7 +1869,7 @@ function FuhrparkTab({ onSaved }: { onSaved: (msg: string) => void }) {
           Noch keine Fahrzeuge hinterlegt.
         </div>
       ) : (
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 lg:grid-cols-[5fr_7fr] gap-6">
           {/* Vehicle List */}
           <div className="space-y-2">
             {vehicles.map((vehicle) => (
@@ -1902,10 +1902,10 @@ function FuhrparkTab({ onSaved }: { onSaved: (msg: string) => void }) {
           </div>
 
           {/* Vehicle Details */}
-          <div className="bg-white rounded-lg shadow p-4">
+          <div className="bg-white rounded-lg border border-slate-200 p-6">
             {selectedVehicle ? (
               <div>
-                <div className="flex justify-between items-start mb-4">
+                <div className="flex justify-between items-center mb-5 pb-4 border-b border-slate-100">
                   <div>
                     <h2 className="text-lg font-semibold">{selectedVehicle.name}</h2>
                     <p className="text-sm text-gray-600">
@@ -1936,16 +1936,18 @@ function FuhrparkTab({ onSaved }: { onSaved: (msg: string) => void }) {
                   )}
                 </div>
 
+                <hr className="border-slate-100 my-4" />
+
                 {/* Logbook */}
                 <div className="mb-6">
-                  <div className="flex justify-between items-center mb-2">
-                    <h3 className="font-medium">Fahrtenbuch</h3>
+                  <div className="flex items-center justify-between gap-3 mb-3">
+                    <h3 className="font-medium text-slate-800">Fahrtenbuch</h3>
                     <Button
                       type="button"
                       onClick={() => setShowLogbookModal(true)}
                       size="sm"
                       variant="primary"
-                      className="whitespace-nowrap"
+                      className="whitespace-nowrap flex-shrink-0"
                     >
                       Eintrag hinzufügen
                     </Button>
@@ -1982,16 +1984,18 @@ function FuhrparkTab({ onSaved }: { onSaved: (msg: string) => void }) {
                   )}
                 </div>
 
+                <hr className="border-slate-100 my-4" />
+
                 {/* Driver Assignments */}
                 <div>
-                  <div className="flex justify-between items-center mb-2">
-                    <h3 className="font-medium whitespace-nowrap">Fahrer-Zuweisungen</h3>
+                  <div className="flex items-center justify-between gap-3 mb-3">
+                    <h3 className="font-medium text-slate-800">Fahrer-Zuweisungen</h3>
                     <Button
                       type="button"
                       onClick={() => setShowDriverModal(true)}
                       size="sm"
                       variant="primary"
-                      className="whitespace-nowrap"
+                      className="whitespace-nowrap flex-shrink-0"
                     >
                       Fahrer zuweisen
                     </Button>
