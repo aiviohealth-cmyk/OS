@@ -99,7 +99,7 @@ function NodeCard({
       <button
         type="button"
         onClick={onClick}
-        className={`min-w-[180px] max-w-xs p-3 bg-white dark:bg-slate-800 rounded-lg border transition-all text-left ${
+        className={`min-w-[200px] max-w-xs p-3 pr-8 bg-white dark:bg-slate-800 rounded-lg border transition-all text-left ${
           isReadOnly
             ? "border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-850"
             : isDraft
@@ -110,7 +110,7 @@ function NodeCard({
       >
         <div className="flex flex-col gap-2">
           <div className="flex items-start justify-between gap-2">
-            <h3 className="font-semibold text-slate-900 dark:text-white text-sm truncate">
+            <h3 className="font-semibold text-slate-900 dark:text-white text-sm break-words text-left">
               {node.name}
             </h3>
             <StatusBadge status={node.status} />
@@ -119,7 +119,7 @@ function NodeCard({
       </button>
 
       {!isReadOnly && hasAddableChildren && onAdd && (
-        <div className="absolute -right-2 -top-2 flex gap-1 z-10">
+        <div className="absolute -right-3 top-1/2 -translate-y-1/2 flex gap-1 z-10">
           {addableTypes.map((type) => (
             <button
               key={type}
@@ -128,7 +128,7 @@ function NodeCard({
                 e.stopPropagation();
                 onAdd(type);
               }}
-              className="w-6 h-6 rounded-full bg-blue-600 text-white flex items-center justify-center text-sm hover:bg-blue-700 transition-colors shadow-md"
+              className="w-7 h-7 rounded-full bg-blue-600 text-white flex items-center justify-center text-lg font-bold hover:bg-blue-700 transition-colors shadow-md border-2 border-white dark:border-slate-800"
               title={`${type === "mandant" ? "Mandant" : type === "teilmandant" ? "Teilmandant" : "Gruppe"} hinzufügen`}
             >
               +
@@ -143,7 +143,7 @@ function NodeCard({
             e.stopPropagation();
             onEdit();
           }}
-          className="absolute -left-2 -top-2 w-6 h-6 rounded-full bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300 flex items-center justify-center text-xs hover:bg-slate-300 dark:hover:bg-slate-600 transition-colors shadow-md z-10"
+          className="absolute -left-3 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300 flex items-center justify-center text-sm hover:bg-slate-300 dark:hover:bg-slate-600 transition-colors shadow-md z-10 border-2 border-white dark:border-slate-800"
           title="Bearbeiten"
         >
           ✏️
