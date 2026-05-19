@@ -11,6 +11,13 @@ import { ÄrzteSection } from "@/components/molecules/ärzte";
 import { KontakteSection } from "@/components/molecules/Kontakte";
 import { KostentraegerSearchCombobox } from "@/components/molecules/KostentraegerSearchCombobox";
 import { PflegegradVerlauf } from "@/components/molecules/PflegegradVerlauf";
+import {
+  SisActive,
+  MassnahmenTab,
+  PflegeberichteTab,
+  LnwTab,
+  VitalwerteTab,
+} from "@/components/pflegedoku";
 
 type StatusFilter = "all" | "active" | "interessent" | "archiv";
 type KlientStatus = "active" | "interessent" | "archiv";
@@ -2164,108 +2171,34 @@ function PflegedokuTab({ patientId }: { patientId: string }) {
 
       {/* Sub-tab content */}
       <div className="flex-1">
-        {activeSubTab === "sis" && <SisActive patientId={patientId} />}
-        {activeSubTab === "care-plan" && <MassnahmenTab patientId={patientId} />}
-        {activeSubTab === "reports" && <PflegeberichteTab patientId={patientId} />}
-        {activeSubTab === "lnw" && <LnwTab patientId={patientId} />}
-        {activeSubTab === "vitals" && <VitalwerteTab patientId={patientId} />}
+        {activeSubTab === "sis" && <SisActiveWrapper patientId={patientId} />}
+        {activeSubTab === "care-plan" && <MassnahmenTabWrapper patientId={patientId} />}
+        {activeSubTab === "reports" && <PflegeberichteTabWrapper patientId={patientId} />}
+        {activeSubTab === "lnw" && <LnwTabWrapper patientId={patientId} />}
+        {activeSubTab === "vitals" && <VitalwerteTabWrapper patientId={patientId} />}
       </div>
     </div>
   );
 }
 
-function SisActive({ patientId }: { patientId: string }) {
-  return (
-    <div className="space-y-4">
-      <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-        <p className="text-sm font-medium text-blue-900">
-          SIS - Strukturierte Informationssammlung
-        </p>
-        <p className="text-xs text-blue-700 mt-1">
-          Grundlagen der Pflegeplanung gemäß DNQP-Standard
-        </p>
-      </div>
-      <Link
-        href={`/doku/${patientId}/sis`}
-        className="flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold px-4 py-2.5 rounded-lg transition-colors"
-      >
-        SIS öffnen
-        <ArrowRightIcon className="w-4 h-4" />
-      </Link>
-    </div>
-  );
+function SisActiveWrapper({ patientId }: { patientId: string }) {
+  return <SisActive patientId={patientId} />;
 }
 
-function MassnahmenTab({ patientId }: { patientId: string }) {
-  return (
-    <div className="space-y-4">
-      <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-        <p className="text-sm font-medium text-blue-900">Maßnahmenplanung</p>
-        <p className="text-xs text-blue-700 mt-1">Individuelle Pflegemaßnahmen mit Status</p>
-      </div>
-      <Link
-        href={`/doku/${patientId}/care-plan`}
-        className="flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold px-4 py-2.5 rounded-lg transition-colors"
-      >
-        Maßnahmen öffnen
-        <ArrowRightIcon className="w-4 h-4" />
-      </Link>
-    </div>
-  );
+function MassnahmenTabWrapper({ patientId }: { patientId: string }) {
+  return <MassnahmenTab patientId={patientId} />;
 }
 
-function PflegeberichteTab({ patientId }: { patientId: string }) {
-  return (
-    <div className="space-y-4">
-      <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-        <p className="text-sm font-medium text-blue-900">Pflegeberichte</p>
-        <p className="text-xs text-blue-700 mt-1">Chronologische Berichte mit Voice-to-Text</p>
-      </div>
-      <Link
-        href={`/doku/${patientId}`}
-        className="flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold px-4 py-2.5 rounded-lg transition-colors"
-      >
-        Berichte öffnen
-        <ArrowRightIcon className="w-4 h-4" />
-      </Link>
-    </div>
-  );
+function PflegeberichteTabWrapper({ patientId }: { patientId: string }) {
+  return <PflegeberichteTab patientId={patientId} />;
 }
 
-function LnwTab({ patientId }: { patientId: string }) {
-  return (
-    <div className="space-y-4">
-      <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-        <p className="text-sm font-medium text-blue-900">Leistungsnachweise</p>
-        <p className="text-xs text-blue-700 mt-1">LNW-Übersicht für diesen Klienten</p>
-      </div>
-      <Link
-        href={`/leistungsnachweise?patientId=${patientId}`}
-        className="flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold px-4 py-2.5 rounded-lg transition-colors"
-      >
-        LNW öffnen
-        <ArrowRightIcon className="w-4 h-4" />
-      </Link>
-    </div>
-  );
+function LnwTabWrapper({ patientId }: { patientId: string }) {
+  return <LnwTab patientId={patientId} />;
 }
 
-function VitalwerteTab({ patientId }: { patientId: string }) {
-  return (
-    <div className="space-y-4">
-      <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-        <p className="text-sm font-medium text-blue-900">Vitalwerte</p>
-        <p className="text-xs text-blue-700 mt-1">Zeitreihe (RR, Puls, Gewicht, BZ etc.)</p>
-      </div>
-      <Link
-        href={`/doku/${patientId}/vitals`}
-        className="flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold px-4 py-2.5 rounded-lg transition-colors"
-      >
-        Vitalwerte öffnen
-        <ArrowRightIcon className="w-4 h-4" />
-      </Link>
-    </div>
-  );
+function VitalwerteTabWrapper({ patientId }: { patientId: string }) {
+  return <VitalwerteTab patientId={patientId} />;
 }
 
 // ─── Icons ───────────────────────────────────────────────────────────────────
@@ -2501,24 +2434,6 @@ function InformationCircleIcon({ className }: { className?: string }) {
       <circle cx="12" cy="12" r="10" />
       <line x1="12" y1="16" x2="12" y2="12" />
       <line x1="12" y1="8" x2="12.01" y2="8" />
-    </svg>
-  );
-}
-
-function ArrowRightIcon({ className }: { className?: string }) {
-  return (
-    <svg
-      className={className}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={2}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <line x1="5" y1="12" x2="19" y2="12" />
-      <polyline points="12 5 19 12 12 19" />
     </svg>
   );
 }
