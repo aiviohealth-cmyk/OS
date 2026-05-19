@@ -1,4 +1,10 @@
-import { type TenantId, createTenantDb, kostentraeger } from "@aivio/db";
+import {
+  type TenantId,
+  createTenantDb,
+  kostentraeger,
+  gkvDirectory,
+  type GkvDirectory,
+} from "@aivio/db";
 import { eq, and, desc, sql } from "@aivio/db";
 import type { KostentraegerCreate, KostentraegerUpdate } from "../../../schemas/stammdaten.js";
 
@@ -125,5 +131,49 @@ export class KostentraegerService {
       .returning();
 
     return result[0];
+  }
+
+  async upsertFromGkv(gkvDirectoryId: string) {
+    const db = await createTenantDb(this.tenantId);
+
+    const gkvEntry = await db
+      .select()
+      .from(gkvDirectory)
+      .where(eq(gkvDirectory.id, gkvDirectoryId))
+      .limit(1);
+
+    if (!gkvEntry || gkvEntry.length === 0) {
+      return null;
+    }
+
+    const gkv = gkvEntry[0] as unknown as GkvDirectory;
+
+    const existing = await db
+      .select()
+      .from(kostentraeger)
+      .where(
+        and(
+          eq(kostentraeger.tenantId, this.tenantId),
+          eq(kostentraeger.ikNummer, gkv.ikNummer || "")
+        )
+      )
+      .limit(1);
+
+    if (existing && existing.length > 0) {
+      return existing[0];
+    }
+
+    const [created] = await db
+      .insert(kostentraeger)
+      .values({
+        tenantId: this.tenantId,
+        name: gkv.name,
+        ikNummer: gkv.ikNummer,
+        type: "pflegekasse",
+        active: true,
+      } as any)
+      .returning();
+
+    return created;
   }
 }

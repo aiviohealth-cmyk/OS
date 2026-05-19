@@ -123,8 +123,13 @@ export const KostentraegerCreateSchema = z.object({
 
 export const KostentraegerUpdateSchema = KostentraegerCreateSchema.partial();
 
+export const KostentraegerFromGkvSchema = z.object({
+  gkvDirectoryId: z.string().uuid(),
+});
+
 export type KostentraegerCreate = z.infer<typeof KostentraegerCreateSchema>;
 export type KostentraegerUpdate = z.infer<typeof KostentraegerUpdateSchema>;
+export type KostentraegerFromGkv = z.infer<typeof KostentraegerFromGkvSchema>;
 
 // Staff Schemas
 export const StaffCreateSchema = z.object({

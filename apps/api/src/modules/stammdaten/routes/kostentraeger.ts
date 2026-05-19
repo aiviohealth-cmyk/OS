@@ -322,4 +322,52 @@ export async function registerKostentraegerRoutes(fastify: any) {
       }
     }
   );
+
+  // POST /api/v1/kostentraeger/from-gkv - Create Kostenträger from GKV-Directory
+  fastify.post(
+    "/api/v1/kostentraeger/from-gkv",
+    {
+      onRequest: [fastify.authenticate],
+      schema: {
+        description: "Create or find Kostenträger from GKV directory (idempotent by IK-Nummer)",
+        tags: ["Stammdaten"],
+        body: {
+          type: "object",
+          properties: {
+            gkvDirectoryId: { type: "string", format: "uuid" },
+          },
+          required: ["gkvDirectoryId"],
+        },
+      },
+    },
+    async (request: FastifyRequest, reply: FastifyReply) => {
+      try {
+        const tenantId = (request.user as any).tenantId;
+        const { gkvDirectoryId } = request.body as { gkvDirectoryId: string };
+
+        const service = new KostentraegerService(tenantId);
+        const result = await service.upsertFromGkv(gkvDirectoryId);
+
+        if (!result) {
+          return reply.code(404).send({
+            error: {
+              code: "NOT_FOUND",
+              message: "GKV directory entry not found",
+            },
+          });
+        }
+
+        return reply.code(200).send({
+          data: result,
+        });
+      } catch (error) {
+        return reply.code(400).send({
+          error: {
+            code: "CREATE_ERROR",
+            message: error instanceof Error ? error.message : "Failed to create/find Kostenträger",
+          },
+        });
+      }
+    }
+  );
 }
