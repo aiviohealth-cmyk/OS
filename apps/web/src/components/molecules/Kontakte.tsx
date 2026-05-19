@@ -8,6 +8,7 @@ import {
   type ContactType,
 } from "@/hooks/usePatientContacts";
 import { apiClient } from "@/lib/api/client";
+import { ToggleSwitch } from "@/components/ui/ToggleSwitch";
 
 interface Props {
   patientId: string;
@@ -277,44 +278,28 @@ function ContactForm({
       </div>
 
       {/* Markers/Flags */}
-      <div className="space-y-2 pt-2 border-t border-gray-200">
+      <div className="space-y-3 pt-2 border-t border-gray-200">
         <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide">Marker</p>
-        <label className="flex items-center gap-2 text-sm">
-          <input
-            type="checkbox"
-            checked={formData.isEmergencyContact}
-            onChange={(e) => setFormData({ ...formData, isEmergencyContact: e.target.checked })}
-            className="rounded border-gray-300 text-blue-600 focus:ring-blue-400"
-          />
-          <span className="text-gray-700">Notfallkontakt</span>
-        </label>
-        <label className="flex items-center gap-2 text-sm">
-          <input
-            type="checkbox"
-            checked={formData.isLegalGuardian}
-            onChange={(e) => setFormData({ ...formData, isLegalGuardian: e.target.checked })}
-            className="rounded border-gray-300 text-blue-600 focus:ring-blue-400"
-          />
-          <span className="text-gray-700">Rechtlicher Betreuer</span>
-        </label>
-        <label className="flex items-center gap-2 text-sm">
-          <input
-            type="checkbox"
-            checked={formData.hasPowerOfAttorney}
-            onChange={(e) => setFormData({ ...formData, hasPowerOfAttorney: e.target.checked })}
-            className="rounded border-gray-300 text-blue-600 focus:ring-blue-400"
-          />
-          <span className="text-gray-700">Hat Vollmacht</span>
-        </label>
-        <label className="flex items-center gap-2 text-sm">
-          <input
-            type="checkbox"
-            checked={formData.isBillingRecipient}
-            onChange={(e) => setFormData({ ...formData, isBillingRecipient: e.target.checked })}
-            className="rounded border-gray-300 text-blue-600 focus:ring-blue-400"
-          />
-          <span className="text-gray-700">Rechnungsempfänger (Selbstzahler)</span>
-        </label>
+        <ToggleSwitch
+          checked={formData.isEmergencyContact}
+          onCheckedChange={(v) => setFormData({ ...formData, isEmergencyContact: v })}
+          label="Notfallkontakt"
+        />
+        <ToggleSwitch
+          checked={formData.isLegalGuardian}
+          onCheckedChange={(v) => setFormData({ ...formData, isLegalGuardian: v })}
+          label="Rechtlicher Betreuer"
+        />
+        <ToggleSwitch
+          checked={formData.hasPowerOfAttorney}
+          onCheckedChange={(v) => setFormData({ ...formData, hasPowerOfAttorney: v })}
+          label="Hat Vollmacht"
+        />
+        <ToggleSwitch
+          checked={formData.isBillingRecipient}
+          onCheckedChange={(v) => setFormData({ ...formData, isBillingRecipient: v })}
+          label="Rechnungsempfänger (Selbstzahler)"
+        />
       </div>
 
       <div className="flex items-center gap-2 pt-2">
