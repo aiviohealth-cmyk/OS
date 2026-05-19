@@ -720,7 +720,7 @@ function StammdatenTab({
   const handleSave = async () => {
     setIsSaving(true);
     try {
-      await fetch(`/api/v1/patients/${localKlient.id}`, {
+      const response = await fetch(`/api/v1/patients/${localKlient.id}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -740,13 +740,23 @@ function StammdatenTab({
           kostentraegerSelbstanteil: editData.kostentraegerSelbstanteil,
         }),
       });
-    } catch {
-      // silent — always apply locally
-    } finally {
-      setLocalKlient(editData);
+
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => ({}));
+        throw new Error(errorData.message || "Speichern fehlgeschlagen");
+      }
+
+      const result = await response.json();
+      setLocalKlient(result.data || editData);
       setIsEditing(false);
-      setIsSaving(false);
       onEdit?.();
+    } catch (error) {
+      console.error("Failed to save patient:", error);
+      alert(
+        error instanceof Error ? error.message : "Speichern fehlgeschlagen. Bitte erneut versuchen."
+      );
+    } finally {
+      setIsSaving(false);
     }
   };
 
@@ -1001,6 +1011,7 @@ function StammdatenTab({
 
       {/* Section 4: Abrechnung und Kostenträger */}
       <AbrechnungSection
+        patientId={localKlient.id}
         localKlient={localKlient}
         isOpen={openSections["abrechnung-kv"]}
         onToggle={() => toggleSection("abrechnung-kv")}
@@ -1009,6 +1020,7 @@ function StammdatenTab({
 
       {/* Section 5: Pflegerische Informationen & Diagnosen */}
       <PflegerischeInfoSection
+        patientId={localKlient.id}
         localKlient={localKlient}
         isOpen={openSections["klinische-informationen"]}
         onToggle={() => toggleSection("klinische-informationen")}
@@ -1134,11 +1146,13 @@ function Row({
 }
 
 function PflegerischeInfoSection({
+  patientId,
   localKlient,
   isOpen,
   onToggle,
   onSave,
 }: {
+  patientId: string;
   localKlient: Klient;
   isOpen?: boolean;
   onToggle?: () => void;
@@ -1150,16 +1164,45 @@ function PflegerischeInfoSection({
   const [isEditing, setIsEditing] = useState(false);
   const [notes, setNotes] = useState(localKlient.notes ?? "");
   const [diagnosen, setDiagnosen] = useState(localKlient.diagnosen ?? []);
+  const [isSaving, setIsSaving] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
 
   const handleEdit = () => {
     setNotes(localKlient.notes ?? "");
     setDiagnosen(localKlient.diagnosen ?? []);
+    setSaveError(null);
     setIsEditing(true);
   };
 
-  const handleSave = () => {
-    onSave(notes || undefined, diagnosen.length ? diagnosen : undefined);
-    setIsEditing(false);
+  const handleSave = async () => {
+    setIsSaving(true);
+    setSaveError(null);
+    try {
+      const response = await fetch(`/api/v1/patients/${patientId}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          notes: notes || undefined,
+          diagnosen: diagnosen.length ? diagnosen : undefined,
+        }),
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => ({}));
+        throw new Error(errorData.message || "Speichern fehlgeschlagen");
+      }
+
+      const result = await response.json();
+      onSave(result.data?.notes, result.data?.diagnosen);
+      setIsEditing(false);
+    } catch (error) {
+      console.error("Failed to save nursing info:", error);
+      setSaveError(
+        error instanceof Error ? error.message : "Speichern fehlgeschlagen. Bitte erneut versuchen."
+      );
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   const status: AccordionStatus =
@@ -1208,6 +1251,9 @@ function PflegerischeInfoSection({
               placeholder="Diagnose suchen (z.B. I10, E11.9)..."
             />
           </div>
+          {saveError && (
+            <p className="text-xs text-red-600 bg-red-50 px-3 py-2 rounded">{saveError}</p>
+          )}
           <div className="flex justify-end gap-2">
             <button
               type="button"
@@ -1219,9 +1265,10 @@ function PflegerischeInfoSection({
             <button
               type="button"
               onClick={handleSave}
-              className="px-3 py-1.5 text-sm font-semibold bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+              disabled={isSaving}
+              className="px-3 py-1.5 text-sm font-semibold bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50"
             >
-              Speichern
+              {isSaving ? "Speichern..." : "Speichern"}
             </button>
           </div>
         </div>
@@ -1272,11 +1319,13 @@ function PflegerischeInfoSection({
 }
 
 function AbrechnungSection({
+  patientId,
   localKlient,
   isOpen,
   onToggle,
   onSave,
 }: {
+  patientId: string;
   localKlient: Klient;
   isOpen?: boolean;
   onToggle?: () => void;
@@ -1290,10 +1339,40 @@ function AbrechnungSection({
     kostentraegerSelbstanteil: localKlient.kostentraegerSelbstanteil ?? ("selbst" as const),
     kostentraegerId: "",
   });
+  const [isSaving, setIsSaving] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
 
-  const handleSave = () => {
-    onSave(localData);
-    setLocalEditing(false);
+  const handleSave = async () => {
+    setIsSaving(true);
+    setSaveError(null);
+    try {
+      const response = await fetch(`/api/v1/patients/${patientId}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          krankenkasse: localData.krankenkasse,
+          versicherungsnr: localData.versicherungsnr,
+          pflegeGrad: localData.pflegeGrad,
+          kostentraegerSelbstanteil: localData.kostentraegerSelbstanteil,
+        }),
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => ({}));
+        throw new Error(errorData.message || "Speichern fehlgeschlagen");
+      }
+
+      const result = await response.json();
+      onSave(result.data || localData);
+      setLocalEditing(false);
+    } catch (error) {
+      console.error("Failed to save billing info:", error);
+      setSaveError(
+        error instanceof Error ? error.message : "Speichern fehlgeschlagen. Bitte erneut versuchen."
+      );
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   return (
@@ -1369,6 +1448,9 @@ function AbrechnungSection({
               <option value="kontakt">Angehöriger / Kontakt</option>
             </select>
           </div>
+          {saveError && (
+            <p className="text-xs text-red-600 bg-red-50 px-3 py-2 rounded">Fehler: {saveError}</p>
+          )}
           <div className="flex justify-end gap-2 px-4 py-3">
             <button
               type="button"
@@ -1380,9 +1462,10 @@ function AbrechnungSection({
             <button
               type="button"
               onClick={handleSave}
-              className="px-3 py-1.5 text-sm font-semibold bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+              disabled={isSaving}
+              className="px-3 py-1.5 text-sm font-semibold bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50"
             >
-              Speichern
+              {isSaving ? "Speichern..." : "Speichern"}
             </button>
           </div>
         </div>
