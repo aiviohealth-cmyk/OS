@@ -93,3 +93,6 @@ export * from "./patient_care_periods.js";
 export * from "./care_interruptions.js";
 export * from "./tenant_leistungskomplex_overrides.js";
 export * from "./trips.js";
+export * from "./patient_entlastungsbetraege.js";
+export * from "./aki_vertraege.js";
+export * from "./sapv_vertraege.js";

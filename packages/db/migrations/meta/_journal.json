@@ -547,6 +547,13 @@
       "when": 1747620400000,
       "tag": "0082_add_patient_metadata_fields",
       "breakpoints": true
+    },
+    {
+      "idx": 78,
+      "version": "7",
+      "when": 1747677937000,
+      "tag": "0083_lk_extended_billing_tracks",
+      "breakpoints": true
     }
   ]
 }

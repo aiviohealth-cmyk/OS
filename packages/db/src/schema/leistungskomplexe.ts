@@ -14,6 +14,9 @@ export const sgbTypeLkEnum = pgEnum("sgb_type_lk", [
   "V", // Krankenversicherung
 ]);
 
+// fixed = flat fee per visit; per_minute = price is per-minute rate (e.g. NRW LK 31-33)
+export const pricingModelEnum = pgEnum("pricing_model", ["fixed", "per_minute"]);
+
 // Leistungskomplexe (Katalog) - Reference data, no tenant_id
 // This is a shared catalog for all tenants in a Bundesland
 export const leistungskomplexe = pgTable(
@@ -32,6 +35,8 @@ export const leistungskomplexe = pgTable(
     // Validity period
     validFrom: date("valid_from").notNull(),
     validUntil: date("valid_until"),
+    // per_minute: basePriceCents is the per-minute rate; timeMinutes is unused (set 0)
+    pricingModel: pricingModelEnum("pricing_model").notNull().default("fixed"),
     // Timestamps
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),

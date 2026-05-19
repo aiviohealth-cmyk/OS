@@ -229,14 +229,9 @@ export const hessenLeistungskomplexe = [
     basePriceCents: 420, // 4,20 EUR
     timeMinutes: 0,
   },
-  {
-    bundesland: "HE",
-    lkNumber: "HE27",
-    name: "Palliativpflege — Grundversorgung",
-    sgbType: "XI" as const,
-    basePriceCents: 6780, // 67,80 EUR
-    timeMinutes: 60,
-  },
+  // NOTE: HE27 "Palliativpflege Grundversorgung" removed — not in official Hessen
+  // Leistungsbeschreibung §89 SGB XI. Palliativpflege in HE runs via:
+  // (a) Standard LKs for AAPV, (b) §37b SGB V / SAPV via KV Hessen separately.
 ];
 
 export interface LeistungskomplexSeed {

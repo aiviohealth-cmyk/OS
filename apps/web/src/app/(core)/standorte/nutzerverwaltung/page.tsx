@@ -15,6 +15,7 @@ import { Button } from "@/components/atoms/Button";
 import { Select } from "@/components/atoms/Select";
 import { Input } from "@/components/atoms/Input";
 import { Modal } from "@/components/molecules/Modal";
+import { EditUserModal } from "@/components/nutzerverwaltung/EditUserModal";
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -49,16 +50,6 @@ export default function Nutzerverwaltung() {
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [isCreating, setIsCreating] = useState(false);
   const [editingUser, setEditingUser] = useState<User | null>(null);
-  const [editedUser, setEditedUser] = useState<{
-    primaryQualification?: string;
-    qualificationCategory?: string;
-    driverLicenseClass?: string;
-    homeLatitude?: number;
-    homeLongitude?: number;
-    languages?: string;
-    vaccinationStatus?: string;
-    role?: string;
-  }>({});
   const [activeFilter, setActiveFilter] = useState<string>("all");
 
   useEffect(() => {
@@ -127,54 +118,10 @@ export default function Nutzerverwaltung() {
 
   const handleEditClick = (user: User) => {
     setEditingUser(user);
-    setEditedUser({
-      primaryQualification: user.primaryQualification || undefined,
-      qualificationCategory: user.primaryQualification || undefined,
-      driverLicenseClass: user.driverLicenseClass || undefined,
-      homeLatitude: user.homeLatitude ?? undefined,
-      homeLongitude: user.homeLongitude ?? undefined,
-      languages: user.languages ? user.languages.join(", ") : undefined,
-      vaccinationStatus: undefined,
-      role: user.role || undefined,
-    });
   };
 
-  const handleSaveEdit = async () => {
-    if (!editingUser) return;
-    setSaving(true);
-    try {
-      const languagesArray = editedUser.languages
-        ? editedUser.languages
-            .split(",")
-            .map((l) => l.trim())
-            .filter(Boolean)
-        : [];
-      await updateUserStaff(editingUser.id, {
-        primaryQualification: editedUser.primaryQualification || undefined,
-        qualificationCategory: editedUser.qualificationCategory || undefined,
-        driverLicenseClass: editedUser.driverLicenseClass || undefined,
-        homeLatitude: editedUser.homeLatitude ?? null,
-        homeLongitude: editedUser.homeLongitude ?? null,
-        languages: languagesArray,
-        vaccinationStatus: editedUser.vaccinationStatus || undefined,
-      });
-      if (editedUser.role && editedUser.role !== editingUser.role) {
-        await updateUserRoles(editingUser.id, editedUser.role);
-      }
-      setUsers((prev) =>
-        prev.map((u) =>
-          u.id === editingUser.id
-            ? { ...u, ...editedUser, languages: languagesArray, role: editedUser.role || u.role }
-            : u
-        )
-      );
-      setEditingUser(null);
-    } catch (error) {
-      console.error("Failed to update user:", error);
-      alert("Fehler beim Speichern der Änderungen");
-    } finally {
-      setSaving(false);
-    }
+  const handleUserUpdated = (updatedUser: User) => {
+    setUsers((prev) => prev.map((u) => (u.id === updatedUser.id ? updatedUser : u)));
   };
 
   const getRoleLabel = (role: string) => {
@@ -396,201 +343,12 @@ export default function Nutzerverwaltung() {
         </form>
       </Modal>
 
-      <Modal
+      <EditUserModal
         isOpen={!!editingUser}
         onClose={() => setEditingUser(null)}
-        title={`Stammdaten bearbeiten: ${editingUser?.firstName} ${editingUser?.lastName}`}
-      >
-        <div className="space-y-4">
-          <div>
-            <label
-              htmlFor="edit-role"
-              className="block text-body font-medium text-slate-900 dark:text-slate-50 mb-2"
-            >
-              Rolle
-            </label>
-            <select
-              id="edit-role"
-              value={editedUser.role || ""}
-              onChange={(e) => setEditedUser({ ...editedUser, role: e.target.value })}
-              className="w-full px-3 py-2 text-body rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-50 focus:outline-none focus:ring-2 focus:ring-primary-500"
-            >
-              <option value="">Bitte wählen</option>
-              <option value="admin">GF</option>
-              <option value="coordinator">PDL</option>
-              <option value="caregiver">Pflegefachkraft</option>
-              <option value="pflegehilfe">Pflegehilfskraft</option>
-              <option value="billing">Verwaltung</option>
-              <option value="readonly">Nur lesen</option>
-            </select>
-          </div>
-
-          <div>
-            <label
-              htmlFor="edit-primaryQualification"
-              className="block text-body font-medium text-slate-900 dark:text-slate-50 mb-2"
-            >
-              Hauptqualifikation
-            </label>
-            <select
-              id="edit-primaryQualification"
-              value={editedUser.primaryQualification || ""}
-              onChange={(e) =>
-                setEditedUser({ ...editedUser, primaryQualification: e.target.value })
-              }
-              className="w-full px-3 py-2 text-body rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-50 focus:outline-none focus:ring-2 focus:ring-primary-500"
-            >
-              <option value="">Bitte wählen</option>
-              <option value="pflegefachkraft">Pflegefachkraft</option>
-              <option value="pflegehilfskraft">Pflegehilfskraft</option>
-              <option value="pflegeassistent">Pflegeassistent</option>
-              <option value="auszubildende">Auszubildende</option>
-              <option value="honorarkraft">Honorarkraft</option>
-              <option value="sonstige">Sonstige</option>
-            </select>
-          </div>
-
-          <div>
-            <label
-              htmlFor="edit-qualificationCategory"
-              className="block text-body font-medium text-slate-900 dark:text-slate-50 mb-2"
-            >
-              Qualifikationsstufe
-            </label>
-            <select
-              id="edit-qualificationCategory"
-              value={editedUser.qualificationCategory || ""}
-              onChange={(e) =>
-                setEditedUser({ ...editedUser, qualificationCategory: e.target.value })
-              }
-              className="w-full px-3 py-2 text-body rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-50 focus:outline-none focus:ring-2 focus:ring-primary-500"
-            >
-              <option value="">Bitte wählen</option>
-              <option value="pflegefachkraft">Pflegefachkraft</option>
-              <option value="pflegehilfskraft">Pflegehilfskraft</option>
-              <option value="pflegeassistent">Pflegeassistent</option>
-              <option value="auszubildende">Auszubildende</option>
-              <option value="honorarkraft">Honorarkraft</option>
-              <option value="sonstige">Sonstige</option>
-            </select>
-          </div>
-
-          <div>
-            <label
-              htmlFor="edit-driverLicenseClass"
-              className="block text-body font-medium text-slate-900 dark:text-slate-50 mb-2"
-            >
-              Führerscheinklasse
-            </label>
-            <select
-              id="edit-driverLicenseClass"
-              value={editedUser.driverLicenseClass || ""}
-              onChange={(e) => setEditedUser({ ...editedUser, driverLicenseClass: e.target.value })}
-              className="w-full px-3 py-2 text-body rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-50 focus:outline-none focus:ring-2 focus:ring-primary-500"
-            >
-              <option value="">Kein Führerschein</option>
-              <option value="b">Klasse B</option>
-              <option value="be">Klasse BE</option>
-              <option value="c1">Klasse C1</option>
-              <option value="c1e">Klasse C1E</option>
-            </select>
-          </div>
-
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <label
-                htmlFor="edit-homeLatitude"
-                className="block text-body font-medium text-slate-900 dark:text-slate-50 mb-2"
-              >
-                Wohnort-Koordinaten (Latitude)
-              </label>
-              <input
-                id="edit-homeLatitude"
-                type="number"
-                step="0.000001"
-                value={editedUser.homeLatitude || ""}
-                onChange={(e) =>
-                  setEditedUser({
-                    ...editedUser,
-                    homeLatitude: e.target.value ? Number.parseFloat(e.target.value) : undefined,
-                  })
-                }
-                className="w-full px-3 py-2 text-body rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-50 focus:outline-none focus:ring-2 focus:ring-primary-500"
-                placeholder="52.5200"
-              />
-            </div>
-            <div>
-              <label
-                htmlFor="edit-homeLongitude"
-                className="block text-body font-medium text-slate-900 dark:text-slate-50 mb-2"
-              >
-                Wohnort-Koordinaten (Longitude)
-              </label>
-              <input
-                id="edit-homeLongitude"
-                type="number"
-                step="0.000001"
-                value={editedUser.homeLongitude || ""}
-                onChange={(e) =>
-                  setEditedUser({
-                    ...editedUser,
-                    homeLongitude: e.target.value ? Number.parseFloat(e.target.value) : undefined,
-                  })
-                }
-                className="w-full px-3 py-2 text-body rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-50 focus:outline-none focus:ring-2 focus:ring-primary-500"
-                placeholder="13.4050"
-              />
-            </div>
-          </div>
-
-          <div>
-            <label
-              htmlFor="edit-languages"
-              className="block text-body font-medium text-slate-900 dark:text-slate-50 mb-2"
-            >
-              Sprachen (durch Komma getrennt)
-            </label>
-            <input
-              id="edit-languages"
-              type="text"
-              value={typeof editedUser.languages === "string" ? editedUser.languages : ""}
-              onChange={(e) => setEditedUser({ ...editedUser, languages: e.target.value })}
-              className="w-full px-3 py-2 text-body rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-50 focus:outline-none focus:ring-2 focus:ring-primary-500"
-              placeholder="Deutsch, Englisch, Französisch"
-            />
-          </div>
-
-          <div>
-            <label
-              htmlFor="edit-vaccinationStatus"
-              className="block text-body font-medium text-slate-900 dark:text-slate-50 mb-2"
-            >
-              Impfnachweis
-            </label>
-            <select
-              id="edit-vaccinationStatus"
-              value={editedUser.vaccinationStatus || ""}
-              onChange={(e) => setEditedUser({ ...editedUser, vaccinationStatus: e.target.value })}
-              className="w-full px-3 py-2 text-body rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-50 focus:outline-none focus:ring-2 focus:ring-primary-500"
-            >
-              <option value="">Bitte wählen</option>
-              <option value="vollständig">Vollständig geimpft</option>
-              <option value="teilweise">Teilweise geimpft</option>
-              <option value="nicht_geimpft">Nicht geimpft</option>
-              <option value="medizinische_ausnahme">Medizinische Ausnahme</option>
-            </select>
-          </div>
-
-          <div className="flex gap-2 pt-4">
-            <Button type="button" variant="ghost" onClick={() => setEditingUser(null)}>
-              Abbrechen
-            </Button>
-            <Button type="button" variant="primary" onClick={handleSaveEdit} isLoading={saving}>
-              Speichern
-            </Button>
-          </div>
-        </div>
-      </Modal>
+        user={editingUser}
+        onUpdated={handleUserUpdated}
+      />
     </div>
   );
 }
