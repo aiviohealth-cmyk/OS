@@ -25,6 +25,7 @@ export function IntakeReviewForm({
   const [data, setData] = useState<KlientIntakeDaten>(initialData);
   const [submitState, setSubmitState] = useState<SubmitState>("idle");
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const [gkvDirectoryId, setGkvDirectoryId] = useState<string | null>(null);
 
   const isVerordnung = method === "verordnung_qr";
   const isMedikationsplan = method === "medikationsplan_qr";
@@ -38,11 +39,27 @@ export function IntakeReviewForm({
     setSubmitError(null);
 
     try {
+      let payloadData = data;
+
+      if (gkvDirectoryId) {
+        const ktRes = await fetch(`${API_BASE}/api/v1/kostentraeger/from-gkv`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          credentials: "include",
+          body: JSON.stringify({ gkvDirectoryId }),
+        });
+        if (!ktRes.ok) {
+          throw new Error("Kostenträger konnte nicht erstellt werden");
+        }
+        const { data: kt } = await ktRes.json();
+        payloadData = { ...data, kostentraegerId: kt.id };
+      }
+
       const res = await fetch(`${API_BASE}/api/v1/patients`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         credentials: "include",
-        body: JSON.stringify(dataToApiPayload(data)),
+        body: JSON.stringify(dataToApiPayload(payloadData)),
       });
       if (!res.ok) {
         const body = await res.json().catch(() => ({}));
@@ -133,9 +150,13 @@ export function IntakeReviewForm({
           value={data.krankenkasse ?? ""}
           inputClass={inputClass}
           onChange={(val) => set("krankenkasse", val)}
-          onSelect={(name, id) =>
-            setData((prev) => ({ ...prev, krankenkasse: name, kostentraegerId: id }))
-          }
+          onSelect={(name, id, ikNummer) => {
+            setGkvDirectoryId(id);
+            setData((prev) => ({
+              ...prev,
+              krankenkasse: ikNummer ? `${name} (IK: ${ikNummer})` : name,
+            }));
+          }}
         />
       </FormField>
 
