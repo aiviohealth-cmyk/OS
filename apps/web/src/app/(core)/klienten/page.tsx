@@ -1353,15 +1353,19 @@ function AbrechnungSection({
     setIsSaving(true);
     setSaveError(null);
     try {
+      const body: Record<string, unknown> = {
+        krankenkasse: localData.krankenkasse || undefined,
+        versicherungsnr: localData.versicherungsnr || undefined,
+        pflegeGrad: localData.pflegeGrad || undefined,
+        kostentraegerSelbstanteil: localData.kostentraegerSelbstanteil,
+      };
+      if (localData.kostentraegerId) {
+        body.kostentraegerId = localData.kostentraegerId;
+      }
       const response = await fetch(`/api/v1/patients/${patientId}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          krankenkasse: localData.krankenkasse,
-          versicherungsnr: localData.versicherungsnr,
-          pflegeGrad: localData.pflegeGrad,
-          kostentraegerSelbstanteil: localData.kostentraegerSelbstanteil,
-        }),
+        body: JSON.stringify(body),
       });
 
       if (!response.ok) {
