@@ -92,6 +92,7 @@ export const PatientCreateSchema = z.object({
   consentGivenAt: z.string().datetime().optional(),
   versorgungsbeginn: z.string().date().optional(),
   versorgungsende: z.string().date().optional(),
+  spokenLanguages: z.array(z.string()).optional().default([]),
 });
 
 export const PatientUpdateSchema = PatientCreateSchema.partial();

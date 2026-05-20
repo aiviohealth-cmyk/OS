@@ -5,8 +5,6 @@ import {
   getUsers,
   updateUserScope,
   createUser,
-  updateUserStaff,
-  updateUserRoles,
   type CreateUserInput,
   type User as UserType,
 } from "@/lib/api/users";
@@ -19,20 +17,7 @@ import { EditUserModal } from "@/components/nutzerverwaltung/EditUserModal";
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
-interface User {
-  id: string;
-  firstName: string;
-  lastName: string;
-  email: string;
-  role: string;
-  scopeLevel: "group" | "tenant" | "sub_tenant";
-  subTenantIds: string[];
-  primaryQualification?: string | null;
-  driverLicenseClass?: string | null;
-  homeLatitude?: number | null;
-  homeLongitude?: number | null;
-  languages?: string[] | null;
-}
+type User = UserType;
 
 interface SubTenant {
   id: string;
@@ -122,6 +107,7 @@ export default function Nutzerverwaltung() {
 
   const handleUserUpdated = (updatedUser: User) => {
     setUsers((prev) => prev.map((u) => (u.id === updatedUser.id ? updatedUser : u)));
+    setEditingUser(null);
   };
 
   const getRoleLabel = (role: string) => {

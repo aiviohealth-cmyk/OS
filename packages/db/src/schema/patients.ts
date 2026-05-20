@@ -79,6 +79,8 @@ export const patients = pgTable("patients", {
   // Versorgungszeitraum
   versorgungsbeginn: date("versorgungsbeginn"),
   versorgungsende: date("versorgungsende"),
+  // Sprachen
+  spokenLanguages: text("spoken_languages").array().default([]),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });

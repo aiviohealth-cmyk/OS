@@ -36,13 +36,7 @@ export async function registerListUsersRoute(fastify: any) {
         const result = await Promise.all(
           allUsers.map(async (u) => {
             let subTenantIds: string[] = [];
-            let staffData: {
-              primaryQualification?: string | null;
-              driverLicenseClass?: string | null;
-              homeLatitude?: number | null;
-              homeLongitude?: number | null;
-              languages?: string[] | null;
-            } = {};
+            let staffData: Record<string, unknown> = {};
 
             try {
               const subTenantRows = await db
@@ -62,18 +56,36 @@ export async function registerListUsersRoute(fastify: any) {
                   homeLatitude: (staffTable as any).homeLatitude,
                   homeLongitude: (staffTable as any).homeLongitude,
                   languages: (staffTable as any).languages,
+                  salutation: (staffTable as any).salutation,
+                  dateOfBirth: (staffTable as any).dateOfBirth,
+                  gender: (staffTable as any).gender,
+                  phone: (staffTable as any).phone,
+                  mobilePhone: (staffTable as any).mobilePhone,
+                  emergencyContact: (staffTable as any).emergencyContact,
+                  street: (staffTable as any).street,
+                  houseNumber: (staffTable as any).houseNumber,
+                  postalCode: (staffTable as any).postalCode,
+                  city: (staffTable as any).city,
+                  employmentType: (staffTable as any).employmentType,
+                  weeklyHours: (staffTable as any).weeklyHours,
+                  startDate: (staffTable as any).startDate,
+                  endDate: (staffTable as any).endDate,
+                  status: (staffTable as any).status,
+                  taxId: (staffTable as any).taxId,
+                  socialSecurityNumber: (staffTable as any).socialSecurityNumber,
+                  taxClass: (staffTable as any).taxClass,
+                  religiousAffiliation: (staffTable as any).religiousAffiliation,
+                  healthInsurance: (staffTable as any).healthInsurance,
+                  iban: (staffTable as any).iban,
+                  bic: (staffTable as any).bic,
+                  grossSalaryCents: (staffTable as any).grossSalaryCents,
+                  hourlyRate: (staffTable as any).hourlyRate,
+                  costCenter: (staffTable as any).costCenter,
                 })
                 .from(staffTable as any)
                 .where(eq((staffTable as any).userId, u.id));
               if (staffRows.length > 0) {
-                const s = staffRows[0];
-                staffData = {
-                  primaryQualification: s.primaryQualification,
-                  driverLicenseClass: s.driverLicenseClass,
-                  homeLatitude: s.homeLatitude,
-                  homeLongitude: s.homeLongitude,
-                  languages: s.languages,
-                };
+                staffData = staffRows[0];
               }
             } catch {
               // staff table may not be populated for all users

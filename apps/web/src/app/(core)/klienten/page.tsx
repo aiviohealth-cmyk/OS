@@ -18,6 +18,7 @@ import {
   LnwTab,
   VitalwerteTab,
 } from "@/components/pflegedoku";
+import { LANGUAGES } from "@/components/nutzerverwaltung/EditUserModal";
 
 type StatusFilter = "all" | "active" | "interessent" | "archiv";
 type KlientStatus = "active" | "interessent" | "archiv";
@@ -76,6 +77,7 @@ interface Klient {
   diagnosen?: { code: string; name: string }[];
   kostentraegerSelbstanteil?: "selbst" | "kontakt";
   pflegegradVerlauf?: { pflegeGrad: string; gueltigAb: string; gueltigBis?: string }[];
+  spokenLanguages?: string[];
 }
 
 const DEMO_KLIENTEN: Klient[] = [
@@ -745,6 +747,7 @@ function StammdatenTab({
           versicherungsnr: editData.versicherungsnr,
           pflegeGrad: editData.pflegeGrad,
           kostentraegerSelbstanteil: editData.kostentraegerSelbstanteil,
+          spokenLanguages: editData.spokenLanguages,
         }),
       });
 
@@ -772,7 +775,10 @@ function StammdatenTab({
     setIsEditing(false);
   };
 
-  const updateField = (field: keyof Klient, value: string | { code: string; name: string }[]) => {
+  const updateField = (
+    field: keyof Klient,
+    value: string | string[] | { code: string; name: string }[]
+  ) => {
     setEditData((prev) => ({ ...prev, [field]: value }));
   };
 
@@ -851,6 +857,30 @@ function StammdatenTab({
               </select>
             </div>
             <div className="px-4 py-2.5">
+              <label className="text-xs text-gray-500 block mb-2">Gesprochene Sprachen</label>
+              <div className="flex flex-col gap-1.5">
+                {LANGUAGES.map((lang) => (
+                  <label key={lang.value} className="flex items-center gap-2 text-sm">
+                    <input
+                      type="checkbox"
+                      checked={editData.spokenLanguages?.includes(lang.value) ?? false}
+                      onChange={(e) => {
+                        const updated = editData.spokenLanguages ?? [];
+                        updateField(
+                          "spokenLanguages",
+                          e.target.checked
+                            ? [...updated, lang.value]
+                            : updated.filter((l) => l !== lang.value)
+                        );
+                      }}
+                      className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-400"
+                    />
+                    <span>{lang.label}</span>
+                  </label>
+                ))}
+              </div>
+            </div>
+            <div className="px-4 py-2.5">
               <label htmlFor="edit-besuchs-hinweise" className="text-xs text-gray-500 block mb-1">
                 Besuchshinweise
               </label>
@@ -924,6 +954,14 @@ function StammdatenTab({
                             ? "Andere"
                             : localKlient.sprachPraeferenz
                 }
+              />
+            )}
+            {localKlient.spokenLanguages && localKlient.spokenLanguages.length > 0 && (
+              <Row
+                label="Gesprochene Sprachen"
+                value={localKlient.spokenLanguages
+                  .map((v) => LANGUAGES.find((l) => l.value === v)?.label ?? v)
+                  .join(", ")}
               />
             )}
             {localKlient.besuchsHinweise && (

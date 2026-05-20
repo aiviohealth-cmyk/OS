@@ -8,13 +8,41 @@ export interface User {
   role: string;
   scopeLevel: "group" | "tenant" | "sub_tenant";
   subTenantIds: string[];
+  // Qualifications & routing
   primaryQualification?: string | null;
-  qualificationCategory?: string | null;
   driverLicenseClass?: string | null;
   languages?: string[] | null;
   homeLatitude?: number | null;
   homeLongitude?: number | null;
-  vaccinationStatus?: string | null;
+  // Personal
+  salutation?: string | null;
+  dateOfBirth?: string | null;
+  gender?: string | null;
+  phone?: string | null;
+  mobilePhone?: string | null;
+  emergencyContact?: { name?: string; relationship?: string; phone?: string } | null;
+  // Address
+  street?: string | null;
+  houseNumber?: string | null;
+  postalCode?: string | null;
+  city?: string | null;
+  // Employment
+  employmentType?: string | null;
+  weeklyHours?: number | null;
+  startDate?: string | null;
+  endDate?: string | null;
+  status?: string | null;
+  // Payroll
+  taxId?: string | null;
+  socialSecurityNumber?: string | null;
+  taxClass?: string | null;
+  religiousAffiliation?: string | null;
+  healthInsurance?: string | null;
+  iban?: string | null;
+  bic?: string | null;
+  grossSalaryCents?: number | null;
+  hourlyRate?: number | null;
+  costCenter?: string | null;
 }
 
 export interface CreateUserInput {
@@ -45,36 +73,51 @@ export async function updateUserScope(
 }
 
 export interface UpdateUserStaffInput {
+  // Qualifications & routing
   primaryQualification?: string;
-  qualificationCategory?: string;
   driverLicenseClass?: string;
   homeLatitude?: number | null;
   homeLongitude?: number | null;
   languages?: string[];
-  vaccinationStatus?: string;
+  // Personal
+  salutation?: "herr" | "frau" | "divers" | "keine_angabe" | null;
+  dateOfBirth?: string | null;
+  gender?: "male" | "female" | "other" | null;
+  phone?: string | null;
+  mobilePhone?: string | null;
+  emergencyContact?: { name?: string; relationship?: string; phone?: string } | null;
+  // Address
+  street?: string | null;
+  houseNumber?: string | null;
+  postalCode?: string | null;
+  city?: string | null;
+  // Employment
+  employmentType?: "vollzeit" | "teilzeit" | "minijob" | "freelance";
+  weeklyHours?: number | null;
+  startDate?: string | null;
+  endDate?: string | null;
+  status?: "active" | "inactive" | "on_leave";
+  // Payroll
+  taxId?: string | null;
+  socialSecurityNumber?: string | null;
+  taxClass?: "1" | "2" | "3" | "4" | "5" | "6" | null;
+  religiousAffiliation?: string | null;
+  healthInsurance?: string | null;
+  iban?: string | null;
+  bic?: string | null;
+  grossSalaryCents?: number | null;
+  hourlyRate?: number | null;
+  costCenter?: string | null;
 }
 
 export async function updateUserStaff(
   userId: string,
   data: UpdateUserStaffInput
-): Promise<{
-  id: string;
-  primaryQualification: string | null;
-  driverLicenseClass: string | null;
-  homeLatitude: number | null;
-  homeLongitude: number | null;
-  languages: string[];
-}> {
-  const response = await apiClient.patch<{
-    data: {
-      id: string;
-      primaryQualification: string | null;
-      driverLicenseClass: string | null;
-      homeLatitude: number | null;
-      homeLongitude: number | null;
-      languages: string[];
-    };
-  }>(`/api/v1/users/${userId}/staff`, data);
+): Promise<Partial<User> & { id: string }> {
+  const response = await apiClient.patch<{ data: Partial<User> & { id: string } }>(
+    `/api/v1/users/${userId}/staff`,
+    data
+  );
   return response.data;
 }
 

@@ -3,6 +3,7 @@ import { z } from "zod";
 import { createTenantDb, users, eq, and, staff as staffTable } from "@aivio/db";
 
 const UpdateUserStaffSchema = z.object({
+  // Existing fields
   primaryQualification: z
     .enum([
       "pflegefachkraft",
@@ -17,6 +18,45 @@ const UpdateUserStaffSchema = z.object({
   homeLatitude: z.number().nullable().optional(),
   homeLongitude: z.number().nullable().optional(),
   languages: z.array(z.string()).optional(),
+  // Personal / Stammdaten
+  salutation: z.enum(["herr", "frau", "divers", "keine_angabe"]).nullable().optional(),
+  dateOfBirth: z.string().nullable().optional(),
+  gender: z.enum(["male", "female", "other"]).nullable().optional(),
+  phone: z.string().max(20).nullable().optional(),
+  mobilePhone: z.string().max(20).nullable().optional(),
+  emergencyContact: z
+    .object({
+      name: z.string().optional(),
+      relationship: z.string().optional(),
+      phone: z.string().optional(),
+    })
+    .nullable()
+    .optional(),
+  // Address
+  street: z.string().max(255).nullable().optional(),
+  houseNumber: z.string().max(20).nullable().optional(),
+  postalCode: z.string().max(10).nullable().optional(),
+  city: z.string().max(100).nullable().optional(),
+  // Employment
+  employmentType: z.enum(["vollzeit", "teilzeit", "minijob", "freelance"]).optional(),
+  weeklyHours: z.number().nonnegative().nullable().optional(),
+  startDate: z.string().nullable().optional(),
+  endDate: z.string().nullable().optional(),
+  status: z.enum(["active", "inactive", "on_leave"]).optional(),
+  // Payroll / Lohnbuchhaltung
+  taxId: z.string().max(20).nullable().optional(),
+  socialSecurityNumber: z.string().max(30).nullable().optional(),
+  taxClass: z.enum(["1", "2", "3", "4", "5", "6"]).nullable().optional(),
+  religiousAffiliation: z
+    .enum(["none", "roman_catholic", "protestant", "jewish", "islamic", "free_church", "other"])
+    .nullable()
+    .optional(),
+  healthInsurance: z.string().max(100).nullable().optional(),
+  iban: z.string().max(34).nullable().optional(),
+  bic: z.string().max(11).nullable().optional(),
+  grossSalaryCents: z.number().int().nonnegative().nullable().optional(),
+  hourlyRate: z.number().nonnegative().nullable().optional(),
+  costCenter: z.string().max(50).nullable().optional(),
 });
 
 export async function registerUpdateUserStaffRoute(fastify: any) {
@@ -37,42 +77,36 @@ export async function registerUpdateUserStaffRoute(fastify: any) {
         body: {
           type: "object",
           properties: {
-            primaryQualification: {
-              type: "string",
-              enum: [
-                "pflegefachkraft",
-                "pflegehilfskraft",
-                "pflegeassistent",
-                "auszubildende",
-                "honorarkraft",
-                "sonstige",
-              ],
-            },
-            driverLicenseClass: {
-              type: "string",
-              enum: ["none", "b", "be", "c1", "c1e"],
-            },
+            primaryQualification: { type: "string" },
+            driverLicenseClass: { type: "string" },
             homeLatitude: { type: "number", nullable: true },
             homeLongitude: { type: "number", nullable: true },
             languages: { type: "array", items: { type: "string" } },
-          },
-        },
-        response: {
-          200: {
-            type: "object",
-            properties: {
-              data: {
-                type: "object",
-                properties: {
-                  id: { type: "string" },
-                  primaryQualification: { type: "string" },
-                  driverLicenseClass: { type: "string" },
-                  homeLatitude: { type: "number", nullable: true },
-                  homeLongitude: { type: "number", nullable: true },
-                  languages: { type: "array", items: { type: "string" } },
-                },
-              },
-            },
+            salutation: { type: "string", nullable: true },
+            dateOfBirth: { type: "string", nullable: true },
+            gender: { type: "string", nullable: true },
+            phone: { type: "string", nullable: true },
+            mobilePhone: { type: "string", nullable: true },
+            emergencyContact: { type: "object", nullable: true },
+            street: { type: "string", nullable: true },
+            houseNumber: { type: "string", nullable: true },
+            postalCode: { type: "string", nullable: true },
+            city: { type: "string", nullable: true },
+            employmentType: { type: "string" },
+            weeklyHours: { type: "number", nullable: true },
+            startDate: { type: "string", nullable: true },
+            endDate: { type: "string", nullable: true },
+            status: { type: "string" },
+            taxId: { type: "string", nullable: true },
+            socialSecurityNumber: { type: "string", nullable: true },
+            taxClass: { type: "string", nullable: true },
+            religiousAffiliation: { type: "string", nullable: true },
+            healthInsurance: { type: "string", nullable: true },
+            iban: { type: "string", nullable: true },
+            bic: { type: "string", nullable: true },
+            grossSalaryCents: { type: "integer", nullable: true },
+            hourlyRate: { type: "number", nullable: true },
+            costCenter: { type: "string", nullable: true },
           },
         },
       },
@@ -96,21 +130,50 @@ export async function registerUpdateUserStaffRoute(fastify: any) {
           return reply.code(404).send({ error: { code: "NOT_FOUND", message: "User not found" } });
         }
 
-        const updateData: any = {};
-        if (validated.primaryQualification !== undefined) {
-          updateData.primaryQualification = validated.primaryQualification;
+        const updateData: Record<string, unknown> = {};
+        const scalarFields = [
+          "primaryQualification",
+          "driverLicenseClass",
+          "homeLatitude",
+          "homeLongitude",
+          "languages",
+          "salutation",
+          "dateOfBirth",
+          "gender",
+          "phone",
+          "mobilePhone",
+          "emergencyContact",
+          "street",
+          "houseNumber",
+          "postalCode",
+          "city",
+          "employmentType",
+          "weeklyHours",
+          "startDate",
+          "endDate",
+          "status",
+          "taxId",
+          "socialSecurityNumber",
+          "taxClass",
+          "religiousAffiliation",
+          "healthInsurance",
+          "iban",
+          "bic",
+          "grossSalaryCents",
+          "hourlyRate",
+          "costCenter",
+        ] as const;
+
+        for (const field of scalarFields) {
+          if (validated[field] !== undefined) {
+            updateData[field] = validated[field];
+          }
         }
-        if (validated.driverLicenseClass !== undefined) {
-          updateData.driverLicenseClass = validated.driverLicenseClass;
-        }
-        if (validated.homeLatitude !== undefined) {
-          updateData.homeLatitude = validated.homeLatitude;
-        }
-        if (validated.homeLongitude !== undefined) {
-          updateData.homeLongitude = validated.homeLongitude;
-        }
-        if (validated.languages !== undefined) {
-          updateData.languages = validated.languages;
+
+        if (Object.keys(updateData).length === 0) {
+          return reply.code(400).send({
+            error: { code: "NO_FIELDS", message: "No fields to update" },
+          });
         }
 
         const [updatedStaff] = await db
@@ -121,14 +184,46 @@ export async function registerUpdateUserStaffRoute(fastify: any) {
           )
           .returning();
 
+        if (!updatedStaff) {
+          return reply.code(404).send({
+            error: { code: "STAFF_NOT_FOUND", message: "Staff record not found for this user" },
+          });
+        }
+
+        const s = updatedStaff as any;
         return reply.code(200).send({
           data: {
-            id: updatedStaff?.id || userId,
-            primaryQualification: (updatedStaff as any)?.primaryQualification || null,
-            driverLicenseClass: (updatedStaff as any)?.driverLicenseClass || null,
-            homeLatitude: (updatedStaff as any)?.homeLatitude || null,
-            homeLongitude: (updatedStaff as any)?.homeLongitude || null,
-            languages: (updatedStaff as any)?.languages || [],
+            id: s.id,
+            primaryQualification: s.primaryQualification ?? null,
+            driverLicenseClass: s.driverLicenseClass ?? null,
+            homeLatitude: s.homeLatitude ?? null,
+            homeLongitude: s.homeLongitude ?? null,
+            languages: s.languages ?? [],
+            salutation: s.salutation ?? null,
+            dateOfBirth: s.dateOfBirth ?? null,
+            gender: s.gender ?? null,
+            phone: s.phone ?? null,
+            mobilePhone: s.mobilePhone ?? null,
+            emergencyContact: s.emergencyContact ?? null,
+            street: s.street ?? null,
+            houseNumber: s.houseNumber ?? null,
+            postalCode: s.postalCode ?? null,
+            city: s.city ?? null,
+            employmentType: s.employmentType ?? null,
+            weeklyHours: s.weeklyHours ?? null,
+            startDate: s.startDate ?? null,
+            endDate: s.endDate ?? null,
+            status: s.status ?? null,
+            taxId: s.taxId ?? null,
+            socialSecurityNumber: s.socialSecurityNumber ?? null,
+            taxClass: s.taxClass ?? null,
+            religiousAffiliation: s.religiousAffiliation ?? null,
+            healthInsurance: s.healthInsurance ?? null,
+            iban: s.iban ?? null,
+            bic: s.bic ?? null,
+            grossSalaryCents: s.grossSalaryCents ?? null,
+            hourlyRate: s.hourlyRate ?? null,
+            costCenter: s.costCenter ?? null,
           },
         });
       } catch (error) {

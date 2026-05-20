@@ -10,6 +10,8 @@ interface AddressResult {
   houseNumber: string;
   postalCode: string;
   city: string;
+  lat?: number;
+  lon?: number;
 }
 
 interface Props {
@@ -19,7 +21,10 @@ interface Props {
   placeholder?: string;
   onChange: (value: string) => void;
   onSelect: (
-    address: Pick<AddressResult, "street" | "houseNumber" | "postalCode" | "city">
+    address: Pick<AddressResult, "street" | "houseNumber" | "postalCode" | "city"> & {
+      lat?: number;
+      lon?: number;
+    }
   ) => void;
 }
 
@@ -60,9 +65,10 @@ export function AddressAutocomplete({
       );
       if (!res.ok) throw new Error();
       const data = await res.json();
-      const items: AddressResult[] = (data.results ?? []).filter(
-        (r: AddressResult) => r.postalCode
-      );
+      const items: AddressResult[] =
+        (data.results as Array<AddressResult & { lat?: number; lon?: number }>)
+          ?.filter((r) => r.postalCode)
+          .map((r) => ({ ...r, lat: r.lat, lon: r.lon })) ?? [];
       setResults(items);
       setIsOpen(!justSelectedRef.current && isFocusedRef.current && items.length > 0);
       setActiveIndex(-1);
