@@ -2,7 +2,7 @@ import { scryptSync, randomBytes } from "node:crypto";
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
 import * as schema from "./schema/index.js";
-import { eq, and } from "drizzle-orm";
+import { eq, and, sql } from "drizzle-orm";
 
 const connectionString = process.env["DATABASE_URL"];
 if (!connectionString) throw new Error("DATABASE_URL is required");
@@ -680,5 +680,193 @@ for (const staffData of demoStaff) {
     );
   }
 }
+
+// Demo vehicle logbook + driver assignments seeding
+console.log("🚗 Seeding demo vehicle logbook and driver assignments...");
+
+// Resolve seeded vehicle IDs by license plate
+const [vwCaddy] = await db
+  .select({ id: schema.vehicles.id })
+  .from(schema.vehicles)
+  .where(
+    and(
+      eq(schema.vehicles.tenantId, effectiveTenantId),
+      eq(schema.vehicles.licensePlate, "NRW-A123")
+    )
+  )
+  .limit(1);
+
+const [mercedesVito] = await db
+  .select({ id: schema.vehicles.id })
+  .from(schema.vehicles)
+  .where(
+    and(
+      eq(schema.vehicles.tenantId, effectiveTenantId),
+      eq(schema.vehicles.licensePlate, "NRW-B456")
+    )
+  )
+  .limit(1);
+
+// Resolve seeded staff IDs by email
+const [mariaSchmidt] = await db
+  .select({ id: schema.staff.id })
+  .from(schema.staff)
+  .where(
+    and(
+      eq(schema.staff.tenantId, effectiveTenantId),
+      eq(schema.staff.email, "maria.schmidt@pflege-demo.de")
+    )
+  )
+  .limit(1);
+
+const [andreasMueller] = await db
+  .select({ id: schema.staff.id })
+  .from(schema.staff)
+  .where(
+    and(
+      eq(schema.staff.tenantId, effectiveTenantId),
+      eq(schema.staff.email, "andreas.mueller@pflege-demo.de")
+    )
+  )
+  .limit(1);
+
+if (vwCaddy && mariaSchmidt) {
+  // Driver assignment: Maria Schmidt → VW Caddy
+  const existingAssignment = await db
+    .select({ id: schema.vehicleDriverAssignments.id })
+    .from(schema.vehicleDriverAssignments)
+    .where(
+      and(
+        eq(schema.vehicleDriverAssignments.vehicleId, vwCaddy.id),
+        eq(schema.vehicleDriverAssignments.userId, mariaSchmidt.id)
+      )
+    )
+    .limit(1);
+
+  if (existingAssignment.length === 0) {
+    await db.insert(schema.vehicleDriverAssignments).values({
+      tenantId: effectiveTenantId,
+      vehicleId: vwCaddy.id,
+      userId: mariaSchmidt.id,
+      status: "active",
+      validFrom: new Date("2026-01-01T00:00:00Z"),
+      validTo: null,
+    });
+    console.log("✅ Demo driver assignment: Maria Schmidt → VW Caddy");
+  }
+
+  // Logbook entries for VW Caddy
+  const existingLogbook = await db
+    .select({ id: schema.vehicleLogbook.id })
+    .from(schema.vehicleLogbook)
+    .where(eq(schema.vehicleLogbook.vehicleId, vwCaddy.id))
+    .limit(1);
+
+  if (existingLogbook.length === 0) {
+    await db.insert(schema.vehicleLogbook).values([
+      {
+        tenantId: effectiveTenantId,
+        vehicleId: vwCaddy.id,
+        userId: mariaSchmidt.id,
+        reason: "tour",
+        status: "completed",
+        startedAt: new Date("2026-05-15T08:00:00Z"),
+        endedAt: new Date("2026-05-15T17:00:00Z"),
+        startMileage: 12400,
+        endMileage: 12570,
+        notes: "Morgenrunde Düsseldorf-Nord",
+      },
+      {
+        tenantId: effectiveTenantId,
+        vehicleId: vwCaddy.id,
+        userId: mariaSchmidt.id,
+        reason: "tour",
+        status: "completed",
+        startedAt: new Date("2026-05-16T08:15:00Z"),
+        endedAt: new Date("2026-05-16T16:45:00Z"),
+        startMileage: 12570,
+        endMileage: 12720,
+        notes: null,
+      },
+      {
+        tenantId: effectiveTenantId,
+        vehicleId: vwCaddy.id,
+        userId: mariaSchmidt.id,
+        reason: "maintenance",
+        status: "completed",
+        startedAt: new Date("2026-05-18T09:00:00Z"),
+        endedAt: new Date("2026-05-18T11:00:00Z"),
+        startMileage: 12720,
+        endMileage: 12730,
+        notes: "Ölwechsel Werkstatt",
+      },
+    ]);
+    console.log("✅ Demo logbook entries for VW Caddy");
+  }
+}
+
+if (mercedesVito && andreasMueller) {
+  // Driver assignment: Andreas Müller → Mercedes Vito
+  const existingAssignment2 = await db
+    .select({ id: schema.vehicleDriverAssignments.id })
+    .from(schema.vehicleDriverAssignments)
+    .where(
+      and(
+        eq(schema.vehicleDriverAssignments.vehicleId, mercedesVito.id),
+        eq(schema.vehicleDriverAssignments.userId, andreasMueller.id)
+      )
+    )
+    .limit(1);
+
+  if (existingAssignment2.length === 0) {
+    await db.insert(schema.vehicleDriverAssignments).values({
+      tenantId: effectiveTenantId,
+      vehicleId: mercedesVito.id,
+      userId: andreasMueller.id,
+      status: "active",
+      validFrom: new Date("2026-02-01T00:00:00Z"),
+      validTo: null,
+    });
+    console.log("✅ Demo driver assignment: Andreas Müller → Mercedes Vito");
+  }
+
+  const existingLogbook2 = await db
+    .select({ id: schema.vehicleLogbook.id })
+    .from(schema.vehicleLogbook)
+    .where(eq(schema.vehicleLogbook.vehicleId, mercedesVito.id))
+    .limit(1);
+
+  if (existingLogbook2.length === 0) {
+    await db.insert(schema.vehicleLogbook).values([
+      {
+        tenantId: effectiveTenantId,
+        vehicleId: mercedesVito.id,
+        userId: andreasMueller.id,
+        reason: "tour",
+        status: "completed",
+        startedAt: new Date("2026-05-19T07:30:00Z"),
+        endedAt: new Date("2026-05-19T16:30:00Z"),
+        startMileage: 8100,
+        endMileage: 8245,
+        notes: "Tagesroute Düsseldorf-Süd",
+      },
+      {
+        tenantId: effectiveTenantId,
+        vehicleId: mercedesVito.id,
+        userId: andreasMueller.id,
+        reason: "tour",
+        status: "active",
+        startedAt: new Date("2026-05-21T08:00:00Z"),
+        endedAt: null,
+        startMileage: 8245,
+        endMileage: null,
+        notes: null,
+      },
+    ]);
+    console.log("✅ Demo logbook entries for Mercedes Vito");
+  }
+}
+
+console.log("✅ Vehicle logbook and driver assignments seeded.");
 
 await client.end();
