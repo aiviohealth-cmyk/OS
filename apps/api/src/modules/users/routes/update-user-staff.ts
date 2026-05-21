@@ -114,10 +114,36 @@ export async function registerUpdateUserStaffRoute(fastify: any) {
     async (request: FastifyRequest, reply: FastifyReply) => {
       const user = request.user as any;
       const tenantId = user.tenantId;
+      const isAdmin = user.role === "admin";
       const { id: userId } = request.params as { id: string };
 
       try {
         const validated = UpdateUserStaffSchema.parse(request.body);
+
+        const PAYROLL_FIELDS = [
+          "taxId",
+          "socialSecurityNumber",
+          "taxClass",
+          "religiousAffiliation",
+          "healthInsurance",
+          "iban",
+          "bic",
+          "grossSalaryCents",
+          "hourlyRate",
+          "costCenter",
+        ] as const;
+
+        if (!isAdmin) {
+          const hasPayrollField = PAYROLL_FIELDS.some(
+            (f) => validated[f] !== undefined && validated[f] !== null
+          );
+          if (hasPayrollField) {
+            return reply.code(403).send({
+              error: { code: "FORBIDDEN", message: "Payroll fields require admin role" },
+            });
+          }
+        }
+
         const db = await createTenantDb(tenantId);
 
         const [existingUser] = await db
@@ -131,7 +157,7 @@ export async function registerUpdateUserStaffRoute(fastify: any) {
         }
 
         const updateData: Record<string, unknown> = {};
-        const scalarFields = [
+        const nonPayrollFields = [
           "primaryQualification",
           "driverLicenseClass",
           "homeLatitude",
@@ -152,21 +178,18 @@ export async function registerUpdateUserStaffRoute(fastify: any) {
           "startDate",
           "endDate",
           "status",
-          "taxId",
-          "socialSecurityNumber",
-          "taxClass",
-          "religiousAffiliation",
-          "healthInsurance",
-          "iban",
-          "bic",
-          "grossSalaryCents",
-          "hourlyRate",
-          "costCenter",
         ] as const;
 
-        for (const field of scalarFields) {
+        for (const field of nonPayrollFields) {
           if (validated[field] !== undefined) {
             updateData[field] = validated[field];
+          }
+        }
+        if (isAdmin) {
+          for (const field of PAYROLL_FIELDS) {
+            if (validated[field] !== undefined) {
+              updateData[field] = validated[field];
+            }
           }
         }
 

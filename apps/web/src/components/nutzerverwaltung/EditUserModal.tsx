@@ -39,11 +39,10 @@ interface EditUserModalProps {
   isAdmin?: boolean;
 }
 
-type Tab = "personal" | "address" | "employment" | "qualifications" | "payroll";
+type Tab = "personal" | "employment" | "qualifications" | "payroll";
 
 const TABS: { id: Tab; label: string }[] = [
   { id: "personal", label: "Persönlich" },
-  { id: "address", label: "Adresse" },
   { id: "employment", label: "Beschäftigung" },
   { id: "qualifications", label: "Qualifikationen" },
   { id: "payroll", label: "Lohnbuchhaltung" },
@@ -94,8 +93,6 @@ export function EditUserModal({
   const [homeLatitude, setHomeLatitude] = useState<number | null>(null);
   const [homeLongitude, setHomeLongitude] = useState<number | null>(null);
   const [languages, setLanguages] = useState<string[]>([]);
-  // Address autocomplete query string (display only)
-  const [addressQuery, setAddressQuery] = useState("");
 
   // Payroll
   const [taxId, setTaxId] = useState("");
@@ -140,9 +137,6 @@ export function EditUserModal({
       setHomeLatitude(user.homeLatitude ?? null);
       setHomeLongitude(user.homeLongitude ?? null);
       setLanguages(user.languages ?? []);
-      // Pre-fill address query from existing address
-      const parts = [user.street, user.houseNumber, user.postalCode, user.city].filter(Boolean);
-      setAddressQuery(parts.join(", "));
       // Payroll
       setTaxId(user.taxId || "");
       setSocialSecurityNumber(user.socialSecurityNumber || "");
@@ -410,89 +404,71 @@ export function EditUserModal({
                 </div>
               </div>
             </fieldset>
-          </div>
-        );
-
-      case "address":
-        return (
-          <div className="space-y-4">
-            <div>
-              <label htmlFor="address-autocomplete" className={LABEL_CLASS}>
-                Adresse suchen
-              </label>
-              <AddressAutocomplete
-                inputId="address-autocomplete"
-                value={addressQuery}
-                onChange={setAddressQuery}
-                onSelect={(addr) => {
-                  setStreet(addr.street);
-                  setHouseNumber(addr.houseNumber);
-                  setPostalCode(addr.postalCode);
-                  setCity(addr.city);
-                  if (addr.lat != null) setHomeLatitude(addr.lat);
-                  if (addr.lon != null) setHomeLongitude(addr.lon);
-                  setAddressQuery(
-                    [addr.street, addr.houseNumber, addr.postalCode, addr.city]
-                      .filter(Boolean)
-                      .join(", ")
-                  );
-                }}
-                placeholder="Musterstraße 12, 12345 Berlin"
-                inputClass="w-full px-3 py-2 text-sm rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-50 focus:outline-none focus:ring-2 focus:ring-primary-500"
-              />
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                Adresse eingeben und aus der Liste wählen. Koordinaten werden automatisch gesetzt.
-              </p>
-            </div>
-            <div className="grid grid-cols-3 gap-4">
-              <div className="col-span-2">
-                <label htmlFor="street" className={LABEL_CLASS}>
-                  Straße
-                </label>
-                <Input
-                  id="street"
-                  value={street}
-                  onChange={(e) => setStreet(e.target.value)}
-                  placeholder="Musterstraße"
-                />
+            <fieldset className="border border-slate-200 dark:border-slate-700 rounded-md p-3">
+              <legend className="text-sm font-medium text-slate-700 dark:text-slate-300 px-1">
+                Adresse
+              </legend>
+              <div className="space-y-3">
+                <div className="grid grid-cols-3 gap-3">
+                  <div className="col-span-2">
+                    <label htmlFor="street" className={LABEL_CLASS}>
+                      Straße
+                    </label>
+                    <AddressAutocomplete
+                      inputId="street"
+                      value={street}
+                      onChange={setStreet}
+                      onSelect={(addr) => {
+                        setStreet(addr.street);
+                        setHouseNumber(addr.houseNumber);
+                        setPostalCode(addr.postalCode);
+                        setCity(addr.city);
+                        if (addr.lat != null) setHomeLatitude(addr.lat);
+                        if (addr.lon != null) setHomeLongitude(addr.lon);
+                      }}
+                      placeholder="Musterstraße"
+                      inputClass="w-full px-3 py-2 text-sm rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-50 focus:outline-none focus:ring-2 focus:ring-primary-500"
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="houseNumber" className={LABEL_CLASS}>
+                      Hausnr.
+                    </label>
+                    <Input
+                      id="houseNumber"
+                      value={houseNumber}
+                      onChange={(e) => setHouseNumber(e.target.value)}
+                      placeholder="12a"
+                    />
+                  </div>
+                </div>
+                <div className="grid grid-cols-3 gap-3">
+                  <div>
+                    <label htmlFor="postalCode" className={LABEL_CLASS}>
+                      PLZ
+                    </label>
+                    <Input
+                      id="postalCode"
+                      value={postalCode}
+                      onChange={(e) => setPostalCode(e.target.value)}
+                      placeholder="12345"
+                      maxLength={10}
+                    />
+                  </div>
+                  <div className="col-span-2">
+                    <label htmlFor="city" className={LABEL_CLASS}>
+                      Stadt
+                    </label>
+                    <Input
+                      id="city"
+                      value={city}
+                      onChange={(e) => setCity(e.target.value)}
+                      placeholder="Berlin"
+                    />
+                  </div>
+                </div>
               </div>
-              <div>
-                <label htmlFor="houseNumber" className={LABEL_CLASS}>
-                  Hausnr.
-                </label>
-                <Input
-                  id="houseNumber"
-                  value={houseNumber}
-                  onChange={(e) => setHouseNumber(e.target.value)}
-                  placeholder="12a"
-                />
-              </div>
-            </div>
-            <div className="grid grid-cols-3 gap-4">
-              <div>
-                <label htmlFor="postalCode" className={LABEL_CLASS}>
-                  PLZ
-                </label>
-                <Input
-                  id="postalCode"
-                  value={postalCode}
-                  onChange={(e) => setPostalCode(e.target.value)}
-                  placeholder="12345"
-                  maxLength={10}
-                />
-              </div>
-              <div className="col-span-2">
-                <label htmlFor="city" className={LABEL_CLASS}>
-                  Stadt
-                </label>
-                <Input
-                  id="city"
-                  value={city}
-                  onChange={(e) => setCity(e.target.value)}
-                  placeholder="Berlin"
-                />
-              </div>
-            </div>
+            </fieldset>
           </div>
         );
 
@@ -814,6 +790,7 @@ export function EditUserModal({
       isOpen={isOpen}
       onClose={onClose}
       title={`Stammdaten: ${user?.firstName} ${user?.lastName}`}
+      size="xl"
     >
       <div className="space-y-4">
         {error && (
@@ -823,7 +800,7 @@ export function EditUserModal({
         )}
 
         <div className="border-b border-slate-200 dark:border-slate-700">
-          <nav className="-mb-px flex gap-1 overflow-x-auto" role="tablist">
+          <nav className="-mb-px flex gap-0.5" role="tablist">
             {visibleTabs.map((tab) => (
               <button
                 key={tab.id}
@@ -831,7 +808,7 @@ export function EditUserModal({
                 role="tab"
                 aria-selected={activeTab === tab.id}
                 onClick={() => setActiveTab(tab.id)}
-                className={`whitespace-nowrap px-3 py-2 text-sm font-medium rounded-t transition-colors ${
+                className={`whitespace-nowrap px-2.5 py-1.5 text-xs font-medium rounded-t transition-colors ${
                   activeTab === tab.id
                     ? "bg-primary-50 text-primary-700 dark:bg-primary-900/20 dark:text-primary-300 border-b-2 border-primary-500"
                     : "text-slate-600 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800"

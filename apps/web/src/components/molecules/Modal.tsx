@@ -7,6 +7,7 @@ interface ModalProps {
   children: React.ReactNode;
   footer?: React.ReactNode;
   closeOnBackdrop?: boolean;
+  size?: "sm" | "md" | "lg" | "xl" | "2xl";
 }
 
 export const Modal: React.FC<ModalProps> = ({
@@ -16,6 +17,7 @@ export const Modal: React.FC<ModalProps> = ({
   children,
   footer,
   closeOnBackdrop = true,
+  size = "sm",
 }) => {
   if (!isOpen) return null;
 
@@ -33,7 +35,7 @@ export const Modal: React.FC<ModalProps> = ({
       <div className="flex min-h-screen items-center justify-center p-4">
         <dialog
           open
-          className="relative w-full max-w-sm bg-white dark:bg-slate-800 rounded-lg shadow-lg m-0 p-0 border-0"
+          className={`relative w-full bg-white dark:bg-slate-800 rounded-lg shadow-lg m-0 p-0 border-0 ${{ sm: "max-w-sm", md: "max-w-md", lg: "max-w-lg", xl: "max-w-xl", "2xl": "max-w-2xl" }[size]}`}
           aria-labelledby="modal-title"
         >
           {/* Header */}

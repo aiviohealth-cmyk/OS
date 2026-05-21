@@ -8,6 +8,20 @@ export async function registerListUsersRoute(fastify: any) {
     async (request: FastifyRequest, reply: FastifyReply) => {
       const user = request.user as any;
       const tenantId = user.tenantId;
+      const isAdmin = user.role === "admin";
+
+      const PAYROLL_KEYS = [
+        "taxId",
+        "socialSecurityNumber",
+        "taxClass",
+        "religiousAffiliation",
+        "healthInsurance",
+        "iban",
+        "bic",
+        "grossSalaryCents",
+        "hourlyRate",
+        "costCenter",
+      ] as const;
 
       try {
         const db = await createTenantDb(tenantId);
@@ -91,7 +105,7 @@ export async function registerListUsersRoute(fastify: any) {
               // staff table may not be populated for all users
             }
 
-            return {
+            const responseUser: Record<string, unknown> = {
               id: u.id,
               firstName: u.firstName,
               lastName: u.lastName,
@@ -103,6 +117,12 @@ export async function registerListUsersRoute(fastify: any) {
               subTenantIds,
               ...staffData,
             };
+            if (!isAdmin) {
+              for (const key of PAYROLL_KEYS) {
+                delete responseUser[key];
+              }
+            }
+            return responseUser;
           })
         );
 
