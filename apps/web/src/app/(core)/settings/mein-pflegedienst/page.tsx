@@ -1726,19 +1726,16 @@ function FuhrparkTab({ onSaved }: { onSaved: (msg: string) => void }) {
 
   const loadUsers = useCallback(async () => {
     try {
-      const response = await fetch("/api/v1/staff");
-      if (response.ok) {
-        const result = await response.json();
-        const staff = result.data || result;
-        setUsers(
-          Array.isArray(staff)
-            ? staff.map((s: any) => ({
-                id: s.id,
-                name: `${s.firstName} ${s.lastName}`,
-              }))
-            : []
-        );
-      }
+      const result = await apiClient.get<{ data: any[] } | any[]>("/api/v1/staff");
+      const staff = Array.isArray(result) ? result : (result as any).data || result;
+      setUsers(
+        Array.isArray(staff)
+          ? staff.map((s: any) => ({
+              id: s.id,
+              name: `${s.firstName} ${s.lastName}`,
+            }))
+          : []
+      );
     } catch (err) {
       console.error("Failed to load users:", err);
     }
