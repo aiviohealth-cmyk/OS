@@ -112,6 +112,23 @@ function hashPassword(password: string): string {
 
 console.log("🌱 Running staging demo seed...");
 
+// Idempotent NRW LK catalog seed — ensures leistungskomplexe is never empty
+for (const lk of NRW_LK_DATA) {
+  await db
+    .insert(schema.leistungskomplexe)
+    .values({
+      bundesland: lk.bundesland,
+      lkNumber: lk.lkNumber,
+      name: lk.name,
+      sgbType: lk.sgbType,
+      basePriceCents: lk.basePriceCents,
+      timeMinutes: lk.timeMinutes,
+      validFrom: "2024-01-01",
+    })
+    .onConflictDoNothing();
+}
+console.log(`✅ NRW LK catalog seeded (${NRW_LK_DATA.length} entries)`);
+
 // Idempotent tenant upsert
 await db
   .insert(schema.tenants)
