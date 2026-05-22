@@ -39,7 +39,7 @@ export function IntakeReviewForm({
     setSubmitError(null);
 
     try {
-      let payloadData = data;
+      let finalKostentraegerId = data.kostentraegerId;
 
       if (gkvDirectoryId) {
         const ktRes = await fetch(`${API_BASE}/api/v1/kostentraeger/from-gkv`, {
@@ -52,8 +52,12 @@ export function IntakeReviewForm({
           throw new Error("Kostenträger konnte nicht erstellt werden");
         }
         const { data: kt } = await ktRes.json();
-        payloadData = { ...data, kostentraegerId: kt.id };
+        finalKostentraegerId = kt.id;
       }
+
+      const payloadData = finalKostentraegerId
+        ? { ...data, kostentraegerId: finalKostentraegerId }
+        : data;
 
       const res = await fetch(`${API_BASE}/api/v1/patients`, {
         method: "POST",

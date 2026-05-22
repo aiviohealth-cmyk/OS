@@ -177,7 +177,9 @@ export function GkvSearchCombobox({
               >
                 <span className="font-medium">{entry.name}</span>
                 {entry.ikNummer && (
-                  <span className="ml-2 text-xs text-gray-400">IK: {entry.ikNummer}</span>
+                  <span className="inline-flex items-center ml-2 px-1.5 py-0.5 rounded bg-gray-100 text-xs text-gray-600 font-medium">
+                    IK: {entry.ikNummer}
+                  </span>
                 )}
               </div>
             ))
