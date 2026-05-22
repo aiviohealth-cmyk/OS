@@ -10,7 +10,9 @@ import {
   type UpdateUserStaffInput,
   updateUserStaff,
   updateUserRoles,
+  updateUserScope,
 } from "@/lib/api/users";
+import { getSubTenants } from "@/lib/api/sub-tenants";
 
 export const LANGUAGES = [
   { value: "de", label: "Deutsch" },
@@ -86,6 +88,9 @@ export function EditUserModal({
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
   const [staffStatus, setStaffStatus] = useState("");
+  const [scopeLevel, setScopeLevel] = useState<"tenant" | "sub_tenant">("tenant");
+  const [subTenantId, setSubTenantId] = useState("");
+  const [subTenants, setSubTenants] = useState<{ id: string; name: string }[]>([]);
 
   // Qualifications
   const [primaryQualification, setPrimaryQualification] = useState("");
@@ -148,8 +153,17 @@ export function EditUserModal({
       setGrossSalaryEuros(user.grossSalaryCents != null ? String(user.grossSalaryCents / 100) : "");
       setHourlyRate(user.hourlyRate != null ? String(user.hourlyRate) : "");
       setCostCenter(user.costCenter || "");
+      // Scope
+      setScopeLevel(user.scopeLevel === "sub_tenant" ? "sub_tenant" : "tenant");
+      setSubTenantId(user.subTenantIds?.[0] || "");
     }
   }, [isOpen, user]);
+
+  useEffect(() => {
+    getSubTenants()
+      .then(setSubTenants)
+      .catch(() => {});
+  }, []);
 
   const handleSave = async () => {
     if (!user) return;
@@ -202,6 +216,13 @@ export function EditUserModal({
       if (role && role !== user.role) {
         await updateUserRoles(user.id, role);
       }
+      const newSubTenantIds = scopeLevel === "sub_tenant" && subTenantId ? [subTenantId] : [];
+      if (
+        scopeLevel !== user.scopeLevel ||
+        JSON.stringify(newSubTenantIds) !== JSON.stringify(user.subTenantIds ?? [])
+      ) {
+        await updateUserScope(user.id, scopeLevel, newSubTenantIds);
+      }
 
       const updatedUser: User = {
         ...user,
@@ -236,6 +257,8 @@ export function EditUserModal({
         grossSalaryCents: staffData.grossSalaryCents ?? user.grossSalaryCents,
         hourlyRate: staffData.hourlyRate ?? user.hourlyRate,
         costCenter: staffData.costCenter ?? user.costCenter,
+        scopeLevel: scopeLevel,
+        subTenantIds: scopeLevel === "sub_tenant" && subTenantId ? [subTenantId] : [],
       };
       onUpdated(updatedUser);
       onClose();
@@ -363,49 +386,6 @@ export function EditUserModal({
             </div>
             <fieldset className="border border-slate-200 dark:border-slate-700 rounded-md p-3">
               <legend className="text-sm font-medium text-slate-700 dark:text-slate-300 px-1">
-                Notfallkontakt
-              </legend>
-              <div className="space-y-3">
-                <div>
-                  <label htmlFor="ecName" className={LABEL_CLASS}>
-                    Name
-                  </label>
-                  <Input
-                    id="ecName"
-                    value={ecName}
-                    onChange={(e) => setEcName(e.target.value)}
-                    placeholder="Max Mustermann"
-                  />
-                </div>
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <label htmlFor="ecRelationship" className={LABEL_CLASS}>
-                      Beziehung
-                    </label>
-                    <Input
-                      id="ecRelationship"
-                      value={ecRelationship}
-                      onChange={(e) => setEcRelationship(e.target.value)}
-                      placeholder="Ehepartner"
-                    />
-                  </div>
-                  <div>
-                    <label htmlFor="ecPhone" className={LABEL_CLASS}>
-                      Telefon
-                    </label>
-                    <Input
-                      id="ecPhone"
-                      type="tel"
-                      value={ecPhone}
-                      onChange={(e) => setEcPhone(e.target.value)}
-                      placeholder="+49 30 12345678"
-                    />
-                  </div>
-                </div>
-              </div>
-            </fieldset>
-            <fieldset className="border border-slate-200 dark:border-slate-700 rounded-md p-3">
-              <legend className="text-sm font-medium text-slate-700 dark:text-slate-300 px-1">
                 Adresse
               </legend>
               <div className="space-y-3">
@@ -464,6 +444,49 @@ export function EditUserModal({
                       value={city}
                       onChange={(e) => setCity(e.target.value)}
                       placeholder="Berlin"
+                    />
+                  </div>
+                </div>
+              </div>
+            </fieldset>
+            <fieldset className="border border-slate-200 dark:border-slate-700 rounded-md p-3">
+              <legend className="text-sm font-medium text-slate-700 dark:text-slate-300 px-1">
+                Notfallkontakt
+              </legend>
+              <div className="space-y-3">
+                <div>
+                  <label htmlFor="ecName" className={LABEL_CLASS}>
+                    Name
+                  </label>
+                  <Input
+                    id="ecName"
+                    value={ecName}
+                    onChange={(e) => setEcName(e.target.value)}
+                    placeholder="Max Mustermann"
+                  />
+                </div>
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <label htmlFor="ecRelationship" className={LABEL_CLASS}>
+                      Beziehung
+                    </label>
+                    <Input
+                      id="ecRelationship"
+                      value={ecRelationship}
+                      onChange={(e) => setEcRelationship(e.target.value)}
+                      placeholder="Ehepartner"
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="ecPhone" className={LABEL_CLASS}>
+                      Telefon
+                    </label>
+                    <Input
+                      id="ecPhone"
+                      type="tel"
+                      value={ecPhone}
+                      onChange={(e) => setEcPhone(e.target.value)}
+                      placeholder="+49 30 12345678"
                     />
                   </div>
                 </div>
@@ -568,6 +591,43 @@ export function EditUserModal({
                 />
               </div>
             </div>
+            <div>
+              <label htmlFor="scopeLevel" className={LABEL_CLASS}>
+                Mandant-Zuweisung
+              </label>
+              <select
+                id="scopeLevel"
+                value={scopeLevel}
+                onChange={(e) => {
+                  setScopeLevel(e.target.value as "tenant" | "sub_tenant");
+                  if (e.target.value === "tenant") setSubTenantId("");
+                }}
+                className={SELECT_CLASS}
+              >
+                <option value="tenant">Mandant (alle Standorte)</option>
+                <option value="sub_tenant">Teilmandant</option>
+              </select>
+            </div>
+            {scopeLevel === "sub_tenant" && subTenants.length > 0 && (
+              <div>
+                <label htmlFor="subTenantId" className={LABEL_CLASS}>
+                  Teilmandant
+                </label>
+                <select
+                  id="subTenantId"
+                  value={subTenantId}
+                  onChange={(e) => setSubTenantId(e.target.value)}
+                  className={SELECT_CLASS}
+                >
+                  <option value="">Bitte wählen</option>
+                  {subTenants.map((st) => (
+                    <option key={st.id} value={st.id}>
+                      {st.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
           </div>
         );
 

@@ -11,13 +11,7 @@ import { ÄrzteSection } from "@/components/molecules/ärzte";
 import { KontakteSection } from "@/components/molecules/Kontakte";
 import { KostentraegerSearchCombobox } from "@/components/molecules/KostentraegerSearchCombobox";
 import { PflegegradVerlauf } from "@/components/molecules/PflegegradVerlauf";
-import {
-  SisActive,
-  MassnahmenTab,
-  PflegeberichteTab,
-  LnwTab,
-  VitalwerteTab,
-} from "@/components/pflegedoku";
+import { PflegedokuTab } from "@/components/kv/PflegedokuTab";
 import { LANGUAGES } from "@/components/nutzerverwaltung/EditUserModal";
 
 type StatusFilter = "all" | "active" | "interessent" | "archiv";
@@ -2174,73 +2168,6 @@ function formatDate(dateStr: string): string {
   if (days < 30) return `vor ${Math.floor(days / 7)} Wochen`;
   if (days < 365) return `vor ${Math.floor(days / 30)} Monaten`;
   return `vor ${Math.floor(days / 365)} Jahren`;
-}
-
-type PflegedokuSubTab = "sis" | "care-plan" | "reports" | "lnw" | "vitals";
-
-const PFLEGEDOKU_TABS: { id: PflegedokuSubTab; label: string }[] = [
-  { id: "sis", label: "SIS" },
-  { id: "care-plan", label: "Maßnahmen" },
-  { id: "reports", label: "Berichte" },
-  { id: "lnw", label: "LNW" },
-  { id: "vitals", label: "Vitalwerte" },
-];
-
-function PflegedokuTab({ patientId }: { patientId: string }) {
-  const [activeSubTab, setActiveSubTab] = useState<PflegedokuSubTab>("sis");
-
-  return (
-    <div className="flex flex-col h-full">
-      {/* Sub-tab navigation */}
-      <div className="flex border-b border-gray-200 mb-4 overflow-x-auto">
-        {PFLEGEDOKU_TABS.map((tab) => (
-          <button
-            key={tab.id}
-            type="button"
-            onClick={() => setActiveSubTab(tab.id)}
-            className={`flex-shrink-0 px-3 py-2 text-sm font-medium border-b-2 transition-colors whitespace-nowrap ${
-              activeSubTab === tab.id
-                ? "border-blue-600 text-blue-600"
-                : "border-transparent text-gray-500 hover:text-gray-700"
-            }`}
-            aria-selected={activeSubTab === tab.id}
-            role="tab"
-          >
-            {tab.label}
-          </button>
-        ))}
-      </div>
-
-      {/* Sub-tab content */}
-      <div className="flex-1">
-        {activeSubTab === "sis" && <SisActiveWrapper patientId={patientId} />}
-        {activeSubTab === "care-plan" && <MassnahmenTabWrapper patientId={patientId} />}
-        {activeSubTab === "reports" && <PflegeberichteTabWrapper patientId={patientId} />}
-        {activeSubTab === "lnw" && <LnwTabWrapper patientId={patientId} />}
-        {activeSubTab === "vitals" && <VitalwerteTabWrapper patientId={patientId} />}
-      </div>
-    </div>
-  );
-}
-
-function SisActiveWrapper({ patientId }: { patientId: string }) {
-  return <SisActive patientId={patientId} />;
-}
-
-function MassnahmenTabWrapper({ patientId }: { patientId: string }) {
-  return <MassnahmenTab patientId={patientId} />;
-}
-
-function PflegeberichteTabWrapper({ patientId }: { patientId: string }) {
-  return <PflegeberichteTab patientId={patientId} />;
-}
-
-function LnwTabWrapper({ patientId }: { patientId: string }) {
-  return <LnwTab patientId={patientId} />;
-}
-
-function VitalwerteTabWrapper({ patientId }: { patientId: string }) {
-  return <VitalwerteTab patientId={patientId} />;
 }
 
 // ─── Icons ───────────────────────────────────────────────────────────────────
