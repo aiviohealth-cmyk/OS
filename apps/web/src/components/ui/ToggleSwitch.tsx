@@ -27,11 +27,37 @@ export function ToggleSwitch({
         disabled={disabled}
         checked={checked}
         onCheckedChange={onCheckedChange}
-        className={`relative h-6 w-12 rounded-full transition-colors duration-200 ease-in-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 ${
-          checked ? "bg-blue-600" : "bg-slate-300 dark:bg-slate-600"
-        } ${disabled ? "opacity-50 cursor-not-allowed" : "cursor-pointer"}`}
+        className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2"
+        style={{
+          position: "relative",
+          display: "inline-flex",
+          flexShrink: 0,
+          width: "48px",
+          height: "24px",
+          borderRadius: "9999px",
+          border: "none",
+          cursor: disabled ? "not-allowed" : "pointer",
+          opacity: disabled ? 0.5 : 1,
+          backgroundColor: checked ? "#2563eb" : "#cbd5e1",
+          transition: "background-color 200ms ease-in-out",
+        }}
       >
-        <SwitchPrimitives.Thumb className="pointer-events-none absolute top-0.5 left-0.5 h-5 w-5 rounded-full bg-white shadow-md transition-transform duration-200 ease-in-out data-[state=checked]:translate-x-6 data-[state=unchecked]:translate-x-0" />
+        <SwitchPrimitives.Thumb
+          style={{
+            display: "block",
+            position: "absolute",
+            top: "2px",
+            left: "2px",
+            width: "20px",
+            height: "20px",
+            borderRadius: "9999px",
+            backgroundColor: "white",
+            boxShadow: "0 1px 3px 0 rgba(0,0,0,0.25)",
+            transform: checked ? "translateX(24px)" : "translateX(0px)",
+            transition: "transform 200ms ease-in-out",
+            pointerEvents: "none",
+          }}
+        />
       </SwitchPrimitives.Root>
       {label && (
         <label
