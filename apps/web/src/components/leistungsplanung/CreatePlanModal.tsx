@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { X } from "lucide-react";
-import { useCreateCarePlan } from "@/hooks/useLeistungsplanung";
+import { useCreateCarePlan, useSisAssessments } from "@/hooks/useLeistungsplanung";
 
 interface CreatePlanModalProps {
   patientId: string;
@@ -10,18 +10,6 @@ interface CreatePlanModalProps {
   onClose: () => void;
   onSuccess: () => void;
 }
-
-interface SisAssessment {
-  id: string;
-  label: string;
-  date: string;
-}
-
-// TODO: Durch echte SIS-API ersetzen
-const MOCK_SIS_ASSESSMENTS: SisAssessment[] = [
-  { id: "sis-1", label: "SIS Assessment #1", date: "2026-05-01" },
-  { id: "sis-2", label: "SIS Assessment #2", date: "2026-04-15" },
-];
 
 export function CreatePlanModal({ patientId, isOpen, onClose, onSuccess }: CreatePlanModalProps) {
   const [sisId, setSisId] = useState("");
@@ -31,6 +19,7 @@ export function CreatePlanModal({ patientId, isOpen, onClose, onSuccess }: Creat
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const createMutation = useCreateCarePlan(patientId);
+  const { data: sisAssessments = [], isLoading: sisLoading } = useSisAssessments(patientId);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -100,11 +89,18 @@ export function CreatePlanModal({ patientId, isOpen, onClose, onSuccess }: Creat
               required
             >
               <option value="">Bitte wählen...</option>
-              {MOCK_SIS_ASSESSMENTS.map((sis) => (
-                <option key={sis.id} value={sis.id}>
-                  {sis.label} ({new Date(sis.date).toLocaleDateString("de-DE")})
-                </option>
-              ))}
+              {sisLoading ? (
+                <option disabled>Wird geladen...</option>
+              ) : sisAssessments.length === 0 ? (
+                <option disabled>Keine SIS-Assessments vorhanden</option>
+              ) : (
+                sisAssessments.map((sis) => (
+                  <option key={sis.id} value={sis.id}>
+                    {sis.label} (
+                    {sis.date ? new Date(sis.date).toLocaleDateString("de-DE") : sis.id})
+                  </option>
+                ))
+              )}
             </select>
           </div>
 

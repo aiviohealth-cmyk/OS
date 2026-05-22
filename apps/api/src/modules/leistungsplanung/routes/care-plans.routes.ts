@@ -1,5 +1,6 @@
 import type { FastifyInstance, FastifyRequest, FastifyReply } from "fastify";
 import type { TenantId } from "@aivio/db";
+import { ZodError } from "zod";
 import { LeistungsplanungService } from "../services/LeistungsplanungService.js";
 import { EstimateSyncService } from "../services/EstimateSyncService.js";
 import {
@@ -10,6 +11,20 @@ import {
   CreateCarePlanItemSchema,
   UpdateCarePlanItemSchema,
 } from "../schemas/care-plan.schema.js";
+
+function parseOrReply<T>(fn: () => T, reply: FastifyReply): T | null {
+  try {
+    return fn();
+  } catch (err) {
+    if (err instanceof ZodError) {
+      reply
+        .code(422)
+        .send({ error: { code: "VALIDATION_ERROR", message: err.message, issues: err.issues } });
+      return null;
+    }
+    throw err;
+  }
+}
 
 const APPROVE_ROLES = ["admin", "coordinator"];
 
@@ -48,7 +63,11 @@ export async function registerCarePlansRoutes(fastify: FastifyInstance) {
       const tenantId = (request.user as any).tenantId as TenantId;
       const userId = (request.user as any).id as string;
       const { patientId } = request.params as { patientId: string };
-      const body = CreateCarePlanSchema.parse({ ...(request.body as any), patientId });
+      const body = parseOrReply(
+        () => CreateCarePlanSchema.parse({ ...(request.body as any), patientId }),
+        reply
+      );
+      if (body === null) return;
       const svc = new LeistungsplanungService(tenantId);
       try {
         const plan = await svc.createPlan(body, userId);
@@ -83,7 +102,8 @@ export async function registerCarePlansRoutes(fastify: FastifyInstance) {
     async (request: FastifyRequest, reply: FastifyReply) => {
       const tenantId = (request.user as any).tenantId as TenantId;
       const { id } = request.params as { id: string };
-      const body = UpdateCarePlanSchema.parse(request.body);
+      const body = parseOrReply(() => UpdateCarePlanSchema.parse(request.body), reply);
+      if (body === null) return;
       const svc = new LeistungsplanungService(tenantId);
       try {
         const plan = await svc.updatePlan(id, body);
@@ -104,7 +124,8 @@ export async function registerCarePlansRoutes(fastify: FastifyInstance) {
       const tenantId = (request.user as any).tenantId as TenantId;
       const userId = (request.user as any).id as string;
       const { id } = request.params as { id: string };
-      const body = ApprovePlanSchema.parse(request.body ?? {});
+      const body = parseOrReply(() => ApprovePlanSchema.parse(request.body ?? {}), reply);
+      if (body === null) return;
       const svc = new LeistungsplanungService(tenantId);
       const syncSvc = new EstimateSyncService(tenantId);
       try {
@@ -127,7 +148,8 @@ export async function registerCarePlansRoutes(fastify: FastifyInstance) {
     async (request: FastifyRequest, reply: FastifyReply) => {
       const tenantId = (request.user as any).tenantId as TenantId;
       const { id } = request.params as { id: string };
-      const body = RevokePlanSchema.parse(request.body);
+      const body = parseOrReply(() => RevokePlanSchema.parse(request.body), reply);
+      if (body === null) return;
       const svc = new LeistungsplanungService(tenantId);
       try {
         const plan = await svc.revokePlan(id, body);
@@ -166,7 +188,8 @@ export async function registerCarePlansRoutes(fastify: FastifyInstance) {
     async (request: FastifyRequest, reply: FastifyReply) => {
       const tenantId = (request.user as any).tenantId as TenantId;
       const { planId } = request.params as { planId: string };
-      const body = CreateCarePlanItemSchema.parse(request.body);
+      const body = parseOrReply(() => CreateCarePlanItemSchema.parse(request.body), reply);
+      if (body === null) return;
       const svc = new LeistungsplanungService(tenantId);
       try {
         const item = await svc.addItem(planId, body);
@@ -186,7 +209,8 @@ export async function registerCarePlansRoutes(fastify: FastifyInstance) {
     async (request: FastifyRequest, reply: FastifyReply) => {
       const tenantId = (request.user as any).tenantId as TenantId;
       const { planId, itemId } = request.params as { planId: string; itemId: string };
-      const body = UpdateCarePlanItemSchema.parse(request.body);
+      const body = parseOrReply(() => UpdateCarePlanItemSchema.parse(request.body), reply);
+      if (body === null) return;
       const svc = new LeistungsplanungService(tenantId);
       try {
         const item = await svc.updateItem(planId, itemId, body);

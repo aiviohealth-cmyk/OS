@@ -2,7 +2,6 @@ import { pgTable, text, timestamp, date, pgEnum } from "drizzle-orm/pg-core";
 import { tenants } from "./tenants.js";
 import { patients } from "./patients.js";
 import { sisAssessments } from "./sis_assessments.js";
-import { staff } from "./staff.js";
 import { users } from "./users.js";
 import { estimates } from "./estimates.js";
 
@@ -26,7 +25,7 @@ export const carePlans = pgTable("care_plans", {
   status: carePlanStatusEnum("status").notNull().default("ACTIVE"),
   createdBy: text("created_by")
     .notNull()
-    .references(() => staff.id, { onDelete: "restrict" }),
+    .references(() => users.id, { onDelete: "restrict" }),
   // Freigabe-Status (Entwurf vs. Freigegeben)
   lpStatus: text("lp_status").notNull().default("draft"),
   approvedByUserId: text("approved_by_user_id").references(() => users.id),
