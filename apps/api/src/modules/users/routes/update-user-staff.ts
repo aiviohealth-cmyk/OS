@@ -199,13 +199,36 @@ export async function registerUpdateUserStaffRoute(fastify: any) {
           });
         }
 
-        const [updatedStaff] = await db
-          .update(staffTable)
-          .set(updateData as any)
+        const [existingStaff] = await db
+          .select({ id: staffTable.id })
+          .from(staffTable)
           .where(
             and(eq(staffTable.userId as any, userId), eq((staffTable as any).tenantId, tenantId))
           )
-          .returning();
+          .limit(1);
+
+        let updatedStaff: any;
+
+        if (existingStaff) {
+          [updatedStaff] = await db
+            .update(staffTable)
+            .set(updateData as any)
+            .where(
+              and(eq(staffTable.userId as any, userId), eq((staffTable as any).tenantId, tenantId))
+            )
+            .returning();
+        } else {
+          [updatedStaff] = await db
+            .insert(staffTable)
+            .values({
+              userId: userId as any,
+              tenantId,
+              firstName: existingUser.firstName,
+              lastName: existingUser.lastName,
+              ...updateData,
+            } as any)
+            .returning();
+        }
 
         if (!updatedStaff) {
           return reply.code(404).send({
