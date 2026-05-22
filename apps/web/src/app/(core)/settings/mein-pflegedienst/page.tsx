@@ -1726,14 +1726,12 @@ function FuhrparkTab({ onSaved }: { onSaved: (msg: string) => void }) {
 
   const loadUsers = useCallback(async () => {
     try {
-      const result = await apiClient.get<{ data: any[] } | any[]>("/api/v1/staff");
-      const staff = Array.isArray(result) ? result : (result as any).data || result;
+      const result = await apiClient.get<{
+        data: { id: string; firstName: string; lastName: string }[];
+      }>("/api/v1/users");
       setUsers(
-        Array.isArray(staff)
-          ? staff.map((s: any) => ({
-              id: s.id,
-              name: `${s.firstName} ${s.lastName}`,
-            }))
+        Array.isArray(result.data)
+          ? result.data.map((u) => ({ id: u.id, name: `${u.firstName} ${u.lastName}` }))
           : []
       );
     } catch (err) {
