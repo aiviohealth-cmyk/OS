@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useCallback, useEffect } from "react";
+import { apiClient } from "@/lib/api/client";
 
 export type DocumentType = "kv" | "arztbrief" | "bescheid" | "pflegeplanung" | "sonstiges";
 
@@ -43,24 +44,20 @@ export function DokumenteTab({ patientId }: { patientId: string }) {
     setError(null);
 
     try {
-      const response = await fetch(`/api/v1/patients/${patientId}/documents`);
-
-      if (response.ok) {
-        const { data }: { data: ApiDocument[] } = await response.json();
-        setDocuments(
-          data.map((doc) => ({
-            id: doc.id,
-            patientId,
-            name: doc.name,
-            type: doc.type,
-            uploadedBy: doc.uploadedBy ?? "Unbekannt",
-            uploadedAt: doc.createdAt,
-            url: doc.downloadUrl,
-          }))
-        );
-      } else {
-        setError("Dokumente konnten nicht geladen werden.");
-      }
+      const result = await apiClient.get<{ data: ApiDocument[] }>(
+        `/api/v1/patients/${patientId}/documents`
+      );
+      setDocuments(
+        result.data.map((doc) => ({
+          id: doc.id,
+          patientId,
+          name: doc.name,
+          type: doc.type,
+          uploadedBy: doc.uploadedBy ?? "Unbekannt",
+          uploadedAt: doc.createdAt,
+          url: doc.downloadUrl,
+        }))
+      );
     } catch {
       setError("Dokumente konnten nicht geladen werden.");
     } finally {
@@ -82,25 +79,15 @@ export function DokumenteTab({ patientId }: { patientId: string }) {
 
       try {
         const arrayBuffer = await file.arrayBuffer();
-        const base64 = btoa(String.fromCharCode(...new Uint8Array(arrayBuffer)));
+        const base64 = arrayBufferToBase64(arrayBuffer);
 
-        const response = await fetch(`/api/v1/patients/${patientId}/documents`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            documentType: "sonstiges",
-            fileName: file.name,
-            mimeType: file.type || "application/octet-stream",
-            data: base64,
-          }),
+        await apiClient.post<{ data: ApiDocument }>(`/api/v1/patients/${patientId}/documents`, {
+          documentType: "sonstiges",
+          fileName: file.name,
+          mimeType: file.type || "application/octet-stream",
+          data: base64,
         });
-
-        if (response.ok) {
-          await fetchDocuments();
-        } else {
-          const errorData = await response.json().catch(() => ({}));
-          throw new Error(errorData.error?.message || "Upload fehlgeschlagen");
-        }
+        await fetchDocuments();
       } catch {
         setError("Upload fehlgeschlagen. Bitte versuchen Sie es erneut.");
       } finally {
@@ -117,15 +104,9 @@ export function DokumenteTab({ patientId }: { patientId: string }) {
     if (!doc.url) return;
 
     try {
-      const response = await fetch(doc.url);
-
-      if (response.ok) {
-        const { url } = await response.json();
-        if (url) {
-          window.open(url, "_blank");
-        }
-      } else {
-        setError("Download fehlgeschlagen.");
+      const { url } = await apiClient.get<{ url: string; expiresIn: number }>(doc.url);
+      if (url) {
+        window.open(url, "_blank");
       }
     } catch {
       setError("Download fehlgeschlagen.");
@@ -199,34 +180,30 @@ export function DokumenteTab({ patientId }: { patientId: string }) {
         ) : (
           <ul className="divide-y divide-gray-100">
             {sortedDocuments.map((doc) => (
-              <li
-                key={doc.id}
-                className="flex items-center gap-3 px-4 py-3 hover:bg-gray-50 transition-colors"
-              >
-                <div className="w-10 h-10 rounded-lg bg-blue-50 flex items-center justify-center flex-shrink-0">
-                  <FileIcon className="w-5 h-5 text-blue-600" />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <p className="text-sm font-medium text-gray-900 truncate">{doc.name}</p>
-                  <div className="flex items-center gap-2 text-xs text-gray-500">
-                    <span>{DOCUMENT_TYPE_LABELS[doc.type]}</span>
-                    <span>•</span>
-                    <span>{formatDate(doc.uploadedAt)}</span>
-                    {doc.size != null && (
-                      <>
-                        <span>•</span>
-                        <span>{formatSize(doc.size)}</span>
-                      </>
-                    )}
-                  </div>
-                </div>
+              <li key={doc.id} className="hover:bg-gray-50 transition-colors">
                 <button
                   type="button"
                   onClick={() => handleDownload(doc)}
-                  className="p-2 rounded-lg hover:bg-gray-200 text-gray-600 transition-colors"
-                  aria-label="Dokument herunterladen"
+                  className="flex items-center gap-3 px-4 py-3 w-full text-left cursor-pointer"
                 >
-                  <DownloadIcon className="w-4 h-4" />
+                  <div className="w-10 h-10 rounded-lg bg-blue-50 flex items-center justify-center flex-shrink-0">
+                    <FileIcon className="w-5 h-5 text-blue-600" />
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <p className="text-sm font-medium text-gray-900 truncate">{doc.name}</p>
+                    <div className="flex items-center gap-2 text-xs text-gray-500">
+                      <span>{DOCUMENT_TYPE_LABELS[doc.type]}</span>
+                      <span>•</span>
+                      <span>{formatDate(doc.uploadedAt)}</span>
+                      {doc.size != null && (
+                        <>
+                          <span>•</span>
+                          <span>{formatSize(doc.size)}</span>
+                        </>
+                      )}
+                    </div>
+                  </div>
+                  <DownloadIcon className="w-4 h-4 text-gray-600 flex-shrink-0" />
                 </button>
               </li>
             ))}
@@ -235,6 +212,16 @@ export function DokumenteTab({ patientId }: { patientId: string }) {
       </section>
     </div>
   );
+}
+
+function arrayBufferToBase64(buffer: ArrayBuffer): string {
+  const bytes = new Uint8Array(buffer);
+  let binary = "";
+  const chunk = 8192;
+  for (let i = 0; i < bytes.byteLength; i += chunk) {
+    binary += String.fromCharCode(...bytes.subarray(i, i + chunk));
+  }
+  return btoa(binary);
 }
 
 function formatDate(dateString: string): string {
