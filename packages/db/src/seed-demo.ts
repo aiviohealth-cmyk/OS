@@ -707,38 +707,30 @@ const [mercedesVito] = await db
   )
   .limit(1);
 
-// Resolve seeded staff IDs by email
-const [mariaSchmidt] = await db
-  .select({ id: schema.staff.id })
-  .from(schema.staff)
+// Resolve seeded user IDs by email (pflege@aivio.test for Maria Schmidt, gf@aivio.test for Andreas Müller)
+const [pflegeUser] = await db
+  .select({ id: schema.users.id })
+  .from(schema.users)
   .where(
-    and(
-      eq(schema.staff.tenantId, effectiveTenantId),
-      eq(schema.staff.email, "maria.schmidt@pflege-demo.de")
-    )
+    and(eq(schema.users.tenantId, effectiveTenantId), eq(schema.users.email, "pflege@aivio.test"))
   )
   .limit(1);
 
-const [andreasMueller] = await db
-  .select({ id: schema.staff.id })
-  .from(schema.staff)
-  .where(
-    and(
-      eq(schema.staff.tenantId, effectiveTenantId),
-      eq(schema.staff.email, "andreas.mueller@pflege-demo.de")
-    )
-  )
+const [gfUser] = await db
+  .select({ id: schema.users.id })
+  .from(schema.users)
+  .where(and(eq(schema.users.tenantId, effectiveTenantId), eq(schema.users.email, "gf@aivio.test")))
   .limit(1);
 
-if (vwCaddy && mariaSchmidt) {
-  // Driver assignment: Maria Schmidt → VW Caddy
+if (vwCaddy && pflegeUser) {
+  // Driver assignment: Maria Schmidt (pflegeUser) → VW Caddy
   const existingAssignment = await db
     .select({ id: schema.vehicleDriverAssignments.id })
     .from(schema.vehicleDriverAssignments)
     .where(
       and(
         eq(schema.vehicleDriverAssignments.vehicleId, vwCaddy.id),
-        eq(schema.vehicleDriverAssignments.userId, mariaSchmidt.id)
+        eq(schema.vehicleDriverAssignments.userId, pflegeUser.id)
       )
     )
     .limit(1);
@@ -747,7 +739,7 @@ if (vwCaddy && mariaSchmidt) {
     await db.insert(schema.vehicleDriverAssignments).values({
       tenantId: effectiveTenantId,
       vehicleId: vwCaddy.id,
-      userId: mariaSchmidt.id,
+      userId: pflegeUser.id,
       status: "active",
       validFrom: new Date("2026-01-01T00:00:00Z"),
       validTo: null,
@@ -767,7 +759,7 @@ if (vwCaddy && mariaSchmidt) {
       {
         tenantId: effectiveTenantId,
         vehicleId: vwCaddy.id,
-        userId: mariaSchmidt.id,
+        userId: pflegeUser.id,
         reason: "tour",
         status: "completed",
         startedAt: new Date("2026-05-15T08:00:00Z"),
@@ -779,7 +771,7 @@ if (vwCaddy && mariaSchmidt) {
       {
         tenantId: effectiveTenantId,
         vehicleId: vwCaddy.id,
-        userId: mariaSchmidt.id,
+        userId: pflegeUser.id,
         reason: "tour",
         status: "completed",
         startedAt: new Date("2026-05-16T08:15:00Z"),
@@ -791,7 +783,7 @@ if (vwCaddy && mariaSchmidt) {
       {
         tenantId: effectiveTenantId,
         vehicleId: vwCaddy.id,
-        userId: mariaSchmidt.id,
+        userId: pflegeUser.id,
         reason: "maintenance",
         status: "completed",
         startedAt: new Date("2026-05-18T09:00:00Z"),
@@ -805,15 +797,15 @@ if (vwCaddy && mariaSchmidt) {
   }
 }
 
-if (mercedesVito && andreasMueller) {
-  // Driver assignment: Andreas Müller → Mercedes Vito
+if (mercedesVito && gfUser) {
+  // Driver assignment: Andreas Müller (gfUser) → Mercedes Vito
   const existingAssignment2 = await db
     .select({ id: schema.vehicleDriverAssignments.id })
     .from(schema.vehicleDriverAssignments)
     .where(
       and(
         eq(schema.vehicleDriverAssignments.vehicleId, mercedesVito.id),
-        eq(schema.vehicleDriverAssignments.userId, andreasMueller.id)
+        eq(schema.vehicleDriverAssignments.userId, gfUser.id)
       )
     )
     .limit(1);
@@ -822,7 +814,7 @@ if (mercedesVito && andreasMueller) {
     await db.insert(schema.vehicleDriverAssignments).values({
       tenantId: effectiveTenantId,
       vehicleId: mercedesVito.id,
-      userId: andreasMueller.id,
+      userId: gfUser.id,
       status: "active",
       validFrom: new Date("2026-02-01T00:00:00Z"),
       validTo: null,
@@ -841,7 +833,7 @@ if (mercedesVito && andreasMueller) {
       {
         tenantId: effectiveTenantId,
         vehicleId: mercedesVito.id,
-        userId: andreasMueller.id,
+        userId: gfUser.id,
         reason: "tour",
         status: "completed",
         startedAt: new Date("2026-05-19T07:30:00Z"),
@@ -853,7 +845,7 @@ if (mercedesVito && andreasMueller) {
       {
         tenantId: effectiveTenantId,
         vehicleId: mercedesVito.id,
-        userId: andreasMueller.id,
+        userId: gfUser.id,
         reason: "tour",
         status: "active",
         startedAt: new Date("2026-05-21T08:00:00Z"),
