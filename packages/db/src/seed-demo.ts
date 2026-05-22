@@ -263,35 +263,35 @@ for (const emp of demoEmployees) {
 // Fuhrparkverwaltung
 const demoVehicles: schema.NewVehicle[] = [
   {
-    tenantId: TENANT_ID,
+    tenantId: effectiveTenantId,
     name: "VW Caddy",
     licensePlate: "NRW-A123",
     type: "transporter",
     status: "active",
   },
   {
-    tenantId: TENANT_ID,
+    tenantId: effectiveTenantId,
     name: "Mercedes Vito",
     licensePlate: "NRW-B456",
     type: "transporter",
     status: "active",
   },
   {
-    tenantId: TENANT_ID,
+    tenantId: effectiveTenantId,
     name: "E-Bike",
     licensePlate: "NRW-E789",
     type: "roller",
     status: "active",
   },
   {
-    tenantId: TENANT_ID,
+    tenantId: effectiveTenantId,
     name: "Fahrrad",
     licensePlate: "NRW-F012",
     type: "other",
     status: "active",
   },
   {
-    tenantId: TENANT_ID,
+    tenantId: effectiveTenantId,
     name: "Opel Combo",
     licensePlate: "NRW-C789",
     type: "transporter",
@@ -751,7 +751,12 @@ if (vwCaddy && pflegeUser) {
   const existingLogbook = await db
     .select({ id: schema.vehicleLogbook.id })
     .from(schema.vehicleLogbook)
-    .where(eq(schema.vehicleLogbook.vehicleId, vwCaddy.id))
+    .where(
+      and(
+        eq(schema.vehicleLogbook.vehicleId, vwCaddy.id),
+        eq(schema.vehicleLogbook.tenantId, effectiveTenantId)
+      )
+    )
     .limit(1);
 
   if (existingLogbook.length === 0) {
@@ -825,7 +830,12 @@ if (mercedesVito && gfUser) {
   const existingLogbook2 = await db
     .select({ id: schema.vehicleLogbook.id })
     .from(schema.vehicleLogbook)
-    .where(eq(schema.vehicleLogbook.vehicleId, mercedesVito.id))
+    .where(
+      and(
+        eq(schema.vehicleLogbook.vehicleId, mercedesVito.id),
+        eq(schema.vehicleLogbook.tenantId, effectiveTenantId)
+      )
+    )
     .limit(1);
 
   if (existingLogbook2.length === 0) {

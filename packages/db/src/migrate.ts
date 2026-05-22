@@ -111,6 +111,8 @@ const REPAIR_SQL = [
   "CREATE TABLE IF NOT EXISTS tenant_leistungskomplex_overrides (id TEXT PRIMARY KEY DEFAULT gen_random_uuid(), tenant_id TEXT NOT NULL REFERENCES tenants(id) ON DELETE CASCADE, lk_id TEXT NOT NULL REFERENCES leistungskomplexe(id) ON DELETE CASCADE, custom_time_minutes INTEGER, created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(), updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(), CONSTRAINT unique_tenant_lk UNIQUE (tenant_id, lk_id))",
   "CREATE INDEX IF NOT EXISTS tenant_lk_overrides_tenant_idx ON tenant_leistungskomplex_overrides (tenant_id)",
   "CREATE INDEX IF NOT EXISTS tenant_lk_overrides_lk_idx ON tenant_leistungskomplex_overrides (lk_id)",
+  // patients spoken_languages (0084, renamed from 0081) — journal-gap: hash recorded under old number, SQL never applied on staging
+  "ALTER TABLE patients ADD COLUMN IF NOT EXISTS spoken_languages TEXT[] DEFAULT ARRAY[]::TEXT[]",
   // NRW LK catalog data (0083+0085) — pricing_model column missing on staging (0083 journal-gap); must ADD COLUMN before INSERT
   "DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'pricing_model') THEN CREATE TYPE pricing_model AS ENUM ('fixed', 'per_minute'); END IF; END $$",
   "ALTER TABLE leistungskomplexe ADD COLUMN IF NOT EXISTS pricing_model pricing_model NOT NULL DEFAULT 'fixed'",
@@ -118,6 +120,10 @@ const REPAIR_SQL = [
   // care_plans.created_by FK: drop old staff FK, add users FK (GRAAAAAA-2539)
   "ALTER TABLE care_plans DROP CONSTRAINT IF EXISTS care_plans_created_by_staff_id_fk",
   "DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'care_plans_created_by_users_id_fk') THEN ALTER TABLE care_plans ADD CONSTRAINT care_plans_created_by_users_id_fk FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE RESTRICT; END IF; END $$",
+  // vehicle_logbook.tour_id (0063) — journal-gap: migration 0063 added tour_id to vehicle_logbook but hash was
+  // already recorded; column absent on staging causes Drizzle .select() to fail with HTTP 500 (GRAAAAAA-2558)
+  "ALTER TABLE vehicle_logbook ADD COLUMN IF NOT EXISTS tour_id TEXT REFERENCES tours(id) ON DELETE SET NULL",
+  "CREATE INDEX IF NOT EXISTS vehicle_logbook_tour_id_idx ON vehicle_logbook (tour_id)",
 ];
 
 export async function runMigrations(connectionString: string): Promise<void> {
