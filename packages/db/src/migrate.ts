@@ -124,6 +124,9 @@ const REPAIR_SQL = [
   // already recorded; column absent on staging causes Drizzle .select() to fail with HTTP 500 (GRAAAAAA-2558)
   "ALTER TABLE vehicle_logbook ADD COLUMN IF NOT EXISTS tour_id TEXT REFERENCES tours(id) ON DELETE SET NULL",
   "CREATE INDEX IF NOT EXISTS vehicle_logbook_tour_id_idx ON vehicle_logbook (tour_id)",
+  // employee_sub_tenants (GRAAAAAA-2565) — table defined in Drizzle schema but never reached via incremental migrations;
+  // PUT /api/v1/users/:id/scope fails with 500 when attempting DELETE on missing table
+  "CREATE TABLE IF NOT EXISTS employee_sub_tenants (employee_id uuid NOT NULL, sub_tenant_id uuid NOT NULL, CONSTRAINT employee_sub_tenants_employee_id_sub_tenant_id_pk PRIMARY KEY (employee_id, sub_tenant_id))",
 ];
 
 export async function runMigrations(connectionString: string): Promise<void> {
