@@ -111,6 +111,11 @@ const REPAIR_SQL = [
   "CREATE TABLE IF NOT EXISTS tenant_leistungskomplex_overrides (id TEXT PRIMARY KEY DEFAULT gen_random_uuid(), tenant_id TEXT NOT NULL REFERENCES tenants(id) ON DELETE CASCADE, lk_id TEXT NOT NULL REFERENCES leistungskomplexe(id) ON DELETE CASCADE, custom_time_minutes INTEGER, created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(), updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(), CONSTRAINT unique_tenant_lk UNIQUE (tenant_id, lk_id))",
   "CREATE INDEX IF NOT EXISTS tenant_lk_overrides_tenant_idx ON tenant_leistungskomplex_overrides (tenant_id)",
   "CREATE INDEX IF NOT EXISTS tenant_lk_overrides_lk_idx ON tenant_leistungskomplex_overrides (lk_id)",
+  // patients metadata fields (0082) — journal-gap: migration ran locally but hash mismatch on staging; all 4 columns absent
+  "ALTER TABLE patients ADD COLUMN IF NOT EXISTS schluessel_nummer TEXT",
+  "ALTER TABLE patients ADD COLUMN IF NOT EXISTS sprach_präferenz TEXT DEFAULT 'de'",
+  "ALTER TABLE patients ADD COLUMN IF NOT EXISTS besuchs_hinweise TEXT",
+  "ALTER TABLE patients ADD COLUMN IF NOT EXISTS diagnoses JSONB",
   // patients spoken_languages (0084, renamed from 0081) — journal-gap: hash recorded under old number, SQL never applied on staging
   "ALTER TABLE patients ADD COLUMN IF NOT EXISTS spoken_languages TEXT[] DEFAULT ARRAY[]::TEXT[]",
   // NRW LK catalog data (0083+0085) — pricing_model column missing on staging (0083 journal-gap); must ADD COLUMN before INSERT
