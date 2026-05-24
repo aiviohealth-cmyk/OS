@@ -291,3 +291,25 @@ jobs:
             -d "$PAYLOAD" \
             && echo "Paperclip notified" \
             || echo "Paperclip notification failed (non-blocking)"
+
+      - name: Notify Paperclip - Staging board notification
+        if: success()
+        env:
+          PAPERCLIP_STAGING_WEBHOOK_SECRET: ${{ secrets.PAPERCLIP_STAGING_WEBHOOK_SECRET }}
+          PAPERCLIP_API_URL: ${{ secrets.PAPERCLIP_API_URL }}
+        run: |
+          if [ -z "$PAPERCLIP_STAGING_WEBHOOK_SECRET" ] || [ -z "$PAPERCLIP_API_URL" ]; then
+            echo "PAPERCLIP_STAGING_WEBHOOK_SECRET or PAPERCLIP_API_URL not configured - skipping"
+            exit 0
+          fi
+          PAYLOAD=$(jq -n \
+            --arg event "staging_deploy_complete" \
+            --arg sha "${{ github.sha }}" \
+            --arg branch "${{ github.ref_name }}" \
+            '{event:$event,sha:$sha,branch:$branch}')
+          curl -sf -X POST "${PAPERCLIP_API_URL}/api/routine-triggers/public/cac0240aa770fb67a22d0676/fire" \
+            -H "Authorization: Bearer $PAPERCLIP_STAGING_WEBHOOK_SECRET" \
+            -H "Content-Type: application/json" \
+            -d "$PAYLOAD" \
+            && echo "Paperclip board notification sent" \
+            || echo "Paperclip board notification failed (non-blocking)"
