@@ -163,6 +163,12 @@ const REPAIR_SQL = [
   "INSERT INTO staff (id, tenant_id, user_id, first_name, last_name, primary_qualification) SELECT gen_random_uuid()::text, u.tenant_id, u.id, 'Sandra', 'Hoffmann', 'sonstige' FROM users u WHERE u.email = 'sandra.hoffmann@aivio.test' AND NOT EXISTS (SELECT 1 FROM staff WHERE user_id = u.id)",
   "INSERT INTO staff (id, tenant_id, user_id, first_name, last_name, primary_qualification) SELECT gen_random_uuid()::text, u.tenant_id, u.id, 'Markus', 'Klein', 'pflegefachkraft' FROM users u WHERE u.email = 'markus.klein@aivio.test' AND NOT EXISTS (SELECT 1 FROM staff WHERE user_id = u.id)",
   "INSERT INTO staff (id, tenant_id, user_id, first_name, last_name, primary_qualification) SELECT gen_random_uuid()::text, u.tenant_id, u.id, 'Julia', 'Bauer', 'pflegefachkraft' FROM users u WHERE u.email = 'julia.bauer@aivio.test' AND NOT EXISTS (SELECT 1 FROM staff WHERE user_id = u.id)",
+  // shifts tour fields (0071, renamed from 0069) — journal-gap: migration hash mismatch may have prevented columns
+  // from applying on staging; causes HTTP 500 on all /api/v1/shifts queries (GRAAAAAA-2627 root cause)
+  "ALTER TABLE shifts ADD COLUMN IF NOT EXISTS tour_id text REFERENCES tours(id) ON DELETE SET NULL",
+  "CREATE INDEX IF NOT EXISTS shifts_tour_id_idx ON shifts(tour_id)",
+  "ALTER TABLE shifts ADD COLUMN IF NOT EXISTS tour_name text",
+  "ALTER TABLE shifts ADD COLUMN IF NOT EXISTS patient_count integer",
 ];
 
 export async function runMigrations(connectionString: string): Promise<void> {

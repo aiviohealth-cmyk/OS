@@ -3,6 +3,7 @@ import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
 import * as schema from "./schema/index.js";
 import { eq, and, sql } from "drizzle-orm";
+import seedDienstplanungDemo from "./seeds/dienstplanung-demo.js";
 
 const connectionString = process.env["DATABASE_URL"];
 if (!connectionString) throw new Error("DATABASE_URL is required");
@@ -899,5 +900,13 @@ if (mercedesVito && gfUser) {
 }
 
 console.log("✅ Vehicle logbook and driver assignments seeded.");
+
+// Seed Dienstplanung demo data (sonnenschein-demo-001 tenant) — idempotent
+console.log("\n🌱 Seeding Dienstplanung demo data...");
+try {
+  await seedDienstplanungDemo();
+} catch (err) {
+  console.error("⚠️  Dienstplanung demo seed failed (non-blocking):", err);
+}
 
 await client.end();
