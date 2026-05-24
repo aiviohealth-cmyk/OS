@@ -141,6 +141,28 @@ const REPAIR_SQL = [
   "UPDATE users SET first_name = 'Markus', last_name = 'Klein' WHERE email = 'pflege3@sonnenschein.pflege' AND (first_name = 'Pflege' OR last_name = 'Kraft')",
   "UPDATE users SET first_name = 'Julia', last_name = 'Bauer' WHERE email = 'pdl2@sonnenschein.pflege' AND (first_name = 'Pflege' OR last_name = 'Dienstleitung')",
   "UPDATE users SET first_name = 'Christoph', last_name = 'Weber' WHERE email = 'gf2@sonnenschein.pflege' AND (first_name = 'Geschäftsführung' OR last_name = 'Führung')",
+  // GRAAAAAA-2579 FIX: Correct email domain — staging uses @aivio.test not @sonnenschein.pflege
+  "UPDATE users SET first_name = 'Michael', last_name = 'Wagner' WHERE email = 'board@aivio.test' AND (first_name = 'Demo' OR last_name = 'Board')",
+  "UPDATE users SET first_name = 'Anna', last_name = 'Müller' WHERE email = 'gf@aivio.test' AND last_name IN ('Führung', 'GF')",
+  "UPDATE users SET first_name = 'Stefan', last_name = 'Becker' WHERE email = 'pdl@aivio.test' AND last_name IN ('Dienstleitung', 'PDL')",
+  "UPDATE users SET first_name = 'Lisa', last_name = 'Schmidt' WHERE email = 'pflege@aivio.test' AND last_name IN ('Kraft', 'Pflege')",
+  // Create staff records with qualifications for staging demo users (idempotent via NOT EXISTS)
+  "INSERT INTO staff (id, tenant_id, user_id, first_name, last_name, primary_qualification) SELECT gen_random_uuid()::text, u.tenant_id, u.id, 'Michael', 'Wagner', 'sonstige' FROM users u WHERE u.email = 'board@aivio.test' AND NOT EXISTS (SELECT 1 FROM staff WHERE user_id = u.id)",
+  "INSERT INTO staff (id, tenant_id, user_id, first_name, last_name, primary_qualification) SELECT gen_random_uuid()::text, u.tenant_id, u.id, 'Anna', 'Müller', 'sonstige' FROM users u WHERE u.email = 'gf@aivio.test' AND NOT EXISTS (SELECT 1 FROM staff WHERE user_id = u.id)",
+  "INSERT INTO staff (id, tenant_id, user_id, first_name, last_name, primary_qualification) SELECT gen_random_uuid()::text, u.tenant_id, u.id, 'Stefan', 'Becker', 'pflegefachkraft' FROM users u WHERE u.email = 'pdl@aivio.test' AND NOT EXISTS (SELECT 1 FROM staff WHERE user_id = u.id)",
+  "INSERT INTO staff (id, tenant_id, user_id, first_name, last_name, primary_qualification) SELECT gen_random_uuid()::text, u.tenant_id, u.id, 'Lisa', 'Schmidt', 'pflegefachkraft' FROM users u WHERE u.email = 'pflege@aivio.test' AND NOT EXISTS (SELECT 1 FROM staff WHERE user_id = u.id)",
+  // Update staff name for board user if already exists with wrong name
+  "UPDATE staff SET first_name = 'Michael', last_name = 'Wagner' WHERE user_id = (SELECT id FROM users WHERE email = 'board@aivio.test') AND (first_name = 'Demo' OR last_name = 'Board')",
+  // Add 4 more demo users to reach 8 — idempotent via NOT EXISTS
+  "INSERT INTO users (id, tenant_id, email, password_hash, first_name, last_name, role, active, roles) SELECT gen_random_uuid()::text, u.tenant_id, 'tobias.wagner@aivio.test', u.password_hash, 'Tobias', 'Wagner', 'pflegehilfe', true, ARRAY[]::user_role[] FROM users u WHERE u.email = 'board@aivio.test' AND NOT EXISTS (SELECT 1 FROM users WHERE email = 'tobias.wagner@aivio.test')",
+  "INSERT INTO users (id, tenant_id, email, password_hash, first_name, last_name, role, active, roles) SELECT gen_random_uuid()::text, u.tenant_id, 'sandra.hoffmann@aivio.test', u.password_hash, 'Sandra', 'Hoffmann', 'billing', true, ARRAY[]::user_role[] FROM users u WHERE u.email = 'board@aivio.test' AND NOT EXISTS (SELECT 1 FROM users WHERE email = 'sandra.hoffmann@aivio.test')",
+  "INSERT INTO users (id, tenant_id, email, password_hash, first_name, last_name, role, active, roles) SELECT gen_random_uuid()::text, u.tenant_id, 'markus.klein@aivio.test', u.password_hash, 'Markus', 'Klein', 'caregiver', true, ARRAY[]::user_role[] FROM users u WHERE u.email = 'board@aivio.test' AND NOT EXISTS (SELECT 1 FROM users WHERE email = 'markus.klein@aivio.test')",
+  "INSERT INTO users (id, tenant_id, email, password_hash, first_name, last_name, role, active, roles) SELECT gen_random_uuid()::text, u.tenant_id, 'julia.bauer@aivio.test', u.password_hash, 'Julia', 'Bauer', 'coordinator', true, ARRAY[]::user_role[] FROM users u WHERE u.email = 'board@aivio.test' AND NOT EXISTS (SELECT 1 FROM users WHERE email = 'julia.bauer@aivio.test')",
+  // Create staff records for the 4 new users
+  "INSERT INTO staff (id, tenant_id, user_id, first_name, last_name, primary_qualification) SELECT gen_random_uuid()::text, u.tenant_id, u.id, 'Tobias', 'Wagner', 'pflegehilfskraft' FROM users u WHERE u.email = 'tobias.wagner@aivio.test' AND NOT EXISTS (SELECT 1 FROM staff WHERE user_id = u.id)",
+  "INSERT INTO staff (id, tenant_id, user_id, first_name, last_name, primary_qualification) SELECT gen_random_uuid()::text, u.tenant_id, u.id, 'Sandra', 'Hoffmann', 'sonstige' FROM users u WHERE u.email = 'sandra.hoffmann@aivio.test' AND NOT EXISTS (SELECT 1 FROM staff WHERE user_id = u.id)",
+  "INSERT INTO staff (id, tenant_id, user_id, first_name, last_name, primary_qualification) SELECT gen_random_uuid()::text, u.tenant_id, u.id, 'Markus', 'Klein', 'pflegefachkraft' FROM users u WHERE u.email = 'markus.klein@aivio.test' AND NOT EXISTS (SELECT 1 FROM staff WHERE user_id = u.id)",
+  "INSERT INTO staff (id, tenant_id, user_id, first_name, last_name, primary_qualification) SELECT gen_random_uuid()::text, u.tenant_id, u.id, 'Julia', 'Bauer', 'pflegefachkraft' FROM users u WHERE u.email = 'julia.bauer@aivio.test' AND NOT EXISTS (SELECT 1 FROM staff WHERE user_id = u.id)",
 ];
 
 export async function runMigrations(connectionString: string): Promise<void> {
