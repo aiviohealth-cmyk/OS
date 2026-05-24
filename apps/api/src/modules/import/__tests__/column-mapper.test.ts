@@ -35,9 +35,24 @@ describe("autoMapColumns (patients)", () => {
   it("returns empty object for empty headers", () => {
     expect(autoMapColumns([])).toEqual({});
   });
+
+  it("maps Anrede to salutation (not gender)", () => {
+    const result = autoMapColumns(["Anrede"]);
+    expect(result["Anrede"]).toBe("salutation");
+  });
+
+  it("does not map anrede to gender", () => {
+    const result = autoMapColumns(["Anrede"]);
+    expect(result["Anrede"]).not.toBe("gender");
+  });
 });
 
 describe("autoMapStaffColumns", () => {
+  it("maps anrede to salutation (not gender)", () => {
+    const result = autoMapStaffColumns(["anrede"]);
+    expect(result["anrede"]).toBe("salutation");
+  });
+
   it("maps staff-specific headers", () => {
     const result = autoMapStaffColumns([
       "Vorname",

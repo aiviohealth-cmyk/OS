@@ -5,6 +5,7 @@ export type PatientField =
   | "lastName"
   | "dateOfBirth"
   | "gender"
+  | "salutation"
   | "phone"
   | "email"
   | "street"
@@ -20,6 +21,7 @@ export type StaffField =
   | "lastName"
   | "dateOfBirth"
   | "gender"
+  | "salutation"
   | "phone"
   | "email"
   | "street"
@@ -51,7 +53,8 @@ export const PATIENT_FIELD_SYNONYMS: Record<PatientField, string[]> = {
     "dob",
     "gebdatum",
   ],
-  gender: ["geschlecht", "gender", "sex", "anrede", "titel", "salutation"],
+  gender: ["geschlecht", "gender", "sex", "titel"],
+  salutation: ["salutation", "anrede", "anr."],
   phone: [
     "telefon",
     "telefonnummer",
@@ -92,7 +95,8 @@ export const STAFF_FIELD_SYNONYMS: Record<StaffField, string[]> = {
     "dateofbirth",
     "dob",
   ],
-  gender: ["geschlecht", "gender", "sex", "anrede"],
+  gender: ["geschlecht", "gender", "sex"],
+  salutation: ["salutation", "anrede", "anr."],
   phone: ["telefon", "telefonnummer", "tel", "tel.", "phone", "handy", "mobil"],
   email: ["email", "e-mail", "e_mail", "mail"],
   street: ["strasse", "straße", "street", "str.", "adresse"],
