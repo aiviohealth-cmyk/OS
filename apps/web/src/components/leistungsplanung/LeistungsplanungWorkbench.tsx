@@ -184,7 +184,7 @@ function NoPlanState({ onCreatePlan }: { onCreatePlan: () => void }) {
         onClick={onCreatePlan}
         className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium rounded-xl transition-colors"
       >
-        Neuen Plan erstellen
+        + Plan
       </button>
     </div>
   );
@@ -252,7 +252,7 @@ function PlanStatusBar({
           onClick={onComingSoon}
           className="px-3 py-1.5 text-xs font-medium bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg transition-colors"
         >
-          Neue Version erstellen
+          + Version
         </button>
       )}
     </div>

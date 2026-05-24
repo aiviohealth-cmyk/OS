@@ -564,7 +564,7 @@ function PrivatleistungModal({
             Abbrechen
           </Button>
           <Button type="submit" form="privatleistung-form" variant="primary" isLoading={saving}>
-            {isEdit ? "Speichern" : "Anlegen"}
+            {isEdit ? "Speichern" : "+ Privatleistung"}
           </Button>
         </div>
       }
@@ -1053,7 +1053,7 @@ function LeistungenTab({ onSaved }: { onSaved: (msg: string) => void }) {
                 size="sm"
                 onClick={() => setShowPrivatleistungModal({} as Privatleistung)}
               >
-                + Hinzufügen
+                + Privatleistung
               </Button>
             </div>
           </CardHeader>
@@ -1606,7 +1606,7 @@ function VehicleModal({
             Abbrechen
           </Button>
           <Button type="submit" form="vehicle-form" variant="primary" isLoading={saving}>
-            {isEdit ? "Speichern" : "Anlegen"}
+            {isEdit ? "Speichern" : "+ Fahrzeug"}
           </Button>
         </div>
       }

@@ -50,7 +50,7 @@ const PatientListImpl: React.FC<PatientListProps> = ({ onPatientSelect }) => {
             {filteredPatients.length} von {patients.length} Patienten
           </p>
           <Button size="sm" onClick={() => setShowAddForm(!showAddForm)}>
-            + Neu
+            + Klient
           </Button>
         </div>
 

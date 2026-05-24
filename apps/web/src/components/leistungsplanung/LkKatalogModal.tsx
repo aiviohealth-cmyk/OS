@@ -312,7 +312,7 @@ export function LkKatalogModal({ bundesland, onAdd, onClose }: LkKatalogModalPro
                   className="flex-shrink-0 flex items-center gap-1.5 px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white text-xs font-medium rounded-lg transition-colors"
                 >
                   <Plus className="w-3.5 h-3.5" />
-                  Hinzufügen
+                  LK
                 </button>
               </div>
             ))

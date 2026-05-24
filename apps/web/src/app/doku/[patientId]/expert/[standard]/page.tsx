@@ -540,7 +540,7 @@ export default function ExpertStandardPage() {
                   onClick={() => setSturzMeasures((p) => [...p, ""])}
                   className="text-sm text-blue-600 font-medium hover:underline"
                 >
-                  + Hinzufügen
+                  + Maßnahme
                 </button>
               </div>
               <div className="space-y-2">

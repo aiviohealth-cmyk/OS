@@ -212,7 +212,7 @@ export default function CarePlanPage() {
               onClick={addMeasure}
               className="text-sm text-blue-600 font-medium hover:underline"
             >
-              + Hinzufügen
+              + Maßnahme
             </button>
           </div>
 
@@ -354,7 +354,7 @@ export default function CarePlanPage() {
               onClick={() => setShowSignature(true)}
               className="w-full py-8 border-2 border-dashed border-gray-300 rounded-lg text-gray-500 hover:border-blue-400 hover:text-blue-600 transition-colors text-sm font-medium"
             >
-              ✍ Unterschrift hinzufügen
+              ✍ Unterschrift
             </button>
           )}
         </div>

@@ -102,7 +102,7 @@ export default function StandortAnlegen({
             Abbrechen
           </Button>
           <Button type="submit" variant="primary" isLoading={submitting}>
-            Anlegen
+            + Standort
           </Button>
         </div>
       </form>

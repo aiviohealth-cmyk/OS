@@ -320,7 +320,7 @@ export default function FuhrparkPage() {
                 <div className="flex justify-between items-center mb-3">
                   <h3 className="font-medium">Fahrtenbuch</h3>
                   <Button size="sm" onClick={() => setShowLogbookModal(true)}>
-                    Eintrag hinzufügen
+                    + Eintrag
                   </Button>
                 </div>
 

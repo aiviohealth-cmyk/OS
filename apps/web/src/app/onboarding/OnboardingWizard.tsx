@@ -688,7 +688,7 @@ function Step2Invite({ onDone, onSkip }: Step2Props) {
           disabled={isLoading}
           className="w-full min-h-[48px] bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-700 active:bg-blue-800 disabled:opacity-50 disabled:cursor-not-allowed transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2"
         >
-          {isLoading ? "Einladung läuft…" : "Einladungslink erstellen"}
+          {isLoading ? "Einladung läuft…" : "+ Einladungslink"}
         </button>
         <button
           type="button"

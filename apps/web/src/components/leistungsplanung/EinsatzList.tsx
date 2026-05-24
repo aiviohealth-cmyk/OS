@@ -101,7 +101,7 @@ export function EinsatzList({
             onClick={handleAddEinsatz}
             className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors"
           >
-            Einsatz hinzufügen
+            + Einsatz
           </button>
           <button
             type="button"
@@ -152,7 +152,7 @@ export function EinsatzList({
           onClick={handleAddEinsatz}
           className="text-sm text-blue-600 hover:text-blue-700 font-medium"
         >
-          + Einsatz hinzufügen
+          + Einsatz
         </button>
       </div>
       <div className="space-y-4">

@@ -70,7 +70,7 @@ export function KontakteSection({ patientId }: Props) {
           className="flex items-center gap-1.5 text-xs font-semibold text-blue-600 hover:text-blue-700"
         >
           <PlusIcon className="w-3.5 h-3.5" />
-          Kontakt hinzufügen
+          Kontakt
         </button>
       </div>
     );
@@ -85,7 +85,7 @@ export function KontakteSection({ patientId }: Props) {
           className="flex items-center gap-1.5 text-xs font-semibold text-blue-600 hover:text-blue-700"
         >
           <PlusIcon className="w-3.5 h-3.5" />
-          Kontakt hinzufügen
+          Kontakt
         </button>
       )}
 

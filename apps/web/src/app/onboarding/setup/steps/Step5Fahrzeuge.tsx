@@ -185,7 +185,7 @@ function FahrzeugForm({
           onClick={handleAdd}
           className="flex-1 min-h-[44px] bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-700 transition-colors"
         >
-          Hinzufügen
+          + Fahrzeug
         </button>
         <button
           type="button"
@@ -285,7 +285,7 @@ export default function Step5Fahrzeuge({ data, onNext, onSkip, onBack }: Props) 
           onClick={() => setShowForm(true)}
           className="w-full min-h-[44px] border-2 border-dashed border-slate-300 rounded-xl text-sm text-slate-500 hover:border-blue-400 hover:text-blue-600 transition-colors"
         >
-          + Fahrzeug hinzufügen
+          + Fahrzeug
         </button>
       )}
 

@@ -202,7 +202,7 @@ export function PlanningBoard() {
               aria-label="Neue Tour anlegen"
             >
               <span aria-hidden="true">+</span>
-              <span className="hidden sm:inline">Neue Tour</span>
+              <span className="hidden sm:inline">Tour</span>
             </button>
           </div>
         </div>
@@ -272,7 +272,7 @@ export function PlanningBoard() {
               className="hidden md:flex h-full min-h-[200px] w-64 shrink-0 items-center justify-center rounded-xl border-2 border-dashed border-slate-300 dark:border-slate-600 text-slate-400 hover:border-primary-400 hover:text-primary-500 transition-colors"
               aria-label="Weitere Tour anlegen"
             >
-              + Neue Tour
+              + Tour
             </button>
           </div>
         </main>

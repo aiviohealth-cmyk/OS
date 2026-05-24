@@ -188,7 +188,7 @@ export default function Nutzerverwaltung() {
         <h1 className="text-xl font-bold text-slate-900 dark:text-slate-50">Nutzerverwaltung</h1>
         <div className="flex gap-2">
           <Button variant="secondary" onClick={() => setIsAddModalOpen(true)}>
-            Nutzer hinzufügen
+            + Nutzer
           </Button>
           <Button variant="primary" onClick={handleSave} isLoading={saving}>
             Speichern
@@ -337,7 +337,7 @@ export default function Nutzerverwaltung() {
               Abbrechen
             </Button>
             <Button type="submit" variant="primary" isLoading={isCreating}>
-              Erstellen
+              + Nutzer
             </Button>
           </div>
         </form>

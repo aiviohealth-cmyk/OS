@@ -636,7 +636,7 @@ export function EditStaffModal({ isOpen, onClose, staffId }: EditStaffModalProps
                   disabled={!newQual.name}
                   className="w-full"
                 >
-                  Hinzufügen
+                  + Qualifikation
                 </Button>
               </div>
             </div>

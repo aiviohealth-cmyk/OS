@@ -151,7 +151,7 @@ export function CreatePlanModal({ patientId, isOpen, onClose, onSuccess }: Creat
               className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 disabled:bg-emerald-400 text-white rounded-lg transition-colors font-medium text-sm disabled:cursor-not-allowed"
               disabled={isSubmitting}
             >
-              {isSubmitting ? "Erstelle..." : "Plan erstellen"}
+              {isSubmitting ? "Erstelle..." : "+ Plan"}
             </button>
           </div>
         </form>

@@ -59,7 +59,7 @@ export function DraftModeHeader({
             onClick={onCreateNewDraft}
             className="px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 transition-colors font-medium text-sm"
           >
-            Neuen Entwurf erstellen
+            + Entwurf
           </button>
         </div>
       </div>

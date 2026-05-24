@@ -113,7 +113,7 @@ export function PflegegradVerlauf({ patientId }: PflegegradVerlaufProps) {
           className="flex items-center gap-1.5 px-3 py-1.5 bg-blue-600 text-white text-xs font-semibold rounded-lg hover:bg-blue-700 transition-colors"
         >
           <span className="text-lg leading-none">+</span>
-          Hinzufügen
+          Pflegegrad
         </button>
       </div>
 

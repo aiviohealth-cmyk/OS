@@ -305,7 +305,7 @@ function KlientenContent() {
               aria-label="Neuen Klienten anlegen"
             >
               <PlusIcon className="w-4 h-4" />
-              Neu
+              Klient
             </Link>
           </div>
 

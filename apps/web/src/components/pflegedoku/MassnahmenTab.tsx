@@ -300,7 +300,7 @@ export function MassnahmenTab({ patientId }: MassnahmenTabProps) {
             onClick={() => setShowSignature(true)}
             className="w-full py-3 border-2 border-dashed border-gray-300 rounded-lg text-gray-500 text-sm hover:border-blue-400 hover:text-blue-600 transition-colors"
           >
-            Unterschrift hinzufügen
+            + Unterschrift
           </button>
         </div>
       )}

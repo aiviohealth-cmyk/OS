@@ -672,7 +672,7 @@ function AvailabilitySection({ staffId }: { staffId: string }) {
             onClick={() => setShowModal(true)}
             className="px-3 py-1.5 bg-primary-600 text-white text-sm rounded-lg hover:bg-primary-700"
           >
-            + Hinzufügen
+            + Urlaub
           </button>
         </div>
       </div>

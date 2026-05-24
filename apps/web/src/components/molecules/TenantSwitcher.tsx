@@ -160,7 +160,7 @@ export function TenantSwitcher() {
             >
               <path strokeLinecap="round" strokeLinejoin="round" d="M12 5v14M5 12h14" />
             </svg>
-            <span>Neuen Mandanten hinzufügen</span>
+            <span>Mandant</span>
           </button>
         </div>
       )}

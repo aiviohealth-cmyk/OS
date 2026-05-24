@@ -179,7 +179,7 @@ function SuccessView({ onNewClient }: { onNewClient: () => void }) {
           onClick={onNewClient}
           className="w-full py-3 text-gray-500 text-sm rounded-xl active:scale-95 transition-transform"
         >
-          Weiteren Klienten anlegen
+          + Klient
         </button>
       </div>
     </div>

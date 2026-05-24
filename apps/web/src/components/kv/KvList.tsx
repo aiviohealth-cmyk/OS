@@ -61,7 +61,7 @@ export const KvList: React.FC = () => {
             Kostenvoranschläge
           </h1>
           <Button size="sm" variant="primary" onClick={() => router.push("/kv/neu")}>
-            + Neu
+            + KV
           </Button>
         </div>
         <Input

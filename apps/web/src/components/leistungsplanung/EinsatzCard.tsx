@@ -187,7 +187,7 @@ export function EinsatzCard({ einsatz, patientId, bundesland, onEdit }: EinsatzC
               onClick={() => setShowLkModal(true)}
               className="text-sm text-blue-600 hover:text-blue-700 font-medium"
             >
-              + LK hinzufügen
+              + LK
             </button>
           </div>
           {einsatz.leistungen && einsatz.leistungen.length > 0 ? (
