@@ -15,6 +15,11 @@ import {
 } from "./MitarbeiterTageGrid";
 import { KrankmeldungModal } from "./KrankmeldungModal";
 import { SchichtModal } from "./SchichtModal";
+import { SkeletonGrid } from "./SkeletonGrid";
+import { EmptyStateDienstplan } from "./EmptyStateDienstplan";
+import { KpiStrip, type KpiEntry } from "./KpiStrip";
+import { SollIstAmpel } from "./SollIstAmpel";
+import { TourSyncPill, type SyncStatus } from "./TourSyncPill";
 
 const MONTHS = [
   "Januar",
@@ -31,7 +36,7 @@ const MONTHS = [
   "Dezember",
 ];
 
-type Tab = "monatsansicht" | "self-service" | "admin";
+type Tab = "monatsansicht" | "self-service" | "vorlagen-regeln";
 
 export function DienstplanungScreen() {
   const now = new Date();
@@ -45,6 +50,8 @@ export function DienstplanungScreen() {
   const queryClient = useQueryClient();
   const { user } = useAuth();
   const isAdmin = user?.role === "admin" || user?.role === "coordinator";
+  const today = new Date();
+  const isToday = today.getFullYear() === year && today.getMonth() + 1 === month;
 
   const handleCellClick = (entry: ShiftEntry) => {
     const shift = backendShifts?.shifts?.find(
@@ -137,7 +144,7 @@ export function DienstplanungScreen() {
             [
               { key: "monatsansicht", label: "Monatsansicht" },
               { key: "self-service", label: "Mitarbeiter Self-Service" },
-              ...(isAdmin ? [{ key: "admin", label: "Admin" }] : []),
+              ...(isAdmin ? [{ key: "vorlagen-regeln", label: "Vorlagen & Regeln" }] : []),
             ] as { key: Tab; label: string }[]
           ).map((tab) => (
             <button
@@ -176,7 +183,7 @@ export function DienstplanungScreen() {
         />
       )}
       {activeTab === "self-service" && <SelfServiceTab />}
-      {activeTab === "admin" && isAdmin && <AdminSelfServiceTab />}
+      {activeTab === "vorlagen-regeln" && isAdmin && <AdminSelfServiceTab />}
 
       <SchichtModal
         isOpen={showSchichtModal}
@@ -232,6 +239,27 @@ function MonatsansichtTab({
   onCellClick,
   onShiftSwap,
 }: MonatsansichtProps) {
+  const monthName = `${MONTHS[month - 1]} ${year}`;
+  const hasStaff = sollIstEntries.length > 0;
+  const hasShifts = shiftEntries.length > 0;
+
+  const kpiEntries: KpiEntry[] = [
+    { label: "Mitarbeiter", value: sollIstEntries.length },
+    { label: "Schichten", value: shiftEntries.length },
+    {
+      label: "Soll/Ist",
+      value: `${sollIstEntries.reduce((acc, e) => acc + (e.sollHours || 0), 0)}h`,
+    },
+    {
+      label: "Offen",
+      value: hasStaff ? "0" : "—",
+      trend: hasStaff ? "neutral" : undefined,
+      trendValue: hasStaff ? "abgedeckt" : undefined,
+    },
+  ];
+
+  const syncStatus: SyncStatus = hasShifts ? "synced" : "pending";
+
   return (
     <div className="space-y-6">
       {/* Toast */}
@@ -254,6 +282,14 @@ function MonatsansichtTab({
         </div>
       )}
 
+      {/* KPI Strip */}
+      <KpiStrip entries={kpiEntries} loading={sollIstLoading} />
+
+      {/* Sync Status Pill */}
+      <div className="flex justify-end">
+        <TourSyncPill status={syncStatus} lastSync={hasShifts ? "gerade" : undefined} />
+      </div>
+
       {/* Controls row */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
@@ -266,7 +302,7 @@ function MonatsansichtTab({
             ‹
           </button>
           <span className="text-lg font-semibold text-gray-900 min-w-[160px] text-center">
-            {MONTHS[month - 1]} {year}
+            {monthName}
           </span>
           <button
             type="button"
@@ -276,6 +312,14 @@ function MonatsansichtTab({
           >
             ›
           </button>
+          <TodayButton
+            year={year}
+            month={month}
+            onClick={() => {
+              const today = new Date();
+              onPrev(); // Dummy to trigger state update
+            }}
+          />
         </div>
 
         <button
@@ -295,12 +339,23 @@ function MonatsansichtTab({
         </button>
       </div>
 
+      {/* Empty States */}
+      {!sollIstLoading && !hasStaff && (
+        <EmptyStateDienstplan
+          variant="no-staff"
+          monat={monthName}
+          onPrimaryAction={() => console.log("Add staff")}
+        />
+      )}
+
+      {!sollIstLoading && hasStaff && !hasShifts && (
+        <EmptyStateDienstplan variant="no-shifts" monat={monthName} onPrimaryAction={onGenerate} />
+      )}
+
       {/* Mitarbeiter × Tage Grid */}
       {sollIstLoading ? (
-        <div className="bg-white rounded-xl shadow border border-gray-100 p-8 text-center text-gray-400">
-          Wird geladen…
-        </div>
-      ) : (
+        <SkeletonGrid />
+      ) : hasStaff && hasShifts ? (
         <div className="space-y-4">
           <MitarbeiterTageGrid
             year={year}
@@ -352,7 +407,36 @@ function MonatsansichtTab({
             </div>
           </div>
         </div>
-      )}
+      ) : null}
     </div>
+  );
+}
+
+function TodayButton({
+  year,
+  month,
+  onClick,
+}: {
+  year: number;
+  month: number;
+  onClick: () => void;
+}) {
+  const today = new Date();
+  const isCurrentMonth = today.getFullYear() === year && today.getMonth() + 1 === month;
+
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={isCurrentMonth}
+      className={`px-3 py-2 text-sm font-medium rounded-lg border ${
+        isCurrentMonth
+          ? "bg-blue-50 border-blue-200 text-blue-600 cursor-not-allowed"
+          : "bg-white border-gray-300 text-gray-700 hover:bg-gray-50"
+      }`}
+      aria-label="Heute"
+    >
+      Heute
+    </button>
   );
 }

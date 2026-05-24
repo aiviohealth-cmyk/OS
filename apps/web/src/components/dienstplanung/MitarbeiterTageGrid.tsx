@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import { Badge } from "../atoms/Badge";
+import { SollIstAmpel } from "./SollIstAmpel";
 
 export interface ShiftEntry {
   staffId: string;
@@ -152,6 +153,11 @@ export function MitarbeiterTageGrid({
               </th>
               {days.map((day) => {
                 const date = new Date(year, month - 1, day);
+                const today = new Date();
+                const isToday =
+                  today.getFullYear() === year &&
+                  today.getMonth() + 1 === month &&
+                  today.getDate() === day;
                 const dayOfWeek = date.toLocaleDateString("de-DE", { weekday: "short" });
                 const summary = getDaySummary(day);
 
@@ -168,7 +174,12 @@ export function MitarbeiterTageGrid({
                     scope="col"
                   >
                     <div className="text-xs text-gray-500 uppercase">{dayOfWeek}</div>
-                    <div className="font-medium text-gray-900">{day}</div>
+                    <div className="font-medium text-gray-900 flex items-center justify-center gap-1">
+                      {day}
+                      {isToday && (
+                        <span className="w-2 h-2 rounded-full bg-blue-500" aria-label="Heute" />
+                      )}
+                    </div>
                     {summary && (
                       <div className="text-xs mt-1">
                         {summary.assigned}/{summary.required}
@@ -248,19 +259,9 @@ export function MitarbeiterTageGrid({
                   })}
                   <td className="px-4 py-3 text-right border-l-4 border-l-gray-300">
                     {summary ? (
-                      <div className="flex items-center justify-end gap-2">
-                        <span className="font-medium text-gray-900">
-                          {summary.sollHours.toFixed(1)}
-                        </span>
-                        <span
-                          className={`inline-flex w-3 h-3 rounded-full ${
-                            STATUS_CONFIG[getAmpelStatus(summary.sollHours, summary.istHours)].color
-                          }`}
-                          title={`SOLL: ${summary.sollHours.toFixed(1)}, IST: ${summary.istHours.toFixed(1)}`}
-                        />
-                      </div>
+                      <SollIstAmpel soll={summary.sollHours} ist={summary.istHours} />
                     ) : (
-                      "0.0"
+                      <SollIstAmpel soll={0} ist={0} />
                     )}
                   </td>
                   <td className="px-4 py-3 text-right text-gray-600 border-l border-gray-200 font-medium">
