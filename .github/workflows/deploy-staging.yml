@@ -308,7 +308,7 @@ jobs:
             --arg sha "${{ github.sha }}" \
             --arg branch "${{ github.ref_name }}" \
             '{event:$event,sha:$sha,branch:$branch}')
-          curl -sf -X POST "${PAPERCLIP_API_URL}/api/routine-triggers/public/cac0240aa770fb67a22d0676/fire" \
+          curl -sf -X POST "${PAPERCLIP_API_URL}/api/routine-triggers/public/6d37fb8766cf7284e38b9f83/fire" \
             -H "Authorization: Bearer $PAPERCLIP_STAGING_WEBHOOK_SECRET" \
             -H "Content-Type: application/json" \
             -d "$PAYLOAD" \
