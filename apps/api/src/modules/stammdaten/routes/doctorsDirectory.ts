@@ -173,22 +173,64 @@ async function searchLocalDoctors({
     conditions.push(ilike(doctors.fachgebiet, `%${fachgebiet}%`));
   }
 
-  const results = await db
+  const tenantResults = await db
     .select()
     .from(doctors)
     .where(and(...conditions))
     .limit(limit);
 
-  return results.map((r) => ({
+  if (tenantResults.length > 0) {
+    return tenantResults.map((r) => ({
+      lanr: r.lanr,
+      bsnr: r.bsnr,
+      nachname: r.nachname,
+      vorname: r.vorname,
+      fachgebiet: r.fachgebiet,
+      praxisName: null,
+      street: r.strasse,
+      postalCode: r.plz,
+      city: r.ort,
+      phone: r.telefon,
+    }));
+  }
+
+  // Fallback: search global doctorsDirectory table (no tenantId filter)
+  const globalConditions: any[] = [];
+
+  if (q) {
+    const searchQuery = `%${q}%`;
+    globalConditions.push(
+      or(
+        ilike(doctorsDirectory.nachname, searchQuery),
+        ilike(doctorsDirectory.vorname, searchQuery)
+      )
+    );
+  }
+
+  if (plz) {
+    globalConditions.push(eq(doctorsDirectory.postalCode, plz));
+  }
+
+  if (fachgebiet) {
+    globalConditions.push(ilike(doctorsDirectory.fachgebiet, `%${fachgebiet}%`));
+  }
+
+  const globalQuery = db.select().from(doctorsDirectory);
+  const globalResults = await (globalConditions.length > 0
+    ? globalQuery.where(and(...globalConditions))
+    : globalQuery
+  ).limit(limit);
+
+  return globalResults.map((r) => ({
     lanr: r.lanr,
     bsnr: r.bsnr,
     nachname: r.nachname,
     vorname: r.vorname,
     fachgebiet: r.fachgebiet,
-    praxisName: null,
-    street: r.strasse,
-    postalCode: r.plz,
-    city: r.ort,
-    phone: r.telefon,
+    praxisName: r.praxisName,
+    street: r.street,
+    postalCode: r.postalCode,
+    city: r.city,
+    phone: r.phone,
   }));
 }

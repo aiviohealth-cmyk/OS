@@ -1,257 +1,6226 @@
 [
-  { "code": "I10", "name": "Essentielle Hypertonie" },
-  { "code": "E11.9", "name": "Diabetes mellitus Typ 2 ohne Komplikationen" },
-  { "code": "E78.5", "name": "Hyperlipidämie, nicht näher bezeichnet" },
-  { "code": "M54.5", "name": "Kreuzschmerz" },
-  { "code": "F32.9", "name": "Depressive Episode, nicht näher bezeichnet" },
-  { "code": "J45.9", "name": "Asthma bronchiale, nicht näher bezeichnet" },
-  { "code": "I48.9", "name": "Vorhofflimmern und Vorhofflattern, nicht näher bezeichnet" },
-  { "code": "M81.9", "name": "Osteoporose, nicht näher bezeichnet" },
-  { "code": "F41.9", "name": "Angststörung, nicht näher bezeichnet" },
-  { "code": "K21.0", "name": "Gastroösophageale Refluxkrankheit mit Ösophagitis" },
-  { "code": "I25.1", "name": "Atherosklerotische Herzkrankheit" },
-  { "code": "E10.9", "name": "Diabetes mellitus Typ 1 ohne Komplikationen" },
-  { "code": "M54.2", "name": "Zervikalneuralgie" },
-  { "code": "F33.9", "name": "Rezidivierende depressive Störung, nicht näher bezeichnet" },
-  { "code": "I87.2", "name": "Venöse Insuffizienz (chronisch) (peripher)" },
-  { "code": "M25.5", "name": "Gelenkschmerz" },
-  { "code": "F10.2", "name": "Abhängigkeitssyndrom durch Alkohol" },
-  { "code": "I50.9", "name": "Herzinsuffizienz, nicht näher bezeichnet" },
-  { "code": "E03.9", "name": "Hypothyreose, nicht näher bezeichnet" },
-  { "code": "M79.3", "name": "Pannikulitis, nicht näher bezeichnet" },
-  { "code": "G43.9", "name": "Migräne, nicht näher bezeichnet" },
-  { "code": "K58.9", "name": "Reizdarmsyndrom ohne Durchfall" },
+  {
+    "code": "I10",
+    "name": "Essentielle (primäre) Hypertonie"
+  },
+  {
+    "code": "I11.0",
+    "name": "Hypertensive Herzkrankheit mit (kongestiver) Herzinsuffizienz"
+  },
+  {
+    "code": "I11.9",
+    "name": "Hypertensive Herzkrankheit ohne (kongestive) Herzinsuffizienz"
+  },
+  {
+    "code": "I12.0",
+    "name": "Hypertensive Nierenkrankheit mit Niereninsuffizienz"
+  },
+  {
+    "code": "I12.9",
+    "name": "Hypertensive Nierenkrankheit ohne Niereninsuffizienz"
+  },
+  {
+    "code": "I13.0",
+    "name": "Hypertensive Herz- und Nierenkrankheit mit (kongestiver) Herzinsuffizienz"
+  },
+  {
+    "code": "I13.1",
+    "name": "Hypertensive Herz- und Nierenkrankheit mit Niereninsuffizienz"
+  },
+  {
+    "code": "I13.2",
+    "name": "Hypertensive Herz- und Nierenkrankheit mit Herzinsuffizienz und Niereninsuffizienz"
+  },
+  {
+    "code": "I13.9",
+    "name": "Hypertensive Herz- und Nierenkrankheit, nicht näher bezeichnet"
+  },
+  {
+    "code": "I20.0",
+    "name": "Instabile Angina pectoris"
+  },
+  {
+    "code": "I20.1",
+    "name": "Angina pectoris mit nachgewiesenem Koronarspasmus"
+  },
+  {
+    "code": "I20.9",
+    "name": "Angina pectoris, nicht näher bezeichnet"
+  },
+  {
+    "code": "I21.0",
+    "name": "Akuter transmuraler Myokardinfarkt der Vorderwand"
+  },
+  {
+    "code": "I21.1",
+    "name": "Akuter transmuraler Myokardinfarkt der Hinterwand"
+  },
+  {
+    "code": "I21.2",
+    "name": "Akuter transmuraler Myokardinfarkt sonstiger Lokalisationen"
+  },
+  {
+    "code": "I21.4",
+    "name": "Akuter subendokardialer Myokardinfarkt"
+  },
+  {
+    "code": "I21.9",
+    "name": "Akuter Myokardinfarkt, nicht näher bezeichnet"
+  },
+  {
+    "code": "I25.0",
+    "name": "Atherosklerotische Herz-Kreislauf-Krankheit"
+  },
+  {
+    "code": "I25.1",
+    "name": "Atherosklerotische Herzkrankheit"
+  },
+  {
+    "code": "I25.2",
+    "name": "Alter Myokardinfarkt"
+  },
+  {
+    "code": "I25.9",
+    "name": "Chronische ischämische Herzkrankheit, nicht näher bezeichnet"
+  },
+  {
+    "code": "I26.0",
+    "name": "Lungenembolie mit Angabe eines akuten Cor pulmonale"
+  },
+  {
+    "code": "I26.9",
+    "name": "Lungenembolie ohne Angabe eines akuten Cor pulmonale"
+  },
+  {
+    "code": "I27.0",
+    "name": "Primäre pulmonale Hypertonie"
+  },
+  {
+    "code": "I27.2",
+    "name": "Sonstige sekundäre pulmonale Hypertonie"
+  },
+  {
+    "code": "I30.0",
+    "name": "Akute nichtspezifische idiopathische Perikarditis"
+  },
+  {
+    "code": "I30.9",
+    "name": "Akute Perikarditis, nicht näher bezeichnet"
+  },
+  {
+    "code": "I34.0",
+    "name": "Mitralklappen(segel)prolaps"
+  },
+  {
+    "code": "I35.0",
+    "name": "Aortenklappenstenose"
+  },
+  {
+    "code": "I35.1",
+    "name": "Aortenklappeninsuffizienz"
+  },
+  {
+    "code": "I35.2",
+    "name": "Aortenklappenstenose mit Insuffizienz"
+  },
+  {
+    "code": "I42.0",
+    "name": "Dilatative Kardiomyopathie"
+  },
+  {
+    "code": "I42.1",
+    "name": "Obstruktive hypertrophe Kardiomyopathie"
+  },
+  {
+    "code": "I42.9",
+    "name": "Kardiomyopathie, nicht näher bezeichnet"
+  },
+  {
+    "code": "I44.2",
+    "name": "Atrioventrikulärer Block, vollständig"
+  },
+  {
+    "code": "I48.0",
+    "name": "Paroxysmales Vorhofflimmern"
+  },
+  {
+    "code": "I48.1",
+    "name": "Persistierendes Vorhofflimmern"
+  },
+  {
+    "code": "I48.2",
+    "name": "Permanentes Vorhofflimmern"
+  },
+  {
+    "code": "I48.9",
+    "name": "Vorhofflimmern und Vorhofflattern, nicht näher bezeichnet"
+  },
+  {
+    "code": "I49.9",
+    "name": "Herzrhythmusstörung, nicht näher bezeichnet"
+  },
+  {
+    "code": "I50.0",
+    "name": "Kongestive Herzinsuffizienz"
+  },
+  {
+    "code": "I50.1",
+    "name": "Linksherzinsuffizienz"
+  },
+  {
+    "code": "I50.9",
+    "name": "Herzinsuffizienz, nicht näher bezeichnet"
+  },
+  {
+    "code": "I63.0",
+    "name": "Hirninfarkt durch Thrombose präzerebraler Arterien"
+  },
+  {
+    "code": "I63.1",
+    "name": "Hirninfarkt durch Embolie präzerebraler Arterien"
+  },
+  {
+    "code": "I63.3",
+    "name": "Hirninfarkt durch Thrombose zerebraler Arterien"
+  },
+  {
+    "code": "I63.4",
+    "name": "Hirninfarkt durch Embolie zerebraler Arterien"
+  },
+  {
+    "code": "I63.9",
+    "name": "Hirninfarkt, nicht näher bezeichnet"
+  },
+  {
+    "code": "I64",
+    "name": "Schlaganfall, nicht als Blutung oder Infarkt bezeichnet"
+  },
+  {
+    "code": "I65.0",
+    "name": "Verschluss und Stenose der A. vertebralis"
+  },
+  {
+    "code": "I65.2",
+    "name": "Verschluss und Stenose der A. carotis"
+  },
+  {
+    "code": "I67.2",
+    "name": "Zerebrale Atherosklerose"
+  },
+  {
+    "code": "I67.3",
+    "name": "Progressive vaskuläre Leukoenzephalopathie"
+  },
+  {
+    "code": "I67.4",
+    "name": "Hypertensive Enzephalopathie"
+  },
+  {
+    "code": "I69.3",
+    "name": "Folgen eines Hirninfarkts"
+  },
+  {
+    "code": "I69.4",
+    "name": "Folgen eines Schlaganfalls"
+  },
+  {
+    "code": "I70.0",
+    "name": "Atherosklerose der Aorta"
+  },
   {
     "code": "I70.2",
-    "name": "Atherosklerose der Arterien vom Typ der A. femoralis und anderer Arterien der unteren Extremitäten"
+    "name": "Atherosklerose der Extremitätenarterien"
   },
-  { "code": "M51.2", "name": "Bandscheibenschaden mit Verschiebung (lumbal)" },
-  { "code": "F41.0", "name": "Panikstörung (episodisch paroxysmale Angst)" },
-  { "code": "E55.9", "name": "Vitamin-D-Mangel, nicht näher bezeichnet" },
-  { "code": "M62.8", "name": "Sonstige näher bezeichnete Muskelkrankheiten" },
-  { "code": "I11.9", "name": "Hypertensive Herzkrankheit ohne (kongestive) Herzinsuffizienz" },
-  { "code": "J32.9", "name": "Chronische Sinusitis, nicht näher bezeichnet" },
-  { "code": "K29.7", "name": "Gastritis, nicht näher bezeichnet" },
-  { "code": "M19.9", "name": "Arthrose, nicht näher bezeichnet" },
-  { "code": "E78.0", "name": "Reine Hypercholesterinämie" },
-  { "code": "F41.1", "name": "Generalisierte Angststörung" },
-  { "code": "I63.9", "name": "Hirninfarkt, nicht näher bezeichnet" },
-  { "code": "M75.1", "name": "Schulter-Arm-Syndrom" },
-  { "code": "K21.9", "name": "Gastroösophageale Refluxkrankheit ohne Ösophagitis" },
-  { "code": "F32.1", "name": "Mittelgradige depressive Episode" },
-  { "code": "I83.9", "name": "Varikose der unteren Extremitäten ohne Ulzeration oder Entzündung" },
-  { "code": "M79.1", "name": "Myalgie" },
-  { "code": "G40.9", "name": "Epilepsie, nicht näher bezeichnet" },
-  { "code": "F51.0", "name": "Nichtorganische Insomnie" },
-  { "code": "M17.9", "name": "Gonarthrose, nicht näher bezeichnet" },
-  { "code": "J44.9", "name": "Chronische obstruktive Lungenkrankheit, nicht näher bezeichnet" },
-  { "code": "I25.9", "name": "Chronische ischämische Herzkrankheit, nicht näher bezeichnet" },
-  { "code": "F10.1", "name": "Schädlicher Gebrauch von Alkohol" },
-  { "code": "K59.0", "name": "Obstipation" },
-  { "code": "M54.4", "name": "Lumbago mit Ischialgie" },
-  { "code": "E14.9", "name": "Diabetes mellitus, nicht näher bezeichnet, ohne Komplikationen" },
   {
-    "code": "F33.1",
-    "name": "Rezidivierende depressive Störung, gegenwärtig mittelgradige Episode"
+    "code": "I71.4",
+    "name": "Bauchaortenaneurysma ohne Angabe einer Ruptur"
   },
-  { "code": "I35.0", "name": "Aortenklappenstenose" },
-  { "code": "M06.9", "name": "Chronische Polyarthritis, nicht näher bezeichnet" },
-  { "code": "G20", "name": "Idiopathisches Parkinsonsyndrom" },
-  { "code": "E11.4", "name": "Diabetes mellitus Typ 2 mit neurologischen Komplikationen" },
-  { "code": "F43.2", "name": "Anpassungsstörungen" },
-  { "code": "I48", "name": "Vorhofflimmern und Vorhofflattern" },
-  { "code": "M76.5", "name": "Tractus-iliotibialis-Syndrom" },
-  { "code": "K76.0", "name": "Fettleber [Fibrose] ohne Alkohol- oder Drogenkonsum" },
-  { "code": "J30.4", "name": "Allergische Rhinitis, nicht näher bezeichnet" },
-  { "code": "E11.2", "name": "Diabetes mellitus Typ 2 mit Nierenkomplikationen" },
-  { "code": "F32.2", "name": "Schwere depressive Episode ohne psychotische Symptome" },
-  { "code": "M23.2", "name": "Meniskusschaden durch alte Rissverletzung" },
-  { "code": "I70.9", "name": "Generalisierte Atherosklerose" },
-  { "code": "M54.1", "name": "Radiculopathie" },
+  {
+    "code": "I73.0",
+    "name": "Raynaud-Syndrom"
+  },
+  {
+    "code": "I80.0",
+    "name": "Phlebitis und Thrombophlebitis oberflächlicher Gefäße der unteren Extremitäten"
+  },
+  {
+    "code": "I80.2",
+    "name": "Phlebitis und Thrombophlebitis tiefer Gefäße der unteren Extremitäten"
+  },
+  {
+    "code": "I80.9",
+    "name": "Phlebitis und Thrombophlebitis, nicht näher bezeichnet"
+  },
+  {
+    "code": "I83.0",
+    "name": "Varizen der unteren Extremitäten mit Ulzeration"
+  },
+  {
+    "code": "I83.9",
+    "name": "Varizen der unteren Extremitäten ohne Ulzeration oder Entzündung"
+  },
+  {
+    "code": "I87.0",
+    "name": "Postthrombotisches Syndrom"
+  },
+  {
+    "code": "I89.0",
+    "name": "Lymphödem, anderenorts nicht klassifiziert"
+  },
+  {
+    "code": "E11.0",
+    "name": "Diabetes mellitus Typ 2 mit Koma"
+  },
+  {
+    "code": "E11.1",
+    "name": "Diabetes mellitus Typ 2 mit Ketoazidose"
+  },
+  {
+    "code": "E11.2",
+    "name": "Diabetes mellitus Typ 2 mit Nierenkomplikationen"
+  },
+  {
+    "code": "E11.3",
+    "name": "Diabetes mellitus Typ 2 mit Augenkomplikationen"
+  },
+  {
+    "code": "E11.4",
+    "name": "Diabetes mellitus Typ 2 mit neurologischen Komplikationen"
+  },
+  {
+    "code": "E11.5",
+    "name": "Diabetes mellitus Typ 2 mit peripheren vaskulären Komplikationen"
+  },
   {
     "code": "E11.6",
     "name": "Diabetes mellitus Typ 2 mit sonstigen näher bezeichneten Komplikationen"
   },
-  { "code": "F17.2", "name": "Abhängigkeitssyndrom durch Tabak" },
-  { "code": "M15.9", "name": "Polyarthrose, nicht näher bezeichnet" },
-  { "code": "I34.0", "name": "Mitralklappeninsuffizienz" },
-  { "code": "M70.2", "name": "Bursitis olecrani" },
-  { "code": "F41.2", "name": "Angst und depressive gemischte Störung" },
-  { "code": "K80.2", "name": "Cholelithiasis ohne Cholezystitis" },
-  { "code": "M65.9", "name": "Entzündung der Sehnenscheibe, nicht näher bezeichnet" },
-  { "code": "I69.3", "name": "Folgen eines Hirninfarkts" },
-  { "code": "E11.1", "name": "Diabetes mellitus Typ 2 mit Ketoazidose" },
+  {
+    "code": "E11.7",
+    "name": "Diabetes mellitus Typ 2 mit multiplen Komplikationen"
+  },
+  {
+    "code": "E11.9",
+    "name": "Diabetes mellitus Typ 2 ohne Komplikationen"
+  },
+  {
+    "code": "E10.0",
+    "name": "Diabetes mellitus Typ 1 mit Koma"
+  },
+  {
+    "code": "E10.1",
+    "name": "Diabetes mellitus Typ 1 mit Ketoazidose"
+  },
+  {
+    "code": "E10.9",
+    "name": "Diabetes mellitus Typ 1 ohne Komplikationen"
+  },
+  {
+    "code": "E03.9",
+    "name": "Hypothyreose, nicht näher bezeichnet"
+  },
+  {
+    "code": "E05.0",
+    "name": "Hyperthyreose mit diffuser Struma"
+  },
+  {
+    "code": "E05.1",
+    "name": "Hyperthyreose mit toxischem uninodösen Schilddrüsenadenom"
+  },
+  {
+    "code": "E05.9",
+    "name": "Hyperthyreose, nicht näher bezeichnet"
+  },
+  {
+    "code": "E06.3",
+    "name": "Autoimmunthyreoiditis"
+  },
+  {
+    "code": "E06.9",
+    "name": "Thyreoiditis, nicht näher bezeichnet"
+  },
+  {
+    "code": "E21.0",
+    "name": "Primärer Hyperparathyreoidismus"
+  },
+  {
+    "code": "E27.1",
+    "name": "Primäre Nebennierenrindeninsuffizienz"
+  },
+  {
+    "code": "E27.4",
+    "name": "Sonstige und nicht näher bezeichnete Nebennierenrindeninsuffizienz"
+  },
+  {
+    "code": "E28.2",
+    "name": "Polyzystisches Ovarialsyndrom"
+  },
+  {
+    "code": "E43",
+    "name": "Nicht näher bezeichnete schwere Energie- und Eiweißmangelernährung"
+  },
+  {
+    "code": "E44.0",
+    "name": "Mäßige Energie- und Eiweißmangelernährung"
+  },
+  {
+    "code": "E46",
+    "name": "Nicht näher bezeichnete Energie- und Eiweißmangelernährung"
+  },
+  {
+    "code": "E55.9",
+    "name": "Vitamin-D-Mangel, nicht näher bezeichnet"
+  },
+  {
+    "code": "E61.1",
+    "name": "Eisenmangel"
+  },
+  {
+    "code": "E66.0",
+    "name": "Adipositas durch übermäßige Kalorienzufuhr"
+  },
+  {
+    "code": "E66.9",
+    "name": "Adipositas, nicht näher bezeichnet"
+  },
+  {
+    "code": "E78.0",
+    "name": "Reine Hypercholesterinämie"
+  },
+  {
+    "code": "E78.1",
+    "name": "Reine Hypertriglyzeridämie"
+  },
+  {
+    "code": "E78.2",
+    "name": "Gemischte Hyperlipidämie"
+  },
+  {
+    "code": "E78.4",
+    "name": "Andere Hyperlipidämien"
+  },
+  {
+    "code": "E78.5",
+    "name": "Hyperlipidämie, nicht näher bezeichnet"
+  },
+  {
+    "code": "E79.0",
+    "name": "Hyperurikämie ohne Zeichen einer entzündlichen Arthritis"
+  },
+  {
+    "code": "E83.1",
+    "name": "Störungen des Eisenstoffwechsels"
+  },
+  {
+    "code": "E83.5",
+    "name": "Störungen des Calciumstoffwechsels"
+  },
+  {
+    "code": "E87.1",
+    "name": "Hyposmolalität und Hyponatriämie"
+  },
+  {
+    "code": "E87.5",
+    "name": "Hyperkaliämie"
+  },
+  {
+    "code": "E87.6",
+    "name": "Hypokaliämie"
+  },
+  {
+    "code": "F00.0",
+    "name": "Demenz bei Alzheimer-Krankheit, Beginn im frühen Alter"
+  },
+  {
+    "code": "F00.1",
+    "name": "Demenz bei Alzheimer-Krankheit, Beginn im späten Alter"
+  },
+  {
+    "code": "F00.2",
+    "name": "Demenz bei Alzheimer-Krankheit, atypische oder gemischte Form"
+  },
+  {
+    "code": "F00.9",
+    "name": "Demenz bei Alzheimer-Krankheit, nicht näher bezeichnet"
+  },
+  {
+    "code": "F01.0",
+    "name": "Vaskuläre Demenz mit akutem Beginn"
+  },
+  {
+    "code": "F01.1",
+    "name": "Multiinfarkt-Demenz"
+  },
+  {
+    "code": "F01.2",
+    "name": "Subkortikale vaskuläre Demenz"
+  },
+  {
+    "code": "F01.9",
+    "name": "Vaskuläre Demenz, nicht näher bezeichnet"
+  },
+  {
+    "code": "F02.0",
+    "name": "Demenz bei Pick-Krankheit"
+  },
+  {
+    "code": "F02.3",
+    "name": "Demenz bei Parkinson-Krankheit"
+  },
+  {
+    "code": "F03",
+    "name": "Nicht näher bezeichnete Demenz"
+  },
+  {
+    "code": "F05.0",
+    "name": "Delir ohne Demenz"
+  },
+  {
+    "code": "F05.1",
+    "name": "Delir bei Demenz"
+  },
+  {
+    "code": "F05.9",
+    "name": "Delir, nicht näher bezeichnet"
+  },
+  {
+    "code": "F10.0",
+    "name": "Psychische Störungen durch Alkohol: Akute Intoxikation"
+  },
+  {
+    "code": "F10.1",
+    "name": "Psychische Störungen durch Alkohol: Schädlicher Gebrauch"
+  },
+  {
+    "code": "F10.2",
+    "name": "Psychische Störungen durch Alkohol: Abhängigkeitssyndrom"
+  },
+  {
+    "code": "F10.3",
+    "name": "Psychische Störungen durch Alkohol: Entzugssyndrom"
+  },
+  {
+    "code": "F17.1",
+    "name": "Schädlicher Gebrauch von Tabak"
+  },
+  {
+    "code": "F17.2",
+    "name": "Abhängigkeitssyndrom durch Tabak"
+  },
+  {
+    "code": "F20.0",
+    "name": "Paranoide Schizophrenie"
+  },
+  {
+    "code": "F20.1",
+    "name": "Hebephrene Schizophrenie"
+  },
+  {
+    "code": "F20.9",
+    "name": "Schizophrenie, nicht näher bezeichnet"
+  },
+  {
+    "code": "F25.0",
+    "name": "Schizoaffektive Störung, gegenwärtig manisch"
+  },
+  {
+    "code": "F25.1",
+    "name": "Schizoaffektive Störung, gegenwärtig depressiv"
+  },
+  {
+    "code": "F31.0",
+    "name": "Bipolare affektive Störung, gegenwärtig hypomane Episode"
+  },
+  {
+    "code": "F31.1",
+    "name": "Bipolare affektive Störung, gegenwärtig manische Episode ohne psychotische Symptome"
+  },
+  {
+    "code": "F31.3",
+    "name": "Bipolare affektive Störung, gegenwärtig mittelgradige depressive Episode"
+  },
+  {
+    "code": "F31.4",
+    "name": "Bipolare affektive Störung, gegenwärtig schwere depressive Episode"
+  },
+  {
+    "code": "F31.9",
+    "name": "Bipolare affektive Störung, nicht näher bezeichnet"
+  },
+  {
+    "code": "F32.0",
+    "name": "Leichte depressive Episode"
+  },
+  {
+    "code": "F32.1",
+    "name": "Mittelgradige depressive Episode"
+  },
+  {
+    "code": "F32.2",
+    "name": "Schwere depressive Episode ohne psychotische Symptome"
+  },
+  {
+    "code": "F32.3",
+    "name": "Schwere depressive Episode mit psychotischen Symptomen"
+  },
+  {
+    "code": "F32.9",
+    "name": "Depressive Episode, nicht näher bezeichnet"
+  },
+  {
+    "code": "F33.0",
+    "name": "Rezidivierende depressive Störung, gegenwärtig leichte Episode"
+  },
+  {
+    "code": "F33.1",
+    "name": "Rezidivierende depressive Störung, gegenwärtig mittelgradige Episode"
+  },
   {
     "code": "F33.2",
-    "name": "Rezidivierende depressive Störung, gegenwärtig schwere Episode ohne psychotische Symptome"
-  },
-  { "code": "M17.1", "name": "Sonstige primäre Gonarthrose" },
-  { "code": "I10.9", "name": "Essentielle Hypertonie, nicht näher bezeichnet" },
-  { "code": "J31.0", "name": "Chronische Rhinitis" },
-  { "code": "M19.0", "name": "Primäre Arthrose sonstiger Gelenke" },
-  { "code": "E66.9", "name": "Adipositas, nicht näher bezeichnet" },
-  { "code": "M51.1", "name": "Lumbale und sonstige Bandscheibenschäden mit Radikulopathie" },
-  { "code": "F32.8", "name": "Sonstige depressive Episoden" },
-  { "code": "K70.0", "name": "Alkoholische Fettleber" },
-  { "code": "I83.0", "name": "Varikose der unteren Extremitäten mit Ulzeration" },
-  { "code": "M25.4", "name": "Gelenkerguss" },
-  { "code": "F44.9", "name": "Dissoziative Störung (Konversionsstörung), nicht näher bezeichnet" },
-  { "code": "E78.4", "name": "Sonstige Hyperlipidämien" },
-  { "code": "M72.2", "name": "Plantarfibromatose" },
-  { "code": "I67.9", "name": "Zerebrovaskuläre Krankheit, nicht näher bezeichnet" },
-  { "code": "F33.8", "name": "Sonstige rezidivierende depressive Störungen" },
-  { "code": "M50.2", "name": "Zervikokraniales Syndrom" },
-  { "code": "K30", "name": "Funktionelle Dyspepsie" },
-  { "code": "G47.3", "name": "Schlafapnoe" },
-  { "code": "M79.2", "name": "Neuralgie und Neuritis, nicht näher bezeichnet" },
-  { "code": "E11.7", "name": "Diabetes mellitus Typ 2 mit multiplen Komplikationen" },
-  { "code": "I25.5", "name": "Ischämische Kardiomyopathie" },
-  { "code": "M54.3", "name": "Ischialgie" },
-  { "code": "F31.9", "name": "Bipolare affektive Störung, nicht näher bezeichnet" },
-  { "code": "M79.0", "name": "Rheumatismus, nicht näher bezeichnet" },
-  { "code": "I36.1", "name": "Nicht-rheumatische Trikuspidalklappeninsuffizienz" },
-  { "code": "E16.2", "name": "Hypoglykämie, nicht näher bezeichnet" },
-  { "code": "M23.3", "name": "Sonstige Meniskusschäden" },
-  { "code": "F33.0", "name": "Rezidivierende depressive Störung, gegenwärtig leichte Episode" },
-  { "code": "M77.9", "name": "Enthesopathie, nicht näher bezeichnet" },
-  { "code": "I73.9", "name": "Periphere arterielle Verschlusskrankheit, nicht näher bezeichnet" },
-  { "code": "K57.9", "name": "Divertikulose des Darmes ohne Perforation oder Abszess" },
-  { "code": "M48.0", "name": "Spinal(e) Stenose" },
-  { "code": "F32.0", "name": "Leichte depressive Episode" },
-  {
-    "code": "M67.8",
-    "name": "Sonstige näher bezeichnete Krankheiten der Synovialis, der Sehnenscheiden und der Schleimbeutel"
+    "name": "Rezidivierende depressive Störung, gegenwärtig schwere Episode"
   },
   {
-    "code": "E11.8",
-    "name": "Diabetes mellitus Typ 2 mit nicht näher bezeichneten Komplikationen"
+    "code": "F33.9",
+    "name": "Rezidivierende depressive Störung, nicht näher bezeichnet"
   },
-  { "code": "I25.0", "name": "Atherosklerotische kardiovaskuläre Krankheit" },
-  { "code": "M10.9", "name": "Gicht, nicht näher bezeichnet" },
-  { "code": "F45.9", "name": "Somatoforme Störung, nicht näher bezeichnet" },
-  { "code": "I50.0", "name": "Primäre Rechtsherzinsuffizienz" },
-  { "code": "M79.8", "name": "Sonstige näher bezeichnete Krankheiten des Weichteilgewebes" },
-  { "code": "E14", "name": "Nicht näher bezeichneter Diabetes mellitus" },
-  { "code": "M54.6", "name": "Schmerzen im Bereich der Lendenwirbelsäule" },
-  { "code": "F03", "name": "Nicht näher bezeichnete Demenz" },
+  {
+    "code": "F40.0",
+    "name": "Agoraphobie"
+  },
+  {
+    "code": "F40.1",
+    "name": "Soziale Phobie"
+  },
+  {
+    "code": "F40.9",
+    "name": "Phobische Störung, nicht näher bezeichnet"
+  },
+  {
+    "code": "F41.0",
+    "name": "Panikstörung"
+  },
+  {
+    "code": "F41.1",
+    "name": "Generalisierte Angststörung"
+  },
+  {
+    "code": "F41.2",
+    "name": "Angst und depressive Störung, gemischt"
+  },
+  {
+    "code": "F41.9",
+    "name": "Angststörung, nicht näher bezeichnet"
+  },
+  {
+    "code": "F43.0",
+    "name": "Akute Belastungsreaktion"
+  },
+  {
+    "code": "F43.1",
+    "name": "Posttraumatische Belastungsstörung"
+  },
+  {
+    "code": "F43.2",
+    "name": "Anpassungsstörungen"
+  },
+  {
+    "code": "F45.0",
+    "name": "Somatisierungsstörung"
+  },
+  {
+    "code": "F45.4",
+    "name": "Anhaltende somatoforme Schmerzstörung"
+  },
+  {
+    "code": "F50.0",
+    "name": "Anorexia nervosa"
+  },
+  {
+    "code": "F50.2",
+    "name": "Bulimia nervosa"
+  },
+  {
+    "code": "F51.0",
+    "name": "Nichtorganische Insomnie"
+  },
+  {
+    "code": "F60.0",
+    "name": "Paranoide Persönlichkeitsstörung"
+  },
+  {
+    "code": "F60.3",
+    "name": "Emotional instabile Persönlichkeitsstörung"
+  },
+  {
+    "code": "F60.9",
+    "name": "Persönlichkeitsstörung, nicht näher bezeichnet"
+  },
+  {
+    "code": "F70",
+    "name": "Leichte Intelligenzminderung"
+  },
+  {
+    "code": "F84.0",
+    "name": "Frühkindlicher Autismus"
+  },
+  {
+    "code": "F90.0",
+    "name": "Einfache Aktivitäts- und Aufmerksamkeitsstörung"
+  },
+  {
+    "code": "F90.1",
+    "name": "Hyperkinetische Störung des Sozialverhaltens"
+  },
+  {
+    "code": "G00.1",
+    "name": "Pneumokokken-Meningitis"
+  },
+  {
+    "code": "G00.9",
+    "name": "Bakterielle Meningitis, nicht näher bezeichnet"
+  },
+  {
+    "code": "G03.9",
+    "name": "Meningitis, nicht näher bezeichnet"
+  },
+  {
+    "code": "G04.9",
+    "name": "Enzephalitis, Myelitis und Enzephalomyelitis, nicht näher bezeichnet"
+  },
+  {
+    "code": "G10",
+    "name": "Huntington-Krankheit"
+  },
+  {
+    "code": "G20",
+    "name": "Parkinson-Krankheit"
+  },
+  {
+    "code": "G21.1",
+    "name": "Durch Arzneimittel induzierte sekundäre Parkinson-Syndrome"
+  },
+  {
+    "code": "G21.9",
+    "name": "Sekundäres Parkinson-Syndrom, nicht näher bezeichnet"
+  },
+  {
+    "code": "G25.0",
+    "name": "Essenzieller Tremor"
+  },
+  {
+    "code": "G25.3",
+    "name": "Myoklonus"
+  },
+  {
+    "code": "G25.9",
+    "name": "Extrapyramidale Krankheit und Bewegungsstörung, nicht näher bezeichnet"
+  },
+  {
+    "code": "G30.0",
+    "name": "Alzheimer-Krankheit mit frühem Beginn"
+  },
+  {
+    "code": "G30.1",
+    "name": "Alzheimer-Krankheit mit spätem Beginn"
+  },
+  {
+    "code": "G30.8",
+    "name": "Sonstige Alzheimer-Krankheit"
+  },
+  {
+    "code": "G30.9",
+    "name": "Alzheimer-Krankheit, nicht näher bezeichnet"
+  },
+  {
+    "code": "G35",
+    "name": "Multiple Sklerose"
+  },
+  {
+    "code": "G40.0",
+    "name": "Lokalisiertes idiopathisches Epilepsiesyndrom mit fokalen Anfällen"
+  },
+  {
+    "code": "G40.3",
+    "name": "Generalisierte idiopathische Epilepsie und Epilepsiesyndrome"
+  },
+  {
+    "code": "G40.9",
+    "name": "Epilepsie, nicht näher bezeichnet"
+  },
+  {
+    "code": "G43.0",
+    "name": "Migräne ohne Aura"
+  },
+  {
+    "code": "G43.1",
+    "name": "Migräne mit Aura"
+  },
+  {
+    "code": "G43.9",
+    "name": "Migräne, nicht näher bezeichnet"
+  },
+  {
+    "code": "G44.2",
+    "name": "Spannungskopfschmerz"
+  },
+  {
+    "code": "G47.0",
+    "name": "Einschlaf- und Durchschlafstörungen"
+  },
+  {
+    "code": "G47.3",
+    "name": "Schlafapnoe"
+  },
+  {
+    "code": "G50.0",
+    "name": "Trigeminusneuralgie"
+  },
+  {
+    "code": "G54.2",
+    "name": "Zervikale Wurzel- und Plexusläsionen"
+  },
+  {
+    "code": "G54.4",
+    "name": "Lumbale und sakrale Wurzelläsionen"
+  },
+  {
+    "code": "G57.0",
+    "name": "Läsion des N. ischiadicus"
+  },
+  {
+    "code": "G61.0",
+    "name": "Guillain-Barré-Syndrom"
+  },
+  {
+    "code": "G62.0",
+    "name": "Polyneuropathie durch Arzneimittel"
+  },
+  {
+    "code": "G62.9",
+    "name": "Polyneuropathie, nicht näher bezeichnet"
+  },
+  {
+    "code": "G70.0",
+    "name": "Myasthenia gravis"
+  },
+  {
+    "code": "G71.0",
+    "name": "Muskeldystrophie"
+  },
+  {
+    "code": "G80.0",
+    "name": "Spastische tetraplegische Zerebralparese"
+  },
+  {
+    "code": "G81.0",
+    "name": "Schlaffe Hemiplegie"
+  },
+  {
+    "code": "G81.1",
+    "name": "Spastische Hemiplegie"
+  },
+  {
+    "code": "G81.9",
+    "name": "Hemiplegie, nicht näher bezeichnet"
+  },
+  {
+    "code": "G82.2",
+    "name": "Paraplegie, nicht näher bezeichnet"
+  },
+  {
+    "code": "G82.5",
+    "name": "Tetraplegie, nicht näher bezeichnet"
+  },
+  {
+    "code": "G89.2",
+    "name": "Chronischer Schmerz, nicht näher bezeichnet"
+  },
+  {
+    "code": "G89.3",
+    "name": "Neoplasma-bedingter Schmerz"
+  },
+  {
+    "code": "G93.1",
+    "name": "Anoxische Hirnschädigung"
+  },
+  {
+    "code": "G93.4",
+    "name": "Enzephalopathie, nicht näher bezeichnet"
+  },
+  {
+    "code": "G95.1",
+    "name": "Vaskuläre Myelopathie"
+  },
+  {
+    "code": "G95.9",
+    "name": "Krankheit des Rückenmarks, nicht näher bezeichnet"
+  },
+  {
+    "code": "J00",
+    "name": "Akute Rhinopharyngitis (Erkältungsschnupfen)"
+  },
+  {
+    "code": "J02.9",
+    "name": "Akute Pharyngitis, nicht näher bezeichnet"
+  },
+  {
+    "code": "J03.9",
+    "name": "Akute Tonsillitis, nicht näher bezeichnet"
+  },
+  {
+    "code": "J06.9",
+    "name": "Akute Infektion der oberen Atemwege, nicht näher bezeichnet"
+  },
+  {
+    "code": "J10.0",
+    "name": "Grippe mit Pneumonie durch nachgewiesene saisonale Influenzaviren"
+  },
+  {
+    "code": "J10.1",
+    "name": "Grippe mit sonstigen Manifestationen der Atemwege"
+  },
+  {
+    "code": "J11.0",
+    "name": "Grippe mit Pneumonie, Viren nicht nachgewiesen"
+  },
+  {
+    "code": "J11.1",
+    "name": "Grippe mit sonstigen Manifestationen der Atemwege, Viren nicht nachgewiesen"
+  },
+  {
+    "code": "J12.9",
+    "name": "Viruspneumonie, nicht näher bezeichnet"
+  },
+  {
+    "code": "J13",
+    "name": "Pneumonie durch Streptococcus pneumoniae"
+  },
+  {
+    "code": "J14",
+    "name": "Pneumonie durch Haemophilus influenzae"
+  },
+  {
+    "code": "J15.0",
+    "name": "Pneumonie durch Klebsiella pneumoniae"
+  },
+  {
+    "code": "J15.2",
+    "name": "Pneumonie durch Staphylokokken"
+  },
+  {
+    "code": "J15.9",
+    "name": "Bakterielle Pneumonie, nicht näher bezeichnet"
+  },
+  {
+    "code": "J18.0",
+    "name": "Bronchopneumonie, nicht näher bezeichnet"
+  },
+  {
+    "code": "J18.1",
+    "name": "Lobärpneumonie, nicht näher bezeichnet"
+  },
+  {
+    "code": "J18.9",
+    "name": "Pneumonie, nicht näher bezeichnet"
+  },
+  {
+    "code": "J20.9",
+    "name": "Akute Bronchitis, nicht näher bezeichnet"
+  },
+  {
+    "code": "J22",
+    "name": "Akute Infektion der unteren Atemwege, nicht näher bezeichnet"
+  },
+  {
+    "code": "J30.1",
+    "name": "Allergische Rhinitis durch Pollen"
+  },
+  {
+    "code": "J30.4",
+    "name": "Allergische Rhinitis, nicht näher bezeichnet"
+  },
+  {
+    "code": "J32.0",
+    "name": "Chronische Kieferhöhlenentzündung"
+  },
+  {
+    "code": "J32.9",
+    "name": "Chronische Sinusitis, nicht näher bezeichnet"
+  },
+  {
+    "code": "J35.0",
+    "name": "Chronische Tonsillitis"
+  },
+  {
+    "code": "J40",
+    "name": "Bronchitis, nicht als akut oder chronisch bezeichnet"
+  },
+  {
+    "code": "J41.0",
+    "name": "Einfache chronische Bronchitis"
+  },
+  {
+    "code": "J42",
+    "name": "Chronische Bronchitis, nicht näher bezeichnet"
+  },
+  {
+    "code": "J43.9",
+    "name": "Emphysem, nicht näher bezeichnet"
+  },
+  {
+    "code": "J44.0",
+    "name": "COPD mit akuter Infektion der unteren Atemwege"
+  },
+  {
+    "code": "J44.1",
+    "name": "COPD mit akuter Exazerbation"
+  },
+  {
+    "code": "J44.9",
+    "name": "COPD, nicht näher bezeichnet"
+  },
+  {
+    "code": "J45.0",
+    "name": "Vorwiegend allergisches Asthma bronchiale"
+  },
+  {
+    "code": "J45.1",
+    "name": "Nichtallergisches Asthma bronchiale"
+  },
+  {
+    "code": "J45.8",
+    "name": "Asthma bronchiale, gemischte Form"
+  },
+  {
+    "code": "J45.9",
+    "name": "Asthma bronchiale, nicht näher bezeichnet"
+  },
+  {
+    "code": "J46",
+    "name": "Status asthmaticus"
+  },
+  {
+    "code": "J47",
+    "name": "Bronchiektasen"
+  },
+  {
+    "code": "J80",
+    "name": "Atemnotsyndrom des Erwachsenen (ARDS)"
+  },
+  {
+    "code": "J81",
+    "name": "Lungenödem"
+  },
+  {
+    "code": "J84.1",
+    "name": "Sonstige interstitielle Lungenkrankheiten mit Fibrose"
+  },
+  {
+    "code": "J84.9",
+    "name": "Interstitielle Lungenkrankheit, nicht näher bezeichnet"
+  },
+  {
+    "code": "J90",
+    "name": "Pleuritis exsudativa (mit Erguss)"
+  },
+  {
+    "code": "J96.0",
+    "name": "Akute respiratorische Insuffizienz"
+  },
+  {
+    "code": "J96.1",
+    "name": "Chronische respiratorische Insuffizienz"
+  },
+  {
+    "code": "J96.9",
+    "name": "Respiratorische Insuffizienz, nicht näher bezeichnet"
+  },
+  {
+    "code": "K20",
+    "name": "Ösophagitis"
+  },
+  {
+    "code": "K21.0",
+    "name": "Gastroösophageale Refluxkrankheit mit Ösophagitis"
+  },
+  {
+    "code": "K21.9",
+    "name": "Gastroösophageale Refluxkrankheit ohne Ösophagitis"
+  },
+  {
+    "code": "K25.0",
+    "name": "Magenulkus, akut mit Blutung"
+  },
+  {
+    "code": "K25.3",
+    "name": "Magenulkus, akut ohne Blutung oder Perforation"
+  },
+  {
+    "code": "K25.7",
+    "name": "Magenulkus, chronisch ohne Blutung oder Perforation"
+  },
+  {
+    "code": "K25.9",
+    "name": "Magenulkus, nicht näher bezeichnet"
+  },
+  {
+    "code": "K26.0",
+    "name": "Duodenalulkus, akut mit Blutung"
+  },
+  {
+    "code": "K26.9",
+    "name": "Duodenalulkus, nicht näher bezeichnet"
+  },
+  {
+    "code": "K29.0",
+    "name": "Akute hämorrhagische Gastritis"
+  },
+  {
+    "code": "K29.5",
+    "name": "Chronische Gastritis, nicht näher bezeichnet"
+  },
+  {
+    "code": "K29.7",
+    "name": "Gastritis, nicht näher bezeichnet"
+  },
+  {
+    "code": "K30",
+    "name": "Funktionelle Dyspepsie"
+  },
+  {
+    "code": "K37",
+    "name": "Appendizitis, nicht näher bezeichnet"
+  },
+  {
+    "code": "K40.9",
+    "name": "Inguinalhernie ohne Obstruktion oder Gangrän"
+  },
+  {
+    "code": "K43.9",
+    "name": "Bauchwandhernie ohne Obstruktion oder Gangrän"
+  },
+  {
+    "code": "K44.9",
+    "name": "Zwerchfellhernie ohne Obstruktion oder Gangrän"
+  },
+  {
+    "code": "K50.0",
+    "name": "Crohn-Krankheit des Dünndarmes"
+  },
+  {
+    "code": "K50.1",
+    "name": "Crohn-Krankheit des Dickdarmes"
+  },
+  {
+    "code": "K50.9",
+    "name": "Crohn-Krankheit, nicht näher bezeichnet"
+  },
+  {
+    "code": "K51.0",
+    "name": "Ulzeröse Enterokolitis"
+  },
+  {
+    "code": "K51.2",
+    "name": "Ulzeröse Proktitis"
+  },
+  {
+    "code": "K51.9",
+    "name": "Colitis ulcerosa, nicht näher bezeichnet"
+  },
   {
     "code": "K52.9",
     "name": "Nichtinfektiöse Gastroenteritis und Kolitis, nicht näher bezeichnet"
   },
-  { "code": "I65.2", "name": "Verschluss und Stenose der A. carotis" },
-  { "code": "M17", "name": "Gonarthrose" },
-  { "code": "E21.1", "name": "Sekundärer Hyperparathyreoidismus, anderenorts nicht klassifiziert" },
-  { "code": "F20.9", "name": "Schizophrenie, nicht näher bezeichnet" },
-  { "code": "M05.9", "name": "Seropositive chronische Polyarthritis, nicht näher bezeichnet" },
-  { "code": "I34.1", "name": "Mitralklappenprolaps" },
-  { "code": "K74.6", "name": "Sonstige und nicht näher bezeichnete Zirrhose der Leber" },
-  { "code": "M54.9", "name": "Rückenschmerzen, nicht näher bezeichnet" },
-  { "code": "F43.1", "name": "Posttraumatische Belastungsstörung" },
-  { "code": "I11.0", "name": "Hypertensive Herzkrankheit mit (kongestiver) Herzinsuffizienz" },
-  { "code": "M62.5", "name": "Muskelschwund und Atrophie, anderenorts nicht klassifiziert" },
-  { "code": "E07.9", "name": "Krankheit der Schilddrüse, nicht näher bezeichnet" },
-  { "code": "I25.2", "name": "Alter Myokardinfarkt" },
-  { "code": "M23.4", "name": "Sonstige Verletzungen des Innenmeniskus" },
-  { "code": "F10.0", "name": "Akute Intoxikation (akuter Rausch) durch Alkohol" },
-  { "code": "M51.3", "name": "Sonstige näher bezeichnete Bandscheibenschäden" },
   {
-    "code": "E53.8",
-    "name": "Mangel an sonstigen näher bezeichneten Vitaminen des Vitamin-B-Komplexes"
+    "code": "K57.3",
+    "name": "Divertikulose des Dickdarmes ohne Perforation oder Abszess"
   },
-  { "code": "I42.9", "name": "Kardiomyopathie, nicht näher bezeichnet" },
-  { "code": "M76.6", "name": "Achillodynie" },
-  { "code": "F45.0", "name": "Somatisierungsstörung" },
-  { "code": "K56.4", "name": "Sonstiger Darmverschluss" },
-  { "code": "M50", "name": "Zervikale Bandscheibenschäden" },
-  { "code": "E66.0", "name": "Adipositas durch übermäßige Kalorienzufuhr" },
-  { "code": "M16.9", "name": "Coxarthrose, nicht näher bezeichnet" },
-  { "code": "I67.8", "name": "Sonstige näher bezeichnete zerebrovaskuläre Krankheiten" },
-  { "code": "M79.7", "name": "Fibromyalgie" },
-  { "code": "F33.4", "name": "Rezidivierende depressive Störung, gegenwärtig remittiert" },
-  { "code": "I25.6", "name": "Stumme Myokardischämie" },
-  { "code": "M54.0", "name": "Pannikulitis, die Hals und Rücken betrifft" },
-  { "code": "E11.3", "name": "Diabetes mellitus Typ 2 mit Augenkomplikationen" },
-  { "code": "K86.8", "name": "Sonstige näher bezeichnete Krankheiten des Pankreas" },
-  { "code": "M23.8", "name": "Sonstige innere Kniegelenksderangements" },
-  { "code": "F40.2", "name": "Spezifische (isolierte) Phobien" },
-  { "code": "I69.4", "name": "Folgen einer nicht näher bezeichneten Zerebrovaskularität" },
-  { "code": "M51", "name": "Sonstige Bandscheibenschäden" },
-  { "code": "E16.0", "name": "Arzneimittelinduzierte Hypoglykämie ohne Koma" },
-  { "code": "M76.8", "name": "Sonstige Enthesopathie der unteren Extremität" },
-  { "code": "I67.2", "name": "Zerebrale Atherosklerose" },
   {
-    "code": "F33.3",
-    "name": "Rezidivierende depressive Störung, gegenwärtig schwere Episode mit psychotischen Symptomen"
+    "code": "K57.9",
+    "name": "Divertikulose des Darmes, Teil nicht näher bezeichnet"
   },
-  { "code": "M19.2", "name": "Sonstige sekundäre Arthrose" },
-  { "code": "E66", "name": "Adipositas" },
-  { "code": "M70.6", "name": "Trochantertendinose" },
-  { "code": "I25.8", "name": "Sonstige Formen der chronischen ischämischen Herzkrankheit" },
-  { "code": "F31", "name": "Bipolare affektive Störung" },
-  { "code": "M23", "name": "Gelenkknorpelschaden des Kniegelenks" },
-  { "code": "K90.0", "name": "Zöliakie" },
-  { "code": "M79.6", "name": "Schmerzen in den Extremitäten" },
-  { "code": "I69", "name": "Folgen einer Zerebrovaskularität" },
-  { "code": "E11.5", "name": "Diabetes mellitus Typ 2 mit peripheren vaskulären Komplikationen" },
-  { "code": "M51.0", "name": "Lumbale und sonstige Bandscheibenschäden mit Myelopathie" },
-  { "code": "F41", "name": "Sonstige Angststörungen" },
-  { "code": "I83", "name": "Varikose der unteren Extremitäten" },
-  { "code": "M50.1", "name": "Zervikaler Bandscheibenschaden mit Radikulopathie" },
   {
-    "code": "E14.6",
-    "name": "Diabetes mellitus, nicht näher bezeichnet, mit sonstigen näher bezeichneten Komplikationen"
+    "code": "K58.0",
+    "name": "Reizdarmsyndrom mit Diarrhö"
   },
-  { "code": "M15", "name": "Polyarthrose" },
-  { "code": "I50.1", "name": "Linksherzinsuffizienz" },
-  { "code": "F32", "name": "Depressive Episode" },
-  { "code": "M62", "name": "Sonstige Muskelkrankheiten" },
-  { "code": "E10", "name": "Insulinpflichtiger Diabetes mellitus" },
-  { "code": "I35", "name": "Krankheiten der Aortenklappe" },
-  { "code": "M79", "name": "Sonstige Krankheiten des Weichteilgewebes" },
-  { "code": "K21", "name": "Gastroösophageale Refluxkrankheit" },
-  { "code": "F33", "name": "Rezidivierende depressive Störung" },
-  { "code": "M17", "name": "Gonarthrose" },
-  { "code": "E11", "name": "Nicht-insulinpflichtiger Diabetes mellitus" },
-  { "code": "I25", "name": "Chronische ischämische Herzkrankheit" },
-  { "code": "M54", "name": "Rückenschmerz" },
-  { "code": "F41.3", "name": "Gemischte Angst und depressive Störung" },
-  { "code": "M25.6", "name": "Gelenksteife" },
-  { "code": "I70", "name": "Atherosklerose" },
-  { "code": "E03", "name": "Sonstige Hypothyreose" },
-  { "code": "M19.1", "name": "Sekundäre Arthrose" },
-  { "code": "F17", "name": "Psychische und Verhaltensstörungen durch Tabak" },
-  { "code": "I42", "name": "Kardiomyopathie" },
-  { "code": "M76", "name": "Enthesopathie der unteren Extremität" },
-  { "code": "K76", "name": "Sonstige Krankheiten der Leber" },
-  { "code": "J32", "name": "Chronische Sinusitis" },
-  { "code": "F51", "name": "Nichtorganische Schlafstörungen" },
-  { "code": "M77", "name": "Enthesopathie" },
-  { "code": "I63", "name": "Hirninfarkt" },
-  { "code": "E55", "name": "Vitamin-D-Mangel" },
-  { "code": "M72", "name": "Fibromatöse Krankheiten" },
-  { "code": "I67", "name": "Sonstige zerebrovaskuläre Krankheiten" },
-  { "code": "F44", "name": "Dissoziative Störungen" },
-  { "code": "M65", "name": "Synovitis und Tenosynovitis" },
-  { "code": "K80", "name": "Cholelithiasis" },
-  { "code": "F43", "name": "Reaktionen auf schwere Belastungen" },
-  { "code": "M10", "name": "Gicht" },
-  { "code": "I36", "name": "Krankheiten der Trikuspidalklappe" },
-  { "code": "E16", "name": "Sonstige Krankheiten der Glukosehomöostase" },
-  { "code": "M67", "name": "Sonstige Krankheiten der Synovialis" },
-  { "code": "I48.1", "name": "Vorhofflattern" },
-  { "code": "F45", "name": "Somatoforme Störungen" },
-  { "code": "M16", "name": "Coxarthrose" },
-  { "code": "I65", "name": "Verschluss und Stenose extrakranialer Arterien" },
-  { "code": "E21", "name": "Hyperparathyreoidismus" },
-  { "code": "F20", "name": "Schizophrenie" },
-  { "code": "M05", "name": "Seropositive chronische Polyarthritis" },
-  { "code": "I34", "name": "Krankheiten der Mitralklappe" },
-  { "code": "K74", "name": "Fibrose und Zirrhose der Leber" },
-  { "code": "F40", "name": "Phobische Störungen" },
-  { "code": "M70", "name": "Krankheiten durch Humerus-Druck" },
-  { "code": "E53", "name": "Mangel an Vitaminen der B-Gruppe" },
-  { "code": "I25.10", "name": "Koronare Herzkrankheit ohne Angabe einer Risikokonstellation" },
-  { "code": "M54.50", "name": "Kreuzschmerz ohne Angabe von Risikofaktoren" },
-  { "code": "E11.90", "name": "Diabetes mellitus Typ 2 ohne Komplikationen, nicht entzündlich" },
-  { "code": "I10.00", "name": "Primäre Hypertonie ohne Angabe von Risikofaktoren" }
+  {
+    "code": "K58.9",
+    "name": "Reizdarmsyndrom ohne Diarrhö"
+  },
+  {
+    "code": "K59.0",
+    "name": "Obstipation"
+  },
+  {
+    "code": "K59.1",
+    "name": "Funktionelle Diarrhö"
+  },
+  {
+    "code": "K64.0",
+    "name": "Hämorrhoiden 1. Grades"
+  },
+  {
+    "code": "K64.1",
+    "name": "Hämorrhoiden 2. Grades"
+  },
+  {
+    "code": "K64.2",
+    "name": "Hämorrhoiden 3. Grades"
+  },
+  {
+    "code": "K64.3",
+    "name": "Hämorrhoiden 4. Grades"
+  },
+  {
+    "code": "K64.9",
+    "name": "Hämorrhoiden, nicht näher bezeichnet"
+  },
+  {
+    "code": "K70.0",
+    "name": "Alkoholische Fettleber"
+  },
+  {
+    "code": "K70.1",
+    "name": "Alkoholische Hepatitis"
+  },
+  {
+    "code": "K70.3",
+    "name": "Alkoholische Leberzirrhose"
+  },
+  {
+    "code": "K72.0",
+    "name": "Akutes und subakutes Leberversagen"
+  },
+  {
+    "code": "K72.1",
+    "name": "Chronisches Leberversagen"
+  },
+  {
+    "code": "K73.9",
+    "name": "Chronische Hepatitis, nicht näher bezeichnet"
+  },
+  {
+    "code": "K74.3",
+    "name": "Primäre biliäre Zirrhose"
+  },
+  {
+    "code": "K74.6",
+    "name": "Sonstige und nicht näher bezeichnete Leberzirrhose"
+  },
+  {
+    "code": "K75.4",
+    "name": "Autoimmunhepatitis"
+  },
+  {
+    "code": "K76.0",
+    "name": "Fettleber, anderenorts nicht klassifiziert"
+  },
+  {
+    "code": "K76.9",
+    "name": "Leberkrankheit, nicht näher bezeichnet"
+  },
+  {
+    "code": "K80.1",
+    "name": "Gallenblasenstein mit sonstiger Cholezystitis"
+  },
+  {
+    "code": "K80.2",
+    "name": "Gallenblasenstein ohne Cholezystitis"
+  },
+  {
+    "code": "K80.5",
+    "name": "Choledocholithiasis ohne Cholangitis oder Cholezystitis"
+  },
+  {
+    "code": "K81.0",
+    "name": "Akute Cholezystitis"
+  },
+  {
+    "code": "K81.1",
+    "name": "Chronische Cholezystitis"
+  },
+  {
+    "code": "K85.0",
+    "name": "Idiopathische akute Pankreatitis"
+  },
+  {
+    "code": "K85.1",
+    "name": "Biliäre akute Pankreatitis"
+  },
+  {
+    "code": "K85.9",
+    "name": "Akute Pankreatitis, nicht näher bezeichnet"
+  },
+  {
+    "code": "K86.1",
+    "name": "Sonstige chronische Pankreatitis"
+  },
+  {
+    "code": "K90.0",
+    "name": "Zöliakie"
+  },
+  {
+    "code": "K91.1",
+    "name": "Magenentleerungsstörung nach Magenoperation"
+  },
+  {
+    "code": "K91.2",
+    "name": "Malabsorption nach chirurgischem Eingriff"
+  },
+  {
+    "code": "K91.3",
+    "name": "Postoperativer Darmverschluss"
+  },
+  {
+    "code": "K92.0",
+    "name": "Hämatemesis"
+  },
+  {
+    "code": "K92.1",
+    "name": "Meläna"
+  },
+  {
+    "code": "K92.2",
+    "name": "Gastrointestinale Blutung, nicht näher bezeichnet"
+  },
+  {
+    "code": "L02.4",
+    "name": "Hautabszess, Furunkel und Karbunkel der Extremität"
+  },
+  {
+    "code": "L03.1",
+    "name": "Phlegmone an sonstigen Teilen der Extremitäten"
+  },
+  {
+    "code": "L03.9",
+    "name": "Phlegmone, nicht näher bezeichnet"
+  },
+  {
+    "code": "L12.0",
+    "name": "Bullöses Pemphigoid"
+  },
+  {
+    "code": "L20.0",
+    "name": "Besnier-Prurigo"
+  },
+  {
+    "code": "L20.9",
+    "name": "Atopisches Ekzem, nicht näher bezeichnet"
+  },
+  {
+    "code": "L21.0",
+    "name": "Seborrhö des Kopfes"
+  },
+  {
+    "code": "L21.9",
+    "name": "Seborrhoisches Ekzem, nicht näher bezeichnet"
+  },
+  {
+    "code": "L23.9",
+    "name": "Allergisches Kontaktekzem, nicht näher bezeichnet"
+  },
+  {
+    "code": "L24.9",
+    "name": "Toxisches Kontaktekzem, nicht näher bezeichnet"
+  },
+  {
+    "code": "L25.9",
+    "name": "Nicht näher bezeichnetes Kontaktekzem"
+  },
+  {
+    "code": "L27.0",
+    "name": "Generalisierte Hauteruption durch Arzneimittel und Drogen"
+  },
+  {
+    "code": "L29.9",
+    "name": "Pruritus, nicht näher bezeichnet"
+  },
+  {
+    "code": "L30.9",
+    "name": "Dermatitis, nicht näher bezeichnet"
+  },
+  {
+    "code": "L40.0",
+    "name": "Psoriasis vulgaris"
+  },
+  {
+    "code": "L40.1",
+    "name": "Generalisierte pustulöse Psoriasis"
+  },
+  {
+    "code": "L40.5",
+    "name": "Psoriasis-Arthritis"
+  },
+  {
+    "code": "L40.9",
+    "name": "Psoriasis, nicht näher bezeichnet"
+  },
+  {
+    "code": "L50.0",
+    "name": "Allergische Urtikaria"
+  },
+  {
+    "code": "L50.9",
+    "name": "Urtikaria, nicht näher bezeichnet"
+  },
+  {
+    "code": "L57.0",
+    "name": "Aktinische Keratose"
+  },
+  {
+    "code": "L70.0",
+    "name": "Acne vulgaris"
+  },
+  {
+    "code": "L80",
+    "name": "Vitiligo"
+  },
+  {
+    "code": "L82",
+    "name": "Seborrhoeische Keratose"
+  },
+  {
+    "code": "L84",
+    "name": "Clavi und Schwielen"
+  },
+  {
+    "code": "L85.3",
+    "name": "Xerosis cutis"
+  },
+  {
+    "code": "L89.0",
+    "name": "Dekubitalgeschwür Grad I"
+  },
+  {
+    "code": "L89.1",
+    "name": "Dekubitalgeschwür Grad II"
+  },
+  {
+    "code": "L89.2",
+    "name": "Dekubitalgeschwür Grad III"
+  },
+  {
+    "code": "L89.3",
+    "name": "Dekubitalgeschwür Grad IV"
+  },
+  {
+    "code": "L89.9",
+    "name": "Dekubitalgeschwür, nicht näher bezeichnet"
+  },
+  {
+    "code": "L90.5",
+    "name": "Narbenzustände und Fibrosen der Haut"
+  },
+  {
+    "code": "L97",
+    "name": "Ulcus cruris, anderenorts nicht klassifiziert"
+  },
+  {
+    "code": "L98.4",
+    "name": "Chronisches Ulkus der Haut, anderenorts nicht klassifiziert"
+  },
+  {
+    "code": "M05.3",
+    "name": "Rheumatoide Arthritis mit Beteiligung anderer Organe"
+  },
+  {
+    "code": "M05.9",
+    "name": "Seronegative rheumatoide Arthritis, nicht näher bezeichnet"
+  },
+  {
+    "code": "M06.0",
+    "name": "Seronegative rheumatoide Arthritis"
+  },
+  {
+    "code": "M06.9",
+    "name": "Rheumatoide Arthritis, nicht näher bezeichnet"
+  },
+  {
+    "code": "M10.0",
+    "name": "Idiopathische Gicht"
+  },
+  {
+    "code": "M10.9",
+    "name": "Gicht, nicht näher bezeichnet"
+  },
+  {
+    "code": "M13.9",
+    "name": "Arthritis, nicht näher bezeichnet"
+  },
+  {
+    "code": "M15.0",
+    "name": "Primäre generalisierte Arthrose"
+  },
+  {
+    "code": "M15.1",
+    "name": "Heberden-Knoten mit Arthropathie"
+  },
+  {
+    "code": "M15.2",
+    "name": "Bouchard-Knoten mit Arthropathie"
+  },
+  {
+    "code": "M16.0",
+    "name": "Primäre Koxarthrose, beidseitig"
+  },
+  {
+    "code": "M16.1",
+    "name": "Sonstige primäre Koxarthrose"
+  },
+  {
+    "code": "M16.9",
+    "name": "Koxarthrose, nicht näher bezeichnet"
+  },
+  {
+    "code": "M17.0",
+    "name": "Primäre Gonarthrose, beidseitig"
+  },
+  {
+    "code": "M17.1",
+    "name": "Sonstige primäre Gonarthrose"
+  },
+  {
+    "code": "M17.9",
+    "name": "Gonarthrose, nicht näher bezeichnet"
+  },
+  {
+    "code": "M19.0",
+    "name": "Primäre Arthrose an sonstigen Gelenken"
+  },
+  {
+    "code": "M19.9",
+    "name": "Arthrose, nicht näher bezeichnet"
+  },
+  {
+    "code": "M20.0",
+    "name": "Deformitäten der Finger"
+  },
+  {
+    "code": "M20.1",
+    "name": "Hallux valgus"
+  },
+  {
+    "code": "M20.2",
+    "name": "Hallux rigidus"
+  },
+  {
+    "code": "M25.0",
+    "name": "Hämarthros"
+  },
+  {
+    "code": "M25.5",
+    "name": "Gelenkschmerz"
+  },
+  {
+    "code": "M34.0",
+    "name": "Progressive systemische Sklerose"
+  },
+  {
+    "code": "M35.0",
+    "name": "Sicca-Syndrom"
+  },
+  {
+    "code": "M40.0",
+    "name": "Haltungsbedingte Kyphose"
+  },
+  {
+    "code": "M41.9",
+    "name": "Skoliose, nicht näher bezeichnet"
+  },
+  {
+    "code": "M43.0",
+    "name": "Spondylolyse"
+  },
+  {
+    "code": "M43.1",
+    "name": "Spondylolisthese"
+  },
+  {
+    "code": "M45",
+    "name": "Spondylitis ankylosans"
+  },
+  {
+    "code": "M47.1",
+    "name": "Sonstige Spondylose mit Radikulopathie"
+  },
+  {
+    "code": "M47.8",
+    "name": "Sonstige Spondylose"
+  },
+  {
+    "code": "M47.9",
+    "name": "Spondylose, nicht näher bezeichnet"
+  },
+  {
+    "code": "M48.0",
+    "name": "Spinalkanalstenose"
+  },
+  {
+    "code": "M50.1",
+    "name": "Zervikale Bandscheibenkrankheit mit Radikulopathie"
+  },
+  {
+    "code": "M50.2",
+    "name": "Sonstige zervikale Bandscheibenverlagerung"
+  },
+  {
+    "code": "M51.1",
+    "name": "Lumbale und sonstige Bandscheibenkrankheiten mit Radikulopathie"
+  },
+  {
+    "code": "M51.2",
+    "name": "Sonstige näher bezeichnete Bandscheibenverlagerung"
+  },
+  {
+    "code": "M51.9",
+    "name": "Nicht näher bezeichnete Bandscheibenkrankheit"
+  },
+  {
+    "code": "M54.1",
+    "name": "Radikulopathie"
+  },
+  {
+    "code": "M54.2",
+    "name": "Zervikalneuralgie"
+  },
+  {
+    "code": "M54.3",
+    "name": "Ischias"
+  },
+  {
+    "code": "M54.4",
+    "name": "Lumbago mit Ischias"
+  },
+  {
+    "code": "M54.5",
+    "name": "Kreuzschmerz"
+  },
+  {
+    "code": "M54.6",
+    "name": "Schmerz im Bereich der Brustwirbelsäule"
+  },
+  {
+    "code": "M54.9",
+    "name": "Rückenschmerzen, nicht näher bezeichnet"
+  },
+  {
+    "code": "M60.9",
+    "name": "Myositis, nicht näher bezeichnet"
+  },
+  {
+    "code": "M62.3",
+    "name": "Immobilisierungssyndrom"
+  },
+  {
+    "code": "M62.5",
+    "name": "Muskelschwund und -atrophie"
+  },
+  {
+    "code": "M65.3",
+    "name": "Schnappender Finger"
+  },
+  {
+    "code": "M65.9",
+    "name": "Synovitis und Tenosynovitis, nicht näher bezeichnet"
+  },
+  {
+    "code": "M72.0",
+    "name": "Palmarfasziose ohne Fibromatose"
+  },
+  {
+    "code": "M75.1",
+    "name": "Rotatorenmanschettenläsion"
+  },
+  {
+    "code": "M75.5",
+    "name": "Bursitis am Schultergelenk"
+  },
+  {
+    "code": "M76.6",
+    "name": "Tendinitis der Achillessehne"
+  },
+  {
+    "code": "M77.1",
+    "name": "Laterale Epikondylitis"
+  },
+  {
+    "code": "M79.0",
+    "name": "Rheumatismus, nicht näher bezeichnet"
+  },
+  {
+    "code": "M79.1",
+    "name": "Myalgie"
+  },
+  {
+    "code": "M79.6",
+    "name": "Schmerz in den Gliedmaßen"
+  },
+  {
+    "code": "M79.7",
+    "name": "Fibromyalgie"
+  },
+  {
+    "code": "M80.0",
+    "name": "Osteoporose mit pathologischer Fraktur durch Menopause"
+  },
+  {
+    "code": "M80.4",
+    "name": "Arzneimittelinduzierte Osteoporose mit pathologischer Fraktur"
+  },
+  {
+    "code": "M80.9",
+    "name": "Osteoporose mit pathologischer Fraktur, nicht näher bezeichnet"
+  },
+  {
+    "code": "M81.0",
+    "name": "Osteoporose nach der Menopause"
+  },
+  {
+    "code": "M81.1",
+    "name": "Osteoporose nach chirurgischer Ausschaltung der Eierstöcke"
+  },
+  {
+    "code": "M81.4",
+    "name": "Arzneimittelinduzierte Osteoporose"
+  },
+  {
+    "code": "M81.8",
+    "name": "Sonstige Osteoporose"
+  },
+  {
+    "code": "M81.9",
+    "name": "Osteoporose, nicht näher bezeichnet"
+  },
+  {
+    "code": "M84.3",
+    "name": "Stressfraktur"
+  },
+  {
+    "code": "M87.0",
+    "name": "Idiopathische aseptische Knochennekrose"
+  },
+  {
+    "code": "M87.9",
+    "name": "Knochennekrose, nicht näher bezeichnet"
+  },
+  {
+    "code": "M96.0",
+    "name": "Pseudarthrose nach Fusion oder Arthrodese"
+  },
+  {
+    "code": "N00.9",
+    "name": "Akutes nephritisches Syndrom, nicht näher bezeichnet"
+  },
+  {
+    "code": "N10",
+    "name": "Akute tubulointerstitielle Nephritis"
+  },
+  {
+    "code": "N11.0",
+    "name": "Nichtobstruktive chronische Pyelonephritis"
+  },
+  {
+    "code": "N11.9",
+    "name": "Chronische tubulointerstitielle Nephritis, nicht näher bezeichnet"
+  },
+  {
+    "code": "N12",
+    "name": "Tubulointerstitielle Nephritis, weder akut noch chronisch bezeichnet"
+  },
+  {
+    "code": "N17.0",
+    "name": "Akutes Nierenversagen mit tubulärer Nekrose"
+  },
+  {
+    "code": "N17.9",
+    "name": "Akutes Nierenversagen, nicht näher bezeichnet"
+  },
+  {
+    "code": "N18.1",
+    "name": "Chronische Nierenkrankheit, Stadium 1"
+  },
+  {
+    "code": "N18.2",
+    "name": "Chronische Nierenkrankheit, Stadium 2"
+  },
+  {
+    "code": "N18.3",
+    "name": "Chronische Nierenkrankheit, Stadium 3"
+  },
+  {
+    "code": "N18.4",
+    "name": "Chronische Nierenkrankheit, Stadium 4"
+  },
+  {
+    "code": "N18.5",
+    "name": "Chronische Nierenkrankheit, Stadium 5"
+  },
+  {
+    "code": "N18.9",
+    "name": "Chronische Nierenkrankheit, nicht näher bezeichnet"
+  },
+  {
+    "code": "N19",
+    "name": "Nicht näher bezeichnete Niereninsuffizienz"
+  },
+  {
+    "code": "N20.0",
+    "name": "Nierenstein"
+  },
+  {
+    "code": "N20.1",
+    "name": "Ureterstein"
+  },
+  {
+    "code": "N20.9",
+    "name": "Harnstein, nicht näher bezeichnet"
+  },
+  {
+    "code": "N23",
+    "name": "Nicht näher bezeichnete Nierenkolik"
+  },
+  {
+    "code": "N25.0",
+    "name": "Renale Osteodystrophie"
+  },
+  {
+    "code": "N28.0",
+    "name": "Ischämie und Infarkt der Niere"
+  },
+  {
+    "code": "N30.0",
+    "name": "Akute Zystitis"
+  },
+  {
+    "code": "N30.1",
+    "name": "Interstitielle Zystitis"
+  },
+  {
+    "code": "N30.9",
+    "name": "Zystitis, nicht näher bezeichnet"
+  },
+  {
+    "code": "N39.0",
+    "name": "Harnwegsinfektion, Lokalisation nicht näher bezeichnet"
+  },
+  {
+    "code": "N39.3",
+    "name": "Stressinkontinenz"
+  },
+  {
+    "code": "N39.4",
+    "name": "Sonstige näher bezeichnete Harninkontinenz"
+  },
+  {
+    "code": "N39.9",
+    "name": "Krankheit des Harnsystems, nicht näher bezeichnet"
+  },
+  {
+    "code": "N40",
+    "name": "Prostatahyperplasie"
+  },
+  {
+    "code": "N41.0",
+    "name": "Akute Prostatitis"
+  },
+  {
+    "code": "N41.1",
+    "name": "Chronische Prostatitis"
+  },
+  {
+    "code": "N50.9",
+    "name": "Krankheit der männlichen Genitalorgane, nicht näher bezeichnet"
+  },
+  {
+    "code": "N60.1",
+    "name": "Diffuse zystische Mastopathie"
+  },
+  {
+    "code": "N63",
+    "name": "Nicht näher bezeichnete Knoten in der Brust"
+  },
+  {
+    "code": "N70.0",
+    "name": "Akute Salpingitis und Oophoritis"
+  },
+  {
+    "code": "N70.1",
+    "name": "Chronische Salpingitis und Oophoritis"
+  },
+  {
+    "code": "N76.0",
+    "name": "Akute Vaginitis"
+  },
+  {
+    "code": "N76.1",
+    "name": "Subakute und chronische Vaginitis"
+  },
+  {
+    "code": "N80.0",
+    "name": "Endometriose des Uterus"
+  },
+  {
+    "code": "N80.1",
+    "name": "Endometriose der Eierstöcke"
+  },
+  {
+    "code": "N80.9",
+    "name": "Endometriose, nicht näher bezeichnet"
+  },
+  {
+    "code": "N81.1",
+    "name": "Zystozele"
+  },
+  {
+    "code": "N83.2",
+    "name": "Sonstige und nicht näher bezeichnete Ovarialzysten"
+  },
+  {
+    "code": "N85.0",
+    "name": "Glanduläre Endometriumhyperplasie"
+  },
+  {
+    "code": "N91.0",
+    "name": "Primäre Amenorrhö"
+  },
+  {
+    "code": "N91.2",
+    "name": "Amenorrhö, nicht näher bezeichnet"
+  },
+  {
+    "code": "N92.0",
+    "name": "Regelmäßige Menorrhagie und Polymenorrhö"
+  },
+  {
+    "code": "N92.4",
+    "name": "Unregelmäßige Menstruation"
+  },
+  {
+    "code": "N94.0",
+    "name": "Dyspareunie"
+  },
+  {
+    "code": "N94.3",
+    "name": "Prämenstruelles Spannungssyndrom"
+  },
+  {
+    "code": "N95.1",
+    "name": "Menopause und weibliches Klimakterium"
+  },
+  {
+    "code": "N95.2",
+    "name": "Postmenopausale atrophische Vaginitis"
+  },
+  {
+    "code": "N99.0",
+    "name": "Postoperative Niereninsuffizienz"
+  },
+  {
+    "code": "R00.0",
+    "name": "Tachykardie, nicht näher bezeichnet"
+  },
+  {
+    "code": "R00.1",
+    "name": "Bradykardie, nicht näher bezeichnet"
+  },
+  {
+    "code": "R00.8",
+    "name": "Sonstige und nicht näher bezeichnete Herzrhythmusstörungen"
+  },
+  {
+    "code": "R05",
+    "name": "Husten"
+  },
+  {
+    "code": "R06.0",
+    "name": "Dyspnoe"
+  },
+  {
+    "code": "R07.0",
+    "name": "Halsschmerzen"
+  },
+  {
+    "code": "R07.3",
+    "name": "Sonstiger Brustschmerz"
+  },
+  {
+    "code": "R07.4",
+    "name": "Brustschmerz, nicht näher bezeichnet"
+  },
+  {
+    "code": "R09.2",
+    "name": "Atemstillstand"
+  },
+  {
+    "code": "R10.0",
+    "name": "Akutes Abdomen"
+  },
+  {
+    "code": "R10.1",
+    "name": "Schmerzen im Oberbauch"
+  },
+  {
+    "code": "R10.4",
+    "name": "Sonstige und nicht näher bezeichnete Bauchschmerzen"
+  },
+  {
+    "code": "R11",
+    "name": "Übelkeit und Erbrechen"
+  },
+  {
+    "code": "R12",
+    "name": "Sodbrennen"
+  },
+  {
+    "code": "R13",
+    "name": "Dysphagie"
+  },
+  {
+    "code": "R15",
+    "name": "Stuhlinkontinenz"
+  },
+  {
+    "code": "R20.2",
+    "name": "Parästhesie der Haut"
+  },
+  {
+    "code": "R25.2",
+    "name": "Krampf und Spasmus"
+  },
+  {
+    "code": "R26.0",
+    "name": "Ataktischer Gang"
+  },
+  {
+    "code": "R26.1",
+    "name": "Spastischer Gang"
+  },
+  {
+    "code": "R26.3",
+    "name": "Immobilität"
+  },
+  {
+    "code": "R27.0",
+    "name": "Ataxie, nicht näher bezeichnet"
+  },
+  {
+    "code": "R29.6",
+    "name": "Neigung zu Stürzen"
+  },
+  {
+    "code": "R30.0",
+    "name": "Dysurie"
+  },
+  {
+    "code": "R31",
+    "name": "Nicht näher bezeichnete Hämaturie"
+  },
+  {
+    "code": "R32",
+    "name": "Nicht näher bezeichnete Harninkontinenz"
+  },
+  {
+    "code": "R33",
+    "name": "Harnverhalt"
+  },
+  {
+    "code": "R41.3",
+    "name": "Sonstige Gedächtnisstörungen"
+  },
+  {
+    "code": "R42",
+    "name": "Schwindel und Taumel"
+  },
+  {
+    "code": "R45.1",
+    "name": "Unruhe und Erregung"
+  },
+  {
+    "code": "R47.0",
+    "name": "Dysphasie und Aphasie"
+  },
+  {
+    "code": "R50.0",
+    "name": "Fieber mit Schüttelfrost"
+  },
+  {
+    "code": "R50.9",
+    "name": "Fieber, nicht näher bezeichnet"
+  },
+  {
+    "code": "R51",
+    "name": "Kopfschmerz"
+  },
+  {
+    "code": "R52.1",
+    "name": "Chronischer unstillbarer Schmerz"
+  },
+  {
+    "code": "R52.2",
+    "name": "Sonstiger chronischer Schmerz"
+  },
+  {
+    "code": "R52.9",
+    "name": "Schmerz, nicht näher bezeichnet"
+  },
+  {
+    "code": "R53",
+    "name": "Unwohlsein und Ermüdung"
+  },
+  {
+    "code": "R54",
+    "name": "Senilität"
+  },
+  {
+    "code": "R55",
+    "name": "Synkope und Kollaps"
+  },
+  {
+    "code": "R56.0",
+    "name": "Febrile Krämpfe"
+  },
+  {
+    "code": "R60.0",
+    "name": "Lokalisiertes Ödem"
+  },
+  {
+    "code": "R60.9",
+    "name": "Ödem, nicht näher bezeichnet"
+  },
+  {
+    "code": "R63.0",
+    "name": "Anorexie"
+  },
+  {
+    "code": "R63.4",
+    "name": "Abnorme Gewichtsabnahme"
+  },
+  {
+    "code": "R63.5",
+    "name": "Abnorme Gewichtszunahme"
+  },
+  {
+    "code": "R73.0",
+    "name": "Abnorme Glukosetoleranz"
+  },
+  {
+    "code": "R73.9",
+    "name": "Hyperglykämie, nicht näher bezeichnet"
+  },
+  {
+    "code": "R91",
+    "name": "Abnorme Befunde bei bildgebender Diagnostik der Lunge"
+  },
+  {
+    "code": "R93.0",
+    "name": "Abnorme Befunde bei bildgebender Diagnostik des Schädels und Kopfes"
+  },
+  {
+    "code": "R93.1",
+    "name": "Abnorme Befunde bei bildgebender Diagnostik des Herzens und des Kreislaufes"
+  },
+  {
+    "code": "R93.4",
+    "name": "Abnorme Befunde bei bildgebender Diagnostik der Bauchorgane"
+  },
+  {
+    "code": "R99",
+    "name": "Sonstige ungenau bezeichnete und nicht näher bezeichnete Todesursachen"
+  },
+  {
+    "code": "A00.9",
+    "name": "Cholera, nicht näher bezeichnet"
+  },
+  {
+    "code": "A01.0",
+    "name": "Typhus abdominalis"
+  },
+  {
+    "code": "A02.0",
+    "name": "Salmonellenenteritis"
+  },
+  {
+    "code": "A02.1",
+    "name": "Salmonellensepsis"
+  },
+  {
+    "code": "A04.0",
+    "name": "Enteropathogene Escherichia-coli-Infektion"
+  },
+  {
+    "code": "A04.7",
+    "name": "Enterokolitis durch Clostridium difficile"
+  },
+  {
+    "code": "A04.9",
+    "name": "Bakterielle Darminfektionen, nicht näher bezeichnet"
+  },
+  {
+    "code": "A08.0",
+    "name": "Enteritis durch Rotaviren"
+  },
+  {
+    "code": "A08.1",
+    "name": "Akute gastroenteritische Infektion durch Norovirus"
+  },
+  {
+    "code": "A09",
+    "name": "Sonstige und nicht näher bezeichnete Gastroenteritis und Kolitis"
+  },
+  {
+    "code": "A15.0",
+    "name": "Tuberkulose der Lunge mit Nachweis durch Sputummikroskopie"
+  },
+  {
+    "code": "A15.9",
+    "name": "Erkrankung an Atemwegen durch Mycobacterium tuberculosis"
+  },
+  {
+    "code": "A39.0",
+    "name": "Meningokokken-Meningitis"
+  },
+  {
+    "code": "A40.0",
+    "name": "Sepsis durch Streptokokken der Gruppe A"
+  },
+  {
+    "code": "A40.3",
+    "name": "Sepsis durch Streptococcus pneumoniae"
+  },
+  {
+    "code": "A40.9",
+    "name": "Streptokokkensepsis, nicht näher bezeichnet"
+  },
+  {
+    "code": "A41.0",
+    "name": "Sepsis durch Staphylococcus aureus"
+  },
+  {
+    "code": "A41.5",
+    "name": "Sepsis durch sonstige gramnegative Erreger"
+  },
+  {
+    "code": "A41.9",
+    "name": "Sepsis, nicht näher bezeichnet"
+  },
+  {
+    "code": "A46",
+    "name": "Erysipel"
+  },
+  {
+    "code": "A49.0",
+    "name": "Staphylokokkeninfektion, nicht näher bezeichnet"
+  },
+  {
+    "code": "A49.1",
+    "name": "Streptokokkeninfektion, nicht näher bezeichnet"
+  },
+  {
+    "code": "A53.9",
+    "name": "Syphilis, nicht näher bezeichnet"
+  },
+  {
+    "code": "A54.9",
+    "name": "Gonokokkeninfektion, nicht näher bezeichnet"
+  },
+  {
+    "code": "A56.0",
+    "name": "Chlamydieninfektion der unteren Geschlechtsorgane"
+  },
+  {
+    "code": "A63.0",
+    "name": "Anogenitale Warzen"
+  },
+  {
+    "code": "A69.2",
+    "name": "Lyme-Krankheit"
+  },
+  {
+    "code": "A87.9",
+    "name": "Virale Meningitis, nicht näher bezeichnet"
+  },
+  {
+    "code": "B00.1",
+    "name": "Herpetisches Ekzem"
+  },
+  {
+    "code": "B00.9",
+    "name": "Herpes-simplex-Infektion, nicht näher bezeichnet"
+  },
+  {
+    "code": "B02.2",
+    "name": "Zoster mit sonstiger Beteiligung des Nervensystems"
+  },
+  {
+    "code": "B02.9",
+    "name": "Zoster ohne Komplikation"
+  },
+  {
+    "code": "B05.9",
+    "name": "Masern ohne Komplikation"
+  },
+  {
+    "code": "B06.9",
+    "name": "Röteln ohne Komplikation"
+  },
+  {
+    "code": "B07",
+    "name": "Viruswarzen"
+  },
+  {
+    "code": "B15.9",
+    "name": "Akute Hepatitis A ohne Leberversagen"
+  },
+  {
+    "code": "B16.9",
+    "name": "Akute Hepatitis B ohne Deltaagenz und ohne Leberversagen"
+  },
+  {
+    "code": "B18.0",
+    "name": "Chronische Hepatitis B mit Deltaagenz"
+  },
+  {
+    "code": "B18.1",
+    "name": "Chronische Hepatitis B ohne Deltaagenz"
+  },
+  {
+    "code": "B18.2",
+    "name": "Chronische Hepatitis C"
+  },
+  {
+    "code": "B19.9",
+    "name": "Nicht näher bezeichnete Virushepatitis ohne Leberversagen"
+  },
+  {
+    "code": "B24",
+    "name": "Nicht näher bezeichnete HIV-Krankheit"
+  },
+  {
+    "code": "B25.9",
+    "name": "Zytomegalievirus-Krankheit, nicht näher bezeichnet"
+  },
+  {
+    "code": "B26.9",
+    "name": "Mumps ohne Komplikation"
+  },
+  {
+    "code": "B34.9",
+    "name": "Viruskrankheit, nicht näher bezeichnet"
+  },
+  {
+    "code": "B35.1",
+    "name": "Tinea unguium"
+  },
+  {
+    "code": "B35.3",
+    "name": "Tinea pedis"
+  },
+  {
+    "code": "B36.0",
+    "name": "Pityriasis versicolor"
+  },
+  {
+    "code": "B37.0",
+    "name": "Candida-Stomatitis"
+  },
+  {
+    "code": "B37.3",
+    "name": "Candida-Vulvovaginitis"
+  },
+  {
+    "code": "B37.9",
+    "name": "Candidiasis, nicht näher bezeichnet"
+  },
+  {
+    "code": "B86",
+    "name": "Skabies"
+  },
+  {
+    "code": "C15.9",
+    "name": "Bösartige Neubildung des Ösophagus, nicht näher bezeichnet"
+  },
+  {
+    "code": "C16.0",
+    "name": "Bösartige Neubildung des Mageneinganges"
+  },
+  {
+    "code": "C16.9",
+    "name": "Bösartige Neubildung des Magens, nicht näher bezeichnet"
+  },
+  {
+    "code": "C18.0",
+    "name": "Bösartige Neubildung des Caecums"
+  },
+  {
+    "code": "C18.2",
+    "name": "Bösartige Neubildung des Colon ascendens"
+  },
+  {
+    "code": "C18.4",
+    "name": "Bösartige Neubildung des Colon transversum"
+  },
+  {
+    "code": "C18.7",
+    "name": "Bösartige Neubildung des Colon sigmoideum"
+  },
+  {
+    "code": "C18.9",
+    "name": "Bösartige Neubildung des Kolons, nicht näher bezeichnet"
+  },
+  {
+    "code": "C19",
+    "name": "Bösartige Neubildung am Rektosigmoid-Übergang"
+  },
+  {
+    "code": "C20",
+    "name": "Bösartige Neubildung des Rektums"
+  },
+  {
+    "code": "C22.0",
+    "name": "Leberzellkarzinom"
+  },
+  {
+    "code": "C22.1",
+    "name": "Intrahepatisches Gallengangskarzinom"
+  },
+  {
+    "code": "C25.0",
+    "name": "Bösartige Neubildung des Pankreaskopfes"
+  },
+  {
+    "code": "C25.9",
+    "name": "Bösartige Neubildung des Pankreas, nicht näher bezeichnet"
+  },
+  {
+    "code": "C34.1",
+    "name": "Bösartige Neubildung des Oberlappens"
+  },
+  {
+    "code": "C34.9",
+    "name": "Bösartige Neubildung der Bronchien und der Lunge, nicht näher bezeichnet"
+  },
+  {
+    "code": "C43.9",
+    "name": "Bösartiges Melanom der Haut, nicht näher bezeichnet"
+  },
+  {
+    "code": "C44.9",
+    "name": "Sonstiger bösartiger Tumor der Haut, nicht näher bezeichnet"
+  },
+  {
+    "code": "C50.0",
+    "name": "Bösartige Neubildung der Brustwarze und des Warzenhofs"
+  },
+  {
+    "code": "C50.9",
+    "name": "Bösartige Neubildung der Brustdrüse, nicht näher bezeichnet"
+  },
+  {
+    "code": "C53.9",
+    "name": "Bösartige Neubildung der Cervix uteri, nicht näher bezeichnet"
+  },
+  {
+    "code": "C54.1",
+    "name": "Bösartige Neubildung des Endometriums"
+  },
+  {
+    "code": "C56",
+    "name": "Bösartige Neubildung des Ovars"
+  },
+  {
+    "code": "C61",
+    "name": "Bösartige Neubildung der Prostata"
+  },
+  {
+    "code": "C62.9",
+    "name": "Bösartige Neubildung des Hodens, nicht näher bezeichnet"
+  },
+  {
+    "code": "C64",
+    "name": "Bösartige Neubildung der Niere, ausgenommen Nierenbecken"
+  },
+  {
+    "code": "C67.9",
+    "name": "Bösartige Neubildung der Harnblase, nicht näher bezeichnet"
+  },
+  {
+    "code": "C71.9",
+    "name": "Bösartige Neubildung des Gehirns, nicht näher bezeichnet"
+  },
+  {
+    "code": "C73",
+    "name": "Bösartige Neubildung der Schilddrüse"
+  },
+  {
+    "code": "C78.0",
+    "name": "Sekundäre bösartige Neubildung der Lunge"
+  },
+  {
+    "code": "C78.7",
+    "name": "Sekundäre bösartige Neubildung der Leber und der intrahepatischen Gallengänge"
+  },
+  {
+    "code": "C79.5",
+    "name": "Sekundäre bösartige Neubildung des Knochens und Knochenmarks"
+  },
+  {
+    "code": "C80",
+    "name": "Bösartige Neubildung ohne Angabe der Lokalisation"
+  },
+  {
+    "code": "C81.0",
+    "name": "Lymphozytenreiche klassische Hodgkin-Krankheit"
+  },
+  {
+    "code": "C81.9",
+    "name": "Hodgkin-Krankheit, nicht näher bezeichnet"
+  },
+  {
+    "code": "C83.3",
+    "name": "Diffuses großzelliges B-Zell-Lymphom"
+  },
+  {
+    "code": "C85.9",
+    "name": "Non-Hodgkin-Lymphom, nicht näher bezeichnet"
+  },
+  {
+    "code": "C90.0",
+    "name": "Multiples Myelom"
+  },
+  {
+    "code": "C91.0",
+    "name": "Akute lymphatische Leukämie"
+  },
+  {
+    "code": "C91.1",
+    "name": "Chronische lymphatische Leukämie"
+  },
+  {
+    "code": "C92.0",
+    "name": "Akute myeloische Leukämie"
+  },
+  {
+    "code": "C92.1",
+    "name": "Chronische myeloische Leukämie"
+  },
+  {
+    "code": "C92.9",
+    "name": "Myeloische Leukämie, nicht näher bezeichnet"
+  },
+  {
+    "code": "D17.9",
+    "name": "Gutartige Neubildung aus Fettgewebe, nicht näher bezeichnet"
+  },
+  {
+    "code": "D21.9",
+    "name": "Gutartige Neubildung des Bindegewebes, nicht näher bezeichnet"
+  },
+  {
+    "code": "D25.9",
+    "name": "Leiomyom des Uterus, nicht näher bezeichnet"
+  },
+  {
+    "code": "D27",
+    "name": "Gutartige Neubildung des Ovars"
+  },
+  {
+    "code": "D35.0",
+    "name": "Gutartige Neubildung der Nebenniere"
+  },
+  {
+    "code": "D35.1",
+    "name": "Gutartige Neubildung der Hypophyse"
+  },
+  {
+    "code": "D45",
+    "name": "Polycythaemia vera"
+  },
+  {
+    "code": "D46.9",
+    "name": "Myelodysplastisches Syndrom, nicht näher bezeichnet"
+  },
+  {
+    "code": "D50.0",
+    "name": "Eisenmangelanämie durch Blutverlust"
+  },
+  {
+    "code": "D50.9",
+    "name": "Eisenmangelanämie, nicht näher bezeichnet"
+  },
+  {
+    "code": "D51.0",
+    "name": "Vitamin-B12-Mangelanämie durch Intrinsic-Faktor-Mangel"
+  },
+  {
+    "code": "D51.9",
+    "name": "Vitamin-B12-Mangelanämie, nicht näher bezeichnet"
+  },
+  {
+    "code": "D52.0",
+    "name": "Alimentäre Folsäuremangelanämie"
+  },
+  {
+    "code": "D52.9",
+    "name": "Folsäuremangelanämie, nicht näher bezeichnet"
+  },
+  {
+    "code": "D53.9",
+    "name": "Mangelanämie, nicht näher bezeichnet"
+  },
+  {
+    "code": "D61.9",
+    "name": "Aplastische Anämie, nicht näher bezeichnet"
+  },
+  {
+    "code": "D62",
+    "name": "Akute Blutungsanämie"
+  },
+  {
+    "code": "D63.0",
+    "name": "Anämie bei Neubildungen"
+  },
+  {
+    "code": "D63.8",
+    "name": "Anämie bei sonstigen chronischen Krankheiten"
+  },
+  {
+    "code": "D64.9",
+    "name": "Anämie, nicht näher bezeichnet"
+  },
+  {
+    "code": "D68.2",
+    "name": "Hereditäre Gerinnungsfaktorenmangel"
+  },
+  {
+    "code": "D68.9",
+    "name": "Koagulopathie, nicht näher bezeichnet"
+  },
+  {
+    "code": "D69.3",
+    "name": "Idiopathische thrombozytopenische Purpura"
+  },
+  {
+    "code": "D69.6",
+    "name": "Thrombozytopenie, nicht näher bezeichnet"
+  },
+  {
+    "code": "D70",
+    "name": "Agranulozytose"
+  },
+  {
+    "code": "D75.1",
+    "name": "Sekundäre Polyzythämie"
+  },
+  {
+    "code": "H00.0",
+    "name": "Hordeolum und sonstige tiefe Entzündungen der Lider"
+  },
+  {
+    "code": "H01.0",
+    "name": "Blepharitis"
+  },
+  {
+    "code": "H02.0",
+    "name": "Entropium und Trichiasis"
+  },
+  {
+    "code": "H02.1",
+    "name": "Ektropium"
+  },
+  {
+    "code": "H04.3",
+    "name": "Akute und nicht näher bezeichnete Erkrankungen des Tränensacks"
+  },
+  {
+    "code": "H10.0",
+    "name": "Mukopurulente Konjunktivitis"
+  },
+  {
+    "code": "H10.1",
+    "name": "Akute atopische Konjunktivitis"
+  },
+  {
+    "code": "H10.9",
+    "name": "Konjunktivitis, nicht näher bezeichnet"
+  },
+  {
+    "code": "H15.0",
+    "name": "Skleritis"
+  },
+  {
+    "code": "H16.0",
+    "name": "Hornhautgeschwür"
+  },
+  {
+    "code": "H20.0",
+    "name": "Akute und subakute Iridozyklitis"
+  },
+  {
+    "code": "H20.1",
+    "name": "Chronische Iridozyklitis"
+  },
+  {
+    "code": "H25.0",
+    "name": "Beginnender Altersstar"
+  },
+  {
+    "code": "H25.1",
+    "name": "Nukleärer Altersstar"
+  },
+  {
+    "code": "H25.9",
+    "name": "Altersstar, nicht näher bezeichnet"
+  },
+  {
+    "code": "H26.9",
+    "name": "Katarakt, nicht näher bezeichnet"
+  },
+  {
+    "code": "H33.0",
+    "name": "Netzhautablösung mit Rissbildung"
+  },
+  {
+    "code": "H35.3",
+    "name": "Degeneration der Macula und des hinteren Pols"
+  },
+  {
+    "code": "H36.0",
+    "name": "Diabetische Retinopathie"
+  },
+  {
+    "code": "H40.0",
+    "name": "Glaukomverdacht"
+  },
+  {
+    "code": "H40.1",
+    "name": "Primäres Weitwinkelglaukom"
+  },
+  {
+    "code": "H40.2",
+    "name": "Primäres Engwinkelglaukom"
+  },
+  {
+    "code": "H40.9",
+    "name": "Glaukom, nicht näher bezeichnet"
+  },
+  {
+    "code": "H52.0",
+    "name": "Hypermetropie"
+  },
+  {
+    "code": "H52.1",
+    "name": "Myopie"
+  },
+  {
+    "code": "H52.2",
+    "name": "Astigmatismus"
+  },
+  {
+    "code": "H52.4",
+    "name": "Presbyopie"
+  },
+  {
+    "code": "H54.0",
+    "name": "Blindheit, beidseitig"
+  },
+  {
+    "code": "H54.1",
+    "name": "Hochgradige Sehbeeinträchtigung, beidseitig"
+  },
+  {
+    "code": "H60.3",
+    "name": "Sonstige infektiöse äußere Otitis"
+  },
+  {
+    "code": "H61.2",
+    "name": "Zeruminalpfropf"
+  },
+  {
+    "code": "H65.0",
+    "name": "Akute seröse Otitis media"
+  },
+  {
+    "code": "H65.2",
+    "name": "Chronische seröse Otitis media"
+  },
+  {
+    "code": "H65.9",
+    "name": "Nichteitrige Otitis media, nicht näher bezeichnet"
+  },
+  {
+    "code": "H66.0",
+    "name": "Akute eitrige Otitis media"
+  },
+  {
+    "code": "H66.1",
+    "name": "Chronische tubootympanale Otitis media"
+  },
+  {
+    "code": "H66.9",
+    "name": "Otitis media, nicht näher bezeichnet"
+  },
+  {
+    "code": "H70.0",
+    "name": "Akute Mastoiditis"
+  },
+  {
+    "code": "H70.1",
+    "name": "Chronische Mastoiditis"
+  },
+  {
+    "code": "H71",
+    "name": "Cholesteatom des Mittelohrs"
+  },
+  {
+    "code": "H72.9",
+    "name": "Trommelfellperforation, nicht näher bezeichnet"
+  },
+  {
+    "code": "H81.0",
+    "name": "Ménière-Krankheit"
+  },
+  {
+    "code": "H81.3",
+    "name": "Sonstiger peripherer Schwindel"
+  },
+  {
+    "code": "H83.3",
+    "name": "Lärmschwerhörigkeit"
+  },
+  {
+    "code": "H90.3",
+    "name": "Beidseitige sensorineurale Schwerhörigkeit"
+  },
+  {
+    "code": "H90.5",
+    "name": "Nicht näher bezeichnete sensorineurale Schwerhörigkeit"
+  },
+  {
+    "code": "H91.9",
+    "name": "Nicht näher bezeichneter Hörverlust"
+  },
+  {
+    "code": "H92.0",
+    "name": "Otalgie"
+  },
+  {
+    "code": "H93.1",
+    "name": "Tinnitus"
+  },
+  {
+    "code": "O00.1",
+    "name": "Tubargravidität"
+  },
+  {
+    "code": "O03.9",
+    "name": "Spontanabort, vollständig, ohne Komplikation"
+  },
+  {
+    "code": "O10.0",
+    "name": "Vorbestehende essentielle Hypertonie"
+  },
+  {
+    "code": "O14.0",
+    "name": "Mäßige Präeklampsie"
+  },
+  {
+    "code": "O14.1",
+    "name": "Schwere Präeklampsie"
+  },
+  {
+    "code": "O20.0",
+    "name": "Drohende Fehlgeburt"
+  },
+  {
+    "code": "O21.0",
+    "name": "Leichte und mäßige Schwangerschaftsübelkeit"
+  },
+  {
+    "code": "O24.0",
+    "name": "Vorbestehender Diabetes mellitus, Typ 1"
+  },
+  {
+    "code": "O24.4",
+    "name": "Diabetes mellitus, während der Schwangerschaft aufgetreten"
+  },
+  {
+    "code": "O42.0",
+    "name": "Vorzeitiger Blasensprung, Geburtsbeginn innerhalb von 24 Stunden"
+  },
+  {
+    "code": "O48",
+    "name": "Übertragene Schwangerschaft"
+  },
+  {
+    "code": "O60.1",
+    "name": "Vorzeitige Geburt mit vorzeitiger Eröffnungsphase"
+  },
+  {
+    "code": "O80",
+    "name": "Spontangeburt, Einlingsgeburt"
+  },
+  {
+    "code": "O82",
+    "name": "Geburt durch Schnittentbindung"
+  },
+  {
+    "code": "O85",
+    "name": "Puerperalsepsis"
+  },
+  {
+    "code": "O87.1",
+    "name": "Tiefe Phlebothrombose im Wochenbett"
+  },
+  {
+    "code": "O99.0",
+    "name": "Anämie, die Schwangerschaft, Geburt und Wochenbett kompliziert"
+  },
+  {
+    "code": "Q00.0",
+    "name": "Anenzephalie"
+  },
+  {
+    "code": "Q03.9",
+    "name": "Angeborener Hydrozephalus, nicht näher bezeichnet"
+  },
+  {
+    "code": "Q05.9",
+    "name": "Spina bifida, nicht näher bezeichnet"
+  },
+  {
+    "code": "Q20.3",
+    "name": "Diskordante ventrikuloarterielle Verbindung"
+  },
+  {
+    "code": "Q21.0",
+    "name": "Ventrikelseptumdefekt"
+  },
+  {
+    "code": "Q21.1",
+    "name": "Vorhofseptumdefekt"
+  },
+  {
+    "code": "Q21.3",
+    "name": "Fallot-Tetralogie"
+  },
+  {
+    "code": "Q25.0",
+    "name": "Offener Ductus arteriosus Botalli"
+  },
+  {
+    "code": "Q25.1",
+    "name": "Koarktation der Aorta"
+  },
+  {
+    "code": "Q35.9",
+    "name": "Gaumenspalte, nicht näher bezeichnet"
+  },
+  {
+    "code": "Q36.9",
+    "name": "Lippenspalte, nicht näher bezeichnet"
+  },
+  {
+    "code": "Q39.0",
+    "name": "Atresie der Speiseröhre ohne Fistel"
+  },
+  {
+    "code": "Q40.0",
+    "name": "Angeborene Pylorusstenose"
+  },
+  {
+    "code": "Q53.1",
+    "name": "Einseitiger nicht deszendierter Hoden"
+  },
+  {
+    "code": "Q54.0",
+    "name": "Hypospadia glandis"
+  },
+  {
+    "code": "Q65.0",
+    "name": "Angeborene Luxation der Hüfte, einseitig"
+  },
+  {
+    "code": "Q66.0",
+    "name": "Talipes equinovarus"
+  },
+  {
+    "code": "Q78.0",
+    "name": "Osteogenesis imperfecta"
+  },
+  {
+    "code": "Q85.0",
+    "name": "Neurofibromatose"
+  },
+  {
+    "code": "Q90.0",
+    "name": "Trisomie 21"
+  },
+  {
+    "code": "Q90.9",
+    "name": "Down-Syndrom, nicht näher bezeichnet"
+  },
+  {
+    "code": "Q91.3",
+    "name": "Trisomie 18, nicht näher bezeichnet"
+  },
+  {
+    "code": "Q96.9",
+    "name": "Turner-Syndrom, nicht näher bezeichnet"
+  },
+  {
+    "code": "S00.0",
+    "name": "Oberflächliche Verletzung des behaarten Kopfteiles"
+  },
+  {
+    "code": "S06.0",
+    "name": "Gehirnerschütterung"
+  },
+  {
+    "code": "S06.3",
+    "name": "Diffuse Hirnverletzung"
+  },
+  {
+    "code": "S09.9",
+    "name": "Nicht näher bezeichnete Verletzung des Kopfes"
+  },
+  {
+    "code": "S12.2",
+    "name": "Fraktur des zweiten Halswirbels"
+  },
+  {
+    "code": "S20.2",
+    "name": "Kontusion der Brustwand"
+  },
+  {
+    "code": "S22.0",
+    "name": "Fraktur des Brustwirbels"
+  },
+  {
+    "code": "S22.4",
+    "name": "Serienfraktur von Rippen"
+  },
+  {
+    "code": "S32.0",
+    "name": "Fraktur des Lendenwirbels"
+  },
+  {
+    "code": "S32.1",
+    "name": "Fraktur des Kreuzbeins"
+  },
+  {
+    "code": "S32.4",
+    "name": "Fraktur des Acetabulums"
+  },
+  {
+    "code": "S42.0",
+    "name": "Fraktur der Klavikula"
+  },
+  {
+    "code": "S42.2",
+    "name": "Fraktur des Oberarmes"
+  },
+  {
+    "code": "S52.0",
+    "name": "Fraktur des Olekranons"
+  },
+  {
+    "code": "S52.5",
+    "name": "Fraktur des distalen Radius"
+  },
+  {
+    "code": "S62.0",
+    "name": "Fraktur des Kahnbeins"
+  },
+  {
+    "code": "S72.0",
+    "name": "Schenkelhalsfraktur"
+  },
+  {
+    "code": "S72.1",
+    "name": "Pertrochantäre Fraktur"
+  },
+  {
+    "code": "S72.3",
+    "name": "Schaftfraktur des Femur"
+  },
+  {
+    "code": "S82.0",
+    "name": "Patellafraktur"
+  },
+  {
+    "code": "S82.1",
+    "name": "Fraktur des proximalen Unterschenkels"
+  },
+  {
+    "code": "S82.6",
+    "name": "Fraktur des Außenknöchels"
+  },
+  {
+    "code": "S92.0",
+    "name": "Fraktur des Fersenbeins"
+  },
+  {
+    "code": "T36.9",
+    "name": "Vergiftung durch Antibiotika, nicht näher bezeichnet"
+  },
+  {
+    "code": "T39.0",
+    "name": "Vergiftung durch Salicylate"
+  },
+  {
+    "code": "T39.1",
+    "name": "Vergiftung durch 4-Aminophenolderivate"
+  },
+  {
+    "code": "T42.4",
+    "name": "Vergiftung durch Benzodiazepine"
+  },
+  {
+    "code": "T43.2",
+    "name": "Vergiftung durch andere und nicht näher bezeichnete Antidepressiva"
+  },
+  {
+    "code": "T50.9",
+    "name": "Vergiftung durch sonstige und nicht näher bezeichnete Arzneimittel"
+  },
+  {
+    "code": "T58",
+    "name": "Toxische Wirkungen von Kohlenmonoxid"
+  },
+  {
+    "code": "T71",
+    "name": "Asphyxie"
+  },
+  {
+    "code": "T78.0",
+    "name": "Anaphylaktischer Schock durch Nahrungsmittel"
+  },
+  {
+    "code": "T78.1",
+    "name": "Sonstige unerwünschte Reaktionen auf Nahrungsmittel"
+  },
+  {
+    "code": "T78.4",
+    "name": "Allergie, nicht näher bezeichnet"
+  },
+  {
+    "code": "T79.3",
+    "name": "Posttraumatische Wundinfektion"
+  },
+  {
+    "code": "T80.2",
+    "name": "Infektionen nach Infusion, Transfusion und Injektion zu therapeutischen Zwecken"
+  },
+  {
+    "code": "T81.0",
+    "name": "Blutung und Hämatom als Komplikation eines Eingriffes"
+  },
+  {
+    "code": "T81.4",
+    "name": "Infektion nach einem Eingriff"
+  },
+  {
+    "code": "T84.0",
+    "name": "Mechanische Komplikation durch innere Gelenkprothese"
+  },
+  {
+    "code": "T84.1",
+    "name": "Mechanische Komplikation durch Vorrichtungen zur internen Fixation am Knochen"
+  },
+  {
+    "code": "T87.3",
+    "name": "Nekrose des Amputationsstumpfes"
+  },
+  {
+    "code": "T88.0",
+    "name": "Infektion nach Immunisierung"
+  },
+  {
+    "code": "T88.6",
+    "name": "Anaphylaktischer Schock durch unerwünschte Wirkung eines einwandfreien Arzneimittels"
+  },
+  {
+    "code": "T88.7",
+    "name": "Nicht näher bezeichnete unerwünschte Wirkung eines Arzneimittels"
+  },
+  {
+    "code": "T90.1",
+    "name": "Folgen einer offenen Wunde des Kopfes"
+  },
+  {
+    "code": "T90.5",
+    "name": "Folgen einer intrakraniellen Verletzung"
+  },
+  {
+    "code": "T91.3",
+    "name": "Folgen einer Verletzung des Rückenmarks"
+  },
+  {
+    "code": "T91.4",
+    "name": "Folgen von Knochen- und Gelenkverletzungen"
+  },
+  {
+    "code": "T92.0",
+    "name": "Folgen von Frakturen der oberen Extremitäten"
+  },
+  {
+    "code": "T93.2",
+    "name": "Folgen von Frakturen der unteren Extremitäten"
+  },
+  {
+    "code": "T94.0",
+    "name": "Folgen von Verletzungen mehrerer Körperregionen"
+  },
+  {
+    "code": "U07.1",
+    "name": "COVID-19, Virus nachgewiesen"
+  },
+  {
+    "code": "U07.2",
+    "name": "COVID-19, Virus nicht nachgewiesen"
+  },
+  {
+    "code": "U09.9",
+    "name": "Zustand nach COVID-19, nicht näher bezeichnet"
+  },
+  {
+    "code": "W06",
+    "name": "Sturz vom Bett"
+  },
+  {
+    "code": "W10.0",
+    "name": "Sturz auf und von der Treppe"
+  },
+  {
+    "code": "W18.0",
+    "name": "Sturz auf gleicher Ebene bei Stolpern oder Ausrutschen"
+  },
+  {
+    "code": "W19",
+    "name": "Sturz, nicht näher bezeichnet"
+  },
+  {
+    "code": "Z00.0",
+    "name": "Allgemeinuntersuchung"
+  },
+  {
+    "code": "Z00.1",
+    "name": "Routineuntersuchung eines gesunden Säuglings"
+  },
+  {
+    "code": "Z01.0",
+    "name": "Untersuchung der Augen und des Sehvermögens"
+  },
+  {
+    "code": "Z01.1",
+    "name": "Untersuchung der Ohren und des Hörvermögens"
+  },
+  {
+    "code": "Z01.3",
+    "name": "Blutdruckmessung"
+  },
+  {
+    "code": "Z01.4",
+    "name": "Gynäkologische Untersuchung"
+  },
+  {
+    "code": "Z08.0",
+    "name": "Nachuntersuchung nach Operation wegen bösartiger Neubildung"
+  },
+  {
+    "code": "Z09.0",
+    "name": "Nachuntersuchung nach Operation wegen sonstiger Krankheitszustände"
+  },
+  {
+    "code": "Z11.1",
+    "name": "Screening auf Tuberkulose"
+  },
+  {
+    "code": "Z12.3",
+    "name": "Spezialuntersuchung auf Neubildung des Zervix"
+  },
+  {
+    "code": "Z12.5",
+    "name": "Spezialuntersuchung auf Neubildung der Prostata"
+  },
+  {
+    "code": "Z13.1",
+    "name": "Screening auf Diabetes mellitus"
+  },
+  {
+    "code": "Z13.2",
+    "name": "Screening auf Hypertonie"
+  },
+  {
+    "code": "Z21",
+    "name": "Asymptomatischer HIV-Infektionsstatus"
+  },
+  {
+    "code": "Z23.5",
+    "name": "Impfung gegen Influenza"
+  },
+  {
+    "code": "Z34.0",
+    "name": "Überwachung einer normalen Erstschwangerschaft"
+  },
+  {
+    "code": "Z34.9",
+    "name": "Überwachung einer normalen Schwangerschaft, nicht näher bezeichnet"
+  },
+  {
+    "code": "Z37.0",
+    "name": "Lebendgeborenes Einling"
+  },
+  {
+    "code": "Z38.0",
+    "name": "Lebendgeborenes Einling, im Krankenhaus geboren"
+  },
+  {
+    "code": "Z41.2",
+    "name": "Routinebeschneidung"
+  },
+  {
+    "code": "Z43.0",
+    "name": "Versorgung eines Tracheostomas"
+  },
+  {
+    "code": "Z43.1",
+    "name": "Versorgung eines Gastrostomas"
+  },
+  {
+    "code": "Z43.3",
+    "name": "Versorgung eines Kolostomas"
+  },
+  {
+    "code": "Z43.4",
+    "name": "Versorgung sonstiger künstlicher Öffnungen des Verdauungstraktes"
+  },
+  {
+    "code": "Z44.0",
+    "name": "Versorgung mit einer äußeren Armprothese"
+  },
+  {
+    "code": "Z44.1",
+    "name": "Versorgung mit einer äußeren Beinprothese"
+  },
+  {
+    "code": "Z45.0",
+    "name": "Anpassung und Behandlung eines Herzschrittmachers"
+  },
+  {
+    "code": "Z46.0",
+    "name": "Anpassung und Behandlung von Sehhilfen"
+  },
+  {
+    "code": "Z46.1",
+    "name": "Anpassung und Behandlung von Hörhilfen"
+  },
+  {
+    "code": "Z48.0",
+    "name": "Nachsorge nach operativer Naht"
+  },
+  {
+    "code": "Z49.1",
+    "name": "Extrakorporale Dialyse"
+  },
+  {
+    "code": "Z49.2",
+    "name": "Sonstige Dialyse"
+  },
+  {
+    "code": "Z50.0",
+    "name": "Herzrehabilitation"
+  },
+  {
+    "code": "Z50.1",
+    "name": "Sonstige physikalische Therapie"
+  },
+  {
+    "code": "Z50.4",
+    "name": "Psychotherapie"
+  },
+  {
+    "code": "Z51.0",
+    "name": "Strahlentherapie"
+  },
+  {
+    "code": "Z51.1",
+    "name": "Chemotherapie wegen Neubildung"
+  },
+  {
+    "code": "Z51.5",
+    "name": "Palliativmedizinische Behandlung"
+  },
+  {
+    "code": "Z54.0",
+    "name": "Rekonvaleszenz nach Operation"
+  },
+  {
+    "code": "Z60.0",
+    "name": "Probleme im Zusammenhang mit dem Übergang in das Rentenalter"
+  },
+  {
+    "code": "Z60.3",
+    "name": "Allein lebend"
+  },
+  {
+    "code": "Z63.0",
+    "name": "Probleme mit dem Ehepartner oder Lebenspartner"
+  },
+  {
+    "code": "Z63.4",
+    "name": "Verschwinden oder Tod eines Familienangehörigen"
+  },
+  {
+    "code": "Z74.0",
+    "name": "Hilfsbedürftigkeit wegen eingeschränkter Mobilität"
+  },
+  {
+    "code": "Z74.1",
+    "name": "Pflegebedürftigkeit"
+  },
+  {
+    "code": "Z74.2",
+    "name": "Hilfsbedürftigkeit zu Hause, kein weiteres Pflegepersonal verfügbar"
+  },
+  {
+    "code": "Z74.3",
+    "name": "Hilfsbedürftigkeit wegen eingeschränkter Betreuungsfähigkeit"
+  },
+  {
+    "code": "Z75.2",
+    "name": "Andere Wartezeit auf Untersuchung und Behandlung"
+  },
+  {
+    "code": "Z82.4",
+    "name": "Familienanamnese von ischämischer Herzkrankheit und anderen Herz-Kreislauf-Erkrankungen"
+  },
+  {
+    "code": "Z82.5",
+    "name": "Familienanamnese von Asthma und anderen chronischen Erkrankungen der unteren Atemwege"
+  },
+  {
+    "code": "Z86.1",
+    "name": "Eigenanamnese bezüglich Infektions- und parasitärer Krankheiten"
+  },
+  {
+    "code": "Z86.3",
+    "name": "Eigenanamnese bezüglich psychischer Störungen"
+  },
+  {
+    "code": "Z87.0",
+    "name": "Eigenanamnese bezüglich Krankheiten des Atmungssystems"
+  },
+  {
+    "code": "Z87.1",
+    "name": "Eigenanamnese bezüglich Krankheiten des Verdauungssystems"
+  },
+  {
+    "code": "Z87.3",
+    "name": "Eigenanamnese bezüglich Krankheiten des Muskel-Skelett-Systems"
+  },
+  {
+    "code": "Z87.4",
+    "name": "Eigenanamnese bezüglich Krankheiten des Urogenitalsystems"
+  },
+  {
+    "code": "Z88.0",
+    "name": "Penicillinallergie in der Eigenanamnese"
+  },
+  {
+    "code": "Z88.9",
+    "name": "Allergie gegenüber nicht näher bezeichneten Arzneimitteln"
+  },
+  {
+    "code": "Z91.0",
+    "name": "Allergie gegenüber anderen Substanzen als Arzneimittel"
+  },
+  {
+    "code": "Z91.1",
+    "name": "Non-Compliance mit medizinischen Verordnungen"
+  },
+  {
+    "code": "Z92.1",
+    "name": "Langzeitanwendung von Antikoagulanzien"
+  },
+  {
+    "code": "Z95.0",
+    "name": "Vorhandensein eines Herzschrittmachers"
+  },
+  {
+    "code": "Z95.1",
+    "name": "Vorhandensein eines aortokoronaren Bypasses"
+  },
+  {
+    "code": "Z95.2",
+    "name": "Vorhandensein einer Herzklappenprothese"
+  },
+  {
+    "code": "Z96.6",
+    "name": "Vorhandensein von Gelenkimplantaten"
+  },
+  {
+    "code": "Z99.0",
+    "name": "Abhängigkeit von Sauger und Tracheotom"
+  },
+  {
+    "code": "Z99.2",
+    "name": "Abhängigkeit von einem Nierenersatzverfahren"
+  },
+  {
+    "code": "Z99.3",
+    "name": "Abhängigkeit von einem Rollstuhl"
+  },
+  {
+    "code": "Z94.0",
+    "name": "Zustand nach Nierentransplantation"
+  },
+  {
+    "code": "Z94.1",
+    "name": "Zustand nach Herztransplantation"
+  },
+  {
+    "code": "Z94.4",
+    "name": "Zustand nach Lebertransplantation"
+  },
+  {
+    "code": "Z96.1",
+    "name": "Vorhandensein von Intraokularlinsen"
+  },
+  {
+    "code": "Z97.1",
+    "name": "Vorhandensein eines Gliedmaßenersatzes"
+  },
+  {
+    "code": "Z98.0",
+    "name": "Zustand nach Darmumleitung"
+  },
+  {
+    "code": "Z98.1",
+    "name": "Zustand nach Arthrodese"
+  },
+  {
+    "code": "Z99.1",
+    "name": "Abhängigkeit vom Beatmungsgerät"
+  },
+  {
+    "code": "P00.0",
+    "name": "Fetus und Neugeborenes beeinträchtigt durch Hypertonie der Mutter"
+  },
+  {
+    "code": "P05.0",
+    "name": "Geringes Geburtsgewicht für das Gestationsalter"
+  },
+  {
+    "code": "P07.0",
+    "name": "Extrem niedriges Geburtsgewicht"
+  },
+  {
+    "code": "P07.3",
+    "name": "Sonstige Frühgeburt"
+  },
+  {
+    "code": "P21.0",
+    "name": "Schwere Geburtasphyxie"
+  },
+  {
+    "code": "P22.0",
+    "name": "Atemnotsyndrom des Neugeborenen"
+  },
+  {
+    "code": "P36.0",
+    "name": "Sepsis des Neugeborenen durch Streptokokken der Gruppe B"
+  },
+  {
+    "code": "P55.0",
+    "name": "Rh-Isoimmunisierung"
+  },
+  {
+    "code": "P59.0",
+    "name": "Neugeborenenikterus bei vorzeitigem Geburtsbeginn"
+  },
+  {
+    "code": "Q61.1",
+    "name": "Polyzystische Niere, infantiler Typ"
+  },
+  {
+    "code": "Q61.2",
+    "name": "Polyzystische Niere, Erwachsenentyp"
+  },
+  {
+    "code": "T67.0",
+    "name": "Hitzschlag und Sonnenstich"
+  },
+  {
+    "code": "T68",
+    "name": "Unterkühlung"
+  },
+  {
+    "code": "T33.9",
+    "name": "Erfrierung, nicht näher bezeichnet"
+  },
+  {
+    "code": "R94.0",
+    "name": "Abnorme Ergebnisse von Untersuchungen des Zentralnervensystems"
+  },
+  {
+    "code": "R94.4",
+    "name": "Abnorme Ergebnisse von Nierenfunktionstests"
+  },
+  {
+    "code": "R94.5",
+    "name": "Abnorme Ergebnisse von Leberfunktionstests"
+  },
+  {
+    "code": "R97.0",
+    "name": "Erhöhtes karzinoembryonales Antigen"
+  },
+  {
+    "code": "R97.1",
+    "name": "Erhöhtes Alpha-Fetoprotein"
+  },
+  {
+    "code": "A15.1",
+    "name": "Tuberkulose der Lunge mit Nachweis durch Kultur allein"
+  },
+  {
+    "code": "A15.3",
+    "name": "Tuberkulose der Lunge ohne Nachweis"
+  },
+  {
+    "code": "A17.0",
+    "name": "Tuberkulöse Meningitis"
+  },
+  {
+    "code": "A18.0",
+    "name": "Tuberkulose der Knochen und Gelenke"
+  },
+  {
+    "code": "A18.1",
+    "name": "Tuberkulose des Urogenitaltraktes"
+  },
+  {
+    "code": "A18.2",
+    "name": "Tuberkulöse periphere Lymphadenopathie"
+  },
+  {
+    "code": "A19.0",
+    "name": "Akute Miliartuberkulose, eine näher bezeichnete Lokalisation"
+  },
+  {
+    "code": "A19.9",
+    "name": "Miliartuberkulose, nicht näher bezeichnet"
+  },
+  {
+    "code": "A20.0",
+    "name": "Beulenpest"
+  },
+  {
+    "code": "A22.0",
+    "name": "Hautmilzbrand"
+  },
+  {
+    "code": "A23.9",
+    "name": "Brucellose, nicht näher bezeichnet"
+  },
+  {
+    "code": "A24.1",
+    "name": "Akute und fulminante Melioidose"
+  },
+  {
+    "code": "A27.9",
+    "name": "Leptospirose, nicht näher bezeichnet"
+  },
+  {
+    "code": "A30.9",
+    "name": "Lepra, nicht näher bezeichnet"
+  },
+  {
+    "code": "A31.0",
+    "name": "Pulmonale Mykobakteriose"
+  },
+  {
+    "code": "A32.0",
+    "name": "Kutane Listeriose"
+  },
+  {
+    "code": "A33",
+    "name": "Tetanus neonatorum"
+  },
+  {
+    "code": "A34",
+    "name": "Tetanus während der Schwangerschaft, der Geburt und des Wochenbettes"
+  },
+  {
+    "code": "A35",
+    "name": "Sonstiger Tetanus"
+  },
+  {
+    "code": "A36.0",
+    "name": "Rachendiphtherie"
+  },
+  {
+    "code": "A37.0",
+    "name": "Keuchhusten durch Bordetella pertussis"
+  },
+  {
+    "code": "A38",
+    "name": "Scharlach"
+  },
+  {
+    "code": "A39.1",
+    "name": "Waterhouse-Friderichsen-Syndrom"
+  },
+  {
+    "code": "A39.4",
+    "name": "Meningokokkämie, nicht näher bezeichnet"
+  },
+  {
+    "code": "A42.0",
+    "name": "Pulmonale Aktinomykose"
+  },
+  {
+    "code": "A43.9",
+    "name": "Nokardiose, nicht näher bezeichnet"
+  },
+  {
+    "code": "A44.0",
+    "name": "Systemische Bartonellose"
+  },
+  {
+    "code": "A48.0",
+    "name": "Gasbrand"
+  },
+  {
+    "code": "A48.3",
+    "name": "Toxisches Schocksyndrom"
+  },
+  {
+    "code": "A49.2",
+    "name": "Hämophilusinfektion, nicht näher bezeichnet"
+  },
+  {
+    "code": "A49.3",
+    "name": "Mykoplasmeninfektion, nicht näher bezeichnet"
+  },
+  {
+    "code": "A50.9",
+    "name": "Kongenitale Syphilis, nicht näher bezeichnet"
+  },
+  {
+    "code": "A51.0",
+    "name": "Primäre Genitalsyphilis"
+  },
+  {
+    "code": "A51.3",
+    "name": "Sekundäre Syphilis der Haut und der Schleimhäute"
+  },
+  {
+    "code": "A52.1",
+    "name": "Symptomatische Neurosyphilis"
+  },
+  {
+    "code": "A52.3",
+    "name": "Kardiovaskuläre Syphilis"
+  },
+  {
+    "code": "A55",
+    "name": "Chlamydiale Lymphogranulomatose"
+  },
+  {
+    "code": "A57",
+    "name": "Ulcus molle"
+  },
+  {
+    "code": "A58",
+    "name": "Granuloma inguinale"
+  },
+  {
+    "code": "A59.0",
+    "name": "Urogenitale Trichomoniasis"
+  },
+  {
+    "code": "A60.0",
+    "name": "Herpesinfektion des Genitales und der Harnröhre"
+  },
+  {
+    "code": "A64",
+    "name": "Nicht näher bezeichnete sexuell übertragbare Krankheit"
+  },
+  {
+    "code": "A65",
+    "name": "Nicht venerische Syphilis"
+  },
+  {
+    "code": "A70",
+    "name": "Chlamydia-psittaci-Infektion"
+  },
+  {
+    "code": "A71.9",
+    "name": "Trachom, nicht näher bezeichnet"
+  },
+  {
+    "code": "A74.9",
+    "name": "Chlamydieninfektion, nicht näher bezeichnet"
+  },
+  {
+    "code": "A75.9",
+    "name": "Fleckfieber, nicht näher bezeichnet"
+  },
+  {
+    "code": "A77.0",
+    "name": "Zeckenbissfieber durch Rickettsia rickettsii"
+  },
+  {
+    "code": "A78",
+    "name": "Q-Fieber"
+  },
+  {
+    "code": "A81.0",
+    "name": "Creutzfeldt-Jakob-Krankheit"
+  },
+  {
+    "code": "A82.9",
+    "name": "Tollwut, nicht näher bezeichnet"
+  },
+  {
+    "code": "A83.0",
+    "name": "Japanische Enzephalitis"
+  },
+  {
+    "code": "A84.0",
+    "name": "Russische Frühsommer-Meningoenzephalitis"
+  },
+  {
+    "code": "A85.2",
+    "name": "Durch Arthropoden übertragene Virusenzephalitis, nicht näher bezeichnet"
+  },
+  {
+    "code": "A86",
+    "name": "Virale Enzephalitis, nicht näher bezeichnet"
+  },
+  {
+    "code": "A88.0",
+    "name": "Enteroviren-Exanthem"
+  },
+  {
+    "code": "A89",
+    "name": "Nicht näher bezeichnete virale Infektion des Zentralnervensystems"
+  },
+  {
+    "code": "A91",
+    "name": "Hämorrhagisches Dengue-Fieber"
+  },
+  {
+    "code": "A92.0",
+    "name": "Chikungunya-Virusinfektion"
+  },
+  {
+    "code": "A93.0",
+    "name": "Oropouche-Virusinfektion"
+  },
+  {
+    "code": "A95.9",
+    "name": "Gelbfieber, nicht näher bezeichnet"
+  },
+  {
+    "code": "A96.2",
+    "name": "Lassa-Fieber"
+  },
+  {
+    "code": "A98.0",
+    "name": "Krim-Kongo-hämorrhagisches Fieber"
+  },
+  {
+    "code": "A98.3",
+    "name": "Marburg-Viruskrankheit"
+  },
+  {
+    "code": "A98.4",
+    "name": "Ebola-Viruskrankheit"
+  },
+  {
+    "code": "B01.9",
+    "name": "Varizellen ohne Komplikation"
+  },
+  {
+    "code": "B03",
+    "name": "Pocken"
+  },
+  {
+    "code": "B04",
+    "name": "Affenpocken"
+  },
+  {
+    "code": "B08.0",
+    "name": "Sonstige Infektionen durch Orthopockenviren"
+  },
+  {
+    "code": "B08.1",
+    "name": "Molluscum contagiosum"
+  },
+  {
+    "code": "B08.3",
+    "name": "Erythema infectiosum"
+  },
+  {
+    "code": "B08.5",
+    "name": "Enteroviren-Vesikulärstomatitis mit Exanthem"
+  },
+  {
+    "code": "B09",
+    "name": "Nicht näher bezeichnete Virusinfektion, gekennzeichnet durch Haut- und Schleimhautveränderungen"
+  },
+  {
+    "code": "B10.0",
+    "name": "Sonstige Infektionen durch das humane Herpesvirus 6"
+  },
+  {
+    "code": "B15.0",
+    "name": "Akute Hepatitis A mit Leberversagen"
+  },
+  {
+    "code": "B16.0",
+    "name": "Akute Hepatitis B mit Deltaagenz und Leberversagen"
+  },
+  {
+    "code": "B17.1",
+    "name": "Akute Hepatitis C"
+  },
+  {
+    "code": "B17.8",
+    "name": "Sonstige näher bezeichnete akute Virushepatitiden"
+  },
+  {
+    "code": "B20.1",
+    "name": "HIV-Krankheit mit resultierenden anderen bakteriellen Infektionen"
+  },
+  {
+    "code": "B20.6",
+    "name": "HIV-Krankheit mit resultierender Pneumonie durch Pneumocystis jirovecii"
+  },
+  {
+    "code": "B23.0",
+    "name": "Akutes HIV-Infektionssyndrom"
+  },
+  {
+    "code": "B25.0",
+    "name": "Zytomegalievirus-Pneumonitis"
+  },
+  {
+    "code": "B25.1",
+    "name": "Zytomegalievirus-Hepatitis"
+  },
+  {
+    "code": "B27.0",
+    "name": "Mononukleose durch Gammaherpesviren"
+  },
+  {
+    "code": "B27.9",
+    "name": "Infektiöse Mononukleose, nicht näher bezeichnet"
+  },
+  {
+    "code": "B33.4",
+    "name": "Hantavirus-Krankheit"
+  },
+  {
+    "code": "B38.9",
+    "name": "Kokzidioidomykose, nicht näher bezeichnet"
+  },
+  {
+    "code": "B39.9",
+    "name": "Histoplasmose, nicht näher bezeichnet"
+  },
+  {
+    "code": "B40.9",
+    "name": "Blastomykose, nicht näher bezeichnet"
+  },
+  {
+    "code": "B41.9",
+    "name": "Parakokzidioidomykose, nicht näher bezeichnet"
+  },
+  {
+    "code": "B42.9",
+    "name": "Sporotrichose, nicht näher bezeichnet"
+  },
+  {
+    "code": "B44.1",
+    "name": "Sonstige pulmonale Aspergillose"
+  },
+  {
+    "code": "B44.9",
+    "name": "Aspergillose, nicht näher bezeichnet"
+  },
+  {
+    "code": "B45.1",
+    "name": "Zerebrale Kryptokokkose"
+  },
+  {
+    "code": "B45.9",
+    "name": "Kryptokokkose, nicht näher bezeichnet"
+  },
+  {
+    "code": "B46.0",
+    "name": "Pulmonale Mukormykose"
+  },
+  {
+    "code": "B48.7",
+    "name": "Opportunistische Mykosen"
+  },
+  {
+    "code": "B49",
+    "name": "Nicht näher bezeichnete Mykose"
+  },
+  {
+    "code": "B50.0",
+    "name": "Plasmodium-falciparum-Malaria mit zerebralen Komplikationen"
+  },
+  {
+    "code": "B51.9",
+    "name": "Plasmodium-vivax-Malaria ohne Komplikationen"
+  },
+  {
+    "code": "B52.9",
+    "name": "Plasmodium-malariae-Malaria ohne Komplikationen"
+  },
+  {
+    "code": "B53.0",
+    "name": "Plasmodium-ovale-Malaria"
+  },
+  {
+    "code": "B55.0",
+    "name": "Viszerale Leishmaniose"
+  },
+  {
+    "code": "B55.1",
+    "name": "Kutane Leishmaniose"
+  },
+  {
+    "code": "B57.0",
+    "name": "Akute Chagas-Krankheit mit Herzbeteiligung"
+  },
+  {
+    "code": "B58.0",
+    "name": "Toxoplasma-Okuloneuritis"
+  },
+  {
+    "code": "B59",
+    "name": "Pneumozystose"
+  },
+  {
+    "code": "B60.0",
+    "name": "Babesiose"
+  },
+  {
+    "code": "B64",
+    "name": "Nicht näher bezeichnete Protozoeninfektion"
+  },
+  {
+    "code": "B65.0",
+    "name": "Schistosomiasis durch Schistosoma haematobium"
+  },
+  {
+    "code": "B68.0",
+    "name": "Infektion durch Taenia solium"
+  },
+  {
+    "code": "B69.0",
+    "name": "Zystizerkose des Zentralnervensystems"
+  },
+  {
+    "code": "B71.0",
+    "name": "Infektion durch Hymenolepis"
+  },
+  {
+    "code": "B76.0",
+    "name": "Ankylostomiasis"
+  },
+  {
+    "code": "B77.0",
+    "name": "Askariasis mit intestinalen Komplikationen"
+  },
+  {
+    "code": "B80",
+    "name": "Oxyuriasis"
+  },
+  {
+    "code": "B81.0",
+    "name": "Anisakiasis"
+  },
+  {
+    "code": "B82.0",
+    "name": "Intestinale Helminthiasis, nicht näher bezeichnet"
+  },
+  {
+    "code": "B83.0",
+    "name": "Viszerale Larva migrans"
+  },
+  {
+    "code": "B83.9",
+    "name": "Helminthiasis, nicht näher bezeichnet"
+  },
+  {
+    "code": "B85.0",
+    "name": "Läusebefall durch Pediculus capitis"
+  },
+  {
+    "code": "B87.0",
+    "name": "Wundmyiasis"
+  },
+  {
+    "code": "B88.0",
+    "name": "Sonstige Akarinosen"
+  },
+  {
+    "code": "B88.3",
+    "name": "Außere Hirudinose"
+  },
+  {
+    "code": "B89",
+    "name": "Nicht näher bezeichnete parasitäre Krankheit"
+  },
+  {
+    "code": "B90.0",
+    "name": "Folgen von Tuberkulose des Zentralnervensystems"
+  },
+  {
+    "code": "B91",
+    "name": "Folgen der Poliomyelitis"
+  },
+  {
+    "code": "B92",
+    "name": "Folgen der Lepra"
+  },
+  {
+    "code": "B94.0",
+    "name": "Folgen der Trachom"
+  },
+  {
+    "code": "B94.8",
+    "name": "Folgen sonstiger näher bezeichneter Infektions- und Parasitärkrankheiten"
+  },
+  {
+    "code": "B94.9",
+    "name": "Folgen nicht näher bezeichneter Infektions- und Parasitärkrankheiten"
+  },
+  {
+    "code": "B97.0",
+    "name": "Adenovirus als Ursache von Krankheiten"
+  },
+  {
+    "code": "B97.1",
+    "name": "Enterovirus als Ursache von Krankheiten"
+  },
+  {
+    "code": "B97.2",
+    "name": "Coronavirus als Ursache von Krankheiten"
+  },
+  {
+    "code": "B97.3",
+    "name": "Retrovirus als Ursache von Krankheiten"
+  },
+  {
+    "code": "C00.9",
+    "name": "Bösartige Neubildung der Lippe, nicht näher bezeichnet"
+  },
+  {
+    "code": "C01",
+    "name": "Bösartige Neubildung des Zungengrundes"
+  },
+  {
+    "code": "C02.9",
+    "name": "Bösartige Neubildung der Zunge, nicht näher bezeichnet"
+  },
+  {
+    "code": "C03.9",
+    "name": "Bösartige Neubildung des Zahnfleisches, nicht näher bezeichnet"
+  },
+  {
+    "code": "C04.9",
+    "name": "Bösartige Neubildung des Mundbodens, nicht näher bezeichnet"
+  },
+  {
+    "code": "C05.9",
+    "name": "Bösartige Neubildung des Gaumens, nicht näher bezeichnet"
+  },
+  {
+    "code": "C06.9",
+    "name": "Bösartige Neubildung der Mundhöhle, nicht näher bezeichnet"
+  },
+  {
+    "code": "C07",
+    "name": "Bösartige Neubildung der Ohrspeicheldrüse"
+  },
+  {
+    "code": "C08.9",
+    "name": "Bösartige Neubildung der großen Speicheldrüse, nicht näher bezeichnet"
+  },
+  {
+    "code": "C09.9",
+    "name": "Bösartige Neubildung der Tonsille, nicht näher bezeichnet"
+  },
+  {
+    "code": "C10.9",
+    "name": "Bösartige Neubildung des Oropharynx, nicht näher bezeichnet"
+  },
+  {
+    "code": "C11.0",
+    "name": "Bösartige Neubildung der oberen Wand des Nasopharynx"
+  },
+  {
+    "code": "C12",
+    "name": "Bösartige Neubildung des Recessus piriformis"
+  },
+  {
+    "code": "C13.9",
+    "name": "Bösartige Neubildung des Hypopharynx, nicht näher bezeichnet"
+  },
+  {
+    "code": "C14.8",
+    "name": "Bösartige Neubildung der Lippen, Mundhöhle und Pharynx"
+  },
+  {
+    "code": "C17.9",
+    "name": "Bösartige Neubildung des Dünndarms, nicht näher bezeichnet"
+  },
+  {
+    "code": "C21.0",
+    "name": "Bösartige Neubildung des Anus, nicht näher bezeichnet"
+  },
+  {
+    "code": "C23",
+    "name": "Bösartige Neubildung der Gallenblase"
+  },
+  {
+    "code": "C24.0",
+    "name": "Bösartige Neubildung der extrahepatischen Gallengänge"
+  },
+  {
+    "code": "C24.9",
+    "name": "Bösartige Neubildung der Gallengänge, nicht näher bezeichnet"
+  },
+  {
+    "code": "C26.0",
+    "name": "Bösartige Neubildung des Darmtraktes, Teil nicht näher bezeichnet"
+  },
+  {
+    "code": "C30.0",
+    "name": "Bösartige Neubildung der Nasenhöhle"
+  },
+  {
+    "code": "C31.0",
+    "name": "Bösartige Neubildung der Kieferhöhle"
+  },
+  {
+    "code": "C32.0",
+    "name": "Bösartige Neubildung der Glottis"
+  },
+  {
+    "code": "C32.9",
+    "name": "Bösartige Neubildung des Kehlkopfes, nicht näher bezeichnet"
+  },
+  {
+    "code": "C33",
+    "name": "Bösartige Neubildung der Trachea"
+  },
+  {
+    "code": "C37",
+    "name": "Bösartige Neubildung des Thymus"
+  },
+  {
+    "code": "C38.0",
+    "name": "Bösartige Neubildung des Herzens"
+  },
+  {
+    "code": "C38.3",
+    "name": "Bösartige Neubildung des Mediastinums, Teil nicht näher bezeichnet"
+  },
+  {
+    "code": "C40.9",
+    "name": "Bösartige Neubildung des Knochens und Gelenkknorpels der Extremitäten"
+  },
+  {
+    "code": "C41.9",
+    "name": "Bösartige Neubildung des Knochens und Gelenkknorpels, nicht näher bezeichnet"
+  },
+  {
+    "code": "C45.0",
+    "name": "Pleuramesotheliom"
+  },
+  {
+    "code": "C45.2",
+    "name": "Peritonealmesotheliom"
+  },
+  {
+    "code": "C45.9",
+    "name": "Mesotheliom, nicht näher bezeichnet"
+  },
+  {
+    "code": "C46.0",
+    "name": "Kaposi-Sarkom der Haut"
+  },
+  {
+    "code": "C47.9",
+    "name": "Bösartige Neubildung der peripheren Nerven, nicht näher bezeichnet"
+  },
+  {
+    "code": "C48.0",
+    "name": "Bösartige Neubildung des Retroperitoneums"
+  },
+  {
+    "code": "C48.2",
+    "name": "Bösartige Neubildung des Peritoneums, nicht näher bezeichnet"
+  },
+  {
+    "code": "C49.9",
+    "name": "Bösartige Neubildung des Bindegewebes, nicht näher bezeichnet"
+  },
+  {
+    "code": "C51.9",
+    "name": "Bösartige Neubildung der Vulva, nicht näher bezeichnet"
+  },
+  {
+    "code": "C52",
+    "name": "Bösartige Neubildung der Vagina"
+  },
+  {
+    "code": "C55",
+    "name": "Bösartige Neubildung des Uterus, Teil nicht näher bezeichnet"
+  },
+  {
+    "code": "C57.0",
+    "name": "Bösartige Neubildung der Tuba uterina"
+  },
+  {
+    "code": "C58",
+    "name": "Bösartige Neubildung der Plazenta"
+  },
+  {
+    "code": "C60.9",
+    "name": "Bösartige Neubildung des Penis, nicht näher bezeichnet"
+  },
+  {
+    "code": "C63.9",
+    "name": "Bösartige Neubildung der männlichen Genitalorgane, nicht näher bezeichnet"
+  },
+  {
+    "code": "C65",
+    "name": "Bösartige Neubildung des Nierenbeckens"
+  },
+  {
+    "code": "C66",
+    "name": "Bösartige Neubildung des Ureters"
+  },
+  {
+    "code": "C68.9",
+    "name": "Bösartige Neubildung der Harnorgane, nicht näher bezeichnet"
+  },
+  {
+    "code": "C69.9",
+    "name": "Bösartige Neubildung des Auges und der Augenanhangsgebilde, nicht näher bezeichnet"
+  },
+  {
+    "code": "C70.9",
+    "name": "Bösartige Neubildung der Meningen, nicht näher bezeichnet"
+  },
+  {
+    "code": "C72.9",
+    "name": "Bösartige Neubildung des Zentralnervensystems, nicht näher bezeichnet"
+  },
+  {
+    "code": "C74.9",
+    "name": "Bösartige Neubildung der Nebenniere, nicht näher bezeichnet"
+  },
+  {
+    "code": "C75.9",
+    "name": "Bösartige Neubildung der endokrinen Drüsen, nicht näher bezeichnet"
+  },
+  {
+    "code": "C76.0",
+    "name": "Bösartige Neubildung des Kopfes, des Gesichtes und des Halses"
+  },
+  {
+    "code": "C76.3",
+    "name": "Bösartige Neubildung der Achselhöhle"
+  },
+  {
+    "code": "C76.5",
+    "name": "Bösartige Neubildung der unteren Extremitäten"
+  },
+  {
+    "code": "C76.7",
+    "name": "Sonstige bösartige Neubildungen, schlecht definierter Lokalisationen"
+  },
+  {
+    "code": "C77.3",
+    "name": "Sekundäres bösartiges Neoplasma der Achsellymphknoten"
+  },
+  {
+    "code": "C77.5",
+    "name": "Sekundäres bösartiges Neoplasma der intrapelvinen Lymphknoten"
+  },
+  {
+    "code": "C78.1",
+    "name": "Sekundäre bösartige Neubildung des Mediastinums"
+  },
+  {
+    "code": "C78.2",
+    "name": "Sekundäre bösartige Neubildung der Pleura"
+  },
+  {
+    "code": "C78.3",
+    "name": "Sekundäre bösartige Neubildung sonstiger und nicht näher bezeichneter Atemorgane"
+  },
+  {
+    "code": "C78.6",
+    "name": "Sekundäre bösartige Neubildung des Retroperitoneums und des Peritoneums"
+  },
+  {
+    "code": "C79.2",
+    "name": "Sekundäre bösartige Neubildung der Haut"
+  },
+  {
+    "code": "C79.3",
+    "name": "Sekundäre bösartige Neubildung des Gehirns und der Hirnhäute"
+  },
+  {
+    "code": "C79.6",
+    "name": "Sekundäre bösartige Neubildung des Ovars"
+  },
+  {
+    "code": "C81.1",
+    "name": "Gemischte Zellularität, klassische Hodgkin-Krankheit"
+  },
+  {
+    "code": "C81.3",
+    "name": "Lymphozytenarme klassische Hodgkin-Krankheit"
+  },
+  {
+    "code": "C82.0",
+    "name": "Follikuläres Lymphom des kleinen gespaltenen Kerns"
+  },
+  {
+    "code": "C83.0",
+    "name": "Kleinzelliges B-Zell-Lymphom"
+  },
+  {
+    "code": "C84.0",
+    "name": "Pilzmykose"
+  },
+  {
+    "code": "C84.4",
+    "name": "Peripheres T-Zell-Lymphom, nicht näher bezeichnet"
+  },
+  {
+    "code": "C86.0",
+    "name": "Extranodales NK-T-Zell-Lymphom, nasaler Typ"
+  },
+  {
+    "code": "C88.2",
+    "name": "Schwerkettenkrankheit"
+  },
+  {
+    "code": "C91.4",
+    "name": "Haarzellenleukämie"
+  },
+  {
+    "code": "C93.9",
+    "name": "Monozytäre Leukämie, nicht näher bezeichnet"
+  },
+  {
+    "code": "C94.3",
+    "name": "Mastzellleukämie"
+  },
+  {
+    "code": "C95.0",
+    "name": "Akute Leukämie unbekannten Zelltyps"
+  },
+  {
+    "code": "C95.9",
+    "name": "Leukämie, nicht näher bezeichnet"
+  },
+  {
+    "code": "C96.6",
+    "name": "Uniformes Langerhans-Zell-Histiozytom"
+  },
+  {
+    "code": "C97",
+    "name": "Bösartige Neubildungen als Primärtumoren mehrerer Lokalisationen"
+  },
+  {
+    "code": "D00.0",
+    "name": "Carcinoma in situ der Lippe, Mundhöhle und des Pharynx"
+  },
+  {
+    "code": "D01.0",
+    "name": "Carcinoma in situ des Kolons"
+  },
+  {
+    "code": "D01.5",
+    "name": "Carcinoma in situ der Leber, der Gallenwege und des Pankreas"
+  },
+  {
+    "code": "D02.0",
+    "name": "Carcinoma in situ des Larynx"
+  },
+  {
+    "code": "D02.2",
+    "name": "Carcinoma in situ der Bronchien und der Lunge"
+  },
+  {
+    "code": "D03.9",
+    "name": "Melanoma in situ, nicht näher bezeichnet"
+  },
+  {
+    "code": "D04.9",
+    "name": "Carcinoma in situ der Haut, nicht näher bezeichnet"
+  },
+  {
+    "code": "D05.1",
+    "name": "Intraduktales Carcinoma in situ der Brustdrüse"
+  },
+  {
+    "code": "D07.0",
+    "name": "Carcinoma in situ der Endozervix"
+  },
+  {
+    "code": "D07.3",
+    "name": "Carcinoma in situ sonstiger und nicht näher bezeichneter weiblicher Genitalorgane"
+  },
+  {
+    "code": "D09.0",
+    "name": "Carcinoma in situ der Harnblase"
+  },
+  {
+    "code": "D09.3",
+    "name": "Carcinoma in situ der Schilddrüse und sonstiger endokriner Drüsen"
+  },
+  {
+    "code": "D10.1",
+    "name": "Gutartige Neubildung der Zunge"
+  },
+  {
+    "code": "D11.0",
+    "name": "Gutartige Neubildung der Ohrspeicheldrüse"
+  },
+  {
+    "code": "D12.0",
+    "name": "Gutartige Neubildung des Caecums"
+  },
+  {
+    "code": "D12.5",
+    "name": "Gutartige Neubildung des Colon sigmoideum"
+  },
+  {
+    "code": "D13.1",
+    "name": "Gutartige Neubildung des Magens"
+  },
+  {
+    "code": "D13.2",
+    "name": "Gutartige Neubildung des Duodenums"
+  },
+  {
+    "code": "D13.4",
+    "name": "Gutartige Neubildung der Leber"
+  },
+  {
+    "code": "D13.5",
+    "name": "Gutartige Neubildung des extrahepatischen Gallengangsystems"
+  },
+  {
+    "code": "D13.6",
+    "name": "Gutartige Neubildung des Pankreas"
+  },
+  {
+    "code": "D14.0",
+    "name": "Gutartige Neubildung des Mittelohrs, der Nasenhöhle und der Nasennebenhöhlen"
+  },
+  {
+    "code": "D14.1",
+    "name": "Gutartige Neubildung des Larynx"
+  },
+  {
+    "code": "D14.3",
+    "name": "Gutartige Neubildung der Bronchien und der Lunge"
+  },
+  {
+    "code": "D15.0",
+    "name": "Gutartige Neubildung des Thymus"
+  },
+  {
+    "code": "D15.1",
+    "name": "Gutartige Neubildung des Herzens"
+  },
+  {
+    "code": "D16.0",
+    "name": "Gutartige Neubildung des Schulterblattes"
+  },
+  {
+    "code": "D17.1",
+    "name": "Gutartige Neubildung aus Fettgewebe der Haut und Unterhaut am Rumpf"
+  },
+  {
+    "code": "D17.2",
+    "name": "Gutartige Neubildung aus Fettgewebe der Haut und Unterhaut der Extremitäten"
+  },
+  {
+    "code": "D18.0",
+    "name": "Hämangiom, jede Lokalisation"
+  },
+  {
+    "code": "D18.1",
+    "name": "Lymphangiom, jede Lokalisation"
+  },
+  {
+    "code": "D20.0",
+    "name": "Gutartige Neubildung des Retroperitoneums"
+  },
+  {
+    "code": "D22.9",
+    "name": "Melanozytärer Nävus, nicht näher bezeichnet"
+  },
+  {
+    "code": "D23.9",
+    "name": "Sonstige gutartige Neubildungen der Haut, nicht näher bezeichnet"
+  },
+  {
+    "code": "D24",
+    "name": "Gutartige Neubildung der Brustdrüse"
+  },
+  {
+    "code": "D26.0",
+    "name": "Sonstige gutartige Neubildung des Zervix uteri"
+  },
+  {
+    "code": "D28.0",
+    "name": "Gutartige Neubildung der Vulva"
+  },
+  {
+    "code": "D29.0",
+    "name": "Gutartige Neubildung des Penis"
+  },
+  {
+    "code": "D30.0",
+    "name": "Gutartige Neubildung der Niere"
+  },
+  {
+    "code": "D30.3",
+    "name": "Gutartige Neubildung der Harnblase"
+  },
+  {
+    "code": "D31.6",
+    "name": "Gutartige Neubildung der nicht näher bezeichneten Teile des Auges"
+  },
+  {
+    "code": "D32.9",
+    "name": "Gutartige Neubildung der Meningen, nicht näher bezeichnet"
+  },
+  {
+    "code": "D33.0",
+    "name": "Gutartige Neubildung des Gehirns, oberhalb des Tentorium"
+  },
+  {
+    "code": "D33.9",
+    "name": "Gutartige Neubildung des Zentralnervensystems, nicht näher bezeichnet"
+  },
+  {
+    "code": "D34",
+    "name": "Gutartige Neubildung der Schilddrüse"
+  },
+  {
+    "code": "D36.9",
+    "name": "Gutartige Neubildung, nicht näher bezeichnet"
+  },
+  {
+    "code": "D37.0",
+    "name": "Neubildung unsicheren Verhaltens der Lippe, Mundhöhle und des Pharynx"
+  },
+  {
+    "code": "D37.6",
+    "name": "Neubildung unsicheren Verhaltens der Leber, der Gallengänge und des Pankreas"
+  },
+  {
+    "code": "D38.0",
+    "name": "Neubildung unsicheren Verhaltens des Larynx"
+  },
+  {
+    "code": "D38.1",
+    "name": "Neubildung unsicheren Verhaltens der Trachea, der Bronchien und der Lunge"
+  },
+  {
+    "code": "D39.1",
+    "name": "Neubildung unsicheren Verhaltens des Ovars"
+  },
+  {
+    "code": "D40.0",
+    "name": "Neubildung unsicheren Verhaltens der Prostata"
+  },
+  {
+    "code": "D41.4",
+    "name": "Neubildung unsicheren Verhaltens der Harnblase"
+  },
+  {
+    "code": "D43.9",
+    "name": "Neubildung unsicheren Verhaltens des Zentralnervensystems, nicht näher bezeichnet"
+  },
+  {
+    "code": "D44.0",
+    "name": "Neubildung unsicheren Verhaltens der Schilddrüse"
+  },
+  {
+    "code": "D44.1",
+    "name": "Neubildung unsicheren Verhaltens der Nebenniere"
+  },
+  {
+    "code": "D47.1",
+    "name": "Chronische myeloproliferative Krankheit"
+  },
+  {
+    "code": "D47.2",
+    "name": "Monoklonale Gammopathie"
+  },
+  {
+    "code": "D47.3",
+    "name": "Essentielle Thrombozythämie"
+  },
+  {
+    "code": "D48.0",
+    "name": "Neubildung unsicheren Verhaltens des Knochens und Gelenkknorpels"
+  },
+  {
+    "code": "D48.5",
+    "name": "Neubildung unsicheren Verhaltens der Haut"
+  },
+  {
+    "code": "D48.9",
+    "name": "Neubildung unsicheren Verhaltens, nicht näher bezeichnet"
+  },
+  {
+    "code": "D55.1",
+    "name": "Anämie durch andere Störungen des Glutathionstoffwechsels"
+  },
+  {
+    "code": "D56.0",
+    "name": "Alpha-Thalassämie"
+  },
+  {
+    "code": "D56.1",
+    "name": "Beta-Thalassämie"
+  },
+  {
+    "code": "D56.9",
+    "name": "Thalassämie, nicht näher bezeichnet"
+  },
+  {
+    "code": "D57.2",
+    "name": "Doppelte Sichelzellkrankheit"
+  },
+  {
+    "code": "D58.0",
+    "name": "Hereditäre Sphärozytose"
+  },
+  {
+    "code": "D58.1",
+    "name": "Hereditäre Elliptozytose"
+  },
+  {
+    "code": "D59.0",
+    "name": "Arzneimittelinduzierte autoimmunhämolytische Anämie"
+  },
+  {
+    "code": "D59.1",
+    "name": "Sonstige autoimmunhämolytische Anämien"
+  },
+  {
+    "code": "D59.3",
+    "name": "Hämolytisch-urämisches Syndrom"
+  },
+  {
+    "code": "D60.0",
+    "name": "Erworbene reine Erythrozytenanämie"
+  },
+  {
+    "code": "D65",
+    "name": "Disseminierte intravasale Gerinnung"
+  },
+  {
+    "code": "D66",
+    "name": "Hereditärer Faktor-VIII-Mangel"
+  },
+  {
+    "code": "D67",
+    "name": "Hereditärer Faktor-IX-Mangel"
+  },
+  {
+    "code": "D68.0",
+    "name": "Von-Willebrand-Krankheit"
+  },
+  {
+    "code": "D68.3",
+    "name": "Hämorrhagische Diathese durch im Blut zirkulierende Antikoagulanzien"
+  },
+  {
+    "code": "D69.1",
+    "name": "Qualitative Thrombozytenmängel"
+  },
+  {
+    "code": "D69.2",
+    "name": "Sonstige nicht thrombozytopenische Purpura"
+  },
+  {
+    "code": "D72.0",
+    "name": "Genetische Anomalien der Leukozyten"
+  },
+  {
+    "code": "D72.8",
+    "name": "Sonstige näher bezeichnete Krankheiten der weißen Blutkörperchen"
+  },
+  {
+    "code": "D73.0",
+    "name": "Hyposplenismus"
+  },
+  {
+    "code": "D73.1",
+    "name": "Hypersplenismus"
+  },
+  {
+    "code": "D74.0",
+    "name": "Angeborene Methämoglobinämie"
+  },
+  {
+    "code": "D76.1",
+    "name": "Hämophagozytische Lymphohistiozytose"
+  },
+  {
+    "code": "D77",
+    "name": "Sonstige Störungen des Blutes und der blutbildenden Organe bei andernorts klassifizierten Krankheiten"
+  },
+  {
+    "code": "D80.0",
+    "name": "Hereditäre Hypogammaglobulinämie"
+  },
+  {
+    "code": "D81.0",
+    "name": "Schwerer kombinierter Immundefekt mit retikulärer Dysgenesie"
+  },
+  {
+    "code": "D82.0",
+    "name": "Wiskott-Aldrich-Syndrom"
+  },
+  {
+    "code": "D84.9",
+    "name": "Immundefekt, nicht näher bezeichnet"
+  },
+  {
+    "code": "D86.0",
+    "name": "Sarkoidose der Lunge"
+  },
+  {
+    "code": "D86.1",
+    "name": "Sarkoidose der Lymphknoten"
+  },
+  {
+    "code": "D86.9",
+    "name": "Sarkoidose, nicht näher bezeichnet"
+  },
+  {
+    "code": "D89.0",
+    "name": "Polyklonale Hypergammaglobulinämie"
+  },
+  {
+    "code": "D89.1",
+    "name": "Kryoglobulinämie"
+  },
+  {
+    "code": "D89.3",
+    "name": "Immunrekonstitutionssyndrom"
+  },
+  {
+    "code": "D89.9",
+    "name": "Störung des Immunsystems, nicht näher bezeichnet"
+  },
+  {
+    "code": "E00.0",
+    "name": "Angeborenes Jodmangelsyndom, neurologische Form"
+  },
+  {
+    "code": "E00.1",
+    "name": "Angeborenes Jodmangelsyndrom, myxödematöse Form"
+  },
+  {
+    "code": "E01.0",
+    "name": "Jodhangel-assoziierte diffuse Struma"
+  },
+  {
+    "code": "E01.2",
+    "name": "Jodmangelassoziierte Hypothyreose, nicht näher bezeichnet"
+  },
+  {
+    "code": "E02",
+    "name": "Subklinische Jodmangel-Hypothyreose"
+  },
+  {
+    "code": "E03.0",
+    "name": "Angeborene Hypothyreose mit diffuser Struma"
+  },
+  {
+    "code": "E03.1",
+    "name": "Angeborene Hypothyreose ohne Struma"
+  },
+  {
+    "code": "E03.2",
+    "name": "Hypothyreose durch Arzneimittel und exogene Substanzen"
+  },
+  {
+    "code": "E04.0",
+    "name": "Nicht toxische diffuse Struma"
+  },
+  {
+    "code": "E04.1",
+    "name": "Nicht toxisches uninoduläres Struma"
+  },
+  {
+    "code": "E04.2",
+    "name": "Nicht toxische multinoduläre Struma"
+  },
+  {
+    "code": "E04.9",
+    "name": "Nicht toxische Struma, nicht näher bezeichnet"
+  },
+  {
+    "code": "E05.2",
+    "name": "Hyperthyreose mit toxischer multinodulärer Struma"
+  },
+  {
+    "code": "E05.3",
+    "name": "Hyperthyreose durch ektopes Schilddrüsengewebe"
+  },
+  {
+    "code": "E06.0",
+    "name": "Akute Thyreoiditis"
+  },
+  {
+    "code": "E06.1",
+    "name": "Subakute Thyreoiditis"
+  },
+  {
+    "code": "E06.5",
+    "name": "Sonstige chronische Thyreoiditis"
+  },
+  {
+    "code": "E07.0",
+    "name": "Hypersekretion von Kalzitonin"
+  },
+  {
+    "code": "E07.1",
+    "name": "Dyshormogenetische Struma"
+  },
+  {
+    "code": "E07.9",
+    "name": "Schilddrüsenkrankheit, nicht näher bezeichnet"
+  },
+  {
+    "code": "E15",
+    "name": "Nicht diabetisches hypoglykämisches Koma"
+  },
+  {
+    "code": "E16.0",
+    "name": "Arzneimittelinduzierte Hypoglykämie ohne Koma"
+  },
+  {
+    "code": "E16.1",
+    "name": "Sonstige Hypoglykämie"
+  },
+  {
+    "code": "E16.2",
+    "name": "Hypoglykämie, nicht näher bezeichnet"
+  },
+  {
+    "code": "E20.0",
+    "name": "Idiopathischer Hypoparathyreoidismus"
+  },
+  {
+    "code": "E20.9",
+    "name": "Hypoparathyreoidismus, nicht näher bezeichnet"
+  },
+  {
+    "code": "E22.0",
+    "name": "Akromegalie und hypophysärer Riesenwuchs"
+  },
+  {
+    "code": "E23.0",
+    "name": "Hypopituitarismus"
+  },
+  {
+    "code": "E23.2",
+    "name": "Diabetes insipidus"
+  },
+  {
+    "code": "E24.0",
+    "name": "Morbus Cushing hypophysären Ursprungs"
+  },
+  {
+    "code": "E24.2",
+    "name": "Arzneimittelinduziertes Cushing-Syndrom"
+  },
+  {
+    "code": "E24.9",
+    "name": "Cushing-Syndrom, nicht näher bezeichnet"
+  },
+  {
+    "code": "E25.0",
+    "name": "Angeborenes adrenogenitales Syndrom mit Enzymdefekt"
+  },
+  {
+    "code": "E26.0",
+    "name": "Primärer Hyperaldosteronismus"
+  },
+  {
+    "code": "E26.1",
+    "name": "Sekundärer Hyperaldosteronismus"
+  },
+  {
+    "code": "E27.0",
+    "name": "Sonstige Überaktivität der Nebennierenrinde"
+  },
+  {
+    "code": "E27.2",
+    "name": "Addison-Krise"
+  },
+  {
+    "code": "E27.3",
+    "name": "Arzneimittelinduzierte Nebennierenrindeninsuffizienz"
+  },
+  {
+    "code": "E27.5",
+    "name": "Hyperfunktion der Nebennierenrinde"
+  },
+  {
+    "code": "E28.0",
+    "name": "Östrogenprävalenz"
+  },
+  {
+    "code": "E29.0",
+    "name": "Hodenhyperfunktion"
+  },
+  {
+    "code": "E30.0",
+    "name": "Verzögerte Pubertät"
+  },
+  {
+    "code": "E30.1",
+    "name": "Pubertas praecox"
+  },
+  {
+    "code": "E31.0",
+    "name": "Autoimmune polyglanduläre Insuffizienz"
+  },
+  {
+    "code": "E34.0",
+    "name": "Karzinoidsyndrom"
+  },
+  {
+    "code": "E34.3",
+    "name": "Kleinwuchs, anderenorts nicht klassifiziert"
+  },
+  {
+    "code": "E34.4",
+    "name": "Konstitutioneller Großwuchs"
+  },
+  {
+    "code": "E34.9",
+    "name": "Endokrine Krankheit, nicht näher bezeichnet"
+  },
+  {
+    "code": "E35.0",
+    "name": "Schilddrüsenkrankheiten bei andernorts klassifizierten Krankheiten"
+  },
+  {
+    "code": "E40",
+    "name": "Kwashiorkor"
+  },
+  {
+    "code": "E42",
+    "name": "Kwashiorkor-Marasmus"
+  },
+  {
+    "code": "E50.9",
+    "name": "Vitamin-A-Mangel, nicht näher bezeichnet"
+  },
+  {
+    "code": "E51.1",
+    "name": "Beriberi"
+  },
+  {
+    "code": "E52",
+    "name": "Nikotinsäure-Mangelkrankheit"
+  },
+  {
+    "code": "E53.0",
+    "name": "Riboflavinmangel"
+  },
+  {
+    "code": "E53.1",
+    "name": "Pyridoxinmangel"
+  },
+  {
+    "code": "E54",
+    "name": "Ascorbinsäuremangel"
+  },
+  {
+    "code": "E56.0",
+    "name": "Vitamin-E-Mangel"
+  },
+  {
+    "code": "E56.1",
+    "name": "Vitamin-K-Mangel"
+  },
+  {
+    "code": "E60",
+    "name": "Nahrungsbedingter Zinkmangel"
+  },
+  {
+    "code": "E61.0",
+    "name": "Kupfermangel"
+  },
+  {
+    "code": "E61.2",
+    "name": "Magnesiummangel"
+  },
+  {
+    "code": "E61.3",
+    "name": "Manganmangel"
+  },
+  {
+    "code": "E61.5",
+    "name": "Molybdänmangel"
+  },
+  {
+    "code": "E61.7",
+    "name": "Mangel an mehreren Nährstoffen"
+  },
+  {
+    "code": "E63.0",
+    "name": "Essentielle Fettsäurenmangelzustände"
+  },
+  {
+    "code": "E63.9",
+    "name": "Ernährungsmangel, nicht näher bezeichnet"
+  },
+  {
+    "code": "E64.0",
+    "name": "Folgen von Protein-Energie-Mangelernährung"
+  },
+  {
+    "code": "E64.3",
+    "name": "Folgen von Vitamin-C-Mangel"
+  },
+  {
+    "code": "E64.9",
+    "name": "Folgen von Mangelernährung, nicht näher bezeichnet"
+  },
+  {
+    "code": "E65",
+    "name": "Lokalisierte Adipositas"
+  },
+  {
+    "code": "E67.0",
+    "name": "Hypervitaminose A"
+  },
+  {
+    "code": "E67.3",
+    "name": "Hypervitaminose D"
+  },
+  {
+    "code": "E68",
+    "name": "Folgen einer Überernährung"
+  },
+  {
+    "code": "E70.0",
+    "name": "Klassische Phenylketonurie"
+  },
+  {
+    "code": "E70.1",
+    "name": "Sonstige Phenylalaninhydroxylasemangel-Störungen"
+  },
+  {
+    "code": "E71.0",
+    "name": "Ahornsirupkrankheit"
+  },
+  {
+    "code": "E74.0",
+    "name": "Glykogenose"
+  },
+  {
+    "code": "E74.1",
+    "name": "Galaktosämie"
+  },
+  {
+    "code": "E75.2",
+    "name": "Sonstige Sphingolipidosen"
+  },
+  {
+    "code": "E75.4",
+    "name": "Neuronale Ceroidlipofuszinose"
+  },
+  {
+    "code": "E76.0",
+    "name": "Mukopolysaccharidose, Typ I"
+  },
+  {
+    "code": "E76.2",
+    "name": "Sonstige Mukopolysaccharidosen"
+  },
+  {
+    "code": "E77.0",
+    "name": "Defekte in der posttranslationalen Modifikation lysosomaler Enzyme"
+  },
+  {
+    "code": "E80.0",
+    "name": "Hereditäre Erythropoetische Porphyrie"
+  },
+  {
+    "code": "E80.2",
+    "name": "Sonstige Porphyrien"
+  },
+  {
+    "code": "E83.0",
+    "name": "Störungen des Kupferstoffwechsels"
+  },
+  {
+    "code": "E83.3",
+    "name": "Störungen des Phosphorstoffwechsels"
+  },
+  {
+    "code": "E83.4",
+    "name": "Magnesiummangel"
+  },
+  {
+    "code": "E84.0",
+    "name": "Zystische Fibrose mit pulmonalen Manifestationen"
+  },
+  {
+    "code": "E84.1",
+    "name": "Zystische Fibrose mit intestinalen Manifestationen"
+  },
+  {
+    "code": "E84.9",
+    "name": "Zystische Fibrose, nicht näher bezeichnet"
+  },
+  {
+    "code": "E85.0",
+    "name": "Hereditäre familiäre Amyloidose ohne Neuropathie"
+  },
+  {
+    "code": "E85.1",
+    "name": "Neuropathische hereditäre familiäre Amyloidose"
+  },
+  {
+    "code": "E85.4",
+    "name": "Organspezifische Amyloidose"
+  },
+  {
+    "code": "E85.9",
+    "name": "Amyloidose, nicht näher bezeichnet"
+  },
+  {
+    "code": "E86",
+    "name": "Volumenmangel"
+  },
+  {
+    "code": "E87.0",
+    "name": "Hyperosmolalität und Hypernatriämie"
+  },
+  {
+    "code": "E87.2",
+    "name": "Azidose"
+  },
+  {
+    "code": "E87.3",
+    "name": "Alkalose"
+  },
+  {
+    "code": "E87.4",
+    "name": "Gemischte Störungen des Säure-Basen-Haushaltes"
+  },
+  {
+    "code": "E87.7",
+    "name": "Flüssigkeitsüberschuss"
+  },
+  {
+    "code": "E87.8",
+    "name": "Sonstige Störungen des Elektrolyt- und Flüssigkeitshaushaltes"
+  },
+  {
+    "code": "E88.0",
+    "name": "Störungen des Plasmaeiweiß-Stoffwechsels"
+  },
+  {
+    "code": "E88.1",
+    "name": "Lipodystrophie"
+  },
+  {
+    "code": "E88.9",
+    "name": "Stoffwechselkrankheit, nicht näher bezeichnet"
+  },
+  {
+    "code": "E89.0",
+    "name": "Hypothyreose nach medizinischen Maßnahmen"
+  },
+  {
+    "code": "E89.1",
+    "name": "Hypoinsulinämie nach medizinischen Maßnahmen"
+  },
+  {
+    "code": "E89.2",
+    "name": "Hypoparathyreoidismus nach medizinischen Maßnahmen"
+  },
+  {
+    "code": "E89.5",
+    "name": "Hodenfunktionsstörung nach medizinischen Maßnahmen"
+  },
+  {
+    "code": "E89.6",
+    "name": "Eierstockfunktionsstörung nach medizinischen Maßnahmen"
+  },
+  {
+    "code": "F04",
+    "name": "Organisches amnestisches Syndrom, nicht durch Alkohol oder andere psychotrope Substanzen bedingt"
+  },
+  {
+    "code": "F06.0",
+    "name": "Organische Halluzinose"
+  },
+  {
+    "code": "F06.1",
+    "name": "Organische katatone Störung"
+  },
+  {
+    "code": "F06.2",
+    "name": "Organische wahnhafte Störung"
+  },
+  {
+    "code": "F06.3",
+    "name": "Organische affektive Störungen"
+  },
+  {
+    "code": "F06.4",
+    "name": "Organische Angststörung"
+  },
+  {
+    "code": "F06.7",
+    "name": "Leichte kognitive Störung"
+  },
+  {
+    "code": "F06.9",
+    "name": "Nicht näher bezeichnete organische psychische Störungen"
+  },
+  {
+    "code": "F07.0",
+    "name": "Organische Persönlichkeitsstörung"
+  },
+  {
+    "code": "F07.1",
+    "name": "Postenzephalitisches Syndrom"
+  },
+  {
+    "code": "F07.2",
+    "name": "Organisches Psychosyndrom nach Schädel-Hirn-Trauma"
+  },
+  {
+    "code": "F07.9",
+    "name": "Organische Persönlichkeits- und Verhaltensstörung, nicht näher bezeichnet"
+  },
+  {
+    "code": "F09",
+    "name": "Nicht näher bezeichnete organische oder symptomatische psychische Störung"
+  },
+  {
+    "code": "F11.0",
+    "name": "Psychische und Verhaltensstörungen durch Opioide: Akute Intoxikation"
+  },
+  {
+    "code": "F11.2",
+    "name": "Psychische und Verhaltensstörungen durch Opioide: Abhängigkeitssyndrom"
+  },
+  {
+    "code": "F12.1",
+    "name": "Psychische Störungen durch Cannabinoide: Schädlicher Gebrauch"
+  },
+  {
+    "code": "F12.2",
+    "name": "Psychische Störungen durch Cannabinoide: Abhängigkeitssyndrom"
+  },
+  {
+    "code": "F13.2",
+    "name": "Psychische Störungen durch Sedativa oder Hypnotika: Abhängigkeitssyndrom"
+  },
+  {
+    "code": "F14.1",
+    "name": "Psychische Störungen durch Kokain: Schädlicher Gebrauch"
+  },
+  {
+    "code": "F14.2",
+    "name": "Psychische Störungen durch Kokain: Abhängigkeitssyndrom"
+  },
+  {
+    "code": "F15.1",
+    "name": "Psychische Störungen durch andere Stimulanzien: Schädlicher Gebrauch"
+  },
+  {
+    "code": "F15.2",
+    "name": "Psychische Störungen durch andere Stimulanzien: Abhängigkeitssyndrom"
+  },
+  {
+    "code": "F18.1",
+    "name": "Psychische Störungen durch flüchtige Lösungsmittel: Schädlicher Gebrauch"
+  },
+  {
+    "code": "F19.1",
+    "name": "Psychische Störungen durch multiplen Substanzgebrauch: Schädlicher Gebrauch"
+  },
+  {
+    "code": "F19.2",
+    "name": "Psychische Störungen durch multiplen Substanzgebrauch: Abhängigkeitssyndrom"
+  },
+  {
+    "code": "F21",
+    "name": "Schizotype Störung"
+  },
+  {
+    "code": "F22.0",
+    "name": "Wahnhafte Störung"
+  },
+  {
+    "code": "F23.0",
+    "name": "Vorübergehende wahnhafte Störung"
+  },
+  {
+    "code": "F24",
+    "name": "Induzierte wahnhafte Störung"
+  },
+  {
+    "code": "F28",
+    "name": "Sonstige nicht organische psychotische Störungen"
+  },
+  {
+    "code": "F29",
+    "name": "Nicht näher bezeichnete nicht organische Psychose"
+  },
+  {
+    "code": "F34.0",
+    "name": "Zyklothymia"
+  },
+  {
+    "code": "F34.1",
+    "name": "Dysthymia"
+  },
+  {
+    "code": "F34.9",
+    "name": "Anhaltende affektive Störung, nicht näher bezeichnet"
+  },
+  {
+    "code": "F38.0",
+    "name": "Sonstige einzelne affektive Störungen"
+  },
+  {
+    "code": "F42.0",
+    "name": "Vorwiegend Zwangsgedanken oder Grübelzwang"
+  },
+  {
+    "code": "F42.1",
+    "name": "Vorwiegend Zwangshandlungen"
+  },
+  {
+    "code": "F42.2",
+    "name": "Zwangsgedanken und -handlungen, gemischt"
+  },
+  {
+    "code": "F42.9",
+    "name": "Zwangsstörung, nicht näher bezeichnet"
+  },
+  {
+    "code": "F44.0",
+    "name": "Dissoziative Amnesie"
+  },
+  {
+    "code": "F44.1",
+    "name": "Dissoziative Fugue"
+  },
+  {
+    "code": "F44.2",
+    "name": "Dissoziativer Stupor"
+  },
+  {
+    "code": "F44.4",
+    "name": "Dissoziative Bewegungsstörungen"
+  },
+  {
+    "code": "F44.5",
+    "name": "Dissoziative Krampfanfälle"
+  },
+  {
+    "code": "F44.6",
+    "name": "Dissoziative Sensibilitäts- und Empfindungsstörungen"
+  },
+  {
+    "code": "F44.9",
+    "name": "Dissoziative Störung, nicht näher bezeichnet"
+  },
+  {
+    "code": "F45.2",
+    "name": "Hypochondrische Störung"
+  },
+  {
+    "code": "F45.3",
+    "name": "Somatoforme autonome Funktionsstörung"
+  },
+  {
+    "code": "F45.9",
+    "name": "Somatoforme Störung, nicht näher bezeichnet"
+  },
+  {
+    "code": "F48.0",
+    "name": "Neurasthenie"
+  },
+  {
+    "code": "F48.9",
+    "name": "Neurotische Störung, nicht näher bezeichnet"
+  },
+  {
+    "code": "F50.1",
+    "name": "Atypische Anorexia nervosa"
+  },
+  {
+    "code": "F50.3",
+    "name": "Atypische Bulimia nervosa"
+  },
+  {
+    "code": "F51.1",
+    "name": "Nichtorganische Hypersomnie"
+  },
+  {
+    "code": "F51.3",
+    "name": "Nichtorganisches Schlafwandeln"
+  },
+  {
+    "code": "F51.4",
+    "name": "Nichtorganischer Schlafterror"
+  },
+  {
+    "code": "F52.0",
+    "name": "Mangelndes oder fehlendes sexuelles Verlangen"
+  },
+  {
+    "code": "F52.1",
+    "name": "Sexuelle Aversion und mangelnde sexuelle Befriedigung"
+  },
+  {
+    "code": "F53.0",
+    "name": "Leichte psychische und Verhaltensstörungen im Wochenbett"
+  },
+  {
+    "code": "F54",
+    "name": "Psychologische Faktoren oder Verhaltensfaktoren bei andernorts klassifizierten Krankheiten"
+  },
+  {
+    "code": "F55",
+    "name": "Schädlicher Gebrauch von nicht abhängigkeitserzeugenden Substanzen"
+  },
+  {
+    "code": "F59",
+    "name": "Nicht näher bezeichnete Verhaltensauffälligkeiten bei physiologischen Störungen"
+  },
+  {
+    "code": "F61",
+    "name": "Kombinierte und sonstige Persönlichkeitsstörungen"
+  },
+  {
+    "code": "F62.0",
+    "name": "Andauernde Persönlichkeitsänderung nach Extrembelastung"
+  },
+  {
+    "code": "F62.1",
+    "name": "Andauernde Persönlichkeitsänderung nach psychiatrischer Erkrankung"
+  },
+  {
+    "code": "F63.0",
+    "name": "Pathologisches Spielen"
+  },
+  {
+    "code": "F63.1",
+    "name": "Pathologische Brandstiftung"
+  },
+  {
+    "code": "F63.2",
+    "name": "Pathologisches Stehlen"
+  },
+  {
+    "code": "F63.3",
+    "name": "Trichotillomanie"
+  },
+  {
+    "code": "F64.0",
+    "name": "Transsexualismus"
+  },
+  {
+    "code": "F65.0",
+    "name": "Fetischismus"
+  },
+  {
+    "code": "F65.2",
+    "name": "Exhibitionismus"
+  },
+  {
+    "code": "F65.4",
+    "name": "Pädophilie"
+  },
+  {
+    "code": "F68.1",
+    "name": "Artifizielle Störung"
+  },
+  {
+    "code": "F71",
+    "name": "Mittelgradige Intelligenzminderung"
+  },
+  {
+    "code": "F72",
+    "name": "Schwere Intelligenzminderung"
+  },
+  {
+    "code": "F73",
+    "name": "Schwerste Intelligenzminderung"
+  },
+  {
+    "code": "F79",
+    "name": "Intelligenzminderung, nicht näher bezeichnet"
+  },
+  {
+    "code": "F80.0",
+    "name": "Artikulationsstörung"
+  },
+  {
+    "code": "F80.1",
+    "name": "Expressive Sprachstörung"
+  },
+  {
+    "code": "F80.2",
+    "name": "Rezeptive Sprachstörung"
+  },
+  {
+    "code": "F81.0",
+    "name": "Lese- und Rechtschreibstörung"
+  },
+  {
+    "code": "F81.2",
+    "name": "Rechenstörung"
+  },
+  {
+    "code": "F82",
+    "name": "Umschriebene Entwicklungsstörung der motorischen Funktionen"
+  },
+  {
+    "code": "F83",
+    "name": "Kombinierte umschriebene Entwicklungsstörungen"
+  },
+  {
+    "code": "F84.1",
+    "name": "Atypischer Autismus"
+  },
+  {
+    "code": "F84.2",
+    "name": "Rett-Syndrom"
+  },
+  {
+    "code": "F84.5",
+    "name": "Asperger-Syndrom"
+  },
+  {
+    "code": "F84.9",
+    "name": "Tief greifende Entwicklungsstörung, nicht näher bezeichnet"
+  },
+  {
+    "code": "F88",
+    "name": "Sonstige Entwicklungsstörungen"
+  },
+  {
+    "code": "F89",
+    "name": "Nicht näher bezeichnete Entwicklungsstörung"
+  },
+  {
+    "code": "F91.0",
+    "name": "Auf den familiären Rahmen beschränkte Störung des Sozialverhaltens"
+  },
+  {
+    "code": "F91.1",
+    "name": "Störung des Sozialverhaltens bei fehlenden sozialen Bindungen"
+  },
+  {
+    "code": "F91.3",
+    "name": "Störung des Sozialverhaltens mit oppositionellem, aufsässigem Verhalten"
+  },
+  {
+    "code": "F91.9",
+    "name": "Störung des Sozialverhaltens, nicht näher bezeichnet"
+  },
+  {
+    "code": "F92.0",
+    "name": "Störung des Sozialverhaltens mit depressiver Störung"
+  },
+  {
+    "code": "F93.0",
+    "name": "Emotionale Störung mit Trennungsangst des Kindesalters"
+  },
+  {
+    "code": "F93.1",
+    "name": "Phobische Störung des Kindesalters"
+  },
+  {
+    "code": "F93.2",
+    "name": "Störung mit sozialer Überempfindlichkeit des Kindesalters"
+  },
+  {
+    "code": "F93.9",
+    "name": "Emotionale Störung des Kindesalters, nicht näher bezeichnet"
+  },
+  {
+    "code": "F94.0",
+    "name": "Elektiver Mutismus"
+  },
+  {
+    "code": "F94.1",
+    "name": "Reaktive Bindungsstörung des Kindesalters"
+  },
+  {
+    "code": "F95.0",
+    "name": "Vorübergehende Ticstörung"
+  },
+  {
+    "code": "F95.1",
+    "name": "Chronische motorische Ticstörung oder Vokalticstörung"
+  },
+  {
+    "code": "F95.2",
+    "name": "Kombinierte vokale und multiple motorische Ticstörung"
+  },
+  {
+    "code": "F98.0",
+    "name": "Nichtorganische Enuresis"
+  },
+  {
+    "code": "F98.1",
+    "name": "Nichtorganische Enkopresis"
+  },
+  {
+    "code": "F98.3",
+    "name": "Pica im Kindesalter"
+  },
+  {
+    "code": "F98.4",
+    "name": "Stereotype Bewegungsstörungen"
+  },
+  {
+    "code": "F98.5",
+    "name": "Stottern"
+  },
+  {
+    "code": "F99",
+    "name": "Psychische Störung ohne nähere Angabe"
+  },
+  {
+    "code": "G06.0",
+    "name": "Intrakranieller Abszess und Granulom"
+  },
+  {
+    "code": "G06.1",
+    "name": "Intraspinaler Abszess und Granulom"
+  },
+  {
+    "code": "G08",
+    "name": "Intrakranielle und intraspinale Phlebitis und Thrombophlebitis"
+  },
+  {
+    "code": "G09",
+    "name": "Folgen entzündlicher Krankheiten des Zentralnervensystems"
+  },
+  {
+    "code": "G11.0",
+    "name": "Angeborene nicht progressive Ataxie"
+  },
+  {
+    "code": "G11.1",
+    "name": "Früh einsetzende Kleinhirnataxie"
+  },
+  {
+    "code": "G11.2",
+    "name": "Spät einsetzende Kleinhirnataxie"
+  },
+  {
+    "code": "G11.4",
+    "name": "Hereditäre spastische Paraplegie"
+  },
+  {
+    "code": "G12.0",
+    "name": "Infantile spinale Muskelatrophie Typ I"
+  },
+  {
+    "code": "G12.1",
+    "name": "Sonstige hereditäre spinale Muskelatrophie"
+  },
+  {
+    "code": "G12.2",
+    "name": "Motoneuronkrankheit"
+  },
+  {
+    "code": "G13.0",
+    "name": "Paraneoplastische Neuromyopathie und Neuropathie"
+  },
+  {
+    "code": "G14",
+    "name": "Postpoliosyndrom"
+  },
+  {
+    "code": "G23.2",
+    "name": "Striatonigrale Degeneration"
+  },
+  {
+    "code": "G23.3",
+    "name": "Multisystematrophie, Parkinson-Typ"
+  },
+  {
+    "code": "G23.9",
+    "name": "Degenerative Krankheit der Basalganglien, nicht näher bezeichnet"
+  },
+  {
+    "code": "G24.1",
+    "name": "Idiopathische familiäre Dystonie"
+  },
+  {
+    "code": "G24.2",
+    "name": "Idiopathische nicht familiäre Dystonie"
+  },
+  {
+    "code": "G24.3",
+    "name": "Spastischer Tortikollis"
+  },
+  {
+    "code": "G24.4",
+    "name": "Idiopathische orofaziale Dystonie"
+  },
+  {
+    "code": "G24.5",
+    "name": "Blepharospasmus"
+  },
+  {
+    "code": "G24.9",
+    "name": "Dystonie, nicht näher bezeichnet"
+  },
+  {
+    "code": "G25.1",
+    "name": "Arzneimittelinduzierter Tremor"
+  },
+  {
+    "code": "G25.2",
+    "name": "Sonstige näher bezeichnete Tremorformen"
+  },
+  {
+    "code": "G25.4",
+    "name": "Chorea durch Arzneimittel"
+  },
+  {
+    "code": "G25.5",
+    "name": "Sonstige Chorea"
+  },
+  {
+    "code": "G25.6",
+    "name": "Arzneimittelinduzierter Tic und sonstige Tics"
+  },
+  {
+    "code": "G26",
+    "name": "Extrapyramidale Krankheiten und Bewegungsstörungen bei andernorts klassifizierten Krankheiten"
+  },
+  {
+    "code": "G31.1",
+    "name": "Senile Degeneration des Gehirns, anderenorts nicht klassifiziert"
+  },
+  {
+    "code": "G31.2",
+    "name": "Degeneration des Nervensystems durch Alkohol"
+  },
+  {
+    "code": "G31.8",
+    "name": "Sonstige näher bezeichnete degenerative Krankheiten des Nervensystems"
+  },
+  {
+    "code": "G31.9",
+    "name": "Degenerative Krankheit des Nervensystems, nicht näher bezeichnet"
+  },
+  {
+    "code": "G32.0",
+    "name": "Subakute kombinierte Degeneration des Rückenmarks"
+  },
+  {
+    "code": "G36.1",
+    "name": "Akute hämorrhagische Leukoenzephalitis"
+  },
+  {
+    "code": "G36.9",
+    "name": "Akute disseminierte Entmarkung, nicht näher bezeichnet"
+  },
+  {
+    "code": "G37.0",
+    "name": "Diffuse Sklerose"
+  },
+  {
+    "code": "G37.9",
+    "name": "Demyelinisierende Krankheit des Zentralnervensystems, nicht näher bezeichnet"
+  },
+  {
+    "code": "G40.4",
+    "name": "Sonstige generalisierte Epilepsie und Epilepsiesyndrome"
+  },
+  {
+    "code": "G40.5",
+    "name": "Besondere epileptische Syndrome"
+  },
+  {
+    "code": "G40.6",
+    "name": "Grand-mal-Anfälle, nicht näher bezeichnet"
+  },
+  {
+    "code": "G40.7",
+    "name": "Petit-mal-Anfälle, nicht näher bezeichnet"
+  },
+  {
+    "code": "G41.0",
+    "name": "Grand-mal-Status epilepticus"
+  },
+  {
+    "code": "G41.1",
+    "name": "Petit-mal-Status epilepticus"
+  },
+  {
+    "code": "G41.9",
+    "name": "Status epilepticus, nicht näher bezeichnet"
+  },
+  {
+    "code": "G43.2",
+    "name": "Status migraenosus"
+  },
+  {
+    "code": "G43.3",
+    "name": "Komplizierte Migräne"
+  },
+  {
+    "code": "G44.0",
+    "name": "Clusterkopfschmerz"
+  },
+  {
+    "code": "G44.1",
+    "name": "Vasomotorischer Kopfschmerz"
+  },
+  {
+    "code": "G44.4",
+    "name": "Arzneimittelinduzierter Kopfschmerz"
+  },
+  {
+    "code": "G45.0",
+    "name": "Vertebrobasiläres arterielles Syndrom"
+  },
+  {
+    "code": "G45.1",
+    "name": "Karotissyndrom"
+  },
+  {
+    "code": "G45.2",
+    "name": "Mehrere und bilaterale präzerebrale arterielle Syndrome"
+  },
+  {
+    "code": "G45.3",
+    "name": "Amaurosis fugax"
+  },
+  {
+    "code": "G45.4",
+    "name": "Transiente globale Amnesie"
+  },
+  {
+    "code": "G45.9",
+    "name": "Transitorische zerebrale Ischämie, nicht näher bezeichnet"
+  },
+  {
+    "code": "G46.0",
+    "name": "A.-cerebri-media-Syndrom"
+  },
+  {
+    "code": "G46.3",
+    "name": "Hirnstamm-Schlaganfall-Syndrom"
+  },
+  {
+    "code": "G47.1",
+    "name": "Pathologische Schläfrigkeit"
+  },
+  {
+    "code": "G47.2",
+    "name": "Störungen des Schlaf-Wach-Rhythmus"
+  },
+  {
+    "code": "G47.4",
+    "name": "Narkolepsie und Kataplexie"
+  },
+  {
+    "code": "G47.9",
+    "name": "Schlafstörung, nicht näher bezeichnet"
+  },
+  {
+    "code": "G51.0",
+    "name": "Fazialislähmung"
+  },
+  {
+    "code": "G51.1",
+    "name": "Ganglion-Genikulatum-Neuralgie"
+  },
+  {
+    "code": "G52.0",
+    "name": "Störungen des N. olfactorius"
+  },
+  {
+    "code": "G52.1",
+    "name": "Störungen des N. glossopharyngeus"
+  },
+  {
+    "code": "G52.2",
+    "name": "Störungen des N. vagus"
+  },
+  {
+    "code": "G52.3",
+    "name": "Störungen des N. hypoglossus"
+  },
+  {
+    "code": "G52.9",
+    "name": "Hirnnervenerkrankung, nicht näher bezeichnet"
+  },
+  {
+    "code": "G54.1",
+    "name": "Läsionen des Plexus lumbosacralis"
+  },
+  {
+    "code": "G54.5",
+    "name": "Neuralgische Amyotrophie"
+  },
+  {
+    "code": "G54.6",
+    "name": "Phantomgliederschmerz"
+  },
+  {
+    "code": "G55.0",
+    "name": "Nervenwurzel- und Plexuskompressionen bei Neubildungen"
+  },
+  {
+    "code": "G55.1",
+    "name": "Nervenwurzel- und Plexuskompressionen bei Bandscheibenschäden"
+  },
+  {
+    "code": "G56.0",
+    "name": "Karpaltunnelsyndrom"
+  },
+  {
+    "code": "G56.1",
+    "name": "Andere Läsionen des N. medianus"
+  },
+  {
+    "code": "G56.2",
+    "name": "Läsion des N. ulnaris"
+  },
+  {
+    "code": "G56.3",
+    "name": "Läsion des N. radialis"
+  },
+  {
+    "code": "G57.1",
+    "name": "Meralgia paraesthetica"
+  },
+  {
+    "code": "G57.2",
+    "name": "Läsion des N. femoralis"
+  },
+  {
+    "code": "G57.3",
+    "name": "Läsion des N. peroneus"
+  },
+  {
+    "code": "G57.5",
+    "name": "Tarsaltunnelsyndrom"
+  },
+  {
+    "code": "G57.6",
+    "name": "Läsion des N. plantaris"
+  },
+  {
+    "code": "G58.9",
+    "name": "Mononeuropathie, nicht näher bezeichnet"
+  },
+  {
+    "code": "G59.0",
+    "name": "Diabetische Mononeuropathie"
+  },
+  {
+    "code": "G60.1",
+    "name": "Refsum-Krankheit"
+  },
+  {
+    "code": "G60.3",
+    "name": "Idiopathische progressive Neuropathie"
+  },
+  {
+    "code": "G61.1",
+    "name": "Serumradikuloneuritis"
+  },
+  {
+    "code": "G62.1",
+    "name": "Alkoholische Polyneuropathie"
+  },
+  {
+    "code": "G62.2",
+    "name": "Diabetische Polyneuropathie"
+  },
+  {
+    "code": "G63.0",
+    "name": "Polyneuropathie bei Infektions- und Parasitärkrankheiten"
+  },
+  {
+    "code": "G63.2",
+    "name": "Diabetische Polyneuropathie"
+  },
+  {
+    "code": "G64",
+    "name": "Sonstige Krankheiten des peripheren Nervensystems"
+  },
+  {
+    "code": "G72.0",
+    "name": "Arzneimittelinduzierte Myopathie"
+  },
+  {
+    "code": "G72.4",
+    "name": "Entzündliche Myopathie"
+  },
+  {
+    "code": "G73.0",
+    "name": "Myasthenische Syndrome bei endokrinen Krankheiten"
+  },
+  {
+    "code": "G80.1",
+    "name": "Spastische Diplegie"
+  },
+  {
+    "code": "G80.2",
+    "name": "Infantile Hemiplegie"
+  },
+  {
+    "code": "G80.3",
+    "name": "Dyskinetische Zerebralparese"
+  },
+  {
+    "code": "G80.8",
+    "name": "Sonstige infantile Zerebralparese"
+  },
+  {
+    "code": "G80.9",
+    "name": "Infantile Zerebralparese, nicht näher bezeichnet"
+  },
+  {
+    "code": "G83.0",
+    "name": "Diplegie der oberen Extremitäten"
+  },
+  {
+    "code": "G83.1",
+    "name": "Monoplegie der unteren Extremitäten"
+  },
+  {
+    "code": "G83.2",
+    "name": "Monoplegie der oberen Extremitäten"
+  },
+  {
+    "code": "G83.3",
+    "name": "Cauda-equina-Syndrom"
+  },
+  {
+    "code": "G83.4",
+    "name": "Cauda-equina-Syndrom mit Blasenlähmung"
+  },
+  {
+    "code": "G83.9",
+    "name": "Lähmungssyndrome, nicht näher bezeichnet"
+  },
+  {
+    "code": "G90.0",
+    "name": "Idiopathische periphere autonome Neuropathie"
+  },
+  {
+    "code": "G90.1",
+    "name": "Familiäre Dysautonomie"
+  },
+  {
+    "code": "G90.3",
+    "name": "Multisystematrophie, autonome Form"
+  },
+  {
+    "code": "G90.5",
+    "name": "Komplexes regionales Schmerzsyndrom Typ I"
+  },
+  {
+    "code": "G90.9",
+    "name": "Störung des autonomen Nervensystems, nicht näher bezeichnet"
+  },
+  {
+    "code": "G91.0",
+    "name": "Kommunizierender Hydrozephalus"
+  },
+  {
+    "code": "G91.1",
+    "name": "Obstruktiver Hydrozephalus"
+  },
+  {
+    "code": "G91.3",
+    "name": "Posttraumatischer Hydrozephalus"
+  },
+  {
+    "code": "G91.9",
+    "name": "Hydrozephalus, nicht näher bezeichnet"
+  },
+  {
+    "code": "G92",
+    "name": "Toxische Enzephalopathie"
+  },
+  {
+    "code": "G93.0",
+    "name": "Hirnzyste"
+  },
+  {
+    "code": "G93.2",
+    "name": "Gutartige intrakranielle Hypertension"
+  },
+  {
+    "code": "G93.3",
+    "name": "Postviral-Müdigkeitssyndrom"
+  },
+  {
+    "code": "G93.5",
+    "name": "Kompression des Gehirns"
+  },
+  {
+    "code": "G93.6",
+    "name": "Hirnödem"
+  },
+  {
+    "code": "G93.9",
+    "name": "Krankheit des Gehirns, nicht näher bezeichnet"
+  },
+  {
+    "code": "G97.1",
+    "name": "Sonstige Reaktion auf Spinalkanalpunktion"
+  },
+  {
+    "code": "G99.0",
+    "name": "Autonome Neuropathie bei endokrinen und Stoffwechselkrankheiten"
+  }
 ]

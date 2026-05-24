@@ -1,0 +1,208 @@
+import { db } from "../client.js";
+import { doctorsDirectory } from "../schema/doctorsDirectory.js";
+
+export async function seedDoctorsDirectory() {
+  const doctors = [
+    // München (80331)
+    {
+      lanr: "123456789",
+      nachname: "Müller",
+      vorname: "Hans",
+      fachgebiet: "Hausarzt",
+      postalCode: "80331",
+      city: "München",
+      active: true,
+    },
+    {
+      lanr: "234567890",
+      nachname: "Schmidt",
+      vorname: "Anna",
+      fachgebiet: "Internist",
+      postalCode: "80331",
+      city: "München",
+      active: true,
+    },
+    {
+      lanr: "345678901",
+      nachname: "Weber",
+      vorname: "Klaus",
+      fachgebiet: "Kardiologie",
+      postalCode: "80331",
+      city: "München",
+      active: true,
+    },
+    // Berlin (10117)
+    {
+      lanr: "456789012",
+      nachname: "Fischer",
+      vorname: "Maria",
+      fachgebiet: "Neurologie",
+      postalCode: "10117",
+      city: "Berlin",
+      active: true,
+    },
+    {
+      lanr: "567890123",
+      nachname: "Meyer",
+      vorname: "Thomas",
+      fachgebiet: "Psychiatrie",
+      postalCode: "10117",
+      city: "Berlin",
+      active: true,
+    },
+    {
+      lanr: "678901234",
+      nachname: "Wagner",
+      vorname: "Sabine",
+      fachgebiet: "Gynäkologie",
+      postalCode: "10117",
+      city: "Berlin",
+      active: true,
+    },
+    // Hamburg (20354)
+    {
+      lanr: "789012345",
+      nachname: "Becker",
+      vorname: "Peter",
+      fachgebiet: "Orthopädie",
+      postalCode: "20354",
+      city: "Hamburg",
+      active: true,
+    },
+    {
+      lanr: "890123456",
+      nachname: "Hoffmann",
+      vorname: "Lisa",
+      fachgebiet: "Dermatologie",
+      postalCode: "20354",
+      city: "Hamburg",
+      active: true,
+    },
+    {
+      lanr: "901234567",
+      nachname: "Schulz",
+      vorname: "Martin",
+      fachgebiet: "HNO",
+      postalCode: "20354",
+      city: "Hamburg",
+      active: true,
+    },
+    // Köln (50667)
+    {
+      lanr: "012345678",
+      nachname: "Koch",
+      vorname: "Eva",
+      fachgebiet: "Chirurgie",
+      postalCode: "50667",
+      city: "Köln",
+      active: true,
+    },
+    {
+      lanr: "112345678",
+      nachname: "Richter",
+      vorname: "Frank",
+      fachgebiet: "Urologie",
+      postalCode: "50667",
+      city: "Köln",
+      active: true,
+    },
+    {
+      lanr: "122345678",
+      nachname: "Klein",
+      vorname: "Petra",
+      fachgebiet: "Ophthalmologie",
+      postalCode: "50667",
+      city: "Köln",
+      active: true,
+    },
+    // Frankfurt (60311)
+    {
+      lanr: "123345678",
+      nachname: "Wolf",
+      vorname: "Stefan",
+      fachgebiet: "Geriatrie",
+      postalCode: "60311",
+      city: "Frankfurt",
+      active: true,
+    },
+    {
+      lanr: "123445678",
+      nachname: "Schröder",
+      vorname: "Ingrid",
+      fachgebiet: "Hausarzt",
+      postalCode: "60311",
+      city: "Frankfurt",
+      active: true,
+    },
+    {
+      lanr: "123456678",
+      nachname: "Neumann",
+      vorname: "Jürgen",
+      fachgebiet: "Internist",
+      postalCode: "60311",
+      city: "Frankfurt",
+      active: true,
+    },
+    // Stuttgart (70173)
+    {
+      lanr: "123456788",
+      nachname: "Müller",
+      vorname: "Christine",
+      fachgebiet: "Kardiologie",
+      postalCode: "70173",
+      city: "Stuttgart",
+      active: true,
+    },
+    {
+      lanr: "223456789",
+      nachname: "Schmidt",
+      vorname: "Ralf",
+      fachgebiet: "Neurologie",
+      postalCode: "70173",
+      city: "Stuttgart",
+      active: true,
+    },
+    // Düsseldorf (40213)
+    {
+      lanr: "323456789",
+      nachname: "Fischer",
+      vorname: "Ursula",
+      fachgebiet: "Psychiatrie",
+      postalCode: "40213",
+      city: "Düsseldorf",
+      active: true,
+    },
+    // Nürnberg (90402)
+    {
+      lanr: "423456789",
+      nachname: "Wagner",
+      vorname: "Bernd",
+      fachgebiet: "Orthopädie",
+      postalCode: "90402",
+      city: "Nürnberg",
+      active: true,
+    },
+    {
+      lanr: "523456789",
+      nachname: "Becker",
+      vorname: "Monika",
+      fachgebiet: "Gynäkologie",
+      postalCode: "90402",
+      city: "Nürnberg",
+      active: true,
+    },
+    {
+      lanr: "623456789",
+      nachname: "Hoffmann",
+      vorname: "Dieter",
+      fachgebiet: "Chirurgie",
+      postalCode: "90402",
+      city: "Nürnberg",
+      active: true,
+    },
+  ];
+
+  await db.insert(doctorsDirectory).values(doctors).onConflictDoNothing();
+
+  console.log(`Seeded ${doctors.length} doctors into doctors_directory`);
+}
