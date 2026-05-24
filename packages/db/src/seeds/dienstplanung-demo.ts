@@ -12,7 +12,7 @@ import {
 import { tours, type Tour, NewTour } from "../schema/tours.js";
 import { visits } from "../schema/visits.js";
 import { patients } from "../schema/patients.js";
-import { eq, sql, desc, and } from "drizzle-orm";
+import { eq, sql, desc, and, asc } from "drizzle-orm";
 import { scryptSync, randomBytes } from "node:crypto";
 import { users, NewUser } from "../schema/users.js";
 
@@ -261,12 +261,17 @@ async function seedDienstplanungDemo() {
     },
   ];
 
+  await db.insert(staffTable).values(staffData).onConflictDoNothing();
+
+  // Always fetch staff from DB — onConflictDoNothing().returning() returns [] on re-run,
+  // which crashes all subsequent seed steps that index into insertedStaff.
   const insertedStaff = await db
-    .insert(staffTable)
-    .values(staffData)
-    .onConflictDoNothing()
-    .returning();
-  console.log(`✅ Staff seeded: ${insertedStaff.length} members`);
+    .select()
+    .from(staffTable)
+    .where(eq(staffTable.tenantId, TENANT_ID))
+    .orderBy(asc(staffTable.createdAt))
+    .limit(staffData.length);
+  console.log(`✅ Staff seeded/found: ${insertedStaff.length} members`);
 
   // 2. Create user accounts for staff (for self-service demo)
   console.log("  → Creating user accounts for staff...");
@@ -328,8 +333,8 @@ async function seedDienstplanungDemo() {
     note: "Fortbildung Wundmanagement",
   });
 
-  await db.insert(availabilityTable).values(availabilityData);
-  console.log(`✅ Availability entries created: ${availabilityData.length}`);
+  await db.insert(availabilityTable).values(availabilityData).onConflictDoNothing();
+  console.log(`✅ Availability entries seeded: ${availabilityData.length}`);
 
   // 4. Get existing tours to link with shifts
   let existingTours: Tour[] = [];
@@ -439,13 +444,13 @@ async function seedDienstplanungDemo() {
     }
   }
 
-  // Insert shifts in batches
+  // Insert shifts in batches (idempotent — skip existing rows)
   const batchSize = 100;
   for (let i = 0; i < shiftData.length; i += batchSize) {
     const batch = shiftData.slice(i, i + batchSize);
-    await db.insert(shifts).values(batch);
+    await db.insert(shifts).values(batch).onConflictDoNothing();
   }
-  console.log(`✅ Shifts created: ${shiftData.length}`);
+  console.log(`✅ Shifts seeded: ${shiftData.length}`);
 
   // 6. Link some shifts to existing tours (Tour-Verknüpfung)
   if (existingTours.length > 0 && shiftData.length > 0) {

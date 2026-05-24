@@ -30,7 +30,7 @@ const generateSchema = z.object({
 
 export async function shiftsRoutes(fastify: FastifyInstance) {
   // GET /v1/shifts
-  fastify.get("/v1/shifts", { onRequest: [fastify.authenticate] }, async (request, reply) => {
+  fastify.get("/api/v1/shifts", { onRequest: [fastify.authenticate] }, async (request, reply) => {
     const tenantId = request.user?.tenantId;
     if (!tenantId) return reply.status(401).send({ error: "Unauthorized" });
 
@@ -51,7 +51,7 @@ export async function shiftsRoutes(fastify: FastifyInstance) {
   });
 
   // POST /v1/shifts
-  fastify.post("/v1/shifts", { onRequest: [fastify.authenticate] }, async (request, reply) => {
+  fastify.post("/api/v1/shifts", { onRequest: [fastify.authenticate] }, async (request, reply) => {
     const tenantId = request.user?.tenantId;
     if (!tenantId) return reply.status(401).send({ error: "Unauthorized" });
 
@@ -67,7 +67,7 @@ export async function shiftsRoutes(fastify: FastifyInstance) {
 
   // GET /v1/shifts/month/:year/:month — must be registered before /:id to avoid conflict
   fastify.get(
-    "/v1/shifts/month/:year/:month",
+    "/api/v1/shifts/month/:year/:month",
     { onRequest: [fastify.authenticate] },
     async (request, reply) => {
       const tenantId = request.user?.tenantId;
@@ -90,7 +90,7 @@ export async function shiftsRoutes(fastify: FastifyInstance) {
 
   // GET /v1/shifts/staff/:staffId — Get shifts for specific staff member
   fastify.get(
-    "/v1/shifts/staff/:staffId",
+    "/api/v1/shifts/staff/:staffId",
     { onRequest: [fastify.authenticate] },
     async (request, reply) => {
       const tenantId = request.user?.tenantId;
@@ -119,7 +119,7 @@ export async function shiftsRoutes(fastify: FastifyInstance) {
 
   // POST /v1/shifts/generate
   fastify.post(
-    "/v1/shifts/generate",
+    "/api/v1/shifts/generate",
     { onRequest: [fastify.authenticate] },
     async (request, reply) => {
       const tenantId = request.user?.tenantId;
@@ -138,7 +138,7 @@ export async function shiftsRoutes(fastify: FastifyInstance) {
 
   // GET /v1/shifts/conflicts
   fastify.get(
-    "/v1/shifts/conflicts",
+    "/api/v1/shifts/conflicts",
     { onRequest: [fastify.authenticate] },
     async (request, reply) => {
       const tenantId = request.user?.tenantId;
@@ -209,37 +209,45 @@ export async function shiftsRoutes(fastify: FastifyInstance) {
   );
 
   // GET /v1/shifts/:id
-  fastify.get("/v1/shifts/:id", { onRequest: [fastify.authenticate] }, async (request, reply) => {
-    const tenantId = request.user?.tenantId;
-    if (!tenantId) return reply.status(401).send({ error: "Unauthorized" });
+  fastify.get(
+    "/api/v1/shifts/:id",
+    { onRequest: [fastify.authenticate] },
+    async (request, reply) => {
+      const tenantId = request.user?.tenantId;
+      if (!tenantId) return reply.status(401).send({ error: "Unauthorized" });
 
-    const { id } = request.params as { id: string };
-    const svc = new ShiftsService(tenantId);
-    const shift = await svc.getById(id);
-    if (!shift) return reply.status(404).send({ error: "Shift not found" });
-    return reply.send(shift);
-  });
+      const { id } = request.params as { id: string };
+      const svc = new ShiftsService(tenantId);
+      const shift = await svc.getById(id);
+      if (!shift) return reply.status(404).send({ error: "Shift not found" });
+      return reply.send(shift);
+    }
+  );
 
   // PUT /v1/shifts/:id
-  fastify.put("/v1/shifts/:id", { onRequest: [fastify.authenticate] }, async (request, reply) => {
-    const tenantId = request.user?.tenantId;
-    if (!tenantId) return reply.status(401).send({ error: "Unauthorized" });
+  fastify.put(
+    "/api/v1/shifts/:id",
+    { onRequest: [fastify.authenticate] },
+    async (request, reply) => {
+      const tenantId = request.user?.tenantId;
+      if (!tenantId) return reply.status(401).send({ error: "Unauthorized" });
 
-    try {
-      const { id } = request.params as { id: string };
-      const data = updateShiftSchema.parse(request.body);
-      const svc = new ShiftsService(tenantId);
-      const updated = await svc.update(id, data);
-      if (!updated) return reply.status(404).send({ error: "Shift not found" });
-      return reply.send(updated);
-    } catch (error) {
-      return reply.status(400).send({ error: String(error) });
+      try {
+        const { id } = request.params as { id: string };
+        const data = updateShiftSchema.parse(request.body);
+        const svc = new ShiftsService(tenantId);
+        const updated = await svc.update(id, data);
+        if (!updated) return reply.status(404).send({ error: "Shift not found" });
+        return reply.send(updated);
+      } catch (error) {
+        return reply.status(400).send({ error: String(error) });
+      }
     }
-  });
+  );
 
   // DELETE /v1/shifts/:id
   fastify.delete(
-    "/v1/shifts/:id",
+    "/api/v1/shifts/:id",
     { onRequest: [fastify.authenticate] },
     async (request, reply) => {
       const tenantId = request.user?.tenantId;
@@ -256,7 +264,7 @@ export async function shiftsRoutes(fastify: FastifyInstance) {
 
   // GET /v1/shifts/soll-ist/:year/:month — SOLL/IST hours per staff
   fastify.get(
-    "/v1/shifts/soll-ist/:year/:month",
+    "/api/v1/shifts/soll-ist/:year/:month",
     { onRequest: [fastify.authenticate] },
     async (request, reply) => {
       const tenantId = request.user?.tenantId;
@@ -277,7 +285,7 @@ export async function shiftsRoutes(fastify: FastifyInstance) {
 
   // GET /v1/shifts/day-summaries/:year/:month — Daily staffing overview (Ampel)
   fastify.get(
-    "/v1/shifts/day-summaries/:year/:month",
+    "/api/v1/shifts/day-summaries/:year/:month",
     { onRequest: [fastify.authenticate] },
     async (request, reply) => {
       const tenantId = request.user?.tenantId;
@@ -298,7 +306,7 @@ export async function shiftsRoutes(fastify: FastifyInstance) {
 
   // POST /v1/shifts/:id/sick-report — Mark shift as sick + create availability
   fastify.post(
-    "/v1/shifts/:id/sick-report",
+    "/api/v1/shifts/:id/sick-report",
     { onRequest: [fastify.authenticate] },
     async (request, reply) => {
       const tenantId = request.user?.tenantId;
@@ -321,7 +329,7 @@ export async function shiftsRoutes(fastify: FastifyInstance) {
 
   // GET /v1/shifts/substitution-candidates — Get substitution candidates for a shift
   fastify.get(
-    "/v1/shifts/substitution-candidates",
+    "/api/v1/shifts/substitution-candidates",
     { onRequest: [fastify.authenticate] },
     async (request, reply) => {
       const tenantId = request.user?.tenantId;

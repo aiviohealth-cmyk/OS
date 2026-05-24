@@ -33,19 +33,23 @@ const updateAvailabilitySchema = createAvailabilitySchema
 
 export async function availabilityRoutes(fastify: FastifyInstance) {
   // GET /v1/availability
-  fastify.get("/v1/availability", { onRequest: [fastify.authenticate] }, async (request, reply) => {
-    const tenantId = request.user?.tenantId;
-    if (!tenantId) return reply.status(401).send({ error: "Unauthorized" });
+  fastify.get(
+    "/api/v1/availability",
+    { onRequest: [fastify.authenticate] },
+    async (request, reply) => {
+      const tenantId = request.user?.tenantId;
+      if (!tenantId) return reply.status(401).send({ error: "Unauthorized" });
 
-    const { staffId, dateFrom, dateTo } = request.query as Record<string, string>;
-    const svc = new AvailabilityService(tenantId);
-    const results = await svc.list({ staffId, dateFrom, dateTo });
-    return reply.send(results);
-  });
+      const { staffId, dateFrom, dateTo } = request.query as Record<string, string>;
+      const svc = new AvailabilityService(tenantId);
+      const results = await svc.list({ staffId, dateFrom, dateTo });
+      return reply.send(results);
+    }
+  );
 
   // POST /v1/availability
   fastify.post(
-    "/v1/availability",
+    "/api/v1/availability",
     { onRequest: [fastify.authenticate] },
     async (request, reply) => {
       const tenantId = request.user?.tenantId;
@@ -64,7 +68,7 @@ export async function availabilityRoutes(fastify: FastifyInstance) {
 
   // GET /v1/availability/:id
   fastify.get(
-    "/v1/availability/:id",
+    "/api/v1/availability/:id",
     { onRequest: [fastify.authenticate] },
     async (request, reply) => {
       const tenantId = request.user?.tenantId;
@@ -80,7 +84,7 @@ export async function availabilityRoutes(fastify: FastifyInstance) {
 
   // PUT /v1/availability/:id
   fastify.put(
-    "/v1/availability/:id",
+    "/api/v1/availability/:id",
     { onRequest: [fastify.authenticate] },
     async (request, reply) => {
       const tenantId = request.user?.tenantId;
@@ -101,7 +105,7 @@ export async function availabilityRoutes(fastify: FastifyInstance) {
 
   // DELETE /v1/availability/:id
   fastify.delete(
-    "/v1/availability/:id",
+    "/api/v1/availability/:id",
     { onRequest: [fastify.authenticate] },
     async (request, reply) => {
       const tenantId = request.user?.tenantId;
