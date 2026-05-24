@@ -112,6 +112,35 @@ function hashPassword(password: string): string {
 
 console.log("🌱 Running staging demo seed...");
 
+// REPAIR_SQL-0082: patients metadata columns — ADD COLUMN IF NOT EXISTS so this is idempotent.
+// These columns have repeatedly failed to apply via REPAIR_SQL in migrate.ts (silent failure).
+// Running here via kubectl exec inside the live API pod gives us visible logs + a hard exit on failure.
+console.log("🔧 Applying patients-0082 column repair...");
+for (const repairSql of [
+  "ALTER TABLE patients ADD COLUMN IF NOT EXISTS schluessel_nummer TEXT",
+  `ALTER TABLE patients ADD COLUMN IF NOT EXISTS "sprach_präferenz" TEXT DEFAULT 'de'`,
+  "ALTER TABLE patients ADD COLUMN IF NOT EXISTS besuchs_hinweise TEXT",
+  "ALTER TABLE patients ADD COLUMN IF NOT EXISTS diagnoses JSONB",
+  "ALTER TABLE patients ADD COLUMN IF NOT EXISTS spoken_languages TEXT[] DEFAULT ARRAY[]::TEXT[]",
+]) {
+  try {
+    await client.unsafe(repairSql);
+    console.log("  ✅", repairSql.slice(0, 60));
+  } catch (e) {
+    console.error("  ❌ REPAIR FAILED:", repairSql, e);
+  }
+}
+// Verify: do a SELECT that references all 4 columns — hard exit if still failing
+try {
+  await client.unsafe(
+    `SELECT id, schluessel_nummer, "sprach_präferenz", besuchs_hinweise, diagnoses FROM patients LIMIT 0`
+  );
+  console.log("✅ patients-0082 columns verified");
+} catch (e) {
+  console.error("❌ patients-0082 verification failed — columns still missing:", e);
+  process.exit(1);
+}
+
 // Idempotent NRW LK catalog seed — ensures leistungskomplexe is never empty
 for (const lk of NRW_LK_DATA) {
   await db

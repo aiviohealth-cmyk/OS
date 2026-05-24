@@ -65,6 +65,7 @@ export function EditUserModal({
   const [activeTab, setActiveTab] = useState<Tab>("personal");
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [successMsg, setSuccessMsg] = useState<string | null>(null);
 
   // Personal
   const [role, setRole] = useState("");
@@ -117,6 +118,7 @@ export function EditUserModal({
     if (isOpen && user) {
       setActiveTab("personal");
       setError(null);
+      setSuccessMsg(null);
       // Personal
       setRole(user.role || "");
       setSalutation(user.salutation || "");
@@ -222,9 +224,11 @@ export function EditUserModal({
         await updateUserRoles(user.id, role);
       }
       const newSubTenantIds = scopeLevel === "sub_tenant" && subTenantId ? [subTenantId] : [];
+      const prevScopeLevel = user.scopeLevel === "sub_tenant" ? "sub_tenant" : "tenant";
+      const prevSubTenantIds = user.subTenantIds ?? [];
       if (
-        scopeLevel !== user.scopeLevel ||
-        JSON.stringify(newSubTenantIds) !== JSON.stringify(user.subTenantIds ?? [])
+        scopeLevel !== prevScopeLevel ||
+        JSON.stringify(newSubTenantIds) !== JSON.stringify(prevSubTenantIds)
       ) {
         await updateUserScope(user.id, scopeLevel, newSubTenantIds);
       }
@@ -266,7 +270,11 @@ export function EditUserModal({
         subTenantIds: scopeLevel === "sub_tenant" && subTenantId ? [subTenantId] : [],
       };
       onUpdated(updatedUser);
-      onClose();
+      setSuccessMsg("Mitarbeiter erfolgreich gespeichert");
+      setTimeout(() => {
+        setSuccessMsg(null);
+        onClose();
+      }, 1500);
     } catch (err) {
       setError("Fehler beim Speichern. Bitte erneut versuchen.");
       console.error(err);
@@ -670,26 +678,52 @@ export function EditUserModal({
               </select>
             </div>
             <div>
-              <p className={LABEL_CLASS}>Sprachen</p>
-              <div className="grid grid-cols-2 gap-x-4 gap-y-2 mt-1">
+              <label htmlFor="languages" className={LABEL_CLASS}>
+                Sprachen
+              </label>
+              <select
+                id="languages"
+                multiple
+                size={6}
+                value={languages}
+                onChange={(e) => {
+                  const selected = Array.from(e.target.selectedOptions).map((o) => o.value);
+                  setLanguages(selected);
+                }}
+                className="w-full px-3 py-2 text-sm rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-50 focus:outline-none focus:ring-2 focus:ring-primary-500"
+              >
                 {LANGUAGES.map((lang) => (
-                  <label key={lang.value} className="flex items-center gap-2 cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={languages.includes(lang.value)}
-                      onChange={(e) => {
-                        if (e.target.checked) {
-                          setLanguages([...languages, lang.value]);
-                        } else {
-                          setLanguages(languages.filter((l) => l !== lang.value));
-                        }
-                      }}
-                      className="h-4 w-4 rounded border-slate-300 text-primary-600 focus:ring-primary-500"
-                    />
-                    <span className="text-sm text-slate-800 dark:text-slate-200">{lang.label}</span>
-                  </label>
+                  <option key={lang.value} value={lang.value}>
+                    {lang.label}
+                  </option>
                 ))}
-              </div>
+              </select>
+              {languages.length > 0 && (
+                <div className="flex flex-wrap gap-1 mt-2">
+                  {languages.map((v) => {
+                    const label = LANGUAGES.find((l) => l.value === v)?.label ?? v;
+                    return (
+                      <span
+                        key={v}
+                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs bg-primary-100 dark:bg-primary-900 text-primary-800 dark:text-primary-200"
+                      >
+                        {label}
+                        <button
+                          type="button"
+                          onClick={() => setLanguages(languages.filter((l) => l !== v))}
+                          className="hover:text-primary-600 dark:hover:text-primary-400"
+                          aria-label={`${label} entfernen`}
+                        >
+                          ×
+                        </button>
+                      </span>
+                    );
+                  })}
+                </div>
+              )}
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                Strg/Cmd + Klick für Mehrfachauswahl
+              </p>
             </div>
           </div>
         );
@@ -855,6 +889,11 @@ export function EditUserModal({
         {error && (
           <div className="bg-red-50 dark:bg-red-950 border border-red-200 dark:border-red-800 rounded-lg p-3">
             <p className="text-red-800 dark:text-red-200 text-sm">{error}</p>
+          </div>
+        )}
+        {successMsg && (
+          <div className="bg-green-50 dark:bg-green-950 border border-green-200 dark:border-green-800 rounded-lg p-3">
+            <p className="text-green-800 dark:text-green-200 text-sm">{successMsg}</p>
           </div>
         )}
 

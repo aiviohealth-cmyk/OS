@@ -82,6 +82,10 @@ export class APIClient {
         throw new APIError(`HTTP ${response.status}`, response.status, await response.text());
       }
 
+      if (response.status === 204 || response.headers.get("content-length") === "0") {
+        return undefined as T;
+      }
+
       return response.json() as Promise<T>;
     } catch (error) {
       clearTimeout(timeoutId);
