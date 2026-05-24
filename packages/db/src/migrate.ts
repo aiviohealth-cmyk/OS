@@ -132,6 +132,15 @@ const REPAIR_SQL = [
   // employee_sub_tenants (GRAAAAAA-2565) — table defined in Drizzle schema but never reached via incremental migrations;
   // PUT /api/v1/users/:id/scope fails with 500 when attempting DELETE on missing table
   "CREATE TABLE IF NOT EXISTS employee_sub_tenants (employee_id uuid NOT NULL, sub_tenant_id uuid NOT NULL, CONSTRAINT employee_sub_tenants_employee_id_sub_tenant_id_pk PRIMARY KEY (employee_id, sub_tenant_id))",
+  // GRAAAAAA-2580: Fix demo user placeholder names — replace placeholder names with realistic German names
+  "UPDATE users SET first_name = 'Anna', last_name = 'Müller' WHERE email = 'gf@sonnenschein.pflege' AND (first_name = 'Demo' OR first_name = 'Geschäftsführung' OR last_name = 'Board')",
+  "UPDATE users SET first_name = 'Stefan', last_name = 'Becker' WHERE email = 'pdl@sonnenschein.pflege' AND (first_name = 'Pflegedienstleitung' OR last_name = 'Dienstleitung')",
+  "UPDATE users SET first_name = 'Lisa', last_name = 'Schmidt' WHERE email = 'pflege1@sonnenschein.pflege' AND (first_name = 'Pflege' OR last_name = 'Kraft')",
+  "UPDATE users SET first_name = 'Tobias', last_name = 'Wagner' WHERE email = 'pflege2@sonnenschein.pflege' AND (first_name = 'Pflege' OR last_name = 'Kraft')",
+  "UPDATE users SET first_name = 'Sandra', last_name = 'Hoffmann' WHERE email = 'admin@sonnenschein.pflege' AND (first_name = 'Demo' OR last_name = 'Board')",
+  "UPDATE users SET first_name = 'Markus', last_name = 'Klein' WHERE email = 'pflege3@sonnenschein.pflege' AND (first_name = 'Pflege' OR last_name = 'Kraft')",
+  "UPDATE users SET first_name = 'Julia', last_name = 'Bauer' WHERE email = 'pdl2@sonnenschein.pflege' AND (first_name = 'Pflege' OR last_name = 'Dienstleitung')",
+  "UPDATE users SET first_name = 'Christoph', last_name = 'Weber' WHERE email = 'gf2@sonnenschein.pflege' AND (first_name = 'Geschäftsführung' OR last_name = 'Führung')",
 ];
 
 export async function runMigrations(connectionString: string): Promise<void> {

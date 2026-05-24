@@ -4,7 +4,7 @@ import { tenants, users } from "../src/schema/index.js";
 import { tenantConfig } from "../src/schema/tenant_config.js";
 import { vehicles, vehicleTypeEnum, vehicleStatusEnum } from "../src/schema/vehicles.js";
 import { leistungskomplexe, sgbTypeLkEnum } from "../src/schema/leistungskomplexe.js";
-import { eq } from "drizzle-orm";
+import { eq, and } from "drizzle-orm";
 import { nrwLeistungskomplexe } from "./nrw-leistungskomplexe.js";
 
 const TENANT_ID = "sonnenschein-demo-001";
@@ -16,6 +16,67 @@ function hashPassword(password: string): string {
   const hash = scryptSync(password, salt, 32).toString("hex");
   return `${salt}:${hash}`;
 }
+
+
+// Realistic demo users with German names and proper roles
+const DEMO_USERS = [
+  {
+    email: "gf@sonnenschein.pflege",
+    firstName: "Anna",
+    lastName: "Müller",
+    role: "admin" as const,
+    description: "Geschäftsführung",
+  },
+  {
+    email: "pdl@sonnenschein.pflege",
+    firstName: "Stefan",
+    lastName: "Becker",
+    role: "coordinator" as const,
+    description: "Pflegedienstleitung",
+  },
+  {
+    email: "pflege1@sonnenschein.pflege",
+    firstName: "Lisa",
+    lastName: "Schmidt",
+    role: "caregiver" as const,
+    description: "Pflegefachkraft",
+  },
+  {
+    email: "pflege2@sonnenschein.pflege",
+    firstName: "Tobias",
+    lastName: "Wagner",
+    role: "caregiver" as const,
+    description: "Pflegehilfskraft",
+  },
+  {
+    email: "admin@sonnenschein.pflege",
+    firstName: "Sandra",
+    lastName: "Hoffmann",
+    role: "admin" as const,
+    description: "Verwaltung",
+  },
+  {
+    email: "pflege3@sonnenschein.pflege",
+    firstName: "Markus",
+    lastName: "Klein",
+    role: "caregiver" as const,
+    description: "Pflegefachkraft",
+  },
+  {
+    email: "pdl2@sonnenschein.pflege",
+    firstName: "Julia",
+    lastName: "Bauer",
+    role: "coordinator" as const,
+    description: "Stellv. Pflegedienstleitung",
+  },
+  {
+    email: "gf2@sonnenschein.pflege",
+    firstName: "Christoph",
+    lastName: "Weber",
+    role: "admin" as const,
+    description: "Geschäftsführung",
+  },
+];
 
 async function seedBoardDemo() {
   console.log("🌱 Seeding board demo data...");
@@ -195,7 +256,32 @@ async function seedBoardDemo() {
     console.log("✅ Vehicles already exist");
   }
 
-  // 5. Ensure board demo user exists
+  // 5. Create demo users with realistic German names
+  console.log("\n👥 Seeding demo users with realistic names...");
+  for (const userConfig of DEMO_USERS) {
+    const existingUser = await db
+      .select({ id: users.id })
+      .from(users)
+      .where(and(eq(users.tenantId, TENANT_ID), eq(users.email, userConfig.email)))
+      .limit(1);
+
+    if (existingUser.length === 0) {
+      await db.insert(users).values({
+        tenantId: TENANT_ID,
+        email: userConfig.email,
+        passwordHash: hashPassword(DEMO_PASSWORD),
+        firstName: userConfig.firstName,
+        lastName: userConfig.lastName,
+        role: userConfig.role,
+        active: true,
+      });
+      console.log(`  ✅ Created: ${userConfig.firstName} ${userConfig.lastName} (${userConfig.email}) - ${userConfig.description}`);
+    } else {
+      console.log(`  ℹ️  Exists: ${userConfig.email}`);
+    }
+  }
+
+  // 6. Ensure board demo user exists (for Board access)
   const existing = await db
     .select({ id: users.id })
     .from(users)
@@ -209,19 +295,20 @@ async function seedBoardDemo() {
       tenantId: TENANT_ID,
       email: DEMO_EMAIL,
       passwordHash: hashPassword(DEMO_PASSWORD),
-      firstName: "Demo",
-      lastName: "Board",
+      firstName: "Board",
+      lastName: "Zugang",
       role: "admin",
       active: true,
     });
 
-    console.log("✅ Board demo user created");
+    console.log("✅ Board access user created");
   }
 
   console.log("\n✅ Board demo seed complete!");
   console.log(`   Email:    ${DEMO_EMAIL}`);
   console.log(`   Password: ${DEMO_PASSWORD}`);
   console.log(`   Tenant:   ${TENANT_ID}`);
+  console.log(`   Demo users: ${DEMO_USERS.length} realistic names seeded`);
 }
 
 // Export for use in other scripts
