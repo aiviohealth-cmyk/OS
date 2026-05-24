@@ -34,24 +34,18 @@ const statusLabels = {
 } as const;
 
 function StatusBadge({ status }: { status?: "active" | "inactive" | "draft" }) {
-  if (!status) return null;
+  if (!status || status === "active") return null;
   return (
     <span
       className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium ${
-        status === "active"
-          ? "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
-          : status === "draft"
-            ? "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200"
-            : "bg-slate-100 text-slate-800 dark:bg-slate-700 dark:text-slate-200"
+        status === "draft"
+          ? "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200"
+          : "bg-slate-100 text-slate-800 dark:bg-slate-700 dark:text-slate-200"
       }`}
     >
       <span
         className={`w-1.5 h-1.5 rounded-full ${
-          status === "active"
-            ? "bg-green-500"
-            : status === "draft"
-              ? "bg-yellow-500"
-              : "bg-slate-500"
+          status === "draft" ? "bg-yellow-500" : "bg-slate-500"
         }`}
       />
       {statusLabels[status]}
