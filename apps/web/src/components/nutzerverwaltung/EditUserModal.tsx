@@ -13,6 +13,7 @@ import {
   updateUserScope,
 } from "@/lib/api/users";
 import { getSubTenants } from "@/lib/api/sub-tenants";
+import { getTenants } from "@/lib/api/tenants";
 
 export const LANGUAGES = [
   { value: "de", label: "Deutsch" },
@@ -91,6 +92,7 @@ export function EditUserModal({
   const [scopeLevel, setScopeLevel] = useState<"tenant" | "sub_tenant">("tenant");
   const [subTenantId, setSubTenantId] = useState("");
   const [subTenants, setSubTenants] = useState<{ id: string; name: string }[]>([]);
+  const [tenants, setTenants] = useState<{ id: string; name: string }[]>([]);
 
   // Qualifications
   const [primaryQualification, setPrimaryQualification] = useState("");
@@ -162,6 +164,9 @@ export function EditUserModal({
   useEffect(() => {
     getSubTenants()
       .then(setSubTenants)
+      .catch(() => {});
+    getTenants()
+      .then(setTenants)
       .catch(() => {});
   }, []);
 
@@ -592,42 +597,36 @@ export function EditUserModal({
               </div>
             </div>
             <div>
-              <label htmlFor="scopeLevel" className={LABEL_CLASS}>
+              <label htmlFor="scopeSelection" className={LABEL_CLASS}>
                 Mandant-Zuweisung
               </label>
               <select
-                id="scopeLevel"
-                value={scopeLevel}
+                id="scopeSelection"
+                value={
+                  scopeLevel === "sub_tenant" && subTenantId
+                    ? `sub_tenant:${subTenantId}`
+                    : "tenant"
+                }
                 onChange={(e) => {
-                  setScopeLevel(e.target.value as "tenant" | "sub_tenant");
-                  if (e.target.value === "tenant") setSubTenantId("");
+                  const val = e.target.value;
+                  if (val === "tenant") {
+                    setScopeLevel("tenant");
+                    setSubTenantId("");
+                  } else if (val.startsWith("sub_tenant:")) {
+                    setScopeLevel("sub_tenant");
+                    setSubTenantId(val.replace("sub_tenant:", ""));
+                  }
                 }}
                 className={SELECT_CLASS}
               >
-                <option value="tenant">Mandant (alle Standorte)</option>
-                <option value="sub_tenant">Teilmandant</option>
+                <option value="tenant">{tenants[0]?.name ?? "Mandant"} (alle Standorte)</option>
+                {subTenants.map((st) => (
+                  <option key={st.id} value={`sub_tenant:${st.id}`}>
+                    └ {st.name}
+                  </option>
+                ))}
               </select>
             </div>
-            {scopeLevel === "sub_tenant" && subTenants.length > 0 && (
-              <div>
-                <label htmlFor="subTenantId" className={LABEL_CLASS}>
-                  Teilmandant
-                </label>
-                <select
-                  id="subTenantId"
-                  value={subTenantId}
-                  onChange={(e) => setSubTenantId(e.target.value)}
-                  className={SELECT_CLASS}
-                >
-                  <option value="">Bitte wählen</option>
-                  {subTenants.map((st) => (
-                    <option key={st.id} value={st.id}>
-                      {st.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            )}
           </div>
         );
 

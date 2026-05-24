@@ -9,6 +9,7 @@ import {
   type User as UserType,
 } from "@/lib/api/users";
 import { getSubTenants } from "@/lib/api/sub-tenants";
+import { getTenants } from "@/lib/api/tenants";
 import { Button } from "@/components/atoms/Button";
 import { Select } from "@/components/atoms/Select";
 import { Input } from "@/components/atoms/Input";
@@ -24,11 +25,17 @@ interface SubTenant {
   name: string;
 }
 
+interface Tenant {
+  id: string;
+  name: string;
+}
+
 // ─── User Scope Assignment ───────────────────────────────────────────────────
 
 export default function Nutzerverwaltung() {
   const [users, setUsers] = useState<User[]>([]);
   const [subTenants, setSubTenants] = useState<SubTenant[]>([]);
+  const [tenants, setTenants] = useState<Tenant[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
@@ -51,6 +58,12 @@ export default function Nutzerverwaltung() {
         setSubTenants(subData);
       } catch (err) {
         console.error("Failed to load sub-tenants:", err);
+      }
+      try {
+        const tenantData = await getTenants();
+        setTenants(tenantData);
+      } catch (err) {
+        console.error("Failed to load tenants:", err);
       }
       setLoading(false);
     };
@@ -136,13 +149,14 @@ export default function Nutzerverwaltung() {
   };
 
   const getScopeLabel = (scopeLevel: string, subTenantIds?: string[]) => {
+    const tenantName = tenants[0]?.name ?? "Mandant";
     if (scopeLevel === "group") return "Gruppe";
-    if (scopeLevel === "tenant") return "Mandant";
+    if (scopeLevel === "tenant") return tenantName;
     if (scopeLevel === "sub_tenant" && subTenantIds && subTenantIds.length > 0) {
       const subTenant = subTenants.find((st) => st.id === subTenantIds[0]);
-      return subTenant ? `Teilmandant: ${subTenant.name}` : "Teilmandant";
+      return subTenant ? `${tenantName} › ${subTenant.name}` : tenantName;
     }
-    return "Mandant";
+    return tenantName;
   };
 
   const filteredUsers =
