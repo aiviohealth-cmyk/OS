@@ -575,6 +575,13 @@
       "when": 1779651800000,
       "tag": "0087_repair_patients_0082_columns",
       "breakpoints": true
+    },
+    {
+      "idx": 82,
+      "version": "7",
+      "when": 1748218800000,
+      "tag": "0088_add_patients_geo_budget_columns",
+      "breakpoints": true
     }
   ]
 }
