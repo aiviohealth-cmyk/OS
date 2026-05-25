@@ -18,6 +18,7 @@ export interface Shift {
   endTime?: string;
   status?: string;
   note?: string;
+  tourId?: string;
   tourName?: string;
 }
 

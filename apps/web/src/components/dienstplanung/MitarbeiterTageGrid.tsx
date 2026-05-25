@@ -294,8 +294,7 @@ export function MitarbeiterTageGrid({
                               <ShiftTooltip entry={entry} />
                               <div className="relative">
                                 <span
-                                  className={`inline-flex items-center justify-center rounded text-white font-bold ${compact ? "w-6 h-6 text-[10px]" : "w-8 h-8 text-xs"}`}
-                                  style={{ backgroundColor: config.color.replace("bg-", "") }}
+                                  className={`inline-flex items-center justify-center rounded text-white font-bold ${compact ? "w-6 h-6 text-[10px]" : "w-8 h-8 text-xs"} ${config.color}`}
                                 >
                                   {config.label}
                                 </span>

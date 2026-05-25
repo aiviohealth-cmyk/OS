@@ -128,6 +128,8 @@ export function DienstplanungScreen() {
       shiftType: mapBackendShiftType(shift.shiftType),
       startTime: shift.startTime,
       endTime: shift.endTime,
+      tourId: shift.tourId ?? undefined,
+      tourName: shift.tourName ?? undefined,
     })) ?? [];
 
   const generateMutation = useMutation({

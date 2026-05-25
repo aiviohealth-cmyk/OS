@@ -4,7 +4,18 @@ import { z } from "zod";
 import { ShiftsService } from "../services/shifts.js";
 import { ScheduleGeneratorService } from "../services/schedule-generator.js";
 import { detectConflicts } from "../services/conflict-detector.js";
-import { db, availability, shifts as shiftsTable, eq, and, isNull, gte, lte } from "@aivio/db";
+import {
+  db,
+  availability,
+  shifts as shiftsTable,
+  tours,
+  eq,
+  and,
+  isNull,
+  gte,
+  lte,
+  inArray,
+} from "@aivio/db";
 
 const SHIFT_TYPES = ["morning", "afternoon", "evening", "night", "on_call", "custom"] as const;
 const SHIFT_STATUSES = ["draft", "published", "confirmed", "cancelled"] as const;
@@ -83,8 +94,25 @@ export async function shiftsRoutes(fastify: FastifyInstance) {
       const svc = new ShiftsService(tenantId);
       const allShifts = await svc.listByMonth(y, m);
 
-      const staffIds = [...new Set(allShifts.map((s) => s.staffId))];
-      return reply.send({ year: y, month: m, shifts: allShifts, staffIds });
+      const tourIds = [...new Set(allShifts.map((s) => s.tourId).filter(Boolean))] as string[];
+      const tourNameMap = new Map<string, string>();
+      if (tourIds.length > 0) {
+        const tourRows = await db
+          .select({ id: tours.id, date: tours.date })
+          .from(tours)
+          .where(and(eq(tours.tenantId, tenantId), inArray(tours.id, tourIds)));
+        for (const t of tourRows) tourNameMap.set(t.id, `Tour ${t.date}`);
+      }
+
+      const mappedShifts = allShifts.map((s) => ({
+        ...s,
+        startTime: s.startTime.slice(0, 5),
+        endTime: s.endTime.slice(0, 5),
+        tourName: s.tourId ? (tourNameMap.get(s.tourId) ?? null) : null,
+      }));
+
+      const staffIds = [...new Set(mappedShifts.map((s) => s.staffId))];
+      return reply.send({ year: y, month: m, shifts: mappedShifts, staffIds });
     }
   );
 
