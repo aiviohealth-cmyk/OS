@@ -113,7 +113,7 @@ function NodeCard({
       </button>
 
       {!isReadOnly && hasAddableChildren && onAdd && (
-        <div className="absolute -right-3 top-1/2 -translate-y-1/2 flex gap-1 z-10">
+        <div className="absolute -right-3 top-1/2 -translate-y-1/2 flex gap-1 z-0">
           {addableTypes.map((type) => (
             <button
               key={type}
@@ -137,7 +137,7 @@ function NodeCard({
             e.stopPropagation();
             onEdit();
           }}
-          className="absolute -left-3 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300 flex items-center justify-center text-sm hover:bg-slate-300 dark:hover:bg-slate-600 transition-colors shadow-md z-10 border-2 border-white dark:border-slate-800"
+          className="absolute -left-3 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300 flex items-center justify-center text-sm hover:bg-slate-300 dark:hover:bg-slate-600 transition-colors shadow-md z-0 border-2 border-white dark:border-slate-800"
           title="Bearbeiten"
         >
           ✏️
@@ -427,8 +427,8 @@ function CreateEditDialog({
   return (
     <Dialog.Root open={isOpen} onOpenChange={onClose}>
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 bg-black/50 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0" />
-        <Dialog.Content className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-md bg-white dark:bg-slate-800 rounded-lg shadow-lg p-6 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95">
+        <Dialog.Overlay className="fixed inset-0 bg-black/50 z-50 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0" />
+        <Dialog.Content className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-md bg-white dark:bg-slate-800 rounded-lg shadow-lg p-6 z-50 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95">
           <div className="flex items-center justify-between mb-4">
             <Dialog.Title className="text-lg font-semibold text-slate-900 dark:text-white">
               {mode === "create"
@@ -671,7 +671,9 @@ export default function VerwaltungPage() {
       <div className="max-w-7xl mx-auto">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
           <div>
-            <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Verwaltung</h1>
+            <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
+              Mandantenverwaltung
+            </h1>
             <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">
               {isAdmin
                 ? "Organigramm: Gruppe → Mandanten → Teilmandanten"
