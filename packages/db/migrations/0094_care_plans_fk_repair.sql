@@ -1,7 +1,7 @@
--- Migration 0093: care_plans FK repair — split FK constraints from column adds
--- Context: 0091 transaction may have rolled back due to FK constraint failure,
--- leaving plan_source and other columns absent on staging. This migration
--- re-applies all DDL idempotently with FK in a separate statement. GRAAAAAA-2668
+-- Migration 0094: care_plans FK repair — split FK constraints from column adds
+-- Context: Migration 0091 journal `when` (1748390400000) < last applied (0093, 1779720000000),
+-- so Drizzle's folderMillis > lastApplied.created_at check skipped it on every deploy.
+-- This migration uses when=1779720200000 (after 0093) so Drizzle will apply it. GRAAAAAA-2668
 
 -- 1. Ensure plan_source enum exists
 DO $$ BEGIN
