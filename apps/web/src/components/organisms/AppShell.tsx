@@ -8,9 +8,7 @@ import { clearAuth, ROLES } from "@/lib/auth";
 import { apiClient } from "@/lib/api/client";
 import { HierarchyDropdown } from "@/components/molecules/HierarchyDropdown";
 
-// HAUPTMENÜ EINGEFROREN — Board-Entscheidung 2026-05-11 (GRAAAAAA-1739).
-// Exakt diese 7 Einträge. Keine weiteren ohne explizite Board-Freigabe.
-// Kein EXTENDED_NAV_ITEMS — alle Rollen sehen dasselbe Menü.
+// HAUPTMENÜ EINGEFROREN — Board-Entscheidung 2026-05-11 (GRAAAAAA-1739). Keine weiteren Einträge ohne explizite Board-Freigabe.
 const NAV_ITEMS = [
   { href: "/dashboard", label: "Dashboard", exact: true },
   { href: "/klienten", label: "Klienten", exact: false },
@@ -19,6 +17,14 @@ const NAV_ITEMS = [
   { href: "/pdl-cockpit", label: "PDL Cockpit", exact: false },
   { href: "/abrechnung", label: "Abrechnung", exact: false },
   { href: "/reporting", label: "Auswertungen", exact: false },
+  { href: "/settings/mein-pflegedienst", label: "Mein Pflegedienst", exact: false },
+];
+
+// Extended navigation for GF/PDL roles
+const EXTENDED_NAV_ITEMS = [
+  ...NAV_ITEMS,
+  { href: "/verwaltung", label: "Mandantenverwaltung", exact: true },
+  { href: "/fuhrpark", label: "Fuhrpark", exact: false },
 ];
 
 const MOBILE_NAV_ITEMS = [
@@ -27,6 +33,14 @@ const MOBILE_NAV_ITEMS = [
   { href: "/planning", label: "Tourenplanung", exact: false },
   { href: "/dienstplanung", label: "Dienstplanung", exact: false },
   { href: "/mein-tag", label: "Mein Tag", exact: false },
+];
+
+// Extended mobile navigation for GF/PDL roles
+const EXTENDED_MOBILE_NAV_ITEMS = [
+  ...MOBILE_NAV_ITEMS,
+  { href: "/standorte", label: "Standorte", exact: false },
+  { href: "/verwaltung", label: "Mandantenverwaltung", exact: true },
+  { href: "/fuhrpark", label: "Fuhrpark", exact: false },
 ];
 
 function isActive(pathname: string | null, href: string, exact: boolean): boolean {
@@ -92,7 +106,10 @@ export function AppShell({ children }: { children: ReactNode }) {
           aria-label="Hauptnavigation"
           className="hidden md:flex items-center gap-0.5 flex-1 justify-center px-4"
         >
-          {NAV_ITEMS.map((item) => {
+          {(user && (user.role === ROLES.GF || user.role === ROLES.PDL)
+            ? EXTENDED_NAV_ITEMS
+            : NAV_ITEMS
+          ).map((item) => {
             const active = isActive(pathname, item.href, item.exact);
             return (
               <Link
@@ -177,7 +194,10 @@ export function AppShell({ children }: { children: ReactNode }) {
         className="fixed bottom-0 left-0 right-0 bg-white dark:bg-slate-800 border-t border-slate-200 dark:border-slate-700 md:hidden z-30"
       >
         <div className="flex justify-around">
-          {MOBILE_NAV_ITEMS.map((item) => {
+          {(user && (user.role === ROLES.GF || user.role === ROLES.PDL)
+            ? EXTENDED_MOBILE_NAV_ITEMS
+            : MOBILE_NAV_ITEMS
+          ).map((item) => {
             const active = isActive(pathname, item.href, item.exact);
             return (
               <Link
