@@ -3,10 +3,12 @@
 import { useState, useEffect, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { fahrtenbuchAPI } from "@/lib/api/fahrtenbuch";
+import { tourAPI } from "@/lib/api/tours";
 import { Button } from "@/components/atoms/Button";
 import { Input } from "@/components/atoms/Input";
 import { Select } from "@/components/atoms/Select";
 import { ArrowLeft } from "@/components/icons/lucide-compat";
+import { getStoredUser } from "@/lib/auth";
 
 function NewFahrtForm() {
   const router = useRouter();
@@ -24,6 +26,7 @@ function NewFahrtForm() {
   });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [vehicles, setVehicles] = useState<any[]>([]);
+  const currentUser = getStoredUser();
 
   useEffect(() => {
     fetchVehicles();
@@ -31,11 +34,8 @@ function NewFahrtForm() {
 
   async function fetchVehicles() {
     try {
-      const data = await fahrtenbuchAPI.getLogbook();
-      const uniqueVehicles = Array.from(
-        new Map(data.map((e) => [e.vehicleId, { id: e.vehicleId, name: e.vehicleName }])).values()
-      );
-      setVehicles(uniqueVehicles);
+      const data = await tourAPI.getVehicles();
+      setVehicles(data);
     } catch (error) {
       console.error("Failed to fetch vehicles:", error);
     }
@@ -60,7 +60,7 @@ function NewFahrtForm() {
     try {
       await fahrtenbuchAPI.createLogbookEntry({
         vehicleId: formData.vehicleId,
-        userId: "current-user",
+        userId: currentUser?.id || "",
         reason: formData.reason as any,
         startedAt: new Date(formData.startedAt).toISOString(),
         startMileage: Number.parseInt(formData.startMileage),
