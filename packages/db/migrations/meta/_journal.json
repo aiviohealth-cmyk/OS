@@ -568,6 +568,13 @@
       "when": 1779651567432,
       "tag": "0085_repair_doctors_directory_seed",
       "breakpoints": false
+    },
+    {
+      "idx": 81,
+      "version": "7",
+      "when": 1779651800000,
+      "tag": "0087_repair_patients_0082_columns",
+      "breakpoints": true
     }
   ]
 }

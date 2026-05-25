@@ -118,6 +118,12 @@ const REPAIR_SQL = [
   "ALTER TABLE patients ADD COLUMN IF NOT EXISTS diagnoses JSONB",
   // patients spoken_languages (0084, renamed from 0081) — journal-gap: hash recorded under old number, SQL never applied on staging
   "ALTER TABLE patients ADD COLUMN IF NOT EXISTS spoken_languages TEXT[] DEFAULT ARRAY[]::TEXT[]",
+  // patients columns from 0027 + 0049 — may be absent on staging due to journal-gap; seed-demo fails without them
+  "ALTER TABLE patients ADD COLUMN IF NOT EXISTS lat_microdeg INTEGER",
+  "ALTER TABLE patients ADD COLUMN IF NOT EXISTS lng_microdeg INTEGER",
+  "ALTER TABLE patients ADD COLUMN IF NOT EXISTS behandlungspflege_budget_cents INTEGER",
+  "ALTER TABLE patients ADD COLUMN IF NOT EXISTS versorgungsbeginn DATE",
+  "ALTER TABLE patients ADD COLUMN IF NOT EXISTS versorgungsende DATE",
   // NRW LK catalog data (0083+0085) — pricing_model column missing on staging (0083 journal-gap); must ADD COLUMN before INSERT
   "DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'pricing_model') THEN CREATE TYPE pricing_model AS ENUM ('fixed', 'per_minute'); END IF; END $$",
   "ALTER TABLE leistungskomplexe ADD COLUMN IF NOT EXISTS pricing_model pricing_model NOT NULL DEFAULT 'fixed'",
