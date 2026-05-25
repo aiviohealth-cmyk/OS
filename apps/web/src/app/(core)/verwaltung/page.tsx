@@ -93,7 +93,7 @@ function NodeCard({
       <button
         type="button"
         onClick={onClick}
-        className={`min-w-[200px] max-w-xs p-3 pr-8 bg-white dark:bg-slate-800 rounded-lg border transition-all text-left ${
+        className={`min-w-[200px] max-w-xs p-3 pl-8 pr-8 bg-white dark:bg-slate-800 rounded-lg border transition-all text-left ${
           isReadOnly
             ? "border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-850"
             : isDraft

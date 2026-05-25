@@ -21,11 +21,7 @@ const NAV_ITEMS = [
 ];
 
 // Extended navigation for GF/PDL roles
-const EXTENDED_NAV_ITEMS = [
-  ...NAV_ITEMS,
-  { href: "/verwaltung", label: "Mandantenverwaltung", exact: true },
-  { href: "/fuhrpark", label: "Fuhrpark", exact: false },
-];
+const EXTENDED_NAV_ITEMS = [...NAV_ITEMS, { href: "/fuhrpark", label: "Fuhrpark", exact: false }];
 
 const MOBILE_NAV_ITEMS = [
   { href: "/dashboard", label: "Dashboard", exact: true },
@@ -39,7 +35,6 @@ const MOBILE_NAV_ITEMS = [
 const EXTENDED_MOBILE_NAV_ITEMS = [
   ...MOBILE_NAV_ITEMS,
   { href: "/standorte", label: "Standorte", exact: false },
-  { href: "/verwaltung", label: "Mandantenverwaltung", exact: true },
   { href: "/fuhrpark", label: "Fuhrpark", exact: false },
 ];
 

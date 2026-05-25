@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { useTenant } from "@/contexts/TenantContext";
 import { useSubTenant } from "@/contexts/SubTenantContext";
 
@@ -129,6 +130,26 @@ export function HierarchyDropdown() {
               </div>
             ))
           )}
+
+          {/* Mandantenverwaltung link in footer */}
+          <hr className="my-1 border-slate-100 dark:border-slate-800" />
+          <Link
+            href="/verwaltung"
+            className="flex items-center gap-3 px-4 py-2.5 text-sm text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-950 transition-colors"
+            onClick={() => setOpen(false)}
+          >
+            <svg
+              className="w-4 h-4 shrink-0"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth={2}
+              aria-hidden="true"
+            >
+              <path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+            <span>Mandantenverwaltung</span>
+          </Link>
         </div>
       )}
     </div>
