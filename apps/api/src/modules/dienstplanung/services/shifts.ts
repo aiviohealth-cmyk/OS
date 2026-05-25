@@ -1,6 +1,4 @@
-// @ts-nocheck
-import { db } from "@aivio/db";
-import { shifts, eq, and, isNull, gte, lte } from "@aivio/db";
+import { db, shifts, eq, and, isNull, gte, lte } from "@aivio/db";
 import type { Shift, NewShift } from "@aivio/db";
 
 type ListFilters = {
@@ -20,8 +18,79 @@ type UpdateInput = Partial<
   >
 >;
 
+function timeToMinutes(t: string): number {
+  const [h, m] = t.split(":").map(Number);
+  return (h ?? 0) * 60 + (m ?? 0);
+}
+
+function shiftDurationHours(startTime: string, endTime: string): number {
+  const start = timeToMinutes(startTime);
+  let end = timeToMinutes(endTime);
+  if (end <= start) end += 24 * 60;
+  return (end - start) / 60;
+}
+
 export class ShiftsService {
   constructor(private tenantId: string) {}
+
+  async getDaySummaries(
+    year: number,
+    month: number
+  ): Promise<
+    Array<{
+      date: string;
+      scheduledHours: number;
+      scheduledStaff: number;
+      coverage: "green" | "yellow" | "red";
+    }>
+  > {
+    const firstDay = new Date(Date.UTC(year, month - 1, 1));
+    const lastDay = new Date(Date.UTC(year, month, 0));
+    const dateFrom = firstDay.toISOString().split("T")[0]!;
+    const dateTo = lastDay.toISOString().split("T")[0]!;
+
+    const dbShifts = await db
+      .select()
+      .from(shifts)
+      .where(
+        and(
+          eq(shifts.tenantId, this.tenantId),
+          gte(shifts.shiftDate, dateFrom),
+          lte(shifts.shiftDate, dateTo),
+          isNull(shifts.deletedAt)
+        )
+      );
+
+    const summaries: Array<{
+      date: string;
+      scheduledHours: number;
+      scheduledStaff: number;
+      coverage: "green" | "yellow" | "red";
+    }> = [];
+
+    for (let d = new Date(firstDay); d <= lastDay; d.setUTCDate(d.getUTCDate() + 1)) {
+      const dateStr = d.toISOString().split("T")[0]!;
+      const dayShifts = dbShifts.filter((s) => s.shiftDate === dateStr);
+      const scheduledHours = dayShifts.reduce(
+        (sum, s) => sum + shiftDurationHours(s.startTime, s.endTime),
+        0
+      );
+      const scheduledStaff = new Set(dayShifts.map((s) => s.staffId)).size;
+
+      let coverage: "green" | "yellow" | "red" = "green";
+      if (scheduledHours < 8) coverage = "red";
+      else if (scheduledHours < 16) coverage = "yellow";
+
+      summaries.push({
+        date: dateStr,
+        scheduledHours: Math.round(scheduledHours * 10) / 10,
+        scheduledStaff,
+        coverage,
+      });
+    }
+
+    return summaries;
+  }
 
   async list(filters: ListFilters = {}): Promise<Shift[]> {
     const conditions = [eq(shifts.tenantId, this.tenantId), isNull(shifts.deletedAt)];
