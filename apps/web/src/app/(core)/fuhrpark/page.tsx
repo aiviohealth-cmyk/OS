@@ -1,14 +1,15 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import {
-  tourAPI,
-  type Vehicle,
-  type VehicleLogbookEntry,
-  type VehicleDriverAssignment,
-  type VehicleTourHistoryEntry,
-} from "@/lib/api/tours";
 import { Button } from "@/components/atoms/Button";
+import { Input } from "@/components/atoms/Input";
+import {
+  type Vehicle,
+  type VehicleDriverAssignment,
+  type VehicleLogbookEntry,
+  type VehicleTourHistoryEntry,
+  tourAPI,
+} from "@/lib/api/tours";
+import { useCallback, useEffect, useMemo, useState } from "react";
 
 interface LogbookEntryForm {
   userId: string;
@@ -51,6 +52,47 @@ export default function FuhrparkPage() {
     validTo: "",
     notes: "",
   });
+
+  // Search and filter state
+  const [searchQuery, setSearchQuery] = useState("");
+  const [statusFilter, setStatusFilter] = useState<Vehicle["status"] | "">("");
+  const [capacityFilter, setCapacityFilter] = useState<"" | "≤4" | "5-8" | ">8">("");
+
+  // Debounced search
+  const [debouncedSearch, setDebouncedSearch] = useState("");
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearch(searchQuery);
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [searchQuery]);
+
+  // Filtered vehicles
+  const filteredVehicles = useMemo(() => {
+    return vehicles.filter((vehicle) => {
+      // Search filter (name + license plate)
+      const searchLower = debouncedSearch.toLowerCase();
+      const matchesSearch =
+        !debouncedSearch ||
+        vehicle.name.toLowerCase().includes(searchLower) ||
+        (vehicle.licensePlate?.toLowerCase().includes(searchLower) ?? false);
+
+      // Status filter
+      const matchesStatus = !statusFilter || vehicle.status === statusFilter;
+
+      // Capacity filter
+      let matchesCapacity = true;
+      if (capacityFilter === "≤4") {
+        matchesCapacity = vehicle.capacityPersons <= 4;
+      } else if (capacityFilter === "5-8") {
+        matchesCapacity = vehicle.capacityPersons >= 5 && vehicle.capacityPersons <= 8;
+      } else if (capacityFilter === ">8") {
+        matchesCapacity = vehicle.capacityPersons > 8;
+      }
+
+      return matchesSearch && matchesStatus && matchesCapacity;
+    });
+  }, [vehicles, debouncedSearch, statusFilter, capacityFilter]);
 
   useEffect(() => {
     loadVehicles();
@@ -231,6 +273,128 @@ export default function FuhrparkPage() {
         </div>
       )}
 
+      {/* Search and Filters */}
+      <div className="bg-white rounded-lg shadow p-4 mb-6">
+        <div className="flex flex-col sm:flex-row gap-4">
+          {/* Search */}
+          <div className="flex-1">
+            <label
+              htmlFor="vehicle-search"
+              className="block text-sm font-medium text-gray-700 mb-1"
+            >
+              Suche
+            </label>
+            <Input
+              id="vehicle-search"
+              type="text"
+              placeholder="Name oder Kennzeichen..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="w-full"
+            />
+          </div>
+
+          {/* Status Filter */}
+          <div className="sm:w-48">
+            <label htmlFor="status-filter" className="block text-sm font-medium text-gray-700 mb-1">
+              Status
+            </label>
+            <select
+              id="status-filter"
+              value={statusFilter}
+              onChange={(e) => setStatusFilter(e.target.value as Vehicle["status"] | "")}
+              className="w-full border border-gray-300 rounded px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+            >
+              <option value="">Alle</option>
+              <option value="active">Aktiv</option>
+              <option value="inactive">Inaktiv</option>
+              <option value="in_maintenance">Wartung</option>
+            </select>
+          </div>
+
+          {/* Capacity Filter */}
+          <div className="sm:w-48">
+            <label
+              htmlFor="capacity-filter"
+              className="block text-sm font-medium text-gray-700 mb-1"
+            >
+              Kapazität
+            </label>
+            <select
+              id="capacity-filter"
+              value={capacityFilter}
+              onChange={(e) => setCapacityFilter(e.target.value as typeof capacityFilter)}
+              className="w-full border border-gray-300 rounded px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+            >
+              <option value="">Alle</option>
+              <option value="≤4">≤4 Plätze</option>
+              <option value="5-8">5–8 Plätze</option>
+              <option value=">8">&gt;8 Plätze</option>
+            </select>
+          </div>
+        </div>
+
+        {/* Active filters indicator */}
+        {(debouncedSearch || statusFilter || capacityFilter) && (
+          <div className="flex items-center gap-2 mt-4 pt-4 border-t border-gray-200">
+            <span className="text-sm text-gray-600">Aktive Filter:</span>
+            {debouncedSearch && (
+              <span className="inline-flex items-center gap-1 px-2 py-1 bg-blue-100 text-blue-800 text-xs rounded">
+                Suche: "{debouncedSearch}"
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery("")}
+                  className="ml-1 hover:text-blue-600"
+                >
+                  ×
+                </button>
+              </span>
+            )}
+            {statusFilter && (
+              <span className="inline-flex items-center gap-1 px-2 py-1 bg-green-100 text-green-800 text-xs rounded">
+                Status:{" "}
+                {statusFilter === "active"
+                  ? "Aktiv"
+                  : statusFilter === "inactive"
+                    ? "Inaktiv"
+                    : "Wartung"}
+                <button
+                  type="button"
+                  onClick={() => setStatusFilter("")}
+                  className="ml-1 hover:text-green-600"
+                >
+                  ×
+                </button>
+              </span>
+            )}
+            {capacityFilter && (
+              <span className="inline-flex items-center gap-1 px-2 py-1 bg-purple-100 text-purple-800 text-xs rounded">
+                Kapazität:{" "}
+                {capacityFilter === "≤4" ? "≤4" : capacityFilter === "5-8" ? "5–8" : ">8"}{" "}
+                <button
+                  type="button"
+                  onClick={() => setCapacityFilter("")}
+                  className="ml-1 hover:text-purple-600"
+                >
+                  ×
+                </button>
+              </span>
+            )}
+            <button
+              type="button"
+              onClick={() => {
+                setSearchQuery("");
+                setStatusFilter("");
+                setCapacityFilter("");
+              }}
+              className="text-sm text-gray-600 hover:text-gray-800 underline"
+            >
+              Alle zurücksetzen
+            </button>
+          </div>
+        )}
+      </div>
+
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Vehicle List */}
         <div className="bg-white rounded-lg shadow p-4">
@@ -239,7 +403,7 @@ export default function FuhrparkPage() {
             <div className="text-center py-8 text-gray-500">Lade Fahrzeuge...</div>
           ) : (
             <div className="space-y-2">
-              {vehicles.map((vehicle) => (
+              {filteredVehicles.map((vehicle) => (
                 <button
                   key={vehicle.id}
                   type="button"
@@ -274,8 +438,12 @@ export default function FuhrparkPage() {
                   </div>
                 </button>
               ))}
-              {vehicles.length === 0 && (
-                <p className="text-center text-gray-500 py-8">Keine Fahrzeuge vorhanden</p>
+              {filteredVehicles.length === 0 && (
+                <p className="text-center text-gray-500 py-8">
+                  {vehicles.length === 0
+                    ? "Keine Fahrzeuge vorhanden"
+                    : "Keine Fahrzeuge entsprechen den Filtern"}
+                </p>
               )}
             </div>
           )}
