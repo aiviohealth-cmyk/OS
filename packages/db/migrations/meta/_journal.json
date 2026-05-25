@@ -610,6 +610,13 @@
       "when": 1779716877386,
       "tag": "0092_dienstplanung_ampel_variety",
       "breakpoints": true
+    },
+    {
+      "idx": 87,
+      "version": "7",
+      "when": 1779720000000,
+      "tag": "0093_dienstplanung_ampel_julia_yellow",
+      "breakpoints": true
     }
   ]
 }
