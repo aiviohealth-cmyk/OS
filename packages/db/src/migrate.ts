@@ -189,6 +189,10 @@ const REPAIR_SQL = [
   "ALTER TABLE care_plans ADD COLUMN IF NOT EXISTS manual_reason text",
   "ALTER TABLE hkp_verordnungen ADD COLUMN IF NOT EXISTS care_plan_id text REFERENCES care_plans(id) ON DELETE SET NULL",
   "CREATE INDEX IF NOT EXISTS hkp_verordnungen_care_plan_idx ON hkp_verordnungen (care_plan_id)",
+  // patient_contacts (GRAAAAAA-2598 Bug 4) — table defined in schema but never reached via incremental migrations
+  "DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'contact_relationship') THEN CREATE TYPE contact_relationship AS ENUM ('family', 'friend', 'legal_guardian', 'doctor', 'other'); END IF; END $$",
+  "CREATE TABLE IF NOT EXISTS patient_contacts (id TEXT PRIMARY KEY DEFAULT gen_random_uuid(), patient_id TEXT NOT NULL REFERENCES patients(id) ON DELETE CASCADE, first_name VARCHAR(100) NOT NULL, last_name VARCHAR(100) NOT NULL, relationship contact_relationship NOT NULL, phone VARCHAR(20), email VARCHAR(255), is_primary BOOLEAN NOT NULL DEFAULT false, notes TEXT, consent_given_at TIMESTAMPTZ, created_at TIMESTAMPTZ NOT NULL DEFAULT now(), updated_at TIMESTAMPTZ NOT NULL DEFAULT now())",
+  "CREATE INDEX IF NOT EXISTS patient_contacts_patient_id_idx ON patient_contacts (patient_id)",
 ];
 
 export async function runMigrations(connectionString: string): Promise<void> {

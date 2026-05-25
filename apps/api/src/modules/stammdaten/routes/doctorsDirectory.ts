@@ -173,11 +173,16 @@ async function searchLocalDoctors({
     conditions.push(ilike(doctors.fachgebiet, `%${fachgebiet}%`));
   }
 
-  const tenantResults = await db
-    .select()
-    .from(doctors)
-    .where(and(...conditions))
-    .limit(limit);
+  let tenantResults: any[] = [];
+  try {
+    tenantResults = await db
+      .select()
+      .from(doctors)
+      .where(and(...conditions))
+      .limit(limit);
+  } catch {
+    // tenantId may not be a valid UUID — fall through to global directory
+  }
 
   if (tenantResults.length > 0) {
     return tenantResults.map((r) => ({

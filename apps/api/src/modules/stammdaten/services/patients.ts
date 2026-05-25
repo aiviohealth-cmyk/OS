@@ -148,6 +148,11 @@ export class PatientsService {
     if (data.lng !== undefined) updateData.lng = data.lng;
     if (data.consentGivenAt !== undefined)
       updateData.consentGivenAt = data.consentGivenAt ? new Date(data.consentGivenAt) : null;
+    if (data.schluesselNummer !== undefined) updateData.schluesselNummer = data.schluesselNummer;
+    if (data.sprachPraeferenz !== undefined) updateData.sprachPraeferenz = data.sprachPraeferenz;
+    if (data.besuchsHinweise !== undefined) updateData.besuchsHinweise = data.besuchsHinweise;
+    if (data.diagnosen !== undefined) updateData.diagnosen = data.diagnosen;
+    if (data.spokenLanguages !== undefined) updateData.spokenLanguages = data.spokenLanguages;
 
     const result = await db
       .update(patients)
