@@ -286,7 +286,7 @@ jobs:
             --arg branch "${{ github.ref_name }}" \
             --arg issue_id "${WAITING_ISSUE:-}" \
             '{event:$event,workflow:$workflow,status:$status,sha:$sha,branch:$branch,waiting_issue_id:$issue_id}')
-          curl -sf -X POST "${PAPERCLIP_API_URL}/api/routine-triggers/public/1a08796faf0c78cb8a61ec5f/fire" \
+          curl -sf -X POST "${PAPERCLIP_API_URL}/api/routine-triggers/public/${{ secrets.PAPERCLIP_CI_TRIGGER_ID }}/fire" \
             -H "Authorization: Bearer $PAPERCLIP_CI_WEBHOOK_SECRET" \
             -H "Content-Type: application/json" \
             -d "$PAYLOAD" \
