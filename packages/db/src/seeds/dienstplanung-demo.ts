@@ -12,7 +12,7 @@ import {
 import { tours, type Tour, NewTour } from "../schema/tours.js";
 import { visits } from "../schema/visits.js";
 import { patients } from "../schema/patients.js";
-import { eq, sql, desc, and, asc } from "drizzle-orm";
+import { eq, sql, desc, and, asc, inArray } from "drizzle-orm";
 import { scryptSync, randomBytes } from "node:crypto";
 import { users, NewUser } from "../schema/users.js";
 
@@ -265,14 +265,15 @@ async function seedDienstplanungDemo(overrideTenantId?: string) {
 
   await db.insert(staffTable).values(staffData).onConflictDoNothing();
 
-  // Always fetch staff from DB — onConflictDoNothing().returning() returns [] on re-run,
-  // which crashes all subsequent seed steps that index into insertedStaff.
+  // Always fetch staff from DB by their known emails — onConflictDoNothing().returning() returns []
+  // on re-run, and a naive LIMIT query returns the wrong staff when other staff already exist in
+  // the tenant (e.g. on staging where pre-existing staff pre-date the demo staff).
+  const demoEmails = staffData.map((s) => s.email).filter(Boolean) as string[];
   const insertedStaff = await db
     .select()
     .from(staffTable)
-    .where(eq(staffTable.tenantId, TENANT_ID))
-    .orderBy(asc(staffTable.createdAt))
-    .limit(staffData.length);
+    .where(and(eq(staffTable.tenantId, TENANT_ID), inArray(staffTable.email, demoEmails)))
+    .orderBy(asc(staffTable.createdAt));
   console.log(`✅ Staff seeded/found: ${insertedStaff.length} members`);
 
   // 2. Create user accounts for staff (for self-service demo)
