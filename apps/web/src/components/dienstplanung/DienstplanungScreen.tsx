@@ -13,13 +13,14 @@ import {
   type StaffSummary,
   mapBackendShiftType,
 } from "./MitarbeiterTageGrid";
+import { MobileMonthView } from "./MobileMonthView";
 import { KrankmeldungModal } from "./KrankmeldungModal";
 import { SchichtModal } from "./SchichtModal";
 import { SkeletonGrid } from "./SkeletonGrid";
 import { EmptyStateDienstplan } from "./EmptyStateDienstplan";
 import { KpiStrip, type KpiEntry } from "./KpiStrip";
-import { SollIstAmpel } from "./SollIstAmpel";
 import { TourSyncPill, type SyncStatus } from "./TourSyncPill";
+import { AssignDrawer } from "./AssignDrawer";
 
 const MONTHS = [
   "Januar",
@@ -47,12 +48,22 @@ export function DienstplanungScreen() {
   const [selectedShift, setSelectedShift] = useState<Shift | null>(null);
   const [showSchichtModal, setShowSchichtModal] = useState(false);
   const [showKrankmeldungModal, setShowKrankmeldungModal] = useState(false);
+  const [showKpiStrip, setShowKpiStrip] = useState(() => {
+    if (typeof window !== "undefined") {
+      const stored = localStorage.getItem("dienstplanung-showKpiStrip");
+      return stored ? JSON.parse(stored) : true;
+    }
+    return true;
+  });
+  const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
+  const [showAssignDrawer, setShowAssignDrawer] = useState(false);
+  const [selectedEmptyCell, setSelectedEmptyCell] = useState<{
+    staffId: string;
+    date: string;
+  } | null>(null);
   const queryClient = useQueryClient();
   const { user } = useAuth();
   const isAdmin = user?.role === "admin" || user?.role === "coordinator";
-  const today = new Date();
-  const isToday = today.getFullYear() === year && today.getMonth() + 1 === month;
-
   const handleCellClick = (entry: ShiftEntry) => {
     const shift = backendShifts?.shifts?.find(
       (s) => s.staffId === entry.staffId && s.shiftDate === entry.date
@@ -61,6 +72,25 @@ export function DienstplanungScreen() {
       setSelectedShift(shift);
       setShowSchichtModal(true);
     }
+  };
+
+  const handleKpiToggle = (value: boolean) => {
+    setShowKpiStrip(value);
+    if (typeof window !== "undefined") {
+      localStorage.setItem("dienstplanung-showKpiStrip", JSON.stringify(value));
+    }
+  };
+
+  const handleEmptyCellClick = (staffId: string, date: string) => {
+    setSelectedEmptyCell({ staffId, date });
+    setShowAssignDrawer(true);
+  };
+
+  const handleAssign = (staffId: string, date: string, shiftType: string) => {
+    console.log("Assigning shift:", { staffId, date, shiftType });
+    setToast({ type: "success", msg: "Schicht wird zugewiesen…" });
+    setShowAssignDrawer(false);
+    setTimeout(() => setToast(null), 3000);
   };
 
   const handleShiftSwap = (
@@ -180,6 +210,11 @@ export function DienstplanungScreen() {
           toast={toast}
           onCellClick={handleCellClick}
           onShiftSwap={handleShiftSwap}
+          showKpiStrip={showKpiStrip}
+          onKpiToggle={handleKpiToggle}
+          onEmptyCellClick={handleEmptyCellClick}
+          viewMode={viewMode}
+          onViewModeToggle={() => setViewMode(viewMode === "grid" ? "list" : "grid")}
         />
       )}
       {activeTab === "self-service" && <SelfServiceTab />}
@@ -198,6 +233,24 @@ export function DienstplanungScreen() {
         isOpen={showKrankmeldungModal}
         onClose={() => setShowKrankmeldungModal(false)}
         shift={selectedShift ?? undefined}
+      />
+
+      <AssignDrawer
+        isOpen={showAssignDrawer}
+        onClose={() => setShowAssignDrawer(false)}
+        staffId={selectedEmptyCell?.staffId ?? ""}
+        date={selectedEmptyCell?.date ?? ""}
+        availableStaff={
+          sollIst?.entries.map((s) => ({
+            staffId: s.staffId,
+            staffName: s.staffName,
+            qualification: undefined,
+            hoursToday: s.istHours,
+            hasConflict: false,
+            conflictType: undefined,
+          })) ?? []
+        }
+        onAssign={handleAssign}
       />
     </div>
   );
@@ -221,6 +274,11 @@ interface MonatsansichtProps {
     source: { staffId: string; date: string },
     target: { staffId: string; date: string }
   ) => void;
+  showKpiStrip: boolean;
+  onKpiToggle: (value: boolean) => void;
+  onEmptyCellClick?: (staffId: string, date: string) => void;
+  viewMode: "grid" | "list";
+  onViewModeToggle: () => void;
 }
 
 function MonatsansichtTab({
@@ -238,6 +296,11 @@ function MonatsansichtTab({
   toast,
   onCellClick,
   onShiftSwap,
+  showKpiStrip,
+  onKpiToggle,
+  onEmptyCellClick,
+  viewMode,
+  onViewModeToggle,
 }: MonatsansichtProps) {
   const monthName = `${MONTHS[month - 1]} ${year}`;
   const hasStaff = sollIstEntries.length > 0;
@@ -248,7 +311,7 @@ function MonatsansichtTab({
     { label: "Schichten", value: shiftEntries.length },
     {
       label: "Soll/Ist",
-      value: `${sollIstEntries.reduce((acc, e) => acc + (e.sollHours || 0), 0).toFixed(1)}h`,
+      value: `${sollIstEntries.reduce((acc, e) => acc + (e.sollHours || 0), 0)}h`,
     },
     {
       label: "Offen",
@@ -282,8 +345,18 @@ function MonatsansichtTab({
         </div>
       )}
 
-      {/* KPI Strip */}
-      <KpiStrip entries={kpiEntries} loading={sollIstLoading} />
+      {/* KPI Strip - Collapsible */}
+      <div className="flex items-center justify-between mb-2">
+        <button
+          type="button"
+          onClick={() => onKpiToggle(!showKpiStrip)}
+          className="flex items-center gap-2 text-sm text-gray-600 hover:text-gray-900"
+        >
+          <span className="text-lg">{showKpiStrip ? "▼" : "▶"}</span>
+          <span className="font-medium">KPIs</span>
+        </button>
+      </div>
+      {showKpiStrip && <KpiStrip entries={kpiEntries} loading={sollIstLoading} />}
 
       {/* Sync Status Pill */}
       <div className="flex justify-end">
@@ -291,7 +364,7 @@ function MonatsansichtTab({
       </div>
 
       {/* Controls row */}
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between gap-3 flex-wrap">
         <div className="flex items-center gap-3">
           <button
             type="button"
@@ -322,21 +395,30 @@ function MonatsansichtTab({
           />
         </div>
 
-        <button
-          type="button"
-          onClick={onGenerate}
-          disabled={generating}
-          className="flex items-center gap-2 px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 disabled:opacity-50 disabled:cursor-not-allowed text-sm font-medium"
-        >
-          {generating ? (
-            <>
-              <span className="animate-spin inline-block w-4 h-4 border-2 border-white border-t-transparent rounded-full" />
-              Wird generiert…
-            </>
-          ) : (
-            "⚡ Dienstplan automatisch erstellen"
-          )}
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={onViewModeToggle}
+            className="px-3 py-2 text-sm font-medium rounded-lg border border-gray-300 hover:bg-gray-50"
+          >
+            {viewMode === "grid" ? "📋 Listenansicht" : "📊 Rasteransicht"}
+          </button>
+          <button
+            type="button"
+            onClick={onGenerate}
+            disabled={generating}
+            className="flex items-center gap-2 px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 disabled:opacity-50 disabled:cursor-not-allowed text-sm font-medium"
+          >
+            {generating ? (
+              <>
+                <span className="animate-spin inline-block w-4 h-4 border-2 border-white border-t-transparent rounded-full" />
+                Wird generiert…
+              </>
+            ) : (
+              "⚡ Dienstplan automatisch erstellen"
+            )}
+          </button>
+        </div>
       </div>
 
       {/* Empty States */}
@@ -357,23 +439,43 @@ function MonatsansichtTab({
         <SkeletonGrid />
       ) : hasStaff && hasShifts ? (
         <div className="space-y-4">
-          <MitarbeiterTageGrid
-            year={year}
-            month={month}
-            entries={shiftEntries}
-            daySummaries={daySummaries}
-            staffSummaries={sollIstEntries.map((entry) => ({
-              staffId: entry.staffId,
-              staffName: entry.staffName,
-              sollHours: entry.sollHours,
-              istHours: entry.istHours,
-              vacationDays: entry.vacationDays ?? 0,
-              sickDays: entry.sickDays ?? 0,
-            }))}
-            onCellClick={onCellClick}
-            onStaffClick={(staffId) => console.log("Staff clicked:", staffId)}
-            onDayClick={(date) => console.log("Day clicked:", date)}
-          />
+          {viewMode === "grid" ? (
+            <MitarbeiterTageGrid
+              year={year}
+              month={month}
+              entries={shiftEntries}
+              daySummaries={daySummaries}
+              staffSummaries={sollIstEntries.map((entry) => ({
+                staffId: entry.staffId,
+                staffName: entry.staffName,
+                sollHours: entry.sollHours,
+                istHours: entry.istHours,
+                vacationDays: entry.vacationDays ?? 0,
+                sickDays: entry.sickDays ?? 0,
+              }))}
+              onCellClick={onCellClick}
+              onStaffClick={(staffId) => console.log("Staff clicked:", staffId)}
+              onDayClick={(date) => console.log("Day clicked:", date)}
+              onEmptyCellClick={onEmptyCellClick}
+              compact
+            />
+          ) : (
+            <MobileMonthView
+              year={year}
+              month={month}
+              entries={shiftEntries}
+              staffSummaries={sollIstEntries.map((entry) => ({
+                staffId: entry.staffId,
+                staffName: entry.staffName,
+                sollHours: entry.sollHours,
+                istHours: entry.istHours,
+                vacationDays: entry.vacationDays ?? 0,
+                sickDays: entry.sickDays ?? 0,
+              }))}
+              onCellClick={onCellClick}
+              onEmptyCellClick={onEmptyCellClick}
+            />
+          )}
 
           {/* Legenden */}
           <div className="flex flex-wrap items-center gap-6 text-sm text-gray-600">

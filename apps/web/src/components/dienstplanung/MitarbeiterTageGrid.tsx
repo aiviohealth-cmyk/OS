@@ -14,6 +14,23 @@ export interface ShiftEntry {
   tourId?: string;
   tourName?: string;
   patientCount?: number;
+  duration?: number;
+  status?: string;
+}
+
+function ShiftTooltip({ entry }: { entry: ShiftEntry }) {
+  return (
+    <div className="absolute invisible group-hover:visible opacity-0 group-hover:opacity-100 transition-opacity bg-gray-900 text-white text-xs rounded px-2 py-1 -top-1 left-1/2 -translate-x-1/2 -translate-y-full whitespace-nowrap z-20">
+      <div className="font-medium">{entry.shiftType}</div>
+      {entry.startTime && entry.endTime && <div>{`${entry.startTime} - ${entry.endTime}`}</div>}
+      {entry.duration && <div>{`${entry.duration} Min`}</div>}
+      {entry.status && <div>{entry.status}</div>}
+      {entry.tourName && <div className="text-orange-300">Tour: {entry.tourName}</div>}
+      <div className="absolute bottom-0 left-1/2 -translate-x-1/2 translate-y-full">
+        <div className="border-4 border-transparent border-t-gray-900" />
+      </div>
+    </div>
+  );
 }
 
 export interface DaySummary {
@@ -70,6 +87,8 @@ interface MitarbeiterTageGridProps {
   onCellClick?: (entry: ShiftEntry) => void;
   onStaffClick?: (staffId: string) => void;
   onDayClick?: (date: string) => void;
+  onEmptyCellClick?: (staffId: string, date: string) => void;
+  compact?: boolean;
 }
 
 const SHIFT_CONFIG = {
@@ -106,6 +125,8 @@ export function MitarbeiterTageGrid({
   onCellClick,
   onStaffClick,
   onDayClick,
+  onEmptyCellClick,
+  compact = false,
 }: MitarbeiterTageGridProps) {
   const daysInMonth = new Date(year, month, 0).getDate();
   const days = Array.from({ length: daysInMonth }, (_, i) => i + 1);
@@ -142,13 +163,30 @@ export function MitarbeiterTageGrid({
     onDayClick?.(date);
   };
 
+  const cellMinWidth = compact ? 28 : 60;
+  const cellFontSize = compact ? "text-[10px]" : "text-sm";
+  const cellPadding = compact ? "px-1 py-2" : "px-3 py-3";
+  const staffMinWidth = compact ? 120 : 150;
+  const showTimes = !compact;
+
   return (
     <div className="bg-white rounded-xl shadow border border-gray-100 overflow-hidden">
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
             <tr className="bg-gray-50 text-left">
-              <th className="px-4 py-3 font-semibold text-gray-700 border-r border-gray-200 min-w-[150px] sticky left-0 bg-gray-50 z-10">
+              <th
+                className={
+                  "px-4 py-3 font-semibold text-gray-700 border-r border-gray-200 sticky left-0 bg-gray-50 z-10"
+                }
+                style={{ minWidth: staffMinWidth }}
+              >
+                <div className="flex items-center justify-between">
+                  <span>Mitarbeiter</span>
+                  <button type="button" className="text-xs text-gray-500 hover:text-gray-700">
+                    +
+                  </button>
+                </div>
                 Mitarbeiter
               </th>
               {days.map((day) => {
@@ -160,11 +198,14 @@ export function MitarbeiterTageGrid({
                   today.getDate() === day;
                 const dayOfWeek = date.toLocaleDateString("de-DE", { weekday: "short" });
                 const summary = getDaySummary(day);
+                const isWeekend = date.getDay() === 0 || date.getDay() === 6;
 
                 return (
                   <th
                     key={day}
-                    className={`px-3 py-3 text-center border-r border-gray-200 min-w-[60px] cursor-pointer hover:bg-gray-100 ${
+                    className={`px-2 py-2 text-center border-r border-gray-200 cursor-pointer hover:bg-gray-100 ${
+                      isWeekend ? "bg-gray-100" : ""
+                    } ${
                       summary
                         ? `border-b-4 ${summary.status === "grün" ? "border-green-500" : summary.status === "gelb" ? "border-yellow-500" : "border-red-500"}`
                         : ""
@@ -172,16 +213,22 @@ export function MitarbeiterTageGrid({
                     onClick={() => handleDayClick(day)}
                     onKeyDown={(e) => e.key === "Enter" && handleDayClick(day)}
                     scope="col"
+                    style={{ minWidth: cellMinWidth }}
                   >
-                    <div className="text-xs text-gray-500 uppercase">{dayOfWeek}</div>
-                    <div className="font-medium text-gray-900 flex items-center justify-center gap-1">
+                    <div className={`text-[8px] mt-0.5 ${compact ? "text-xs" : "text-xs"}`}>
+                      {summary?.assigned}/{summary?.required}
+                    </div>
+
+                    <div
+                      className={`font-medium text-gray-900 flex items-center justify-center gap-1 ${compact ? "text-xs" : ""}`}
+                    >
                       {day}
                       {isToday && (
                         <span className="w-2 h-2 rounded-full bg-blue-500" aria-label="Heute" />
                       )}
                     </div>
                     {summary && (
-                      <div className="text-xs mt-1">
+                      <div className={`text-[8px] mt-0.5 ${compact ? "text-xs" : "text-xs"}`}>
                         {summary.assigned}/{summary.required}
                       </div>
                     )}
@@ -203,16 +250,19 @@ export function MitarbeiterTageGrid({
             </tr>
           </thead>
           <tbody className="divide-y divide-gray-100">
-            {uniqueStaff.map((staff, idx) => {
-              const staffEntries = entries.filter((e) => e.staffId === staff.staffId);
+            {uniqueStaff.map((staff) => {
               const summary = getStaffSummary(staff.staffId);
+              const isWeekend = (day: number) => {
+                const date = new Date(year, month - 1, day);
+                return date.getDay() === 0 || date.getDay() === 6;
+              };
 
               return (
                 <tr key={staff.staffId} className="hover:bg-gray-50">
                   <td className="border-r border-gray-200 sticky left-0 bg-white z-10">
                     <button
                       type="button"
-                      className="w-full px-4 py-3 text-left font-medium text-gray-900 hover:bg-gray-50"
+                      className={`w-full text-left font-medium text-gray-900 hover:bg-gray-50 ${compact ? "px-2 py-2 text-xs" : "px-4 py-3"}`}
                       onClick={() => handleStaffClick(staff.staffId, staff.staffName)}
                     >
                       {staff.staffName}
@@ -222,37 +272,54 @@ export function MitarbeiterTageGrid({
                     const entry = getEntryForDate(staff.staffId, day);
                     const shiftType = entry?.shiftType || "frei";
                     const config = SHIFT_CONFIG[shiftType];
+                    const dateStr = `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+
+                    const isWeekend =
+                      new Date(year, month - 1, day).getDay() === 0 ||
+                      new Date(year, month - 1, day).getDay() === 6;
 
                     return (
                       <td
                         key={day}
-                        className={`text-center border-r border-gray-200 ${entry ? config.bgSoft : ""}`}
+                        className={`text-center border-r border-gray-200 ${entry ? config.bgSoft : ""} ${isWeekend ? "bg-gray-100" : ""}`}
                       >
                         {entry ? (
+                          <div className={`relative group ${cellPadding}`}>
+                            <button
+                              type="button"
+                              className="w-full flex flex-col items-center gap-0.5 hover:opacity-80 transition-opacity"
+                              onClick={() => handleCellClick(entry)}
+                              aria-label={`${config.label} ${entry.startTime ?? ""}-${entry.endTime ?? ""}`}
+                            >
+                              <ShiftTooltip entry={entry} />
+                              <div className="relative">
+                                <span
+                                  className={`inline-flex items-center justify-center rounded text-white font-bold ${compact ? "w-6 h-6 text-[10px]" : "w-8 h-8 text-xs"}`}
+                                  style={{ backgroundColor: config.color.replace("bg-", "") }}
+                                >
+                                  {config.label}
+                                </span>
+                                {entry.tourId && (
+                                  <span className="absolute -top-1 -right-1 w-1.5 h-1.5 rounded-full bg-orange-500 border border-white" />
+                                )}
+                              </div>
+                              {showTimes && entry.tourName && (
+                                <span className="text-xs text-gray-600 truncate max-w-[80px]">
+                                  {entry.tourName}
+                                </span>
+                              )}
+                            </button>
+                          </div>
+                        ) : (
                           <button
                             type="button"
-                            className="w-full px-3 py-3 flex flex-col items-center gap-1 hover:opacity-80 transition-opacity"
-                            onClick={() => handleCellClick(entry)}
-                            aria-label={`${config.label} ${entry.startTime ?? ""}-${entry.endTime ?? ""}`}
+                            className={`block w-full text-center border-2 border-dashed border-gray-300 hover:border-blue-400 hover:bg-blue-50 transition-colors ${cellPadding}`}
+                            onClick={() => onEmptyCellClick?.(staff.staffId, dateStr)}
                           >
-                            <span
-                              className={`inline-flex items-center justify-center w-8 h-8 rounded ${config.color} text-white text-xs font-bold`}
-                            >
-                              {config.label}
+                            <span className="text-2xl text-gray-300 group-hover:text-blue-400">
+                              +
                             </span>
-                            {entry.tourName && (
-                              <span className="text-xs text-gray-600 truncate max-w-[80px]">
-                                {entry.tourName}
-                              </span>
-                            )}
-                            {entry.startTime && entry.endTime && (
-                              <span className="text-xs text-gray-500">
-                                {entry.startTime}-{entry.endTime}
-                              </span>
-                            )}
                           </button>
-                        ) : (
-                          <span className="block px-3 py-3 text-gray-300">-</span>
                         )}
                       </td>
                     );
