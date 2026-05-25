@@ -13,11 +13,12 @@ import { KostentraegerSearchCombobox } from "@/components/molecules/Kostentraege
 import { PflegegradVerlauf } from "@/components/molecules/PflegegradVerlauf";
 import { PflegedokuTab } from "@/components/kv/PflegedokuTab";
 import { LANGUAGES } from "@/components/nutzerverwaltung/EditUserModal";
+import { LanguageMultiSelect } from "@/components/molecules/LanguageMultiSelect";
 
 type StatusFilter = "all" | "active" | "interessent" | "archiv";
 type KlientStatus = "active" | "interessent" | "archiv";
 type Leistungsgrundlage = "sgb5_behandlungspflege" | "sgb11_grundpflege" | "sgb11_37_3";
-type Tab = "stammdaten" | "leistungsplanung" | "dokumente" | "pflegedoku";
+type Tab = "stammdaten" | "leistungsplanung" | "dokumente" | "pflegedoku" | "spezialisierungen";
 
 interface CareInterruption {
   id: string;
@@ -55,6 +56,10 @@ interface Klient {
   status: KlientStatus;
   leistungsgrundlage?: Leistungsgrundlage;
   adresse?: string;
+  street?: string;
+  houseNumber?: string;
+  postalCode?: string;
+  city?: string;
   telefon?: string;
   betreuerName?: string;
   betreuerTelefon?: string;
@@ -170,6 +175,7 @@ const TABS: { id: Tab; label: string }[] = [
   { id: "leistungsplanung", label: "Leistungsplanung" },
   { id: "dokumente", label: "Dokumente" },
   { id: "pflegedoku", label: "Pflegedoku" },
+  { id: "spezialisierungen", label: "Spezialisierungen" },
 ];
 
 export default function KlientenPage() {
@@ -194,6 +200,8 @@ function KlientenContent() {
   const [isEditing, setIsEditing] = useState(false);
   const [showFilterPanel, setShowFilterPanel] = useState(false);
   const [panelCollapsed, setPanelCollapsed] = useState(false);
+  const [klienten, setKlienten] = useState<Klient[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
     const saved = localStorage.getItem("klienten-panel-collapsed");
@@ -205,6 +213,49 @@ function KlientenContent() {
   useEffect(() => {
     localStorage.setItem("klienten-panel-collapsed", panelCollapsed.toString());
   }, [panelCollapsed]);
+
+  useEffect(() => {
+    async function fetchKlienten() {
+      setIsLoading(true);
+      try {
+        const response = await fetch("/api/v1/patients");
+        if (!response.ok) throw new Error("Failed to fetch patients");
+        const result = await response.json();
+        const patients = result.data || result;
+        const mapped = patients.map((p: any) => ({
+          id: p.id,
+          vorname: p.firstName || "",
+          nachname: p.lastName || "",
+          geburtsdatum: p.dateOfBirth,
+          krankenkasse: p.kostentraegerName,
+          versicherungsnr: p.versichertenNummer,
+          pflegeGrad: p.pflegeGrad?.toUpperCase(),
+          status: "active" as const,
+          adresse: p.address
+            ? `${p.address}, ${p.postalCode || ""} ${p.city || ""}`.trim()
+            : undefined,
+          street: p.street,
+          houseNumber: p.houseNumber,
+          postalCode: p.postalCode,
+          city: p.city,
+          telefon: p.phone,
+          schluesselNummer: p.schluesselNummer,
+          sprachPraeferenz: p.sprachPraeferenz,
+          besuchsHinweise: p.besuchsHinweise,
+          notes: p.notes,
+          diagnosen: p.diagnosen,
+          spokenLanguages: p.spokenLanguages,
+        }));
+        setKlienten(mapped);
+      } catch (error) {
+        console.error("Error fetching patients:", error);
+        setKlienten([]);
+      } finally {
+        setIsLoading(false);
+      }
+    }
+    fetchKlienten();
+  }, []);
 
   function toggleStatusFilter(status: StatusFilter | "all") {
     const p = new URLSearchParams(searchParams.toString());
@@ -250,7 +301,7 @@ function KlientenContent() {
     router.replace(`/klienten?${p.toString()}`);
   }
 
-  const filtered = DEMO_KLIENTEN.filter((k) => {
+  const filtered = klienten.filter((k) => {
     const q = search.toLowerCase();
     const matchesSearch =
       !q ||
@@ -264,7 +315,7 @@ function KlientenContent() {
     return matchesSearch && matchesStatus && matchesLg && matchesPg;
   });
 
-  const selected = DEMO_KLIENTEN.find((k) => k.id === selectedId) ?? null;
+  const selected = klienten.find((k) => k.id === selectedId) ?? null;
 
   return (
     <div className="flex h-full">
@@ -431,7 +482,12 @@ function KlientenContent() {
 
           {/* Scrollable list */}
           <ul className="flex-1 overflow-y-auto divide-y divide-gray-100">
-            {filtered.length === 0 ? (
+            {isLoading ? (
+              <li className="px-4 py-12 text-center">
+                <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-blue-600 mx-auto" />
+                <p className="text-sm text-gray-500 mt-2">Lade Klienten...</p>
+              </li>
+            ) : filtered.length === 0 ? (
               <li className="px-4 py-12 text-center">
                 <p className="text-sm text-gray-500">Keine Klienten gefunden</p>
               </li>
@@ -622,6 +678,7 @@ function KlientDetail({
         {activeTab === "leistungsplanung" && <LeistungsplanungTab patientId={klient.id} />}
         {activeTab === "dokumente" && <DokumenteTab patientId={klient.id} />}
         {activeTab === "pflegedoku" && <PflegedokuTab patientId={klient.id} />}
+        {activeTab === "spezialisierungen" && <SpezialisierungenTab patientId={klient.id} />}
       </div>
     </div>
   );
@@ -730,17 +787,16 @@ function StammdatenTab({
           firstName: editData.vorname,
           lastName: editData.nachname,
           dateOfBirth: editData.geburtsdatum,
-          address: editData.adresse,
+          street: editData.street,
+          houseNumber: editData.houseNumber,
+          postalCode: editData.postalCode,
+          city: editData.city,
           phone: editData.telefon,
           schluesselNummer: editData.schluesselNummer,
           sprachPraeferenz: editData.sprachPraeferenz,
           besuchsHinweise: editData.besuchsHinweise,
           notes: editData.notes,
           diagnosen: editData.diagnosen,
-          krankenkasse: editData.krankenkasse,
-          versicherungsnr: editData.versicherungsnr,
-          pflegeGrad: editData.pflegeGrad,
-          kostentraegerSelbstanteil: editData.kostentraegerSelbstanteil,
           spokenLanguages: editData.spokenLanguages,
         }),
       });
@@ -805,18 +861,22 @@ function StammdatenTab({
               onChange={(v) => updateField("geburtsdatum", v)}
             />
             <div className="flex items-center justify-between gap-4 px-4 py-2.5">
-              <span className="text-xs text-gray-500 shrink-0">Adresse</span>
+              <span className="text-xs text-gray-500 shrink-0">adresse</span>
               <div className="flex-1 max-w-xs">
                 <AddressAutocomplete
                   value={editData.adresse ?? ""}
                   inputClass="w-full px-3 py-1.5 bg-gray-50 border border-gray-200 rounded text-sm text-right focus:outline-none focus:ring-2 focus:ring-blue-400"
                   onChange={(v) => updateField("adresse", v)}
-                  onSelect={(addr) =>
-                    updateField(
-                      "adresse",
-                      `${addr.street} ${addr.houseNumber}, ${addr.postalCode} ${addr.city}`
-                    )
-                  }
+                  onSelect={(addr) => {
+                    setEditData((prev) => ({
+                      ...prev,
+                      adresse: `${addr.street} ${addr.houseNumber}, ${addr.postalCode} ${addr.city}`,
+                      street: addr.street,
+                      houseNumber: addr.houseNumber,
+                      postalCode: addr.postalCode,
+                      city: addr.city,
+                    }));
+                  }}
                 />
               </div>
             </div>
@@ -852,27 +912,10 @@ function StammdatenTab({
             </div>
             <div className="px-4 py-2.5">
               <label className="text-xs text-gray-500 block mb-2">Gesprochene Sprachen</label>
-              <div className="flex flex-col gap-1.5">
-                {LANGUAGES.map((lang) => (
-                  <label key={lang.value} className="flex items-center gap-2 text-sm">
-                    <input
-                      type="checkbox"
-                      checked={editData.spokenLanguages?.includes(lang.value) ?? false}
-                      onChange={(e) => {
-                        const updated = editData.spokenLanguages ?? [];
-                        updateField(
-                          "spokenLanguages",
-                          e.target.checked
-                            ? [...updated, lang.value]
-                            : updated.filter((l) => l !== lang.value)
-                        );
-                      }}
-                      className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-400"
-                    />
-                    <span>{lang.label}</span>
-                  </label>
-                ))}
-              </div>
+              <LanguageMultiSelect
+                value={editData.spokenLanguages ?? []}
+                onChange={(vals) => updateField("spokenLanguages", vals)}
+              />
             </div>
             <div className="px-4 py-2.5">
               <label htmlFor="edit-besuchs-hinweise" className="text-xs text-gray-500 block mb-1">
@@ -1140,7 +1183,7 @@ function AccordionSection({
   const statusIcon = status === "complete" ? "✓" : "";
 
   return (
-    <div className="border border-gray-200 rounded-lg overflow-hidden mb-3">
+    <div className="border border-gray-200 rounded-lg mb-3">
       <button
         type="button"
         onClick={toggle}
@@ -1385,11 +1428,12 @@ function AbrechnungSection({
     setIsSaving(true);
     setSaveError(null);
     try {
+      const pflegeGradNormalized = localData.pflegeGrad
+        ? localData.pflegeGrad.replace("PG", "pg")
+        : undefined;
       const body: Record<string, unknown> = {
-        krankenkasse: localData.krankenkasse || undefined,
-        versicherungsnr: localData.versicherungsnr || undefined,
-        pflegeGrad: localData.pflegeGrad || undefined,
-        kostentraegerSelbstanteil: localData.kostentraegerSelbstanteil,
+        versichertenNummer: localData.versicherungsnr || undefined,
+        pflegeGrad: pflegeGradNormalized || undefined,
       };
       if (localData.kostentraegerId) {
         body.kostentraegerId = localData.kostentraegerId;
@@ -2168,6 +2212,200 @@ function formatDate(dateStr: string): string {
   if (days < 30) return `vor ${Math.floor(days / 7)} Wochen`;
   if (days < 365) return `vor ${Math.floor(days / 30)} Monaten`;
   return `vor ${Math.floor(days / 365)} Jahren`;
+}
+
+// ─── Spezialisierungen Tab ────────────────────────────────────────────────────
+
+interface TenantLeistungsgrundlagen {
+  sgb_xi_45b?: boolean;
+  sapv?: boolean;
+  aki?: boolean;
+}
+
+interface Entlastungsbetrag {
+  month: string;
+  used_cents: number;
+  entitlement_cents: number;
+}
+
+interface SapvPatientVertrag {
+  id: string;
+  kvRegion: string;
+  vertragsnummer: string;
+  gueltigVon: string;
+  gueltigBis: string | null;
+}
+
+interface AkiPatientVertrag {
+  id: string;
+  kasseIkNummer: string;
+  kasseName: string;
+  vertragsnummer: string;
+  gueltigVon: string;
+  gueltigBis: string | null;
+}
+
+function SpezialisierungenTab({ patientId }: { patientId: string }) {
+  const [tenantLg, setTenantLg] = useState<TenantLeistungsgrundlagen | null>(null);
+  const [entlastungsbetraege, setEntlastungsbetraege] = useState<Entlastungsbetrag[]>([]);
+  const [sapvVertraege, setSapvVertraege] = useState<SapvPatientVertrag[]>([]);
+  const [akiVertraege, setAkiVertraege] = useState<AkiPatientVertrag[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    async function load() {
+      try {
+        const [lgRes, ebRes, sapvRes, akiRes] = await Promise.allSettled([
+          fetch("/api/v1/settings/tenant/leistungsgrundlagen").then((r) => r.json()),
+          fetch(`/api/v1/patients/${patientId}/entlastungsbetraege`).then((r) => r.json()),
+          fetch(`/api/v1/patients/${patientId}/sapv-vertraege`).then((r) => r.json()),
+          fetch(`/api/v1/patients/${patientId}/aki-vertraege`).then((r) => r.json()),
+        ]);
+        if (lgRes.status === "fulfilled") {
+          const raw = lgRes.value;
+          if (Array.isArray(raw)) {
+            setTenantLg({
+              sgb_xi_45b: raw.includes("sgb_xi_45b"),
+              sapv: raw.includes("sapv"),
+              aki: raw.includes("aki"),
+            });
+          } else {
+            setTenantLg(raw as TenantLeistungsgrundlagen);
+          }
+        }
+        if (ebRes.status === "fulfilled") {
+          const data = ebRes.value;
+          setEntlastungsbetraege(Array.isArray(data) ? data : (data?.data ?? []));
+        }
+        if (sapvRes.status === "fulfilled") {
+          const data = sapvRes.value;
+          setSapvVertraege(Array.isArray(data) ? data : (data?.data ?? []));
+        }
+        if (akiRes.status === "fulfilled") {
+          const data = akiRes.value;
+          setAkiVertraege(Array.isArray(data) ? data : (data?.data ?? []));
+        }
+      } catch {
+      } finally {
+        setLoading(false);
+      }
+    }
+    load();
+  }, [patientId]);
+
+  if (loading) {
+    return <div className="py-12 text-center text-gray-400 text-sm">Lädt…</div>;
+  }
+
+  const hasAny = tenantLg?.sgb_xi_45b || tenantLg?.sapv || tenantLg?.aki;
+
+  if (!hasAny) {
+    return (
+      <div className="py-12 text-center text-gray-400 text-sm">
+        Keine Spezialisierungen aktiviert. Einstellungen unter Mein Pflegedienst →
+        Leistungsgrundlagen.
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-4 max-w-xl">
+      {tenantLg?.sgb_xi_45b && (
+        <div className="border border-gray-200 rounded-lg overflow-hidden">
+          <div className="px-4 py-3 bg-gray-50 border-b border-gray-200">
+            <h3 className="text-sm font-semibold text-gray-700">§45b SGB XI – Entlastungsbetrag</h3>
+          </div>
+          <div className="px-4 py-3 bg-white">
+            {entlastungsbetraege.length === 0 ? (
+              <p className="text-sm text-gray-400">Kein §45b-Bedarf dokumentiert.</p>
+            ) : (
+              <div className="space-y-3">
+                {entlastungsbetraege.map((eb) => {
+                  const pct = Math.min(
+                    100,
+                    Math.round((eb.used_cents / eb.entitlement_cents) * 100)
+                  );
+                  return (
+                    <div key={eb.month}>
+                      <div className="flex items-center justify-between mb-1">
+                        <span className="text-xs text-gray-500">{eb.month}</span>
+                        <span className="text-xs font-medium text-gray-700">
+                          {(eb.used_cents / 100).toFixed(2).replace(".", ",")} € /{" "}
+                          {(eb.entitlement_cents / 100).toFixed(2).replace(".", ",")} €
+                        </span>
+                      </div>
+                      <div className="h-2 rounded-full bg-gray-100 overflow-hidden">
+                        <div
+                          className={`h-full rounded-full ${pct >= 100 ? "bg-red-500" : "bg-blue-500"}`}
+                          style={{ width: `${pct}%` }}
+                        />
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {tenantLg?.sapv && (
+        <div className="border border-gray-200 rounded-lg overflow-hidden">
+          <div className="px-4 py-3 bg-gray-50 border-b border-gray-200">
+            <h3 className="text-sm font-semibold text-gray-700">SAPV §37b SGB V</h3>
+          </div>
+          <div className="px-4 py-3 bg-white">
+            {sapvVertraege.length === 0 ? (
+              <p className="text-sm text-gray-400">Kein SAPV-Vertrag für diesen Patienten.</p>
+            ) : (
+              <div className="divide-y divide-gray-100">
+                {sapvVertraege.map((v) => (
+                  <div key={v.id} className="py-2 flex items-center justify-between gap-4">
+                    <div>
+                      <p className="text-sm font-medium text-gray-900">{v.kvRegion}</p>
+                      <p className="text-xs text-gray-500 font-mono">{v.vertragsnummer}</p>
+                    </div>
+                    <span className="text-xs text-gray-400 whitespace-nowrap">
+                      {v.gueltigVon} – {v.gueltigBis ?? "offen"}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {tenantLg?.aki && (
+        <div className="border border-gray-200 rounded-lg overflow-hidden">
+          <div className="px-4 py-3 bg-gray-50 border-b border-gray-200">
+            <h3 className="text-sm font-semibold text-gray-700">AKI §37c SGB V</h3>
+          </div>
+          <div className="px-4 py-3 bg-white">
+            {akiVertraege.length === 0 ? (
+              <p className="text-sm text-gray-400">AKI-Versorgung noch nicht konfiguriert.</p>
+            ) : (
+              <div className="divide-y divide-gray-100">
+                {akiVertraege.map((v) => (
+                  <div key={v.id} className="py-2 flex items-center justify-between gap-4">
+                    <div>
+                      <p className="text-sm font-medium text-gray-900">{v.kasseName}</p>
+                      <p className="text-xs text-gray-500 font-mono">
+                        {v.kasseIkNummer} · {v.vertragsnummer}
+                      </p>
+                    </div>
+                    <span className="text-xs text-gray-400 whitespace-nowrap">
+                      {v.gueltigVon} – {v.gueltigBis ?? "offen"}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  );
 }
 
 // ─── Icons ───────────────────────────────────────────────────────────────────

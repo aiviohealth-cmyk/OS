@@ -1,6 +1,8 @@
 "use client";
 
-import { useState, useCallback } from "react";
+import { useState, useCallback, useMemo } from "react";
+import { ToggleSwitch } from "@/components/ui/ToggleSwitch";
+
 function Search({ className }: { className?: string }) {
   return (
     <svg
@@ -98,6 +100,8 @@ function Euro({ className }: { className?: string }) {
 }
 import type { AddUnverplanteLeistungInput } from "@/lib/api/leistungsplanung";
 
+type BillTrackType = "standard" | "s45b" | "sapv" | "aki";
+
 interface LkEntry {
   id: string;
   lkNumber: string;
@@ -106,12 +110,19 @@ interface LkEntry {
   basePriceCents: number;
   timeMinutes: number;
   bundesland: string;
+  billTrack?: BillTrackType;
 }
 
 interface LkKatalogModalProps {
   bundesland: string;
   onAdd: (input: AddUnverplanteLeistungInput) => void;
   onClose: () => void;
+  initialTracks?: {
+    s45b?: boolean;
+    sapv?: boolean;
+    aki?: boolean;
+  };
+  onTrackToggle?: (track: BillTrackType, enabled: boolean) => void;
 }
 
 // Minimal inline catalog — real data comes from API /v1/leistungskomplexe
@@ -124,6 +135,7 @@ const SAMPLE_LKS: LkEntry[] = [
     basePriceCents: 1450,
     timeMinutes: 15,
     bundesland: "NRW",
+    billTrack: "standard",
   },
   {
     id: "lk-02",
@@ -133,6 +145,7 @@ const SAMPLE_LKS: LkEntry[] = [
     basePriceCents: 2650,
     timeMinutes: 30,
     bundesland: "NRW",
+    billTrack: "standard",
   },
   {
     id: "lk-04",
@@ -142,6 +155,7 @@ const SAMPLE_LKS: LkEntry[] = [
     basePriceCents: 1800,
     timeMinutes: 20,
     bundesland: "NRW",
+    billTrack: "standard",
   },
   {
     id: "lk-06",
@@ -151,6 +165,7 @@ const SAMPLE_LKS: LkEntry[] = [
     basePriceCents: 1100,
     timeMinutes: 10,
     bundesland: "NRW",
+    billTrack: "standard",
   },
   {
     id: "lk-08",
@@ -160,6 +175,7 @@ const SAMPLE_LKS: LkEntry[] = [
     basePriceCents: 1600,
     timeMinutes: 20,
     bundesland: "NRW",
+    billTrack: "standard",
   },
   {
     id: "lk-10",
@@ -169,6 +185,47 @@ const SAMPLE_LKS: LkEntry[] = [
     basePriceCents: 3200,
     timeMinutes: 40,
     bundesland: "NRW",
+    billTrack: "s45b",
+  },
+  {
+    id: "lk-45b-1",
+    lkNumber: "45B-01",
+    name: "Betreuungsleistung nach §45b SGB XI",
+    sgbType: "XI",
+    basePriceCents: 1200,
+    timeMinutes: 60,
+    bundesland: "NRW",
+    billTrack: "s45b",
+  },
+  {
+    id: "lk-sapv-1",
+    lkNumber: "SAPV-01",
+    name: "SAPV Grundpauschale",
+    sgbType: "V",
+    basePriceCents: 8500,
+    timeMinutes: 90,
+    bundesland: "NRW",
+    billTrack: "sapv",
+  },
+  {
+    id: "lk-sapv-2",
+    lkNumber: "SAPV-02",
+    name: "SAPV Zusatzleistung",
+    sgbType: "V",
+    basePriceCents: 4200,
+    timeMinutes: 45,
+    bundesland: "NRW",
+    billTrack: "sapv",
+  },
+  {
+    id: "lk-aki-1",
+    lkNumber: "AKI-01",
+    name: "Akutklinische Pauschale",
+    sgbType: "V",
+    basePriceCents: 6700,
+    timeMinutes: 60,
+    bundesland: "NRW",
+    billTrack: "aki",
   },
   {
     id: "lk-v1",
@@ -178,6 +235,7 @@ const SAMPLE_LKS: LkEntry[] = [
     basePriceCents: 2200,
     timeMinutes: 15,
     bundesland: "NRW",
+    billTrack: "standard",
   },
   {
     id: "lk-v2",
@@ -187,6 +245,7 @@ const SAMPLE_LKS: LkEntry[] = [
     basePriceCents: 4500,
     timeMinutes: 30,
     bundesland: "NRW",
+    billTrack: "standard",
   },
   {
     id: "lk-v3",
@@ -196,6 +255,7 @@ const SAMPLE_LKS: LkEntry[] = [
     basePriceCents: 1200,
     timeMinutes: 10,
     bundesland: "NRW",
+    billTrack: "standard",
   },
   {
     id: "lk-v4",
@@ -205,6 +265,7 @@ const SAMPLE_LKS: LkEntry[] = [
     basePriceCents: 1500,
     timeMinutes: 10,
     bundesland: "NRW",
+    billTrack: "standard",
   },
 ];
 
@@ -212,16 +273,67 @@ function formatCents(cents: number) {
   return (cents / 100).toLocaleString("de-DE", { style: "currency", currency: "EUR" });
 }
 
-export function LkKatalogModal({ bundesland, onAdd, onClose }: LkKatalogModalProps) {
+const BILL_TRACKS: { type: BillTrackType; label: string; description: string; color: string }[] = [
+  { type: "standard", label: "Standard", description: "Reguläre Leistungen", color: "bg-gray-500" },
+  { type: "s45b", label: "§45b", description: "Betreuungsleistungen", color: "bg-purple-500" },
+  {
+    type: "sapv",
+    label: "SAPV",
+    description: "Spezialisierte Palliativversorgung",
+    color: "bg-red-500",
+  },
+  { type: "aki", label: "AKI", description: "Akutklinische Infrastruktur", color: "bg-orange-500" },
+];
+
+export function LkKatalogModal({
+  bundesland,
+  onAdd,
+  onClose,
+  initialTracks = {},
+  onTrackToggle,
+}: LkKatalogModalProps) {
   const [query, setQuery] = useState("");
   const [adding, setAdding] = useState<string | null>(null);
+  const [activeTracks, setActiveTracks] = useState<{
+    s45b: boolean;
+    sapv: boolean;
+    aki: boolean;
+  }>({
+    s45b: initialTracks.s45b ?? false,
+    sapv: initialTracks.sapv ?? false,
+    aki: initialTracks.aki ?? false,
+  });
 
-  const filtered = SAMPLE_LKS.filter(
-    (lk) =>
-      lk.bundesland === bundesland &&
-      (lk.lkNumber.toLowerCase().includes(query.toLowerCase()) ||
-        lk.name.toLowerCase().includes(query.toLowerCase()))
+  const handleTrackToggle = useCallback(
+    (track: BillTrackType, enabled: boolean) => {
+      setActiveTracks((prev) => {
+        const next = { ...prev, [track]: enabled };
+        onTrackToggle?.(track, enabled);
+        return next;
+      });
+    },
+    [onTrackToggle]
   );
+
+  const filtered = useMemo(() => {
+    const trackFilter: BillTrackType[] = [];
+    if (activeTracks.s45b) trackFilter.push("s45b");
+    if (activeTracks.sapv) trackFilter.push("sapv");
+    if (activeTracks.aki) trackFilter.push("aki");
+    if (trackFilter.length === 0) {
+      trackFilter.push("standard");
+    }
+
+    return SAMPLE_LKS.filter((lk) => {
+      if (lk.bundesland !== bundesland) return false;
+      if (!query) return trackFilter.includes(lk.billTrack ?? "standard");
+      const matchesQuery =
+        lk.lkNumber.toLowerCase().includes(query.toLowerCase()) ||
+        lk.name.toLowerCase().includes(query.toLowerCase());
+      const matchesTrack = trackFilter.includes(lk.billTrack ?? "standard");
+      return matchesQuery && matchesTrack;
+    });
+  }, [query, bundesland, activeTracks]);
 
   const handleAdd = useCallback(
     async (lk: LkEntry) => {
@@ -245,10 +357,15 @@ export function LkKatalogModal({ bundesland, onAdd, onClose }: LkKatalogModalPro
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
-      <div className="w-full max-w-lg bg-white rounded-2xl shadow-xl overflow-hidden mx-4">
+      <div className="w-full max-w-2xl bg-white rounded-2xl shadow-xl overflow-hidden mx-4 flex flex-col max-h-[90vh]">
         {/* Header */}
         <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100">
-          <h2 className="text-sm font-semibold text-gray-900">Leistungskatalog — {bundesland}</h2>
+          <div>
+            <h2 className="text-sm font-semibold text-gray-900">Leistungskatalog — {bundesland}</h2>
+            <p className="text-xs text-gray-500 mt-0.5">
+              Billing-Tracks für spezielle Leistungsarten
+            </p>
+          </div>
           <button
             type="button"
             onClick={onClose}
@@ -256,6 +373,31 @@ export function LkKatalogModal({ bundesland, onAdd, onClose }: LkKatalogModalPro
           >
             <X className="w-4 h-4" />
           </button>
+        </div>
+
+        {/* Billing Track Toggles */}
+        <div className="px-5 py-3 border-b border-gray-100 bg-gray-50">
+          <div className="flex items-center justify-between mb-2">
+            <span className="text-xs font-medium text-gray-600">Aktive Billing-Tracks</span>
+            <span className="text-xs text-gray-400">
+              {Object.values(activeTracks).filter(Boolean).length} aktiv
+            </span>
+          </div>
+          <div className="flex flex-wrap gap-3">
+            {BILL_TRACKS.filter((t) => t.type !== "standard").map((track) => (
+              <div key={track.type} className="flex items-center gap-2">
+                <ToggleSwitch
+                  checked={activeTracks[track.type as "s45b" | "sapv" | "aki"] ?? false}
+                  onCheckedChange={(checked) => handleTrackToggle(track.type, checked)}
+                  className="scale-90"
+                />
+                <div className="flex flex-col">
+                  <span className="text-xs font-medium text-gray-700">{track.label}</span>
+                  <span className="text-xs text-gray-400">{track.description}</span>
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
 
         {/* Search */}
@@ -271,51 +413,64 @@ export function LkKatalogModal({ bundesland, onAdd, onClose }: LkKatalogModalPro
           </div>
         </div>
 
-        {/* List */}
-        <div className="max-h-[360px] overflow-y-auto divide-y divide-gray-50">
+        {/* List with BillTrack Sections */}
+        <div className="flex-1 overflow-y-auto divide-y divide-gray-100">
           {filtered.length === 0 ? (
             <p className="px-5 py-8 text-sm text-center text-gray-400">Keine Leistungen gefunden</p>
           ) : (
-            filtered.map((lk) => (
-              <div
-                key={lk.id}
-                className="flex items-center gap-3 px-4 py-3 hover:bg-gray-50 transition-colors"
-              >
-                <div className="flex-shrink-0">
-                  <span
-                    className={`inline-flex items-center px-2 py-0.5 rounded-md text-xs font-semibold ${
-                      lk.sgbType === "V"
-                        ? "bg-blue-50 text-blue-700"
-                        : "bg-emerald-50 text-emerald-700"
-                    }`}
-                  >
-                    {lk.sgbType === "V" ? "SGB V" : "SGB XI"} {lk.lkNumber}
-                  </span>
-                </div>
-                <div className="flex-1 min-w-0">
-                  <p className="text-sm font-medium text-gray-900 truncate">{lk.name}</p>
-                  <div className="flex items-center gap-3 mt-0.5">
-                    <span className="flex items-center gap-1 text-xs text-gray-500">
-                      <Clock className="w-3 h-3" />
-                      {lk.timeMinutes} min
-                    </span>
-                    <span className="flex items-center gap-1 text-xs text-gray-500">
-                      <Euro className="w-3 h-3" />
-                      {formatCents(lk.basePriceCents)}
-                    </span>
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => handleAdd(lk)}
-                  disabled={adding === lk.id}
-                  className="flex-shrink-0 flex items-center gap-1.5 px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white text-xs font-medium rounded-lg transition-colors"
+            <div className="divide-y divide-gray-100">
+              {filtered.map((lk) => (
+                <div
+                  key={lk.id}
+                  className="flex items-center gap-3 px-4 py-3 hover:bg-gray-50 transition-colors"
                 >
-                  <Plus className="w-3.5 h-3.5" />
-                  LK
-                </button>
-              </div>
-            ))
+                  <div className="flex-shrink-0">
+                    <div className="flex items-center gap-2">
+                      <span
+                        className={`inline-flex items-center px-2 py-0.5 rounded-md text-xs font-semibold ${
+                          lk.sgbType === "V"
+                            ? "bg-blue-50 text-blue-700"
+                            : "bg-emerald-50 text-emerald-700"
+                        }`}
+                      >
+                        {lk.sgbType === "V" ? "SGB V" : "SGB XI"} {lk.lkNumber}
+                      </span>
+                      {lk.billTrack && lk.billTrack !== "standard" && (
+                        <span
+                          className={`inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium text-white ${
+                            BILL_TRACKS.find((t) => t.type === lk.billTrack)?.color || "bg-gray-500"
+                          }`}
+                        >
+                          {lk.billTrack.toUpperCase()}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <p className="text-sm font-medium text-gray-900 truncate">{lk.name}</p>
+                    <div className="flex items-center gap-3 mt-0.5">
+                      <span className="flex items-center gap-1 text-xs text-gray-500">
+                        <Clock className="w-3 h-3" />
+                        {lk.timeMinutes} min
+                      </span>
+                      <span className="flex items-center gap-1 text-xs text-gray-500">
+                        <Euro className="w-3 h-3" />
+                        {formatCents(lk.basePriceCents)}
+                      </span>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => handleAdd(lk)}
+                    disabled={adding === lk.id}
+                    className="flex-shrink-0 flex items-center gap-1.5 px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white text-xs font-medium rounded-lg transition-colors"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                    Hinzufügen
+                  </button>
+                </div>
+              ))}
+            </div>
           )}
         </div>
 
