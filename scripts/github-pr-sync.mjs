@@ -18,7 +18,12 @@
  */
 
 const GITHUB_TOKEN = process.env.GITHUB_TOKEN;
-const PAPERCLIP_API_URL = process.env.PAPERCLIP_API_URL || "http://localhost:3100";
+// Run JWTs (PAPERCLIP_API_KEY) only work via the local proxy, not the external
+// PAPERCLIP_API_URL. Use PAPERCLIP_LISTEN_PORT to build the local URL, falling
+// back to the env-var only when explicitly overridden via PAPERCLIP_INTERNAL_API_URL.
+const PAPERCLIP_API_URL =
+  process.env.PAPERCLIP_INTERNAL_API_URL ||
+  `http://localhost:${process.env.PAPERCLIP_LISTEN_PORT || 3100}`;
 const PAPERCLIP_API_KEY = process.env.PAPERCLIP_API_KEY;
 const GITHUB_REPO = process.env.GITHUB_REPO || "aiviohealth-cmyk/platform";
 const ISSUE_PREFIX = process.env.ISSUE_PREFIX || "GRAAAAAA";
@@ -104,14 +109,43 @@ async function updateIssue(issueId, fields) {
   return paperclipFetch("PATCH", `/api/issues/${issueId}`, fields);
 }
 
+async function tryPostComment(issueId, body) {
+  try {
+    await postComment(issueId, body);
+  } catch (e) {
+    if (e.message.includes("403")) {
+      console.log(`  ⚠ Skipped (403 — permission denied for this issue)`);
+    } else {
+      throw e;
+    }
+  }
+}
+
+async function tryUpdateIssue(issueId, fields) {
+  try {
+    await updateIssue(issueId, fields);
+  } catch (e) {
+    if (e.message.includes("403")) {
+      console.log(`  ⚠ Skipped (403 — permission denied for this issue)`);
+    } else {
+      throw e;
+    }
+  }
+}
+
 async function syncPR(pr, issue, comments) {
   const openMarker = `<!-- gh-pr-sync:open:${pr.number} -->`;
   const mergedMainMarker = `<!-- gh-pr-sync:merged-main:${pr.number} -->`;
   const mergedDevelopMarker = `<!-- gh-pr-sync:merged-develop:${pr.number} -->`;
 
   if (pr.state === "open" && !hasMarker(comments, openMarker)) {
+    // Skip posting PR-open comments on terminal issues — they're already done
+    if (["done", "cancelled"].includes(issue.status)) {
+      console.log(`  → Skip PR-open comment (issue already ${issue.status})`);
+      return;
+    }
     console.log(`  → Post PR-open comment`);
-    await postComment(
+    await tryPostComment(
       issue.id,
       `${openMarker}\n**Pull Request geöffnet:** [PR #${pr.number}: ${pr.title}](${pr.html_url})\n\nBranch: \`${pr.head.ref}\` → \`${pr.base.ref}\``
     );
@@ -125,12 +159,12 @@ async function syncPR(pr, issue, comments) {
       console.log(`  → Merged to main: mark done`);
       const notTerminal = !["done", "cancelled"].includes(issue.status);
       if (notTerminal) {
-        await updateIssue(issue.id, {
+        await tryUpdateIssue(issue.id, {
           status: "done",
           comment: `${mergedMainMarker}\nPR [#${pr.number}](${pr.html_url}) wurde in \`main\` gemergt. Issue abgeschlossen.`,
         });
       } else {
-        await postComment(
+        await tryPostComment(
           issue.id,
           `${mergedMainMarker}\nPR [#${pr.number}](${pr.html_url}) wurde in \`main\` gemergt.`
         );
@@ -139,7 +173,7 @@ async function syncPR(pr, issue, comments) {
 
     if (target === "develop" && !hasMarker(comments, mergedDevelopMarker)) {
       console.log(`  → Merged to develop: post staging note`);
-      await postComment(
+      await tryPostComment(
         issue.id,
         `${mergedDevelopMarker}\n**Staging Deploy:** PR [#${pr.number}](${pr.html_url}) wurde in \`develop\` gemergt. Änderungen sind in Kürze auf dem Staging-Server verfügbar.`
       );
