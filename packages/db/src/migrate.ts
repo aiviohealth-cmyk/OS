@@ -178,6 +178,17 @@ const REPAIR_SQL = [
   "CREATE INDEX IF NOT EXISTS shifts_tour_id_idx ON shifts(tour_id)",
   "ALTER TABLE shifts ADD COLUMN IF NOT EXISTS tour_name text",
   "ALTER TABLE shifts ADD COLUMN IF NOT EXISTS patient_count integer",
+  // care_plans SIS-optional columns (0090) — PR #613 was never merged; Drizzle schema has these columns
+  // but DB migration never applied on staging, causing HTTP 400 on all care-plan creation (GRAAAAAA-2668)
+  "DO $$ BEGIN CREATE TYPE plan_source AS ENUM ('sis', 'hkp_verordnung', 'pflegevertrag', 'kostenvoranschlag', 'manuell'); EXCEPTION WHEN duplicate_object THEN null; END $$",
+  "ALTER TABLE care_plans ALTER COLUMN sis_id DROP NOT NULL",
+  "ALTER TABLE care_plans ADD COLUMN IF NOT EXISTS plan_source plan_source NOT NULL DEFAULT 'sis'",
+  "ALTER TABLE care_plans ADD COLUMN IF NOT EXISTS hkp_verordnung_id uuid REFERENCES hkp_verordnungen(id) ON DELETE RESTRICT",
+  "ALTER TABLE care_plans ADD COLUMN IF NOT EXISTS pflegevertrag_id text",
+  "ALTER TABLE care_plans ADD COLUMN IF NOT EXISTS kostenvoranschlag_id text",
+  "ALTER TABLE care_plans ADD COLUMN IF NOT EXISTS manual_reason text",
+  "ALTER TABLE hkp_verordnungen ADD COLUMN IF NOT EXISTS care_plan_id text REFERENCES care_plans(id) ON DELETE SET NULL",
+  "CREATE INDEX IF NOT EXISTS hkp_verordnungen_care_plan_idx ON hkp_verordnungen (care_plan_id)",
 ];
 
 export async function runMigrations(connectionString: string): Promise<void> {
