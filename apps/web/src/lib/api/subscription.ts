@@ -64,16 +64,23 @@ export interface AvailablePlan {
 }
 
 class SubscriptionClient {
+  // Use native fetch for Next.js internal billing routes (cookie-based session, not JWT)
+  private async fetchBilling<T>(path: string): Promise<T> {
+    const res = await fetch(path);
+    if (!res.ok) throw new Error(`Billing request failed: ${res.status}`);
+    return res.json() as Promise<T>;
+  }
+
   async getSubscription(): Promise<Subscription> {
-    return apiClient.get<Subscription>("/api/billing/subscription");
+    return this.fetchBilling<Subscription>("/api/billing/subscription");
   }
 
   async getBillingInfo(): Promise<BillingInfo> {
-    return apiClient.get<BillingInfo>("/api/billing/info");
+    return this.fetchBilling<BillingInfo>("/api/billing/info");
   }
 
   async getAvailablePlans(): Promise<AvailablePlan[]> {
-    return apiClient.get<AvailablePlan[]>("/api/billing/plans");
+    return this.fetchBilling<AvailablePlan[]>("/api/billing/plans");
   }
 
   async createPaymentIntent(

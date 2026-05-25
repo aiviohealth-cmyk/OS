@@ -1,5 +1,5 @@
 import { db } from "../client.js";
-import { staff as staffTable, Staff, type NewStaff } from "../schema/staff.js";
+import { staff as staffTable, type Staff, type NewStaff } from "../schema/staff.js";
 import { tenants } from "../schema/tenants.js";
 import {
   shifts,
@@ -12,7 +12,7 @@ import {
 import { tours, type Tour, NewTour } from "../schema/tours.js";
 import { visits } from "../schema/visits.js";
 import { patients } from "../schema/patients.js";
-import { eq, sql, desc, and, asc, inArray } from "drizzle-orm";
+import { eq, and } from "drizzle-orm";
 import { scryptSync, randomBytes } from "node:crypto";
 import { users, NewUser } from "../schema/users.js";
 
@@ -263,17 +263,27 @@ async function seedDienstplanungDemo(overrideTenantId?: string) {
     },
   ];
 
-  await db.insert(staffTable).values(staffData).onConflictDoNothing();
-
-  // Always fetch staff from DB by their known emails — onConflictDoNothing().returning() returns []
-  // on re-run, and a naive LIMIT query returns the wrong staff when other staff already exist in
-  // the tenant (e.g. on staging where pre-existing staff pre-date the demo staff).
-  const demoEmails = staffData.map((s) => s.email).filter(Boolean) as string[];
-  const insertedStaff = await db
-    .select()
-    .from(staffTable)
-    .where(and(eq(staffTable.tenantId, TENANT_ID), inArray(staffTable.email, demoEmails)))
-    .orderBy(asc(staffTable.createdAt));
+  // Idempotent staff insert: check by (tenantId, email) before inserting.
+  // This prevents duplicate staff records when the seed runs multiple times.
+  // The partial unique index (tenant_id, email) WHERE deleted_at IS NULL (migration 0089)
+  // enforces this at the DB level; this code-level check provides defence-in-depth.
+  const insertedStaff: Staff[] = [];
+  for (const s of staffData) {
+    const [existing] = await db
+      .select()
+      .from(staffTable)
+      .where(and(eq(staffTable.tenantId, TENANT_ID), eq(staffTable.email, s.email!)))
+      .limit(1);
+    if (existing) {
+      insertedStaff.push(existing);
+    } else {
+      const [created] = await db
+        .insert(staffTable)
+        .values(s as any)
+        .returning();
+      if (created) insertedStaff.push(created);
+    }
+  }
   console.log(`✅ Staff seeded/found: ${insertedStaff.length} members`);
 
   // 2. Create user accounts for staff (for self-service demo)
@@ -407,6 +417,20 @@ async function seedDienstplanungDemo(overrideTenantId?: string) {
         shiftData.push({
           tenantId: TENANT_ID,
           staffId: insertedStaff[2]!.id,
+          shiftDate: shiftDate.toISOString().split("T")[0]!,
+          shiftType: "morning",
+          startTime: timeRanges.morning.start,
+          endTime: timeRanges.morning.end,
+          status: "published",
+        });
+        shiftCount++;
+      }
+
+      // Morning shift - Michael Becker (Tue, Thu) — ensures 6th visible row in grid
+      if ([2, 4].includes(dayOfWeek)) {
+        shiftData.push({
+          tenantId: TENANT_ID,
+          staffId: insertedStaff[3]!.id,
           shiftDate: shiftDate.toISOString().split("T")[0]!,
           shiftType: "morning",
           startTime: timeRanges.morning.start,

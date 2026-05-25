@@ -248,7 +248,7 @@ function MonatsansichtTab({
     { label: "Schichten", value: shiftEntries.length },
     {
       label: "Soll/Ist",
-      value: `${sollIstEntries.reduce((acc, e) => acc + (e.sollHours || 0), 0)}h`,
+      value: `${sollIstEntries.reduce((acc, e) => acc + (e.sollHours || 0), 0).toFixed(1)}h`,
     },
     {
       label: "Offen",
