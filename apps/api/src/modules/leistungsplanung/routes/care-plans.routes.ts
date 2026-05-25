@@ -63,8 +63,15 @@ export async function registerCarePlansRoutes(fastify: FastifyInstance) {
       const tenantId = (request.user as any).tenantId as TenantId;
       const userId = (request.user as any).id as string;
       const { patientId } = request.params as { patientId: string };
+      const rawBody = request.body as Record<string, unknown>;
       const body = parseOrReply(
-        () => CreateCarePlanSchema.parse({ ...(request.body as any), patientId }),
+        () =>
+          CreateCarePlanSchema.parse({
+            ...rawBody,
+            patientId,
+            // Accept snake_case plan_source from API clients
+            planSource: rawBody["planSource"] ?? rawBody["plan_source"],
+          }),
         reply
       );
       if (body === null) return;
