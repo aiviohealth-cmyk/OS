@@ -6,6 +6,9 @@ import { constraintsRoutes } from "./routes/constraints.js";
 import { selfServiceRoutes } from "./routes/self-service.js";
 import { employeeDocumentsRoutes } from "./routes/employee-documents.js";
 import { vertretungRoutes } from "./routes/vertretung.js";
+import { kpiRoutes } from "./routes/kpi.js";
+import { sollIstSummaryRoutes } from "./routes/soll-ist-summary.js";
+import { tourSyncRoutes } from "./routes/tour-sync.js";
 
 export async function registerDienstplanungModule(fastify: FastifyInstance) {
   console.log("📅 Registering Dienstplanung Module...");
@@ -18,6 +21,9 @@ export async function registerDienstplanungModule(fastify: FastifyInstance) {
     await selfServiceRoutes(instance);
     await employeeDocumentsRoutes(instance);
     await vertretungRoutes(instance);
+    await kpiRoutes(instance);
+    await sollIstSummaryRoutes(instance);
+    await tourSyncRoutes(instance);
   });
 
   console.log("✅ Dienstplanung module registered");

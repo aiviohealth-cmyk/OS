@@ -711,6 +711,207 @@ for (const staffData of demoStaff) {
   }
 }
 
+// Demo Klienten (patients) + SIS-Assessments — needed for Leistungsplanung testing
+console.log("🏥 Seeding demo Klienten + SIS-Assessments...");
+
+const [aokKasse] = await db
+  .select({ id: schema.kostentraeger.id })
+  .from(schema.kostentraeger)
+  .where(
+    and(
+      eq(schema.kostentraeger.tenantId, effectiveTenantId),
+      eq(schema.kostentraeger.type, "pflegekasse")
+    )
+  )
+  .limit(1);
+
+const [sisCreatorStaff] = await db
+  .select({ id: schema.staff.id })
+  .from(schema.staff)
+  .where(
+    and(
+      eq(schema.staff.tenantId, effectiveTenantId),
+      eq(schema.staff.email, "maria.schmidt@pflege-demo.de")
+    )
+  )
+  .limit(1);
+
+if (!aokKasse || !sisCreatorStaff) {
+  console.log("⚠️  Kein Kostenträger oder Staff gefunden — Klienten-Seed übersprungen");
+} else {
+  const demoKlienten = [
+    {
+      firstName: "Hildegard",
+      lastName: "Bauer",
+      dateOfBirth: "1945-03-12",
+      gender: "female",
+      pflegeGrad: "pg3",
+      street: "Lindenstraße",
+      houseNumber: "8",
+      postalCode: "40210",
+      city: "Düsseldorf",
+      versichertenNummer: "A123456789",
+      mainProblem: "Eingeschränkte Mobilität und Selbstversorgung nach Schlaganfall",
+    },
+    {
+      firstName: "Wilhelm",
+      lastName: "Schulze",
+      dateOfBirth: "1938-07-25",
+      gender: "male",
+      pflegeGrad: "pg4",
+      street: "Gartenweg",
+      houseNumber: "3",
+      postalCode: "40212",
+      city: "Düsseldorf",
+      versichertenNummer: "B234567890",
+      mainProblem: "Demenz mit Verhaltensauffälligkeiten, hoher Unterstützungsbedarf",
+    },
+    {
+      firstName: "Gertrud",
+      lastName: "Meier",
+      dateOfBirth: "1950-11-30",
+      gender: "female",
+      pflegeGrad: "pg2",
+      street: "Rosenstraße",
+      houseNumber: "17",
+      postalCode: "40215",
+      city: "Düsseldorf",
+      versichertenNummer: "C345678901",
+      mainProblem: "Eingeschränkte Selbstversorgung nach Hüftprothesen-OP",
+    },
+    {
+      firstName: "Heinrich",
+      lastName: "Braun",
+      dateOfBirth: "1943-05-18",
+      gender: "male",
+      pflegeGrad: "pg3",
+      street: "Kirchgasse",
+      houseNumber: "22",
+      postalCode: "40217",
+      city: "Düsseldorf",
+      versichertenNummer: "D456789012",
+      mainProblem: "Chronische Herzinsuffizienz mit erhöhtem Sturzrisiko",
+    },
+    {
+      firstName: "Elisabeth",
+      lastName: "Fischer",
+      dateOfBirth: "1947-09-04",
+      gender: "female",
+      pflegeGrad: "pg2",
+      street: "Bergstraße",
+      houseNumber: "5",
+      postalCode: "40219",
+      city: "Düsseldorf",
+      versichertenNummer: "E567890123",
+      mainProblem: "Diabetes mellitus Typ 2 mit Wundversorgungsbedarf (SGB V)",
+    },
+  ];
+
+  for (const k of demoKlienten) {
+    const existing = await db
+      .select({ id: schema.patients.id })
+      .from(schema.patients)
+      .where(
+        and(
+          eq(schema.patients.tenantId, effectiveTenantId),
+          eq(schema.patients.firstName, k.firstName),
+          eq(schema.patients.lastName, k.lastName)
+        )
+      )
+      .limit(1);
+
+    let patientId: string;
+    if (existing.length === 0) {
+      const [inserted] = await db
+        .insert(schema.patients)
+        .values({
+          tenantId: effectiveTenantId,
+          firstName: k.firstName,
+          lastName: k.lastName,
+          dateOfBirth: k.dateOfBirth,
+          gender: k.gender,
+          pflegeGrad: k.pflegeGrad as any,
+          kostentraegerId: aokKasse.id,
+          versichertenNummer: k.versichertenNummer,
+          street: k.street,
+          houseNumber: k.houseNumber,
+          postalCode: k.postalCode,
+          city: k.city,
+          status: "active",
+          sprachPraeferenz: "de",
+        } as any)
+        .returning({ id: schema.patients.id });
+      patientId = inserted!.id;
+      console.log(`✅ Demo Klient erstellt: ${k.firstName} ${k.lastName}`);
+    } else {
+      patientId = existing[0]!.id;
+      console.log(`ℹ️  Demo Klient bereits vorhanden: ${k.firstName} ${k.lastName}`);
+    }
+
+    const existingSis = await db
+      .select({ id: schema.sisAssessments.id })
+      .from(schema.sisAssessments)
+      .where(
+        and(
+          eq(schema.sisAssessments.patientId, patientId),
+          eq(schema.sisAssessments.tenantId, effectiveTenantId)
+        )
+      )
+      .limit(1);
+
+    if (existingSis.length === 0) {
+      await db.insert(schema.sisAssessments).values({
+        tenantId: effectiveTenantId,
+        patientId,
+        assessmentDate: "2026-01-15",
+        thematicField1: {
+          title: "Kognition und Kommunikation",
+          level: 2,
+          notes:
+            "Leichte Einschränkungen in der verbalen Kommunikation, einfache Anweisungen verständlich",
+        },
+        thematicField2: {
+          title: "Mobilität und Beweglichkeit",
+          level: 3,
+          notes: "Eingeschränkte Gehfähigkeit, Gehhilfe erforderlich, erhöhtes Sturzrisiko",
+        },
+        thematicField3: {
+          title: "Verhaltensweisen und psychische Problemlagen",
+          level: 1,
+          notes: "Keine wesentlichen Verhaltensauffälligkeiten, gelegentliche Unruhe am Abend",
+        },
+        thematicField4: {
+          title: "Selbstversorgung",
+          level: 3,
+          notes: "Deutliche Einschränkungen bei Körperpflege, An-/Auskleiden und Nahrungsaufnahme",
+        },
+        thematicField5: {
+          title: "Krankheits- und Therapiebewältigung",
+          level: 2,
+          notes: "Unterstützung bei Medikamentengabe erforderlich, eingeschränkte Therapietreue",
+        },
+        thematicField6: {
+          title: "Gestaltung des Alltagslebens und sozialer Kontakte",
+          level: 1,
+          notes:
+            "Familiäres Umfeld vorhanden, regelmäßige Besuche, Tagesstruktur weitgehend erhalten",
+        },
+        individualRisk: {
+          sturzrisiko: true,
+          dekubitusrisiko: false,
+          mangelernaehrung: false,
+          schmerz: "mittel",
+        },
+        mainProblem: k.mainProblem,
+        createdBy: sisCreatorStaff.id,
+      } as any);
+      console.log(`✅ SIS-Assessment erstellt für: ${k.firstName} ${k.lastName}`);
+    } else {
+      console.log(`ℹ️  SIS-Assessment bereits vorhanden für: ${k.firstName} ${k.lastName}`);
+    }
+  }
+}
+
 // Demo vehicle logbook + driver assignments seeding
 console.log("🚗 Seeding demo vehicle logbook and driver assignments...");
 

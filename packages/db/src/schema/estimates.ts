@@ -17,6 +17,7 @@ export const leistungsartEnum = pgEnum("leistungsart", [
   "sgb_xi_grundpflege",
   "sgb_xi_behandlungspflege",
   "sgb_xi_hauswirtschaft",
+  "sgb_v_behandlungspflege",
 ]);
 
 export const unitTypeEnum = pgEnum("unit_type", ["stunde", "einsatz", "monat", "einheit"]);

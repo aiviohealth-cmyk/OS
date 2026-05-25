@@ -231,11 +231,23 @@ export async function putEinsatzAssignments(
 
 // ─── Create Care Plan ─────────────────────────────────────────────────────────
 
+export type PlanSource =
+  | "sis"
+  | "hkp_verordnung"
+  | "pflegevertrag"
+  | "kostenvoranschlag"
+  | "manuell";
+
 export interface CreateCarePlanInput {
-  sisId: string;
+  sisId?: string;
+  hkpVerordnungId?: string;
+  pflegevertragId?: string;
+  kostenvoranschlagId?: string;
+  planSource: PlanSource;
   validFrom: string;
   validTo?: string;
   linkedEstimateId?: string;
+  manualReason?: string;
 }
 
 export async function createCarePlan(

@@ -4,6 +4,8 @@ import { patients } from "./patients.js";
 import { sisAssessments } from "./sis_assessments.js";
 import { users } from "./users.js";
 import { estimates } from "./estimates.js";
+import { hkpVerordnungen } from "./hkp_verordnungen.js";
+import { planSourceEnum } from "./enums/plan_source.enum.js";
 
 export const carePlanStatusEnum = pgEnum("care_plan_status", ["ACTIVE", "EXPIRED", "SUPERSEDED"]);
 export const lpStatusEnum = pgEnum("lp_status", ["draft", "approved"]);
@@ -17,9 +19,13 @@ export const carePlans = pgTable("care_plans", {
   patientId: text("patient_id")
     .notNull()
     .references(() => patients.id, { onDelete: "cascade" }),
-  sisId: text("sis_id")
-    .notNull()
-    .references(() => sisAssessments.id, { onDelete: "restrict" }),
+  sisId: text("sis_id").references(() => sisAssessments.id, { onDelete: "restrict" }),
+  hkpVerordnungId: text("hkp_verordnung_id").references(() => hkpVerordnungen.id, {
+    onDelete: "restrict",
+  }),
+  pflegevertragId: text("pflegevertrag_id"),
+  kostenvoranschlagId: text("kostenvoranschlag_id"),
+  manualReason: text("manual_reason"),
   validFrom: date("valid_from").notNull(),
   validTo: date("valid_to"),
   status: carePlanStatusEnum("status").notNull().default("ACTIVE"),
@@ -34,6 +40,7 @@ export const carePlans = pgTable("care_plans", {
   linkedEstimateId: text("linked_estimate_id").references(() => estimates.id),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  planSource: planSourceEnum("plan_source").notNull().default("sis"),
 });
 
 export type CarePlan = typeof carePlans.$inferSelect;

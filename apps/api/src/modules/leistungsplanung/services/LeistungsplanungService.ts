@@ -68,12 +68,17 @@ export class LeistungsplanungService {
       .values({
         tenantId: this.tenantId,
         patientId: data.patientId,
-        sisId: data.sisId,
+        sisId: data.sisId ?? null,
+        hkpVerordnungId: data.hkpVerordnungId ?? null,
+        pflegevertragId: data.pflegevertragId ?? null,
+        kostenvoranschlagId: data.kostenvoranschlagId ?? null,
+        manualReason: data.manualReason ?? null,
         validFrom: data.validFrom,
         validTo: data.validTo ?? null,
         status: "ACTIVE",
         lpStatus: "draft",
         linkedEstimateId: data.linkedEstimateId ?? null,
+        planSource: data.planSource ?? "sis",
         createdBy,
       } as any)
       .returning();

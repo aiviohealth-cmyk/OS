@@ -12,15 +12,15 @@ export interface KpiStripProps {
   loading?: boolean;
 }
 
-const SKELETON_KEYS = ["kpi-sk-0", "kpi-sk-1", "kpi-sk-2", "kpi-sk-3"] as const;
+const SKELETON_IDS = ["kpi-sk-a", "kpi-sk-b", "kpi-sk-c", "kpi-sk-d"] as const;
 
 export function KpiStrip({ entries, loading = false }: KpiStripProps) {
   if (loading) {
     return (
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
-        {SKELETON_KEYS.map((key) => (
+        {SKELETON_IDS.map((id) => (
           <div
-            key={key}
+            key={id}
             className="bg-white rounded-xl shadow border border-gray-100 p-4 animate-pulse"
           >
             <div className="h-4 bg-gray-200 rounded w-20 mb-2" />

@@ -24,6 +24,7 @@ export const hkpVerordnungen = pgTable("hkp_verordnungen", {
   leistungsart: text("leistungsart").notNull(),
   genehmigungStatus: hkpGenehmigungStatusEnum("genehmigung_status").notNull().default("ausstehend"),
   genehmigungDatum: date("genehmigung_datum", { mode: "date" }),
+  carePlanId: text("care_plan_id"), // FK to care_plans.id exists at DB level (migration 0077); omitted here to break circular import
   notizen: text("notizen"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),

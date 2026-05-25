@@ -379,10 +379,7 @@ const doctorsData = [
 ];
 
 export async function seedDoctorsDirectory() {
-  const existing = await db
-    .select({ id: doctorsDirectory.id })
-    .from(doctorsDirectory)
-    .limit(1);
+  const existing = await db.select({ id: doctorsDirectory.id }).from(doctorsDirectory).limit(1);
   if (existing.length > 0) {
     console.log("Doctors directory already seeded, skipping");
     return;

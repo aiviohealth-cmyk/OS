@@ -5,7 +5,7 @@
   },
   "files": {
     "include": ["**/*"],
-    "ignore": ["**/openapi.ts"]
+    "ignore": ["**/openapi.ts", "scripts/generate-icd10.js"]
   },
   "formatter": {
     "indentStyle": "space",
