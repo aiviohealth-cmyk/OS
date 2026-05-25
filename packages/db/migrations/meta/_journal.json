@@ -624,6 +624,13 @@
       "when": 1779720200000,
       "tag": "0094_care_plans_fk_repair",
       "breakpoints": true
+    },
+    {
+      "idx": 89,
+      "version": "7",
+      "when": 1779726000000,
+      "tag": "0095_care_plans_freigabe_repair",
+      "breakpoints": true
     }
   ]
 }

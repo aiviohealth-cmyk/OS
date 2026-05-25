@@ -178,6 +178,13 @@ const REPAIR_SQL = [
   "CREATE INDEX IF NOT EXISTS shifts_tour_id_idx ON shifts(tour_id)",
   "ALTER TABLE shifts ADD COLUMN IF NOT EXISTS tour_name text",
   "ALTER TABLE shifts ADD COLUMN IF NOT EXISTS patient_count integer",
+  // care_plans Freigabe-Status columns (0027_leistungsplanung_module.sql) — may be absent if migration
+  // ran with a journal-gap or if estimates table FK caused the ALTER TABLE to roll back (GRAAAAAA-2668)
+  "DO $$ BEGIN ALTER TABLE care_plans ADD COLUMN IF NOT EXISTS lp_status text NOT NULL DEFAULT 'draft'; EXCEPTION WHEN OTHERS THEN null; END $$",
+  "DO $$ BEGIN ALTER TABLE care_plans ADD COLUMN IF NOT EXISTS approved_by_user_id text; EXCEPTION WHEN OTHERS THEN null; END $$",
+  "DO $$ BEGIN ALTER TABLE care_plans ADD COLUMN IF NOT EXISTS approved_at timestamptz; EXCEPTION WHEN OTHERS THEN null; END $$",
+  "DO $$ BEGIN ALTER TABLE care_plans ADD COLUMN IF NOT EXISTS freigabe_note text; EXCEPTION WHEN OTHERS THEN null; END $$",
+  "DO $$ BEGIN ALTER TABLE care_plans ADD COLUMN IF NOT EXISTS linked_estimate_id text; EXCEPTION WHEN OTHERS THEN null; END $$",
   // care_plans SIS-optional columns (GRAAAAAA-2668 repair v4) — each statement in own DO block so
   // FK errors or type mismatches don't abort the connection for subsequent statements.
   // FK constraints removed from column-add statements (added separately below with EXCEPTION guards).
