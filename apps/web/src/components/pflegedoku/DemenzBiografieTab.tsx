@@ -55,7 +55,7 @@ export function DemenzBiografieTab({ patientId }: { patientId: string }) {
     bezugsperson_name: "",
   });
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: fetch functions reference patientId internally
+  // biome-ignore lint/correctness/useExhaustiveDependencies: fetch functions only depend on patientId
   useEffect(() => {
     fetchAssessments();
     fetchBiography();
