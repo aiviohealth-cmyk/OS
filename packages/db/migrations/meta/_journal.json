@@ -603,6 +603,13 @@
       "when": 1748390400000,
       "tag": "0091_care_plans_0090_repair",
       "breakpoints": true
+    },
+    {
+      "idx": 86,
+      "version": "7",
+      "when": 1779716877386,
+      "tag": "0092_dienstplanung_ampel_variety",
+      "breakpoints": true
     }
   ]
 }
