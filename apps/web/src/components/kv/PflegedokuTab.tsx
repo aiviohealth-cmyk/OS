@@ -6,8 +6,10 @@ import { MassnahmenTab } from "@/components/pflegedoku/MassnahmenTab";
 import { PflegeberichteTab } from "@/components/pflegedoku/PflegeberichteTab";
 import { LnwTab } from "@/components/pflegedoku/LnwTab";
 import { VitalwerteTab } from "@/components/pflegedoku/VitalwerteTab";
+import { DemenzBiografieTab } from "@/components/pflegedoku/DemenzBiografieTab";
+import { HautintegritätTab } from "@/components/pflegedoku/HautintegritätTab";
 
-type SubTab = "sis" | "massnahmen" | "berichte" | "lnw" | "vitalwerte";
+type SubTab = "sis" | "massnahmen" | "berichte" | "lnw" | "vitalwerte" | "demenz" | "haut";
 
 const SUB_TABS: { id: SubTab; label: string }[] = [
   { id: "sis", label: "SIS" },
@@ -15,6 +17,8 @@ const SUB_TABS: { id: SubTab; label: string }[] = [
   { id: "berichte", label: "Berichte" },
   { id: "lnw", label: "LNW" },
   { id: "vitalwerte", label: "Vitalwerte" },
+  { id: "demenz", label: "Demenz & Biografie" },
+  { id: "haut", label: "Hautintegrität" },
 ];
 
 export function PflegedokuTab({ patientId }: { patientId: string }) {
@@ -47,6 +51,8 @@ export function PflegedokuTab({ patientId }: { patientId: string }) {
         {activeSubTab === "berichte" && <PflegeberichteTab patientId={patientId} />}
         {activeSubTab === "lnw" && <LnwTab patientId={patientId} />}
         {activeSubTab === "vitalwerte" && <VitalwerteTab patientId={patientId} />}
+        {activeSubTab === "demenz" && <DemenzBiografieTab patientId={patientId} />}
+        {activeSubTab === "haut" && <HautintegritätTab patientId={patientId} />}
       </div>
     </div>
   );

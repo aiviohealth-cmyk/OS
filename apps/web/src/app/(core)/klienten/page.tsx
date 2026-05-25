@@ -911,10 +911,11 @@ function StammdatenTab({
               </select>
             </div>
             <div className="px-4 py-2.5">
+              {/* biome-ignore lint/a11y/noLabelWithoutControl: custom multi-select component, not a native control */}
               <label className="text-xs text-gray-500 block mb-2">Gesprochene Sprachen</label>
               <LanguageMultiSelect
                 value={editData.spokenLanguages ?? []}
-                onChange={(vals) => updateField("spokenLanguages", vals)}
+                onChange={(langs) => updateField("spokenLanguages", langs)}
               />
             </div>
             <div className="px-4 py-2.5">
@@ -1183,7 +1184,7 @@ function AccordionSection({
   const statusIcon = status === "complete" ? "✓" : "";
 
   return (
-    <div className="border border-gray-200 rounded-lg mb-3">
+    <div className="border border-gray-200 rounded-lg overflow-visible mb-3">
       <button
         type="button"
         onClick={toggle}

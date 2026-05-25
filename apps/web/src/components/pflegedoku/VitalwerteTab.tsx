@@ -1,14 +1,14 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
 import {
-  LineChart,
+  CartesianGrid,
   Line,
+  LineChart,
+  ResponsiveContainer,
+  Tooltip,
   XAxis,
   YAxis,
-  CartesianGrid,
-  Tooltip,
-  ResponsiveContainer,
 } from "recharts";
 import { OfflineIndicator } from "@/components/offline-indicator";
 
@@ -101,8 +101,11 @@ export function VitalwerteTab({ patientId }: VitalwerteTabProps) {
           <h3 className="font-semibold text-gray-900 mb-3">Vitalwerte erfassen</h3>
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs text-gray-500 mb-1">Systolisch (mmHg)</label>
+              <label htmlFor="vw-systolic" className="block text-xs text-gray-500 mb-1">
+                Systolisch (mmHg)
+              </label>
               <input
+                id="vw-systolic"
                 type="number"
                 value={form.systolicBp}
                 onChange={(e) => setForm({ ...form, systolicBp: e.target.value })}
@@ -110,8 +113,11 @@ export function VitalwerteTab({ patientId }: VitalwerteTabProps) {
               />
             </div>
             <div>
-              <label className="block text-xs text-gray-500 mb-1">Diastolisch (mmHg)</label>
+              <label htmlFor="vw-diastolic" className="block text-xs text-gray-500 mb-1">
+                Diastolisch (mmHg)
+              </label>
               <input
+                id="vw-diastolic"
                 type="number"
                 value={form.diastolicBp}
                 onChange={(e) => setForm({ ...form, diastolicBp: e.target.value })}
@@ -119,8 +125,11 @@ export function VitalwerteTab({ patientId }: VitalwerteTabProps) {
               />
             </div>
             <div>
-              <label className="block text-xs text-gray-500 mb-1">Puls (bpm)</label>
+              <label htmlFor="vw-pulse" className="block text-xs text-gray-500 mb-1">
+                Puls (bpm)
+              </label>
               <input
+                id="vw-pulse"
                 type="number"
                 value={form.pulse}
                 onChange={(e) => setForm({ ...form, pulse: e.target.value })}
@@ -128,8 +137,11 @@ export function VitalwerteTab({ patientId }: VitalwerteTabProps) {
               />
             </div>
             <div>
-              <label className="block text-xs text-gray-500 mb-1">Temperatur (°C)</label>
+              <label htmlFor="vw-temp" className="block text-xs text-gray-500 mb-1">
+                Temperatur (°C)
+              </label>
               <input
+                id="vw-temp"
                 type="number"
                 step="0.1"
                 value={form.temperature}
@@ -138,8 +150,11 @@ export function VitalwerteTab({ patientId }: VitalwerteTabProps) {
               />
             </div>
             <div>
-              <label className="block text-xs text-gray-500 mb-1">Gewicht (kg)</label>
+              <label htmlFor="vw-weight" className="block text-xs text-gray-500 mb-1">
+                Gewicht (kg)
+              </label>
               <input
+                id="vw-weight"
                 type="number"
                 step="0.1"
                 value={form.weight}
@@ -148,8 +163,11 @@ export function VitalwerteTab({ patientId }: VitalwerteTabProps) {
               />
             </div>
             <div>
-              <label className="block text-xs text-gray-500 mb-1">Datum/Uhrzeit</label>
+              <label htmlFor="vw-datetime" className="block text-xs text-gray-500 mb-1">
+                Datum/Uhrzeit
+              </label>
               <input
+                id="vw-datetime"
                 type="datetime-local"
                 value={form.recordedAt}
                 onChange={(e) => setForm({ ...form, recordedAt: e.target.value })}

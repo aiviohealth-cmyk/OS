@@ -1,8 +1,8 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { OfflineIndicator } from "@/components/offline-indicator";
+import { useEffect, useState } from "react";
 import { SignatureCapture } from "@/components/doku/signature-capture";
+import { OfflineIndicator } from "@/components/offline-indicator";
 import { docClient } from "@/lib/api/documentation";
 
 type Frequency = "täglich" | "wöchentlich" | "bei Bedarf" | "2x täglich" | "3x täglich";
@@ -146,8 +146,11 @@ export function MassnahmenTab({ patientId }: MassnahmenTabProps) {
         <h3 className="font-semibold text-gray-900 mb-3">Gültigkeitszeitraum</h3>
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <label className="block text-xs text-gray-500 mb-1">Von</label>
+            <label htmlFor="mt-valid-from" className="block text-xs text-gray-500 mb-1">
+              Von
+            </label>
             <input
+              id="mt-valid-from"
               type="date"
               value={validFrom}
               onChange={(e) => setValidFrom(e.target.value)}
@@ -155,8 +158,11 @@ export function MassnahmenTab({ patientId }: MassnahmenTabProps) {
             />
           </div>
           <div>
-            <label className="block text-xs text-gray-500 mb-1">Bis (optional)</label>
+            <label htmlFor="mt-valid-until" className="block text-xs text-gray-500 mb-1">
+              Bis (optional)
+            </label>
             <input
+              id="mt-valid-until"
               type="date"
               value={validUntil}
               onChange={(e) => setValidUntil(e.target.value)}
@@ -196,8 +202,11 @@ export function MassnahmenTab({ patientId }: MassnahmenTabProps) {
 
             <div className="space-y-2">
               <div>
-                <label className="block text-xs text-gray-500 mb-1">Beschreibung</label>
+                <label htmlFor={`${measure.id}-desc`} className="block text-xs text-gray-500 mb-1">
+                  Beschreibung
+                </label>
                 <textarea
+                  id={`${measure.id}-desc`}
                   value={measure.description}
                   onChange={(e) => updateMeasure(measure.id, "description", e.target.value)}
                   rows={2}
@@ -208,8 +217,14 @@ export function MassnahmenTab({ patientId }: MassnahmenTabProps) {
 
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label className="block text-xs text-gray-500 mb-1">Frequenz</label>
+                  <label
+                    htmlFor={`${measure.id}-freq`}
+                    className="block text-xs text-gray-500 mb-1"
+                  >
+                    Frequenz
+                  </label>
                   <select
+                    id={`${measure.id}-freq`}
                     value={measure.frequency}
                     onChange={(e) =>
                       updateMeasure(measure.id, "frequency", e.target.value as Frequency)
@@ -225,8 +240,14 @@ export function MassnahmenTab({ patientId }: MassnahmenTabProps) {
                 </div>
 
                 <div>
-                  <label className="block text-xs text-gray-500 mb-1">Qualifikation</label>
+                  <label
+                    htmlFor={`${measure.id}-qual`}
+                    className="block text-xs text-gray-500 mb-1"
+                  >
+                    Qualifikation
+                  </label>
                   <select
+                    id={`${measure.id}-qual`}
                     value={measure.qualification}
                     onChange={(e) => updateMeasure(measure.id, "qualification", e.target.value)}
                     className="w-full px-2 py-1.5 border border-gray-300 rounded text-xs focus:ring-2 focus:ring-blue-500"
@@ -239,8 +260,11 @@ export function MassnahmenTab({ patientId }: MassnahmenTabProps) {
               </div>
 
               <div>
-                <label className="block text-xs text-gray-500 mb-1">LK-Referenz (optional)</label>
+                <label htmlFor={`${measure.id}-lk`} className="block text-xs text-gray-500 mb-1">
+                  LK-Referenz (optional)
+                </label>
                 <input
+                  id={`${measure.id}-lk`}
                   type="text"
                   value={measure.lkReference}
                   onChange={(e) => updateMeasure(measure.id, "lkReference", e.target.value)}
@@ -250,6 +274,7 @@ export function MassnahmenTab({ patientId }: MassnahmenTabProps) {
               </div>
 
               <div>
+                {/* biome-ignore lint/a11y/noLabelWithoutControl: status is a group of toggle buttons, not a single form control */}
                 <label className="block text-xs text-gray-500 mb-1">Status</label>
                 <div className="flex gap-2">
                   {(["aktiv", "pausiert", "abgeschlossen"] as MeasureStatus[]).map((status) => (

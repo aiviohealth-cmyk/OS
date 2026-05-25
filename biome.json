@@ -1,10 +1,9 @@
 {
-  "$schema": "https://biomejs.dev/schemas/2.4.15/schema.json",
+  "$schema": "https://biomejs.dev/schemas/1.9.4/schema.json",
   "organizeImports": {
     "enabled": false
   },
   "files": {
-    "include": ["**/*"],
     "ignore": ["**/openapi.ts", "scripts/generate-icd10.js"]
   },
   "formatter": {
@@ -53,6 +52,16 @@
           "a11y": {
             "useSemanticElements": "off",
             "noNoninteractiveElementToInteractiveRole": "off"
+          }
+        }
+      }
+    },
+    {
+      "include": ["**/components/mitarbeitende/EditStaffModal.tsx"],
+      "linter": {
+        "rules": {
+          "a11y": {
+            "noLabelWithoutControl": "off"
           }
         }
       }

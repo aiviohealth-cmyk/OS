@@ -32,9 +32,16 @@ interface ShiftGridProps {
   month: number;
   onCellClick?: (staffId: string, date: string, shift?: Shift) => void;
   sollIstEntries?: SollIstEntry[];
+  compact?: boolean;
 }
 
-export function ShiftGrid({ year, month, onCellClick, sollIstEntries = [] }: ShiftGridProps) {
+export function ShiftGrid({
+  year,
+  month,
+  onCellClick,
+  sollIstEntries = [],
+  compact = false,
+}: ShiftGridProps) {
   const { staff: staffMembers } = useStaff();
   const daysInMonth = new Date(year, month, 0).getDate();
 
@@ -88,7 +95,7 @@ export function ShiftGrid({ year, month, onCellClick, sollIstEntries = [] }: Shi
               <tr>
                 {/* Empty corner cell */}
                 <th className="sticky left-0 z-10 bg-gray-50 border-r border-gray-200 px-4 py-3 text-left text-sm font-medium text-gray-500 w-48 min-w-[12rem]">
-                  Mitarbeiter
+                  {compact ? "Mit" : "Mitarbeiter"}
                 </th>
                 {/* Day headers */}
                 {Array.from({ length: daysInMonth }, (_, i) => {
@@ -105,21 +112,25 @@ export function ShiftGrid({ year, month, onCellClick, sollIstEntries = [] }: Shi
                         isWeekend ? "bg-red-50 text-red-600" : "bg-gray-50 text-gray-500"
                       }`}
                     >
-                      <div>{dayName}</div>
+                      <div className="font-medium">{dayName.substring(0, 1)}</div>
                       <div className="text-base">{dayNum}</div>
                     </th>
                   );
                 })}
                 {/* SOLL/IST header columns */}
-                <th className="border-b border-l border-gray-200 px-4 py-3 text-center text-xs font-medium text-gray-500 bg-blue-50 min-w-[4rem]">
-                  SOLL (h)
-                </th>
-                <th className="border-b border-l border-gray-200 px-4 py-3 text-center text-xs font-medium text-gray-500 bg-green-50 min-w-[4rem]">
-                  IST (h)
-                </th>
-                <th className="border-b border-l border-gray-200 px-4 py-3 text-center text-xs font-medium text-gray-500 bg-gray-50 min-w-[4rem]">
-                  Diff
-                </th>
+                {compact ? null : (
+                  <>
+                    <th className="border-b border-l border-gray-200 px-4 py-3 text-center text-xs font-medium text-gray-500 bg-blue-50 min-w-[4rem]">
+                      SOLL (h)
+                    </th>
+                    <th className="border-b border-l border-gray-200 px-4 py-3 text-center text-xs font-medium text-gray-500 bg-green-50 min-w-[4rem]">
+                      IST (h)
+                    </th>
+                    <th className="border-b border-l border-gray-200 px-4 py-3 text-center text-xs font-medium text-gray-500 bg-gray-50 min-w-[4rem]">
+                      Diff
+                    </th>
+                  </>
+                )}
               </tr>
             </thead>
             <tbody>
@@ -128,7 +139,7 @@ export function ShiftGrid({ year, month, onCellClick, sollIstEntries = [] }: Shi
                   {/* Staff name column - sticky left */}
                   <td className="sticky left-0 z-10 border-r border-gray-200 px-4 py-3">
                     <div className="font-medium text-gray-900 text-sm">{staff.name}</div>
-                    <div className="text-xs text-gray-500">{staff.title}</div>
+                    {compact ? null : <div className="text-xs text-gray-500">{staff.title}</div>}
                   </td>
 
                   {/* Day cells */}
@@ -142,19 +153,23 @@ export function ShiftGrid({ year, month, onCellClick, sollIstEntries = [] }: Shi
                       <td key={key} className="border-r border-b border-gray-200 p-1">
                         <button
                           type="button"
-                          className="w-full h-full min-h-[2.5rem] cursor-pointer hover:bg-blue-50 transition-colors text-left"
+                          className={`w-full h-full min-h-[2.5rem] cursor-pointer hover:bg-blue-50 transition-colors text-left ${compact ? "min-h-[2rem]" : ""}`}
                           onClick={() => onCellClick?.(staff.id, date, shift)}
                         >
                           {shift ? (
                             <div
                               className={`${SHIFT_TYPE_COLORS[shift.shiftType]} text-white text-xs p-2 rounded shadow-sm h-full`}
                             >
-                              <div className="font-medium">
+                              <div className="font-medium text-xs">
                                 {SHIFT_TYPE_LABELS[shift.shiftType]}
                               </div>
-                              <div className="text-xs opacity-90">
-                                {shift.startTime}–{shift.endTime}
-                              </div>
+                              {compact ? null : (
+                                <div className="text-xs opacity-90">
+                                  {shift.startTime}–{shift.endTime}
+                                  <br />
+                                  {shift.tourName || ""}
+                                </div>
+                              )}
                             </div>
                           ) : (
                             <div className="h-full min-h-[2.5rem] flex items-center justify-center">
@@ -167,7 +182,9 @@ export function ShiftGrid({ year, month, onCellClick, sollIstEntries = [] }: Shi
                   })}
 
                   {/* SOLL/IST summary columns */}
-                  <SollIstCell staffId={staff.id} sollIstEntry={sollIstMap.get(staff.id)} />
+                  {compact ? null : (
+                    <SollIstCell staffId={staff.id} sollIstEntry={sollIstMap.get(staff.id)} />
+                  )}
                 </tr>
               ))}
             </tbody>

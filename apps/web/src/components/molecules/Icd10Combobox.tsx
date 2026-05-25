@@ -83,7 +83,7 @@ export function Icd10Combobox({
   };
 
   return (
-    <div ref={containerRef} className="relative">
+    <div ref={containerRef} className="relative z-50">
       <div className="relative">
         <input
           id={inputId}

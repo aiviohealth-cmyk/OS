@@ -13,6 +13,7 @@ import {
   createTenantGroup,
   updateTenantGroup,
 } from "@/lib/api/sub-tenants";
+import { OrganigrammContextMenu } from "@/components/ui/ContextMenu";
 
 type ViewMode = "orgchart" | "tree" | "list";
 type NodeType = "gruppe" | "mandant" | "teilmandant";
@@ -93,7 +94,7 @@ function NodeCard({
       <button
         type="button"
         onClick={onClick}
-        className={`min-w-[220px] max-w-xs p-3 pl-8 pr-12 bg-white dark:bg-slate-800 rounded-lg border transition-all text-left ${
+        className={`min-w-[200px] max-w-xs p-3 pl-8 pr-8 bg-white dark:bg-slate-800 rounded-lg border transition-all text-left ${
           isReadOnly
             ? "border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-850"
             : isDraft
@@ -112,36 +113,21 @@ function NodeCard({
         </div>
       </button>
 
-      {!isReadOnly && hasAddableChildren && onAdd && (
-        <div className="absolute -right-3 top-1/2 -translate-y-1/2 flex gap-1 z-0">
-          {addableTypes.map((type) => (
-            <button
-              key={type}
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                onAdd(type);
-              }}
-              className="w-7 h-7 rounded-full bg-blue-600 text-white flex items-center justify-center text-lg font-bold hover:bg-blue-700 transition-colors shadow-md border-2 border-white dark:border-slate-800"
-              title={`${type === "mandant" ? "Mandant" : type === "teilmandant" ? "Teilmandant" : "Gruppe"} hinzufügen`}
-            >
-              +
-            </button>
-          ))}
-        </div>
-      )}
-      {!isReadOnly && onEdit && (
-        <button
-          type="button"
-          onClick={(e) => {
-            e.stopPropagation();
-            onEdit();
-          }}
-          className="absolute -left-3 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300 flex items-center justify-center text-sm hover:bg-slate-300 dark:hover:bg-slate-600 transition-colors shadow-md z-0 border-2 border-white dark:border-slate-800"
-          title="Bearbeiten"
-        >
-          ✏️
-        </button>
+      {!isReadOnly && (onEdit || onAdd) && (
+        <OrganigrammContextMenu
+          nodeType={node.type}
+          onEdit={
+            onEdit
+              ? () => {
+                  onEdit();
+                }
+              : undefined
+          }
+          onAddMandant={
+            onAdd && addableTypes.includes("mandant") ? () => onAdd("mandant") : undefined
+          }
+          onAddGruppe={onAdd && addableTypes.includes("gruppe") ? () => onAdd("gruppe") : undefined}
+        />
       )}
     </div>
   );
@@ -667,7 +653,7 @@ export default function VerwaltungPage() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-900 p-4 sm:p-6">
+    <div className="min-h-screen bg-slate-50 dark:bg-slate-900 p-4 sm:p-6 relative">
       <div className="max-w-7xl mx-auto">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
           <div>

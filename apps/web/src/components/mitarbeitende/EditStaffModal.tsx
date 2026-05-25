@@ -160,10 +160,14 @@ export function EditStaffModal({ isOpen, onClose, staffId }: EditStaffModalProps
         return (
           <div className="space-y-4">
             <div>
-              <label className="block text-body font-medium text-slate-900 dark:text-slate-50 mb-2">
+              <label
+                htmlFor="staff-salutation"
+                className="block text-body font-medium text-slate-900 dark:text-slate-50 mb-2"
+              >
                 Anrede
               </label>
               <select
+                id="staff-salutation"
                 value={formData.salutation || ""}
                 onChange={(e) => updateField("salutation", e.target.value)}
                 className="w-full px-3 py-2 text-body rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-50 focus:outline-none focus:ring-2 focus:ring-primary-500"
@@ -574,6 +578,7 @@ export function EditStaffModal({ isOpen, onClose, staffId }: EditStaffModalProps
                           fill="none"
                           stroke="currentColor"
                           viewBox="0 0 24 24"
+                          aria-hidden="true"
                         >
                           <path
                             strokeLinecap="round"
@@ -665,6 +670,7 @@ export function EditStaffModal({ isOpen, onClose, staffId }: EditStaffModalProps
                 {TABS.map((tab) => (
                   <button
                     key={tab.id}
+                    type="button"
                     role="tab"
                     aria-selected={activeTab === tab.id}
                     onClick={() => setActiveTab(tab.id as Tab)}

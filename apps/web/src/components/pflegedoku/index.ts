@@ -1,5 +1,11 @@
-export { SisActive } from "./SisActive";
+export { LnwTab } from "./LnwTab";
 export { MassnahmenTab } from "./MassnahmenTab";
 export { PflegeberichteTab } from "./PflegeberichteTab";
-export { LnwTab } from "./LnwTab";
+export { SisActive } from "./SisActive";
 export { VitalwerteTab } from "./VitalwerteTab";
+export { DemenzBiografieTab } from "./DemenzBiografieTab";
+export { HautintegritätTab } from "./HautintegritätTab";
+export { FotoUpload } from "./FotoUpload";
+export { FotoGalerie } from "./FotoGalerie";
+export { ÜberleitungWizard } from "./UberleitungWizard";
+export { ReassessmentBadge } from "./ReassessmentBadge";

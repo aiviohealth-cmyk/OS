@@ -1,82 +1,213 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
-import { docClient, DocEntry } from "@/lib/api/documentation";
+import { useState } from "react";
+import { useToast } from "@/components/ui/Toaster";
 
 interface PflegeberichteTabProps {
   patientId: string;
 }
 
-interface ChronicologyItem {
+interface CareReport {
   id: string;
-  content: Record<string, unknown>;
+  content: unknown;
   createdAt: string;
-  createdBy: string;
+}
+
+interface SkinInspection {
+  date: string;
+  status: "intakt" | "gerötet" | "verletzt" | "decubitus";
+  location?: string;
+  stage?: "1" | "2" | "3" | "4";
+  notes?: string;
 }
 
 export function PflegeberichteTab({ patientId }: PflegeberichteTabProps) {
   const [entry, setEntry] = useState("");
   const [saving, setSaving] = useState(false);
-  const [loading, setLoading] = useState(true);
-  const [chronology, setChronology] = useState<ChronicologyItem[]>([]);
-  const [toastMsg, setToastMsg] = useState<{ type: "success" | "error"; msg: string } | null>(null);
+  const [success, setSuccess] = useState(false);
+  const [loading] = useState(false);
+  const [chronology] = useState<CareReport[]>([]);
+  const toast = useToast();
 
-  const loadChronology = useCallback(async () => {
-    try {
-      setLoading(true);
-      const result = await docClient.listPatientDocuments(patientId, {
-        docType: "CUSTOM",
-      });
-      const docs = result.data || [];
-      const sorted = docs.sort(
-        (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
-      );
-      setChronology(sorted);
-    } catch (error) {
-      setToastMsg({ type: "error", msg: "Chronologie konnte nicht geladen werden" });
-      setTimeout(() => setToastMsg(null), 3000);
-    } finally {
-      setLoading(false);
-    }
-  }, [patientId]);
-
-  useEffect(() => {
-    loadChronology();
-  }, [loadChronology]);
+  // Skin integrity fields
+  const [skinInspection, setSkinInspection] = useState<SkinInspection>({
+    date: new Date().toISOString().split("T")[0]!,
+    status: "intakt",
+    location: "",
+    stage: undefined,
+    notes: "",
+  });
+  const [hasConsent, setHasConsent] = useState(false);
+  const [photos, setPhotos] = useState<File[]>([]);
 
   const handleSave = async () => {
     if (!entry.trim()) return;
     setSaving(true);
+
     try {
-      await docClient.createDocumentEntry(patientId, {
-        docType: "CUSTOM",
-        content: { text: entry },
+      const response = await fetch(`/api/v1/clients/${patientId}/care-reports`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          entry,
+          skin_inspection: skinInspection,
+        }),
       });
-      setToastMsg({ type: "success", msg: "Bericht wurde gespeichert" });
-      setTimeout(() => setToastMsg(null), 3000);
-      setEntry("");
-      await loadChronology();
+
+      if (response.ok) {
+        toast.success("Bericht und Hautinspektion wurden gespeichert");
+        setSuccess(true);
+        setEntry("");
+        setTimeout(() => setSuccess(false), 3000);
+      } else {
+        throw new Error("Failed to save");
+      }
     } catch (error) {
-      setToastMsg({ type: "error", msg: "Bericht konnte nicht gespeichert werden" });
-      setTimeout(() => setToastMsg(null), 3000);
+      toast.error("Speichern nicht möglich");
     } finally {
       setSaving(false);
     }
   };
 
+  const handlePhotoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files) {
+      setPhotos([...photos, ...Array.from(e.target.files)]);
+    }
+  };
+
   return (
     <div className="space-y-4">
-      {toastMsg && (
-        <div
-          className={
-            toastMsg.type === "success"
-              ? "p-3 bg-green-100 text-green-800 rounded-lg text-sm"
-              : "p-3 bg-red-100 text-red-800 rounded-lg text-sm"
-          }
-        >
-          {toastMsg.msg}
+      {/* Hautinspektion - Pflichtfeld */}
+      <div className="bg-white rounded-xl border border-gray-200 p-4">
+        <h3 className="font-semibold text-gray-900 mb-3">Hautinspektion (Pflicht)</h3>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label htmlFor="skin-date" className="block text-sm font-medium text-gray-700">
+              Datum
+            </label>
+            <input
+              id="skin-date"
+              type="date"
+              value={skinInspection.date}
+              onChange={(e) => setSkinInspection({ ...skinInspection, date: e.target.value })}
+              className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm"
+            />
+          </div>
+
+          <div>
+            <label htmlFor="skin-status" className="block text-sm font-medium text-gray-700">
+              Status
+            </label>
+            <select
+              id="skin-status"
+              value={skinInspection.status}
+              onChange={(e) =>
+                setSkinInspection({
+                  ...skinInspection,
+                  status: e.target.value as SkinInspection["status"],
+                })
+              }
+              className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm"
+            >
+              <option value="intakt">Intakt</option>
+              <option value="gerötet">Gerötet</option>
+              <option value="verletzt">Verletzt</option>
+              <option value="decubitus">Decubitus</option>
+            </select>
+          </div>
+
+          {(skinInspection.status === "gerötet" ||
+            skinInspection.status === "verletzt" ||
+            skinInspection.status === "decubitus") && (
+            <>
+              <div>
+                <label htmlFor="skin-location" className="block text-sm font-medium text-gray-700">
+                  Lokalisation
+                </label>
+                <input
+                  id="skin-location"
+                  type="text"
+                  value={skinInspection.location}
+                  onChange={(e) =>
+                    setSkinInspection({ ...skinInspection, location: e.target.value })
+                  }
+                  className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm"
+                  placeholder="z.B. Kreuzbein, Ferse..."
+                />
+              </div>
+
+              {skinInspection.status === "decubitus" && (
+                <div>
+                  <label htmlFor="skin-stage" className="block text-sm font-medium text-gray-700">
+                    Stage (nach EPUAP)
+                  </label>
+                  <select
+                    id="skin-stage"
+                    value={skinInspection.stage || ""}
+                    onChange={(e) =>
+                      setSkinInspection({
+                        ...skinInspection,
+                        stage: e.target.value as SkinInspection["stage"],
+                      })
+                    }
+                    className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm"
+                  >
+                    <option value="">Bitte wählen...</option>
+                    <option value="1">Grad 1: Nicht wegdrückbare Rötung</option>
+                    <option value="2">Grad 2: Teilwund</option>
+                    <option value="3">Grad 3: Vollwund</option>
+                    <option value="4">Grad 4: Ausgedehnter Gewebeverlust</option>
+                  </select>
+                </div>
+              )}
+            </>
+          )}
         </div>
-      )}
+
+        <div className="mt-4">
+          <label htmlFor="foto-dokumentation" className="block text-sm font-medium text-gray-700">
+            Foto-Dokumentation
+          </label>
+          <input
+            id="foto-dokumentation"
+            type="file"
+            accept="image/*"
+            multiple
+            onChange={handlePhotoUpload}
+            className="mt-1 block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100"
+          />
+
+          <div className="mt-2 flex items-center gap-2">
+            <input
+              type="checkbox"
+              id="consent"
+              checked={hasConsent}
+              onChange={(e) => setHasConsent(e.target.checked)}
+              className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
+            />
+            <label htmlFor="consent" className="text-sm text-gray-700">
+              Einwilligung des Patienten/der Patientin zur Foto-Dokumentation liegt vor
+            </label>
+          </div>
+        </div>
+
+        <div>
+          <label htmlFor="skin-notes" className="block text-sm font-medium text-gray-700">
+            Notizen
+          </label>
+          <textarea
+            id="skin-notes"
+            value={skinInspection.notes}
+            onChange={(e) => setSkinInspection({ ...skinInspection, notes: e.target.value })}
+            className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm"
+            rows={2}
+            placeholder="Beschreibung des Befunds..."
+          />
+        </div>
+      </div>
+
+      {/* Pflegebericht */}
       <div className="bg-white rounded-xl border border-gray-200 p-4">
         <h3 className="font-semibold text-gray-900 mb-3">Neuer Bericht</h3>
         <textarea

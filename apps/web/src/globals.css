@@ -22,7 +22,7 @@
   }
 
   /* Touch target minimum size */
-  button,
+  button:not([role="switch"]),
   [role="button"],
   input[type="checkbox"],
   input[type="radio"] {
