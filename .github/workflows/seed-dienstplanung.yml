@@ -7,6 +7,10 @@ on:
         description: 'Paperclip issue ID waiting for this seed run (e.g. GRAAAAAA-2025)'
         required: false
         default: 'GRAAAAAA-2025'
+      tenant_id:
+        description: 'Target tenant ID for Dienstplanung seed (overrides default sonnenschein-demo-001)'
+        required: false
+        default: ''
 
 permissions:
   contents: read
@@ -36,12 +40,16 @@ jobs:
           # timeout 60 kills kubectl exec if it outlives the node process.
           # Success is verified via the completion marker in stdout, not exit code.
           set +e
+          TENANT_ENV=""
+          if [ -n "${{ inputs.tenant_id }}" ]; then
+            TENANT_ENV="DIENSTPLANUNG_TENANT_ID=${{ inputs.tenant_id }} "
+          fi
           SSH_OUT=$(ssh -i ~/.ssh/staging_key \
             -o StrictHostKeyChecking=no \
             -o ConnectTimeout=30 \
             root@${{ env.DEPLOY_HOST }} \
             "KUBECONFIG=/etc/rancher/k3s/k3s.yaml timeout 60 kubectl exec -n aivio-staging deployment/aivio-api -- \
-             node packages/db/dist/seeds/dienstplanung-demo.js 2>&1")
+             env ${TENANT_ENV}node packages/db/dist/seeds/dienstplanung-demo.js 2>&1")
           echo "$SSH_OUT"
           if echo "$SSH_OUT" | grep -q "Dienstplanung demo seed complete"; then
             echo "✅ Seed verified complete"

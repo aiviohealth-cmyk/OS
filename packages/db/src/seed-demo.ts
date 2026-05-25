@@ -1102,10 +1102,10 @@ if (mercedesVito && gfUser) {
 
 console.log("✅ Vehicle logbook and driver assignments seeded.");
 
-// Seed Dienstplanung demo data (sonnenschein-demo-001 tenant) — idempotent
+// Seed Dienstplanung demo data — use effectiveTenantId so shifts land in the same tenant as the board user
 console.log("\n🌱 Seeding Dienstplanung demo data...");
 try {
-  await seedDienstplanungDemo();
+  await seedDienstplanungDemo(effectiveTenantId);
 } catch (err) {
   console.error("⚠️  Dienstplanung demo seed failed (non-blocking):", err);
 }

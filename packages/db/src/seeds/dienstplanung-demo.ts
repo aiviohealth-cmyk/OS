@@ -16,7 +16,7 @@ import { eq, sql, desc, and, asc } from "drizzle-orm";
 import { scryptSync, randomBytes } from "node:crypto";
 import { users, NewUser } from "../schema/users.js";
 
-const TENANT_ID = "sonnenschein-demo-001";
+const DEFAULT_TENANT_ID = "sonnenschein-demo-001";
 
 function hashPassword(password: string): string {
   const salt = randomBytes(16).toString("hex");
@@ -47,8 +47,10 @@ function getDateRange() {
   };
 }
 
-async function seedDienstplanungDemo() {
+async function seedDienstplanungDemo(overrideTenantId?: string) {
+  const TENANT_ID = overrideTenantId ?? DEFAULT_TENANT_ID;
   console.log("🌱 Seeding Dienstplanung demo data...");
+  console.log(`   Using tenant: ${TENANT_ID}`);
 
   // 0. Ensure tenant exists (required for FK constraint)
   console.log("  → Ensuring demo tenant exists...");
@@ -484,10 +486,11 @@ async function seedDienstplanungDemo() {
 // Export for use in other scripts
 export default seedDienstplanungDemo;
 
-// Run if executed directly
+// Run if executed directly — reads DIENSTPLANUNG_TENANT_ID env var to target a specific tenant
 const isMainModule = import.meta.url === `file://${process.argv[1]}`;
 if (isMainModule) {
-  seedDienstplanungDemo().catch((err) => {
+  const tenantId = process.env["DIENSTPLANUNG_TENANT_ID"];
+  seedDienstplanungDemo(tenantId).catch((err) => {
     console.error("❌ Dienstplanung demo seed failed:", err);
     process.exit(1);
   });
