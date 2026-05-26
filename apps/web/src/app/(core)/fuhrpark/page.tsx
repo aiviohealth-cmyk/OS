@@ -9,7 +9,7 @@ import {
   type VehicleTourHistoryEntry,
   tourAPI,
 } from "@/lib/api/tours";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 interface LogbookEntryForm {
   userId: string;
@@ -34,6 +34,9 @@ export default function FuhrparkPage() {
   const [logbook, setLogbook] = useState<VehicleLogbookEntry[]>([]);
   const [drivers, setDrivers] = useState<VehicleDriverAssignment[]>([]);
   const [tourHistory, setTourHistory] = useState<VehicleTourHistoryEntry[]>([]);
+  const vehicleListRef = useRef<HTMLDivElement>(null);
+  const logbookListRef = useRef<HTMLDivElement>(null);
+  const [scrollPosition, setScrollPosition] = useState(0);
   const [tourHistoryLoading, setTourHistoryLoading] = useState(false);
   const [users, setUsers] = useState<{ id: string; name: string }[]>([]);
   const [showLogbookModal, setShowLogbookModal] = useState(false);
@@ -93,6 +96,13 @@ export default function FuhrparkPage() {
       return matchesSearch && matchesStatus && matchesCapacity;
     });
   }, [vehicles, debouncedSearch, statusFilter, capacityFilter]);
+
+  // Restore scroll position when selection changes or filters change
+  useEffect(() => {
+    if (vehicleListRef.current) {
+      vehicleListRef.current.scrollTop = scrollPosition;
+    }
+  }, [scrollPosition]);
 
   useEffect(() => {
     loadVehicles();
@@ -402,7 +412,11 @@ export default function FuhrparkPage() {
           {loading ? (
             <div className="text-center py-8 text-gray-500">Lade Fahrzeuge...</div>
           ) : (
-            <div className="space-y-2">
+            <div
+              ref={vehicleListRef}
+              className="space-y-2"
+              style={{ maxHeight: "400px", overflowY: "auto" }}
+            >
               {filteredVehicles.map((vehicle) => (
                 <button
                   key={vehicle.id}
@@ -412,7 +426,10 @@ export default function FuhrparkPage() {
                       ? "border-blue-500 bg-blue-50"
                       : "border-gray-200 hover:border-gray-300"
                   }`}
-                  onClick={() => handleSelectVehicle(vehicle)}
+                  onClick={() => {
+                    setScrollPosition(vehicleListRef.current?.scrollTop || 0);
+                    handleSelectVehicle(vehicle);
+                  }}
                 >
                   <div className="flex justify-between items-start">
                     <div>
@@ -493,11 +510,15 @@ export default function FuhrparkPage() {
                 </div>
 
                 {logbook.length > 0 ? (
-                  <div className="space-y-2">
+                  <div
+                    ref={logbookListRef}
+                    className="space-y-2"
+                    style={{ maxHeight: "400px", overflowY: "auto" }}
+                  >
                     {logbook.map((entry) => (
                       <div
                         key={entry.id}
-                        className="p-2 border rounded text-sm flex justify-between items-center"
+                        className="p-3 border rounded-lg flex justify-between items-start gap-2"
                       >
                         <div>
                           <p className="font-medium">
