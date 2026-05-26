@@ -259,6 +259,19 @@ jobs:
           timeout 180 kubectl exec -n aivio-staging deployment/aivio-api -- \
             node packages/db/dist/seed-demo.js \
             || echo "⚠️  Demo seed failed or timed out (non-blocking) — staging app is live, seed data may be stale."
+
+          # Smoke test: verify patients exist after seed (GRAAAAAA-2866 regression guard)
+          PATIENT_COUNT=$(kubectl exec -n aivio-staging deployment/aivio-api -- \
+            node -e "
+              const { Pool } = require('pg');
+              const pool = new Pool({ connectionString: process.env.DATABASE_URL });
+              pool.query('SELECT COUNT(*) FROM patients').then(r => { console.log(r.rows[0].count); pool.end(); }).catch(e => { console.log('0'); pool.end(); });
+            " 2>/dev/null || echo "0")
+          if [ "${PATIENT_COUNT:-0}" -lt 5 ] 2>/dev/null; then
+            echo "⚠️  Smoke test WARNING: patients table has only $PATIENT_COUNT rows after seed (expected >= 5). Check seed-demo.ts."
+          else
+            echo "✅ Smoke test passed: $PATIENT_COUNT patients found after seed."
+          fi
           DEPLOY_SCRIPT
 
       - name: Post deployment status
