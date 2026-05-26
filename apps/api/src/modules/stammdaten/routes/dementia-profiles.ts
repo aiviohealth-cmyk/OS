@@ -3,9 +3,9 @@ import type { FastifyInstance } from "fastify";
 export default async function dementiaProfilesRoutes(fastify: FastifyInstance) {
   const { db } = fastify;
 
-  // GET /clients/:id/dementia-profile
+  // GET /api/v1/clients/:id/dementia-profile
   fastify.get(
-    "/clients/:id/dementia-profile",
+    "/api/v1/clients/:id/dementia-profile",
     {
       schema: {
         params: {
@@ -27,9 +27,9 @@ export default async function dementiaProfilesRoutes(fastify: FastifyInstance) {
     }
   );
 
-  // POST /clients/:id/dementia-profile
+  // POST /api/v1/clients/:id/dementia-profile
   fastify.post(
-    "/clients/:id/dementia-profile",
+    "/api/v1/clients/:id/dementia-profile",
     {
       schema: {
         params: {

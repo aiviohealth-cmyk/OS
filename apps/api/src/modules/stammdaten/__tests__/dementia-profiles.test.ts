@@ -20,7 +20,7 @@ describe("Dementia Profiles API", () => {
   it("should return 404 when no dementia profile exists", async () => {
     const response = await server.inject({
       method: "GET",
-      url: "/clients/999/dementia-profile",
+      url: "/api/v1/clients/999/dementia-profile",
     });
 
     expect(response.statusCode).toBe(404);
@@ -38,7 +38,7 @@ describe("Dementia Profiles API", () => {
 
     const response = await server.inject({
       method: "POST",
-      url: "/clients/123/dementia-profile",
+      url: "/api/v1/clients/123/dementia-profile",
       payload,
     });
 
