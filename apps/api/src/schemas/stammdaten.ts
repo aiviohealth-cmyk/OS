@@ -393,3 +393,33 @@ export type DoctorCreate = z.infer<typeof DoctorCreateSchema>;
 export type DoctorUpdate = z.infer<typeof DoctorUpdateSchema>;
 export type PatientDoctorAssign = z.infer<typeof PatientDoctorAssignSchema>;
 export type PatientDoctorUpdate = z.infer<typeof PatientDoctorUpdateSchema>;
+
+// Equipment Checklist Schemas
+export const EquipmentTypeEnum = z.enum([
+  "wheelchair",
+  "walker",
+  "bed",
+  "commode",
+  "shower_chair",
+  "hospital_bed",
+  "oxygen_equipment",
+  "suction_equipment",
+  "other",
+]);
+
+export const EquipmentStatusEnum = z.enum(["present", "applied", "missing"]);
+
+export const EquipmentChecklistItemSchema = z.object({
+  equipmentType: EquipmentTypeEnum,
+  status: EquipmentStatusEnum,
+  notes: z.string().optional(),
+});
+
+export const EquipmentChecklistUpdateSchema = z.object({
+  equipmentType: EquipmentTypeEnum.optional(),
+  status: EquipmentStatusEnum.optional(),
+  notes: z.string().optional(),
+});
+
+export type EquipmentChecklistItem = z.infer<typeof EquipmentChecklistItemSchema>;
+export type EquipmentChecklistUpdate = z.infer<typeof EquipmentChecklistUpdateSchema>;

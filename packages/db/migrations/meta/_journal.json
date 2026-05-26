@@ -631,6 +631,13 @@
       "when": 1779726000000,
       "tag": "0095_care_plans_freigabe_repair",
       "breakpoints": true
+    },
+    {
+      "idx": 90,
+      "version": "7",
+      "when": 1779763800000,
+      "tag": "0096_equipment_checklist",
+      "breakpoints": true
     }
   ]
 }

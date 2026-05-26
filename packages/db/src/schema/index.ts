@@ -96,3 +96,4 @@ export * from "./trips.js";
 export * from "./patient_entlastungsbetraege.js";
 export * from "./aki_vertraege.js";
 export * from "./sapv_vertraege.js";
+export * from "./equipment_checklist.js";
