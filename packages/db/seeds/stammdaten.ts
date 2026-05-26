@@ -6,6 +6,7 @@ import {
   staff,
   contracts,
   contractLeistungen,
+  doctorsDirectory,
 } from "../src/schema/index.js";
 
 const TENANT_ID = "test-tenant-001";
@@ -188,7 +189,198 @@ async function seedStammdaten() {
     .returning();
   const contractIds = contractResult.map((c) => c.id);
 
-  // 6. Seed Leistungskomplexe NRW (basic LK catalog)
+  // 6. Seed doctors_directory (global directory with 20+ doctors)
+  console.log("  → Creating doctors directory...");
+  const doctorsData = [
+    {
+      nachname: "Müller",
+      vorname: "Thomas",
+      fachgebiet: "Innere Medizin",
+      plz: "80331",
+      ort: "München",
+      strasse: "Marienplatz 1",
+    },
+    {
+      nachname: "Schmidt",
+      vorname: "Andrea",
+      fachgebiet: "Allgemeinmedizin",
+      plz: "10117",
+      ort: "Berlin",
+      strasse: "Friedrichstraße 100",
+    },
+    {
+      nachname: "Weber",
+      vorname: "Michael",
+      fachgebiet: "Kardiologie",
+      plz: "20354",
+      ort: "Hamburg",
+      strasse: "Alsterchaussee 50",
+    },
+    {
+      nachname: "Becker",
+      vorname: "Sabine",
+      fachgebiet: "Neurologie",
+      plz: "50667",
+      ort: "Köln",
+      strasse: "Hohe Straße 12",
+    },
+    {
+      nachname: "Fischer",
+      vorname: "Wolfgang",
+      fachgebiet: "Orthopädie",
+      plz: "60311",
+      ort: "Frankfurt",
+      strasse: "Zeil 25",
+    },
+    {
+      nachname: "Wagner",
+      vorname: "Christine",
+      fachgebiet: "Dermatologie",
+      plz: "70173",
+      ort: "Stuttgart",
+      strasse: "Königstraße 30",
+    },
+    {
+      nachname: "Hoffmann",
+      vorname: "Peter",
+      fachgebiet: "HNO",
+      plz: "80331",
+      ort: "München",
+      strasse: "Sendlinger Straße 5",
+    },
+    {
+      nachname: "Koch",
+      vorname: "Monika",
+      fachgebiet: "Augenheilkunde",
+      plz: "01067",
+      ort: "Dresden",
+      strasse: "Prager Straße 8",
+    },
+    {
+      nachname: "Richter",
+      vorname: "Stefan",
+      fachgebiet: "Psychiatrie",
+      plz: "30159",
+      ort: "Hannover",
+      strasse: "Georgstraße 15",
+    },
+    {
+      nachname: "Klein",
+      vorname: "Birgit",
+      fachgebiet: "Pädiatrie",
+      plz: "04109",
+      ort: "Leipzig",
+      strasse: "Petersstraße 20",
+    },
+    {
+      nachname: "Wolf",
+      vorname: "Jürgen",
+      fachgebiet: "Chirurgie",
+      plz: "45127",
+      ort: "Essen",
+      strasse: "Kettwiger Straße 2",
+    },
+    {
+      nachname: "Schröder",
+      vorname: "Petra",
+      fachgebiet: "Gynäkologie",
+      plz: "28195",
+      ort: "Bremen",
+      strasse: "Sögestraße 40",
+    },
+    {
+      nachname: "Neumann",
+      vorname: "Rainer",
+      fachgebiet: "Urologie",
+      plz: "90402",
+      ort: "Nürnberg",
+      strasse: "Kaiserstraße 12",
+    },
+    {
+      nachname: "Schwarz",
+      vorname: "Gabriele",
+      fachgebiet: "Radiologie",
+      plz: "40211",
+      ort: "Düsseldorf",
+      strasse: "Schadowstraße 50",
+    },
+    {
+      nachname: "Zimmermann",
+      vorname: "Klaus",
+      fachgebiet: "Gastroenterologie",
+      plz: "68161",
+      ort: "Mannheim",
+      strasse: "Planken 10",
+    },
+    {
+      nachname: "Braun",
+      vorname: "Ute",
+      fachgebiet: "Endokrinologie",
+      plz: "97070",
+      ort: "Würzburg",
+      strasse: "Domstraße 3",
+    },
+    {
+      nachname: "Krüger",
+      vorname: "Hans",
+      fachgebiet: "Onkologie",
+      plz: "79098",
+      ort: "Freiburg",
+      strasse: "Kaiser-Joseph-Straße 200",
+    },
+    {
+      nachname: "Hofmann",
+      vorname: "Renate",
+      fachgebiet: "Nephrologie",
+      plz: "53111",
+      ort: "Bonn",
+      strasse: "Münsterplatz 5",
+    },
+    {
+      nachname: "Hartmann",
+      vorname: "Dieter",
+      fachgebiet: "Pneumologie",
+      plz: "47051",
+      ort: "Duisburg",
+      strasse: "Königsstraße 60",
+    },
+    {
+      nachname: "Lange",
+      vorname: "Helga",
+      fachgebiet: "Rheumatologie",
+      plz: "99084",
+      ort: "Erfurt",
+      strasse: "Anger 15",
+    },
+    {
+      nachname: "Schmitt",
+      vorname: "Bernd",
+      fachgebiet: "Diabetologie",
+      plz: "66111",
+      ort: "Saarbrücken",
+      strasse: "Bahnhofstraße 30",
+    },
+    {
+      nachname: "Werner",
+      vorname: "Gisela",
+      fachgebiet: "Gerontologie",
+      plz: "39104",
+      ort: "Magdeburg",
+      strasse: "Breiter Weg 100",
+    },
+  ];
+
+  await db
+    .insert(doctorsDirectory)
+    .values(
+      doctorsData.map((d) => ({
+        ...d,
+        postalCode: d.plz,
+      }))
+    )
+    .onConflictDoNothing();
+
+  // 7. Seed Leistungskomplexe NRW (basic LK catalog)
   console.log("  → Creating NRW Leistungskomplexe catalog...");
   // Note: This should be populated from nrw-leistungskomplexe.ts seed file
   // For now, we'll just ensure a few basic LKs exist
@@ -219,6 +411,7 @@ async function seedStammdaten() {
   console.log(`   - Patients: ${patientResult.length}`);
   console.log(`   - Staff: ${staffResult.length}`);
   console.log(`   - Contracts: ${contractResult.length}`);
+  console.log(`   - Doctors Directory: ${doctorsData.length}`);
 }
 
 // Run seed

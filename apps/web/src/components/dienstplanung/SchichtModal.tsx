@@ -7,7 +7,11 @@ import type { Shift } from "@/lib/api/dienstplanung";
 interface SchichtModalProps {
   isOpen: boolean;
   onClose: () => void;
-  shift?: Shift & { tourName?: string; patientCount?: number; staffName?: string };
+  shift?: Shift & {
+    tourName?: string;
+    patientCount?: number;
+    staffName?: string;
+  };
   onKrankmelden: () => void;
 }
 

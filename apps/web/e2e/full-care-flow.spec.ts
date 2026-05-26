@@ -49,8 +49,12 @@ test.describe("Full Care Flow - Check-in to Checkout", () => {
       await expect(docTitle).toBeVisible({ timeout: 2000 });
 
       // Step 8: Fill in documentation
-      const contentTextarea = page.locator('textarea[placeholder*="Dokumentieren Sie"]');
-      await contentTextarea.fill("Besuch durchgeführt. Patient in gutem Zustand.");
+      const contentTextarea = page.locator(
+        'textarea[placeholder*="Dokumentieren Sie"]',
+      );
+      await contentTextarea.fill(
+        "Besuch durchgeführt. Patient in gutem Zustand.",
+      );
 
       // Step 9: Click save
       const saveButton = page.locator("text=Speichern").first();
@@ -75,14 +79,18 @@ test.describe("Full Care Flow - Check-in to Checkout", () => {
     }
   });
 
-  test("should have proper WCAG accessibility for full flow", async ({ page }) => {
+  test("should have proper WCAG accessibility for full flow", async ({
+    page,
+  }) => {
     // Test that interactive elements have proper roles
     const buttons = page.locator("button");
     const buttonCount = await buttons.count();
     expect(buttonCount).toBeGreaterThan(0);
 
     // Test that form inputs are accessible
-    const inputs = page.locator('input[type="text"], textarea, input[type="checkbox"]');
+    const inputs = page.locator(
+      'input[type="text"], textarea, input[type="checkbox"]',
+    );
     const inputCount = await inputs.count();
     expect(inputCount).toBeGreaterThanOrEqual(0);
 
@@ -115,7 +123,9 @@ test.describe("Full Care Flow - Check-in to Checkout", () => {
     }
   });
 
-  test("should handle errors gracefully with user feedback", async ({ page }) => {
+  test("should handle errors gracefully with user feedback", async ({
+    page,
+  }) => {
     // Navigate to documentation editor
     const pendingVisit = page.locator("text=Ausstehend").first();
     if (await pendingVisit.isVisible()) {
@@ -141,7 +151,9 @@ test.describe("Full Care Flow - Check-in to Checkout", () => {
     }
   });
 
-  test("should maintain performance during full flow on mobile", async ({ page }) => {
+  test("should maintain performance during full flow on mobile", async ({
+    page,
+  }) => {
     // Set mobile viewport
     await page.setViewportSize({ width: 375, height: 667 });
 

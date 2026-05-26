@@ -29,7 +29,10 @@ export async function registerPatientKostentraegerRoutes(fastify: any) {
       try {
         const tenantId = (request.user as any).tenantId;
         const { patientId } = request.params as { patientId: string };
-        const { page = 1, limit = 50 } = request.query as { page?: number; limit?: number };
+        const { page = 1, limit = 50 } = request.query as {
+          page?: number;
+          limit?: number;
+        };
 
         const service = new PatientKostentraegerService(tenantId);
         const result = await service.listByPatient(patientId, page, limit);

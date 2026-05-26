@@ -26,7 +26,11 @@ describe("KimService", () => {
     const runId = crypto.randomUUID().slice(0, 8);
     const [tenant] = await db
       .insert(tenants)
-      .values({ name: "KIM Test Pflegedienst", slug: `kim-test-ci-${runId}`, bundesland: "NRW" })
+      .values({
+        name: "KIM Test Pflegedienst",
+        slug: `kim-test-ci-${runId}`,
+        bundesland: "NRW",
+      })
       .returning();
     TENANT_ID = asTenantId(tenant!.id);
     tenantDb = await createTenantDb(TENANT_ID);

@@ -14,7 +14,10 @@ export async function registerDeleteSubTenantRoute(fastify: any) {
 
       if (user.role !== "admin") {
         return reply.code(403).send({
-          error: { code: "FORBIDDEN", message: "Nur GF kann Teilmandanten löschen" },
+          error: {
+            code: "FORBIDDEN",
+            message: "Nur GF kann Teilmandanten löschen",
+          },
         });
       }
 

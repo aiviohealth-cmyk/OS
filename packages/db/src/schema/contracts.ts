@@ -34,7 +34,9 @@ export const contracts = pgTable("contracts", {
   annexASignedAt: timestamp("annex_a_signed_at", { withTimezone: true }),
   annexBSignedAt: timestamp("annex_b_signed_at", { withTimezone: true }),
   annexCSignedAt: timestamp("annex_c_signed_at", { withTimezone: true }),
-  annexDAcknowledgedAt: timestamp("annex_d_acknowledged_at", { withTimezone: true }),
+  annexDAcknowledgedAt: timestamp("annex_d_acknowledged_at", {
+    withTimezone: true,
+  }),
   // Soft delete
   deletedAt: timestamp("deleted_at", { withTimezone: true }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),

@@ -17,9 +17,9 @@ export async function registerPrivatleistungenRoutes(fastify: any) {
 
         return reply.send(rows);
       } catch (err) {
-        return reply
-          .code(500)
-          .send({ error: { code: "SERVER_ERROR", message: "Fehler beim Laden" } });
+        return reply.code(500).send({
+          error: { code: "SERVER_ERROR", message: "Fehler beim Laden" },
+        });
       }
     }
   );
@@ -36,7 +36,11 @@ export async function registerPrivatleistungenRoutes(fastify: any) {
           properties: {
             name: { type: "string", maxLength: 255 },
             description: { type: "string" },
-            unitType: { type: "string", enum: ["einsatz", "stunde", "km"], default: "einsatz" },
+            unitType: {
+              type: "string",
+              enum: ["einsatz", "stunde", "km"],
+              default: "einsatz",
+            },
             basePriceCents: { type: "number", minimum: 0 },
             timeMinutes: { type: "number", minimum: 1 },
             isAktiviert: { type: "boolean", default: true },
@@ -75,9 +79,9 @@ export async function registerPrivatleistungenRoutes(fastify: any) {
 
         return reply.code(201).send(row);
       } catch (err) {
-        return reply
-          .code(500)
-          .send({ error: { code: "SERVER_ERROR", message: "Fehler beim Speichern" } });
+        return reply.code(500).send({
+          error: { code: "SERVER_ERROR", message: "Fehler beim Speichern" },
+        });
       }
     }
   );
@@ -101,7 +105,11 @@ export async function registerPrivatleistungenRoutes(fastify: any) {
           properties: {
             name: { type: "string", maxLength: 255 },
             description: { type: "string" },
-            unitType: { type: "string", enum: ["einsatz", "stunde", "km"], default: "einsatz" },
+            unitType: {
+              type: "string",
+              enum: ["einsatz", "stunde", "km"],
+              default: "einsatz",
+            },
             basePriceCents: { type: "number", minimum: 0 },
             timeMinutes: { type: "number", minimum: 1 },
             isAktiviert: { type: "boolean", default: true },
@@ -128,9 +136,12 @@ export async function registerPrivatleistungenRoutes(fastify: any) {
           .where(and(eq(privatleistungen.id, id), eq(privatleistungen.tenantId, tenantId)));
 
         if (!existing) {
-          return reply
-            .code(404)
-            .send({ error: { code: "NOT_FOUND", message: "Privatleistung nicht gefunden" } });
+          return reply.code(404).send({
+            error: {
+              code: "NOT_FOUND",
+              message: "Privatleistung nicht gefunden",
+            },
+          });
         }
 
         const updated = {
@@ -150,9 +161,9 @@ export async function registerPrivatleistungenRoutes(fastify: any) {
 
         return reply.send({ ...existing, ...updated });
       } catch (err) {
-        return reply
-          .code(500)
-          .send({ error: { code: "SERVER_ERROR", message: "Fehler beim Speichern" } });
+        return reply.code(500).send({
+          error: { code: "SERVER_ERROR", message: "Fehler beim Speichern" },
+        });
       }
     }
   );
@@ -183,9 +194,12 @@ export async function registerPrivatleistungenRoutes(fastify: any) {
           .where(and(eq(privatleistungen.id, id), eq(privatleistungen.tenantId, tenantId)));
 
         if (!existing) {
-          return reply
-            .code(404)
-            .send({ error: { code: "NOT_FOUND", message: "Privatleistung nicht gefunden" } });
+          return reply.code(404).send({
+            error: {
+              code: "NOT_FOUND",
+              message: "Privatleistung nicht gefunden",
+            },
+          });
         }
 
         await db
@@ -194,9 +208,9 @@ export async function registerPrivatleistungenRoutes(fastify: any) {
 
         return reply.code(204).send();
       } catch (err) {
-        return reply
-          .code(500)
-          .send({ error: { code: "SERVER_ERROR", message: "Fehler beim Löschen" } });
+        return reply.code(500).send({
+          error: { code: "SERVER_ERROR", message: "Fehler beim Löschen" },
+        });
       }
     }
   );

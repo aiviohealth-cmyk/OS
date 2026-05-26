@@ -7,7 +7,11 @@ import { apiClient } from "@/lib/api/client";
 interface CaregiverKPIs {
   role: "caregiver";
   touren: { total: number; completed: number; pending: number };
-  zeitkonto: { plannedMinutes: number; workedMinutes: number; deltaMinutes: number };
+  zeitkonto: {
+    plannedMinutes: number;
+    workedMinutes: number;
+    deltaMinutes: number;
+  };
   dokuLuecken: { count: number; label: string };
 }
 
@@ -33,7 +37,11 @@ export function PflegekraftDashboard() {
 
   const zeitkontoData = kpis
     ? [
-        { name: "Gearbeitet", value: kpis.zeitkonto.workedMinutes, color: "#3b82f6" },
+        {
+          name: "Gearbeitet",
+          value: kpis.zeitkonto.workedMinutes,
+          color: "#3b82f6",
+        },
         {
           name: "Übrig",
           value: Math.max(0, kpis.zeitkonto.plannedMinutes - kpis.zeitkonto.workedMinutes),

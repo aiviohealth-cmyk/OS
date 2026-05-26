@@ -43,7 +43,10 @@ export async function toursRoutes(fastify: any) {
           properties: {
             date: { type: "string", description: "YYYY-MM-DD" },
             staffId: { type: "string" },
-            status: { type: "string", enum: ["draft", "scheduled", "in_progress", "completed"] },
+            status: {
+              type: "string",
+              enum: ["draft", "scheduled", "in_progress", "completed"],
+            },
             limit: { type: "integer", minimum: 1, maximum: 1000, default: 100 },
             offset: { type: "integer", minimum: 0, default: 0 },
           },
@@ -132,9 +135,15 @@ export async function toursRoutes(fastify: any) {
           properties: {
             staffId: { type: "string" },
             date: { type: "string", description: "YYYY-MM-DD" },
-            status: { type: "string", enum: ["draft", "scheduled", "in_progress", "completed"] },
+            status: {
+              type: "string",
+              enum: ["draft", "scheduled", "in_progress", "completed"],
+            },
             notes: { type: "string" },
-            vehicleId: { type: "string", description: "Optional vehicle assignment" },
+            vehicleId: {
+              type: "string",
+              description: "Optional vehicle assignment",
+            },
           },
         },
       },
@@ -173,7 +182,10 @@ export async function toursRoutes(fastify: any) {
           properties: {
             staffId: { type: "string" },
             date: { type: "string" },
-            status: { type: "string", enum: ["draft", "scheduled", "in_progress", "completed"] },
+            status: {
+              type: "string",
+              enum: ["draft", "scheduled", "in_progress", "completed"],
+            },
             notes: { type: "string" },
             vehicleId: { type: "string" },
           },
@@ -290,7 +302,9 @@ export async function toursRoutes(fastify: any) {
       const tourId = request.params.id;
       let data: { visitIds: string[] };
       try {
-        data = reorderVisitsSchema.parse(request.body) as { visitIds: string[] };
+        data = reorderVisitsSchema.parse(request.body) as {
+          visitIds: string[];
+        };
       } catch (error) {
         return reply.status(400).send({ error: String(error) });
       }
@@ -315,7 +329,10 @@ export async function toursRoutes(fastify: any) {
         .where(and(eq(visits.tourId, tourId), eq(visits.tenantId, tenantId)))
         .orderBy(asc(visits.sortOrder), asc(visits.scheduledAt));
 
-      broadcast(tenantId, { type: "tour:reordered", data: { tourId, visits: reorderedVisits } });
+      broadcast(tenantId, {
+        type: "tour:reordered",
+        data: { tourId, visits: reorderedVisits },
+      });
 
       return reply.send(reorderedVisits);
     }
@@ -342,7 +359,10 @@ export async function toursRoutes(fastify: any) {
       const tenantId = (request.user as any)?.tenantId;
       if (!tenantId) return reply.status(401).send({ error: "Unauthorized" });
 
-      const { staffId, date } = request.params as { staffId: string; date: string };
+      const { staffId, date } = request.params as {
+        staffId: string;
+        date: string;
+      };
 
       try {
         const db = await createTenantDb(asTenantId(tenantId));

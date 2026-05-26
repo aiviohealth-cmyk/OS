@@ -15,7 +15,11 @@ export interface SubstitutionCandidate {
 interface KrankmeldungModalProps {
   isOpen: boolean;
   onClose: () => void;
-  shift?: Shift & { tourName?: string; patientCount?: number; staffName?: string };
+  shift?: Shift & {
+    tourName?: string;
+    patientCount?: number;
+    staffName?: string;
+  };
 }
 
 export function KrankmeldungModal({ isOpen, onClose, shift }: KrankmeldungModalProps) {

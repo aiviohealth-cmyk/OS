@@ -65,11 +65,20 @@ const STANDARD_EINSAETZE: Einsatz[] = [
     zeitfensterBis: "17:00",
     leistungen: [],
   },
-  { id: "abend", name: "Abend", zeitfensterVon: "17:00", zeitfensterBis: "21:00", leistungen: [] },
+  {
+    id: "abend",
+    name: "Abend",
+    zeitfensterVon: "17:00",
+    zeitfensterBis: "21:00",
+    leistungen: [],
+  },
 ];
 
 function formatCents(cents: number) {
-  return (cents / 100).toLocaleString("de-DE", { style: "currency", currency: "EUR" });
+  return (cents / 100).toLocaleString("de-DE", {
+    style: "currency",
+    currency: "EUR",
+  });
 }
 
 function DraggableLeistung({ item }: { item: UnverplanteLeistung }) {
@@ -78,7 +87,10 @@ function DraggableLeistung({ item }: { item: UnverplanteLeistung }) {
     data: { type: "pool", item },
   });
 
-  const style = { transform: CSS.Translate.toString(transform), opacity: isDragging ? 0.4 : 1 };
+  const style = {
+    transform: CSS.Translate.toString(transform),
+    opacity: isDragging ? 0.4 : 1,
+  };
 
   return (
     <div
@@ -216,7 +228,10 @@ interface EinsatzplanungTabProps {
 export function EinsatzplanungTab({ patientId, planId, poolLeistungen }: EinsatzplanungTabProps) {
   const [einsaetze, setEinsaetze] = useState<Einsatz[]>(STANDARD_EINSAETZE);
   const [activeItem, setActiveItem] = useState<UnverplanteLeistung | null>(null);
-  const [toast, setToast] = useState<{ type: "success" | "error"; msg: string } | null>(null);
+  const [toast, setToast] = useState<{
+    type: "success" | "error";
+    msg: string;
+  } | null>(null);
 
   const { query, mutation } = useEinsatzAssignments(patientId, planId, {
     onError: (err: Error) => {
@@ -317,7 +332,10 @@ export function EinsatzplanungTab({ patientId, planId, poolLeistungen }: Einsatz
       setEinsaetze((prev) => {
         const next = prev.map((e) =>
           e.id === einsatzId
-            ? { ...e, leistungen: e.leistungen.filter((l) => l.leistungId !== leistungId) }
+            ? {
+                ...e,
+                leistungen: e.leistungen.filter((l) => l.leistungId !== leistungId),
+              }
             : e
         );
         saveToServer(next);

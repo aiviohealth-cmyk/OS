@@ -45,7 +45,10 @@ interface LiveBudgetPanelProps {
 }
 
 function formatCents(cents: number) {
-  return (cents / 100).toLocaleString("de-DE", { style: "currency", currency: "EUR" });
+  return (cents / 100).toLocaleString("de-DE", {
+    style: "currency",
+    currency: "EUR",
+  });
 }
 
 function BudgetBar({ line }: { line: LiveBudgetLine }) {

@@ -19,7 +19,9 @@ export const carePlans = pgTable("care_plans", {
   patientId: text("patient_id")
     .notNull()
     .references(() => patients.id, { onDelete: "cascade" }),
-  sisId: text("sis_id").references(() => sisAssessments.id, { onDelete: "restrict" }),
+  sisId: text("sis_id").references(() => sisAssessments.id, {
+    onDelete: "restrict",
+  }),
   hkpVerordnungId: text("hkp_verordnung_id").references(() => hkpVerordnungen.id, {
     onDelete: "restrict",
   }),

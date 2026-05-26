@@ -6,6 +6,7 @@ import { vehicles, vehicleTypeEnum, vehicleStatusEnum } from "../src/schema/vehi
 import { leistungskomplexe, sgbTypeLkEnum } from "../src/schema/leistungskomplexe.js";
 import { eq, and } from "drizzle-orm";
 import { nrwLeistungskomplexe } from "./nrw-leistungskomplexe.js";
+import { patients, kostentraeger } from "../src/schema/index.js";
 
 const TENANT_ID = "sonnenschein-demo-001";
 const DEMO_EMAIL = "board@sonnenschein.pflege";
@@ -16,7 +17,6 @@ function hashPassword(password: string): string {
   const hash = scryptSync(password, salt, 32).toString("hex");
   return `${salt}:${hash}`;
 }
-
 
 // Realistic demo users with German names and proper roles
 const DEMO_USERS = [
@@ -275,7 +275,9 @@ async function seedBoardDemo() {
         role: userConfig.role,
         active: true,
       });
-      console.log(`  ✅ Created: ${userConfig.firstName} ${userConfig.lastName} (${userConfig.email}) - ${userConfig.description}`);
+      console.log(
+        `  ✅ Created: ${userConfig.firstName} ${userConfig.lastName} (${userConfig.email}) - ${userConfig.description}`
+      );
     } else {
       console.log(`  ℹ️  Exists: ${userConfig.email}`);
     }
@@ -302,6 +304,103 @@ async function seedBoardDemo() {
     });
 
     console.log("✅ Board access user created");
+  }
+
+  // 7. Seed Kostenträger (required for patients FK)
+  console.log("\n🏛️  Creating Kostenträger...");
+  const kostentraegerData = [
+    {
+      tenantId: TENANT_ID,
+      name: "AOK NRW",
+      ikNummer: "680217027",
+      type: "pflegekasse" as const,
+      active: true,
+    },
+    {
+      tenantId: TENANT_ID,
+      name: "DAK-Gesundheit",
+      ikNummer: "103308016",
+      type: "pflegekasse" as const,
+      active: true,
+    },
+    {
+      tenantId: TENANT_ID,
+      name: "Techniker Krankenkasse (TK) NRW",
+      ikNummer: "110312017",
+      type: "pflegekasse" as const,
+      active: true,
+    },
+  ];
+
+  const kostentraegerResult = await db
+    .insert(kostentraeger)
+    .values(kostentraegerData)
+    .onConflictDoNothing()
+    .returning();
+
+  const kostentraegerIds = kostentraegerResult.map((kt) => kt.id);
+  console.log(`✅ Kostenträger created: ${kostentraegerResult.length}`);
+
+  // 8. Seed demo patients (12 patients with realistic German names)
+  console.log("\n👥 Creating demo patients...");
+  const patientNames = [
+    { first: "Anna", last: "Müller" },
+    { first: "Maria", last: "Schmidt" },
+    { first: "Klaus", last: "Weber" },
+    { first: "Gisela", last: "Becker" },
+    { first: "Helmut", last: "Fischer" },
+    { first: "Inge", last: "Wagner" },
+    { first: "Werner", last: "Braun" },
+    { first: "Gertrude", last: "Hoffmann" },
+    { first: "Ernst", last: "Neumann" },
+    { first: "Christa", last: "Klein" },
+    { first: "Robert", last: "Krause" },
+    { first: "Waltraud", last: "Lang" },
+  ];
+
+  const existingPatientCount = await db
+    .select({ count: patients.count() })
+    .from(patients)
+    .where(eq(patients.tenantId, TENANT_ID));
+
+  if (existingPatientCount[0]?.count === 0 || !existingPatientCount[0]) {
+    const patientData = patientNames.map((name, index) => ({
+      tenantId: TENANT_ID,
+      firstName: name.first,
+      lastName: name.last,
+      dateOfBirth: new Date(
+        1940 + Math.floor(index / 3),
+        Math.floor(Math.random() * 12),
+        Math.floor(Math.random() * 28 + 1)
+      )
+        .toISOString()
+        .split("T")[0],
+      gender: index % 2 === 0 ? "female" : "male",
+      pflegeGrad: (["pg1", "pg2", "pg3", "pg4", "pg5"] as const)[Math.floor(Math.random() * 5)],
+      pflegeGradSince: new Date(2024, 0, 1).toISOString().split("T")[0],
+      kostentraegerId: kostentraegerIds[index % kostentraegerIds.length],
+      versichertenNummer: `V${String.fromCharCode(65 + (index % 26))}${100000000 + index * 12345}`,
+      street: [
+        "Hauptstraße",
+        "Bahnhofstraße",
+        "Kirchstraße",
+        "Gartenstraße",
+        "Schulstraße",
+        "Marktstraße",
+      ][index % 6],
+      houseNumber: (index + 1).toString(),
+      postalCode: ["10115", "10117", "10119", "10178", "10179", "10243"][index % 6],
+      city: ["Berlin", "Berlin", "Berlin", "Berlin", "Berlin", "Berlin"][index % 6],
+      phone: `+49 30 ${1000000 + index * 1234}`,
+      email: `${name.first.toLowerCase()}.${name.last.toLowerCase()}@example.com`,
+      status: "active" as const,
+      consentGivenAt: new Date(),
+    }));
+
+    await db.insert(patients).values(patientData);
+    console.log(`✅ Patients created: ${patientData.length}`);
+  } else {
+    console.log(`ℹ️  Patients already exist (${existingPatientCount[0].count})`);
   }
 
   console.log("\n✅ Board demo seed complete!");

@@ -206,7 +206,10 @@ export async function selfServiceRoutes(fastify: FastifyInstance) {
       const { dateFrom, dateTo } = request.query as Record<string, string>;
 
       const svc = new SelfServiceService(tenantId);
-      const records = await svc.listPrivateAppointments(staffId, { dateFrom, dateTo });
+      const records = await svc.listPrivateAppointments(staffId, {
+        dateFrom,
+        dateTo,
+      });
       return reply.send(records);
     }
   );
@@ -260,7 +263,11 @@ export async function selfServiceRoutes(fastify: FastifyInstance) {
       }
       const { staffId, dateFrom, dateTo } = request.query as Record<string, string>;
       const svc = new SelfServiceService(tenantId);
-      const blocks = await svc.listPrivateBlocksForAdmin({ staffId, dateFrom, dateTo });
+      const blocks = await svc.listPrivateBlocksForAdmin({
+        staffId,
+        dateFrom,
+        dateTo,
+      });
       return reply.send(blocks);
     }
   );

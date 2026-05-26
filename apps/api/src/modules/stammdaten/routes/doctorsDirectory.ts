@@ -40,7 +40,12 @@ export async function registerDoctorsDirectoryRoutes(fastify: any) {
 
         // Try KBV 116117 Arztsuche API first
         try {
-          const kbvResults = await searchKBVArztsuche({ q, plz, fachgebiet, limit });
+          const kbvResults = await searchKBVArztsuche({
+            q,
+            plz,
+            fachgebiet,
+            limit,
+          });
           if (kbvResults && kbvResults.length > 0) {
             results = kbvResults;
           }

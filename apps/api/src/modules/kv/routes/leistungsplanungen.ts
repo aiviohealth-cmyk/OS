@@ -183,7 +183,10 @@ export async function leistungsplanungenRoutes(fastify: FastifyInstance) {
       if (!tenantId) return reply.status(401).send({ error: "Unauthorized" });
 
       try {
-        const { patientId, planId } = request.params as { patientId: string; planId: string };
+        const { patientId, planId } = request.params as {
+          patientId: string;
+          planId: string;
+        };
         const svc = new LeistungsplanungService(tenantId);
 
         // Validate that the planung belongs to the patient
@@ -254,7 +257,10 @@ export async function leistungsplanungenRoutes(fastify: FastifyInstance) {
       const tenantId = request.user?.tenantId;
       if (!tenantId) return reply.status(401).send({ error: "Unauthorized" });
 
-      const { patientId, planId } = request.params as { patientId: string; planId: string };
+      const { patientId, planId } = request.params as {
+        patientId: string;
+        planId: string;
+      };
 
       try {
         const svc = new LeistungsplanungService(tenantId);
@@ -304,7 +310,10 @@ export async function leistungsplanungenRoutes(fastify: FastifyInstance) {
       const tenantId = request.user?.tenantId;
       if (!tenantId) return reply.status(401).send({ error: "Unauthorized" });
 
-      const { patientId, planId } = request.params as { patientId: string; planId: string };
+      const { patientId, planId } = request.params as {
+        patientId: string;
+        planId: string;
+      };
 
       try {
         const svc = new LeistungsplanungService(tenantId);
@@ -315,9 +324,9 @@ export async function leistungsplanungenRoutes(fastify: FastifyInstance) {
           return reply.status(400).send({ error: "Patient ID mismatch" });
         }
         if ((planung as any).lpStatus !== "approved") {
-          return reply
-            .status(400)
-            .send({ error: "Plan must be approved (freigegeben) to generate Pflegevertrag" });
+          return reply.status(400).send({
+            error: "Plan must be approved (freigegeben) to generate Pflegevertrag",
+          });
         }
 
         // First generate a KV (Kostenvoranschlag) as base

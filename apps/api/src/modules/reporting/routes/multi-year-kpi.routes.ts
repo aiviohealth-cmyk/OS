@@ -56,7 +56,10 @@ async function multiYearKpiRoutes(fastify: FastifyInstance) {
     },
     async (request, reply) => {
       const { kpi } = request.params as { kpi: string };
-      const { startYear, endYear } = request.query as { startYear: number; endYear: number };
+      const { startYear, endYear } = request.query as {
+        startYear: number;
+        endYear: number;
+      };
 
       if (startYear > endYear) {
         return reply.status(400).send({ error: "startYear must be less than or equal to endYear" });

@@ -13,12 +13,52 @@ export async function registerPatientAssessmentsRoutes(fastify: any) {
     {
       onRequest: [fastify.authenticate],
       schema: {
-        description: "List patient assessments (history)",
+        description: "List patient assessments with due status",
+        tags: ["Stammdaten"],
+        params: {
+          type: "object",
+          properties: {
+            patientId: { type: "string" },
+          },
+        },
+      },
+    },
+    async (request: FastifyRequest, reply: FastifyReply) => {
+      try {
+        const tenantId = (request.user as any).tenantId;
+        const { patientId } = request.params as { patientId: string };
+
+        const service = new PatientAssessmentsService(tenantId);
+        const assessments = await service.listWithDueStatus(patientId);
+
+        return reply.code(200).send({
+          data: assessments,
+        });
+      } catch (error) {
+        return reply.code(400).send({
+          error: {
+            code: "LIST_ERROR",
+            message: error instanceof Error ? error.message : "Failed to list assessments",
+          },
+        });
+      }
+    }
+  );
+
+  fastify.get(
+    `${basePath}/history`,
+    {
+      onRequest: [fastify.authenticate],
+      schema: {
+        description: "List patient assessments history by type",
         tags: ["Stammdaten"],
         querystring: {
           type: "object",
           properties: {
-            type: { type: "string", enum: ["barthel", "nrs", "braden"] },
+            type: {
+              type: "string",
+              enum: ["barthel", "nrs", "braden", "sturzrisiko", "bmi", "mini_cog"],
+            },
           },
         },
         params: {

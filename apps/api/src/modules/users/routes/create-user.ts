@@ -37,7 +37,10 @@ export async function registerCreateUserRoute(fastify: any) {
               type: "string",
               enum: ["admin", "coordinator", "caregiver", "billing", "readonly", "pflegehilfe"],
             },
-            scopeLevel: { type: "string", enum: ["group", "tenant", "sub_tenant"] },
+            scopeLevel: {
+              type: "string",
+              enum: ["group", "tenant", "sub_tenant"],
+            },
             subTenantIds: { type: "array", items: { type: "string" } },
           },
         },

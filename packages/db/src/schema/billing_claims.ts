@@ -19,7 +19,9 @@ export const billingClaims = pgTable("billing_claims", {
   tenantId: text("tenant_id")
     .notNull()
     .references(() => tenants.id, { onDelete: "cascade" }),
-  subTenantId: text("sub_tenant_id").references(() => subTenants.id, { onDelete: "cascade" }),
+  subTenantId: text("sub_tenant_id").references(() => subTenants.id, {
+    onDelete: "cascade",
+  }),
   billingPeriodId: text("billing_period_id")
     .notNull()
     .references(() => billingPeriods.id, { onDelete: "restrict" }),
@@ -30,7 +32,9 @@ export const billingClaims = pgTable("billing_claims", {
   kostentraegerName: text("kostentraeger_name").notNull(),
   totalCents: integer("total_cents").notNull(),
   status: billingClaimStatusEnum("status").notNull().default("draft"),
-  dtaFileId: text("dta_file_id").references(() => dta_files.id, { onDelete: "set null" }),
+  dtaFileId: text("dta_file_id").references(() => dta_files.id, {
+    onDelete: "set null",
+  }),
   submittedAt: timestamp("submitted_at", { withTimezone: true }),
   responseAt: timestamp("response_at", { withTimezone: true }),
   rejectionReason: text("rejection_reason"),

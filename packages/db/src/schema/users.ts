@@ -38,7 +38,9 @@ export const users = pgTable("users", {
   lastLoginAt: timestamp("last_login_at", { withTimezone: true }),
   consentGivenAt: timestamp("consent_given_at", { withTimezone: true }),
   screenshotOptIn: boolean("screenshot_opt_in").notNull().default(false),
-  subTenantId: text("sub_tenant_id").references(() => subTenants.id, { onDelete: "set null" }),
+  subTenantId: text("sub_tenant_id").references(() => subTenants.id, {
+    onDelete: "set null",
+  }),
   settings: jsonb("settings")
     .$type<{
       language?: string;

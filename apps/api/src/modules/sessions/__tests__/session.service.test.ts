@@ -45,7 +45,11 @@ describe("SessionService — start", () => {
   beforeEach(() => vi.clearAllMocks());
 
   it("creates a new session", async () => {
-    const newSession = { id: "session-001", patientId: PATIENT_ID, status: "active" };
+    const newSession = {
+      id: "session-001",
+      patientId: PATIENT_ID,
+      status: "active",
+    };
     const db = makeMockDb();
     db.query.sessions.findFirst.mockResolvedValue(null);
     (db as any).insert().values().returning.mockResolvedValue([newSession]);
@@ -58,14 +62,22 @@ describe("SessionService — start", () => {
   });
 
   it("returns existing session when sessionLocalId already exists (idempotent)", async () => {
-    const existing = { id: "session-existing", patientId: PATIENT_ID, sessionLocalId: "local-001" };
+    const existing = {
+      id: "session-existing",
+      patientId: PATIENT_ID,
+      sessionLocalId: "local-001",
+    };
     const db = makeMockDb();
     db.query.sessions.findFirst.mockResolvedValue(existing);
     vi.mocked(createTenantDb).mockResolvedValue(db as any);
 
     const service = new SessionService(TENANT_ID);
     const result = await service.start(
-      { patientId: PATIENT_ID, geofenceTrigger: false, sessionLocalId: "local-001" },
+      {
+        patientId: PATIENT_ID,
+        geofenceTrigger: false,
+        sessionLocalId: "local-001",
+      },
       STAFF_ID
     );
 
@@ -78,8 +90,16 @@ describe("SessionService — stop", () => {
   beforeEach(() => vi.clearAllMocks());
 
   it("stops an active session", async () => {
-    const activeSession = { id: "session-001", status: "active", staffId: STAFF_ID };
-    const stoppedSession = { ...activeSession, status: "stopped", endReason: "manual" };
+    const activeSession = {
+      id: "session-001",
+      status: "active",
+      staffId: STAFF_ID,
+    };
+    const stoppedSession = {
+      ...activeSession,
+      status: "stopped",
+      endReason: "manual",
+    };
     const db = makeMockDb();
     db.query.sessions.findFirst.mockResolvedValue(activeSession);
     (db as any).update().set().where().returning.mockResolvedValue([stoppedSession]);
@@ -103,7 +123,11 @@ describe("SessionService — stop", () => {
   });
 
   it("throws when session is already stopped", async () => {
-    const stoppedSession = { id: "session-001", status: "stopped", staffId: STAFF_ID };
+    const stoppedSession = {
+      id: "session-001",
+      status: "stopped",
+      staffId: STAFF_ID,
+    };
     const db = makeMockDb();
     db.query.sessions.findFirst.mockResolvedValue(stoppedSession);
     vi.mocked(createTenantDb).mockResolvedValue(db as any);
@@ -129,7 +153,10 @@ describe("SessionService — get", () => {
     const service = new SessionService(TENANT_ID);
     const result = await service.get("session-001");
 
-    expect(result).toMatchObject({ id: "session-001", transcriptionChunks: chunks });
+    expect(result).toMatchObject({
+      id: "session-001",
+      transcriptionChunks: chunks,
+    });
   });
 
   it("returns null for unknown session", async () => {
@@ -148,7 +175,11 @@ describe("SessionService — addTranscription", () => {
   beforeEach(() => vi.clearAllMocks());
 
   it("adds a chunk to an active session", async () => {
-    const activeSession = { id: "session-001", status: "active", staffId: STAFF_ID };
+    const activeSession = {
+      id: "session-001",
+      status: "active",
+      staffId: STAFF_ID,
+    };
     const chunk = { id: "chunk-001", sessionId: "session-001" };
     const db = makeMockDb();
     db.query.sessions.findFirst.mockResolvedValue(activeSession);
@@ -165,7 +196,11 @@ describe("SessionService — addTranscription", () => {
   });
 
   it("throws when session is already released", async () => {
-    const releasedSession = { id: "session-001", status: "released", staffId: STAFF_ID };
+    const releasedSession = {
+      id: "session-001",
+      status: "released",
+      staffId: STAFF_ID,
+    };
     const db = makeMockDb();
     db.query.sessions.findFirst.mockResolvedValue(releasedSession);
     vi.mocked(createTenantDb).mockResolvedValue(db as any);
@@ -188,7 +223,11 @@ describe("SessionService — release", () => {
       patientId: PATIENT_ID,
     };
     const docEntry = { id: "doc-001", docType: "VISIT_NOTE" };
-    const releasedSession = { ...stoppedSession, status: "released", docEntryId: "doc-001" };
+    const releasedSession = {
+      ...stoppedSession,
+      status: "released",
+      docEntryId: "doc-001",
+    };
     const db = makeMockDb();
     db.query.sessions.findFirst.mockResolvedValue(stoppedSession);
     // First insert = doc entry, second update = session
@@ -212,7 +251,11 @@ describe("SessionService — release", () => {
   });
 
   it("throws when session is already released", async () => {
-    const releasedSession = { id: "session-001", status: "released", staffId: STAFF_ID };
+    const releasedSession = {
+      id: "session-001",
+      status: "released",
+      staffId: STAFF_ID,
+    };
     const db = makeMockDb();
     db.query.sessions.findFirst.mockResolvedValue(releasedSession);
     vi.mocked(createTenantDb).mockResolvedValue(db as any);
@@ -222,7 +265,11 @@ describe("SessionService — release", () => {
   });
 
   it("throws when session is still active (not stopped)", async () => {
-    const activeSession = { id: "session-001", status: "active", staffId: STAFF_ID };
+    const activeSession = {
+      id: "session-001",
+      status: "active",
+      staffId: STAFF_ID,
+    };
     const db = makeMockDb();
     db.query.sessions.findFirst.mockResolvedValue(activeSession);
     vi.mocked(createTenantDb).mockResolvedValue(db as any);
@@ -236,7 +283,11 @@ describe("SessionService — sync (idempotency)", () => {
   beforeEach(() => vi.clearAllMocks());
 
   it("creates a new session when sessionLocalId not seen before", async () => {
-    const newSession = { id: "session-new", patientId: PATIENT_ID, sessionLocalId: "local-001" };
+    const newSession = {
+      id: "session-new",
+      patientId: PATIENT_ID,
+      sessionLocalId: "local-001",
+    };
     const db = makeMockDb();
     db.query.sessions.findFirst.mockResolvedValue(null);
     (db as any).insert().values().returning.mockResolvedValue([newSession]);
@@ -256,7 +307,10 @@ describe("SessionService — sync (idempotency)", () => {
       STAFF_ID
     );
 
-    expect(results[0]).toMatchObject({ sessionLocalId: "local-001", status: "created" });
+    expect(results[0]).toMatchObject({
+      sessionLocalId: "local-001",
+      status: "created",
+    });
   });
 
   it("returns skipped when sessionLocalId already exists", async () => {
@@ -279,7 +333,10 @@ describe("SessionService — sync (idempotency)", () => {
       STAFF_ID
     );
 
-    expect(results[0]).toMatchObject({ sessionLocalId: "local-001", status: "skipped" });
+    expect(results[0]).toMatchObject({
+      sessionLocalId: "local-001",
+      status: "skipped",
+    });
     expect(db.insert).not.toHaveBeenCalled();
   });
 });

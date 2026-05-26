@@ -139,7 +139,10 @@ export async function registerUpdateUserStaffRoute(fastify: any) {
           );
           if (hasPayrollField) {
             return reply.code(403).send({
-              error: { code: "FORBIDDEN", message: "Payroll fields require admin role" },
+              error: {
+                code: "FORBIDDEN",
+                message: "Payroll fields require admin role",
+              },
             });
           }
         }
@@ -147,7 +150,11 @@ export async function registerUpdateUserStaffRoute(fastify: any) {
         const db = await createTenantDb(tenantId);
 
         const [existingUser] = await db
-          .select({ id: users.id, firstName: users.firstName, lastName: users.lastName })
+          .select({
+            id: users.id,
+            firstName: users.firstName,
+            lastName: users.lastName,
+          })
           .from(users)
           .where(and(eq(users.id, userId), eq(users.tenantId, tenantId)))
           .limit(1);
@@ -232,7 +239,10 @@ export async function registerUpdateUserStaffRoute(fastify: any) {
 
         if (!updatedStaff) {
           return reply.code(404).send({
-            error: { code: "STAFF_NOT_FOUND", message: "Staff record not found for this user" },
+            error: {
+              code: "STAFF_NOT_FOUND",
+              message: "Staff record not found for this user",
+            },
           });
         }
 

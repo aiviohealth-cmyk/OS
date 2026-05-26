@@ -24,7 +24,9 @@ export const vehicles = pgTable("vehicles", {
   capacityPersons: integer("capacity_persons").notNull().default(1),
   notes: text("notes"),
   status: vehicleStatusEnum("status").notNull().default("active"),
-  subTenantId: text("sub_tenant_id").references(() => subTenants.id, { onDelete: "set null" }),
+  subTenantId: text("sub_tenant_id").references(() => subTenants.id, {
+    onDelete: "set null",
+  }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });

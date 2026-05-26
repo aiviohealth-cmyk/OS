@@ -155,7 +155,10 @@ interface UnverplanteLeistungenPoolProps {
 }
 
 function formatCents(cents: number) {
-  return (cents / 100).toLocaleString("de-DE", { style: "currency", currency: "EUR" });
+  return (cents / 100).toLocaleString("de-DE", {
+    style: "currency",
+    currency: "EUR",
+  });
 }
 
 const SOURCE_BADGE: Record<string, { label: string; className: string }> = {

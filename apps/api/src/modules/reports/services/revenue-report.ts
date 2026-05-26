@@ -125,7 +125,11 @@ export const revenueReportService = {
       clients: number;
       activeVisitsThisMonth: number;
     }>;
-    consolidated: { staffCount: number; clients: number; activeVisitsThisMonth: number };
+    consolidated: {
+      staffCount: number;
+      clients: number;
+      activeVisitsThisMonth: number;
+    };
   }> {
     const groupTenants = await db
       .select({ id: tenants.id, name: tenants.name })
@@ -133,7 +137,10 @@ export const revenueReportService = {
       .where(eq(tenants.groupId, groupId));
 
     if (groupTenants.length === 0) {
-      return { tenants: [], consolidated: { staffCount: 0, clients: 0, activeVisitsThisMonth: 0 } };
+      return {
+        tenants: [],
+        consolidated: { staffCount: 0, clients: 0, activeVisitsThisMonth: 0 },
+      };
     }
 
     const tenantIds = groupTenants.map((t) => t.id);

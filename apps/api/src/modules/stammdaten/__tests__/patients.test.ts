@@ -14,7 +14,11 @@ describe("PatientsService", () => {
     // Insert test tenant
     const [tenant] = await db
       .insert(tenants)
-      .values({ name: "Test Pflegedienst", slug: "test-pflegedienst-ci", bundesland: "NRW" })
+      .values({
+        name: "Test Pflegedienst",
+        slug: "test-pflegedienst-ci",
+        bundesland: "NRW",
+      })
       .returning();
     TENANT_ID = asTenantId(tenant!.id);
 

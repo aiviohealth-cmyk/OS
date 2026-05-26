@@ -185,7 +185,10 @@ type PortalSection = "verfuegbarkeiten" | "termine" | "dokumente";
 
 function SelfServicePortal({ staffId, onLogout }: PortalProps) {
   const [section, setSection] = useState<PortalSection>("verfuegbarkeiten");
-  const [quickAction, setQuickAction] = useState<{ type: "krank"; shift?: Shift } | null>(null);
+  const [quickAction, setQuickAction] = useState<{
+    type: "krank";
+    shift?: Shift;
+  } | null>(null);
   const queryClient = useQueryClient();
 
   const now = new Date();
@@ -302,7 +305,11 @@ function SectionTab({
   active,
   onClick,
   label,
-}: { active: boolean; onClick: () => void; label: string }) {
+}: {
+  active: boolean;
+  onClick: () => void;
+  label: string;
+}) {
   return (
     <button
       type="button"
@@ -750,7 +757,9 @@ function AvailabilitySection({ staffId }: { staffId: string }) {
           onClose={() => setShowModal(false)}
           onSaved={() => {
             setShowModal(false);
-            queryClient.invalidateQueries({ queryKey: ["availability", staffId] });
+            queryClient.invalidateQueries({
+              queryKey: ["availability", staffId],
+            });
           }}
         />
       )}
@@ -761,7 +770,9 @@ function AvailabilitySection({ staffId }: { staffId: string }) {
           onClose={() => setShowVacationModal(false)}
           onSaved={() => {
             setShowVacationModal(false);
-            queryClient.invalidateQueries({ queryKey: ["availability", staffId] });
+            queryClient.invalidateQueries({
+              queryKey: ["availability", staffId],
+            });
           }}
         />
       )}
@@ -773,7 +784,11 @@ function AddAvailabilityModal({
   staffId,
   onClose,
   onSaved,
-}: { staffId: string; onClose: () => void; onSaved: () => void }) {
+}: {
+  staffId: string;
+  onClose: () => void;
+  onSaved: () => void;
+}) {
   const today = new Date().toISOString().slice(0, 10);
   const [form, setForm] = useState<CreateAvailabilityPayload>({
     availabilityDate: today,
@@ -829,7 +844,12 @@ function AddAvailabilityModal({
               <input
                 type="time"
                 value={form.startTime ?? ""}
-                onChange={(e) => setForm((f) => ({ ...f, startTime: e.target.value || undefined }))}
+                onChange={(e) =>
+                  setForm((f) => ({
+                    ...f,
+                    startTime: e.target.value || undefined,
+                  }))
+                }
                 className="mt-1 w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500"
               />
             </label>
@@ -838,7 +858,12 @@ function AddAvailabilityModal({
               <input
                 type="time"
                 value={form.endTime ?? ""}
-                onChange={(e) => setForm((f) => ({ ...f, endTime: e.target.value || undefined }))}
+                onChange={(e) =>
+                  setForm((f) => ({
+                    ...f,
+                    endTime: e.target.value || undefined,
+                  }))
+                }
                 className="mt-1 w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500"
               />
             </label>
@@ -886,7 +911,11 @@ function VacationRequestModal({
   staffId,
   onClose,
   onSaved,
-}: { staffId: string; onClose: () => void; onSaved: () => void }) {
+}: {
+  staffId: string;
+  onClose: () => void;
+  onSaved: () => void;
+}) {
   const today = new Date().toISOString().slice(0, 10);
   const [form, setForm] = useState<{
     startDate: string;
@@ -1020,7 +1049,10 @@ function PrivateTermineSection({ staffId }: { staffId: string }) {
 
   const deleteMutation = useMutation({
     mutationFn: (id: string) => dienstplanungApi.deletePrivateAppointment(staffId, id),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["private-appointments", staffId] }),
+    onSuccess: () =>
+      queryClient.invalidateQueries({
+        queryKey: ["private-appointments", staffId],
+      }),
   });
 
   return (
@@ -1087,7 +1119,9 @@ function PrivateTermineSection({ staffId }: { staffId: string }) {
           onClose={() => setShowModal(false)}
           onSaved={() => {
             setShowModal(false);
-            queryClient.invalidateQueries({ queryKey: ["private-appointments", staffId] });
+            queryClient.invalidateQueries({
+              queryKey: ["private-appointments", staffId],
+            });
           }}
         />
       )}
@@ -1099,7 +1133,11 @@ function AddTerminModal({
   staffId,
   onClose,
   onSaved,
-}: { staffId: string; onClose: () => void; onSaved: () => void }) {
+}: {
+  staffId: string;
+  onClose: () => void;
+  onSaved: () => void;
+}) {
   const today = new Date().toISOString().slice(0, 10);
   const [form, setForm] = useState({
     appointmentDate: today,

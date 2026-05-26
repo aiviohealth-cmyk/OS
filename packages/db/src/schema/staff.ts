@@ -1,17 +1,18 @@
 import {
+  date,
+  doublePrecision,
+  integer,
+  jsonb,
+  numeric,
+  pgEnum,
   pgTable,
   text,
   timestamp,
   varchar,
-  pgEnum,
-  date,
-  jsonb,
-  numeric,
-  doublePrecision,
-  integer,
 } from "drizzle-orm/pg-core";
 import { tenants } from "./tenants.js";
 import { users } from "./users.js";
+import { salutationTypeEnum } from "./patients.js";
 
 export const employmentTypeEnum = pgEnum("employment_type", [
   "vollzeit", // Full-time
@@ -21,13 +22,6 @@ export const employmentTypeEnum = pgEnum("employment_type", [
 ]);
 
 export const staffStatusEnum = pgEnum("staff_status", ["active", "inactive", "on_leave"]);
-
-export const salutationTypeEnum = pgEnum("salutation_type", [
-  "herr",
-  "frau",
-  "divers",
-  "keine_angabe",
-]);
 
 export const taxClassEnum = pgEnum("tax_class_type", ["1", "2", "3", "4", "5", "6"]);
 

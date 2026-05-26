@@ -50,6 +50,11 @@ export const EventTypes = {
   STAMMDATEN_PATIENT_KOSTRAENTRAEGER_CREATED: "stammdaten.patient_kostentraeger.created",
   STAMMDATEN_PATIENT_KOSTRAENTRAEGER_UPDATED: "stammdaten.patient_kostentraeger.updated",
   STAMMDATEN_PATIENT_KOSTRAENTRAEGER_DELETED: "stammdaten.patient_kostentraeger.deleted",
+  STAMMDATEN_DEMENTIA_ASSESSMENT_CREATED: "stammdaten.dementia_assessment.created",
+  STAMMDATEN_DEMENTIA_ASSESSMENT_UPDATED: "stammdaten.dementia_assessment.updated",
+  STAMMDATEN_DEMENTIA_ASSESSMENT_DELETED: "stammdaten.dementia_assessment.deleted",
+  STAMMDATEN_DEMENTIA_PROFILE_CREATED: "stammdaten.dementia_profile.created",
+  STAMMDATEN_CARE_CONTINUITY_ACTIVATED: "stammdaten.care_continuity.activated",
 
   // --- Voice Activation Email (server-side) ---
   VOICE_ACTIVATION_EMAIL_OPENED: "voice_activation_email_opened",

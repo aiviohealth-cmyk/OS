@@ -3,14 +3,20 @@ import { allocateVisitBudget } from "../services/budget.service.js";
 
 describe("allocateVisitBudget", () => {
   it("should allocate from §36 budget first", () => {
-    const result = allocateVisitBudget(500, { sgbXi36Remaining: 761, sgbXi45bRemaining: 125 });
+    const result = allocateVisitBudget(500, {
+      sgbXi36Remaining: 761,
+      sgbXi45bRemaining: 125,
+    });
     expect(result.sgbXi36).toBe(500);
     expect(result.sgbXi45b).toBe(0);
     expect(result.private).toBe(0);
   });
 
   it("should allocate from §45b after §36 is exhausted", () => {
-    const result = allocateVisitBudget(900, { sgbXi36Remaining: 761, sgbXi45bRemaining: 125 });
+    const result = allocateVisitBudget(900, {
+      sgbXi36Remaining: 761,
+      sgbXi45bRemaining: 125,
+    });
     expect(result.sgbXi36).toBe(761);
     expect(result.sgbXi45b).toBe(125);
     expect(result.private).toBe(14); // 900 - 761 - 125 = 14
@@ -49,7 +55,10 @@ describe("allocateVisitBudget", () => {
   });
 
   it("should handle zero visit value", () => {
-    const result = allocateVisitBudget(0, { sgbXi36Remaining: 761, sgbXi45bRemaining: 125 });
+    const result = allocateVisitBudget(0, {
+      sgbXi36Remaining: 761,
+      sgbXi45bRemaining: 125,
+    });
     expect(result.sgbXi36).toBe(0);
     expect(result.sgbXi45b).toBe(0);
     expect(result.private).toBe(0);

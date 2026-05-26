@@ -72,7 +72,11 @@ export async function registerPflegegradVerlaufRoutes(fastify: any) {
         };
 
         const service = new PflegegradVerlaufService(tenantId);
-        const entry = await service.create(id, { pflegeGrad, gueltigAb, gueltigBis });
+        const entry = await service.create(id, {
+          pflegeGrad,
+          gueltigAb,
+          gueltigBis,
+        });
 
         return reply.code(201).send({
           data: entry,
@@ -117,7 +121,10 @@ export async function registerPflegegradVerlaufRoutes(fastify: any) {
     async (request: FastifyRequest, reply: FastifyReply) => {
       try {
         const tenantId = (request.user as any).tenantId;
-        const { id, verlaufId } = request.params as { id: string; verlaufId: string };
+        const { id, verlaufId } = request.params as {
+          id: string;
+          verlaufId: string;
+        };
         const { pflegeGrad, gueltigAb, gueltigBis } = request.body as {
           pflegeGrad?: string;
           gueltigAb?: string;
@@ -125,7 +132,11 @@ export async function registerPflegegradVerlaufRoutes(fastify: any) {
         };
 
         const service = new PflegegradVerlaufService(tenantId);
-        const entry = await service.update(verlaufId, id, { pflegeGrad, gueltigAb, gueltigBis });
+        const entry = await service.update(verlaufId, id, {
+          pflegeGrad,
+          gueltigAb,
+          gueltigBis,
+        });
 
         if (!entry) {
           return reply.code(404).send({

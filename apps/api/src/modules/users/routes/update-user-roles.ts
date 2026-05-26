@@ -51,9 +51,12 @@ export async function registerUpdateUserRolesRoute(fastify: any) {
 
       // Only admin can update roles
       if (user.role !== "admin") {
-        return reply
-          .code(403)
-          .send({ error: { code: "FORBIDDEN", message: "Only admins can update user roles" } });
+        return reply.code(403).send({
+          error: {
+            code: "FORBIDDEN",
+            message: "Only admins can update user roles",
+          },
+        });
       }
 
       const { id: userId } = request.params as { id: string };
@@ -66,7 +69,11 @@ export async function registerUpdateUserRolesRoute(fastify: any) {
 
         // Get current user data
         const [currentUser] = await db
-          .select({ roles: users.roles, firstName: users.firstName, lastName: users.lastName })
+          .select({
+            roles: users.roles,
+            firstName: users.firstName,
+            lastName: users.lastName,
+          })
           .from(users)
           .where(eq(users.id, userId));
 

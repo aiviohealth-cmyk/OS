@@ -31,5 +31,7 @@ export const equipmentChecklist = pgTable("equipment_checklist", {
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
+export type EquipmentChecklist = typeof equipmentChecklist.$inferSelect;
+export type NewEquipmentChecklist = typeof equipmentChecklist.$inferInsert;
 export type EquipmentChecklistRow = typeof equipmentChecklist.$inferSelect;
 export type NewEquipmentChecklistRow = typeof equipmentChecklist.$inferInsert;

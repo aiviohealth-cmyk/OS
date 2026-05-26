@@ -270,19 +270,42 @@ const SAMPLE_LKS: LkEntry[] = [
 ];
 
 function formatCents(cents: number) {
-  return (cents / 100).toLocaleString("de-DE", { style: "currency", currency: "EUR" });
+  return (cents / 100).toLocaleString("de-DE", {
+    style: "currency",
+    currency: "EUR",
+  });
 }
 
-const BILL_TRACKS: { type: BillTrackType; label: string; description: string; color: string }[] = [
-  { type: "standard", label: "Standard", description: "Reguläre Leistungen", color: "bg-gray-500" },
-  { type: "s45b", label: "§45b", description: "Betreuungsleistungen", color: "bg-purple-500" },
+const BILL_TRACKS: {
+  type: BillTrackType;
+  label: string;
+  description: string;
+  color: string;
+}[] = [
+  {
+    type: "standard",
+    label: "Standard",
+    description: "Reguläre Leistungen",
+    color: "bg-gray-500",
+  },
+  {
+    type: "s45b",
+    label: "§45b",
+    description: "Betreuungsleistungen",
+    color: "bg-purple-500",
+  },
   {
     type: "sapv",
     label: "SAPV",
     description: "Spezialisierte Palliativversorgung",
     color: "bg-red-500",
   },
-  { type: "aki", label: "AKI", description: "Akutklinische Infrastruktur", color: "bg-orange-500" },
+  {
+    type: "aki",
+    label: "AKI",
+    description: "Akutklinische Infrastruktur",
+    color: "bg-orange-500",
+  },
 ];
 
 export function LkKatalogModal({

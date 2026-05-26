@@ -17,9 +17,9 @@ export async function registerPunktwertRoutes(fastify: any) {
 
         return reply.send(rows);
       } catch (err) {
-        return reply
-          .code(500)
-          .send({ error: { code: "SERVER_ERROR", message: "Fehler beim Laden" } });
+        return reply.code(500).send({
+          error: { code: "SERVER_ERROR", message: "Fehler beim Laden" },
+        });
       }
     }
   );
@@ -78,9 +78,9 @@ export async function registerPunktwertRoutes(fastify: any) {
             },
           });
         }
-        return reply
-          .code(500)
-          .send({ error: { code: "SERVER_ERROR", message: "Fehler beim Speichern" } });
+        return reply.code(500).send({
+          error: { code: "SERVER_ERROR", message: "Fehler beim Speichern" },
+        });
       }
     }
   );
@@ -113,9 +113,9 @@ export async function registerPunktwertRoutes(fastify: any) {
           );
 
         if (!existing) {
-          return reply
-            .code(404)
-            .send({ error: { code: "NOT_FOUND", message: "Punktwert nicht gefunden" } });
+          return reply.code(404).send({
+            error: { code: "NOT_FOUND", message: "Punktwert nicht gefunden" },
+          });
         }
 
         await db
@@ -126,9 +126,9 @@ export async function registerPunktwertRoutes(fastify: any) {
 
         return reply.code(204).send();
       } catch (err) {
-        return reply
-          .code(500)
-          .send({ error: { code: "SERVER_ERROR", message: "Fehler beim Löschen" } });
+        return reply.code(500).send({
+          error: { code: "SERVER_ERROR", message: "Fehler beim Löschen" },
+        });
       }
     }
   );

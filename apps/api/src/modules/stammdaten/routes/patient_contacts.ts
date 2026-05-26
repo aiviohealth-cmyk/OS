@@ -35,7 +35,10 @@ export async function registerPatientContactRoutes(fastify: any) {
       try {
         const tenantId = (request.user as any).tenantId;
         const { patientId } = request.params as { patientId: string };
-        const { page = 1, limit = 50 } = request.query as { page?: number; limit?: number };
+        const { page = 1, limit = 50 } = request.query as {
+          page?: number;
+          limit?: number;
+        };
 
         const service = new PatientContactsService(tenantId);
         const result = await service.listByPatient(patientId, page, limit);
@@ -148,7 +151,10 @@ export async function registerPatientContactRoutes(fastify: any) {
     async (request: FastifyRequest, reply: FastifyReply) => {
       try {
         const tenantId = (request.user as any).tenantId;
-        const { patientId, id } = request.params as { patientId: string; id: string };
+        const { patientId, id } = request.params as {
+          patientId: string;
+          id: string;
+        };
 
         const service = new PatientContactsService(tenantId);
         const contact = await service.findById(id);
@@ -197,7 +203,10 @@ export async function registerPatientContactRoutes(fastify: any) {
     async (request: FastifyRequest, reply: FastifyReply) => {
       try {
         const tenantId = (request.user as any).tenantId;
-        const { patientId, id } = request.params as { patientId: string; id: string };
+        const { patientId, id } = request.params as {
+          patientId: string;
+          id: string;
+        };
         const data = PatientContactUpdateSchema.parse(request.body);
 
         const service = new PatientContactsService(tenantId);
@@ -267,7 +276,10 @@ export async function registerPatientContactRoutes(fastify: any) {
     async (request: FastifyRequest, reply: FastifyReply) => {
       try {
         const tenantId = (request.user as any).tenantId;
-        const { patientId, id } = request.params as { patientId: string; id: string };
+        const { patientId, id } = request.params as {
+          patientId: string;
+          id: string;
+        };
 
         const service = new PatientContactsService(tenantId);
         await service.delete(id);

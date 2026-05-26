@@ -91,7 +91,10 @@ describe("CareInterruptionsService", () => {
     it("should throw error when creating second active interruption", async () => {
       // Close any open interruption left by previous tests
       const prior = await service.getActiveInterruption(TEST_PATIENT_ID);
-      if (prior) await service.update(prior.id, TEST_PATIENT_ID, { endDate: "2026-01-31" });
+      if (prior)
+        await service.update(prior.id, TEST_PATIENT_ID, {
+          endDate: "2026-01-31",
+        });
 
       await service.create(TEST_PATIENT_ID, {
         type: "REHABILITATION",
@@ -142,7 +145,10 @@ describe("CareInterruptionsService", () => {
     it("should update interruption end date (Wiederaufnahme)", async () => {
       // Close any open interruption left by prior describe blocks
       const prior = await service.getActiveInterruption(TEST_PATIENT_ID);
-      if (prior) await service.update(prior.id, TEST_PATIENT_ID, { endDate: "2026-02-28" });
+      if (prior)
+        await service.update(prior.id, TEST_PATIENT_ID, {
+          endDate: "2026-02-28",
+        });
 
       const created = await service.create(TEST_PATIENT_ID, {
         type: "KURZZEITPFLEGE",

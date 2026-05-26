@@ -101,9 +101,10 @@ export function AnnualTargetInput({ tenantId, year, onSuccess }: AnnualTargetInp
         {target && (
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
             Aktuell gespeichert:{" "}
-            {new Intl.NumberFormat("de-DE", { style: "currency", currency: "EUR" }).format(
-              target / 100
-            )}
+            {new Intl.NumberFormat("de-DE", {
+              style: "currency",
+              currency: "EUR",
+            }).format(target / 100)}
           </p>
         )}
       </div>

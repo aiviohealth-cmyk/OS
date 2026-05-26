@@ -3,9 +3,22 @@ import { tenants } from "./tenants.js";
 import { patients } from "./patients.js";
 import { staff } from "./staff.js";
 
-const patientAssessmentTypeEnum = pgEnum("patient_assessment_type", ["barthel", "nrs", "braden"]);
+const patientAssessmentTypeEnum = pgEnum("patient_assessment_type", [
+  "barthel",
+  "nrs",
+  "braden",
+  "sturzrisiko",
+  "bmi",
+  "mini_cog",
+]);
 
-export type PatientAssessmentType = "barthel" | "nrs" | "braden";
+export type PatientAssessmentType =
+  | "barthel"
+  | "nrs"
+  | "braden"
+  | "sturzrisiko"
+  | "bmi"
+  | "mini_cog";
 
 export const patientAssessments = pgTable("patient_assessments", {
   id: uuid("id").primaryKey().defaultRandom(),
@@ -19,8 +32,11 @@ export const patientAssessments = pgTable("patient_assessments", {
   assessmentDatum: date("assessment_datum").notNull().default("CURRENT_DATE"),
   scoreTotal: numeric("score_total", { precision: 5, scale: 2 }).notNull(),
   scoresDetail: jsonb("scores_detail").$type<Record<string, unknown>>().notNull().default({}),
-  bewertetVon: text("bewertet_von").references(() => staff.id, { onDelete: "set null" }),
+  bewertetVon: text("bewertet_von").references(() => staff.id, {
+    onDelete: "set null",
+  }),
   notizen: text("notizen"),
+  intervalDays: numeric("interval_days", { precision: 5 }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 

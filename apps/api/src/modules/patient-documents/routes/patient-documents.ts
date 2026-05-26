@@ -34,9 +34,9 @@ export async function patientDocumentsRoutes(fastify: FastifyInstance) {
 
       if (!patientId) return reply.status(400).send({ error: "patientId query param is required" });
       if (!docType || !VALID_DOC_TYPES.includes(docType as any)) {
-        return reply
-          .status(400)
-          .send({ error: `docType must be one of: ${VALID_DOC_TYPES.join(", ")}` });
+        return reply.status(400).send({
+          error: `docType must be one of: ${VALID_DOC_TYPES.join(", ")}`,
+        });
       }
       if (!fileName) return reply.status(400).send({ error: "fileName query param is required" });
 
@@ -107,7 +107,10 @@ export async function patientDocumentsRoutes(fastify: FastifyInstance) {
       const tenantId = request.user?.tenantId;
       if (!tenantId) return reply.status(401).send({ error: "Unauthorized" });
 
-      const { id, patientId } = request.params as { id: string; patientId: string };
+      const { id, patientId } = request.params as {
+        id: string;
+        patientId: string;
+      };
       try {
         const svc = new PatientDocumentService(tenantId);
         const url = await svc.getDownloadUrlForPatient(id, patientId);

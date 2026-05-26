@@ -204,6 +204,10 @@ const REPAIR_SQL = [
   "DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'contact_relationship') THEN CREATE TYPE contact_relationship AS ENUM ('family', 'friend', 'legal_guardian', 'doctor', 'other'); END IF; END $$",
   "CREATE TABLE IF NOT EXISTS patient_contacts (id TEXT PRIMARY KEY DEFAULT gen_random_uuid(), patient_id TEXT NOT NULL REFERENCES patients(id) ON DELETE CASCADE, first_name VARCHAR(100) NOT NULL, last_name VARCHAR(100) NOT NULL, relationship contact_relationship NOT NULL, phone VARCHAR(20), email VARCHAR(255), is_primary BOOLEAN NOT NULL DEFAULT false, notes TEXT, consent_given_at TIMESTAMPTZ, created_at TIMESTAMPTZ NOT NULL DEFAULT now(), updated_at TIMESTAMPTZ NOT NULL DEFAULT now())",
   "CREATE INDEX IF NOT EXISTS patient_contacts_patient_id_idx ON patient_contacts (patient_id)",
+  // DNQP Demenz (GRAAAAAA-2860): visits fields added after 0099 ran on staging
+  "DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'mood_status') THEN CREATE TYPE mood_status AS ENUM ('happy', 'calm', 'anxious', 'agitated', 'depressed', 'neutral', 'unknown'); END IF; END $$",
+  "ALTER TABLE visits ADD COLUMN IF NOT EXISTS dementia_note TEXT",
+  "ALTER TABLE visits ADD COLUMN IF NOT EXISTS mood_status mood_status",
 ];
 
 export async function runMigrations(connectionString: string): Promise<void> {

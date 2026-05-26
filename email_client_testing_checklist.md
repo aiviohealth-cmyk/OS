@@ -22,33 +22,33 @@ Before testing in email clients, validate:
 
 ### Outlook 2019/365 (Windows)
 
-| Test | day-3 | day-7 | Notes |
-|------|-------|-------|-------|
-| Layout renders without horizontal scroll | ☐ | ☐ | Table-based layout critical |
-| VML background on `<head>` displays | ☐ | ☐ | Check hero section |
-| All links clickable and correct | ☐ | ☐ | Verify UTM params |
-| Unsubscribe link present in footer | ☐ | ☐ | DSGVO requirement |
-| Images load (no broken image icons) | ☐ | ☐ | Check CDN access |
-| Font fallback to Arial works | ☐ | ☐ | Compare to design spec |
-| No text overflow or clipping | ☐ | ☐ | Check CTA buttons |
+| Test                                     | day-3 | day-7 | Notes                       |
+| ---------------------------------------- | ----- | ----- | --------------------------- |
+| Layout renders without horizontal scroll | ☐     | ☐     | Table-based layout critical |
+| VML background on `<head>` displays      | ☐     | ☐     | Check hero section          |
+| All links clickable and correct          | ☐     | ☐     | Verify UTM params           |
+| Unsubscribe link present in footer       | ☐     | ☐     | DSGVO requirement           |
+| Images load (no broken image icons)      | ☐     | ☐     | Check CDN access            |
+| Font fallback to Arial works             | ☐     | ☐     | Compare to design spec      |
+| No text overflow or clipping             | ☐     | ☐     | Check CTA buttons           |
 
 ### Outlook.com (Web)
 
-| Test | day-3 | day-7 | Notes |
-|------|-------|-------|-------|
-| Layout width correct (max 600px) | ☐ | ☐ | Centered in viewport |
-| All CSS inline (no external styles) | ☐ | ☐ | Inspect element |
-| CTA buttons render with correct color | ☐ | ☐ | Aivio blue: `#0055D4` |
-| Footer links visible and spaced | ☐ | ☐ | Min 44px touch target |
+| Test                                  | day-3 | day-7 | Notes                 |
+| ------------------------------------- | ----- | ----- | --------------------- |
+| Layout width correct (max 600px)      | ☐     | ☐     | Centered in viewport  |
+| All CSS inline (no external styles)   | ☐     | ☐     | Inspect element       |
+| CTA buttons render with correct color | ☐     | ☐     | Aivio blue: `#0055D4` |
+| Footer links visible and spaced       | ☐     | ☐     | Min 44px touch target |
 
 ### Apple Mail (macOS)
 
-| Test | day-3 | day-7 | Notes |
-|------|-------|-------|-------|
-| HiDPI/Retina images sharp | ☐ | ☐ | Logo should be crisp |
-| Dark mode compatibility | ☐ | ☐ | Check text contrast |
-| All links functional | ☐ | ☐ | Including mailto: on day-7 |
-| Unsubscribe header present | ☐ | ☐ | Apple shows native unsubscribe |
+| Test                       | day-3 | day-7 | Notes                          |
+| -------------------------- | ----- | ----- | ------------------------------ |
+| HiDPI/Retina images sharp  | ☐     | ☐     | Logo should be crisp           |
+| Dark mode compatibility    | ☐     | ☐     | Check text contrast            |
+| All links functional       | ☐     | ☐     | Including mailto: on day-7     |
+| Unsubscribe header present | ☐     | ☐     | Apple shows native unsubscribe |
 
 ---
 
@@ -56,39 +56,39 @@ Before testing in email clients, validate:
 
 ### Gmail App (iOS)
 
-| Test | day-3 | day-7 | Notes |
-|------|-------|-------|-------|
-| Touch targets ≥ 44px | ☐ | ☐ | WCAG 2.2 AA |
-| No horizontal scroll | ☐ | ☐ | Viewport meta correct |
-| Text readable without zoom | ☐ | ☐ | Min 14px font |
-| CTA easy to tap with thumb | ☐ | ☐ | Spacing around buttons |
-| Footer links accessible | ☐ | ☐ | Not too close together |
+| Test                       | day-3 | day-7 | Notes                  |
+| -------------------------- | ----- | ----- | ---------------------- |
+| Touch targets ≥ 44px       | ☐     | ☐     | WCAG 2.2 AA            |
+| No horizontal scroll       | ☐     | ☐     | Viewport meta correct  |
+| Text readable without zoom | ☐     | ☐     | Min 14px font          |
+| CTA easy to tap with thumb | ☐     | ☐     | Spacing around buttons |
+| Footer links accessible    | ☐     | ☐     | Not too close together |
 
 ### Gmail App (Android)
 
-| Test | day-3 | day-7 | Notes |
-|------|-------|-------|-------|
-| Layout matches iOS version | ☐ | ☐ | Cross-platform check |
-| Images load on cellular | ☐ | ☐ | Check image size < 200KB |
-| All links open in correct app | ☐ | ☐ | http → browser, mailto → email app |
-| Dark mode (if enabled) readable | ☐ | ☐ | Check contrast ratios |
+| Test                            | day-3 | day-7 | Notes                              |
+| ------------------------------- | ----- | ----- | ---------------------------------- |
+| Layout matches iOS version      | ☐     | ☐     | Cross-platform check               |
+| Images load on cellular         | ☐     | ☐     | Check image size < 200KB           |
+| All links open in correct app   | ☐     | ☐     | http → browser, mailto → email app |
+| Dark mode (if enabled) readable | ☐     | ☐     | Check contrast ratios              |
 
 ### Apple Mail (iOS)
 
-| Test | day-3 | day-7 | Notes |
-|------|-------|-------|-------|
-| Native unsubscribe banner shows | ☐ | ☐ | iOS 15+ feature |
-| Logo displays at correct size | ☐ | ☐ | Not pixelated, not oversized |
-| CTA color matches brand | ☐ | ☐ | `#0055D4` |
-| Footer text not truncated | ☐ | ☐ | Company info complete |
+| Test                            | day-3 | day-7 | Notes                        |
+| ------------------------------- | ----- | ----- | ---------------------------- |
+| Native unsubscribe banner shows | ☐     | ☐     | iOS 15+ feature              |
+| Logo displays at correct size   | ☐     | ☐     | Not pixelated, not oversized |
+| CTA color matches brand         | ☐     | ☐     | `#0055D4`                    |
+| Footer text not truncated       | ☐     | ☐     | Company info complete        |
 
 ### Samsung Email
 
-| Test | day-3 | day-7 | Notes |
-|------|-------|-------|-------|
-| Table layout renders correctly | ☐ | ☐ | Samsung-specific quirks |
-| Links have correct tap targets | ☐ | ☐ | Min 44x44px |
-| Fonts readable | ☐ | ☐ | Default font check |
+| Test                           | day-3 | day-7 | Notes                   |
+| ------------------------------ | ----- | ----- | ----------------------- |
+| Table layout renders correctly | ☐     | ☐     | Samsung-specific quirks |
+| Links have correct tap targets | ☐     | ☐     | Min 44x44px             |
+| Fonts readable                 | ☐     | ☐     | Default font check      |
 
 ---
 
@@ -96,28 +96,28 @@ Before testing in email clients, validate:
 
 ### Gmail (Web, Chrome)
 
-| Test | day-3 | day-7 | Notes |
-|------|-------|-------|-------|
-| No clipping or overflow | ☐ | ☐ | Check at 100% and 125% zoom |
-| All links functional | ☐ | ☐ | Including privacy policy |
-| Images load (no proxy blocking) | ☐ | ☐ | Gmail image proxy |
-| Footer links visible | ☐ | ☐ | DSGVO requirement |
+| Test                            | day-3 | day-7 | Notes                       |
+| ------------------------------- | ----- | ----- | --------------------------- |
+| No clipping or overflow         | ☐     | ☐     | Check at 100% and 125% zoom |
+| All links functional            | ☐     | ☐     | Including privacy policy    |
+| Images load (no proxy blocking) | ☐     | ☐     | Gmail image proxy           |
+| Footer links visible            | ☐     | ☐     | DSGVO requirement           |
 
 ### Outlook.com (Web, Edge)
 
-| Test | day-3 | day-7 | Notes |
-|------|-------|-------|-------|
-| Layout centered correctly | ☐ | ☐ | Max-width 600px |
-| CTA buttons render | ☐ | ☐ | Background color + text |
-| Unsubscribe link present | ☐ | ☐ | Legal requirement |
+| Test                      | day-3 | day-7 | Notes                   |
+| ------------------------- | ----- | ----- | ----------------------- |
+| Layout centered correctly | ☐     | ☐     | Max-width 600px         |
+| CTA buttons render        | ☐     | ☐     | Background color + text |
+| Unsubscribe link present  | ☐     | ☐     | Legal requirement       |
 
 ### Yahoo Mail (Web)
 
-| Test | day-3 | day-7 | Notes |
-|------|-------|-------|-------|
-| All content visible | ☐ | ☐ | No hidden sections |
-| Links functional | ☐ | ☐ | Test each UTM-tagged link |
-| Footer complete | ☐ | ☐ | Impressum + Datenschutz |
+| Test                | day-3 | day-7 | Notes                     |
+| ------------------- | ----- | ----- | ------------------------- |
+| All content visible | ☐     | ☐     | No hidden sections        |
+| Links functional    | ☐     | ☐     | Test each UTM-tagged link |
+| Footer complete     | ☐     | ☐     | Impressum + Datenschutz   |
 
 ---
 
@@ -125,18 +125,19 @@ Before testing in email clients, validate:
 
 ### Link Validation
 
-| Link Type | day-3 | day-7 | Target URL Pattern |
-|-----------|-------|-------|-------------------|
-| Logo | ☐ | ☐ | `https://aivio.health/?utm_source=...` |
-| Primary CTA | ☐ | ☐ | `https://aivio.health/hessen/aktivieren?utm_content=cta-primary-day{N}&ref={{TENANT_ID}}` |
-| Demo CTA (day-3 only) | ☐ | ☐ | `https://aivio.health/demo?utm_content=cta-demo-day3` |
-| Email preferences | ☐ | ☐ | `https://aivio.health/einstellungen/email` |
-| Privacy policy | ☐ | ☐ | `https://aivio.health/datenschutz` |
-| Imprint | ☐ | ☐ | `https://aivio.health/impressum` |
-| Unsubscribe | ☐ | ☐ | `https://aivio.health/abmelden?token={{UNSUBSCRIBE_TOKEN}}` |
-| Support mailto (day-7) | ☐ | ☐ | `mailto:support@aivio.health` |
+| Link Type              | day-3 | day-7 | Target URL Pattern                                                                        |
+| ---------------------- | ----- | ----- | ----------------------------------------------------------------------------------------- |
+| Logo                   | ☐     | ☐     | `https://aivio.health/?utm_source=...`                                                    |
+| Primary CTA            | ☐     | ☐     | `https://aivio.health/hessen/aktivieren?utm_content=cta-primary-day{N}&ref={{TENANT_ID}}` |
+| Demo CTA (day-3 only)  | ☐     | ☐     | `https://aivio.health/demo?utm_content=cta-demo-day3`                                     |
+| Email preferences      | ☐     | ☐     | `https://aivio.health/einstellungen/email`                                                |
+| Privacy policy         | ☐     | ☐     | `https://aivio.health/datenschutz`                                                        |
+| Imprint                | ☐     | ☐     | `https://aivio.health/impressum`                                                          |
+| Unsubscribe            | ☐     | ☐     | `https://aivio.health/abmelden?token={{UNSUBSCRIBE_TOKEN}}`                               |
+| Support mailto (day-7) | ☐     | ☐     | `mailto:support@aivio.health`                                                             |
 
 **UTM Parameter Checklist:**
+
 - [ ] `utm_source=email` on all links
 - [ ] `utm_medium=activation` on all links
 - [ ] `utm_campaign=hessen-compliance` on all links
@@ -145,13 +146,14 @@ Before testing in email clients, validate:
 
 ### Image Testing
 
-| Image | Test | Status |
-|-------|------|--------|
-| Logo | Loads, correct aspect ratio, alt text "Aivio" | ☐ |
-| Hero image (if any) | Loads, < 200KB, alt text present | ☐ |
-| Icons | SVG or PNG with transparency | ☐ |
+| Image               | Test                                          | Status |
+| ------------------- | --------------------------------------------- | ------ |
+| Logo                | Loads, correct aspect ratio, alt text "Aivio" | ☐      |
+| Hero image (if any) | Loads, < 200KB, alt text present              | ☐      |
+| Icons               | SVG or PNG with transparency                  | ☐      |
 
 **Alt Text Verification:**
+
 - [ ] Logo has `alt="Aivio"`
 - [ ] All decorative images have `alt=""` (empty for accessibility)
 - [ ] No broken image icons in offline mode
@@ -160,42 +162,42 @@ Before testing in email clients, validate:
 
 ## DSGVO / Legal Compliance
 
-| Requirement | day-3 | day-7 | Verification |
-|-------------|-------|-------|--------------|
-| Unsubscribe link present | ☐ | ☐ | Visible in footer |
-| Unsubscribe link functional | ☐ | ☐ | Test with valid token |
-| Privacy policy linked | ☐ | ☐ | Correct URL |
-| Imprint linked | ☐ | ☐ | Correct URL |
-| Email preferences link | ☐ | ☐ | Correct URL |
-| Recipient email in footer | ☐ | ☐ | `{{EMAIL_ADDRESS}}` renders |
-| Company info complete | ☐ | ☐ | Aivio Health GmbH, Frankfurt |
-| Legal basis stated | ☐ | ☐ | Art. 6 Abs. 1 lit. a DSGVO |
-| No hidden tracking pixels | ☐ | ☐ | Inspect HTML source |
+| Requirement                 | day-3 | day-7 | Verification                 |
+| --------------------------- | ----- | ----- | ---------------------------- |
+| Unsubscribe link present    | ☐     | ☐     | Visible in footer            |
+| Unsubscribe link functional | ☐     | ☐     | Test with valid token        |
+| Privacy policy linked       | ☐     | ☐     | Correct URL                  |
+| Imprint linked              | ☐     | ☐     | Correct URL                  |
+| Email preferences link      | ☐     | ☐     | Correct URL                  |
+| Recipient email in footer   | ☐     | ☐     | `{{EMAIL_ADDRESS}}` renders  |
+| Company info complete       | ☐     | ☐     | Aivio Health GmbH, Frankfurt |
+| Legal basis stated          | ☐     | ☐     | Art. 6 Abs. 1 lit. a DSGVO   |
+| No hidden tracking pixels   | ☐     | ☐     | Inspect HTML source          |
 
 ---
 
 ## Accessibility (WCAG 2.2 AA)
 
-| Check | day-3 | day-7 | Notes |
-|-------|-------|-------|-------|
-| Color contrast ≥ 4.5:1 (text) | ☐ | ☐ | Use contrast checker |
-| Color contrast ≥ 3:1 (UI elements) | ☐ | ☐ | Buttons, links |
-| Touch targets ≥ 44px | ☐ | ☐ | All interactive elements |
-| Link text descriptive | ☐ | ☐ | No "click here" |
-| Alt text on all images | ☐ | ☐ | Except decorative |
-| Reading order logical | ☐ | ☐ | Tab order in Outlook |
-| Font size ≥ 14px | ☐ | ☐ | Body text |
+| Check                              | day-3 | day-7 | Notes                    |
+| ---------------------------------- | ----- | ----- | ------------------------ |
+| Color contrast ≥ 4.5:1 (text)      | ☐     | ☐     | Use contrast checker     |
+| Color contrast ≥ 3:1 (UI elements) | ☐     | ☐     | Buttons, links           |
+| Touch targets ≥ 44px               | ☐     | ☐     | All interactive elements |
+| Link text descriptive              | ☐     | ☐     | No "click here"          |
+| Alt text on all images             | ☐     | ☐     | Except decorative        |
+| Reading order logical              | ☐     | ☐     | Tab order in Outlook     |
+| Font size ≥ 14px                   | ☐     | ☐     | Body text                |
 
 ---
 
 ## Performance
 
-| Metric | Target | day-3 | day-7 | Tool |
-|--------|--------|-------|-------|------|
-| Total HTML size | < 100KB | ☐ | ☐ | File size |
-| Total image size | < 200KB | ☐ | ☐ | Sum of all images |
-| Load time (3G) | < 3s | ☐ | ☐ | WebPageTest |
-| Render time (Outlook) | < 1s | ☐ | ☐ | Manual timing |
+| Metric                | Target  | day-3 | day-7 | Tool              |
+| --------------------- | ------- | ----- | ----- | ----------------- |
+| Total HTML size       | < 100KB | ☐     | ☐     | File size         |
+| Total image size      | < 200KB | ☐     | ☐     | Sum of all images |
+| Load time (3G)        | < 3s    | ☐     | ☐     | WebPageTest       |
+| Render time (Outlook) | < 1s    | ☐     | ☐     | Manual timing     |
 
 ---
 
@@ -216,14 +218,14 @@ Before production send, test with seed list:
 
 ### Trigger Configuration
 
-| Check | Status |
-|-------|--------|
-| Day 0: Activation confirmed (no email) | ☐ |
-| Day 3: day-3-compliance-update.html sends | ☐ |
-| Day 7: day-7-abrechnungsfehler-kosten.html sends | ☐ |
-| Suppression: hessen-active tag prevents send | ☐ |
-| Suppression: global opt-out respected | ☐ |
-| Suppression: unsubscribe respected | ☐ |
+| Check                                            | Status |
+| ------------------------------------------------ | ------ |
+| Day 0: Activation confirmed (no email)           | ☐      |
+| Day 3: day-3-compliance-update.html sends        | ☐      |
+| Day 7: day-7-abrechnungsfehler-kosten.html sends | ☐      |
+| Suppression: hessen-active tag prevents send     | ☐      |
+| Suppression: global opt-out respected            | ☐      |
+| Suppression: unsubscribe respected               | ☐      |
 
 ### Suppression Rules
 
@@ -236,12 +238,12 @@ Before production send, test with seed list:
 
 ## Sign-off
 
-| Role | Name | Date | Signature |
-|------|------|------|-----------|
-| Frontend Engineer | | | |
-| UX Designer | | | |
-| Legal/Compliance | | | |
-| CTO (if architectural changes) | | | |
+| Role                           | Name | Date | Signature |
+| ------------------------------ | ---- | ---- | --------- |
+| Frontend Engineer              |      |      |           |
+| UX Designer                    |      |      |           |
+| Legal/Compliance               |      |      |           |
+| CTO (if architectural changes) |      |      |           |
 
 **Production Ready:** ☐ Yes ☐ No  
 **Blockers:** (if any)  
@@ -251,17 +253,17 @@ Before production send, test with seed list:
 
 ## Test Results Summary
 
-| Client | day-3 Pass | day-7 Pass | Issues |
-|--------|------------|------------|--------|
-| Outlook 2019 | ☐ | ☐ | |
-| Outlook 365 | ☐ | ☐ | |
-| Outlook.com | ☐ | ☐ | |
-| Gmail (Web) | ☐ | ☐ | |
-| Gmail (iOS) | ☐ | ☐ | |
-| Gmail (Android) | ☐ | ☐ | |
-| Apple Mail (macOS) | ☐ | ☐ | |
-| Apple Mail (iOS) | ☐ | ☐ | |
-| Samsung Email | ☐ | ☐ | |
-| Yahoo Mail | ☐ | ☐ | |
+| Client             | day-3 Pass | day-7 Pass | Issues |
+| ------------------ | ---------- | ---------- | ------ |
+| Outlook 2019       | ☐          | ☐          |        |
+| Outlook 365        | ☐          | ☐          |        |
+| Outlook.com        | ☐          | ☐          |        |
+| Gmail (Web)        | ☐          | ☐          |        |
+| Gmail (iOS)        | ☐          | ☐          |        |
+| Gmail (Android)    | ☐          | ☐          |        |
+| Apple Mail (macOS) | ☐          | ☐          |        |
+| Apple Mail (iOS)   | ☐          | ☐          |        |
+| Samsung Email      | ☐          | ☐          |        |
+| Yahoo Mail         | ☐          | ☐          |        |
 
 **Overall Status:** ☐ All Pass ☐ Issues Found (see above)

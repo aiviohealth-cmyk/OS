@@ -31,7 +31,10 @@ test.describe("Documentation Module - Offline Scenarios", () => {
     await page.click("button:has-text('Quick Note')");
 
     // Fill in minimal fields
-    await page.fill("textarea[placeholder*='beobachtet']", "Patient Alert und responsiv");
+    await page.fill(
+      "textarea[placeholder*='beobachtet']",
+      "Patient Alert und responsiv",
+    );
 
     // Measure time to save
     await page.click("button:has-text('Sign')");
@@ -45,7 +48,10 @@ test.describe("Documentation Module - Offline Scenarios", () => {
     await expect(page).toHaveURL(/\/doku\/patient-123/);
   });
 
-  test("should queue entries for sync when offline", async ({ page, context }) => {
+  test("should queue entries for sync when offline", async ({
+    page,
+    context,
+  }) => {
     // Go offline
     await context.setOffline(true);
 
@@ -77,7 +83,9 @@ test.describe("Documentation Module - Offline Scenarios", () => {
     await expect(page).toHaveURL(/\/doku\/patient-123/, { timeout: 1000 });
   });
 
-  test("should use large touch targets on mobile (<48px minimum)", async ({ page }) => {
+  test("should use large touch targets on mobile (<48px minimum)", async ({
+    page,
+  }) => {
     page.setViewportSize({ width: 412, height: 915 });
 
     const quickNoteButton = page.locator("button:has-text('Quick Note')");
@@ -87,9 +95,13 @@ test.describe("Documentation Module - Offline Scenarios", () => {
     expect(boundingBox?.height).toBeGreaterThanOrEqual(48);
   });
 
-  test("should have minimum 16px font size for accessibility", async ({ page }) => {
+  test("should have minimum 16px font size for accessibility", async ({
+    page,
+  }) => {
     const textarea = page.locator("textarea").first();
-    const fontSize = await textarea.evaluate((el) => window.getComputedStyle(el).fontSize);
+    const fontSize = await textarea.evaluate(
+      (el) => window.getComputedStyle(el).fontSize,
+    );
 
     const pixelSize = Number.parseInt(fontSize);
     expect(pixelSize).toBeGreaterThanOrEqual(16);

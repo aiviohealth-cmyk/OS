@@ -47,7 +47,10 @@ export default async function vehiclesRoutes(fastify: FastifyInstance) {
                   type: "string",
                   enum: ["pkw", "e_pkw", "transporter", "kleinbus", "roller", "other"],
                 },
-                status: { type: "string", enum: ["active", "inactive", "in_maintenance"] },
+                status: {
+                  type: "string",
+                  enum: ["active", "inactive", "in_maintenance"],
+                },
                 capacityPersons: { type: "number" },
               },
             },
@@ -133,7 +136,10 @@ export default async function vehiclesRoutes(fastify: FastifyInstance) {
               type: "string",
               enum: ["pkw", "e_pkw", "transporter", "kleinbus", "roller", "other"],
             },
-            status: { type: "string", enum: ["active", "inactive", "in_maintenance"] },
+            status: {
+              type: "string",
+              enum: ["active", "inactive", "in_maintenance"],
+            },
             capacityPersons: { type: "number" },
             notes: { type: "string", nullable: true },
           },
@@ -159,9 +165,9 @@ export default async function vehiclesRoutes(fastify: FastifyInstance) {
         .returning(VEHICLE_FIELDS);
 
       if (!updated)
-        return reply
-          .code(404)
-          .send({ error: { code: "NOT_FOUND", message: "Fahrzeug nicht gefunden" } });
+        return reply.code(404).send({
+          error: { code: "NOT_FOUND", message: "Fahrzeug nicht gefunden" },
+        });
 
       return reply.send(updated);
     }
@@ -182,8 +188,14 @@ export default async function vehiclesRoutes(fastify: FastifyInstance) {
                 id: { type: "string" },
                 vehicleId: { type: "string" },
                 userId: { type: "string" },
-                reason: { type: "string", enum: ["tour", "maintenance", "private_use", "other"] },
-                status: { type: "string", enum: ["active", "completed", "cancelled"] },
+                reason: {
+                  type: "string",
+                  enum: ["tour", "maintenance", "private_use", "other"],
+                },
+                status: {
+                  type: "string",
+                  enum: ["active", "completed", "cancelled"],
+                },
                 startedAt: { type: "string" },
                 endedAt: { type: "string", nullable: true },
                 startMileage: { type: "number", nullable: true },
@@ -219,7 +231,10 @@ export default async function vehiclesRoutes(fastify: FastifyInstance) {
           required: ["userId", "reason", "startedAt"],
           properties: {
             userId: { type: "string" },
-            reason: { type: "string", enum: ["tour", "maintenance", "private_use", "other"] },
+            reason: {
+              type: "string",
+              enum: ["tour", "maintenance", "private_use", "other"],
+            },
             startedAt: { type: "string" },
             startMileage: { type: "number" },
             notes: { type: "string", nullable: true },
@@ -257,7 +272,10 @@ export default async function vehiclesRoutes(fastify: FastifyInstance) {
           type: "object",
           properties: {
             logbookId: { type: "string" },
-            status: { type: "string", enum: ["active", "completed", "cancelled"] },
+            status: {
+              type: "string",
+              enum: ["active", "completed", "cancelled"],
+            },
             endedAt: { type: "string" },
             endMileage: { type: "number" },
             notes: { type: "string", nullable: true },
@@ -291,9 +309,12 @@ export default async function vehiclesRoutes(fastify: FastifyInstance) {
         .returning();
 
       if (!updated)
-        return reply
-          .code(404)
-          .send({ error: { code: "NOT_FOUND", message: "Logbuch-Eintrag nicht gefunden" } });
+        return reply.code(404).send({
+          error: {
+            code: "NOT_FOUND",
+            message: "Logbuch-Eintrag nicht gefunden",
+          },
+        });
 
       return reply.send(updated);
     }
@@ -315,7 +336,10 @@ export default async function vehiclesRoutes(fastify: FastifyInstance) {
     },
     async (request, reply) => {
       const tenantId = (request.user as any).tenantId;
-      const { id, logbookId } = request.params as { id: string; logbookId: string };
+      const { id, logbookId } = request.params as {
+        id: string;
+        logbookId: string;
+      };
 
       const deleted = await db
         .delete(vehicleLogbook)
@@ -329,9 +353,12 @@ export default async function vehiclesRoutes(fastify: FastifyInstance) {
         .returning();
 
       if (deleted.length === 0)
-        return reply
-          .code(404)
-          .send({ error: { code: "NOT_FOUND", message: "Logbuch-Eintrag nicht gefunden" } });
+        return reply.code(404).send({
+          error: {
+            code: "NOT_FOUND",
+            message: "Logbuch-Eintrag nicht gefunden",
+          },
+        });
 
       return reply.code(204).send();
     }
@@ -441,7 +468,10 @@ export default async function vehiclesRoutes(fastify: FastifyInstance) {
     },
     async (request, reply) => {
       const tenantId = (request.user as any).tenantId;
-      const { id, assignmentId } = request.params as { id: string; assignmentId: string };
+      const { id, assignmentId } = request.params as {
+        id: string;
+        assignmentId: string;
+      };
       const body = request.body as {
         status?: "active" | "inactive";
         validTo?: string;
@@ -461,9 +491,12 @@ export default async function vehiclesRoutes(fastify: FastifyInstance) {
         .returning();
 
       if (!updated)
-        return reply
-          .code(404)
-          .send({ error: { code: "NOT_FOUND", message: "Fahrer-Zuordnung nicht gefunden" } });
+        return reply.code(404).send({
+          error: {
+            code: "NOT_FOUND",
+            message: "Fahrer-Zuordnung nicht gefunden",
+          },
+        });
 
       return reply.send(updated);
     }
@@ -485,7 +518,10 @@ export default async function vehiclesRoutes(fastify: FastifyInstance) {
     },
     async (request, reply) => {
       const tenantId = (request.user as any).tenantId;
-      const { id, assignmentId } = request.params as { id: string; assignmentId: string };
+      const { id, assignmentId } = request.params as {
+        id: string;
+        assignmentId: string;
+      };
 
       const deleted = await db
         .delete(vehicleDriverAssignments)
@@ -499,9 +535,12 @@ export default async function vehiclesRoutes(fastify: FastifyInstance) {
         .returning();
 
       if (deleted.length === 0)
-        return reply
-          .code(404)
-          .send({ error: { code: "NOT_FOUND", message: "Fahrer-Zuordnung nicht gefunden" } });
+        return reply.code(404).send({
+          error: {
+            code: "NOT_FOUND",
+            message: "Fahrer-Zuordnung nicht gefunden",
+          },
+        });
 
       return reply.code(204).send();
     }

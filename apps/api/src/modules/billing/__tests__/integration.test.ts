@@ -161,7 +161,11 @@ describe("Billing Module Integration Tests", () => {
       // Confirm service record (staff signature)
       const [confirmed] = await db
         .update(serviceRecords)
-        .set({ status: "confirmed", confirmedByStaffId: STAFF_ID, confirmedAt: new Date() })
+        .set({
+          status: "confirmed",
+          confirmedByStaffId: STAFF_ID,
+          confirmedAt: new Date(),
+        })
         .where(eq(serviceRecords.id, sr!.id))
         .returning();
 

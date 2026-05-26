@@ -12,6 +12,16 @@ export const visitStatusEnum = pgEnum("visit_status", [
   "missed",
 ]);
 
+export const moodStatusEnum = pgEnum("mood_status", [
+  "happy",
+  "calm",
+  "anxious",
+  "agitated",
+  "depressed",
+  "neutral",
+  "unknown",
+]);
+
 export const visits = pgTable("visits", {
   id: text("id").primaryKey().default("gen_random_uuid()"),
   tenantId: text("tenant_id")
@@ -21,7 +31,9 @@ export const visits = pgTable("visits", {
   patientId: text("patient_id")
     .notNull()
     .references(() => patients.id, { onDelete: "restrict" }),
-  staffId: text("staff_id").references(() => staff.id, { onDelete: "restrict" }),
+  staffId: text("staff_id").references(() => staff.id, {
+    onDelete: "restrict",
+  }),
   scheduledAt: timestamp("scheduled_at", { withTimezone: true }).notNull(),
   actualCheckinAt: timestamp("actual_checkin_at", { withTimezone: true }),
   actualCheckoutAt: timestamp("actual_checkout_at", { withTimezone: true }),
@@ -29,6 +41,8 @@ export const visits = pgTable("visits", {
   locationLat: integer("location_lat"),
   locationLon: integer("location_lon"),
   sortOrder: integer("sort_order").default(0),
+  dementiaNote: text("dementia_note"),
+  moodStatus: moodStatusEnum("mood_status"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });

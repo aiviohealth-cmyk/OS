@@ -119,9 +119,19 @@ export class TourShiftSyncService {
   ): Promise<{
     syncedShifts: number;
     syncedTours: number;
-    conflicts: Array<{ type: string; date: string; staffId: string; details: string }>;
+    conflicts: Array<{
+      type: string;
+      date: string;
+      staffId: string;
+      details: string;
+    }>;
   }> {
-    const conflicts: Array<{ type: string; date: string; staffId: string; details: string }> = [];
+    const conflicts: Array<{
+      type: string;
+      date: string;
+      staffId: string;
+      details: string;
+    }> = [];
     let syncedShifts = 0;
     let syncedTours = 0;
 

@@ -32,7 +32,9 @@ export const docEntries = pgTable("doc_entries", {
   createdBy: text("created_by")
     .notNull()
     .references(() => staff.id, { onDelete: "restrict" }),
-  signedBy: text("signed_by").references(() => staff.id, { onDelete: "restrict" }),
+  signedBy: text("signed_by").references(() => staff.id, {
+    onDelete: "restrict",
+  }),
   signedAt: timestamp("signed_at", { withTimezone: true }),
   // Strukturierte Dokumentation (type-spezifisch)
   content: jsonb("content").$type<Record<string, unknown>>().notNull(),

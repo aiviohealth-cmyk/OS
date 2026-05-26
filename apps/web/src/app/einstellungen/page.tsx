@@ -6,7 +6,13 @@ import Link from "next/link";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001";
 
-function DisclaimerModal({ onConfirm, onCancel }: { onConfirm: () => void; onCancel: () => void }) {
+function DisclaimerModal({
+  onConfirm,
+  onCancel,
+}: {
+  onConfirm: () => void;
+  onCancel: () => void;
+}) {
   return (
     // biome-ignore lint/a11y/useSemanticElements: custom modal overlay needs div for backdrop styling
     <div

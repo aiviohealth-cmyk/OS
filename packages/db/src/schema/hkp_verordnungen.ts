@@ -8,6 +8,9 @@ export const hkpGenehmigungStatusEnum = pgEnum("hkp_genehmigung_status", [
   "abgelehnt",
 ]);
 
+// HKP-Status for patients table (Überleitungsmanagement)
+export const hkpStatusEnum = pgEnum("hkp_status", ["active", "expired", "expiring_soon", "none"]);
+
 export const hkpVerordnungen = pgTable("hkp_verordnungen", {
   id: uuid("id").primaryKey().default("gen_random_uuid()"),
   tenantId: text("tenant_id")

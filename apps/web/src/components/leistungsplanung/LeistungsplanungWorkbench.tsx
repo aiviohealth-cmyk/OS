@@ -198,7 +198,10 @@ function PlanStatusBar({
   onComingSoon: () => void;
 }) {
   const statusConfig: Record<string, { label: string; className: string }> = {
-    entwurf: { label: "Entwurf", className: "bg-amber-50 text-amber-700 border-amber-200" },
+    entwurf: {
+      label: "Entwurf",
+      className: "bg-amber-50 text-amber-700 border-amber-200",
+    },
     freigegeben: {
       label: "Freigegeben",
       className: "bg-emerald-50 text-emerald-700 border-emerald-200",

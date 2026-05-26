@@ -175,7 +175,11 @@ describe("KostentraegerService", () => {
     it("should update kostentraeger", async () => {
       const created = await db
         .insert(kostentraegerTable)
-        .values({ tenantId: TENANT_ID, name: "UpdateTest", type: "pflegekasse" })
+        .values({
+          tenantId: TENANT_ID,
+          name: "UpdateTest",
+          type: "pflegekasse",
+        })
         .returning();
 
       const updated = await service.update(created[0].id, {
@@ -191,7 +195,12 @@ describe("KostentraegerService", () => {
     it("should toggle active status", async () => {
       const created = await db
         .insert(kostentraegerTable)
-        .values({ tenantId: TENANT_ID, name: "ActiveTest", type: "pflegekasse", active: true })
+        .values({
+          tenantId: TENANT_ID,
+          name: "ActiveTest",
+          type: "pflegekasse",
+          active: true,
+        })
         .returning();
 
       const updated = await service.updateActive(created[0].id, false);

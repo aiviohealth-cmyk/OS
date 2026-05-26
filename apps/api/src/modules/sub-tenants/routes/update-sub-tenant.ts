@@ -20,7 +20,10 @@ export async function registerUpdateSubTenantRoute(fastify: any) {
 
       if (user.role !== "admin") {
         return reply.code(403).send({
-          error: { code: "FORBIDDEN", message: "Nur GF kann Teilmandanten bearbeiten" },
+          error: {
+            code: "FORBIDDEN",
+            message: "Nur GF kann Teilmandanten bearbeiten",
+          },
         });
       }
 
@@ -31,7 +34,10 @@ export async function registerUpdateSubTenantRoute(fastify: any) {
 
         if (!validation.success) {
           return reply.code(400).send({
-            error: { code: "VALIDATION_ERROR", message: validation.error.message },
+            error: {
+              code: "VALIDATION_ERROR",
+              message: validation.error.message,
+            },
           });
         }
 

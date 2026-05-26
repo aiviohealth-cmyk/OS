@@ -64,7 +64,10 @@ export function registerHkpVerordnungenRoutes(fastify: any) {
             laufzeitVon: { type: "string" },
             laufzeitBis: { type: "string" },
             leistungsart: { type: "string" },
-            genehmigungStatus: { type: "string", enum: ["ausstehend", "genehmigt", "abgelehnt"] },
+            genehmigungStatus: {
+              type: "string",
+              enum: ["ausstehend", "genehmigt", "abgelehnt"],
+            },
             genehmigungDatum: { type: "string" },
             notizen: { type: "string" },
           },
@@ -157,7 +160,10 @@ export function registerHkpVerordnungenRoutes(fastify: any) {
             laufzeitVon: { type: "string" },
             laufzeitBis: { type: "string" },
             leistungsart: { type: "string" },
-            genehmigungStatus: { type: "string", enum: ["ausstehend", "genehmigt", "abgelehnt"] },
+            genehmigungStatus: {
+              type: "string",
+              enum: ["ausstehend", "genehmigt", "abgelehnt"],
+            },
             genehmigungDatum: { type: "string" },
             notizen: { type: "string" },
           },

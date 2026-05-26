@@ -102,7 +102,11 @@ export function EinsatzCard({ einsatz, patientId, bundesland, onEdit }: EinsatzC
                   type="button"
                   onClick={() => {
                     setIsEditing(false);
-                    onEdit?.({ ...einsatz, name: editedName, timeWindow: editedTimeWindow });
+                    onEdit?.({
+                      ...einsatz,
+                      name: editedName,
+                      timeWindow: editedTimeWindow,
+                    });
                   }}
                   className="px-3 py-1 bg-blue-600 text-white rounded text-sm"
                 >

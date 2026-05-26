@@ -65,12 +65,23 @@ const BILLING_RULES: Record<string, ZusatzleistungBillingRule> = {
 };
 
 function pflegeGradToNumber(pflegeGrad: string): number {
-  const map: Record<string, number> = { pg0: 0, pg1: 1, pg2: 2, pg3: 3, pg4: 4, pg5: 5 };
+  const map: Record<string, number> = {
+    pg0: 0,
+    pg1: 1,
+    pg2: 2,
+    pg3: 3,
+    pg4: 4,
+    pg5: 5,
+  };
   return map[pflegeGrad] ?? 0;
 }
 
 function worstStatus(a: PrecheckItemStatus, b: PrecheckItemStatus): PrecheckItemStatus {
-  const rank: Record<PrecheckItemStatus, number> = { OK: 0, WARNUNG: 1, ABGELEHNT: 2 };
+  const rank: Record<PrecheckItemStatus, number> = {
+    OK: 0,
+    WARNUNG: 1,
+    ABGELEHNT: 2,
+  };
   return rank[a] >= rank[b] ? a : b;
 }
 

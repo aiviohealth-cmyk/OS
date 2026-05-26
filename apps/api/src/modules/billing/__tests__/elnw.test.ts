@@ -211,7 +211,9 @@ describe("eLNW XML Generator + Clearinghouse Submission", () => {
 
     it("polls pending submission and transitions to accepted", async () => {
       // Get the existing submission
-      const submissions = await sharedService.listSubmissions(TENANT_ID, { status: "pending" });
+      const submissions = await sharedService.listSubmissions(TENANT_ID, {
+        status: "pending",
+      });
       expect(submissions.length).toBeGreaterThanOrEqual(1);
 
       // First poll: still pending (pollCount < 2)
@@ -224,7 +226,9 @@ describe("eLNW XML Generator + Clearinghouse Submission", () => {
       expect(poll2.errors).toBe(0);
 
       // Verify DB record is now accepted
-      const accepted = await sharedService.listSubmissions(TENANT_ID, { status: "accepted" });
+      const accepted = await sharedService.listSubmissions(TENANT_ID, {
+        status: "accepted",
+      });
       expect(accepted.length).toBeGreaterThanOrEqual(1);
     });
 

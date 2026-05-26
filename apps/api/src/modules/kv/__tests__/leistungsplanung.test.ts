@@ -62,8 +62,15 @@ vi.mock("@aivio/db", () => ({
     status: "status",
     deletedAt: "deleted_at",
   },
-  leistungsplanungPositionen: { leistungsplanungId: "leistungsplanung_id", tenantId: "tenant_id" },
-  patients: { id: "id", tenantId: "tenant_id", kostentraegerId: "kostentraeger_id" },
+  leistungsplanungPositionen: {
+    leistungsplanungId: "leistungsplanung_id",
+    tenantId: "tenant_id",
+  },
+  patients: {
+    id: "id",
+    tenantId: "tenant_id",
+    kostentraegerId: "kostentraeger_id",
+  },
   leistungskomplexe: { id: "id", basePriceCents: "base_price_cents" },
   leistungskomplexPreise: {
     lkId: "lk_id",
@@ -127,7 +134,10 @@ describe("LeistungsplanungService – State Machine", () => {
   describe("softDelete()", () => {
     it("only allows delete in entwurf status", () => {
       const entwurfPlan = { ...mockPlanung, status: "entwurf" as const };
-      const freigegebenPlan = { ...mockPlanung, status: "freigegeben" as const };
+      const freigegebenPlan = {
+        ...mockPlanung,
+        status: "freigegeben" as const,
+      };
       expect(entwurfPlan.status).toBe("entwurf");
       expect(freigegebenPlan.status).not.toBe("entwurf");
     });

@@ -78,7 +78,10 @@ export default async function logbookRoutes(fastify: FastifyInstance) {
             vehicleId: { type: "string" },
             userId: { type: "string" },
             tourId: { type: "string", nullable: true },
-            reason: { type: "string", enum: ["tour", "maintenance", "private_use", "other"] },
+            reason: {
+              type: "string",
+              enum: ["tour", "maintenance", "private_use", "other"],
+            },
             startedAt: { type: "string" },
             startMileage: { type: "number" },
             notes: { type: "string", nullable: true },
@@ -107,7 +110,9 @@ export default async function logbookRoutes(fastify: FastifyInstance) {
           reason: body.reason,
           startedAt: new Date(body.startedAt),
           ...(body.tourId !== undefined && { tourId: body.tourId }),
-          ...(body.startMileage !== undefined && { startMileage: body.startMileage }),
+          ...(body.startMileage !== undefined && {
+            startMileage: body.startMileage,
+          }),
           ...(body.notes !== undefined && { notes: body.notes }),
         })
         .returning();
@@ -125,7 +130,10 @@ export default async function logbookRoutes(fastify: FastifyInstance) {
         body: {
           type: "object",
           properties: {
-            status: { type: "string", enum: ["active", "completed", "cancelled"] },
+            status: {
+              type: "string",
+              enum: ["active", "completed", "cancelled"],
+            },
             endedAt: { type: "string" },
             endMileage: { type: "number" },
             notes: { type: "string", nullable: true },
@@ -148,7 +156,9 @@ export default async function logbookRoutes(fastify: FastifyInstance) {
         .set({
           updatedAt: new Date(),
           ...(body.status !== undefined && { status: body.status }),
-          ...(body.endedAt !== undefined && { endedAt: new Date(body.endedAt) }),
+          ...(body.endedAt !== undefined && {
+            endedAt: new Date(body.endedAt),
+          }),
           ...(body.endMileage !== undefined && { endMileage: body.endMileage }),
           ...(body.notes !== undefined && { notes: body.notes }),
         })
@@ -156,9 +166,12 @@ export default async function logbookRoutes(fastify: FastifyInstance) {
         .returning();
 
       if (!updated)
-        return reply
-          .code(404)
-          .send({ error: { code: "NOT_FOUND", message: "Fahrtenbuch-Eintrag nicht gefunden" } });
+        return reply.code(404).send({
+          error: {
+            code: "NOT_FOUND",
+            message: "Fahrtenbuch-Eintrag nicht gefunden",
+          },
+        });
 
       return reply.send(updated);
     }
@@ -182,9 +195,12 @@ export default async function logbookRoutes(fastify: FastifyInstance) {
         .returning();
 
       if (deleted.length === 0)
-        return reply
-          .code(404)
-          .send({ error: { code: "NOT_FOUND", message: "Fahrtenbuch-Eintrag nicht gefunden" } });
+        return reply.code(404).send({
+          error: {
+            code: "NOT_FOUND",
+            message: "Fahrtenbuch-Eintrag nicht gefunden",
+          },
+        });
 
       return reply.code(204).send();
     }

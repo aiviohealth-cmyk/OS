@@ -87,7 +87,9 @@ export function useDoctors(patientId?: string) {
         ...(input.firstName !== undefined && { vorname: input.firstName }),
         ...(input.lastName !== undefined && { nachname: input.lastName }),
         ...(input.title !== undefined && { titel: input.title }),
-        ...(input.practiceName !== undefined && { praxisname: input.practiceName }),
+        ...(input.practiceName !== undefined && {
+          praxisname: input.practiceName,
+        }),
         ...(input.fachgebiet !== undefined && { fachgebiet: input.fachgebiet }),
         ...(input.lanr !== undefined && { lanr: input.lanr }),
         ...(input.bsnr !== undefined && { bsnr: input.bsnr }),
@@ -116,7 +118,15 @@ export function useDoctors(patientId?: string) {
     fetchDoctors();
   };
 
-  return { doctors, isLoading, error, refetch, createDoctor, updateDoctor, deleteDoctor };
+  return {
+    doctors,
+    isLoading,
+    error,
+    refetch,
+    createDoctor,
+    updateDoctor,
+    deleteDoctor,
+  };
 }
 
 export function formatDoctorName(

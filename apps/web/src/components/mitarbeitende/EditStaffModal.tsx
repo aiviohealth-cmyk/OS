@@ -51,7 +51,11 @@ export function EditStaffModal({ isOpen, onClose, staffId }: EditStaffModalProps
   const [error, setError] = useState<string | null>(null);
   const [staff, setStaff] = useState<StaffMember | null>(null);
   const [qualifications, setQualifications] = useState<Qualification[]>([]);
-  const [newQual, setNewQual] = useState({ name: "", category: "", expiryDate: "" });
+  const [newQual, setNewQual] = useState({
+    name: "",
+    category: "",
+    expiryDate: "",
+  });
 
   const [formData, setFormData] = useState<StaffUpdateInput>({});
 
@@ -619,7 +623,12 @@ export function EditStaffModal({ isOpen, onClose, staffId }: EditStaffModalProps
                   </label>
                   <Input
                     value={newQual.category}
-                    onChange={(e) => setNewQual((prev) => ({ ...prev, category: e.target.value }))}
+                    onChange={(e) =>
+                      setNewQual((prev) => ({
+                        ...prev,
+                        category: e.target.value,
+                      }))
+                    }
                     placeholder="z.B. Weiterbildung"
                   />
                 </div>
@@ -631,7 +640,10 @@ export function EditStaffModal({ isOpen, onClose, staffId }: EditStaffModalProps
                     type="date"
                     value={newQual.expiryDate}
                     onChange={(e) =>
-                      setNewQual((prev) => ({ ...prev, expiryDate: e.target.value }))
+                      setNewQual((prev) => ({
+                        ...prev,
+                        expiryDate: e.target.value,
+                      }))
                     }
                   />
                 </div>

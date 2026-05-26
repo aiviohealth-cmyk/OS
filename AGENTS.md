@@ -5,6 +5,7 @@
 ### Branch Protection Rules (verified 2026-05-10)
 
 **`develop` branch:**
+
 - Required status checks: `Lint & Type Check`, `Tests`, `Build`
 - Required pull request reviews: **1 approving review required**
 - Dismiss stale reviews on new push: true
@@ -12,6 +13,7 @@
 - Required conversation resolution: true
 
 **`main` branch:**
+
 - Review requirements: verify via API before merging
 
 ### Merging to `develop`
@@ -19,6 +21,7 @@
 Agents **cannot merge their own PRs** to develop. GitHub requires 1 approving review and the PR author cannot self-approve.
 
 **Current flow:**
+
 1. Push your branch and create a PR
 2. Ensure CI passes (Lint & Type Check, Tests, Build)
 3. Post a comment on the parent Paperclip issue asking the board to approve the PR
@@ -33,6 +36,7 @@ All agents share the GitHub account `aiviohealth-cmyk`. Because of GitHub's self
 ### CI Status Checks
 
 Before asking for review, ensure the following pass on your branch:
+
 - `Lint & Type Check` (biome + tsc)
 - `Tests` (jest/vitest)
 - `Build` (turbo build)
@@ -52,6 +56,7 @@ Provide the CI run URL when requesting board review.
 **Staging Verification (verify-staging.sh):**
 
 After a deploy, use `scripts/verify-staging.sh` to verify a feature is live:
+
 ```bash
 scripts/verify-staging.sh /klienten 403a7ce8
 # Checks: HTTP 200, deployed SHA matches expected SHA
@@ -76,6 +81,7 @@ import { sql } from "drizzle-orm";
 #### Biome Lint — `noLabelWithoutControl`
 
 `<label>` elements must be associated with a form control. Either:
+
 - Add `htmlFor="input-id"` to `<label>` and `id="input-id"` to the control, OR
 - Nest the control directly inside the `<label>`
 
@@ -94,7 +100,9 @@ import { sql } from "drizzle-orm";
 With `noUncheckedIndexedAccess`, `array[0]` returns `T | undefined`. Use destructuring or a non-null assertion after a length check:
 
 ```ts
-const [first] = results;   // type: T | undefined — then guard with if (first)
+const [first] = results; // type: T | undefined — then guard with if (first)
 // or
-if (results.length > 0) { const item = results[0]!; }
+if (results.length > 0) {
+  const item = results[0]!;
+}
 ```

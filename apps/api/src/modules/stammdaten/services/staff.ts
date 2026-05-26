@@ -1,5 +1,6 @@
 import { type TenantId, createTenantDb, staff } from "@aivio/db";
 import { eq, and, desc, sql } from "@aivio/db";
+import { applyStaffAutoDerivation } from "./gender-salutation.service.js";
 import type { StaffCreate, StaffUpdate } from "../../../schemas/stammdaten.js";
 
 export class StaffService {
@@ -30,6 +31,9 @@ export class StaffService {
   async create(data: StaffCreate) {
     const db = await createTenantDb(this.tenantId);
 
+    // biome-ignore lint/style/noParameterAssign: auto-derive applied once at entry
+    data = applyStaffAutoDerivation(data) as StaffCreate;
+
     const result = await db
       .insert(staff)
       .values({
@@ -50,11 +54,9 @@ export class StaffService {
         startDate: data.startDate,
         endDate: data.endDate,
         availability: data.availability as any,
-        // Person data
         salutation: data.salutation as any,
         mobilePhone: data.mobilePhone,
         emergencyContact: data.emergencyContact as any,
-        // Payroll
         taxId: data.taxId,
         socialSecurityNumber: data.socialSecurityNumber,
         taxClass: data.taxClass as any,
@@ -97,7 +99,6 @@ export class StaffService {
 
     const whereConditions: any[] = [
       eq(staff.tenantId, this.tenantId),
-      // Exclude soft-deleted records
       sql`${staff.deletedAt} IS NULL`,
     ];
 
@@ -112,7 +113,7 @@ export class StaffService {
     if (filters?.search) {
       const searchTerm = `%${filters.search}%`;
       whereConditions.push(
-        sql`(${staff.firstName} ILIKE ${searchTerm} OR ${staff.lastName} ILIKE ${searchTerm})`
+        sql`${staff.firstName} ILIKE ${searchTerm} OR ${staff.lastName} ILIKE ${searchTerm}`
       );
     }
 
@@ -130,7 +131,6 @@ export class StaffService {
         .where(and(...whereConditions)),
     ]);
 
-    // Filter sensitive fields for each staff member
     const filteredData = data.map((staffMember: any) =>
       this.filterSensitiveFields(staffMember, userRole)
     );
@@ -164,11 +164,9 @@ export class StaffService {
     if (data.startDate !== undefined) updateData.startDate = data.startDate;
     if (data.endDate !== undefined) updateData.endDate = data.endDate;
     if (data.availability !== undefined) updateData.availability = data.availability;
-    // Person data
     if (data.salutation !== undefined) updateData.salutation = data.salutation;
     if (data.mobilePhone !== undefined) updateData.mobilePhone = data.mobilePhone;
     if (data.emergencyContact !== undefined) updateData.emergencyContact = data.emergencyContact;
-    // Payroll
     if (data.taxId !== undefined) updateData.taxId = data.taxId;
     if (data.socialSecurityNumber !== undefined)
       updateData.socialSecurityNumber = data.socialSecurityNumber;

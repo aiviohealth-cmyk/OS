@@ -62,7 +62,11 @@ describe("handleStripeEvent", () => {
   });
 
   it("skips unhandled event types without error", async () => {
-    const event = { ...baseEvent, type: "charge.succeeded" as any, data: { object: {} } };
+    const event = {
+      ...baseEvent,
+      type: "charge.succeeded" as any,
+      data: { object: {} },
+    };
     await expect(handleStripeEvent(event as any)).resolves.toBeUndefined();
   });
 
@@ -113,7 +117,11 @@ describe("handleStripeEvent", () => {
   });
 
   it("calls cancelSubscription for subscription.deleted", async () => {
-    const sub = { id: "sub_1", status: "canceled", metadata: { tenantId: "tenant_1" } };
+    const sub = {
+      id: "sub_1",
+      status: "canceled",
+      metadata: { tenantId: "tenant_1" },
+    };
     const event = {
       ...baseEvent,
       type: "customer.subscription.deleted" as any,

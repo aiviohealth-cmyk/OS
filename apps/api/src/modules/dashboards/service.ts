@@ -6,7 +6,11 @@ import type {
   ProductInsightsDashboard,
   TimeseriesMetric,
   DashboardQueryParams,
+  RiskCockpitResponse,
 } from "./types.js";
+import { AssessmentDueCalculator } from "../stammdaten/services/assessment-due-calculator.js";
+import { patients, type PatientAssessmentType } from "@aivio/db";
+import { eq } from "drizzle-orm";
 
 // Helper: Parse date range for queries
 function parseDateRange(params: DashboardQueryParams) {
@@ -418,6 +422,71 @@ export const DashboardService = {
         date: row.date.toISOString().split("T")[0],
         value: typeof row.value === "number" ? row.value : 0,
       })),
+    };
+  },
+
+  async getRiskCockpit(tenantId: string): Promise<RiskCockpitResponse> {
+    const patientList = await db
+      .select({
+        id: patients.id,
+        firstName: patients.firstName,
+        lastName: patients.lastName,
+      })
+      .from(patients)
+      .where(eq(patients.tenantId, tenantId));
+
+    const assessmentTypes: PatientAssessmentType[] = [
+      "barthel",
+      "nrs",
+      "braden",
+      "sturzrisiko",
+      "bmi",
+      "mini_cog",
+    ];
+
+    const results: RiskCockpitResponse["patients"] = [];
+    const summary: RiskCockpitResponse["summary"] = {
+      total: 0,
+      ok: 0,
+      due_soon: 0,
+      overdue: 0,
+    };
+
+    for (const patient of patientList) {
+      const calculator = new AssessmentDueCalculator(tenantId);
+      const patientAssessments = [];
+
+      for (const type of assessmentTypes) {
+        const dueStatus = await calculator.calculateDueStatus(patient.id, type);
+
+        patientAssessments.push({
+          type,
+          ...dueStatus,
+        });
+
+        if (dueStatus.status === "overdue") {
+          summary.overdue++;
+        } else if (dueStatus.status === "due_soon") {
+          summary.due_soon++;
+        } else {
+          summary.ok++;
+        }
+      }
+
+      results.push({
+        patientId: patient.id,
+        firstName: patient.firstName,
+        lastName: patient.lastName,
+        assessments: patientAssessments,
+      });
+
+      summary.total++;
+    }
+
+    return {
+      summary,
+      patients: results,
+      generatedAt: new Date().toISOString(),
     };
   },
 };

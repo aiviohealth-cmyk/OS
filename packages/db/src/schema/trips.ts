@@ -9,7 +9,9 @@ export const trips = pgTable("trips", {
   tenantId: text("tenant_id")
     .notNull()
     .references(() => tenants.id, { onDelete: "cascade" }),
-  fahrzeugId: text("fahrzeug_id").references(() => vehicles.id, { onDelete: "set null" }),
+  fahrzeugId: text("fahrzeug_id").references(() => vehicles.id, {
+    onDelete: "set null",
+  }),
   fahrerId: text("fahrer_id")
     .notNull()
     .references(() => users.id, { onDelete: "cascade" }),

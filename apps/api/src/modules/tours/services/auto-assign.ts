@@ -293,7 +293,11 @@ export class AutoAssignService {
       proposals.map((p) =>
         db
           .update(visits)
-          .set({ tourId: p.tourId, sortOrder: p.sortOrder, updatedAt: now } as any)
+          .set({
+            tourId: p.tourId,
+            sortOrder: p.sortOrder,
+            updatedAt: now,
+          } as any)
           .where(and(eq(visits.id, p.visitId), eq(visits.tenantId, tenantId)))
       )
     );
@@ -545,7 +549,10 @@ export class AutoAssignService {
           : 0;
 
       const slotLabel = slotTime
-        ? new Date(slotTime).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" })
+        ? new Date(slotTime).toLocaleTimeString("de-DE", {
+            hour: "2-digit",
+            minute: "2-digit",
+          })
         : "Ende der Tour";
 
       const label =

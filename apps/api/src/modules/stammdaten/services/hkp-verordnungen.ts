@@ -82,9 +82,15 @@ export class HkpVerordnungService {
           verordnungsdatum: new Date(data.verordnungsdatum),
         }),
         ...(data.icd10Codes !== undefined && { icd10Codes: data.icd10Codes }),
-        ...(data.laufzeitVon !== undefined && { laufzeitVon: new Date(data.laufzeitVon) }),
-        ...(data.laufzeitBis !== undefined && { laufzeitBis: new Date(data.laufzeitBis) }),
-        ...(data.leistungsart !== undefined && { leistungsart: data.leistungsart }),
+        ...(data.laufzeitVon !== undefined && {
+          laufzeitVon: new Date(data.laufzeitVon),
+        }),
+        ...(data.laufzeitBis !== undefined && {
+          laufzeitBis: new Date(data.laufzeitBis),
+        }),
+        ...(data.leistungsart !== undefined && {
+          leistungsart: data.leistungsart,
+        }),
         ...(data.genehmigungStatus !== undefined && {
           genehmigungStatus: data.genehmigungStatus as "ausstehend" | "genehmigt" | "abgelehnt",
         }),

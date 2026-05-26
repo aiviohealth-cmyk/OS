@@ -143,6 +143,32 @@ export async function registerDashboardRoutes(fastify: any) {
     }
   );
 
+  // Risk Cockpit - Assessment Due Status Dashboard
+  fastify.get(
+    "/api/v1/dashboards/risk-cockpit",
+    {
+      schema: {
+        description: "Risk Cockpit: Assessment due status overview for all patients",
+        tags: ["dashboards"],
+        response: {
+          200: {
+            description: "Risk Cockpit with assessment due statuses",
+            type: "object",
+          },
+        },
+      },
+    },
+    async (request: FastifyRequest, reply: FastifyReply) => {
+      const tenantId = request.user?.tenantId;
+      if (!tenantId) {
+        return reply.status(401).send({ error: "Unauthorized" });
+      }
+
+      const cockpit = await DashboardService.getRiskCockpit(tenantId);
+      return reply.send(cockpit);
+    }
+  );
+
   // Health Check
   fastify.get("/api/v1/dashboards/health", async (_request, reply) => {
     return reply.send({ status: "ok", timestamp: new Date().toISOString() });

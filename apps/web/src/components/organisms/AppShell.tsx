@@ -17,7 +17,11 @@ const NAV_ITEMS = [
   { href: "/pdl-cockpit", label: "PDL Cockpit", exact: false },
   { href: "/abrechnung", label: "Abrechnung", exact: false },
   { href: "/reporting", label: "Auswertungen", exact: false },
-  { href: "/settings/mein-pflegedienst", label: "Mein Pflegedienst", exact: false },
+  {
+    href: "/settings/mein-pflegedienst",
+    label: "Mein Pflegedienst",
+    exact: false,
+  },
 ];
 
 // Extended navigation for GF/PDL roles

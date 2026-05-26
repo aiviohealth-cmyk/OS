@@ -161,16 +161,22 @@ export const dienstplanungApi = {
 
   getSubstitutionCandidates: (shiftId: string) =>
     apiClient
-      .get<{ candidates: SubstitutionCandidate[] }>(
-        `/api/v1/shifts/substitution-candidates?shiftId=${shiftId}`
-      )
+      .get<{
+        candidates: SubstitutionCandidate[];
+      }>(`/api/v1/shifts/substitution-candidates?shiftId=${shiftId}`)
       .then((r) => r.candidates),
 
   verifyPin: (staffId: string, pin: string) =>
-    apiClient.post<{ verified: boolean }>("/api/v1/self-service/verify-pin", { staffId, pin }),
+    apiClient.post<{ verified: boolean }>("/api/v1/self-service/verify-pin", {
+      staffId,
+      pin,
+    }),
 
   setPin: (staffId: string, pin: string) =>
-    apiClient.post<{ success: boolean }>("/api/v1/self-service/set-pin", { staffId, pin }),
+    apiClient.post<{ success: boolean }>("/api/v1/self-service/set-pin", {
+      staffId,
+      pin,
+    }),
 
   getSettings: () => apiClient.get<SelfServiceSettings>("/api/v1/self-service/settings"),
 

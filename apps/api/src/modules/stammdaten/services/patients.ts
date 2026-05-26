@@ -46,7 +46,10 @@ export class PatientsService {
     const db = await createTenantDb(this.tenantId);
 
     const results = await db
-      .select({ ...getTableColumns(patients), kostentraegerName: kostentraeger.name })
+      .select({
+        ...getTableColumns(patients),
+        kostentraegerName: kostentraeger.name,
+      })
       .from(patients)
       .leftJoin(kostentraeger, eq(patients.kostentraegerId, kostentraeger.id))
       .where(and(eq(patients.id, id), eq(patients.tenantId, this.tenantId)))
@@ -101,7 +104,10 @@ export class PatientsService {
 
     const [data, countResult] = await Promise.all([
       db
-        .select({ ...getTableColumns(patients), kostentraegerName: kostentraeger.name })
+        .select({
+          ...getTableColumns(patients),
+          kostentraegerName: kostentraeger.name,
+        })
         .from(patients)
         .leftJoin(kostentraeger, eq(patients.kostentraegerId, kostentraeger.id))
         .where(and(...whereConditions))

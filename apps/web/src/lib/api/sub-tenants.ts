@@ -67,7 +67,11 @@ export async function createTenantGroup(input: {
 
 export async function updateTenantGroup(
   id: string,
-  input: { name?: string; holdingName?: string; holdingAddress?: Record<string, unknown> }
+  input: {
+    name?: string;
+    holdingName?: string;
+    holdingAddress?: Record<string, unknown>;
+  }
 ): Promise<TenantGroup> {
   return apiClient.patch<TenantGroup>(`/api/v1/tenant-groups/${id}`, input);
 }

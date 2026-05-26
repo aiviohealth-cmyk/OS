@@ -18,9 +18,12 @@ export class OtpService {
 
   hashCode(code: string): string {
     const salt = randomBytes(16).toString("hex");
-    const hash = scryptSync(code, salt, 32, { N: 16384, r: 1, p: 1, maxmem: 67108864 }).toString(
-      "hex"
-    );
+    const hash = scryptSync(code, salt, 32, {
+      N: 16384,
+      r: 1,
+      p: 1,
+      maxmem: 67108864,
+    }).toString("hex");
     return `${salt}:${hash}`;
   }
 

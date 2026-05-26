@@ -7,14 +7,16 @@ import { autoAssignRoutes } from "./routes/auto-assign.js";
 import vehiclesRoutes from "./routes/vehicles.js";
 import { tripsRoutes } from "./routes/trips.js";
 import logbookRoutes from "./routes/logbook.js";
+import { registerCareContinuityRoutes } from "./routes/care-continuity.js";
 
 export async function registerToursModule(fastify: FastifyInstance) {
   console.log("🗺️  Registering Tours Module...");
 
   await fastify.register(async (instance) => {
-    // SSE must be registered before /:id route to avoid shadowing /live
+    console.log("🗺️  Registering Tours Module...");
+
     await sseRoutes(instance);
-    // Auto-assign route registered before /:id to avoid route conflicts
+    // Auto-assign route registered before /:id route to avoid route conflicts
     await autoAssignRoutes(instance);
     await toursRoutes(instance);
     await tourVersionsRoutes(instance);
@@ -22,6 +24,7 @@ export async function registerToursModule(fastify: FastifyInstance) {
     await vehiclesRoutes(instance);
     await tripsRoutes(instance);
     await logbookRoutes(instance);
+    await registerCareContinuityRoutes(instance);
   });
 
   console.log("✅ Tours Module registered");

@@ -65,6 +65,7 @@ export const PatientCreateSchema = z.object({
   lastName: z.string().min(1).max(100),
   dateOfBirth: z.string().date(), // YYYY-MM-DD
   gender: z.enum(["male", "female", "other"]).optional(),
+  salutation: SalutationEnum.optional(),
   pflegeGrad: PflegeGradEnum,
   pflegeGradSince: z.string().date().optional(),
   kostentraegerId: z.string().uuid(),

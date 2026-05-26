@@ -26,7 +26,13 @@ const STEP_LABELS: { label: string; short: string }[] = [
   { label: "Bankverbindung", short: "Bank" },
 ];
 
-function StepIndicator({ current, completed }: { current: SetupStep; completed: Set<number> }) {
+function StepIndicator({
+  current,
+  completed,
+}: {
+  current: SetupStep;
+  completed: Set<number>;
+}) {
   return (
     <nav aria-label="Fortschritt" className="mb-8">
       {/* Desktop: horizontal with labels */}

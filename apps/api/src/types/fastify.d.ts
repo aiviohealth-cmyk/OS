@@ -26,12 +26,13 @@ declare module "fastify" {
       request: import("fastify").FastifyRequest,
       reply: import("fastify").FastifyReply
     ) => Promise<void>;
+    db: any;
   }
 
   interface FastifySchema {
     description?: string;
     tags?: string[];
     summary?: string;
-    security?: Record<string, string[]>[];
+    security?: Record<string, string>[];
   }
 }

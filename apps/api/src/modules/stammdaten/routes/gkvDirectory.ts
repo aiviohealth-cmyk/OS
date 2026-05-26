@@ -23,7 +23,10 @@ export async function registerGkvDirectoryRoutes(fastify: any) {
     },
     async (request: FastifyRequest, reply: FastifyReply) => {
       try {
-        const { q, limit = 10 } = request.query as { q: string; limit?: number };
+        const { q, limit = 10 } = request.query as {
+          q: string;
+          limit?: number;
+        };
         const searchQuery = `%${q}%`;
 
         const results = await db

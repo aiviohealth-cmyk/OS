@@ -38,7 +38,9 @@ export async function registerListSubTenantsRoute(fastify: any) {
           type: "ambulant" as const,
           description: null as string | null,
           status: st.isDraft ? "draft" : st.isActive ? "active" : "inactive",
-          ...(includeStats && { stats: { employees: 0, patients: 0, tours: 0, kvClaims: 0 } }),
+          ...(includeStats && {
+            stats: { employees: 0, patients: 0, tours: 0, kvClaims: 0 },
+          }),
         }));
 
         return reply.code(200).send({ data: result });

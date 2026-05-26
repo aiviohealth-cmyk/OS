@@ -54,8 +54,10 @@ function SelfServiceSettingsSection() {
   });
 
   const updateMutation = useMutation({
-    mutationFn: (updates: { selfServiceEnabled?: boolean; availabilityFeatureEnabled?: boolean }) =>
-      dienstplanungApi.updateSettings(updates),
+    mutationFn: (updates: {
+      selfServiceEnabled?: boolean;
+      availabilityFeatureEnabled?: boolean;
+    }) => dienstplanungApi.updateSettings(updates),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["self-service-settings"] });
       setSaved(true);
@@ -141,7 +143,10 @@ function PinManagementSection() {
   const { staff: staffMembers } = useStaff();
   const [staffId, setStaffId] = useState("");
   const [pin, setPin] = useState("");
-  const [result, setResult] = useState<{ type: "success" | "error"; msg: string } | null>(null);
+  const [result, setResult] = useState<{
+    type: "success" | "error";
+    msg: string;
+  } | null>(null);
 
   const setPinMutation = useMutation({
     mutationFn: () => dienstplanungApi.setPin(staffId, pin),
@@ -234,9 +239,10 @@ function AdminDokumenteSection() {
   const [uploadYear, setUploadYear] = useState(String(new Date().getFullYear()));
   const [uploadMonth, setUploadMonth] = useState(String(new Date().getMonth() + 1));
   const [uploading, setUploading] = useState(false);
-  const [uploadMsg, setUploadMsg] = useState<{ type: "success" | "error"; text: string } | null>(
-    null
-  );
+  const [uploadMsg, setUploadMsg] = useState<{
+    type: "success" | "error";
+    text: string;
+  } | null>(null);
 
   const { data: docs = [], isLoading } = useQuery({
     queryKey: ["admin-employee-documents", filterStaffId, filterDocType],
@@ -263,7 +269,10 @@ function AdminDokumenteSection() {
         uploadYear ? Number(uploadYear) : undefined,
         uploadMonth ? Number(uploadMonth) : undefined
       );
-      setUploadMsg({ type: "success", text: "Dokument erfolgreich hochgeladen." });
+      setUploadMsg({
+        type: "success",
+        text: "Dokument erfolgreich hochgeladen.",
+      });
       if (fileRef.current) fileRef.current.value = "";
       queryClient.invalidateQueries({ queryKey: ["admin-employee-documents"] });
     } catch (err) {
@@ -345,7 +354,9 @@ function AdminDokumenteSection() {
               <option value="">—</option>
               {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((m) => (
                 <option key={m} value={m}>
-                  {new Date(0, m - 1).toLocaleString("de-DE", { month: "long" })}
+                  {new Date(0, m - 1).toLocaleString("de-DE", {
+                    month: "long",
+                  })}
                 </option>
               ))}
             </select>

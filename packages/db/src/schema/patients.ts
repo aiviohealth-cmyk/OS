@@ -1,17 +1,17 @@
 import {
+  date,
+  integer,
+  jsonb,
+  pgEnum,
   pgTable,
   text,
   timestamp,
   varchar,
-  date,
-  pgEnum,
-  integer,
-  jsonb,
-  boolean,
 } from "drizzle-orm/pg-core";
-import { tenants } from "./tenants.js";
+import { hkpStatusEnum } from "./hkp_verordnungen.js";
 import { kostentraeger } from "./kostentraeger.js";
 import { subTenants } from "./sub_tenants.js";
+import { tenants } from "./tenants.js";
 
 export const pflegeGradEnum = pgEnum("pflege_grad", [
   "pg0", // Beantragt
@@ -24,17 +24,27 @@ export const pflegeGradEnum = pgEnum("pflege_grad", [
 
 export const patientStatusEnum = pgEnum("patient_status", ["active", "inactive", "deceased"]);
 
+export const salutationTypeEnum = pgEnum("salutation_type", [
+  "herr",
+  "frau",
+  "divers",
+  "keine_angabe",
+]);
+
 // Patienten (Pflegebedürftige)
 export const patients = pgTable("patients", {
   id: text("id").primaryKey().default("gen_random_uuid()"),
   tenantId: text("tenant_id")
     .notNull()
     .references(() => tenants.id, { onDelete: "cascade" }),
-  subTenantId: text("sub_tenant_id").references(() => subTenants.id, { onDelete: "cascade" }),
+  subTenantId: text("sub_tenant_id").references(() => subTenants.id, {
+    onDelete: "cascade",
+  }),
   firstName: varchar("first_name", { length: 100 }).notNull(),
   lastName: varchar("last_name", { length: 100 }).notNull(),
   dateOfBirth: date("date_of_birth").notNull(),
   gender: varchar("gender", { length: 10 }), // 'male', 'female', 'other'
+  salutation: salutationTypeEnum("salutation").default("keine_angabe"),
   // Pflegegarde & Versicherung
   pflegeGrad: pflegeGradEnum("pflege_grad").notNull(),
   pflegeGradSince: date("pflege_grad_since"),
@@ -81,6 +91,9 @@ export const patients = pgTable("patients", {
   versorgungsende: date("versorgungsende"),
   // Sprachen
   spokenLanguages: text("spoken_languages").array().default([]),
+  // HKP-Verordnung (Überleitungsmanagement)
+  hkpStatus: hkpStatusEnum("hkp_status"),
+  hkpExpiryDate: date("hkp_expiry_date"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });

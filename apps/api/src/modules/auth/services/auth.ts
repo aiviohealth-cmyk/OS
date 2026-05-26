@@ -49,7 +49,12 @@ export class AuthService {
     const { tenantId, userId } = await this.db.transaction(async (tx: any) => {
       const [tenant] = await tx
         .insert(tenants)
-        .values({ name: tenantName, slug: tenantSlug, bundesland, ikNummer: ikNummer ?? null })
+        .values({
+          name: tenantName,
+          slug: tenantSlug,
+          bundesland,
+          ikNummer: ikNummer ?? null,
+        })
         .returning({ id: tenants.id });
 
       const [user] = await tx

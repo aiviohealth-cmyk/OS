@@ -34,20 +34,21 @@ export async function registerUpdateUserScopeRoute(fastify: any) {
           await db.delete(employeeSubTenants).where(eq(employeeSubTenants.employeeId, userId));
 
           if (body.subTenantIds.length > 0) {
-            await db
-              .insert(employeeSubTenants)
-              .values(
-                body.subTenantIds.map((subTenantId) => ({ employeeId: userId, subTenantId }))
-              );
+            await db.insert(employeeSubTenants).values(
+              body.subTenantIds.map((subTenantId) => ({
+                employeeId: userId,
+                subTenantId,
+              }))
+            );
           }
         }
 
         return reply.code(204).send();
       } catch (error) {
         if (error instanceof z.ZodError) {
-          return reply
-            .code(422)
-            .send({ error: { code: "VALIDATION_ERROR", message: error.message } });
+          return reply.code(422).send({
+            error: { code: "VALIDATION_ERROR", message: error.message },
+          });
         }
         const message = error instanceof Error ? error.message : "Failed to update user scope";
         return reply.code(500).send({ error: { code: "INTERNAL_ERROR", message } });

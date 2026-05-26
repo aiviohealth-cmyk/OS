@@ -102,3 +102,29 @@ export interface DashboardQueryParams {
   tenantId?: string; // optional tenant filter
   region?: string; // optional region filter
 }
+
+// Risk Cockpit (Assessment Due Status)
+export interface AssessmentDueStatus {
+  type: string;
+  status: "ok" | "due_soon" | "overdue";
+  dueDate: Date;
+  nextVisitDate: Date | null;
+  lastAssessmentDate: Date | null;
+  intervalDays: number | null;
+}
+
+export interface RiskCockpitResponse {
+  summary: {
+    total: number;
+    ok: number;
+    due_soon: number;
+    overdue: number;
+  };
+  patients: Array<{
+    patientId: string;
+    firstName: string;
+    lastName: string;
+    assessments: AssessmentDueStatus[];
+  }>;
+  generatedAt: string;
+}

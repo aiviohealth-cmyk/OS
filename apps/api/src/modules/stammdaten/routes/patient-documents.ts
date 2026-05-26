@@ -179,9 +179,9 @@ export async function registerPatientDocumentsRoutes(fastify: any) {
         });
       } catch (error) {
         if (error instanceof z.ZodError) {
-          return reply
-            .code(422)
-            .send({ error: { code: "VALIDATION_ERROR", message: error.message } });
+          return reply.code(422).send({
+            error: { code: "VALIDATION_ERROR", message: error.message },
+          });
         }
         return reply.code(400).send({
           error: {

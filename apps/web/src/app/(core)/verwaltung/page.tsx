@@ -739,7 +739,12 @@ export default function VerwaltungPage() {
         <CreateEditDialog
           isOpen={dialogState.isOpen}
           onClose={() =>
-            setDialogState({ isOpen: false, mode: "create", nodeType: null, parentNode: null })
+            setDialogState({
+              isOpen: false,
+              mode: "create",
+              nodeType: null,
+              parentNode: null,
+            })
           }
           mode={dialogState.mode}
           nodeType={dialogState.nodeType}

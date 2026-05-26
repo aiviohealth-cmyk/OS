@@ -332,7 +332,10 @@ export async function registerDoctorsRoutes(fastify: any) {
     async (request: FastifyRequest, reply: FastifyReply) => {
       try {
         const tenantId = (request.user as any).tenantId;
-        const { patientId, doctorId } = request.params as { patientId: string; doctorId: string };
+        const { patientId, doctorId } = request.params as {
+          patientId: string;
+          doctorId: string;
+        };
         const data = PatientDoctorUpdateSchema.parse(request.body);
 
         const service = new DoctorsService(tenantId);
@@ -389,7 +392,10 @@ export async function registerDoctorsRoutes(fastify: any) {
     async (request: FastifyRequest, reply: FastifyReply) => {
       try {
         const tenantId = (request.user as any).tenantId;
-        const { patientId, doctorId } = request.params as { patientId: string; doctorId: string };
+        const { patientId, doctorId } = request.params as {
+          patientId: string;
+          doctorId: string;
+        };
 
         const service = new DoctorsService(tenantId);
         await service.removeDoctorFromPatient(patientId, doctorId);

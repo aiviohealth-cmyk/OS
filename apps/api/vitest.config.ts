@@ -5,8 +5,7 @@ export default defineConfig({
     environment: "node",
     server: {
       deps: {
-        // Let Node resolve these natively — Vite can't process their ESM format
-        external: [/drizzle-orm/, /postgres/],
+        external: [/drizzle-orm/, /postgres/, /jose/],
       },
     },
   },

@@ -112,7 +112,13 @@ const TABS: { key: Tab; label: string }[] = [
   { key: "fuhrpark", label: "Fuhrparkverwaltung" },
 ];
 
-function TabBar({ active, onChange }: { active: Tab; onChange: (t: Tab) => void }) {
+function TabBar({
+  active,
+  onChange,
+}: {
+  active: Tab;
+  onChange: (t: Tab) => void;
+}) {
   return (
     <div className="flex border-b border-slate-200 dark:border-slate-700">
       {TABS.map((tab) => (
@@ -355,7 +361,10 @@ function OrgTab({
                 onChange={(value) => {
                   set("strasseHausnummer", value);
                   if (fieldErrors.strasseHausnummer)
-                    setFieldErrors({ ...fieldErrors, strasseHausnummer: undefined });
+                    setFieldErrors({
+                      ...fieldErrors,
+                      strasseHausnummer: undefined,
+                    });
                 }}
                 onSelect={(address) => {
                   const fullStreet = `${address.street} ${address.houseNumber}`.trim();
@@ -706,7 +715,9 @@ function LeistungenTab({ onSaved }: { onSaved: (msg: string) => void }) {
     setSaving(true);
     try {
       const aktivierteLkIds = items.filter((lk) => lk.isAktiviert).map((lk) => lk.id);
-      await apiClient.patch("/api/v1/settings/tenant/leistungskomplexe", { aktivierteLkIds });
+      await apiClient.patch("/api/v1/settings/tenant/leistungskomplexe", {
+        aktivierteLkIds,
+      });
       setDirty(false);
       onSaved("Leistungskataloge gespeichert");
     } catch {
@@ -875,7 +886,10 @@ function LeistungenTab({ onSaved }: { onSaved: (msg: string) => void }) {
                 <ToggleSwitch
                   checked={leistungsgrundlagen[lg.key]}
                   onCheckedChange={() =>
-                    setLeistungsgrundlagen((prev) => ({ ...prev, [lg.key]: !prev[lg.key] }))
+                    setLeistungsgrundlagen((prev) => ({
+                      ...prev,
+                      [lg.key]: !prev[lg.key],
+                    }))
                   }
                 />
                 <span className="text-sm text-slate-700 dark:text-slate-300">{lg.label}</span>
@@ -1731,7 +1745,10 @@ function FuhrparkTab({ onSaved }: { onSaved: (msg: string) => void }) {
       }>("/api/v1/users");
       setUsers(
         Array.isArray(result.data)
-          ? result.data.map((u) => ({ id: u.id, name: `${u.firstName} ${u.lastName}` }))
+          ? result.data.map((u) => ({
+              id: u.id,
+              name: `${u.firstName} ${u.lastName}`,
+            }))
           : []
       );
     } catch (err) {
@@ -2092,7 +2109,12 @@ function FuhrparkTab({ onSaved }: { onSaved: (msg: string) => void }) {
                   id="logbook-startedAt"
                   type="datetime-local"
                   value={logbookForm.startedAt}
-                  onChange={(e) => setLogbookForm({ ...logbookForm, startedAt: e.target.value })}
+                  onChange={(e) =>
+                    setLogbookForm({
+                      ...logbookForm,
+                      startedAt: e.target.value,
+                    })
+                  }
                   className="w-full border rounded px-3 py-2"
                   required
                 />
@@ -2105,7 +2127,12 @@ function FuhrparkTab({ onSaved }: { onSaved: (msg: string) => void }) {
                   id="logbook-mileage"
                   type="number"
                   value={logbookForm.startMileage}
-                  onChange={(e) => setLogbookForm({ ...logbookForm, startMileage: e.target.value })}
+                  onChange={(e) =>
+                    setLogbookForm({
+                      ...logbookForm,
+                      startMileage: e.target.value,
+                    })
+                  }
                   className="w-full border rounded px-3 py-2"
                 />
               </div>

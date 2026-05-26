@@ -35,7 +35,9 @@ export const sessions = pgTable("sessions", {
     .notNull()
     .references(() => staff.id, { onDelete: "restrict" }),
   tourId: text("tour_id").references(() => tours.id, { onDelete: "set null" }),
-  docEntryId: text("doc_entry_id").references(() => docEntries.id, { onDelete: "set null" }),
+  docEntryId: text("doc_entry_id").references(() => docEntries.id, {
+    onDelete: "set null",
+  }),
   status: sessionStatusEnum("status").notNull().default("active"),
   geofenceTrigger: boolean("geofence_trigger").notNull().default(false),
   startLat: doublePrecision("start_lat"),
@@ -55,7 +57,11 @@ export interface SessionReleaseData {
   vitalSigns?: Record<string, unknown>;
   completedLeistungen?: string[];
   pflegebericht?: string;
-  zusatzleistungen?: Array<{ code: string; description: string; confirmed: boolean }>;
+  zusatzleistungen?: Array<{
+    code: string;
+    description: string;
+    confirmed: boolean;
+  }>;
   // Items not completed (active denial by caregiver)
   uncompletedLeistungen?: Array<{ code: string; reason?: string }>;
 }

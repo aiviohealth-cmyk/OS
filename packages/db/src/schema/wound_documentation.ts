@@ -28,7 +28,9 @@ export const woundDocumentation = pgTable("wound_documentation", {
   createdBy: text("created_by")
     .notNull()
     .references(() => staff.id, { onDelete: "restrict" }),
-  reviewedBy: text("reviewed_by").references(() => staff.id, { onDelete: "set null" }),
+  reviewedBy: text("reviewed_by").references(() => staff.id, {
+    onDelete: "set null",
+  }),
   clientId: varchar("client_id", { length: 36 }).unique(),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),

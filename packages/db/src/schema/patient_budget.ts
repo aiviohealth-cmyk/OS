@@ -21,16 +21,28 @@ export const patientBudgetConfig = pgTable(
     validFrom: date("valid_from").notNull(),
     validUntil: date("valid_until"),
     pflegegrad: smallint("pflegegrad").notNull(),
-    sachleistungMonthlyMax: numeric("sachleistung_monthly_max", { precision: 10, scale: 2 })
+    sachleistungMonthlyMax: numeric("sachleistung_monthly_max", {
+      precision: 10,
+      scale: 2,
+    })
       .notNull()
       .default("0"),
-    entlastungsbetragMonthly: numeric("entlastungsbetrag_monthly", { precision: 10, scale: 2 })
+    entlastungsbetragMonthly: numeric("entlastungsbetrag_monthly", {
+      precision: 10,
+      scale: 2,
+    })
       .notNull()
       .default("125.00"),
-    verhinderungspflegeAnnual: numeric("verhinderungspflege_annual", { precision: 10, scale: 2 })
+    verhinderungspflegeAnnual: numeric("verhinderungspflege_annual", {
+      precision: 10,
+      scale: 2,
+    })
       .notNull()
       .default("0"),
-    pflegegeldMonthly: numeric("pflegegeld_monthly", { precision: 10, scale: 2 })
+    pflegegeldMonthly: numeric("pflegegeld_monthly", {
+      precision: 10,
+      scale: 2,
+    })
       .notNull()
       .default("0"),
     sgbVActive: boolean("sgb_v_active").notNull().default(false),

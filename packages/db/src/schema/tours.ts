@@ -16,12 +16,16 @@ export const tours = pgTable("tours", {
   tenantId: text("tenant_id")
     .notNull()
     .references(() => tenants.id, { onDelete: "cascade" }),
-  subTenantId: text("sub_tenant_id").references(() => subTenants.id, { onDelete: "cascade" }),
+  subTenantId: text("sub_tenant_id").references(() => subTenants.id, {
+    onDelete: "cascade",
+  }),
   date: date("date").notNull(),
   staffId: text("staff_id")
     .notNull()
     .references(() => staff.id, { onDelete: "restrict" }),
-  vehicleId: text("vehicle_id").references(() => vehicles.id, { onDelete: "set null" }),
+  vehicleId: text("vehicle_id").references(() => vehicles.id, {
+    onDelete: "set null",
+  }),
   status: tourStatusEnum("status").notNull().default("draft"),
   notes: text("notes"),
   deletedAt: timestamp("deleted_at", { withTimezone: true }),

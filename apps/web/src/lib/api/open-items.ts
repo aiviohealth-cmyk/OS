@@ -31,7 +31,9 @@ export interface OpenItemsSummary {
 }
 
 export async function getOpenItems(): Promise<OpenItemsSummary> {
-  const res = await fetch(`${BASE}/v1/billing/open-items`, { credentials: "include" });
+  const res = await fetch(`${BASE}/v1/billing/open-items`, {
+    credentials: "include",
+  });
   if (!res.ok) throw new Error("Failed to load open items");
   return res.json();
 }

@@ -1,5 +1,6 @@
 import type { FastifyRequest, FastifyReply } from "fastify";
 import { PatientsService } from "../services/patients.js";
+import { HkpStatusService } from "../services/patients/hkp-status.service.js";
 import {
   PatientCreateSchema,
   PatientUpdateSchema,
@@ -12,6 +13,40 @@ import { CareInterruptionsService } from "../services/care-interruptions.js";
 const eventsSvc = new EventsService();
 
 export async function registerPatientRoutes(fastify: any) {
+  // GET /api/v1/stammdaten/patients/:id/hkp-status - Get HKP status for patient
+  fastify.get(
+    "/api/v1/stammdaten/patients/:id/hkp-status",
+    {
+      onRequest: [fastify.authenticate],
+      schema: {
+        description: "Get current HKP status for a patient",
+        tags: ["Stammdaten"],
+        params: {
+          type: "object",
+          properties: { id: { type: "string" } },
+        },
+      },
+    },
+    async (request: FastifyRequest, reply: FastifyReply) => {
+      try {
+        const tenantId = (request.user as any).tenantId;
+        const { id } = request.params as { id: string };
+
+        const service = new HkpStatusService(tenantId);
+        const status = await service.getHkpStatus(id);
+
+        return reply.code(200).send({ data: status });
+      } catch (error) {
+        return reply.code(400).send({
+          error: {
+            code: "HKP_STATUS_ERROR",
+            message: error instanceof Error ? error.message : "Failed to get HKP status",
+          },
+        });
+      }
+    }
+  );
+
   // GET /api/v1/patients - List patients
   fastify.get(
     "/api/v1/patients",

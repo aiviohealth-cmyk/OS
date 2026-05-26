@@ -32,7 +32,9 @@ export const pflegevertraege = pgTable(
     careGoals: text("care_goals"),
     specialRequirements: text("special_requirements"),
     paymentTerms: text("payment_terms"),
-    signedByPatientAt: timestamp("signed_by_patient_at", { withTimezone: true }),
+    signedByPatientAt: timestamp("signed_by_patient_at", {
+      withTimezone: true,
+    }),
     signedByStaffAt: timestamp("signed_by_staff_at", { withTimezone: true }),
     deletedAt: timestamp("deleted_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),

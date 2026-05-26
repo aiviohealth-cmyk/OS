@@ -57,9 +57,9 @@ export async function registerLeistungsgrundlagenRoutes(fastify: any) {
 
         return reply.send({ leistungsgrundlagen });
       } catch (err) {
-        return reply
-          .code(500)
-          .send({ error: { code: "SERVER_ERROR", message: "Fehler beim Speichern" } });
+        return reply.code(500).send({
+          error: { code: "SERVER_ERROR", message: "Fehler beim Speichern" },
+        });
       }
     }
   );

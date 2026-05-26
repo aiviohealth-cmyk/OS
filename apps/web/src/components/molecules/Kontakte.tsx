@@ -213,7 +213,10 @@ function ContactForm({
             id={`${fieldId}-beziehung`}
             value={formData.relationship}
             onChange={(e) =>
-              setFormData({ ...formData, relationship: e.target.value as ContactType })
+              setFormData({
+                ...formData,
+                relationship: e.target.value as ContactType,
+              })
             }
             className="w-full px-2 py-1.5 bg-white border border-gray-200 rounded text-sm focus:outline-none focus:ring-2 focus:ring-blue-400"
           >

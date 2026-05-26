@@ -47,57 +47,57 @@ stammdaten/
 
 ### Patients
 
-| Method | Path | Description |
-|--------|------|-------------|
-| GET | `/api/v1/patients` | List with pagination, search, filters |
-| POST | `/api/v1/patients` | Create |
-| GET | `/api/v1/patients/:id` | Get details |
-| PATCH | `/api/v1/patients/:id` | Update |
-| DELETE | `/api/v1/patients/:id` | Soft delete |
+| Method | Path                   | Description                           |
+| ------ | ---------------------- | ------------------------------------- |
+| GET    | `/api/v1/patients`     | List with pagination, search, filters |
+| POST   | `/api/v1/patients`     | Create                                |
+| GET    | `/api/v1/patients/:id` | Get details                           |
+| PATCH  | `/api/v1/patients/:id` | Update                                |
+| DELETE | `/api/v1/patients/:id` | Soft delete                           |
 
 ### Staff
 
-| Method | Path | Description |
-|--------|------|-------------|
-| GET | `/api/v1/staff` | List |
-| POST | `/api/v1/staff` | Create |
-| GET | `/api/v1/staff/:id` | Get details |
-| PATCH | `/api/v1/staff/:id` | Update |
-| PUT | `/api/v1/staff/:id/availability` | Update availability schedule |
-| DELETE | `/api/v1/staff/:id` | Soft delete |
+| Method | Path                             | Description                  |
+| ------ | -------------------------------- | ---------------------------- |
+| GET    | `/api/v1/staff`                  | List                         |
+| POST   | `/api/v1/staff`                  | Create                       |
+| GET    | `/api/v1/staff/:id`              | Get details                  |
+| PATCH  | `/api/v1/staff/:id`              | Update                       |
+| PUT    | `/api/v1/staff/:id/availability` | Update availability schedule |
+| DELETE | `/api/v1/staff/:id`              | Soft delete                  |
 
 ### Contracts
 
-| Method | Path | Description |
-|--------|------|-------------|
-| GET | `/api/v1/contracts` | List |
-| POST | `/api/v1/contracts` | Create |
-| GET | `/api/v1/contracts/:id` | Get with Leistungen |
-| PATCH | `/api/v1/contracts/:id` | Update |
-| GET | `/api/v1/patients/:patientId/contracts` | Patient's contracts |
-| POST | `/api/v1/contracts/:id/leistungen` | Assign Leistungskomplex |
-| DELETE | `/api/v1/contracts/:id/leistungen/:lkId` | Unassign |
+| Method | Path                                     | Description             |
+| ------ | ---------------------------------------- | ----------------------- |
+| GET    | `/api/v1/contracts`                      | List                    |
+| POST   | `/api/v1/contracts`                      | Create                  |
+| GET    | `/api/v1/contracts/:id`                  | Get with Leistungen     |
+| PATCH  | `/api/v1/contracts/:id`                  | Update                  |
+| GET    | `/api/v1/patients/:patientId/contracts`  | Patient's contracts     |
+| POST   | `/api/v1/contracts/:id/leistungen`       | Assign Leistungskomplex |
+| DELETE | `/api/v1/contracts/:id/leistungen/:lkId` | Unassign                |
 
 ### Kostenträger
 
-| Method | Path | Description |
-|--------|------|-------------|
-| GET | `/api/v1/kostentraeger` | List with search/filter |
-| POST | `/api/v1/kostentraeger` | Create |
-| GET | `/api/v1/kostentraeger/:id` | Get |
-| GET | `/api/v1/kostentraeger/by-ik/:ikNummer` | Lookup by IK |
-| PATCH | `/api/v1/kostentraeger/:id` | Update |
-| PATCH | `/api/v1/kostentraeger/:id/active` | Toggle active |
+| Method | Path                                    | Description             |
+| ------ | --------------------------------------- | ----------------------- |
+| GET    | `/api/v1/kostentraeger`                 | List with search/filter |
+| POST   | `/api/v1/kostentraeger`                 | Create                  |
+| GET    | `/api/v1/kostentraeger/:id`             | Get                     |
+| GET    | `/api/v1/kostentraeger/by-ik/:ikNummer` | Lookup by IK            |
+| PATCH  | `/api/v1/kostentraeger/:id`             | Update                  |
+| PATCH  | `/api/v1/kostentraeger/:id/active`      | Toggle active           |
 
 ### Leistungskomplexe (Catalog)
 
-| Method | Path | Description |
-|--------|------|-------------|
-| GET | `/api/v1/leistungskomplexe` | List by Bundesland |
-| GET | `/api/v1/leistungskomplexe/:id` | Get |
-| GET | `/api/v1/leistungskomplexe/bundesland/:bld/catalog` | Full catalog |
-| GET | `/api/v1/leistungskomplexe/supported-bundeslaender` | Available states |
-| GET | `/api/v1/leistungskomplexe/:lkNumber/nrw` | NRW LK by number |
+| Method | Path                                                | Description        |
+| ------ | --------------------------------------------------- | ------------------ |
+| GET    | `/api/v1/leistungskomplexe`                         | List by Bundesland |
+| GET    | `/api/v1/leistungskomplexe/:id`                     | Get                |
+| GET    | `/api/v1/leistungskomplexe/bundesland/:bld/catalog` | Full catalog       |
+| GET    | `/api/v1/leistungskomplexe/supported-bundeslaender` | Available states   |
+| GET    | `/api/v1/leistungskomplexe/:lkNumber/nrw`           | NRW LK by number   |
 
 ## Authentication & Multi-Tenancy
 
@@ -202,6 +202,7 @@ curl -X POST http://localhost:3001/api/v1/contracts/{contractId}/leistungen \
 ## Database Schema
 
 All entities are stored in PostgreSQL with:
+
 - **tenant_id** for multi-tenant isolation (RLS enforced)
 - **created_at**, **updated_at** timestamps
 - **deleted_at** for soft-delete (NULL = active)
@@ -227,6 +228,7 @@ pnpm test apps/api
 ### Seed Data
 
 Test fixtures are pre-populated via `packages/db/seeds/stammdaten.ts`:
+
 - 20 test patients
 - 10 test staff members
 - 3 test Kostenträger (AOK, DAK, TK)

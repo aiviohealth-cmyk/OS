@@ -20,7 +20,11 @@ export interface User {
   gender?: string | null;
   phone?: string | null;
   mobilePhone?: string | null;
-  emergencyContact?: { name?: string; relationship?: string; phone?: string } | null;
+  emergencyContact?: {
+    name?: string;
+    relationship?: string;
+    phone?: string;
+  } | null;
   // Address
   street?: string | null;
   houseNumber?: string | null;
@@ -69,7 +73,10 @@ export async function updateUserScope(
   scopeLevel: User["scopeLevel"],
   subTenantIds: string[]
 ): Promise<void> {
-  await apiClient.put(`/api/v1/users/${userId}/scope`, { scopeLevel, subTenantIds });
+  await apiClient.put(`/api/v1/users/${userId}/scope`, {
+    scopeLevel,
+    subTenantIds,
+  });
 }
 
 export interface UpdateUserStaffInput {
@@ -85,7 +92,11 @@ export interface UpdateUserStaffInput {
   gender?: "male" | "female" | "other" | null;
   phone?: string | null;
   mobilePhone?: string | null;
-  emergencyContact?: { name?: string; relationship?: string; phone?: string } | null;
+  emergencyContact?: {
+    name?: string;
+    relationship?: string;
+    phone?: string;
+  } | null;
   // Address
   street?: string | null;
   houseNumber?: string | null;
@@ -114,10 +125,9 @@ export async function updateUserStaff(
   userId: string,
   data: UpdateUserStaffInput
 ): Promise<Partial<User> & { id: string }> {
-  const response = await apiClient.patch<{ data: Partial<User> & { id: string } }>(
-    `/api/v1/users/${userId}/staff`,
-    data
-  );
+  const response = await apiClient.patch<{
+    data: Partial<User> & { id: string };
+  }>(`/api/v1/users/${userId}/staff`, data);
   return response.data;
 }
 

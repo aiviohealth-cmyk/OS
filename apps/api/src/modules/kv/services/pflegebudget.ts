@@ -148,7 +148,11 @@ export class PflegebudgetService {
   async checkBudget(
     patientId: string,
     additionalMonthlyCents: number
-  ): Promise<{ withinBudget: boolean; remainingCents: number; pgBudgetCents: number }> {
+  ): Promise<{
+    withinBudget: boolean;
+    remainingCents: number;
+    pgBudgetCents: number;
+  }> {
     const [patient] = await db
       .select({ pflegeGrad: patients.pflegeGrad })
       .from(patients)

@@ -17,9 +17,13 @@ function parseOrReply<T>(fn: () => T, reply: FastifyReply): T | null {
     return fn();
   } catch (err) {
     if (err instanceof ZodError) {
-      reply
-        .code(422)
-        .send({ error: { code: "VALIDATION_ERROR", message: err.message, issues: err.issues } });
+      reply.code(422).send({
+        error: {
+          code: "VALIDATION_ERROR",
+          message: err.message,
+          issues: err.issues,
+        },
+      });
       return null;
     }
     throw err;
@@ -33,7 +37,10 @@ function requireRole(roles: string[]) {
     const role = (request.user as any).role;
     if (!roles.includes(role)) {
       reply.code(403).send({
-        error: { code: "FORBIDDEN", message: "Insufficient role for this action" },
+        error: {
+          code: "FORBIDDEN",
+          message: "Insufficient role for this action",
+        },
       });
     }
   };
@@ -215,7 +222,10 @@ export async function registerCarePlansRoutes(fastify: FastifyInstance) {
     auth,
     async (request: FastifyRequest, reply: FastifyReply) => {
       const tenantId = (request.user as any).tenantId as TenantId;
-      const { planId, itemId } = request.params as { planId: string; itemId: string };
+      const { planId, itemId } = request.params as {
+        planId: string;
+        itemId: string;
+      };
       const body = parseOrReply(() => UpdateCarePlanItemSchema.parse(request.body), reply);
       if (body === null) return;
       const svc = new LeistungsplanungService(tenantId);
@@ -236,7 +246,10 @@ export async function registerCarePlansRoutes(fastify: FastifyInstance) {
     auth,
     async (request: FastifyRequest, reply: FastifyReply) => {
       const tenantId = (request.user as any).tenantId as TenantId;
-      const { planId, itemId } = request.params as { planId: string; itemId: string };
+      const { planId, itemId } = request.params as {
+        planId: string;
+        itemId: string;
+      };
       const svc = new LeistungsplanungService(tenantId);
       try {
         await svc.deleteItem(planId, itemId);

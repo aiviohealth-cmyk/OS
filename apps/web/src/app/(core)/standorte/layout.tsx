@@ -4,7 +4,11 @@ import { usePathname } from "next/navigation";
 import { useSubTenant } from "@/contexts/SubTenantContext";
 import StandortSelector from "@/components/organismen/StandortSelector";
 
-export default function StandorteLayout({ children }: { children: React.ReactNode }) {
+export default function StandorteLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   const { subTenants } = useSubTenant();
   const pathname = usePathname();
   const hideSelector = pathname?.includes("/nutzerverwaltung");

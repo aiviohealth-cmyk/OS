@@ -37,6 +37,7 @@ Atoms (Single, reusable UI elements)
 ### State Management
 
 **Global State:**
+
 - `useSchedule`: Daily task list and management
 - `usePatients`: Patient master data
 - `useOfflineSync`: Offline sync status and error handling
@@ -44,6 +45,7 @@ Atoms (Single, reusable UI elements)
 - `useTourDetail`: Active visit state and timing
 
 **Form State:**
+
 - `useFormValidation`: Form validation, touched state, and error handling
 
 ## Key Features
@@ -53,11 +55,13 @@ Atoms (Single, reusable UI elements)
 The application works completely offline and automatically syncs when connectivity is restored.
 
 **Implementation:**
+
 - `useOfflineSync` hook manages sync queue and online status
 - Service worker handles offline detection
 - IndexedDB for local data persistence
 
 **Error Recovery:**
+
 - Network errors trigger `SyncErrorModal`
 - Automatic retry with manual override option
 - Detailed error classification (network, conflict, validation, server, unknown)
@@ -77,17 +81,17 @@ const MyForm: React.FC = () => {
     },
     validate: (values) => {
       const errors: Record<string, string> = {}
-      
+
       if (!values.name) {
         errors.name = 'Name is required'
       }
-      
+
       if (!values.email) {
         errors.email = 'Email is required'
       } else if (!isValidEmail(values.email)) {
         errors.email = 'Invalid email'
       }
-      
+
       return errors
     },
     onSubmit: async (values) => {
@@ -132,7 +136,7 @@ const MyScreen: React.FC = () => {
   return (
     <>
       <MainContent />
-      
+
       {offlineSync.error && (
         <SyncErrorModal
           isOpen={true}
@@ -296,12 +300,14 @@ apps/web/src/
 ## Testing
 
 ### Component Testing
+
 - Test with different screen sizes (mobile, tablet)
 - Test dark mode
 - Test error states and recovery
 - Test keyboard navigation
 
 ### Offline Testing
+
 - Use DevTools offline mode
 - Queue multiple operations
 - Test sync on reconnection
@@ -346,16 +352,19 @@ Badge components show current state with consistent color scheme across the app.
 ## Troubleshooting
 
 ### Form not validating
+
 - Ensure validation function returns errors object
 - Check that field name matches input name prop
 - Verify touched state is being set on blur
 
 ### Sync errors not showing
+
 - Check useOfflineSync hook returns error state
 - Verify SyncErrorModal is rendered conditionally
 - Ensure clearError is called on modal close
 
 ### Offline mode not working
+
 - Check Service Worker registration
 - Verify IndexedDB is available
 - Test with DevTools offline mode

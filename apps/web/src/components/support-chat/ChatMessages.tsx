@@ -40,7 +40,10 @@ export const ChatMessages: React.FC<ChatMessagesProps> = ({ messages }) => {
                   message.sender === "user" ? "text-right" : "text-left"
                 }`}
               >
-                {message.timestamp.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
+                {message.timestamp.toLocaleTimeString([], {
+                  hour: "2-digit",
+                  minute: "2-digit",
+                })}
               </div>
             </div>
           </div>

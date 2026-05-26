@@ -56,7 +56,10 @@ export async function unverplanteLeistungenRoutes(fastify: FastifyInstance) {
       const tenantId = request.user?.tenantId;
       if (!tenantId) return reply.status(401).send({ error: "Unauthorized" });
 
-      const { patientId, planId } = request.params as { patientId: string; planId: string };
+      const { patientId, planId } = request.params as {
+        patientId: string;
+        planId: string;
+      };
       if (!(await verifyPlanOwnership(tenantId, patientId, planId))) {
         return reply.status(404).send({ error: "Plan not found" });
       }
@@ -74,7 +77,10 @@ export async function unverplanteLeistungenRoutes(fastify: FastifyInstance) {
       if (!tenantId) return reply.status(401).send({ error: "Unauthorized" });
 
       try {
-        const { patientId, planId } = request.params as { patientId: string; planId: string };
+        const { patientId, planId } = request.params as {
+          patientId: string;
+          planId: string;
+        };
         if (!(await verifyPlanOwnership(tenantId, patientId, planId))) {
           return reply.status(404).send({ error: "Plan not found" });
         }
@@ -154,7 +160,10 @@ export async function unverplanteLeistungenRoutes(fastify: FastifyInstance) {
       const tenantId = request.user?.tenantId;
       if (!tenantId) return reply.status(401).send({ error: "Unauthorized" });
 
-      const { patientId, planId } = request.params as { patientId: string; planId: string };
+      const { patientId, planId } = request.params as {
+        patientId: string;
+        planId: string;
+      };
       if (!(await verifyPlanOwnership(tenantId, patientId, planId))) {
         return reply.status(404).send({ error: "Plan not found" });
       }

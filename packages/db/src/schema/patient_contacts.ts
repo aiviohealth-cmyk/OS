@@ -6,6 +6,7 @@ export const contactRelationshipEnum = pgEnum("contact_relationship", [
   "friend", // Freund
   "legal_guardian", // Vormund
   "doctor", // Behandelnder Arzt
+  "tandem_care", // Tandem-Care (Beziehungsgestaltung/Demenz)
   "other", // Sonstige
 ]);
 

@@ -34,7 +34,10 @@ export async function einsatzAssignmentsRoutes(fastify: FastifyInstance) {
       const tenantId = request.user?.tenantId;
       if (!tenantId) return reply.status(401).send({ error: "Unauthorized" });
 
-      const { planId } = request.params as { patientId: string; planId: string };
+      const { planId } = request.params as {
+        patientId: string;
+        planId: string;
+      };
       const svc = new EinsatzAssignmentService(tenantId);
       return reply.send(await svc.getByPlan(planId));
     }
@@ -48,7 +51,10 @@ export async function einsatzAssignmentsRoutes(fastify: FastifyInstance) {
       if (!tenantId) return reply.status(401).send({ error: "Unauthorized" });
 
       try {
-        const { planId } = request.params as { patientId: string; planId: string };
+        const { planId } = request.params as {
+          patientId: string;
+          planId: string;
+        };
         const body = upsertBodySchema.parse(request.body);
         const svc = new EinsatzAssignmentService(tenantId);
         const result = await svc.upsert(planId, body as EinsatzAssignmentInput);

@@ -12,12 +12,18 @@ export async function registerPatientBudgetsRoutes(fastify: FastifyInstance) {
     async (request: FastifyRequest, reply: FastifyReply) => {
       const tenantId = (request.user as any).tenantId as TenantId;
       const { id: patientId } = request.params as { id: string };
-      const { year, month } = request.query as { year?: string; month?: string };
+      const { year, month } = request.query as {
+        year?: string;
+        month?: string;
+      };
 
       if (!year || !month) {
-        return reply
-          .code(400)
-          .send({ error: { code: "MISSING_PARAMS", message: "year and month are required" } });
+        return reply.code(400).send({
+          error: {
+            code: "MISSING_PARAMS",
+            message: "year and month are required",
+          },
+        });
       }
 
       const yearNum = Number.parseInt(year, 10);
@@ -31,9 +37,9 @@ export async function registerPatientBudgetsRoutes(fastify: FastifyInstance) {
         monthNum < 1 ||
         monthNum > 12
       ) {
-        return reply
-          .code(400)
-          .send({ error: { code: "INVALID_PARAMS", message: "Invalid year or month" } });
+        return reply.code(400).send({
+          error: { code: "INVALID_PARAMS", message: "Invalid year or month" },
+        });
       }
 
       try {

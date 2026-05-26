@@ -241,7 +241,9 @@ export class LeistungsplanungService {
     const [result] = await db
       .update(carePlanItems)
       .set({
-        ...(data.description !== undefined && { description: data.description }),
+        ...(data.description !== undefined && {
+          description: data.description,
+        }),
         ...(data.leistungskomplexId !== undefined && {
           leistungskomplexId: data.leistungskomplexId,
         }),
@@ -258,8 +260,12 @@ export class LeistungsplanungService {
         ...(data.zeitfensterBis !== undefined && {
           zeitfensterBis: data.zeitfensterBis,
         }),
-        ...(data.frequenzArt !== undefined && { frequenzArt: data.frequenzArt }),
-        ...(data.frequenzWert !== undefined && { frequenzWert: data.frequenzWert }),
+        ...(data.frequenzArt !== undefined && {
+          frequenzArt: data.frequenzArt,
+        }),
+        ...(data.frequenzWert !== undefined && {
+          frequenzWert: data.frequenzWert,
+        }),
         ...(data.sgbType !== undefined && { sgbType: data.sgbType }),
         ...(data.budgetArt !== undefined && { budgetArt: data.budgetArt }),
       } as any)

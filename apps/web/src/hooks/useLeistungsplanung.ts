@@ -109,7 +109,9 @@ export function useCreateCarePlan(patientId: string) {
   return useMutation({
     mutationFn: (input: CreateCarePlanInput) => createCarePlan(patientId, input),
     onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ["leistungsplanung", "list", patientId] });
+      qc.invalidateQueries({
+        queryKey: ["leistungsplanung", "list", patientId],
+      });
     },
   });
 }

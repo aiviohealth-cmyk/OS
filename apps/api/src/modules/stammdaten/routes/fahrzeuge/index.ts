@@ -99,7 +99,10 @@ async function fahrzeugeRoutes(fastify: FastifyInstance) {
             },
             capacityPersons: { type: "number" },
             notes: { type: "string" },
-            status: { type: "string", enum: ["active", "inactive", "in_maintenance"] },
+            status: {
+              type: "string",
+              enum: ["active", "inactive", "in_maintenance"],
+            },
           },
         },
         response: {

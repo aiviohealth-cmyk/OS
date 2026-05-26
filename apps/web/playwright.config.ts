@@ -37,7 +37,8 @@ export default defineConfig({
         timeout: 120_000,
         env: {
           // Minimal stubs so Next.js starts in CI without a real backend
-          NEXT_PUBLIC_API_URL: process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000",
+          NEXT_PUBLIC_API_URL:
+            process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000",
         },
       }
     : undefined,

@@ -72,7 +72,11 @@ export async function registerPatientCarePeriodsRoutes(fastify: any) {
         };
 
         const service = new PatientCarePeriodsService(tenantId);
-        const period = await service.create(id, { startDate, endDate, reasonForInterruption });
+        const period = await service.create(id, {
+          startDate,
+          endDate,
+          reasonForInterruption,
+        });
 
         return reply.code(201).send({
           data: period,
@@ -116,7 +120,10 @@ export async function registerPatientCarePeriodsRoutes(fastify: any) {
     async (request: FastifyRequest, reply: FastifyReply) => {
       try {
         const tenantId = (request.user as any).tenantId;
-        const { id, periodId } = request.params as { id: string; periodId: string };
+        const { id, periodId } = request.params as {
+          id: string;
+          periodId: string;
+        };
         const { startDate, endDate, reasonForInterruption } = request.body as {
           startDate?: string;
           endDate?: string | null;

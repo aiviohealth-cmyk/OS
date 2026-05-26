@@ -37,7 +37,10 @@ describe("createTourSchema", () => {
   });
 
   it("defaults status to undefined (optional)", () => {
-    const result = createTourSchema.safeParse({ staffId: "s1", date: "2026-05-01" });
+    const result = createTourSchema.safeParse({
+      staffId: "s1",
+      date: "2026-05-01",
+    });
     expect(result.success).toBe(true);
     if (result.success) expect(result.data.status).toBeUndefined();
   });
@@ -48,13 +51,20 @@ describe("createTourSchema", () => {
   });
 
   it("rejects badly formatted date", () => {
-    const result = createTourSchema.safeParse({ staffId: "s1", date: "01.05.2026" });
+    const result = createTourSchema.safeParse({
+      staffId: "s1",
+      date: "01.05.2026",
+    });
     expect(result.success).toBe(false);
   });
 
   it("accepts all valid status values", () => {
     for (const status of ["draft", "scheduled", "in_progress", "completed"] as const) {
-      const result = createTourSchema.safeParse({ staffId: "s1", date: "2026-05-01", status });
+      const result = createTourSchema.safeParse({
+        staffId: "s1",
+        date: "2026-05-01",
+        status,
+      });
       expect(result.success).toBe(true);
     }
   });

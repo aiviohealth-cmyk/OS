@@ -88,7 +88,10 @@ describe("ZUSATZ_KOERPERPFLEGE_ERWEITERT (SGB XI)", () => {
     const db = makeMockDb({});
     const result = await runPrecheck(db, {
       zusatzleistungen: [
-        { code: "ZUSATZ_KOERPERPFLEGE_ERWEITERT", description: "Dusche statt Teilwäsche" },
+        {
+          code: "ZUSATZ_KOERPERPFLEGE_ERWEITERT",
+          description: "Dusche statt Teilwäsche",
+        },
       ],
     });
     expect(result.items[0]?.status).toBe("OK");
@@ -104,7 +107,10 @@ describe("ZUSATZ_KOERPERPFLEGE_ERWEITERT (SGB XI)", () => {
     });
     const result = await runPrecheck(db, {
       zusatzleistungen: [
-        { code: "ZUSATZ_KOERPERPFLEGE_ERWEITERT", description: "Erweiterte Körperpflege" },
+        {
+          code: "ZUSATZ_KOERPERPFLEGE_ERWEITERT",
+          description: "Erweiterte Körperpflege",
+        },
       ],
     });
     expect(result.items[0]?.status).toBe("ABGELEHNT");

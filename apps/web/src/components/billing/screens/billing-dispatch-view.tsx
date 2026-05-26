@@ -224,7 +224,15 @@ function PaymentTermsSelector({
 
 // ─── DTA-Versand Tab ──────────────────────────────────────────────────────────
 
-function DTATab({ periodId, year, month }: { periodId: string; year: number; month: number }) {
+function DTATab({
+  periodId,
+  year,
+  month,
+}: {
+  periodId: string;
+  year: number;
+  month: number;
+}) {
   const [jobStates, setJobStates] = useState<Record<string, DTAJobState>>({});
   const [allBatchJobIds, setAllBatchJobIds] = useState<Record<string, string>>({});
 

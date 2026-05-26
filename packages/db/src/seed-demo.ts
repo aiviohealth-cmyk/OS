@@ -234,7 +234,11 @@ if (existing.length === 0) {
 // Avoid touching slug to prevent conflicts with other tenants.
 await db
   .update(schema.tenants)
-  .set({ name: "Pflegedienst Sonnenschein GmbH", bundesland: "NRW", ikNummer: "260123456" })
+  .set({
+    name: "Pflegedienst Sonnenschein GmbH",
+    bundesland: "NRW",
+    ikNummer: "260123456",
+  })
   .where(eq(schema.tenants.id, effectiveTenantId));
 console.log(`✅ Tenant name ensured: Pflegedienst Sonnenschein GmbH (${effectiveTenantId})`);
 
@@ -364,7 +368,12 @@ if (existingGkv.length === 0) {
     { name: "AOK PLUS", type: "AOK" },
     { name: "AOK Hessen", type: "AOK" },
     { name: "AOK Niedersachsen", type: "AOK" },
-    { name: "Techniker Krankenkasse", shortName: "TK", ikNummer: "261101220", type: "TK" },
+    {
+      name: "Techniker Krankenkasse",
+      shortName: "TK",
+      ikNummer: "261101220",
+      type: "TK",
+    },
     { name: "Barmer", ikNummer: "260400397", type: "Barmer" },
     { name: "DAK-Gesundheit", ikNummer: "260600352", type: "DAK" },
     {
@@ -379,7 +388,12 @@ if (existingGkv.length === 0) {
       ikNummer: "260101220",
       type: "HEK",
     },
-    { name: "HMK – Heimat Krankenkasse", shortName: "HMK", ikNummer: "260310358", type: "HMK" },
+    {
+      name: "HMK – Heimat Krankenkasse",
+      shortName: "HMK",
+      ikNummer: "260310358",
+      type: "HMK",
+    },
     { name: "Pronova BKK", type: "BKK" },
     { name: "Siemens BKK", type: "BKK" },
     { name: "Bosch BKK", type: "BKK" },

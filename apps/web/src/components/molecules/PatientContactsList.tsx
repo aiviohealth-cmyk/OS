@@ -181,7 +181,11 @@ export function PatientContactsList({ patientId }: PatientContactsListProps) {
                 value={editingContact.relationship}
                 onChange={(e) =>
                   setEditingContact(
-                    (prev) => prev && { ...prev, relationship: e.target.value as ContactType }
+                    (prev) =>
+                      prev && {
+                        ...prev,
+                        relationship: e.target.value as ContactType,
+                      }
                   )
                 }
                 className="w-full px-3 py-1.5 border border-gray-300 rounded text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"

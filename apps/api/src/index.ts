@@ -1,44 +1,7 @@
 import { runMigrations } from "@aivio/db";
-import Fastify, { type FastifyRequest, type FastifyReply } from "fastify";
-import cors from "@fastify/cors";
-import helmet from "@fastify/helmet";
-import jwt from "@fastify/jwt";
-import multipart from "@fastify/multipart";
-import rateLimit from "@fastify/rate-limit";
 import cron from "node-cron";
-import * as fs from "node:fs/promises";
-import * as nodePath from "node:path";
-import { registerAuthModule } from "./modules/auth/index.js";
-import { registerStammdatenModule } from "./modules/stammdaten/index.js";
-import { LOCAL_UPLOADS_DIR } from "./modules/documentation/services/storage.js";
-import { registerEventsRoutes } from "./modules/events/index.js";
-import { registerBillingModule } from "./modules/billing/index.js";
-import { registerDashboardRoutes } from "./modules/dashboards/index.js";
-import { registerDocumentationRoutes } from "./modules/documentation/index.js";
-import { registerVoiceRoutes } from "./modules/voice/index.js";
-import { registerToursModule } from "./modules/tours/index.js";
-import { registerEmailModule } from "./modules/email/index.js";
-import { registerKvModule } from "./modules/kv/index.js";
-import { registerDienstplanungModule } from "./modules/dienstplanung/index.js";
-import { registerStripeModule } from "./modules/stripe/index.js";
-import { requireActiveBilling } from "./middleware/requireActiveBilling.js";
-import { registerSessionsModule } from "./modules/sessions/index.js";
-import { registerZusatzleistungenModule } from "./modules/zusatzleistungen/index.js";
-import { registerTiModule } from "./modules/ti/index.js";
-import { registerLeistungsplanungModule } from "./modules/leistungsplanung/index.js";
-import { registerOnboardingModule } from "./modules/onboarding/index.js";
-import { registerSelfServiceModule } from "./modules/self-service/index.js";
-import { registerUsersModule } from "./modules/users/index.js";
-import { registerSubTenantsModule } from "./modules/sub-tenants/index.js";
-import { registerImportModule } from "./modules/import/index.js";
-import { registerTenantGroupsModule } from "./modules/tenant-groups/index.js";
-import { registerReportsModule } from "./modules/reports/index.js";
-import { registerReportingModule } from "./modules/reporting/index.js";
+import { build } from "./app.js";
 import { EmailDispatchService } from "./modules/email/services/email-dispatch.service.js";
-
-const emailDispatchService = new EmailDispatchService();
-
-const isDev = process.env["NODE_ENV"] === "development";
 
 // Run DB migrations on startup so they are always applied before serving traffic.
 const dbUrl = process.env["DATABASE_URL"];
@@ -144,70 +107,11 @@ await runMigrations(dbUrl);
   `);
 }
 
-const app = Fastify({
-  logger: isDev
-    ? {
-        level: process.env["LOG_LEVEL"] ?? "debug",
-        transport: { target: "pino-pretty" },
-      }
-    : {
-        level: process.env["LOG_LEVEL"] ?? "info",
-      },
-});
-
-// Security & middleware
-await app.register(helmet);
-await app.register(cors, {
-  origin: process.env["APP_URL"] ?? "http://localhost:3000",
-  credentials: true,
-});
-await app.register(rateLimit, {
-  max: 100,
-  timeWindow: "1 minute",
-});
 const jwtSecret = process.env["JWT_SECRET"];
 if (!jwtSecret) throw new Error("JWT_SECRET is required");
-await app.register(jwt, { secret: jwtSecret });
-await app.register(multipart, {
-  limits: {
-    fileSize: 10 * 1024 * 1024, // 10 MB max (covers imports, logos, and documents)
-  },
-});
 
-// JWT authenticate decorator — used by all protected route handlers via onRequest
-app.decorate("authenticate", async (request: FastifyRequest, reply: FastifyReply) => {
-  try {
-    await request.jwtVerify();
-  } catch (err) {
-    reply.send(err);
-  }
-});
-
-// Billing gate — returns HTTP 402 for tenants with expired subscription/trial.
-// Exempt: /api/auth/*, /api/billing/*, /api/webhooks/*, /health
-app.addHook("preHandler", requireActiveBilling);
-
-// Health check
-app.get("/health", async () => {
-  return { status: "ok", version: process.env["npm_package_version"] ?? "0.0.1" };
-});
-
-// Local file uploads — active only when S3 is not configured (e.g. staging without S3 creds)
-app.get("/api/v1/uploads/*", async (request: FastifyRequest, reply: FastifyReply) => {
-  const key = (request.params as Record<string, string>)["*"] ?? "";
-  const safePath = nodePath.normalize(key).replace(/^(\.\.(\/|\\|$))+/, "");
-  const filePath = nodePath.join(LOCAL_UPLOADS_DIR, safePath);
-  try {
-    const [content, contentType] = await Promise.all([
-      fs.readFile(filePath),
-      fs.readFile(`${filePath}.type`, "utf-8").catch(() => "application/octet-stream"),
-    ]);
-    reply.header("Cache-Control", "public, max-age=31536000, immutable");
-    return reply.type(contentType).send(content);
-  } catch {
-    return reply.code(404).send({ error: "Not found" });
-  }
-});
+const emailDispatchService = new EmailDispatchService();
+const app = await build({ jwtSecret, emailDispatchService });
 
 // Email sequence dispatch: runs every minute to find and send due scheduled emails.
 cron.schedule(
@@ -227,32 +131,6 @@ cron.schedule(
   },
   { timezone: "UTC" }
 );
-
-// Register modules
-await registerAuthModule(app);
-await registerStammdatenModule(app);
-await registerBillingModule(app);
-await registerEventsRoutes(app);
-await registerDashboardRoutes(app);
-await registerDocumentationRoutes(app);
-await registerVoiceRoutes(app);
-await registerToursModule(app);
-await registerEmailModule(app, emailDispatchService);
-await registerKvModule(app);
-await registerDienstplanungModule(app);
-await registerStripeModule(app);
-await registerSessionsModule(app);
-await registerZusatzleistungenModule(app);
-await registerTiModule(app);
-await registerLeistungsplanungModule(app);
-await registerOnboardingModule(app);
-await registerSelfServiceModule(app);
-await registerUsersModule(app);
-await registerSubTenantsModule(app);
-await registerImportModule(app);
-await registerTenantGroupsModule(app);
-await registerReportsModule(app);
-await registerReportingModule(app);
 
 // Start server
 const PORT = Number(process.env["PORT"] ?? 3001);

@@ -5,7 +5,10 @@ import { getOpenItems } from "@/lib/api/open-items";
 import type { OpenItem } from "@/lib/api/open-items";
 
 function formatEUR(cents: number) {
-  return (cents / 100).toLocaleString("de-DE", { style: "currency", currency: "EUR" });
+  return (cents / 100).toLocaleString("de-DE", {
+    style: "currency",
+    currency: "EUR",
+  });
 }
 
 function OverdueBadge({ days }: { days: number }) {
