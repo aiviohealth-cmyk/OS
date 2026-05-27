@@ -1,8 +1,8 @@
-import { type createTenantDb, tiKimNachrichten, tiEinrichtungen, eq, and, desc } from "@aivio/db";
+import { and, type createTenantDb, desc, eq, tiEinrichtungen, tiKimNachrichten } from "@aivio/db";
 import type { TenantId } from "@aivio/db";
+import { TiGatewayNotConfiguredError } from "../gateway/stub.adapter.js";
 import type { TiGatewayAdapter } from "../gateway/ti-gateway.interface.js";
 import type { KimSend } from "../schemas/index.js";
-import { TiGatewayNotConfiguredError } from "../gateway/stub.adapter.js";
 
 type TenantDb = Awaited<ReturnType<typeof createTenantDb>>;
 

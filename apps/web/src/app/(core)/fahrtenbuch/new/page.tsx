@@ -25,6 +25,7 @@ function NewFahrtForm() {
     notes: "",
   });
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const [vehicles, setVehicles] = useState<any[]>([]);
   const currentUser = getStoredUser();
 
@@ -57,6 +58,7 @@ function NewFahrtForm() {
     if (!validate()) return;
 
     setLoading(true);
+    setSubmitError(null);
     try {
       await fahrtenbuchAPI.createLogbookEntry({
         vehicleId: formData.vehicleId,
@@ -72,6 +74,7 @@ function NewFahrtForm() {
       router.push("/fahrtenbuch");
     } catch (error) {
       console.error("Failed to create entry:", error);
+      setSubmitError("Speichern fehlgeschlagen. Bitte versuche es erneut.");
     } finally {
       setLoading(false);
     }
@@ -169,6 +172,8 @@ function NewFahrtForm() {
           onChange={(e) => handleChange("notes", e.target.value)}
           placeholder="Zusätzliche Informationen"
         />
+
+        {submitError && <p className="text-red-500 text-sm mt-1">{submitError}</p>}
 
         <div className="flex gap-3 pt-4">
           <Button

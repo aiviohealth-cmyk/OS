@@ -1,4 +1,4 @@
-import { pgTable, text, timestamp, varchar, pgEnum } from "drizzle-orm/pg-core";
+import { pgEnum, pgTable, text, timestamp, varchar } from "drizzle-orm/pg-core";
 import { tenants } from "./tenants.js";
 
 export const smcbAntragStatusEnum = pgEnum("smcb_antrag_status", [

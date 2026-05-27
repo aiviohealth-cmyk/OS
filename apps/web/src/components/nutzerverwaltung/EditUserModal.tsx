@@ -1,19 +1,19 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { Modal } from "@/components/molecules/Modal";
 import { Button } from "@/components/atoms/Button";
 import { Input } from "@/components/atoms/Input";
 import { AddressAutocomplete } from "@/components/molecules/AddressAutocomplete";
-import {
-  type User,
-  type UpdateUserStaffInput,
-  updateUserStaff,
-  updateUserRoles,
-  updateUserScope,
-} from "@/lib/api/users";
+import { Modal } from "@/components/molecules/Modal";
 import { getSubTenants } from "@/lib/api/sub-tenants";
 import { getTenants } from "@/lib/api/tenants";
+import {
+  type UpdateUserStaffInput,
+  type User,
+  updateUserRoles,
+  updateUserScope,
+  updateUserStaff,
+} from "@/lib/api/users";
+import { useEffect, useState } from "react";
 
 export const LANGUAGES = [
   { value: "de", label: "Deutsch" },

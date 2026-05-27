@@ -1,16 +1,16 @@
+import { db } from "@aivio/db";
+import { eq, tenants } from "@aivio/db";
 import type { FastifyInstance } from "fastify";
-import { serviceRecordsRoutes } from "./routes/service-records.js";
+import { bankAccountsRoutes } from "./routes/bank-accounts.js";
 import { billingClaimsRoutes } from "./routes/billing-claims.js";
 import { billingPeriodsRoutes } from "./routes/billing-periods.js";
 import { dtaExportRoutes } from "./routes/dta-export.js";
 import { elnwRoutes } from "./routes/elnw.js";
-import { groupInvoiceRoutes } from "./routes/group-invoices.js";
 import { factoringRoutes } from "./routes/factoring.js";
-import { bankAccountsRoutes } from "./routes/bank-accounts.js";
+import { groupInvoiceRoutes } from "./routes/group-invoices.js";
 import { openItemsRoutes } from "./routes/open-items.js";
+import { serviceRecordsRoutes } from "./routes/service-records.js";
 import { elnwSubmissionsService } from "./services/elnw-submissions.js";
-import { db } from "@aivio/db";
-import { tenants, eq } from "@aivio/db";
 
 export async function registerBillingModule(fastify: FastifyInstance) {
   console.log("📋 Registering Billing Module (Abrechnungs-Modul)...");

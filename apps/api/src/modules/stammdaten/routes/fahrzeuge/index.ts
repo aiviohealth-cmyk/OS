@@ -1,8 +1,8 @@
 import type { FastifyInstance } from "fastify";
 import createFahrzeugHandler from "./create.js";
+import deleteFahrzeugHandler from "./delete.js";
 import getFahrzeugeHandler from "./get.js";
 import updateFahrzeugHandler from "./update.js";
-import deleteFahrzeugHandler from "./delete.js";
 
 async function fahrzeugeRoutes(fastify: FastifyInstance) {
   fastify.addHook("onRequest", fastify.authenticate);

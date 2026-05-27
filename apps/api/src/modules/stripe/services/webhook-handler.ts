@@ -1,5 +1,5 @@
+import { db, eq, stripeWebhookEvents, tenants } from "@aivio/db";
 import type Stripe from "stripe";
-import { db, stripeWebhookEvents, tenants, eq } from "@aivio/db";
 import { subscriptionService } from "./subscription.js";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any

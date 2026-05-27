@@ -2,18 +2,18 @@
 import { createHash } from "node:crypto";
 import { db } from "@aivio/db";
 import {
-  dta_files,
-  billingClaims,
-  billingPositions,
-  billingPeriods,
-  leistungskomplexe,
-  serviceRecords,
-  patients,
-  tenants,
-  kostentraeger,
   type DTAFile,
+  billingClaims,
+  billingPeriods,
+  billingPositions,
+  dta_files,
+  kostentraeger,
+  leistungskomplexe,
+  patients,
+  serviceRecords,
+  tenants,
 } from "@aivio/db";
-import { eq, and } from "@aivio/db";
+import { and, eq } from "@aivio/db";
 
 /**
  * DTA §302 Export Service

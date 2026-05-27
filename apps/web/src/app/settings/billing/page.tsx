@@ -1,10 +1,10 @@
 "use client";
 
-import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { useBillingInfo } from "@/hooks/useSubscription";
-import { subscriptionClient, formatEUR } from "@/lib/api/subscription";
+import { formatEUR, subscriptionClient } from "@/lib/api/subscription";
 import type { Invoice } from "@/lib/api/subscription";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
 
 function StatusBadge({ status }: { status: string }) {
   const map: Record<string, string> = {

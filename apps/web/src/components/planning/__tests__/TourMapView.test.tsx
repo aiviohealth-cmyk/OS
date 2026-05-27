@@ -1,8 +1,8 @@
 // @ts-nocheck
-import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, screen, fireEvent, waitFor } from "@testing-library/react";
+import type { PlanningTour } from "@/lib/api/planning";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { TourMapView } from "../TourMapView";
-import type { PlanningTour } from "@/hooks/usePlanningBoard";
 
 // react-leaflet is not available in jsdom — mock the dynamic import
 vi.mock("../LeafletMap", () => ({

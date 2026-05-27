@@ -1,8 +1,8 @@
 "use client";
 
-import React, { useCallback, useState } from "react";
 import { Button } from "@/components/atoms/Button";
-import { useGFDashboard, type GFVisitBlock, type GFAlertItem } from "@/hooks/useGFDashboard";
+import { type GFAlertItem, type GFVisitBlock, useGFDashboard } from "@/hooks/useGFDashboard";
+import React, { useCallback, useState } from "react";
 
 export default function ToursDashboardPage() {
   const { visits, alerts, isLoading, sseConnected } = useGFDashboard();

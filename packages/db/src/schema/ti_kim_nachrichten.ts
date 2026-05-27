@@ -1,4 +1,4 @@
-import { pgTable, text, timestamp, varchar, pgEnum, jsonb, integer } from "drizzle-orm/pg-core";
+import { integer, jsonb, pgEnum, pgTable, text, timestamp, varchar } from "drizzle-orm/pg-core";
 import { tenants } from "./tenants.js";
 
 export const kimNachrichtRichtungEnum = pgEnum("kim_nachricht_richtung", ["outbound", "inbound"]);

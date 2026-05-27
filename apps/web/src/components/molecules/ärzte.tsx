@@ -1,8 +1,8 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
-import { useDoctors, formatDoctorName, type Doctor } from "@/hooks/useDoctors";
+import { type Doctor, formatDoctorName, useDoctors } from "@/hooks/useDoctors";
 import { apiClient } from "@/lib/api/client";
+import { useEffect, useRef, useState } from "react";
 
 function PlusIcon({ className }: { className?: string }) {
   return (

@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { OfflineIndicator } from "@/components/offline-indicator";
 import { docClient } from "@/lib/api/documentation";
+import { useEffect, useState } from "react";
 
 const SIS_FIELDS = [
   {

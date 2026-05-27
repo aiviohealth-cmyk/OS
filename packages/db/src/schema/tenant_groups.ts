@@ -1,4 +1,4 @@
-import { pgTable, text, varchar, jsonb, timestamp } from "drizzle-orm/pg-core";
+import { jsonb, pgTable, text, timestamp, varchar } from "drizzle-orm/pg-core";
 
 export const tenantGroups = pgTable("tenant_groups", {
   id: text("id").primaryKey().default("gen_random_uuid()"),

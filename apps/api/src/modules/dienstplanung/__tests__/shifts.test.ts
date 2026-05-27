@@ -1,10 +1,10 @@
-import { describe, it, expect, beforeAll, afterAll } from "vitest";
-import { db, asTenantId, tenants, staff, eq } from "@aivio/db";
+import { asTenantId, db, eq, staff, tenants } from "@aivio/db";
 import type { TenantId } from "@aivio/db";
-import { ShiftsService } from "../services/shifts.js";
-import { TemplatesService } from "../services/templates.js";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { AvailabilityService } from "../services/availability.js";
 import { ConstraintsService } from "../services/constraints.js";
+import { ShiftsService } from "../services/shifts.js";
+import { TemplatesService } from "../services/templates.js";
 
 let TENANT_ID: TenantId;
 let STAFF_ID: string;

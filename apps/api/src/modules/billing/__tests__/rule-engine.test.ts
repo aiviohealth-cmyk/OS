@@ -1,20 +1,20 @@
-import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import {
-  db,
   asTenantId,
-  tenants,
-  kostentraeger,
-  patients,
-  staff,
-  leistungskomplexe,
-  serviceRecords,
   billingClaims,
-  billingPositions,
   billingPeriods,
+  billingPositions,
+  db,
   eq,
   inArray,
+  kostentraeger,
+  leistungskomplexe,
+  patients,
+  serviceRecords,
+  staff,
+  tenants,
 } from "@aivio/db";
 import type { TenantId } from "@aivio/db";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { RuleEngine } from "../services/rule-engine.js";
 
 let TENANT_ID: TenantId;

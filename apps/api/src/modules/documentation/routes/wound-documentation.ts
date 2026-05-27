@@ -1,10 +1,10 @@
-import type { FastifyRequest, FastifyReply } from "fastify";
-import { WoundDocumentationService } from "../services/wound-documentation.js";
-import { uploadFile } from "../services/storage.js";
+import type { FastifyReply, FastifyRequest } from "fastify";
 import {
   CreateWoundDocumentationSchema,
   UpdateWoundDocumentationSchema,
 } from "../schemas/index.js";
+import { uploadFile } from "../services/storage.js";
+import { WoundDocumentationService } from "../services/wound-documentation.js";
 
 export async function registerWoundDocumentationRoutes(fastify: any) {
   fastify.get(

@@ -1,11 +1,11 @@
-import type { FastifyRequest, FastifyReply } from "fastify";
-import { PatientContactsService } from "../services/patient_contacts.js";
+import type { FastifyReply, FastifyRequest } from "fastify";
 import {
+  PaginationSchema,
   PatientContactCreateSchema,
   PatientContactUpdateSchema,
-  PaginationSchema,
 } from "../../../schemas/stammdaten.js";
-import { EventsService, EventTypes } from "../../events/index.js";
+import { EventTypes, EventsService } from "../../events/index.js";
+import { PatientContactsService } from "../services/patient_contacts.js";
 
 const eventsSvc = new EventsService();
 

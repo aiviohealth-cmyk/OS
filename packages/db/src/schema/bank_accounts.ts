@@ -1,4 +1,4 @@
-import { pgTable, text, timestamp, pgEnum } from "drizzle-orm/pg-core";
+import { pgEnum, pgTable, text, timestamp } from "drizzle-orm/pg-core";
 import { tenants } from "./tenants.js";
 
 export const bankAccountStatusEnum = pgEnum("bank_account_status", [

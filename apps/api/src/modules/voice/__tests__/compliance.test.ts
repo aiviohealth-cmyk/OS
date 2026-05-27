@@ -1,6 +1,6 @@
-import { describe, it, expect } from "vitest";
-import { ComplianceValidator } from "../services/compliance.js";
+import { describe, expect, it } from "vitest";
 import type { StructuredDocument } from "../schemas/index.js";
+import { ComplianceValidator } from "../services/compliance.js";
 
 const CAREGIVER_ID = "a1b2c3d4-0000-0000-0000-000000000001";
 const PATIENT_ID = "a1b2c3d4-0000-0000-0000-000000000002";

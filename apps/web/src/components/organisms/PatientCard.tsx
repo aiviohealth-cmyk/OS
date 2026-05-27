@@ -1,8 +1,9 @@
+import type { Patient } from "@/hooks/usePatients";
 import type React from "react";
-import { Card, CardContent, CardFooter } from "../molecules/Card";
 import { Badge } from "../atoms/Badge";
 import { Button } from "../atoms/Button";
-import type { Patient } from "@/hooks/usePatients";
+import { Card, CardContent, CardFooter } from "../molecules/Card";
+import { HkpStatusBadge } from "../molecules/HkpStatusBadge";
 
 interface PatientCardProps {
   patient: Patient;
@@ -60,7 +61,7 @@ export const PatientCard: React.FC<PatientCardProps> = ({
             </div>
 
             {/* Care Level and Insurance */}
-            <div className="flex gap-2 flex-wrap">
+            <div className="flex gap-2 flex-wrap items-center">
               {patient.careLevel && (
                 <Badge variant={careLevelColors[patient.careLevel]} size="sm">
                   {patient.careLevel}
@@ -71,6 +72,7 @@ export const PatientCard: React.FC<PatientCardProps> = ({
                   {patient.insurance}
                 </Badge>
               )}
+              <HkpStatusBadge patientId={patient.id} size="sm" />
             </div>
 
             {/* Conditions */}

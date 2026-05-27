@@ -1,11 +1,11 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { useRouter } from "next/navigation";
 import { useFormValidation } from "@/hooks/useFormValidation";
-import { stage1Schema, type Stage1FormData } from "./lib/schema";
-import GooglePlacesAutocomplete from "./components/GooglePlacesAutocomplete";
+import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
 import DemoBanner from "./components/DemoBanner";
+import GooglePlacesAutocomplete from "./components/GooglePlacesAutocomplete";
+import { type Stage1FormData, stage1Schema } from "./lib/schema";
 
 export default function Stage1Page() {
   const router = useRouter();

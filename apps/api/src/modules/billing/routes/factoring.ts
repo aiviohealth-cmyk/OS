@@ -1,6 +1,6 @@
 // @ts-nocheck
 import type { FastifyInstance } from "fastify";
-import { factoringService, FACTORING_DAYS_OPTIONS } from "../services/factoring.js";
+import { FACTORING_DAYS_OPTIONS, factoringService } from "../services/factoring.js";
 
 export async function factoringRoutes(fastify: FastifyInstance) {
   // GET /v1/billing/factoring/terms

@@ -1,10 +1,10 @@
-import type { FastifyRequest, FastifyReply } from "fastify";
-import { CarePlansService } from "../services/care-plans.js";
+import type { FastifyReply, FastifyRequest } from "fastify";
 import {
+  CreateCarePlanItemSchema,
   CreateCarePlanSchema,
   UpdateCarePlanSchema,
-  CreateCarePlanItemSchema,
 } from "../schemas/index.js";
+import { CarePlansService } from "../services/care-plans.js";
 
 export async function registerCarePlanRoutes(fastify: any) {
   fastify.get(

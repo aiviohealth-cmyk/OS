@@ -1,21 +1,21 @@
 // @ts-nocheck
-import type { FastifyInstance } from "fastify";
-import { z } from "zod";
-import { ShiftsService } from "../services/shifts.js";
-import { ScheduleGeneratorService } from "../services/schedule-generator.js";
-import { detectConflicts } from "../services/conflict-detector.js";
 import {
-  db,
+  and,
   availability,
+  db,
+  eq,
+  gte,
+  inArray,
+  isNull,
+  lte,
   shifts as shiftsTable,
   tours,
-  eq,
-  and,
-  isNull,
-  gte,
-  lte,
-  inArray,
 } from "@aivio/db";
+import type { FastifyInstance } from "fastify";
+import { z } from "zod";
+import { detectConflicts } from "../services/conflict-detector.js";
+import { ScheduleGeneratorService } from "../services/schedule-generator.js";
+import { ShiftsService } from "../services/shifts.js";
 
 const SHIFT_TYPES = ["morning", "afternoon", "evening", "night", "on_call", "custom"] as const;
 const SHIFT_STATUSES = ["draft", "published", "confirmed", "cancelled"] as const;

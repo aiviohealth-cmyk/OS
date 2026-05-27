@@ -1,12 +1,12 @@
 import {
   type TenantId,
-  type createTenantDb,
-  contracts,
-  contractLeistungen,
-  leistungskomplexe,
-  eq,
   and,
+  contractLeistungen,
+  contracts,
+  type createTenantDb,
+  eq,
   isNull,
+  leistungskomplexe,
 } from "@aivio/db";
 
 export type TenantDb = Awaited<ReturnType<typeof createTenantDb>>;

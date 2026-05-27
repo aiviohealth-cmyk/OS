@@ -1,4 +1,4 @@
-import type { FastifyRequest, FastifyReply } from "fastify";
+import type { FastifyReply, FastifyRequest } from "fastify";
 import { AnnexService } from "../services/annex.js";
 
 export async function registerConsentGateRoutes(fastify: any) {

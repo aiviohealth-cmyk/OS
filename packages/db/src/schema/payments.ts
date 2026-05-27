@@ -1,6 +1,6 @@
-import { pgTable, text, integer, date, timestamp, pgEnum } from "drizzle-orm/pg-core";
-import { tenants } from "./tenants.js";
+import { date, integer, pgEnum, pgTable, text, timestamp } from "drizzle-orm/pg-core";
 import { bankTransactions } from "./bank_transactions.js";
+import { tenants } from "./tenants.js";
 
 export const paymentSourceEnum = pgEnum("payment_source", ["manual", "open_banking"]);
 

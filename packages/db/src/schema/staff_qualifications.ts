@@ -1,6 +1,6 @@
-import { pgTable, text, timestamp, date, pgEnum } from "drizzle-orm/pg-core";
-import { tenants } from "./tenants.js";
+import { date, pgEnum, pgTable, text, timestamp } from "drizzle-orm/pg-core";
 import { staff } from "./staff.js";
+import { tenants } from "./tenants.js";
 
 export const qualificationCategoryEnum = pgEnum("qualification_category_type", [
   "berufsabschluss",

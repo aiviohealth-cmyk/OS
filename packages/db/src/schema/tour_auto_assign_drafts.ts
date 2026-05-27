@@ -1,4 +1,4 @@
-import { pgTable, text, timestamp, date, jsonb, numeric, index } from "drizzle-orm/pg-core";
+import { date, index, jsonb, numeric, pgTable, text, timestamp } from "drizzle-orm/pg-core";
 import { tenants } from "./tenants.js";
 
 // Proposed assignment for a single visit within an auto-assign draft

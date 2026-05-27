@@ -1,10 +1,10 @@
+import { asTenantId, createTenantDb } from "@aivio/db";
+import { tours, vehicles, visits } from "@aivio/db";
+import { and, asc, desc, eq, lt } from "@aivio/db";
 // @ts-nocheck
 import { z } from "zod";
-import { createTenantDb, asTenantId } from "@aivio/db";
-import { visits, tours, vehicles } from "@aivio/db";
-import { eq, and, asc, lt, desc } from "@aivio/db";
-import { toursService } from "../services/tours.js";
 import { broadcast } from "../services/sse-broker.js";
+import { toursService } from "../services/tours.js";
 
 const createTourSchema = z.object({
   staffId: z.string().min(1),

@@ -1,8 +1,8 @@
-import { pgTable, text, jsonb, timestamp } from "drizzle-orm/pg-core";
 import { relations } from "drizzle-orm";
+import { jsonb, pgTable, text, timestamp } from "drizzle-orm/pg-core";
 import { vector } from "drizzle-orm/pg-core/columns/vector_extension/vector";
-import { users } from "./users.js";
 import { tenants } from "./tenants.js";
+import { users } from "./users.js";
 
 // support_documents table
 export const supportDocuments = pgTable("support_documents", {

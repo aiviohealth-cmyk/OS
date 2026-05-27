@@ -1,7 +1,7 @@
 // @ts-nocheck
-import { createTenantDb, asTenantId } from "@aivio/db";
-import { tours, type Tour, type NewTour, visits, type Visit } from "@aivio/db";
-import { eq, and, asc, isNull } from "@aivio/db";
+import { asTenantId, createTenantDb } from "@aivio/db";
+import { type NewTour, type Tour, type Visit, tours, visits } from "@aivio/db";
+import { and, asc, eq, isNull } from "@aivio/db";
 
 export class ToursService {
   async createTour(tenantId: string, data: Omit<NewTour, "tenantId">): Promise<Tour> {

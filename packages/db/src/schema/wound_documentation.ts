@@ -1,7 +1,7 @@
-import { pgTable, text, timestamp, date, integer, varchar } from "drizzle-orm/pg-core";
-import { tenants } from "./tenants.js";
+import { date, integer, pgTable, text, timestamp, varchar } from "drizzle-orm/pg-core";
 import { patients } from "./patients.js";
 import { staff } from "./staff.js";
+import { tenants } from "./tenants.js";
 
 export const woundDocumentation = pgTable("wound_documentation", {
   id: text("id").primaryKey().default("gen_random_uuid()"),

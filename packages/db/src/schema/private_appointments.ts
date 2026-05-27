@@ -1,6 +1,6 @@
-import { pgTable, text, timestamp, varchar, boolean } from "drizzle-orm/pg-core";
-import { tenants } from "./tenants.js";
+import { boolean, pgTable, text, timestamp, varchar } from "drizzle-orm/pg-core";
 import { staff } from "./staff.js";
+import { tenants } from "./tenants.js";
 
 // Private staff appointments that block scheduling.
 // Only the owning staff member can see the title/description.

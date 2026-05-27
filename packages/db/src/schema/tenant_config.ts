@@ -1,7 +1,7 @@
-import { pgTable, text, timestamp, varchar, boolean, integer } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
-import { tenants } from "./tenants.js";
+import { boolean, integer, pgTable, text, timestamp, varchar } from "drizzle-orm/pg-core";
 import { privatleistungen } from "./privatleistungen.js";
+import { tenants } from "./tenants.js";
 
 // Per-tenant configuration for PDF branding, DSGVO annex, and Self-Service settings
 export const tenantConfig = pgTable("tenant_config", {

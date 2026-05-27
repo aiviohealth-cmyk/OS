@@ -1,6 +1,6 @@
-import type { FastifyRequest, FastifyReply } from "fastify";
+import { and, createTenantDb, eq, staff as staffTable, users } from "@aivio/db";
+import type { FastifyReply, FastifyRequest } from "fastify";
 import { z } from "zod";
-import { createTenantDb, users, eq, and, staff as staffTable } from "@aivio/db";
 
 const UpdateUserStaffSchema = z.object({
   // Existing fields

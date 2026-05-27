@@ -1,4 +1,4 @@
-import { pgTable, text, timestamp, integer, unique } from "drizzle-orm/pg-core";
+import { integer, pgTable, text, timestamp, unique } from "drizzle-orm/pg-core";
 import { leistungskomplexe } from "./leistungskomplexe.js";
 import { tenants } from "./tenants.js";
 

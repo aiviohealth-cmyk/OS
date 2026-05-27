@@ -1,8 +1,8 @@
 // @ts-nocheck
 import type { FastifyInstance } from "fastify";
-import { revenueReportService } from "../services/revenue-report.js";
-import { tenantGroupsService } from "../../tenant-groups/services/tenant-groups.js";
 import { setGroupContext } from "../../../middleware/tenant-context.js";
+import { tenantGroupsService } from "../../tenant-groups/services/tenant-groups.js";
+import { revenueReportService } from "../services/revenue-report.js";
 
 export async function reportsRoutes(fastify: FastifyInstance) {
   // GET /v1/reports/revenue-forecast?groupId=:id&period=YYYY-MM

@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
 import { useToast } from "@/components/ui/Toaster";
+import { useState } from "react";
+import { DnqpUeberleitungCheckliste } from "./DnqpUeberleitungCheckliste";
 
 interface CareTransition {
   id: string;
@@ -28,7 +29,7 @@ interface ÜberleitungWizardProps {
 }
 
 export function ÜberleitungWizard({ patientId, onComplete, onClose }: ÜberleitungWizardProps) {
-  const [step, setStep] = useState<1 | 2 | 3 | 4>(1);
+  const [step, setStep] = useState<1 | 2 | 3 | 4 | 5>(1);
   const [saving, setSaving] = useState(false);
   const toast = useToast();
 
@@ -45,7 +46,7 @@ export function ÜberleitungWizard({ patientId, onComplete, onClose }: Überleit
   const handleSave = async () => {
     setSaving(true);
     try {
-      const response = await fetch(`/api/v1/clients/${patientId}/care-transitions`, {
+      const response = await fetch(`/api/clients/${patientId}/care-transitions`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -63,10 +64,11 @@ export function ÜberleitungWizard({ patientId, onComplete, onClose }: Überleit
         toast.success("Überleitung wurde erfasst");
         onComplete();
       } else {
-        throw new Error("Failed to save");
+        const errorData = await response.json().catch(() => ({}));
+        throw new Error(errorData.error || "Failed to save");
       }
-    } catch (error) {
-      toast.error("Speichern nicht möglich");
+    } catch (error: any) {
+      toast.error(error.message || "Speichern nicht möglich");
     } finally {
       setSaving(false);
     }
@@ -262,8 +264,17 @@ export function ÜberleitungWizard({ patientId, onComplete, onClose }: Überleit
 
       case 4:
         return (
+          <DnqpUeberleitungCheckliste
+            patientId={patientId}
+            onComplete={() => setStep(5)}
+            onBack={() => setStep(3)}
+          />
+        );
+
+      case 5:
+        return (
           <div className="space-y-4">
-            <h3 className="text-lg font-semibold">Schritt 4: HKP-Verordnung verknüpfen</h3>
+            <h3 className="text-lg font-semibold">Schritt 5: HKP-Verordnung verknüpfen</h3>
 
             <div className="bg-yellow-50 p-3 rounded-md">
               <p className="text-sm text-yellow-800">
@@ -282,7 +293,7 @@ export function ÜberleitungWizard({ patientId, onComplete, onClose }: Überleit
                 onChange={(e) => setFormData({ ...formData, prescription_id: e.target.value })}
                 className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm"
               >
-                <option value="">Bitte wählen...</option>
+                <option value="">Keine HKP-Verordnung verknüpfen</option>
                 <option value="new">Neue HKP-Verordnung anlegen</option>
               </select>
             </div>
@@ -290,7 +301,7 @@ export function ÜberleitungWizard({ patientId, onComplete, onClose }: Überleit
             <div className="flex justify-end gap-2 pt-4">
               <button
                 type="button"
-                onClick={() => setStep(3)}
+                onClick={() => setStep(4)}
                 className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50"
               >
                 Zurück
@@ -324,7 +335,7 @@ export function ÜberleitungWizard({ patientId, onComplete, onClose }: Überleit
         <div className="inline-block w-full max-w-md p-6 my-8 overflow-hidden text-left align-middle transition-all transform bg-white shadow-xl rounded-lg">
           <div className="mb-4">
             <div className="flex items-center justify-between">
-              <h2 className="text-lg font-semibold">Überleitung aufnehmen</h2>
+              <h2 className="text-lg font-semibold">DNQP Überleitungsmanagement</h2>
               <button type="button" onClick={onClose} className="text-gray-400 hover:text-gray-500">
                 <span className="sr-only">Schließen</span>
                 <svg
@@ -346,10 +357,10 @@ export function ÜberleitungWizard({ patientId, onComplete, onClose }: Überleit
             <div className="w-full bg-gray-200 rounded-full h-2 mt-4">
               <div
                 className="bg-blue-600 h-2 rounded-full transition-all"
-                style={{ width: `${(step / 4) * 100}%` }}
+                style={{ width: `${(step / 5) * 100}%` }}
               />
             </div>
-            <p className="text-xs text-gray-500 mt-1">Schritt {step} von 4</p>
+            <p className="text-xs text-gray-500 mt-1">Schritt {step} von 5</p>
           </div>
 
           {renderStep()}

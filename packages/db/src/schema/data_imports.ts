@@ -1,4 +1,4 @@
-import { pgTable, pgEnum, text, timestamp, jsonb, integer } from "drizzle-orm/pg-core";
+import { integer, jsonb, pgEnum, pgTable, text, timestamp } from "drizzle-orm/pg-core";
 import { tenants } from "./tenants.js";
 
 export const importSessionStatusEnum = pgEnum("import_session_status", [

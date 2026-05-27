@@ -1,8 +1,8 @@
 "use client";
 
-import type React from "react";
-import { useRef, useState, useCallback, useEffect } from "react";
 import { Button } from "@/components/atoms/Button";
+import type React from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 interface SignatureCaptureProps {
   signerName: string;

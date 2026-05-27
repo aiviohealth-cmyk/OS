@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useId } from "react";
+import { useEffect, useId, useState } from "react";
 
 interface Suggestion {
   name: string;

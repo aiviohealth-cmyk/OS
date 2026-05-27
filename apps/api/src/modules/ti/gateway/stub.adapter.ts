@@ -3,10 +3,10 @@
 // "not yet configured" signal rather than a silent no-op.
 
 import type {
-  TiGatewayAdapter,
+  KimInboxMessage,
   KimSendRequest,
   KimSendResult,
-  KimInboxMessage,
+  TiGatewayAdapter,
   VzdEintragsResult,
 } from "./ti-gateway.interface.js";
 

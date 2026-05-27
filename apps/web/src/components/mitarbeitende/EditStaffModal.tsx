@@ -1,19 +1,19 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { Modal } from "@/components/molecules/Modal";
 import { Button } from "@/components/atoms/Button";
 import { Input } from "@/components/atoms/Input";
+import { Modal } from "@/components/molecules/Modal";
 import {
-  getStaffMember,
-  updateStaff,
-  getStaffQualifications,
+  type Qualification,
+  type StaffMember,
+  type StaffUpdateInput,
   createStaffQualification,
   deleteStaffQualification,
-  type StaffMember,
-  type Qualification,
-  type StaffUpdateInput,
+  getStaffMember,
+  getStaffQualifications,
+  updateStaff,
 } from "@/lib/api/staff";
+import { useEffect, useState } from "react";
 
 interface EditStaffModalProps {
   isOpen: boolean;

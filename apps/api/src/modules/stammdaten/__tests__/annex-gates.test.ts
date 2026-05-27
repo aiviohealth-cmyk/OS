@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { AnnexService } from "../services/annex.js";
 
 const TENANT_ID = "tenant-test-001" as any;

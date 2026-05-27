@@ -1,12 +1,12 @@
 "use client";
 
-import { useState, type FormEvent, Suspense } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
-import Link from "next/link";
-import { setStoredUser, getDefaultRouteForRole } from "@/lib/auth";
 import { Logo } from "@/components/atoms/Logo";
-import { login } from "@/lib/api/auth";
 import { Eye, EyeOff } from "@/components/icons/lucide-compat";
+import { login } from "@/lib/api/auth";
+import { getDefaultRouteForRole, setStoredUser } from "@/lib/auth";
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
+import { type FormEvent, Suspense, useState } from "react";
 
 const COMPOSITE_ID_REGEX = /^\d+:\d+$/;
 

@@ -1,7 +1,7 @@
-import { describe, it, expect, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import type { AbrechnungPrecheckRequest } from "../schemas/index.js";
 import { AbrechnungPrecheckService } from "../services/precheck.service.js";
 import type { TenantDb } from "../services/precheck.service.js";
-import type { AbrechnungPrecheckRequest } from "../schemas/index.js";
 
 const PATIENT_ID = "patient-0000-0000-0000-000000000001";
 

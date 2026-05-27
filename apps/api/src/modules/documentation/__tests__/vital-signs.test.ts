@@ -1,6 +1,6 @@
-import { describe, it, expect } from "vitest";
-import { VitalSignsService } from "../services/vital-signs.js";
 import { VITAL_SIGN_DEFAULTS } from "@aivio/db";
+import { describe, expect, it } from "vitest";
+import { VitalSignsService } from "../services/vital-signs.js";
 
 describe("VitalSignsService.computeAlertFlags", () => {
   const service = new VitalSignsService("test-tenant" as any);

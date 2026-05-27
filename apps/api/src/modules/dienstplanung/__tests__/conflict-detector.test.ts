@@ -1,8 +1,8 @@
-import { describe, it, expect } from "vitest";
+import { describe, expect, it } from "vitest";
 import {
-  detectConflicts,
-  type ShiftSlot,
   type AvailabilityRecord,
+  type ShiftSlot,
+  detectConflicts,
 } from "../services/conflict-detector.js";
 
 function makeShift(overrides: Partial<ShiftSlot> = {}): ShiftSlot {

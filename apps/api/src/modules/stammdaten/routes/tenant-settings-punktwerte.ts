@@ -1,5 +1,5 @@
-import type { FastifyRequest, FastifyReply } from "fastify";
-import { db, pflegedienstPunktwerte, eq, and } from "@aivio/db";
+import { and, db, eq, pflegedienstPunktwerte } from "@aivio/db";
+import type { FastifyReply, FastifyRequest } from "fastify";
 
 export async function registerPunktwertRoutes(fastify: any) {
   // GET /api/v1/settings/tenant/punktwerte

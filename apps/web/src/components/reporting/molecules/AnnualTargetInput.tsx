@@ -1,7 +1,7 @@
 "use client";
 
-import { useState, useEffect } from "react";
 import { reportingV2Client } from "@/lib/api/reporting";
+import { useEffect, useState } from "react";
 
 interface AnnualTarget {
   tenantId: string;

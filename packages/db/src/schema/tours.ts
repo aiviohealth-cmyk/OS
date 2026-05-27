@@ -1,7 +1,7 @@
-import { pgTable, text, timestamp, date, pgEnum } from "drizzle-orm/pg-core";
-import { tenants } from "./tenants.js";
+import { date, pgEnum, pgTable, text, timestamp } from "drizzle-orm/pg-core";
 import { staff } from "./staff.js";
 import { subTenants } from "./sub_tenants.js";
+import { tenants } from "./tenants.js";
 import { vehicles } from "./vehicles.js";
 
 export const tourStatusEnum = pgEnum("tour_status", [

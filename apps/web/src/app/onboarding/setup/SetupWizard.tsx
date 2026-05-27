@@ -1,8 +1,9 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
-import { useRouter } from "next/navigation";
 import { getStoredTenant } from "@/lib/auth";
+import { useRouter } from "next/navigation";
+import { useCallback, useEffect, useState } from "react";
+import MigrationPanel from "./migration/MigrationPanel";
 import Step0Unternehmensdaten from "./steps/Step0Unternehmensdaten";
 import Step1Standort from "./steps/Step1Standort";
 import Step2Mitarbeiter from "./steps/Step2Mitarbeiter";
@@ -10,7 +11,6 @@ import Step3Kostentraeger from "./steps/Step3Kostentraeger";
 import Step4Tarifvertraege from "./steps/Step4Tarifvertraege";
 import Step5Fahrzeuge from "./steps/Step5Fahrzeuge";
 import Step6Bankverbindung from "./steps/Step6Bankverbindung";
-import MigrationPanel from "./migration/MigrationPanel";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001";
 

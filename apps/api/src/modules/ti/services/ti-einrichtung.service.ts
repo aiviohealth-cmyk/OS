@@ -1,4 +1,4 @@
-import { type createTenantDb, tiEinrichtungen, tiSmcbAntraege, eq, and, desc } from "@aivio/db";
+import { and, type createTenantDb, desc, eq, tiEinrichtungen, tiSmcbAntraege } from "@aivio/db";
 import type { TenantId } from "@aivio/db";
 import type { SmcbAntragCreate, SmcbAntragUpdate, TiStatusUpdate } from "../schemas/index.js";
 

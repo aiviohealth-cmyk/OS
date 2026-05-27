@@ -1,12 +1,12 @@
 "use client";
 
-import { useState, useRef, useEffect, type ReactNode } from "react";
-import { usePathname, useRouter } from "next/navigation";
-import Link from "next/link";
-import { useAuth } from "@/hooks/useAuth";
-import { clearAuth, ROLES } from "@/lib/auth";
-import { apiClient } from "@/lib/api/client";
 import { HierarchyDropdown } from "@/components/molecules/HierarchyDropdown";
+import { useAuth } from "@/hooks/useAuth";
+import { apiClient } from "@/lib/api/client";
+import { ROLES, clearAuth } from "@/lib/auth";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 
 // HAUPTMENÜ EINGEFROREN — Board-Entscheidung 2026-05-11 (GRAAAAAA-1739). Keine weiteren Einträge ohne explizite Board-Freigabe.
 const NAV_ITEMS = [

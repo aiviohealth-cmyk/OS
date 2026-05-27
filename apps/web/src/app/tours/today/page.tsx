@@ -1,8 +1,8 @@
 "use client";
 
-import { useCallback } from "react";
-import { TourHeader, VisitList, NavigationFAB } from "@/components/tours";
+import { NavigationFAB, TourHeader, VisitList } from "@/components/tours";
 import { useTourData } from "@/hooks/useTourData";
+import { useCallback } from "react";
 
 export default function TodayTourPage() {
   const { visits, checkIn, checkOut, isOnline, isSyncing, isLoading } = useTourData({

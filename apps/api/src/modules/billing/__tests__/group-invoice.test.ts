@@ -1,16 +1,16 @@
-import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import {
-  db,
-  tenants,
-  tenantGroups,
-  invoices,
+  and,
   billingClaims,
   billingPeriods,
-  patients,
-  kostentraeger,
+  db,
   eq,
-  and,
+  invoices,
+  kostentraeger,
+  patients,
+  tenantGroups,
+  tenants,
 } from "@aivio/db";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { groupInvoiceService } from "../services/group-invoice.js";
 
 let GROUP_ID: string;

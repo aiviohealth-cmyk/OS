@@ -1,8 +1,8 @@
-import { pgTable, text, timestamp, integer, numeric, varchar, check } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
-import { tenants } from "./tenants.js";
+import { check, integer, numeric, pgTable, text, timestamp, varchar } from "drizzle-orm/pg-core";
 import { patients } from "./patients.js";
 import { staff } from "./staff.js";
+import { tenants } from "./tenants.js";
 
 export const vitalSigns = pgTable(
   "vital_signs",

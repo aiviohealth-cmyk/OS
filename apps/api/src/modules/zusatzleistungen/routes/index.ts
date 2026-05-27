@@ -1,11 +1,11 @@
-import type { FastifyInstance, FastifyRequest, FastifyReply } from "fastify";
-import { createReleasableTenantDb, sessions, eq, and } from "@aivio/db";
+import { and, createReleasableTenantDb, eq, sessions } from "@aivio/db";
 import type { TenantId } from "@aivio/db";
+import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
+import { detectFallFromText } from "../../voice/services/nlp-processor.js";
 import { AbrechnungPrecheckRequestSchema } from "../schemas/index.js";
-import { AbrechnungPrecheckService } from "../services/precheck.service.js";
 import { ZusatzleistungsDetectionService } from "../services/detection.service.js";
 import { loadPlannedLkNumbers } from "../services/lk-helper.js";
-import { detectFallFromText } from "../../voice/services/nlp-processor.js";
+import { AbrechnungPrecheckService } from "../services/precheck.service.js";
 
 const precheckService = new AbrechnungPrecheckService();
 const detectionService = new ZusatzleistungsDetectionService();

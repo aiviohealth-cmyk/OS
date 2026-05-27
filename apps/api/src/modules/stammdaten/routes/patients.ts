@@ -2,12 +2,12 @@ import type { FastifyRequest, FastifyReply } from "fastify";
 import { PatientsService } from "../services/patients.js";
 import { HkpStatusService } from "../services/patients/hkp-status.service.js";
 import {
-  PatientCreateSchema,
-  PatientUpdateSchema,
   PaginationSchema,
+  PatientCreateSchema,
   PatientFilterSchema,
+  PatientUpdateSchema,
 } from "../../../schemas/stammdaten.js";
-import { EventsService, EventTypes } from "../../events/index.js";
+import { EventTypes, EventsService } from "../../events/index.js";
 import { CareInterruptionsService } from "../services/care-interruptions.js";
 
 const eventsSvc = new EventsService();

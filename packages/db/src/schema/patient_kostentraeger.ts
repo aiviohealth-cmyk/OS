@@ -1,7 +1,7 @@
-import { pgTable, text, timestamp, boolean, date, primaryKey } from "drizzle-orm/pg-core";
-import { patients } from "./patients.js";
-import { kostentraeger } from "./kostentraeger.js";
+import { boolean, date, pgTable, primaryKey, text, timestamp } from "drizzle-orm/pg-core";
 import { sgbTypeEnum } from "./contracts.js";
+import { kostentraeger } from "./kostentraeger.js";
+import { patients } from "./patients.js";
 
 export const patientKostentraeger = pgTable(
   "patient_kostentraeger",

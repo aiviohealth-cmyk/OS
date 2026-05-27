@@ -1,8 +1,8 @@
 "use client";
 
-import { useState, useRef, useEffect, useCallback } from "react";
 import jsQR from "jsqr";
-import type { KlientIntakeDaten, IntakeMethod, Medikament } from "./types";
+import { useCallback, useEffect, useRef, useState } from "react";
+import type { IntakeMethod, KlientIntakeDaten, Medikament } from "./types";
 
 type QrState = "idle" | "scanning" | "success" | "error";
 

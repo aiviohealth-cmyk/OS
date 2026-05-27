@@ -1,8 +1,8 @@
-import type { FastifyInstance, FastifyRequest, FastifyReply } from "fastify";
 import { createReleasableTenantDb } from "@aivio/db";
 import type { TenantId } from "@aivio/db";
-import { TiEinrichtungService } from "../services/ti-einrichtung.service.js";
+import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { TiStatusUpdateSchema } from "../schemas/index.js";
+import { TiEinrichtungService } from "../services/ti-einrichtung.service.js";
 
 const svc = new TiEinrichtungService();
 

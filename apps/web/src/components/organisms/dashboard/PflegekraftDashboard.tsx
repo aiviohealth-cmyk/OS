@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer } from "recharts";
 import { apiClient } from "@/lib/api/client";
+import { useEffect, useState } from "react";
+import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from "recharts";
+import { ReassessmentBadge } from "@/components/pflegedoku/ReassessmentBadge";
 
 interface CaregiverKPIs {
   role: "caregiver";
@@ -13,6 +14,7 @@ interface CaregiverKPIs {
     deltaMinutes: number;
   };
   dokuLuecken: { count: number; label: string };
+  patients?: Array<{ id: string; name: string }>;
 }
 
 function fmtMinutes(min: number): string {
@@ -53,7 +55,14 @@ export function PflegekraftDashboard() {
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-slate-950">
       <div className="sticky top-0 z-20 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-700 px-4 sm:px-6 py-4">
-        <h1 className="text-xl font-semibold text-slate-900 dark:text-slate-50">Mein Dashboard</h1>
+        <div className="flex items-center justify-between">
+          <h1 className="text-xl font-semibold text-slate-900 dark:text-slate-50">
+            Mein Dashboard
+          </h1>
+          {kpis?.patients?.map((patient) => (
+            <ReassessmentBadge key={patient.id} patientId={patient.id} />
+          ))}
+        </div>
       </div>
 
       {loading ? (

@@ -1,8 +1,8 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { getUserSettings, updateUserSettings } from "@/lib/api/user-settings";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useEffect, useState } from "react";
 
 export default function ScreenshotSettingsPage() {
   const queryClient = useQueryClient();

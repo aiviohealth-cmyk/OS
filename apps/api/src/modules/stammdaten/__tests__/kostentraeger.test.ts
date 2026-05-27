@@ -1,6 +1,6 @@
-import { describe, it, expect, beforeAll, afterAll } from "vitest";
-import { db, asTenantId, tenants, kostentraeger as kostentraegerTable, eq } from "@aivio/db";
+import { asTenantId, db, eq, kostentraeger as kostentraegerTable, tenants } from "@aivio/db";
 import type { TenantId } from "@aivio/db";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { KostentraegerService } from "../services/kostentraeger.js";
 
 let TENANT_ID: TenantId;

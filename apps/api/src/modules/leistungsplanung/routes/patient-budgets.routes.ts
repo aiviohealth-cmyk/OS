@@ -1,5 +1,5 @@
-import type { FastifyInstance, FastifyRequest, FastifyReply } from "fastify";
 import type { TenantId } from "@aivio/db";
+import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { BudgetService } from "../services/budget.service.js";
 
 export async function registerPatientBudgetsRoutes(fastify: FastifyInstance) {

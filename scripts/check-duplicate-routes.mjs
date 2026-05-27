@@ -18,8 +18,7 @@ const SCAN_DIR = join(ROOT, "apps/api/src");
 
 // Match: .get('/path', .post('/path', etc. — any Fastify instance variable name.
 // Uses a word boundary on the method so we don't match "target" or "digest".
-const ROUTE_PATTERN =
-  /\b(get|post|put|patch|delete|head|options)\s*\(\s*['"`](\/[^'"`,\s\\]+)/g;
+const ROUTE_PATTERN = /\b(get|post|put|patch|delete|head|options)\s*\(\s*['"`](\/[^'"`,\s\\]+)/g;
 
 /** Recursively collect .ts and .js files under dir, skipping node_modules. */
 function collectFiles(dir) {

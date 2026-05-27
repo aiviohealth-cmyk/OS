@@ -1,8 +1,8 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
+import { type Tenant, getTenants, switchTenant } from "@/lib/api/tenants";
 import { useQueryClient } from "@tanstack/react-query";
-import { getTenants, switchTenant, type Tenant } from "@/lib/api/tenants";
+import { type ReactNode, createContext, useCallback, useContext, useEffect, useState } from "react";
 
 const ACTIVE_TENANT_KEY = "active-tenant-id";
 

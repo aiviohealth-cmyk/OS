@@ -1,5 +1,5 @@
 import { type TenantId, createTenantDb, patientCarePeriods } from "@aivio/db";
-import { eq, and, desc } from "@aivio/db";
+import { and, desc, eq } from "@aivio/db";
 
 export class PatientCarePeriodsService {
   private tenantId: TenantId;

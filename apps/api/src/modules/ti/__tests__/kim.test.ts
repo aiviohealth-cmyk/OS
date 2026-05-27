@@ -1,22 +1,22 @@
-import { describe, it, expect, beforeAll, afterAll, vi } from "vitest";
 import {
-  db,
-  createTenantDb,
   asTenantId,
+  createTenantDb,
+  db,
+  eq,
   tenants,
   tiEinrichtungen,
   tiKimNachrichten,
-  eq,
 } from "@aivio/db";
 import type { TenantId } from "@aivio/db";
-import { KimService } from "../services/kim.service.js";
-import { TiEinrichtungService } from "../services/ti-einrichtung.service.js";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { StubTiGatewayAdapter, TiGatewayNotConfiguredError } from "../gateway/stub.adapter.js";
 import type {
-  TiGatewayAdapter,
-  KimSendResult,
   KimInboxMessage,
+  KimSendResult,
+  TiGatewayAdapter,
 } from "../gateway/ti-gateway.interface.js";
+import { KimService } from "../services/kim.service.js";
+import { TiEinrichtungService } from "../services/ti-einrichtung.service.js";
 
 let TENANT_ID: TenantId;
 let tenantDb: Awaited<ReturnType<typeof createTenantDb>>;

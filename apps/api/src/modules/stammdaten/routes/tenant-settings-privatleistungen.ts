@@ -1,5 +1,5 @@
-import type { FastifyRequest, FastifyReply } from "fastify";
-import { db, privatleistungen, eq, and } from "@aivio/db";
+import { and, db, eq, privatleistungen } from "@aivio/db";
+import type { FastifyReply, FastifyRequest } from "fastify";
 
 export async function registerPrivatleistungenRoutes(fastify: any) {
   // GET /api/v1/settings/tenant/privatleistungen

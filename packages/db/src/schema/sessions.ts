@@ -1,18 +1,18 @@
 import {
+  boolean,
+  doublePrecision,
+  jsonb,
+  pgEnum,
   pgTable,
   text,
   timestamp,
-  doublePrecision,
-  boolean,
-  pgEnum,
-  jsonb,
   varchar,
 } from "drizzle-orm/pg-core";
-import { tenants } from "./tenants.js";
+import { docEntries } from "./doc_entries.js";
 import { patients } from "./patients.js";
 import { staff } from "./staff.js";
+import { tenants } from "./tenants.js";
 import { tours } from "./tours.js";
-import { docEntries } from "./doc_entries.js";
 
 export const sessionStatusEnum = pgEnum("session_status", [
   "active",

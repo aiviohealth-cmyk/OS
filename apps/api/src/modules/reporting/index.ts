@@ -1,6 +1,6 @@
+import { registerReportingModule as registerLegacyRoutes } from "./routes.js";
 import annualTargetRoutes from "./routes/annual-target.routes.js";
 import multiYearKpiRoutes from "./routes/multi-year-kpi.routes.js";
-import { registerReportingModule as registerLegacyRoutes } from "./routes.js";
 
 export async function registerReportingModule(fastify: any) {
   await registerLegacyRoutes(fastify);

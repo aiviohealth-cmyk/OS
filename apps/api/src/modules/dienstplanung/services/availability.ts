@@ -1,6 +1,6 @@
 // @ts-nocheck
 import { db } from "@aivio/db";
-import { availability, eq, and, gte, lte } from "@aivio/db";
+import { and, availability, eq, gte, lte } from "@aivio/db";
 import type { Availability, NewAvailability } from "@aivio/db";
 
 type ListFilters = { staffId?: string; dateFrom?: string; dateTo?: string };

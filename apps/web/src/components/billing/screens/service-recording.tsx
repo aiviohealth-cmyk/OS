@@ -1,7 +1,7 @@
 // @ts-nocheck
+import { type ServiceRecord, billingClient } from "@/lib/api/billing";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { billingClient, type ServiceRecord } from "@/lib/api/billing";
-import { useQuery, useMutation } from "@tanstack/react-query";
 
 interface ServiceRecordingScreenProps {
   patientId: string;

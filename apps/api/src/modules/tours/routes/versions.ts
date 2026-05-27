@@ -1,7 +1,7 @@
 // @ts-nocheck
 import { z } from "zod";
-import { tourVersionsService } from "../services/tour-versions.js";
 import { broadcast } from "../services/sse-broker.js";
+import { tourVersionsService } from "../services/tour-versions.js";
 
 const saveDraftBody = z.object({
   comment: z.string().max(500).optional(),

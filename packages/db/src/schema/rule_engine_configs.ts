@@ -1,4 +1,4 @@
-import { pgTable, text, timestamp, boolean, jsonb, unique } from "drizzle-orm/pg-core";
+import { boolean, jsonb, pgTable, text, timestamp, unique } from "drizzle-orm/pg-core";
 
 export const ruleEngineConfigs = pgTable(
   "rule_engine_configs",

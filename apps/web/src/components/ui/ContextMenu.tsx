@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
 import { MoreVertical, Pencil, Plus, Users } from "lucide-react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 
 export interface ContextMenuItem {
   id: "edit" | "add-mandant" | "add-gruppe";

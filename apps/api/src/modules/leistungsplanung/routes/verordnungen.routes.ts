@@ -1,12 +1,12 @@
-import type { FastifyInstance, FastifyRequest, FastifyReply } from "fastify";
 import type { TenantId } from "@aivio/db";
-import { VerordnungenService } from "../services/VerordnungenService.js";
-import { VerordnungQrParser } from "../services/VerordnungQrParser.js";
+import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import {
-  ParseQrSchema,
   CreateVerordnungSchema,
+  ParseQrSchema,
   UpdateVerordnungSchema,
 } from "../schemas/verordnung.schema.js";
+import { VerordnungQrParser } from "../services/VerordnungQrParser.js";
+import { VerordnungenService } from "../services/VerordnungenService.js";
 
 export async function registerVerordnungenRoutes(fastify: FastifyInstance) {
   const auth = { onRequest: [fastify.authenticate] };

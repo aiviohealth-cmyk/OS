@@ -1,7 +1,7 @@
 "use client";
 
-import { useAuth } from "@/hooks/useAuth";
 import { DashboardSwitcher } from "@/components/organisms/dashboard/DashboardSwitcher";
+import { useAuth } from "@/hooks/useAuth";
 
 export default function DashboardPage() {
   const { user, loading } = useAuth();

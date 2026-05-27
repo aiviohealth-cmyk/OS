@@ -1,13 +1,13 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
+import { useStaff } from "@/hooks/useStaff";
 import {
-  dienstplanungApi,
   type Shift,
   type ShiftType,
   type SollIstEntry,
+  dienstplanungApi,
 } from "@/lib/api/dienstplanung";
-import { useStaff } from "@/hooks/useStaff";
+import { useQuery } from "@tanstack/react-query";
 
 const SHIFT_TYPE_COLORS: Record<ShiftType, string> = {
   morning: "bg-blue-500",

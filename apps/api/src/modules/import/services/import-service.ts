@@ -1,14 +1,14 @@
 import {
   type TenantId,
   createTenantDb,
-  dataImportSessions,
   dataImportRows,
+  dataImportSessions,
   patients,
 } from "@aivio/db";
-import { eq, and, sql } from "@aivio/db";
+import { and, eq, sql } from "@aivio/db";
 import * as XLSX from "xlsx";
-import { autoMapColumns, applyMapping, validateMappedRow } from "./column-mapper.js";
 import { PatientsService } from "../../stammdaten/services/patients.js";
+import { applyMapping, autoMapColumns, validateMappedRow } from "./column-mapper.js";
 
 export class ImportService {
   private tenantId: TenantId;

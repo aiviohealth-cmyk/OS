@@ -1,6 +1,6 @@
+import { and, db, eq, gte, isNull, lte, shifts, staff } from "@aivio/db";
 // @ts-nocheck
 import type { FastifyInstance } from "fastify";
-import { db, shifts, staff, eq, and, isNull, gte, lte } from "@aivio/db";
 import { detectConflicts } from "../services/conflict-detector.js";
 
 function timeToMinutes(t: string): number {

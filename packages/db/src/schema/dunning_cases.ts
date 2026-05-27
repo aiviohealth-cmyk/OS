@@ -1,6 +1,6 @@
-import { pgTable, text, integer, timestamp, pgEnum, jsonb, index } from "drizzle-orm/pg-core";
-import { tenants } from "./tenants.js";
+import { index, integer, jsonb, pgEnum, pgTable, text, timestamp } from "drizzle-orm/pg-core";
 import { invoices } from "./invoices.js";
+import { tenants } from "./tenants.js";
 
 export const dunningStageEnum = pgEnum("dunning_stage", [
   "overdue",

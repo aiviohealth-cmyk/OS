@@ -1,11 +1,11 @@
 import { db } from "@aivio/db";
-import { patientDocuments, patients, eq, and } from "@aivio/db";
+import { and, eq, patientDocuments, patients } from "@aivio/db";
 import type { PatientDocument } from "@aivio/db";
 import {
-  uploadFile,
-  getPresignedUrl,
-  deleteFile,
   PHOTO_BUCKET,
+  deleteFile,
+  getPresignedUrl,
+  uploadFile,
 } from "../../documentation/services/storage.js";
 
 export class PatientDocumentService {

@@ -1,4 +1,4 @@
-import { pgTable, text, date, timestamp } from "drizzle-orm/pg-core";
+import { date, pgTable, text, timestamp } from "drizzle-orm/pg-core";
 import { patients } from "./patients.js";
 import { tenants } from "./tenants.js";
 

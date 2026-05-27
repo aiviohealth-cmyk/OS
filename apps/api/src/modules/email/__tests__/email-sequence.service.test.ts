@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 // Mock @aivio/db so EmailSequenceService can be imported without DATABASE_URL.
 // The token utility methods under test are pure (no DB calls), so the mock

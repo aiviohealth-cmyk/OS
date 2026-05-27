@@ -1,18 +1,18 @@
 "use client";
 
-import { useState } from "react";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import {
-  dienstplanungApi,
-  type AvailabilityEntry,
-  type PrivateAppointment,
-  type EmployeeDocument,
-  type CreateAvailabilityPayload,
-  type Shift,
-} from "@/lib/api/dienstplanung";
-import { useStaff } from "@/hooks/useStaff";
-import { KrankmeldungModal } from "./KrankmeldungModal";
 import { ToggleSwitch } from "@/components/ui/ToggleSwitch";
+import { useStaff } from "@/hooks/useStaff";
+import {
+  type AvailabilityEntry,
+  type CreateAvailabilityPayload,
+  type EmployeeDocument,
+  type PrivateAppointment,
+  type Shift,
+  dienstplanungApi,
+} from "@/lib/api/dienstplanung";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useState } from "react";
+import { KrankmeldungModal } from "./KrankmeldungModal";
 
 const SHIFT_TYPE_COLORS: Record<string, string> = {
   morning: "bg-blue-500",

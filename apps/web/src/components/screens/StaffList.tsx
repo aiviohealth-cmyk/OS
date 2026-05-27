@@ -1,12 +1,12 @@
 "use client";
 
+import InviteStaffModal from "@/components/mitarbeitende/InviteStaffModal";
+import { type StaffMember, useStaff } from "@/hooks/useStaff";
 import React, { useState } from "react";
 import { Button } from "../atoms/Button";
 import { Input } from "../atoms/Input";
 import { Card, CardContent, CardHeader } from "../molecules/Card";
 import { Modal } from "../molecules/Modal";
-import { useStaff, type StaffMember } from "@/hooks/useStaff";
-import InviteStaffModal from "@/components/mitarbeitende/InviteStaffModal";
 
 interface StaffListProps {
   onStaffSelect?: (staffId: string) => void;

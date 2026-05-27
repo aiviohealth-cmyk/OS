@@ -1,11 +1,11 @@
 // @ts-nocheck
+import { asTenantId, createTenantDb } from "@aivio/db";
+import { careInterruptions, patients, staff, tours, visits } from "@aivio/db";
+import { and, asc, eq, isNull, leftJoin, or, sql } from "@aivio/db";
 import { z } from "zod";
-import { createTenantDb, asTenantId } from "@aivio/db";
-import { visits, tours, staff, patients, careInterruptions } from "@aivio/db";
-import { leftJoin, eq, and, asc, sql, isNull, or } from "@aivio/db";
+import { autoAssignService } from "../services/auto-assign.js";
 import { checkEventsService } from "../services/check-events.js";
 import { broadcast } from "../services/sse-broker.js";
-import { autoAssignService } from "../services/auto-assign.js";
 
 const checkEventSchema = z.object({
   clientTimestamp: z.string().datetime().optional(),

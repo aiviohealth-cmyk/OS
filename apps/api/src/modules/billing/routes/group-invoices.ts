@@ -1,7 +1,7 @@
 // @ts-nocheck
 import type { FastifyInstance } from "fastify";
-import { groupInvoiceService } from "../services/group-invoice.js";
 import { tenantGroupsService } from "../../tenant-groups/services/tenant-groups.js";
+import { groupInvoiceService } from "../services/group-invoice.js";
 
 export async function groupInvoiceRoutes(fastify: FastifyInstance) {
   // POST /v1/billing/group-invoices — generate Sammelrechnung

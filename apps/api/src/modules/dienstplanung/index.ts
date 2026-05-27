@@ -1,14 +1,14 @@
 import type { FastifyInstance } from "fastify";
-import { shiftsRoutes } from "./routes/shifts.js";
-import { templatesRoutes } from "./routes/templates.js";
 import { availabilityRoutes } from "./routes/availability.js";
 import { constraintsRoutes } from "./routes/constraints.js";
-import { selfServiceRoutes } from "./routes/self-service.js";
 import { employeeDocumentsRoutes } from "./routes/employee-documents.js";
-import { vertretungRoutes } from "./routes/vertretung.js";
 import { kpiRoutes } from "./routes/kpi.js";
+import { selfServiceRoutes } from "./routes/self-service.js";
+import { shiftsRoutes } from "./routes/shifts.js";
 import { sollIstSummaryRoutes } from "./routes/soll-ist-summary.js";
+import { templatesRoutes } from "./routes/templates.js";
 import { tourSyncRoutes } from "./routes/tour-sync.js";
+import { vertretungRoutes } from "./routes/vertretung.js";
 
 export async function registerDienstplanungModule(fastify: FastifyInstance) {
   console.log("📅 Registering Dienstplanung Module...");

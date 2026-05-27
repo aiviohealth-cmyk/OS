@@ -1,18 +1,18 @@
+import crypto from "node:crypto";
 // @ts-nocheck
 import { db } from "@aivio/db";
 import {
-  payments,
-  paymentMatches,
-  invoices,
+  type NewPaymentMatch,
   type Payment,
   type PaymentMatch,
-  type NewPaymentMatch,
-  eq,
   and,
+  eq,
   inArray,
+  invoices,
+  paymentMatches,
+  payments,
   sql,
 } from "@aivio/db";
-import crypto from "node:crypto";
 
 const CONFIDENCE_EXACT = 0.95;
 const CONFIDENCE_AMOUNT = 0.8;

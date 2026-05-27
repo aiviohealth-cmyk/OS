@@ -1,4 +1,4 @@
-import { pgTable, text, timestamp, varchar, boolean, pgEnum } from "drizzle-orm/pg-core";
+import { boolean, pgEnum, pgTable, text, timestamp, varchar } from "drizzle-orm/pg-core";
 import { tenants } from "./tenants.js";
 
 export const tiOnboardingStatusEnum = pgEnum("ti_onboarding_status", [

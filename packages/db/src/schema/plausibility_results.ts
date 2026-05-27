@@ -1,4 +1,4 @@
-import { pgTable, text, timestamp, pgEnum, jsonb } from "drizzle-orm/pg-core";
+import { jsonb, pgEnum, pgTable, text, timestamp } from "drizzle-orm/pg-core";
 import { billingClaims } from "./billing_claims.js";
 
 export const plausibilitySeverityEnum = pgEnum("plausibility_severity", [

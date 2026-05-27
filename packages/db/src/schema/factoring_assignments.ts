@@ -1,6 +1,6 @@
-import { pgTable, text, integer, date, timestamp, pgEnum, numeric } from "drizzle-orm/pg-core";
-import { tenants } from "./tenants.js";
+import { date, integer, numeric, pgEnum, pgTable, text, timestamp } from "drizzle-orm/pg-core";
 import { invoices } from "./invoices.js";
+import { tenants } from "./tenants.js";
 
 export const factoringStatusEnum = pgEnum("factoring_status", ["assigned", "paid_out", "returned"]);
 

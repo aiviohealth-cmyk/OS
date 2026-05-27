@@ -1,16 +1,16 @@
 import {
+  boolean,
+  integer,
+  jsonb,
+  pgEnum,
   pgTable,
   text,
   timestamp,
-  boolean,
-  varchar,
-  integer,
-  pgEnum,
-  jsonb,
   uuid,
+  varchar,
 } from "drizzle-orm/pg-core";
-import { tenants } from "./tenants.js";
 import { subTenants } from "./sub_tenants.js";
+import { tenants } from "./tenants.js";
 
 export const userRoleEnum = pgEnum("user_role", [
   "admin", // Geschäftsführung

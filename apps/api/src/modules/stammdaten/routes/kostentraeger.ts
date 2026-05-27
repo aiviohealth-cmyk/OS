@@ -1,10 +1,10 @@
-import type { FastifyRequest, FastifyReply } from "fastify";
-import { KostentraegerService } from "../services/kostentraeger.js";
+import type { FastifyReply, FastifyRequest } from "fastify";
 import {
   KostentraegerCreateSchema,
   KostentraegerUpdateSchema,
 } from "../../../schemas/stammdaten.js";
-import { EventsService, EventTypes } from "../../events/index.js";
+import { EventTypes, EventsService } from "../../events/index.js";
+import { KostentraegerService } from "../services/kostentraeger.js";
 
 const eventsSvc = new EventsService();
 

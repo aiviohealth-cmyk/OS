@@ -1,7 +1,7 @@
 "use client";
 
-import { useState, useRef, useEffect } from "react";
 import { LANGUAGES } from "@/components/nutzerverwaltung/EditUserModal";
+import { useEffect, useRef, useState } from "react";
 
 interface LanguageMultiSelectProps {
   value: string[];

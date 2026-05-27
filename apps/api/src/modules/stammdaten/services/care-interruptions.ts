@@ -1,11 +1,11 @@
 import {
-  type TenantId,
-  createTenantDb,
-  careInterruptions,
-  patientCarePeriods,
   type InterruptionType,
+  type TenantId,
+  careInterruptions,
+  createTenantDb,
+  patientCarePeriods,
 } from "@aivio/db";
-import { eq, and, desc, isNull, sql } from "@aivio/db";
+import { and, desc, eq, isNull, sql } from "@aivio/db";
 
 export class CareInterruptionsService {
   private tenantId: TenantId;

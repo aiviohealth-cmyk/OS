@@ -1,16 +1,16 @@
 // @ts-nocheck
-import type { FastifyRequest, FastifyReply } from "fastify";
 import {
+  and,
   db,
-  tenants,
-  tenantConfig,
+  eq,
   leistungskomplexe,
   privatleistungen,
-  eq,
-  and,
+  tenantConfig,
   tenantLeistungskomplexOverrides,
+  tenants,
 } from "@aivio/db";
-import { uploadFile, getPresignedUrl } from "../../documentation/services/storage.js";
+import type { FastifyReply, FastifyRequest } from "fastify";
+import { getPresignedUrl, uploadFile } from "../../documentation/services/storage.js";
 
 export async function registerTenantSettingsRoutes(fastify: any) {
   // GET /api/v1/settings/tenant — tenant info + config merged

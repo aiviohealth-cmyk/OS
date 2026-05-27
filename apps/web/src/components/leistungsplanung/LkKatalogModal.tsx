@@ -1,7 +1,7 @@
 "use client";
 
-import { useState, useCallback, useMemo } from "react";
 import { ToggleSwitch } from "@/components/ui/ToggleSwitch";
+import { useCallback, useMemo, useState } from "react";
 
 function Search({ className }: { className?: string }) {
   return (

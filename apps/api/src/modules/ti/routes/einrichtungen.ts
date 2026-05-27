@@ -1,4 +1,4 @@
-import type { FastifyRequest, FastifyReply } from "fastify";
+import type { FastifyReply, FastifyRequest } from "fastify";
 import { TiEinrichtungenService } from "../services/einrichtungen.js";
 
 export async function registerTiEinrichtungenRoutes(fastify: any) {

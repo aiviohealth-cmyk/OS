@@ -1,6 +1,6 @@
-import { pgTable, text, date, uuid, pgEnum, timestamp } from "drizzle-orm/pg-core";
-import { tenants } from "./tenants.js";
+import { date, pgEnum, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
 import { patients } from "./patients.js";
+import { tenants } from "./tenants.js";
 
 export const hkpGenehmigungStatusEnum = pgEnum("hkp_genehmigung_status", [
   "ausstehend",

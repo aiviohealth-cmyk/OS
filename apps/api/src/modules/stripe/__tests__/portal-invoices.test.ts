@@ -1,5 +1,5 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
-import { SubscriptionService, ForbiddenError } from "../services/subscription.js";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { ForbiddenError, SubscriptionService } from "../services/subscription.js";
 
 // Mock @aivio/db
 vi.mock("@aivio/db", () => ({

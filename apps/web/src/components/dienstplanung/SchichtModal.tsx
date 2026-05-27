@@ -1,8 +1,8 @@
 "use client";
 
-import React from "react";
 import { Modal } from "@/components/molecules/Modal";
 import type { Shift } from "@/lib/api/dienstplanung";
+import React from "react";
 
 interface SchichtModalProps {
   isOpen: boolean;

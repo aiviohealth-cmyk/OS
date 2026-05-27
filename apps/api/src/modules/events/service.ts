@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { db } from "@aivio/db";
 import { trackingEvents } from "@aivio/db";
-import { desc, eq, and, gte, lte, sql } from "@aivio/db";
+import { and, desc, eq, gte, lte, sql } from "@aivio/db";
 import type { TrackingEventPayload } from "./types.js";
 
 export class EventsService {

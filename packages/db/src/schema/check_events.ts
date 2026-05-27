@@ -1,4 +1,4 @@
-import { pgTable, text, timestamp, doublePrecision, pgEnum } from "drizzle-orm/pg-core";
+import { doublePrecision, pgEnum, pgTable, text, timestamp } from "drizzle-orm/pg-core";
 import { tenants } from "./tenants.js";
 import { visits } from "./visits.js";
 

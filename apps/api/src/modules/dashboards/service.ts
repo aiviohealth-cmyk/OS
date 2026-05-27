@@ -2,11 +2,12 @@ import { db } from "@aivio/db";
 import { sql } from "@aivio/db";
 import type {
   CMOExecutiveDashboard,
+  DashboardQueryParams,
   FunnelDashboard,
   ProductInsightsDashboard,
   TimeseriesMetric,
-  DashboardQueryParams,
   RiskCockpitResponse,
+  ClientRiskProfile,
 } from "./types.js";
 import { AssessmentDueCalculator } from "../stammdaten/services/assessment-due-calculator.js";
 import { patients, type PatientAssessmentType } from "@aivio/db";
@@ -422,6 +423,91 @@ export const DashboardService = {
         date: row.date.toISOString().split("T")[0],
         value: typeof row.value === "number" ? row.value : 0,
       })),
+    };
+  },
+
+  // Client Assessments (for caregiver banner)
+  async getClientAssessments(tenantId: string, clientId: string): Promise<ClientRiskProfile> {
+    const patient = (await db.execute(
+      sql`
+        SELECT
+          p.id,
+          p.first_name,
+          p.last_name
+        FROM patients p
+        WHERE p.id = ${clientId}
+        AND p.tenant_id = ${tenantId}
+        AND p.is_deleted = false
+        LIMIT 1
+      `
+    )) as any[];
+
+    if (patient.length === 0) {
+      throw new Error("Patient not found");
+    }
+
+    const patientData = patient[0];
+    const clientName = `${patientData.last_name}, ${patientData.first_name}`;
+
+    const assessmentTypes = ["barthel", "braden", "nrs"] as const;
+
+    const assessments = (await db.execute(
+      sql`
+        SELECT
+          pa.id,
+          pa.assessment_type,
+          pa.assessment_datum,
+          pa.score_total,
+          pa.created_at
+        FROM patient_assessments pa
+        WHERE pa.patient_id = ${clientId}
+        AND pa.tenant_id = ${tenantId}
+        ORDER BY pa.assessment_type, pa.created_at DESC
+      `
+    )) as any[];
+
+    const clientAssessments: any[] = [];
+    let hasOverdue = false;
+    const hasDueSoon = false;
+
+    for (const type of assessmentTypes) {
+      const typeAssessments = assessments.filter((a: any) => a.assessment_type === type);
+      const latest = typeAssessments[0];
+
+      if (latest) {
+        clientAssessments.push({
+          id: latest.id,
+          clientId,
+          patientId: clientId,
+          type: latest.assessment_type,
+          status: "ok" as const,
+          lastAssessmentDate: latest.assessment_datum,
+          nextDueDate: null,
+          score: Number.parseFloat(latest.score_total) || 0,
+        });
+      } else {
+        clientAssessments.push({
+          id: `${clientId}-${type}-missing`,
+          clientId,
+          patientId: clientId,
+          type,
+          status: "overdue" as const,
+          lastAssessmentDate: null,
+          nextDueDate: null,
+          score: null,
+        });
+        hasOverdue = true;
+      }
+    }
+
+    return {
+      id: clientId,
+      clientId,
+      patientId: clientId,
+      clientName,
+      assessments: clientAssessments,
+      hasOverdue,
+      hasDueSoon,
     };
   },
 

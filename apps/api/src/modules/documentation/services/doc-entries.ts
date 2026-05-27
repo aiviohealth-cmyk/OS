@@ -1,4 +1,4 @@
-import { type TenantId, createTenantDb, docEntries, eq, and, desc, sql } from "@aivio/db";
+import { type TenantId, and, createTenantDb, desc, docEntries, eq, sql } from "@aivio/db";
 import type { CreateDocEntry, UpdateDocEntry } from "../schemas/index.js";
 
 export class DocEntriesService {

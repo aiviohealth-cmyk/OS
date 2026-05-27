@@ -1,26 +1,26 @@
 "use client";
 
-import { useState } from "react";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { dienstplanungApi, type SollIstEntry, type Shift } from "@/lib/api/dienstplanung";
 import { useAuth } from "@/hooks/useAuth";
-import { SelfServiceTab } from "./SelfServiceTab";
+import { type Shift, type SollIstEntry, dienstplanungApi } from "@/lib/api/dienstplanung";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useState } from "react";
 import { AdminSelfServiceTab } from "./AdminSelfServiceTab";
+import { AssignDrawer } from "./AssignDrawer";
+import { EmptyStateDienstplan } from "./EmptyStateDienstplan";
+import { type KpiEntry, KpiStrip } from "./KpiStrip";
+import { KrankmeldungModal } from "./KrankmeldungModal";
 import {
+  type DaySummary,
   MitarbeiterTageGrid,
   type ShiftEntry,
-  type DaySummary,
   type StaffSummary,
   mapBackendShiftType,
 } from "./MitarbeiterTageGrid";
 import { MobileMonthView } from "./MobileMonthView";
-import { KrankmeldungModal } from "./KrankmeldungModal";
 import { SchichtModal } from "./SchichtModal";
+import { SelfServiceTab } from "./SelfServiceTab";
 import { SkeletonGrid } from "./SkeletonGrid";
-import { EmptyStateDienstplan } from "./EmptyStateDienstplan";
-import { KpiStrip, type KpiEntry } from "./KpiStrip";
-import { TourSyncPill, type SyncStatus } from "./TourSyncPill";
-import { AssignDrawer } from "./AssignDrawer";
+import { type SyncStatus, TourSyncPill } from "./TourSyncPill";
 
 const MONTHS = [
   "Januar",

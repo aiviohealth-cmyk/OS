@@ -1,18 +1,18 @@
 import {
   type TenantId,
+  and,
   createTenantDb,
-  sessions,
-  sessionTranscriptionChunks,
   docEntries,
   eq,
-  and,
+  sessionTranscriptionChunks,
+  sessions,
 } from "@aivio/db";
 import type {
+  OfflineSessionItem,
+  SessionRelease,
   SessionStart,
   SessionStop,
   SessionTranscription,
-  SessionRelease,
-  OfflineSessionItem,
 } from "../schemas/index.js";
 
 export class SessionService {

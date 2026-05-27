@@ -1,8 +1,8 @@
 "use client";
 
+import { type Vehicle, tourAPI } from "@/lib/api/tours";
 import type React from "react";
-import { useState, useEffect } from "react";
-import { tourAPI, type Vehicle } from "@/lib/api/tours";
+import { useEffect, useState } from "react";
 
 interface NewTourDialogProps {
   isOpen: boolean;

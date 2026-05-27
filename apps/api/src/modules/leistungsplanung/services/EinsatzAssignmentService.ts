@@ -2,10 +2,10 @@ import {
   db,
   einsaetze,
   einsatzLeistungen,
-  unverplanteLeistungen,
   leistungsplanungen,
+  unverplanteLeistungen,
 } from "@aivio/db";
-import { eq, and, inArray, desc, notInArray } from "@aivio/db";
+import { and, desc, eq, inArray, notInArray } from "@aivio/db";
 
 export type EinsatzAssignmentInput = {
   einsaetze: Array<{

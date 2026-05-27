@@ -1,7 +1,7 @@
-import { pgTable, text, integer, timestamp, pgEnum, real } from "drizzle-orm/pg-core";
-import { tenants } from "./tenants.js";
-import { payments } from "./payments.js";
+import { integer, pgEnum, pgTable, real, text, timestamp } from "drizzle-orm/pg-core";
 import { invoices } from "./invoices.js";
+import { payments } from "./payments.js";
+import { tenants } from "./tenants.js";
 
 export const matchTypeEnum = pgEnum("match_type", ["automatic", "manual"]);
 

@@ -1,7 +1,7 @@
-import type { ReactNode } from "react";
 import { AppShell } from "@/components/organisms/AppShell";
-import { TenantProvider } from "@/contexts/TenantContext";
 import { SubTenantProvider } from "@/contexts/SubTenantContext";
+import { TenantProvider } from "@/contexts/TenantContext";
+import type { ReactNode } from "react";
 
 export default function CoreLayout({ children }: { children: ReactNode }) {
   return (

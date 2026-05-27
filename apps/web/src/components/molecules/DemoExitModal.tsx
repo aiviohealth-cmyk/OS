@@ -1,8 +1,8 @@
 "use client";
 
-import { useId, useState } from "react";
-import { useRouter } from "next/navigation";
 import { demoClient, formatIban, isValidIbanFormat } from "@/lib/api/demo";
+import { useRouter } from "next/navigation";
+import { useId, useState } from "react";
 
 type Step = "form" | "confirm" | "provisioning";
 

@@ -1,9 +1,9 @@
-import OpenAI from "openai";
-import { drizzle } from "drizzle-orm/node-postgres";
-import { Client } from "pg";
-import { supportDocuments } from "../packages/db/src/schema/support_chat";
 import * as fs from "node:fs";
 import * as path from "node:path";
+import { drizzle } from "drizzle-orm/node-postgres";
+import OpenAI from "openai";
+import { Client } from "pg";
+import { supportDocuments } from "../packages/db/src/schema/support_chat";
 
 // Initialize OpenAI client with Nebius endpoint
 const nebius = new OpenAI({

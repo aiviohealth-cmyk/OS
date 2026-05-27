@@ -1,5 +1,5 @@
-import type { Metadata } from "next";
 import { PatientList } from "@/components/screens/PatientList";
+import type { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: "Stammdaten - Pflegekraft",

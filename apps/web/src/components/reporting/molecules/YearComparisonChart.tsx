@@ -1,18 +1,18 @@
 "use client";
 
+import type { YearComparisonEntry } from "@/lib/api/reporting";
 import {
-  ComposedChart,
   Bar,
+  CartesianGrid,
+  ComposedChart,
+  Legend,
   Line,
+  LineChart,
+  ResponsiveContainer,
+  Tooltip,
   XAxis,
   YAxis,
-  CartesianGrid,
-  Tooltip,
-  Legend,
-  ResponsiveContainer,
-  LineChart,
 } from "recharts";
-import type { YearComparisonEntry } from "@/lib/api/reporting";
 
 function fmtEur(n: number): string {
   return new Intl.NumberFormat("de-DE", {

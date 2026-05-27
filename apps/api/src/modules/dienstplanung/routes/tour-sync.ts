@@ -1,6 +1,6 @@
+import { and, db, eq, gte, isNull, lte, shifts, staff, tours } from "@aivio/db";
 // @ts-nocheck
 import type { FastifyInstance } from "fastify";
-import { db, shifts, staff, tours, eq, and, isNull, gte, lte } from "@aivio/db";
 
 export async function tourSyncRoutes(fastify: FastifyInstance) {
   // GET /v1/dienstplan/:jahr/:monat/tour-sync-status

@@ -1,13 +1,13 @@
 "use client";
 
-import { useState } from "react";
-import { SisActive } from "@/components/pflegedoku/SisActive";
-import { MassnahmenTab } from "@/components/pflegedoku/MassnahmenTab";
-import { PflegeberichteTab } from "@/components/pflegedoku/PflegeberichteTab";
-import { LnwTab } from "@/components/pflegedoku/LnwTab";
-import { VitalwerteTab } from "@/components/pflegedoku/VitalwerteTab";
 import { DemenzBiografieTab } from "@/components/pflegedoku/DemenzBiografieTab";
 import { HautintegritätTab } from "@/components/pflegedoku/HautintegritätTab";
+import { LnwTab } from "@/components/pflegedoku/LnwTab";
+import { MassnahmenTab } from "@/components/pflegedoku/MassnahmenTab";
+import { PflegeberichteTab } from "@/components/pflegedoku/PflegeberichteTab";
+import { SisActive } from "@/components/pflegedoku/SisActive";
+import { VitalwerteTab } from "@/components/pflegedoku/VitalwerteTab";
+import { useState } from "react";
 
 type SubTab = "sis" | "massnahmen" | "berichte" | "lnw" | "vitalwerte" | "demenz" | "haut";
 

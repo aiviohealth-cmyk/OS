@@ -1,7 +1,7 @@
-import { pgTable, text, timestamp, varchar, date, pgEnum } from "drizzle-orm/pg-core";
-import { tenants } from "./tenants.js";
-import { patients } from "./patients.js";
+import { date, pgEnum, pgTable, text, timestamp, varchar } from "drizzle-orm/pg-core";
 import { kostentraeger } from "./kostentraeger.js";
+import { patients } from "./patients.js";
+import { tenants } from "./tenants.js";
 
 export const sgbTypeEnum = pgEnum("sgb_type", [
   "XI", // Pflegeversicherung (SGB XI)

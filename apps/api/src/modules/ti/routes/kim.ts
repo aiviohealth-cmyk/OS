@@ -1,9 +1,9 @@
-import type { FastifyInstance, FastifyRequest, FastifyReply } from "fastify";
 import { createReleasableTenantDb } from "@aivio/db";
 import type { TenantId } from "@aivio/db";
-import { KimService } from "../services/kim.service.js";
+import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { StubTiGatewayAdapter, TiGatewayNotConfiguredError } from "../gateway/stub.adapter.js";
 import { KimSendSchema } from "../schemas/index.js";
+import { KimService } from "../services/kim.service.js";
 
 const gateway = new StubTiGatewayAdapter();
 const svc = new KimService(gateway);

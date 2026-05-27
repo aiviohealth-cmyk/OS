@@ -1,4 +1,4 @@
-import { pgTable, text, timestamp, boolean, varchar, pgEnum, jsonb } from "drizzle-orm/pg-core";
+import { boolean, jsonb, pgEnum, pgTable, text, timestamp, varchar } from "drizzle-orm/pg-core";
 import { tenants } from "./tenants.js";
 
 export const kostentraegerTypeEnum = pgEnum("kostentraeger_type", [

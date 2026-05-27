@@ -1,5 +1,5 @@
+import { and, db, desc, eq, sql, staff, vehicleLogbook, vehicles } from "@aivio/db";
 import type { FastifyInstance } from "fastify";
-import { db, vehicleLogbook, vehicles, staff, eq, and, desc, sql } from "@aivio/db";
 
 const LOGBOOK_FIELDS = {
   id: vehicleLogbook.id,

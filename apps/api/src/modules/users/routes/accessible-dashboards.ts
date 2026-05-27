@@ -1,5 +1,5 @@
-import type { FastifyRequest, FastifyReply } from "fastify";
-import { createTenantDb, users, eq } from "@aivio/db";
+import { createTenantDb, eq, users } from "@aivio/db";
+import type { FastifyReply, FastifyRequest } from "fastify";
 
 type UserRole = "admin" | "coordinator" | "caregiver" | "billing" | "readonly" | "pflegehilfe";
 

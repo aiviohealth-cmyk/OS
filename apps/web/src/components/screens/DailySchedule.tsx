@@ -1,11 +1,11 @@
 "use client";
 
-import React, { useState } from "react";
-import { useSchedule } from "@/hooks/useSchedule";
-import { TourCard } from "../organisms/TourCard";
-import { Badge } from "../atoms/Badge";
 import { useOfflineSync } from "@/hooks/useOfflineSync";
+import { useSchedule } from "@/hooks/useSchedule";
+import React, { useState } from "react";
+import { Badge } from "../atoms/Badge";
 import { SyncErrorModal } from "../organisms/SyncErrorModal";
+import { TourCard } from "../organisms/TourCard";
 
 class ErrorBoundary extends React.Component<{ children: React.ReactNode }, { hasError: boolean }> {
   constructor(props: { children: React.ReactNode }) {

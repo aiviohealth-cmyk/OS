@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useRef, useState } from "react";
-import { tourAPI, type ApiVisit, type TourLiveEvent } from "@/lib/api/tours";
+import { type ApiVisit, type TourLiveEvent, tourAPI } from "@/lib/api/tours";
 import type { Tour } from "@/lib/types";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 export interface GFVisitBlock {
   id: string;

@@ -54,7 +54,7 @@ export function ReassessmentBadge({ patientId }: ReassessmentBadgeProps) {
         fill="currentColor"
         viewBox="0 0 20 20"
         role="img"
-        aria-label="Reassessment erforderlich"
+        aria-label="48h Reassessment erforderlich"
       >
         <path
           fillRule="evenodd"

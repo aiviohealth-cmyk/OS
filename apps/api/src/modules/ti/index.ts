@@ -1,9 +1,9 @@
 import type { FastifyInstance } from "fastify";
-import { registerTiStatusRoutes } from "./routes/status.js";
-import { registerSmcbRoutes } from "./routes/smcb.js";
-import { registerKimRoutes } from "./routes/kim.js";
-import { registerVzdRoutes } from "./routes/vzd.js";
 import { registerEvoRoutes } from "./routes/evo.js";
+import { registerKimRoutes } from "./routes/kim.js";
+import { registerSmcbRoutes } from "./routes/smcb.js";
+import { registerTiStatusRoutes } from "./routes/status.js";
+import { registerVzdRoutes } from "./routes/vzd.js";
 
 export async function registerTiModule(fastify: FastifyInstance) {
   await registerTiStatusRoutes(fastify);

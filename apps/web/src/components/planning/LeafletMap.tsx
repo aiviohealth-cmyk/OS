@@ -4,12 +4,12 @@
 // This component is only ever loaded client-side via next/dynamic (ssr:false).
 // It is the single place that imports react-leaflet to keep SSR clean.
 import "leaflet/dist/leaflet.css";
-import L from "leaflet";
-import { MapContainer, TileLayer, Marker } from "react-leaflet";
-import { MapRouteLayer } from "./MapRouteLayer";
 import type { PlanningVisit } from "@/hooks/usePlanningBoard";
 import type { RouteResult } from "@/lib/api/routing";
+import L from "leaflet";
 import { useMemo } from "react";
+import { MapContainer, Marker, TileLayer } from "react-leaflet";
+import { MapRouteLayer } from "./MapRouteLayer";
 
 // Fix Leaflet's default icon path issue in webpack/Next.js builds.
 // Use self-hosted icons from /public/leaflet/ — unpkg.com is a US CDN and

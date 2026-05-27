@@ -1,6 +1,6 @@
 import { db } from "@aivio/db";
 import { userGroupMemberships } from "@aivio/db";
-import { eq, and } from "@aivio/db";
+import { and, eq } from "@aivio/db";
 
 export class ForbiddenError extends Error {
   statusCode = 403;

@@ -1,10 +1,10 @@
 "use client";
 
-import type React from "react";
+import type { PlanningTour, UnplannedVisit } from "@/lib/api/planning";
 import { useDroppable } from "@dnd-kit/core";
 import { SortableContext, verticalListSortingStrategy } from "@dnd-kit/sortable";
+import type React from "react";
 import { VisitDragCard } from "./VisitDragCard";
-import type { UnplannedVisit, PlanningTour } from "@/lib/api/planning";
 
 const UNPLANNED_CONTAINER_ID = "unplanned";
 

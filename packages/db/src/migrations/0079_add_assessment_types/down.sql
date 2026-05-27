@@ -1,0 +1,3 @@
+-- Note: PostgreSQL does not support removing enum values
+-- This migration is a no-op for downgrade
+-- To fully remove, you would need to recreate the enum type

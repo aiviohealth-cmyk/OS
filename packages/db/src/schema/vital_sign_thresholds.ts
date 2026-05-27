@@ -1,6 +1,6 @@
-import { pgTable, text, timestamp, numeric, unique } from "drizzle-orm/pg-core";
-import { tenants } from "./tenants.js";
+import { numeric, pgTable, text, timestamp, unique } from "drizzle-orm/pg-core";
 import { patients } from "./patients.js";
+import { tenants } from "./tenants.js";
 
 export const vitalSignThresholds = pgTable(
   "vital_sign_thresholds",

@@ -1,16 +1,16 @@
 // @ts-nocheck
 import { db } from "@aivio/db";
 import {
-  billingPeriods,
+  type BillingPeriod,
   billingClaims,
+  billingPeriods,
   billingPositions,
-  serviceRecords,
-  patients,
   kostentraeger,
   leistungskomplexe,
-  type BillingPeriod,
+  patients,
+  serviceRecords,
 } from "@aivio/db";
-import { eq, and, gte, lte, inArray } from "@aivio/db";
+import { and, eq, gte, inArray, lte } from "@aivio/db";
 
 export class BillingPeriodsService {
   async getPeriod(tenantId: string, periodId: string): Promise<BillingPeriod | undefined> {

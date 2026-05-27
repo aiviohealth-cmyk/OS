@@ -1,9 +1,9 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import type { DunningConfig } from "@/lib/api/dunning";
-import { useDunningConfig, useUpdateDunningConfig } from "@/hooks/useDunning";
 import { ToggleSwitch } from "@/components/ui/ToggleSwitch";
+import { useDunningConfig, useUpdateDunningConfig } from "@/hooks/useDunning";
+import type { DunningConfig } from "@/lib/api/dunning";
+import { useEffect, useState } from "react";
 
 interface DunningConfigModalProps {
   open: boolean;

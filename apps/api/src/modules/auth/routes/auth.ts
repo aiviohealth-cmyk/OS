@@ -1,9 +1,9 @@
-import type { FastifyRequest, FastifyReply } from "fastify";
+import { db } from "@aivio/db";
+import type { FastifyReply, FastifyRequest } from "fastify";
 import { z } from "zod";
+import { createHubSpotContact } from "../../hubspot/services/hubspot-client.js";
 import { AuthService } from "../services/auth.js";
 import { OtpService } from "../services/otp.service.js";
-import { db } from "@aivio/db";
-import { createHubSpotContact } from "../../hubspot/services/hubspot-client.js";
 
 const BUNDESLAENDER = [
   "BW",

@@ -1,5 +1,5 @@
+import type { CheckEvent, Tour, Visit } from "../types";
 import { apiClient } from "./client";
-import type { Tour, Visit, CheckEvent } from "../types";
 
 // Raw visit shape returned by /v1/visits — includes staffId not in the shared Visit type
 export interface ApiVisit {

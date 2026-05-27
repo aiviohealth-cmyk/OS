@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
 import { useDemoMode } from "@/hooks/useDemoMode";
+import { useState } from "react";
 import { DemoExitModal } from "./DemoExitModal";
 
 export function DemoBanner() {

@@ -1,7 +1,7 @@
 "use client";
 
-import Link from "next/link";
 import { useRevenueForecast } from "@/hooks/useRevenueForecast";
+import Link from "next/link";
 
 function currentPeriod(): string {
   const now = new Date();

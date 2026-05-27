@@ -1,5 +1,5 @@
 import { db } from "@aivio/db";
-import { shifts, tours, availability, eq, and, isNull, gte, lte } from "@aivio/db";
+import { and, availability, eq, gte, isNull, lte, shifts, tours } from "@aivio/db";
 import type { Shift, Tour } from "@aivio/db";
 
 /**

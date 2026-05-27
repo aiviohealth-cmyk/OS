@@ -1,6 +1,6 @@
-import { pgTable, text, timestamp, boolean, date, unique } from "drizzle-orm/pg-core";
-import { tenants } from "./tenants.js";
+import { boolean, date, pgTable, text, timestamp, unique } from "drizzle-orm/pg-core";
 import { patients } from "./patients.js";
+import { tenants } from "./tenants.js";
 
 export const doctors = pgTable("doctors", {
   id: text("id").primaryKey().default("gen_random_uuid()"),

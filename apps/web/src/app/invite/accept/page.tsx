@@ -1,10 +1,10 @@
 "use client";
 
-import { useState, type FormEvent, Suspense } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
-import Link from "next/link";
 import { Logo } from "@/components/atoms/Logo";
 import { acceptInvite } from "@/lib/api/auth";
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
+import { type FormEvent, Suspense, useState } from "react";
 
 function AcceptInviteForm() {
   const router = useRouter();

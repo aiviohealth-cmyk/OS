@@ -1,23 +1,23 @@
-import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import {
-  db,
-  asTenantId,
-  tenants,
-  kostentraeger,
-  patients,
-  staff,
-  leistungskomplexe,
-  serviceRecords,
-  billingPeriods,
-  billingClaims,
-  billingPositions,
-  eq,
   and,
+  asTenantId,
+  billingClaims,
+  billingPeriods,
+  billingPositions,
+  db,
+  eq,
   inArray,
+  kostentraeger,
+  leistungskomplexe,
+  patients,
+  serviceRecords,
+  staff,
+  tenants,
 } from "@aivio/db";
 import type { TenantId } from "@aivio/db";
-import { billingPeriodsService } from "../services/billing-periods.js";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { billingClaimsService } from "../services/billing-claims.js";
+import { billingPeriodsService } from "../services/billing-periods.js";
 
 let TENANT_ID: TenantId;
 let KOSTENTRAEGER_ID: string;

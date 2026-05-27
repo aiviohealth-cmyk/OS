@@ -1,10 +1,10 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import type { AuthUser } from "@/lib/auth";
+import { useCallback, useEffect, useState } from "react";
 import { GFDashboard } from "./GFDashboard";
 import { PDLDashboard } from "./PDLDashboard";
 import { PflegekraftDashboard } from "./PflegekraftDashboard";
-import type { AuthUser } from "@/lib/auth";
 
 interface DashboardTab {
   id: string;

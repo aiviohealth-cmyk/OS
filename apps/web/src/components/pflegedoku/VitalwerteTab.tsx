@@ -1,5 +1,6 @@
 "use client";
 
+import { OfflineIndicator } from "@/components/offline-indicator";
 import { useEffect, useState } from "react";
 import {
   CartesianGrid,
@@ -10,7 +11,6 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { OfflineIndicator } from "@/components/offline-indicator";
 
 interface VitalwerteTabProps {
   patientId: string;

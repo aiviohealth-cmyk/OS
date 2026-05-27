@@ -1,11 +1,11 @@
 // @ts-nocheck
 "use client";
 
-import { useParams, useRouter } from "next/navigation";
-import { useState, useEffect } from "react";
-import Link from "next/link";
 import { OfflineIndicator } from "@/components/offline-indicator";
-import { saveExpertAssessmentOffline, type OfflineExpertAssessment } from "@/lib/offline/vitals-db";
+import { type OfflineExpertAssessment, saveExpertAssessmentOffline } from "@/lib/offline/vitals-db";
+import Link from "next/link";
+import { useParams, useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
 
 type StandardType = "DEKUBITUS" | "STURZ" | "ERNAEHRUNG" | "SCHMERZ" | "KONTINENZ" | "WUNDEN";
 

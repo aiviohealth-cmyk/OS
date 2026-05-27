@@ -1,5 +1,5 @@
-import type { Metadata } from "next";
 import { StaffList } from "@/components/screens/StaffList";
+import type { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: "Stammdaten - Mitarbeitende",

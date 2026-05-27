@@ -1,6 +1,6 @@
-import { useState, useCallback, useEffect, useRef } from "react";
 import { planningAPI } from "@/lib/api/planning";
-import type { PlanningTour, UnplannedVisit, QualificationStatus } from "@/lib/api/planning";
+import type { PlanningTour, QualificationStatus, UnplannedVisit } from "@/lib/api/planning";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 const FIXTURES_TOURS: PlanningTour[] = [
   {

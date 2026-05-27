@@ -1,11 +1,11 @@
 import {
+  type GkvDirectory,
   type TenantId,
   createTenantDb,
-  kostentraeger,
   gkvDirectory,
-  type GkvDirectory,
+  kostentraeger,
 } from "@aivio/db";
-import { eq, and, desc, sql } from "@aivio/db";
+import { and, desc, eq, sql } from "@aivio/db";
 import type { KostentraegerCreate, KostentraegerUpdate } from "../../../schemas/stammdaten.js";
 
 export class KostentraegerService {

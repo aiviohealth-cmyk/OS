@@ -1,8 +1,8 @@
 "use client";
 
-import { useState, useId } from "react";
-import type { SetupData } from "../SetupWizard";
+import { useId, useState } from "react";
 import { AddressAutocomplete } from "../../../../components/molecules/AddressAutocomplete";
+import type { SetupData } from "../SetupWizard";
 
 interface Props {
   data: SetupData;

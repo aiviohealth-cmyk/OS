@@ -1,16 +1,16 @@
 // @ts-nocheck
 import { db } from "@aivio/db";
 import {
-  staff,
-  shiftTemplates,
-  availability,
-  shifts,
-  privateAppointments,
-  eq,
   and,
-  isNull,
+  availability,
+  eq,
   gte,
+  isNull,
   lte,
+  privateAppointments,
+  shiftTemplates,
+  shifts,
+  staff,
 } from "@aivio/db";
 import type { Shift } from "@aivio/db";
 import { detectConflicts } from "./conflict-detector.js";

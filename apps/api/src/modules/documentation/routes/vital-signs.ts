@@ -1,11 +1,11 @@
-import type { FastifyRequest, FastifyReply } from "fastify";
-import { VitalSignsService } from "../services/vital-signs.js";
+import type { FastifyReply, FastifyRequest } from "fastify";
 import {
   CreateVitalSignSchema,
+  SetVitalSignThresholdSchema,
   UpdateVitalSignSchema,
   VitalSignBulkSyncSchema,
-  SetVitalSignThresholdSchema,
 } from "../schemas/index.js";
+import { VitalSignsService } from "../services/vital-signs.js";
 
 export async function registerVitalSignRoutes(fastify: any) {
   fastify.get(

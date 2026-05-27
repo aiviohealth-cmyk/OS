@@ -1,7 +1,7 @@
-import { pgTable, text, timestamp, date, pgEnum, integer } from "drizzle-orm/pg-core";
-import { tenants } from "./tenants.js";
+import { date, integer, pgEnum, pgTable, text, timestamp } from "drizzle-orm/pg-core";
 import { contracts } from "./contracts.js";
 import { leistungskomplexe } from "./leistungskomplexe.js";
+import { tenants } from "./tenants.js";
 
 export const frequencyEnum = pgEnum("frequency", ["daily", "weekly", "as_needed"]);
 

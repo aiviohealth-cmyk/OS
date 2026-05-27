@@ -1,6 +1,6 @@
-import type { FastifyRequest, FastifyReply } from "fastify";
+import { auditEvents, createTenantDb, eq, users } from "@aivio/db";
+import type { FastifyReply, FastifyRequest } from "fastify";
 import { z } from "zod";
-import { createTenantDb, users, auditEvents, eq } from "@aivio/db";
 
 const UpdateRolesSchema = z.object({
   roles: z

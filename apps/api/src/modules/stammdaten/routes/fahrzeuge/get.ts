@@ -1,4 +1,4 @@
-import type { FastifyRequest, FastifyReply } from "fastify";
+import type { FastifyReply, FastifyRequest } from "fastify";
 import { getFahrzeuge } from "../../services/fahrzeuge/index.js";
 
 export default async function getFahrzeugeHandler(request: FastifyRequest, reply: FastifyReply) {

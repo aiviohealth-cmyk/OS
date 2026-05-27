@@ -1,23 +1,23 @@
 "use client";
 
-import { useParams, useRouter } from "next/navigation";
-import { useState, useEffect, useCallback } from "react";
-import {
-  LineChart,
-  Line,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  ResponsiveContainer,
-  ReferenceLine,
-} from "recharts";
 import { OfflineIndicator } from "@/components/offline-indicator";
 import {
-  saveVitalSignOffline,
-  getOfflineVitalsForPatient,
   type OfflineVitalSign,
+  getOfflineVitalsForPatient,
+  saveVitalSignOffline,
 } from "@/lib/offline/vitals-db";
+import { useParams, useRouter } from "next/navigation";
+import { useCallback, useEffect, useState } from "react";
+import {
+  CartesianGrid,
+  Line,
+  LineChart,
+  ReferenceLine,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
 
 interface VitalThreshold {
   min?: number;

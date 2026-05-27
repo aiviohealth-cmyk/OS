@@ -1,7 +1,7 @@
-import type { FastifyRequest, FastifyReply } from "fastify";
+import type { FastifyReply, FastifyRequest } from "fastify";
 import { z } from "zod";
+import { deleteFile, getPresignedUrl, uploadFile } from "../../documentation/services/storage.js";
 import { EmployeeDocumentsService } from "../services/employee-documents.js";
-import { uploadFile, getPresignedUrl, deleteFile } from "../../documentation/services/storage.js";
 
 const ALLOWED_MIME_TYPES = [
   "application/pdf",

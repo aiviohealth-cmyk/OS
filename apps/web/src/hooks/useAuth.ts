@@ -1,7 +1,7 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { getStoredUser, type AuthUser } from "@/lib/auth";
+import { type AuthUser, getStoredUser } from "@/lib/auth";
+import { useEffect, useState } from "react";
 
 export function useAuth(): { user: AuthUser | null; loading: boolean } {
   const [user, setUser] = useState<AuthUser | null>(null);

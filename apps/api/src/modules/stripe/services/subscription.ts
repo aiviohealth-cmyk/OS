@@ -1,4 +1,4 @@
-import { db, tenants, eq } from "@aivio/db";
+import { db, eq, tenants } from "@aivio/db";
 import { getStripeClient } from "./stripe-client.js";
 
 const GRACE_PERIOD_DAYS = 7;

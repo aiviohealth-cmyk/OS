@@ -1,10 +1,10 @@
-import { describe, it, expect } from "vitest";
+import { describe, expect, it } from "vitest";
 import {
+  SessionReleaseSchema,
   SessionStartSchema,
   SessionStopSchema,
-  SessionTranscriptionSchema,
-  SessionReleaseSchema,
   SessionSyncSchema,
+  SessionTranscriptionSchema,
 } from "../schemas/index.js";
 
 describe("SessionStartSchema", () => {

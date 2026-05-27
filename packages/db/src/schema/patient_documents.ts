@@ -1,6 +1,6 @@
-import { pgTable, text, timestamp, varchar, pgEnum, integer } from "drizzle-orm/pg-core";
-import { tenants } from "./tenants.js";
+import { integer, pgEnum, pgTable, text, timestamp, varchar } from "drizzle-orm/pg-core";
 import { patients } from "./patients.js";
+import { tenants } from "./tenants.js";
 import { users } from "./users.js";
 
 export const patientDocumentTypeEnum = pgEnum("patient_document_type", [

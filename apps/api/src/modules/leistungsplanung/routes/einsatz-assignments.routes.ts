@@ -1,8 +1,8 @@
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import {
-  EinsatzAssignmentService,
   type EinsatzAssignmentInput,
+  EinsatzAssignmentService,
 } from "../services/EinsatzAssignmentService.js";
 
 const einsatzSchema = z.object({

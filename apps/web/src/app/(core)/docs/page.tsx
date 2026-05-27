@@ -1,5 +1,5 @@
-import type { Metadata } from "next";
 import { DocumentationEditor } from "@/components/screens/DocumentationEditor";
+import type { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: "Dokumentation - Pflegekraft",

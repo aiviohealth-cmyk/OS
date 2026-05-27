@@ -1,5 +1,5 @@
-import type React from "react";
 import type { QualificationStatus } from "@/lib/api/planning";
+import type React from "react";
 
 interface QualificationBadgeProps {
   status: QualificationStatus;

@@ -1,17 +1,17 @@
 "use client";
 
+import type { RevenueChartEntry } from "@/lib/api/reporting";
 import {
-  ComposedChart,
   Bar,
+  CartesianGrid,
+  ComposedChart,
+  Legend,
   Line,
+  ResponsiveContainer,
+  Tooltip,
   XAxis,
   YAxis,
-  CartesianGrid,
-  Tooltip,
-  Legend,
-  ResponsiveContainer,
 } from "recharts";
-import type { RevenueChartEntry } from "@/lib/api/reporting";
 
 function fmtEur(n: number): string {
   return new Intl.NumberFormat("de-DE", {

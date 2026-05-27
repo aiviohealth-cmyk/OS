@@ -1,4 +1,4 @@
-import { pgTable, text, integer, timestamp, pgEnum, unique } from "drizzle-orm/pg-core";
+import { integer, pgEnum, pgTable, text, timestamp, unique } from "drizzle-orm/pg-core";
 import { tenants } from "./tenants.js";
 
 export const billingPeriodStatusEnum = pgEnum("billing_period_status", [

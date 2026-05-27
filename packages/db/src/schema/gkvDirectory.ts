@@ -1,4 +1,4 @@
-import { pgTable, text, varchar, boolean, timestamp } from "drizzle-orm/pg-core";
+import { boolean, pgTable, text, timestamp, varchar } from "drizzle-orm/pg-core";
 
 // Zentrales GKV-Verzeichnis (IK-Nummern, Krankenkassen)
 // Kein tenant_id, da zentraler Service für alle Mandanten

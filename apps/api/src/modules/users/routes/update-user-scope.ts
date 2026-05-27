@@ -1,6 +1,6 @@
-import type { FastifyRequest, FastifyReply } from "fastify";
+import { and, createTenantDb, employeeSubTenants, eq, users } from "@aivio/db";
+import type { FastifyReply, FastifyRequest } from "fastify";
 import { z } from "zod";
-import { createTenantDb, users, eq, and, employeeSubTenants } from "@aivio/db";
 
 const UpdateUserScopeSchema = z.object({
   scopeLevel: z.enum(["group", "tenant", "sub_tenant"]).optional(),

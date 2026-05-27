@@ -1,9 +1,9 @@
 "use client";
 
-import { useState, useId, useEffect } from "react";
-import { useRouter } from "next/navigation";
+import { getStoredTenant, getStoredUser, setStoredTenant } from "@/lib/auth";
 import Link from "next/link";
-import { getStoredUser, getStoredTenant, setStoredTenant } from "@/lib/auth";
+import { useRouter } from "next/navigation";
+import { useEffect, useId, useState } from "react";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001";
 const APP_URL = process.env.NEXT_PUBLIC_APP_URL ?? "https://app.aivio.health";

@@ -1,4 +1,4 @@
-import type { FastifyRequest, FastifyReply } from "fastify";
+import type { FastifyReply, FastifyRequest } from "fastify";
 import { generatePatientPdf } from "../services/pdf-export.js";
 
 export async function registerPdfExportRoutes(fastify: any) {
@@ -13,7 +13,7 @@ export async function registerPdfExportRoutes(fastify: any) {
 
         const moduleList = modules
           ? modules.split(",")
-          : ["vitals", "sis", "care-plan", "expert", "wounds"];
+          : ["vitals", "sis", "care-plan", "expert", "wounds", "medication"];
 
         const pdfBuffer = await generatePatientPdf(patientId, tenantId, moduleList);
 

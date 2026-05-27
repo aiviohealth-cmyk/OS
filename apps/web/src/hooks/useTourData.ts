@@ -1,6 +1,6 @@
-import { useEffect, useState, useCallback } from "react";
-import { tourAPI, type TourLiveEvent } from "@/lib/api/tours";
+import { type TourLiveEvent, tourAPI } from "@/lib/api/tours";
 import type { Tour, Visit } from "@/lib/types";
+import { useCallback, useEffect, useState } from "react";
 
 interface UseTourDataOptions {
   autoRefresh?: boolean;

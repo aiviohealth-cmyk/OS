@@ -1,4 +1,4 @@
-import { pgTable, text, integer, date } from "drizzle-orm/pg-core";
+import { date, integer, pgTable, text } from "drizzle-orm/pg-core";
 
 // Pflegebudget-Konfiguration (SGB XI Jahresbeträge pro Pflegegrad)
 export const pflegebudgetConfig = pgTable("pflegebudget_config", {

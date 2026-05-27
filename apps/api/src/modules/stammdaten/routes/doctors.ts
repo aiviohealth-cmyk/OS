@@ -1,11 +1,11 @@
-import type { FastifyRequest, FastifyReply } from "fastify";
-import { DoctorsService } from "../services/doctors.js";
+import type { FastifyReply, FastifyRequest } from "fastify";
 import {
   DoctorCreateSchema,
   DoctorUpdateSchema,
   PatientDoctorAssignSchema,
   PatientDoctorUpdateSchema,
 } from "../../../schemas/stammdaten.js";
+import { DoctorsService } from "../services/doctors.js";
 
 export async function registerDoctorsRoutes(fastify: any) {
   // GET /api/v1/doctors - List doctors

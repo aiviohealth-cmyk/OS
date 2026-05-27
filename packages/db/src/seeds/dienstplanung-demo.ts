@@ -1,20 +1,20 @@
+import { randomBytes, scryptSync } from "node:crypto";
+import { and, eq } from "drizzle-orm";
 import { db } from "../client.js";
-import { staff as staffTable, type Staff, type NewStaff } from "../schema/staff.js";
-import { tenants } from "../schema/tenants.js";
+import { patients } from "../schema/patients.js";
 import {
-  shifts,
-  Shift,
-  type NewShift,
-  availability as availabilityTable,
   Availability,
   type NewAvailability,
+  type NewShift,
+  Shift,
+  availability as availabilityTable,
+  shifts,
 } from "../schema/shifts.js";
-import { tours, type Tour, NewTour } from "../schema/tours.js";
+import { type NewStaff, type Staff, staff as staffTable } from "../schema/staff.js";
+import { tenants } from "../schema/tenants.js";
+import { NewTour, type Tour, tours } from "../schema/tours.js";
+import { NewUser, users } from "../schema/users.js";
 import { visits } from "../schema/visits.js";
-import { patients } from "../schema/patients.js";
-import { eq, and } from "drizzle-orm";
-import { scryptSync, randomBytes } from "node:crypto";
-import { users, NewUser } from "../schema/users.js";
 
 const DEFAULT_TENANT_ID = "sonnenschein-demo-001";
 

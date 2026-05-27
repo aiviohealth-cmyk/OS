@@ -1,12 +1,12 @@
 import {
+  date,
+  integer,
+  pgEnum,
   pgTable,
   text,
   timestamp,
-  varchar,
-  date,
-  pgEnum,
-  integer,
   unique,
+  varchar,
 } from "drizzle-orm/pg-core";
 
 export const sgbTypeLkEnum = pgEnum("sgb_type_lk", [

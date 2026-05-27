@@ -1,24 +1,31 @@
 "use client";
 
-import { Suspense, useState, useEffect } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
-import Link from "next/link";
+import { PflegedokuTab } from "@/components/kv/PflegedokuTab";
 import { LeistungsplanungWorkbench } from "@/components/leistungsplanung/LeistungsplanungWorkbench";
-import { useTenant } from "@/contexts/TenantContext";
 import { AddressAutocomplete } from "@/components/molecules/AddressAutocomplete";
 import { Icd10Combobox } from "@/components/molecules/Icd10Combobox";
-import { ÄrzteSection } from "@/components/molecules/ärzte";
 import { KontakteSection } from "@/components/molecules/Kontakte";
 import { KostentraegerSearchCombobox } from "@/components/molecules/KostentraegerSearchCombobox";
-import { PflegegradVerlauf } from "@/components/molecules/PflegegradVerlauf";
-import { PflegedokuTab } from "@/components/kv/PflegedokuTab";
-import { LANGUAGES } from "@/components/nutzerverwaltung/EditUserModal";
 import { LanguageMultiSelect } from "@/components/molecules/LanguageMultiSelect";
+import { PflegegradVerlauf } from "@/components/molecules/PflegegradVerlauf";
+import { ÄrzteSection } from "@/components/molecules/ärzte";
+import { LANGUAGES } from "@/components/nutzerverwaltung/EditUserModal";
+import { BiografieTab } from "@/components/dementia";
+import { useTenant } from "@/contexts/TenantContext";
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useEffect, useState } from "react";
 
 type StatusFilter = "all" | "active" | "interessent" | "archiv";
 type KlientStatus = "active" | "interessent" | "archiv";
 type Leistungsgrundlage = "sgb5_behandlungspflege" | "sgb11_grundpflege" | "sgb11_37_3";
-type Tab = "stammdaten" | "leistungsplanung" | "dokumente" | "pflegedoku" | "spezialisierungen";
+type Tab =
+  | "stammdaten"
+  | "leistungsplanung"
+  | "dokumente"
+  | "pflegedoku"
+  | "spezialisierungen"
+  | "biografie";
 
 interface CareInterruption {
   id: string;
@@ -176,6 +183,7 @@ const TABS: { id: Tab; label: string }[] = [
   { id: "dokumente", label: "Dokumente" },
   { id: "pflegedoku", label: "Pflegedoku" },
   { id: "spezialisierungen", label: "Spezialisierungen" },
+  { id: "biografie", label: "Biografie" },
 ];
 
 export default function KlientenPage() {
@@ -679,6 +687,7 @@ function KlientDetail({
         {activeTab === "dokumente" && <DokumenteTab patientId={klient.id} />}
         {activeTab === "pflegedoku" && <PflegedokuTab patientId={klient.id} />}
         {activeTab === "spezialisierungen" && <SpezialisierungenTab patientId={klient.id} />}
+        {activeTab === "biografie" && <BiografieTab patientId={klient.id} />}
       </div>
     </div>
   );

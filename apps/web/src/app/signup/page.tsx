@@ -1,6 +1,6 @@
+import { Logo } from "@/components/atoms/Logo";
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { Logo } from "@/components/atoms/Logo";
 import SignupForm from "./SignupForm";
 
 export const metadata: Metadata = {

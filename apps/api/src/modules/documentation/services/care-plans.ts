@@ -1,5 +1,5 @@
-import { type TenantId, createTenantDb, carePlans, carePlanItems, eq, and, desc } from "@aivio/db";
-import type { CreateCarePlan, UpdateCarePlan, CreateCarePlanItem } from "../schemas/index.js";
+import { type TenantId, and, carePlanItems, carePlans, createTenantDb, desc, eq } from "@aivio/db";
+import type { CreateCarePlan, CreateCarePlanItem, UpdateCarePlan } from "../schemas/index.js";
 
 export class CarePlansService {
   private tenantId: TenantId;

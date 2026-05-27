@@ -1,6 +1,6 @@
-import { scryptSync, randomBytes, timingSafeEqual } from "node:crypto";
-import { users, refreshTokens, tenants } from "@aivio/db";
-import { eq, and } from "@aivio/db";
+import { randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
+import { refreshTokens, tenants, users } from "@aivio/db";
+import { and, eq } from "@aivio/db";
 
 type LoginInput = { email: string; password: string } | { compositeId: string; password: string };
 

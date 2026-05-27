@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
 import { useSubscription } from "@/hooks/useSubscription";
+import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
 
 const DISMISS_KEY = "trial-banner-dismissed-at";
 const DISMISS_TTL_MS = 24 * 60 * 60 * 1000;

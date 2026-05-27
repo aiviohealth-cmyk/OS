@@ -1,6 +1,6 @@
-import type { FastifyRequest, FastifyReply } from "fastify";
-import { ExpertAssessmentsService } from "../services/expert-assessments.js";
+import type { FastifyReply, FastifyRequest } from "fastify";
 import { CreateExpertAssessmentSchema, UpdateExpertAssessmentSchema } from "../schemas/index.js";
+import { ExpertAssessmentsService } from "../services/expert-assessments.js";
 
 export async function registerExpertAssessmentRoutes(fastify: any) {
   fastify.get(

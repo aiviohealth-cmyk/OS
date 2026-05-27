@@ -1,6 +1,6 @@
-import type { FastifyInstance, FastifyRequest, FastifyReply } from "fastify";
+import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { z } from "zod";
-import { subscriptionService, ForbiddenError } from "../services/subscription.js";
+import { ForbiddenError, subscriptionService } from "../services/subscription.js";
 
 const createPaymentIntentSchema = z.object({
   priceId: z.string().min(1),

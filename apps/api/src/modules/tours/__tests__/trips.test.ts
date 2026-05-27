@@ -1,5 +1,5 @@
-import { describe, it, expect, beforeAll, afterAll, beforeEach } from "vitest";
-import { db, createTenantDb, asTenantId, tenants, users, trips, eq } from "@aivio/db";
+import { asTenantId, createTenantDb, db, eq, tenants, trips, users } from "@aivio/db";
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { tripsService } from "../services/trips";
 
 let TEST_TENANT_ID: string;

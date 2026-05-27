@@ -1,4 +1,4 @@
-import { pgTable, text, varchar, boolean, timestamp } from "drizzle-orm/pg-core";
+import { boolean, pgTable, text, timestamp, varchar } from "drizzle-orm/pg-core";
 
 // Zentrales Ärzteregister (KBV Arztsuche) - Kein tenant_id, da mandantenübergreifend
 export const doctorsDirectory = pgTable("doctors_directory", {

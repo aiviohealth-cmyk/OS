@@ -1,17 +1,17 @@
+import crypto from "node:crypto";
 // @ts-nocheck
 import { db } from "@aivio/db";
 import {
-  bankAccounts,
-  bankTransactions,
-  payments,
   type BankAccount,
   type NewBankAccount,
   type NewBankTransaction,
   type NewPayment,
-  eq,
   and,
+  bankAccounts,
+  bankTransactions,
+  eq,
+  payments,
 } from "@aivio/db";
-import crypto from "node:crypto";
 
 // ─── Provider Interface ───────────────────────────────────────────────────────
 

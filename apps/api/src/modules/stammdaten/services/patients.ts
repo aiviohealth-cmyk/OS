@@ -1,5 +1,5 @@
-import { type TenantId, createTenantDb, patients, kostentraeger } from "@aivio/db";
-import { eq, and, desc, sql } from "@aivio/db";
+import { type TenantId, createTenantDb, kostentraeger, patients } from "@aivio/db";
+import { and, desc, eq, sql } from "@aivio/db";
 import { getTableColumns } from "drizzle-orm";
 import type { PatientCreate, PatientUpdate } from "../../../schemas/stammdaten.js";
 

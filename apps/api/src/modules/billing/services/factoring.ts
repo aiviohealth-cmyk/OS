@@ -1,17 +1,17 @@
 // @ts-nocheck
 import { db } from "@aivio/db";
 import {
-  invoices,
-  factoringAssignments,
-  billingClaims,
-  tenantConfig,
-  type Invoice,
   type FactoringAssignment,
-  eq,
+  type Invoice,
   and,
+  billingClaims,
   desc,
+  eq,
+  factoringAssignments,
+  invoices,
+  tenantConfig,
 } from "@aivio/db";
-import { nullFactoringConnector, type IFactoringConnector } from "./factoring-connector.js";
+import { type IFactoringConnector, nullFactoringConnector } from "./factoring-connector.js";
 
 export const FACTORING_DAYS_OPTIONS = [2, 7, 14, 21, 30] as const;
 export type FactoringDays = (typeof FACTORING_DAYS_OPTIONS)[number];

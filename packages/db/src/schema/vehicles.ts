@@ -1,6 +1,6 @@
-import { pgTable, text, timestamp, integer, pgEnum, uuid } from "drizzle-orm/pg-core";
-import { tenants } from "./tenants.js";
+import { integer, pgEnum, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
 import { subTenants } from "./sub_tenants.js";
+import { tenants } from "./tenants.js";
 
 export const vehicleTypeEnum = pgEnum("vehicle_type", [
   "pkw",

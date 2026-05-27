@@ -1,12 +1,12 @@
 // @ts-nocheck
 import { db } from "@aivio/db";
 import {
-  billingClaims,
   type BillingClaim,
   type NewBillingClaim,
+  billingClaims,
   plausibilityResults,
 } from "@aivio/db";
-import { eq, and } from "@aivio/db";
+import { and, eq } from "@aivio/db";
 import { ruleEngine } from "./rule-engine.js";
 
 export class BillingClaimsService {

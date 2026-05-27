@@ -1,9 +1,9 @@
 "use client";
 
-import { useState } from "react";
-import Link from "next/link";
-import { VoiceRecorder, type VoiceDraft } from "@/components/organisms/VoiceRecorder";
+import { type VoiceDraft, VoiceRecorder } from "@/components/organisms/VoiceRecorder";
 import { API_BASE } from "@/lib/constants";
+import Link from "next/link";
+import { useState } from "react";
 
 export default function VoiceDokuPage() {
   const [draft, setDraft] = useState<VoiceDraft | null>(null);

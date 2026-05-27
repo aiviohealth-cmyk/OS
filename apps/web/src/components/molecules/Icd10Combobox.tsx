@@ -1,7 +1,7 @@
 "use client";
 
-import { useState, useMemo, useRef, useEffect, useId } from "react";
 import diagnosesData from "@/lib/icd10-diagnosen.json";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 
 interface Icd10Entry {
   code: string;

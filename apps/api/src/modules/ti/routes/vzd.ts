@@ -1,7 +1,7 @@
-import type { FastifyInstance, FastifyRequest, FastifyReply } from "fastify";
-import { VzdService } from "../services/vzd.service.js";
+import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { StubTiGatewayAdapter } from "../gateway/stub.adapter.js";
 import { VzdLookupQuerySchema } from "../schemas/index.js";
+import { VzdService } from "../services/vzd.service.js";
 
 const gateway = new StubTiGatewayAdapter();
 const svc = new VzdService(gateway);

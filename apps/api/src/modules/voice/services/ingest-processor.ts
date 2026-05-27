@@ -3,24 +3,24 @@
 
 import {
   type TenantId,
-  createReleasableTenantDb,
-  voiceTranscriptions,
-  docEntries,
-  users,
-  eq,
   and,
+  createReleasableTenantDb,
+  docEntries,
+  eq,
   sql,
+  users,
+  voiceTranscriptions,
 } from "@aivio/db";
 import { db } from "@aivio/db";
+import { CAMPAIGN_ID } from "../../../email/voice-documentation-sequence.config.js";
 import { EventsService } from "../../events/service.js";
 import { EventTypes } from "../../events/types.js";
-import { CAMPAIGN_ID } from "../../../email/voice-documentation-sequence.config.js";
-import { NlpProcessor } from "./nlp-processor.js";
-import { ComplianceValidator } from "./compliance.js";
+import type { ZusatzleistungDetection } from "../../zusatzleistungen/schemas/index.js";
 import { ZusatzleistungsDetectionService } from "../../zusatzleistungen/services/detection.service.js";
 import { loadPlannedLkNumbers } from "../../zusatzleistungen/services/lk-helper.js";
-import type { ZusatzleistungDetection } from "../../zusatzleistungen/schemas/index.js";
-import type { VoiceIngestRequest, StructuredDocument, ComplianceError } from "../schemas/index.js";
+import type { ComplianceError, StructuredDocument, VoiceIngestRequest } from "../schemas/index.js";
+import { ComplianceValidator } from "./compliance.js";
+import { NlpProcessor } from "./nlp-processor.js";
 
 const eventsService = new EventsService();
 const detectionService = new ZusatzleistungsDetectionService();

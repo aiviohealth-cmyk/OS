@@ -1,8 +1,8 @@
 // @ts-nocheck
 import { db } from "@aivio/db";
-import { employeeDocuments, staff, eq, and } from "@aivio/db";
+import { and, employeeDocuments, eq, staff } from "@aivio/db";
 import type { EmployeeDocument } from "@aivio/db";
-import { uploadFile, getPresignedUrl, deleteFile } from "../../documentation/services/storage.js";
+import { deleteFile, getPresignedUrl, uploadFile } from "../../documentation/services/storage.js";
 
 export class EmployeeDocumentService {
   constructor(private tenantId: string) {}

@@ -1,5 +1,5 @@
-import type { FastifyRequest, FastifyReply } from "fastify";
-import { createFahrzeug, type FahrzeugCreate } from "../../services/fahrzeuge/index.js";
+import type { FastifyReply, FastifyRequest } from "fastify";
+import { type FahrzeugCreate, createFahrzeug } from "../../services/fahrzeuge/index.js";
 
 export default async function createFahrzeugHandler(
   request: FastifyRequest<{

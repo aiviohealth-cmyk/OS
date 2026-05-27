@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest";
+import { describe, expect, it } from "vitest";
 import { VerordnungQrParser } from "../services/VerordnungQrParser.js";
 
 const parser = new VerordnungQrParser();

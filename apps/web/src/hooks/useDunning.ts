@@ -1,5 +1,5 @@
+import { type DunningConfig, dunningClient } from "@/lib/api/dunning";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { dunningClient, type DunningConfig } from "@/lib/api/dunning";
 
 export function useDunningConfig() {
   return useQuery({

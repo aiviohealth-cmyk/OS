@@ -1,7 +1,7 @@
-import { pgTable, text, timestamp, jsonb, pgEnum, boolean } from "drizzle-orm/pg-core";
-import { tenants } from "./tenants.js";
+import { boolean, jsonb, pgEnum, pgTable, text, timestamp } from "drizzle-orm/pg-core";
 import { docEntries } from "./doc_entries.js";
 import { staff } from "./staff.js";
+import { tenants } from "./tenants.js";
 
 export const voiceStatusEnum = pgEnum("voice_status", ["PENDING", "PROCESSING", "DONE", "FAILED"]);
 

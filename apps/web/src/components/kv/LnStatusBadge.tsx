@@ -1,7 +1,7 @@
 "use client";
 
-import type React from "react";
 import type { LeistungsnachweisStatus } from "@/lib/api/kv";
+import type React from "react";
 
 interface LnStatusBadgeProps {
   status: LeistungsnachweisStatus;

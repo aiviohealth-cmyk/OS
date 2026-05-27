@@ -1,7 +1,7 @@
 "use client";
 
-import { useState, useEffect } from "react";
 import { AlertTriangle } from "@/components/icons/lucide-compat";
+import { useEffect, useState } from "react";
 
 export function DisclaimerBanner() {
   const [dismissed, setDismissed] = useState(true);

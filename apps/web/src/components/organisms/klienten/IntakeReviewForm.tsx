@@ -1,9 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import type { KlientIntakeDaten, IntakeMethod, Medikament } from "./types";
-import { GkvSearchCombobox } from "../../molecules/GkvSearchCombobox";
 import { AddressAutocomplete } from "../../molecules/AddressAutocomplete";
+import { GkvSearchCombobox } from "../../molecules/GkvSearchCombobox";
+import type { IntakeMethod, KlientIntakeDaten, Medikament } from "./types";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001";
 

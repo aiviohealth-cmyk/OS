@@ -1,15 +1,15 @@
 import {
   type TenantId,
-  createTenantDb,
-  vitalSigns,
-  vitalSignThresholds,
   VITAL_SIGN_DEFAULTS,
-  eq,
   and,
+  createTenantDb,
   desc,
+  eq,
   gte,
   lte,
   sql,
+  vitalSignThresholds,
+  vitalSigns,
 } from "@aivio/db";
 import type { CreateVitalSign, UpdateVitalSign, VitalSignSyncPayload } from "../schemas/index.js";
 

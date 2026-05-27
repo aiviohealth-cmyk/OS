@@ -1,4 +1,4 @@
-import type { FastifyRequest, FastifyReply } from "fastify";
+import type { FastifyReply, FastifyRequest } from "fastify";
 import { CareInterruptionsService } from "../services/care-interruptions.js";
 
 export async function registerCareInterruptionsRoutes(fastify: any) {

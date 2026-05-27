@@ -1,6 +1,6 @@
-import type { FastifyRequest, FastifyReply } from "fastify";
+import type { FastifyReply, FastifyRequest } from "fastify";
+import { EventTypes, EventsService } from "../../events/index.js";
 import { PatientKostentraegerService } from "../services/patient-kostentraeger.js";
-import { EventsService, EventTypes } from "../../events/index.js";
 
 const eventsSvc = new EventsService();
 

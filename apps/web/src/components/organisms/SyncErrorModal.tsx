@@ -1,7 +1,7 @@
 import type React from "react";
 import { useState } from "react";
-import { Modal } from "../molecules/Modal";
 import { Button } from "../atoms/Button";
+import { Modal } from "../molecules/Modal";
 
 export type SyncErrorType = "network" | "conflict" | "validation" | "server" | "unknown";
 

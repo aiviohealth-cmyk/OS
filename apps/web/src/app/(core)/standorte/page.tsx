@@ -1,9 +1,9 @@
 "use client";
 
-import { useRouter } from "next/navigation";
-import { useTenant } from "@/contexts/TenantContext";
 import { useSubTenant } from "@/contexts/SubTenantContext";
+import { useTenant } from "@/contexts/TenantContext";
 import { getSubTenants } from "@/lib/api/sub-tenants";
+import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 
 // ─── GF Bestätigung Flow ─────────────────────────────────────────────────────

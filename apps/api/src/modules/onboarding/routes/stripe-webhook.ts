@@ -1,6 +1,6 @@
-import type { FastifyRequest, FastifyReply } from "fastify";
+import { db, eq, stripeWebhookEvents } from "@aivio/db";
+import type { FastifyReply, FastifyRequest } from "fastify";
 import Stripe from "stripe";
-import { db, stripeWebhookEvents, eq } from "@aivio/db";
 
 function getStripe(): Stripe {
   const key = process.env["STRIPE_SECRET_KEY"];

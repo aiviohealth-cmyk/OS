@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useId } from "react";
+import { useId, useState } from "react";
 import type { SetupData } from "../SetupWizard";
 
 interface Props {

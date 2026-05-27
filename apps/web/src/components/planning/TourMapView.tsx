@@ -1,11 +1,11 @@
 // @ts-nocheck
 "use client";
 
+import type { PlanningTour, PlanningVisit } from "@/hooks/usePlanningBoard";
+import { useRouting } from "@/hooks/useRouting";
+import type { LatLng } from "@/lib/api/routing";
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import type { PlanningTour, PlanningVisit } from "@/hooks/usePlanningBoard";
-import type { LatLng } from "@/lib/api/routing";
-import { useRouting } from "@/hooks/useRouting";
 
 // react-leaflet is not SSR-safe — dynamic import with ssr:false is required
 const LeafletMap = dynamic(() => import("./LeafletMap"), {

@@ -1,12 +1,12 @@
-import { useEffect, useState } from "react";
+import { ToggleSwitch } from "@/components/ui/ToggleSwitch";
 import {
-  billingClient,
   type ElnwSubmission,
   type FactoringOption,
   type PaymentTermsConfig,
+  billingClient,
 } from "@/lib/api/billing";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ToggleSwitch } from "@/components/ui/ToggleSwitch";
+import { useEffect, useState } from "react";
 
 interface BillingDispatchViewProps {
   billingPeriodId: string;

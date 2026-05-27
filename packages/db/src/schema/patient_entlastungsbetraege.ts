@@ -1,7 +1,7 @@
-import { pgTable, text, integer, date, boolean, timestamp, unique } from "drizzle-orm/pg-core";
-import { tenants } from "./tenants.js";
+import { boolean, date, integer, pgTable, text, timestamp, unique } from "drizzle-orm/pg-core";
 import { patients } from "./patients.js";
 import { pflegevertraege } from "./pflegevertraege.js";
+import { tenants } from "./tenants.js";
 
 // §45b SGB XI — Entlastungsbetrag (€125/month for all Pflegegrade 1-5)
 // This is NOT an LK — it's a monthly flat-rate Kostenerstattung billed separately from SGB XI LKs.

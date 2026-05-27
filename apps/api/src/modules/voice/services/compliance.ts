@@ -1,7 +1,7 @@
 // SGB XI NRW compliance validator for voice-generated documentation
 // Rules from: Phase 1 spec + NRW Vergütungsvereinbarung §5 SGB XI
 
-import type { StructuredDocument, ComplianceError } from "../schemas/index.js";
+import type { ComplianceError, StructuredDocument } from "../schemas/index.js";
 
 interface ValidationResult {
   valid: boolean;

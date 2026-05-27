@@ -1,8 +1,8 @@
-import { describe, it, expect, beforeAll, afterAll } from "vitest";
-import { db, asTenantId, tenants, staff, eq } from "@aivio/db";
+import { asTenantId, db, eq, staff, tenants } from "@aivio/db";
 import type { TenantId } from "@aivio/db";
-import { SelfServiceService } from "../services/self-service.js";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { ScheduleGeneratorService } from "../services/schedule-generator.js";
+import { SelfServiceService } from "../services/self-service.js";
 
 let TENANT_ID: TenantId;
 let STAFF_ID: string;

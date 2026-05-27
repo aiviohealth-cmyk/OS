@@ -1,4 +1,4 @@
-import type { FastifyInstance, FastifyRequest, FastifyReply } from "fastify";
+import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { getStripeClient, getWebhookSecret } from "../services/stripe-client.js";
 import { handleStripeEvent } from "../services/webhook-handler.js";
 

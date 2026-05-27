@@ -1,10 +1,10 @@
 "use client";
 
-import { useParams, useRouter } from "next/navigation";
-import { useState, useEffect } from "react";
-import { OfflineIndicator } from "@/components/offline-indicator";
 import { SignatureCapture } from "@/components/doku/signature-capture";
+import { OfflineIndicator } from "@/components/offline-indicator";
 import { docClient } from "@/lib/api/documentation";
+import { useParams, useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
 
 type Frequency = "täglich" | "wöchentlich" | "bei Bedarf" | "2x täglich" | "3x täglich";
 type MeasureStatus = "aktiv" | "abgeschlossen" | "pausiert";

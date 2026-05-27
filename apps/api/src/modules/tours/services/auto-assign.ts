@@ -1,8 +1,8 @@
 // @ts-nocheck
-import { createTenantDb, asTenantId } from "@aivio/db";
-import { tours, visits, staff, patients, tourAutoAssignDrafts, careInterruptions } from "@aivio/db";
-import type { TourAutoAssignDraft, AutoAssignProposal } from "@aivio/db";
-import { eq, and, asc, isNull, sql } from "@aivio/db";
+import { asTenantId, createTenantDb } from "@aivio/db";
+import { careInterruptions, patients, staff, tourAutoAssignDrafts, tours, visits } from "@aivio/db";
+import type { AutoAssignProposal, TourAutoAssignDraft } from "@aivio/db";
+import { and, asc, eq, isNull, sql } from "@aivio/db";
 
 // Microdegree precision (stored as lat_microdeg / lng_microdeg = degrees * 1e6)
 const MICRODEG_TO_DEG = 1e-6;

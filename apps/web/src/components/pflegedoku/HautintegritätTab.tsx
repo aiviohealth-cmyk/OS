@@ -1,9 +1,9 @@
 "use client";
 
-import { useState, useEffect } from "react";
 import { useToast } from "@/components/ui/Toaster";
-import { FotoUpload } from "./FotoUpload";
+import { useEffect, useState } from "react";
 import { FotoGalerie } from "./FotoGalerie";
+import { FotoUpload } from "./FotoUpload";
 
 interface SkinAssessment {
   id: string;

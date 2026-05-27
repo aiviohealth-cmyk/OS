@@ -1,8 +1,8 @@
-import type { FastifyRequest, FastifyReply } from "fastify";
-import { ContractsService } from "../services/contracts.js";
-import { AnnexService, type AnnexType } from "../services/annex.js";
+import type { FastifyReply, FastifyRequest } from "fastify";
 import { ContractCreateSchema, ContractUpdateSchema } from "../../../schemas/stammdaten.js";
-import { EventsService, EventTypes } from "../../events/index.js";
+import { EventTypes, EventsService } from "../../events/index.js";
+import { AnnexService, type AnnexType } from "../services/annex.js";
+import { ContractsService } from "../services/contracts.js";
 
 const VALID_ANNEXES = new Set<AnnexType>(["A", "B", "C", "D"]);
 

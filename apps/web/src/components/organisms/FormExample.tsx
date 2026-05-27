@@ -1,8 +1,8 @@
+import { type FormErrors, useFormValidation } from "@/hooks/useFormValidation";
 // @ts-nocheck
 import type React from "react";
-import { useFormValidation, type FormErrors } from "@/hooks/useFormValidation";
-import { Input } from "../atoms/Input";
 import { Button } from "../atoms/Button";
+import { Input } from "../atoms/Input";
 import { Card, CardContent, CardHeader } from "../molecules/Card";
 import { Form } from "../molecules/Form";
 

@@ -1,10 +1,14 @@
 "use client";
 
-import type React from "react";
-import { useState, useCallback, useRef, useEffect } from "react";
 import { Button } from "@/components/atoms/Button";
+import { type GFAlertItem, type GFVisitBlock, useGFDashboard } from "@/hooks/useGFDashboard";
 import { useRevenueForecast } from "@/hooks/useRevenueForecast";
-import { useGFDashboard, type GFVisitBlock, type GFAlertItem } from "@/hooks/useGFDashboard";
+import {
+  useReassessmentTasks,
+  type ReassessmentTask as ReassessmentTaskType,
+} from "@/hooks/useReassessmentTasks";
+import type React from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 // ── Types ──────────────────────────────────────────────────────────────────
 
@@ -17,44 +21,9 @@ interface TaskItem {
   done: boolean;
 }
 
-// ── Mock tasks (no tasks API yet) ──────────────────────────────────────────
+type CombinedTask = TaskItem | (ReassessmentTaskType & { dueTime?: string });
 
-const MOCK_TASKS: TaskItem[] = [
-  {
-    id: "t1",
-    title: "Pflegeplan überprüfen",
-    description:
-      "Pflegegrad 3 seit Januar — nächste Begutachtung fällig. MDK-Antrag vorbereiten und mit PDL abstimmen.",
-    dueTime: "12:00",
-    priority: "high",
-    done: false,
-  },
-  {
-    id: "t2",
-    title: "Dienstplan KW 20 freigeben",
-    description:
-      "Schichten für alle 12 Pflegekräfte vollständig geplant. Überprüfung auf ArbZG-Konformität ausstehend.",
-    dueTime: "14:00",
-    priority: "medium",
-    done: false,
-  },
-  {
-    id: "t3",
-    title: "Abrechnung Mai vorbereiten",
-    description:
-      "DTA-Export für AOK und Barmer erstellen. Leistungsnachweise fehlen noch (3 Einsätze).",
-    priority: "high",
-    done: false,
-  },
-  {
-    id: "t4",
-    title: "Neues Fahrzeug im System anlegen",
-    description:
-      "VW Caddy (KFZ-Kennzeichen MK-AB 1234) wurde geliefert. Fahrzeugakte + TÜV-Termin eintragen.",
-    priority: "low",
-    done: true,
-  },
-];
+const MOCK_TASKS: TaskItem[] = [];
 
 // ── KPI tile ───────────────────────────────────────────────────────────────
 
@@ -127,17 +96,18 @@ function CompactVisitRow({
 
 // ── Compact task row ───────────────────────────────────────────────────────
 
-function CompactTaskRow({ task }: { task: TaskItem }) {
+function CompactTaskRow({ task }: { task: CombinedTask }) {
   const priorityDot: Record<TaskItem["priority"], string> = {
     high: "bg-accent-500",
     medium: "bg-yellow-400",
     low: "bg-slate-300 dark:bg-slate-600",
   };
+  const isDone = "done" in task ? task.done : task.status === "completed";
   return (
-    <div className={`flex items-center gap-3 px-3 py-2 rounded ${task.done ? "opacity-40" : ""}`}>
+    <div className={`flex items-center gap-3 px-3 py-2 rounded ${isDone ? "opacity-40" : ""}`}>
       <span className={`w-2 h-2 rounded-full shrink-0 ${priorityDot[task.priority]}`} />
       <span
-        className={`text-sm text-slate-900 dark:text-slate-50 truncate ${task.done ? "line-through" : ""}`}
+        className={`text-sm text-slate-900 dark:text-slate-50 truncate ${isDone ? "line-through" : ""}`}
       >
         {task.title}
       </span>
@@ -379,8 +349,13 @@ function TagesplanTab({
   visits: GFVisitBlock[];
   onVisitClick: (v: GFVisitBlock) => void;
 }) {
+  const { tasks: reassessmentTasks, completeTask } = useReassessmentTasks();
   const [taskDone, setTaskDone] = useState<Record<string, boolean>>(() =>
-    Object.fromEntries(MOCK_TASKS.map((t) => [t.id, t.done]))
+    Object.fromEntries(
+      reassessmentTasks.length > 0
+        ? reassessmentTasks.map((t) => [t.id, t.status === "completed"])
+        : []
+    )
   );
 
   const statusColors: Record<GFVisitBlock["status"], string> = {
@@ -447,72 +422,133 @@ function TagesplanTab({
 
       {/* Grid 2: Detailed task list */}
       <ResizablePanel
-        title={`Aufgaben (${MOCK_TASKS.filter((t) => !taskDone[t.id]).length} offen)`}
+        title={`Aufgaben (${reassessmentTasks.length > 0 ? reassessmentTasks.filter((t) => t.status !== "completed").length : MOCK_TASKS.filter((t) => !taskDone[t.id]).length} offen)`}
       >
         <div className="divide-y divide-slate-100 dark:divide-slate-800">
-          {MOCK_TASKS.map((task) => (
-            <div key={task.id} className={`p-4 ${taskDone[task.id] ? "opacity-50" : ""}`}>
-              <div className="flex items-start gap-3">
-                <button
-                  type="button"
-                  aria-label={taskDone[task.id] ? "Als offen markieren" : "Als erledigt markieren"}
-                  onClick={() =>
-                    setTaskDone((prev) => ({
-                      ...prev,
-                      [task.id]: !prev[task.id],
-                    }))
-                  }
-                  className={`mt-0.5 w-5 h-5 rounded border-2 flex items-center justify-center shrink-0 transition-colors ${
-                    taskDone[task.id]
-                      ? "bg-success-500 border-success-500"
-                      : "border-slate-300 dark:border-slate-600 hover:border-primary-400"
-                  }`}
-                >
-                  {taskDone[task.id] && (
-                    <svg
-                      className="w-3 h-3 text-white"
-                      viewBox="0 0 12 12"
-                      fill="currentColor"
-                      aria-hidden="true"
-                    >
-                      <path
-                        d="M10 3L5 8.5 2 5.5"
-                        stroke="currentColor"
-                        strokeWidth="2"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        fill="none"
-                      />
-                    </svg>
-                  )}
-                </button>
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-start justify-between gap-2">
-                    <p
-                      className={`text-sm font-semibold text-slate-900 dark:text-slate-50 ${taskDone[task.id] ? "line-through" : ""}`}
-                    >
-                      {task.title}
-                    </p>
-                    <div className="flex items-center gap-1.5 shrink-0">
-                      {task.dueTime && (
-                        <span className="text-xs text-slate-400 dark:text-slate-500">
-                          {task.dueTime}
-                        </span>
-                      )}
-                      <span
-                        className={`text-xs px-1.5 py-0.5 rounded ${priorityStyle[task.priority]}`}
+          {reassessmentTasks.length > 0
+            ? reassessmentTasks.map((task) => {
+                const isDone = task.status === "completed";
+                return (
+                  <div key={task.id} className={`p-4 ${isDone ? "opacity-50" : ""}`}>
+                    <div className="flex items-start gap-3">
+                      <button
+                        type="button"
+                        aria-label={isDone ? "Als offen markieren" : "Als erledigt markieren"}
+                        onClick={async () => {
+                          await completeTask(task.id);
+                        }}
+                        className={`mt-0.5 w-5 h-5 rounded border-2 flex items-center justify-center shrink-0 transition-colors ${
+                          isDone
+                            ? "bg-success-500 border-success-500"
+                            : "border-slate-300 dark:border-slate-600 hover:border-primary-400"
+                        }`}
                       >
-                        {priorityLabel[task.priority]}
-                      </span>
+                        {isDone && (
+                          <svg
+                            className="w-3 h-3 text-white"
+                            viewBox="0 0 12 12"
+                            fill="currentColor"
+                            aria-hidden="true"
+                          >
+                            <path
+                              d="M10 3L5 8.5 2 5.5"
+                              stroke="currentColor"
+                              strokeWidth="2"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              fill="none"
+                            />
+                          </svg>
+                        )}
+                      </button>
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-start justify-between gap-2">
+                          <p
+                            className={`text-sm font-semibold text-slate-900 dark:text-slate-50 ${isDone ? "line-through" : ""}`}
+                          >
+                            {task.title}
+                          </p>
+                          <div className="flex items-center gap-1.5 shrink-0">
+                            <span
+                              className={`text-xs px-1.5 py-0.5 rounded ${priorityStyle[task.priority]}`}
+                            >
+                              {priorityLabel[task.priority]}
+                            </span>
+                          </div>
+                        </div>
+                        <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
+                          {task.description}
+                        </p>
+                      </div>
                     </div>
                   </div>
-                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
-                    {task.description}
-                  </p>
+                );
+              })
+            : MOCK_TASKS.map((task) => (
+                <div key={task.id} className={`p-4 ${taskDone[task.id] ? "opacity-50" : ""}`}>
+                  <div className="flex items-start gap-3">
+                    <button
+                      type="button"
+                      aria-label={
+                        taskDone[task.id] ? "Als offen markieren" : "Als erledigt markieren"
+                      }
+                      onClick={() =>
+                        setTaskDone((prev) => ({
+                          ...prev,
+                          [task.id]: !prev[task.id],
+                        }))
+                      }
+                      className={`mt-0.5 w-5 h-5 rounded border-2 flex items-center justify-center shrink-0 transition-colors ${
+                        taskDone[task.id]
+                          ? "bg-success-500 border-success-500"
+                          : "border-slate-300 dark:border-slate-600 hover:border-primary-400"
+                      }`}
+                    >
+                      {taskDone[task.id] && (
+                        <svg
+                          className="w-3 h-3 text-white"
+                          viewBox="0 0 12 12"
+                          fill="currentColor"
+                          aria-hidden="true"
+                        >
+                          <path
+                            d="M10 3L5 8.5 2 5.5"
+                            stroke="currentColor"
+                            strokeWidth="2"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            fill="none"
+                          />
+                        </svg>
+                      )}
+                    </button>
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-start justify-between gap-2">
+                        <p
+                          className={`text-sm font-semibold text-slate-900 dark:text-slate-50 ${taskDone[task.id] ? "line-through" : ""}`}
+                        >
+                          {task.title}
+                        </p>
+                        <div className="flex items-center gap-1.5 shrink-0">
+                          {task.dueTime && (
+                            <span className="text-xs text-slate-400 dark:text-slate-500">
+                              {task.dueTime}
+                            </span>
+                          )}
+                          <span
+                            className={`text-xs px-1.5 py-0.5 rounded ${priorityStyle[task.priority]}`}
+                          >
+                            {priorityLabel[task.priority]}
+                          </span>
+                        </div>
+                      </div>
+                      <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
+                        {task.description}
+                      </p>
+                    </div>
+                  </div>
                 </div>
-              </div>
-            </div>
-          ))}
+              ))}
         </div>
       </ResizablePanel>
     </div>

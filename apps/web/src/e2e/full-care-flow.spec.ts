@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 
 test.describe("Full Care Flow - Check-in to Checkout", () => {
   test.beforeEach(async ({ page }) => {

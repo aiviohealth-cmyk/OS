@@ -1,8 +1,8 @@
 "use client";
 
-import { useState, useId } from "react";
-import type { SetupData } from "../SetupWizard";
 import { ToggleSwitch } from "@/components/ui/ToggleSwitch";
+import { useId, useState } from "react";
+import type { SetupData } from "../SetupWizard";
 
 interface Fahrzeug {
   id: string;

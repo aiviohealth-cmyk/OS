@@ -1,8 +1,8 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
+import { type SubTenant, getSubTenants, switchSubTenant } from "@/lib/api/sub-tenants";
 import { useQueryClient } from "@tanstack/react-query";
-import { getSubTenants, switchSubTenant, type SubTenant } from "@/lib/api/sub-tenants";
+import { type ReactNode, createContext, useCallback, useContext, useEffect, useState } from "react";
 
 const ACTIVE_SUB_TENANT_KEY = "active-sub-tenant-id";
 

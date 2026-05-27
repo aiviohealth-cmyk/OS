@@ -1,6 +1,6 @@
-import { describe, it, expect, beforeAll, afterAll } from "vitest";
-import { db, asTenantId, tenants, staff, eq } from "@aivio/db";
+import { asTenantId, db, eq, staff, tenants } from "@aivio/db";
 import type { TenantId } from "@aivio/db";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { StaffQualificationsService } from "../services/staff-qualifications.js";
 
 let TENANT_ID: TenantId;

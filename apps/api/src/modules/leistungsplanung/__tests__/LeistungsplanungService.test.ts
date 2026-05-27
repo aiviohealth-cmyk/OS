@@ -1,12 +1,12 @@
-import { describe, it, expect } from "vitest";
+import { describe, expect, it } from "vitest";
 
 // ── Schema validation tests (no DB required) ─────────────────────────────────
 
 import {
-  CreateCarePlanSchema,
   ApprovePlanSchema,
-  RevokePlanSchema,
   CreateCarePlanItemSchema,
+  CreateCarePlanSchema,
+  RevokePlanSchema,
 } from "../schemas/care-plan.schema.js";
 
 describe("CreateCarePlanSchema", () => {

@@ -1,6 +1,6 @@
-import { db } from "../../src/client.ts";
-import { tenants, sub_tenants, staff, kostentraeger, tenantConfig } from "../../src/schema/index";
 import { eq } from "drizzle-orm";
+import { db } from "../../src/client.ts";
+import { kostentraeger, staff, sub_tenants, tenantConfig, tenants } from "../../src/schema/index";
 import { leistungskomplexe } from "../../src/schema/leistungskomplexe";
 
 const SONNENSCHEIN_TENANT_ID = "sonnenschein-demo-001";

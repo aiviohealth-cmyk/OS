@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { getStoredUser } from "@/lib/auth";
+import { useEffect, useState } from "react";
 
 export function useDemoMode(): boolean {
   const [isDemo, setIsDemo] = useState(false);

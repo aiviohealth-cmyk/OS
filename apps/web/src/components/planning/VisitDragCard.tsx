@@ -1,10 +1,10 @@
 "use client";
 
-import React from "react";
+import type { PlanningVisit, QualificationStatus, UnplannedVisit } from "@/lib/api/planning";
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
+import React from "react";
 import { QualificationBadge } from "./QualificationBadge";
-import type { PlanningVisit, UnplannedVisit, QualificationStatus } from "@/lib/api/planning";
 
 type CardData =
   | { kind: "unplanned"; visit: UnplannedVisit }

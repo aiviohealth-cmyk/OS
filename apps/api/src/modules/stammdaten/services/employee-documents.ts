@@ -1,5 +1,5 @@
 import { type TenantId, createTenantDb, employeeDocuments } from "@aivio/db";
-import { eq, and, isNull, sql } from "@aivio/db";
+import { and, eq, isNull, sql } from "@aivio/db";
 
 export interface EmployeeDocumentUpload {
   staffId: string;

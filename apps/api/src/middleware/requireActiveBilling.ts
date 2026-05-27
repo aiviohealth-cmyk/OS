@@ -1,5 +1,5 @@
-import type { FastifyRequest, FastifyReply } from "fastify";
-import { db, tenants, eq } from "@aivio/db";
+import { db, eq, tenants } from "@aivio/db";
+import type { FastifyReply, FastifyRequest } from "fastify";
 import { subscriptionService } from "../modules/stripe/services/subscription.js";
 
 // Routes that are always accessible regardless of billing status.

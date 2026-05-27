@@ -1,5 +1,5 @@
-import { type NextRequest, NextResponse } from "next/server";
 import { getServerAuthUser } from "@/lib/server-auth";
+import { type NextRequest, NextResponse } from "next/server";
 
 export const dynamic = "force-dynamic";
 

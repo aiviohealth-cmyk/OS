@@ -1,4 +1,4 @@
-import { pgTable, text, timestamp, boolean, varchar, serial } from "drizzle-orm/pg-core";
+import { boolean, pgTable, serial, text, timestamp, varchar } from "drizzle-orm/pg-core";
 import { subscriptionStatusEnum } from "./stripe_subscriptions.js";
 import { tenantGroups } from "./tenant_groups.js";
 

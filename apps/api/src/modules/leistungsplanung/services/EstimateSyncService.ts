@@ -1,12 +1,12 @@
 import {
   type TenantId,
-  createTenantDb,
-  carePlans,
-  carePlanItems,
-  estimates,
-  estimateItems,
-  eq,
   and,
+  carePlanItems,
+  carePlans,
+  createTenantDb,
+  eq,
+  estimateItems,
+  estimates,
 } from "@aivio/db";
 
 export class EstimateSyncService {

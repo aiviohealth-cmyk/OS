@@ -1,16 +1,16 @@
 // @ts-nocheck
-import type { FastifyInstance } from "fastify";
 import {
-  db,
-  vehicles,
-  vehicleLogbook,
-  vehicleDriverAssignments,
-  tours,
-  staff,
-  eq,
   and,
+  db,
   desc,
+  eq,
+  staff,
+  tours,
+  vehicleDriverAssignments,
+  vehicleLogbook,
+  vehicles,
 } from "@aivio/db";
+import type { FastifyInstance } from "fastify";
 
 const VEHICLE_FIELDS = {
   id: vehicles.id,

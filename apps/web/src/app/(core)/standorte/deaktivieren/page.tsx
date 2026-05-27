@@ -2,10 +2,10 @@
 
 export const dynamic = "force-dynamic";
 
-import { Suspense, useState, useEffect } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
-import { getSubTenants } from "@/lib/api/sub-tenants";
 import { Button } from "@/components/atoms/Button";
+import { getSubTenants } from "@/lib/api/sub-tenants";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useEffect, useState } from "react";
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 

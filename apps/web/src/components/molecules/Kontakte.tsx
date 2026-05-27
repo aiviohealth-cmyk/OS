@@ -1,14 +1,14 @@
 "use client";
 
-import { useId, useState } from "react";
+import { ToggleSwitch } from "@/components/ui/ToggleSwitch";
 import {
-  usePatientContacts,
-  formatContactRelationship,
-  type PatientContact,
   type ContactType,
+  type PatientContact,
+  formatContactRelationship,
+  usePatientContacts,
 } from "@/hooks/usePatientContacts";
 import { apiClient } from "@/lib/api/client";
-import { ToggleSwitch } from "@/components/ui/ToggleSwitch";
+import { useId, useState } from "react";
 
 interface Props {
   patientId: string;

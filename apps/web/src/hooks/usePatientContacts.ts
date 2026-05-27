@@ -1,7 +1,7 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
 import { apiClient } from "@/lib/api/client";
+import { useCallback, useEffect, useState } from "react";
 
 export type ContactType =
   | "angehörige"

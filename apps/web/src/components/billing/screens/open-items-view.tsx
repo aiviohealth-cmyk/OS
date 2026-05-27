@@ -1,8 +1,8 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
 import { getOpenItems } from "@/lib/api/open-items";
 import type { OpenItem } from "@/lib/api/open-items";
+import { useQuery } from "@tanstack/react-query";
 
 function formatEUR(cents: number) {
   return (cents / 100).toLocaleString("de-DE", {

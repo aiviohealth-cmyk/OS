@@ -1,9 +1,9 @@
-import type { FastifyRequest, FastifyReply } from "fastify";
-import { PatientAssessmentsService } from "../services/patient-assessments.js";
+import type { FastifyReply, FastifyRequest } from "fastify";
 import {
   PatientAssessmentCreateSchema,
   PatientAssessmentListQuerySchema,
 } from "../../../schemas/stammdaten.js";
+import { PatientAssessmentsService } from "../services/patient-assessments.js";
 
 export async function registerPatientAssessmentsRoutes(fastify: any) {
   const basePath = "/api/v1/stammdaten/patients/:patientId/assessments";

@@ -1,6 +1,6 @@
-import { useQuery } from "@tanstack/react-query";
 import { subscriptionClient } from "@/lib/api/subscription";
-import type { Subscription, BillingInfo } from "@/lib/api/subscription";
+import type { BillingInfo, Subscription } from "@/lib/api/subscription";
+import { useQuery } from "@tanstack/react-query";
 
 export function useSubscription() {
   return useQuery<Subscription>({

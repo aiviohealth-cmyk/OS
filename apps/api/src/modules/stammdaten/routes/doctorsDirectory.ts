@@ -1,6 +1,6 @@
-import type { FastifyRequest, FastifyReply } from "fastify";
-import { db, doctorsDirectory, doctors } from "@aivio/db";
-import { eq, ilike, and, or } from "@aivio/db";
+import { db, doctors, doctorsDirectory } from "@aivio/db";
+import { and, eq, ilike, or } from "@aivio/db";
+import type { FastifyReply, FastifyRequest } from "fastify";
 
 export async function registerDoctorsDirectoryRoutes(fastify: any) {
   // GET /api/v1/doctors/directory/search - Search doctors directory with KBV fallback

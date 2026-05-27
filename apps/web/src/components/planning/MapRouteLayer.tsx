@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect } from "react";
-import { Polyline, Tooltip, useMap } from "react-leaflet";
 import type { RouteResult } from "@/lib/api/routing";
 import { formatDuration } from "@/lib/api/routing";
+import { useEffect } from "react";
+import { Polyline, Tooltip, useMap } from "react-leaflet";
 
 interface MapRouteLayerProps {
   route: RouteResult;

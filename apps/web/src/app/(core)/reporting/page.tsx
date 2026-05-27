@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
-import { RevenueOverviewTab } from "@/components/reporting/organisms/RevenueOverviewTab";
 import { MDQPRReportsTab } from "@/components/reporting/organisms/MDQPRReportsTab";
+import { RevenueOverviewTab } from "@/components/reporting/organisms/RevenueOverviewTab";
+import { useState } from "react";
 
 type Tab = "umsatz" | "mdqpr";
 

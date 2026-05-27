@@ -1,6 +1,6 @@
-// @ts-nocheck
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { billingClient } from "@/lib/api/billing";
+// @ts-nocheck
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 // ============================================================================
 // Service Records Hooks
@@ -53,7 +53,7 @@ export function useConfirmServiceRecord() {
     mutationFn: (id: string) => billingClient.confirmServiceRecord(id),
     onSuccess: (data) => {
       queryClient.invalidateQueries({
-        queryKey: ["billing-service-record", data.id],
+        queryKey: ["billing-service-record", data.data.id],
       });
       queryClient.invalidateQueries({
         queryKey: ["billing-service-records"],

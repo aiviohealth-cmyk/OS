@@ -1,4 +1,4 @@
-import type { FastifyRequest, FastifyReply } from "fastify";
+import type { FastifyReply, FastifyRequest } from "fastify";
 import { StaffImportService } from "../services/staff-import-service.js";
 
 export async function registerStaffImportRoutes(fastify: any) {

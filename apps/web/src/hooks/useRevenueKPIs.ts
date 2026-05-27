@@ -1,6 +1,6 @@
-import { useState, useEffect } from "react";
 import { reportingV2Client } from "@/lib/api/reporting";
-import type { RevenueKPIResponse, MDKResponse, QPRResponse } from "@/lib/api/reporting";
+import type { MDKResponse, QPRResponse, RevenueKPIResponse } from "@/lib/api/reporting";
+import { useEffect, useState } from "react";
 
 interface UseRevenueKPIsResult {
   data: RevenueKPIResponse | null;

@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import "../globals.css";
-import { SessionExpiredModal } from "@/components/molecules/SessionExpiredModal";
-import { ReactQueryProvider } from "@/components/providers/ReactQueryProvider";
-import { TrialBanner } from "@/components/molecules/TrialBanner";
 import { PaymentGate } from "@/components/molecules/PaymentGate";
+import { SessionExpiredModal } from "@/components/molecules/SessionExpiredModal";
+import { TrialBanner } from "@/components/molecules/TrialBanner";
+import { ReactQueryProvider } from "@/components/providers/ReactQueryProvider";
 
 export const metadata: Metadata = {
   title: "AIvio",

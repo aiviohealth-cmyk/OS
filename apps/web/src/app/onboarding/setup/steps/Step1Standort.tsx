@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useId, type KeyboardEvent } from "react";
+import { type KeyboardEvent, useId, useState } from "react";
 import type { SetupData } from "../SetupWizard";
 
 interface Props {

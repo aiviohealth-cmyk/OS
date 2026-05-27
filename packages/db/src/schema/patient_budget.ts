@@ -1,13 +1,13 @@
 import {
-  pgTable,
-  uuid,
-  smallint,
-  numeric,
   boolean,
   date,
+  index,
+  numeric,
+  pgTable,
+  smallint,
   text,
   timestamp,
-  index,
+  uuid,
 } from "drizzle-orm/pg-core";
 import { patients } from "./patients.js";
 

@@ -1,12 +1,12 @@
 import { db } from "../src/client.js";
 import {
-  tenants,
-  patients,
-  kostentraeger,
-  staff,
-  contracts,
   contractLeistungen,
+  contracts,
   doctorsDirectory,
+  kostentraeger,
+  patients,
+  staff,
+  tenants,
 } from "../src/schema/index.js";
 
 const TENANT_ID = "test-tenant-001";

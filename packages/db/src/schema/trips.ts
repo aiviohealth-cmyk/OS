@@ -1,7 +1,7 @@
-import { pgTable, text, date, integer, timestamp } from "drizzle-orm/pg-core";
+import { date, integer, pgTable, text, timestamp } from "drizzle-orm/pg-core";
 import { tenants } from "./tenants.js";
-import { users } from "./users.js";
 import { tours } from "./tours.js";
+import { users } from "./users.js";
 import { vehicles } from "./vehicles.js";
 
 export const trips = pgTable("trips", {

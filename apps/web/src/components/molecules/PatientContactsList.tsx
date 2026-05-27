@@ -1,10 +1,10 @@
-import { useState } from "react";
 import {
-  usePatientContacts,
-  type PatientContact,
   type ContactType,
+  type PatientContact,
+  usePatientContacts,
 } from "@/hooks/usePatientContacts";
 import { apiClient } from "@/lib/api/client";
+import { useState } from "react";
 
 interface PatientContactsListProps {
   patientId: string;

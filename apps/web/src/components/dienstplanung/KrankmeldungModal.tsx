@@ -1,9 +1,9 @@
 "use client";
 
-import React, { useState } from "react";
 import { Modal } from "@/components/molecules/Modal";
-import { dienstplanungApi, type Shift } from "@/lib/api/dienstplanung";
+import { type Shift, dienstplanungApi } from "@/lib/api/dienstplanung";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import React, { useState } from "react";
 
 export interface SubstitutionCandidate {
   staffId: string;

@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 // vi.hoisted() ensures these mocks are created before vi.mock() factories run,
 // which is required in ESM mode where vi.mock() is hoisted above import declarations.

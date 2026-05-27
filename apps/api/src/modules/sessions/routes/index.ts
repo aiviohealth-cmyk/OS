@@ -1,13 +1,13 @@
-import type { FastifyInstance, FastifyRequest, FastifyReply } from "fastify";
-import { SessionService } from "../services/session.service.js";
+import type { TenantId } from "@aivio/db";
+import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import {
+  SessionReleaseSchema,
   SessionStartSchema,
   SessionStopSchema,
-  SessionTranscriptionSchema,
-  SessionReleaseSchema,
   SessionSyncSchema,
+  SessionTranscriptionSchema,
 } from "../schemas/index.js";
-import type { TenantId } from "@aivio/db";
+import { SessionService } from "../services/session.service.js";
 
 export async function registerSessionRoutes(fastify: FastifyInstance) {
   const auth = { onRequest: [fastify.authenticate] };

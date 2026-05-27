@@ -1,4 +1,4 @@
-import { type TenantId, createTenantDb, woundDocumentation, eq, and, desc } from "@aivio/db";
+import { type TenantId, and, createTenantDb, desc, eq, woundDocumentation } from "@aivio/db";
 import type { CreateWoundDocumentation, UpdateWoundDocumentation } from "../schemas/index.js";
 import { getPresignedUrl } from "./storage.js";
 

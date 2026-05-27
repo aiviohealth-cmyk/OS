@@ -1,8 +1,8 @@
 "use client";
 
-import { useState, useRef, useCallback, useEffect } from "react";
-import { API_BASE } from "@/lib/constants";
 import { MicIcon } from "@/components/icons/MicIcon";
+import { API_BASE } from "@/lib/constants";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 type RecorderState = "idle" | "recording" | "uploading" | "done" | "error";
 

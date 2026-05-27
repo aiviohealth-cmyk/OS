@@ -1,9 +1,9 @@
 import type { FastifyInstance } from "fastify";
-import { describe, beforeEach, it, expect, vi } from "vitest";
-import { SupportChatService } from "../chat.service";
-import { PiiScrubberService } from "../pii-scrubber/pii-scrubber.service";
-import { HubspotService } from "../hubspot/hubspot.service";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { chatRoutes } from "../chat.routes";
+import { SupportChatService } from "../chat.service";
+import { HubspotService } from "../hubspot/hubspot.service";
+import { PiiScrubberService } from "../pii-scrubber/pii-scrubber.service";
 
 vi.mock("../chat.service");
 vi.mock("../pii-scrubber/pii-scrubber.service");

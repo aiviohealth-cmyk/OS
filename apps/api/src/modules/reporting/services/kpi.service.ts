@@ -1,4 +1,4 @@
-import type { MultiYearKpi, AnnualTarget } from "../schemas/index.js";
+import type { AnnualTarget, MultiYearKpi } from "../schemas/index.js";
 
 export class KpiService {
   // Mock data - replace with actual database queries

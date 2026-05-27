@@ -1,9 +1,9 @@
 // @ts-nocheck
+import { db } from "@aivio/db";
+import { patients, tenantConfig, tenants } from "@aivio/db";
+import { and, eq } from "@aivio/db";
 import PdfPrinter from "pdfmake";
 import type { Content, TDocumentDefinitions } from "pdfmake/interfaces.js";
-import { db } from "@aivio/db";
-import { tenants, tenantConfig, patients } from "@aivio/db";
-import { eq, and } from "@aivio/db";
 
 const fonts = {
   Roboto: {

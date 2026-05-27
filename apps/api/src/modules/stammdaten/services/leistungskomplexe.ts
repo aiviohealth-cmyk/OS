@@ -1,5 +1,5 @@
 import { db, leistungskomplexe, tenantLeistungskomplexOverrides } from "@aivio/db";
-import { eq, and, sql } from "@aivio/db";
+import { and, eq, sql } from "@aivio/db";
 
 export class LeistungskomplexeService {
   // Leistungskomplexe is a non-tenant catalog of NRW billing codes

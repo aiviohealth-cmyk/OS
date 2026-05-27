@@ -1,6 +1,6 @@
-import type { FastifyRequest, FastifyReply } from "fastify";
 import { db, gkvDirectory } from "@aivio/db";
-import { eq, ilike, and, or } from "@aivio/db";
+import { and, eq, ilike, or } from "@aivio/db";
+import type { FastifyReply, FastifyRequest } from "fastify";
 
 export async function registerGkvDirectoryRoutes(fastify: any) {
   // GET /api/v1/gkv-directory/search - Search GKV directory

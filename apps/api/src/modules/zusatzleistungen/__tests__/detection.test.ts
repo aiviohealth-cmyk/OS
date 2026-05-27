@@ -1,6 +1,6 @@
-import { describe, it, expect } from "vitest";
-import { ZusatzleistungsDetectionService } from "../services/detection.service.js";
+import { describe, expect, it } from "vitest";
 import type { DetectionContext } from "../schemas/index.js";
+import { ZusatzleistungsDetectionService } from "../services/detection.service.js";
 
 const service = new ZusatzleistungsDetectionService();
 

@@ -1,8 +1,8 @@
-import { describe, it, expect, beforeAll, afterAll } from "vitest";
-import { db, asTenantId, tenants, users, eq } from "@aivio/db";
+import { randomBytes, scryptSync } from "node:crypto";
+import { asTenantId, db, eq, tenants, users } from "@aivio/db";
 import type { TenantId } from "@aivio/db";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { AuthService } from "../services/auth.js";
-import { scryptSync, randomBytes } from "node:crypto";
 
 let TENANT_ID: TenantId;
 let _TEST_USER_ID: string;

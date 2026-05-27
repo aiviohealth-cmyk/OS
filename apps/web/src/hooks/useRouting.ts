@@ -1,5 +1,5 @@
-import { useState, useEffect, useCallback, useRef } from "react";
-import { fetchRoute, type LatLng, type RouteResult } from "@/lib/api/routing";
+import { type LatLng, type RouteResult, fetchRoute } from "@/lib/api/routing";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 interface UseRoutingOptions {
   /** Skip fetching when false — useful while stop list is still loading */

@@ -1,9 +1,9 @@
 // @ts-nocheck
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
-import { PflegevertragService } from "../services/pflegevertraege.js";
-import { PdfGeneratorService } from "../services/pdf-generator.js";
 import { AnnexPdfService } from "../services/annex-pdf.js";
+import { PdfGeneratorService } from "../services/pdf-generator.js";
+import { PflegevertragService } from "../services/pflegevertraege.js";
 
 const createContractSchema = z.object({
   validFrom: z.string().date(),

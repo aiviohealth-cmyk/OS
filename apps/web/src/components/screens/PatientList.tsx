@@ -1,11 +1,11 @@
 "use client";
 
+import { usePatients } from "@/hooks/usePatients";
 import React, { useState } from "react";
 import { Button } from "../atoms/Button";
 import { Input } from "../atoms/Input";
 import { Card, CardContent, CardHeader } from "../molecules/Card";
 import { PatientCard } from "../organisms/PatientCard";
-import { usePatients } from "@/hooks/usePatients";
 
 interface PatientListProps {
   onPatientSelect?: (patientId: string) => void;

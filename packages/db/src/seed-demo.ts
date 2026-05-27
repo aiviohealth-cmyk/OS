@@ -1,8 +1,8 @@
-import { scryptSync, randomBytes } from "node:crypto";
+import { randomBytes, scryptSync } from "node:crypto";
+import { and, eq, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
 import * as schema from "./schema/index.js";
-import { eq, and, sql } from "drizzle-orm";
 import seedDienstplanungDemo from "./seeds/dienstplanung-demo.js";
 
 const connectionString = process.env["DATABASE_URL"];

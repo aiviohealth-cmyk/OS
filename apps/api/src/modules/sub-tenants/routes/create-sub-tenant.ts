@@ -1,5 +1,5 @@
-import type { FastifyRequest, FastifyReply } from "fastify";
-import { createTenantDb, subTenants, eq } from "@aivio/db";
+import { createTenantDb, eq, subTenants } from "@aivio/db";
+import type { FastifyReply, FastifyRequest } from "fastify";
 import { z } from "zod";
 
 const CreateSubTenantSchema = z.object({

@@ -128,3 +128,25 @@ export interface RiskCockpitResponse {
   }>;
   generatedAt: string;
 }
+
+// Legacy: ClientRiskProfile used by getClientAssessments route
+export type AssessmentStatus = "ok" | "due_soon" | "overdue";
+
+export interface ClientRiskProfile {
+  id: string;
+  clientId: string;
+  patientId: string;
+  clientName: string;
+  assessments: Array<{
+    id: string;
+    clientId: string;
+    patientId: string;
+    type: string;
+    status: AssessmentStatus;
+    lastAssessmentDate?: string | null;
+    nextDueDate?: string | null;
+    score?: number | null;
+  }>;
+  hasOverdue: boolean;
+  hasDueSoon: boolean;
+}

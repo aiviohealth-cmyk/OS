@@ -141,7 +141,7 @@ function BookOpen({ className }: { className?: string }) {
     </svg>
   );
 }
-import type { UnverplanteLeistung, AddUnverplanteLeistungInput } from "@/lib/api/leistungsplanung";
+import type { AddUnverplanteLeistungInput, UnverplanteLeistung } from "@/lib/api/leistungsplanung";
 import { LkKatalogModal } from "./LkKatalogModal";
 
 interface UnverplanteLeistungenPoolProps {

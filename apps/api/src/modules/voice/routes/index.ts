@@ -1,12 +1,12 @@
-import type { FastifyRequest, FastifyReply } from "fastify";
-import { VoiceProcessor } from "../services/voice-processor.js";
-import { IngestProcessor } from "../services/ingest-processor.js";
+import type { TenantId } from "@aivio/db";
+import type { FastifyReply, FastifyRequest } from "fastify";
 import {
-  VoiceDocumentRequestSchema,
   VoiceDocumentConfirmSchema,
+  VoiceDocumentRequestSchema,
   VoiceIngestRequestSchema,
 } from "../schemas/index.js";
-import type { TenantId } from "@aivio/db";
+import { IngestProcessor } from "../services/ingest-processor.js";
+import { VoiceProcessor } from "../services/voice-processor.js";
 
 export async function registerVoiceRoutes(fastify: any) {
   // POST /api/v1/voice/document — transcribe audio and create draft documentation

@@ -1,9 +1,9 @@
-import type { FastifyInstance, FastifyRequest, FastifyReply } from "fastify";
+import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { z } from "zod";
-import { EmailSequenceService } from "../services/email-sequence.service.js";
-import type { EmailDispatchService } from "../services/email-dispatch.service.js";
 import { EventsService } from "../../events/service.js";
 import { EventTypes } from "../../events/types.js";
+import type { EmailDispatchService } from "../services/email-dispatch.service.js";
+import { EmailSequenceService } from "../services/email-sequence.service.js";
 
 // 1×1 transparent GIF — returned by the open-tracking pixel endpoint.
 const TRACKING_PIXEL = Buffer.from(

@@ -1,7 +1,7 @@
-import React from "react";
-import { Card, CardContent } from "@/components/molecules/Card";
-import { Button } from "@/components/atoms/Button";
 import { Badge } from "@/components/atoms/Badge";
+import { Button } from "@/components/atoms/Button";
+import { Card, CardContent } from "@/components/molecules/Card";
+import React from "react";
 
 interface VisitCardProps {
   id: string;

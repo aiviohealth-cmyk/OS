@@ -1,14 +1,14 @@
-import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import {
-  db,
-  createTenantDb,
   asTenantId,
+  createTenantDb,
+  db,
+  eq,
   tenants,
   tiEinrichtungen,
   tiSmcbAntraege,
-  eq,
 } from "@aivio/db";
 import type { TenantId } from "@aivio/db";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { TiEinrichtungService } from "../services/ti-einrichtung.service.js";
 
 let TENANT_ID: TenantId;

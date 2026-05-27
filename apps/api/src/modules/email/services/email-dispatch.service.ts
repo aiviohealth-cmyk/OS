@@ -1,18 +1,18 @@
 import { randomBytes } from "node:crypto";
 import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { join, dirname } from "node:path";
 import { db } from "@aivio/db";
-import { emailSequenceLogs, emailSequenceEnrollments } from "@aivio/db";
-import { eq, and, lte } from "@aivio/db";
+import { emailSequenceEnrollments, emailSequenceLogs } from "@aivio/db";
+import { and, eq, lte } from "@aivio/db";
 
 const MAX_RETRIES = 3;
-import { sendSequenceEmail } from "../../../lib/mailer.js";
-import { EmailSequenceService } from "./email-sequence.service.js";
 import {
   VOICE_DOCUMENTATION_SEQUENCE,
   VOICE_DOCUMENTATION_SEQUENCE_ID,
 } from "../../../email/voice-documentation-sequence.config.js";
+import { sendSequenceEmail } from "../../../lib/mailer.js";
+import { EmailSequenceService } from "./email-sequence.service.js";
 
 const sequenceService = new EmailSequenceService();
 

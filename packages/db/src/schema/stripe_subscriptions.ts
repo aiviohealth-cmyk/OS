@@ -1,4 +1,4 @@
-import { pgTable, text, timestamp, pgEnum, boolean, index } from "drizzle-orm/pg-core";
+import { boolean, index, pgEnum, pgTable, text, timestamp } from "drizzle-orm/pg-core";
 
 export const subscriptionStatusEnum = pgEnum("subscription_status", [
   "trialing",

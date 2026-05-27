@@ -1,7 +1,7 @@
-import { pgTable, text, timestamp, integer, pgEnum } from "drizzle-orm/pg-core";
-import { tenants } from "./tenants.js";
+import { integer, pgEnum, pgTable, text, timestamp } from "drizzle-orm/pg-core";
 import { patients } from "./patients.js";
 import { staff } from "./staff.js";
+import { tenants } from "./tenants.js";
 import { tours } from "./tours.js";
 
 export const visitStatusEnum = pgEnum("visit_status", [

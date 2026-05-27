@@ -1,9 +1,9 @@
-import { ChatMessages, type Message } from "./ChatMessages";
-import { ChatInput } from "./ChatInput";
+import { apiClient } from "@/lib/api/client";
 import * as Dialog from "@radix-ui/react-dialog";
 import { useMutation } from "@tanstack/react-query";
-import { useState, useEffect, useRef } from "react";
-import { apiClient } from "@/lib/api/client";
+import { useEffect, useRef, useState } from "react";
+import { ChatInput } from "./ChatInput";
+import { ChatMessages, type Message } from "./ChatMessages";
 
 interface ChatDialogProps {
   isOpen: boolean;

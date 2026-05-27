@@ -1,10 +1,10 @@
 "use client";
 
-import { useState, useEffect } from "react";
 import { useToast } from "@/components/ui/Toaster";
+import { useEffect, useState } from "react";
+import { AngehoerigeEinladung } from "./AngehoerigeEinladung";
 import { BiographieHero } from "./BiographieHero";
 import { QuickAddWidget } from "./QuickAddWidget";
-import { AngehoerigeEinladung } from "./AngehoerigeEinladung";
 
 interface BiographyEntry {
   id: string;

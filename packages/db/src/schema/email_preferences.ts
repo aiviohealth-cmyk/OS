@@ -1,4 +1,4 @@
-import { pgTable, text, timestamp, boolean, index, unique } from "drizzle-orm/pg-core";
+import { boolean, index, pgTable, text, timestamp, unique } from "drizzle-orm/pg-core";
 import { users } from "./users.js";
 
 // Per-user email opt-out preferences (DSGVO/CAN-SPAM compliance).

@@ -1,9 +1,9 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { apiClient } from "@/lib/api/client";
 import { formatDoctorName } from "@/hooks/useDoctors";
-import { useDoctors, type Doctor } from "@/hooks/useDoctors";
+import { type Doctor, useDoctors } from "@/hooks/useDoctors";
+import { apiClient } from "@/lib/api/client";
+import { useEffect, useState } from "react";
 
 export interface HkpVerordnung {
   id: string;

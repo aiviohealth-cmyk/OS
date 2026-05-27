@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { AlertTriangle, Info } from "@/components/icons/lucide-compat";
+import { useEffect, useState } from "react";
 
 interface DisclaimerModalProps {
   onDismiss: () => void;

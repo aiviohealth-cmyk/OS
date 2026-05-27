@@ -1,6 +1,6 @@
 // @ts-nocheck
 import { db } from "@aivio/db";
-import { invoices, payments, eq, and, inArray, sql } from "@aivio/db";
+import { and, eq, inArray, invoices, payments, sql } from "@aivio/db";
 
 export interface AgingBucket {
   label: "1-30" | "31-60" | "61-90" | ">90";

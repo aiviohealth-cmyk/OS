@@ -1,13 +1,13 @@
 import {
   type TenantId,
-  createTenantDb,
-  eq,
   and,
   count,
+  createTenantDb,
+  eq,
   patientContacts,
   patients,
 } from "@aivio/db";
-import type { PatientContact, NewPatientContact } from "@aivio/db";
+import type { NewPatientContact, PatientContact } from "@aivio/db";
 
 export class PatientContactsService {
   private tenantId: TenantId;

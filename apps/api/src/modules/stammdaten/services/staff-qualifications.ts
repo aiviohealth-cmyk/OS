@@ -1,5 +1,5 @@
 import { type TenantId, createTenantDb, staffQualifications } from "@aivio/db";
-import { eq, and, sql, isNotNull } from "@aivio/db";
+import { and, eq, isNotNull, sql } from "@aivio/db";
 
 export interface QualificationCreate {
   qualificationName: string;

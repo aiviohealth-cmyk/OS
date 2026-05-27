@@ -1,5 +1,5 @@
-import type { FastifyRequest, FastifyReply } from "fastify";
-import { db, tenantConfig, eq } from "@aivio/db";
+import { db, eq, tenantConfig } from "@aivio/db";
+import type { FastifyReply, FastifyRequest } from "fastify";
 
 export async function registerLeistungsgrundlagenRoutes(fastify: any) {
   // PATCH /api/v1/settings/tenant/leistungsgrundlagen

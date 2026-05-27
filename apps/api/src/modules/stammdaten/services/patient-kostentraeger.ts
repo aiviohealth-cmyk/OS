@@ -1,5 +1,5 @@
-import { db, patientKostentraeger, patients, eq, and, count } from "@aivio/db";
-import type { PatientKostentraeger, NewPatientKostentraeger } from "@aivio/db";
+import { and, count, db, eq, patientKostentraeger, patients } from "@aivio/db";
+import type { NewPatientKostentraeger, PatientKostentraeger } from "@aivio/db";
 
 export class PatientKostentraegerService {
   private tenantId: string;

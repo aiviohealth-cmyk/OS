@@ -1,22 +1,22 @@
-import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import {
-  db,
+  and,
   asTenantId,
-  tenants,
-  patients,
-  kostentraeger,
   billingClaims,
   billingPeriods,
-  invoices,
-  factoringAssignments,
-  tenantConfig,
+  db,
   eq,
-  and,
+  factoringAssignments,
   inArray,
+  invoices,
+  kostentraeger,
+  patients,
+  tenantConfig,
+  tenants,
 } from "@aivio/db";
 import type { TenantId } from "@aivio/db";
-import { FactoringService, FACTORING_DAYS_OPTIONS } from "../services/factoring.js";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { NullFactoringConnector } from "../services/factoring-connector.js";
+import { FACTORING_DAYS_OPTIONS, FactoringService } from "../services/factoring.js";
 
 // ─── Unit: NullFactoringConnector ────────────────────────────────────────────
 

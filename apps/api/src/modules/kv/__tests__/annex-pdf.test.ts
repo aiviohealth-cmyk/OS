@@ -1,6 +1,6 @@
-import { describe, it, expect, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { AnnexPdfService } from "../services/annex-pdf.js";
-import type { TenantBranding, PatientInfo } from "../services/annex-pdf.js";
+import type { PatientInfo, TenantBranding } from "../services/annex-pdf.js";
 
 const TENANT_ID = "tenant-test-001" as any;
 

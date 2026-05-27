@@ -1,4 +1,4 @@
-import { type TenantId, createTenantDb, expertAssessments, eq, and, desc } from "@aivio/db";
+import { type TenantId, and, createTenantDb, desc, eq, expertAssessments } from "@aivio/db";
 import type { CreateExpertAssessment, UpdateExpertAssessment } from "../schemas/index.js";
 
 export class ExpertAssessmentsService {

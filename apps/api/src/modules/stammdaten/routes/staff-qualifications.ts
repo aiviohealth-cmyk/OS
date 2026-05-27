@@ -1,9 +1,9 @@
-import type { FastifyRequest, FastifyReply } from "fastify";
+import type { FastifyReply, FastifyRequest } from "fastify";
 import { z } from "zod";
 import {
-  StaffQualificationsService,
   type QualificationCreate,
   type QualificationUpdate,
+  StaffQualificationsService,
 } from "../services/staff-qualifications.js";
 
 const QualificationCreateSchema = z.object({

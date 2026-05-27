@@ -1,11 +1,11 @@
 "use client";
 
-import type React from "react";
+import type { PlanningTour } from "@/lib/api/planning";
 import { useDroppable } from "@dnd-kit/core";
 import { SortableContext, verticalListSortingStrategy } from "@dnd-kit/sortable";
-import { VisitDragCard } from "./VisitDragCard";
+import type React from "react";
 import { TourMetrics } from "./TourMetrics";
-import type { PlanningTour } from "@/lib/api/planning";
+import { VisitDragCard } from "./VisitDragCard";
 
 interface TourColumnProps {
   tour: PlanningTour;

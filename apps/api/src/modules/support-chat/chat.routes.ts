@@ -1,8 +1,8 @@
 import type { FastifyInstance } from "fastify";
 import { CreateChatDto } from "./chat.schema.js";
 import { SupportChatService } from "./chat.service.js";
-import { PiiScrubberService } from "./pii-scrubber/pii-scrubber.service.js";
 import { HubspotService } from "./hubspot/hubspot.service.js";
+import { PiiScrubberService } from "./pii-scrubber/pii-scrubber.service.js";
 
 async function chatRoutes(fastify: FastifyInstance) {
   const service = new SupportChatService();

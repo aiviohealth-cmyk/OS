@@ -1,6 +1,6 @@
-import { pgTable, text, integer, date, timestamp, unique } from "drizzle-orm/pg-core";
-import { tenants } from "./tenants.js";
+import { date, integer, pgTable, text, timestamp, unique } from "drizzle-orm/pg-core";
 import { bankAccounts } from "./bank_accounts.js";
+import { tenants } from "./tenants.js";
 
 export const bankTransactions = pgTable(
   "bank_transactions",

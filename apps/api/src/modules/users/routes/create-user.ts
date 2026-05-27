@@ -1,6 +1,6 @@
-import type { FastifyRequest, FastifyReply } from "fastify";
-import { createTenantDb, users, eq, userRoleEnum } from "@aivio/db";
-import { scryptSync, randomBytes } from "node:crypto";
+import { randomBytes, scryptSync } from "node:crypto";
+import { createTenantDb, eq, userRoleEnum, users } from "@aivio/db";
+import type { FastifyReply, FastifyRequest } from "fastify";
 import { z } from "zod";
 
 const CreateUserBodySchema = z.object({

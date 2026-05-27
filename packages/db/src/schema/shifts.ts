@@ -1,16 +1,16 @@
 import {
+  boolean,
+  date,
+  integer,
+  pgEnum,
   pgTable,
   text,
+  time,
   timestamp,
   varchar,
-  pgEnum,
-  integer,
-  boolean,
-  time,
-  date,
 } from "drizzle-orm/pg-core";
-import { tenants } from "./tenants.js";
 import { staff } from "./staff.js";
+import { tenants } from "./tenants.js";
 import { tours } from "./tours.js";
 
 export const shiftTypeEnum = pgEnum("shift_type", [

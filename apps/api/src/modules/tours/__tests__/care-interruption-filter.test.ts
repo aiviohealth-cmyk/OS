@@ -1,20 +1,20 @@
-import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import {
-  db,
-  createTenantDb,
-  asTenantId,
-  tenants,
-  visits,
-  tours,
-  patients,
-  careInterruptions,
-  staff,
-  kostentraeger,
   and,
+  asTenantId,
+  careInterruptions,
+  createTenantDb,
+  db,
   eq,
+  kostentraeger,
+  patients,
   sql,
+  staff,
+  tenants,
+  tours,
+  visits,
 } from "@aivio/db";
 import type { TenantId } from "@aivio/db";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 let TENANT_ID: TenantId;
 let TEST_PATIENT_ID: string;

@@ -1,21 +1,21 @@
-import { describe, it, expect, beforeAll, afterAll } from "vitest";
+import crypto from "node:crypto";
 import {
-  db,
+  type TenantId,
   asTenantId,
-  tenants,
   bankAccounts,
   bankTransactions,
-  payments,
+  db,
   eq,
-  type TenantId,
+  payments,
+  tenants,
 } from "@aivio/db";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
-  OpenBankingService,
   type IOpenBankingProvider,
+  OpenBankingService,
   type ProviderBankAccount,
   type ProviderTransaction,
 } from "../services/open-banking-service.js";
-import crypto from "node:crypto";
 
 let TENANT_ID: TenantId;
 

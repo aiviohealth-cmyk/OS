@@ -1,12 +1,12 @@
 "use client";
 
-import { useState } from "react";
 import { useRevenueKPIs } from "@/hooks/useRevenueKPIs";
-import { RevenueKPIGrid } from "../molecules/RevenueKPIGrid";
-import { PlanISTBarChart } from "../molecules/PlanISTBarChart";
+import { useState } from "react";
 import { ISTSparkline } from "../molecules/ISTSparkline";
+import { PlanISTBarChart } from "../molecules/PlanISTBarChart";
+import { RevenueKPIGrid } from "../molecules/RevenueKPIGrid";
+import { YearAveragesChart, YearComparisonChart } from "../molecules/YearComparisonChart";
 import { YearProgressBar } from "../molecules/YearProgressBar";
-import { YearComparisonChart, YearAveragesChart } from "../molecules/YearComparisonChart";
 
 function Skeleton() {
   return (

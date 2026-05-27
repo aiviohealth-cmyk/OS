@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 
 test.describe("Authenticated Smoke Tests - 5 Core Flows", () => {
   test.beforeEach(async ({ page }) => {

@@ -1,5 +1,5 @@
-import { randomInt, randomBytes, timingSafeEqual, scryptSync } from "node:crypto";
-import { eq, and, desc, sql } from "@aivio/db";
+import { randomBytes, randomInt, scryptSync, timingSafeEqual } from "node:crypto";
+import { and, desc, eq, sql } from "@aivio/db";
 import { otp_codes } from "@aivio/db";
 
 interface Db {

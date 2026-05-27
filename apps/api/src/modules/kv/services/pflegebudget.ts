@@ -1,7 +1,7 @@
 // @ts-nocheck
 import { db } from "@aivio/db";
-import { patients, leistungsplanungen, leistungsplanungPositionen } from "@aivio/db";
-import { eq, and, isNull, sql } from "@aivio/db";
+import { leistungsplanungPositionen, leistungsplanungen, patients } from "@aivio/db";
+import { and, eq, isNull, sql } from "@aivio/db";
 
 // SGB XI §36 Sachleistungsbeträge (2024, in Cent/Monat)
 // Source: § 36 Abs. 3 SGB XI i.d.F. vom 1. Januar 2024

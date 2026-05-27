@@ -1,7 +1,7 @@
-import { pgTable, text, timestamp, date, jsonb } from "drizzle-orm/pg-core";
-import { tenants } from "./tenants.js";
-import { patients } from "./patients.js";
+import { date, jsonb, pgTable, text, timestamp } from "drizzle-orm/pg-core";
 import { carePlans } from "./care_plans.js";
+import { patients } from "./patients.js";
+import { tenants } from "./tenants.js";
 
 // Verordnungen (ärztliche Verordnungen, QR-Scan-Workflow)
 export const verordnungen = pgTable("verordnungen", {

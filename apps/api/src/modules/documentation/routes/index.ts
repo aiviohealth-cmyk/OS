@@ -1,13 +1,13 @@
-import type { FastifyRequest, FastifyReply } from "fastify";
+import type { FastifyReply, FastifyRequest } from "fastify";
+import { BulkSyncSchema, CreateDocEntrySchema, UpdateDocEntrySchema } from "../schemas/index.js";
 import { DocEntriesService } from "../services/doc-entries.js";
 import { DocTemplatesService } from "../services/templates.js";
-import { CreateDocEntrySchema, UpdateDocEntrySchema, BulkSyncSchema } from "../schemas/index.js";
-import { registerVitalSignRoutes } from "./vital-signs.js";
-import { registerSisAssessmentRoutes } from "./sis-assessments.js";
 import { registerCarePlanRoutes } from "./care-plans.js";
 import { registerExpertAssessmentRoutes } from "./expert-assessments.js";
-import { registerWoundDocumentationRoutes } from "./wound-documentation.js";
 import { registerPdfExportRoutes } from "./pdf-export.js";
+import { registerSisAssessmentRoutes } from "./sis-assessments.js";
+import { registerVitalSignRoutes } from "./vital-signs.js";
+import { registerWoundDocumentationRoutes } from "./wound-documentation.js";
 
 export async function registerDocumentationRoutes(fastify: any) {
   fastify.get(

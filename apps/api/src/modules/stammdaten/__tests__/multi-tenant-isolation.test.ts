@@ -1,11 +1,11 @@
-import { describe, it, expect, beforeAll, afterAll } from "vitest";
-import { db, asTenantId, tenants, kostentraeger, eq } from "@aivio/db";
+import { asTenantId, db, eq, kostentraeger, tenants } from "@aivio/db";
 import type { TenantId } from "@aivio/db";
-import { PatientsService } from "../services/patients.js";
-import { KostentraegerService } from "../services/kostentraeger.js";
-import { ContractsService } from "../services/contracts.js";
-import { StaffService } from "../services/staff.js";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { PatientCreate } from "../../../schemas/stammdaten.js";
+import { ContractsService } from "../services/contracts.js";
+import { KostentraegerService } from "../services/kostentraeger.js";
+import { PatientsService } from "../services/patients.js";
+import { StaffService } from "../services/staff.js";
 
 let TENANT_A_ID: TenantId;
 let TENANT_B_ID: TenantId;

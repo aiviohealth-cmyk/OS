@@ -1,5 +1,5 @@
 // @ts-nocheck
-import { test, expect } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 
 // E2E test suite for Billing module
 // Covers full user journeys: Service Recording → Period Close → Plausibility → DTA Export

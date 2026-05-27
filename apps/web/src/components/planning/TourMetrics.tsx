@@ -1,5 +1,5 @@
-import type React from "react";
 import type { TourMetricsData } from "@/lib/api/planning";
+import type React from "react";
 
 function fmtMin(min: number): string {
   const h = Math.floor(min / 60);

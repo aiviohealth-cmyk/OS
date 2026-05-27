@@ -1,15 +1,15 @@
 // @ts-nocheck
-import { scryptSync, randomBytes, timingSafeEqual } from "node:crypto";
+import { randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
 import { db } from "@aivio/db";
 import {
-  staff,
-  availability,
-  privateAppointments,
-  tenantConfig,
-  eq,
   and,
+  availability,
+  eq,
   gte,
   lte,
+  privateAppointments,
+  staff,
+  tenantConfig,
 } from "@aivio/db";
 import type { Availability, PrivateAppointment } from "@aivio/db";
 

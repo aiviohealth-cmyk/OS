@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 // Mock Anthropic SDK before importing NlpProcessor
 vi.mock("@anthropic-ai/sdk", () => {

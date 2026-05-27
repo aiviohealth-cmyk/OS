@@ -1,6 +1,6 @@
+import { sql } from "drizzle-orm";
 import { db } from "../src/client.js";
 import { leistungskomplexPreise, leistungskomplexe } from "../src/schema/index.js";
-import { sql } from "drizzle-orm";
 
 /**
  * NRW Billing Prices - Kostenträger-Specific Pricing

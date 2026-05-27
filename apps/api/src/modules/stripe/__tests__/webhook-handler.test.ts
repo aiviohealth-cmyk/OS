@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 // Mock @aivio/db to avoid real DB calls in unit tests
 vi.mock("@aivio/db", () => ({
@@ -26,9 +26,9 @@ vi.mock("../services/subscription.js", () => ({
   },
 }));
 
-import { handleStripeEvent } from "../services/webhook-handler.js";
-import { subscriptionService } from "../services/subscription.js";
 import { db } from "@aivio/db";
+import { subscriptionService } from "../services/subscription.js";
+import { handleStripeEvent } from "../services/webhook-handler.js";
 
 const baseEvent = {
   id: "evt_test_123",

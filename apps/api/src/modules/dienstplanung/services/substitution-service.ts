@@ -1,6 +1,6 @@
 // @ts-nocheck
 import { db } from "@aivio/db";
-import { shifts, staff as staffTable, availability, eq, ne, and, isNull } from "@aivio/db";
+import { and, availability, eq, isNull, ne, shifts, staff as staffTable } from "@aivio/db";
 
 export type SubstitutionCandidate = {
   staffId: string;

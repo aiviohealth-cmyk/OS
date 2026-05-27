@@ -1,5 +1,5 @@
 // @ts-nocheck
-import type { FastifyRequest, FastifyReply } from "fastify";
+import type { FastifyReply, FastifyRequest } from "fastify";
 import { DashboardService } from "./service.js";
 import type { DashboardQueryParams } from "./types.js";
 
@@ -143,6 +143,27 @@ export async function registerDashboardRoutes(fastify: any) {
     }
   );
 
+  // Client Assessments (for caregiver banner)
+  fastify.get<{ Params: { clientId: string } }>(
+    "/api/v1/clients/:clientId/assessments",
+    async (request: FastifyRequest, reply: FastifyReply) => {
+      const tenantId = request.user?.tenantId;
+      const { clientId } = request.params;
+
+      if (!tenantId) {
+        return reply.status(401).send({ error: "Unauthorized" });
+      }
+
+      try {
+        const data = await DashboardService.getClientAssessments(tenantId, clientId);
+        return reply.send(data);
+      } catch (error) {
+        console.error("Error fetching client assessments:", error);
+        return reply.status(500).send({ error: "Failed to fetch client assessments" });
+      }
+    }
+  );
+
   // Risk Cockpit - Assessment Due Status Dashboard
   fastify.get(
     "/api/v1/dashboards/risk-cockpit",
@@ -170,7 +191,7 @@ export async function registerDashboardRoutes(fastify: any) {
   );
 
   // Health Check
-  fastify.get("/api/v1/dashboards/health", async (_request, reply) => {
+  fastify.get("/api/v1/dashboards/health", (_request, reply) => {
     return reply.send({ status: "ok", timestamp: new Date().toISOString() });
   });
 }

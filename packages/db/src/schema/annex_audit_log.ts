@@ -1,7 +1,7 @@
-import { pgTable, pgEnum, text, varchar, timestamp } from "drizzle-orm/pg-core";
-import { tenants } from "./tenants.js";
+import { pgEnum, pgTable, text, timestamp, varchar } from "drizzle-orm/pg-core";
 import { contracts } from "./contracts.js";
 import { patients } from "./patients.js";
+import { tenants } from "./tenants.js";
 import { users } from "./users.js";
 
 export const annexTypeEnum = pgEnum("annex_type", ["A", "B", "C", "D"]);

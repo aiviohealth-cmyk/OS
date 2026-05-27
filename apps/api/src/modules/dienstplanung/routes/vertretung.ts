@@ -1,18 +1,18 @@
-import type { FastifyInstance } from "fastify";
-import { z } from "zod";
 import {
-  db,
+  and,
   availability,
+  db,
+  desc,
+  eq,
+  gte,
+  inArray,
+  lte,
+  not,
   shifts as shiftsTable,
   staff as staffTable,
-  eq,
-  and,
-  gte,
-  lte,
-  inArray,
-  not,
-  desc,
 } from "@aivio/db";
+import type { FastifyInstance } from "fastify";
+import { z } from "zod";
 import { ShiftsService } from "../services/shifts.js";
 
 const krankmeldungSchema = z.object({

@@ -1,16 +1,16 @@
 // @ts-nocheck
 import { createHmac, randomBytes } from "node:crypto";
 import { db } from "@aivio/db";
-import { users, emailSequenceEnrollments, emailSequenceLogs, emailPreferences } from "@aivio/db";
-import { eq, and, inArray } from "@aivio/db";
-import { EventsService } from "../../events/service.js";
-import { EventTypes } from "../../events/types.js";
+import { emailPreferences, emailSequenceEnrollments, emailSequenceLogs, users } from "@aivio/db";
+import { and, eq, inArray } from "@aivio/db";
 import {
-  VOICE_DOCUMENTATION_SEQUENCE_ID,
-  VOICE_DOCUMENTATION_SEQUENCE,
   CAMPAIGN_ID,
+  VOICE_DOCUMENTATION_SEQUENCE,
+  VOICE_DOCUMENTATION_SEQUENCE_ID,
   computeSendAt,
 } from "../../../email/voice-documentation-sequence.config.js";
+import { EventsService } from "../../events/service.js";
+import { EventTypes } from "../../events/types.js";
 
 const eventsService = new EventsService();
 

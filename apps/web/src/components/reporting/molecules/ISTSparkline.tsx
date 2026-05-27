@@ -1,7 +1,7 @@
 "use client";
 
-import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer } from "recharts";
 import type { RevenueChartEntry } from "@/lib/api/reporting";
+import { Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 
 function fmtEur(n: number): string {
   return new Intl.NumberFormat("de-DE", {

@@ -1,13 +1,13 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { useRouter } from "next/navigation";
-import Link from "next/link";
 import { IntakeMethodPicker } from "@/components/organisms/klienten/IntakeMethodPicker";
+import { IntakeReviewForm } from "@/components/organisms/klienten/IntakeReviewForm";
 import { NfcIntakeFlow } from "@/components/organisms/klienten/NfcIntakeFlow";
 import { QrIntakeFlow } from "@/components/organisms/klienten/QrIntakeFlow";
-import { IntakeReviewForm } from "@/components/organisms/klienten/IntakeReviewForm";
 import type { IntakeMethod, KlientIntakeDaten } from "@/components/organisms/klienten/types";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
 
 type WizardStep = "method_pick" | "nfc_scan" | "qr_scan" | "review" | "done";
 

@@ -1,9 +1,9 @@
-import type React from "react";
-import { Card, CardContent, CardFooter } from "../molecules/Card";
-import { Badge } from "../atoms/Badge";
-import { StatusBadge } from "../atoms/StatusBadge";
-import { Button } from "../atoms/Button";
 import type { ScheduleTask } from "@/hooks/useSchedule";
+import type React from "react";
+import { Badge } from "../atoms/Badge";
+import { Button } from "../atoms/Button";
+import { StatusBadge } from "../atoms/StatusBadge";
+import { Card, CardContent, CardFooter } from "../molecules/Card";
 
 interface TourCardProps {
   task: ScheduleTask;

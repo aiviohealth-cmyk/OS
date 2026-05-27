@@ -1,7 +1,7 @@
-import { pgTable, text, integer, timestamp } from "drizzle-orm/pg-core";
+import { integer, pgTable, text, timestamp } from "drizzle-orm/pg-core";
 import { billingClaims } from "./billing_claims.js";
-import { serviceRecords } from "./service_records.js";
 import { leistungskomplexe } from "./leistungskomplexe.js";
+import { serviceRecords } from "./service_records.js";
 
 export const billingPositions = pgTable("billing_positions", {
   id: text("id").primaryKey().default("gen_random_uuid()"),

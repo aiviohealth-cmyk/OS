@@ -1,4 +1,4 @@
-import { pgTable, uuid, varchar, timestamp, boolean, jsonb, primaryKey } from "drizzle-orm/pg-core";
+import { boolean, jsonb, pgTable, primaryKey, timestamp, uuid, varchar } from "drizzle-orm/pg-core";
 import { tenants } from "./tenants.js";
 
 export const subTenants = pgTable("sub_tenants", {

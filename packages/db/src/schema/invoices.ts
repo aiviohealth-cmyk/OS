@@ -1,17 +1,17 @@
 import {
+  date,
+  integer,
+  jsonb,
+  pgEnum,
   pgTable,
   text,
-  integer,
-  date,
   timestamp,
-  pgEnum,
   unique,
   varchar,
-  jsonb,
 } from "drizzle-orm/pg-core";
-import { tenants } from "./tenants.js";
 import { billingClaims } from "./billing_claims.js";
 import { tenantGroups } from "./tenant_groups.js";
+import { tenants } from "./tenants.js";
 
 export const invoiceStatusEnum = pgEnum("invoice_status", [
   "open",

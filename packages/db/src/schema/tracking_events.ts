@@ -1,4 +1,4 @@
-import { pgTable, text, timestamp, varchar, jsonb, index } from "drizzle-orm/pg-core";
+import { index, jsonb, pgTable, text, timestamp, varchar } from "drizzle-orm/pg-core";
 
 // Activation Tracking Events — PLG Metrics & DSGVO Audit
 // Schema designed for PostgreSQL now, BigQuery-compatible for future migration.

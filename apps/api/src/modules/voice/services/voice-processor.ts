@@ -6,28 +6,28 @@
 
 import {
   type TenantId,
-  createTenantDb,
-  voiceTranscriptions,
-  docEntries,
-  users,
-  eq,
   and,
+  createTenantDb,
+  docEntries,
+  eq,
   sql,
+  users,
+  voiceTranscriptions,
 } from "@aivio/db";
 import { db } from "@aivio/db";
+import { CAMPAIGN_ID } from "../../../email/voice-documentation-sequence.config.js";
 import { EventsService } from "../../events/service.js";
 import { EventTypes } from "../../events/types.js";
-import { CAMPAIGN_ID } from "../../../email/voice-documentation-sequence.config.js";
 
 const eventsService = new EventsService();
-import { SttClient } from "./stt-client.js";
-import { NlpProcessor } from "./nlp-processor.js";
-import { ComplianceValidator } from "./compliance.js";
 import type {
-  VoiceDocumentRequest,
-  StructuredDocument,
   ComplianceError,
+  StructuredDocument,
+  VoiceDocumentRequest,
 } from "../schemas/index.js";
+import { ComplianceValidator } from "./compliance.js";
+import { NlpProcessor } from "./nlp-processor.js";
+import { SttClient } from "./stt-client.js";
 
 export interface VoiceDocumentResult {
   transcript: string;

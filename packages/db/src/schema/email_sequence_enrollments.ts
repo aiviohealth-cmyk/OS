@@ -1,13 +1,13 @@
 import {
+  boolean,
+  index,
+  integer,
+  pgEnum,
   pgTable,
   text,
   timestamp,
-  boolean,
-  varchar,
-  integer,
-  pgEnum,
-  index,
   unique,
+  varchar,
 } from "drizzle-orm/pg-core";
 import { users } from "./users.js";
 

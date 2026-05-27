@@ -1,9 +1,9 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { getTenants } from "@/lib/api/tenants";
-import { getSubTenants } from "@/lib/api/sub-tenants";
 import { Badge } from "@/components/atoms/Badge";
+import { getSubTenants } from "@/lib/api/sub-tenants";
+import { getTenants } from "@/lib/api/tenants";
+import { useEffect, useState } from "react";
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 

@@ -1,5 +1,5 @@
 import { type TenantId, createTenantDb, doctors, patientDoctors, patients } from "@aivio/db";
-import { eq, and, desc, sql } from "@aivio/db";
+import { and, desc, eq, sql } from "@aivio/db";
 import type {
   DoctorCreate,
   DoctorUpdate,

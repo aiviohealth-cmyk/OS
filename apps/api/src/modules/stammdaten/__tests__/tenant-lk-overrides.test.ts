@@ -1,13 +1,13 @@
-import { describe, it, expect, beforeAll, afterAll, beforeEach, afterEach } from "vitest";
 import {
-  db,
   asTenantId,
-  tenants,
+  db,
+  eq,
   leistungskomplexe,
   tenantLeistungskomplexOverrides,
-  eq,
+  tenants,
 } from "@aivio/db";
 import type { TenantId } from "@aivio/db";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { LeistungskomplexeService } from "../services/leistungskomplexe.js";
 
 let TENANT_ID: TenantId;

@@ -1,10 +1,10 @@
 // @ts-nocheck
 "use client";
 
-import { useParams, useRouter } from "next/navigation";
-import { useState, useEffect } from "react";
 import { OfflineIndicator } from "@/components/offline-indicator";
 import { docClient } from "@/lib/api/documentation";
+import { useParams, useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
 
 const SIS_FIELDS = [
   {

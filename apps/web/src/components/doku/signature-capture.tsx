@@ -1,7 +1,7 @@
 // @ts-nocheck
 "use client";
 
-import { useRef, useEffect, useState, useCallback } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 interface SignatureCaptureProps {
   onSave: (dataUrl: string) => void;

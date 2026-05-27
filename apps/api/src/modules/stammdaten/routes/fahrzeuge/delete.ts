@@ -1,4 +1,4 @@
-import type { FastifyRequest, FastifyReply } from "fastify";
+import type { FastifyReply, FastifyRequest } from "fastify";
 import { deleteFahrzeug } from "../../services/fahrzeuge/index.js";
 
 export default async function deleteFahrzeugHandler(

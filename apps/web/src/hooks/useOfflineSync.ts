@@ -5,11 +5,11 @@
 
 "use client";
 
-import { useEffect, useState, useCallback } from "react";
-import { getPendingEntries, deleteOfflineEntry } from "@/lib/offline/db";
-import { watchOnlineStatus, isOnline } from "@/lib/offline/service-worker";
 import { apiClient } from "@/lib/api/client";
+import { deleteOfflineEntry, getPendingEntries } from "@/lib/offline/db";
+import { isOnline, watchOnlineStatus } from "@/lib/offline/service-worker";
 import type { SyncState } from "@/lib/types";
+import { useCallback, useEffect, useState } from "react";
 
 export type SyncErrorType = "network" | "conflict" | "validation" | "server" | "unknown";
 

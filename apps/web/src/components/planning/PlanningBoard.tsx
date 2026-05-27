@@ -1,27 +1,27 @@
 "use client";
 
-import { useState, useCallback } from "react";
+import { usePlanningBoard } from "@/hooks/usePlanningBoard";
+import type { PlanningTour, QualificationStatus, UnplannedVisit } from "@/lib/api/planning";
 import {
   DndContext,
-  DragOverlay,
-  PointerSensor,
-  KeyboardSensor,
-  TouchSensor,
-  useSensor,
-  useSensors,
-  closestCenter,
-  type DragStartEvent,
   type DragEndEvent,
   type DragOverEvent,
+  DragOverlay,
+  type DragStartEvent,
+  KeyboardSensor,
+  PointerSensor,
+  TouchSensor,
+  closestCenter,
+  useSensor,
+  useSensors,
 } from "@dnd-kit/core";
-import { sortableKeyboardCoordinates, arrayMove } from "@dnd-kit/sortable";
-import { usePlanningBoard } from "@/hooks/usePlanningBoard";
-import { UnplannedPanel } from "./UnplannedPanel";
-import { TourColumn } from "./TourColumn";
-import { VisitDragCard } from "./VisitDragCard";
+import { arrayMove, sortableKeyboardCoordinates } from "@dnd-kit/sortable";
+import { useCallback, useState } from "react";
 import { NewTourDialog } from "./NewTourDialog";
 import { QualificationBadge } from "./QualificationBadge";
-import type { PlanningTour, UnplannedVisit, QualificationStatus } from "@/lib/api/planning";
+import { TourColumn } from "./TourColumn";
+import { UnplannedPanel } from "./UnplannedPanel";
+import { VisitDragCard } from "./VisitDragCard";
 
 const UNPLANNED_ID = "unplanned";
 

@@ -1,8 +1,8 @@
-// @ts-nocheck
-import { describe, it, expect, vi } from "vitest";
-import { render, screen, fireEvent } from "@testing-library/react";
-import { TourCard } from "../TourCard";
 import type { ScheduleTask } from "@/hooks/useSchedule";
+import { fireEvent, render, screen } from "@testing-library/react";
+// @ts-nocheck
+import { describe, expect, it, vi } from "vitest";
+import { TourCard } from "../TourCard";
 
 describe("TourCard", () => {
   const defaultTask: ScheduleTask = {

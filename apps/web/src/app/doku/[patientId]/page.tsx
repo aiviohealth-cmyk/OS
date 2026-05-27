@@ -1,9 +1,10 @@
 "use client";
 
-import { useParams, useRouter, usePathname } from "next/navigation";
-import Link from "next/link";
 import { OfflineIndicator } from "@/components/offline-indicator";
-import { useState, useEffect } from "react";
+import Link from "next/link";
+import { useParams, usePathname, useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
+import { RiskBanner } from "@/components/tours/RiskBanner";
 
 const TABS = [
   { id: "vitals", label: "Vitals", href: (id: string) => `/doku/${id}/vitals` },
@@ -23,6 +24,11 @@ const TABS = [
     id: "visit-notes",
     label: "Visit Notes",
     href: (id: string) => `/doku/${id}/visit-notes/new`,
+  },
+  {
+    id: "medication",
+    label: "Medikamente",
+    href: (id: string) => `/doku/${id}/medication`,
   },
 ] as const;
 
@@ -88,6 +94,7 @@ export default function PatientDokuPage() {
       </header>
 
       <main className="max-w-4xl mx-auto px-4 py-6">
+        <RiskBanner patientId={patientId} />
         <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
           {TABS.map((tab) => (
             <Link
@@ -102,6 +109,7 @@ export default function PatientDokuPage() {
                 {tab.id === "expert" && "🔬"}
                 {tab.id === "wounds" && "🩹"}
                 {tab.id === "visit-notes" && "📄"}
+                {tab.id === "medication" && "💊"}
               </div>
               <h3 className="font-semibold text-gray-900">{tab.label}</h3>
               <p className="text-xs text-gray-500 mt-1">
@@ -111,6 +119,7 @@ export default function PatientDokuPage() {
                 {tab.id === "expert" && "Braden, MNA, NRS, Sturz..."}
                 {tab.id === "wounds" && "Wundkarte & Verbandwechsel"}
                 {tab.id === "visit-notes" && "Schnelldokumentation"}
+                {tab.id === "medication" && "Medikamentengabe dokumentieren"}
               </p>
             </Link>
           ))}

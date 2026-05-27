@@ -1,20 +1,20 @@
 import { db } from "@aivio/db";
 import {
-  plausibilityResults,
-  billingPositions,
-  serviceRecords,
-  leistungskomplexe,
-  leistungskomplexPreise,
-  billingClaims,
-  patients,
-  staff,
-  visits,
-  kostentraeger,
   type BillingClaim,
   type Leistungskomplex,
   type Visit,
+  billingClaims,
+  billingPositions,
+  kostentraeger,
+  leistungskomplexPreise,
+  leistungskomplexe,
+  patients,
+  plausibilityResults,
+  serviceRecords,
+  staff,
+  visits,
 } from "@aivio/db";
-import { eq, and } from "@aivio/db";
+import { and, eq } from "@aivio/db";
 
 export interface PlausibilityError {
   ruleId: string;
