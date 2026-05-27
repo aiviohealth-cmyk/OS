@@ -1,13 +1,16 @@
 // @ts-nocheck
 "use client";
 
-import React, { useState } from "react";
-import { Button } from "../atoms/Button";
-import { Badge } from "../atoms/Badge";
-import { Input } from "../atoms/Input";
-import { Card, CardContent, CardHeader } from "../molecules/Card";
 import { useDocumentation } from "@/hooks/useDocumentation";
 import type { DocSection } from "@/hooks/useDocumentation";
+import React, { useState } from "react";
+import { Badge } from "../atoms/Badge";
+import { Button } from "../atoms/Button";
+import { Input } from "../atoms/Input";
+import { Card, CardContent, CardHeader } from "../molecules/Card";
+import { MoodStatusPicker } from "@/components/dementia/MoodStatusPicker";
+import { DementiaNoteInput } from "@/components/dementia/DementiaNoteInput";
+import { saveDementiaDocumentation } from "@/lib/api/dementia";
 
 interface DocumentationEditorProps {
   patientName: string;
@@ -30,6 +33,8 @@ export const DocumentationEditor: React.FC<DocumentationEditorProps> = ({
   const [isSaving, setIsSaving] = useState(false);
   const [selectedTemplateIndex, setSelectedTemplateIndex] = useState(-1);
   const [saveError, setSaveError] = useState<string | null>(null);
+  const [moodStatus, setMoodStatus] = useState<string | undefined>();
+  const [dementiaNote, setDementiaNote] = useState<string>("");
 
   // Initialize entry if not already started
   // biome-ignore lint/correctness/useExhaustiveDependencies: intentional mount-only effect — re-running on dep changes would reset in-progress entries
@@ -70,6 +75,12 @@ export const DocumentationEditor: React.FC<DocumentationEditorProps> = ({
       const entry = doc.saveEntry();
       if (entry && onSave) {
         onSave(entry.id);
+      }
+      if (moodStatus || dementiaNote) {
+        await saveDementiaDocumentation(visitId, {
+          moodStatus,
+          dementiaNote,
+        });
       }
     } catch (error) {
       const errorMessage =
@@ -215,6 +226,20 @@ export const DocumentationEditor: React.FC<DocumentationEditorProps> = ({
             <p className="text-caption text-slate-600 dark:text-slate-400 mt-2">
               {currentContent.length} Zeichen
             </p>
+          </CardContent>
+        </Card>
+
+        {/* Demenz-Dokumentation */}
+        <Card>
+          <CardHeader>
+            <h2 className="text-h3 font-semibold">Demenz-Dokumentation</h2>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div>
+              <p className="text-body font-medium mb-2">Stimmung</p>
+              <MoodStatusPicker value={moodStatus} onChange={setMoodStatus} compact />
+            </div>
+            <DementiaNoteInput value={dementiaNote} onChange={setDementiaNote} />
           </CardContent>
         </Card>
 

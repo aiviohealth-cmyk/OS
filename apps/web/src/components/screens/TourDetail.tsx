@@ -1,11 +1,12 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
-import { Button } from "../atoms/Button";
-import { Badge } from "../atoms/Badge";
-import { Card, CardContent, CardHeader } from "../molecules/Card";
 import { useOfflineSync } from "@/hooks/useOfflineSync";
 import type { ScheduleTask } from "@/hooks/useSchedule";
+import React, { useState, useEffect } from "react";
+import { Badge } from "../atoms/Badge";
+import { Button } from "../atoms/Button";
+import { Card, CardContent, CardHeader } from "../molecules/Card";
+import { TourAssignmentDementia } from "../dementia/TourAssignmentDementia";
 
 interface TourDetailProps {
   task: ScheduleTask;
@@ -13,11 +14,19 @@ interface TourDetailProps {
   onDocumentationStart: () => void;
 }
 
+interface DementiaSectionProps {
+  tourAssignmentId: string;
+  clientId: string;
+  primaryCaregiverId?: string;
+  onDocumentationStart?: () => void;
+}
+
 const TourDetail: React.FC<TourDetailProps> = ({ task, onBack, onDocumentationStart }) => {
   const { isOnline } = useOfflineSync();
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
   const [completedTasks, setCompletedTasks] = useState<Set<string>>(new Set());
   const [hasCheckedOut, setHasCheckedOut] = useState(false);
+  const [showDementiaForm, setShowDementiaForm] = useState(false);
 
   useEffect(() => {
     const interval = setInterval(() => {
@@ -137,6 +146,33 @@ const TourDetail: React.FC<TourDetailProps> = ({ task, onBack, onDocumentationSt
             </CardContent>
           </Card>
         )}
+
+        {/* Dementia Care Section */}
+        <Card>
+          <CardHeader>
+            <h2 className="text-h3 font-semibold">🧠 Demenzbetreuung</h2>
+          </CardHeader>
+          <CardContent>
+            {showDementiaForm ? (
+              <TourAssignmentDementia
+                tourAssignmentId={task.id}
+                clientId={task.patientId}
+                primaryCaregiverId={undefined}
+                onDocumentationStart={() => setShowDementiaForm(false)}
+              />
+            ) : (
+              <div className="space-y-3">
+                <p className="text-sm text-gray-600">
+                  Dokumentation von Stimmungszustand und besonderen Vorkommnissen für Klienten mit
+                  Demenz.
+                </p>
+                <Button fullWidth variant="primary" onClick={() => setShowDementiaForm(true)}>
+                  Demenz-Dokumentation öffnen
+                </Button>
+              </div>
+            )}
+          </CardContent>
+        </Card>
 
         {/* Action Buttons */}
         <div className="space-y-3">

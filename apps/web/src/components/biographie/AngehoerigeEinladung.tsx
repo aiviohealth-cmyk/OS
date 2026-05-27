@@ -1,7 +1,9 @@
 "use client";
 
-import { useState } from "react";
 import { useToast } from "@/components/ui/Toaster";
+import { useState } from "react";
+
+type ContactRole = "family" | "tandem-care" | "legal-guardian";
 
 interface AngehoerigeEinladungProps {
   patientId: string;
@@ -11,6 +13,7 @@ interface AngehoerigeEinladungProps {
 export function AngehoerigeEinladung({ patientId, onClose }: AngehoerigeEinladungProps) {
   const [email, setEmail] = useState("");
   const [consentDate, setConsentDate] = useState("");
+  const [role, setRole] = useState<ContactRole>("family");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const toast = useToast();
@@ -31,6 +34,7 @@ export function AngehoerigeEinladung({ patientId, onClose }: AngehoerigeEinladun
         body: JSON.stringify({
           email,
           consentDate,
+          role,
         }),
       });
 
@@ -123,6 +127,25 @@ export function AngehoerigeEinladung({ patientId, onClose }: AngehoerigeEinladun
             className="w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm"
             placeholder="angehoeriger@example.com"
           />
+        </div>
+
+        <div className="mb-4">
+          <label htmlFor="role" className="block text-sm font-medium text-gray-700 mb-2">
+            Rolle
+          </label>
+          <select
+            id="role"
+            value={role}
+            onChange={(e) => setRole(e.target.value as ContactRole)}
+            className="w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm"
+          >
+            <option value="family">Angehöriger / Familienmitglied</option>
+            <option value="tandem-care">Tandem-Care (geteilte Betreuung)</option>
+            <option value="legal-guardian">Rechtlicher Betreuer</option>
+          </select>
+          <p className="text-xs text-gray-500 mt-1">
+            Die Rolle bestimmt den Zugriffsumfang und die Berechtigungen
+          </p>
         </div>
 
         <div className="mb-4">
