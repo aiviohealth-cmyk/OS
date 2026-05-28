@@ -10,6 +10,69 @@ export default async function careTransitionsRoutes(fastify: FastifyInstance) {
 
   fastify.addHook("onRequest", fastify.authenticate);
 
+  fastify.post(
+    "/clients/:clientId/transitions",
+    {
+      schema: {
+        params: {
+          type: "object",
+          properties: {
+            clientId: { type: "string" },
+          },
+        },
+      },
+    },
+    async (request, reply) => {
+      const tenantId = (request.user as any).tenantId;
+      const { clientId } = request.params as { clientId: string };
+      const parsed = careTransitionSchema.safeParse({
+        ...(request.body as Record<string, unknown>),
+        clientId,
+      });
+      if (!parsed.success) {
+        return reply.code(400).send({ error: "Validation failed", issues: parsed.error.issues });
+      }
+      const data = parsed.data;
+      const service = new CareTransitionsService(tenantId);
+      const transition = await service.create(
+        data as unknown as Parameters<typeof service.create>[0]
+      );
+
+      // Auto-create 48h reassessment task if required
+      if (data.reassessment48hRequired) {
+        const { TasksService } = await import("../tasks/service.js");
+        const tasksService = new TasksService(tenantId);
+
+        try {
+          await tasksService.create({
+            type: "reassessment_48h",
+            priority: "high",
+            status: "pending",
+            title: "48h Überprüfung: Übergang abgeschlossen",
+            description:
+              "Automatisch erstellte Aufgabe: Bitte überprüfen Sie den Patienten nach dem Übergang innerhalb von 48 Stunden.",
+            clientId: transition.clientId,
+            dueDate:
+              transition.reassessment48hDeadline || new Date(Date.now() + 48 * 60 * 60 * 1000),
+            metadata: JSON.stringify({
+              transitionId: transition.id,
+              autoCreated: true,
+              createdAt: new Date().toISOString(),
+            }),
+          });
+          fastify.log.info({ clientId: transition.clientId }, "Created 48h reassessment task");
+        } catch (error) {
+          fastify.log.error(
+            { error, clientId: transition.clientId },
+            "Failed to create 48h reassessment task"
+          );
+        }
+      }
+
+      return reply.code(201).send({ data: transition });
+    }
+  );
+
   fastify.post("/care-transitions", async (request, reply) => {
     const tenantId = (request.user as any).tenantId;
     const parsed = careTransitionSchema.safeParse(request.body);
