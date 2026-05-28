@@ -1,7 +1,7 @@
 "use client";
 
 import { useParams, useRouter } from "next/navigation";
-import { useState, useEffect, useRef } from "react";
+import { useState } from "react";
 import { OfflineIndicator } from "@/components/offline-indicator";
 import { docClient } from "@/lib/api/documentation";
 
@@ -398,3 +398,5 @@ export default function DnqpPage() {
     </div>
   );
 }
+
+import { useEffect, useRef } from "react";

@@ -69,9 +69,7 @@ export function TourAssignmentDementia({
 
       {/* Mood Status Picker */}
       <div className="space-y-2">
-        <label className="text-sm font-semibold text-gray-700 block">
-          Aktueller Stimmungszustand
-        </label>
+        <p className="text-sm font-semibold text-gray-700">Aktueller Stimmungszustand</p>
         <MoodStatusPicker value={moodStatusCode} onChange={handleMoodChange} compact={false} />
       </div>
 

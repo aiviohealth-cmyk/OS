@@ -165,10 +165,14 @@ export function AssessmentForm({
 
   const renderScoreField = (field: string, options: AssessmentOption[]) => (
     <div key={field} className="space-y-2">
-      <label className="block text-sm font-medium text-gray-700 capitalize">
+      <label
+        htmlFor={`score-${field}`}
+        className="block text-sm font-medium text-gray-700 capitalize"
+      >
         {field.replace(/([A-Z])/g, " $1").trim()}
       </label>
       <select
+        id={`score-${field}`}
         value={scores[field] || ""}
         onChange={(e) => handleScoreChange(field, Number(e.target.value))}
         className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
@@ -187,8 +191,11 @@ export function AssessmentForm({
   const renderNRSForm = () => (
     <>
       <div className="space-y-2">
-        <label className="block text-sm font-medium text-gray-700">Schmerzscore (0-10)</label>
+        <label htmlFor="nrs-score" className="block text-sm font-medium text-gray-700">
+          Schmerzscore (0-10)
+        </label>
         <input
+          id="nrs-score"
           type="number"
           min={0}
           max={10}
@@ -199,8 +206,11 @@ export function AssessmentForm({
         />
       </div>
       <div className="space-y-2">
-        <label className="block text-sm font-medium text-gray-700">Lokalisation</label>
+        <label htmlFor="nrs-lokalisation" className="block text-sm font-medium text-gray-700">
+          Lokalisation
+        </label>
         <input
+          id="nrs-lokalisation"
           type="text"
           value={scores.lokalisation || ""}
           onChange={(e) => handleScoreChange("lokalisation", e.target.value)}
@@ -209,8 +219,11 @@ export function AssessmentForm({
         />
       </div>
       <div className="space-y-2">
-        <label className="block text-sm font-medium text-gray-700">Charakter</label>
+        <label htmlFor="nrs-charakter" className="block text-sm font-medium text-gray-700">
+          Charakter
+        </label>
         <input
+          id="nrs-charakter"
           type="text"
           value={scores.charakter || ""}
           onChange={(e) => handleScoreChange("charakter", e.target.value)}
@@ -230,13 +243,17 @@ export function AssessmentForm({
         "gedoTestPositiv",
       ].map((field) => (
         <div key={field} className="space-y-2">
-          <label className="block text-sm font-medium text-gray-700 capitalize">
+          <label
+            htmlFor={`field-${field}`}
+            className="block text-sm font-medium text-gray-700 capitalize"
+          >
             {field
               .replace(/([A-Z])/g, " $1")
               .replace(/InDenLetzten6Monaten/, " in den letzten 6 Monaten")
               .replace(/TestPositiv/, " Test positiv")}
           </label>
           <select
+            id={`field-${field}`}
             value={scores[field] === undefined ? "" : scores[field] ? "true" : "false"}
             onChange={(e) => handleScoreChange(field, e.target.value === "true")}
             className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
@@ -254,8 +271,11 @@ export function AssessmentForm({
   const renderBmiForm = () => (
     <>
       <div className="space-y-2">
-        <label className="block text-sm font-medium text-gray-700">Größe (cm)</label>
+        <label htmlFor="bmi-groesse" className="block text-sm font-medium text-gray-700">
+          Größe (cm)
+        </label>
         <input
+          id="bmi-groesse"
           type="number"
           min={50}
           max={250}
@@ -266,8 +286,11 @@ export function AssessmentForm({
         />
       </div>
       <div className="space-y-2">
-        <label className="block text-sm font-medium text-gray-700">Gewicht (kg)</label>
+        <label htmlFor="bmi-gewicht" className="block text-sm font-medium text-gray-700">
+          Gewicht (kg)
+        </label>
         <input
+          id="bmi-gewicht"
           type="number"
           min={1}
           max={300}
@@ -284,10 +307,14 @@ export function AssessmentForm({
   const renderMiniCogForm = () => (
     <>
       <div className="space-y-2">
-        <label className="block text-sm font-medium text-gray-700">
+        <label
+          htmlFor="minicog-erinnerungsworte"
+          className="block text-sm font-medium text-gray-700"
+        >
           Erinnerungsworte (3 Worte)
         </label>
         <input
+          id="minicog-erinnerungsworte"
           type="text"
           value={scores.erinnerungsworte?.join(", ") || ""}
           onChange={(e) =>
@@ -305,8 +332,11 @@ export function AssessmentForm({
         />
       </div>
       <div className="space-y-2">
-        <label className="block text-sm font-medium text-gray-700">Uhrzeitaufgabe (0-2)</label>
+        <label htmlFor="minicog-uhrzeit" className="block text-sm font-medium text-gray-700">
+          Uhrzeitaufgabe (0-2)
+        </label>
         <input
+          id="minicog-uhrzeit"
           type="number"
           min={0}
           max={2}
@@ -317,8 +347,11 @@ export function AssessmentForm({
         />
       </div>
       <div className="space-y-2">
-        <label className="block text-sm font-medium text-gray-700">Ablauf (0-2)</label>
+        <label htmlFor="minicog-ablauf" className="block text-sm font-medium text-gray-700">
+          Ablauf (0-2)
+        </label>
         <input
+          id="minicog-ablauf"
           type="number"
           min={0}
           max={2}
@@ -329,8 +362,11 @@ export function AssessmentForm({
         />
       </div>
       <div className="space-y-2">
-        <label className="block text-sm font-medium text-gray-700">Erinnerung Punkte (0-3)</label>
+        <label htmlFor="minicog-erinnerung" className="block text-sm font-medium text-gray-700">
+          Erinnerung Punkte (0-3)
+        </label>
         <input
+          id="minicog-erinnerung"
           type="number"
           min={0}
           max={3}
@@ -373,8 +409,11 @@ export function AssessmentForm({
         {renderContent()}
 
         <div className="mt-4 space-y-2">
-          <label className="block text-sm font-medium text-gray-700">Notizen (optional)</label>
+          <label htmlFor="assessment-notizen" className="block text-sm font-medium text-gray-700">
+            Notizen (optional)
+          </label>
           <textarea
+            id="assessment-notizen"
             value={notizen}
             onChange={(e) => setNotizen(e.target.value)}
             className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm"

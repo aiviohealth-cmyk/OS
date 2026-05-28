@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { type CaregiverEducation, getCaregiverEducations } from "@/lib/api/skin-assessments";
+import type { CaregiverEducation } from "@/lib/api/skin-assessments";
 import { useToast } from "@/components/ui/Toaster";
 
 interface PflegeschulungListProps {
@@ -14,22 +14,24 @@ export function PflegeschulungList({ patientId, onAdd }: PflegeschulungListProps
   const [educations, setEducations] = useState<CaregiverEducation[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: loadEducations captures patientId; re-run when patientId changes
   useEffect(() => {
-    const loadEducations = async () => {
-      setIsLoading(true);
-      try {
-        const { getCaregiverEducations } = await import("@/lib/api/skin-assessments");
-        const data = await getCaregiverEducations(patientId);
-        setEducations(data || []);
-      } catch (error) {
-        console.error("Error loading caregiver educations:", error);
-        toast.error("Fehler beim Laden der Schulungen");
-      } finally {
-        setIsLoading(false);
-      }
-    };
     loadEducations();
-  }, [patientId, toast]);
+  }, [patientId]);
+
+  const loadEducations = async () => {
+    setIsLoading(true);
+    try {
+      const { getCaregiverEducations } = await import("@/lib/api/skin-assessments");
+      const data = await getCaregiverEducations(patientId);
+      setEducations(data.educations || []);
+    } catch (error) {
+      console.error("Error loading caregiver educations:", error);
+      toast.error("Fehler beim Laden der Schulungen");
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
   const formatDate = (dateString: string) => {
     return new Date(dateString).toLocaleDateString("de-DE", {
