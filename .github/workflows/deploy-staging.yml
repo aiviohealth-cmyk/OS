@@ -265,7 +265,7 @@ jobs:
             node -e "
               const { Pool } = require('pg');
               const pool = new Pool({ connectionString: process.env.DATABASE_URL });
-              pool.query('SELECT COUNT(*) FROM patients').then(r => { console.log(r.rows[0].count); pool.end(); }).catch(e => { console.log('0'); pool.end(); });
+              pool.query('SELECT COUNT(*) FROM patients').then(r => { console.log(r.rows[0].count); pool.end(); }).catch(e => { console.log('SMOKE_ERROR: ' + e.message); pool.end(); });
             " 2>/dev/null || echo "0")
           if [ "${PATIENT_COUNT:-0}" -lt 5 ] 2>/dev/null; then
             echo "⚠️  Smoke test WARNING: patients table has only $PATIENT_COUNT rows after seed (expected >= 5). Check seed-demo.ts."
