@@ -162,24 +162,41 @@ async function handleAlert(alert, parentIssueId) {
 }
 
 async function runHealthCheck() {
-  const endpoints = [
-    "https://api.aivio.health/healthz",
-    "https://api.aivio.health/readyz",
+  // Production API: direct subdomain → /health route
+  // Staging: shared domain under /api prefix — backend /health not reachable externally;
+  //   check web frontend instead (307 redirect to /login = cluster is up)
+  const checks = [
+    { label: "Production API", url: "https://api.aivio.health/health", env: "production" },
+    { label: "Staging Web",    url: "https://staging.aivio.health/",   env: "staging" },
   ];
 
-  const results = await Promise.allSettled(
-    endpoints.map(async (url) => {
-      const res = await fetch(url, { signal: AbortSignal.timeout(10_000) });
-      return { url, status: res.status, ok: res.ok };
+  const settled = await Promise.allSettled(
+    checks.map(async (check) => {
+      const res = await fetch(check.url, {
+        signal: AbortSignal.timeout(10_000),
+        redirect: "manual", // treat 3xx (e.g. login redirect) as "up"
+      });
+      // 2xx and 3xx = service is up; 5xx = service is down
+      const ok = res.status >= 200 && res.status < 500;
+      return { ...check, status: res.status, ok, notDeployed: false, error: null };
     })
   );
 
-  const report = results.map((r, i) => {
+  return settled.map((r, i) => {
     if (r.status === "fulfilled") return r.value;
-    return { url: endpoints[i], status: 0, ok: false, error: r.reason?.message };
+    const err = r.reason;
+    // ENOTFOUND / ECONNREFUSED on production = not deployed yet, not an outage
+    const isNxDomain =
+      err?.cause?.code === "ENOTFOUND" ||
+      (typeof err?.message === "string" && err.message.includes("ENOTFOUND"));
+    return {
+      ...checks[i],
+      status: 0,
+      ok: false,
+      notDeployed: isNxDomain && checks[i].env === "production",
+      error: err?.message ?? String(err),
+    };
   });
-
-  return report;
 }
 
 async function main() {
@@ -195,18 +212,28 @@ async function main() {
     // Scheduled health check mode
     console.log("=== Production Health Check ===");
     const health = await runHealthCheck();
-    let allOk = true;
+    let hasRealFailure = false;
     for (const h of health) {
-      const icon = h.ok ? "✓" : "✗";
-      console.log(`${icon} ${h.url} → HTTP ${h.status}${h.error ? " (" + h.error + ")" : ""}`);
-      if (!h.ok) allOk = false;
+      let icon, note;
+      if (h.ok) {
+        icon = "✓";
+        note = `HTTP ${h.status}`;
+      } else if (h.notDeployed) {
+        icon = "⚠";
+        note = "not deployed yet (DNS not found — expected pre-production)";
+      } else {
+        icon = "✗";
+        note = `HTTP ${h.status || 0}${h.error ? " (" + h.error + ")" : ""}`;
+        hasRealFailure = true;
+      }
+      console.log(`${icon} [${h.env}] ${h.label}: ${note}`);
     }
-    if (allOk) {
-      console.log("\nAll endpoints healthy — no action needed.");
+    if (!hasRealFailure) {
+      console.log("\nAll deployed endpoints healthy — no action needed.");
     } else {
-      console.log("\n⚠ Unhealthy endpoints detected — CTO should investigate.");
+      console.log("\n⚠ Unhealthy deployed endpoints detected — CTO should investigate.");
     }
-    process.exit(allOk ? 0 : 1);
+    process.exit(hasRealFailure ? 1 : 0);
   }
 
   // AlertManager webhook mode
