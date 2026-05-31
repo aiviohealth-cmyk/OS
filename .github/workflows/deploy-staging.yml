@@ -280,8 +280,8 @@ jobs:
         run: |
           if ! command -v k6 &>/dev/null; then
             curl -fsSL https://github.com/grafana/k6/releases/download/v0.55.0/k6-v0.55.0-linux-amd64.tar.gz \
-              | tar -xzf - --strip-components=1 k6-v0.55.0-linux-amd64/k6
-            sudo mv k6 /usr/local/bin/k6
+              | tar -xzf - --strip-components=1 -C /tmp k6-v0.55.0-linux-amd64/k6
+            sudo install /tmp/k6 /usr/local/bin/k6
           fi
           k6 version
 
