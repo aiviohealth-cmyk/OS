@@ -1,0 +1,295 @@
+---
+# Dashboard 1: API Latency & Throughput
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: grafana-dashboard-api-latency
+  namespace: monitoring
+  labels:
+    grafana_dashboard: "1"
+data:
+  api-latency.json: |
+    {
+      "title": "AIvio — API Latency & Throughput",
+      "uid": "aivio-api-latency",
+      "schemaVersion": 38,
+      "version": 1,
+      "refresh": "30s",
+      "time": { "from": "now-1h", "to": "now" },
+      "panels": [
+        {
+          "id": 1,
+          "title": "Request Rate (RPS)",
+          "type": "timeseries",
+          "gridPos": { "h": 8, "w": 12, "x": 0, "y": 0 },
+          "targets": [{
+            "expr": "sum(rate(aivio_http_requests_total[5m])) by (method, route)",
+            "legendFormat": "{{method}} {{route}}"
+          }]
+        },
+        {
+          "id": 2,
+          "title": "p50 / p95 / p99 Latency (ms)",
+          "type": "timeseries",
+          "gridPos": { "h": 8, "w": 12, "x": 12, "y": 0 },
+          "targets": [
+            {
+              "expr": "histogram_quantile(0.50, rate(aivio_http_request_duration_ms_bucket[5m]))",
+              "legendFormat": "p50"
+            },
+            {
+              "expr": "histogram_quantile(0.95, rate(aivio_http_request_duration_ms_bucket[5m]))",
+              "legendFormat": "p95"
+            },
+            {
+              "expr": "histogram_quantile(0.99, rate(aivio_http_request_duration_ms_bucket[5m]))",
+              "legendFormat": "p99"
+            }
+          ]
+        },
+        {
+          "id": 3,
+          "title": "p95 Latency Gauge (ms)",
+          "type": "gauge",
+          "gridPos": { "h": 6, "w": 6, "x": 0, "y": 8 },
+          "options": {
+            "reduceOptions": { "calcs": ["lastNotNull"] },
+            "thresholds": {
+              "steps": [
+                { "color": "green", "value": null },
+                { "color": "yellow", "value": 300 },
+                { "color": "red", "value": 500 }
+              ]
+            }
+          },
+          "targets": [{
+            "expr": "histogram_quantile(0.95, rate(aivio_http_request_duration_ms_bucket[5m]))"
+          }]
+        }
+      ]
+    }
+
+---
+# Dashboard 2: Error Rate
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: grafana-dashboard-error-rate
+  namespace: monitoring
+  labels:
+    grafana_dashboard: "1"
+data:
+  error-rate.json: |
+    {
+      "title": "AIvio — Error Rate",
+      "uid": "aivio-error-rate",
+      "schemaVersion": 38,
+      "version": 1,
+      "refresh": "30s",
+      "time": { "from": "now-1h", "to": "now" },
+      "panels": [
+        {
+          "id": 1,
+          "title": "HTTP 5xx Error Rate (%)",
+          "type": "timeseries",
+          "gridPos": { "h": 8, "w": 12, "x": 0, "y": 0 },
+          "targets": [{
+            "expr": "100 * rate(aivio_http_requests_total{status_code=~\"5..\"}[5m]) / rate(aivio_http_requests_total[5m])",
+            "legendFormat": "5xx Error Rate %"
+          }]
+        },
+        {
+          "id": 2,
+          "title": "Error Rate Gauge",
+          "type": "gauge",
+          "gridPos": { "h": 8, "w": 6, "x": 12, "y": 0 },
+          "options": {
+            "reduceOptions": { "calcs": ["lastNotNull"] },
+            "thresholds": {
+              "steps": [
+                { "color": "green", "value": null },
+                { "color": "yellow", "value": 0.5 },
+                { "color": "red", "value": 1 }
+              ]
+            }
+          },
+          "targets": [{
+            "expr": "100 * rate(aivio_http_requests_total{status_code=~\"5..\"}[5m]) / rate(aivio_http_requests_total[5m])"
+          }]
+        },
+        {
+          "id": 3,
+          "title": "Errors by Route",
+          "type": "timeseries",
+          "gridPos": { "h": 8, "w": 24, "x": 0, "y": 8 },
+          "targets": [{
+            "expr": "rate(aivio_http_requests_total{status_code=~\"5..\"}[5m])",
+            "legendFormat": "{{method}} {{route}} {{status_code}}"
+          }]
+        },
+        {
+          "id": 4,
+          "title": "Pod Restarts (last 1h)",
+          "type": "stat",
+          "gridPos": { "h": 4, "w": 8, "x": 0, "y": 16 },
+          "targets": [{
+            "expr": "sum(increase(kube_pod_container_status_restarts_total{namespace=~\"aivio-.*\"}[1h]))"
+          }]
+        }
+      ]
+    }
+
+---
+# Dashboard 3: Database
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: grafana-dashboard-database
+  namespace: monitoring
+  labels:
+    grafana_dashboard: "1"
+data:
+  database.json: |
+    {
+      "title": "AIvio — Database",
+      "uid": "aivio-database",
+      "schemaVersion": 38,
+      "version": 1,
+      "refresh": "1m",
+      "time": { "from": "now-3h", "to": "now" },
+      "panels": [
+        {
+          "id": 1,
+          "title": "Active DB Connections",
+          "type": "timeseries",
+          "gridPos": { "h": 8, "w": 12, "x": 0, "y": 0 },
+          "targets": [{
+            "expr": "pg_stat_activity_count",
+            "legendFormat": "Active Connections"
+          }]
+        },
+        {
+          "id": 2,
+          "title": "DB Connection Pool Usage",
+          "type": "gauge",
+          "gridPos": { "h": 8, "w": 6, "x": 12, "y": 0 },
+          "options": {
+            "reduceOptions": { "calcs": ["lastNotNull"] },
+            "thresholds": {
+              "steps": [
+                { "color": "green", "value": null },
+                { "color": "yellow", "value": 60 },
+                { "color": "red", "value": 80 }
+              ]
+            }
+          },
+          "targets": [{
+            "expr": "pg_stat_activity_count"
+          }]
+        },
+        {
+          "id": 3,
+          "title": "DB Query Rate",
+          "type": "timeseries",
+          "gridPos": { "h": 8, "w": 12, "x": 0, "y": 8 },
+          "targets": [
+            {
+              "expr": "rate(pg_stat_database_xact_commit[5m])",
+              "legendFormat": "Commits/s"
+            },
+            {
+              "expr": "rate(pg_stat_database_xact_rollback[5m])",
+              "legendFormat": "Rollbacks/s"
+            }
+          ]
+        },
+        {
+          "id": 4,
+          "title": "PgBouncer Pool Size",
+          "type": "timeseries",
+          "gridPos": { "h": 8, "w": 12, "x": 12, "y": 8 },
+          "targets": [{
+            "expr": "pgbouncer_pools_client_active_connections",
+            "legendFormat": "Active Client Connections"
+          }]
+        }
+      ]
+    }
+
+---
+# Dashboard 4: LLM Calls
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: grafana-dashboard-llm-calls
+  namespace: monitoring
+  labels:
+    grafana_dashboard: "1"
+data:
+  llm-calls.json: |
+    {
+      "title": "AIvio — LLM Calls & Cost",
+      "uid": "aivio-llm-calls",
+      "schemaVersion": 38,
+      "version": 1,
+      "refresh": "1m",
+      "time": { "from": "now-24h", "to": "now" },
+      "panels": [
+        {
+          "id": 1,
+          "title": "LLM Request Rate (req/min)",
+          "type": "timeseries",
+          "gridPos": { "h": 8, "w": 12, "x": 0, "y": 0 },
+          "targets": [{
+            "expr": "rate(aivio_llm_requests_total[5m]) * 60",
+            "legendFormat": "{{model}} — Requests/min"
+          }]
+        },
+        {
+          "id": 2,
+          "title": "LLM Token Usage (tokens/min)",
+          "type": "timeseries",
+          "gridPos": { "h": 8, "w": 12, "x": 12, "y": 0 },
+          "targets": [
+            {
+              "expr": "rate(aivio_llm_tokens_total{type=\"input\"}[5m]) * 60",
+              "legendFormat": "Input Tokens/min"
+            },
+            {
+              "expr": "rate(aivio_llm_tokens_total{type=\"output\"}[5m]) * 60",
+              "legendFormat": "Output Tokens/min"
+            }
+          ]
+        },
+        {
+          "id": 3,
+          "title": "Estimated Daily LLM Cost (€)",
+          "type": "stat",
+          "gridPos": { "h": 4, "w": 8, "x": 0, "y": 8 },
+          "options": {
+            "reduceOptions": { "calcs": ["lastNotNull"] },
+            "thresholds": {
+              "steps": [
+                { "color": "green", "value": null },
+                { "color": "yellow", "value": 3 },
+                { "color": "red", "value": 5 }
+              ]
+            }
+          },
+          "targets": [{
+            "expr": "increase(aivio_llm_tokens_total[24h]) * 0.000003",
+            "legendFormat": "Estimated Cost €"
+          }]
+        },
+        {
+          "id": 4,
+          "title": "LLM p95 Duration (ms)",
+          "type": "timeseries",
+          "gridPos": { "h": 8, "w": 12, "x": 0, "y": 12 },
+          "targets": [{
+            "expr": "histogram_quantile(0.95, rate(aivio_llm_request_duration_ms_bucket[5m]))",
+            "legendFormat": "p95 Duration — {{model}}"
+          }]
+        }
+      ]
+    }

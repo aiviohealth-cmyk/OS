@@ -21,6 +21,10 @@ spec:
       labels:
         app: aivio-api
         environment: staging
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "3001"
+        prometheus.io/path: "/metrics"
     spec:
       imagePullSecrets:
         - name: ghcr-pull-secret
@@ -94,22 +98,24 @@ spec:
                   optional: true
           readinessProbe:
             httpGet:
-              path: /health
+              path: /readyz
               port: 3001
             initialDelaySeconds: 10
             periodSeconds: 5
+            failureThreshold: 3
           livenessProbe:
             httpGet:
-              path: /health
+              path: /healthz
               port: 3001
             initialDelaySeconds: 30
             periodSeconds: 10
+            failureThreshold: 3
           resources:
             requests:
               cpu: 100m
-              memory: 128Mi
+              memory: 256Mi
             limits:
-              cpu: 500m
+              cpu: 1000m
               memory: 512Mi
 ---
 apiVersion: v1

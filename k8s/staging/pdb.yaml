@@ -1,0 +1,23 @@
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: aivio-api-pdb
+  namespace: aivio-staging
+spec:
+  minAvailable: 0
+  selector:
+    matchLabels:
+      app: aivio-api
+
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: aivio-web-pdb
+  namespace: aivio-staging
+spec:
+  minAvailable: 0
+  selector:
+    matchLabels:
+      app: aivio-web

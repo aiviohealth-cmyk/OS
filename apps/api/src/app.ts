@@ -1,6 +1,7 @@
 import Fastify, { type FastifyRequest, type FastifyReply } from "fastify";
-import { db } from "@aivio/db";
+import { db, sql } from "@aivio/db";
 import cors from "@fastify/cors";
+import { httpRequestDurationMs, httpRequestsTotal, register } from "./metrics/registry.js";
 import helmet from "@fastify/helmet";
 import jwt from "@fastify/jwt";
 import multipart from "@fastify/multipart";
@@ -89,6 +90,31 @@ export async function build(opts: BuildOptions = {}) {
     status: "ok",
     version: process.env["npm_package_version"] ?? "0.0.1",
   }));
+
+  app.get("/healthz", async (_, reply) => {
+    try {
+      await db.execute(sql`SELECT 1`);
+      return reply.send({ status: "ok", db: "ok" });
+    } catch {
+      return reply.status(503).send({ status: "error", db: "unreachable" });
+    }
+  });
+
+  app.get("/readyz", async () => ({ status: "ready" }));
+
+  app.get("/metrics", async (_, reply) => {
+    reply.header("Content-Type", register.contentType);
+    return reply.send(await register.metrics());
+  });
+
+  app.addHook("onResponse", (request, reply, done) => {
+    const route = request.routeOptions?.url ?? request.url.split("?")[0] ?? "unknown";
+    const method = request.method;
+    const statusCode = String(reply.statusCode);
+    httpRequestsTotal.inc({ method, route, status_code: statusCode });
+    httpRequestDurationMs.observe({ method, route }, reply.elapsedTime);
+    done();
+  });
 
   app.get("/api/v1/uploads/*", async (request: FastifyRequest, reply: FastifyReply) => {
     const key = (request.params as Record<string, string>)["*"] ?? "";
