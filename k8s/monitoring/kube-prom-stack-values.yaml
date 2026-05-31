@@ -84,6 +84,9 @@ alertmanager:
       limits:
         memory: 128Mi
         cpu: 100m
+    # Mount Paperclip webhook secret (created by install.sh before helm upgrade)
+    secrets:
+      - paperclip-webhook
   config:
     global:
       resolve_timeout: 5m
@@ -92,13 +95,24 @@ alertmanager:
       group_wait: 30s
       group_interval: 5m
       repeat_interval: 6h
-      receiver: 'null'
+      receiver: 'paperclip-cto'
       routes:
         - matchers:
             - alertname = Watchdog
           receiver: 'null'
+        - matchers:
+            - alertname =~ "Aivio.*"
+          receiver: 'paperclip-cto'
+          continue: false
     receivers:
       - name: 'null'
+      - name: 'paperclip-cto'
+        webhook_configs:
+          - url: 'http://paperclip-sqfb.srv1601158.hstgr.cloud/api/routine-triggers/public/cd5d6137ef80288951a253dc/fire'
+            send_resolved: true
+            http_config:
+              authorization:
+                credentials_file: /etc/alertmanager/secrets/paperclip-webhook/token
 
 nodeExporter:
   enabled: true

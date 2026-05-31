@@ -1,0 +1,250 @@
+#!/usr/bin/env node
+/**
+ * production-alert-handler.mjs
+ *
+ * CTO heartbeat helper: processes AlertManager webhook payload and creates
+ * appropriate Paperclip response issues.
+ *
+ * Usage (in CTO heartbeat when routine issue fires):
+ *   node $AGENT_HOME/aivio-platform/scripts/production-alert-handler.mjs
+ *
+ * Reads ALERT_PAYLOAD env var (AlertManager JSON) or stdin.
+ *
+ * Env vars:
+ *   PAPERCLIP_API_KEY       Paperclip API key (required)
+ *   PAPERCLIP_API_URL       Paperclip API base URL
+ *   PAPERCLIP_COMPANY_ID    Company ID
+ *   PAPERCLIP_AGENT_ID      CTO agent ID
+ *   PAPERCLIP_RUN_ID        Current run ID
+ *   ALERT_PAYLOAD           AlertManager JSON payload (if not via stdin)
+ *   DRY_RUN                 Set to "1" to print actions without executing
+ *
+ * AlertManager webhook payload format:
+ *   { "status": "firing"|"resolved", "alerts": [{ "labels": {...}, "annotations": {...} }] }
+ */
+
+const PAPERCLIP_API_URL =
+  process.env.PAPERCLIP_INTERNAL_API_URL ||
+  `http://localhost:${process.env.PAPERCLIP_LISTEN_PORT || 3100}`;
+const PAPERCLIP_API_KEY = process.env.PAPERCLIP_API_KEY;
+const PAPERCLIP_COMPANY_ID = process.env.PAPERCLIP_COMPANY_ID;
+const PAPERCLIP_AGENT_ID = process.env.PAPERCLIP_AGENT_ID;
+const PAPERCLIP_RUN_ID = process.env.PAPERCLIP_RUN_ID;
+const DRY_RUN = process.env.DRY_RUN === "1";
+
+// Agent IDs
+const BACKEND_ENGINEER_ID = "dff9ada9-9319-47d2-a8c8-b0789af04b66";
+const FRONTEND_ENGINEER_ID = "f2387ec5-80b5-4166-a3ec-0636c2471887";
+const CEO_AGENT_ID = "65c6266b-1c6e-4554-bcfe-67c0551d1314";
+
+// Project: AIvio Hauptprodukt
+const PROJECT_ID = "2abbbc73-6368-45a3-83cc-2e56a579edbb";
+
+// Severity thresholds
+const ESCALATE_TO_BOARD_SEVERITIES = new Set(["critical"]);
+
+async function papercliip(method, path, body) {
+  const url = `${PAPERCLIP_API_URL}/api${path}`;
+  const headers = {
+    Authorization: `Bearer ${PAPERCLIP_API_KEY}`,
+    "Content-Type": "application/json",
+    ...(PAPERCLIP_RUN_ID ? { "X-Paperclip-Run-Id": PAPERCLIP_RUN_ID } : {}),
+  };
+  if (DRY_RUN) {
+    console.log(`[DRY_RUN] ${method} ${url}`, body ? JSON.stringify(body, null, 2) : "");
+    return { id: "dry-run-id", identifier: "GRAAAAAA-DRY" };
+  }
+  const res = await fetch(url, {
+    method,
+    headers,
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  if (!res.ok) {
+    const text = await res.text();
+    throw new Error(`${method} ${path} → ${res.status}: ${text}`);
+  }
+  return res.json();
+}
+
+function classifyAlert(alert) {
+  const { alertname, severity, team } = alert.labels;
+  const description = alert.annotations?.description ?? "";
+  const summary = alert.annotations?.summary ?? alertname;
+
+  if (alertname === "AivioPodCrashLoop") {
+    return {
+      action: "cto_direct",
+      priority: "critical",
+      title: `[Prod] CrashLoopBackOff: ${alert.labels.pod ?? "unknown-pod"}`,
+      description: `**AlertManager Alert — ${severity?.toUpperCase() ?? "UNKNOWN"}**\n\n${summary}\n\n${description}\n\nNamespace: \`${alert.labels.namespace ?? "?"}\`\n\nPod restarted ${alert.labels.pod ?? "?"} times in the last hour. CTO investigates directly.`,
+      assigneeAgentId: PAPERCLIP_AGENT_ID,
+    };
+  }
+
+  if (alertname === "AivioHighErrorRate") {
+    return {
+      action: "delegate_be",
+      priority: "high",
+      title: `[Prod] [BE] Hohe Fehlerrate: ${description}`,
+      description: `**AlertManager Alert — ${severity?.toUpperCase() ?? "UNKNOWN"}**\n\n${summary}\n\n${description}\n\nBackend-Engineer soll Root-Cause analysieren und fixen.`,
+      assigneeAgentId: BACKEND_ENGINEER_ID,
+    };
+  }
+
+  if (alertname === "AivioHighLatency") {
+    return {
+      action: "delegate_be",
+      priority: severity === "critical" ? "high" : "medium",
+      title: `[Prod] [BE] Hohe Latenz: ${description}`,
+      description: `**AlertManager Alert — ${severity?.toUpperCase() ?? "UNKNOWN"}**\n\n${summary}\n\n${description}\n\nBackend-Engineer analysiert slow queries / API bottlenecks.`,
+      assigneeAgentId: BACKEND_ENGINEER_ID,
+    };
+  }
+
+  if (alertname === "AivioHighLLMCost") {
+    return {
+      action: "cto_direct",
+      priority: "medium",
+      title: `[Prod] Hohe LLM-Kosten: ${description}`,
+      description: `**AlertManager Alert — ${severity?.toUpperCase() ?? "WARNING"}**\n\n${summary}\n\n${description}\n\nCTO prüft welche Endpunkte die meisten Tokens verbrauchen.`,
+      assigneeAgentId: PAPERCLIP_AGENT_ID,
+    };
+  }
+
+  if (alertname === "AivioHighDBConnections") {
+    return {
+      action: "delegate_be",
+      priority: "medium",
+      title: `[Prod] [BE] Hohe DB-Verbindungsanzahl: ${description}`,
+      description: `**AlertManager Alert — ${severity?.toUpperCase() ?? "WARNING"}**\n\n${summary}\n\n${description}\n\nBackend-Engineer prüft Connection-Pool und DB-Queries.`,
+      assigneeAgentId: BACKEND_ENGINEER_ID,
+    };
+  }
+
+  // Default: unknown alert
+  return {
+    action: "cto_direct",
+    priority: severity === "critical" ? "high" : "medium",
+    title: `[Prod] Alert: ${alertname}`,
+    description: `**AlertManager Alert — ${severity?.toUpperCase() ?? "UNKNOWN"}**\n\n${summary}\n\n${description}`,
+    assigneeAgentId: PAPERCLIP_AGENT_ID,
+  };
+}
+
+async function handleAlert(alert, parentIssueId) {
+  const classified = classifyAlert(alert);
+  const shouldEscalate =
+    ESCALATE_TO_BOARD_SEVERITIES.has(alert.labels.severity) &&
+    alert.status === "firing";
+
+  console.log(`\n→ Alert: ${alert.labels.alertname} (${alert.labels.severity})`);
+  console.log(`  Action: ${classified.action}`);
+  console.log(`  Priority: ${classified.priority}`);
+  console.log(`  Title: ${classified.title}`);
+
+  const issue = await papercliip("POST", `/companies/${PAPERCLIP_COMPANY_ID}/issues`, {
+    title: classified.title,
+    description: classified.description,
+    priority: classified.priority,
+    status: "todo",
+    assigneeAgentId: classified.assigneeAgentId,
+    projectId: PROJECT_ID,
+    parentId: parentIssueId,
+  });
+
+  console.log(`  Created: ${issue.identifier}`);
+
+  if (shouldEscalate && classified.action === "cto_direct") {
+    console.log(`  ⚠ CRITICAL — Escalation interaction needed (board)`);
+  }
+
+  return issue;
+}
+
+async function runHealthCheck() {
+  const endpoints = [
+    "https://api.aivio.health/healthz",
+    "https://api.aivio.health/readyz",
+  ];
+
+  const results = await Promise.allSettled(
+    endpoints.map(async (url) => {
+      const res = await fetch(url, { signal: AbortSignal.timeout(10_000) });
+      return { url, status: res.status, ok: res.ok };
+    })
+  );
+
+  const report = results.map((r, i) => {
+    if (r.status === "fulfilled") return r.value;
+    return { url: endpoints[i], status: 0, ok: false, error: r.reason?.message };
+  });
+
+  return report;
+}
+
+async function main() {
+  // Read payload from env or stdin
+  let rawPayload = process.env.ALERT_PAYLOAD;
+  if (!rawPayload && !process.stdin.isTTY) {
+    const chunks = [];
+    for await (const chunk of process.stdin) chunks.push(chunk);
+    rawPayload = Buffer.concat(chunks).toString("utf8").trim();
+  }
+
+  if (!rawPayload) {
+    // Scheduled health check mode
+    console.log("=== Production Health Check ===");
+    const health = await runHealthCheck();
+    let allOk = true;
+    for (const h of health) {
+      const icon = h.ok ? "✓" : "✗";
+      console.log(`${icon} ${h.url} → HTTP ${h.status}${h.error ? " (" + h.error + ")" : ""}`);
+      if (!h.ok) allOk = false;
+    }
+    if (allOk) {
+      console.log("\nAll endpoints healthy — no action needed.");
+    } else {
+      console.log("\n⚠ Unhealthy endpoints detected — CTO should investigate.");
+    }
+    process.exit(allOk ? 0 : 1);
+  }
+
+  // AlertManager webhook mode
+  let payload;
+  try {
+    payload = JSON.parse(rawPayload);
+  } catch (e) {
+    console.error("Failed to parse alert payload:", e.message);
+    process.exit(1);
+  }
+
+  const alerts = payload.alerts ?? [];
+  const firingAlerts = alerts.filter((a) => a.status === "firing");
+  const resolvedAlerts = alerts.filter((a) => a.status === "resolved");
+
+  console.log(`=== Production Alert Handler ===`);
+  console.log(`Status: ${payload.status}`);
+  console.log(`Firing: ${firingAlerts.length}, Resolved: ${resolvedAlerts.length}`);
+
+  if (firingAlerts.length === 0) {
+    console.log("No firing alerts — all resolved. No action needed.");
+    process.exit(0);
+  }
+
+  const parentIssueId = process.env.PAPERCLIP_TASK_ID;
+  const createdIssues = [];
+  for (const alert of firingAlerts) {
+    const issue = await handleAlert(alert, parentIssueId);
+    createdIssues.push(issue);
+  }
+
+  console.log(`\nSummary: Created ${createdIssues.length} response issue(s)`);
+  for (const issue of createdIssues) {
+    console.log(`  - ${issue.identifier}: ${issue.title}`);
+  }
+}
+
+main().catch((e) => {
+  console.error("Fatal:", e.message);
+  process.exit(1);
+});

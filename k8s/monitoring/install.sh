@@ -10,6 +10,9 @@
 set -euo pipefail
 
 GRAFANA_ADMIN_PASSWORD="${GRAFANA_ADMIN_PASSWORD:?GRAFANA_ADMIN_PASSWORD must be set}"
+# Paperclip AlertManager webhook secret — see Routine: Produktions-Monitoring: AlertManager Alert Handler
+# Routine ID: 5c3696f0-cff4-4aec-a235-39e6017a4b03, Trigger public ID: cd5d6137ef80288951a253dc
+PAPERCLIP_ALERTMANAGER_WEBHOOK_TOKEN="${PAPERCLIP_ALERTMANAGER_WEBHOOK_TOKEN:?PAPERCLIP_ALERTMANAGER_WEBHOOK_TOKEN must be set}"
 KUBECONFIG="${KUBECONFIG:-/etc/rancher/k3s/k3s.yaml}"
 export KUBECONFIG
 
@@ -20,6 +23,11 @@ helm repo update
 
 echo "==> Creating monitoring namespace"
 kubectl apply -f "$(dirname "$0")/namespace.yaml"
+
+echo "==> Creating Paperclip webhook secret for AlertManager"
+kubectl -n monitoring create secret generic paperclip-webhook \
+  --from-literal=token="$PAPERCLIP_ALERTMANAGER_WEBHOOK_TOKEN" \
+  --dry-run=client -o yaml | kubectl apply -f -
 
 echo "==> Installing/upgrading kube-prometheus-stack"
 # Substitute GRAFANA_ADMIN_PASSWORD in values file
