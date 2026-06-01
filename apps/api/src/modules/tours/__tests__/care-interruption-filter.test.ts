@@ -139,6 +139,9 @@ describe("Care interruption filter in tour planning", () => {
   });
 
   it("excludes visits for patients with active care interruption (end_date in future)", async () => {
+    const futureDate = new Date();
+    futureDate.setDate(futureDate.getDate() + 30);
+    const futureDateStr = futureDate.toISOString().split("T")[0]!;
     const [interruption] = await tenantDb
       .insert(careInterruptions)
       .values({
@@ -146,7 +149,7 @@ describe("Care interruption filter in tour planning", () => {
         tenantId: TENANT_ID,
         type: "REHABILITATION",
         startDate: "2026-05-01",
-        endDate: "2026-06-01",
+        endDate: futureDateStr,
       })
       .returning();
 
@@ -206,14 +209,20 @@ describe("Care interruption filter in tour planning", () => {
   });
 
   it("includes visits for patients with future interruption (not started)", async () => {
+    const futureStart = new Date();
+    futureStart.setDate(futureStart.getDate() + 7);
+    const futureEnd = new Date();
+    futureEnd.setDate(futureEnd.getDate() + 37);
+    const futureStartStr = futureStart.toISOString().split("T")[0]!;
+    const futureEndStr = futureEnd.toISOString().split("T")[0]!;
     const [interruption] = await tenantDb
       .insert(careInterruptions)
       .values({
         patientId: TEST_PATIENT_ID,
         tenantId: TENANT_ID,
         type: "KURZZEITPFLEGE",
-        startDate: "2026-06-01",
-        endDate: "2026-06-30",
+        startDate: futureStartStr,
+        endDate: futureEndStr,
       })
       .returning();
 
