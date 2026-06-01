@@ -44,6 +44,7 @@ export interface QualificationInput {
 
 export interface StaffUpdateInput {
   salutation?: string;
+  gender?: string;
   mobile?: string;
   emergencyContactName?: string;
   emergencyContactRelationship?: string;

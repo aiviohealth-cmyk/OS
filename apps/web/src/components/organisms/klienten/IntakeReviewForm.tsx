@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { AddressAutocomplete } from "../../molecules/AddressAutocomplete";
 import { GkvSearchCombobox } from "../../molecules/GkvSearchCombobox";
+import { SalutationGenderWidget } from "../../ui/SalutationGenderWidget";
 import type { IntakeMethod, KlientIntakeDaten, Medikament } from "./types";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001";
@@ -109,6 +110,13 @@ export function IntakeReviewForm({
           />
         </FormField>
       </div>
+
+      <SalutationGenderWidget
+        salutation={(data.salutation || "") as any}
+        gender={(data.gender || "") as any}
+        onSalutationChange={(value) => set("salutation", value)}
+        onGenderChange={(value) => set("gender", value)}
+      />
 
       <FormField label="Geburtsdatum">
         <input
@@ -436,6 +444,8 @@ function dataToApiPayload(d: KlientIntakeDaten) {
     kostentraegerId: d.kostentraegerId,
     versichertenNummer: d.versichertenNummer,
     krankenkasse: d.krankenkasse,
+    salutation: d.salutation || undefined,
+    gender: d.gender || undefined,
     street: d.strasse,
     houseNumber: d.hausnummer,
     postalCode: d.plz,

@@ -4,6 +4,7 @@ import { Button } from "@/components/atoms/Button";
 import { Input } from "@/components/atoms/Input";
 import { AddressAutocomplete } from "@/components/molecules/AddressAutocomplete";
 import { Modal } from "@/components/molecules/Modal";
+import { SalutationGenderWidget } from "@/components/ui/SalutationGenderWidget";
 import { getSubTenants } from "@/lib/api/sub-tenants";
 import { getTenants } from "@/lib/api/tenants";
 import {
@@ -325,41 +326,12 @@ export function EditUserModal({
                 className="bg-gray-100 dark:bg-gray-800"
               />
             </div>
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <label htmlFor="salutation" className={LABEL_CLASS}>
-                  Anrede
-                </label>
-                <select
-                  id="salutation"
-                  value={salutation}
-                  onChange={(e) => setSalutation(e.target.value)}
-                  className={SELECT_CLASS}
-                >
-                  <option value="">Bitte wählen</option>
-                  <option value="herr">Herr</option>
-                  <option value="frau">Frau</option>
-                  <option value="divers">Divers</option>
-                  <option value="keine_angabe">Keine Angabe</option>
-                </select>
-              </div>
-              <div>
-                <label htmlFor="gender" className={LABEL_CLASS}>
-                  Geschlecht
-                </label>
-                <select
-                  id="gender"
-                  value={gender}
-                  onChange={(e) => setGender(e.target.value)}
-                  className={SELECT_CLASS}
-                >
-                  <option value="">Bitte wählen</option>
-                  <option value="male">Männlich</option>
-                  <option value="female">Weiblich</option>
-                  <option value="other">Divers</option>
-                </select>
-              </div>
-            </div>
+            <SalutationGenderWidget
+              salutation={salutation as any}
+              gender={gender as any}
+              onSalutationChange={setSalutation}
+              onGenderChange={setGender}
+            />
             <div>
               <label htmlFor="dateOfBirth" className={LABEL_CLASS}>
                 Geburtsdatum

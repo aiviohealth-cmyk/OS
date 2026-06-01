@@ -24,6 +24,8 @@ export interface KlientIntakeDaten {
   hausnummer?: string;
   plz?: string;
   ort?: string;
+  salutation?: "herr" | "frau" | "divers" | "keine_angabe" | "";
+  gender?: "male" | "female" | "other" | "";
 
   // Aus Verordnung QR (Muster 10 / 13 / 16)
   icdDiagnosen?: string[];

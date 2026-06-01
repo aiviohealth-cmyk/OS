@@ -4,6 +4,11 @@ import { Button } from "@/components/atoms/Button";
 import { Input } from "@/components/atoms/Input";
 import { Modal } from "@/components/molecules/Modal";
 import {
+  SalutationGenderWidget,
+  type SalutationValue,
+  type GenderValue,
+} from "@/components/ui/SalutationGenderWidget";
+import {
   type Qualification,
   type StaffMember,
   type StaffUpdateInput,
@@ -58,6 +63,7 @@ export function EditStaffModal({ isOpen, onClose, staffId }: EditStaffModalProps
   });
 
   const [formData, setFormData] = useState<StaffUpdateInput>({});
+  const [gender, setGenderState] = useState<GenderValue>("");
 
   useEffect(() => {
     if (isOpen && staffId) {
@@ -65,15 +71,22 @@ export function EditStaffModal({ isOpen, onClose, staffId }: EditStaffModalProps
     }
   }, [isOpen, staffId]);
 
+  const setGender = (value: GenderValue) => {
+    setGenderState(value);
+    setFormData((prev) => ({ ...prev, gender: value || undefined }));
+  };
+
   const loadStaffData = async () => {
     if (!staffId) return;
     setIsLoading(true);
     setError(null);
     try {
       const data = await getStaffMember(staffId);
+      const staffGender = (data as any).gender || "";
       setStaff(data);
       setFormData({
         salutation: data.salutation || undefined,
+        gender: staffGender || undefined,
         mobile: data.mobile || undefined,
         emergencyContactName: data.emergencyContactName || undefined,
         emergencyContactRelationship: data.emergencyContactRelationship || undefined,
@@ -94,6 +107,7 @@ export function EditStaffModal({ isOpen, onClose, staffId }: EditStaffModalProps
         bic: data.bic || undefined,
         grossSalary: data.grossSalary ? data.grossSalary / 100 : undefined,
       });
+      setGenderState(staffGender);
       const quals = await getStaffQualifications(staffId);
       setQualifications(quals);
     } catch (err) {
@@ -163,27 +177,12 @@ export function EditStaffModal({ isOpen, onClose, staffId }: EditStaffModalProps
       case "personal":
         return (
           <div className="space-y-4">
-            <div>
-              <label
-                htmlFor="staff-salutation"
-                className="block text-body font-medium text-gray-900 dark:text-gray-50 mb-2"
-              >
-                Anrede
-              </label>
-              <select
-                id="staff-salutation"
-                value={formData.salutation || ""}
-                onChange={(e) => updateField("salutation", e.target.value)}
-                className="w-full px-3 py-2 text-body rounded-md border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-50 focus:outline-none focus:ring-2 focus:ring-primary-500"
-              >
-                <option value="">Bitte wählen</option>
-                {SALUTATIONS.map((s) => (
-                  <option key={s} value={s}>
-                    {s}
-                  </option>
-                ))}
-              </select>
-            </div>
+            <SalutationGenderWidget
+              salutation={(formData.salutation || "") as SalutationValue}
+              gender={gender}
+              onSalutationChange={(value) => updateField("salutation", value)}
+              onGenderChange={setGender}
+            />
 
             <div className="grid grid-cols-2 gap-4">
               <div>
