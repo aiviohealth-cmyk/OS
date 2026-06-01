@@ -149,8 +149,13 @@ jobs:
   e2e-smoke:
     name: E2E Smoke Tests
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     needs: [build]
+    # Use official Playwright Docker image — has browsers pre-installed.
+    # This avoids the 40-min hang caused by playwright install chromium extraction on GitHub runners.
+    container:
+      image: mcr.microsoft.com/playwright:v1.59.1-jammy
+      options: --ipc=host --user=root
     steps:
       - uses: actions/checkout@v4
 
@@ -161,19 +166,17 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: ${{ env.NODE_VERSION }}
-          cache: "pnpm"
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
-
-      - name: Install Playwright browsers (chromium only)
-        run: pnpm --filter=web exec playwright install chromium --with-deps
 
       - name: Run smoke tests (no-auth, chromium)
         run: pnpm --filter=web exec playwright test src/e2e/smoke.spec.ts --project=chromium --reporter=github
         env:
           CI: "true"
           NEXT_PUBLIC_API_URL: "http://localhost:4000"
+          # Playwright Docker image stores browsers here
+          PLAYWRIGHT_BROWSERS_PATH: /ms-playwright
 
       - name: Upload Playwright report on failure
         if: failure()
