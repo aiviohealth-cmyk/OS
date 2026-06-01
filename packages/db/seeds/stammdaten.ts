@@ -2,7 +2,6 @@ import { db } from "../src/client.js";
 import {
   contractLeistungen,
   contracts,
-  doctorsDirectory,
   kostentraeger,
   patients,
   staff,

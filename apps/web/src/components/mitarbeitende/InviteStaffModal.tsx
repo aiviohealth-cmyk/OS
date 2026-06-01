@@ -37,8 +37,8 @@ export default function InviteStaffModal({ onClose, onInvited }: Props) {
   }, [inviteLink]);
 
   const inputClass = (hasError: boolean) =>
-    `w-full px-3 py-3 text-sm rounded-lg border bg-white text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:border-transparent transition-colors ${
-      hasError ? "border-red-400 focus:ring-red-400" : "border-slate-300 focus:ring-blue-500"
+    `w-full px-3 py-3 text-sm rounded-lg border bg-white text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:border-transparent transition-colors ${
+      hasError ? "border-red-400 focus:ring-red-400" : "border-gray-300 focus:ring-brand-ink"
     }`;
 
   async function handleInvite(e: React.FormEvent) {
@@ -118,13 +118,13 @@ export default function InviteStaffModal({ onClose, onInvited }: Props) {
       {/* Modal */}
       <div className="relative w-full sm:max-w-md bg-white rounded-t-2xl sm:rounded-2xl shadow-xl p-6 sm:p-8 space-y-5">
         <div className="flex items-center justify-between">
-          <h2 id={`${uid}-title`} className="text-lg font-semibold text-slate-800">
+          <h2 id={`${uid}-title`} className="text-lg font-semibold text-gray-800">
             Mitarbeitende einladen
           </h2>
           <button
             type="button"
             onClick={onClose}
-            className="w-8 h-8 flex items-center justify-center rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors"
+            className="w-8 h-8 flex items-center justify-center rounded-lg text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors"
             aria-label="Schließen"
           >
             <svg className="w-5 h-5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
@@ -154,39 +154,39 @@ export default function InviteStaffModal({ onClose, onInvited }: Props) {
               </svg>
             </div>
             <div>
-              <p className="font-medium text-slate-800">Einladung erstellt</p>
-              <p className="text-sm text-slate-500 mt-1">
+              <p className="font-medium text-gray-800">Einladung erstellt</p>
+              <p className="text-sm text-gray-500 mt-1">
                 <strong>{email}</strong> wurde als{" "}
                 {ROLE_OPTIONS.find((r) => r.value === role)?.label ?? role} angelegt.
               </p>
             </div>
 
             {inviteLink ? (
-              <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 text-left space-y-2">
-                <p className="text-xs font-semibold text-blue-700 uppercase tracking-wide">
+              <div className="bg-brand-mist border border-gray-200 rounded-lg p-3 text-left space-y-2">
+                <p className="text-xs font-semibold text-brand-ink uppercase tracking-wide">
                   Einladungslink
                 </p>
-                <p className="text-xs text-blue-600">
+                <p className="text-xs text-gray-600">
                   E-Mail-Versand steht noch aus. Teilen Sie diesen Link direkt mit der Person:
                 </p>
                 <div className="flex items-center gap-2">
                   <input
                     readOnly
                     value={inviteLink}
-                    className="flex-1 min-w-0 text-xs bg-white border border-blue-300 rounded px-2 py-1.5 text-slate-700 select-all focus:outline-none focus:ring-1 focus:ring-blue-400"
+                    className="flex-1 min-w-0 text-xs bg-white border border-gray-300 rounded px-2 py-1.5 text-gray-700 select-all focus:outline-none focus:ring-1 focus:ring-brand-ink"
                     onFocus={(e) => e.target.select()}
                     aria-label="Einladungslink"
                   />
                   <button
                     type="button"
                     onClick={handleCopyLink}
-                    className="flex-shrink-0 px-3 py-1.5 bg-blue-600 text-white text-xs font-medium rounded hover:bg-blue-700 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+                    className="flex-shrink-0 px-3 py-1.5 bg-brand-ink text-white text-xs font-medium rounded hover:bg-brand-slate transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ink"
                     aria-label="Link kopieren"
                   >
                     {linkCopied ? "Kopiert!" : "Kopieren"}
                   </button>
                 </div>
-                <p className="text-xs text-blue-500">Der Link ist 7 Tage gültig.</p>
+                <p className="text-xs text-gray-500">Der Link ist 7 Tage gültig.</p>
               </div>
             ) : (
               <div className="bg-amber-50 border border-amber-200 rounded-lg p-3 text-sm text-amber-700 text-left">
@@ -197,7 +197,7 @@ export default function InviteStaffModal({ onClose, onInvited }: Props) {
             <button
               type="button"
               onClick={onClose}
-              className="w-full min-h-[44px] bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-700 transition-colors"
+              className="w-full min-h-[44px] bg-brand-ink text-white rounded-lg text-sm font-medium hover:bg-brand-slate transition-colors"
             >
               Fertig
             </button>
@@ -208,7 +208,7 @@ export default function InviteStaffModal({ onClose, onInvited }: Props) {
               <div>
                 <label
                   htmlFor={`${uid}-firstName`}
-                  className="block text-sm font-medium text-slate-700 mb-1"
+                  className="block text-sm font-medium text-gray-700 mb-1"
                 >
                   Vorname{" "}
                   <span aria-hidden="true" className="text-red-500">
@@ -228,7 +228,7 @@ export default function InviteStaffModal({ onClose, onInvited }: Props) {
               <div>
                 <label
                   htmlFor={`${uid}-lastName`}
-                  className="block text-sm font-medium text-slate-700 mb-1"
+                  className="block text-sm font-medium text-gray-700 mb-1"
                 >
                   Nachname{" "}
                   <span aria-hidden="true" className="text-red-500">
@@ -250,7 +250,7 @@ export default function InviteStaffModal({ onClose, onInvited }: Props) {
             <div>
               <label
                 htmlFor={`${uid}-email`}
-                className="block text-sm font-medium text-slate-700 mb-1"
+                className="block text-sm font-medium text-gray-700 mb-1"
               >
                 E-Mail{" "}
                 <span aria-hidden="true" className="text-red-500">
@@ -271,7 +271,7 @@ export default function InviteStaffModal({ onClose, onInvited }: Props) {
             <div>
               <label
                 htmlFor={`${uid}-role`}
-                className="block text-sm font-medium text-slate-700 mb-1"
+                className="block text-sm font-medium text-gray-700 mb-1"
               >
                 Rolle
               </label>
@@ -303,14 +303,14 @@ export default function InviteStaffModal({ onClose, onInvited }: Props) {
                 type="button"
                 onClick={onClose}
                 disabled={isLoading}
-                className="flex-1 min-h-[48px] bg-white text-slate-600 rounded-lg text-sm font-medium border border-slate-200 hover:bg-slate-50 transition-colors disabled:opacity-50"
+                className="flex-1 min-h-[48px] bg-white text-gray-600 rounded-lg text-sm font-medium border border-gray-200 hover:bg-gray-50 transition-colors disabled:opacity-50"
               >
                 Abbrechen
               </button>
               <button
                 type="submit"
                 disabled={isLoading}
-                className="flex-1 min-h-[48px] bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-700 active:bg-blue-800 disabled:opacity-50 disabled:cursor-not-allowed transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2"
+                className="flex-1 min-h-[48px] bg-brand-ink text-white rounded-lg text-sm font-medium hover:bg-brand-slate active:bg-gray-800 disabled:opacity-50 disabled:cursor-not-allowed transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ink focus-visible:ring-offset-2"
               >
                 {isLoading ? "Einladung läuft…" : "Einladen"}
               </button>

@@ -61,16 +61,16 @@ export default function GfBestaetigungPage() {
   };
 
   if (loading) {
-    return <div className="p-4 text-center text-slate-500">Lädt…</div>;
+    return <div className="p-4 text-center text-gray-500">Lädt…</div>;
   }
 
   if (subTenants.length === 0) {
     return (
       <div className="max-w-2xl mx-auto text-center py-12">
-        <h1 className="text-xl font-bold text-slate-900 dark:text-slate-50">
+        <h1 className="text-xl font-bold text-gray-900 dark:text-gray-50">
           Willkommen bei Aivio Health
         </h1>
-        <p className="text-slate-500 mt-2">
+        <p className="text-gray-500 mt-2">
           Alle Teilmandanten wurden bestätigt. Sie können nun mit der Nutzung beginnen.
         </p>
       </div>
@@ -80,10 +80,10 @@ export default function GfBestaetigungPage() {
   return (
     <div className="max-w-2xl mx-auto">
       <div className="text-center mb-8">
-        <h1 className="text-xl font-bold text-slate-900 dark:text-slate-50">
+        <h1 className="text-xl font-bold text-gray-900 dark:text-gray-50">
           Teilmandanten-Bestätigung
         </h1>
-        <p className="text-slate-500 mt-2">
+        <p className="text-gray-500 mt-2">
           Bitte bestätigen Sie die folgenden Teilmandanten, um sie aktiv zu schalten.
         </p>
       </div>
@@ -92,9 +92,9 @@ export default function GfBestaetigungPage() {
         {subTenants.map((st) => (
           <div
             key={st.id}
-            className="flex items-center justify-between p-4 bg-white dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-700"
+            className="flex items-center justify-between p-4 bg-white dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-700"
           >
-            <span className="font-medium text-slate-900 dark:text-slate-50">{st.name}</span>
+            <span className="font-medium text-gray-900 dark:text-gray-50">{st.name}</span>
             <Button variant="primary" size="sm" onClick={() => handleConfirm(st.id)}>
               Bestätigen
             </Button>

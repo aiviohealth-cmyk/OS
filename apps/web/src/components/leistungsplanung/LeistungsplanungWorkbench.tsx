@@ -208,7 +208,7 @@ function PlanStatusBar({
     },
     in_abrechnung: {
       label: "In Abrechnung",
-      className: "bg-blue-50 text-blue-700 border-blue-200",
+      className: "bg-[var(--brand-mist)] text-[var(--brand-ink)] border-[var(--brand-mist)]",
     },
   };
   const fallbackCfg: { label: string; className: string } = {

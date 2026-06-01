@@ -28,8 +28,8 @@ export function PlanSelector({ plans, selectedPlanId, onSelect }: PlanSelectorPr
             onClick={() => onSelect(plan.id)}
             className={`relative rounded-2xl border-2 p-4 text-left transition-all min-h-[120px] ${
               isSelected
-                ? "border-blue-600 bg-blue-50 dark:bg-blue-950 dark:border-blue-400"
-                : "border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600"
+                ? "border-[var(--brand-ink)] bg-[var(--brand-mist)] dark:bg-gray-950 dark:border-gray-400"
+                : "border-gray-200 dark:border-gray-700 hover:border-gray-300 dark:hover:border-gray-600"
             }`}
           >
             {plan.interval === "annual" && plan.annualSavingsPercent && (
@@ -38,17 +38,17 @@ export function PlanSelector({ plans, selectedPlanId, onSelect }: PlanSelectorPr
               </span>
             )}
 
-            <p className="text-sm font-medium text-slate-600 dark:text-slate-400 mb-1">
+            <p className="text-sm font-medium text-gray-600 dark:text-gray-400 mb-1">
               {plan.interval === "monthly" ? "Monatlich" : "Jährlich"}
             </p>
 
-            <p className="text-2xl font-bold text-slate-900 dark:text-slate-50">
+            <p className="text-2xl font-bold text-gray-900 dark:text-gray-50">
               {formatEUR(monthlyEquiv)}
-              <span className="text-sm font-normal text-slate-500 dark:text-slate-400">/Monat</span>
+              <span className="text-sm font-normal text-gray-500 dark:text-gray-400">/Monat</span>
             </p>
 
             {plan.interval === "annual" && (
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+              <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
                 {formatEUR(plan.amountCents)} jährlich
               </p>
             )}
@@ -65,7 +65,7 @@ export function PlanSelector({ plans, selectedPlanId, onSelect }: PlanSelectorPr
                   strokeWidth="2.5"
                   strokeLinecap="round"
                   strokeLinejoin="round"
-                  className="text-blue-600 dark:text-blue-400"
+                  className="text-[var(--brand-ink)] dark:text-gray-400"
                   aria-hidden="true"
                 >
                   <polyline points="20 6 9 17 4 12" />

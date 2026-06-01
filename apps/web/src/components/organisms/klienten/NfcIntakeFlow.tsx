@@ -152,7 +152,7 @@ export function NfcIntakeFlow({ onData, onFallback, onCancel }: NfcIntakeFlowPro
         <button
           type="button"
           onClick={onFallback}
-          className="w-full max-w-xs py-4 bg-blue-600 text-white font-semibold rounded-xl active:scale-95 transition-transform"
+          className="w-full max-w-xs py-4 bg-brand-ink text-white font-semibold rounded-xl active:scale-95 transition-transform hover:bg-brand-slate"
         >
           Manuell eingeben
         </button>
@@ -167,10 +167,10 @@ export function NfcIntakeFlow({ onData, onFallback, onCancel }: NfcIntakeFlowPro
     return (
       <div className="flex flex-col items-center gap-6 py-8 text-center px-4">
         <div className="relative w-28 h-28">
-          <div className="absolute inset-0 rounded-full border-4 border-blue-200 animate-ping opacity-75" />
-          <div className="absolute inset-0 rounded-full border-4 border-blue-400 animate-pulse" />
-          <div className="w-28 h-28 rounded-full bg-blue-50 flex items-center justify-center">
-            <NfcWaveIcon className="w-14 h-14 text-blue-500" />
+          <div className="absolute inset-0 rounded-full border-4 border-brand-mist animate-ping opacity-75" />
+          <div className="absolute inset-0 rounded-full border-4 border-brand-ink animate-pulse" />
+          <div className="w-28 h-28 rounded-full bg-brand-mist flex items-center justify-center">
+            <NfcWaveIcon className="w-14 h-14 text-brand-ink" />
           </div>
         </div>
         <div>
@@ -216,7 +216,7 @@ export function NfcIntakeFlow({ onData, onFallback, onCancel }: NfcIntakeFlowPro
           <button
             type="button"
             onClick={startScan}
-            className="w-full py-4 bg-blue-600 text-white font-semibold rounded-xl active:scale-95 transition-transform"
+            className="w-full py-4 bg-brand-ink text-white font-semibold rounded-xl active:scale-95 transition-transform hover:bg-brand-slate"
           >
             Erneut versuchen
           </button>
@@ -235,8 +235,8 @@ export function NfcIntakeFlow({ onData, onFallback, onCancel }: NfcIntakeFlowPro
   // idle state
   return (
     <div className="flex flex-col items-center gap-6 py-8 text-center px-4">
-      <div className="w-24 h-24 bg-blue-50 rounded-full flex items-center justify-center">
-        <NfcWaveIcon className="w-12 h-12 text-blue-500" />
+      <div className="w-24 h-24 bg-brand-mist rounded-full flex items-center justify-center">
+        <NfcWaveIcon className="w-12 h-12 text-brand-ink" />
       </div>
       <div>
         <h3 className="font-semibold text-gray-900 text-lg">Krankenkassenkarte (NFC)</h3>
@@ -245,11 +245,11 @@ export function NfcIntakeFlow({ onData, onFallback, onCancel }: NfcIntakeFlowPro
           übernommen.
         </p>
       </div>
-      <div className="bg-blue-50 rounded-2xl p-4 w-full text-left">
-        <p className="text-xs font-semibold text-blue-700 uppercase tracking-wide mb-2">
+      <div className="bg-brand-mist rounded-2xl p-4 w-full text-left">
+        <p className="text-xs font-semibold text-brand-ink uppercase tracking-wide mb-2">
           Übertragene Felder
         </p>
-        <ul className="text-sm text-blue-800 space-y-1">
+        <ul className="text-sm text-gray-700 space-y-1">
           <li>• Name &amp; Vorname</li>
           <li>• Geburtsdatum</li>
           <li>• Versicherungsnummer</li>
@@ -259,7 +259,7 @@ export function NfcIntakeFlow({ onData, onFallback, onCancel }: NfcIntakeFlowPro
       <button
         type="button"
         onClick={startScan}
-        className="w-full py-5 bg-blue-600 text-white font-bold text-lg rounded-2xl shadow-md active:scale-95 transition-transform focus:outline-none focus:ring-4 focus:ring-blue-300"
+        className="w-full py-5 bg-brand-ink text-white font-bold text-lg rounded-2xl shadow-md active:scale-95 transition-transform focus:outline-none focus:ring-4 focus:ring-brand-ink"
       >
         NFC-Scan starten
       </button>

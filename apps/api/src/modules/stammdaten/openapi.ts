@@ -5,16 +5,8 @@ export const stammdatenOpenAPISpec = {
         tags: ["Patients"],
         summary: "List patients",
         parameters: [
-          {
-            name: "page",
-            in: "query",
-            schema: { type: "integer", default: 1 },
-          },
-          {
-            name: "limit",
-            in: "query",
-            schema: { type: "integer", default: 50, maximum: 100 },
-          },
+          { name: "page", in: "query", schema: { type: "integer", default: 1 } },
+          { name: "limit", in: "query", schema: { type: "integer", default: 50, maximum: 100 } },
           {
             name: "search",
             in: "query",
@@ -24,10 +16,7 @@ export const stammdatenOpenAPISpec = {
           {
             name: "status",
             in: "query",
-            schema: {
-              type: "string",
-              enum: ["active", "inactive", "deceased"],
-            },
+            schema: { type: "string", enum: ["active", "inactive", "deceased"] },
           },
           { name: "pflegeGrad", in: "query", schema: { type: "string" } },
           {
@@ -104,12 +93,7 @@ export const stammdatenOpenAPISpec = {
         tags: ["Patients"],
         summary: "Get patient",
         parameters: [
-          {
-            name: "id",
-            in: "path",
-            required: true,
-            schema: { type: "string", format: "uuid" },
-          },
+          { name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } },
         ],
         responses: {
           200: {
@@ -132,12 +116,7 @@ export const stammdatenOpenAPISpec = {
         tags: ["Patients"],
         summary: "Update patient",
         parameters: [
-          {
-            name: "id",
-            in: "path",
-            required: true,
-            schema: { type: "string", format: "uuid" },
-          },
+          { name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } },
         ],
         requestBody: {
           required: true,
@@ -168,12 +147,7 @@ export const stammdatenOpenAPISpec = {
         tags: ["Patients"],
         summary: "Delete patient (soft delete)",
         parameters: [
-          {
-            name: "id",
-            in: "path",
-            required: true,
-            schema: { type: "string", format: "uuid" },
-          },
+          { name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } },
         ],
         responses: {
           204: { description: "Patient deleted" },

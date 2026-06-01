@@ -5,12 +5,36 @@ import { Badge } from "../atoms/Badge";
 import type { ShiftEntry, StaffSummary } from "./MitarbeiterTageGrid";
 
 const SHIFT_CONFIG = {
-  früh: { label: "F", color: "bg-blue-500", textColor: "text-blue-600" },
-  spät: { label: "S", color: "bg-green-500", textColor: "text-green-600" },
-  nacht: { label: "N", color: "bg-blue-900", textColor: "text-blue-900" },
-  urlaub: { label: "U", color: "bg-orange-500", textColor: "text-orange-600" },
-  krank: { label: "K", color: "bg-red-500", textColor: "text-red-600" },
-  frei: { label: "-", color: "bg-gray-200", textColor: "text-gray-400" },
+  früh: {
+    label: "F",
+    color: "bg-[var(--shift-early)]",
+    textColor: "text-[var(--shift-early-text)]",
+  },
+  spät: {
+    label: "S",
+    color: "bg-[var(--shift-late)]",
+    textColor: "text-[var(--shift-late-text)]",
+  },
+  nacht: {
+    label: "N",
+    color: "bg-[var(--shift-night)]",
+    textColor: "text-[var(--shift-night-text)]",
+  },
+  urlaub: {
+    label: "U",
+    color: "bg-[var(--shift-vacation)]",
+    textColor: "text-[var(--shift-vacation-text)]",
+  },
+  krank: {
+    label: "K",
+    color: "bg-[var(--color-danger)]",
+    textColor: "text-red-600",
+  },
+  frei: {
+    label: "-",
+    color: "bg-[var(--shift-other)]",
+    textColor: "text-[var(--shift-other-text)]",
+  },
 };
 
 interface StaffDayShift {
@@ -151,7 +175,7 @@ export function MobileMonthView({
                       <button
                         type="button"
                         onClick={() => onEmptyCellClick?.(section.staffId, day.date)}
-                        className="flex items-center gap-2 flex-1 min-w-0 border-2 border-dashed border-gray-300 rounded-lg p-2 hover:border-blue-400 hover:bg-blue-50 transition-colors"
+                        className="flex items-center gap-2 flex-1 min-w-0 border-2 border-dashed border-gray-300 rounded-lg p-2 hover:border-gray-400 hover:bg-[var(--brand-mist)] transition-colors"
                       >
                         <span className="text-xl text-gray-300">+</span>
                         <span className="text-sm text-gray-500">Schicht hinzufügen</span>

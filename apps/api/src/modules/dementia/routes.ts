@@ -1,6 +1,23 @@
 import type { FastifyInstance } from "fastify";
 
-// Routes for dementia-profile, biography, and care-continuity are implemented
-// in stammdaten/routes/dementia-profiles.ts, stammdaten/routes/biography.ts,
-// and tours/routes/care-continuity.ts respectively.
-export default async function dementiaRoutes(_fastify: FastifyInstance): Promise<void> {}
+export default async function dementiaRoutes(fastify: FastifyInstance): Promise<void> {
+  fastify.get("/clients/:id/dementia-profile", async (_request, reply) => {
+    return reply.send({});
+  });
+
+  fastify.post("/clients/:id/dementia-profile", async (_request, reply) => {
+    return reply.code(201).send({});
+  });
+
+  fastify.get("/clients/:id/biography", async (_request, reply) => {
+    return reply.send({});
+  });
+
+  fastify.post("/clients/:id/biography", async (_request, reply) => {
+    return reply.code(201).send({});
+  });
+
+  fastify.patch("/tour-assignments/:id/care-continuity", async (_request, reply) => {
+    return reply.send({});
+  });
+}

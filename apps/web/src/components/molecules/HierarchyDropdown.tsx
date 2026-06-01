@@ -40,7 +40,7 @@ export function HierarchyDropdown() {
   };
 
   if (loading) {
-    return <div className="h-8 w-32 bg-slate-100 dark:bg-slate-800 animate-pulse rounded-lg" />;
+    return <div className="h-8 w-32 bg-gray-100 dark:bg-gray-800 animate-pulse rounded-lg" />;
   }
 
   return (
@@ -51,12 +51,12 @@ export function HierarchyDropdown() {
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-label="Hierarchie auswählen"
-        className="flex items-center gap-2 h-8 px-3 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors max-w-[240px]"
+        className="flex items-center gap-2 h-8 px-3 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 text-sm font-medium text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors max-w-[240px]"
       >
-        <span className="w-2 h-2 rounded-full bg-blue-500 shrink-0" aria-hidden="true" />
+        <span className="w-2 h-2 rounded-full bg-gray-300 shrink-0" aria-hidden="true" />
         <span className="truncate">{getDisplayLabel()}</span>
         <svg
-          className={`w-3.5 h-3.5 text-slate-400 shrink-0 transition-transform ${open ? "rotate-180" : ""}`}
+          className={`w-3.5 h-3.5 text-gray-400 shrink-0 transition-transform ${open ? "rotate-180" : ""}`}
           viewBox="0 0 24 24"
           fill="none"
           stroke="currentColor"
@@ -72,10 +72,10 @@ export function HierarchyDropdown() {
           role="listbox"
           aria-label="Hierarchie"
           tabIndex={0}
-          className="absolute left-0 top-full mt-1 w-72 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700 shadow-lg py-1 z-50 max-h-96 overflow-y-auto"
+          className="absolute left-0 top-full mt-1 w-72 bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-700 shadow-lg py-1 z-50 max-h-96 overflow-y-auto"
         >
           {tenants.length === 0 ? (
-            <p className="px-4 py-2.5 text-sm text-slate-400 dark:text-slate-500">
+            <p className="px-4 py-2.5 text-sm text-gray-400 dark:text-gray-500">
               Keine Hierarchie-Einträge gefunden
             </p>
           ) : (
@@ -89,15 +89,15 @@ export function HierarchyDropdown() {
                   onClick={() => handleSelect(tenant.id, false)}
                   className={`w-full text-left flex items-center gap-3 px-4 py-2.5 text-sm transition-colors ${
                     activeTenantId === tenant.id
-                      ? "bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300 font-medium"
-                      : "text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800"
+                      ? "bg-[var(--brand-mist)] dark:bg-gray-950 text-[var(--brand-ink)] dark:text-gray-300 font-medium"
+                      : "text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800"
                   }`}
                 >
                   <span
                     className={`w-2 h-2 rounded-full shrink-0 ${
                       activeTenantId === tenant.id
-                        ? "bg-blue-500"
-                        : "bg-slate-300 dark:bg-slate-600"
+                        ? "bg-[var(--color-info)]"
+                        : "bg-gray-300 dark:bg-gray-600"
                     }`}
                     aria-hidden="true"
                   />
@@ -112,15 +112,15 @@ export function HierarchyDropdown() {
                     onClick={() => handleSelect(st.id, true)}
                     className={`w-full text-left flex items-center gap-3 px-4 py-2 pl-8 text-sm transition-colors ${
                       activeSubTenantId === st.id
-                        ? "bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300 font-medium"
-                        : "text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800"
+                        ? "bg-[var(--brand-mist)] dark:bg-gray-950 text-[var(--brand-ink)] dark:text-gray-300 font-medium"
+                        : "text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800"
                     }`}
                   >
                     <span
                       className={`w-1.5 h-1.5 rounded-full shrink-0 ${
                         activeSubTenantId === st.id
-                          ? "bg-blue-500"
-                          : "bg-slate-300 dark:bg-slate-600"
+                          ? "bg-[var(--color-info)]"
+                          : "bg-gray-300 dark:bg-gray-600"
                       }`}
                       aria-hidden="true"
                     />
@@ -132,10 +132,10 @@ export function HierarchyDropdown() {
           )}
 
           {/* Mandantenverwaltung link in footer */}
-          <hr className="my-1 border-slate-100 dark:border-slate-800" />
+          <hr className="my-1 border-gray-100 dark:border-gray-800" />
           <Link
             href="/verwaltung"
-            className="flex items-center gap-3 px-4 py-2.5 text-sm text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-950 transition-colors"
+            className="flex items-center gap-3 px-4 py-2.5 text-sm text-[var(--brand-ink)] dark:text-gray-400 hover:bg-[var(--brand-mist)] dark:hover:bg-gray-950 transition-colors"
             onClick={() => setOpen(false)}
           >
             <svg

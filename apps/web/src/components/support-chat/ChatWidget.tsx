@@ -8,7 +8,7 @@ export const ChatWidget: React.FC = () => {
     <>
       <button
         type="button"
-        className="fixed bottom-6 right-6 w-14 h-14 rounded-full shadow-lg z-50 bg-blue-600 text-white flex items-center justify-center hover:bg-blue-700"
+        className="fixed bottom-6 right-6 w-14 h-14 rounded-full shadow-lg z-50 bg-[var(--brand-ink)] text-white flex items-center justify-center hover:bg-[var(--brand-slate)]"
         onClick={() => setIsOpen(true)}
         aria-label="Open chat support"
       >

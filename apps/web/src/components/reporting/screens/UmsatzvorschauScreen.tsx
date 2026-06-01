@@ -87,20 +87,20 @@ interface KpiCardProps {
 function KpiCard({ label, value, sub, trend, highlight }: KpiCardProps) {
   const trendIcon = trend === "up" ? "↑" : trend === "down" ? "↓" : null;
   const trendColor =
-    trend === "up" ? "text-green-600" : trend === "down" ? "text-red-500" : "text-slate-500";
+    trend === "up" ? "text-green-600" : trend === "down" ? "text-red-500" : "text-gray-500";
 
   return (
     <div
       className={`rounded-xl border p-4 flex flex-col gap-1 ${
         highlight
           ? "bg-primary-50 border-primary-200 dark:bg-primary-900/20 dark:border-primary-700"
-          : "bg-white border-slate-200 dark:bg-slate-800 dark:border-slate-700"
+          : "bg-white border-gray-200 dark:bg-gray-800 dark:border-gray-700"
       }`}
     >
-      <span className="text-xs font-medium text-slate-500 dark:text-slate-400 uppercase tracking-wide">
+      <span className="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide">
         {label}
       </span>
-      <span className="text-2xl font-bold text-slate-900 dark:text-white leading-tight">
+      <span className="text-2xl font-bold text-gray-900 dark:text-white leading-tight">
         {value}
       </span>
       {sub && (
@@ -119,11 +119,11 @@ function LoadingSkeleton() {
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {[...Array(4)].map((_, i) => (
           // biome-ignore lint/suspicious/noArrayIndexKey: skeleton placeholders are static and never reordered
-          <div key={i} className="h-24 bg-slate-100 dark:bg-slate-800 rounded-xl" />
+          <div key={i} className="h-24 bg-gray-100 dark:bg-gray-800 rounded-xl" />
         ))}
       </div>
-      <div className="h-10 bg-slate-100 dark:bg-slate-800 rounded-lg" />
-      <div className="h-48 bg-slate-100 dark:bg-slate-800 rounded-xl" />
+      <div className="h-10 bg-gray-100 dark:bg-gray-800 rounded-lg" />
+      <div className="h-48 bg-gray-100 dark:bg-gray-800 rounded-xl" />
     </div>
   );
 }
@@ -137,14 +137,14 @@ function TabLeistungsart({ rows }: { rows: LeistungsartRevenue[] }) {
     <div className="overflow-x-auto">
       <table className="w-full text-sm">
         <thead>
-          <tr className="border-b border-slate-200 dark:border-slate-700">
-            <th className="text-left py-3 px-4 font-semibold text-slate-600 dark:text-slate-300">
+          <tr className="border-b border-gray-200 dark:border-gray-700">
+            <th className="text-left py-3 px-4 font-semibold text-gray-600 dark:text-gray-300">
               Leistungsart
             </th>
-            <th className="text-right py-3 px-4 font-semibold text-slate-600 dark:text-slate-300">
+            <th className="text-right py-3 px-4 font-semibold text-gray-600 dark:text-gray-300">
               Gesamt
             </th>
-            <th className="text-right py-3 px-4 font-semibold text-slate-600 dark:text-slate-300">
+            <th className="text-right py-3 px-4 font-semibold text-gray-600 dark:text-gray-300">
               Leistungen
             </th>
           </tr>
@@ -153,15 +153,15 @@ function TabLeistungsart({ rows }: { rows: LeistungsartRevenue[] }) {
           {rows.map((row) => (
             <tr
               key={row.leistungsart}
-              className="border-b border-slate-100 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/50"
+              className="border-b border-gray-100 dark:border-gray-800 hover:bg-gray-50 dark:hover:bg-gray-800/50"
             >
-              <td className="py-3 px-4 font-medium text-slate-800 dark:text-slate-200">
+              <td className="py-3 px-4 font-medium text-gray-800 dark:text-gray-200">
                 {row.leistungsart}
               </td>
               <td className="py-3 px-4 text-right font-medium text-primary-700 dark:text-primary-400">
                 {euroStr(row.totalCents)}
               </td>
-              <td className="py-3 px-4 text-right text-slate-600 dark:text-slate-400">
+              <td className="py-3 px-4 text-right text-gray-600 dark:text-gray-400">
                 {row.recordCount}
               </td>
             </tr>
@@ -181,11 +181,11 @@ function TabKostentraeger({ rows }: { rows: KostentraegerRevenue[] }) {
     <div className="overflow-x-auto">
       <table className="w-full text-sm">
         <thead>
-          <tr className="border-b border-slate-200 dark:border-slate-700">
-            <th className="text-left py-3 px-4 font-semibold text-slate-600 dark:text-slate-300">
+          <tr className="border-b border-gray-200 dark:border-gray-700">
+            <th className="text-left py-3 px-4 font-semibold text-gray-600 dark:text-gray-300">
               Kostenträger
             </th>
-            <th className="text-right py-3 px-4 font-semibold text-slate-600 dark:text-slate-300">
+            <th className="text-right py-3 px-4 font-semibold text-gray-600 dark:text-gray-300">
               Gesamt
             </th>
           </tr>
@@ -194,13 +194,13 @@ function TabKostentraeger({ rows }: { rows: KostentraegerRevenue[] }) {
           {rows.map((row) => (
             <tr
               key={row.kostentraegerIk}
-              className="border-b border-slate-100 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/50"
+              className="border-b border-gray-100 dark:border-gray-800 hover:bg-gray-50 dark:hover:bg-gray-800/50"
             >
               <td className="py-3 px-4">
-                <div className="font-medium text-slate-800 dark:text-slate-200">
+                <div className="font-medium text-gray-800 dark:text-gray-200">
                   {row.kostentraegerName}
                 </div>
-                <div className="text-xs text-slate-400">{row.kostentraegerIk}</div>
+                <div className="text-xs text-gray-400">{row.kostentraegerIk}</div>
               </td>
               <td className="py-3 px-4 text-right font-medium text-primary-700 dark:text-primary-400">
                 {euroStr(row.totalCents)}
@@ -222,14 +222,14 @@ function TabPflegegrad({ rows }: { rows: PflegegradRevenue[] }) {
     <div className="overflow-x-auto">
       <table className="w-full text-sm">
         <thead>
-          <tr className="border-b border-slate-200 dark:border-slate-700">
-            <th className="text-left py-3 px-4 font-semibold text-slate-600 dark:text-slate-300">
+          <tr className="border-b border-gray-200 dark:border-gray-700">
+            <th className="text-left py-3 px-4 font-semibold text-gray-600 dark:text-gray-300">
               Pflegegrad
             </th>
-            <th className="text-right py-3 px-4 font-semibold text-slate-600 dark:text-slate-300">
+            <th className="text-right py-3 px-4 font-semibold text-gray-600 dark:text-gray-300">
               Gesamt
             </th>
-            <th className="text-right py-3 px-4 font-semibold text-slate-600 dark:text-slate-300">
+            <th className="text-right py-3 px-4 font-semibold text-gray-600 dark:text-gray-300">
               Leistungen
             </th>
           </tr>
@@ -238,15 +238,15 @@ function TabPflegegrad({ rows }: { rows: PflegegradRevenue[] }) {
           {rows.map((row) => (
             <tr
               key={row.pflegeGrad}
-              className="border-b border-slate-100 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/50"
+              className="border-b border-gray-100 dark:border-gray-800 hover:bg-gray-50 dark:hover:bg-gray-800/50"
             >
-              <td className="py-3 px-4 font-medium text-slate-800 dark:text-slate-200">
+              <td className="py-3 px-4 font-medium text-gray-800 dark:text-gray-200">
                 {row.pflegeGrad}
               </td>
               <td className="py-3 px-4 text-right font-medium text-primary-700 dark:text-primary-400">
                 {euroStr(row.totalCents)}
               </td>
-              <td className="py-3 px-4 text-right text-slate-600 dark:text-slate-400">
+              <td className="py-3 px-4 text-right text-gray-600 dark:text-gray-400">
                 {row.recordCount}
               </td>
             </tr>
@@ -266,17 +266,17 @@ function TabOffenePositionen({ rows }: { rows: OpenPosition[] }) {
     <div className="overflow-x-auto">
       <table className="w-full text-sm">
         <thead>
-          <tr className="border-b border-slate-200 dark:border-slate-700">
-            <th className="text-left py-3 px-4 font-semibold text-slate-600 dark:text-slate-300">
+          <tr className="border-b border-gray-200 dark:border-gray-700">
+            <th className="text-left py-3 px-4 font-semibold text-gray-600 dark:text-gray-300">
               Patient
             </th>
-            <th className="text-left py-3 px-4 font-semibold text-slate-600 dark:text-slate-300">
+            <th className="text-left py-3 px-4 font-semibold text-gray-600 dark:text-gray-300">
               Leistung
             </th>
-            <th className="text-right py-3 px-4 font-semibold text-slate-600 dark:text-slate-300">
+            <th className="text-right py-3 px-4 font-semibold text-gray-600 dark:text-gray-300">
               Betrag
             </th>
-            <th className="text-right py-3 px-4 font-semibold text-slate-600 dark:text-slate-300">
+            <th className="text-right py-3 px-4 font-semibold text-gray-600 dark:text-gray-300">
               Erbracht am
             </th>
           </tr>
@@ -285,26 +285,26 @@ function TabOffenePositionen({ rows }: { rows: OpenPosition[] }) {
           {rows.map((row) => (
             <tr
               key={row.serviceRecordId}
-              className="border-b border-slate-100 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/50"
+              className="border-b border-gray-100 dark:border-gray-800 hover:bg-gray-50 dark:hover:bg-gray-800/50"
             >
-              <td className="py-3 px-4 font-medium text-slate-800 dark:text-slate-200">
+              <td className="py-3 px-4 font-medium text-gray-800 dark:text-gray-200">
                 {row.patientName}
               </td>
-              <td className="py-3 px-4 text-slate-600 dark:text-slate-400">
+              <td className="py-3 px-4 text-gray-600 dark:text-gray-400">
                 <div>{row.lkName}</div>
-                <div className="text-xs text-slate-400">{row.lkNumber}</div>
+                <div className="text-xs text-gray-400">{row.lkNumber}</div>
               </td>
-              <td className="py-3 px-4 text-right font-medium text-slate-800 dark:text-slate-200">
+              <td className="py-3 px-4 text-right font-medium text-gray-800 dark:text-gray-200">
                 {euroStr(row.totalCents)}
               </td>
-              <td className="py-3 px-4 text-right text-slate-600 dark:text-slate-400">
+              <td className="py-3 px-4 text-right text-gray-600 dark:text-gray-400">
                 {new Date(row.performedAt).toLocaleDateString("de-DE")}
               </td>
             </tr>
           ))}
           {rows.length === 0 && (
             <tr>
-              <td colSpan={4} className="py-8 text-center text-slate-400">
+              <td colSpan={4} className="py-8 text-center text-gray-400">
                 Keine offenen Positionen
               </td>
             </tr>
@@ -324,17 +324,17 @@ function TabAusfallanalyse({ rows }: { rows: AusfallItem[] }) {
     <div className="overflow-x-auto">
       <table className="w-full text-sm">
         <thead>
-          <tr className="border-b border-slate-200 dark:border-slate-700">
-            <th className="text-left py-3 px-4 font-semibold text-slate-600 dark:text-slate-300">
+          <tr className="border-b border-gray-200 dark:border-gray-700">
+            <th className="text-left py-3 px-4 font-semibold text-gray-600 dark:text-gray-300">
               Patient
             </th>
-            <th className="text-left py-3 px-4 font-semibold text-slate-600 dark:text-slate-300">
+            <th className="text-left py-3 px-4 font-semibold text-gray-600 dark:text-gray-300">
               Leistung
             </th>
-            <th className="text-left py-3 px-4 font-semibold text-slate-600 dark:text-slate-300">
+            <th className="text-left py-3 px-4 font-semibold text-gray-600 dark:text-gray-300">
               Datum
             </th>
-            <th className="text-right py-3 px-4 font-semibold text-slate-600 dark:text-slate-300">
+            <th className="text-right py-3 px-4 font-semibold text-gray-600 dark:text-gray-300">
               Umsatzverlust
             </th>
           </tr>
@@ -343,13 +343,13 @@ function TabAusfallanalyse({ rows }: { rows: AusfallItem[] }) {
           {rows.map((row) => (
             <tr
               key={row.serviceRecordId}
-              className="border-b border-slate-100 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/50"
+              className="border-b border-gray-100 dark:border-gray-800 hover:bg-gray-50 dark:hover:bg-gray-800/50"
             >
-              <td className="py-3 px-4 font-medium text-slate-800 dark:text-slate-200">
+              <td className="py-3 px-4 font-medium text-gray-800 dark:text-gray-200">
                 {row.patientName}
               </td>
-              <td className="py-3 px-4 text-slate-600 dark:text-slate-400">{row.lkName}</td>
-              <td className="py-3 px-4 text-slate-600 dark:text-slate-400">
+              <td className="py-3 px-4 text-gray-600 dark:text-gray-400">{row.lkName}</td>
+              <td className="py-3 px-4 text-gray-600 dark:text-gray-400">
                 {new Date(row.performedAt).toLocaleDateString("de-DE")}
               </td>
               <td className="py-3 px-4 text-right text-red-600 dark:text-red-400 font-medium">
@@ -359,7 +359,7 @@ function TabAusfallanalyse({ rows }: { rows: AusfallItem[] }) {
           ))}
           {rows.length === 0 && (
             <tr>
-              <td colSpan={4} className="py-8 text-center text-slate-400">
+              <td colSpan={4} className="py-8 text-center text-gray-400">
                 Keine Ausfälle erfasst
               </td>
             </tr>
@@ -424,9 +424,9 @@ function renderForecast(
 
       {/* Tabs */}
       <div className="px-4 pt-6">
-        <div className="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 overflow-hidden">
+        <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 overflow-hidden">
           {/* Tab Bar */}
-          <div className="flex overflow-x-auto border-b border-slate-200 dark:border-slate-700">
+          <div className="flex overflow-x-auto border-b border-gray-200 dark:border-gray-700">
             {tabs.map((tab) => (
               <button
                 type="button"
@@ -435,7 +435,7 @@ function renderForecast(
                 className={`flex-shrink-0 px-4 py-3 text-sm font-medium transition-colors whitespace-nowrap ${
                   activeTab === tab.id
                     ? "text-primary-600 dark:text-primary-400 border-b-2 border-primary-600 dark:border-primary-400 -mb-px"
-                    : "text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"
+                    : "text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200"
                 }`}
               >
                 {tab.label}
@@ -464,14 +464,14 @@ function renderForecast(
         <button
           type="button"
           onClick={() => handleExport("csv")}
-          className="flex-1 sm:flex-none py-3 px-5 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-medium text-sm hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors"
+          className="flex-1 sm:flex-none py-3 px-5 rounded-xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-200 font-medium text-sm hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
         >
           Export CSV
         </button>
         <button
           type="button"
           onClick={() => handleExport("xlsx")}
-          className="flex-1 sm:flex-none py-3 px-5 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-medium text-sm hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors"
+          className="flex-1 sm:flex-none py-3 px-5 rounded-xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-200 font-medium text-sm hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
         >
           Export XLSX
         </button>
@@ -491,28 +491,28 @@ export function UmsatzvorschauScreen() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-900 pb-20">
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 pb-20">
       {/* Header */}
-      <div className="bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 px-4 pt-6 pb-4">
-        <h1 className="text-xl font-bold text-slate-900 dark:text-white mb-4">Umsatzvorschau</h1>
+      <div className="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 px-4 pt-6 pb-4">
+        <h1 className="text-xl font-bold text-gray-900 dark:text-white mb-4">Umsatzvorschau</h1>
 
         {/* Period Selector */}
         <div className="flex items-center gap-3">
           <button
             type="button"
             onClick={() => setPeriod(prevPeriod(period))}
-            className="w-10 h-10 flex items-center justify-center rounded-lg border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-600 transition-colors text-lg font-bold"
+            className="w-10 h-10 flex items-center justify-center rounded-lg border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-600 transition-colors text-lg font-bold"
             aria-label="Vorheriger Monat"
           >
             ◀
           </button>
-          <span className="flex-1 text-center text-base font-semibold text-slate-800 dark:text-slate-200">
+          <span className="flex-1 text-center text-base font-semibold text-gray-800 dark:text-gray-200">
             {formatPeriod(period)}
           </span>
           <button
             type="button"
             onClick={() => setPeriod(nextPeriod(period))}
-            className="w-10 h-10 flex items-center justify-center rounded-lg border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-600 transition-colors text-lg font-bold"
+            className="w-10 h-10 flex items-center justify-center rounded-lg border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-600 transition-colors text-lg font-bold"
             aria-label="Nächster Monat"
           >
             ▶

@@ -58,7 +58,7 @@ function AcceptInviteForm() {
 
   if (!isParamsValid) {
     return (
-      <div className="bg-white rounded-2xl border border-slate-200 p-6 space-y-4 shadow-sm text-center">
+      <div className="bg-white rounded-2xl border border-gray-200 p-6 space-y-4 shadow-sm text-center">
         <div className="w-12 h-12 bg-red-100 rounded-full flex items-center justify-center mx-auto">
           <svg
             className="w-6 h-6 text-red-600"
@@ -75,14 +75,14 @@ function AcceptInviteForm() {
             />
           </svg>
         </div>
-        <h2 className="text-lg font-semibold text-slate-800">Ungültiger Einladungslink</h2>
-        <p className="text-sm text-slate-500">
+        <h2 className="text-lg font-semibold text-gray-800">Ungültiger Einladungslink</h2>
+        <p className="text-sm text-gray-500">
           Dieser Link ist unvollständig oder beschädigt. Bitte verwenden Sie den vollständigen Link
           aus der Einladungs-E-Mail oder kontaktieren Sie Ihren Administrator.
         </p>
         <Link
           href="/login"
-          className="inline-block text-sm text-blue-600 hover:underline font-medium"
+          className="inline-block text-sm text-[var(--brand-ink)] hover:underline font-medium"
         >
           Zur Anmeldung
         </Link>
@@ -93,11 +93,11 @@ function AcceptInviteForm() {
   return (
     <form
       onSubmit={handleSubmit}
-      className="bg-white rounded-2xl border border-slate-200 p-6 space-y-4 shadow-sm"
+      className="bg-white rounded-2xl border border-gray-200 p-6 space-y-4 shadow-sm"
     >
       <div>
-        <h2 className="text-lg font-semibold text-slate-800">Konto aktivieren</h2>
-        <p className="text-sm text-slate-500 mt-1">
+        <h2 className="text-lg font-semibold text-gray-800">Konto aktivieren</h2>
+        <p className="text-sm text-gray-500 mt-1">
           Legen Sie ein Passwort für <strong>{email}</strong> fest.
         </p>
       </div>
@@ -112,7 +112,7 @@ function AcceptInviteForm() {
       )}
 
       <div className="space-y-1">
-        <label htmlFor="password" className="text-sm font-medium text-slate-700">
+        <label htmlFor="password" className="text-sm font-medium text-gray-700">
           Neues Passwort
         </label>
         <input
@@ -124,12 +124,12 @@ function AcceptInviteForm() {
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           placeholder="Mindestens 8 Zeichen"
-          className="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+          className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-info)] focus:border-transparent"
         />
       </div>
 
       <div className="space-y-1">
-        <label htmlFor="passwordConfirm" className="text-sm font-medium text-slate-700">
+        <label htmlFor="passwordConfirm" className="text-sm font-medium text-gray-700">
           Passwort bestätigen
         </label>
         <input
@@ -140,14 +140,14 @@ function AcceptInviteForm() {
           value={passwordConfirm}
           onChange={(e) => setPasswordConfirm(e.target.value)}
           placeholder="Passwort wiederholen"
-          className="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+          className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-info)] focus:border-transparent"
         />
       </div>
 
       <button
         type="submit"
         disabled={loading}
-        className="w-full bg-blue-600 hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed text-white font-medium text-sm rounded-lg py-2.5 transition-colors"
+        className="w-full bg-[var(--brand-ink)] hover:bg-[var(--brand-slate)] disabled:opacity-50 disabled:cursor-not-allowed text-white font-medium text-sm rounded-lg py-2.5 transition-colors"
       >
         {loading ? "Konto wird aktiviert…" : "Konto aktivieren & anmelden"}
       </button>
@@ -158,7 +158,7 @@ function AcceptInviteForm() {
 export default function AcceptInvitePage() {
   return (
     <main
-      className="min-h-screen bg-slate-50 flex flex-col items-center px-4 pb-8"
+      className="min-h-screen bg-gray-50 flex flex-col items-center px-4 pb-8"
       style={{ paddingTop: "calc(24px + env(safe-area-inset-top, 0px))" }}
     >
       <div className="w-full max-w-sm">
@@ -168,13 +168,13 @@ export default function AcceptInvitePage() {
 
         <Suspense
           fallback={
-            <div className="h-64 bg-white rounded-2xl border border-slate-200 animate-pulse" />
+            <div className="h-64 bg-white rounded-2xl border border-gray-200 animate-pulse" />
           }
         >
           <AcceptInviteForm />
         </Suspense>
 
-        <p className="text-center text-xs text-slate-400 mt-4">
+        <p className="text-center text-xs text-gray-400 mt-4">
           Aivio Health · DSGVO-konform · Daten in der EU
         </p>
       </div>

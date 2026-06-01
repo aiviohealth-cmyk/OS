@@ -35,21 +35,18 @@ export const Modal: React.FC<ModalProps> = ({
       <div className="flex min-h-screen items-center justify-center p-4">
         <dialog
           open
-          className={`relative w-full bg-white dark:bg-slate-800 rounded-lg shadow-lg m-0 p-0 border-0 ${{ sm: "max-w-sm", md: "max-w-md", lg: "max-w-lg", xl: "max-w-xl", "2xl": "max-w-2xl" }[size]}`}
+          className={`relative w-full bg-white dark:bg-gray-800 rounded-lg shadow-lg m-0 p-0 border-0 ${{ sm: "max-w-sm", md: "max-w-md", lg: "max-w-lg", xl: "max-w-xl", "2xl": "max-w-2xl" }[size]}`}
           aria-labelledby="modal-title"
         >
           {/* Header */}
-          <div className="flex items-start justify-between border-b border-slate-200 dark:border-slate-700 p-4">
-            <h2
-              id="modal-title"
-              className="text-h3 font-semibold text-slate-900 dark:text-slate-50"
-            >
+          <div className="flex items-start justify-between border-b border-gray-200 dark:border-gray-700 p-4">
+            <h2 id="modal-title" className="text-h3 font-semibold text-gray-900 dark:text-gray-50">
               {title}
             </h2>
             <button
               type="button"
               onClick={onClose}
-              className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 transition-colors"
+              className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 transition-colors"
               aria-label="Schließen"
             >
               ✕
@@ -61,7 +58,7 @@ export const Modal: React.FC<ModalProps> = ({
 
           {/* Footer */}
           {footer && (
-            <div className="border-t border-slate-200 dark:border-slate-700 p-4">{footer}</div>
+            <div className="border-t border-gray-200 dark:border-gray-700 p-4">{footer}</div>
           )}
         </dialog>
       </div>

@@ -13,7 +13,7 @@ export const Badge: React.FC<BadgeProps> = ({
   ...props
 }) => {
   const variantStyles = {
-    default: "bg-slate-100 text-slate-900 dark:bg-slate-800 dark:text-slate-50",
+    default: "bg-gray-100 text-gray-900 dark:bg-gray-800 dark:text-gray-50",
     success: "bg-success-100 text-success-900 dark:bg-success-900/20 dark:text-success-300",
     error: "bg-error-100 text-error-900 dark:bg-error-900/20 dark:text-error-300",
     warning: "bg-accent-100 text-accent-900 dark:bg-accent-900/20 dark:text-accent-300",

@@ -1,0 +1,141 @@
+/* Design Tokens — Brand Guide v1.0.6 */
+/* Canonical source for all color, spacing, radius, shadow, and z-index tokens */
+
+:root {
+  /* ===== FOUNDATION PALETTE ===== */
+  --white: #ffffff;
+  --gray-50: #f9fafb;
+  --gray-100: #f3f4f6;
+  --gray-200: #e5e7eb;
+  --gray-300: #d1d5db;
+  --gray-400: #9ca3af;
+  --gray-500: #6b7280;
+  --gray-600: #4b5563;
+  --gray-700: #374151;
+  --gray-800: #1f2937;
+  --gray-900: #111827;
+  --black: #000000;
+
+  /* ===== BRAND PRIMARY ===== */
+  --brand-ink: #0a0a0f;
+  --brand-slate: #1a1a2e;
+  --brand-mist: #f5f7fa;
+
+  /* ===== WARM SURFACES ===== */
+  --surface-warm-1: #fcfcfa;
+  --surface-warm-2: #f8f6f1;
+
+  /* ===== SEMANTIC COLORS ===== */
+  --color-success: #10b981;
+  --color-danger: #dc2626;
+  --color-warning: #f59e0b;
+  --color-info: #2563eb;
+
+  /* ===== CATEGORY ACCENTS — Schichten / Tags / Kalender (nur als Chip/Badge mit 15% Tint) ===== */
+  --shift-early: #5b8f7a;
+  --shift-early-tint: rgba(91, 143, 122, 0.15);
+  --shift-early-text: #3b6650;
+
+  --shift-late: #5a6e8c;
+  --shift-late-tint: rgba(90, 110, 140, 0.15);
+  --shift-late-text: #3b4d6a;
+
+  --shift-night: #7a5773;
+  --shift-night-tint: rgba(122, 87, 115, 0.15);
+  --shift-night-text: #583b53;
+
+  --shift-standby: #a18a6a;
+  --shift-standby-tint: rgba(161, 138, 106, 0.15);
+  --shift-standby-text: #7a6648;
+
+  --shift-vacation: #a06a5e;
+  --shift-vacation-tint: rgba(160, 106, 94, 0.15);
+  --shift-vacation-text: #774a42;
+
+  --shift-other: #7a7a7a;
+  --shift-other-tint: rgba(122, 122, 122, 0.15);
+  --shift-other-text: #525252;
+
+  /* ===== AI RAINBOW — NUR .btn-ai ===== */
+  --ai-gradient: linear-gradient(
+    135deg,
+    #ff006e 0%,
+    #ff4500 14%,
+    #ff9900 28%,
+    #ffd700 42%,
+    #00dd44 56%,
+    #00bbff 70%,
+    #7b2fff 85%,
+    #ff006e 100%
+  );
+
+  /* ===== RADIUS ===== */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 10px;
+  --radius-2xl: 16px;
+  --radius-full: 9999px;
+
+  /* ===== SHADOWS ===== */
+  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+  --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+  --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+  --shadow-focus: 0 0 0 3px rgb(37 99 235 / 0.4);
+
+  /* ===== Z-INDEX ===== */
+  --z-base: 0;
+  --z-raised: 10;
+  --z-dropdown: 100;
+  --z-sticky: 200;
+  --z-modal: 300;
+  --z-toast: 400;
+  --z-tooltip: 500;
+
+  /* ===== SPACING ===== */
+  --space-0: 0;
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+  --space-20: 5rem;
+  --space-24: 6rem;
+
+  /* ===== FOCUS VISIBLE ===== */
+  --focus-ring: 0 0 0 2px var(--white), 0 0 0 4px var(--brand-ink);
+}
+
+/* Dark mode tokens */
+.dark {
+  --surface-warm-1: #0a0a0f;
+  --surface-warm-2: #1a1a2e;
+  --gray-50: #111118;
+  --gray-100: #1a1a24;
+  --gray-200: #242430;
+  --gray-300: #2e2e3c;
+  --gray-400: #383848;
+  --gray-500: #424254;
+  --gray-600: #6b7280;
+  --gray-700: #9ca3af;
+  --gray-800: #d1d5db;
+  --gray-900: #e5e7eb;
+  --shadow-focus: 0 0 0 3px rgb(37 99 235 / 0.3);
+}
+
+/* Reduced motion fallback */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -85,7 +85,7 @@ export function PflegegradVerlauf({ patientId }: PflegegradVerlaufProps) {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center py-8">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600" />
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[var(--brand-ink)]" />
       </div>
     );
   }
@@ -110,7 +110,7 @@ export function PflegegradVerlauf({ patientId }: PflegegradVerlaufProps) {
         <button
           type="button"
           onClick={() => handleOpenModal()}
-          className="flex items-center gap-1.5 px-3 py-1.5 bg-blue-600 text-white text-xs font-semibold rounded-lg hover:bg-blue-700 transition-colors"
+          className="flex items-center gap-1.5 px-3 py-1.5 bg-[var(--brand-ink)] text-white text-xs font-semibold rounded-lg hover:bg-[var(--brand-slate)] transition-colors"
         >
           <span className="text-lg leading-none">+</span>
           Pflegegrad
@@ -167,7 +167,7 @@ export function PflegegradVerlauf({ patientId }: PflegegradVerlaufProps) {
                     <button
                       type="button"
                       onClick={() => handleOpenModal(entry)}
-                      className="text-blue-600 hover:text-blue-900"
+                      className="text-[var(--brand-ink)] hover:text-[var(--brand-ink)]"
                     >
                       Bearbeiten
                     </button>
@@ -202,7 +202,7 @@ export function PflegegradVerlauf({ patientId }: PflegegradVerlaufProps) {
                     id="pflegegrad-select"
                     value={selectedGrad}
                     onChange={(e) => setSelectedGrad(e.target.value as PflegeGrad)}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-info)]"
                     required
                   >
                     {PFLEGEGRAD_OPTIONS.map((opt) => (
@@ -225,7 +225,7 @@ export function PflegegradVerlauf({ patientId }: PflegegradVerlaufProps) {
                     type="date"
                     value={gueltigAb}
                     onChange={(e) => setGueltigAb(e.target.value)}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-info)]"
                     required
                   />
                 </div>
@@ -242,7 +242,7 @@ export function PflegegradVerlauf({ patientId }: PflegegradVerlaufProps) {
                     type="date"
                     value={gueltigBis}
                     onChange={(e) => setGueltigBis(e.target.value)}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-info)]"
                     placeholder="Leer lassen für aktuell"
                   />
                   <p className="text-xs text-gray-500 mt-1">
@@ -262,7 +262,7 @@ export function PflegegradVerlauf({ patientId }: PflegegradVerlaufProps) {
                 <button
                   type="submit"
                   disabled={createMutation.isPending || updateMutation.isPending}
-                  className="px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50"
+                  className="px-4 py-2 text-sm font-medium text-white bg-[var(--brand-ink)] rounded-lg hover:bg-[var(--brand-slate)] transition-colors disabled:opacity-50"
                 >
                   {createMutation.isPending || updateMutation.isPending
                     ? "Speichere..."

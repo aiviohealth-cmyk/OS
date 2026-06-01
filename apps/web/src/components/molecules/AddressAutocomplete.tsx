@@ -196,7 +196,9 @@ export function AddressAutocomplete({
               }}
               onMouseEnter={() => setActiveIndex(i)}
               className={`px-3 py-2.5 cursor-pointer text-sm select-none ${
-                i === activeIndex ? "bg-blue-50 text-blue-800" : "text-gray-800 hover:bg-gray-50"
+                i === activeIndex
+                  ? "bg-[var(--brand-mist)] text-[var(--brand-slate)]"
+                  : "text-gray-800 hover:bg-gray-50"
               }`}
             >
               {entry.displayName}

@@ -26,14 +26,14 @@ export default function TodayTourPage() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex items-center justify-center">
-        <p className="text-slate-500 dark:text-slate-400">Lade Tourplan…</p>
+      <div className="min-h-screen bg-gray-50 dark:bg-gray-950 flex items-center justify-center">
+        <p className="text-gray-500 dark:text-gray-400">Lade Tourplan…</p>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 pb-20 sm:pb-8">
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-950 pb-20 sm:pb-8">
       <TourHeader
         date={new Date()}
         nurseName=""

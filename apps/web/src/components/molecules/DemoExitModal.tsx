@@ -17,7 +17,7 @@ function CloseButton({ onClick }: { onClick: () => void }) {
       type="button"
       onClick={onClick}
       aria-label="Schließen"
-      className="absolute top-4 right-4 rounded-full p-1.5 text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+      className="absolute top-4 right-4 rounded-full p-1.5 text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-info)]"
     >
       <svg
         xmlns="http://www.w3.org/2000/svg"
@@ -57,8 +57,10 @@ function FormStep({ onNext, onCancel }: FormStepProps) {
     accountHolder?: string;
   }>({});
   function inputClass(hasError: boolean) {
-    return `w-full px-3 py-3 text-sm rounded-xl border bg-white text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:border-transparent transition-colors ${
-      hasError ? "border-red-400 focus:ring-red-400" : "border-slate-200 focus:ring-blue-500"
+    return `w-full px-3 py-3 text-sm rounded-xl border bg-white text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:border-transparent transition-colors ${
+      hasError
+        ? "border-red-400 focus:ring-red-400"
+        : "border-gray-200 focus:ring-[var(--color-info)]"
     }`;
   }
 
@@ -91,8 +93,8 @@ function FormStep({ onNext, onCancel }: FormStepProps) {
   return (
     <div className="space-y-5">
       <div>
-        <h2 className="text-lg font-bold text-slate-900">Demo beenden &amp; aktivieren</h2>
-        <p className="text-sm text-slate-500 mt-1 leading-relaxed">
+        <h2 className="text-lg font-bold text-gray-900">Demo beenden &amp; aktivieren</h2>
+        <p className="text-sm text-gray-500 mt-1 leading-relaxed">
           Geben Sie Ihre Zahlungsdaten ein. Wir richten Ihr Produktivsystem per SEPA-Lastschrift
           ein. Demo-Daten werden <strong>nicht</strong> übernommen.
         </p>
@@ -100,10 +102,7 @@ function FormStep({ onNext, onCancel }: FormStepProps) {
 
       <div className="space-y-4">
         <div>
-          <label
-            htmlFor={`${uid}-holder`}
-            className="block text-sm font-medium text-slate-700 mb-1"
-          >
+          <label htmlFor={`${uid}-holder`} className="block text-sm font-medium text-gray-700 mb-1">
             Kontoinhaber{" "}
             <span aria-hidden="true" className="text-red-500">
               *
@@ -129,7 +128,7 @@ function FormStep({ onNext, onCancel }: FormStepProps) {
         </div>
 
         <div>
-          <label htmlFor={`${uid}-iban`} className="block text-sm font-medium text-slate-700 mb-1">
+          <label htmlFor={`${uid}-iban`} className="block text-sm font-medium text-gray-700 mb-1">
             IBAN{" "}
             <span aria-hidden="true" className="text-red-500">
               *
@@ -158,14 +157,14 @@ function FormStep({ onNext, onCancel }: FormStepProps) {
         <button
           type="button"
           onClick={handleSubmit}
-          className="w-full min-h-[48px] bg-blue-600 text-white rounded-xl text-sm font-semibold hover:bg-blue-700 active:bg-blue-800 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2"
+          className="w-full min-h-[48px] bg-[var(--brand-ink)] text-white rounded-xl text-sm font-semibold hover:bg-[var(--brand-slate)] active:bg-[var(--brand-slate)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-info)] focus-visible:ring-offset-2"
         >
           Weiter zur Bestätigung →
         </button>
         <button
           type="button"
           onClick={onCancel}
-          className="w-full min-h-[44px] border border-slate-200 text-slate-600 rounded-xl text-sm font-medium hover:bg-slate-50 transition-colors"
+          className="w-full min-h-[44px] border border-gray-200 text-gray-600 rounded-xl text-sm font-medium hover:bg-gray-50 transition-colors"
         >
           Abbrechen
         </button>
@@ -188,26 +187,26 @@ function ConfirmStep({ iban, accountHolder, onConfirm, onBack }: ConfirmStepProp
   return (
     <div className="space-y-5">
       <div>
-        <h2 className="text-lg font-bold text-slate-900">SEPA-Lastschriftmandat bestätigen</h2>
-        <p className="text-sm text-slate-500 mt-1 leading-relaxed">
+        <h2 className="text-lg font-bold text-gray-900">SEPA-Lastschriftmandat bestätigen</h2>
+        <p className="text-sm text-gray-500 mt-1 leading-relaxed">
           Bitte prüfen Sie Ihre Daten und erteilen Sie das SEPA-Mandat.
         </p>
       </div>
 
-      <div className="bg-slate-50 rounded-xl border border-slate-200 p-4 space-y-2 text-sm">
+      <div className="bg-gray-50 rounded-xl border border-gray-200 p-4 space-y-2 text-sm">
         <div className="flex justify-between gap-2">
-          <span className="text-slate-500 shrink-0">Kontoinhaber</span>
-          <span className="font-medium text-slate-900 text-right">{accountHolder}</span>
+          <span className="text-gray-500 shrink-0">Kontoinhaber</span>
+          <span className="font-medium text-gray-900 text-right">{accountHolder}</span>
         </div>
         <div className="flex justify-between gap-2">
-          <span className="text-slate-500 shrink-0">IBAN</span>
-          <span className="font-mono font-medium text-slate-900 text-right tracking-wider">
+          <span className="text-gray-500 shrink-0">IBAN</span>
+          <span className="font-mono font-medium text-gray-900 text-right tracking-wider">
             {iban}
           </span>
         </div>
         <div className="flex justify-between gap-2">
-          <span className="text-slate-500 shrink-0">Zahlungsart</span>
-          <span className="font-medium text-slate-900">SEPA-Lastschrift</span>
+          <span className="text-gray-500 shrink-0">Zahlungsart</span>
+          <span className="font-medium text-gray-900">SEPA-Lastschrift</span>
         </div>
       </div>
 
@@ -229,8 +228,8 @@ function ConfirmStep({ iban, accountHolder, onConfirm, onBack }: ConfirmStepProp
           <div
             className={`w-5 h-5 rounded border-2 flex items-center justify-center transition-colors ${
               agreed
-                ? "bg-blue-600 border-blue-600"
-                : "border-slate-300 group-hover:border-blue-400"
+                ? "bg-[var(--brand-ink)] border-[var(--brand-ink)]"
+                : "border-gray-300 group-hover:border-gray-400"
             }`}
             aria-hidden="true"
           >
@@ -253,13 +252,13 @@ function ConfirmStep({ iban, accountHolder, onConfirm, onBack }: ConfirmStepProp
             )}
           </div>
         </div>
-        <span className="text-xs text-slate-600 leading-relaxed">
+        <span className="text-xs text-gray-600 leading-relaxed">
           Ich erteile hiermit das SEPA-Lastschriftmandat und stimme den{" "}
           <a
             href="/agb"
             target="_blank"
             rel="noopener noreferrer"
-            className="text-blue-600 underline hover:text-blue-700"
+            className="text-[var(--brand-ink)] underline hover:text-[var(--brand-ink)]"
           >
             AGB
           </a>{" "}
@@ -268,7 +267,7 @@ function ConfirmStep({ iban, accountHolder, onConfirm, onBack }: ConfirmStepProp
             href="/datenschutz"
             target="_blank"
             rel="noopener noreferrer"
-            className="text-blue-600 underline hover:text-blue-700"
+            className="text-[var(--brand-ink)] underline hover:text-[var(--brand-ink)]"
           >
             Datenschutzerklärung
           </a>{" "}
@@ -281,14 +280,14 @@ function ConfirmStep({ iban, accountHolder, onConfirm, onBack }: ConfirmStepProp
           type="button"
           onClick={onConfirm}
           disabled={!agreed}
-          className="w-full min-h-[48px] bg-blue-600 text-white rounded-xl text-sm font-semibold hover:bg-blue-700 active:bg-blue-800 disabled:opacity-40 disabled:cursor-not-allowed transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2"
+          className="w-full min-h-[48px] bg-[var(--brand-ink)] text-white rounded-xl text-sm font-semibold hover:bg-[var(--brand-slate)] active:bg-[var(--brand-slate)] disabled:opacity-40 disabled:cursor-not-allowed transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-info)] focus-visible:ring-offset-2"
         >
           Mandat erteilen &amp; aktivieren
         </button>
         <button
           type="button"
           onClick={onBack}
-          className="w-full min-h-[44px] border border-slate-200 text-slate-600 rounded-xl text-sm font-medium hover:bg-slate-50 transition-colors"
+          className="w-full min-h-[44px] border border-gray-200 text-gray-600 rounded-xl text-sm font-medium hover:bg-gray-50 transition-colors"
         >
           ← Zurück
         </button>
@@ -300,9 +299,9 @@ function ConfirmStep({ iban, accountHolder, onConfirm, onBack }: ConfirmStepProp
 function ProvisioningStep() {
   return (
     <div className="flex flex-col items-center justify-center py-8 gap-5 text-center">
-      <div className="w-16 h-16 rounded-full bg-blue-50 flex items-center justify-center">
+      <div className="w-16 h-16 rounded-full bg-[var(--brand-mist)] flex items-center justify-center">
         <svg
-          className="w-8 h-8 text-blue-600 animate-spin"
+          className="w-8 h-8 text-[var(--brand-ink)] animate-spin"
           xmlns="http://www.w3.org/2000/svg"
           fill="none"
           viewBox="0 0 24 24"
@@ -324,8 +323,8 @@ function ProvisioningStep() {
         </svg>
       </div>
       <div>
-        <h2 className="text-lg font-bold text-slate-900">Produktivsystem wird eingerichtet…</h2>
-        <p className="text-sm text-slate-500 mt-1 leading-relaxed max-w-xs">
+        <h2 className="text-lg font-bold text-gray-900">Produktivsystem wird eingerichtet…</h2>
+        <p className="text-sm text-gray-500 mt-1 leading-relaxed max-w-xs">
           Bitte warten Sie einen Moment. Sie werden automatisch weitergeleitet.
         </p>
       </div>

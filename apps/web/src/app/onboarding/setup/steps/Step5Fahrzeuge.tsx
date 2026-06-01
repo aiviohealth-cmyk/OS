@@ -65,15 +65,15 @@ function FahrzeugForm({
   }
 
   const inputBase =
-    "w-full px-3 py-2.5 text-sm rounded-lg border bg-white text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:border-transparent min-h-[44px]";
+    "w-full px-3 py-2.5 text-sm rounded-lg border bg-white text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:border-transparent min-h-[44px]";
 
   return (
-    <div className="rounded-xl border border-blue-200 bg-blue-50 p-4 space-y-3">
-      <h3 className="text-sm font-semibold text-slate-800">Fahrzeug hinzufügen</h3>
+    <div className="rounded-xl border border-[var(--brand-mist)] bg-[var(--brand-mist)] p-4 space-y-3">
+      <h3 className="text-sm font-semibold text-gray-800">Fahrzeug hinzufügen</h3>
 
       <div className="grid grid-cols-2 gap-3">
         <div>
-          <label htmlFor={`${uid}-marke`} className="block text-xs font-medium text-slate-700 mb-1">
+          <label htmlFor={`${uid}-marke`} className="block text-xs font-medium text-gray-700 mb-1">
             Marke <span className="text-red-500">*</span>
           </label>
           <input
@@ -84,7 +84,7 @@ function FahrzeugForm({
               setErrors((p: FahrzeugErrors) => ({ ...p, marke: undefined }));
             }}
             placeholder="VW"
-            className={`${inputBase} ${errors.marke ? "border-red-400 focus:ring-red-400" : "border-slate-300 focus:ring-blue-500"}`}
+            className={`${inputBase} ${errors.marke ? "border-red-400 focus:ring-red-400" : "border-gray-300 focus:ring-[var(--color-info)]"}`}
           />
           {errors.marke && (
             <p role="alert" className="mt-1 text-xs text-red-600">
@@ -93,10 +93,7 @@ function FahrzeugForm({
           )}
         </div>
         <div>
-          <label
-            htmlFor={`${uid}-modell`}
-            className="block text-xs font-medium text-slate-700 mb-1"
-          >
+          <label htmlFor={`${uid}-modell`} className="block text-xs font-medium text-gray-700 mb-1">
             Modell <span className="text-red-500">*</span>
           </label>
           <input
@@ -107,7 +104,7 @@ function FahrzeugForm({
               setErrors((p: FahrzeugErrors) => ({ ...p, modell: undefined }));
             }}
             placeholder="Caddy"
-            className={`${inputBase} ${errors.modell ? "border-red-400 focus:ring-red-400" : "border-slate-300 focus:ring-blue-500"}`}
+            className={`${inputBase} ${errors.modell ? "border-red-400 focus:ring-red-400" : "border-gray-300 focus:ring-[var(--color-info)]"}`}
           />
           {errors.modell && (
             <p role="alert" className="mt-1 text-xs text-red-600">
@@ -121,7 +118,7 @@ function FahrzeugForm({
         <div>
           <label
             htmlFor={`${uid}-kennzeichen`}
-            className="block text-xs font-medium text-slate-700 mb-1"
+            className="block text-xs font-medium text-gray-700 mb-1"
           >
             Kennzeichen <span className="text-red-500">*</span>
           </label>
@@ -139,7 +136,7 @@ function FahrzeugForm({
               }));
             }}
             placeholder="K-AB 1234"
-            className={`${inputBase} uppercase ${errors.kennzeichen ? "border-red-400 focus:ring-red-400" : "border-slate-300 focus:ring-blue-500"}`}
+            className={`${inputBase} uppercase ${errors.kennzeichen ? "border-red-400 focus:ring-red-400" : "border-gray-300 focus:ring-[var(--color-info)]"}`}
           />
           {errors.kennzeichen && (
             <p role="alert" className="mt-1 text-xs text-red-600">
@@ -148,7 +145,7 @@ function FahrzeugForm({
           )}
         </div>
         <div>
-          <label htmlFor={`${uid}-sitze`} className="block text-xs font-medium text-slate-700 mb-1">
+          <label htmlFor={`${uid}-sitze`} className="block text-xs font-medium text-gray-700 mb-1">
             Sitze
           </label>
           <input
@@ -163,7 +160,7 @@ function FahrzeugForm({
                 sitze: Number(e.target.value),
               }))
             }
-            className={`${inputBase} border-slate-300 focus:ring-blue-500`}
+            className={`${inputBase} border-gray-300 focus:ring-[var(--color-info)]`}
           />
         </div>
       </div>
@@ -183,14 +180,14 @@ function FahrzeugForm({
         <button
           type="button"
           onClick={handleAdd}
-          className="flex-1 min-h-[44px] bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-700 transition-colors"
+          className="flex-1 min-h-[44px] bg-[var(--brand-ink)] text-white rounded-lg text-sm font-medium hover:bg-[var(--brand-slate)] transition-colors"
         >
           + Fahrzeug
         </button>
         <button
           type="button"
           onClick={onCancel}
-          className="flex-1 min-h-[44px] bg-white text-slate-600 border border-slate-200 rounded-lg text-sm font-medium hover:bg-slate-50 transition-colors"
+          className="flex-1 min-h-[44px] bg-white text-gray-600 border border-gray-200 rounded-lg text-sm font-medium hover:bg-gray-50 transition-colors"
         >
           Abbrechen
         </button>
@@ -229,8 +226,8 @@ export default function Step5Fahrzeuge({ data, onNext, onSkip, onBack }: Props) 
   return (
     <div className="space-y-4">
       <div>
-        <h2 className="text-lg font-semibold text-slate-800 mb-1">Fahrzeuge</h2>
-        <p className="text-sm text-slate-500">
+        <h2 className="text-lg font-semibold text-gray-800 mb-1">Fahrzeuge</h2>
+        <p className="text-sm text-gray-500">
           Erfassen Sie Ihren Fuhrpark. Dieser Schritt ist optional.
         </p>
       </div>
@@ -240,10 +237,10 @@ export default function Step5Fahrzeuge({ data, onNext, onSkip, onBack }: Props) 
           {fahrzeuge.map((f: Fahrzeug) => (
             <li
               key={f.id}
-              className="flex items-center justify-between gap-3 px-4 py-3 rounded-xl border border-slate-200 bg-slate-50"
+              className="flex items-center justify-between gap-3 px-4 py-3 rounded-xl border border-gray-200 bg-gray-50"
             >
               <div>
-                <p className="text-sm font-medium text-slate-900">
+                <p className="text-sm font-medium text-gray-900">
                   {f.marke} {f.modell}
                   {f.elektro && (
                     <span className="ml-2 px-1.5 py-0.5 text-xs rounded bg-green-100 text-green-700 font-medium">
@@ -251,14 +248,14 @@ export default function Step5Fahrzeuge({ data, onNext, onSkip, onBack }: Props) 
                     </span>
                   )}
                 </p>
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-gray-500">
                   {f.kennzeichen} · {f.sitze} Sitze
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => removeFahrzeug(f.id)}
-                className="p-1.5 rounded-lg text-slate-400 hover:text-red-500 hover:bg-red-50 transition-colors"
+                className="p-1.5 rounded-lg text-gray-400 hover:text-red-500 hover:bg-red-50 transition-colors"
                 aria-label={`${f.marke} ${f.modell} entfernen`}
               >
                 <svg
@@ -283,7 +280,7 @@ export default function Step5Fahrzeuge({ data, onNext, onSkip, onBack }: Props) 
         <button
           type="button"
           onClick={() => setShowForm(true)}
-          className="w-full min-h-[44px] border-2 border-dashed border-slate-300 rounded-xl text-sm text-slate-500 hover:border-blue-400 hover:text-blue-600 transition-colors"
+          className="w-full min-h-[44px] border-2 border-dashed border-gray-300 rounded-xl text-sm text-gray-500 hover:border-gray-400 hover:text-[var(--brand-ink)] transition-colors"
         >
           + Fahrzeug
         </button>
@@ -293,21 +290,21 @@ export default function Step5Fahrzeuge({ data, onNext, onSkip, onBack }: Props) 
         <button
           type="button"
           onClick={onBack}
-          className="w-1/4 min-h-[48px] bg-white text-slate-700 border border-slate-200 rounded-lg text-sm font-medium hover:bg-slate-50 transition-colors"
+          className="w-1/4 min-h-[48px] bg-white text-gray-700 border border-gray-200 rounded-lg text-sm font-medium hover:bg-gray-50 transition-colors"
         >
           ←
         </button>
         <button
           type="button"
           onClick={onSkip}
-          className="flex-1 min-h-[48px] bg-white text-slate-600 border border-slate-200 rounded-lg text-sm font-medium hover:bg-slate-50 transition-colors"
+          className="flex-1 min-h-[48px] bg-white text-gray-600 border border-gray-200 rounded-lg text-sm font-medium hover:bg-gray-50 transition-colors"
         >
           Überspringen
         </button>
         <button
           type="button"
           onClick={handleNext}
-          className="flex-1 min-h-[48px] bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-700 active:bg-blue-800 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2"
+          className="flex-1 min-h-[48px] bg-[var(--brand-ink)] text-white rounded-lg text-sm font-medium hover:bg-[var(--brand-slate)] active:bg-[var(--brand-slate)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-info)] focus-visible:ring-offset-2"
         >
           Weiter →
         </button>

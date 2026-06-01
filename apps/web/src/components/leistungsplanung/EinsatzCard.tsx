@@ -76,7 +76,7 @@ export function EinsatzCard({ einsatz, patientId, bundesland, onEdit }: EinsatzC
   const timeWindowTypeLabel = einsatz.timeWindowType === "wunsch" ? "Wunschzeit" : "Pflichtzeit";
   const timeWindowTypeColor =
     einsatz.timeWindowType === "wunsch"
-      ? "bg-blue-100 text-blue-800"
+      ? "bg-gray-100 text-[var(--brand-slate)]"
       : "bg-orange-100 text-orange-800";
 
   return (
@@ -108,7 +108,7 @@ export function EinsatzCard({ einsatz, patientId, bundesland, onEdit }: EinsatzC
                       timeWindow: editedTimeWindow,
                     });
                   }}
-                  className="px-3 py-1 bg-blue-600 text-white rounded text-sm"
+                  className="px-3 py-1 bg-[var(--brand-ink)] text-white rounded text-sm"
                 >
                   Speichern
                 </button>
@@ -189,7 +189,7 @@ export function EinsatzCard({ einsatz, patientId, bundesland, onEdit }: EinsatzC
             <button
               type="button"
               onClick={() => setShowLkModal(true)}
-              className="text-sm text-blue-600 hover:text-blue-700 font-medium"
+              className="text-sm text-[var(--brand-ink)] hover:text-[var(--brand-ink)] font-medium"
             >
               + LK
             </button>
@@ -241,7 +241,7 @@ export function EinsatzCard({ einsatz, patientId, bundesland, onEdit }: EinsatzC
           <button
             type="button"
             onClick={handleToggleType}
-            className="ml-auto text-xs text-blue-600 hover:text-blue-700 underline"
+            className="ml-auto text-xs text-[var(--brand-ink)] hover:text-[var(--brand-ink)] underline"
           >
             Typ umschalten
           </button>

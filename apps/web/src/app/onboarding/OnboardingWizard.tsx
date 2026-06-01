@@ -28,10 +28,10 @@ function StepIndicator({ current }: { current: Step }) {
             <div
               className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-semibold border-2 transition-colors ${
                 i < current
-                  ? "bg-blue-600 border-blue-600 text-white"
+                  ? "bg-[var(--brand-ink)] border-[var(--brand-ink)] text-white"
                   : i === current
-                    ? "bg-white border-blue-600 text-blue-600"
-                    : "bg-white border-slate-300 text-slate-400"
+                    ? "bg-white border-[var(--brand-ink)] text-[var(--brand-ink)]"
+                    : "bg-white border-gray-300 text-gray-400"
               }`}
             >
               {i < current ? (
@@ -48,7 +48,7 @@ function StepIndicator({ current }: { current: Step }) {
             </div>
             <span
               className={`text-xs mt-1 whitespace-nowrap ${
-                i === current ? "text-blue-600 font-medium" : "text-slate-400"
+                i === current ? "text-[var(--brand-ink)] font-medium" : "text-gray-400"
               }`}
             >
               {label}
@@ -57,7 +57,7 @@ function StepIndicator({ current }: { current: Step }) {
           {i < STEP_LABELS.length - 1 && (
             <div
               className={`w-12 h-0.5 mb-4 transition-colors ${
-                i < current ? "bg-blue-600" : "bg-slate-200"
+                i < current ? "bg-[var(--brand-ink)]" : "bg-gray-200"
               }`}
             />
           )}
@@ -177,35 +177,35 @@ function Step1Review({ onTenantNameChange }: Step1ReviewProps) {
     <div className="space-y-4">
       {/* Welcome header */}
       <div>
-        <h2 className="text-xl font-bold text-slate-900 mb-1">
+        <h2 className="text-xl font-bold text-gray-900 mb-1">
           {tenant?.tenantName ? tenant.tenantName : "Willkommen bei Aivio Health!"}
         </h2>
-        <p className="text-sm text-slate-500">
+        <p className="text-sm text-gray-500">
           Ihre Praxis wurde erfolgreich eingerichtet. Überprüfen Sie kurz Ihre Daten.
         </p>
       </div>
 
       {/* Tenant data card */}
-      <div className="bg-slate-50 rounded-xl border border-slate-200 overflow-hidden">
+      <div className="bg-gray-50 rounded-xl border border-gray-200 overflow-hidden">
         {/* Tenant name row (read-only, always prominent) */}
         {tenant?.tenantName && (
-          <div className="px-4 py-3 border-b border-slate-100 flex items-center justify-between gap-4">
-            <span className="text-sm text-slate-500 flex-shrink-0">Pflegedienstname</span>
-            <span className="text-sm font-semibold text-slate-900 text-right truncate">
+          <div className="px-4 py-3 border-b border-gray-100 flex items-center justify-between gap-4">
+            <span className="text-sm text-gray-500 flex-shrink-0">Pflegedienstname</span>
+            <span className="text-sm font-semibold text-gray-900 text-right truncate">
               {tenant.tenantName}
             </span>
           </div>
         )}
 
         {/* Bundesland row */}
-        <div className="px-4 py-3 border-b border-slate-100 flex items-center justify-between gap-4">
-          <span className="text-sm text-slate-500 flex-shrink-0">Bundesland</span>
+        <div className="px-4 py-3 border-b border-gray-100 flex items-center justify-between gap-4">
+          <span className="text-sm text-gray-500 flex-shrink-0">Bundesland</span>
           {editing ? (
             <select
               id={`${uid}-bundesland`}
               value={bundesland}
               onChange={(e) => setBundesland(e.target.value)}
-              className="text-sm border border-slate-300 rounded-lg px-2 py-1.5 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 min-w-[160px]"
+              className="text-sm border border-gray-300 rounded-lg px-2 py-1.5 bg-white focus:outline-none focus:ring-2 focus:ring-[var(--color-info)] min-w-[160px]"
               aria-label="Bundesland ändern"
             >
               {BUNDESLAENDER_OPTIONS.map((opt) => (
@@ -215,15 +215,15 @@ function Step1Review({ onTenantNameChange }: Step1ReviewProps) {
               ))}
             </select>
           ) : (
-            <span className="text-sm font-medium text-slate-800">
-              {displayBundesland || <span className="text-slate-400 italic">Nicht angegeben</span>}
+            <span className="text-sm font-medium text-gray-800">
+              {displayBundesland || <span className="text-gray-400 italic">Nicht angegeben</span>}
             </span>
           )}
         </div>
 
         {/* IK-Nummer row */}
         <div className="px-4 py-3 flex items-center justify-between gap-4">
-          <span className="text-sm text-slate-500 flex-shrink-0">IK-Nummer</span>
+          <span className="text-sm text-gray-500 flex-shrink-0">IK-Nummer</span>
           {editing ? (
             <input
               id={`${uid}-ikNummer`}
@@ -231,14 +231,14 @@ function Step1Review({ onTenantNameChange }: Step1ReviewProps) {
               value={ikNummer}
               onChange={(e) => setIkNummer(e.target.value)}
               placeholder="123456789 (optional)"
-              className="text-sm border border-slate-300 rounded-lg px-2 py-1.5 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 min-w-[160px] text-right"
+              className="text-sm border border-gray-300 rounded-lg px-2 py-1.5 bg-white focus:outline-none focus:ring-2 focus:ring-[var(--color-info)] min-w-[160px] text-right"
               aria-label="IK-Nummer"
               maxLength={15}
             />
           ) : (
-            <span className="text-sm font-medium text-slate-800">
+            <span className="text-sm font-medium text-gray-800">
               {tenant?.ikNummer || (
-                <span className="text-slate-400 italic text-xs">Noch nicht hinterlegt</span>
+                <span className="text-gray-400 italic text-xs">Noch nicht hinterlegt</span>
               )}
             </span>
           )}
@@ -253,7 +253,7 @@ function Step1Review({ onTenantNameChange }: Step1ReviewProps) {
             setEditing(true);
             setSaveHint("");
           }}
-          className="flex items-center gap-1.5 text-sm text-blue-600 hover:text-blue-700 font-medium transition-colors"
+          className="flex items-center gap-1.5 text-sm text-[var(--brand-ink)] hover:text-[var(--brand-ink)] font-medium transition-colors"
           aria-label="Bundesland oder IK-Nummer bearbeiten"
         >
           <svg
@@ -278,7 +278,7 @@ function Step1Review({ onTenantNameChange }: Step1ReviewProps) {
             type="button"
             onClick={handleSave}
             disabled={isSaving}
-            className="flex-1 min-h-[40px] bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2"
+            className="flex-1 min-h-[40px] bg-[var(--brand-ink)] text-white rounded-lg text-sm font-medium hover:bg-[var(--brand-slate)] disabled:opacity-50 disabled:cursor-not-allowed transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-info)] focus-visible:ring-offset-2"
           >
             {isSaving ? "Speichert…" : "Speichern"}
           </button>
@@ -286,7 +286,7 @@ function Step1Review({ onTenantNameChange }: Step1ReviewProps) {
             type="button"
             onClick={handleCancel}
             disabled={isSaving}
-            className="flex-1 min-h-[40px] bg-white text-slate-600 rounded-lg text-sm font-medium border border-slate-200 hover:bg-slate-50 disabled:opacity-50 transition-colors"
+            className="flex-1 min-h-[40px] bg-white text-gray-600 rounded-lg text-sm font-medium border border-gray-200 hover:bg-gray-50 disabled:opacity-50 transition-colors"
           >
             Abbrechen
           </button>
@@ -324,8 +324,8 @@ function Step1Review({ onTenantNameChange }: Step1ReviewProps) {
 
       {/* Admin info */}
       {user && (
-        <div className="bg-blue-50 border border-blue-100 rounded-lg px-4 py-3">
-          <p className="text-xs text-blue-700">
+        <div className="bg-[var(--brand-mist)] border border-gray-100 rounded-lg px-4 py-3">
+          <p className="text-xs text-[var(--brand-ink)]">
             <span className="font-semibold">Administrator:</span> {user.firstName} {user.lastName} ·{" "}
             {user.email}
           </p>
@@ -382,8 +382,8 @@ function MagicLinkDisplay({
       </div>
 
       <div className="text-center">
-        <h2 className="text-base font-semibold text-slate-800">Einladungslink für {invitedName}</h2>
-        <p className="text-sm text-slate-500 mt-1">
+        <h2 className="text-base font-semibold text-gray-800">Einladungslink für {invitedName}</h2>
+        <p className="text-sm text-gray-500 mt-1">
           Sende diesen Link an <strong>{invitedEmail}</strong>. E-Mail-Versand wird in Kürze
           automatisch aktiviert.
         </p>
@@ -395,7 +395,7 @@ function MagicLinkDisplay({
           type="text"
           readOnly
           value={inviteLink}
-          className="w-full px-3 py-2.5 text-xs rounded-lg border border-slate-300 bg-slate-50 text-slate-700 font-mono focus:outline-none focus:ring-2 focus:ring-blue-500"
+          className="w-full px-3 py-2.5 text-xs rounded-lg border border-gray-300 bg-gray-50 text-gray-700 font-mono focus:outline-none focus:ring-2 focus:ring-[var(--color-info)]"
           aria-label="Einladungslink"
           onClick={(e) => (e.target as HTMLInputElement).select()}
         />
@@ -405,7 +405,7 @@ function MagicLinkDisplay({
           className={`w-full min-h-[44px] rounded-lg text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 ${
             copied
               ? "bg-green-600 text-white focus-visible:ring-green-500"
-              : "bg-blue-600 text-white hover:bg-blue-700 active:bg-blue-800 focus-visible:ring-blue-500"
+              : "bg-[var(--brand-ink)] text-white hover:bg-[var(--brand-slate)] active:bg-[var(--brand-slate)] focus-visible:ring-[var(--color-info)]"
           }`}
         >
           {copied ? "Link kopiert ✓" : "Link kopieren"}
@@ -421,14 +421,14 @@ function MagicLinkDisplay({
         <button
           type="button"
           onClick={onInviteAnother}
-          className="w-full min-h-[48px] bg-white text-blue-600 rounded-lg text-sm font-medium border border-blue-200 hover:bg-blue-50 active:bg-blue-100 transition-colors"
+          className="w-full min-h-[48px] bg-white text-[var(--brand-ink)] rounded-lg text-sm font-medium border border-[var(--brand-mist)] hover:bg-[var(--brand-mist)] active:bg-gray-100 transition-colors"
         >
           Weitere einladen
         </button>
         <button
           type="button"
           onClick={onContinue}
-          className="w-full min-h-[48px] bg-slate-100 text-slate-700 rounded-lg text-sm font-medium hover:bg-slate-200 active:bg-slate-300 transition-colors"
+          className="w-full min-h-[48px] bg-gray-100 text-gray-700 rounded-lg text-sm font-medium hover:bg-gray-200 active:bg-gray-300 transition-colors"
         >
           Weiter →
         </button>
@@ -462,8 +462,10 @@ function Step2Invite({ onDone, onSkip }: Step2Props) {
   } | null>(null);
 
   const inputClass = (field: keyof typeof errors) =>
-    `w-full px-3 py-3 text-sm rounded-lg border bg-white text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:border-transparent transition-colors ${
-      errors[field] ? "border-red-400 focus:ring-red-400" : "border-slate-300 focus:ring-blue-500"
+    `w-full px-3 py-3 text-sm rounded-lg border bg-white text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:border-transparent transition-colors ${
+      errors[field]
+        ? "border-red-400 focus:ring-red-400"
+        : "border-gray-300 focus:ring-[var(--color-info)]"
     }`;
 
   function validate() {
@@ -559,8 +561,8 @@ function Step2Invite({ onDone, onSkip }: Step2Props) {
   return (
     <div className="space-y-4">
       <div>
-        <h2 className="text-lg font-semibold text-slate-800 mb-1">Ersten Mitarbeiter einladen</h2>
-        <p className="text-sm text-slate-500">
+        <h2 className="text-lg font-semibold text-gray-800 mb-1">Ersten Mitarbeiter einladen</h2>
+        <p className="text-sm text-gray-500">
           Laden Sie Ihr erstes Teammitglied ein. Sie können jederzeit weitere unter{" "}
           <strong>Mitarbeitende</strong> einladen.
         </p>
@@ -570,7 +572,7 @@ function Step2Invite({ onDone, onSkip }: Step2Props) {
         <div>
           <label
             htmlFor={`${uid}-firstName`}
-            className="block text-sm font-medium text-slate-700 mb-1"
+            className="block text-sm font-medium text-gray-700 mb-1"
           >
             Vorname{" "}
             <span aria-hidden="true" className="text-red-500">
@@ -599,7 +601,7 @@ function Step2Invite({ onDone, onSkip }: Step2Props) {
         <div>
           <label
             htmlFor={`${uid}-lastName`}
-            className="block text-sm font-medium text-slate-700 mb-1"
+            className="block text-sm font-medium text-gray-700 mb-1"
           >
             Nachname{" "}
             <span aria-hidden="true" className="text-red-500">
@@ -628,7 +630,7 @@ function Step2Invite({ onDone, onSkip }: Step2Props) {
       </div>
 
       <div>
-        <label htmlFor={`${uid}-email`} className="block text-sm font-medium text-slate-700 mb-1">
+        <label htmlFor={`${uid}-email`} className="block text-sm font-medium text-gray-700 mb-1">
           E-Mail-Adresse{" "}
           <span aria-hidden="true" className="text-red-500">
             *
@@ -655,7 +657,7 @@ function Step2Invite({ onDone, onSkip }: Step2Props) {
       </div>
 
       <div>
-        <label htmlFor={`${uid}-role`} className="block text-sm font-medium text-slate-700 mb-1">
+        <label htmlFor={`${uid}-role`} className="block text-sm font-medium text-gray-700 mb-1">
           Rolle
         </label>
         <select
@@ -686,7 +688,7 @@ function Step2Invite({ onDone, onSkip }: Step2Props) {
           type="button"
           onClick={handleInvite}
           disabled={isLoading}
-          className="w-full min-h-[48px] bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-700 active:bg-blue-800 disabled:opacity-50 disabled:cursor-not-allowed transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2"
+          className="w-full min-h-[48px] bg-[var(--brand-ink)] text-white rounded-lg text-sm font-medium hover:bg-[var(--brand-slate)] active:bg-[var(--brand-slate)] disabled:opacity-50 disabled:cursor-not-allowed transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-info)] focus-visible:ring-offset-2"
         >
           {isLoading ? "Einladung läuft…" : "+ Einladungslink"}
         </button>
@@ -694,7 +696,7 @@ function Step2Invite({ onDone, onSkip }: Step2Props) {
           type="button"
           onClick={onSkip}
           disabled={isLoading}
-          className="w-full min-h-[48px] bg-white text-slate-600 rounded-lg text-sm font-medium border border-slate-200 hover:bg-slate-50 active:bg-slate-100 disabled:opacity-50 transition-colors"
+          className="w-full min-h-[48px] bg-white text-gray-600 rounded-lg text-sm font-medium border border-gray-200 hover:bg-gray-50 active:bg-gray-100 disabled:opacity-50 transition-colors"
         >
           Jetzt überspringen
         </button>
@@ -724,7 +726,7 @@ const GUIDANCE_CARDS = [
     ),
     title: "Touren planen",
     description: "Planen Sie Ihre ersten Pflegetouren",
-    color: "bg-blue-50 text-blue-600 border-blue-100",
+    color: "bg-[var(--brand-mist)] text-[var(--brand-ink)] border-gray-100",
   },
   {
     href: "/patienten",
@@ -850,8 +852,8 @@ function Step3Done({ tenantName }: Step3DoneProps) {
 
         {/* Heading */}
         <div>
-          <h2 className="text-xl font-bold text-slate-900 mb-1">Willkommen bei Aivio!</h2>
-          <p className="text-base font-medium text-slate-700 mb-1">
+          <h2 className="text-xl font-bold text-gray-900 mb-1">Willkommen bei Aivio!</h2>
+          <p className="text-base font-medium text-gray-700 mb-1">
             Ihr Pflegedienst ist eingerichtet.
           </p>
           {tenantName && (
@@ -861,7 +863,7 @@ function Step3Done({ tenantName }: Step3DoneProps) {
 
         {/* Was jetzt? guidance cards */}
         <div className="text-left">
-          <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-3">
+          <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-3">
             Was jetzt?
           </p>
           <div className="space-y-3">
@@ -873,11 +875,11 @@ function Step3Done({ tenantName }: Step3DoneProps) {
               >
                 <div className="flex-shrink-0">{card.icon}</div>
                 <div>
-                  <p className="text-sm font-semibold text-slate-800">{card.title}</p>
-                  <p className="text-xs text-slate-500 mt-0.5">{card.description}</p>
+                  <p className="text-sm font-semibold text-gray-800">{card.title}</p>
+                  <p className="text-xs text-gray-500 mt-0.5">{card.description}</p>
                 </div>
                 <svg
-                  className="w-4 h-4 text-slate-400 ml-auto flex-shrink-0"
+                  className="w-4 h-4 text-gray-400 ml-auto flex-shrink-0"
                   fill="none"
                   viewBox="0 0 24 24"
                   stroke="currentColor"
@@ -896,14 +898,14 @@ function Step3Done({ tenantName }: Step3DoneProps) {
           <button
             type="button"
             onClick={handleToDashboard}
-            className="w-full min-h-[48px] bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-700 active:bg-blue-800 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2"
+            className="w-full min-h-[48px] bg-[var(--brand-ink)] text-white rounded-lg text-sm font-medium hover:bg-[var(--brand-slate)] active:bg-[var(--brand-slate)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-info)] focus-visible:ring-offset-2"
           >
             Zum Dashboard →
           </button>
           <button
             type="button"
             onClick={handleToDashboard}
-            className="w-full text-sm text-slate-500 hover:text-slate-700 py-2 transition-colors underline underline-offset-2"
+            className="w-full text-sm text-gray-500 hover:text-gray-700 py-2 transition-colors underline underline-offset-2"
           >
             Rundgang überspringen
           </button>
@@ -941,13 +943,13 @@ export default function OnboardingWizard() {
   return (
     <div className="w-full max-w-lg">
       <div className="text-center mb-2">
-        <h1 className="text-xl font-bold text-slate-900">Aivio Health</h1>
-        <p className="text-slate-500 text-sm mt-0.5">Schnelleinrichtung</p>
+        <h1 className="text-xl font-bold text-gray-900">Aivio Health</h1>
+        <p className="text-gray-500 text-sm mt-0.5">Schnelleinrichtung</p>
       </div>
 
       <StepIndicator current={step} />
 
-      <div className="bg-white rounded-xl border border-slate-200 p-6 sm:p-8">
+      <div className="bg-white rounded-xl border border-gray-200 p-6 sm:p-8">
         {step === 0 && (
           <>
             <Step1Review onTenantNameChange={setTenantName} />
@@ -955,7 +957,7 @@ export default function OnboardingWizard() {
               <button
                 type="button"
                 onClick={() => setStep(1)}
-                className="w-full min-h-[48px] bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-700 active:bg-blue-800 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2"
+                className="w-full min-h-[48px] bg-[var(--brand-ink)] text-white rounded-lg text-sm font-medium hover:bg-[var(--brand-slate)] active:bg-[var(--brand-slate)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-info)] focus-visible:ring-offset-2"
               >
                 Alles korrekt, weiter →
               </button>
@@ -968,7 +970,7 @@ export default function OnboardingWizard() {
         {step === 2 && <Step3Done tenantName={tenantName} />}
       </div>
 
-      <p className="text-center text-xs text-slate-400 mt-6">
+      <p className="text-center text-xs text-gray-400 mt-6">
         Aivio Health · DSGVO-konform · Daten in der EU
       </p>
     </div>

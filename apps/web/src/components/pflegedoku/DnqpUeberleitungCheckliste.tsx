@@ -86,8 +86,8 @@ export function DnqpUeberleitungCheckliste({
     <div className="space-y-4">
       <h3 className="text-lg font-semibold">Schritt 3: DNQP-Überleitung Checkliste</h3>
 
-      <div className="bg-blue-50 p-3 rounded-md">
-        <p className="text-sm text-blue-700">
+      <div className="bg-[var(--brand-mist)] p-3 rounded-md">
+        <p className="text-sm text-[var(--brand-ink)]">
           <strong>Hinweis:</strong> Bevor die Überleitung abgeschlossen werden kann, müssen alle
           Punkte der Checkliste erfüllt sein.
         </p>

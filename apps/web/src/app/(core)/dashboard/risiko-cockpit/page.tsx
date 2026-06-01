@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useMemo, Suspense } from "react";
+import { Suspense, useEffect, useState, useMemo } from "react";
 import { useSearchParams } from "next/navigation";
 import { Heatmap } from "@/components/dashboard/risk-cockpit/Heatmap";
 import { FilterBar } from "@/components/dashboard/risk-cockpit/FilterBar";
@@ -123,7 +123,7 @@ const MOCK_DATA: RiskCockpitData = {
   },
 };
 
-function RiskCockpitPageInner() {
+function RiskCockpitContent() {
   const [data, setData] = useState<RiskCockpitData | null>(null);
   const [loading, setLoading] = useState(true);
   const searchParams = useSearchParams();
@@ -136,7 +136,7 @@ function RiskCockpitPageInner() {
     async function fetchData() {
       try {
         // Try to fetch from API, fall back to mock data
-        const response = await apiClient.get<RiskCockpitData>("/api/v1/dashboards/risk-cockpit");
+        const response = await apiClient.get<RiskCockpitData>("/api/v1/dashboard/risk-cockpit");
         setData(response);
       } catch (error) {
         console.log("Using mock data for risk cockpit");
@@ -179,10 +179,10 @@ function RiskCockpitPageInner() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950">
-      <div className="sticky top-0 z-20 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-700 px-4 sm:px-6 py-4">
-        <h1 className="text-xl font-semibold text-slate-900 dark:text-slate-50">Risiko-Cockpit</h1>
-        <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-950">
+      <div className="sticky top-0 z-20 bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-700 px-4 sm:px-6 py-4">
+        <h1 className="text-xl font-semibold text-gray-900 dark:text-gray-50">Risiko-Cockpit</h1>
+        <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
           Assessment-Übersicht für alle Klienten
         </p>
       </div>
@@ -191,7 +191,7 @@ function RiskCockpitPageInner() {
 
       {loading ? (
         <div className="flex items-center justify-center h-64">
-          <p className="text-slate-400">Laden…</p>
+          <p className="text-gray-400">Laden…</p>
         </div>
       ) : (
         <div className="p-4 sm:p-6">
@@ -200,25 +200,25 @@ function RiskCockpitPageInner() {
               <div className="mb-4 flex gap-4 text-sm">
                 <div className="flex items-center gap-2">
                   <div className="w-3 h-3 rounded bg-green-500" />
-                  <span className="text-slate-600 dark:text-slate-400">Aktuell</span>
+                  <span className="text-gray-600 dark:text-gray-400">Aktuell</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <div className="w-3 h-3 rounded bg-yellow-500" />
-                  <span className="text-slate-600 dark:text-slate-400">Bald fällig</span>
+                  <span className="text-gray-600 dark:text-gray-400">Bald fällig</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <div className="w-3 h-3 rounded bg-red-500" />
-                  <span className="text-slate-600 dark:text-slate-400">Überfällig</span>
+                  <span className="text-gray-600 dark:text-gray-400">Überfällig</span>
                 </div>
               </div>
               <Heatmap clients={filteredClients} onCellClick={handleCellClick} />
-              <p className="mt-4 text-sm text-slate-500 dark:text-slate-400">
+              <p className="mt-4 text-sm text-gray-500 dark:text-gray-400">
                 {filteredClients.length} von {data.clients.length} Klienten angezeigt
               </p>
             </>
           ) : (
             <div className="text-center py-12">
-              <p className="text-slate-500 dark:text-slate-400">
+              <p className="text-gray-500 dark:text-gray-400">
                 {tourToday || overdue || dueSoon
                   ? "Keine Klienten entsprechen den aktuellen Filtern."
                   : "Keine Klienten vorhanden."}
@@ -236,11 +236,11 @@ export default function RiskCockpitPage() {
     <Suspense
       fallback={
         <div className="flex items-center justify-center h-64">
-          <p className="text-slate-400">Laden…</p>
+          <p className="text-gray-400">Laden…</p>
         </div>
       }
     >
-      <RiskCockpitPageInner />
+      <RiskCockpitContent />
     </Suspense>
   );
 }

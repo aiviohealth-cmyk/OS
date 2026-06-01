@@ -35,15 +35,15 @@ export function FilterBar({ tourToday = false, overdue = false, dueSoon = false 
   const isActive = tourToday || overdue || dueSoon;
 
   return (
-    <div className="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-700 p-4">
+    <div className="bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-700 p-4">
       <div className="flex flex-wrap gap-3">
         <button
           type="button"
           onClick={() => updateFilters({ tourToday: !tourToday })}
           className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
             tourToday
-              ? "bg-blue-600 text-white"
-              : "bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700"
+              ? "bg-[var(--brand-ink)] text-white"
+              : "bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700"
           }`}
         >
           Tour heute
@@ -54,7 +54,7 @@ export function FilterBar({ tourToday = false, overdue = false, dueSoon = false 
           className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
             overdue
               ? "bg-red-600 text-white"
-              : "bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700"
+              : "bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700"
           }`}
         >
           Überfällig
@@ -65,7 +65,7 @@ export function FilterBar({ tourToday = false, overdue = false, dueSoon = false 
           className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
             dueSoon
               ? "bg-yellow-600 text-white"
-              : "bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700"
+              : "bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700"
           }`}
         >
           Bald fällig
@@ -74,7 +74,7 @@ export function FilterBar({ tourToday = false, overdue = false, dueSoon = false 
           <button
             type="button"
             onClick={() => updateFilters({ tourToday: false, overdue: false, dueSoon: false })}
-            className="px-4 py-2 rounded-lg text-sm font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"
+            className="px-4 py-2 rounded-lg text-sm font-medium text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800"
           >
             Zurücksetzen
           </button>

@@ -313,7 +313,7 @@ export default function FuhrparkPage() {
               id="status-filter"
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value as Vehicle["status"] | "")}
-              className="w-full border border-gray-300 rounded px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full border border-gray-300 rounded px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-[var(--color-info)]"
             >
               <option value="">Alle</option>
               <option value="active">Aktiv</option>
@@ -334,7 +334,7 @@ export default function FuhrparkPage() {
               id="capacity-filter"
               value={capacityFilter}
               onChange={(e) => setCapacityFilter(e.target.value as typeof capacityFilter)}
-              className="w-full border border-gray-300 rounded px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full border border-gray-300 rounded px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-[var(--color-info)]"
             >
               <option value="">Alle</option>
               <option value="≤4">≤4 Plätze</option>
@@ -349,12 +349,12 @@ export default function FuhrparkPage() {
           <div className="flex items-center gap-2 mt-4 pt-4 border-t border-gray-200">
             <span className="text-sm text-gray-600">Aktive Filter:</span>
             {debouncedSearch && (
-              <span className="inline-flex items-center gap-1 px-2 py-1 bg-blue-100 text-blue-800 text-xs rounded">
+              <span className="inline-flex items-center gap-1 px-2 py-1 bg-gray-100 text-[var(--brand-slate)] text-xs rounded">
                 Suche: "{debouncedSearch}"
                 <button
                   type="button"
                   onClick={() => setSearchQuery("")}
-                  className="ml-1 hover:text-blue-600"
+                  className="ml-1 hover:text-[var(--brand-ink)]"
                 >
                   ×
                 </button>
@@ -423,7 +423,7 @@ export default function FuhrparkPage() {
                   type="button"
                   className={`w-full text-left p-3 border rounded-lg cursor-pointer transition ${
                     selectedVehicle?.id === vehicle.id
-                      ? "border-blue-500 bg-blue-50"
+                      ? "border-[var(--brand-ink)] bg-[var(--brand-mist)]"
                       : "border-gray-200 hover:border-gray-300"
                   }`}
                   onClick={() => {
@@ -491,7 +491,7 @@ export default function FuhrparkPage() {
                 <h3 className="font-medium mb-2">Aktueller Fahrer</h3>
                 {drivers.length > 0 ? (
                   <div className="flex items-center gap-2">
-                    <span className="text-blue-600">
+                    <span className="text-[var(--brand-ink)]">
                       {users.find((u) => u.id === drivers[0]?.userId)?.name || drivers[0]?.userId}
                     </span>
                   </div>
@@ -583,7 +583,7 @@ export default function FuhrparkPage() {
               <div className="mt-6">
                 <div className="flex items-center gap-2 mb-3">
                   <h3 className="font-medium">Tourhistorie</h3>
-                  <span className="px-2 py-1 text-xs bg-blue-100 text-blue-800 rounded">
+                  <span className="px-2 py-1 text-xs bg-gray-100 text-[var(--brand-slate)] rounded">
                     Aus Tourenplanung
                   </span>
                 </div>

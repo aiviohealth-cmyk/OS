@@ -215,7 +215,7 @@ export default function ExpertStandardPage() {
           <button
             type="button"
             onClick={() => router.back()}
-            className="text-blue-600 hover:underline"
+            className="text-[var(--brand-ink)] hover:underline"
           >
             Zurück
           </button>
@@ -235,7 +235,7 @@ export default function ExpertStandardPage() {
           </p>
           <Link
             href={`/doku/${patientId}/wounds`}
-            className="block w-full py-3 bg-blue-600 text-white rounded-lg font-semibold hover:bg-blue-700 text-sm"
+            className="block w-full py-3 bg-[var(--brand-ink)] text-white rounded-lg font-semibold hover:bg-[var(--brand-slate)] text-sm"
           >
             Zur Wunddokumentation
           </Link>
@@ -347,7 +347,7 @@ export default function ExpertStandardPage() {
           type="button"
           onClick={handleSave}
           disabled={saving}
-          className="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-semibold hover:bg-blue-700 disabled:opacity-50"
+          className="px-4 py-2 bg-[var(--brand-ink)] text-white rounded-lg text-sm font-semibold hover:bg-[var(--brand-slate)] disabled:opacity-50"
         >
           {saving ? "..." : "Speichern"}
         </button>
@@ -363,7 +363,7 @@ export default function ExpertStandardPage() {
               className={[
                 "flex-shrink-0 px-3 py-1.5 rounded-full text-xs font-medium transition-colors",
                 s === standard
-                  ? "bg-blue-600 text-white"
+                  ? "bg-[var(--brand-ink)] text-white"
                   : "bg-gray-100 text-gray-600 hover:bg-gray-200",
               ].join(" ")}
             >
@@ -435,8 +435,8 @@ export default function ExpertStandardPage() {
                           className={[
                             "p-2.5 rounded-lg border text-left text-xs transition-colors",
                             bradenScores[cat.id] === opt.value
-                              ? "bg-blue-600 text-white border-blue-600"
-                              : "border-gray-200 text-gray-700 hover:border-blue-300",
+                              ? "bg-[var(--brand-ink)] text-white border-[var(--brand-ink)]"
+                              : "border-gray-200 text-gray-700 hover:border-gray-300",
                           ].join(" ")}
                         >
                           <span className="font-bold">{opt.value}</span> — {opt.label}
@@ -454,7 +454,7 @@ export default function ExpertStandardPage() {
                 onChange={(e) => setLagerungsplan(e.target.value)}
                 rows={3}
                 placeholder="Lagerungsintervall, Hilfsmittel, Besonderheiten..."
-                className="w-full p-3 border border-gray-300 rounded-lg text-sm resize-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="w-full p-3 border border-gray-300 rounded-lg text-sm resize-none focus:ring-2 focus:ring-[var(--color-info)] focus:border-transparent"
               />
             </div>
             <div className="bg-white rounded-xl border border-gray-200 p-4">
@@ -464,7 +464,7 @@ export default function ExpertStandardPage() {
                 onChange={(e) => setHautinspektion(e.target.value)}
                 rows={3}
                 placeholder="Befund der Hautinspektion (Rötungen, Druckstellen, Mazerationen...)..."
-                className="w-full p-3 border border-gray-300 rounded-lg text-sm resize-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="w-full p-3 border border-gray-300 rounded-lg text-sm resize-none focus:ring-2 focus:ring-[var(--color-info)] focus:border-transparent"
               />
             </div>
           </>
@@ -538,7 +538,7 @@ export default function ExpertStandardPage() {
                 <button
                   type="button"
                   onClick={() => setSturzMeasures((p) => [...p, ""])}
-                  className="text-sm text-blue-600 font-medium hover:underline"
+                  className="text-sm text-[var(--brand-ink)] font-medium hover:underline"
                 >
                   + Maßnahme
                 </button>
@@ -556,7 +556,7 @@ export default function ExpertStandardPage() {
                         setSturzMeasures(copy);
                       }}
                       placeholder={`Maßnahme ${i + 1}...`}
-                      className="flex-1 p-2.5 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                      className="flex-1 p-2.5 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[var(--color-info)] focus:border-transparent"
                     />
                     {sturzMeasures.length > 1 && (
                       <button
@@ -594,8 +594,8 @@ export default function ExpertStandardPage() {
                           className={[
                             "flex-1 py-2 rounded-lg border text-sm font-semibold transition-colors",
                             mnaScores[item.id] === score
-                              ? "bg-blue-600 text-white border-blue-600"
-                              : "border-gray-200 text-gray-700 hover:border-blue-300",
+                              ? "bg-[var(--brand-ink)] text-white border-[var(--brand-ink)]"
+                              : "border-gray-200 text-gray-700 hover:border-gray-300",
                           ].join(" ")}
                         >
                           {score}
@@ -621,7 +621,7 @@ export default function ExpertStandardPage() {
                     type="number"
                     value={bmiWeight}
                     onChange={(e) => setBmiWeight(e.target.value)}
-                    className="w-full p-3 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    className="w-full p-3 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[var(--color-info)] focus:border-transparent"
                     inputMode="decimal"
                   />
                 </div>
@@ -637,14 +637,14 @@ export default function ExpertStandardPage() {
                     type="number"
                     value={bmiHeight}
                     onChange={(e) => setBmiHeight(e.target.value)}
-                    className="w-full p-3 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    className="w-full p-3 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[var(--color-info)] focus:border-transparent"
                     inputMode="decimal"
                   />
                 </div>
               </div>
               {bmiWeight && bmiHeight && (
-                <div className="p-3 bg-blue-50 rounded-lg text-center">
-                  <p className="text-sm text-blue-700 font-medium">
+                <div className="p-3 bg-[var(--brand-mist)] rounded-lg text-center">
+                  <p className="text-sm text-[var(--brand-ink)] font-medium">
                     BMI: {(Number(bmiWeight) / (Number(bmiHeight) / 100) ** 2).toFixed(1)} kg/m²
                   </p>
                 </div>
@@ -657,7 +657,7 @@ export default function ExpertStandardPage() {
                 onChange={(e) => setTrinkprotokoll(e.target.value)}
                 rows={3}
                 placeholder="Flüssigkeitsbilanz, Besonderheiten beim Trinken..."
-                className="w-full p-3 border border-gray-300 rounded-lg text-sm resize-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="w-full p-3 border border-gray-300 rounded-lg text-sm resize-none focus:ring-2 focus:ring-[var(--color-info)] focus:border-transparent"
               />
             </div>
           </>
@@ -680,7 +680,7 @@ export default function ExpertStandardPage() {
                   step={1}
                   value={nrsScore}
                   onChange={(e) => setNrsScore(Number(e.target.value))}
-                  className="w-full h-3 accent-blue-600"
+                  className="w-full h-3 accent-[var(--color-info)]"
                 />
                 <div className="flex justify-between text-xs text-gray-400 mt-1">
                   {Array.from({ length: 11 }, (_, i) => (
@@ -701,7 +701,7 @@ export default function ExpertStandardPage() {
                 onChange={(e) => setSchmerztagebuch(e.target.value)}
                 rows={3}
                 placeholder="Schmerzbeschreibung, Lokalisation, Qualität, Auslöser, Linderung..."
-                className="w-full p-3 border border-gray-300 rounded-lg text-sm resize-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="w-full p-3 border border-gray-300 rounded-lg text-sm resize-none focus:ring-2 focus:ring-[var(--color-info)] focus:border-transparent"
               />
             </div>
             <div className="bg-white rounded-xl border border-gray-200 p-4">
@@ -711,7 +711,7 @@ export default function ExpertStandardPage() {
                 onChange={(e) => setBedarfsmedikation(e.target.value)}
                 rows={2}
                 placeholder="Medikament, Dosis, Zeitpunkt der Gabe..."
-                className="w-full p-3 border border-gray-300 rounded-lg text-sm resize-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="w-full p-3 border border-gray-300 rounded-lg text-sm resize-none focus:ring-2 focus:ring-[var(--color-info)] focus:border-transparent"
               />
             </div>
           </>
@@ -731,8 +731,8 @@ export default function ExpertStandardPage() {
                     className={[
                       "w-full text-left p-3 rounded-lg border text-sm transition-colors",
                       kontinenzProfil === profile
-                        ? "bg-blue-600 text-white border-blue-600"
-                        : "border-gray-200 text-gray-700 hover:border-blue-300",
+                        ? "bg-[var(--brand-ink)] text-white border-[var(--brand-ink)]"
+                        : "border-gray-200 text-gray-700 hover:border-gray-300",
                     ].join(" ")}
                   >
                     {profile}
@@ -747,7 +747,7 @@ export default function ExpertStandardPage() {
                 onChange={(e) => setMiktionsprotokoll(e.target.value)}
                 rows={4}
                 placeholder="Miktionsfrequenz, Uhrzeit, Menge, Inkontinenz-Episoden..."
-                className="w-full p-3 border border-gray-300 rounded-lg text-sm resize-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="w-full p-3 border border-gray-300 rounded-lg text-sm resize-none focus:ring-2 focus:ring-[var(--color-info)] focus:border-transparent"
               />
             </div>
           </>

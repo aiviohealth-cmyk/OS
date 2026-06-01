@@ -74,15 +74,15 @@ export const PflegevertragDetailView: React.FC<PflegevertragDetailViewProps> = (
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-slate-50 dark:bg-slate-900 flex items-center justify-center">
-        <p className="text-body text-slate-500 dark:text-slate-400">Wird geladen…</p>
+      <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex items-center justify-center">
+        <p className="text-body text-gray-500 dark:text-gray-400">Wird geladen…</p>
       </div>
     );
   }
 
   if (error || !contract) {
     return (
-      <div className="min-h-screen bg-slate-50 dark:bg-slate-900 flex items-center justify-center p-4">
+      <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex items-center justify-center p-4">
         <div className="text-center space-y-3">
           <p className="text-body text-error-600 dark:text-error-400">
             {error ?? "Nicht gefunden"}
@@ -96,19 +96,19 @@ export const PflegevertragDetailView: React.FC<PflegevertragDetailViewProps> = (
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-900 pb-20">
-      <div className="sticky top-0 bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 px-4 py-3 z-10">
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 pb-20">
+      <div className="sticky top-0 bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 px-4 py-3 z-10">
         <div className="flex items-center gap-3">
           <button
             type="button"
             onClick={() => router.push("/vertraege")}
-            className="min-w-[44px] min-h-[44px] flex items-center justify-center text-slate-600 dark:text-slate-400"
+            className="min-w-[44px] min-h-[44px] flex items-center justify-center text-gray-600 dark:text-gray-400"
             aria-label="Zurück"
           >
             ←
           </button>
           <div className="flex-1">
-            <h1 className="text-h2 font-bold text-slate-900 dark:text-slate-50">
+            <h1 className="text-h2 font-bold text-gray-900 dark:text-gray-50">
               {contract.contractNumber}
             </h1>
           </div>
@@ -120,34 +120,34 @@ export const PflegevertragDetailView: React.FC<PflegevertragDetailViewProps> = (
         {/* Overview */}
         <Card>
           <CardHeader>
-            <h2 className="text-h3 font-semibold text-slate-900 dark:text-slate-50">Übersicht</h2>
+            <h2 className="text-h3 font-semibold text-gray-900 dark:text-gray-50">Übersicht</h2>
           </CardHeader>
           <CardContent>
             <dl className="space-y-2 text-sm">
               <div className="flex justify-between">
-                <dt className="text-slate-500 dark:text-slate-400">Gültig ab</dt>
-                <dd className="font-medium text-slate-900 dark:text-slate-100">
+                <dt className="text-gray-500 dark:text-gray-400">Gültig ab</dt>
+                <dd className="font-medium text-gray-900 dark:text-gray-100">
                   {new Date(contract.validFrom).toLocaleDateString("de-DE")}
                 </dd>
               </div>
               {contract.validTo && (
                 <div className="flex justify-between">
-                  <dt className="text-slate-500 dark:text-slate-400">Gültig bis</dt>
-                  <dd className="font-medium text-slate-900 dark:text-slate-100">
+                  <dt className="text-gray-500 dark:text-gray-400">Gültig bis</dt>
+                  <dd className="font-medium text-gray-900 dark:text-gray-100">
                     {new Date(contract.validTo).toLocaleDateString("de-DE")}
                   </dd>
                 </div>
               )}
               {contract.careGoals && (
                 <div>
-                  <dt className="text-slate-500 dark:text-slate-400 mb-1">Pflegeziele</dt>
-                  <dd className="text-slate-900 dark:text-slate-100">{contract.careGoals}</dd>
+                  <dt className="text-gray-500 dark:text-gray-400 mb-1">Pflegeziele</dt>
+                  <dd className="text-gray-900 dark:text-gray-100">{contract.careGoals}</dd>
                 </div>
               )}
               {contract.paymentTerms && (
                 <div>
-                  <dt className="text-slate-500 dark:text-slate-400 mb-1">Zahlungsbedingungen</dt>
-                  <dd className="text-slate-900 dark:text-slate-100">{contract.paymentTerms}</dd>
+                  <dt className="text-gray-500 dark:text-gray-400 mb-1">Zahlungsbedingungen</dt>
+                  <dd className="text-gray-900 dark:text-gray-100">{contract.paymentTerms}</dd>
                 </div>
               )}
             </dl>
@@ -157,21 +157,21 @@ export const PflegevertragDetailView: React.FC<PflegevertragDetailViewProps> = (
         {/* Leistungen */}
         <Card>
           <CardHeader>
-            <h2 className="text-h3 font-semibold text-slate-900 dark:text-slate-50">
+            <h2 className="text-h3 font-semibold text-gray-900 dark:text-gray-50">
               Leistungen ({contract.leistungen.length})
             </h2>
           </CardHeader>
           <CardContent>
             {contract.leistungen.length === 0 ? (
-              <p className="text-sm text-slate-500 dark:text-slate-400">Keine Leistungen.</p>
+              <p className="text-sm text-gray-500 dark:text-gray-400">Keine Leistungen.</p>
             ) : (
               contract.leistungen.map((l) => (
                 <div
                   key={l.id}
-                  className="flex justify-between py-2 border-b border-slate-100 dark:border-slate-700 last:border-0 text-sm"
+                  className="flex justify-between py-2 border-b border-gray-100 dark:border-gray-700 last:border-0 text-sm"
                 >
-                  <span className="text-slate-900 dark:text-slate-100">{l.description}</span>
-                  <span className="text-slate-500 dark:text-slate-400">
+                  <span className="text-gray-900 dark:text-gray-100">{l.description}</span>
+                  <span className="text-gray-500 dark:text-gray-400">
                     {l.unitsPerPeriod}×{" "}
                     {l.frequency === "daily"
                       ? "tägl."
@@ -188,15 +188,13 @@ export const PflegevertragDetailView: React.FC<PflegevertragDetailViewProps> = (
         {/* Signatures */}
         <Card>
           <CardHeader>
-            <h2 className="text-h3 font-semibold text-slate-900 dark:text-slate-50">
+            <h2 className="text-h3 font-semibold text-gray-900 dark:text-gray-50">
               Unterschriften
             </h2>
           </CardHeader>
           <CardContent className="space-y-3">
             {contract.signatures.length === 0 ? (
-              <p className="text-sm text-slate-500 dark:text-slate-400">
-                Noch keine Unterschriften.
-              </p>
+              <p className="text-sm text-gray-500 dark:text-gray-400">Noch keine Unterschriften.</p>
             ) : (
               contract.signatures.map((sig) => <SignatureCard key={sig.id} signature={sig} />)
             )}
@@ -217,12 +215,12 @@ export const PflegevertragDetailView: React.FC<PflegevertragDetailViewProps> = (
                 <div className="grid grid-cols-2 gap-3">
                   <div>
                     {/* biome-ignore lint/a11y/noLabelWithoutControl: label for adjacent sibling input; htmlFor not feasible without stable id */}
-                    <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
+                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                       Name des Unterzeichners
                     </label>
                     <input
                       type="text"
-                      className="w-full min-h-[44px] px-3 py-2 text-sm border border-slate-300 dark:border-slate-600 rounded-md bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100"
+                      className="w-full min-h-[44px] px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100"
                       value={signerName}
                       onChange={(e) => setSignerName(e.target.value)}
                       placeholder="Vor- und Nachname"
@@ -230,11 +228,11 @@ export const PflegevertragDetailView: React.FC<PflegevertragDetailViewProps> = (
                   </div>
                   <div>
                     {/* biome-ignore lint/a11y/noLabelWithoutControl: label for adjacent sibling select; htmlFor not feasible without stable id */}
-                    <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
+                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                       Rolle
                     </label>
                     <select
-                      className="w-full min-h-[44px] px-3 py-2 text-sm border border-slate-300 dark:border-slate-600 rounded-md bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100"
+                      className="w-full min-h-[44px] px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100"
                       value={signerRole}
                       onChange={(e) => setSignerRole(e.target.value as SignerRole)}
                     >

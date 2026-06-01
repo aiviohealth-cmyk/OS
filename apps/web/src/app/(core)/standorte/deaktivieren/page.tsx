@@ -61,13 +61,13 @@ function DeaktivierenContent() {
   };
 
   if (loading) {
-    return <div className="p-4 text-center text-slate-500">Lädt…</div>;
+    return <div className="p-4 text-center text-gray-500">Lädt…</div>;
   }
 
   if (!subTenant) {
     return (
       <div className="max-w-md mx-auto p-8 text-center">
-        <p className="text-slate-500">Standort nicht gefunden.</p>
+        <p className="text-gray-500">Standort nicht gefunden.</p>
         <Button
           variant="secondary"
           className="mt-4"
@@ -81,7 +81,7 @@ function DeaktivierenContent() {
 
   return (
     <div className="max-w-md mx-auto p-8 text-center">
-      <p className="text-slate-500">Teilmandant nicht gefunden.</p>
+      <p className="text-gray-500">Teilmandant nicht gefunden.</p>
       <Button variant="secondary" className="mt-4" onClick={() => router.push("/standorte/liste")}>
         Zurück zur Liste
       </Button>
@@ -93,7 +93,7 @@ function DeaktivierenContent() {
 
 export default function StandortDeaktivieren() {
   return (
-    <Suspense fallback={<div className="p-4 text-center text-slate-500">Lädt…</div>}>
+    <Suspense fallback={<div className="p-4 text-center text-gray-500">Lädt…</div>}>
       <DeaktivierenContent />
     </Suspense>
   );

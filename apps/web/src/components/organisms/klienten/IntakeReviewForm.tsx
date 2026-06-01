@@ -329,7 +329,7 @@ export function IntakeReviewForm({
         <button
           type="submit"
           disabled={submitState === "saving"}
-          className="w-full py-5 bg-blue-600 text-white font-bold text-lg rounded-2xl shadow-md active:scale-95 transition-transform focus:outline-none focus:ring-4 focus:ring-blue-300 disabled:opacity-60"
+          className="w-full py-5 bg-brand-ink text-white font-bold text-lg rounded-2xl shadow-md active:scale-95 transition-transform focus:outline-none focus:ring-4 focus:ring-brand-ink disabled:opacity-60 hover:bg-brand-slate"
         >
           {submitState === "saving" ? "Wird gespeichert…" : "Klient anlegen"}
         </button>
@@ -465,7 +465,7 @@ function methodBadge(method: IntakeMethod): string {
 // ── Small building blocks ─────────────────────────────────────────────────────
 
 const inputClass =
-  "w-full border border-gray-200 rounded-xl px-3 py-3 text-base text-gray-900 placeholder-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-400 bg-white";
+  "w-full border border-gray-200 rounded-xl px-3 py-3 text-base text-gray-900 placeholder-gray-300 focus:outline-none focus:ring-2 focus:ring-brand-ink bg-white";
 
 function FormField({
   label,
@@ -503,10 +503,10 @@ function SectionHeader({
 }) {
   return (
     <div className="flex items-center gap-2 mt-2">
-      <span className="text-blue-500">{icon}</span>
+      <span className="text-brand-ink">{icon}</span>
       <span className="font-semibold text-gray-800 text-base">{title}</span>
       {badge && (
-        <span className="text-xs bg-blue-100 text-blue-700 px-2 py-0.5 rounded-full font-medium">
+        <span className="text-xs bg-brand-mist text-brand-ink px-2 py-0.5 rounded-full font-medium">
           {badge}
         </span>
       )}

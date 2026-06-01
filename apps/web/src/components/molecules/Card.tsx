@@ -11,11 +11,11 @@ export const Card = React.forwardRef<HTMLDivElement, CardProps>(
       <div
         ref={ref}
         className={`
-        rounded-md bg-white dark:bg-slate-900
-        border border-slate-200 dark:border-slate-800
+        rounded-md bg-white dark:bg-gray-900
+        border border-gray-200 dark:border-gray-800
         shadow-sm
         ${hoverable ? "hover:shadow-md" : ""}
-        ${interactive ? "cursor-pointer transition-all hover:shadow-md hover:border-slate-300 dark:hover:border-slate-700" : ""}
+        ${interactive ? "cursor-pointer transition-all hover:shadow-md hover:border-gray-300 dark:hover:border-gray-700" : ""}
         ${className}
       `}
         {...props}
@@ -33,7 +33,7 @@ interface CardHeaderProps extends React.HTMLAttributes<HTMLDivElement> {}
 export const CardHeader: React.FC<CardHeaderProps> = ({ className, children, ...props }) => {
   return (
     <div
-      className={`px-4 py-3 border-b border-slate-200 dark:border-slate-800 ${className}`}
+      className={`px-4 py-3 border-b border-gray-200 dark:border-gray-800 ${className}`}
       {...props}
     >
       {children}
@@ -60,7 +60,7 @@ interface CardFooterProps extends React.HTMLAttributes<HTMLDivElement> {}
 export const CardFooter: React.FC<CardFooterProps> = ({ className, children, ...props }) => {
   return (
     <div
-      className={`px-4 py-3 border-t border-slate-200 dark:border-slate-800 ${className}`}
+      className={`px-4 py-3 border-t border-gray-200 dark:border-gray-800 ${className}`}
       {...props}
     >
       {children}

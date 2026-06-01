@@ -84,12 +84,9 @@ export const NewTourDialog: React.FC<NewTourDialogProps> = ({ isOpen, onClose, o
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 m-0 w-full h-full max-w-none max-h-none border-none bg-transparent"
       aria-labelledby="new-tour-title"
     >
-      <div className="w-full max-w-md rounded-xl bg-white dark:bg-slate-900 shadow-xl">
-        <div className="border-b border-slate-200 dark:border-slate-700 px-6 py-4">
-          <h2
-            id="new-tour-title"
-            className="text-lg font-semibold text-slate-900 dark:text-slate-50"
-          >
+      <div className="w-full max-w-md rounded-xl bg-white dark:bg-gray-900 shadow-xl">
+        <div className="border-b border-gray-200 dark:border-gray-700 px-6 py-4">
+          <h2 id="new-tour-title" className="text-lg font-semibold text-gray-900 dark:text-gray-50">
             Neue Tour anlegen
           </h2>
         </div>
@@ -98,7 +95,7 @@ export const NewTourDialog: React.FC<NewTourDialogProps> = ({ isOpen, onClose, o
           <div>
             <label
               htmlFor="nurseName"
-              className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5"
+              className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5"
             >
               Mitarbeiter/in
             </label>
@@ -109,14 +106,14 @@ export const NewTourDialog: React.FC<NewTourDialogProps> = ({ isOpen, onClose, o
               value={nurseName}
               onChange={(e) => setNurseName(e.target.value)}
               placeholder="z.B. Anna Schmidt"
-              className="w-full rounded-md border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 px-3 py-2 text-sm text-slate-900 dark:text-slate-50 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-primary-500"
+              className="w-full rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 px-3 py-2 text-sm text-gray-900 dark:text-gray-50 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-primary-500"
             />
           </div>
 
           <div>
             <label
               htmlFor="selectedDate"
-              className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5"
+              className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5"
             >
               Datum
             </label>
@@ -125,14 +122,14 @@ export const NewTourDialog: React.FC<NewTourDialogProps> = ({ isOpen, onClose, o
               type="date"
               value={selectedDate}
               onChange={(e) => setSelectedDate(e.target.value)}
-              className="w-full rounded-md border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 px-3 py-2 text-sm text-slate-900 dark:text-slate-50 focus:outline-none focus:ring-2 focus:ring-primary-500"
+              className="w-full rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 px-3 py-2 text-sm text-gray-900 dark:text-gray-50 focus:outline-none focus:ring-2 focus:ring-primary-500"
             />
           </div>
 
           <div>
             <label
               htmlFor="startTime"
-              className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5"
+              className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5"
             >
               Tourstart
             </label>
@@ -141,7 +138,7 @@ export const NewTourDialog: React.FC<NewTourDialogProps> = ({ isOpen, onClose, o
               type="time"
               value={startTime}
               onChange={(e) => setStartTime(e.target.value)}
-              className="w-full rounded-md border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 px-3 py-2 text-sm text-slate-900 dark:text-slate-50 focus:outline-none focus:ring-2 focus:ring-primary-500"
+              className="w-full rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 px-3 py-2 text-sm text-gray-900 dark:text-gray-50 focus:outline-none focus:ring-2 focus:ring-primary-500"
             />
           </div>
 
@@ -149,7 +146,7 @@ export const NewTourDialog: React.FC<NewTourDialogProps> = ({ isOpen, onClose, o
             <div className="flex items-center justify-between mb-1.5">
               <label
                 htmlFor="vehicle"
-                className="block text-sm font-medium text-slate-700 dark:text-slate-300"
+                className="block text-sm font-medium text-gray-700 dark:text-gray-300"
               >
                 Fahrzeug
               </label>
@@ -166,7 +163,7 @@ export const NewTourDialog: React.FC<NewTourDialogProps> = ({ isOpen, onClose, o
               id="vehicle"
               value={vehicleId}
               onChange={(e) => setVehicleId(e.target.value)}
-              className="w-full rounded-md border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 px-3 py-2 text-sm text-slate-900 dark:text-slate-50 focus:outline-none focus:ring-2 focus:ring-primary-500"
+              className="w-full rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 px-3 py-2 text-sm text-gray-900 dark:text-gray-50 focus:outline-none focus:ring-2 focus:ring-primary-500"
             >
               <option value="">Kein Fahrzeug</option>
               {isLoadingVehicles && <option>Lade Fahrzeuge...</option>}
@@ -195,7 +192,7 @@ export const NewTourDialog: React.FC<NewTourDialogProps> = ({ isOpen, onClose, o
             <button
               type="button"
               onClick={onClose}
-              className="flex-1 rounded-md border border-slate-300 dark:border-slate-600 px-4 py-2 text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
+              className="flex-1 rounded-md border border-gray-300 dark:border-gray-600 px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors"
             >
               Abbrechen
             </button>

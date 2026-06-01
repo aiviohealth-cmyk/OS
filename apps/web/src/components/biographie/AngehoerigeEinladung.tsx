@@ -124,7 +124,7 @@ export function AngehoerigeEinladung({ patientId, onClose }: AngehoerigeEinladun
             type="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm"
+            className="w-full rounded-md border-gray-300 shadow-sm focus:border-[var(--brand-ink)] focus:ring-[var(--color-info)] text-sm"
             placeholder="angehoeriger@example.com"
           />
         </div>
@@ -137,7 +137,7 @@ export function AngehoerigeEinladung({ patientId, onClose }: AngehoerigeEinladun
             id="role"
             value={role}
             onChange={(e) => setRole(e.target.value as ContactRole)}
-            className="w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm"
+            className="w-full rounded-md border-gray-300 shadow-sm focus:border-[var(--brand-ink)] focus:ring-[var(--color-info)] text-sm"
           >
             <option value="family">Angehöriger / Familienmitglied</option>
             <option value="tandem-care">Tandem-Care (geteilte Betreuung)</option>
@@ -157,7 +157,7 @@ export function AngehoerigeEinladung({ patientId, onClose }: AngehoerigeEinladun
             type="date"
             value={consentDate}
             onChange={(e) => setConsentDate(e.target.value)}
-            className="w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm"
+            className="w-full rounded-md border-gray-300 shadow-sm focus:border-[var(--brand-ink)] focus:ring-[var(--color-info)] text-sm"
           />
           <p className="text-xs text-gray-500 mt-1">
             Datum der Einwilligung des Klienten zur Datenfreigabe
@@ -170,8 +170,8 @@ export function AngehoerigeEinladung({ patientId, onClose }: AngehoerigeEinladun
           </div>
         )}
 
-        <div className="mb-4 p-3 bg-blue-50 border border-blue-200 rounded-md">
-          <p className="text-xs text-blue-800">
+        <div className="mb-4 p-3 bg-[var(--brand-mist)] border border-[var(--brand-mist)] rounded-md">
+          <p className="text-xs text-[var(--brand-slate)]">
             <strong>Wichtig:</strong> Die Einladung kann nur mit ausdrücklicher Zustimmung des
             Klienten versendet werden. Bitte dokumentieren Sie das Consent-Gespräch.
           </p>
@@ -189,7 +189,7 @@ export function AngehoerigeEinladung({ patientId, onClose }: AngehoerigeEinladun
             type="button"
             onClick={handleSave}
             disabled={saving}
-            className="px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-md hover:bg-blue-700 disabled:opacity-50"
+            className="px-4 py-2 text-sm font-medium text-white bg-[var(--brand-ink)] rounded-md hover:bg-[var(--brand-slate)] disabled:opacity-50"
           >
             {saving ? "Sende..." : "Einladung senden"}
           </button>

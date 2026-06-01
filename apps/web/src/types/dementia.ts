@@ -35,7 +35,7 @@ export interface MoodStatus {
 
 export const MOOD_STATUS_OPTIONS: MoodStatus[] = [
   { id: "happy", code: "happy", label: "Fröhlich", color: "bg-green-100 text-green-700" },
-  { id: "calm", code: "calm", label: "Ruhig", color: "bg-blue-100 text-blue-700" },
+  { id: "calm", code: "calm", label: "Ruhig", color: "bg-gray-100 text-[var(--brand-ink)]" },
   { id: "sad", code: "sad", label: "Traurig", color: "bg-gray-100 text-gray-700" },
   { id: "anxious", code: "anxious", label: "Ängstlich", color: "bg-yellow-100 text-yellow-700" },
   { id: "angry", code: "angry", label: "Verärgert", color: "bg-red-100 text-red-700" },

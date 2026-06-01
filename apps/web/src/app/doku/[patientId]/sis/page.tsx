@@ -167,7 +167,7 @@ export default function SISPage() {
           type="button"
           onClick={handleSave}
           disabled={saving}
-          className="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-semibold hover:bg-blue-700 disabled:opacity-50"
+          className="px-4 py-2 bg-[var(--brand-ink)] text-white rounded-lg text-sm font-semibold hover:bg-[var(--brand-slate)] disabled:opacity-50"
         >
           {saving ? "Speichern..." : "Speichern"}
         </button>
@@ -212,7 +212,7 @@ export default function SISPage() {
             onChange={(e) => setMainProblem(e.target.value)}
             rows={2}
             placeholder="Was ist das zentrale Problem / die Hauptdiagnose?"
-            className="w-full p-3 border border-gray-300 rounded-lg text-sm resize-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="w-full p-3 border border-gray-300 rounded-lg text-sm resize-none focus:ring-2 focus:ring-[var(--color-info)] focus:border-transparent"
           />
         </div>
 
@@ -241,7 +241,7 @@ export default function SISPage() {
                 onChange={(e) => updateField(field.id, "assessment", e.target.value)}
                 rows={2}
                 placeholder="Befund / Beobachtung..."
-                className="w-full p-3 border border-gray-300 rounded-lg text-sm resize-none focus:ring-2 focus:ring-blue-500 focus:border-transparent mb-3"
+                className="w-full p-3 border border-gray-300 rounded-lg text-sm resize-none focus:ring-2 focus:ring-[var(--color-info)] focus:border-transparent mb-3"
               />
 
               <div className="flex gap-2 mb-3">
@@ -268,7 +268,7 @@ export default function SISPage() {
                   onChange={(e) => updateField(field.id, "measures", e.target.value)}
                   rows={2}
                   placeholder="Abgeleitete Maßnahmen..."
-                  className="w-full p-3 border border-gray-300 rounded-lg text-sm resize-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="w-full p-3 border border-gray-300 rounded-lg text-sm resize-none focus:ring-2 focus:ring-[var(--color-info)] focus:border-transparent"
                 />
               )}
             </div>

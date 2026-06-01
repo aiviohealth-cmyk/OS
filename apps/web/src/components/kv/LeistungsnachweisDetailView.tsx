@@ -63,15 +63,15 @@ export const LeistungsnachweisDetailView: React.FC<LeistungsnachweisDetailViewPr
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-slate-50 dark:bg-slate-900 flex items-center justify-center">
-        <p className="text-body text-slate-500 dark:text-slate-400">Wird geladen…</p>
+      <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex items-center justify-center">
+        <p className="text-body text-gray-500 dark:text-gray-400">Wird geladen…</p>
       </div>
     );
   }
 
   if (error || !record) {
     return (
-      <div className="min-h-screen bg-slate-50 dark:bg-slate-900 flex items-center justify-center p-4">
+      <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex items-center justify-center p-4">
         <div className="text-center space-y-3">
           <p className="text-body text-error-600 dark:text-error-400">
             {error ?? "Nicht gefunden"}
@@ -87,22 +87,20 @@ export const LeistungsnachweisDetailView: React.FC<LeistungsnachweisDetailViewPr
   const canSign = record.status === "draft" || record.status === "signed";
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-900 pb-20">
-      <div className="sticky top-0 bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 px-4 py-3 z-10">
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 pb-20">
+      <div className="sticky top-0 bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 px-4 py-3 z-10">
         <div className="flex items-center gap-3">
           <button
             type="button"
             onClick={() => router.push("/leistungsnachweise")}
-            className="min-w-[44px] min-h-[44px] flex items-center justify-center text-slate-600 dark:text-slate-400"
+            className="min-w-[44px] min-h-[44px] flex items-center justify-center text-gray-600 dark:text-gray-400"
             aria-label="Zurück"
           >
             ←
           </button>
           <div className="flex-1">
-            <h1 className="text-h2 font-bold text-slate-900 dark:text-slate-50">
-              Leistungsnachweis
-            </h1>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
+            <h1 className="text-h2 font-bold text-gray-900 dark:text-gray-50">Leistungsnachweis</h1>
+            <p className="text-xs text-gray-500 dark:text-gray-400">
               {new Date(record.serviceDate).toLocaleDateString("de-DE")}
             </p>
           </div>
@@ -114,19 +112,19 @@ export const LeistungsnachweisDetailView: React.FC<LeistungsnachweisDetailViewPr
         {/* Overview */}
         <Card>
           <CardHeader>
-            <h2 className="text-h3 font-semibold text-slate-900 dark:text-slate-50">Details</h2>
+            <h2 className="text-h3 font-semibold text-gray-900 dark:text-gray-50">Details</h2>
           </CardHeader>
           <CardContent>
             <dl className="space-y-2 text-sm">
               <div className="flex justify-between">
-                <dt className="text-slate-500 dark:text-slate-400">Leistungsdatum</dt>
-                <dd className="font-medium text-slate-900 dark:text-slate-100">
+                <dt className="text-gray-500 dark:text-gray-400">Leistungsdatum</dt>
+                <dd className="font-medium text-gray-900 dark:text-gray-100">
                   {new Date(record.serviceDate).toLocaleDateString("de-DE")}
                 </dd>
               </div>
               {record.signedAt && (
                 <div className="flex justify-between">
-                  <dt className="text-slate-500 dark:text-slate-400">Unterzeichnet</dt>
+                  <dt className="text-gray-500 dark:text-gray-400">Unterzeichnet</dt>
                   <dd className="font-medium text-success-700 dark:text-success-300">
                     {new Date(record.signedAt).toLocaleString("de-DE")}
                   </dd>
@@ -139,13 +137,13 @@ export const LeistungsnachweisDetailView: React.FC<LeistungsnachweisDetailViewPr
         {/* Items */}
         <Card>
           <CardHeader>
-            <h2 className="text-h3 font-semibold text-slate-900 dark:text-slate-50">
+            <h2 className="text-h3 font-semibold text-gray-900 dark:text-gray-50">
               Erbrachte Leistungen ({record.items.length})
             </h2>
           </CardHeader>
           <CardContent>
             {record.items.length === 0 ? (
-              <p className="text-sm text-slate-500 dark:text-slate-400">Keine Positionen.</p>
+              <p className="text-sm text-gray-500 dark:text-gray-400">Keine Positionen.</p>
             ) : (
               record.items.map((item) => <ServiceRecordItemRow key={item.id} item={item} />)
             )}
@@ -155,15 +153,13 @@ export const LeistungsnachweisDetailView: React.FC<LeistungsnachweisDetailViewPr
         {/* Signatures */}
         <Card>
           <CardHeader>
-            <h2 className="text-h3 font-semibold text-slate-900 dark:text-slate-50">
+            <h2 className="text-h3 font-semibold text-gray-900 dark:text-gray-50">
               Unterschriften
             </h2>
           </CardHeader>
           <CardContent className="space-y-3">
             {record.signatures.length === 0 ? (
-              <p className="text-sm text-slate-500 dark:text-slate-400">
-                Noch keine Unterschriften.
-              </p>
+              <p className="text-sm text-gray-500 dark:text-gray-400">Noch keine Unterschriften.</p>
             ) : (
               record.signatures.map((sig) => <SignatureCard key={sig.id} signature={sig} />)
             )}
@@ -184,12 +180,12 @@ export const LeistungsnachweisDetailView: React.FC<LeistungsnachweisDetailViewPr
                 <div className="grid grid-cols-2 gap-3">
                   <div>
                     {/* biome-ignore lint/a11y/noLabelWithoutControl: label for adjacent sibling input; htmlFor not feasible without stable id */}
-                    <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
+                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                       Name
                     </label>
                     <input
                       type="text"
-                      className="w-full min-h-[44px] px-3 py-2 text-sm border border-slate-300 dark:border-slate-600 rounded-md bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100"
+                      className="w-full min-h-[44px] px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100"
                       value={signerName}
                       onChange={(e) => setSignerName(e.target.value)}
                       placeholder="Vor- und Nachname"
@@ -197,11 +193,11 @@ export const LeistungsnachweisDetailView: React.FC<LeistungsnachweisDetailViewPr
                   </div>
                   <div>
                     {/* biome-ignore lint/a11y/noLabelWithoutControl: label for adjacent sibling select; htmlFor not feasible without stable id */}
-                    <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
+                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                       Rolle
                     </label>
                     <select
-                      className="w-full min-h-[44px] px-3 py-2 text-sm border border-slate-300 dark:border-slate-600 rounded-md bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100"
+                      className="w-full min-h-[44px] px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100"
                       value={signerRole}
                       onChange={(e) => setSignerRole(e.target.value as SignerRole)}
                     >

@@ -44,8 +44,8 @@ export function DementiaNoteInput({
         onBlur={handleBlur}
         placeholder={placeholder}
         rows={isFocused ? 4 : 2}
-        className={`w-full px-3 py-2 border rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all ${
-          isFocused ? "border-blue-500" : "border-gray-300"
+        className={`w-full px-3 py-2 border rounded-lg text-sm focus:ring-2 focus:ring-[var(--color-info)] focus:border-[var(--brand-ink)] transition-all ${
+          isFocused ? "border-[var(--brand-ink)]" : "border-gray-300"
         }`}
       />
       {isFocused && (

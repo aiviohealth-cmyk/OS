@@ -73,14 +73,14 @@ export default function Gruppenansicht() {
   }, []);
 
   if (loading) {
-    return <div className="p-4 text-center text-slate-500">Lädt…</div>;
+    return <div className="p-4 text-center text-gray-500">Lädt…</div>;
   }
 
   return (
     <div className="max-w-4xl mx-auto">
-      <h1 className="text-xl font-bold text-slate-900 dark:text-slate-50 mb-6">Gruppenansicht</h1>
+      <h1 className="text-xl font-bold text-gray-900 dark:text-gray-50 mb-6">Gruppenansicht</h1>
       {tenantData.length === 0 ? (
-        <div className="text-center py-12 text-slate-500">
+        <div className="text-center py-12 text-gray-500">
           <p>Keine Mandanten mit Teilmandanten gefunden.</p>
         </div>
       ) : (
@@ -88,21 +88,19 @@ export default function Gruppenansicht() {
           {tenantData.map(({ tenant, subTenants }) => (
             <div
               key={tenant.id}
-              className="bg-white dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-700 overflow-hidden"
+              className="bg-white dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-700 overflow-hidden"
             >
-              <div className="px-4 py-3 bg-slate-50 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700">
-                <h2 className="font-semibold text-slate-900 dark:text-slate-50">{tenant.name}</h2>
+              <div className="px-4 py-3 bg-gray-50 dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700">
+                <h2 className="font-semibold text-gray-900 dark:text-gray-50">{tenant.name}</h2>
               </div>
               {subTenants.length === 0 ? (
-                <div className="p-4 text-slate-500">Keine Teilmandanten</div>
+                <div className="p-4 text-gray-500">Keine Teilmandanten</div>
               ) : (
-                <div className="divide-y divide-slate-200 dark:divide-slate-700">
+                <div className="divide-y divide-gray-200 dark:divide-gray-700">
                   {subTenants.map((sub) => (
                     <div key={sub.id} className="flex items-center justify-between p-4">
                       <div>
-                        <h3 className="font-medium text-slate-900 dark:text-slate-50">
-                          {sub.name}
-                        </h3>
+                        <h3 className="font-medium text-gray-900 dark:text-gray-50">{sub.name}</h3>
                       </div>
                       <StatusBadge status={sub.status} />
                     </div>

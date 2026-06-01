@@ -259,7 +259,7 @@ export function QrIntakeFlow({ mode, onData, onCancel }: QrIntakeFlowProps) {
               <span className="absolute top-0 right-0 w-8 h-8 border-t-4 border-r-4 border-white rounded-tr-lg" />
               <span className="absolute bottom-0 left-0 w-8 h-8 border-b-4 border-l-4 border-white rounded-bl-lg" />
               <span className="absolute bottom-0 right-0 w-8 h-8 border-b-4 border-r-4 border-white rounded-br-lg" />
-              <div className="absolute inset-x-0 top-1/2 h-0.5 bg-blue-400/70 animate-scan" />
+              <div className="absolute inset-x-0 top-1/2 h-0.5 bg-brand-ink/70 animate-scan" />
             </div>
           </div>
         </div>
@@ -305,7 +305,7 @@ export function QrIntakeFlow({ mode, onData, onCancel }: QrIntakeFlowProps) {
           <button
             type="button"
             onClick={startScan}
-            className="w-full py-4 bg-blue-600 text-white font-semibold rounded-xl active:scale-95 transition-transform"
+            className="w-full py-4 bg-brand-ink text-white font-semibold rounded-xl active:scale-95 transition-transform hover:bg-brand-slate"
           >
             Erneut versuchen
           </button>
@@ -324,18 +324,18 @@ export function QrIntakeFlow({ mode, onData, onCancel }: QrIntakeFlowProps) {
   // idle
   return (
     <div className="flex flex-col items-center gap-6 py-8 text-center px-4">
-      <div className="w-24 h-24 bg-blue-50 rounded-full flex items-center justify-center">
-        <QrCodeIcon className="w-12 h-12 text-blue-500" />
+      <div className="w-24 h-24 bg-brand-mist rounded-full flex items-center justify-center">
+        <QrCodeIcon className="w-12 h-12 text-brand-ink" />
       </div>
       <div>
         <h3 className="font-semibold text-gray-900 text-lg">{label.title}</h3>
         <p className="text-sm text-gray-500 mt-1 leading-relaxed">{label.subtitle}</p>
       </div>
-      <div className="bg-blue-50 rounded-2xl p-4 w-full text-left">
-        <p className="text-xs font-semibold text-blue-700 uppercase tracking-wide mb-2">
+      <div className="bg-brand-mist rounded-2xl p-4 w-full text-left">
+        <p className="text-xs font-semibold text-brand-ink uppercase tracking-wide mb-2">
           Übertragene Felder
         </p>
-        <ul className="text-sm text-blue-800 space-y-1">
+        <ul className="text-sm text-gray-700 space-y-1">
           {label.fields.map((f) => (
             <li key={f}>• {f}</li>
           ))}
@@ -344,7 +344,7 @@ export function QrIntakeFlow({ mode, onData, onCancel }: QrIntakeFlowProps) {
       <button
         type="button"
         onClick={startScan}
-        className="w-full py-5 bg-blue-600 text-white font-bold text-lg rounded-2xl shadow-md active:scale-95 transition-transform focus:outline-none focus:ring-4 focus:ring-blue-300"
+        className="w-full py-5 bg-brand-ink text-white font-bold text-lg rounded-2xl shadow-md active:scale-95 transition-transform focus:outline-none focus:ring-4 focus:ring-brand-ink"
       >
         Kamera starten
       </button>

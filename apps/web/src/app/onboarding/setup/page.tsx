@@ -8,7 +8,7 @@ export const metadata: Metadata = {
 
 export default function SetupPage() {
   return (
-    <main className="min-h-screen bg-slate-50 flex items-start justify-center py-8 px-4">
+    <main className="min-h-screen bg-gray-50 flex items-start justify-center py-8 px-4">
       <Suspense>
         <SetupWizard />
       </Suspense>

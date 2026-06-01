@@ -35,7 +35,7 @@ export function PatientContactsList({ patientId }: PatientContactsListProps) {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center py-8">
-        <div className="w-6 h-6 border-2 border-blue-600 border-t-transparent rounded-full animate-spin" />
+        <div className="w-6 h-6 border-2 border-[var(--brand-ink)] border-t-transparent rounded-full animate-spin" />
         <span className="ml-2 text-sm text-gray-500">Lade Kontakte...</span>
       </div>
     );
@@ -147,7 +147,7 @@ export function PatientContactsList({ patientId }: PatientContactsListProps) {
                   onChange={(e) =>
                     setEditingContact((prev) => prev && { ...prev, firstName: e.target.value })
                   }
-                  className="w-full px-3 py-1.5 border border-gray-300 rounded text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-3 py-1.5 border border-gray-300 rounded text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-info)]"
                 />
               </div>
               <div>
@@ -164,7 +164,7 @@ export function PatientContactsList({ patientId }: PatientContactsListProps) {
                   onChange={(e) =>
                     setEditingContact((prev) => prev && { ...prev, lastName: e.target.value })
                   }
-                  className="w-full px-3 py-1.5 border border-gray-300 rounded text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-3 py-1.5 border border-gray-300 rounded text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-info)]"
                 />
               </div>
             </div>
@@ -188,7 +188,7 @@ export function PatientContactsList({ patientId }: PatientContactsListProps) {
                       }
                   )
                 }
-                className="w-full px-3 py-1.5 border border-gray-300 rounded text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full px-3 py-1.5 border border-gray-300 rounded text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-info)]"
               >
                 {(Object.keys(RELATIONSHIP_LABELS) as ContactType[]).map((key) => (
                   <option key={key} value={key}>
@@ -213,7 +213,7 @@ export function PatientContactsList({ patientId }: PatientContactsListProps) {
                   onChange={(e) =>
                     setEditingContact((prev) => prev && { ...prev, phone: e.target.value })
                   }
-                  className="w-full px-3 py-1.5 border border-gray-300 rounded text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-3 py-1.5 border border-gray-300 rounded text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-info)]"
                 />
               </div>
               <div>
@@ -230,7 +230,7 @@ export function PatientContactsList({ patientId }: PatientContactsListProps) {
                   onChange={(e) =>
                     setEditingContact((prev) => prev && { ...prev, email: e.target.value })
                   }
-                  className="w-full px-3 py-1.5 border border-gray-300 rounded text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-3 py-1.5 border border-gray-300 rounded text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-info)]"
                 />
               </div>
             </div>
@@ -246,7 +246,7 @@ export function PatientContactsList({ patientId }: PatientContactsListProps) {
                   setEditingContact((prev) => prev && { ...prev, notes: e.target.value })
                 }
                 rows={3}
-                className="w-full px-3 py-1.5 border border-gray-300 rounded text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full px-3 py-1.5 border border-gray-300 rounded text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-info)]"
               />
             </div>
           </div>
@@ -262,7 +262,7 @@ export function PatientContactsList({ patientId }: PatientContactsListProps) {
             <button
               type="button"
               onClick={handleSave}
-              className="px-3 py-1.5 text-sm font-medium text-white bg-blue-600 rounded hover:bg-blue-700"
+              className="px-3 py-1.5 text-sm font-medium text-white bg-[var(--brand-ink)] rounded hover:bg-[var(--brand-slate)]"
             >
               Speichern
             </button>
@@ -280,7 +280,7 @@ export function PatientContactsList({ patientId }: PatientContactsListProps) {
           <button
             type="button"
             onClick={handleAdd}
-            className="mt-3 inline-flex items-center gap-1.5 px-3 py-1.5 bg-blue-600 text-white text-xs font-semibold rounded-lg hover:bg-blue-700 transition-colors"
+            className="mt-3 inline-flex items-center gap-1.5 px-3 py-1.5 bg-[var(--brand-ink)] text-white text-xs font-semibold rounded-lg hover:bg-[var(--brand-slate)] transition-colors"
           >
             <PlusIcon className="w-3.5 h-3.5" />
             Kontakt
@@ -292,7 +292,7 @@ export function PatientContactsList({ patientId }: PatientContactsListProps) {
             <button
               type="button"
               onClick={handleAdd}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-blue-600 text-white text-xs font-semibold rounded-lg hover:bg-blue-700 transition-colors"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[var(--brand-ink)] text-white text-xs font-semibold rounded-lg hover:bg-[var(--brand-slate)] transition-colors"
             >
               <PlusIcon className="w-3.5 h-3.5" />
               Kontakt

@@ -42,7 +42,7 @@ export function WochentagePicker({
             className={[
               "flex-1 py-1.5 text-sm font-medium rounded-md transition-colors border",
               isSelected
-                ? "bg-blue-600 border-blue-600 text-white"
+                ? "bg-[var(--brand-ink)] border-[var(--brand-ink)] text-white"
                 : "bg-white border-gray-300 text-gray-700 hover:bg-gray-50",
               disabled && "opacity-50 cursor-not-allowed",
             ].join(" ")}

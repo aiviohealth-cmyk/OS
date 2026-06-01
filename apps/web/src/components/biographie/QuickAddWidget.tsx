@@ -71,7 +71,7 @@ export function QuickAddWidget({ activeTab, onSave, onClose }: QuickAddWidgetPro
             id="quickadd-bereich"
             value={selectedTab}
             onChange={(e) => setSelectedTab(e.target.value)}
-            className="w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm"
+            className="w-full rounded-md border-gray-300 shadow-sm focus:border-[var(--brand-ink)] focus:ring-[var(--color-info)] text-sm"
           >
             {Object.entries(TAB_FIELDS).map(([value, label]) => (
               <option key={value} value={value}>
@@ -89,7 +89,7 @@ export function QuickAddWidget({ activeTab, onSave, onClose }: QuickAddWidgetPro
             id="quickadd-inhalt"
             value={inhalt}
             onChange={(e) => setInhalt(e.target.value)}
-            className="w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm"
+            className="w-full rounded-md border-gray-300 shadow-sm focus:border-[var(--brand-ink)] focus:ring-[var(--color-info)] text-sm"
             rows={4}
             placeholder="Schnelleintrag für den aktuellen Besuch..."
           />
@@ -107,7 +107,7 @@ export function QuickAddWidget({ activeTab, onSave, onClose }: QuickAddWidgetPro
             type="button"
             onClick={handleSave}
             disabled={saving || !inhalt.trim()}
-            className="px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-md hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed"
+            className="px-4 py-2 text-sm font-medium text-white bg-[var(--brand-ink)] rounded-md hover:bg-[var(--brand-slate)] disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {saving ? "Speichere..." : "Speichern"}
           </button>

@@ -64,10 +64,10 @@ function ScanOverlay({ onClose }: { onClose: () => void }) {
     >
       <div className="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-8 space-y-6">
         <div className="text-center space-y-2">
-          <div className="w-16 h-16 mx-auto rounded-full bg-blue-100 flex items-center justify-center">
+          <div className="w-16 h-16 mx-auto rounded-full bg-gray-100 flex items-center justify-center">
             {phase === "scanning" ? (
               <svg
-                className="w-8 h-8 text-blue-600 animate-spin"
+                className="w-8 h-8 text-[var(--brand-ink)] animate-spin"
                 fill="none"
                 viewBox="0 0 24 24"
                 aria-hidden="true"
@@ -88,7 +88,7 @@ function ScanOverlay({ onClose }: { onClose: () => void }) {
               </svg>
             ) : (
               <svg
-                className="w-8 h-8 text-slate-500"
+                className="w-8 h-8 text-gray-500"
                 fill="none"
                 viewBox="0 0 24 24"
                 stroke="currentColor"
@@ -103,10 +103,10 @@ function ScanOverlay({ onClose }: { onClose: () => void }) {
               </svg>
             )}
           </div>
-          <h2 className="text-base font-semibold text-slate-900">
+          <h2 className="text-base font-semibold text-gray-900">
             {phase === "scanning" ? "Vorsysteme werden gesucht…" : "Kein Vorsystem gefunden"}
           </h2>
-          <p className="text-sm text-slate-500">
+          <p className="text-sm text-gray-500">
             {phase === "scanning"
               ? "Wir scannen PC und Netzwerk nach installierten Vorsystemen (z.B. Medifox)."
               : "Laden Sie eine Exportdatei aus Ihrem Vorsystem hoch."}
@@ -115,7 +115,7 @@ function ScanOverlay({ onClose }: { onClose: () => void }) {
 
         {phase === "scanning" ? (
           <div
-            className="h-2 bg-slate-200 rounded-full overflow-hidden"
+            className="h-2 bg-gray-200 rounded-full overflow-hidden"
             role="progressbar"
             tabIndex={0}
             aria-valuenow={Math.round(progress)}
@@ -123,7 +123,7 @@ function ScanOverlay({ onClose }: { onClose: () => void }) {
             aria-valuemax={100}
           >
             <div
-              className="h-full bg-blue-600 rounded-full transition-all duration-100"
+              className="h-full bg-[var(--brand-ink)] rounded-full transition-all duration-100"
               style={{ width: `${progress}%` }}
             />
           </div>
@@ -131,7 +131,7 @@ function ScanOverlay({ onClose }: { onClose: () => void }) {
           <button
             type="button"
             onClick={onClose}
-            className="w-full min-h-[48px] bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-700 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+            className="w-full min-h-[48px] bg-[var(--brand-ink)] text-white rounded-lg text-sm font-medium hover:bg-[var(--brand-slate)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-info)]"
           >
             Datei hochladen →
           </button>
@@ -183,8 +183,8 @@ function DropZone({
       <div
         className={`relative border-2 border-dashed rounded-xl p-8 flex flex-col items-center gap-3 transition-colors cursor-pointer ${
           dragOver
-            ? "border-blue-500 bg-blue-50"
-            : "border-slate-300 bg-slate-50 hover:border-blue-400 hover:bg-blue-50"
+            ? "border-[var(--brand-ink)] bg-[var(--brand-mist)]"
+            : "border-gray-300 bg-gray-50 hover:border-gray-400 hover:bg-[var(--brand-mist)]"
         } ${uploading ? "pointer-events-none opacity-50" : ""}`}
         onDragOver={(e) => {
           e.preventDefault();
@@ -200,7 +200,7 @@ function DropZone({
         onKeyDown={(e) => e.key === "Enter" && inputRef.current?.click()}
       >
         <svg
-          className="w-10 h-10 text-slate-400"
+          className="w-10 h-10 text-gray-400"
           fill="none"
           viewBox="0 0 24 24"
           stroke="currentColor"
@@ -214,10 +214,10 @@ function DropZone({
           />
         </svg>
         <div className="text-center">
-          <p className="text-sm font-medium text-slate-700">
+          <p className="text-sm font-medium text-gray-700">
             {uploading ? "Wird verarbeitet…" : "Drag & Drop oder klicken zum Auswählen"}
           </p>
-          <p className="text-xs text-slate-500 mt-1">XML, CSV · max. 50 MB</p>
+          <p className="text-xs text-gray-500 mt-1">XML, CSV · max. 50 MB</p>
         </div>
         <input
           ref={inputRef}
@@ -270,14 +270,14 @@ function DataGrid({
     <div className="overflow-x-auto -mx-2 px-2">
       <table className="w-full min-w-max text-xs">
         <thead>
-          <tr className="border-b border-slate-200">
+          <tr className="border-b border-gray-200">
             <th className="w-10 py-2 text-left">
               <span className="sr-only">Auswahl</span>
             </th>
             {editableFields.map((f) => (
               <th
                 key={f.key}
-                className={`${f.width} py-2 px-1 text-left font-medium text-slate-600`}
+                className={`${f.width} py-2 px-1 text-left font-medium text-gray-600`}
               >
                 {f.label}
               </th>
@@ -291,14 +291,14 @@ function DataGrid({
           {rows.map((row) => (
             <tr
               key={row.id}
-              className={`border-b border-slate-100 ${row.selected ? "bg-blue-50" : ""}`}
+              className={`border-b border-gray-100 ${row.selected ? "bg-[var(--brand-mist)]" : ""}`}
             >
               <td className="py-1.5 pr-2">
                 <input
                   type="checkbox"
                   checked={row.selected}
                   onChange={() => onToggle(row.id)}
-                  className="w-4 h-4 accent-blue-600"
+                  className="w-4 h-4 accent-[var(--color-info)]"
                   aria-label={`${row.vorname} ${row.nachname} auswählen`}
                 />
               </td>
@@ -308,7 +308,7 @@ function DataGrid({
                     type="text"
                     value={String(row[f.key] ?? "")}
                     onChange={(e) => onUpdate(row.id, f.key, e.target.value)}
-                    className="w-full px-1.5 py-1 rounded border border-transparent bg-transparent hover:border-slate-300 focus:border-blue-400 focus:outline-none focus:ring-1 focus:ring-blue-400 text-slate-900 min-h-[32px]"
+                    className="w-full px-1.5 py-1 rounded border border-transparent bg-transparent hover:border-gray-300 focus:border-gray-400 focus:outline-none focus:ring-1 focus:ring-[var(--color-info)] text-gray-900 min-h-[32px]"
                     aria-label={`${f.label} für ${row.vorname} ${row.nachname}`}
                   />
                 </td>
@@ -317,7 +317,7 @@ function DataGrid({
                 <button
                   type="button"
                   onClick={() => onDelete(row.id)}
-                  className="p-1 rounded text-slate-400 hover:text-red-500 hover:bg-red-50 transition-colors"
+                  className="p-1 rounded text-gray-400 hover:text-red-500 hover:bg-red-50 transition-colors"
                   aria-label={`${row.vorname} ${row.nachname} entfernen`}
                 >
                   ×
@@ -365,8 +365,8 @@ function DuplicateModal({
       className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/50 p-0 sm:p-4"
     >
       <div className="bg-white rounded-t-2xl sm:rounded-2xl shadow-2xl w-full sm:max-w-lg max-h-[85vh] flex flex-col">
-        <div className="flex items-center justify-between px-5 pt-5 pb-3 border-b border-slate-200">
-          <h2 className="text-base font-semibold text-slate-900">
+        <div className="flex items-center justify-between px-5 pt-5 pb-3 border-b border-gray-200">
+          <h2 className="text-base font-semibold text-gray-900">
             Mögliche Duplikate ({pairs.length})
           </h2>
         </div>
@@ -374,10 +374,10 @@ function DuplicateModal({
           {pairs.map((pair) => {
             const dec = decisions[pair.id];
             return (
-              <div key={pair.id} className="rounded-xl border border-slate-200 overflow-hidden">
-                <div className="px-4 py-3 bg-slate-50 border-b border-slate-100">
+              <div key={pair.id} className="rounded-xl border border-gray-200 overflow-hidden">
+                <div className="px-4 py-3 bg-gray-50 border-b border-gray-100">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs text-slate-500">
+                    <span className="text-xs text-gray-500">
                       Neu: {pair.newRow.vorname} {pair.newRow.nachname}
                     </span>
                     <span
@@ -386,13 +386,13 @@ function DuplicateModal({
                           ? "bg-red-100 text-red-700"
                           : pair.confidence >= 0.5
                             ? "bg-amber-100 text-amber-700"
-                            : "bg-slate-100 text-slate-600"
+                            : "bg-gray-100 text-gray-600"
                       }`}
                     >
                       {Math.round(pair.confidence * 100)}% Match
                     </span>
                   </div>
-                  <p className="text-xs text-slate-500 mt-0.5">Vorhanden: {pair.existingName}</p>
+                  <p className="text-xs text-gray-500 mt-0.5">Vorhanden: {pair.existingName}</p>
                 </div>
                 <div className="flex gap-2 px-4 py-3">
                   <button
@@ -400,8 +400,8 @@ function DuplicateModal({
                     onClick={() => decide(pair.id, "merge")}
                     className={`flex-1 min-h-[36px] rounded-lg text-xs font-medium border transition-colors ${
                       dec === "merge"
-                        ? "bg-blue-600 border-blue-600 text-white"
-                        : "bg-white border-slate-300 text-slate-700 hover:border-blue-400"
+                        ? "bg-[var(--brand-ink)] border-[var(--brand-ink)] text-white"
+                        : "bg-white border-gray-300 text-gray-700 hover:border-gray-400"
                     }`}
                   >
                     Zusammenführen
@@ -411,8 +411,8 @@ function DuplicateModal({
                     onClick={() => decide(pair.id, "skip")}
                     className={`flex-1 min-h-[36px] rounded-lg text-xs font-medium border transition-colors ${
                       dec === "skip"
-                        ? "bg-slate-600 border-slate-600 text-white"
-                        : "bg-white border-slate-300 text-slate-700 hover:border-slate-400"
+                        ? "bg-gray-600 border-gray-600 text-white"
+                        : "bg-white border-gray-300 text-gray-700 hover:border-gray-400"
                     }`}
                   >
                     Überspringen
@@ -422,11 +422,11 @@ function DuplicateModal({
             );
           })}
         </div>
-        <div className="px-5 pb-5 pt-3 border-t border-slate-200">
+        <div className="px-5 pb-5 pt-3 border-t border-gray-200">
           <button
             type="button"
             onClick={handleConfirm}
-            className="w-full min-h-[48px] bg-blue-600 text-white rounded-xl text-sm font-medium hover:bg-blue-700 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+            className="w-full min-h-[48px] bg-[var(--brand-ink)] text-white rounded-xl text-sm font-medium hover:bg-[var(--brand-slate)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-info)]"
           >
             Bestätigen →
           </button>
@@ -626,9 +626,9 @@ export default function MigrationPanel({ onSkip, onDone }: Props) {
     <div className="space-y-6">
       {/* CTA Phase */}
       {phase === "cta" && (
-        <div className="bg-white rounded-xl border border-slate-200 p-6 sm:p-8 space-y-4">
+        <div className="bg-white rounded-xl border border-gray-200 p-6 sm:p-8 space-y-4">
           <div className="text-center space-y-3">
-            <div className="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-blue-500 to-blue-700 flex items-center justify-center">
+            <div className="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-[var(--brand-ink)] to-[var(--brand-slate)] flex items-center justify-center">
               <svg
                 className="w-8 h-8 text-white"
                 fill="none"
@@ -645,8 +645,8 @@ export default function MigrationPanel({ onSkip, onDone }: Props) {
               </svg>
             </div>
             <div>
-              <h2 className="text-lg font-bold text-slate-900">Daten aus Vorsystem importieren</h2>
-              <p className="text-sm text-slate-500 mt-1">
+              <h2 className="text-lg font-bold text-gray-900">Daten aus Vorsystem importieren</h2>
+              <p className="text-sm text-gray-500 mt-1">
                 Wir suchen nach Medifox und anderen Vorsystemen — oder Sie laden eine Exportdatei
                 hoch.
               </p>
@@ -657,14 +657,14 @@ export default function MigrationPanel({ onSkip, onDone }: Props) {
             <button
               type="button"
               onClick={() => setPhase("scanning")}
-              className="w-full min-h-[48px] bg-blue-600 text-white rounded-xl text-sm font-semibold hover:bg-blue-700 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+              className="w-full min-h-[48px] bg-[var(--brand-ink)] text-white rounded-xl text-sm font-semibold hover:bg-[var(--brand-slate)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-info)]"
             >
               Vorsysteme suchen
             </button>
             <button
               type="button"
               onClick={onSkip}
-              className="w-full min-h-[48px] bg-white text-slate-600 border border-slate-200 rounded-xl text-sm font-medium hover:bg-slate-50 transition-colors"
+              className="w-full min-h-[48px] bg-white text-gray-600 border border-gray-200 rounded-xl text-sm font-medium hover:bg-gray-50 transition-colors"
             >
               Überspringen — später importieren
             </button>
@@ -677,10 +677,10 @@ export default function MigrationPanel({ onSkip, onDone }: Props) {
 
       {/* Upload Phase */}
       {(phase === "upload" || phase === "uploading") && (
-        <div className="bg-white rounded-xl border border-slate-200 p-6 sm:p-8 space-y-4">
+        <div className="bg-white rounded-xl border border-gray-200 p-6 sm:p-8 space-y-4">
           <div>
-            <h2 className="text-lg font-semibold text-slate-800 mb-1">Exportdatei hochladen</h2>
-            <p className="text-sm text-slate-500">
+            <h2 className="text-lg font-semibold text-gray-800 mb-1">Exportdatei hochladen</h2>
+            <p className="text-sm text-gray-500">
               Exportieren Sie Ihre Daten aus dem Vorsystem und laden Sie die Datei hoch (XML oder
               CSV).
             </p>
@@ -688,8 +688,8 @@ export default function MigrationPanel({ onSkip, onDone }: Props) {
           <DropZone onFile={handleFile} uploading={phase === "uploading"} />
           {phase === "uploading" && (
             <div className="flex items-center gap-3">
-              <div className="w-4 h-4 border-2 border-blue-600 border-t-transparent rounded-full animate-spin flex-shrink-0" />
-              <p className="text-sm text-slate-600">Datei wird verarbeitet…</p>
+              <div className="w-4 h-4 border-2 border-[var(--brand-ink)] border-t-transparent rounded-full animate-spin flex-shrink-0" />
+              <p className="text-sm text-gray-600">Datei wird verarbeitet…</p>
             </div>
           )}
           {apiError && (
@@ -700,7 +700,7 @@ export default function MigrationPanel({ onSkip, onDone }: Props) {
           <button
             type="button"
             onClick={onSkip}
-            className="w-full min-h-[44px] text-sm text-slate-500 hover:text-slate-700 transition-colors underline underline-offset-2"
+            className="w-full min-h-[44px] text-sm text-gray-500 hover:text-gray-700 transition-colors underline underline-offset-2"
           >
             Überspringen
           </button>
@@ -709,14 +709,14 @@ export default function MigrationPanel({ onSkip, onDone }: Props) {
 
       {/* Review Phase */}
       {phase === "review" && (
-        <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
-          <div className="px-4 py-4 border-b border-slate-200">
+        <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
+          <div className="px-4 py-4 border-b border-gray-200">
             <div className="flex items-center justify-between gap-4">
               <div>
-                <h2 className="text-base font-semibold text-slate-800">
+                <h2 className="text-base font-semibold text-gray-800">
                   {rows.length} Einträge gefunden
                 </h2>
-                <p className="text-xs text-slate-500 mt-0.5">
+                <p className="text-xs text-gray-500 mt-0.5">
                   Bearbeiten Sie Daten direkt in der Tabelle, bevor Sie importieren.
                 </p>
               </div>
@@ -724,15 +724,15 @@ export default function MigrationPanel({ onSkip, onDone }: Props) {
                 <button
                   type="button"
                   onClick={() => toggleAll(true)}
-                  className="text-xs text-blue-600 hover:underline"
+                  className="text-xs text-[var(--brand-ink)] hover:underline"
                 >
                   Alle
                 </button>
-                <span className="text-slate-300">|</span>
+                <span className="text-gray-300">|</span>
                 <button
                   type="button"
                   onClick={() => toggleAll(false)}
-                  className="text-xs text-slate-500 hover:underline"
+                  className="text-xs text-gray-500 hover:underline"
                 >
                   Keine
                 </button>
@@ -749,14 +749,14 @@ export default function MigrationPanel({ onSkip, onDone }: Props) {
               type="button"
               onClick={() => startImport(true)}
               disabled={selectedCount === 0}
-              className="flex-1 min-h-[48px] bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+              className="flex-1 min-h-[48px] bg-[var(--brand-ink)] text-white rounded-lg text-sm font-medium hover:bg-[var(--brand-slate)] disabled:opacity-50 disabled:cursor-not-allowed transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-info)]"
             >
               Auswahl importieren ({selectedCount})
             </button>
             <button
               type="button"
               onClick={() => startImport(false)}
-              className="flex-1 min-h-[48px] bg-slate-800 text-white rounded-lg text-sm font-medium hover:bg-slate-900 transition-colors"
+              className="flex-1 min-h-[48px] bg-gray-800 text-white rounded-lg text-sm font-medium hover:bg-gray-900 transition-colors"
             >
               Alle importieren ({rows.length})
             </button>
@@ -766,11 +766,11 @@ export default function MigrationPanel({ onSkip, onDone }: Props) {
 
       {/* Importing */}
       {phase === "importing" && (
-        <div className="bg-white rounded-xl border border-slate-200 p-8 text-center space-y-4">
-          <div className="w-12 h-12 mx-auto border-4 border-blue-600 border-t-transparent rounded-full animate-spin" />
-          <p className="text-sm font-medium text-slate-700">Daten werden importiert…</p>
+        <div className="bg-white rounded-xl border border-gray-200 p-8 text-center space-y-4">
+          <div className="w-12 h-12 mx-auto border-4 border-[var(--brand-ink)] border-t-transparent rounded-full animate-spin" />
+          <p className="text-sm font-medium text-gray-700">Daten werden importiert…</p>
           <div
-            className="h-2 bg-slate-200 rounded-full overflow-hidden"
+            className="h-2 bg-gray-200 rounded-full overflow-hidden"
             role="progressbar"
             tabIndex={0}
             aria-valuenow={importProgress}
@@ -778,7 +778,7 @@ export default function MigrationPanel({ onSkip, onDone }: Props) {
             aria-valuemax={100}
           >
             <div
-              className="h-full bg-blue-600 rounded-full transition-all duration-200"
+              className="h-full bg-[var(--brand-ink)] rounded-full transition-all duration-200"
               style={{ width: `${importProgress}%` }}
             />
           </div>
@@ -792,7 +792,7 @@ export default function MigrationPanel({ onSkip, onDone }: Props) {
 
       {/* Done */}
       {phase === "done" && (
-        <div className="bg-white rounded-xl border border-slate-200 p-8 text-center space-y-4">
+        <div className="bg-white rounded-xl border border-gray-200 p-8 text-center space-y-4">
           <div className="w-16 h-16 mx-auto bg-green-100 rounded-full flex items-center justify-center">
             <svg
               className="w-8 h-8 text-green-600"
@@ -808,13 +808,13 @@ export default function MigrationPanel({ onSkip, onDone }: Props) {
             </svg>
           </div>
           <div>
-            <h2 className="text-lg font-bold text-slate-900">Import abgeschlossen!</h2>
-            <p className="text-sm text-slate-500 mt-1">Ihre Daten wurden erfolgreich importiert.</p>
+            <h2 className="text-lg font-bold text-gray-900">Import abgeschlossen!</h2>
+            <p className="text-sm text-gray-500 mt-1">Ihre Daten wurden erfolgreich importiert.</p>
           </div>
           <button
             type="button"
             onClick={onDone}
-            className="w-full min-h-[48px] bg-blue-600 text-white rounded-xl text-sm font-medium hover:bg-blue-700 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+            className="w-full min-h-[48px] bg-[var(--brand-ink)] text-white rounded-xl text-sm font-medium hover:bg-[var(--brand-slate)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-info)]"
           >
             Zum Dashboard →
           </button>

@@ -93,7 +93,7 @@ export function ÜberleitungWizard({ patientId, onComplete, onClose }: Überleit
                     source_type: e.target.value as CareTransition["source_type"],
                   })
                 }
-                className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm"
+                className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-[var(--brand-ink)] focus:ring-[var(--color-info)] sm:text-sm"
               >
                 <option value="">Bitte wählen...</option>
                 <option value="krankenhaus">Krankenhaus</option>
@@ -118,7 +118,7 @@ export function ÜberleitungWizard({ patientId, onComplete, onClose }: Überleit
                     type="text"
                     value={formData.source_name}
                     onChange={(e) => setFormData({ ...formData, source_name: e.target.value })}
-                    className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm"
+                    className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-[var(--brand-ink)] focus:ring-[var(--color-info)] sm:text-sm"
                   />
                 </div>
 
@@ -134,7 +134,7 @@ export function ÜberleitungWizard({ patientId, onComplete, onClose }: Überleit
                     type="text"
                     value={formData.source_contact}
                     onChange={(e) => setFormData({ ...formData, source_contact: e.target.value })}
-                    className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm"
+                    className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-[var(--brand-ink)] focus:ring-[var(--color-info)] sm:text-sm"
                   />
                 </div>
               </>
@@ -152,7 +152,7 @@ export function ÜberleitungWizard({ patientId, onComplete, onClose }: Überleit
                 type="button"
                 onClick={() => setStep(2)}
                 disabled={!formData.source_type}
-                className="px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-md hover:bg-blue-700 disabled:opacity-50"
+                className="px-4 py-2 text-sm font-medium text-white bg-[var(--brand-ink)] rounded-md hover:bg-[var(--brand-slate)] disabled:opacity-50"
               >
                 Weiter
               </button>
@@ -177,12 +177,12 @@ export function ÜberleitungWizard({ patientId, onComplete, onClose }: Überleit
                 type="date"
                 value={formData.transition_date}
                 onChange={(e) => setFormData({ ...formData, transition_date: e.target.value })}
-                className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm"
+                className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-[var(--brand-ink)] focus:ring-[var(--color-info)] sm:text-sm"
               />
             </div>
 
-            <div className="bg-blue-50 p-3 rounded-md">
-              <p className="text-sm text-blue-700">
+            <div className="bg-[var(--brand-mist)] p-3 rounded-md">
+              <p className="text-sm text-[var(--brand-ink)]">
                 <strong>Hinweis:</strong> Nach der Überleitung ist innerhalb von 48 Stunden ein
                 Reassessment erforderlich.
               </p>
@@ -199,7 +199,7 @@ export function ÜberleitungWizard({ patientId, onComplete, onClose }: Überleit
               <button
                 type="button"
                 onClick={() => setStep(3)}
-                className="px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-md hover:bg-blue-700"
+                className="px-4 py-2 text-sm font-medium text-white bg-[var(--brand-ink)] rounded-md hover:bg-[var(--brand-slate)]"
               >
                 Weiter
               </button>
@@ -221,7 +221,7 @@ export function ÜberleitungWizard({ patientId, onComplete, onClose }: Überleit
                 type="text"
                 value={formData.hausarzt_name}
                 onChange={(e) => setFormData({ ...formData, hausarzt_name: e.target.value })}
-                className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm"
+                className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-[var(--brand-ink)] focus:ring-[var(--color-info)] sm:text-sm"
                 placeholder="Dr. Max Mustermann"
               />
             </div>
@@ -238,7 +238,7 @@ export function ÜberleitungWizard({ patientId, onComplete, onClose }: Überleit
                 type="text"
                 value={formData.hausarzt_contact}
                 onChange={(e) => setFormData({ ...formData, hausarzt_contact: e.target.value })}
-                className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm"
+                className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-[var(--brand-ink)] focus:ring-[var(--color-info)] sm:text-sm"
                 placeholder="030 12345678"
               />
             </div>
@@ -254,7 +254,7 @@ export function ÜberleitungWizard({ patientId, onComplete, onClose }: Überleit
               <button
                 type="button"
                 onClick={() => setStep(4)}
-                className="px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-md hover:bg-blue-700"
+                className="px-4 py-2 text-sm font-medium text-white bg-[var(--brand-ink)] rounded-md hover:bg-[var(--brand-slate)]"
               >
                 Weiter
               </button>
@@ -291,7 +291,7 @@ export function ÜberleitungWizard({ patientId, onComplete, onClose }: Überleit
                 id="uw-hkp"
                 value={formData.prescription_id}
                 onChange={(e) => setFormData({ ...formData, prescription_id: e.target.value })}
-                className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm"
+                className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-[var(--brand-ink)] focus:ring-[var(--color-info)] sm:text-sm"
               >
                 <option value="">Keine HKP-Verordnung verknüpfen</option>
                 <option value="new">Neue HKP-Verordnung anlegen</option>
@@ -356,7 +356,7 @@ export function ÜberleitungWizard({ patientId, onComplete, onClose }: Überleit
             </div>
             <div className="w-full bg-gray-200 rounded-full h-2 mt-4">
               <div
-                className="bg-blue-600 h-2 rounded-full transition-all"
+                className="bg-[var(--brand-ink)] h-2 rounded-full transition-all"
                 style={{ width: `${(step / 5) * 100}%` }}
               />
             </div>

@@ -1,6 +1,4 @@
-import type { FastifyRequest, FastifyReply } from "fastify";
-import { PatientsService } from "../services/patients.js";
-import { HkpStatusService } from "../services/patients/hkp-status.service.js";
+import type { FastifyReply, FastifyRequest } from "fastify";
 import {
   PaginationSchema,
   PatientCreateSchema,
@@ -9,6 +7,8 @@ import {
 } from "../../../schemas/stammdaten.js";
 import { EventTypes, EventsService } from "../../events/index.js";
 import { CareInterruptionsService } from "../services/care-interruptions.js";
+import { HkpStatusService } from "../services/patients/hkp-status.service.js";
+import { PatientsService } from "../services/patients.js";
 
 const eventsSvc = new EventsService();
 

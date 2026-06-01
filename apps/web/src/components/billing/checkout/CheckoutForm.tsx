@@ -43,7 +43,7 @@ export function CheckoutForm({ onSuccess }: CheckoutFormProps) {
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
       <div>
-        <h2 className="text-sm font-semibold text-slate-700 dark:text-slate-300 mb-3">
+        <h2 className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-3">
           Zahlungsdetails
         </h2>
         <PaymentElement
@@ -66,7 +66,7 @@ export function CheckoutForm({ onSuccess }: CheckoutFormProps) {
       <button
         type="submit"
         disabled={isLoading || !stripe || !elements}
-        className="w-full rounded-xl bg-blue-600 hover:bg-blue-700 disabled:opacity-60 disabled:cursor-not-allowed text-white font-semibold text-base py-4 transition-colors active:scale-95"
+        className="w-full rounded-xl bg-[var(--brand-ink)] hover:bg-[var(--brand-slate)] disabled:opacity-60 disabled:cursor-not-allowed text-white font-semibold text-base py-4 transition-colors active:scale-95"
       >
         {isLoading ? (
           <span className="flex items-center justify-center gap-2">
@@ -98,7 +98,7 @@ export function CheckoutForm({ onSuccess }: CheckoutFormProps) {
         )}
       </button>
 
-      <p className="text-xs text-center text-slate-400 dark:text-slate-500">
+      <p className="text-xs text-center text-gray-400 dark:text-gray-500">
         Sichere Zahlung über Stripe. 3D Secure (SCA) wird automatisch durchgeführt.
       </p>
     </form>

@@ -79,11 +79,11 @@ export function DraftModeHeader({
 
   return (
     <>
-      <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-4">
+      <div className="bg-[var(--brand-mist)] border border-[var(--brand-mist)] rounded-lg p-4 mb-4">
         <div className="flex items-center justify-between">
           <div>
-            <h3 className="font-semibold text-blue-900">Entwurf v2</h3>
-            <p className="text-sm text-blue-700 mt-1">
+            <h3 className="font-semibold text-[var(--brand-ink)]">Entwurf v2</h3>
+            <p className="text-sm text-[var(--brand-ink)] mt-1">
               Letzte Änderung: {lastModifiedText || "heute"}
             </p>
           </div>
@@ -98,7 +98,7 @@ export function DraftModeHeader({
             <button
               type="button"
               onClick={handleActivate}
-              className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors font-medium text-sm"
+              className="px-4 py-2 bg-[var(--brand-ink)] text-white rounded-md hover:bg-[var(--brand-slate)] transition-colors font-medium text-sm"
             >
               Plan aktivieren ▶
             </button>
@@ -125,7 +125,7 @@ export function DraftModeHeader({
               <button
                 type="button"
                 onClick={confirmActivate}
-                className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors"
+                className="px-4 py-2 bg-[var(--brand-ink)] text-white rounded-md hover:bg-[var(--brand-slate)] transition-colors"
               >
                 Aktivieren
               </button>

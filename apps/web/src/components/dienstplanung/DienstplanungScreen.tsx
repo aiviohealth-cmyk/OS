@@ -484,11 +484,11 @@ function MonatsansichtTab({
             <div className="flex items-center gap-3">
               <span className="font-medium">Schichttyp:</span>
               {[
-                { color: "bg-blue-500", label: "Früh" },
-                { color: "bg-green-500", label: "Spät" },
-                { color: "bg-blue-900", label: "Nacht" },
-                { color: "bg-orange-500", label: "Urlaub" },
-                { color: "bg-red-500", label: "Krank" },
+                { color: "bg-[var(--shift-early)]", label: "Früh" },
+                { color: "bg-[var(--shift-late)]", label: "Spät" },
+                { color: "bg-[var(--shift-night)]", label: "Nacht" },
+                { color: "bg-[var(--shift-vacation)]", label: "Urlaub" },
+                { color: "bg-[var(--color-danger)]", label: "Krank" },
               ].map(({ color, label }) => (
                 <div key={label} className="flex items-center gap-1">
                   <span className={`inline-flex w-4 h-4 rounded ${color}`} />
@@ -535,7 +535,7 @@ function TodayButton({
       disabled={isCurrentMonth}
       className={`px-3 py-2 text-sm font-medium rounded-lg border ${
         isCurrentMonth
-          ? "bg-blue-50 border-blue-200 text-blue-600 cursor-not-allowed"
+          ? "bg-[var(--brand-mist)] border-[var(--brand-mist)] text-[var(--brand-ink)] cursor-not-allowed"
           : "bg-white border-gray-300 text-gray-700 hover:bg-gray-50"
       }`}
       aria-label="Heute"

@@ -24,7 +24,7 @@ test.describe("Billing Module E2E", () => {
 
     // Select LK01
     await page.click("button:has-text('LK01')");
-    expect(page.locator("button:has-text('LK01')")).toHaveClass(/bg-blue-500/);
+    expect(page.locator("button:has-text('LK01')")).toHaveClass(/bg-\[var\(--shift-early\)\]/);
 
     // Set date to today
     const today = new Date().toISOString().split("T")[0];
@@ -45,7 +45,9 @@ test.describe("Billing Module E2E", () => {
 
     // Verify success and form reset
     await expect(page.locator("text=Leistung erfassen")).toBeVisible();
-    await expect(page.locator("button:has-text('LK01')")).not.toHaveClass(/bg-blue-500/);
+    await expect(page.locator("button:has-text('LK01')")).not.toHaveClass(
+      /bg-\[var\(--shift-early\)\]/
+    );
   });
 
   test("should display billing overview with status indicators", async ({ page }) => {
@@ -216,7 +218,7 @@ test.describe("Billing Module E2E", () => {
 
     // Should be tappable without zooming
     await lkButton.tap();
-    await expect(lkButton).toHaveClass(/bg-blue-500/);
+    await expect(lkButton).toHaveClass(/bg-\[var\(--shift-early\)\]/);
 
     await mobileContext.close();
   });

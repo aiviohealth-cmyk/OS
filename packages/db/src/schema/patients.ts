@@ -1,4 +1,5 @@
 import {
+  boolean,
   date,
   integer,
   jsonb,
@@ -8,7 +9,6 @@ import {
   timestamp,
   varchar,
 } from "drizzle-orm/pg-core";
-import { hkpStatusEnum } from "./hkp_verordnungen.js";
 import { kostentraeger } from "./kostentraeger.js";
 import { subTenants } from "./sub_tenants.js";
 import { tenants } from "./tenants.js";
@@ -30,6 +30,8 @@ export const salutationTypeEnum = pgEnum("salutation_type", [
   "divers",
   "keine_angabe",
 ]);
+
+export const hkpStatusEnum = pgEnum("hkp_status", ["active", "expired", "expiring_soon", "none"]);
 
 // Patienten (Pflegebedürftige)
 export const patients = pgTable("patients", {

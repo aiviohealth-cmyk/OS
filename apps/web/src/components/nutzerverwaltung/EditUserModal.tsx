@@ -52,8 +52,8 @@ const TABS: { id: Tab; label: string }[] = [
 ];
 
 const SELECT_CLASS =
-  "w-full px-3 py-2 text-sm rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-50 focus:outline-none focus:ring-2 focus:ring-primary-500";
-const LABEL_CLASS = "block text-sm font-medium text-slate-900 dark:text-slate-50 mb-1";
+  "w-full px-3 py-2 text-sm rounded-md border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-50 focus:outline-none focus:ring-2 focus:ring-primary-500";
+const LABEL_CLASS = "block text-sm font-medium text-gray-900 dark:text-gray-50 mb-1";
 
 export function EditUserModal({
   isOpen,
@@ -299,7 +299,7 @@ export function EditUserModal({
                   id="vorname"
                   value={user?.firstName || ""}
                   readOnly
-                  className="bg-slate-100 dark:bg-slate-800"
+                  className="bg-gray-100 dark:bg-gray-800"
                 />
               </div>
               <div>
@@ -310,7 +310,7 @@ export function EditUserModal({
                   id="nachname"
                   value={user?.lastName || ""}
                   readOnly
-                  className="bg-slate-100 dark:bg-slate-800"
+                  className="bg-gray-100 dark:bg-gray-800"
                 />
               </div>
             </div>
@@ -322,7 +322,7 @@ export function EditUserModal({
                 id="email"
                 value={user?.email || ""}
                 readOnly
-                className="bg-slate-100 dark:bg-slate-800"
+                className="bg-gray-100 dark:bg-gray-800"
               />
             </div>
             <div className="grid grid-cols-2 gap-4">
@@ -397,8 +397,8 @@ export function EditUserModal({
                 />
               </div>
             </div>
-            <fieldset className="border border-slate-200 dark:border-slate-700 rounded-md p-3">
-              <legend className="text-sm font-medium text-slate-700 dark:text-slate-300 px-1">
+            <fieldset className="border border-gray-200 dark:border-gray-700 rounded-md p-3">
+              <legend className="text-sm font-medium text-gray-700 dark:text-gray-300 px-1">
                 Adresse
               </legend>
               <div className="space-y-3">
@@ -420,7 +420,7 @@ export function EditUserModal({
                         if (addr.lon != null) setHomeLongitude(addr.lon);
                       }}
                       placeholder="Musterstraße"
-                      inputClass="w-full px-3 py-2 text-sm rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-50 focus:outline-none focus:ring-2 focus:ring-primary-500"
+                      inputClass="w-full px-3 py-2 text-sm rounded-md border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-50 focus:outline-none focus:ring-2 focus:ring-primary-500"
                     />
                   </div>
                   <div>
@@ -462,8 +462,8 @@ export function EditUserModal({
                 </div>
               </div>
             </fieldset>
-            <fieldset className="border border-slate-200 dark:border-slate-700 rounded-md p-3">
-              <legend className="text-sm font-medium text-slate-700 dark:text-slate-300 px-1">
+            <fieldset className="border border-gray-200 dark:border-gray-700 rounded-md p-3">
+              <legend className="text-sm font-medium text-gray-700 dark:text-gray-300 px-1">
                 Notfallkontakt
               </legend>
               <div className="space-y-3">
@@ -690,7 +690,7 @@ export function EditUserModal({
                   const selected = Array.from(e.target.selectedOptions).map((o) => o.value);
                   setLanguages(selected);
                 }}
-                className="w-full px-3 py-2 text-sm rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-50 focus:outline-none focus:ring-2 focus:ring-primary-500"
+                className="w-full px-3 py-2 text-sm rounded-md border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-50 focus:outline-none focus:ring-2 focus:ring-primary-500"
               >
                 {LANGUAGES.map((lang) => (
                   <option key={lang.value} value={lang.value}>
@@ -721,7 +721,7 @@ export function EditUserModal({
                   })}
                 </div>
               )}
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+              <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
                 Strg/Cmd + Klick für Mehrfachauswahl
               </p>
             </div>
@@ -897,7 +897,7 @@ export function EditUserModal({
           </div>
         )}
 
-        <div className="border-b border-slate-200 dark:border-slate-700">
+        <div className="border-b border-gray-200 dark:border-gray-700">
           <nav className="-mb-px flex gap-0.5" role="tablist">
             {visibleTabs.map((tab) => (
               <button
@@ -909,7 +909,7 @@ export function EditUserModal({
                 className={`whitespace-nowrap px-2.5 py-1.5 text-xs font-medium rounded-t transition-colors ${
                   activeTab === tab.id
                     ? "bg-primary-50 text-primary-700 dark:bg-primary-900/20 dark:text-primary-300 border-b-2 border-primary-500"
-                    : "text-slate-600 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800"
+                    : "text-gray-600 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-800"
                 }`}
               >
                 {tab.label}
@@ -920,7 +920,7 @@ export function EditUserModal({
 
         <div className="min-h-[320px]">{renderTabContent()}</div>
 
-        <div className="flex justify-end gap-2 pt-4 border-t border-slate-200 dark:border-slate-700">
+        <div className="flex justify-end gap-2 pt-4 border-t border-gray-200 dark:border-gray-700">
           <Button type="button" variant="ghost" onClick={onClose}>
             Abbrechen
           </Button>

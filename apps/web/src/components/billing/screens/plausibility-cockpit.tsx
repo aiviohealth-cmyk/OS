@@ -73,7 +73,7 @@ export function PlausibilityCockpit({ claimId, onResolved, onCancel }: Plausibil
       case "warning":
         return "bg-amber-100 border-amber-300";
       case "info":
-        return "bg-blue-100 border-blue-300";
+        return "bg-gray-100 border-gray-300";
       default:
         return "bg-gray-100 border-gray-300";
     }
@@ -123,7 +123,7 @@ export function PlausibilityCockpit({ claimId, onResolved, onCancel }: Plausibil
             </span>
           )}
           {errorCountByServerity.info > 0 && (
-            <span className="px-2 py-1 bg-blue-100 text-blue-700 rounded">
+            <span className="px-2 py-1 bg-gray-100 text-[var(--brand-ink)] rounded">
               {errorCountByServerity.info} Infos
             </span>
           )}
@@ -189,7 +189,7 @@ export function PlausibilityCockpit({ claimId, onResolved, onCancel }: Plausibil
                     type="button"
                     onClick={() => resolveMutation.mutate(error.id)}
                     disabled={!overrideReasons[error.id] || resolveMutation.isPending}
-                    className="mt-2 w-full px-3 py-2 bg-blue-500 text-white text-sm font-medium rounded hover:bg-blue-600 disabled:opacity-50"
+                    className="mt-2 w-full px-3 py-2 bg-[var(--color-info)] text-white text-sm font-medium rounded hover:bg-[var(--brand-ink)] disabled:opacity-50"
                   >
                     {resolveMutation.isPending ? "Wird gespeichert..." : "Übersteuern"}
                   </button>

@@ -120,7 +120,7 @@ function TabBar({
   onChange: (t: Tab) => void;
 }) {
   return (
-    <div className="flex border-b border-slate-200 dark:border-slate-700">
+    <div className="flex border-b border-gray-200 dark:border-gray-700">
       {TABS.map((tab) => (
         <button
           key={tab.key}
@@ -128,8 +128,8 @@ function TabBar({
           onClick={() => onChange(tab.key)}
           className={`px-4 py-3 text-sm font-medium whitespace-nowrap border-b-2 transition-colors -mb-px ${
             active === tab.key
-              ? "border-blue-600 text-blue-600 dark:text-blue-400 dark:border-blue-400"
-              : "border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200"
+              ? "border-[var(--brand-ink)] text-[var(--brand-ink)] dark:text-gray-400 dark:border-gray-400"
+              : "border-transparent text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-200"
           }`}
         >
           {tab.label}
@@ -279,16 +279,14 @@ function OrgTab({
     <form onSubmit={handleSave} className="space-y-6">
       <Card>
         <CardHeader>
-          <h2 className="text-base font-semibold text-slate-900 dark:text-slate-50">
-            Pflegedienst
-          </h2>
+          <h2 className="text-base font-semibold text-gray-900 dark:text-gray-50">Pflegedienst</h2>
         </CardHeader>
         <CardContent>
           <div className="space-y-4 mb-4">
             <div className="space-y-1">
               <label
                 htmlFor="form-name"
-                className="block text-sm font-medium text-slate-700 dark:text-slate-300"
+                className="block text-sm font-medium text-gray-700 dark:text-gray-300"
               >
                 Name <span className="text-red-600">*</span>
               </label>
@@ -306,16 +304,16 @@ function OrgTab({
           </div>
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-1">
-              <p className="text-sm text-slate-500">Bundesland</p>
-              <p className="text-sm font-medium text-slate-900 dark:text-slate-50">
+              <p className="text-sm text-gray-500">Bundesland</p>
+              <p className="text-sm font-medium text-gray-900 dark:text-gray-50">
                 {tenant?.bundesland ?? "–"}
               </p>
-              <p className="text-xs text-slate-400 mt-1">Änderung über Support</p>
+              <p className="text-xs text-gray-400 mt-1">Änderung über Support</p>
             </div>
             <div className="space-y-1">
               <label
                 htmlFor="form-ik-nummer"
-                className="block text-sm font-medium text-slate-700 dark:text-slate-300"
+                className="block text-sm font-medium text-gray-700 dark:text-gray-300"
               >
                 IK-Nummer <span className="text-red-600">*</span>
               </label>
@@ -340,23 +338,21 @@ function OrgTab({
 
       <Card>
         <CardHeader>
-          <h2 className="text-base font-semibold text-slate-900 dark:text-slate-50">
-            Kontaktdaten
-          </h2>
+          <h2 className="text-base font-semibold text-gray-900 dark:text-gray-50">Kontaktdaten</h2>
         </CardHeader>
         <CardContent>
           <div className="space-y-4">
             <div className="space-y-1">
               <label
                 htmlFor="form-strasse-hausnummer"
-                className="block text-sm font-medium text-slate-700 dark:text-slate-300"
+                className="block text-sm font-medium text-gray-700 dark:text-gray-300"
               >
                 Straße & Hausnummer <span className="text-red-600">*</span>
               </label>
               <AddressAutocomplete
                 inputId="form-strasse-hausnummer"
                 value={form.strasseHausnummer}
-                inputClass="w-full rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-50 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                inputClass="w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-50 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-info)]"
                 placeholder="Musterstraße 1"
                 onChange={(value) => {
                   set("strasseHausnummer", value);
@@ -383,7 +379,7 @@ function OrgTab({
             <div className="space-y-1">
               <label
                 htmlFor="form-plz-ort"
-                className="block text-sm font-medium text-slate-700 dark:text-slate-300"
+                className="block text-sm font-medium text-gray-700 dark:text-gray-300"
               >
                 PLZ & Ort <span className="text-red-600">*</span>
               </label>
@@ -420,7 +416,7 @@ function OrgTab({
 
       <Card>
         <CardHeader>
-          <h2 className="text-base font-semibold text-slate-900 dark:text-slate-50">Logo</h2>
+          <h2 className="text-base font-semibold text-gray-900 dark:text-gray-50">Logo</h2>
         </CardHeader>
         <CardContent>
           <div className="space-y-3">
@@ -428,11 +424,11 @@ function OrgTab({
               <img
                 src={form.logoUrl}
                 alt="Logo-Vorschau"
-                className="h-16 w-auto object-contain rounded border border-slate-200 dark:border-slate-700 p-1"
+                className="h-16 w-auto object-contain rounded border border-gray-200 dark:border-gray-700 p-1"
               />
             )}
             <label className="block">
-              <span className="text-sm font-medium text-slate-700 dark:text-slate-300">
+              <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
                 Logo hochladen (PNG, JPG, SVG — max. 5 MB)
               </span>
               <input
@@ -440,10 +436,10 @@ function OrgTab({
                 accept="image/png,image/jpeg,image/svg+xml"
                 onChange={handleLogoFileChange}
                 disabled={logoUploading}
-                className="mt-1 block w-full text-sm text-slate-500 file:mr-3 file:rounded file:border-0 file:bg-slate-100 file:px-3 file:py-1 file:text-sm file:font-medium file:text-slate-700 hover:file:bg-slate-200 dark:file:bg-slate-700 dark:file:text-slate-300 disabled:opacity-50"
+                className="mt-1 block w-full text-sm text-gray-500 file:mr-3 file:rounded file:border-0 file:bg-gray-100 file:px-3 file:py-1 file:text-sm file:font-medium file:text-gray-700 hover:file:bg-gray-200 dark:file:bg-gray-700 dark:file:text-gray-300 disabled:opacity-50"
               />
             </label>
-            {logoUploading && <p className="text-sm text-slate-500">Wird hochgeladen…</p>}
+            {logoUploading && <p className="text-sm text-gray-500">Wird hochgeladen…</p>}
             {logoUploadError && <p className="text-sm text-red-600">{logoUploadError}</p>}
           </div>
         </CardContent>
@@ -451,7 +447,7 @@ function OrgTab({
 
       <Card>
         <CardHeader>
-          <h2 className="text-base font-semibold text-slate-900 dark:text-slate-50">Datenschutz</h2>
+          <h2 className="text-base font-semibold text-gray-900 dark:text-gray-50">Datenschutz</h2>
         </CardHeader>
         <CardContent>
           <div className="space-y-4">
@@ -588,7 +584,7 @@ function PrivatleistungModal({
         <div>
           <label
             htmlFor="pl-beschreibung"
-            className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1"
+            className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
           >
             Beschreibung (optional)
           </label>
@@ -597,7 +593,7 @@ function PrivatleistungModal({
             value={form.description}
             onChange={(e) => set("description", e.target.value)}
             rows={2}
-            className="w-full rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-50 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
+            className="w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-50 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-info)] resize-none"
             placeholder="Optionale Beschreibung…"
           />
         </div>
@@ -612,7 +608,7 @@ function PrivatleistungModal({
           <div>
             <label
               htmlFor="pl-unittype"
-              className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1"
+              className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
             >
               Einheit
             </label>
@@ -622,7 +618,7 @@ function PrivatleistungModal({
               onChange={(e) =>
                 set("unitType", e.target.value as PrivatleistungFormData["unitType"])
               }
-              className="w-full rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-50 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-50 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-info)]"
             >
               <option value="einsatz">Einsatz</option>
               <option value="stunde">Stunde</option>
@@ -868,12 +864,12 @@ function LeistungenTab({ onSaved }: { onSaved: (msg: string) => void }) {
     <div className="space-y-4">
       <Card>
         <CardHeader>
-          <h2 className="text-base font-semibold text-slate-900 dark:text-slate-50">
+          <h2 className="text-base font-semibold text-gray-900 dark:text-gray-50">
             Leistungsgrundlagen-Profil
           </h2>
         </CardHeader>
         <CardContent>
-          <p className="text-sm text-slate-500 mb-3">
+          <p className="text-sm text-gray-500 mb-3">
             Welche Leistungsarten bietet Ihr Pflegedienst an?
           </p>
           <div className="space-y-2 mb-3">
@@ -892,11 +888,11 @@ function LeistungenTab({ onSaved }: { onSaved: (msg: string) => void }) {
                     }))
                   }
                 />
-                <span className="text-sm text-slate-700 dark:text-slate-300">{lg.label}</span>
+                <span className="text-sm text-gray-700 dark:text-gray-300">{lg.label}</span>
               </div>
             ))}
           </div>
-          <p className="text-xs text-slate-500 mb-3">
+          <p className="text-xs text-gray-500 mb-3">
             ℹ Aktivierte Leistungsgrundlagen bestimmen, welche Kataloge bei der
             Kostenvoranschlagserstellung verfügbar sind.
           </p>
@@ -915,7 +911,7 @@ function LeistungenTab({ onSaved }: { onSaved: (msg: string) => void }) {
       </Card>
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-sm text-slate-500">
+        <p className="text-sm text-gray-500">
           {aktiviert} von {items.length} Leistungskomplexe aktiviert
         </p>
         <Button
@@ -944,8 +940,8 @@ function LeistungenTab({ onSaved }: { onSaved: (msg: string) => void }) {
               onClick={() => setFilter(f)}
               className={`px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
                 filter === f
-                  ? "bg-blue-50 text-blue-600 dark:bg-blue-950 dark:text-blue-400"
-                  : "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700"
+                  ? "bg-[var(--brand-mist)] text-[var(--brand-ink)] dark:bg-gray-950 dark:text-gray-400"
+                  : "bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-700"
               }`}
             >
               {f === "all" ? "Alle" : f === "privat" ? "Privat" : `SGB ${f}`}
@@ -955,13 +951,13 @@ function LeistungenTab({ onSaved }: { onSaved: (msg: string) => void }) {
       </div>
 
       {loading ? (
-        <div className="py-12 text-center text-slate-400 text-sm">Lädt…</div>
+        <div className="py-12 text-center text-gray-400 text-sm">Lädt…</div>
       ) : filtered.length === 0 ? (
-        <div className="py-12 text-center text-slate-400 text-sm">
+        <div className="py-12 text-center text-gray-400 text-sm">
           Keine Leistungskomplexe gefunden
         </div>
       ) : (
-        <div className="divide-y divide-slate-200 dark:divide-slate-700 rounded-xl border border-slate-200 dark:border-slate-700 overflow-hidden">
+        <div className="divide-y divide-gray-200 dark:divide-gray-700 rounded-xl border border-gray-200 dark:border-gray-700 overflow-hidden">
           {filtered.map((lk) => {
             const isEditing = editingLkId === lk.id;
             const isDisabled = !lk.isAktiviert;
@@ -969,12 +965,12 @@ function LeistungenTab({ onSaved }: { onSaved: (msg: string) => void }) {
             return (
               <div
                 key={lk.id}
-                className="flex items-center gap-3 px-4 py-3 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
+                className="flex items-center gap-3 px-4 py-3 bg-white dark:bg-gray-900 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors"
               >
                 <ToggleSwitch checked={lk.isAktiviert} onCheckedChange={() => toggleLk(lk.id)} />
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <span className="text-xs font-mono text-slate-500">{lk.lkNumber}</span>
+                    <span className="text-xs font-mono text-gray-500">{lk.lkNumber}</span>
                     <span
                       className={`text-xs px-1.5 py-0.5 rounded font-medium ${
                         lk.sgbType === "XI"
@@ -985,8 +981,8 @@ function LeistungenTab({ onSaved }: { onSaved: (msg: string) => void }) {
                       SGB {lk.sgbType}
                     </span>
                   </div>
-                  <p className="text-sm text-slate-900 dark:text-slate-50 truncate">{lk.name}</p>
-                  <div className="flex items-center gap-3 mt-0.5 text-xs text-slate-500 flex-wrap">
+                  <p className="text-sm text-gray-900 dark:text-gray-50 truncate">{lk.name}</p>
+                  <div className="flex items-center gap-3 mt-0.5 text-xs text-gray-500 flex-wrap">
                     <div className="flex items-center gap-1">
                       {isEditing ? (
                         <input
@@ -998,7 +994,7 @@ function LeistungenTab({ onSaved }: { onSaved: (msg: string) => void }) {
                             if (e.key === "Enter") handleEditSave();
                             if (e.key === "Escape") handleEditCancel();
                           }}
-                          className="w-16 px-1 py-0.5 border border-blue-500 rounded text-slate-900 dark:text-slate-50 bg-white dark:bg-slate-800 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                          className="w-16 px-1 py-0.5 border border-[var(--brand-ink)] rounded text-gray-900 dark:text-gray-50 bg-white dark:bg-gray-800 focus:outline-none focus:ring-1 focus:ring-[var(--color-info)]"
                         />
                       ) : (
                         <button
@@ -1011,7 +1007,7 @@ function LeistungenTab({ onSaved }: { onSaved: (msg: string) => void }) {
                               handleMobileOpen(lk);
                             }
                           }}
-                          className={`hover:text-blue-600 dark:hover:text-blue-400 transition-colors ${
+                          className={`hover:text-[var(--brand-ink)] dark:hover:text-gray-400 transition-colors ${
                             isDisabled ? "cursor-not-allowed opacity-50" : ""
                           }`}
                           disabled={isDisabled}
@@ -1023,7 +1019,7 @@ function LeistungenTab({ onSaved }: { onSaved: (msg: string) => void }) {
                         <button
                           type="button"
                           onClick={() => handleResetClick(lk)}
-                          className="text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
+                          className="text-gray-400 hover:text-[var(--brand-ink)] dark:hover:text-gray-400 transition-colors"
                           title="Auf Zentral-Wert zurücksetzen"
                           aria-label="Auf Zentral-Wert zurücksetzen"
                         >
@@ -1058,7 +1054,7 @@ function LeistungenTab({ onSaved }: { onSaved: (msg: string) => void }) {
         <Card>
           <CardHeader>
             <div className="flex items-center justify-between">
-              <h2 className="text-base font-semibold text-slate-900 dark:text-slate-50">
+              <h2 className="text-base font-semibold text-gray-900 dark:text-gray-50">
                 Privatleistungen
               </h2>
               <Button
@@ -1072,12 +1068,12 @@ function LeistungenTab({ onSaved }: { onSaved: (msg: string) => void }) {
             </div>
           </CardHeader>
           <CardContent>
-            <p className="text-sm text-slate-500 mb-3">
+            <p className="text-sm text-gray-500 mb-3">
               {privatleistungen.filter((p) => p.isAktiviert).length} aktiviert /{" "}
               {privatleistungen.length} gesamt
             </p>
             {privatleistungen.length === 0 ? (
-              <div className="py-8 text-center text-slate-400 text-sm">
+              <div className="py-8 text-center text-gray-400 text-sm">
                 Noch keine Privatleistungen hinterlegt.
               </div>
             ) : (
@@ -1085,7 +1081,7 @@ function LeistungenTab({ onSaved }: { onSaved: (msg: string) => void }) {
                 {privatleistungen.map((p) => (
                   <div
                     key={p.id}
-                    className="flex items-center gap-3 px-4 py-3 bg-slate-50 dark:bg-slate-800 rounded-lg border border-slate-200 dark:border-slate-700"
+                    className="flex items-center gap-3 px-4 py-3 bg-gray-50 dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700"
                   >
                     <ToggleSwitch
                       checked={p.isAktiviert}
@@ -1105,22 +1101,22 @@ function LeistungenTab({ onSaved }: { onSaved: (msg: string) => void }) {
                     />
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center justify-between">
-                        <p className="text-sm font-medium text-slate-900 dark:text-slate-50">
+                        <p className="text-sm font-medium text-gray-900 dark:text-gray-50">
                           {p.name}
                         </p>
-                        <span className="text-sm font-semibold text-blue-600 dark:text-blue-400">
+                        <span className="text-sm font-semibold text-[var(--brand-ink)] dark:text-gray-400">
                           {formatPrice(p.basePriceCents, p.unitType)}
                         </span>
                       </div>
                       {p.description && (
-                        <p className="text-xs text-slate-500 mt-1 truncate">{p.description}</p>
+                        <p className="text-xs text-gray-500 mt-1 truncate">{p.description}</p>
                       )}
                     </div>
                     <div className="flex gap-2">
                       <button
                         type="button"
                         onClick={() => setShowPrivatleistungModal(p)}
-                        className="text-xs text-blue-600 dark:text-blue-400 hover:underline"
+                        className="text-xs text-[var(--brand-ink)] dark:text-gray-400 hover:underline"
                       >
                         Bearbeiten
                       </button>
@@ -1159,12 +1155,12 @@ function LeistungenTab({ onSaved }: { onSaved: (msg: string) => void }) {
             role="button"
             tabIndex={0}
           />
-          <div className="absolute bottom-0 left-0 right-0 bg-white dark:bg-slate-900 rounded-t-xl p-4 max-h-[90vh] overflow-y-auto">
-            <div className="w-12 h-1 bg-slate-300 dark:bg-slate-700 rounded-full mx-auto mb-4" />
-            <h3 className="text-lg font-semibold text-slate-900 dark:text-slate-50 mb-1">
+          <div className="absolute bottom-0 left-0 right-0 bg-white dark:bg-gray-900 rounded-t-xl p-4 max-h-[90vh] overflow-y-auto">
+            <div className="w-12 h-1 bg-gray-300 dark:bg-gray-700 rounded-full mx-auto mb-4" />
+            <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-50 mb-1">
               Zeitvorgabe bearbeiten
             </h3>
-            <p className="text-sm text-slate-500 mb-4">
+            <p className="text-sm text-gray-500 mb-4">
               {selectedLk.lkNumber} – {selectedLk.name}
             </p>
 
@@ -1172,7 +1168,7 @@ function LeistungenTab({ onSaved }: { onSaved: (msg: string) => void }) {
               <div>
                 <label
                   htmlFor="time-input"
-                  className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1"
+                  className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
                 >
                   Zeit in Minuten
                 </label>
@@ -1181,10 +1177,10 @@ function LeistungenTab({ onSaved }: { onSaved: (msg: string) => void }) {
                   type="number"
                   value={editingValue}
                   onChange={(e) => setEditingValue(e.target.value)}
-                  className="w-full rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-50 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-50 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-info)]"
                   placeholder={selectedLk.timeMinutes.toString()}
                 />
-                <p className="text-xs text-slate-500 mt-1">
+                <p className="text-xs text-gray-500 mt-1">
                   Zentral-Wert: {selectedLk.timeMinutes} min
                   {selectedLk.customTimeMinutes !== null && (
                     <span> (Überschrieben: {selectedLk.customTimeMinutes} min)</span>
@@ -1344,7 +1340,7 @@ function PunktwerteDialog({
         <div>
           <label
             htmlFor="sgb-typ"
-            className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1"
+            className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
           >
             SGB-Typ
           </label>
@@ -1352,7 +1348,7 @@ function PunktwerteDialog({
             id="sgb-typ"
             value={form.sgbTyp}
             onChange={(e) => set("sgbTyp", e.target.value as "XI" | "V")}
-            className="w-full rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-50 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-50 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-info)]"
           >
             <option value="XI">SGB XI – Pflegeversicherung</option>
             <option value="V">SGB V – Krankenversicherung</option>
@@ -1372,7 +1368,7 @@ function PunktwerteDialog({
           placeholder="0,0352"
           step="0,0001"
         />
-        <p className="text-xs text-slate-500">Beispiel: 0,0352 EUR entspricht 352 Cent x10000</p>
+        <p className="text-xs text-gray-500">Beispiel: 0,0352 EUR entspricht 352 Cent x10000</p>
         {error && <p className="text-sm text-red-600 dark:text-red-400">{error}</p>}
       </form>
     </Modal>
@@ -1424,37 +1420,37 @@ function PunktwerteSection({
   return (
     <div className="space-y-4">
       {loading ? (
-        <div className="py-12 text-center text-slate-400 text-sm">Lädt…</div>
+        <div className="py-12 text-center text-gray-400 text-sm">Lädt…</div>
       ) : entries.length === 0 ? (
-        <div className="py-12 text-center text-slate-400 text-sm">
+        <div className="py-12 text-center text-gray-400 text-sm">
           Noch keine Punktwerte hinterlegt.
         </div>
       ) : (
         <div className="overflow-x-auto">
           <table className="min-w-full text-sm">
             <thead>
-              <tr className="border-b border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800">
-                <th className="text-left px-3 py-2 font-medium text-slate-600 dark:text-slate-400">
+              <tr className="border-b border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800">
+                <th className="text-left px-3 py-2 font-medium text-gray-600 dark:text-gray-400">
                   SGB-Typ
                 </th>
-                <th className="text-left px-3 py-2 font-medium text-slate-600 dark:text-slate-400">
+                <th className="text-left px-3 py-2 font-medium text-gray-600 dark:text-gray-400">
                   Gültig ab
                 </th>
-                <th className="text-left px-3 py-2 font-medium text-slate-600 dark:text-slate-400">
+                <th className="text-left px-3 py-2 font-medium text-gray-600 dark:text-gray-400">
                   Gültig bis
                 </th>
-                <th className="text-left px-3 py-2 font-medium text-slate-600 dark:text-slate-400">
+                <th className="text-left px-3 py-2 font-medium text-gray-600 dark:text-gray-400">
                   Punktwert (EUR)
                 </th>
                 <th className="px-3 py-2" />
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-200 dark:divide-slate-700 bg-white dark:bg-slate-900">
+            <tbody className="divide-y divide-gray-200 dark:divide-gray-700 bg-white dark:bg-gray-900">
               {entries.map((entry) => (
                 <tr
                   key={entry.id}
-                  className={`hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors ${
-                    entry.gueltigBis === null ? "bg-blue-50 dark:bg-blue-950/20" : ""
+                  className={`hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors ${
+                    entry.gueltigBis === null ? "bg-[var(--brand-mist)] dark:bg-gray-950/20" : ""
                   }`}
                 >
                   <td className="px-3 py-2">
@@ -1473,13 +1469,13 @@ function PunktwerteSection({
                       </span>
                     )}
                   </td>
-                  <td className="px-3 py-2 text-slate-900 dark:text-slate-50 whitespace-nowrap">
+                  <td className="px-3 py-2 text-gray-900 dark:text-gray-50 whitespace-nowrap">
                     {entry.gueltigAb}
                   </td>
-                  <td className="px-3 py-2 text-slate-600 dark:text-slate-400 whitespace-nowrap">
+                  <td className="px-3 py-2 text-gray-600 dark:text-gray-400 whitespace-nowrap">
                     {entry.gueltigBis ?? "—"}
                   </td>
-                  <td className="px-3 py-2 font-mono text-slate-900 dark:text-slate-50">
+                  <td className="px-3 py-2 font-mono text-gray-900 dark:text-gray-50">
                     {formatPunktwert(entry.punktwertCentX10000)}
                   </td>
                   <td className="px-3 py-2 text-right">
@@ -1522,7 +1518,7 @@ const VEHICLE_STATUS_LABELS: Record<Vehicle["status"], string> = {
 function VehicleStatusBadge({ status }: { status: Vehicle["status"] }) {
   const colors = {
     active: "bg-green-100 text-green-700 dark:bg-green-950 dark:text-green-300",
-    inactive: "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400",
+    inactive: "bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-400",
     in_maintenance: "bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300",
   };
   return (
@@ -1641,7 +1637,7 @@ function VehicleModal({
         <div>
           <label
             htmlFor="vehicle-type"
-            className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1"
+            className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
           >
             Fahrzeugtyp
           </label>
@@ -1649,7 +1645,7 @@ function VehicleModal({
             id="vehicle-type"
             value={form.type}
             onChange={(e) => set("type", e.target.value)}
-            className="w-full rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-50 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-50 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-info)]"
           >
             {(["pkw", "e_pkw", "transporter", "kleinbus", "roller", "other"] as const).map((t) => (
               <option key={t} value={t}>
@@ -1668,7 +1664,7 @@ function VehicleModal({
           <div>
             <label
               htmlFor="vehicle-status"
-              className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1"
+              className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
             >
               Status
             </label>
@@ -1676,7 +1672,7 @@ function VehicleModal({
               id="vehicle-status"
               value={form.status}
               onChange={(e) => set("status", e.target.value)}
-              className="w-full rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-50 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-50 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-info)]"
             >
               <option value="active">Aktiv</option>
               <option value="inactive">Inaktiv</option>
@@ -1687,7 +1683,7 @@ function VehicleModal({
         <div>
           <label
             htmlFor="vehicle-notes"
-            className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1"
+            className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
           >
             Notizen
           </label>
@@ -1696,7 +1692,7 @@ function VehicleModal({
             value={form.notes}
             onChange={(e) => set("notes", e.target.value)}
             rows={2}
-            className="w-full rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-50 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
+            className="w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-50 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-info)] resize-none"
             placeholder="Optionale Notizen…"
           />
         </div>
@@ -1875,9 +1871,9 @@ function FuhrparkTab({ onSaved }: { onSaved: (msg: string) => void }) {
       </div>
 
       {loading ? (
-        <div className="py-12 text-center text-slate-400 text-sm">Lädt…</div>
+        <div className="py-12 text-center text-gray-400 text-sm">Lädt…</div>
       ) : vehicles.length === 0 ? (
-        <div className="py-12 text-center text-slate-400 text-sm">
+        <div className="py-12 text-center text-gray-400 text-sm">
           Noch keine Fahrzeuge hinterlegt.
         </div>
       ) : (
@@ -1890,7 +1886,7 @@ function FuhrparkTab({ onSaved }: { onSaved: (msg: string) => void }) {
                 type="button"
                 className={`w-full text-left p-3 border rounded-lg cursor-pointer transition ${
                   selectedVehicle?.id === vehicle.id
-                    ? "border-blue-500 bg-blue-50"
+                    ? "border-[var(--brand-ink)] bg-[var(--brand-mist)]"
                     : "border-gray-200 hover:border-gray-300"
                 }`}
                 onClick={() => handleSelectVehicle(vehicle)}
@@ -1914,10 +1910,10 @@ function FuhrparkTab({ onSaved }: { onSaved: (msg: string) => void }) {
           </div>
 
           {/* Vehicle Details */}
-          <div className="bg-white rounded-lg border border-slate-200 p-6">
+          <div className="bg-white rounded-lg border border-gray-200 p-6">
             {selectedVehicle ? (
               <div>
-                <div className="flex justify-between items-center mb-5 pb-4 border-b border-slate-100">
+                <div className="flex justify-between items-center mb-5 pb-4 border-b border-gray-100">
                   <div>
                     <h2 className="text-lg font-semibold">{selectedVehicle.name}</h2>
                     <p className="text-sm text-gray-600">
@@ -1939,7 +1935,7 @@ function FuhrparkTab({ onSaved }: { onSaved: (msg: string) => void }) {
                   <h3 className="font-medium mb-2">Aktueller Fahrer</h3>
                   {drivers.length > 0 ? (
                     <div className="flex items-center gap-2">
-                      <span className="text-blue-600">
+                      <span className="text-[var(--brand-ink)]">
                         {users.find((u) => u.id === drivers[0]?.userId)?.name || drivers[0]?.userId}
                       </span>
                     </div>
@@ -1948,12 +1944,12 @@ function FuhrparkTab({ onSaved }: { onSaved: (msg: string) => void }) {
                   )}
                 </div>
 
-                <hr className="border-slate-100 my-4" />
+                <hr className="border-gray-100 my-4" />
 
                 {/* Logbook */}
                 <div className="mb-6">
                   <div className="flex items-center justify-between gap-3 mb-3">
-                    <h3 className="font-medium text-slate-800">Fahrtenbuch</h3>
+                    <h3 className="font-medium text-gray-800">Fahrtenbuch</h3>
                     <Button
                       type="button"
                       onClick={() => setShowLogbookModal(true)}
@@ -1996,12 +1992,12 @@ function FuhrparkTab({ onSaved }: { onSaved: (msg: string) => void }) {
                   )}
                 </div>
 
-                <hr className="border-slate-100 my-4" />
+                <hr className="border-gray-100 my-4" />
 
                 {/* Driver Assignments */}
                 <div>
                   <div className="flex items-center justify-between gap-3 mb-3">
-                    <h3 className="font-medium text-slate-800">Fahrer-Zuweisungen</h3>
+                    <h3 className="font-medium text-gray-800">Fahrer-Zuweisungen</h3>
                     <Button
                       type="button"
                       onClick={() => setShowDriverModal(true)}
@@ -2270,19 +2266,19 @@ export default function MeinPflegedienstPage() {
   return (
     <div className="max-w-2xl mx-auto px-4 py-6 space-y-0">
       <div className="mb-6">
-        <h1 className="text-xl font-bold text-slate-900 dark:text-slate-50">Mein Pflegedienst</h1>
-        <p className="text-sm text-slate-500 mt-1">
+        <h1 className="text-xl font-bold text-gray-900 dark:text-gray-50">Mein Pflegedienst</h1>
+        <p className="text-sm text-gray-500 mt-1">
           Stammdaten, Leistungskatalog und Fuhrpark verwalten
         </p>
       </div>
 
-      <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700">
+      <div className="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-700">
         <TabBar active={activeTab} onChange={setActiveTab} />
 
         <div className="p-4 md:p-6">
           {activeTab === "organisation" &&
             (loadingTenant ? (
-              <div className="py-12 text-center text-slate-400 text-sm">Lädt…</div>
+              <div className="py-12 text-center text-gray-400 text-sm">Lädt…</div>
             ) : (
               <OrgTab
                 tenant={tenant}

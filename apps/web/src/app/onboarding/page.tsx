@@ -8,7 +8,7 @@ export const metadata: Metadata = {
 
 export default function OnboardingPage() {
   return (
-    <main className="min-h-screen bg-slate-50 flex flex-col items-center justify-center p-4 sm:p-8">
+    <main className="min-h-screen bg-gray-50 flex flex-col items-center justify-center p-4 sm:p-8">
       <Suspense>
         <OnboardingWizard />
       </Suspense>

@@ -24,14 +24,14 @@ export const ChatInput: React.FC<ChatInputProps> = ({ onSendMessage, isLoading, 
         value={message}
         onChange={(e) => setMessage(e.target.value)}
         placeholder="Type your message..."
-        className="flex-1 border border-gray-300 rounded-l-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:opacity-50"
+        className="flex-1 border border-gray-300 rounded-l-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-[var(--color-info)] disabled:opacity-50"
         aria-label="Type your message"
         disabled={isLoading}
       />
       <button
         type="submit"
         disabled={!message.trim() || isLoading}
-        className="rounded-l-none bg-blue-600 text-white px-4 py-2 hover:bg-blue-700 disabled:opacity-50"
+        className="rounded-l-none bg-[var(--brand-ink)] text-white px-4 py-2 hover:bg-[var(--brand-slate)] disabled:opacity-50"
         aria-label="Send message"
       >
         <svg

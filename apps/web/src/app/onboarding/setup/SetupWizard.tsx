@@ -46,10 +46,10 @@ function StepIndicator({
                 <div
                   className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-semibold border-2 transition-colors ${
                     isDone
-                      ? "bg-blue-600 border-blue-600 text-white"
+                      ? "bg-[var(--brand-ink)] border-[var(--brand-ink)] text-white"
                       : isActive
-                        ? "bg-white border-blue-600 text-blue-600"
-                        : "bg-white border-slate-300 text-slate-400"
+                        ? "bg-white border-[var(--brand-ink)] text-[var(--brand-ink)]"
+                        : "bg-white border-gray-300 text-gray-400"
                   }`}
                   aria-current={isActive ? "step" : undefined}
                 >
@@ -72,7 +72,7 @@ function StepIndicator({
                 </div>
                 <span
                   className={`text-xs mt-1 whitespace-nowrap max-w-[72px] text-center leading-tight ${
-                    isActive ? "text-blue-600 font-medium" : "text-slate-400"
+                    isActive ? "text-[var(--brand-ink)] font-medium" : "text-gray-400"
                   }`}
                 >
                   {s.short}
@@ -81,7 +81,7 @@ function StepIndicator({
               {i < STEP_LABELS.length - 1 && (
                 <div
                   className={`w-6 h-0.5 mb-4 transition-colors flex-shrink-0 ${
-                    isDone ? "bg-blue-600" : "bg-slate-200"
+                    isDone ? "bg-[var(--brand-ink)]" : "bg-gray-200"
                   }`}
                 />
               )}
@@ -93,14 +93,14 @@ function StepIndicator({
       {/* Mobile: compact progress bar */}
       <div className="sm:hidden">
         <div className="flex items-center justify-between mb-2">
-          <span className="text-sm font-medium text-blue-600">
+          <span className="text-sm font-medium text-[var(--brand-ink)]">
             Schritt {current + 1} von {STEP_LABELS.length}
           </span>
-          <span className="text-sm text-slate-500">{STEP_LABELS[current]?.label}</span>
+          <span className="text-sm text-gray-500">{STEP_LABELS[current]?.label}</span>
         </div>
-        <div className="h-1.5 bg-slate-200 rounded-full overflow-hidden">
+        <div className="h-1.5 bg-gray-200 rounded-full overflow-hidden">
           <div
-            className="h-full bg-blue-600 rounded-full transition-all duration-300"
+            className="h-full bg-[var(--brand-ink)] rounded-full transition-all duration-300"
             style={{ width: `${((current + 1) / STEP_LABELS.length) * 100}%` }}
             role="progressbar"
             tabIndex={0}
@@ -193,10 +193,10 @@ function DisclaimerModal({ onConfirm, onCancel }: DisclaimerModalProps) {
       className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40"
     >
       <div className="bg-white rounded-2xl shadow-xl max-w-sm w-full p-6 space-y-4">
-        <h2 id="disclaimer-title" className="text-base font-semibold text-slate-900">
+        <h2 id="disclaimer-title" className="text-base font-semibold text-gray-900">
           Einrichtungsassistent neu starten?
         </h2>
-        <p className="text-sm text-slate-600">
+        <p className="text-sm text-gray-600">
           Bereits gespeicherte Daten bleiben erhalten. Sie können den Assistenten jederzeit erneut
           abbrechen.
         </p>
@@ -204,14 +204,14 @@ function DisclaimerModal({ onConfirm, onCancel }: DisclaimerModalProps) {
           <button
             type="button"
             onClick={onConfirm}
-            className="flex-1 min-h-[44px] bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-700 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+            className="flex-1 min-h-[44px] bg-[var(--brand-ink)] text-white rounded-lg text-sm font-medium hover:bg-[var(--brand-slate)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-info)]"
           >
             Neu starten
           </button>
           <button
             type="button"
             onClick={onCancel}
-            className="flex-1 min-h-[44px] bg-white text-slate-700 border border-slate-200 rounded-lg text-sm font-medium hover:bg-slate-50 transition-colors"
+            className="flex-1 min-h-[44px] bg-white text-gray-700 border border-gray-200 rounded-lg text-sm font-medium hover:bg-gray-50 transition-colors"
           >
             Abbrechen
           </button>
@@ -289,7 +289,7 @@ export default function SetupWizard({ restart }: { restart?: boolean }) {
   if (isLoading) {
     return (
       <div className="w-full max-w-lg flex items-center justify-center py-20">
-        <div className="w-6 h-6 border-2 border-blue-600 border-t-transparent rounded-full animate-spin" />
+        <div className="w-6 h-6 border-2 border-[var(--brand-ink)] border-t-transparent rounded-full animate-spin" />
       </div>
     );
   }
@@ -298,11 +298,11 @@ export default function SetupWizard({ restart }: { restart?: boolean }) {
     return (
       <div className="w-full max-w-2xl">
         <div className="text-center mb-6">
-          <h1 className="text-xl font-bold text-slate-900">Aivio Health</h1>
-          <p className="text-slate-500 text-sm mt-0.5">Einrichtungsassistent</p>
+          <h1 className="text-xl font-bold text-gray-900">Aivio Health</h1>
+          <p className="text-gray-500 text-sm mt-0.5">Einrichtungsassistent</p>
         </div>
         <MigrationPanel onSkip={handleFinish} onDone={handleFinish} />
-        <p className="text-center text-xs text-slate-400 mt-6">
+        <p className="text-center text-xs text-gray-400 mt-6">
           Aivio Health · DSGVO-konform · Daten in der EU
         </p>
       </div>
@@ -325,13 +325,13 @@ export default function SetupWizard({ restart }: { restart?: boolean }) {
 
       <div className="w-full max-w-lg">
         <div className="text-center mb-2">
-          <h1 className="text-xl font-bold text-slate-900">Aivio Health</h1>
-          <p className="text-slate-500 text-sm mt-0.5">Einrichtungsassistent</p>
+          <h1 className="text-xl font-bold text-gray-900">Aivio Health</h1>
+          <p className="text-gray-500 text-sm mt-0.5">Einrichtungsassistent</p>
         </div>
 
         <StepIndicator current={step} completed={completedSteps} />
 
-        <div className="bg-white rounded-xl border border-slate-200 p-6 sm:p-8">
+        <div className="bg-white rounded-xl border border-gray-200 p-6 sm:p-8">
           {step === 0 && <Step0Unternehmensdaten data={setupData} onNext={(d) => advance(d)} />}
           {step === 1 && (
             <Step1Standort data={setupData} onNext={(d) => advance(d)} onBack={() => setStep(0)} />
@@ -380,13 +380,13 @@ export default function SetupWizard({ restart }: { restart?: boolean }) {
           <button
             type="button"
             onClick={() => setShowDisclaimer(true)}
-            className="text-xs text-slate-400 hover:text-slate-600 underline underline-offset-2 transition-colors"
+            className="text-xs text-gray-400 hover:text-gray-600 underline underline-offset-2 transition-colors"
           >
             Assistenten neu starten
           </button>
         </div>
 
-        <p className="text-center text-xs text-slate-400 mt-4">
+        <p className="text-center text-xs text-gray-400 mt-4">
           Aivio Health · DSGVO-konform · Daten in der EU
         </p>
       </div>

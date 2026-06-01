@@ -48,13 +48,13 @@ export function Heatmap({ clients, onCellClick }: HeatmapProps) {
       <table className="w-full border-collapse min-w-[800px]">
         <thead>
           <tr>
-            <th className="sticky left-0 z-10 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 p-3 text-left text-sm font-semibold text-slate-700 dark:text-slate-300">
+            <th className="sticky left-0 z-10 bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 p-3 text-left text-sm font-semibold text-gray-700 dark:text-gray-300">
               Klient
             </th>
             {assessmentTypes.map((type) => (
               <th
                 key={type}
-                className="border border-slate-200 dark:border-slate-700 p-3 text-center text-sm font-semibold text-slate-700 dark:text-slate-300 min-w-[100px]"
+                className="border border-gray-200 dark:border-gray-700 p-3 text-center text-sm font-semibold text-gray-700 dark:text-gray-300 min-w-[100px]"
               >
                 {ASSESSMENT_LABELS[type]}
               </th>
@@ -63,12 +63,12 @@ export function Heatmap({ clients, onCellClick }: HeatmapProps) {
         </thead>
         <tbody>
           {clients.map((client) => (
-            <tr key={client.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/50">
-              <td className="sticky left-0 z-10 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 p-3">
-                <div className="font-medium text-slate-900 dark:text-slate-100">
+            <tr key={client.id} className="hover:bg-gray-50 dark:hover:bg-gray-800/50">
+              <td className="sticky left-0 z-10 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 p-3">
+                <div className="font-medium text-gray-900 dark:text-gray-100">
                   {client.clientName}
                 </div>
-                <div className="text-xs text-slate-500">
+                <div className="text-xs text-gray-500">
                   {client.hasOverdue && (
                     <span className="text-red-600 font-medium">überfällig</span>
                   )}
@@ -85,7 +85,7 @@ export function Heatmap({ clients, onCellClick }: HeatmapProps) {
                 return (
                   <td
                     key={type}
-                    className={`border border-slate-200 dark:border-slate-700 p-2 text-center cursor-pointer hover:opacity-80 transition-opacity ${
+                    className={`border border-gray-200 dark:border-gray-700 p-2 text-center cursor-pointer hover:opacity-80 transition-opacity ${
                       ASSESSMENT_COLORS[status]
                     }`}
                     onClick={() => onCellClick?.(client.clientId, type)}

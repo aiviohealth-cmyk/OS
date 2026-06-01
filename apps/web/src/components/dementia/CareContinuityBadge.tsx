@@ -14,10 +14,14 @@ export function CareContinuityBadge({
   }
 
   return (
-    <div className="inline-flex items-center gap-1.5 px-2 py-1 bg-blue-50 border border-blue-200 rounded-md">
-      <div className="w-2 h-2 rounded-full bg-blue-600 animate-pulse" />
-      <span className="text-xs font-medium text-blue-700">Kontinuität: Primäre Pflegekraft</span>
-      {showDetails && <span className="text-xs text-blue-600">ID: {primaryCaregiverId}</span>}
+    <div className="inline-flex items-center gap-1.5 px-2 py-1 bg-[var(--brand-mist)] border border-[var(--brand-mist)] rounded-md">
+      <div className="w-2 h-2 rounded-full bg-[var(--brand-ink)] animate-pulse" />
+      <span className="text-xs font-medium text-[var(--brand-ink)]">
+        Kontinuität: Primäre Pflegekraft
+      </span>
+      {showDetails && (
+        <span className="text-xs text-[var(--brand-ink)]">ID: {primaryCaregiverId}</span>
+      )}
     </div>
   );
 }

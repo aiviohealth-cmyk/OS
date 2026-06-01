@@ -169,7 +169,7 @@ export default function Nutzerverwaltung() {
         });
 
   if (loading) {
-    return <div className="p-4 text-center text-slate-500">Lädt…</div>;
+    return <div className="p-4 text-center text-gray-500">Lädt…</div>;
   }
 
   if (error) {
@@ -185,7 +185,7 @@ export default function Nutzerverwaltung() {
   return (
     <div className="max-w-4xl mx-auto">
       <div className="flex justify-between items-center mb-6">
-        <h1 className="text-xl font-bold text-slate-900 dark:text-slate-50">Nutzerverwaltung</h1>
+        <h1 className="text-xl font-bold text-gray-900 dark:text-gray-50">Nutzerverwaltung</h1>
         <div className="flex gap-2">
           <Button variant="secondary" onClick={() => setIsAddModalOpen(true)}>
             + Nutzer
@@ -203,8 +203,8 @@ export default function Nutzerverwaltung() {
             onClick={() => setActiveFilter("all")}
             className={`px-3 py-1 rounded-full text-sm font-medium transition-colors ${
               activeFilter === "all"
-                ? "bg-blue-600 text-white"
-                : "bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
+                ? "bg-[var(--brand-ink)] text-white"
+                : "bg-gray-100 text-gray-700 hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700"
             }`}
           >
             Alle
@@ -214,8 +214,8 @@ export default function Nutzerverwaltung() {
             onClick={() => setActiveFilter("group")}
             className={`px-3 py-1 rounded-full text-sm font-medium transition-colors ${
               activeFilter === "group"
-                ? "bg-blue-600 text-white"
-                : "bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
+                ? "bg-[var(--brand-ink)] text-white"
+                : "bg-gray-100 text-gray-700 hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700"
             }`}
           >
             Gruppe
@@ -225,8 +225,8 @@ export default function Nutzerverwaltung() {
             onClick={() => setActiveFilter("tenant")}
             className={`px-3 py-1 rounded-full text-sm font-medium transition-colors ${
               activeFilter === "tenant"
-                ? "bg-blue-600 text-white"
-                : "bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
+                ? "bg-[var(--brand-ink)] text-white"
+                : "bg-gray-100 text-gray-700 hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700"
             }`}
           >
             Mandant
@@ -238,8 +238,8 @@ export default function Nutzerverwaltung() {
               onClick={() => setActiveFilter(st.id)}
               className={`px-3 py-1 rounded-full text-sm font-medium transition-colors ${
                 activeFilter === st.id
-                  ? "bg-blue-600 text-white"
-                  : "bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
+                  ? "bg-[var(--brand-ink)] text-white"
+                  : "bg-gray-100 text-gray-700 hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700"
               }`}
             >
               {st.name}
@@ -248,8 +248,8 @@ export default function Nutzerverwaltung() {
         </div>
       </div>
 
-      <div className="bg-white dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-700 overflow-hidden">
-        <div className="grid grid-cols-6 gap-4 p-4 bg-slate-50 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 font-medium text-slate-700 dark:text-slate-300">
+      <div className="bg-white dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-700 overflow-hidden">
+        <div className="grid grid-cols-6 gap-4 p-4 bg-gray-50 dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 font-medium text-gray-700 dark:text-gray-300">
           <div>Nachname</div>
           <div>Vorname</div>
           <div>Rechteprofil</div>
@@ -257,27 +257,27 @@ export default function Nutzerverwaltung() {
           <div>Mandant+Teilmandant</div>
           <div />
         </div>
-        <div className="divide-y divide-slate-200 dark:divide-slate-700">
+        <div className="divide-y divide-gray-200 dark:divide-gray-700">
           {filteredUsers.map((user) => (
             <div key={user.id} className="grid grid-cols-6 gap-4 p-4 items-center">
-              <div className="font-medium text-slate-900 dark:text-slate-50">{user.lastName}</div>
-              <div className="text-slate-900 dark:text-slate-50">{user.firstName}</div>
+              <div className="font-medium text-gray-900 dark:text-gray-50">{user.lastName}</div>
+              <div className="text-gray-900 dark:text-gray-50">{user.firstName}</div>
               <div>
-                <span className="inline-flex items-center px-2 py-1 rounded text-xs font-medium bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200">
+                <span className="inline-flex items-center px-2 py-1 rounded text-xs font-medium bg-gray-100 text-[var(--brand-slate)] dark:bg-gray-900 dark:text-gray-200">
                   {getRoleLabel(user.role)}
                 </span>
               </div>
-              <div className="text-slate-900 dark:text-slate-50">
+              <div className="text-gray-900 dark:text-gray-50">
                 {getQualificationLabel(user.primaryQualification)}
               </div>
-              <div className="text-slate-900 dark:text-slate-50">
+              <div className="text-gray-900 dark:text-gray-50">
                 {getScopeLabel(user.scopeLevel, user.subTenantIds)}
               </div>
               <div className="flex justify-end">
                 <button
                   type="button"
                   onClick={() => handleEditClick(user)}
-                  className="p-2 text-slate-500 hover:text-blue-600 dark:text-slate-400 dark:hover:text-blue-400 transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 rounded"
+                  className="p-2 text-gray-500 hover:text-[var(--brand-ink)] dark:text-gray-400 dark:hover:text-gray-400 transition-colors focus:outline-none focus:ring-2 focus:ring-[var(--color-info)] rounded"
                   aria-label="Bearbeiten"
                 >
                   <svg
@@ -313,7 +313,7 @@ export default function Nutzerverwaltung() {
           <div>
             <label
               htmlFor="role"
-              className="block text-body font-medium text-slate-900 dark:text-slate-50 mb-2"
+              className="block text-body font-medium text-gray-900 dark:text-gray-50 mb-2"
             >
               Rolle
             </label>
@@ -321,7 +321,7 @@ export default function Nutzerverwaltung() {
               name="role"
               id="role"
               defaultValue="caregiver"
-              className="w-full px-3 py-2 text-body rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-50 focus:outline-none focus:ring-2 focus:ring-primary-500"
+              className="w-full px-3 py-2 text-body rounded-md border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-50 focus:outline-none focus:ring-2 focus:ring-primary-500"
               required
             >
               <option value="admin">GF</option>

@@ -22,10 +22,10 @@ function DisclaimerModal({
       className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40"
     >
       <div className="bg-white rounded-2xl shadow-xl max-w-sm w-full p-6 space-y-4">
-        <h2 id="restart-title" className="text-base font-semibold text-slate-900">
+        <h2 id="restart-title" className="text-base font-semibold text-gray-900">
           Einrichtungsassistent neu starten?
         </h2>
-        <p className="text-sm text-slate-600">
+        <p className="text-sm text-gray-600">
           Bereits gespeicherte Daten bleiben erhalten. Sie können den Assistenten jederzeit erneut
           abbrechen.
         </p>
@@ -33,14 +33,14 @@ function DisclaimerModal({
           <button
             type="button"
             onClick={onConfirm}
-            className="flex-1 min-h-[44px] bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-700 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+            className="flex-1 min-h-[44px] bg-[var(--brand-ink)] text-white rounded-lg text-sm font-medium hover:bg-[var(--brand-slate)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-info)]"
           >
             Neu starten
           </button>
           <button
             type="button"
             onClick={onCancel}
-            className="flex-1 min-h-[44px] bg-white text-slate-700 border border-slate-200 rounded-lg text-sm font-medium hover:bg-slate-50 transition-colors"
+            className="flex-1 min-h-[44px] bg-white text-gray-700 border border-gray-200 rounded-lg text-sm font-medium hover:bg-gray-50 transition-colors"
           >
             Abbrechen
           </button>
@@ -90,12 +90,12 @@ export default function EinstellungenPage() {
         />
       )}
 
-      <div className="min-h-screen bg-slate-50">
+      <div className="min-h-screen bg-gray-50">
         {/* Header */}
-        <header className="bg-white border-b border-slate-200 px-4 py-4 flex items-center gap-3">
+        <header className="bg-white border-b border-gray-200 px-4 py-4 flex items-center gap-3">
           <Link
             href="/dashboard"
-            className="p-2 rounded-lg text-slate-500 hover:bg-slate-100 transition-colors"
+            className="p-2 rounded-lg text-gray-500 hover:bg-gray-100 transition-colors"
             aria-label="Zurück zum Dashboard"
           >
             <svg
@@ -109,28 +109,28 @@ export default function EinstellungenPage() {
               <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
             </svg>
           </Link>
-          <h1 className="text-base font-semibold text-slate-900">Einstellungen</h1>
+          <h1 className="text-base font-semibold text-gray-900">Einstellungen</h1>
         </header>
 
         <div className="max-w-lg mx-auto px-4 py-6 space-y-4">
           {/* Setup section */}
-          <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
-            <div className="px-4 py-3 border-b border-slate-100">
-              <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
+          <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
+            <div className="px-4 py-3 border-b border-gray-100">
+              <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider">
                 Einrichtung
               </p>
             </div>
             <div className="px-4 py-4 flex items-center justify-between gap-4">
               <div>
-                <p className="text-sm font-medium text-slate-900">Einrichtungsassistent</p>
-                <p className="text-xs text-slate-500 mt-0.5">
+                <p className="text-sm font-medium text-gray-900">Einrichtungsassistent</p>
+                <p className="text-xs text-gray-500 mt-0.5">
                   Unternehmensdaten, Teilmandant, Team, Kostenträger und Bankverbindung
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setShowDisclaimer(true)}
-                className="flex-shrink-0 px-3 min-h-[36px] bg-white border border-slate-300 text-slate-700 rounded-lg text-xs font-medium hover:bg-slate-50 hover:border-slate-400 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+                className="flex-shrink-0 px-3 min-h-[36px] bg-white border border-gray-300 text-gray-700 rounded-lg text-xs font-medium hover:bg-gray-50 hover:border-gray-400 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-info)]"
               >
                 Neu starten
               </button>
@@ -138,22 +138,22 @@ export default function EinstellungenPage() {
           </div>
 
           {/* Billing link */}
-          <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
-            <div className="px-4 py-3 border-b border-slate-100">
-              <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
+          <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
+            <div className="px-4 py-3 border-b border-gray-100">
+              <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider">
                 Abonnement
               </p>
             </div>
             <Link
               href="/settings/billing"
-              className="px-4 py-4 flex items-center justify-between gap-4 hover:bg-slate-50 transition-colors"
+              className="px-4 py-4 flex items-center justify-between gap-4 hover:bg-gray-50 transition-colors"
             >
               <div>
-                <p className="text-sm font-medium text-slate-900">Abonnement &amp; Abrechnung</p>
-                <p className="text-xs text-slate-500 mt-0.5">Plan, Rechnungen, SEPA-Mandat</p>
+                <p className="text-sm font-medium text-gray-900">Abonnement &amp; Abrechnung</p>
+                <p className="text-xs text-gray-500 mt-0.5">Plan, Rechnungen, SEPA-Mandat</p>
               </div>
               <svg
-                className="w-4 h-4 text-slate-400 flex-shrink-0"
+                className="w-4 h-4 text-gray-400 flex-shrink-0"
                 fill="none"
                 viewBox="0 0 24 24"
                 stroke="currentColor"

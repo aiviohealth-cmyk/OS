@@ -80,7 +80,7 @@ export function KrankmeldungModal({ isOpen, onClose, shift }: KrankmeldungModalP
                   key={candidate.staffId}
                   className={`flex items-center gap-3 p-2 rounded cursor-pointer transition-colors ${
                     selectedSubstitute === candidate.staffId
-                      ? "bg-blue-50 border border-blue-200"
+                      ? "bg-[var(--brand-mist)] border border-[var(--brand-mist)]"
                       : "hover:bg-gray-50 border border-transparent"
                   }`}
                 >
@@ -90,7 +90,7 @@ export function KrankmeldungModal({ isOpen, onClose, shift }: KrankmeldungModalP
                     value={candidate.staffId}
                     checked={selectedSubstitute === candidate.staffId}
                     onChange={() => setSelectedSubstitute(candidate.staffId)}
-                    className="w-4 h-4 text-blue-600"
+                    className="w-4 h-4 text-[var(--brand-ink)]"
                   />
                   <div className="flex-1">
                     <div className="text-sm font-medium text-gray-900">{candidate.staffName}</div>

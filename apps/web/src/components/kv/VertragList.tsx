@@ -53,9 +53,9 @@ export const VertragList: React.FC = () => {
     : contracts;
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-900 pb-20">
-      <div className="sticky top-0 bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 px-4 py-3 z-10">
-        <h1 className="text-h2 font-bold text-slate-900 dark:text-slate-50 mb-3">Pflegeverträge</h1>
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 pb-20">
+      <div className="sticky top-0 bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 px-4 py-3 z-10">
+        <h1 className="text-h2 font-bold text-gray-900 dark:text-gray-50 mb-3">Pflegeverträge</h1>
         <Input
           id="vertrag-search"
           type="text"
@@ -72,7 +72,7 @@ export const VertragList: React.FC = () => {
               className={`shrink-0 px-3 py-1.5 text-xs font-medium rounded-full transition-colors ${
                 statusFilter === f.value
                   ? "bg-primary-600 text-white"
-                  : "bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-300"
+                  : "bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300"
               }`}
             >
               {f.label}
@@ -82,12 +82,10 @@ export const VertragList: React.FC = () => {
       </div>
 
       <div className="px-4 py-4 space-y-3">
-        <p className="text-caption text-slate-500 dark:text-slate-400">
-          {filtered.length} Einträge
-        </p>
+        <p className="text-caption text-gray-500 dark:text-gray-400">{filtered.length} Einträge</p>
 
         {loading ? (
-          <div className="text-center py-12 text-body text-slate-500 dark:text-slate-400">
+          <div className="text-center py-12 text-body text-gray-500 dark:text-gray-400">
             Wird geladen…
           </div>
         ) : error ? (
@@ -99,7 +97,7 @@ export const VertragList: React.FC = () => {
           </div>
         ) : filtered.length === 0 ? (
           <div className="text-center py-12">
-            <p className="text-body text-slate-500 dark:text-slate-400">
+            <p className="text-body text-gray-500 dark:text-gray-400">
               {search ? "Keine Ergebnisse" : "Noch keine Pflegeverträge"}
             </p>
           </div>
@@ -112,14 +110,14 @@ export const VertragList: React.FC = () => {
             >
               <CardHeader className="pb-1">
                 <div className="flex items-start justify-between gap-2">
-                  <p className="text-h3 font-semibold text-slate-900 dark:text-slate-50">
+                  <p className="text-h3 font-semibold text-gray-900 dark:text-gray-50">
                     {c.contractNumber}
                   </p>
                   <PflegevertragStatusBadge status={c.status} size="sm" />
                 </div>
               </CardHeader>
               <CardContent>
-                <p className="text-xs text-slate-500 dark:text-slate-400">
+                <p className="text-xs text-gray-500 dark:text-gray-400">
                   Beginn: {new Date(c.validFrom).toLocaleDateString("de-DE")}
                   {c.validTo
                     ? ` – ${new Date(c.validTo).toLocaleDateString("de-DE")}`

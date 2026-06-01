@@ -32,10 +32,10 @@ export default function Step6Bankverbindung({ data, onNext, onBack }: Props) {
   const [errors, setErrors] = useState<Errors>({});
 
   const inputBase =
-    "w-full px-3 py-3 text-sm rounded-lg border bg-white text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:border-transparent min-h-[44px] transition-colors";
+    "w-full px-3 py-3 text-sm rounded-lg border bg-white text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:border-transparent min-h-[44px] transition-colors";
 
   function fieldClass(err?: string) {
-    return `${inputBase} ${err ? "border-red-400 focus:ring-red-400" : "border-slate-300 focus:ring-blue-500"}`;
+    return `${inputBase} ${err ? "border-red-400 focus:ring-red-400" : "border-gray-300 focus:ring-[var(--color-info)]"}`;
   }
 
   function validate(): Errors {
@@ -72,15 +72,15 @@ export default function Step6Bankverbindung({ data, onNext, onBack }: Props) {
   return (
     <div className="space-y-4">
       <div>
-        <h2 className="text-lg font-semibold text-slate-800 mb-1">Bankverbindung</h2>
-        <p className="text-sm text-slate-500">
+        <h2 className="text-lg font-semibold text-gray-800 mb-1">Bankverbindung</h2>
+        <p className="text-sm text-gray-500">
           Für SEPA-Lastschrift und Abrechnungsversand benötigen wir Ihre Bankdaten.
         </p>
       </div>
 
       {/* Kontoinhaber */}
       <div>
-        <label htmlFor={`${uid}-inhaber`} className="block text-sm font-medium text-slate-700 mb-1">
+        <label htmlFor={`${uid}-inhaber`} className="block text-sm font-medium text-gray-700 mb-1">
           Kontoinhaber{" "}
           <span className="text-red-500" aria-hidden="true">
             *
@@ -108,7 +108,7 @@ export default function Step6Bankverbindung({ data, onNext, onBack }: Props) {
 
       {/* IBAN */}
       <div>
-        <label htmlFor={`${uid}-iban`} className="block text-sm font-medium text-slate-700 mb-1">
+        <label htmlFor={`${uid}-iban`} className="block text-sm font-medium text-gray-700 mb-1">
           IBAN{" "}
           <span className="text-red-500" aria-hidden="true">
             *
@@ -145,8 +145,8 @@ export default function Step6Bankverbindung({ data, onNext, onBack }: Props) {
 
       {/* BIC (optional) */}
       <div>
-        <label htmlFor={`${uid}-bic`} className="block text-sm font-medium text-slate-700 mb-1">
-          BIC <span className="text-xs text-slate-400 font-normal">(optional)</span>
+        <label htmlFor={`${uid}-bic`} className="block text-sm font-medium text-gray-700 mb-1">
+          BIC <span className="text-xs text-gray-400 font-normal">(optional)</span>
         </label>
         <input
           id={`${uid}-bic`}
@@ -161,9 +161,9 @@ export default function Step6Bankverbindung({ data, onNext, onBack }: Props) {
       </div>
 
       {/* Security note */}
-      <div className="flex items-start gap-3 rounded-lg bg-slate-50 border border-slate-200 px-4 py-3">
+      <div className="flex items-start gap-3 rounded-lg bg-gray-50 border border-gray-200 px-4 py-3">
         <svg
-          className="w-4 h-4 text-slate-500 flex-shrink-0 mt-0.5"
+          className="w-4 h-4 text-gray-500 flex-shrink-0 mt-0.5"
           fill="none"
           viewBox="0 0 24 24"
           stroke="currentColor"
@@ -176,7 +176,7 @@ export default function Step6Bankverbindung({ data, onNext, onBack }: Props) {
             d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"
           />
         </svg>
-        <p className="text-xs text-slate-500 leading-relaxed">
+        <p className="text-xs text-gray-500 leading-relaxed">
           Bankdaten werden verschlüsselt übertragen und nur für SEPA-Mandate und Abrechnungsversand
           genutzt. Kein Zugriff Dritter.
         </p>
@@ -186,14 +186,14 @@ export default function Step6Bankverbindung({ data, onNext, onBack }: Props) {
         <button
           type="button"
           onClick={onBack}
-          className="w-1/3 min-h-[48px] bg-white text-slate-700 border border-slate-200 rounded-lg text-sm font-medium hover:bg-slate-50 transition-colors"
+          className="w-1/3 min-h-[48px] bg-white text-gray-700 border border-gray-200 rounded-lg text-sm font-medium hover:bg-gray-50 transition-colors"
         >
           ← Zurück
         </button>
         <button
           type="button"
           onClick={handleNext}
-          className="flex-1 min-h-[48px] bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-700 active:bg-blue-800 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2"
+          className="flex-1 min-h-[48px] bg-[var(--brand-ink)] text-white rounded-lg text-sm font-medium hover:bg-[var(--brand-slate)] active:bg-[var(--brand-slate)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-info)] focus-visible:ring-offset-2"
         >
           Einrichtung abschließen →
         </button>

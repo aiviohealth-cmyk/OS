@@ -109,7 +109,7 @@ export function ServiceRecordingScreen({
         <h2 className="text-lg font-bold">Leistung bestätigen</h2>
 
         <div className="flex-1 space-y-3">
-          <div className="p-3 bg-blue-50 rounded border border-blue-200">
+          <div className="p-3 bg-[var(--brand-mist)] rounded border border-[var(--brand-mist)]">
             <p className="text-sm text-gray-700">Bitte mit Fingerabdruck oder Face ID bestätigen</p>
           </div>
 
@@ -177,7 +177,7 @@ export function ServiceRecordingScreen({
                 onClick={() => setSelectedLK(lk.id)}
                 className={`p-2 text-sm rounded border transition ${
                   selectedLK === lk.id
-                    ? "bg-blue-500 text-white border-blue-600"
+                    ? "bg-[var(--color-info)] text-white border-[var(--brand-ink)]"
                     : "bg-gray-50 text-gray-900 border-gray-300 hover:bg-gray-100"
                 }`}
               >
@@ -250,7 +250,7 @@ export function ServiceRecordingScreen({
           type="button"
           onClick={handleCreate}
           disabled={!selectedLK || createMutation.isPending}
-          className="flex-1 px-4 py-3 bg-blue-500 text-white font-medium rounded-lg hover:bg-blue-600 disabled:opacity-50"
+          className="flex-1 px-4 py-3 bg-[var(--color-info)] text-white font-medium rounded-lg hover:bg-[var(--brand-ink)] disabled:opacity-50"
         >
           {createMutation.isPending ? "Wird erfasst..." : "Erfassen"}
         </button>

@@ -56,7 +56,7 @@ export function BiographyEdit({
   if (isLoading) {
     return (
       <div className="p-4 flex items-center justify-center">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600" />
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[var(--brand-ink)]" />
       </div>
     );
   }
@@ -72,7 +72,7 @@ export function BiographyEdit({
           value={content}
           onChange={(e) => setContent(e.target.value)}
           rows={8}
-          className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+          className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[var(--color-info)] focus:border-[var(--brand-ink)]"
           placeholder="Lebensgeschichte, wichtige Ereignisse, Präferenzen, Hobbys, Familie..."
           required
         />
@@ -94,7 +94,7 @@ export function BiographyEdit({
         <button
           type="submit"
           disabled={isSaving}
-          className="flex-1 md:flex-none px-4 py-2 bg-blue-600 text-white text-sm font-semibold rounded-lg hover:bg-blue-700 disabled:opacity-50 transition-colors"
+          className="flex-1 md:flex-none px-4 py-2 bg-[var(--brand-ink)] text-white text-sm font-semibold rounded-lg hover:bg-[var(--brand-slate)] disabled:opacity-50 transition-colors"
         >
           {isSaving ? "Speichern..." : "Speichern"}
         </button>

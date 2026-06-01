@@ -88,7 +88,7 @@ export default function VisitNotePage() {
               value={formData.observations}
               onChange={(e) => setFormData({ ...formData, observations: e.target.value })}
               placeholder="Was haben Sie beobachtet? Wie geht es dem Patienten?"
-              className="w-full h-32 p-4 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none text-base"
+              className="w-full h-32 p-4 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[var(--color-info)] focus:border-transparent resize-none text-base"
             />
           </div>
 
@@ -101,7 +101,7 @@ export default function VisitNotePage() {
               value={formData.actions}
               onChange={(e) => setFormData({ ...formData, actions: e.target.value })}
               placeholder="Welche Maßnahmen wurden durchgeführt?"
-              className="w-full h-24 p-4 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none text-base"
+              className="w-full h-24 p-4 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[var(--color-info)] focus:border-transparent resize-none text-base"
             />
           </div>
 
@@ -114,7 +114,7 @@ export default function VisitNotePage() {
               type="datetime-local"
               value={formData.nextReview}
               onChange={(e) => setFormData({ ...formData, nextReview: e.target.value })}
-              className="w-full p-4 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-base"
+              className="w-full p-4 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[var(--color-info)] focus:border-transparent text-base"
             />
           </div>
 
@@ -131,7 +131,7 @@ export default function VisitNotePage() {
               type="button"
               onClick={() => handleSave("FINAL")}
               disabled={saving || !formData.observations.trim()}
-              className="flex-1 px-6 py-3 bg-blue-600 text-white rounded-lg font-semibold hover:bg-blue-700 disabled:opacity-50 transition-colors"
+              className="flex-1 px-6 py-3 bg-[var(--brand-ink)] text-white rounded-lg font-semibold hover:bg-[var(--brand-slate)] disabled:opacity-50 transition-colors"
             >
               {saving ? "Saving..." : "Sign & Save"}
             </button>

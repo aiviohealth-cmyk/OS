@@ -47,7 +47,7 @@ export const TourCard: React.FC<TourCardProps> = ({
                   <span className="text-h3 font-bold text-primary-600 dark:text-primary-400">
                     {timeString}
                   </span>
-                  <span className="text-caption text-slate-600 dark:text-slate-400">
+                  <span className="text-caption text-gray-600 dark:text-gray-400">
                     ({task.duration} min)
                   </span>
                 </div>
@@ -57,10 +57,10 @@ export const TourCard: React.FC<TourCardProps> = ({
 
             {/* Patient Info */}
             <div>
-              <h3 className="text-h3 font-semibold text-slate-900 dark:text-slate-50">
+              <h3 className="text-h3 font-semibold text-gray-900 dark:text-gray-50">
                 {task.patientName}
               </h3>
-              <p className="text-caption text-slate-600 dark:text-slate-400 mt-1">{task.address}</p>
+              <p className="text-caption text-gray-600 dark:text-gray-400 mt-1">{task.address}</p>
             </div>
 
             {/* Care Type Badge */}

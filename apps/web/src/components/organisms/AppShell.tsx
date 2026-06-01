@@ -85,9 +85,9 @@ export function AppShell({ children }: { children: ReactNode }) {
     : "?";
 
   return (
-    <div className="flex flex-col h-screen bg-white dark:bg-slate-900">
+    <div className="flex flex-col h-screen bg-white dark:bg-gray-900">
       {/* Top Header */}
-      <header className="sticky top-0 z-40 flex items-center justify-between h-14 px-4 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-700 shrink-0">
+      <header className="sticky top-0 z-40 flex items-center justify-between h-14 px-4 bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-700 shrink-0">
         {/* Logo */}
         <Link href="/dashboard" className="flex items-center shrink-0">
           <img src="/logo.png" alt="AIvio Health" className="h-8 w-auto" />
@@ -117,9 +117,9 @@ export function AppShell({ children }: { children: ReactNode }) {
                 aria-current={active ? "page" : undefined}
                 className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors whitespace-nowrap ${
                   active
-                    ? "bg-blue-50 text-blue-600 dark:bg-blue-950 dark:text-blue-400"
-                    : "text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"
-                }`}
+                    ? "bg-brand-ink text-white dark:bg-brand-slate dark:text-white"
+                    : "text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800"
+                } min-h-touch min-w-touch`}
               >
                 {item.label}
               </Link>
@@ -135,7 +135,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             aria-label="Nutzermenü öffnen"
             aria-haspopup="true"
             aria-expanded={menuOpen}
-            className="flex items-center justify-center w-9 h-9 rounded-full bg-blue-600 text-white text-sm font-semibold hover:bg-blue-700 transition-colors"
+            className="flex items-center justify-center w-9 h-9 rounded-full bg-brand-ink text-white text-sm font-semibold hover:bg-brand-slate transition-colors min-h-touch min-w-touch"
           >
             {initials}
           </button>
@@ -143,22 +143,22 @@ export function AppShell({ children }: { children: ReactNode }) {
           {menuOpen && (
             <div
               role="menu"
-              className="absolute right-0 mt-2 w-56 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700 shadow-lg py-1 z-50"
+              className="absolute right-0 mt-2 w-56 bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-700 shadow-lg py-1 z-50"
             >
               {user && (
-                <div className="px-4 py-3 border-b border-slate-100 dark:border-slate-800">
-                  <p className="text-sm font-semibold text-slate-900 dark:text-slate-50 truncate">
+                <div className="px-4 py-3 border-b border-gray-100 dark:border-gray-800">
+                  <p className="text-sm font-semibold text-gray-900 dark:text-gray-50 truncate">
                     {user.firstName} {user.lastName}
                   </p>
-                  <p className="text-xs text-slate-500 truncate">{user.email}</p>
-                  <p className="text-xs text-slate-400 mt-0.5">{user.role}</p>
+                  <p className="text-xs text-gray-500 truncate">{user.email}</p>
+                  <p className="text-xs text-gray-400 mt-0.5">{user.role}</p>
                 </div>
               )}
               <Link
                 href="/settings/mein-pflegedienst"
                 role="menuitem"
                 onClick={() => setMenuOpen(false)}
-                className="flex items-center px-4 py-2 text-sm text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
+                className="flex items-center px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors min-h-touch min-w-touch"
               >
                 Mein Pflegedienst
               </Link>
@@ -166,11 +166,11 @@ export function AppShell({ children }: { children: ReactNode }) {
                 href="/standorte/nutzerverwaltung"
                 role="menuitem"
                 onClick={() => setMenuOpen(false)}
-                className="flex items-center px-4 py-2 text-sm text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
+                className="flex items-center px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors"
               >
                 Nutzerverwaltung
               </Link>
-              <hr className="my-1 border-slate-100 dark:border-slate-800" />
+              <hr className="my-1 border-gray-100 dark:border-gray-800" />
               <button
                 type="button"
                 role="menuitem"
@@ -190,7 +190,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       {/* Bottom Navigation — mobile only */}
       <nav
         aria-label="Mobile Navigation"
-        className="fixed bottom-0 left-0 right-0 bg-white dark:bg-slate-800 border-t border-slate-200 dark:border-slate-700 md:hidden z-30"
+        className="fixed bottom-0 left-0 right-0 bg-white dark:bg-gray-800 border-t border-gray-200 dark:border-gray-700 md:hidden z-30"
       >
         <div className="flex justify-around">
           {(user && (user.role === ROLES.GF || user.role === ROLES.PDL)
@@ -205,9 +205,9 @@ export function AppShell({ children }: { children: ReactNode }) {
                 aria-current={active ? "page" : undefined}
                 className={`flex-1 flex items-center justify-center py-3 font-medium text-xs min-w-[44px] transition-colors ${
                   active
-                    ? "text-blue-600 dark:text-blue-400"
-                    : "text-slate-600 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400"
-                }`}
+                    ? "text-brand-ink dark:text-brand-ink"
+                    : "text-gray-600 dark:text-gray-400 hover:text-brand-ink dark:hover:text-brand-ink"
+                } min-h-touch min-w-touch`}
               >
                 {item.label}
               </Link>

@@ -80,9 +80,9 @@ function LoginForm() {
   return (
     <form
       onSubmit={handleSubmit}
-      className="bg-white rounded-2xl border border-slate-200 p-6 space-y-4 shadow-sm"
+      className="bg-white rounded-2xl border border-gray-200 p-6 space-y-4 shadow-sm"
     >
-      <h2 className="text-lg font-semibold text-slate-800">Anmelden</h2>
+      <h2 className="text-lg font-semibold text-gray-800">Anmelden</h2>
 
       {registered && (
         <div className="bg-green-50 border border-green-200 text-green-700 text-sm rounded-lg px-3 py-2">
@@ -106,7 +106,7 @@ function LoginForm() {
       )}
 
       <div className="space-y-1">
-        <label htmlFor="identifier" className="text-sm font-medium text-slate-700">
+        <label htmlFor="identifier" className="text-sm font-medium text-gray-700">
           Benutzer-ID oder E-Mail
         </label>
         <input
@@ -118,10 +118,10 @@ function LoginForm() {
           onChange={(e) => setIdentifier(e.target.value)}
           placeholder="z.B. 1:42"
           inputMode={identifierIsComposite ? "numeric" : "text"}
-          className={`w-full border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
+          className={`w-full border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-ink focus:border-transparent ${
             prefillEmail && identifier === prefillEmail
-              ? "bg-slate-50 border-slate-300 text-slate-600"
-              : "border-slate-200"
+              ? "bg-gray-50 border-gray-300 text-gray-600"
+              : "border-gray-200"
           }`}
           aria-describedby="identifier-hint"
         />
@@ -130,18 +130,18 @@ function LoginForm() {
             Format: Mandant:Mitarbeiter (z.B. <code>1:42</code>) oder E-Mail-Adresse
           </p>
         ) : prefillEmail && identifier === prefillEmail ? (
-          <p id="identifier-hint" className="text-xs text-blue-500">
+          <p id="identifier-hint" className="text-xs text-[var(--brand-ink)]">
             E-Mail aus Einladungslink vorausgefüllt — Sie können diese ändern.
           </p>
         ) : (
-          <p id="identifier-hint" className="text-xs text-slate-400">
+          <p id="identifier-hint" className="text-xs text-gray-400">
             Ihre Benutzer-ID erhalten Sie von Ihrem Administrator.
           </p>
         )}
       </div>
 
       <div className="space-y-1">
-        <label htmlFor="password" className="text-sm font-medium text-slate-700">
+        <label htmlFor="password" className="text-sm font-medium text-gray-700">
           Passwort
         </label>
         <div className="relative">
@@ -153,12 +153,12 @@ function LoginForm() {
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             placeholder="••••••••"
-            className="w-full border border-slate-200 rounded-lg px-3 py-2 pr-10 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="w-full border border-gray-200 rounded-lg px-3 py-2 pr-10 text-sm focus:outline-none focus:ring-2 focus:ring-brand-ink focus:border-transparent"
           />
           <button
             type="button"
             onClick={() => setShowPassword(!showPassword)}
-            className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 focus:outline-none focus:text-slate-600"
+            className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 focus:outline-none focus:text-gray-600"
             aria-label={showPassword ? "Passwort verbergen" : "Passwort anzeigen"}
           >
             {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
@@ -169,7 +169,7 @@ function LoginForm() {
       <button
         type="submit"
         disabled={loading}
-        className="w-full bg-blue-600 hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed text-white font-medium text-sm rounded-lg py-2.5 transition-colors"
+        className="w-full bg-brand-ink hover:bg-brand-slate disabled:opacity-50 disabled:cursor-not-allowed text-white font-medium text-sm rounded-lg py-2.5 transition-colors"
       >
         {loading ? "Anmeldung läuft…" : "Anmelden"}
       </button>
@@ -180,7 +180,7 @@ function LoginForm() {
 export default function LoginPage() {
   return (
     <main
-      className="min-h-screen bg-slate-50 flex flex-col items-center px-4 pb-8"
+      className="min-h-screen bg-gray-50 flex flex-col items-center px-4 pb-8"
       style={{ paddingTop: "calc(24px + env(safe-area-inset-top, 0px))" }}
     >
       <div className="w-full max-w-sm">
@@ -190,20 +190,20 @@ export default function LoginPage() {
 
         <Suspense
           fallback={
-            <div className="h-64 bg-white rounded-2xl border border-slate-200 animate-pulse" />
+            <div className="h-64 bg-white rounded-2xl border border-gray-200 animate-pulse" />
           }
         >
           <LoginForm />
         </Suspense>
 
-        <p className="text-center text-sm text-slate-500 mt-4">
+        <p className="text-center text-sm text-gray-500 mt-4">
           Noch kein Konto?{" "}
-          <Link href="/signup" className="text-blue-600 hover:underline font-medium">
+          <Link href="/signup" className="text-brand-ink hover:underline font-medium">
             Jetzt registrieren
           </Link>
         </p>
 
-        <p className="text-center text-xs text-slate-400 mt-4">
+        <p className="text-center text-xs text-gray-400 mt-4">
           Aivio Health · DSGVO-konform · Daten in der EU
         </p>
       </div>

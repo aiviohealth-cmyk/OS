@@ -20,30 +20,30 @@ export const TourHeader: React.FC<TourHeaderProps> = ({
   const progressPercent = totalCount > 0 ? (completedCount / totalCount) * 100 : 0;
 
   return (
-    <div className="sticky top-0 z-10 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-700 px-4 sm:px-6 py-4">
+    <div className="sticky top-0 z-10 bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-700 px-4 sm:px-6 py-4">
       {/* Date and nurse name */}
       <div className="mb-4">
-        <h1 className="text-h2 font-semibold text-slate-900 dark:text-slate-50">
+        <h1 className="text-h2 font-semibold text-gray-900 dark:text-gray-50">
           {date.toLocaleDateString("de-DE", {
             weekday: "long",
             day: "numeric",
             month: "long",
           })}
         </h1>
-        <p className="text-body text-slate-500 dark:text-slate-400">{nurseName}</p>
+        <p className="text-body text-gray-500 dark:text-gray-400">{nurseName}</p>
       </div>
 
       {/* Progress bar and status */}
       <div className="flex items-center gap-3">
         <div className="flex-1">
-          <div className="h-2 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
+          <div className="h-2 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden">
             <div
               className="h-full bg-success-500 transition-all duration-300"
               style={{ width: `${progressPercent}%` }}
             />
           </div>
         </div>
-        <span className="text-caption font-medium text-slate-600 dark:text-slate-300 whitespace-nowrap">
+        <span className="text-caption font-medium text-gray-600 dark:text-gray-300 whitespace-nowrap">
           {completedCount}/{totalCount}
         </span>
       </div>
@@ -52,9 +52,9 @@ export const TourHeader: React.FC<TourHeaderProps> = ({
       {(isOffline || syncStatus !== "idle") && (
         <div className="mt-3 flex items-center gap-2">
           {isOffline && (
-            <div className="inline-flex items-center gap-2 px-3 py-1 bg-slate-100 dark:bg-slate-800 rounded-full">
-              <span className="w-2 h-2 bg-slate-500 rounded-full" />
-              <span className="text-caption text-slate-600 dark:text-slate-400">Offline</span>
+            <div className="inline-flex items-center gap-2 px-3 py-1 bg-gray-100 dark:bg-gray-800 rounded-full">
+              <span className="w-2 h-2 bg-gray-500 rounded-full" />
+              <span className="text-caption text-gray-600 dark:text-gray-400">Offline</span>
             </div>
           )}
           {syncStatus === "syncing" && (

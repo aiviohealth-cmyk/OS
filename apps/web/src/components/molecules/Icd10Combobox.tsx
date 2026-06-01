@@ -128,7 +128,7 @@ export function Icd10Combobox({
                   onMouseEnter={() => setActiveIndex(i)}
                   className={`px-3 py-2.5 cursor-pointer text-sm select-none ${
                     i === activeIndex
-                      ? "bg-blue-50 text-blue-800"
+                      ? "bg-[var(--brand-mist)] text-[var(--brand-slate)]"
                       : "text-gray-800 hover:bg-gray-50"
                   }`}
                 >
@@ -146,13 +146,13 @@ export function Icd10Combobox({
           {value.map((entry) => (
             <span
               key={entry.code}
-              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800"
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-gray-100 text-[var(--brand-slate)]"
             >
               {entry.code}: {entry.name}
               <button
                 type="button"
                 onClick={() => handleRemove(entry.code)}
-                className="text-blue-600 hover:text-blue-800"
+                className="text-[var(--brand-ink)] hover:text-[var(--brand-slate)]"
                 aria-label={`${entry.code} entfernen`}
               >
                 ×

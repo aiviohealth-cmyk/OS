@@ -11,8 +11,8 @@ interface LnStatusBadgeProps {
 const config: Record<LeistungsnachweisStatus, { label: string; classes: string; dot: string }> = {
   draft: {
     label: "Entwurf",
-    classes: "bg-slate-100 text-slate-800 dark:bg-slate-800 dark:text-slate-200",
-    dot: "bg-slate-400",
+    classes: "bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-200",
+    dot: "bg-gray-400",
   },
   signed: {
     label: "Unterzeichnet",
@@ -26,8 +26,8 @@ const config: Record<LeistungsnachweisStatus, { label: string; classes: string; 
   },
   billed: {
     label: "Abgerechnet",
-    classes: "bg-slate-100 text-slate-600 dark:bg-slate-700 dark:text-slate-300",
-    dot: "bg-slate-400",
+    classes: "bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-300",
+    dot: "bg-gray-400",
   },
 };
 

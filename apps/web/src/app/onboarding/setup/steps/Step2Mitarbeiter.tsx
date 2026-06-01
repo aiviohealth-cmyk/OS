@@ -71,20 +71,20 @@ export default function Step2Mitarbeiter({ data, onNext, onSkip, onBack }: Props
   return (
     <div className="space-y-4">
       <div>
-        <h2 className="text-lg font-semibold text-slate-800 mb-1">Mitarbeiter</h2>
-        <p className="text-sm text-slate-500">
+        <h2 className="text-lg font-semibold text-gray-800 mb-1">Mitarbeiter</h2>
+        <p className="text-sm text-gray-500">
           Weisen Sie Qualifikationen zu. Dieser Schritt ist optional.
         </p>
       </div>
 
       {loading ? (
         <div className="flex items-center justify-center py-10">
-          <div className="w-5 h-5 border-2 border-blue-600 border-t-transparent rounded-full animate-spin" />
+          <div className="w-5 h-5 border-2 border-[var(--brand-ink)] border-t-transparent rounded-full animate-spin" />
         </div>
       ) : staff.length === 0 ? (
-        <div className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-8 text-center">
-          <p className="text-sm text-slate-500">Noch keine Mitarbeitenden eingeladen.</p>
-          <p className="text-xs text-slate-400 mt-1">
+        <div className="rounded-xl border border-gray-200 bg-gray-50 px-4 py-8 text-center">
+          <p className="text-sm text-gray-500">Noch keine Mitarbeitenden eingeladen.</p>
+          <p className="text-xs text-gray-400 mt-1">
             Sie können Mitarbeitende später unter <strong>Mitarbeitende</strong> hinzufügen.
           </p>
         </div>
@@ -93,10 +93,10 @@ export default function Step2Mitarbeiter({ data, onNext, onSkip, onBack }: Props
           {staff.map((s: StaffMember) => {
             const isSelected = selected.has(s.id);
             return (
-              <li key={s.id} className="rounded-xl border border-slate-200 overflow-hidden">
+              <li key={s.id} className="rounded-xl border border-gray-200 overflow-hidden">
                 <div
                   className={`flex items-center gap-3 px-4 py-3 cursor-pointer transition-colors ${
-                    isSelected ? "bg-blue-50" : "bg-white hover:bg-slate-50"
+                    isSelected ? "bg-[var(--brand-mist)]" : "bg-white hover:bg-gray-50"
                   }`}
                   // biome-ignore lint/a11y/useSemanticElements: custom checkbox-like listitem needs div for drag and layout flexibility
                   onClick={() => toggleSelect(s.id)}
@@ -107,7 +107,9 @@ export default function Step2Mitarbeiter({ data, onNext, onSkip, onBack }: Props
                 >
                   <div
                     className={`w-5 h-5 rounded border-2 flex items-center justify-center flex-shrink-0 transition-colors ${
-                      isSelected ? "bg-blue-600 border-blue-600" : "border-slate-300"
+                      isSelected
+                        ? "bg-[var(--brand-ink)] border-[var(--brand-ink)]"
+                        : "border-gray-300"
                     }`}
                     aria-hidden="true"
                   >
@@ -127,16 +129,16 @@ export default function Step2Mitarbeiter({ data, onNext, onSkip, onBack }: Props
                     )}
                   </div>
                   <div className="flex-1 min-w-0">
-                    <p className="text-sm font-medium text-slate-900">
+                    <p className="text-sm font-medium text-gray-900">
                       {s.firstName} {s.lastName}
                     </p>
-                    <p className="text-xs text-slate-500">{s.role}</p>
+                    <p className="text-xs text-gray-500">{s.role}</p>
                   </div>
                 </div>
 
                 {isSelected && (
-                  <div className="px-4 pb-3 pt-2 border-t border-slate-100 bg-blue-50">
-                    <p className="text-xs font-medium text-slate-600 mb-2">Qualifikationen:</p>
+                  <div className="px-4 pb-3 pt-2 border-t border-gray-100 bg-[var(--brand-mist)]">
+                    <p className="text-xs font-medium text-gray-600 mb-2">Qualifikationen:</p>
                     <div className="flex flex-wrap gap-2">
                       {QUALIFICATION_OPTIONS.map((q) => {
                         const active = (qualMap[s.id] ?? []).includes(q);
@@ -147,8 +149,8 @@ export default function Step2Mitarbeiter({ data, onNext, onSkip, onBack }: Props
                             onClick={() => toggleQual(s.id, q)}
                             className={`px-2.5 py-1 rounded-full text-xs font-medium border transition-colors min-h-[32px] ${
                               active
-                                ? "bg-blue-600 border-blue-600 text-white"
-                                : "bg-white border-slate-300 text-slate-700 hover:border-blue-400"
+                                ? "bg-[var(--brand-ink)] border-[var(--brand-ink)] text-white"
+                                : "bg-white border-gray-300 text-gray-700 hover:border-gray-400"
                             }`}
                           >
                             {q}
@@ -168,21 +170,21 @@ export default function Step2Mitarbeiter({ data, onNext, onSkip, onBack }: Props
         <button
           type="button"
           onClick={onBack}
-          className="w-1/4 min-h-[48px] bg-white text-slate-700 border border-slate-200 rounded-lg text-sm font-medium hover:bg-slate-50 transition-colors"
+          className="w-1/4 min-h-[48px] bg-white text-gray-700 border border-gray-200 rounded-lg text-sm font-medium hover:bg-gray-50 transition-colors"
         >
           ←
         </button>
         <button
           type="button"
           onClick={onSkip}
-          className="flex-1 min-h-[48px] bg-white text-slate-600 border border-slate-200 rounded-lg text-sm font-medium hover:bg-slate-50 transition-colors"
+          className="flex-1 min-h-[48px] bg-white text-gray-600 border border-gray-200 rounded-lg text-sm font-medium hover:bg-gray-50 transition-colors"
         >
           Überspringen
         </button>
         <button
           type="button"
           onClick={handleNext}
-          className="flex-1 min-h-[48px] bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-700 active:bg-blue-800 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2"
+          className="flex-1 min-h-[48px] bg-[var(--brand-ink)] text-white rounded-lg text-sm font-medium hover:bg-[var(--brand-slate)] active:bg-[var(--brand-slate)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-info)] focus-visible:ring-offset-2"
         >
           Weiter →
         </button>

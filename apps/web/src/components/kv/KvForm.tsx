@@ -116,20 +116,20 @@ export const KvForm: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-900 pb-20">
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 pb-20">
       {/* Header */}
-      <div className="sticky top-0 bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 px-4 py-3 z-10">
+      <div className="sticky top-0 bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 px-4 py-3 z-10">
         <div className="flex items-center gap-3">
           <button
             type="button"
             onClick={() => router.push("/kv")}
-            className="min-w-[44px] min-h-[44px] flex items-center justify-center text-slate-600 dark:text-slate-400"
+            className="min-w-[44px] min-h-[44px] flex items-center justify-center text-gray-600 dark:text-gray-400"
             aria-label="Zurück"
           >
             ←
           </button>
           <div className="flex-1">
-            <h1 className="text-h2 font-bold text-slate-900 dark:text-slate-50">Neuer KV</h1>
+            <h1 className="text-h2 font-bold text-gray-900 dark:text-gray-50">Neuer KV</h1>
           </div>
         </div>
 
@@ -147,19 +147,19 @@ export const KvForm: React.FC = () => {
                       ? "bg-primary-600 text-white"
                       : i === step
                         ? "bg-primary-600 text-white ring-2 ring-primary-200 dark:ring-primary-800"
-                        : "bg-slate-200 dark:bg-slate-700 text-slate-500 dark:text-slate-400"
+                        : "bg-gray-200 dark:bg-gray-700 text-gray-500 dark:text-gray-400"
                   }`}
                 >
                   {i < step ? "✓" : i + 1}
                 </div>
-                <span className="text-[10px] mt-0.5 text-slate-500 dark:text-slate-400 hidden sm:block">
+                <span className="text-[10px] mt-0.5 text-gray-500 dark:text-gray-400 hidden sm:block">
                   {label}
                 </span>
               </div>
               {i < STEPS.length - 1 && (
                 <div
                   className={`flex-1 h-0.5 transition-colors ${
-                    i < step ? "bg-primary-600" : "bg-slate-200 dark:bg-slate-700"
+                    i < step ? "bg-primary-600" : "bg-gray-200 dark:bg-gray-700"
                   }`}
                 />
               )}
@@ -179,7 +179,7 @@ export const KvForm: React.FC = () => {
         {step === 0 && (
           <Card>
             <CardHeader>
-              <h2 className="text-h3 font-semibold text-slate-900 dark:text-slate-50">
+              <h2 className="text-h3 font-semibold text-gray-900 dark:text-gray-50">
                 Patient auswählen
               </h2>
             </CardHeader>
@@ -200,21 +200,21 @@ export const KvForm: React.FC = () => {
         {step === 1 && (
           <Card>
             <CardHeader>
-              <h2 className="text-h3 font-semibold text-slate-900 dark:text-slate-50">
+              <h2 className="text-h3 font-semibold text-gray-900 dark:text-gray-50">
                 Leistungsart & Zeitraum
               </h2>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="space-y-2">
                 {/* biome-ignore lint/a11y/noLabelWithoutControl: group heading for radio options below; each radio has its own label wrapper */}
-                <label className="text-sm font-medium text-slate-700 dark:text-slate-300">
+                <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
                   Leistungsart
                 </label>
                 <div className="space-y-2">
                   {LEISTUNGSARTEN.map((la) => (
                     <label
                       key={la}
-                      className="flex items-center gap-3 p-3 rounded-lg border border-slate-200 dark:border-slate-700 cursor-pointer hover:border-primary-400 dark:hover:border-primary-600 transition-colors"
+                      className="flex items-center gap-3 p-3 rounded-lg border border-gray-200 dark:border-gray-700 cursor-pointer hover:border-primary-400 dark:hover:border-primary-600 transition-colors"
                     >
                       <input
                         type="radio"
@@ -224,7 +224,7 @@ export const KvForm: React.FC = () => {
                         onChange={() => setLeistungsart(la)}
                         className="text-primary-600 min-w-[20px] min-h-[20px]"
                       />
-                      <span className="text-sm text-slate-900 dark:text-slate-100">
+                      <span className="text-sm text-gray-900 dark:text-gray-100">
                         {leistungsartLabel(la)}
                       </span>
                     </label>
@@ -263,7 +263,7 @@ export const KvForm: React.FC = () => {
               <Card key={item._key}>
                 <CardHeader>
                   <div className="flex items-center justify-between">
-                    <h3 className="text-sm font-semibold text-slate-700 dark:text-slate-300">
+                    <h3 className="text-sm font-semibold text-gray-700 dark:text-gray-300">
                       Position {idx + 1}
                     </h3>
                     {items.length > 1 && (
@@ -298,11 +298,11 @@ export const KvForm: React.FC = () => {
                   <div className="grid grid-cols-2 gap-3">
                     <div>
                       {/* biome-ignore lint/a11y/noLabelWithoutControl: label wraps select via adjacent sibling; dynamic id not feasible in mapped items */}
-                      <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
+                      <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                         Einheit
                       </label>
                       <select
-                        className="w-full min-h-[44px] px-3 py-2 text-sm border border-slate-300 dark:border-slate-600 rounded-md bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100"
+                        className="w-full min-h-[44px] px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100"
                         value={item.unit}
                         onChange={(e) => updateItem(item._key, "unit", e.target.value as UnitType)}
                       >
@@ -314,11 +314,11 @@ export const KvForm: React.FC = () => {
                     </div>
                     <div>
                       {/* biome-ignore lint/a11y/noLabelWithoutControl: label wraps select via adjacent sibling; dynamic id not feasible in mapped items */}
-                      <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
+                      <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                         Häufigkeit
                       </label>
                       <select
-                        className="w-full min-h-[44px] px-3 py-2 text-sm border border-slate-300 dark:border-slate-600 rounded-md bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100"
+                        className="w-full min-h-[44px] px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100"
                         value={item.frequency}
                         onChange={(e) =>
                           updateItem(item._key, "frequency", e.target.value as Frequency)
@@ -353,36 +353,34 @@ export const KvForm: React.FC = () => {
               <CardContent>
                 <dl className="space-y-2 text-sm">
                   <div className="flex justify-between">
-                    <dt className="text-slate-500 dark:text-slate-400">Patient</dt>
-                    <dd className="font-medium text-slate-900 dark:text-slate-100 text-right max-w-[200px] truncate">
+                    <dt className="text-gray-500 dark:text-gray-400">Patient</dt>
+                    <dd className="font-medium text-gray-900 dark:text-gray-100 text-right max-w-[200px] truncate">
                       {patientId}
                     </dd>
                   </div>
                   <div className="flex justify-between">
-                    <dt className="text-slate-500 dark:text-slate-400">Leistungsart</dt>
-                    <dd className="font-medium text-slate-900 dark:text-slate-100">
+                    <dt className="text-gray-500 dark:text-gray-400">Leistungsart</dt>
+                    <dd className="font-medium text-gray-900 dark:text-gray-100">
                       {leistungsartLabel(leistungsart)}
                     </dd>
                   </div>
                   <div className="flex justify-between">
-                    <dt className="text-slate-500 dark:text-slate-400">Zeitraum</dt>
-                    <dd className="font-medium text-slate-900 dark:text-slate-100">
+                    <dt className="text-gray-500 dark:text-gray-400">Zeitraum</dt>
+                    <dd className="font-medium text-gray-900 dark:text-gray-100">
                       {new Date(validFrom).toLocaleDateString("de-DE")} –{" "}
                       {new Date(validTo).toLocaleDateString("de-DE")}
                     </dd>
                   </div>
                   <div className="flex justify-between">
-                    <dt className="text-slate-500 dark:text-slate-400">Positionen</dt>
-                    <dd className="font-medium text-slate-900 dark:text-slate-100">
-                      {items.length}
-                    </dd>
+                    <dt className="text-gray-500 dark:text-gray-400">Positionen</dt>
+                    <dd className="font-medium text-gray-900 dark:text-gray-100">{items.length}</dd>
                   </div>
                 </dl>
               </CardContent>
             </Card>
             <Card>
               <CardHeader>
-                <h3 className="text-sm font-semibold text-slate-700 dark:text-slate-300">
+                <h3 className="text-sm font-semibold text-gray-700 dark:text-gray-300">
                   Leistungspositionen
                 </h3>
               </CardHeader>
@@ -390,10 +388,10 @@ export const KvForm: React.FC = () => {
                 {items.map((item) => (
                   <div
                     key={item._key}
-                    className="flex justify-between py-2 border-b border-slate-100 dark:border-slate-700 last:border-0 text-sm"
+                    className="flex justify-between py-2 border-b border-gray-100 dark:border-gray-700 last:border-0 text-sm"
                   >
-                    <span className="text-slate-900 dark:text-slate-100">{item.description}</span>
-                    <span className="text-slate-700 dark:text-slate-300">
+                    <span className="text-gray-900 dark:text-gray-100">{item.description}</span>
+                    <span className="text-gray-700 dark:text-gray-300">
                       {item.priceCents ? `€${Number.parseFloat(item.priceCents).toFixed(2)}` : "—"}
                     </span>
                   </div>

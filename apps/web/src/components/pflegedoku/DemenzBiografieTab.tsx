@@ -179,7 +179,7 @@ export function DemenzBiografieTab({ patientId }: { patientId: string }) {
             onClick={() => setActiveSubTab("assessments")}
             className={`px-3 py-2 text-xs font-medium border-b-2 transition-colors sm:text-sm ${
               activeSubTab === "assessments"
-                ? "border-blue-600 text-blue-600"
+                ? "border-[var(--brand-ink)] text-[var(--brand-ink)]"
                 : "border-transparent text-gray-500 hover:text-gray-700"
             }`}
           >
@@ -190,7 +190,7 @@ export function DemenzBiografieTab({ patientId }: { patientId: string }) {
             onClick={() => setActiveSubTab("biography")}
             className={`px-3 py-2 text-xs font-medium border-b-2 transition-colors sm:text-sm ${
               activeSubTab === "biography"
-                ? "border-blue-600 text-blue-600"
+                ? "border-[var(--brand-ink)] text-[var(--brand-ink)]"
                 : "border-transparent text-gray-500 hover:text-gray-700"
             }`}
           >
@@ -238,13 +238,15 @@ export function DemenzBiografieTab({ patientId }: { patientId: string }) {
         {activeSubTab === "assessments" && (
           <div className="space-y-6">
             {continuityScore && (
-              <div className="bg-blue-50 p-4 rounded-lg">
-                <h3 className="text-sm font-semibold text-blue-900">Tour-Kontinuitäts-Score</h3>
+              <div className="bg-[var(--brand-mist)] p-4 rounded-lg">
+                <h3 className="text-sm font-semibold text-[var(--brand-ink)]">
+                  Tour-Kontinuitäts-Score
+                </h3>
                 <div className="mt-2 flex items-center gap-4">
-                  <div className="text-2xl font-bold text-blue-600">
+                  <div className="text-2xl font-bold text-[var(--brand-ink)]">
                     {continuityScore.continuity_percentage}%
                   </div>
-                  <div className="text-sm text-blue-700">
+                  <div className="text-sm text-[var(--brand-ink)]">
                     {continuityScore.same_caregiver_visits} von {continuityScore.total_visits}{" "}
                     Besuchen mit gleicher Pflegekraft
                   </div>
@@ -269,7 +271,7 @@ export function DemenzBiografieTab({ patientId }: { patientId: string }) {
                     onChange={(e) =>
                       setAssessmentForm({ ...assessmentForm, mini_cog_score: e.target.value })
                     }
-                    className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm"
+                    className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-[var(--brand-ink)] focus:ring-[var(--color-info)] sm:text-sm"
                     placeholder="0-5"
                   />
                 </div>
@@ -287,7 +289,7 @@ export function DemenzBiografieTab({ patientId }: { patientId: string }) {
                     onChange={(e) =>
                       setAssessmentForm({ ...assessmentForm, mmst_score: e.target.value })
                     }
-                    className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm"
+                    className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-[var(--brand-ink)] focus:ring-[var(--color-info)] sm:text-sm"
                     placeholder="0-30"
                   />
                 </div>
@@ -306,7 +308,7 @@ export function DemenzBiografieTab({ patientId }: { patientId: string }) {
                     onChange={(e) =>
                       setAssessmentForm({ ...assessmentForm, assessment_date: e.target.value })
                     }
-                    className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm"
+                    className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-[var(--brand-ink)] focus:ring-[var(--color-info)] sm:text-sm"
                   />
                 </div>
               </div>
@@ -322,7 +324,7 @@ export function DemenzBiografieTab({ patientId }: { patientId: string }) {
                   id="assessment-notes"
                   value={assessmentForm.notes}
                   onChange={(e) => setAssessmentForm({ ...assessmentForm, notes: e.target.value })}
-                  className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm"
+                  className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-[var(--brand-ink)] focus:ring-[var(--color-info)] sm:text-sm"
                   rows={3}
                 />
               </div>
@@ -330,7 +332,7 @@ export function DemenzBiografieTab({ patientId }: { patientId: string }) {
               <button
                 type="submit"
                 disabled={saving}
-                className="inline-flex justify-center py-2 px-4 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50"
+                className="inline-flex justify-center py-2 px-4 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-[var(--brand-ink)] hover:bg-[var(--brand-slate)] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[var(--color-info)] disabled:opacity-50"
               >
                 {saving ? "Speichere..." : "Speichern"}
               </button>
@@ -383,7 +385,7 @@ export function DemenzBiografieTab({ patientId }: { patientId: string }) {
                 onChange={(e) =>
                   setBiographyForm({ ...biographyForm, bezugsperson_name: e.target.value })
                 }
-                className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm"
+                className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-[var(--brand-ink)] focus:ring-[var(--color-info)] sm:text-sm"
                 placeholder="Name der Bezugsperson"
               />
             </div>
@@ -398,7 +400,7 @@ export function DemenzBiografieTab({ patientId }: { patientId: string }) {
                 onChange={(e) =>
                   setBiographyForm({ ...biographyForm, biografie_text: e.target.value })
                 }
-                className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm"
+                className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-[var(--brand-ink)] focus:ring-[var(--color-info)] sm:text-sm"
                 rows={8}
                 placeholder="Biografische Informationen, Vorlieben, Gewohnheiten, wichtige Beziehungen..."
               />
@@ -407,7 +409,7 @@ export function DemenzBiografieTab({ patientId }: { patientId: string }) {
             <button
               type="submit"
               disabled={saving}
-              className="inline-flex justify-center py-2 px-4 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50"
+              className="inline-flex justify-center py-2 px-4 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-[var(--brand-ink)] hover:bg-[var(--brand-slate)] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[var(--color-info)] disabled:opacity-50"
             >
               {saving ? "Speichere..." : "Speichern"}
             </button>

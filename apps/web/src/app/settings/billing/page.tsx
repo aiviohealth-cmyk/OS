@@ -9,9 +9,9 @@ import { useState } from "react";
 function StatusBadge({ status }: { status: string }) {
   const map: Record<string, string> = {
     active: "bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-300",
-    trial: "bg-blue-100 text-blue-700 dark:bg-blue-900 dark:text-blue-300",
+    trial: "bg-gray-100 text-[var(--brand-ink)] dark:bg-gray-900 dark:text-gray-300",
     past_due: "bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-300",
-    canceled: "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400",
+    canceled: "bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-400",
     suspended: "bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-300",
   };
   const label: Record<string, string> = {
@@ -34,7 +34,7 @@ function InvoiceStatusBadge({ status }: { status: Invoice["status"] }) {
   const map: Record<Invoice["status"], string> = {
     paid: "text-green-600 dark:text-green-400",
     open: "text-amber-600 dark:text-amber-400",
-    void: "text-slate-400",
+    void: "text-gray-400",
     uncollectible: "text-red-500",
   };
   const label: Record<Invoice["status"], string> = {
@@ -66,13 +66,13 @@ export default function BillingSettingsPage() {
   }
 
   return (
-    <div className="min-h-screen bg-white dark:bg-slate-950">
-      <header className="sticky top-0 z-10 bg-white dark:bg-slate-950 border-b border-slate-200 dark:border-slate-800 px-4 py-3 flex items-center gap-3">
+    <div className="min-h-screen bg-white dark:bg-gray-950">
+      <header className="sticky top-0 z-10 bg-white dark:bg-gray-950 border-b border-gray-200 dark:border-gray-800 px-4 py-3 flex items-center gap-3">
         <button
           type="button"
           onClick={() => router.back()}
           aria-label="Zurück"
-          className="rounded-full p-2 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+          className="rounded-full p-2 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
         >
           <svg
             xmlns="http://www.w3.org/2000/svg"
@@ -89,15 +89,15 @@ export default function BillingSettingsPage() {
             <polyline points="15 18 9 12 15 6" />
           </svg>
         </button>
-        <h1 className="text-lg font-semibold text-slate-900 dark:text-slate-50">Abrechnung</h1>
+        <h1 className="text-lg font-semibold text-gray-900 dark:text-gray-50">Abrechnung</h1>
       </header>
 
       <main className="px-4 py-6 max-w-lg mx-auto space-y-6">
         {isLoading && (
           <div className="space-y-4 animate-pulse">
-            <div className="h-32 rounded-2xl bg-slate-100 dark:bg-slate-800" />
-            <div className="h-20 rounded-2xl bg-slate-100 dark:bg-slate-800" />
-            <div className="h-48 rounded-2xl bg-slate-100 dark:bg-slate-800" />
+            <div className="h-32 rounded-2xl bg-gray-100 dark:bg-gray-800" />
+            <div className="h-20 rounded-2xl bg-gray-100 dark:bg-gray-800" />
+            <div className="h-48 rounded-2xl bg-gray-100 dark:bg-gray-800" />
           </div>
         )}
 
@@ -113,17 +113,17 @@ export default function BillingSettingsPage() {
             <section aria-labelledby="plan-heading">
               <h2
                 id="plan-heading"
-                className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2"
+                className="text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-2"
               >
                 Aktueller Plan
               </h2>
-              <div className="rounded-2xl border border-slate-200 dark:border-slate-700 p-4 space-y-3">
+              <div className="rounded-2xl border border-gray-200 dark:border-gray-700 p-4 space-y-3">
                 <div className="flex items-start justify-between gap-3">
                   <div>
-                    <p className="text-base font-semibold text-slate-900 dark:text-slate-50">
+                    <p className="text-base font-semibold text-gray-900 dark:text-gray-50">
                       {billingInfo.subscription.plan?.name ?? "Aivio Health"}
                     </p>
-                    <p className="text-sm text-slate-500 dark:text-slate-400">
+                    <p className="text-sm text-gray-500 dark:text-gray-400">
                       {billingInfo.subscription.plan?.interval === "annual"
                         ? "Jährliche Abrechnung"
                         : billingInfo.subscription.plan?.interval === "monthly"
@@ -135,9 +135,9 @@ export default function BillingSettingsPage() {
                 </div>
 
                 {billingInfo.subscription.currentPeriodEnd && (
-                  <p className="text-sm text-slate-600 dark:text-slate-400">
+                  <p className="text-sm text-gray-600 dark:text-gray-400">
                     Nächste Abbuchung:{" "}
-                    <span className="font-medium text-slate-900 dark:text-slate-50">
+                    <span className="font-medium text-gray-900 dark:text-gray-50">
                       {new Date(billingInfo.subscription.currentPeriodEnd).toLocaleDateString(
                         "de-DE",
                         {
@@ -151,9 +151,9 @@ export default function BillingSettingsPage() {
                 )}
 
                 {billingInfo.subscription.plan && (
-                  <p className="text-sm text-slate-600 dark:text-slate-400">
+                  <p className="text-sm text-gray-600 dark:text-gray-400">
                     Preis:{" "}
-                    <span className="font-medium text-slate-900 dark:text-slate-50">
+                    <span className="font-medium text-gray-900 dark:text-gray-50">
                       {formatEUR(billingInfo.subscription.plan.amountCents)}
                       {billingInfo.subscription.plan.interval === "annual" ? "/Jahr" : "/Monat"}
                     </span>
@@ -164,7 +164,7 @@ export default function BillingSettingsPage() {
                   type="button"
                   onClick={openPortal}
                   disabled={portalLoading}
-                  className="w-full mt-1 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 font-medium text-sm py-2.5 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors disabled:opacity-60"
+                  className="w-full mt-1 rounded-xl border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-300 font-medium text-sm py-2.5 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors disabled:opacity-60"
                 >
                   {portalLoading ? "Wird geladen…" : "Plan ändern / Kündigen"}
                 </button>
@@ -185,20 +185,20 @@ export default function BillingSettingsPage() {
               <section aria-labelledby="payment-heading">
                 <h2
                   id="payment-heading"
-                  className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2"
+                  className="text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-2"
                 >
                   Zahlungsmethode
                 </h2>
-                <div className="rounded-2xl border border-slate-200 dark:border-slate-700 p-4 flex items-center justify-between gap-3">
+                <div className="rounded-2xl border border-gray-200 dark:border-gray-700 p-4 flex items-center justify-between gap-3">
                   <div className="flex items-center gap-3">
-                    <div className="rounded-md bg-slate-100 dark:bg-slate-800 px-2 py-1 text-xs font-bold text-slate-700 dark:text-slate-300 uppercase">
+                    <div className="rounded-md bg-gray-100 dark:bg-gray-800 px-2 py-1 text-xs font-bold text-gray-700 dark:text-gray-300 uppercase">
                       {billingInfo.paymentMethod.brand}
                     </div>
                     <div>
-                      <p className="text-sm font-medium text-slate-900 dark:text-slate-50">
+                      <p className="text-sm font-medium text-gray-900 dark:text-gray-50">
                         •••• {billingInfo.paymentMethod.last4}
                       </p>
-                      <p className="text-xs text-slate-500 dark:text-slate-400">
+                      <p className="text-xs text-gray-500 dark:text-gray-400">
                         {String(billingInfo.paymentMethod.expMonth).padStart(2, "0")}/
                         {billingInfo.paymentMethod.expYear}
                       </p>
@@ -207,7 +207,7 @@ export default function BillingSettingsPage() {
                   <button
                     type="button"
                     onClick={openPortal}
-                    className="text-sm font-medium text-blue-600 dark:text-blue-400 hover:underline"
+                    className="text-sm font-medium text-[var(--brand-ink)] dark:text-gray-400 hover:underline"
                   >
                     Aktualisieren
                   </button>
@@ -219,27 +219,27 @@ export default function BillingSettingsPage() {
             <section aria-labelledby="invoices-heading">
               <h2
                 id="invoices-heading"
-                className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2"
+                className="text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-2"
               >
                 Rechnungen
               </h2>
 
               {billingInfo.invoices.length === 0 ? (
-                <div className="rounded-2xl border border-slate-200 dark:border-slate-700 p-6 text-center text-sm text-slate-500 dark:text-slate-400">
+                <div className="rounded-2xl border border-gray-200 dark:border-gray-700 p-6 text-center text-sm text-gray-500 dark:text-gray-400">
                   Noch keine Rechnungen vorhanden.
                 </div>
               ) : (
-                <div className="rounded-2xl border border-slate-200 dark:border-slate-700 divide-y divide-slate-100 dark:divide-slate-800 overflow-hidden">
+                <div className="rounded-2xl border border-gray-200 dark:border-gray-700 divide-y divide-gray-100 dark:divide-gray-800 overflow-hidden">
                   {billingInfo.invoices.map((invoice) => (
                     <div
                       key={invoice.id}
                       className="flex items-center justify-between gap-3 px-4 py-3"
                     >
                       <div className="min-w-0">
-                        <p className="text-sm font-medium text-slate-900 dark:text-slate-50 tabular-nums">
+                        <p className="text-sm font-medium text-gray-900 dark:text-gray-50 tabular-nums">
                           {formatEUR(invoice.amountCents)}
                         </p>
-                        <p className="text-xs text-slate-500 dark:text-slate-400">
+                        <p className="text-xs text-gray-500 dark:text-gray-400">
                           {new Date(invoice.date).toLocaleDateString("de-DE", {
                             day: "2-digit",
                             month: "short",
@@ -255,7 +255,7 @@ export default function BillingSettingsPage() {
                           href={invoice.pdfUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="shrink-0 rounded-lg p-2 text-slate-500 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+                          className="shrink-0 rounded-lg p-2 text-gray-500 hover:text-[var(--brand-ink)] dark:hover:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
                         >
                           <span className="sr-only">PDF herunterladen</span>
                           <svg

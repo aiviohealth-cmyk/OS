@@ -15,10 +15,10 @@ export default function ReportingPage() {
   const [activeTab, setActiveTab] = useState<Tab>("umsatz");
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-900">
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
       {/* Header */}
-      <div className="bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 px-4 sm:px-6 pt-6 pb-0">
-        <h1 className="text-xl font-bold text-slate-900 dark:text-white mb-4">Auswertungen</h1>
+      <div className="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 px-4 sm:px-6 pt-6 pb-0">
+        <h1 className="text-xl font-bold text-gray-900 dark:text-white mb-4">Auswertungen</h1>
 
         {/* Tab bar */}
         <div className="flex gap-0 -mb-px">
@@ -29,8 +29,8 @@ export default function ReportingPage() {
               onClick={() => setActiveTab(tab.id)}
               className={`px-5 py-3 text-sm font-medium border-b-2 transition-colors whitespace-nowrap ${
                 activeTab === tab.id
-                  ? "border-blue-600 text-blue-600 dark:border-blue-400 dark:text-blue-400"
-                  : "border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"
+                  ? "border-[var(--brand-ink)] text-[var(--brand-ink)] dark:border-gray-400 dark:text-gray-400"
+                  : "border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200"
               }`}
             >
               {tab.label}

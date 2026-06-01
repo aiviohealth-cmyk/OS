@@ -6,7 +6,7 @@ import type {
   FunnelDashboard,
   ProductInsightsDashboard,
   TimeseriesMetric,
-  RiskCockpitResponse,
+  RiskCockpitData,
   ClientRiskProfile,
 } from "./types.js";
 import { AssessmentDueCalculator } from "../stammdaten/services/assessment-due-calculator.js";
@@ -430,7 +430,7 @@ export const DashboardService = {
   async getClientAssessments(tenantId: string, clientId: string): Promise<ClientRiskProfile> {
     const patient = (await db.execute(
       sql`
-        SELECT
+        SELECT 
           p.id,
           p.first_name,
           p.last_name
@@ -451,13 +451,15 @@ export const DashboardService = {
 
     const assessmentTypes = ["barthel", "braden", "nrs"] as const;
 
+    // Get patient assessments
     const assessments = (await db.execute(
       sql`
-        SELECT
+        SELECT 
           pa.id,
           pa.assessment_type,
           pa.assessment_datum,
           pa.score_total,
+          pa.scores_detail,
           pa.created_at
         FROM patient_assessments pa
         WHERE pa.patient_id = ${clientId}
@@ -466,6 +468,7 @@ export const DashboardService = {
       `
     )) as any[];
 
+    // Map to assessment format
     const clientAssessments: any[] = [];
     let hasOverdue = false;
     const hasDueSoon = false;
@@ -486,6 +489,7 @@ export const DashboardService = {
           score: Number.parseFloat(latest.score_total) || 0,
         });
       } else {
+        // No assessment on file - treat as overdue
         clientAssessments.push({
           id: `${clientId}-${type}-missing`,
           clientId,
@@ -511,68 +515,109 @@ export const DashboardService = {
     };
   },
 
-  async getRiskCockpit(tenantId: string): Promise<RiskCockpitResponse> {
-    const patientList = await db
-      .select({
-        id: patients.id,
-        firstName: patients.firstName,
-        lastName: patients.lastName,
-      })
-      .from(patients)
-      .where(eq(patients.tenantId, tenantId));
+  // Risk Cockpit Dashboard (PDL View)
+  async getRiskCockpit(tenantId: string): Promise<RiskCockpitData> {
+    // Get all patients for this tenant
+    const patients = (await db.execute(
+      sql`
+        SELECT 
+          p.id,
+          p.first_name,
+          p.last_name
+        FROM patients p
+        WHERE p.tenant_id = ${tenantId}
+        AND p.is_deleted = false
+        ORDER BY p.last_name, p.first_name
+      `
+    )) as any[];
 
-    const assessmentTypes: PatientAssessmentType[] = [
-      "barthel",
-      "nrs",
-      "braden",
-      "sturzrisiko",
-      "bmi",
-      "mini_cog",
-    ];
+    const assessmentTypes = ["barthel", "braden", "nrs"] as const;
+    const clients: any[] = [];
+    let withOverdue = 0;
+    let withDueSoon = 0;
+    let okCount = 0;
 
-    const results: RiskCockpitResponse["patients"] = [];
-    const summary: RiskCockpitResponse["summary"] = {
-      total: 0,
-      ok: 0,
-      due_soon: 0,
-      overdue: 0,
-    };
+    for (const patient of patients) {
+      const clientId = patient.id;
+      const clientName = `${patient.last_name}, ${patient.first_name}`;
 
-    for (const patient of patientList) {
-      const calculator = new AssessmentDueCalculator(tenantId);
-      const patientAssessments = [];
+      // Get patient assessments (from patient_assessments table)
+      const assessments = (await db.execute(
+        sql`
+          SELECT 
+            pa.id,
+            pa.assessment_type,
+            pa.assessment_datum,
+            pa.score_total,
+            pa.scores_detail,
+            pa.created_at
+          FROM patient_assessments pa
+          WHERE pa.patient_id = ${clientId}
+          AND pa.tenant_id = ${tenantId}
+          ORDER BY pa.assessment_type, pa.created_at DESC
+        `
+      )) as any[];
+
+      // Map to assessment format - for now, all assessments are "ok" status
+      // since we don't have due dates in the current schema
+      const clientAssessments: any[] = [];
+      let hasOverdue = false;
+      const hasDueSoon = false;
 
       for (const type of assessmentTypes) {
-        const dueStatus = await calculator.calculateDueStatus(patient.id, type);
+        const typeAssessments = assessments.filter((a: any) => a.assessment_type === type);
+        const latest = typeAssessments[0];
 
-        patientAssessments.push({
-          type,
-          ...dueStatus,
-        });
-
-        if (dueStatus.status === "overdue") {
-          summary.overdue++;
-        } else if (dueStatus.status === "due_soon") {
-          summary.due_soon++;
+        if (latest) {
+          clientAssessments.push({
+            id: latest.id,
+            clientId,
+            patientId: clientId,
+            type: latest.assessment_type,
+            status: "ok" as const,
+            lastAssessmentDate: latest.assessment_datum,
+            nextDueDate: null,
+            score: Number.parseFloat(latest.score_total) || 0,
+          });
         } else {
-          summary.ok++;
+          // No assessment on file - treat as overdue
+          clientAssessments.push({
+            id: `${clientId}-${type}-missing`,
+            clientId,
+            patientId: clientId,
+            type,
+            status: "overdue" as const,
+            lastAssessmentDate: null,
+            nextDueDate: null,
+            score: null,
+          });
+          hasOverdue = true;
         }
       }
 
-      results.push({
-        patientId: patient.id,
-        firstName: patient.firstName,
-        lastName: patient.lastName,
-        assessments: patientAssessments,
-      });
+      if (hasOverdue) withOverdue++;
+      else if (hasDueSoon) withDueSoon++;
+      else okCount++;
 
-      summary.total++;
+      clients.push({
+        id: clientId,
+        clientId,
+        patientId: clientId,
+        clientName,
+        assessments: clientAssessments,
+        hasOverdue,
+        hasDueSoon,
+      });
     }
 
     return {
-      summary,
-      patients: results,
-      generatedAt: new Date().toISOString(),
+      clients,
+      summary: {
+        total: clients.length,
+        withOverdue,
+        withDueSoon,
+        ok: okCount,
+      },
     };
   },
 };

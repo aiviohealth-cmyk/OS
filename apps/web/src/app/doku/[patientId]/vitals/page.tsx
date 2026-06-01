@@ -214,7 +214,7 @@ export default function VitalsPage() {
         <button
           type="button"
           onClick={() => setShowForm(true)}
-          className="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-semibold hover:bg-blue-700 active:bg-blue-800"
+          className="px-4 py-2 bg-[var(--brand-ink)] text-white rounded-lg text-sm font-semibold hover:bg-[var(--brand-slate)] active:bg-[var(--brand-slate)]"
         >
           + Erfassen
         </button>
@@ -246,7 +246,7 @@ export default function VitalsPage() {
                 type="datetime-local"
                 value={form.recordedAt}
                 onChange={(e) => setForm({ ...form, recordedAt: e.target.value })}
-                className="w-full p-3 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="w-full p-3 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[var(--color-info)] focus:border-transparent"
               />
             </div>
 
@@ -266,7 +266,7 @@ export default function VitalsPage() {
                     value={form[field as keyof VitalFormData]}
                     onChange={(e) => setForm({ ...form, [field]: e.target.value })}
                     placeholder="—"
-                    className="w-full p-3 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    className="w-full p-3 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[var(--color-info)] focus:border-transparent"
                     inputMode="decimal"
                   />
                 </div>
@@ -285,7 +285,7 @@ export default function VitalsPage() {
                 value={form.notes}
                 onChange={(e) => setForm({ ...form, notes: e.target.value })}
                 rows={2}
-                className="w-full p-3 border border-gray-300 rounded-lg text-sm resize-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="w-full p-3 border border-gray-300 rounded-lg text-sm resize-none focus:ring-2 focus:ring-[var(--color-info)] focus:border-transparent"
               />
             </div>
 
@@ -301,7 +301,7 @@ export default function VitalsPage() {
                 type="button"
                 onClick={handleSave}
                 disabled={saving}
-                className="flex-1 py-3 bg-blue-600 text-white rounded-lg text-sm font-semibold hover:bg-blue-700 disabled:opacity-50"
+                className="flex-1 py-3 bg-[var(--brand-ink)] text-white rounded-lg text-sm font-semibold hover:bg-[var(--brand-slate)] disabled:opacity-50"
               >
                 {saving ? "Speichern..." : isOnline ? "Speichern" : "Offline speichern"}
               </button>
@@ -357,7 +357,7 @@ export default function VitalsPage() {
               <button
                 type="button"
                 onClick={() => setShowForm(true)}
-                className="mt-3 text-blue-600 text-sm font-medium hover:underline"
+                className="mt-3 text-[var(--brand-ink)] text-sm font-medium hover:underline"
               >
                 Erste Messung erfassen
               </button>

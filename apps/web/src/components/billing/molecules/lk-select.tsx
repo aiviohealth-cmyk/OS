@@ -42,7 +42,7 @@ export function LKSelect({
             disabled={disabled}
             className={`p-2 text-sm rounded border transition text-left ${
               value === lk.id
-                ? "bg-blue-500 text-white border-blue-600"
+                ? "bg-[var(--color-info)] text-white border-[var(--brand-ink)]"
                 : "bg-gray-50 text-gray-900 border-gray-300 hover:bg-gray-100"
             } ${disabled ? "opacity-50 cursor-not-allowed" : ""}`}
           >
@@ -58,7 +58,7 @@ export function LKSelect({
         <button
           type="button"
           onClick={() => setShowAll(!showAll)}
-          className="text-xs text-blue-600 hover:text-blue-800 font-medium"
+          className="text-xs text-[var(--brand-ink)] hover:text-[var(--brand-slate)] font-medium"
         >
           {showAll ? "− Weniger anzeigen" : "+ Alle LK anzeigen"}
         </button>

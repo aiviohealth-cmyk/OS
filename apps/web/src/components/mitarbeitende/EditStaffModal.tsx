@@ -166,7 +166,7 @@ export function EditStaffModal({ isOpen, onClose, staffId }: EditStaffModalProps
             <div>
               <label
                 htmlFor="staff-salutation"
-                className="block text-body font-medium text-slate-900 dark:text-slate-50 mb-2"
+                className="block text-body font-medium text-gray-900 dark:text-gray-50 mb-2"
               >
                 Anrede
               </label>
@@ -174,7 +174,7 @@ export function EditStaffModal({ isOpen, onClose, staffId }: EditStaffModalProps
                 id="staff-salutation"
                 value={formData.salutation || ""}
                 onChange={(e) => updateField("salutation", e.target.value)}
-                className="w-full px-3 py-2 text-body rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-50 focus:outline-none focus:ring-2 focus:ring-primary-500"
+                className="w-full px-3 py-2 text-body rounded-md border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-50 focus:outline-none focus:ring-2 focus:ring-primary-500"
               >
                 <option value="">Bitte wählen</option>
                 {SALUTATIONS.map((s) => (
@@ -187,29 +187,29 @@ export function EditStaffModal({ isOpen, onClose, staffId }: EditStaffModalProps
 
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="block text-body font-medium text-slate-900 dark:text-slate-50 mb-2">
+                <label className="block text-body font-medium text-gray-900 dark:text-gray-50 mb-2">
                   Vorname
                 </label>
                 <Input
                   value={staff?.firstName || ""}
                   readOnly
-                  className="bg-slate-100 dark:bg-slate-800"
+                  className="bg-gray-100 dark:bg-gray-800"
                 />
               </div>
               <div>
-                <label className="block text-body font-medium text-slate-900 dark:text-slate-50 mb-2">
+                <label className="block text-body font-medium text-gray-900 dark:text-gray-50 mb-2">
                   Nachname
                 </label>
                 <Input
                   value={staff?.lastName || ""}
                   readOnly
-                  className="bg-slate-100 dark:bg-slate-800"
+                  className="bg-gray-100 dark:bg-gray-800"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-body font-medium text-slate-900 dark:text-slate-50 mb-2">
+              <label className="block text-body font-medium text-gray-900 dark:text-gray-50 mb-2">
                 Geburtsdatum
               </label>
               <Input type="date" placeholder="YYYY-MM-DD" />
@@ -217,25 +217,25 @@ export function EditStaffModal({ isOpen, onClose, staffId }: EditStaffModalProps
 
             <div className="grid grid-cols-2 gap-4">
               <div className="col-span-2">
-                <label className="block text-body font-medium text-slate-900 dark:text-slate-50 mb-2">
+                <label className="block text-body font-medium text-gray-900 dark:text-gray-50 mb-2">
                   Straße
                 </label>
                 <Input placeholder="Musterstraße" />
               </div>
               <div>
-                <label className="block text-body font-medium text-slate-900 dark:text-slate-50 mb-2">
+                <label className="block text-body font-medium text-gray-900 dark:text-gray-50 mb-2">
                   Hausnummer
                 </label>
                 <Input placeholder="12a" />
               </div>
               <div>
-                <label className="block text-body font-medium text-slate-900 dark:text-slate-50 mb-2">
+                <label className="block text-body font-medium text-gray-900 dark:text-gray-50 mb-2">
                   PLZ
                 </label>
                 <Input placeholder="12345" />
               </div>
               <div className="col-span-2">
-                <label className="block text-body font-medium text-slate-900 dark:text-slate-50 mb-2">
+                <label className="block text-body font-medium text-gray-900 dark:text-gray-50 mb-2">
                   Ort
                 </label>
                 <Input placeholder="Musterstadt" />
@@ -243,14 +243,14 @@ export function EditStaffModal({ isOpen, onClose, staffId }: EditStaffModalProps
             </div>
 
             <div>
-              <label className="block text-body font-medium text-slate-900 dark:text-slate-50 mb-2">
+              <label className="block text-body font-medium text-gray-900 dark:text-gray-50 mb-2">
                 Telefon
               </label>
-              <Input value={staff?.email} readOnly className="bg-slate-100 dark:bg-slate-800" />
+              <Input value={staff?.email} readOnly className="bg-gray-100 dark:bg-gray-800" />
             </div>
 
             <div>
-              <label className="block text-body font-medium text-slate-900 dark:text-slate-50 mb-2">
+              <label className="block text-body font-medium text-gray-900 dark:text-gray-50 mb-2">
                 Mobil
               </label>
               <Input
@@ -260,13 +260,11 @@ export function EditStaffModal({ isOpen, onClose, staffId }: EditStaffModalProps
               />
             </div>
 
-            <div className="border-t border-slate-200 dark:border-slate-700 pt-4 mt-4">
-              <h4 className="font-semibold text-slate-900 dark:text-slate-50 mb-3">
-                Notfallkontakt
-              </h4>
+            <div className="border-t border-gray-200 dark:border-gray-700 pt-4 mt-4">
+              <h4 className="font-semibold text-gray-900 dark:text-gray-50 mb-3">Notfallkontakt</h4>
               <div className="space-y-3">
                 <div>
-                  <label className="block text-body font-medium text-slate-900 dark:text-slate-50 mb-2">
+                  <label className="block text-body font-medium text-gray-900 dark:text-gray-50 mb-2">
                     Name
                   </label>
                   <Input
@@ -276,7 +274,7 @@ export function EditStaffModal({ isOpen, onClose, staffId }: EditStaffModalProps
                   />
                 </div>
                 <div>
-                  <label className="block text-body font-medium text-slate-900 dark:text-slate-50 mb-2">
+                  <label className="block text-body font-medium text-gray-900 dark:text-gray-50 mb-2">
                     Beziehung
                   </label>
                   <Input
@@ -286,7 +284,7 @@ export function EditStaffModal({ isOpen, onClose, staffId }: EditStaffModalProps
                   />
                 </div>
                 <div>
-                  <label className="block text-body font-medium text-slate-900 dark:text-slate-50 mb-2">
+                  <label className="block text-body font-medium text-gray-900 dark:text-gray-50 mb-2">
                     Telefon
                   </label>
                   <Input
@@ -304,13 +302,13 @@ export function EditStaffModal({ isOpen, onClose, staffId }: EditStaffModalProps
         return (
           <div className="space-y-4">
             <div>
-              <label className="block text-body font-medium text-slate-900 dark:text-slate-50 mb-2">
+              <label className="block text-body font-medium text-gray-900 dark:text-gray-50 mb-2">
                 Vertragsart
               </label>
               <select
                 value={formData.contractType || ""}
                 onChange={(e) => updateField("contractType", e.target.value)}
-                className="w-full px-3 py-2 text-body rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-50 focus:outline-none focus:ring-2 focus:ring-primary-500"
+                className="w-full px-3 py-2 text-body rounded-md border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-50 focus:outline-none focus:ring-2 focus:ring-primary-500"
               >
                 <option value="">Bitte wählen</option>
                 {CONTRACT_TYPES.map((ct) => (
@@ -322,7 +320,7 @@ export function EditStaffModal({ isOpen, onClose, staffId }: EditStaffModalProps
             </div>
 
             <div>
-              <label className="block text-body font-medium text-slate-900 dark:text-slate-50 mb-2">
+              <label className="block text-body font-medium text-gray-900 dark:text-gray-50 mb-2">
                 Wochenstunden
               </label>
               <Input
@@ -340,7 +338,7 @@ export function EditStaffModal({ isOpen, onClose, staffId }: EditStaffModalProps
 
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="block text-body font-medium text-slate-900 dark:text-slate-50 mb-2">
+                <label className="block text-body font-medium text-gray-900 dark:text-gray-50 mb-2">
                   Eintrittsdatum
                 </label>
                 <Input
@@ -350,7 +348,7 @@ export function EditStaffModal({ isOpen, onClose, staffId }: EditStaffModalProps
                 />
               </div>
               <div>
-                <label className="block text-body font-medium text-slate-900 dark:text-slate-50 mb-2">
+                <label className="block text-body font-medium text-gray-900 dark:text-gray-50 mb-2">
                   Auslaufdatum
                 </label>
                 <Input
@@ -362,13 +360,13 @@ export function EditStaffModal({ isOpen, onClose, staffId }: EditStaffModalProps
             </div>
 
             <div>
-              <label className="block text-body font-medium text-slate-900 dark:text-slate-50 mb-2">
+              <label className="block text-body font-medium text-gray-900 dark:text-gray-50 mb-2">
                 Status
               </label>
               <select
                 value={formData.status || ""}
                 onChange={(e) => updateField("status", e.target.value)}
-                className="w-full px-3 py-2 text-body rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-50 focus:outline-none focus:ring-2 focus:ring-primary-500"
+                className="w-full px-3 py-2 text-body rounded-md border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-50 focus:outline-none focus:ring-2 focus:ring-primary-500"
               >
                 <option value="">Bitte wählen</option>
                 {STATUS_OPTIONS.map((s) => (
@@ -380,7 +378,7 @@ export function EditStaffModal({ isOpen, onClose, staffId }: EditStaffModalProps
             </div>
 
             <div>
-              <label className="block text-body font-medium text-slate-900 dark:text-slate-50 mb-2">
+              <label className="block text-body font-medium text-gray-900 dark:text-gray-50 mb-2">
                 Primärqualifikation
               </label>
               <Input
@@ -391,13 +389,13 @@ export function EditStaffModal({ isOpen, onClose, staffId }: EditStaffModalProps
             </div>
 
             <div>
-              <label className="block text-body font-medium text-slate-900 dark:text-slate-50 mb-2">
+              <label className="block text-body font-medium text-gray-900 dark:text-gray-50 mb-2">
                 Führerscheinklasse
               </label>
               <select
                 value={formData.driverLicenseClass || ""}
                 onChange={(e) => updateField("driverLicenseClass", e.target.value)}
-                className="w-full px-3 py-2 text-body rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-50 focus:outline-none focus:ring-2 focus:ring-primary-500"
+                className="w-full px-3 py-2 text-body rounded-md border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-50 focus:outline-none focus:ring-2 focus:ring-primary-500"
               >
                 <option value="">Kein Führerschein</option>
                 <option value="b">Klasse B</option>
@@ -414,7 +412,7 @@ export function EditStaffModal({ isOpen, onClose, staffId }: EditStaffModalProps
           <div className="space-y-4">
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="block text-body font-medium text-slate-900 dark:text-slate-50 mb-2">
+                <label className="block text-body font-medium text-gray-900 dark:text-gray-50 mb-2">
                   Steuer-ID
                 </label>
                 <Input
@@ -424,7 +422,7 @@ export function EditStaffModal({ isOpen, onClose, staffId }: EditStaffModalProps
                 />
               </div>
               <div>
-                <label className="block text-body font-medium text-slate-900 dark:text-slate-50 mb-2">
+                <label className="block text-body font-medium text-gray-900 dark:text-gray-50 mb-2">
                   Sozialversicherungsnr.
                 </label>
                 <Input
@@ -436,7 +434,7 @@ export function EditStaffModal({ isOpen, onClose, staffId }: EditStaffModalProps
             </div>
 
             <div>
-              <label className="block text-body font-medium text-slate-900 dark:text-slate-50 mb-2">
+              <label className="block text-body font-medium text-gray-900 dark:text-gray-50 mb-2">
                 Steuerklasse
               </label>
               <select
@@ -447,7 +445,7 @@ export function EditStaffModal({ isOpen, onClose, staffId }: EditStaffModalProps
                     e.target.value ? Number.parseInt(e.target.value, 10) : undefined
                   )
                 }
-                className="w-full px-3 py-2 text-body rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-50 focus:outline-none focus:ring-2 focus:ring-primary-500"
+                className="w-full px-3 py-2 text-body rounded-md border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-50 focus:outline-none focus:ring-2 focus:ring-primary-500"
               >
                 <option value="">Bitte wählen</option>
                 {TAX_CLASSES.map((tc) => (
@@ -459,13 +457,13 @@ export function EditStaffModal({ isOpen, onClose, staffId }: EditStaffModalProps
             </div>
 
             <div>
-              <label className="block text-body font-medium text-slate-900 dark:text-slate-50 mb-2">
+              <label className="block text-body font-medium text-gray-900 dark:text-gray-50 mb-2">
                 Konfession
               </label>
               <select
                 value={formData.religion || ""}
                 onChange={(e) => updateField("religion", e.target.value)}
-                className="w-full px-3 py-2 text-body rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-50 focus:outline-none focus:ring-2 focus:ring-primary-500"
+                className="w-full px-3 py-2 text-body rounded-md border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-50 focus:outline-none focus:ring-2 focus:ring-primary-500"
               >
                 <option value="">Bitte wählen</option>
                 {RELIGIONS.map((r) => (
@@ -477,7 +475,7 @@ export function EditStaffModal({ isOpen, onClose, staffId }: EditStaffModalProps
             </div>
 
             <div>
-              <label className="block text-body font-medium text-slate-900 dark:text-slate-50 mb-2">
+              <label className="block text-body font-medium text-gray-900 dark:text-gray-50 mb-2">
                 Krankenkasse
               </label>
               <Input
@@ -489,7 +487,7 @@ export function EditStaffModal({ isOpen, onClose, staffId }: EditStaffModalProps
 
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="block text-body font-medium text-slate-900 dark:text-slate-50 mb-2">
+                <label className="block text-body font-medium text-gray-900 dark:text-gray-50 mb-2">
                   IBAN
                 </label>
                 <Input
@@ -505,7 +503,7 @@ export function EditStaffModal({ isOpen, onClose, staffId }: EditStaffModalProps
                 />
               </div>
               <div>
-                <label className="block text-body font-medium text-slate-900 dark:text-slate-50 mb-2">
+                <label className="block text-body font-medium text-gray-900 dark:text-gray-50 mb-2">
                   BIC
                 </label>
                 <Input
@@ -517,7 +515,7 @@ export function EditStaffModal({ isOpen, onClose, staffId }: EditStaffModalProps
             </div>
 
             <div>
-              <label className="block text-body font-medium text-slate-900 dark:text-slate-50 mb-2">
+              <label className="block text-body font-medium text-gray-900 dark:text-gray-50 mb-2">
                 Bruttogehalt (EUR)
               </label>
               <Input
@@ -531,7 +529,7 @@ export function EditStaffModal({ isOpen, onClose, staffId }: EditStaffModalProps
                 }
                 placeholder="3500.00"
               />
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+              <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
                 Intern in Cent umgerechnet
               </p>
             </div>
@@ -542,7 +540,7 @@ export function EditStaffModal({ isOpen, onClose, staffId }: EditStaffModalProps
         return (
           <div className="space-y-4">
             <div>
-              <h4 className="font-semibold text-slate-900 dark:text-slate-50 mb-3">
+              <h4 className="font-semibold text-gray-900 dark:text-gray-50 mb-3">
                 Bestehende Qualifikationen
               </h4>
               {qualifications.length > 0 ? (
@@ -553,18 +551,18 @@ export function EditStaffModal({ isOpen, onClose, staffId }: EditStaffModalProps
                       className={`flex items-center justify-between p-3 rounded border ${
                         isExpiringSoon(q.expiryDate)
                           ? "border-amber-300 bg-amber-50 dark:border-amber-700 dark:bg-amber-900/20"
-                          : "border-slate-200 dark:border-slate-700"
+                          : "border-gray-200 dark:border-gray-700"
                       }`}
                     >
                       <div>
-                        <p className="font-medium text-slate-900 dark:text-slate-50">{q.name}</p>
-                        <p className="text-sm text-slate-500 dark:text-slate-400">{q.category}</p>
+                        <p className="font-medium text-gray-900 dark:text-gray-50">{q.name}</p>
+                        <p className="text-sm text-gray-500 dark:text-gray-400">{q.category}</p>
                         {q.expiryDate && (
                           <p
                             className={`text-xs mt-1 ${
                               isExpiringSoon(q.expiryDate)
                                 ? "text-amber-700 dark:text-amber-300"
-                                : "text-slate-500 dark:text-slate-400"
+                                : "text-gray-500 dark:text-gray-400"
                             }`}
                           >
                             Läuft ab: {new Date(q.expiryDate).toLocaleDateString()}
@@ -574,7 +572,7 @@ export function EditStaffModal({ isOpen, onClose, staffId }: EditStaffModalProps
                       <button
                         type="button"
                         onClick={() => handleDeleteQualification(q.id)}
-                        className="p-2 text-slate-400 hover:text-red-600 dark:hover:text-red-400 transition-colors"
+                        className="p-2 text-gray-400 hover:text-red-600 dark:hover:text-red-400 transition-colors"
                         aria-label="Löschen"
                       >
                         <svg
@@ -596,19 +594,19 @@ export function EditStaffModal({ isOpen, onClose, staffId }: EditStaffModalProps
                   ))}
                 </div>
               ) : (
-                <p className="text-caption text-slate-400 dark:text-slate-500 italic">
+                <p className="text-caption text-gray-400 dark:text-gray-500 italic">
                   Keine Qualifikationen hinterlegt
                 </p>
               )}
             </div>
 
-            <div className="border-t border-slate-200 dark:border-slate-700 pt-4">
-              <h4 className="font-semibold text-slate-900 dark:text-slate-50 mb-3">
+            <div className="border-t border-gray-200 dark:border-gray-700 pt-4">
+              <h4 className="font-semibold text-gray-900 dark:text-gray-50 mb-3">
                 Neue Qualifikation hinzufügen
               </h4>
               <div className="space-y-3">
                 <div>
-                  <label className="block text-body font-medium text-slate-900 dark:text-slate-50 mb-2">
+                  <label className="block text-body font-medium text-gray-900 dark:text-gray-50 mb-2">
                     Name
                   </label>
                   <Input
@@ -618,7 +616,7 @@ export function EditStaffModal({ isOpen, onClose, staffId }: EditStaffModalProps
                   />
                 </div>
                 <div>
-                  <label className="block text-body font-medium text-slate-900 dark:text-slate-50 mb-2">
+                  <label className="block text-body font-medium text-gray-900 dark:text-gray-50 mb-2">
                     Kategorie
                   </label>
                   <Input
@@ -633,7 +631,7 @@ export function EditStaffModal({ isOpen, onClose, staffId }: EditStaffModalProps
                   />
                 </div>
                 <div>
-                  <label className="block text-body font-medium text-slate-900 dark:text-slate-50 mb-2">
+                  <label className="block text-body font-medium text-gray-900 dark:text-gray-50 mb-2">
                     Ablaufdatum
                   </label>
                   <Input
@@ -673,11 +671,11 @@ export function EditStaffModal({ isOpen, onClose, staffId }: EditStaffModalProps
 
         {isLoading ? (
           <div className="p-8 text-center">
-            <p className="text-slate-500 dark:text-slate-400">Wird geladen...</p>
+            <p className="text-gray-500 dark:text-gray-400">Wird geladen...</p>
           </div>
         ) : (
           <>
-            <div className="border-b border-slate-200 dark:border-slate-700">
+            <div className="border-b border-gray-200 dark:border-gray-700">
               <nav className="-mb-px flex gap-2 overflow-x-auto" role="tablist">
                 {TABS.map((tab) => (
                   <button
@@ -689,7 +687,7 @@ export function EditStaffModal({ isOpen, onClose, staffId }: EditStaffModalProps
                     className={`whitespace-nowrap px-4 py-2 text-sm font-medium rounded-t ${
                       activeTab === tab.id
                         ? "bg-primary-50 text-primary-700 dark:bg-primary-900/20 dark:text-primary-300 border-b-2 border-primary-500"
-                        : "text-slate-600 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+                        : "text-gray-600 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800"
                     }`}
                   >
                     {tab.label}
@@ -700,7 +698,7 @@ export function EditStaffModal({ isOpen, onClose, staffId }: EditStaffModalProps
 
             <div className="min-h-[300px]">{renderTabContent()}</div>
 
-            <div className="flex gap-2 pt-4 border-t border-slate-200 dark:border-slate-700">
+            <div className="flex gap-2 pt-4 border-t border-gray-200 dark:border-gray-700">
               <Button type="button" variant="ghost" onClick={onClose}>
                 Abbrechen
               </Button>

@@ -195,7 +195,7 @@ export function TourMapView({
                 onDragOver={(e) => handleDragOver(e, i)}
                 onDrop={handleDrop}
                 className={`flex items-center gap-3 px-4 py-3 cursor-grab active:cursor-grabbing select-none transition-colors ${
-                  dragIndex === i ? "opacity-40 bg-blue-50" : "hover:bg-gray-50"
+                  dragIndex === i ? "opacity-40 bg-[var(--brand-mist)]" : "hover:bg-gray-50"
                 }`}
               >
                 {/* Numbered badge */}

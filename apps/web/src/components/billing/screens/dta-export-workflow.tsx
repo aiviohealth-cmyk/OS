@@ -140,7 +140,7 @@ export function DTAExportWorkflow({
                 onKeyDown={(e) => e.key === "Enter" && setActiveKostentraegerId(kt.ik)}
                 className={`p-3 border rounded-lg cursor-pointer transition ${
                   activeKostentraegerId === kt.ik
-                    ? "border-blue-500 bg-blue-50"
+                    ? "border-[var(--brand-ink)] bg-[var(--brand-mist)]"
                     : "border-gray-200 bg-white"
                 }`}
               >
@@ -161,7 +161,7 @@ export function DTAExportWorkflow({
                         validateMutation.mutate(kt.ik);
                       }}
                       disabled={isProcessing}
-                      className="flex-1 px-3 py-2 bg-blue-500 text-white text-sm font-medium rounded hover:bg-blue-600 disabled:opacity-50"
+                      className="flex-1 px-3 py-2 bg-[var(--color-info)] text-white text-sm font-medium rounded hover:bg-[var(--brand-ink)] disabled:opacity-50"
                     >
                       Validieren
                     </button>
@@ -240,7 +240,7 @@ export function DTAExportWorkflow({
           type="button"
           onClick={onComplete}
           disabled={!allExported}
-          className="flex-1 px-4 py-2 bg-blue-500 text-white font-medium rounded hover:bg-blue-600 disabled:opacity-50"
+          className="flex-1 px-4 py-2 bg-[var(--color-info)] text-white font-medium rounded hover:bg-[var(--brand-ink)] disabled:opacity-50"
         >
           {allExported ? "Abrechnung abschließen" : "Alle exportieren"}
         </button>

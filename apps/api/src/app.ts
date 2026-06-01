@@ -36,7 +36,6 @@ import { registerReportsModule } from "./modules/reports/index.js";
 import { registerReportingModule } from "./modules/reporting/index.js";
 import { registerCareTransitionsModule } from "./modules/care_transitions/index.js";
 import { registerTasksModule } from "./modules/tasks/index.js";
-import { registerDementiaModule } from "./modules/dementia/index.js";
 import { EmailDispatchService } from "./modules/email/services/email-dispatch.service.js";
 
 export interface BuildOptions {
@@ -158,7 +157,6 @@ export async function build(opts: BuildOptions = {}) {
   await registerReportingModule(app);
   await registerTasksModule(app);
   await registerCareTransitionsModule(app);
-  await registerDementiaModule(app);
 
   return app;
 }

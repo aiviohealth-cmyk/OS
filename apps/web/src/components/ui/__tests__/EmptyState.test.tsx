@@ -57,6 +57,6 @@ describe("EmptyState", () => {
   it("renders icon with correct styling", () => {
     const { container } = render(<EmptyState icon={FileText} title="Test" />);
     const icon = container.querySelector("svg");
-    expect(icon).toHaveClass("h-12", "w-12", "text-slate-300");
+    expect(icon).toHaveClass("h-12", "w-12", "text-brand-slate");
   });
 });

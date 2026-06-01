@@ -42,7 +42,7 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
         </div>
       }
     >
-      <p className="text-body text-slate-700 dark:text-slate-300">{message}</p>
+      <p className="text-body text-gray-700 dark:text-gray-300">{message}</p>
     </Modal>
   );
 };

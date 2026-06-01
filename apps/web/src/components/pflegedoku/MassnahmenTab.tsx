@@ -154,7 +154,7 @@ export function MassnahmenTab({ patientId }: MassnahmenTabProps) {
               type="date"
               value={validFrom}
               onChange={(e) => setValidFrom(e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[var(--color-info)] focus:border-transparent"
             />
           </div>
           <div>
@@ -166,7 +166,7 @@ export function MassnahmenTab({ patientId }: MassnahmenTabProps) {
               type="date"
               value={validUntil}
               onChange={(e) => setValidUntil(e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[var(--color-info)] focus:border-transparent"
             />
           </div>
         </div>
@@ -179,7 +179,7 @@ export function MassnahmenTab({ patientId }: MassnahmenTabProps) {
           <button
             type="button"
             onClick={addMeasure}
-            className="flex items-center gap-1 px-3 py-1.5 bg-blue-600 text-white text-xs font-semibold rounded-lg hover:bg-blue-700"
+            className="flex items-center gap-1 px-3 py-1.5 bg-[var(--brand-ink)] text-white text-xs font-semibold rounded-lg hover:bg-[var(--brand-slate)]"
           >
             + Maßnahme
           </button>
@@ -211,7 +211,7 @@ export function MassnahmenTab({ patientId }: MassnahmenTabProps) {
                   onChange={(e) => updateMeasure(measure.id, "description", e.target.value)}
                   rows={2}
                   placeholder="Was wird benötigt?"
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm resize-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm resize-none focus:ring-2 focus:ring-[var(--color-info)] focus:border-transparent"
                 />
               </div>
 
@@ -229,7 +229,7 @@ export function MassnahmenTab({ patientId }: MassnahmenTabProps) {
                     onChange={(e) =>
                       updateMeasure(measure.id, "frequency", e.target.value as Frequency)
                     }
-                    className="w-full px-2 py-1.5 border border-gray-300 rounded text-xs focus:ring-2 focus:ring-blue-500"
+                    className="w-full px-2 py-1.5 border border-gray-300 rounded text-xs focus:ring-2 focus:ring-[var(--color-info)]"
                   >
                     {FREQUENCY_OPTIONS.map((f) => (
                       <option key={f} value={f}>
@@ -250,7 +250,7 @@ export function MassnahmenTab({ patientId }: MassnahmenTabProps) {
                     id={`${measure.id}-qual`}
                     value={measure.qualification}
                     onChange={(e) => updateMeasure(measure.id, "qualification", e.target.value)}
-                    className="w-full px-2 py-1.5 border border-gray-300 rounded text-xs focus:ring-2 focus:ring-blue-500"
+                    className="w-full px-2 py-1.5 border border-gray-300 rounded text-xs focus:ring-2 focus:ring-[var(--color-info)]"
                   >
                     <option value="Pflegefachkraft">Pflegefachkraft</option>
                     <option value="Pflegehilfskraft">Pflegehilfskraft</option>
@@ -269,7 +269,7 @@ export function MassnahmenTab({ patientId }: MassnahmenTabProps) {
                   value={measure.lkReference}
                   onChange={(e) => updateMeasure(measure.id, "lkReference", e.target.value)}
                   placeholder="z.B. §37.3 SGB XI"
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[var(--color-info)] focus:border-transparent"
                 />
               </div>
 
@@ -323,7 +323,7 @@ export function MassnahmenTab({ patientId }: MassnahmenTabProps) {
           <button
             type="button"
             onClick={() => setShowSignature(true)}
-            className="w-full py-3 border-2 border-dashed border-gray-300 rounded-lg text-gray-500 text-sm hover:border-blue-400 hover:text-blue-600 transition-colors"
+            className="w-full py-3 border-2 border-dashed border-gray-300 rounded-lg text-gray-500 text-sm hover:border-gray-400 hover:text-[var(--brand-ink)] transition-colors"
           >
             + Unterschrift
           </button>
@@ -339,7 +339,7 @@ export function MassnahmenTab({ patientId }: MassnahmenTabProps) {
           type="button"
           onClick={handleSave}
           disabled={saving}
-          className="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-semibold hover:bg-blue-700 disabled:opacity-50"
+          className="px-4 py-2 bg-[var(--brand-ink)] text-white rounded-lg text-sm font-semibold hover:bg-[var(--brand-slate)] disabled:opacity-50"
         >
           {saving ? "Speichern..." : "Speichern"}
         </button>

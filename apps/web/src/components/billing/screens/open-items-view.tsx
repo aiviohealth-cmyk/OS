@@ -31,7 +31,9 @@ function MatchBadge({ status }: { status?: string }) {
     );
   if (status === "partial")
     return (
-      <span className="px-2 py-0.5 rounded text-xs bg-blue-100 text-blue-800">Teilabgleich</span>
+      <span className="px-2 py-0.5 rounded text-xs bg-gray-100 text-[var(--brand-slate)]">
+        Teilabgleich
+      </span>
     );
   return <span className="px-2 py-0.5 rounded text-xs bg-gray-100 text-gray-600">Offen</span>;
 }
@@ -43,7 +45,7 @@ export function OpenItemsView() {
   });
 
   if (isLoading) {
-    return <div className="flex justify-center py-16 text-slate-500">Wird geladen…</div>;
+    return <div className="flex justify-center py-16 text-gray-500">Wird geladen…</div>;
   }
 
   if (error) {
@@ -57,20 +59,20 @@ export function OpenItemsView() {
   const items = data?.items ?? [];
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-900 pb-20">
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 pb-20">
       {/* Header */}
-      <div className="sticky top-0 bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 px-4 py-3 z-10">
-        <h1 className="text-xl font-bold text-slate-900 dark:text-slate-50 mb-3">Offene Posten</h1>
+      <div className="sticky top-0 bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 px-4 py-3 z-10">
+        <h1 className="text-xl font-bold text-gray-900 dark:text-gray-50 mb-3">Offene Posten</h1>
 
         {/* KPI Strip */}
         {data && (
           <div className="grid grid-cols-2 gap-2">
             <div className="p-2 bg-red-50 rounded">
-              <div className="text-xs text-slate-500">Gesamt offen</div>
+              <div className="text-xs text-gray-500">Gesamt offen</div>
               <div className="text-lg font-bold text-red-600">{formatEUR(data.totalOpenCents)}</div>
             </div>
             <div className="p-2 bg-green-50 rounded">
-              <div className="text-xs text-slate-500">Eingegangen (Monat)</div>
+              <div className="text-xs text-gray-500">Eingegangen (Monat)</div>
               <div className="text-lg font-bold text-green-600">
                 {formatEUR(data.totalReceivedThisMonthCents)}
               </div>
@@ -82,16 +84,16 @@ export function OpenItemsView() {
       {/* Aging Buckets */}
       {data?.buckets && data.buckets.length > 0 && (
         <div className="px-4 pt-4">
-          <p className="text-xs font-medium text-slate-500 uppercase mb-2">Altersstruktur</p>
+          <p className="text-xs font-medium text-gray-500 uppercase mb-2">Altersstruktur</p>
           <div className="grid grid-cols-4 gap-1">
             {data.buckets.map((b) => (
               <div
                 key={b.label}
-                className="bg-white rounded border border-slate-200 p-2 text-center"
+                className="bg-white rounded border border-gray-200 p-2 text-center"
               >
-                <div className="text-xs text-slate-500">{b.label}</div>
-                <div className="text-sm font-bold text-slate-800">{b.count}</div>
-                <div className="text-xs text-slate-500">{formatEUR(b.totalOpenCents)}</div>
+                <div className="text-xs text-gray-500">{b.label}</div>
+                <div className="text-sm font-bold text-gray-800">{b.count}</div>
+                <div className="text-xs text-gray-500">{formatEUR(b.totalOpenCents)}</div>
               </div>
             ))}
           </div>
@@ -100,23 +102,23 @@ export function OpenItemsView() {
 
       {/* Items List */}
       <div className="px-4 py-4 space-y-2">
-        <p className="text-xs text-slate-500">{items.length} offene Posten</p>
+        <p className="text-xs text-gray-500">{items.length} offene Posten</p>
         {items.length === 0 ? (
-          <div className="text-center py-12 text-slate-500">Keine offenen Posten.</div>
+          <div className="text-center py-12 text-gray-500">Keine offenen Posten.</div>
         ) : (
           items.map((item: OpenItem) => (
-            <div key={item.invoiceId} className="bg-white rounded-lg border border-slate-200 p-3">
+            <div key={item.invoiceId} className="bg-white rounded-lg border border-gray-200 p-3">
               <div className="flex justify-between items-start mb-1">
                 <div>
-                  <p className="text-sm font-semibold text-slate-900">{item.invoiceNumber}</p>
-                  {item.patientName && <p className="text-xs text-slate-500">{item.patientName}</p>}
+                  <p className="text-sm font-semibold text-gray-900">{item.invoiceNumber}</p>
+                  {item.patientName && <p className="text-xs text-gray-500">{item.patientName}</p>}
                 </div>
-                <div className="text-sm font-bold text-slate-800">{formatEUR(item.openCents)}</div>
+                <div className="text-sm font-bold text-gray-800">{formatEUR(item.openCents)}</div>
               </div>
               <div className="flex items-center gap-2 flex-wrap">
                 <OverdueBadge days={item.daysOverdue} />
                 <MatchBadge status={item.matchStatus} />
-                <span className="text-xs text-slate-400">
+                <span className="text-xs text-gray-400">
                   Fällig: {new Date(item.dueDate).toLocaleDateString("de-DE")}
                 </span>
               </div>

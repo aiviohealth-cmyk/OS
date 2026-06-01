@@ -39,14 +39,14 @@ function KpiTile({
   loading?: boolean;
 }) {
   return (
-    <div className="bg-white dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-700 p-4">
-      <p className="text-xs text-slate-500 dark:text-slate-400 mb-1">{label}</p>
+    <div className="bg-white dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-700 p-4">
+      <p className="text-xs text-gray-500 dark:text-gray-400 mb-1">{label}</p>
       {loading ? (
-        <div className="h-8 w-24 bg-slate-200 dark:bg-slate-700 animate-pulse rounded" />
+        <div className="h-8 w-24 bg-gray-200 dark:bg-gray-700 animate-pulse rounded" />
       ) : (
-        <p className="text-2xl font-bold text-slate-900 dark:text-slate-50">{value}</p>
+        <p className="text-2xl font-bold text-gray-900 dark:text-gray-50">{value}</p>
       )}
-      {sub && <p className="text-xs text-slate-400 dark:text-slate-500 mt-1">{sub}</p>}
+      {sub && <p className="text-xs text-gray-400 dark:text-gray-500 mt-1">{sub}</p>}
     </div>
   );
 }
@@ -64,7 +64,7 @@ function CompactVisitRow({
     completed: "bg-success-100 text-success-800 dark:bg-success-900 dark:text-success-100",
     active: "bg-primary-100 text-primary-800 dark:bg-primary-900 dark:text-primary-100",
     late: "bg-accent-100 text-accent-800 dark:bg-accent-900 dark:text-accent-100",
-    pending: "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300",
+    pending: "bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300",
   };
   const statusLabels: Record<GFVisitBlock["status"], string> = {
     completed: "✓",
@@ -76,18 +76,18 @@ function CompactVisitRow({
     <button
       type="button"
       onClick={onClick}
-      className="w-full text-left flex items-center gap-3 px-3 py-2 rounded hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
+      className="w-full text-left flex items-center gap-3 px-3 py-2 rounded hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors"
     >
       <span className={`text-xs font-medium px-1.5 py-0.5 rounded ${statusColors[visit.status]}`}>
         {statusLabels[visit.status]}
       </span>
-      <span className="text-xs text-slate-500 dark:text-slate-400 w-12 shrink-0">
+      <span className="text-xs text-gray-500 dark:text-gray-400 w-12 shrink-0">
         {visit.startTime}
       </span>
-      <span className="text-sm font-medium text-slate-900 dark:text-slate-50 truncate">
+      <span className="text-sm font-medium text-gray-900 dark:text-gray-50 truncate">
         Klient …{visit.patientId.slice(-6)}
       </span>
-      <span className="text-xs text-slate-400 dark:text-slate-500 ml-auto shrink-0">
+      <span className="text-xs text-gray-400 dark:text-gray-500 ml-auto shrink-0">
         MA …{visit.staffId.slice(-6)}
       </span>
     </button>
@@ -100,19 +100,19 @@ function CompactTaskRow({ task }: { task: CombinedTask }) {
   const priorityDot: Record<TaskItem["priority"], string> = {
     high: "bg-accent-500",
     medium: "bg-yellow-400",
-    low: "bg-slate-300 dark:bg-slate-600",
+    low: "bg-gray-300 dark:bg-gray-600",
   };
   const isDone = "done" in task ? task.done : task.status === "completed";
   return (
     <div className={`flex items-center gap-3 px-3 py-2 rounded ${isDone ? "opacity-40" : ""}`}>
       <span className={`w-2 h-2 rounded-full shrink-0 ${priorityDot[task.priority]}`} />
       <span
-        className={`text-sm text-slate-900 dark:text-slate-50 truncate ${isDone ? "line-through" : ""}`}
+        className={`text-sm text-gray-900 dark:text-gray-50 truncate ${isDone ? "line-through" : ""}`}
       >
         {task.title}
       </span>
       {task.dueTime && (
-        <span className="text-xs text-slate-400 dark:text-slate-500 ml-auto shrink-0">
+        <span className="text-xs text-gray-400 dark:text-gray-500 ml-auto shrink-0">
           {task.dueTime}
         </span>
       )}
@@ -133,16 +133,16 @@ function ResizablePanel({
 }) {
   const [expanded, setExpanded] = useState(defaultExpanded);
   return (
-    <div className="bg-white dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-700 flex flex-col overflow-hidden transition-all">
+    <div className="bg-white dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-700 flex flex-col overflow-hidden transition-all">
       <button
         type="button"
-        className="flex items-center justify-between px-5 py-3 border-b border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
+        className="flex items-center justify-between px-5 py-3 border-b border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors"
         onClick={() => setExpanded((e) => !e)}
         aria-expanded={expanded}
       >
-        <span className="text-sm font-semibold text-slate-900 dark:text-slate-50">{title}</span>
+        <span className="text-sm font-semibold text-gray-900 dark:text-gray-50">{title}</span>
         <svg
-          className={`w-4 h-4 text-slate-400 transition-transform ${expanded ? "rotate-180" : ""}`}
+          className={`w-4 h-4 text-gray-400 transition-transform ${expanded ? "rotate-180" : ""}`}
           viewBox="0 0 24 24"
           fill="none"
           stroke="currentColor"
@@ -183,7 +183,7 @@ function VisitDrawer({
       <dialog
         ref={dialogRef}
         open
-        className="fixed bottom-0 left-0 right-0 bg-white dark:bg-slate-900 rounded-t-lg p-6 max-h-[80vh] overflow-y-auto m-0 w-full max-w-none border-0 shadow-2xl"
+        className="fixed bottom-0 left-0 right-0 bg-white dark:bg-gray-900 rounded-t-lg p-6 max-h-[80vh] overflow-y-auto m-0 w-full max-w-none border-0 shadow-2xl"
         onClick={(e) => e.stopPropagation()}
         onKeyDown={(e) => e.stopPropagation()}
         aria-labelledby="visit-drawer-title"
@@ -193,17 +193,17 @@ function VisitDrawer({
         </h2>
         <div className="space-y-3 text-body">
           <div>
-            <p className="text-slate-600 dark:text-slate-400">Pflegekraft</p>
+            <p className="text-gray-600 dark:text-gray-400">Pflegekraft</p>
             <p className="font-medium">MA …{visit.staffId.slice(-6)}</p>
           </div>
           <div>
-            <p className="text-slate-600 dark:text-slate-400">Uhrzeit</p>
+            <p className="text-gray-600 dark:text-gray-400">Uhrzeit</p>
             <p className="font-medium">
               {visit.startTime} (ca. {visit.durationMin} Min.)
             </p>
           </div>
           <div>
-            <p className="text-slate-600 dark:text-slate-400">Status</p>
+            <p className="text-gray-600 dark:text-gray-400">Status</p>
             <p className="font-medium capitalize">{visit.status}</p>
           </div>
         </div>
@@ -265,12 +265,12 @@ function DashboardTab({
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Compact tour view */}
-        <div className="bg-white dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-700">
-          <div className="flex items-center justify-between px-5 py-3 border-b border-slate-200 dark:border-slate-700">
-            <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-50">
+        <div className="bg-white dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-700">
+          <div className="flex items-center justify-between px-5 py-3 border-b border-gray-200 dark:border-gray-700">
+            <h2 className="text-sm font-semibold text-gray-900 dark:text-gray-50">
               Heutige Touren
             </h2>
-            <span className="text-xs text-slate-500 dark:text-slate-400">
+            <span className="text-xs text-gray-500 dark:text-gray-400">
               {completed}/{visits.length} abgeschlossen
             </span>
           </div>
@@ -282,12 +282,12 @@ function DashboardTab({
         </div>
 
         {/* Compact task view */}
-        <div className="bg-white dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-700">
-          <div className="flex items-center justify-between px-5 py-3 border-b border-slate-200 dark:border-slate-700">
-            <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-50">
+        <div className="bg-white dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-700">
+          <div className="flex items-center justify-between px-5 py-3 border-b border-gray-200 dark:border-gray-700">
+            <h2 className="text-sm font-semibold text-gray-900 dark:text-gray-50">
               Offene Aufgaben
             </h2>
-            <span className="text-xs text-slate-500 dark:text-slate-400">
+            <span className="text-xs text-gray-500 dark:text-gray-400">
               {openTasks.length} offen
             </span>
           </div>
@@ -301,11 +301,11 @@ function DashboardTab({
 
       {/* Alerts */}
       {alerts.length > 0 && (
-        <div className="bg-white dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-700">
-          <div className="px-5 py-3 border-b border-slate-200 dark:border-slate-700">
-            <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-50">Meldungen</h2>
+        <div className="bg-white dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-700">
+          <div className="px-5 py-3 border-b border-gray-200 dark:border-gray-700">
+            <h2 className="text-sm font-semibold text-gray-900 dark:text-gray-50">Meldungen</h2>
           </div>
-          <div className="divide-y divide-slate-100 dark:divide-slate-800">
+          <div className="divide-y divide-gray-100 dark:divide-gray-800">
             {alerts.map((alert) => (
               <div
                 key={alert.id}
@@ -323,8 +323,8 @@ function DashboardTab({
                   }`}
                 />
                 <div className="flex-1">
-                  <p className="font-medium text-slate-900 dark:text-slate-50">{alert.message}</p>
-                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                  <p className="font-medium text-gray-900 dark:text-gray-50">{alert.message}</p>
+                  <p className="text-xs text-gray-500 dark:text-gray-400">
                     {alert.timestamp.toLocaleTimeString("de-DE", {
                       hour: "2-digit",
                       minute: "2-digit",
@@ -362,7 +362,7 @@ function TagesplanTab({
     completed: "bg-success-50 border-l-success-500 dark:bg-success-950",
     active: "bg-primary-50 border-l-primary-500 dark:bg-primary-950",
     late: "bg-accent-50 border-l-accent-500 dark:bg-accent-950",
-    pending: "bg-slate-50 border-l-slate-300 dark:bg-slate-800",
+    pending: "bg-gray-50 border-l-gray-300 dark:bg-gray-800",
   };
   const statusLabel: Record<GFVisitBlock["status"], string> = {
     completed: "✓ Abgeschlossen",
@@ -374,7 +374,7 @@ function TagesplanTab({
     completed: "bg-success-200 text-success-900 dark:bg-success-800 dark:text-success-100",
     active: "bg-primary-200 text-primary-900 dark:bg-primary-800 dark:text-primary-100",
     late: "bg-accent-200 text-accent-900 dark:bg-accent-800 dark:text-accent-100",
-    pending: "bg-slate-200 text-slate-900 dark:bg-slate-700 dark:text-slate-100",
+    pending: "bg-gray-200 text-gray-900 dark:bg-gray-700 dark:text-gray-100",
   };
 
   const priorityLabel: Record<TaskItem["priority"], string> = {
@@ -385,14 +385,14 @@ function TagesplanTab({
   const priorityStyle: Record<TaskItem["priority"], string> = {
     high: "bg-accent-100 text-accent-800 dark:bg-accent-900 dark:text-accent-200",
     medium: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200",
-    low: "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300",
+    low: "bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300",
   };
 
   return (
     <div className="p-4 sm:p-6 grid grid-rows-[auto_auto] lg:grid-rows-1 lg:grid-cols-2 gap-6 h-full">
       {/* Grid 1: Tours */}
       <ResizablePanel title={`Touren-Einsätze heute (${visits.length})`}>
-        <div className="divide-y divide-slate-100 dark:divide-slate-800">
+        <div className="divide-y divide-gray-100 dark:divide-gray-800">
           {visits.map((visit) => (
             <button
               key={visit.id}
@@ -402,10 +402,10 @@ function TagesplanTab({
             >
               <div className="flex items-start justify-between gap-2">
                 <div>
-                  <p className="font-semibold text-slate-900 dark:text-slate-50 text-sm">
+                  <p className="font-semibold text-gray-900 dark:text-gray-50 text-sm">
                     Klient …{visit.patientId.slice(-6)}
                   </p>
-                  <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
+                  <p className="text-xs text-gray-600 dark:text-gray-400 mt-0.5">
                     {visit.startTime} · {visit.durationMin} Min. · MA …{visit.staffId.slice(-6)}
                   </p>
                 </div>
@@ -424,7 +424,7 @@ function TagesplanTab({
       <ResizablePanel
         title={`Aufgaben (${reassessmentTasks.length > 0 ? reassessmentTasks.filter((t) => t.status !== "completed").length : MOCK_TASKS.filter((t) => !taskDone[t.id]).length} offen)`}
       >
-        <div className="divide-y divide-slate-100 dark:divide-slate-800">
+        <div className="divide-y divide-gray-100 dark:divide-gray-800">
           {reassessmentTasks.length > 0
             ? reassessmentTasks.map((task) => {
                 const isDone = task.status === "completed";
@@ -440,7 +440,7 @@ function TagesplanTab({
                         className={`mt-0.5 w-5 h-5 rounded border-2 flex items-center justify-center shrink-0 transition-colors ${
                           isDone
                             ? "bg-success-500 border-success-500"
-                            : "border-slate-300 dark:border-slate-600 hover:border-primary-400"
+                            : "border-gray-300 dark:border-gray-600 hover:border-primary-400"
                         }`}
                       >
                         {isDone && (
@@ -464,7 +464,7 @@ function TagesplanTab({
                       <div className="flex-1 min-w-0">
                         <div className="flex items-start justify-between gap-2">
                           <p
-                            className={`text-sm font-semibold text-slate-900 dark:text-slate-50 ${isDone ? "line-through" : ""}`}
+                            className={`text-sm font-semibold text-gray-900 dark:text-gray-50 ${isDone ? "line-through" : ""}`}
                           >
                             {task.title}
                           </p>
@@ -476,7 +476,7 @@ function TagesplanTab({
                             </span>
                           </div>
                         </div>
-                        <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
+                        <p className="text-xs text-gray-500 dark:text-gray-400 mt-1 leading-relaxed">
                           {task.description}
                         </p>
                       </div>
@@ -501,7 +501,7 @@ function TagesplanTab({
                       className={`mt-0.5 w-5 h-5 rounded border-2 flex items-center justify-center shrink-0 transition-colors ${
                         taskDone[task.id]
                           ? "bg-success-500 border-success-500"
-                          : "border-slate-300 dark:border-slate-600 hover:border-primary-400"
+                          : "border-gray-300 dark:border-gray-600 hover:border-primary-400"
                       }`}
                     >
                       {taskDone[task.id] && (
@@ -525,13 +525,13 @@ function TagesplanTab({
                     <div className="flex-1 min-w-0">
                       <div className="flex items-start justify-between gap-2">
                         <p
-                          className={`text-sm font-semibold text-slate-900 dark:text-slate-50 ${taskDone[task.id] ? "line-through" : ""}`}
+                          className={`text-sm font-semibold text-gray-900 dark:text-gray-50 ${taskDone[task.id] ? "line-through" : ""}`}
                         >
                           {task.title}
                         </p>
                         <div className="flex items-center gap-1.5 shrink-0">
                           {task.dueTime && (
-                            <span className="text-xs text-slate-400 dark:text-slate-500">
+                            <span className="text-xs text-gray-400 dark:text-gray-500">
                               {task.dueTime}
                             </span>
                           )}
@@ -542,7 +542,7 @@ function TagesplanTab({
                           </span>
                         </div>
                       </div>
-                      <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
+                      <p className="text-xs text-gray-500 dark:text-gray-400 mt-1 leading-relaxed">
                         {task.description}
                       </p>
                     </div>
@@ -575,23 +575,23 @@ export function GFDashboard() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex items-center justify-center">
-        <p className="text-slate-500 dark:text-slate-400">Lade Dashboard…</p>
+      <div className="min-h-screen bg-gray-50 dark:bg-gray-950 flex items-center justify-center">
+        <p className="text-gray-500 dark:text-gray-400">Lade Dashboard…</p>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex flex-col">
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-950 flex flex-col">
       {/* Header */}
-      <div className="sticky top-0 z-20 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-700 px-4 sm:px-6">
+      <div className="sticky top-0 z-20 bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-700 px-4 sm:px-6">
         <div className="flex items-center justify-between py-3">
-          <h1 className="text-h2 font-semibold text-slate-900 dark:text-slate-50">GF-Dashboard</h1>
+          <h1 className="text-h2 font-semibold text-gray-900 dark:text-gray-50">GF-Dashboard</h1>
           <div className="flex items-center gap-2">
             <div
-              className={`w-2 h-2 rounded-full ${sseConnected ? "bg-success-500" : "bg-slate-300"}`}
+              className={`w-2 h-2 rounded-full ${sseConnected ? "bg-success-500" : "bg-gray-300"}`}
             />
-            <span className="text-caption text-slate-600 dark:text-slate-400">
+            <span className="text-caption text-gray-600 dark:text-gray-400">
               {sseConnected ? "Live" : "Offline"}
             </span>
           </div>
@@ -609,7 +609,7 @@ export function GFDashboard() {
               className={`px-4 py-2.5 text-sm font-medium border-b-2 transition-colors ${
                 activeTab === tab.id
                   ? "border-primary-600 text-primary-700 dark:text-primary-400"
-                  : "border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-50"
+                  : "border-transparent text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-50"
               }`}
             >
               {tab.label}

@@ -1,5 +1,6 @@
 import type { FastifyInstance } from "fastify";
 import { autoAssignRoutes } from "./routes/auto-assign.js";
+import { registerCareContinuityRoutes } from "./routes/care-continuity.js";
 import logbookRoutes from "./routes/logbook.js";
 import { sseRoutes } from "./routes/sse.js";
 import { toursRoutes } from "./routes/tours.js";
@@ -7,7 +8,6 @@ import { tripsRoutes } from "./routes/trips.js";
 import vehiclesRoutes from "./routes/vehicles.js";
 import { tourVersionsRoutes } from "./routes/versions.js";
 import { visitsRoutes } from "./routes/visits.js";
-import { registerCareContinuityRoutes } from "./routes/care-continuity.js";
 
 export async function registerToursModule(fastify: FastifyInstance) {
   console.log("🗺️  Registering Tours Module...");

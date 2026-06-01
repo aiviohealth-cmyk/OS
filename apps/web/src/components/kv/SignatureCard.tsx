@@ -24,13 +24,13 @@ export const SignatureCard: React.FC<SignatureCardProps> = ({ signature }) => {
   });
 
   return (
-    <div className="border border-slate-200 dark:border-slate-700 rounded-md p-4 space-y-3">
+    <div className="border border-gray-200 dark:border-gray-700 rounded-md p-4 space-y-3">
       <div className="flex items-center justify-between">
         <div>
-          <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+          <p className="text-sm font-semibold text-gray-900 dark:text-gray-100">
             {signature.signerName}
           </p>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
+          <p className="text-xs text-gray-500 dark:text-gray-400">
             {roleLabels[signature.signerRole]} · {signedDate}
           </p>
         </div>
@@ -39,7 +39,7 @@ export const SignatureCard: React.FC<SignatureCardProps> = ({ signature }) => {
         </span>
       </div>
       {signature.signatureData && (
-        <div className="bg-slate-50 dark:bg-slate-800 rounded p-2">
+        <div className="bg-gray-50 dark:bg-gray-800 rounded p-2">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={signature.signatureData}

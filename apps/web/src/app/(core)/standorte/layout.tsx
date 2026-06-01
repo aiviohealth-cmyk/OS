@@ -16,7 +16,7 @@ export default function StandorteLayout({
   return (
     <div className="flex flex-col h-full">
       {subTenants.length > 1 && !hideSelector && (
-        <div className="p-4 bg-slate-50 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700">
+        <div className="p-4 bg-gray-50 dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700">
           <StandortSelector />
         </div>
       )}

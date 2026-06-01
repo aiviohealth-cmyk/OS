@@ -64,7 +64,7 @@ export default function ScreenshotSettingsPage() {
             aria-checked={isEnabled}
             disabled={updateMutation.isPending}
             onClick={handleToggle}
-            className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:opacity-50 ${isEnabled ? "bg-blue-600" : "bg-gray-200"}`}
+            className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-[var(--color-info)] focus:ring-offset-2 disabled:opacity-50 ${isEnabled ? "bg-[var(--brand-ink)]" : "bg-gray-200"}`}
           >
             <span
               className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${isEnabled ? "translate-x-6" : "translate-x-1"}`}
@@ -74,9 +74,9 @@ export default function ScreenshotSettingsPage() {
       </div>
 
       {isEnabled && (
-        <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-          <h4 className="font-medium text-blue-900">How it works</h4>
-          <ul className="list-disc list-inside text-blue-800 text-sm mt-1 space-y-1">
+        <div className="bg-[var(--brand-mist)] border border-[var(--brand-mist)] rounded-lg p-4">
+          <h4 className="font-medium text-[var(--brand-ink)]">How it works</h4>
+          <ul className="list-disc list-inside text-[var(--brand-slate)] text-sm mt-1 space-y-1">
             <li>Click the screenshot button in the support chat</li>
             <li>Review the screenshot and mask any sensitive information</li>
             <li>Confirm to send the screenshot with your message</li>

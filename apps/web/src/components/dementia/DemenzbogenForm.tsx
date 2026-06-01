@@ -67,7 +67,7 @@ export function DemenzbogenForm({ clientId, onSuccess }: DemenzbogenFormProps) {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center p-8">
-        <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-blue-600" />
+        <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-[var(--brand-ink)]" />
       </div>
     );
   }
@@ -85,7 +85,7 @@ export function DemenzbogenForm({ clientId, onSuccess }: DemenzbogenFormProps) {
           max={30}
           value={cognitiveScore}
           onChange={(e) => setScore(Number(e.target.value))}
-          className="w-full md:w-32 px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+          className="w-full md:w-32 px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[var(--color-info)] focus:border-[var(--brand-ink)]"
           required
         />
         <p className="text-xs text-gray-500">Skala 0-30 (höher = besser)</p>
@@ -100,7 +100,7 @@ export function DemenzbogenForm({ clientId, onSuccess }: DemenzbogenFormProps) {
           type="date"
           value={assessmentDate}
           onChange={(e) => setAssessmentDate(e.target.value)}
-          className="w-full md:w-48 px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+          className="w-full md:w-48 px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[var(--color-info)] focus:border-[var(--brand-ink)]"
           required
         />
       </div>
@@ -114,7 +114,7 @@ export function DemenzbogenForm({ clientId, onSuccess }: DemenzbogenFormProps) {
           value={biographyData}
           onChange={(e) => setBiographyData(e.target.value)}
           rows={4}
-          className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+          className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[var(--color-info)] focus:border-[var(--brand-ink)]"
           placeholder="Wichtige biografische Informationen, Lebensereignisse, Präferenzen..."
         />
       </div>
@@ -128,7 +128,7 @@ export function DemenzbogenForm({ clientId, onSuccess }: DemenzbogenFormProps) {
           type="date"
           value={nextAssessmentDate}
           onChange={(e) => setNextAssessmentDate(e.target.value)}
-          className="w-full md:w-48 px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+          className="w-full md:w-48 px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[var(--color-info)] focus:border-[var(--brand-ink)]"
           required
         />
       </div>
@@ -137,7 +137,7 @@ export function DemenzbogenForm({ clientId, onSuccess }: DemenzbogenFormProps) {
         <button
           type="submit"
           disabled={isSaving}
-          className="flex-1 md:flex-none px-4 py-2 bg-blue-600 text-white text-sm font-semibold rounded-lg hover:bg-blue-700 disabled:opacity-50 transition-colors"
+          className="flex-1 md:flex-none px-4 py-2 bg-[var(--brand-ink)] text-white text-sm font-semibold rounded-lg hover:bg-[var(--brand-slate)] disabled:opacity-50 transition-colors"
         >
           {isSaving ? "Speichern..." : "Speichern"}
         </button>

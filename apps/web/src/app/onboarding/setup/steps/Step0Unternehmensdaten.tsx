@@ -10,10 +10,10 @@ interface Props {
 }
 
 const inputBase =
-  "w-full px-3 py-3 text-sm rounded-lg border bg-white text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:border-transparent transition-colors min-h-[44px]";
+  "w-full px-3 py-3 text-sm rounded-lg border bg-white text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:border-transparent transition-colors min-h-[44px]";
 
 function fieldClass(error?: string) {
-  return `${inputBase} ${error ? "border-red-400 focus:ring-red-400" : "border-slate-300 focus:ring-blue-500"}`;
+  return `${inputBase} ${error ? "border-red-400 focus:ring-red-400" : "border-gray-300 focus:ring-[var(--color-info)]"}`;
 }
 
 type Errors = Partial<
@@ -68,8 +68,8 @@ export default function Step0Unternehmensdaten({ data, onNext }: Props) {
   return (
     <div className="space-y-4">
       <div>
-        <h2 className="text-lg font-semibold text-slate-800 mb-1">Unternehmensdaten</h2>
-        <p className="text-sm text-slate-500">
+        <h2 className="text-lg font-semibold text-gray-800 mb-1">Unternehmensdaten</h2>
+        <p className="text-sm text-gray-500">
           Hinterlegen Sie die Kontaktdaten Ihres Pflegedienstes.
         </p>
       </div>
@@ -79,7 +79,7 @@ export default function Step0Unternehmensdaten({ data, onNext }: Props) {
         <div className="flex-1">
           <label
             htmlFor={`${uid}-strasse`}
-            className="block text-sm font-medium text-slate-700 mb-1"
+            className="block text-sm font-medium text-gray-700 mb-1"
           >
             Straße{" "}
             <span className="text-red-500" aria-hidden="true">
@@ -112,10 +112,7 @@ export default function Step0Unternehmensdaten({ data, onNext }: Props) {
           )}
         </div>
         <div className="w-24">
-          <label
-            htmlFor={`${uid}-hausnr`}
-            className="block text-sm font-medium text-slate-700 mb-1"
-          >
+          <label htmlFor={`${uid}-hausnr`} className="block text-sm font-medium text-gray-700 mb-1">
             Nr.{" "}
             <span className="text-red-500" aria-hidden="true">
               *
@@ -144,7 +141,7 @@ export default function Step0Unternehmensdaten({ data, onNext }: Props) {
       {/* PLZ / Ort row */}
       <div className="flex gap-3">
         <div className="w-32">
-          <label htmlFor={`${uid}-plz`} className="block text-sm font-medium text-slate-700 mb-1">
+          <label htmlFor={`${uid}-plz`} className="block text-sm font-medium text-gray-700 mb-1">
             PLZ{" "}
             <span className="text-red-500" aria-hidden="true">
               *
@@ -172,7 +169,7 @@ export default function Step0Unternehmensdaten({ data, onNext }: Props) {
           )}
         </div>
         <div className="flex-1">
-          <label htmlFor={`${uid}-ort`} className="block text-sm font-medium text-slate-700 mb-1">
+          <label htmlFor={`${uid}-ort`} className="block text-sm font-medium text-gray-700 mb-1">
             Ort{" "}
             <span className="text-red-500" aria-hidden="true">
               *
@@ -201,7 +198,7 @@ export default function Step0Unternehmensdaten({ data, onNext }: Props) {
 
       {/* Telefon */}
       <div>
-        <label htmlFor={`${uid}-telefon`} className="block text-sm font-medium text-slate-700 mb-1">
+        <label htmlFor={`${uid}-telefon`} className="block text-sm font-medium text-gray-700 mb-1">
           Telefon{" "}
           <span className="text-red-500" aria-hidden="true">
             *
@@ -229,7 +226,7 @@ export default function Step0Unternehmensdaten({ data, onNext }: Props) {
 
       {/* E-Mail */}
       <div>
-        <label htmlFor={`${uid}-email`} className="block text-sm font-medium text-slate-700 mb-1">
+        <label htmlFor={`${uid}-email`} className="block text-sm font-medium text-gray-700 mb-1">
           Geschäftliche E-Mail{" "}
           <span className="text-red-500" aria-hidden="true">
             *
@@ -257,8 +254,8 @@ export default function Step0Unternehmensdaten({ data, onNext }: Props) {
 
       {/* Website (optional) */}
       <div>
-        <label htmlFor={`${uid}-website`} className="block text-sm font-medium text-slate-700 mb-1">
-          Website <span className="text-xs text-slate-400 font-normal">(optional)</span>
+        <label htmlFor={`${uid}-website`} className="block text-sm font-medium text-gray-700 mb-1">
+          Website <span className="text-xs text-gray-400 font-normal">(optional)</span>
         </label>
         <input
           id={`${uid}-website`}
@@ -275,7 +272,7 @@ export default function Step0Unternehmensdaten({ data, onNext }: Props) {
         <button
           type="button"
           onClick={handleSubmit}
-          className="w-full min-h-[48px] bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-700 active:bg-blue-800 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2"
+          className="w-full min-h-[48px] bg-[var(--brand-ink)] text-white rounded-lg text-sm font-medium hover:bg-[var(--brand-slate)] active:bg-[var(--brand-slate)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-info)] focus-visible:ring-offset-2"
         >
           Weiter →
         </button>

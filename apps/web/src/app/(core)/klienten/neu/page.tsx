@@ -57,7 +57,7 @@ export default function NeuerKlientPage() {
         {step === "method_pick" ? (
           <Link
             href="/klienten"
-            className="text-blue-600 flex items-center gap-1 text-sm font-medium py-1"
+            className="text-[var(--brand-ink)] flex items-center gap-1 text-sm font-medium py-1"
             aria-label="Zurück zu Klienten"
           >
             <ChevronLeftIcon className="w-4 h-4" />
@@ -76,7 +76,7 @@ export default function NeuerKlientPage() {
                 setStep("method_pick");
               }
             }}
-            className="text-blue-600 flex items-center gap-1 text-sm font-medium py-1"
+            className="text-[var(--brand-ink)] flex items-center gap-1 text-sm font-medium py-1"
             aria-label="Zurück"
           >
             <ChevronLeftIcon className="w-4 h-4" />
@@ -170,7 +170,7 @@ function SuccessView({ onNewClient }: { onNewClient: () => void }) {
       <div className="flex flex-col w-full gap-3">
         <Link
           href="/klienten"
-          className="w-full py-4 bg-blue-600 text-white font-semibold rounded-xl text-center active:scale-95 transition-transform"
+          className="w-full py-4 bg-[var(--brand-ink)] text-white font-semibold rounded-xl text-center active:scale-95 transition-transform"
         >
           Zur Klientenliste
         </Link>

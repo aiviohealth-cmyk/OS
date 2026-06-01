@@ -37,7 +37,7 @@ export const VisitCard = React.forwardRef<HTMLDivElement, VisitCardProps>(
     ref
   ) => {
     const statusStyles = {
-      pending: "border-l-4 border-l-slate-300 bg-slate-50 dark:bg-slate-900",
+      pending: "border-l-4 border-l-gray-300 bg-gray-50 dark:bg-gray-900",
       active: "border-l-4 border-l-success-500 bg-success-50 dark:bg-success-950",
       completed: "border-l-4 border-l-primary-500 bg-primary-50 dark:bg-primary-950",
       late: "border-l-4 border-l-accent-500 bg-accent-50 dark:bg-accent-950",
@@ -57,10 +57,10 @@ export const VisitCard = React.forwardRef<HTMLDivElement, VisitCardProps>(
             {/* Header: Patient info + status badge */}
             <div className="mb-4 flex items-start justify-between gap-3">
               <div className="flex-1 min-w-0">
-                <h3 className="text-h3 font-semibold text-slate-900 dark:text-slate-50">
+                <h3 className="text-h3 font-semibold text-gray-900 dark:text-gray-50">
                   {patientName}
                 </h3>
-                <p className="text-caption text-slate-500 dark:text-slate-400 truncate">
+                <p className="text-caption text-gray-500 dark:text-gray-400 truncate">
                   {patientAddress}
                 </p>
               </div>
@@ -74,7 +74,7 @@ export const VisitCard = React.forwardRef<HTMLDivElement, VisitCardProps>(
 
             {/* Time info */}
             {plannedStart && (
-              <div className="mb-3 text-body text-slate-600 dark:text-slate-300">
+              <div className="mb-3 text-body text-gray-600 dark:text-gray-300">
                 {actualStart ? (
                   <>
                     <p>
@@ -85,7 +85,7 @@ export const VisitCard = React.forwardRef<HTMLDivElement, VisitCardProps>(
                       })}
                     </p>
                     {!actualEnd && plannedDurationMin && (
-                      <p className="text-caption text-slate-500">
+                      <p className="text-caption text-gray-500">
                         ≈ {Math.ceil(plannedDurationMin)} Min.
                       </p>
                     )}
@@ -108,7 +108,7 @@ export const VisitCard = React.forwardRef<HTMLDivElement, VisitCardProps>(
             )}
 
             {/* Action buttons */}
-            <div className="flex gap-3 pt-4 border-t border-slate-200 dark:border-slate-700">
+            <div className="flex gap-3 pt-4 border-t border-gray-200 dark:border-gray-700">
               {status === "pending" && (
                 <Button
                   variant="primary"

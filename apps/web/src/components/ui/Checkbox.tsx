@@ -28,10 +28,10 @@ export function Checkbox({
         disabled={disabled}
         checked={checked}
         onCheckedChange={onCheckedChange}
-        className={`h-[44px] w-[44px] flex items-center justify-center rounded transition-colors duration-200 ease-in-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 ${
+        className={`h-[44px] w-[44px] flex items-center justify-center rounded transition-colors duration-200 ease-in-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ink focus-visible:ring-offset-2 ${
           checked
-            ? "bg-blue-600 hover:bg-blue-700 dark:bg-blue-600 dark:hover:bg-blue-700"
-            : "bg-white border-2 border-slate-300 hover:border-blue-500 dark:bg-slate-800 dark:border-slate-600 dark:hover:border-blue-500"
+            ? "bg-brand-ink hover:bg-brand-slate dark:bg-brand-ink dark:hover:bg-brand-slate"
+            : "bg-white border-2 border-gray-300 hover:border-brand-ink dark:bg-gray-800 dark:border-gray-600 dark:hover:border-brand-ink"
         } ${disabled ? "opacity-50 cursor-not-allowed" : "cursor-pointer"}`}
       >
         <CheckboxPrimitive.Indicator className="text-white">

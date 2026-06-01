@@ -15,7 +15,7 @@ const stripePromise = loadStripe(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY 
 function SuccessScreen() {
   const router = useRouter();
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center bg-white dark:bg-slate-950 px-6 py-12">
+    <div className="min-h-screen flex flex-col items-center justify-center bg-white dark:bg-gray-950 px-6 py-12">
       <div className="w-full max-w-sm text-center">
         <div className="flex justify-center mb-6">
           <div className="rounded-full bg-green-100 dark:bg-green-900 p-4">
@@ -36,10 +36,10 @@ function SuccessScreen() {
             </svg>
           </div>
         </div>
-        <h1 className="text-2xl font-bold text-slate-900 dark:text-slate-50 mb-2">
+        <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-50 mb-2">
           Abonnement aktiviert ✓
         </h1>
-        <p className="text-slate-600 dark:text-slate-400 text-sm mb-8">
+        <p className="text-gray-600 dark:text-gray-400 text-sm mb-8">
           Vielen Dank! Ihr Abonnement ist jetzt aktiv. Ihre erste Rechnung können Sie in den
           Abrechnungseinstellungen herunterladen.
         </p>
@@ -47,14 +47,14 @@ function SuccessScreen() {
           <button
             type="button"
             onClick={() => router.push("/settings/billing")}
-            className="w-full rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm py-3.5 transition-colors"
+            className="w-full rounded-xl bg-[var(--brand-ink)] hover:bg-[var(--brand-slate)] text-white font-semibold text-sm py-3.5 transition-colors"
           >
             Rechnung anzeigen
           </button>
           <button
             type="button"
             onClick={() => router.push("/")}
-            className="w-full rounded-xl border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 font-medium text-sm py-3.5 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
+            className="w-full rounded-xl border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-300 font-medium text-sm py-3.5 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors"
           >
             Zur App
           </button>
@@ -123,13 +123,13 @@ function CheckoutPageContent() {
   }
 
   return (
-    <div className="min-h-screen bg-white dark:bg-slate-950">
-      <header className="sticky top-0 z-10 bg-white dark:bg-slate-950 border-b border-slate-200 dark:border-slate-800 px-4 py-3 flex items-center gap-3">
+    <div className="min-h-screen bg-white dark:bg-gray-950">
+      <header className="sticky top-0 z-10 bg-white dark:bg-gray-950 border-b border-gray-200 dark:border-gray-800 px-4 py-3 flex items-center gap-3">
         <button
           type="button"
           onClick={() => router.back()}
           aria-label="Zurück"
-          className="rounded-full p-2 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+          className="rounded-full p-2 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
         >
           <svg
             xmlns="http://www.w3.org/2000/svg"
@@ -146,16 +146,14 @@ function CheckoutPageContent() {
             <polyline points="15 18 9 12 15 6" />
           </svg>
         </button>
-        <h1 className="text-lg font-semibold text-slate-900 dark:text-slate-50">
-          Abonnement wählen
-        </h1>
+        <h1 className="text-lg font-semibold text-gray-900 dark:text-gray-50">Abonnement wählen</h1>
       </header>
 
       <main className="px-4 py-6 max-w-lg mx-auto space-y-6">
         {plansLoading && (
           <div className="space-y-3 animate-pulse">
-            <div className="h-28 rounded-2xl bg-slate-100 dark:bg-slate-800" />
-            <div className="h-28 rounded-2xl bg-slate-100 dark:bg-slate-800" />
+            <div className="h-28 rounded-2xl bg-gray-100 dark:bg-gray-800" />
+            <div className="h-28 rounded-2xl bg-gray-100 dark:bg-gray-800" />
           </div>
         )}
 
@@ -168,7 +166,7 @@ function CheckoutPageContent() {
         {plans && plans.length > 0 && (
           <>
             <section aria-label="Plan auswählen">
-              <h2 className="text-base font-semibold text-slate-900 dark:text-slate-50 mb-3">
+              <h2 className="text-base font-semibold text-gray-900 dark:text-gray-50 mb-3">
                 Plan auswählen
               </h2>
               <PlanSelector
@@ -179,11 +177,11 @@ function CheckoutPageContent() {
             </section>
 
             {selectedPlan && (
-              <div className="rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-4 py-3 flex items-center justify-between">
-                <span className="text-sm text-slate-600 dark:text-slate-400">
+              <div className="rounded-xl bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 px-4 py-3 flex items-center justify-between">
+                <span className="text-sm text-gray-600 dark:text-gray-400">
                   {selectedPlan.interval === "monthly" ? "Monatlich" : "Jährlich"}
                 </span>
-                <span className="text-sm font-semibold text-slate-900 dark:text-slate-50">
+                <span className="text-sm font-semibold text-gray-900 dark:text-gray-50">
                   {formatEUR(selectedPlan.amountCents)}
                   {selectedPlan.interval === "annual" ? "/Jahr" : "/Monat"}
                 </span>
@@ -191,10 +189,10 @@ function CheckoutPageContent() {
             )}
 
             {intentLoading && (
-              <div className="rounded-2xl border border-slate-200 dark:border-slate-700 p-6 space-y-3 animate-pulse">
-                <div className="h-10 rounded bg-slate-100 dark:bg-slate-800" />
-                <div className="h-10 rounded bg-slate-100 dark:bg-slate-800" />
-                <div className="h-12 rounded bg-slate-100 dark:bg-slate-800 mt-4" />
+              <div className="rounded-2xl border border-gray-200 dark:border-gray-700 p-6 space-y-3 animate-pulse">
+                <div className="h-10 rounded bg-gray-100 dark:bg-gray-800" />
+                <div className="h-10 rounded bg-gray-100 dark:bg-gray-800" />
+                <div className="h-12 rounded bg-gray-100 dark:bg-gray-800 mt-4" />
               </div>
             )}
 
@@ -239,8 +237,8 @@ export default function CheckoutPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-white dark:bg-slate-950 flex items-center justify-center">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600" />
+        <div className="min-h-screen bg-white dark:bg-gray-950 flex items-center justify-center">
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[var(--brand-ink)]" />
         </div>
       }
     >

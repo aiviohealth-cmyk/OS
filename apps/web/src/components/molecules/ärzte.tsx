@@ -96,7 +96,7 @@ export function ÄrzteSection({ clientId }: Props) {
         <button
           type="button"
           onClick={handleAdd}
-          className="flex items-center gap-1.5 bg-blue-600 text-white text-xs font-semibold px-3 py-1.5 rounded-lg hover:bg-blue-700 transition-colors"
+          className="flex items-center gap-1.5 bg-[var(--brand-ink)] text-white text-xs font-semibold px-3 py-1.5 rounded-lg hover:bg-[var(--brand-slate)] transition-colors"
         >
           <PlusIcon className="w-3.5 h-3.5" />
           Arzt
@@ -130,7 +130,7 @@ export function ÄrzteSection({ clientId }: Props) {
                 <button
                   type="button"
                   onClick={() => handleEdit(doctor)}
-                  className="text-xs text-blue-600 hover:text-blue-700 font-medium"
+                  className="text-xs text-[var(--brand-ink)] hover:text-[var(--brand-ink)] font-medium"
                 >
                   Bearbeiten
                 </button>
@@ -309,11 +309,11 @@ function DoctorModal({ patientId, initialData, onClose, onSuccess }: DoctorModal
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder="Name, Ort oder Fachgebiet eingeben..."
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[var(--color-info)] focus:border-[var(--brand-ink)]"
                   />
                   {isSearching && (
                     <div className="absolute right-3 top-1/2 -translate-y-1/2">
-                      <div className="animate-spin h-5 w-5 border-2 border-blue-500 border-t-transparent rounded-full" />
+                      <div className="animate-spin h-5 w-5 border-2 border-[var(--brand-ink)] border-t-transparent rounded-full" />
                     </div>
                   )}
                 </div>
@@ -348,7 +348,7 @@ function DoctorModal({ patientId, initialData, onClose, onSuccess }: DoctorModal
                 <button
                   type="button"
                   onClick={() => setShowManualForm(true)}
-                  className="text-sm text-blue-600 hover:text-blue-700 font-medium"
+                  className="text-sm text-[var(--brand-ink)] hover:text-[var(--brand-ink)] font-medium"
                 >
                   Arzt manuell eingeben
                 </button>
@@ -371,7 +371,7 @@ function DoctorModal({ patientId, initialData, onClose, onSuccess }: DoctorModal
                     type="text"
                     value={formData.firstName}
                     onChange={(e) => setFormData({ ...formData, firstName: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[var(--color-info)] focus:border-[var(--brand-ink)]"
                   />
                 </div>
                 <div>
@@ -386,7 +386,7 @@ function DoctorModal({ patientId, initialData, onClose, onSuccess }: DoctorModal
                     type="text"
                     value={formData.lastName}
                     onChange={(e) => setFormData({ ...formData, lastName: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[var(--color-info)] focus:border-[var(--brand-ink)]"
                   />
                 </div>
               </div>
@@ -401,7 +401,7 @@ function DoctorModal({ patientId, initialData, onClose, onSuccess }: DoctorModal
                     type="text"
                     value={formData.title}
                     onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[var(--color-info)] focus:border-[var(--brand-ink)]"
                   />
                 </div>
                 <div>
@@ -416,7 +416,7 @@ function DoctorModal({ patientId, initialData, onClose, onSuccess }: DoctorModal
                     type="text"
                     value={formData.fachgebiet}
                     onChange={(e) => setFormData({ ...formData, fachgebiet: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[var(--color-info)] focus:border-[var(--brand-ink)]"
                   />
                 </div>
               </div>
@@ -431,7 +431,7 @@ function DoctorModal({ patientId, initialData, onClose, onSuccess }: DoctorModal
                     type="text"
                     value={formData.street}
                     onChange={(e) => setFormData({ ...formData, street: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[var(--color-info)] focus:border-[var(--brand-ink)]"
                   />
                 </div>
                 <div className="grid grid-cols-2 gap-2">
@@ -447,7 +447,7 @@ function DoctorModal({ patientId, initialData, onClose, onSuccess }: DoctorModal
                       type="text"
                       value={formData.postalCode}
                       onChange={(e) => setFormData({ ...formData, postalCode: e.target.value })}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[var(--color-info)] focus:border-[var(--brand-ink)]"
                     />
                   </div>
                   <div>
@@ -459,7 +459,7 @@ function DoctorModal({ patientId, initialData, onClose, onSuccess }: DoctorModal
                       type="text"
                       value={formData.city}
                       onChange={(e) => setFormData({ ...formData, city: e.target.value })}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[var(--color-info)] focus:border-[var(--brand-ink)]"
                     />
                   </div>
                 </div>
@@ -475,7 +475,7 @@ function DoctorModal({ patientId, initialData, onClose, onSuccess }: DoctorModal
                     type="tel"
                     value={formData.phone}
                     onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[var(--color-info)] focus:border-[var(--brand-ink)]"
                   />
                 </div>
                 <div>
@@ -487,7 +487,7 @@ function DoctorModal({ patientId, initialData, onClose, onSuccess }: DoctorModal
                     type="email"
                     value={formData.email}
                     onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[var(--color-info)] focus:border-[var(--brand-ink)]"
                   />
                 </div>
               </div>
@@ -502,7 +502,7 @@ function DoctorModal({ patientId, initialData, onClose, onSuccess }: DoctorModal
                     type="text"
                     value={formData.lanr}
                     onChange={(e) => setFormData({ ...formData, lanr: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[var(--color-info)] focus:border-[var(--brand-ink)]"
                   />
                 </div>
                 <div>
@@ -514,7 +514,7 @@ function DoctorModal({ patientId, initialData, onClose, onSuccess }: DoctorModal
                     type="text"
                     value={formData.bsnr}
                     onChange={(e) => setFormData({ ...formData, bsnr: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[var(--color-info)] focus:border-[var(--brand-ink)]"
                   />
                 </div>
               </div>
@@ -532,7 +532,7 @@ function DoctorModal({ patientId, initialData, onClose, onSuccess }: DoctorModal
                   type="button"
                   onClick={handleSave}
                   disabled={isSaving || !formData.lastName}
-                  className="px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                  className="px-4 py-2 text-sm font-medium text-white bg-[var(--brand-ink)] rounded-lg hover:bg-[var(--brand-slate)] disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                 >
                   {isSaving ? "Speichern..." : "Speichern"}
                 </button>

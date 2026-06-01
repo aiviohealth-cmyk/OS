@@ -99,7 +99,7 @@ export function EinsatzList({
           <button
             type="button"
             onClick={handleAddEinsatz}
-            className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors"
+            className="px-4 py-2 bg-[var(--brand-ink)] text-white rounded-md hover:bg-[var(--brand-slate)] transition-colors"
           >
             + Einsatz
           </button>
@@ -131,7 +131,7 @@ export function EinsatzList({
                 <button
                   type="button"
                   onClick={handleAddStandard}
-                  className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors"
+                  className="px-4 py-2 bg-[var(--brand-ink)] text-white rounded-md hover:bg-[var(--brand-slate)] transition-colors"
                 >
                   Übernehmen
                 </button>
@@ -150,7 +150,7 @@ export function EinsatzList({
         <button
           type="button"
           onClick={handleAddEinsatz}
-          className="text-sm text-blue-600 hover:text-blue-700 font-medium"
+          className="text-sm text-[var(--brand-ink)] hover:text-[var(--brand-ink)] font-medium"
         >
           + Einsatz
         </button>

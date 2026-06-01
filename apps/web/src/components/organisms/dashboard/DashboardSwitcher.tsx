@@ -86,7 +86,7 @@ function DashboardContent({ tabId }: { tabId: string }) {
   if (tabId === "gf") return <GFDashboard />;
   if (tabId === "pdl") return <PDLDashboard />;
   if (tabId === "abrechnung")
-    return <div className="p-6 text-slate-500">Abrechnung-Dashboard (coming soon)</div>;
+    return <div className="p-6 text-gray-500">Abrechnung-Dashboard (coming soon)</div>;
   return <PflegekraftDashboard />;
 }
 
@@ -119,7 +119,7 @@ export function DashboardSwitcher({ user }: { user: AuthUser }) {
   return (
     <div className="flex flex-col min-h-screen">
       {/* Tab bar */}
-      <div className="flex border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shrink-0">
+      <div className="flex border-b border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 shrink-0">
         {tabs.map((tab) => (
           <button
             key={tab.id}
@@ -131,9 +131,9 @@ export function DashboardSwitcher({ user }: { user: AuthUser }) {
               "relative flex items-center gap-1 px-4 py-3 text-sm font-medium border-b-2 transition-colors whitespace-nowrap focus:outline-none",
               tab.accessible
                 ? activeTab === tab.id
-                  ? "border-blue-600 text-blue-600"
-                  : "border-transparent text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100"
-                : "border-transparent text-slate-400 dark:text-slate-600 cursor-not-allowed",
+                  ? "border-info text-info"
+                  : "border-transparent text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-100"
+                : "border-transparent text-gray-400 dark:text-gray-600 cursor-not-allowed",
             ].join(" ")}
           >
             {tab.label}
@@ -158,7 +158,7 @@ export function DashboardSwitcher({ user }: { user: AuthUser }) {
 
       {/* Snackbar for locked tab taps */}
       {snackbar && (
-        <div className="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 bg-slate-800 text-white text-sm px-4 py-2 rounded-lg shadow-lg">
+        <div className="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 bg-gray-800 text-white text-sm px-4 py-2 rounded-lg shadow-lg">
           {snackbar}
         </div>
       )}

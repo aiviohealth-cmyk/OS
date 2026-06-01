@@ -64,9 +64,9 @@ function DunningDetailsDrawer({ case_, onClose }: DrawerProps) {
         onKeyDown={(e) => e.key === "Escape" && onClose()}
         role="presentation"
       />
-      <div className="relative w-full max-w-sm bg-white dark:bg-slate-800 h-full shadow-xl flex flex-col z-50">
+      <div className="relative w-full max-w-sm bg-white dark:bg-gray-800 h-full shadow-xl flex flex-col z-50">
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-gray-200 dark:border-slate-700 px-4 py-3">
+        <div className="flex items-center justify-between border-b border-gray-200 dark:border-gray-700 px-4 py-3">
           <div>
             <div className="font-semibold text-gray-900 dark:text-white text-sm">
               #{case_.invoiceNumber}
@@ -86,7 +86,7 @@ function DunningDetailsDrawer({ case_, onClose }: DrawerProps) {
         </div>
 
         {/* Summary */}
-        <div className="px-4 py-3 border-b border-gray-100 dark:border-slate-700 flex gap-4 text-sm">
+        <div className="px-4 py-3 border-b border-gray-100 dark:border-gray-700 flex gap-4 text-sm">
           <div>
             <div className="text-gray-500 text-xs">Betrag</div>
             <div className="font-semibold text-gray-900 dark:text-white">
@@ -121,10 +121,10 @@ function DunningDetailsDrawer({ case_, onClose }: DrawerProps) {
           {case_.events.length === 0 && (
             <p className="text-sm text-gray-400">Noch keine Mahnungen versendet.</p>
           )}
-          <ol className="relative border-l border-gray-200 dark:border-slate-600 space-y-4 ml-2">
+          <ol className="relative border-l border-gray-200 dark:border-gray-600 space-y-4 ml-2">
             {case_.events.map((ev: DunningEvent) => (
               <li key={ev.id} className="ml-4">
-                <div className="absolute -left-1.5 w-3 h-3 rounded-full bg-primary-500 border-2 border-white dark:border-slate-800" />
+                <div className="absolute -left-1.5 w-3 h-3 rounded-full bg-primary-500 border-2 border-white dark:border-gray-800" />
                 <div className="text-xs text-gray-500 dark:text-gray-400 mb-0.5">
                   {formatDate(ev.sentAt)}
                 </div>
@@ -162,15 +162,15 @@ export function DunningDashboard() {
   const activeCases = cases?.filter((c) => c.status === "active") ?? [];
 
   return (
-    <div className="flex flex-col h-full bg-white dark:bg-slate-900">
+    <div className="flex flex-col h-full bg-white dark:bg-gray-900">
       {/* Header */}
-      <div className="px-4 pt-4 pb-3 border-b border-gray-200 dark:border-slate-700">
+      <div className="px-4 pt-4 pb-3 border-b border-gray-200 dark:border-gray-700">
         <div className="flex items-center justify-between">
           <h1 className="text-lg font-bold text-gray-900 dark:text-white">Mahnwesen</h1>
           <button
             type="button"
             onClick={() => setConfigOpen(true)}
-            className="flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium text-gray-700 dark:text-gray-200 border border-gray-300 dark:border-slate-600 rounded-lg hover:bg-gray-50 dark:hover:bg-slate-700 transition-colors"
+            className="flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium text-gray-700 dark:text-gray-200 border border-gray-300 dark:border-gray-600 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
           >
             <span>Konfigurieren</span>
             <span>⚙</span>
@@ -179,9 +179,9 @@ export function DunningDashboard() {
 
         {/* KPI row */}
         <div className="grid grid-cols-3 gap-2 mt-3">
-          <div className="rounded-lg bg-blue-50 dark:bg-blue-900/20 p-2.5 text-center">
+          <div className="rounded-lg bg-[var(--brand-mist)] dark:bg-gray-900/20 p-2.5 text-center">
             <div className="text-xs text-gray-500 dark:text-gray-400">Aktive Fälle</div>
-            <div className="text-2xl font-bold text-blue-600 dark:text-blue-400">
+            <div className="text-2xl font-bold text-[var(--brand-ink)] dark:text-gray-400">
               {statsLoading ? "—" : (stats?.activeCases ?? 0)}
             </div>
           </div>
@@ -211,7 +211,7 @@ export function DunningDashboard() {
           </div>
         )}
 
-        <div className="divide-y divide-gray-100 dark:divide-slate-700">
+        <div className="divide-y divide-gray-100 dark:divide-gray-700">
           {activeCases.map((c) => (
             <div key={c.id} className="px-4 py-3">
               <button
@@ -250,7 +250,7 @@ export function DunningDashboard() {
                   type="button"
                   onClick={() => pause.mutate(c.id)}
                   disabled={pause.isPending}
-                  className="flex-1 py-1.5 text-xs font-medium text-gray-600 dark:text-gray-300 border border-gray-300 dark:border-slate-600 rounded hover:bg-gray-50 dark:hover:bg-slate-700 transition-colors disabled:opacity-50"
+                  className="flex-1 py-1.5 text-xs font-medium text-gray-600 dark:text-gray-300 border border-gray-300 dark:border-gray-600 rounded hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors disabled:opacity-50"
                 >
                   ⏸ Pausieren
                 </button>
@@ -275,7 +275,7 @@ export function DunningDashboard() {
 
       {/* Footer: Inkasso CSV */}
       {inkassoCases.length > 0 && (
-        <div className="px-4 py-3 border-t border-gray-200 dark:border-slate-700">
+        <div className="px-4 py-3 border-t border-gray-200 dark:border-gray-700">
           <button
             type="button"
             onClick={() => exportCSV.mutate()}

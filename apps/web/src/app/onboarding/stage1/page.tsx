@@ -69,11 +69,11 @@ export default function Stage1Page() {
   };
 
   return (
-    <main className="min-h-screen bg-slate-50 flex items-start justify-center py-8 px-4">
+    <main className="min-h-screen bg-gray-50 flex items-start justify-center py-8 px-4">
       <div className="w-full max-w-lg">
         <div className="text-center mb-8">
-          <h1 className="text-2xl font-bold text-slate-900">Willkommen!</h1>
-          <p className="text-slate-600 mt-2">Los geht's mit Ihrem digitalen Pflegedienst.</p>
+          <h1 className="text-2xl font-bold text-gray-900">Willkommen!</h1>
+          <p className="text-gray-600 mt-2">Los geht's mit Ihrem digitalen Pflegedienst.</p>
         </div>
         <Stage1Form
           values={values as Stage1FormData}
@@ -140,11 +140,11 @@ function Stage1Form({
   return (
     <form
       onSubmit={handleSubmit}
-      className="bg-white rounded-xl border border-slate-200 p-6 sm:p-8 space-y-6"
+      className="bg-white rounded-xl border border-gray-200 p-6 sm:p-8 space-y-6"
     >
       <div className="space-y-6">
         <div>
-          <label htmlFor="serviceName" className="block text-sm font-medium text-slate-700 mb-1">
+          <label htmlFor="serviceName" className="block text-sm font-medium text-gray-700 mb-1">
             Pflegedienst-Name
             <span className="text-red-500 ml-1">*</span>
           </label>
@@ -158,7 +158,7 @@ function Stage1Form({
             placeholder="Pflegedienst Müller GmbH"
             aria-invalid={errors.serviceName ? "true" : "false"}
             aria-describedby={errors.serviceName ? "serviceName-error" : undefined}
-            className="w-full px-3 py-3 text-sm rounded-lg border bg-white text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:border-transparent focus:ring-blue-500"
+            className="w-full px-3 py-3 text-sm rounded-lg border bg-white text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:border-transparent focus:ring-[var(--color-info)]"
           />
           {touched.serviceName && errors.serviceName && (
             <p id="serviceName-error" className="mt-1 text-xs text-red-600" role="alert">
@@ -168,7 +168,7 @@ function Stage1Form({
         </div>
 
         <div>
-          <label htmlFor="location" className="block text-sm font-medium text-slate-700 mb-1">
+          <label htmlFor="location" className="block text-sm font-medium text-gray-700 mb-1">
             Ort/Adresse
             <span className="text-red-500 ml-1">*</span>
           </label>
@@ -187,7 +187,7 @@ function Stage1Form({
         </div>
 
         <div>
-          <label htmlFor="phone" className="block text-sm font-medium text-slate-700 mb-1">
+          <label htmlFor="phone" className="block text-sm font-medium text-gray-700 mb-1">
             Telefonnummer
             <span className="text-red-500 ml-1">*</span>
           </label>
@@ -201,7 +201,7 @@ function Stage1Form({
             placeholder="+49 123 456789"
             aria-invalid={errors.phone ? "true" : "false"}
             aria-describedby={errors.phone ? "phone-error" : undefined}
-            className="w-full px-3 py-3 text-sm rounded-lg border bg-white text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:border-transparent focus:ring-blue-500"
+            className="w-full px-3 py-3 text-sm rounded-lg border bg-white text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:border-transparent focus:ring-[var(--color-info)]"
           />
           {touched.phone && errors.phone && (
             <p id="phone-error" className="mt-1 text-xs text-red-600" role="alert">
@@ -223,7 +223,7 @@ function Stage1Form({
       <div className="pt-4">
         <button
           type="submit"
-          className="w-full min-h-[48px] bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-700 active:bg-blue-800 transition-colors"
+          className="w-full min-h-[48px] bg-[var(--brand-ink)] text-white rounded-lg text-sm font-medium hover:bg-[var(--brand-slate)] active:bg-[var(--brand-slate)] transition-colors"
         >
           Weiter zum Dashboard →
         </button>

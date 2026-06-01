@@ -27,7 +27,7 @@ export function ToggleSwitch({
         disabled={disabled}
         checked={checked}
         onCheckedChange={onCheckedChange}
-        className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2"
+        className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ink focus-visible:ring-offset-"
         style={{
           position: "relative",
           display: "inline-flex",
@@ -38,7 +38,7 @@ export function ToggleSwitch({
           border: "none",
           cursor: disabled ? "not-allowed" : "pointer",
           opacity: disabled ? 0.5 : 1,
-          backgroundColor: checked ? "#2563eb" : "#cbd5e1",
+          backgroundColor: checked ? "var(--brand-ink)" : "#cbd5e1",
           transition: "background-color 200ms ease-in-out",
         }}
       >

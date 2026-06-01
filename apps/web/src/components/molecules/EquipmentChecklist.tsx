@@ -43,7 +43,7 @@ const EQUIPMENT_TYPES: { type: EquipmentType; label: string }[] = [
 
 const STATUS_COLORS: Record<EquipmentStatus, string> = {
   present: "bg-green-100 text-green-800 border-green-300",
-  applied: "bg-blue-100 text-blue-800 border-blue-300",
+  applied: "bg-gray-100 text-[var(--brand-slate)] border-gray-300",
   missing: "bg-red-100 text-red-800 border-red-300",
 };
 
@@ -164,7 +164,7 @@ export function EquipmentChecklist({
         type="button"
         onClick={handleSave}
         disabled={loading}
-        className="w-full sm:w-auto px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+        className="w-full sm:w-auto px-4 py-2 bg-[var(--brand-ink)] text-white rounded-md hover:bg-[var(--brand-slate)] disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
       >
         {loading ? "Speichere..." : "Speichern"}
       </button>

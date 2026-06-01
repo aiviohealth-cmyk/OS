@@ -163,7 +163,7 @@ function formatCents(cents: number) {
 
 const SOURCE_BADGE: Record<string, { label: string; className: string }> = {
   catalog: { label: "Katalog", className: "bg-emerald-50 text-emerald-700" },
-  hkp_verordnung: { label: "HKP", className: "bg-blue-50 text-blue-700" },
+  hkp_verordnung: { label: "HKP", className: "bg-[var(--brand-mist)] text-[var(--brand-ink)]" },
   manual: { label: "Manuell", className: "bg-gray-100 text-gray-600" },
   privat: { label: "Privat", className: "bg-purple-50 text-purple-700" },
 };
@@ -337,10 +337,10 @@ export function UnverplanteLeistungenPool({
         )}
 
         {/* HKP entry point teaser */}
-        <div className="px-4 py-3 border-t border-gray-100 bg-blue-50/40">
+        <div className="px-4 py-3 border-t border-gray-100 bg-[var(--brand-mist)]/40">
           <button
             type="button"
-            className="flex items-center gap-2 text-xs text-blue-600 hover:text-blue-700 font-medium"
+            className="flex items-center gap-2 text-xs text-[var(--brand-ink)] hover:text-[var(--brand-ink)] font-medium"
             onClick={() => {
               // HKP scan flow — placeholder for GRAAAAAA-2020
               alert("HKP-Verordnung scannen (kommt in GRAAAAAA-2020)");

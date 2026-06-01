@@ -127,7 +127,7 @@ export default function BtmTagesnachweis() {
               <button
                 type="button"
                 onClick={() => router.push(`/doku/${patientId}/btm`)}
-                className="text-sm font-medium text-blue-600 hover:text-blue-800"
+                className="text-sm font-medium text-[var(--brand-ink)] hover:text-[var(--brand-slate)]"
               >
                 + Gabe
               </button>
@@ -154,7 +154,7 @@ export default function BtmTagesnachweis() {
               type="button"
               onClick={handleExportPdf}
               disabled={isExporting || administrations.length === 0}
-              className="px-4 py-2 text-sm font-medium text-blue-600 border border-blue-300 rounded-lg hover:bg-blue-50 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="px-4 py-2 text-sm font-medium text-[var(--brand-ink)] border border-gray-300 rounded-lg hover:bg-[var(--brand-mist)] disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {isExporting ? "Exportiere..." : "PDF exportieren"}
             </button>
@@ -162,7 +162,7 @@ export default function BtmTagesnachweis() {
 
           {loading ? (
             <div className="flex items-center justify-center py-12">
-              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600" />
+              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[var(--brand-ink)]" />
             </div>
           ) : error ? (
             <div className="p-4 bg-red-50 border border-red-200 rounded-lg">
@@ -174,7 +174,7 @@ export default function BtmTagesnachweis() {
               <button
                 type="button"
                 onClick={() => router.push(`/doku/${patientId}/btm`)}
-                className="px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700"
+                className="px-4 py-2 text-sm font-medium text-white bg-[var(--brand-ink)] rounded-lg hover:bg-[var(--brand-slate)]"
               >
                 Erste Gabe dokumentieren
               </button>

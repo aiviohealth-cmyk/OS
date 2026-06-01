@@ -26,7 +26,8 @@
   },
   "devDependencies": {
     "@biomejs/biome": "^1.9.4",
-    "@types/node": "^22.10.0",
+    "@types/node": "^22.19.17",
+    "biome": "^0.3.3",
     "drizzle-kit": "^0.31.10",
     "typescript": "^5.9.3"
   }

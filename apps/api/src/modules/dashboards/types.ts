@@ -103,50 +103,39 @@ export interface DashboardQueryParams {
   region?: string; // optional region filter
 }
 
-// Risk Cockpit (Assessment Due Status)
-export interface AssessmentDueStatus {
-  type: string;
-  status: "ok" | "due_soon" | "overdue";
-  dueDate: Date;
-  nextVisitDate: Date | null;
-  lastAssessmentDate: Date | null;
-  intervalDays: number | null;
-}
+// Risk Cockpit Dashboard (PDL View)
+export type AssessmentType = "barthel" | "braden" | "nrs" | "fall-risk" | "bmi" | "mini-cog";
 
-export interface RiskCockpitResponse {
-  summary: {
-    total: number;
-    ok: number;
-    due_soon: number;
-    overdue: number;
-  };
-  patients: Array<{
-    patientId: string;
-    firstName: string;
-    lastName: string;
-    assessments: AssessmentDueStatus[];
-  }>;
-  generatedAt: string;
-}
-
-// Legacy: ClientRiskProfile used by getClientAssessments route
 export type AssessmentStatus = "ok" | "due_soon" | "overdue";
+
+export interface Assessment {
+  id: string;
+  clientId: string;
+  patientId: string;
+  type: AssessmentType;
+  status: AssessmentStatus;
+  lastAssessmentDate?: string | null;
+  nextDueDate?: string | null;
+  score?: number | null;
+}
 
 export interface ClientRiskProfile {
   id: string;
   clientId: string;
   patientId: string;
   clientName: string;
-  assessments: Array<{
-    id: string;
-    clientId: string;
-    patientId: string;
-    type: string;
-    status: AssessmentStatus;
-    lastAssessmentDate?: string | null;
-    nextDueDate?: string | null;
-    score?: number | null;
-  }>;
+  assessments: Assessment[];
   hasOverdue: boolean;
   hasDueSoon: boolean;
+  nextTourDate?: string;
+}
+
+export interface RiskCockpitData {
+  clients: ClientRiskProfile[];
+  summary: {
+    total: number;
+    withOverdue: number;
+    withDueSoon: number;
+    ok: number;
+  };
 }

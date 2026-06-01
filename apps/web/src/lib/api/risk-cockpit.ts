@@ -2,7 +2,7 @@ import { apiClient } from "./client";
 import type { ClientRiskProfile, RiskCockpitData } from "@/lib/types/risk-cockpit";
 
 export async function getRiskCockpitData(): Promise<RiskCockpitData> {
-  return apiClient.get<RiskCockpitData>("/api/v1/dashboards/risk-cockpit");
+  return apiClient.get<RiskCockpitData>("/api/v1/dashboard/risk-cockpit");
 }
 
 export async function getClientAssessments(clientId: string): Promise<ClientRiskProfile> {

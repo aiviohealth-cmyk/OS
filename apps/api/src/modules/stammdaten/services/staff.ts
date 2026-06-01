@@ -1,7 +1,7 @@
 import { type TenantId, createTenantDb, staff } from "@aivio/db";
-import { eq, and, desc, sql } from "@aivio/db";
-import { applyStaffAutoDerivation } from "./gender-salutation.service.js";
+import { and, desc, eq, sql } from "@aivio/db";
 import type { StaffCreate, StaffUpdate } from "../../../schemas/stammdaten.js";
+import { applyStaffAutoDerivation } from "./gender-salutation.service.js";
 
 export class StaffService {
   private tenantId: TenantId;

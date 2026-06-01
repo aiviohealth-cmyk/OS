@@ -60,8 +60,8 @@ export default function Step1Standort({ data, onNext, onBack }: Props) {
   return (
     <div className="space-y-5">
       <div>
-        <h2 className="text-lg font-semibold text-slate-800 mb-1">Standort &amp; Einzugsgebiet</h2>
-        <p className="text-sm text-slate-500">Definieren Sie, in welchem Gebiet Sie tätig sind.</p>
+        <h2 className="text-lg font-semibold text-gray-800 mb-1">Standort &amp; Einzugsgebiet</h2>
+        <p className="text-sm text-gray-500">Definieren Sie, in welchem Gebiet Sie tätig sind.</p>
       </div>
 
       {/* Mode toggle */}
@@ -75,10 +75,10 @@ export default function Step1Standort({ data, onNext, onBack }: Props) {
               setModus(m);
               setSubmitError("");
             }}
-            className={`flex-1 min-h-[44px] rounded-lg border text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${
+            className={`flex-1 min-h-[44px] rounded-lg border text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-info)] ${
               modus === m
-                ? "bg-blue-600 border-blue-600 text-white"
-                : "bg-white border-slate-300 text-slate-700 hover:bg-slate-50"
+                ? "bg-[var(--brand-ink)] border-[var(--brand-ink)] text-white"
+                : "bg-white border-gray-300 text-gray-700 hover:bg-gray-50"
             }`}
             aria-pressed={modus === m}
           >
@@ -92,7 +92,7 @@ export default function Step1Standort({ data, onNext, onBack }: Props) {
           <div>
             <label
               htmlFor={`${uid}-plz-input`}
-              className="block text-sm font-medium text-slate-700 mb-1"
+              className="block text-sm font-medium text-gray-700 mb-1"
             >
               PLZ hinzufügen
             </label>
@@ -109,17 +109,17 @@ export default function Step1Standort({ data, onNext, onBack }: Props) {
                 }}
                 onKeyDown={handleKeyDown}
                 placeholder="z.B. 50667"
-                className={`flex-1 px-3 py-3 text-sm rounded-lg border bg-white text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:border-transparent min-h-[44px] transition-colors ${
+                className={`flex-1 px-3 py-3 text-sm rounded-lg border bg-white text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:border-transparent min-h-[44px] transition-colors ${
                   plzError
                     ? "border-red-400 focus:ring-red-400"
-                    : "border-slate-300 focus:ring-blue-500"
+                    : "border-gray-300 focus:ring-[var(--color-info)]"
                 }`}
                 aria-describedby={plzError ? `${uid}-plz-err` : undefined}
               />
               <button
                 type="button"
                 onClick={() => addPlz(plzInput)}
-                className="px-4 min-h-[44px] bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-700 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+                className="px-4 min-h-[44px] bg-[var(--brand-ink)] text-white rounded-lg text-sm font-medium hover:bg-[var(--brand-slate)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-info)]"
                 aria-label="PLZ hinzufügen"
               >
                 +
@@ -130,7 +130,7 @@ export default function Step1Standort({ data, onNext, onBack }: Props) {
                 {plzError}
               </p>
             )}
-            <p className="mt-1 text-xs text-slate-400">Enter oder Komma zum Hinzufügen</p>
+            <p className="mt-1 text-xs text-gray-400">Enter oder Komma zum Hinzufügen</p>
           </div>
 
           {plzList.length > 0 && (
@@ -138,13 +138,13 @@ export default function Step1Standort({ data, onNext, onBack }: Props) {
               {plzList.map((code: string) => (
                 <span
                   key={code}
-                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-blue-100 text-blue-800 text-xs font-medium"
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-gray-100 text-[var(--brand-slate)] text-xs font-medium"
                 >
                   {code}
                   <button
                     type="button"
                     onClick={() => removePlz(code)}
-                    className="ml-0.5 hover:text-blue-600 focus-visible:outline-none"
+                    className="ml-0.5 hover:text-[var(--brand-ink)] focus-visible:outline-none"
                     aria-label={`PLZ ${code} entfernen`}
                   >
                     ×
@@ -159,10 +159,10 @@ export default function Step1Standort({ data, onNext, onBack }: Props) {
       {modus === "radius" && (
         <div className="space-y-3">
           <div className="flex items-center justify-between">
-            <label htmlFor={`${uid}-radius`} className="text-sm font-medium text-slate-700">
+            <label htmlFor={`${uid}-radius`} className="text-sm font-medium text-gray-700">
               Radius
             </label>
-            <span className="text-sm font-semibold text-blue-600">{radius} km</span>
+            <span className="text-sm font-semibold text-[var(--brand-ink)]">{radius} km</span>
           </div>
           <input
             id={`${uid}-radius`}
@@ -172,9 +172,9 @@ export default function Step1Standort({ data, onNext, onBack }: Props) {
             step={1}
             value={radius}
             onChange={(e) => setRadius(Number(e.target.value))}
-            className="w-full h-2 bg-slate-200 rounded-full appearance-none cursor-pointer accent-blue-600"
+            className="w-full h-2 bg-gray-200 rounded-full appearance-none cursor-pointer accent-[var(--color-info)]"
           />
-          <div className="flex justify-between text-xs text-slate-400">
+          <div className="flex justify-between text-xs text-gray-400">
             <span>1 km</span>
             <span>100 km</span>
           </div>
@@ -191,14 +191,14 @@ export default function Step1Standort({ data, onNext, onBack }: Props) {
         <button
           type="button"
           onClick={onBack}
-          className="w-1/3 min-h-[48px] bg-white text-slate-700 border border-slate-200 rounded-lg text-sm font-medium hover:bg-slate-50 transition-colors"
+          className="w-1/3 min-h-[48px] bg-white text-gray-700 border border-gray-200 rounded-lg text-sm font-medium hover:bg-gray-50 transition-colors"
         >
           ← Zurück
         </button>
         <button
           type="button"
           onClick={handleSubmit}
-          className="flex-1 min-h-[48px] bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-700 active:bg-blue-800 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2"
+          className="flex-1 min-h-[48px] bg-[var(--brand-ink)] text-white rounded-lg text-sm font-medium hover:bg-[var(--brand-slate)] active:bg-[var(--brand-slate)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-info)] focus-visible:ring-offset-2"
         >
           Weiter →
         </button>

@@ -72,15 +72,15 @@ export default function ExportPage() {
         <button
           type="button"
           onClick={() => router.back()}
-          className="p-2 hover:bg-slate-100 dark:hover:bg-slate-800 rounded"
+          className="p-2 hover:bg-gray-100 dark:hover:bg-gray-800 rounded"
         >
           <ArrowLeft className="h-5 w-5" />
         </button>
-        <h1 className="text-2xl font-bold text-slate-900 dark:text-slate-50">Export</h1>
+        <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-50">Export</h1>
       </div>
 
-      <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg p-4 mb-6">
-        <h2 className="font-semibold text-slate-900 dark:text-slate-50 mb-4">Filter für Export</h2>
+      <div className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg p-4 mb-6">
+        <h2 className="font-semibold text-gray-900 dark:text-gray-50 mb-4">Filter für Export</h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <Input
             label="Von"

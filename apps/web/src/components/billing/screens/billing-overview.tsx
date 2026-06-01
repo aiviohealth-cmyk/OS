@@ -74,7 +74,7 @@ export function BillingOverviewScreen({
       case "accepted":
         return "bg-green-100 text-green-800";
       case "submitted":
-        return "bg-blue-100 text-blue-800";
+        return "bg-gray-100 text-[var(--brand-slate)]";
       case "validated":
         return "bg-amber-100 text-amber-800";
       case "draft":
@@ -130,9 +130,11 @@ export function BillingOverviewScreen({
         {/* KPI Cards */}
         {dashboard && (
           <div className="grid grid-cols-2 gap-2">
-            <div className="p-2 bg-blue-50 rounded text-sm">
+            <div className="p-2 bg-[var(--brand-mist)] rounded text-sm">
               <div className="text-gray-600">Offene Forderungen</div>
-              <div className="text-xl font-bold text-blue-600">{dashboard.openClaims}</div>
+              <div className="text-xl font-bold text-[var(--brand-ink)]">
+                {dashboard.openClaims}
+              </div>
             </div>
             <div className="p-2 bg-green-50 rounded text-sm">
               <div className="text-gray-600">Fehlerquote</div>
@@ -166,7 +168,7 @@ export function BillingOverviewScreen({
               key={claim.id}
               onClick={() => onSelectClaim?.(claim.id)}
               onKeyDown={(e) => e.key === "Enter" && onSelectClaim?.(claim.id)}
-              className="p-3 border border-gray-200 rounded-lg hover:border-blue-400 hover:bg-blue-50 transition cursor-pointer"
+              className="p-3 border border-gray-200 rounded-lg hover:border-gray-400 hover:bg-[var(--brand-mist)] transition cursor-pointer"
             >
               <div className="flex items-start justify-between mb-2">
                 <div>
@@ -207,7 +209,7 @@ export function BillingOverviewScreen({
         </button>
         <button
           type="button"
-          className="flex-1 px-4 py-2 bg-blue-500 text-white font-medium rounded hover:bg-blue-600"
+          className="flex-1 px-4 py-2 bg-[var(--color-info)] text-white font-medium rounded hover:bg-[var(--brand-ink)]"
         >
           DTA Export
         </button>

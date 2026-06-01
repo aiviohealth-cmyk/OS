@@ -185,7 +185,7 @@ export function LNStatusDashboard({
         {filter !== "all" && (
           <div className="flex items-center gap-2 text-xs text-gray-500">
             <span>Filter:</span>
-            <span className="px-2 py-0.5 bg-blue-100 text-blue-700 rounded">
+            <span className="px-2 py-0.5 bg-gray-100 text-[var(--brand-ink)] rounded">
               {STATUS_CONFIG[filter as LNStatus].dot} {STATUS_CONFIG[filter as LNStatus].label}
             </span>
             <button
@@ -224,7 +224,7 @@ export function LNStatusDashboard({
               key={patient.patientId}
               type="button"
               onClick={() => onSelectPatient?.(patient.patientId)}
-              className="w-full p-3 border border-gray-200 rounded-lg hover:border-blue-400 hover:bg-blue-50 transition text-left"
+              className="w-full p-3 border border-gray-200 rounded-lg hover:border-gray-400 hover:bg-[var(--brand-mist)] transition text-left"
             >
               <div className="flex items-center justify-between mb-1.5">
                 <span className="font-medium text-gray-900 text-sm">{patient.patientName}</span>
@@ -247,7 +247,7 @@ export function LNStatusDashboard({
           disabled={!allReady}
           className={`w-full px-4 py-2.5 font-medium rounded transition ${
             allReady
-              ? "bg-blue-500 text-white hover:bg-blue-600"
+              ? "bg-[var(--color-info)] text-white hover:bg-[var(--brand-ink)]"
               : "bg-gray-100 text-gray-400 cursor-not-allowed"
           }`}
           title={

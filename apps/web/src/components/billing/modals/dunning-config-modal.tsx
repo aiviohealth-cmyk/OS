@@ -41,9 +41,9 @@ export function DunningConfigModal({ open, onClose }: DunningConfigModalProps) {
       onClick={(e) => e.target === e.currentTarget && onClose()}
       onKeyDown={(e) => e.key === "Escape" && onClose()}
     >
-      <div className="w-full max-w-md rounded-xl bg-white dark:bg-slate-800 shadow-xl">
+      <div className="w-full max-w-md rounded-xl bg-white dark:bg-gray-800 shadow-xl">
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-gray-200 dark:border-slate-700 px-5 py-4">
+        <div className="flex items-center justify-between border-b border-gray-200 dark:border-gray-700 px-5 py-4">
           <h2 className="text-base font-semibold text-gray-900 dark:text-white">
             Mahnwesen-Einstellungen
           </h2>
@@ -82,7 +82,7 @@ export function DunningConfigModal({ open, onClose }: DunningConfigModalProps) {
                   <div className="flex items-center gap-2">
                     <span className="text-sm text-gray-500">nach</span>
                     <select
-                      className="border border-gray-300 dark:border-slate-600 rounded px-2 py-1 text-sm bg-white dark:bg-slate-700 dark:text-white"
+                      className="border border-gray-300 dark:border-gray-600 rounded px-2 py-1 text-sm bg-white dark:bg-gray-700 dark:text-white"
                       value={form.level1DaysAfterDue}
                       onChange={(e) =>
                         setForm({
@@ -112,7 +112,7 @@ export function DunningConfigModal({ open, onClose }: DunningConfigModalProps) {
                   <div className="flex items-center gap-2">
                     <span className="text-sm text-gray-500">nach</span>
                     <select
-                      className="border border-gray-300 dark:border-slate-600 rounded px-2 py-1 text-sm bg-white dark:bg-slate-700 dark:text-white"
+                      className="border border-gray-300 dark:border-gray-600 rounded px-2 py-1 text-sm bg-white dark:bg-gray-700 dark:text-white"
                       value={form.level2DaysAfterDue}
                       onChange={(e) =>
                         setForm({
@@ -142,7 +142,7 @@ export function DunningConfigModal({ open, onClose }: DunningConfigModalProps) {
                   <div className="flex items-center gap-2">
                     <span className="text-sm text-gray-500">nach</span>
                     <select
-                      className="border border-gray-300 dark:border-slate-600 rounded px-2 py-1 text-sm bg-white dark:bg-slate-700 dark:text-white"
+                      className="border border-gray-300 dark:border-gray-600 rounded px-2 py-1 text-sm bg-white dark:bg-gray-700 dark:text-white"
                       value={form.level3DaysAfterDue}
                       onChange={(e) =>
                         setForm({
@@ -163,7 +163,7 @@ export function DunningConfigModal({ open, onClose }: DunningConfigModalProps) {
               </div>
 
               {/* Level 2 fee */}
-              <div className="border-t border-gray-100 dark:border-slate-700 pt-4">
+              <div className="border-t border-gray-100 dark:border-gray-700 pt-4">
                 <div className="flex items-center justify-between">
                   <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
                     Gebühr Stufe 2
@@ -174,7 +174,7 @@ export function DunningConfigModal({ open, onClose }: DunningConfigModalProps) {
                       step="0.1"
                       min="0"
                       max="10"
-                      className="w-20 border border-gray-300 dark:border-slate-600 rounded px-2 py-1 text-sm text-right bg-white dark:bg-slate-700 dark:text-white"
+                      className="w-20 border border-gray-300 dark:border-gray-600 rounded px-2 py-1 text-sm text-right bg-white dark:bg-gray-700 dark:text-white"
                       value={form.level2FeePct}
                       onChange={(e) =>
                         setForm({
@@ -192,11 +192,11 @@ export function DunningConfigModal({ open, onClose }: DunningConfigModalProps) {
         </div>
 
         {/* Footer */}
-        <div className="flex gap-3 justify-end border-t border-gray-200 dark:border-slate-700 px-5 py-4">
+        <div className="flex gap-3 justify-end border-t border-gray-200 dark:border-gray-700 px-5 py-4">
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-200 bg-gray-100 dark:bg-slate-700 rounded-lg hover:bg-gray-200 dark:hover:bg-slate-600 transition-colors"
+            className="px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-200 bg-gray-100 dark:bg-gray-700 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors"
           >
             Abbrechen
           </button>

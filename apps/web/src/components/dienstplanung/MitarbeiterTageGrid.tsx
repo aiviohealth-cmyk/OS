@@ -92,22 +92,42 @@ interface MitarbeiterTageGridProps {
 }
 
 const SHIFT_CONFIG = {
-  früh: { label: "F", color: "bg-blue-500", textColor: "text-blue-600", bgSoft: "bg-blue-50" },
+  früh: {
+    label: "F",
+    color: "bg-[var(--shift-early)]",
+    textColor: "text-[var(--shift-early-text)]",
+    bgSoft: "bg-[var(--shift-early-tint)]",
+  },
   spät: {
     label: "S",
-    color: "bg-green-500",
-    textColor: "text-green-600",
-    bgSoft: "bg-green-50",
+    color: "bg-[var(--shift-late)]",
+    textColor: "text-[var(--shift-late-text)]",
+    bgSoft: "bg-[var(--shift-late-tint)]",
   },
-  nacht: { label: "N", color: "bg-blue-900", textColor: "text-blue-900", bgSoft: "bg-blue-50" },
+  nacht: {
+    label: "N",
+    color: "bg-[var(--shift-night)]",
+    textColor: "text-[var(--shift-night-text)]",
+    bgSoft: "bg-[var(--shift-night-tint)]",
+  },
   urlaub: {
     label: "U",
-    color: "bg-orange-500",
-    textColor: "text-orange-600",
-    bgSoft: "bg-orange-50",
+    color: "bg-[var(--shift-vacation)]",
+    textColor: "text-[var(--shift-vacation-text)]",
+    bgSoft: "bg-[var(--shift-vacation-tint)]",
   },
-  krank: { label: "K", color: "bg-red-500", textColor: "text-red-600", bgSoft: "bg-red-50" },
-  frei: { label: "-", color: "bg-gray-200", textColor: "text-gray-400", bgSoft: "bg-gray-50" },
+  krank: {
+    label: "K",
+    color: "bg-[var(--color-danger)]",
+    textColor: "text-red-600",
+    bgSoft: "bg-red-50",
+  },
+  frei: {
+    label: "-",
+    color: "bg-[var(--shift-other)]",
+    textColor: "text-[var(--shift-other-text)]",
+    bgSoft: "bg-[var(--shift-other-tint)]",
+  },
 };
 
 const STATUS_CONFIG = {
@@ -224,7 +244,10 @@ export function MitarbeiterTageGrid({
                     >
                       {day}
                       {isToday && (
-                        <span className="w-2 h-2 rounded-full bg-blue-500" aria-label="Heute" />
+                        <span
+                          className="w-2 h-2 rounded-full bg-[var(--color-info)]"
+                          aria-label="Heute"
+                        />
                       )}
                     </div>
                     {summary && (
@@ -312,10 +335,10 @@ export function MitarbeiterTageGrid({
                         ) : (
                           <button
                             type="button"
-                            className={`block w-full text-center border-2 border-dashed border-gray-300 hover:border-blue-400 hover:bg-blue-50 transition-colors ${cellPadding}`}
+                            className={`block w-full text-center border-2 border-dashed border-gray-300 hover:border-gray-400 hover:bg-[var(--brand-mist)] transition-colors ${cellPadding}`}
                             onClick={() => onEmptyCellClick?.(staff.staffId, dateStr)}
                           >
-                            <span className="text-2xl text-gray-300 group-hover:text-blue-400">
+                            <span className="text-2xl text-gray-300 group-hover:text-gray-400">
                               +
                             </span>
                           </button>

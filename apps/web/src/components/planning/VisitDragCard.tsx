@@ -55,8 +55,8 @@ export const VisitDragCard = React.forwardRef<HTMLDivElement, VisitDragCardProps
         ref={setNodeRef}
         style={overlay ? undefined : style}
         className={`
-          relative rounded-md border border-slate-200 dark:border-slate-700
-          bg-white dark:bg-slate-900
+          relative rounded-md border border-gray-200 dark:border-gray-700
+          bg-white dark:bg-gray-900
           border-l-4 ${borderColor}
           shadow-sm
           ${overlay ? "shadow-lg rotate-1 scale-105" : "hover:shadow-md"}
@@ -69,13 +69,13 @@ export const VisitDragCard = React.forwardRef<HTMLDivElement, VisitDragCardProps
       >
         <div className="p-3">
           <div className="flex items-start justify-between gap-2 mb-1">
-            <span className="text-sm font-semibold text-slate-900 dark:text-slate-50 leading-tight">
+            <span className="text-sm font-semibold text-gray-900 dark:text-gray-50 leading-tight">
               {visit.patientName}
             </span>
             <QualificationBadge status={qualStatus} compact />
           </div>
 
-          <p className="text-xs text-slate-500 dark:text-slate-400 mb-2 leading-snug">
+          <p className="text-xs text-gray-500 dark:text-gray-400 mb-2 leading-snug">
             {visit.scheduledAt} · {visit.durationMin} Min.
             <br />
             {visit.patientAddress}
@@ -96,7 +96,7 @@ export const VisitDragCard = React.forwardRef<HTMLDivElement, VisitDragCardProps
           {onAssignToTour && tourOptions && tourOptions.length > 0 && (
             <div className="mt-3 md:hidden">
               <select
-                className="w-full rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-2 py-1.5 text-sm text-slate-700 dark:text-slate-200"
+                className="w-full rounded border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 px-2 py-1.5 text-sm text-gray-700 dark:text-gray-200"
                 defaultValue=""
                 onChange={(e) => {
                   if (e.target.value) onAssignToTour(e.target.value);
@@ -118,7 +118,7 @@ export const VisitDragCard = React.forwardRef<HTMLDivElement, VisitDragCardProps
 
         {/* Position indicator for planned visits */}
         {data.kind === "planned" && (
-          <div className="absolute -left-3 top-1/2 -translate-y-1/2 flex h-5 w-5 items-center justify-center rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-500">
+          <div className="absolute -left-3 top-1/2 -translate-y-1/2 flex h-5 w-5 items-center justify-center rounded-full bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 text-xs font-bold text-gray-500">
             {data.visit.position + 1}
           </div>
         )}

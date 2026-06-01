@@ -93,11 +93,11 @@ function NewFahrtForm() {
         <button
           type="button"
           onClick={() => router.back()}
-          className="p-2 hover:bg-slate-100 dark:hover:bg-slate-800 rounded"
+          className="p-2 hover:bg-gray-100 dark:hover:bg-gray-800 rounded"
         >
           <ArrowLeft className="h-5 w-5" />
         </button>
-        <h1 className="text-2xl font-bold text-slate-900 dark:text-slate-50">Neue Fahrt</h1>
+        <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-50">Neue Fahrt</h1>
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-4">

@@ -14,12 +14,12 @@ function Skeleton() {
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         {[...Array(4)].map((_, i) => (
           // biome-ignore lint/suspicious/noArrayIndexKey: static skeleton
-          <div key={i} className="h-24 bg-slate-100 dark:bg-slate-800 rounded-xl" />
+          <div key={i} className="h-24 bg-gray-100 dark:bg-gray-800 rounded-xl" />
         ))}
       </div>
-      <div className="h-4 w-24 bg-slate-100 dark:bg-slate-800 rounded" />
-      <div className="h-56 bg-slate-100 dark:bg-slate-800 rounded-xl" />
-      <div className="h-32 bg-slate-100 dark:bg-slate-800 rounded-xl" />
+      <div className="h-4 w-24 bg-gray-100 dark:bg-gray-800 rounded" />
+      <div className="h-56 bg-gray-100 dark:bg-gray-800 rounded-xl" />
+      <div className="h-32 bg-gray-100 dark:bg-gray-800 rounded-xl" />
     </div>
   );
 }
@@ -31,14 +31,14 @@ export function RevenueOverviewTab() {
   return (
     <div className="space-y-4">
       {/* Period toggle */}
-      <div className="flex bg-slate-100 dark:bg-slate-800 rounded-lg p-1 w-fit">
+      <div className="flex bg-gray-100 dark:bg-gray-800 rounded-lg p-1 w-fit">
         <button
           type="button"
           onClick={() => setPeriod("month")}
           className={`px-4 py-1.5 text-sm font-medium rounded-md transition-colors ${
             period === "month"
-              ? "bg-white dark:bg-slate-700 text-blue-600 dark:text-blue-400 shadow-sm"
-              : "text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"
+              ? "bg-white dark:bg-gray-700 text-[var(--brand-ink)] dark:text-gray-400 shadow-sm"
+              : "text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200"
           }`}
         >
           Monat
@@ -48,8 +48,8 @@ export function RevenueOverviewTab() {
           onClick={() => setPeriod("year")}
           className={`px-4 py-1.5 text-sm font-medium rounded-md transition-colors ${
             period === "year"
-              ? "bg-white dark:bg-slate-700 text-blue-600 dark:text-blue-400 shadow-sm"
-              : "text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"
+              ? "bg-white dark:bg-gray-700 text-[var(--brand-ink)] dark:text-gray-400 shadow-sm"
+              : "text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200"
           }`}
         >
           Jahr

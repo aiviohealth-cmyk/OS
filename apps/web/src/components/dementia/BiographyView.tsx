@@ -30,7 +30,7 @@ export function BiographyView({ clientId, onEdit }: BiographyViewProps) {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center p-8">
-        <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-blue-600" />
+        <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-[var(--brand-ink)]" />
       </div>
     );
   }
@@ -42,7 +42,7 @@ export function BiographyView({ clientId, onEdit }: BiographyViewProps) {
         <button
           type="button"
           onClick={onEdit}
-          className="text-sm font-medium text-blue-600 hover:text-blue-800"
+          className="text-sm font-medium text-[var(--brand-ink)] hover:text-[var(--brand-slate)]"
         >
           Biografie erstellen +
         </button>
@@ -56,7 +56,7 @@ export function BiographyView({ clientId, onEdit }: BiographyViewProps) {
         <button
           type="button"
           onClick={onEdit}
-          className="flex items-center gap-1 text-xs font-medium text-blue-600 hover:text-blue-800"
+          className="flex items-center gap-1 text-xs font-medium text-[var(--brand-ink)] hover:text-[var(--brand-slate)]"
         >
           Bearbeiten
         </button>

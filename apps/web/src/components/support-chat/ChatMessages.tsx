@@ -24,7 +24,7 @@ export const ChatMessages: React.FC<ChatMessagesProps> = ({ messages }) => {
             <div
               className={`max-w-xs px-4 py-2 rounded-lg text-sm ${
                 message.sender === "user"
-                  ? "bg-blue-600 text-white rounded-br-none"
+                  ? "bg-[var(--brand-ink)] text-white rounded-br-none"
                   : "bg-gray-200 text-gray-900 rounded-bl-none"
               }`}
             >

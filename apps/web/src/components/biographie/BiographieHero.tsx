@@ -28,7 +28,7 @@ export function BiographieHero({
   const initials = `${vorname[0]}${nachname[0]}`.toUpperCase();
 
   return (
-    <div className="bg-gradient-to-r from-blue-600 to-blue-700 text-white rounded-lg p-4 mb-4 shadow-lg">
+    <div className="bg-gradient-to-r from-[var(--brand-ink)] to-[var(--brand-slate)] text-white rounded-lg p-4 mb-4 shadow-lg">
       <div className="flex items-center gap-4">
         <div className="w-16 h-16 rounded-full bg-white/20 flex items-center justify-center flex-shrink-0">
           <span className="text-2xl font-bold">{initials}</span>
@@ -37,10 +37,10 @@ export function BiographieHero({
           <h2 className="text-xl font-bold truncate">
             {vorname} {nachname}
           </h2>
-          <p className="text-blue-100 text-sm">
+          <p className="text-gray-100 text-sm">
             {[age ? `${age} Jahre` : null, pflegeGrad].filter(Boolean).join(" · ")}
           </p>
-          {zitat && <p className="text-blue-50 text-xs italic mt-2 line-clamp-2">"{zitat}"</p>}
+          {zitat && <p className="text-gray-50 text-xs italic mt-2 line-clamp-2">"{zitat}"</p>}
         </div>
         {onClick && (
           <button

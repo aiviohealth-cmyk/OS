@@ -21,7 +21,7 @@ export function BiografieTab({ patientId }: BiografieTabProps) {
             onClick={() => setView("view")}
             className={`pb-2 px-1 text-sm font-medium border-b-2 transition-colors ${
               view === "view"
-                ? "border-blue-600 text-blue-600"
+                ? "border-[var(--brand-ink)] text-[var(--brand-ink)]"
                 : "border-transparent text-gray-500 hover:text-gray-700"
             }`}
           >
@@ -32,7 +32,7 @@ export function BiografieTab({ patientId }: BiografieTabProps) {
             onClick={() => setView("edit_demenzbogen")}
             className={`pb-2 px-1 text-sm font-medium border-b-2 transition-colors ${
               view === "edit_demenzbogen"
-                ? "border-blue-600 text-blue-600"
+                ? "border-[var(--brand-ink)] text-[var(--brand-ink)]"
                 : "border-transparent text-gray-500 hover:text-gray-700"
             }`}
           >

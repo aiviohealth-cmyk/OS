@@ -63,7 +63,7 @@ export default function StandortSelector({
     <select
       value={activeSubTenantId || ""}
       onChange={(e) => handleChange(e.target.value)}
-      className="w-48 px-2 py-1 text-sm border border-slate-300 dark:border-slate-600 rounded-md bg-white dark:bg-slate-800"
+      className="w-48 px-2 py-1 text-sm border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-800"
     >
       {subTenants.map((st) => (
         <option key={st.id} value={st.id}>

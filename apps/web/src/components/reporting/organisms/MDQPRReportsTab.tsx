@@ -7,8 +7,8 @@ import { QPRReportCard } from "../molecules/QPRReportCard";
 function Skeleton() {
   return (
     <div className="animate-pulse space-y-4">
-      <div className="h-64 bg-slate-100 dark:bg-slate-800 rounded-xl" />
-      <div className="h-48 bg-slate-100 dark:bg-slate-800 rounded-xl" />
+      <div className="h-64 bg-gray-100 dark:bg-gray-800 rounded-xl" />
+      <div className="h-48 bg-gray-100 dark:bg-gray-800 rounded-xl" />
     </div>
   );
 }
@@ -22,18 +22,18 @@ export function MDQPRReportsTab() {
   return (
     <div className="space-y-6">
       <section>
-        <h2 className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-3">
+        <h2 className="text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400 mb-3">
           MDK-Vorbereitung
         </h2>
         {mdkData ? (
           <MDKScoreCard data={mdkData} />
         ) : (
-          <p className="text-sm text-slate-400">Keine Daten verfügbar</p>
+          <p className="text-sm text-gray-400">Keine Daten verfügbar</p>
         )}
       </section>
 
       <section>
-        <h2 className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-3">
+        <h2 className="text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400 mb-3">
           Quartalsberichte
         </h2>
         {qprData ? (
@@ -43,7 +43,7 @@ export function MDQPRReportsTab() {
             ))}
           </div>
         ) : (
-          <p className="text-sm text-slate-400">Keine Daten verfügbar</p>
+          <p className="text-sm text-gray-400">Keine Daten verfügbar</p>
         )}
       </section>
     </div>

@@ -136,7 +136,7 @@ export function VoiceRecorder({ onTranscriptReady }: VoiceRecorderProps) {
         <button
           type="button"
           onClick={startRecording}
-          className="w-28 h-28 rounded-full bg-red-500 flex items-center justify-center shadow-lg active:scale-95 transition-transform focus:outline-none focus:ring-4 focus:ring-red-300"
+          className="btn-ai w-28 h-28 rounded-full flex items-center justify-center shadow-lg active:scale-95 transition-transform"
           aria-label="Aufnahme starten"
         >
           <MicIcon className="w-12 h-12 text-white" />
@@ -171,7 +171,7 @@ export function VoiceRecorder({ onTranscriptReady }: VoiceRecorderProps) {
       {state === "uploading" && (
         <div className="flex flex-col items-center gap-4">
           <div
-            className="w-12 h-12 border-4 border-blue-500 border-t-transparent rounded-full animate-spin"
+            className="w-12 h-12 border-4 border-[var(--brand-ink)] border-t-transparent rounded-full animate-spin"
             aria-label="Wird verarbeitet"
           />
           <p className="text-gray-600">Transkription läuft…</p>

@@ -164,29 +164,22 @@ export async function registerDashboardRoutes(fastify: any) {
     }
   );
 
-  // Risk Cockpit - Assessment Due Status Dashboard
+  // Risk Cockpit Dashboard (PDL View)
   fastify.get(
-    "/api/v1/dashboards/risk-cockpit",
-    {
-      schema: {
-        description: "Risk Cockpit: Assessment due status overview for all patients",
-        tags: ["dashboards"],
-        response: {
-          200: {
-            description: "Risk Cockpit with assessment due statuses",
-            type: "object",
-          },
-        },
-      },
-    },
+    "/api/v1/dashboard/risk-cockpit",
     async (request: FastifyRequest, reply: FastifyReply) => {
       const tenantId = request.user?.tenantId;
       if (!tenantId) {
         return reply.status(401).send({ error: "Unauthorized" });
       }
 
-      const cockpit = await DashboardService.getRiskCockpit(tenantId);
-      return reply.send(cockpit);
+      try {
+        const data = await DashboardService.getRiskCockpit(tenantId);
+        return reply.send(data);
+      } catch (error) {
+        console.error("Error fetching risk cockpit data:", error);
+        return reply.status(500).send({ error: "Failed to fetch risk cockpit data" });
+      }
     }
   );
 

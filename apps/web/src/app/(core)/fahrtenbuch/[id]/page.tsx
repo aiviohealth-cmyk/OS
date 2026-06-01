@@ -78,7 +78,7 @@ export default function FahrtDetailPage() {
 
   if (!entry) {
     return (
-      <div className="p-4 text-center text-slate-600 dark:text-slate-400">Fahrt nicht gefunden</div>
+      <div className="p-4 text-center text-gray-600 dark:text-gray-400">Fahrt nicht gefunden</div>
     );
   }
 
@@ -89,17 +89,17 @@ export default function FahrtDetailPage() {
           <button
             type="button"
             onClick={() => router.back()}
-            className="p-2 hover:bg-slate-100 dark:hover:bg-slate-800 rounded"
+            className="p-2 hover:bg-gray-100 dark:hover:bg-gray-800 rounded"
           >
             <ArrowLeft className="h-5 w-5" />
           </button>
-          <h1 className="text-2xl font-bold text-slate-900 dark:text-slate-50">Fahrt Details</h1>
+          <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-50">Fahrt Details</h1>
         </div>
         <div className="flex gap-2">
           <button
             type="button"
             onClick={() => setEditing(!editing)}
-            className="p-2 hover:bg-slate-100 dark:hover:bg-slate-800 rounded"
+            className="p-2 hover:bg-gray-100 dark:hover:bg-gray-800 rounded"
           >
             <Edit className="h-5 w-5" />
           </button>
@@ -113,14 +113,14 @@ export default function FahrtDetailPage() {
         </div>
       </div>
 
-      <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg p-4 space-y-4">
+      <div className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg p-4 space-y-4">
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <p className="text-sm text-slate-500 dark:text-slate-400">Fahrzeug</p>
+            <p className="text-sm text-gray-500 dark:text-gray-400">Fahrzeug</p>
             <p className="font-medium">{entry.vehicleName}</p>
           </div>
           <div>
-            <p className="text-sm text-slate-500 dark:text-slate-400">Fahrer</p>
+            <p className="text-sm text-gray-500 dark:text-gray-400">Fahrer</p>
             <p className="font-medium">{entry.userName}</p>
           </div>
         </div>
@@ -161,34 +161,34 @@ export default function FahrtDetailPage() {
           <>
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <p className="text-sm text-slate-500 dark:text-slate-400">Startort</p>
+                <p className="text-sm text-gray-500 dark:text-gray-400">Startort</p>
                 <p className="font-medium">{entry.startLocation || "-"}</p>
               </div>
               <div>
-                <p className="text-sm text-slate-500 dark:text-slate-400">Zielort</p>
+                <p className="text-sm text-gray-500 dark:text-gray-400">Zielort</p>
                 <p className="font-medium">{entry.endLocation || "-"}</p>
               </div>
             </div>
 
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <p className="text-sm text-slate-500 dark:text-slate-400">km Start</p>
+                <p className="text-sm text-gray-500 dark:text-gray-400">km Start</p>
                 <p className="font-medium">{entry.startMileage ?? "-"}</p>
               </div>
               <div>
-                <p className="text-sm text-slate-500 dark:text-slate-400">km Ende</p>
+                <p className="text-sm text-gray-500 dark:text-gray-400">km Ende</p>
                 <p className="font-medium">{entry.endMileage ?? "-"}</p>
               </div>
             </div>
 
             <div>
-              <p className="text-sm text-slate-500 dark:text-slate-400">Reisezweck</p>
+              <p className="text-sm text-gray-500 dark:text-gray-400">Reisezweck</p>
               <p className="font-medium">{entry.purpose || "-"}</p>
             </div>
 
             {entry.notes && (
               <div>
-                <p className="text-sm text-slate-500 dark:text-slate-400">Notizen</p>
+                <p className="text-sm text-gray-500 dark:text-gray-400">Notizen</p>
                 <p className="font-medium">{entry.notes}</p>
               </div>
             )}

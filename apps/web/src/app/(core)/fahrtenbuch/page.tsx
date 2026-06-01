@@ -54,12 +54,12 @@ export default function FahrtenbuchPage() {
       <DisclaimerModal onDismiss={() => {}} />
 
       <div className="flex justify-between items-center mb-4">
-        <h1 className="text-2xl font-bold text-slate-900 dark:text-slate-50">Fahrtenbuch</h1>
+        <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-50">Fahrtenbuch</h1>
         <div className="flex gap-2">
           <button
             type="button"
             onClick={() => router.push("/fahrtenbuch/export")}
-            className="p-2 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 rounded"
+            className="p-2 text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 rounded"
             aria-label="Export"
           >
             <Download className="h-5 w-5" />
@@ -67,7 +67,7 @@ export default function FahrtenbuchPage() {
           <button
             type="button"
             onClick={() => setShowFilters(!showFilters)}
-            className={`p-2 rounded ${showFilters ? "bg-slate-200 dark:bg-slate-700" : "hover:bg-slate-100 dark:hover:bg-slate-800"} text-slate-600 dark:text-slate-400`}
+            className={`p-2 rounded ${showFilters ? "bg-gray-200 dark:bg-gray-700" : "hover:bg-gray-100 dark:hover:bg-gray-800"} text-gray-600 dark:text-gray-400`}
             aria-label="Filter"
           >
             <Filter className="h-5 w-5" />
@@ -82,9 +82,9 @@ export default function FahrtenbuchPage() {
       <DisclaimerBanner />
 
       {showFilters && (
-        <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg p-4 mb-4">
+        <div className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg p-4 mb-4">
           <div className="flex justify-between items-center mb-3">
-            <h2 className="font-semibold text-slate-900 dark:text-slate-50">Filter</h2>
+            <h2 className="font-semibold text-gray-900 dark:text-gray-50">Filter</h2>
             {hasActiveFilters && (
               <button
                 type="button"
@@ -129,14 +129,14 @@ export default function FahrtenbuchPage() {
       )}
 
       {loading ? (
-        <div className="text-center py-8 text-slate-600 dark:text-slate-400">Lade Fahrten...</div>
+        <div className="text-center py-8 text-gray-600 dark:text-gray-400">Lade Fahrten...</div>
       ) : (
         <div className="space-y-3">
           {entries.map((entry) => (
             <LogbookEntryCard key={entry.id} entry={entry} />
           ))}
           {entries.length === 0 && (
-            <div className="text-center py-8 text-slate-600 dark:text-slate-400">
+            <div className="text-center py-8 text-gray-600 dark:text-gray-400">
               Keine Fahrten vorhanden
             </div>
           )}

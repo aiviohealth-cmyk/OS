@@ -26,7 +26,7 @@ export function LogbookEntryCard({ entry }: LogbookEntryCardProps) {
       case "active":
         return "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400";
       case "completed":
-        return "bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400";
+        return "bg-gray-100 text-[var(--brand-slate)] dark:bg-gray-900/30 dark:text-gray-400";
       default:
         return "bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-400";
     }
@@ -60,14 +60,14 @@ export function LogbookEntryCard({ entry }: LogbookEntryCardProps) {
     <button
       type="button"
       onClick={() => router.push(`/fahrtenbuch/${entry.id}`)}
-      className="w-full text-left bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg p-4 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors"
+      className="w-full text-left bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
     >
       <div className="flex justify-between items-start mb-3">
         <div>
-          <h3 className="font-medium text-slate-900 dark:text-slate-50">
+          <h3 className="font-medium text-gray-900 dark:text-gray-50">
             {entry.startLocation} → {entry.endLocation || "Offen"}
           </h3>
-          <p className="text-sm text-slate-600 dark:text-slate-400">
+          <p className="text-sm text-gray-600 dark:text-gray-400">
             {entry.purpose || entry.userName}
           </p>
         </div>
@@ -78,24 +78,24 @@ export function LogbookEntryCard({ entry }: LogbookEntryCardProps) {
 
       <div className="grid grid-cols-2 gap-2 text-sm">
         <div>
-          <span className="text-slate-500 dark:text-slate-400">Datum:</span>
-          <span className="ml-2 text-slate-900 dark:text-slate-50">
+          <span className="text-gray-500 dark:text-gray-400">Datum:</span>
+          <span className="ml-2 text-gray-900 dark:text-gray-50">
             {new Date(entry.startedAt).toLocaleDateString("de-DE")}
           </span>
         </div>
         <div>
-          <span className="text-slate-500 dark:text-slate-400">Fahrzeug:</span>
-          <span className="ml-2 text-slate-900 dark:text-slate-50">{entry.vehicleName}</span>
+          <span className="text-gray-500 dark:text-gray-400">Fahrzeug:</span>
+          <span className="ml-2 text-gray-900 dark:text-gray-50">{entry.vehicleName}</span>
         </div>
         <div>
-          <span className="text-slate-500 dark:text-slate-400">km:</span>
-          <span className="ml-2 text-slate-900 dark:text-slate-50">
+          <span className="text-gray-500 dark:text-gray-400">km:</span>
+          <span className="ml-2 text-gray-900 dark:text-gray-50">
             {entry.startMileage ?? "-"} {entry.endMileage ? `→ ${entry.endMileage}` : ""}
           </span>
         </div>
         <div>
-          <span className="text-slate-500 dark:text-slate-400">Grund:</span>
-          <span className="ml-2 text-slate-900 dark:text-slate-50">
+          <span className="text-gray-500 dark:text-gray-400">Grund:</span>
+          <span className="ml-2 text-gray-900 dark:text-gray-50">
             {getReasonText(entry.reason)}
           </span>
         </div>

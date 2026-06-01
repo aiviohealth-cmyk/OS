@@ -76,14 +76,14 @@ function KpiCard({ label, value, sub, deltaPositive }: KpiCardProps) {
       ? "text-green-600 dark:text-green-400"
       : deltaPositive === false
         ? "text-red-500 dark:text-red-400"
-        : "text-slate-400";
+        : "text-gray-400";
 
   return (
-    <div className="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 p-4 min-h-[88px]">
-      <p className="text-xs text-slate-500 dark:text-slate-400 mb-1 uppercase tracking-wide font-medium">
+    <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-4 min-h-[88px]">
+      <p className="text-xs text-gray-500 dark:text-gray-400 mb-1 uppercase tracking-wide font-medium">
         {label}
       </p>
-      <p className="text-lg font-bold text-slate-900 dark:text-slate-50 leading-tight">{value}</p>
+      <p className="text-lg font-bold text-gray-900 dark:text-gray-50 leading-tight">{value}</p>
       {sub && <p className={`text-xs mt-1 font-medium ${subColor}`}>{sub}</p>}
     </div>
   );

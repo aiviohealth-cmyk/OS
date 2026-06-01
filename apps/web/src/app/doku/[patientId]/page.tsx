@@ -82,7 +82,7 @@ export default function PatientDokuPage() {
                 className={[
                   "flex-shrink-0 px-4 py-3 text-sm font-medium border-b-2 transition-colors whitespace-nowrap",
                   activeTab === tab.id
-                    ? "border-blue-600 text-blue-600"
+                    ? "border-[var(--brand-ink)] text-[var(--brand-ink)]"
                     : "border-transparent text-gray-500 hover:text-gray-900 hover:border-gray-300",
                 ].join(" ")}
               >
@@ -100,7 +100,7 @@ export default function PatientDokuPage() {
             <Link
               key={tab.id}
               href={tab.href(patientId)}
-              className="bg-white rounded-xl border border-gray-200 p-5 hover:border-blue-400 hover:shadow-md transition-all active:scale-95"
+              className="bg-white rounded-xl border border-gray-200 p-5 hover:border-gray-400 hover:shadow-md transition-all active:scale-95"
             >
               <div className="text-2xl mb-2">
                 {tab.id === "vitals" && "📊"}

@@ -24,30 +24,30 @@ export const TourMetrics: React.FC<TourMetricsProps> = ({ metrics }) => {
 
   return (
     <div
-      className="grid grid-cols-4 divide-x divide-slate-100 dark:divide-slate-800 border-t border-slate-100 dark:border-slate-800 text-center"
+      className="grid grid-cols-4 divide-x divide-gray-100 dark:divide-gray-800 border-t border-gray-100 dark:border-gray-800 text-center"
       aria-label="Tour-Metriken"
     >
       <div className="py-2 px-1">
-        <div className="text-xs font-semibold text-slate-900 dark:text-slate-50">
+        <div className="text-xs font-semibold text-gray-900 dark:text-gray-50">
           {fmtMin(totalDurationMin)}
         </div>
-        <div className="text-xs text-slate-400">Gesamt</div>
+        <div className="text-xs text-gray-400">Gesamt</div>
       </div>
       <div className="py-2 px-1">
-        <div className="text-xs font-semibold text-slate-900 dark:text-slate-50">
+        <div className="text-xs font-semibold text-gray-900 dark:text-gray-50">
           {fmtMin(contactTimeMin)}
         </div>
-        <div className="text-xs text-slate-400">Kontakt</div>
+        <div className="text-xs text-gray-400">Kontakt</div>
       </div>
       <div className="py-2 px-1">
-        <div className="text-xs font-semibold text-slate-900 dark:text-slate-50">
+        <div className="text-xs font-semibold text-gray-900 dark:text-gray-50">
           {fmtMin(travelTimeMin)}
         </div>
-        <div className="text-xs text-slate-400">Fahrt</div>
+        <div className="text-xs text-gray-400">Fahrt</div>
       </div>
       <div className="py-2 px-1">
         <div className={`text-xs font-bold ${effColor}`}>{wirtschaftlichkeitPercent}%</div>
-        <div className="text-xs text-slate-400">Wirtschaftl.</div>
+        <div className="text-xs text-gray-400">Wirtschaftl.</div>
       </div>
     </div>
   );

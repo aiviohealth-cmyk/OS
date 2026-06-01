@@ -426,7 +426,7 @@ export function AssessmentForm({
         <button
           type="submit"
           disabled={isSubmitting}
-          className="flex-1 rounded-md bg-blue-600 px-4 py-2 text-white hover:bg-blue-700 disabled:opacity-50"
+          className="flex-1 rounded-md bg-[var(--brand-ink)] px-4 py-2 text-white hover:bg-[var(--brand-slate)] disabled:opacity-50"
         >
           {isSubmitting ? "Speichere..." : "Speichern"}
         </button>

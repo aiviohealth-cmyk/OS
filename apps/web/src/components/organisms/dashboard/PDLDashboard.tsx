@@ -62,13 +62,13 @@ export function PDLDashboard() {
   const ampel = kpis ? AMPEL_COLORS[kpis.tourStatus.ampel] : AMPEL_COLORS.green;
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950">
-      <div className="sticky top-0 z-20 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-700 px-4 sm:px-6 py-4">
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-950">
+      <div className="sticky top-0 z-20 bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-700 px-4 sm:px-6 py-4">
         <div className="flex items-center justify-between">
-          <h1 className="text-xl font-semibold text-slate-900 dark:text-slate-50">PDL-Cockpit</h1>
+          <h1 className="text-xl font-semibold text-gray-900 dark:text-gray-50">PDL-Cockpit</h1>
           <a
             href="/dashboard/risiko-cockpit"
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300 hover:bg-blue-50 dark:hover:bg-blue-950 rounded-lg transition-colors"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium text-brand-ink hover:text-brand-slate dark:text-brand-ink dark:hover:text-gray-300 hover:bg-brand-mist dark:hover:bg-gray-800 rounded-lg transition-colors"
           >
             <svg
               className="w-4 h-4"
@@ -91,7 +91,7 @@ export function PDLDashboard() {
 
       {loading ? (
         <div className="flex items-center justify-center h-64">
-          <p className="text-slate-400">Laden…</p>
+          <p className="text-gray-400">Laden…</p>
         </div>
       ) : (
         <div className="p-4 sm:p-6 space-y-4">
@@ -99,7 +99,7 @@ export function PDLDashboard() {
           <div className={`rounded-xl border p-4 ${ampel.bg} ${ampel.border}`}>
             <div className="flex items-center gap-2 mb-3">
               <div className={`w-3 h-3 rounded-full ${ampel.dot}`} />
-              <span className="font-semibold text-slate-900 dark:text-slate-50">
+              <span className="font-semibold text-gray-900 dark:text-gray-50">
                 Tourstatus heute — {ampel.label}
               </span>
             </div>
@@ -108,7 +108,7 @@ export function PDLDashboard() {
                 {
                   label: "Gesamt",
                   value: kpis?.tourStatus.total ?? 0,
-                  color: "text-slate-700 dark:text-slate-300",
+                  color: "text-gray-700 dark:text-gray-300",
                 },
                 {
                   label: "Fertig",
@@ -118,7 +118,7 @@ export function PDLDashboard() {
                 {
                   label: "Aktiv",
                   value: kpis?.tourStatus.inProgress ?? 0,
-                  color: "text-blue-700 dark:text-blue-300",
+                  color: "text-brand-ink dark:text-gray-300",
                 },
                 {
                   label: "Verspätet",
@@ -126,9 +126,9 @@ export function PDLDashboard() {
                   color: "text-red-700 dark:text-red-300",
                 },
               ].map((item) => (
-                <div key={item.label} className="bg-white/60 dark:bg-slate-900/60 rounded-lg p-2">
+                <div key={item.label} className="bg-white/60 dark:bg-gray-900/60 rounded-lg p-2">
                   <p className={`text-xl font-bold ${item.color}`}>{item.value}</p>
-                  <p className="text-xs text-slate-500 mt-0.5">{item.label}</p>
+                  <p className="text-xs text-gray-500 mt-0.5">{item.label}</p>
                 </div>
               ))}
             </div>
@@ -136,8 +136,8 @@ export function PDLDashboard() {
 
           {/* Dokumentation Donut + LNW */}
           <div className="grid grid-cols-2 gap-4">
-            <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700 p-4">
-              <h2 className="text-sm font-semibold text-slate-700 dark:text-slate-300 mb-3">
+            <div className="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-700 p-4">
+              <h2 className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-3">
                 Doku-Quote
               </h2>
               <div className="flex items-center gap-3">
@@ -160,35 +160,35 @@ export function PDLDashboard() {
                     </PieChart>
                   </ResponsiveContainer>
                 </div>
-                <p className="text-3xl font-bold text-slate-900 dark:text-slate-50">
+                <p className="text-3xl font-bold text-gray-900 dark:text-gray-50">
                   {kpis?.dokuPercent ?? 0}%
                 </p>
               </div>
             </div>
 
-            <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700 p-4">
-              <h2 className="text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">
+            <div className="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-700 p-4">
+              <h2 className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
                 Offene LNWs
               </h2>
               <p className="text-3xl font-bold text-amber-600">{kpis?.offeneLNW ?? 0}</p>
-              <p className="text-xs text-slate-500 mt-1">ausstehend</p>
+              <p className="text-xs text-gray-500 mt-1">ausstehend</p>
             </div>
           </div>
 
           {/* Verordnungen */}
-          <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700 p-4">
-            <h2 className="text-sm font-semibold text-slate-700 dark:text-slate-300 mb-3">
+          <div className="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-700 p-4">
+            <h2 className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-3">
               Verordnungen
             </h2>
             <div className="space-y-2 text-sm">
               <div className="flex items-center justify-between">
-                <span className="text-slate-600 dark:text-slate-400">Ablaufend in 30 Tagen</span>
+                <span className="text-gray-600 dark:text-gray-400">Ablaufend in 30 Tagen</span>
                 <span className="font-semibold text-amber-600">
                   {kpis?.verordnungen.ablaufendIn30Tagen ?? 0}
                 </span>
               </div>
               <div className="flex items-center justify-between">
-                <span className="text-slate-600 dark:text-slate-400">Nachfassen erforderlich</span>
+                <span className="text-gray-600 dark:text-gray-400">Nachfassen erforderlich</span>
                 <span className="font-semibold text-red-600">
                   {kpis?.verordnungen.zuErneuern ?? 0}
                 </span>

@@ -91,7 +91,7 @@ export function VitalwerteTab({ patientId }: VitalwerteTabProps) {
           <button
             type="button"
             onClick={() => setShowForm(true)}
-            className="w-full py-3 border-2 border-dashed border-gray-300 rounded-lg text-gray-500 text-sm hover:border-blue-400 hover:text-blue-600 transition-colors"
+            className="w-full py-3 border-2 border-dashed border-gray-300 rounded-lg text-gray-500 text-sm hover:border-gray-400 hover:text-[var(--brand-ink)] transition-colors"
           >
             + Vitalwerte erfassen
           </button>
@@ -109,7 +109,7 @@ export function VitalwerteTab({ patientId }: VitalwerteTabProps) {
                 type="number"
                 value={form.systolicBp}
                 onChange={(e) => setForm({ ...form, systolicBp: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500"
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[var(--color-info)]"
               />
             </div>
             <div>
@@ -121,7 +121,7 @@ export function VitalwerteTab({ patientId }: VitalwerteTabProps) {
                 type="number"
                 value={form.diastolicBp}
                 onChange={(e) => setForm({ ...form, diastolicBp: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500"
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[var(--color-info)]"
               />
             </div>
             <div>
@@ -133,7 +133,7 @@ export function VitalwerteTab({ patientId }: VitalwerteTabProps) {
                 type="number"
                 value={form.pulse}
                 onChange={(e) => setForm({ ...form, pulse: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500"
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[var(--color-info)]"
               />
             </div>
             <div>
@@ -146,7 +146,7 @@ export function VitalwerteTab({ patientId }: VitalwerteTabProps) {
                 step="0.1"
                 value={form.temperature}
                 onChange={(e) => setForm({ ...form, temperature: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500"
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[var(--color-info)]"
               />
             </div>
             <div>
@@ -159,7 +159,7 @@ export function VitalwerteTab({ patientId }: VitalwerteTabProps) {
                 step="0.1"
                 value={form.weight}
                 onChange={(e) => setForm({ ...form, weight: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500"
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[var(--color-info)]"
               />
             </div>
             <div>
@@ -171,7 +171,7 @@ export function VitalwerteTab({ patientId }: VitalwerteTabProps) {
                 type="datetime-local"
                 value={form.recordedAt}
                 onChange={(e) => setForm({ ...form, recordedAt: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500"
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[var(--color-info)]"
               />
             </div>
           </div>
@@ -187,7 +187,7 @@ export function VitalwerteTab({ patientId }: VitalwerteTabProps) {
               type="button"
               onClick={handleSave}
               disabled={saving}
-              className="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-semibold hover:bg-blue-700 disabled:opacity-50"
+              className="px-4 py-2 bg-[var(--brand-ink)] text-white rounded-lg text-sm font-semibold hover:bg-[var(--brand-slate)] disabled:opacity-50"
             >
               {saving ? "Speichern..." : "Speichern"}
             </button>

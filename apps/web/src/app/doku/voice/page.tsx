@@ -46,7 +46,7 @@ export default function VoiceDokuPage() {
       <header className="bg-white border-b border-gray-200 px-4 py-4 flex items-center gap-3 sticky top-0 z-10">
         <Link
           href="/doku"
-          className="text-blue-600 flex items-center gap-1 text-sm font-medium py-1"
+          className="text-[var(--brand-ink)] flex items-center gap-1 text-sm font-medium py-1"
           aria-label="Zurück zur Dokumentation"
         >
           <ChevronLeftIcon className="w-4 h-4" />
@@ -79,7 +79,7 @@ export default function VoiceDokuPage() {
                   type="button"
                   onClick={handleConfirm}
                   disabled={confirming}
-                  className="mt-5 w-full py-4 bg-blue-600 text-white font-semibold rounded-xl text-base disabled:opacity-50 active:scale-95 transition-transform focus:outline-none focus:ring-4 focus:ring-blue-300"
+                  className="mt-5 w-full py-4 bg-[var(--brand-ink)] text-white font-semibold rounded-xl text-base disabled:opacity-50 active:scale-95 transition-transform focus:outline-none focus:ring-4 focus:ring-gray-300"
                 >
                   {confirming ? "Wird gespeichert…" : "Dokumentation bestätigen"}
                 </button>
@@ -113,7 +113,7 @@ function SuccessView({ onNewRecording }: { onNewRecording: () => void }) {
       <div className="flex flex-col w-full gap-3 mt-2">
         <Link
           href="/doku"
-          className="w-full py-4 bg-blue-600 text-white font-semibold rounded-xl text-center active:scale-95 transition-transform"
+          className="w-full py-4 bg-[var(--brand-ink)] text-white font-semibold rounded-xl text-center active:scale-95 transition-transform"
         >
           Zurück zur Dokumentation
         </Link>

@@ -15,12 +15,12 @@ import { useState } from "react";
 import { KrankmeldungModal } from "./KrankmeldungModal";
 
 const SHIFT_TYPE_COLORS: Record<string, string> = {
-  morning: "bg-blue-500",
-  afternoon: "bg-green-500",
-  evening: "bg-purple-500",
-  night: "bg-indigo-600",
-  on_call: "bg-amber-500",
-  custom: "bg-gray-500",
+  morning: "bg-[var(--shift-early)]",
+  afternoon: "bg-[var(--shift-late)]",
+  evening: "bg-[var(--shift-night)]",
+  night: "bg-[var(--shift-night)]",
+  on_call: "bg-[var(--shift-standby)]",
+  custom: "bg-[var(--shift-other)]",
 };
 
 const SHIFT_TYPE_LABELS: Record<string, string> = {
@@ -589,27 +589,23 @@ function MonthlyView({ shifts, availabilities, staffId }: MonthlyViewProps) {
 
       <div className="mt-4 flex flex-wrap gap-3 justify-center text-xs text-gray-600">
         <div className="flex items-center gap-1">
-          <div className="w-3 h-3 rounded-full bg-blue-500" />
+          <div className="w-3 h-3 rounded-full bg-[var(--shift-early)]" />
           <span>Früh</span>
         </div>
         <div className="flex items-center gap-1">
-          <div className="w-3 h-3 rounded-full bg-green-500" />
+          <div className="w-3 h-3 rounded-full bg-[var(--shift-late)]" />
           <span>Spät</span>
         </div>
         <div className="flex items-center gap-1">
-          <div className="w-3 h-3 rounded-full bg-purple-500" />
-          <span>Abend</span>
+          <div className="w-3 h-3 rounded-full bg-[var(--shift-night)]" />
+          <span>Abend/Nacht</span>
         </div>
         <div className="flex items-center gap-1">
-          <div className="w-3 h-3 rounded-full bg-indigo-600" />
-          <span>Nacht</span>
-        </div>
-        <div className="flex items-center gap-1">
-          <div className="w-3 h-3 rounded-full bg-orange-500" />
+          <div className="w-3 h-3 rounded-full bg-[var(--shift-vacation)]" />
           <span>Urlaub</span>
         </div>
         <div className="flex items-center gap-1">
-          <div className="w-3 h-3 rounded-full bg-red-500" />
+          <div className="w-3 h-3 rounded-full bg-[var(--color-danger)]" />
           <span>Krank</span>
         </div>
       </div>

@@ -101,7 +101,7 @@ export const ScreenshotButton: React.FC<ScreenshotButtonProps> = ({ onScreenshot
         closeOnBackdrop={false}
       >
         <div className="space-y-4">
-          <p className="text-sm text-slate-700 dark:text-slate-300">
+          <p className="text-sm text-gray-700 dark:text-gray-300">
             Ich bestätige, dass dieser Screenshot keine vertraulichen Patientendaten enthält oder
             diese automatisch maskiert wurden.
           </p>
@@ -110,7 +110,7 @@ export const ScreenshotButton: React.FC<ScreenshotButtonProps> = ({ onScreenshot
             <button
               type="button"
               onClick={() => setShowConfirmModal(false)}
-              className="px-4 py-2 text-sm text-slate-700 dark:text-slate-300 bg-slate-100 dark:bg-slate-700 rounded hover:bg-slate-200 dark:hover:bg-slate-600 transition-colors"
+              className="px-4 py-2 text-sm text-gray-700 dark:text-gray-300 bg-gray-100 dark:bg-gray-700 rounded hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors"
             >
               Abbrechen
             </button>
@@ -121,7 +121,7 @@ export const ScreenshotButton: React.FC<ScreenshotButtonProps> = ({ onScreenshot
                 captureScreenshot();
               }}
               disabled={isCapturing}
-              className="px-4 py-2 text-sm text-white bg-blue-600 rounded hover:bg-blue-700 disabled:bg-slate-400 transition-colors"
+              className="px-4 py-2 text-sm text-white bg-[var(--brand-ink)] rounded hover:bg-[var(--brand-slate)] disabled:bg-gray-400 transition-colors"
             >
               {isCapturing ? "Wird erstellt..." : "Screenshot erstellen"}
             </button>

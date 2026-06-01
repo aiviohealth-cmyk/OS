@@ -118,11 +118,11 @@ export const SignatureCapture: React.FC<SignatureCaptureProps> = ({
 
   return (
     <div className="space-y-4">
-      <p className="text-sm text-slate-600 dark:text-slate-400">
+      <p className="text-sm text-gray-600 dark:text-gray-400">
         Unterschrift von <strong>{signerName}</strong>
       </p>
 
-      <div className="border-2 border-dashed border-slate-300 dark:border-slate-600 rounded-lg overflow-hidden bg-white dark:bg-slate-900 touch-none">
+      <div className="border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-lg overflow-hidden bg-white dark:bg-gray-900 touch-none">
         <canvas
           ref={canvasRef}
           width={600}

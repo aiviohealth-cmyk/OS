@@ -67,7 +67,7 @@ export const NavigationFAB: React.FC<NavigationFABProps> = ({
         )}
       </button>
       {nextAddressPreview && !isLoading && (
-        <p className="text-caption text-slate-600 dark:text-slate-400 mt-2 text-center">
+        <p className="text-caption text-gray-600 dark:text-gray-400 mt-2 text-center">
           Nächste: {nextAddressPreview}
         </p>
       )}

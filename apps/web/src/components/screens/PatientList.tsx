@@ -26,9 +26,9 @@ const PatientListImpl: React.FC<PatientListProps> = ({ onPatientSelect }) => {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-900 pb-20">
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 pb-20">
       {/* Header */}
-      <div className="sticky top-0 bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 px-4 py-3 z-10">
+      <div className="sticky top-0 bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 px-4 py-3 z-10">
         <h1 className="text-h2 font-bold mb-3">Stammdaten</h1>
 
         {/* Search */}
@@ -46,7 +46,7 @@ const PatientListImpl: React.FC<PatientListProps> = ({ onPatientSelect }) => {
       <div className="px-4 py-4 space-y-4">
         {/* Patient Count */}
         <div className="flex items-center justify-between">
-          <p className="text-caption text-slate-600 dark:text-slate-400">
+          <p className="text-caption text-gray-600 dark:text-gray-400">
             {filteredPatients.length} von {patients.length} Patienten
           </p>
           <Button size="sm" onClick={() => setShowAddForm(!showAddForm)}>
@@ -61,7 +61,7 @@ const PatientListImpl: React.FC<PatientListProps> = ({ onPatientSelect }) => {
               <h2 className="text-h3 font-semibold">Neuer Patient</h2>
             </CardHeader>
             <CardContent className="space-y-3">
-              <p className="text-caption text-slate-600 dark:text-slate-400">
+              <p className="text-caption text-gray-600 dark:text-gray-400">
                 Diese Funktion wird in Phase 2 implementiert
               </p>
               <Button size="sm" variant="secondary" onClick={() => setShowAddForm(false)}>
@@ -74,7 +74,7 @@ const PatientListImpl: React.FC<PatientListProps> = ({ onPatientSelect }) => {
         {/* Patient List */}
         {isLoading ? (
           <div className="text-center py-12">
-            <p className="text-body text-slate-600 dark:text-slate-400">Wird geladen...</p>
+            <p className="text-body text-gray-600 dark:text-gray-400">Wird geladen...</p>
           </div>
         ) : filteredPatients.length > 0 ? (
           <div className="space-y-3">
@@ -89,7 +89,7 @@ const PatientListImpl: React.FC<PatientListProps> = ({ onPatientSelect }) => {
           </div>
         ) : (
           <div className="text-center py-12">
-            <p className="text-body text-slate-600 dark:text-slate-400 mb-3">
+            <p className="text-body text-gray-600 dark:text-gray-400 mb-3">
               {searchQuery ? "Keine Patienten gefunden" : "Keine Patienten vorhanden"}
             </p>
             {searchQuery && (
@@ -122,12 +122,12 @@ class PatientListErrorBoundary extends React.Component<
   render() {
     if (this.state.hasError) {
       return (
-        <div className="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-slate-900 p-4">
+        <div className="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-gray-900 p-4">
           <div className="text-center">
-            <h2 className="text-h2 font-bold text-slate-900 dark:text-slate-50 mb-2">
+            <h2 className="text-h2 font-bold text-gray-900 dark:text-gray-50 mb-2">
               Ein Fehler ist aufgetreten
             </h2>
-            <p className="text-body text-slate-600 dark:text-slate-400">
+            <p className="text-body text-gray-600 dark:text-gray-400">
               Die Patientenliste konnte nicht geladen werden.
             </p>
           </div>

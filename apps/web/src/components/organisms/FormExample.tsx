@@ -65,7 +65,7 @@ export const FormExample: React.FC<FormExampleProps> = ({ onSubmit }) => {
     <Card>
       <CardHeader>
         <h2 className="text-h3 font-semibold">Kontaktformular</h2>
-        <p className="text-caption text-slate-600 dark:text-slate-400 mt-2">
+        <p className="text-caption text-gray-600 dark:text-gray-400 mt-2">
           Dieses Formular demonstriert Validierungsmuster
         </p>
       </CardHeader>
@@ -105,7 +105,7 @@ export const FormExample: React.FC<FormExampleProps> = ({ onSubmit }) => {
           <div>
             <label
               htmlFor="message"
-              className="block text-body font-medium text-slate-900 dark:text-slate-50 mb-2"
+              className="block text-body font-medium text-gray-900 dark:text-gray-50 mb-2"
             >
               Nachricht *
             </label>
@@ -117,11 +117,11 @@ export const FormExample: React.FC<FormExampleProps> = ({ onSubmit }) => {
                 ${
                   form.touched.message && form.errors.message
                     ? "border-error-500 focus:ring-error-500"
-                    : "border-slate-300 dark:border-slate-700 focus:ring-primary-500"
+                    : "border-gray-300 dark:border-gray-700 focus:ring-primary-500"
                 }
-                bg-white dark:bg-slate-900
-                text-slate-900 dark:text-slate-50
-                placeholder-slate-500 dark:placeholder-slate-400
+                bg-white dark:bg-gray-900
+                text-gray-900 dark:text-gray-50
+                placeholder-gray-500 dark:placeholder-gray-400
                 focus:outline-none focus:ring-2 focus:border-transparent
                 disabled:opacity-disabled disabled:cursor-not-allowed
                 transition-colors
@@ -135,7 +135,7 @@ export const FormExample: React.FC<FormExampleProps> = ({ onSubmit }) => {
               </p>
             )}
             {!form.errors.message && (
-              <p className="text-caption text-slate-600 dark:text-slate-400 mt-1">
+              <p className="text-caption text-gray-600 dark:text-gray-400 mt-1">
                 Mindestens 10 Zeichen erforderlich
               </p>
             )}

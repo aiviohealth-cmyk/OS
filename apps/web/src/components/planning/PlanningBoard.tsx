@@ -178,11 +178,11 @@ export function PlanningBoard() {
   return (
     <div className="flex flex-col h-full">
       {/* Top bar */}
-      <header className="shrink-0 border-b border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-4 py-3 md:px-6">
+      <header className="shrink-0 border-b border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 px-4 py-3 md:px-6">
         <div className="flex flex-wrap items-center gap-3">
           <div className="flex-1 min-w-0">
-            <h1 className="text-lg font-bold text-slate-900 dark:text-slate-50">Tourenplanung</h1>
-            <p className="text-sm text-slate-500 dark:text-slate-400 mt-0.5">
+            <h1 className="text-lg font-bold text-gray-900 dark:text-gray-50">Tourenplanung</h1>
+            <p className="text-sm text-gray-500 dark:text-gray-400 mt-0.5">
               {formattedDate} · {unplannedVisits.length} Einsätze offen
             </p>
           </div>
@@ -192,7 +192,7 @@ export function PlanningBoard() {
               type="date"
               value={selectedDate}
               onChange={(e) => setSelectedDate(e.target.value)}
-              className="rounded-md border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 px-3 py-1.5 text-sm text-slate-900 dark:text-slate-50 focus:outline-none focus:ring-2 focus:ring-primary-500"
+              className="rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 px-3 py-1.5 text-sm text-gray-900 dark:text-gray-50 focus:outline-none focus:ring-2 focus:ring-primary-500"
               aria-label="Planungsdatum wählen"
             />
             <button
@@ -269,7 +269,7 @@ export function PlanningBoard() {
             <button
               type="button"
               onClick={() => setShowNewTour(true)}
-              className="hidden md:flex h-full min-h-[200px] w-64 shrink-0 items-center justify-center rounded-xl border-2 border-dashed border-slate-300 dark:border-slate-600 text-slate-400 hover:border-primary-400 hover:text-primary-500 transition-colors"
+              className="hidden md:flex h-full min-h-[200px] w-64 shrink-0 items-center justify-center rounded-xl border-2 border-dashed border-gray-300 dark:border-gray-600 text-gray-400 hover:border-primary-400 hover:text-primary-500 transition-colors"
               aria-label="Weitere Tour anlegen"
             >
               + Tour
@@ -318,28 +318,28 @@ export function PlanningBoard() {
           aria-modal="true"
           aria-labelledby="qual-warn-title"
         >
-          <div className="w-full max-w-sm rounded-xl bg-white dark:bg-slate-900 shadow-xl p-6">
+          <div className="w-full max-w-sm rounded-xl bg-white dark:bg-gray-900 shadow-xl p-6">
             <h2
               id="qual-warn-title"
-              className="text-base font-semibold text-slate-900 dark:text-slate-50 mb-3"
+              className="text-base font-semibold text-gray-900 dark:text-gray-50 mb-3"
             >
               Qualifikationshinweis
             </h2>
             <div className="mb-4">
               <QualificationBadge status={warningDialog.qualStatus} />
-              <ul className="mt-2 space-y-1 text-sm text-slate-600 dark:text-slate-300">
+              <ul className="mt-2 space-y-1 text-sm text-gray-600 dark:text-gray-300">
                 {warningDialog.qualStatus.reasons.map((r) => (
                   <li key={r}>• {r}</li>
                 ))}
               </ul>
             </div>
             {warningDialog.qualStatus.status === "warning" ? (
-              <p className="text-sm text-slate-500 mb-4">
+              <p className="text-sm text-gray-500 mb-4">
                 Einsatz wurde trotzdem zugewiesen. Bitte sicherstellen, dass die notwendige
                 Qualifikation vorhanden ist oder eine Supervision arrangiert wird.
               </p>
             ) : (
-              <p className="text-sm text-slate-500 mb-4">
+              <p className="text-sm text-gray-500 mb-4">
                 Einsatz konnte nicht zugewiesen werden. Bitte einen anderen Mitarbeiter wählen.
               </p>
             )}

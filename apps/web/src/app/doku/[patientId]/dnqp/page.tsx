@@ -1,9 +1,10 @@
 "use client";
 
 import { useParams, useRouter } from "next/navigation";
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { OfflineIndicator } from "@/components/offline-indicator";
 import { docClient } from "@/lib/api/documentation";
+import { PflegeschulungView } from "@/components/organisms/schulung";
 
 const SKIN_CONDITIONS = ["ok", "abnormal"] as const;
 
@@ -148,7 +149,7 @@ export default function DnqpPage() {
         <button
           type="button"
           onClick={() => setShowForm(true)}
-          className="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-semibold hover:bg-blue-700"
+          className="px-4 py-2 bg-[var(--brand-ink)] text-white rounded-lg text-sm font-semibold hover:bg-[var(--brand-slate)]"
         >
           + Assessment
         </button>
@@ -183,7 +184,7 @@ export default function DnqpPage() {
                 type="date"
                 value={form.assessmentDate}
                 onChange={(e) => setForm({ ...form, assessmentDate: e.target.value })}
-                className="w-full p-3 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="w-full p-3 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[var(--color-info)] focus:border-transparent"
               />
             </div>
 
@@ -198,7 +199,7 @@ export default function DnqpPage() {
                 id="skin-condition"
                 value={form.skinCondition}
                 onChange={(e) => setForm({ ...form, skinCondition: e.target.value })}
-                className="w-full p-3 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="w-full p-3 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[var(--color-info)] focus:border-transparent"
               >
                 <option value="ok">ok</option>
                 <option value="abnormal">abnormal</option>
@@ -215,7 +216,7 @@ export default function DnqpPage() {
                     onClick={() => handleRiskFactorToggle(factor)}
                     className={`p-3 text-xs rounded-lg border transition-colors ${
                       form.riskFactors.includes(factor)
-                        ? "bg-blue-100 border-blue-300 text-blue-800"
+                        ? "bg-gray-100 border-gray-300 text-[var(--brand-slate)]"
                         : "bg-gray-50 border-gray-300 text-gray-700"
                     }`}
                   >
@@ -268,7 +269,7 @@ export default function DnqpPage() {
                         fileInputRef.current.click();
                       }
                     }}
-                    className="flex flex-col items-center justify-center gap-2 p-4 border-2 border-dashed border-gray-300 rounded-lg text-gray-500 hover:border-blue-400 hover:text-blue-600 transition-colors"
+                    className="flex flex-col items-center justify-center gap-2 p-4 border-2 border-dashed border-gray-300 rounded-lg text-gray-500 hover:border-gray-400 hover:text-[var(--brand-ink)] transition-colors"
                   >
                     <span className="text-2xl">📷</span>
                     <span className="text-xs font-medium">Kamera</span>
@@ -281,7 +282,7 @@ export default function DnqpPage() {
                         fileInputRef.current.click();
                       }
                     }}
-                    className="flex flex-col items-center justify-center gap-2 p-4 border-2 border-dashed border-gray-300 rounded-lg text-gray-500 hover:border-blue-400 hover:text-blue-600 transition-colors"
+                    className="flex flex-col items-center justify-center gap-2 p-4 border-2 border-dashed border-gray-300 rounded-lg text-gray-500 hover:border-gray-400 hover:text-[var(--brand-ink)] transition-colors"
                   >
                     <span className="text-2xl">🖼️</span>
                     <span className="text-xs font-medium">Galerie</span>
@@ -299,7 +300,7 @@ export default function DnqpPage() {
                 value={form.remarks}
                 onChange={(e) => setForm({ ...form, remarks: e.target.value })}
                 rows={2}
-                className="w-full p-3 border border-gray-300 rounded-lg text-sm resize-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="w-full p-3 border border-gray-300 rounded-lg text-sm resize-none focus:ring-2 focus:ring-[var(--color-info)] focus:border-transparent"
               />
             </div>
 
@@ -315,7 +316,7 @@ export default function DnqpPage() {
                 type="button"
                 onClick={handleSave}
                 disabled={saving}
-                className="flex-1 py-3 bg-blue-600 text-white rounded-lg text-sm font-semibold hover:bg-blue-700 disabled:opacity-50"
+                className="flex-1 py-3 bg-[var(--brand-ink)] text-white rounded-lg text-sm font-semibold hover:bg-[var(--brand-slate)] disabled:opacity-50"
               >
                 {saving ? "Speichern..." : "Speichern"}
               </button>
@@ -333,7 +334,7 @@ export default function DnqpPage() {
               <button
                 type="button"
                 onClick={() => setShowForm(true)}
-                className="mt-3 text-blue-600 text-sm font-medium hover:underline"
+                className="mt-3 text-[var(--brand-ink)] text-sm font-medium hover:underline"
               >
                 Erstes Assessment erfassen
               </button>
@@ -374,7 +375,7 @@ export default function DnqpPage() {
                       {entry.riskFactors.map((factor) => (
                         <span
                           key={factor}
-                          className="text-xs bg-blue-100 text-blue-800 px-2 py-0.5 rounded-full"
+                          className="text-xs bg-gray-100 text-[var(--brand-slate)] px-2 py-0.5 rounded-full"
                         >
                           {factor}
                         </span>
@@ -393,10 +394,13 @@ export default function DnqpPage() {
           )}
         </div>
 
+        {/* Pflegeschulung-Dokumentation */}
+        <div className="mt-6 pt-6 border-t border-gray-200">
+          <PflegeschulungView patientId={patientId} />
+        </div>
+
         <div className="h-6" />
       </div>
     </div>
   );
 }
-
-import { useEffect, useRef } from "react";

@@ -130,19 +130,21 @@ export function DokumenteTab({ patientId }: { patientId: string }) {
           <label
             className={`flex flex-col items-center justify-center w-full h-32 border-2 border-dashed rounded-lg cursor-pointer transition-colors ${
               isUploading
-                ? "border-blue-400 bg-blue-50"
-                : "border-gray-300 hover:border-blue-400 hover:bg-gray-50"
+                ? "border-gray-400 bg-[var(--brand-mist)]"
+                : "border-gray-300 hover:border-gray-400 hover:bg-gray-50"
             }`}
           >
             <div className="flex flex-col items-center justify-center pt-5 pb-6">
               {isUploading ? (
-                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mb-2" />
+                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[var(--brand-ink)] mb-2" />
               ) : (
                 <>
                   <UploadIcon className="w-8 h-8 text-gray-400 mb-2" />
                   <p className="text-sm text-gray-500">
-                    <span className="font-semibold text-blue-600">Klicken zum Hochladen</span> oder
-                    Datei hierher ziehen
+                    <span className="font-semibold text-[var(--brand-ink)]">
+                      Klicken zum Hochladen
+                    </span>{" "}
+                    oder Datei hierher ziehen
                   </p>
                 </>
               )}
@@ -169,7 +171,7 @@ export function DokumenteTab({ patientId }: { patientId: string }) {
 
         {isLoading ? (
           <div className="p-12 text-center">
-            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto mb-3" />
+            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[var(--brand-ink)] mx-auto mb-3" />
             <p className="text-sm text-gray-500">Lade Dokumente...</p>
           </div>
         ) : sortedDocuments.length === 0 ? (
@@ -186,8 +188,8 @@ export function DokumenteTab({ patientId }: { patientId: string }) {
                   onClick={() => handleDownload(doc)}
                   className="flex items-center gap-3 px-4 py-3 w-full text-left cursor-pointer"
                 >
-                  <div className="w-10 h-10 rounded-lg bg-blue-50 flex items-center justify-center flex-shrink-0">
-                    <FileIcon className="w-5 h-5 text-blue-600" />
+                  <div className="w-10 h-10 rounded-lg bg-[var(--brand-mist)] flex items-center justify-center flex-shrink-0">
+                    <FileIcon className="w-5 h-5 text-[var(--brand-ink)]" />
                   </div>
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-medium text-gray-900 truncate">{doc.name}</p>

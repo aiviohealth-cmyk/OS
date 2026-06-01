@@ -48,7 +48,7 @@ export function ContextMenu({ items, side = "right" }: ContextMenuProps) {
         aria-expanded={open}
         aria-haspopup="menu"
         aria-label="Aktionen öffnen"
-        className={`w-11 h-11 flex items-center justify-center rounded-full bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 transition-colors shadow-md border-2 border-white dark:border-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 dark:focus:ring-offset-slate-900 ${
+        className={`w-11 h-11 flex items-center justify-center rounded-full bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600 transition-colors shadow-md border-2 border-white dark:border-gray-800 focus:outline-none focus:ring-2 focus:ring-[var(--color-info)] focus:ring-offset-2 dark:focus:ring-offset-gray-900 ${
           side === "left" ? "-left-3" : "-right-3"
         } top-1/2 -translate-y-1/2 absolute z-10`}
       >
@@ -61,7 +61,7 @@ export function ContextMenu({ items, side = "right" }: ContextMenuProps) {
           aria-label="Aktionen"
           className={`absolute ${
             side === "right" ? "right-0" : "left-0"
-          } top-full mt-1 w-48 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700 shadow-lg py-1 z-20 animate-in fade-in-0 duration-200`}
+          } top-full mt-1 w-48 bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-700 shadow-lg py-1 z-20 animate-in fade-in-0 duration-200`}
         >
           {items.map((item) => (
             <button
@@ -72,7 +72,7 @@ export function ContextMenu({ items, side = "right" }: ContextMenuProps) {
                 item.onClick();
                 setOpen(false);
               }}
-              className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
+              className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors"
             >
               <span className="w-5 h-5 flex items-center justify-center text-[#0052CC]">
                 {item.icon}

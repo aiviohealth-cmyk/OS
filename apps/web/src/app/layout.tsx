@@ -1,9 +1,16 @@
 import type { Metadata } from "next";
+import { Inter } from "next/font/google";
 import "../globals.css";
 import { PaymentGate } from "@/components/molecules/PaymentGate";
 import { SessionExpiredModal } from "@/components/molecules/SessionExpiredModal";
 import { TrialBanner } from "@/components/molecules/TrialBanner";
 import { ReactQueryProvider } from "@/components/providers/ReactQueryProvider";
+
+const inter = Inter({
+  subsets: ["latin"],
+  variable: "--font-inter",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
   title: "AIvio",
@@ -25,14 +32,16 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="de" suppressHydrationWarning>
+    <html lang="de" suppressHydrationWarning className={inter.variable}>
       <head>
         <meta name="mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-        <meta name="theme-color" content="#7C3AED" />
+        <meta name="theme-color" content="var(--brand-ink)" />
       </head>
-      <body className="bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-50">
+      <body
+        className={`${inter.className} bg-white dark:bg-gray-950 text-gray-900 dark:text-gray-50`}
+      >
         <ReactQueryProvider>
           <TrialBanner />
           {children}

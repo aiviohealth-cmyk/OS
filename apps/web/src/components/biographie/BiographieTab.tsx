@@ -161,7 +161,7 @@ export function BiographieTab({ patientId, patientName }: BiographieTabProps) {
   if (loading) {
     return (
       <div className="flex items-center justify-center h-64">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600" />
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[var(--brand-ink)]" />
       </div>
     );
   }
@@ -186,7 +186,7 @@ export function BiographieTab({ patientId, patientName }: BiographieTabProps) {
               onClick={() => setActiveTab(tab.id)}
               className={`flex items-center gap-1.5 px-4 py-3 text-sm font-medium border-b-2 transition-colors ${
                 activeTab === tab.id
-                  ? "border-blue-600 text-blue-600"
+                  ? "border-[var(--brand-ink)] text-[var(--brand-ink)]"
                   : "border-transparent text-gray-500 hover:text-gray-700"
               }`}
             >
@@ -199,7 +199,7 @@ export function BiographieTab({ patientId, patientName }: BiographieTabProps) {
           <button
             type="button"
             onClick={() => setShowQuickAdd(true)}
-            className="inline-flex items-center px-3 py-1.5 text-xs font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700"
+            className="inline-flex items-center px-3 py-1.5 text-xs font-medium rounded-md text-white bg-[var(--brand-ink)] hover:bg-[var(--brand-slate)]"
           >
             <svg
               className="w-4 h-4 mr-1"
@@ -220,7 +220,7 @@ export function BiographieTab({ patientId, patientName }: BiographieTabProps) {
           <button
             type="button"
             onClick={() => setShowAngehoerige(true)}
-            className="inline-flex items-center px-3 py-1.5 text-xs font-medium rounded-md text-blue-600 bg-white border border-blue-600 hover:bg-blue-50"
+            className="inline-flex items-center px-3 py-1.5 text-xs font-medium rounded-md text-[var(--brand-ink)] bg-white border border-[var(--brand-ink)] hover:bg-[var(--brand-mist)]"
           >
             <svg
               className="w-4 h-4 mr-1"
@@ -289,7 +289,7 @@ function LebenTab({
           id="lebensgeschichte"
           value={localValue}
           onChange={(e) => setLocalValue(e.target.value)}
-          className="w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm"
+          className="w-full rounded-md border-gray-300 shadow-sm focus:border-[var(--brand-ink)] focus:ring-[var(--color-info)] text-sm"
           rows={12}
           placeholder="Erzählen Sie die Geschichte des Klienten..."
         />
@@ -299,7 +299,7 @@ function LebenTab({
           type="button"
           onClick={handleSave}
           disabled={saving}
-          className="px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-md hover:bg-blue-700 disabled:opacity-50"
+          className="px-4 py-2 text-sm font-medium text-white bg-[var(--brand-ink)] rounded-md hover:bg-[var(--brand-slate)] disabled:opacity-50"
         >
           {saving ? "Speichere..." : "Speichern"}
         </button>
@@ -354,13 +354,13 @@ function VorliebenTab({
             value={inputValue}
             onChange={(e) => setInputValue(e.target.value)}
             onKeyPress={(e) => e.key === "Enter" && handleAddTag()}
-            className="flex-1 rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm"
+            className="flex-1 rounded-md border-gray-300 shadow-sm focus:border-[var(--brand-ink)] focus:ring-[var(--color-info)] text-sm"
             placeholder="Vorliebe eingeben..."
           />
           <button
             type="button"
             onClick={handleAddTag}
-            className="px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-md hover:bg-blue-700"
+            className="px-4 py-2 text-sm font-medium text-white bg-[var(--brand-ink)] rounded-md hover:bg-[var(--brand-slate)]"
           >
             Hinzufügen
           </button>
@@ -372,13 +372,13 @@ function VorliebenTab({
           {tags.map((tag) => (
             <span
               key={tag}
-              className="inline-flex items-center px-3 py-1 rounded-full text-sm bg-blue-100 text-blue-800"
+              className="inline-flex items-center px-3 py-1 rounded-full text-sm bg-gray-100 text-[var(--brand-slate)]"
             >
               {tag}
               <button
                 type="button"
                 onClick={() => handleRemoveTag(tag)}
-                className="ml-2 text-blue-600 hover:text-blue-800"
+                className="ml-2 text-[var(--brand-ink)] hover:text-[var(--brand-slate)]"
               >
                 ×
               </button>
@@ -423,7 +423,7 @@ function RessourcenTab({
           id="ressourcen"
           value={localValue}
           onChange={(e) => setLocalValue(e.target.value)}
-          className="w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm"
+          className="w-full rounded-md border-gray-300 shadow-sm focus:border-[var(--brand-ink)] focus:ring-[var(--color-info)] text-sm"
           rows={8}
           placeholder="Welche Ressourcen und Fähigkeiten hat der Klient?"
         />
@@ -433,7 +433,7 @@ function RessourcenTab({
           type="button"
           onClick={handleSave}
           disabled={saving}
-          className="px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-md hover:bg-blue-700 disabled:opacity-50"
+          className="px-4 py-2 text-sm font-medium text-white bg-[var(--brand-ink)] rounded-md hover:bg-[var(--brand-slate)] disabled:opacity-50"
         >
           {saving ? "Speichere..." : "Speichern"}
         </button>
@@ -473,7 +473,7 @@ function KontakteTab({
           id="kontakte"
           value={localValue}
           onChange={(e) => setLocalValue(e.target.value)}
-          className="w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm"
+          className="w-full rounded-md border-gray-300 shadow-sm focus:border-[var(--brand-ink)] focus:ring-[var(--color-info)] text-sm"
           rows={8}
           placeholder="Wichtige Kontakte und Beziehungen..."
         />
@@ -483,7 +483,7 @@ function KontakteTab({
           type="button"
           onClick={handleSave}
           disabled={saving}
-          className="px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-md hover:bg-blue-700 disabled:opacity-50"
+          className="px-4 py-2 text-sm font-medium text-white bg-[var(--brand-ink)] rounded-md hover:bg-[var(--brand-slate)] disabled:opacity-50"
         >
           {saving ? "Speichere..." : "Speichern"}
         </button>

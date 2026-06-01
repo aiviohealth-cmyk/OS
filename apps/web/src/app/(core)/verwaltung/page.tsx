@@ -41,12 +41,12 @@ function StatusBadge({ status }: { status?: "active" | "inactive" | "draft" }) {
       className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium ${
         status === "draft"
           ? "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200"
-          : "bg-slate-100 text-slate-800 dark:bg-slate-700 dark:text-slate-200"
+          : "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-200"
       }`}
     >
       <span
         className={`w-1.5 h-1.5 rounded-full ${
-          status === "draft" ? "bg-yellow-500" : "bg-slate-500"
+          status === "draft" ? "bg-yellow-500" : "bg-gray-500"
         }`}
       />
       {statusLabels[status]}
@@ -94,18 +94,18 @@ function NodeCard({
       <button
         type="button"
         onClick={onClick}
-        className={`min-w-[200px] max-w-xs p-3 pl-8 pr-8 bg-white dark:bg-slate-800 rounded-lg border transition-all text-left ${
+        className={`min-w-[200px] max-w-xs p-3 pl-8 pr-8 bg-white dark:bg-gray-800 rounded-lg border transition-all text-left ${
           isReadOnly
-            ? "border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-850"
+            ? "border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-850"
             : isDraft
               ? "border-yellow-300 dark:border-yellow-700 opacity-75"
-              : "border-slate-200 dark:border-slate-700 hover:border-blue-400 dark:hover:border-blue-600 hover:shadow-md"
-        } cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 dark:focus:ring-offset-slate-900`}
+              : "border-gray-200 dark:border-gray-700 hover:border-gray-400 dark:hover:border-[var(--brand-ink)] hover:shadow-md"
+        } cursor-pointer focus:outline-none focus:ring-2 focus:ring-[var(--color-info)] focus:ring-offset-2 dark:focus:ring-offset-gray-900`}
         aria-label={`${node.type === "gruppe" ? "Gruppe" : node.type === "mandant" ? "Mandant" : "Teilmandant"} ${node.name}`}
       >
         <div className="flex flex-col gap-2">
           <div className="flex items-start justify-between gap-2">
-            <h3 className="font-semibold text-slate-900 dark:text-white text-sm break-words text-left">
+            <h3 className="font-semibold text-gray-900 dark:text-white text-sm break-words text-left">
               {node.name}
             </h3>
             <StatusBadge status={node.status} />
@@ -155,12 +155,12 @@ function OrgchartConnectorRow({
           <div key={node.id} className="flex flex-col items-center px-4">
             <div className="relative w-full flex justify-center h-8">
               {!isOnly && !isFirst && (
-                <div className="absolute right-1/2 top-0 left-0 h-px bg-slate-300 dark:bg-slate-600" />
+                <div className="absolute right-1/2 top-0 left-0 h-px bg-gray-300 dark:bg-gray-600" />
               )}
               {!isOnly && !isLast && (
-                <div className="absolute left-1/2 top-0 right-0 h-px bg-slate-300 dark:bg-slate-600" />
+                <div className="absolute left-1/2 top-0 right-0 h-px bg-gray-300 dark:bg-gray-600" />
               )}
-              <div className="w-px h-4 bg-slate-300 dark:bg-slate-600" />
+              <div className="w-px h-4 bg-gray-300 dark:bg-gray-600" />
             </div>
             <NodeCard
               node={node}
@@ -170,7 +170,7 @@ function OrgchartConnectorRow({
             />
             {node.children && node.children.length > 0 && (
               <>
-                <div className="w-px h-4 bg-slate-300 dark:bg-slate-600" />
+                <div className="w-px h-4 bg-gray-300 dark:bg-gray-600" />
                 <OrgchartConnectorRow
                   nodes={node.children}
                   isReadOnly={isReadOnly}
@@ -209,7 +209,7 @@ function OrgchartView({
 
         {groupNode.children && groupNode.children.length > 0 && (
           <>
-            <div className="w-px h-8 bg-slate-300 dark:bg-slate-600" />
+            <div className="w-px h-8 bg-gray-300 dark:bg-gray-600" />
             <OrgchartConnectorRow
               nodes={groupNode.children}
               isReadOnly={isPDLView}
@@ -249,12 +249,12 @@ function TreeViewItem({
         type="button"
         aria-expanded={hasChildren ? isExpanded : undefined}
         onClick={onToggle}
-        className="flex items-center gap-2 py-3 cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-inset w-full text-left"
+        className="flex items-center gap-2 py-3 cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-[var(--color-info)] focus:ring-inset w-full text-left"
         style={{ paddingLeft: `${paddingLeft}px` }}
       >
         {hasChildren ? (
           <svg
-            className={`w-5 h-5 text-slate-500 transition-transform ${
+            className={`w-5 h-5 text-gray-500 transition-transform ${
               isExpanded ? "rotate-90" : ""
             }`}
             fill="none"
@@ -349,7 +349,7 @@ function ListView({
   onAdd?: (node: TreeNode, childType: NodeType) => void;
 }) {
   return (
-    <div className="divide-y divide-slate-200 dark:divide-slate-700">
+    <div className="divide-y divide-gray-200 dark:divide-gray-700">
       <div className="p-4">
         <NodeCard
           node={groupNode}
@@ -414,9 +414,9 @@ function CreateEditDialog({
     <Dialog.Root open={isOpen} onOpenChange={onClose}>
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 bg-black/50 z-50 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0" />
-        <Dialog.Content className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-md bg-white dark:bg-slate-800 rounded-lg shadow-lg p-6 z-50 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95">
+        <Dialog.Content className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-md bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6 z-50 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95">
           <div className="flex items-center justify-between mb-4">
-            <Dialog.Title className="text-lg font-semibold text-slate-900 dark:text-white">
+            <Dialog.Title className="text-lg font-semibold text-gray-900 dark:text-white">
               {mode === "create"
                 ? `${getTypeLabel(nodeType)} erstellen`
                 : `${getTypeLabel(nodeType)} bearbeiten`}
@@ -424,7 +424,7 @@ function CreateEditDialog({
             <button
               type="button"
               onClick={onClose}
-              className="text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200"
+              className="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200"
             >
               <X className="w-5 h-5" />
             </button>
@@ -433,7 +433,7 @@ function CreateEditDialog({
             <div>
               <label
                 htmlFor="name"
-                className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1"
+                className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
               >
                 Name
               </label>
@@ -442,7 +442,7 @@ function CreateEditDialog({
                 type="text"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 dark:bg-slate-700 dark:text-white"
+                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:ring-[var(--color-info)] focus:border-[var(--brand-ink)] dark:bg-gray-700 dark:text-white"
                 placeholder="Name eingeben"
               />
             </div>
@@ -450,14 +450,14 @@ function CreateEditDialog({
               <button
                 type="button"
                 onClick={onClose}
-                className="px-4 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-md hover:bg-slate-50 dark:hover:bg-slate-600"
+                className="px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-md hover:bg-gray-50 dark:hover:bg-gray-600"
               >
                 Abbrechen
               </button>
               <button
                 type="submit"
                 disabled={!name.trim()}
-                className="px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-md hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed"
+                className="px-4 py-2 text-sm font-medium text-white bg-[var(--brand-ink)] rounded-md hover:bg-[var(--brand-slate)] disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {mode === "create" ? `+ ${getTypeLabel(nodeType)}` : "Speichern"}
               </button>
@@ -582,10 +582,10 @@ export default function VerwaltungPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-slate-50 dark:bg-slate-900 flex items-center justify-center">
+      <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex items-center justify-center">
         <div className="text-center">
-          <div className="w-8 h-8 border-4 border-blue-600 border-t-transparent rounded-full animate-spin mx-auto mb-4" />
-          <p className="text-slate-600 dark:text-slate-400">Lade Verwaltungsdaten...</p>
+          <div className="w-8 h-8 border-4 border-[var(--brand-ink)] border-t-transparent rounded-full animate-spin mx-auto mb-4" />
+          <p className="text-gray-600 dark:text-gray-400">Lade Verwaltungsdaten...</p>
         </div>
       </div>
     );
@@ -593,10 +593,10 @@ export default function VerwaltungPage() {
 
   if (!isAdmin && !isPDL) {
     return (
-      <div className="min-h-screen bg-slate-50 dark:bg-slate-900 flex items-center justify-center p-4">
+      <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex items-center justify-center p-4">
         <div className="text-center">
-          <h1 className="text-2xl font-bold text-slate-900 dark:text-white mb-2">Kein Zugriff</h1>
-          <p className="text-slate-600 dark:text-slate-400">
+          <h1 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">Kein Zugriff</h1>
+          <p className="text-gray-600 dark:text-gray-400">
             Diese Seite ist nur für GF/PDL verfügbar.
           </p>
         </div>
@@ -653,28 +653,28 @@ export default function VerwaltungPage() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-900 p-4 sm:p-6 relative">
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 p-4 sm:p-6 relative">
       <div className="max-w-7xl mx-auto">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
           <div>
-            <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
+            <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
               Mandantenverwaltung
             </h1>
-            <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">
+            <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
               {isAdmin
                 ? "Organigramm: Gruppe → Mandanten → Teilmandanten"
                 : "Übersicht Ihrer Teilmandanten"}
             </p>
           </div>
 
-          <div className="flex items-center gap-2 bg-white dark:bg-slate-800 rounded-lg p-1 border border-slate-200 dark:border-slate-700">
+          <div className="flex items-center gap-2 bg-white dark:bg-gray-800 rounded-lg p-1 border border-gray-200 dark:border-gray-700">
             <button
               type="button"
               onClick={() => setViewMode("orgchart")}
               className={`px-3 py-1.5 text-sm font-medium rounded-md transition-colors min-h-[44px] flex items-center ${
                 viewMode === "orgchart"
-                  ? "bg-blue-600 text-white"
-                  : "text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-700"
+                  ? "bg-[var(--brand-ink)] text-white"
+                  : "text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700"
               }`}
               aria-pressed={viewMode === "orgchart"}
             >
@@ -685,8 +685,8 @@ export default function VerwaltungPage() {
               onClick={() => setViewMode("tree")}
               className={`px-3 py-1.5 text-sm font-medium rounded-md transition-colors min-h-[44px] flex items-center ${
                 viewMode === "tree"
-                  ? "bg-blue-600 text-white"
-                  : "text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-700"
+                  ? "bg-[var(--brand-ink)] text-white"
+                  : "text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700"
               }`}
               aria-pressed={viewMode === "tree"}
             >
@@ -697,8 +697,8 @@ export default function VerwaltungPage() {
               onClick={() => setViewMode("list")}
               className={`px-3 py-1.5 text-sm font-medium rounded-md transition-colors min-h-[44px] flex items-center ${
                 viewMode === "list"
-                  ? "bg-blue-600 text-white"
-                  : "text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-700"
+                  ? "bg-[var(--brand-ink)] text-white"
+                  : "text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700"
               }`}
               aria-pressed={viewMode === "list"}
             >
@@ -707,7 +707,7 @@ export default function VerwaltungPage() {
           </div>
         </div>
 
-        <div className="bg-white dark:bg-slate-800 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700 overflow-hidden">
+        <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden">
           {viewMode === "orgchart" && (
             <OrgchartView
               groupNode={groupNode}

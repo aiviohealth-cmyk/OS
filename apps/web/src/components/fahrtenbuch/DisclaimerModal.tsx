@@ -27,15 +27,15 @@ export function DisclaimerModal({ onDismiss }: DisclaimerModalProps) {
 
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white dark:bg-slate-800 rounded-lg max-w-md w-full p-6">
+      <div className="bg-white dark:bg-gray-800 rounded-lg max-w-md w-full p-6">
         <div className="flex items-center mb-4">
           <AlertTriangle className="h-6 w-6 text-amber-500 mr-2" />
-          <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-50">
+          <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-50">
             Wichtiger Hinweis
           </h2>
         </div>
 
-        <div className="space-y-3 text-sm text-slate-700 dark:text-slate-300 mb-6">
+        <div className="space-y-3 text-sm text-gray-700 dark:text-gray-300 mb-6">
           <p>
             <strong>Dieses Fahrtenbuch ist nicht Finanzamt-konform.</strong>
           </p>

@@ -59,7 +59,7 @@ function StepBar({ step }: { step: WizardStep }) {
         <div
           key={s}
           className={`h-1 flex-1 rounded-full transition-colors duration-300 ${
-            s <= step ? "bg-blue-600" : "bg-slate-200"
+            s <= step ? "bg-[var(--brand-ink)]" : "bg-gray-200"
           }`}
         />
       ))}
@@ -221,25 +221,25 @@ export default function SignupForm() {
   }
 
   const inputClass = (field: string) =>
-    `w-full px-3 py-3 text-sm rounded-lg border bg-white text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:border-transparent transition-colors ${
+    `w-full px-3 py-3 text-sm rounded-lg border bg-white text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:border-transparent transition-colors ${
       fieldErrors[field]
         ? "border-red-400 focus:ring-red-400"
-        : "border-slate-300 focus:ring-blue-500"
+        : "border-gray-300 focus:ring-[var(--color-info)]"
     }`;
 
-  const labelClass = "block text-sm font-medium text-slate-700 mb-1";
+  const labelClass = "block text-sm font-medium text-gray-700 mb-1";
   const errorClass = "text-xs text-red-600 mt-1";
 
   return (
     <div className="w-full">
-      <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+      <div className="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
         <div className="px-6 pt-6 pb-4 space-y-3">
           <div className="flex items-center justify-between">
-            <h2 className="text-lg font-semibold text-slate-800">
+            <h2 className="text-lg font-semibold text-gray-800">
               {STEP_TITLES[step as WizardStep]}
             </h2>
             {step < 3 && (
-              <span className="text-xs text-slate-400 tabular-nums font-medium">
+              <span className="text-xs text-gray-400 tabular-nums font-medium">
                 {step}&thinsp;/&thinsp;3
               </span>
             )}
@@ -330,7 +330,7 @@ export default function SignupForm() {
                   className={inputClass("tenantSlug")}
                   aria-describedby={`${uid}-tenantSlug-hint${fieldErrors.tenantSlug ? ` ${uid}-tenantSlug-err` : ""}`}
                 />
-                <p id={`${uid}-tenantSlug-hint`} className="text-xs text-slate-500 mt-1">
+                <p id={`${uid}-tenantSlug-hint`} className="text-xs text-gray-500 mt-1">
                   Wird automatisch aus dem Namen generiert · nur Kleinbuchstaben, Zahlen und
                   Bindestriche
                 </p>
@@ -343,7 +343,7 @@ export default function SignupForm() {
 
               <div>
                 <label htmlFor={`${uid}-ikNummer`} className={labelClass}>
-                  IK-Nummer <span className="text-slate-400 font-normal">(optional)</span>
+                  IK-Nummer <span className="text-gray-400 font-normal">(optional)</span>
                 </label>
                 <input
                   id={`${uid}-ikNummer`}
@@ -358,7 +358,7 @@ export default function SignupForm() {
               <button
                 type="button"
                 onClick={goToStep2}
-                className="w-full bg-blue-600 hover:bg-blue-700 text-white font-medium text-sm rounded-lg py-2.5 transition-colors"
+                className="w-full bg-[var(--brand-ink)] hover:bg-[var(--brand-slate)] text-white font-medium text-sm rounded-lg py-2.5 transition-colors"
               >
                 Weiter
               </button>
@@ -469,14 +469,14 @@ export default function SignupForm() {
                     type="checkbox"
                     checked={consent}
                     onChange={(e) => setConsent(e.target.checked)}
-                    className="mt-0.5 h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+                    className="mt-0.5 h-4 w-4 rounded border-gray-300 text-[var(--brand-ink)] focus:ring-[var(--color-info)]"
                     aria-describedby={fieldErrors.consent ? `${uid}-consent-err` : undefined}
                   />
-                  <span className="text-sm text-slate-600">
+                  <span className="text-sm text-gray-600">
                     Ich stimme der{" "}
                     <a
                       href="/datenschutz"
-                      className="text-blue-600 hover:underline"
+                      className="text-[var(--brand-ink)] hover:underline"
                       target="_blank"
                       rel="noreferrer"
                     >
@@ -499,14 +499,14 @@ export default function SignupForm() {
                     setFieldErrors({});
                     setStep(1);
                   }}
-                  className="flex-1 border border-slate-200 hover:bg-slate-50 text-slate-700 font-medium text-sm rounded-lg py-2.5 transition-colors"
+                  className="flex-1 border border-gray-200 hover:bg-gray-50 text-gray-700 font-medium text-sm rounded-lg py-2.5 transition-colors"
                 >
                   Zurück
                 </button>
                 <button
                   type="submit"
                   disabled={isLoading}
-                  className="flex-1 bg-blue-600 hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed text-white font-medium text-sm rounded-lg py-2.5 transition-colors"
+                  className="flex-1 bg-[var(--brand-ink)] hover:bg-[var(--brand-slate)] disabled:opacity-50 disabled:cursor-not-allowed text-white font-medium text-sm rounded-lg py-2.5 transition-colors"
                 >
                   {isLoading ? (
                     <span className="inline-flex items-center gap-2">
@@ -557,14 +557,14 @@ export default function SignupForm() {
                   <path d="M20 6L9 17l-5-5" />
                 </svg>
               </div>
-              <p className="text-sm text-slate-600 text-center">
+              <p className="text-sm text-gray-600 text-center">
                 Ihr Pflegedienst wurde erfolgreich registriert. Klicken Sie auf{" "}
                 <strong>Los geht&apos;s</strong>, um Ihr Konto einzurichten.
               </p>
               <button
                 type="button"
                 onClick={() => router.push("/onboarding")}
-                className="w-full bg-blue-600 hover:bg-blue-700 text-white font-medium text-sm rounded-lg py-2.5 transition-colors"
+                className="w-full bg-[var(--brand-ink)] hover:bg-[var(--brand-slate)] text-white font-medium text-sm rounded-lg py-2.5 transition-colors"
               >
                 Los geht&apos;s
               </button>
@@ -573,9 +573,9 @@ export default function SignupForm() {
         </div>
       </div>
 
-      <p className="text-center text-sm text-slate-500 mt-6">
+      <p className="text-center text-sm text-gray-500 mt-6">
         Bereits registriert?{" "}
-        <Link href="/login" className="text-blue-600 hover:underline font-medium">
+        <Link href="/login" className="text-[var(--brand-ink)] hover:underline font-medium">
           Zum Login
         </Link>
       </p>

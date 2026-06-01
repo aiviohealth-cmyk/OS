@@ -77,7 +77,7 @@ export const SyncErrorModal: React.FC<SyncErrorModalProps> = ({
       }
     >
       <div className="space-y-4">
-        <p className="text-body text-slate-700 dark:text-slate-300">{description}</p>
+        <p className="text-body text-gray-700 dark:text-gray-300">{description}</p>
 
         {errorMessage && (
           <>
@@ -90,8 +90,8 @@ export const SyncErrorModal: React.FC<SyncErrorModalProps> = ({
             </button>
 
             {showDetails && (
-              <div className="p-3 bg-slate-50 dark:bg-slate-900 rounded border border-slate-200 dark:border-slate-700">
-                <p className="text-caption text-slate-600 dark:text-slate-400 font-mono">
+              <div className="p-3 bg-gray-50 dark:bg-gray-900 rounded border border-gray-200 dark:border-gray-700">
+                <p className="text-caption text-gray-600 dark:text-gray-400 font-mono">
                   {errorMessage}
                 </p>
               </div>

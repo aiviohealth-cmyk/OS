@@ -452,7 +452,7 @@ export function LkKatalogModal({
                       <span
                         className={`inline-flex items-center px-2 py-0.5 rounded-md text-xs font-semibold ${
                           lk.sgbType === "V"
-                            ? "bg-blue-50 text-blue-700"
+                            ? "bg-[var(--brand-mist)] text-[var(--brand-ink)]"
                             : "bg-emerald-50 text-emerald-700"
                         }`}
                       >

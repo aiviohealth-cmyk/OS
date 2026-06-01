@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import type { CaregiverEducation } from "@/lib/api/skin-assessments";
+import { type CaregiverEducation, getCaregiverEducations } from "@/lib/api/skin-assessments";
 import { useToast } from "@/components/ui/Toaster";
 
 interface PflegeschulungListProps {
@@ -14,24 +14,22 @@ export function PflegeschulungList({ patientId, onAdd }: PflegeschulungListProps
   const [educations, setEducations] = useState<CaregiverEducation[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: loadEducations captures patientId; re-run when patientId changes
   useEffect(() => {
+    const loadEducations = async () => {
+      setIsLoading(true);
+      try {
+        const { getCaregiverEducations } = await import("@/lib/api/skin-assessments");
+        const data = await getCaregiverEducations(patientId);
+        setEducations(data || []);
+      } catch (error) {
+        console.error("Error loading caregiver educations:", error);
+        toast.error("Fehler beim Laden der Schulungen");
+      } finally {
+        setIsLoading(false);
+      }
+    };
     loadEducations();
-  }, [patientId]);
-
-  const loadEducations = async () => {
-    setIsLoading(true);
-    try {
-      const { getCaregiverEducations } = await import("@/lib/api/skin-assessments");
-      const data = await getCaregiverEducations(patientId);
-      setEducations(data.educations || []);
-    } catch (error) {
-      console.error("Error loading caregiver educations:", error);
-      toast.error("Fehler beim Laden der Schulungen");
-    } finally {
-      setIsLoading(false);
-    }
-  };
+  }, [patientId, toast]);
 
   const formatDate = (dateString: string) => {
     return new Date(dateString).toLocaleDateString("de-DE", {
@@ -44,7 +42,7 @@ export function PflegeschulungList({ patientId, onAdd }: PflegeschulungListProps
   if (isLoading) {
     return (
       <div className="flex items-center justify-center p-8">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600" />
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-brand-ink" />
       </div>
     );
   }
@@ -57,7 +55,7 @@ export function PflegeschulungList({ patientId, onAdd }: PflegeschulungListProps
           <button
             type="button"
             onClick={onAdd}
-            className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700"
+            className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-brand-ink hover:bg-brand-slate"
           >
             + Schulung dokumentieren
           </button>
@@ -74,7 +72,7 @@ export function PflegeschulungList({ patientId, onAdd }: PflegeschulungListProps
           <button
             type="button"
             onClick={onAdd}
-            className="inline-flex items-center px-3 py-1.5 border border-transparent text-xs font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700"
+            className="inline-flex items-center px-3 py-1.5 border border-transparent text-xs font-medium rounded-md text-white bg-brand-ink hover:bg-brand-slate"
           >
             + Neue Schulung
           </button>

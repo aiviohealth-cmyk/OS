@@ -60,9 +60,9 @@ const TourDetail: React.FC<TourDetailProps> = ({ task, onBack, onDocumentationSt
   const allTasksComplete = completedTasks.size === mockTasks.length;
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-900 pb-20">
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 pb-20">
       {/* Header */}
-      <div className="sticky top-0 bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 px-4 py-3 z-10">
+      <div className="sticky top-0 bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 px-4 py-3 z-10">
         <div className="flex items-center gap-3 mb-3">
           <button
             type="button"
@@ -77,7 +77,7 @@ const TourDetail: React.FC<TourDetailProps> = ({ task, onBack, onDocumentationSt
           <h1 className="text-h2 font-bold text-primary-600 dark:text-primary-400">
             {task.patientName}
           </h1>
-          <p className="text-caption text-slate-600 dark:text-slate-400">{task.address}</p>
+          <p className="text-caption text-gray-600 dark:text-gray-400">{task.address}</p>
 
           {/* Timer */}
           <div className="flex items-center gap-3 pt-2">
@@ -95,10 +95,8 @@ const TourDetail: React.FC<TourDetailProps> = ({ task, onBack, onDocumentationSt
         {/* Care Type */}
         <Card>
           <CardContent className="py-4">
-            <p className="text-caption text-slate-600 dark:text-slate-400 mb-1">Leistungsart</p>
-            <p className="text-h3 font-semibold text-slate-900 dark:text-slate-50">
-              {task.careType}
-            </p>
+            <p className="text-caption text-gray-600 dark:text-gray-400 mb-1">Leistungsart</p>
+            <p className="text-h3 font-semibold text-gray-900 dark:text-gray-50">{task.careType}</p>
           </CardContent>
         </Card>
 
@@ -113,19 +111,19 @@ const TourDetail: React.FC<TourDetailProps> = ({ task, onBack, onDocumentationSt
             {mockTasks.map((t) => (
               <label
                 key={t.id}
-                className="flex items-center gap-3 p-3 rounded-md hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer transition-colors"
+                className="flex items-center gap-3 p-3 rounded-md hover:bg-gray-50 dark:hover:bg-gray-800 cursor-pointer transition-colors"
               >
                 <input
                   type="checkbox"
                   checked={completedTasks.has(t.id)}
                   onChange={() => toggleTask(t.id)}
-                  className="w-4 h-4 rounded border-slate-300 text-primary-600 focus:ring-primary-500"
+                  className="w-4 h-4 rounded border-gray-300 text-primary-600 focus:ring-primary-500"
                 />
                 <span
                   className={`flex-1 text-body ${
                     completedTasks.has(t.id)
-                      ? "line-through text-slate-400 dark:text-slate-600"
-                      : "text-slate-900 dark:text-slate-50"
+                      ? "line-through text-gray-400 dark:text-gray-600"
+                      : "text-gray-900 dark:text-gray-50"
                   }`}
                 >
                   {t.title}
@@ -142,7 +140,7 @@ const TourDetail: React.FC<TourDetailProps> = ({ task, onBack, onDocumentationSt
               <h2 className="text-h3 font-semibold">📋 Notizen</h2>
             </CardHeader>
             <CardContent>
-              <p className="text-body text-slate-700 dark:text-slate-300">{task.notes}</p>
+              <p className="text-body text-gray-700 dark:text-gray-300">{task.notes}</p>
             </CardContent>
           </Card>
         )}
@@ -226,12 +224,12 @@ class TourDetailErrorBoundary extends React.Component<
   render() {
     if (this.state.hasError) {
       return (
-        <div className="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-slate-900 p-4">
+        <div className="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-gray-900 p-4">
           <div className="text-center">
-            <h2 className="text-h2 font-bold text-slate-900 dark:text-slate-50 mb-2">
+            <h2 className="text-h2 font-bold text-gray-900 dark:text-gray-50 mb-2">
               Ein Fehler ist aufgetreten
             </h2>
-            <p className="text-body text-slate-600 dark:text-slate-400">
+            <p className="text-body text-gray-600 dark:text-gray-400">
               Der Besuch konnte nicht geladen werden.
             </p>
           </div>

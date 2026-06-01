@@ -163,7 +163,7 @@ function PaymentTermsSelector({
                 factoringOptionId: undefined,
               })
             }
-            className="text-blue-600"
+            className="text-[var(--brand-ink)]"
           />
           <div>
             <div className="text-sm font-medium text-gray-900">Standard</div>
@@ -184,7 +184,7 @@ function PaymentTermsSelector({
                 factoringOptionId: options[0]?.id,
               })
             }
-            className="text-blue-600 mt-1"
+            className="text-[var(--brand-ink)] mt-1"
           />
           <div className="flex-1">
             <div className="text-sm font-medium text-gray-900">Factoring</div>
@@ -202,7 +202,7 @@ function PaymentTermsSelector({
               </select>
             )}
             {terms.mode === "factoring" && selectedOption && (
-              <div className="text-xs text-blue-600 mt-1">
+              <div className="text-xs text-[var(--brand-ink)] mt-1">
                 Zahlung in {selectedOption.daysUntilPayment} Tag
                 {selectedOption.daysUntilPayment !== 1 ? "en" : ""}
               </div>
@@ -346,7 +346,7 @@ function DTATab({
       queued: { label: "Warteschlange", cls: "bg-amber-100 text-amber-700" },
       processing: {
         label: "Wird generiert…",
-        cls: "bg-blue-100 text-blue-700",
+        cls: "bg-gray-100 text-[var(--brand-ink)]",
       },
       done: { label: "Fertig", cls: "bg-green-100 text-green-700" },
       failed: { label: "Fehler", cls: "bg-red-100 text-red-700" },
@@ -363,7 +363,7 @@ function DTATab({
           type="button"
           onClick={handleBatchExport}
           disabled={anyProcessing || allDone}
-          className="px-3 py-1.5 text-sm bg-blue-600 text-white rounded hover:bg-blue-700 disabled:opacity-50 font-medium"
+          className="px-3 py-1.5 text-sm bg-[var(--brand-ink)] text-white rounded hover:bg-[var(--brand-slate)] disabled:opacity-50 font-medium"
         >
           {batchExportMutation.isPending ? "Startet…" : "Alle exportieren"}
         </button>
@@ -418,7 +418,7 @@ function DTATab({
 function ElnwStatusBadge({ status }: { status: ElnwSubmission["status"] }) {
   const map: Record<ElnwSubmission["status"], { label: string; cls: string }> = {
     pending: { label: "Ausstehend", cls: "bg-gray-100 text-gray-600" },
-    submitted: { label: "Eingereicht", cls: "bg-blue-100 text-blue-700" },
+    submitted: { label: "Eingereicht", cls: "bg-gray-100 text-[var(--brand-ink)]" },
     confirmed: { label: "Bestätigt", cls: "bg-green-100 text-green-700" },
     rejected: { label: "Abgelehnt", cls: "bg-red-100 text-red-700" },
   };
@@ -478,7 +478,7 @@ function ElnwTab({ periodId }: { periodId: string }) {
           type="button"
           onClick={handleSubmitAll}
           disabled={submitMutation.isPending || pendingCount === 0}
-          className="px-3 py-1.5 text-sm bg-blue-600 text-white rounded hover:bg-blue-700 disabled:opacity-50 font-medium"
+          className="px-3 py-1.5 text-sm bg-[var(--brand-ink)] text-white rounded hover:bg-[var(--brand-slate)] disabled:opacity-50 font-medium"
         >
           {submitMutation.isPending ? "Wird eingereicht…" : "Alle einreichen"}
         </button>
@@ -503,7 +503,7 @@ function ElnwTab({ periodId }: { periodId: string }) {
                     type="button"
                     onClick={() => handleSubmitSingle(sub.kostentraegerIk)}
                     disabled={submitMutation.isPending}
-                    className="px-2 py-1 text-xs bg-blue-100 text-blue-700 rounded hover:bg-blue-200 disabled:opacity-50"
+                    className="px-2 py-1 text-xs bg-gray-100 text-[var(--brand-ink)] rounded hover:bg-gray-200 disabled:opacity-50"
                   >
                     Einreichen
                   </button>
@@ -596,7 +596,7 @@ export function BillingDispatchView({
               onClick={() => setActiveTab("dta")}
               className={`flex-1 px-4 py-2.5 text-sm font-medium transition ${
                 activeTab === "dta"
-                  ? "bg-white text-blue-600 border-b-2 border-blue-600"
+                  ? "bg-white text-[var(--brand-ink)] border-b-2 border-[var(--brand-ink)]"
                   : "bg-gray-50 text-gray-600 hover:bg-gray-100"
               }`}
             >
@@ -607,7 +607,7 @@ export function BillingDispatchView({
               onClick={() => setActiveTab("elnw")}
               className={`flex-1 px-4 py-2.5 text-sm font-medium transition ${
                 activeTab === "elnw"
-                  ? "bg-white text-blue-600 border-b-2 border-blue-600"
+                  ? "bg-white text-[var(--brand-ink)] border-b-2 border-[var(--brand-ink)]"
                   : "bg-gray-50 text-gray-600 hover:bg-gray-100"
               }`}
             >
@@ -639,7 +639,7 @@ export function BillingDispatchView({
           type="button"
           onClick={handleComplete}
           disabled={saveTermsMutation.isPending}
-          className="flex-1 px-4 py-2.5 bg-blue-600 text-white font-medium rounded hover:bg-blue-700 disabled:opacity-50"
+          className="flex-1 px-4 py-2.5 bg-[var(--brand-ink)] text-white font-medium rounded hover:bg-[var(--brand-slate)] disabled:opacity-50"
         >
           {saveTermsMutation.isPending ? "Speichert…" : "Abschließen"}
         </button>
