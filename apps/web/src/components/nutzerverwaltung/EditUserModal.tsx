@@ -880,8 +880,8 @@ export function EditUserModal({
                 onClick={() => setActiveTab(tab.id)}
                 className={`whitespace-nowrap px-2.5 py-1.5 text-xs font-medium rounded-t transition-colors ${
                   activeTab === tab.id
-                    ? "bg-primary-50 text-primary-700 dark:bg-primary-900/20 dark:text-primary-300 border-b-2 border-primary-500"
-                    : "text-gray-600 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-800"
+                    ? "border-b-2 border-primary-500 text-primary-700 dark:text-primary-400"
+                    : "text-slate-600 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 border-b-2 border-transparent"
                 }`}
               >
                 {tab.label}

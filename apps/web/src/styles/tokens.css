@@ -139,3 +139,88 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Brand Guide v1.0.8 — Hebel 4: Qualifikations-Palette */
+:root {
+  --q-lg2: #b83a3a;
+  --q-lg2-tint: rgba(184, 58, 58, 0.13);
+  --q-lg2-text: #7c2727;
+
+  --q-fachkraft: #3d4fae;
+  --q-fachkraft-tint: rgba(61, 79, 174, 0.13);
+  --q-fachkraft-text: #2a3878;
+
+  --q-hilfskraft: #2a8c8c;
+  --q-hilfskraft-tint: rgba(42, 140, 140, 0.13);
+  --q-hilfskraft-text: #1e6363;
+
+  --q-betreuung: #a0357a;
+  --q-betreuung-tint: rgba(160, 53, 122, 0.13);
+  --q-betreuung-text: #6e2554;
+
+  --q-hauswirtschaft: #b87a1a;
+  --q-hauswirtschaft-tint: rgba(184, 122, 26, 0.13);
+  --q-hauswirtschaft-text: #7c5311;
+
+  --q-verwaltung: #4a5468;
+  --q-verwaltung-tint: rgba(74, 84, 104, 0.13);
+  --q-verwaltung-text: #363d4b;
+
+  /* Pflegegrad — separater Token, kein Q-Hue */
+  --pg-badge: #6b7280;
+}
+
+/* Brand Guide v1.0.8 — Hebel 6: Leistungsgrundlagen (Outline-Pillen) */
+:root {
+  --lg-sgb11: #2a3878;
+  --lg-sgb5: #7c2727;
+  --lg-privat: #7c5311;
+  --lg-beihilfe: #1e6363;
+  --lg-selbstzahler: #363d4b;
+}
+
+/* Brand Guide v1.0.8 — Tab/Pill-Aktiv-State (Anti-Mono Rule) */
+:root {
+  --tab-active-text: #0a0a0f;
+  --tab-active-underline: #0a0a0f;
+  --pill-active-bg: #f8f6f1;
+  --pill-active-border: #0a0a0f;
+}
+
+/* Brand Guide v1.0.8 — Wirtschaftlichkeits-Ampel */
+:root {
+  --profit-ok: #065f46;
+  --profit-warn: #92400e;
+  --profit-loss: #991b1b;
+}
+
+/* Brand Guide v1.0.8 — Status-Pille (Kap. 02 Page 5) */
+:root {
+  --status-active-bg: #d1fae5;
+  --status-active-text: #065f46;
+  --status-active-border: #6ee7b7;
+
+  --status-inactive-bg: #f3f4f6;
+  --status-inactive-text: #6b7280;
+  --status-inactive-border: #d1d5db;
+
+  --status-draft-bg: #fef3c7;
+  --status-draft-text: #92400e;
+  --status-draft-border: #fcd34d;
+
+  --status-planned-bg: #dbeafe;
+  --status-planned-text: #1e40af;
+  --status-planned-border: #93c5fd;
+
+  --status-live-bg: #ecfdf5;
+  --status-live-text: #065f46;
+  --status-live-border: #34d399;
+
+  --status-conflict-bg: #fee2e2;
+  --status-conflict-text: #991b1b;
+  --status-conflict-border: #fca5a5;
+
+  --status-waiting-bg: #fff7ed;
+  --status-waiting-text: #9a3412;
+  --status-waiting-border: #fed7aa;
+}

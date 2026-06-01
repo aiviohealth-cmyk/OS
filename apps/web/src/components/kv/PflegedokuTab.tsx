@@ -34,7 +34,7 @@ export function PflegedokuTab({ patientId }: { patientId: string }) {
             onClick={() => setActiveSubTab(tab.id)}
             className={`flex-shrink-0 px-3 py-2 text-xs font-medium border-b-2 transition-colors whitespace-nowrap sm:text-sm ${
               activeSubTab === tab.id
-                ? "border-[var(--brand-ink)] text-[var(--brand-ink)]"
+                ? "border-primary-500 text-primary-700 dark:text-primary-400"
                 : "border-transparent text-gray-500 hover:text-gray-700"
             }`}
             aria-selected={activeSubTab === tab.id}

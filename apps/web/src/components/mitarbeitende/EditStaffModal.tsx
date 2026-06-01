@@ -685,8 +685,8 @@ export function EditStaffModal({ isOpen, onClose, staffId }: EditStaffModalProps
                     onClick={() => setActiveTab(tab.id as Tab)}
                     className={`whitespace-nowrap px-4 py-2 text-sm font-medium rounded-t ${
                       activeTab === tab.id
-                        ? "bg-primary-50 text-primary-700 dark:bg-primary-900/20 dark:text-primary-300 border-b-2 border-primary-500"
-                        : "text-gray-600 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800"
+                        ? "text-primary-700 dark:text-primary-300 border-b-2 border-primary-500"
+                        : "text-slate-600 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
                     }`}
                   >
                     {tab.label}

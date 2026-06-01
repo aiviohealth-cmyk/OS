@@ -5,6 +5,8 @@ import { Input } from "@/components/atoms/Input";
 import { Select } from "@/components/atoms/Select";
 import { Modal } from "@/components/molecules/Modal";
 import { EditUserModal } from "@/components/nutzerverwaltung/EditUserModal";
+import { QPill } from "@/components/ui/QPill";
+import { RechteprofilBadge } from "@/components/ui/RechteprofilBadge";
 import { getSubTenants } from "@/lib/api/sub-tenants";
 import { getTenants } from "@/lib/api/tenants";
 import {
@@ -123,29 +125,34 @@ export default function Nutzerverwaltung() {
     setEditingUser(null);
   };
 
-  const getRoleLabel = (role: string) => {
-    const roleLabels: Record<string, string> = {
+  const getRechteprofilCode = (role: string): "GF" | "PDL" | "PFK" | "PHK" | "VW" => {
+    const roleMap: Record<string, "GF" | "PDL" | "PFK" | "PHK" | "VW"> = {
       admin: "GF",
       coordinator: "PDL",
-      caregiver: "Pflegefachkraft",
-      pflegehilfe: "Pflegehilfskraft",
-      billing: "Verwaltung",
-      readonly: "Nur lesen",
+      caregiver: "PFK",
+      pflegehilfe: "PHK",
+      billing: "VW",
+      readonly: "VW",
     };
-    return roleLabels[role] || role;
+    return roleMap[role] || "VW";
   };
 
-  const getQualificationLabel = (qualification?: string | null) => {
-    if (!qualification) return "-";
-    const qualLabels: Record<string, string> = {
-      pflegefachkraft: "Pflegefachkraft",
-      pflegehilfskraft: "Pflegehilfskraft",
-      pflegeassistent: "Pflegeassistent",
-      auszubildende: "Auszubildende",
-      honorarkraft: "Honorarkraft",
-      sonstige: "Sonstige",
+  const getQualificationKey = (
+    qualification?: string | null
+  ): "lg2" | "fachkraft" | "hilfskraft" | "betreuung" | "hauswirtschaft" | "verwaltung" => {
+    if (!qualification) return "verwaltung";
+    const qualMap: Record<
+      string,
+      "lg2" | "fachkraft" | "hilfskraft" | "betreuung" | "hauswirtschaft" | "verwaltung"
+    > = {
+      pflegefachkraft: "fachkraft",
+      pflegehilfskraft: "hilfskraft",
+      pflegeassistent: "hilfskraft",
+      auszubildende: "hilfskraft",
+      honorarkraft: "fachkraft",
+      sonder: "hilfskraft",
     };
-    return qualLabels[qualification] || "-";
+    return qualMap[qualification] || "verwaltung";
   };
 
   const getScopeLabel = (scopeLevel: string, subTenantIds?: string[]) => {
@@ -263,12 +270,10 @@ export default function Nutzerverwaltung() {
               <div className="font-medium text-gray-900 dark:text-gray-50">{user.lastName}</div>
               <div className="text-gray-900 dark:text-gray-50">{user.firstName}</div>
               <div>
-                <span className="inline-flex items-center px-2 py-1 rounded text-xs font-medium bg-gray-100 text-[var(--brand-slate)] dark:bg-gray-900 dark:text-gray-200">
-                  {getRoleLabel(user.role)}
-                </span>
+                <RechteprofilBadge role={getRechteprofilCode(user.role)} size="md" />
               </div>
-              <div className="text-gray-900 dark:text-gray-50">
-                {getQualificationLabel(user.primaryQualification)}
+              <div>
+                <QPill qualification={getQualificationKey(user.primaryQualification)} size="pill" />
               </div>
               <div className="text-gray-900 dark:text-gray-50">
                 {getScopeLabel(user.scopeLevel, user.subTenantIds)}
@@ -277,7 +282,7 @@ export default function Nutzerverwaltung() {
                 <button
                   type="button"
                   onClick={() => handleEditClick(user)}
-                  className="p-2 text-gray-500 hover:text-[var(--brand-ink)] dark:text-gray-400 dark:hover:text-gray-400 transition-colors focus:outline-none focus:ring-2 focus:ring-[var(--color-info)] rounded"
+                  className="p-2 text-slate-500 hover:text-blue-600 dark:text-slate-400 dark:hover:text-blue-400 transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 rounded min-h-[44px] min-w-[44px]"
                   aria-label="Bearbeiten"
                 >
                   <svg
