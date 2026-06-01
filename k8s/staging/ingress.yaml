@@ -22,6 +22,27 @@ spec:
                 name: aivio-api
                 port:
                   number: 3001
+          - path: /health
+            pathType: Exact
+            backend:
+              service:
+                name: aivio-api
+                port:
+                  number: 3001
+          - path: /healthz
+            pathType: Exact
+            backend:
+              service:
+                name: aivio-api
+                port:
+                  number: 3001
+          - path: /readyz
+            pathType: Exact
+            backend:
+              service:
+                name: aivio-api
+                port:
+                  number: 3001
           - path: /
             pathType: Prefix
             backend:
