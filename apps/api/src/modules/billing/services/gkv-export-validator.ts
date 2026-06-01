@@ -21,7 +21,34 @@ export interface ExportValidationResult {
  * Validates that all required fields for GKV export are present and valid.
  * Implements hard block when patient.gender IS NULL.
  */
+export interface PatientValidationInput {
+  id: string;
+  firstName: string;
+  lastName: string;
+  gender: string | null | undefined;
+}
+
+export interface SimpleValidationResult {
+  hasErrors: boolean;
+  errors: string[];
+}
+
 export class GkvExportValidator {
+  /**
+   * Static synchronous validation for pre-loaded patient data.
+   * Used for unit tests and caller-side pre-checks.
+   */
+  static validatePatients(patients: PatientValidationInput[]): SimpleValidationResult {
+    const errors: string[] = [];
+    for (const patient of patients) {
+      if (!patient.gender) {
+        const fullName = `${patient.firstName} ${patient.lastName}`;
+        errors.push(`Geschlecht für ${fullName} fehlt (Patient-ID: ${patient.id})`);
+      }
+    }
+    return { hasErrors: errors.length > 0, errors };
+  }
+
   /**
    * Validates patients before GKV export
    * Hard block when patient.gender IS NULL
@@ -62,7 +89,7 @@ export class GkvExportValidator {
           entityId: patient.id,
           entityName: fullName,
           fieldName: "gender",
-          message: `Geschlecht für ${fullName} fehlt`,
+          message: `Geschlecht für ${fullName} fehlt (Pflichtfeld GKV §284 SGB V)`,
         });
       }
     }
@@ -104,7 +131,7 @@ export class GkvExportValidator {
           entityId: member.id,
           entityName: fullName,
           fieldName: "gender",
-          message: `Geschlecht für ${fullName} fehlt`,
+          message: `Geschlecht für ${fullName} fehlt (Pflichtfeld GKV §284 SGB V)`,
         });
       }
     }

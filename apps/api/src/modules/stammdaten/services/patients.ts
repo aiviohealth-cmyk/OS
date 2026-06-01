@@ -2,6 +2,7 @@ import { type TenantId, createTenantDb, kostentraeger, patients } from "@aivio/d
 import { and, desc, eq, sql } from "@aivio/db";
 import { getTableColumns } from "drizzle-orm";
 import type { PatientCreate, PatientUpdate } from "../../../schemas/stammdaten.js";
+import { applyPatientAutoDerivation } from "./gender-salutation.service.js";
 
 export class PatientsService {
   private tenantId: TenantId;
@@ -13,6 +14,12 @@ export class PatientsService {
   async create(data: PatientCreate) {
     const db = await createTenantDb(this.tenantId);
 
+    const derivedData = applyPatientAutoDerivation({
+      ...data,
+      tenantId: this.tenantId,
+      salutation: data.salutation,
+    });
+
     const result = await db
       .insert(patients)
       .values({
@@ -20,7 +27,7 @@ export class PatientsService {
         firstName: data.firstName,
         lastName: data.lastName,
         dateOfBirth: data.dateOfBirth,
-        gender: data.gender,
+        gender: derivedData.gender,
         pflegeGrad: data.pflegeGrad,
         pflegeGradSince: data.pflegeGradSince,
         kostentraegerId: data.kostentraegerId,
@@ -36,6 +43,7 @@ export class PatientsService {
         lat: data.lat,
         lng: data.lng,
         consentGivenAt: data.consentGivenAt ? new Date(data.consentGivenAt) : null,
+        salutation: derivedData.salutation,
       } as any)
       .returning();
 
@@ -129,6 +137,11 @@ export class PatientsService {
   async update(id: string, data: PatientUpdate) {
     const db = await createTenantDb(this.tenantId);
 
+    const derivedData = applyPatientAutoDerivation({
+      ...data,
+      salutation: data.salutation,
+    });
+
     const updateData: any = {
       updatedAt: new Date(),
     };
@@ -136,7 +149,7 @@ export class PatientsService {
     if (data.firstName) updateData.firstName = data.firstName;
     if (data.lastName) updateData.lastName = data.lastName;
     if (data.dateOfBirth) updateData.dateOfBirth = data.dateOfBirth;
-    if (data.gender !== undefined) updateData.gender = data.gender;
+    if (derivedData.gender !== undefined) updateData.gender = derivedData.gender;
     if (data.pflegeGrad) updateData.pflegeGrad = data.pflegeGrad;
     if (data.pflegeGradSince) updateData.pflegeGradSince = data.pflegeGradSince;
     if (data.kostentraegerId) updateData.kostentraegerId = data.kostentraegerId;
@@ -159,6 +172,7 @@ export class PatientsService {
     if (data.besuchsHinweise !== undefined) updateData.besuchsHinweise = data.besuchsHinweise;
     if (data.diagnosen !== undefined) updateData.diagnosen = data.diagnosen;
     if (data.spokenLanguages !== undefined) updateData.spokenLanguages = data.spokenLanguages;
+    if (derivedData.salutation !== undefined) updateData.salutation = derivedData.salutation;
 
     const result = await db
       .update(patients)

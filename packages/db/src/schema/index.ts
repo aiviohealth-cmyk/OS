@@ -25,9 +25,7 @@ export * from "./sis_assessments.js";
 export * from "./care_plans.js";
 export * from "./care_plan_items.js";
 export * from "./doc_templates.js";
-export * from "./care_transitions.js";
-export * from "./equipment_checklist.js";
-export * from "./tasks.js";
+
 export * from "./voice_transcriptions.js";
 export * from "./tours.js";
 export * from "./check_events.js";

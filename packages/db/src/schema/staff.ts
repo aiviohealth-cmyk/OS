@@ -101,7 +101,7 @@ export const staff = pgTable("staff", {
   // Self-service PIN hash (Dienstplanung self-service module)
   selfServicePinHash: text("self_service_pin_hash"),
   // Person data (Personaldaten)
-  salutation: text("salutation").$type<"herr" | "frau" | "divers" | "keine_angabe">(),
+  salutation: salutationTypeEnum("salutation").default("keine_angabe"),
   mobilePhone: varchar("mobile_phone", { length: 20 }),
   emergencyContact: jsonb("emergency_contact").$type<{
     name?: string;

@@ -31,22 +31,34 @@ export function deriveSalutationFromGender(gender: string | undefined): string |
 
 export function applyPatientAutoDerivation(data: any): any {
   const result = { ...data };
-  if (result.salutation && (result.gender === null || result.gender === undefined)) {
+
+  const hasSalutation = "salutation" in result && result.salutation !== undefined;
+  const hasGender = "gender" in result && result.gender !== undefined;
+
+  if (hasSalutation && !hasGender) {
     result.gender = deriveGenderFromSalutation(result.salutation);
   }
-  if (result.gender && (result.salutation === null || result.salutation === undefined)) {
+
+  if (hasGender && !hasSalutation) {
     result.salutation = deriveSalutationFromGender(result.gender);
   }
+
   return result;
 }
 
 export function applyStaffAutoDerivation(data: any): any {
   const result = { ...data };
-  if (result.salutation && (result.gender === null || result.gender === undefined)) {
+
+  const hasSalutation = "salutation" in result && result.salutation !== undefined;
+  const hasGender = "gender" in result && result.gender !== undefined;
+
+  if (hasSalutation && !hasGender) {
     result.gender = deriveGenderFromSalutation(result.salutation);
   }
-  if (result.gender && (result.salutation === null || result.salutation === undefined)) {
+
+  if (hasGender && !hasSalutation) {
     result.salutation = deriveSalutationFromGender(result.gender);
   }
+
   return result;
 }

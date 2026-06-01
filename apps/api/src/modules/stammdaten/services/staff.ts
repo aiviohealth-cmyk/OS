@@ -144,6 +144,12 @@ export class StaffService {
   async update(id: string, data: StaffUpdate) {
     const db = await createTenantDb(this.tenantId);
 
+    // Apply auto-derivation before building update data
+    const derivedData = applyStaffAutoDerivation({
+      ...data,
+      salutation: data.salutation,
+    });
+
     const updateData: any = {
       updatedAt: new Date(),
     };
@@ -151,7 +157,7 @@ export class StaffService {
     if (data.firstName) updateData.firstName = data.firstName;
     if (data.lastName) updateData.lastName = data.lastName;
     if (data.dateOfBirth) updateData.dateOfBirth = data.dateOfBirth;
-    if (data.gender !== undefined) updateData.gender = data.gender;
+    if (data.gender !== undefined) updateData.gender = derivedData.gender;
     if (data.phone !== undefined) updateData.phone = data.phone;
     if (data.email !== undefined) updateData.email = data.email;
     if (data.street !== undefined) updateData.street = data.street;
@@ -164,7 +170,7 @@ export class StaffService {
     if (data.startDate !== undefined) updateData.startDate = data.startDate;
     if (data.endDate !== undefined) updateData.endDate = data.endDate;
     if (data.availability !== undefined) updateData.availability = data.availability;
-    if (data.salutation !== undefined) updateData.salutation = data.salutation;
+    if (data.salutation !== undefined) updateData.salutation = derivedData.salutation;
     if (data.mobilePhone !== undefined) updateData.mobilePhone = data.mobilePhone;
     if (data.emergencyContact !== undefined) updateData.emergencyContact = data.emergencyContact;
     if (data.taxId !== undefined) updateData.taxId = data.taxId;

@@ -187,4 +187,84 @@ describe("PatientsService", () => {
       expect(found).toBeUndefined();
     });
   });
+
+  describe("auto-derivation", () => {
+    it("should derive gender from salutation on create", async () => {
+      const created = await service.create({
+        firstName: "AutoDerive",
+        lastName: "Test",
+        dateOfBirth: "1945-01-01",
+        salutation: "herr",
+        pflegeGrad: "pg1",
+        kostentraegerId: KOSTENTRAEGER_ID,
+        street: "Test Street",
+        houseNumber: "1",
+        postalCode: "40210",
+        city: "Test City",
+      });
+
+      expect(created?.gender).toBe("male");
+      expect(created?.salutation).toBe("herr");
+    });
+
+    it("should derive salutation from gender on create", async () => {
+      const created = await service.create({
+        firstName: "AutoDerive",
+        lastName: "Test2",
+        dateOfBirth: "1945-01-01",
+        gender: "female",
+        pflegeGrad: "pg1",
+        kostentraegerId: KOSTENTRAEGER_ID,
+        street: "Test Street",
+        houseNumber: "1",
+        postalCode: "40210",
+        city: "Test City",
+      });
+
+      expect(created?.salutation).toBe("frau");
+      expect(created?.gender).toBe("female");
+    });
+
+    it("should derive gender from salutation on update", async () => {
+      const created = await service.create({
+        firstName: "UpdateTest",
+        lastName: "Before",
+        dateOfBirth: "1945-01-01",
+        pflegeGrad: "pg1",
+        kostentraegerId: KOSTENTRAEGER_ID,
+        street: "Test Street",
+        houseNumber: "1",
+        postalCode: "40210",
+        city: "Test City",
+      });
+
+      const updated = await service.update(created!.id, {
+        salutation: "herr",
+      });
+
+      expect(updated?.gender).toBe("male");
+      expect(updated?.salutation).toBe("herr");
+    });
+
+    it("should derive salutation from gender on update", async () => {
+      const created = await service.create({
+        firstName: "UpdateTest",
+        lastName: "Before",
+        dateOfBirth: "1945-01-01",
+        pflegeGrad: "pg1",
+        kostentraegerId: KOSTENTRAEGER_ID,
+        street: "Test Street",
+        houseNumber: "1",
+        postalCode: "40210",
+        city: "Test City",
+      });
+
+      const updated = await service.update(created!.id, {
+        gender: "female",
+      });
+
+      expect(updated?.salutation).toBe("frau");
+      expect(updated?.gender).toBe("female");
+    });
+  });
 });
