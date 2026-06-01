@@ -185,6 +185,8 @@
   --tab-active-underline: #0a0a0f;
   --pill-active-bg: #f8f6f1;
   --pill-active-border: #0a0a0f;
+  --pill-inactive-bg: #f8f6f1;
+  --pill-inactive-border: transparent;
 }
 
 /* Brand Guide v1.0.8 — Wirtschaftlichkeits-Ampel */

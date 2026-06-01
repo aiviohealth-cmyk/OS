@@ -99,6 +99,7 @@ function Euro({ className }: { className?: string }) {
   );
 }
 import type { AddUnverplanteLeistungInput } from "@/lib/api/leistungsplanung";
+import { SgbBadge } from "@/components/ui/QPill";
 
 type BillTrackType = "standard" | "s45b" | "sapv" | "aki";
 
@@ -449,15 +450,7 @@ export function LkKatalogModal({
                 >
                   <div className="flex-shrink-0">
                     <div className="flex items-center gap-2">
-                      <span
-                        className={`inline-flex items-center px-2 py-0.5 rounded-md text-xs font-semibold ${
-                          lk.sgbType === "V"
-                            ? "bg-[var(--brand-mist)] text-[var(--brand-ink)]"
-                            : "bg-emerald-50 text-emerald-700"
-                        }`}
-                      >
-                        {lk.sgbType === "V" ? "SGB V" : "SGB XI"} {lk.lkNumber}
-                      </span>
+                      <SgbBadge type={lk.sgbType} variant="outline" size="sm" />
                       {lk.billTrack && lk.billTrack !== "standard" && (
                         <span
                           className={`inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium text-white ${

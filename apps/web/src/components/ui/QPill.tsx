@@ -100,3 +100,49 @@ export function getQPillColor(qualification: string): string {
   const key = qualification as keyof typeof QUALIFICATION_CONFIG;
   return QUALIFICATION_CONFIG[key]?.token || "--q-verwaltung";
 }
+
+interface SgbBadgeProps {
+  type: "XI" | "V";
+  variant?: "filled" | "outline";
+  size?: "sm" | "md";
+  className?: string;
+}
+
+export function SgbBadge({
+  type,
+  variant = "outline",
+  size = "md",
+  className = "",
+}: SgbBadgeProps) {
+  const isXi = type === "XI";
+  const token = isXi ? "--lg-sgb11" : "--lg-sgb5";
+  const sizeClasses = size === "sm" ? "text-xs px-1.5 py-0.5" : "text-sm px-2 py-1";
+
+  if (variant === "outline") {
+    return (
+      <span
+        className={`${sizeClasses} rounded-full font-medium border inline-flex items-center gap-1 ${className}`}
+        style={{
+          borderColor: `var(${token})`,
+          color: `var(${token})`,
+        }}
+      >
+        <span className="font-semibold">§</span>
+        <span>SGB {type}</span>
+      </span>
+    );
+  }
+
+  return (
+    <span
+      className={`${sizeClasses} rounded-full font-medium inline-flex items-center gap-1 ${className}`}
+      style={{
+        backgroundColor: `var(${token}-tint, rgba(0,0,0,0.1))`,
+        color: `var(${token})`,
+      }}
+    >
+      <span className="font-semibold">§</span>
+      <span>SGB {type}</span>
+    </span>
+  );
+}

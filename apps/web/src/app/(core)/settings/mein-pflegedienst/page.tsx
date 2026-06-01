@@ -933,20 +933,32 @@ function LeistungenTab({ onSaved }: { onSaved: (msg: string) => void }) {
           onChange={(e) => setSearch(e.target.value)}
         />
         <div className="flex gap-1 shrink-0">
-          {(["all", "XI", "V", "privat"] as const).map((f) => (
-            <button
-              key={f}
-              type="button"
-              onClick={() => setFilter(f)}
-              className={`px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
-                filter === f
-                  ? "bg-[var(--brand-mist)] text-[var(--brand-ink)] dark:bg-gray-950 dark:text-gray-400"
-                  : "bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-700"
-              }`}
-            >
-              {f === "all" ? "Alle" : f === "privat" ? "Privat" : `SGB ${f}`}
-            </button>
-          ))}
+          {(["all", "XI", "V", "privat"] as const).map((f) => {
+            const isActive = filter === f;
+            return (
+              <button
+                key={f}
+                type="button"
+                onClick={() => setFilter(f)}
+                className={`px-3 py-2 rounded-lg text-sm font-medium transition-colors border ${
+                  isActive
+                    ? "bg-[var(--pill-active-bg)] text-[var(--brand-ink)] border-[var(--pill-active-border)]"
+                    : "bg-[var(--pill-inactive-bg)] text-slate-600 border-[var(--pill-inactive-border)] hover:bg-slate-200 dark:hover:bg-slate-700"
+                }`}
+              >
+                {f === "all" ? (
+                  "Alle"
+                ) : f === "privat" ? (
+                  "Privat"
+                ) : (
+                  <span className="inline-flex items-center gap-1">
+                    <span className="font-semibold">§</span>
+                    <span>SGB {f}</span>
+                  </span>
+                )}
+              </button>
+            );
+          })}
         </div>
       </div>
 
