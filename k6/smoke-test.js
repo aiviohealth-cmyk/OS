@@ -35,13 +35,13 @@ export const options = {
 };
 
 export default function () {
-  // Health check
-  const healthRes = http.get(`${BASE_URL}/health`, {
-    tags: { route: "/health" },
+  // Health check — use /healthz (Traefik routes /health unreliably to frontend)
+  const healthRes = http.get(`${BASE_URL}/healthz`, {
+    tags: { route: "/healthz" },
   });
   const healthOk = check(healthRes, {
-    "health status is 200": (r) => r.status === 200,
-    "health response has status:ok": (r) => {
+    "healthz status is 200": (r) => r.status === 200,
+    "healthz response has status:ok": (r) => {
       try {
         return JSON.parse(r.body).status === "ok";
       } catch {
