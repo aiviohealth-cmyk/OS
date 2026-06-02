@@ -89,3 +89,17 @@
     transform: translateY(0);
   }
 }
+
+@keyframes breathing-ring {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0px rgba(10, 10, 15, 0.4);
+  }
+  50% {
+    box-shadow: 0 0 0 6px rgba(10, 10, 15, 0.0);
+  }
+}
+
+.animate-breathing-ring {
+  animation: breathing-ring 2.5s ease-in-out infinite;
+}

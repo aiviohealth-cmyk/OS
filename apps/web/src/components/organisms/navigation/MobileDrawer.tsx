@@ -130,7 +130,7 @@ export function MobileDrawer({ isOpen, onClose }: MobileDrawerProps) {
       {/* Scrim */}
       {isOpen && (
         <div
-          className="fixed inset-0 bg-black/40 z-50 md:hidden"
+          className="fixed inset-0 bg-brand-ink/40 z-50 md:hidden"
           onClick={onClose}
           onKeyUp={(e) => e.key === "Enter" && onClose()}
           role="button"
