@@ -1,6 +1,33 @@
+import type React from "react";
+
 interface QPillProps {
   qualification: "lg2" | "fachkraft" | "hilfskraft" | "betreuung" | "hauswirtschaft" | "verwaltung";
   size?: "dot" | "pill" | "full";
+  className?: string;
+}
+
+interface QPillDisplayProps {
+  requiredQualification?:
+    | "lg2"
+    | "fachkraft"
+    | "hilfskraft"
+    | "betreuung"
+    | "hauswirtschaft"
+    | "verwaltung";
+  providedQualification?:
+    | "lg2"
+    | "fachkraft"
+    | "hilfskraft"
+    | "betreuung"
+    | "hauswirtschaft"
+    | "verwaltung";
+  size?: "sm" | "md";
+}
+
+interface SgbBadgeProps {
+  type: "XI" | "V";
+  variant?: "filled" | "outline";
+  size?: "sm" | "md";
   className?: string;
 }
 
@@ -101,11 +128,93 @@ export function getQPillColor(qualification: string): string {
   return QUALIFICATION_CONFIG[key]?.token || "--q-verwaltung";
 }
 
-interface SgbBadgeProps {
-  type: "XI" | "V";
-  variant?: "filled" | "outline";
-  size?: "sm" | "md";
-  className?: string;
+export function hasQualificationConflict(
+  required?: "lg2" | "fachkraft" | "hilfskraft" | "betreuung" | "hauswirtschaft" | "verwaltung",
+  provided?: "lg2" | "fachkraft" | "hilfskraft" | "betreuung" | "hauswirtschaft" | "verwaltung"
+): boolean {
+  if (!required || !provided) return false;
+  return required !== provided;
+}
+
+export function QPillDisplay({
+  requiredQualification,
+  providedQualification,
+  size = "md",
+}: QPillDisplayProps) {
+  if (!requiredQualification && !providedQualification) {
+    return null;
+  }
+
+  const conflict = hasQualificationConflict(requiredQualification, providedQualification);
+  const sizeClasses = size === "sm" ? "h-6 text-xs" : "h-8 text-sm";
+
+  return (
+    <div
+      className={`inline-flex items-center gap-1 ${conflict ? "border-l-[4px] border-color-danger pl-1" : ""}`}
+    >
+      {requiredQualification && (
+        <div className="relative group">
+          <QPill qualification={requiredQualification} size={size === "sm" ? "dot" : "pill"} />
+          <span className="sr-only">
+            Erforderlich: {QUALIFICATION_CONFIG[requiredQualification]?.text}
+          </span>
+        </div>
+      )}
+      {providedQualification && (
+        <div className="relative group">
+          <QPill qualification={providedQualification} size={size === "sm" ? "dot" : "pill"} />
+          <span className="sr-only">
+            Vorhanden: {QUALIFICATION_CONFIG[providedQualification]?.text}
+          </span>
+        </div>
+      )}
+      {conflict && (
+        <div className="relative group">
+          <button
+            type="button"
+            className="text-color-danger hover:text-color-danger/80 transition-colors min-h-[44px] min-w-[44px] flex items-center justify-center rounded-full hover:bg-color-danger/10"
+            aria-label="Qualifikationskonflikt anzeigen"
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              role="img"
+              aria-labelledby="alert-title"
+            >
+              <title id="alert-title">Warnung</title>
+              <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z" />
+              <path d="M12 9v4" />
+              <path d="M12 17h.01" />
+            </svg>
+          </button>
+          <div className="absolute left-1/2 -translate-x-1/2 bottom-full mb-2 hidden group-hover:block w-48 p-2 bg-slate-900 text-white text-xs rounded shadow-lg z-50 pointer-events-none">
+            <div className="font-semibold mb-1">Qualifikationskonflikt</div>
+            <div>
+              Erforderlich:{" "}
+              <span className="font-medium">
+                {QUALIFICATION_CONFIG[requiredQualification!]?.label} -{" "}
+                {QUALIFICATION_CONFIG[requiredQualification!]?.text}
+              </span>
+            </div>
+            <div>
+              Vorhanden:{" "}
+              <span className="font-medium">
+                {QUALIFICATION_CONFIG[providedQualification!]?.label} -{" "}
+                {QUALIFICATION_CONFIG[providedQualification!]?.text}
+              </span>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
 }
 
 export function SgbBadge({

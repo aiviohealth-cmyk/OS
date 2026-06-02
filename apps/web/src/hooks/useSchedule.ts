@@ -11,6 +11,20 @@ export interface ScheduleTask {
   status: "pending" | "in-progress" | "completed";
   careType: string;
   notes?: string;
+  requiredQualification?:
+    | "lg2"
+    | "fachkraft"
+    | "hilfskraft"
+    | "betreuung"
+    | "hauswirtschaft"
+    | "verwaltung";
+  providedQualification?:
+    | "lg2"
+    | "fachkraft"
+    | "hilfskraft"
+    | "betreuung"
+    | "hauswirtschaft"
+    | "verwaltung";
 }
 
 export interface ScheduleState {
@@ -33,6 +47,8 @@ const mockTasks: ScheduleTask[] = [
     status: "pending",
     careType: "SGB XI - Pflegeleistung",
     notes: "Wundversorgung erforderlich",
+    requiredQualification: "fachkraft",
+    providedQualification: "fachkraft",
   },
   {
     id: "task-2",
@@ -44,6 +60,8 @@ const mockTasks: ScheduleTask[] = [
     duration: 30,
     status: "pending",
     careType: "SGB V - Krankenpflege",
+    requiredQualification: "fachkraft",
+    providedQualification: "hilfskraft", // Konflikt
   },
   {
     id: "task-3",
@@ -55,6 +73,8 @@ const mockTasks: ScheduleTask[] = [
     duration: 60,
     status: "pending",
     careType: "SGB XI - Pflegeleistung",
+    requiredQualification: "lg2",
+    providedQualification: "lg2",
   },
 ];
 

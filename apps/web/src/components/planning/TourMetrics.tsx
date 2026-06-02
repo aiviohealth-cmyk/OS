@@ -16,9 +16,9 @@ export const TourMetrics: React.FC<TourMetricsProps> = ({ metrics }) => {
   const { totalDurationMin, contactTimeMin, travelTimeMin, wirtschaftlichkeitPercent } = metrics;
 
   const effColor =
-    wirtschaftlichkeitPercent >= 80
+    wirtschaftlichkeitPercent >= 85
       ? "text-success-600 dark:text-success-400"
-      : wirtschaftlichkeitPercent >= 65
+      : wirtschaftlichkeitPercent >= 70
         ? "text-accent-600 dark:text-accent-400"
         : "text-error-600 dark:text-error-400";
 

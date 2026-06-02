@@ -1,5 +1,6 @@
 "use client";
 
+import { LockIcon } from "@/components/ui/LockIcon";
 import { ToggleSwitch } from "@/components/ui/ToggleSwitch";
 import { useStaff } from "@/hooks/useStaff";
 import {
@@ -115,7 +116,9 @@ function PinGate({ onUnlock }: PinGateProps) {
     <div className="max-w-sm mx-auto py-12">
       <div className="bg-white rounded-xl shadow border border-gray-100 p-8 space-y-6">
         <div className="text-center">
-          <div className="text-4xl mb-2">🔐</div>
+          <div className="text-4xl mb-2">
+            <LockIcon />
+          </div>
           <h2 className="text-xl font-semibold text-gray-900">Mitarbeiter Self-Service</h2>
           <p className="text-sm text-gray-500 mt-1">Bitte Mitarbeiter und PIN eingeben</p>
         </div>

@@ -2,8 +2,9 @@ import type { ScheduleTask } from "@/hooks/useSchedule";
 import type React from "react";
 import { Badge } from "../atoms/Badge";
 import { Button } from "../atoms/Button";
-import { StatusBadge } from "../atoms/StatusBadge";
 import { Card, CardContent, CardFooter } from "../molecules/Card";
+import { QPillDisplay } from "../ui/QPill";
+import { StatusPill } from "../ui/StatusPill";
 
 interface TourCardProps {
   task: ScheduleTask;
@@ -24,10 +25,10 @@ export const TourCard: React.FC<TourCardProps> = ({
   });
 
   const statusMap: Record<string, any> = {
-    pending: "pending" as const,
-    "in-progress": "sync-pending" as const,
-    in_progress: "sync-pending" as const,
-    completed: "complete" as const,
+    pending: "planned" as const,
+    "in-progress": "live" as const,
+    in_progress: "live" as const,
+    completed: "active" as const,
   };
 
   return (
@@ -52,7 +53,7 @@ export const TourCard: React.FC<TourCardProps> = ({
                   </span>
                 </div>
               </div>
-              <StatusBadge status={statusMap[task.status]} size="sm" />
+              <StatusPill status={statusMap[task.status]} size="sm" />
             </div>
 
             {/* Patient Info */}
@@ -74,6 +75,17 @@ export const TourCard: React.FC<TourCardProps> = ({
                 </Badge>
               )}
             </div>
+
+            {/* Q-Pillen (Required + Provided) */}
+            {(task.requiredQualification || task.providedQualification) && (
+              <div className="pt-2">
+                <QPillDisplay
+                  requiredQualification={task.requiredQualification}
+                  providedQualification={task.providedQualification}
+                  size="sm"
+                />
+              </div>
+            )}
           </div>
         </CardContent>
 

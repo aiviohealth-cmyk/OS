@@ -11,6 +11,7 @@ import { PflegegradVerlauf } from "@/components/molecules/PflegegradVerlauf";
 import { ÄrzteSection } from "@/components/molecules/ärzte";
 import { LANGUAGES } from "@/components/nutzerverwaltung/EditUserModal";
 import { BiografieTab } from "@/components/dementia";
+import { StatusPill } from "@/components/ui/StatusPill";
 import { useTenant } from "@/contexts/TenantContext";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -360,7 +361,7 @@ function KlientenContent() {
             <h1 className="text-base font-bold text-gray-900">Klienten</h1>
             <Link
               href="/klienten/neu"
-              className="flex items-center gap-1 bg-[var(--brand-ink)] text-white text-sm font-semibold px-3 py-1.5 rounded-lg active:scale-95 transition-transform"
+              className="flex items-center gap-1 bg-blue-600 text-white text-sm font-semibold px-3 py-1.5 rounded-lg active:scale-95 transition-transform"
               aria-label="Neuen Klienten anlegen"
             >
               <PlusIcon className="w-4 h-4" />
@@ -377,7 +378,7 @@ function KlientenContent() {
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Name oder Kasse suchen…"
-                className="w-full pl-9 pr-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-info)]"
+                className="w-full pl-9 pr-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-400"
                 aria-label="Klienten durchsuchen"
               />
             </div>
@@ -391,7 +392,7 @@ function KlientenContent() {
                 onClick={() => setShowFilterPanel(!showFilterPanel)}
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
                   statusFilters.length > 0 || lgFilters.length > 0 || pgFilters.length > 0
-                    ? "bg-[var(--brand-ink)] text-white"
+                    ? "bg-blue-600 text-white"
                     : "bg-gray-100 text-gray-700 hover:bg-gray-200"
                 }`}
                 aria-label="Filter öffnen"
@@ -424,10 +425,10 @@ function KlientenContent() {
                         key={option.id}
                         type="button"
                         onClick={() => toggleStatusFilter(option.id)}
-                        className={`px-2.5 py-1 rounded-full text-xs font-medium transition-colors ${
+                        className={`px-2.5 py-1 rounded-full text-xs font-medium transition-colors border ${
                           statusFilters.includes(option.id)
-                            ? "bg-[var(--brand-ink)] text-white"
-                            : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+                            ? "bg-[var(--pill-active-bg)] text-[var(--brand-ink)] border-[var(--pill-active-border)]"
+                            : "bg-[var(--pill-inactive-bg)] text-[var(--brand-ink)] border-[var(--pill-inactive-border)] hover:bg-gray-200"
                         }`}
                         aria-pressed={statusFilters.includes(option.id)}
                       >
@@ -448,10 +449,10 @@ function KlientenContent() {
                         key={option.id}
                         type="button"
                         onClick={() => toggleLeistungsgrundlageFilter(option.id)}
-                        className={`px-2.5 py-1 rounded-full text-xs font-medium transition-colors ${
+                        className={`px-2.5 py-1 rounded-full text-xs font-medium transition-colors border ${
                           lgFilters.includes(option.id)
-                            ? "bg-[var(--brand-ink)] text-white"
-                            : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+                            ? "bg-[var(--pill-active-bg)] text-[var(--brand-ink)] border-[var(--pill-active-border)]"
+                            : "bg-[var(--pill-inactive-bg)] text-[var(--brand-ink)] border-[var(--pill-inactive-border)] hover:bg-gray-200"
                         }`}
                         aria-pressed={lgFilters.includes(option.id)}
                       >
@@ -472,10 +473,10 @@ function KlientenContent() {
                         key={option.id}
                         type="button"
                         onClick={() => togglePflegegradFilter(option.id)}
-                        className={`px-2.5 py-1 rounded-full text-xs font-medium transition-colors ${
+                        className={`px-2.5 py-1 rounded-full text-xs font-medium transition-colors border ${
                           pgFilters.includes(option.id)
-                            ? "bg-[var(--brand-ink)] text-white"
-                            : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+                            ? "bg-[var(--pill-active-bg)] text-[var(--brand-ink)] border-[var(--pill-active-border)]"
+                            : "bg-[var(--pill-inactive-bg)] text-[var(--brand-ink)] border-[var(--pill-inactive-border)] hover:bg-gray-200"
                         }`}
                         aria-pressed={pgFilters.includes(option.id)}
                       >
@@ -492,7 +493,7 @@ function KlientenContent() {
           <ul className="flex-1 overflow-y-auto divide-y divide-gray-100">
             {isLoading ? (
               <li className="px-4 py-12 text-center">
-                <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-[var(--brand-ink)] mx-auto" />
+                <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-blue-600 mx-auto" />
                 <p className="text-sm text-gray-500 mt-2">Lade Klienten...</p>
               </li>
             ) : filtered.length === 0 ? (
@@ -569,16 +570,16 @@ function KlientRow({
       type="button"
       onClick={onClick}
       className={`w-full flex items-center gap-3 px-4 py-3 text-left transition-colors ${
-        selected ? "bg-[var(--brand-mist)]" : "hover:bg-gray-50"
+        selected ? "bg-blue-50" : "hover:bg-gray-50"
       }`}
       aria-pressed={selected}
     >
-      <div className="w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
-        <span className="text-[var(--brand-ink)] font-bold text-sm">{initials}</span>
+      <div className="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center flex-shrink-0">
+        <span className="text-blue-700 font-bold text-sm">{initials}</span>
       </div>
       <div className="flex-1 min-w-0">
         <p
-          className={`font-semibold text-sm truncate ${selected ? "text-[var(--brand-ink)]" : "text-gray-900"}`}
+          className={`font-semibold text-sm truncate ${selected ? "text-blue-700" : "text-gray-900"}`}
         >
           {klient.nachname}, {klient.vorname}
         </p>
@@ -592,7 +593,15 @@ function KlientRow({
             .join(" · ")}
         </p>
       </div>
-      <StatusBadge status={klient.status} />
+      <StatusPill
+        status={
+          klient.status === "active"
+            ? "active"
+            : klient.status === "interessent"
+              ? "draft"
+              : "inactive"
+        }
+      />
     </button>
   );
 }
@@ -644,8 +653,8 @@ function KlientDetail({
         >
           <ChevronLeftIcon className="w-5 h-5" />
         </button>
-        <div className="w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
-          <span className="text-[var(--brand-ink)] font-bold text-sm">{initials}</span>
+        <div className="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center flex-shrink-0">
+          <span className="text-blue-700 font-bold text-sm">{initials}</span>
         </div>
         <div className="flex-1 min-w-0">
           <h2 className="font-bold text-gray-900 text-sm truncate">
@@ -655,7 +664,15 @@ function KlientDetail({
             {[klient.pflegeGrad, klient.krankenkasse].filter(Boolean).join(" · ")}
           </p>
         </div>
-        <StatusBadge status={klient.status} />
+        <StatusPill
+          status={
+            klient.status === "active"
+              ? "active"
+              : klient.status === "interessent"
+                ? "draft"
+                : "inactive"
+          }
+        />
       </div>
 
       {/* Tab bar */}
@@ -667,7 +684,7 @@ function KlientDetail({
             onClick={() => onTabChange(tab.id)}
             className={`flex-shrink-0 px-4 py-2.5 text-sm font-medium border-b-2 transition-colors whitespace-nowrap ${
               activeTab === tab.id
-                ? "border-[var(--brand-ink)] text-[var(--brand-ink)]"
+                ? "border-blue-600 text-blue-600"
                 : "border-transparent text-gray-500 hover:text-gray-700"
             }`}
             aria-selected={activeTab === tab.id}
@@ -874,7 +891,7 @@ function StammdatenTab({
               <div className="flex-1 max-w-xs">
                 <AddressAutocomplete
                   value={editData.adresse ?? ""}
-                  inputClass="w-full px-3 py-1.5 bg-gray-50 border border-gray-200 rounded text-sm text-right focus:outline-none focus:ring-2 focus:ring-[var(--color-info)]"
+                  inputClass="w-full px-3 py-1.5 bg-gray-50 border border-gray-200 rounded text-sm text-right focus:outline-none focus:ring-2 focus:ring-blue-400"
                   onChange={(v) => updateField("adresse", v)}
                   onSelect={(addr) => {
                     setEditData((prev) => ({
@@ -909,7 +926,7 @@ function StammdatenTab({
                     sprachPraeferenz: e.target.value,
                   }))
                 }
-                className="flex-1 max-w-xs px-3 py-1.5 bg-gray-50 border border-gray-200 rounded text-sm text-right focus:outline-none focus:ring-2 focus:ring-[var(--color-info)]"
+                className="flex-1 max-w-xs px-3 py-1.5 bg-gray-50 border border-gray-200 rounded text-sm text-right focus:outline-none focus:ring-2 focus:ring-blue-400"
               >
                 <option value="">Bitte wählen</option>
                 <option value="de">Deutsch</option>
@@ -935,13 +952,21 @@ function StammdatenTab({
                 id="edit-besuchs-hinweise"
                 value={editData.besuchsHinweise ?? ""}
                 onChange={(e) => updateField("besuchsHinweise", e.target.value)}
-                className="w-full px-3 py-1.5 bg-gray-50 border border-gray-200 rounded text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-info)]"
+                className="w-full px-3 py-1.5 bg-gray-50 border border-gray-200 rounded text-sm focus:outline-none focus:ring-2 focus:ring-blue-400"
                 rows={3}
                 placeholder="Parken, Haustier, Klingel etc."
               />
             </div>
             <Row label="Status">
-              <StatusBadge status={klient.status} />
+              <StatusPill
+                status={
+                  klient.status === "active"
+                    ? "active"
+                    : klient.status === "interessent"
+                      ? "draft"
+                      : "inactive"
+                }
+              />
             </Row>
             <div className="flex justify-end gap-2 px-4 py-3 border-t border-gray-100">
               <button
@@ -955,7 +980,7 @@ function StammdatenTab({
                 type="button"
                 onClick={handleSave}
                 disabled={isSaving}
-                className="px-3 py-1.5 text-sm font-semibold bg-[var(--brand-ink)] text-white rounded-lg hover:bg-[var(--brand-slate)] disabled:opacity-50"
+                className="px-3 py-1.5 text-sm font-semibold bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50"
               >
                 {isSaving ? "Speichern..." : "Speichern"}
               </button>
@@ -967,7 +992,7 @@ function StammdatenTab({
               <button
                 type="button"
                 onClick={handleEdit}
-                className="flex items-center gap-1 text-xs font-medium text-[var(--brand-ink)] hover:text-[var(--brand-slate)]"
+                className="flex items-center gap-1 text-xs font-medium text-blue-600 hover:text-blue-800"
               >
                 <EditIcon className="w-3.5 h-3.5" /> Bearbeiten
               </button>
@@ -1015,7 +1040,15 @@ function StammdatenTab({
               <Row label="Besuchshinweise" value={localKlient.besuchsHinweise} />
             )}
             <Row label="Status">
-              <StatusBadge status={localKlient.status} />
+              <StatusPill
+                status={
+                  localKlient.status === "active"
+                    ? "active"
+                    : localKlient.status === "interessent"
+                      ? "draft"
+                      : "inactive"
+                }
+              />
             </Row>
             <div className="flex justify-end px-4 py-3 border-t border-gray-100">
               <button
@@ -1159,7 +1192,7 @@ function EditRow({
         type={type}
         value={value ?? ""}
         onChange={(e) => onChange(e.target.value)}
-        className="flex-1 max-w-xs px-3 py-1.5 bg-gray-50 border border-gray-200 rounded text-sm text-right focus:outline-none focus:ring-2 focus:ring-[var(--color-info)]"
+        className="flex-1 max-w-xs px-3 py-1.5 bg-gray-50 border border-gray-200 rounded text-sm text-right focus:outline-none focus:ring-2 focus:ring-blue-400"
       />
     </div>
   );
@@ -1323,7 +1356,7 @@ function PflegerischeInfoSection({
               id="edit-notes"
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
-              className="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-info)]"
+              className="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded text-sm focus:outline-none focus:ring-2 focus:ring-blue-400"
               rows={4}
               placeholder="Pflegerische Hinweise, Besonderheiten,..."
             />
@@ -1339,7 +1372,7 @@ function PflegerischeInfoSection({
               inputId="edit-diagnosen"
               value={diagnosen}
               onChange={setDiagnosen}
-              inputClass="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-info)]"
+              inputClass="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded text-sm focus:outline-none focus:ring-2 focus:ring-blue-400"
               placeholder="Diagnose suchen (z.B. I10, E11.9)..."
             />
           </div>
@@ -1358,7 +1391,7 @@ function PflegerischeInfoSection({
               type="button"
               onClick={handleSave}
               disabled={isSaving}
-              className="px-3 py-1.5 text-sm font-semibold bg-[var(--brand-ink)] text-white rounded-lg hover:bg-[var(--brand-slate)] disabled:opacity-50"
+              className="px-3 py-1.5 text-sm font-semibold bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50"
             >
               {isSaving ? "Speichern..." : "Speichern"}
             </button>
@@ -1370,7 +1403,7 @@ function PflegerischeInfoSection({
             <button
               type="button"
               onClick={handleEdit}
-              className="flex items-center gap-1 text-xs font-medium text-[var(--brand-ink)] hover:text-[var(--brand-slate)]"
+              className="flex items-center gap-1 text-xs font-medium text-blue-600 hover:text-blue-800"
             >
               <EditIcon className="w-3.5 h-3.5" /> Bearbeiten
             </button>
@@ -1394,7 +1427,7 @@ function PflegerischeInfoSection({
                 {localKlient.diagnosen.map((diag) => (
                   <span
                     key={diag.code}
-                    className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-gray-100 text-[var(--brand-slate)]"
+                    className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800"
                   >
                     {diag.code}: {diag.name}
                   </span>
@@ -1488,7 +1521,7 @@ function AbrechnungSection({
             <div className="flex-1 max-w-xs">
               <KostentraegerSearchCombobox
                 value={localData.krankenkasse}
-                inputClass="w-full px-3 py-1.5 bg-gray-50 border border-gray-200 rounded text-sm text-right focus:outline-none focus:ring-2 focus:ring-[var(--color-info)]"
+                inputClass="w-full px-3 py-1.5 bg-gray-50 border border-gray-200 rounded text-sm text-right focus:outline-none focus:ring-2 focus:ring-blue-400"
                 onChange={(v) => setLocalData((p) => ({ ...p, krankenkasse: v }))}
                 onSelect={(name, id) =>
                   setLocalData((p) => ({ ...p, krankenkasse: name, kostentraegerId: id }))
@@ -1505,7 +1538,7 @@ function AbrechnungSection({
               type="text"
               value={localData.versicherungsnr}
               onChange={(e) => setLocalData((p) => ({ ...p, versicherungsnr: e.target.value }))}
-              className="flex-1 max-w-xs px-3 py-1.5 bg-gray-50 border border-gray-200 rounded text-sm text-right focus:outline-none focus:ring-2 focus:ring-[var(--color-info)]"
+              className="flex-1 max-w-xs px-3 py-1.5 bg-gray-50 border border-gray-200 rounded text-sm text-right focus:outline-none focus:ring-2 focus:ring-blue-400"
             />
           </div>
           <div className="flex items-center justify-between gap-4 px-4 py-2.5">
@@ -1516,7 +1549,7 @@ function AbrechnungSection({
               id="edit-pg"
               value={localData.pflegeGrad}
               onChange={(e) => setLocalData((p) => ({ ...p, pflegeGrad: e.target.value }))}
-              className="flex-1 max-w-xs px-3 py-1.5 bg-gray-50 border border-gray-200 rounded text-sm text-right focus:outline-none focus:ring-2 focus:ring-[var(--color-info)]"
+              className="flex-1 max-w-xs px-3 py-1.5 bg-gray-50 border border-gray-200 rounded text-sm text-right focus:outline-none focus:ring-2 focus:ring-blue-400"
             >
               <option value="">Kein PG</option>
               {["PG1", "PG2", "PG3", "PG4", "PG5"].map((pg) => (
@@ -1539,7 +1572,7 @@ function AbrechnungSection({
                   kostentraegerSelbstanteil: e.target.value as "selbst" | "kontakt",
                 }))
               }
-              className="flex-1 max-w-xs px-3 py-1.5 bg-gray-50 border border-gray-200 rounded text-sm text-right focus:outline-none focus:ring-2 focus:ring-[var(--color-info)]"
+              className="flex-1 max-w-xs px-3 py-1.5 bg-gray-50 border border-gray-200 rounded text-sm text-right focus:outline-none focus:ring-2 focus:ring-blue-400"
             >
               <option value="selbst">Klient selbst</option>
               <option value="kontakt">Angehöriger / Kontakt</option>
@@ -1560,7 +1593,7 @@ function AbrechnungSection({
               type="button"
               onClick={handleSave}
               disabled={isSaving}
-              className="px-3 py-1.5 text-sm font-semibold bg-[var(--brand-ink)] text-white rounded-lg hover:bg-[var(--brand-slate)] disabled:opacity-50"
+              className="px-3 py-1.5 text-sm font-semibold bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50"
             >
               {isSaving ? "Speichern..." : "Speichern"}
             </button>
@@ -1581,7 +1614,7 @@ function AbrechnungSection({
                 });
                 setLocalEditing(true);
               }}
-              className="flex items-center gap-1 text-xs font-medium text-[var(--brand-ink)] hover:text-[var(--brand-slate)]"
+              className="flex items-center gap-1 text-xs font-medium text-blue-600 hover:text-blue-800"
             >
               <EditIcon className="w-3.5 h-3.5" /> Bearbeiten
             </button>
@@ -1592,7 +1625,7 @@ function AbrechnungSection({
           )}
           {localKlient.pflegeGrad && (
             <Row label="Pflegegrad">
-              <span className="text-xs font-semibold text-[var(--brand-ink)] bg-[var(--brand-mist)] px-2 py-0.5 rounded-full">
+              <span className="text-xs font-semibold text-blue-600 bg-blue-50 px-2 py-0.5 rounded-full">
                 {localKlient.pflegeGrad}
               </span>
             </Row>
@@ -1648,7 +1681,7 @@ function VersorgungshistorieSection({ patientId }: { patientId: string }) {
 
   const interruptionTypeColors: Record<CareInterruption["type"], string> = {
     KRANKENHAUS: "bg-orange-100 text-orange-800",
-    REHABILITATION: "bg-gray-100 text-[var(--brand-slate)]",
+    REHABILITATION: "bg-blue-100 text-blue-800",
     KURZZEITPFLEGE: "bg-purple-100 text-purple-800",
     URLAUB_KLIENT: "bg-yellow-100 text-yellow-800",
     SONSTIGES: "bg-gray-100 text-gray-800",
@@ -1729,7 +1762,7 @@ function VersorgungshistorieSection({ patientId }: { patientId: string }) {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center py-8">
-        <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-[var(--brand-ink)]" />
+        <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-blue-600" />
       </div>
     );
   }
@@ -1787,7 +1820,7 @@ function VersorgungshistorieSection({ patientId }: { patientId: string }) {
         <button
           type="button"
           onClick={() => setIsAdding(true)}
-          className="flex items-center gap-1.5 px-3 py-1.5 bg-[var(--brand-ink)] text-white text-xs font-semibold rounded-lg hover:bg-[var(--brand-slate)]"
+          className="flex items-center gap-1.5 px-3 py-1.5 bg-blue-600 text-white text-xs font-semibold rounded-lg hover:bg-blue-700"
         >
           <span className="text-lg leading-none">+</span> Unterbrechung
         </button>
@@ -1829,7 +1862,7 @@ function VersorgungshistorieSection({ patientId }: { patientId: string }) {
                 id="interruption-type"
                 value={newType}
                 onChange={(e) => setNewType(e.target.value as CareInterruption["type"])}
-                className="w-full px-3 py-1.5 bg-white border border-gray-200 rounded text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-info)]"
+                className="w-full px-3 py-1.5 bg-white border border-gray-200 rounded text-sm focus:outline-none focus:ring-2 focus:ring-blue-400"
               >
                 {Object.entries(interruptionTypeLabels).map(([value, label]) => (
                   <option key={value} value={value}>
@@ -1847,7 +1880,7 @@ function VersorgungshistorieSection({ patientId }: { patientId: string }) {
                 type="date"
                 value={startDate}
                 onChange={(e) => setStartDate(e.target.value)}
-                className="w-full px-3 py-1.5 bg-white border border-gray-200 rounded text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-info)]"
+                className="w-full px-3 py-1.5 bg-white border border-gray-200 rounded text-sm focus:outline-none focus:ring-2 focus:ring-blue-400"
               />
             </div>
             <div>
@@ -1859,7 +1892,7 @@ function VersorgungshistorieSection({ patientId }: { patientId: string }) {
                 type="date"
                 value={endDate}
                 onChange={(e) => setEndDate(e.target.value)}
-                className="w-full px-3 py-1.5 bg-white border border-gray-200 rounded text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-info)]"
+                className="w-full px-3 py-1.5 bg-white border border-gray-200 rounded text-sm focus:outline-none focus:ring-2 focus:ring-blue-400"
                 placeholder="Leer = noch aktiv"
               />
             </div>
@@ -1872,7 +1905,7 @@ function VersorgungshistorieSection({ patientId }: { patientId: string }) {
                 type="text"
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
-                className="w-full px-3 py-1.5 bg-white border border-gray-200 rounded text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-info)]"
+                className="w-full px-3 py-1.5 bg-white border border-gray-200 rounded text-sm focus:outline-none focus:ring-2 focus:ring-blue-400"
                 required={newType === "SONSTIGES"}
               />
             </div>
@@ -1889,7 +1922,7 @@ function VersorgungshistorieSection({ patientId }: { patientId: string }) {
               type="button"
               onClick={handleAdd}
               disabled={!notes && newType === "SONSTIGES"}
-              className="px-3 py-1.5 text-sm font-semibold bg-[var(--brand-ink)] text-white rounded-lg hover:bg-[var(--brand-slate)] disabled:opacity-50 disabled:cursor-not-allowed"
+              className="px-3 py-1.5 text-sm font-semibold bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed"
             >
               Speichern
             </button>
@@ -2106,7 +2139,7 @@ function DokumenteTab({ patientId }: { patientId: string }) {
         <button
           type="button"
           onClick={handleUpload}
-          className="flex items-center gap-1.5 bg-[var(--brand-ink)] text-white text-xs font-semibold px-3 py-1.5 rounded-lg hover:bg-[var(--brand-slate)] transition-colors"
+          className="flex items-center gap-1.5 bg-blue-600 text-white text-xs font-semibold px-3 py-1.5 rounded-lg hover:bg-blue-700 transition-colors"
           aria-label="Dokument hochladen"
         >
           <PlusIcon className="w-3.5 h-3.5" />
@@ -2124,7 +2157,7 @@ function DokumenteTab({ patientId }: { patientId: string }) {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Dokumente suchen..."
-            className="w-full pl-9 pr-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-[var(--color-info)]"
+            className="w-full pl-9 pr-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-blue-400"
             aria-label="Dokumente durchsuchen"
           />
         </div>
@@ -2138,7 +2171,7 @@ function DokumenteTab({ patientId }: { patientId: string }) {
               onClick={() => setFilter(cat)}
               className={`flex-shrink-0 px-2.5 py-1 rounded-full text-xs font-medium transition-colors ${
                 filter === cat
-                  ? "bg-[var(--brand-ink)] text-white"
+                  ? "bg-blue-600 text-white"
                   : "bg-gray-100 text-gray-600 hover:bg-gray-200"
               }`}
               aria-pressed={filter === cat}
@@ -2177,7 +2210,7 @@ function DokumenteTab({ patientId }: { patientId: string }) {
               >
                 {/* Icon */}
                 <div className="flex-shrink-0 w-10 h-10 bg-white border border-gray-200 rounded flex items-center justify-center">
-                  <DocumentIcon className="w-5 h-5 text-[var(--brand-ink)]" />
+                  <DocumentIcon className="w-5 h-5 text-blue-600" />
                 </div>
 
                 {/* Info */}
@@ -2199,7 +2232,7 @@ function DokumenteTab({ patientId }: { patientId: string }) {
                   aria-label={`Download ${doc.name}`}
                   title="Download"
                 >
-                  <DownloadIcon className="w-4 h-4 text-gray-600 group-hover:text-[var(--brand-ink)]" />
+                  <DownloadIcon className="w-4 h-4 text-gray-600 group-hover:text-blue-600" />
                 </button>
               </li>
             ))}
@@ -2346,7 +2379,7 @@ function SpezialisierungenTab({ patientId }: { patientId: string }) {
                       </div>
                       <div className="h-2 rounded-full bg-gray-100 overflow-hidden">
                         <div
-                          className={`h-full rounded-full ${pct >= 100 ? "bg-red-500" : "bg-[var(--color-info)]"}`}
+                          className={`h-full rounded-full ${pct >= 100 ? "bg-red-500" : "bg-blue-500"}`}
                           style={{ width: `${pct}%` }}
                         />
                       </div>
@@ -2689,7 +2722,7 @@ function formatMonth(monthStr: string): string {
 function LeistungsplanungStatusBadge({ status }: { status: string }) {
   const styles: Record<string, string> = {
     genehmigt: "bg-green-100 text-green-700",
-    eingereicht: "bg-gray-100 text-[var(--brand-ink)]",
+    eingereicht: "bg-blue-100 text-blue-700",
     abgelehnt: "bg-red-100 text-red-700",
     abgelaufen: "bg-gray-100 text-gray-600",
     entwurf: "bg-yellow-100 text-yellow-700",
@@ -2697,7 +2730,7 @@ function LeistungsplanungStatusBadge({ status }: { status: string }) {
     pausiert: "bg-yellow-100 text-yellow-700",
     beendet: "bg-gray-100 text-gray-500",
     abgerechnet: "bg-green-100 text-green-700",
-    signiert: "bg-gray-100 text-[var(--brand-ink)]",
+    signiert: "bg-blue-100 text-blue-700",
   };
   return (
     <span

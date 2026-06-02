@@ -27,11 +27,29 @@ export function SchichtModal({ isOpen, onClose, shift, onKrankmelden }: SchichtM
     custom: "Sonder",
   };
 
+  const getShiftColor = (shiftType: string) => {
+    switch (shiftType) {
+      case "morning":
+        return "var(--shift-early)";
+      case "afternoon":
+        return "var(--shift-late)";
+      case "night":
+        return "var(--shift-night)";
+      default:
+        return "var(--shift-early)";
+    }
+  };
+
+  const shiftColor = shift ? getShiftColor(shift.shiftType) : "var(--shift-early)";
+
   return (
     <Modal isOpen={isOpen} onClose={onClose} title={`Schicht: ${shift.staffName}`}>
       <div className="space-y-4">
         {/* Shift Details */}
-        <div className="p-4 bg-gray-50 rounded-lg space-y-2">
+        <div
+          className="p-4 bg-gray-50 rounded-lg space-y-2 border-l-4"
+          style={{ borderLeftColor: shiftColor }}
+        >
           <div className="flex justify-between">
             <span className="text-sm text-gray-600">Datum:</span>
             <span className="text-sm font-medium">

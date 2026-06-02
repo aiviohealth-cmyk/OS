@@ -1,4 +1,4 @@
-interface StatusPillProps {
+export interface StatusPillProps {
   status: "active" | "inactive" | "draft" | "planned" | "live" | "conflict" | "waiting";
   size?: "sm" | "md";
   className?: string;
@@ -49,7 +49,12 @@ const STATUS_CONFIG = {
   },
 } as const;
 
-export function StatusPill({ status, size = "md", className = "" }: StatusPillProps) {
+export function StatusPill({
+  status,
+  size = "md",
+  className = "",
+  children,
+}: StatusPillProps & { children?: React.ReactNode }) {
   const config = STATUS_CONFIG[status];
   if (!config) return null;
 
@@ -64,6 +69,7 @@ export function StatusPill({ status, size = "md", className = "" }: StatusPillPr
         borderColor: `var(${config.border})`,
       }}
     >
+      {children}
       {config.label}
     </span>
   );

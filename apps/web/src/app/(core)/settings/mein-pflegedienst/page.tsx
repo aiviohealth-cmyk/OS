@@ -984,12 +984,13 @@ function LeistungenTab({ onSaved }: { onSaved: (msg: string) => void }) {
                   <div className="flex items-center gap-2 flex-wrap">
                     <span className="text-xs font-mono text-gray-500">{lk.lkNumber}</span>
                     <span
-                      className={`text-xs px-1.5 py-0.5 rounded font-medium ${
+                      className={`text-xs px-2 py-1 rounded-full font-medium border ${
                         lk.sgbType === "XI"
-                          ? "bg-purple-100 text-purple-700 dark:bg-purple-950 dark:text-purple-300"
-                          : "bg-orange-100 text-orange-700 dark:bg-orange-950 dark:text-orange-300"
+                          ? "border-[var(--lg-sgb11)] text-[var(--lg-sgb11)]"
+                          : "border-[var(--lg-sgb5)] text-[var(--lg-sgb5)]"
                       }`}
                     >
+                      <span className="font-semibold mr-0.5">§</span>
                       SGB {lk.sgbType}
                     </span>
                   </div>

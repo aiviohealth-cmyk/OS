@@ -10,6 +10,7 @@ export interface StaffMember {
   qualifications: string[];
   licensedNurse: boolean;
   careAssistant: boolean;
+  active: boolean;
   updatedAt: Date;
 }
 
@@ -21,6 +22,7 @@ const mockStaff: StaffMember[] = [
     qualifications: ["Altenpflege", "Palliativpflege"],
     licensedNurse: true,
     careAssistant: false,
+    active: true,
     updatedAt: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000),
   },
   {
@@ -30,6 +32,7 @@ const mockStaff: StaffMember[] = [
     qualifications: ["Grundpflege"],
     licensedNurse: false,
     careAssistant: true,
+    active: true,
     updatedAt: new Date(),
   },
   {
@@ -39,6 +42,7 @@ const mockStaff: StaffMember[] = [
     qualifications: ["Altenpflege", "Wundmanagement", "Palliativpflege"],
     licensedNurse: true,
     careAssistant: false,
+    active: true,
     updatedAt: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000),
   },
 ];

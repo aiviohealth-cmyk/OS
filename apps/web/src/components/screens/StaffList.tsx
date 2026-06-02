@@ -7,6 +7,7 @@ import { Button } from "../atoms/Button";
 import { Input } from "../atoms/Input";
 import { Card, CardContent, CardHeader } from "../molecules/Card";
 import { Modal } from "../molecules/Modal";
+import { StatusPill } from "../ui/StatusPill";
 
 interface StaffListProps {
   onStaffSelect?: (staffId: string) => void;
@@ -280,6 +281,8 @@ const StaffListImpl: React.FC<StaffListProps> = ({ onStaffSelect }) => {
                   <div className="flex items-start justify-between">
                     <h3 className="text-h3 font-semibold">{member.name}</h3>
                     <div className="flex items-center gap-2">
+                      <StatusPill status={member.active ? "active" : "inactive"} size="sm" />
+
                       <button
                         type="button"
                         onClick={() => setEditingStaff(member)}

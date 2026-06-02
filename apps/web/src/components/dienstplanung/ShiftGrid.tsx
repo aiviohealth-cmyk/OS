@@ -10,12 +10,21 @@ import {
 import { useQuery } from "@tanstack/react-query";
 
 const SHIFT_TYPE_COLORS: Record<ShiftType, string> = {
-  morning: "bg-[var(--shift-early)]",
-  afternoon: "bg-[var(--shift-late)]",
-  evening: "bg-[var(--shift-night)]",
-  night: "bg-[var(--shift-night)]",
-  on_call: "bg-[var(--shift-standby)]",
-  custom: "bg-[var(--shift-other)]",
+  morning: "text-white",
+  afternoon: "text-white",
+  evening: "text-white",
+  night: "text-white",
+  on_call: "text-white",
+  custom: "text-white",
+};
+
+const SHIFT_TYPE_BG_COLORS: Record<ShiftType, string> = {
+  morning: "var(--shift-early)",
+  afternoon: "var(--shift-late)",
+  evening: "var(--shift-night)",
+  night: "var(--shift-night)",
+  on_call: "var(--shift-night)",
+  custom: "var(--shift-early)",
 };
 
 const SHIFT_TYPE_LABELS: Record<ShiftType, string> = {
@@ -120,7 +129,7 @@ export function ShiftGrid({
                 {/* SOLL/IST header columns */}
                 {compact ? null : (
                   <>
-                    <th className="border-b border-l border-gray-200 px-4 py-3 text-center text-xs font-medium text-gray-500 bg-brand-mist min-w-[4rem]">
+                    <th className="border-b border-l border-gray-200 px-4 py-3 text-center text-xs font-medium text-gray-500 bg-blue-50 min-w-[4rem]">
                       SOLL (h)
                     </th>
                     <th className="border-b border-l border-gray-200 px-4 py-3 text-center text-xs font-medium text-gray-500 bg-green-50 min-w-[4rem]">
@@ -153,12 +162,13 @@ export function ShiftGrid({
                       <td key={key} className="border-r border-b border-gray-200 p-1">
                         <button
                           type="button"
-                          className={`w-full h-full min-h-[2.5rem] cursor-pointer hover:bg-brand-mist transition-colors text-left ${compact ? "min-h-[2rem]" : ""}`}
+                          className={`w-full h-full min-h-[2.5rem] cursor-pointer hover:bg-blue-50 transition-colors text-left ${compact ? "min-h-[2rem]" : ""}`}
                           onClick={() => onCellClick?.(staff.id, date, shift)}
                         >
                           {shift ? (
                             <div
-                              className={`${SHIFT_TYPE_COLORS[shift.shiftType]} text-white text-xs p-2 rounded shadow-sm h-full`}
+                              className={`${SHIFT_TYPE_COLORS[shift.shiftType]} text-xs p-2 rounded shadow-sm h-full`}
+                              style={{ backgroundColor: SHIFT_TYPE_BG_COLORS[shift.shiftType] }}
                             >
                               <div className="font-medium text-xs">
                                 {SHIFT_TYPE_LABELS[shift.shiftType]}
@@ -227,7 +237,7 @@ function SollIstCell({ staffId, sollIstEntry }: SollIstCellProps) {
   if (!sollIstEntry) {
     return (
       <>
-        <td className="border-r border-b border-gray-200 px-4 py-3 text-center text-sm text-gray-600 bg-brand-mist">
+        <td className="border-r border-b border-gray-200 px-4 py-3 text-center text-sm text-gray-600 bg-blue-50">
           –
         </td>
         <td className="border-r border-b border-gray-200 px-4 py-3 text-center text-sm text-gray-600 bg-green-50">
@@ -246,7 +256,7 @@ function SollIstCell({ staffId, sollIstEntry }: SollIstCellProps) {
 
   return (
     <>
-      <td className="border-r border-b border-gray-200 px-4 py-3 text-center text-sm font-medium text-gray-700 bg-brand-mist">
+      <td className="border-r border-b border-gray-200 px-4 py-3 text-center text-sm font-medium text-gray-700 bg-blue-50">
         {sollHours.toFixed(1)}
       </td>
       <td className="border-r border-b border-gray-200 px-4 py-3 text-center text-sm font-medium text-gray-700 bg-green-50">
