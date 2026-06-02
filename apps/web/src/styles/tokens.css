@@ -1,9 +1,9 @@
 /* Brand Guide v1.0.8: Complete Token Set */
 
 :root {
-  /* Tab Active State */
-  --tab-active-text: var(--primary-700);
-  --tab-active-underline: var(--primary-500);
+  /* Tab Active State — BG v1.0.12: Brand-Ink underline, no var(--blue) */
+  --tab-active-text: var(--brand-ink);
+  --tab-active-underline: var(--brand-ink);
 
   /* Brand Core Colors */
   --brand-ink: #0a0a0f;
@@ -12,10 +12,10 @@
   --surface-warm-1: #fcfcfa;
   --surface-warm-2: #f8f6f1;
 
-  /* Semantic Colors */
+  /* Semantic Colors — BG v1.0.12: Success #10b981, Warning #f97316 */
   --color-success: #10b981;
   --color-danger: #dc2626;
-  --color-warning: #f59e0b;
+  --color-warning: #f97316;
   --color-info: #2563eb;
 
   /* AI Gradient (ONLY for .btn-ai) */
@@ -75,4 +75,8 @@
   --lg-sgb5: #10b981;
   --lg-privat: #b87a1a;
   --lg-selbstzahler: #6b7280;
+
+  /* KPI Card — BG v1.0.12: 8px radius, 12px (4px-grid) padding */
+  --radius-kpi-card: 8px;
+  --space-kpi-padding: 12px;
 }
