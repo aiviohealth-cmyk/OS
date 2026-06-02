@@ -1,0 +1,231 @@
+"use client";
+
+import { Logo } from "@/components/atoms/Logo";
+import { HierarchyDropdown } from "@/components/molecules/HierarchyDropdown";
+import { RechteprofilBadge } from "@/components/ui/RechteprofilBadge";
+import { useAuth } from "@/hooks/useAuth";
+import { ROLES } from "@/lib/auth";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
+
+interface NavItem {
+  href: string;
+  label: string;
+  exact?: boolean;
+}
+
+interface NavGroup {
+  label: string;
+  items: NavItem[];
+}
+
+const NAV_GROUPS: NavGroup[] = [
+  {
+    label: "ÜBERSICHT",
+    items: [
+      { href: "/dashboard", label: "Dashboard", exact: true },
+      { href: "/mein-tag", label: "Mein Tag", exact: false },
+      { href: "/benachrichtigungen", label: "Benachrichtigungen", exact: false },
+    ],
+  },
+  {
+    label: "PFLEGEPROZESS",
+    items: [
+      { href: "/klienten", label: "Klient:innen", exact: false },
+      { href: "/planning", label: "Touren", exact: false },
+      { href: "/dokumentation", label: "Dokumentation", exact: false },
+      { href: "/mdk-vorbereitung", label: "MDK-Vorbereitung", exact: false },
+    ],
+  },
+  {
+    label: "VERWALTUNG",
+    items: [
+      { href: "/mitarbeitende", label: "Mitarbeiter", exact: false },
+      { href: "/dienstplanung", label: "Dienstplan", exact: false },
+      { href: "/abrechnung", label: "Abrechnung", exact: false },
+      { href: "/reporting", label: "Reports", exact: false },
+      { href: "/settings/mein-pflegedienst", label: "Einstellungen", exact: false },
+    ],
+  },
+];
+
+const EXTENDED_NAV_GROUPS: NavGroup[] = [
+  ...NAV_GROUPS.slice(0, 2),
+  {
+    label: "VERWALTUNG",
+    items: [
+      { href: "/mitarbeitende", label: "Mitarbeiter", exact: false },
+      { href: "/dienstplanung", label: "Dienstplan", exact: false },
+      { href: "/abrechnung", label: "Abrechnung", exact: false },
+      { href: "/reporting", label: "Reports", exact: false },
+      { href: "/fuhrpark", label: "Fuhrpark", exact: false },
+      { href: "/settings/mein-pflegedienst", label: "Einstellungen", exact: false },
+    ],
+  },
+];
+
+function mapRoleToMarker(role: string): "GF" | "PDL" | "PFK" | "PHK" | "VW" {
+  const roleMap: Record<string, "GF" | "PDL" | "PFK" | "PHK" | "VW"> = {
+    admin: "GF",
+    coordinator: "PDL",
+    caregiver: "PFK",
+    pflegehilfe: "PHK",
+    billing: "VW",
+  };
+  return roleMap[role] || "VW";
+}
+
+interface MobileDrawerProps {
+  isOpen: boolean;
+  onClose: () => void;
+}
+
+export function MobileDrawer({ isOpen, onClose }: MobileDrawerProps) {
+  const pathname = usePathname();
+  const { user } = useAuth();
+  const drawerRef = useRef<HTMLDivElement>(null);
+
+  const isExtended = user && (user.role === ROLES.GF || user.role === ROLES.PDL);
+  const groups = isExtended ? EXTENDED_NAV_GROUPS : NAV_GROUPS;
+
+  const roleMarker = user ? mapRoleToMarker(user.role) : null;
+  const initials = user
+    ? `${user.firstName?.[0] ?? ""}${user.lastName?.[0] ?? ""}`.toUpperCase()
+    : "?";
+
+  // Close on escape key
+  useEffect(() => {
+    if (!isOpen) return;
+
+    function handleEscape(e: KeyboardEvent) {
+      if (e.key === "Escape") onClose();
+    }
+
+    document.addEventListener("keydown", handleEscape);
+    document.body.style.overflow = "hidden";
+
+    return () => {
+      document.removeEventListener("keydown", handleEscape);
+      document.body.style.overflow = "";
+    };
+  }, [isOpen, onClose]);
+
+  // Prevent body scroll when open
+  useEffect(() => {
+    if (isOpen) {
+      document.body.style.overflow = "hidden";
+    } else {
+      document.body.style.overflow = "";
+    }
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [isOpen]);
+
+  return (
+    <>
+      {/* Scrim */}
+      {isOpen && (
+        <button
+          type="button"
+          className="fixed inset-0 bg-black/40 z-50 md:hidden cursor-default"
+          onClick={onClose}
+          aria-label="Menü schließen"
+        />
+      )}
+
+      {/* Drawer */}
+      <div
+        ref={drawerRef}
+        className={`fixed top-0 left-0 h-full w-[80%] max-w-[320px] bg-white z-50 md:hidden transform transition-transform duration-240 ease-out ${
+          isOpen ? "translate-x-0" : "-translate-x-full"
+        }`}
+      >
+        <div className="flex flex-col h-full">
+          {/* Header */}
+          <div className="p-4 border-b border-gray-200">
+            <div className="flex items-center justify-between mb-3">
+              <Logo className="h-8 w-auto" variant="product" />
+              <button
+                type="button"
+                onClick={onClose}
+                aria-label="Menü schließen"
+                className="p-2 min-h-[44px] min-w-[44px] flex items-center justify-center"
+              >
+                <svg
+                  aria-hidden="true"
+                  className="w-6 h-6 text-gray-600"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                  strokeWidth={2}
+                >
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+            <HierarchyDropdown />
+          </div>
+
+          {/* Navigation */}
+          <nav className="flex-1 overflow-y-auto py-4">
+            {groups.map((group) => (
+              <div key={group.label} className="mb-4">
+                <h3 className="px-4 mb-2 text-xs font-semibold text-gray-500 uppercase tracking-wider">
+                  {group.label}
+                </h3>
+                <ul>
+                  {group.items.map((item) => {
+                    const active = isActive(pathname, item.href, item.exact ?? false);
+                    return (
+                      <li key={item.href}>
+                        <Link
+                          href={item.href}
+                          aria-current={active ? "page" : undefined}
+                          onClick={onClose}
+                          className={`flex items-center h-11 px-4 text-sm font-medium transition-colors ${
+                            active
+                              ? "bg-brand-mist text-brand-ink border-l-[3px] border-brand-ink"
+                              : "text-gray-600 hover:bg-gray-50 border-l-[3px] border-transparent"
+                          }`}
+                        >
+                          {item.label}
+                        </Link>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            ))}
+          </nav>
+
+          {/* Footer */}
+          <div className="p-4 border-t border-gray-200">
+            {user && (
+              <div className="flex items-center gap-3">
+                <div className="w-11 h-11 rounded-full bg-brand-ink text-white flex items-center justify-center text-sm font-semibold shrink-0">
+                  {initials}
+                </div>
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm font-medium text-gray-900 truncate">
+                    {user.firstName} {user.lastName}
+                  </p>
+                  <div className="flex items-center gap-2">
+                    <span className="text-xs text-gray-500">{user.role}</span>
+                    {roleMarker && <RechteprofilBadge role={roleMarker} size="sm" />}
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    </>
+  );
+}
+
+function isActive(pathname: string | null, href: string, exact: boolean): boolean {
+  if (!pathname) return false;
+  return exact ? pathname === href : pathname.startsWith(href);
+}

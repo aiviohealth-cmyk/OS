@@ -1,5 +1,6 @@
 interface LogoProps {
   className?: string;
+  variant?: string;
 }
 
 export function Logo({ className }: LogoProps) {

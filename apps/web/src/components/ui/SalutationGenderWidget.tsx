@@ -73,13 +73,13 @@ export function SalutationGenderWidget({
     return (
       <div className="space-y-3">
         <div>
-          <label className={LABEL_CLASS}>Anrede</label>
+          <span className={LABEL_CLASS}>Anrede</span>
           <div className="px-3 py-2 text-sm rounded-md border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 text-gray-900 dark:text-gray-50">
             {SALUTATION_OPTIONS.find((o) => o.value === salutation)?.label || "-"}
           </div>
         </div>
         <div>
-          <label className={LABEL_CLASS}>Geschlecht</label>
+          <span className={LABEL_CLASS}>Geschlecht</span>
           <div className="px-3 py-2 text-sm rounded-md border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 text-gray-900 dark:text-gray-50">
             {GENDER_OPTIONS.find((o) => o.value === gender)?.label || "-"}
           </div>
