@@ -42,7 +42,7 @@ export function LKSelect({
             disabled={disabled}
             className={`p-2 text-sm rounded border transition text-left ${
               value === lk.id
-                ? "bg-[var(--color-info)] text-white border-[var(--brand-ink)]"
+                ? "bg-[var(--brand-ink)] text-white border-[var(--brand-ink)]"
                 : "bg-gray-50 text-gray-900 border-gray-300 hover:bg-gray-100"
             } ${disabled ? "opacity-50 cursor-not-allowed" : ""}`}
           >

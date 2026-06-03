@@ -105,8 +105,8 @@
   --form-bg: var(--white);
   --form-text: var(--brand-ink);
   --form-placeholder: var(--gray-500);
-  --form-ring: var(--color-info);
-  --toggle-track-on: var(--color-info);
+  --form-ring: var(--brand-ink);
+  --toggle-track-on: var(--brand-ink);
   --toggle-track-off: var(--gray-300);
   --toggle-thumb: var(--white);
 

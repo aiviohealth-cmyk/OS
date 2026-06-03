@@ -289,7 +289,7 @@ function LebenTab({
           id="lebensgeschichte"
           value={localValue}
           onChange={(e) => setLocalValue(e.target.value)}
-          className="w-full rounded-md border-gray-300 shadow-sm focus:border-[var(--brand-ink)] focus:ring-[var(--color-info)] text-sm"
+          className="w-full rounded-md border-gray-300 shadow-sm focus:border-[var(--brand-ink)] focus:ring-[var(--brand-ink)] text-sm"
           rows={12}
           placeholder="Erzählen Sie die Geschichte des Klienten..."
         />
@@ -354,7 +354,7 @@ function VorliebenTab({
             value={inputValue}
             onChange={(e) => setInputValue(e.target.value)}
             onKeyPress={(e) => e.key === "Enter" && handleAddTag()}
-            className="flex-1 rounded-md border-gray-300 shadow-sm focus:border-[var(--brand-ink)] focus:ring-[var(--color-info)] text-sm"
+            className="flex-1 rounded-md border-gray-300 shadow-sm focus:border-[var(--brand-ink)] focus:ring-[var(--brand-ink)] text-sm"
             placeholder="Vorliebe eingeben..."
           />
           <button
@@ -423,7 +423,7 @@ function RessourcenTab({
           id="ressourcen"
           value={localValue}
           onChange={(e) => setLocalValue(e.target.value)}
-          className="w-full rounded-md border-gray-300 shadow-sm focus:border-[var(--brand-ink)] focus:ring-[var(--color-info)] text-sm"
+          className="w-full rounded-md border-gray-300 shadow-sm focus:border-[var(--brand-ink)] focus:ring-[var(--brand-ink)] text-sm"
           rows={8}
           placeholder="Welche Ressourcen und Fähigkeiten hat der Klient?"
         />
@@ -473,7 +473,7 @@ function KontakteTab({
           id="kontakte"
           value={localValue}
           onChange={(e) => setLocalValue(e.target.value)}
-          className="w-full rounded-md border-gray-300 shadow-sm focus:border-[var(--brand-ink)] focus:ring-[var(--color-info)] text-sm"
+          className="w-full rounded-md border-gray-300 shadow-sm focus:border-[var(--brand-ink)] focus:ring-[var(--brand-ink)] text-sm"
           rows={8}
           placeholder="Wichtige Kontakte und Beziehungen..."
         />

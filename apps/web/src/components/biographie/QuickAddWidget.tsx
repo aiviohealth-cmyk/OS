@@ -71,7 +71,7 @@ export function QuickAddWidget({ activeTab, onSave, onClose }: QuickAddWidgetPro
             id="quickadd-bereich"
             value={selectedTab}
             onChange={(e) => setSelectedTab(e.target.value)}
-            className="w-full rounded-md border-gray-300 shadow-sm focus:border-[var(--brand-ink)] focus:ring-[var(--color-info)] text-sm"
+            className="w-full rounded-md border-gray-300 shadow-sm focus:border-[var(--brand-ink)] focus:ring-[var(--brand-ink)] text-sm"
           >
             {Object.entries(TAB_FIELDS).map(([value, label]) => (
               <option key={value} value={value}>
@@ -89,7 +89,7 @@ export function QuickAddWidget({ activeTab, onSave, onClose }: QuickAddWidgetPro
             id="quickadd-inhalt"
             value={inhalt}
             onChange={(e) => setInhalt(e.target.value)}
-            className="w-full rounded-md border-gray-300 shadow-sm focus:border-[var(--brand-ink)] focus:ring-[var(--color-info)] text-sm"
+            className="w-full rounded-md border-gray-300 shadow-sm focus:border-[var(--brand-ink)] focus:ring-[var(--brand-ink)] text-sm"
             rows={4}
             placeholder="Schnelleintrag für den aktuellen Besuch..."
           />

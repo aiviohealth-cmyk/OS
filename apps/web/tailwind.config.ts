@@ -51,16 +51,16 @@ const config: Config = {
         success: "var(--color-success)",
         danger: "var(--color-danger)",
         warning: "var(--color-warning)",
-        info: "var(--color-info)",
-        // Blue alias (maps to info color for Brand Guide compliance)
+        info: "var(--brand-ink)",
+        // Blue alias (maps to brand-ink for Brand Guide compliance)
         blue: {
           50: "var(--gray-50)",
           100: "var(--gray-100)",
           200: "var(--gray-200)",
           300: "var(--gray-300)",
-          400: "var(--color-info)",
-          500: "var(--color-info)",
-          600: "var(--color-info)",
+          400: "var(--brand-ink)",
+          500: "var(--brand-ink)",
+          600: "var(--brand-ink)",
           700: "var(--brand-slate)",
           800: "var(--brand-slate)",
           900: "var(--brand-ink)",

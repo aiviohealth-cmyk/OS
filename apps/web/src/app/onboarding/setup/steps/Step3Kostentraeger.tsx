@@ -107,7 +107,7 @@ export default function Step3Kostentraeger({ data, onNext, onBack }: Props) {
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Kostenträger oder IK-Nummer suchen…"
-          className="w-full px-3 py-3 text-sm rounded-lg border border-gray-300 bg-white text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[var(--color-info)] focus:border-transparent min-h-[44px]"
+          className="w-full px-3 py-3 text-sm rounded-lg border border-gray-300 bg-white text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-transparent min-h-[44px]"
         />
       </div>
 
@@ -219,7 +219,7 @@ export default function Step3Kostentraeger({ data, onNext, onBack }: Props) {
         <button
           type="button"
           onClick={handleNext}
-          className="flex-1 min-h-[48px] bg-[var(--brand-ink)] text-white rounded-lg text-sm font-medium hover:bg-[var(--brand-slate)] active:bg-[var(--brand-slate)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-info)] focus-visible:ring-offset-2"
+          className="flex-1 min-h-[48px] bg-[var(--brand-ink)] text-white rounded-lg text-sm font-medium hover:bg-[var(--brand-slate)] active:bg-[var(--brand-slate)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-ink)] focus-visible:ring-offset-2"
         >
           Weiter →
         </button>

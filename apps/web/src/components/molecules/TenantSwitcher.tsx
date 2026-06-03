@@ -101,7 +101,7 @@ export function TenantSwitcher() {
                   <span
                     className={`w-2 h-2 rounded-full shrink-0 ${
                       t.id === activeTenant?.id
-                        ? "bg-[var(--color-info)]"
+                        ? "bg-[var(--brand-ink)]"
                         : "bg-gray-300 dark:bg-gray-600"
                     }`}
                     aria-hidden="true"

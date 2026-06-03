@@ -55,7 +55,7 @@ export function FotoGalerie({ patientId }: FotoGalerieProps) {
             key={photo.id}
             type="button"
             onClick={() => setSelectedPhoto(photo)}
-            className="group relative aspect-square rounded-lg overflow-hidden border border-gray-200 hover:border-[var(--brand-ink)] focus:outline-none focus:ring-2 focus:ring-[var(--color-info)]"
+            className="group relative aspect-square rounded-lg overflow-hidden border border-gray-200 hover:border-[var(--brand-ink)] focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)]"
           >
             <img
               src={photo.thumbnail_url || photo.url}

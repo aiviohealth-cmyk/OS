@@ -352,7 +352,7 @@ function OrgTab({
               <AddressAutocomplete
                 inputId="form-strasse-hausnummer"
                 value={form.strasseHausnummer}
-                inputClass="w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-50 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-info)]"
+                inputClass="w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-50 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)]"
                 placeholder="Musterstraße 1"
                 onChange={(value) => {
                   set("strasseHausnummer", value);
@@ -593,7 +593,7 @@ function PrivatleistungModal({
             value={form.description}
             onChange={(e) => set("description", e.target.value)}
             rows={2}
-            className="w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-50 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-info)] resize-none"
+            className="w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-50 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)] resize-none"
             placeholder="Optionale Beschreibung…"
           />
         </div>
@@ -618,7 +618,7 @@ function PrivatleistungModal({
               onChange={(e) =>
                 set("unitType", e.target.value as PrivatleistungFormData["unitType"])
               }
-              className="w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-50 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-info)]"
+              className="w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-50 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)]"
             >
               <option value="einsatz">Einsatz</option>
               <option value="stunde">Stunde</option>
@@ -1007,7 +1007,7 @@ function LeistungenTab({ onSaved }: { onSaved: (msg: string) => void }) {
                             if (e.key === "Enter") handleEditSave();
                             if (e.key === "Escape") handleEditCancel();
                           }}
-                          className="w-16 px-1 py-0.5 border border-[var(--brand-ink)] rounded text-gray-900 dark:text-gray-50 bg-white dark:bg-gray-800 focus:outline-none focus:ring-1 focus:ring-[var(--color-info)]"
+                          className="w-16 px-1 py-0.5 border border-[var(--brand-ink)] rounded text-gray-900 dark:text-gray-50 bg-white dark:bg-gray-800 focus:outline-none focus:ring-1 focus:ring-[var(--brand-ink)]"
                         />
                       ) : (
                         <button
@@ -1190,7 +1190,7 @@ function LeistungenTab({ onSaved }: { onSaved: (msg: string) => void }) {
                   type="number"
                   value={editingValue}
                   onChange={(e) => setEditingValue(e.target.value)}
-                  className="w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-50 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-info)]"
+                  className="w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-50 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)]"
                   placeholder={selectedLk.timeMinutes.toString()}
                 />
                 <p className="text-xs text-gray-500 mt-1">
@@ -1361,7 +1361,7 @@ function PunktwerteDialog({
             id="sgb-typ"
             value={form.sgbTyp}
             onChange={(e) => set("sgbTyp", e.target.value as "XI" | "V")}
-            className="w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-50 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-info)]"
+            className="w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-50 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)]"
           >
             <option value="XI">SGB XI – Pflegeversicherung</option>
             <option value="V">SGB V – Krankenversicherung</option>
@@ -1658,7 +1658,7 @@ function VehicleModal({
             id="vehicle-type"
             value={form.type}
             onChange={(e) => set("type", e.target.value)}
-            className="w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-50 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-info)]"
+            className="w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-50 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)]"
           >
             {(["pkw", "e_pkw", "transporter", "kleinbus", "roller", "other"] as const).map((t) => (
               <option key={t} value={t}>
@@ -1685,7 +1685,7 @@ function VehicleModal({
               id="vehicle-status"
               value={form.status}
               onChange={(e) => set("status", e.target.value)}
-              className="w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-50 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-info)]"
+              className="w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-50 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)]"
             >
               <option value="active">Aktiv</option>
               <option value="inactive">Inaktiv</option>
@@ -1705,7 +1705,7 @@ function VehicleModal({
             value={form.notes}
             onChange={(e) => set("notes", e.target.value)}
             rows={2}
-            className="w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-50 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-info)] resize-none"
+            className="w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-50 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)] resize-none"
             placeholder="Optionale Notizen…"
           />
         </div>

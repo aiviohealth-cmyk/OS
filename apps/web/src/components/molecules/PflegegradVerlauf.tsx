@@ -202,7 +202,7 @@ export function PflegegradVerlauf({ patientId }: PflegegradVerlaufProps) {
                     id="pflegegrad-select"
                     value={selectedGrad}
                     onChange={(e) => setSelectedGrad(e.target.value as PflegeGrad)}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-info)]"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)]"
                     required
                   >
                     {PFLEGEGRAD_OPTIONS.map((opt) => (
@@ -225,7 +225,7 @@ export function PflegegradVerlauf({ patientId }: PflegegradVerlaufProps) {
                     type="date"
                     value={gueltigAb}
                     onChange={(e) => setGueltigAb(e.target.value)}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-info)]"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)]"
                     required
                   />
                 </div>
@@ -242,7 +242,7 @@ export function PflegegradVerlauf({ patientId }: PflegegradVerlaufProps) {
                     type="date"
                     value={gueltigBis}
                     onChange={(e) => setGueltigBis(e.target.value)}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-info)]"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)]"
                     placeholder="Leer lassen für aktuell"
                   />
                   <p className="text-xs text-gray-500 mt-1">

@@ -85,7 +85,7 @@ export function DemenzbogenForm({ clientId, onSuccess }: DemenzbogenFormProps) {
           max={30}
           value={cognitiveScore}
           onChange={(e) => setScore(Number(e.target.value))}
-          className="w-full md:w-32 px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[var(--color-info)] focus:border-[var(--brand-ink)]"
+          className="w-full md:w-32 px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-[var(--brand-ink)]"
           required
         />
         <p className="text-xs text-gray-500">Skala 0-30 (höher = besser)</p>
@@ -100,7 +100,7 @@ export function DemenzbogenForm({ clientId, onSuccess }: DemenzbogenFormProps) {
           type="date"
           value={assessmentDate}
           onChange={(e) => setAssessmentDate(e.target.value)}
-          className="w-full md:w-48 px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[var(--color-info)] focus:border-[var(--brand-ink)]"
+          className="w-full md:w-48 px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-[var(--brand-ink)]"
           required
         />
       </div>
@@ -114,7 +114,7 @@ export function DemenzbogenForm({ clientId, onSuccess }: DemenzbogenFormProps) {
           value={biographyData}
           onChange={(e) => setBiographyData(e.target.value)}
           rows={4}
-          className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[var(--color-info)] focus:border-[var(--brand-ink)]"
+          className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-[var(--brand-ink)]"
           placeholder="Wichtige biografische Informationen, Lebensereignisse, Präferenzen..."
         />
       </div>
@@ -128,7 +128,7 @@ export function DemenzbogenForm({ clientId, onSuccess }: DemenzbogenFormProps) {
           type="date"
           value={nextAssessmentDate}
           onChange={(e) => setNextAssessmentDate(e.target.value)}
-          className="w-full md:w-48 px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[var(--color-info)] focus:border-[var(--brand-ink)]"
+          className="w-full md:w-48 px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-[var(--brand-ink)]"
           required
         />
       </div>

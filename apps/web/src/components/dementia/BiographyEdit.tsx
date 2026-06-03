@@ -72,7 +72,7 @@ export function BiographyEdit({
           value={content}
           onChange={(e) => setContent(e.target.value)}
           rows={8}
-          className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[var(--color-info)] focus:border-[var(--brand-ink)]"
+          className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-[var(--brand-ink)]"
           placeholder="Lebensgeschichte, wichtige Ereignisse, Präferenzen, Hobbys, Familie..."
           required
         />

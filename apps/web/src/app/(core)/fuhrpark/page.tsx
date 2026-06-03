@@ -313,7 +313,7 @@ export default function FuhrparkPage() {
               id="status-filter"
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value as Vehicle["status"] | "")}
-              className="w-full border border-gray-300 rounded px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-[var(--color-info)]"
+              className="w-full border border-gray-300 rounded px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)]"
             >
               <option value="">Alle</option>
               <option value="active">Aktiv</option>
@@ -334,7 +334,7 @@ export default function FuhrparkPage() {
               id="capacity-filter"
               value={capacityFilter}
               onChange={(e) => setCapacityFilter(e.target.value as typeof capacityFilter)}
-              className="w-full border border-gray-300 rounded px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-[var(--color-info)]"
+              className="w-full border border-gray-300 rounded px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)]"
             >
               <option value="">Alle</option>
               <option value="≤4">≤4 Plätze</option>

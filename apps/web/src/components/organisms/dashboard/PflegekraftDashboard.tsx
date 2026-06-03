@@ -39,7 +39,7 @@ export function PflegekraftDashboard() {
 
   const zeitkontoData = kpis
     ? [
-        { name: "Gearbeitet", value: kpis.zeitkonto.workedMinutes, color: "var(--color-info)" },
+        { name: "Gearbeitet", value: kpis.zeitkonto.workedMinutes, color: "var(--brand-ink)" },
         {
           name: "Übrig",
           value: Math.max(0, kpis.zeitkonto.plannedMinutes - kpis.zeitkonto.workedMinutes),
@@ -78,7 +78,7 @@ export function PflegekraftDashboard() {
               <p className="text-xs text-gray-500 mt-1">Abgeschlossen</p>
             </div>
             <div className="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-700 p-4 text-center">
-              <p className="text-2xl font-bold text-info">{kpis?.touren.pending ?? 0}</p>
+              <p className="text-2xl font-bold text-brand-ink">{kpis?.touren.pending ?? 0}</p>
               <p className="text-xs text-gray-500 mt-1">Ausstehend</p>
             </div>
           </div>

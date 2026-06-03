@@ -129,7 +129,7 @@ export function ShiftGrid({
                 {/* SOLL/IST header columns */}
                 {compact ? null : (
                   <>
-                    <th className="border-b border-l border-gray-200 px-4 py-3 text-center text-xs font-medium text-gray-500 bg-blue-50 min-w-[4rem]">
+                    <th className="border-b border-l border-gray-200 px-4 py-3 text-center text-xs font-medium text-gray-500 bg-brand-mist min-w-[4rem]">
                       SOLL (h)
                     </th>
                     <th className="border-b border-l border-gray-200 px-4 py-3 text-center text-xs font-medium text-gray-500 bg-green-50 min-w-[4rem]">
@@ -162,7 +162,7 @@ export function ShiftGrid({
                       <td key={key} className="border-r border-b border-gray-200 p-1">
                         <button
                           type="button"
-                          className={`w-full h-full min-h-[2.5rem] cursor-pointer hover:bg-blue-50 transition-colors text-left ${compact ? "min-h-[2rem]" : ""}`}
+                          className={`w-full h-full min-h-[2.5rem] cursor-pointer hover:bg-brand-mist transition-colors text-left ${compact ? "min-h-[2rem]" : ""}`}
                           onClick={() => onCellClick?.(staff.id, date, shift)}
                         >
                           {shift ? (
@@ -237,7 +237,7 @@ function SollIstCell({ staffId, sollIstEntry }: SollIstCellProps) {
   if (!sollIstEntry) {
     return (
       <>
-        <td className="border-r border-b border-gray-200 px-4 py-3 text-center text-sm text-gray-600 bg-blue-50">
+        <td className="border-r border-b border-gray-200 px-4 py-3 text-center text-sm text-gray-600 bg-brand-mist">
           –
         </td>
         <td className="border-r border-b border-gray-200 px-4 py-3 text-center text-sm text-gray-600 bg-green-50">
@@ -256,7 +256,7 @@ function SollIstCell({ staffId, sollIstEntry }: SollIstCellProps) {
 
   return (
     <>
-      <td className="border-r border-b border-gray-200 px-4 py-3 text-center text-sm font-medium text-gray-700 bg-blue-50">
+      <td className="border-r border-b border-gray-200 px-4 py-3 text-center text-sm font-medium text-gray-700 bg-brand-mist">
         {sollHours.toFixed(1)}
       </td>
       <td className="border-r border-b border-gray-200 px-4 py-3 text-center text-sm font-medium text-gray-700 bg-green-50">

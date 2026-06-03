@@ -116,7 +116,7 @@ const QualificationsEditDialog: React.FC<QualificationsEditDialogProps> = ({
             aria-pressed={careAssistant}
             className={`px-3 py-1.5 rounded text-sm font-semibold transition-colors ${
               careAssistant
-                ? "bg-gray-100 text-[var(--brand-slate)] dark:bg-gray-900 dark:text-gray-200 ring-2 ring-[var(--color-info)]"
+                ? "bg-gray-100 text-[var(--brand-slate)] dark:bg-gray-900 dark:text-gray-200 ring-2 ring-[var(--brand-ink)]"
                 : "bg-gray-100 text-gray-500 dark:bg-gray-700 dark:text-gray-400"
             }`}
           >
@@ -228,7 +228,7 @@ const StaffListImpl: React.FC<StaffListProps> = ({ onStaffSelect }) => {
           <button
             type="button"
             onClick={() => setInviteOpen(true)}
-            className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[44px] bg-[var(--brand-ink)] text-white text-sm font-medium rounded-lg hover:bg-[var(--brand-slate)] active:bg-[var(--brand-slate)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-info)] focus-visible:ring-offset-2"
+            className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[44px] bg-[var(--brand-ink)] text-white text-sm font-medium rounded-lg hover:bg-[var(--brand-slate)] active:bg-[var(--brand-slate)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-ink)] focus-visible:ring-offset-2"
           >
             <svg className="w-4 h-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
               <path d="M8 9a3 3 0 100-6 3 3 0 000 6zM8 11a6 6 0 016 6H2a6 6 0 016-6zM16 7a1 1 0 10-2 0v1h-1a1 1 0 100 2h1v1a1 1 0 102 0v-1h1a1 1 0 100-2h-1V7z" />

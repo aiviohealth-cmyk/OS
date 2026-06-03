@@ -91,7 +91,7 @@ export function PflegeberichteTab({ patientId }: PflegeberichteTabProps) {
               type="date"
               value={skinInspection.date}
               onChange={(e) => setSkinInspection({ ...skinInspection, date: e.target.value })}
-              className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-[var(--brand-ink)] focus:ring-[var(--color-info)] sm:text-sm"
+              className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-[var(--brand-ink)] focus:ring-[var(--brand-ink)] sm:text-sm"
             />
           </div>
 
@@ -108,7 +108,7 @@ export function PflegeberichteTab({ patientId }: PflegeberichteTabProps) {
                   status: e.target.value as SkinInspection["status"],
                 })
               }
-              className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-[var(--brand-ink)] focus:ring-[var(--color-info)] sm:text-sm"
+              className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-[var(--brand-ink)] focus:ring-[var(--brand-ink)] sm:text-sm"
             >
               <option value="intakt">Intakt</option>
               <option value="gerötet">Gerötet</option>
@@ -132,7 +132,7 @@ export function PflegeberichteTab({ patientId }: PflegeberichteTabProps) {
                   onChange={(e) =>
                     setSkinInspection({ ...skinInspection, location: e.target.value })
                   }
-                  className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-[var(--brand-ink)] focus:ring-[var(--color-info)] sm:text-sm"
+                  className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-[var(--brand-ink)] focus:ring-[var(--brand-ink)] sm:text-sm"
                   placeholder="z.B. Kreuzbein, Ferse..."
                 />
               </div>
@@ -151,7 +151,7 @@ export function PflegeberichteTab({ patientId }: PflegeberichteTabProps) {
                         stage: e.target.value as SkinInspection["stage"],
                       })
                     }
-                    className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-[var(--brand-ink)] focus:ring-[var(--color-info)] sm:text-sm"
+                    className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-[var(--brand-ink)] focus:ring-[var(--brand-ink)] sm:text-sm"
                   >
                     <option value="">Bitte wählen...</option>
                     <option value="1">Grad 1: Nicht wegdrückbare Rötung</option>
@@ -184,7 +184,7 @@ export function PflegeberichteTab({ patientId }: PflegeberichteTabProps) {
               id="consent"
               checked={hasConsent}
               onChange={(e) => setHasConsent(e.target.checked)}
-              className="h-4 w-4 text-[var(--brand-ink)] focus:ring-[var(--color-info)] border-gray-300 rounded"
+              className="h-4 w-4 text-[var(--brand-ink)] focus:ring-[var(--brand-ink)] border-gray-300 rounded"
             />
             <label htmlFor="consent" className="text-sm text-gray-700">
               Einwilligung des Patienten/der Patientin zur Foto-Dokumentation liegt vor
@@ -200,7 +200,7 @@ export function PflegeberichteTab({ patientId }: PflegeberichteTabProps) {
             id="skin-notes"
             value={skinInspection.notes}
             onChange={(e) => setSkinInspection({ ...skinInspection, notes: e.target.value })}
-            className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-[var(--brand-ink)] focus:ring-[var(--color-info)] sm:text-sm"
+            className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-[var(--brand-ink)] focus:ring-[var(--brand-ink)] sm:text-sm"
             rows={2}
             placeholder="Beschreibung des Befunds..."
           />
@@ -215,7 +215,7 @@ export function PflegeberichteTab({ patientId }: PflegeberichteTabProps) {
           onChange={(e) => setEntry(e.target.value)}
           rows={4}
           placeholder="Bericht eingeben..."
-          className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm resize-none focus:ring-2 focus:ring-[var(--color-info)] focus:border-transparent"
+          className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm resize-none focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-transparent"
           disabled={saving}
         />
         <div className="flex justify-end gap-2 mt-3">

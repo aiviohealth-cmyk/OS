@@ -131,7 +131,7 @@ function ScanOverlay({ onClose }: { onClose: () => void }) {
           <button
             type="button"
             onClick={onClose}
-            className="w-full min-h-[48px] bg-[var(--brand-ink)] text-white rounded-lg text-sm font-medium hover:bg-[var(--brand-slate)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-info)]"
+            className="w-full min-h-[48px] bg-[var(--brand-ink)] text-white rounded-lg text-sm font-medium hover:bg-[var(--brand-slate)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-ink)]"
           >
             Datei hochladen →
           </button>
@@ -298,7 +298,7 @@ function DataGrid({
                   type="checkbox"
                   checked={row.selected}
                   onChange={() => onToggle(row.id)}
-                  className="w-4 h-4 accent-[var(--color-info)]"
+                  className="w-4 h-4 accent-[var(--brand-ink)]"
                   aria-label={`${row.vorname} ${row.nachname} auswählen`}
                 />
               </td>
@@ -308,7 +308,7 @@ function DataGrid({
                     type="text"
                     value={String(row[f.key] ?? "")}
                     onChange={(e) => onUpdate(row.id, f.key, e.target.value)}
-                    className="w-full px-1.5 py-1 rounded border border-transparent bg-transparent hover:border-gray-300 focus:border-gray-400 focus:outline-none focus:ring-1 focus:ring-[var(--color-info)] text-gray-900 min-h-[32px]"
+                    className="w-full px-1.5 py-1 rounded border border-transparent bg-transparent hover:border-gray-300 focus:border-gray-400 focus:outline-none focus:ring-1 focus:ring-[var(--brand-ink)] text-gray-900 min-h-[32px]"
                     aria-label={`${f.label} für ${row.vorname} ${row.nachname}`}
                   />
                 </td>
@@ -426,7 +426,7 @@ function DuplicateModal({
           <button
             type="button"
             onClick={handleConfirm}
-            className="w-full min-h-[48px] bg-[var(--brand-ink)] text-white rounded-xl text-sm font-medium hover:bg-[var(--brand-slate)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-info)]"
+            className="w-full min-h-[48px] bg-[var(--brand-ink)] text-white rounded-xl text-sm font-medium hover:bg-[var(--brand-slate)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-ink)]"
           >
             Bestätigen →
           </button>
@@ -657,7 +657,7 @@ export default function MigrationPanel({ onSkip, onDone }: Props) {
             <button
               type="button"
               onClick={() => setPhase("scanning")}
-              className="w-full min-h-[48px] bg-[var(--brand-ink)] text-white rounded-xl text-sm font-semibold hover:bg-[var(--brand-slate)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-info)]"
+              className="w-full min-h-[48px] bg-[var(--brand-ink)] text-white rounded-xl text-sm font-semibold hover:bg-[var(--brand-slate)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-ink)]"
             >
               Vorsysteme suchen
             </button>
@@ -749,7 +749,7 @@ export default function MigrationPanel({ onSkip, onDone }: Props) {
               type="button"
               onClick={() => startImport(true)}
               disabled={selectedCount === 0}
-              className="flex-1 min-h-[48px] bg-[var(--brand-ink)] text-white rounded-lg text-sm font-medium hover:bg-[var(--brand-slate)] disabled:opacity-50 disabled:cursor-not-allowed transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-info)]"
+              className="flex-1 min-h-[48px] bg-[var(--brand-ink)] text-white rounded-lg text-sm font-medium hover:bg-[var(--brand-slate)] disabled:opacity-50 disabled:cursor-not-allowed transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-ink)]"
             >
               Auswahl importieren ({selectedCount})
             </button>
@@ -814,7 +814,7 @@ export default function MigrationPanel({ onSkip, onDone }: Props) {
           <button
             type="button"
             onClick={onDone}
-            className="w-full min-h-[48px] bg-[var(--brand-ink)] text-white rounded-xl text-sm font-medium hover:bg-[var(--brand-slate)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-info)]"
+            className="w-full min-h-[48px] bg-[var(--brand-ink)] text-white rounded-xl text-sm font-medium hover:bg-[var(--brand-slate)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-ink)]"
           >
             Zum Dashboard →
           </button>

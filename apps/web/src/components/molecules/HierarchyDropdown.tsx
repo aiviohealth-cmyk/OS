@@ -96,7 +96,7 @@ export function HierarchyDropdown() {
                   <span
                     className={`w-2 h-2 rounded-full shrink-0 ${
                       activeTenantId === tenant.id
-                        ? "bg-[var(--color-info)]"
+                        ? "bg-[var(--brand-ink)]"
                         : "bg-gray-300 dark:bg-gray-600"
                     }`}
                     aria-hidden="true"
@@ -119,7 +119,7 @@ export function HierarchyDropdown() {
                     <span
                       className={`w-1.5 h-1.5 rounded-full shrink-0 ${
                         activeSubTenantId === st.id
-                          ? "bg-[var(--color-info)]"
+                          ? "bg-[var(--brand-ink)]"
                           : "bg-gray-300 dark:bg-gray-600"
                       }`}
                       aria-hidden="true"

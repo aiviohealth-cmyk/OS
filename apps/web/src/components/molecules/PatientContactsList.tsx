@@ -147,7 +147,7 @@ export function PatientContactsList({ patientId }: PatientContactsListProps) {
                   onChange={(e) =>
                     setEditingContact((prev) => prev && { ...prev, firstName: e.target.value })
                   }
-                  className="w-full px-3 py-1.5 border border-gray-300 rounded text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-info)]"
+                  className="w-full px-3 py-1.5 border border-gray-300 rounded text-sm focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)]"
                 />
               </div>
               <div>
@@ -164,7 +164,7 @@ export function PatientContactsList({ patientId }: PatientContactsListProps) {
                   onChange={(e) =>
                     setEditingContact((prev) => prev && { ...prev, lastName: e.target.value })
                   }
-                  className="w-full px-3 py-1.5 border border-gray-300 rounded text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-info)]"
+                  className="w-full px-3 py-1.5 border border-gray-300 rounded text-sm focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)]"
                 />
               </div>
             </div>
@@ -188,7 +188,7 @@ export function PatientContactsList({ patientId }: PatientContactsListProps) {
                       }
                   )
                 }
-                className="w-full px-3 py-1.5 border border-gray-300 rounded text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-info)]"
+                className="w-full px-3 py-1.5 border border-gray-300 rounded text-sm focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)]"
               >
                 {(Object.keys(RELATIONSHIP_LABELS) as ContactType[]).map((key) => (
                   <option key={key} value={key}>
@@ -213,7 +213,7 @@ export function PatientContactsList({ patientId }: PatientContactsListProps) {
                   onChange={(e) =>
                     setEditingContact((prev) => prev && { ...prev, phone: e.target.value })
                   }
-                  className="w-full px-3 py-1.5 border border-gray-300 rounded text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-info)]"
+                  className="w-full px-3 py-1.5 border border-gray-300 rounded text-sm focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)]"
                 />
               </div>
               <div>
@@ -230,7 +230,7 @@ export function PatientContactsList({ patientId }: PatientContactsListProps) {
                   onChange={(e) =>
                     setEditingContact((prev) => prev && { ...prev, email: e.target.value })
                   }
-                  className="w-full px-3 py-1.5 border border-gray-300 rounded text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-info)]"
+                  className="w-full px-3 py-1.5 border border-gray-300 rounded text-sm focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)]"
                 />
               </div>
             </div>
@@ -246,7 +246,7 @@ export function PatientContactsList({ patientId }: PatientContactsListProps) {
                   setEditingContact((prev) => prev && { ...prev, notes: e.target.value })
                 }
                 rows={3}
-                className="w-full px-3 py-1.5 border border-gray-300 rounded text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-info)]"
+                className="w-full px-3 py-1.5 border border-gray-300 rounded text-sm focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)]"
               />
             </div>
           </div>

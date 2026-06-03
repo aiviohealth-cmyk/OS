@@ -282,7 +282,7 @@ export default function Nutzerverwaltung() {
                 <button
                   type="button"
                   onClick={() => handleEditClick(user)}
-                  className="p-2 text-slate-500 hover:text-blue-600 dark:text-slate-400 dark:hover:text-blue-400 transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 rounded min-h-[44px] min-w-[44px]"
+                  className="p-2 text-slate-500 hover:text-brand-ink dark:text-slate-400 dark:hover:text-brand-ink transition-colors focus:outline-none focus:ring-2 focus:ring-brand-ink rounded min-h-[44px] min-w-[44px]"
                   aria-label="Bearbeiten"
                 >
                   <svg

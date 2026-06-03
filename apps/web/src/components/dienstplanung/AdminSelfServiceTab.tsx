@@ -26,7 +26,7 @@ export function AdminSelfServiceTab() {
             onClick={() => setSection(t.key)}
             className={`px-4 py-2 rounded-lg text-sm font-medium ${
               section === t.key
-                ? "bg-primary-600 text-white"
+                ? "bg-brand-mist text-brand-ink ring-1 ring-brand-ink/15"
                 : "bg-gray-100 text-gray-600 hover:bg-gray-200"
             }`}
           >

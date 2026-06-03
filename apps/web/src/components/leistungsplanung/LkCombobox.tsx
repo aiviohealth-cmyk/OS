@@ -70,7 +70,7 @@ export function LkCombobox({
           value={filter}
           onChange={(e) => setFilter(e.target.value)}
           placeholder="Suche nach LK-Nummer oder Name..."
-          className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[var(--color-info)] mb-3"
+          className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)] mb-3"
         />
 
         {isLoading ? (

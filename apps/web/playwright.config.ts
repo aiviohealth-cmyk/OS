@@ -11,6 +11,7 @@ export default defineConfig({
   retries: process.env.CI ? 2 : 0,
   workers: process.env.CI ? 1 : undefined,
   reporter: process.env.CI ? [["github"], ["html", { open: "never" }]] : "html",
+  globalSetup: require.resolve("./src/e2e/global-setup"),
   use: {
     baseURL,
     trace: "on-first-retry",
@@ -21,11 +22,11 @@ export default defineConfig({
   projects: [
     {
       name: "chromium",
-      use: { ...devices["Desktop Chrome"] },
+      use: { ...devices["Desktop Chrome"], storageState: "./.playwright/.auth/state.json" },
     },
     {
       name: "Mobile Chrome",
-      use: { ...devices["Pixel 5"] },
+      use: { ...devices["Pixel 5"], storageState: "./.playwright/.auth/state.json" },
     },
   ],
   // webServer only used when running against localhost (not staging)
@@ -37,8 +38,7 @@ export default defineConfig({
         timeout: 120_000,
         env: {
           // Minimal stubs so Next.js starts in CI without a real backend
-          NEXT_PUBLIC_API_URL:
-            process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000",
+          NEXT_PUBLIC_API_URL: process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000",
         },
       }
     : undefined,

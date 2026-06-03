@@ -189,7 +189,7 @@ export function PlausibilityCockpit({ claimId, onResolved, onCancel }: Plausibil
                     type="button"
                     onClick={() => resolveMutation.mutate(error.id)}
                     disabled={!overrideReasons[error.id] || resolveMutation.isPending}
-                    className="mt-2 w-full px-3 py-2 bg-[var(--color-info)] text-white text-sm font-medium rounded hover:bg-[var(--brand-ink)] disabled:opacity-50"
+                    className="mt-2 w-full px-3 py-2 bg-[var(--brand-ink)] text-white text-sm font-medium rounded hover:bg-[var(--brand-ink)] disabled:opacity-50"
                   >
                     {resolveMutation.isPending ? "Wird gespeichert..." : "Übersteuern"}
                   </button>

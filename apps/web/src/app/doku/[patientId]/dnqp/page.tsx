@@ -184,7 +184,7 @@ export default function DnqpPage() {
                 type="date"
                 value={form.assessmentDate}
                 onChange={(e) => setForm({ ...form, assessmentDate: e.target.value })}
-                className="w-full p-3 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[var(--color-info)] focus:border-transparent"
+                className="w-full p-3 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-transparent"
               />
             </div>
 
@@ -199,7 +199,7 @@ export default function DnqpPage() {
                 id="skin-condition"
                 value={form.skinCondition}
                 onChange={(e) => setForm({ ...form, skinCondition: e.target.value })}
-                className="w-full p-3 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[var(--color-info)] focus:border-transparent"
+                className="w-full p-3 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-transparent"
               >
                 <option value="ok">ok</option>
                 <option value="abnormal">abnormal</option>
@@ -300,7 +300,7 @@ export default function DnqpPage() {
                 value={form.remarks}
                 onChange={(e) => setForm({ ...form, remarks: e.target.value })}
                 rows={2}
-                className="w-full p-3 border border-gray-300 rounded-lg text-sm resize-none focus:ring-2 focus:ring-[var(--color-info)] focus:border-transparent"
+                className="w-full p-3 border border-gray-300 rounded-lg text-sm resize-none focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-transparent"
               />
             </div>
 

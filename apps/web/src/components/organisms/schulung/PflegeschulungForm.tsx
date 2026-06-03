@@ -70,7 +70,7 @@ export function PflegeschulungForm({ patientId, onSuccess, onCancel }: Pflegesch
           id="educationDate"
           value={formData.educationDate}
           onChange={(e) => setFormData({ ...formData, educationDate: e.target.value })}
-          className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-[var(--brand-ink)] focus:ring-[var(--color-info)] sm:text-sm"
+          className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-[var(--brand-ink)] focus:ring-[var(--brand-ink)] sm:text-sm"
           required
         />
       </div>
@@ -85,7 +85,7 @@ export function PflegeschulungForm({ patientId, onSuccess, onCancel }: Pflegesch
           value={formData.topic}
           onChange={(e) => setFormData({ ...formData, topic: e.target.value })}
           placeholder="z.B. Hautintegrität, Wundmanagement"
-          className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-[var(--brand-ink)] focus:ring-[var(--color-info)] sm:text-sm"
+          className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-[var(--brand-ink)] focus:ring-[var(--brand-ink)] sm:text-sm"
           required
         />
       </div>
@@ -100,7 +100,7 @@ export function PflegeschulungForm({ patientId, onSuccess, onCancel }: Pflegesch
           value={formData.attendee}
           onChange={(e) => setFormData({ ...formData, attendee: e.target.value })}
           placeholder="Namen der Teilnehmenden"
-          className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-[var(--brand-ink)] focus:ring-[var(--color-info)] sm:text-sm"
+          className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-[var(--brand-ink)] focus:ring-[var(--brand-ink)] sm:text-sm"
           required
         />
       </div>
@@ -111,7 +111,7 @@ export function PflegeschulungForm({ patientId, onSuccess, onCancel }: Pflegesch
           id="comprehensionConfirmed"
           checked={formData.comprehensionConfirmed}
           onChange={(e) => setFormData({ ...formData, comprehensionConfirmed: e.target.checked })}
-          className="h-4 w-4 rounded border-gray-300 text-[var(--brand-ink)] focus:ring-[var(--color-info)]"
+          className="h-4 w-4 rounded border-gray-300 text-[var(--brand-ink)] focus:ring-[var(--brand-ink)]"
         />
         <label htmlFor="comprehensionConfirmed" className="text-sm text-gray-700">
           Verständnis bestätigt
@@ -122,7 +122,7 @@ export function PflegeschulungForm({ patientId, onSuccess, onCancel }: Pflegesch
         <button
           type="submit"
           disabled={isSubmitting}
-          className="flex-1 inline-flex justify-center items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-[var(--brand-ink)] hover:bg-[var(--brand-slate)] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[var(--color-info)] disabled:opacity-50 disabled:cursor-not-allowed"
+          className="flex-1 inline-flex justify-center items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-[var(--brand-ink)] hover:bg-[var(--brand-slate)] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[var(--brand-ink)] disabled:opacity-50 disabled:cursor-not-allowed"
         >
           {isSubmitting ? "Speichere..." : "Speichern"}
         </button>
@@ -130,7 +130,7 @@ export function PflegeschulungForm({ patientId, onSuccess, onCancel }: Pflegesch
           <button
             type="button"
             onClick={onCancel}
-            className="px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[var(--color-info)]"
+            className="px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[var(--brand-ink)]"
           >
             Abbrechen
           </button>

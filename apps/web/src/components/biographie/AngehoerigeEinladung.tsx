@@ -124,7 +124,7 @@ export function AngehoerigeEinladung({ patientId, onClose }: AngehoerigeEinladun
             type="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="w-full rounded-md border-gray-300 shadow-sm focus:border-[var(--brand-ink)] focus:ring-[var(--color-info)] text-sm"
+            className="w-full rounded-md border-gray-300 shadow-sm focus:border-[var(--brand-ink)] focus:ring-[var(--brand-ink)] text-sm"
             placeholder="angehoeriger@example.com"
           />
         </div>
@@ -137,7 +137,7 @@ export function AngehoerigeEinladung({ patientId, onClose }: AngehoerigeEinladun
             id="role"
             value={role}
             onChange={(e) => setRole(e.target.value as ContactRole)}
-            className="w-full rounded-md border-gray-300 shadow-sm focus:border-[var(--brand-ink)] focus:ring-[var(--color-info)] text-sm"
+            className="w-full rounded-md border-gray-300 shadow-sm focus:border-[var(--brand-ink)] focus:ring-[var(--brand-ink)] text-sm"
           >
             <option value="family">Angehöriger / Familienmitglied</option>
             <option value="tandem-care">Tandem-Care (geteilte Betreuung)</option>
@@ -157,7 +157,7 @@ export function AngehoerigeEinladung({ patientId, onClose }: AngehoerigeEinladun
             type="date"
             value={consentDate}
             onChange={(e) => setConsentDate(e.target.value)}
-            className="w-full rounded-md border-gray-300 shadow-sm focus:border-[var(--brand-ink)] focus:ring-[var(--color-info)] text-sm"
+            className="w-full rounded-md border-gray-300 shadow-sm focus:border-[var(--brand-ink)] focus:ring-[var(--brand-ink)] text-sm"
           />
           <p className="text-xs text-gray-500 mt-1">
             Datum der Einwilligung des Klienten zur Datenfreigabe

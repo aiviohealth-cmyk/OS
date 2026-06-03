@@ -37,7 +37,7 @@ export function LanguageMultiSelect({ value, onChange }: LanguageMultiSelectProp
       <button
         type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className="w-full px-3 py-1.5 bg-gray-50 border border-gray-200 rounded text-sm text-left focus:outline-none focus:ring-2 focus:ring-[var(--color-info)] flex items-center justify-between"
+        className="w-full px-3 py-1.5 bg-gray-50 border border-gray-200 rounded text-sm text-left focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)] flex items-center justify-between"
         aria-expanded={isOpen}
       >
         <span className="truncate">
@@ -58,7 +58,7 @@ export function LanguageMultiSelect({ value, onChange }: LanguageMultiSelectProp
                 type="checkbox"
                 checked={value.includes(lang.value)}
                 onChange={() => toggleLanguage(lang.value)}
-                className="w-4 h-4 text-[var(--brand-ink)] border-gray-300 rounded focus:ring-[var(--color-info)]"
+                className="w-4 h-4 text-[var(--brand-ink)] border-gray-300 rounded focus:ring-[var(--brand-ink)]"
               />
               <span className="text-sm text-gray-700">{lang.label}</span>
             </label>

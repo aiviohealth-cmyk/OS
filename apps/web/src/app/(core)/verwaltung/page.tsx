@@ -100,7 +100,7 @@ function NodeCard({
             : isDraft
               ? "border-yellow-300 dark:border-yellow-700 opacity-75"
               : "border-gray-200 dark:border-gray-700 hover:border-gray-400 dark:hover:border-[var(--brand-ink)] hover:shadow-md"
-        } cursor-pointer focus:outline-none focus:ring-2 focus:ring-[var(--color-info)] focus:ring-offset-2 dark:focus:ring-offset-gray-900`}
+        } cursor-pointer focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)] focus:ring-offset-2 dark:focus:ring-offset-gray-900`}
         aria-label={`${node.type === "gruppe" ? "Gruppe" : node.type === "mandant" ? "Mandant" : "Teilmandant"} ${node.name}`}
       >
         <div className="flex flex-col gap-2">
@@ -249,7 +249,7 @@ function TreeViewItem({
         type="button"
         aria-expanded={hasChildren ? isExpanded : undefined}
         onClick={onToggle}
-        className="flex items-center gap-2 py-3 cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-[var(--color-info)] focus:ring-inset w-full text-left"
+        className="flex items-center gap-2 py-3 cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)] focus:ring-inset w-full text-left"
         style={{ paddingLeft: `${paddingLeft}px` }}
       >
         {hasChildren ? (
@@ -442,7 +442,7 @@ function CreateEditDialog({
                 type="text"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:ring-[var(--color-info)] focus:border-[var(--brand-ink)] dark:bg-gray-700 dark:text-white"
+                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:ring-[var(--brand-ink)] focus:border-[var(--brand-ink)] dark:bg-gray-700 dark:text-white"
                 placeholder="Name eingeben"
               />
             </div>

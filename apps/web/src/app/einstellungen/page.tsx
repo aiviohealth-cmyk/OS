@@ -33,7 +33,7 @@ function DisclaimerModal({
           <button
             type="button"
             onClick={onConfirm}
-            className="flex-1 min-h-[44px] bg-[var(--brand-ink)] text-white rounded-lg text-sm font-medium hover:bg-[var(--brand-slate)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-info)]"
+            className="flex-1 min-h-[44px] bg-[var(--brand-ink)] text-white rounded-lg text-sm font-medium hover:bg-[var(--brand-slate)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-ink)]"
           >
             Neu starten
           </button>
@@ -136,7 +136,7 @@ export default function EinstellungenPage() {
               <button
                 type="button"
                 onClick={() => setShowDisclaimer(true)}
-                className="flex-shrink-0 px-3 min-h-[36px] bg-white border border-gray-300 text-gray-700 rounded-lg text-xs font-medium hover:bg-gray-50 hover:border-gray-400 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-info)]"
+                className="flex-shrink-0 px-3 min-h-[36px] bg-white border border-gray-300 text-gray-700 rounded-lg text-xs font-medium hover:bg-gray-50 hover:border-gray-400 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-ink)]"
               >
                 Neu starten
               </button>

@@ -124,7 +124,7 @@ function AcceptInviteForm() {
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           placeholder="Mindestens 8 Zeichen"
-          className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-info)] focus:border-transparent"
+          className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-transparent"
         />
       </div>
 
@@ -140,7 +140,7 @@ function AcceptInviteForm() {
           value={passwordConfirm}
           onChange={(e) => setPasswordConfirm(e.target.value)}
           placeholder="Passwort wiederholen"
-          className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-info)] focus:border-transparent"
+          className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-transparent"
         />
       </div>
 

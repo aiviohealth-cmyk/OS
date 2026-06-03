@@ -309,7 +309,7 @@ function DoctorModal({ patientId, initialData, onClose, onSuccess }: DoctorModal
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder="Name, Ort oder Fachgebiet eingeben..."
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[var(--color-info)] focus:border-[var(--brand-ink)]"
+                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-[var(--brand-ink)]"
                   />
                   {isSearching && (
                     <div className="absolute right-3 top-1/2 -translate-y-1/2">
@@ -371,7 +371,7 @@ function DoctorModal({ patientId, initialData, onClose, onSuccess }: DoctorModal
                     type="text"
                     value={formData.firstName}
                     onChange={(e) => setFormData({ ...formData, firstName: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[var(--color-info)] focus:border-[var(--brand-ink)]"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-[var(--brand-ink)]"
                   />
                 </div>
                 <div>
@@ -386,7 +386,7 @@ function DoctorModal({ patientId, initialData, onClose, onSuccess }: DoctorModal
                     type="text"
                     value={formData.lastName}
                     onChange={(e) => setFormData({ ...formData, lastName: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[var(--color-info)] focus:border-[var(--brand-ink)]"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-[var(--brand-ink)]"
                   />
                 </div>
               </div>
@@ -401,7 +401,7 @@ function DoctorModal({ patientId, initialData, onClose, onSuccess }: DoctorModal
                     type="text"
                     value={formData.title}
                     onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[var(--color-info)] focus:border-[var(--brand-ink)]"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-[var(--brand-ink)]"
                   />
                 </div>
                 <div>
@@ -416,7 +416,7 @@ function DoctorModal({ patientId, initialData, onClose, onSuccess }: DoctorModal
                     type="text"
                     value={formData.fachgebiet}
                     onChange={(e) => setFormData({ ...formData, fachgebiet: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[var(--color-info)] focus:border-[var(--brand-ink)]"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-[var(--brand-ink)]"
                   />
                 </div>
               </div>
@@ -431,7 +431,7 @@ function DoctorModal({ patientId, initialData, onClose, onSuccess }: DoctorModal
                     type="text"
                     value={formData.street}
                     onChange={(e) => setFormData({ ...formData, street: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[var(--color-info)] focus:border-[var(--brand-ink)]"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-[var(--brand-ink)]"
                   />
                 </div>
                 <div className="grid grid-cols-2 gap-2">
@@ -447,7 +447,7 @@ function DoctorModal({ patientId, initialData, onClose, onSuccess }: DoctorModal
                       type="text"
                       value={formData.postalCode}
                       onChange={(e) => setFormData({ ...formData, postalCode: e.target.value })}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[var(--color-info)] focus:border-[var(--brand-ink)]"
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-[var(--brand-ink)]"
                     />
                   </div>
                   <div>
@@ -459,7 +459,7 @@ function DoctorModal({ patientId, initialData, onClose, onSuccess }: DoctorModal
                       type="text"
                       value={formData.city}
                       onChange={(e) => setFormData({ ...formData, city: e.target.value })}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[var(--color-info)] focus:border-[var(--brand-ink)]"
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-[var(--brand-ink)]"
                     />
                   </div>
                 </div>
@@ -475,7 +475,7 @@ function DoctorModal({ patientId, initialData, onClose, onSuccess }: DoctorModal
                     type="tel"
                     value={formData.phone}
                     onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[var(--color-info)] focus:border-[var(--brand-ink)]"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-[var(--brand-ink)]"
                   />
                 </div>
                 <div>
@@ -487,7 +487,7 @@ function DoctorModal({ patientId, initialData, onClose, onSuccess }: DoctorModal
                     type="email"
                     value={formData.email}
                     onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[var(--color-info)] focus:border-[var(--brand-ink)]"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-[var(--brand-ink)]"
                   />
                 </div>
               </div>
@@ -502,7 +502,7 @@ function DoctorModal({ patientId, initialData, onClose, onSuccess }: DoctorModal
                     type="text"
                     value={formData.lanr}
                     onChange={(e) => setFormData({ ...formData, lanr: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[var(--color-info)] focus:border-[var(--brand-ink)]"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-[var(--brand-ink)]"
                   />
                 </div>
                 <div>
@@ -514,7 +514,7 @@ function DoctorModal({ patientId, initialData, onClose, onSuccess }: DoctorModal
                     type="text"
                     value={formData.bsnr}
                     onChange={(e) => setFormData({ ...formData, bsnr: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[var(--color-info)] focus:border-[var(--brand-ink)]"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-[var(--brand-ink)]"
                   />
                 </div>
               </div>

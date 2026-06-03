@@ -17,7 +17,7 @@ function CloseButton({ onClick }: { onClick: () => void }) {
       type="button"
       onClick={onClick}
       aria-label="Schließen"
-      className="absolute top-4 right-4 rounded-full p-1.5 text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-info)]"
+      className="absolute top-4 right-4 rounded-full p-1.5 text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-ink)]"
     >
       <svg
         xmlns="http://www.w3.org/2000/svg"
@@ -60,7 +60,7 @@ function FormStep({ onNext, onCancel }: FormStepProps) {
     return `w-full px-3 py-3 text-sm rounded-xl border bg-white text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:border-transparent transition-colors ${
       hasError
         ? "border-red-400 focus:ring-red-400"
-        : "border-gray-200 focus:ring-[var(--color-info)]"
+        : "border-gray-200 focus:ring-[var(--brand-ink)]"
     }`;
   }
 
@@ -157,7 +157,7 @@ function FormStep({ onNext, onCancel }: FormStepProps) {
         <button
           type="button"
           onClick={handleSubmit}
-          className="w-full min-h-[48px] bg-[var(--brand-ink)] text-white rounded-xl text-sm font-semibold hover:bg-[var(--brand-slate)] active:bg-[var(--brand-slate)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-info)] focus-visible:ring-offset-2"
+          className="w-full min-h-[48px] bg-[var(--brand-ink)] text-white rounded-xl text-sm font-semibold hover:bg-[var(--brand-slate)] active:bg-[var(--brand-slate)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-ink)] focus-visible:ring-offset-2"
         >
           Weiter zur Bestätigung →
         </button>
@@ -280,7 +280,7 @@ function ConfirmStep({ iban, accountHolder, onConfirm, onBack }: ConfirmStepProp
           type="button"
           onClick={onConfirm}
           disabled={!agreed}
-          className="w-full min-h-[48px] bg-[var(--brand-ink)] text-white rounded-xl text-sm font-semibold hover:bg-[var(--brand-slate)] active:bg-[var(--brand-slate)] disabled:opacity-40 disabled:cursor-not-allowed transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-info)] focus-visible:ring-offset-2"
+          className="w-full min-h-[48px] bg-[var(--brand-ink)] text-white rounded-xl text-sm font-semibold hover:bg-[var(--brand-slate)] active:bg-[var(--brand-slate)] disabled:opacity-40 disabled:cursor-not-allowed transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-ink)] focus-visible:ring-offset-2"
         >
           Mandat erteilen &amp; aktivieren
         </button>

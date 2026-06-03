@@ -142,12 +142,12 @@ export const KvForm: React.FC = () => {
             <React.Fragment key={label}>
               <div className="flex flex-col items-center">
                 <div
-                  className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-semibold transition-colors ${
+                  className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-semibold transition-colors border-2 ${
                     i < step
-                      ? "bg-primary-600 text-white"
+                      ? "border-brand-ink text-brand-ink bg-transparent"
                       : i === step
-                        ? "bg-primary-600 text-white ring-2 ring-primary-200 dark:ring-primary-800"
-                        : "bg-gray-200 dark:bg-gray-700 text-gray-500 dark:text-gray-400"
+                        ? "border-brand-ink text-brand-ink ring-2 ring-brand-ink/15 bg-transparent"
+                        : "border-gray-300 dark:border-gray-600 text-gray-500 dark:text-gray-400 bg-transparent"
                   }`}
                 >
                   {i < step ? "✓" : i + 1}

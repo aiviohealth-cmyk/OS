@@ -84,7 +84,7 @@ function FahrzeugForm({
               setErrors((p: FahrzeugErrors) => ({ ...p, marke: undefined }));
             }}
             placeholder="VW"
-            className={`${inputBase} ${errors.marke ? "border-red-400 focus:ring-red-400" : "border-gray-300 focus:ring-[var(--color-info)]"}`}
+            className={`${inputBase} ${errors.marke ? "border-red-400 focus:ring-red-400" : "border-gray-300 focus:ring-[var(--brand-ink)]"}`}
           />
           {errors.marke && (
             <p role="alert" className="mt-1 text-xs text-red-600">
@@ -104,7 +104,7 @@ function FahrzeugForm({
               setErrors((p: FahrzeugErrors) => ({ ...p, modell: undefined }));
             }}
             placeholder="Caddy"
-            className={`${inputBase} ${errors.modell ? "border-red-400 focus:ring-red-400" : "border-gray-300 focus:ring-[var(--color-info)]"}`}
+            className={`${inputBase} ${errors.modell ? "border-red-400 focus:ring-red-400" : "border-gray-300 focus:ring-[var(--brand-ink)]"}`}
           />
           {errors.modell && (
             <p role="alert" className="mt-1 text-xs text-red-600">
@@ -136,7 +136,7 @@ function FahrzeugForm({
               }));
             }}
             placeholder="K-AB 1234"
-            className={`${inputBase} uppercase ${errors.kennzeichen ? "border-red-400 focus:ring-red-400" : "border-gray-300 focus:ring-[var(--color-info)]"}`}
+            className={`${inputBase} uppercase ${errors.kennzeichen ? "border-red-400 focus:ring-red-400" : "border-gray-300 focus:ring-[var(--brand-ink)]"}`}
           />
           {errors.kennzeichen && (
             <p role="alert" className="mt-1 text-xs text-red-600">
@@ -160,7 +160,7 @@ function FahrzeugForm({
                 sitze: Number(e.target.value),
               }))
             }
-            className={`${inputBase} border-gray-300 focus:ring-[var(--color-info)]`}
+            className={`${inputBase} border-gray-300 focus:ring-[var(--brand-ink)]`}
           />
         </div>
       </div>
@@ -304,7 +304,7 @@ export default function Step5Fahrzeuge({ data, onNext, onSkip, onBack }: Props) 
         <button
           type="button"
           onClick={handleNext}
-          className="flex-1 min-h-[48px] bg-[var(--brand-ink)] text-white rounded-lg text-sm font-medium hover:bg-[var(--brand-slate)] active:bg-[var(--brand-slate)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-info)] focus-visible:ring-offset-2"
+          className="flex-1 min-h-[48px] bg-[var(--brand-ink)] text-white rounded-lg text-sm font-medium hover:bg-[var(--brand-slate)] active:bg-[var(--brand-slate)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-ink)] focus-visible:ring-offset-2"
         >
           Weiter →
         </button>

@@ -16,7 +16,7 @@ function fmtEur(n: number): string {
 export function YearProgressBar({ istEur, planEur }: Props) {
   const pct = planEur > 0 ? Math.min(100, Math.round((istEur / planEur) * 100)) : 0;
   const barColor =
-    pct >= 100 ? "bg-green-500" : pct >= 80 ? "bg-[var(--color-info)]" : "bg-amber-500";
+    pct >= 100 ? "bg-green-500" : pct >= 80 ? "bg-[var(--brand-ink)]" : "bg-amber-500";
 
   return (
     <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-4">

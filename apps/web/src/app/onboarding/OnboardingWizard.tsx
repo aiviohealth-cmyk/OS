@@ -205,7 +205,7 @@ function Step1Review({ onTenantNameChange }: Step1ReviewProps) {
               id={`${uid}-bundesland`}
               value={bundesland}
               onChange={(e) => setBundesland(e.target.value)}
-              className="text-sm border border-gray-300 rounded-lg px-2 py-1.5 bg-white focus:outline-none focus:ring-2 focus:ring-[var(--color-info)] min-w-[160px]"
+              className="text-sm border border-gray-300 rounded-lg px-2 py-1.5 bg-white focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)] min-w-[160px]"
               aria-label="Bundesland ändern"
             >
               {BUNDESLAENDER_OPTIONS.map((opt) => (
@@ -231,7 +231,7 @@ function Step1Review({ onTenantNameChange }: Step1ReviewProps) {
               value={ikNummer}
               onChange={(e) => setIkNummer(e.target.value)}
               placeholder="123456789 (optional)"
-              className="text-sm border border-gray-300 rounded-lg px-2 py-1.5 bg-white focus:outline-none focus:ring-2 focus:ring-[var(--color-info)] min-w-[160px] text-right"
+              className="text-sm border border-gray-300 rounded-lg px-2 py-1.5 bg-white focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)] min-w-[160px] text-right"
               aria-label="IK-Nummer"
               maxLength={15}
             />
@@ -278,7 +278,7 @@ function Step1Review({ onTenantNameChange }: Step1ReviewProps) {
             type="button"
             onClick={handleSave}
             disabled={isSaving}
-            className="flex-1 min-h-[40px] bg-[var(--brand-ink)] text-white rounded-lg text-sm font-medium hover:bg-[var(--brand-slate)] disabled:opacity-50 disabled:cursor-not-allowed transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-info)] focus-visible:ring-offset-2"
+            className="flex-1 min-h-[40px] bg-[var(--brand-ink)] text-white rounded-lg text-sm font-medium hover:bg-[var(--brand-slate)] disabled:opacity-50 disabled:cursor-not-allowed transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-ink)] focus-visible:ring-offset-2"
           >
             {isSaving ? "Speichert…" : "Speichern"}
           </button>
@@ -395,7 +395,7 @@ function MagicLinkDisplay({
           type="text"
           readOnly
           value={inviteLink}
-          className="w-full px-3 py-2.5 text-xs rounded-lg border border-gray-300 bg-gray-50 text-gray-700 font-mono focus:outline-none focus:ring-2 focus:ring-[var(--color-info)]"
+          className="w-full px-3 py-2.5 text-xs rounded-lg border border-gray-300 bg-gray-50 text-gray-700 font-mono focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)]"
           aria-label="Einladungslink"
           onClick={(e) => (e.target as HTMLInputElement).select()}
         />
@@ -405,7 +405,7 @@ function MagicLinkDisplay({
           className={`w-full min-h-[44px] rounded-lg text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 ${
             copied
               ? "bg-green-600 text-white focus-visible:ring-green-500"
-              : "bg-[var(--brand-ink)] text-white hover:bg-[var(--brand-slate)] active:bg-[var(--brand-slate)] focus-visible:ring-[var(--color-info)]"
+              : "bg-[var(--brand-ink)] text-white hover:bg-[var(--brand-slate)] active:bg-[var(--brand-slate)] focus-visible:ring-[var(--brand-ink)]"
           }`}
         >
           {copied ? "Link kopiert ✓" : "Link kopieren"}
@@ -465,7 +465,7 @@ function Step2Invite({ onDone, onSkip }: Step2Props) {
     `w-full px-3 py-3 text-sm rounded-lg border bg-white text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:border-transparent transition-colors ${
       errors[field]
         ? "border-red-400 focus:ring-red-400"
-        : "border-gray-300 focus:ring-[var(--color-info)]"
+        : "border-gray-300 focus:ring-[var(--brand-ink)]"
     }`;
 
   function validate() {
@@ -688,7 +688,7 @@ function Step2Invite({ onDone, onSkip }: Step2Props) {
           type="button"
           onClick={handleInvite}
           disabled={isLoading}
-          className="w-full min-h-[48px] bg-[var(--brand-ink)] text-white rounded-lg text-sm font-medium hover:bg-[var(--brand-slate)] active:bg-[var(--brand-slate)] disabled:opacity-50 disabled:cursor-not-allowed transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-info)] focus-visible:ring-offset-2"
+          className="w-full min-h-[48px] bg-[var(--brand-ink)] text-white rounded-lg text-sm font-medium hover:bg-[var(--brand-slate)] active:bg-[var(--brand-slate)] disabled:opacity-50 disabled:cursor-not-allowed transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-ink)] focus-visible:ring-offset-2"
         >
           {isLoading ? "Einladung läuft…" : "+ Einladungslink"}
         </button>
@@ -898,7 +898,7 @@ function Step3Done({ tenantName }: Step3DoneProps) {
           <button
             type="button"
             onClick={handleToDashboard}
-            className="w-full min-h-[48px] bg-[var(--brand-ink)] text-white rounded-lg text-sm font-medium hover:bg-[var(--brand-slate)] active:bg-[var(--brand-slate)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-info)] focus-visible:ring-offset-2"
+            className="w-full min-h-[48px] bg-[var(--brand-ink)] text-white rounded-lg text-sm font-medium hover:bg-[var(--brand-slate)] active:bg-[var(--brand-slate)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-ink)] focus-visible:ring-offset-2"
           >
             Zum Dashboard →
           </button>
@@ -957,7 +957,7 @@ export default function OnboardingWizard() {
               <button
                 type="button"
                 onClick={() => setStep(1)}
-                className="w-full min-h-[48px] bg-[var(--brand-ink)] text-white rounded-lg text-sm font-medium hover:bg-[var(--brand-slate)] active:bg-[var(--brand-slate)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-info)] focus-visible:ring-offset-2"
+                className="w-full min-h-[48px] bg-[var(--brand-ink)] text-white rounded-lg text-sm font-medium hover:bg-[var(--brand-slate)] active:bg-[var(--brand-slate)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-ink)] focus-visible:ring-offset-2"
               >
                 Alles korrekt, weiter →
               </button>

@@ -247,7 +247,7 @@ export function LNStatusDashboard({
           disabled={!allReady}
           className={`w-full px-4 py-2.5 font-medium rounded transition ${
             allReady
-              ? "bg-[var(--color-info)] text-white hover:bg-[var(--brand-ink)]"
+              ? "bg-[var(--brand-ink)] text-white hover:bg-[var(--brand-ink)]"
               : "bg-gray-100 text-gray-400 cursor-not-allowed"
           }`}
           title={

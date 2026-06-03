@@ -538,7 +538,7 @@ function TodayButton({
       disabled={isCurrentMonth}
       className={`px-3 py-2 text-sm font-medium rounded-lg border ${
         isCurrentMonth
-          ? "bg-blue-50 border-blue-200 text-blue-600 cursor-not-allowed"
+          ? "bg-brand-mist border-gray-200 text-brand-ink cursor-not-allowed"
           : "bg-white border-gray-300 text-gray-700 hover:bg-gray-50"
       }`}
       aria-label="Heute"

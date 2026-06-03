@@ -113,7 +113,7 @@ export default function GooglePlacesAutocomplete({
         aria-autocomplete="list"
         aria-expanded={showSuggestions}
         aria-controls={showSuggestions ? `${id}-suggestions` : undefined}
-        className="w-full px-3 py-3 text-sm rounded-lg border bg-white text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:border-transparent focus:ring-[var(--color-info)]"
+        className="w-full px-3 py-3 text-sm rounded-lg border bg-white text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:border-transparent focus:ring-[var(--brand-ink)]"
       />
       {loading && (
         <div className="absolute right-3 top-1/2 -translate-y-1/2">

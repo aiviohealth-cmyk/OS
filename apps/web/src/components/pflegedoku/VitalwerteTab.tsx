@@ -109,7 +109,7 @@ export function VitalwerteTab({ patientId }: VitalwerteTabProps) {
                 type="number"
                 value={form.systolicBp}
                 onChange={(e) => setForm({ ...form, systolicBp: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[var(--color-info)]"
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[var(--brand-ink)]"
               />
             </div>
             <div>
@@ -121,7 +121,7 @@ export function VitalwerteTab({ patientId }: VitalwerteTabProps) {
                 type="number"
                 value={form.diastolicBp}
                 onChange={(e) => setForm({ ...form, diastolicBp: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[var(--color-info)]"
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[var(--brand-ink)]"
               />
             </div>
             <div>
@@ -133,7 +133,7 @@ export function VitalwerteTab({ patientId }: VitalwerteTabProps) {
                 type="number"
                 value={form.pulse}
                 onChange={(e) => setForm({ ...form, pulse: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[var(--color-info)]"
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[var(--brand-ink)]"
               />
             </div>
             <div>
@@ -146,7 +146,7 @@ export function VitalwerteTab({ patientId }: VitalwerteTabProps) {
                 step="0.1"
                 value={form.temperature}
                 onChange={(e) => setForm({ ...form, temperature: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[var(--color-info)]"
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[var(--brand-ink)]"
               />
             </div>
             <div>
@@ -159,7 +159,7 @@ export function VitalwerteTab({ patientId }: VitalwerteTabProps) {
                 step="0.1"
                 value={form.weight}
                 onChange={(e) => setForm({ ...form, weight: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[var(--color-info)]"
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[var(--brand-ink)]"
               />
             </div>
             <div>
@@ -171,7 +171,7 @@ export function VitalwerteTab({ patientId }: VitalwerteTabProps) {
                 type="datetime-local"
                 value={form.recordedAt}
                 onChange={(e) => setForm({ ...form, recordedAt: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[var(--color-info)]"
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[var(--brand-ink)]"
               />
             </div>
           </div>

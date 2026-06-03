@@ -454,7 +454,7 @@ export default function ExpertStandardPage() {
                 onChange={(e) => setLagerungsplan(e.target.value)}
                 rows={3}
                 placeholder="Lagerungsintervall, Hilfsmittel, Besonderheiten..."
-                className="w-full p-3 border border-gray-300 rounded-lg text-sm resize-none focus:ring-2 focus:ring-[var(--color-info)] focus:border-transparent"
+                className="w-full p-3 border border-gray-300 rounded-lg text-sm resize-none focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-transparent"
               />
             </div>
             <div className="bg-white rounded-xl border border-gray-200 p-4">
@@ -464,7 +464,7 @@ export default function ExpertStandardPage() {
                 onChange={(e) => setHautinspektion(e.target.value)}
                 rows={3}
                 placeholder="Befund der Hautinspektion (Rötungen, Druckstellen, Mazerationen...)..."
-                className="w-full p-3 border border-gray-300 rounded-lg text-sm resize-none focus:ring-2 focus:ring-[var(--color-info)] focus:border-transparent"
+                className="w-full p-3 border border-gray-300 rounded-lg text-sm resize-none focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-transparent"
               />
             </div>
           </>
@@ -556,7 +556,7 @@ export default function ExpertStandardPage() {
                         setSturzMeasures(copy);
                       }}
                       placeholder={`Maßnahme ${i + 1}...`}
-                      className="flex-1 p-2.5 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[var(--color-info)] focus:border-transparent"
+                      className="flex-1 p-2.5 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-transparent"
                     />
                     {sturzMeasures.length > 1 && (
                       <button
@@ -621,7 +621,7 @@ export default function ExpertStandardPage() {
                     type="number"
                     value={bmiWeight}
                     onChange={(e) => setBmiWeight(e.target.value)}
-                    className="w-full p-3 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[var(--color-info)] focus:border-transparent"
+                    className="w-full p-3 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-transparent"
                     inputMode="decimal"
                   />
                 </div>
@@ -637,7 +637,7 @@ export default function ExpertStandardPage() {
                     type="number"
                     value={bmiHeight}
                     onChange={(e) => setBmiHeight(e.target.value)}
-                    className="w-full p-3 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[var(--color-info)] focus:border-transparent"
+                    className="w-full p-3 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-transparent"
                     inputMode="decimal"
                   />
                 </div>
@@ -657,7 +657,7 @@ export default function ExpertStandardPage() {
                 onChange={(e) => setTrinkprotokoll(e.target.value)}
                 rows={3}
                 placeholder="Flüssigkeitsbilanz, Besonderheiten beim Trinken..."
-                className="w-full p-3 border border-gray-300 rounded-lg text-sm resize-none focus:ring-2 focus:ring-[var(--color-info)] focus:border-transparent"
+                className="w-full p-3 border border-gray-300 rounded-lg text-sm resize-none focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-transparent"
               />
             </div>
           </>
@@ -680,7 +680,7 @@ export default function ExpertStandardPage() {
                   step={1}
                   value={nrsScore}
                   onChange={(e) => setNrsScore(Number(e.target.value))}
-                  className="w-full h-3 accent-[var(--color-info)]"
+                  className="w-full h-3 accent-[var(--brand-ink)]"
                 />
                 <div className="flex justify-between text-xs text-gray-400 mt-1">
                   {Array.from({ length: 11 }, (_, i) => (
@@ -701,7 +701,7 @@ export default function ExpertStandardPage() {
                 onChange={(e) => setSchmerztagebuch(e.target.value)}
                 rows={3}
                 placeholder="Schmerzbeschreibung, Lokalisation, Qualität, Auslöser, Linderung..."
-                className="w-full p-3 border border-gray-300 rounded-lg text-sm resize-none focus:ring-2 focus:ring-[var(--color-info)] focus:border-transparent"
+                className="w-full p-3 border border-gray-300 rounded-lg text-sm resize-none focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-transparent"
               />
             </div>
             <div className="bg-white rounded-xl border border-gray-200 p-4">
@@ -711,7 +711,7 @@ export default function ExpertStandardPage() {
                 onChange={(e) => setBedarfsmedikation(e.target.value)}
                 rows={2}
                 placeholder="Medikament, Dosis, Zeitpunkt der Gabe..."
-                className="w-full p-3 border border-gray-300 rounded-lg text-sm resize-none focus:ring-2 focus:ring-[var(--color-info)] focus:border-transparent"
+                className="w-full p-3 border border-gray-300 rounded-lg text-sm resize-none focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-transparent"
               />
             </div>
           </>
@@ -747,7 +747,7 @@ export default function ExpertStandardPage() {
                 onChange={(e) => setMiktionsprotokoll(e.target.value)}
                 rows={4}
                 placeholder="Miktionsfrequenz, Uhrzeit, Menge, Inkontinenz-Episoden..."
-                className="w-full p-3 border border-gray-300 rounded-lg text-sm resize-none focus:ring-2 focus:ring-[var(--color-info)] focus:border-transparent"
+                className="w-full p-3 border border-gray-300 rounded-lg text-sm resize-none focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-transparent"
               />
             </div>
           </>

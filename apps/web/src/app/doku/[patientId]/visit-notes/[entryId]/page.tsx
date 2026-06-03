@@ -88,7 +88,7 @@ export default function VisitNotePage() {
               value={formData.observations}
               onChange={(e) => setFormData({ ...formData, observations: e.target.value })}
               placeholder="Was haben Sie beobachtet? Wie geht es dem Patienten?"
-              className="w-full h-32 p-4 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[var(--color-info)] focus:border-transparent resize-none text-base"
+              className="w-full h-32 p-4 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-transparent resize-none text-base"
             />
           </div>
 
@@ -101,7 +101,7 @@ export default function VisitNotePage() {
               value={formData.actions}
               onChange={(e) => setFormData({ ...formData, actions: e.target.value })}
               placeholder="Welche Maßnahmen wurden durchgeführt?"
-              className="w-full h-24 p-4 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[var(--color-info)] focus:border-transparent resize-none text-base"
+              className="w-full h-24 p-4 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-transparent resize-none text-base"
             />
           </div>
 
@@ -114,7 +114,7 @@ export default function VisitNotePage() {
               type="datetime-local"
               value={formData.nextReview}
               onChange={(e) => setFormData({ ...formData, nextReview: e.target.value })}
-              className="w-full p-4 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[var(--color-info)] focus:border-transparent text-base"
+              className="w-full p-4 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-transparent text-base"
             />
           </div>
 

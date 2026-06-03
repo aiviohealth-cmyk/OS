@@ -316,7 +316,7 @@ function HkpVerordnungModal({ patientId, doctors, onClose, onSuccess }: HkpVeror
               id="doctor"
               value={formData.doctorId}
               onChange={(e) => setFormData({ ...formData, doctorId: e.target.value })}
-              className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-info)]"
+              className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)]"
               required
             >
               <option value="">Arzt auswählen</option>
@@ -340,7 +340,7 @@ function HkpVerordnungModal({ patientId, doctors, onClose, onSuccess }: HkpVeror
               type="date"
               value={formData.verordnungsdatum}
               onChange={(e) => setFormData({ ...formData, verordnungsdatum: e.target.value })}
-              className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-info)]"
+              className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)]"
               required
             />
           </div>
@@ -355,7 +355,7 @@ function HkpVerordnungModal({ patientId, doctors, onClose, onSuccess }: HkpVeror
               value={formData.icd10Codes}
               onChange={(e) => setFormData({ ...formData, icd10Codes: e.target.value })}
               placeholder="z.B. I10, E11.9"
-              className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-info)]"
+              className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)]"
             />
           </div>
 
@@ -369,7 +369,7 @@ function HkpVerordnungModal({ patientId, doctors, onClose, onSuccess }: HkpVeror
                 type="date"
                 value={formData.laufzeitVon}
                 onChange={(e) => setFormData({ ...formData, laufzeitVon: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-info)]"
+                className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)]"
                 required
               />
             </div>
@@ -382,7 +382,7 @@ function HkpVerordnungModal({ patientId, doctors, onClose, onSuccess }: HkpVeror
                 type="date"
                 value={formData.laufzeitBis}
                 onChange={(e) => setFormData({ ...formData, laufzeitBis: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-info)]"
+                className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)]"
                 required
               />
             </div>
@@ -396,7 +396,7 @@ function HkpVerordnungModal({ patientId, doctors, onClose, onSuccess }: HkpVeror
               id="leistungsart"
               value={formData.leistungsart}
               onChange={(e) => setFormData({ ...formData, leistungsart: e.target.value })}
-              className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-info)]"
+              className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)]"
             >
               <option value="behandlungspflege">Behandlungspflege</option>
               <option value="grundpflege">Grundpflege</option>
@@ -414,7 +414,7 @@ function HkpVerordnungModal({ patientId, doctors, onClose, onSuccess }: HkpVeror
               value={formData.notizen}
               onChange={(e) => setFormData({ ...formData, notizen: e.target.value })}
               rows={3}
-              className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-info)]"
+              className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)]"
             />
           </div>
 

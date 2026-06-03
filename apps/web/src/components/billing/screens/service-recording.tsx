@@ -177,7 +177,7 @@ export function ServiceRecordingScreen({
                 onClick={() => setSelectedLK(lk.id)}
                 className={`p-2 text-sm rounded border transition ${
                   selectedLK === lk.id
-                    ? "bg-[var(--color-info)] text-white border-[var(--brand-ink)]"
+                    ? "bg-[var(--brand-ink)] text-white border-[var(--brand-ink)]"
                     : "bg-gray-50 text-gray-900 border-gray-300 hover:bg-gray-100"
                 }`}
               >
@@ -250,7 +250,7 @@ export function ServiceRecordingScreen({
           type="button"
           onClick={handleCreate}
           disabled={!selectedLK || createMutation.isPending}
-          className="flex-1 px-4 py-3 bg-[var(--color-info)] text-white font-medium rounded-lg hover:bg-[var(--brand-ink)] disabled:opacity-50"
+          className="flex-1 px-4 py-3 bg-[var(--brand-ink)] text-white font-medium rounded-lg hover:bg-[var(--brand-ink)] disabled:opacity-50"
         >
           {createMutation.isPending ? "Wird erfasst..." : "Erfassen"}
         </button>

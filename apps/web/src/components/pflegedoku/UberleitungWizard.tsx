@@ -93,7 +93,7 @@ export function ÜberleitungWizard({ patientId, onComplete, onClose }: Überleit
                     source_type: e.target.value as CareTransition["source_type"],
                   })
                 }
-                className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-[var(--brand-ink)] focus:ring-[var(--color-info)] sm:text-sm"
+                className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-[var(--brand-ink)] focus:ring-[var(--brand-ink)] sm:text-sm"
               >
                 <option value="">Bitte wählen...</option>
                 <option value="krankenhaus">Krankenhaus</option>
@@ -118,7 +118,7 @@ export function ÜberleitungWizard({ patientId, onComplete, onClose }: Überleit
                     type="text"
                     value={formData.source_name}
                     onChange={(e) => setFormData({ ...formData, source_name: e.target.value })}
-                    className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-[var(--brand-ink)] focus:ring-[var(--color-info)] sm:text-sm"
+                    className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-[var(--brand-ink)] focus:ring-[var(--brand-ink)] sm:text-sm"
                   />
                 </div>
 
@@ -134,7 +134,7 @@ export function ÜberleitungWizard({ patientId, onComplete, onClose }: Überleit
                     type="text"
                     value={formData.source_contact}
                     onChange={(e) => setFormData({ ...formData, source_contact: e.target.value })}
-                    className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-[var(--brand-ink)] focus:ring-[var(--color-info)] sm:text-sm"
+                    className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-[var(--brand-ink)] focus:ring-[var(--brand-ink)] sm:text-sm"
                   />
                 </div>
               </>
@@ -177,7 +177,7 @@ export function ÜberleitungWizard({ patientId, onComplete, onClose }: Überleit
                 type="date"
                 value={formData.transition_date}
                 onChange={(e) => setFormData({ ...formData, transition_date: e.target.value })}
-                className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-[var(--brand-ink)] focus:ring-[var(--color-info)] sm:text-sm"
+                className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-[var(--brand-ink)] focus:ring-[var(--brand-ink)] sm:text-sm"
               />
             </div>
 
@@ -221,7 +221,7 @@ export function ÜberleitungWizard({ patientId, onComplete, onClose }: Überleit
                 type="text"
                 value={formData.hausarzt_name}
                 onChange={(e) => setFormData({ ...formData, hausarzt_name: e.target.value })}
-                className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-[var(--brand-ink)] focus:ring-[var(--color-info)] sm:text-sm"
+                className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-[var(--brand-ink)] focus:ring-[var(--brand-ink)] sm:text-sm"
                 placeholder="Dr. Max Mustermann"
               />
             </div>
@@ -238,7 +238,7 @@ export function ÜberleitungWizard({ patientId, onComplete, onClose }: Überleit
                 type="text"
                 value={formData.hausarzt_contact}
                 onChange={(e) => setFormData({ ...formData, hausarzt_contact: e.target.value })}
-                className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-[var(--brand-ink)] focus:ring-[var(--color-info)] sm:text-sm"
+                className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-[var(--brand-ink)] focus:ring-[var(--brand-ink)] sm:text-sm"
                 placeholder="030 12345678"
               />
             </div>
@@ -291,7 +291,7 @@ export function ÜberleitungWizard({ patientId, onComplete, onClose }: Überleit
                 id="uw-hkp"
                 value={formData.prescription_id}
                 onChange={(e) => setFormData({ ...formData, prescription_id: e.target.value })}
-                className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-[var(--brand-ink)] focus:ring-[var(--color-info)] sm:text-sm"
+                className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-[var(--brand-ink)] focus:ring-[var(--brand-ink)] sm:text-sm"
               >
                 <option value="">Keine HKP-Verordnung verknüpfen</option>
                 <option value="new">Neue HKP-Verordnung anlegen</option>

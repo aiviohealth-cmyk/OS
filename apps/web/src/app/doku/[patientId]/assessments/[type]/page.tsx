@@ -117,7 +117,7 @@ function BarthelForm({ onSubmit }: { onSubmit: (data: BarthelFormData) => void }
               id="mobility"
               value={formData.mobility}
               onChange={(e) => setFormData({ ...formData, mobility: Number(e.target.value) })}
-              className="w-full rounded-md border-gray-300 shadow-sm focus:border-[var(--brand-ink)] focus:ring-[var(--color-info)]"
+              className="w-full rounded-md border-gray-300 shadow-sm focus:border-[var(--brand-ink)] focus:ring-[var(--brand-ink)]"
             >
               <option value={0}>Unfähig (0)</option>
               <option value={5}>Hilfe beim Gehen (5)</option>
@@ -133,7 +133,7 @@ function BarthelForm({ onSubmit }: { onSubmit: (data: BarthelFormData) => void }
               id="transfer"
               value={formData.transfer}
               onChange={(e) => setFormData({ ...formData, transfer: Number(e.target.value) })}
-              className="w-full rounded-md border-gray-300 shadow-sm focus:border-[var(--brand-ink)] focus:ring-[var(--color-info)]"
+              className="w-full rounded-md border-gray-300 shadow-sm focus:border-[var(--brand-ink)] focus:ring-[var(--brand-ink)]"
             >
               <option value={0}>Unfähig (0)</option>
               <option value={5}>Große Hilfe (5)</option>
@@ -149,7 +149,7 @@ function BarthelForm({ onSubmit }: { onSubmit: (data: BarthelFormData) => void }
               id="grooming"
               value={formData.grooming}
               onChange={(e) => setFormData({ ...formData, grooming: Number(e.target.value) })}
-              className="w-full rounded-md border-gray-300 shadow-sm focus:border-[var(--brand-ink)] focus:ring-[var(--color-info)]"
+              className="w-full rounded-md border-gray-300 shadow-sm focus:border-[var(--brand-ink)] focus:ring-[var(--brand-ink)]"
             >
               <option value={0}>Unfähig (0)</option>
               <option value={5}>Selbstständig (5)</option>
@@ -163,7 +163,7 @@ function BarthelForm({ onSubmit }: { onSubmit: (data: BarthelFormData) => void }
               id="toilet-use"
               value={formData.toiletUse}
               onChange={(e) => setFormData({ ...formData, toiletUse: Number(e.target.value) })}
-              className="w-full rounded-md border-gray-300 shadow-sm focus:border-[var(--brand-ink)] focus:ring-[var(--color-info)]"
+              className="w-full rounded-md border-gray-300 shadow-sm focus:border-[var(--brand-ink)] focus:ring-[var(--brand-ink)]"
             >
               <option value={0}>Unfähig (0)</option>
               <option value={5}>Hilfe beim An-/Ausziehen (5)</option>
@@ -178,7 +178,7 @@ function BarthelForm({ onSubmit }: { onSubmit: (data: BarthelFormData) => void }
               id="feeding"
               value={formData.feeding}
               onChange={(e) => setFormData({ ...formData, feeding: Number(e.target.value) })}
-              className="w-full rounded-md border-gray-300 shadow-sm focus:border-[var(--brand-ink)] focus:ring-[var(--color-info)]"
+              className="w-full rounded-md border-gray-300 shadow-sm focus:border-[var(--brand-ink)] focus:ring-[var(--brand-ink)]"
             >
               <option value={0}>Unfähig (0)</option>
               <option value={5}>Hilfe beim Zurechtmachen (5)</option>
@@ -215,7 +215,7 @@ function BarthelForm({ onSubmit }: { onSubmit: (data: BarthelFormData) => void }
               id="dressing"
               value={formData.dressing}
               onChange={(e) => setFormData({ ...formData, dressing: Number(e.target.value) })}
-              className="w-full rounded-md border-gray-300 shadow-sm focus:border-[var(--brand-ink)] focus:ring-[var(--color-info)]"
+              className="w-full rounded-md border-gray-300 shadow-sm focus:border-[var(--brand-ink)] focus:ring-[var(--brand-ink)]"
             >
               <option value={0}>Unfähig (0)</option>
               <option value={5}>Hilfe beim An-/Ausziehen (5)</option>
@@ -230,7 +230,7 @@ function BarthelForm({ onSubmit }: { onSubmit: (data: BarthelFormData) => void }
               id="stairs"
               value={formData.stairs}
               onChange={(e) => setFormData({ ...formData, stairs: Number(e.target.value) })}
-              className="w-full rounded-md border-gray-300 shadow-sm focus:border-[var(--brand-ink)] focus:ring-[var(--color-info)]"
+              className="w-full rounded-md border-gray-300 shadow-sm focus:border-[var(--brand-ink)] focus:ring-[var(--brand-ink)]"
             >
               <option value={0}>Unfähig (0)</option>
               <option value={5}>Hilfe (5)</option>
@@ -245,7 +245,7 @@ function BarthelForm({ onSubmit }: { onSubmit: (data: BarthelFormData) => void }
               id="bathing"
               value={formData.bathing}
               onChange={(e) => setFormData({ ...formData, bathing: Number(e.target.value) })}
-              className="w-full rounded-md border-gray-300 shadow-sm focus:border-[var(--brand-ink)] focus:ring-[var(--color-info)]"
+              className="w-full rounded-md border-gray-300 shadow-sm focus:border-[var(--brand-ink)] focus:ring-[var(--brand-ink)]"
             >
               <option value={0}>Unfähig (0)</option>
               <option value={5}>Selbstständig (5)</option>
@@ -263,7 +263,7 @@ function BarthelForm({ onSubmit }: { onSubmit: (data: BarthelFormData) => void }
           rows={3}
           value={formData.notes || ""}
           onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
-          className="w-full rounded-md border-gray-300 shadow-sm focus:border-[var(--brand-ink)] focus:ring-[var(--color-info)]"
+          className="w-full rounded-md border-gray-300 shadow-sm focus:border-[var(--brand-ink)] focus:ring-[var(--brand-ink)]"
           placeholder="Weitere Beobachtungen..."
         />
       </div>
@@ -274,7 +274,7 @@ function BarthelForm({ onSubmit }: { onSubmit: (data: BarthelFormData) => void }
         </p>
         <button
           type="submit"
-          className="inline-flex justify-center rounded-md border border-transparent bg-[var(--brand-ink)] py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-[var(--brand-slate)] focus:outline-none focus:ring-2 focus:ring-[var(--color-info)] focus:ring-offset-2"
+          className="inline-flex justify-center rounded-md border border-transparent bg-[var(--brand-ink)] py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-[var(--brand-slate)] focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)] focus:ring-offset-2"
         >
           Speichern
         </button>
@@ -337,7 +337,7 @@ function BradenForm({ onSubmit }: { onSubmit: (data: BradenFormData) => void }) 
                   sensoryPerception: e.target.value as "1" | "2" | "3" | "4",
                 })
               }
-              className="w-full rounded-md border-gray-300 shadow-sm focus:border-[var(--brand-ink)] focus:ring-[var(--color-info)]"
+              className="w-full rounded-md border-gray-300 shadow-sm focus:border-[var(--brand-ink)] focus:ring-[var(--brand-ink)]"
             >
               <option value="1">Vollständig eingeschränkt (1)</option>
               <option value="2">Schwer eingeschränkt (2)</option>
@@ -355,7 +355,7 @@ function BradenForm({ onSubmit }: { onSubmit: (data: BradenFormData) => void }) 
               onChange={(e) =>
                 setFormData({ ...formData, moisture: e.target.value as "1" | "2" | "3" | "4" })
               }
-              className="w-full rounded-md border-gray-300 shadow-sm focus:border-[var(--brand-ink)] focus:ring-[var(--color-info)]"
+              className="w-full rounded-md border-gray-300 shadow-sm focus:border-[var(--brand-ink)] focus:ring-[var(--brand-ink)]"
             >
               <option value="1">Ständig feucht (1)</option>
               <option value="2">Oft feucht (2)</option>
@@ -373,7 +373,7 @@ function BradenForm({ onSubmit }: { onSubmit: (data: BradenFormData) => void }) 
               onChange={(e) =>
                 setFormData({ ...formData, activity: e.target.value as "1" | "2" | "3" | "4" })
               }
-              className="w-full rounded-md border-gray-300 shadow-sm focus:border-[var(--brand-ink)] focus:ring-[var(--color-info)]"
+              className="w-full rounded-md border-gray-300 shadow-sm focus:border-[var(--brand-ink)] focus:ring-[var(--brand-ink)]"
             >
               <option value="1">Bettlägerig (1)</option>
               <option value="2">Stuhlgebunden (2)</option>
@@ -396,7 +396,7 @@ function BradenForm({ onSubmit }: { onSubmit: (data: BradenFormData) => void }) 
               onChange={(e) =>
                 setFormData({ ...formData, mobility: e.target.value as "1" | "2" | "3" | "4" })
               }
-              className="w-full rounded-md border-gray-300 shadow-sm focus:border-[var(--brand-ink)] focus:ring-[var(--color-info)]"
+              className="w-full rounded-md border-gray-300 shadow-sm focus:border-[var(--brand-ink)] focus:ring-[var(--brand-ink)]"
             >
               <option value="1">Vollständig eingeschränkt (1)</option>
               <option value="2">Sehr eingeschränkt (2)</option>
@@ -414,7 +414,7 @@ function BradenForm({ onSubmit }: { onSubmit: (data: BradenFormData) => void }) 
               onChange={(e) =>
                 setFormData({ ...formData, nutrition: e.target.value as "1" | "2" | "3" | "4" })
               }
-              className="w-full rounded-md border-gray-300 shadow-sm focus:border-[var(--brand-ink)] focus:ring-[var(--color-info)]"
+              className="w-full rounded-md border-gray-300 shadow-sm focus:border-[var(--brand-ink)] focus:ring-[var(--brand-ink)]"
             >
               <option value="1">Sehr unzureichend (1)</option>
               <option value="2">Unzureichend (2)</option>
@@ -435,7 +435,7 @@ function BradenForm({ onSubmit }: { onSubmit: (data: BradenFormData) => void }) 
               onChange={(e) =>
                 setFormData({ ...formData, frictionShear: e.target.value as "1" | "2" | "3" })
               }
-              className="w-full rounded-md border-gray-300 shadow-sm focus:border-[var(--brand-ink)] focus:ring-[var(--color-info)]"
+              className="w-full rounded-md border-gray-300 shadow-sm focus:border-[var(--brand-ink)] focus:ring-[var(--brand-ink)]"
             >
               <option value="1">Problem (1)</option>
               <option value="2">Potentielles Problem (2)</option>
@@ -461,7 +461,7 @@ function BradenForm({ onSubmit }: { onSubmit: (data: BradenFormData) => void }) 
           rows={3}
           value={formData.notes || ""}
           onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
-          className="w-full rounded-md border-gray-300 shadow-sm focus:border-[var(--brand-ink)] focus:ring-[var(--color-info)]"
+          className="w-full rounded-md border-gray-300 shadow-sm focus:border-[var(--brand-ink)] focus:ring-[var(--brand-ink)]"
           placeholder="Weitere Beobachtungen..."
         />
       </div>
@@ -469,7 +469,7 @@ function BradenForm({ onSubmit }: { onSubmit: (data: BradenFormData) => void }) 
       <div className="bg-gray-50 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse border-t">
         <button
           type="submit"
-          className="inline-flex justify-center rounded-md border border-transparent bg-[var(--brand-ink)] py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-[var(--brand-slate)] focus:outline-none focus:ring-2 focus:ring-[var(--color-info)] focus:ring-offset-2"
+          className="inline-flex justify-center rounded-md border border-transparent bg-[var(--brand-ink)] py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-[var(--brand-slate)] focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)] focus:ring-offset-2"
         >
           Speichern
         </button>
@@ -523,7 +523,7 @@ function NRSForm({ onSubmit }: { onSubmit: (data: NRSFormData) => void }) {
             id="location"
             value={formData.location || ""}
             onChange={(e) => setFormData({ ...formData, location: e.target.value })}
-            className="w-full rounded-md border-gray-300 shadow-sm focus:border-[var(--brand-ink)] focus:ring-[var(--color-info)]"
+            className="w-full rounded-md border-gray-300 shadow-sm focus:border-[var(--brand-ink)] focus:ring-[var(--brand-ink)]"
             placeholder="z.B. Rücken, Bein..."
           />
         </div>
@@ -536,7 +536,7 @@ function NRSForm({ onSubmit }: { onSubmit: (data: NRSFormData) => void }) {
             id="duration"
             value={formData.duration || ""}
             onChange={(e) => setFormData({ ...formData, duration: e.target.value })}
-            className="w-full rounded-md border-gray-300 shadow-sm focus:border-[var(--brand-ink)] focus:ring-[var(--color-info)]"
+            className="w-full rounded-md border-gray-300 shadow-sm focus:border-[var(--brand-ink)] focus:ring-[var(--brand-ink)]"
             placeholder="z.B. seit 3 Tagen..."
           />
         </div>
@@ -551,7 +551,7 @@ function NRSForm({ onSubmit }: { onSubmit: (data: NRSFormData) => void }) {
           rows={3}
           value={formData.notes || ""}
           onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
-          className="w-full rounded-md border-gray-300 shadow-sm focus:border-[var(--brand-ink)] focus:ring-[var(--color-info)]"
+          className="w-full rounded-md border-gray-300 shadow-sm focus:border-[var(--brand-ink)] focus:ring-[var(--brand-ink)]"
           placeholder="Weitere Beobachtungen..."
         />
       </div>
@@ -559,7 +559,7 @@ function NRSForm({ onSubmit }: { onSubmit: (data: NRSFormData) => void }) {
       <div className="bg-gray-50 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse border-t">
         <button
           type="submit"
-          className="inline-flex justify-center rounded-md border border-transparent bg-[var(--brand-ink)] py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-[var(--brand-slate)] focus:outline-none focus:ring-2 focus:ring-[var(--color-info)] focus:ring-offset-2"
+          className="inline-flex justify-center rounded-md border border-transparent bg-[var(--brand-ink)] py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-[var(--brand-slate)] focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)] focus:ring-offset-2"
         >
           Speichern
         </button>
@@ -664,7 +664,7 @@ function FallRiskForm({ onSubmit }: { onSubmit: (data: FallRiskFormData) => void
               onChange={(e) =>
                 setFormData({ ...formData, ambulatoryAid: e.target.value as "0" | "1" | "2" | "3" })
               }
-              className="w-full rounded-md border-gray-300 shadow-sm focus:border-[var(--brand-ink)] focus:ring-[var(--color-info)]"
+              className="w-full rounded-md border-gray-300 shadow-sm focus:border-[var(--brand-ink)] focus:ring-[var(--brand-ink)]"
             >
               <option value="0">Keine (0)</option>
               <option value="1">Stock (1)</option>
@@ -684,7 +684,7 @@ function FallRiskForm({ onSubmit }: { onSubmit: (data: FallRiskFormData) => void
               onChange={(e) =>
                 setFormData({ ...formData, gait: e.target.value as "0" | "1" | "2" })
               }
-              className="w-full rounded-md border-gray-300 shadow-sm focus:border-[var(--brand-ink)] focus:ring-[var(--color-info)]"
+              className="w-full rounded-md border-gray-300 shadow-sm focus:border-[var(--brand-ink)] focus:ring-[var(--brand-ink)]"
             >
               <option value="0">Normal (0)</option>
               <option value="1">Unsicher (1)</option>
@@ -701,7 +701,7 @@ function FallRiskForm({ onSubmit }: { onSubmit: (data: FallRiskFormData) => void
               onChange={(e) =>
                 setFormData({ ...formData, mentalStatus: e.target.value as "0" | "1" | "2" })
               }
-              className="w-full rounded-md border-gray-300 shadow-sm focus:border-[var(--brand-ink)] focus:ring-[var(--color-info)]"
+              className="w-full rounded-md border-gray-300 shadow-sm focus:border-[var(--brand-ink)] focus:ring-[var(--brand-ink)]"
             >
               <option value="0">Orientiert (0)</option>
               <option value="1">Verwirrt (1)</option>
@@ -745,7 +745,7 @@ function FallRiskForm({ onSubmit }: { onSubmit: (data: FallRiskFormData) => void
           rows={3}
           value={formData.notes || ""}
           onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
-          className="w-full rounded-md border-gray-300 shadow-sm focus:border-[var(--brand-ink)] focus:ring-[var(--color-info)]"
+          className="w-full rounded-md border-gray-300 shadow-sm focus:border-[var(--brand-ink)] focus:ring-[var(--brand-ink)]"
           placeholder="Weitere Beobachtungen..."
         />
       </div>
@@ -753,7 +753,7 @@ function FallRiskForm({ onSubmit }: { onSubmit: (data: FallRiskFormData) => void
       <div className="bg-gray-50 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse border-t">
         <button
           type="submit"
-          className="inline-flex justify-center rounded-md border border-transparent bg-[var(--brand-ink)] py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-[var(--brand-slate)] focus:outline-none focus:ring-2 focus:ring-[var(--color-info)] focus:ring-offset-2"
+          className="inline-flex justify-center rounded-md border border-transparent bg-[var(--brand-ink)] py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-[var(--brand-slate)] focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)] focus:ring-offset-2"
         >
           Speichern
         </button>
@@ -818,7 +818,7 @@ function BMIForm({ onSubmit }: { onSubmit: (data: BMIFormData) => void }) {
             id="height"
             value={formData.height || ""}
             onChange={(e) => setFormData({ ...formData, height: Number(e.target.value) })}
-            className="w-full rounded-md border-gray-300 shadow-sm focus:border-[var(--brand-ink)] focus:ring-[var(--color-info)]"
+            className="w-full rounded-md border-gray-300 shadow-sm focus:border-[var(--brand-ink)] focus:ring-[var(--brand-ink)]"
             placeholder="170"
             min="50"
             max="250"
@@ -833,7 +833,7 @@ function BMIForm({ onSubmit }: { onSubmit: (data: BMIFormData) => void }) {
             id="weight"
             value={formData.weight || ""}
             onChange={(e) => setFormData({ ...formData, weight: Number(e.target.value) })}
-            className="w-full rounded-md border-gray-300 shadow-sm focus:border-[var(--brand-ink)] focus:ring-[var(--color-info)]"
+            className="w-full rounded-md border-gray-300 shadow-sm focus:border-[var(--brand-ink)] focus:ring-[var(--brand-ink)]"
             placeholder="70"
             min="20"
             max="300"
@@ -865,7 +865,7 @@ function BMIForm({ onSubmit }: { onSubmit: (data: BMIFormData) => void }) {
           rows={3}
           value={formData.notes || ""}
           onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
-          className="w-full rounded-md border-gray-300 shadow-sm focus:border-[var(--brand-ink)] focus:ring-[var(--color-info)]"
+          className="w-full rounded-md border-gray-300 shadow-sm focus:border-[var(--brand-ink)] focus:ring-[var(--brand-ink)]"
           placeholder="Weitere Beobachtungen..."
         />
       </div>
@@ -873,7 +873,7 @@ function BMIForm({ onSubmit }: { onSubmit: (data: BMIFormData) => void }) {
       <div className="bg-gray-50 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse border-t">
         <button
           type="submit"
-          className="inline-flex justify-center rounded-md border border-transparent bg-[var(--brand-ink)] py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-[var(--brand-slate)] focus:outline-none focus:ring-2 focus:ring-[var(--color-info)] focus:ring-offset-2"
+          className="inline-flex justify-center rounded-md border border-transparent bg-[var(--brand-ink)] py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-[var(--brand-slate)] focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)] focus:ring-offset-2"
         >
           Speichern
         </button>
@@ -910,7 +910,7 @@ function MiniCogForm({ onSubmit }: { onSubmit: (data: MiniCogFormData) => void }
           id="word-recall"
           value={formData.wordRecall}
           onChange={(e) => setFormData({ ...formData, wordRecall: Number(e.target.value) })}
-          className="w-full rounded-md border-gray-300 shadow-sm focus:border-[var(--brand-ink)] focus:ring-[var(--color-info)]"
+          className="w-full rounded-md border-gray-300 shadow-sm focus:border-[var(--brand-ink)] focus:ring-[var(--brand-ink)]"
         >
           <option value={0}>0 Wörter</option>
           <option value={1}>1 Wort</option>
@@ -929,7 +929,7 @@ function MiniCogForm({ onSubmit }: { onSubmit: (data: MiniCogFormData) => void }
           onChange={(e) =>
             setFormData({ ...formData, clockDrawing: e.target.value as "normal" | "abnormal" })
           }
-          className="w-full rounded-md border-gray-300 shadow-sm focus:border-[var(--brand-ink)] focus:ring-[var(--color-info)]"
+          className="w-full rounded-md border-gray-300 shadow-sm focus:border-[var(--brand-ink)] focus:ring-[var(--brand-ink)]"
         >
           <option value="normal">Normal (+2 Punkte)</option>
           <option value="abnormal">Auffällig (+0 Punkte)</option>
@@ -956,7 +956,7 @@ function MiniCogForm({ onSubmit }: { onSubmit: (data: MiniCogFormData) => void }
           rows={3}
           value={formData.notes || ""}
           onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
-          className="w-full rounded-md border-gray-300 shadow-sm focus:border-[var(--brand-ink)] focus:ring-[var(--color-info)]"
+          className="w-full rounded-md border-gray-300 shadow-sm focus:border-[var(--brand-ink)] focus:ring-[var(--brand-ink)]"
           placeholder="Weitere Beobachtungen..."
         />
       </div>
@@ -964,7 +964,7 @@ function MiniCogForm({ onSubmit }: { onSubmit: (data: MiniCogFormData) => void }
       <div className="bg-gray-50 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse border-t">
         <button
           type="submit"
-          className="inline-flex justify-center rounded-md border border-transparent bg-[var(--brand-ink)] py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-[var(--brand-slate)] focus:outline-none focus:ring-2 focus:ring-[var(--color-info)] focus:ring-offset-2"
+          className="inline-flex justify-center rounded-md border border-transparent bg-[var(--brand-ink)] py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-[var(--brand-slate)] focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)] focus:ring-offset-2"
         >
           Speichern
         </button>

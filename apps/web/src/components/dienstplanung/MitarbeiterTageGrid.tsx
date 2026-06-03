@@ -245,7 +245,7 @@ export function MitarbeiterTageGrid({
                       {day}
                       {isToday && (
                         <span
-                          className="w-2 h-2 rounded-full bg-[var(--color-info)]"
+                          className="w-2 h-2 rounded-full bg-[var(--brand-ink)]"
                           aria-label="Heute"
                         />
                       )}

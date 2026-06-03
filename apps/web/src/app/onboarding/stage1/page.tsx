@@ -158,7 +158,7 @@ function Stage1Form({
             placeholder="Pflegedienst Müller GmbH"
             aria-invalid={errors.serviceName ? "true" : "false"}
             aria-describedby={errors.serviceName ? "serviceName-error" : undefined}
-            className="w-full px-3 py-3 text-sm rounded-lg border bg-white text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:border-transparent focus:ring-[var(--color-info)]"
+            className="w-full px-3 py-3 text-sm rounded-lg border bg-white text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:border-transparent focus:ring-[var(--brand-ink)]"
           />
           {touched.serviceName && errors.serviceName && (
             <p id="serviceName-error" className="mt-1 text-xs text-red-600" role="alert">
@@ -201,7 +201,7 @@ function Stage1Form({
             placeholder="+49 123 456789"
             aria-invalid={errors.phone ? "true" : "false"}
             aria-describedby={errors.phone ? "phone-error" : undefined}
-            className="w-full px-3 py-3 text-sm rounded-lg border bg-white text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:border-transparent focus:ring-[var(--color-info)]"
+            className="w-full px-3 py-3 text-sm rounded-lg border bg-white text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:border-transparent focus:ring-[var(--brand-ink)]"
           />
           {touched.phone && errors.phone && (
             <p id="phone-error" className="mt-1 text-xs text-red-600" role="alert">

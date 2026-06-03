@@ -224,7 +224,7 @@ export default function SignupForm() {
     `w-full px-3 py-3 text-sm rounded-lg border bg-white text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:border-transparent transition-colors ${
       fieldErrors[field]
         ? "border-red-400 focus:ring-red-400"
-        : "border-gray-300 focus:ring-[var(--color-info)]"
+        : "border-gray-300 focus:ring-[var(--brand-ink)]"
     }`;
 
   const labelClass = "block text-sm font-medium text-gray-700 mb-1";
@@ -469,7 +469,7 @@ export default function SignupForm() {
                     type="checkbox"
                     checked={consent}
                     onChange={(e) => setConsent(e.target.checked)}
-                    className="mt-0.5 h-4 w-4 rounded border-gray-300 text-[var(--brand-ink)] focus:ring-[var(--color-info)]"
+                    className="mt-0.5 h-4 w-4 rounded border-gray-300 text-[var(--brand-ink)] focus:ring-[var(--brand-ink)]"
                     aria-describedby={fieldErrors.consent ? `${uid}-consent-err` : undefined}
                   />
                   <span className="text-sm text-gray-600">

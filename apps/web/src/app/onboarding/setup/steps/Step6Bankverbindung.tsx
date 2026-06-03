@@ -35,7 +35,7 @@ export default function Step6Bankverbindung({ data, onNext, onBack }: Props) {
     "w-full px-3 py-3 text-sm rounded-lg border bg-white text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:border-transparent min-h-[44px] transition-colors";
 
   function fieldClass(err?: string) {
-    return `${inputBase} ${err ? "border-red-400 focus:ring-red-400" : "border-gray-300 focus:ring-[var(--color-info)]"}`;
+    return `${inputBase} ${err ? "border-red-400 focus:ring-red-400" : "border-gray-300 focus:ring-[var(--brand-ink)]"}`;
   }
 
   function validate(): Errors {
@@ -193,7 +193,7 @@ export default function Step6Bankverbindung({ data, onNext, onBack }: Props) {
         <button
           type="button"
           onClick={handleNext}
-          className="flex-1 min-h-[48px] bg-[var(--brand-ink)] text-white rounded-lg text-sm font-medium hover:bg-[var(--brand-slate)] active:bg-[var(--brand-slate)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-info)] focus-visible:ring-offset-2"
+          className="flex-1 min-h-[48px] bg-[var(--brand-ink)] text-white rounded-lg text-sm font-medium hover:bg-[var(--brand-slate)] active:bg-[var(--brand-slate)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-ink)] focus-visible:ring-offset-2"
         >
           Einrichtung abschließen →
         </button>

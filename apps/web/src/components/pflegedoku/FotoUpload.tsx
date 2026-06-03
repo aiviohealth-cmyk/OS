@@ -165,7 +165,7 @@ export function FotoUpload({ patientId, onComplete, onClose }: FotoUploadProps) 
                 id="caption"
                 value={caption}
                 onChange={(e) => setCaption(e.target.value)}
-                className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-[var(--brand-ink)] focus:ring-[var(--color-info)] sm:text-sm"
+                className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-[var(--brand-ink)] focus:ring-[var(--brand-ink)] sm:text-sm"
                 placeholder="z.B. Dekubitus Sakralbereich"
               />
             </div>
@@ -176,7 +176,7 @@ export function FotoUpload({ patientId, onComplete, onClose }: FotoUploadProps) 
                   type="checkbox"
                   checked={consent}
                   onChange={(e) => setConsent(e.target.checked)}
-                  className="mt-1 rounded border-gray-300 text-[var(--brand-ink)] focus:ring-[var(--color-info)]"
+                  className="mt-1 rounded border-gray-300 text-[var(--brand-ink)] focus:ring-[var(--brand-ink)]"
                 />
                 <span className="text-sm text-yellow-800">
                   <strong>Einwilligung erforderlich:</strong> Ich bestätige, dass der Klient/die

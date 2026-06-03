@@ -244,7 +244,7 @@ export default function WoundsPage() {
                   id="wound-location"
                   value={form.woundLocation}
                   onChange={(e) => setForm({ ...form, woundLocation: e.target.value })}
-                  className="w-full p-3 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[var(--color-info)] focus:border-transparent"
+                  className="w-full p-3 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-transparent"
                 >
                   {WOUND_LOCATIONS.map((l) => (
                     <option key={l} value={l}>
@@ -264,7 +264,7 @@ export default function WoundsPage() {
                   id="wound-type"
                   value={form.woundType}
                   onChange={(e) => setForm({ ...form, woundType: e.target.value })}
-                  className="w-full p-3 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[var(--color-info)] focus:border-transparent"
+                  className="w-full p-3 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-transparent"
                 >
                   {WOUND_TYPES.map((t) => (
                     <option key={t} value={t}>
@@ -287,7 +287,7 @@ export default function WoundsPage() {
                 type="date"
                 value={form.assessmentDate}
                 onChange={(e) => setForm({ ...form, assessmentDate: e.target.value })}
-                className="w-full p-3 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[var(--color-info)] focus:border-transparent"
+                className="w-full p-3 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-transparent"
               />
             </div>
 
@@ -305,7 +305,7 @@ export default function WoundsPage() {
                       value={form[dim]}
                       onChange={(e) => setForm({ ...form, [dim]: e.target.value })}
                       placeholder="—"
-                      className="w-full p-3 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[var(--color-info)] focus:border-transparent"
+                      className="w-full p-3 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-transparent"
                       inputMode="numeric"
                     />
                   </div>
@@ -325,7 +325,7 @@ export default function WoundsPage() {
                   id="wound-stage"
                   value={form.woundStage}
                   onChange={(e) => setForm({ ...form, woundStage: e.target.value })}
-                  className="w-full p-3 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[var(--color-info)] focus:border-transparent"
+                  className="w-full p-3 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-transparent"
                 >
                   <option value="">— auswählen —</option>
                   {WOUND_STAGES.map((s) => (
@@ -341,7 +341,7 @@ export default function WoundsPage() {
                   <select
                     value={form.exudateType}
                     onChange={(e) => setForm({ ...form, exudateType: e.target.value })}
-                    className="flex-1 p-3 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[var(--color-info)] focus:border-transparent"
+                    className="flex-1 p-3 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-transparent"
                   >
                     <option value="">Typ</option>
                     {EXUDATE_TYPES.map((t) => (
@@ -353,7 +353,7 @@ export default function WoundsPage() {
                   <select
                     value={form.exudateAmount}
                     onChange={(e) => setForm({ ...form, exudateAmount: e.target.value })}
-                    className="flex-1 p-3 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[var(--color-info)] focus:border-transparent"
+                    className="flex-1 p-3 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-transparent"
                   >
                     <option value="">Menge</option>
                     {EXUDATE_AMOUNTS.map((a) => (
@@ -379,7 +379,7 @@ export default function WoundsPage() {
                 value={form.surroundingTissue}
                 onChange={(e) => setForm({ ...form, surroundingTissue: e.target.value })}
                 placeholder="Rötung, Mazeration, Ödem, Kallosität..."
-                className="w-full p-3 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[var(--color-info)] focus:border-transparent"
+                className="w-full p-3 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-transparent"
               />
             </div>
 
@@ -397,7 +397,7 @@ export default function WoundsPage() {
                   value={form.dressingType}
                   onChange={(e) => setForm({ ...form, dressingType: e.target.value })}
                   placeholder="Hydrokolloid, Alginat..."
-                  className="w-full p-3 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[var(--color-info)] focus:border-transparent"
+                  className="w-full p-3 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-transparent"
                 />
               </div>
               <div>
@@ -413,7 +413,7 @@ export default function WoundsPage() {
                   value={form.treatmentUsed}
                   onChange={(e) => setForm({ ...form, treatmentUsed: e.target.value })}
                   placeholder="Antiseptikum, Salbe..."
-                  className="w-full p-3 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[var(--color-info)] focus:border-transparent"
+                  className="w-full p-3 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-transparent"
                 />
               </div>
             </div>
@@ -492,7 +492,7 @@ export default function WoundsPage() {
                 value={form.notes}
                 onChange={(e) => setForm({ ...form, notes: e.target.value })}
                 rows={2}
-                className="w-full p-3 border border-gray-300 rounded-lg text-sm resize-none focus:ring-2 focus:ring-[var(--color-info)] focus:border-transparent"
+                className="w-full p-3 border border-gray-300 rounded-lg text-sm resize-none focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-transparent"
               />
             </div>
 

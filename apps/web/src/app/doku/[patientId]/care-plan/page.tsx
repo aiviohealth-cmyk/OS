@@ -184,7 +184,7 @@ export default function CarePlanPage() {
                 type="date"
                 value={validFrom}
                 onChange={(e) => setValidFrom(e.target.value)}
-                className="w-full p-3 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[var(--color-info)] focus:border-transparent"
+                className="w-full p-3 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-transparent"
               />
             </div>
             <div>
@@ -197,7 +197,7 @@ export default function CarePlanPage() {
                 value={validUntil}
                 onChange={(e) => setValidUntil(e.target.value)}
                 min={validFrom}
-                className="w-full p-3 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[var(--color-info)] focus:border-transparent"
+                className="w-full p-3 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-transparent"
               />
             </div>
           </div>
@@ -251,7 +251,7 @@ export default function CarePlanPage() {
                   onChange={(e) => updateMeasure(measure.id, "description", e.target.value)}
                   rows={2}
                   placeholder="Beschreibung der Maßnahme..."
-                  className="w-full p-2.5 border border-gray-300 rounded-lg text-sm resize-none focus:ring-2 focus:ring-[var(--color-info)] focus:border-transparent mb-2"
+                  className="w-full p-2.5 border border-gray-300 rounded-lg text-sm resize-none focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-transparent mb-2"
                 />
 
                 <div className="grid grid-cols-3 gap-2">
@@ -266,7 +266,7 @@ export default function CarePlanPage() {
                       id={`freq-${measure.id}`}
                       value={measure.frequency}
                       onChange={(e) => updateMeasure(measure.id, "frequency", e.target.value)}
-                      className="w-full p-2 border border-gray-300 rounded-lg text-xs focus:ring-2 focus:ring-[var(--color-info)] focus:border-transparent"
+                      className="w-full p-2 border border-gray-300 rounded-lg text-xs focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-transparent"
                     >
                       {FREQUENCY_OPTIONS.map((f) => (
                         <option key={f} value={f}>
@@ -286,7 +286,7 @@ export default function CarePlanPage() {
                       id={`qual-${measure.id}`}
                       value={measure.qualification}
                       onChange={(e) => updateMeasure(measure.id, "qualification", e.target.value)}
-                      className="w-full p-2 border border-gray-300 rounded-lg text-xs focus:ring-2 focus:ring-[var(--color-info)] focus:border-transparent"
+                      className="w-full p-2 border border-gray-300 rounded-lg text-xs focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-transparent"
                     >
                       <option>Pflegefachkraft</option>
                       <option>Pflegehilfskraft</option>
@@ -307,7 +307,7 @@ export default function CarePlanPage() {
                       value={measure.lkReference}
                       onChange={(e) => updateMeasure(measure.id, "lkReference", e.target.value)}
                       placeholder="z.B. LK 1a"
-                      className="w-full p-2 border border-gray-300 rounded-lg text-xs focus:ring-2 focus:ring-[var(--color-info)] focus:border-transparent"
+                      className="w-full p-2 border border-gray-300 rounded-lg text-xs focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-transparent"
                     />
                   </div>
                 </div>

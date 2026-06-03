@@ -131,7 +131,7 @@ export function DashboardSwitcher({ user }: { user: AuthUser }) {
               "relative flex items-center gap-1 px-4 py-3 text-sm font-medium border-b-2 transition-colors whitespace-nowrap focus:outline-none",
               tab.accessible
                 ? activeTab === tab.id
-                  ? "border-info text-info"
+                  ? "border-brand-ink text-brand-ink"
                   : "border-transparent text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-100"
                 : "border-transparent text-gray-400 dark:text-gray-600 cursor-not-allowed",
             ].join(" ")}

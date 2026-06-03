@@ -271,7 +271,7 @@ export function DemenzBiografieTab({ patientId }: { patientId: string }) {
                     onChange={(e) =>
                       setAssessmentForm({ ...assessmentForm, mini_cog_score: e.target.value })
                     }
-                    className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-[var(--brand-ink)] focus:ring-[var(--color-info)] sm:text-sm"
+                    className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-[var(--brand-ink)] focus:ring-[var(--brand-ink)] sm:text-sm"
                     placeholder="0-5"
                   />
                 </div>
@@ -289,7 +289,7 @@ export function DemenzBiografieTab({ patientId }: { patientId: string }) {
                     onChange={(e) =>
                       setAssessmentForm({ ...assessmentForm, mmst_score: e.target.value })
                     }
-                    className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-[var(--brand-ink)] focus:ring-[var(--color-info)] sm:text-sm"
+                    className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-[var(--brand-ink)] focus:ring-[var(--brand-ink)] sm:text-sm"
                     placeholder="0-30"
                   />
                 </div>
@@ -308,7 +308,7 @@ export function DemenzBiografieTab({ patientId }: { patientId: string }) {
                     onChange={(e) =>
                       setAssessmentForm({ ...assessmentForm, assessment_date: e.target.value })
                     }
-                    className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-[var(--brand-ink)] focus:ring-[var(--color-info)] sm:text-sm"
+                    className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-[var(--brand-ink)] focus:ring-[var(--brand-ink)] sm:text-sm"
                   />
                 </div>
               </div>
@@ -324,7 +324,7 @@ export function DemenzBiografieTab({ patientId }: { patientId: string }) {
                   id="assessment-notes"
                   value={assessmentForm.notes}
                   onChange={(e) => setAssessmentForm({ ...assessmentForm, notes: e.target.value })}
-                  className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-[var(--brand-ink)] focus:ring-[var(--color-info)] sm:text-sm"
+                  className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-[var(--brand-ink)] focus:ring-[var(--brand-ink)] sm:text-sm"
                   rows={3}
                 />
               </div>
@@ -332,7 +332,7 @@ export function DemenzBiografieTab({ patientId }: { patientId: string }) {
               <button
                 type="submit"
                 disabled={saving}
-                className="inline-flex justify-center py-2 px-4 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-[var(--brand-ink)] hover:bg-[var(--brand-slate)] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[var(--color-info)] disabled:opacity-50"
+                className="inline-flex justify-center py-2 px-4 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-[var(--brand-ink)] hover:bg-[var(--brand-slate)] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[var(--brand-ink)] disabled:opacity-50"
               >
                 {saving ? "Speichere..." : "Speichern"}
               </button>
@@ -385,7 +385,7 @@ export function DemenzBiografieTab({ patientId }: { patientId: string }) {
                 onChange={(e) =>
                   setBiographyForm({ ...biographyForm, bezugsperson_name: e.target.value })
                 }
-                className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-[var(--brand-ink)] focus:ring-[var(--color-info)] sm:text-sm"
+                className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-[var(--brand-ink)] focus:ring-[var(--brand-ink)] sm:text-sm"
                 placeholder="Name der Bezugsperson"
               />
             </div>
@@ -400,7 +400,7 @@ export function DemenzBiografieTab({ patientId }: { patientId: string }) {
                 onChange={(e) =>
                   setBiographyForm({ ...biographyForm, biografie_text: e.target.value })
                 }
-                className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-[var(--brand-ink)] focus:ring-[var(--color-info)] sm:text-sm"
+                className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-[var(--brand-ink)] focus:ring-[var(--brand-ink)] sm:text-sm"
                 rows={8}
                 placeholder="Biografische Informationen, Vorlieben, Gewohnheiten, wichtige Beziehungen..."
               />
@@ -409,7 +409,7 @@ export function DemenzBiografieTab({ patientId }: { patientId: string }) {
             <button
               type="submit"
               disabled={saving}
-              className="inline-flex justify-center py-2 px-4 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-[var(--brand-ink)] hover:bg-[var(--brand-slate)] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[var(--color-info)] disabled:opacity-50"
+              className="inline-flex justify-center py-2 px-4 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-[var(--brand-ink)] hover:bg-[var(--brand-slate)] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[var(--brand-ink)] disabled:opacity-50"
             >
               {saving ? "Speichere..." : "Speichern"}
             </button>

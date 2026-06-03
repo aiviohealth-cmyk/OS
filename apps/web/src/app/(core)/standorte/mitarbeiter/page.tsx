@@ -135,7 +135,7 @@ export default function MitarbeiterZuordnung() {
                   <button
                     type="button"
                     onClick={() => handleSubTenantToggle(emp.id, sub.id)}
-                    className={`w-6 h-6 rounded border-2 flex items-center justify-center text-xs transition-colors focus:outline-none focus:ring-2 focus:ring-[var(--color-info)] ${
+                    className={`w-6 h-6 rounded border-2 flex items-center justify-center text-xs transition-colors focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)] ${
                       emp.subTenantIds.includes(sub.id)
                         ? "bg-[var(--brand-ink)] border-[var(--brand-ink)] text-white"
                         : "border-gray-300 dark:border-gray-600"

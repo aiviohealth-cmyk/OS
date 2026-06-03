@@ -48,7 +48,7 @@ export function ContextMenu({ items, side = "right" }: ContextMenuProps) {
         aria-expanded={open}
         aria-haspopup="menu"
         aria-label="Aktionen öffnen"
-        className={`w-11 h-11 flex items-center justify-center rounded-full bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600 transition-colors shadow-md border-2 border-white dark:border-gray-800 focus:outline-none focus:ring-2 focus:ring-[var(--color-info)] focus:ring-offset-2 dark:focus:ring-offset-gray-900 ${
+        className={`w-11 h-11 flex items-center justify-center rounded-full bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600 transition-colors shadow-md border-2 border-white dark:border-gray-800 focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)] focus:ring-offset-2 dark:focus:ring-offset-gray-900 ${
           side === "left" ? "-left-3" : "-right-3"
         } top-1/2 -translate-y-1/2 absolute z-10`}
       >

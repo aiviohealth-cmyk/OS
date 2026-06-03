@@ -170,7 +170,7 @@ export default function BtmAdministrationForm() {
                 value={formData.medicationId}
                 onChange={handleMedicationChange}
                 required
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--color-info)] focus:border-transparent"
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-transparent"
               >
                 <option value="">Bitte wählen</option>
                 <option
@@ -242,7 +242,7 @@ export default function BtmAdministrationForm() {
                   name="concentration"
                   value={formData.concentration}
                   onChange={handleChange}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--color-info)] focus:border-transparent"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-transparent"
                   placeholder="z.B. 10mg/ml"
                 />
               </div>
@@ -258,7 +258,7 @@ export default function BtmAdministrationForm() {
                   value={formData.dosage}
                   onChange={handleChange}
                   required
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--color-info)] focus:border-transparent"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-transparent"
                   placeholder="z.B. 10mg"
                 />
               </div>
@@ -274,7 +274,7 @@ export default function BtmAdministrationForm() {
                 value={formData.route}
                 onChange={handleChange}
                 required
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--color-info)] focus:border-transparent"
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-transparent"
               >
                 <option value="oral">oral</option>
                 <option value="intravenös">intravenös</option>
@@ -299,7 +299,7 @@ export default function BtmAdministrationForm() {
                 value={formData.timeOfAdministration}
                 onChange={handleChange}
                 required
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--color-info)] focus:border-transparent"
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-transparent"
               />
             </div>
 
@@ -314,7 +314,7 @@ export default function BtmAdministrationForm() {
                 type="button"
                 onClick={() => router.back()}
                 disabled={isSaving}
-                className="flex-1 px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-[var(--color-info)] focus:ring-offset-2 disabled:opacity-50"
+                className="flex-1 px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)] focus:ring-offset-2 disabled:opacity-50"
               >
                 Abbrechen
               </button>
@@ -322,14 +322,14 @@ export default function BtmAdministrationForm() {
                 type="button"
                 onClick={handleExportPdf}
                 disabled={isSaving}
-                className="px-4 py-2 text-sm font-medium text-[var(--brand-ink)] border border-gray-300 rounded-lg hover:bg-[var(--brand-mist)] focus:outline-none focus:ring-2 focus:ring-[var(--color-info)] focus:ring-offset-2 disabled:opacity-50"
+                className="px-4 py-2 text-sm font-medium text-[var(--brand-ink)] border border-gray-300 rounded-lg hover:bg-[var(--brand-mist)] focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)] focus:ring-offset-2 disabled:opacity-50"
               >
                 PDF exportieren
               </button>
               <button
                 type="submit"
                 disabled={isSaving}
-                className="flex-1 px-4 py-2 text-sm font-medium text-white bg-[var(--brand-ink)] border border-transparent rounded-lg hover:bg-[var(--brand-slate)] focus:outline-none focus:ring-2 focus:ring-[var(--color-info)] focus:ring-offset-2 disabled:opacity-50"
+                className="flex-1 px-4 py-2 text-sm font-medium text-white bg-[var(--brand-ink)] border border-transparent rounded-lg hover:bg-[var(--brand-slate)] focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)] focus:ring-offset-2 disabled:opacity-50"
               >
                 {isSaving ? "Wird gespeichert..." : "Speichern"}
               </button>
@@ -350,7 +350,7 @@ export default function BtmAdministrationForm() {
               value={formData.pin}
               onChange={(e) => setFormData((prev) => ({ ...prev, pin: e.target.value }))}
               placeholder="PIN eingeben"
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--color-info)] focus:border-transparent mb-4"
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-transparent mb-4"
             />
             <div className="flex gap-3">
               <button

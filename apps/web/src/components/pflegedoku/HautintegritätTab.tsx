@@ -172,7 +172,7 @@ export function HautintegritätTab({ patientId }: { patientId: string }) {
                       skin_condition: e.target.value as SkinAssessment["skin_condition"],
                     })
                   }
-                  className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-[var(--brand-ink)] focus:ring-[var(--color-info)] sm:text-sm"
+                  className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-[var(--brand-ink)] focus:ring-[var(--brand-ink)] sm:text-sm"
                   required
                 >
                   <option value="intact">Intakt</option>
@@ -191,7 +191,7 @@ export function HautintegritätTab({ patientId }: { patientId: string }) {
                   onChange={(e) =>
                     setForm({ ...form, decubitus_present: e.target.value === "true" })
                   }
-                  className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-[var(--brand-ink)] focus:ring-[var(--color-info)] sm:text-sm"
+                  className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-[var(--brand-ink)] focus:ring-[var(--brand-ink)] sm:text-sm"
                 >
                   <option value="false">Nein</option>
                   <option value="true">Ja</option>
@@ -209,7 +209,7 @@ export function HautintegritätTab({ patientId }: { patientId: string }) {
                   max="23"
                   value={form.braden_score}
                   onChange={(e) => setForm({ ...form, braden_score: e.target.value })}
-                  className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-[var(--brand-ink)] focus:ring-[var(--color-info)] sm:text-sm"
+                  className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-[var(--brand-ink)] focus:ring-[var(--brand-ink)] sm:text-sm"
                   placeholder="6-23"
                 />
                 <p className="text-xs text-gray-500 mt-1">≤16: Dekubitus-Gefahr</p>
@@ -240,7 +240,7 @@ export function HautintegritätTab({ patientId }: { patientId: string }) {
                         });
                       }
                     }}
-                    className="rounded border-gray-300 text-[var(--brand-ink)] focus:ring-[var(--color-info)]"
+                    className="rounded border-gray-300 text-[var(--brand-ink)] focus:ring-[var(--brand-ink)]"
                   />
                   <span>{measure.label}</span>
                 </label>
@@ -256,7 +256,7 @@ export function HautintegritätTab({ patientId }: { patientId: string }) {
               id="notes"
               value={form.notes}
               onChange={(e) => setForm({ ...form, notes: e.target.value })}
-              className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-[var(--brand-ink)] focus:ring-[var(--color-info)] sm:text-sm"
+              className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-[var(--brand-ink)] focus:ring-[var(--brand-ink)] sm:text-sm"
               rows={4}
               placeholder="Detaillierte Beschreibung des Hautzustands..."
             />
@@ -265,7 +265,7 @@ export function HautintegritätTab({ patientId }: { patientId: string }) {
           <button
             type="submit"
             disabled={saving}
-            className="inline-flex justify-center py-2 px-4 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-[var(--brand-ink)] hover:bg-[var(--brand-slate)] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[var(--color-info)] disabled:opacity-50"
+            className="inline-flex justify-center py-2 px-4 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-[var(--brand-ink)] hover:bg-[var(--brand-slate)] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[var(--brand-ink)] disabled:opacity-50"
           >
             {saving ? "Speichere..." : "Speichern"}
           </button>

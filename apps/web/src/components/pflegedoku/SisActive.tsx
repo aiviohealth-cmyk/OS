@@ -183,7 +183,7 @@ export function SisActive({ patientId }: SisActiveProps) {
           onChange={(e) => setMainProblem(e.target.value)}
           rows={2}
           placeholder="Was ist das zentrale Problem / die Hauptdiagnose?"
-          className="w-full p-3 border border-gray-300 rounded-lg text-sm resize-none focus:ring-2 focus:ring-[var(--color-info)] focus:border-transparent"
+          className="w-full p-3 border border-gray-300 rounded-lg text-sm resize-none focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-transparent"
         />
       </div>
 
@@ -218,7 +218,7 @@ export function SisActive({ patientId }: SisActiveProps) {
               onChange={(e) => updateField(field.id, "assessment", e.target.value)}
               rows={2}
               placeholder="Befund / Beobachtung..."
-              className="w-full p-3 border border-gray-300 rounded-lg text-sm resize-none focus:ring-2 focus:ring-[var(--color-info)] focus:border-transparent mb-3"
+              className="w-full p-3 border border-gray-300 rounded-lg text-sm resize-none focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-transparent mb-3"
             />
 
             <div className="flex gap-2 mb-3">
@@ -245,7 +245,7 @@ export function SisActive({ patientId }: SisActiveProps) {
                 onChange={(e) => updateField(field.id, "measures", e.target.value)}
                 rows={2}
                 placeholder="Abgeleitete Maßnahmen..."
-                className="w-full p-3 border border-gray-300 rounded-lg text-sm resize-none focus:ring-2 focus:ring-[var(--color-info)] focus:border-transparent"
+                className="w-full p-3 border border-gray-300 rounded-lg text-sm resize-none focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-transparent"
               />
             )}
           </div>

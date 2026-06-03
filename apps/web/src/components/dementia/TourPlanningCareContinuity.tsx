@@ -50,7 +50,7 @@ export function TourPlanningCareContinuity({
         <input
           type="checkbox"
           id="continuity-acknowledged"
-          className="w-4 h-4 rounded border-gray-300 text-[var(--brand-ink)] focus:ring-[var(--color-info)]"
+          className="w-4 h-4 rounded border-gray-300 text-[var(--brand-ink)] focus:ring-[var(--brand-ink)]"
           onChange={(e) => {
             if (e.target.checked) {
               handleAcknowledge();
