@@ -118,10 +118,10 @@ function LoginForm() {
           onChange={(e) => setIdentifier(e.target.value)}
           placeholder="z.B. 1:42"
           inputMode={identifierIsComposite ? "numeric" : "text"}
-          className={`w-full border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-ink focus:border-transparent ${
+          className={`w-full border rounded-lg px-3 py-2 text-sm h-[44px] focus:outline-none focus:ring-2 focus:ring-brand-ink focus:border-transparent ${
             prefillEmail && identifier === prefillEmail
               ? "bg-gray-50 border-gray-300 text-gray-600"
-              : "border-gray-200"
+              : "border-gray-300"
           }`}
           aria-describedby="identifier-hint"
         />
@@ -153,7 +153,7 @@ function LoginForm() {
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             placeholder="••••••••"
-            className="w-full border border-gray-200 rounded-lg px-3 py-2 pr-10 text-sm focus:outline-none focus:ring-2 focus:ring-brand-ink focus:border-transparent"
+            className="w-full border border-gray-300 rounded-lg px-3 py-2 pr-10 text-sm h-[44px] focus:outline-none focus:ring-2 focus:ring-brand-ink focus:border-transparent"
           />
           <button
             type="button"
@@ -164,12 +164,20 @@ function LoginForm() {
             {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
           </button>
         </div>
+        <div className="flex justify-end">
+          <Link
+            href="/reset-password"
+            className="text-sm font-medium text-brand-ink hover:underline"
+          >
+            Passwort vergessen?
+          </Link>
+        </div>
       </div>
 
       <button
         type="submit"
         disabled={loading}
-        className="w-full bg-brand-ink hover:bg-brand-slate disabled:opacity-50 disabled:cursor-not-allowed text-white font-medium text-sm rounded-lg py-2.5 transition-colors"
+        className="w-full bg-brand-ink hover:bg-brand-slate disabled:opacity-50 disabled:cursor-not-allowed text-white font-medium text-sm rounded-lg h-[44px] transition-colors"
       >
         {loading ? "Anmeldung läuft…" : "Anmelden"}
       </button>

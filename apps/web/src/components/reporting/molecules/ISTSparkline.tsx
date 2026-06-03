@@ -49,7 +49,7 @@ export function ISTSparkline({ data, height = 110 }: Props) {
             type="monotone"
             dataKey="avgPerClient"
             name="avgPerClient"
-            stroke="#f59e0b"
+            stroke="var(--chart-series-4)"
             strokeWidth={1.5}
             dot={false}
           />
@@ -57,7 +57,7 @@ export function ISTSparkline({ data, height = 110 }: Props) {
             type="monotone"
             dataKey="avgPerEmployee"
             name="avgPerEmployee"
-            stroke="#10b981"
+            stroke="var(--chart-series-3)"
             strokeWidth={1.5}
             dot={false}
           />
