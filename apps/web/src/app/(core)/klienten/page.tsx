@@ -16,6 +16,7 @@ import { useTenant } from "@/contexts/TenantContext";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
+import { Toaster, toast } from "@/components/ui/Toaster";
 
 type StatusFilter = "all" | "active" | "interessent" | "archiv";
 type KlientStatus = "active" | "interessent" | "archiv";
@@ -211,6 +212,7 @@ function KlientenContent() {
   const [panelCollapsed, setPanelCollapsed] = useState(false);
   const [klienten, setKlienten] = useState<Klient[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     const saved = localStorage.getItem("klienten-panel-collapsed");
@@ -226,9 +228,20 @@ function KlientenContent() {
   useEffect(() => {
     async function fetchKlienten() {
       setIsLoading(true);
+      setError(null);
       try {
         const response = await fetch("/api/v1/patients");
-        if (!response.ok) throw new Error("Failed to fetch patients");
+        if (!response.ok) {
+          if (response.status === 401) {
+            setError("Sitzung abgelaufen – bitte erneut anmelden");
+            toast.error("Sitzung abgelaufen – bitte erneut anmelden");
+            setTimeout(() => {
+              window.location.href = "/login";
+            }, 2000);
+            return;
+          }
+          throw new Error(`Failed to fetch patients: ${response.status}`);
+        }
         const result = await response.json();
         const patients = result.data || result;
         const mapped = patients.map((p: any) => ({
@@ -258,6 +271,8 @@ function KlientenContent() {
         setKlienten(mapped);
       } catch (error) {
         console.error("Error fetching patients:", error);
+        setError("Klienten konnten nicht geladen werden");
+        toast.error("Klienten konnten nicht geladen werden");
         setKlienten([]);
       } finally {
         setIsLoading(false);
@@ -495,6 +510,10 @@ function KlientenContent() {
               <li className="px-4 py-12 text-center">
                 <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-blue-600 mx-auto" />
                 <p className="text-sm text-gray-500 mt-2">Lade Klienten...</p>
+              </li>
+            ) : error ? (
+              <li className="px-4 py-12 text-center">
+                <p className="text-sm text-red-600">{error}</p>
               </li>
             ) : filtered.length === 0 ? (
               <li className="px-4 py-12 text-center">

@@ -68,7 +68,7 @@ export function BillingOverviewScreen({
       {} as Record<string, BillingClaim[]>
     ) || {};
 
-  // Get status color - Brand Guide v1.0.12 compliant
+  // Get status color - Brand Guide v1.0.11 compliant
   const getStatusColor = (status: string) => {
     switch (status) {
       case "accepted":
@@ -87,7 +87,7 @@ export function BillingOverviewScreen({
   };
 
   // Get Leistungsgrundlage pill style - Hebel 6 (Outline-Pillen)
-  // Brand Guide v1.0.12: 2-Buchstaben-Kürzel für A11y, Outline-Pillen mit Quellen-Sigel
+  // Brand Guide v1.0.11: 2-Buchstaben-Kürzel für A11y, Outline-Pillen mit Quellen-Sigel
   const getLeistungsgrundlagePill = (type: string) => {
     const map: Record<string, { label: string; className: string }> = {
       sgb11: { label: "§ SGB XI", className: "border-[var(--lg-sgb11)] text-[var(--lg-sgb11)]" },
@@ -150,7 +150,7 @@ export function BillingOverviewScreen({
           </div>
         </div>
 
-        {/* KPI Cards - Brand Guide v1.0.12 compliant */}
+        {/* KPI Cards - Brand Guide v1.0.11 compliant */}
         {dashboard && (
           <div className="grid grid-cols-2 gap-3">
             <div className="p-3 bg-[var(--brand-mist)] rounded-lg border border-gray-200">
@@ -249,7 +249,7 @@ export function BillingOverviewScreen({
         </div>
       </div>
 
-      {/* Footer with actions - Brand Guide v1.0.12 compliant */}
+      {/* Footer with actions - Brand Guide v1.0.11 compliant */}
       <div className="p-4 border-t border-gray-200 flex gap-3">
         <button
           type="button"

@@ -4,7 +4,8 @@ import { useAuth } from "@/hooks/useAuth";
 import { ROLES, clearAuth } from "@/lib/auth";
 import { apiClient } from "@/lib/api/client";
 import { Logo } from "@/components/atoms/Logo";
-import { Bell, Menu } from "lucide-react";
+import { AtmenderRing } from "@/components/atoms/AtmenderRing/AtmenderRing";
+import { Bell, Menu, MessageCircle, Users } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -106,27 +107,16 @@ export function TopBar({ onMenuOpen }: TopBarProps) {
 
           {/* Action Cluster (right) */}
           <div className="flex items-center gap-2">
-            {/* Chats */}
+            {/* Chats with badge */}
             <button
               type="button"
               aria-label="Chats"
-              className="p-2 min-h-[36px] min-w-[36px] flex items-center justify-center rounded-lg hover:bg-gray-50 transition-colors"
+              className="p-2 min-h-[36px] min-w-[36px] flex items-center justify-center rounded-lg hover:bg-gray-50 transition-colors relative"
             >
-              <svg
-                className="w-5 h-5 text-gray-600"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-                strokeWidth={2}
-                aria-hidden="true"
-              >
-                <title>Chats</title>
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.002 9.002 0 01-8.864-6.364M3 12c0-4.418 4.03-8 9-8s9 3.582 9 8"
-                />
-              </svg>
+              <MessageCircle className="w-5 h-5 text-gray-600" aria-hidden="true" />
+              <span className="absolute -top-1 -right-1 min-w-[14px] h-4 px-1 bg-brand-ink rounded-full text-[10px] font-bold text-white flex items-center justify-center">
+                5
+              </span>
             </button>
 
             {/* Community */}
@@ -135,21 +125,7 @@ export function TopBar({ onMenuOpen }: TopBarProps) {
               aria-label="Community"
               className="p-2 min-h-[36px] min-w-[36px] flex items-center justify-center rounded-lg hover:bg-gray-50 transition-colors"
             >
-              <svg
-                className="w-5 h-5 text-gray-600"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-                strokeWidth={2}
-                aria-hidden="true"
-              >
-                <title>Community</title>
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"
-                />
-              </svg>
+              <Users className="w-5 h-5 text-gray-600" aria-hidden="true" />
             </button>
 
             {/* Notifications with badge */}
@@ -158,83 +134,26 @@ export function TopBar({ onMenuOpen }: TopBarProps) {
               aria-label="Benachrichtigungen"
               className="relative p-2 min-h-[36px] min-w-[36px] flex items-center justify-center rounded-lg hover:bg-gray-50 transition-colors"
             >
-              <svg
-                className="w-5 h-5 text-gray-600"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-                strokeWidth={2}
-                aria-hidden="true"
-              >
-                <title>Benachrichtigungen</title>
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341A6.002 6.002 0 007 11v3.159c0 .538-.214 1.055-.595 1.436L5 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"
-                />
-              </svg>
-              <span className="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full" />
+              <Bell className="w-5 h-5 text-gray-600" aria-hidden="true" />
+              <span className="absolute top-1 right-1 min-w-[14px] h-4 px-1 bg-red-500 rounded-full text-[10px] font-bold text-white flex items-center justify-center">
+                3
+              </span>
             </button>
 
             {/* Atmender Ring (KI Trigger) */}
-            <button
-              type="button"
-              aria-label="KI-Aktion"
-              className="w-10 h-10 rounded-full flex items-center justify-center relative overflow-hidden"
-              style={{
-                background:
-                  "linear-gradient(135deg, #FF006E 0%, #FF4500 14%, #FF9900 28%, #FFD700 42%, #00DD44 56%, #00BBFF 70%, #7B2FFF 85%, #FF006E 100%)",
-              }}
-            >
-              <div className="w-9 h-9 rounded-full bg-white flex items-center justify-center text-xs font-bold text-brand-ink">
-                KI
-              </div>
-            </button>
+            <AtmenderRing size="md" />
 
-            {/* User Avatar Dropdown */}
-            <div className="relative" ref={menuRef}>
-              <button
-                type="button"
-                onClick={() => setMenuOpen((open) => !open)}
-                aria-label="Nutzermenü öffnen"
-                aria-haspopup="menu"
-                aria-expanded={menuOpen}
-                className="w-9 h-9 rounded-full bg-brand-ink text-white flex items-center justify-center text-sm font-semibold hover:bg-brand-slate transition-colors"
-              >
+            {/* User Chip */}
+            <div className="flex items-center gap-2 p-2 rounded-lg border border-gray-200 bg-white hover:bg-gray-50 transition-colors">
+              <div className="w-7 h-7 rounded-full bg-brand-slate text-white flex items-center justify-center text-xs font-semibold">
                 {initials}
-              </button>
-
-              {menuOpen && (
-                <div
-                  role="menu"
-                  className="absolute right-0 mt-2 w-56 bg-white rounded-xl border border-gray-200 shadow-lg py-1 z-50"
-                >
-                  {user && (
-                    <div className="px-4 py-3 border-b border-gray-100">
-                      <p className="text-sm font-semibold text-gray-900 truncate">
-                        {user.firstName} {user.lastName}
-                      </p>
-                      <p className="text-xs text-gray-500 truncate">{user.email}</p>
-                    </div>
-                  )}
-                  <Link
-                    href="/settings/mein-pflegedienst"
-                    role="menuitem"
-                    onClick={() => setMenuOpen(false)}
-                    className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 transition-colors"
-                  >
-                    Einstellungen
-                  </Link>
-                  <button
-                    type="button"
-                    role="menuitem"
-                    onClick={handleLogout}
-                    className="w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-red-50 transition-colors"
-                  >
-                    Abmelden
-                  </button>
-                </div>
-              )}
+              </div>
+              <div className="flex flex-col">
+                <span className="text-sm font-semibold text-gray-900">
+                  {user?.firstName} {user?.lastName}
+                </span>
+                <span className="text-xs text-gray-500">{user?.role}</span>
+              </div>
             </div>
           </div>
         </div>

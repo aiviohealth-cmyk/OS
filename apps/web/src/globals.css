@@ -28,7 +28,8 @@
   [role="button"],
   input[type="checkbox"],
   input[type="radio"] {
-    @apply min-h-touch min-w-touch;
+    min-height: 44px;
+    min-width: 44px;
   }
 }
 
@@ -44,7 +45,7 @@
     @apply h-0.5 w-full bg-current;
   }
 
-  /* Rainbow AI Button - Brand Guide v1.0.12 (Kap. 03) */
+  /* Rainbow AI Button - Brand Guide v1.0.11 (Kap. 03) */
   .btn-ai {
     position: relative;
     display: inline-block;
@@ -127,6 +128,50 @@
   to {
     opacity: 1;
     transform: translateY(0);
+  }
+}
+
+@keyframes breathe {
+  0%,
+  100% {
+    transform: scale(1.0);
+  }
+  50% {
+    transform: scale(1.045);
+  }
+}
+
+@keyframes spin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes close-inward {
+  0%,
+  100% {
+    transform: scale(1.0);
+  }
+  50% {
+    transform: scale(0.72);
+  }
+}
+
+@keyframes ripple {
+  0% {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+  50% {
+    opacity: 0.3;
+    transform: scale(1.2);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.4);
   }
 }
 

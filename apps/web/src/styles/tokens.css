@@ -1,7 +1,7 @@
-/* Brand Guide v1.0.12: Complete Token Set */
+/* Brand Guide v1.0.11: Complete Token Set */
 
 :root {
-  /* Tab Active State — BG v1.0.12: Brand-Ink underline, no var(--blue) */
+  /* Tab Active State — BG v1.0.11: Brand-Ink underline, no var(--blue) */
   --tab-active-text: var(--brand-ink);
   --tab-active-underline: var(--brand-ink);
 
@@ -12,13 +12,16 @@
   --surface-warm-1: #fcfcfa;
   --surface-warm-2: #f8f6f1;
 
-  /* Semantic Colors — BG v1.0.12: Success #10b981, Warning #f97316 */
+  /* Sidebar Width - BG v1.0.11 D1: 240px → 260px */
+  --sidebar-width: 260px;
+
+  /* Semantic Colors — BG v1.0.11: Success #10b981, Warning #f97316 */
   --color-success: #10b981;
   --color-danger: #dc2626;
   --color-warning: #f97316;
   --color-info: #2563eb;
 
-  /* Form-Control Tokens — BG v1.0.12 */
+  /* Form-Control Tokens — BG v1.0.11 */
   --form-border: #d1d5db;
   --form-border-focus: #2563eb;
   --form-bg: #ffffff;
@@ -26,11 +29,11 @@
   --form-placeholder: #9ca3af;
   --form-ring: rgba(37, 99, 235, 0.5);
 
-  /* Section Header Tokens — BG v1.0.12 */
+  /* Section Header Tokens — BG v1.0.11 */
   --section-header-text: #6b7280;
   --section-header-border: #f3f4f6;
 
-  /* Toggle Switch Tokens — BG v1.0.12 */
+  /* Toggle Switch Tokens — BG v1.0.11 */
   --toggle-track-on: #0a0a0f;
   --toggle-track-off: #cbd5e1;
   --toggle-thumb: #ffffff;
@@ -100,7 +103,7 @@
   --gray-300: #d1d5db;
   --gray-500: #6b7280;
 
-  /* Form-Control Tokens — BG v1.0.12 */
+  /* Form-Control Tokens — BG v1.0.11 (duplicate cleanup) */
   --form-border: var(--gray-300);
   --form-border-focus: var(--brand-ink);
   --form-bg: var(--white);
@@ -111,7 +114,7 @@
   --toggle-track-off: var(--gray-300);
   --toggle-thumb: var(--white);
 
-  /* KPI Card — BG v1.0.12: 8px radius, 12px (4px-grid) padding */
+  /* KPI Card — BG v1.0.11: 8px radius, 12px (4px-grid) padding */
   --radius-kpi-card: 8px;
   --space-kpi-padding: 12px;
 
@@ -154,7 +157,7 @@
   --status-upcoming-border: #34d399;
 }
 
-/* Brand Guide v1.0.12 — Rainbow Gradient Border (Kap. 03) */
+/* Brand Guide v1.0.11 — Rainbow Gradient Border (Kap. 03) */
 @keyframes ai-border-swing {
   0% {
     transform: rotate(-35deg);

@@ -3,6 +3,8 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { AtmenderRing } from "@/components/atoms/AtmenderRing/AtmenderRing";
+import { Clock, Users, MessageCircle, Globe } from "lucide-react";
 
 interface BottomTabBarProps {
   onFabClick?: () => void;
@@ -16,83 +18,23 @@ const TAB_ITEMS: TabItem[] = [
   {
     href: "/mein-tag",
     label: "Mein Tag",
-    icon: (
-      <svg
-        className="w-6 h-6"
-        fill="none"
-        stroke="currentColor"
-        viewBox="0 0 24 24"
-        strokeWidth={2}
-        aria-hidden="true"
-      >
-        <path
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
-        />
-      </svg>
-    ),
+    icon: <Clock className="w-6 h-6" aria-hidden="true" />,
   },
   {
     href: "/klienten",
     label: "Klienten",
-    icon: (
-      <svg
-        className="w-6 h-6"
-        fill="none"
-        stroke="currentColor"
-        viewBox="0 0 24 24"
-        strokeWidth={2}
-        aria-hidden="true"
-      >
-        <path
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"
-        />
-      </svg>
-    ),
+    icon: <Users className="w-6 h-6" aria-hidden="true" />,
   },
   { href: "#", label: "Neu", isFab: true },
   {
     href: "/chats",
     label: "Chats",
-    icon: (
-      <svg
-        className="w-6 h-6"
-        fill="none"
-        stroke="currentColor"
-        viewBox="0 0 24 24"
-        strokeWidth={2}
-        aria-hidden="true"
-      >
-        <path
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.002 9.002 0 01-8.864-6.364M3 12c0-4.418 4.03-8 9-8s9 3.582 9 8"
-        />
-      </svg>
-    ),
+    icon: <MessageCircle className="w-6 h-6" aria-hidden="true" />,
   },
   {
     href: "/community",
     label: "Community",
-    icon: (
-      <svg
-        className="w-6 h-6"
-        fill="none"
-        stroke="currentColor"
-        viewBox="0 0 24 24"
-        strokeWidth={2}
-        aria-hidden="true"
-      >
-        <path
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"
-        />
-      </svg>
-    ),
+    icon: <Globe className="w-6 h-6" aria-hidden="true" />,
   },
 ];
 
@@ -108,25 +50,9 @@ export function BottomTabBar({ onFabClick }: BottomTabBarProps) {
       {TAB_ITEMS.map((item) => {
         if (item.isFab) {
           return (
-            <button
-              key={item.label}
-              type="button"
-              aria-label="Neue Aktion"
-              onClick={onFabClick}
-              className="relative -top-[22px] flex items-center justify-center w-12 h-12 rounded-full bg-brand-ink text-white hover:bg-brand-slate transition-colors animate-breathing-ring"
-              style={{ boxShadow: "none" }}
-            >
-              <svg
-                className="w-6 h-6"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-                strokeWidth={2}
-                aria-hidden="true"
-              >
-                <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
-              </svg>
-            </button>
+            <div key={item.label} className="relative -top-[22px]">
+              <AtmenderRing size="lg" onClick={onFabClick} className="animate-breathing-ring" />
+            </div>
           );
         }
 

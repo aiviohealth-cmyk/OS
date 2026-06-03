@@ -21,7 +21,7 @@ export const Badge: React.FC<BadgeProps> = ({
   };
 
   const sizeStyles = {
-    sm: "px-2 py-2 text-caption font-medium rounded-xs min-h-touch",
+    sm: "px-2 py-2 text-caption font-medium rounded-xs min-h-[44px]",
     md: "px-3 py-1.5 text-body font-medium rounded-sm",
   };
 

@@ -91,7 +91,7 @@ export function Sidebar() {
     : "?";
 
   return (
-    <aside className="w-[260px] h-screen sticky top-0 bg-white border-r border-gray-200 flex flex-col shrink-0">
+    <aside className="w-[var(--sidebar-width)] h-screen sticky top-0 bg-white border-r border-gray-200 flex flex-col shrink-0">
       {/* Tenant Picker Header - 44px height */}
       <div className="h-[44px] px-4 border-b border-gray-200 flex items-center">
         <HierarchyDropdown />
