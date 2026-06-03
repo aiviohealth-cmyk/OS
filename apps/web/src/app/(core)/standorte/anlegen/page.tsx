@@ -5,6 +5,7 @@ import { Input } from "@/components/atoms/Input";
 import { Select } from "@/components/atoms/Select";
 import { Modal } from "@/components/molecules/Modal";
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -14,17 +15,10 @@ interface FormData {
   description: string;
 }
 
-// ─── Create SubTenant Bottom Sheet ───────────────────────────────────────────
+// ─── Create SubTenant Page ────────────────────────────────────────────────────
 
-export default function StandortAnlegen({
-  isOpen,
-  onClose,
-  onCreate,
-}: {
-  isOpen: boolean;
-  onClose: () => void;
-  onCreate: (data: FormData) => void;
-}) {
+export default function StandortAnlegenPage() {
+  const router = useRouter();
   const [form, setForm] = useState<FormData>({
     name: "",
     type: "ambulant",
@@ -50,26 +44,26 @@ export default function StandortAnlegen({
     }
   };
 
+  const handleClose = () => {
+    router.back();
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!validate()) return;
     setSubmitting(true);
     try {
-      // In real implementation, call API to create sub-tenant
-      // const response = await apiClient.post('/api/v1/sub-tenants', form);
-      // onCreate(response.data);
-      onCreate(form);
-      onClose();
+      // TODO: call API to create sub-tenant, then navigate back
+      router.back();
     } catch (error) {
       console.error("Failed to create sub-tenant:", error);
-      // Handle error
     } finally {
       setSubmitting(false);
     }
   };
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} title="Neuen Teilmandanten anlegen">
+    <Modal isOpen={true} onClose={handleClose} title="Neuen Teilmandanten anlegen">
       <form onSubmit={handleSubmit} className="space-y-4">
         <Input
           label="Name"
@@ -98,7 +92,7 @@ export default function StandortAnlegen({
           helperText="Maximal 200 Zeichen"
         />
         <div className="flex gap-2 justify-end pt-2">
-          <Button type="button" variant="secondary" onClick={onClose}>
+          <Button type="button" variant="secondary" onClick={handleClose}>
             Abbrechen
           </Button>
           <Button type="submit" variant="primary" isLoading={submitting}>
