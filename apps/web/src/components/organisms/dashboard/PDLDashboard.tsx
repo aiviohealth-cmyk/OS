@@ -54,8 +54,8 @@ export function PDLDashboard() {
 
   const dokuData = kpis
     ? [
-        { name: "Dokumentiert", value: kpis.dokuPercent, color: "#3b82f6" },
-        { name: "Fehlend", value: 100 - kpis.dokuPercent, color: "#e2e8f0" },
+        { name: "Dokumentiert", value: kpis.dokuPercent, color: "var(--chart-series-1)" },
+        { name: "Fehlend", value: 100 - kpis.dokuPercent, color: "var(--chart-grid)" },
       ]
     : [];
 

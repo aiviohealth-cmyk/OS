@@ -61,10 +61,10 @@ type VitalFormData = {
 
 const CHART_FIELDS = ["systolicBp", "pulse", "o2Saturation", "temperature"] as const;
 const CHART_COLORS = {
-  systolicBp: "#ef4444",
-  pulse: "#3b82f6",
-  o2Saturation: "#10b981",
-  temperature: "#f59e0b",
+  systolicBp: "var(--chart-series-5)",
+  pulse: "var(--chart-series-1)",
+  o2Saturation: "var(--chart-series-3)",
+  temperature: "var(--chart-series-4)",
 };
 
 function isOutOfRange(field: string, value: number): boolean {

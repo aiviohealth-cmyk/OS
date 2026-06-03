@@ -813,15 +813,15 @@ function Step3Done({ tenantName }: Step3DoneProps) {
         {/* Animated checkmark with confetti */}
         <div className="relative flex items-center justify-center h-24">
           {[
-            { color: "#3b82f6", angle: 0 },
-            { color: "#10b981", angle: 40 },
-            { color: "#f59e0b", angle: 80 },
-            { color: "#8b5cf6", angle: 120 },
-            { color: "#ef4444", angle: 160 },
-            { color: "#06b6d4", angle: 200 },
-            { color: "#3b82f6", angle: 240 },
-            { color: "#f59e0b", angle: 280 },
-            { color: "#10b981", angle: 320 },
+            { color: "var(--chart-series-1)", angle: 0 },
+            { color: "var(--chart-series-3)", angle: 40 },
+            { color: "var(--chart-series-4)", angle: 80 },
+            { color: "var(--chart-series-2)", angle: 120 },
+            { color: "var(--chart-series-5)", angle: 160 },
+            { color: "var(--chart-series-2)", angle: 200 },
+            { color: "var(--chart-series-1)", angle: 240 },
+            { color: "var(--chart-series-4)", angle: 280 },
+            { color: "var(--chart-series-3)", angle: 320 },
           ].map((p, i) => (
             <span
               key={`${p.color}-${p.angle}`}

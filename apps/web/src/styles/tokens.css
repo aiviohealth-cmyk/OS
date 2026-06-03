@@ -144,12 +144,12 @@
 
   /* Draft/Entwurf: Light yellow bg, dark amber text */
   --status-draft-bg: #fef3c7;
-  --status-draft-text: #92400e;
+  --status-draft-text: #78350f;
   --status-draft-border: #fcd34d;
 
   /* Planned/Geplant: Light blue bg, dark blue text */
   --status-planned-bg: #dbeafe;
-  --status-planned-text: #1e40af;
+  --status-planned-text: #1e3a8a;
   --status-planned-border: #93c5fd;
 
   /* Kritisch/Konflikt: Light red bg, dark red text — 5.94:1 contrast */
@@ -159,7 +159,7 @@
 
   /* Waiting/Wartet: Light orange bg, dark orange text */
   --status-waiting-bg: #fff7ed;
-  --status-waiting-text: #9a3412;
+  --status-waiting-text: #7c2d12;
   --status-waiting-border: #fed7aa;
 
   /* Upcoming: Light green bg, dark green text */
