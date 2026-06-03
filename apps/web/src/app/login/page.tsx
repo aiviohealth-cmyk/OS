@@ -184,7 +184,7 @@ export default function LoginPage() {
       style={{ paddingTop: "calc(24px + env(safe-area-inset-top, 0px))" }}
     >
       <div className="w-full max-w-sm">
-        <div className="mb-8 flex justify-center">
+        <div className="mb-8 flex justify-center p-[10px] sm:p-2.5">
           <Logo className="w-full max-w-[280px]" />
         </div>
 
