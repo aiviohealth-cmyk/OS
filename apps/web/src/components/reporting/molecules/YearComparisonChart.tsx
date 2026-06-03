@@ -35,7 +35,7 @@ export function YearComparisonChart({ data, height = 280 }: Props) {
       </h3>
       <ResponsiveContainer width="100%" height={height}>
         <ComposedChart data={data} margin={{ top: 0, right: 0, left: 0, bottom: 0 }}>
-          <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+          <CartesianGrid strokeDasharray="3 3" stroke="var(--chart-grid)" />
           <XAxis dataKey="year" tick={{ fontSize: 11 }} />
           <YAxis
             tick={{ fontSize: 11 }}
@@ -73,7 +73,7 @@ export function YearAveragesChart({ data, height = 220 }: AveragesChartProps) {
       </h3>
       <ResponsiveContainer width="100%" height={height}>
         <LineChart data={data} margin={{ top: 4, right: 4, left: 0, bottom: 0 }}>
-          <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+          <CartesianGrid strokeDasharray="3 3" stroke="var(--chart-grid)" />
           <XAxis dataKey="year" tick={{ fontSize: 11 }} />
           <YAxis
             tick={{ fontSize: 11 }}
@@ -92,7 +92,7 @@ export function YearAveragesChart({ data, height = 220 }: AveragesChartProps) {
             type="monotone"
             dataKey="avgPerClientEur"
             name="avgPerClientEur"
-            stroke="#f59e0b"
+            stroke="var(--chart-series-4)"
             strokeWidth={1.5}
             dot={false}
           />
@@ -100,7 +100,7 @@ export function YearAveragesChart({ data, height = 220 }: AveragesChartProps) {
             type="monotone"
             dataKey="avgPerEmployeeEur"
             name="avgPerEmployeeEur"
-            stroke="#10b981"
+            stroke="var(--chart-series-3)"
             strokeWidth={1.5}
             dot={false}
           />
