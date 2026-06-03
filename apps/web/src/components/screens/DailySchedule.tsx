@@ -8,6 +8,7 @@ import { SyncErrorModal } from "../organisms/SyncErrorModal";
 import { TourCard } from "../organisms/TourCard";
 import { StatusPill } from "../ui/StatusPill";
 import { AIButton } from "../ui/AIButton";
+import { Sparkles } from "../icons/lucide-compat";
 
 class ErrorBoundary extends React.Component<{ children: React.ReactNode }, { hasError: boolean }> {
   constructor(props: { children: React.ReactNode }) {
@@ -98,9 +99,11 @@ const DailySchedule: React.FC = () => {
               size="sm"
               variant="border"
               onClick={handleKITourenplanung}
-              aria-label="KI-Tourenplanung öffnen"
+              aria-label="KI-Optimierung öffnen"
+              className="animate-swing"
             >
-              🤖 Tourenplanung
+              <Sparkles className="w-4 h-4 mr-1" />
+              KI-Optimierung
             </AIButton>
           </div>
 

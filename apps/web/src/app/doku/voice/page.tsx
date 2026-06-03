@@ -79,7 +79,7 @@ export default function VoiceDokuPage() {
                   type="button"
                   onClick={handleConfirm}
                   disabled={confirming}
-                  className="mt-5 w-full py-4 bg-[var(--brand-ink)] text-white font-semibold rounded-xl text-base disabled:opacity-50 active:scale-95 transition-transform focus:outline-none focus:ring-4 focus:ring-gray-300"
+                  className="mt-5 w-full py-4 bg-[var(--brand-ink)] text-white font-semibold rounded-xl text-base disabled:opacity-50 active:scale-95 transition-transform focus:outline-none focus:ring-4 focus:ring-[var(--brand-ink)] focus:ring-opacity-20"
                 >
                   {confirming ? "Wird gespeichert…" : "Dokumentation bestätigen"}
                 </button>
@@ -113,14 +113,14 @@ function SuccessView({ onNewRecording }: { onNewRecording: () => void }) {
       <div className="flex flex-col w-full gap-3 mt-2">
         <Link
           href="/doku"
-          className="w-full py-4 bg-[var(--brand-ink)] text-white font-semibold rounded-xl text-center active:scale-95 transition-transform"
+          className="w-full py-4 bg-[var(--brand-ink)] text-white font-semibold rounded-xl text-center active:scale-95 transition-transform focus:outline-none focus:ring-4 focus:ring-[var(--brand-ink)] focus:ring-opacity-20"
         >
           Zurück zur Dokumentation
         </Link>
         <button
           type="button"
           onClick={onNewRecording}
-          className="w-full py-3 text-gray-500 text-sm rounded-xl active:scale-95 transition-transform"
+          className="w-full py-3 text-gray-500 text-sm rounded-xl active:scale-95 transition-transform focus:outline-none focus:ring-4 focus:ring-[var(--brand-ink)] focus:ring-opacity-20"
         >
           Neue Aufnahme starten
         </button>

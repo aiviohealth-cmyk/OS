@@ -259,3 +259,26 @@
 .animate-breathing-ring {
   animation: breathing-ring 2.5s ease-in-out infinite;
 }
+
+/* Pendulum swing animation for KI-Optimierung button (Brand Guide v1.0.12) */
+@keyframes swing {
+  0% {
+    transform: rotate(-10deg);
+  }
+  50% {
+    transform: rotate(10deg);
+  }
+  100% {
+    transform: rotate(-10deg);
+  }
+}
+
+.animate-swing {
+  animation: swing 3s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-swing {
+    animation: none;
+  }
+}

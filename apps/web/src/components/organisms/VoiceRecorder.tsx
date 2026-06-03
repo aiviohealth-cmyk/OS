@@ -136,7 +136,7 @@ export function VoiceRecorder({ onTranscriptReady }: VoiceRecorderProps) {
         <button
           type="button"
           onClick={startRecording}
-          className="btn-ai w-28 h-28 rounded-full flex items-center justify-center shadow-lg active:scale-95 transition-transform"
+          className="btn-ai--border w-28 h-28 rounded-full flex items-center justify-center shadow-lg active:scale-95 transition-transform"
           aria-label="Aufnahme starten"
         >
           <MicIcon className="w-12 h-12 text-white" />
@@ -146,7 +146,7 @@ export function VoiceRecorder({ onTranscriptReady }: VoiceRecorderProps) {
       {state === "recording" && (
         <>
           <div
-            className={`w-28 h-28 rounded-full flex items-center justify-center shadow-lg ${isNearLimit ? "bg-orange-500" : "bg-red-600 animate-pulse"}`}
+            className={`w-28 h-28 rounded-full flex items-center justify-center shadow-lg ${isNearLimit ? "bg-orange-500" : "bg-red-600"} ${!isNearLimit ? "animate-pulse" : ""}`}
           >
             <MicIcon className="w-12 h-12 text-white" />
           </div>
@@ -160,7 +160,7 @@ export function VoiceRecorder({ onTranscriptReady }: VoiceRecorderProps) {
           <button
             type="button"
             onClick={stopRecording}
-            className="px-10 py-4 bg-gray-900 text-white rounded-2xl font-semibold text-lg active:scale-95 transition-transform focus:outline-none focus:ring-4 focus:ring-gray-400"
+            className="px-10 py-4 bg-gray-900 text-white rounded-2xl font-semibold text-lg active:scale-95 transition-transform focus:outline-none focus:ring-4 focus:ring-[var(--brand-ink)] focus:ring-opacity-20"
             aria-label="Aufnahme stoppen"
           >
             Stopp
@@ -184,7 +184,7 @@ export function VoiceRecorder({ onTranscriptReady }: VoiceRecorderProps) {
           <button
             type="button"
             onClick={reset}
-            className="px-6 py-3 bg-gray-100 text-gray-800 rounded-xl font-medium active:scale-95 transition-transform"
+            className="px-6 py-3 bg-gray-100 text-gray-800 rounded-xl font-medium active:scale-95 transition-transform focus:outline-none focus:ring-4 focus:ring-[var(--brand-ink)] focus:ring-opacity-20"
           >
             Erneut versuchen
           </button>
