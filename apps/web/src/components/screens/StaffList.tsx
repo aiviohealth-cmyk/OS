@@ -326,7 +326,7 @@ const StaffListImpl: React.FC<StaffListProps> = ({ onStaffSelect }) => {
                         <span
                           className="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold"
                           style={{
-                            backgroundColor: "var(--gray-700)",
+                            backgroundColor: "var(--brand-ink)",
                             color: "#ffffff",
                           }}
                           aria-label="Pflegehilfskraft"
@@ -338,7 +338,11 @@ const StaffListImpl: React.FC<StaffListProps> = ({ onStaffSelect }) => {
                     {member.qualifications.map((q) => (
                       <span
                         key={q}
-                        className="inline-block px-2 py-1 text-xs bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-200 rounded"
+                        className="inline-block px-2 py-1 text-xs rounded font-medium"
+                        style={{
+                          backgroundColor: "var(--q-verwaltung-tint)",
+                          color: "var(--q-verwaltung-text)",
+                        }}
                       >
                         {q}
                       </span>

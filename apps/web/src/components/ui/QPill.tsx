@@ -86,7 +86,7 @@ export function QPill({ qualification, size = "pill", className = "" }: QPillPro
     return (
       <div
         className={`${baseClasses} w-[10px] h-[10px] rounded-full ${className}`}
-        style={{ backgroundColor: `var(${config.token})` }}
+        style={{ backgroundColor: `var(${config.token})`, boxShadow: "0 0 0 1px white" }}
         title={config.text}
         aria-label={config.label}
       />
@@ -153,16 +153,30 @@ export function QPillDisplay({
       className={`inline-flex items-center gap-1 ${conflict ? "border-l-[4px] border-color-danger pl-1" : ""}`}
     >
       {requiredQualification && (
-        <div className="relative group">
+        <div className="relative group flex flex-col items-center gap-0.5">
           <QPill qualification={requiredQualification} size={size === "sm" ? "dot" : "pill"} />
+          <span
+            aria-hidden="true"
+            className="text-[9px] font-medium leading-none"
+            style={{ color: "var(--brand-slate)" }}
+          >
+            benötigt
+          </span>
           <span className="sr-only">
             Erforderlich: {QUALIFICATION_CONFIG[requiredQualification]?.text}
           </span>
         </div>
       )}
       {providedQualification && (
-        <div className="relative group">
+        <div className="relative group flex flex-col items-center gap-0.5">
           <QPill qualification={providedQualification} size={size === "sm" ? "dot" : "pill"} />
+          <span
+            aria-hidden="true"
+            className="text-[9px] font-medium leading-none"
+            style={{ color: "var(--brand-slate)" }}
+          >
+            bereit
+          </span>
           <span className="sr-only">
             Vorhanden: {QUALIFICATION_CONFIG[providedQualification]?.text}
           </span>
