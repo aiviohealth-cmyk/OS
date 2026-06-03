@@ -34,21 +34,21 @@ export function PlanISTBarChart({ data, height = 220 }: Props) {
       </h3>
       <ResponsiveContainer width="100%" height={height}>
         <ComposedChart data={data} margin={{ top: 0, right: 0, left: 0, bottom: 0 }}>
-          <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-          <XAxis dataKey="month" tick={{ fontSize: 11 }} />
+          <CartesianGrid strokeDasharray="3 3" stroke="var(--chart-grid)" />
+          <XAxis dataKey="month" tick={{ fill: "var(--chart-axis)", fontSize: 11 }} />
           <YAxis
-            tick={{ fontSize: 11 }}
+            tick={{ fill: "var(--chart-axis)", fontSize: 11 }}
             tickFormatter={(v) => `${Math.round(v / 1000)}k`}
             width={36}
           />
           <Tooltip formatter={(v: number) => [fmtEur(v), ""]} labelStyle={{ fontWeight: "bold" }} />
           <Legend wrapperStyle={{ fontSize: 12 }} />
-          <Bar dataKey="ist" name="IST" fill="#3b82f6" radius={[3, 3, 0, 0]} />
+          <Bar dataKey="ist" name="IST" fill="var(--chart-series-1)" radius={[3, 3, 0, 0]} />
           <Line
             type="monotone"
             dataKey="plan"
             name="Plan"
-            stroke="#94a3b8"
+            stroke="var(--chart-plan)"
             strokeWidth={2}
             strokeDasharray="6 3"
             dot={false}

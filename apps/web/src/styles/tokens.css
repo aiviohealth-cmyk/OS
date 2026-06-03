@@ -159,22 +159,29 @@
   --status-upcoming-bg: #f0fdf4;
   --status-upcoming-text: #047857;
   --status-upcoming-border: #34d399;
-}
 
-/* Brand Guide v1.0.11 — Rainbow Gradient Border (Kap. 03) */
-@keyframes ai-border-swing {
-  0% {
-    transform: rotate(-35deg);
-  }
-  50% {
-    transform: rotate(35deg);
-  }
-  100% {
-    transform: rotate(-35deg);
-  }
-}
+  /* Gray Scale — missing tokens */
+  --gray-400: #9ca3af;
+  --gray-700: #374151;
 
-:root {
+  /* Chart-Serien */
+  --chart-series-1: var(--brand-ink);
+  --chart-series-2: var(--brand-slate);
+  --chart-series-3: var(--color-success);
+  --chart-series-4: var(--color-warning);
+  --chart-series-5: var(--color-danger);
+  --chart-grid: var(--gray-300);
+  --chart-axis: var(--gray-700);
+  --chart-plan: var(--gray-400);
+
+  /* Dienstplanung-Kategorien */
+  --shift-vacation: var(--color-warning);
+  --shift-sick: var(--color-danger);
+  --staffing-ok: var(--color-success);
+  --staffing-tight: var(--color-warning);
+  --staffing-critical: var(--color-danger);
+
+  /* Brand Guide v1.0.11 — Rainbow Gradient Border (Kap. 03) */
   --ai-gradient-border: linear-gradient(
     135deg,
     #ff006e,
@@ -258,5 +265,17 @@
   }
   .btn-ai--border::after {
     animation: none;
+  }
+}
+
+@keyframes ai-border-swing {
+  0% {
+    transform: rotate(-35deg);
+  }
+  50% {
+    transform: rotate(35deg);
+  }
+  100% {
+    transform: rotate(-35deg);
   }
 }

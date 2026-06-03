@@ -487,8 +487,8 @@ function MonatsansichtTab({
                 { color: "var(--shift-early)", label: "Früh" },
                 { color: "var(--shift-late)", label: "Spät" },
                 { color: "var(--shift-night)", label: "Nacht" },
-                { color: "bg-orange-500", label: "Urlaub" },
-                { color: "bg-red-500", label: "Krank" },
+                { color: "var(--shift-vacation)", label: "Urlaub" },
+                { color: "var(--shift-sick)", label: "Krank" },
               ].map(({ color, label }) => (
                 <div key={label} className="flex items-center gap-1">
                   <span
@@ -502,12 +502,15 @@ function MonatsansichtTab({
             <div className="flex items-center gap-3">
               <span className="font-medium">Besetzung/Tag:</span>
               {[
-                { color: "bg-green-500", label: "OK" },
-                { color: "bg-yellow-500", label: "Knapp" },
-                { color: "bg-red-500", label: "Kritisch" },
+                { color: "var(--staffing-ok)", label: "OK" },
+                { color: "var(--staffing-tight)", label: "Knapp" },
+                { color: "var(--staffing-critical)", label: "Kritisch" },
               ].map(({ color, label }) => (
                 <div key={label} className="flex items-center gap-1">
-                  <span className={`inline-flex w-3 h-3 rounded-full ${color}`} />
+                  <span
+                    className="inline-flex w-3 h-3 rounded-full"
+                    style={{ backgroundColor: color }}
+                  />
                   <span>{label}</span>
                 </div>
               ))}

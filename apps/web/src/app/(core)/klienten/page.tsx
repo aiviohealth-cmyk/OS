@@ -387,7 +387,7 @@ function KlientenContent() {
           {/* Search */}
           <div className="px-3 py-2 shrink-0">
             <div className="relative">
-              <SearchIcon className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+              <SearchIcon className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-brand-ink" />
               <input
                 type="search"
                 value={search}
@@ -677,7 +677,7 @@ function KlientDetail({
           <ChevronLeftIcon className="w-5 h-5" />
         </button>
         <div className="w-10 h-10 rounded-full bg-brand-ink flex items-center justify-center flex-shrink-0">
-          <span className="text-brand-ink font-bold text-sm">{initials}</span>
+          <span className="text-white font-bold text-sm">{initials}</span>
         </div>
         <div className="flex-1 min-w-0">
           <h2 className="font-bold text-gray-900 text-sm truncate">
@@ -2174,7 +2174,7 @@ function DokumenteTab({ patientId }: { patientId: string }) {
       <div className="px-4 py-3 border-b border-gray-100 space-y-3">
         {/* Search */}
         <div className="relative">
-          <SearchIcon className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+          <SearchIcon className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-brand-ink" />
           <input
             type="search"
             value={search}

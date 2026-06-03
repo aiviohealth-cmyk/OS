@@ -40,9 +40,9 @@ export function ISTSparkline({ data, height = 110 }: Props) {
             type="monotone"
             dataKey="ist"
             name="ist"
-            stroke="#3b82f6"
+            stroke="var(--chart-series-1)"
             strokeWidth={2}
-            dot={{ r: 3, fill: "#3b82f6" }}
+            dot={{ r: 3, fill: "var(--chart-series-1)" }}
             activeDot={{ r: 5 }}
           />
           <Line

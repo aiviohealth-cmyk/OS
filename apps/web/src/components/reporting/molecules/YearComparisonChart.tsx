@@ -44,7 +44,7 @@ export function YearComparisonChart({ data, height = 280 }: Props) {
           />
           <Tooltip formatter={(v: number) => [fmtEur(v), ""]} labelStyle={{ fontWeight: "bold" }} />
           <Legend wrapperStyle={{ fontSize: 12 }} />
-          <Bar dataKey="istEur" name="IST" fill="#3b82f6" radius={[3, 3, 0, 0]} />
+          <Bar dataKey="istEur" name="IST" fill="var(--chart-series-1)" radius={[3, 3, 0, 0]} />
           <Line
             type="monotone"
             dataKey="planEur"
