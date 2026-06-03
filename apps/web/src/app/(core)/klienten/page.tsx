@@ -12,6 +12,7 @@ import { ÄrzteSection } from "@/components/molecules/ärzte";
 import { LANGUAGES } from "@/components/nutzerverwaltung/EditUserModal";
 import { BiografieTab } from "@/components/dementia";
 import { StatusPill } from "@/components/ui/StatusPill";
+import { PflegegradBadge, LeistungsgrundlagePill } from "@/components/ui/PflegegradBadge";
 import { useTenant } from "@/contexts/TenantContext";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -406,8 +407,8 @@ function KlientenContent() {
                 onClick={() => setShowFilterPanel(!showFilterPanel)}
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
                   statusFilters.length > 0 || lgFilters.length > 0 || pgFilters.length > 0
-                    ? "bg-brand-ink text-white"
-                    : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+                    ? "bg-[var(--brand-mist)] text-[var(--brand-ink)] border border-[var(--brand-ink)]"
+                    : "bg-[var(--gray-100)] text-gray-700 hover:bg-[var(--gray-200)] border border-transparent"
                 }`}
                 aria-label="Filter öffnen"
                 aria-expanded={showFilterPanel}
@@ -441,8 +442,8 @@ function KlientenContent() {
                         onClick={() => toggleStatusFilter(option.id)}
                         className={`px-2.5 py-1 rounded-full text-xs font-medium transition-colors border ${
                           statusFilters.includes(option.id)
-                            ? "bg-[var(--pill-active-bg)] text-[var(--brand-ink)] border-[var(--pill-active-border)] border-b-2"
-                            : "bg-[var(--pill-inactive-bg)] text-[var(--brand-ink)] border-[var(--pill-inactive-border)] hover:bg-gray-200"
+                            ? "bg-[var(--brand-mist)] text-[var(--brand-ink)] border-[var(--brand-ink)]"
+                            : "bg-[var(--gray-100)] text-gray-700 border-transparent hover:bg-[var(--gray-200)]"
                         }`}
                         aria-pressed={statusFilters.includes(option.id)}
                       >
@@ -465,8 +466,8 @@ function KlientenContent() {
                         onClick={() => toggleLeistungsgrundlageFilter(option.id)}
                         className={`px-2.5 py-1 rounded-full text-xs font-medium transition-colors border ${
                           lgFilters.includes(option.id)
-                            ? "bg-[var(--pill-active-bg)] text-[var(--brand-ink)] border-[var(--pill-active-border)] border-b-2"
-                            : "bg-[var(--pill-inactive-bg)] text-[var(--brand-ink)] border-[var(--pill-inactive-border)] hover:bg-gray-200"
+                            ? "bg-[var(--brand-mist)] text-[var(--brand-ink)] border-[var(--brand-ink)]"
+                            : "bg-[var(--gray-100)] text-gray-700 border-transparent hover:bg-[var(--gray-200)]"
                         }`}
                         aria-pressed={lgFilters.includes(option.id)}
                       >
@@ -489,8 +490,8 @@ function KlientenContent() {
                         onClick={() => togglePflegegradFilter(option.id)}
                         className={`px-2.5 py-1 rounded-full text-xs font-medium transition-colors border ${
                           pgFilters.includes(option.id)
-                            ? "bg-[var(--pill-active-bg)] text-[var(--brand-ink)] border-[var(--pill-active-border)] border-b-2"
-                            : "bg-[var(--pill-inactive-bg)] text-[var(--brand-ink)] border-[var(--pill-inactive-border)] hover:bg-gray-200"
+                            ? "bg-[var(--brand-mist)] text-[var(--brand-ink)] border-[var(--brand-ink)]"
+                            : "bg-[var(--gray-100)] text-gray-700 border-transparent hover:bg-[var(--gray-200)]"
                         }`}
                         aria-pressed={pgFilters.includes(option.id)}
                       >
@@ -563,16 +564,6 @@ function KlientenContent() {
   );
 }
 
-function leistungsgrundlageLabel(lg?: string): string | null {
-  if (!lg) return null;
-  const map: Record<string, string> = {
-    sgb5_behandlungspflege: "SGB-5",
-    sgb11_grundpflege: "SGB-11 Grundpflege",
-    sgb11_37_3: "§37.3",
-  };
-  return map[lg] ?? lg;
-}
-
 function KlientRow({
   klient,
   selected,
@@ -605,15 +596,13 @@ function KlientRow({
         >
           {klient.nachname}, {klient.vorname}
         </p>
-        <p className="text-xs text-gray-500 truncate">
-          {[
-            age ? `${age} J.` : null,
-            klient.pflegeGrad,
-            leistungsgrundlageLabel(klient.leistungsgrundlage),
-          ]
-            .filter(Boolean)
-            .join(" · ")}
-        </p>
+        <div className="flex items-center gap-2 text-xs">
+          {age && <span className="text-gray-500">{age} J.</span>}
+          {klient.pflegeGrad && <PflegegradBadge pflegeGrad={klient.pflegeGrad} size="sm" />}
+          {klient.leistungsgrundlage && (
+            <LeistungsgrundlagePill type={klient.leistungsgrundlage} size="sm" />
+          )}
+        </div>
       </div>
       <StatusPill
         status={
@@ -682,9 +671,10 @@ function KlientDetail({
           <h2 className="font-bold text-gray-900 text-sm truncate">
             {klient.nachname}, {klient.vorname}
           </h2>
-          <p className="text-xs text-gray-500 truncate">
-            {[klient.pflegeGrad, klient.krankenkasse].filter(Boolean).join(" · ")}
-          </p>
+          <div className="flex items-center gap-2">
+            {klient.pflegeGrad && <PflegegradBadge pflegeGrad={klient.pflegeGrad} size="sm" />}
+            {klient.krankenkasse && <span className="text-gray-500">{klient.krankenkasse}</span>}
+          </div>
         </div>
         <StatusPill
           status={
@@ -704,10 +694,10 @@ function KlientDetail({
             key={tab.id}
             type="button"
             onClick={() => onTabChange(tab.id)}
-            className={`flex-shrink-0 px-4 py-2.5 text-sm font-medium border-b-2 transition-colors whitespace-nowrap ${
+            className={`flex-shrink-0 px-4 py-2.5 text-sm border-b-2 transition-colors whitespace-nowrap ${
               activeTab === tab.id
-                ? "border-brand-ink text-brand-ink"
-                : "border-transparent text-gray-500 hover:text-gray-700"
+                ? "border-brand-ink text-brand-ink font-semibold"
+                : "border-transparent text-gray-500 hover:text-gray-700 font-medium"
             }`}
             aria-selected={activeTab === tab.id}
             role="tab"

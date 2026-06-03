@@ -130,11 +130,13 @@ function ResizablePanel({
     <div className="bg-white dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-700 flex flex-col overflow-hidden transition-all">
       <button
         type="button"
-        className="flex items-center justify-between px-5 py-3 border-b border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors"
+        className="flex items-center justify-between px-4 py-3 border-b border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors"
         onClick={() => setExpanded((e) => !e)}
         aria-expanded={expanded}
       >
-        <span className="text-sm font-semibold text-gray-900 dark:text-gray-50">{title}</span>
+        <span className="text-[10px] font-normal text-gray-500 uppercase tracking-[0.08em]">
+          {title}
+        </span>
         <svg
           className={`w-4 h-4 text-gray-400 transition-transform ${expanded ? "rotate-180" : ""}`}
           viewBox="0 0 24 24"
@@ -254,8 +256,8 @@ function DashboardTab({
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Compact tour view */}
         <div className="bg-white dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-700">
-          <div className="flex items-center justify-between px-5 py-3 border-b border-gray-200 dark:border-gray-700">
-            <h2 className="text-sm font-semibold text-gray-900 dark:text-gray-50">
+          <div className="flex items-center justify-between px-4 py-3 border-b border-gray-200 dark:border-gray-700">
+            <h2 className="text-[10px] font-normal text-gray-500 uppercase tracking-[0.08em]">
               Heutige Touren
             </h2>
             <span className="text-xs text-gray-500 dark:text-gray-400">
@@ -271,8 +273,8 @@ function DashboardTab({
 
         {/* Compact task view */}
         <div className="bg-white dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-700">
-          <div className="flex items-center justify-between px-5 py-3 border-b border-gray-200 dark:border-gray-700">
-            <h2 className="text-sm font-semibold text-gray-900 dark:text-gray-50">
+          <div className="flex items-center justify-between px-4 py-3 border-b border-gray-200 dark:border-gray-700">
+            <h2 className="text-[10px] font-normal text-gray-500 uppercase tracking-[0.08em]">
               Offene Aufgaben
             </h2>
             <span className="text-xs text-gray-500 dark:text-gray-400">
@@ -290,8 +292,10 @@ function DashboardTab({
       {/* Alerts */}
       {alerts.length > 0 && (
         <div className="bg-white dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-700">
-          <div className="px-5 py-3 border-b border-gray-200 dark:border-gray-700">
-            <h2 className="text-sm font-semibold text-gray-900 dark:text-gray-50">Meldungen</h2>
+          <div className="px-4 py-3 border-b border-gray-200 dark:border-gray-700">
+            <h2 className="text-[10px] font-normal text-gray-500 uppercase tracking-[0.08em]">
+              Meldungen
+            </h2>
           </div>
           <div className="divide-y divide-gray-100 dark:divide-gray-800">
             {alerts.map((alert) => (
