@@ -49,10 +49,7 @@ async function processPatients(): Promise<number> {
     .where(and(isNull(patients.salutation), eq(patients.gender, "male")));
 
   for (const patient of genderToSalutation) {
-    await db
-      .update(patients)
-      .set({ salutation: "herr" })
-      .where(eq(patients.id, patient.id));
+    await db.update(patients).set({ salutation: "herr" }).where(eq(patients.id, patient.id));
 
     // Log the change
     await logMigration(
@@ -61,7 +58,7 @@ async function processPatients(): Promise<number> {
       "salutation",
       patient.salutation,
       "herr",
-      "gender=male",
+      "gender=male"
     );
     updates++;
   }
@@ -76,10 +73,7 @@ async function processPatients(): Promise<number> {
     .where(and(isNull(patients.salutation), eq(patients.gender, "female")));
 
   for (const patient of genderToSalutationFemale) {
-    await db
-      .update(patients)
-      .set({ salutation: "frau" })
-      .where(eq(patients.id, patient.id));
+    await db.update(patients).set({ salutation: "frau" }).where(eq(patients.id, patient.id));
 
     // Log the change
     await logMigration(
@@ -88,7 +82,7 @@ async function processPatients(): Promise<number> {
       "salutation",
       patient.salutation,
       "frau",
-      "gender=female",
+      "gender=female"
     );
     updates++;
   }
@@ -104,8 +98,8 @@ async function processPatients(): Promise<number> {
       and(
         isNull(patients.salutation),
         // Not male or female
-        notIn(patients.gender, ["male", "female"]),
-      ),
+        notIn(patients.gender, ["male", "female"])
+      )
     );
 
   for (const patient of genderToSalutationOther) {
@@ -121,7 +115,7 @@ async function processPatients(): Promise<number> {
       "salutation",
       patient.salutation,
       "keine_angabe",
-      "gender not male/female",
+      "gender not male/female"
     );
     updates++;
   }
@@ -137,20 +131,10 @@ async function processPatients(): Promise<number> {
     .where(and(isNull(patients.gender), eq(patients.salutation, "herr")));
 
   for (const patient of salutationToGenderMale) {
-    await db
-      .update(patients)
-      .set({ gender: "male" })
-      .where(eq(patients.id, patient.id));
+    await db.update(patients).set({ gender: "male" }).where(eq(patients.id, patient.id));
 
     // Log the change
-    await logMigration(
-      "patients",
-      patient.id,
-      "gender",
-      patient.gender,
-      "male",
-      "salutation=herr",
-    );
+    await logMigration("patients", patient.id, "gender", patient.gender, "male", "salutation=herr");
     updates++;
   }
 
@@ -164,10 +148,7 @@ async function processPatients(): Promise<number> {
     .where(and(isNull(patients.gender), eq(patients.salutation, "frau")));
 
   for (const patient of salutationToGenderFemale) {
-    await db
-      .update(patients)
-      .set({ gender: "female" })
-      .where(eq(patients.id, patient.id));
+    await db.update(patients).set({ gender: "female" }).where(eq(patients.id, patient.id));
 
     // Log the change
     await logMigration(
@@ -176,7 +157,7 @@ async function processPatients(): Promise<number> {
       "gender",
       patient.gender,
       "female",
-      "salutation=frau",
+      "salutation=frau"
     );
     updates++;
   }
@@ -199,20 +180,10 @@ async function processStaff(): Promise<number> {
     .where(and(isNull(staff.salutation), eq(staff.gender, "male")));
 
   for (const member of genderToSalutation) {
-    await db
-      .update(staff)
-      .set({ salutation: "herr" })
-      .where(eq(staff.id, member.id));
+    await db.update(staff).set({ salutation: "herr" }).where(eq(staff.id, member.id));
 
     // Log the change
-    await logMigration(
-      "staff",
-      member.id,
-      "salutation",
-      member.salutation,
-      "herr",
-      "gender=male",
-    );
+    await logMigration("staff", member.id, "salutation", member.salutation, "herr", "gender=male");
     updates++;
   }
 
@@ -226,10 +197,7 @@ async function processStaff(): Promise<number> {
     .where(and(isNull(staff.salutation), eq(staff.gender, "female")));
 
   for (const member of genderToSalutationFemale) {
-    await db
-      .update(staff)
-      .set({ salutation: "frau" })
-      .where(eq(staff.id, member.id));
+    await db.update(staff).set({ salutation: "frau" }).where(eq(staff.id, member.id));
 
     // Log the change
     await logMigration(
@@ -238,7 +206,7 @@ async function processStaff(): Promise<number> {
       "salutation",
       member.salutation,
       "frau",
-      "gender=female",
+      "gender=female"
     );
     updates++;
   }
@@ -254,15 +222,12 @@ async function processStaff(): Promise<number> {
       and(
         isNull(staff.salutation),
         // Not male or female
-        notIn(staff.gender, ["male", "female"]),
-      ),
+        notIn(staff.gender, ["male", "female"])
+      )
     );
 
   for (const member of genderToSalutationOther) {
-    await db
-      .update(staff)
-      .set({ salutation: "keine_angabe" })
-      .where(eq(staff.id, member.id));
+    await db.update(staff).set({ salutation: "keine_angabe" }).where(eq(staff.id, member.id));
 
     // Log the change
     await logMigration(
@@ -271,7 +236,7 @@ async function processStaff(): Promise<number> {
       "salutation",
       member.salutation,
       "keine_angabe",
-      "gender not male/female",
+      "gender not male/female"
     );
     updates++;
   }
@@ -287,20 +252,10 @@ async function processStaff(): Promise<number> {
     .where(and(isNull(staff.gender), eq(staff.salutation, "herr")));
 
   for (const member of salutationToGenderMale) {
-    await db
-      .update(staff)
-      .set({ gender: "male" })
-      .where(eq(staff.id, member.id));
+    await db.update(staff).set({ gender: "male" }).where(eq(staff.id, member.id));
 
     // Log the change
-    await logMigration(
-      "staff",
-      member.id,
-      "gender",
-      member.gender,
-      "male",
-      "salutation=herr",
-    );
+    await logMigration("staff", member.id, "gender", member.gender, "male", "salutation=herr");
     updates++;
   }
 
@@ -314,20 +269,10 @@ async function processStaff(): Promise<number> {
     .where(and(isNull(staff.gender), eq(staff.salutation, "frau")));
 
   for (const member of salutationToGenderFemale) {
-    await db
-      .update(staff)
-      .set({ gender: "female" })
-      .where(eq(staff.id, member.id));
+    await db.update(staff).set({ gender: "female" }).where(eq(staff.id, member.id));
 
     // Log the change
-    await logMigration(
-      "staff",
-      member.id,
-      "gender",
-      member.gender,
-      "female",
-      "salutation=frau",
-    );
+    await logMigration("staff", member.id, "gender", member.gender, "female", "salutation=frau");
     updates++;
   }
 
@@ -341,12 +286,12 @@ async function logMigration(
   fieldName: string,
   oldValue: string | null,
   newValue: string,
-  reason: string,
+  reason: string
 ) {
   // In a real scenario, you would insert into a migration_log table
   // For now, we'll just log to console
   console.log(
-    `MIGRATION: ${tableName}.${fieldName} updated for ID ${recordId}: '${oldValue}' -> '${newValue}' (Reason: ${reason})`,
+    `MIGRATION: ${tableName}.${fieldName} updated for ID ${recordId}: '${oldValue}' -> '${newValue}' (Reason: ${reason})`
   );
 }
 

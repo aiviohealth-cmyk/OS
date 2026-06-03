@@ -263,6 +263,9 @@ importers:
       jsdom:
         specifier: ^29.1.0
         version: 29.1.0
+      lint-staged:
+        specifier: ^17.0.7
+        version: 17.0.7
       tailwindcss:
         specifier: ^3.4.17
         version: 3.4.19(tsx@4.21.0)(yaml@2.9.0)
@@ -294,6 +297,9 @@ importers:
       drizzle-kit:
         specifier: ^0.31.10
         version: 0.31.10
+      lint-staged:
+        specifier: ^17.0.7
+        version: 17.0.7
       typescript:
         specifier: ^5.9.3
         version: 5.9.3
@@ -313,6 +319,9 @@ importers:
       '@types/react':
         specifier: ^19.0.0
         version: 19.2.14
+      lint-staged:
+        specifier: ^17.0.7
+        version: 17.0.7
       typescript:
         specifier: ^5.9.3
         version: 5.9.3
@@ -631,7 +640,6 @@ packages:
   '@biomejs/cli-linux-x64@1.9.4':
     resolution: {integrity: sha512-lRCJv/Vi3Vlwmbd6K+oQ0KhLHMAysN8lXoCI7XeHlxaajk06u7G+UsFSO01NAs5iYuWKmVZjmiOzJ0OJmGsMwg==}
     engines: {node: '>=14.21.3'}
-    cpu: [x64]
     os: [linux]
 
   '@biomejs/cli-win32-arm64@1.9.4':

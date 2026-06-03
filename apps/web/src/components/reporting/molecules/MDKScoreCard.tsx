@@ -2,6 +2,8 @@
 
 import type { MDKResponse } from "@/lib/api/reporting";
 import { AIButton } from "@/components/ui/AIButton";
+import { Sparkles, ShieldCheck } from "lucide-react";
+import { Checkbox } from "@/components/ui/Checkbox";
 
 interface Props {
   data: MDKResponse;
@@ -14,12 +16,7 @@ export function MDKScoreCard({ data }: Props) {
       : data.score >= 70
         ? "text-[var(--color-warning)]"
         : "text-[var(--color-danger)]";
-  const barColor =
-    data.score >= 90
-      ? "bg-[var(--color-success)]"
-      : data.score >= 70
-        ? "bg-[var(--color-warning)]"
-        : "bg-[var(--color-danger)]";
+  const barColor = "bg-[var(--brand-ink)]";
 
   const handleAIAnalysis = () => {
     // TODO: Implement AI analysis trigger
@@ -27,11 +24,11 @@ export function MDKScoreCard({ data }: Props) {
   };
 
   return (
-    <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-5">
+    <div className="bg-white dark:bg-gray-800 rounded-[8px] border border-[var(--gray-200)] dark:border-gray-700 p-5">
       <div className="flex items-start justify-between mb-4">
         <div className="flex items-start gap-3">
           <div className="w-10 h-10 rounded-lg bg-gray-100 dark:bg-gray-900/40 flex items-center justify-center text-xl flex-shrink-0">
-            🏥
+            <ShieldCheck className="h-6 w-6" />
           </div>
           <div>
             <h3 className="font-semibold text-gray-900 dark:text-gray-100 text-sm">
@@ -42,8 +39,8 @@ export function MDKScoreCard({ data }: Props) {
             </p>
           </div>
         </div>
-        <AIButton onClick={handleAIAnalysis} size="sm">
-          🤖 KI-Analyse
+        <AIButton onClick={handleAIAnalysis} size="sm" variant="border">
+          <Sparkles size={16} /> KI-MDK-Analyse
         </AIButton>
       </div>
 
@@ -70,16 +67,12 @@ export function MDKScoreCard({ data }: Props) {
       <ul className="space-y-2">
         {data.checklist.map((item) => (
           <li key={item.label} className="flex items-center gap-2.5 text-sm">
-            <span
-              className={`flex-shrink-0 w-5 h-5 rounded-full flex items-center justify-center text-xs font-bold ${
-                item.done
-                  ? "bg-[var(--color-success)]/10 text-[var(--color-success)] dark:bg-[var(--color-success)]/20 dark:text-[var(--color-success)]"
-                  : "bg-gray-100 text-gray-400 dark:bg-gray-700 dark:text-gray-500"
-              }`}
-              aria-hidden="true"
-            >
-              {item.done ? "✓" : "○"}
-            </span>
+            <Checkbox
+              checked={item.done}
+              onCheckedChange={() => {}}
+              disabled={true}
+              className="h-5 w-5 rounded-full"
+            />
             <span
               className={
                 item.done ? "text-gray-700 dark:text-gray-300" : "text-gray-400 dark:text-gray-500"

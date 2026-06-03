@@ -28,7 +28,7 @@ interface Props {
 
 export function PlanISTBarChart({ data, height = 220 }: Props) {
   return (
-    <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-4">
+    <div className="bg-white dark:bg-gray-800 rounded-[8px] border border-[var(--gray-200)] dark:border-gray-700 p-4">
       <h3 className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-3">
         Plan vs. IST — Jahresverlauf
       </h3>

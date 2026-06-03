@@ -148,7 +148,7 @@ export function VoiceRecorder({ onTranscriptReady }: VoiceRecorderProps) {
           <div
             className={`w-28 h-28 rounded-full flex items-center justify-center shadow-lg ${isNearLimit ? "bg-orange-500" : "bg-red-600"} ${!isNearLimit ? "animate-pulse" : ""}`}
           >
-            <MicIcon className="w-12 h-12 text-white" />
+            <MicIcon className="w-12 h-12 text-[var(--brand-ink)]" />
           </div>
           <p
             className={`text-sm font-mono font-semibold ${isNearLimit ? "text-orange-600" : "text-red-600"}`}

@@ -20,7 +20,7 @@ export function ISTSparkline({ data, height = 110 }: Props) {
   const nonZero = data.filter((d) => d.ist > 0);
 
   return (
-    <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-4">
+    <div className="bg-white dark:bg-gray-800 rounded-[8px] border border-[var(--gray-200)] dark:border-gray-700 p-4">
       <h3 className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-3">
         Umsatzverlauf IST
       </h3>
@@ -49,7 +49,7 @@ export function ISTSparkline({ data, height = 110 }: Props) {
             type="monotone"
             dataKey="avgPerClient"
             name="avgPerClient"
-            stroke="var(--chart-series-4)"
+            stroke="var(--color-warning)"
             strokeWidth={1.5}
             dot={false}
           />
@@ -57,7 +57,7 @@ export function ISTSparkline({ data, height = 110 }: Props) {
             type="monotone"
             dataKey="avgPerEmployee"
             name="avgPerEmployee"
-            stroke="var(--chart-series-3)"
+            stroke="var(--color-success)"
             strokeWidth={1.5}
             dot={false}
           />

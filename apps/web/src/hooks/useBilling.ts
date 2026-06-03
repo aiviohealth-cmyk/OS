@@ -156,11 +156,8 @@ export function useResolvePlausibilityError() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (data: {
-      claimId: string;
-      resultId: string;
-      overrideReason: string;
-    }) => billingClient.resolvePlausibilityError(data.claimId, data.resultId, data.overrideReason),
+    mutationFn: (data: { claimId: string; resultId: string; overrideReason: string }) =>
+      billingClient.resolvePlausibilityError(data.claimId, data.resultId, data.overrideReason),
     onSuccess: (_, { claimId }) => {
       queryClient.invalidateQueries({
         queryKey: ["billing-claim-plausibility", claimId],

@@ -94,46 +94,46 @@ interface MitarbeiterTageGridProps {
 const SHIFT_CONFIG = {
   früh: {
     label: "F",
-    color: "bg-[var(--shift-early)]",
-    textColor: "text-[var(--shift-early-text)]",
-    bgSoft: "bg-[var(--shift-early-tint)]",
+    color: "bg-[#ECFDF5]",
+    textColor: "text-[#065F46]",
+    bgSoft: "bg-[#ECFDF5]",
   },
   spät: {
     label: "S",
-    color: "bg-[var(--shift-late)]",
-    textColor: "text-[var(--shift-late-text)]",
-    bgSoft: "bg-[var(--shift-late-tint)]",
+    color: "bg-[#EFF6FF]",
+    textColor: "text-[#1E40AF]",
+    bgSoft: "bg-[#EFF6FF]",
   },
   nacht: {
     label: "N",
-    color: "bg-[var(--shift-night)]",
-    textColor: "text-[var(--shift-night-text)]",
-    bgSoft: "bg-[var(--shift-night-tint)]",
+    color: "bg-[#1E1B4B]",
+    textColor: "text-white",
+    bgSoft: "bg-[#1E1B4B]",
   },
   urlaub: {
     label: "U",
-    color: "bg-[var(--shift-vacation)]",
-    textColor: "text-[var(--shift-vacation-text)]",
-    bgSoft: "bg-[var(--shift-vacation-tint)]",
+    color: "bg-[#FEF3C7]",
+    textColor: "text-[#92400E]",
+    bgSoft: "bg-[#FEF3C7]",
   },
   krank: {
     label: "K",
-    color: "bg-[var(--color-danger)]",
-    textColor: "text-red-600",
-    bgSoft: "bg-red-50",
+    color: "bg-[#FEE2E2]",
+    textColor: "text-[#991B1B]",
+    bgSoft: "bg-[#FEE2E2]",
   },
   frei: {
     label: "-",
-    color: "bg-[var(--shift-other)]",
-    textColor: "text-[var(--shift-other-text)]",
-    bgSoft: "bg-[var(--shift-other-tint)]",
+    color: "bg-gray-50",
+    textColor: "text-gray-400",
+    bgSoft: "bg-gray-50",
   },
 };
 
 const STATUS_CONFIG = {
-  grün: { color: "bg-green-500", bgSoft: "bg-green-50", label: "grün" },
-  gelb: { color: "bg-yellow-500", bgSoft: "bg-yellow-50", label: "gelb" },
-  rot: { color: "bg-red-500", bgSoft: "bg-red-50", label: "rot" },
+  grün: { color: "bg-[#10B981]", bgSoft: "bg-green-50", label: "grün" },
+  gelb: { color: "bg-[#F59E0B]", bgSoft: "bg-yellow-50", label: "gelb" },
+  rot: { color: "bg-[#EF4444]", bgSoft: "bg-red-50", label: "rot" },
 };
 
 export function MitarbeiterTageGrid({

@@ -2,6 +2,7 @@
 
 import type { QPRQuarter } from "@/lib/api/reporting";
 import { reportingV2Client } from "@/lib/api/reporting";
+import { Download, FileText } from "lucide-react";
 
 function fmtEur(n: number): string {
   return new Intl.NumberFormat("de-DE", {
@@ -23,10 +24,10 @@ export function QPRReportCard({ quarter, isCurrent }: Props) {
 
   return (
     <div
-      className={`bg-white dark:bg-gray-800 rounded-xl border p-5 ${
+      className={`bg-white dark:bg-gray-800 rounded-[8px] border p-5 ${
         isCurrent
-          ? "border-gray-300 dark:border-gray-700 ring-1 ring-gray-200 dark:ring-gray-800"
-          : "border-gray-200 dark:border-gray-700"
+          ? "border-[var(--gray-300)] dark:border-gray-700 ring-1 ring-[var(--gray-200)] dark:ring-gray-800"
+          : "border-[var(--gray-200)] dark:border-gray-700"
       }`}
     >
       <div className="flex items-start justify-between gap-3 mb-4">
@@ -79,16 +80,18 @@ export function QPRReportCard({ quarter, isCurrent }: Props) {
           <button
             type="button"
             onClick={() => handleExport("pdf")}
-            className="flex-1 py-2 px-3 text-xs font-medium rounded-lg border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-600 transition-colors"
+            className="flex-1 py-2 px-3 text-xs font-medium rounded-[8px] border border-[var(--gray-200)] dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-600 transition-colors inline-flex items-center justify-center gap-2"
           >
-            Export PDF
+            <FileText className="h-4 w-4" />
+            <span>Export PDF</span>
           </button>
           <button
             type="button"
             onClick={() => handleExport("csv")}
-            className="flex-1 py-2 px-3 text-xs font-medium rounded-lg border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-600 transition-colors"
+            className="flex-1 py-2 px-3 text-xs font-medium rounded-[8px] border border-[var(--gray-200)] dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-600 transition-colors inline-flex items-center justify-center gap-2"
           >
-            Export CSV
+            <Download className="h-4 w-4" />
+            <span>Export CSV</span>
           </button>
         </div>
       )}

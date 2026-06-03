@@ -173,11 +173,7 @@ export class EmailDispatchService {
   }
 
   // Force-send a specific sequence day to an override address for staging tests.
-  async sendTestEmail(opts: {
-    userId: string;
-    day: number;
-    toOverride?: string;
-  }): Promise<void> {
+  async sendTestEmail(opts: { userId: string; day: number; toOverride?: string }): Promise<void> {
     const sequenceEntry = VOICE_DOCUMENTATION_SEQUENCE.find((e) => e.day === opts.day);
     if (!sequenceEntry) throw new Error(`Unknown sequence day: ${opts.day}`);
 

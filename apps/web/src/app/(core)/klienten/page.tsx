@@ -1202,7 +1202,12 @@ function EditRow({
   value,
   type = "text",
   onChange,
-}: { label: string; value?: string; type?: string; onChange: (v: string) => void }) {
+}: {
+  label: string;
+  value?: string;
+  type?: string;
+  onChange: (v: string) => void;
+}) {
   const id = `edit-row-${label.toLowerCase().replace(/\s+/g, "-")}`;
   return (
     <div className="flex items-center justify-between gap-4 px-4 py-2.5">

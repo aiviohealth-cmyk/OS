@@ -49,13 +49,7 @@ function LNStatusBadge({ status }: { status: LNStatus }) {
   );
 }
 
-function LNProgressBar({
-  confirmed,
-  expected,
-}: {
-  confirmed: number;
-  expected: number;
-}) {
+function LNProgressBar({ confirmed, expected }: { confirmed: number; expected: number }) {
   const pct = expected === 0 ? 100 : Math.round((confirmed / expected) * 100);
   const color = pct === 100 ? "bg-green-500" : pct >= 80 ? "bg-amber-400" : "bg-red-400";
   return (

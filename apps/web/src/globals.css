@@ -205,7 +205,7 @@
 @keyframes breathe {
   0%,
   100% {
-    transform: scale(1.0);
+    transform: scale(1);
   }
   50% {
     transform: scale(1.045);
@@ -224,7 +224,7 @@
 @keyframes close-inward {
   0%,
   100% {
-    transform: scale(1.0);
+    transform: scale(1);
   }
   50% {
     transform: scale(0.72);
@@ -252,7 +252,7 @@
     box-shadow: 0 0 0 0px rgba(10, 10, 15, 0.4);
   }
   50% {
-    box-shadow: 0 0 0 6px rgba(10, 10, 15, 0.0);
+    box-shadow: 0 0 0 6px rgba(10, 10, 15, 0);
   }
 }
 

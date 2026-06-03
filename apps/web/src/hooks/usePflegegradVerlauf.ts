@@ -40,13 +40,8 @@ export function useUpdatePflegegradVerlauf(patientId: string) {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: ({
-      verlaufId,
-      data,
-    }: {
-      verlaufId: string;
-      data: UpdatePflegegradVerlaufInput;
-    }) => updatePflegegradVerlauf(patientId, verlaufId, data),
+    mutationFn: ({ verlaufId, data }: { verlaufId: string; data: UpdatePflegegradVerlaufInput }) =>
+      updatePflegegradVerlauf(patientId, verlaufId, data),
     onSuccess: () => {
       queryClient.invalidateQueries({
         queryKey: ["stammdaten", "pflegegrad-verlauf", patientId],

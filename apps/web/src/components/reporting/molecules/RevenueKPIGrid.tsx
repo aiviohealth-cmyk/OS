@@ -79,7 +79,7 @@ function KpiCard({ label, value, sub, deltaPositive }: KpiCardProps) {
         : "text-gray-400";
 
   return (
-    <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-4 min-h-[88px]">
+    <div className="bg-white dark:bg-gray-800 rounded-[8px] border border-[var(--gray-200)] dark:border-gray-700 p-4 min-h-[88px]">
       <p className="text-xs text-gray-500 dark:text-gray-400 mb-1 uppercase tracking-wide font-medium">
         {label}
       </p>

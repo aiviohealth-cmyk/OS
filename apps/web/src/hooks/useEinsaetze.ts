@@ -39,13 +39,8 @@ export function useCreateEinsatz(patientId: string, planId: string) {
 export function useUpdateEinsatz() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({
-      einsatzId,
-      data,
-    }: {
-      einsatzId: string;
-      data: Partial<CreateEinsatzInput>;
-    }) => updateEinsatz(einsatzId, data),
+    mutationFn: ({ einsatzId, data }: { einsatzId: string; data: Partial<CreateEinsatzInput> }) =>
+      updateEinsatz(einsatzId, data),
     onSuccess: (_, { einsatzId }) => {
       const query = queryClient.getQueryData<any[]>(["einsaetze", einsatzId]);
       if (query) {
@@ -72,13 +67,8 @@ export function useDeleteEinsatz() {
 export function useAssignLeistung() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({
-      einsatzId,
-      data,
-    }: {
-      einsatzId: string;
-      data: AssignLeistungInput;
-    }) => assignLeistung(einsatzId, data),
+    mutationFn: ({ einsatzId, data }: { einsatzId: string; data: AssignLeistungInput }) =>
+      assignLeistung(einsatzId, data),
     onSuccess: () => {
       queryClient.invalidateQueries({
         queryKey: ["einsaetze"],
@@ -90,13 +80,8 @@ export function useAssignLeistung() {
 export function useRemoveLeistung() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({
-      einsatzId,
-      leistungId,
-    }: {
-      einsatzId: string;
-      leistungId: string;
-    }) => removeLeistung(einsatzId, leistungId),
+    mutationFn: ({ einsatzId, leistungId }: { einsatzId: string; leistungId: string }) =>
+      removeLeistung(einsatzId, leistungId),
     onSuccess: () => {
       queryClient.invalidateQueries({
         queryKey: ["einsaetze"],

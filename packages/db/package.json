@@ -29,6 +29,7 @@
     "@types/node": "^22.19.17",
     "biome": "^0.3.3",
     "drizzle-kit": "^0.31.10",
+    "lint-staged": "^17.0.7",
     "typescript": "^5.9.3"
   }
 }

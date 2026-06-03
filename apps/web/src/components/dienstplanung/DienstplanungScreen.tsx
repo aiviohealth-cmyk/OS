@@ -21,6 +21,7 @@ import { SchichtModal } from "./SchichtModal";
 import { SelfServiceTab } from "./SelfServiceTab";
 import { SkeletonGrid } from "./SkeletonGrid";
 import { type SyncStatus, TourSyncPill } from "./TourSyncPill";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 
 const MONTHS = [
   "Januar",
@@ -183,10 +184,10 @@ export function DienstplanungScreen() {
               key={tab.key}
               type="button"
               onClick={() => setActiveTab(tab.key)}
-              className={`py-3 px-1 border-b-2 font-medium text-sm whitespace-nowrap transition-colors ${
+              className={`py-3 px-4 border-b-2 font-medium text-sm whitespace-nowrap transition-colors rounded-t-lg ${
                 activeTab === tab.key
-                  ? "border-tab-active-underline text-tab-active-text"
-                  : "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300"
+                  ? "border-[--brand-ink] bg-[--brand-ink] text-white"
+                  : "border-transparent text-gray-700 hover:text-gray-900 hover:border-gray-300"
               }`}
             >
               {tab.label}
@@ -371,10 +372,10 @@ function MonatsansichtTab({
           <button
             type="button"
             onClick={onPrev}
-            className="p-2 rounded-lg border border-gray-300 hover:bg-gray-50 text-gray-600"
+            className="p-2 rounded-lg border border-[--gray-200] hover:bg-[--brand-mist] text-gray-600"
             aria-label="Vormonat"
           >
-            ‹
+            <ChevronLeft className="w-5 h-5" />
           </button>
           <span className="text-lg font-semibold text-gray-900 min-w-[160px] text-center">
             {monthName}
@@ -382,10 +383,10 @@ function MonatsansichtTab({
           <button
             type="button"
             onClick={onNext}
-            className="p-2 rounded-lg border border-gray-300 hover:bg-gray-50 text-gray-600"
+            className="p-2 rounded-lg border border-[--gray-200] hover:bg-[--brand-mist] text-gray-600"
             aria-label="Nächster Monat"
           >
-            ›
+            <ChevronRight className="w-5 h-5" />
           </button>
           <TodayButton
             year={year}
@@ -484,11 +485,11 @@ function MonatsansichtTab({
             <div className="flex items-center gap-3">
               <span className="font-medium">Schichttyp:</span>
               {[
-                { color: "var(--shift-early)", label: "Früh" },
-                { color: "var(--shift-late)", label: "Spät" },
-                { color: "var(--shift-night)", label: "Nacht" },
-                { color: "var(--shift-vacation)", label: "Urlaub" },
-                { color: "var(--shift-sick)", label: "Krank" },
+                { color: "#ECFDF5", label: "Früh" },
+                { color: "#EFF6FF", label: "Spät" },
+                { color: "#1E1B4B", label: "Nacht" },
+                { color: "#FEF3C7", label: "Urlaub" },
+                { color: "#FEE2E2", label: "Krank" },
               ].map(({ color, label }) => (
                 <div key={label} className="flex items-center gap-1">
                   <span

@@ -10,6 +10,7 @@ import type {
   PflegegradRevenue,
   RevenueForecast,
 } from "@/lib/api/reporting";
+import { Download, FileSpreadsheet } from "lucide-react";
 import { useState } from "react";
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -464,16 +465,18 @@ function renderForecast(
         <button
           type="button"
           onClick={() => handleExport("csv")}
-          className="flex-1 sm:flex-none py-3 px-5 rounded-xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-200 font-medium text-sm hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
+          className="flex-1 sm:flex-none py-3 px-5 rounded-[8px] border border-[var(--gray-200)] dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-200 font-medium text-sm hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors inline-flex items-center justify-center gap-2"
         >
-          Export CSV
+          <Download className="h-4 w-4" />
+          <span>Export CSV</span>
         </button>
         <button
           type="button"
           onClick={() => handleExport("xlsx")}
-          className="flex-1 sm:flex-none py-3 px-5 rounded-xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-200 font-medium text-sm hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
+          className="flex-1 sm:flex-none py-3 px-5 rounded-[8px] border border-[var(--gray-200)] dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-200 font-medium text-sm hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors inline-flex items-center justify-center gap-2"
         >
-          Export XLSX
+          <FileSpreadsheet className="h-4 w-4" />
+          <span>Export XLSX</span>
         </button>
       </div>
     </>

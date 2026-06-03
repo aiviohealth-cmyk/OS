@@ -1,8 +1,10 @@
 "use client";
 
+import { EmptyState } from "@/components/ui/EmptyState";
 import { useMDK, useQPR } from "@/hooks/useRevenueKPIs";
 import { MDKScoreCard } from "../molecules/MDKScoreCard";
 import { QPRReportCard } from "../molecules/QPRReportCard";
+import { FileText, ShieldCheck } from "lucide-react";
 
 function Skeleton() {
   return (
@@ -28,7 +30,11 @@ export function MDQPRReportsTab() {
         {mdkData ? (
           <MDKScoreCard data={mdkData} />
         ) : (
-          <p className="text-sm text-gray-400">Keine Daten verfügbar</p>
+          <EmptyState
+            icon={ShieldCheck}
+            title="Keine MDK-Daten verfügbar"
+            description="Sobald MDK-Vorbereitungsdaten vorliegen, werden diese hier angezeigt."
+          />
         )}
       </section>
 
@@ -43,7 +49,11 @@ export function MDQPRReportsTab() {
             ))}
           </div>
         ) : (
-          <p className="text-sm text-gray-400">Keine Daten verfügbar</p>
+          <EmptyState
+            icon={FileText}
+            title="Keine Quartalsberichte verfügbar"
+            description="Quartalsberichte werden automatisch erstellt und hier angezeigt."
+          />
         )}
       </section>
     </div>

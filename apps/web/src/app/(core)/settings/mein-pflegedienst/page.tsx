@@ -112,13 +112,7 @@ const TABS: { key: Tab; label: string }[] = [
   { key: "fuhrpark", label: "Fuhrparkverwaltung" },
 ];
 
-function TabBar({
-  active,
-  onChange,
-}: {
-  active: Tab;
-  onChange: (t: Tab) => void;
-}) {
+function TabBar({ active, onChange }: { active: Tab; onChange: (t: Tab) => void }) {
   return (
     <div className="flex border-b border-gray-200 dark:border-gray-700">
       {TABS.map((tab) => (

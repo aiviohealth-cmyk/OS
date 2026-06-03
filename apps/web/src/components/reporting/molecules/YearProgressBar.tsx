@@ -19,7 +19,7 @@ export function YearProgressBar({ istEur, planEur }: Props) {
     pct >= 100 ? "bg-green-500" : pct >= 80 ? "bg-[var(--brand-ink)]" : "bg-amber-500";
 
   return (
-    <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-4">
+    <div className="bg-white dark:bg-gray-800 rounded-[8px] border border-[var(--gray-200)] dark:border-gray-700 p-4">
       <div className="flex items-center justify-between mb-2">
         <span className="text-sm font-semibold text-gray-700 dark:text-gray-300">
           Jahreszielerreichung

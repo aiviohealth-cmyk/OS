@@ -29,7 +29,7 @@ interface Props {
 
 export function YearComparisonChart({ data, height = 280 }: Props) {
   return (
-    <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-4">
+    <div className="bg-white dark:bg-gray-800 rounded-[8px] border border-[var(--gray-200)] dark:border-gray-700 p-4">
       <h3 className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-3">
         Plan vs. IST — Jahresvergleich
       </h3>
@@ -67,7 +67,7 @@ interface AveragesChartProps {
 
 export function YearAveragesChart({ data, height = 220 }: AveragesChartProps) {
   return (
-    <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-4">
+    <div className="bg-white dark:bg-gray-800 rounded-[8px] border border-[var(--gray-200)] dark:border-gray-700 p-4">
       <h3 className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-3">
         Durchschnittswerte — Jahresvergleich
       </h3>

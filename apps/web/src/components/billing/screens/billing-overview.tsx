@@ -3,6 +3,7 @@ import { type BillingClaim, billingClient } from "@/lib/api/billing";
 import { useQuery } from "@tanstack/react-query";
 // @ts-nocheck
 import { useState } from "react";
+import { Euro, Download } from "lucide-react";
 
 interface BillingOverviewScreenProps {
   year?: number;
@@ -86,23 +87,32 @@ export function BillingOverviewScreen({
     }
   };
 
-  // Get Leistungsgrundlage pill style - Hebel 6 (Outline-Pillen)
-  // Brand Guide v1.0.11: 2-Buchstaben-Kürzel für A11y, Outline-Pillen mit Quellen-Sigel
+  // Get Leistungsgrundlage pill style - Hebel 6 (Filled Backgrounds)
+  // Brand Guide v1.0.12: Filled pills with background colors
   const getLeistungsgrundlagePill = (type: string) => {
     const map: Record<string, { label: string; className: string }> = {
-      sgb11: { label: "§ SGB XI", className: "border-[var(--lg-sgb11)] text-[var(--lg-sgb11)]" },
-      sgb5: { label: "§ SGB V", className: "border-[var(--lg-sgb5)] text-[var(--lg-sgb5)]" },
-      privat: { label: "Privat", className: "border-[var(--lg-privat)] text-[var(--lg-privat)]" },
+      sgb11: {
+        label: "SGB XI",
+        className:
+          "bg-[var(--status-success-bg)] text-[var(--status-success-text)] border-[var(--status-success-border)]",
+      },
+      sgb5: { label: "SGB V", className: "bg-[#EFF6FF] text-blue-800 border-blue-200" },
+      privat: {
+        label: "Privat",
+        className: "bg-[var(--gray-100)] text-[var(--gray-600)] border-gray-200",
+      },
       behilfe: {
         label: "Beihilfe",
-        className: "border-[var(--lg-beihilfe)] text-[var(--lg-beihilfe)]",
+        className:
+          "bg-[var(--status-waiting-bg)] text-[var(--status-waiting-text)] border-[var(--status-waiting-border)]",
       },
       selbstzahler: {
         label: "Selbstzahler",
-        className: "border-[var(--lg-selbstzahler)] text-[var(--lg-selbstzahler)]",
+        className:
+          "bg-[var(--status-live-bg)] text-[var(--status-live-text)] border-[var(--status-live-border)]",
       },
     };
-    return map[type] || { label: type, className: "border-gray-400 text-gray-600" };
+    return map[type] || { label: type, className: "bg-white text-gray-700 border-gray-300" };
   };
 
   const getStatusLabel = (status: string) => {
@@ -202,7 +212,7 @@ export function BillingOverviewScreen({
                 type="button"
                 onClick={() => onSelectClaim?.(claim.id)}
                 onKeyDown={(e) => e.key === "Enter" && onSelectClaim?.(claim.id)}
-                className="w-full text-left p-4 border border-gray-200 rounded-lg hover:border-[var(--brand-ink)] hover:bg-[var(--brand-mist)] transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)] focus:ring-offset-2 focus:ring-offset-white"
+                className="w-full text-left p-4 border border-gray-200 rounded-lg hover:border-[var(--brand-ink)] hover:bg-[var(--brand-mist)] transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)] focus:ring-offset-2 focus:ring-offset-white min-h-[44px]"
               >
                 <div className="flex items-start justify-between mb-3">
                   <div className="flex-1 min-w-0">
@@ -231,7 +241,15 @@ export function BillingOverviewScreen({
                 </div>
 
                 <div className="flex items-center justify-between text-sm">
-                  <div className="font-medium text-[var(--brand-ink)]">
+                  <div className="font-medium text-[var(--brand-ink)] flex items-center gap-1.5">
+                    <Euro
+                      size={16}
+                      className={
+                        claim.totalCents >= 0
+                          ? "text-[var(--status-success-text)]"
+                          : "text-[var(--status-danger-text)]"
+                      }
+                    />
                     {(claim.totalCents / 100).toLocaleString("de-DE", {
                       style: "currency",
                       currency: "EUR",
@@ -259,9 +277,10 @@ export function BillingOverviewScreen({
         </button>
         <button
           type="button"
-          className="flex-1 px-4 py-2.5 bg-[var(--brand-ink)] text-white font-medium rounded-lg hover:bg-[var(--brand-slate)] transition-colors focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)] focus:ring-offset-2 focus:ring-offset-white"
+          className="flex-1 px-4 py-2.5 bg-[var(--brand-mist)] text-[var(--brand-ink)] font-medium rounded-lg hover:bg-[var(--gray-200)] transition-colors border border-gray-200 focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)] focus:ring-offset-2 focus:ring-offset-white flex items-center justify-center gap-2"
         >
-          DTA Export
+          <Download size={16} />
+          Export
         </button>
       </div>
     </div>

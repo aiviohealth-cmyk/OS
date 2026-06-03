@@ -54,10 +54,8 @@ function SelfServiceSettingsSection() {
   });
 
   const updateMutation = useMutation({
-    mutationFn: (updates: {
-      selfServiceEnabled?: boolean;
-      availabilityFeatureEnabled?: boolean;
-    }) => dienstplanungApi.updateSettings(updates),
+    mutationFn: (updates: { selfServiceEnabled?: boolean; availabilityFeatureEnabled?: boolean }) =>
+      dienstplanungApi.updateSettings(updates),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["self-service-settings"] });
       setSaved(true);

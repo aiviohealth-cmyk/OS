@@ -134,8 +134,7 @@ function classifyAlert(alert) {
 async function handleAlert(alert, parentIssueId) {
   const classified = classifyAlert(alert);
   const shouldEscalate =
-    ESCALATE_TO_BOARD_SEVERITIES.has(alert.labels.severity) &&
-    alert.status === "firing";
+    ESCALATE_TO_BOARD_SEVERITIES.has(alert.labels.severity) && alert.status === "firing";
 
   console.log(`\n→ Alert: ${alert.labels.alertname} (${alert.labels.severity})`);
   console.log(`  Action: ${classified.action}`);
@@ -167,7 +166,7 @@ async function runHealthCheck() {
   //   check web frontend instead (307 redirect to /login = cluster is up)
   const checks = [
     { label: "Production API", url: "https://api.aivio.health/health", env: "production" },
-    { label: "Staging Web",    url: "https://staging.aivio.health/",   env: "staging" },
+    { label: "Staging Web", url: "https://staging.aivio.health/", env: "staging" },
   ];
 
   const settled = await Promise.allSettled(
