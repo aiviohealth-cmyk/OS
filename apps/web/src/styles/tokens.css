@@ -198,8 +198,7 @@
   --staffing-critical: var(--color-danger);
 
   /* Brand Guide v1.0.11 — Rainbow Gradient Border (Kap. 03) */
-  --ai-gradient-border: linear-gradient(
-    135deg,
+  --ai-gradient-border: conic-gradient(
     #ff006e,
     #ff4500,
     #ff9900,

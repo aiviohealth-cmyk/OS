@@ -2,7 +2,8 @@
 
 import type { MDKResponse } from "@/lib/api/reporting";
 import { AIButton } from "@/components/ui/AIButton";
-import { Sparkles, ShieldCheck } from "lucide-react";
+import { ShieldCheck } from "lucide-react";
+
 import { Checkbox } from "@/components/ui/Checkbox";
 
 interface Props {
@@ -16,7 +17,13 @@ export function MDKScoreCard({ data }: Props) {
       : data.score >= 70
         ? "text-[var(--color-warning)]"
         : "text-[var(--color-danger)]";
-  const barColor = "bg-[var(--brand-ink)]";
+
+  const barColor =
+    data.score >= 90
+      ? "bg-[var(--ai-gradient)]"
+      : data.score >= 70
+        ? "bg-[var(--color-warning)]"
+        : "bg-[var(--color-danger)]";
 
   const handleAIAnalysis = () => {
     // TODO: Implement AI analysis trigger
@@ -39,8 +46,13 @@ export function MDKScoreCard({ data }: Props) {
             </p>
           </div>
         </div>
-        <AIButton onClick={handleAIAnalysis} size="sm" variant="border">
-          <Sparkles size={16} /> KI-MDK-Analyse
+        <AIButton
+          onClick={handleAIAnalysis}
+          size="sm"
+          variant="border"
+          icon={<ShieldCheck className="h-4 w-4" />}
+        >
+          KI-Analyse
         </AIButton>
       </div>
 
