@@ -38,7 +38,7 @@ export function MapRouteLayer({ route, autoFit = true }: MapRouteLayerProps) {
             // biome-ignore lint/suspicious/noArrayIndexKey: route segments have no stable id; index is safe here since order never changes mid-render
             key={i}
             positions={positions}
-            pathOptions={{ color: "#1a5f7a", weight: 4, opacity: 0.8 }}
+            pathOptions={{ color: "var(--map-route-line)", weight: 4, opacity: 0.8 }}
           >
             {seg.durationSec > 0 && (
               <Tooltip sticky direction="center" permanent={false}>

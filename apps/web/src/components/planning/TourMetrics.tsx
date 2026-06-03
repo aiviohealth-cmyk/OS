@@ -17,10 +17,10 @@ export const TourMetrics: React.FC<TourMetricsProps> = ({ metrics }) => {
 
   const effColor =
     wirtschaftlichkeitPercent >= 85
-      ? "text-success-600 dark:text-success-400"
+      ? "var(--profit-ok)"
       : wirtschaftlichkeitPercent >= 70
-        ? "text-accent-600 dark:text-accent-400"
-        : "text-error-600 dark:text-error-400";
+        ? "var(--profit-warn)"
+        : "var(--profit-loss)";
 
   return (
     <div
@@ -46,7 +46,9 @@ export const TourMetrics: React.FC<TourMetricsProps> = ({ metrics }) => {
         <div className="text-xs text-gray-400">Fahrt</div>
       </div>
       <div className="py-2 px-1">
-        <div className={`text-xs font-bold ${effColor}`}>{wirtschaftlichkeitPercent}%</div>
+        <div className="text-xs font-bold" style={{ color: effColor }}>
+          {wirtschaftlichkeitPercent}%
+        </div>
         <div className="text-xs text-gray-400">Wirtschaftl.</div>
       </div>
     </div>

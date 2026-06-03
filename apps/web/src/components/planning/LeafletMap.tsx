@@ -27,7 +27,7 @@ function numberedIcon(n: number) {
     className: "",
     html: `<div style="
       width:32px;height:32px;border-radius:50%;
-      background:#1a5f7a;color:#fff;
+      background:var(--map-marker-bg);color:var(--map-marker-text);
       display:flex;align-items:center;justify-content:center;
       font-size:13px;font-weight:700;font-family:system-ui,sans-serif;
       box-shadow:0 2px 6px rgba(0,0,0,0.35);

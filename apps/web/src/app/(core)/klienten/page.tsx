@@ -427,7 +427,7 @@ function KlientenContent() {
                         onClick={() => toggleStatusFilter(option.id)}
                         className={`px-2.5 py-1 rounded-full text-xs font-medium transition-colors border ${
                           statusFilters.includes(option.id)
-                            ? "bg-[var(--pill-active-bg)] text-[var(--brand-ink)] border-[var(--pill-active-border)]"
+                            ? "bg-[var(--pill-active-bg)] text-[var(--brand-ink)] border-[var(--pill-active-border)] border-b-2"
                             : "bg-[var(--pill-inactive-bg)] text-[var(--brand-ink)] border-[var(--pill-inactive-border)] hover:bg-gray-200"
                         }`}
                         aria-pressed={statusFilters.includes(option.id)}
@@ -451,7 +451,7 @@ function KlientenContent() {
                         onClick={() => toggleLeistungsgrundlageFilter(option.id)}
                         className={`px-2.5 py-1 rounded-full text-xs font-medium transition-colors border ${
                           lgFilters.includes(option.id)
-                            ? "bg-[var(--pill-active-bg)] text-[var(--brand-ink)] border-[var(--pill-active-border)]"
+                            ? "bg-[var(--pill-active-bg)] text-[var(--brand-ink)] border-[var(--pill-active-border)] border-b-2"
                             : "bg-[var(--pill-inactive-bg)] text-[var(--brand-ink)] border-[var(--pill-inactive-border)] hover:bg-gray-200"
                         }`}
                         aria-pressed={lgFilters.includes(option.id)}
@@ -475,7 +475,7 @@ function KlientenContent() {
                         onClick={() => togglePflegegradFilter(option.id)}
                         className={`px-2.5 py-1 rounded-full text-xs font-medium transition-colors border ${
                           pgFilters.includes(option.id)
-                            ? "bg-[var(--pill-active-bg)] text-[var(--brand-ink)] border-[var(--pill-active-border)]"
+                            ? "bg-[var(--pill-active-bg)] text-[var(--brand-ink)] border-[var(--pill-active-border)] border-b-2"
                             : "bg-[var(--pill-inactive-bg)] text-[var(--brand-ink)] border-[var(--pill-inactive-border)] hover:bg-gray-200"
                         }`}
                         aria-pressed={pgFilters.includes(option.id)}
@@ -570,7 +570,7 @@ function KlientRow({
       type="button"
       onClick={onClick}
       className={`w-full flex items-center gap-3 px-4 py-3 text-left transition-colors ${
-        selected ? "bg-blue-50" : "hover:bg-gray-50"
+        selected ? "bg-[var(--brand-mist)]" : "hover:bg-[var(--brand-mist)]"
       }`}
       aria-pressed={selected}
     >

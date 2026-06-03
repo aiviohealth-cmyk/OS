@@ -79,4 +79,9 @@
   /* KPI Card — BG v1.0.12: 8px radius, 12px (4px-grid) padding */
   --radius-kpi-card: 8px;
   --space-kpi-padding: 12px;
+
+  /* Map Component Tokens */
+  --map-route-line: #1a5f7a;
+  --map-marker-bg: #1a5f7a;
+  --map-marker-text: #ffffff;
 }

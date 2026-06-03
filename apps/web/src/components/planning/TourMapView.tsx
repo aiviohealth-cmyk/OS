@@ -113,7 +113,10 @@ export function TourMapView({
       data-testid="tour-map-view"
     >
       {/* Header */}
-      <div className="flex items-center justify-between px-4 py-3 bg-[#1a5f7a] text-white shrink-0">
+      <div
+        className="flex items-center justify-between px-4 py-3 text-white shrink-0"
+        style={{ backgroundColor: "var(--map-marker-bg)" }}
+      >
         <div>
           <p className="font-semibold text-sm">Karte — {tourId.slice(0, 8)}</p>
           <p className="text-xs opacity-80">{localVisits.length} Einsätze</p>
@@ -199,7 +202,13 @@ export function TourMapView({
                 }`}
               >
                 {/* Numbered badge */}
-                <span className="w-7 h-7 rounded-full bg-[#1a5f7a] text-white text-xs font-bold flex items-center justify-center shrink-0">
+                <span
+                  className="w-7 h-7 rounded-full text-xs font-bold flex items-center justify-center shrink-0"
+                  style={{
+                    backgroundColor: "var(--map-marker-bg)",
+                    color: "var(--map-marker-text)",
+                  }}
+                >
                   {i + 1}
                 </span>
                 <div className="min-w-0">
