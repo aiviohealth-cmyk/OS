@@ -119,12 +119,12 @@ export const DocumentationEditor: React.FC<DocumentationEditorProps> = ({
             key={sec}
             onClick={() => setSection(sec)}
             className={`
-              px-3 py-2 rounded-md text-caption font-medium whitespace-nowrap
+              px-3 py-2 text-caption font-medium whitespace-nowrap
               transition-colors border-b-2
               ${
                 section === sec
-                  ? "text-brand-ink dark:text-white border-brand-ink dark:border-white"
-                  : "text-gray-900 dark:text-gray-50 hover:bg-gray-200 dark:hover:bg-gray-600 border-transparent"
+                  ? "border-brand-ink text-brand-ink dark:border-white dark:text-white"
+                  : "border-transparent text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-50"
               }
             `}
           >
