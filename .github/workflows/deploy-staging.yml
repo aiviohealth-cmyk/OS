@@ -1,3 +1,4 @@
+File SHA: 12f42a8569f16e6a2184fd5559cf40a7397ba9e4
 name: Deploy - Staging
 
 on:
@@ -245,7 +246,7 @@ jobs:
               ALERT_PAYLOAD=$(printf '{"event":"crashloop_detected","pod_name":"%s","restart_count":"%s","sha":"%s","branch":"%s","logs":"%s"}' \
                 "$POD_NAME" "$RESTART_COUNT" "$DEPLOY_SHA" "$DEPLOY_REF" \
                 "$(echo "$POD_LOGS" | tail -20 | sed 's/"/\\"/g; s/$/\\n/g' | tr -d '\n')")
-              curl -sf -X POST "${PAPERCLIP_API_URL}/api/routine-triggers/public/00a1fb6577265e594a64956f/fire" \
+              curl -sfL -X POST "${PAPERCLIP_API_URL}/api/routine-triggers/public/8465f90e2f633c08f6af379b/fire" \
                 -H "Authorization: Bearer ${PAPERCLIP_CRASHLOOP_SECRET}" \
                 -H "Content-Type: application/json" \
                 -d "$ALERT_PAYLOAD" && echo "CrashLoop alert sent to Paperclip" \
