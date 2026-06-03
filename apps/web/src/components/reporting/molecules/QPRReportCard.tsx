@@ -42,12 +42,12 @@ export function QPRReportCard({ quarter, isCurrent }: Props) {
           </div>
         </div>
         {isCurrent && (
-          <span className="flex-shrink-0 text-xs font-semibold bg-gray-100 text-[var(--brand-ink)] dark:bg-gray-900/50 dark:text-gray-300 px-2 py-0.5 rounded-full">
+          <span className="flex-shrink-0 text-xs font-semibold bg-[var(--status-live-bg)] text-[var(--status-live-text)] px-2 py-0.5 rounded-full border border-[var(--status-live-border)]">
             Laufend
           </span>
         )}
         {!isCurrent && quarter.status === "complete" && (
-          <span className="flex-shrink-0 text-xs font-semibold bg-green-100 text-green-700 dark:bg-green-900/50 dark:text-green-300 px-2 py-0.5 rounded-full">
+          <span className="flex-shrink-0 text-xs font-semibold bg-[var(--status-active-bg)] text-[var(--status-active-text)] px-2 py-0.5 rounded-full border border-[var(--status-active-border)]">
             Abgeschlossen
           </span>
         )}

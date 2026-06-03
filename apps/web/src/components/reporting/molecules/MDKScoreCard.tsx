@@ -8,9 +8,17 @@ interface Props {
 
 export function MDKScoreCard({ data }: Props) {
   const scoreColor =
-    data.score >= 90 ? "text-green-600" : data.score >= 70 ? "text-amber-600" : "text-red-500";
+    data.score >= 90
+      ? "text-[var(--color-success)]"
+      : data.score >= 70
+        ? "text-[var(--color-warning)]"
+        : "text-[var(--color-danger)]";
   const barColor =
-    data.score >= 90 ? "bg-green-500" : data.score >= 70 ? "bg-amber-500" : "bg-red-500";
+    data.score >= 90
+      ? "bg-[var(--color-success)]"
+      : data.score >= 70
+        ? "bg-[var(--color-warning)]"
+        : "bg-[var(--color-danger)]";
 
   return (
     <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-5">
@@ -18,7 +26,7 @@ export function MDKScoreCard({ data }: Props) {
         <div className="w-10 h-10 rounded-lg bg-gray-100 dark:bg-gray-900/40 flex items-center justify-center text-xl flex-shrink-0">
           🏥
         </div>
-        <div>
+        <div className="flex-1">
           <h3 className="font-semibold text-gray-900 dark:text-gray-100 text-sm">
             MDK-Vorbereitungs-Report
           </h3>
@@ -26,6 +34,13 @@ export function MDKScoreCard({ data }: Props) {
             Stand: {new Date(data.lastUpdated).toLocaleDateString("de-DE")}
           </p>
         </div>
+        <button
+          type="button"
+          className="btn-ai btn-ai--border text-xs font-semibold px-3 py-2 rounded-md min-h-[36px] min-w-[44px]"
+          aria-label="KI-Analyse starten"
+        >
+          ✦ KI-Analyse
+        </button>
       </div>
 
       <div className="mb-4">
@@ -54,7 +69,7 @@ export function MDKScoreCard({ data }: Props) {
             <span
               className={`flex-shrink-0 w-5 h-5 rounded-full flex items-center justify-center text-xs font-bold ${
                 item.done
-                  ? "bg-green-100 text-green-600 dark:bg-green-900/40 dark:text-green-400"
+                  ? "bg-[var(--color-success)]/10 text-[var(--color-success)] dark:bg-[var(--color-success)]/20 dark:text-[var(--color-success)]"
                   : "bg-gray-100 text-gray-400 dark:bg-gray-700 dark:text-gray-500"
               }`}
               aria-hidden="true"

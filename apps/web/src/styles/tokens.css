@@ -84,4 +84,37 @@
   --map-route-line: #1a5f7a;
   --map-marker-bg: #1a5f7a;
   --map-marker-text: #ffffff;
+
+  /* Status-Pille — QPR quarter status (Reports module) */
+  --status-active-bg: #d1fae5;
+  --status-active-text: #065f46;
+  --status-active-border: #6ee7b7;
+
+  --status-inactive-bg: #f3f4f6;
+  --status-inactive-text: #6b7280;
+  --status-inactive-border: #d1d5db;
+
+  --status-draft-bg: #fef3c7;
+  --status-draft-text: #92400e;
+  --status-draft-border: #fcd34d;
+
+  --status-planned-bg: #dbeafe;
+  --status-planned-text: #1e40af;
+  --status-planned-border: #93c5fd;
+
+  --status-live-bg: #ecfdf5;
+  --status-live-text: #065f46;
+  --status-live-border: #34d399;
+
+  --status-conflict-bg: #fee2e2;
+  --status-conflict-text: #991b1b;
+  --status-conflict-border: #fca5a5;
+
+  --status-waiting-bg: #fff7ed;
+  --status-waiting-text: #9a3412;
+  --status-waiting-border: #fed7aa;
+
+  --status-upcoming-bg: #f0fdf4;
+  --status-upcoming-text: #047857;
+  --status-upcoming-border: #34d399;
 }
