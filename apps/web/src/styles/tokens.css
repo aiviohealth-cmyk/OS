@@ -74,7 +74,25 @@
   --lg-sgb11: #3d4fae;
   --lg-sgb5: #10b981;
   --lg-privat: #b87a1a;
+  --lg-beihilfe: #4a5468;
   --lg-selbstzahler: #6b7280;
+
+  /* Gray Scale — for border, text, bg */
+  --white: #ffffff;
+  --gray-200: #e5e7eb;
+  --gray-300: #d1d5db;
+  --gray-500: #6b7280;
+
+  /* Form-Control Tokens — BG v1.0.12 */
+  --form-border: var(--gray-300);
+  --form-border-focus: var(--brand-ink);
+  --form-bg: var(--white);
+  --form-text: var(--brand-ink);
+  --form-placeholder: var(--gray-500);
+  --form-ring: var(--color-info);
+  --toggle-track-on: var(--color-info);
+  --toggle-track-off: var(--gray-300);
+  --toggle-thumb: var(--white);
 
   /* KPI Card — BG v1.0.12: 8px radius, 12px (4px-grid) padding */
   --radius-kpi-card: 8px;

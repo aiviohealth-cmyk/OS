@@ -40,6 +40,7 @@ export interface BillingClaim {
   kostentraegerName: string;
   totalCents: number;
   status: "draft" | "validated" | "submitted" | "accepted" | "rejected" | "corrected";
+  leistungsgrundlage?: "sgb11" | "sgb5" | "privat" | "beihilfe" | "selbstzahler";
   dtaFileId?: string;
   submittedAt?: string;
   responseAt?: string;

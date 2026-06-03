@@ -68,22 +68,41 @@ export function BillingOverviewScreen({
       {} as Record<string, BillingClaim[]>
     ) || {};
 
-  // Get status color
+  // Get status color - Brand Guide v1.0.12 compliant
   const getStatusColor = (status: string) => {
     switch (status) {
       case "accepted":
-        return "bg-green-100 text-green-800";
+        return "bg-[var(--status-live-bg)] text-[var(--status-live-text)] border-[var(--status-live-border)]";
       case "submitted":
-        return "bg-gray-100 text-[var(--brand-slate)]";
+        return "bg-[var(--status-planned-bg)] text-[var(--status-planned-text)] border-[var(--status-planned-border)]";
       case "validated":
-        return "bg-amber-100 text-amber-800";
+        return "bg-[var(--status-waiting-bg)] text-[var(--status-waiting-text)] border-[var(--status-waiting-border)]";
       case "draft":
-        return "bg-gray-100 text-gray-800";
+        return "bg-[var(--status-draft-bg)] text-[var(--status-draft-text)] border-[var(--status-draft-border)]";
       case "rejected":
-        return "bg-red-100 text-red-800";
+        return "bg-[var(--status-conflict-bg)] text-[var(--status-conflict-text)] border-[var(--status-conflict-border)]";
       default:
-        return "bg-gray-100 text-gray-800";
+        return "bg-[var(--status-inactive-bg)] text-[var(--status-inactive-text)] border-[var(--status-inactive-border)]";
     }
+  };
+
+  // Get Leistungsgrundlage pill style - Hebel 6 (Outline-Pillen)
+  // Brand Guide v1.0.12: 2-Buchstaben-Kürzel für A11y, Outline-Pillen mit Quellen-Sigel
+  const getLeistungsgrundlagePill = (type: string) => {
+    const map: Record<string, { label: string; className: string }> = {
+      sgb11: { label: "§ SGB XI", className: "border-[var(--lg-sgb11)] text-[var(--lg-sgb11)]" },
+      sgb5: { label: "§ SGB V", className: "border-[var(--lg-sgb5)] text-[var(--lg-sgb5)]" },
+      privat: { label: "Privat", className: "border-[var(--lg-privat)] text-[var(--lg-privat)]" },
+      behilfe: {
+        label: "Beihilfe",
+        className: "border-[var(--lg-beihilfe)] text-[var(--lg-beihilfe)]",
+      },
+      selbstzahler: {
+        label: "Selbstzahler",
+        className: "border-[var(--lg-selbstzahler)] text-[var(--lg-selbstzahler)]",
+      },
+    };
+    return map[type] || { label: type, className: "border-gray-400 text-gray-600" };
   };
 
   const getStatusLabel = (status: string) => {
@@ -103,52 +122,62 @@ export function BillingOverviewScreen({
   });
 
   return (
-    <div className="flex flex-col h-full bg-white">
+    <div className="flex flex-col h-full bg-[var(--surface-warm-1)]">
       {/* Header with month navigation */}
       <div className="p-4 border-b border-gray-200">
         <div className="flex items-center justify-between mb-4">
-          <h2 className="text-lg font-bold">Abrechnung</h2>
+          <h2 className="text-lg font-bold text-[var(--brand-ink)]">Abrechnung</h2>
           <div className="flex gap-2">
             <button
               type="button"
               onClick={handlePrevMonth}
-              className="px-3 py-1 bg-gray-200 rounded hover:bg-gray-300"
+              className="px-3 py-1 bg-[var(--brand-mist)] text-[var(--brand-ink)] rounded hover:bg-gray-300 transition-colors"
+              aria-label="Vorheriger Monat"
             >
               &lt;
             </button>
-            <span className="px-3 py-1 font-medium text-center min-w-40">{monthName}</span>
+            <span className="px-3 py-1 font-medium text-center min-w-40 text-[var(--brand-ink)]">
+              {monthName}
+            </span>
             <button
               type="button"
               onClick={handleNextMonth}
-              className="px-3 py-1 bg-gray-200 rounded hover:bg-gray-300"
+              className="px-3 py-1 bg-[var(--brand-mist)] text-[var(--brand-ink)] rounded hover:bg-gray-300 transition-colors"
+              aria-label="Nächster Monat"
             >
               &gt;
             </button>
           </div>
         </div>
 
-        {/* KPI Cards */}
+        {/* KPI Cards - Brand Guide v1.0.12 compliant */}
         {dashboard && (
-          <div className="grid grid-cols-2 gap-2">
-            <div className="p-2 bg-[var(--brand-mist)] rounded text-sm">
-              <div className="text-gray-600">Offene Forderungen</div>
-              <div className="text-xl font-bold text-[var(--brand-ink)]">
+          <div className="grid grid-cols-2 gap-3">
+            <div className="p-3 bg-[var(--brand-mist)] rounded-lg border border-gray-200">
+              <div className="text-xs text-gray-600 mb-1">Offene Forderungen</div>
+              <div className="text-2xl font-bold text-[var(--brand-ink)]">
                 {dashboard.openClaims}
               </div>
             </div>
-            <div className="p-2 bg-green-50 rounded text-sm">
-              <div className="text-gray-600">Fehlerquote</div>
-              <div className="text-xl font-bold text-green-600">
+            <div className="p-3 bg-[var(--status-live-bg)] rounded-lg border border-[var(--status-live-border)]">
+              <div className="text-xs text-[var(--status-live-text)] mb-1">Fehlerquote</div>
+              <div className="text-2xl font-bold text-[var(--status-live-text)]">
                 {(dashboard.errorRate * 100).toFixed(1)}%
               </div>
             </div>
-            <div className="p-2 bg-amber-50 rounded text-sm">
-              <div className="text-gray-600">Ausstehende Kassen</div>
-              <div className="text-xl font-bold text-amber-600">{dashboard.awaitingCassettes}</div>
+            <div className="p-3 bg-[var(--status-waiting-bg)] rounded-lg border border-[var(--status-waiting-border)]">
+              <div className="text-xs text-[var(--status-waiting-text)] mb-1">
+                Ausstehende Kassen
+              </div>
+              <div className="text-2xl font-bold text-[var(--status-waiting-text)]">
+                {dashboard.awaitingCassettes}
+              </div>
             </div>
-            <div className="p-2 bg-red-50 rounded text-sm">
-              <div className="text-gray-600">Abgelehnt</div>
-              <div className="text-xl font-bold text-red-600">{dashboard.rejectedCount}</div>
+            <div className="p-3 bg-[var(--status-conflict-bg)] rounded-lg border border-[var(--status-conflict-border)]">
+              <div className="text-xs text-[var(--status-conflict-text)] mb-1">Abgelehnt</div>
+              <div className="text-2xl font-bold text-[var(--status-conflict-text)]">
+                {dashboard.rejectedCount}
+              </div>
             </div>
           </div>
         )}
@@ -163,53 +192,74 @@ export function BillingOverviewScreen({
         )}
 
         <div className="space-y-3">
-          {claims?.map((claim) => (
-            <div
-              key={claim.id}
-              onClick={() => onSelectClaim?.(claim.id)}
-              onKeyDown={(e) => e.key === "Enter" && onSelectClaim?.(claim.id)}
-              className="p-3 border border-gray-200 rounded-lg hover:border-gray-400 hover:bg-[var(--brand-mist)] transition cursor-pointer"
-            >
-              <div className="flex items-start justify-between mb-2">
-                <div>
-                  <div className="font-medium text-gray-900">
-                    Patient {claim.patientId.substring(0, 8)}
-                  </div>
-                  <div className="text-sm text-gray-600">{claim.kostentraegerName}</div>
-                </div>
-                <span
-                  className={`px-2 py-1 rounded text-xs font-medium whitespace-nowrap ${getStatusColor(
-                    claim.status
-                  )}`}
-                >
-                  {getStatusLabel(claim.status)}
-                </span>
-              </div>
+          {claims?.map((claim) => {
+            const leistungsgrundlage = claim.leistungsgrundlage || "sgb11";
+            const pillStyle = getLeistungsgrundlagePill(leistungsgrundlage);
 
-              <div className="flex items-center justify-between text-sm">
-                <div className="text-gray-700">{(claim.totalCents / 100).toFixed(2)}€</div>
-                {claim.status === "draft" && (
-                  <div className="text-xs bg-red-100 text-red-700 px-2 py-1 rounded">
-                    ⚠ Fehler prüfen
+            return (
+              <button
+                key={claim.id}
+                type="button"
+                onClick={() => onSelectClaim?.(claim.id)}
+                onKeyDown={(e) => e.key === "Enter" && onSelectClaim?.(claim.id)}
+                className="w-full text-left p-4 border border-gray-200 rounded-lg hover:border-[var(--brand-ink)] hover:bg-[var(--brand-mist)] transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)] focus:ring-offset-2 focus:ring-offset-white"
+              >
+                <div className="flex items-start justify-between mb-3">
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-2 mb-1">
+                      <div className="font-semibold text-[var(--brand-ink)] truncate">
+                        Patient {claim.patientId.substring(0, 8)}
+                      </div>
+                      {/* Hebel 6: Leistungsgrundlagen-Outline-Pille mit §-Sigel */}
+                      <span
+                        className={`px-2 py-0.5 text-xs font-medium border rounded-full bg-white flex-shrink-0 ${pillStyle.className}`}
+                      >
+                        {pillStyle.label}
+                      </span>
+                    </div>
+                    <div className="text-sm text-gray-600 truncate">
+                      {claim.kostentraegerName || claim.kostentraegerIk}
+                    </div>
                   </div>
-                )}
-              </div>
-            </div>
-          ))}
+                  <span
+                    className={`px-2.5 py-1 rounded text-xs font-medium whitespace-nowrap border ${getStatusColor(
+                      claim.status
+                    )}`}
+                  >
+                    {getStatusLabel(claim.status)}
+                  </span>
+                </div>
+
+                <div className="flex items-center justify-between text-sm">
+                  <div className="font-medium text-[var(--brand-ink)]">
+                    {(claim.totalCents / 100).toLocaleString("de-DE", {
+                      style: "currency",
+                      currency: "EUR",
+                    })}
+                  </div>
+                  {claim.status === "draft" && (
+                    <div className="text-xs bg-[var(--status-conflict-bg)] text-[var(--status-conflict-text)] px-2 py-1 rounded border border-[var(--status-conflict-border)]">
+                      ⚠ Fehler prüfen
+                    </div>
+                  )}
+                </div>
+              </button>
+            );
+          })}
         </div>
       </div>
 
-      {/* Footer with actions */}
-      <div className="p-4 border-t border-gray-200 flex gap-2">
+      {/* Footer with actions - Brand Guide v1.0.12 compliant */}
+      <div className="p-4 border-t border-gray-200 flex gap-3">
         <button
           type="button"
-          className="flex-1 px-4 py-2 bg-gray-200 text-gray-800 font-medium rounded hover:bg-gray-300"
+          className="flex-1 px-4 py-2.5 bg-[var(--brand-mist)] text-[var(--brand-ink)] font-medium rounded-lg hover:bg-[var(--gray-200)] transition-colors border border-gray-200 focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)] focus:ring-offset-2 focus:ring-offset-white"
         >
           Periode abschließen
         </button>
         <button
           type="button"
-          className="flex-1 px-4 py-2 bg-[var(--color-info)] text-white font-medium rounded hover:bg-[var(--brand-ink)]"
+          className="flex-1 px-4 py-2.5 bg-[var(--brand-ink)] text-white font-medium rounded-lg hover:bg-[var(--brand-slate)] transition-colors focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)] focus:ring-offset-2 focus:ring-offset-white"
         >
           DTA Export
         </button>
