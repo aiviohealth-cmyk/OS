@@ -8,6 +8,7 @@ import {
 } from "@/lib/offline/vitals-db";
 import { useParams, useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
+import { BarChart2 } from "lucide-react";
 import {
   CartesianGrid,
   Line,
@@ -352,7 +353,7 @@ export default function VitalsPage() {
           <h2 className="font-semibold text-gray-900">Messungen</h2>
           {history.length === 0 ? (
             <div className="bg-white rounded-xl border border-gray-200 p-8 text-center text-gray-500">
-              <p className="text-4xl mb-3">📊</p>
+              <BarChart2 className="w-12 h-12 mx-auto mb-3" />
               <p>Noch keine Messungen vorhanden.</p>
               <button
                 type="button"

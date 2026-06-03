@@ -3,6 +3,7 @@
 
 import { OfflineIndicator } from "@/components/offline-indicator";
 import { docClient } from "@/lib/api/documentation";
+import { Bandage } from "lucide-react";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
@@ -521,7 +522,7 @@ export default function WoundsPage() {
           <h2 className="font-semibold text-gray-900 mb-3">Wundverlauf</h2>
           {wounds.length === 0 ? (
             <div className="bg-white rounded-xl border border-gray-200 p-8 text-center text-gray-500">
-              <p className="text-4xl mb-3">🩹</p>
+              <Bandage className="w-12 h-12 mx-auto mb-3" />
               <p>Noch keine Wunddokumentation vorhanden.</p>
               <button
                 type="button"

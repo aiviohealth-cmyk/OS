@@ -3,6 +3,7 @@
 
 import { OfflineIndicator } from "@/components/offline-indicator";
 import { type OfflineExpertAssessment, saveExpertAssessmentOffline } from "@/lib/offline/vitals-db";
+import { Bandage } from "lucide-react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -228,7 +229,7 @@ export default function ExpertStandardPage() {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center p-8">
         <div className="bg-white rounded-xl border border-gray-200 p-8 text-center max-w-sm">
-          <div className="text-4xl mb-4">🩹</div>
+          <Bandage className="w-16 h-16 mx-auto mb-4" />
           <h2 className="text-lg font-semibold text-gray-900 mb-2">Wundversorgung</h2>
           <p className="text-sm text-gray-500 mb-6">
             Die detaillierte Wunddokumentation ist im Wunden-Modul verfügbar.

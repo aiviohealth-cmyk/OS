@@ -5,6 +5,15 @@ import Link from "next/link";
 import { useParams, usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { RiskBanner } from "@/components/tours/RiskBanner";
+import {
+  BarChart2,
+  ClipboardList,
+  FileEdit,
+  FlaskConical,
+  Bandage,
+  FileText,
+  Pill,
+} from "lucide-react";
 
 const TABS = [
   { id: "vitals", label: "Vitals", href: (id: string) => `/doku/${id}/vitals` },
@@ -102,14 +111,14 @@ export default function PatientDokuPage() {
               href={tab.href(patientId)}
               className="bg-white rounded-xl border border-gray-200 p-5 hover:border-gray-400 hover:shadow-md transition-all active:scale-95"
             >
-              <div className="text-2xl mb-2">
-                {tab.id === "vitals" && "📊"}
-                {tab.id === "sis" && "📋"}
-                {tab.id === "care-plan" && "📝"}
-                {tab.id === "expert" && "🔬"}
-                {tab.id === "wounds" && "🩹"}
-                {tab.id === "visit-notes" && "📄"}
-                {tab.id === "medication" && "💊"}
+              <div className="mb-2">
+                {tab.id === "vitals" && <BarChart2 className="w-8 h-8" />}
+                {tab.id === "sis" && <ClipboardList className="w-8 h-8" />}
+                {tab.id === "care-plan" && <FileEdit className="w-8 h-8" />}
+                {tab.id === "expert" && <FlaskConical className="w-8 h-8" />}
+                {tab.id === "wounds" && <Bandage className="w-8 h-8" />}
+                {tab.id === "visit-notes" && <FileText className="w-8 h-8" />}
+                {tab.id === "medication" && <Pill className="w-8 h-8" />}
               </div>
               <h3 className="font-semibold text-gray-900">{tab.label}</h3>
               <p className="text-xs text-gray-500 mt-1">
