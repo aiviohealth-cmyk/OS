@@ -10,8 +10,8 @@ test.describe("Authenticated Smoke Tests - 5 Core Flows", () => {
 
     // Login flow
     await page.goto("/login");
-    await page.fill('input[name="email"]', process.env.TEST_EMAIL!);
-    await page.fill('input[name="password"]', process.env.TEST_PASSWORD!);
+    await page.fill("#identifier", process.env.TEST_EMAIL!);
+    await page.fill("#password", process.env.TEST_PASSWORD!);
     await page.click('button:has-text("Anmelden")');
     await page.waitForLoadState("networkidle");
   });
