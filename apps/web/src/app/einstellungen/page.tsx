@@ -115,8 +115,14 @@ export default function EinstellungenPage() {
         <div className="max-w-lg mx-auto px-4 py-6 space-y-4">
           {/* Setup section */}
           <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
-            <div className="px-4 py-3 border-b border-gray-100">
-              <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider">
+            <div
+              className="px-4 py-3 border-b"
+              style={{ borderColor: "var(--section-header-border)" }}
+            >
+              <p
+                className="text-xs font-semibold uppercase tracking-wider"
+                style={{ color: "var(--section-header-text)" }}
+              >
                 Einrichtung
               </p>
             </div>
@@ -139,8 +145,14 @@ export default function EinstellungenPage() {
 
           {/* Billing link */}
           <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
-            <div className="px-4 py-3 border-b border-gray-100">
-              <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider">
+            <div
+              className="px-4 py-3 border-b"
+              style={{ borderColor: "var(--section-header-border)" }}
+            >
+              <p
+                className="text-xs font-semibold uppercase tracking-wider"
+                style={{ color: "var(--section-header-text)" }}
+              >
                 Abonnement
               </p>
             </div>

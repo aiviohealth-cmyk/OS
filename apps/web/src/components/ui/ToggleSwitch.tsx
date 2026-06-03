@@ -38,7 +38,7 @@ export function ToggleSwitch({
           border: "none",
           cursor: disabled ? "not-allowed" : "pointer",
           opacity: disabled ? 0.5 : 1,
-          backgroundColor: checked ? "var(--brand-ink)" : "#cbd5e1",
+          backgroundColor: checked ? "var(--toggle-track-on)" : "var(--toggle-track-off)",
           transition: "background-color 200ms ease-in-out",
         }}
       >
@@ -51,7 +51,7 @@ export function ToggleSwitch({
             width: "20px",
             height: "20px",
             borderRadius: "9999px",
-            backgroundColor: "white",
+            backgroundColor: "var(--toggle-thumb)",
             boxShadow: "0 1px 3px 0 rgba(0,0,0,0.25)",
             transform: checked ? "translateX(24px)" : "translateX(0px)",
             transition: "transform 200ms ease-in-out",

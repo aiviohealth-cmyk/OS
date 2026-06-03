@@ -1,4 +1,4 @@
-/* Brand Guide v1.0.8: Complete Token Set */
+/* Brand Guide v1.0.12: Complete Token Set */
 
 :root {
   /* Tab Active State — BG v1.0.12: Brand-Ink underline, no var(--blue) */
@@ -17,6 +17,23 @@
   --color-danger: #dc2626;
   --color-warning: #f97316;
   --color-info: #2563eb;
+
+  /* Form-Control Tokens — BG v1.0.12 */
+  --form-border: #d1d5db;
+  --form-border-focus: #2563eb;
+  --form-bg: #ffffff;
+  --form-text: #111827;
+  --form-placeholder: #9ca3af;
+  --form-ring: rgba(37, 99, 235, 0.5);
+
+  /* Section Header Tokens — BG v1.0.12 */
+  --section-header-text: #6b7280;
+  --section-header-border: #f3f4f6;
+
+  /* Toggle Switch Tokens — BG v1.0.12 */
+  --toggle-track-on: #0a0a0f;
+  --toggle-track-off: #cbd5e1;
+  --toggle-thumb: #ffffff;
 
   /* AI Gradient (ONLY for .btn-ai) */
   --ai-gradient: linear-gradient(

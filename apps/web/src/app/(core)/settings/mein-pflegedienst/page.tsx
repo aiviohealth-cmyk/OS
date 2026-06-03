@@ -1926,10 +1926,15 @@ function FuhrparkTab({ onSaved }: { onSaved: (msg: string) => void }) {
           <div className="bg-white rounded-lg border border-gray-200 p-6">
             {selectedVehicle ? (
               <div>
-                <div className="flex justify-between items-center mb-5 pb-4 border-b border-gray-100">
+                <div
+                  className="flex justify-between items-center mb-5 pb-4 border-b"
+                  style={{ borderColor: "var(--section-header-border)" }}
+                >
                   <div>
-                    <h2 className="text-lg font-semibold">{selectedVehicle.name}</h2>
-                    <p className="text-sm text-gray-600">
+                    <h2 className="text-lg font-semibold" style={{ color: "var(--brand-ink)" }}>
+                      {selectedVehicle.name}
+                    </h2>
+                    <p className="text-sm" style={{ color: "var(--section-header-text)" }}>
                       {selectedVehicle.licensePlate} • {VEHICLE_TYPE_LABELS[selectedVehicle.type]}
                     </p>
                   </div>
