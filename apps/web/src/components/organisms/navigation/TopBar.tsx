@@ -135,7 +135,7 @@ export function TopBar({ onMenuOpen }: TopBarProps) {
               className="relative p-2 min-h-[36px] min-w-[36px] flex items-center justify-center rounded-lg hover:bg-gray-50 transition-colors"
             >
               <Bell className="w-5 h-5 text-gray-600" aria-hidden="true" />
-              <span className="absolute top-1 right-1 min-w-[14px] h-4 px-1 bg-red-500 rounded-full text-[10px] font-bold text-white flex items-center justify-center">
+              <span className="absolute top-1 right-1 min-w-[14px] h-4 px-1 bg-[var(--color-danger)] rounded-full text-[10px] font-bold text-white flex items-center justify-center">
                 3
               </span>
             </button>

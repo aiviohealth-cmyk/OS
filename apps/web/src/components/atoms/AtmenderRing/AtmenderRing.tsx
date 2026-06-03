@@ -47,13 +47,7 @@ export function AtmenderRing({ size = "md", onClick, className = "" }: AtmenderR
           animation: prefersReducedMotion ? "none" : "ripple 6.5s ease-out infinite",
         }}
       />
-      <Image
-        src={`${process.env.NEXT_PUBLIC_API_URL}/api/attachments/040a4d64-378b-4344-aba5-5c09a90af2e0/content`}
-        alt=""
-        fill
-        className="object-contain"
-        unoptimized
-      />
+      <Image src="/lebendiger-ring.png" alt="" fill className="object-contain" unoptimized />
     </button>
   );
 }
