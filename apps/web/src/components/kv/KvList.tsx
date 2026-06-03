@@ -75,10 +75,10 @@ export const KvList: React.FC = () => {
               type="button"
               key={f.value}
               onClick={() => setStatusFilter(f.value as EstimateStatus | "all")}
-              className={`shrink-0 px-3 py-1.5 text-xs font-medium rounded-full transition-colors ${
+              className={`shrink-0 px-3 py-1.5 text-xs font-medium rounded-full transition-colors border ${
                 statusFilter === f.value
-                  ? "bg-primary-600 text-white"
-                  : "bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300"
+                  ? "bg-brand-mist text-brand-ink border-brand-ink"
+                  : "bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 border-transparent"
               }`}
             >
               {f.label}

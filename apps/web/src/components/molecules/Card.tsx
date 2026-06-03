@@ -12,7 +12,11 @@ export const Card = React.forwardRef<HTMLDivElement, CardProps>(
         ref={ref}
         className={`
         rounded-md bg-white dark:bg-gray-900
-        border shadow-sm
+  padding: var(--space-kpi-padding);
+  border-radius: var(--radius-kpi-card);
+  background-color: var(--surface-warm-1);
+  border: 1px solid var(--form-border);
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
         ${hoverable ? "hover:shadow-md" : ""}
         ${interactive ? "cursor-pointer transition-all hover:shadow-md" : ""}
         ${className}

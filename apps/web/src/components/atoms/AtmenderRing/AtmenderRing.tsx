@@ -24,11 +24,29 @@ export function AtmenderRing({ size = "md", onClick, className = "" }: AtmenderR
       aria-label="KI-Assistent öffnen"
       className={`relative overflow-hidden rounded-full ${sizeClasses[size]} ${className}`}
       style={{
-        animation: prefersReducedMotion
-          ? "none"
-          : "breathe 3.8s ease-in-out infinite, spin 18s linear infinite, close-inward 6.5s cubic-bezier(.65,0,.35,1) infinite, ripple 6.5s ease-out infinite",
+        animation: prefersReducedMotion ? "none" : "spin 18s linear infinite",
       }}
     >
+      <span
+        className="absolute inset-0 rounded-full"
+        style={{
+          animation: prefersReducedMotion ? "none" : "breathe 3.8s ease-in-out infinite",
+        }}
+      />
+      <span
+        className="absolute inset-0 rounded-full"
+        style={{
+          animation: prefersReducedMotion
+            ? "none"
+            : "close-inward 6.5s cubic-bezier(.65,0,.35,1) infinite",
+        }}
+      />
+      <span
+        className="absolute inset-0 rounded-full"
+        style={{
+          animation: prefersReducedMotion ? "none" : "ripple 6.5s ease-out infinite",
+        }}
+      />
       <Image
         src={`${process.env.NEXT_PUBLIC_API_URL}/api/attachments/040a4d64-378b-4344-aba5-5c09a90af2e0/content`}
         alt=""
