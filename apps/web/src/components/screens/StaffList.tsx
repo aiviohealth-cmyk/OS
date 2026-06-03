@@ -8,6 +8,8 @@ import { Input } from "../atoms/Input";
 import { Card, CardContent, CardHeader } from "../molecules/Card";
 import { Modal } from "../molecules/Modal";
 import { StatusPill } from "../ui/StatusPill";
+import { QPill } from "../ui/QPill";
+import { UserPlus, Pencil } from "lucide-react";
 
 interface StaffListProps {
   onStaffSelect?: (staffId: string) => void;
@@ -230,9 +232,7 @@ const StaffListImpl: React.FC<StaffListProps> = ({ onStaffSelect }) => {
             onClick={() => setInviteOpen(true)}
             className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[44px] bg-[var(--brand-ink)] text-white text-sm font-medium rounded-lg hover:bg-[var(--brand-slate)] active:bg-[var(--brand-slate)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-ink)] focus-visible:ring-offset-2"
           >
-            <svg className="w-4 h-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-              <path d="M8 9a3 3 0 100-6 3 3 0 000 6zM8 11a6 6 0 016 6H2a6 6 0 016-6zM16 7a1 1 0 10-2 0v1h-1a1 1 0 100 2h1v1a1 1 0 102 0v-1h1a1 1 0 100-2h-1V7z" />
-            </svg>
+            <UserPlus className="w-4 h-4" />
             Einladen
           </button>
         </div>
@@ -286,15 +286,16 @@ const StaffListImpl: React.FC<StaffListProps> = ({ onStaffSelect }) => {
                       <button
                         type="button"
                         onClick={() => setEditingStaff(member)}
-                        className="text-sm text-gray-500 dark:text-gray-400 hover:text-[var(--brand-ink)] dark:hover:text-gray-400 transition-colors"
+                        className="text-sm text-gray-500 dark:text-gray-400 hover:text-[var(--brand-ink)] dark:hover:text-gray-400 transition-colors min-h-[44px] min-w-[44px] flex items-center justify-center"
                         aria-label={`Qualifikationen von ${member.name} bearbeiten`}
                       >
-                        ✎
+                        <Pencil className="w-4 h-4" />
                       </button>
                       <button
                         type="button"
                         onClick={() => onStaffSelect?.(member.id)}
-                        className="text-sm text-[var(--brand-ink)] dark:text-gray-400 hover:underline"
+                        className="text-sm text-[var(--brand-ink)] dark:text-gray-400 hover:underline min-h-[44px] min-w-[44px] flex items-center justify-center"
+                        aria-label="Mitarbeiter auswählen"
                       >
                         Auswählen
                       </button>
@@ -303,16 +304,36 @@ const StaffListImpl: React.FC<StaffListProps> = ({ onStaffSelect }) => {
                   <p className="text-body text-gray-600 dark:text-gray-400">{member.title}</p>
                 </CardHeader>
                 <CardContent>
-                  <div className="flex flex-wrap gap-2">
+                  <div className="flex flex-wrap gap-2 items-center">
                     {member.licensedNurse && (
-                      <span className="inline-block px-2 py-1 text-xs font-semibold bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-200 rounded">
-                        Pflegefachkraft
-                      </span>
+                      <>
+                        <QPill qualification="fachkraft" size="pill" />
+                        <span
+                          className="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold"
+                          style={{
+                            backgroundColor: "var(--brand-ink)",
+                            color: "#ffffff",
+                          }}
+                          aria-label="Pflegefachkraft"
+                        >
+                          PFK
+                        </span>
+                      </>
                     )}
                     {member.careAssistant && (
-                      <span className="inline-block px-2 py-1 text-xs font-semibold bg-gray-100 dark:bg-gray-900 text-[var(--brand-slate)] dark:text-gray-200 rounded">
-                        Pflegehelfer
-                      </span>
+                      <>
+                        <QPill qualification="hilfskraft" size="pill" />
+                        <span
+                          className="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold"
+                          style={{
+                            backgroundColor: "var(--gray-700)",
+                            color: "#ffffff",
+                          }}
+                          aria-label="Pflegehilfskraft"
+                        >
+                          PHK
+                        </span>
+                      </>
                     )}
                     {member.qualifications.map((q) => (
                       <span

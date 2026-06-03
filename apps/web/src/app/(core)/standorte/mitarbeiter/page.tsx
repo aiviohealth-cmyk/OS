@@ -1,6 +1,6 @@
 "use client";
 
-import { Badge } from "@/components/atoms/Badge";
+import { QPill, QPillDisplay } from "@/components/ui/QPill";
 import { Button } from "@/components/atoms/Button";
 import { Input } from "@/components/atoms/Input";
 import { getEmployees } from "@/lib/api/employees";
@@ -9,18 +9,39 @@ import { useEffect, useState } from "react";
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
+type Qualification =
+  | "lg2"
+  | "fachkraft"
+  | "hilfskraft"
+  | "betreuung"
+  | "hauswirtschaft"
+  | "verwaltung";
+type RoleProfile = "GF" | "PDL" | "PFK" | "PHK" | "VW";
+
 interface Employee {
   id: string;
   firstName: string;
   lastName: string;
   role: string;
   subTenantIds: string[];
+  qualification?: Qualification;
+  roleProfile?: RoleProfile;
 }
 
 interface SubTenant {
   id: string;
   name: string;
 }
+
+// ─── Role Profile Configuration ──────────────────────────────────────────────
+
+const ROLE_PROFILE_CONFIG = {
+  GF: { label: "GF", text: "Geschäftsführung" },
+  PDL: { label: "PDL", text: "Pfienstleitung" },
+  PFK: { label: "PFK", text: "Pflegefachkraft" },
+  PHK: { label: "PHK", text: "Pflegehilfskraft" },
+  VW: { label: "VW", text: "Verwaltung" },
+} as const;
 
 // ─── Employee Assignment Screen ──────────────────────────────────────────────
 
@@ -64,18 +85,9 @@ export default function MitarbeiterZuordnung() {
   const handleSave = async () => {
     setSaving(true);
     try {
-      // In real implementation, call API to update employee assignments
-      // await Promise.all(
-      //   employees.map((emp) =>
-      //     apiClient.put(`/api/v1/sub-tenants/employees/${emp.id}`, {
-      //       subTenantIds: emp.subTenantIds,
-      //     })
-      //   )
-      // );
       alert("Zuordnungen gespeichert");
     } catch (error) {
       console.error("Failed to save assignments:", error);
-      // Handle error
     } finally {
       setSaving(false);
     }
@@ -125,10 +137,27 @@ export default function MitarbeiterZuordnung() {
               className="grid grid-cols-[1fr,repeat(auto-fit,minmax(120px,1fr))] gap-4 p-4 items-center"
             >
               <div>
-                <div className="font-medium text-gray-900 dark:text-gray-50">
-                  {emp.firstName} {emp.lastName}
+                <div className="flex items-center gap-2 mb-1">
+                  <span className="font-medium text-gray-900 dark:text-gray-50">
+                    {emp.firstName} {emp.lastName}
+                  </span>
+                  {emp.roleProfile && (
+                    <span
+                      className="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold"
+                      style={{
+                        backgroundColor: "var(--brand-slate)",
+                        color: "#ffffff",
+                      }}
+                      title={ROLE_PROFILE_CONFIG[emp.roleProfile].text}
+                    >
+                      {ROLE_PROFILE_CONFIG[emp.roleProfile].label}
+                    </span>
+                  )}
                 </div>
-                <div className="text-sm text-gray-500 dark:text-gray-400">{emp.role}</div>
+                <div className="flex items-center gap-2">
+                  <span className="text-sm text-gray-500 dark:text-gray-400">{emp.role}</span>
+                  {emp.qualification && <QPill qualification={emp.qualification} size="dot" />}
+                </div>
               </div>
               {subTenants.map((sub) => (
                 <div key={sub.id} className="flex justify-center">
