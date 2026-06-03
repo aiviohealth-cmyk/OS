@@ -44,23 +44,63 @@
     @apply h-0.5 w-full bg-current;
   }
 
-  /* Rainbow AI Button - Brand Guide v1.0.8 */
+  /* Rainbow AI Button - Brand Guide v1.0.12 (Kap. 03) */
   .btn-ai {
-    background-image: var(--ai-gradient);
-    background-size: 200% 200%;
-    background-position: 0% center;
-    animation: gradient-x 3s ease-in-out infinite;
-    @apply text-white font-semibold;
+    position: relative;
+    display: inline-block;
+    border-radius: var(--ai-border-radius, 10px);
+    padding: var(--ai-border-padding, 2px);
+    overflow: hidden;
+    background: var(--ai-gradient-border);
   }
 
-  @keyframes gradient-x {
-    to {
-      background-position: 200% center;
+  .btn-ai::before {
+    content: "";
+    position: absolute;
+    inset: -120%;
+    z-index: 1;
+    background: conic-gradient(
+      from 0deg,
+      #ff006e,
+      #ff4500,
+      #ff9900,
+      #ffd700,
+      #00dd44,
+      #00bbff,
+      #7b2fff,
+      #ff006e
+    );
+    animation: ai-border-swing 3s ease-in-out infinite;
+  }
+
+  .btn-ai .btn-inner {
+    position: relative;
+    z-index: 2;
+    display: inline-block;
+    background: white;
+    border-radius: calc(var(--ai-border-radius, 10px) - 2px);
+    padding: 8px 18px;
+    font-size: 9pt;
+    font-weight: 600;
+    font-family: var(--font-inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
+    color: var(--brand-ink);
+    white-space: nowrap;
+  }
+
+  .btn-ai:hover .btn-inner {
+    background: var(--brand-mist);
+  }
+
+  @keyframes ai-border-swing {
+    0% {
+      transform: rotate(-35deg);
     }
-  }
-
-  .animate-gradient-x {
-    animation: gradient-x 3s ease-in-out infinite;
+    50% {
+      transform: rotate(35deg);
+    }
+    100% {
+      transform: rotate(-35deg);
+    }
   }
 
   /* Disabled state */

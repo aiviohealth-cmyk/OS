@@ -118,3 +118,32 @@
   --status-upcoming-text: #047857;
   --status-upcoming-border: #34d399;
 }
+
+/* Brand Guide v1.0.12 — Rainbow Gradient Border (Kap. 03) */
+@keyframes ai-border-swing {
+  0% {
+    transform: rotate(-35deg);
+  }
+  50% {
+    transform: rotate(35deg);
+  }
+  100% {
+    transform: rotate(-35deg);
+  }
+}
+
+:root {
+  --ai-gradient-border: linear-gradient(
+    135deg,
+    #ff006e,
+    #ff4500,
+    #ff9900,
+    #ffd700,
+    #00dd44,
+    #00bbff,
+    #7b2fff,
+    #ff006e
+  );
+  --ai-border-radius: 10px;
+  --ai-border-padding: 2px;
+}

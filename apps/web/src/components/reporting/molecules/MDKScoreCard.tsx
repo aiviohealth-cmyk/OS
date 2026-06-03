@@ -1,6 +1,7 @@
 "use client";
 
 import type { MDKResponse } from "@/lib/api/reporting";
+import { AIButton } from "@/components/ui/AIButton";
 
 interface Props {
   data: MDKResponse;
@@ -20,27 +21,30 @@ export function MDKScoreCard({ data }: Props) {
         ? "bg-[var(--color-warning)]"
         : "bg-[var(--color-danger)]";
 
+  const handleAIAnalysis = () => {
+    // TODO: Implement AI analysis trigger
+    console.log("Triggering MDK-KI-Analyse...");
+  };
+
   return (
     <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-5">
-      <div className="flex items-start gap-3 mb-4">
-        <div className="w-10 h-10 rounded-lg bg-gray-100 dark:bg-gray-900/40 flex items-center justify-center text-xl flex-shrink-0">
-          🏥
+      <div className="flex items-start justify-between mb-4">
+        <div className="flex items-start gap-3">
+          <div className="w-10 h-10 rounded-lg bg-gray-100 dark:bg-gray-900/40 flex items-center justify-center text-xl flex-shrink-0">
+            🏥
+          </div>
+          <div>
+            <h3 className="font-semibold text-gray-900 dark:text-gray-100 text-sm">
+              MDK-Vorbereitungs-Report
+            </h3>
+            <p className="text-xs text-gray-400 mt-0.5">
+              Stand: {new Date(data.lastUpdated).toLocaleDateString("de-DE")}
+            </p>
+          </div>
         </div>
-        <div className="flex-1">
-          <h3 className="font-semibold text-gray-900 dark:text-gray-100 text-sm">
-            MDK-Vorbereitungs-Report
-          </h3>
-          <p className="text-xs text-gray-400 mt-0.5">
-            Stand: {new Date(data.lastUpdated).toLocaleDateString("de-DE")}
-          </p>
-        </div>
-        <button
-          type="button"
-          className="btn-ai btn-ai--border text-xs font-semibold px-3 py-2 rounded-md min-h-[36px] min-w-[44px]"
-          aria-label="KI-Analyse starten"
-        >
-          ✦ KI-Analyse
-        </button>
+        <AIButton onClick={handleAIAnalysis} size="sm">
+          🤖 KI-Analyse
+        </AIButton>
       </div>
 
       <div className="mb-4">
