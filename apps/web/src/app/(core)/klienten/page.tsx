@@ -516,8 +516,12 @@ function KlientenContent() {
                 <p className="text-sm text-red-600">{error}</p>
               </li>
             ) : filtered.length === 0 ? (
-              <li className="px-4 py-12 text-center">
-                <p className="text-sm text-gray-500">Keine Klienten gefunden</p>
+              <li className="px-4 py-8">
+                <EmptyState
+                  icon={SearchIcon}
+                  title="Keine Klienten gefunden"
+                  description={search ? "Suchbegriff anpassen" : "Noch keine Klienten vorhanden"}
+                />
               </li>
             ) : (
               filtered.map((k) => (
@@ -2770,12 +2774,10 @@ function EmptyState({
   description: string;
 }) {
   return (
-    <div className="flex flex-col items-center justify-center py-16 gap-3 text-center">
-      <div className="w-12 h-12 rounded-full bg-gray-100 flex items-center justify-center">
-        <Icon className="w-6 h-6 text-gray-400" />
-      </div>
+    <div className="flex flex-col items-center justify-center py-8 gap-3 text-center">
+      <Icon className="h-24 w-24 flex-shrink-0 text-brand-mist" />
       <p className="text-sm font-medium text-gray-700">{title}</p>
-      <p className="text-xs text-gray-400 max-w-xs">{description}</p>
+      {description && <p className="text-xs text-gray-400 max-w-xs">{description}</p>}
     </div>
   );
 }

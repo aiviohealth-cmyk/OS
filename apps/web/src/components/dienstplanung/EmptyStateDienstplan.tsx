@@ -45,9 +45,9 @@ export function EmptyStateDienstplan({
 
   return (
     <div className="bg-white rounded-xl shadow border border-gray-100 p-12 text-center">
-      <div className="text-gray-400 mb-4">
+      <div className="mb-4 flex justify-center">
         <svg
-          className="mx-auto h-12 w-12"
+          className="h-24 w-24 flex-shrink-0 text-brand-mist"
           fill="none"
           viewBox="0 0 24 24"
           stroke="currentColor"
