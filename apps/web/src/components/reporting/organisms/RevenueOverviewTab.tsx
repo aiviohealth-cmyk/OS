@@ -39,7 +39,7 @@ export function RevenueOverviewTab() {
           onClick={() => setPeriod("month")}
           className={`px-4 py-1.5 text-sm font-medium rounded-md transition-colors ${
             period === "month"
-              ? "bg-white dark:bg-gray-700 text-[var(--brand-ink)] dark:text-gray-400 shadow-sm"
+              ? "bg-[var(--brand-ink)] text-white dark:text-white shadow-sm"
               : "text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200"
           }`}
         >
@@ -50,7 +50,7 @@ export function RevenueOverviewTab() {
           onClick={() => setPeriod("year")}
           className={`px-4 py-1.5 text-sm font-medium rounded-md transition-colors ${
             period === "year"
-              ? "bg-white dark:bg-gray-700 text-[var(--brand-ink)] dark:text-gray-400 shadow-sm"
+              ? "bg-[var(--brand-ink)] text-white dark:text-white shadow-sm"
               : "text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200"
           }`}
         >

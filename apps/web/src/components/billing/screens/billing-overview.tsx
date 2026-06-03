@@ -87,29 +87,29 @@ export function BillingOverviewScreen({
     }
   };
 
-  // Get Leistungsgrundlage pill style - Hebel 6 (Filled Backgrounds)
-  // Brand Guide v1.0.12: Filled pills with background colors
+  // Get Leistungsgrundlage pill style - Hebel 6 (Outline)
+  // Brand Guide v1.0.12: Outline pills with §-Sigel
   const getLeistungsgrundlagePill = (type: string) => {
     const map: Record<string, { label: string; className: string }> = {
       sgb11: {
         label: "SGB XI",
-        className:
-          "bg-[var(--status-success-bg)] text-[var(--status-success-text)] border-[var(--status-success-border)]",
+        className: "bg-white text-[var(--lg-sgb11)] border-[var(--lg-sgb11)]",
       },
-      sgb5: { label: "SGB V", className: "bg-[#EFF6FF] text-blue-800 border-blue-200" },
+      sgb5: {
+        label: "SGB V",
+        className: "bg-white text-[var(--lg-sgb5)] border-[var(--lg-sgb5)]",
+      },
       privat: {
         label: "Privat",
-        className: "bg-[var(--gray-100)] text-[var(--gray-600)] border-gray-200",
+        className: "bg-white text-[var(--lg-privat)] border-[var(--lg-privat)]",
       },
       behilfe: {
         label: "Beihilfe",
-        className:
-          "bg-[var(--status-waiting-bg)] text-[var(--status-waiting-text)] border-[var(--status-waiting-border)]",
+        className: "bg-white text-[var(--lg-beihilfe)] border-[var(--lg-beihilfe)]",
       },
       selbstzahler: {
         label: "Selbstzahler",
-        className:
-          "bg-[var(--status-live-bg)] text-[var(--status-live-text)] border-[var(--status-live-border)]",
+        className: "bg-white text-[var(--lg-selbstzahler)] border-[var(--lg-selbstzahler)]",
       },
     };
     return map[type] || { label: type, className: "bg-white text-gray-700 border-gray-300" };
@@ -224,7 +224,7 @@ export function BillingOverviewScreen({
                       <span
                         className={`px-2 py-0.5 text-xs font-medium border rounded-full bg-white flex-shrink-0 ${pillStyle.className}`}
                       >
-                        {pillStyle.label}
+                        <span className="font-semibold">§</span> {pillStyle.label}
                       </span>
                     </div>
                     <div className="text-sm text-gray-600 truncate">

@@ -167,7 +167,18 @@
 
   /* Gray Scale — missing tokens */
   --gray-400: #9ca3af;
+  --gray-500: #6b7280;
   --gray-700: #374151;
+
+  /* Section Header Tokens — BG v1.0.12 D2 */
+  --section-header-text: var(--gray-500);
+  --section-header-border: var(--gray-200);
+
+  /* Danger Zone Tokens — BG v1.0.12 D4 */
+  --danger-zone-bg: #fef2f2;
+  --danger-zone-border: #ef4444;
+  --danger-zone-button: #dc2626;
+  --danger-zone-button-text: #ffffff;
 
   /* Chart-Serien */
   --chart-series-1: var(--brand-ink);

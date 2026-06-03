@@ -51,10 +51,10 @@ export function ToggleSwitch({
             width: "20px",
             height: "20px",
             borderRadius: "9999px",
-            backgroundColor: "var(--toggle-thumb)",
+            backgroundColor: checked ? "var(--brand-ink)" : "var(--toggle-thumb)",
             boxShadow: "0 1px 3px 0 rgba(0,0,0,0.25)",
-            transform: checked ? "translateX(24px)" : "translateX(0px)",
-            transition: "transform 200ms ease-in-out",
+            transform: checked ? "translateX(24px)" : "translateX(0)",
+            transition: "transform 200ms ease, background-color 200ms ease",
             pointerEvents: "none",
           }}
         />

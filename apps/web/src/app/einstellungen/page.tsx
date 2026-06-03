@@ -109,14 +109,8 @@ export default function EinstellungenPage() {
         <div className="max-w-lg mx-auto px-4 py-6 space-y-4">
           {/* Setup section */}
           <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
-            <div
-              className="px-4 py-3 border-b"
-              style={{ borderColor: "var(--section-header-border)" }}
-            >
-              <p
-                className="text-xs font-semibold uppercase tracking-wider"
-                style={{ color: "var(--section-header-text)" }}
-              >
+            <div className="px-4 py-2.5 border-b border-gray-200">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.08em] text-gray-500">
                 Einrichtung
               </p>
             </div>
@@ -130,7 +124,7 @@ export default function EinstellungenPage() {
               <button
                 type="button"
                 onClick={() => setShowDisclaimer(true)}
-                className="flex-shrink-0 px-3 min-h-[36px] bg-white border border-gray-300 text-gray-700 rounded-lg text-xs font-medium hover:bg-gray-50 hover:border-gray-400 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-ink)]"
+                className="flex-shrink-0 h-9 px-3 bg-white border border-gray-300 text-gray-700 rounded-lg text-xs font-medium hover:bg-gray-50 hover:border-gray-400 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-ink)]"
               >
                 Neu starten
               </button>
@@ -139,14 +133,8 @@ export default function EinstellungenPage() {
 
           {/* Billing link */}
           <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
-            <div
-              className="px-4 py-3 border-b"
-              style={{ borderColor: "var(--section-header-border)" }}
-            >
-              <p
-                className="text-xs font-semibold uppercase tracking-wider"
-                style={{ color: "var(--section-header-text)" }}
-              >
+            <div className="px-4 py-2.5 border-b border-gray-200">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.08em] text-gray-500">
                 Abonnement
               </p>
             </div>
@@ -169,6 +157,28 @@ export default function EinstellungenPage() {
                 <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
               </svg>
             </Link>
+          </div>
+
+          {/* Danger Zone */}
+          <div className="border border-[var(--danger-zone-border)] rounded-xl overflow-hidden bg-[var(--danger-zone-bg)]">
+            <div className="px-4 py-2.5 border-b border-[var(--danger-zone-border)]">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.08em] text-gray-500">
+                Gefahrzone
+              </p>
+            </div>
+            <div className="px-4 py-4">
+              <p className="text-sm font-medium text-gray-900 mb-1">Konto löschen</p>
+              <p className="text-xs text-gray-600 mb-3">
+                Alle Daten werden unwiderruflich gelöscht. Diese Aktion kann nicht rückgängig
+                gemacht werden.
+              </p>
+              <button
+                type="button"
+                className="h-9 px-4 bg-[var(--danger-zone-button)] text-white rounded-lg text-sm font-medium hover:bg-red-700 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-ink)]"
+              >
+                Konto löschen
+              </button>
+            </div>
           </div>
         </div>
       </div>
