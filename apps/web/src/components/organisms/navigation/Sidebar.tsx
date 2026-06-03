@@ -8,6 +8,21 @@ import { ROLES } from "@/lib/auth";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
+import {
+  LayoutDashboard,
+  Sun,
+  Bell,
+  Users,
+  Map as MapIcon,
+  FileText,
+  ClipboardCheck,
+  UserCheck,
+  CalendarDays,
+  Euro,
+  BarChart3,
+  Settings,
+  Truck,
+} from "lucide-react";
 
 interface NavItem {
   href: string;
@@ -25,28 +40,78 @@ const NAV_GROUPS: NavGroup[] = [
   {
     label: "ÜBERSICHT",
     items: [
-      { href: "/dashboard", label: "Dashboard", exact: true },
-      { href: "/mein-tag", label: "Mein Tag", exact: false },
-      { href: "/benachrichtigungen", label: "Benachrichtigungen", exact: false },
+      {
+        href: "/dashboard",
+        label: "Dashboard",
+        exact: true,
+        icon: <LayoutDashboard className="w-5 h-5" />,
+      },
+      { href: "/mein-tag", label: "Mein Tag", exact: false, icon: <Sun className="w-5 h-5" /> },
+      {
+        href: "/benachrichtigungen",
+        label: "Benachrichtigungen",
+        exact: false,
+        icon: <Bell className="w-5 h-5" />,
+      },
     ],
   },
   {
     label: "PFLEGEPROZESS",
     items: [
-      { href: "/klienten", label: "Klient:innen", exact: false },
-      { href: "/planning", label: "Touren", exact: false },
-      { href: "/dokumentation", label: "Dokumentation", exact: false },
-      { href: "/mdk-vorbereitung", label: "MDK-Vorbereitung", exact: false },
+      {
+        href: "/klienten",
+        label: "Klient:innen",
+        exact: false,
+        icon: <Users className="w-5 h-5" />,
+      },
+      { href: "/planning", label: "Touren", exact: false, icon: <MapIcon className="w-5 h-5" /> },
+      {
+        href: "/dokumentation",
+        label: "Dokumentation",
+        exact: false,
+        icon: <FileText className="w-5 h-5" />,
+      },
+      {
+        href: "/mdk-vorbereitung",
+        label: "MDK-Vorbereitung",
+        exact: false,
+        icon: <ClipboardCheck className="w-5 h-5" />,
+      },
     ],
   },
   {
     label: "VERWALTUNG",
     items: [
-      { href: "/mitarbeitende", label: "Mitarbeiter", exact: false },
-      { href: "/dienstplanung", label: "Dienstplan", exact: false },
-      { href: "/abrechnung", label: "Abrechnung", exact: false },
-      { href: "/reporting", label: "Reports", exact: false },
-      { href: "/settings/mein-pflegedienst", label: "Einstellungen", exact: false },
+      {
+        href: "/mitarbeitende",
+        label: "Mitarbeiter",
+        exact: false,
+        icon: <UserCheck className="w-5 h-5" />,
+      },
+      {
+        href: "/dienstplanung",
+        label: "Dienstplan",
+        exact: false,
+        icon: <CalendarDays className="w-5 h-5" />,
+      },
+      {
+        href: "/abrechnung",
+        label: "Abrechnung",
+        exact: false,
+        icon: <Euro className="w-5 h-5" />,
+      },
+      {
+        href: "/reporting",
+        label: "Reports",
+        exact: false,
+        icon: <BarChart3 className="w-5 h-5" />,
+      },
+      {
+        href: "/settings/mein-pflegedienst",
+        label: "Einstellungen",
+        exact: false,
+        icon: <Settings className="w-5 h-5" />,
+      },
     ],
   },
 ];
@@ -56,12 +121,37 @@ const EXTENDED_NAV_GROUPS: NavGroup[] = [
   {
     label: "VERWALTUNG",
     items: [
-      { href: "/mitarbeitende", label: "Mitarbeiter", exact: false },
-      { href: "/dienstplanung", label: "Dienstplan", exact: false },
-      { href: "/abrechnung", label: "Abrechnung", exact: false },
-      { href: "/reporting", label: "Reports", exact: false },
-      { href: "/fuhrpark", label: "Fuhrpark", exact: false },
-      { href: "/settings/mein-pflegedienst", label: "Einstellungen", exact: false },
+      {
+        href: "/mitarbeitende",
+        label: "Mitarbeiter",
+        exact: false,
+        icon: <UserCheck className="w-5 h-5" />,
+      },
+      {
+        href: "/dienstplanung",
+        label: "Dienstplan",
+        exact: false,
+        icon: <CalendarDays className="w-5 h-5" />,
+      },
+      {
+        href: "/abrechnung",
+        label: "Abrechnung",
+        exact: false,
+        icon: <Euro className="w-5 h-5" />,
+      },
+      {
+        href: "/reporting",
+        label: "Reports",
+        exact: false,
+        icon: <BarChart3 className="w-5 h-5" />,
+      },
+      { href: "/fuhrpark", label: "Fuhrpark", exact: false, icon: <Truck className="w-5 h-5" /> },
+      {
+        href: "/settings/mein-pflegedienst",
+        label: "Einstellungen",
+        exact: false,
+        icon: <Settings className="w-5 h-5" />,
+      },
     ],
   },
 ];
@@ -112,12 +202,13 @@ export function Sidebar() {
                     <Link
                       href={item.href}
                       aria-current={active ? "page" : undefined}
-                      className={`flex items-center h-11 px-4 text-sm font-medium transition-colors ${
+                      className={`flex items-center gap-3 h-11 px-4 text-sm font-medium transition-colors ${
                         active
                           ? "bg-brand-mist text-brand-ink border-l-[3px] border-brand-ink"
                           : "text-gray-600 hover:bg-gray-50 border-l-[3px] border-transparent"
                       }`}
                     >
+                      {item.icon && <span className="shrink-0">{item.icon}</span>}
                       {item.label}
                     </Link>
                   </li>
