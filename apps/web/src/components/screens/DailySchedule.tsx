@@ -7,6 +7,7 @@ import { Badge } from "../atoms/Badge";
 import { SyncErrorModal } from "../organisms/SyncErrorModal";
 import { TourCard } from "../organisms/TourCard";
 import { StatusPill } from "../ui/StatusPill";
+import { AIButton } from "../ui/AIButton";
 
 class ErrorBoundary extends React.Component<{ children: React.ReactNode }, { hasError: boolean }> {
   constructor(props: { children: React.ReactNode }) {
@@ -54,6 +55,11 @@ const DailySchedule: React.FC = () => {
     setExpandedTaskId(taskId);
   };
 
+  const handleKITourenplanung = () => {
+    // TODO: Implement KI tour planning logic
+    console.log("KI-Tourenplanung triggered");
+  };
+
   const handleRetrySyncClick = async () => {
     setIsRetrySyncing(true);
     try {
@@ -75,17 +81,27 @@ const DailySchedule: React.FC = () => {
       {/* Header */}
       <div className="sticky top-0 bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 px-4 py-4 z-10">
         <div className="space-y-3">
-          <div>
-            <h1 className="text-h1 font-bold text-primary-600 dark:text-primary-400">
-              Mein Tag <StatusPill status="active" size="sm" />
-            </h1>
-            <p className="text-caption text-slate-600 dark:text-slate-400 mt-1">
-              {new Date().toLocaleDateString("de-DE", {
-                weekday: "long",
-                day: "numeric",
-                month: "long",
-              })}
-            </p>
+          <div className="flex items-center justify-between">
+            <div>
+              <h1 className="text-h1 font-bold text-primary-600 dark:text-primary-400">
+                Mein Tag <StatusPill status="active" size="sm" />
+              </h1>
+              <p className="text-caption text-slate-600 dark:text-slate-400 mt-1">
+                {new Date().toLocaleDateString("de-DE", {
+                  weekday: "long",
+                  day: "numeric",
+                  month: "long",
+                })}
+              </p>
+            </div>
+            <AIButton
+              size="sm"
+              variant="border"
+              onClick={handleKITourenplanung}
+              aria-label="KI-Tourenplanung öffnen"
+            >
+              🤖 Tourenplanung
+            </AIButton>
           </div>
 
           {/* Status Bar */}

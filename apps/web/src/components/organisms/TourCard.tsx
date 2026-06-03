@@ -28,7 +28,7 @@ export const TourCard: React.FC<TourCardProps> = ({
     pending: "planned" as const,
     "in-progress": "live" as const,
     in_progress: "live" as const,
-    completed: "active" as const,
+    completed: "inactive" as const,
   };
 
   return (
