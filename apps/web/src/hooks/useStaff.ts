@@ -12,6 +12,7 @@ export interface StaffMember {
   careAssistant: boolean;
   active: boolean;
   updatedAt: Date;
+  role: "GF" | "PDL" | "PFK" | null;
 }
 
 const mockStaff: StaffMember[] = [
@@ -24,6 +25,7 @@ const mockStaff: StaffMember[] = [
     careAssistant: false,
     active: true,
     updatedAt: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000),
+    role: "PFK",
   },
   {
     id: "2",
@@ -34,6 +36,7 @@ const mockStaff: StaffMember[] = [
     careAssistant: true,
     active: true,
     updatedAt: new Date(),
+    role: "PFK",
   },
   {
     id: "3",
@@ -44,6 +47,7 @@ const mockStaff: StaffMember[] = [
     careAssistant: false,
     active: true,
     updatedAt: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000),
+    role: "GF",
   },
 ];
 

@@ -49,12 +49,12 @@
   );
 
   /* Qualification Palette (Hebel 4) */
-  --q-lg2: #b83a3a;
-  --q-lg2-tint: #b83a3a21;
-  --q-lg2-text: #b83a3a;
-  --q-fachkraft: #3d4fae;
-  --q-fachkraft-tint: #3d4fae21;
-  --q-fachkraft-text: #3d4fae;
+  --q-lg2: #6b7280;
+  --q-lg2-tint: #6b728021;
+  --q-lg2-text: #6b7280;
+  --q-fachkraft: #1d4ed8;
+  --q-fachkraft-tint: #eff6ff;
+  --q-fachkraft-text: #1d4ed8;
   --q-hilfskraft: #2a8c8c;
   --q-hilfskraft-tint: #2a8c8c21;
   --q-hilfskraft-text: #2a8c8c;
@@ -141,6 +141,8 @@
   --map-marker-active-text: #ffffff;
   --map-marker-critical-bg: #ef4444;
   --map-marker-critical-text: #ffffff;
+  --map-marker-default-bg: var(--brand-ink);
+  --map-marker-default-text: #ffffff;
 
   /* Status-Pille — BG v1.0.12 Audit-Fix */
   /* Aktiv (live/tour-in-progress): #10B981 BG + white text */

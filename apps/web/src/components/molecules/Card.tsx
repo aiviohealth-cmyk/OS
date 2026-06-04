@@ -11,18 +11,17 @@ export const Card = React.forwardRef<HTMLDivElement, CardProps>(
       <div
         ref={ref}
         className={`
-        rounded-md bg-white dark:bg-gray-900
-  padding: var(--space-kpi-padding);
-  border-radius: var(--radius-kpi-card);
-  background-color: var(--surface-warm-1);
-  border: 1px solid var(--form-border);
-  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
-        ${hoverable ? "hover:shadow-md" : ""}
+        rounded-lg bg-white dark:bg-gray-900
+        ${hoverable ? "hover:shadow-md hover:bg-[var(--brand-mist)]" : ""}
         ${interactive ? "cursor-pointer transition-all hover:shadow-md" : ""}
         ${className}
       `}
         style={{
-          borderColor: "var(--form-border)",
+          padding: "var(--space-kpi-padding)",
+          borderRadius: "8px",
+          backgroundColor: "var(--surface-warm-1)",
+          border: "1px solid var(--form-border)",
+          boxShadow: "0 1px 3px 0 rgba(0, 0, 0, 0.1)",
         }}
         {...props}
       >

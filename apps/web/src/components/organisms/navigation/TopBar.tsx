@@ -133,7 +133,7 @@ export function TopBar({ onMenuOpen }: TopBarProps) {
       {/* Desktop TopBar — hidden on mobile */}
       <header className="h-14 border-b border-gray-200 bg-white shrink-0 hidden md:flex">
         {/* Brand Column (260px = Sidebar width) */}
-        <div className="w-[260px] shrink-0 flex items-center px-4 border-r border-gray-200">
+        <div className="w-[260px] shrink-0 flex items-center px-4">
           <Link href="/dashboard">
             <Logo className="h-8 w-auto" variant="product" />
           </Link>
@@ -221,12 +221,14 @@ function Breadcrumb({ pathname }: { pathname: string | null }) {
   const segments = pathname.split("/").filter(Boolean);
   const breadcrumbs: Array<{ href: string; label: string }> = [];
 
-  breadcrumbs.push({ href: "/dashboard", label: "Dashboard" });
+  const lastSegment = segments[segments.length - 1] || "";
+  const label = lastSegment.replace(/-/g, " ").replace(/\b\w/g, (l) => l.toUpperCase());
 
-  if (segments.length > 0) {
-    const lastSegment = segments[segments.length - 1] || "";
-    const label = lastSegment.replace(/-/g, " ").replace(/\b\w/g, (l) => l.toUpperCase());
+  if (label !== "Dashboard") {
+    breadcrumbs.push({ href: "/dashboard", label: "Dashboard" });
     breadcrumbs.push({ href: pathname, label });
+  } else {
+    breadcrumbs.push({ href: "/dashboard", label: "Dashboard" });
   }
 
   return (

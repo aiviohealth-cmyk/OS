@@ -49,20 +49,17 @@ export default function ToursDashboardPage() {
   }
 
   function visitRowClass(status: GFVisitBlock["status"]) {
-    if (status === "completed") return "bg-success-50 border-l-success-500 dark:bg-success-950";
-    if (status === "active") return "bg-primary-50 border-l-primary-500 dark:bg-primary-950";
-    if (status === "late") return "bg-accent-50 border-l-accent-500 dark:bg-accent-950";
-    return "bg-gray-50 border-l-gray-300 dark:bg-gray-800";
+    if (status === "completed") return "bg-success-50 border-l-success-500";
+    if (status === "active") return "bg-primary-50 border-l-primary-500";
+    if (status === "late") return "bg-accent-50 border-l-accent-500";
+    return "bg-gray-50 border-l-gray-300";
   }
 
   function visitBadgeClass(status: GFVisitBlock["status"]) {
-    if (status === "completed")
-      return "bg-success-200 text-success-900 dark:bg-success-800 dark:text-success-100";
-    if (status === "active")
-      return "bg-primary-200 text-primary-900 dark:bg-primary-800 dark:text-primary-100";
-    if (status === "late")
-      return "bg-accent-200 text-accent-900 dark:bg-accent-800 dark:text-accent-100";
-    return "bg-gray-200 text-gray-900 dark:bg-gray-700 dark:text-gray-100";
+    if (status === "completed") return "bg-success-200 text-success-900";
+    if (status === "active") return "bg-primary-200 text-primary-900";
+    if (status === "late") return "bg-accent-200 text-accent-900";
+    return "bg-gray-200 text-gray-900";
   }
 
   function visitBadgeLabel(status: GFVisitBlock["status"]) {
@@ -73,27 +70,22 @@ export default function ToursDashboardPage() {
   }
 
   function alertBgClass(type: GFAlertItem["type"]) {
-    if (type === "late") return "bg-accent-50 dark:bg-accent-950 border-l-2 border-l-accent-500";
-    if (type === "synced")
-      return "bg-success-50 dark:bg-success-950 border-l-2 border-l-success-500";
-    return "bg-gray-50 dark:bg-gray-800";
+    if (type === "late") return "bg-accent-50 border-l-2 border-l-accent-500";
+    if (type === "synced") return "bg-success-50 border-l-2 border-l-success-500";
+    return "bg-gray-50";
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-950">
+    <div className="min-h-screen bg-gray-50">
       {/* Header */}
-      <div className="sticky top-0 z-20 bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-700 px-4 sm:px-6 py-4">
+      <div className="sticky top-0 z-20 bg-white border-b border-gray-200 px-4 sm:px-6 py-4">
         <div className="flex items-center justify-between">
-          <h1 className="text-h2 font-semibold text-gray-900 dark:text-gray-50">
-            Touren-Dashboard
-          </h1>
+          <h1 className="text-h2 font-semibold text-gray-900">Touren-Dashboard</h1>
           <div className="flex items-center gap-2">
             <div
               className={`w-2 h-2 rounded-full ${sseConnected ? "bg-success-500" : "bg-gray-300"}`}
             />
-            <span className="text-caption text-gray-600 dark:text-gray-400">
-              {sseConnected ? "Live" : "Offline"}
-            </span>
+            <span className="text-caption text-gray-600">{sseConnected ? "Live" : "Offline"}</span>
           </div>
         </div>
       </div>
@@ -101,17 +93,13 @@ export default function ToursDashboardPage() {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 p-4 sm:p-6">
         {/* Main grid */}
         <div className="lg:col-span-2 space-y-6">
-          <div className="bg-white dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-700 p-6">
-            <h2 className="text-h3 font-semibold mb-4 text-gray-900 dark:text-gray-50">
-              Tagesplan
-            </h2>
+          <div className="bg-white rounded-lg border border-gray-200 p-6">
+            <h2 className="text-h3 font-semibold mb-4 text-gray-900">Tagesplan</h2>
 
             {isLoading ? (
-              <p className="text-caption text-gray-500 dark:text-gray-400">Lade Tourplan…</p>
+              <p className="text-caption text-gray-500">Lade Tourplan…</p>
             ) : visits.length === 0 ? (
-              <p className="text-caption text-gray-500 dark:text-gray-400">
-                Keine Besuche für heute geplant.
-              </p>
+              <p className="text-caption text-gray-500">Keine Besuche für heute geplant.</p>
             ) : (
               <>
                 {/* Staff tabs */}
@@ -147,10 +135,10 @@ export default function ToursDashboardPage() {
                         >
                           <div className="flex items-start justify-between">
                             <div>
-                              <h4 className="font-semibold text-gray-900 dark:text-gray-50">
+                              <h4 className="font-semibold text-gray-900">
                                 Patient …{visit.patientId.slice(-6)}
                               </h4>
-                              <p className="text-caption text-gray-600 dark:text-gray-400">
+                              <p className="text-caption text-gray-600">
                                 {visit.startTime}
                                 {visit.durationMin > 0 ? ` (ca. ${visit.durationMin} Min.)` : ""}
                               </p>
@@ -166,9 +154,9 @@ export default function ToursDashboardPage() {
                     : staffIds.map((staffId) => (
                         <div
                           key={staffId}
-                          className="border-t border-gray-200 dark:border-gray-700 pt-4 first:border-t-0 first:pt-0"
+                          className="border-t border-gray-200 pt-4 first:border-t-0 first:pt-0"
                         >
-                          <h3 className="font-semibold text-gray-700 dark:text-gray-300 mb-3">
+                          <h3 className="font-semibold text-gray-700 mb-3">
                             {staffLabel(staffId)}
                           </h3>
                           <div className="space-y-2">
@@ -179,12 +167,12 @@ export default function ToursDashboardPage() {
                                 onClick={() => handleVisitClick(visit)}
                                 className={`w-full text-left p-3 rounded text-sm cursor-pointer ${
                                   visit.status === "completed"
-                                    ? "bg-success-100 text-success-900 dark:bg-success-900 dark:text-success-100"
+                                    ? "bg-success-100 text-success-900"
                                     : visit.status === "active"
-                                      ? "bg-primary-100 text-primary-900 dark:bg-primary-900 dark:text-primary-100"
+                                      ? "bg-primary-100 text-primary-900"
                                       : visit.status === "late"
-                                        ? "bg-accent-100 text-accent-900 dark:bg-accent-900 dark:text-accent-100"
-                                        : "bg-gray-100 text-gray-900 dark:bg-gray-800 dark:text-gray-100"
+                                        ? "bg-accent-100 text-accent-900"
+                                        : "bg-gray-100 text-gray-900"
                                 }`}
                               >
                                 <div className="flex justify-between">
@@ -206,30 +194,26 @@ export default function ToursDashboardPage() {
 
         {/* Right sidebar */}
         <div className="space-y-6">
-          <div className="bg-white dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-700 p-6">
-            <h2 className="text-h3 font-semibold mb-4 text-gray-900 dark:text-gray-50">
-              Live Status
-            </h2>
+          <div className="bg-white rounded-lg border border-gray-200 p-6">
+            <h2 className="text-h3 font-semibold mb-4 text-gray-900">Live Status</h2>
             <div className="space-y-2 text-sm">
               <div className="flex justify-between">
-                <span className="text-gray-600 dark:text-gray-400">Insgesamt</span>
-                <span className="font-semibold text-gray-900 dark:text-gray-50">
-                  {visits.length}
-                </span>
+                <span className="text-gray-600">Insgesamt</span>
+                <span className="font-semibold text-gray-900">{visits.length}</span>
               </div>
-              <div className="flex justify-between text-success-600 dark:text-success-400">
+              <div className="flex justify-between text-success-600">
                 <span>Abgeschlossen</span>
                 <span className="font-semibold">
                   {visits.filter((v) => v.status === "completed").length}
                 </span>
               </div>
-              <div className="flex justify-between text-primary-600 dark:text-primary-400">
+              <div className="flex justify-between text-primary-600">
                 <span>Aktiv</span>
                 <span className="font-semibold">
                   {visits.filter((v) => v.status === "active").length}
                 </span>
               </div>
-              <div className="flex justify-between text-accent-600 dark:text-accent-400">
+              <div className="flex justify-between text-accent-600">
                 <span>Verspätet</span>
                 <span className="font-semibold">
                   {visits.filter((v) => v.status === "late").length}
@@ -238,23 +222,19 @@ export default function ToursDashboardPage() {
             </div>
           </div>
 
-          <div className="bg-white dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-700 p-6">
-            <h2 className="text-h3 font-semibold mb-4 text-gray-900 dark:text-gray-50">
-              Meldungen
-            </h2>
+          <div className="bg-white rounded-lg border border-gray-200 p-6">
+            <h2 className="text-h3 font-semibold mb-4 text-gray-900">Meldungen</h2>
             <div className="space-y-3">
               {alerts.length === 0 ? (
-                <p className="text-caption text-gray-500 dark:text-gray-400">Keine Meldungen</p>
+                <p className="text-caption text-gray-500">Keine Meldungen</p>
               ) : (
                 alerts.map((alert) => (
                   <div
                     key={alert.id}
                     className={`p-3 rounded-lg text-sm ${alertBgClass(alert.type)}`}
                   >
-                    <div className="font-medium text-gray-900 dark:text-gray-50">
-                      {alert.message}
-                    </div>
-                    <div className="text-caption text-gray-500 dark:text-gray-400 mt-1">
+                    <div className="font-medium text-gray-900">{alert.message}</div>
+                    <div className="text-caption text-gray-500 mt-1">
                       {alert.timestamp.toLocaleTimeString("de-DE", {
                         hour: "2-digit",
                         minute: "2-digit",
@@ -281,7 +261,7 @@ export default function ToursDashboardPage() {
           <div
             ref={dialogRef}
             tabIndex={-1}
-            className="fixed bottom-0 left-0 right-0 bg-white dark:bg-gray-900 rounded-t-lg p-6 max-h-[80vh] overflow-y-auto"
+            className="fixed bottom-0 left-0 right-0 bg-white rounded-t-lg p-6 max-h-[80vh] overflow-y-auto"
             onClick={(e) => e.stopPropagation()}
             onKeyDown={(e) => e.stopPropagation()}
             // biome-ignore lint/a11y/useSemanticElements: bottom-sheet drawer uses div for custom positioning
@@ -294,18 +274,18 @@ export default function ToursDashboardPage() {
             </h2>
             <div className="space-y-3 text-body">
               <div>
-                <p className="text-gray-600 dark:text-gray-400">Mitarbeiter</p>
+                <p className="text-gray-600">Mitarbeiter</p>
                 <p className="font-medium">{staffLabel(selectedVisit.staffId)}</p>
               </div>
               <div>
-                <p className="text-gray-600 dark:text-gray-400">Uhrzeit</p>
+                <p className="text-gray-600">Uhrzeit</p>
                 <p className="font-medium">
                   {selectedVisit.startTime}
                   {selectedVisit.durationMin > 0 ? ` (ca. ${selectedVisit.durationMin} Min.)` : ""}
                 </p>
               </div>
               <div>
-                <p className="text-gray-600 dark:text-gray-400">Status</p>
+                <p className="text-gray-600">Status</p>
                 <p className="font-medium capitalize">{selectedVisit.status}</p>
               </div>
             </div>

@@ -5,9 +5,11 @@ import { type StaffMember, useStaff } from "@/hooks/useStaff";
 import { Pencil, UserPlus } from "lucide-react";
 import React, { useState } from "react";
 import { Button } from "../atoms/Button";
+import { SortIcon } from "../ui/sort/SortIcon";
 import { Input } from "../atoms/Input";
 import { Card, CardContent, CardHeader } from "../molecules/Card";
 import { Modal } from "../molecules/Modal";
+import { Avatar } from "../ui/Avatar";
 import { QPill } from "../ui/QPill";
 import { StatusPill } from "../ui/StatusPill";
 
@@ -110,7 +112,7 @@ const QualificationsEditDialog: React.FC<QualificationsEditDialogProps> = ({
               color: licensedNurse ? "var(--white)" : "var(--gray-500)",
             }}
           >
-            Pflegefachkraft
+            Fachkraft
           </button>
           <button
             type="button"
@@ -122,7 +124,7 @@ const QualificationsEditDialog: React.FC<QualificationsEditDialogProps> = ({
               color: careAssistant ? "var(--white)" : "var(--gray-500)",
             }}
           >
-            Pflegehelfer
+            Hilfskraft
           </button>
         </div>
       </div>
@@ -230,7 +232,9 @@ const StaffListImpl: React.FC<StaffListProps> = ({ onStaffSelect }) => {
       {/* Header */}
       <div className="sticky top-0 bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 px-4 py-3 z-10">
         <div className="flex items-center justify-between mb-3">
-          <h1 className="text-h2 font-bold">Mitarbeitende</h1>
+          <h1 className="text-h2 font-bold flex items-center gap-2">
+            Mitarbeitende <SortIcon direction="asc" />
+          </h1>
           <button
             type="button"
             onClick={() => setInviteOpen(true)}
@@ -280,66 +284,63 @@ const StaffListImpl: React.FC<StaffListProps> = ({ onStaffSelect }) => {
         ) : filteredStaff.length > 0 ? (
           <div className="space-y-3">
             {filteredStaff.map((member) => (
-              <Card key={member.id}>
+              <Card key={member.id} hoverable className="mb-3">
                 <CardHeader className="pb-2">
-                  <div className="flex items-start justify-between">
-                    <h3 className="text-h3 font-semibold">{member.name}</h3>
-                    <div className="flex items-center gap-2">
-                      <StatusPill status={member.active ? "active" : "inactive"} size="sm" />
+                  <div className="flex items-start gap-3">
+                    <Avatar name={member.name} size="md" />
+                    <div className="flex-1">
+                      <div className="flex items-start justify-between">
+                        <h3 className="text-h3 font-semibold">{member.name}</h3>
+                        <div className="flex items-center gap-2">
+                          <StatusPill status={member.active ? "active" : "inactive"} size="sm" />
 
-                      <button
-                        type="button"
-                        onClick={() => setEditingStaff(member)}
-                        className="text-sm text-gray-500 dark:text-gray-400 hover:text-[var(--brand-ink)] dark:hover:text-gray-400 transition-colors min-h-[44px] min-w-[44px] flex items-center justify-center"
-                        aria-label={`Qualifikationen von ${member.name} bearbeiten`}
-                      >
-                        <Pencil className="w-4 h-4" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => onStaffSelect?.(member.id)}
-                        className="text-sm text-[var(--brand-ink)] dark:text-gray-400 hover:underline min-h-[44px] min-w-[44px] flex items-center justify-center"
-                        aria-label="Mitarbeiter auswählen"
-                      >
-                        Auswählen
-                      </button>
+                          <button
+                            type="button"
+                            onClick={() => setEditingStaff(member)}
+                            className="text-sm text-gray-500 dark:text-gray-400 hover:text-[var(--brand-ink)] dark:hover:text-gray-400 transition-colors min-h-[44px] min-w-[44px] flex items-center justify-center"
+                            aria-label={`Qualifikationen von ${member.name} bearbeiten`}
+                          >
+                            <Pencil className="w-4 h-4" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => onStaffSelect?.(member.id)}
+                            className="text-sm text-[var(--brand-ink)] dark:text-gray-400 hover:underline min-h-[44px] min-w-[44px] flex items-center justify-center"
+                            aria-label="Mitarbeiter auswählen"
+                          >
+                            Auswählen
+                          </button>
+                        </div>
+                      </div>
+                      <p className="text-body text-gray-600 dark:text-gray-400">{member.title}</p>
                     </div>
                   </div>
-                  <p className="text-body text-gray-600 dark:text-gray-400">{member.title}</p>
                 </CardHeader>
                 <CardContent>
                   <div className="flex flex-wrap gap-2 items-center">
-                    {member.licensedNurse && (
-                      <>
-                        <QPill qualification="fachkraft" size="pill" />
-                        <span
-                          className="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold"
-                          style={{
-                            backgroundColor:
-                              "color-mix(in srgb, var(--q-fachkraft) 13%, transparent)",
-                            color: "var(--q-fachkraft)",
-                          }}
-                          aria-label="Pflegefachkraft"
-                        >
-                          PFK
-                        </span>
-                      </>
+                    {member.licensedNurse && <QPill qualification="fachkraft" size="pill" />}
+                    {member.careAssistant && <QPill qualification="hilfskraft" size="pill" />}
+                    {member.role === "GF" && (
+                      <span
+                        className="inline-flex items-center px-2 py-1 rounded text-xs font-medium"
+                        style={{
+                          backgroundColor: "var(--brand-slate)",
+                          color: "var(--white)",
+                        }}
+                      >
+                        GF
+                      </span>
                     )}
-                    {member.careAssistant && (
-                      <>
-                        <QPill qualification="hilfskraft" size="pill" />
-                        <span
-                          className="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold"
-                          style={{
-                            backgroundColor:
-                              "color-mix(in srgb, var(--q-hilfskraft) 13%, transparent)",
-                            color: "var(--q-hilfskraft)",
-                          }}
-                          aria-label="Pflegehilfskraft"
-                        >
-                          PHK
-                        </span>
-                      </>
+                    {member.role === "PDL" && (
+                      <span
+                        className="inline-flex items-center px-2 py-1 rounded text-xs font-medium"
+                        style={{
+                          backgroundColor: "var(--brand-ink)",
+                          color: "var(--white)",
+                        }}
+                      >
+                        PDL
+                      </span>
                     )}
                     {member.qualifications.map((q) => (
                       <span

@@ -22,8 +22,8 @@ L.Icon.Default.mergeOptions({
 });
 
 /** Returns a DivIcon with a numbered circle badge for stop sequence */
-function numberedIcon(n: number, status?: "completed" | "active" | "critical") {
-  const markerStatus = status ?? "active";
+function numberedIcon(n: number, status?: "completed" | "active" | "critical" | "default") {
+  const markerStatus = status ?? "default";
   return L.divIcon({
     className: "",
     html: `<div style="

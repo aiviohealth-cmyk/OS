@@ -76,7 +76,7 @@ export function SgbBadge({
 
 const Q_LABELS = {
   lg2: "LG2",
-  fachkraft: "FA",
+  fachkraft: "PFK",
   hilfskraft: "HI",
   betreuung: "BE",
   hauswirtschaft: "HW",
@@ -118,7 +118,7 @@ export const QPill: React.FC<QPillProps> = ({ qualification, size, title }) => {
   if (size === "pill") {
     return (
       <span
-        className="inline-flex items-center px-2 py-1 rounded text-xs font-semibold"
+        className="inline-flex items-center px-2 py-1 rounded text-[10px] font-medium uppercase"
         style={{
           backgroundColor: `${color}21`, // 13% tint
           color: color,
