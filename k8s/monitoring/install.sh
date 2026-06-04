@@ -30,6 +30,13 @@ kubectl -n monitoring create secret generic paperclip-webhook \
   --dry-run=client -o yaml | kubectl apply -f -
 
 echo "==> Installing/upgrading kube-prometheus-stack"
+# Handle stuck Helm release (caused by concurrent deploys or failed previous run)
+HELM_STATUS=$(helm status kube-prom-stack -n monitoring 2>/dev/null | grep "STATUS:" | awk '{print $2}' || echo "notfound")
+if [[ "$HELM_STATUS" == "pending-install" || "$HELM_STATUS" == "pending-upgrade" || "$HELM_STATUS" == "pending-rollback" ]]; then
+  echo "Found stuck Helm release (status: $HELM_STATUS). Rolling back..."
+  helm rollback kube-prom-stack -n monitoring --wait || helm uninstall kube-prom-stack -n monitoring || true
+fi
+
 # Substitute GRAFANA_ADMIN_PASSWORD in values file
 VALUES_TMP=$(mktemp /tmp/kube-prom-values-XXXX.yaml)
 envsubst < "$(dirname "$0")/kube-prom-stack-values.yaml" > "$VALUES_TMP"
