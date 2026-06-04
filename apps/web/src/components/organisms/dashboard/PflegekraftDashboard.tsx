@@ -1,9 +1,16 @@
 "use client";
 
 import { apiClient } from "@/lib/api/client";
+import type React from "react";
 import { useEffect, useState } from "react";
 import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from "recharts";
 import { ReassessmentBadge } from "@/components/pflegedoku/ReassessmentBadge";
+
+const EMPTY_CARD_STYLE: React.CSSProperties = {
+  border: "1.5px dashed #d4d4d4",
+  backgroundImage:
+    "repeating-linear-gradient(-45deg, transparent, transparent 8px, rgba(0,0,0,0.015) 8px, rgba(0,0,0,0.015) 9px)",
+};
 
 interface CaregiverKPIs {
   role: "caregiver";
@@ -71,36 +78,52 @@ export function PflegekraftDashboard() {
         <div className="p-4 sm:p-6 space-y-6">
           {/* KPI Cards Row - Touren Woche */}
           <div className="grid grid-cols-3 gap-4">
-            {/* Touren Woche */}
-            <div className="bg-white border border-gray-200 rounded-lg p-5 shadow-sm">
-              <p className="text-[11px] font-medium text-gray-500 uppercase tracking-wide">
-                Touren Woche
-              </p>
-              <p className="text-[28px] font-bold text-brand-ink mt-1.5 mb-0.5">
-                {kpis?.touren.total ?? 0}
-              </p>
-              <p className="text-xs text-gray-500">Gesamte Touren</p>
-            </div>
-            {/* Abgeschlossen */}
-            <div className="bg-white border border-gray-200 rounded-lg p-5 shadow-sm">
-              <p className="text-[11px] font-medium text-gray-500 uppercase tracking-wide">
-                Abgeschlossen
-              </p>
-              <p className="text-[28px] font-bold text-brand-ink mt-1.5 mb-0.5">
-                {kpis?.touren.completed ?? 0}
-              </p>
-              <p className="text-xs text-gray-500">Erledigte Touren</p>
-            </div>
-            {/* Ausstehend */}
-            <div className="bg-white border border-gray-200 rounded-lg p-5 shadow-sm">
-              <p className="text-[11px] font-medium text-gray-500 uppercase tracking-wide">
-                Ausstehend
-              </p>
-              <p className="text-[28px] font-bold text-brand-ink mt-1.5 mb-0.5">
-                {kpis?.touren.pending ?? 0}
-              </p>
-              <p className="text-xs text-gray-500">Noch zu erledigen</p>
-            </div>
+            {[
+              {
+                label: "Touren Woche",
+                value: kpis?.touren.total ?? 0,
+                sub: "Gesamte Touren",
+                hint: "Keine Touren für heute geplant",
+              },
+              {
+                label: "Abgeschlossen",
+                value: kpis?.touren.completed ?? 0,
+                sub: "Erledigte Touren",
+                hint: "Noch keine Touren abgeschlossen",
+              },
+              {
+                label: "Ausstehend",
+                value: kpis?.touren.pending ?? 0,
+                sub: "Noch zu erledigen",
+                hint: "Alle Touren abgeschlossen",
+              },
+            ].map((item) => {
+              const isEmpty = item.value === 0;
+              return (
+                <div
+                  key={item.label}
+                  className={`rounded-lg p-5 shadow-sm ${isEmpty ? "" : "bg-white border border-gray-200"}`}
+                  style={isEmpty ? EMPTY_CARD_STYLE : undefined}
+                >
+                  <p className="text-[11px] font-medium text-gray-500 uppercase tracking-wide">
+                    {item.label}
+                  </p>
+                  <p
+                    className="text-[28px] font-bold mt-1.5 mb-0.5"
+                    style={isEmpty ? { color: "#d4d4d4" } : { color: "var(--brand-ink, #1e293b)" }}
+                  >
+                    {isEmpty ? "—" : item.value}
+                  </p>
+                  {isEmpty ? (
+                    <p className="text-[11px]" style={{ color: "#a3a3a3" }}>
+                      {item.hint}
+                    </p>
+                  ) : (
+                    <p className="text-xs text-gray-500">{item.sub}</p>
+                  )}
+                </div>
+              );
+            })}
           </div>
 
           {/* Zeitkonto Card */}

@@ -7,8 +7,36 @@ import {
   useReassessmentTasks,
   type ReassessmentTask as ReassessmentTaskType,
 } from "@/hooks/useReassessmentTasks";
+import { CalendarOff, CheckSquare } from "lucide-react";
 import type React from "react";
 import { useCallback, useEffect, useRef, useState } from "react";
+
+const EMPTY_CARD_STYLE: React.CSSProperties = {
+  border: "1.5px dashed #d4d4d4",
+  backgroundImage:
+    "repeating-linear-gradient(-45deg, transparent, transparent 8px, rgba(0,0,0,0.015) 8px, rgba(0,0,0,0.015) 9px)",
+};
+
+function EmptyListArea({
+  icon,
+  title,
+  subtitle,
+}: {
+  icon: React.ReactNode;
+  title: string;
+  subtitle: string;
+}) {
+  return (
+    <div
+      className="rounded-lg flex flex-col items-center justify-center gap-2 p-6 m-2"
+      style={{ background: "#fafafa", border: "1px dashed #d4d4d4", minHeight: "200px" }}
+    >
+      <span style={{ color: "#d4d4d4" }}>{icon}</span>
+      <p style={{ fontSize: "14px", fontWeight: 600, color: "#737373" }}>{title}</p>
+      <p style={{ fontSize: "13px", color: "#a3a3a3" }}>{subtitle}</p>
+    </div>
+  );
+}
 
 // ── Types ──────────────────────────────────────────────────────────────────
 
@@ -32,25 +60,42 @@ function KpiTile({
   value,
   sub,
   loading,
+  isEmpty,
+  emptyHint,
 }: {
   label: string;
   value: string;
   sub?: string;
   loading?: boolean;
+  isEmpty?: boolean;
+  emptyHint?: string;
 }) {
+  const showEmpty = !loading && isEmpty;
   return (
-    <div className="bg-white dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-700 p-5 shadow-sm">
+    <div
+      className={`rounded-lg p-5 shadow-sm ${showEmpty ? "" : "bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700"}`}
+      style={showEmpty ? EMPTY_CARD_STYLE : undefined}
+    >
       <p className="text-[11px] font-medium text-gray-500 uppercase tracking-[0.04em]">{label}</p>
       {loading ? (
         <div className="h-8 w-24 bg-gray-200 dark:bg-gray-700 animate-pulse rounded mt-1" />
       ) : (
-        <p className="text-[28px] font-bold text-gray-900 dark:text-gray-50 mt-1">{value}</p>
+        <p
+          className="text-[28px] font-bold mt-1"
+          style={showEmpty ? { color: "#d4d4d4" } : { color: "inherit" }}
+        >
+          {showEmpty ? "—" : value}
+        </p>
       )}
-      {sub && (
+      {showEmpty && emptyHint ? (
+        <p className="text-[11px] mt-1" style={{ color: "#a3a3a3" }}>
+          {emptyHint}
+        </p>
+      ) : sub ? (
         <p className="text-xs text-gray-500 dark:text-gray-400 mt-1 flex items-center gap-1">
           {sub}
         </p>
-      )}
+      ) : null}
     </div>
   );
 }
@@ -249,7 +294,13 @@ function DashboardTab({
           loading={forecastLoading}
         />
         <KpiTile label="Offene Rechnungen" value={offeneRechnungen} loading={forecastLoading} />
-        <KpiTile label="Aktive Klienten" value={String(visits.length)} sub="heute im Einsatz" />
+        <KpiTile
+          label="Aktive Klienten"
+          value={String(visits.length)}
+          sub="heute im Einsatz"
+          isEmpty={visits.length === 0}
+          emptyHint="Noch keine Klienten angelegt"
+        />
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -264,9 +315,17 @@ function DashboardTab({
             </span>
           </div>
           <div className="py-1">
-            {visits.map((v) => (
-              <CompactVisitRow key={v.id} visit={v} onClick={() => onVisitClick(v)} />
-            ))}
+            {visits.length === 0 ? (
+              <EmptyListArea
+                icon={<CalendarOff size={48} />}
+                title="Keine Touren heute"
+                subtitle="Es sind keine Touren für heute geplant"
+              />
+            ) : (
+              visits.map((v) => (
+                <CompactVisitRow key={v.id} visit={v} onClick={() => onVisitClick(v)} />
+              ))
+            )}
           </div>
         </div>
 
@@ -281,9 +340,15 @@ function DashboardTab({
             </span>
           </div>
           <div className="py-1">
-            {MOCK_TASKS.map((t) => (
-              <CompactTaskRow key={t.id} task={t} />
-            ))}
+            {MOCK_TASKS.length === 0 ? (
+              <EmptyListArea
+                icon={<CheckSquare size={48} />}
+                title="Keine offenen Aufgaben"
+                subtitle="Aktuell sind keine Aufgaben offen"
+              />
+            ) : (
+              MOCK_TASKS.map((t) => <CompactTaskRow key={t.id} task={t} />)
+            )}
           </div>
         </div>
       </div>
@@ -384,6 +449,13 @@ function TagesplanTab({
       {/* Grid 1: Tours */}
       <ResizablePanel title={`Touren-Einsätze heute (${visits.length})`}>
         <div className="divide-y divide-gray-100 dark:divide-gray-800">
+          {visits.length === 0 && (
+            <EmptyListArea
+              icon={<CalendarOff size={48} />}
+              title="Keine Touren heute"
+              subtitle="Es sind keine Touren für heute geplant"
+            />
+          )}
           {visits.map((visit) => (
             <button
               key={visit.id}

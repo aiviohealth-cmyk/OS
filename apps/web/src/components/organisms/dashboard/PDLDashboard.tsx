@@ -1,8 +1,15 @@
 "use client";
 
 import { apiClient } from "@/lib/api/client";
+import type React from "react";
 import { useEffect, useState } from "react";
 import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from "recharts";
+
+const EMPTY_CARD_STYLE: React.CSSProperties = {
+  border: "1.5px dashed #d4d4d4",
+  backgroundImage:
+    "repeating-linear-gradient(-45deg, transparent, transparent 8px, rgba(0,0,0,0.015) 8px, rgba(0,0,0,0.015) 9px)",
+};
 
 interface PDLKPIs {
   role: "coordinator";
@@ -108,29 +115,45 @@ export function PDLDashboard() {
                 {
                   label: "Gesamt",
                   value: kpis?.tourStatus.total ?? 0,
-                  color: "text-brand-ink",
+                  hint: "Keine Touren für heute geplant",
                 },
                 {
                   label: "Fertig",
                   value: kpis?.tourStatus.completed ?? 0,
-                  color: "text-brand-ink",
+                  hint: "Noch keine Touren abgeschlossen",
                 },
                 {
                   label: "Aktiv",
                   value: kpis?.tourStatus.inProgress ?? 0,
-                  color: "text-brand-ink",
+                  hint: "Keine Touren aktiv",
                 },
-              ].map((item) => (
-                <div
-                  key={item.label}
-                  className="bg-white border border-gray-200 rounded-lg p-5 shadow-sm text-center"
-                >
-                  <p className="text-[28px] font-bold text-brand-ink mt-1.5 mb-0.5">{item.value}</p>
-                  <p className="text-[11px] font-medium text-gray-500 uppercase tracking-wide">
-                    {item.label}
-                  </p>
-                </div>
-              ))}
+              ].map((item) => {
+                const isEmpty = item.value === 0;
+                return (
+                  <div
+                    key={item.label}
+                    className={`rounded-lg p-5 shadow-sm text-center ${isEmpty ? "" : "bg-white border border-gray-200"}`}
+                    style={isEmpty ? EMPTY_CARD_STYLE : undefined}
+                  >
+                    <p
+                      className="text-[28px] font-bold mt-1.5 mb-0.5"
+                      style={
+                        isEmpty ? { color: "#d4d4d4" } : { color: "var(--brand-ink, #1e293b)" }
+                      }
+                    >
+                      {isEmpty ? "—" : item.value}
+                    </p>
+                    <p className="text-[11px] font-medium text-gray-500 uppercase tracking-wide">
+                      {item.label}
+                    </p>
+                    {isEmpty && (
+                      <p className="text-[11px] mt-1" style={{ color: "#a3a3a3" }}>
+                        {item.hint}
+                      </p>
+                    )}
+                  </div>
+                );
+              })}
             </div>
           </div>
 
@@ -167,13 +190,29 @@ export function PDLDashboard() {
               </div>
             </div>
 
-            <div className="bg-white dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-700 p-5 shadow-sm">
+            <div
+              className={`rounded-lg p-5 shadow-sm ${(kpis?.offeneLNW ?? 0) === 0 ? "" : "bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700"}`}
+              style={(kpis?.offeneLNW ?? 0) === 0 ? EMPTY_CARD_STYLE : undefined}
+            >
               <h2 className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-4 flex items-center gap-2">
                 <div className="w-2 h-2 rounded-full bg-amber-500" />
                 Offene LNWs
               </h2>
-              <p className="text-4xl font-bold text-amber-600">{kpis?.offeneLNW ?? 0}</p>
-              <p className="text-xs text-gray-500 mt-2">ausstehend</p>
+              {(kpis?.offeneLNW ?? 0) === 0 ? (
+                <>
+                  <p className="text-4xl font-bold" style={{ color: "#d4d4d4" }}>
+                    —
+                  </p>
+                  <p className="text-[11px] mt-2" style={{ color: "#a3a3a3" }}>
+                    Alle Dokumentationen abgeschlossen
+                  </p>
+                </>
+              ) : (
+                <>
+                  <p className="text-4xl font-bold text-amber-600">{kpis?.offeneLNW ?? 0}</p>
+                  <p className="text-xs text-gray-500 mt-2">ausstehend</p>
+                </>
+              )}
             </div>
           </div>
 
