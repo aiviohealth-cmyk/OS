@@ -14,7 +14,7 @@ export function Logo({ className, variant = "product" }: LogoProps) {
     <img
       src={logoUrl}
       alt="AIvio care"
-      style={{ height: "auto", width: "auto", minWidth: "80px" }}
+      style={{ height: "auto", maxWidth: "120px", minWidth: "80px" }}
       className={className}
     />
   );
