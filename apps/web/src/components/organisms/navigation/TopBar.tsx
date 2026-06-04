@@ -164,7 +164,7 @@ export function TopBar({ onMenuOpen }: TopBarProps) {
             <button
               type="button"
               aria-label="Chats"
-              className="p-2 min-h-[36px] min-w-[36px] flex items-center justify-center rounded-lg hover:bg-gray-50 transition-colors relative"
+              className="p-2 min-h-[44px] min-w-[44px] flex items-center justify-center rounded-lg hover:bg-gray-50 transition-colors relative"
             >
               <MessageCircle className="w-5 h-5 text-gray-600" aria-hidden="true" />
               <span className="absolute -top-1 -right-1 min-w-[14px] h-4 px-1 bg-brand-ink rounded-full text-[10px] font-bold text-white flex items-center justify-center">
@@ -176,7 +176,7 @@ export function TopBar({ onMenuOpen }: TopBarProps) {
             <button
               type="button"
               aria-label="Community"
-              className="p-2 min-h-[36px] min-w-[36px] flex items-center justify-center rounded-lg hover:bg-gray-50 transition-colors"
+              className="p-2 min-h-[44px] min-w-[44px] flex items-center justify-center rounded-lg hover:bg-gray-50 transition-colors"
             >
               <Users className="w-5 h-5 text-gray-600" aria-hidden="true" />
             </button>
@@ -185,7 +185,7 @@ export function TopBar({ onMenuOpen }: TopBarProps) {
             <button
               type="button"
               aria-label="Benachrichtigungen"
-              className="relative p-2 min-h-[36px] min-w-[36px] flex items-center justify-center rounded-lg hover:bg-gray-50 transition-colors"
+              className="relative p-2 min-h-[44px] min-w-[44px] flex items-center justify-center rounded-lg hover:bg-gray-50 transition-colors"
             >
               <Bell className="w-5 h-5 text-gray-600" aria-hidden="true" />
               <span className="absolute top-1 right-1 min-w-[14px] h-4 px-1 bg-[var(--color-danger)] rounded-full text-[10px] font-bold text-white flex items-center justify-center">
