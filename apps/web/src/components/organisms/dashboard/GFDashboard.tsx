@@ -7,7 +7,13 @@ import {
   useReassessmentTasks,
   type ReassessmentTask as ReassessmentTaskType,
 } from "@/hooks/useReassessmentTasks";
-import { CalendarOff, CheckSquare, Loader2 } from "lucide-react";
+import {
+  CalendarOff,
+  CheckSquare,
+  Loader2,
+  CheckCircle,
+  AlertTriangle,
+} from "@/components/icons/lucide-compat";
 import type React from "react";
 import { useCallback, useEffect, useRef, useState } from "react";
 
@@ -62,6 +68,8 @@ function KpiTile({
   loading,
   isEmpty,
   emptyHint,
+  ctaHref,
+  ctaLabel,
 }: {
   label: string;
   value: string;
@@ -69,30 +77,47 @@ function KpiTile({
   loading?: boolean;
   isEmpty?: boolean;
   emptyHint?: string;
+  ctaHref?: string;
+  ctaLabel?: string;
 }) {
   const showEmpty = !loading && isEmpty;
   return (
     <div
-      className={`rounded-lg p-5 shadow-sm ${showEmpty ? "" : "bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700"}`}
+      className={`rounded-lg p-5 shadow-sm ${showEmpty ? "" : "bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700"} flex flex-col`}
       style={showEmpty ? EMPTY_CARD_STYLE : undefined}
     >
-      <p className="text-[11px] font-medium text-gray-500 uppercase tracking-[0.04em]">{label}</p>
+      <p
+        className="text-[11px] font-medium uppercase tracking-[0.04em]"
+        style={{ color: "#767676" }}
+      >
+        {label}
+      </p>
       {loading ? (
         <div className="h-8 w-24 bg-gray-200 dark:bg-gray-700 animate-pulse rounded mt-1" />
       ) : (
         <p
-          className="text-[28px] font-bold mt-1"
-          style={showEmpty ? { color: "#d4d4d4" } : { color: "inherit" }}
+          className="text-[32px] font-bold mt-1 text-brand-ink"
+          style={showEmpty ? { color: "#d4d4d4" } : undefined}
         >
           {showEmpty ? "—" : value}
         </p>
       )}
       {showEmpty && emptyHint ? (
-        <p className="text-[11px] mt-1" style={{ color: "#a3a3a3" }}>
-          {emptyHint}
-        </p>
+        <>
+          <p className="text-[11px] mt-1" style={{ color: "#a3a3a3" }}>
+            {emptyHint}
+          </p>
+          {ctaHref && ctaLabel && (
+            <a
+              href={ctaHref}
+              className="mt-3 inline-block text-xs font-medium text-brand-ink hover:underline"
+            >
+              {ctaLabel} →
+            </a>
+          )}
+        </>
       ) : sub ? (
-        <p className="text-xs text-gray-500 dark:text-gray-400 mt-1 flex items-center gap-1">
+        <p className="text-xs mt-1 flex items-center gap-1" style={{ color: "#767676" }}>
           {sub}
         </p>
       ) : null}
@@ -122,7 +147,13 @@ function CompactVisitRow({ visit, onClick }: { visit: GFVisitBlock; onClick: () 
       className="w-full text-left flex items-center gap-3 px-3 py-2 rounded hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors"
     >
       <span className={`text-xs font-medium px-1.5 py-0.5 rounded ${statusColors[visit.status]}`}>
-        {statusLabels[visit.status]}
+        {visit.status === "completed" ? (
+          <CheckCircle className="w-3 h-3" />
+        ) : visit.status === "late" ? (
+          <AlertTriangle className="w-3 h-3" />
+        ) : (
+          statusLabels[visit.status]
+        )}
       </span>
       <span className="text-xs text-gray-500 dark:text-gray-400 w-12 shrink-0">
         {visit.startTime}
@@ -300,6 +331,8 @@ function DashboardTab({
           sub="heute im Einsatz"
           isEmpty={visits.length === 0}
           emptyHint="Noch keine Klienten angelegt"
+          ctaHref="/klienten"
+          ctaLabel="Klienten anlegen"
         />
       </div>
 
@@ -317,7 +350,7 @@ function DashboardTab({
           <div className="py-1">
             {visits.length === 0 ? (
               <EmptyListArea
-                icon={<CalendarOff size={48} />}
+                icon={<CalendarOff className="w-12 h-12" />}
                 title="Keine Touren heute"
                 subtitle="Es sind keine Touren für heute geplant"
               />
@@ -342,7 +375,7 @@ function DashboardTab({
           <div className="py-1">
             {MOCK_TASKS.length === 0 ? (
               <EmptyListArea
-                icon={<CheckSquare size={48} />}
+                icon={<CheckSquare className="w-12 h-12" />}
                 title="Keine offenen Aufgaben"
                 subtitle="Aktuell sind keine Aufgaben offen"
               />
@@ -451,7 +484,7 @@ function TagesplanTab({
         <div className="divide-y divide-gray-100 dark:divide-gray-800">
           {visits.length === 0 && (
             <EmptyListArea
-              icon={<CalendarOff size={48} />}
+              icon={<CalendarOff className="w-12 h-12" />}
               title="Keine Touren heute"
               subtitle="Es sind keine Touren für heute geplant"
             />
@@ -475,7 +508,13 @@ function TagesplanTab({
                 <span
                   className={`text-xs font-medium px-2 py-1 rounded whitespace-nowrap shrink-0 ${statusBadge[visit.status]}`}
                 >
-                  {statusLabel[visit.status]}
+                  {visit.status === "completed" ? (
+                    <CheckCircle className="w-3 h-3" />
+                  ) : visit.status === "late" ? (
+                    <AlertTriangle className="w-3 h-3" />
+                  ) : (
+                    statusLabel[visit.status]
+                  )}
                 </span>
               </div>
             </button>
@@ -646,6 +685,12 @@ export function GFDashboard() {
 
   return (
     <div className="min-h-screen bg-brand-mist dark:bg-gray-950 flex flex-col">
+      {isLoading && (
+        <div className="flex items-center justify-center h-16 bg-brand-mist dark:bg-gray-950 border-b border-gray-200 dark:border-gray-700">
+          <Loader2 className="w-5 h-5 animate-spin text-gray-400" />
+          <span className="ml-2 text-sm text-gray-500">Laden…</span>
+        </div>
+      )}
       {/* Header */}
       <div className="sticky top-0 z-20 bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-700 px-4 sm:px-6">
         <div className="flex items-center justify-between py-3">
@@ -669,11 +714,11 @@ export function GFDashboard() {
               aria-selected={activeTab === tab.id}
               aria-controls={`tabpanel-${tab.id}`}
               onClick={() => setActiveTab(tab.id)}
-              className={`px-4 py-2.5 text-sm font-medium border-b-2 transition-colors ${
-                activeTab === tab.id
-                  ? "border-primary-600 text-primary-700 dark:text-primary-400"
-                  : "border-transparent text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-50"
-              }`}
+              className="px-4 py-2.5 text-sm font-medium border-b-2 transition-colors"
+              style={{
+                borderColor: activeTab === tab.id ? "var(--brand-ink)" : "transparent",
+                color: activeTab === tab.id ? "var(--brand-ink)" : undefined,
+              }}
             >
               {tab.label}
             </button>

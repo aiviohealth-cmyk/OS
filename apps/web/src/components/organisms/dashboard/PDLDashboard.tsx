@@ -71,6 +71,12 @@ export function PDLDashboard() {
 
   return (
     <div className="min-h-screen bg-brand-mist dark:bg-gray-950">
+      {loading && (
+        <div className="flex items-center justify-center h-16 bg-brand-mist dark:bg-gray-950 border-b border-gray-200 dark:border-gray-700">
+          <Loader2 className="w-5 h-5 animate-spin text-gray-400" />
+          <span className="ml-2 text-sm text-gray-500">Laden…</span>
+        </div>
+      )}
       <div className="sticky top-0 z-20 bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-700 px-4 sm:px-6 py-4">
         <div className="flex items-center justify-between">
           <h1 className="text-xl font-semibold text-gray-900 dark:text-gray-50">PDL-Cockpit</h1>

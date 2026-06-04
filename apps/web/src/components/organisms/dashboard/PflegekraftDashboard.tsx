@@ -5,7 +5,13 @@ import type React from "react";
 import { useEffect, useState } from "react";
 import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from "recharts";
 import { ReassessmentBadge } from "@/components/pflegedoku/ReassessmentBadge";
-import { AlertTriangle, CheckCircle, Loader2 } from "lucide-react";
+import {
+  AlertTriangle,
+  CheckCircle,
+  Loader2,
+  ArrowUp,
+  ArrowDown,
+} from "@/components/icons/lucide-compat";
 
 const EMPTY_CARD_STYLE: React.CSSProperties = {
   border: "1.5px dashed #d4d4d4",
@@ -62,6 +68,14 @@ export function PflegekraftDashboard() {
 
   return (
     <div className="min-h-screen bg-brand-mist dark:bg-gray-950">
+      {loading && (
+        <div className="flex items-center justify-center h-16 bg-brand-mist dark:bg-gray-950 border-b border-gray-200 dark:border-gray-700">
+          <Loader2 className="w-5 h-5 animate-spin text-brand-ink" />
+          <span className="ml-2 text-sm" style={{ color: "#767676" }}>
+            Laden…
+          </span>
+        </div>
+      )}
       <div className="sticky top-0 z-20 bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-700 px-4 sm:px-6 py-4">
         <div className="flex items-center justify-between">
           <h1 className="text-xl font-semibold text-gray-900 dark:text-gray-50">Mein Dashboard</h1>
@@ -110,7 +124,7 @@ export function PflegekraftDashboard() {
                     {item.label}
                   </p>
                   <p
-                    className="text-[28px] font-bold mt-1.5 mb-0.5"
+                    className="text-[32px] font-bold mt-1.5 mb-0.5"
                     style={isEmpty ? { color: "#d4d4d4" } : { color: "var(--brand-ink, #1e293b)" }}
                   >
                     {isEmpty ? "—" : item.value}
@@ -120,7 +134,9 @@ export function PflegekraftDashboard() {
                       {item.hint}
                     </p>
                   ) : (
-                    <p className="text-xs text-gray-500">{item.sub}</p>
+                    <p className="text-xs" style={{ color: "#767676" }}>
+                      {item.sub}
+                    </p>
                   )}
                 </div>
               );
@@ -131,22 +147,23 @@ export function PflegekraftDashboard() {
           <div className="bg-white border border-gray-200 rounded-lg p-5 shadow-sm">
             <p className="text-xs font-semibold text-brand-ink mb-3">Zeitkonto</p>
             <div className="flex justify-between text-sm py-1">
-              <span className="text-gray-500">Soll</span>
+              <span style={{ color: "#767676" }}>Soll</span>
               <span className="font-medium">{plannedHours}h</span>
             </div>
             <div className="flex justify-between text-sm py-1">
-              <span className="text-gray-500">Ist</span>
+              <span style={{ color: "#767676" }}>Ist</span>
               <span className="font-medium">{workedHours}h</span>
             </div>
             <div className="flex justify-between text-sm py-1">
-              <span className="text-gray-500">Delta</span>
+              <span style={{ color: "#767676" }}>Delta</span>
               <span
-                className={
-                  deltaMinutes >= 0
-                    ? "text-emerald-600 font-semibold"
-                    : "text-red-500 font-semibold"
-                }
+                className={`font-semibold flex items-center gap-1 ${deltaMinutes >= 0 ? "text-emerald-500" : "text-red-500"}`}
               >
+                {deltaMinutes >= 0 ? (
+                  <ArrowUp className="w-4 h-4" />
+                ) : (
+                  <ArrowDown className="w-4 h-4" />
+                )}
                 {fmtMinutes(deltaMinutes)}
               </span>
             </div>

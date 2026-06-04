@@ -34,7 +34,7 @@ const TAB_ITEMS: TabItem[] = [
   {
     href: "/community",
     label: "Community",
-    icon: <Users className="w-6 h-6" aria-hidden="true" />,
+    icon: <Globe className="w-6 h-6" aria-hidden="true" />,
   },
 ];
 

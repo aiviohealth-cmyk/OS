@@ -22,12 +22,13 @@ L.Icon.Default.mergeOptions({
 });
 
 /** Returns a DivIcon with a numbered circle badge for stop sequence */
-function numberedIcon(n: number) {
+function numberedIcon(n: number, status?: "completed" | "active" | "critical") {
+  const markerStatus = status ?? "active";
   return L.divIcon({
     className: "",
     html: `<div style="
       width:32px;height:32px;border-radius:50%;
-      background:var(--map-marker-bg);color:var(--map-marker-text);
+      background:var(--map-marker-${markerStatus}-bg);color:var(--map-marker-${markerStatus}-text);
       display:flex;align-items:center;justify-content:center;
       font-size:13px;font-weight:700;font-family:system-ui,sans-serif;
       box-shadow:0 2px 6px rgba(0,0,0,0.35);

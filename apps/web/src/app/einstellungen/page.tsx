@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001";
 
@@ -92,16 +93,7 @@ export default function EinstellungenPage() {
             className="p-2 rounded-lg text-gray-500 hover:bg-gray-100 transition-colors"
             aria-label="Zurück zum Dashboard"
           >
-            <svg
-              className="w-5 h-5"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-              strokeWidth={2}
-              aria-hidden="true"
-            >
-              <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
-            </svg>
+            <ChevronLeft className="w-5 h-5" aria-hidden="true" />
           </Link>
           <h1 className="text-base font-semibold text-gray-900">Einstellungen</h1>
         </header>
@@ -124,7 +116,7 @@ export default function EinstellungenPage() {
               <button
                 type="button"
                 onClick={() => setShowDisclaimer(true)}
-                className="flex-shrink-0 h-9 px-3 bg-white border border-gray-300 text-gray-700 rounded-lg text-xs font-medium hover:bg-gray-50 hover:border-gray-400 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-ink)]"
+                className="flex-shrink-0 min-h-[44px] px-3 bg-white border border-gray-300 text-gray-700 rounded-lg text-xs font-medium hover:bg-gray-50 hover:border-gray-400 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-ink)]"
               >
                 Neu starten
               </button>
@@ -146,16 +138,7 @@ export default function EinstellungenPage() {
                 <p className="text-sm font-medium text-gray-900">Abonnement &amp; Abrechnung</p>
                 <p className="text-xs text-gray-500 mt-0.5">Plan, Rechnungen, SEPA-Mandat</p>
               </div>
-              <svg
-                className="w-4 h-4 text-gray-400 flex-shrink-0"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-                strokeWidth={2}
-                aria-hidden="true"
-              >
-                <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
-              </svg>
+              <ChevronRight className="w-4 h-4 text-gray-400 flex-shrink-0" aria-hidden="true" />
             </Link>
           </div>
 

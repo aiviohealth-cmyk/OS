@@ -31,7 +31,6 @@ export function DashboardSwitcher({ user }: { user: AuthUser }) {
       </div>
     );
   }
-
   // Default: caregiver
   return (
     <div className="flex flex-col min-h-screen">

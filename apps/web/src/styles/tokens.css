@@ -71,10 +71,10 @@
   /* Pflegegrad Token — Brand Guide v1.0.13 Kap. 02 Hebel 4: einheitlicher neutraler Token */
   --pg-badge: #6b7280;
 
-  /* Wirtschaftlichkeits-Ampel - BG v1.0.14 WCAG-compliant */
-  --profit-ok: #065f46;
-  --profit-warn: #92400e;
-  --profit-loss: #991b1b;
+  /* Wirtschaftlichkeits-Ampel - BG v1.0.15 WCAG-compliant */
+  --profit-ok: #10b981;
+  --profit-warn: #f97316;
+  --profit-loss: #ef4444;
 
   /* Shift Colors (Hebel 3) */
   --shift-early: #3d4fae;
@@ -131,13 +131,16 @@
   --font-kpi-value: 28px;
   --font-kpi-label: 11px;
 
-  /* Map Component Tokens - BG v1.0.14 semantic status colors */
+  /* Map Component Tokens - BG v1.0.15 semantic status colors */
   --map-route-line: #1a5f7a;
   --map-marker-text: #ffffff;
   /* Status-based marker colors */
-  --map-marker-closed: #065f46;
-  --map-marker-in-progress: #92400e;
-  --map-marker-critical: #991b1b;
+  --map-marker-completed-bg: #10b981;
+  --map-marker-completed-text: #ffffff;
+  --map-marker-active-bg: #f97316;
+  --map-marker-active-text: #ffffff;
+  --map-marker-critical-bg: #ef4444;
+  --map-marker-critical-text: #ffffff;
 
   /* Status-Pille — BG v1.0.12 Audit-Fix */
   /* Aktiv (live/tour-in-progress): #10B981 BG + white text */
@@ -155,10 +158,10 @@
   --status-draft-text: #92400e;
   --status-draft-border: #fcd34d;
 
-  /* Planned/Geplant */
-  --status-planned-bg: #dbeafe;
-  --status-planned-text: #1e40af;
-  --status-planned-border: #93c5fd;
+  /* Planned/Geplant - BG v1.0.15 brand-konform */
+  --status-planned-bg: var(--brand-mist);
+  --status-planned-text: var(--brand-ink);
+  --status-planned-border: var(--gray-300);
 
   /* Live: BG v1.0.14 - rgba(61,79,174,0.13) + #2A3878 text */
   --status-live-bg: rgba(61, 79, 174, 0.13);

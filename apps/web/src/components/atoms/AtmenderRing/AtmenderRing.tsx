@@ -22,12 +22,12 @@ export function AtmenderRing({ size = "md", onClick, className = "" }: AtmenderR
       type="button"
       onClick={onClick}
       aria-label="KI-Assistent öffnen"
-      className={`relative overflow-hidden rounded-full ${sizeClasses[size]} ${className}`}
+      className={`relative overflow-hidden rounded-full ${sizeClasses[size]} ${className} ${size === "lg" ? "shadow-[0_4px_12px_rgba(128,0,255,0.35)]" : ""}`}
     >
       <span
         className="absolute inset-0 rounded-full"
         style={{
-          animation: prefersReducedMotion ? "none" : "spin 18s linear infinite",
+          animation: prefersReducedMotion ? "none" : "spin 6s linear infinite",
         }}
       />
       <span
