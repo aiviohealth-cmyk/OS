@@ -137,7 +137,11 @@ const QualificationsEditDialog: React.FC<QualificationsEditDialogProps> = ({
             {qualifications.map((q) => (
               <span
                 key={q}
-                className="inline-flex items-center gap-1 px-2 py-1 text-xs bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-200 rounded"
+                className="inline-flex items-center gap-1 px-2 py-1 text-xs rounded"
+                style={{
+                  backgroundColor: "var(--q-verwaltung-tint)",
+                  color: "var(--q-verwaltung)",
+                }}
               >
                 {q}
                 <button
@@ -341,7 +345,7 @@ const StaffListImpl: React.FC<StaffListProps> = ({ onStaffSelect }) => {
                         className="inline-block px-2 py-1 text-xs rounded font-medium"
                         style={{
                           backgroundColor: "var(--q-verwaltung-tint)",
-                          color: "var(--q-verwaltung-text)",
+                          color: "var(--q-verwaltung)",
                         }}
                       >
                         {q}

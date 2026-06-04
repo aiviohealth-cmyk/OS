@@ -1,4 +1,5 @@
 import type { ScheduleTask } from "@/hooks/useSchedule";
+import { AlertTriangle } from "lucide-react";
 import type React from "react";
 import { Badge } from "../atoms/Badge";
 import { Button } from "../atoms/Button";
@@ -71,7 +72,8 @@ export const TourCard: React.FC<TourCardProps> = ({
               </Badge>
               {task.notes && (
                 <Badge variant="warning" size="sm">
-                  ⚠ {task.notes}
+                  <AlertTriangle className="inline-block w-3 h-3 mr-1" />
+                  {task.notes}
                 </Badge>
               )}
             </div>
