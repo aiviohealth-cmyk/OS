@@ -37,24 +37,6 @@ function getTabsForUser(user: AuthUser): DashboardTab[] {
       accessible: isCaregiverOrHilfe || isPDL || isGF,
       lockedReason: LOCKED_REASONS.pflegekraft,
     },
-    {
-      id: "pdl",
-      label: "PDL",
-      accessible: isPDL || isGF,
-      lockedReason: LOCKED_REASONS.pdl,
-    },
-    {
-      id: "gf",
-      label: "GF",
-      accessible: isGF,
-      lockedReason: LOCKED_REASONS.gf,
-    },
-    {
-      id: "abrechnung",
-      label: "Abrechnung",
-      accessible: isBilling || isGF,
-      lockedReason: LOCKED_REASONS.abrechnung,
-    },
   ];
 
   // Max 4 visible tabs: show accessible ones first, then locked until cap
