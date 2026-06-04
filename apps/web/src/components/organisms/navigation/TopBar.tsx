@@ -65,13 +65,13 @@ export function TopBar({ onMenuOpen }: TopBarProps) {
           <Menu className="w-6 h-6" aria-hidden="true" />
         </button>
 
-        {/* Center: Logo */}
-        <Link href="/dashboard" className="flex items-center">
-          <Logo className="h-8 w-auto" variant="product" />
+        {/* Center: Logo — max-w-[160px] prevents overflow on 390px viewport */}
+        <Link href="/dashboard" className="flex items-center overflow-hidden">
+          <Logo className="h-8 w-auto max-w-[160px]" variant="product" />
         </Link>
 
         {/* Right: Bell + User Avatar */}
-        <div className="flex items-center gap-1">
+        <div className="flex items-center gap-1 shrink-0">
           {/* Notifications */}
           <button
             type="button"
