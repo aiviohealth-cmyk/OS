@@ -16,13 +16,18 @@ export function AtmenderRing({ size = "md", onClick, className = "" }: AtmenderR
     md: "w-10 h-10",
     lg: "w-12 h-12",
   };
+  const shadowClasses = {
+    sm: "",
+    md: "",
+    lg: "shadow-[0_4px_12px_rgba(128,0,255,0.35)]",
+  };
 
   return (
     <button
       type="button"
       onClick={onClick}
       aria-label="KI-Assistent öffnen"
-      className={`relative overflow-hidden rounded-full ${sizeClasses[size]} ${className} ${size === "lg" ? "shadow-[0_4px_12px_rgba(128,0,255,0.35)]" : ""}`}
+      className={`relative overflow-hidden rounded-full ${sizeClasses[size]} ${shadowClasses[size]} ${className}`}
     >
       <span
         className="absolute inset-0 rounded-full"
