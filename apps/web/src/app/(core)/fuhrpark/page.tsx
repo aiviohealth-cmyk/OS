@@ -125,7 +125,10 @@ export default function FuhrparkPage() {
 
   const loadUsers = async () => {
     try {
-      const response = await fetch("/api/v1/staff");
+      const token = typeof window !== "undefined" ? localStorage.getItem("auth-token") : null;
+      const response = await fetch("/api/v1/staff", {
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+      });
       if (response.ok) {
         const result = await response.json();
         const staff = result.data || result;
