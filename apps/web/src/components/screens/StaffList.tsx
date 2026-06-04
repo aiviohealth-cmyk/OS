@@ -315,8 +315,9 @@ const StaffListImpl: React.FC<StaffListProps> = ({ onStaffSelect }) => {
                         <span
                           className="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold"
                           style={{
-                            backgroundColor: "var(--brand-ink)",
-                            color: "#ffffff",
+                            backgroundColor:
+                              "color-mix(in srgb, var(--q-fachkraft) 13%, transparent)",
+                            color: "var(--q-fachkraft)",
                           }}
                           aria-label="Pflegefachkraft"
                         >
@@ -330,8 +331,9 @@ const StaffListImpl: React.FC<StaffListProps> = ({ onStaffSelect }) => {
                         <span
                           className="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold"
                           style={{
-                            backgroundColor: "var(--brand-ink)",
-                            color: "#ffffff",
+                            backgroundColor:
+                              "color-mix(in srgb, var(--q-hilfskraft) 13%, transparent)",
+                            color: "var(--q-hilfskraft)",
                           }}
                           aria-label="Pflegehilfskraft"
                         >
@@ -342,11 +344,7 @@ const StaffListImpl: React.FC<StaffListProps> = ({ onStaffSelect }) => {
                     {member.qualifications.map((q) => (
                       <span
                         key={q}
-                        className="inline-block px-2 py-1 text-xs rounded"
-                        style={{
-                          backgroundColor: "var(--q-verwaltung-tint)",
-                          color: "var(--q-verwaltung)",
-                        }}
+                        className="inline-flex items-center px-2 py-0.5 rounded text-xs border border-neutral-200 bg-neutral-50 text-neutral-700"
                       >
                         {q}
                       </span>
