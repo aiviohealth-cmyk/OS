@@ -1,0 +1,69 @@
+name: Seed - Board Demo Data
+
+on:
+  workflow_dispatch:
+    inputs:
+      waiting_issue_id:
+        description: 'Paperclip issue ID waiting for this seed run (e.g. GRAAAAAA-4317)'
+        required: false
+        default: 'GRAAAAAA-4317'
+
+permissions:
+  contents: read
+
+env:
+  DEPLOY_HOST: 178.105.36.41
+
+jobs:
+  seed-board-demo:
+    name: Seed Board Demo Accounts on Staging
+    runs-on: ubuntu-latest
+    environment: staging
+    timeout-minutes: 10
+
+    steps:
+      - name: Setup SSH for staging access
+        run: |
+          mkdir -p ~/.ssh
+          echo "${{ secrets.STAGING_SSH_KEY }}" > ~/.ssh/staging_key
+          chmod 600 ~/.ssh/staging_key
+          ssh-keyscan -H ${{ env.DEPLOY_HOST }} >> ~/.ssh/known_hosts 2>/dev/null
+
+      - name: Run Board Demo seed via kubectl exec
+        id: seed
+        run: |
+          set +e
+          SSH_OUT=$(ssh -i ~/.ssh/staging_key \
+            -o StrictHostKeyChecking=no \
+            -o ConnectTimeout=30 \
+            root@${{ env.DEPLOY_HOST }} \
+            "KUBECONFIG=/etc/rancher/k3s/k3s.yaml timeout 60 kubectl exec -n aivio-staging deployment/aivio-api -- \
+             node packages/db/dist/seeds/board-demo.js 2>&1")
+          echo "$SSH_OUT"
+          if echo "$SSH_OUT" | grep -q "Board demo seed complete"; then
+            echo "✅ Board demo seed verified complete"
+          else
+            echo "❌ Seed completion marker not found in output"
+            exit 1
+          fi
+
+      - name: Comment on Paperclip issue
+        if: always()
+        env:
+          PAPERCLIP_API_URL: ${{ secrets.PAPERCLIP_API_URL }}
+          PAPERCLIP_API_KEY: ${{ secrets.PAPERCLIP_API_KEY }}
+          WAITING_ISSUE_ID: ${{ inputs.waiting_issue_id || 'GRAAAAAA-4317' }}
+        run: |
+          STATUS="${{ job.status }}"
+          RUN_ID="${{ github.run_id }}"
+
+          if [ "$STATUS" = "success" ]; then
+            MESSAGE="✅ Board demo seed completed on staging. Run: https://github.com/${{ github.repository }}/actions/runs/${RUN_ID}"
+          else
+            MESSAGE="❌ Board demo seed failed on staging. Run: https://github.com/${{ github.repository }}/actions/runs/${RUN_ID}"
+          fi
+
+          curl -s -X PATCH "$PAPERCLIP_API_URL/api/issues/$WAITING_ISSUE_ID" \
+            -H "Authorization: Bearer $PAPERCLIP_API_KEY" \
+            -H "Content-Type: application/json" \
+            -d "{\"comment\": \"$MESSAGE\"}"
