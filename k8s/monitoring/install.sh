@@ -33,20 +33,23 @@ echo "==> Installing/upgrading kube-prometheus-stack"
 # Handle stuck Helm release (caused by concurrent deploys or failed previous run)
 HELM_STATUS=$(helm status kube-prom-stack -n monitoring 2>/dev/null | grep "STATUS:" | awk '{print $2}' || echo "notfound")
 if [[ "$HELM_STATUS" == "pending-install" || "$HELM_STATUS" == "pending-upgrade" || "$HELM_STATUS" == "pending-rollback" ]]; then
-  echo "Found stuck Helm release (status: $HELM_STATUS). Rolling back..."
-  helm rollback kube-prom-stack -n monitoring --wait || helm uninstall kube-prom-stack -n monitoring || true
+  echo "Found stuck Helm release (status: $HELM_STATUS). Uninstalling..."
+  helm uninstall kube-prom-stack -n monitoring || true
+  sleep 5
 fi
 
 # Substitute GRAFANA_ADMIN_PASSWORD in values file
 VALUES_TMP=$(mktemp /tmp/kube-prom-values-XXXX.yaml)
 envsubst < "$(dirname "$0")/kube-prom-stack-values.yaml" > "$VALUES_TMP"
 
+# Apply manifests without --wait to stay within SSH 10m command_timeout.
+# AlertManager is explicitly restarted and verified below.
 helm upgrade --install kube-prom-stack \
   prometheus-community/kube-prometheus-stack \
   --namespace monitoring \
   --create-namespace \
   --values "$VALUES_TMP" \
-  --wait --timeout 20m
+  --timeout 8m
 
 rm -f "$VALUES_TMP"
 
@@ -55,7 +58,7 @@ helm upgrade --install loki \
   grafana/loki-stack \
   --namespace monitoring \
   --values "$(dirname "$0")/loki-stack-values.yaml" \
-  --wait --timeout 10m
+  --timeout 8m
 
 echo "==> Applying AlertManager rules"
 kubectl apply -f "$(dirname "$0")/alertmanager-rules.yaml"
@@ -63,19 +66,27 @@ kubectl apply -f "$(dirname "$0")/alertmanager-rules.yaml"
 echo "==> Applying Grafana dashboards"
 kubectl apply -f "$(dirname "$0")/grafana-dashboards.yaml"
 
-echo "==> Verifying Prometheus is reachable"
-kubectl wait --for=condition=ready pod \
-  -l "app.kubernetes.io/name=prometheus" \
-  -n monitoring --timeout=300s
+echo "==> Restarting AlertManager to pick up updated config and secret"
+kubectl rollout restart statefulset \
+  -l app.kubernetes.io/name=alertmanager \
+  -n monitoring 2>/dev/null || true
 
-PROMETHEUS_SVC="kube-prom-stack-prometheus.monitoring:9090"
-echo "==> Prometheus API: http://${PROMETHEUS_SVC}"
-echo "    Verify with: kubectl -n monitoring port-forward svc/kube-prom-stack-prometheus 9090:9090"
-echo "    Then: curl http://localhost:9090/api/v1/query?query=up"
-echo ""
-echo "==> Grafana:"
-echo "    kubectl -n monitoring port-forward svc/kube-prom-stack-grafana 3000:80"
-echo "    URL: http://localhost:3000 | admin / \$GRAFANA_ADMIN_PASSWORD"
+echo "==> Waiting for AlertManager to be ready (max 5m)"
+kubectl wait pod \
+  -l app.kubernetes.io/name=alertmanager \
+  -n monitoring \
+  --for=condition=Ready \
+  --timeout=300s
+
+echo "==> Verifying webhook secret token is present"
+TOKEN_LEN=$(kubectl get secret paperclip-webhook -n monitoring \
+  -o jsonpath='{.data.token}' | base64 -d | wc -c)
+if [[ "$TOKEN_LEN" -gt 10 ]]; then
+  echo "OK Webhook token is set ($TOKEN_LEN chars)"
+else
+  echo "ERROR Webhook token is missing or too short"
+  exit 1
+fi
 
 echo ""
-echo "✅ Monitoring stack installed successfully"
+echo "Monitoring stack deployed successfully"
