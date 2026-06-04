@@ -909,7 +909,7 @@ function StammdatenTab({
               <div className="flex-1 max-w-xs">
                 <AddressAutocomplete
                   value={editData.adresse ?? ""}
-                  inputClass="w-full px-3 py-1.5 bg-gray-50 border border-gray-200 rounded text-sm text-right focus:outline-none focus:ring-2 focus:ring-brand-ink"
+                  inputClass="w-full px-3 py-1.5 bg-gray-50 border border-gray-300 rounded-md text-sm text-right focus:outline-none focus:ring-2 focus:ring-brand-ink"
                   onChange={(v) => updateField("adresse", v)}
                   onSelect={(addr) => {
                     setEditData((prev) => ({
@@ -944,7 +944,7 @@ function StammdatenTab({
                     sprachPraeferenz: e.target.value,
                   }))
                 }
-                className="flex-1 max-w-xs px-3 py-1.5 bg-gray-50 border border-gray-200 rounded text-sm text-right focus:outline-none focus:ring-2 focus:ring-brand-ink"
+                className="flex-1 max-w-xs px-3 py-1.5 bg-gray-50 border border-gray-300 rounded-md text-sm text-right focus:outline-none focus:ring-2 focus:ring-brand-ink"
               >
                 <option value="">Bitte wählen</option>
                 <option value="de">Deutsch</option>
@@ -970,7 +970,7 @@ function StammdatenTab({
                 id="edit-besuchs-hinweise"
                 value={editData.besuchsHinweise ?? ""}
                 onChange={(e) => updateField("besuchsHinweise", e.target.value)}
-                className="w-full px-3 py-1.5 bg-gray-50 border border-gray-200 rounded text-sm focus:outline-none focus:ring-2 focus:ring-brand-ink"
+                className="w-full px-3 py-1.5 bg-gray-50 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-brand-ink"
                 rows={3}
                 placeholder="Parken, Haustier, Klingel etc."
               />
@@ -1224,7 +1224,7 @@ function EditRow({
         type={type}
         value={value ?? ""}
         onChange={(e) => onChange(e.target.value)}
-        className="flex-1 max-w-xs px-3 py-1.5 bg-gray-50 border border-gray-200 rounded text-sm text-right focus:outline-none focus:ring-2 focus:ring-brand-ink"
+        className="flex-1 max-w-xs px-3 py-1.5 bg-gray-50 border border-gray-300 rounded-md text-sm text-right focus:outline-none focus:ring-2 focus:ring-brand-ink"
       />
     </div>
   );
@@ -1388,7 +1388,7 @@ function PflegerischeInfoSection({
               id="edit-notes"
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
-              className="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded text-sm focus:outline-none focus:ring-2 focus:ring-brand-ink"
+              className="w-full px-3 py-2 bg-gray-50 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-brand-ink"
               rows={4}
               placeholder="Pflegerische Hinweise, Besonderheiten,..."
             />
@@ -1404,7 +1404,7 @@ function PflegerischeInfoSection({
               inputId="edit-diagnosen"
               value={diagnosen}
               onChange={setDiagnosen}
-              inputClass="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded text-sm focus:outline-none focus:ring-2 focus:ring-brand-ink"
+              inputClass="w-full px-3 py-2 bg-gray-50 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-brand-ink"
               placeholder="Diagnose suchen (z.B. I10, E11.9)..."
             />
           </div>
@@ -1553,7 +1553,7 @@ function AbrechnungSection({
             <div className="flex-1 max-w-xs">
               <KostentraegerSearchCombobox
                 value={localData.krankenkasse}
-                inputClass="w-full px-3 py-1.5 bg-gray-50 border border-gray-200 rounded text-sm text-right focus:outline-none focus:ring-2 focus:ring-brand-ink"
+                inputClass="w-full px-3 py-1.5 bg-gray-50 border border-gray-300 rounded-md text-sm text-right focus:outline-none focus:ring-2 focus:ring-brand-ink"
                 onChange={(v) => setLocalData((p) => ({ ...p, krankenkasse: v }))}
                 onSelect={(name, id) =>
                   setLocalData((p) => ({
@@ -1574,7 +1574,7 @@ function AbrechnungSection({
               type="text"
               value={localData.versicherungsnr}
               onChange={(e) => setLocalData((p) => ({ ...p, versicherungsnr: e.target.value }))}
-              className="flex-1 max-w-xs px-3 py-1.5 bg-gray-50 border border-gray-200 rounded text-sm text-right focus:outline-none focus:ring-2 focus:ring-brand-ink"
+              className="flex-1 max-w-xs px-3 py-1.5 bg-gray-50 border border-gray-300 rounded-md text-sm text-right focus:outline-none focus:ring-2 focus:ring-brand-ink"
             />
           </div>
           <div className="flex items-center justify-between gap-4 px-4 py-2.5">
@@ -1585,7 +1585,7 @@ function AbrechnungSection({
               id="edit-pg"
               value={localData.pflegeGrad}
               onChange={(e) => setLocalData((p) => ({ ...p, pflegeGrad: e.target.value }))}
-              className="flex-1 max-w-xs px-3 py-1.5 bg-gray-50 border border-gray-200 rounded text-sm text-right focus:outline-none focus:ring-2 focus:ring-brand-ink"
+              className="flex-1 max-w-xs px-3 py-1.5 bg-gray-50 border border-gray-300 rounded-md text-sm text-right focus:outline-none focus:ring-2 focus:ring-brand-ink"
             >
               <option value="">Kein PG</option>
               {["PG1", "PG2", "PG3", "PG4", "PG5"].map((pg) => (
@@ -1608,7 +1608,7 @@ function AbrechnungSection({
                   kostentraegerSelbstanteil: e.target.value as "selbst" | "kontakt",
                 }))
               }
-              className="flex-1 max-w-xs px-3 py-1.5 bg-gray-50 border border-gray-200 rounded text-sm text-right focus:outline-none focus:ring-2 focus:ring-brand-ink"
+              className="flex-1 max-w-xs px-3 py-1.5 bg-gray-50 border border-gray-300 rounded-md text-sm text-right focus:outline-none focus:ring-2 focus:ring-brand-ink"
             >
               <option value="selbst">Klient selbst</option>
               <option value="kontakt">Angehöriger / Kontakt</option>
@@ -1898,7 +1898,7 @@ function VersorgungshistorieSection({ patientId }: { patientId: string }) {
                 id="interruption-type"
                 value={newType}
                 onChange={(e) => setNewType(e.target.value as CareInterruption["type"])}
-                className="w-full px-3 py-1.5 bg-white border border-gray-200 rounded text-sm focus:outline-none focus:ring-2 focus:ring-brand-ink"
+                className="w-full px-3 py-1.5 bg-white border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-brand-ink"
               >
                 {Object.entries(interruptionTypeLabels).map(([value, label]) => (
                   <option key={value} value={value}>
@@ -1926,7 +1926,7 @@ function VersorgungshistorieSection({ patientId }: { patientId: string }) {
                 type="text"
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
-                className="w-full px-3 py-1.5 bg-white border border-gray-200 rounded text-sm focus:outline-none focus:ring-2 focus:ring-brand-ink"
+                className="w-full px-3 py-1.5 bg-white border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-brand-ink"
                 required={newType === "SONSTIGES"}
               />
             </div>
