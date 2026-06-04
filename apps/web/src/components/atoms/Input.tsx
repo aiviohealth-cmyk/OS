@@ -25,7 +25,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
             bg-white dark:bg-gray-900
             text-gray-900 dark:text-gray-50
             placeholder-gray-400 dark:placeholder-gray-500
-            focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-transparent
+            focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)] focus:ring-offset-2 focus:border
             disabled:opacity-50 disabled:cursor-not-allowed
             transition-colors
             ${className}

@@ -162,30 +162,36 @@ export function BillingOverviewScreen({
 
         {/* KPI Cards - Brand Guide v1.0.11 compliant */}
         {dashboard && (
-          <div className="grid grid-cols-2 gap-3">
-            <div className="p-3 bg-[var(--brand-mist)] rounded-lg border border-gray-200">
-              <div className="text-xs text-gray-600 mb-1">Offene Forderungen</div>
-              <div className="text-2xl font-bold text-[var(--brand-ink)]">
+          <div className="grid grid-cols-2 gap-4">
+            <div className="bg-white dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-700 p-5 shadow-sm">
+              <div className="text-[11px] text-gray-500 uppercase tracking-[0.04em] mb-1">
+                Offene Forderungen
+              </div>
+              <div className="text-[28px] font-bold text-[var(--brand-ink)] mt-1">
                 {dashboard.openClaims}
               </div>
             </div>
-            <div className="p-3 bg-[var(--status-live-bg)] rounded-lg border border-[var(--status-live-border)]">
-              <div className="text-xs text-[var(--status-live-text)] mb-1">Fehlerquote</div>
-              <div className="text-2xl font-bold text-[var(--status-live-text)]">
+            <div className="bg-[var(--status-live-bg)] rounded-lg border border-[var(--status-live-border)] p-5 shadow-sm">
+              <div className="text-[11px] text-[var(--status-live-text)] uppercase tracking-[0.04em] mb-1 opacity-90">
+                Fehlerquote
+              </div>
+              <div className="text-[28px] font-bold text-[var(--status-live-text)] mt-1">
                 {(dashboard.errorRate * 100).toFixed(1)}%
               </div>
             </div>
-            <div className="p-3 bg-[var(--status-waiting-bg)] rounded-lg border border-[var(--status-waiting-border)]">
-              <div className="text-xs text-[var(--status-waiting-text)] mb-1">
+            <div className="bg-[var(--status-waiting-bg)] rounded-lg border border-[var(--status-waiting-border)] p-5 shadow-sm">
+              <div className="text-[11px] text-[var(--status-waiting-text)] uppercase tracking-[0.04em] mb-1 opacity-90">
                 Ausstehende Kassen
               </div>
-              <div className="text-2xl font-bold text-[var(--status-waiting-text)]">
+              <div className="text-[28px] font-bold text-[var(--status-waiting-text)] mt-1">
                 {dashboard.awaitingCassettes}
               </div>
             </div>
-            <div className="p-3 bg-[var(--status-conflict-bg)] rounded-lg border border-[var(--status-conflict-border)]">
-              <div className="text-xs text-[var(--status-conflict-text)] mb-1">Abgelehnt</div>
-              <div className="text-2xl font-bold text-[var(--status-conflict-text)]">
+            <div className="bg-[var(--status-conflict-bg)] rounded-lg border border-[var(--status-conflict-border)] p-5 shadow-sm">
+              <div className="text-[11px] text-[var(--status-conflict-text)] uppercase tracking-[0.04em] mb-1 opacity-90">
+                Abgelehnt
+              </div>
+              <div className="text-[28px] font-bold text-[var(--status-conflict-text)] mt-1">
                 {dashboard.rejectedCount}
               </div>
             </div>

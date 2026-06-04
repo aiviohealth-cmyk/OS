@@ -31,7 +31,7 @@ export function MDKScoreCard({ data }: Props) {
   };
 
   return (
-    <div className="bg-white dark:bg-gray-800 rounded-[8px] border border-[var(--gray-200)] dark:border-gray-700 p-5">
+    <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-5 shadow-sm">
       <div className="flex items-start justify-between mb-4">
         <div className="flex items-start gap-3">
           <div className="w-10 h-10 rounded-lg bg-gray-100 dark:bg-gray-900/40 flex items-center justify-center text-xl flex-shrink-0">
@@ -58,12 +58,12 @@ export function MDKScoreCard({ data }: Props) {
 
       <div className="mb-4">
         <div className="flex items-center justify-between mb-1">
-          <span className="text-xs text-gray-500 dark:text-gray-400 font-medium">
+          <span className="text-[11px] text-gray-500 dark:text-gray-400 uppercase tracking-[0.04em] font-medium">
             Bereitschaftsscore
           </span>
-          <span className={`text-lg font-bold ${scoreColor}`}>{data.score} %</span>
+          <span className={`text-2xl font-bold ${scoreColor}`}>{data.score} %</span>
         </div>
-        <div className="w-full h-2.5 bg-gray-100 dark:bg-gray-700 rounded-full overflow-hidden">
+        <div className="w-full h-3 bg-gray-100 dark:bg-gray-700 rounded-full overflow-hidden">
           <div
             className={`h-full rounded-full ${barColor}`}
             style={{ width: `${data.score}%` }}

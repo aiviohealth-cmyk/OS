@@ -24,7 +24,7 @@ export function QPRReportCard({ quarter, isCurrent }: Props) {
 
   return (
     <div
-      className={`bg-white dark:bg-gray-800 rounded-[8px] border p-5 ${
+      className={`bg-white dark:bg-gray-800 rounded-lg border p-5 shadow-sm ${
         isCurrent
           ? "border-[var(--gray-300)] dark:border-gray-700 ring-1 ring-[var(--gray-200)] dark:ring-gray-800"
           : "border-[var(--gray-200)] dark:border-gray-700"
@@ -54,22 +54,28 @@ export function QPRReportCard({ quarter, isCurrent }: Props) {
         )}
       </div>
 
-      <div className="grid grid-cols-3 gap-3 mb-4">
+      <div className="grid grid-cols-3 gap-4 mb-4">
         <div>
-          <p className="text-xs text-gray-500 dark:text-gray-400">Umsatz</p>
-          <p className="text-sm font-bold text-gray-900 dark:text-gray-50 mt-0.5">
+          <p className="text-[11px] text-gray-500 dark:text-gray-400 uppercase tracking-[0.04em]">
+            Umsatz
+          </p>
+          <p className="text-lg font-bold text-gray-900 dark:text-gray-50 mt-1">
             {fmtEur(quarter.umsatzEur)}
           </p>
         </div>
         <div>
-          <p className="text-xs text-gray-500 dark:text-gray-400">Leistungen</p>
-          <p className="text-sm font-bold text-gray-900 dark:text-gray-50 mt-0.5">
+          <p className="text-[11px] text-gray-500 dark:text-gray-400 uppercase tracking-[0.04em]">
+            Leistungen
+          </p>
+          <p className="text-lg font-bold text-gray-900 dark:text-gray-50 mt-1">
             {quarter.leistungen.toLocaleString("de-DE")}
           </p>
         </div>
         <div>
-          <p className="text-xs text-gray-500 dark:text-gray-400">Auslastung</p>
-          <p className="text-sm font-bold text-gray-900 dark:text-gray-50 mt-0.5">
+          <p className="text-[11px] text-gray-500 dark:text-gray-400 uppercase tracking-[0.04em]">
+            Auslastung
+          </p>
+          <p className="text-lg font-bold text-gray-900 dark:text-gray-50 mt-1">
             {quarter.personalauslastungPct.toFixed(1)} %
           </p>
         </div>

@@ -94,16 +94,16 @@ export function PDLDashboard() {
           <p className="text-gray-400">Laden…</p>
         </div>
       ) : (
-        <div className="p-4 sm:p-6 space-y-4">
-          {/* Tour-Ampel + Kacheln */}
-          <div className={`rounded-xl border p-4 ${ampel.bg} ${ampel.border}`}>
-            <div className="flex items-center gap-2 mb-3">
+        <div className="p-4 sm:p-6 space-y-6">
+          {/* Tour-Ampel Card */}
+          <div className={`rounded-lg border p-5 shadow-sm ${ampel.bg} ${ampel.border}`}>
+            <div className="flex items-center gap-2 mb-4">
               <div className={`w-3 h-3 rounded-full ${ampel.dot}`} />
               <span className="font-semibold text-gray-900 dark:text-gray-50">
                 Tourstatus heute — {ampel.label}
               </span>
             </div>
-            <div className="grid grid-cols-4 gap-2 text-center">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
               {[
                 {
                   label: "Gesamt",
@@ -126,30 +126,36 @@ export function PDLDashboard() {
                   color: "text-red-700 dark:text-red-300",
                 },
               ].map((item) => (
-                <div key={item.label} className="bg-white/60 dark:bg-gray-900/60 rounded-lg p-2">
-                  <p className={`text-xl font-bold ${item.color}`}>{item.value}</p>
-                  <p className="text-xs text-gray-500 mt-0.5">{item.label}</p>
+                <div
+                  key={item.label}
+                  className="bg-white/60 dark:bg-gray-900/60 rounded-lg p-4 text-center"
+                >
+                  <p className={`text-2xl font-bold ${item.color}`}>{item.value}</p>
+                  <p className="text-[11px] text-gray-500 mt-1 uppercase tracking-[0.04em]">
+                    {item.label}
+                  </p>
                 </div>
               ))}
             </div>
           </div>
 
-          {/* Dokumentation Donut + LNW */}
-          <div className="grid grid-cols-2 gap-4">
-            <div className="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-700 p-4">
-              <h2 className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-3">
+          {/* Doku-Quote + Offene LNWs */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="bg-white dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-700 p-5 shadow-sm">
+              <h2 className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-4 flex items-center gap-2">
+                <div className="w-2 h-2 rounded-full bg-brand-ink" />
                 Doku-Quote
               </h2>
-              <div className="flex items-center gap-3">
-                <div className="w-20 h-20 shrink-0">
+              <div className="flex items-center gap-4">
+                <div className="w-24 h-24 shrink-0">
                   <ResponsiveContainer width="100%" height="100%">
                     <PieChart>
                       <Pie
                         data={dokuData}
                         cx="50%"
                         cy="50%"
-                        innerRadius={24}
-                        outerRadius={38}
+                        innerRadius={32}
+                        outerRadius={44}
                         dataKey="value"
                         strokeWidth={0}
                       >
@@ -166,28 +172,30 @@ export function PDLDashboard() {
               </div>
             </div>
 
-            <div className="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-700 p-4">
-              <h2 className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
+            <div className="bg-white dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-700 p-5 shadow-sm">
+              <h2 className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-4 flex items-center gap-2">
+                <div className="w-2 h-2 rounded-full bg-amber-500" />
                 Offene LNWs
               </h2>
-              <p className="text-3xl font-bold text-amber-600">{kpis?.offeneLNW ?? 0}</p>
-              <p className="text-xs text-gray-500 mt-1">ausstehend</p>
+              <p className="text-4xl font-bold text-amber-600">{kpis?.offeneLNW ?? 0}</p>
+              <p className="text-xs text-gray-500 mt-2">ausstehend</p>
             </div>
           </div>
 
-          {/* Verordnungen */}
-          <div className="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-700 p-4">
-            <h2 className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-3">
+          {/* Verordnungen Card */}
+          <div className="bg-white dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-700 p-5 shadow-sm">
+            <h2 className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-4 flex items-center gap-2">
+              <div className="w-2 h-2 rounded-full bg-brand-ink" />
               Verordnungen
             </h2>
-            <div className="space-y-2 text-sm">
-              <div className="flex items-center justify-between">
+            <div className="space-y-3 text-sm">
+              <div className="flex items-center justify-between py-2 border-b border-gray-100 dark:border-gray-800">
                 <span className="text-gray-600 dark:text-gray-400">Ablaufend in 30 Tagen</span>
                 <span className="font-semibold text-amber-600">
                   {kpis?.verordnungen.ablaufendIn30Tagen ?? 0}
                 </span>
               </div>
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between py-2">
                 <span className="text-gray-600 dark:text-gray-400">Nachfassen erforderlich</span>
                 <span className="font-semibold text-red-600">
                   {kpis?.verordnungen.zuErneuern ?? 0}

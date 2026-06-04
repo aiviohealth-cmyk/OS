@@ -48,6 +48,10 @@ export function PflegekraftDashboard() {
       ]
     : [];
 
+  const plannedHours = Math.floor((kpis?.zeitkonto.plannedMinutes ?? 0) / 60);
+  const workedHours = Math.floor((kpis?.zeitkonto.workedMinutes ?? 0) / 60);
+  const deltaMinutes = kpis?.zeitkonto.deltaMinutes ?? 0;
+
   return (
     <div className="min-h-screen bg-surface-warm-1 dark:bg-gray-950">
       <div className="sticky top-0 z-20 bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-700 px-4 sm:px-6 py-4">
@@ -64,76 +68,74 @@ export function PflegekraftDashboard() {
           <p className="text-gray-400">Laden…</p>
         </div>
       ) : (
-        <div className="p-4 sm:p-6 space-y-4">
-          {/* Touren-Woche Badges */}
-          <div className="grid grid-cols-3 gap-3">
-            <div className="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-700 p-4 text-center">
-              <p className="text-2xl font-bold text-gray-900 dark:text-gray-50">
+        <div className="p-4 sm:p-6 space-y-6">
+          {/* KPI Cards Row - Touren Woche */}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            {/* Touren Woche */}
+            <div className="bg-white dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-700 p-5 shadow-sm">
+              <p className="text-[11px] font-medium text-gray-500 uppercase tracking-[0.04em]">
+                Touren Woche
+              </p>
+              <p className="text-[28px] font-bold text-gray-900 dark:text-gray-50 mt-1">
                 {kpis?.touren.total ?? 0}
               </p>
-              <p className="text-xs text-gray-500 mt-1">Touren Woche</p>
+              <p className="text-xs text-gray-500 mt-1">Gesamte Touren</p>
             </div>
-            <div className="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-700 p-4 text-center">
-              <p className="text-2xl font-bold text-green-600">{kpis?.touren.completed ?? 0}</p>
-              <p className="text-xs text-gray-500 mt-1">Abgeschlossen</p>
+            {/* Abgeschlossen */}
+            <div className="bg-white dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-700 p-5 shadow-sm">
+              <p className="text-[11px] font-medium text-gray-500 uppercase tracking-[0.04em]">
+                Abgeschlossen
+              </p>
+              <p className="text-[28px] font-bold text-green-600 mt-1">
+                {kpis?.touren.completed ?? 0}
+              </p>
+              <p className="text-xs text-gray-500 mt-1">Erledigte Touren</p>
             </div>
-            <div className="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-700 p-4 text-center">
-              <p className="text-2xl font-bold text-brand-ink">{kpis?.touren.pending ?? 0}</p>
-              <p className="text-xs text-gray-500 mt-1">Ausstehend</p>
+            {/* Ausstehend */}
+            <div className="bg-white dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-700 p-5 shadow-sm">
+              <p className="text-[11px] font-medium text-gray-500 uppercase tracking-[0.04em]">
+                Ausstehend
+              </p>
+              <p className="text-[28px] font-bold text-brand-ink mt-1">
+                {kpis?.touren.pending ?? 0}
+              </p>
+              <p className="text-xs text-gray-500 mt-1">Noch zu erledigen</p>
             </div>
           </div>
 
-          {/* Zeitkonto Donut */}
-          <div className="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-700 p-6">
-            <h2 className="text-base font-semibold text-gray-900 dark:text-gray-50 mb-4">
-              Zeitkonto
-            </h2>
-            <div className="flex items-center gap-6">
-              <div className="w-32 h-32 shrink-0">
-                <ResponsiveContainer width="100%" height="100%">
-                  <PieChart>
-                    <Pie
-                      data={zeitkontoData}
-                      cx="50%"
-                      cy="50%"
-                      innerRadius={36}
-                      outerRadius={56}
-                      dataKey="value"
-                      strokeWidth={0}
-                    >
-                      {zeitkontoData.map((entry) => (
-                        <Cell key={entry.name} fill={entry.color} />
-                      ))}
-                    </Pie>
-                    <Tooltip
-                      formatter={(v: number) => [`${Math.floor(v / 60)}h ${v % 60}min`, ""]}
-                    />
-                  </PieChart>
-                </ResponsiveContainer>
+          {/* Zeitkonto Card */}
+          <div className="bg-white dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-700 p-5 shadow-sm">
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="text-sm font-semibold text-gray-900 dark:text-gray-50">Zeitkonto</h2>
+              <div className="flex items-center gap-2">
+                <div className="w-2 h-2 rounded-full bg-brand-ink" />
+                <span className="text-xs text-gray-500">{plannedHours}h geplant</span>
               </div>
-              <div className="space-y-2 text-sm">
-                <div className="flex justify-between gap-8">
-                  <span className="text-gray-500">Soll</span>
-                  <span className="font-semibold text-gray-900 dark:text-gray-50">
-                    {Math.floor((kpis?.zeitkonto.plannedMinutes ?? 0) / 60)}h
-                  </span>
-                </div>
-                <div className="flex justify-between gap-8">
-                  <span className="text-gray-500">Ist</span>
-                  <span className="font-semibold text-gray-900 dark:text-gray-50">
-                    {Math.floor((kpis?.zeitkonto.workedMinutes ?? 0) / 60)}h
-                  </span>
-                </div>
-                <div className="flex justify-between gap-8">
-                  <span className="text-gray-500">Delta</span>
-                  <span
-                    className={`font-semibold ${
-                      (kpis?.zeitkonto.deltaMinutes ?? 0) >= 0 ? "text-green-600" : "text-red-500"
-                    }`}
-                  >
-                    {fmtMinutes(kpis?.zeitkonto.deltaMinutes ?? 0)}
-                  </span>
-                </div>
+            </div>
+
+            <div className="grid grid-cols-3 gap-4">
+              {/* Soll */}
+              <div className="space-y-1">
+                <p className="text-xs text-gray-500">Soll</p>
+                <p className="text-2xl font-bold text-gray-900 dark:text-gray-50">
+                  {plannedHours}h
+                </p>
+              </div>
+              {/* Ist */}
+              <div className="space-y-1">
+                <p className="text-xs text-gray-500">Ist</p>
+                <p className="text-2xl font-bold text-gray-900 dark:text-gray-50">{workedHours}h</p>
+              </div>
+              {/* Delta */}
+              <div className="space-y-1">
+                <p className="text-xs text-gray-500">Delta</p>
+                <p
+                  className={`text-2xl font-bold ${
+                    deltaMinutes >= 0 ? "text-green-600" : "text-red-500"
+                  }`}
+                >
+                  {fmtMinutes(deltaMinutes)}
+                </p>
               </div>
             </div>
           </div>

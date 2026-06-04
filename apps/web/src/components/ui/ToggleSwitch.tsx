@@ -39,7 +39,7 @@ export function ToggleSwitch({
             border: "none",
             cursor: disabled ? "not-allowed" : "pointer",
             opacity: disabled ? 0.5 : 1,
-            backgroundColor: checked ? "var(--toggle-track-on)" : "var(--toggle-track-off)",
+            backgroundColor: checked ? "var(--brand-ink)" : "var(--toggle-track-off)",
             transition: "background-color 200ms ease-in-out",
           }}
         >

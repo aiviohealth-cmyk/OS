@@ -92,20 +92,20 @@ function KpiCard({ label, value, sub, trend, highlight }: KpiCardProps) {
 
   return (
     <div
-      className={`rounded-xl border p-4 flex flex-col gap-1 ${
+      className={`rounded-lg border p-5 shadow-sm flex flex-col gap-1 ${
         highlight
           ? "bg-primary-50 border-primary-200 dark:bg-primary-900/20 dark:border-primary-700"
           : "bg-white border-gray-200 dark:bg-gray-800 dark:border-gray-700"
       }`}
     >
-      <span className="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide">
+      <span className="text-[11px] font-medium text-gray-500 dark:text-gray-400 uppercase tracking-[0.04em]">
         {label}
       </span>
-      <span className="text-2xl font-bold text-gray-900 dark:text-white leading-tight">
+      <span className="text-[28px] font-bold text-gray-900 dark:text-white leading-tight mt-1">
         {value}
       </span>
       {sub && (
-        <span className={`text-sm font-medium flex items-center gap-1 ${trendColor}`}>
+        <span className={`text-xs font-medium flex items-center gap-1 ${trendColor} mt-1`}>
           {trendIcon && <span>{trendIcon}</span>}
           {sub}
         </span>

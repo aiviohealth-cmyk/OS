@@ -466,7 +466,7 @@ function OrgTab({
       {error && <p className="text-sm text-red-600 dark:text-red-400">{error}</p>}
 
       <div className="flex justify-end">
-        <Button type="submit" variant="primary" isLoading={saving}>
+        <Button type="submit" variant="primary" size="md" isLoading={saving}>
           Speichern
         </Button>
       </div>

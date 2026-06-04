@@ -125,9 +125,11 @@
   --toggle-track-off: var(--gray-300);
   --toggle-thumb: var(--white);
 
-  /* KPI Card — BG v1.0.11: 8px radius, 12px (4px-grid) padding */
+  /* KPI Card — BG v1.0.12: 8px radius, 20px padding, 28px value font */
   --radius-kpi-card: 8px;
-  --space-kpi-padding: 12px;
+  --space-kpi-padding: 20px;
+  --font-kpi-value: 28px;
+  --font-kpi-label: 11px;
 
   /* Map Component Tokens */
   --map-route-line: #1a5f7a;
