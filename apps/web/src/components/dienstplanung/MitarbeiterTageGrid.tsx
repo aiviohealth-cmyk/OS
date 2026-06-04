@@ -192,7 +192,7 @@ export function MitarbeiterTageGrid({
   return (
     <div className="bg-white rounded-xl shadow border border-gray-100 overflow-hidden">
       <div className="overflow-x-auto">
-        <table className="w-full text-sm">
+        <table className="text-sm" style={{ width: "max-content", minWidth: "100%" }}>
           <thead>
             <tr className="bg-gray-50 text-left">
               <th
@@ -216,14 +216,16 @@ export function MitarbeiterTageGrid({
                   today.getFullYear() === year &&
                   today.getMonth() + 1 === month &&
                   today.getDate() === day;
-                const dayOfWeek = date.toLocaleDateString("de-DE", { weekday: "short" });
+                const dayOfWeekShort = date
+                  .toLocaleDateString("de-DE", { weekday: "short" })
+                  .replace(".", "");
                 const summary = getDaySummary(day);
                 const isWeekend = date.getDay() === 0 || date.getDay() === 6;
 
                 return (
                   <th
                     key={day}
-                    className={`px-2 py-2 text-center border-r border-gray-200 cursor-pointer hover:bg-gray-100 ${
+                    className={`px-1 py-2 text-center border-r border-gray-200 cursor-pointer hover:bg-gray-100 ${
                       isWeekend ? "bg-gray-100" : ""
                     } ${
                       summary
@@ -235,26 +237,25 @@ export function MitarbeiterTageGrid({
                     scope="col"
                     style={{ minWidth: cellMinWidth }}
                   >
-                    <div className={`text-[8px] mt-0.5 ${compact ? "text-xs" : "text-xs"}`}>
-                      {summary?.assigned}/{summary?.required}
-                    </div>
-
-                    <div
-                      className={`font-medium text-gray-900 flex items-center justify-center gap-1 ${compact ? "text-xs" : ""}`}
-                    >
-                      {day}
-                      {isToday && (
-                        <span
-                          className="w-2 h-2 rounded-full bg-[var(--brand-ink)]"
-                          aria-label="Heute"
-                        />
+                    <div className="flex flex-col items-center leading-tight">
+                      <span className="text-[8px] text-gray-400 uppercase">{dayOfWeekShort}</span>
+                      <span
+                        className={`font-medium text-gray-900 flex items-center gap-0.5 ${compact ? "text-[10px]" : "text-sm"}`}
+                      >
+                        {day}
+                        {isToday && (
+                          <span
+                            className="w-1.5 h-1.5 rounded-full bg-[var(--brand-ink)]"
+                            aria-label="Heute"
+                          />
+                        )}
+                      </span>
+                      {summary && (
+                        <span className="text-[8px] text-gray-400">
+                          {summary.assigned}/{summary.required}
+                        </span>
                       )}
                     </div>
-                    {summary && (
-                      <div className={`text-[8px] mt-0.5 ${compact ? "text-xs" : "text-xs"}`}>
-                        {summary.assigned}/{summary.required}
-                      </div>
-                    )}
                   </th>
                 );
               })}

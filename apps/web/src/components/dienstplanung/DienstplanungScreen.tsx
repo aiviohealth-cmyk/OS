@@ -172,7 +172,7 @@ export function DienstplanungScreen() {
 
       {/* Tabs */}
       <div className="border-b border-gray-200">
-        <nav className="-mb-px flex space-x-8 overflow-x-auto">
+        <nav className="-mb-px flex gap-2 overflow-x-auto">
           {(
             [
               { key: "monatsansicht", label: "Monatsansicht" },
