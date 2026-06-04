@@ -7,21 +7,12 @@ interface PflegegradBadgeProps {
   className?: string;
 }
 
-const PG_COLOR_TOKEN: Record<number, string> = {
-  1: "var(--pg-1)",
-  2: "var(--pg-2)",
-  3: "var(--pg-3)",
-  4: "var(--pg-4)",
-  5: "var(--pg-5)",
-};
-
 /**
  * PflegegradBadge - Square mini-box with Roman numerals (I-V)
- * Brand Guide v1.0.12 Kap. 02 Hebel 4: grade-specific color per PG level
+ * Brand Guide v1.0.13 Kap. 02 Hebel 4: einheitlicher neutraler Token für alle Grade
  */
 export function PflegegradBadge({ pflegeGrad, size = "md", className = "" }: PflegegradBadgeProps) {
-  // Extract numeric value from "PG1", "PG2", etc. or just "1", "2", etc.
-  const numeric = Number.parseInt(pflegeGrad?.toString().replace(/PG/i, "") || "0");
+  const numeric = Number.parseInt(pflegeGrad?.toString().replace(/PG/i, "") || "");
   const roman = toRoman(numeric);
 
   if (!roman) return null;
@@ -32,12 +23,10 @@ export function PflegegradBadge({ pflegeGrad, size = "md", className = "" }: Pfl
     lg: "w-10 h-10 text-base",
   };
 
-  const bgColor = PG_COLOR_TOKEN[numeric] ?? "var(--pg-3)";
-
   return (
     <span
       className={`inline-flex items-center justify-center font-bold rounded-md text-white ${sizeClasses[size]} ${className}`}
-      style={{ backgroundColor: bgColor }}
+      style={{ backgroundColor: "var(--pg-badge)" }}
       aria-label={`Pflegegrad ${roman}`}
       title={`Pflegegrad ${roman}`}
     >

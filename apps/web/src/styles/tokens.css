@@ -68,7 +68,7 @@
   --q-verwaltung-tint: #4a546821;
   --q-verwaltung-text: #4a5468;
 
-  /* Pflegegrad Token */
+  /* Pflegegrad Token — Brand Guide v1.0.13 Kap. 02 Hebel 4: einheitlicher neutraler Token */
   --pg-badge: #6b7280;
 
   /* Wirtschaftlichkeits-Ampel */
@@ -88,11 +88,21 @@
   --pill-inactive-border: transparent;
 
   /* Leistungskataloge Outline Pills (Hebel 6) — Brand Guide v1.0.13 Kap. 02 */
-  --lg-sgb11: #2a3878; /* SGB XI: Indigo dark */
-  --lg-sgb5: #7c2727; /* SGB V: Crimson dark */
-  --lg-privat: #7c5311; /* Privat: Amber dark */
-  --lg-beihilfe: #1e6363; /* Beihilfe: Teal dark */
-  --lg-selbstzahler: #363d4b; /* Selbstzahler: Graphite dark */
+  /* SGB XI: Indigo — Grundpflege */
+  --lg-sgb11: #2a3878;
+  --lg-sgb11-tint: #2a387821;
+  /* SGB V: Crimson — Behandlungspflege */
+  --lg-sgb5: #7c2727;
+  --lg-sgb5-tint: #7c272721;
+  /* Privat: Amber — Selbstzahler */
+  --lg-privat: #7c5311;
+  --lg-privat-tint: #7c531121;
+  /* Beihilfe: teal */
+  --lg-beihilfe: #0d9488;
+  --lg-beihilfe-tint: #0d948821;
+  /* Selbstzahler: graphite */
+  --lg-selbstzahler: #4b5563;
+  --lg-selbstzahler-tint: #4b556321;
 
   /* Gray Scale — for border, text, bg */
   --white: #ffffff;
