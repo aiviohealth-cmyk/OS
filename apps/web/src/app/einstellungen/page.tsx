@@ -90,7 +90,7 @@ export default function EinstellungenPage() {
         <header className="bg-white border-b border-gray-200 px-4 py-4 flex items-center gap-3">
           <Link
             href="/dashboard"
-            className="p-2 rounded-lg text-gray-500 hover:bg-gray-100 transition-colors"
+            className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-lg text-gray-500 hover:bg-gray-100 transition-colors"
             aria-label="Zurück zum Dashboard"
           >
             <ChevronLeft className="w-5 h-5" aria-hidden="true" />
@@ -157,7 +157,7 @@ export default function EinstellungenPage() {
               </p>
               <button
                 type="button"
-                className="h-9 px-4 bg-[var(--danger-zone-button)] text-white rounded-lg text-sm font-medium hover:bg-red-700 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-ink)]"
+                className="min-h-[44px] px-4 bg-[var(--danger-zone-button)] text-white rounded-lg text-sm font-medium hover:bg-red-700 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-ink)]"
               >
                 Konto löschen
               </button>
