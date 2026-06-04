@@ -87,12 +87,12 @@
   --pill-inactive-bg: var(--surface-warm-2);
   --pill-inactive-border: transparent;
 
-  /* Leistungskataloge Outline Pills (Hebel 6) */
-  --lg-sgb11: #3d4fae;
-  --lg-sgb5: #10b981;
-  --lg-privat: #b87a1a;
-  --lg-beihilfe: #4a5468;
-  --lg-selbstzahler: #6b7280;
+  /* Leistungskataloge Outline Pills (Hebel 6) — Brand Guide v1.0.13 Kap. 02 */
+  --lg-sgb11: #2a3878; /* SGB XI: Indigo dark */
+  --lg-sgb5: #7c2727; /* SGB V: Crimson dark */
+  --lg-privat: #7c5311; /* Privat: Amber dark */
+  --lg-beihilfe: #1e6363; /* Beihilfe: Teal dark */
+  --lg-selbstzahler: #363d4b; /* Selbstzahler: Graphite dark */
 
   /* Gray Scale — for border, text, bg */
   --white: #ffffff;
