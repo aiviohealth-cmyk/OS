@@ -17,6 +17,28 @@ interface LeistungsgrundlagenConfig {
   sgb_xi: boolean;
   sgb_v: boolean;
   privat: boolean;
+  sgb_xi_45b?: boolean;
+  sapv?: boolean;
+  aki?: boolean;
+}
+
+interface SapvVertrag {
+  id: string;
+  kvRegion: string;
+  vertragsnummer: string;
+  gueltigVon: string;
+  gueltigBis: string | null;
+  tagessatzCents: number;
+}
+
+interface AkiVertrag {
+  id: string;
+  kasseIkNummer: string;
+  kasseName: string;
+  vertragsnummer: string;
+  gueltigVon: string;
+  gueltigBis: string | null;
+  stundensatzCents: number;
 }
 
 interface TenantConfig {
@@ -652,7 +674,30 @@ function LeistungenTab({ onSaved }: { onSaved: (msg: string) => void }) {
     sgb_xi: true,
     sgb_v: true,
     privat: false,
+    sgb_xi_45b: false,
+    sapv: false,
+    aki: false,
   });
+  const [sapvVertraege, setSapvVertraege] = useState<SapvVertrag[]>([]);
+  const [akiVertraege, setAkiVertraege] = useState<AkiVertrag[]>([]);
+  const [showSapvForm, setShowSapvForm] = useState(false);
+  const [showAkiForm, setShowAkiForm] = useState(false);
+  const [sapvForm, setSapvForm] = useState({
+    kvRegion: "",
+    vertragsnummer: "",
+    gueltigVon: "",
+    gueltigBis: "",
+    tagessatzEur: "",
+  });
+  const [akiForm, setAkiForm] = useState({
+    kasseIkNummer: "",
+    kasseName: "",
+    vertragsnummer: "",
+    gueltigVon: "",
+    gueltigBis: "",
+    stundensatzEur: "",
+  });
+  const [savingVertrag, setSavingVertrag] = useState(false);
   const [showPrivatleistungModal, setShowPrivatleistungModal] = useState<Privatleistung | null>(
     null
   );
@@ -686,12 +731,25 @@ function LeistungenTab({ onSaved }: { onSaved: (msg: string) => void }) {
               sgb_xi: arr.includes("sgb_xi"),
               sgb_v: arr.includes("sgb_v"),
               privat: arr.includes("privat"),
+              sgb_xi_45b: arr.includes("sgb_xi_45b"),
+              sapv: arr.includes("sapv"),
+              aki: arr.includes("aki"),
             });
           } else {
             setLeistungsgrundlagen(data.leistungsgrundlagen as LeistungsgrundlagenConfig);
           }
         }
       })
+      .catch(() => {});
+
+    apiClient
+      .get<SapvVertrag[]>("/api/v1/settings/tenant/sapv-vertraege")
+      .then(setSapvVertraege)
+      .catch(() => {});
+
+    apiClient
+      .get<AkiVertrag[]>("/api/v1/settings/tenant/aki-vertraege")
+      .then(setAkiVertraege)
       .catch(() => {});
   }, []);
 
@@ -721,10 +779,13 @@ function LeistungenTab({ onSaved }: { onSaved: (msg: string) => void }) {
   async function handleLeistungsgrundlagenSave() {
     setSaving(true);
     try {
-      const lgArray: Array<"sgb_xi" | "sgb_v" | "privat"> = [
-        ...(leistungsgrundlagen.sgb_xi ? ["sgb_xi" as const] : []),
-        ...(leistungsgrundlagen.sgb_v ? ["sgb_v" as const] : []),
-        ...(leistungsgrundlagen.privat ? ["privat" as const] : []),
+      const lgArray: string[] = [
+        ...(leistungsgrundlagen.sgb_xi ? ["sgb_xi"] : []),
+        ...(leistungsgrundlagen.sgb_v ? ["sgb_v"] : []),
+        ...(leistungsgrundlagen.privat ? ["privat"] : []),
+        ...(leistungsgrundlagen.sgb_xi_45b ? ["sgb_xi_45b"] : []),
+        ...(leistungsgrundlagen.sapv ? ["sapv"] : []),
+        ...(leistungsgrundlagen.aki ? ["aki"] : []),
       ];
       await apiClient.patch("/api/v1/settings/tenant/leistungsgrundlagen", {
         leistungsgrundlagen: lgArray,
@@ -734,6 +795,83 @@ function LeistungenTab({ onSaved }: { onSaved: (msg: string) => void }) {
     } finally {
       setSaving(false);
     }
+  }
+
+  async function handleAddSapvVertrag(e: React.FormEvent) {
+    e.preventDefault();
+    setSavingVertrag(true);
+    try {
+      const newVertrag = await apiClient.post<SapvVertrag>(
+        "/api/v1/settings/tenant/sapv-vertraege",
+        {
+          kvRegion: sapvForm.kvRegion,
+          vertragsnummer: sapvForm.vertragsnummer,
+          gueltigVon: sapvForm.gueltigVon,
+          gueltigBis: sapvForm.gueltigBis || null,
+          tagessatzCents: Math.round(Number(sapvForm.tagessatzEur.replace(",", ".")) * 100),
+        }
+      );
+      setSapvVertraege((prev) => [...prev, newVertrag]);
+      setSapvForm({
+        kvRegion: "",
+        vertragsnummer: "",
+        gueltigVon: "",
+        gueltigBis: "",
+        tagessatzEur: "",
+      });
+      setShowSapvForm(false);
+      onSaved("SAPV-Vertrag hinzugefügt");
+    } catch {
+    } finally {
+      setSavingVertrag(false);
+    }
+  }
+
+  async function handleDeleteSapvVertrag(id: string) {
+    if (!confirm("SAPV-Vertrag wirklich löschen?")) return;
+    try {
+      await apiClient.delete(`/api/v1/settings/tenant/sapv-vertraege/${id}`);
+      setSapvVertraege((prev) => prev.filter((v) => v.id !== id));
+      onSaved("SAPV-Vertrag gelöscht");
+    } catch {}
+  }
+
+  async function handleAddAkiVertrag(e: React.FormEvent) {
+    e.preventDefault();
+    setSavingVertrag(true);
+    try {
+      const newVertrag = await apiClient.post<AkiVertrag>("/api/v1/settings/tenant/aki-vertraege", {
+        kasseIkNummer: akiForm.kasseIkNummer,
+        kasseName: akiForm.kasseName,
+        vertragsnummer: akiForm.vertragsnummer,
+        gueltigVon: akiForm.gueltigVon,
+        gueltigBis: akiForm.gueltigBis || null,
+        stundensatzCents: Math.round(Number(akiForm.stundensatzEur.replace(",", ".")) * 100),
+      });
+      setAkiVertraege((prev) => [...prev, newVertrag]);
+      setAkiForm({
+        kasseIkNummer: "",
+        kasseName: "",
+        vertragsnummer: "",
+        gueltigVon: "",
+        gueltigBis: "",
+        stundensatzEur: "",
+      });
+      setShowAkiForm(false);
+      onSaved("AKI-Vertrag hinzugefügt");
+    } catch {
+    } finally {
+      setSavingVertrag(false);
+    }
+  }
+
+  async function handleDeleteAkiVertrag(id: string) {
+    if (!confirm("AKI-Vertrag wirklich löschen?")) return;
+    try {
+      await apiClient.delete(`/api/v1/settings/tenant/aki-vertraege/${id}`);
+      setAkiVertraege((prev) => prev.filter((v) => v.id !== id));
+      onSaved("AKI-Vertrag gelöscht");
+    } catch {}
   }
 
   function handlePrivatleistungSaved() {
@@ -872,10 +1010,16 @@ function LeistungenTab({ onSaved }: { onSaved: (msg: string) => void }) {
               { key: "sgb_xi" as const, label: "SGB XI – Pflegeversicherung" },
               { key: "sgb_v" as const, label: "SGB V – Krankenversicherung" },
               { key: "privat" as const, label: "Privatleistungen" },
+              { key: "sgb_xi_45b" as const, label: "§45b SGB XI (Entlastungsbetrag €125/Monat)" },
+              {
+                key: "sapv" as const,
+                label: "SAPV §37b SGB V (Spezialisierte Palliativversorgung)",
+              },
+              { key: "aki" as const, label: "AKI §37c SGB V (Außerklinische Intensivpflege)" },
             ].map((lg) => (
               <div key={lg.key} className="flex items-center gap-3">
                 <ToggleSwitch
-                  checked={leistungsgrundlagen[lg.key]}
+                  checked={leistungsgrundlagen[lg.key] ?? false}
                   onCheckedChange={() =>
                     setLeistungsgrundlagen((prev) => ({
                       ...prev,
@@ -887,6 +1031,294 @@ function LeistungenTab({ onSaved }: { onSaved: (msg: string) => void }) {
               </div>
             ))}
           </div>
+
+          {leistungsgrundlagen.sapv && (
+            <div className="mt-4 border border-slate-200 dark:border-slate-700 rounded-lg overflow-hidden">
+              <div className="flex items-center justify-between px-4 py-3 bg-slate-50 dark:bg-slate-800">
+                <span className="text-sm font-semibold text-slate-700 dark:text-slate-300">
+                  SAPV-Verträge
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setShowSapvForm((v) => !v)}
+                  className="text-xs text-blue-600 dark:text-blue-400 hover:underline"
+                >
+                  Vertrag hinzufügen
+                </button>
+              </div>
+              {showSapvForm && (
+                <form
+                  onSubmit={handleAddSapvVertrag}
+                  className="px-4 py-3 border-t border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 space-y-3"
+                >
+                  <div className="grid grid-cols-2 gap-3">
+                    <Input
+                      label="KV-Region"
+                      value={sapvForm.kvRegion}
+                      onChange={(e) => setSapvForm((f) => ({ ...f, kvRegion: e.target.value }))}
+                      placeholder="z.B. Bayern"
+                    />
+                    <Input
+                      label="Vertragsnummer"
+                      value={sapvForm.vertragsnummer}
+                      onChange={(e) =>
+                        setSapvForm((f) => ({ ...f, vertragsnummer: e.target.value }))
+                      }
+                    />
+                    <Input
+                      label="Gültig von"
+                      type="date"
+                      value={sapvForm.gueltigVon}
+                      onChange={(e) => setSapvForm((f) => ({ ...f, gueltigVon: e.target.value }))}
+                    />
+                    <Input
+                      label="Gültig bis (opt.)"
+                      type="date"
+                      value={sapvForm.gueltigBis}
+                      onChange={(e) => setSapvForm((f) => ({ ...f, gueltigBis: e.target.value }))}
+                    />
+                    <Input
+                      label="Tagessatz (€)"
+                      type="number"
+                      value={sapvForm.tagessatzEur}
+                      onChange={(e) => setSapvForm((f) => ({ ...f, tagessatzEur: e.target.value }))}
+                      placeholder="0.00"
+                    />
+                  </div>
+                  <div className="flex gap-2 justify-end">
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      size="sm"
+                      onClick={() => setShowSapvForm(false)}
+                    >
+                      Abbrechen
+                    </Button>
+                    <Button type="submit" variant="primary" size="sm" isLoading={savingVertrag}>
+                      Speichern
+                    </Button>
+                  </div>
+                </form>
+              )}
+              <div className="px-4 py-3 bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-700">
+                {sapvVertraege.length === 0 ? (
+                  <p className="text-sm text-slate-400">
+                    Kein SAPV-Vertrag hinterlegt.{" "}
+                    <button
+                      type="button"
+                      onClick={() => setShowSapvForm(true)}
+                      className="text-blue-600 dark:text-blue-400 hover:underline"
+                    >
+                      Vertrag hinzufügen →
+                    </button>
+                  </p>
+                ) : (
+                  <div className="overflow-x-auto">
+                    <table className="min-w-full text-sm">
+                      <thead>
+                        <tr className="border-b border-slate-200 dark:border-slate-700">
+                          <th className="text-left py-2 pr-3 font-medium text-slate-600 dark:text-slate-400 text-xs">
+                            KV-Region
+                          </th>
+                          <th className="text-left py-2 pr-3 font-medium text-slate-600 dark:text-slate-400 text-xs">
+                            Vertragsnummer
+                          </th>
+                          <th className="text-left py-2 pr-3 font-medium text-slate-600 dark:text-slate-400 text-xs">
+                            Gültig von
+                          </th>
+                          <th className="text-left py-2 pr-3 font-medium text-slate-600 dark:text-slate-400 text-xs">
+                            Gültig bis
+                          </th>
+                          <th className="text-left py-2 pr-3 font-medium text-slate-600 dark:text-slate-400 text-xs">
+                            Tagessatz (€)
+                          </th>
+                          <th className="py-2" />
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                        {sapvVertraege.map((v) => (
+                          <tr key={v.id}>
+                            <td className="py-2 pr-3 text-slate-900 dark:text-slate-50">
+                              {v.kvRegion}
+                            </td>
+                            <td className="py-2 pr-3 font-mono text-slate-700 dark:text-slate-300">
+                              {v.vertragsnummer}
+                            </td>
+                            <td className="py-2 pr-3 text-slate-700 dark:text-slate-300 whitespace-nowrap">
+                              {v.gueltigVon}
+                            </td>
+                            <td className="py-2 pr-3 text-slate-500 whitespace-nowrap">
+                              {v.gueltigBis ?? "—"}
+                            </td>
+                            <td className="py-2 pr-3 text-slate-900 dark:text-slate-50">
+                              {(v.tagessatzCents / 100).toFixed(2).replace(".", ",")} €
+                            </td>
+                            <td className="py-2 text-right">
+                              <button
+                                type="button"
+                                onClick={() => handleDeleteSapvVertrag(v.id)}
+                                className="text-xs text-red-600 dark:text-red-400 hover:underline"
+                              >
+                                Löschen
+                              </button>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+
+          {leistungsgrundlagen.aki && (
+            <div className="mt-4 border border-slate-200 dark:border-slate-700 rounded-lg overflow-hidden">
+              <div className="flex items-center justify-between px-4 py-3 bg-slate-50 dark:bg-slate-800">
+                <span className="text-sm font-semibold text-slate-700 dark:text-slate-300">
+                  AKI-Verträge
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setShowAkiForm((v) => !v)}
+                  className="text-xs text-blue-600 dark:text-blue-400 hover:underline"
+                >
+                  Vertrag hinzufügen
+                </button>
+              </div>
+              {showAkiForm && (
+                <form
+                  onSubmit={handleAddAkiVertrag}
+                  className="px-4 py-3 border-t border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 space-y-3"
+                >
+                  <div className="grid grid-cols-2 gap-3">
+                    <Input
+                      label="Krankenkasse IK-Nummer"
+                      value={akiForm.kasseIkNummer}
+                      onChange={(e) => setAkiForm((f) => ({ ...f, kasseIkNummer: e.target.value }))}
+                      placeholder="123456789"
+                    />
+                    <Input
+                      label="Krankenkasse Name"
+                      value={akiForm.kasseName}
+                      onChange={(e) => setAkiForm((f) => ({ ...f, kasseName: e.target.value }))}
+                      placeholder="AOK Bayern"
+                    />
+                    <Input
+                      label="Vertragsnummer"
+                      value={akiForm.vertragsnummer}
+                      onChange={(e) =>
+                        setAkiForm((f) => ({ ...f, vertragsnummer: e.target.value }))
+                      }
+                    />
+                    <Input
+                      label="Gültig von"
+                      type="date"
+                      value={akiForm.gueltigVon}
+                      onChange={(e) => setAkiForm((f) => ({ ...f, gueltigVon: e.target.value }))}
+                    />
+                    <Input
+                      label="Gültig bis (opt.)"
+                      type="date"
+                      value={akiForm.gueltigBis}
+                      onChange={(e) => setAkiForm((f) => ({ ...f, gueltigBis: e.target.value }))}
+                    />
+                    <Input
+                      label="Stundensatz (€)"
+                      type="number"
+                      value={akiForm.stundensatzEur}
+                      onChange={(e) =>
+                        setAkiForm((f) => ({ ...f, stundensatzEur: e.target.value }))
+                      }
+                      placeholder="0.00"
+                    />
+                  </div>
+                  <div className="flex gap-2 justify-end">
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      size="sm"
+                      onClick={() => setShowAkiForm(false)}
+                    >
+                      Abbrechen
+                    </Button>
+                    <Button type="submit" variant="primary" size="sm" isLoading={savingVertrag}>
+                      Speichern
+                    </Button>
+                  </div>
+                </form>
+              )}
+              <div className="px-4 py-3 bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-700">
+                {akiVertraege.length === 0 ? (
+                  <p className="text-sm text-slate-400">
+                    Kein AKI-Vertrag hinterlegt.{" "}
+                    <button
+                      type="button"
+                      onClick={() => setShowAkiForm(true)}
+                      className="text-blue-600 dark:text-blue-400 hover:underline"
+                    >
+                      Vertrag hinzufügen →
+                    </button>
+                  </p>
+                ) : (
+                  <div className="overflow-x-auto">
+                    <table className="min-w-full text-sm">
+                      <thead>
+                        <tr className="border-b border-slate-200 dark:border-slate-700">
+                          <th className="text-left py-2 pr-3 font-medium text-slate-600 dark:text-slate-400 text-xs">
+                            Krankenkasse (IK + Name)
+                          </th>
+                          <th className="text-left py-2 pr-3 font-medium text-slate-600 dark:text-slate-400 text-xs">
+                            Vertragsnummer
+                          </th>
+                          <th className="text-left py-2 pr-3 font-medium text-slate-600 dark:text-slate-400 text-xs">
+                            Gültig von
+                          </th>
+                          <th className="text-left py-2 pr-3 font-medium text-slate-600 dark:text-slate-400 text-xs">
+                            Gültig bis
+                          </th>
+                          <th className="text-left py-2 pr-3 font-medium text-slate-600 dark:text-slate-400 text-xs">
+                            Stundensatz (€)
+                          </th>
+                          <th className="py-2" />
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                        {akiVertraege.map((v) => (
+                          <tr key={v.id}>
+                            <td className="py-2 pr-3 text-slate-900 dark:text-slate-50">
+                              {v.kasseIkNummer} – {v.kasseName}
+                            </td>
+                            <td className="py-2 pr-3 font-mono text-slate-700 dark:text-slate-300">
+                              {v.vertragsnummer}
+                            </td>
+                            <td className="py-2 pr-3 text-slate-700 dark:text-slate-300 whitespace-nowrap">
+                              {v.gueltigVon}
+                            </td>
+                            <td className="py-2 pr-3 text-slate-500 whitespace-nowrap">
+                              {v.gueltigBis ?? "—"}
+                            </td>
+                            <td className="py-2 pr-3 text-slate-900 dark:text-slate-50">
+                              {(v.stundensatzCents / 100).toFixed(2).replace(".", ",")} €
+                            </td>
+                            <td className="py-2 text-right">
+                              <button
+                                type="button"
+                                onClick={() => handleDeleteAkiVertrag(v.id)}
+                                className="text-xs text-red-600 dark:text-red-400 hover:underline"
+                              >
+                                Löschen
+                              </button>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
           <p className="text-xs text-gray-500 mb-3">
             ℹ Aktivierte Leistungsgrundlagen bestimmen, welche Kataloge bei der
             Kostenvoranschlagserstellung verfügbar sind.
