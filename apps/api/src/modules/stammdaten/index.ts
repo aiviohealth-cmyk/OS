@@ -28,6 +28,9 @@ import { registerStaffRoutes } from "./routes/staff.js";
 import { registerPrivatleistungenRoutes } from "./routes/tenant-settings-privatleistungen.js";
 import { registerPunktwertRoutes } from "./routes/tenant-settings-punktwerte.js";
 import { registerTenantSettingsRoutes } from "./routes/tenant-settings.js";
+import { registerSapvVertraegeRoutes } from "./routes/sapv-vertraege.js";
+import { registerAkiVertraegeRoutes } from "./routes/aki-vertraege.js";
+import { registerEntlastungsbetraegeRoutes } from "./routes/entlastungsbetraege.js";
 import relationshipBiographyRoutes from "./relationship-biography/route.js";
 
 export async function registerStammdatenModule(fastify: FastifyInstance) {
@@ -60,6 +63,10 @@ export async function registerStammdatenModule(fastify: FastifyInstance) {
   registerPatientAssessmentsRoutes(fastify);
   registerSkinAssessmentsRoutes(fastify);
   registerBtmRoutes(fastify);
+  registerSapvVertraegeRoutes(fastify);
+  registerAkiVertraegeRoutes(fastify);
+  registerEntlastungsbetraegeRoutes(fastify);
+  await fastify.register(fahrzeugeRoutes, { prefix: "/fahrzeuge" });
 }
 
 export default registerStammdatenModule;

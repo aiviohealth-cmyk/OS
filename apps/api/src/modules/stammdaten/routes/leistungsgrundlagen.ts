@@ -1,7 +1,38 @@
 import { db, eq, tenantConfig } from "@aivio/db";
 import type { FastifyReply, FastifyRequest } from "fastify";
 
+const LEISTUNGSGRUNDLAGEN_VALUES = [
+  "sgb_xi",
+  "sgb_v",
+  "privat",
+  "sgb_xi_45b",
+  "sgb_v_sapv",
+  "sgb_v_aki",
+] as const;
+
+type Leistungsgrundlage = (typeof LEISTUNGSGRUNDLAGEN_VALUES)[number];
+
 export async function registerLeistungsgrundlagenRoutes(fastify: any) {
+  // GET /api/v1/settings/tenant/leistungsgrundlagen
+  fastify.get(
+    "/api/v1/settings/tenant/leistungsgrundlagen",
+    { onRequest: [fastify.authenticate] },
+    async (request: FastifyRequest, reply: FastifyReply) => {
+      try {
+        const tenantId = (request.user as any).tenantId;
+        const [config] = await db
+          .select({ leistungsgrundlagen: tenantConfig.leistungsgrundlagen })
+          .from(tenantConfig)
+          .where(eq(tenantConfig.tenantId, tenantId));
+        return reply.send({ leistungsgrundlagen: config?.leistungsgrundlagen ?? [] });
+      } catch {
+        return reply
+          .code(500)
+          .send({ error: { code: "SERVER_ERROR", message: "Fehler beim Laden" } });
+      }
+    }
+  );
+
   // PATCH /api/v1/settings/tenant/leistungsgrundlagen
   fastify.patch(
     "/api/v1/settings/tenant/leistungsgrundlagen",
@@ -16,7 +47,7 @@ export async function registerLeistungsgrundlagenRoutes(fastify: any) {
               type: "array",
               items: {
                 type: "string",
-                enum: ["sgb_xi", "sgb_v", "privat"],
+                enum: LEISTUNGSGRUNDLAGEN_VALUES,
               },
               minItems: 1,
             },
@@ -28,7 +59,7 @@ export async function registerLeistungsgrundlagenRoutes(fastify: any) {
       try {
         const tenantId = (request.user as any).tenantId;
         const { leistungsgrundlagen } = request.body as {
-          leistungsgrundlagen: Array<"sgb_xi" | "sgb_v" | "privat">;
+          leistungsgrundlagen: Array<Leistungsgrundlage>;
         };
 
         // Validation already in schema, but double-check
