@@ -10,12 +10,5 @@ const LOGO_URLS: Record<string, string> = {
 
 export function Logo({ className, variant = "product" }: LogoProps) {
   const logoUrl = LOGO_URLS[variant] || LOGO_URLS.product;
-  return (
-    <img
-      src={logoUrl}
-      alt="AIvio care"
-      style={{ height: "auto", maxWidth: "120px", minWidth: "80px" }}
-      className={className}
-    />
-  );
+  return <img src={logoUrl} alt="AIvio care" className={className} />;
 }

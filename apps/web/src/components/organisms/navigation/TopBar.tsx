@@ -64,8 +64,8 @@ export function TopBar({ onMenuOpen }: TopBarProps) {
           <Menu className="w-6 h-6" aria-hidden="true" />
         </button>
 
-        <Link href="/dashboard" className="flex items-center shrink-0">
-          <Logo className="h-8 w-auto" variant="product" />
+        <Link href="/dashboard" className="flex items-center">
+          <Logo className="h-8 w-auto max-w-[160px]" variant="product" />
         </Link>
 
         <button
