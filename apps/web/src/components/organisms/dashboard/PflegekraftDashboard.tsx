@@ -70,73 +70,61 @@ export function PflegekraftDashboard() {
       ) : (
         <div className="p-4 sm:p-6 space-y-6">
           {/* KPI Cards Row - Touren Woche */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div className="grid grid-cols-3 gap-4">
             {/* Touren Woche */}
-            <div className="bg-white dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-700 p-5 shadow-sm">
-              <p className="text-[11px] font-medium text-gray-500 uppercase tracking-[0.04em]">
+            <div className="bg-white border border-gray-200 rounded-lg p-5 shadow-sm">
+              <p className="text-[11px] font-medium text-gray-500 uppercase tracking-wide">
                 Touren Woche
               </p>
-              <p className="text-[28px] font-bold text-gray-900 dark:text-gray-50 mt-1">
+              <p className="text-[28px] font-bold text-brand-ink mt-1.5 mb-0.5">
                 {kpis?.touren.total ?? 0}
               </p>
-              <p className="text-xs text-gray-500 mt-1">Gesamte Touren</p>
+              <p className="text-xs text-gray-500">Gesamte Touren</p>
             </div>
             {/* Abgeschlossen */}
-            <div className="bg-white dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-700 p-5 shadow-sm">
-              <p className="text-[11px] font-medium text-gray-500 uppercase tracking-[0.04em]">
+            <div className="bg-white border border-gray-200 rounded-lg p-5 shadow-sm">
+              <p className="text-[11px] font-medium text-gray-500 uppercase tracking-wide">
                 Abgeschlossen
               </p>
-              <p className="text-[28px] font-bold text-green-600 mt-1">
+              <p className="text-[28px] font-bold text-brand-ink mt-1.5 mb-0.5">
                 {kpis?.touren.completed ?? 0}
               </p>
-              <p className="text-xs text-gray-500 mt-1">Erledigte Touren</p>
+              <p className="text-xs text-gray-500">Erledigte Touren</p>
             </div>
             {/* Ausstehend */}
-            <div className="bg-white dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-700 p-5 shadow-sm">
-              <p className="text-[11px] font-medium text-gray-500 uppercase tracking-[0.04em]">
+            <div className="bg-white border border-gray-200 rounded-lg p-5 shadow-sm">
+              <p className="text-[11px] font-medium text-gray-500 uppercase tracking-wide">
                 Ausstehend
               </p>
-              <p className="text-[28px] font-bold text-brand-ink mt-1">
+              <p className="text-[28px] font-bold text-brand-ink mt-1.5 mb-0.5">
                 {kpis?.touren.pending ?? 0}
               </p>
-              <p className="text-xs text-gray-500 mt-1">Noch zu erledigen</p>
+              <p className="text-xs text-gray-500">Noch zu erledigen</p>
             </div>
           </div>
 
           {/* Zeitkonto Card */}
-          <div className="bg-white dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-700 p-5 shadow-sm">
-            <div className="flex items-center justify-between mb-4">
-              <h2 className="text-sm font-semibold text-gray-900 dark:text-gray-50">Zeitkonto</h2>
-              <div className="flex items-center gap-2">
-                <div className="w-2 h-2 rounded-full bg-brand-ink" />
-                <span className="text-xs text-gray-500">{plannedHours}h geplant</span>
-              </div>
+          <div className="bg-white border border-gray-200 rounded-lg p-5 shadow-sm">
+            <p className="text-xs font-semibold text-brand-ink mb-3">Zeitkonto</p>
+            <div className="flex justify-between text-sm py-1">
+              <span className="text-gray-500">Soll</span>
+              <span className="font-medium">{plannedHours}h</span>
             </div>
-
-            <div className="grid grid-cols-3 gap-4">
-              {/* Soll */}
-              <div className="space-y-1">
-                <p className="text-xs text-gray-500">Soll</p>
-                <p className="text-2xl font-bold text-gray-900 dark:text-gray-50">
-                  {plannedHours}h
-                </p>
-              </div>
-              {/* Ist */}
-              <div className="space-y-1">
-                <p className="text-xs text-gray-500">Ist</p>
-                <p className="text-2xl font-bold text-gray-900 dark:text-gray-50">{workedHours}h</p>
-              </div>
-              {/* Delta */}
-              <div className="space-y-1">
-                <p className="text-xs text-gray-500">Delta</p>
-                <p
-                  className={`text-2xl font-bold ${
-                    deltaMinutes >= 0 ? "text-green-600" : "text-red-500"
-                  }`}
-                >
-                  {fmtMinutes(deltaMinutes)}
-                </p>
-              </div>
+            <div className="flex justify-between text-sm py-1">
+              <span className="text-gray-500">Ist</span>
+              <span className="font-medium">{workedHours}h</span>
+            </div>
+            <div className="flex justify-between text-sm py-1">
+              <span className="text-gray-500">Delta</span>
+              <span
+                className={
+                  deltaMinutes >= 0
+                    ? "text-emerald-600 font-semibold"
+                    : "text-red-500 font-semibold"
+                }
+              >
+                {fmtMinutes(deltaMinutes)}
+              </span>
             </div>
           </div>
 

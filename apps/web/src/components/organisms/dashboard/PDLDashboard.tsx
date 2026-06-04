@@ -103,35 +103,30 @@ export function PDLDashboard() {
                 Tourstatus heute — {ampel.label}
               </span>
             </div>
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+            <div className="grid grid-cols-3 gap-4">
               {[
                 {
                   label: "Gesamt",
                   value: kpis?.tourStatus.total ?? 0,
-                  color: "text-gray-700 dark:text-gray-300",
+                  color: "text-brand-ink",
                 },
                 {
                   label: "Fertig",
                   value: kpis?.tourStatus.completed ?? 0,
-                  color: "text-green-700 dark:text-green-300",
+                  color: "text-brand-ink",
                 },
                 {
                   label: "Aktiv",
                   value: kpis?.tourStatus.inProgress ?? 0,
-                  color: "text-brand-ink dark:text-gray-300",
-                },
-                {
-                  label: "Verspätet",
-                  value: kpis?.tourStatus.missed ?? 0,
-                  color: "text-red-700 dark:text-red-300",
+                  color: "text-brand-ink",
                 },
               ].map((item) => (
                 <div
                   key={item.label}
-                  className="bg-white/60 dark:bg-gray-900/60 rounded-lg p-4 text-center"
+                  className="bg-white border border-gray-200 rounded-lg p-5 shadow-sm text-center"
                 >
-                  <p className={`text-2xl font-bold ${item.color}`}>{item.value}</p>
-                  <p className="text-[11px] text-gray-500 mt-1 uppercase tracking-[0.04em]">
+                  <p className="text-[28px] font-bold text-brand-ink mt-1.5 mb-0.5">{item.value}</p>
+                  <p className="text-[11px] font-medium text-gray-500 uppercase tracking-wide">
                     {item.label}
                   </p>
                 </div>

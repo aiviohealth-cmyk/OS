@@ -241,7 +241,7 @@ function DashboardTab({
   return (
     <div className="p-4 sm:p-6 space-y-6">
       {/* KPI row */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+      <div className="grid grid-cols-3 gap-4">
         <KpiTile
           label="Monatsumsatz"
           value={monatsumsatz}
@@ -250,11 +250,6 @@ function DashboardTab({
         />
         <KpiTile label="Offene Rechnungen" value={offeneRechnungen} loading={forecastLoading} />
         <KpiTile label="Aktive Klienten" value={String(visits.length)} sub="heute im Einsatz" />
-        <KpiTile
-          label="Mitarbeitereinsätze"
-          value={`${activeStaffCount} / ${staffIds.length}`}
-          sub="aktiv heute"
-        />
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
