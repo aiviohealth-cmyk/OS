@@ -12,6 +12,16 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       {
+        source: "/dienstplan",
+        destination: "/dienstplanung",
+        permanent: false,
+      },
+      {
+        source: "/team",
+        destination: "/mitarbeitende",
+        permanent: false,
+      },
+      {
         source: "/nutzerverwaltung",
         destination: "/standorte/nutzerverwaltung",
         permanent: false,
