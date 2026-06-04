@@ -53,8 +53,9 @@ export function TopBar({ onMenuOpen }: TopBarProps) {
 
   return (
     <>
-      {/* Mobile TopBar — 56px, Menu left / Logo center / Bell right */}
-      <header className="h-14 px-4 bg-white border-b border-gray-200 shrink-0 flex items-center justify-between md:hidden">
+      {/* Mobile TopBar — 56px, Menu left / Logo center / Bell + User right */}
+      <header className="h-14 px-3 bg-white border-b border-gray-200 shrink-0 flex items-center justify-between md:hidden">
+        {/* Left: Hamburger */}
         <button
           type="button"
           aria-label="Menü öffnen"
@@ -64,17 +65,69 @@ export function TopBar({ onMenuOpen }: TopBarProps) {
           <Menu className="w-6 h-6" aria-hidden="true" />
         </button>
 
+        {/* Center: Logo */}
         <Link href="/dashboard" className="flex items-center">
-          <Logo className="h-8 w-auto max-w-[160px]" variant="product" />
+          <Logo className="h-8 w-auto" variant="product" />
         </Link>
 
-        <button
-          type="button"
-          aria-label="Benachrichtigungen"
-          className="p-2 min-h-[44px] min-w-[44px] flex items-center justify-center rounded-lg text-gray-700 hover:bg-gray-100 transition-colors"
-        >
-          <Bell className="w-6 h-6" aria-hidden="true" />
-        </button>
+        {/* Right: Bell + User Avatar */}
+        <div className="flex items-center gap-1">
+          {/* Notifications */}
+          <button
+            type="button"
+            aria-label="Benachrichtigungen"
+            className="relative p-2 min-h-[44px] min-w-[44px] flex items-center justify-center rounded-lg text-gray-700 hover:bg-gray-100 transition-colors"
+          >
+            <Bell className="w-5 h-5" aria-hidden="true" />
+            <span className="absolute top-1 right-1 w-2 h-2 bg-[var(--color-danger)] rounded-full" />
+          </button>
+
+          {/* User Avatar Dropdown */}
+          <div className="relative" ref={menuRef}>
+            <button
+              type="button"
+              onClick={() => setMenuOpen((open) => !open)}
+              aria-label="Nutzermenü öffnen"
+              aria-haspopup="menu"
+              aria-expanded={menuOpen}
+              className="w-9 h-9 min-h-[44px] min-w-[44px] rounded-full bg-brand-ink text-white flex items-center justify-center text-sm font-semibold hover:bg-brand-slate transition-colors"
+            >
+              {initials}
+            </button>
+
+            {menuOpen && (
+              <div
+                role="menu"
+                className="absolute right-0 mt-2 w-56 bg-white rounded-xl border border-gray-200 shadow-lg py-1 z-50"
+              >
+                {user && (
+                  <div className="px-4 py-3 border-b border-gray-100">
+                    <p className="text-sm font-semibold text-gray-900 truncate">
+                      {user.firstName} {user.lastName}
+                    </p>
+                    <p className="text-xs text-gray-500 truncate">{user.email}</p>
+                  </div>
+                )}
+                <Link
+                  href="/settings/mein-pflegedienst"
+                  role="menuitem"
+                  onClick={() => setMenuOpen(false)}
+                  className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 transition-colors"
+                >
+                  Einstellungen
+                </Link>
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={handleLogout}
+                  className="w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-red-50 transition-colors"
+                >
+                  Abmelden
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
       </header>
 
       {/* Desktop TopBar — hidden on mobile */}

@@ -186,7 +186,7 @@ export function DienstplanungScreen() {
               onClick={() => setActiveTab(tab.key)}
               className={`py-3 px-4 border-b-2 font-medium text-sm whitespace-nowrap transition-colors rounded-t-lg ${
                 activeTab === tab.key
-                  ? "border-[--brand-ink] bg-[--brand-ink] text-white"
+                  ? "bg-brand-ink text-white"
                   : "border-transparent text-gray-700 hover:text-gray-900 hover:border-gray-300"
               }`}
             >
