@@ -4,6 +4,7 @@ import { Button } from "@/components/atoms/Button";
 import { Input } from "@/components/atoms/Input";
 import { ExportGate } from "@/components/fahrtenbuch/ExportGate";
 import { ArrowLeft, Download, FileSpreadsheet, FileText } from "@/components/icons/lucide-compat";
+import { AivioDatePicker } from "@/components/ui/AivioDatePicker";
 import { fahrtenbuchAPI } from "@/lib/api/fahrtenbuch";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -82,17 +83,25 @@ export default function ExportPage() {
       <div className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg p-4 mb-6">
         <h2 className="font-semibold text-gray-900 dark:text-gray-50 mb-4">Filter für Export</h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <Input
+          <AivioDatePicker
             label="Von"
-            type="date"
-            value={filters.startDate}
-            onChange={(e) => setFilters({ ...filters, startDate: e.target.value })}
+            value={filters.startDate ? new Date(filters.startDate) : null}
+            onChange={(date) =>
+              setFilters({
+                ...filters,
+                startDate: date ? date.toISOString().split("T")[0] || "" : "",
+              })
+            }
           />
-          <Input
+          <AivioDatePicker
             label="Bis"
-            type="date"
-            value={filters.endDate}
-            onChange={(e) => setFilters({ ...filters, endDate: e.target.value })}
+            value={filters.endDate ? new Date(filters.endDate) : null}
+            onChange={(date) =>
+              setFilters({
+                ...filters,
+                endDate: date ? date.toISOString().split("T")[0] || "" : "",
+              })
+            }
           />
           <Input
             label="Fahrzeug-ID (optional)"

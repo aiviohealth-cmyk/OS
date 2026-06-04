@@ -7,6 +7,7 @@ import { DisclaimerBanner } from "@/components/fahrtenbuch/DisclaimerBanner";
 import { DisclaimerModal } from "@/components/fahrtenbuch/DisclaimerModal";
 import { LogbookEntryCard } from "@/components/fahrtenbuch/LogbookEntryCard";
 import { Download, Filter, Plus } from "@/components/icons/lucide-compat";
+import { AivioDatePicker } from "@/components/ui/AivioDatePicker";
 import { type LogbookEntry as LogbookEntryType, fahrtenbuchAPI } from "@/lib/api/fahrtenbuch";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -96,17 +97,19 @@ export default function FahrtenbuchPage() {
             )}
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <Input
+            <AivioDatePicker
               label="Von"
-              type="date"
-              value={filters.startDate}
-              onChange={(e) => handleFilterChange("startDate", e.target.value)}
+              value={filters.startDate ? new Date(filters.startDate) : null}
+              onChange={(date) =>
+                handleFilterChange("startDate", date ? date.toISOString().split("T")[0] || "" : "")
+              }
             />
-            <Input
+            <AivioDatePicker
               label="Bis"
-              type="date"
-              value={filters.endDate}
-              onChange={(e) => handleFilterChange("endDate", e.target.value)}
+              value={filters.endDate ? new Date(filters.endDate) : null}
+              onChange={(date) =>
+                handleFilterChange("endDate", date ? date.toISOString().split("T")[0] || "" : "")
+              }
             />
             <Input
               label="Fahrzeug-ID"

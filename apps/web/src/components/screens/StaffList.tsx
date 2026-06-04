@@ -2,14 +2,14 @@
 
 import InviteStaffModal from "@/components/mitarbeitende/InviteStaffModal";
 import { type StaffMember, useStaff } from "@/hooks/useStaff";
+import { Pencil, UserPlus } from "lucide-react";
 import React, { useState } from "react";
 import { Button } from "../atoms/Button";
 import { Input } from "../atoms/Input";
 import { Card, CardContent, CardHeader } from "../molecules/Card";
 import { Modal } from "../molecules/Modal";
-import { StatusPill } from "../ui/StatusPill";
 import { QPill } from "../ui/QPill";
-import { UserPlus, Pencil } from "lucide-react";
+import { StatusPill } from "../ui/StatusPill";
 
 interface StaffListProps {
   onStaffSelect?: (staffId: string) => void;
@@ -104,11 +104,11 @@ const QualificationsEditDialog: React.FC<QualificationsEditDialogProps> = ({
             type="button"
             onClick={() => setLicensedNurse((v) => !v)}
             aria-pressed={licensedNurse}
-            className={`px-3 py-1.5 rounded text-sm font-semibold transition-colors ${
-              licensedNurse
-                ? "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200 ring-2 ring-green-400"
-                : "bg-gray-100 text-gray-500 dark:bg-gray-700 dark:text-gray-400"
-            }`}
+            className="min-h-[44px] px-3 py-1.5 rounded text-sm font-semibold transition-colors"
+            style={{
+              backgroundColor: licensedNurse ? "var(--q-fachkraft)" : "var(--gray-100)",
+              color: licensedNurse ? "var(--white)" : "var(--gray-500)",
+            }}
           >
             Pflegefachkraft
           </button>
@@ -116,11 +116,11 @@ const QualificationsEditDialog: React.FC<QualificationsEditDialogProps> = ({
             type="button"
             onClick={() => setCareAssistant((v) => !v)}
             aria-pressed={careAssistant}
-            className={`px-3 py-1.5 rounded text-sm font-semibold transition-colors ${
-              careAssistant
-                ? "bg-gray-100 text-[var(--brand-slate)] dark:bg-gray-900 dark:text-gray-200 ring-2 ring-[var(--brand-ink)]"
-                : "bg-gray-100 text-gray-500 dark:bg-gray-700 dark:text-gray-400"
-            }`}
+            className="min-h-[44px] px-3 py-1.5 rounded text-sm font-semibold transition-colors"
+            style={{
+              backgroundColor: careAssistant ? "var(--q-hilfskraft)" : "var(--gray-100)",
+              color: careAssistant ? "var(--white)" : "var(--gray-500)",
+            }}
           >
             Pflegehelfer
           </button>
@@ -147,7 +147,7 @@ const QualificationsEditDialog: React.FC<QualificationsEditDialogProps> = ({
                 <button
                   type="button"
                   onClick={() => removeQualification(q)}
-                  className="ml-0.5 text-gray-400 hover:text-red-600 dark:hover:text-red-400 transition-colors leading-none"
+                  className="ml-0.5 text-gray-400 hover:text-[var(--color-danger)] dark:hover:text-red-400 transition-colors leading-none"
                   aria-label={`${q} entfernen`}
                 >
                   ✕
@@ -342,7 +342,7 @@ const StaffListImpl: React.FC<StaffListProps> = ({ onStaffSelect }) => {
                     {member.qualifications.map((q) => (
                       <span
                         key={q}
-                        className="inline-block px-2 py-1 text-xs rounded font-medium"
+                        className="inline-block px-2 py-1 text-xs rounded"
                         style={{
                           backgroundColor: "var(--q-verwaltung-tint)",
                           color: "var(--q-verwaltung)",

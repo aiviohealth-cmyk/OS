@@ -5,6 +5,7 @@ import { Input } from "@/components/atoms/Input";
 import { AddressAutocomplete } from "@/components/molecules/AddressAutocomplete";
 import { Card, CardContent, CardHeader } from "@/components/molecules/Card";
 import { Modal } from "@/components/molecules/Modal";
+import { AivioDatePicker } from "@/components/ui/AivioDatePicker";
 import { ToggleSwitch } from "@/components/ui/ToggleSwitch";
 import { apiClient } from "@/lib/api/client";
 import { type VehicleDriverAssignment, type VehicleLogbookEntry, tourAPI } from "@/lib/api/tours";
@@ -1361,11 +1362,10 @@ function PunktwerteDialog({
             <option value="V">SGB V – Krankenversicherung</option>
           </select>
         </div>
-        <Input
+        <AivioDatePicker
           label="Gültig ab"
-          type="date"
-          value={form.gueltigAb}
-          onChange={(e) => set("gueltigAb", e.target.value)}
+          value={form.gueltigAb ? new Date(form.gueltigAb) : null}
+          onChange={(date) => set("gueltigAb", date ? date.toISOString().split("T")[0] || "" : "")}
         />
         <Input
           label="Punktwert in EUR"
@@ -2200,28 +2200,27 @@ function FuhrparkTab({ onSaved }: { onSaved: (msg: string) => void }) {
                 </select>
               </div>
               <div>
-                <label htmlFor="driver-valid-from" className="block text-sm font-medium mb-1">
-                  Gültig ab
-                </label>
-                <input
-                  id="driver-valid-from"
-                  type="date"
-                  value={driverForm.validFrom}
-                  onChange={(e) => setDriverForm({ ...driverForm, validFrom: e.target.value })}
-                  className="w-full border rounded px-3 py-2"
-                  required
+                <AivioDatePicker
+                  label="Gültig ab"
+                  value={driverForm.validFrom ? new Date(driverForm.validFrom) : null}
+                  onChange={(date) =>
+                    setDriverForm({
+                      ...driverForm,
+                      validFrom: date ? date.toISOString().split("T")[0] || "" : "",
+                    })
+                  }
                 />
               </div>
               <div>
-                <label htmlFor="driver-valid-to" className="block text-sm font-medium mb-1">
-                  Gültig bis (optional)
-                </label>
-                <input
-                  id="driver-valid-to"
-                  type="date"
-                  value={driverForm.validTo}
-                  onChange={(e) => setDriverForm({ ...driverForm, validTo: e.target.value })}
-                  className="w-full border rounded px-3 py-2"
+                <AivioDatePicker
+                  label="Gültig bis (optional)"
+                  value={driverForm.validTo ? new Date(driverForm.validTo) : null}
+                  onChange={(date) =>
+                    setDriverForm({
+                      ...driverForm,
+                      validTo: date ? date.toISOString().split("T")[0] || "" : "",
+                    })
+                  }
                 />
               </div>
               <div>

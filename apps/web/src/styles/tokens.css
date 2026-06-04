@@ -33,8 +33,7 @@
   /* Toggle Switch Tokens — BG v1.0.12 */
   --toggle-track-on: #0a0a0f;
   --toggle-track-off: #cbd5e1;
-  --toggle-thumb-on: #ffffff;
-  --toggle-thumb-off: #ffffff;
+  --toggle-thumb: #ffffff;
 
   /* AI Gradient (ONLY for .btn-ai) */
   --ai-gradient: linear-gradient(
@@ -114,8 +113,7 @@
   --form-ring: var(--brand-ink);
   --toggle-track-on: var(--brand-ink);
   --toggle-track-off: var(--gray-300);
-  --toggle-thumb-on: var(--white);
-  --toggle-thumb-off: var(--white);
+  --toggle-thumb: var(--white);
 
   /* KPI Card — BG v1.0.11: 8px radius, 12px (4px-grid) padding */
   --radius-kpi-card: 8px;
@@ -126,43 +124,43 @@
   --map-marker-bg: #1a5f7a;
   --map-marker-text: #ffffff;
 
-  /* Status-Pille — BG v1.0.12 WCAG AA Compliant (Outline Pattern) */
-  /* Live/Active: Light green bg, dark green text, green border — 4.84:1 contrast */
-  --status-live-bg: #ecfdf5;
-  --status-live-text: #047857;
-  --status-live-border: #10b981;
-
-  /* Active (same as live) */
-  --status-active-bg: #ecfdf5;
-  --status-active-text: #047857;
+  /* Status-Pille — BG v1.0.12 Audit-Fix */
+  /* Aktiv (live/tour-in-progress): #10B981 BG + white text */
+  --status-active-bg: #10b981;
+  --status-active-text: #ffffff;
   --status-active-border: #10b981;
 
-  /* Inaktiv/Abgeschlossen: Light gray bg, dark gray text */
-  --status-inactive-bg: #f3f4f6;
+  /* Inaktiv/Abgeschlossen: gray-200 BG + gray-700 text */
+  --status-inactive-bg: #e5e7eb;
   --status-inactive-text: #374151;
-  --status-inactive-border: #9ca3af;
+  --status-inactive-border: #e5e7eb;
 
-  /* Draft/Entwurf: Light yellow bg, dark amber text */
+  /* Draft/Entwurf */
   --status-draft-bg: #fef3c7;
-  --status-draft-text: #78350f;
+  --status-draft-text: #92400e;
   --status-draft-border: #fcd34d;
 
-  /* Planned/Geplant: Light blue bg, dark blue text */
+  /* Planned/Geplant */
   --status-planned-bg: #dbeafe;
-  --status-planned-text: #1e3a8a;
+  --status-planned-text: #1e40af;
   --status-planned-border: #93c5fd;
 
-  /* Kritisch/Konflikt: Light red bg, dark red text — 5.94:1 contrast */
-  --status-conflict-bg: #fef2f2;
-  --status-conflict-text: #b91c1c;
+  /* Live (same as active): #10B981 BG + white text */
+  --status-live-bg: #10b981;
+  --status-live-text: #ffffff;
+  --status-live-border: #10b981;
+
+  /* Kritisch/Konflikt: #EF4444 BG + white text */
+  --status-conflict-bg: #ef4444;
+  --status-conflict-text: #ffffff;
   --status-conflict-border: #ef4444;
 
-  /* Waiting/Wartet: Light orange bg, dark orange text */
+  /* Waiting/Wartet */
   --status-waiting-bg: #fff7ed;
-  --status-waiting-text: #7c2d12;
+  --status-waiting-text: #9a3412;
   --status-waiting-border: #fed7aa;
 
-  /* Upcoming: Light green bg, dark green text */
+  /* Upcoming */
   --status-upcoming-bg: #f0fdf4;
   --status-upcoming-text: #047857;
   --status-upcoming-border: #34d399;
@@ -201,17 +199,98 @@
 
   /* Brand Guide v1.0.11 — Rainbow Gradient Border (Kap. 03) */
   --ai-gradient-border: conic-gradient(
-    from 0deg at 50% 50%,
-    #ff006e 0deg,
-    #ff4500 45deg,
-    #ff9900 90deg,
-    #ffd700 135deg,
-    #00dd44 180deg,
-    #00bbff 225deg,
-    #7b2fff 270deg,
-    #ff006e 315deg,
-    #ff006e 360deg
+    #ff006e,
+    #ff4500,
+    #ff9900,
+    #ffd700,
+    #00dd44,
+    #00bbff,
+    #7b2fff,
+    #ff006e
   );
   --ai-border-radius: 10px;
   --ai-border-padding: 2px;
+}
+
+/* Rainbow Gradient Border Button Style — for KI-Tourenplanung */
+.btn-ai--border {
+  position: relative;
+  background: transparent;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+  background-image: linear-gradient(transparent, transparent);
+  border-radius: var(--ai-border-radius);
+  padding: var(--space-2) var(--space-4);
+  color: var(--brand-ink);
+  font-weight: 600;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  cursor: pointer;
+  min-height: 44px;
+  min-width: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  white-space: nowrap;
+  transition: opacity 0.2s ease;
+  overflow: hidden;
+}
+
+.btn-ai--border::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: var(--ai-border-radius);
+  padding: var(--ai-border-padding);
+  background: var(--ai-gradient-border);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+}
+
+.btn-ai--border::after {
+  content: "";
+  position: absolute;
+  inset: -10% -50%;
+  height: 200%;
+  width: 200%;
+  background: conic-gradient(transparent, var(--ai-gradient-border), transparent 30%);
+  animation: ai-border-swing 4s linear infinite;
+  opacity: 0;
+}
+
+.btn-ai--border:hover {
+  opacity: 0.9;
+}
+
+.btn-ai--border:active {
+  transform: scale(0.98);
+}
+
+.btn-ai--border:focus-visible {
+  outline: 2px solid var(--brand-ink);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn-ai--border {
+    transition: none;
+  }
+  .btn-ai--border::after {
+    animation: none;
+  }
+}
+
+@keyframes ai-border-swing {
+  0% {
+    transform: rotate(-35deg);
+  }
+  50% {
+    transform: rotate(35deg);
+  }
+  100% {
+    transform: rotate(-35deg);
+  }
 }

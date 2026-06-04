@@ -1,5 +1,6 @@
 "use client";
 
+import { BiografieTab } from "@/components/dementia";
 import { PflegedokuTab } from "@/components/kv/PflegedokuTab";
 import { LeistungsplanungWorkbench } from "@/components/leistungsplanung/LeistungsplanungWorkbench";
 import { AddressAutocomplete } from "@/components/molecules/AddressAutocomplete";
@@ -10,14 +11,14 @@ import { LanguageMultiSelect } from "@/components/molecules/LanguageMultiSelect"
 import { PflegegradVerlauf } from "@/components/molecules/PflegegradVerlauf";
 import { ÄrzteSection } from "@/components/molecules/ärzte";
 import { LANGUAGES } from "@/components/nutzerverwaltung/EditUserModal";
-import { BiografieTab } from "@/components/dementia";
+import { AivioDatePicker } from "@/components/ui/AivioDatePicker";
+import { LeistungsgrundlagePill, PflegegradBadge } from "@/components/ui/PflegegradBadge";
 import { StatusPill } from "@/components/ui/StatusPill";
-import { PflegegradBadge, LeistungsgrundlagePill } from "@/components/ui/PflegegradBadge";
+import { Toaster, toast } from "@/components/ui/Toaster";
 import { useTenant } from "@/contexts/TenantContext";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
-import { Toaster, toast } from "@/components/ui/Toaster";
 
 type StatusFilter = "all" | "active" | "interessent" | "archiv";
 type KlientStatus = "active" | "interessent" | "archiv";
@@ -85,7 +86,11 @@ interface Klient {
   notes?: string;
   diagnosen?: { code: string; name: string }[];
   kostentraegerSelbstanteil?: "selbst" | "kontakt";
-  pflegegradVerlauf?: { pflegeGrad: string; gueltigAb: string; gueltigBis?: string }[];
+  pflegegradVerlauf?: {
+    pflegeGrad: string;
+    gueltigAb: string;
+    gueltigBis?: string;
+  }[];
   spokenLanguages?: string[];
 }
 
@@ -892,11 +897,12 @@ function StammdatenTab({
               value={editData.nachname}
               onChange={(v) => updateField("nachname", v)}
             />
-            <EditRow
+            <AivioDatePicker
               label="Geburtsdatum"
-              type="date"
-              value={editData.geburtsdatum}
-              onChange={(v) => updateField("geburtsdatum", v)}
+              value={editData.geburtsdatum ? new Date(editData.geburtsdatum) : null}
+              onChange={(date) =>
+                updateField("geburtsdatum", date ? date.toISOString().split("T")[0] || "" : "")
+              }
             />
             <div className="flex items-center justify-between gap-4 px-4 py-2.5">
               <span className="text-xs text-gray-500 shrink-0">adresse</span>
@@ -1078,9 +1084,18 @@ function StammdatenTab({
               <div className="flex flex-col gap-1.5">
                 {(
                   [
-                    { label: "Patientenverfügung", key: "patientenverfuegung" as const },
-                    { label: "Vorsorgevollmacht", key: "vorsorgevollmacht" as const },
-                    { label: "Betreuungsverfügung", key: "betreuungsverfuegung" as const },
+                    {
+                      label: "Patientenverfügung",
+                      key: "patientenverfuegung" as const,
+                    },
+                    {
+                      label: "Vorsorgevollmacht",
+                      key: "vorsorgevollmacht" as const,
+                    },
+                    {
+                      label: "Betreuungsverfügung",
+                      key: "betreuungsverfuegung" as const,
+                    },
                   ] as const
                 ).map(({ label, key }) => {
                   const vorhanden = legalDocs?.[key];
@@ -1541,7 +1556,11 @@ function AbrechnungSection({
                 inputClass="w-full px-3 py-1.5 bg-gray-50 border border-gray-200 rounded text-sm text-right focus:outline-none focus:ring-2 focus:ring-brand-ink"
                 onChange={(v) => setLocalData((p) => ({ ...p, krankenkasse: v }))}
                 onSelect={(name, id) =>
-                  setLocalData((p) => ({ ...p, krankenkasse: name, kostentraegerId: id }))
+                  setLocalData((p) => ({
+                    ...p,
+                    krankenkasse: name,
+                    kostentraegerId: id,
+                  }))
                 }
               />
             </div>
@@ -1888,31 +1907,16 @@ function VersorgungshistorieSection({ patientId }: { patientId: string }) {
                 ))}
               </select>
             </div>
-            <div>
-              <label htmlFor="interruption-start" className="block text-xs text-gray-500 mb-1">
-                Von
-              </label>
-              <input
-                id="interruption-start"
-                type="date"
-                value={startDate}
-                onChange={(e) => setStartDate(e.target.value)}
-                className="w-full px-3 py-1.5 bg-white border border-gray-200 rounded text-sm focus:outline-none focus:ring-2 focus:ring-brand-ink"
-              />
-            </div>
-            <div>
-              <label htmlFor="interruption-end" className="block text-xs text-gray-500 mb-1">
-                Bis (optional)
-              </label>
-              <input
-                id="interruption-end"
-                type="date"
-                value={endDate}
-                onChange={(e) => setEndDate(e.target.value)}
-                className="w-full px-3 py-1.5 bg-white border border-gray-200 rounded text-sm focus:outline-none focus:ring-2 focus:ring-brand-ink"
-                placeholder="Leer = noch aktiv"
-              />
-            </div>
+            <AivioDatePicker
+              label="Von"
+              value={startDate ? new Date(startDate) : null}
+              onChange={(date) => setStartDate(date ? date.toISOString().split("T")[0] || "" : "")}
+            />
+            <AivioDatePicker
+              label="Bis (optional)"
+              value={endDate ? new Date(endDate) : null}
+              onChange={(date) => setEndDate(date ? date.toISOString().split("T")[0] || "" : "")}
+            />
             <div>
               <label htmlFor="interruption-notes" className="block text-xs text-gray-500 mb-1">
                 Notiz {newType === "SONSTIGES" && <span className="text-red-500">*</span>}

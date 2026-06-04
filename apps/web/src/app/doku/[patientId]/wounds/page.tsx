@@ -2,7 +2,7 @@
 "use client";
 
 import { OfflineIndicator } from "@/components/offline-indicator";
-import { docClient } from "@/lib/api/documentation";
+import { AivioDatePicker } from "@/components/ui/AivioDatePicker";
 import { Bandage } from "lucide-react";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -277,18 +277,15 @@ export default function WoundsPage() {
             </div>
 
             <div>
-              <label
-                htmlFor="assessment-date"
-                className="block text-xs font-medium text-gray-700 mb-1"
-              >
-                Datum der Erfassung
-              </label>
-              <input
-                id="assessment-date"
-                type="date"
-                value={form.assessmentDate}
-                onChange={(e) => setForm({ ...form, assessmentDate: e.target.value })}
-                className="w-full p-3 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-transparent"
+              <AivioDatePicker
+                label="Datum der Erfassung"
+                value={form.assessmentDate ? new Date(form.assessmentDate) : null}
+                onChange={(date) =>
+                  setForm({
+                    ...form,
+                    assessmentDate: date ? date.toISOString().split("T")[0] : "",
+                  })
+                }
               />
             </div>
 

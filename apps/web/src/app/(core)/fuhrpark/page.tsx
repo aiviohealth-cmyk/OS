@@ -2,6 +2,7 @@
 
 import { Button } from "@/components/atoms/Button";
 import { Input } from "@/components/atoms/Input";
+import { AivioDatePicker } from "@/components/ui/AivioDatePicker";
 import {
   type Vehicle,
   type VehicleDriverAssignment,
@@ -645,7 +646,12 @@ export default function FuhrparkPage() {
                   id="edit-vehicle-name"
                   type="text"
                   value={editingVehicle.name}
-                  onChange={(e) => setEditingVehicle({ ...editingVehicle, name: e.target.value })}
+                  onChange={(e) =>
+                    setEditingVehicle({
+                      ...editingVehicle,
+                      name: e.target.value,
+                    })
+                  }
                   className="w-full border rounded px-3 py-2"
                   required
                 />
@@ -659,7 +665,10 @@ export default function FuhrparkPage() {
                   type="text"
                   value={editingVehicle.licensePlate || ""}
                   onChange={(e) =>
-                    setEditingVehicle({ ...editingVehicle, licensePlate: e.target.value })
+                    setEditingVehicle({
+                      ...editingVehicle,
+                      licensePlate: e.target.value,
+                    })
                   }
                   className="w-full border rounded px-3 py-2"
                 />
@@ -774,7 +783,12 @@ export default function FuhrparkPage() {
                   id="logbook-startedAt"
                   type="datetime-local"
                   value={logbookForm.startedAt}
-                  onChange={(e) => setLogbookForm({ ...logbookForm, startedAt: e.target.value })}
+                  onChange={(e) =>
+                    setLogbookForm({
+                      ...logbookForm,
+                      startedAt: e.target.value,
+                    })
+                  }
                   className="w-full border rounded px-3 py-2"
                   required
                 />
@@ -787,7 +801,12 @@ export default function FuhrparkPage() {
                   id="logbook-mileage"
                   type="number"
                   value={logbookForm.startMileage}
-                  onChange={(e) => setLogbookForm({ ...logbookForm, startMileage: e.target.value })}
+                  onChange={(e) =>
+                    setLogbookForm({
+                      ...logbookForm,
+                      startMileage: e.target.value,
+                    })
+                  }
                   className="w-full border rounded px-3 py-2"
                 />
               </div>
@@ -842,28 +861,27 @@ export default function FuhrparkPage() {
                 </select>
               </div>
               <div>
-                <label htmlFor="driver-valid-from" className="block text-sm font-medium mb-1">
-                  Gültig ab
-                </label>
-                <input
-                  id="driver-valid-from"
-                  type="date"
-                  value={driverForm.validFrom}
-                  onChange={(e) => setDriverForm({ ...driverForm, validFrom: e.target.value })}
-                  className="w-full border rounded px-3 py-2"
-                  required
+                <AivioDatePicker
+                  label="Gültig ab"
+                  value={driverForm.validFrom ? new Date(driverForm.validFrom) : null}
+                  onChange={(date) =>
+                    setDriverForm({
+                      ...driverForm,
+                      validFrom: date ? date.toISOString().split("T")[0] || "" : "",
+                    })
+                  }
                 />
               </div>
               <div>
-                <label htmlFor="driver-valid-to" className="block text-sm font-medium mb-1">
-                  Gültig bis (optional)
-                </label>
-                <input
-                  id="driver-valid-to"
-                  type="date"
-                  value={driverForm.validTo}
-                  onChange={(e) => setDriverForm({ ...driverForm, validTo: e.target.value })}
-                  className="w-full border rounded px-3 py-2"
+                <AivioDatePicker
+                  label="Gültig bis (optional)"
+                  value={driverForm.validTo ? new Date(driverForm.validTo) : null}
+                  onChange={(date) =>
+                    setDriverForm({
+                      ...driverForm,
+                      validTo: date ? date.toISOString().split("T")[0] || "" : "",
+                    })
+                  }
                 />
               </div>
               <div>

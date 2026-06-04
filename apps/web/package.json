@@ -2,7 +2,7 @@
   "name": "@aivio/web",
   "version": "0.0.1",
   "private": true,
-  "description": "Aivio Health Frontend – Next.js 15 + React 19",
+  "description": "Aivio Health Frontend \u2013 Next.js 15 + React 19",
   "scripts": {
     "dev": "next dev --port 3000",
     "build": "next build",
@@ -45,7 +45,9 @@
     "recharts": "^2.13.0",
     "sonner": "^1.7.1",
     "uuid": "^11.0.0",
-    "zod": "^3.23.8"
+    "zod": "^3.23.8",
+    "date-fns": "^4.4.0",
+    "react-day-picker": "9"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.10.1",
