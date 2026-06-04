@@ -11,6 +11,11 @@ on:
         options:
           - staging
           - production
+      waiting_issue_id:
+        description: "Paperclip issue ID to resume after completion"
+        required: false
+        default: ""
+        type: string
 
 env:
   STAGING_HOST: 178.105.36.41
@@ -43,6 +48,7 @@ jobs:
           username: root
           key: ${{ secrets.STAGING_SSH_KEY }}
           timeout: 1800s
+          command_timeout: 25m
           envs: PAPERCLIP_ALERTMANAGER_WEBHOOK_TOKEN,GRAFANA_ADMIN_PASSWORD
           script: |
             set -e
@@ -76,6 +82,33 @@ jobs:
             echo " (token is set)"
 
             echo "✅ Monitoring stack deployed"
+
+      - name: Notify Paperclip — Deploy complete
+        if: always()
+        env:
+          PAPERCLIP_CI_WEBHOOK_SECRET: ${{ secrets.PAPERCLIP_CI_WEBHOOK_SECRET }}
+          PAPERCLIP_API_URL: ${{ secrets.PAPERCLIP_API_URL }}
+          DEPLOY_STATUS: ${{ job.status }}
+          WAITING_ISSUE: ${{ inputs.waiting_issue_id }}
+        run: |
+          if [ -z "$PAPERCLIP_CI_WEBHOOK_SECRET" ] || [ -z "$PAPERCLIP_API_URL" ]; then
+            echo "PAPERCLIP_CI_WEBHOOK_SECRET or PAPERCLIP_API_URL not configured - skipping"
+            exit 0
+          fi
+          PAYLOAD=$(jq -n \
+            --arg event "workflow_complete" \
+            --arg workflow "deploy-monitoring" \
+            --arg status "$DEPLOY_STATUS" \
+            --arg sha "${{ github.sha }}" \
+            --arg branch "${{ github.ref_name }}" \
+            --arg issue_id "${WAITING_ISSUE:-}" \
+            '{event:$event,workflow:$workflow,status:$status,sha:$sha,branch:$branch,waiting_issue_id:$issue_id}')
+          curl -sf -X POST "${PAPERCLIP_API_URL}/api/routine-triggers/public/${{ secrets.PAPERCLIP_CI_TRIGGER_ID }}/fire" \
+            -H "Authorization: Bearer $PAPERCLIP_CI_WEBHOOK_SECRET" \
+            -H "Content-Type: application/json" \
+            -d "$PAYLOAD" \
+            && echo "Paperclip CI notification sent" \
+            || echo "Paperclip CI notification failed (non-blocking)"
 
   deploy-monitoring-production:
     name: Deploy Monitoring (Production)
@@ -103,6 +136,7 @@ jobs:
           username: root
           key: ${{ secrets.PROD_SSH_KEY }}
           timeout: 1800s
+          command_timeout: 25m
           envs: PAPERCLIP_ALERTMANAGER_WEBHOOK_TOKEN,GRAFANA_ADMIN_PASSWORD
           script: |
             set -e
@@ -136,3 +170,30 @@ jobs:
             echo " (token is set)"
 
             echo "✅ Monitoring stack deployed"
+
+      - name: Notify Paperclip — Deploy complete
+        if: always()
+        env:
+          PAPERCLIP_CI_WEBHOOK_SECRET: ${{ secrets.PAPERCLIP_CI_WEBHOOK_SECRET }}
+          PAPERCLIP_API_URL: ${{ secrets.PAPERCLIP_API_URL }}
+          DEPLOY_STATUS: ${{ job.status }}
+          WAITING_ISSUE: ${{ inputs.waiting_issue_id }}
+        run: |
+          if [ -z "$PAPERCLIP_CI_WEBHOOK_SECRET" ] || [ -z "$PAPERCLIP_API_URL" ]; then
+            echo "PAPERCLIP_CI_WEBHOOK_SECRET or PAPERCLIP_API_URL not configured - skipping"
+            exit 0
+          fi
+          PAYLOAD=$(jq -n \
+            --arg event "workflow_complete" \
+            --arg workflow "deploy-monitoring" \
+            --arg status "$DEPLOY_STATUS" \
+            --arg sha "${{ github.sha }}" \
+            --arg branch "${{ github.ref_name }}" \
+            --arg issue_id "${WAITING_ISSUE:-}" \
+            '{event:$event,workflow:$workflow,status:$status,sha:$sha,branch:$branch,waiting_issue_id:$issue_id}')
+          curl -sf -X POST "${PAPERCLIP_API_URL}/api/routine-triggers/public/${{ secrets.PAPERCLIP_CI_TRIGGER_ID }}/fire" \
+            -H "Authorization: Bearer $PAPERCLIP_CI_WEBHOOK_SECRET" \
+            -H "Content-Type: application/json" \
+            -d "$PAYLOAD" \
+            && echo "Paperclip CI notification sent" \
+            || echo "Paperclip CI notification failed (non-blocking)"
