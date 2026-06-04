@@ -1,5 +1,6 @@
 // @ts-nocheck
 import { type ServiceRecord, billingClient } from "@/lib/api/billing";
+import { AivioDatePicker } from "@/components/ui/AivioDatePicker";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 
@@ -206,7 +207,7 @@ export function ServiceRecordingScreen({
             <button
               type="button"
               onClick={() => setQuantity(Math.max(1, quantity - 1))}
-              className="px-3 py-2 bg-gray-200 rounded font-medium"
+              className="px-3 py-2 bg-gray-200 rounded font-medium min-h-[44px] min-w-[44px]"
             >
               −
             </button>
@@ -214,12 +215,12 @@ export function ServiceRecordingScreen({
               type="number"
               value={quantity}
               onChange={(e) => setQuantity(Math.max(1, Number.parseInt(e.target.value, 10) || 1))}
-              className="flex-1 px-3 py-2 border border-gray-300 rounded-lg text-center"
+              className="flex-1 px-3 py-2 border border-gray-300 rounded-lg text-center min-h-[44px]"
             />
             <button
               type="button"
               onClick={() => setQuantity(quantity + 1)}
-              className="px-3 py-2 bg-gray-200 rounded font-medium"
+              className="px-3 py-2 bg-gray-200 rounded font-medium min-h-[44px] min-w-[44px]"
             >
               +
             </button>

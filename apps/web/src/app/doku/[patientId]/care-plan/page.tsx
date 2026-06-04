@@ -1,6 +1,7 @@
 "use client";
 
 import { SignatureCapture } from "@/components/doku/signature-capture";
+import { ArrowLeft } from "lucide-react";
 import { OfflineIndicator } from "@/components/offline-indicator";
 import { AivioDatePicker } from "@/components/ui/AivioDatePicker";
 import { docClient } from "@/lib/api/documentation";
@@ -144,7 +145,7 @@ export default function CarePlanPage() {
           onClick={() => router.back()}
           className="text-gray-600 hover:text-gray-900 p-1"
         >
-          &#8592;
+          <ArrowLeft className="w-4 h-4" />
         </button>
         <div className="flex-1">
           <h1 className="text-lg font-semibold text-gray-900">Maßnahmenplan</h1>

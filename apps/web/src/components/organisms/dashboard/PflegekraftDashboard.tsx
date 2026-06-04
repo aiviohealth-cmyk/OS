@@ -5,6 +5,7 @@ import type React from "react";
 import { useEffect, useState } from "react";
 import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from "recharts";
 import { ReassessmentBadge } from "@/components/pflegedoku/ReassessmentBadge";
+import { AlertTriangle, CheckCircle, Loader2 } from "lucide-react";
 
 const EMPTY_CARD_STYLE: React.CSSProperties = {
   border: "1.5px dashed #d4d4d4",
@@ -60,7 +61,7 @@ export function PflegekraftDashboard() {
   const deltaMinutes = kpis?.zeitkonto.deltaMinutes ?? 0;
 
   return (
-    <div className="min-h-screen bg-surface-warm-1 dark:bg-gray-950">
+    <div className="min-h-screen bg-brand-mist dark:bg-gray-950">
       <div className="sticky top-0 z-20 bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-700 px-4 sm:px-6 py-4">
         <div className="flex items-center justify-between">
           <h1 className="text-xl font-semibold text-gray-900 dark:text-gray-50">Mein Dashboard</h1>
@@ -72,7 +73,7 @@ export function PflegekraftDashboard() {
 
       {loading ? (
         <div className="flex items-center justify-center h-64">
-          <p className="text-gray-400">Laden…</p>
+          <Loader2 className="w-8 h-8 animate-spin text-gray-400" />
         </div>
       ) : (
         <div className="p-4 sm:p-6 space-y-6">
@@ -155,9 +156,7 @@ export function PflegekraftDashboard() {
           {(kpis?.dokuLuecken.count ?? 0) > 0 && (
             <div className="bg-amber-50 dark:bg-amber-950 border border-amber-200 dark:border-amber-800 rounded-xl p-4">
               <div className="flex items-start gap-3">
-                <span className="text-amber-500 text-lg shrink-0" aria-hidden>
-                  ⚠
-                </span>
+                <AlertTriangle className="text-amber-500 w-6 h-6 shrink-0" aria-hidden />
                 <div>
                   <p className="font-semibold text-amber-800 dark:text-amber-200">
                     {kpis?.dokuLuecken.count} Dokumentationslücken
@@ -173,9 +172,7 @@ export function PflegekraftDashboard() {
           {(kpis?.dokuLuecken.count ?? 0) === 0 && (
             <div className="bg-green-50 dark:bg-green-950 border border-green-200 dark:border-green-800 rounded-xl p-4">
               <div className="flex items-center gap-3">
-                <span className="text-green-500 text-lg" aria-hidden>
-                  ✓
-                </span>
+                <CheckCircle className="text-green-500 w-6 h-6" aria-hidden />
                 <p className="font-semibold text-green-800 dark:text-green-200">
                   Dokumentation vollständig
                 </p>

@@ -4,6 +4,7 @@ import { apiClient } from "@/lib/api/client";
 import type React from "react";
 import { useEffect, useState } from "react";
 import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from "recharts";
+import { AlertTriangle, CheckCircle, Loader2, BarChart2 } from "lucide-react";
 
 const EMPTY_CARD_STYLE: React.CSSProperties = {
   border: "1.5px dashed #d4d4d4",
@@ -69,7 +70,7 @@ export function PDLDashboard() {
   const ampel = kpis ? AMPEL_COLORS[kpis.tourStatus.ampel] : AMPEL_COLORS.green;
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-950">
+    <div className="min-h-screen bg-brand-mist dark:bg-gray-950">
       <div className="sticky top-0 z-20 bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-700 px-4 sm:px-6 py-4">
         <div className="flex items-center justify-between">
           <h1 className="text-xl font-semibold text-gray-900 dark:text-gray-50">PDL-Cockpit</h1>
@@ -77,20 +78,7 @@ export function PDLDashboard() {
             href="/dashboard/risiko-cockpit"
             className="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium text-brand-ink hover:text-brand-slate dark:text-brand-ink dark:hover:text-gray-300 hover:bg-brand-mist dark:hover:bg-gray-800 rounded-lg transition-colors"
           >
-            <svg
-              className="w-4 h-4"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-              aria-hidden="true"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"
-              />
-            </svg>
+            <BarChart2 className="w-4 h-4" aria-hidden />
             Risiko-Cockpit
           </a>
         </div>
@@ -98,7 +86,7 @@ export function PDLDashboard() {
 
       {loading ? (
         <div className="flex items-center justify-center h-64">
-          <p className="text-gray-400">Laden…</p>
+          <Loader2 className="w-8 h-8 animate-spin text-gray-400" />
         </div>
       ) : (
         <div className="p-4 sm:p-6 space-y-6">
@@ -242,9 +230,7 @@ export function PDLDashboard() {
           {(kpis?.paragraph37.faellig ?? 0) > 0 && (
             <div className="bg-amber-50 dark:bg-amber-950 border border-amber-200 dark:border-amber-800 rounded-xl p-4">
               <div className="flex items-start gap-3">
-                <span className="text-amber-500 text-lg shrink-0" aria-hidden>
-                  ⚠
-                </span>
+                <AlertTriangle className="text-amber-500 w-6 h-6 shrink-0" aria-hidden />
                 <div>
                   <p className="font-semibold text-amber-800 dark:text-amber-200">
                     §37.3 — {kpis?.paragraph37.faellig} fällig, {kpis?.paragraph37.geplant} geplant

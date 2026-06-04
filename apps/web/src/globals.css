@@ -138,7 +138,7 @@
     height: 200%;
     width: 200%;
     background: conic-gradient(transparent, var(--ai-gradient-border), transparent 30%);
-    animation: ai-border-swing 4s linear infinite;
+    animation: ai-border-swing 3s ease-in-out infinite;
     opacity: 0.4;
     z-index: 1;
   }
@@ -262,16 +262,16 @@
   animation: breathing-ring 2.5s ease-in-out infinite;
 }
 
-/* Pendulum swing animation for KI-Optimierung button (Brand Guide v1.0.12) */
+/* Pendulum swing animation for KI-Optimierung button (Brand Guide v1.0.14) */
 @keyframes swing {
   0% {
-    transform: rotate(-10deg);
+    transform: rotate(-35deg);
   }
   50% {
-    transform: rotate(10deg);
+    transform: rotate(35deg);
   }
   100% {
-    transform: rotate(-10deg);
+    transform: rotate(-35deg);
   }
 }
 
@@ -283,4 +283,63 @@
   .animate-swing {
     animation: none;
   }
+}
+
+/* React Day Picker - Brand Guide v1.0.13 D2 Token Mapping */
+.rdp-root {
+  --rdp-accent-color: var(--brand-ink);
+  --rdp-accent-background-color: var(--brand-ink);
+  --rdp-today-color: var(--brand-ink);
+  --rdp-day-height: 44px;
+  --rdp-day-width: 44px;
+  --rdp-day_button-border-radius: 8px;
+  font-family: Inter, -apple-system, sans-serif;
+}
+.rdp-month_caption {
+  background: var(--brand-ink);
+  color: #fff;
+  padding: 12px 16px;
+  border-radius: 12px 12px 0 0;
+  font-weight: 600;
+}
+.rdp-nav button {
+  color: #fff;
+  background: transparent;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+}
+.rdp-weekday {
+  color: var(--gray-500);
+  font-size: 12px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.rdp-day_button {
+  border-radius: 8px;
+  color: var(--brand-ink);
+}
+.rdp-day_button:hover:not([disabled]) {
+  background: var(--gray-50);
+}
+.rdp-selected .rdp-day_button {
+  background: var(--brand-ink);
+  color: #fff;
+  font-weight: 600;
+}
+.rdp-today:not(.rdp-selected) .rdp-day_button {
+  background: var(--brand-mist);
+  color: var(--brand-ink);
+  font-weight: 600;
+}
+.rdp-disabled .rdp-day_button {
+  color: var(--gray-400);
+  cursor: not-allowed;
+}
+.rdp-outside .rdp-day_button {
+  color: var(--gray-300);
+}
+.rdp-range_middle .rdp-day_button {
+  background: var(--brand-mist);
 }

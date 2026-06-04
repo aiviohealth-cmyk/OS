@@ -22,6 +22,8 @@ import { QualificationBadge } from "./QualificationBadge";
 import { TourColumn } from "./TourColumn";
 import { UnplannedPanel } from "./UnplannedPanel";
 import { VisitDragCard } from "./VisitDragCard";
+import { SegmentedControl } from "@/components/ui/SegmentedControl";
+import { LayoutGrid, List } from "@/components/icons/lucide-compat";
 
 const UNPLANNED_ID = "unplanned";
 
@@ -42,6 +44,7 @@ export function PlanningBoard() {
   const [selectedDate, setSelectedDate] = useState(today);
   const [showNewTour, setShowNewTour] = useState(false);
   const [warningDialog, setWarningDialog] = useState<WarningDialog | null>(null);
+  const [viewMode, setViewMode] = useState<"list" | "grid">("grid");
 
   const {
     tours,
@@ -188,6 +191,15 @@ export function PlanningBoard() {
           </div>
 
           <div className="flex items-center gap-2">
+            <SegmentedControl
+              aria-label="Ansicht umschalten"
+              options={[
+                { value: "grid", label: "Karte", icon: <LayoutGrid className="w-4 h-4" /> },
+                { value: "list", label: "Liste", icon: <List className="w-4 h-4" /> },
+              ]}
+              value={viewMode}
+              onChange={(v) => setViewMode(v as "list" | "grid")}
+            />
             <input
               type="date"
               value={selectedDate}

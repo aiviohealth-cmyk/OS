@@ -1,6 +1,8 @@
 // @ts-nocheck
 "use client";
 
+import { ArrowLeft } from "lucide-react";
+
 import { OfflineIndicator } from "@/components/offline-indicator";
 import { type OfflineExpertAssessment, saveExpertAssessmentOffline } from "@/lib/offline/vitals-db";
 import { Bandage } from "lucide-react";
@@ -338,7 +340,7 @@ export default function ExpertStandardPage() {
           onClick={() => router.back()}
           className="text-gray-600 hover:text-gray-900 p-1"
         >
-          &#8592;
+          <ArrowLeft className="w-4 h-4" />
         </button>
         <div className="flex-1">
           <h1 className="text-lg font-semibold text-gray-900">{STANDARD_LABELS[standard]}</h1>

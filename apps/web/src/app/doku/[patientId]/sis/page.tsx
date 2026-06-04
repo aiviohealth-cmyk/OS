@@ -1,6 +1,7 @@
 // @ts-nocheck
 "use client";
 
+import { ArrowLeft } from "lucide-react";
 import { OfflineIndicator } from "@/components/offline-indicator";
 import { docClient } from "@/lib/api/documentation";
 import { useParams, useRouter } from "next/navigation";
@@ -157,7 +158,7 @@ export default function SISPage() {
           onClick={() => router.back()}
           className="text-gray-600 hover:text-gray-900 p-1"
         >
-          &#8592;
+          <ArrowLeft className="w-4 h-4" />
         </button>
         <div className="flex-1">
           <h1 className="text-lg font-semibold text-gray-900">SIS-Assessment</h1>

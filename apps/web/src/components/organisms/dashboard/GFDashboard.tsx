@@ -7,7 +7,7 @@ import {
   useReassessmentTasks,
   type ReassessmentTask as ReassessmentTaskType,
 } from "@/hooks/useReassessmentTasks";
-import { CalendarOff, CheckSquare } from "lucide-react";
+import { CalendarOff, CheckSquare, Loader2 } from "lucide-react";
 import type React from "react";
 import { useCallback, useEffect, useRef, useState } from "react";
 
@@ -638,14 +638,14 @@ export function GFDashboard() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-gray-50 dark:bg-gray-950 flex items-center justify-center">
-        <p className="text-gray-500 dark:text-gray-400">Lade Dashboard…</p>
+      <div className="min-h-screen bg-brand-mist dark:bg-gray-950 flex items-center justify-center">
+        <Loader2 className="w-8 h-8 animate-spin text-gray-400" />
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-950 flex flex-col">
+    <div className="min-h-screen bg-brand-mist dark:bg-gray-950 flex flex-col">
       {/* Header */}
       <div className="sticky top-0 z-20 bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-700 px-4 sm:px-6">
         <div className="flex items-center justify-between py-3">

@@ -8,7 +8,8 @@ import { SyncErrorModal } from "../organisms/SyncErrorModal";
 import { TourCard } from "../organisms/TourCard";
 import { StatusPill } from "../ui/StatusPill";
 import { AIButton } from "../ui/AIButton";
-import { Sparkles } from "../icons/lucide-compat";
+import { SegmentedControl } from "../ui/SegmentedControl";
+import { Sparkles, List, LayoutGrid } from "../icons/lucide-compat";
 
 class ErrorBoundary extends React.Component<{ children: React.ReactNode }, { hasError: boolean }> {
   constructor(props: { children: React.ReactNode }) {
@@ -46,6 +47,7 @@ const DailySchedule: React.FC = () => {
   const [expandedTaskId, setExpandedTaskId] = useState<string | null>(null);
   const [showSyncErrorModal, setShowSyncErrorModal] = useState(false);
   const [isRetrySyncing, setIsRetrySyncing] = useState(false);
+  const [viewMode, setViewMode] = useState<"list" | "grid">("list");
 
   const todaysTasks = schedule.getTodaysTasks();
   const completedCount = todaysTasks.filter((t) => t.status === "completed").length;
@@ -107,7 +109,7 @@ const DailySchedule: React.FC = () => {
             </AIButton>
           </div>
 
-          {/* Status Bar */}
+          {/* View Toggle */}
           <div className="flex items-center justify-between gap-3 flex-wrap">
             <div className="flex gap-3">
               <Badge variant="info">
@@ -116,27 +118,39 @@ const DailySchedule: React.FC = () => {
               <Badge variant="default">{totalTime} min Gesamtzeit</Badge>
             </div>
 
-            {/* Offline/Online Status */}
-            <div className="flex items-center gap-2">
-              <div
-                className={`w-2 h-2 rounded-full ${
-                  offlineSync.isOnline ? "bg-success-500" : "bg-error-500"
-                }`}
-              />
-              <span className="text-caption font-medium">
-                {offlineSync.isOnline ? "Online" : "Offline"}
-              </span>
-              {offlineSync.queuedItems > 0 && (
-                <Badge variant="warning">{offlineSync.queuedItems} ausstehend</Badge>
-              )}
-              {offlineSync.error && <Badge variant="error">⚠ Fehler</Badge>}
-            </div>
+            <SegmentedControl
+              aria-label="Ansicht umschalten"
+              options={[
+                { value: "list", label: "Liste", icon: <List className="w-4 h-4" /> },
+                { value: "grid", label: "Karte", icon: <LayoutGrid className="w-4 h-4" /> },
+              ]}
+              value={viewMode}
+              onChange={(v) => setViewMode(v as "list" | "grid")}
+            />
+          </div>
+
+          {/* Offline/Online Status */}
+          <div className="flex items-center gap-2">
+            <div
+              className={`w-2 h-2 rounded-full ${
+                offlineSync.isOnline ? "bg-success-500" : "bg-error-500"
+              }`}
+            />
+            <span className="text-caption font-medium">
+              {offlineSync.isOnline ? "Online" : "Offline"}
+            </span>
+            {offlineSync.queuedItems > 0 && (
+              <Badge variant="warning">{offlineSync.queuedItems} ausstehend</Badge>
+            )}
+            {offlineSync.error && <Badge variant="error">⚠ Fehler</Badge>}
           </div>
         </div>
       </div>
 
       {/* Tasks List */}
-      <div className="px-4 py-4 space-y-3">
+      <div
+        className={`px-4 py-4 ${viewMode === "grid" ? "grid grid-cols-1 sm:grid-cols-2 gap-4" : "space-y-3"}`}
+      >
         {todaysTasks.length === 0 ? (
           <div className="text-center py-12">
             <p className="text-body text-slate-600 dark:text-slate-400">

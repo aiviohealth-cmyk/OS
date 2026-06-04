@@ -8,7 +8,7 @@ import {
 } from "@/lib/offline/vitals-db";
 import { useParams, useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
-import { BarChart2 } from "lucide-react";
+import { ArrowLeft, BarChart2 } from "lucide-react";
 import {
   CartesianGrid,
   Line,
@@ -204,7 +204,7 @@ export default function VitalsPage() {
           onClick={() => router.back()}
           className="text-gray-600 hover:text-gray-900 p-1"
         >
-          &#8592;
+          <ArrowLeft className="w-4 h-4" />
         </button>
         <h1 className="text-lg font-semibold text-gray-900 flex-1">Vitalzeichen</h1>
         {offlinePendingCount > 0 && (
