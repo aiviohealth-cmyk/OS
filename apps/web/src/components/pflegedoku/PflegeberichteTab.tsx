@@ -1,5 +1,6 @@
 "use client";
 
+import { AivioDatePicker } from "@/components/ui/AivioDatePicker";
 import { useToast } from "@/components/ui/Toaster";
 import { useState } from "react";
 
@@ -14,7 +15,7 @@ interface CareReport {
 }
 
 interface SkinInspection {
-  date: string;
+  date: Date | string;
   status: "intakt" | "gerötet" | "verletzt" | "decubitus";
   location?: string;
   stage?: "1" | "2" | "3" | "4";
@@ -31,7 +32,7 @@ export function PflegeberichteTab({ patientId }: PflegeberichteTabProps) {
 
   // Skin integrity fields
   const [skinInspection, setSkinInspection] = useState<SkinInspection>({
-    date: new Date().toISOString().split("T")[0]!,
+    date: new Date().toISOString(),
     status: "intakt",
     location: "",
     stage: undefined,
@@ -50,7 +51,13 @@ export function PflegeberichteTab({ patientId }: PflegeberichteTabProps) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           entry,
-          skin_inspection: skinInspection,
+          skin_inspection: {
+            ...skinInspection,
+            date:
+              skinInspection.date instanceof Date
+                ? skinInspection.date.toISOString()
+                : skinInspection.date,
+          },
         }),
       });
 
@@ -83,15 +90,12 @@ export function PflegeberichteTab({ patientId }: PflegeberichteTabProps) {
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
-            <label htmlFor="skin-date" className="block text-sm font-medium text-gray-700">
-              Datum
-            </label>
-            <input
-              id="skin-date"
-              type="date"
-              value={skinInspection.date}
-              onChange={(e) => setSkinInspection({ ...skinInspection, date: e.target.value })}
-              className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-[var(--brand-ink)] focus:ring-[var(--brand-ink)] sm:text-sm"
+            <AivioDatePicker
+              value={skinInspection.date ? new Date(skinInspection.date) : undefined}
+              onChange={(date) =>
+                date && setSkinInspection({ ...skinInspection, date: date.toISOString() })
+              }
+              label="Datum"
             />
           </div>
 
