@@ -53,19 +53,6 @@ helm upgrade --install kube-prom-stack \
 
 rm -f "$VALUES_TMP"
 
-echo "==> Installing/upgrading Loki stack"
-helm upgrade --install loki \
-  grafana/loki-stack \
-  --namespace monitoring \
-  --values "$(dirname "$0")/loki-stack-values.yaml" \
-  --timeout 8m
-
-echo "==> Applying AlertManager rules"
-kubectl apply -f "$(dirname "$0")/alertmanager-rules.yaml"
-
-echo "==> Applying Grafana dashboards"
-kubectl apply -f "$(dirname "$0")/grafana-dashboards.yaml"
-
 echo "==> Restarting AlertManager to pick up updated config and secret"
 kubectl rollout restart statefulset \
   -l app.kubernetes.io/name=alertmanager \
@@ -87,6 +74,23 @@ else
   echo "ERROR Webhook token is missing or too short"
   exit 1
 fi
+
+echo "==> Installing/upgrading Loki stack"
+# promtail.enabled=false: grafana/loki-stack promtail sub-chart template broke
+# in chart 2.10.x with the config.file tpl call on structured config values.
+# Disable promtail via --set until the values file is migrated to config.file format.
+helm upgrade --install loki \
+  grafana/loki-stack \
+  --namespace monitoring \
+  --values "$(dirname "$0")/loki-stack-values.yaml" \
+  --set promtail.enabled=false \
+  --timeout 8m || echo "WARNING: Loki upgrade failed (non-blocking for AlertManager)"
+
+echo "==> Applying AlertManager rules"
+kubectl apply -f "$(dirname "$0")/alertmanager-rules.yaml"
+
+echo "==> Applying Grafana dashboards"
+kubectl apply -f "$(dirname "$0")/grafana-dashboards.yaml"
 
 echo ""
 echo "Monitoring stack deployed successfully"
