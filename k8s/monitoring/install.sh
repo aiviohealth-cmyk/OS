@@ -46,7 +46,7 @@ helm upgrade --install kube-prom-stack \
   --namespace monitoring \
   --create-namespace \
   --values "$VALUES_TMP" \
-  --wait --timeout 10m
+  --wait --timeout 20m
 
 rm -f "$VALUES_TMP"
 

@@ -42,7 +42,7 @@ jobs:
           host: ${{ env.STAGING_HOST }}
           username: root
           key: ${{ secrets.STAGING_SSH_KEY }}
-          timeout: 600s
+          timeout: 1800s
           envs: PAPERCLIP_ALERTMANAGER_WEBHOOK_TOKEN,GRAFANA_ADMIN_PASSWORD
           script: |
             set -e
@@ -102,7 +102,7 @@ jobs:
           host: ${{ env.PRODUCTION_HOST }}
           username: root
           key: ${{ secrets.PROD_SSH_KEY }}
-          timeout: 600s
+          timeout: 1800s
           envs: PAPERCLIP_ALERTMANAGER_WEBHOOK_TOKEN,GRAFANA_ADMIN_PASSWORD
           script: |
             set -e
