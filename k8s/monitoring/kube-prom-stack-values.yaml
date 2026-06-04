@@ -108,7 +108,7 @@ alertmanager:
       - name: 'null'
       - name: 'paperclip-cto'
         webhook_configs:
-          - url: 'http://paperclip-sqfb.srv1601158.hstgr.cloud/api/routine-triggers/public/cd5d6137ef80288951a253dc/fire'
+          - url: 'https://paperclip-sqfb.srv1601158.hstgr.cloud/api/routine-triggers/public/cd5d6137ef80288951a253dc/fire'
             send_resolved: true
             http_config:
               authorization:
