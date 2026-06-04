@@ -77,7 +77,7 @@ export function SgbBadge({
 const Q_LABELS = {
   lg2: "LG2",
   fachkraft: "PFK",
-  hilfskraft: "HI",
+  hilfskraft: "PHK",
   betreuung: "BE",
   hauswirtschaft: "HW",
   verwaltung: "VW",

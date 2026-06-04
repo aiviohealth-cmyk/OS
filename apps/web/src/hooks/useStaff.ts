@@ -25,7 +25,7 @@ const mockStaff: StaffMember[] = [
     careAssistant: false,
     active: true,
     updatedAt: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000),
-    role: "PFK",
+    role: "GF",
   },
   {
     id: "2",
@@ -36,7 +36,7 @@ const mockStaff: StaffMember[] = [
     careAssistant: true,
     active: true,
     updatedAt: new Date(),
-    role: "PFK",
+    role: "PDL",
   },
   {
     id: "3",
@@ -47,7 +47,7 @@ const mockStaff: StaffMember[] = [
     careAssistant: false,
     active: true,
     updatedAt: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000),
-    role: "GF",
+    role: "PFK",
   },
 ];
 

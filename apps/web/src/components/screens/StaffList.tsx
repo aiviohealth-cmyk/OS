@@ -217,7 +217,24 @@ const StaffListImpl: React.FC<StaffListProps> = ({ onStaffSelect }) => {
   const [inviteOpen, setInviteOpen] = useState(false);
   const [invitedEmails, setInvitedEmails] = useState<string[]>([]);
   const [editingStaff, setEditingStaff] = useState<StaffMember | null>(null);
+  const [sortDirection, setSortDirection] = useState<"asc" | "desc" | null>(null);
   const { staff, filteredStaff, isLoading, updateQualifications } = useStaff(searchQuery);
+
+  const sortedAndFilteredStaff = React.useMemo(() => {
+    if (!sortDirection) return filteredStaff;
+    const sorted = [...filteredStaff].sort((a, b) =>
+      sortDirection === "asc" ? a.name.localeCompare(b.name) : b.name.localeCompare(a.name)
+    );
+    return sorted;
+  }, [filteredStaff, sortDirection]);
+
+  const handleSortToggle = () => {
+    setSortDirection((prev) => {
+      if (prev === null) return "asc";
+      if (prev === "asc") return "desc";
+      return null;
+    });
+  };
 
   function handleInvited(email: string) {
     setInvitedEmails((prev) => [...prev, email]);
@@ -232,9 +249,15 @@ const StaffListImpl: React.FC<StaffListProps> = ({ onStaffSelect }) => {
       {/* Header */}
       <div className="sticky top-0 bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 px-4 py-3 z-10">
         <div className="flex items-center justify-between mb-3">
-          <h1 className="text-h2 font-bold flex items-center gap-2">
-            Mitarbeitende <SortIcon direction="asc" />
-          </h1>
+          <h1 className="text-h2 font-bold flex items-center gap-2">Mitarbeitende</h1>
+          <button
+            type="button"
+            onClick={handleSortToggle}
+            className="min-h-[44px] min-w-[44px] flex items-center justify-center p-2 rounded-lg hover:bg-gray-100 transition-colors"
+            aria-label="Sortieren"
+          >
+            <SortIcon direction={sortDirection} />
+          </button>
           <button
             type="button"
             onClick={() => setInviteOpen(true)}
@@ -272,7 +295,7 @@ const StaffListImpl: React.FC<StaffListProps> = ({ onStaffSelect }) => {
         {/* Count */}
         <div className="flex items-center justify-between">
           <p className="text-caption text-gray-600 dark:text-gray-400">
-            {filteredStaff.length} von {staff.length} Mitarbeitende
+            {sortedAndFilteredStaff.length} von {staff.length} Mitarbeitende
           </p>
         </div>
 
@@ -281,9 +304,9 @@ const StaffListImpl: React.FC<StaffListProps> = ({ onStaffSelect }) => {
           <div className="text-center py-12">
             <p className="text-body text-gray-600 dark:text-gray-400">Wird geladen...</p>
           </div>
-        ) : filteredStaff.length > 0 ? (
+        ) : sortedAndFilteredStaff.length > 0 ? (
           <div className="space-y-3">
-            {filteredStaff.map((member) => (
+            {sortedAndFilteredStaff.map((member) => (
               <Card key={member.id} hoverable className="mb-3">
                 <CardHeader className="pb-2">
                   <div className="flex items-start gap-3">
@@ -320,26 +343,20 @@ const StaffListImpl: React.FC<StaffListProps> = ({ onStaffSelect }) => {
                   <div className="flex flex-wrap gap-2 items-center">
                     {member.licensedNurse && <QPill qualification="fachkraft" size="pill" />}
                     {member.careAssistant && <QPill qualification="hilfskraft" size="pill" />}
-                    {member.role === "GF" && (
+                    {member.role && (
                       <span
                         className="inline-flex items-center px-2 py-1 rounded text-xs font-medium"
                         style={{
-                          backgroundColor: "var(--brand-slate)",
+                          backgroundColor:
+                            member.role === "GF"
+                              ? "var(--brand-slate)"
+                              : member.role === "PDL"
+                                ? "var(--brand-ink)"
+                                : "var(--q-fachkraft)",
                           color: "var(--white)",
                         }}
                       >
-                        GF
-                      </span>
-                    )}
-                    {member.role === "PDL" && (
-                      <span
-                        className="inline-flex items-center px-2 py-1 rounded text-xs font-medium"
-                        style={{
-                          backgroundColor: "var(--brand-ink)",
-                          color: "var(--white)",
-                        }}
-                      >
-                        PDL
+                        {member.role}
                       </span>
                     )}
                     {member.qualifications.map((q) => (
