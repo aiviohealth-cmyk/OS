@@ -141,7 +141,7 @@ export function SignatureCapture({
         <button
           type="button"
           onClick={handleClear}
-          className="flex-1 py-2.5 px-4 border border-gray-300 text-gray-700 rounded-lg text-sm font-medium hover:bg-gray-50 active:bg-gray-100"
+          className="flex-1 min-h-[44px] py-2.5 px-4 border border-gray-300 text-gray-700 rounded-lg text-sm font-medium hover:bg-gray-50 active:bg-gray-100"
         >
           Löschen
         </button>
@@ -149,7 +149,7 @@ export function SignatureCapture({
           <button
             type="button"
             onClick={onCancel}
-            className="flex-1 py-2.5 px-4 border border-gray-300 text-gray-700 rounded-lg text-sm font-medium hover:bg-gray-50 active:bg-gray-100"
+            className="flex-1 min-h-[44px] py-2.5 px-4 border border-gray-300 text-gray-700 rounded-lg text-sm font-medium hover:bg-gray-50 active:bg-gray-100"
           >
             Abbrechen
           </button>
@@ -158,7 +158,7 @@ export function SignatureCapture({
           type="button"
           onClick={handleSave}
           disabled={isEmpty}
-          className="flex-1 py-2.5 px-4 bg-[var(--brand-ink)] text-white rounded-lg text-sm font-medium hover:bg-[var(--brand-slate)] disabled:opacity-40 active:bg-[var(--brand-slate)]"
+          className="flex-1 min-h-[44px] py-2.5 px-4 bg-[var(--brand-ink)] text-white rounded-lg text-sm font-medium hover:bg-[var(--brand-slate)] disabled:opacity-40 active:bg-[var(--brand-slate)]"
         >
           Speichern
         </button>

@@ -97,6 +97,15 @@ export function PflegeberichteTab({ patientId }: PflegeberichteTabProps) {
               }
               label="Datum"
             />
+            <input
+              type="hidden"
+              name="skin-date"
+              value={
+                skinInspection.date instanceof Date
+                  ? skinInspection.date.toISOString()
+                  : skinInspection.date
+              }
+            />
           </div>
 
           <div>

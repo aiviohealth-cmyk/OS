@@ -190,14 +190,12 @@ export function ServiceRecordingScreen({
 
         {/* Date/Time */}
         <div>
-          {/* biome-ignore lint/a11y/noLabelWithoutControl: label for adjacent sibling date input below */}
-          <label className="block text-sm font-medium text-gray-700 mb-2">Datum</label>
-          <input
-            type="date"
-            value={performedAt}
-            onChange={(e) => setPerformedAt(e.target.value)}
-            className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm"
+          <AivioDatePicker
+            value={new Date(performedAt)}
+            onChange={(date) => date && setPerformedAt(date.toISOString().split("T")[0])}
+            label="Datum"
           />
+          <input type="hidden" name="performed-at" value={performedAt} />
         </div>
 
         {/* Quantity */}
