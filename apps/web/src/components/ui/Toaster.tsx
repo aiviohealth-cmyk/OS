@@ -41,7 +41,7 @@ export function Toaster() {
           color: "#0f172a",
           border: "1px solid #e2e8f0",
           borderRadius: "8px",
-          boxShadow: "var(--elevation-2)",
+          boxShadow: "var(--elev-2)",
           fontSize: "14px",
           fontWeight: 500,
         },
