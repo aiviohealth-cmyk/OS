@@ -1,5 +1,6 @@
 "use client";
 
+import { useDelayedLoading } from "@/hooks/useDelayedLoading";
 import { useRevenueForecast } from "@/hooks/useRevenueForecast";
 import { reportingClient } from "@/lib/api/reporting";
 import type {
@@ -10,7 +11,7 @@ import type {
   PflegegradRevenue,
   RevenueForecast,
 } from "@/lib/api/reporting";
-import { Download, FileSpreadsheet } from "lucide-react";
+import { Download, FileSpreadsheet, Loader2 } from "lucide-react";
 import { useState } from "react";
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -114,17 +115,28 @@ function KpiCard({ label, value, sub, trend, highlight }: KpiCardProps) {
   );
 }
 
-function LoadingSkeleton() {
+function LoadingSkeleton({ showProgress }: { showProgress?: boolean }) {
   return (
-    <div className="animate-pulse space-y-4 p-4">
+    <div className="space-y-4 p-4">
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {[...Array(4)].map((_, i) => (
           // biome-ignore lint/suspicious/noArrayIndexKey: skeleton placeholders are static and never reordered
-          <div key={i} className="h-24 bg-gray-100 dark:bg-gray-800 rounded-xl" />
+          <div key={i} className="skeleton-shimmer h-24 rounded-[8px]" />
         ))}
       </div>
-      <div className="h-10 bg-gray-100 dark:bg-gray-800 rounded-lg" />
-      <div className="h-48 bg-gray-100 dark:bg-gray-800 rounded-xl" />
+      <div className="skeleton-shimmer h-10 rounded-[8px]" />
+      <div className="skeleton-shimmer h-48 rounded-[8px]" />
+      {showProgress && (
+        <div className="space-y-1">
+          <div className="flex justify-between text-xs text-gray-400">
+            <span>Daten werden geladen…</span>
+            <span>Bitte warten</span>
+          </div>
+          <div className="h-1.5 bg-gray-100 dark:bg-gray-800 rounded-full overflow-hidden">
+            <div className="h-full bg-[var(--brand-ink)] rounded-full" style={{ width: "60%" }} />
+          </div>
+        </div>
+      )}
     </div>
   );
 }
@@ -488,6 +500,7 @@ export function UmsatzvorschauScreen() {
   const [activeTab, setActiveTab] = useState<Tab>("leistungsart");
 
   const { data: forecast, isLoading, isError } = useRevenueForecast(period);
+  const loadingTier = useDelayedLoading(isLoading);
 
   function handleExport(format: "csv" | "xlsx") {
     window.location.href = reportingClient.getExportUrl(period, format);
@@ -523,7 +536,13 @@ export function UmsatzvorschauScreen() {
         </div>
       </div>
 
-      {isLoading && <LoadingSkeleton />}
+      {loadingTier === "spinner" && (
+        <div className="flex justify-center py-8">
+          <Loader2 size={24} className="animate-spin text-[var(--brand-ink)]" />
+        </div>
+      )}
+      {loadingTier === "skeleton" && <LoadingSkeleton />}
+      {loadingTier === "skeleton-progress" && <LoadingSkeleton showProgress />}
 
       {isError && (
         <div className="m-4 p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl text-red-700 dark:text-red-300 text-sm">

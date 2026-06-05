@@ -1,16 +1,28 @@
 "use client";
 
 import { EmptyState } from "@/components/ui/EmptyState";
+import { useDelayedLoading } from "@/hooks/useDelayedLoading";
 import { useMDK, useQPR } from "@/hooks/useRevenueKPIs";
 import { MDKScoreCard } from "../molecules/MDKScoreCard";
 import { QPRReportCard } from "../molecules/QPRReportCard";
-import { FileText, ShieldCheck } from "lucide-react";
+import { FileText, Loader2, ShieldCheck } from "lucide-react";
 
-function Skeleton() {
+function Skeleton({ showProgress }: { showProgress?: boolean }) {
   return (
-    <div className="animate-pulse space-y-4">
-      <div className="h-64 bg-gray-100 dark:bg-gray-800 rounded-xl" />
-      <div className="h-48 bg-gray-100 dark:bg-gray-800 rounded-xl" />
+    <div className="space-y-4">
+      <div className="skeleton-shimmer h-64 rounded-[8px]" />
+      <div className="skeleton-shimmer h-48 rounded-[8px]" />
+      {showProgress && (
+        <div className="space-y-1">
+          <div className="flex justify-between text-xs text-gray-400">
+            <span>Daten werden geladen…</span>
+            <span>Bitte warten</span>
+          </div>
+          <div className="h-1.5 bg-gray-100 dark:bg-gray-800 rounded-full overflow-hidden">
+            <div className="h-full bg-[var(--brand-ink)] rounded-full" style={{ width: "60%" }} />
+          </div>
+        </div>
+      )}
     </div>
   );
 }
@@ -18,8 +30,21 @@ function Skeleton() {
 export function MDQPRReportsTab() {
   const { data: mdkData, isLoading: mdkLoading } = useMDK();
   const { data: qprData, isLoading: qprLoading } = useQPR();
+  const isLoading = mdkLoading || qprLoading;
+  const loadingTier = useDelayedLoading(isLoading);
 
-  if (mdkLoading || qprLoading) return <Skeleton />;
+  if (loadingTier === "spinner") {
+    return (
+      <div className="flex justify-center py-8">
+        <Loader2 size={24} className="animate-spin text-[var(--brand-ink)]" />
+      </div>
+    );
+  }
+
+  if (loadingTier === "skeleton") return <Skeleton />;
+  if (loadingTier === "skeleton-progress") return <Skeleton showProgress />;
+
+  if (isLoading) return null;
 
   return (
     <div className="space-y-6">
