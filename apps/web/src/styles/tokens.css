@@ -136,6 +136,11 @@
   --font-kpi-value: 28px;
   --font-kpi-label: 11px;
 
+  /* Semantic Palette — BG v1.0.12 Kap. 02 */
+  --semantic-success: #10b981;
+  --semantic-warning: #f97316;
+  --semantic-error: #ef4444;
+
   /* Map Component Tokens - BG v1.0.15 semantic status colors */
   --map-route-line: #1a5f7a;
   --map-marker-text: #ffffff;

@@ -19,9 +19,10 @@ import {
   Minus,
   Clock,
   Umbrella,
-  Sparkles,
   X,
 } from "@/components/icons/lucide-compat";
+import { AtmenderRing } from "@/components/atoms/AtmenderRing/AtmenderRing";
+import { useAuth } from "@/hooks/useAuth";
 import type React from "react";
 import { useCallback, useEffect, useRef, useState } from "react";
 
@@ -54,7 +55,12 @@ function Sparkline({
     })
     .join(" ");
 
-  const color = trendType === "up" ? "#10B981" : trendType === "down" ? "#DC2626" : "#9CA3AF";
+  const color =
+    trendType === "up"
+      ? "var(--semantic-success, #10B981)"
+      : trendType === "down"
+        ? "var(--semantic-warning, #F97316)"
+        : "#9CA3AF";
 
   return (
     <svg width={width} height={height} className="shrink-0" aria-label="7-Tage Trend" role="img">
@@ -122,15 +128,8 @@ function KisuggestionCard() {
       style={{ boxShadow: "var(--elev-1)" }}
     >
       <div className="flex items-start gap-3">
-        {/* Breathing Ring */}
-        <div
-          className="w-14 h-14 rounded-full breathing-ring flex items-center justify-center shrink-0"
-          style={{
-            background: "var(--ai-gradient)",
-          }}
-        >
-          <Sparkles className="w-7 h-7 text-white" />
-        </div>
+        {/* Breathing Ring — canonical component (BG Kap. 22C) */}
+        <AtmenderRing size="lg" className="w-14 h-14 shrink-0" />
         {/* Content */}
         <div className="flex-1">
           <h3 className="text-sm font-semibold text-brand-ink mb-1">{suggestion.title}</h3>
@@ -138,7 +137,7 @@ function KisuggestionCard() {
           <div className="flex gap-2">
             <button
               type="button"
-              className="px-3 py-1.5 text-xs font-medium text-white rounded hover:opacity-90 transition-opacity"
+              className="h-9 px-4 text-sm font-medium text-white rounded-lg hover:opacity-90 transition-opacity"
               style={{ backgroundColor: "var(--brand-ink)" }}
               onClick={() => {
                 // TODO: Handle accept - delegate to backend
@@ -148,7 +147,7 @@ function KisuggestionCard() {
             </button>
             <button
               type="button"
-              className="px-3 py-1.5 text-xs font-medium text-gray-700 bg-white border border-gray-300 rounded hover:bg-gray-50 transition-colors"
+              className="h-9 px-4 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
               onClick={() => setDismissed(true)}
             >
               Ignorieren
@@ -172,6 +171,7 @@ function KisuggestionCard() {
 // ── Greeting Header ────────────────────────────────────────────────────────
 
 function GreetingHeader() {
+  const { user } = useAuth();
   const [greeting, setGreeting] = useState("Guten Tag");
   const [formattedDate, setFormattedDate] = useState("");
 
@@ -194,7 +194,10 @@ function GreetingHeader() {
 
   return (
     <div className="px-4 sm:px-6 py-4 bg-white border-b border-gray-200">
-      <h1 className="text-[24px] font-bold text-brand-ink mb-1">{greeting}</h1>
+      <h1 className="text-[24px] font-bold text-brand-ink mb-1">
+        {greeting}
+        {user?.firstName ? `, ${user.firstName}.` : "."}
+      </h1>
       <p className="text-[13px] font-normal" style={{ color: "var(--gray-600, #52525B)" }}>
         {formattedDate}
       </p>
@@ -266,15 +269,13 @@ function WeekOverview({ visits }: { visits: GFVisitBlock[] }) {
               style={isToday ? { borderColor: "var(--brand-ink, '#0A0A0F')" } : undefined}
             >
               <span className="text-[10px] text-gray-500 mb-1">{dayName}</span>
-              <div className="flex items-center justify-center w-8 h-8">
-                {dayVisits.length > 0 ? (
-                  <div
-                    className={`w-3 h-3 rounded-full ${getStatusColor(dayVisits.length)}`}
-                    title={`${dayVisits.length} Touren`}
-                  />
-                ) : (
-                  <span className="text-gray-300">—</span>
-                )}
+              <div className="flex flex-col items-center justify-center gap-0.5">
+                <span className="text-[11px] font-semibold text-gray-700">
+                  {dayVisits.length > 0 ? dayVisits.length : "—"}
+                </span>
+                <div
+                  className={`w-2 h-2 rounded-full ${dayVisits.length > 0 ? getStatusColor(dayVisits.length) : "bg-gray-200"}`}
+                />
               </div>
               <span className="text-[11px] font-medium text-gray-700 mt-1">{date.getDate()}</span>
             </div>
@@ -363,9 +364,9 @@ function KpiTile({
       )}
       {!showEmpty && trendValue && (
         <div className="flex items-center gap-1 mt-1">
-          {trendType === "up" && <span className="text-success-600">▲</span>}
-          {trendType === "down" && <span className="text-accent-600">▼</span>}
-          {trendType === "neutral" && <span className="text-gray-400">▬</span>}
+          {trendType === "up" && <TrendingUp className="w-4 h-4 text-[#10B981]" />}
+          {trendType === "down" && <TrendingDown className="w-4 h-4 text-[#F97316]" />}
+          {trendType === "neutral" && <Minus className="w-4 h-4 text-gray-400" />}
           <span
             className={`text-xs ${trendType === "up" ? "text-success-600" : trendType === "down" ? "text-accent-600" : "text-gray-500"}`}
           >
@@ -388,9 +389,10 @@ function KpiTile({
           {ctaHref && ctaLabel && (
             <a
               href={ctaHref}
-              className="mt-3 inline-block text-xs font-medium text-brand-ink hover:underline"
+              className="mt-3 inline-flex items-center justify-center h-9 px-4 text-sm font-medium text-white rounded-lg hover:opacity-90 transition-opacity"
+              style={{ backgroundColor: "var(--brand-ink)" }}
             >
-              {ctaLabel} →
+              {ctaLabel}
             </a>
           )}
         </>
