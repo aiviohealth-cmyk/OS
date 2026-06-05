@@ -540,3 +540,16 @@
 .rdp-range_middle .rdp-day_button {
   background: var(--brand-mist);
 }
+
+/* DatePicker mobile bottom-sheet slide-up (V6 BG v1.0.16) */
+@keyframes datepicker-slide-up {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+.datepicker-slide-up {
+  animation: datepicker-slide-up 240ms ease-out;
+}

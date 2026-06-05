@@ -127,19 +127,19 @@ export function AivioDatePicker({
           className={`
             w-full px-4 py-2.5 min-h-[44px] border rounded-lg
             text-gray-900 placeholder-gray-500
-            focus:outline-none focus:ring-2 focus:ring-offset-2
+            
             transition-colors duration-200
             ${
               error
                 ? "border-red-300 focus:border-red-500 focus:ring-red-200"
-                : "border-gray-300 focus:border-brand-ink focus:ring-brand-mist"
+                : "border-gray-300 focus:outline focus:outline-2 focus:outline-brand-ink"
             }
           `}
           aria-invalid={error ? "true" : undefined}
           aria-describedby={error ? `${inputId}-error` : undefined}
         />
         <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none">
-          <Calendar className="text-gray-400" aria-hidden="true" />
+          <Calendar className="h-5 w-5 text-gray-400" aria-hidden="true" />
         </div>
       </div>
 
@@ -152,8 +152,15 @@ export function AivioDatePicker({
               if (e.key === "Escape") setIsOpen(false);
             }}
           />
-          <div className="absolute z-50 mt-2 w-full sm:w-auto">
-            <div className="bg-white rounded-lg shadow-lg border border-gray-200 p-4">
+          {/* Mobile bottom-sheet (<768px), desktop dropdown (sm+) */}
+          <div
+            className="
+            fixed bottom-0 inset-x-0 z-50
+            sm:absolute sm:bottom-auto sm:inset-x-auto sm:top-full sm:mt-2 sm:w-auto
+            datepicker-slide-up
+          "
+          >
+            <div className="bg-white rounded-t-2xl sm:rounded-lg shadow-lg border border-gray-200 p-4 pb-[calc(1rem+env(safe-area-inset-bottom))]">
               <DayPicker
                 mode="single"
                 selected={value || undefined}
