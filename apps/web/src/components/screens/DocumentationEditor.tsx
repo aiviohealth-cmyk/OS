@@ -11,6 +11,7 @@ import { Card, CardContent, CardHeader } from "../molecules/Card";
 import { MoodStatusPicker } from "@/components/dementia/MoodStatusPicker";
 import { DementiaNoteInput } from "@/components/dementia/DementiaNoteInput";
 import { saveDementiaDocumentation } from "@/lib/api/dementia";
+import { AIStreamingOutput } from "@/components/atoms/AIStreamingOutput";
 
 interface DocumentationEditorProps {
   patientName: string;
@@ -35,6 +36,8 @@ export const DocumentationEditor: React.FC<DocumentationEditorProps> = ({
   const [saveError, setSaveError] = useState<string | null>(null);
   const [moodStatus, setMoodStatus] = useState<string | undefined>();
   const [dementiaNote, setDementiaNote] = useState<string>("");
+  const [aiOutput, setAiOutput] = useState<string>("");
+  const [isAiStreaming, setIsAiStreaming] = useState<boolean>(false);
 
   // Initialize entry if not already started
   // biome-ignore lint/correctness/useExhaustiveDependencies: intentional mount-only effect — re-running on dep changes would reset in-progress entries
@@ -232,7 +235,33 @@ export const DocumentationEditor: React.FC<DocumentationEditorProps> = ({
         {/* Demenz-Dokumentation */}
         <Card>
           <CardHeader>
-            <h2 className="text-h3 font-semibold">Demenz-Dokumentation</h2>
+            <div className="flex items-center justify-between">
+              <h2 className="text-h3 font-semibold">Demenz-Dokumentation</h2>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => {
+                  setIsAiStreaming(true);
+                  setAiOutput("");
+                  // Simulate streaming
+                  const text =
+                    "Basierend auf den Beobachtungen zeigt der Klient Anzeichen von Desorientierung in Zeit und Ort. Die Stimmung schwankt zwischen apathisch und leicht reizbar. Empfohlene Maßnahmen: Orientierungshilfen bereitstellen, regelmäßige Berührungen zur Beruhigung, Aktivitäten an den Tagesrhythmus anpassen.";
+                  let i = 0;
+                  const timer = setInterval(() => {
+                    setAiOutput(text.slice(0, i));
+                    i += 1;
+                    if (i > text.length) {
+                      clearInterval(timer);
+                      setIsAiStreaming(false);
+                    }
+                  }, 60);
+                }}
+                disabled={isAiStreaming}
+                className="text-sm"
+              >
+                KI Generieren
+              </Button>
+            </div>
           </CardHeader>
           <CardContent className="space-y-4">
             <div>
@@ -242,6 +271,36 @@ export const DocumentationEditor: React.FC<DocumentationEditorProps> = ({
             <DementiaNoteInput value={dementiaNote} onChange={setDementiaNote} />
           </CardContent>
         </Card>
+
+        {/* AI Streaming Output */}
+        {aiOutput && (
+          <Card>
+            <CardContent>
+              <AIStreamingOutput
+                content={aiOutput}
+                confidence="medium"
+                isStreaming={isAiStreaming}
+                onStop={() => setIsAiStreaming(false)}
+                onRetry={() => {
+                  setIsAiStreaming(true);
+                  setAiOutput("");
+                  const text =
+                    "Basierend auf den Beobachtungen zeigt der Klient Anzeichen von Desorientierung in Zeit und Ort. Die Stimmung schwankt zwischen apathisch und leicht reizbar. Empfohlene Maßnahmen: Orientierungshilfen bereitstellen, regelmäßige Berührungen zur Beruhigung, Aktivitäten an den Tagesrhythmus anpassen.";
+                  let i = 0;
+                  const timer = setInterval(() => {
+                    setAiOutput(text.slice(0, i));
+                    i += 1;
+                    if (i > text.length) {
+                      clearInterval(timer);
+                      setIsAiStreaming(false);
+                    }
+                  }, 60);
+                }}
+                onRephrase={() => {}}
+              />
+            </CardContent>
+          </Card>
+        )}
 
         {/* Voice Input Placeholder */}
         <Card>

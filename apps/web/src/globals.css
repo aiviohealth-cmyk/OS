@@ -553,3 +553,21 @@
 .datepicker-slide-up {
   animation: datepicker-slide-up 240ms ease-out;
 }
+
+/* AI Streaming Component (BG v1.0.16 Kap.25) */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes aiCursor {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
