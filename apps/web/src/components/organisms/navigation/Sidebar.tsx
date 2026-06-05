@@ -22,6 +22,8 @@ import {
   BarChart3,
   Settings,
   Truck,
+  Clock,
+  Umbrella,
 } from "lucide-react";
 
 interface NavItem {
@@ -218,6 +220,37 @@ export function Sidebar() {
           </div>
         ))}
       </nav>
+
+      {/* Schnellinfos Section (S-6) */}
+      <div className="px-4 py-3 border-t border-gray-200 bg-gray-50">
+        <h3 className="text-[10px] font-medium uppercase tracking-[0.08em] text-gray-500 mb-3">
+          SCHNELLINFOS
+        </h3>
+        <div className="space-y-2">
+          <a
+            href="/zeitkonto"
+            className="flex items-center gap-3 p-2 rounded border border-gray-200 bg-white hover:bg-brand-mist transition-colors"
+            style={{ minHeight: "44px" }}
+          >
+            <Clock className="w-4 h-4 text-gray-500 shrink-0" />
+            <div className="flex-1 min-w-0">
+              <p className="text-xs font-medium text-gray-900 truncate">Zeitkonto</p>
+              <p className="text-[11px] text-gray-600">+2h 15min</p>
+            </div>
+          </a>
+          <a
+            href="/urlaub"
+            className="flex items-center gap-3 p-2 rounded border border-gray-200 bg-white hover:bg-brand-mist transition-colors"
+            style={{ minHeight: "44px" }}
+          >
+            <Umbrella className="w-4 h-4 text-gray-500 shrink-0" />
+            <div className="flex-1 min-w-0">
+              <p className="text-xs font-medium text-gray-900 truncate">Urlaub</p>
+              <p className="text-[11px] text-gray-600">12/30 Tage</p>
+            </div>
+          </a>
+        </div>
+      </div>
 
       {/* Footer with User Info */}
       <div className="p-4 border-t border-gray-200">

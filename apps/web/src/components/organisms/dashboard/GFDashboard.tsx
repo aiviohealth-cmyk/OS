@@ -14,6 +14,13 @@ import {
   CheckCircle,
   AlertTriangle,
   Users,
+  TrendingUp,
+  TrendingDown,
+  Minus,
+  Clock,
+  Umbrella,
+  Sparkles,
+  X,
 } from "@/components/icons/lucide-compat";
 import type React from "react";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -24,23 +31,256 @@ const EMPTY_CARD_STYLE: React.CSSProperties = {
     "repeating-linear-gradient(-45deg, transparent, transparent 8px, rgba(0,0,0,0.015) 8px, rgba(0,0,0,0.015) 9px)",
 };
 
+// ── Sparkline Component (S-2) ──────────────────────────────────────────────
+
+function Sparkline({
+  data,
+  trendType,
+}: {
+  data: number[];
+  trendType: "up" | "down" | "neutral";
+}) {
+  const width = 64;
+  const height = 24;
+  const min = Math.min(...data);
+  const max = Math.max(...data);
+  const range = max - min || 1;
+
+  const points = data
+    .map((val, i) => {
+      const x = (i / (data.length - 1)) * width;
+      const y = height - ((val - min) / range) * height;
+      return `${x},${y}`;
+    })
+    .join(" ");
+
+  const color = trendType === "up" ? "#10B981" : trendType === "down" ? "#DC2626" : "#9CA3AF";
+
+  return (
+    <svg width={width} height={height} className="shrink-0" aria-label="7-Tage Trend" role="img">
+      <title>7-Tage Trend</title>
+      <polyline
+        points={points}
+        fill="none"
+        stroke={color}
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
 function EmptyListArea({
   icon,
   title,
   subtitle,
+  actionHref,
+  actionLabel,
 }: {
   icon: React.ReactNode;
   title: string;
   subtitle: string;
+  actionHref?: string;
+  actionLabel?: string;
 }) {
   return (
     <div
       className="rounded-lg flex flex-col items-center justify-center gap-2 p-6 m-2"
       style={{ background: "#fafafa", border: "1px dashed #d4d4d4", minHeight: "200px" }}
     >
-      <span style={{ color: "#d4d4d4" }}>{icon}</span>
+      <span style={{ color: "#d4d4d4", marginBottom: "8px" }}>{icon}</span>
       <p style={{ fontSize: "14px", fontWeight: 600, color: "#737373" }}>{title}</p>
       <p style={{ fontSize: "13px", color: "#a3a3a3" }}>{subtitle}</p>
+      {actionHref && actionLabel && (
+        <a
+          href={actionHref}
+          className="mt-3 inline-block px-4 py-2 text-sm font-medium text-white rounded hover:opacity-90 transition-opacity"
+          style={{ backgroundColor: "var(--brand-ink, '#0A0A0F')" }}
+        >
+          {actionLabel}
+        </a>
+      )}
+    </div>
+  );
+}
+
+// ── KI Suggestion Card (S-7) ──────────────────────────────────────────────
+
+function KisuggestionCard() {
+  const [dismissed, setDismissed] = useState(false);
+  const [suggestion, setSuggestion] = useState({
+    title: "KI-Empfehlung",
+    text: "Du hast 3 offene MDK-Antworten, soll ich dir helfen?",
+  });
+
+  if (dismissed) return null;
+
+  return (
+    <div
+      className="max-w-[480px] p-4 rounded-lg border border-gray-200 bg-gray-50"
+      style={{ boxShadow: "var(--elev-1)" }}
+    >
+      <div className="flex items-start gap-3">
+        {/* Breathing Ring */}
+        <div
+          className="w-14 h-14 rounded-full breathing-ring flex items-center justify-center shrink-0"
+          style={{
+            background: "var(--ai-gradient)",
+          }}
+        >
+          <Sparkles className="w-7 h-7 text-white" />
+        </div>
+        {/* Content */}
+        <div className="flex-1">
+          <h3 className="text-sm font-semibold text-brand-ink mb-1">{suggestion.title}</h3>
+          <p className="text-xs text-gray-700 mb-3">{suggestion.text}</p>
+          <div className="flex gap-2">
+            <button
+              type="button"
+              className="px-3 py-1.5 text-xs font-medium text-white rounded hover:opacity-90 transition-opacity"
+              style={{ backgroundColor: "var(--brand-ink)" }}
+              onClick={() => {
+                // TODO: Handle accept - delegate to backend
+              }}
+            >
+              Annehmen
+            </button>
+            <button
+              type="button"
+              className="px-3 py-1.5 text-xs font-medium text-gray-700 bg-white border border-gray-300 rounded hover:bg-gray-50 transition-colors"
+              onClick={() => setDismissed(true)}
+            >
+              Ignorieren
+            </button>
+          </div>
+        </div>
+        {/* Dismiss */}
+        <button
+          type="button"
+          className="text-gray-400 hover:text-gray-600"
+          onClick={() => setDismissed(true)}
+          aria-label="Schließen"
+        >
+          <X className="w-4 h-4" />
+        </button>
+      </div>
+    </div>
+  );
+}
+
+// ── Greeting Header ────────────────────────────────────────────────────────
+
+function GreetingHeader() {
+  const [greeting, setGreeting] = useState("Guten Tag");
+  const [formattedDate, setFormattedDate] = useState("");
+
+  useEffect(() => {
+    const now = new Date();
+    const hour = now.getHours();
+
+    if (hour >= 5 && hour < 12) setGreeting("Guten Morgen");
+    else if (hour >= 12 && hour < 18) setGreeting("Guten Tag");
+    else setGreeting("Guten Abend");
+
+    const dateFormatter = new Intl.DateTimeFormat("de-DE", {
+      weekday: "long",
+      year: "numeric",
+      month: "long",
+      day: "numeric",
+    });
+    setFormattedDate(dateFormatter.format(now));
+  }, []);
+
+  return (
+    <div className="px-4 sm:px-6 py-4 bg-white border-b border-gray-200">
+      <h1 className="text-[24px] font-bold text-brand-ink mb-1">{greeting}</h1>
+      <p className="text-[13px] font-normal" style={{ color: "var(--gray-600, #52525B)" }}>
+        {formattedDate}
+      </p>
+    </div>
+  );
+}
+
+// ── Week Overview (Mo–Su) ──────────────────────────────────────────────────
+
+function WeekOverview({ visits }: { visits: GFVisitBlock[] }) {
+  const days = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"];
+  const today = new Date();
+  const currentDayIndex = today.getDay() === 0 ? 6 : today.getDay() - 1;
+
+  const getStartOfWeek = (date: Date) => {
+    const d = new Date(date);
+    const day = d.getDay();
+    const diff = d.getDate() - day + (day === 0 ? -6 : 1);
+    d.setDate(diff);
+    d.setHours(0, 0, 0, 0);
+    return d;
+  };
+
+  const startOfWeek = getStartOfWeek(today);
+  const weekDates = Array.from({ length: 7 }, (_, i) => {
+    const d = new Date(startOfWeek);
+    d.setDate(d.getDate() + i);
+    return d;
+  });
+
+  const getToursForDay = (date: Date) => {
+    return visits.filter((v) => {
+      const visitDate = new Date(v.startTime);
+      return (
+        visitDate.getDate() === date.getDate() &&
+        visitDate.getMonth() === date.getMonth() &&
+        visitDate.getFullYear() === date.getFullYear()
+      );
+    });
+  };
+
+  const getStatusColor = (count: number) => {
+    if (count === 0) return "bg-gray-300";
+    if (count <= 3) return "bg-success-500";
+    if (count <= 6) return "bg-primary-500";
+    return "bg-accent-500";
+  };
+
+  return (
+    <div className="bg-white rounded-lg border border-gray-200 p-4">
+      <h3
+        className="text-[11px] font-medium uppercase tracking-[0.04em] mb-3"
+        style={{ color: "#767676" }}
+      >
+        Diese Woche
+      </h3>
+      <div className="grid grid-cols-7 gap-2">
+        {weekDates.map((date) => {
+          const dateIndex = weekDates.indexOf(date);
+          const dayVisits = getToursForDay(date);
+          const isToday = dateIndex === currentDayIndex;
+          const dayName = days[dateIndex];
+          return (
+            <div
+              key={date.toISOString()}
+              className={`flex flex-col items-center p-2 rounded ${
+                isToday ? "bg-brand-mist border-b-2 border-brand-ink" : ""
+              }`}
+              style={isToday ? { borderColor: "var(--brand-ink, '#0A0A0F')" } : undefined}
+            >
+              <span className="text-[10px] text-gray-500 mb-1">{dayName}</span>
+              <div className="flex items-center justify-center w-8 h-8">
+                {dayVisits.length > 0 ? (
+                  <div
+                    className={`w-3 h-3 rounded-full ${getStatusColor(dayVisits.length)}`}
+                    title={`${dayVisits.length} Touren`}
+                  />
+                ) : (
+                  <span className="text-gray-300">—</span>
+                )}
+              </div>
+              <span className="text-[11px] font-medium text-gray-700 mt-1">{date.getDate()}</span>
+            </div>
+          );
+        })}
+      </div>
     </div>
   );
 }
@@ -60,7 +300,7 @@ type CombinedTask = TaskItem | (ReassessmentTaskType & { dueTime?: string });
 
 const MOCK_TASKS: TaskItem[] = [];
 
-// ── KPI tile ───────────────────────────────────────────────────────────────
+// ── KPI tile (Hero + Secondary) ────────────────────────────────────────────
 
 function KpiTile({
   label,
@@ -72,6 +312,11 @@ function KpiTile({
   ctaHref,
   ctaLabel,
   emptyIcon,
+  isHero = false,
+  trendValue,
+  trendType,
+  sparklineData,
+  sparklineTrend,
 }: {
   label: string;
   value: string;
@@ -82,12 +327,20 @@ function KpiTile({
   ctaHref?: string;
   ctaLabel?: string;
   emptyIcon?: React.ReactNode;
+  isHero?: boolean;
+  trendValue?: string;
+  trendType?: "up" | "down" | "neutral";
+  sparklineData?: number[];
+  sparklineTrend?: "up" | "down" | "neutral";
 }) {
   const showEmpty = !loading && isEmpty;
   return (
     <div
-      className={`rounded-lg p-5 shadow-sm ${showEmpty ? "" : "bg-white border border-gray-200"} flex flex-col ${showEmpty ? "items-center justify-center text-center" : ""}`}
-      style={showEmpty ? EMPTY_CARD_STYLE : undefined}
+      className={`rounded-lg p-5 ${showEmpty ? "" : "bg-white border border-gray-200"} flex flex-col ${showEmpty ? "items-center justify-center text-center" : ""}`}
+      style={{
+        ...(showEmpty ? EMPTY_CARD_STYLE : {}),
+        boxShadow: isHero ? "var(--elev-3)" : "var(--elev-2)",
+      }}
     >
       {showEmpty && emptyIcon && <div className="mb-2 text-gray-300">{emptyIcon}</div>}
       <p
@@ -97,14 +350,35 @@ function KpiTile({
         {label}
       </p>
       {loading ? (
-        <div className="h-8 w-24 bg-gray-200 animate-pulse rounded mt-1" />
+        <div
+          className={`bg-gray-200 animate-pulse rounded mt-1 ${isHero ? "h-12 w-32" : "h-8 w-24"}`}
+        />
       ) : (
         <p
-          className="text-[32px] font-bold mt-1 text-brand-ink"
+          className={`mt-1 font-bold text-brand-ink ${isHero ? "text-[48px] leading-tight" : "text-[32px]"}`}
           style={showEmpty ? { color: "#d4d4d4" } : undefined}
         >
           {showEmpty ? "—" : value}
         </p>
+      )}
+      {!showEmpty && trendValue && (
+        <div className="flex items-center gap-1 mt-1">
+          {trendType === "up" && <span className="text-success-600">▲</span>}
+          {trendType === "down" && <span className="text-accent-600">▼</span>}
+          {trendType === "neutral" && <span className="text-gray-400">▬</span>}
+          <span
+            className={`text-xs ${trendType === "up" ? "text-success-600" : trendType === "down" ? "text-accent-600" : "text-gray-500"}`}
+          >
+            {trendValue}
+          </span>
+        </div>
+      )}
+      {/* Sparkline (S-2) */}
+      {!showEmpty && sparklineData && (
+        <div className="mt-2 flex items-center justify-between">
+          <Sparkline data={sparklineData} trendType={sparklineTrend || "neutral"} />
+          <span className="text-[10px] text-gray-500">7 Tage</span>
+        </div>
       )}
       {showEmpty && emptyHint ? (
         <>
@@ -310,17 +584,48 @@ function DashboardTab({
 
   const openTasks = MOCK_TASKS.filter((t) => !t.done);
 
+  // Zeitkonto mock data (S-2)
+  const zeitkontoData = {
+    balance: "+12h 45min",
+    trend: "+2h 15min",
+    trendType: "up" as const,
+    sparklineData: [10, 12, 11, 13, 12, 14, 12.75],
+  };
+
   return (
     <div className="p-4 sm:p-6 space-y-6">
-      {/* KPI row */}
-      <div className="grid grid-cols-3 gap-4">
+      {/* Greeting Header */}
+      <GreetingHeader />
+
+      {/* KI Suggestion Card (S-7) */}
+      <KisuggestionCard />
+
+      {/* KPI row - Hero + Secondary */}
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
         <KpiTile
           label="Monatsumsatz"
           value={monatsumsatz}
           sub={currentPeriod}
           loading={forecastLoading}
+          isHero
+          trendValue={forecast ? "+2,3%" : undefined}
+          trendType={forecast ? "up" : undefined}
         />
-        <KpiTile label="Offene Rechnungen" value={offeneRechnungen} loading={forecastLoading} />
+        <KpiTile
+          label="Zeitkonto"
+          value={zeitkontoData.balance}
+          trendValue={zeitkontoData.trend}
+          trendType={zeitkontoData.trendType}
+          sparklineData={zeitkontoData.sparklineData}
+          sparklineTrend={zeitkontoData.trendType}
+        />
+        <KpiTile
+          label="Offene Rechnungen"
+          value={offeneRechnungen}
+          loading={forecastLoading}
+          trendValue={forecast ? "-5%" : undefined}
+          trendType={forecast ? "down" : undefined}
+        />
         <KpiTile
           label="Aktive Klienten"
           value={String(visits.length)}
@@ -332,6 +637,9 @@ function DashboardTab({
           emptyIcon={<Users className="w-12 h-12" />}
         />
       </div>
+
+      {/* Week Overview */}
+      <WeekOverview visits={visits} />
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Compact tour view */}

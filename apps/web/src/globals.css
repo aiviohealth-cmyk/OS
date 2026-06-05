@@ -5,6 +5,37 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Elevation Tokens (S-8) */
+:root {
+  --elev-0: none;
+  --elev-1: 0 1px 2px rgba(17, 24, 39, 0.05);
+  --elev-2: 0 4px 12px rgba(17, 24, 39, 0.08);
+  --elev-3: 0 8px 24px rgba(17, 24, 39, 0.12);
+}
+
+/* Breathing Ring Animation (S-7) */
+@keyframes breathe {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(123, 47, 255, 0.4);
+    transform: scale(1);
+  }
+  50% {
+    box-shadow: 0 0 0 8px rgba(123, 47, 255, 0.1);
+    transform: scale(1.05);
+  }
+}
+
+.breathing-ring {
+  animation: breathe 2.5s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .breathing-ring {
+    animation: none;
+  }
+}
+
 /* Base styles */
 @layer base {
   html {
@@ -32,6 +63,74 @@
     min-height: 44px;
     min-width: 44px;
   }
+
+  /* Dark Mode Surface Tokens - BG v1.0.14 Kap.28 */
+  .dark {
+    --surface-base: var(--surface-base-dark, #0a0a0f);
+    --surface-raised: var(--surface-raised-dark, #15151c);
+    --surface-overlay: var(--surface-overlay-dark, #1f1f28);
+    --surface-sunken: var(--surface-sunken-dark, #050508);
+    --text-primary: var(--text-primary-dark, #f0f2f5);
+  }
+
+  /* React Day Picker - Brand Guide v1.0.13 D2 Token Mapping */
+  .rdp-root {
+    --rdp-accent-color: var(--brand-ink);
+    --rdp-accent-background-color: var(--brand-ink);
+    --rdp-today-color: var(--brand-ink);
+    --rdp-day-height: 44px;
+    --rdp-day-width: 44px;
+    --rdp-day_button-border-radius: 8px;
+    font-family: Inter, -apple-system, sans-serif;
+  }
+  .rdp-month_caption {
+    background: var(--brand-ink);
+    color: #fff;
+    padding: 12px 16px;
+    border-radius: 12px 12px 0 0;
+    font-weight: 600;
+  }
+  .rdp-nav button {
+    color: #fff;
+    background: transparent;
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+  }
+  .rdp-weekday {
+    color: var(--gray-500);
+    font-size: 12px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .rdp-day_button {
+    border-radius: 8px;
+    color: var(--brand-ink);
+  }
+  .rdp-day_button:hover:not([disabled]) {
+    background: var(--gray-50);
+  }
+  .rdp-selected .rdp-day_button {
+    background: var(--brand-ink);
+    color: #fff;
+    font-weight: 600;
+  }
+  .rdp-today:not(.rdp-selected) .rdp-day_button {
+    background: var(--brand-mist);
+    color: var(--brand-ink);
+    font-weight: 600;
+  }
+  .rdp-disabled .rdp-day_button {
+    color: var(--gray-400);
+    cursor: not-allowed;
+  }
+  .rdp-outside .rdp-day_button {
+    color: var(--gray-300);
+  }
+  .rdp-range_middle .rdp-day_button {
+    background: var(--brand-mist);
+  }
 }
 
 /* Utility components */
@@ -44,6 +143,14 @@
   /* Tab underline indicator - Brand Guide v1.0.8 */
   .tab-active-indicator {
     @apply h-0.5 w-full bg-current;
+  }
+
+  /* Density Modes - BG v1.0.14 Kap.27 */
+  .compact[data-density="compact"] {
+    --row-height: 32px;
+    --row-padding-y: 6px;
+    --row-font-size: 13px;
+    --row-gap: 8px;
   }
 
   /* Rainbow AI Button - Brand Guide v1.0.11 (Kap. 03) */
@@ -116,6 +223,64 @@
     white-space: nowrap;
     transition: opacity 0.2s ease;
     overflow: hidden;
+  }
+
+  /* Motion Tokens - BG v1.0.15 Kap.12+32 */
+  :root {
+    --motion-fast: 120ms;
+    --motion-base: 200ms;
+    --motion-slow: 320ms;
+    --motion-stage: 500ms;
+    --motion-active: 1400ms;
+    --motion-ambient: 2400ms;
+  }
+
+  /* Page Transitions - BG v1.0.14 Kap.32 */
+  .page-transition-out {
+    animation: pageOut var(--motion-fast) ease-in;
+  }
+
+  .page-transition-in {
+    animation: pageIn var(--motion-base) ease-out;
+  }
+
+  @keyframes pageOut {
+    from {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    to {
+      opacity: 0;
+      transform: translateY(-8px);
+    }
+  }
+
+  @keyframes pageIn {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  /* Stagger animation for list items - BG v1.0.14 Kap.32 */
+  .stagger-item {
+    animation: staggerIn var(--motion-base) ease-out forwards;
+    opacity: 0;
+  }
+
+  @keyframes staggerIn {
+    from {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
   }
 
   .btn-ai--border::before {
