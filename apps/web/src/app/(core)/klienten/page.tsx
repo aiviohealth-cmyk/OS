@@ -524,7 +524,19 @@ function KlientenContent() {
               </li>
             ) : error ? (
               <li className="px-4 py-12 text-center">
-                <p className="text-sm text-red-600">{error}</p>
+                <div className="flex flex-col items-center gap-3">
+                  <AlertTriangleIcon className="h-12 w-12 text-[var(--brand-danger,#dc2626)] flex-shrink-0" />
+                  <p className="text-sm font-medium text-gray-700">
+                    Klienten konnten nicht geladen werden
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => window.location.reload()}
+                    className="text-sm font-semibold text-brand-ink underline-offset-2 hover:underline"
+                  >
+                    Erneut versuchen
+                  </button>
+                </div>
               </li>
             ) : filtered.length === 0 ? (
               <li className="px-4 py-8">
@@ -532,6 +544,17 @@ function KlientenContent() {
                   icon={SearchIcon}
                   title="Keine Klienten gefunden"
                   description={search ? "Suchbegriff anpassen" : "Noch keine Klienten vorhanden"}
+                  action={
+                    !search ? (
+                      <Link
+                        href="/klienten/neu"
+                        className="inline-flex items-center gap-1.5 bg-brand-ink text-white text-sm font-semibold px-4 py-2 rounded-lg active:scale-95 transition-transform"
+                      >
+                        <PlusIcon className="w-4 h-4" />
+                        Klienten anlegen
+                      </Link>
+                    ) : undefined
+                  }
                 />
               </li>
             ) : (
@@ -2729,6 +2752,25 @@ function InformationCircleIcon({ className }: { className?: string }) {
   );
 }
 
+function AlertTriangleIcon({ className }: { className?: string }) {
+  return (
+    <svg
+      className={className}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
+      <line x1="12" y1="9" x2="12" y2="13" />
+      <line x1="12" y1="17" x2="12.01" y2="17" />
+    </svg>
+  );
+}
+
 // ─── Leistungsplanung Helpers ─────────────────────────────────────────────────
 
 function formatCents(cents: number): string {
@@ -2786,16 +2828,19 @@ function EmptyState({
   icon: Icon,
   title,
   description,
+  action,
 }: {
   icon: React.ComponentType<{ className?: string }>;
   title: string;
   description: string;
+  action?: React.ReactNode;
 }) {
   return (
     <div className="flex flex-col items-center justify-center py-8 gap-3 text-center">
-      <Icon className="h-24 w-24 flex-shrink-0 text-brand-mist" />
+      <Icon className="h-24 w-24 flex-shrink-0 text-brand-ink" />
       <p className="text-sm font-medium text-gray-700">{title}</p>
       {description && <p className="text-xs text-gray-400 max-w-xs">{description}</p>}
+      {action}
     </div>
   );
 }
