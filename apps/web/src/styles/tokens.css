@@ -73,8 +73,8 @@
   --q-verwaltung-tint: #4a546821;
   --q-verwaltung-text: #4a5468;
 
-  /* Pflegegrad Token — Brand Guide v1.0.13 Kap. 02 Hebel 4: einheitlicher neutraler Token */
-  --pg-badge: #6b7280;
+  /* Pflegegrad Token — Brand Guide v1.0.16 Kap. 02 Hebel 4: Tint-Hintergrund, dunkelgrauer Text, 4mm radius */
+  --pg-badge: #f3f4f6;
 
   /* Wirtschaftlichkeits-Ampel - BG v1.0.15 WCAG-compliant */
   --profit-ok: #10b981;

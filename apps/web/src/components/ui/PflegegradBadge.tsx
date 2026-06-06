@@ -8,45 +8,34 @@ interface PflegegradBadgeProps {
 }
 
 /**
- * PflegegradBadge - Square mini-box with Roman numerals (I-V)
- * Brand Guide v1.0.13 Kap. 02 Hebel 4: einheitlicher neutraler Token für alle Grade
+ * PflegegradBadge - Pill-shaped with PG1-PG5 text
+ * Brand Guide v1.0.16 Kap. 02 Hebel 4: Pflegegrad must use PG1-PG5 format, tint background, dark text, 4mm radius, aria-label = "PG N"
  */
 export function PflegegradBadge({ pflegeGrad, size = "md", className = "" }: PflegegradBadgeProps) {
   const numeric = Number.parseInt(pflegeGrad?.toString().replace(/PG/i, "") || "");
-  const roman = toRoman(numeric);
 
-  if (!roman) return null;
+  if (!numeric || numeric < 1 || numeric > 5) return null;
 
   const sizeClasses = {
-    sm: "w-6 h-6 text-xs",
-    md: "w-9 h-9 text-sm",
-    lg: "w-10 h-10 text-base",
+    sm: "h-6 text-xs",
+    md: "h-9 text-sm",
+    lg: "h-10 text-base",
   };
 
   return (
     <span
-      className={`inline-flex items-center justify-center font-bold rounded-md text-white ${sizeClasses[size]} ${className}`}
-      style={{ backgroundColor: "var(--pg-badge)" }}
-      aria-label={`Pflegegrad ${roman}`}
-      title={`Pflegegrad ${roman}`}
+      className={`inline-flex items-center justify-center font-bold ${sizeClasses[size]} ${className}`}
+      style={{
+        backgroundColor: "var(--pg-badge)",
+        color: "#374151",
+        borderRadius: "4mm",
+      }}
+      aria-label={`PG${numeric}`}
+      title={`PG${numeric}`}
     >
-      {roman}
+      PG{numeric}
     </span>
   );
-}
-
-/**
- * Convert Arabic to Roman numerals (1-5)
- */
-function toRoman(num: number): string {
-  const romanMap: Record<number, string> = {
-    1: "I",
-    2: "II",
-    3: "III",
-    4: "IV",
-    5: "V",
-  };
-  return romanMap[num] || "";
 }
 
 /**
