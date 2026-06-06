@@ -9,7 +9,14 @@ import { TourCard } from "../organisms/TourCard";
 import { StatusPill } from "../ui/StatusPill";
 import { AIButton } from "../ui/AIButton";
 import { SegmentedControl } from "../ui/SegmentedControl";
-import { Sparkles, List, LayoutGrid } from "../icons/lucide-compat";
+import {
+  Sparkles,
+  List,
+  LayoutGrid,
+  TrendingUp,
+  TrendingDown,
+  Minus,
+} from "../icons/lucide-compat";
 
 class ErrorBoundary extends React.Component<{ children: React.ReactNode }, { hasError: boolean }> {
   constructor(props: { children: React.ReactNode }) {
@@ -140,14 +147,39 @@ const DailySchedule: React.FC = () => {
             </AIButton>
           </div>
 
+          {/* Hero-KPI Card */}
+          <div
+            className="rounded-xl bg-white dark:bg-slate-800 px-4 py-3 flex items-center gap-4"
+            style={{ boxShadow: "var(--elev-2)" }}
+          >
+            <div className="flex-1">
+              <span className="text-[48px] font-bold leading-none text-primary-600 dark:text-primary-400">
+                {completedCount}
+              </span>
+              <p className="text-caption text-slate-500 dark:text-slate-400">
+                von {todaysTasks.length} Touren erledigt
+              </p>
+            </div>
+            <div className="text-right">
+              <p className="text-body font-semibold text-slate-700 dark:text-slate-200">
+                {totalTime} min
+              </p>
+              <p className="text-caption text-slate-500 dark:text-slate-400">Gesamtzeit</p>
+            </div>
+            {completedCount > 0 && todaysTasks.length > 0 ? (
+              completedCount / todaysTasks.length >= 0.5 ? (
+                <TrendingUp className="w-5 h-5 text-[var(--semantic-success,#16a34a)]" />
+              ) : (
+                <TrendingDown className="w-5 h-5 text-[var(--semantic-warning,#d97706)]" />
+              )
+            ) : (
+              <Minus className="w-5 h-5 text-slate-400" />
+            )}
+          </div>
+
           {/* View Toggle */}
           <div className="flex items-center justify-between gap-3 flex-wrap">
-            <div className="flex gap-3">
-              <Badge variant="info">
-                {completedCount}/{todaysTasks.length} erledigt
-              </Badge>
-              <Badge variant="default">{totalTime} min Gesamtzeit</Badge>
-            </div>
+            <div className="flex gap-3" />
 
             <SegmentedControl
               aria-label="Ansicht umschalten"

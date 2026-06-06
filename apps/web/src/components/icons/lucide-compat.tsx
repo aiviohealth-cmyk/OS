@@ -766,6 +766,23 @@ export function Minus({ className }: IconProps) {
   );
 }
 
+export function Navigation({ className }: IconProps) {
+  return (
+    <svg
+      className={`lucide lucide-navigation${className ? ` ${className}` : ""}`}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <polygon points="3 11 22 2 13 21 11 13 3 11" />
+    </svg>
+  );
+}
+
 export function Umbrella({ className }: IconProps) {
   return (
     <svg
