@@ -36,6 +36,38 @@
   }
 }
 
+/* Tab Content Transition (Kap.32 — S-13) */
+@keyframes tab-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.tab-content-enter {
+  animation: tab-in 200ms ease-out both;
+}
+
+/* KPI Card Stagger (Kap.32 — S-13) */
+@keyframes kpi-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.kpi-card-stagger {
+  animation: kpi-in 200ms ease-out both;
+}
+
 /* Base styles */
 @layer base {
   html {

@@ -11,7 +11,7 @@ import type {
   PflegegradRevenue,
   RevenueForecast,
 } from "@/lib/api/reporting";
-import { Download, FileSpreadsheet, Loader2 } from "lucide-react";
+import { ChevronLeft, ChevronRight, Download, FileSpreadsheet, Loader2 } from "lucide-react";
 import { useState } from "react";
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -517,10 +517,10 @@ export function UmsatzvorschauScreen() {
           <button
             type="button"
             onClick={() => setPeriod(prevPeriod(period))}
-            className="w-10 h-10 flex items-center justify-center rounded-lg border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-600 transition-colors text-lg font-bold"
+            className="w-10 h-10 flex items-center justify-center rounded-lg border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-600 transition-colors"
             aria-label="Vorheriger Monat"
           >
-            ◀
+            <ChevronLeft size={18} />
           </button>
           <span className="flex-1 text-center text-base font-semibold text-gray-800 dark:text-gray-200">
             {formatPeriod(period)}
@@ -528,10 +528,10 @@ export function UmsatzvorschauScreen() {
           <button
             type="button"
             onClick={() => setPeriod(nextPeriod(period))}
-            className="w-10 h-10 flex items-center justify-center rounded-lg border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-600 transition-colors text-lg font-bold"
+            className="w-10 h-10 flex items-center justify-center rounded-lg border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-600 transition-colors"
             aria-label="Nächster Monat"
           >
-            ▶
+            <ChevronRight size={18} />
           </button>
         </div>
       </div>
