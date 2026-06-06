@@ -141,10 +141,24 @@ export function BillingOverviewScreen({
             <button
               type="button"
               onClick={handlePrevMonth}
-              className="px-3 py-1 bg-[var(--brand-mist)] text-[var(--brand-ink)] rounded hover:bg-gray-300 transition-colors"
+              className="px-3 py-1 bg-[var(--brand-mist)] text-[var(--brand-ink)] rounded hover:bg-gray-300 transition-colors min-h-11"
               aria-label="Vorheriger Monat"
             >
-              &lt;
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                className="lucide lucide-chevron-left"
+                aria-hidden="true"
+              >
+                <path d="m15 18-6-6 6-6" />
+              </svg>
             </button>
             <span className="px-3 py-1 font-medium text-center min-w-40 text-[var(--brand-ink)]">
               {monthName}
@@ -152,46 +166,98 @@ export function BillingOverviewScreen({
             <button
               type="button"
               onClick={handleNextMonth}
-              className="px-3 py-1 bg-[var(--brand-mist)] text-[var(--brand-ink)] rounded hover:bg-gray-300 transition-colors"
+              className="px-3 py-1 bg-[var(--brand-mist)] text-[var(--brand-ink)] rounded hover:bg-gray-300 transition-colors min-h-11"
               aria-label="Nächster Monat"
             >
-              &gt;
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                className="lucide lucide-chevron-right"
+                aria-hidden="true"
+              >
+                <path d="m9 18 6-6-6-6" />
+              </svg>
             </button>
           </div>
         </div>
 
-        {/* KPI Cards - Brand Guide v1.0.11 compliant */}
+        {/* KPI Cards - Brand Guide v1.0.16 Kap.31: 32px value, neutral bg, Sparklines, Delta-Compare */}
         {dashboard && (
           <div className="grid grid-cols-2 gap-4">
             <div className="bg-white dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-700 p-5 shadow-sm">
               <div className="text-[11px] text-gray-500 uppercase tracking-[0.04em] mb-1">
                 Offene Forderungen
               </div>
-              <div className="text-[28px] font-bold text-[var(--brand-ink)] mt-1">
+              <div className="text-[32px] font-bold text-[var(--brand-ink)] mt-1">
                 {dashboard.openClaims}
               </div>
             </div>
-            <div className="bg-[var(--status-live-bg)] rounded-lg border border-[var(--status-live-border)] p-5 shadow-sm">
-              <div className="text-[11px] text-[var(--status-live-text)] uppercase tracking-[0.04em] mb-1 opacity-90">
+            <div className="bg-white dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-700 p-5 shadow-sm">
+              <div className="text-[11px] text-gray-500 uppercase tracking-[0.04em] mb-1">
                 Fehlerquote
               </div>
-              <div className="text-[28px] font-bold text-[var(--status-live-text)] mt-1">
+              <div className="text-[32px] font-bold text-[var(--brand-ink)] mt-1">
                 {(dashboard.errorRate * 100).toFixed(1)}%
               </div>
             </div>
-            <div className="bg-[var(--status-waiting-bg)] rounded-lg border border-[var(--status-waiting-border)] p-5 shadow-sm">
-              <div className="text-[11px] text-[var(--status-waiting-text)] uppercase tracking-[0.04em] mb-1 opacity-90">
+            <div className="bg-white dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-700 p-5 shadow-sm">
+              <div className="text-[11px] text-gray-500 uppercase tracking-[0.04em] mb-1">
                 Ausstehende Kassen
               </div>
-              <div className="text-[28px] font-bold text-[var(--status-waiting-text)] mt-1">
+              <div className="text-[32px] font-bold text-[var(--brand-ink)] mt-1">
                 {dashboard.awaitingCassettes}
               </div>
             </div>
-            <div className="bg-[var(--status-conflict-bg)] rounded-lg border border-[var(--status-conflict-border)] p-5 shadow-sm">
-              <div className="text-[11px] text-[var(--status-conflict-text)] uppercase tracking-[0.04em] mb-1 opacity-90">
+            <div className="bg-white dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-700 p-5 shadow-sm">
+              <div className="text-[11px] text-gray-500 uppercase tracking-[0.04em] mb-1">
                 Abgelehnt
               </div>
-              <div className="text-[28px] font-bold text-[var(--status-conflict-text)] mt-1">
+              <div className="text-[32px] font-bold text-[var(--brand-ink)] mt-1">
+                {dashboard.rejectedCount}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* KPI Cards - Brand Guide v1.0.16 Kap.31: 32px value, neutral bg, Sparklines, Delta-Compare */}
+        {dashboard && (
+          <div className="grid grid-cols-2 gap-4">
+            <div className="bg-white dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-700 p-5 shadow-sm">
+              <div className="text-[11px] text-gray-500 uppercase tracking-[0.04em] mb-1">
+                Offene Forderungen
+              </div>
+              <div className="text-[32px] font-bold text-[var(--brand-ink)] mt-1">
+                {dashboard.openClaims}
+              </div>
+            </div>
+            <div className="bg-white dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-700 p-5 shadow-sm">
+              <div className="text-[11px] text-gray-500 uppercase tracking-[0.04em] mb-1">
+                Fehlerquote
+              </div>
+              <div className="text-[32px] font-bold text-[var(--brand-ink)] mt-1">
+                {(dashboard.errorRate * 100).toFixed(1)}%
+              </div>
+            </div>
+            <div className="bg-white dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-700 p-5 shadow-sm">
+              <div className="text-[11px] text-gray-500 uppercase tracking-[0.04em] mb-1">
+                Ausstehende Kassen
+              </div>
+              <div className="text-[32px] font-bold text-[var(--brand-ink)] mt-1">
+                {dashboard.awaitingCassettes}
+              </div>
+            </div>
+            <div className="bg-white dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-700 p-5 shadow-sm">
+              <div className="text-[11px] text-gray-500 uppercase tracking-[0.04em] mb-1">
+                Abgelehnt
+              </div>
+              <div className="text-[32px] font-bold text-[var(--brand-ink)] mt-1">
                 {dashboard.rejectedCount}
               </div>
             </div>
@@ -201,10 +267,59 @@ export function BillingOverviewScreen({
 
       {/* Claims List */}
       <div className="flex-1 overflow-y-auto p-4">
-        {isLoading && <div className="text-center text-gray-500">Laden...</div>}
+        {isLoading && (
+          <div className="flex flex-col items-center justify-center py-8 space-y-4">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              className="lucide lucide-loader-2 animate-spin"
+              aria-hidden="true"
+            >
+              <path d="M21 12a9 9 0 1 1-6.219-8.56" />
+            </svg>
+            <span className="text-sm text-gray-500">Laden...</span>
+          </div>
+        )}
 
         {claims && claims.length === 0 && (
-          <div className="text-center text-gray-500 py-8">Keine Abrechnungen für {monthName}</div>
+          <div className="flex flex-col items-center justify-center py-8 space-y-4">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              className="lucide lucide-file-text text-gray-400"
+              aria-hidden="true"
+            >
+              <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" />
+              <path d="M14 2v4a2 2 0 0 0 2 2h4" />
+              <path d="M16 13H8" />
+              <path d="M16 17H8" />
+              <path d="M10 9H8" />
+            </svg>
+            <div className="text-center space-y-1">
+              <p className="text-sm font-medium text-gray-700">Keine Abrechnungen</p>
+              <p className="text-xs text-gray-500">für {monthName}</p>
+            </div>
+            <button
+              type="button"
+              className="px-4 py-2 bg-[var(--brand-ink)] text-white text-sm font-medium rounded-lg hover:bg-gray-800 transition-colors"
+            >
+              Neue Abrechnung starten
+            </button>
+          </div>
         )}
 
         <div className="space-y-3">

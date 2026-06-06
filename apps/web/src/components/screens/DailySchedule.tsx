@@ -2,7 +2,7 @@
 
 import { useOfflineSync } from "@/hooks/useOfflineSync";
 import { useSchedule } from "@/hooks/useSchedule";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Badge } from "../atoms/Badge";
 import { SyncErrorModal } from "../organisms/SyncErrorModal";
 import { TourCard } from "../organisms/TourCard";
@@ -16,6 +16,7 @@ import {
   TrendingUp,
   TrendingDown,
   Minus,
+  Loader2,
 } from "../icons/lucide-compat";
 
 class ErrorBoundary extends React.Component<{ children: React.ReactNode }, { hasError: boolean }> {
@@ -214,7 +215,11 @@ const DailySchedule: React.FC = () => {
       <div
         className={`px-4 py-4 ${viewMode === "grid" ? "grid grid-cols-1 sm:grid-cols-2 gap-4" : "space-y-3"}`}
       >
-        {todaysTasks.length === 0 ? (
+        {schedule.loading ? (
+          <div className="flex flex-col items-center justify-center py-12">
+            <Loader2 className="animate-spin text-brand-ink w-6 h-6" />
+          </div>
+        ) : todaysTasks.length === 0 ? (
           <div className="text-center py-12">
             <p className="text-body text-brand-ink dark:text-brand-ink">
               Keine Touren für diesen Tag eingeplant.

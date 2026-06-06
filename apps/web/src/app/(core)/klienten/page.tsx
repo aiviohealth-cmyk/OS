@@ -18,7 +18,8 @@ import { Toaster, toast } from "@/components/ui/Toaster";
 import { useTenant } from "@/contexts/TenantContext";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useCallback, useEffect, useState } from "react";
+import { SearchIcon, UserIcon, FileText, AlertCircleIcon } from "lucide-react";
 
 type StatusFilter = "all" | "active" | "interessent" | "archiv";
 type KlientStatus = "active" | "interessent" | "archiv";
@@ -237,61 +238,62 @@ function KlientenContent() {
     localStorage.setItem("klienten-panel-collapsed", panelCollapsed.toString());
   }, [panelCollapsed]);
 
-  useEffect(() => {
-    async function fetchKlienten() {
-      setIsLoading(true);
-      setError(null);
-      try {
-        const response = await fetch("/api/v1/patients", { headers: getAuthHeaders() });
-        if (!response.ok) {
-          if (response.status === 401) {
-            setError("Sitzung abgelaufen – bitte erneut anmelden");
-            toast.error("Sitzung abgelaufen – bitte erneut anmelden");
-            if (typeof window !== "undefined") {
-              window.dispatchEvent(new CustomEvent("session:expired"));
-            }
-            return;
+  const fetchKlienten = useCallback(async () => {
+    setIsLoading(true);
+    setError(null);
+    try {
+      const response = await fetch("/api/v1/patients", { headers: getAuthHeaders() });
+      if (!response.ok) {
+        if (response.status === 401) {
+          setError("Sitzung abgelaufen – bitte erneut anmelden");
+          toast.error("Sitzung abgelaufen – bitte erneut anmelden");
+          if (typeof window !== "undefined") {
+            window.dispatchEvent(new CustomEvent("session:expired"));
           }
-          throw new Error(`Failed to fetch patients: ${response.status}`);
+          return;
         }
-        const result = await response.json();
-        const patients = result.data || result;
-        const mapped = patients.map((p: any) => ({
-          id: p.id,
-          vorname: p.firstName || "",
-          nachname: p.lastName || "",
-          geburtsdatum: p.dateOfBirth,
-          krankenkasse: p.kostentraegerName,
-          versicherungsnr: p.versichertenNummer,
-          pflegeGrad: p.pflegeGrad?.toUpperCase(),
-          status: "active" as const,
-          adresse: p.address
-            ? `${p.address}, ${p.postalCode || ""} ${p.city || ""}`.trim()
-            : undefined,
-          street: p.street,
-          houseNumber: p.houseNumber,
-          postalCode: p.postalCode,
-          city: p.city,
-          telefon: p.phone,
-          schluesselNummer: p.schluesselNummer,
-          sprachPraeferenz: p.sprachPraeferenz,
-          besuchsHinweise: p.besuchsHinweise,
-          notes: p.notes,
-          diagnosen: p.diagnosen,
-          spokenLanguages: p.spokenLanguages,
-        }));
-        setKlienten(mapped);
-      } catch (error) {
-        console.error("Error fetching patients:", error);
-        setError("Klienten konnten nicht geladen werden");
-        toast.error("Klienten konnten nicht geladen werden");
-        setKlienten([]);
-      } finally {
-        setIsLoading(false);
+        throw new Error(`Failed to fetch patients: ${response.status}`);
       }
+      const result = await response.json();
+      const patients = result.data || result;
+      const mapped = patients.map((p: any) => ({
+        id: p.id,
+        vorname: p.firstName || "",
+        nachname: p.lastName || "",
+        geburtsdatum: p.dateOfBirth,
+        krankenkasse: p.kostentraegerName,
+        versicherungsnr: p.versichertenNummer,
+        pflegeGrad: p.pflegeGrad?.toUpperCase(),
+        status: "active" as const,
+        adresse: p.address
+          ? `${p.address}, ${p.postalCode || ""} ${p.city || ""}`.trim()
+          : undefined,
+        street: p.street,
+        houseNumber: p.houseNumber,
+        postalCode: p.postalCode,
+        city: p.city,
+        telefon: p.phone,
+        schluesselNummer: p.schluesselNummer,
+        sprachPraeferenz: p.sprachPraeferenz,
+        besuchsHinweise: p.besuchsHinweise,
+        notes: p.notes,
+        diagnosen: p.diagnosen,
+        spokenLanguages: p.spokenLanguages,
+      }));
+      setKlienten(mapped);
+    } catch (error) {
+      console.error("Error fetching patients:", error);
+      setError("Klienten konnten nicht geladen werden");
+      toast.error("Klienten konnten nicht geladen werden");
+      setKlienten([]);
+    } finally {
+      setIsLoading(false);
     }
-    fetchKlienten();
   }, []);
+
+  useEffect(() => {
+    fetchKlienten();
+  }, [fetchKlienten]);
 
   function toggleStatusFilter(status: StatusFilter | "all") {
     const p = new URLSearchParams(searchParams.toString());
@@ -518,42 +520,51 @@ function KlientenContent() {
           {/* Scrollable list */}
           <ul className="flex-1 overflow-y-auto divide-y divide-gray-100">
             {isLoading ? (
-              <li className="px-4 py-12 text-center">
-                <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-brand-ink mx-auto" />
-                <p className="text-sm text-gray-500 mt-2">Lade Klienten...</p>
+              <li className="px-4 py-8">
+                <EmptyState
+                  icon={AlertCircleIcon}
+                  title="Klienten konnten nicht geladen werden"
+                  action={
+                    <button
+                      type="button"
+                      onClick={fetchKlienten}
+                      className="inline-flex items-center gap-1.5 bg-brand-ink text-white text-sm font-semibold px-4 py-2 rounded-lg active:scale-95 transition-transform"
+                    >
+                      Erneut versuchen
+                    </button>
+                  }
+                />
               </li>
             ) : error ? (
-              <li className="px-4 py-12 text-center">
-                <div className="flex flex-col items-center gap-3">
-                  <AlertTriangleIcon className="h-12 w-12 text-[var(--brand-danger,#dc2626)] flex-shrink-0" />
-                  <p className="text-sm font-medium text-gray-700">
-                    Klienten konnten nicht geladen werden
-                  </p>
-                  <button
-                    type="button"
-                    onClick={() => window.location.reload()}
-                    className="text-sm font-semibold text-brand-ink underline-offset-2 hover:underline"
-                  >
-                    Erneut versuchen
-                  </button>
-                </div>
+              <li className="px-4 py-8">
+                <EmptyState
+                  icon={AlertCircleIcon}
+                  title="Klienten konnten nicht geladen werden"
+                  action={
+                    <button
+                      type="button"
+                      onClick={fetchKlienten}
+                      className="inline-flex items-center gap-1.5 bg-brand-ink text-white text-sm font-semibold px-4 py-2 rounded-lg active:scale-95 transition-transform"
+                    >
+                      Erneut versuchen
+                    </button>
+                  }
+                />
               </li>
             ) : filtered.length === 0 ? (
               <li className="px-4 py-8">
                 <EmptyState
-                  icon={SearchIcon}
-                  title="Keine Klienten gefunden"
-                  description={search ? "Suchbegriff anpassen" : "Noch keine Klienten vorhanden"}
+                  icon={UserIcon}
+                  title="Deine ersten Klienten warten"
+                  description="Erstelle deinen ersten Klienten und beginne mit der Pflegeplanung"
                   action={
-                    !search ? (
-                      <Link
-                        href="/klienten/neu"
-                        className="inline-flex items-center gap-1.5 bg-brand-ink text-white text-sm font-semibold px-4 py-2 rounded-lg active:scale-95 transition-transform"
-                      >
-                        <PlusIcon className="w-4 h-4" />
-                        Klienten anlegen
-                      </Link>
-                    ) : undefined
+                    <Link
+                      href="/klienten/neu"
+                      className="inline-flex items-center gap-1.5 bg-brand-ink text-white text-sm font-semibold px-4 py-2 rounded-lg active:scale-95 transition-transform"
+                    >
+                      <PlusIcon className="w-4 h-4" />
+                      Klienten anlegen
+                    </Link>
                   }
                 />
               </li>
@@ -2248,7 +2259,7 @@ function DokumenteTab({ patientId }: { patientId: string }) {
         ) : filteredDocs.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-12 gap-3 text-center">
             <div className="w-12 h-12 rounded-full bg-gray-100 flex items-center justify-center">
-              <DocumentIcon className="w-6 h-6 text-gray-400" />
+              <FileText className="w-6 h-6 text-gray-400" />
             </div>
             <p className="text-sm font-medium text-gray-700">Keine Dokumente gefunden</p>
             <p className="text-xs text-gray-400 max-w-xs">
@@ -2266,7 +2277,7 @@ function DokumenteTab({ patientId }: { patientId: string }) {
               >
                 {/* Icon */}
                 <div className="flex-shrink-0 w-10 h-10 bg-white border border-gray-200 rounded flex items-center justify-center">
-                  <DocumentIcon className="w-5 h-5 text-brand-ink" />
+                  <FileText className="w-5 h-5 text-brand-ink" />
                 </div>
 
                 {/* Info */}
@@ -2535,7 +2546,7 @@ function PlusIcon({ className }: { className?: string }) {
   );
 }
 
-function SearchIcon({ className }: { className?: string }) {
+function SearchIconComponent({ className }: { className?: string }) {
   return (
     <svg
       className={className}
@@ -2660,7 +2671,7 @@ function CalendarIcon({ className }: { className?: string }) {
   );
 }
 
-function DocumentIcon({ className }: { className?: string }) {
+function DocumentIconComponent({ className }: { className?: string }) {
   return (
     <svg
       className={className}
@@ -2832,7 +2843,7 @@ function EmptyState({
 }: {
   icon: React.ComponentType<{ className?: string }>;
   title: string;
-  description: string;
+  description?: string;
   action?: React.ReactNode;
 }) {
   return (

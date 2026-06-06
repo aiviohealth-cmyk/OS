@@ -24,6 +24,7 @@ import { UnplannedPanel } from "./UnplannedPanel";
 import { VisitDragCard } from "./VisitDragCard";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { LayoutGrid, List } from "@/components/icons/lucide-compat";
+import { AivioDatePicker } from "@/components/ui/AivioDatePicker";
 
 const UNPLANNED_ID = "unplanned";
 
@@ -45,6 +46,7 @@ export function PlanningBoard() {
   const [showNewTour, setShowNewTour] = useState(false);
   const [warningDialog, setWarningDialog] = useState<WarningDialog | null>(null);
   const [viewMode, setViewMode] = useState<"list" | "grid">("grid");
+  const isCompact = true;
 
   const {
     tours,
@@ -179,9 +181,9 @@ export function PlanningBoard() {
   });
 
   return (
-    <div className="flex flex-col h-full">
+    <div className="flex flex-col h-full compact" data-density="compact">
       {/* Top bar */}
-      <header className="shrink-0 border-b border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 px-4 py-3 md:px-6">
+      <header className="shrink-0 border-b border-gray-200 dark:border-gray-700 bg-white dark:[background:var(--surface-base)] px-4 py-3 md:px-6">
         <div className="flex flex-wrap items-center gap-3">
           <div className="flex-1 min-w-0">
             <h1 className="text-lg font-bold text-gray-900 dark:text-gray-50">Tourenplanung</h1>
@@ -200,12 +202,10 @@ export function PlanningBoard() {
               value={viewMode}
               onChange={(v) => setViewMode(v as "list" | "grid")}
             />
-            <input
-              type="date"
-              value={selectedDate}
-              onChange={(e) => setSelectedDate(e.target.value)}
-              className="rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 px-3 py-1.5 text-sm text-gray-900 dark:text-gray-50 focus:outline-none focus:ring-2 focus:ring-primary-500"
-              aria-label="Planungsdatum wählen"
+            <AivioDatePicker
+              value={new Date(selectedDate)}
+              onChange={(date) => date && setSelectedDate(date.toISOString().split("T")[0] ?? "")}
+              label="Planungsdatum"
             />
             <button
               type="button"
@@ -330,7 +330,7 @@ export function PlanningBoard() {
           aria-modal="true"
           aria-labelledby="qual-warn-title"
         >
-          <div className="w-full max-w-sm rounded-xl bg-white dark:bg-gray-900 shadow-xl p-6">
+          <div className="w-full max-w-sm rounded-xl bg-white dark:[background:var(--surface-base)] shadow-xl p-6">
             <h2
               id="qual-warn-title"
               className="text-base font-semibold text-gray-900 dark:text-gray-50 mb-3"

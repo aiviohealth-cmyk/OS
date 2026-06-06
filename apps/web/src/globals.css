@@ -177,8 +177,8 @@
     @apply h-0.5 w-full bg-current;
   }
 
-  /* Density Modes - BG v1.0.14 Kap.27 */
-  .compact[data-density="compact"] {
+  /* Density Modes - BG v1.0.16 Kap.27 */
+  [data-density="compact"] {
     --row-height: 32px;
     --row-padding-y: 6px;
     --row-font-size: 13px;
@@ -267,13 +267,30 @@
     --motion-ambient: 2400ms;
   }
 
-  /* Page Transitions - BG v1.0.14 Kap.32 */
+  /* Page Transitions - BG v1.0.16 Kap.32 */
   .page-transition-out {
     animation: pageOut var(--motion-fast) ease-in;
   }
 
   .page-transition-in {
     animation: pageIn var(--motion-base) ease-out;
+  }
+
+  /* Stagger animation for list items - BG v1.0.16 Kap.32 */
+  .stagger-item {
+    animation: staggerIn var(--motion-base) ease-out forwards;
+    opacity: 0;
+  }
+
+  @keyframes staggerIn {
+    from {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
   }
 
   @keyframes pageOut {

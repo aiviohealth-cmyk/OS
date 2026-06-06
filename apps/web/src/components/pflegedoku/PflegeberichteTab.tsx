@@ -2,8 +2,9 @@
 
 import { AivioDatePicker } from "@/components/ui/AivioDatePicker";
 import { useToast } from "@/components/ui/Toaster";
-import { ClipboardList } from "lucide-react";
+import { EmptyState } from "@/components/ui/EmptyState";
 import { useState } from "react";
+import { ClipboardList } from "lucide-react";
 
 interface PflegeberichteTabProps {
   patientId: string;
@@ -250,24 +251,11 @@ export function PflegeberichteTab({ patientId }: PflegeberichteTabProps) {
         {loading ? (
           <p className="text-sm text-gray-500">Lade Chronologie...</p>
         ) : chronology.length === 0 ? (
-          <div className="flex flex-col items-center gap-4 rounded-xl border border-[var(--elev-2)] p-8 text-center">
-            <ClipboardList className="w-8 h-8 text-[var(--brand-ink)] opacity-60" />
-            <div>
-              <p className="text-base font-semibold text-[var(--brand-ink)]">
-                Hier entstehen deine ersten Pflegeberichte
-              </p>
-              <p className="mt-1 text-xs text-[var(--gray-700)] max-w-[200px]">
-                Erstelle deinen ersten Bericht, um die Chronologie zu starten.
-              </p>
-            </div>
-            <button
-              type="button"
-              className="btn-primary text-sm px-4 py-2"
-              onClick={() => document.getElementById("pflegebericht-entry")?.focus()}
-            >
-              Pflegebericht erstellen
-            </button>
-          </div>
+          <EmptyState
+            icon={ClipboardList}
+            title="Keine Pflegeberichte"
+            description="Noch wurden keine Berichte für diesen Patienten dokumentiert."
+          />
         ) : (
           <ul className="space-y-3">
             {chronology.map((item) => (

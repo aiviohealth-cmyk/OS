@@ -32,8 +32,8 @@ export function QPRReportCard({ quarter, isCurrent }: Props) {
     >
       <div className="flex items-start justify-between gap-3 mb-4">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-lg bg-green-100 dark:bg-green-900/40 flex items-center justify-center flex-shrink-0">
-            <BarChart3 className="h-5 w-5 text-green-700 dark:text-green-400" />
+          <div className="w-10 h-10 rounded-lg bg-green-100 dark:bg-green-900/40 flex items-center justify-center text-xl flex-shrink-0">
+            <BarChart3 className="h-6 w-6" />
           </div>
           <div>
             <h3 className="font-semibold text-gray-900 dark:text-gray-100 text-sm">

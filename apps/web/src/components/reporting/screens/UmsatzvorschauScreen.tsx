@@ -13,6 +13,7 @@ import type {
 } from "@/lib/api/reporting";
 import { ChevronLeft, ChevronRight, Download, FileSpreadsheet, Loader2 } from "lucide-react";
 import { useState } from "react";
+import styles from "./UmsatzvorschauScreen.module.css";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Helpers
@@ -84,9 +85,10 @@ interface KpiCardProps {
   sub?: string;
   trend?: "up" | "down" | "neutral";
   highlight?: boolean;
+  className?: string;
 }
 
-function KpiCard({ label, value, sub, trend, highlight }: KpiCardProps) {
+function KpiCard({ label, value, sub, trend, highlight, className }: KpiCardProps) {
   const trendIcon = trend === "up" ? "↑" : trend === "down" ? "↓" : null;
   const trendColor =
     trend === "up" ? "text-green-600" : trend === "down" ? "text-red-500" : "text-gray-500";
@@ -97,7 +99,7 @@ function KpiCard({ label, value, sub, trend, highlight }: KpiCardProps) {
         highlight
           ? "bg-[var(--brand-mist)] border-[var(--gray-200)] dark:bg-[var(--brand-ink)]/10 dark:border-[var(--gray-600)]"
           : "bg-white border-gray-200 dark:bg-gray-800 dark:border-gray-700"
-      }`}
+      } ${className ?? ""}`}
     >
       <span className="text-[11px] font-medium text-gray-500 dark:text-gray-400 uppercase tracking-[0.04em]">
         {label}
@@ -412,26 +414,34 @@ function renderForecast(
   return (
     <>
       {/* KPI Cards */}
-      <div className="px-4 pt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <div
+        className={`px-4 pt-4 grid grid-cols-2 gap-3 sm:grid-cols-4 ${styles.kpiCard} ${styles.kpiCardDelay0}`}
+      >
         <KpiCard
           label="Ist-Umsatz"
           value={euroStr(summary.istTotal)}
           sub={`${pct(summary.istTotal, summary.sollTotal)} vs. Soll`}
           trend={istTrend}
         />
-        <KpiCard label="Soll-Umsatz" value={euroStr(summary.sollTotal)} />
+        <KpiCard
+          label="Soll-Umsatz"
+          value={euroStr(summary.sollTotal)}
+          className={`${styles.kpiCard} ${styles.kpiCardDelay1}`}
+        />
         <KpiCard
           label="Forecast"
           value={euroStr(summary.forecastTotal)}
           sub={`${pct(summary.forecastTotal, summary.sollTotal)} vs. Soll`}
           trend={forecastTrend}
           highlight
+          className={`${styles.kpiCard} ${styles.kpiCardDelay2}`}
         />
         <KpiCard
           label="Offene Positionen"
           value={euroStr(summary.openPositionsCents)}
           sub={`${openCount} ${openCount === 1 ? "Position" : "Positionen"}`}
           trend="neutral"
+          className={`${styles.kpiCard} ${styles.kpiCardDelay3}`}
         />
       </div>
 
@@ -462,7 +472,7 @@ function renderForecast(
           </div>
 
           {/* Tab Content */}
-          <div className="min-h-48">
+          <div key={activeTab} className={styles.tabContent}>
             {activeTab === "leistungsart" && <TabLeistungsart rows={forecast.byLeistungsart} />}
             {activeTab === "kostentraeger" && <TabKostentraeger rows={forecast.byKostentraeger} />}
             {activeTab === "pflegegrad" && <TabPflegegrad rows={forecast.byPflegegrad} />}
@@ -520,7 +530,7 @@ export function UmsatzvorschauScreen() {
             className="w-10 h-10 flex items-center justify-center rounded-lg border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-600 transition-colors"
             aria-label="Vorheriger Monat"
           >
-            <ChevronLeft size={18} />
+            <ChevronLeft className="h-5 w-5" />
           </button>
           <span className="flex-1 text-center text-base font-semibold text-gray-800 dark:text-gray-200">
             {formatPeriod(period)}
@@ -531,7 +541,7 @@ export function UmsatzvorschauScreen() {
             className="w-10 h-10 flex items-center justify-center rounded-lg border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-600 transition-colors"
             aria-label="Nächster Monat"
           >
-            <ChevronRight size={18} />
+            <ChevronRight className="h-5 w-5" />
           </button>
         </div>
       </div>

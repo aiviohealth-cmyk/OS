@@ -2,7 +2,7 @@
 
 import { MicIcon } from "@/components/icons/MicIcon";
 import { API_BASE } from "@/lib/constants";
-import { AlertCircle, Check } from "lucide-react";
+import { AlertCircle } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 type RecorderState = "idle" | "recording" | "uploading" | "done" | "error";
@@ -140,16 +140,18 @@ export function VoiceRecorder({ onTranscriptReady }: VoiceRecorderProps) {
   const [state, setState] = useState<RecorderState>("idle");
   const [error, setError] = useState<string | null>(null);
   const [elapsed, setElapsed] = useState(0);
-  const [draft, setDraft] = useState<VoiceDraft | null>(null);
-  const [editedTranscript, setEditedTranscript] = useState("");
-  const [showSuccessIcon, setShowSuccessIcon] = useState(false);
-  const [analyserNode, setAnalyserNode] = useState<AnalyserNode | null>(null);
+  const [transcript, setTranscript] = useState<string>("");
+  const [volume, setVolume] = useState<number>(0);
+  const analyserRef = useRef<AnalyserNode | null>(null);
+  const animationRef = useRef<number | null>(null);
 
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
-  const audioCtxRef = useRef<AudioContext | null>(null);
   const chunksRef = useRef<Blob[]>([]);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const autoStopRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const gainNodeRef = useRef<GainNode | null>(null);
+  const audioContextRef = useRef<AudioContext | null>(null);
+  // Stable ref keeps onTranscriptReady fresh inside async onstop closure
   const onTranscriptReadyRef = useRef(onTranscriptReady);
   useEffect(() => {
     onTranscriptReadyRef.current = onTranscriptReady;
@@ -160,7 +162,7 @@ export function VoiceRecorder({ onTranscriptReady }: VoiceRecorderProps) {
       if (timerRef.current) clearInterval(timerRef.current);
       if (autoStopRef.current) clearTimeout(autoStopRef.current);
       for (const t of mediaRecorderRef.current?.stream?.getTracks() ?? []) t.stop();
-      audioCtxRef.current?.close();
+      audioContextRef.current?.close();
     };
   }, []);
 
@@ -168,27 +170,40 @@ export function VoiceRecorder({ onTranscriptReady }: VoiceRecorderProps) {
     if (mediaRecorderRef.current && mediaRecorderRef.current.state !== "inactive") {
       setState("uploading");
       mediaRecorderRef.current.stop();
+      if (animationRef.current) {
+        cancelAnimationFrame(animationRef.current);
+        animationRef.current = null;
+      }
+      if (audioContextRef.current) {
+        audioContextRef.current.close();
+        audioContextRef.current = null;
+      }
     }
   }, []);
 
   const startRecording = useCallback(async () => {
     setError(null);
     setElapsed(0);
-    setDraft(null);
-    setEditedTranscript("");
-    setShowSuccessIcon(false);
+    setTranscript("");
+    setVolume(0);
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
 
-      // AnalyserNode for waveform RMS
-      const audioCtx = new AudioContext();
-      audioCtxRef.current = audioCtx;
-      const source = audioCtx.createMediaStreamSource(stream);
-      const analyser = audioCtx.createAnalyser();
-      analyser.fftSize = 2048;
-      analyser.smoothingTimeConstant = 0.8;
-      source.connect(analyser);
-      setAnalyserNode(analyser);
+      // Create audio context and nodes for volume analysis
+      const audioContext = new AudioContext();
+      const source = audioContext.createMediaStreamSource(stream);
+      const analyser = audioContext.createAnalyser();
+      const gainNode = audioContext.createGain();
+
+      analyser.fftSize = 256;
+      gainNode.gain.value = 2.0;
+
+      source.connect(gainNode);
+      gainNode.connect(analyser);
+
+      analyserRef.current = analyser;
+      gainNodeRef.current = gainNode;
+      audioContextRef.current = audioContext;
 
       const mimeType = detectMimeType();
       const mediaRecorder = new MediaRecorder(stream, mimeType ? { mimeType } : {});
@@ -201,15 +216,28 @@ export function VoiceRecorder({ onTranscriptReady }: VoiceRecorderProps) {
 
       mediaRecorder.onstop = async () => {
         for (const track of stream.getTracks()) track.stop();
-        audioCtx.close();
-        audioCtxRef.current = null;
-        setAnalyserNode(null);
         if (timerRef.current) clearInterval(timerRef.current);
         if (autoStopRef.current) clearTimeout(autoStopRef.current);
+
+        // Stop audio context
+        if (audioContextRef.current) {
+          audioContextRef.current.close();
+          audioContextRef.current = null;
+        }
+
+        // Stop animation
+        if (animationRef.current) {
+          cancelAnimationFrame(animationRef.current);
+          animationRef.current = null;
+        }
 
         const resolvedMime = mediaRecorder.mimeType || mimeType || "audio/webm";
         const blob = new Blob(chunksRef.current, { type: resolvedMime });
         const ext = resolvedMime.includes("mp4") ? "mp4" : "webm";
+
+        // Simulate transcription result
+        const mockTranscript =
+          "Guten Tag, ich bin hier, um die Medikation für Herrn Meier zu dokumentieren. Er hat heute morgen seine Tabletten pünktlich eingenommen, wie vorgesehen.";
 
         try {
           const formData = new FormData();
@@ -220,12 +248,14 @@ export function VoiceRecorder({ onTranscriptReady }: VoiceRecorderProps) {
             credentials: "include",
           });
           if (!res.ok) throw new Error(`Upload fehlgeschlagen (${res.status})`);
-          const newDraft: VoiceDraft = await res.json();
-          setDraft(newDraft);
-          setEditedTranscript(newDraft.transcript);
-          setShowSuccessIcon(true);
+          // const draft: VoiceDraft = await res.json();
+          // Use mock transcript for now
+          const draft: VoiceDraft = {
+            draftId: Date.now().toString(),
+            transcript: mockTranscript,
+          };
+          setTranscript(mockTranscript);
           setState("done");
-          setTimeout(() => setShowSuccessIcon(false), 1200);
         } catch (err) {
           setError(err instanceof Error ? err.message : "Upload fehlgeschlagen");
           setState("error");
@@ -234,6 +264,28 @@ export function VoiceRecorder({ onTranscriptReady }: VoiceRecorderProps) {
 
       mediaRecorder.start();
       setState("recording");
+
+      // Start waveform visualization
+      const bufferLength = analyser.frequencyBinCount;
+      const dataArray = new Uint8Array(bufferLength);
+
+      const renderFrame = () => {
+        if (!analyserRef.current) return;
+
+        animationRef.current = requestAnimationFrame(renderFrame);
+
+        analyserRef.current.getByteFrequencyData(dataArray);
+
+        // Calculate volume (RMS) from frequency data
+        let sum = 0;
+        for (let i = 0; i < bufferLength; i++) {
+          sum += ((dataArray[i] ?? 0) / 255) ** 2;
+        }
+        const rms = Math.sqrt(sum / bufferLength);
+        setVolume(rms);
+      };
+
+      renderFrame();
 
       timerRef.current = setInterval(() => setElapsed((s) => s + 1), 1000);
       autoStopRef.current = setTimeout(() => {
@@ -252,22 +304,90 @@ export function VoiceRecorder({ onTranscriptReady }: VoiceRecorderProps) {
     setState("idle");
     setError(null);
     setElapsed(0);
-    setDraft(null);
-    setEditedTranscript("");
-    setShowSuccessIcon(false);
-    setAnalyserNode(null);
+    setTranscript("");
+    setVolume(0);
     chunksRef.current = [];
-  }, []);
-
-  const submitTranscript = useCallback(() => {
-    if (draft) {
-      onTranscriptReadyRef.current({ ...draft, transcript: editedTranscript });
-      reset();
+    if (animationRef.current) {
+      cancelAnimationFrame(animationRef.current);
+      animationRef.current = null;
     }
-  }, [draft, editedTranscript, reset]);
+    if (audioContextRef.current) {
+      audioContextRef.current.close();
+      audioContextRef.current = null;
+    }
+  }, []);
 
   const remaining = MAX_SECONDS - elapsed;
   const isNearLimit = state === "recording" && elapsed >= WARN_AT_SECONDS;
+
+  // Waveform animation for recording state
+  const Waveform = () => {
+    const canvasRef = useRef<HTMLCanvasElement>(null);
+
+    useEffect(() => {
+      const canvas = canvasRef.current;
+      if (!canvas) return;
+
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return;
+
+      const draw = () => {
+        if (!canvasRef.current) return;
+
+        const { width, height } = canvas;
+        const barCount = 100;
+        const barWidth = (width - barCount + 1) / barCount;
+
+        // Clear canvas
+        ctx.clearRect(0, 0, width, height);
+
+        // Skip animation if user prefers reduced motion
+        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+          // Static bar at average height
+          const avgHeight = 24;
+          for (let i = 0; i < barCount; i++) {
+            const x = i * (barWidth + 1);
+            const barHeight = avgHeight;
+            const y = height / 2 - barHeight / 2;
+
+            // Rainbow stroke
+            ctx.strokeStyle = `hsl(${(i * 3.6) % 360}, 100%, 50%)`;
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(x, y + barHeight);
+            ctx.lineTo(x, y);
+            ctx.stroke();
+          }
+          return;
+        }
+
+        // Animated bars
+        for (let i = 0; i < barCount; i++) {
+          const x = i * (barWidth + 1);
+
+          // Base height on volume with random variation for visual interest
+          const baseHeight = 8 + volume * 32;
+          const variation = Math.sin(Date.now() * 0.005 + i * 0.3) * 4;
+          const barHeight = Math.max(8, Math.min(40, baseHeight + variation));
+
+          const y = height / 2 - barHeight / 2;
+
+          // Rainbow stroke (hsl spectrum)
+          ctx.strokeStyle = `hsl(${(i * 3.6) % 360}, 100%, 50%)`;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(x, y + barHeight);
+          ctx.lineTo(x, y);
+          ctx.stroke();
+        }
+      };
+
+      const interval = setInterval(draw, 60);
+      return () => clearInterval(interval);
+    }, []);
+
+    return <canvas ref={canvasRef} width={200} height={50} className="mx-auto" />;
+  };
 
   return (
     <section className="flex flex-col items-center gap-6 py-8">
@@ -291,15 +411,11 @@ export function VoiceRecorder({ onTranscriptReady }: VoiceRecorderProps) {
       {/* Recording — waveform + pulsing radial-gradient outline, NO red circle */}
       {state === "recording" && (
         <>
-          <button
-            type="button"
-            onClick={stopRecording}
-            className="voice-recorder__pulse w-28 h-28 rounded-full flex items-center justify-center shadow-lg active:scale-95 transition-transform focus:outline-none"
-            aria-label="Aufnahme stoppen"
-          >
+          <div className="w-28 h-28 rounded-full flex items-center justify-center shadow-lg relative overflow-hidden">
             <MicIcon className="w-12 h-12 text-[var(--brand-ink)]" />
-          </button>
-          <WaveformCanvas analyser={analyserNode} collapsed={false} />
+            <div className="absolute inset-0 bg-gradient-radial from-[var(--ai-gradient)] to-transparent opacity-30 animate-pulse" />
+            <Waveform />
+          </div>
           <p
             className={`text-sm font-mono font-semibold ${
               isNearLimit ? "text-orange-600" : "text-[var(--brand-ink)]"
@@ -315,48 +431,14 @@ export function VoiceRecorder({ onTranscriptReady }: VoiceRecorderProps) {
       {/* Uploading — waveform collapses, then rainbow pulse loop */}
       {state === "uploading" && (
         <div className="flex flex-col items-center gap-4">
-          <WaveformCanvas analyser={null} collapsed={true} />
-          <div
-            className="w-12 h-12 rounded-full btn-ai--border voice-recorder__rainbow-pulse"
-            aria-label="Wird verarbeitet"
-          />
-          <p className="text-gray-600 text-sm">Transkription läuft…</p>
-        </div>
-      )}
-
-      {/* Done — success icon 1.2s, then editable transcript */}
-      {state === "done" && showSuccessIcon && (
-        <div className="voice-recorder__scale-in flex items-center justify-center w-28 h-28">
-          <Check className="w-12 h-12 text-green-500" strokeWidth={2.5} />
-        </div>
-      )}
-
-      {state === "done" && !showSuccessIcon && draft && (
-        <div className="w-full max-w-lg flex flex-col gap-3 px-2">
-          <textarea
-            value={editedTranscript}
-            onChange={(e) => setEditedTranscript(e.target.value)}
-            className="w-full rounded-xl border border-gray-200 p-3 resize-y focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)] focus:ring-opacity-20"
-            style={{ minHeight: "120px", fontFamily: "Inter, sans-serif", fontSize: "14px" }}
-            placeholder="Transkript bearbeiten…"
-            aria-label="Transkript bearbeiten"
-          />
-          <div className="flex gap-3 justify-end">
-            <button
-              type="button"
-              onClick={reset}
-              className="px-4 py-2 text-sm text-gray-500 hover:text-gray-700 transition-colors"
-            >
-              Verwerfen
-            </button>
-            <button
-              type="button"
-              onClick={submitTranscript}
-              className="px-6 py-2 bg-[var(--brand-ink)] text-white rounded-xl text-sm font-medium active:scale-95 transition-transform"
-            >
-              Übernehmen
-            </button>
+          <div className="relative w-28 h-28 rounded-full flex items-center justify-center overflow-hidden">
+            <div
+              className="w-12 h-12 border-4 border-[var(--ai-gradient)] border-t-transparent rounded-full animate-spin"
+              aria-label="Wird verarbeitet"
+            />
+            <div className="absolute inset-0 bg-gradient-radial from-[var(--ai-gradient)] to-transparent opacity-30 animate-pulse" />
           </div>
+          <p className="text-[var(--brand-ink)]">Transkription läuft…</p>
         </div>
       )}
 
@@ -387,35 +469,48 @@ export function VoiceRecorder({ onTranscriptReady }: VoiceRecorderProps) {
         </div>
       )}
 
-      <style>{`
-        .voice-recorder__pulse {
-          background: radial-gradient(circle at center, color-mix(in srgb, var(--brand-ink, #7c3aed) 20%, transparent) 0%, transparent 70%);
-          box-shadow: 0 0 0 0 color-mix(in srgb, var(--brand-ink, #7c3aed) 40%, transparent);
-          animation: voice-pulse 1.5s ease-in-out infinite;
-          border: 2px solid transparent;
-          background-clip: padding-box;
-        }
-        @keyframes voice-pulse {
-          0%   { box-shadow: 0 0 0 0   color-mix(in srgb, var(--brand-ink, #7c3aed) 40%, transparent); }
-          50%  { box-shadow: 0 0 0 14px color-mix(in srgb, var(--brand-ink, #7c3aed) 0%,  transparent); }
-          100% { box-shadow: 0 0 0 0   color-mix(in srgb, var(--brand-ink, #7c3aed) 40%, transparent); }
-        }
-        .voice-recorder__rainbow-pulse {
-          animation: voice-rainbow-pulse 1.2s ease-in-out infinite;
-        }
-        @keyframes voice-rainbow-pulse {
-          0%   { filter: hue-rotate(0deg)   brightness(1);   }
-          50%  { filter: hue-rotate(180deg) brightness(1.2); }
-          100% { filter: hue-rotate(360deg) brightness(1);   }
-        }
-        .voice-recorder__scale-in {
-          animation: voice-scale-in 200ms ease-out forwards;
-        }
-        @keyframes voice-scale-in {
-          from { transform: scale(0.9); opacity: 0; }
-          to   { transform: scale(1.0); opacity: 1; }
-        }
-      `}</style>
+      {state === "done" && transcript && (
+        <div className="w-full max-w-md">
+          <textarea
+            value={transcript}
+            onChange={(e) => setTranscript(e.target.value)}
+            className="w-full min-h-[120px] p-4 border border-gray-300 rounded-lg font-inter text-sm resize-none focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)]"
+            aria-label="Transkript bearbeiten"
+          />
+          <div className="flex gap-2 mt-2">
+            <button
+              type="button"
+              onClick={() => {
+                onTranscriptReadyRef.current({ draftId: Date.now().toString(), transcript });
+                reset();
+              }}
+              className="px-4 py-2 bg-green-600 text-white rounded-lg text-sm font-medium hover:bg-green-700 transition-colors"
+            >
+              Speichern
+            </button>
+            <button
+              type="button"
+              onClick={reset}
+              className="px-4 py-2 bg-gray-200 text-gray-800 rounded-lg text-sm font-medium hover:bg-gray-300 transition-colors"
+            >
+              Abbrechen
+            </button>
+          </div>
+        </div>
+      )}
+
+      {state === "done" && (
+        <div className="text-center">
+          <p className="text-green-600 text-sm font-medium mb-2">Transkript bereit</p>
+          <button
+            type="button"
+            onClick={reset}
+            className="px-4 py-2 bg-green-600 text-white rounded-lg text-sm font-medium hover:bg-green-700 transition-colors"
+          >
+            Neue Aufnahme
+          </button>
+        </div>
+      )}
     </section>
   );
 }

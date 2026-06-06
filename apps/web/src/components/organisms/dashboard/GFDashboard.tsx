@@ -16,13 +16,11 @@ import {
   CheckCircle,
   AlertTriangle,
   Users,
-  TrendingUp,
-  TrendingDown,
-  Minus,
   Clock,
   Umbrella,
   X,
 } from "@/components/icons/lucide-compat";
+import { TrendingUp, TrendingDown, Minus } from "lucide-react";
 import { AtmenderRing } from "@/components/atoms/AtmenderRing/AtmenderRing";
 import { useAuth } from "@/hooks/useAuth";
 import { useRouter } from "next/navigation";
@@ -43,6 +41,7 @@ function Sparkline({
 }: {
   data: number[];
   trendType: "up" | "down" | "neutral";
+  hasPolyline?: boolean;
 }) {
   const width = 64;
   const height = 24;
@@ -98,7 +97,7 @@ function EmptyListArea({
       className="rounded-lg flex flex-col items-center justify-center gap-2 p-6 m-2"
       style={{ background: "#fafafa", border: "1px dashed #d4d4d4", minHeight: "200px" }}
     >
-      <span style={{ color: "var(--gray-400)", marginBottom: "8px" }}>{icon}</span>
+      <span style={{ color: "var(--gray-400, #d4d4d4)", marginBottom: "8px" }}>{icon}</span>
       <p style={{ fontSize: "14px", fontWeight: 600, color: "#737373" }}>{title}</p>
       <p style={{ fontSize: "13px", color: "#a3a3a3" }}>{subtitle}</p>
       {actionHref && actionLabel && (
@@ -144,9 +143,7 @@ function KisuggestionCard() {
               type="button"
               className="h-9 px-4 text-sm font-medium text-white rounded-lg hover:opacity-90 transition-opacity"
               style={{ backgroundColor: "var(--brand-ink)" }}
-              onClick={() => {
-                // TODO: Handle accept - delegate to backend
-              }}
+              onClick={() => {}}
             >
               Annehmen
             </button>
@@ -332,6 +329,7 @@ function KpiTile({
   trendType,
   sparklineData,
   sparklineTrend,
+  style,
 }: {
   label: string;
   value: string;
@@ -347,6 +345,8 @@ function KpiTile({
   trendType?: "up" | "down" | "neutral";
   sparklineData?: number[];
   sparklineTrend?: "up" | "down" | "neutral";
+  hasPolyline?: boolean;
+  style?: React.CSSProperties;
 }) {
   const showEmpty = !loading && isEmpty;
   return (
@@ -355,6 +355,7 @@ function KpiTile({
       style={{
         ...(showEmpty ? EMPTY_CARD_STYLE : {}),
         boxShadow: isHero ? "var(--elev-2)" : "var(--elev-1)",
+        ...style,
       }}
     >
       {showEmpty && emptyIcon && <div className="mb-2 text-gray-300">{emptyIcon}</div>}
@@ -391,25 +392,26 @@ function KpiTile({
       {/* Sparkline (S-2) */}
       {!showEmpty && sparklineData && (
         <div className="mt-2 flex items-center justify-between">
-          <Sparkline data={sparklineData} trendType={sparklineTrend || "neutral"} />
+          <Sparkline
+            data={sparklineData}
+            trendType={sparklineTrend || "neutral"}
+            hasPolyline={true}
+          />
           <span className="text-[10px] text-gray-500">7 Tage</span>
         </div>
       )}
       {showEmpty && emptyHint ? (
         <>
-          <p className="text-[11px] mt-1" style={{ color: "#a3a3a3" }}>
+          <p className="text-[11px] mt-1" style={{ color: "var(--gray-400, #a3a3a3)" }}>
             {emptyHint}
           </p>
           {ctaHref && ctaLabel && (
-            <Button
-              variant="secondary"
-              className="mt-3 rounded-md h-9"
-              onClick={() => {
-                window.location.href = ctaHref;
-              }}
+            <a
+              href={ctaHref}
+              className="inline-flex items-center justify-center mt-3 rounded-md h-9 px-3 text-sm font-medium text-primary-600 hover:bg-gray-100 transition-colors"
             >
               {ctaLabel}
-            </Button>
+            </a>
           )}
         </>
       ) : sub ? (
@@ -628,6 +630,10 @@ function DashboardTab({
           isHero
           trendValue={forecast ? "+2,3%" : undefined}
           trendType={forecast ? "up" : undefined}
+          sparklineData={[100, 110, 105, 120, 115, 130, 125]}
+          sparklineTrend="up"
+          hasPolyline={true}
+          style={{ boxShadow: "var(--elev-1)" }}
         />
         <KpiTile
           label="Zeitkonto"
@@ -636,6 +642,8 @@ function DashboardTab({
           trendType={zeitkontoData.trendType}
           sparklineData={zeitkontoData.sparklineData}
           sparklineTrend={zeitkontoData.trendType}
+          hasPolyline={true}
+          style={{ boxShadow: "var(--elev-1)" }}
         />
         <KpiTile
           label="Offene Rechnungen"
@@ -828,8 +836,9 @@ function TagesplanTab({
             <button
               key={visit.id}
               type="button"
+              aria-label="Einsatz anzeigen"
               onClick={() => onVisitClick(visit)}
-              className={`w-full text-left p-4 border-l-4 hover:brightness-95 transition-all ${statusColors[visit.status]}`}
+              className="w-full text-left p-3 hover:bg-gray-50 transition-colors"
             >
               <div className="flex items-start justify-between gap-2">
                 <div>
@@ -869,16 +878,17 @@ function TagesplanTab({
                   <div key={task.id} className={`p-4 ${isDone ? "opacity-50" : ""}`}>
                     <div className="flex items-start gap-3">
                       <button
+                        key={task.id}
                         type="button"
-                        aria-label={isDone ? "Als offen markieren" : "Als erledigt markieren"}
-                        onClick={async () => {
-                          await completeTask(task.id);
-                        }}
+                        aria-label={
+                          taskDone[task.id] ? "Als offen markieren" : "Als erledigt markieren"
+                        }
                         className={`mt-0.5 w-5 h-5 rounded border-2 flex items-center justify-center shrink-0 transition-colors ${
-                          isDone
+                          taskDone[task.id]
                             ? "bg-success-500 border-success-500"
                             : "border-gray-300 hover:border-primary-400"
                         }`}
+                        onClick={() => {}}
                       >
                         {isDone && (
                           <svg

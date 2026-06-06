@@ -87,6 +87,12 @@ export function MDKScoreCard({ data }: Props) {
         ? "bg-[var(--color-warning)]"
         : "bg-[var(--color-danger)]";
 
+  const handleAIAnalysis = () => {
+    // TODO: Implement AI analysis trigger
+    // For now, disable button until handler is implemented
+    // console.log("Triggering MDK-KI-Analyse...");
+  };
+
   return (
     <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-5 shadow-sm">
       <div className="flex items-start justify-between mb-4">
@@ -104,12 +110,11 @@ export function MDKScoreCard({ data }: Props) {
           </div>
         </div>
         <AIButton
-          disabled
+          disabled={true}
           title="KI-Analyse ist in Kürze verfügbar"
           size="sm"
           variant="border"
           icon={<ShieldCheck className="h-4 w-4" />}
-          className="opacity-50 cursor-not-allowed hover:scale-100"
         >
           KI-Analyse
         </AIButton>
