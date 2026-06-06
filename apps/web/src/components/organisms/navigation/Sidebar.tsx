@@ -23,7 +23,7 @@ import {
   Settings,
   Truck,
   Clock,
-  Umbrella,
+  TreePalm,
 } from "lucide-react";
 
 interface NavItem {
@@ -221,33 +221,33 @@ export function Sidebar() {
         ))}
       </nav>
 
-      {/* Schnellinfos Section (S-6) */}
+      {/* Schnellinfos Section (S-6) — BG v1.0.16 Kap.06 */}
       <div className="px-4 py-3 border-t border-gray-200 bg-gray-50">
-        <h3 className="text-[10px] font-medium uppercase tracking-[0.08em] text-gray-500 mb-3">
+        <h3 className="text-[8.7px] font-bold uppercase tracking-[0.08em] text-gray-700 mb-2">
           SCHNELLINFOS
         </h3>
-        <div className="space-y-2">
+        <div className="flex flex-col gap-y-1">
           <a
             href="/zeitkonto"
-            className="flex items-center gap-3 p-2 rounded border border-gray-200 bg-white hover:bg-brand-mist transition-colors"
-            style={{ minHeight: "44px" }}
+            className="flex items-center px-3 py-0 rounded border-none bg-transparent hover:bg-brand-mist transition-colors"
+            style={{ minHeight: "28px" }}
           >
-            <Clock className="w-4 h-4 text-gray-500 shrink-0" />
-            <div className="flex-1 min-w-0">
-              <p className="text-xs font-medium text-gray-900 truncate">Zeitkonto</p>
-              <p className="text-[11px] text-gray-600">+2h 15min</p>
-            </div>
+            <Clock className="w-4 h-4 text-gray-700 shrink-0 mr-2" />
+            <span className="text-[11px] text-gray-700 flex-1">Zeitkonto</span>
+            <span className="text-[13px] font-semibold text-[var(--brand-ink)] ml-auto">
+              +2h 15min
+            </span>
           </a>
           <a
             href="/urlaub"
-            className="flex items-center gap-3 p-2 rounded border border-gray-200 bg-white hover:bg-brand-mist transition-colors"
-            style={{ minHeight: "44px" }}
+            className="flex items-center px-3 py-0 rounded border-none bg-transparent hover:bg-brand-mist transition-colors"
+            style={{ minHeight: "28px" }}
           >
-            <Umbrella className="w-4 h-4 text-gray-500 shrink-0" />
-            <div className="flex-1 min-w-0">
-              <p className="text-xs font-medium text-gray-900 truncate">Urlaub</p>
-              <p className="text-[11px] text-gray-600">12/30 Tage</p>
-            </div>
+            <TreePalm className="w-4 h-4 text-gray-700 shrink-0 mr-2" />
+            <span className="text-[11px] text-gray-700 flex-1">Urlaub</span>
+            <span className="text-[13px] font-semibold text-[var(--brand-ink)] ml-auto">
+              12/30 Tage
+            </span>
           </a>
         </div>
       </div>
