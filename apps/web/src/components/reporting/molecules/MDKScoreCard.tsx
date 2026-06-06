@@ -2,12 +2,74 @@
 
 import type { MDKResponse } from "@/lib/api/reporting";
 import { AIButton } from "@/components/ui/AIButton";
-import { ShieldCheck } from "lucide-react";
+import { ShieldCheck, TrendingUp, TrendingDown, Minus } from "lucide-react";
 
 import { Checkbox } from "@/components/ui/Checkbox";
 
 interface Props {
   data: MDKResponse;
+}
+
+function ScoreSparkline({ values }: { values: number[] }) {
+  if (values.length < 2) return null;
+  const w = 80;
+  const h = 28;
+  const min = Math.min(...values);
+  const max = Math.max(...values);
+  const range = max - min || 1;
+  const pts = values.map((v, i) => {
+    const x = (i / (values.length - 1)) * w;
+    const y = h - ((v - min) / range) * h;
+    return `${x},${y}`;
+  });
+  const lastVal = values[values.length - 1] ?? values[0];
+  const firstVal = values[0] ?? 0;
+  const trending = (lastVal ?? 0) >= (firstVal ?? 0);
+  const color = trending ? "var(--color-success)" : "var(--color-danger)";
+  const lastPt = pts[pts.length - 1] ?? "0,0";
+  const [endX, endY] = lastPt.split(",");
+  return (
+    <svg
+      width={w}
+      height={h}
+      viewBox={`0 0 ${w} ${h}`}
+      aria-hidden="true"
+      className="overflow-visible"
+    >
+      <polyline
+        points={pts.join(" ")}
+        fill="none"
+        stroke={color}
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <circle cx={endX} cy={endY} r="2.5" fill={color} />
+    </svg>
+  );
+}
+
+function DeltaIndicator({ delta }: { delta: number }) {
+  const isPositive = delta > 0;
+  const isNeutral = delta === 0;
+  const color = isNeutral
+    ? "text-gray-500 dark:text-gray-400"
+    : isPositive
+      ? "text-[var(--color-success)]"
+      : "text-[var(--color-danger)]";
+  const Icon = isNeutral ? Minus : isPositive ? TrendingUp : TrendingDown;
+  const formatted = `${isPositive ? "+" : ""}${delta.toFixed(1).replace(".", ",")} %`;
+
+  return (
+    <span
+      className={`inline-flex items-center gap-1 text-xs font-semibold ${color}`}
+      title="Veränderung zum Vormonat"
+    >
+      <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+      {formatted}
+      <span className="font-normal text-gray-400 dark:text-gray-500">ggü. Vormonat</span>
+    </span>
+  );
 }
 
 export function MDKScoreCard({ data }: Props) {
@@ -58,7 +120,12 @@ export function MDKScoreCard({ data }: Props) {
           <span className="text-[11px] text-gray-500 dark:text-gray-400 uppercase tracking-[0.04em] font-medium">
             Bereitschaftsscore
           </span>
-          <span className={`text-2xl font-bold ${scoreColor}`}>{data.score} %</span>
+          <div className="flex items-center gap-3">
+            {data.trendData && data.trendData.length >= 2 && (
+              <ScoreSparkline values={data.trendData} />
+            )}
+            <span className={`text-2xl font-bold ${scoreColor}`}>{data.score} %</span>
+          </div>
         </div>
         <div className="w-full h-3 bg-gray-100 dark:bg-gray-700 rounded-full overflow-hidden">
           <div
@@ -71,6 +138,11 @@ export function MDKScoreCard({ data }: Props) {
             tabIndex={0}
           />
         </div>
+        {data.delta != null && (
+          <div className="mt-1.5">
+            <DeltaIndicator delta={data.delta} />
+          </div>
+        )}
       </div>
 
       <ul className="space-y-2">
