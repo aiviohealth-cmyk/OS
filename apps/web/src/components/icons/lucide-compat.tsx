@@ -698,7 +698,7 @@ export function Users({ className }: IconProps) {
 export function TrendingUp({ className }: IconProps) {
   return (
     <svg
-      className={className}
+      className={`lucide lucide-trending-up${className ? ` ${className}` : ""}`}
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
@@ -716,7 +716,7 @@ export function TrendingUp({ className }: IconProps) {
 export function TrendingDown({ className }: IconProps) {
   return (
     <svg
-      className={className}
+      className={`lucide lucide-trending-down${className ? ` ${className}` : ""}`}
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
@@ -734,7 +734,7 @@ export function TrendingDown({ className }: IconProps) {
 export function Minus({ className }: IconProps) {
   return (
     <svg
-      className={className}
+      className={`lucide lucide-minus${className ? ` ${className}` : ""}`}
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"

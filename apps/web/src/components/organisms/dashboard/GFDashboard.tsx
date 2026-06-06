@@ -129,7 +129,7 @@ function KisuggestionCard() {
     >
       <div className="flex items-start gap-3">
         {/* Breathing Ring — canonical component (BG Kap. 22C) */}
-        <AtmenderRing size="lg" className="w-14 h-14 shrink-0" />
+        <AtmenderRing size="lg" className="shrink-0" />
         {/* Content */}
         <div className="flex-1">
           <h3 className="text-sm font-semibold text-brand-ink mb-1">{suggestion.title}</h3>
@@ -340,7 +340,7 @@ function KpiTile({
       className={`rounded-lg p-5 ${showEmpty ? "" : "bg-white border border-gray-200"} flex flex-col ${showEmpty ? "items-center justify-center text-center" : ""}`}
       style={{
         ...(showEmpty ? EMPTY_CARD_STYLE : {}),
-        boxShadow: isHero ? "var(--elev-3)" : "var(--elev-2)",
+        boxShadow: isHero ? "var(--elev-2)" : "var(--elev-1)",
       }}
     >
       {showEmpty && emptyIcon && <div className="mb-2 text-gray-300">{emptyIcon}</div>}
