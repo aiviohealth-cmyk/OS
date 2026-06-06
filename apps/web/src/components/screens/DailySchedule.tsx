@@ -48,6 +48,10 @@ const DailySchedule: React.FC = () => {
   const [showSyncErrorModal, setShowSyncErrorModal] = useState(false);
   const [isRetrySyncing, setIsRetrySyncing] = useState(false);
   const [viewMode, setViewMode] = useState<"list" | "grid">("list");
+  const [greeting, setGreeting] = useState("");
+  const [firstName, setFirstName] = useState("");
+  const [weekdayName, setWeekdayName] = useState("");
+  const [fullDate, setFullDate] = useState("");
 
   const todaysTasks = schedule.getTodaysTasks();
   const completedCount = todaysTasks.filter((t) => t.status === "completed").length;
@@ -79,11 +83,38 @@ const DailySchedule: React.FC = () => {
     }
   }, [offlineSync.error, showSyncErrorModal]);
 
+  React.useEffect(() => {
+    const now = new Date();
+    const hour = now.getHours();
+    if (hour >= 5 && hour < 11) {
+      setGreeting("Guten Morgen");
+    } else if (hour >= 11 && hour < 17) {
+      setGreeting("Hallo");
+    } else if (hour >= 17 && hour < 22) {
+      setGreeting("Guten Abend");
+    } else {
+      setGreeting("Späte Stunde — danke dir");
+    }
+
+    setFirstName("Alex"); // Placeholder from session
+
+    setWeekdayName(now.toLocaleDateString("de-DE", { weekday: "long" }));
+    setFullDate(now.toLocaleDateString("de-DE", { day: "numeric", month: "long" }));
+  }, []);
+
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-slate-900 pb-20">
-      {/* Header */}
+      {/* Personalized Greeting */}
       <div className="sticky top-0 bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 px-4 py-4 z-10">
         <div className="space-y-3">
+          <div className="px-4 pt-4 pb-2">
+            <p className="text-[20px] font-semibold text-brand-ink">
+              {greeting}, {firstName}.
+            </p>
+            <p className="text-[13px] text-gray-500">
+              {weekdayName}, {fullDate}
+            </p>
+          </div>
           <div className="flex items-center justify-between">
             <div>
               <h1 className="text-h1 font-bold text-primary-600 dark:text-primary-400">
@@ -153,8 +184,8 @@ const DailySchedule: React.FC = () => {
       >
         {todaysTasks.length === 0 ? (
           <div className="text-center py-12">
-            <p className="text-body text-slate-600 dark:text-slate-400">
-              Keine Termine für heute geplant
+            <p className="text-body text-brand-ink dark:text-brand-ink">
+              Keine Touren für diesen Tag eingeplant.
             </p>
           </div>
         ) : (
