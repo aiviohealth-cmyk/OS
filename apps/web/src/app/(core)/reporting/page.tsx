@@ -29,7 +29,7 @@ export default function ReportingPage() {
               onClick={() => setActiveTab(tab.id)}
               className={`px-5 py-3 text-sm font-medium border-b-2 transition-colors whitespace-nowrap ${
                 activeTab === tab.id
-                  ? "border-[var(--brand-ink)] text-[var(--brand-ink)] dark:border-gray-400 dark:text-gray-400"
+                  ? "border-[var(--brand-ink)] text-[var(--brand-ink)] dark:border-[var(--brand-mist)] dark:text-[var(--brand-mist)]"
                   : "border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200"
               }`}
             >

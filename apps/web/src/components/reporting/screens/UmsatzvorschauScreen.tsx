@@ -95,7 +95,7 @@ function KpiCard({ label, value, sub, trend, highlight }: KpiCardProps) {
     <div
       className={`rounded-lg border p-5 shadow-sm flex flex-col gap-1 ${
         highlight
-          ? "bg-primary-50 border-primary-200 dark:bg-primary-900/20 dark:border-primary-700"
+          ? "bg-[var(--brand-mist)] border-[var(--gray-200)] dark:bg-[var(--brand-ink)]/10 dark:border-[var(--gray-600)]"
           : "bg-white border-gray-200 dark:bg-gray-800 dark:border-gray-700"
       }`}
     >
@@ -171,7 +171,7 @@ function TabLeistungsart({ rows }: { rows: LeistungsartRevenue[] }) {
               <td className="py-3 px-4 font-medium text-gray-800 dark:text-gray-200">
                 {row.leistungsart}
               </td>
-              <td className="py-3 px-4 text-right font-medium text-primary-700 dark:text-primary-400">
+              <td className="py-3 px-4 text-right font-medium text-[var(--brand-ink)] dark:text-[var(--brand-mist)]">
                 {euroStr(row.totalCents)}
               </td>
               <td className="py-3 px-4 text-right text-gray-600 dark:text-gray-400">
@@ -215,7 +215,7 @@ function TabKostentraeger({ rows }: { rows: KostentraegerRevenue[] }) {
                 </div>
                 <div className="text-xs text-gray-400">{row.kostentraegerIk}</div>
               </td>
-              <td className="py-3 px-4 text-right font-medium text-primary-700 dark:text-primary-400">
+              <td className="py-3 px-4 text-right font-medium text-[var(--brand-ink)] dark:text-[var(--brand-mist)]">
                 {euroStr(row.totalCents)}
               </td>
             </tr>
@@ -256,7 +256,7 @@ function TabPflegegrad({ rows }: { rows: PflegegradRevenue[] }) {
               <td className="py-3 px-4 font-medium text-gray-800 dark:text-gray-200">
                 {row.pflegeGrad}
               </td>
-              <td className="py-3 px-4 text-right font-medium text-primary-700 dark:text-primary-400">
+              <td className="py-3 px-4 text-right font-medium text-[var(--brand-ink)] dark:text-[var(--brand-mist)]">
                 {euroStr(row.totalCents)}
               </td>
               <td className="py-3 px-4 text-right text-gray-600 dark:text-gray-400">
