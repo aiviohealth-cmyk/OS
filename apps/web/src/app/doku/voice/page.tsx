@@ -43,7 +43,7 @@ export default function VoiceDokuPage() {
   };
 
   return (
-    <main className="min-h-screen bg-[var(--brand-mist)]">
+    <main className="min-h-screen bg-[var(--brand-mist)] dark:bg-[var(--surface-base-dark)]">
       <header className="bg-white border-b border-[var(--gray-200)] px-4 py-4 flex items-center gap-3 sticky top-0 z-10">
         <Link
           href="/doku"

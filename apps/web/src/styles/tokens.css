@@ -200,6 +200,15 @@
   --gray-500: #6b7280;
   --gray-700: #374151;
 
+  /* Dark Mode Surface Tokens — BG v1.0.16 Kap.28 */
+  --surface-base-dark: #111827;
+  --surface-raised-dark: #1f2937;
+  --surface-overlay-dark: #374151;
+
+  /* Semantic Text Tokens — light defaults */
+  --text-primary: #111827;
+  --text-secondary: #6b7280;
+
   /* Section Header Tokens — BG v1.0.12 D2 */
   --section-header-text: var(--gray-500);
   --section-header-border: var(--gray-200);
@@ -311,6 +320,12 @@
   .btn-ai--border::after {
     animation: none;
   }
+}
+
+/* Dark Mode semantic text token overrides — BG v1.0.16 Kap.28 */
+.dark {
+  --text-primary: #f9fafb;
+  --text-secondary: #9ca3af;
 }
 
 @keyframes ai-border-swing {

@@ -115,6 +115,8 @@ async function tryPostComment(issueId, body) {
   } catch (e) {
     if (e.message.includes("403")) {
       console.log(`  ⚠ Skipped (403 — permission denied for this issue)`);
+    } else if (e.message.includes("409")) {
+      console.log(`  ⚠ Skipped (409 — issue has active execution run, will sync on next pass)`);
     } else {
       throw e;
     }
@@ -127,6 +129,8 @@ async function tryUpdateIssue(issueId, fields) {
   } catch (e) {
     if (e.message.includes("403")) {
       console.log(`  ⚠ Skipped (403 — permission denied for this issue)`);
+    } else if (e.message.includes("409")) {
+      console.log(`  ⚠ Skipped (409 — issue has active execution run, will sync on next pass)`);
     } else {
       throw e;
     }

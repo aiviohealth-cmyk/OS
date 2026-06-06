@@ -8,8 +8,10 @@ import {
   type ReassessmentTask as ReassessmentTaskType,
 } from "@/hooks/useReassessmentTasks";
 import {
+  Bell,
   CalendarOff,
   CheckSquare,
+  Info,
   Loader2,
   CheckCircle,
   AlertTriangle,
@@ -23,6 +25,7 @@ import {
 } from "@/components/icons/lucide-compat";
 import { AtmenderRing } from "@/components/atoms/AtmenderRing/AtmenderRing";
 import { useAuth } from "@/hooks/useAuth";
+import { useRouter } from "next/navigation";
 import type React from "react";
 import { useCallback, useEffect, useRef, useState } from "react";
 
@@ -95,17 +98,19 @@ function EmptyListArea({
       className="rounded-lg flex flex-col items-center justify-center gap-2 p-6 m-2"
       style={{ background: "#fafafa", border: "1px dashed #d4d4d4", minHeight: "200px" }}
     >
-      <span style={{ color: "#d4d4d4", marginBottom: "8px" }}>{icon}</span>
+      <span style={{ color: "var(--gray-400)", marginBottom: "8px" }}>{icon}</span>
       <p style={{ fontSize: "14px", fontWeight: 600, color: "#737373" }}>{title}</p>
       <p style={{ fontSize: "13px", color: "#a3a3a3" }}>{subtitle}</p>
       {actionHref && actionLabel && (
-        <a
-          href={actionHref}
-          className="mt-3 inline-block px-4 py-2 text-sm font-medium text-white rounded hover:opacity-90 transition-opacity"
-          style={{ backgroundColor: "var(--brand-ink, '#0A0A0F')" }}
+        <Button
+          variant="secondary"
+          className="mt-3 rounded-md h-9"
+          onClick={() => {
+            window.location.href = actionHref;
+          }}
         >
           {actionLabel}
-        </a>
+        </Button>
       )}
     </div>
   );
@@ -208,6 +213,7 @@ function GreetingHeader() {
 // ── Week Overview (Mo–Su) ──────────────────────────────────────────────────
 
 function WeekOverview({ visits }: { visits: GFVisitBlock[] }) {
+  const router = useRouter();
   const days = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"];
   const today = new Date();
   const currentDayIndex = today.getDay() === 0 ? 6 : today.getDay() - 1;
@@ -246,6 +252,11 @@ function WeekOverview({ visits }: { visits: GFVisitBlock[] }) {
     return "bg-accent-500";
   };
 
+  const navigateToDay = (date: Date) => {
+    const iso = date.toISOString().slice(0, 10);
+    router.push(`/tagesplan?date=${iso}`);
+  };
+
   return (
     <div className="bg-white rounded-lg border border-gray-200 p-4">
       <h3
@@ -261,12 +272,15 @@ function WeekOverview({ visits }: { visits: GFVisitBlock[] }) {
           const isToday = dateIndex === currentDayIndex;
           const dayName = days[dateIndex];
           return (
-            <div
+            <button
               key={date.toISOString()}
-              className={`flex flex-col items-center p-2 rounded ${
+              type="button"
+              onClick={() => navigateToDay(date)}
+              className={`flex flex-col items-center p-2 rounded transition-colors hover:bg-gray-50 ${
                 isToday ? "bg-brand-mist border-b-2 border-brand-ink" : ""
               }`}
               style={isToday ? { borderColor: "var(--brand-ink, '#0A0A0F')" } : undefined}
+              aria-label={`${dayName} ${date.getDate()}, ${dayVisits.length} Touren`}
             >
               <span className="text-[10px] text-gray-500 mb-1">{dayName}</span>
               <div className="flex flex-col items-center justify-center gap-0.5">
@@ -278,7 +292,7 @@ function WeekOverview({ visits }: { visits: GFVisitBlock[] }) {
                 />
               </div>
               <span className="text-[11px] font-medium text-gray-700 mt-1">{date.getDate()}</span>
-            </div>
+            </button>
           );
         })}
       </div>
@@ -364,8 +378,8 @@ function KpiTile({
       )}
       {!showEmpty && trendValue && (
         <div className="flex items-center gap-1 mt-1">
-          {trendType === "up" && <TrendingUp className="w-4 h-4 text-[#10B981]" />}
-          {trendType === "down" && <TrendingDown className="w-4 h-4 text-[#F97316]" />}
+          {trendType === "up" && <TrendingUp className="w-4 h-4 text-semantic-success" />}
+          {trendType === "down" && <TrendingDown className="w-4 h-4 text-semantic-warning" />}
           {trendType === "neutral" && <Minus className="w-4 h-4 text-gray-400" />}
           <span
             className={`text-xs ${trendType === "up" ? "text-success-600" : trendType === "down" ? "text-accent-600" : "text-gray-500"}`}
@@ -387,13 +401,15 @@ function KpiTile({
             {emptyHint}
           </p>
           {ctaHref && ctaLabel && (
-            <a
-              href={ctaHref}
-              className="mt-3 inline-flex items-center justify-center h-9 px-4 text-sm font-medium text-white rounded-lg hover:opacity-90 transition-opacity"
-              style={{ backgroundColor: "var(--brand-ink)" }}
+            <Button
+              variant="secondary"
+              className="mt-3 rounded-md h-9"
+              onClick={() => {
+                window.location.href = ctaHref;
+              }}
             >
               {ctaLabel}
-            </a>
+            </Button>
           )}
         </>
       ) : sub ? (
@@ -636,7 +652,7 @@ function DashboardTab({
           emptyHint="Noch keine Klienten angelegt"
           ctaHref="/klienten"
           ctaLabel="Klienten anlegen"
-          emptyIcon={<Users className="w-12 h-12" />}
+          emptyIcon={<Users className="w-8 h-8" />}
         />
       </div>
 
@@ -657,7 +673,7 @@ function DashboardTab({
           <div className="py-1">
             {visits.length === 0 ? (
               <EmptyListArea
-                icon={<CalendarOff className="w-12 h-12" />}
+                icon={<CalendarOff className="w-8 h-8" />}
                 title="Keine Touren heute"
                 subtitle="Es sind keine Touren für heute geplant"
               />
@@ -680,7 +696,7 @@ function DashboardTab({
           <div className="py-1">
             {MOCK_TASKS.length === 0 ? (
               <EmptyListArea
-                icon={<CheckSquare className="w-12 h-12" />}
+                icon={<CheckSquare className="w-8 h-8" />}
                 title="Keine offenen Aufgaben"
                 subtitle="Aktuell sind keine Aufgaben offen"
               />
@@ -689,6 +705,20 @@ function DashboardTab({
             )}
           </div>
         </div>
+      </div>
+
+      {/* Sidebar-Schnellinfo (V7) */}
+      <div className="bg-white rounded-lg border border-gray-200">
+        <div className="px-4 py-3 border-b border-gray-200">
+          <h2 className="text-[10px] font-normal text-gray-500 uppercase tracking-[0.08em]">
+            Schnellinfo
+          </h2>
+        </div>
+        <EmptyListArea
+          icon={<Info className="w-8 h-8" />}
+          title="Keine Schnellinfos"
+          subtitle="Aktuelle Hinweise und Infos erscheinen hier"
+        />
       </div>
 
       {/* Alerts */}
@@ -789,7 +819,7 @@ function TagesplanTab({
         <div className="divide-y divide-gray-100">
           {visits.length === 0 && (
             <EmptyListArea
-              icon={<CalendarOff className="w-12 h-12" />}
+              icon={<CalendarOff className="w-8 h-8" />}
               title="Keine Touren heute"
               subtitle="Es sind keine Touren für heute geplant"
             />
@@ -968,6 +998,7 @@ export function GFDashboard() {
   const [activeTab, setActiveTab] = useState<Tab>("dashboard");
   const { visits, alerts, isLoading, sseConnected } = useGFDashboard();
   const [selectedVisit, setSelectedVisit] = useState<GFVisitBlock | null>(null);
+  const [notifOpen, setNotifOpen] = useState(false);
 
   const handleVisitClick = useCallback((visit: GFVisitBlock) => {
     setSelectedVisit(visit);
@@ -998,7 +1029,40 @@ export function GFDashboard() {
       <div className="sticky top-0 z-20 bg-white border-b border-gray-200 px-4 sm:px-6">
         <div className="flex items-center justify-between py-3">
           <h1 className="text-h2 font-semibold text-gray-900">Dashboard</h1>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-3">
+            {/* Notification bell (V7) */}
+            <div className="relative">
+              <button
+                type="button"
+                className="relative p-1.5 rounded-md hover:bg-gray-100 transition-colors"
+                aria-label="Benachrichtigungen"
+                onClick={() => setNotifOpen((o) => !o)}
+              >
+                <Bell className="w-5 h-5 text-gray-500" />
+              </button>
+              {notifOpen && (
+                // biome-ignore lint/a11y/useKeyWithClickEvents: outside-click backdrop
+                <div
+                  className="fixed inset-0 z-20"
+                  onClick={() => setNotifOpen(false)}
+                  role="presentation"
+                />
+              )}
+              {notifOpen && (
+                <div className="absolute right-0 top-9 w-72 bg-white border border-gray-200 rounded-lg shadow-lg z-30">
+                  <div className="px-4 py-2.5 border-b border-gray-100">
+                    <p className="text-xs font-semibold text-gray-700 uppercase tracking-wide">
+                      Benachrichtigungen
+                    </p>
+                  </div>
+                  <EmptyListArea
+                    icon={<Bell className="w-8 h-8" />}
+                    title="Keine Benachrichtigungen"
+                    subtitle="Du bist auf dem neuesten Stand"
+                  />
+                </div>
+              )}
+            </div>
             <div
               className={`w-2 h-2 rounded-full ${sseConnected ? "bg-success-500" : "bg-gray-300"}`}
             />
