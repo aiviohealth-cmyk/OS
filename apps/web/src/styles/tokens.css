@@ -201,9 +201,16 @@
   --gray-700: #374151;
 
   /* Dark Mode Surface Tokens — BG v1.0.16 Kap.28 */
-  --surface-base-dark: #111827;
-  --surface-raised-dark: #1f2937;
-  --surface-overlay-dark: #374151;
+  --surface-base-dark: #0a0a0f;
+  --surface-raised-dark: #15151c;
+  --surface-overlay-dark: #1f1f28;
+  --surface-sunken-dark: #050508;
+  --text-primary-dark: #f0f2f5;
+  --text-secondary-dark: #c2c5cc;
+  --text-muted-dark: #8b8f99;
+  --border-default-dark: #2a2a33;
+  --border-strong-dark: #3f3f4a;
+  --divider-dark: #20202a;
 
   /* Semantic Text Tokens — light defaults */
   --text-primary: #111827;
@@ -319,6 +326,21 @@
   }
   .btn-ai--border::after {
     animation: none;
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --surface-base-dark: #0a0a0f;
+    --surface-raised-dark: #15151c;
+    --surface-overlay-dark: #1f1f28;
+    --surface-sunken-dark: #050508;
+    --text-primary-dark: #f0f2f5;
+    --text-secondary-dark: #c2c5cc;
+    --text-muted-dark: #8b8f99;
+    --border-default-dark: #2a2a33;
+    --border-strong-dark: #3f3f4a;
+    --divider-dark: #20202a;
   }
 }
 

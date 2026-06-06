@@ -99,25 +99,25 @@ export const DocumentationEditor: React.FC<DocumentationEditorProps> = ({
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-[var(--surface-base-dark)] pb-20">
       {/* Header */}
-      <div className="sticky top-0 bg-white dark:bg-[var(--surface-raised-dark)] border-b border-gray-200 dark:border-[var(--surface-overlay-dark)] px-4 py-3 z-10">
+      <div className="sticky top-0 bg-white dark:bg-[var(--surface-raised-dark)] border-b border-gray-200 dark:border-[var(--border-default-dark)] px-4 py-3 z-10">
         <div className="flex items-center justify-between mb-3">
           <h1 className="text-h2 font-bold">Dokumentation</h1>
           <button
             type="button"
             onClick={onCancel}
-            className="text-gray-600 dark:text-[var(--text-secondary)] hover:text-gray-900 dark:hover:text-[var(--text-primary)]"
+            className="text-gray-600 dark:text-[var(--text-secondary-dark)] hover:text-gray-900 dark:hover:text-[var(--text-primary-dark)]"
             aria-label="Dokumentation schließen"
           >
             ✕
           </button>
         </div>
-        <p className="text-caption text-gray-600 dark:text-[var(--text-secondary)]">
+        <p className="text-caption text-gray-600 dark:text-[var(--text-secondary-dark)]">
           {patientName}
         </p>
       </div>
 
       {/* Section Tabs */}
-      <div className="sticky top-14 bg-white dark:bg-[var(--surface-raised-dark)] border-b border-gray-200 dark:border-[var(--surface-overlay-dark)] px-4 py-3 flex gap-2 overflow-x-auto z-5">
+      <div className="sticky top-14 bg-white dark:bg-[var(--surface-raised-dark)] border-b border-gray-200 dark:border-[var(--border-default-dark)] px-4 py-3 flex gap-2 overflow-x-auto z-5">
         {(["sis", "care-plan", "progress"] as const).map((sec) => (
           <button
             type="button"
@@ -129,7 +129,7 @@ export const DocumentationEditor: React.FC<DocumentationEditorProps> = ({
               ${
                 section === sec
                   ? "border-brand-ink text-brand-ink dark:border-white dark:text-white"
-                  : "border-transparent text-gray-600 dark:text-[var(--text-secondary)] hover:text-gray-900 dark:hover:text-[var(--text-primary)]"
+                  : "border-transparent text-gray-600 dark:text-[var(--text-secondary-dark)] hover:text-gray-900 dark:hover:text-[var(--text-primary-dark)]"
               }
             `}
           >
@@ -156,7 +156,7 @@ export const DocumentationEditor: React.FC<DocumentationEditorProps> = ({
                   setSelectedTemplateIndex(-1);
                 }}
                 onKeyDown={handleTemplateKeyboard}
-                className="w-full text-left p-3 rounded-md border border-gray-300 dark:border-[var(--surface-overlay-dark)] hover:bg-gray-50 dark:hover:bg-[var(--surface-raised-dark)] transition-colors"
+                className="w-full text-left p-3 rounded-md border border-gray-300 dark:border-[var(--border-default-dark)] hover:bg-gray-50 dark:hover:bg-[var(--surface-raised-dark)] transition-colors"
                 aria-haspopup="listbox"
                 aria-expanded={showTemplates}
               >
@@ -182,7 +182,7 @@ export const DocumentationEditor: React.FC<DocumentationEditorProps> = ({
                       className={`w-full text-left p-3 rounded-md transition-colors ${
                         selectedTemplateIndex === idx
                           ? "bg-primary-500 text-white dark:bg-primary-600"
-                          : "bg-gray-100 dark:bg-[var(--surface-raised-dark)] hover:bg-primary-100 dark:hover:bg-primary-900 text-gray-900 dark:text-[var(--text-primary)]"
+                          : "bg-gray-100 dark:bg-[var(--surface-raised-dark)] hover:bg-primary-100 dark:hover:bg-primary-900 text-gray-900 dark:text-[var(--text-primary-dark)]"
                       }`}
                       // biome-ignore lint/a11y/useSemanticElements: button[role=option] inside ARIA listbox is valid per APG pattern
                       role="option"
@@ -193,7 +193,7 @@ export const DocumentationEditor: React.FC<DocumentationEditorProps> = ({
                         className={`text-caption mt-1 ${
                           selectedTemplateIndex === idx
                             ? "text-primary-100"
-                            : "text-gray-600 dark:text-[var(--text-secondary)]"
+                            : "text-gray-600 dark:text-[var(--text-secondary-dark)]"
                         }`}
                       >
                         {tmpl.fields.join(" • ")}
@@ -226,9 +226,9 @@ export const DocumentationEditor: React.FC<DocumentationEditorProps> = ({
               value={currentContent}
               onChange={(e) => doc.updateContent(e.target.value)}
               placeholder="Dokumentieren Sie die durchgeführte Pflege und Beobachtungen..."
-              className="w-full h-48 p-3 border border-gray-300 dark:border-[var(--surface-overlay-dark)] rounded-md bg-white dark:bg-[var(--surface-base-dark)] text-gray-900 dark:text-[var(--text-primary)] placeholder-gray-500 dark:placeholder-[var(--text-secondary)] focus:outline-none focus:ring-2 focus:ring-primary-500 resize-none font-mono text-sm"
+              className="w-full h-48 p-3 border border-gray-300 dark:border-[var(--border-default-dark)] rounded-md bg-white dark:bg-[var(--surface-base-dark)] text-gray-900 dark:text-[var(--text-primary-dark)] placeholder-gray-500 dark:placeholder-[var(--text-secondary-dark)] focus:outline-none focus:ring-2 focus:ring-primary-500 resize-none font-mono text-sm"
             />
-            <p className="text-caption text-gray-600 dark:text-[var(--text-secondary)] mt-2">
+            <p className="text-caption text-gray-600 dark:text-[var(--text-secondary-dark)] mt-2">
               {currentContent.length} Zeichen
             </p>
           </CardContent>
@@ -309,11 +309,11 @@ export const DocumentationEditor: React.FC<DocumentationEditorProps> = ({
           <CardContent className="py-4">
             <button
               type="button"
-              className="w-full flex items-center justify-center gap-2 p-3 rounded-md border-2 border-dashed border-gray-300 dark:border-[var(--surface-overlay-dark)] hover:border-primary-500 hover:bg-primary-50 dark:hover:bg-primary-950 transition-colors"
+              className="w-full flex items-center justify-center gap-2 p-3 rounded-md border-2 border-dashed border-gray-300 dark:border-[var(--border-default-dark)] hover:border-primary-500 hover:bg-primary-50 dark:hover:bg-primary-950 transition-colors"
               title="Voice input coming in Phase 2"
             >
               <span className="text-2xl">🎤</span>
-              <span className="text-body font-medium text-gray-600 dark:text-[var(--text-secondary)]">
+              <span className="text-body font-medium text-gray-600 dark:text-[var(--text-secondary-dark)]">
                 Voice-Input (Phase 2)
               </span>
             </button>

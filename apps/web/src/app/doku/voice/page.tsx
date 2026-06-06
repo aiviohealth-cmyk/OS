@@ -44,7 +44,7 @@ export default function VoiceDokuPage() {
 
   return (
     <main className="min-h-screen bg-[var(--brand-mist)] dark:bg-[var(--surface-base-dark)]">
-      <header className="bg-white border-b border-[var(--gray-200)] px-4 py-4 flex items-center gap-3 sticky top-0 z-10">
+      <header className="bg-white dark:bg-[var(--surface-raised-dark)] border-b border-[var(--gray-200)] dark:border-[var(--border-default-dark)] px-4 py-4 flex items-center gap-3 sticky top-0 z-10">
         <Link
           href="/doku"
           className="text-[var(--brand-ink)] flex items-center gap-1 text-sm font-medium py-1 min-h-[44px] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-ink)] focus-visible:ring-offset-2 rounded-lg px-2"
@@ -61,12 +61,12 @@ export default function VoiceDokuPage() {
           <SuccessView onNewRecording={handleReset} />
         ) : (
           <>
-            <div className="bg-white rounded-2xl shadow-sm border border-[var(--gray-200)]">
+            <div className="bg-white dark:bg-[var(--surface-raised-dark)] rounded-2xl shadow-sm border border-[var(--gray-200)] dark:border-[var(--border-default-dark)]">
               <VoiceRecorder onTranscriptReady={handleTranscriptReady} />
             </div>
 
             {draft && (
-              <div className="bg-white rounded-2xl p-5 shadow-sm border border-[var(--gray-200)]">
+              <div className="bg-white dark:bg-[var(--surface-raised-dark)] rounded-2xl p-5 shadow-sm border border-[var(--gray-200)] dark:border-[var(--border-default-dark)]">
                 <h2 className="text-xs font-semibold text-[var(--gray-500)] uppercase tracking-widest mb-3">
                   Transkript
                 </h2>
@@ -108,7 +108,7 @@ export default function VoiceDokuPage() {
 
 function SuccessView({ onNewRecording }: { onNewRecording: () => void }) {
   return (
-    <div className="bg-white rounded-2xl p-8 shadow-sm border border-[var(--gray-200)] flex flex-col items-center gap-4 text-center">
+    <div className="bg-white dark:bg-[var(--surface-raised-dark)] rounded-2xl p-8 shadow-sm border border-[var(--gray-200)] dark:border-[var(--border-default-dark)] flex flex-col items-center gap-4 text-center">
       <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center">
         <Check className="w-8 h-8 text-green-600" />
       </div>
