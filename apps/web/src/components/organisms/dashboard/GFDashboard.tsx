@@ -53,7 +53,13 @@ function KpiTile({
 
 // ── Compact visit row ──────────────────────────────────────────────────────
 
-function CompactVisitRow({ visit, onClick }: { visit: GFVisitBlock; onClick: () => void }) {
+function CompactVisitRow({
+  visit,
+  onClick,
+}: {
+  visit: GFVisitBlock;
+  onClick: () => void;
+}) {
   const statusColors: Record<GFVisitBlock["status"], string> = {
     completed: "bg-success-100 text-success-800 dark:bg-success-900 dark:text-success-100",
     active: "bg-primary-100 text-primary-800 dark:bg-primary-900 dark:text-primary-100",
@@ -153,7 +159,13 @@ function ResizablePanel({
 
 // ── Visit detail drawer ────────────────────────────────────────────────────
 
-function VisitDrawer({ visit, onClose }: { visit: GFVisitBlock; onClose: () => void }) {
+function VisitDrawer({
+  visit,
+  onClose,
+}: {
+  visit: GFVisitBlock;
+  onClose: () => void;
+}) {
   const dialogRef = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
