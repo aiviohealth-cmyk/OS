@@ -8,7 +8,7 @@ import { SyncErrorModal } from "../organisms/SyncErrorModal";
 import { TourCard } from "../organisms/TourCard";
 import { StatusPill } from "../ui/StatusPill";
 import { AIButton } from "../ui/AIButton";
-import { Sparkles } from "../icons/lucide-compat";
+import { Sparkles, Loader2 } from "../icons/lucide-compat";
 
 class ErrorBoundary extends React.Component<{ children: React.ReactNode }, { hasError: boolean }> {
   constructor(props: { children: React.ReactNode }) {
@@ -46,6 +46,7 @@ const DailySchedule: React.FC = () => {
   const [expandedTaskId, setExpandedTaskId] = useState<string | null>(null);
   const [showSyncErrorModal, setShowSyncErrorModal] = useState(false);
   const [isRetrySyncing, setIsRetrySyncing] = useState(false);
+  const [isPageInAnimating, setIsPageInAnimating] = useState(true);
 
   const todaysTasks = schedule.getTodaysTasks();
   const completedCount = todaysTasks.filter((t) => t.status === "completed").length;
@@ -57,7 +58,6 @@ const DailySchedule: React.FC = () => {
   };
 
   const handleKITourenplanung = () => {
-    // TODO: Implement KI tour planning logic
     console.log("KI-Tourenplanung triggered");
   };
 
@@ -77,17 +77,27 @@ const DailySchedule: React.FC = () => {
     }
   }, [offlineSync.error, showSyncErrorModal]);
 
+  React.useEffect(() => {
+    const timer = setTimeout(() => {
+      setIsPageInAnimating(false);
+    }, 200);
+
+    return () => clearTimeout(timer);
+  }, []);
+
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-900 pb-20">
+    <div
+      className={`min-h-screen bg-slate-50 dark:bg-[var(--dark-base)] pb-20 transition-opacity duration-200 ${isPageInAnimating ? "opacity-0" : "opacity-100"}`}
+    >
       {/* Header */}
-      <div className="sticky top-0 bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 px-4 py-4 z-10">
-        <div className="space-y-3">
+      <div className="sticky top-0 bg-white dark:bg-[var(--dark-base)] border-b border-slate-200 dark:border-slate-700 px-4 py-4 z-10">
+        <div className="space-y-3" style={{ transitionDelay: "40ms" }}>
           <div className="flex items-center justify-between">
             <div>
-              <h1 className="text-h1 font-bold text-primary-600 dark:text-primary-400">
+              <h1 className="text-h1 font-bold text-primary-600 dark:text-[var(--dark-text)]">
                 Mein Tag <StatusPill status="active" size="sm" />
               </h1>
-              <p className="text-caption text-slate-600 dark:text-slate-400 mt-1">
+              <p className="text-caption text-slate-600 dark:text-[var(--dark-text)] mt-1">
                 {new Date().toLocaleDateString("de-DE", {
                   weekday: "long",
                   day: "numeric",
@@ -136,16 +146,24 @@ const DailySchedule: React.FC = () => {
       </div>
 
       {/* Tasks List */}
-      <div className="px-4 py-4 space-y-3">
-        {todaysTasks.length === 0 ? (
+      <div data-density="compact" className="px-4 py-4 space-y-3">
+        {schedule.loading ? (
+          <div className="flex flex-col items-center justify-center py-12">
+            <Loader2 className="animate-spin text-brand-ink w-6 h-6" />
+          </div>
+        ) : todaysTasks.length === 0 ? (
           <div className="text-center py-12">
-            <p className="text-body text-slate-600 dark:text-slate-400">
+            <p className="text-body text-brand-ink dark:text-[var(--dark-text)]">
               Keine Termine für heute geplant
             </p>
           </div>
         ) : (
-          todaysTasks.map((task) => (
-            <div key={task.id} className="touch-target-aware">
+          todaysTasks.map((task, index) => (
+            <div
+              key={task.id}
+              className="touch-target-aware"
+              style={{ transitionDelay: `${40 + index * 40}ms` }}
+            >
               <TourCard
                 task={task}
                 isSelected={expandedTaskId === task.id}

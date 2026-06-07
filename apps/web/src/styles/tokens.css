@@ -12,6 +12,11 @@
   --surface-warm-1: #fcfcfa;
   --surface-warm-2: #f8f6f1;
 
+  /* Dark Mode Night Shift — GRAAAAAA-4481 */
+  --dark-base: #0a0a0f;
+  --dark-text: #f0f2f5;
+  --dark-surface: #15151c;
+
   /* Sidebar Width - BG v1.0.11 D1: 240px → 260px */
   --sidebar-width: 260px;
 

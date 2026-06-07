@@ -18,3 +18,6 @@ export {
   useLoadingState,
 } from "./LoadingState";
 export type { LoadingState } from "./LoadingState";
+
+export { AivioDatePicker } from "./AivioDatePicker";
+export type { AivioDatePickerProps } from "./AivioDatePicker";

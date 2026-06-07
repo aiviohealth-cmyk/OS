@@ -15,7 +15,12 @@ export function AtmenderRing({ size = "md", onClick, className = "" }: AtmenderR
   const sizeClasses = {
     sm: "w-8 h-8",
     md: "w-10 h-10",
-    lg: "w-12 h-12",
+    lg: "w-14 h-14",
+  };
+  const shadowClasses = {
+    sm: "",
+    md: "",
+    lg: "shadow-[0_4px_12px_rgba(128,0,255,0.35)]",
   };
 
   return (
@@ -23,11 +28,14 @@ export function AtmenderRing({ size = "md", onClick, className = "" }: AtmenderR
       type="button"
       onClick={onClick}
       aria-label="KI-Assistent öffnen"
-      className={`relative overflow-hidden rounded-full ${sizeClasses[size]} ${className}`}
-      style={{
-        animation: prefersReducedMotion ? "none" : "spin 18s linear infinite",
-      }}
+      className={`relative overflow-hidden rounded-full ${sizeClasses[size]} ${shadowClasses[size]} ${className}`}
     >
+      <span
+        className="absolute inset-0 rounded-full"
+        style={{
+          animation: prefersReducedMotion ? "none" : "spin 6s linear infinite",
+        }}
+      />
       <span
         className="absolute inset-0 rounded-full"
         style={{
