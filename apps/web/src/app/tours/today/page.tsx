@@ -1,33 +1,15 @@
 "use client";
 
 import { NavigationFAB, TourHeader, VisitList } from "@/components/tours";
-import { Loader2 } from "@/components/icons/lucide-compat";
 import { useTourData } from "@/hooks/useTourData";
-import { useCallback, useEffect, useState } from "react";
-
-function TourCardSkeleton() {
-  return (
-    <div className="animate-pulse rounded-xl bg-white dark:bg-slate-800 p-4 space-y-3 shadow-sm">
-      <div className="h-4 bg-slate-200 dark:bg-slate-700 rounded w-2/3" />
-      <div className="h-3 bg-slate-200 dark:bg-slate-700 rounded w-1/2" />
-      <div className="h-3 bg-slate-200 dark:bg-slate-700 rounded w-3/4" />
-    </div>
-  );
-}
+import { useCallback } from "react";
 
 export default function TodayTourPage() {
-  const [slowLoad, setSlowLoad] = useState(false);
   const { visits, checkIn, checkOut, isOnline, isSyncing, isLoading } = useTourData({
     autoRefresh: true,
     refetchInterval: 30000,
     subscribeLive: true,
   });
-
-  useEffect(() => {
-    if (!isLoading) return;
-    const t = setTimeout(() => setSlowLoad(true), 300);
-    return () => clearTimeout(t);
-  }, [isLoading]);
 
   const syncStatus = isSyncing ? ("syncing" as const) : ("idle" as const);
 
@@ -44,18 +26,8 @@ export default function TodayTourPage() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-gray-50 dark:bg-gray-950 px-4 pt-6 space-y-3">
-        {!slowLoad ? (
-          <div className="flex items-center justify-center py-12">
-            <Loader2 className="w-6 h-6 animate-spin text-primary-500" />
-          </div>
-        ) : (
-          <>
-            <TourCardSkeleton />
-            <TourCardSkeleton />
-            <TourCardSkeleton />
-          </>
-        )}
+      <div className="min-h-screen bg-gray-50 dark:bg-gray-950 flex items-center justify-center">
+        <p className="text-gray-500 dark:text-gray-400">Lade Tourplan…</p>
       </div>
     );
   }

@@ -30,7 +30,9 @@ export const VisitList: React.FC<VisitListProps> = ({
   if (visits.length === 0) {
     return (
       <div className="px-4 sm:px-6 py-12 text-center">
-        <p className="text-body text-brand-ink">Keine Touren für diesen Tag eingeplant.</p>
+        <p className="text-body text-gray-500 dark:text-gray-400">
+          Keine Besuche für heute geplant.
+        </p>
       </div>
     );
   }

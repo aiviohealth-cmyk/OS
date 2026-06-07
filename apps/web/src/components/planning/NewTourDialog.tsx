@@ -2,9 +2,7 @@
 
 import { type Vehicle, tourAPI } from "@/lib/api/tours";
 import type React from "react";
-
 import { useEffect, useState } from "react";
-import { AivioDatePicker } from "@/components/ui/AivioDatePicker";
 
 interface NewTourDialogProps {
   isOpen: boolean;
@@ -119,10 +117,12 @@ export const NewTourDialog: React.FC<NewTourDialogProps> = ({ isOpen, onClose, o
             >
               Datum
             </label>
-            <AivioDatePicker
-              value={new Date(selectedDate)}
-              onChange={(date) => date && setSelectedDate(date.toISOString().split("T")[0] ?? "")}
-              label="Datum"
+            <input
+              id="selectedDate"
+              type="date"
+              value={selectedDate}
+              onChange={(e) => setSelectedDate(e.target.value)}
+              className="w-full rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 px-3 py-2 text-sm text-gray-900 dark:text-gray-50 focus:outline-none focus:ring-2 focus:ring-primary-500"
             />
           </div>
 

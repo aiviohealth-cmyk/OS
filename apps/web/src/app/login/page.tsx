@@ -80,7 +80,7 @@ function LoginForm() {
   return (
     <form
       onSubmit={handleSubmit}
-      className="bg-white rounded-2xl border border-gray-200 p-6 space-y-4 shadow-elev-1"
+      className="bg-white rounded-2xl border border-gray-200 p-6 space-y-4 shadow-sm"
     >
       <h2 className="text-lg font-semibold text-gray-800">Anmelden</h2>
 

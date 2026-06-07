@@ -1,10 +1,8 @@
 "use client";
 
-import { AivioDatePicker } from "@/components/ui/AivioDatePicker";
 import { useToast } from "@/components/ui/Toaster";
-import { EmptyState } from "@/components/ui/EmptyState";
-import { useState } from "react";
 import { ClipboardList } from "lucide-react";
+import { useState } from "react";
 
 interface PflegeberichteTabProps {
   patientId: string;
@@ -17,7 +15,7 @@ interface CareReport {
 }
 
 interface SkinInspection {
-  date: Date | string;
+  date: string;
   status: "intakt" | "gerötet" | "verletzt" | "decubitus";
   location?: string;
   stage?: "1" | "2" | "3" | "4";
@@ -34,7 +32,7 @@ export function PflegeberichteTab({ patientId }: PflegeberichteTabProps) {
 
   // Skin integrity fields
   const [skinInspection, setSkinInspection] = useState<SkinInspection>({
-    date: new Date().toISOString(),
+    date: new Date().toISOString().split("T")[0]!,
     status: "intakt",
     location: "",
     stage: undefined,
@@ -53,13 +51,7 @@ export function PflegeberichteTab({ patientId }: PflegeberichteTabProps) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           entry,
-          skin_inspection: {
-            ...skinInspection,
-            date:
-              skinInspection.date instanceof Date
-                ? skinInspection.date.toISOString()
-                : skinInspection.date,
-          },
+          skin_inspection: skinInspection,
         }),
       });
 
@@ -92,21 +84,15 @@ export function PflegeberichteTab({ patientId }: PflegeberichteTabProps) {
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
-            <AivioDatePicker
-              value={skinInspection.date ? new Date(skinInspection.date) : undefined}
-              onChange={(date) =>
-                date && setSkinInspection({ ...skinInspection, date: date.toISOString() })
-              }
-              label="Datum"
-            />
+            <label htmlFor="skin-date" className="block text-sm font-medium text-gray-700">
+              Datum
+            </label>
             <input
-              type="hidden"
-              name="skin-date"
-              value={
-                skinInspection.date instanceof Date
-                  ? skinInspection.date.toISOString()
-                  : skinInspection.date
-              }
+              id="skin-date"
+              type="date"
+              value={skinInspection.date}
+              onChange={(e) => setSkinInspection({ ...skinInspection, date: e.target.value })}
+              className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-[var(--brand-ink)] focus:ring-[var(--brand-ink)] sm:text-sm"
             />
           </div>
 
@@ -226,7 +212,6 @@ export function PflegeberichteTab({ patientId }: PflegeberichteTabProps) {
       <div className="bg-white rounded-xl border border-gray-200 p-4">
         <h3 className="font-semibold text-gray-900 mb-3">Neuer Bericht</h3>
         <textarea
-          id="pflegebericht-entry"
           value={entry}
           onChange={(e) => setEntry(e.target.value)}
           rows={4}
@@ -251,11 +236,24 @@ export function PflegeberichteTab({ patientId }: PflegeberichteTabProps) {
         {loading ? (
           <p className="text-sm text-gray-500">Lade Chronologie...</p>
         ) : chronology.length === 0 ? (
-          <EmptyState
-            icon={ClipboardList}
-            title="Keine Pflegeberichte"
-            description="Noch wurden keine Berichte für diesen Patienten dokumentiert."
-          />
+          <div className="flex flex-col items-center gap-4 rounded-xl border border-[var(--elev-2)] p-8 text-center">
+            <ClipboardList className="w-8 h-8 text-[var(--brand-ink)]" style={{ opacity: 0.6 }} />
+            <div>
+              <p className="text-base font-semibold text-[var(--brand-ink)]">
+                Hier entstehen deine ersten Pflegeberichte
+              </p>
+              <p className="mt-1 text-[13px] text-[var(--gray-700)] max-w-[200px]">
+                Erstelle deinen ersten Bericht um die Chronologie zu starten.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => document.getElementById("pflegebericht-textarea")?.focus()}
+              className="btn-primary text-sm px-4 py-2"
+            >
+              Pflegebericht erstellen
+            </button>
+          </div>
         ) : (
           <ul className="space-y-3">
             {chronology.map((item) => (

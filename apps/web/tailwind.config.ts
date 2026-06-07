@@ -166,8 +166,6 @@ const config: Config = {
         lg: "var(--shadow-lg)",
         xl: "var(--shadow-xl)",
         focus: "var(--shadow-focus)",
-        "elev-1": "var(--elev-1)",
-        "elev-2": "var(--elev-2)",
       },
       opacity: {
         disabled: "0.5",

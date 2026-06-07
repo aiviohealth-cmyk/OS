@@ -1,6 +1,5 @@
 "use client";
 
-import { AivioDatePicker } from "@/components/ui/AivioDatePicker";
 import { SignatureCapture } from "@/components/doku/signature-capture";
 import { OfflineIndicator } from "@/components/offline-indicator";
 import { docClient } from "@/lib/api/documentation";
@@ -48,8 +47,8 @@ export function MassnahmenTab({ patientId }: MassnahmenTabProps) {
       status: "aktiv",
     },
   ]);
-  const [validFrom, setValidFrom] = useState<Date | undefined>(new Date());
-  const [validUntil, setValidUntil] = useState<Date | undefined>(undefined);
+  const [validFrom, setValidFrom] = useState(new Date().toISOString().slice(0, 10));
+  const [validUntil, setValidUntil] = useState("");
   const [showSignature, setShowSignature] = useState(false);
   const [signature, setSignature] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
@@ -110,8 +109,8 @@ export function MassnahmenTab({ patientId }: MassnahmenTabProps) {
         docType: "CARE_PLAN",
         content: {
           measures: filled.map(({ id, ...m }) => m),
-          validFrom: validFrom?.toISOString() || null,
-          validUntil: validUntil?.toISOString() || null,
+          validFrom,
+          validUntil: validUntil || null,
           signature: signature || null,
           assessmentDate: new Date().toISOString(),
         },
@@ -147,17 +146,27 @@ export function MassnahmenTab({ patientId }: MassnahmenTabProps) {
         <h3 className="font-semibold text-gray-900 mb-3">Gültigkeitszeitraum</h3>
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <AivioDatePicker
+            <label htmlFor="mt-valid-from" className="block text-xs text-gray-500 mb-1">
+              Von
+            </label>
+            <input
+              id="mt-valid-from"
+              type="date"
               value={validFrom}
-              onChange={(date) => setValidFrom(date ?? undefined)}
-              label="Von"
+              onChange={(e) => setValidFrom(e.target.value)}
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-transparent"
             />
           </div>
           <div>
-            <AivioDatePicker
+            <label htmlFor="mt-valid-until" className="block text-xs text-gray-500 mb-1">
+              Bis (optional)
+            </label>
+            <input
+              id="mt-valid-until"
+              type="date"
               value={validUntil}
-              onChange={(date) => setValidUntil(date ?? undefined)}
-              label="Bis (optional)"
+              onChange={(e) => setValidUntil(e.target.value)}
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-transparent"
             />
           </div>
         </div>

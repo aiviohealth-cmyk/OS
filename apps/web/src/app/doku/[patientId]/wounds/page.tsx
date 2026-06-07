@@ -2,8 +2,8 @@
 "use client";
 
 import { OfflineIndicator } from "@/components/offline-indicator";
-import { AivioDatePicker } from "@/components/ui/AivioDatePicker";
-import { ArrowLeft, Bandage } from "lucide-react";
+import { docClient } from "@/lib/api/documentation";
+import { Bandage } from "lucide-react";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
@@ -201,7 +201,7 @@ export default function WoundsPage() {
           onClick={() => router.back()}
           className="text-gray-600 hover:text-gray-900 p-1"
         >
-          <ArrowLeft className="w-4 h-4" />
+          &#8592;
         </button>
         <div className="flex-1">
           <h1 className="text-lg font-semibold text-gray-900">Wunddokumentation</h1>
@@ -277,15 +277,18 @@ export default function WoundsPage() {
             </div>
 
             <div>
-              <AivioDatePicker
-                label="Datum der Erfassung"
-                value={form.assessmentDate ? new Date(form.assessmentDate) : null}
-                onChange={(date) =>
-                  setForm({
-                    ...form,
-                    assessmentDate: date ? date.toISOString().split("T")[0] : "",
-                  })
-                }
+              <label
+                htmlFor="assessment-date"
+                className="block text-xs font-medium text-gray-700 mb-1"
+              >
+                Datum der Erfassung
+              </label>
+              <input
+                id="assessment-date"
+                type="date"
+                value={form.assessmentDate}
+                onChange={(e) => setForm({ ...form, assessmentDate: e.target.value })}
+                className="w-full p-3 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-transparent"
               />
             </div>
 

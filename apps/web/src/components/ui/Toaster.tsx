@@ -33,15 +33,14 @@ export const useToast = () => toast;
 export function Toaster() {
   return (
     <SonnerToaster
-      position="top-right"
-      visibleToasts={3}
+      position="bottom-center"
       toastOptions={{
         style: {
           backgroundColor: "#fff",
           color: "#0f172a",
           border: "1px solid #e2e8f0",
           borderRadius: "8px",
-          boxShadow: "var(--elev-2)",
+          boxShadow: "0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1)",
           fontSize: "14px",
           fontWeight: 500,
         },

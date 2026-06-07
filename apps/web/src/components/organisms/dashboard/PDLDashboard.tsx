@@ -1,16 +1,8 @@
 "use client";
 
 import { apiClient } from "@/lib/api/client";
-import type React from "react";
 import { useEffect, useState } from "react";
 import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from "recharts";
-import { AlertTriangle, CheckCircle, Loader2, BarChart2 } from "lucide-react";
-
-const EMPTY_CARD_STYLE: React.CSSProperties = {
-  border: "1.5px dashed #d4d4d4",
-  backgroundImage:
-    "repeating-linear-gradient(-45deg, transparent, transparent 8px, rgba(0,0,0,0.015) 8px, rgba(0,0,0,0.015) 9px)",
-};
 
 interface PDLKPIs {
   role: "coordinator";
@@ -62,21 +54,15 @@ export function PDLDashboard() {
 
   const dokuData = kpis
     ? [
-        { name: "Dokumentiert", value: kpis.dokuPercent, color: "var(--chart-series-1)" },
-        { name: "Fehlend", value: 100 - kpis.dokuPercent, color: "var(--chart-grid)" },
+        { name: "Dokumentiert", value: kpis.dokuPercent, color: "#3b82f6" },
+        { name: "Fehlend", value: 100 - kpis.dokuPercent, color: "#e2e8f0" },
       ]
     : [];
 
   const ampel = kpis ? AMPEL_COLORS[kpis.tourStatus.ampel] : AMPEL_COLORS.green;
 
   return (
-    <div className="min-h-screen bg-brand-mist dark:bg-gray-950">
-      {loading && (
-        <div className="flex items-center justify-center h-16 bg-brand-mist dark:bg-gray-950 border-b border-gray-200 dark:border-gray-700">
-          <Loader2 className="w-5 h-5 animate-spin text-gray-400" />
-          <span className="ml-2 text-sm text-gray-500">Laden…</span>
-        </div>
-      )}
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-950">
       <div className="sticky top-0 z-20 bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-700 px-4 sm:px-6 py-4">
         <div className="flex items-center justify-between">
           <h1 className="text-xl font-semibold text-gray-900 dark:text-gray-50">PDL-Cockpit</h1>
@@ -84,7 +70,20 @@ export function PDLDashboard() {
             href="/dashboard/risiko-cockpit"
             className="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium text-brand-ink hover:text-brand-slate dark:text-brand-ink dark:hover:text-gray-300 hover:bg-brand-mist dark:hover:bg-gray-800 rounded-lg transition-colors"
           >
-            <BarChart2 className="w-4 h-4" aria-hidden />
+            <svg
+              className="w-4 h-4"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"
+              />
+            </svg>
             Risiko-Cockpit
           </a>
         </div>
@@ -92,82 +91,65 @@ export function PDLDashboard() {
 
       {loading ? (
         <div className="flex items-center justify-center h-64">
-          <Loader2 className="w-8 h-8 animate-spin text-gray-400" />
+          <p className="text-gray-400">Laden…</p>
         </div>
       ) : (
-        <div className="p-4 sm:p-6 space-y-6">
-          {/* Tour-Ampel Card */}
-          <div className={`rounded-lg border p-5 shadow-sm ${ampel.bg} ${ampel.border}`}>
-            <div className="flex items-center gap-2 mb-4">
+        <div className="p-4 sm:p-6 space-y-4">
+          {/* Tour-Ampel + Kacheln */}
+          <div className={`rounded-xl border p-4 ${ampel.bg} ${ampel.border}`}>
+            <div className="flex items-center gap-2 mb-3">
               <div className={`w-3 h-3 rounded-full ${ampel.dot}`} />
               <span className="font-semibold text-gray-900 dark:text-gray-50">
                 Tourstatus heute — {ampel.label}
               </span>
             </div>
-            <div className="grid grid-cols-3 gap-4">
+            <div className="grid grid-cols-4 gap-2 text-center">
               {[
                 {
                   label: "Gesamt",
                   value: kpis?.tourStatus.total ?? 0,
-                  hint: "Keine Touren für heute geplant",
+                  color: "text-gray-700 dark:text-gray-300",
                 },
                 {
                   label: "Fertig",
                   value: kpis?.tourStatus.completed ?? 0,
-                  hint: "Noch keine Touren abgeschlossen",
+                  color: "text-green-700 dark:text-green-300",
                 },
                 {
                   label: "Aktiv",
                   value: kpis?.tourStatus.inProgress ?? 0,
-                  hint: "Keine Touren aktiv",
+                  color: "text-brand-ink dark:text-gray-300",
                 },
-              ].map((item) => {
-                const isEmpty = item.value === 0;
-                return (
-                  <div
-                    key={item.label}
-                    className={`rounded-lg p-5 shadow-sm text-center ${isEmpty ? "" : "bg-white border border-gray-200"}`}
-                    style={isEmpty ? EMPTY_CARD_STYLE : undefined}
-                  >
-                    <p
-                      className="text-[28px] font-bold mt-1.5 mb-0.5"
-                      style={
-                        isEmpty ? { color: "#d4d4d4" } : { color: "var(--brand-ink, #1e293b)" }
-                      }
-                    >
-                      {isEmpty ? "—" : item.value}
-                    </p>
-                    <p className="text-[11px] font-medium text-gray-500 uppercase tracking-wide">
-                      {item.label}
-                    </p>
-                    {isEmpty && (
-                      <p className="text-[11px] mt-1" style={{ color: "#a3a3a3" }}>
-                        {item.hint}
-                      </p>
-                    )}
-                  </div>
-                );
-              })}
+                {
+                  label: "Verspätet",
+                  value: kpis?.tourStatus.missed ?? 0,
+                  color: "text-red-700 dark:text-red-300",
+                },
+              ].map((item) => (
+                <div key={item.label} className="bg-white/60 dark:bg-gray-900/60 rounded-lg p-2">
+                  <p className={`text-xl font-bold ${item.color}`}>{item.value}</p>
+                  <p className="text-xs text-gray-500 mt-0.5">{item.label}</p>
+                </div>
+              ))}
             </div>
           </div>
 
-          {/* Doku-Quote + Offene LNWs */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="bg-white dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-700 p-5 shadow-sm">
-              <h2 className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-4 flex items-center gap-2">
-                <div className="w-2 h-2 rounded-full bg-brand-ink" />
+          {/* Dokumentation Donut + LNW */}
+          <div className="grid grid-cols-2 gap-4">
+            <div className="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-700 p-4">
+              <h2 className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-3">
                 Doku-Quote
               </h2>
-              <div className="flex items-center gap-4">
-                <div className="w-24 h-24 shrink-0">
+              <div className="flex items-center gap-3">
+                <div className="w-20 h-20 shrink-0">
                   <ResponsiveContainer width="100%" height="100%">
                     <PieChart>
                       <Pie
                         data={dokuData}
                         cx="50%"
                         cy="50%"
-                        innerRadius={32}
-                        outerRadius={44}
+                        innerRadius={24}
+                        outerRadius={38}
                         dataKey="value"
                         strokeWidth={0}
                       >
@@ -184,46 +166,28 @@ export function PDLDashboard() {
               </div>
             </div>
 
-            <div
-              className={`rounded-lg p-5 shadow-sm ${(kpis?.offeneLNW ?? 0) === 0 ? "" : "bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700"}`}
-              style={(kpis?.offeneLNW ?? 0) === 0 ? EMPTY_CARD_STYLE : undefined}
-            >
-              <h2 className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-4 flex items-center gap-2">
-                <div className="w-2 h-2 rounded-full bg-amber-500" />
+            <div className="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-700 p-4">
+              <h2 className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
                 Offene LNWs
               </h2>
-              {(kpis?.offeneLNW ?? 0) === 0 ? (
-                <>
-                  <p className="text-4xl font-bold" style={{ color: "#d4d4d4" }}>
-                    —
-                  </p>
-                  <p className="text-[11px] mt-2" style={{ color: "#a3a3a3" }}>
-                    Alle Dokumentationen abgeschlossen
-                  </p>
-                </>
-              ) : (
-                <>
-                  <p className="text-4xl font-bold text-amber-600">{kpis?.offeneLNW ?? 0}</p>
-                  <p className="text-xs text-gray-500 mt-2">ausstehend</p>
-                </>
-              )}
+              <p className="text-3xl font-bold text-amber-600">{kpis?.offeneLNW ?? 0}</p>
+              <p className="text-xs text-gray-500 mt-1">ausstehend</p>
             </div>
           </div>
 
-          {/* Verordnungen Card */}
-          <div className="bg-white dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-700 p-5 shadow-sm">
-            <h2 className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-4 flex items-center gap-2">
-              <div className="w-2 h-2 rounded-full bg-brand-ink" />
+          {/* Verordnungen */}
+          <div className="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-700 p-4">
+            <h2 className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-3">
               Verordnungen
             </h2>
-            <div className="space-y-3 text-sm">
-              <div className="flex items-center justify-between py-2 border-b border-gray-100 dark:border-gray-800">
+            <div className="space-y-2 text-sm">
+              <div className="flex items-center justify-between">
                 <span className="text-gray-600 dark:text-gray-400">Ablaufend in 30 Tagen</span>
                 <span className="font-semibold text-amber-600">
                   {kpis?.verordnungen.ablaufendIn30Tagen ?? 0}
                 </span>
               </div>
-              <div className="flex items-center justify-between py-2">
+              <div className="flex items-center justify-between">
                 <span className="text-gray-600 dark:text-gray-400">Nachfassen erforderlich</span>
                 <span className="font-semibold text-red-600">
                   {kpis?.verordnungen.zuErneuern ?? 0}
@@ -236,7 +200,9 @@ export function PDLDashboard() {
           {(kpis?.paragraph37.faellig ?? 0) > 0 && (
             <div className="bg-amber-50 dark:bg-amber-950 border border-amber-200 dark:border-amber-800 rounded-xl p-4">
               <div className="flex items-start gap-3">
-                <AlertTriangle className="text-amber-500 w-6 h-6 shrink-0" aria-hidden />
+                <span className="text-amber-500 text-lg shrink-0" aria-hidden>
+                  ⚠
+                </span>
                 <div>
                   <p className="font-semibold text-amber-800 dark:text-amber-200">
                     §37.3 — {kpis?.paragraph37.faellig} fällig, {kpis?.paragraph37.geplant} geplant

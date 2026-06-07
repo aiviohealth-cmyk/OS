@@ -2,7 +2,7 @@
 
 import type { QPRQuarter } from "@/lib/api/reporting";
 import { reportingV2Client } from "@/lib/api/reporting";
-import { BarChart3, Download, FileText } from "lucide-react";
+import { Download, FileText } from "lucide-react";
 
 function fmtEur(n: number): string {
   return new Intl.NumberFormat("de-DE", {
@@ -24,7 +24,7 @@ export function QPRReportCard({ quarter, isCurrent }: Props) {
 
   return (
     <div
-      className={`bg-white dark:bg-gray-800 rounded-lg border p-5 shadow-sm ${
+      className={`bg-white dark:bg-gray-800 rounded-[8px] border p-5 ${
         isCurrent
           ? "border-[var(--gray-300)] dark:border-gray-700 ring-1 ring-[var(--gray-200)] dark:ring-gray-800"
           : "border-[var(--gray-200)] dark:border-gray-700"
@@ -33,7 +33,7 @@ export function QPRReportCard({ quarter, isCurrent }: Props) {
       <div className="flex items-start justify-between gap-3 mb-4">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-lg bg-green-100 dark:bg-green-900/40 flex items-center justify-center text-xl flex-shrink-0">
-            <BarChart3 className="h-6 w-6" />
+            📊
           </div>
           <div>
             <h3 className="font-semibold text-gray-900 dark:text-gray-100 text-sm">
@@ -54,28 +54,22 @@ export function QPRReportCard({ quarter, isCurrent }: Props) {
         )}
       </div>
 
-      <div className="grid grid-cols-3 gap-4 mb-4">
+      <div className="grid grid-cols-3 gap-3 mb-4">
         <div>
-          <p className="text-[11px] text-gray-500 dark:text-gray-400 uppercase tracking-[0.04em]">
-            Umsatz
-          </p>
-          <p className="text-lg font-bold text-gray-900 dark:text-gray-50 mt-1">
+          <p className="text-xs text-gray-500 dark:text-gray-400">Umsatz</p>
+          <p className="text-sm font-bold text-gray-900 dark:text-gray-50 mt-0.5">
             {fmtEur(quarter.umsatzEur)}
           </p>
         </div>
         <div>
-          <p className="text-[11px] text-gray-500 dark:text-gray-400 uppercase tracking-[0.04em]">
-            Leistungen
-          </p>
-          <p className="text-lg font-bold text-gray-900 dark:text-gray-50 mt-1">
+          <p className="text-xs text-gray-500 dark:text-gray-400">Leistungen</p>
+          <p className="text-sm font-bold text-gray-900 dark:text-gray-50 mt-0.5">
             {quarter.leistungen.toLocaleString("de-DE")}
           </p>
         </div>
         <div>
-          <p className="text-[11px] text-gray-500 dark:text-gray-400 uppercase tracking-[0.04em]">
-            Auslastung
-          </p>
-          <p className="text-lg font-bold text-gray-900 dark:text-gray-50 mt-1">
+          <p className="text-xs text-gray-500 dark:text-gray-400">Auslastung</p>
+          <p className="text-sm font-bold text-gray-900 dark:text-gray-50 mt-0.5">
             {quarter.personalauslastungPct.toFixed(1)} %
           </p>
         </div>

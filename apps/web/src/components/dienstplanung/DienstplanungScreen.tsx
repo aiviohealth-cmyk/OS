@@ -172,7 +172,7 @@ export function DienstplanungScreen() {
 
       {/* Tabs */}
       <div className="border-b border-gray-200">
-        <nav className="-mb-px flex gap-2 overflow-x-auto">
+        <nav className="-mb-px flex space-x-8 overflow-x-auto">
           {(
             [
               { key: "monatsansicht", label: "Monatsansicht" },
@@ -186,7 +186,7 @@ export function DienstplanungScreen() {
               onClick={() => setActiveTab(tab.key)}
               className={`py-3 px-4 border-b-2 font-medium text-sm whitespace-nowrap transition-colors rounded-t-lg ${
                 activeTab === tab.key
-                  ? "bg-brand-ink text-white"
+                  ? "border-[--brand-ink] bg-[--brand-ink] text-white"
                   : "border-transparent text-gray-700 hover:text-gray-900 hover:border-gray-300"
               }`}
             >

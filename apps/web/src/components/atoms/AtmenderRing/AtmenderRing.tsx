@@ -14,12 +14,7 @@ export function AtmenderRing({ size = "md", onClick, className = "" }: AtmenderR
   const sizeClasses = {
     sm: "w-8 h-8",
     md: "w-10 h-10",
-    lg: "w-14 h-14",
-  };
-  const shadowClasses = {
-    sm: "",
-    md: "",
-    lg: "shadow-[0_4px_12px_rgba(128,0,255,0.35)]",
+    lg: "w-12 h-12",
   };
 
   return (
@@ -27,14 +22,11 @@ export function AtmenderRing({ size = "md", onClick, className = "" }: AtmenderR
       type="button"
       onClick={onClick}
       aria-label="KI-Assistent öffnen"
-      className={`relative overflow-hidden rounded-full ${sizeClasses[size]} ${shadowClasses[size]} ${className}`}
+      className={`relative overflow-hidden rounded-full ${sizeClasses[size]} ${className}`}
+      style={{
+        animation: prefersReducedMotion ? "none" : "spin 18s linear infinite",
+      }}
     >
-      <span
-        className="absolute inset-0 rounded-full"
-        style={{
-          animation: prefersReducedMotion ? "none" : "spin 6s linear infinite",
-        }}
-      />
       <span
         className="absolute inset-0 rounded-full"
         style={{
@@ -55,13 +47,7 @@ export function AtmenderRing({ size = "md", onClick, className = "" }: AtmenderR
           animation: prefersReducedMotion ? "none" : "ripple 6.5s ease-out infinite",
         }}
       />
-      <Image
-        src={`${process.env.NEXT_PUBLIC_API_URL}/api/attachments/040a4d64-378b-4344-aba5-5c09a90af2e0/content`}
-        alt=""
-        fill
-        className="object-contain"
-        unoptimized
-      />
+      <Image src="/lebendiger-ring.png" alt="" fill className="object-contain" unoptimized />
     </button>
   );
 }

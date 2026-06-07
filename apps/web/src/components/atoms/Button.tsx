@@ -30,7 +30,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       secondary:
         "bg-gray-100 text-gray-900 hover:bg-gray-200 active:bg-gray-300 dark:bg-gray-800 dark:text-gray-50 dark:hover:bg-gray-700",
       danger:
-        "bg-[var(--danger-zone-button)] text-[var(--danger-zone-button-text)] hover:bg-red-700 active:bg-red-800 dark:bg-red-600 dark:hover:bg-red-500",
+        "bg-[var(--color-danger)] text-white hover:bg-red-700 active:bg-red-800 dark:bg-red-600 dark:hover:bg-red-500",
       ghost:
         "bg-transparent text-gray-900 hover:bg-gray-100 active:bg-gray-200 dark:text-gray-50 dark:hover:bg-gray-800",
     };

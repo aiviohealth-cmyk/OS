@@ -1,5 +1,4 @@
 import type React from "react";
-import { Navigation } from "@/components/icons/lucide-compat";
 
 interface NavigationFABProps {
   targetAddress: string;
@@ -52,7 +51,14 @@ export const NavigationFAB: React.FC<NavigationFABProps> = ({
           </svg>
         ) : (
           <>
-            <Navigation className="w-5 h-5 flex-shrink-0" />
+            <svg
+              className="w-5 h-5 flex-shrink-0"
+              fill="currentColor"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+            >
+              <path d="M10 6L16 12l-6 6M4 6l6 6-6 6" />
+            </svg>
             <div className="text-left text-sm">
               <div className="text-xs opacity-90">Navigation</div>
               <div className="line-clamp-1 font-semibold">{targetAddress}</div>

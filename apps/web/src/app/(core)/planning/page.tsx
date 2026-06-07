@@ -8,9 +8,7 @@ export const metadata = {
 export default function PlanningPage() {
   return (
     <MSWProvider>
-      <div className="page-transition-in">
-        <PlanningBoard />
-      </div>
+      <PlanningBoard />
     </MSWProvider>
   );
 }

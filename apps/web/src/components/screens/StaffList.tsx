@@ -2,15 +2,11 @@
 
 import InviteStaffModal from "@/components/mitarbeitende/InviteStaffModal";
 import { type StaffMember, useStaff } from "@/hooks/useStaff";
-import { Pencil, UserPlus } from "lucide-react";
 import React, { useState } from "react";
 import { Button } from "../atoms/Button";
-import { SortIcon } from "../ui/sort/SortIcon";
 import { Input } from "../atoms/Input";
 import { Card, CardContent, CardHeader } from "../molecules/Card";
 import { Modal } from "../molecules/Modal";
-import { Avatar } from "../ui/Avatar";
-import { QPill } from "../ui/QPill";
 import { StatusPill } from "../ui/StatusPill";
 
 interface StaffListProps {
@@ -106,25 +102,25 @@ const QualificationsEditDialog: React.FC<QualificationsEditDialogProps> = ({
             type="button"
             onClick={() => setLicensedNurse((v) => !v)}
             aria-pressed={licensedNurse}
-            className="min-h-[44px] px-3 py-1.5 rounded text-sm font-semibold transition-colors"
-            style={{
-              backgroundColor: licensedNurse ? "var(--q-fachkraft)" : "var(--gray-100)",
-              color: licensedNurse ? "var(--white)" : "var(--gray-500)",
-            }}
+            className={`px-3 py-1.5 rounded text-sm font-semibold transition-colors ${
+              licensedNurse
+                ? "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200 ring-2 ring-green-400"
+                : "bg-gray-100 text-gray-500 dark:bg-gray-700 dark:text-gray-400"
+            }`}
           >
-            Fachkraft
+            Pflegefachkraft
           </button>
           <button
             type="button"
             onClick={() => setCareAssistant((v) => !v)}
             aria-pressed={careAssistant}
-            className="min-h-[44px] px-3 py-1.5 rounded text-sm font-semibold transition-colors"
-            style={{
-              backgroundColor: careAssistant ? "var(--q-hilfskraft)" : "var(--gray-100)",
-              color: careAssistant ? "var(--white)" : "var(--gray-500)",
-            }}
+            className={`px-3 py-1.5 rounded text-sm font-semibold transition-colors ${
+              careAssistant
+                ? "bg-gray-100 text-[var(--brand-slate)] dark:bg-gray-900 dark:text-gray-200 ring-2 ring-[var(--brand-ink)]"
+                : "bg-gray-100 text-gray-500 dark:bg-gray-700 dark:text-gray-400"
+            }`}
           >
-            Hilfskraft
+            Pflegehelfer
           </button>
         </div>
       </div>
@@ -139,17 +135,13 @@ const QualificationsEditDialog: React.FC<QualificationsEditDialogProps> = ({
             {qualifications.map((q) => (
               <span
                 key={q}
-                className="inline-flex items-center gap-1 px-2 py-1 text-xs rounded"
-                style={{
-                  backgroundColor: "var(--q-verwaltung-tint)",
-                  color: "var(--q-verwaltung)",
-                }}
+                className="inline-flex items-center gap-1 px-2 py-1 text-xs bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-200 rounded"
               >
                 {q}
                 <button
                   type="button"
                   onClick={() => removeQualification(q)}
-                  className="ml-0.5 text-gray-400 hover:text-[var(--color-danger)] dark:hover:text-red-400 transition-colors leading-none"
+                  className="ml-0.5 text-gray-400 hover:text-red-600 dark:hover:text-red-400 transition-colors leading-none"
                   aria-label={`${q} entfernen`}
                 >
                   ✕
@@ -217,24 +209,7 @@ const StaffListImpl: React.FC<StaffListProps> = ({ onStaffSelect }) => {
   const [inviteOpen, setInviteOpen] = useState(false);
   const [invitedEmails, setInvitedEmails] = useState<string[]>([]);
   const [editingStaff, setEditingStaff] = useState<StaffMember | null>(null);
-  const [sortDirection, setSortDirection] = useState<"asc" | "desc" | null>(null);
   const { staff, filteredStaff, isLoading, updateQualifications } = useStaff(searchQuery);
-
-  const sortedAndFilteredStaff = React.useMemo(() => {
-    if (!sortDirection) return filteredStaff;
-    const sorted = [...filteredStaff].sort((a, b) =>
-      sortDirection === "asc" ? a.name.localeCompare(b.name) : b.name.localeCompare(a.name)
-    );
-    return sorted;
-  }, [filteredStaff, sortDirection]);
-
-  const handleSortToggle = () => {
-    setSortDirection((prev) => {
-      if (prev === null) return "asc";
-      if (prev === "asc") return "desc";
-      return null;
-    });
-  };
 
   function handleInvited(email: string) {
     setInvitedEmails((prev) => [...prev, email]);
@@ -249,21 +224,15 @@ const StaffListImpl: React.FC<StaffListProps> = ({ onStaffSelect }) => {
       {/* Header */}
       <div className="sticky top-0 bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 px-4 py-3 z-10">
         <div className="flex items-center justify-between mb-3">
-          <h1 className="text-h2 font-bold flex items-center gap-2">Mitarbeitende</h1>
-          <button
-            type="button"
-            onClick={handleSortToggle}
-            className="min-h-[44px] min-w-[44px] flex items-center justify-center p-2 rounded-lg hover:bg-gray-100 transition-colors"
-            aria-label="Sortieren"
-          >
-            <SortIcon direction={sortDirection} />
-          </button>
+          <h1 className="text-h2 font-bold">Mitarbeitende</h1>
           <button
             type="button"
             onClick={() => setInviteOpen(true)}
             className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[44px] bg-[var(--brand-ink)] text-white text-sm font-medium rounded-lg hover:bg-[var(--brand-slate)] active:bg-[var(--brand-slate)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-ink)] focus-visible:ring-offset-2"
           >
-            <UserPlus className="w-4 h-4" />
+            <svg className="w-4 h-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+              <path d="M8 9a3 3 0 100-6 3 3 0 000 6zM8 11a6 6 0 016 6H2a6 6 0 016-6zM16 7a1 1 0 10-2 0v1h-1a1 1 0 100 2h1v1a1 1 0 102 0v-1h1a1 1 0 100-2h-1V7z" />
+            </svg>
             Einladen
           </button>
         </div>
@@ -295,7 +264,7 @@ const StaffListImpl: React.FC<StaffListProps> = ({ onStaffSelect }) => {
         {/* Count */}
         <div className="flex items-center justify-between">
           <p className="text-caption text-gray-600 dark:text-gray-400">
-            {sortedAndFilteredStaff.length} von {staff.length} Mitarbeitende
+            {filteredStaff.length} von {staff.length} Mitarbeitende
           </p>
         </div>
 
@@ -304,65 +273,51 @@ const StaffListImpl: React.FC<StaffListProps> = ({ onStaffSelect }) => {
           <div className="text-center py-12">
             <p className="text-body text-gray-600 dark:text-gray-400">Wird geladen...</p>
           </div>
-        ) : sortedAndFilteredStaff.length > 0 ? (
+        ) : filteredStaff.length > 0 ? (
           <div className="space-y-3">
-            {sortedAndFilteredStaff.map((member) => (
-              <Card key={member.id} hoverable className="mb-3">
+            {filteredStaff.map((member) => (
+              <Card key={member.id}>
                 <CardHeader className="pb-2">
-                  <div className="flex items-start gap-3">
-                    <Avatar name={member.name} size="md" />
-                    <div className="flex-1">
-                      <div className="flex items-start justify-between">
-                        <h3 className="text-h3 font-semibold">{member.name}</h3>
-                        <div className="flex items-center gap-2">
-                          <StatusPill status={member.active ? "active" : "inactive"} size="sm" />
+                  <div className="flex items-start justify-between">
+                    <h3 className="text-h3 font-semibold">{member.name}</h3>
+                    <div className="flex items-center gap-2">
+                      <StatusPill status={member.active ? "active" : "inactive"} size="sm" />
 
-                          <button
-                            type="button"
-                            onClick={() => setEditingStaff(member)}
-                            className="text-sm text-gray-500 dark:text-gray-400 hover:text-[var(--brand-ink)] dark:hover:text-gray-400 transition-colors min-h-[44px] min-w-[44px] flex items-center justify-center"
-                            aria-label={`Qualifikationen von ${member.name} bearbeiten`}
-                          >
-                            <Pencil className="w-4 h-4" />
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => onStaffSelect?.(member.id)}
-                            className="text-sm text-[var(--brand-ink)] dark:text-gray-400 hover:underline min-h-[44px] min-w-[44px] flex items-center justify-center"
-                            aria-label="Mitarbeiter auswählen"
-                          >
-                            Auswählen
-                          </button>
-                        </div>
-                      </div>
-                      <p className="text-body text-gray-600 dark:text-gray-400">{member.title}</p>
+                      <button
+                        type="button"
+                        onClick={() => setEditingStaff(member)}
+                        className="text-sm text-gray-500 dark:text-gray-400 hover:text-[var(--brand-ink)] dark:hover:text-gray-400 transition-colors"
+                        aria-label={`Qualifikationen von ${member.name} bearbeiten`}
+                      >
+                        ✎
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => onStaffSelect?.(member.id)}
+                        className="text-sm text-[var(--brand-ink)] dark:text-gray-400 hover:underline"
+                      >
+                        Auswählen
+                      </button>
                     </div>
                   </div>
+                  <p className="text-body text-gray-600 dark:text-gray-400">{member.title}</p>
                 </CardHeader>
                 <CardContent>
-                  <div className="flex flex-wrap gap-2 items-center">
-                    {member.licensedNurse && <QPill qualification="fachkraft" size="pill" />}
-                    {member.careAssistant && <QPill qualification="hilfskraft" size="pill" />}
-                    {member.role && (
-                      <span
-                        className="inline-flex items-center px-2 py-1 rounded text-xs font-medium"
-                        style={{
-                          backgroundColor:
-                            member.role === "GF"
-                              ? "var(--brand-slate)"
-                              : member.role === "PDL"
-                                ? "var(--brand-ink)"
-                                : "var(--q-fachkraft)",
-                          color: "var(--white)",
-                        }}
-                      >
-                        {member.role}
+                  <div className="flex flex-wrap gap-2">
+                    {member.licensedNurse && (
+                      <span className="inline-block px-2 py-1 text-xs font-semibold bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-200 rounded">
+                        Pflegefachkraft
+                      </span>
+                    )}
+                    {member.careAssistant && (
+                      <span className="inline-block px-2 py-1 text-xs font-semibold bg-gray-100 dark:bg-gray-900 text-[var(--brand-slate)] dark:text-gray-200 rounded">
+                        Pflegehelfer
                       </span>
                     )}
                     {member.qualifications.map((q) => (
                       <span
                         key={q}
-                        className="inline-flex items-center px-2 py-0.5 rounded text-xs border border-neutral-200 bg-neutral-50 text-neutral-700"
+                        className="inline-block px-2 py-1 text-xs bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-200 rounded"
                       >
                         {q}
                       </span>

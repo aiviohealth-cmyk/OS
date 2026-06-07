@@ -29,7 +29,7 @@ export default function ReportingPage() {
               onClick={() => setActiveTab(tab.id)}
               className={`px-5 py-3 text-sm font-medium border-b-2 transition-colors whitespace-nowrap ${
                 activeTab === tab.id
-                  ? "border-[var(--brand-ink)] text-[var(--brand-ink)] dark:border-[var(--brand-mist)] dark:text-[var(--brand-mist)]"
+                  ? "border-[var(--brand-ink)] text-[var(--brand-ink)] dark:border-gray-400 dark:text-gray-400"
                   : "border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200"
               }`}
             >
@@ -40,7 +40,7 @@ export default function ReportingPage() {
       </div>
 
       {/* Tab content */}
-      <div key={activeTab} className="tab-content-enter px-4 sm:px-6 py-6 max-w-5xl">
+      <div className="px-4 sm:px-6 py-6 max-w-5xl">
         {activeTab === "umsatz" && <RevenueOverviewTab />}
         {activeTab === "mdqpr" && <MDQPRReportsTab />}
       </div>

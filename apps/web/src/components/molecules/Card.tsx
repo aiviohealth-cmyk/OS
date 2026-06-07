@@ -7,23 +7,22 @@ interface CardProps extends React.HTMLAttributes<HTMLDivElement> {
 
 export const Card = React.forwardRef<HTMLDivElement, CardProps>(
   ({ hoverable = false, interactive = false, className, children, ...props }, ref) => {
-    const baseClasses = `
-      rounded-lg bg-white dark:bg-gray-900
-      ${hoverable ? "hover:shadow-md hover:bg-[var(--brand-mist)]" : ""}
-      ${interactive ? "cursor-pointer transition-all hover:shadow-md hover:bg-[var(--brand-mist)]" : ""}
-      ${className || ""}
-    `.trim();
-
     return (
       <div
         ref={ref}
-        className={baseClasses}
+        className={`
+        rounded-md bg-white dark:bg-gray-900
+  padding: var(--space-kpi-padding);
+  border-radius: var(--radius-kpi-card);
+  background-color: var(--surface-warm-1);
+  border: 1px solid var(--form-border);
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+        ${hoverable ? "hover:shadow-md" : ""}
+        ${interactive ? "cursor-pointer transition-all hover:shadow-md" : ""}
+        ${className}
+      `}
         style={{
-          padding: "var(--space-kpi-padding, 1rem)",
-          borderRadius: "var(--radius-kpi-card, 8px)",
-          backgroundColor: "var(--surface-warm-1)",
-          border: "1px solid var(--form-border)",
-          boxShadow: "0 1px 3px 0 rgba(0, 0, 0, 0.1)",
+          borderColor: "var(--form-border)",
         }}
         {...props}
       >

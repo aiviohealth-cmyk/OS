@@ -204,8 +204,8 @@ export function VitalwerteTab({ patientId }: VitalwerteTabProps) {
               <XAxis dataKey="recordedAt" />
               <YAxis />
               <Tooltip />
-              <Line type="monotone" dataKey="systolicBp" stroke="var(--chart-series-5)" />
-              <Line type="monotone" dataKey="pulse" stroke="var(--chart-series-1)" />
+              <Line type="monotone" dataKey="systolicBp" stroke="#ef4444" />
+              <Line type="monotone" dataKey="pulse" stroke="#3b82f6" />
             </LineChart>
           </ResponsiveContainer>
         </div>

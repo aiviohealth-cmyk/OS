@@ -1,6 +1,5 @@
 // @ts-nocheck
 import { type ServiceRecord, billingClient } from "@/lib/api/billing";
-import { AivioDatePicker } from "@/components/ui/AivioDatePicker";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 
@@ -191,12 +190,14 @@ export function ServiceRecordingScreen({
 
         {/* Date/Time */}
         <div>
-          <AivioDatePicker
-            value={new Date(performedAt)}
-            onChange={(date) => date && setPerformedAt(date.toISOString().split("T")[0])}
-            label="Datum"
+          {/* biome-ignore lint/a11y/noLabelWithoutControl: label for adjacent sibling date input below */}
+          <label className="block text-sm font-medium text-gray-700 mb-2">Datum</label>
+          <input
+            type="date"
+            value={performedAt}
+            onChange={(e) => setPerformedAt(e.target.value)}
+            className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm"
           />
-          <input type="hidden" name="performed-at" value={performedAt} />
         </div>
 
         {/* Quantity */}
@@ -207,7 +208,7 @@ export function ServiceRecordingScreen({
             <button
               type="button"
               onClick={() => setQuantity(Math.max(1, quantity - 1))}
-              className="px-3 py-2 bg-gray-200 rounded font-medium min-h-[44px] min-w-[44px]"
+              className="px-3 py-2 bg-gray-200 rounded font-medium"
             >
               −
             </button>
@@ -215,12 +216,12 @@ export function ServiceRecordingScreen({
               type="number"
               value={quantity}
               onChange={(e) => setQuantity(Math.max(1, Number.parseInt(e.target.value, 10) || 1))}
-              className="flex-1 px-3 py-2 border border-gray-300 rounded-lg text-center min-h-[44px]"
+              className="flex-1 px-3 py-2 border border-gray-300 rounded-lg text-center"
             />
             <button
               type="button"
               onClick={() => setQuantity(quantity + 1)}
-              className="px-3 py-2 bg-gray-200 rounded font-medium min-h-[44px] min-w-[44px]"
+              className="px-3 py-2 bg-gray-200 rounded font-medium"
             >
               +
             </button>

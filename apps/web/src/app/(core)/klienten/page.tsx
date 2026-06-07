@@ -1,6 +1,5 @@
 "use client";
 
-import { BiografieTab } from "@/components/dementia";
 import { PflegedokuTab } from "@/components/kv/PflegedokuTab";
 import { LeistungsplanungWorkbench } from "@/components/leistungsplanung/LeistungsplanungWorkbench";
 import { AddressAutocomplete } from "@/components/molecules/AddressAutocomplete";
@@ -11,15 +10,13 @@ import { LanguageMultiSelect } from "@/components/molecules/LanguageMultiSelect"
 import { PflegegradVerlauf } from "@/components/molecules/PflegegradVerlauf";
 import { ÄrzteSection } from "@/components/molecules/ärzte";
 import { LANGUAGES } from "@/components/nutzerverwaltung/EditUserModal";
-import { AivioDatePicker } from "@/components/ui/AivioDatePicker";
-import { LeistungsgrundlagePill, PflegegradBadge } from "@/components/ui/PflegegradBadge";
+import { BiografieTab } from "@/components/dementia";
 import { StatusPill } from "@/components/ui/StatusPill";
-import { Toaster, toast } from "@/components/ui/Toaster";
 import { useTenant } from "@/contexts/TenantContext";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useCallback, useEffect, useState } from "react";
-import { SearchIcon, UserIcon, FileText, AlertCircleIcon } from "lucide-react";
+import { Suspense, useEffect, useState } from "react";
+import { Toaster, toast } from "@/components/ui/Toaster";
 
 type StatusFilter = "all" | "active" | "interessent" | "archiv";
 type KlientStatus = "active" | "interessent" | "archiv";
@@ -87,18 +84,8 @@ interface Klient {
   notes?: string;
   diagnosen?: { code: string; name: string }[];
   kostentraegerSelbstanteil?: "selbst" | "kontakt";
-  pflegegradVerlauf?: {
-    pflegeGrad: string;
-    gueltigAb: string;
-    gueltigBis?: string;
-  }[];
+  pflegegradVerlauf?: { pflegeGrad: string; gueltigAb: string; gueltigBis?: string }[];
   spokenLanguages?: string[];
-}
-
-// Helper to get auth headers
-function getAuthHeaders(): Record<string, string> {
-  const token = typeof window !== "undefined" ? localStorage.getItem("auth-token") : null;
-  return token ? { Authorization: `Bearer ${token}` } : {};
 }
 
 const DEMO_KLIENTEN: Klient[] = [
@@ -238,62 +225,61 @@ function KlientenContent() {
     localStorage.setItem("klienten-panel-collapsed", panelCollapsed.toString());
   }, [panelCollapsed]);
 
-  const fetchKlienten = useCallback(async () => {
-    setIsLoading(true);
-    setError(null);
-    try {
-      const response = await fetch("/api/v1/patients", { headers: getAuthHeaders() });
-      if (!response.ok) {
-        if (response.status === 401) {
-          setError("Sitzung abgelaufen – bitte erneut anmelden");
-          toast.error("Sitzung abgelaufen – bitte erneut anmelden");
-          if (typeof window !== "undefined") {
-            window.dispatchEvent(new CustomEvent("session:expired"));
-          }
-          return;
-        }
-        throw new Error(`Failed to fetch patients: ${response.status}`);
-      }
-      const result = await response.json();
-      const patients = result.data || result;
-      const mapped = patients.map((p: any) => ({
-        id: p.id,
-        vorname: p.firstName || "",
-        nachname: p.lastName || "",
-        geburtsdatum: p.dateOfBirth,
-        krankenkasse: p.kostentraegerName,
-        versicherungsnr: p.versichertenNummer,
-        pflegeGrad: p.pflegeGrad?.toUpperCase(),
-        status: "active" as const,
-        adresse: p.address
-          ? `${p.address}, ${p.postalCode || ""} ${p.city || ""}`.trim()
-          : undefined,
-        street: p.street,
-        houseNumber: p.houseNumber,
-        postalCode: p.postalCode,
-        city: p.city,
-        telefon: p.phone,
-        schluesselNummer: p.schluesselNummer,
-        sprachPraeferenz: p.sprachPraeferenz,
-        besuchsHinweise: p.besuchsHinweise,
-        notes: p.notes,
-        diagnosen: p.diagnosen,
-        spokenLanguages: p.spokenLanguages,
-      }));
-      setKlienten(mapped);
-    } catch (error) {
-      console.error("Error fetching patients:", error);
-      setError("Klienten konnten nicht geladen werden");
-      toast.error("Klienten konnten nicht geladen werden");
-      setKlienten([]);
-    } finally {
-      setIsLoading(false);
-    }
-  }, []);
-
   useEffect(() => {
+    async function fetchKlienten() {
+      setIsLoading(true);
+      setError(null);
+      try {
+        const response = await fetch("/api/v1/patients");
+        if (!response.ok) {
+          if (response.status === 401) {
+            setError("Sitzung abgelaufen – bitte erneut anmelden");
+            toast.error("Sitzung abgelaufen – bitte erneut anmelden");
+            setTimeout(() => {
+              window.location.href = "/login";
+            }, 2000);
+            return;
+          }
+          throw new Error(`Failed to fetch patients: ${response.status}`);
+        }
+        const result = await response.json();
+        const patients = result.data || result;
+        const mapped = patients.map((p: any) => ({
+          id: p.id,
+          vorname: p.firstName || "",
+          nachname: p.lastName || "",
+          geburtsdatum: p.dateOfBirth,
+          krankenkasse: p.kostentraegerName,
+          versicherungsnr: p.versichertenNummer,
+          pflegeGrad: p.pflegeGrad?.toUpperCase(),
+          status: "active" as const,
+          adresse: p.address
+            ? `${p.address}, ${p.postalCode || ""} ${p.city || ""}`.trim()
+            : undefined,
+          street: p.street,
+          houseNumber: p.houseNumber,
+          postalCode: p.postalCode,
+          city: p.city,
+          telefon: p.phone,
+          schluesselNummer: p.schluesselNummer,
+          sprachPraeferenz: p.sprachPraeferenz,
+          besuchsHinweise: p.besuchsHinweise,
+          notes: p.notes,
+          diagnosen: p.diagnosen,
+          spokenLanguages: p.spokenLanguages,
+        }));
+        setKlienten(mapped);
+      } catch (error) {
+        console.error("Error fetching patients:", error);
+        setError("Klienten konnten nicht geladen werden");
+        toast.error("Klienten konnten nicht geladen werden");
+        setKlienten([]);
+      } finally {
+        setIsLoading(false);
+      }
+    }
     fetchKlienten();
-  }, [fetchKlienten]);
+  }, []);
 
   function toggleStatusFilter(status: StatusFilter | "all") {
     const p = new URLSearchParams(searchParams.toString());
@@ -420,8 +406,8 @@ function KlientenContent() {
                 onClick={() => setShowFilterPanel(!showFilterPanel)}
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
                   statusFilters.length > 0 || lgFilters.length > 0 || pgFilters.length > 0
-                    ? "bg-[var(--brand-mist)] text-[var(--brand-ink)] border border-[var(--brand-ink)]"
-                    : "bg-[var(--gray-100)] text-gray-700 hover:bg-[var(--gray-200)] border border-transparent"
+                    ? "bg-brand-ink text-white"
+                    : "bg-gray-100 text-gray-700 hover:bg-gray-200"
                 }`}
                 aria-label="Filter öffnen"
                 aria-expanded={showFilterPanel}
@@ -455,8 +441,8 @@ function KlientenContent() {
                         onClick={() => toggleStatusFilter(option.id)}
                         className={`px-2.5 py-1 rounded-full text-xs font-medium transition-colors border ${
                           statusFilters.includes(option.id)
-                            ? "bg-[var(--brand-mist)] text-[var(--brand-ink)] border-[var(--brand-ink)]"
-                            : "bg-[var(--gray-100)] text-gray-700 border-transparent hover:bg-[var(--gray-200)]"
+                            ? "bg-[var(--pill-active-bg)] text-[var(--brand-ink)] border-[var(--pill-active-border)] border-b-2"
+                            : "bg-[var(--pill-inactive-bg)] text-[var(--brand-ink)] border-[var(--pill-inactive-border)] hover:bg-gray-200"
                         }`}
                         aria-pressed={statusFilters.includes(option.id)}
                       >
@@ -479,8 +465,8 @@ function KlientenContent() {
                         onClick={() => toggleLeistungsgrundlageFilter(option.id)}
                         className={`px-2.5 py-1 rounded-full text-xs font-medium transition-colors border ${
                           lgFilters.includes(option.id)
-                            ? "bg-[var(--brand-mist)] text-[var(--brand-ink)] border-[var(--brand-ink)]"
-                            : "bg-[var(--gray-100)] text-gray-700 border-transparent hover:bg-[var(--gray-200)]"
+                            ? "bg-[var(--pill-active-bg)] text-[var(--brand-ink)] border-[var(--pill-active-border)] border-b-2"
+                            : "bg-[var(--pill-inactive-bg)] text-[var(--brand-ink)] border-[var(--pill-inactive-border)] hover:bg-gray-200"
                         }`}
                         aria-pressed={lgFilters.includes(option.id)}
                       >
@@ -503,8 +489,8 @@ function KlientenContent() {
                         onClick={() => togglePflegegradFilter(option.id)}
                         className={`px-2.5 py-1 rounded-full text-xs font-medium transition-colors border ${
                           pgFilters.includes(option.id)
-                            ? "bg-[var(--brand-mist)] text-[var(--brand-ink)] border-[var(--brand-ink)]"
-                            : "bg-[var(--gray-100)] text-gray-700 border-transparent hover:bg-[var(--gray-200)]"
+                            ? "bg-[var(--pill-active-bg)] text-[var(--brand-ink)] border-[var(--pill-active-border)] border-b-2"
+                            : "bg-[var(--pill-inactive-bg)] text-[var(--brand-ink)] border-[var(--pill-inactive-border)] hover:bg-gray-200"
                         }`}
                         aria-pressed={pgFilters.includes(option.id)}
                       >
@@ -520,52 +506,20 @@ function KlientenContent() {
           {/* Scrollable list */}
           <ul className="flex-1 overflow-y-auto divide-y divide-gray-100">
             {isLoading ? (
-              <li className="px-4 py-8">
-                <EmptyState
-                  icon={AlertCircleIcon}
-                  title="Klienten konnten nicht geladen werden"
-                  action={
-                    <button
-                      type="button"
-                      onClick={fetchKlienten}
-                      className="inline-flex items-center gap-1.5 bg-brand-ink text-white text-sm font-semibold px-4 py-2 rounded-lg active:scale-95 transition-transform"
-                    >
-                      Erneut versuchen
-                    </button>
-                  }
-                />
+              <li className="px-4 py-12 text-center">
+                <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-brand-ink mx-auto" />
+                <p className="text-sm text-gray-500 mt-2">Lade Klienten...</p>
               </li>
             ) : error ? (
-              <li className="px-4 py-8">
-                <EmptyState
-                  icon={AlertCircleIcon}
-                  title="Klienten konnten nicht geladen werden"
-                  action={
-                    <button
-                      type="button"
-                      onClick={fetchKlienten}
-                      className="inline-flex items-center gap-1.5 bg-brand-ink text-white text-sm font-semibold px-4 py-2 rounded-lg active:scale-95 transition-transform"
-                    >
-                      Erneut versuchen
-                    </button>
-                  }
-                />
+              <li className="px-4 py-12 text-center">
+                <p className="text-sm text-red-600">{error}</p>
               </li>
             ) : filtered.length === 0 ? (
               <li className="px-4 py-8">
                 <EmptyState
-                  icon={UserIcon}
-                  title="Deine ersten Klienten warten"
-                  description="Erstelle deinen ersten Klienten und beginne mit der Pflegeplanung"
-                  action={
-                    <Link
-                      href="/klienten/neu"
-                      className="inline-flex items-center gap-1.5 bg-brand-ink text-white text-sm font-semibold px-4 py-2 rounded-lg active:scale-95 transition-transform"
-                    >
-                      <PlusIcon className="w-4 h-4" />
-                      Klienten anlegen
-                    </Link>
-                  }
+                  icon={SearchIcon}
+                  title="Keine Klienten gefunden"
+                  description={search ? "Suchbegriff anpassen" : "Noch keine Klienten vorhanden"}
                 />
               </li>
             ) : (
@@ -609,6 +563,16 @@ function KlientenContent() {
   );
 }
 
+function leistungsgrundlageLabel(lg?: string): string | null {
+  if (!lg) return null;
+  const map: Record<string, string> = {
+    sgb5_behandlungspflege: "SGB-5",
+    sgb11_grundpflege: "SGB-11 Grundpflege",
+    sgb11_37_3: "§37.3",
+  };
+  return map[lg] ?? lg;
+}
+
 function KlientRow({
   klient,
   selected,
@@ -641,13 +605,15 @@ function KlientRow({
         >
           {klient.nachname}, {klient.vorname}
         </p>
-        <div className="flex items-center gap-2 text-xs">
-          {age && <span className="text-gray-500">{age} J.</span>}
-          {klient.pflegeGrad && <PflegegradBadge pflegeGrad={klient.pflegeGrad} size="sm" />}
-          {klient.leistungsgrundlage && (
-            <LeistungsgrundlagePill type={klient.leistungsgrundlage} size="sm" />
-          )}
-        </div>
+        <p className="text-xs text-gray-500 truncate">
+          {[
+            age ? `${age} J.` : null,
+            klient.pflegeGrad,
+            leistungsgrundlageLabel(klient.leistungsgrundlage),
+          ]
+            .filter(Boolean)
+            .join(" · ")}
+        </p>
       </div>
       <StatusPill
         status={
@@ -716,10 +682,9 @@ function KlientDetail({
           <h2 className="font-bold text-gray-900 text-sm truncate">
             {klient.nachname}, {klient.vorname}
           </h2>
-          <div className="flex items-center gap-2">
-            {klient.pflegeGrad && <PflegegradBadge pflegeGrad={klient.pflegeGrad} size="sm" />}
-            {klient.krankenkasse && <span className="text-gray-500">{klient.krankenkasse}</span>}
-          </div>
+          <p className="text-xs text-gray-500 truncate">
+            {[klient.pflegeGrad, klient.krankenkasse].filter(Boolean).join(" · ")}
+          </p>
         </div>
         <StatusPill
           status={
@@ -739,10 +704,10 @@ function KlientDetail({
             key={tab.id}
             type="button"
             onClick={() => onTabChange(tab.id)}
-            className={`flex-shrink-0 px-4 py-2.5 text-sm border-b-2 transition-colors whitespace-nowrap ${
+            className={`flex-shrink-0 px-4 py-2.5 text-sm font-medium border-b-2 transition-colors whitespace-nowrap ${
               activeTab === tab.id
-                ? "border-brand-ink text-brand-ink font-semibold"
-                : "border-transparent text-gray-500 hover:text-gray-700 font-medium"
+                ? "border-brand-ink text-brand-ink"
+                : "border-transparent text-gray-500 hover:text-gray-700"
             }`}
             aria-selected={activeTab === tab.id}
             role="tab"
@@ -807,9 +772,7 @@ function StammdatenTab({
   useEffect(() => {
     async function fetchDocs() {
       try {
-        const res = await fetch(`/api/v1/patients/${klient.id}/documents`, {
-          headers: getAuthHeaders(),
-        });
+        const res = await fetch(`/api/v1/patients/${klient.id}/documents`);
         if (!res.ok) return;
         const data = await res.json();
         const docs: Array<{ name: string; category: string }> = data.documents ?? data ?? [];
@@ -867,7 +830,7 @@ function StammdatenTab({
     try {
       const response = await fetch(`/api/v1/patients/${localKlient.id}`, {
         method: "PATCH",
-        headers: { "Content-Type": "application/json", ...getAuthHeaders() },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           firstName: editData.vorname,
           lastName: editData.nachname,
@@ -939,19 +902,18 @@ function StammdatenTab({
               value={editData.nachname}
               onChange={(v) => updateField("nachname", v)}
             />
-            <AivioDatePicker
+            <EditRow
               label="Geburtsdatum"
-              value={editData.geburtsdatum ? new Date(editData.geburtsdatum) : null}
-              onChange={(date) =>
-                updateField("geburtsdatum", date ? date.toISOString().split("T")[0] || "" : "")
-              }
+              type="date"
+              value={editData.geburtsdatum}
+              onChange={(v) => updateField("geburtsdatum", v)}
             />
             <div className="flex items-center justify-between gap-4 px-4 py-2.5">
               <span className="text-xs text-gray-500 shrink-0">adresse</span>
               <div className="flex-1 max-w-xs">
                 <AddressAutocomplete
                   value={editData.adresse ?? ""}
-                  inputClass="w-full px-3 py-[7px] bg-gray-50 border border-gray-300 rounded-md text-sm text-right focus:outline-none focus:ring-2 focus:ring-brand-ink"
+                  inputClass="w-full px-3 py-1.5 bg-gray-50 border border-gray-200 rounded text-sm text-right focus:outline-none focus:ring-2 focus:ring-brand-ink"
                   onChange={(v) => updateField("adresse", v)}
                   onSelect={(addr) => {
                     setEditData((prev) => ({
@@ -986,7 +948,7 @@ function StammdatenTab({
                     sprachPraeferenz: e.target.value,
                   }))
                 }
-                className="flex-1 max-w-xs px-3 py-[7px] bg-gray-50 border border-gray-300 rounded-md text-sm text-right focus:outline-none focus:ring-2 focus:ring-brand-ink"
+                className="flex-1 max-w-xs px-3 py-1.5 bg-gray-50 border border-gray-200 rounded text-sm text-right focus:outline-none focus:ring-2 focus:ring-brand-ink"
               >
                 <option value="">Bitte wählen</option>
                 <option value="de">Deutsch</option>
@@ -1012,7 +974,7 @@ function StammdatenTab({
                 id="edit-besuchs-hinweise"
                 value={editData.besuchsHinweise ?? ""}
                 onChange={(e) => updateField("besuchsHinweise", e.target.value)}
-                className="w-full px-3 py-[7px] bg-gray-50 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-brand-ink"
+                className="w-full px-3 py-1.5 bg-gray-50 border border-gray-200 rounded text-sm focus:outline-none focus:ring-2 focus:ring-brand-ink"
                 rows={3}
                 placeholder="Parken, Haustier, Klingel etc."
               />
@@ -1126,18 +1088,9 @@ function StammdatenTab({
               <div className="flex flex-col gap-1.5">
                 {(
                   [
-                    {
-                      label: "Patientenverfügung",
-                      key: "patientenverfuegung" as const,
-                    },
-                    {
-                      label: "Vorsorgevollmacht",
-                      key: "vorsorgevollmacht" as const,
-                    },
-                    {
-                      label: "Betreuungsverfügung",
-                      key: "betreuungsverfuegung" as const,
-                    },
+                    { label: "Patientenverfügung", key: "patientenverfuegung" as const },
+                    { label: "Vorsorgevollmacht", key: "vorsorgevollmacht" as const },
+                    { label: "Betreuungsverfügung", key: "betreuungsverfuegung" as const },
                   ] as const
                 ).map(({ label, key }) => {
                   const vorhanden = legalDocs?.[key];
@@ -1266,7 +1219,7 @@ function EditRow({
         type={type}
         value={value ?? ""}
         onChange={(e) => onChange(e.target.value)}
-        className="flex-1 max-w-xs px-3 py-[7px] bg-gray-50 border border-gray-300 rounded-md text-sm text-right focus:outline-none focus:ring-2 focus:ring-brand-ink"
+        className="flex-1 max-w-xs px-3 py-1.5 bg-gray-50 border border-gray-200 rounded text-sm text-right focus:outline-none focus:ring-2 focus:ring-brand-ink"
       />
     </div>
   );
@@ -1379,7 +1332,7 @@ function PflegerischeInfoSection({
     try {
       const response = await fetch(`/api/v1/patients/${patientId}`, {
         method: "PATCH",
-        headers: { "Content-Type": "application/json", ...getAuthHeaders() },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           notes: notes || undefined,
           diagnosen: diagnosen.length ? diagnosen : undefined,
@@ -1430,7 +1383,7 @@ function PflegerischeInfoSection({
               id="edit-notes"
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
-              className="w-full px-3 py-2 bg-gray-50 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-brand-ink"
+              className="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded text-sm focus:outline-none focus:ring-2 focus:ring-brand-ink"
               rows={4}
               placeholder="Pflegerische Hinweise, Besonderheiten,..."
             />
@@ -1446,7 +1399,7 @@ function PflegerischeInfoSection({
               inputId="edit-diagnosen"
               value={diagnosen}
               onChange={setDiagnosen}
-              inputClass="w-full px-3 py-2 bg-gray-50 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-brand-ink"
+              inputClass="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded text-sm focus:outline-none focus:ring-2 focus:ring-brand-ink"
               placeholder="Diagnose suchen (z.B. I10, E11.9)..."
             />
           </div>
@@ -1557,7 +1510,7 @@ function AbrechnungSection({
       }
       const response = await fetch(`/api/v1/patients/${patientId}`, {
         method: "PATCH",
-        headers: { "Content-Type": "application/json", ...getAuthHeaders() },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify(body),
       });
 
@@ -1595,14 +1548,10 @@ function AbrechnungSection({
             <div className="flex-1 max-w-xs">
               <KostentraegerSearchCombobox
                 value={localData.krankenkasse}
-                inputClass="w-full px-3 py-[7px] bg-gray-50 border border-gray-300 rounded-md text-sm text-right focus:outline-none focus:ring-2 focus:ring-brand-ink"
+                inputClass="w-full px-3 py-1.5 bg-gray-50 border border-gray-200 rounded text-sm text-right focus:outline-none focus:ring-2 focus:ring-brand-ink"
                 onChange={(v) => setLocalData((p) => ({ ...p, krankenkasse: v }))}
                 onSelect={(name, id) =>
-                  setLocalData((p) => ({
-                    ...p,
-                    krankenkasse: name,
-                    kostentraegerId: id,
-                  }))
+                  setLocalData((p) => ({ ...p, krankenkasse: name, kostentraegerId: id }))
                 }
               />
             </div>
@@ -1616,7 +1565,7 @@ function AbrechnungSection({
               type="text"
               value={localData.versicherungsnr}
               onChange={(e) => setLocalData((p) => ({ ...p, versicherungsnr: e.target.value }))}
-              className="flex-1 max-w-xs px-3 py-[7px] bg-gray-50 border border-gray-300 rounded-md text-sm text-right focus:outline-none focus:ring-2 focus:ring-brand-ink"
+              className="flex-1 max-w-xs px-3 py-1.5 bg-gray-50 border border-gray-200 rounded text-sm text-right focus:outline-none focus:ring-2 focus:ring-brand-ink"
             />
           </div>
           <div className="flex items-center justify-between gap-4 px-4 py-2.5">
@@ -1627,7 +1576,7 @@ function AbrechnungSection({
               id="edit-pg"
               value={localData.pflegeGrad}
               onChange={(e) => setLocalData((p) => ({ ...p, pflegeGrad: e.target.value }))}
-              className="flex-1 max-w-xs px-3 py-[7px] bg-gray-50 border border-gray-300 rounded-md text-sm text-right focus:outline-none focus:ring-2 focus:ring-brand-ink"
+              className="flex-1 max-w-xs px-3 py-1.5 bg-gray-50 border border-gray-200 rounded text-sm text-right focus:outline-none focus:ring-2 focus:ring-brand-ink"
             >
               <option value="">Kein PG</option>
               {["PG1", "PG2", "PG3", "PG4", "PG5"].map((pg) => (
@@ -1650,7 +1599,7 @@ function AbrechnungSection({
                   kostentraegerSelbstanteil: e.target.value as "selbst" | "kontakt",
                 }))
               }
-              className="flex-1 max-w-xs px-3 py-[7px] bg-gray-50 border border-gray-300 rounded-md text-sm text-right focus:outline-none focus:ring-2 focus:ring-brand-ink"
+              className="flex-1 max-w-xs px-3 py-1.5 bg-gray-50 border border-gray-200 rounded text-sm text-right focus:outline-none focus:ring-2 focus:ring-brand-ink"
             >
               <option value="selbst">Klient selbst</option>
               <option value="kontakt">Angehöriger / Kontakt</option>
@@ -1703,7 +1652,9 @@ function AbrechnungSection({
           )}
           {localKlient.pflegeGrad && (
             <Row label="Pflegegrad">
-              <PflegegradBadge pflegeGrad={localKlient.pflegeGrad} size="sm" />
+              <span className="text-xs font-semibold text-brand-ink bg-brand-mist px-2 py-0.5 rounded-full">
+                {localKlient.pflegeGrad}
+              </span>
             </Row>
           )}
           <Row
@@ -1772,9 +1723,7 @@ function VersorgungshistorieSection({ patientId }: { patientId: string }) {
     setIsLoading(true);
     setError(null);
     try {
-      const response = await fetch(`/api/v1/patients/${patientId}/care-history`, {
-        headers: getAuthHeaders(),
-      });
+      const response = await fetch(`/api/v1/patients/${patientId}/care-history`);
       if (!response.ok) {
         throw new Error("Failed to fetch care history");
       }
@@ -1791,7 +1740,7 @@ function VersorgungshistorieSection({ patientId }: { patientId: string }) {
     try {
       const response = await fetch(`/api/v1/patients/${patientId}/care-interruptions`, {
         method: "POST",
-        headers: { "Content-Type": "application/json", ...getAuthHeaders() },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           type: newType,
           startDate,
@@ -1824,7 +1773,6 @@ function VersorgungshistorieSection({ patientId }: { patientId: string }) {
         `/api/v1/patients/${patientId}/care-interruptions/${interruptionId}`,
         {
           method: "DELETE",
-          headers: getAuthHeaders(),
         }
       );
 
@@ -1941,7 +1889,7 @@ function VersorgungshistorieSection({ patientId }: { patientId: string }) {
                 id="interruption-type"
                 value={newType}
                 onChange={(e) => setNewType(e.target.value as CareInterruption["type"])}
-                className="w-full px-3 py-[7px] bg-white border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-brand-ink"
+                className="w-full px-3 py-1.5 bg-white border border-gray-200 rounded text-sm focus:outline-none focus:ring-2 focus:ring-brand-ink"
               >
                 {Object.entries(interruptionTypeLabels).map(([value, label]) => (
                   <option key={value} value={value}>
@@ -1950,16 +1898,31 @@ function VersorgungshistorieSection({ patientId }: { patientId: string }) {
                 ))}
               </select>
             </div>
-            <AivioDatePicker
-              label="Von"
-              value={startDate ? new Date(startDate) : null}
-              onChange={(date) => setStartDate(date ? date.toISOString().split("T")[0] || "" : "")}
-            />
-            <AivioDatePicker
-              label="Bis (optional)"
-              value={endDate ? new Date(endDate) : null}
-              onChange={(date) => setEndDate(date ? date.toISOString().split("T")[0] || "" : "")}
-            />
+            <div>
+              <label htmlFor="interruption-start" className="block text-xs text-gray-500 mb-1">
+                Von
+              </label>
+              <input
+                id="interruption-start"
+                type="date"
+                value={startDate}
+                onChange={(e) => setStartDate(e.target.value)}
+                className="w-full px-3 py-1.5 bg-white border border-gray-200 rounded text-sm focus:outline-none focus:ring-2 focus:ring-brand-ink"
+              />
+            </div>
+            <div>
+              <label htmlFor="interruption-end" className="block text-xs text-gray-500 mb-1">
+                Bis (optional)
+              </label>
+              <input
+                id="interruption-end"
+                type="date"
+                value={endDate}
+                onChange={(e) => setEndDate(e.target.value)}
+                className="w-full px-3 py-1.5 bg-white border border-gray-200 rounded text-sm focus:outline-none focus:ring-2 focus:ring-brand-ink"
+                placeholder="Leer = noch aktiv"
+              />
+            </div>
             <div>
               <label htmlFor="interruption-notes" className="block text-xs text-gray-500 mb-1">
                 Notiz {newType === "SONSTIGES" && <span className="text-red-500">*</span>}
@@ -1969,7 +1932,7 @@ function VersorgungshistorieSection({ patientId }: { patientId: string }) {
                 type="text"
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
-                className="w-full px-3 py-[7px] bg-white border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-brand-ink"
+                className="w-full px-3 py-1.5 bg-white border border-gray-200 rounded text-sm focus:outline-none focus:ring-2 focus:ring-brand-ink"
                 required={newType === "SONSTIGES"}
               />
             </div>
@@ -2155,9 +2118,7 @@ function DokumenteTab({ patientId }: { patientId: string }) {
 
   async function handleDownload(doc: Document) {
     try {
-      const response = await fetch(`/api/v1/patients/${patientId}/documents/${doc.id}/download`, {
-        headers: getAuthHeaders(),
-      });
+      const response = await fetch(`/api/v1/patients/${patientId}/documents/${doc.id}/download`);
       if (!response.ok) throw new Error("Download failed");
       const blob = await response.blob();
       const url = window.URL.createObjectURL(blob);
@@ -2184,7 +2145,6 @@ function DokumenteTab({ patientId }: { patientId: string }) {
         const response = await fetch(`/api/v1/patients/${patientId}/documents`, {
           method: "POST",
           body: formData,
-          headers: getAuthHeaders(),
         });
         if (!response.ok) throw new Error("Upload failed");
         alert("Upload erfolgreich (mock)");
@@ -2238,7 +2198,7 @@ function DokumenteTab({ patientId }: { patientId: string }) {
               onClick={() => setFilter(cat)}
               className={`flex-shrink-0 px-2.5 py-1 rounded-full text-xs font-medium transition-colors ${
                 filter === cat
-                  ? "bg-brand-mist text-brand-ink border border-brand-ink"
+                  ? "bg-brand-ink text-white"
                   : "bg-gray-100 text-gray-600 hover:bg-gray-200"
               }`}
               aria-pressed={filter === cat}
@@ -2259,7 +2219,7 @@ function DokumenteTab({ patientId }: { patientId: string }) {
         ) : filteredDocs.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-12 gap-3 text-center">
             <div className="w-12 h-12 rounded-full bg-gray-100 flex items-center justify-center">
-              <FileText className="w-6 h-6 text-gray-400" />
+              <DocumentIcon className="w-6 h-6 text-gray-400" />
             </div>
             <p className="text-sm font-medium text-gray-700">Keine Dokumente gefunden</p>
             <p className="text-xs text-gray-400 max-w-xs">
@@ -2277,7 +2237,7 @@ function DokumenteTab({ patientId }: { patientId: string }) {
               >
                 {/* Icon */}
                 <div className="flex-shrink-0 w-10 h-10 bg-white border border-gray-200 rounded flex items-center justify-center">
-                  <FileText className="w-5 h-5 text-brand-ink" />
+                  <DocumentIcon className="w-5 h-5 text-brand-ink" />
                 </div>
 
                 {/* Info */}
@@ -2366,18 +2326,10 @@ function SpezialisierungenTab({ patientId }: { patientId: string }) {
     async function load() {
       try {
         const [lgRes, ebRes, sapvRes, akiRes] = await Promise.allSettled([
-          fetch("/api/v1/settings/tenant/leistungsgrundlagen", { headers: getAuthHeaders() }).then(
-            (r) => r.json()
-          ),
-          fetch(`/api/v1/patients/${patientId}/entlastungsbetraege`, {
-            headers: getAuthHeaders(),
-          }).then((r) => r.json()),
-          fetch(`/api/v1/patients/${patientId}/sapv-vertraege`, { headers: getAuthHeaders() }).then(
-            (r) => r.json()
-          ),
-          fetch(`/api/v1/patients/${patientId}/aki-vertraege`, { headers: getAuthHeaders() }).then(
-            (r) => r.json()
-          ),
+          fetch("/api/v1/settings/tenant/leistungsgrundlagen").then((r) => r.json()),
+          fetch(`/api/v1/patients/${patientId}/entlastungsbetraege`).then((r) => r.json()),
+          fetch(`/api/v1/patients/${patientId}/sapv-vertraege`).then((r) => r.json()),
+          fetch(`/api/v1/patients/${patientId}/aki-vertraege`).then((r) => r.json()),
         ]);
         if (lgRes.status === "fulfilled") {
           const raw = lgRes.value;
@@ -2546,7 +2498,7 @@ function PlusIcon({ className }: { className?: string }) {
   );
 }
 
-function SearchIconComponent({ className }: { className?: string }) {
+function SearchIcon({ className }: { className?: string }) {
   return (
     <svg
       className={className}
@@ -2671,7 +2623,7 @@ function CalendarIcon({ className }: { className?: string }) {
   );
 }
 
-function DocumentIconComponent({ className }: { className?: string }) {
+function DocumentIcon({ className }: { className?: string }) {
   return (
     <svg
       className={className}
@@ -2763,25 +2715,6 @@ function InformationCircleIcon({ className }: { className?: string }) {
   );
 }
 
-function AlertTriangleIcon({ className }: { className?: string }) {
-  return (
-    <svg
-      className={className}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={2}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
-      <line x1="12" y1="9" x2="12" y2="13" />
-      <line x1="12" y1="17" x2="12.01" y2="17" />
-    </svg>
-  );
-}
-
 // ─── Leistungsplanung Helpers ─────────────────────────────────────────────────
 
 function formatCents(cents: number): string {
@@ -2839,19 +2772,16 @@ function EmptyState({
   icon: Icon,
   title,
   description,
-  action,
 }: {
   icon: React.ComponentType<{ className?: string }>;
   title: string;
-  description?: string;
-  action?: React.ReactNode;
+  description: string;
 }) {
   return (
     <div className="flex flex-col items-center justify-center py-8 gap-3 text-center">
-      <Icon className="h-24 w-24 flex-shrink-0 text-brand-ink" />
+      <Icon className="h-24 w-24 flex-shrink-0 text-brand-mist" />
       <p className="text-sm font-medium text-gray-700">{title}</p>
       {description && <p className="text-xs text-gray-400 max-w-xs">{description}</p>}
-      {action}
     </div>
   );
 }

@@ -115,7 +115,7 @@ export function TourMapView({
       {/* Header */}
       <div
         className="flex items-center justify-between px-4 py-3 text-white shrink-0"
-        style={{ backgroundColor: "var(--map-marker-active-bg)" }}
+        style={{ backgroundColor: "var(--map-marker-bg)" }}
       >
         <div>
           <p className="font-semibold text-sm">Karte — {tourId.slice(0, 8)}</p>
@@ -205,8 +205,8 @@ export function TourMapView({
                 <span
                   className="w-7 h-7 rounded-full text-xs font-bold flex items-center justify-center shrink-0"
                   style={{
-                    backgroundColor: "var(--map-marker-active-bg)",
-                    color: "var(--map-marker-active-text)",
+                    backgroundColor: "var(--map-marker-bg)",
+                    color: "var(--map-marker-text)",
                   }}
                 >
                   {i + 1}

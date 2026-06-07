@@ -6,7 +6,6 @@ import { useParams, usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { RiskBanner } from "@/components/tours/RiskBanner";
 import {
-  ArrowLeft,
   BarChart2,
   ClipboardList,
   FileEdit,
@@ -73,10 +72,9 @@ export default function PatientDokuPage() {
             <button
               type="button"
               onClick={() => router.push("/doku")}
-              className="flex items-center gap-2 text-gray-600 hover:text-gray-900 text-sm font-medium min-h-[44px]"
+              className="flex items-center gap-2 text-gray-600 hover:text-gray-900 text-sm font-medium"
             >
-              <ArrowLeft className="w-4 h-4" />
-              Übersicht
+              <span>&#8592;</span> Übersicht
             </button>
             <h1 className="text-base font-semibold text-gray-900">Pflegedokumentation</h1>
             <div className="w-20" />

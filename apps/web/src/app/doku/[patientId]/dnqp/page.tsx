@@ -1,12 +1,10 @@
 "use client";
 
-import { ArrowLeft } from "lucide-react";
-import { OfflineIndicator } from "@/components/offline-indicator";
-import { PflegeschulungView } from "@/components/organisms/schulung";
-import { AivioDatePicker } from "@/components/ui/AivioDatePicker";
-import { docClient } from "@/lib/api/documentation";
 import { useParams, useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useState, useEffect, useRef } from "react";
+import { OfflineIndicator } from "@/components/offline-indicator";
+import { docClient } from "@/lib/api/documentation";
+import { PflegeschulungView } from "@/components/organisms/schulung";
 
 const SKIN_CONDITIONS = ["ok", "abnormal"] as const;
 
@@ -142,7 +140,7 @@ export default function DnqpPage() {
           onClick={() => router.back()}
           className="text-gray-600 hover:text-gray-900 p-1"
         >
-          <ArrowLeft className="w-4 h-4" />
+          &#8592;
         </button>
         <div className="flex-1">
           <h1 className="text-lg font-semibold text-gray-900">DNQP Hautintegrität</h1>
@@ -175,15 +173,18 @@ export default function DnqpPage() {
             <h2 className="font-semibold text-gray-900">Neues Assessment</h2>
 
             <div>
-              <AivioDatePicker
-                label="Datum der Erfassung"
-                value={form.assessmentDate ? new Date(form.assessmentDate) : null}
-                onChange={(date) =>
-                  setForm({
-                    ...form,
-                    assessmentDate: date ? date.toISOString().split("T")[0] || "" : "",
-                  })
-                }
+              <label
+                htmlFor="assessment-date"
+                className="block text-xs font-medium text-gray-700 mb-1"
+              >
+                Datum der Erfassung
+              </label>
+              <input
+                id="assessment-date"
+                type="date"
+                value={form.assessmentDate}
+                onChange={(e) => setForm({ ...form, assessmentDate: e.target.value })}
+                className="w-full p-3 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-transparent"
               />
             </div>
 

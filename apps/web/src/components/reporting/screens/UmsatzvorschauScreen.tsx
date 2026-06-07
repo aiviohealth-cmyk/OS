@@ -1,6 +1,5 @@
 "use client";
 
-import { useDelayedLoading } from "@/hooks/useDelayedLoading";
 import { useRevenueForecast } from "@/hooks/useRevenueForecast";
 import { reportingClient } from "@/lib/api/reporting";
 import type {
@@ -11,9 +10,8 @@ import type {
   PflegegradRevenue,
   RevenueForecast,
 } from "@/lib/api/reporting";
-import { ChevronLeft, ChevronRight, Download, FileSpreadsheet, Loader2 } from "lucide-react";
+import { Download, FileSpreadsheet } from "lucide-react";
 import { useState } from "react";
-import styles from "./UmsatzvorschauScreen.module.css";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Helpers
@@ -85,30 +83,29 @@ interface KpiCardProps {
   sub?: string;
   trend?: "up" | "down" | "neutral";
   highlight?: boolean;
-  className?: string;
 }
 
-function KpiCard({ label, value, sub, trend, highlight, className }: KpiCardProps) {
+function KpiCard({ label, value, sub, trend, highlight }: KpiCardProps) {
   const trendIcon = trend === "up" ? "↑" : trend === "down" ? "↓" : null;
   const trendColor =
     trend === "up" ? "text-green-600" : trend === "down" ? "text-red-500" : "text-gray-500";
 
   return (
     <div
-      className={`rounded-lg border p-5 shadow-sm flex flex-col gap-1 ${
+      className={`rounded-xl border p-4 flex flex-col gap-1 ${
         highlight
-          ? "bg-[var(--brand-mist)] border-[var(--gray-200)] dark:bg-[var(--brand-ink)]/10 dark:border-[var(--gray-600)]"
+          ? "bg-primary-50 border-primary-200 dark:bg-primary-900/20 dark:border-primary-700"
           : "bg-white border-gray-200 dark:bg-gray-800 dark:border-gray-700"
-      } ${className ?? ""}`}
+      }`}
     >
-      <span className="text-[11px] font-medium text-gray-500 dark:text-gray-400 uppercase tracking-[0.04em]">
+      <span className="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide">
         {label}
       </span>
-      <span className="text-[28px] font-bold text-gray-900 dark:text-white leading-tight mt-1">
+      <span className="text-2xl font-bold text-gray-900 dark:text-white leading-tight">
         {value}
       </span>
       {sub && (
-        <span className={`text-xs font-medium flex items-center gap-1 ${trendColor} mt-1`}>
+        <span className={`text-sm font-medium flex items-center gap-1 ${trendColor}`}>
           {trendIcon && <span>{trendIcon}</span>}
           {sub}
         </span>
@@ -117,28 +114,17 @@ function KpiCard({ label, value, sub, trend, highlight, className }: KpiCardProp
   );
 }
 
-function LoadingSkeleton({ showProgress }: { showProgress?: boolean }) {
+function LoadingSkeleton() {
   return (
-    <div className="space-y-4 p-4">
+    <div className="animate-pulse space-y-4 p-4">
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {[...Array(4)].map((_, i) => (
           // biome-ignore lint/suspicious/noArrayIndexKey: skeleton placeholders are static and never reordered
-          <div key={i} className="skeleton-shimmer h-24 rounded-[8px]" />
+          <div key={i} className="h-24 bg-gray-100 dark:bg-gray-800 rounded-xl" />
         ))}
       </div>
-      <div className="skeleton-shimmer h-10 rounded-[8px]" />
-      <div className="skeleton-shimmer h-48 rounded-[8px]" />
-      {showProgress && (
-        <div className="space-y-1">
-          <div className="flex justify-between text-xs text-gray-400">
-            <span>Daten werden geladen…</span>
-            <span>Bitte warten</span>
-          </div>
-          <div className="h-1.5 bg-gray-100 dark:bg-gray-800 rounded-full overflow-hidden">
-            <div className="h-full bg-[var(--brand-ink)] rounded-full" style={{ width: "60%" }} />
-          </div>
-        </div>
-      )}
+      <div className="h-10 bg-gray-100 dark:bg-gray-800 rounded-lg" />
+      <div className="h-48 bg-gray-100 dark:bg-gray-800 rounded-xl" />
     </div>
   );
 }
@@ -173,7 +159,7 @@ function TabLeistungsart({ rows }: { rows: LeistungsartRevenue[] }) {
               <td className="py-3 px-4 font-medium text-gray-800 dark:text-gray-200">
                 {row.leistungsart}
               </td>
-              <td className="py-3 px-4 text-right font-medium text-[var(--brand-ink)] dark:text-[var(--brand-mist)]">
+              <td className="py-3 px-4 text-right font-medium text-primary-700 dark:text-primary-400">
                 {euroStr(row.totalCents)}
               </td>
               <td className="py-3 px-4 text-right text-gray-600 dark:text-gray-400">
@@ -217,7 +203,7 @@ function TabKostentraeger({ rows }: { rows: KostentraegerRevenue[] }) {
                 </div>
                 <div className="text-xs text-gray-400">{row.kostentraegerIk}</div>
               </td>
-              <td className="py-3 px-4 text-right font-medium text-[var(--brand-ink)] dark:text-[var(--brand-mist)]">
+              <td className="py-3 px-4 text-right font-medium text-primary-700 dark:text-primary-400">
                 {euroStr(row.totalCents)}
               </td>
             </tr>
@@ -258,7 +244,7 @@ function TabPflegegrad({ rows }: { rows: PflegegradRevenue[] }) {
               <td className="py-3 px-4 font-medium text-gray-800 dark:text-gray-200">
                 {row.pflegeGrad}
               </td>
-              <td className="py-3 px-4 text-right font-medium text-[var(--brand-ink)] dark:text-[var(--brand-mist)]">
+              <td className="py-3 px-4 text-right font-medium text-primary-700 dark:text-primary-400">
                 {euroStr(row.totalCents)}
               </td>
               <td className="py-3 px-4 text-right text-gray-600 dark:text-gray-400">
@@ -414,34 +400,26 @@ function renderForecast(
   return (
     <>
       {/* KPI Cards */}
-      <div
-        className={`px-4 pt-4 grid grid-cols-2 gap-3 sm:grid-cols-4 ${styles.kpiCard} ${styles.kpiCardDelay0}`}
-      >
+      <div className="px-4 pt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
         <KpiCard
           label="Ist-Umsatz"
           value={euroStr(summary.istTotal)}
           sub={`${pct(summary.istTotal, summary.sollTotal)} vs. Soll`}
           trend={istTrend}
         />
-        <KpiCard
-          label="Soll-Umsatz"
-          value={euroStr(summary.sollTotal)}
-          className={`${styles.kpiCard} ${styles.kpiCardDelay1}`}
-        />
+        <KpiCard label="Soll-Umsatz" value={euroStr(summary.sollTotal)} />
         <KpiCard
           label="Forecast"
           value={euroStr(summary.forecastTotal)}
           sub={`${pct(summary.forecastTotal, summary.sollTotal)} vs. Soll`}
           trend={forecastTrend}
           highlight
-          className={`${styles.kpiCard} ${styles.kpiCardDelay2}`}
         />
         <KpiCard
           label="Offene Positionen"
           value={euroStr(summary.openPositionsCents)}
           sub={`${openCount} ${openCount === 1 ? "Position" : "Positionen"}`}
           trend="neutral"
-          className={`${styles.kpiCard} ${styles.kpiCardDelay3}`}
         />
       </div>
 
@@ -472,7 +450,7 @@ function renderForecast(
           </div>
 
           {/* Tab Content */}
-          <div key={activeTab} className={styles.tabContent}>
+          <div className="min-h-48">
             {activeTab === "leistungsart" && <TabLeistungsart rows={forecast.byLeistungsart} />}
             {activeTab === "kostentraeger" && <TabKostentraeger rows={forecast.byKostentraeger} />}
             {activeTab === "pflegegrad" && <TabPflegegrad rows={forecast.byPflegegrad} />}
@@ -510,7 +488,6 @@ export function UmsatzvorschauScreen() {
   const [activeTab, setActiveTab] = useState<Tab>("leistungsart");
 
   const { data: forecast, isLoading, isError } = useRevenueForecast(period);
-  const loadingTier = useDelayedLoading(isLoading);
 
   function handleExport(format: "csv" | "xlsx") {
     window.location.href = reportingClient.getExportUrl(period, format);
@@ -527,10 +504,10 @@ export function UmsatzvorschauScreen() {
           <button
             type="button"
             onClick={() => setPeriod(prevPeriod(period))}
-            className="w-10 h-10 flex items-center justify-center rounded-lg border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-600 transition-colors"
+            className="w-10 h-10 flex items-center justify-center rounded-lg border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-600 transition-colors text-lg font-bold"
             aria-label="Vorheriger Monat"
           >
-            <ChevronLeft className="h-5 w-5" />
+            ◀
           </button>
           <span className="flex-1 text-center text-base font-semibold text-gray-800 dark:text-gray-200">
             {formatPeriod(period)}
@@ -538,21 +515,15 @@ export function UmsatzvorschauScreen() {
           <button
             type="button"
             onClick={() => setPeriod(nextPeriod(period))}
-            className="w-10 h-10 flex items-center justify-center rounded-lg border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-600 transition-colors"
+            className="w-10 h-10 flex items-center justify-center rounded-lg border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-600 transition-colors text-lg font-bold"
             aria-label="Nächster Monat"
           >
-            <ChevronRight className="h-5 w-5" />
+            ▶
           </button>
         </div>
       </div>
 
-      {loadingTier === "spinner" && (
-        <div className="flex justify-center py-8">
-          <Loader2 size={24} className="animate-spin text-[var(--brand-ink)]" />
-        </div>
-      )}
-      {loadingTier === "skeleton" && <LoadingSkeleton />}
-      {loadingTier === "skeleton-progress" && <LoadingSkeleton showProgress />}
+      {isLoading && <LoadingSkeleton />}
 
       {isError && (
         <div className="m-4 p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl text-red-700 dark:text-red-300 text-sm">

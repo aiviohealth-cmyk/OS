@@ -8,7 +8,7 @@ import {
 } from "@/lib/offline/vitals-db";
 import { useParams, useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
-import { ArrowLeft, BarChart2 } from "lucide-react";
+import { BarChart2 } from "lucide-react";
 import {
   CartesianGrid,
   Line,
@@ -61,10 +61,10 @@ type VitalFormData = {
 
 const CHART_FIELDS = ["systolicBp", "pulse", "o2Saturation", "temperature"] as const;
 const CHART_COLORS = {
-  systolicBp: "var(--chart-series-5)",
-  pulse: "var(--chart-series-1)",
-  o2Saturation: "var(--chart-series-3)",
-  temperature: "var(--chart-series-4)",
+  systolicBp: "#ef4444",
+  pulse: "#3b82f6",
+  o2Saturation: "#10b981",
+  temperature: "#f59e0b",
 };
 
 function isOutOfRange(field: string, value: number): boolean {
@@ -204,7 +204,7 @@ export default function VitalsPage() {
           onClick={() => router.back()}
           className="text-gray-600 hover:text-gray-900 p-1"
         >
-          <ArrowLeft className="w-4 h-4" />
+          &#8592;
         </button>
         <h1 className="text-lg font-semibold text-gray-900 flex-1">Vitalzeichen</h1>
         {offlinePendingCount > 0 && (

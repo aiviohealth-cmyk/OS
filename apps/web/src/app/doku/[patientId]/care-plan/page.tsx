@@ -1,9 +1,7 @@
 "use client";
 
 import { SignatureCapture } from "@/components/doku/signature-capture";
-import { ArrowLeft } from "lucide-react";
 import { OfflineIndicator } from "@/components/offline-indicator";
-import { AivioDatePicker } from "@/components/ui/AivioDatePicker";
 import { docClient } from "@/lib/api/documentation";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -145,7 +143,7 @@ export default function CarePlanPage() {
           onClick={() => router.back()}
           className="text-gray-600 hover:text-gray-900 p-1"
         >
-          <ArrowLeft className="w-4 h-4" />
+          &#8592;
         </button>
         <div className="flex-1">
           <h1 className="text-lg font-semibold text-gray-900">Maßnahmenplan</h1>
@@ -178,21 +176,28 @@ export default function CarePlanPage() {
           <h2 className="font-semibold text-gray-900 mb-3">Gültigkeitszeitraum</h2>
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <AivioDatePicker
-                label="Gültig ab"
-                value={validFrom ? new Date(validFrom) : null}
-                onChange={(date) =>
-                  setValidFrom(date ? date.toISOString().split("T")[0] || "" : "")
-                }
+              <label htmlFor="valid-from" className="block text-xs font-medium text-gray-700 mb-1">
+                Gültig ab
+              </label>
+              <input
+                id="valid-from"
+                type="date"
+                value={validFrom}
+                onChange={(e) => setValidFrom(e.target.value)}
+                className="w-full p-3 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-transparent"
               />
             </div>
             <div>
-              <AivioDatePicker
-                label="Gültig bis (optional)"
-                value={validUntil ? new Date(validUntil) : null}
-                onChange={(date) =>
-                  setValidUntil(date ? date.toISOString().split("T")[0] || "" : "")
-                }
+              <label htmlFor="valid-until" className="block text-xs font-medium text-gray-700 mb-1">
+                Gültig bis (optional)
+              </label>
+              <input
+                id="valid-until"
+                type="date"
+                value={validUntil}
+                onChange={(e) => setValidUntil(e.target.value)}
+                min={validFrom}
+                className="w-full p-3 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-transparent"
               />
             </div>
           </div>

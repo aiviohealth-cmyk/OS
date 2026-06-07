@@ -266,8 +266,6 @@ export interface MDKResponse {
   score: number;
   checklist: MDKChecklistItem[];
   lastUpdated: string;
-  delta?: number; // percentage-point change vs prior period (positive = improvement)
-  trendData?: number[]; // score history for sparkline, newest last
 }
 
 export interface QPRQuarter {
@@ -412,8 +410,6 @@ const REVENUE_KPI_MOCK: RevenueKPIResponse = {
 
 const MDK_MOCK: MDKResponse = {
   score: 67,
-  delta: 2.3,
-  trendData: [52, 55, 58, 60, 63, 65, 67],
   checklist: [
     { label: "Pflegedokumentation vollständig", done: true },
     { label: "Wundversorgungsprotokolle aktuell", done: true },

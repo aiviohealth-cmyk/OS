@@ -12,11 +12,6 @@
   --surface-warm-1: #fcfcfa;
   --surface-warm-2: #f8f6f1;
 
-  /* Elevation Tokens — Brand Guide v1.0.16 Kap.13: 3-level system */
-  --elev-0: none;
-  --elev-1: 0 1px 2px rgba(10, 10, 15, 0.05);
-  --elev-2: 0 4px 12px rgba(10, 10, 15, 0.08);
-
   /* Sidebar Width - BG v1.0.11 D1: 240px → 260px */
   --sidebar-width: 260px;
 
@@ -54,12 +49,12 @@
   );
 
   /* Qualification Palette (Hebel 4) */
-  --q-lg2: #6b7280;
-  --q-lg2-tint: #6b728021;
-  --q-lg2-text: #6b7280;
-  --q-fachkraft: #1d4ed8;
-  --q-fachkraft-tint: #eff6ff;
-  --q-fachkraft-text: #1d4ed8;
+  --q-lg2: #b83a3a;
+  --q-lg2-tint: #b83a3a21;
+  --q-lg2-text: #b83a3a;
+  --q-fachkraft: #3d4fae;
+  --q-fachkraft-tint: #3d4fae21;
+  --q-fachkraft-text: #3d4fae;
   --q-hilfskraft: #2a8c8c;
   --q-hilfskraft-tint: #2a8c8c21;
   --q-hilfskraft-text: #2a8c8c;
@@ -73,13 +68,13 @@
   --q-verwaltung-tint: #4a546821;
   --q-verwaltung-text: #4a5468;
 
-  /* Pflegegrad Token — Brand Guide v1.0.16 Kap. 02 Hebel 4: Tint-Hintergrund, dunkelgrauer Text, 4mm radius */
-  --pg-badge: #f3f4f6;
+  /* Pflegegrad Token */
+  --pg-badge: #6b7280;
 
-  /* Wirtschaftlichkeits-Ampel - BG v1.0.15 WCAG-compliant */
+  /* Wirtschaftlichkeits-Ampel */
   --profit-ok: #10b981;
-  --profit-warn: #f97316;
-  --profit-loss: #ef4444;
+  --profit-warn: #f59e0b;
+  --profit-loss: #dc2626;
 
   /* Shift Colors (Hebel 3) */
   --shift-early: #3d4fae;
@@ -92,22 +87,12 @@
   --pill-inactive-bg: var(--surface-warm-2);
   --pill-inactive-border: transparent;
 
-  /* Leistungskataloge Outline Pills (Hebel 6) — Brand Guide v1.0.13 Kap. 02 */
-  /* SGB XI: Indigo — Grundpflege */
-  --lg-sgb11: #2a3878;
-  --lg-sgb11-tint: #2a387821;
-  /* SGB V: Crimson — Behandlungspflege */
-  --lg-sgb5: #7c2727;
-  --lg-sgb5-tint: #7c272721;
-  /* Privat: Amber — Selbstzahler */
-  --lg-privat: #7c5311;
-  --lg-privat-tint: #7c531121;
-  /* Beihilfe: teal */
-  --lg-beihilfe: #0d9488;
-  --lg-beihilfe-tint: #0d948821;
-  /* Selbstzahler: graphite */
-  --lg-selbstzahler: #4b5563;
-  --lg-selbstzahler-tint: #4b556321;
+  /* Leistungskataloge Outline Pills (Hebel 6) */
+  --lg-sgb11: #3d4fae;
+  --lg-sgb5: #10b981;
+  --lg-privat: #b87a1a;
+  --lg-beihilfe: #4a5468;
+  --lg-selbstzahler: #6b7280;
 
   /* Gray Scale — for border, text, bg */
   --white: #ffffff;
@@ -130,29 +115,14 @@
   --toggle-track-off: var(--gray-300);
   --toggle-thumb: var(--white);
 
-  /* KPI Card — BG v1.0.12: 8px radius, 20px padding, 28px value font */
+  /* KPI Card — BG v1.0.11: 8px radius, 12px (4px-grid) padding */
   --radius-kpi-card: 8px;
-  --space-kpi-padding: 20px;
-  --font-kpi-value: 28px;
-  --font-kpi-label: 11px;
+  --space-kpi-padding: 12px;
 
-  /* Semantic Palette — BG v1.0.12 Kap. 02 */
-  --semantic-success: #10b981;
-  --semantic-warning: #f97316;
-  --semantic-error: #ef4444;
-
-  /* Map Component Tokens - BG v1.0.15 semantic status colors */
+  /* Map Component Tokens */
   --map-route-line: #1a5f7a;
+  --map-marker-bg: #1a5f7a;
   --map-marker-text: #ffffff;
-  /* Status-based marker colors */
-  --map-marker-completed-bg: #10b981;
-  --map-marker-completed-text: #ffffff;
-  --map-marker-active-bg: #f97316;
-  --map-marker-active-text: #ffffff;
-  --map-marker-critical-bg: #ef4444;
-  --map-marker-critical-text: #ffffff;
-  --map-marker-default-bg: var(--brand-ink);
-  --map-marker-default-text: #ffffff;
 
   /* Status-Pille — BG v1.0.12 Audit-Fix */
   /* Aktiv (live/tour-in-progress): #10B981 BG + white text */
@@ -170,25 +140,25 @@
   --status-draft-text: #92400e;
   --status-draft-border: #fcd34d;
 
-  /* Planned/Geplant - BG v1.0.15 brand-konform */
-  --status-planned-bg: var(--brand-mist);
-  --status-planned-text: var(--brand-ink);
-  --status-planned-border: var(--gray-300);
+  /* Planned/Geplant */
+  --status-planned-bg: #dbeafe;
+  --status-planned-text: #1e40af;
+  --status-planned-border: #93c5fd;
 
-  /* Live: BG v1.0.14 - rgba(61,79,174,0.13) + #2A3878 text */
-  --status-live-bg: rgba(61, 79, 174, 0.13);
-  --status-live-text: #2a3878;
-  --status-live-border: #3d4fae;
+  /* Live (same as active): #10B981 BG + white text */
+  --status-live-bg: #10b981;
+  --status-live-text: #ffffff;
+  --status-live-border: #10b981;
 
   /* Kritisch/Konflikt: #EF4444 BG + white text */
   --status-conflict-bg: #ef4444;
   --status-conflict-text: #ffffff;
   --status-conflict-border: #ef4444;
 
-  /* Waiting/Wartet: BG v1.0.14 - rgba(160,53,122,0.13) + #6E2554 text */
-  --status-waiting-bg: rgba(160, 53, 122, 0.13);
-  --status-waiting-text: #6e2554;
-  --status-waiting-border: #a0357a;
+  /* Waiting/Wartet */
+  --status-waiting-bg: #fff7ed;
+  --status-waiting-text: #9a3412;
+  --status-waiting-border: #fed7aa;
 
   /* Upcoming */
   --status-upcoming-bg: #f0fdf4;
@@ -199,22 +169,6 @@
   --gray-400: #9ca3af;
   --gray-500: #6b7280;
   --gray-700: #374151;
-
-  /* Dark Mode Surface Tokens — BG v1.0.16 Kap.28 */
-  --surface-base-dark: #0a0a0f;
-  --surface-raised-dark: #15151c;
-  --surface-overlay-dark: #1f1f28;
-  --surface-sunken-dark: #050508;
-  --text-primary-dark: #f0f2f5;
-  --text-secondary-dark: #c2c5cc;
-  --text-muted-dark: #8b8f99;
-  --border-default-dark: #2a2a33;
-  --border-strong-dark: #3f3f4a;
-  --divider-dark: #20202a;
-
-  /* Semantic Text Tokens — light defaults */
-  --text-primary: #111827;
-  --text-secondary: #6b7280;
 
   /* Section Header Tokens — BG v1.0.12 D2 */
   --section-header-text: var(--gray-500);
@@ -244,7 +198,8 @@
   --staffing-critical: var(--color-danger);
 
   /* Brand Guide v1.0.11 — Rainbow Gradient Border (Kap. 03) */
-  --ai-gradient-border: conic-gradient(
+  --ai-gradient-border: linear-gradient(
+    135deg,
     #ff006e,
     #ff4500,
     #ff9900,
@@ -256,30 +211,6 @@
   );
   --ai-border-radius: 10px;
   --ai-border-padding: 2px;
-}
-
-/* Dark Mode Surface Hierarchy — BG v1.0.16 Kap.28 (V18) */
-@media (prefers-color-scheme: dark) {
-  :root {
-    --surface-base: #0a0a0f;
-    --surface-raised: #15151c;
-    --surface-overlay: #1f1f28;
-    --surface-sunken: #050508;
-    --text-primary: #f0f2f5;
-  }
-}
-
-.dark {
-  --surface-base: #0a0a0f;
-  --surface-raised: #15151c;
-  --surface-overlay: #1f1f28;
-  --surface-sunken: #050508;
-  --text-primary: #f0f2f5;
-
-  /* Semantic Dark Variants — BG v1.0.16 Kap.28 (V19) */
-  --color-success-dark: #34d399;
-  --color-warning-dark: #fbbf24;
-  --color-danger-dark: #f87171;
 }
 
 /* Rainbow Gradient Border Button Style — for KI-Tourenplanung */
@@ -327,7 +258,7 @@
   height: 200%;
   width: 200%;
   background: conic-gradient(transparent, var(--ai-gradient-border), transparent 30%);
-  animation: ai-border-swing 3s ease-in-out infinite;
+  animation: ai-border-swing 4s linear infinite;
   opacity: 0;
 }
 
@@ -351,27 +282,6 @@
   .btn-ai--border::after {
     animation: none;
   }
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --surface-base-dark: #0a0a0f;
-    --surface-raised-dark: #15151c;
-    --surface-overlay-dark: #1f1f28;
-    --surface-sunken-dark: #050508;
-    --text-primary-dark: #f0f2f5;
-    --text-secondary-dark: #c2c5cc;
-    --text-muted-dark: #8b8f99;
-    --border-default-dark: #2a2a33;
-    --border-strong-dark: #3f3f4a;
-    --divider-dark: #20202a;
-  }
-}
-
-/* Dark Mode semantic text token overrides — BG v1.0.16 Kap.28 */
-.dark {
-  --text-primary: #f9fafb;
-  --text-secondary: #9ca3af;
 }
 
 @keyframes ai-border-swing {
