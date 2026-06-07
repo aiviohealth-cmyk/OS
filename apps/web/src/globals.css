@@ -282,3 +282,35 @@
     animation: none;
   }
 }
+
+/* Kap.30 Shimmer — 2400ms linear horizontal gradient sweep */
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.skeleton-shimmer {
+  background: linear-gradient(90deg, #f3f4f6 25%, #e5e7eb 50%, #f3f4f6 75%);
+  background-size: 200% 100%;
+  animation: shimmer 2400ms linear infinite;
+}
+
+.dark .skeleton-shimmer {
+  background: linear-gradient(90deg, #1f2937 25%, #374151 50%, #1f2937 75%);
+  background-size: 200% 100%;
+  animation: shimmer 2400ms linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-shimmer {
+    animation: none;
+    background: #f3f4f6;
+  }
+  .dark .skeleton-shimmer {
+    background: #1f2937;
+  }
+}
