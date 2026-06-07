@@ -2,6 +2,7 @@
 
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import Image from "next/image";
+import { LEBENDIGER_RING_ATTACHMENT_ID } from "@/lib/constants";
 
 interface AtmenderRingProps {
   size?: "sm" | "md" | "lg";
@@ -47,7 +48,13 @@ export function AtmenderRing({ size = "md", onClick, className = "" }: AtmenderR
           animation: prefersReducedMotion ? "none" : "ripple 6.5s ease-out infinite",
         }}
       />
-      <Image src="/lebendiger-ring.png" alt="" fill className="object-contain" unoptimized />
+      <Image
+        src={`${process.env.NEXT_PUBLIC_API_URL}/api/attachments/${LEBENDIGER_RING_ATTACHMENT_ID}/content`}
+        alt=""
+        fill
+        className="object-contain"
+        unoptimized
+      />
     </button>
   );
 }
