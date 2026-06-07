@@ -258,6 +258,30 @@
   --ai-border-padding: 2px;
 }
 
+/* Dark Mode Surface Hierarchy — BG v1.0.16 Kap.28 (V18) */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --surface-base: #0a0a0f;
+    --surface-raised: #15151c;
+    --surface-overlay: #1f1f28;
+    --surface-sunken: #050508;
+    --text-primary: #f0f2f5;
+  }
+}
+
+.dark {
+  --surface-base: #0a0a0f;
+  --surface-raised: #15151c;
+  --surface-overlay: #1f1f28;
+  --surface-sunken: #050508;
+  --text-primary: #f0f2f5;
+
+  /* Semantic Dark Variants — BG v1.0.16 Kap.28 (V19) */
+  --color-success-dark: #34d399;
+  --color-warning-dark: #fbbf24;
+  --color-danger-dark: #f87171;
+}
+
 /* Rainbow Gradient Border Button Style — for KI-Tourenplanung */
 .btn-ai--border {
   position: relative;
