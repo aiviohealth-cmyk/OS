@@ -1,0 +1,138 @@
+name: Deploy - Monitoring Stack
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: "Target environment"
+        required: true
+        default: "staging"
+        type: choice
+        options:
+          - staging
+          - production
+
+env:
+  STAGING_HOST: 178.105.36.41
+  PRODUCTION_HOST: 178.104.244.149
+
+jobs:
+  deploy-monitoring-staging:
+    name: Deploy Monitoring (Staging)
+    runs-on: ubuntu-latest
+    if: ${{ github.event.inputs.environment == 'staging' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Sync monitoring config to staging
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ env.STAGING_HOST }}
+          username: root
+          key: ${{ secrets.STAGING_SSH_KEY }}
+          source: "k8s/monitoring/"
+          target: "/opt/aivio/"
+
+      - name: Deploy monitoring stack on staging
+        uses: appleboy/ssh-action@v1
+        env:
+          PAPERCLIP_ALERTMANAGER_WEBHOOK_TOKEN: ${{ secrets.PAPERCLIP_ALERTMANAGER_WEBHOOK_TOKEN }}
+          GRAFANA_ADMIN_PASSWORD: ${{ secrets.GRAFANA_ADMIN_PASSWORD }}
+        with:
+          host: ${{ env.STAGING_HOST }}
+          username: root
+          key: ${{ secrets.STAGING_SSH_KEY }}
+          timeout: 600s
+          envs: PAPERCLIP_ALERTMANAGER_WEBHOOK_TOKEN,GRAFANA_ADMIN_PASSWORD
+          script: |
+            set -e
+            export KUBECONFIG=/etc/rancher/k3s/k3s.yaml
+
+            echo "=== Verifying cluster access ==="
+            kubectl get nodes
+
+            # If GRAFANA_ADMIN_PASSWORD not passed, read from existing cluster secret
+            if [ -z "$GRAFANA_ADMIN_PASSWORD" ]; then
+              echo "Reading existing Grafana admin password from cluster..."
+              GRAFANA_ADMIN_PASSWORD=$(kubectl get secret kube-prom-stack-grafana \
+                -n monitoring -o jsonpath="{.data.admin-password}" 2>/dev/null | base64 -d || echo "")
+              if [ -z "$GRAFANA_ADMIN_PASSWORD" ]; then
+                echo "❌ GRAFANA_ADMIN_PASSWORD not set and not found in cluster. Aborting."
+                exit 1
+              fi
+            fi
+            export GRAFANA_ADMIN_PASSWORD
+
+            echo "=== Running monitoring install ==="
+            chmod +x /opt/aivio/k8s/monitoring/install.sh
+            cd /opt/aivio && /opt/aivio/k8s/monitoring/install.sh
+
+            echo "=== Verifying AlertManager is running ==="
+            kubectl get pods -n monitoring | grep alertmanager
+
+            echo "=== Verifying webhook secret is mounted ==="
+            kubectl get secret paperclip-webhook -n monitoring -o jsonpath='{.data.token}' | \
+              base64 -d | head -c 20 | sed 's/./*/g'
+            echo " (token is set)"
+
+            echo "✅ Monitoring stack deployed"
+
+  deploy-monitoring-production:
+    name: Deploy Monitoring (Production)
+    runs-on: ubuntu-latest
+    if: ${{ github.event.inputs.environment == 'production' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Sync monitoring config to production
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ env.PRODUCTION_HOST }}
+          username: root
+          key: ${{ secrets.PROD_SSH_KEY }}
+          source: "k8s/monitoring/"
+          target: "/opt/aivio/"
+
+      - name: Deploy monitoring stack on production
+        uses: appleboy/ssh-action@v1
+        env:
+          PAPERCLIP_ALERTMANAGER_WEBHOOK_TOKEN: ${{ secrets.PAPERCLIP_ALERTMANAGER_WEBHOOK_TOKEN }}
+          GRAFANA_ADMIN_PASSWORD: ${{ secrets.GRAFANA_ADMIN_PASSWORD }}
+        with:
+          host: ${{ env.PRODUCTION_HOST }}
+          username: root
+          key: ${{ secrets.PROD_SSH_KEY }}
+          timeout: 600s
+          envs: PAPERCLIP_ALERTMANAGER_WEBHOOK_TOKEN,GRAFANA_ADMIN_PASSWORD
+          script: |
+            set -e
+            export KUBECONFIG=/etc/rancher/k3s/k3s.yaml
+
+            echo "=== Verifying cluster access ==="
+            kubectl get nodes
+
+            # If GRAFANA_ADMIN_PASSWORD not passed, read from existing cluster secret
+            if [ -z "$GRAFANA_ADMIN_PASSWORD" ]; then
+              echo "Reading existing Grafana admin password from cluster..."
+              GRAFANA_ADMIN_PASSWORD=$(kubectl get secret kube-prom-stack-grafana \
+                -n monitoring -o jsonpath="{.data.admin-password}" 2>/dev/null | base64 -d || echo "")
+              if [ -z "$GRAFANA_ADMIN_PASSWORD" ]; then
+                echo "❌ GRAFANA_ADMIN_PASSWORD not set and not found in cluster. Aborting."
+                exit 1
+              fi
+            fi
+            export GRAFANA_ADMIN_PASSWORD
+
+            echo "=== Running monitoring install ==="
+            chmod +x /opt/aivio/k8s/monitoring/install.sh
+            cd /opt/aivio && /opt/aivio/k8s/monitoring/install.sh
+
+            echo "=== Verifying AlertManager is running ==="
+            kubectl get pods -n monitoring | grep alertmanager
+
+            echo "=== Verifying webhook secret is mounted ==="
+            kubectl get secret paperclip-webhook -n monitoring -o jsonpath='{.data.token}' | \
+              base64 -d | head -c 20 | sed 's/./*/g'
+            echo " (token is set)"
+
+            echo "✅ Monitoring stack deployed"
