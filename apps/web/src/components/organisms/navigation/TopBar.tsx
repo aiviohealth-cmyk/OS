@@ -4,7 +4,6 @@ import { useAuth } from "@/hooks/useAuth";
 import { ROLES, clearAuth } from "@/lib/auth";
 import { apiClient } from "@/lib/api/client";
 import { Logo } from "@/components/atoms/Logo";
-import { AtmenderRing } from "@/components/atoms/AtmenderRing/AtmenderRing";
 import { Bell, Menu, MessageCircle, Users } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -192,9 +191,6 @@ export function TopBar({ onMenuOpen }: TopBarProps) {
                 3
               </span>
             </button>
-
-            {/* Atmender Ring (KI Trigger) */}
-            <AtmenderRing size="md" />
 
             {/* User Chip */}
             <div className="flex items-center gap-2 p-2 rounded-lg border border-gray-200 bg-white hover:bg-gray-50 transition-colors">

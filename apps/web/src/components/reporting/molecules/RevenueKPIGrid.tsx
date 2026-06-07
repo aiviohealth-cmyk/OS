@@ -86,7 +86,7 @@ function KpiCard({ label, value, sub, deltaPositive, index = 0 }: KpiCardProps) 
 
   return (
     <div
-      className="kpi-card-stagger bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-5 shadow-sm min-h-[100px]"
+      className="kpi-card-stagger bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-5 shadow-sm min-h-[100px]"
       style={{ animationDelay: `${Math.min(index, 7) * 40}ms` }}
     >
       <p className="text-[11px] text-gray-500 dark:text-gray-400 uppercase tracking-[0.04em] font-medium">

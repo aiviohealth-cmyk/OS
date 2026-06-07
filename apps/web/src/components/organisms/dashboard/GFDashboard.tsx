@@ -351,7 +351,7 @@ function KpiTile({
   const showEmpty = !loading && isEmpty;
   return (
     <div
-      className={`rounded-lg p-5 ${showEmpty ? "" : "bg-white border border-gray-200"} flex flex-col ${showEmpty ? "items-center justify-center text-center" : ""}`}
+      className={`rounded-xl p-5 ${showEmpty ? "" : "bg-white border border-gray-200"} flex flex-col ${showEmpty ? "items-center justify-center text-center" : ""}`}
       style={{
         ...(showEmpty ? EMPTY_CARD_STYLE : {}),
         boxShadow: isHero ? "var(--elev-2)" : "var(--elev-1)",
