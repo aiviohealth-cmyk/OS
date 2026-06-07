@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AtmenderRing } from "@/components/atoms/AtmenderRing/AtmenderRing";
-import { Clock, Users, MessageCircle, Globe } from "lucide-react";
+import { Clock, Globe, MessageCircle, Users } from "@/components/icons/lucide-compat";
 
 interface BottomTabBarProps {
   onFabClick?: () => void;
@@ -34,7 +34,7 @@ const TAB_ITEMS: TabItem[] = [
   {
     href: "/community",
     label: "Community",
-    icon: <Users className="w-6 h-6" aria-hidden="true" />,
+    icon: <Globe className="w-6 h-6" aria-hidden="true" />,
   },
 ];
 
@@ -50,7 +50,7 @@ export function BottomTabBar({ onFabClick }: BottomTabBarProps) {
       {TAB_ITEMS.map((item) => {
         if (item.isFab) {
           return (
-            <div key={item.label} className="relative -top-[22px]">
+            <div key={item.label} className="relative -top-5">
               <AtmenderRing size="lg" onClick={onFabClick} className="animate-breathing-ring" />
             </div>
           );

@@ -192,13 +192,24 @@ export default function LoginPage() {
       style={{ paddingTop: "calc(24px + env(safe-area-inset-top, 0px))" }}
     >
       <div className="w-full max-w-sm">
-        <div className="mb-8 flex justify-center p-[10px] sm:p-2.5">
+        <div className="mb-8 flex justify-center p-3 sm:p-3">
           <Logo className="w-full max-w-[280px]" />
         </div>
 
         <Suspense
           fallback={
-            <div className="h-64 bg-white rounded-2xl border border-gray-200 animate-pulse" />
+            <div className="bg-white rounded-2xl border border-gray-200 p-6 space-y-4 shadow-elev-1">
+              <div className="h-6 w-24 bg-gray-200 rounded animate-pulse" />
+              <div className="space-y-1">
+                <div className="h-4 w-40 bg-gray-200 rounded animate-pulse" />
+                <div className="h-11 w-full bg-gray-200 rounded-lg animate-pulse" />
+              </div>
+              <div className="space-y-1">
+                <div className="h-4 w-20 bg-gray-200 rounded animate-pulse" />
+                <div className="h-11 w-full bg-gray-200 rounded-lg animate-pulse" />
+              </div>
+              <div className="h-11 w-full bg-gray-200 rounded-lg animate-pulse" />
+            </div>
           }
         >
           <LoginForm />
