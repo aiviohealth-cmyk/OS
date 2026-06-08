@@ -11,7 +11,8 @@ import { TourCardSkeleton } from "../organisms/TourCardSkeleton";
 import { StatusPill } from "../ui/StatusPill";
 import { AIButton } from "../ui/AIButton";
 import { Loader2 } from "lucide-react";
-import { Sparkles } from "../icons/lucide-compat";
+import { Sparkles, Navigation } from "../icons/lucide-compat";
+import { useAuth } from "@/hooks/useAuth";
 
 class ErrorBoundary extends React.Component<{ children: React.ReactNode }, { hasError: boolean }> {
   constructor(props: { children: React.ReactNode }) {
@@ -46,6 +47,7 @@ class ErrorBoundary extends React.Component<{ children: React.ReactNode }, { has
 const DailySchedule: React.FC = () => {
   const schedule = useSchedule();
   const offlineSync = useOfflineSync();
+  const auth = useAuth();
   const [expandedTaskId, setExpandedTaskId] = useState<string | null>(null);
   const [showSyncErrorModal, setShowSyncErrorModal] = useState(false);
   const [isRetrySyncing, setIsRetrySyncing] = useState(false);
@@ -59,10 +61,12 @@ const DailySchedule: React.FC = () => {
   const greeting = useMemo(() => {
     const hour = new Date().getHours();
     if (hour >= 5 && hour < 11) return "Guten Morgen";
-    if (hour >= 11 && hour < 17) return "Guten Tag";
+    if (hour >= 11 && hour < 17) return "Hallo";
     if (hour >= 17 && hour < 22) return "Guten Abend";
-    return "Hallo";
+    return "Späte Stunde — danke dir";
   }, []);
+
+  const firstName = auth.user?.firstName || "";
 
   const handleStartTour = (taskId: string) => {
     schedule.updateTaskStatus(taskId, "in-progress");
@@ -106,14 +110,15 @@ const DailySchedule: React.FC = () => {
         <div className="space-y-3" style={{ transitionDelay: "40ms" }}>
           <div className="flex items-center justify-between">
             <div>
-              <h1 className="text-h1 font-bold text-primary-600 dark:text-[var(--dark-text)]">
-                {greeting} <StatusPill status="active" size="sm" />
+              <h1 className="text-[20px] font-semibold text-brand-ink dark:text-[var(--dark-text)]">
+                {greeting}, {firstName}.
               </h1>
-              <p className="text-caption text-slate-600 dark:text-[var(--dark-text)] mt-1">
+              <p className="text-[13px] font-normal text-gray-500 dark:text-[var(--dark-text)] mt-1">
                 {new Date().toLocaleDateString("de-DE", {
                   weekday: "long",
                   day: "numeric",
                   month: "long",
+                  year: "numeric",
                 })}
               </p>
             </div>
@@ -193,10 +198,20 @@ const DailySchedule: React.FC = () => {
       {loadingTier === "none" && (
         <div data-density="compact" className="px-4 py-4 space-y-3">
           {todaysTasks.length === 0 ? (
-            <div className="text-center py-12">
-              <p className="text-body text-brand-ink dark:text-[var(--dark-text)]">
-                Keine Termine für heute geplant
+            <div className="empty-state-card max-w-md mx-auto bg-white rounded-xl shadow-[var(--elev-2)] p-8 text-center">
+              <Navigation className="w-8 h-8 mx-auto text-brand-ink" />
+              <h3 className="mt-3 text-[16px] font-semibold text-brand-ink dark:text-[var(--dark-text)]">
+                Heute steht noch keine Tour an.
+              </h3>
+              <p className="mt-1 text-[13px] text-gray-700 dark:text-[var(--dark-text)]">
+                Lege deine erste Tour für diesen Tag an — wir planen die Stationen automatisch.
               </p>
+              <button
+                type="button"
+                className="btn-primary mt-4 bg-brand-ink text-white px-4 py-2 rounded-md font-medium hover:bg-brand-ink/90 dark:hover:bg-brand-ink/80"
+              >
+                Erste Tour anlegen
+              </button>
             </div>
           ) : (
             todaysTasks.map((task, index) => (
