@@ -59,6 +59,7 @@ export function DienstplanungScreen() {
     return true;
   });
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
+  const [density, setDensity] = useState<"compact" | "comfortable" | "spacious">("comfortable");
   const [showAssignDrawer, setShowAssignDrawer] = useState(false);
   const [selectedEmptyCell, setSelectedEmptyCell] = useState<{
     staffId: string;
@@ -87,6 +88,10 @@ export function DienstplanungScreen() {
   const handleEmptyCellClick = (staffId: string, date: string) => {
     setSelectedEmptyCell({ staffId, date });
     setShowAssignDrawer(true);
+  };
+
+  const handleDensityChange = (newDensity: "compact" | "comfortable" | "spacious") => {
+    setDensity(newDensity);
   };
 
   const handleAssign = (staffId: string, date: string, shiftType: string) => {
@@ -220,6 +225,8 @@ export function DienstplanungScreen() {
           onEmptyCellClick={handleEmptyCellClick}
           viewMode={viewMode}
           onViewModeToggle={() => setViewMode(viewMode === "grid" ? "list" : "grid")}
+          density={density}
+          onDensityChange={handleDensityChange}
         />
       )}
       {activeTab === "self-service" && <SelfServiceTab />}
@@ -284,6 +291,8 @@ interface MonatsansichtProps {
   onEmptyCellClick?: (staffId: string, date: string) => void;
   viewMode: "grid" | "list";
   onViewModeToggle: () => void;
+  density: "compact" | "comfortable" | "spacious";
+  onDensityChange: (density: "compact" | "comfortable" | "spacious") => void;
 }
 
 function MonatsansichtTab({
@@ -306,6 +315,8 @@ function MonatsansichtTab({
   onEmptyCellClick,
   viewMode,
   onViewModeToggle,
+  density,
+  onDensityChange,
 }: MonatsansichtProps) {
   const monthName = `${MONTHS[month - 1]} ${year}`;
   const hasStaff = sollIstEntries.length > 0;
@@ -457,6 +468,19 @@ function MonatsansichtTab({
         </div>
 
         <div className="flex items-center gap-2">
+          {/* Density Toggle — Kap.27 BG v1.0.16 */}
+          <select
+            value={density}
+            onChange={(e) =>
+              onDensityChange(e.target.value as "compact" | "comfortable" | "spacious")
+            }
+            className="px-3 py-2 text-sm font-medium rounded-lg border border-gray-300 hover:bg-gray-50 bg-white"
+            aria-label="Zeilenhöhe"
+          >
+            <option value="compact">Kompakt</option>
+            <option value="comfortable">Komfort</option>
+            <option value="spacious">Weit</option>
+          </select>
           <button
             type="button"
             onClick={onViewModeToggle}
@@ -495,11 +519,11 @@ function MonatsansichtTab({
         <EmptyStateDienstplan variant="no-shifts" monat={monthName} onPrimaryAction={onGenerate} />
       )}
 
-      {/* Mitarbeiter × Tage Grid — BG v1.0.16 Kap.27 Fix 2: data-density="compact" for acceptance criteria */}
+      {/* Mitarbeiter × Tage Grid — BG v1.0.16 Kap.27 Fix 2: Dynamic density with toggle */}
       {sollIstLoading ? (
         <SkeletonGrid />
       ) : hasStaff && hasShifts ? (
-        <div data-density="compact" className="space-y-4">
+        <div data-density={density} className="space-y-4">
           {viewMode === "grid" ? (
             <MitarbeiterTageGrid
               year={year}
@@ -518,7 +542,7 @@ function MonatsansichtTab({
               onStaffClick={(staffId) => console.log("Staff clicked:", staffId)}
               onDayClick={(date) => console.log("Day clicked:", date)}
               onEmptyCellClick={onEmptyCellClick}
-              compact
+              compact={density === "compact"}
             />
           ) : (
             <MobileMonthView
