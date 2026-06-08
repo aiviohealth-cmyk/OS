@@ -236,8 +236,11 @@ export function PflegeberichteTab({ patientId }: PflegeberichteTabProps) {
         {loading ? (
           <p className="text-sm text-gray-500">Lade Chronologie...</p>
         ) : chronology.length === 0 ? (
-          <div className="flex flex-col items-center gap-4 rounded-xl border border-[var(--elev-2)] p-8 text-center">
-            <ClipboardList className="w-8 h-8 text-[var(--brand-ink)]" style={{ opacity: 0.6 }} />
+          <div className="flex flex-col items-center gap-4 rounded-xl border border-gray-200 p-8 text-center bg-[var(--surface-warm-2)]">
+            <ClipboardList
+              className="w-20 h-20 md:w-32 md:h-32 text-[var(--brand-ink)]"
+              style={{ minWidth: "80px", minHeight: "80px" }}
+            />
             <div>
               <p className="text-base font-semibold text-[var(--brand-ink)]">
                 Hier entstehen deine ersten Pflegeberichte
@@ -249,7 +252,7 @@ export function PflegeberichteTab({ patientId }: PflegeberichteTabProps) {
             <button
               type="button"
               onClick={() => document.getElementById("pflegebericht-textarea")?.focus()}
-              className="btn-primary text-sm px-4 py-2"
+              className="mt-4 inline-flex items-center justify-center gap-2 min-h-[44px] min-w-[44px] px-6 py-3 bg-[var(--brand-ink)] text-white font-medium rounded-lg hover:bg-[var(--brand-slate)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-ink)] focus-visible:ring-offset-2 text-sm"
             >
               Pflegebericht erstellen
             </button>

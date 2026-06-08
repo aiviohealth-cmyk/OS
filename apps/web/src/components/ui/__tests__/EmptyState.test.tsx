@@ -57,6 +57,19 @@ describe("EmptyState", () => {
   it("renders icon with correct styling", () => {
     const { container } = render(<EmptyState icon={FileText} title="Test" />);
     const icon = container.querySelector("svg");
-    expect(icon).toHaveClass("h-12", "w-12", "text-brand-slate");
+    expect(icon).toHaveClass("h-20", "w-20", "md:h-32", "md:w-32", "text-brand-ink");
+  });
+
+  it("applies surface-warm-2 background", () => {
+    const { container } = render(<EmptyState icon={FileText} title="Test" />);
+    expect(container.firstChild).toHaveClass("bg-[var(--surface-warm-2)]");
+  });
+
+  it("renders button with 44px min touch target", () => {
+    render(
+      <EmptyState icon={FileText} title="Test" action={{ label: "Action", onClick: () => {} }} />
+    );
+    const button = screen.getByRole("button");
+    expect(button).toHaveClass("min-h-[44px]", "min-w-[44px]");
   });
 });
