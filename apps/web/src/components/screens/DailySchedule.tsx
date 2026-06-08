@@ -2,13 +2,15 @@
 
 import { useOfflineSync } from "@/hooks/useOfflineSync";
 import { useSchedule } from "@/hooks/useSchedule";
+import { useDelayedLoading } from "@/hooks/useDelayedLoading";
 import React, { useState, useMemo } from "react";
 import { Badge } from "../atoms/Badge";
 import { SyncErrorModal } from "../organisms/SyncErrorModal";
 import { TourCard } from "../organisms/TourCard";
+import { TourCardSkeleton } from "../organisms/TourCardSkeleton";
 import { StatusPill } from "../ui/StatusPill";
 import { AIButton } from "../ui/AIButton";
-import { LoadingStateContainer } from "../ui/LoadingState";
+import { Loader2 } from "lucide-react";
 import { Sparkles } from "../icons/lucide-compat";
 
 class ErrorBoundary extends React.Component<{ children: React.ReactNode }, { hasError: boolean }> {
@@ -48,8 +50,8 @@ const DailySchedule: React.FC = () => {
   const [showSyncErrorModal, setShowSyncErrorModal] = useState(false);
   const [isRetrySyncing, setIsRetrySyncing] = useState(false);
   const [isPageInAnimating, setIsPageInAnimating] = useState(true);
-  const [loadStartTime] = useState(Date.now());
 
+  const loadingTier = useDelayedLoading(schedule.loading);
   const todaysTasks = schedule.getTodaysTasks();
   const completedCount = todaysTasks.filter((t) => t.status === "completed").length;
   const totalTime = todaysTasks.reduce((sum, t) => sum + t.duration, 0);
@@ -156,11 +158,39 @@ const DailySchedule: React.FC = () => {
       </div>
 
       {/* Tasks List */}
-      {schedule.loading ? (
-        <LoadingStateContainer startTime={loadStartTime}>
-          <div />
-        </LoadingStateContainer>
-      ) : (
+      {loadingTier === "spinner" && (
+        <div className="flex items-center justify-center min-h-[200px] py-8">
+          <Loader2 size={24} className="animate-spin text-[var(--brand-ink)]" />
+        </div>
+      )}
+
+      {loadingTier === "skeleton" && (
+        <div className="px-4 py-4 space-y-3">
+          <TourCardSkeleton />
+          <TourCardSkeleton />
+        </div>
+      )}
+
+      {loadingTier === "skeleton-progress" && (
+        <div className="px-4 py-4 space-y-3">
+          <TourCardSkeleton />
+          <TourCardSkeleton />
+          <div className="space-y-1">
+            <div className="flex justify-between text-xs text-gray-400">
+              <span>Touren werden geladen…</span>
+              <span>Bitte warten</span>
+            </div>
+            <div className="h-1.5 bg-gray-100 dark:bg-gray-800 rounded-full overflow-hidden">
+              <div
+                className="h-full bg-[var(--brand-ink)] rounded-full animate-pulse"
+                style={{ width: "60%" }}
+              />
+            </div>
+          </div>
+        </div>
+      )}
+
+      {loadingTier === "none" && (
         <div data-density="compact" className="px-4 py-4 space-y-3">
           {todaysTasks.length === 0 ? (
             <div className="text-center py-12">

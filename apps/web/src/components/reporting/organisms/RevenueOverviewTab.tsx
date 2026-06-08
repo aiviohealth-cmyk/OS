@@ -32,15 +32,15 @@ export function RevenueOverviewTab() {
 
   return (
     <div className="space-y-4">
-      {/* Period toggle */}
-      <div className="flex bg-gray-100 dark:bg-gray-800 rounded-lg p-1 w-fit">
+      {/* Period toggle - underline-tab pattern (Anti-Mono compliant) */}
+      <div className="flex gap-6 border-b border-gray-200 dark:border-gray-700 w-fit">
         <button
           type="button"
           onClick={() => setPeriod("month")}
-          className={`px-4 py-1.5 text-sm font-medium rounded-md transition-colors ${
+          className={`pb-2 text-sm font-medium transition-colors border-b-2 ${
             period === "month"
-              ? "bg-[var(--brand-ink)] text-white dark:text-white shadow-sm"
-              : "text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200"
+              ? "border-[var(--brand-ink)] text-[var(--brand-ink)]"
+              : "border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200"
           }`}
         >
           Monat
@@ -48,10 +48,10 @@ export function RevenueOverviewTab() {
         <button
           type="button"
           onClick={() => setPeriod("year")}
-          className={`px-4 py-1.5 text-sm font-medium rounded-md transition-colors ${
+          className={`pb-2 text-sm font-medium transition-colors border-b-2 ${
             period === "year"
-              ? "bg-[var(--brand-ink)] text-white dark:text-white shadow-sm"
-              : "text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200"
+              ? "border-[var(--brand-ink)] text-[var(--brand-ink)]"
+              : "border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200"
           }`}
         >
           Jahr

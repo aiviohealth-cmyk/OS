@@ -17,6 +17,7 @@ import {
 } from "@dnd-kit/core";
 import { arrayMove, sortableKeyboardCoordinates } from "@dnd-kit/sortable";
 import { useCallback, useState } from "react";
+import { AivioDatePicker } from "@/components/ui/AivioDatePicker";
 import { NewTourDialog } from "./NewTourDialog";
 import { QualificationBadge } from "./QualificationBadge";
 import { TourColumn } from "./TourColumn";
@@ -42,6 +43,12 @@ export function PlanningBoard() {
   const [selectedDate, setSelectedDate] = useState(today);
   const [showNewTour, setShowNewTour] = useState(false);
   const [warningDialog, setWarningDialog] = useState<WarningDialog | null>(null);
+
+  const handleDateChange = (date: Date | null | undefined) => {
+    if (date) {
+      setSelectedDate(date.toISOString().slice(0, 10));
+    }
+  };
 
   const {
     tours,
@@ -176,7 +183,7 @@ export function PlanningBoard() {
   });
 
   return (
-    <div className="flex flex-col h-full">
+    <div className="flex flex-col h-full" data-density="compact">
       {/* Top bar */}
       <header className="shrink-0 border-b border-gray-200 dark:border-gray-700 bg-white dark:[background:var(--surface-base)] px-4 py-3 md:px-6">
         <div className="flex flex-wrap items-center gap-3">
@@ -188,13 +195,14 @@ export function PlanningBoard() {
           </div>
 
           <div className="flex items-center gap-2">
-            <input
-              type="date"
-              value={selectedDate}
-              onChange={(e) => setSelectedDate(e.target.value)}
-              className="rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 px-3 py-1.5 text-sm text-gray-900 dark:text-gray-50 focus:outline-none focus:ring-2 focus:ring-primary-500"
-              aria-label="Planungsdatum wählen"
-            />
+            <div className="w-40">
+              <AivioDatePicker
+                value={new Date(selectedDate)}
+                onChange={handleDateChange}
+                placeholder="TT.MM.JJJJ"
+                label=""
+              />
+            </div>
             <button
               type="button"
               onClick={() => setShowNewTour(true)}

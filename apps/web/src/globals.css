@@ -14,6 +14,15 @@
     @apply bg-white text-slate-900 dark:bg-slate-950 dark:text-slate-50;
   }
 
+  /* Dark Mode Surface Tokens — Kap.28 (GRAAAAAA-4796 Fix 3) */
+  .dark {
+    --surface-base: #0a0a0f;
+    --surface-raised: #15151c;
+    --surface-overlay: #1f1f28;
+    --surface-sunken: #050508;
+    --text-primary: #f0f2f5;
+  }
+
   /* Ensure tap highlight is accessible */
   button,
   a,
@@ -43,6 +52,61 @@
   /* Tab underline indicator - Brand Guide v1.0.8 */
   .tab-active-indicator {
     @apply h-0.5 w-full bg-current;
+  }
+
+  /* Density Mode — Compact (Kap.27, GRAAAAAA-4796 Fix 2) */
+  [data-density="compact"] {
+    --row-height: 32px;
+    --row-padding-y: 6px;
+    --row-font-size: 13px;
+    --row-gap: 8px;
+  }
+
+  /* Page Transitions — Kap.32 (GRAAAAAA-4796 Fix 4) */
+  .page-transition-out {
+    animation: pageTransitionOut var(--motion-fast, 120ms) ease-in;
+  }
+
+  .page-transition-in {
+    animation: pageTransitionIn var(--motion-base, 200ms) ease-out;
+  }
+
+  .stagger-item {
+    animation: staggerIn var(--motion-base, 200ms) ease-out forwards;
+    opacity: 0;
+  }
+
+  @keyframes pageTransitionOut {
+    0% {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    100% {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+  }
+
+  @keyframes pageTransitionIn {
+    0% {
+      opacity: 0;
+      transform: translateY(-4px);
+    }
+    100% {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes staggerIn {
+    0% {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    100% {
+      opacity: 1;
+      transform: translateY(0);
+    }
   }
 
   /* Rainbow AI Button - Brand Guide v1.0.11 (Kap. 03) */

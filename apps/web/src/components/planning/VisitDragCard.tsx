@@ -68,7 +68,7 @@ export const VisitDragCard = React.forwardRef<HTMLDivElement, VisitDragCardProps
         style={overlay ? undefined : { ...style, ...externalStyle }}
         className={`
           relative rounded-md border border-gray-200 dark:border-gray-700
-          bg-white dark:bg-gray-900
+          bg-white dark:[background:var(--surface-base)]
           border-l-4 ${borderColor}
           shadow-sm
           ${overlay ? "shadow-lg rotate-1 scale-105" : "hover:shadow-md"}

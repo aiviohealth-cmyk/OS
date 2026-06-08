@@ -2,7 +2,10 @@
 
 import { NavigationFAB, TourHeader, VisitList } from "@/components/tours";
 import { useTourData } from "@/hooks/useTourData";
+import { useDelayedLoading } from "@/hooks/useDelayedLoading";
 import { useCallback } from "react";
+import { Loader2 } from "lucide-react";
+import { TourCardSkeleton } from "@/components/organisms/TourCardSkeleton";
 
 export default function TodayTourPage() {
   const { visits, checkIn, checkOut, isOnline, isSyncing, isLoading } = useTourData({
@@ -11,6 +14,7 @@ export default function TodayTourPage() {
     subscribeLive: true,
   });
 
+  const loadingTier = useDelayedLoading(isLoading);
   const syncStatus = isSyncing ? ("syncing" as const) : ("idle" as const);
 
   const handleNavigate = useCallback(async () => {
@@ -24,10 +28,19 @@ export default function TodayTourPage() {
   const activeVisit = visits.find((v) => v.status === "active");
   const nextVisit = visits.find((v) => v.status === "pending");
 
-  if (isLoading) {
+  if (loadingTier === "spinner") {
     return (
       <div className="min-h-screen bg-gray-50 dark:bg-gray-950 flex items-center justify-center">
-        <p className="text-gray-500 dark:text-gray-400">Lade Tourplan…</p>
+        <Loader2 size={24} className="animate-spin text-[var(--brand-ink)]" />
+      </div>
+    );
+  }
+
+  if (loadingTier === "skeleton") {
+    return (
+      <div className="min-h-screen bg-gray-50 dark:bg-gray-950 py-8 px-4 space-y-3">
+        <TourCardSkeleton />
+        <TourCardSkeleton />
       </div>
     );
   }

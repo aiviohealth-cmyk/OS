@@ -5,6 +5,7 @@ import { PaymentGate } from "@/components/molecules/PaymentGate";
 import { SessionExpiredModal } from "@/components/molecules/SessionExpiredModal";
 import { TrialBanner } from "@/components/molecules/TrialBanner";
 import { ReactQueryProvider } from "@/components/providers/ReactQueryProvider";
+import { ThemeProvider } from "@/components/providers/ThemeProvider";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -38,12 +39,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body
         className={`${inter.className} bg-white dark:bg-gray-950 text-gray-900 dark:text-gray-50`}
       >
-        <ReactQueryProvider>
-          <TrialBanner />
-          {children}
-          <SessionExpiredModal />
-          <PaymentGate />
-        </ReactQueryProvider>
+        <ThemeProvider>
+          <ReactQueryProvider>
+            <TrialBanner />
+            {children}
+            <SessionExpiredModal />
+            <PaymentGate />
+          </ReactQueryProvider>
+        </ThemeProvider>
       </body>
     </html>
   );

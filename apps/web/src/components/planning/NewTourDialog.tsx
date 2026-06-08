@@ -1,6 +1,7 @@
 "use client";
 
 import { type Vehicle, tourAPI } from "@/lib/api/tours";
+import { AivioDatePicker } from "@/components/ui/AivioDatePicker";
 import type React from "react";
 import { useEffect, useState } from "react";
 
@@ -13,13 +14,17 @@ interface NewTourDialogProps {
 export const NewTourDialog: React.FC<NewTourDialogProps> = ({ isOpen, onClose, onCreate }) => {
   const [nurseName, setNurseName] = useState("");
   const [startTime, setStartTime] = useState("08:00");
-  const [selectedDate, setSelectedDate] = useState(new Date().toISOString().split("T")[0]!);
+  const [selectedDate, setSelectedDate] = useState<Date | null>(new Date());
   const [vehicleId, setVehicleId] = useState<string>("");
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
   const [isLoadingVehicles, setIsLoadingVehicles] = useState(false);
   const [previousVehicle, setPreviousVehicle] = useState<Vehicle | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  const handleDateChange = (date: Date | null | undefined) => {
+    setSelectedDate(date || new Date());
+  };
 
   useEffect(() => {
     if (isOpen) {
@@ -46,7 +51,8 @@ export const NewTourDialog: React.FC<NewTourDialogProps> = ({ isOpen, onClose, o
     }
 
     try {
-      const previousVehicleData = await tourAPI.getPreviousVehicle(nurseName, selectedDate);
+      const dateStr: string = new Date(selectedDate || new Date()).toISOString().substring(0, 10);
+      const previousVehicleData = await tourAPI.getPreviousVehicle(nurseName, dateStr);
       setPreviousVehicle(previousVehicleData);
       setVehicleId(previousVehicleData.id);
     } catch {
@@ -117,12 +123,10 @@ export const NewTourDialog: React.FC<NewTourDialogProps> = ({ isOpen, onClose, o
             >
               Datum
             </label>
-            <input
-              id="selectedDate"
-              type="date"
+            <AivioDatePicker
               value={selectedDate}
-              onChange={(e) => setSelectedDate(e.target.value)}
-              className="w-full rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 px-3 py-2 text-sm text-gray-900 dark:text-gray-50 focus:outline-none focus:ring-2 focus:ring-primary-500"
+              onChange={handleDateChange}
+              placeholder="TT.MM.JJJJ"
             />
           </div>
 

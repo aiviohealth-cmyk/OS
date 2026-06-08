@@ -16,7 +16,12 @@ export function MDKScoreCard({ data }: Props) {
       : data.score >= 70
         ? "text-[var(--color-warning)]"
         : "text-[var(--color-danger)]";
-  const barColor = "bg-[var(--brand-ink)]";
+  const barColor =
+    data.score >= 90
+      ? "bg-[var(--color-success)]"
+      : data.score >= 70
+        ? "bg-[var(--color-warning)]"
+        : "bg-[var(--color-danger)]";
 
   const handleAIAnalysis = () => {
     // TODO: Implement AI analysis trigger

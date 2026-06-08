@@ -83,7 +83,7 @@ function KpiCard({ label, value, sub, deltaPositive }: KpiCardProps) {
       <p className="text-xs text-gray-500 dark:text-gray-400 mb-1 uppercase tracking-wide font-medium">
         {label}
       </p>
-      <p className="text-lg font-bold text-gray-900 dark:text-gray-50 leading-tight">{value}</p>
+      <p className="text-[32px] font-bold text-[var(--brand-ink)] leading-tight">{value}</p>
       {sub && <p className={`text-xs mt-1 font-medium ${subColor}`}>{sub}</p>}
     </div>
   );

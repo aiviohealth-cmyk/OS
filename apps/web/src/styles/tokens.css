@@ -216,6 +216,20 @@
   );
   --ai-border-radius: 10px;
   --ai-border-padding: 2px;
+
+  /* Motion Tokens — Kap.32 (GRAAAAAA-4796 Fix 5) */
+  --motion-fast: 120ms;
+  --motion-base: 200ms;
+  --motion-slow: 320ms;
+  --motion-stage: 500ms;
+  --motion-active: 1400ms;
+  --motion-ambient: 2400ms;
+
+  /* Density Mode Tokens — Kap.27 (GRAAAAAA-4796 Fix 2) */
+  --row-height: 48px;
+  --row-padding-y: 10px;
+  --row-font-size: 14px;
+  --row-gap: 12px;
 }
 
 /* Rainbow Gradient Border Button Style — for KI-Tourenplanung */

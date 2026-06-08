@@ -89,7 +89,7 @@ export const TourColumn: React.FC<TourColumnProps> = ({ tour }) => {
                 key={visit.id}
                 data={{ kind: "planned", visit, tourId: tour.id }}
                 className="stagger-item"
-                style={{ animationDelay: `${index * 40 + 8}ms` }}
+                style={{ animationDelay: `${index * 40}ms` }}
               />
             ))
           )}
