@@ -36,9 +36,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
         <meta name="theme-color" content="var(--brand-ink)" />
       </head>
-      <body
-        className={`${inter.className} bg-white dark:bg-gray-950 text-gray-900 dark:text-gray-50`}
-      >
+      <body className={`${inter.className} bg-white text-gray-900`}>
         <ThemeProvider>
           <ReactQueryProvider>
             <TrialBanner />

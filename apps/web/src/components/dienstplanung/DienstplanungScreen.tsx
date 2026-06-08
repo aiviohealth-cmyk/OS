@@ -59,7 +59,9 @@ export function DienstplanungScreen() {
     return true;
   });
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
-  const [density, setDensity] = useState<"compact" | "comfortable" | "spacious">("comfortable");
+  const [density, setDensity] = useState<"compact" | "comfortable" | "spacious">(
+    typeof window !== "undefined" && window.innerWidth <= 768 ? "spacious" : "comfortable"
+  );
   const [showAssignDrawer, setShowAssignDrawer] = useState(false);
   const [selectedEmptyCell, setSelectedEmptyCell] = useState<{
     staffId: string;
