@@ -18,15 +18,17 @@ if [ ! -f "$KLIENTEN_PAGE" ]; then
     FAILED=1
 else
     # Check for panel collapse feature markers
+    # Note: accepts both legacy custom components (ChevronLeftIcon/ChevronRightIcon)
+    # and lucide-react imports (ChevronLeft/ChevronRight)
     if grep -q "panelCollapsed" "$KLIENTEN_PAGE" && \
        grep -q "setPanelCollapsed" "$KLIENTEN_PAGE" && \
        grep -q "klienten-panel-collapsed" "$KLIENTEN_PAGE" && \
-       grep -q "ChevronLeftIcon" "$KLIENTEN_PAGE" && \
-       grep -q "ChevronRightIcon" "$KLIENTEN_PAGE"; then
+       grep -q "ChevronLeft" "$KLIENTEN_PAGE" && \
+       grep -q "ChevronRight" "$KLIENTEN_PAGE"; then
         echo "✓ PASS: Panel toggle feature detected"
     else
         echo "❌ FAIL: Panel toggle feature markers missing in $KLIENTEN_PAGE"
-        echo "   Expected markers: panelCollapsed, setPanelCollapsed, klienten-panel-collapsed, ChevronLeftIcon, ChevronRightIcon"
+        echo "   Expected markers: panelCollapsed, setPanelCollapsed, klienten-panel-collapsed, ChevronLeft(Icon), ChevronRight(Icon)"
         FAILED=1
     fi
 fi

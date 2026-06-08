@@ -12,11 +12,30 @@ import { ÄrzteSection } from "@/components/molecules/ärzte";
 import { LANGUAGES } from "@/components/nutzerverwaltung/EditUserModal";
 import { BiografieTab } from "@/components/dementia";
 import { StatusPill } from "@/components/ui/StatusPill";
+import { EmptyState } from "@/components/ui/EmptyState";
 import { useTenant } from "@/contexts/TenantContext";
+import { useStagger } from "@/hooks/useStagger";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import { Toaster, toast } from "@/components/ui/Toaster";
+import {
+  Search,
+  Users,
+  AlertTriangle,
+  Download,
+  Plus,
+  Filter,
+  ChevronLeft,
+  ChevronRight,
+  User,
+  X,
+  Calendar,
+  FileText,
+  Clipboard,
+  Edit,
+  Info,
+} from "lucide-react";
 
 type StatusFilter = "all" | "active" | "interessent" | "archiv";
 type KlientStatus = "active" | "interessent" | "archiv";
@@ -387,9 +406,9 @@ function KlientenContent() {
             aria-label={panelCollapsed ? "Panel einklappen" : "Panel ausklappen"}
           >
             {panelCollapsed ? (
-              <ChevronRightIcon className="w-4 h-4 text-gray-600" />
+              <ChevronRight className="w-4 h-4 text-gray-600" />
             ) : (
-              <ChevronLeftIcon className="w-4 h-4 text-gray-600" />
+              <ChevronLeft className="w-4 h-4 text-gray-600" />
             )}
           </button>
 
@@ -416,7 +435,7 @@ function KlientenContent() {
                   className="flex items-center gap-1 bg-brand-ink text-white text-sm font-semibold px-3 py-1.5 rounded-lg active:scale-95 transition-transform"
                   aria-label="Neuen Klienten anlegen"
                 >
-                  <PlusIcon className="w-4 h-4" />
+                  <Plus className="w-4 h-4" />
                   Klient
                 </Link>
               </div>
@@ -450,7 +469,7 @@ function KlientenContent() {
                   aria-label="Filter öffnen"
                   aria-expanded={showFilterPanel}
                 >
-                  <FilterIcon className="w-3.5 h-3.5" />
+                  <Filter className="w-3.5 h-3.5" />
                   Filter
                   {(statusFilters.length > 0 || lgFilters.length > 0 || pgFilters.length > 0) && (
                     <span className="ml-1 w-4 h-4 flex items-center justify-center bg-white/20 rounded-full text-xs">
@@ -555,7 +574,7 @@ function KlientenContent() {
                   <li className="px-4 py-12">
                     <div className="flex flex-col items-center justify-center gap-3 text-center">
                       <div className="w-14 h-14 rounded-full bg-orange-50 flex items-center justify-center">
-                        <AlertTriangleIcon className="w-8 h-8 text-orange-500" />
+                        <AlertTriangle className="w-8 h-8 text-orange-500" />
                       </div>
                       <div>
                         <p className="text-sm font-semibold text-gray-900">Fehler beim Laden</p>
@@ -573,16 +592,76 @@ function KlientenContent() {
                 ) : filtered.length === 0 ? (
                   <li className="px-4 py-8">
                     <EmptyState
-                      icon={SearchIcon}
-                      title="Keine Klienten gefunden"
+                      icon={search ? Search : Users}
+                      title={
+                        search
+                          ? "Keine Klienten gefunden"
+                          : klienten.length === 0
+                            ? "Hier entstehen deine ersten Klient:innen"
+                            : "Keine Klienten gefunden"
+                      }
                       description={
-                        search ? "Suchbegriff anpassen" : "Noch keine Klienten vorhanden"
+                        search
+                          ? "Versuche es mit einem anderen Suchbegriff oder setze die Filter zurück."
+                          : klienten.length === 0
+                            ? "Lege deinen ersten Klienten an und starte die Dokumentation."
+                            : "Keine Klienten mit diesen Filtern vorhanden."
+                      }
+                      emptyStateType={
+                        search
+                          ? "filtered-empty"
+                          : klienten.length === 0
+                            ? "first-use"
+                            : "filtered-empty"
+                      }
+                      action={
+                        !search && klienten.length === 0
+                          ? {
+                              label: "Klient:in anlegen",
+                              onClick: () => router.push("/klienten/neu"),
+                            }
+                          : search
+                            ? {
+                                label: "Filter zurücksetzen",
+                                onClick: () => {
+                                  setSearch("");
+                                  router.replace("/klienten");
+                                },
+                              }
+                            : undefined
+                      }
+                      secondaryAction={
+                        search
+                          ? {
+                              label: "Filter zurücksetzen",
+                              onClick: () => {
+                                setSearch("");
+                                router.replace("/klienten");
+                              },
+                              variant: "secondary",
+                            }
+                          : undefined
+                      }
+                      filterPills={
+                        statusFilters.length > 0 || lgFilters.length > 0 || pgFilters.length > 0
+                          ? [
+                              ...statusFilters.map((s) => `Status: ${s}`),
+                              ...lgFilters.map((lg) => `LG: ${lg}`),
+                              ...pgFilters.map((pg) => `PG: ${pg}`),
+                            ]
+                          : []
                       }
                     />
                   </li>
                 ) : (
-                  filtered.map((k) => (
-                    <li key={k.id}>
+                  filtered.map((k, i) => (
+                    <li
+                      key={k.id}
+                      className="stagger-item"
+                      style={{
+                        animationDelay: `${Math.min(i, 7) * 40}ms`,
+                      }}
+                    >
                       <KlientRow
                         klient={k}
                         selected={k.id === selectedId}
@@ -613,7 +692,7 @@ function KlientenContent() {
         ) : (
           <div className="flex flex-1 flex-col items-center justify-center gap-3 text-center px-8">
             <div className="w-14 h-14 rounded-full bg-gray-100 flex items-center justify-center">
-              <PersonIcon className="w-7 h-7 text-gray-400" />
+              <User className="w-7 h-7 text-gray-400" />
             </div>
             <p className="text-sm text-gray-500">Klienten auswählen um Details anzuzeigen</p>
           </div>
@@ -733,7 +812,7 @@ function KlientDetail({
           className="md:hidden p-1.5 rounded-lg hover:bg-gray-100 text-gray-500"
           aria-label="Zurück zur Liste"
         >
-          <ChevronLeftIcon className="w-5 h-5" />
+          <ChevronLeft className="w-5 h-5" />
         </button>
         <div className="w-10 h-10 rounded-full bg-brand-ink flex items-center justify-center flex-shrink-0">
           <span className="text-white font-bold text-sm">{initials}</span>
@@ -1076,7 +1155,7 @@ function StammdatenTab({
                 onClick={handleEdit}
                 className="flex items-center gap-1 text-xs font-medium text-brand-ink hover:text-brand-ink"
               >
-                <EditIcon className="w-3.5 h-3.5" /> Bearbeiten
+                <Edit className="w-3.5 h-3.5" /> Bearbeiten
               </button>
             </div>
             {localKlient.vorname && <Row label="Vorname" value={localKlient.vorname} />}
@@ -1138,7 +1217,7 @@ function StammdatenTab({
                 onClick={handleEdit}
                 className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200"
               >
-                <EditIcon className="w-3.5 h-3.5" /> Bearbeiten
+                <Edit className="w-3.5 h-3.5" /> Bearbeiten
               </button>
             </div>
             <div className="px-4 py-3 border-t border-gray-100">
@@ -1492,7 +1571,7 @@ function PflegerischeInfoSection({
               onClick={handleEdit}
               className="flex items-center gap-1 text-xs font-medium text-brand-ink hover:text-brand-ink"
             >
-              <EditIcon className="w-3.5 h-3.5" /> Bearbeiten
+              <Edit className="w-3.5 h-3.5" /> Bearbeiten
             </button>
           </div>
           {localKlient.notes ? (
@@ -1703,7 +1782,7 @@ function AbrechnungSection({
               }}
               className="flex items-center gap-1 text-xs font-medium text-brand-ink hover:text-brand-ink"
             >
-              <EditIcon className="w-3.5 h-3.5" /> Bearbeiten
+              <Edit className="w-3.5 h-3.5" /> Bearbeiten
             </button>
           </div>
           {localKlient.krankenkasse && <Row label="Kasse" value={localKlient.krankenkasse} />}
@@ -2229,7 +2308,7 @@ function DokumenteTab({ patientId }: { patientId: string }) {
           className="flex items-center gap-1.5 bg-brand-ink text-white text-xs font-semibold px-3 py-1.5 rounded-lg hover:bg-brand-ink transition-colors"
           aria-label="Dokument hochladen"
         >
-          <PlusIcon className="w-3.5 h-3.5" />
+          <Plus className="w-3.5 h-3.5" />
           Hochladen
         </button>
       </div>
@@ -2238,7 +2317,7 @@ function DokumenteTab({ patientId }: { patientId: string }) {
       <div className="px-4 py-3 border-b border-gray-100 space-y-3">
         {/* Search */}
         <div className="relative">
-          <SearchIcon className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-brand-ink" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-brand-ink" />
           <input
             type="search"
             value={search}
@@ -2279,7 +2358,7 @@ function DokumenteTab({ patientId }: { patientId: string }) {
         ) : filteredDocs.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-12 gap-3 text-center">
             <div className="w-12 h-12 rounded-full bg-gray-100 flex items-center justify-center">
-              <DocumentIcon className="w-6 h-6 text-gray-400" />
+              <FileText className="w-6 h-6 text-gray-400" />
             </div>
             <p className="text-sm font-medium text-gray-700">Keine Dokumente gefunden</p>
             <p className="text-xs text-gray-400 max-w-xs">
@@ -2297,7 +2376,7 @@ function DokumenteTab({ patientId }: { patientId: string }) {
               >
                 {/* Icon */}
                 <div className="flex-shrink-0 w-10 h-10 bg-white border border-gray-200 rounded flex items-center justify-center">
-                  <DocumentIcon className="w-5 h-5 text-brand-ink" />
+                  <FileText className="w-5 h-5 text-brand-ink" />
                 </div>
 
                 {/* Info */}
@@ -2319,7 +2398,7 @@ function DokumenteTab({ patientId }: { patientId: string }) {
                   aria-label={`Download ${doc.name}`}
                   title="Download"
                 >
-                  <DownloadIcon className="w-4 h-4 text-gray-600 group-hover:text-brand-ink" />
+                  <Download className="w-4 h-4 text-gray-600 group-hover:text-brand-ink" />
                 </button>
               </li>
             ))}
@@ -2538,262 +2617,6 @@ function SpezialisierungenTab({ patientId }: { patientId: string }) {
   );
 }
 
-// ─── Icons ───────────────────────────────────────────────────────────────────
-
-function PlusIcon({ className }: { className?: string }) {
-  return (
-    <svg
-      className={className}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={2.5}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <line x1="12" y1="5" x2="12" y2="19" />
-      <line x1="5" y1="12" x2="19" y2="12" />
-    </svg>
-  );
-}
-
-function SearchIcon({ className }: { className?: string }) {
-  return (
-    <svg
-      className={className}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={2}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <circle cx="11" cy="11" r="8" />
-      <line x1="21" y1="21" x2="16.65" y2="16.65" />
-    </svg>
-  );
-}
-
-function FilterIcon({ className }: { className?: string }) {
-  return (
-    <svg
-      className={className}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={2}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3" />
-    </svg>
-  );
-}
-
-function ChevronLeftIcon({ className }: { className?: string }) {
-  return (
-    <svg
-      className={className}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={2.5}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <polyline points="15 18 9 12 15 6" />
-    </svg>
-  );
-}
-
-function ChevronRightIcon({ className }: { className?: string }) {
-  return (
-    <svg
-      className={className}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={2.5}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <polyline points="9 18 15 12 9 6" />
-    </svg>
-  );
-}
-
-function PersonIcon({ className }: { className?: string }) {
-  return (
-    <svg
-      className={className}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={2}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
-      <circle cx="12" cy="7" r="4" />
-    </svg>
-  );
-}
-
-function XIcon({ className }: { className?: string }) {
-  return (
-    <svg
-      className={className}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={2.5}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <line x1="18" y1="6" x2="6" y2="18" />
-      <line x1="6" y1="6" x2="18" y2="18" />
-    </svg>
-  );
-}
-
-function CalendarIcon({ className }: { className?: string }) {
-  return (
-    <svg
-      className={className}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={2}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
-      <line x1="16" y1="2" x2="16" y2="6" />
-      <line x1="8" y1="2" x2="8" y2="6" />
-      <line x1="3" y1="10" x2="21" y2="10" />
-    </svg>
-  );
-}
-
-function DocumentIcon({ className }: { className?: string }) {
-  return (
-    <svg
-      className={className}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={2}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-      <polyline points="14 2 14 8 20 8" />
-    </svg>
-  );
-}
-
-function ClipboardIcon({ className }: { className?: string }) {
-  return (
-    <svg
-      className={className}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={2}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />
-      <rect x="8" y="2" width="8" height="4" rx="1" ry="1" />
-    </svg>
-  );
-}
-
-function EditIcon({ className }: { className?: string }) {
-  return (
-    <svg
-      className={className}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={2}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
-      <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
-    </svg>
-  );
-}
-
-function AlertTriangleIcon({ className }: { className?: string }) {
-  return (
-    <svg
-      className={className}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={2}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z" />
-      <line x1="12" y1="9" x2="12" y2="13" />
-      <line x1="12" y1="17" x2="12.01" y2="17" />
-    </svg>
-  );
-}
-
-function DownloadIcon({ className }: { className?: string }) {
-  return (
-    <svg
-      className={className}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={2}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-      <polyline points="7 10 12 15 17 10" />
-      <line x1="12" y1="15" x2="12" y2="3" />
-    </svg>
-  );
-}
-
-function InformationCircleIcon({ className }: { className?: string }) {
-  return (
-    <svg
-      className={className}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={2}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <circle cx="12" cy="12" r="10" />
-      <line x1="12" y1="16" x2="12" y2="12" />
-      <line x1="12" y1="8" x2="12.01" y2="8" />
-    </svg>
-  );
-}
-
 // ─── Leistungsplanung Helpers ─────────────────────────────────────────────────
 
 function formatCents(cents: number): string {
@@ -2844,23 +2667,5 @@ function LeistungsplanungStatusBadge({ status }: { status: string }) {
     >
       {status}
     </span>
-  );
-}
-
-function EmptyState({
-  icon: Icon,
-  title,
-  description,
-}: {
-  icon: React.ComponentType<{ className?: string }>;
-  title: string;
-  description: string;
-}) {
-  return (
-    <div className="flex flex-col items-center justify-center py-8 gap-3 text-center">
-      <Icon className="h-24 w-24 flex-shrink-0 text-brand-mist" />
-      <p className="text-sm font-medium text-gray-700">{title}</p>
-      {description && <p className="text-xs text-gray-400 max-w-xs">{description}</p>}
-    </div>
   );
 }
