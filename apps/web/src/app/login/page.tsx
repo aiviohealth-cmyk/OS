@@ -177,7 +177,7 @@ function LoginForm() {
       <button
         type="submit"
         disabled={loading}
-        className="w-full bg-brand-kit hover:bg-brand-slate disabled:opacity-50 disabled:cursor-not-allowed text-white font-medium text-sm rounded-lg h-11 transition-colors"
+        className="w-full bg-brand-ink hover:bg-brand-slate disabled:opacity-50 disabled:cursor-not-allowed text-white font-medium text-sm rounded-lg h-11 transition-colors"
       >
         {loading ? "Anmeldung läuft…" : "Anmelden"}
       </button>
