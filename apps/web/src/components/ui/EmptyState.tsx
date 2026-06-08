@@ -110,8 +110,7 @@ export function EmptyState({
           style={
             secondaryAction.variant === "rainbow"
               ? {
-                  backgroundImage:
-                    "linear-gradient(135deg, #FF00FF 0%, #FF0000 16.7%, #FF8C00 33.3%, #FFFF00 50%, #00FF00 66.7%, #00FFFF 83.3%, #0000FF 100%)",
+                  backgroundImage: "var(--ai-gradient)",
                 }
               : undefined
           }
