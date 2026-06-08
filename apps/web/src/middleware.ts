@@ -16,7 +16,8 @@ export function middleware(request: NextRequest) {
     pathname.startsWith("/favicon") ||
     pathname.startsWith("/icons") ||
     pathname.startsWith("/manifest") ||
-    pathname === "/logo.png"
+    pathname === "/logo.png" ||
+    pathname === "/lebendiger-ring.png"
   ) {
     return NextResponse.next();
   }
