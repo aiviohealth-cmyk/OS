@@ -1,7 +1,7 @@
 "use client";
 
 import type * as React from "react";
-import { Square, HelpCircle, AlertTriangle } from "lucide-react";
+import { Square, HelpCircle, AlertTriangle, Wand2, RefreshCw } from "lucide-react";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { Button } from "./Button";
 
@@ -18,15 +18,27 @@ interface AIStreamingOutputProps {
   onStop: () => void;
   onRetry: () => void;
   onRephrase: () => void;
+  onShowSource?: () => void;
   sources?: SourceCitation[];
   className?: string;
 }
 
 const ConfidenceIcon: React.FC<{
   confidence: Exclude<AIStreamingOutputProps["confidence"], "high">;
-}> = ({ confidence }) => {
+  onShowSource?: () => void;
+}> = ({ confidence, onShowSource }) => {
   if (confidence === "medium") {
-    return <HelpCircle className="inline w-3.5 h-3.5 text-gray-500 ml-1" />;
+    return (
+      <button
+        type="button"
+        onClick={onShowSource}
+        className="inline-flex items-center bg-transparent border-none p-0 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-ink)]"
+        aria-label="Quelle anzeigen"
+        title="Quelle anzeigen"
+      >
+        <HelpCircle className="w-3.5 h-3.5 text-gray-500 ml-1" />
+      </button>
+    );
   }
   if (confidence === "low") {
     return <AlertTriangle className="inline w-3.5 h-3.5 text-orange-500 ml-1" />;
@@ -41,6 +53,7 @@ export const AIStreamingOutput: React.FC<AIStreamingOutputProps> = ({
   onStop,
   onRetry,
   onRephrase,
+  onShowSource,
   sources = [],
   className,
 }) => {
@@ -92,7 +105,7 @@ export const AIStreamingOutput: React.FC<AIStreamingOutputProps> = ({
       {/* Confidence Indicator */}
       {confidence !== "high" && !isStreaming && (
         <span className="inline">
-          <ConfidenceIcon confidence={confidence} />
+          <ConfidenceIcon confidence={confidence} onShowSource={onShowSource} />
         </span>
       )}
 
@@ -101,7 +114,7 @@ export const AIStreamingOutput: React.FC<AIStreamingOutputProps> = ({
         <div className="mt-2 p-2 bg-[#FFF7ED] rounded-md border border-orange-200">
           <AlertTriangle className="w-4 h-4 text-orange-500 inline mr-1" />
           <span className="text-sm text-orange-800">
-            Die Aussage hat eine geringe Zuverlässigkeit.
+            Bitte verifizieren — keine ausreichende Datengrundlage
           </span>
         </div>
       )}
@@ -109,17 +122,12 @@ export const AIStreamingOutput: React.FC<AIStreamingOutputProps> = ({
       {/* Action Buttons (only when not streaming) */}
       {!isStreaming && (
         <div className="mt-3 flex flex-wrap gap-2">
-          <Button variant="secondary" size="sm" onClick={onRetry}>
-            <HelpCircle className="w-3.5 h-3.5 mr-1" />
+          <Button variant="secondary" size="sm" onClick={onRetry} className="btn-ai--border">
+            <RefreshCw className="w-3.5 h-3.5 mr-1" />
             Erneut versuchen
           </Button>
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={onRephrase}
-            className="border border-transparent bg-gradient-to-r from-[#FF006E] via-[#FF4500] to-[#00BBFF] bg-clip-text text-transparent"
-          >
-            <Square className="w-3.5 h-3.5 mr-1" />
+          <Button variant="ghost" size="sm" onClick={onRephrase} className="btn-ai--border">
+            <Wand2 className="w-3.5 h-3.5 mr-1" />
             Anders formulieren
           </Button>
         </div>

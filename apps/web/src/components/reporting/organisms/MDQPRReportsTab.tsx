@@ -59,6 +59,8 @@ export function MDQPRReportsTab() {
             icon={ClipboardList}
             iconClassName="h-[120px] w-[120px] text-brand-ink"
             title="KI hilft dir Pflegeprozesse für die MDK-Begutachtung zusammenzufassen."
+            description="Starte die KI-Analyse um eine vorbereitete Zusammenfassung für den MDK zu erhalten."
+            emptyStateType="first-use"
             action={{
               label: "MDK-Analyse starten",
               onClick: () => {},
@@ -83,6 +85,7 @@ export function MDQPRReportsTab() {
             icon={FileText}
             title="Keine Quartalsberichte verfügbar"
             description="Quartalsberichte werden automatisch erstellt und hier angezeigt."
+            emptyStateType="empty-list"
           />
         )}
       </section>

@@ -3,6 +3,8 @@
 import type { LucideIcon } from "lucide-react";
 import * as React from "react";
 
+export type EmptyStateType = "first-use" | "empty-list" | "filtered-empty" | "error-empty";
+
 export interface EmptyStateProps {
   icon: LucideIcon;
   title: string;
@@ -14,7 +16,27 @@ export interface EmptyStateProps {
   className?: string;
   iconClassName?: string;
   actionClassName?: string;
+  emptyStateType?: EmptyStateType;
 }
+
+const emptyStateConfig: Record<EmptyStateType, { ariaLabel: string; titlePrefix?: string }> = {
+  "first-use": {
+    ariaLabel: "Erstnutzung - noch keine Daten vorhanden",
+    titlePrefix: "Willkommen!",
+  },
+  "empty-list": {
+    ariaLabel: "Leere Liste",
+    titlePrefix: "Noch keine Einträge",
+  },
+  "filtered-empty": {
+    ariaLabel: "Keine Ergebnisse für diese Filter",
+    titlePrefix: "Keine Treffer",
+  },
+  "error-empty": {
+    ariaLabel: "Fehler beim Laden der Daten",
+    titlePrefix: "Fehler",
+  },
+};
 
 export function EmptyState({
   icon: Icon,
@@ -24,10 +46,14 @@ export function EmptyState({
   className = "",
   iconClassName,
   actionClassName,
+  emptyStateType = "empty-list",
 }: EmptyStateProps) {
+  const config = emptyStateConfig[emptyStateType];
+
   return (
     <div
       className={`flex flex-col items-center justify-center py-16 gap-6 text-center bg-[var(--surface-warm-2)] ${className}`}
+      aria-label={config.ariaLabel}
     >
       <Icon
         className={iconClassName ?? "h-20 w-20 md:h-32 md:w-32 text-brand-ink"}

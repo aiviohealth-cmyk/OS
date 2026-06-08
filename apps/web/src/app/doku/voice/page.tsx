@@ -1,8 +1,9 @@
 "use client";
 
 import { type VoiceDraft, VoiceRecorder } from "@/components/organisms/VoiceRecorder";
+import { AIStreamingOutput } from "@/components/atoms/AIStreamingOutput";
 import { API_BASE } from "@/lib/constants";
-import { ChevronLeft, Check, AlertCircle } from "lucide-react";
+import { ChevronLeft, Check, AlertCircle, FileText, ExternalLink } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 
@@ -12,12 +13,29 @@ export default function VoiceDokuPage() {
   const [confirmed, setConfirmed] = useState(false);
   const [confirmError, setConfirmError] = useState<string | null>(null);
   const [transcript, setTranscript] = useState("");
+  const [streamingContent, setStreamingContent] = useState("");
+  const [isStreaming, setIsStreaming] = useState(false);
 
   const handleTranscriptReady = (d: VoiceDraft) => {
     setDraft(d);
     setTranscript(d.transcript);
+    setStreamingContent(d.transcript);
+    setIsStreaming(true);
     setConfirmed(false);
     setConfirmError(null);
+  };
+
+  const handleStopStreaming = () => {
+    setIsStreaming(false);
+  };
+
+  const handleRetryStreaming = () => {
+    setIsStreaming(true);
+    setStreamingContent(transcript);
+  };
+
+  const handleRephrase = () => {
+    setStreamingContent("Alternative Formulierung des Transkripts...");
   };
 
   const handleTranscriptChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
@@ -47,9 +65,24 @@ export default function VoiceDokuPage() {
   const handleReset = () => {
     setDraft(null);
     setTranscript("");
+    setStreamingContent("");
+    setIsStreaming(false);
     setConfirmed(false);
     setConfirmError(null);
   };
+
+  const sources = [
+    {
+      label: "SGB XI §14",
+      url: "https://www.gesetze-im-internet.de/sgb_11/__14.html",
+      icon: <FileText className="w-3 h-3" />,
+    },
+    {
+      label: "Pflege-Richtlinien",
+      url: "https://www.bundesgesundheitsministerium.de",
+      icon: <ExternalLink className="w-3 h-3" />,
+    },
+  ];
 
   const transcriptPreview = transcript.length > 200 ? `${transcript.slice(0, 200)}...` : transcript;
 
@@ -81,12 +114,24 @@ export default function VoiceDokuPage() {
                 <h2 className="text-xs font-semibold text-[var(--gray-500)] uppercase tracking-widest mb-3">
                   Transkript
                 </h2>
-                <textarea
-                  value={transcript}
-                  onChange={handleTranscriptChange}
-                  className="w-full min-h-[200px] p-4 text-base text-[var(--brand-ink)] leading-relaxed bg-gray-50 border border-[var(--gray-200)] rounded-xl focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-transparent resize-none"
-                  aria-label="Transkript bearbeiten"
-                />
+                {isStreaming ? (
+                  <AIStreamingOutput
+                    content={streamingContent}
+                    isStreaming={isStreaming}
+                    onStop={handleStopStreaming}
+                    onRetry={handleRetryStreaming}
+                    onRephrase={handleRephrase}
+                    sources={sources}
+                    confidence="high"
+                  />
+                ) : (
+                  <textarea
+                    value={transcript}
+                    onChange={handleTranscriptChange}
+                    className="w-full min-h-[200px] p-4 text-base text-[var(--brand-ink)] leading-relaxed bg-gray-50 border border-[var(--gray-200)] rounded-xl focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-transparent resize-none"
+                    aria-label="Transkript bearbeiten"
+                  />
+                )}
 
                 {confirmError && (
                   <div className="mt-3 flex items-start gap-2 p-3 border border-red-500 rounded-xl bg-red-50">

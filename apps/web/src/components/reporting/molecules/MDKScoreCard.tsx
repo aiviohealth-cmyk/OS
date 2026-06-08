@@ -2,14 +2,19 @@
 
 import type { MDKResponse } from "@/lib/api/reporting";
 import { AIButton } from "@/components/ui/AIButton";
-import { Sparkles, ShieldCheck } from "lucide-react";
+import { Sparkles, ShieldCheck, Square, SquareCheck } from "lucide-react";
 import { Checkbox } from "@/components/ui/Checkbox";
+import { useState } from "react";
 
 interface Props {
   data: MDKResponse;
 }
 
 export function MDKScoreCard({ data }: Props) {
+  const [isStreaming, setIsStreaming] = useState(false);
+  const [streamedText, setStreamedText] = useState("");
+  const [confidence, setConfidence] = useState<"low" | "medium" | "high">("medium");
+
   const scoreColor =
     data.score >= 90
       ? "text-[var(--color-success)]"
@@ -23,9 +28,29 @@ export function MDKScoreCard({ data }: Props) {
         ? "bg-[var(--color-warning)]"
         : "bg-[var(--color-danger)]";
 
-  const handleAIAnalysis = () => {
-    // TODO: Implement AI analysis trigger
-    console.log("Triggering MDK-KI-Analyse...");
+  const handleAIAnalysis = async () => {
+    setIsStreaming(true);
+    setStreamedText("");
+    setConfidence("low");
+
+    const sampleText =
+      "Die MDK-Vorbereitung analysiert Ihre aktuellen Pflegedaten und identifiziert Verbesserungspotenziale...";
+    const words = sampleText.split(" ");
+
+    for (let i = 0; i < words.length; i++) {
+      await new Promise((resolve) => setTimeout(resolve, 60));
+      setStreamedText((prev) => prev + (i > 0 ? " " : "") + words[i]);
+
+      if (i < words.length * 0.3) setConfidence("low");
+      else if (i < words.length * 0.7) setConfidence("medium");
+      else setConfidence("high");
+    }
+
+    setIsStreaming(false);
+  };
+
+  const handleStop = () => {
+    setIsStreaming(false);
   };
 
   return (
@@ -44,9 +69,19 @@ export function MDKScoreCard({ data }: Props) {
             </p>
           </div>
         </div>
-        <AIButton onClick={handleAIAnalysis} size="sm" variant="border">
-          <Sparkles size={16} /> KI-MDK-Analyse
-        </AIButton>
+        {isStreaming ? (
+          <button
+            type="button"
+            onClick={handleStop}
+            className="inline-flex items-center gap-2 px-4 py-2 h-[36px] min-h-[44px] bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 font-medium rounded-lg hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ink focus-visible:ring-offset-2"
+          >
+            <Square size={16} className="fill-current" /> Stop
+          </button>
+        ) : (
+          <AIButton onClick={handleAIAnalysis} size="sm">
+            <Sparkles size={16} /> KI-MDK-Analyse
+          </AIButton>
+        )}
       </div>
 
       <div className="mb-4">
@@ -69,15 +104,49 @@ export function MDKScoreCard({ data }: Props) {
         </div>
       </div>
 
+      {isStreaming && (
+        <div className="mb-4 p-3 bg-[var(--surface-warm-2)] rounded-lg border border-[var(--gray-200)]">
+          <div className="flex items-center gap-2 mb-2">
+            <Sparkles size={14} className="text-brand-ink" />
+            <span className="text-xs font-medium text-gray-500">KI-Analyse läuft...</span>
+            <span
+              className={`text-xs px-2 py-0.5 rounded-full ${
+                confidence === "low"
+                  ? "bg-gray-100 text-gray-600"
+                  : confidence === "medium"
+                    ? "bg-[var(--color-warning)] bg-opacity-20 text-[var(--color-warning)]"
+                    : "bg-[var(--color-success)] bg-opacity-20 text-[var(--color-success)]"
+              }`}
+            >
+              {confidence === "low" ? "Niedrig" : confidence === "medium" ? "Mittel" : "Hoch"}
+            </span>
+          </div>
+          <p className="text-sm text-gray-700 dark:text-gray-300 leading-relaxed">
+            {streamedText}
+            <span className="inline-block w-[1px] h-4 ml-0.5 bg-brand-ink animate-pulse" />
+          </p>
+          <div className="mt-2 flex flex-wrap gap-1">
+            <span className="text-xs text-gray-400">Quelle:</span>
+            {data.checklist.slice(0, 3).map((item) => (
+              <span
+                key={item.label}
+                className="text-xs text-gray-600 dark:text-gray-400 bg-white dark:bg-gray-800 px-1.5 py-0.5 rounded border border-gray-200 dark:border-gray-700"
+              >
+                {item.label.split(" ").slice(0, 3).join(" ")}...
+              </span>
+            ))}
+          </div>
+        </div>
+      )}
+
       <ul className="space-y-2">
         {data.checklist.map((item) => (
           <li key={item.label} className="flex items-center gap-2.5 text-sm">
-            <Checkbox
-              checked={item.done}
-              onCheckedChange={() => {}}
-              disabled={true}
-              className="h-5 w-5 rounded-full"
-            />
+            {item.done ? (
+              <SquareCheck size={20} className="text-[var(--color-success)] flex-shrink-0" />
+            ) : (
+              <Square size={20} className="text-gray-300 dark:text-gray-600 flex-shrink-0" />
+            )}
             <span
               className={
                 item.done ? "text-gray-700 dark:text-gray-300" : "text-gray-400 dark:text-gray-500"
