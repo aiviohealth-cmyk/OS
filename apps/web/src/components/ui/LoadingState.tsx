@@ -34,16 +34,20 @@ export function LoadingStateContainer({
     return <SkeletonGrid />;
   }
 
-  return (
-    <div className="space-y-4">
-      <SkeletonGrid />
-      {fallback || (
-        <div className="w-full bg-gray-200 rounded-full h-2">
-          <div className="bg-brand-ink h-2 rounded-full animate-pulse" style={{ width: "50%" }} />
-        </div>
-      )}
-    </div>
-  );
+  if (loadingState === "skeleton-progress") {
+    return (
+      <div className="space-y-4">
+        <SkeletonGrid />
+        {fallback || (
+          <div className="w-full bg-gray-200 rounded-full h-2">
+            <div className="bg-brand-ink h-2 rounded-full animate-pulse" style={{ width: "50%" }} />
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  return <>{children}</>;
 }
 
 export { useLoadingState };

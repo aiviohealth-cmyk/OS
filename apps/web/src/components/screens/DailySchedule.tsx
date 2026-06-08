@@ -156,7 +156,11 @@ const DailySchedule: React.FC = () => {
       </div>
 
       {/* Tasks List */}
-      <LoadingStateContainer startTime={loadStartTime}>
+      {schedule.loading ? (
+        <LoadingStateContainer startTime={loadStartTime}>
+          <div />
+        </LoadingStateContainer>
+      ) : (
         <div data-density="compact" className="px-4 py-4 space-y-3">
           {todaysTasks.length === 0 ? (
             <div className="text-center py-12">
@@ -193,7 +197,7 @@ const DailySchedule: React.FC = () => {
             ))
           )}
         </div>
-      </LoadingStateContainer>
+      )}
 
       {/* Floating Action Button Placeholder */}
       <div className="fixed bottom-6 right-6">
