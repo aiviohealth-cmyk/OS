@@ -2,13 +2,14 @@
 
 import { useOfflineSync } from "@/hooks/useOfflineSync";
 import { useSchedule } from "@/hooks/useSchedule";
-import React, { useState } from "react";
+import React, { useState, useMemo } from "react";
 import { Badge } from "../atoms/Badge";
 import { SyncErrorModal } from "../organisms/SyncErrorModal";
 import { TourCard } from "../organisms/TourCard";
 import { StatusPill } from "../ui/StatusPill";
 import { AIButton } from "../ui/AIButton";
-import { Sparkles, Loader2 } from "../icons/lucide-compat";
+import { LoadingStateContainer } from "../ui/LoadingState";
+import { Sparkles } from "../icons/lucide-compat";
 
 class ErrorBoundary extends React.Component<{ children: React.ReactNode }, { hasError: boolean }> {
   constructor(props: { children: React.ReactNode }) {
@@ -47,10 +48,19 @@ const DailySchedule: React.FC = () => {
   const [showSyncErrorModal, setShowSyncErrorModal] = useState(false);
   const [isRetrySyncing, setIsRetrySyncing] = useState(false);
   const [isPageInAnimating, setIsPageInAnimating] = useState(true);
+  const [loadStartTime] = useState(Date.now());
 
   const todaysTasks = schedule.getTodaysTasks();
   const completedCount = todaysTasks.filter((t) => t.status === "completed").length;
   const totalTime = todaysTasks.reduce((sum, t) => sum + t.duration, 0);
+
+  const greeting = useMemo(() => {
+    const hour = new Date().getHours();
+    if (hour >= 5 && hour < 11) return "Guten Morgen";
+    if (hour >= 11 && hour < 17) return "Guten Tag";
+    if (hour >= 17 && hour < 22) return "Guten Abend";
+    return "Hallo";
+  }, []);
 
   const handleStartTour = (taskId: string) => {
     schedule.updateTaskStatus(taskId, "in-progress");
@@ -95,7 +105,7 @@ const DailySchedule: React.FC = () => {
           <div className="flex items-center justify-between">
             <div>
               <h1 className="text-h1 font-bold text-primary-600 dark:text-[var(--dark-text)]">
-                Mein Tag <StatusPill status="active" size="sm" />
+                {greeting} <StatusPill status="active" size="sm" />
               </h1>
               <p className="text-caption text-slate-600 dark:text-[var(--dark-text)] mt-1">
                 {new Date().toLocaleDateString("de-DE", {
@@ -146,46 +156,44 @@ const DailySchedule: React.FC = () => {
       </div>
 
       {/* Tasks List */}
-      <div data-density="compact" className="px-4 py-4 space-y-3">
-        {schedule.loading ? (
-          <div className="flex flex-col items-center justify-center py-12">
-            <Loader2 className="animate-spin text-brand-ink w-6 h-6" />
-          </div>
-        ) : todaysTasks.length === 0 ? (
-          <div className="text-center py-12">
-            <p className="text-body text-brand-ink dark:text-[var(--dark-text)]">
-              Keine Termine für heute geplant
-            </p>
-          </div>
-        ) : (
-          todaysTasks.map((task, index) => (
-            <div
-              key={task.id}
-              className="touch-target-aware"
-              style={{ transitionDelay: `${40 + index * 40}ms` }}
-            >
-              <TourCard
-                task={task}
-                isSelected={expandedTaskId === task.id}
-                onSelect={() => setExpandedTaskId(expandedTaskId === task.id ? null : task.id)}
-                onStart={() => handleStartTour(task.id)}
-              />
-
-              {/* Expanded Task Details */}
-              {expandedTaskId === task.id && task.status === "in-progress" && (
-                <div className="mt-3 p-4 bg-primary-50 dark:bg-primary-950 rounded-md border border-primary-200 dark:border-primary-800">
-                  <p className="text-body font-medium text-primary-900 dark:text-primary-100">
-                    ⏱ Tour läuft...
-                  </p>
-                  <p className="text-caption text-primary-700 dark:text-primary-300 mt-1">
-                    Tippen Sie auf die Doku-Schaltfläche, um die Pflegeleistung zu dokumentieren
-                  </p>
-                </div>
-              )}
+      <LoadingStateContainer startTime={loadStartTime}>
+        <div data-density="compact" className="px-4 py-4 space-y-3">
+          {todaysTasks.length === 0 ? (
+            <div className="text-center py-12">
+              <p className="text-body text-brand-ink dark:text-[var(--dark-text)]">
+                Keine Termine für heute geplant
+              </p>
             </div>
-          ))
-        )}
-      </div>
+          ) : (
+            todaysTasks.map((task, index) => (
+              <div
+                key={task.id}
+                className="touch-target-aware"
+                style={{ transitionDelay: `${40 + index * 40}ms` }}
+              >
+                <TourCard
+                  task={task}
+                  isSelected={expandedTaskId === task.id}
+                  onSelect={() => setExpandedTaskId(expandedTaskId === task.id ? null : task.id)}
+                  onStart={() => handleStartTour(task.id)}
+                />
+
+                {/* Expanded Task Details */}
+                {expandedTaskId === task.id && task.status === "in-progress" && (
+                  <div className="mt-3 p-4 bg-primary-50 dark:bg-primary-950 rounded-md border border-primary-200 dark:border-primary-800">
+                    <p className="text-body font-medium text-primary-900 dark:text-primary-100">
+                      ⏱ Tour läuft...
+                    </p>
+                    <p className="text-caption text-primary-700 dark:text-primary-300 mt-1">
+                      Tippen Sie auf die Doku-Schaltfläche, um die Pflegeleistung zu dokumentieren
+                    </p>
+                  </div>
+                )}
+              </div>
+            ))
+          )}
+        </div>
+      </LoadingStateContainer>
 
       {/* Floating Action Button Placeholder */}
       <div className="fixed bottom-6 right-6">
