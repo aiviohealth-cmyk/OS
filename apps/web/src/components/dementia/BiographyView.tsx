@@ -3,6 +3,8 @@
 import { useState, useEffect } from "react";
 import { getBiography } from "@/lib/api/dementia";
 import type { Biography as BiographyType } from "@/types/dementia";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { User } from "lucide-react";
 
 interface BiographyViewProps {
   clientId: string;
@@ -37,16 +39,13 @@ export function BiographyView({ clientId, onEdit }: BiographyViewProps) {
 
   if (!biography || !biography.content) {
     return (
-      <div className="p-4 text-center">
-        <p className="text-sm text-gray-500 mb-3">Keine Biografie vorhanden</p>
-        <button
-          type="button"
-          onClick={onEdit}
-          className="text-sm font-medium text-[var(--brand-ink)] hover:text-[var(--brand-slate)]"
-        >
-          Biografie erstellen +
-        </button>
-      </div>
+      <EmptyState
+        emptyStateType="first-use"
+        icon={User}
+        title="Biografie"
+        description="Noch keine Biografie vorhanden. Erfasse die Biografie für eine personenzentrierte Pflege."
+        action={{ label: "Biografie erstellen +", onClick: () => onEdit?.() }}
+      />
     );
   }
 

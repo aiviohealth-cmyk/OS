@@ -2,8 +2,10 @@
 
 import { useToast } from "@/components/ui/Toaster";
 import { useEffect, useState } from "react";
+import { ClipboardList, User } from "lucide-react";
 import { ReassessmentBadge } from "./ReassessmentBadge";
 import { ÜberleitungWizard } from "./UberleitungWizard";
+import { EmptyState } from "@/components/ui/EmptyState";
 
 interface DementiaAssessment {
   id: string;
@@ -341,7 +343,12 @@ export function DemenzBiografieTab({ patientId }: { patientId: string }) {
             <div>
               <h3 className="text-sm font-semibold mb-2">Verlauf</h3>
               {assessments.length === 0 ? (
-                <p className="text-sm text-gray-500">Noch keine Assessments erfasst</p>
+                <EmptyState
+                  icon={ClipboardList}
+                  title="Keine Assessments"
+                  description="Noch keine Demenz-Assessments erfasst. Das erste Assessment liefert die Baseline für den weiteren Verlauf."
+                  emptyStateType="empty-list"
+                />
               ) : (
                 <div className="space-y-2">
                   {assessments.map((assessment) => (
@@ -372,49 +379,63 @@ export function DemenzBiografieTab({ patientId }: { patientId: string }) {
           </div>
         )}
 
-        {activeSubTab === "biography" && (
-          <form onSubmit={handleSaveBiography} className="space-y-4">
-            <div>
-              <label htmlFor="bezugsperson" className="block text-sm font-medium text-gray-700">
-                Bezugsperson
-              </label>
-              <input
-                id="bezugsperson"
-                type="text"
-                value={biographyForm.bezugsperson_name}
-                onChange={(e) =>
-                  setBiographyForm({ ...biographyForm, bezugsperson_name: e.target.value })
-                }
-                className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-[var(--brand-ink)] focus:ring-[var(--brand-ink)] sm:text-sm"
-                placeholder="Name der Bezugsperson"
-              />
-            </div>
+        {activeSubTab === "biography" &&
+          (!biography || !biography.biografie_text ? (
+            <EmptyState
+              icon={User}
+              title="Biografie & Beziehung"
+              description="Noch keine biografischen Informationen erfasst. Die Biografie hilft, die Person hinter der Pflegebedürftigkeit zu verstehen."
+              action={{
+                label: "Biografie erstellen +",
+                onClick: () => {
+                  setBiographyForm({ biografie_text: "", bezugsperson_name: "" });
+                },
+              }}
+              emptyStateType="first-use"
+            />
+          ) : (
+            <form onSubmit={handleSaveBiography} className="space-y-4">
+              <div>
+                <label htmlFor="bezugsperson" className="block text-sm font-medium text-gray-700">
+                  Bezugsperson
+                </label>
+                <input
+                  id="bezugsperson"
+                  type="text"
+                  value={biographyForm.bezugsperson_name}
+                  onChange={(e) =>
+                    setBiographyForm({ ...biographyForm, bezugsperson_name: e.target.value })
+                  }
+                  className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-[var(--brand-ink)] focus:ring-[var(--brand-ink)] sm:text-sm"
+                  placeholder="Name der Bezugsperson"
+                />
+              </div>
 
-            <div>
-              <label htmlFor="biografie-text" className="block text-sm font-medium text-gray-700">
-                Biografie & Beziehungsgestaltung
-              </label>
-              <textarea
-                id="biografie-text"
-                value={biographyForm.biografie_text}
-                onChange={(e) =>
-                  setBiographyForm({ ...biographyForm, biografie_text: e.target.value })
-                }
-                className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-[var(--brand-ink)] focus:ring-[var(--brand-ink)] sm:text-sm"
-                rows={8}
-                placeholder="Biografische Informationen, Vorlieben, Gewohnheiten, wichtige Beziehungen..."
-              />
-            </div>
+              <div>
+                <label htmlFor="biografie-text" className="block text-sm font-medium text-gray-700">
+                  Biografie & Beziehungsgestaltung
+                </label>
+                <textarea
+                  id="biografie-text"
+                  value={biographyForm.biografie_text}
+                  onChange={(e) =>
+                    setBiographyForm({ ...biographyForm, biografie_text: e.target.value })
+                  }
+                  className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-[var(--brand-ink)] focus:ring-[var(--brand-ink)] sm:text-sm"
+                  rows={8}
+                  placeholder="Biografische Informationen, Vorlieben, Gewohnheiten, wichtige Beziehungen..."
+                />
+              </div>
 
-            <button
-              type="submit"
-              disabled={saving}
-              className="inline-flex justify-center py-2 px-4 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-[var(--brand-ink)] hover:bg-[var(--brand-slate)] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[var(--brand-ink)] disabled:opacity-50"
-            >
-              {saving ? "Speichere..." : "Speichern"}
-            </button>
-          </form>
-        )}
+              <button
+                type="submit"
+                disabled={saving}
+                className="inline-flex justify-center py-2 px-4 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-[var(--brand-ink)] hover:bg-[var(--brand-slate)] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[var(--brand-ink)] disabled:opacity-50"
+              >
+                {saving ? "Speichere..." : "Speichern"}
+              </button>
+            </form>
+          ))}
       </div>
     </div>
   );
