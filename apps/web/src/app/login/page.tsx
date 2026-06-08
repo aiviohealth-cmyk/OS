@@ -80,7 +80,7 @@ function LoginForm() {
   return (
     <form
       onSubmit={handleSubmit}
-      className="bg-white rounded-2xl border border-gray-200 p-6 space-y-4 shadow-[var(--elev-1)]"
+      className="bg-white rounded-2xl border border-gray-200 p-6 space-y-4 shadow-elev-1"
     >
       <h2 className="text-lg font-semibold text-gray-800">Anmelden</h2>
 
@@ -198,7 +198,7 @@ export default function LoginPage() {
 
         <Suspense
           fallback={
-            <div className="bg-white rounded-2xl border border-gray-200 p-6 space-y-4 shadow-[var(--elev-1)]">
+            <div className="bg-white rounded-2xl border border-gray-200 p-6 space-y-4 shadow-elev-1">
               <div className="h-6 w-24 bg-gray-200 rounded animate-pulse" />
               <div className="space-y-1">
                 <div className="h-4 w-40 bg-gray-200 rounded animate-pulse" />
