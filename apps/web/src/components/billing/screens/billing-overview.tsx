@@ -168,7 +168,7 @@ export function BillingOverviewScreen({
         </div>
 
         {/* KPI Cards - Brand Guide v1.0.11 compliant */}
-        {loadingState === "spinner" ? (
+        {loadingState === "skeleton" || loadingState === "skeleton-progress" ? (
           <div className="grid grid-cols-2 gap-3">
             {Array.from({ length: 4 }).map((_, i) => (
               // biome-ignore lint/suspicious/noArrayIndexKey: static skeleton placeholders never reorder
@@ -190,7 +190,7 @@ export function BillingOverviewScreen({
                 Fehlerquote
               </div>
               <div className="text-[32px] font-bold text-[var(--status-live-text)]">
-                {(dashboard?.errorRate ?? 0) * 100}
+                {((dashboard?.errorRate ?? 0) * 100).toFixed(1)}%
               </div>
             </div>
             <div className="p-3 bg-[var(--status-waiting-bg)] rounded-lg border border-[var(--status-waiting-border)]">
@@ -240,7 +240,12 @@ export function BillingOverviewScreen({
             description="Leistungen erfassen und Abrechnung starten"
             action={{
               label: "Leistung erfassen",
-              onClick: () => {},
+              onClick: () => {
+                // Navigate to service recording
+                const yearParam = String(currentYear);
+                const monthParam = String(currentMonth).padStart(2, "0");
+                window.location.href = `/leistungen/${yearParam}-${monthParam}`;
+              },
             }}
             emptyStateType="empty-list"
           />

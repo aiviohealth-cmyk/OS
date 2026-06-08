@@ -45,16 +45,17 @@
   --toggle-track-off: #cbd5e1;
   --toggle-thumb: #ffffff;
 
-  /* AI Gradient (ONLY for .btn-ai) */
+  /* AI Gradient (ONLY for .btn-ai) — BG v1.0.16 */
   --ai-gradient: linear-gradient(
     135deg,
-    #ff00ff 0%,
-    #ff0000 16.7%,
-    #ff8c00 33.3%,
-    #ffff00 50%,
-    #00ff00 66.7%,
-    #00ffff 83.3%,
-    #0000ff 100%
+    #ff006e 0%,
+    #ff4500 14.3%,
+    #ff9900 28.6%,
+    #ffd700 42.9%,
+    #00dd44 57.1%,
+    #00bbff 71.4%,
+    #7b2fff 85.7%,
+    #ff006e 100%
   );
 
   /* Qualification Palette (Hebel 4) */
