@@ -1,7 +1,16 @@
 "use client";
 
 import type { RevenueChartEntry } from "@/lib/api/reporting";
-import { Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import {
+  Area,
+  AreaChart,
+  Line,
+  LineChart,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
 
 function fmtEur(n: number): string {
   return new Intl.NumberFormat("de-DE", {
@@ -25,9 +34,9 @@ export function ISTSparkline({ data, height = 110 }: Props) {
         Umsatzverlauf IST
       </h3>
       <ResponsiveContainer width="100%" height={height}>
-        <LineChart data={nonZero} margin={{ top: 4, right: 4, left: 0, bottom: 0 }}>
+        <AreaChart data={nonZero} margin={{ top: 4, right: 4, left: 0, bottom: 0 }}>
           <XAxis dataKey="month" tick={{ fontSize: 10 }} />
-          <YAxis hide tickFormatter={(v) => `${Math.round(v / 1000)}k`} />
+          <YAxis hide tickFormatter={(v) => `${Math.round(v / 1000)}k`} domain={[0, "auto"]} />
           <Tooltip
             formatter={(v: number, name: string) => {
               if (name === "ist") return [fmtEur(v), "IST"];
@@ -36,13 +45,15 @@ export function ISTSparkline({ data, height = 110 }: Props) {
               return [fmtEur(v), ""];
             }}
           />
-          <Line
+          <Area
             type="monotone"
             dataKey="ist"
             name="ist"
-            stroke="var(--chart-series-1)"
+            stroke="var(--brand-ink)"
             strokeWidth={2}
-            dot={{ r: 3, fill: "var(--chart-series-1)" }}
+            fill="var(--brand-ink)"
+            fillOpacity={0.1}
+            dot={{ r: 3, fill: "var(--brand-ink)" }}
             activeDot={{ r: 5 }}
           />
           <Line
@@ -61,7 +72,7 @@ export function ISTSparkline({ data, height = 110 }: Props) {
             strokeWidth={1.5}
             dot={false}
           />
-        </LineChart>
+        </AreaChart>
       </ResponsiveContainer>
     </div>
   );
