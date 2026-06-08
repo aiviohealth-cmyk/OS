@@ -168,38 +168,44 @@ export function BillingOverviewScreen({
         </div>
 
         {/* KPI Cards - Brand Guide v1.0.11 compliant */}
-        {loadingState === "idle" || loadingState === "spinner" ? (
+        {loadingState === "spinner" ? (
           <div className="grid grid-cols-2 gap-3">
             {Array.from({ length: 4 }).map((_, i) => (
               // biome-ignore lint/suspicious/noArrayIndexKey: static skeleton placeholders never reorder
-              <div key={i} className="p-3 bg-gray-200 rounded-lg animate-pulse min-h-[80px]" />
+              <div key={i} className="p-3 bg-gray-200 rounded-lg skeleton-shimmer min-h-[80px]" />
             ))}
           </div>
         ) : (
           <div className="grid grid-cols-2 gap-3">
             <div className="p-3 bg-[var(--brand-mist)] rounded-lg border border-gray-200">
-              <div className="text-xs text-gray-600 mb-1">Offene Forderungen</div>
-              <div className="text-2xl font-bold text-[var(--brand-ink)]">
+              <div className="text-xs uppercase tracking-[0.04em] font-medium text-gray-600 mb-1">
+                Offene Forderungen
+              </div>
+              <div className="text-[32px] font-bold text-[var(--brand-ink)]">
                 {dashboard?.openClaims}
               </div>
             </div>
             <div className="p-3 bg-[var(--status-live-bg)] rounded-lg border border-[var(--status-live-border)]">
-              <div className="text-xs text-[var(--status-live-text)] mb-1">Fehlerquote</div>
-              <div className="text-2xl font-bold text-[var(--status-live-text)]">
+              <div className="text-xs uppercase tracking-[0.04em] font-medium text-[var(--status-live-text)] mb-1">
+                Fehlerquote
+              </div>
+              <div className="text-[32px] font-bold text-[var(--status-live-text)]">
                 {(dashboard?.errorRate ?? 0) * 100}
               </div>
             </div>
             <div className="p-3 bg-[var(--status-waiting-bg)] rounded-lg border border-[var(--status-waiting-border)]">
-              <div className="text-xs text-[var(--status-waiting-text)] mb-1">
+              <div className="text-xs uppercase tracking-[0.04em] font-medium text-[var(--status-waiting-text)] mb-1">
                 Ausstehende Kassen
               </div>
-              <div className="text-2xl font-bold text-[var(--status-waiting-text)]">
+              <div className="text-[32px] font-bold text-[var(--status-waiting-text)]">
                 {dashboard?.awaitingCassettes}
               </div>
             </div>
             <div className="p-3 bg-[var(--status-conflict-bg)] rounded-lg border border-[var(--status-conflict-border)]">
-              <div className="text-xs text-[var(--status-conflict-text)] mb-1">Abgelehnt</div>
-              <div className="text-2xl font-bold text-[var(--status-conflict-text)]">
+              <div className="text-xs uppercase tracking-[0.04em] font-medium text-[var(--status-conflict-text)] mb-1">
+                Abgelehnt
+              </div>
+              <div className="text-[32px] font-bold text-[var(--status-conflict-text)]">
                 {dashboard?.rejectedCount}
               </div>
             </div>
@@ -215,7 +221,19 @@ export function BillingOverviewScreen({
           </div>
         )}
 
-        {claims && claims.length === 0 && (
+        {loadingState === "skeleton" && (
+          <div className="space-y-3">
+            {Array.from({ length: 5 }).map((_, i) => (
+              <div
+                // biome-ignore lint/suspicious/noArrayIndexKey: static skeleton placeholders
+                key={i}
+                className="p-4 border border-gray-200 rounded-lg bg-gray-200 skeleton-shimmer min-h-[120px]"
+              />
+            ))}
+          </div>
+        )}
+
+        {claims && claims.length === 0 && loadingState !== "skeleton" && (
           <EmptyState
             icon={FileText}
             title={`Noch keine Abrechnungen für ${monthName}`}
@@ -228,70 +246,72 @@ export function BillingOverviewScreen({
           />
         )}
 
-        <div className="space-y-3">
-          {claims?.map((claim) => {
-            const leistungsgrundlage = claim.leistungsgrundlage || "sgb11";
-            const pillStyle = getLeistungsgrundlagePill(leistungsgrundlage);
+        {loadingState !== "skeleton" && loadingState !== "spinner" && (
+          <div className="space-y-3">
+            {claims?.map((claim) => {
+              const leistungsgrundlage = claim.leistungsgrundlage || "sgb11";
+              const pillStyle = getLeistungsgrundlagePill(leistungsgrundlage);
 
-            return (
-              <button
-                key={claim.id}
-                type="button"
-                onClick={() => onSelectClaim?.(claim.id)}
-                onKeyDown={(e) => e.key === "Enter" && onSelectClaim?.(claim.id)}
-                className="w-full text-left p-4 border border-gray-200 rounded-lg hover:border-[var(--brand-ink)] hover:bg-[var(--brand-mist)] transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)] focus:ring-offset-2 focus:ring-offset-white min-h-[44px]"
-              >
-                <div className="flex items-start justify-between mb-3">
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-2 mb-1">
-                      <div className="font-semibold text-[var(--brand-ink)] truncate">
-                        Patient {claim.patientId.substring(0, 8)}
+              return (
+                <button
+                  key={claim.id}
+                  type="button"
+                  onClick={() => onSelectClaim?.(claim.id)}
+                  onKeyDown={(e) => e.key === "Enter" && onSelectClaim?.(claim.id)}
+                  className="w-full text-left p-4 border border-gray-200 rounded-lg hover:border-[var(--brand-ink)] hover:bg-[var(--brand-mist)] transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)] focus:ring-offset-2 focus:ring-offset-white min-h-[44px]"
+                >
+                  <div className="flex items-start justify-between mb-3">
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-2 mb-1">
+                        <div className="font-semibold text-[var(--brand-ink)] truncate">
+                          Patient {claim.patientId.substring(0, 8)}
+                        </div>
+                        {/* Hebel 6: Leistungsgrundlagen-Outline-Pille mit §-Sigel */}
+                        <span
+                          className={`px-2 py-0.5 text-xs font-medium border rounded-full bg-white flex-shrink-0 ${pillStyle.className}`}
+                        >
+                          <span className="font-semibold">§</span> {pillStyle.label}
+                        </span>
                       </div>
-                      {/* Hebel 6: Leistungsgrundlagen-Outline-Pille mit §-Sigel */}
-                      <span
-                        className={`px-2 py-0.5 text-xs font-medium border rounded-full bg-white flex-shrink-0 ${pillStyle.className}`}
-                      >
-                        <span className="font-semibold">§</span> {pillStyle.label}
-                      </span>
+                      <div className="text-sm text-gray-600 truncate">
+                        {claim.kostentraegerName || claim.kostentraegerIk}
+                      </div>
                     </div>
-                    <div className="text-sm text-gray-600 truncate">
-                      {claim.kostentraegerName || claim.kostentraegerIk}
-                    </div>
+                    <span
+                      className={`px-2.5 py-1 rounded text-xs font-medium whitespace-nowrap border ${getStatusColor(
+                        claim.status
+                      )}`}
+                    >
+                      {getStatusLabel(claim.status)}
+                    </span>
                   </div>
-                  <span
-                    className={`px-2.5 py-1 rounded text-xs font-medium whitespace-nowrap border ${getStatusColor(
-                      claim.status
-                    )}`}
-                  >
-                    {getStatusLabel(claim.status)}
-                  </span>
-                </div>
 
-                <div className="flex items-center justify-between text-sm">
-                  <div className="font-medium text-[var(--brand-ink)] flex items-center gap-1.5">
-                    <Euro
-                      size={16}
-                      className={
-                        claim.totalCents >= 0
-                          ? "text-[var(--status-success-text)]"
-                          : "text-[var(--status-danger-text)]"
-                      }
-                    />
-                    {(claim.totalCents / 100).toLocaleString("de-DE", {
-                      style: "currency",
-                      currency: "EUR",
-                    })}
-                  </div>
-                  {claim.status === "draft" && (
-                    <div className="text-xs bg-[var(--status-conflict-bg)] text-[var(--status-conflict-text)] px-2 py-1 rounded border border-[var(--status-conflict-border)]">
-                      ⚠ Fehler prüfen
+                  <div className="flex items-center justify-between text-sm">
+                    <div className="font-medium text-[var(--brand-ink)] flex items-center gap-1.5">
+                      <Euro
+                        size={16}
+                        className={
+                          claim.totalCents >= 0
+                            ? "text-[var(--status-success-text)]"
+                            : "text-[var(--status-danger-text)]"
+                        }
+                      />
+                      {(claim.totalCents / 100).toLocaleString("de-DE", {
+                        style: "currency",
+                        currency: "EUR",
+                      })}
                     </div>
-                  )}
-                </div>
-              </button>
-            );
-          })}
-        </div>
+                    {claim.status === "draft" && (
+                      <div className="text-xs bg-[var(--status-conflict-bg)] text-[var(--status-conflict-text)] px-2 py-1 rounded border border-[var(--status-conflict-border)]">
+                        ⚠ Fehler prüfen
+                      </div>
+                    )}
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        )}
       </div>
 
       {/* Footer with actions - Brand Guide v1.0.11 compliant */}
