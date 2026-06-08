@@ -40,7 +40,7 @@ export default function ReportingPage() {
       </div>
 
       {/* Tab content */}
-      <div className="px-4 sm:px-6 py-6 max-w-5xl">
+      <div key={activeTab} className="tab-content-enter px-4 sm:px-6 py-6 max-w-5xl">
         {activeTab === "umsatz" && <RevenueOverviewTab />}
         {activeTab === "mdqpr" && <MDQPRReportsTab />}
       </div>

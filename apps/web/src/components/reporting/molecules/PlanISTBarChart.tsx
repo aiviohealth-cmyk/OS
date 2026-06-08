@@ -37,6 +37,7 @@ export function PlanISTBarChart({ data, height = 220 }: Props) {
           <CartesianGrid strokeDasharray="3 3" stroke="var(--chart-grid)" />
           <XAxis dataKey="month" tick={{ fill: "var(--chart-axis)", fontSize: 11 }} />
           <YAxis
+            domain={[0, "auto"]}
             tick={{ fill: "var(--chart-axis)", fontSize: 11 }}
             tickFormatter={(v) => `${Math.round(v / 1000)}k`}
             width={36}
