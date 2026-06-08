@@ -514,3 +514,23 @@
 .kpi-card-stagger {
   animation: kpiCardIn 200ms ease-out both;
 }
+
+/* Kap.25 AI Streaming - Cursor blink animation */
+@keyframes ai-cursor-blink {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Kap.25 AI Streaming - Token fade-in */
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
