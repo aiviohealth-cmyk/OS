@@ -121,6 +121,45 @@ function classifyAlert(alert) {
     };
   }
 
+  if (alertname === "AivioMigrationFailed") {
+    return {
+      action: "cto_direct",
+      priority: "critical",
+      title: `[Prod] Migration-Pod fehlgeschlagen: ${alert.labels.pod ?? "unknown"}`,
+      description: `**AlertManager Alert — CRITICAL**\n\n${summary}\n\n${description}\n\nNamespace: \`${alert.labels.namespace ?? "?"}\`\n\nCTO: Logs prüfen mit \`kubectl logs -n ${alert.labels.namespace ?? "aivio-staging"} ${alert.labels.pod ?? "<pod>"}\``,
+      assigneeAgentId: PAPERCLIP_AGENT_ID,
+    };
+  }
+
+  if (alertname === "AivioAPIDown") {
+    return {
+      action: "cto_direct",
+      priority: "critical",
+      title: `[Prod] API hat 0 verfügbare Replicas — Production down`,
+      description: `**AlertManager Alert — CRITICAL**\n\n${summary}\n\n${description}\n\nProduction API ist seit 5+ Minuten nicht verfügbar. Runbook: docs/runbooks/production-crashloop.md`,
+      assigneeAgentId: PAPERCLIP_AGENT_ID,
+    };
+  }
+
+  // Handles production_deploy_failed and health_check_failed events from GitHub Actions
+  if (
+    alert.labels.event === "production_deploy_failed" ||
+    alert.labels.event === "health_check_failed" ||
+    alertname === "production_deploy_failed" ||
+    alertname === "health_check_failed"
+  ) {
+    const isHealthCheck = (alert.labels.event ?? alertname ?? "").includes("health_check");
+    return {
+      action: "cto_direct",
+      priority: "critical",
+      title: isHealthCheck
+        ? `[Prod] Health-Check fehlgeschlagen: api.aivio.health nicht erreichbar`
+        : `[Prod] Production Deploy fehlgeschlagen`,
+      description: `**GitHub Actions Alert — CRITICAL**\n\n${summary || alertname}\n\n${description || alert.annotations?.logs || "Keine Details"}\n\nCTO: Sofort GitHub Actions run prüfen.`,
+      assigneeAgentId: PAPERCLIP_AGENT_ID,
+    };
+  }
+
   // Default: unknown alert
   return {
     action: "cto_direct",

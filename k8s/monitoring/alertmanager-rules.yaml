@@ -40,17 +40,49 @@ spec:
             description: "p95 latency is {{ $value }}ms — threshold 500ms."
 
         - alert: AivioPodCrashLoop
+          # Fires within ~3-4 min of a pod entering CrashLoopBackOff (GRAAAAAA-4907 post-mortem).
+          # Old rule: increase(restarts[1h]) > 5 — fired after 1h+ minimum. This replaces it.
           expr: |
-            increase(kube_pod_container_status_restarts_total{
-              namespace=~"aivio-.*"
-            }[1h]) > 5
+            kube_pod_container_status_waiting_reason{
+              namespace=~"aivio-.*",
+              reason="CrashLoopBackOff"
+            } == 1
+          for: 3m
+          labels:
+            severity: critical
+            team: infrastructure
+          annotations:
+            summary: "Pod {{ $labels.pod }} is crash-looping in {{ $labels.namespace }}"
+            description: "Container {{ $labels.container }} in pod {{ $labels.pod }} ({{ $labels.namespace }}) has been in CrashLoopBackOff for 3+ minutes. Check logs: kubectl logs -n {{ $labels.namespace }} {{ $labels.pod }} --previous"
+
+        - alert: AivioMigrationFailed
+          expr: |
+            kube_pod_status_phase{
+              namespace=~"aivio-.*",
+              pod=~"aivio-migrate-.*",
+              phase="Failed"
+            } == 1
+          for: 1m
+          labels:
+            severity: critical
+            team: backend
+          annotations:
+            summary: "Migration pod {{ $labels.pod }} failed in {{ $labels.namespace }}"
+            description: "Migration pod {{ $labels.pod }} in {{ $labels.namespace }} exited with failure. Check logs: kubectl logs -n {{ $labels.namespace }} {{ $labels.pod }}"
+
+        - alert: AivioAPIDown
+          expr: |
+            kube_deployment_status_replicas_available{
+              namespace="aivio-production",
+              deployment="aivio-api"
+            } == 0
           for: 5m
           labels:
             severity: critical
             team: infrastructure
           annotations:
-            summary: "Pod {{ $labels.pod }} is crash-looping"
-            description: "{{ $labels.pod }} in {{ $labels.namespace }} restarted {{ $value }} times in the last hour."
+            summary: "AIvio production API has 0 available replicas"
+            description: "Deployment aivio-api in aivio-production has had 0 available replicas for 5+ minutes. External health endpoint https://api.aivio.health/health is likely unreachable."
 
         - alert: AivioHighLLMCost
           expr: |

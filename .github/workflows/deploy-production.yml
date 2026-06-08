@@ -148,3 +148,28 @@ jobs:
           sleep 30
           curl -f https://api.aivio.health/health || exit 1
           echo "Production deployment verified ✅"
+
+      - name: Alert Paperclip on deploy/migration failure
+        if: failure()
+        env:
+          PAPERCLIP_CRASHLOOP_SECRET: ${{ secrets.PAPERCLIP_CRASHLOOP_WEBHOOK_SECRET }}
+          PAPERCLIP_API_URL: ${{ secrets.PAPERCLIP_API_URL }}
+        run: |
+          if [ -z "$PAPERCLIP_CRASHLOOP_SECRET" ] || [ -z "$PAPERCLIP_API_URL" ]; then
+            echo "Paperclip secrets not configured — skipping alert"
+            exit 0
+          fi
+          PAYLOAD=$(jq -n \
+            --arg event "production_deploy_failed" \
+            --arg pod_name "aivio-api" \
+            --arg restart_count "0" \
+            --arg sha "${{ github.ref_name }}" \
+            --arg branch "main" \
+            --arg logs "Production deploy failed (tag: ${{ github.ref_name }}). Migration or rollout error. Check GitHub Actions run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" \
+            '{event:$event,pod_name:$pod_name,restart_count:$restart_count,sha:$sha,branch:$branch,logs:$logs}')
+          curl -sfL -X POST "${PAPERCLIP_API_URL}/api/routine-triggers/public/8465f90e2f633c08f6af379b/fire" \
+            -H "Authorization: Bearer ${PAPERCLIP_CRASHLOOP_SECRET}" \
+            -H "Content-Type: application/json" \
+            -d "$PAYLOAD" \
+            && echo "Paperclip alert sent" \
+            || echo "Paperclip alert failed (non-blocking)"
