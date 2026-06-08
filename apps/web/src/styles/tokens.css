@@ -225,11 +225,12 @@
   --motion-active: 1400ms;
   --motion-ambient: 2400ms;
 
-  /* Density Mode Tokens — Kap.27 (GRAAAAAA-4796 Fix 2) */
-  --row-height: 48px;
-  --row-padding-y: 10px;
-  --row-font-size: 14px;
-  --row-gap: 12px;
+  /* Density Mode Tokens — Kap.27 BG v1.0.16 (GRAAAAAA-4816 Fix 2) */
+  /* compact is the default for desktop; acceptance: getPropertyValue('--row-height') = '32px' */
+  --row-height: 32px;
+  --row-padding-y: 6px;
+  --row-font-size: 13px;
+  --row-gap: 8px;
 }
 
 /* Rainbow Gradient Border Button Style — for KI-Tourenplanung */

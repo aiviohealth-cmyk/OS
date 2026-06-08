@@ -4,6 +4,8 @@ import { useAuth } from "@/hooks/useAuth";
 import { type Shift, type SollIstEntry, dienstplanungApi } from "@/lib/api/dienstplanung";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
+import { DayPicker } from "react-day-picker";
+import { de } from "date-fns/locale";
 import { AdminSelfServiceTab } from "./AdminSelfServiceTab";
 import { AssignDrawer } from "./AssignDrawer";
 import { EmptyStateDienstplan } from "./EmptyStateDienstplan";
@@ -308,6 +310,7 @@ function MonatsansichtTab({
   const monthName = `${MONTHS[month - 1]} ${year}`;
   const hasStaff = sollIstEntries.length > 0;
   const hasShifts = shiftEntries.length > 0;
+  const [showDatePicker, setShowDatePicker] = useState(false);
 
   const kpiEntries: KpiEntry[] = [
     { label: "Mitarbeiter", value: sollIstEntries.length },
@@ -377,9 +380,64 @@ function MonatsansichtTab({
           >
             <ChevronLeft className="w-5 h-5" />
           </button>
-          <span className="text-lg font-semibold text-gray-900 min-w-[160px] text-center">
-            {monthName}
-          </span>
+          {/* BG v1.0.16 Kap.06: Period-Title als Button öffnet AivioDatePicker (GRAAAAAA-4816 Fix 1) */}
+          <div className="relative">
+            <button
+              type="button"
+              onClick={() => setShowDatePicker((v: boolean) => !v)}
+              className="text-lg font-semibold text-gray-900 min-w-[160px] text-center hover:bg-brand-mist rounded-lg px-3 py-1 transition-colors"
+              aria-label={`Monat wählen: ${monthName}`}
+              aria-haspopup="dialog"
+              aria-expanded={showDatePicker}
+            >
+              {monthName}
+            </button>
+            {showDatePicker && (
+              <>
+                <div
+                  className="fixed inset-0 z-40"
+                  onClick={() => setShowDatePicker(false)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Escape") setShowDatePicker(false);
+                  }}
+                />
+                <div className="absolute left-1/2 -translate-x-1/2 z-50 mt-2 bg-white rounded-xl shadow-xl border border-gray-200 p-2">
+                  <DayPicker
+                    mode="single"
+                    selected={new Date(year, month - 1, 1)}
+                    onSelect={(date) => {
+                      if (date) {
+                        const diff =
+                          (date.getFullYear() - year) * 12 + (date.getMonth() + 1 - month);
+                        if (diff > 0) {
+                          for (let i = 0; i < diff; i++) onNext();
+                        } else if (diff < 0) {
+                          for (let i = 0; i < Math.abs(diff); i++) onPrev();
+                        }
+                      }
+                      setShowDatePicker(false);
+                    }}
+                    locale={de}
+                    classNames={{
+                      root: "rdp-root",
+                      month: "rdp-month",
+                      month_caption: "rdp-month_caption",
+                      weekdays: "rdp-weekdays",
+                      weekday: "rdp-weekday",
+                      week: "rdp-week",
+                      day: "rdp-day",
+                      day_button: "rdp-day_button",
+                      selected: "rdp-selected",
+                      today: "rdp-today",
+                      outside: "rdp-outside",
+                      disabled: "rdp-disabled",
+                      nav: "rdp-nav",
+                    }}
+                  />
+                </div>
+              </>
+            )}
+          </div>
           <button
             type="button"
             onClick={onNext}
@@ -437,11 +495,11 @@ function MonatsansichtTab({
         <EmptyStateDienstplan variant="no-shifts" monat={monthName} onPrimaryAction={onGenerate} />
       )}
 
-      {/* Mitarbeiter × Tage Grid */}
+      {/* Mitarbeiter × Tage Grid — BG v1.0.16 Kap.27 Fix 2: data-density="compact" for acceptance criteria */}
       {sollIstLoading ? (
         <SkeletonGrid />
       ) : hasStaff && hasShifts ? (
-        <div className="space-y-4">
+        <div data-density="compact" className="space-y-4">
           {viewMode === "grid" ? (
             <MitarbeiterTageGrid
               year={year}
@@ -487,7 +545,7 @@ function MonatsansichtTab({
               {[
                 { color: "#ECFDF5", label: "Früh" },
                 { color: "#EFF6FF", label: "Spät" },
-                { color: "#1E1B4B", label: "Nacht" },
+                { color: "var(--surface-raised-dark, #15151C)", label: "Nacht" },
                 { color: "#FEF3C7", label: "Urlaub" },
                 { color: "#FEE2E2", label: "Krank" },
               ].map(({ color, label }) => (

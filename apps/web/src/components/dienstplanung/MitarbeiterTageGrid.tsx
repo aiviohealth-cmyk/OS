@@ -106,9 +106,9 @@ const SHIFT_CONFIG = {
   },
   nacht: {
     label: "N",
-    color: "bg-[#1E1B4B]",
+    color: "bg-[var(--surface-raised-dark,#15151C)]",
     textColor: "text-white",
-    bgSoft: "bg-[#1E1B4B]",
+    bgSoft: "bg-[var(--surface-raised-dark,#15151C)]",
   },
   urlaub: {
     label: "U",
