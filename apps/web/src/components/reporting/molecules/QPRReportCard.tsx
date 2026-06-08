@@ -2,7 +2,7 @@
 
 import type { QPRQuarter } from "@/lib/api/reporting";
 import { reportingV2Client } from "@/lib/api/reporting";
-import { Download, FileText } from "lucide-react";
+import { ArrowDown, ArrowUp, Download, FileText, Minus } from "lucide-react";
 
 function fmtEur(n: number): string {
   return new Intl.NumberFormat("de-DE", {
@@ -60,18 +60,126 @@ export function QPRReportCard({ quarter, isCurrent }: Props) {
           <p className="text-sm font-bold text-gray-900 dark:text-gray-50 mt-0.5">
             {fmtEur(quarter.umsatzEur)}
           </p>
+          {quarter.umsatzTrend && (
+            <div className="flex items-center gap-1 mt-1">
+              {quarter.umsatzTrend.direction === "up" && (
+                <ArrowUp size={10} className="text-[var(--color-success)]" />
+              )}
+              {quarter.umsatzTrend.direction === "down" && (
+                <ArrowDown size={10} className="text-[var(--color-danger)]" />
+              )}
+              {quarter.umsatzTrend.direction === "neutral" && (
+                <Minus size={10} className="text-gray-400" />
+              )}
+              <span className="text-[10px] text-gray-500">{quarter.umsatzTrend.value}%</span>
+            </div>
+          )}
+          {quarter.umsatzSparkline && (
+            <div className="h-6 w-full mt-1" role="img" aria-label="Umsatz Trend">
+              <svg
+                viewBox={`0 0 ${quarter.umsatzSparkline.length * 10} 24`}
+                className="w-full h-full"
+                preserveAspectRatio="none"
+              >
+                <title>Umsatz Trend</title>
+                <polyline
+                  fill="none"
+                  stroke="var(--brand-ink)"
+                  strokeWidth="1"
+                  points={quarter.umsatzSparkline
+                    .map(
+                      (d, i) =>
+                        `${i * 10 + 5},${24 - ((d / Math.max(...quarter.umsatzSparkline!)) * 20 + 2)}`
+                    )
+                    .join(" ")}
+                />
+              </svg>
+            </div>
+          )}
         </div>
         <div>
           <p className="text-xs text-gray-500 dark:text-gray-400">Leistungen</p>
           <p className="text-sm font-bold text-gray-900 dark:text-gray-50 mt-0.5">
             {quarter.leistungen.toLocaleString("de-DE")}
           </p>
+          {quarter.leistungenTrend && (
+            <div className="flex items-center gap-1 mt-1">
+              {quarter.leistungenTrend.direction === "up" && (
+                <ArrowUp size={10} className="text-[var(--color-success)]" />
+              )}
+              {quarter.leistungenTrend.direction === "down" && (
+                <ArrowDown size={10} className="text-[var(--color-danger)]" />
+              )}
+              {quarter.leistungenTrend.direction === "neutral" && (
+                <Minus size={10} className="text-gray-400" />
+              )}
+              <span className="text-[10px] text-gray-500">{quarter.leistungenTrend.value}%</span>
+            </div>
+          )}
+          {quarter.leistungenSparkline && (
+            <div className="h-6 w-full mt-1" role="img" aria-label="Leistungen Trend">
+              <svg
+                viewBox={`0 0 ${quarter.leistungenSparkline.length * 10} 24`}
+                className="w-full h-full"
+                preserveAspectRatio="none"
+              >
+                <title>Leistungen Trend</title>
+                <polyline
+                  fill="none"
+                  stroke="var(--brand-ink)"
+                  strokeWidth="1"
+                  points={quarter.leistungenSparkline
+                    .map(
+                      (d, i) =>
+                        `${i * 10 + 5},${24 - ((d / Math.max(...quarter.leistungenSparkline!)) * 20 + 2)}`
+                    )
+                    .join(" ")}
+                />
+              </svg>
+            </div>
+          )}
         </div>
         <div>
           <p className="text-xs text-gray-500 dark:text-gray-400">Auslastung</p>
           <p className="text-sm font-bold text-gray-900 dark:text-gray-50 mt-0.5">
             {quarter.personalauslastungPct.toFixed(1)} %
           </p>
+          {quarter.auslastungTrend && (
+            <div className="flex items-center gap-1 mt-1">
+              {quarter.auslastungTrend.direction === "up" && (
+                <ArrowUp size={10} className="text-[var(--color-success)]" />
+              )}
+              {quarter.auslastungTrend.direction === "down" && (
+                <ArrowDown size={10} className="text-[var(--color-danger)]" />
+              )}
+              {quarter.auslastungTrend.direction === "neutral" && (
+                <Minus size={10} className="text-gray-400" />
+              )}
+              <span className="text-[10px] text-gray-500">{quarter.auslastungTrend.value}%</span>
+            </div>
+          )}
+          {quarter.auslastungSparkline && (
+            <div className="h-6 w-full mt-1" role="img" aria-label="Auslastung Trend">
+              <svg
+                viewBox={`0 0 ${quarter.auslastungSparkline.length * 10} 24`}
+                className="w-full h-full"
+                preserveAspectRatio="none"
+              >
+                <title>Auslastung Trend</title>
+                <polyline
+                  fill="none"
+                  stroke="var(--brand-ink)"
+                  strokeWidth="1"
+                  points={quarter.auslastungSparkline
+                    .map(
+                      (d, i) =>
+                        `${i * 10 + 5},${24 - ((d / Math.max(...quarter.auslastungSparkline!)) * 20 + 2)}`
+                    )
+                    .join(" ")}
+                />
+              </svg>
+            </div>
+          )}
         </div>
       </div>
 

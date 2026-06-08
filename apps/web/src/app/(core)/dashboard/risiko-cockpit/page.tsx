@@ -197,18 +197,26 @@ function RiskCockpitContent() {
         <div className="p-4 sm:p-6">
           {data && data.clients.length > 0 ? (
             <>
-              <div className="mb-4 flex gap-4 text-sm">
+              <div className="mb-4 flex flex-wrap gap-3 text-sm">
                 <div className="flex items-center gap-2">
-                  <div className="w-3 h-3 rounded bg-green-500" />
-                  <span className="text-gray-600 dark:text-gray-400">Aktuell</span>
+                  <div className="w-3 h-3 rounded bg-blue-500" />
+                  <span className="text-gray-600 dark:text-gray-400">&lt; 30 Tage</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <div className="w-3 h-3 rounded bg-yellow-500" />
-                  <span className="text-gray-600 dark:text-gray-400">Bald fällig</span>
+                  <div className="w-3 h-3 rounded bg-blue-100" />
+                  <span className="text-gray-600 dark:text-gray-400">30–60 Tage</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <div className="w-3 h-3 rounded bg-red-500" />
-                  <span className="text-gray-600 dark:text-gray-400">Überfällig</span>
+                  <div className="w-3 h-3 rounded bg-white border border-gray-300" />
+                  <span className="text-gray-600 dark:text-gray-400">60–90 Tage</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <div className="w-3 h-3 rounded bg-orange-100" />
+                  <span className="text-gray-600 dark:text-gray-400">90–120 Tage</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <div className="w-3 h-3 rounded bg-orange-500" />
+                  <span className="text-gray-600 dark:text-gray-400">&gt; 120 Tage</span>
                 </div>
               </div>
               <Heatmap clients={filteredClients} onCellClick={handleCellClick} />

@@ -275,6 +275,12 @@ export interface QPRQuarter {
   leistungen: number;
   personalauslastungPct: number;
   status: "complete" | "current" | "upcoming";
+  umsatzTrend?: { direction: "up" | "down" | "neutral"; value: number };
+  umsatzSparkline?: number[];
+  leistungenTrend?: { direction: "up" | "down" | "neutral"; value: number };
+  leistungenSparkline?: number[];
+  auslastungTrend?: { direction: "up" | "down" | "neutral"; value: number };
+  auslastungSparkline?: number[];
 }
 
 export interface QPRResponse {
@@ -430,6 +436,12 @@ const QPR_MOCK: QPRResponse = {
       leistungen: 1240,
       personalauslastungPct: 88.4,
       status: "complete",
+      umsatzTrend: { direction: "up", value: 5.2 },
+      umsatzSparkline: [120, 135, 128, 142, 138, 145],
+      leistungenTrend: { direction: "up", value: 3.1 },
+      leistungenSparkline: [1100, 1180, 1150, 1220, 1200, 1240],
+      auslastungTrend: { direction: "neutral", value: 0.5 },
+      auslastungSparkline: [85, 87, 86, 88, 87, 88.4],
     },
     {
       id: "2026-Q2",
@@ -438,6 +450,12 @@ const QPR_MOCK: QPRResponse = {
       leistungen: 438,
       personalauslastungPct: 84.7,
       status: "current",
+      umsatzTrend: { direction: "up", value: 2.8 },
+      umsatzSparkline: [48000, 49500, 51000, 52600],
+      leistungenTrend: { direction: "down", value: 1.2 },
+      leistungenSparkline: [420, 430, 435, 438],
+      auslastungTrend: { direction: "down", value: 2.1 },
+      auslastungSparkline: [88, 86, 85, 84.7],
     },
   ],
   currentQuarter: "2026-Q2",

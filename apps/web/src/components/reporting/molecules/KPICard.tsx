@@ -74,10 +74,10 @@ export function KPICard({
           )}
         </div>
         {sparkline && (
-          <div className="h-8 w-full mt-3">
+          <div className="h-6 w-full mt-3">
             {sparkline.data && sparkline.data.length > 0 && (
               <svg
-                viewBox={`0 0 ${sparkline.data.length * 10} 40`}
+                viewBox={`0 0 ${sparkline.data.length * 10} 24`}
                 className="w-full h-full"
                 preserveAspectRatio="none"
                 aria-label="Trend sparkline"
@@ -92,7 +92,7 @@ export function KPICard({
                     .map((d, i) => {
                       const x = i * 10 + 5;
                       const y =
-                        40 - (d.value / Math.max(...sparkline.data!.map((v) => v.value))) * 36 - 2;
+                        24 - (d.value / Math.max(...sparkline.data!.map((v) => v.value))) * 20 - 2;
                       return `${x},${y}`;
                     })
                     .join(" ")}

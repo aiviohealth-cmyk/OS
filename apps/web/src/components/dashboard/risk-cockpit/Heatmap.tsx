@@ -1,6 +1,6 @@
 "use client";
 
-import type { Assessment, AssessmentStatus, ClientRiskProfile } from "@/lib/types/risk-cockpit";
+import type { Assessment, ClientRiskProfile } from "@/lib/types/risk-cockpit";
 
 const ASSESSMENT_LABELS: Record<Assessment["type"], string> = {
   barthel: "Barthel-Index",
@@ -11,17 +11,32 @@ const ASSESSMENT_LABELS: Record<Assessment["type"], string> = {
   "mini-cog": "Mini-Cog",
 };
 
-const ASSESSMENT_COLORS: Record<AssessmentStatus, string> = {
-  ok: "bg-green-500",
-  due_soon: "bg-yellow-500",
-  overdue: "bg-red-500",
+type HeatmapStatus = "current" | "soon_30_60" | "upcoming_60_90" | "late_90_120" | "critical";
+
+const ASSESSMENT_COLORS: Record<HeatmapStatus, string> = {
+  current: "bg-blue-500",
+  soon_30_60: "bg-blue-100",
+  upcoming_60_90: "bg-white",
+  late_90_120: "bg-orange-200",
+  critical: "bg-orange-500",
 };
 
-const ASSESSMENT_LABEL_COLORS: Record<AssessmentStatus, string> = {
-  ok: "text-green-700 dark:text-green-300",
-  due_soon: "text-yellow-700 dark:text-yellow-300",
-  overdue: "text-red-700 dark:text-red-300",
-};
+function getDaysUntilDue(assessment: Assessment): number {
+  if (!assessment.nextDueDate) return 999;
+  const now = new Date();
+  const dueDate = new Date(assessment.nextDueDate);
+  const diffTime = dueDate.getTime() - now.getTime();
+  const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+  return diffDays;
+}
+
+function getStatusFromDays(days: number): HeatmapStatus {
+  if (days < 30) return "current";
+  if (days < 60) return "soon_30_60";
+  if (days < 90) return "upcoming_60_90";
+  if (days < 120) return "late_90_120";
+  return "critical";
+}
 
 interface HeatmapProps {
   clients: ClientRiskProfile[];
@@ -38,9 +53,12 @@ export function Heatmap({ clients, onCellClick }: HeatmapProps) {
     "mini-cog",
   ];
 
-  const getStatus = (client: ClientRiskProfile, type: Assessment["type"]): AssessmentStatus => {
+  const getStatus = (client: ClientRiskProfile, type: Assessment["type"]): HeatmapStatus => {
     const assessment = client.assessments.find((a) => a.type === type);
-    return assessment?.status || "ok";
+    if (!assessment) return "current";
+
+    const days = getDaysUntilDue(assessment);
+    return getStatusFromDays(days);
   };
 
   return (
@@ -70,13 +88,13 @@ export function Heatmap({ clients, onCellClick }: HeatmapProps) {
                 </div>
                 <div className="text-xs text-gray-500">
                   {client.hasOverdue && (
-                    <span className="text-red-600 font-medium">überfällig</span>
+                    <span className="text-orange-600 font-medium">überfällig</span>
                   )}
                   {client.hasDueSoon && !client.hasOverdue && (
-                    <span className="text-yellow-600">bald fällig</span>
+                    <span className="text-gray-600">bald fällig</span>
                   )}
                   {!client.hasOverdue && !client.hasDueSoon && (
-                    <span className="text-green-600">aktuell</span>
+                    <span className="text-blue-600">aktuell</span>
                   )}
                 </div>
               </td>
@@ -85,7 +103,7 @@ export function Heatmap({ clients, onCellClick }: HeatmapProps) {
                 return (
                   <td
                     key={type}
-                    className={`border border-gray-200 dark:border-gray-700 p-2 text-center cursor-pointer hover:opacity-80 transition-opacity ${
+                    className={`border border-white dark:border-gray-700 p-2 text-center cursor-pointer hover:opacity-80 transition-opacity ${
                       ASSESSMENT_COLORS[status]
                     }`}
                     onClick={() => onCellClick?.(client.clientId, type)}
@@ -95,8 +113,14 @@ export function Heatmap({ clients, onCellClick }: HeatmapProps) {
                       }
                     }}
                   >
-                    <span className="text-xs font-medium text-white">
-                      {status === "ok" ? "✓" : status === "due_soon" ? "!" : "✕"}
+                    <span
+                      className={`text-xs font-medium ${
+                        status === "current" || status === "critical"
+                          ? "text-white"
+                          : "text-gray-700"
+                      }`}
+                    >
+                      {status === "current" ? "✓" : status === "critical" ? "✕" : "!"}
                     </span>
                   </td>
                 );
@@ -107,8 +131,4 @@ export function Heatmap({ clients, onCellClick }: HeatmapProps) {
       </table>
     </div>
   );
-}
-
-export function getStatusColor(status: AssessmentStatus): string {
-  return ASSESSMENT_LABEL_COLORS[status];
 }

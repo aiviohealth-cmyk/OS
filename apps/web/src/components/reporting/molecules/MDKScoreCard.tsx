@@ -104,38 +104,43 @@ export function MDKScoreCard({ data }: Props) {
         </div>
       </div>
 
-      {isStreaming && (
+      {(isStreaming || streamedText) && (
         <div className="mb-4 p-3 bg-[var(--surface-warm-2)] rounded-lg border border-[var(--gray-200)]">
           <div className="flex items-center gap-2 mb-2">
             <Sparkles size={14} className="text-brand-ink" />
-            <span className="text-xs font-medium text-gray-500">KI-Analyse läuft...</span>
-            <span
-              className={`text-xs px-2 py-0.5 rounded-full ${
-                confidence === "low"
-                  ? "bg-gray-100 text-gray-600"
-                  : confidence === "medium"
-                    ? "bg-[var(--color-warning)] bg-opacity-20 text-[var(--color-warning)]"
-                    : "bg-[var(--color-success)] bg-opacity-20 text-[var(--color-success)]"
-              }`}
-            >
-              {confidence === "low" ? "Niedrig" : confidence === "medium" ? "Mittel" : "Hoch"}
+            <span className="text-xs font-medium text-gray-500">
+              {isStreaming ? "KI-Analyse läuft..." : "KI-Analyse abgeschlossen"}
             </span>
+            {!isStreaming && streamedText && (
+              <span
+                className={`text-xs px-2 py-0.5 rounded-full ${
+                  confidence === "low"
+                    ? "bg-gray-100 text-gray-600"
+                    : confidence === "medium"
+                      ? "bg-[var(--color-warning)] bg-opacity-20 text-[var(--color-warning)]"
+                      : "bg-[var(--color-success)] bg-opacity-20 text-[var(--color-success)]"
+                }`}
+              >
+                {confidence === "low" ? "Niedrig" : confidence === "medium" ? "Mittel" : "Hoch"}
+              </span>
+            )}
           </div>
           <p className="text-sm text-gray-700 dark:text-gray-300 leading-relaxed">
-            {streamedText}
-            <span className="inline-block w-[1px] h-4 ml-0.5 bg-brand-ink animate-pulse" />
+            {isStreaming ? streamedText : streamedText}
+            {isStreaming && (
+              <span className="inline-block w-[1px] h-4 ml-0.5 bg-brand-ink animate-pulse" />
+            )}
+            {!isStreaming &&
+              data.checklist.slice(0, 3).map((item, idx) => (
+                <sup
+                  key={item.label}
+                  className="inline text-[10px] text-[var(--brand-ink)] no-underline hover:underline cursor-pointer ml-0.5"
+                  title={item.label}
+                >
+                  [{idx + 1}]
+                </sup>
+              ))}
           </p>
-          <div className="mt-2 flex flex-wrap gap-1">
-            <span className="text-xs text-gray-400">Quelle:</span>
-            {data.checklist.slice(0, 3).map((item) => (
-              <span
-                key={item.label}
-                className="text-xs text-gray-600 dark:text-gray-400 bg-white dark:bg-gray-800 px-1.5 py-0.5 rounded border border-gray-200 dark:border-gray-700"
-              >
-                {item.label.split(" ").slice(0, 3).join(" ")}...
-              </span>
-            ))}
-          </div>
         </div>
       )}
 

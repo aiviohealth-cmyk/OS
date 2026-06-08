@@ -5,6 +5,7 @@ import { ROLES, clearAuth } from "@/lib/auth";
 import { apiClient } from "@/lib/api/client";
 import { Logo } from "@/components/atoms/Logo";
 import { AtmenderRing } from "@/components/atoms/AtmenderRing/AtmenderRing";
+import { DensityToggle } from "@/components/ui/DensityToggle";
 import { Bell, Menu, MessageCircle, Users } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -107,6 +108,9 @@ export function TopBar({ onMenuOpen }: TopBarProps) {
 
           {/* Action Cluster (right) */}
           <div className="flex items-center gap-2">
+            {/* Density Toggle */}
+            <DensityToggle />
+
             {/* Chats with badge */}
             <button
               type="button"

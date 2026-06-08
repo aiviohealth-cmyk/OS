@@ -80,7 +80,7 @@ function LoginForm() {
   return (
     <form
       onSubmit={handleSubmit}
-      className="bg-white rounded-2xl border border-gray-200 p-6 space-y-4 shadow-sm"
+      className="bg-white rounded-2xl border border-gray-200 p-6 space-y-4 shadow-[--elev-1]"
     >
       <h2 className="text-lg font-semibold text-gray-800">Anmelden</h2>
 
@@ -177,7 +177,7 @@ function LoginForm() {
       <button
         type="submit"
         disabled={loading}
-        className="w-full bg-brand-ink hover:bg-brand-slate disabled:opacity-50 disabled:cursor-not-allowed text-white font-medium text-sm rounded-lg h-[44px] transition-colors"
+        className="w-full bg-brand-ink hover:bg-brand-slate disabled:opacity-50 disabled:cursor-not-allowed text-white font-medium text-sm rounded-lg h-[36px] transition-colors"
       >
         {loading ? "Anmeldung läuft…" : "Anmelden"}
       </button>
