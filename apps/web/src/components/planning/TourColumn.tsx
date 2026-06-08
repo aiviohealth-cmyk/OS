@@ -28,7 +28,7 @@ export const TourColumn: React.FC<TourColumnProps> = ({ tour }) => {
 
   return (
     <article
-      className="flex flex-col rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:[background:var(--surface-base)] shadow-sm min-w-[280px] w-72 shrink-0"
+      className="flex flex-col rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 shadow-sm min-w-[280px] w-72 shrink-0"
       aria-label={`Tour ${tour.nurseName}`}
     >
       {/* Header */}
@@ -65,9 +65,7 @@ export const TourColumn: React.FC<TourColumnProps> = ({ tour }) => {
       <div
         ref={setNodeRef}
         className={`flex-1 p-3 space-y-3 min-h-[120px] transition-colors ${
-          isOver
-            ? "bg-primary-50 dark:bg-primary-900/20"
-            : "bg-gray-50 dark:[background:var(--surface-raised)]"
+          isOver ? "bg-primary-50 dark:bg-primary-900/20" : "bg-gray-50 dark:bg-gray-800/50"
         }`}
         aria-label={`Einsätze für ${tour.nurseName}. ${tour.visits.length} Einsätze.`}
       >
@@ -84,13 +82,8 @@ export const TourColumn: React.FC<TourColumnProps> = ({ tour }) => {
               Einsatz hierher ziehen
             </div>
           ) : (
-            tour.visits.map((visit, index) => (
-              <VisitDragCard
-                key={visit.id}
-                data={{ kind: "planned", visit, tourId: tour.id }}
-                className="stagger-item"
-                style={{ animationDelay: `${index * 40}ms` }}
-              />
+            tour.visits.map((visit) => (
+              <VisitDragCard key={visit.id} data={{ kind: "planned", visit, tourId: tour.id }} />
             ))
           )}
         </SortableContext>

@@ -17,12 +17,14 @@ import {
 } from "@dnd-kit/core";
 import { arrayMove, sortableKeyboardCoordinates } from "@dnd-kit/sortable";
 import { useCallback, useState } from "react";
-import { AivioDatePicker } from "@/components/ui/AivioDatePicker";
 import { NewTourDialog } from "./NewTourDialog";
 import { QualificationBadge } from "./QualificationBadge";
 import { TourColumn } from "./TourColumn";
 import { UnplannedPanel } from "./UnplannedPanel";
 import { VisitDragCard } from "./VisitDragCard";
+import { SegmentedControl } from "@/components/ui/SegmentedControl";
+import { LayoutGrid, List } from "@/components/icons/lucide-compat";
+import { AivioDatePicker } from "@/components/ui/AivioDatePicker";
 
 const UNPLANNED_ID = "unplanned";
 
@@ -43,12 +45,7 @@ export function PlanningBoard() {
   const [selectedDate, setSelectedDate] = useState(today);
   const [showNewTour, setShowNewTour] = useState(false);
   const [warningDialog, setWarningDialog] = useState<WarningDialog | null>(null);
-
-  const handleDateChange = (date: Date | null | undefined) => {
-    if (date) {
-      setSelectedDate(date.toISOString().slice(0, 10));
-    }
-  };
+  const [viewMode, setViewMode] = useState<"list" | "grid">("grid");
 
   const {
     tours,
@@ -185,7 +182,7 @@ export function PlanningBoard() {
   return (
     <div className="flex flex-col h-full" data-density="compact">
       {/* Top bar */}
-      <header className="shrink-0 border-b border-gray-200 dark:border-gray-700 bg-white dark:[background:var(--surface-base)] px-4 py-3 md:px-6">
+      <header className="shrink-0 border-b border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 px-4 py-3 md:px-6">
         <div className="flex flex-wrap items-center gap-3">
           <div className="flex-1 min-w-0">
             <h1 className="text-lg font-bold text-gray-900 dark:text-gray-50">Tourenplanung</h1>
@@ -195,12 +192,20 @@ export function PlanningBoard() {
           </div>
 
           <div className="flex items-center gap-2">
-            <div className="w-40">
+            <SegmentedControl
+              aria-label="Ansicht umschalten"
+              options={[
+                { value: "grid", label: "Karte", icon: <LayoutGrid className="w-4 h-4" /> },
+                { value: "list", label: "Liste", icon: <List className="w-4 h-4" /> },
+              ]}
+              value={viewMode}
+              onChange={(v) => setViewMode(v as "list" | "grid")}
+            />
+            <div>
               <AivioDatePicker
+                label="Planungsdatum"
                 value={new Date(selectedDate)}
-                onChange={handleDateChange}
-                placeholder="TT.MM.JJJJ"
-                label=""
+                onChange={(date) => date && setSelectedDate(date.toISOString().slice(0, 10))}
               />
             </div>
             <button
@@ -326,7 +331,7 @@ export function PlanningBoard() {
           aria-modal="true"
           aria-labelledby="qual-warn-title"
         >
-          <div className="w-full max-w-sm rounded-xl bg-white dark:[background:var(--surface-base)] shadow-xl p-6">
+          <div className="w-full max-w-sm rounded-xl bg-white dark:bg-gray-900 shadow-xl p-6">
             <h2
               id="qual-warn-title"
               className="text-base font-semibold text-gray-900 dark:text-gray-50 mb-3"

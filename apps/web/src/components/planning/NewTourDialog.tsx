@@ -1,9 +1,9 @@
 "use client";
 
 import { type Vehicle, tourAPI } from "@/lib/api/tours";
-import { AivioDatePicker } from "@/components/ui/AivioDatePicker";
 import type React from "react";
 import { useEffect, useState } from "react";
+import { AivioDatePicker } from "@/components/ui/AivioDatePicker";
 
 interface NewTourDialogProps {
   isOpen: boolean;
@@ -14,17 +14,13 @@ interface NewTourDialogProps {
 export const NewTourDialog: React.FC<NewTourDialogProps> = ({ isOpen, onClose, onCreate }) => {
   const [nurseName, setNurseName] = useState("");
   const [startTime, setStartTime] = useState("08:00");
-  const [selectedDate, setSelectedDate] = useState<Date | null>(new Date());
+  const [selectedDate, setSelectedDate] = useState(new Date().toISOString().split("T")[0]!);
   const [vehicleId, setVehicleId] = useState<string>("");
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
   const [isLoadingVehicles, setIsLoadingVehicles] = useState(false);
   const [previousVehicle, setPreviousVehicle] = useState<Vehicle | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
-
-  const handleDateChange = (date: Date | null | undefined) => {
-    setSelectedDate(date || new Date());
-  };
 
   useEffect(() => {
     if (isOpen) {
@@ -51,8 +47,7 @@ export const NewTourDialog: React.FC<NewTourDialogProps> = ({ isOpen, onClose, o
     }
 
     try {
-      const dateStr: string = new Date(selectedDate || new Date()).toISOString().substring(0, 10);
-      const previousVehicleData = await tourAPI.getPreviousVehicle(nurseName, dateStr);
+      const previousVehicleData = await tourAPI.getPreviousVehicle(nurseName, selectedDate);
       setPreviousVehicle(previousVehicleData);
       setVehicleId(previousVehicleData.id);
     } catch {
@@ -117,16 +112,10 @@ export const NewTourDialog: React.FC<NewTourDialogProps> = ({ isOpen, onClose, o
           </div>
 
           <div>
-            <label
-              htmlFor="selectedDate"
-              className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5"
-            >
-              Datum
-            </label>
             <AivioDatePicker
-              value={selectedDate}
-              onChange={handleDateChange}
-              placeholder="TT.MM.JJJJ"
+              label="Datum"
+              value={new Date(selectedDate)}
+              onChange={(date) => date && setSelectedDate(date.toISOString().slice(0, 10))}
             />
           </div>
 
