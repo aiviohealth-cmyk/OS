@@ -22,6 +22,8 @@ import {
   BarChart3,
   Settings,
   Truck,
+  Clock,
+  TreePalm,
 } from "lucide-react";
 
 interface NavItem {
@@ -218,6 +220,40 @@ export function Sidebar() {
           </div>
         ))}
       </nav>
+
+      {/* Schnellinfos Section — BG v1.0.16 Kap.06 */}
+      <div className="px-4 pb-4 border-t border-gray-200">
+        <h3 className="mb-2 text-[6.5pt] font-bold text-gray-500 uppercase tracking-[0.08em]">
+          Schnellinfos
+        </h3>
+        <div className="flex flex-col gap-1">
+          {/* Zeitkonto Card — BG v1.0.16 Kap.06: 44px row height, hover elevation */}
+          <button
+            type="button"
+            className="h-11 px-3 flex items-center justify-between rounded hover:bg-brand-mist transition-all duration-120 ease-out cursor-pointer w-full hover:shadow-[var(--elev-1)]"
+            aria-label="Zeitkonto öffnen"
+          >
+            <div className="flex items-center gap-2">
+              <Clock className="w-4 h-4 text-gray-700" />
+              <span className="text-[11px] font-medium text-gray-700">Zeitkonto</span>
+            </div>
+            <span className="text-[13px] font-semibold text-brand-ink">+12:30 h</span>
+          </button>
+
+          {/* Urlaub Card */}
+          <button
+            type="button"
+            className="h-11 px-3 flex items-center justify-between rounded hover:bg-brand-mist transition-all duration-120 ease-out cursor-pointer w-full hover:shadow-[var(--elev-1)]"
+            aria-label="Urlaub öffnen"
+          >
+            <div className="flex items-center gap-2">
+              <TreePalm className="w-4 h-4 text-gray-700" />
+              <span className="text-[11px] font-medium text-gray-700">Urlaub</span>
+            </div>
+            <span className="text-[13px] font-semibold text-brand-ink">14/28 Tage</span>
+          </button>
+        </div>
+      </div>
 
       {/* Footer with User Info */}
       <div className="p-4 border-t border-gray-200">
