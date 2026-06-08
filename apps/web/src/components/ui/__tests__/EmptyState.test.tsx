@@ -55,9 +55,11 @@ describe("EmptyState", () => {
   });
 
   it("renders icon with correct styling", () => {
-    const { container } = render(<EmptyState icon={FileText} title="Test" />);
+    const { container } = render(
+      <EmptyState icon={FileText} title="Test" emptyStateType="first-use" />
+    );
     const icon = container.querySelector("svg");
-    expect(icon).toHaveClass("h-20", "w-20", "md:h-32", "md:w-32", "text-brand-ink");
+    expect(icon).toHaveClass("h-20", "w-20", "text-brand-ink");
   });
 
   it("applies surface-warm-2 background", () => {

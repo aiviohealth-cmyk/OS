@@ -213,6 +213,7 @@ function KlientenContent() {
   const [klienten, setKlienten] = useState<Klient[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [density, setDensity] = useState<"comfortable" | "compact" | "spacious">("comfortable");
 
   useEffect(() => {
     const saved = localStorage.getItem("klienten-panel-collapsed");
@@ -224,6 +225,29 @@ function KlientenContent() {
   useEffect(() => {
     localStorage.setItem("klienten-panel-collapsed", panelCollapsed.toString());
   }, [panelCollapsed]);
+
+  useEffect(() => {
+    const saved = localStorage.getItem("klienten-density");
+    if (saved === "comfortable" || saved === "compact" || saved === "spacious") {
+      setDensity(saved);
+    }
+  }, []);
+
+  useEffect(() => {
+    localStorage.setItem("klienten-density", density);
+    document.documentElement.setAttribute("data-density", density);
+  }, [density]);
+
+  const handleDensityChange = () => {
+    setDensity((prev) => {
+      if (prev === "comfortable") return "compact";
+      if (prev === "compact") return "spacious";
+      return "comfortable";
+    });
+  };
+
+  const densityLabel =
+    density === "comfortable" ? "Komfortabel" : density === "compact" ? "Kompakt" : "Groß";
 
   useEffect(() => {
     async function fetchKlienten() {
@@ -344,201 +368,237 @@ function KlientenContent() {
   return (
     <div className="flex h-full">
       {/* Left panel — hidden on mobile when detail is open */}
-      <aside
-        className={`${
-          selected ? "hidden md:flex" : "flex"
-        } flex-col relative bg-white border-r border-gray-200 md:sticky md:top-0 md:h-[calc(100vh-56px)] shrink-0 transition-all duration-200 ${
-          panelCollapsed ? "md:w-0" : "md:w-80"
-        }`}
-      >
-        {/* Panel toggle — single button that slides with the panel border */}
-        <button
-          type="button"
-          onClick={() => setPanelCollapsed(!panelCollapsed)}
-          className={`hidden md:flex absolute z-10 top-1/2 -translate-y-1/2 p-1.5 rounded-r-full bg-white border border-l-0 border-gray-200 hover:bg-gray-50 shadow-md items-center justify-center transition-[left] duration-200 ${
-            panelCollapsed ? "left-0" : "left-80"
+      <div data-density={density} className="h-full">
+        <aside
+          data-density={density}
+          className={`${
+            selected ? "hidden md:flex" : "flex"
+          } flex-col relative bg-white border-r border-gray-200 md:sticky md:top-0 md:h-[calc(100vh-56px)] shrink-0 transition-all duration-200 ${
+            panelCollapsed ? "md:w-0" : "md:w-80"
           }`}
-          aria-label={panelCollapsed ? "Panel einklappen" : "Panel ausklappen"}
         >
-          {panelCollapsed ? (
-            <ChevronRightIcon className="w-4 h-4 text-gray-600" />
-          ) : (
-            <ChevronLeftIcon className="w-4 h-4 text-gray-600" />
-          )}
-        </button>
-
-        {/* Panel content container - hidden when collapsed */}
-        <div
-          className={`overflow-hidden ${panelCollapsed ? "invisible" : ""} flex flex-col h-full`}
-        >
-          {/* Panel header */}
-          <div className="flex items-center justify-between px-4 py-3 border-b border-gray-200 shrink-0">
-            <h1 className="text-base font-bold text-gray-900">Klienten</h1>
-            <Link
-              href="/klienten/neu"
-              className="flex items-center gap-1 bg-brand-ink text-white text-sm font-semibold px-3 py-1.5 rounded-lg active:scale-95 transition-transform"
-              aria-label="Neuen Klienten anlegen"
-            >
-              <PlusIcon className="w-4 h-4" />
-              Klient
-            </Link>
-          </div>
-
-          {/* Search */}
-          <div className="px-3 py-2 shrink-0">
-            <div className="relative">
-              <input
-                type="search"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder="Name oder Kasse suchen…"
-                className="w-full pl-3 pr-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand-ink"
-                aria-label="Klienten durchsuchen"
-              />
-            </div>
-          </div>
-
-          {/* Filter button */}
-          <div className="px-3 pb-2 shrink-0 relative">
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => setShowFilterPanel(!showFilterPanel)}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
-                  statusFilters.length > 0 || lgFilters.length > 0 || pgFilters.length > 0
-                    ? "bg-brand-ink text-white"
-                    : "bg-gray-100 text-gray-700 hover:bg-gray-200"
-                }`}
-                aria-label="Filter öffnen"
-                aria-expanded={showFilterPanel}
-              >
-                <FilterIcon className="w-3.5 h-3.5" />
-                Filter
-                {(statusFilters.length > 0 || lgFilters.length > 0 || pgFilters.length > 0) && (
-                  <span className="ml-1 w-4 h-4 flex items-center justify-center bg-white/20 rounded-full text-xs">
-                    {statusFilters.length + lgFilters.length + pgFilters.length}
-                  </span>
-                )}
-              </button>
-              <span className="text-xs text-gray-500">
-                {filtered.length} {filtered.length === 1 ? "Klient" : "Klienten"}
-              </span>
-            </div>
-
-            {/* Filter panel */}
-            {showFilterPanel && (
-              <div className="absolute top-full left-0 right-0 mt-1 bg-white border border-gray-200 rounded-lg shadow-lg p-3 z-10">
-                {/* STATUS group */}
-                <div className="mb-3">
-                  <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">
-                    STATUS
-                  </h3>
-                  <div className="flex flex-wrap gap-1.5">
-                    {STATUS_OPTIONS.map((option) => (
-                      <button
-                        key={option.id}
-                        type="button"
-                        onClick={() => toggleStatusFilter(option.id)}
-                        className={`px-2.5 py-1 rounded-full text-xs font-medium transition-colors border ${
-                          statusFilters.includes(option.id)
-                            ? "bg-[var(--pill-active-bg)] text-[var(--brand-ink)] border-[var(--pill-active-border)] border-b-2"
-                            : "bg-[var(--pill-inactive-bg)] text-[var(--brand-ink)] border-[var(--pill-inactive-border)] hover:bg-gray-200"
-                        }`}
-                        aria-pressed={statusFilters.includes(option.id)}
-                      >
-                        {option.label}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                {/* LEISTUNGSGRUNDLAGE group */}
-                <div className="mb-3">
-                  <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">
-                    LEISTUNGSGRUNDLAGE
-                  </h3>
-                  <div className="flex flex-wrap gap-1.5">
-                    {LEISTUNGSGRUNDLAGE_OPTIONS.map((option) => (
-                      <button
-                        key={option.id}
-                        type="button"
-                        onClick={() => toggleLeistungsgrundlageFilter(option.id)}
-                        className={`px-2.5 py-1 rounded-full text-xs font-medium transition-colors border ${
-                          lgFilters.includes(option.id)
-                            ? "bg-[var(--pill-active-bg)] text-[var(--brand-ink)] border-[var(--pill-active-border)] border-b-2"
-                            : "bg-[var(--pill-inactive-bg)] text-[var(--brand-ink)] border-[var(--pill-inactive-border)] hover:bg-gray-200"
-                        }`}
-                        aria-pressed={lgFilters.includes(option.id)}
-                      >
-                        {option.label}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                {/* PFLEGEGRAD group */}
-                <div>
-                  <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">
-                    PFLEGEGRAD
-                  </h3>
-                  <div className="flex flex-wrap gap-1.5">
-                    {PFLEGEGRADE_OPTIONS.map((option) => (
-                      <button
-                        key={option.id}
-                        type="button"
-                        onClick={() => togglePflegegradFilter(option.id)}
-                        className={`px-2.5 py-1 rounded-full text-xs font-medium transition-colors border ${
-                          pgFilters.includes(option.id)
-                            ? "bg-[var(--pill-active-bg)] text-[var(--brand-ink)] border-[var(--pill-active-border)] border-b-2"
-                            : "bg-[var(--pill-inactive-bg)] text-[var(--brand-ink)] border-[var(--pill-inactive-border)] hover:bg-gray-200"
-                        }`}
-                        aria-pressed={pgFilters.includes(option.id)}
-                      >
-                        {option.label}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            )}
-          </div>
-
-          {/* Scrollable list */}
-          <ul className="flex-1 overflow-y-auto divide-y divide-gray-100">
-            {isLoading ? (
-              <li className="px-4 py-12 text-center">
-                <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-brand-ink mx-auto" />
-                <p className="text-sm text-gray-500 mt-2">Lade Klienten...</p>
-              </li>
-            ) : error ? (
-              <li className="px-4 py-12 text-center">
-                <p className="text-sm text-red-600">{error}</p>
-              </li>
-            ) : filtered.length === 0 ? (
-              <li className="px-4 py-8">
-                <EmptyState
-                  icon={SearchIcon}
-                  title="Keine Klienten gefunden"
-                  description={search ? "Suchbegriff anpassen" : "Noch keine Klienten vorhanden"}
-                />
-              </li>
+          {/* Panel toggle — single button that slides with the panel border */}
+          <button
+            type="button"
+            onClick={() => setPanelCollapsed(!panelCollapsed)}
+            className={`hidden md:flex absolute z-10 top-1/2 -translate-y-1/2 p-1.5 rounded-r-full bg-white border border-l-0 border-gray-200 hover:bg-gray-50 shadow-md items-center justify-center transition-[left] duration-200 ${
+              panelCollapsed ? "left-0" : "left-80"
+            }`}
+            aria-label={panelCollapsed ? "Panel einklappen" : "Panel ausklappen"}
+          >
+            {panelCollapsed ? (
+              <ChevronRightIcon className="w-4 h-4 text-gray-600" />
             ) : (
-              filtered.map((k) => (
-                <li key={k.id}>
-                  <KlientRow
-                    klient={k}
-                    selected={k.id === selectedId}
-                    onClick={() => {
-                      setSelectedId(k.id);
-                      setActiveTab("stammdaten");
-                    }}
-                  />
-                </li>
-              ))
+              <ChevronLeftIcon className="w-4 h-4 text-gray-600" />
             )}
-          </ul>
-        </div>
-      </aside>
+          </button>
+
+          {/* Panel content container - hidden when collapsed */}
+          <div
+            className={`overflow-hidden ${panelCollapsed ? "invisible" : ""} flex flex-col h-full`}
+          >
+            {/* Panel header */}
+            <div className="flex items-center justify-between px-4 py-3 border-b border-gray-200 shrink-0">
+              <h1 className="text-base font-bold text-gray-900">Klienten</h1>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={handleDensityChange}
+                  className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-gray-100 text-gray-700 hover:bg-gray-200 transition-colors"
+                  aria-label={`Dichte: ${densityLabel}`}
+                  title={`Aktuelle Einstellung: ${densityLabel}`}
+                >
+                  <span className="hidden sm:inline">{densityLabel}</span>
+                  <span className="sm:hidden">{densityLabel[0]}</span>
+                </button>
+                <Link
+                  href="/klienten/neu"
+                  className="flex items-center gap-1 bg-brand-ink text-white text-sm font-semibold px-3 py-1.5 rounded-lg active:scale-95 transition-transform"
+                  aria-label="Neuen Klienten anlegen"
+                >
+                  <PlusIcon className="w-4 h-4" />
+                  Klient
+                </Link>
+              </div>
+            </div>
+
+            {/* Search */}
+            <div className="px-3 py-2 shrink-0">
+              <div className="relative">
+                <input
+                  type="search"
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  placeholder="Name oder Kasse suchen…"
+                  className="w-full pl-3 pr-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand-ink"
+                  aria-label="Klienten durchsuchen"
+                />
+              </div>
+            </div>
+
+            {/* Filter button */}
+            <div className="px-3 pb-2 shrink-0 relative">
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setShowFilterPanel(!showFilterPanel)}
+                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
+                    statusFilters.length > 0 || lgFilters.length > 0 || pgFilters.length > 0
+                      ? "bg-brand-ink text-white"
+                      : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+                  }`}
+                  aria-label="Filter öffnen"
+                  aria-expanded={showFilterPanel}
+                >
+                  <FilterIcon className="w-3.5 h-3.5" />
+                  Filter
+                  {(statusFilters.length > 0 || lgFilters.length > 0 || pgFilters.length > 0) && (
+                    <span className="ml-1 w-4 h-4 flex items-center justify-center bg-white/20 rounded-full text-xs">
+                      {statusFilters.length + lgFilters.length + pgFilters.length}
+                    </span>
+                  )}
+                </button>
+                <span className="text-xs text-gray-500">
+                  {filtered.length} {filtered.length === 1 ? "Klient" : "Klienten"}
+                </span>
+              </div>
+
+              {/* Filter panel */}
+              {showFilterPanel && (
+                <div className="absolute top-full left-0 right-0 mt-1 bg-white border border-gray-200 rounded-lg shadow-lg p-3 z-10">
+                  {/* STATUS group */}
+                  <div className="mb-3">
+                    <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">
+                      STATUS
+                    </h3>
+                    <div className="flex flex-wrap gap-1.5">
+                      {STATUS_OPTIONS.map((option) => (
+                        <button
+                          key={option.id}
+                          type="button"
+                          onClick={() => toggleStatusFilter(option.id)}
+                          className={`px-2.5 py-1 rounded-full text-xs font-medium transition-colors border ${
+                            statusFilters.includes(option.id)
+                              ? "bg-[var(--pill-active-bg)] text-[var(--brand-ink)] border-[var(--pill-active-border)] border-b-2"
+                              : "bg-[var(--pill-inactive-bg)] text-[var(--brand-ink)] border-[var(--pill-inactive-border)] hover:bg-gray-200"
+                          }`}
+                          aria-pressed={statusFilters.includes(option.id)}
+                        >
+                          {option.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* LEISTUNGSGRUNDLAGE group */}
+                  <div className="mb-3">
+                    <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">
+                      LEISTUNGSGRUNDLAGE
+                    </h3>
+                    <div className="flex flex-wrap gap-1.5">
+                      {LEISTUNGSGRUNDLAGE_OPTIONS.map((option) => (
+                        <button
+                          key={option.id}
+                          type="button"
+                          onClick={() => toggleLeistungsgrundlageFilter(option.id)}
+                          className={`px-2.5 py-1 rounded-full text-xs font-medium transition-colors border ${
+                            lgFilters.includes(option.id)
+                              ? "bg-[var(--pill-active-bg)] text-[var(--brand-ink)] border-[var(--pill-active-border)] border-b-2"
+                              : "bg-[var(--pill-inactive-bg)] text-[var(--brand-ink)] border-[var(--pill-inactive-border)] hover:bg-gray-200"
+                          }`}
+                          aria-pressed={lgFilters.includes(option.id)}
+                        >
+                          {option.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* PFLEGEGRAD group */}
+                  <div>
+                    <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">
+                      PFLEGEGRAD
+                    </h3>
+                    <div className="flex flex-wrap gap-1.5">
+                      {PFLEGEGRADE_OPTIONS.map((option) => (
+                        <button
+                          key={option.id}
+                          type="button"
+                          onClick={() => togglePflegegradFilter(option.id)}
+                          className={`px-2.5 py-1 rounded-full text-xs font-medium transition-colors border ${
+                            pgFilters.includes(option.id)
+                              ? "bg-[var(--pill-active-bg)] text-[var(--brand-ink)] border-[var(--pill-active-border)] border-b-2"
+                              : "bg-[var(--pill-inactive-bg)] text-[var(--brand-ink)] border-[var(--pill-inactive-border)] hover:bg-gray-200"
+                          }`}
+                          aria-pressed={pgFilters.includes(option.id)}
+                        >
+                          {option.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Scrollable list */}
+            <div className="flex-1 overflow-y-auto">
+              <ul className="divide-y divide-gray-100">
+                {isLoading ? (
+                  <li className="px-4 py-12 text-center">
+                    <div className="flex items-center justify-center">
+                      <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-brand-ink" />
+                    </div>
+                    <p className="text-sm text-gray-500 mt-2">Lade Klienten...</p>
+                  </li>
+                ) : error ? (
+                  <li className="px-4 py-12">
+                    <div className="flex flex-col items-center justify-center gap-3 text-center">
+                      <div className="w-14 h-14 rounded-full bg-orange-50 flex items-center justify-center">
+                        <AlertTriangleIcon className="w-8 h-8 text-orange-500" />
+                      </div>
+                      <div>
+                        <p className="text-sm font-semibold text-gray-900">Fehler beim Laden</p>
+                        <p className="text-sm text-gray-500 mt-1">{error}</p>
+                        <button
+                          type="button"
+                          onClick={() => window.location.reload()}
+                          className="mt-3 inline-flex items-center gap-1.5 px-4 py-2 text-sm font-semibold text-brand-ink bg-brand-mist rounded-lg hover:bg-gray-200 transition-colors"
+                        >
+                          Erneut anmelden
+                        </button>
+                      </div>
+                    </div>
+                  </li>
+                ) : filtered.length === 0 ? (
+                  <li className="px-4 py-8">
+                    <EmptyState
+                      icon={SearchIcon}
+                      title="Keine Klienten gefunden"
+                      description={
+                        search ? "Suchbegriff anpassen" : "Noch keine Klienten vorhanden"
+                      }
+                    />
+                  </li>
+                ) : (
+                  filtered.map((k) => (
+                    <li key={k.id}>
+                      <KlientRow
+                        klient={k}
+                        selected={k.id === selectedId}
+                        onClick={() => {
+                          setSelectedId(k.id);
+                          setActiveTab("stammdaten");
+                        }}
+                      />
+                    </li>
+                  ))
+                )}
+              </ul>
+            </div>
+          </div>
+        </aside>
+      </div>
 
       {/* Right panel — detail view */}
       <div className={`${selected ? "flex" : "hidden md:flex"} flex-1 flex-col bg-gray-50 min-h-0`}>
@@ -2673,6 +2733,25 @@ function EditIcon({ className }: { className?: string }) {
     >
       <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
       <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
+    </svg>
+  );
+}
+
+function AlertTriangleIcon({ className }: { className?: string }) {
+  return (
+    <svg
+      className={className}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z" />
+      <line x1="12" y1="9" x2="12" y2="13" />
+      <line x1="12" y1="17" x2="12.01" y2="17" />
     </svg>
   );
 }

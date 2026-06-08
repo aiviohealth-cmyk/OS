@@ -2,8 +2,10 @@
 import { type BillingClaim, billingClient } from "@/lib/api/billing";
 import { useQuery } from "@tanstack/react-query";
 // @ts-nocheck
-import { useState } from "react";
-import { Euro, Download } from "lucide-react";
+import { useState, useEffect } from "react";
+import { Euro, Download, FileText, Loader2 } from "lucide-react";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { useLoadingState } from "@/hooks/useLoadingState";
 
 interface BillingOverviewScreenProps {
   year?: number;
@@ -18,11 +20,13 @@ export function BillingOverviewScreen({
 }: BillingOverviewScreenProps) {
   const [currentYear, setCurrentYear] = useState(year);
   const [currentMonth, setCurrentMonth] = useState(month);
+  const [loadStartTime, setLoadStartTime] = useState(Date.now());
 
   // Fetch claims for the selected period
   const { data: claims, isLoading } = useQuery({
     queryKey: ["billing-claims", currentYear, currentMonth],
     queryFn: async () => {
+      setLoadStartTime(Date.now());
       const response = await billingClient.listBillingClaims({
         periodId: `${currentYear}-${String(currentMonth).padStart(2, "0")}`,
       });
@@ -37,6 +41,9 @@ export function BillingOverviewScreen({
       return await billingClient.getBillingDashboard(currentYear, currentMonth);
     },
   });
+
+  // UseLoadingState hook for 300ms timing
+  const loadingState = useLoadingState({ startTime: loadStartTime });
 
   const handlePrevMonth = () => {
     if (currentMonth === 1) {
@@ -161,18 +168,25 @@ export function BillingOverviewScreen({
         </div>
 
         {/* KPI Cards - Brand Guide v1.0.11 compliant */}
-        {dashboard && (
+        {loadingState === "idle" || loadingState === "spinner" ? (
+          <div className="grid grid-cols-2 gap-3">
+            {Array.from({ length: 4 }).map((_, i) => (
+              // biome-ignore lint/suspicious/noArrayIndexKey: static skeleton placeholders never reorder
+              <div key={i} className="p-3 bg-gray-200 rounded-lg animate-pulse min-h-[80px]" />
+            ))}
+          </div>
+        ) : (
           <div className="grid grid-cols-2 gap-3">
             <div className="p-3 bg-[var(--brand-mist)] rounded-lg border border-gray-200">
               <div className="text-xs text-gray-600 mb-1">Offene Forderungen</div>
               <div className="text-2xl font-bold text-[var(--brand-ink)]">
-                {dashboard.openClaims}
+                {dashboard?.openClaims}
               </div>
             </div>
             <div className="p-3 bg-[var(--status-live-bg)] rounded-lg border border-[var(--status-live-border)]">
               <div className="text-xs text-[var(--status-live-text)] mb-1">Fehlerquote</div>
               <div className="text-2xl font-bold text-[var(--status-live-text)]">
-                {(dashboard.errorRate * 100).toFixed(1)}%
+                {(dashboard?.errorRate ?? 0) * 100}
               </div>
             </div>
             <div className="p-3 bg-[var(--status-waiting-bg)] rounded-lg border border-[var(--status-waiting-border)]">
@@ -180,13 +194,13 @@ export function BillingOverviewScreen({
                 Ausstehende Kassen
               </div>
               <div className="text-2xl font-bold text-[var(--status-waiting-text)]">
-                {dashboard.awaitingCassettes}
+                {dashboard?.awaitingCassettes}
               </div>
             </div>
             <div className="p-3 bg-[var(--status-conflict-bg)] rounded-lg border border-[var(--status-conflict-border)]">
               <div className="text-xs text-[var(--status-conflict-text)] mb-1">Abgelehnt</div>
               <div className="text-2xl font-bold text-[var(--status-conflict-text)]">
-                {dashboard.rejectedCount}
+                {dashboard?.rejectedCount}
               </div>
             </div>
           </div>
@@ -195,10 +209,23 @@ export function BillingOverviewScreen({
 
       {/* Claims List */}
       <div className="flex-1 overflow-y-auto p-4">
-        {isLoading && <div className="text-center text-gray-500">Laden...</div>}
+        {loadingState === "spinner" && (
+          <div className="flex justify-center py-8">
+            <Loader2 className="h-6 w-6 text-gray-400 animate-spin" />
+          </div>
+        )}
 
         {claims && claims.length === 0 && (
-          <div className="text-center text-gray-500 py-8">Keine Abrechnungen für {monthName}</div>
+          <EmptyState
+            icon={FileText}
+            title={`Noch keine Abrechnungen für ${monthName}`}
+            description="Leistungen erfassen und Abrechnung starten"
+            action={{
+              label: "Leistung erfassen",
+              onClick: () => {},
+            }}
+            emptyStateType="empty-list"
+          />
         )}
 
         <div className="space-y-3">

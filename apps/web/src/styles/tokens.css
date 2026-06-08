@@ -48,14 +48,13 @@
   /* AI Gradient (ONLY for .btn-ai) */
   --ai-gradient: linear-gradient(
     135deg,
-    #ff006e,
-    #ff4500,
-    #ff9900,
-    #ffd700,
-    #00dd44,
-    #00bbff,
-    #7b2fff,
-    #ff006e
+    #ff00ff 0%,
+    #ff0000 16.7%,
+    #ff8c00 33.3%,
+    #ffff00 50%,
+    #00ff00 66.7%,
+    #00ffff 83.3%,
+    #0000ff 100%
   );
 
   /* Qualification Palette (Hebel 4) */
@@ -358,4 +357,242 @@
   100% {
     transform: rotate(-35deg);
   }
+}
+
+/* ============================================================
+   DENSITY MODES — Brand Guide v1.0.16 Kap.27
+   ============================================================ */
+
+/* Comfortable (Default) — Standard Desktop & Tablet */
+:root,
+[data-density="comfortable"] {
+  --row-height: 40px;
+  --row-padding-y: 10px;
+  --row-font-size: 14px;
+  --row-gap: 12px;
+}
+
+/* Compact — PDL-Desktop, Dispo, Tabellen > 50 Zeilen */
+[data-density="compact"] {
+  --row-height: 32px;
+  --row-padding-y: 6px;
+  --row-font-size: 13px;
+  --row-gap: 8px;
+}
+
+/* Spacious — Mobile, PFK on-the-go, Touch-First */
+[data-density="spacious"] {
+  --row-height: 56px;
+  --row-padding-y: 16px;
+  --row-font-size: 15px;
+  --row-gap: 16px;
+}
+
+/* Auto-Switch nach Viewport */
+@media (max-width: 768px) {
+  :root {
+    --density-default: spacious;
+  }
+}
+
+@media (min-width: 769px) and (max-width: 1280px) {
+  :root {
+    --density-default: comfortable;
+  }
+}
+
+@media (min-width: 1281px) {
+  :root {
+    --density-default: comfortable; /* Compact = explicit opt-in */
+  }
+}
+
+/* Density Transition Animation */
+[data-density] {
+  transition: padding 200ms ease-in-out, height 200ms ease-in-out, gap 200ms ease-in-out;
+}
+
+/* ============================================================
+   REACT-DAY-PICKER v9 D2-SPEC — Brand Guide v1.0.16 Kap.06
+   Custom DatePicker with Token-Mapping (NOT native date input)
+   ============================================================ */
+
+/* Root container */
+.rdp-root {
+  --rdp-font-size: 14px;
+  --rdp-background-color: transparent;
+  --rdp-day-button-border-radius: 4px;
+  --rdp-day-button-border: 1px solid transparent;
+  --rdp-day-button-height: 44px;
+  --rdp-day-button-width: 44px;
+  --rdp-day-button-margin: 4px;
+  --rdp-selected-color: var(--brand-ink);
+  --rdp-selected-background: var(--brand-mist);
+  --rdp-today-color: var(--brand-ink);
+  --rdp-outside-color: var(--gray-400);
+  --rdp-day-button-background-hover: var(--brand-mist);
+  --rdp-day-button-border-hover: var(--brand-ink);
+  --rdp-font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+.rdp-root {
+  font-family: var(--rdp-font-family);
+  font-size: var(--rdp-font-size);
+}
+
+/* Month container */
+.rdp-month {
+  margin: 0;
+  padding: 16px;
+  background: white;
+  border-radius: 8px;
+}
+
+/* Month caption (year/month display) */
+.rdp-month_caption {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--brand-ink);
+  margin-bottom: 12px;
+}
+
+/* Navigation buttons */
+.rdp-nav button {
+  color: var(--brand-ink);
+  background: transparent;
+  border: 1px solid var(--gray-300);
+  border-radius: 4px;
+  padding: 8px;
+  min-width: 44px;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 200ms ease-in-out;
+}
+
+.rdp-nav button:hover {
+  background: var(--brand-mist);
+  border-color: var(--brand-ink);
+}
+
+/* Weekdays header */
+.rdp-weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  margin-bottom: 8px;
+}
+
+.rdp-weekday {
+  text-align: center;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--gray-500);
+  padding: 8px 0;
+}
+
+/* Week row */
+.rdp-week {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+  margin-bottom: 4px;
+}
+
+/* Day cells */
+.rdp-day {
+  text-align: center;
+  padding: 0;
+}
+
+/* Day button */
+.rdp-day_button {
+  width: 44px;
+  height: 44px;
+  border-radius: 4px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--brand-ink);
+  font-size: 14px;
+  font-weight: 400;
+  cursor: pointer;
+  transition: all 200ms ease-in-out;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto;
+}
+
+.rdp-day_button:hover:not(.rdp-selected):not(:disabled) {
+  background: var(--brand-mist);
+  border-color: var(--brand-ink);
+}
+
+/* Selected day */
+.rdp-selected .rdp-day_button {
+  background: var(--brand-ink);
+  color: white;
+  border-color: var(--brand-ink);
+}
+
+.rdp-selected .rdp-day_button:hover {
+  background: var(--brand-slate);
+}
+
+/* Today */
+.rdp-today .rdp-day_button {
+  color: var(--brand-ink);
+  border-color: var(--brand-ink);
+  font-weight: 600;
+}
+
+/* Outside days (previous/next month) */
+.rdp-outside .rdp-day_button {
+  color: var(--gray-400);
+  background: transparent;
+}
+
+/* Disabled days */
+.rdp-disabled .rdp-day_button {
+  color: var(--gray-300);
+  cursor: not-allowed;
+  background: var(--gray-100);
+}
+
+/* Focus visible */
+.rdp-day_button:focus-visible {
+  outline: 2px solid var(--brand-ink);
+  outline-offset: 2px;
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .rdp-day_button,
+  .rdp-nav button {
+    transition: none;
+  }
+}
+
+/* Mobile Bottom Sheet slide-up animation */
+@keyframes slide-up {
+  from {
+    transform: translateY(100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.slide-up {
+  animation: slide-up 240ms ease-out;
+}
+
+/* Safe area padding for mobile */
+.pb-safe-4 {
+  padding-bottom: max(16px, env(safe-area-inset-bottom));
 }

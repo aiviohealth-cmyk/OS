@@ -6,6 +6,7 @@ import { SessionExpiredModal } from "@/components/molecules/SessionExpiredModal"
 import { TrialBanner } from "@/components/molecules/TrialBanner";
 import { ReactQueryProvider } from "@/components/providers/ReactQueryProvider";
 import { ThemeProvider } from "@/components/providers/ThemeProvider";
+import { DensityProvider } from "@/contexts/DensityContext";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -39,10 +40,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className={`${inter.className} bg-white text-gray-900`}>
         <ThemeProvider>
           <ReactQueryProvider>
-            <TrialBanner />
-            {children}
-            <SessionExpiredModal />
-            <PaymentGate />
+            <DensityProvider>
+              <TrialBanner />
+              {children}
+              <SessionExpiredModal />
+              <PaymentGate />
+            </DensityProvider>
           </ReactQueryProvider>
         </ThemeProvider>
       </body>

@@ -181,6 +181,15 @@ export function AivioDatePicker({
                 </button>
               </div>
             </div>
+            <div className="hidden sm:block bg-white rounded-lg shadow-lg border border-gray-200 p-4">
+              <DayPicker
+                mode="single"
+                selected={value || undefined}
+                onSelect={handleSelect}
+                locale={de}
+                classNames={classNames}
+              />
+            </div>
           </div>
         </>
       )}

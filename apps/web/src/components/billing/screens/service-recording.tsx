@@ -2,6 +2,7 @@
 import { type ServiceRecord, billingClient } from "@/lib/api/billing";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
+import { AivioDatePicker } from "@/components/ui/AivioDatePicker";
 
 interface ServiceRecordingScreenProps {
   patientId: string;
@@ -190,13 +191,14 @@ export function ServiceRecordingScreen({
 
         {/* Date/Time */}
         <div>
-          {/* biome-ignore lint/a11y/noLabelWithoutControl: label for adjacent sibling date input below */}
-          <label className="block text-sm font-medium text-gray-700 mb-2">Datum</label>
-          <input
-            type="date"
-            value={performedAt}
-            onChange={(e) => setPerformedAt(e.target.value)}
-            className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm"
+          <AivioDatePicker
+            value={performedAt ? new Date(performedAt) : undefined}
+            onChange={(date) => {
+              if (date) {
+                setPerformedAt(date.toISOString().split("T")[0]);
+              }
+            }}
+            label="Datum"
           />
         </div>
 

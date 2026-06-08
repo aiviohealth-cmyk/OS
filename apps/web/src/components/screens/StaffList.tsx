@@ -2,14 +2,14 @@
 
 import InviteStaffModal from "@/components/mitarbeitende/InviteStaffModal";
 import { type StaffMember, useStaff } from "@/hooks/useStaff";
+import { Users, Search, UserPlus, AlertCircle, Inbox, AlertTriangle } from "lucide-react";
 import React, { useState } from "react";
 import { Button } from "../atoms/Button";
 import { Input } from "../atoms/Input";
 import { Card, CardContent, CardHeader } from "../molecules/Card";
 import { Modal } from "../molecules/Modal";
-import { StatusPill } from "../ui/StatusPill";
 import { EmptyState } from "../ui/EmptyState";
-import { Users, Search, AlertCircle, Inbox } from "lucide-react";
+import { StatusPill } from "../ui/StatusPill";
 
 interface StaffListProps {
   onStaffSelect?: (staffId: string) => void;
@@ -218,7 +218,7 @@ const StaffListImpl: React.FC<StaffListProps> = ({ onStaffSelect }) => {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 pb-20" data-density="comfortable">
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 pb-20">
       {inviteOpen && (
         <InviteStaffModal onClose={() => setInviteOpen(false)} onInvited={handleInvited} />
       )}
@@ -338,17 +338,17 @@ const StaffListImpl: React.FC<StaffListProps> = ({ onStaffSelect }) => {
           </div>
         ) : (
           <EmptyState
-            icon={searchQuery ? Search : Inbox}
-            title={searchQuery ? "Keine Mitarbeitenden gefunden" : "Keine Mitarbeitenden vorhanden"}
+            icon={searchQuery ? Search : Users}
+            title={searchQuery ? "Keine Treffer" : "Noch keine Mitarbeitenden"}
             description={
               searchQuery
-                ? "Es wurden keine Mitarbeitenden für Ihre Suchanfrage gefunden."
-                : "Noch keine Mitarbeitenden im System. Laden Sie Ihr erstes Teammitglied ein."
+                ? "Keine Mitarbeitenden für diese Suche gefunden."
+                : "Fügen Sie Ihren ersten Mitarbeitenden hinzu, um zu starten."
             }
             action={
               searchQuery
                 ? {
-                    label: "Suche zurücksetzen",
+                    label: "Filter zurücksetzen",
                     onClick: () => setSearchQuery(""),
                   }
                 : {
@@ -357,6 +357,7 @@ const StaffListImpl: React.FC<StaffListProps> = ({ onStaffSelect }) => {
                   }
             }
             emptyStateType={searchQuery ? "filtered-empty" : "first-use"}
+            filterPills={searchQuery ? [`Suche: "${searchQuery}"`] : []}
           />
         )}
       </div>
@@ -392,14 +393,13 @@ class StaffListErrorBoundary extends React.Component<
     if (this.state.hasError) {
       return (
         <div className="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-gray-900 p-4">
-          <div className="text-center">
-            <h2 className="text-h2 font-bold text-gray-900 dark:text-gray-50 mb-2">
-              Ein Fehler ist aufgetreten
-            </h2>
-            <p className="text-body text-gray-600 dark:text-gray-400">
-              Die Mitarbeitendenliste konnte nicht geladen werden.
-            </p>
-          </div>
+          <EmptyState
+            icon={AlertTriangle}
+            title="Ein Fehler ist aufgetreten"
+            description="Die Mitarbeitendenliste konnte nicht geladen werden."
+            emptyStateType="error-empty"
+            iconClassName="h-20 w-20 md:h-28 md:w-28 text-[var(--orange-500)]"
+          />
         </div>
       );
     }
