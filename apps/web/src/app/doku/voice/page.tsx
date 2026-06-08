@@ -11,11 +11,17 @@ export default function VoiceDokuPage() {
   const [confirming, setConfirming] = useState(false);
   const [confirmed, setConfirmed] = useState(false);
   const [confirmError, setConfirmError] = useState<string | null>(null);
+  const [transcript, setTranscript] = useState("");
 
   const handleTranscriptReady = (d: VoiceDraft) => {
     setDraft(d);
+    setTranscript(d.transcript);
     setConfirmed(false);
     setConfirmError(null);
+  };
+
+  const handleTranscriptChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
+    setTranscript(e.target.value);
   };
 
   const handleConfirm = async () => {
@@ -26,6 +32,8 @@ export default function VoiceDokuPage() {
       const res = await fetch(`${API_BASE}/api/v1/voice/document/${draft.draftId}/confirm`, {
         method: "PATCH",
         credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ overrides: { transcript } }),
       });
       if (!res.ok) throw new Error(`Fehler beim Bestätigen (${res.status})`);
       setConfirmed(true);
@@ -38,9 +46,12 @@ export default function VoiceDokuPage() {
 
   const handleReset = () => {
     setDraft(null);
+    setTranscript("");
     setConfirmed(false);
     setConfirmError(null);
   };
+
+  const transcriptPreview = transcript.length > 200 ? `${transcript.slice(0, 200)}...` : transcript;
 
   return (
     <main className="min-h-screen bg-[var(--brand-mist)]">
@@ -58,7 +69,7 @@ export default function VoiceDokuPage() {
 
       <div className="max-w-lg mx-auto px-4 py-6 flex flex-col gap-4">
         {confirmed ? (
-          <SuccessView onNewRecording={handleReset} />
+          <SuccessView onNewRecording={handleReset} transcript={transcript} />
         ) : (
           <>
             <div className="bg-white rounded-2xl shadow-sm border border-[var(--gray-200)]">
@@ -70,9 +81,12 @@ export default function VoiceDokuPage() {
                 <h2 className="text-xs font-semibold text-[var(--gray-500)] uppercase tracking-widest mb-3">
                   Transkript
                 </h2>
-                <p className="text-[var(--brand-ink)] leading-relaxed whitespace-pre-wrap text-base">
-                  {draft.transcript}
-                </p>
+                <textarea
+                  value={transcript}
+                  onChange={handleTranscriptChange}
+                  className="w-full min-h-[200px] p-4 text-base text-[var(--brand-ink)] leading-relaxed bg-gray-50 border border-[var(--gray-200)] rounded-xl focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-transparent resize-none"
+                  aria-label="Transkript bearbeiten"
+                />
 
                 {confirmError && (
                   <div className="mt-3 flex items-start gap-2 p-3 border border-red-500 rounded-xl bg-red-50">
@@ -106,7 +120,12 @@ export default function VoiceDokuPage() {
   );
 }
 
-function SuccessView({ onNewRecording }: { onNewRecording: () => void }) {
+function SuccessView({
+  onNewRecording,
+  transcript,
+}: { onNewRecording: () => void; transcript: string }) {
+  const preview = transcript.length > 200 ? `${transcript.slice(0, 200)}...` : transcript;
+
   return (
     <div className="bg-white rounded-2xl p-8 shadow-sm border border-[var(--gray-200)] flex flex-col items-center gap-4 text-center">
       <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center">
@@ -116,6 +135,9 @@ function SuccessView({ onNewRecording }: { onNewRecording: () => void }) {
       <p className="text-[var(--gray-500)] text-sm">
         Die Sprach-Dokumentation wurde erfolgreich gespeichert.
       </p>
+      <div className="w-full mt-2 p-4 bg-gray-50 rounded-xl border border-[var(--gray-200)] text-left">
+        <p className="text-sm text-[var(--brand-ink)] leading-relaxed">{preview}</p>
+      </div>
       <div className="flex flex-col w-full gap-3 mt-2">
         <Link
           href="/doku"
