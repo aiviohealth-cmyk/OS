@@ -227,6 +227,9 @@ const REPAIR_SQL = [
   // patients.salutation from migration 0086 (also skipped)
   "DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'salutation_type') THEN CREATE TYPE salutation_type AS ENUM ('herr', 'frau', 'divers', 'keine_angabe'); END IF; END $$",
   "ALTER TABLE patients ADD COLUMN IF NOT EXISTS salutation salutation_type DEFAULT 'keine_angabe'",
+  // annex_type + annex_action (0020_dsgvo_annex_module) — may already exist if drizzle/ schema was applied separately
+  "DO $$ BEGIN CREATE TYPE \"public\".\"annex_type\" AS ENUM('A', 'B', 'C', 'D'); EXCEPTION WHEN duplicate_object THEN NULL; END $$",
+  "DO $$ BEGIN CREATE TYPE \"public\".\"annex_action\" AS ENUM('signed', 'revoked', 'acknowledged'); EXCEPTION WHEN duplicate_object THEN NULL; END $$",
   // DNQP tables from 0099 (also skipped due to timestamp): dementia_profiles, care_continuity, tour_protocol_entries
   "CREATE TABLE IF NOT EXISTS dementia_profiles (id TEXT PRIMARY KEY DEFAULT gen_random_uuid(), tenant_id TEXT NOT NULL REFERENCES tenants(id) ON DELETE CASCADE, client_id TEXT NOT NULL REFERENCES patients(id) ON DELETE CASCADE, cognitive_score INTEGER, assessment_date DATE NOT NULL, assessed_by TEXT NOT NULL REFERENCES staff(id) ON DELETE RESTRICT, biography_data JSONB, interventions JSONB, next_assessment_date DATE, created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(), updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(), deleted_at TIMESTAMPTZ)",
   "DO $$ BEGIN CREATE INDEX IF NOT EXISTS idx_dementia_profiles_client_tenant ON dementia_profiles(client_id, tenant_id) WHERE deleted_at IS NULL; EXCEPTION WHEN OTHERS THEN null; END $$",

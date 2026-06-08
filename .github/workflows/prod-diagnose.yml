@@ -1,0 +1,67 @@
+name: Production Diagnostics (Run Once)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  diagnose-production:
+    name: Diagnose Production CrashLoop
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Run diagnostics on production server
+        uses: appleboy/ssh-action@v1
+        with:
+          host: 178.104.244.149
+          username: root
+          key: ${{ secrets.PROD_SSH_KEY }}
+          timeout: 60s
+          command_timeout: 120s
+          script: |
+            set -e
+            export KUBECONFIG=/etc/rancher/k3s/k3s.yaml
+
+            echo "=== CLUSTER NODE STATUS ==="
+            kubectl get nodes
+
+            echo ""
+            echo "=== ALL NAMESPACES ==="
+            kubectl get namespaces
+
+            echo ""
+            echo "=== POD STATUS (aivio-production) ==="
+            kubectl get pods -n aivio-production -o wide 2>/dev/null || echo "Namespace not found or empty"
+
+            echo ""
+            echo "=== SECRET CHECK (aivio-secrets) ==="
+            kubectl get secret aivio-secrets -n aivio-production 2>/dev/null && \
+              kubectl get secret aivio-secrets -n aivio-production -o jsonpath="{.data}" | \
+              node -e "const d=JSON.parse(require('fs').readFileSync('/dev/stdin','utf8')); console.log('Keys present:', Object.keys(d).join(', '))" \
+              || echo "SECRET aivio-secrets NOT FOUND in aivio-production"
+
+            echo ""
+            echo "=== POSTGRESQL STATUS ==="
+            kubectl get pods -n aivio-production | grep -i pg || echo "No PostgreSQL pods found"
+            kubectl get svc aivio-pg-postgresql -n aivio-production 2>/dev/null || echo "PostgreSQL service not found"
+            helm status aivio-pg -n aivio-production 2>/dev/null || echo "Helm release aivio-pg not found"
+
+            echo ""
+            echo "=== API POD LOGS (last 50 lines each) ==="
+            for pod in $(kubectl get pods -n aivio-production -l app=aivio-api -o jsonpath='{.items[*].metadata.name}' 2>/dev/null); do
+              echo "--- Logs for pod: $pod ---"
+              kubectl logs "$pod" -n aivio-production --tail=50 2>/dev/null || \
+                kubectl logs "$pod" -n aivio-production --previous --tail=50 2>/dev/null || \
+                echo "No logs available for $pod"
+            done
+
+            echo ""
+            echo "=== POD EVENTS ==="
+            kubectl get events -n aivio-production --sort-by='.lastTimestamp' 2>/dev/null | tail -30 || echo "No events"
+
+            echo ""
+            echo "=== DEPLOYMENT STATUS ==="
+            kubectl describe deployment aivio-api -n aivio-production 2>/dev/null || echo "No aivio-api deployment found"
+
+            echo ""
+            echo "=== HEALTH CHECK ==="
+            curl -sk -o /dev/null -w "HTTP Status: %{http_code}\n" https://api.aivio.health/health || echo "Health check failed"

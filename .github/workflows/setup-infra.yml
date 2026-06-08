@@ -131,11 +131,14 @@ jobs:
 
       - name: Bootstrap production server
         uses: appleboy/ssh-action@v1
+        env:
+          SENDGRID_API_KEY: ${{ secrets.SENDGRID_API_KEY }}
         with:
           host: 178.104.244.149
           username: root
           key: ${{ secrets.PROD_SSH_KEY }}
           timeout: 600s
+          envs: SENDGRID_API_KEY
           script: |
             set -e
             export KUBECONFIG=/etc/rancher/k3s/k3s.yaml
@@ -197,9 +200,23 @@ jobs:
             kubectl create secret generic aivio-secrets \
               --from-literal=database-url="postgresql://aivio:${DB_PASS}@aivio-pg-postgresql.aivio-production.svc.cluster.local:5432/aivio_production" \
               --from-literal=jwt-secret="${JWT_SECRET}" \
+              --from-literal=sendgrid-api-key="${SENDGRID_API_KEY}" \
               -n aivio-production \
               --dry-run=client -o yaml | kubectl apply -f -
 
             echo "=== Production bootstrap complete ==="
             kubectl get pods -n aivio-production
             kubectl get pods -n cert-manager
+
+            echo "=== Production API pod logs (last 50 lines) ==="
+            kubectl logs -n aivio-production deployment/aivio-api --tail=50 2>/dev/null || \
+              kubectl logs -n aivio-production -l app=aivio-api --tail=50 --previous 2>/dev/null || \
+              echo "No logs available yet"
+
+            echo "=== Pod events ==="
+            kubectl get events -n aivio-production --sort-by='.lastTimestamp' 2>/dev/null | tail -20 || true
+
+            echo "=== Secret keys in aivio-secrets ==="
+            kubectl get secret aivio-secrets -n aivio-production -o jsonpath='{.data}' 2>/dev/null | \
+              node -e "const d=JSON.parse(require('fs').readFileSync('/dev/stdin','utf8')); console.log(Object.keys(d).join(', '))" 2>/dev/null || \
+              kubectl get secret aivio-secrets -n aivio-production -o jsonpath='{range .data.*}{@}{"\n"}{end}' 2>/dev/null | wc -l | xargs -I{} echo "{} keys in secret" || true

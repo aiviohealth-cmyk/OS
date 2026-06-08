@@ -1,8 +1,8 @@
 -- DSGVO Annex consent signing and audit trail
 -- Adds annex timestamp fields to contracts and a full audit log table
 
-CREATE TYPE "public"."annex_type" AS ENUM('A', 'B', 'C', 'D');--> statement-breakpoint
-CREATE TYPE "public"."annex_action" AS ENUM('signed', 'revoked', 'acknowledged');--> statement-breakpoint
+DO $$ BEGIN CREATE TYPE "public"."annex_type" AS ENUM('A', 'B', 'C', 'D'); EXCEPTION WHEN duplicate_object THEN NULL; END $$;--> statement-breakpoint
+DO $$ BEGIN CREATE TYPE "public"."annex_action" AS ENUM('signed', 'revoked', 'acknowledged'); EXCEPTION WHEN duplicate_object THEN NULL; END $$;--> statement-breakpoint
 
 ALTER TABLE "contracts"
   ADD COLUMN "annex_a_signed_at" timestamp with time zone,
