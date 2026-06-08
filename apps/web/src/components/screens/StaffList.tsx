@@ -8,6 +8,8 @@ import { Input } from "../atoms/Input";
 import { Card, CardContent, CardHeader } from "../molecules/Card";
 import { Modal } from "../molecules/Modal";
 import { StatusPill } from "../ui/StatusPill";
+import { EmptyState } from "../ui/EmptyState";
+import { Users, Search, AlertCircle, Inbox } from "lucide-react";
 
 interface StaffListProps {
   onStaffSelect?: (staffId: string) => void;
@@ -216,7 +218,7 @@ const StaffListImpl: React.FC<StaffListProps> = ({ onStaffSelect }) => {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 pb-20">
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 pb-20" data-density="comfortable">
       {inviteOpen && (
         <InviteStaffModal onClose={() => setInviteOpen(false)} onInvited={handleInvited} />
       )}
@@ -335,16 +337,27 @@ const StaffListImpl: React.FC<StaffListProps> = ({ onStaffSelect }) => {
             ))}
           </div>
         ) : (
-          <div className="text-center py-12">
-            <p className="text-body text-gray-600 dark:text-gray-400 mb-3">
-              {searchQuery ? "Keine Mitarbeitenden gefunden" : "Keine Mitarbeitenden vorhanden"}
-            </p>
-            {searchQuery && (
-              <Button size="sm" variant="secondary" onClick={() => setSearchQuery("")}>
-                Suche zurücksetzen
-              </Button>
-            )}
-          </div>
+          <EmptyState
+            icon={searchQuery ? Search : Inbox}
+            title={searchQuery ? "Keine Mitarbeitenden gefunden" : "Keine Mitarbeitenden vorhanden"}
+            description={
+              searchQuery
+                ? "Es wurden keine Mitarbeitenden für Ihre Suchanfrage gefunden."
+                : "Noch keine Mitarbeitenden im System. Laden Sie Ihr erstes Teammitglied ein."
+            }
+            action={
+              searchQuery
+                ? {
+                    label: "Suche zurücksetzen",
+                    onClick: () => setSearchQuery(""),
+                  }
+                : {
+                    label: "Mitarbeitende einladen",
+                    onClick: () => setInviteOpen(true),
+                  }
+            }
+            emptyStateType={searchQuery ? "filtered-empty" : "first-use"}
+          />
         )}
       </div>
 

@@ -25,7 +25,7 @@ const emptyStateConfig: Record<EmptyStateType, { ariaLabel: string; titlePrefix?
     titlePrefix: "Willkommen!",
   },
   "empty-list": {
-    ariaLabel: "Leere Liste",
+    ariaLabel: "Leere Liste - keine Einträge vorhanden",
     titlePrefix: "Noch keine Einträge",
   },
   "filtered-empty": {

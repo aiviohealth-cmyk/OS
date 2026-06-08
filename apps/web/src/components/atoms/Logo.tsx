@@ -3,13 +3,10 @@ interface LogoProps {
   variant?: "app" | "product";
 }
 
-const LOGO_URLS: Record<string, string> = {
-  app: "/logo.png",
-  product: "/logo.png",
-};
+const LOGO_ATTACHMENT_ID = "139f0384-e340-4fa9-a725-764b781ce12b";
 
 export function Logo({ className, variant = "product" }: LogoProps) {
-  const logoUrl = LOGO_URLS[variant] || LOGO_URLS.product;
+  const logoUrl = `${process.env.NEXT_PUBLIC_API_URL}/api/attachments/${LOGO_ATTACHMENT_ID}/content`;
   return (
     <img
       src={logoUrl}

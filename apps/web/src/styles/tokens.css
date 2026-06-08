@@ -231,10 +231,10 @@
   --motion-ambient: 2400ms;
 
   /* Density Mode Tokens — Kap.27 BG v1.0.16 (GRAAAAAA-4816 Fix 2) */
-  /* compact is the default for desktop; acceptance: getPropertyValue('--row-height') = '32px' */
-  --row-height: 32px;
-  --row-padding-y: 6px;
-  --row-font-size: 13px;
+  /* comfortable is the default per Brand Guide v1.0.16 Kap.27 */
+  --row-height: 40px;
+  --row-padding-y: 10px;
+  --row-font-size: 14px;
   --row-gap: 8px;
 }
 
