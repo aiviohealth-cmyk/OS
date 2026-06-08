@@ -1,6 +1,7 @@
 "use client";
 
 import { useToast } from "@/components/ui/Toaster";
+import { AivioDatePicker } from "@/components/ui/AivioDatePicker";
 import { useState } from "react";
 import { DnqpUeberleitungCheckliste } from "./DnqpUeberleitungCheckliste";
 
@@ -172,12 +173,14 @@ export function ÜberleitungWizard({ patientId, onComplete, onClose }: Überleit
               >
                 Datum der Überleitung
               </label>
-              <input
-                id="uw-transition-date"
-                type="date"
-                value={formData.transition_date}
-                onChange={(e) => setFormData({ ...formData, transition_date: e.target.value })}
-                className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-[var(--brand-ink)] focus:ring-[var(--brand-ink)] sm:text-sm"
+              <AivioDatePicker
+                value={formData.transition_date ? new Date(formData.transition_date) : null}
+                onChange={(date) =>
+                  setFormData({
+                    ...formData,
+                    transition_date: date?.toISOString().split("T")[0] || "",
+                  })
+                }
               />
             </div>
 

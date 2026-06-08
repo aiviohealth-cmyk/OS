@@ -1,6 +1,7 @@
 "use client";
 
 import { useToast } from "@/components/ui/Toaster";
+import { AivioDatePicker } from "@/components/ui/AivioDatePicker";
 import { useEffect, useState } from "react";
 import { ClipboardList, User } from "lucide-react";
 import { ReassessmentBadge } from "./ReassessmentBadge";
@@ -303,14 +304,18 @@ export function DemenzBiografieTab({ patientId }: { patientId: string }) {
                   >
                     Datum
                   </label>
-                  <input
-                    id="assessment-date"
-                    type="date"
-                    value={assessmentForm.assessment_date}
-                    onChange={(e) =>
-                      setAssessmentForm({ ...assessmentForm, assessment_date: e.target.value })
+                  <AivioDatePicker
+                    value={
+                      assessmentForm.assessment_date
+                        ? new Date(assessmentForm.assessment_date)
+                        : null
                     }
-                    className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-[var(--brand-ink)] focus:ring-[var(--brand-ink)] sm:text-sm"
+                    onChange={(date) =>
+                      setAssessmentForm({
+                        ...assessmentForm,
+                        assessment_date: date?.toISOString().split("T")[0] || "",
+                      })
+                    }
                   />
                 </div>
               </div>

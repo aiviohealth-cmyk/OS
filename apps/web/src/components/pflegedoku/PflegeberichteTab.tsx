@@ -1,6 +1,8 @@
 "use client";
 
 import { useToast } from "@/components/ui/Toaster";
+import { AivioDatePicker } from "@/components/ui/AivioDatePicker";
+import { EmptyState } from "@/components/ui/EmptyState";
 import { ClipboardList } from "lucide-react";
 import { useState } from "react";
 
@@ -79,7 +81,7 @@ export function PflegeberichteTab({ patientId }: PflegeberichteTabProps) {
   return (
     <div className="space-y-4">
       {/* Hautinspektion - Pflichtfeld */}
-      <div className="bg-white rounded-xl border border-gray-200 p-4">
+      <div className="bg-white dark:bg-[var(--surface-base)] rounded-xl border border-gray-200 dark:border-[var(--gray-600)] p-4">
         <h3 className="font-semibold text-gray-900 mb-3">Hautinspektion (Pflicht)</h3>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -87,12 +89,14 @@ export function PflegeberichteTab({ patientId }: PflegeberichteTabProps) {
             <label htmlFor="skin-date" className="block text-sm font-medium text-gray-700">
               Datum
             </label>
-            <input
-              id="skin-date"
-              type="date"
-              value={skinInspection.date}
-              onChange={(e) => setSkinInspection({ ...skinInspection, date: e.target.value })}
-              className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-[var(--brand-ink)] focus:ring-[var(--brand-ink)] sm:text-sm"
+            <AivioDatePicker
+              value={skinInspection.date ? new Date(skinInspection.date) : null}
+              onChange={(date) =>
+                setSkinInspection({
+                  ...skinInspection,
+                  date: date?.toISOString().split("T")[0] || "",
+                })
+              }
             />
           </div>
 
@@ -209,7 +213,7 @@ export function PflegeberichteTab({ patientId }: PflegeberichteTabProps) {
       </div>
 
       {/* Pflegebericht */}
-      <div className="bg-white rounded-xl border border-gray-200 p-4">
+      <div className="bg-white dark:bg-[var(--surface-base)] rounded-xl border border-gray-200 dark:border-[var(--gray-600)] p-4">
         <h3 className="font-semibold text-gray-900 mb-3">Neuer Bericht</h3>
         <textarea
           value={entry}
@@ -231,41 +235,33 @@ export function PflegeberichteTab({ patientId }: PflegeberichteTabProps) {
         </div>
       </div>
 
-      <div className="bg-white rounded-xl border border-gray-200 p-4">
-        <h3 className="font-semibold text-gray-900 mb-3">Chronologie</h3>
+      <div className="bg-white dark:bg-[var(--surface-base)] rounded-xl border border-gray-200 dark:border-[var(--gray-600)] p-4">
+        <h3 className="font-semibold text-gray-900 dark:text-gray-100 mb-3">Chronologie</h3>
         {loading ? (
-          <p className="text-sm text-gray-500">Lade Chronologie...</p>
+          <p className="text-sm text-gray-500 dark:text-gray-400">Lade Chronologie...</p>
         ) : chronology.length === 0 ? (
-          <div className="flex flex-col items-center gap-4 rounded-xl border border-gray-200 p-8 text-center bg-[var(--surface-warm-2)]">
-            <ClipboardList
-              className="w-20 h-20 md:w-32 md:h-32 text-[var(--brand-ink)]"
-              style={{ minWidth: "80px", minHeight: "80px" }}
-            />
-            <div>
-              <p className="text-base font-semibold text-[var(--brand-ink)]">
-                Hier entstehen deine ersten Pflegeberichte
-              </p>
-              <p className="mt-1 text-[13px] text-[var(--gray-700)] max-w-[200px]">
-                Erstelle deinen ersten Bericht um die Chronologie zu starten.
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={() => document.getElementById("pflegebericht-textarea")?.focus()}
-              className="mt-4 inline-flex items-center justify-center gap-2 min-h-[44px] min-w-[44px] px-6 py-3 bg-[var(--brand-ink)] text-white font-medium rounded-lg hover:bg-[var(--brand-slate)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-ink)] focus-visible:ring-offset-2 text-sm"
-            >
-              Pflegebericht erstellen
-            </button>
-          </div>
+          <EmptyState
+            icon={ClipboardList}
+            title="Hier entstehen deine ersten Pflegeberichte"
+            description="Erstelle deinen ersten Bericht um die Chronologie zu starten."
+            emptyStateType="first-use"
+            action={{
+              label: "Pflegebericht erstellen",
+              onClick: () => document.getElementById("pflegebericht-textarea")?.focus(),
+            }}
+          />
         ) : (
           <ul className="space-y-3">
             {chronology.map((item) => (
-              <li key={item.id} className="p-3 bg-gray-50 rounded-lg border border-gray-200">
-                <p className="text-sm text-gray-900 whitespace-pre-wrap">
+              <li
+                key={item.id}
+                className="p-3 bg-gray-50 dark:bg-[var(--surface-warm-2)] rounded-lg border border-gray-200 dark:border-[var(--gray-600)]"
+              >
+                <p className="text-sm text-gray-900 dark:text-gray-100 whitespace-pre-wrap">
                   {((item.content as Record<string, unknown>)?.text as string) ??
                     JSON.stringify(item.content)}
                 </p>
-                <p className="text-xs text-gray-500 mt-2">
+                <p className="text-xs text-gray-500 dark:text-gray-400 mt-2">
                   {new Date(item.createdAt).toLocaleString("de-DE")}
                 </p>
               </li>
