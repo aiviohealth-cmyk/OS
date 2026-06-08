@@ -178,7 +178,7 @@ export function PlanningBoard() {
   return (
     <div className="flex flex-col h-full">
       {/* Top bar */}
-      <header className="shrink-0 border-b border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 px-4 py-3 md:px-6">
+      <header className="shrink-0 border-b border-gray-200 dark:border-gray-700 bg-white dark:[background:var(--surface-base)] px-4 py-3 md:px-6">
         <div className="flex flex-wrap items-center gap-3">
           <div className="flex-1 min-w-0">
             <h1 className="text-lg font-bold text-gray-900 dark:text-gray-50">Tourenplanung</h1>
@@ -318,7 +318,7 @@ export function PlanningBoard() {
           aria-modal="true"
           aria-labelledby="qual-warn-title"
         >
-          <div className="w-full max-w-sm rounded-xl bg-white dark:bg-gray-900 shadow-xl p-6">
+          <div className="w-full max-w-sm rounded-xl bg-white dark:[background:var(--surface-base)] shadow-xl p-6">
             <h2
               id="qual-warn-title"
               className="text-base font-semibold text-gray-900 dark:text-gray-50 mb-3"

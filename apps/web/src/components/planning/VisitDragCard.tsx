@@ -15,6 +15,8 @@ interface VisitDragCardProps {
   overlay?: boolean;
   onAssignToTour?: (tourId: string) => void;
   tourOptions?: { id: string; nurseName: string }[];
+  className?: string;
+  style?: React.CSSProperties;
 }
 
 function defaultQualStatus(): QualificationStatus {
@@ -22,7 +24,17 @@ function defaultQualStatus(): QualificationStatus {
 }
 
 export const VisitDragCard = React.forwardRef<HTMLDivElement, VisitDragCardProps>(
-  ({ data, overlay = false, onAssignToTour, tourOptions }, _ref) => {
+  (
+    {
+      data,
+      overlay = false,
+      onAssignToTour,
+      tourOptions,
+      className: externalClassName,
+      style: externalStyle,
+    },
+    _ref
+  ) => {
     const visit = data.visit;
     const visitId = visit.id;
     const qualStatus =
@@ -53,7 +65,7 @@ export const VisitDragCard = React.forwardRef<HTMLDivElement, VisitDragCardProps
     return (
       <div
         ref={setNodeRef}
-        style={overlay ? undefined : style}
+        style={overlay ? undefined : { ...style, ...externalStyle }}
         className={`
           relative rounded-md border border-gray-200 dark:border-gray-700
           bg-white dark:bg-gray-900
@@ -62,6 +74,7 @@ export const VisitDragCard = React.forwardRef<HTMLDivElement, VisitDragCardProps
           ${overlay ? "shadow-lg rotate-1 scale-105" : "hover:shadow-md"}
           ${isDragging ? "cursor-grabbing" : "cursor-grab"}
           select-none
+          ${externalClassName ?? ""}
         `}
         {...attributes}
         {...listeners}
