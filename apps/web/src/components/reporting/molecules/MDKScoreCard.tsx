@@ -2,8 +2,8 @@
 
 import type { MDKResponse } from "@/lib/api/reporting";
 import { AIButton } from "@/components/ui/AIButton";
+import { AIStreamingOutput } from "@/components/atoms/AIStreamingOutput";
 import { Sparkles, ShieldCheck, Square, SquareCheck } from "lucide-react";
-import { Checkbox } from "@/components/ui/Checkbox";
 import { useState } from "react";
 
 interface Props {
@@ -28,13 +28,14 @@ export function MDKScoreCard({ data }: Props) {
         ? "bg-[var(--color-warning)]"
         : "bg-[var(--color-danger)]";
 
+  const sampleText =
+    "Die MDK-Vorbereitung analysiert Ihre aktuellen Pflegedaten und identifiziert Verbesserungspotenziale...";
+
   const handleAIAnalysis = async () => {
     setIsStreaming(true);
     setStreamedText("");
     setConfidence("low");
 
-    const sampleText =
-      "Die MDK-Vorbereitung analysiert Ihre aktuellen Pflegedaten und identifiziert Verbesserungspotenziale...";
     const words = sampleText.split(" ");
 
     for (let i = 0; i < words.length; i++) {
@@ -51,6 +52,17 @@ export function MDKScoreCard({ data }: Props) {
 
   const handleStop = () => {
     setIsStreaming(false);
+  };
+
+  const handleRetry = () => {
+    setStreamedText("");
+    setConfidence("medium");
+    handleAIAnalysis();
+  };
+
+  const handleRephrase = () => {
+    setStreamedText("Neu formulierter Text...");
+    setConfidence("high");
   };
 
   return (
@@ -108,39 +120,28 @@ export function MDKScoreCard({ data }: Props) {
         <div className="mb-4 p-3 bg-[var(--surface-warm-2)] rounded-lg border border-[var(--gray-200)]">
           <div className="flex items-center gap-2 mb-2">
             <Sparkles size={14} className="text-brand-ink" />
-            <span className="text-xs font-medium text-gray-500">
+            <span className="text-xs font-medium text-gray-500 dark:text-gray-400">
               {isStreaming ? "KI-Analyse läuft..." : "KI-Analyse abgeschlossen"}
             </span>
-            {!isStreaming && streamedText && (
-              <span
-                className={`text-xs px-2 py-0.5 rounded-full ${
-                  confidence === "low"
-                    ? "bg-gray-100 text-gray-600"
-                    : confidence === "medium"
-                      ? "bg-[var(--color-warning)] bg-opacity-20 text-[var(--color-warning)]"
-                      : "bg-[var(--color-success)] bg-opacity-20 text-[var(--color-success)]"
-                }`}
-              >
-                {confidence === "low" ? "Niedrig" : confidence === "medium" ? "Mittel" : "Hoch"}
-              </span>
-            )}
           </div>
-          <p className="text-sm text-gray-700 dark:text-gray-300 leading-relaxed">
-            {isStreaming ? streamedText : streamedText}
-            {isStreaming && (
-              <span className="inline-block w-[1px] h-4 ml-0.5 bg-brand-ink animate-pulse" />
-            )}
-            {!isStreaming &&
-              data.checklist.slice(0, 3).map((item, idx) => (
-                <sup
-                  key={item.label}
-                  className="inline text-[10px] text-[var(--brand-ink)] no-underline hover:underline cursor-pointer ml-0.5"
-                  title={item.label}
-                >
-                  [{idx + 1}]
-                </sup>
-              ))}
-          </p>
+          <AIStreamingOutput
+            content={streamedText}
+            confidence={confidence}
+            isStreaming={isStreaming}
+            onStop={handleStop}
+            onRetry={handleRetry}
+            onRephrase={handleRephrase}
+          />
+          {!isStreaming &&
+            data.checklist.slice(0, 3).map((item, idx) => (
+              <sup
+                key={item.label}
+                className="inline text-[10px] text-[var(--brand-ink)] no-underline hover:underline cursor-pointer ml-0.5"
+                title={item.label}
+              >
+                [{idx + 1}]
+              </sup>
+            ))}
         </div>
       )}
 

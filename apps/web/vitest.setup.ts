@@ -8,3 +8,12 @@ if (!(React as { act?: unknown }).act) {
   // biome-ignore lint/suspicious/noExplicitAny: polyfill
   (React as unknown as Record<string, unknown>).act = act;
 }
+
+// Polyfill ResizeObserver for recharts
+if (typeof ResizeObserver === "undefined") {
+  global.ResizeObserver = class ResizeObserver {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  };
+}

@@ -4,6 +4,7 @@ import type { FastifyInstance } from "fastify";
 import { bankAccountsRoutes } from "./routes/bank-accounts.js";
 import { billingClaimsRoutes } from "./routes/billing-claims.js";
 import { billingPeriodsRoutes } from "./routes/billing-periods.js";
+import { billingDashboardRoutes } from "./routes/dashboard.js";
 import { dtaExportRoutes } from "./routes/dta-export.js";
 import { elnwRoutes } from "./routes/elnw.js";
 import { factoringRoutes } from "./routes/factoring.js";
@@ -20,6 +21,7 @@ export async function registerBillingModule(fastify: FastifyInstance) {
     await serviceRecordsRoutes(instance);
     await billingClaimsRoutes(instance);
     await billingPeriodsRoutes(instance);
+    await billingDashboardRoutes(instance);
     await dtaExportRoutes(instance);
     await elnwRoutes(instance);
     await groupInvoiceRoutes(instance);

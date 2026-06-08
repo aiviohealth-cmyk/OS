@@ -256,6 +256,15 @@ export class BillingClient {
     }>;
   }
 
+  // Sparkline data for KPI trends
+  async getBillingSparkline(year: number, month: number): Promise<number[]> {
+    const response = await apiClient.get(
+      `/v1/billing/dashboard/sparkline?year=${year}&month=${month}`
+    );
+    const data = await response.json();
+    return data.values || [];
+  }
+
   // Dispatch summary
   async getDispatchSummary(periodId: string) {
     const response = await apiClient.get(`/v1/billing/periods/${periodId}/dispatch-summary`);

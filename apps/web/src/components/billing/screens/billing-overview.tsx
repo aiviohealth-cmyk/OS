@@ -1,11 +1,13 @@
 "use client";
 import { type BillingClaim, billingClient } from "@/lib/api/billing";
 import { useQuery } from "@tanstack/react-query";
-// @ts-nocheck
 import { useState, useEffect } from "react";
-import { Euro, Download, FileText, Loader2 } from "lucide-react";
+import { Euro, Download, FileText, RotateCw, ChevronLeft, ChevronRight } from "lucide-react";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { AivioDatePicker } from "@/components/ui/AivioDatePicker";
+import { MiniSparkline } from "@/components/reporting/atoms/MiniSparkline";
 import { useLoadingState } from "@/hooks/useLoadingState";
+import { format } from "date-fns";
 
 interface BillingOverviewScreenProps {
   year?: number;
@@ -21,9 +23,14 @@ export function BillingOverviewScreen({
   const [currentYear, setCurrentYear] = useState(year);
   const [currentMonth, setCurrentMonth] = useState(month);
   const [loadStartTime, setLoadStartTime] = useState(Date.now());
+  const [isDatePickerOpen, setIsDatePickerOpen] = useState(false);
 
-  // Fetch claims for the selected period
-  const { data: claims, isLoading } = useQuery({
+  const {
+    data: claims,
+    isLoading: claimsLoading,
+    error: claimsError,
+    refetch: refetchClaims,
+  } = useQuery({
     queryKey: ["billing-claims", currentYear, currentMonth],
     queryFn: async () => {
       setLoadStartTime(Date.now());
@@ -32,18 +39,46 @@ export function BillingOverviewScreen({
       });
       return response.data;
     },
+    retry: 2,
+    staleTime: 5 * 60 * 1000,
   });
 
-  // Fetch dashboard KPIs
-  const { data: dashboard } = useQuery({
+  const {
+    data: dashboard,
+    error: dashboardError,
+    isError: isDashboardError,
+    refetch: refetchDashboard,
+  } = useQuery({
     queryKey: ["billing-dashboard", currentYear, currentMonth],
     queryFn: async () => {
-      return await billingClient.getBillingDashboard(currentYear, currentMonth);
+      const result = await billingClient.getBillingDashboard(currentYear, currentMonth);
+      return result;
     },
+    retry: 2,
+    staleTime: 5 * 60 * 1000,
   });
 
-  // UseLoadingState hook for 300ms timing
+  const { data: sparklineData } = useQuery({
+    queryKey: ["billing-sparkline", currentYear, currentMonth],
+    queryFn: async () => {
+      const data = await billingClient.getBillingSparkline(currentYear, currentMonth);
+      return data.map((value) => ({ value }));
+    },
+    enabled: !!dashboard,
+    staleTime: 5 * 60 * 1000,
+  });
+
   const loadingState = useLoadingState({ startTime: loadStartTime });
+  const FETCH_TIMEOUT = 8000;
+
+  useEffect(() => {
+    const timeout = setTimeout(() => {
+      if (loadingState === "skeleton" || loadingState === "skeleton-progress") {
+        setLoadStartTime(Date.now() - FETCH_TIMEOUT - 100);
+      }
+    }, FETCH_TIMEOUT);
+    return () => clearTimeout(timeout);
+  }, [loadingState]);
 
   const handlePrevMonth = () => {
     if (currentMonth === 1) {
@@ -63,20 +98,19 @@ export function BillingOverviewScreen({
     }
   };
 
-  // Group claims by patient and get status
-  const _claimsByPatient =
-    claims?.reduce(
-      (acc, claim) => {
-        if (!acc[claim.patientId]) {
-          acc[claim.patientId] = [];
-        }
-        acc[claim.patientId]!.push(claim);
-        return acc;
-      },
-      {} as Record<string, BillingClaim[]>
-    ) || {};
+  const handleDateChange = (date: Date | null | undefined) => {
+    if (date) {
+      setCurrentYear(date.getFullYear());
+      setCurrentMonth(date.getMonth() + 1);
+      setIsDatePickerOpen(false);
+    }
+  };
 
-  // Get status color - Brand Guide v1.0.11 compliant
+  const monthName = new Date(currentYear, currentMonth - 1).toLocaleString("de-DE", {
+    month: "long",
+    year: "numeric",
+  });
+
   const getStatusColor = (status: string) => {
     switch (status) {
       case "accepted":
@@ -94,18 +128,13 @@ export function BillingOverviewScreen({
     }
   };
 
-  // Get Leistungsgrundlage pill style - Hebel 6 (Outline)
-  // Brand Guide v1.0.12: Outline pills with §-Sigel
   const getLeistungsgrundlagePill = (type: string) => {
     const map: Record<string, { label: string; className: string }> = {
       sgb11: {
         label: "SGB XI",
         className: "bg-white text-[var(--lg-sgb11)] border-[var(--lg-sgb11)]",
       },
-      sgb5: {
-        label: "SGB V",
-        className: "bg-white text-[var(--lg-sgb5)] border-[var(--lg-sgb5)]",
-      },
+      sgb5: { label: "SGB V", className: "bg-white text-[var(--lg-sgb5)] border-[var(--lg-sgb5)]" },
       privat: {
         label: "Privat",
         className: "bg-white text-[var(--lg-privat)] border-[var(--lg-privat)]",
@@ -124,65 +153,105 @@ export function BillingOverviewScreen({
 
   const getStatusLabel = (status: string) => {
     const labels: Record<string, string> = {
-      accepted: "✅ Akzeptiert",
-      submitted: "📤 Eingereicht",
-      validated: "✓ Validiert",
-      draft: "✎ Entwurf",
-      rejected: "❌ Abgelehnt",
+      accepted: "Akzeptiert",
+      submitted: "Eingereicht",
+      validated: "Validiert",
+      draft: "Entwurf",
+      rejected: "Abgelehnt",
     };
     return labels[status] || status;
   };
 
-  const monthName = new Date(currentYear, currentMonth - 1).toLocaleString("de-DE", {
-    month: "long",
-    year: "numeric",
-  });
+  if (claimsError || dashboardError) {
+    return (
+      <div className="flex flex-col h-full bg-[var(--surface-warm-1)] p-4">
+        <EmptyState
+          icon={RotateCw}
+          title="Abrechnungsdaten nicht verfügbar"
+          description="Die Abrechnungsdaten konnten nicht geladen werden. Bitte versuchen Sie es erneut."
+          action={{
+            label: "Erneut versuchen",
+            onClick: () => {
+              setLoadStartTime(Date.now());
+              refetchClaims();
+              refetchDashboard();
+            },
+          }}
+          emptyStateType="error-empty"
+        />
+      </div>
+    );
+  }
 
   return (
     <div className="flex flex-col h-full bg-[var(--surface-warm-1)]">
-      {/* Header with month navigation */}
       <div className="p-4 border-b border-gray-200">
         <div className="flex items-center justify-between mb-4">
-          <h2 className="text-lg font-bold text-[var(--brand-ink)]">Abrechnung</h2>
-          <div className="flex gap-2">
+          <h1 className="text-lg font-bold text-[var(--brand-ink)]">Abrechnung</h1>
+          <div className="flex items-center gap-2">
+            <div className="relative">
+              <button
+                type="button"
+                onClick={() => setIsDatePickerOpen(!isDatePickerOpen)}
+                className="px-4 py-2 bg-[var(--brand-mist)] text-[var(--brand-ink)] rounded hover:bg-gray-300 transition-colors min-h-[44px] flex items-center gap-2"
+                aria-label="Monat auswählen"
+              >
+                <span className="font-medium capitalize">{monthName}</span>
+                <ChevronLeft size={16} className="transform rotate-90" />
+              </button>
+              {isDatePickerOpen && (
+                <>
+                  <div
+                    className="fixed inset-0 z-40"
+                    onClick={() => setIsDatePickerOpen(false)}
+                    onKeyDown={(e) => e.key === "Escape" && setIsDatePickerOpen(false)}
+                  />
+                  <div className="absolute right-0 top-full mt-2 z-50">
+                    <AivioDatePicker
+                      value={new Date(currentYear, currentMonth - 1)}
+                      onChange={handleDateChange}
+                    />
+                  </div>
+                </>
+              )}
+            </div>
             <button
               type="button"
               onClick={handlePrevMonth}
-              className="px-3 py-1 bg-[var(--brand-mist)] text-[var(--brand-ink)] rounded hover:bg-gray-300 transition-colors"
+              className="p-2 bg-[var(--brand-mist)] text-[var(--brand-ink)] rounded hover:bg-gray-300 transition-colors min-h-[44px] min-w-[44px] flex items-center justify-center"
               aria-label="Vorheriger Monat"
             >
-              &lt;
+              <ChevronLeft size={20} />
             </button>
-            <span className="px-3 py-1 font-medium text-center min-w-40 text-[var(--brand-ink)]">
-              {monthName}
-            </span>
             <button
               type="button"
               onClick={handleNextMonth}
-              className="px-3 py-1 bg-[var(--brand-mist)] text-[var(--brand-ink)] rounded hover:bg-gray-300 transition-colors"
+              className="p-2 bg-[var(--brand-mist)] text-[var(--brand-ink)] rounded hover:bg-gray-300 transition-colors min-h-[44px] min-w-[44px] flex items-center justify-center"
               aria-label="Nächster Monat"
             >
-              &gt;
+              <ChevronRight size={20} />
             </button>
           </div>
         </div>
 
-        {/* KPI Cards - Brand Guide v1.0.11 compliant */}
         {loadingState === "skeleton" || loadingState === "skeleton-progress" ? (
           <div className="grid grid-cols-2 gap-3">
             {Array.from({ length: 4 }).map((_, i) => (
-              // biome-ignore lint/suspicious/noArrayIndexKey: static skeleton placeholders never reorder
+              // biome-ignore lint/suspicious/noArrayIndexKey: static skeleton placeholders
               <div key={i} className="p-3 bg-gray-200 rounded-lg skeleton-shimmer min-h-[80px]" />
             ))}
           </div>
         ) : (
           <div className="grid grid-cols-2 gap-3">
-            <div className="p-3 bg-[var(--brand-mist)] rounded-lg border border-gray-200">
+            <div className="p-3 bg-[var(--brand-mist)] rounded-lg border border-gray-200 relative overflow-hidden">
               <div className="text-xs uppercase tracking-[0.04em] font-medium text-gray-600 mb-1">
                 Offene Forderungen
               </div>
-              <div className="text-[32px] font-bold text-[var(--brand-ink)]">
-                {dashboard?.openClaims}
+              <div className="text-[32px] font-bold text-[var(--brand-ink)] relative z-10">
+                {dashboard?.openClaims ?? 0}
+              </div>
+              <div className="absolute bottom-0 right-0 w-16 h-6 opacity-50">
+                <MiniSparkline data={sparklineData || []} color="var(--brand-ink)" />
               </div>
             </div>
             <div className="p-3 bg-[var(--status-live-bg)] rounded-lg border border-[var(--status-live-border)]">
@@ -198,7 +267,7 @@ export function BillingOverviewScreen({
                 Ausstehende Kassen
               </div>
               <div className="text-[32px] font-bold text-[var(--status-waiting-text)]">
-                {dashboard?.awaitingCassettes}
+                {dashboard?.awaitingCassettes ?? 0}
               </div>
             </div>
             <div className="p-3 bg-[var(--status-conflict-bg)] rounded-lg border border-[var(--status-conflict-border)]">
@@ -206,18 +275,17 @@ export function BillingOverviewScreen({
                 Abgelehnt
               </div>
               <div className="text-[32px] font-bold text-[var(--status-conflict-text)]">
-                {dashboard?.rejectedCount}
+                {dashboard?.rejectedCount ?? 0}
               </div>
             </div>
           </div>
         )}
       </div>
 
-      {/* Claims List */}
       <div className="flex-1 overflow-y-auto p-4">
         {loadingState === "spinner" && (
           <div className="flex justify-center py-8">
-            <Loader2 className="h-6 w-6 text-gray-400 animate-spin" />
+            <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-[var(--brand-ink)]" />
           </div>
         )}
 
@@ -225,31 +293,32 @@ export function BillingOverviewScreen({
           <div className="space-y-3">
             {Array.from({ length: 5 }).map((_, i) => (
               <div
-                // biome-ignore lint/suspicious/noArrayIndexKey: static skeleton placeholders
-                key={i}
+                key="skeleton-claims"
                 className="p-4 border border-gray-200 rounded-lg bg-gray-200 skeleton-shimmer min-h-[120px]"
               />
             ))}
           </div>
         )}
 
-        {claims && claims.length === 0 && loadingState !== "skeleton" && (
-          <EmptyState
-            icon={FileText}
-            title={`Noch keine Abrechnungen für ${monthName}`}
-            description="Leistungen erfassen und Abrechnung starten"
-            action={{
-              label: "Leistung erfassen",
-              onClick: () => {
-                // Navigate to service recording
-                const yearParam = String(currentYear);
-                const monthParam = String(currentMonth).padStart(2, "0");
-                window.location.href = `/leistungen/${yearParam}-${monthParam}`;
-              },
-            }}
-            emptyStateType="empty-list"
-          />
-        )}
+        {claims &&
+          claims.length === 0 &&
+          loadingState !== "skeleton" &&
+          loadingState !== "spinner" && (
+            <EmptyState
+              icon={FileText}
+              title={`Noch keine Abrechnungen für ${monthName}`}
+              description="Leistungen erfassen und Abrechnung starten"
+              action={{
+                label: "Leistung erfassen",
+                onClick: () => {
+                  const yearParam = String(currentYear);
+                  const monthParam = String(currentMonth).padStart(2, "0");
+                  window.location.href = `/leistungen/${yearParam}-${monthParam}`;
+                },
+              }}
+              emptyStateType="empty-list"
+            />
+          )}
 
         {loadingState !== "skeleton" && loadingState !== "spinner" && (
           <div className="space-y-3">
@@ -271,7 +340,6 @@ export function BillingOverviewScreen({
                         <div className="font-semibold text-[var(--brand-ink)] truncate">
                           Patient {claim.patientId.substring(0, 8)}
                         </div>
-                        {/* Hebel 6: Leistungsgrundlagen-Outline-Pille mit §-Sigel */}
                         <span
                           className={`px-2 py-0.5 text-xs font-medium border rounded-full bg-white flex-shrink-0 ${pillStyle.className}`}
                         >
@@ -283,9 +351,7 @@ export function BillingOverviewScreen({
                       </div>
                     </div>
                     <span
-                      className={`px-2.5 py-1 rounded text-xs font-medium whitespace-nowrap border ${getStatusColor(
-                        claim.status
-                      )}`}
+                      className={`px-2.5 py-1 rounded text-xs font-medium whitespace-nowrap border ${getStatusColor(claim.status)}`}
                     >
                       {getStatusLabel(claim.status)}
                     </span>
@@ -319,7 +385,6 @@ export function BillingOverviewScreen({
         )}
       </div>
 
-      {/* Footer with actions - Brand Guide v1.0.11 compliant */}
       <div className="p-4 border-t border-gray-200 flex gap-3">
         <button
           type="button"
