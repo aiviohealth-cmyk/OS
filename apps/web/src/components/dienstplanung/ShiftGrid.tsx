@@ -84,10 +84,10 @@ export function ShiftGrid({
   }
 
   return (
-    <div className="bg-white rounded-xl shadow border border-gray-100 overflow-hidden">
+    <div className="bg-white dark:bg-[var(--surface-raised)] rounded-xl shadow border border-gray-100 dark:border-[var(--surface-overlay)] overflow-hidden">
       {/* Header */}
-      <div className="px-6 py-4 border-b border-gray-100">
-        <h2 className="text-base font-semibold text-gray-900">
+      <div className="px-6 py-4 border-b border-gray-100 dark:border-[var(--surface-overlay)]">
+        <h2 className="text-base font-semibold text-gray-900 dark:text-[var(--text-primary)]">
           Dienstplan{" "}
           {new Date(year, month - 1).toLocaleDateString("de-DE", {
             month: "long",
@@ -103,7 +103,7 @@ export function ShiftGrid({
             <thead>
               <tr>
                 {/* Empty corner cell */}
-                <th className="sticky left-0 z-10 bg-gray-50 border-r border-gray-200 px-4 py-3 text-left text-sm font-medium text-gray-500 w-48 min-w-[12rem]">
+                <th className="sticky left-0 z-10 bg-gray-50 dark:bg-[var(--surface-overlay)] border-r border-gray-200 dark:border-[var(--surface-overlay)] px-4 py-3 text-left text-sm font-medium text-gray-500 dark:text-gray-400 w-48 min-w-[12rem]">
                   {compact ? "Mit" : "Mitarbeiter"}
                 </th>
                 {/* Day headers */}
@@ -117,8 +117,10 @@ export function ShiftGrid({
                   return (
                     <th
                       key={key}
-                      className={`border-b border-r border-gray-200 px-2 py-3 text-center text-xs font-medium min-w-[3.5rem] ${
-                        isWeekend ? "bg-red-50 text-red-600" : "bg-gray-50 text-gray-500"
+                      className={`border-b border-r border-gray-200 dark:border-[var(--surface-overlay)] px-2 py-3 text-center text-xs font-medium min-w-[3.5rem] ${
+                        isWeekend
+                          ? "bg-red-50 dark:bg-red-950/30 text-red-600 dark:text-red-400"
+                          : "bg-gray-50 dark:bg-[var(--surface-overlay)] text-gray-500 dark:text-gray-400"
                       }`}
                     >
                       <div className="font-medium">{dayName.substring(0, 1)}</div>
@@ -129,13 +131,13 @@ export function ShiftGrid({
                 {/* SOLL/IST header columns */}
                 {compact ? null : (
                   <>
-                    <th className="border-b border-l border-gray-200 px-4 py-3 text-center text-xs font-medium text-gray-500 bg-brand-mist min-w-[4rem]">
+                    <th className="border-b border-l border-gray-200 dark:border-[var(--surface-overlay)] px-4 py-3 text-center text-xs font-medium text-gray-500 dark:text-gray-400 bg-brand-mist min-w-[4rem]">
                       SOLL (h)
                     </th>
-                    <th className="border-b border-l border-gray-200 px-4 py-3 text-center text-xs font-medium text-gray-500 bg-green-50 min-w-[4rem]">
+                    <th className="border-b border-l border-gray-200 dark:border-[var(--surface-overlay)] px-4 py-3 text-center text-xs font-medium text-gray-500 dark:text-gray-400 bg-green-50 dark:bg-green-950/30 min-w-[4rem]">
                       IST (h)
                     </th>
-                    <th className="border-b border-l border-gray-200 px-4 py-3 text-center text-xs font-medium text-gray-500 bg-gray-50 min-w-[4rem]">
+                    <th className="border-b border-l border-gray-200 dark:border-[var(--surface-overlay)] px-4 py-3 text-center text-xs font-medium text-gray-500 dark:text-gray-400 bg-gray-50 dark:bg-[var(--surface-overlay)] min-w-[4rem]">
                       Diff
                     </th>
                   </>
@@ -144,11 +146,22 @@ export function ShiftGrid({
             </thead>
             <tbody>
               {staffMembers.map((staff, rowIndex) => (
-                <tr key={staff.id} className={rowIndex % 2 === 0 ? "bg-white" : "bg-gray-50"}>
+                <tr
+                  key={staff.id}
+                  className={
+                    rowIndex % 2 === 0
+                      ? "bg-white dark:bg-[var(--surface-raised)]"
+                      : "bg-gray-50 dark:bg-[var(--surface-overlay)]"
+                  }
+                >
                   {/* Staff name column - sticky left */}
-                  <td className="sticky left-0 z-10 border-r border-gray-200 px-4 py-3">
-                    <div className="font-medium text-gray-900 text-sm">{staff.name}</div>
-                    {compact ? null : <div className="text-xs text-gray-500">{staff.title}</div>}
+                  <td className="sticky left-0 z-10 border-r border-gray-200 dark:border-[var(--surface-overlay)] px-4 py-3 bg-inherit">
+                    <div className="font-medium text-gray-900 dark:text-[var(--text-primary)] text-sm">
+                      {staff.name}
+                    </div>
+                    {compact ? null : (
+                      <div className="text-xs text-gray-500 dark:text-gray-400">{staff.title}</div>
+                    )}
                   </td>
 
                   {/* Day cells */}
@@ -237,13 +250,13 @@ function SollIstCell({ staffId, sollIstEntry }: SollIstCellProps) {
   if (!sollIstEntry) {
     return (
       <>
-        <td className="border-r border-b border-gray-200 px-4 py-3 text-center text-sm text-gray-600 bg-brand-mist">
+        <td className="border-r border-b border-gray-200 dark:border-[var(--surface-overlay)] px-4 py-3 text-center text-sm text-gray-600 dark:text-gray-400 bg-brand-mist">
           –
         </td>
-        <td className="border-r border-b border-gray-200 px-4 py-3 text-center text-sm text-gray-600 bg-green-50">
+        <td className="border-r border-b border-gray-200 dark:border-[var(--surface-overlay)] px-4 py-3 text-center text-sm text-gray-600 dark:text-gray-400 bg-green-50 dark:bg-green-950/30">
           –
         </td>
-        <td className="border-r border-b border-gray-200 px-4 py-3 text-center text-sm text-gray-600 bg-gray-50">
+        <td className="border-r border-b border-gray-200 dark:border-[var(--surface-overlay)] px-4 py-3 text-center text-sm text-gray-600 dark:text-gray-400 bg-gray-50 dark:bg-[var(--surface-overlay)]">
           –
         </td>
       </>
@@ -256,14 +269,14 @@ function SollIstCell({ staffId, sollIstEntry }: SollIstCellProps) {
 
   return (
     <>
-      <td className="border-r border-b border-gray-200 px-4 py-3 text-center text-sm font-medium text-gray-700 bg-brand-mist">
+      <td className="border-r border-b border-gray-200 dark:border-[var(--surface-overlay)] px-4 py-3 text-center text-sm font-medium text-gray-700 dark:text-gray-300 bg-brand-mist">
         {sollHours.toFixed(1)}
       </td>
-      <td className="border-r border-b border-gray-200 px-4 py-3 text-center text-sm font-medium text-gray-700 bg-green-50">
+      <td className="border-r border-b border-gray-200 dark:border-[var(--surface-overlay)] px-4 py-3 text-center text-sm font-medium text-gray-700 dark:text-gray-300 bg-green-50 dark:bg-green-950/30">
         {istHours.toFixed(1)}
       </td>
       <td
-        className={`border-r border-b border-gray-200 px-4 py-3 text-center text-sm font-bold bg-gray-50 ${deltaColor}`}
+        className={`border-r border-b border-gray-200 dark:border-[var(--surface-overlay)] px-4 py-3 text-center text-sm font-bold bg-gray-50 dark:bg-[var(--surface-overlay)] ${deltaColor}`}
       >
         {deltaHours > 0 ? "+" : ""}
         {deltaHours.toFixed(1)} {trafficLight}

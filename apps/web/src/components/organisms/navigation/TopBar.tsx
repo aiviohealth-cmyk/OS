@@ -5,8 +5,8 @@ import { ROLES, clearAuth } from "@/lib/auth";
 import { apiClient } from "@/lib/api/client";
 import { Logo } from "@/components/atoms/Logo";
 import { AtmenderRing } from "@/components/atoms/AtmenderRing/AtmenderRing";
-import { useDensity } from "@/contexts/DensityContext";
-import { Bell, Menu, MessageCircle, Users, ChevronDown } from "lucide-react";
+import { DensityToggle } from "@/components/ui/DensityToggle";
+import { Bell, Menu, MessageCircle, Users } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -19,11 +19,8 @@ export function TopBar({ onMenuOpen }: TopBarProps) {
   const { user } = useAuth();
   const pathname = usePathname();
   const router = useRouter();
-  const { density, setDensity } = useDensity();
   const [menuOpen, setMenuOpen] = useState(false);
-  const [densityMenuOpen, setDensityMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
-  const densityMenuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -35,17 +32,6 @@ export function TopBar({ onMenuOpen }: TopBarProps) {
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, [menuOpen]);
-
-  useEffect(() => {
-    if (!densityMenuOpen) return;
-    function handleClickOutside(e: MouseEvent) {
-      if (densityMenuRef.current && !densityMenuRef.current.contains(e.target as Node)) {
-        setDensityMenuOpen(false);
-      }
-    }
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, [densityMenuOpen]);
 
   async function handleLogout() {
     setMenuOpen(false);
@@ -69,12 +55,12 @@ export function TopBar({ onMenuOpen }: TopBarProps) {
   return (
     <>
       {/* Mobile TopBar — 56px, Menu left / Logo center / Bell right */}
-      <header className="h-14 px-4 bg-white border-b border-gray-200 shrink-0 flex items-center justify-between md:hidden">
+      <header className="h-14 px-4 bg-white dark:bg-[var(--surface-raised)] border-b border-gray-200 dark:border-[var(--surface-overlay)] shrink-0 flex items-center justify-between md:hidden">
         <button
           type="button"
           aria-label="Menü öffnen"
           onClick={onMenuOpen}
-          className="p-2 min-h-[44px] min-w-[44px] flex items-center justify-center rounded-lg text-gray-700 hover:bg-gray-100 transition-colors"
+          className="p-2 min-h-[44px] min-w-[44px] flex items-center justify-center rounded-lg text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-[var(--surface-overlay)] transition-colors"
         >
           <Menu className="w-6 h-6" aria-hidden="true" />
         </button>
@@ -86,16 +72,16 @@ export function TopBar({ onMenuOpen }: TopBarProps) {
         <button
           type="button"
           aria-label="Benachrichtigungen"
-          className="p-2 min-h-[44px] min-w-[44px] flex items-center justify-center rounded-lg text-gray-700 hover:bg-gray-100 transition-colors"
+          className="p-2 min-h-[44px] min-w-[44px] flex items-center justify-center rounded-lg text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-[var(--surface-overlay)] transition-colors"
         >
           <Bell className="w-6 h-6" aria-hidden="true" />
         </button>
       </header>
 
       {/* Desktop TopBar — hidden on mobile */}
-      <header className="h-14 border-b border-gray-200 bg-white shrink-0 hidden md:flex">
+      <header className="h-14 border-b border-gray-200 dark:border-[var(--surface-overlay)] bg-white dark:bg-[var(--surface-raised)] shrink-0 hidden md:flex">
         {/* Brand Column (260px = Sidebar width) */}
-        <div className="w-[260px] shrink-0 flex items-center px-4 border-r border-gray-200">
+        <div className="w-[260px] shrink-0 flex items-center px-4 border-r border-gray-200 dark:border-[var(--surface-overlay)]">
           <Link href="/dashboard">
             <Logo className="h-8 w-auto" variant="product" />
           </Link>
@@ -113,7 +99,7 @@ export function TopBar({ onMenuOpen }: TopBarProps) {
             <button
               type="button"
               aria-label="Schnellsuche öffnen"
-              className="w-full h-9 px-3 rounded-lg bg-gray-100 border border-gray-200 text-sm text-gray-500 hover:bg-gray-200 transition-colors flex items-center justify-between"
+              className="w-full h-9 px-3 rounded-lg bg-gray-100 dark:bg-[var(--surface-sunken)] border border-gray-200 dark:border-[var(--surface-overlay)] text-sm text-gray-500 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-[var(--surface-base)] transition-colors flex items-center justify-between"
             >
               <span>Suchen — Klient:innen, Touren …</span>
               <kbd className="text-xs text-gray-400">⌘K</kbd>
@@ -122,61 +108,20 @@ export function TopBar({ onMenuOpen }: TopBarProps) {
 
           {/* Action Cluster (right) */}
           <div className="flex items-center gap-2">
-            {/* Density Toggle (Desktop only) */}
-            <div className="relative hidden md:block" ref={densityMenuRef}>
-              <button
-                type="button"
-                aria-label="Dichte umschalten"
-                aria-expanded={densityMenuOpen}
-                aria-haspopup="menu"
-                onClick={() => setDensityMenuOpen(!densityMenuOpen)}
-                className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg bg-gray-100 hover:bg-gray-200 transition-colors"
-                title={`Dichte: ${density === "compact" ? "Kompakt" : density === "comfortable" ? "Komfort" : "Weit"}`}
-              >
-                <span className="text-gray-700">
-                  {density === "compact"
-                    ? "Kompakt"
-                    : density === "comfortable"
-                      ? "Komfort"
-                      : "Weit"}
-                </span>
-                <ChevronDown className="w-3.5 h-3.5 text-gray-500" />
-              </button>
-              {densityMenuOpen && (
-                <div
-                  role="menu"
-                  className="absolute right-0 mt-1 w-40 bg-white rounded-lg border border-gray-200 shadow-lg py-1 z-50"
-                >
-                  {(["compact", "comfortable", "spacious"] as const).map((mode) => (
-                    <button
-                      key={mode}
-                      type="button"
-                      role="menuitem"
-                      onClick={() => {
-                        setDensity(mode);
-                        setDensityMenuOpen(false);
-                      }}
-                      className={`w-full text-left px-3 py-2 text-sm transition-colors ${
-                        density === mode
-                          ? "bg-brand-ink text-white"
-                          : "text-gray-700 hover:bg-gray-50"
-                      }`}
-                    >
-                      {mode === "compact" ? "Kompakt" : mode === "comfortable" ? "Komfort" : "Weit"}
-                    </button>
-                  ))}
-                </div>
-              )}
-            </div>
+            {/* Density Toggle */}
+            <DensityToggle />
 
             {/* Chats with badge */}
             <button
               type="button"
               aria-label="Chats"
-              className="p-2 min-h-[36px] min-w-[36px] flex items-center justify-center rounded-lg hover:bg-gray-50 transition-colors relative"
+              className="p-2 min-h-[36px] min-w-[36px] flex items-center justify-center rounded-lg hover:bg-gray-50 dark:hover:bg-[var(--surface-overlay)] transition-colors relative"
             >
-              <MessageCircle className="w-5 h-5 text-gray-600" aria-hidden="true" />
-              <span className="absolute -top-1 -right-1 min-w-[20px] h-5 px-1 bg-brand-ink rounded-full text-xs font-bold text-white flex items-center justify-center">
+              <MessageCircle
+                className="w-5 h-5 text-gray-600 dark:text-gray-400"
+                aria-hidden="true"
+              />
+              <span className="absolute -top-1 -right-1 min-w-[14px] h-4 px-1 bg-brand-ink rounded-full text-[10px] font-bold text-white dark:text-[var(--surface-raised)] flex items-center justify-center">
                 5
               </span>
             </button>
@@ -185,19 +130,19 @@ export function TopBar({ onMenuOpen }: TopBarProps) {
             <button
               type="button"
               aria-label="Community"
-              className="p-2 min-h-[36px] min-w-[36px] flex items-center justify-center rounded-lg hover:bg-gray-50 transition-colors"
+              className="p-2 min-h-[36px] min-w-[36px] flex items-center justify-center rounded-lg hover:bg-gray-50 dark:hover:bg-[var(--surface-overlay)] transition-colors"
             >
-              <Users className="w-5 h-5 text-gray-600" aria-hidden="true" />
+              <Users className="w-5 h-5 text-gray-600 dark:text-gray-400" aria-hidden="true" />
             </button>
 
             {/* Notifications with badge */}
             <button
               type="button"
               aria-label="Benachrichtigungen"
-              className="relative p-2 min-h-[36px] min-w-[36px] flex items-center justify-center rounded-lg hover:bg-gray-50 transition-colors"
+              className="relative p-2 min-h-[36px] min-w-[36px] flex items-center justify-center rounded-lg hover:bg-gray-50 dark:hover:bg-[var(--surface-overlay)] transition-colors"
             >
-              <Bell className="w-5 h-5 text-gray-600" aria-hidden="true" />
-              <span className="absolute top-1 right-1 min-w-[20px] h-5 px-1 bg-[var(--color-danger)] rounded-full text-xs font-bold text-white flex items-center justify-center">
+              <Bell className="w-5 h-5 text-gray-600 dark:text-gray-400" aria-hidden="true" />
+              <span className="absolute top-1 right-1 min-w-[14px] h-4 px-1 bg-[var(--color-danger)] rounded-full text-[10px] font-bold text-white flex items-center justify-center">
                 3
               </span>
             </button>
@@ -206,15 +151,15 @@ export function TopBar({ onMenuOpen }: TopBarProps) {
             <AtmenderRing size="md" />
 
             {/* User Chip */}
-            <div className="flex items-center gap-2 p-2 rounded-lg border border-gray-200 bg-white hover:bg-gray-50 transition-colors">
+            <div className="flex items-center gap-2 p-2 rounded-lg border border-gray-200 dark:border-[var(--surface-overlay)] bg-white dark:bg-[var(--surface-overlay)] hover:bg-gray-50 dark:hover:bg-[var(--surface-raised)] transition-colors">
               <div className="w-7 h-7 rounded-full bg-brand-slate text-white flex items-center justify-center text-xs font-semibold">
                 {initials}
               </div>
               <div className="flex flex-col">
-                <span className="text-sm font-semibold text-gray-900">
+                <span className="text-sm font-semibold text-gray-900 dark:text-[var(--text-primary)]">
                   {user?.firstName} {user?.lastName}
                 </span>
-                <span className="text-xs text-gray-500">{user?.role}</span>
+                <span className="text-xs text-gray-500 dark:text-gray-400">{user?.role}</span>
               </div>
             </div>
           </div>

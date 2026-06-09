@@ -184,26 +184,29 @@ export function MitarbeiterTageGrid({
   };
 
   const cellMinWidth = compact ? 28 : 60;
-  const cellFontSize = compact ? "text-xs" : "text-sm";
+  const cellFontSize = compact ? "text-[10px]" : "text-sm";
   const cellPadding = compact ? "px-1 py-2" : "px-3 py-3";
   const staffMinWidth = compact ? 120 : 150;
   const showTimes = !compact;
 
   return (
-    <div className="bg-white rounded-xl shadow border border-gray-100 overflow-hidden">
+    <div className="bg-white dark:bg-[var(--surface-raised)] rounded-xl shadow border border-gray-100 dark:border-[var(--surface-overlay)] overflow-hidden">
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
-            <tr className="bg-gray-50 text-left">
+            <tr className="bg-gray-50 dark:bg-[var(--surface-overlay)] text-left">
               <th
                 className={
-                  "font-semibold text-gray-700 border-r border-gray-200 sticky left-0 bg-gray-50 z-10 px-[var(--row-padding-x,12px)]"
+                  "px-4 py-3 font-semibold text-gray-700 dark:text-gray-300 border-r border-gray-200 dark:border-[var(--surface-overlay)] sticky left-0 bg-gray-50 dark:bg-[var(--surface-overlay)] z-10"
                 }
                 style={{ minWidth: staffMinWidth }}
               >
                 <div className="flex items-center justify-between">
                   <span>Mitarbeiter</span>
-                  <button type="button" className="text-xs text-gray-500 hover:text-gray-700">
+                  <button
+                    type="button"
+                    className="text-xs text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200"
+                  >
                     +
                   </button>
                 </div>
@@ -223,8 +226,8 @@ export function MitarbeiterTageGrid({
                 return (
                   <th
                     key={day}
-                    className={`px-2 py-2 text-center border-r border-gray-200 cursor-pointer hover:bg-gray-100 ${
-                      isWeekend ? "bg-gray-100" : ""
+                    className={`px-2 py-2 text-center border-r border-gray-200 dark:border-[var(--surface-overlay)] cursor-pointer hover:bg-gray-100 dark:hover:bg-[var(--surface-overlay)] ${
+                      isWeekend ? "bg-gray-100 dark:bg-[var(--surface-base)]" : ""
                     } ${
                       summary
                         ? `border-b-4 ${summary.status === "grün" ? "border-green-500" : summary.status === "gelb" ? "border-yellow-500" : "border-red-500"}`
@@ -240,7 +243,7 @@ export function MitarbeiterTageGrid({
                     </div>
 
                     <div
-                      className={`font-medium text-gray-900 flex items-center justify-center gap-1 ${compact ? "text-xs" : ""}`}
+                      className={`font-medium text-gray-900 dark:text-[var(--text-primary)] flex items-center justify-center gap-1 ${compact ? "text-xs" : ""}`}
                     >
                       {day}
                       {isToday && (
@@ -258,21 +261,21 @@ export function MitarbeiterTageGrid({
                   </th>
                 );
               })}
-              <th className="font-semibold text-gray-700 border-l-4 border-l-gray-300 text-right min-w-[80px] px-[var(--row-padding-x,12px)] py-[var(--row-padding-y,8px)]">
+              <th className="px-4 py-3 font-semibold text-gray-700 dark:text-gray-300 border-l-4 border-l-gray-300 dark:border-l-[var(--surface-overlay)] text-right min-w-[80px]">
                 SOLL
               </th>
-              <th className="font-semibold text-gray-700 border-l border-gray-200 text-right min-w-[80px] px-[var(--row-padding-x,12px)] py-[var(--row-padding-y,8px)]">
+              <th className="px-4 py-3 font-semibold text-gray-700 dark:text-gray-300 border-l border-gray-200 dark:border-[var(--surface-overlay)] text-right min-w-[80px]">
                 IST
               </th>
-              <th className="font-semibold text-gray-700 border-l border-gray-200 text-right min-w-[80px] px-[var(--row-padding-x,12px)] py-[var(--row-padding-y,8px)]">
+              <th className="px-4 py-3 font-semibold text-gray-700 dark:text-gray-300 border-l border-gray-200 dark:border-[var(--surface-overlay)] text-right min-w-[80px]">
                 Δ
               </th>
-              <th className="font-semibold text-gray-700 border-l-4 border-l-gray-300 min-w-[100px] px-[var(--row-padding-x,12px)] py-[var(--row-padding-y,8px)]">
+              <th className="px-4 py-3 font-semibold text-gray-700 dark:text-gray-300 border-l-4 border-l-gray-300 dark:border-l-[var(--surface-overlay)] min-w-[100px]">
                 Urlaub/Kr
               </th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-gray-100">
+          <tbody className="divide-y divide-gray-100 dark:divide-[var(--surface-overlay)]">
             {uniqueStaff.map((staff) => {
               const summary = getStaffSummary(staff.staffId);
               const isWeekend = (day: number) => {
@@ -281,11 +284,14 @@ export function MitarbeiterTageGrid({
               };
 
               return (
-                <tr key={staff.staffId} className="hover:bg-gray-50">
-                  <td className="border-r border-gray-200 sticky left-0 bg-white z-10">
+                <tr
+                  key={staff.staffId}
+                  className="hover:bg-gray-50 dark:hover:bg-[var(--surface-overlay)]"
+                >
+                  <td className="border-r border-gray-200 dark:border-[var(--surface-overlay)] sticky left-0 bg-white dark:bg-[var(--surface-raised)] z-10">
                     <button
                       type="button"
-                      className="w-full text-left font-medium text-gray-900 hover:bg-gray-50 px-[var(--row-padding-x,12px)] py-[var(--row-padding-y,8px)] text-[var(--row-font-size,14px)]"
+                      className={`w-full text-left font-medium text-gray-900 dark:text-[var(--text-primary)] hover:bg-gray-50 dark:hover:bg-[var(--surface-overlay)] ${compact ? "px-2 py-2 text-xs" : "px-4 py-3"}`}
                       onClick={() => handleStaffClick(staff.staffId, staff.staffName)}
                     >
                       {staff.staffName}
@@ -304,7 +310,7 @@ export function MitarbeiterTageGrid({
                     return (
                       <td
                         key={day}
-                        className={`text-center border-r border-gray-200 ${entry ? config.bgSoft : ""} ${isWeekend ? "bg-gray-100" : ""}`}
+                        className={`text-center border-r border-gray-200 dark:border-[var(--surface-overlay)] ${entry ? config.bgSoft : ""} ${isWeekend ? "bg-gray-100 dark:bg-[var(--surface-base)]" : ""}`}
                       >
                         {entry ? (
                           <div className={`relative group ${cellPadding}`}>
@@ -317,7 +323,7 @@ export function MitarbeiterTageGrid({
                               <ShiftTooltip entry={entry} />
                               <div className="relative">
                                 <span
-                                  className={`inline-flex items-center justify-center rounded text-white font-bold ${compact ? "w-6 h-6 text-[11px]" : "w-8 h-8 text-xs"} ${config.color}`}
+                                  className={`inline-flex items-center justify-center rounded text-white font-bold ${compact ? "w-6 h-6 text-[10px]" : "w-8 h-8 text-xs"} ${config.color}`}
                                 >
                                   {config.label}
                                 </span>

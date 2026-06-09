@@ -112,14 +112,16 @@ export function MobileMonthView({
       {staffSections.map((section) => (
         <div
           key={section.staffId}
-          className="bg-white rounded-xl shadow border border-gray-100 overflow-hidden"
+          className="bg-white dark:bg-[var(--surface-raised)] rounded-xl shadow border border-gray-100 dark:border-[var(--surface-overlay)] overflow-hidden"
         >
           {/* Staff Header */}
-          <div className="bg-gray-50 px-4 py-3 border-b border-gray-200">
+          <div className="bg-gray-50 dark:bg-[var(--surface-overlay)] px-4 py-3 border-b border-gray-200 dark:border-[var(--surface-overlay)]">
             <div className="flex items-center justify-between">
-              <h3 className="font-semibold text-gray-900">{section.staffName}</h3>
+              <h3 className="font-semibold text-gray-900 dark:text-[var(--text-primary)]">
+                {section.staffName}
+              </h3>
               {section.summary && (
-                <div className="text-sm text-gray-600">
+                <div className="text-sm text-gray-600 dark:text-gray-400">
                   {section.summary.istHours}h / {section.summary.sollHours}h
                 </div>
               )}
@@ -136,13 +138,15 @@ export function MobileMonthView({
                 <div
                   key={day.dayNum}
                   className={`flex items-center justify-between p-3 ${
-                    day.isWeekend ? "bg-gray-50" : ""
+                    day.isWeekend ? "bg-gray-50 dark:bg-[var(--surface-overlay)]" : ""
                   }`}
                 >
                   <div className="flex items-center gap-3 min-w-0 flex-1">
                     <div className="text-center min-w-[40px]">
-                      <div className="text-xs text-gray-500">{day.dayName}</div>
-                      <div className="text-lg font-semibold text-gray-900">{day.dayNum}</div>
+                      <div className="text-xs text-gray-500 dark:text-gray-400">{day.dayName}</div>
+                      <div className="text-lg font-semibold text-gray-900 dark:text-[var(--text-primary)]">
+                        {day.dayNum}
+                      </div>
                     </div>
                     {hasAssignment && day.entry ? (
                       <button
@@ -189,10 +193,14 @@ export function MobileMonthView({
 
           {/* Summary Footer */}
           {section.summary && (
-            <div className="bg-gray-50 px-4 py-3 border-t border-gray-200">
+            <div className="bg-gray-50 dark:bg-[var(--surface-overlay)] px-4 py-3 border-t border-gray-200 dark:border-[var(--surface-overlay)]">
               <div className="flex items-center justify-between text-sm">
-                <span className="text-gray-600">SOLL: {section.summary.sollHours}h</span>
-                <span className="text-gray-600">IST: {section.summary.istHours}h</span>
+                <span className="text-gray-600 dark:text-gray-400">
+                  SOLL: {section.summary.sollHours}h
+                </span>
+                <span className="text-gray-600 dark:text-gray-400">
+                  IST: {section.summary.istHours}h
+                </span>
                 <span
                   className={`font-medium ${
                     section.summary.sollHours - section.summary.istHours > 0

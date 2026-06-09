@@ -183,9 +183,9 @@ export function Sidebar() {
     : "?";
 
   return (
-    <aside className="w-[var(--sidebar-width)] h-screen sticky top-0 bg-white border-r border-gray-200 flex flex-col shrink-0">
+    <aside className="w-[var(--sidebar-width)] h-screen sticky top-0 bg-white dark:bg-[var(--surface-raised)] border-r border-gray-200 dark:border-[var(--surface-overlay)] flex flex-col shrink-0">
       {/* Tenant Picker Header - 44px height */}
-      <div className="h-[44px] px-4 border-b border-gray-200 flex items-center">
+      <div className="h-[44px] px-4 border-b border-gray-200 dark:border-[var(--surface-overlay)] flex items-center">
         <HierarchyDropdown />
       </div>
 
@@ -207,7 +207,7 @@ export function Sidebar() {
                       className={`flex items-center gap-3 h-11 px-4 text-sm font-medium transition-colors ${
                         active
                           ? "bg-brand-mist text-brand-ink border-l-[3px] border-brand-ink"
-                          : "text-gray-600 hover:bg-gray-50 border-l-[3px] border-transparent"
+                          : "text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-[var(--surface-overlay)] border-l-[3px] border-transparent"
                       }`}
                     >
                       {item.icon && <span className="shrink-0">{item.icon}</span>}
@@ -222,48 +222,52 @@ export function Sidebar() {
       </nav>
 
       {/* Schnellinfos Section — BG v1.0.16 Kap.06 */}
-      <div className="px-4 pb-4 border-t border-gray-200">
-        <h3 className="mb-2 text-xs font-bold text-gray-500 uppercase tracking-[0.08em]">
+      <div className="px-4 pb-4 border-t border-gray-200 dark:border-[var(--surface-overlay)]">
+        <h3 className="mb-2 text-[6.5pt] font-bold text-gray-500 uppercase tracking-[0.08em]">
           Schnellinfos
         </h3>
         <div className="flex flex-col gap-1">
           {/* Zeitkonto Card — BG v1.0.16 Kap.06: 44px row height, hover elevation */}
           <button
             type="button"
-            className="h-11 px-3 flex items-center justify-between rounded hover:bg-brand-mist transition-all duration-120 ease-out cursor-pointer w-full hover:shadow-elev-1"
+            className="h-11 px-3 flex items-center justify-between rounded hover:bg-brand-mist transition-all duration-120 ease-out cursor-pointer w-full hover:shadow-[var(--elev-1)]"
             aria-label="Zeitkonto öffnen"
           >
             <div className="flex items-center gap-2">
-              <Clock className="w-4 h-4 text-gray-700" />
-              <span className="text-xs font-medium text-gray-700">Zeitkonto</span>
+              <Clock className="w-4 h-4 text-gray-700 dark:text-gray-300" />
+              <span className="text-[11px] font-medium text-gray-700 dark:text-gray-300">
+                Zeitkonto
+              </span>
             </div>
-            <span className="text-xs font-semibold text-brand-ink">+12:30 h</span>
+            <span className="text-[13px] font-semibold text-brand-ink">+12:30 h</span>
           </button>
 
           {/* Urlaub Card */}
           <button
             type="button"
-            className="h-11 px-3 flex items-center justify-between rounded hover:bg-brand-mist transition-all duration-120 ease-out cursor-pointer w-full hover:shadow-elev-1"
+            className="h-11 px-3 flex items-center justify-between rounded hover:bg-brand-mist transition-all duration-120 ease-out cursor-pointer w-full hover:shadow-[var(--elev-1)]"
             aria-label="Urlaub öffnen"
           >
             <div className="flex items-center gap-2">
-              <TreePalm className="w-4 h-4 text-gray-700" />
-              <span className="text-xs font-medium text-gray-700">Urlaub</span>
+              <TreePalm className="w-4 h-4 text-gray-700 dark:text-gray-300" />
+              <span className="text-[11px] font-medium text-gray-700 dark:text-gray-300">
+                Urlaub
+              </span>
             </div>
-            <span className="text-xs font-semibold text-brand-ink">14/28 Tage</span>
+            <span className="text-[13px] font-semibold text-brand-ink">14/28 Tage</span>
           </button>
         </div>
       </div>
 
       {/* Footer with User Info */}
-      <div className="p-4 border-t border-gray-200">
+      <div className="p-4 border-t border-gray-200 dark:border-[var(--surface-overlay)]">
         {user && (
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-full bg-brand-ink text-white flex items-center justify-center text-sm font-semibold shrink-0">
+            <div className="w-9 h-9 rounded-full bg-brand-ink text-white dark:text-[var(--surface-raised)] flex items-center justify-center text-sm font-semibold shrink-0">
               {initials}
             </div>
             <div className="flex-1 min-w-0">
-              <p className="text-sm font-medium text-gray-900 truncate">
+              <p className="text-sm font-medium text-gray-900 dark:text-[var(--text-primary)] truncate">
                 {user.firstName} {user.lastName}
               </p>
               <div className="flex items-center gap-2">

@@ -11,7 +11,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
 
   return (
-    <div className="flex h-screen bg-white">
+    <div className="flex h-screen bg-white dark:bg-[var(--surface-base)]">
       {/* Desktop Sidebar */}
       <div className="hidden md:block">
         <Sidebar />
@@ -23,7 +23,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <TopBar onMenuOpen={() => setMobileDrawerOpen(true)} />
 
         {/* Main Content — pb-16 on mobile to clear the BottomTabBar */}
-        <main className="flex-1 overflow-y-auto pb-16 md:pb-0 page-enter">{children}</main>
+        <main className="flex-1 overflow-y-auto pb-16 md:pb-0">{children}</main>
       </div>
 
       {/* Mobile Drawer */}

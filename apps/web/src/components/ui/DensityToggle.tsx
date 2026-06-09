@@ -35,19 +35,19 @@ export function DensityToggle() {
       <button
         type="button"
         onClick={() => setIsOpen(!isOpen)}
-        aria-label="Ansichtsdichte ändern"
+        aria-label="Ansichts-Dichte ändern"
         aria-haspopup="menu"
         aria-expanded={isOpen}
-        className="h-9 px-3 rounded-lg bg-gray-100 border border-gray-200 text-sm text-gray-700 hover:bg-gray-200 transition-colors flex items-center gap-2"
+        className="h-9 px-3 rounded-lg bg-gray-100 dark:bg-[var(--surface-sunken)] border border-gray-200 dark:border-[var(--surface-overlay)] text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-[var(--surface-base)] transition-colors flex items-center gap-2"
       >
-        <span>{DENSITY_OPTIONS.find((o) => o.id === density)?.label ?? density}</span>
+        <span className="capitalize">{density}</span>
         <ChevronDown className="w-4 h-4" aria-hidden="true" />
       </button>
 
       {isOpen && (
         <div
           role="menu"
-          className="absolute right-0 mt-2 w-48 bg-white rounded-xl border border-gray-200 shadow-lg py-1 z-50"
+          className="absolute right-0 mt-2 w-48 bg-white dark:bg-[var(--surface-raised)] rounded-xl border border-gray-200 dark:border-[var(--surface-overlay)] shadow-lg py-1 z-50"
         >
           {DENSITY_OPTIONS.map((option) => (
             <button
@@ -60,8 +60,8 @@ export function DensityToggle() {
               }}
               className={`w-full text-left px-4 py-2 text-sm transition-colors ${
                 density === option.id
-                  ? "bg-gray-100 text-brand-ink font-semibold"
-                  : "text-gray-700 hover:bg-gray-50"
+                  ? "bg-gray-100 dark:bg-[var(--surface-overlay)] text-brand-ink font-semibold"
+                  : "text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-[var(--surface-overlay)]"
               }`}
               aria-checked={density === option.id}
             >
