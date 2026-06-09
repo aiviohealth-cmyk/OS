@@ -12,17 +12,16 @@ export const Card = React.forwardRef<HTMLDivElement, CardProps>(
         ref={ref}
         className={`
         rounded-md bg-white dark:bg-gray-900
-  padding: var(--space-kpi-padding);
-  border-radius: var(--radius-kpi-card);
-  background-color: var(--surface-warm-1);
-  border: 1px solid var(--form-border);
-  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
         ${hoverable ? "hover:shadow-md" : ""}
         ${interactive ? "cursor-pointer transition-all hover:shadow-md" : ""}
-        ${className}
+        ${className || ""}
       `}
         style={{
-          borderColor: "var(--form-border)",
+          padding: "var(--space-kpi-padding)",
+          borderRadius: "var(--radius-kpi-card)",
+          backgroundColor: "var(--surface-warm-1)",
+          border: "1px solid var(--form-border)",
+          boxShadow: "0 1px 3px 0 rgba(0, 0, 0, 0.1)",
         }}
         {...props}
       >
@@ -39,7 +38,7 @@ interface CardHeaderProps extends React.HTMLAttributes<HTMLDivElement> {}
 export const CardHeader: React.FC<CardHeaderProps> = ({ className, children, ...props }) => {
   return (
     <div
-      className={`px-4 py-3 border-b ${className}`}
+      className={`px-4 py-3 border-b ${className || ""}`}
       style={{
         borderColor: "var(--form-border)",
       }}
@@ -56,7 +55,7 @@ interface CardContentProps extends React.HTMLAttributes<HTMLDivElement> {}
 
 export const CardContent: React.FC<CardContentProps> = ({ className, children, ...props }) => {
   return (
-    <div className={`px-4 py-4 ${className}`} {...props}>
+    <div className={`px-4 py-4 ${className || ""}`} {...props}>
       {children}
     </div>
   );
@@ -69,7 +68,7 @@ interface CardFooterProps extends React.HTMLAttributes<HTMLDivElement> {}
 export const CardFooter: React.FC<CardFooterProps> = ({ className, children, ...props }) => {
   return (
     <div
-      className={`px-4 py-3 border-t ${className}`}
+      className={`px-4 py-3 border-t ${className || ""}`}
       style={{
         borderColor: "var(--form-border)",
       }}
