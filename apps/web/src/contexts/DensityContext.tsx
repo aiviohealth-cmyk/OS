@@ -13,41 +13,54 @@ interface DensityContextType {
 const DensityContext = React.createContext<DensityContextType | undefined>(undefined);
 
 export function DensityProvider({ children }: { children: React.ReactNode }) {
-  const [density, setDensity] = React.useState<DensityMode>("comfortable");
+  const [density, setDensityState] = React.useState<DensityMode>("comfortable");
   const [isMobile, setIsMobile] = React.useState(false);
 
   React.useEffect(() => {
     const checkMobile = () => window.innerWidth <= 768;
-    setIsMobile(checkMobile());
+    const saved = localStorage.getItem("density-mode");
 
-    const handleChange = () => {
-      const mobile = checkMobile();
-      setIsMobile(mobile);
-      if (mobile) {
-        document.documentElement.setAttribute("data-density", "spacious");
-        localStorage.removeItem("density-mode");
-      } else {
-        const saved = localStorage.getItem("density-mode") as DensityMode;
-        if (saved && ["compact", "comfortable", "spacious"].includes(saved)) {
-          setDensity(saved);
-          document.documentElement.setAttribute("data-density", saved);
-        }
+    if (typeof window !== "undefined") {
+      const onMobile = checkMobile();
+      setIsMobile(onMobile);
+
+      if (onMobile) {
+        setDensityState("spacious");
+      } else if (
+        saved &&
+        (saved === "compact" || saved === "comfortable" || saved === "spacious")
+      ) {
+        setDensityState(saved);
+      }
+    }
+
+    const handleResize = () => {
+      const nowMobile = checkMobile();
+      setIsMobile(nowMobile);
+      if (nowMobile) {
+        setDensityState("spacious");
       }
     };
 
-    window.addEventListener("resize", handleChange);
-    return () => window.removeEventListener("resize", handleChange);
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
   }, []);
 
   React.useEffect(() => {
-    if (isMobile) {
-      document.documentElement.setAttribute("data-density", "spacious");
-      localStorage.removeItem("density-mode");
-    } else {
-      localStorage.setItem("density-mode", density);
-      document.documentElement.setAttribute("data-density", density);
-    }
+    if (isMobile) return;
+    localStorage.setItem("density-mode", density);
+    document.documentElement.setAttribute("data-density", density);
   }, [density, isMobile]);
+
+  React.useEffect(() => {
+    if (!isMobile) return;
+    document.documentElement.setAttribute("data-density", "spacious");
+  }, [isMobile]);
+
+  const setDensity = (newDensity: DensityMode) => {
+    if (isMobile) return;
+    setDensityState(newDensity);
+  };
 
   return (
     <DensityContext.Provider value={{ density, setDensity, isMobile }}>

@@ -5,8 +5,8 @@ import { ROLES, clearAuth } from "@/lib/auth";
 import { apiClient } from "@/lib/api/client";
 import { Logo } from "@/components/atoms/Logo";
 import { AtmenderRing } from "@/components/atoms/AtmenderRing/AtmenderRing";
-import { DensityToggle } from "@/components/ui/DensityToggle";
-import { Bell, Menu, MessageCircle, Users } from "lucide-react";
+import { useDensity } from "@/contexts/DensityContext";
+import { Bell, Menu, MessageCircle, Users, ChevronDown } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -19,8 +19,11 @@ export function TopBar({ onMenuOpen }: TopBarProps) {
   const { user } = useAuth();
   const pathname = usePathname();
   const router = useRouter();
+  const { density, setDensity } = useDensity();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [densityMenuOpen, setDensityMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
+  const densityMenuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -32,6 +35,17 @@ export function TopBar({ onMenuOpen }: TopBarProps) {
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, [menuOpen]);
+
+  useEffect(() => {
+    if (!densityMenuOpen) return;
+    function handleClickOutside(e: MouseEvent) {
+      if (densityMenuRef.current && !densityMenuRef.current.contains(e.target as Node)) {
+        setDensityMenuOpen(false);
+      }
+    }
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, [densityMenuOpen]);
 
   async function handleLogout() {
     setMenuOpen(false);
@@ -108,8 +122,52 @@ export function TopBar({ onMenuOpen }: TopBarProps) {
 
           {/* Action Cluster (right) */}
           <div className="flex items-center gap-2">
-            {/* Density Toggle */}
-            <DensityToggle />
+            {/* Density Toggle (Desktop only) */}
+            <div className="relative hidden md:block" ref={densityMenuRef}>
+              <button
+                type="button"
+                aria-label="Dichte umschalten"
+                aria-expanded={densityMenuOpen}
+                aria-haspopup="menu"
+                onClick={() => setDensityMenuOpen(!densityMenuOpen)}
+                className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg bg-gray-100 hover:bg-gray-200 transition-colors"
+                title={`Dichte: ${density === "compact" ? "Kompakt" : density === "comfortable" ? "Komfort" : "Weit"}`}
+              >
+                <span className="text-gray-700">
+                  {density === "compact"
+                    ? "Kompakt"
+                    : density === "comfortable"
+                      ? "Komfort"
+                      : "Weit"}
+                </span>
+                <ChevronDown className="w-3.5 h-3.5 text-gray-500" />
+              </button>
+              {densityMenuOpen && (
+                <div
+                  role="menu"
+                  className="absolute right-0 mt-1 w-40 bg-white rounded-lg border border-gray-200 shadow-lg py-1 z-50"
+                >
+                  {(["compact", "comfortable", "spacious"] as const).map((mode) => (
+                    <button
+                      key={mode}
+                      type="button"
+                      role="menuitem"
+                      onClick={() => {
+                        setDensity(mode);
+                        setDensityMenuOpen(false);
+                      }}
+                      className={`w-full text-left px-3 py-2 text-sm transition-colors ${
+                        density === mode
+                          ? "bg-brand-ink text-white"
+                          : "text-gray-700 hover:bg-gray-50"
+                      }`}
+                    >
+                      {mode === "compact" ? "Kompakt" : mode === "comfortable" ? "Komfort" : "Weit"}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
 
             {/* Chats with badge */}
             <button

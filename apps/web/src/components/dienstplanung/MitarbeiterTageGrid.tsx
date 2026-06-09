@@ -197,7 +197,7 @@ export function MitarbeiterTageGrid({
             <tr className="bg-gray-50 text-left">
               <th
                 className={
-                  "px-4 py-3 font-semibold text-gray-700 border-r border-gray-200 sticky left-0 bg-gray-50 z-10"
+                  "font-semibold text-gray-700 border-r border-gray-200 sticky left-0 bg-gray-50 z-10 px-[var(--row-padding-x,12px)]"
                 }
                 style={{ minWidth: staffMinWidth }}
               >
@@ -258,16 +258,16 @@ export function MitarbeiterTageGrid({
                   </th>
                 );
               })}
-              <th className="px-4 py-3 font-semibold text-gray-700 border-l-4 border-l-gray-300 text-right min-w-[80px]">
+              <th className="font-semibold text-gray-700 border-l-4 border-l-gray-300 text-right min-w-[80px] px-[var(--row-padding-x,12px)] py-[var(--row-padding-y,8px)]">
                 SOLL
               </th>
-              <th className="px-4 py-3 font-semibold text-gray-700 border-l border-gray-200 text-right min-w-[80px]">
+              <th className="font-semibold text-gray-700 border-l border-gray-200 text-right min-w-[80px] px-[var(--row-padding-x,12px)] py-[var(--row-padding-y,8px)]">
                 IST
               </th>
-              <th className="px-4 py-3 font-semibold text-gray-700 border-l border-gray-200 text-right min-w-[80px]">
+              <th className="font-semibold text-gray-700 border-l border-gray-200 text-right min-w-[80px] px-[var(--row-padding-x,12px)] py-[var(--row-padding-y,8px)]">
                 Δ
               </th>
-              <th className="px-4 py-3 font-semibold text-gray-700 border-l-4 border-l-gray-300 min-w-[100px]">
+              <th className="font-semibold text-gray-700 border-l-4 border-l-gray-300 min-w-[100px] px-[var(--row-padding-x,12px)] py-[var(--row-padding-y,8px)]">
                 Urlaub/Kr
               </th>
             </tr>
@@ -285,7 +285,7 @@ export function MitarbeiterTageGrid({
                   <td className="border-r border-gray-200 sticky left-0 bg-white z-10">
                     <button
                       type="button"
-                      className={`w-full text-left font-medium text-gray-900 hover:bg-gray-50 ${compact ? "px-2 py-2 text-xs" : "px-4 py-3"}`}
+                      className="w-full text-left font-medium text-gray-900 hover:bg-gray-50 px-[var(--row-padding-x,12px)] py-[var(--row-padding-y,8px)] text-[var(--row-font-size,14px)]"
                       onClick={() => handleStaffClick(staff.staffId, staff.staffName)}
                     >
                       {staff.staffName}

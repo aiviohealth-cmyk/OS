@@ -3,7 +3,7 @@
 import { useAuth } from "@/hooks/useAuth";
 import { type Shift, type SollIstEntry, dienstplanungApi } from "@/lib/api/dienstplanung";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { useLayoutEffect, useState } from "react";
 import { DayPicker } from "react-day-picker";
 import { de } from "date-fns/locale";
 import { AdminSelfServiceTab } from "./AdminSelfServiceTab";
@@ -59,10 +59,15 @@ export function DienstplanungScreen() {
     return true;
   });
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
-  const [density, setDensity] = useState<"compact" | "comfortable" | "spacious">(
-    typeof window !== "undefined" && window.innerWidth <= 768 ? "spacious" : "comfortable"
-  );
+  const [density, setDensity] = useState<"compact" | "comfortable" | "spacious">("comfortable");
   const [showAssignDrawer, setShowAssignDrawer] = useState(false);
+
+  // Mobile-first density: spacious on mobile (<=768px), comfortable on desktop
+  useLayoutEffect(() => {
+    if (typeof window !== "undefined" && window.innerWidth <= 768) {
+      setDensity("spacious");
+    }
+  }, []);
   const [selectedEmptyCell, setSelectedEmptyCell] = useState<{
     staffId: string;
     date: string;
