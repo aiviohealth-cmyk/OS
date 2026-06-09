@@ -195,7 +195,7 @@ function EinsatzLeistungCard({
                   type="button"
                   key={tag}
                   onClick={() => toggleTag(dayNum)}
-                  className={`text-[10px] px-1.5 py-0.5 rounded font-medium transition-colors ${
+                  className={`text-xs px-1.5 py-0.5 rounded font-medium transition-colors ${
                     active
                       ? "bg-emerald-100 text-emerald-700"
                       : "bg-gray-100 text-gray-400 hover:bg-gray-200"

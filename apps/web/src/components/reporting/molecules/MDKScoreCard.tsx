@@ -136,7 +136,7 @@ export function MDKScoreCard({ data }: Props) {
             data.checklist.slice(0, 3).map((item, idx) => (
               <sup
                 key={item.label}
-                className="inline text-[10px] text-[var(--brand-ink)] no-underline hover:underline cursor-pointer ml-0.5"
+                className="inline text-xs text-[var(--brand-ink)] no-underline hover:underline cursor-pointer ml-0.5"
                 title={item.label}
               >
                 [{idx + 1}]

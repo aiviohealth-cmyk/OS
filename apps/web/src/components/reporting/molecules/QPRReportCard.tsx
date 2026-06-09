@@ -71,7 +71,7 @@ export function QPRReportCard({ quarter, isCurrent }: Props) {
               {quarter.umsatzTrend.direction === "neutral" && (
                 <Minus size={10} className="text-gray-400" />
               )}
-              <span className="text-[10px] text-gray-500">{quarter.umsatzTrend.value}%</span>
+              <span className="text-xs text-gray-500">{quarter.umsatzTrend.value}%</span>
             </div>
           )}
           {quarter.umsatzSparkline && (
@@ -113,7 +113,7 @@ export function QPRReportCard({ quarter, isCurrent }: Props) {
               {quarter.leistungenTrend.direction === "neutral" && (
                 <Minus size={10} className="text-gray-400" />
               )}
-              <span className="text-[10px] text-gray-500">{quarter.leistungenTrend.value}%</span>
+              <span className="text-xs text-gray-500">{quarter.leistungenTrend.value}%</span>
             </div>
           )}
           {quarter.leistungenSparkline && (
@@ -155,7 +155,7 @@ export function QPRReportCard({ quarter, isCurrent }: Props) {
               {quarter.auslastungTrend.direction === "neutral" && (
                 <Minus size={10} className="text-gray-400" />
               )}
-              <span className="text-[10px] text-gray-500">{quarter.auslastungTrend.value}%</span>
+              <span className="text-xs text-gray-500">{quarter.auslastungTrend.value}%</span>
             </div>
           )}
           {quarter.auslastungSparkline && (

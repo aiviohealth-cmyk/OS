@@ -152,7 +152,7 @@ export const KvForm: React.FC = () => {
                 >
                   {i < step ? "✓" : i + 1}
                 </div>
-                <span className="text-[10px] mt-0.5 text-gray-500 dark:text-gray-400 hidden sm:block">
+                <span className="text-xs mt-0.5 text-gray-500 dark:text-gray-400 hidden sm:block">
                   {label}
                 </span>
               </div>

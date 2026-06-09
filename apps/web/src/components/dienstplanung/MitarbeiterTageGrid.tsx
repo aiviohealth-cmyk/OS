@@ -184,7 +184,7 @@ export function MitarbeiterTageGrid({
   };
 
   const cellMinWidth = compact ? 28 : 60;
-  const cellFontSize = compact ? "text-[10px]" : "text-sm";
+  const cellFontSize = compact ? "text-xs" : "text-sm";
   const cellPadding = compact ? "px-1 py-2" : "px-3 py-3";
   const staffMinWidth = compact ? 120 : 150;
   const showTimes = !compact;
@@ -317,7 +317,7 @@ export function MitarbeiterTageGrid({
                               <ShiftTooltip entry={entry} />
                               <div className="relative">
                                 <span
-                                  className={`inline-flex items-center justify-center rounded text-white font-bold ${compact ? "w-6 h-6 text-[10px]" : "w-8 h-8 text-xs"} ${config.color}`}
+                                  className={`inline-flex items-center justify-center rounded text-white font-bold ${compact ? "w-6 h-6 text-[11px]" : "w-8 h-8 text-xs"} ${config.color}`}
                                 >
                                   {config.label}
                                 </span>
