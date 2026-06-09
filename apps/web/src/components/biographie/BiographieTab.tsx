@@ -298,6 +298,7 @@ function LebenTab({
             label: "Spracheingabe",
             variant: "rainbow",
             onClick: () => {},
+            disabled: true,
           }}
         />
       ) : (
@@ -424,6 +425,7 @@ function VorliebenTab({
             label: "Vorliebe hinzufügen",
             variant: "rainbow",
             onClick: () => {},
+            disabled: true,
           }}
         />
       )}
