@@ -51,6 +51,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Compute sanitized image tag
+        id: tag
+        run: echo "value=$(echo '${{ github.ref_name }}' | tr '/' '-' | tr ':' '-')" >> $GITHUB_OUTPUT
+
       - uses: pnpm/action-setup@v4
         with:
           version: ${{ env.PNPM_VERSION }}
@@ -83,7 +87,7 @@ jobs:
           file: apps/api/Dockerfile
           push: true
           tags: |
-            ${{ env.IMAGE_PREFIX }}/aivio-api:${{ github.ref_name }}
+            ${{ env.IMAGE_PREFIX }}/aivio-api:${{ steps.tag.outputs.value }}
             ${{ env.IMAGE_PREFIX }}/aivio-api:latest
           cache-from: type=gha
           cache-to: type=gha,mode=max
@@ -95,7 +99,7 @@ jobs:
           file: apps/web/Dockerfile
           push: true
           tags: |
-            ${{ env.IMAGE_PREFIX }}/aivio-web:${{ github.ref_name }}
+            ${{ env.IMAGE_PREFIX }}/aivio-web:${{ steps.tag.outputs.value }}
             ${{ env.IMAGE_PREFIX }}/aivio-web:latest
           cache-from: type=gha
           cache-to: type=gha,mode=max
@@ -121,7 +125,7 @@ jobs:
           envs: GHCR_TOKEN,GHCR_USER
           script: |
             set -e
-            export TAG=${{ github.ref_name }}
+            export TAG=${{ steps.tag.outputs.value }}
             export API_IMAGE=${{ env.IMAGE_PREFIX }}/aivio-api:$TAG
             export WEB_IMAGE=${{ env.IMAGE_PREFIX }}/aivio-web:$TAG
             export KUBECONFIG=/etc/rancher/k3s/k3s.yaml
