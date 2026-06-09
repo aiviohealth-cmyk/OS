@@ -1,8 +1,10 @@
 "use client";
 
+import { EmptyState } from "@/components/ui/EmptyState";
 import { getOpenItems } from "@/lib/api/open-items";
 import type { OpenItem } from "@/lib/api/open-items";
 import { useQuery } from "@tanstack/react-query";
+import { AlertTriangle, FileCheck2 } from "lucide-react";
 
 function formatEUR(cents: number) {
   return (cents / 100).toLocaleString("de-DE", {
@@ -39,7 +41,7 @@ function MatchBadge({ status }: { status?: string }) {
 }
 
 export function OpenItemsView() {
-  const { data, isLoading, error } = useQuery({
+  const { data, isLoading, error, refetch } = useQuery({
     queryKey: ["open-items"],
     queryFn: getOpenItems,
   });
@@ -50,9 +52,16 @@ export function OpenItemsView() {
 
   if (error) {
     return (
-      <div className="flex flex-col items-center py-16 gap-2">
-        <p className="text-red-600">Offene Posten konnten nicht geladen werden.</p>
-      </div>
+      <EmptyState
+        emptyStateType="error-empty"
+        icon={AlertTriangle}
+        title="Daten konnten nicht geladen werden"
+        description="Bitte versuchen Sie es erneut."
+        action={{
+          label: "Erneut versuchen",
+          onClick: () => refetch(),
+        }}
+      />
     );
   }
 
@@ -104,7 +113,12 @@ export function OpenItemsView() {
       <div className="px-4 py-4 space-y-2">
         <p className="text-xs text-gray-500">{items.length} offene Posten</p>
         {items.length === 0 ? (
-          <div className="text-center py-12 text-gray-500">Keine offenen Posten.</div>
+          <EmptyState
+            emptyStateType="empty-list"
+            icon={FileCheck2}
+            title="Keine offenen Posten"
+            description="Alle Rechnungen wurden beglichen."
+          />
         ) : (
           items.map((item: OpenItem) => (
             <div key={item.invoiceId} className="bg-white rounded-lg border border-gray-200 p-3">

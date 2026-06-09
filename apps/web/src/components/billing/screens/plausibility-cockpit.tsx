@@ -1,6 +1,8 @@
+import { EmptyState } from "@/components/ui/EmptyState";
 import { billingClient } from "@/lib/api/billing";
 import { useMutation, useQuery } from "@tanstack/react-query";
 // @ts-nocheck
+import { ShieldCheck } from "lucide-react";
 import { useState } from "react";
 
 interface PlausibilityCockpitProps {
@@ -135,7 +137,12 @@ export function PlausibilityCockpit({ claimId, onResolved, onCancel }: Plausibil
         {isLoading && <div className="text-center text-gray-500">Laden...</div>}
 
         {errors && errors.length === 0 && (
-          <div className="text-center text-green-600 py-8">✓ Keine Fehler gefunden</div>
+          <EmptyState
+            emptyStateType="empty-list"
+            icon={ShieldCheck}
+            title="Keine Plausibilitäts-Fehler"
+            description="Alle Positionen erfüllen die Prüfregeln."
+          />
         )}
 
         <div className="space-y-2">

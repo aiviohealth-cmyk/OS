@@ -12,6 +12,13 @@
   --surface-warm-1: #fcfcfa;
   --surface-warm-2: #f8f6f1;
 
+  /* Foundation Color Tokens — BG v1.0.16 Kap.02 */
+  --color-primary: var(--brand-ink);
+  --color-blue-600: #0066cc;
+  --color-brand: var(--brand-ink);
+  --brand-blue: #0066cc;
+  --color-accent: var(--brand-ink);
+
   /* Dark Mode Night Shift — GRAAAAAA-4481 */
   --dark-base: #0a0a0f;
   --dark-text: #f0f2f5;

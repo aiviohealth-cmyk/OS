@@ -1,6 +1,7 @@
 "use client";
 
 import { DunningConfigModal } from "@/components/billing/modals/dunning-config-modal";
+import { EmptyState } from "@/components/ui/EmptyState";
 import {
   useDunningCases,
   useDunningStats,
@@ -9,6 +10,7 @@ import {
   useResolveDunningCase,
 } from "@/hooks/useDunning";
 import type { DunningCase, DunningEvent } from "@/lib/api/dunning";
+import { CheckCircle2 } from "lucide-react";
 import { useState } from "react";
 
 const LEVEL_LABELS: Record<string, string> = {
@@ -205,10 +207,12 @@ export function DunningDashboard() {
         {casesLoading && <div className="text-center text-gray-400 py-8">Laden…</div>}
 
         {!casesLoading && activeCases.length === 0 && (
-          <div className="text-center text-gray-400 py-10">
-            <div className="text-3xl mb-2">✓</div>
-            <div className="text-sm">Keine aktiven Mahnfälle</div>
-          </div>
+          <EmptyState
+            emptyStateType="empty-list"
+            icon={CheckCircle2}
+            title="Keine aktiven Mahnfälle"
+            description="Alle Forderungen sind im grünen Bereich."
+          />
         )}
 
         <div className="divide-y divide-gray-100 dark:divide-gray-700">

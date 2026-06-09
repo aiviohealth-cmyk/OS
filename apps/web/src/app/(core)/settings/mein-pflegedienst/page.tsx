@@ -89,6 +89,37 @@ interface PunktwerteFormData {
 
 type Tab = "organisation" | "leistungen" | "fuhrpark";
 
+// ─── Logo Preview with Fallback ─────────────────────────────────────────────
+
+function LogoPreviewSection({ form }: { form: { logoUrl: string } }) {
+  const [imgFailed, setImgFailed] = useState(false);
+
+  if (!form.logoUrl) {
+    return (
+      <div className="h-16 w-auto rounded border border-gray-200 dark:border-gray-700 p-1 flex items-center justify-center bg-gray-50 dark:bg-gray-800">
+        <p className="text-xs text-gray-500">Noch kein Logo hochgeladen</p>
+      </div>
+    );
+  }
+
+  if (imgFailed) {
+    return (
+      <div className="h-16 w-auto rounded border border-gray-200 dark:border-gray-700 p-1 flex items-center justify-center bg-gray-50 dark:bg-gray-800">
+        <p className="text-xs text-gray-500">Logo konnte nicht geladen werden</p>
+      </div>
+    );
+  }
+
+  return (
+    <img
+      src={form.logoUrl}
+      alt="Logo-Vorschau"
+      className="h-16 w-auto object-contain rounded border border-gray-200 dark:border-gray-700 p-1"
+      onError={() => setImgFailed(true)}
+    />
+  );
+}
+
 // ─── Toast ───────────────────────────────────────────────────────────────────
 
 function Toast({ message, onDone }: { message: string; onDone: () => void }) {
@@ -414,13 +445,7 @@ function OrgTab({
         </CardHeader>
         <CardContent>
           <div className="space-y-3">
-            {form.logoUrl && (
-              <img
-                src={form.logoUrl}
-                alt="Logo-Vorschau"
-                className="h-16 w-auto object-contain rounded border border-gray-200 dark:border-gray-700 p-1"
-              />
-            )}
+            <LogoPreviewSection form={form} />
             <label className="block">
               <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
                 Logo hochladen (PNG, JPG, SVG — max. 5 MB)
