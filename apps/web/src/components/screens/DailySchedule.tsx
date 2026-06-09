@@ -198,7 +198,7 @@ const DailySchedule: React.FC = () => {
       {loadingTier === "none" && (
         <div data-density="compact" className="px-4 py-4 space-y-3">
           {todaysTasks.length === 0 ? (
-            <div className="empty-state-card max-w-md mx-auto bg-white rounded-xl shadow-[var(--elev-2)] p-8 text-center">
+            <div className="empty-state-card max-w-md mx-auto bg-white rounded-xl shadow-elev-2 p-8 text-center">
               <Navigation className="w-8 h-8 mx-auto text-brand-ink" />
               <h3 className="mt-3 text-[16px] font-semibold text-brand-ink dark:text-[var(--dark-text)]">
                 Heute steht noch keine Tour an.
