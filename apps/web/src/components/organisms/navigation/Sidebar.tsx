@@ -235,9 +235,9 @@ export function Sidebar() {
           >
             <div className="flex items-center gap-2">
               <Clock className="w-4 h-4 text-gray-700" />
-              <span className="text-[11px] font-medium text-gray-700">Zeitkonto</span>
+              <span className="text-xs font-medium text-gray-700">Zeitkonto</span>
             </div>
-            <span className="text-[13px] font-semibold text-brand-ink">+12:30 h</span>
+            <span className="text-xs font-semibold text-brand-ink">+12:30 h</span>
           </button>
 
           {/* Urlaub Card */}
@@ -248,9 +248,9 @@ export function Sidebar() {
           >
             <div className="flex items-center gap-2">
               <TreePalm className="w-4 h-4 text-gray-700" />
-              <span className="text-[11px] font-medium text-gray-700">Urlaub</span>
+              <span className="text-xs font-medium text-gray-700">Urlaub</span>
             </div>
-            <span className="text-[13px] font-semibold text-brand-ink">14/28 Tage</span>
+            <span className="text-xs font-semibold text-brand-ink">14/28 Tage</span>
           </button>
         </div>
       </div>
