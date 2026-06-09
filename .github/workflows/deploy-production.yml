@@ -9,6 +9,10 @@ on:
       confirm:
         description: "Type 'deploy' to confirm production deployment"
         required: true
+      waiting_issue_id:
+        description: "Paperclip issue ID to unblock on success (optional)"
+        required: false
+        default: ""
 
 permissions:
   contents: read
@@ -148,6 +152,31 @@ jobs:
           sleep 30
           curl -f https://api.aivio.health/health || exit 1
           echo "Production deployment verified ✅"
+
+      - name: Notify Paperclip on production deploy success
+        if: success()
+        env:
+          PAPERCLIP_CI_SECRET: ${{ secrets.PAPERCLIP_CI_WEBHOOK_SECRET }}
+          PAPERCLIP_API_URL: ${{ secrets.PAPERCLIP_API_URL }}
+          WAITING_ISSUE_ID: ${{ github.event.inputs.waiting_issue_id }}
+        run: |
+          if [ -z "$PAPERCLIP_CI_SECRET" ] || [ -z "$PAPERCLIP_API_URL" ]; then
+            echo "Paperclip CI secrets not configured — skipping notification"
+            exit 0
+          fi
+          PAYLOAD=$(jq -n \
+            --arg workflow "deploy-production" \
+            --arg status "success" \
+            --arg branch "main" \
+            --arg sha "${{ github.sha }}" \
+            --arg waiting_issue_id "${WAITING_ISSUE_ID:-}" \
+            '{workflow:$workflow,status:$status,branch:$branch,sha:$sha,waiting_issue_id:$waiting_issue_id}')
+          curl -sfL -X POST "${PAPERCLIP_API_URL}/api/routine-triggers/public/1a08796faf0c78cb8a61ec5f/fire" \
+            -H "Authorization: Bearer ${PAPERCLIP_CI_SECRET}" \
+            -H "Content-Type: application/json" \
+            -d "$PAYLOAD" \
+            && echo "Paperclip CI success notification sent" \
+            || echo "Paperclip CI notification failed (non-blocking)"
 
       - name: Alert Paperclip on deploy/migration failure
         if: failure()
