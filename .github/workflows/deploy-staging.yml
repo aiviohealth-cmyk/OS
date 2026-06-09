@@ -319,6 +319,14 @@ jobs:
             echo "PAPERCLIP_CI_WEBHOOK_SECRET or PAPERCLIP_API_URL not configured - skipping"
             exit 0
           fi
+          # Only fire resume webhook when a specific Paperclip issue is waiting.
+          # Automated pushes to develop have no waiting_issue_id — skip to avoid
+          # flooding the CI/Deploy Completion Resume routine with empty execution issues.
+          # (dedup fix for recurring GRAAAAAA-4701 loop)
+          if [ -z "${WAITING_ISSUE:-}" ]; then
+            echo "No waiting_issue_id set — skipping Paperclip resume webhook"
+            exit 0
+          fi
           PAYLOAD=$(jq -n \
             --arg event "workflow_complete" \
             --arg workflow "deploy-staging" \
