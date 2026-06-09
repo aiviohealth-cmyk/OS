@@ -13,8 +13,8 @@ import { LANGUAGES } from "@/components/nutzerverwaltung/EditUserModal";
 import { BiografieTab } from "@/components/dementia";
 import { StatusPill } from "@/components/ui/StatusPill";
 import { EmptyState } from "@/components/ui/EmptyState";
-import { useTenant } from "@/contexts/TenantContext";
 import { useDensity } from "@/contexts/DensityContext";
+import { useTenant } from "@/contexts/TenantContext";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
@@ -218,12 +218,11 @@ export default function KlientenPage() {
 function KlientenContent() {
   const searchParams = useSearchParams();
   const router = useRouter();
+  const { density, isMobile } = useDensity();
 
   const statusFilters = (searchParams.getAll("status[]") as StatusFilter[]) || [];
   const lgFilters = (searchParams.getAll("lg[]") as Leistungsgrundlage[]) || [];
   const pgFilters = searchParams.getAll("pg[]") || [];
-
-  const { density, isMobile } = useDensity();
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [search, setSearch] = useState("");
   const [activeTab, setActiveTab] = useState<Tab>("stammdaten");
@@ -705,8 +704,9 @@ function KlientRow({
         selected ? "bg-[var(--brand-mist)]" : "hover:bg-[var(--brand-mist)]"
       }`}
       style={{
-        paddingBlock: "var(--row-padding-y)",
-        minHeight: "var(--row-height)",
+        paddingBlock: "var(--row-padding-y, 10px)",
+        minHeight: "var(--row-height, 40px)",
+        backgroundColor: selected ? "var(--brand-mist)" : undefined,
       }}
       aria-pressed={selected}
     >

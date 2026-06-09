@@ -35,12 +35,12 @@ export function DensityToggle() {
       <button
         type="button"
         onClick={() => setIsOpen(!isOpen)}
-        aria-label="Ansichts-Dichte ändern"
+        aria-label="Ansichtsdichte ändern"
         aria-haspopup="menu"
         aria-expanded={isOpen}
         className="h-9 px-3 rounded-lg bg-gray-100 border border-gray-200 text-sm text-gray-700 hover:bg-gray-200 transition-colors flex items-center gap-2"
       >
-        <span className="capitalize">{density}</span>
+        <span>{DENSITY_OPTIONS.find((o) => o.id === density)?.label ?? density}</span>
         <ChevronDown className="w-4 h-4" aria-hidden="true" />
       </button>
 
