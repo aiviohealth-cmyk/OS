@@ -155,8 +155,18 @@ jobs:
       - name: Verify deployment health
         run: |
           sleep 30
-          curl -f https://api.aivio.health/health || exit 1
-          echo "Production deployment verified ✅"
+          for i in 1 2 3; do
+            if curl -sf https://api.aivio.health/health; then
+              echo "Production health check passed on attempt $i ✅"
+              break
+            fi
+            echo "Health check attempt $i failed, retrying in 10s..."
+            if [ "$i" = "3" ]; then
+              echo "Health check failed after 3 attempts ❌"
+              exit 1
+            fi
+            sleep 10
+          done
 
       - name: Notify Paperclip on production deploy success
         if: success()
