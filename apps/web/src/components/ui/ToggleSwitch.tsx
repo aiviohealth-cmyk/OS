@@ -21,7 +21,7 @@ export function ToggleSwitch({
   className = "",
 }: ToggleSwitchProps) {
   return (
-    <div className={`flex items-center gap-2 ${className}`}>
+    <div className={`flex items-center gap-2 ${className ?? ""}`}>
       <SwitchPrimitives.Root
         id={id}
         disabled={disabled}

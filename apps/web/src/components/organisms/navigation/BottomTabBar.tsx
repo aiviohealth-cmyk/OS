@@ -69,7 +69,7 @@ export function BottomTabBar({ onFabClick }: BottomTabBarProps) {
             }`}
           >
             <div className="flex items-center justify-center w-10 h-10">{item.icon}</div>
-            <span className="text-[10px] font-medium leading-none">{item.label}</span>
+            <span className="text-xs font-medium leading-none">{item.label}</span>
           </Link>
         );
       })}

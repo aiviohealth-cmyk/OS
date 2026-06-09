@@ -22,7 +22,7 @@ export function Checkbox({
   className = "",
 }: CheckboxProps) {
   return (
-    <div className={`flex items-center gap-2 ${className}`}>
+    <div className={`flex items-center gap-2 ${className ?? ""}`}>
       <CheckboxPrimitive.Root
         id={id}
         disabled={disabled}

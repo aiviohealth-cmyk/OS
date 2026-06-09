@@ -6,18 +6,22 @@ interface CardProps extends React.HTMLAttributes<HTMLDivElement> {
 }
 
 export const Card = React.forwardRef<HTMLDivElement, CardProps>(
-  ({ hoverable = false, interactive = false, className = "", children, ...props }, ref) => {
+  ({ hoverable = false, interactive = false, className, children, ...props }, ref) => {
+    const allClasses = [
+      "rounded-md bg-white dark:bg-gray-900",
+      hoverable ? "hover:shadow-md" : null,
+      interactive ? "cursor-pointer transition-all hover:shadow-md" : null,
+      className,
+    ]
+      .filter(Boolean)
+      .join(" ");
+
     return (
       <div
         ref={ref}
-        className={`
-        rounded-md bg-white dark:bg-gray-900
-        ${hoverable ? "hover:shadow-md" : ""}
-        ${interactive ? "cursor-pointer transition-all hover:shadow-md" : ""}
-        ${className || ""}
-      `}
+        className={allClasses}
         style={{
-          padding: "var(--space-kpi-padding)",
+          padding: "var(--space-5)",
           borderRadius: "var(--radius-kpi-card)",
           backgroundColor: "var(--surface-warm-1)",
           border: "1px solid var(--form-border)",
@@ -35,10 +39,12 @@ Card.displayName = "Card";
 
 interface CardHeaderProps extends React.HTMLAttributes<HTMLDivElement> {}
 
-export const CardHeader: React.FC<CardHeaderProps> = ({ className = "", children, ...props }) => {
+export const CardHeader: React.FC<CardHeaderProps> = ({ className, children, ...props }) => {
+  const allClasses = ["px-4 py-3 border-b", className].filter(Boolean).join(" ");
+
   return (
     <div
-      className={`px-4 py-3 border-b ${className || ""}`}
+      className={allClasses}
       style={{
         borderColor: "var(--form-border)",
       }}
@@ -53,9 +59,11 @@ CardHeader.displayName = "CardHeader";
 
 interface CardContentProps extends React.HTMLAttributes<HTMLDivElement> {}
 
-export const CardContent: React.FC<CardContentProps> = ({ className = "", children, ...props }) => {
+export const CardContent: React.FC<CardContentProps> = ({ className, children, ...props }) => {
+  const allClasses = ["px-4 py-4", className].filter(Boolean).join(" ");
+
   return (
-    <div className={`px-4 py-4 ${className || ""}`} {...props}>
+    <div className={allClasses} {...props}>
       {children}
     </div>
   );
@@ -65,10 +73,12 @@ CardContent.displayName = "CardContent";
 
 interface CardFooterProps extends React.HTMLAttributes<HTMLDivElement> {}
 
-export const CardFooter: React.FC<CardFooterProps> = ({ className = "", children, ...props }) => {
+export const CardFooter: React.FC<CardFooterProps> = ({ className, children, ...props }) => {
+  const allClasses = ["px-4 py-3 border-t", className].filter(Boolean).join(" ");
+
   return (
     <div
-      className={`px-4 py-3 border-t ${className || ""}`}
+      className={allClasses}
       style={{
         borderColor: "var(--form-border)",
       }}

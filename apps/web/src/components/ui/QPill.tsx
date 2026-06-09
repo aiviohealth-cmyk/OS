@@ -85,7 +85,7 @@ export function QPill({ qualification, size = "pill", className = "" }: QPillPro
   if (size === "dot") {
     return (
       <div
-        className={`${baseClasses} w-[10px] h-[10px] rounded-full ${className}`}
+        className={`${baseClasses} w-[10px] h-[10px] rounded-full ${className ?? ""}`}
         style={{ backgroundColor: `var(${config.token})` }}
         title={config.text}
         aria-label={config.label}
@@ -96,7 +96,7 @@ export function QPill({ qualification, size = "pill", className = "" }: QPillPro
   if (size === "full") {
     return (
       <span
-        className={`${baseClasses} px-3 py-1 rounded-full text-sm ${className}`}
+        className={`${baseClasses} px-3 py-1 rounded-full text-sm ${className ?? ""}`}
         style={{
           backgroundColor: `var(${config.tint})`,
           color: `var(${config.textHue})`,
@@ -110,7 +110,7 @@ export function QPill({ qualification, size = "pill", className = "" }: QPillPro
   // pill size (32x32px for tables)
   return (
     <span
-      className={`${baseClasses} w-8 h-8 rounded-full ${className}`}
+      className={`${baseClasses} w-8 h-8 rounded-full ${className ?? ""}`}
       style={{
         backgroundColor: `var(${config.tint})`,
         color: `var(${config.textHue})`,
@@ -230,7 +230,7 @@ export function SgbBadge({
   if (variant === "outline") {
     return (
       <span
-        className={`${sizeClasses} rounded-full font-medium border inline-flex items-center gap-1 ${className}`}
+        className={`${sizeClasses} rounded-full font-medium border inline-flex items-center gap-1 ${className ?? ""}`}
         style={{
           borderColor: `var(${token})`,
           color: `var(${token})`,
@@ -244,7 +244,7 @@ export function SgbBadge({
 
   return (
     <span
-      className={`${sizeClasses} rounded-full font-medium inline-flex items-center gap-1 ${className}`}
+      className={`${sizeClasses} rounded-full font-medium inline-flex items-center gap-1 ${className ?? ""}`}
       style={{
         backgroundColor: `var(${token}-tint, rgba(0,0,0,0.1))`,
         color: `var(${token})`,

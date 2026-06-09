@@ -110,7 +110,7 @@ export default function EinstellungenPage() {
           {/* Setup section */}
           <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
             <div className="px-4 py-2.5 border-b border-gray-200">
-              <p className="text-[10px] font-semibold uppercase tracking-[0.08em] text-gray-500">
+              <p className="text-xs font-semibold uppercase tracking-[0.08em] text-gray-500">
                 Einrichtung
               </p>
             </div>
@@ -134,7 +134,7 @@ export default function EinstellungenPage() {
           {/* Billing link */}
           <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
             <div className="px-4 py-2.5 border-b border-gray-200">
-              <p className="text-[10px] font-semibold uppercase tracking-[0.08em] text-gray-500">
+              <p className="text-xs font-semibold uppercase tracking-[0.08em] text-gray-500">
                 Abonnement
               </p>
             </div>
@@ -162,7 +162,7 @@ export default function EinstellungenPage() {
           {/* Danger Zone */}
           <div className="border border-[var(--danger-zone-border)] rounded-xl overflow-hidden bg-[var(--danger-zone-bg)]">
             <div className="px-4 py-2.5 border-b border-[var(--danger-zone-border)]">
-              <p className="text-[10px] font-semibold uppercase tracking-[0.08em] text-gray-500">
+              <p className="text-xs font-semibold uppercase tracking-[0.08em] text-gray-500">
                 Gefahrzone
               </p>
             </div>

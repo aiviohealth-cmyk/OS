@@ -8,6 +8,19 @@ interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
 
 export const Input = React.forwardRef<HTMLInputElement, InputProps>(
   ({ error, label, helperText, className, ...props }, ref) => {
+    const resolvedClassName = [
+      "w-full px-3 h-9 rounded-md border",
+      "bg-white dark:bg-gray-900",
+      "text-gray-900 dark:text-gray-50",
+      "placeholder-gray-400 dark:placeholder-gray-500",
+      "focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-transparent",
+      "disabled:opacity-50 disabled:cursor-not-allowed",
+      "transition-colors",
+      className,
+    ]
+      .filter(Boolean)
+      .join(" ");
+
     return (
       <div className="w-full">
         {label && (
@@ -20,16 +33,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
         )}
         <input
           ref={ref}
-          className={`
-            w-full px-3 h-9 rounded-md border
-            bg-white dark:bg-gray-900
-            text-gray-900 dark:text-gray-50
-            placeholder-gray-400 dark:placeholder-gray-500
-            focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-transparent
-            disabled:opacity-50 disabled:cursor-not-allowed
-            transition-colors
-            ${className}
-          `}
+          className={resolvedClassName}
           style={{
             borderColor: error ? "var(--color-danger)" : "var(--form-border)",
             backgroundColor: "var(--form-bg)",

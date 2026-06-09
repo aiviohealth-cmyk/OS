@@ -9,7 +9,7 @@ export function RechteprofilBadge({ role, size = "md", className = "" }: Rechtep
 
   return (
     <div
-      className={`${sizeClasses} inline-flex items-center justify-center font-bold rounded border-2 border-brand-ink text-brand-ink ${className}`}
+      className={`${sizeClasses} inline-flex items-center justify-center font-bold rounded border-2 border-brand-ink text-brand-ink ${className ?? ""}`}
       title={getRoleLabel(role)}
       aria-label={role}
     >

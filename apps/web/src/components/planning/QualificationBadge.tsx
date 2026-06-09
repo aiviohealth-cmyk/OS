@@ -35,7 +35,7 @@ export const QualificationBadge: React.FC<QualificationBadgeProps> = ({
       // biome-ignore lint/a11y/useSemanticElements: badge span with status role for accessibility
       role="status"
       aria-label={label}
-      className={`inline-flex items-center gap-1 rounded px-2 py-0.5 text-xs font-medium ${className}`}
+      className={`inline-flex items-center gap-1 rounded px-2 py-0.5 text-xs font-medium ${className ?? ""}`}
     >
       <span aria-hidden="true">{icon}</span>
       {!compact && <span>{label}</span>}

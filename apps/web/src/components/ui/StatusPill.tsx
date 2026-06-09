@@ -62,7 +62,7 @@ export function StatusPill({
 
   return (
     <span
-      className={`inline-flex items-center font-medium rounded-full border ${sizeClasses} ${className}`}
+      className={`inline-flex items-center font-medium rounded-full border ${sizeClasses} ${className ?? ""}`}
       style={{
         backgroundColor: `var(${config.bg})`,
         color: `var(${config.text})`,

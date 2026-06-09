@@ -27,7 +27,7 @@ export const Badge: React.FC<BadgeProps> = ({
 
   return (
     <span
-      className={`inline-flex items-center justify-center ${variantStyles[variant]} ${sizeStyles[size]} ${className}`}
+      className={`inline-flex items-center justify-center ${variantStyles[variant]} ${sizeStyles[size]} ${className ?? ""}`}
       {...props}
     >
       {children}

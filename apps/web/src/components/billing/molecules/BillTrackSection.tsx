@@ -43,7 +43,7 @@ const BILL_TRACK_CONFIG: Record<
 
 export function BillTrackSection({ title, children, className = "" }: BillTrackSectionProps) {
   return (
-    <div className={`border border-gray-200 rounded-lg p-4 ${className}`}>
+    <div className={`border border-gray-200 rounded-lg p-4 ${className ?? ""}`}>
       {title && <h3 className="text-sm font-semibold text-gray-900 mb-3">{title}</h3>}
       {children}
     </div>

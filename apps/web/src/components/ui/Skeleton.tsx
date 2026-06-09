@@ -50,7 +50,7 @@ export function Skeleton({
   const isVeryLongLoading = elapsed > 8000;
 
   return (
-    <div className={`relative ${className}`}>
+    <div className={`relative ${className ?? ""}`}>
       <div className="absolute inset-0 animate-pulse bg-gray-100 rounded-lg" />
       <div className="invisible">{children}</div>
       {isLongLoading && (
@@ -70,7 +70,7 @@ export function Skeleton({
 export function SkeletonLine({ className = "" }: { className?: string }) {
   return (
     <div
-      className={`h-4 bg-gray-200 rounded animate-pulse ${className}`}
+      className={`h-4 bg-gray-200 rounded animate-pulse ${className ?? ""}`}
       style={{
         background:
           "linear-gradient(90deg, var(--gray-200) 25%, var(--gray-100) 50%, var(--gray-200) 75%)",

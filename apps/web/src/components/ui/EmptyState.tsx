@@ -63,7 +63,7 @@ export function EmptyState({
 
   return (
     <div
-      className={`flex flex-col items-center justify-center py-16 gap-6 text-center bg-[var(--surface-warm-2)] shadow-[0_4px_12px_rgba(10,10,15,0.08)] rounded-xl p-8 ${className}`}
+      className={`flex flex-col items-center justify-center py-16 gap-6 text-center bg-[var(--surface-warm-2)] shadow-[0_4px_12px_rgba(10,10,15,0.08)] rounded-xl p-8 ${className ?? ""}`}
       aria-label={config.ariaLabel}
     >
       {showIllustration && (

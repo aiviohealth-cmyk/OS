@@ -27,7 +27,7 @@ export function AtmenderRing({ size = "md", onClick, className = "" }: AtmenderR
       type="button"
       onClick={onClick}
       aria-label="KI-Assistent öffnen"
-      className={`relative overflow-hidden rounded-full ${sizeClasses[size]} ${shadowClasses[size]} ${className}`}
+      className={`relative overflow-hidden rounded-full ${sizeClasses[size]} ${shadowClasses[size]} ${className ?? ""}`}
     >
       <span
         className="absolute inset-0 rounded-full"

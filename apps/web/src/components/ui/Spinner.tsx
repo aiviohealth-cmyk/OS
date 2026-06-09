@@ -18,7 +18,7 @@ export function Spinner({ size = "md", color, className = "", ...props }: Spinne
   const sizeValue = sizeClasses[size];
 
   return (
-    <div className={`flex items-center justify-center ${className}`} {...props}>
+    <div className={`flex items-center justify-center ${className ?? ""}`} {...props}>
       <Loader2
         className={`${sizeValue} animate-spin`}
         style={{ color: color || "var(--brand-ink)" }}

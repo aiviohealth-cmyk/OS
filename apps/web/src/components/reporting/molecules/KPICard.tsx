@@ -36,7 +36,7 @@ export function KPICard({
 
   return (
     <div
-      className={`bg-white dark:bg-gray-800 rounded-[8px] border border-[var(--gray-200)] dark:border-gray-700 ${sizeClasses} ${className}`}
+      className={`bg-white dark:bg-gray-800 rounded-[8px] border border-[var(--gray-200)] dark:border-gray-700 ${sizeClasses} ${className ?? ""}`}
     >
       <div className="flex flex-col h-full justify-between">
         <div>

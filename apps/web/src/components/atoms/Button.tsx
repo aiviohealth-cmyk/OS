@@ -21,10 +21,14 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     },
     ref
   ) => {
-    const baseStyles =
-      "inline-flex items-center justify-center font-medium rounded-md transition-colors disabled:opacity-disabled disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-ink)]";
+    const baseStyles = [
+      "inline-flex items-center justify-center",
+      "font-medium rounded-md transition-colors",
+      "disabled:opacity-disabled disabled:cursor-not-allowed",
+      "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-ink)]",
+    ];
 
-    const variantStyles = {
+    const variantStyles: Record<string, string> = {
       primary:
         "bg-[var(--brand-ink)] text-white hover:bg-[var(--brand-slate)] active:bg-[var(--brand-slate)] dark:bg-[var(--brand-ink)] dark:hover:bg-[var(--brand-slate)]",
       secondary:
@@ -41,19 +45,18 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       lg: "h-12 px-6 text-body-lg",
     };
 
+    const allClasses = [
+      ...baseStyles,
+      variantStyles[variant],
+      sizeStyles[size],
+      fullWidth ? "w-full" : null,
+      className,
+    ]
+      .filter(Boolean)
+      .join(" ");
+
     return (
-      <button
-        ref={ref}
-        disabled={disabled || isLoading}
-        className={`
-          ${baseStyles}
-          ${variantStyles[variant]}
-          ${sizeStyles[size]}
-          ${fullWidth ? "w-full" : ""}
-          ${className}
-        `}
-        {...props}
-      >
+      <button ref={ref} disabled={disabled || isLoading} className={allClasses} {...props}>
         {isLoading ? (
           <>
             <svg className="mr-2 h-4 w-4 animate-spin" viewBox="0 0 24 24" aria-hidden="true">

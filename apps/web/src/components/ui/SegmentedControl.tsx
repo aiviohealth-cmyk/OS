@@ -27,7 +27,7 @@ export function SegmentedControl({
 
   return (
     <fieldset
-      className={`inline-flex rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-100 dark:bg-gray-800 p-0.5 gap-0.5 ${className}`}
+      className={`inline-flex rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-100 dark:bg-gray-800 p-0.5 gap-0.5 ${className ?? ""}`}
     >
       {ariaLabel && <legend className="sr-only">{ariaLabel}</legend>}
       {options.map((opt) => {
