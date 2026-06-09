@@ -50,7 +50,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       variantStyles[variant],
       sizeStyles[size],
       fullWidth ? "w-full" : null,
-      className,
+      className ?? "",
     ]
       .filter(Boolean)
       .join(" ");

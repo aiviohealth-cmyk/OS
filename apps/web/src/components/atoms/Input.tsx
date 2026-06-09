@@ -16,7 +16,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
       "focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-transparent",
       "disabled:opacity-50 disabled:cursor-not-allowed",
       "transition-colors",
-      className,
+      className || "",
     ]
       .filter(Boolean)
       .join(" ");
