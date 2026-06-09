@@ -1,0 +1,43 @@
+name: Apply Production Middleware (One-Time Fix)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  apply-middleware:
+    name: Apply Traefik Middleware to Production
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Apply redirect-https middleware via SSH
+        uses: appleboy/ssh-action@v1
+        with:
+          host: 178.104.244.149
+          username: root
+          key: ${{ secrets.PROD_SSH_KEY }}
+          timeout: 60s
+          command_timeout: 60s
+          script: |
+            set -e
+            export KUBECONFIG=/etc/rancher/k3s/k3s.yaml
+
+            echo "=== Applying Traefik redirect-https Middleware ==="
+            cat <<'EOF' | kubectl apply -f -
+            apiVersion: traefik.io/v1alpha1
+            kind: Middleware
+            metadata:
+              name: redirect-https
+              namespace: aivio-production
+            spec:
+              redirectScheme:
+                scheme: https
+                permanent: true
+            EOF
+
+            echo "=== Middleware applied. Checking ingress routing... ==="
+            kubectl get middleware -n aivio-production 2>/dev/null || echo "Middleware CRD may not support 'get' directly"
+            kubectl get pods -n aivio-production
+            echo ""
+            echo "=== Health check ==="
+            sleep 5
+            curl -sk -o /dev/null -w "HTTP Status: %{http_code}\n" https://api.aivio.health/health || echo "Health check result above"

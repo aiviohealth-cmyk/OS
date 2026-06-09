@@ -135,6 +135,7 @@ jobs:
               --dry-run=client -o yaml | kubectl apply -f -
 
             # Apply manifests with image substitution
+            kubectl apply -f /opt/aivio/k8s/production/middleware.yaml
             envsubst < /opt/aivio/k8s/production/api.yaml | kubectl apply -f -
             envsubst < /opt/aivio/k8s/production/web.yaml | kubectl apply -f -
             kubectl apply -f /opt/aivio/k8s/production/ingress.yaml
