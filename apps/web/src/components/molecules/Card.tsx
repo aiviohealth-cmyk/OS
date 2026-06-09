@@ -11,7 +11,7 @@ export const Card = React.forwardRef<HTMLDivElement, CardProps>(
       "rounded-md bg-white dark:bg-gray-900",
       hoverable ? "hover:shadow-md" : null,
       interactive ? "cursor-pointer transition-all hover:shadow-md" : null,
-      className,
+      className || "",
     ]
       .filter(Boolean)
       .join(" ");
@@ -40,7 +40,7 @@ Card.displayName = "Card";
 interface CardHeaderProps extends React.HTMLAttributes<HTMLDivElement> {}
 
 export const CardHeader: React.FC<CardHeaderProps> = ({ className, children, ...props }) => {
-  const allClasses = ["px-4 py-3 border-b", className].filter(Boolean).join(" ");
+  const allClasses = ["px-4 py-3 border-b", className || ""].filter(Boolean).join(" ");
 
   return (
     <div
@@ -60,7 +60,7 @@ CardHeader.displayName = "CardHeader";
 interface CardContentProps extends React.HTMLAttributes<HTMLDivElement> {}
 
 export const CardContent: React.FC<CardContentProps> = ({ className, children, ...props }) => {
-  const allClasses = ["px-4 py-4", className].filter(Boolean).join(" ");
+  const allClasses = ["px-4 py-4", className || ""].filter(Boolean).join(" ");
 
   return (
     <div className={allClasses} {...props}>
@@ -74,7 +74,7 @@ CardContent.displayName = "CardContent";
 interface CardFooterProps extends React.HTMLAttributes<HTMLDivElement> {}
 
 export const CardFooter: React.FC<CardFooterProps> = ({ className, children, ...props }) => {
-  const allClasses = ["px-4 py-3 border-t", className].filter(Boolean).join(" ");
+  const allClasses = ["px-4 py-3 border-t", className || ""].filter(Boolean).join(" ");
 
   return (
     <div
