@@ -1,6 +1,8 @@
 "use client";
 
+import { EmptyState } from "@/components/ui/EmptyState";
 import { useToast } from "@/components/ui/Toaster";
+import { BookOpen, Star, Heart, Users } from "lucide-react";
 import { useEffect, useState } from "react";
 import { AngehoerigeEinladung } from "./AngehoerigeEinladung";
 import { BiographieHero } from "./BiographieHero";
@@ -281,6 +283,23 @@ function LebenTab({
 
   return (
     <div className="space-y-4">
+      {!localValue ? (
+        <EmptyState
+          emptyStateType="first-use"
+          icon={BookOpen}
+          title="Noch keine Lebensgeschichte"
+          description="Beginne damit die Lebensgeschichte zu dokumentieren."
+          action={{
+            label: "Lebensgeschichte eingeben",
+            onClick: () => document.getElementById("lebensgeschichte")?.focus(),
+          }}
+          secondaryAction={{
+            label: "Spracheingabe",
+            variant: "rainbow",
+            onClick: () => {},
+          }}
+        />
+      ) : null}
       <div>
         <label htmlFor="lebensgeschichte" className="block text-sm font-medium text-gray-700 mb-2">
           Lebensgeschichte
@@ -386,7 +405,17 @@ function VorliebenTab({
           ))}
         </div>
       ) : (
-        <p className="text-sm text-gray-500">Noch keine Vorlieben eingetragen</p>
+        <EmptyState
+          emptyStateType="first-use"
+          icon={Star}
+          title="Noch keine Vorlieben eingetragen"
+          description="Füge die ersten Vorlieben hinzu um die Biografie zu starten."
+          secondaryAction={{
+            label: "Vorliebe hinzufügen",
+            variant: "rainbow",
+            onClick: () => {},
+          }}
+        />
       )}
     </div>
   );
@@ -415,6 +444,18 @@ function RessourcenTab({
 
   return (
     <div className="space-y-4">
+      {!localValue ? (
+        <EmptyState
+          emptyStateType="first-use"
+          icon={Heart}
+          title="Noch keine Ressourcen eingetragen"
+          description="Dokumentiere die ersten Ressourcen und Fähigkeiten."
+          action={{
+            label: "Ressource eingeben",
+            onClick: () => document.getElementById("ressourcen")?.focus(),
+          }}
+        />
+      ) : null}
       <div>
         <label htmlFor="ressourcen" className="block text-sm font-medium text-gray-700 mb-2">
           Ressourcen und Fähigkeiten
@@ -465,6 +506,18 @@ function KontakteTab({
 
   return (
     <div className="space-y-4">
+      {!localValue ? (
+        <EmptyState
+          emptyStateType="first-use"
+          icon={Users}
+          title="Noch keine Kontakte eingetragen"
+          description="Dokumentiere die ersten Kontakte und Angehörige."
+          action={{
+            label: "Kontakt eingeben",
+            onClick: () => document.getElementById("kontakte")?.focus(),
+          }}
+        />
+      ) : null}
       <div>
         <label htmlFor="kontakte" className="block text-sm font-medium text-gray-700 mb-2">
           Soziales Netz / Angehörige

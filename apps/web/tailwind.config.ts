@@ -124,7 +124,7 @@ const config: Config = {
         caption: ["12px", { lineHeight: "16px" }],
         body: ["14px", { lineHeight: "20px" }],
         "body-lg": ["16px", { lineHeight: "24px" }],
-        h3: ["16px", { lineHeight: "24px", fontWeight: "600" }],
+        h3: ["18px", { lineHeight: "24px", fontWeight: "600" }],
         h2: ["18px", { lineHeight: "28px", fontWeight: "600" }],
         h1: ["20px", { lineHeight: "32px", fontWeight: "700" }],
       },

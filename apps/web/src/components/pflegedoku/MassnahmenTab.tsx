@@ -3,7 +3,9 @@
 import { SignatureCapture } from "@/components/doku/signature-capture";
 import { OfflineIndicator } from "@/components/offline-indicator";
 import { AivioDatePicker } from "@/components/ui/AivioDatePicker";
+import { EmptyState } from "@/components/ui/EmptyState";
 import { docClient } from "@/lib/api/documentation";
+import { ClipboardList } from "lucide-react";
 import { useEffect, useState } from "react";
 
 type Frequency = "täglich" | "wöchentlich" | "bei Bedarf" | "2x täglich" | "3x täglich";
@@ -186,118 +188,134 @@ export function MassnahmenTab({ patientId }: MassnahmenTabProps) {
           </button>
         </div>
 
-        {measures.map((measure, idx) => (
-          <div key={measure.id} className="border border-gray-200 rounded-lg p-3 mb-3 last:mb-0">
-            <div className="flex items-center justify-between mb-2">
-              <span className="text-xs font-medium text-gray-500">Maßnahme {idx + 1}</span>
-              {measures.length > 1 && (
-                <button
-                  type="button"
-                  onClick={() => removeMeasure(measure.id)}
-                  className="text-red-600 hover:text-red-800 text-xs"
-                >
-                  Entfernen
-                </button>
-              )}
-            </div>
-
-            <div className="space-y-2">
-              <div>
-                <label htmlFor={`${measure.id}-desc`} className="block text-xs text-gray-500 mb-1">
-                  Beschreibung
-                </label>
-                <textarea
-                  id={`${measure.id}-desc`}
-                  value={measure.description}
-                  onChange={(e) => updateMeasure(measure.id, "description", e.target.value)}
-                  rows={2}
-                  placeholder="Was wird benötigt?"
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm resize-none focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-transparent"
-                />
+        {measures.length === 0 ? (
+          <EmptyState
+            emptyStateType="first-use"
+            icon={ClipboardList}
+            title="Noch keine Maßnahmen geplant"
+            description="Füge deine erste Maßnahme hinzu um den Pflegeplan zu starten."
+            action={{
+              label: "+ Maßnahme",
+              onClick: addMeasure,
+            }}
+          />
+        ) : (
+          measures.map((measure, idx) => (
+            <div key={measure.id} className="border border-gray-200 rounded-lg p-3 mb-3 last:mb-0">
+              <div className="flex items-center justify-between mb-2">
+                <span className="text-xs font-medium text-gray-500">Maßnahme {idx + 1}</span>
+                {measures.length > 1 && (
+                  <button
+                    type="button"
+                    onClick={() => removeMeasure(measure.id)}
+                    className="text-red-600 hover:text-red-800 text-xs"
+                  >
+                    Entfernen
+                  </button>
+                )}
               </div>
 
-              <div className="grid grid-cols-2 gap-2">
+              <div className="space-y-2">
                 <div>
                   <label
-                    htmlFor={`${measure.id}-freq`}
+                    htmlFor={`${measure.id}-desc`}
                     className="block text-xs text-gray-500 mb-1"
                   >
-                    Frequenz
+                    Beschreibung
                   </label>
-                  <select
-                    id={`${measure.id}-freq`}
-                    value={measure.frequency}
-                    onChange={(e) =>
-                      updateMeasure(measure.id, "frequency", e.target.value as Frequency)
-                    }
-                    className="w-full px-2 py-1.5 border border-gray-300 rounded text-xs focus:ring-2 focus:ring-[var(--brand-ink)]"
-                  >
-                    {FREQUENCY_OPTIONS.map((f) => (
-                      <option key={f} value={f}>
-                        {f}
-                      </option>
-                    ))}
-                  </select>
+                  <textarea
+                    id={`${measure.id}-desc`}
+                    value={measure.description}
+                    onChange={(e) => updateMeasure(measure.id, "description", e.target.value)}
+                    rows={2}
+                    placeholder="Was wird benötigt?"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm resize-none focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-transparent"
+                  />
                 </div>
 
-                <div>
-                  <label
-                    htmlFor={`${measure.id}-qual`}
-                    className="block text-xs text-gray-500 mb-1"
-                  >
-                    Qualifikation
-                  </label>
-                  <select
-                    id={`${measure.id}-qual`}
-                    value={measure.qualification}
-                    onChange={(e) => updateMeasure(measure.id, "qualification", e.target.value)}
-                    className="w-full px-2 py-1.5 border border-gray-300 rounded text-xs focus:ring-2 focus:ring-[var(--brand-ink)]"
-                  >
-                    <option value="Pflegefachkraft">Pflegefachkraft</option>
-                    <option value="Pflegehilfskraft">Pflegehilfskraft</option>
-                    <option value="Behandlungspflege">Behandlungspflege</option>
-                  </select>
-                </div>
-              </div>
-
-              <div>
-                <label htmlFor={`${measure.id}-lk`} className="block text-xs text-gray-500 mb-1">
-                  LK-Referenz (optional)
-                </label>
-                <input
-                  id={`${measure.id}-lk`}
-                  type="text"
-                  value={measure.lkReference}
-                  onChange={(e) => updateMeasure(measure.id, "lkReference", e.target.value)}
-                  placeholder="z.B. §37.3 SGB XI"
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-transparent"
-                />
-              </div>
-
-              <div>
-                {/* biome-ignore lint/a11y/noLabelWithoutControl: status is a group of toggle buttons, not a single form control */}
-                <label className="block text-xs text-gray-500 mb-1">Status</label>
-                <div className="flex gap-2">
-                  {(["aktiv", "pausiert", "abgeschlossen"] as MeasureStatus[]).map((status) => (
-                    <button
-                      key={status}
-                      type="button"
-                      onClick={() => updateMeasure(measure.id, "status", status)}
-                      className={[
-                        "flex-1 py-1.5 px-2 rounded text-xs font-medium border transition-colors",
-                        measure.status === status
-                          ? `${STATUS_COLORS[status]} border-current`
-                          : "bg-gray-50 text-gray-600 border-gray-200 hover:bg-gray-100",
-                      ].join(" ")}
+                <div className="grid grid-cols-2 gap-2">
+                  <div>
+                    <label
+                      htmlFor={`${measure.id}-freq`}
+                      className="block text-xs text-gray-500 mb-1"
                     >
-                      {status}
-                    </button>
-                  ))}
+                      Frequenz
+                    </label>
+                    <select
+                      id={`${measure.id}-freq`}
+                      value={measure.frequency}
+                      onChange={(e) =>
+                        updateMeasure(measure.id, "frequency", e.target.value as Frequency)
+                      }
+                      className="w-full px-2 py-1.5 border border-gray-300 rounded text-xs focus:ring-2 focus:ring-[var(--brand-ink)]"
+                    >
+                      {FREQUENCY_OPTIONS.map((f) => (
+                        <option key={f} value={f}>
+                          {f}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div>
+                    <label
+                      htmlFor={`${measure.id}-qual`}
+                      className="block text-xs text-gray-500 mb-1"
+                    >
+                      Qualifikation
+                    </label>
+                    <select
+                      id={`${measure.id}-qual`}
+                      value={measure.qualification}
+                      onChange={(e) => updateMeasure(measure.id, "qualification", e.target.value)}
+                      className="w-full px-2 py-1.5 border border-gray-300 rounded text-xs focus:ring-2 focus:ring-[var(--brand-ink)]"
+                    >
+                      <option value="Pflegefachkraft">Pflegefachkraft</option>
+                      <option value="Pflegehilfskraft">Pflegehilfskraft</option>
+                      <option value="Behandlungspflege">Behandlungspflege</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div>
+                  <label htmlFor={`${measure.id}-lk`} className="block text-xs text-gray-500 mb-1">
+                    LK-Referenz (optional)
+                  </label>
+                  <input
+                    id={`${measure.id}-lk`}
+                    type="text"
+                    value={measure.lkReference}
+                    onChange={(e) => updateMeasure(measure.id, "lkReference", e.target.value)}
+                    placeholder="z.B. §37.3 SGB XI"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-transparent"
+                  />
+                </div>
+
+                <div>
+                  {/* biome-ignore lint/a11y/noLabelWithoutControl: status is a group of toggle buttons, not a single form control */}
+                  <label className="block text-xs text-gray-500 mb-1">Status</label>
+                  <div className="flex gap-2">
+                    {(["aktiv", "pausiert", "abgeschlossen"] as MeasureStatus[]).map((status) => (
+                      <button
+                        key={status}
+                        type="button"
+                        onClick={() => updateMeasure(measure.id, "status", status)}
+                        className={[
+                          "flex-1 py-1.5 px-2 rounded text-xs font-medium border transition-colors",
+                          measure.status === status
+                            ? `${STATUS_COLORS[status]} border-current`
+                            : "bg-gray-50 text-gray-600 border-gray-200 hover:bg-gray-100",
+                        ].join(" ")}
+                      >
+                        {status}
+                      </button>
+                    ))}
+                  </div>
                 </div>
               </div>
             </div>
-          </div>
-        ))}
+          ))
+        )}
       </div>
 
       {/* Signature */}

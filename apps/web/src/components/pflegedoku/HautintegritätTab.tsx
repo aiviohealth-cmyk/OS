@@ -1,6 +1,8 @@
 "use client";
 
+import { EmptyState } from "@/components/ui/EmptyState";
 import { useToast } from "@/components/ui/Toaster";
+import { Shield } from "lucide-react";
 import { useEffect, useState } from "react";
 import { FotoGalerie } from "./FotoGalerie";
 import { FotoUpload } from "./FotoUpload";
@@ -274,7 +276,12 @@ export function HautintegritätTab({ patientId }: { patientId: string }) {
         <div className="mt-8">
           <h3 className="text-sm font-semibold mb-3">Verlauf</h3>
           {assessments.length === 0 ? (
-            <p className="text-sm text-gray-500">Noch keine Assessments erfasst</p>
+            <EmptyState
+              emptyStateType="empty-list"
+              icon={Shield}
+              title="Noch keine Hautassessments"
+              description="Erstelle dein erstes Assessment um den Verlauf zu starten."
+            />
           ) : (
             <div className="space-y-2">
               {assessments.map((assessment) => (

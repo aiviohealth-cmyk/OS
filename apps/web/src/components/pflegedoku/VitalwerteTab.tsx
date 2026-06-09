@@ -1,6 +1,8 @@
 "use client";
 
+import { EmptyState } from "@/components/ui/EmptyState";
 import { OfflineIndicator } from "@/components/offline-indicator";
+import { Activity } from "lucide-react";
 import { useEffect, useState } from "react";
 import {
   CartesianGrid,
@@ -210,10 +212,12 @@ export function VitalwerteTab({ patientId }: VitalwerteTabProps) {
           </ResponsiveContainer>
         </div>
       ) : (
-        <div className="bg-white rounded-xl border border-gray-200 p-4">
-          <h3 className="font-semibold text-gray-900 mb-3">Verlauf</h3>
-          <p className="text-sm text-gray-500">Noch keine Verlaufsdaten vorhanden</p>
-        </div>
+        <EmptyState
+          emptyStateType="empty-list"
+          icon={Activity}
+          title="Noch keine Vitalwerte erfasst"
+          description="Trage deine erste Messung oben ein, um den Verlauf zu starten."
+        />
       )}
     </div>
   );

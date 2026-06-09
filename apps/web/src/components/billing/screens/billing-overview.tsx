@@ -2,7 +2,15 @@
 import { type BillingClaim, billingClient } from "@/lib/api/billing";
 import { useQuery } from "@tanstack/react-query";
 import { useState, useEffect } from "react";
-import { Euro, Download, FileText, RotateCw, ChevronLeft, ChevronRight } from "lucide-react";
+import {
+  AlertTriangle,
+  Euro,
+  Download,
+  FileText,
+  RotateCw,
+  ChevronLeft,
+  ChevronRight,
+} from "lucide-react";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { AivioDatePicker } from "@/components/ui/AivioDatePicker";
 import { MiniSparkline } from "@/components/reporting/atoms/MiniSparkline";
@@ -166,7 +174,8 @@ export function BillingOverviewScreen({
     return (
       <div className="flex flex-col h-full bg-[var(--surface-warm-1)] p-4">
         <EmptyState
-          icon={RotateCw}
+          icon={AlertTriangle}
+          iconClassName="h-20 w-20 md:h-[120px] md:w-[120px] text-[var(--orange-500)]"
           title="Abrechnungsdaten nicht verfügbar"
           description="Die Abrechnungsdaten konnten nicht geladen werden. Bitte versuchen Sie es erneut."
           action={{

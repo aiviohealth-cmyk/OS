@@ -1,5 +1,8 @@
 "use client";
 
+import { EmptyState } from "@/components/ui/EmptyState";
+import { ClipboardList } from "lucide-react";
+
 interface LnwTabProps {
   patientId: string;
 }
@@ -12,9 +15,16 @@ export function LnwTab({ patientId }: LnwTabProps) {
         <p className="text-sm text-gray-500">
           Übersicht der erbrachten Leistungen für diesen Klienten
         </p>
-        <div className="mt-4 p-4 bg-gray-50 rounded-lg text-center">
-          <p className="text-sm text-gray-600">Keine Nachweise vorhanden</p>
-        </div>
+        <EmptyState
+          emptyStateType="first-use"
+          icon={ClipboardList}
+          title="Starte deinen ersten Leistungsnachweis"
+          description="Dokumentiere hier deine erbrachten Leistungen."
+          action={{
+            label: "Nachweis erfassen",
+            onClick: () => {},
+          }}
+        />
       </div>
     </div>
   );
