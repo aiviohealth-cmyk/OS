@@ -14,7 +14,7 @@ import { BiografieTab } from "@/components/dementia";
 import { StatusPill } from "@/components/ui/StatusPill";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { useTenant } from "@/contexts/TenantContext";
-import { useStagger } from "@/hooks/useStagger";
+import { useDensity } from "@/contexts/DensityContext";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
@@ -223,6 +223,7 @@ function KlientenContent() {
   const lgFilters = (searchParams.getAll("lg[]") as Leistungsgrundlage[]) || [];
   const pgFilters = searchParams.getAll("pg[]") || [];
 
+  const { density, isMobile } = useDensity();
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [search, setSearch] = useState("");
   const [activeTab, setActiveTab] = useState<Tab>("stammdaten");
@@ -232,7 +233,6 @@ function KlientenContent() {
   const [klienten, setKlienten] = useState<Klient[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [density, setDensity] = useState<"comfortable" | "compact" | "spacious">("comfortable");
 
   useEffect(() => {
     const saved = localStorage.getItem("klienten-panel-collapsed");
@@ -244,29 +244,6 @@ function KlientenContent() {
   useEffect(() => {
     localStorage.setItem("klienten-panel-collapsed", panelCollapsed.toString());
   }, [panelCollapsed]);
-
-  useEffect(() => {
-    const saved = localStorage.getItem("klienten-density");
-    if (saved === "comfortable" || saved === "compact" || saved === "spacious") {
-      setDensity(saved);
-    }
-  }, []);
-
-  useEffect(() => {
-    localStorage.setItem("klienten-density", density);
-    document.documentElement.setAttribute("data-density", density);
-  }, [density]);
-
-  const handleDensityChange = () => {
-    setDensity((prev) => {
-      if (prev === "comfortable") return "compact";
-      if (prev === "compact") return "spacious";
-      return "comfortable";
-    });
-  };
-
-  const densityLabel =
-    density === "comfortable" ? "Komfortabel" : density === "compact" ? "Kompakt" : "Groß";
 
   useEffect(() => {
     async function fetchKlienten() {
@@ -419,26 +396,14 @@ function KlientenContent() {
             {/* Panel header */}
             <div className="flex items-center justify-between px-4 py-3 border-b border-gray-200 shrink-0">
               <h1 className="text-base font-bold text-gray-900">Klienten</h1>
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={handleDensityChange}
-                  className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-gray-100 text-gray-700 hover:bg-gray-200 transition-colors"
-                  aria-label={`Dichte: ${densityLabel}`}
-                  title={`Aktuelle Einstellung: ${densityLabel}`}
-                >
-                  <span className="hidden sm:inline">{densityLabel}</span>
-                  <span className="sm:hidden">{densityLabel[0]}</span>
-                </button>
-                <Link
-                  href="/klienten/neu"
-                  className="flex items-center gap-1 bg-brand-ink text-white text-sm font-semibold px-3 py-1.5 rounded-lg active:scale-95 transition-transform"
-                  aria-label="Neuen Klienten anlegen"
-                >
-                  <Plus className="w-4 h-4" />
-                  Klient
-                </Link>
-              </div>
+              <Link
+                href="/klienten/neu"
+                className="flex items-center gap-1 bg-brand-ink text-white text-sm font-semibold px-3 py-1.5 rounded-lg active:scale-95 transition-transform"
+                aria-label="Neuen Klienten anlegen"
+              >
+                <Plus className="w-4 h-4" />
+                Klient
+              </Link>
             </div>
 
             {/* Search */}
@@ -730,9 +695,19 @@ function KlientRow({
     <button
       type="button"
       onClick={onClick}
-      className={`w-full flex items-center gap-3 px-4 py-3 text-left transition-colors ${
+      onKeyDown={(e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          onClick();
+        }
+      }}
+      className={`w-full flex items-center gap-3 px-4 text-left transition-colors ${
         selected ? "bg-[var(--brand-mist)]" : "hover:bg-[var(--brand-mist)]"
       }`}
+      style={{
+        paddingBlock: "var(--row-padding-y)",
+        minHeight: "var(--row-height)",
+      }}
       aria-pressed={selected}
     >
       <div className="w-10 h-10 rounded-full bg-[var(--brand-slate)] flex items-center justify-center flex-shrink-0">

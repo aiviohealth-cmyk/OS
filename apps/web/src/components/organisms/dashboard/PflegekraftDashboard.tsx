@@ -49,10 +49,10 @@ export function PflegekraftDashboard() {
     : [];
 
   return (
-    <div className="min-h-screen bg-surface-warm-1 dark:bg-gray-950">
-      <div className="sticky top-0 z-20 bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-700 px-4 sm:px-6 py-4">
+    <div className="min-h-screen bg-surface-warm-1">
+      <div className="sticky top-0 z-20 bg-white border-b border-gray-200 px-4 sm:px-6 py-4">
         <div className="flex items-center justify-between">
-          <h1 className="text-xl font-semibold text-gray-900 dark:text-gray-50">Mein Dashboard</h1>
+          <h1 className="text-xl font-semibold text-brand-ink">Mein Dashboard</h1>
           {kpis?.patients?.map((patient) => (
             <ReassessmentBadge key={patient.id} patientId={patient.id} />
           ))}
@@ -67,27 +67,23 @@ export function PflegekraftDashboard() {
         <div className="p-4 sm:p-6 space-y-4">
           {/* Touren-Woche Badges */}
           <div className="grid grid-cols-3 gap-3">
-            <div className="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-700 p-4 text-center">
-              <p className="text-2xl font-bold text-gray-900 dark:text-gray-50">
-                {kpis?.touren.total ?? 0}
-              </p>
+            <div className="bg-white rounded-xl border border-gray-200 p-4 text-center">
+              <p className="text-2xl font-bold text-brand-ink">{kpis?.touren.total ?? 0}</p>
               <p className="text-xs text-gray-500 mt-1">Touren Woche</p>
             </div>
-            <div className="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-700 p-4 text-center">
+            <div className="bg-white rounded-xl border border-gray-200 p-4 text-center">
               <p className="text-2xl font-bold text-green-600">{kpis?.touren.completed ?? 0}</p>
               <p className="text-xs text-gray-500 mt-1">Abgeschlossen</p>
             </div>
-            <div className="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-700 p-4 text-center">
+            <div className="bg-white rounded-xl border border-gray-200 p-4 text-center">
               <p className="text-2xl font-bold text-brand-ink">{kpis?.touren.pending ?? 0}</p>
               <p className="text-xs text-gray-500 mt-1">Ausstehend</p>
             </div>
           </div>
 
           {/* Zeitkonto Donut */}
-          <div className="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-700 p-6">
-            <h2 className="text-base font-semibold text-gray-900 dark:text-gray-50 mb-4">
-              Zeitkonto
-            </h2>
+          <div className="bg-white rounded-xl border border-gray-200 p-6">
+            <h2 className="text-base font-semibold text-brand-ink mb-4">Zeitkonto</h2>
             <div className="flex items-center gap-6">
               <div className="w-32 h-32 shrink-0">
                 <ResponsiveContainer width="100%" height="100%">
@@ -114,13 +110,13 @@ export function PflegekraftDashboard() {
               <div className="space-y-2 text-sm">
                 <div className="flex justify-between gap-8">
                   <span className="text-gray-500">Soll</span>
-                  <span className="font-semibold text-gray-900 dark:text-gray-50">
+                  <span className="font-semibold text-brand-ink">
                     {Math.floor((kpis?.zeitkonto.plannedMinutes ?? 0) / 60)}h
                   </span>
                 </div>
                 <div className="flex justify-between gap-8">
                   <span className="text-gray-500">Ist</span>
-                  <span className="font-semibold text-gray-900 dark:text-gray-50">
+                  <span className="font-semibold text-brand-ink">
                     {Math.floor((kpis?.zeitkonto.workedMinutes ?? 0) / 60)}h
                   </span>
                 </div>
@@ -140,32 +136,28 @@ export function PflegekraftDashboard() {
 
           {/* Doku-Lücken Alert */}
           {(kpis?.dokuLuecken.count ?? 0) > 0 && (
-            <div className="bg-amber-50 dark:bg-amber-950 border border-amber-200 dark:border-amber-800 rounded-xl p-4">
+            <div className="bg-amber-50 border border-amber-200 rounded-xl p-4">
               <div className="flex items-start gap-3">
                 <span className="text-amber-500 text-lg shrink-0" aria-hidden>
                   ⚠
                 </span>
                 <div>
-                  <p className="font-semibold text-amber-800 dark:text-amber-200">
+                  <p className="font-semibold text-amber-800">
                     {kpis?.dokuLuecken.count} Dokumentationslücken
                   </p>
-                  <p className="text-sm text-amber-700 dark:text-amber-300 mt-0.5">
-                    {kpis?.dokuLuecken.label}
-                  </p>
+                  <p className="text-sm text-amber-700 mt-0.5">{kpis?.dokuLuecken.label}</p>
                 </div>
               </div>
             </div>
           )}
 
           {(kpis?.dokuLuecken.count ?? 0) === 0 && (
-            <div className="bg-green-50 dark:bg-green-950 border border-green-200 dark:border-green-800 rounded-xl p-4">
+            <div className="bg-green-50 border border-green-200 rounded-xl p-4">
               <div className="flex items-center gap-3">
                 <span className="text-green-500 text-lg" aria-hidden>
                   ✓
                 </span>
-                <p className="font-semibold text-green-800 dark:text-green-200">
-                  Dokumentation vollständig
-                </p>
+                <p className="font-semibold text-green-800">Dokumentation vollständig</p>
               </div>
             </div>
           )}

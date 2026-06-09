@@ -76,6 +76,42 @@
     --row-gap: 8px;
   }
 
+  /* Density Mode — Comfortable (Kap.27 BG v1.0.16, GRAAAAAA-4816 Fix 2) */
+  [data-density="comfortable"] {
+    --row-height: 40px;
+    --row-padding-y: 10px;
+    --row-font-size: 14px;
+    --row-gap: 12px;
+  }
+
+  /* Density Mode — Spacious (Kap.27 BG v1.0.16, GRAAAAAA-4816 Fix 2) */
+  [data-density="spacious"] {
+    --row-height: 56px;
+    --row-padding-y: 16px;
+    --row-font-size: 15px;
+    --row-gap: 16px;
+  }
+
+  /* Table row height binding (GRAAAAAA-4977 Fix 2c/2d) */
+  [data-density] table tr,
+  [data-density] tbody tr {
+    height: var(--row-height) !important;
+    font-size: var(--row-font-size);
+  }
+
+  [data-density] table td,
+  [data-density] tbody td {
+    padding-top: var(--row-padding-y, 6px);
+    padding-bottom: var(--row-padding-y, 6px);
+  }
+
+  /* Mobile Force Spacious (Kap.27 BG v1.0.16) */
+  @media (max-width: 768px) {
+    :root {
+      --density-default: spacious;
+    }
+  }
+
   /* Page Transitions — Kap.32 (GRAAAAAA-4796 Fix 4) */
   .page-transition-out {
     animation: pageTransitionOut var(--motion-fast, 120ms) ease-in;
