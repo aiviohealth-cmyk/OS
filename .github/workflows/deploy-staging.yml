@@ -308,7 +308,7 @@ jobs:
           echo "URL: https://staging.aivio.health"
 
       - name: Notify Paperclip - Deploy complete
-        if: always()
+        if: (success() || failure()) && inputs.waiting_issue_id != ''
         env:
           PAPERCLIP_CI_WEBHOOK_SECRET: ${{ secrets.PAPERCLIP_CI_WEBHOOK_SECRET }}
           PAPERCLIP_API_URL: ${{ secrets.PAPERCLIP_API_URL }}

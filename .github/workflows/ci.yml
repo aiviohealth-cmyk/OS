@@ -197,7 +197,7 @@ jobs:
     name: Notify Paperclip
     runs-on: ubuntu-latest
     needs: [lint-and-typecheck, test, build, e2e-smoke]
-    if: always()
+    if: ${{ !cancelled() && inputs.waiting_issue_id != '' }}
     steps:
       - name: Check secrets availability
         id: check-secrets
