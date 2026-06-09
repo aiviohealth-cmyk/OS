@@ -22,7 +22,18 @@ export function LnwTab({ patientId }: LnwTabProps) {
           description="Dokumentiere hier deine erbrachten Leistungen."
           action={{
             label: "Nachweis erfassen",
-            onClick: () => {},
+            onClick: () => {
+              // TODO: Backend route for "Nachweis erfassen" needed
+            },
+            disabled: true,
+          }}
+          secondaryAction={{
+            label: "Demo-Daten",
+            variant: "secondary",
+            onClick: () => {
+              // TODO: Backend route for demo data needed
+            },
+            disabled: true,
           }}
         />
       </div>

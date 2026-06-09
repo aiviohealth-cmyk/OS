@@ -4,7 +4,7 @@ import { useToast } from "@/components/ui/Toaster";
 import { AivioDatePicker } from "@/components/ui/AivioDatePicker";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { ClipboardList } from "lucide-react";
-import { useState } from "react";
+import { useState, useRef } from "react";
 
 interface PflegeberichteTabProps {
   patientId: string;
@@ -31,6 +31,7 @@ export function PflegeberichteTab({ patientId }: PflegeberichteTabProps) {
   const [loading] = useState(false);
   const [chronology] = useState<CareReport[]>([]);
   const toast = useToast();
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   // Skin integrity fields
   const [skinInspection, setSkinInspection] = useState<SkinInspection>({
@@ -216,11 +217,12 @@ export function PflegeberichteTab({ patientId }: PflegeberichteTabProps) {
       <div className="bg-white dark:bg-[var(--surface-base)] rounded-xl border border-gray-200 dark:border-[var(--gray-600)] p-4">
         <h3 className="font-semibold text-gray-900 mb-3">Neuer Bericht</h3>
         <textarea
+          id="pflegebericht-textarea"
           value={entry}
           onChange={(e) => setEntry(e.target.value)}
           rows={4}
           placeholder="Bericht eingeben..."
-          className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm resize-none focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-transparent"
+          className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm resize-none focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-transparent min-h-[44px]"
           disabled={saving}
         />
         <div className="flex justify-end gap-2 mt-3">
@@ -247,7 +249,7 @@ export function PflegeberichteTab({ patientId }: PflegeberichteTabProps) {
             emptyStateType="first-use"
             action={{
               label: "Pflegebericht erstellen",
-              onClick: () => document.getElementById("pflegebericht-textarea")?.focus(),
+              onClick: () => textareaRef.current?.focus(),
             }}
           />
         ) : (

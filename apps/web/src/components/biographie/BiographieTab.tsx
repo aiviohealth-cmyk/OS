@@ -272,6 +272,7 @@ function LebenTab({
   saving: boolean;
 }) {
   const [localValue, setLocalValue] = useState(value);
+  const [showEditor, setShowEditor] = useState(false);
 
   useEffect(() => {
     setLocalValue(value);
@@ -283,7 +284,7 @@ function LebenTab({
 
   return (
     <div className="space-y-4">
-      {!localValue ? (
+      {!localValue && !showEditor ? (
         <EmptyState
           emptyStateType="first-use"
           icon={BookOpen}
@@ -291,7 +292,7 @@ function LebenTab({
           description="Beginne damit die Lebensgeschichte zu dokumentieren."
           action={{
             label: "Lebensgeschichte eingeben",
-            onClick: () => document.getElementById("lebensgeschichte")?.focus(),
+            onClick: () => setShowEditor(true),
           }}
           secondaryAction={{
             label: "Spracheingabe",
@@ -299,30 +300,36 @@ function LebenTab({
             onClick: () => {},
           }}
         />
-      ) : null}
-      <div>
-        <label htmlFor="lebensgeschichte" className="block text-sm font-medium text-gray-700 mb-2">
-          Lebensgeschichte
-        </label>
-        <textarea
-          id="lebensgeschichte"
-          value={localValue}
-          onChange={(e) => setLocalValue(e.target.value)}
-          className="w-full rounded-md border-gray-300 shadow-sm focus:border-[var(--brand-ink)] focus:ring-[var(--brand-ink)] text-sm"
-          rows={12}
-          placeholder="Erzählen Sie die Geschichte des Klienten..."
-        />
-      </div>
-      <div className="flex justify-end">
-        <button
-          type="button"
-          onClick={handleSave}
-          disabled={saving}
-          className="px-4 py-2 text-sm font-medium text-white bg-[var(--brand-ink)] rounded-md hover:bg-[var(--brand-slate)] disabled:opacity-50"
-        >
-          {saving ? "Speichere..." : "Speichern"}
-        </button>
-      </div>
+      ) : (
+        <div>
+          <label
+            htmlFor="lebensgeschichte"
+            className="block text-sm font-medium text-gray-700 mb-2"
+          >
+            Lebensgeschichte
+          </label>
+          <textarea
+            id="lebensgeschichte"
+            value={localValue}
+            onChange={(e) => setLocalValue(e.target.value)}
+            className="w-full rounded-md border-gray-300 shadow-sm focus:border-[var(--brand-ink)] focus:ring-[var(--brand-ink)] text-sm"
+            rows={12}
+            placeholder="Erzählen Sie die Geschichte des Klienten..."
+          />
+        </div>
+      )}
+      {(localValue || showEditor) && (
+        <div className="flex justify-end">
+          <button
+            type="button"
+            onClick={handleSave}
+            disabled={saving}
+            className="px-4 py-2 text-sm font-medium text-white bg-[var(--brand-ink)] rounded-md hover:bg-[var(--brand-slate)] disabled:opacity-50"
+          >
+            {saving ? "Speichere..." : "Speichern"}
+          </button>
+        </div>
+      )}
     </div>
   );
 }
@@ -343,6 +350,9 @@ function VorliebenTab({
 
   useEffect(() => {
     setTags(value);
+    if (value.length > 0 && document.getElementById("vorlieben-input")) {
+      document.getElementById("vorlieben-input")?.focus();
+    }
   }, [value]);
 
   const handleAddTag = () => {
@@ -433,6 +443,7 @@ function RessourcenTab({
   saving: boolean;
 }) {
   const [localValue, setLocalValue] = useState(value);
+  const [showEditor, setShowEditor] = useState(false);
 
   useEffect(() => {
     setLocalValue(value);
@@ -444,7 +455,7 @@ function RessourcenTab({
 
   return (
     <div className="space-y-4">
-      {!localValue ? (
+      {!localValue && !showEditor ? (
         <EmptyState
           emptyStateType="first-use"
           icon={Heart}
@@ -452,33 +463,36 @@ function RessourcenTab({
           description="Dokumentiere die ersten Ressourcen und Fähigkeiten."
           action={{
             label: "Ressource eingeben",
-            onClick: () => document.getElementById("ressourcen")?.focus(),
+            onClick: () => setShowEditor(true),
           }}
         />
-      ) : null}
-      <div>
-        <label htmlFor="ressourcen" className="block text-sm font-medium text-gray-700 mb-2">
-          Ressourcen und Fähigkeiten
-        </label>
-        <textarea
-          id="ressourcen"
-          value={localValue}
-          onChange={(e) => setLocalValue(e.target.value)}
-          className="w-full rounded-md border-gray-300 shadow-sm focus:border-[var(--brand-ink)] focus:ring-[var(--brand-ink)] text-sm"
-          rows={8}
-          placeholder="Welche Ressourcen und Fähigkeiten hat der Klient?"
-        />
-      </div>
-      <div className="flex justify-end">
-        <button
-          type="button"
-          onClick={handleSave}
-          disabled={saving}
-          className="px-4 py-2 text-sm font-medium text-white bg-[var(--brand-ink)] rounded-md hover:bg-[var(--brand-slate)] disabled:opacity-50"
-        >
-          {saving ? "Speichere..." : "Speichern"}
-        </button>
-      </div>
+      ) : (
+        <div>
+          <label htmlFor="ressourcen" className="block text-sm font-medium text-gray-700 mb-2">
+            Ressourcen und Fähigkeiten
+          </label>
+          <textarea
+            id="ressourcen"
+            value={localValue}
+            onChange={(e) => setLocalValue(e.target.value)}
+            className="w-full rounded-md border-gray-300 shadow-sm focus:border-[var(--brand-ink)] focus:ring-[var(--brand-ink)] text-sm"
+            rows={8}
+            placeholder="Welche Ressourcen und Fähigkeiten hat der Klient?"
+          />
+        </div>
+      )}
+      {(localValue || showEditor) && (
+        <div className="flex justify-end">
+          <button
+            type="button"
+            onClick={handleSave}
+            disabled={saving}
+            className="px-4 py-2 text-sm font-medium text-white bg-[var(--brand-ink)] rounded-md hover:bg-[var(--brand-slate)] disabled:opacity-50"
+          >
+            {saving ? "Speichere..." : "Speichern"}
+          </button>
+        </div>
+      )}
     </div>
   );
 }
@@ -495,6 +509,7 @@ function KontakteTab({
   saving: boolean;
 }) {
   const [localValue, setLocalValue] = useState(value);
+  const [showEditor, setShowEditor] = useState(false);
 
   useEffect(() => {
     setLocalValue(value);
@@ -506,7 +521,7 @@ function KontakteTab({
 
   return (
     <div className="space-y-4">
-      {!localValue ? (
+      {!localValue && !showEditor ? (
         <EmptyState
           emptyStateType="first-use"
           icon={Users}
@@ -514,33 +529,36 @@ function KontakteTab({
           description="Dokumentiere die ersten Kontakte und Angehörige."
           action={{
             label: "Kontakt eingeben",
-            onClick: () => document.getElementById("kontakte")?.focus(),
+            onClick: () => setShowEditor(true),
           }}
         />
-      ) : null}
-      <div>
-        <label htmlFor="kontakte" className="block text-sm font-medium text-gray-700 mb-2">
-          Soziales Netz / Angehörige
-        </label>
-        <textarea
-          id="kontakte"
-          value={localValue}
-          onChange={(e) => setLocalValue(e.target.value)}
-          className="w-full rounded-md border-gray-300 shadow-sm focus:border-[var(--brand-ink)] focus:ring-[var(--brand-ink)] text-sm"
-          rows={8}
-          placeholder="Wichtige Kontakte und Beziehungen..."
-        />
-      </div>
-      <div className="flex justify-end">
-        <button
-          type="button"
-          onClick={handleSave}
-          disabled={saving}
-          className="px-4 py-2 text-sm font-medium text-white bg-[var(--brand-ink)] rounded-md hover:bg-[var(--brand-slate)] disabled:opacity-50"
-        >
-          {saving ? "Speichere..." : "Speichern"}
-        </button>
-      </div>
+      ) : (
+        <div>
+          <label htmlFor="kontakte" className="block text-sm font-medium text-gray-700 mb-2">
+            Soziales Netz / Angehörige
+          </label>
+          <textarea
+            id="kontakte"
+            value={localValue}
+            onChange={(e) => setLocalValue(e.target.value)}
+            className="w-full rounded-md border-gray-300 shadow-sm focus:border-[var(--brand-ink)] focus:ring-[var(--brand-ink)] text-sm"
+            rows={8}
+            placeholder="Wichtige Kontakte und Beziehungen..."
+          />
+        </div>
+      )}
+      {(localValue || showEditor) && (
+        <div className="flex justify-end">
+          <button
+            type="button"
+            onClick={handleSave}
+            disabled={saving}
+            className="px-4 py-2 text-sm font-medium text-white bg-[var(--brand-ink)] rounded-md hover:bg-[var(--brand-slate)] disabled:opacity-50"
+          >
+            {saving ? "Speichere..." : "Speichern"}
+          </button>
+        </div>
+      )}
     </div>
   );
 }

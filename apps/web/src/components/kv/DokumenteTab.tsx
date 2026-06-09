@@ -2,7 +2,7 @@
 
 import { EmptyState } from "@/components/ui/EmptyState";
 import { apiClient } from "@/lib/api/client";
-import { FileText } from "lucide-react";
+import { FileText, Upload, Download } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 
 export type DocumentType = "kv" | "arztbrief" | "bescheid" | "pflegeplanung" | "sonstiges";
@@ -141,7 +141,7 @@ export function DokumenteTab({ patientId }: { patientId: string }) {
                 <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[var(--brand-ink)] mb-2" />
               ) : (
                 <>
-                  <UploadIcon className="w-8 h-8 text-gray-400 mb-2" />
+                  <Upload className="w-8 h-8 text-gray-400 mb-2" />
                   <p className="text-sm text-gray-500">
                     <span className="font-semibold text-[var(--brand-ink)]">
                       Klicken zum Hochladen
@@ -152,6 +152,7 @@ export function DokumenteTab({ patientId }: { patientId: string }) {
               )}
             </div>
             <input
+              id="document-upload-input"
               type="file"
               className="hidden"
               onChange={handleFileUpload}
@@ -182,6 +183,10 @@ export function DokumenteTab({ patientId }: { patientId: string }) {
             icon={FileText}
             title="Noch keine Dokumente hochgeladen"
             description="Lade hier deine Dokumente hoch."
+            action={{
+              label: "Dokument hochladen",
+              onClick: () => document.getElementById("document-upload-input")?.click(),
+            }}
           />
         ) : (
           <ul className="divide-y divide-gray-100">
@@ -209,7 +214,7 @@ export function DokumenteTab({ patientId }: { patientId: string }) {
                       )}
                     </div>
                   </div>
-                  <DownloadIcon className="w-4 h-4 text-gray-600 flex-shrink-0" />
+                  <Download className="w-4 h-4 text-gray-600 flex-shrink-0" />
                 </button>
               </li>
             ))}
@@ -243,44 +248,4 @@ function formatSize(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`;
   if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
-}
-
-// ─── Icons ───────────────────────────────────────────────────────────────────
-
-function UploadIcon({ className }: { className?: string }) {
-  return (
-    <svg
-      className={className}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={2}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-      <polyline points="17 8 12 3 7 8" />
-      <line x1="12" y1="3" x2="12" y2="15" />
-    </svg>
-  );
-}
-
-function DownloadIcon({ className }: { className?: string }) {
-  return (
-    <svg
-      className={className}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={2}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-      <polyline points="7 10 12 15 17 10" />
-      <line x1="12" y1="15" x2="12" y2="3" />
-    </svg>
-  );
 }

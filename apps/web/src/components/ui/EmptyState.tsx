@@ -12,10 +12,12 @@ export interface EmptyStateProps {
   action?: {
     label: string;
     onClick: () => void;
+    disabled?: boolean;
   };
   secondaryAction?: {
     label: string;
     onClick: () => void;
+    disabled?: boolean;
     variant?: "rainbow" | "secondary";
   };
   className?: string;
@@ -55,31 +57,30 @@ export function EmptyState({
   iconClassName,
   actionClassName,
   emptyStateType = "empty-list",
-  showIllustration: showIllustrationProp = true,
+  showIllustration = true,
   filterPills = [],
 }: EmptyStateProps) {
   const config = emptyStateConfig[emptyStateType];
-  const showIllustration = emptyStateType === "empty-list" ? false : showIllustrationProp;
 
   return (
     <div
-      className={`flex flex-col items-center justify-center py-16 gap-6 text-center bg-[var(--surface-warm-2)] shadow-[0_4px_12px_rgba(10,10,15,0.08)] rounded-xl p-8 ${className ?? ""}`}
+      className={`flex flex-col items-center justify-center py-16 gap-6 text-center bg-[var(--surface-warm-2)] shadow-[var(--elev-2)] rounded-xl p-8 ${className ?? ""}`}
       aria-label={config.ariaLabel}
     >
       {showIllustration && (
         <Icon
-          className={iconClassName ?? "h-20 w-20 md:h-[120px] md:w-[120px] text-brand-ink"}
+          className={iconClassName ?? "h-20 w-20 md:h-[120px] md:w-[120px] text-[var(--brand-ink)]"}
           style={{ minWidth: "80px", minHeight: "80px" }}
         />
       )}
-      <h3 className="text-h3 font-semibold text-brand-ink">{title}</h3>
-      {description && <p className="text-body text-brand-slate max-w-md">{description}</p>}
+      <h3 className="text-h3 font-semibold text-[var(--brand-ink)]">{title}</h3>
+      {description && <p className="text-body text-[var(--brand-slate)] max-w-md">{description}</p>}
       {filterPills.length > 0 && (
         <div className="flex flex-wrap gap-2 justify-center max-w-md">
           {filterPills.map((pill) => (
             <span
               key={pill}
-              className="inline-flex items-center gap-1 px-3 py-1 text-sm bg-brand-mist text-brand-slate rounded-full"
+              className="inline-flex items-center gap-1 px-3 py-1 text-sm bg-[var(--brand-mist)] text-[var(--brand-slate)] rounded-full"
             >
               {pill}
             </span>
@@ -90,10 +91,9 @@ export function EmptyState({
         <button
           type="button"
           onClick={action.onClick}
-          className={
-            actionClassName ??
-            "mt-4 inline-flex items-center justify-center gap-2 min-h-[44px] min-w-[44px] px-6 py-3 bg-brand-ink text-white font-medium rounded-lg hover:bg-brand-slate transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ink focus-visible:ring-offset-2"
-          }
+          disabled={action.disabled}
+          className="mt-4 inline-flex items-center justify-center gap-2 min-h-[44px] min-w-[44px] px-6 py-3 bg-[var(--brand-ink)] text-white font-medium rounded-lg hover:bg-[var(--brand-slate)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-ink)] focus-visible:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed"
+          aria-disabled={action.disabled}
         >
           <span>{action.label}</span>
         </button>
@@ -102,11 +102,13 @@ export function EmptyState({
         <button
           type="button"
           onClick={secondaryAction.onClick}
-          className={`mt-2 inline-flex items-center justify-center gap-2 min-h-[44px] min-w-[44px] px-6 py-3 font-medium rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ink focus-visible:ring-offset-2 ${
+          disabled={secondaryAction.disabled}
+          className={`mt-2 inline-flex items-center justify-center gap-2 min-h-[44px] min-w-[44px] px-6 py-3 font-medium rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-ink)] focus-visible:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed ${
             secondaryAction.variant === "rainbow"
               ? "bg-[length:200%_200%] text-white hover:opacity-90"
-              : "border border-brand-ink text-brand-ink hover:bg-brand-mist"
+              : "border border-[var(--brand-ink)] text-[var(--brand-ink)] hover:bg-[var(--brand-mist)]"
           }`}
+          aria-disabled={secondaryAction.disabled}
           style={
             secondaryAction.variant === "rainbow"
               ? {
