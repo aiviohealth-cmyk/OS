@@ -31,7 +31,7 @@ export function KPICard({
 }: Props) {
   const sizeClasses = variant === "hero" ? "p-6 min-h-[160px]" : "p-4 min-h-[140px]";
 
-  const labelSize = variant === "hero" ? "text-xs" : "text-[11px]";
+  const labelSize = "text-xs";
   const headlineSize = variant === "hero" ? "text-3xl" : "text-2xl";
 
   return (
