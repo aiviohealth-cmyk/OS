@@ -1,0 +1,31 @@
+name: PR Scope Validation (FE)
+
+on:
+  pull_request:
+    branches: [develop]
+    types: [opened, synchronize, reopened]
+
+jobs:
+  check-fe-scope:
+    name: FE Scope Check — warn if BE paths modified
+    runs-on: ubuntu-latest
+    # Only runs on FE branches (GRAAAAAA-NNN/...) — skip for develop/hotfix/release/etc.
+    if: startsWith(github.head_ref, 'GRAAAAAA-')
+    permissions:
+      pull-requests: write   # needed to post warning comments
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Run FE scope check
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          HEAD_BRANCH: ${{ github.head_ref }}
+        run: node scripts/check-fe-scope.mjs
