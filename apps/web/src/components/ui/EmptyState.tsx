@@ -84,14 +84,14 @@ export function EmptyState({
               <span
                 key={label}
                 data-filter-pill={label}
-                className="inline-flex items-center gap-1 px-3 py-1 text-sm bg-[var(--brand-mist)] text-[var(--brand-slate)] rounded-full"
+                className="inline-flex items-center gap-1 px-3 py-1 text-sm bg-[var(--brand-mist)] text-[var(--brand-slate)] rounded-full border border-[var(--pill-active-border)] border-b-2"
               >
                 {label}
                 {onRemove && (
                   <button
                     type="button"
                     onClick={onRemove}
-                    className="ml-1.5 w-4 h-4 rounded-full bg-gray-300 hover:bg-gray-400 flex items-center justify-center"
+                    className="ml-1.5 w-4 h-4 rounded-full bg-[var(--gray-300)] hover:bg-[var(--gray-400)] flex items-center justify-center"
                     aria-label={`Entferne Filter ${label}`}
                   >
                     <svg
