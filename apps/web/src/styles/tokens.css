@@ -289,6 +289,16 @@
   --z-tooltip: 500;
 }
 
+/* Dark mode token overrides — BG v1.0.16 Kap.28 (GRAAAAAA-5500) */
+.dark {
+  --brand-mist: #1f1f28;
+  --surface-warm-1: #15151c;
+  --status-waiting-bg: #2a1a0a;
+  --status-waiting-border: #c2410c;
+  --danger-zone-bg: #2a0f0f;
+  --danger-zone-border: #7f1d1d;
+}
+
 /* Rainbow Gradient Border Button Style — for KI-Tourenplanung */
 .btn-ai--border {
   position: relative;
