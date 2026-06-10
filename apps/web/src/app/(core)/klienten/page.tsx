@@ -579,34 +579,30 @@ function KlientenContent() {
                             : "filtered-empty"
                       }
                       action={
-                        !search && klienten.length === 0
-                          ? {
-                              label: "Klient:in anlegen",
-                              onClick: () => router.push("/klienten/neu"),
-                            }
-                          : undefined
-                      }
-                      secondaryAction={
-                        search
+                        search ||
+                        statusFilters.length > 0 ||
+                        lgFilters.length > 0 ||
+                        pgFilters.length > 0
                           ? {
                               label: "Filter zurücksetzen",
                               onClick: () => {
                                 setSearch("");
                                 router.replace("/klienten");
                               },
-                              variant: "secondary",
                             }
-                          : undefined
+                          : klienten.length === 0
+                            ? {
+                                label: "Klient:in anlegen",
+                                onClick: () => router.push("/klienten/neu"),
+                              }
+                            : undefined
                       }
-                      filterPills={
-                        statusFilters.length > 0 || lgFilters.length > 0 || pgFilters.length > 0
-                          ? [
-                              ...statusFilters.map((s) => `Status: ${s}`),
-                              ...lgFilters.map((lg) => `LG: ${lg}`),
-                              ...pgFilters.map((pg) => `PG: ${pg}`),
-                            ]
-                          : []
-                      }
+                      filterPills={[
+                        ...(search ? [`Suche: ${search}`] : []),
+                        ...statusFilters.map((s) => `Status: ${s}`),
+                        ...lgFilters.map((lg) => `LG: ${lg}`),
+                        ...pgFilters.map((pg) => `PG: ${pg}`),
+                      ]}
                     />
                   </li>
                 ) : (
