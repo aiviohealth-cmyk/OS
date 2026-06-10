@@ -8,6 +8,11 @@
   /* Brand Core Colors */
   --brand-ink: #0a0a0f;
   --brand-slate: #1a1a2e;
+
+  /* BG v1.0.17 Kap.02 — Semantische mode-aware Text-Tokens */
+  --text-primary: var(--brand-ink);
+  --text-primary-dark: #f0f2f5;
+  --text-secondary: #4a5468;
   --brand-mist: #f5f7fa;
   --surface-warm-1: #fcfcfa;
   --surface-warm-2: #f8f6f1;

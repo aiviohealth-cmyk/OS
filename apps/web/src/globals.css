@@ -56,6 +56,11 @@
   }
 }
 
+/* Dark mode token overrides — BG v1.0.17 */
+.dark {
+  --text-primary: var(--text-primary-dark);
+}
+
 /* Utility components */
 @layer components {
   /* Focus visible for accessibility */
