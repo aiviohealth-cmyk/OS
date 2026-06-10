@@ -28,7 +28,6 @@ export async function billingRoutes(fastify: FastifyInstance): Promise<void> {
               id: { type: "string" },
               status: { type: "string" },
               plan: {
-                nullable: true,
                 oneOf: [
                   {
                     type: "object",
