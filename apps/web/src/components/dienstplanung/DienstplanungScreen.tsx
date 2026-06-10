@@ -200,7 +200,7 @@ export function DienstplanungScreen() {
               onClick={() => setActiveTab(tab.key)}
               className={`py-3 px-4 border-b-2 font-medium text-sm whitespace-nowrap transition-colors rounded-t-lg ${
                 activeTab === tab.key
-                  ? "border-[--brand-ink] dark:border-[--surface-raised] bg-[--brand-ink] dark:bg-[var(--surface-raised)] text-white dark:text-[--brand-ink]"
+                  ? "border-gray-900 dark:border-white bg-gray-900 dark:bg-white text-white dark:text-gray-900"
                   : "border-transparent text-gray-700 dark:text-gray-300 hover:text-gray-900 dark:hover:text-gray-100 hover:border-gray-300 dark:hover:border-gray-600"
               }`}
             >
@@ -354,8 +354,8 @@ function MonatsansichtTab({
         <div
           className={`rounded-lg p-4 text-sm font-medium ${
             toast.type === "success"
-              ? "bg-green-50 text-green-800 border border-green-200"
-              : "bg-red-50 text-red-800 border border-red-200"
+              ? "bg-green-50 dark:bg-green-950/30 text-green-800 dark:text-green-200 border border-green-200 dark:border-green-800/40"
+              : "bg-red-50 dark:bg-red-950/30 text-red-800 dark:text-red-200 border border-red-200 dark:border-red-800/40"
           }`}
         >
           {toast.msg}
@@ -419,7 +419,7 @@ function MonatsansichtTab({
                     if (e.key === "Escape") setShowDatePicker(false);
                   }}
                 />
-                <div className="absolute left-1/2 -translate-x-1/2 z-50 mt-2 bg-white rounded-xl shadow-xl border border-gray-200 p-2">
+                <div className="absolute left-1/2 -translate-x-1/2 z-50 mt-2 bg-white dark:bg-[var(--surface-raised)] rounded-xl shadow-xl border border-gray-200 dark:border-[var(--surface-overlay)] p-2">
                   <DayPicker
                     mode="single"
                     selected={new Date(year, month - 1, 1)}
