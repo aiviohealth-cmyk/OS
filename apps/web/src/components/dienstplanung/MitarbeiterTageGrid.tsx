@@ -197,7 +197,7 @@ export function MitarbeiterTageGrid({
             <tr className="bg-gray-50 dark:bg-[var(--surface-overlay)] text-left">
               <th
                 className={
-                  "px-4 py-3 font-semibold text-gray-700 dark:text-gray-300 border-r border-gray-200 dark:border-[var(--surface-overlay)] sticky left-0 bg-gray-50 dark:bg-[var(--surface-overlay)] z-10"
+                  "font-semibold text-gray-700 dark:text-gray-300 border-r border-gray-200 dark:border-[var(--surface-overlay)] sticky left-0 bg-gray-50 dark:bg-[var(--surface-overlay)] z-10 px-[var(--row-padding-x,12px)]"
                 }
                 style={{ minWidth: staffMinWidth }}
               >
@@ -262,16 +262,16 @@ export function MitarbeiterTageGrid({
                   </th>
                 );
               })}
-              <th className="px-4 py-3 font-semibold text-gray-700 dark:text-gray-300 border-l-4 border-l-gray-300 dark:border-l-[var(--surface-overlay)] text-right min-w-[80px]">
+              <th className="font-semibold text-gray-700 dark:text-gray-300 border-l-4 border-l-gray-300 dark:border-l-[var(--surface-overlay)] text-right min-w-[80px] px-[var(--row-padding-x,12px)] py-[var(--row-padding-y,8px)]">
                 SOLL
               </th>
-              <th className="px-4 py-3 font-semibold text-gray-700 dark:text-gray-300 border-l border-gray-200 dark:border-[var(--surface-overlay)] text-right min-w-[80px]">
+              <th className="font-semibold text-gray-700 dark:text-gray-300 border-l border-gray-200 dark:border-[var(--surface-overlay)] text-right min-w-[80px] px-[var(--row-padding-x,12px)] py-[var(--row-padding-y,8px)]">
                 IST
               </th>
-              <th className="px-4 py-3 font-semibold text-gray-700 dark:text-gray-300 border-l border-gray-200 dark:border-[var(--surface-overlay)] text-right min-w-[80px]">
+              <th className="font-semibold text-gray-700 dark:text-gray-300 border-l border-gray-200 dark:border-[var(--surface-overlay)] text-right min-w-[80px] px-[var(--row-padding-x,12px)] py-[var(--row-padding-y,8px)]">
                 Δ
               </th>
-              <th className="px-4 py-3 font-semibold text-gray-700 dark:text-gray-300 border-l-4 border-l-gray-300 dark:border-l-[var(--surface-overlay)] min-w-[100px]">
+              <th className="font-semibold text-gray-700 dark:text-gray-300 border-l-4 border-l-gray-300 dark:border-l-[var(--surface-overlay)] min-w-[100px] px-[var(--row-padding-x,12px)] py-[var(--row-padding-y,8px)]">
                 Urlaub/Kr
               </th>
             </tr>
@@ -292,7 +292,7 @@ export function MitarbeiterTageGrid({
                   <td className="border-r border-gray-200 dark:border-[var(--surface-overlay)] sticky left-0 bg-white dark:bg-[var(--surface-raised)] z-10">
                     <button
                       type="button"
-                      className={`w-full text-left font-medium text-gray-900 dark:text-[var(--text-primary)] hover:bg-gray-50 dark:hover:bg-[var(--surface-overlay)] ${compact ? "px-2 py-2 text-xs" : "px-4 py-3"}`}
+                      className="w-full text-left font-medium text-gray-900 dark:text-[var(--text-primary)] hover:bg-gray-50 dark:hover:bg-[var(--surface-overlay)] px-[var(--row-padding-x,12px)] py-[var(--row-padding-y,8px)] text-[var(--row-font-size,14px)]"
                       onClick={() => handleStaffClick(staff.staffId, staff.staffName)}
                     >
                       {staff.staffName}
