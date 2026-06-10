@@ -230,7 +230,7 @@ export function Sidebar() {
           {/* Zeitkonto Card — BG v1.0.16 Kap.06: 44px row height, hover elevation */}
           <button
             type="button"
-            className="h-11 px-3 flex items-center justify-between rounded hover:bg-brand-mist transition-all duration-120 ease-out cursor-pointer w-full hover:shadow-[var(--elev-1)]"
+            className="h-11 px-3 flex items-center justify-between rounded hover:bg-brand-mist transition-all duration-120 ease-out cursor-pointer w-full hover:shadow-elev-1"
             aria-label="Zeitkonto öffnen"
           >
             <div className="flex items-center gap-2">
@@ -245,7 +245,7 @@ export function Sidebar() {
           {/* Urlaub Card */}
           <button
             type="button"
-            className="h-11 px-3 flex items-center justify-between rounded hover:bg-brand-mist transition-all duration-120 ease-out cursor-pointer w-full hover:shadow-[var(--elev-1)]"
+            className="h-11 px-3 flex items-center justify-between rounded hover:bg-brand-mist transition-all duration-120 ease-out cursor-pointer w-full hover:shadow-elev-1"
             aria-label="Urlaub öffnen"
           >
             <div className="flex items-center gap-2">
