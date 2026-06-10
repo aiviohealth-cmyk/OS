@@ -27,7 +27,7 @@ export function QPRReportCard({ quarter, isCurrent }: Props) {
       className={`bg-white dark:bg-gray-800 rounded-[8px] border p-5 ${
         isCurrent
           ? "border-[var(--gray-300)] dark:border-gray-700 shadow-elev-1 dark:shadow-none"
-          : "border-[var(--gray-200)] dark:border-gray-700"
+          : "border-[var(--gray-200)] dark:border-gray-700 shadow-elev-1 dark:shadow-none"
       }`}
     >
       <div className="flex items-start justify-between gap-3 mb-4">
