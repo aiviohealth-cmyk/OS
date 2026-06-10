@@ -14,14 +14,14 @@ export function SollIstAmpel({ soll, ist, showLabel = true }: SollIstAmpelProps)
   let bgClass = "bg-gray-100";
 
   if (diffPercent > 5) {
-    colorClass = "text-green-600";
-    bgClass = "bg-green-50";
+    colorClass = "text-green-600 dark:text-green-300";
+    bgClass = "bg-green-50 dark:bg-green-950/30";
   } else if (diffPercent < -5) {
-    colorClass = "text-red-600";
-    bgClass = "bg-red-50";
+    colorClass = "text-red-600 dark:text-red-300";
+    bgClass = "bg-red-50 dark:bg-red-950/30";
   } else if (diffPercent >= -5 && diffPercent <= 5) {
-    colorClass = "text-amber-600";
-    bgClass = "bg-amber-50";
+    colorClass = "text-amber-600 dark:text-amber-300";
+    bgClass = "bg-amber-50 dark:bg-amber-950/30";
   }
 
   return (
