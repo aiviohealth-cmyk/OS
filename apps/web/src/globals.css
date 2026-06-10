@@ -81,6 +81,13 @@
     --row-gap: 8px;
   }
 
+  /* Compact: override button min-height so tbody rows render at 32px (GRAAAAAA-5622 Fix 2d) */
+  [data-density="compact"] tbody button:not([role="switch"]),
+  [data-density="compact"] tbody [role="button"] {
+    min-height: unset !important;
+    min-width: unset !important;
+  }
+
   /* Compact: override component internals so CSS-only height = 32px (GRAAAAAA-5570 Fix 2d) */
   [data-density="compact"] .shift-icon {
     width: 1.5rem !important;

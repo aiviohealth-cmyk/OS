@@ -526,14 +526,10 @@ function MonatsansichtTab({
         />
       )}
 
-      {!sollIstLoading && hasStaff && !hasShifts && (
-        <EmptyStateDienstplan variant="no-shifts" monat={monthName} onPrimaryAction={onGenerate} />
-      )}
-
       {/* Mitarbeiter × Tage Grid — BG v1.0.16 Kap.27 Fix 2: Dynamic density with toggle */}
       {sollIstLoading ? (
         <SkeletonGrid />
-      ) : hasStaff && hasShifts ? (
+      ) : hasStaff ? (
         <div data-density={density} className="space-y-4">
           {viewMode === "grid" ? (
             <MitarbeiterTageGrid
