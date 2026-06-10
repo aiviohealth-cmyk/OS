@@ -598,10 +598,45 @@ function KlientenContent() {
                             : undefined
                       }
                       filterPills={[
-                        ...(search ? [`Suche: ${search}`] : []),
-                        ...statusFilters.map((s) => `Status: ${s}`),
-                        ...lgFilters.map((lg) => `LG: ${lg}`),
-                        ...pgFilters.map((pg) => `PG: ${pg}`),
+                        ...(search
+                          ? [{ label: `Suche: ${search}`, onRemove: () => setSearch("") }]
+                          : []),
+                        ...statusFilters.map((s) => ({
+                          label: `Status: ${s}`,
+                          onRemove: () => {
+                            const params = new URLSearchParams(searchParams.toString());
+                            const updated = params.getAll("status[]").filter((v) => v !== s);
+                            params.delete("status[]");
+                            for (const v of updated) {
+                              params.append("status[]", v);
+                            }
+                            router.replace(`/klienten?${params.toString()}`);
+                          },
+                        })),
+                        ...lgFilters.map((lg) => ({
+                          label: `LG: ${lg}`,
+                          onRemove: () => {
+                            const params = new URLSearchParams(searchParams.toString());
+                            const updated = params.getAll("lg[]").filter((v) => v !== lg);
+                            params.delete("lg[]");
+                            for (const v of updated) {
+                              params.append("lg[]", v);
+                            }
+                            router.replace(`/klienten?${params.toString()}`);
+                          },
+                        })),
+                        ...pgFilters.map((pg) => ({
+                          label: `PG: ${pg}`,
+                          onRemove: () => {
+                            const params = new URLSearchParams(searchParams.toString());
+                            const updated = params.getAll("pg[]").filter((v) => v !== pg);
+                            params.delete("pg[]");
+                            for (const v of updated) {
+                              params.append("pg[]", v);
+                            }
+                            router.replace(`/klienten?${params.toString()}`);
+                          },
+                        })),
                       ]}
                     />
                   </li>

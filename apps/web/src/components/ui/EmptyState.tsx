@@ -25,7 +25,7 @@ export interface EmptyStateProps {
   actionClassName?: string;
   emptyStateType?: EmptyStateType;
   showIllustration?: boolean;
-  filterPills?: string[];
+  filterPills?: Array<string | { label: string; onRemove?: () => void }>;
 }
 
 const emptyStateConfig: Record<EmptyStateType, { ariaLabel: string; titlePrefix?: string }> = {
@@ -77,35 +77,42 @@ export function EmptyState({
       {description && <p className="text-body text-[var(--brand-slate)] max-w-md">{description}</p>}
       {filterPills.length > 0 && (
         <div className="flex flex-wrap gap-2 justify-center max-w-md">
-          {filterPills.map((pill) => (
-            <span
-              key={pill}
-              className="inline-flex items-center gap-1 px-3 py-1 text-sm bg-[var(--brand-mist)] text-[var(--brand-slate)] rounded-full"
-            >
-              {pill}
-              <button
-                type="button"
-                onClick={() => {}}
-                className="ml-1.5 w-4 h-4 rounded-full bg-gray-300 hover:bg-gray-400 flex items-center justify-center"
-                aria-label={`Entferne Filter ${pill}`}
+          {filterPills.map((pill) => {
+            const label = typeof pill === "string" ? pill : pill.label;
+            const onRemove = typeof pill === "string" ? undefined : pill.onRemove;
+            return (
+              <span
+                key={label}
+                data-filter-pill={label}
+                className="inline-flex items-center gap-1 px-3 py-1 text-sm bg-[var(--brand-mist)] text-[var(--brand-slate)] rounded-full"
               >
-                <svg
-                  className="w-3 h-3 text-white"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <title>Entferne Filter</title>
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M6 18L18 6M6 6l12 12"
-                  />
-                </svg>
-              </button>
-            </span>
-          ))}
+                {label}
+                {onRemove && (
+                  <button
+                    type="button"
+                    onClick={onRemove}
+                    className="ml-1.5 w-4 h-4 rounded-full bg-gray-300 hover:bg-gray-400 flex items-center justify-center"
+                    aria-label={`Entferne Filter ${label}`}
+                  >
+                    <svg
+                      className="w-3 h-3 text-white"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <title>Entferne Filter</title>
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2}
+                        d="M6 18L18 6M6 6l12 12"
+                      />
+                    </svg>
+                  </button>
+                )}
+              </span>
+            );
+          })}
         </div>
       )}
       {action && (
