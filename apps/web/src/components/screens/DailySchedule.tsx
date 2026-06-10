@@ -109,10 +109,12 @@ const DailySchedule: React.FC = () => {
         <div className="space-y-3" style={{ transitionDelay: "40ms" }}>
           <div className="flex items-center justify-between">
             <div>
-              <h1 className="text-h1 font-bold text-primary-600 dark:text-[#F0F2F5]">
-                Mein Tag <StatusPill status="active" size="sm" />
+              <h1 className="text-[20px] font-semibold text-brand-ink dark:text-[#F0F2F5]">
+                {greeting}
+                {auth.user?.firstName ? `, ${auth.user.firstName}` : ""}{" "}
+                <StatusPill status="active" size="sm" />
               </h1>
-              <p className="text-caption text-slate-600 dark:text-[#F0F2F5] mt-1">
+              <p className="text-[13px] text-gray-500 dark:text-[#F0F2F5] mt-1">
                 {new Date().toLocaleDateString("de-DE", {
                   weekday: "long",
                   day: "numeric",
