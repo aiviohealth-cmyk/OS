@@ -67,6 +67,7 @@ export function EmptyState({
     <div
       className={`flex flex-col items-center justify-center py-16 gap-6 text-center bg-[var(--surface-warm-2)] shadow-elev-2 rounded-xl p-8 ${className ?? ""}`}
       aria-label={config.ariaLabel}
+      data-empty-state-type={emptyStateType}
     >
       {showIllustration && (
         <Icon
