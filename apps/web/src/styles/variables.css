@@ -23,6 +23,8 @@
   /* ===== WARM SURFACES ===== */
   --surface-warm-1: #fcfcfa;
   --surface-warm-2: #f8f6f1;
+  --surface-raised: #ffffff;
+  --surface-overlay: #e5e7eb;
 
   /* ===== SEMANTIC COLORS ===== */
   --color-success: #10b981;
@@ -90,6 +92,9 @@
 .dark {
   --surface-warm-1: #0a0a0f;
   --surface-warm-2: #1a1a2e;
+  --surface-raised: #16161f;
+  --surface-overlay: #242430;
+  --brand-mist: #1f1f28;
   --gray-50: #111118;
   --gray-100: #1a1a24;
   --gray-200: #242430;

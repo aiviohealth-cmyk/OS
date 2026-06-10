@@ -50,7 +50,7 @@ export function PflegekraftDashboard() {
 
   return (
     <div className="min-h-screen bg-surface-warm-1">
-      <div className="sticky top-0 z-20 bg-white border-b border-gray-200 px-4 sm:px-6 py-4">
+      <div className="sticky top-0 z-20 bg-white dark:bg-[var(--surface-raised)] border-b border-gray-200 dark:border-[var(--surface-overlay)] px-4 sm:px-6 py-4">
         <div className="flex items-center justify-between">
           <h1 className="text-xl font-semibold text-brand-ink">Mein Dashboard</h1>
           {kpis?.patients?.map((patient) => (
@@ -67,15 +67,15 @@ export function PflegekraftDashboard() {
         <div className="p-4 sm:p-6 space-y-4">
           {/* Touren-Woche Badges */}
           <div className="grid grid-cols-3 gap-3">
-            <div className="bg-white rounded-xl border border-gray-200 p-4 text-center">
+            <div className="bg-white dark:bg-[var(--surface-raised)] rounded-xl border border-gray-200 dark:border-[var(--surface-overlay)] p-4 text-center">
               <p className="text-2xl font-bold text-brand-ink">{kpis?.touren.total ?? 0}</p>
               <p className="text-xs text-gray-500 mt-1">Touren Woche</p>
             </div>
-            <div className="bg-white rounded-xl border border-gray-200 p-4 text-center">
+            <div className="bg-white dark:bg-[var(--surface-raised)] rounded-xl border border-gray-200 dark:border-[var(--surface-overlay)] p-4 text-center">
               <p className="text-2xl font-bold text-green-600">{kpis?.touren.completed ?? 0}</p>
               <p className="text-xs text-gray-500 mt-1">Abgeschlossen</p>
             </div>
-            <div className="bg-white rounded-xl border border-gray-200 p-4 text-center">
+            <div className="bg-white dark:bg-[var(--surface-raised)] rounded-xl border border-gray-200 dark:border-[var(--surface-overlay)] p-4 text-center">
               <p className="text-2xl font-bold text-brand-ink">{kpis?.touren.pending ?? 0}</p>
               <p className="text-xs text-gray-500 mt-1">Ausstehend</p>
             </div>

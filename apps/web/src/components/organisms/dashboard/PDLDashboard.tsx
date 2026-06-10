@@ -21,20 +21,20 @@ interface PDLKPIs {
 
 const AMPEL_COLORS = {
   green: {
-    bg: "bg-green-100",
-    border: "border-green-400",
+    bg: "bg-green-100 dark:bg-green-950/30",
+    border: "border-green-400 dark:border-green-700",
     dot: "bg-green-500",
     label: "Alles läuft",
   },
   yellow: {
-    bg: "bg-yellow-100",
-    border: "border-yellow-400",
+    bg: "bg-yellow-100 dark:bg-yellow-950/30",
+    border: "border-yellow-400 dark:border-yellow-700",
     dot: "bg-yellow-500",
     label: "Im Gange",
   },
   red: {
-    bg: "bg-red-100",
-    border: "border-red-400",
+    bg: "bg-red-100 dark:bg-red-950/30",
+    border: "border-red-400 dark:border-red-700",
     dot: "bg-red-500",
     label: "Verspätungen",
   },
@@ -63,7 +63,7 @@ export function PDLDashboard() {
 
   return (
     <div className="min-h-screen bg-surface-warm-1">
-      <div className="sticky top-0 z-20 bg-white border-b border-gray-200 px-4 sm:px-6 py-4">
+      <div className="sticky top-0 z-20 bg-white dark:bg-[var(--surface-raised)] border-b border-gray-200 dark:border-[var(--surface-overlay)] px-4 sm:px-6 py-4">
         <div className="flex items-center justify-between">
           <h1 className="text-xl font-semibold text-brand-ink">PDL-Cockpit</h1>
           <a
@@ -134,7 +134,7 @@ export function PDLDashboard() {
 
           {/* Dokumentation Donut + LNW */}
           <div className="grid grid-cols-2 gap-4">
-            <div className="bg-white rounded-xl border border-gray-200 p-4">
+            <div className="bg-white dark:bg-[var(--surface-raised)] rounded-xl border border-gray-200 dark:border-[var(--surface-overlay)] p-4">
               <h2 className="text-sm font-semibold text-gray-700 mb-3">Doku-Quote</h2>
               <div className="flex items-center gap-3">
                 <div className="w-20 h-20 shrink-0">
@@ -160,7 +160,7 @@ export function PDLDashboard() {
               </div>
             </div>
 
-            <div className="bg-white rounded-xl border border-gray-200 p-4">
+            <div className="bg-white dark:bg-[var(--surface-raised)] rounded-xl border border-gray-200 dark:border-[var(--surface-overlay)] p-4">
               <h2 className="text-sm font-semibold text-gray-700 mb-2">Offene LNWs</h2>
               <p className="text-3xl font-bold text-amber-600">{kpis?.offeneLNW ?? 0}</p>
               <p className="text-xs text-gray-500 mt-1">ausstehend</p>
@@ -168,7 +168,7 @@ export function PDLDashboard() {
           </div>
 
           {/* Verordnungen */}
-          <div className="bg-white rounded-xl border border-gray-200 p-4">
+          <div className="bg-white dark:bg-[var(--surface-raised)] rounded-xl border border-gray-200 dark:border-[var(--surface-overlay)] p-4">
             <h2 className="text-sm font-semibold text-gray-700 mb-3">Verordnungen</h2>
             <div className="space-y-2 text-sm">
               <div className="flex items-center justify-between">
