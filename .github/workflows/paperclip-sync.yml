@@ -1,88 +1,50 @@
 name: Paperclip Sync
 
-# Links GitHub PR events to Paperclip issues
-# Branch naming convention: GRAAAAAA-{N}/{description}
+# Fires the Paperclip GitHub PR Sync routine webhook on PR events.
+# The routine runs github-pr-sync.mjs which syncs the PR state to the
+# matching Paperclip issue (GRAAAAAA-{N}/... branch naming convention).
+#
 # Requires GitHub Secrets:
-#   PAPERCLIP_API_URL     – public Paperclip URL (e.g. https://paperclip.aivio.health)
-#   PAPERCLIP_API_KEY     – long-lived agent API key
-#   PAPERCLIP_COMPANY_ID  – company UUID
+#   PAPERCLIP_PRSYNC_WEBHOOK_SECRET  – bearer token for the Paperclip webhook trigger
 
 on:
   pull_request:
     types: [opened, closed, reopened, ready_for_review]
 
 jobs:
-  sync-to-paperclip:
-    name: Sync to Paperclip
+  fire-paperclip-webhook:
+    name: Fire Paperclip PR Sync Webhook
     runs-on: ubuntu-latest
     steps:
-      - name: Check secrets and extract issue ID
-        id: extract
+      - name: Extract PR data and fire webhook
         run: |
-          # Secrets are only accessible in steps (not job-level if), so check here
-          if [ -z "$PAPERCLIP_API_URL" ] || [ -z "$PAPERCLIP_API_KEY" ]; then
-            echo "secrets_missing=true" >> $GITHUB_OUTPUT
-            echo "ℹ️ Paperclip secrets not configured – skipping"
+          if [ -z "$PAPERCLIP_PRSYNC_WEBHOOK_SECRET" ]; then
+            echo "ℹ️ PAPERCLIP_PRSYNC_WEBHOOK_SECRET not configured — skipping"
             exit 0
           fi
-          echo "secrets_missing=false" >> $GITHUB_OUTPUT
 
-          BRANCH="${{ github.head_ref }}"
-          # Match GRAAAAAA-N pattern (uppercase identifier); || true prevents pipefail on no-match
-          ISSUE_ID=$(echo "$BRANCH" | grep -oE '[A-Z]+-[0-9]+' | head -1 || true)
-          echo "issue_id=$ISSUE_ID" >> $GITHUB_OUTPUT
-          echo "branch=$BRANCH" >> $GITHUB_OUTPUT
-          if [ -n "$ISSUE_ID" ]; then
-            echo "✅ Found Paperclip issue: $ISSUE_ID"
+          PAYLOAD=$(cat <<EOF
+          {
+            "pr_number": ${{ github.event.pull_request.number }},
+            "head_ref": "${{ github.head_ref }}",
+            "base_ref": "${{ github.base_ref }}",
+            "merged_at": ${{ github.event.pull_request.merged_at && format('"{0}"', github.event.pull_request.merged_at) || 'null' }},
+            "html_url": "${{ github.event.pull_request.html_url }}",
+            "state": "${{ github.event.pull_request.state }}"
+          }
+          EOF
+          )
+
+          HTTP_STATUS=$(curl -s -o /dev/null -w "%{http_code}" --max-time 30 -X POST \
+            "https://paperclip-sqfb.srv1601158.hstgr.cloud/api/routine-triggers/public/c261edb553751430a034fbed/fire" \
+            -H "Authorization: Bearer $PAPERCLIP_PRSYNC_WEBHOOK_SECRET" \
+            -H "Content-Type: application/json" \
+            -d "$PAYLOAD") || HTTP_STATUS="000"
+
+          if [ "$HTTP_STATUS" = "200" ] || [ "$HTTP_STATUS" = "201" ] || [ "$HTTP_STATUS" = "202" ]; then
+            echo "✅ Paperclip PR Sync webhook fired (HTTP $HTTP_STATUS)"
           else
-            echo "ℹ️ No Paperclip issue ID in branch name – skipping"
+            echo "⚠️ Paperclip webhook returned HTTP $HTTP_STATUS (non-blocking — step will not fail)"
           fi
         env:
-          PAPERCLIP_API_URL: ${{ secrets.PAPERCLIP_API_URL }}
-          PAPERCLIP_API_KEY: ${{ secrets.PAPERCLIP_API_KEY }}
-
-      - name: Comment on Paperclip issue (PR opened)
-        if: steps.extract.outputs.secrets_missing != 'true' && github.event.action == 'opened' && steps.extract.outputs.issue_id != ''
-        run: |
-          curl -sf -X POST "${{ secrets.PAPERCLIP_API_URL }}/api/issues/${{ steps.extract.outputs.issue_id }}/comments" \
-            -H "Authorization: Bearer ${{ secrets.PAPERCLIP_API_KEY }}" \
-            -H "Content-Type: application/json" \
-            -d '{
-              "body": "## PR geöffnet ↗\n\n**[${{ github.event.pull_request.title }}](${{ github.event.pull_request.html_url }})**\n\n- Branch: `${{ github.head_ref }}` → `${{ github.base_ref }}`\n- Autor: ${{ github.actor }}\n- SHA: `${{ github.event.pull_request.head.sha }}`"
-            }' && echo "✅ Paperclip comment posted" || echo "⚠️ Paperclip comment failed (non-blocking)"
-
-      - name: Move issue in_review on PR opened
-        if: steps.extract.outputs.secrets_missing != 'true' && github.event.action == 'opened' && steps.extract.outputs.issue_id != '' && github.base_ref == 'main'
-        run: |
-          curl -sf -X PATCH "${{ secrets.PAPERCLIP_API_URL }}/api/issues/${{ steps.extract.outputs.issue_id }}" \
-            -H "Authorization: Bearer ${{ secrets.PAPERCLIP_API_KEY }}" \
-            -H "Content-Type: application/json" \
-            -d '{"status": "in_review"}' \
-            && echo "✅ Issue moved to in_review" || echo "⚠️ Status update failed (non-blocking)"
-
-      - name: Comment on Paperclip issue (PR merged to main → done)
-        if: steps.extract.outputs.secrets_missing != 'true' && github.event.action == 'closed' && github.event.pull_request.merged == true && github.base_ref == 'main' && steps.extract.outputs.issue_id != ''
-        run: |
-          curl -sf -X PATCH "${{ secrets.PAPERCLIP_API_URL }}/api/issues/${{ steps.extract.outputs.issue_id }}" \
-            -H "Authorization: Bearer ${{ secrets.PAPERCLIP_API_KEY }}" \
-            -H "Content-Type: application/json" \
-            -d '{"status": "done", "comment": "PR [${{ github.event.pull_request.title }}](${{ github.event.pull_request.html_url }}) in `main` gemergt von ${{ github.actor }}."}' \
-            && echo "✅ Issue marked done" || echo "⚠️ Status update failed (non-blocking)"
-
-      - name: Comment on Paperclip issue (PR merged to develop → in_progress)
-        if: steps.extract.outputs.secrets_missing != 'true' && github.event.action == 'closed' && github.event.pull_request.merged == true && github.base_ref == 'develop' && steps.extract.outputs.issue_id != ''
-        run: |
-          curl -sf -X POST "${{ secrets.PAPERCLIP_API_URL }}/api/issues/${{ steps.extract.outputs.issue_id }}/comments" \
-            -H "Authorization: Bearer ${{ secrets.PAPERCLIP_API_KEY }}" \
-            -H "Content-Type: application/json" \
-            -d '{"body": "PR [${{ github.event.pull_request.title }}](${{ github.event.pull_request.html_url }}) in `develop` gemergt. Auf Staging verfügbar."}' \
-            && echo "✅ Comment posted" || echo "⚠️ Comment failed (non-blocking)"
-
-      - name: PR closed without merge
-        if: steps.extract.outputs.secrets_missing != 'true' && github.event.action == 'closed' && github.event.pull_request.merged == false && steps.extract.outputs.issue_id != ''
-        run: |
-          curl -sf -X POST "${{ secrets.PAPERCLIP_API_URL }}/api/issues/${{ steps.extract.outputs.issue_id }}/comments" \
-            -H "Authorization: Bearer ${{ secrets.PAPERCLIP_API_KEY }}" \
-            -H "Content-Type: application/json" \
-            -d '{"body": "⚠️ PR [${{ github.event.pull_request.title }}](${{ github.event.pull_request.html_url }}) ohne Merge geschlossen."}' \
-            && echo "✅ Comment posted" || echo "⚠️ Comment failed (non-blocking)"
+          PAPERCLIP_PRSYNC_WEBHOOK_SECRET: ${{ secrets.PAPERCLIP_PRSYNC_WEBHOOK_SECRET }}

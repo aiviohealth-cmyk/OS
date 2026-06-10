@@ -28,6 +28,11 @@ const PAPERCLIP_API_KEY = process.env.PAPERCLIP_API_KEY;
 const GITHUB_REPO = process.env.GITHUB_REPO || "aiviohealth-cmyk/platform";
 const ISSUE_PREFIX = process.env.ISSUE_PREFIX || "GRAAAAAA";
 const DRY_RUN = process.env.DRY_RUN === "1";
+// When set, process only this single PR instead of polling all PRs.
+// Format: { pr_number, head_ref, base_ref, merged_at, html_url, state }
+const WEBHOOK_PAYLOAD = process.env.WEBHOOK_PAYLOAD
+  ? JSON.parse(process.env.WEBHOOK_PAYLOAD)
+  : null;
 
 async function githubFetch(path) {
   const res = await fetch(`https://api.github.com${path}`, {
@@ -181,23 +186,43 @@ async function syncPR(pr, issue, comments) {
   }
 }
 
+async function getSinglePR(prNumber) {
+  return githubFetch(`/repos/${GITHUB_REPO}/pulls/${prNumber}`);
+}
+
 async function main() {
   if (!GITHUB_TOKEN) throw new Error("GITHUB_TOKEN env var is required");
   if (!PAPERCLIP_API_KEY) throw new Error("PAPERCLIP_API_KEY env var is required");
 
   console.log(
-    `GitHub PR Sync — ${GITHUB_REPO} / prefix: ${ISSUE_PREFIX}${DRY_RUN ? " [DRY RUN]" : ""}`
+    `GitHub PR Sync — ${GITHUB_REPO} / prefix: ${ISSUE_PREFIX}${DRY_RUN ? " [DRY RUN]" : ""}${WEBHOOK_PAYLOAD ? " [WEBHOOK]" : ""}`
   );
 
-  const [openPRs, closedPRs] = await Promise.all([listPRs("open"), listPRs("closed")]);
-  const mergedPRs = closedPRs.filter((pr) => pr.merged_at);
+  let matched;
 
-  const allPRs = [...openPRs, ...mergedPRs];
-  const matched = allPRs.filter((pr) => extractIdentifier(pr.head.ref));
-
-  console.log(
-    `${openPRs.length} open PRs, ${mergedPRs.length} recently merged PRs — ${matched.length} match ${ISSUE_PREFIX}-{N}/... pattern`
-  );
+  if (WEBHOOK_PAYLOAD) {
+    // Fast path: process only the single PR from the webhook payload
+    const { pr_number, head_ref } = WEBHOOK_PAYLOAD;
+    const identifier = extractIdentifier(head_ref);
+    if (!identifier) {
+      console.log(`Branch ${head_ref} does not match ${ISSUE_PREFIX}-{N}/... pattern — skipping`);
+      console.log("\nSync complete.");
+      return;
+    }
+    console.log(`Webhook mode: processing PR #${pr_number} (${head_ref})`);
+    // Fetch the full PR object from GitHub for accurate state
+    const pr = await getSinglePR(pr_number);
+    matched = [pr];
+  } else {
+    // Polling fallback: fetch all open + recently closed PRs
+    const [openPRs, closedPRs] = await Promise.all([listPRs("open"), listPRs("closed")]);
+    const mergedPRs = closedPRs.filter((pr) => pr.merged_at);
+    const allPRs = [...openPRs, ...mergedPRs];
+    matched = allPRs.filter((pr) => extractIdentifier(pr.head.ref));
+    console.log(
+      `${openPRs.length} open PRs, ${mergedPRs.length} recently merged PRs — ${matched.length} match ${ISSUE_PREFIX}-{N}/... pattern`
+    );
+  }
 
   for (const pr of matched) {
     const identifier = extractIdentifier(pr.head.ref);
