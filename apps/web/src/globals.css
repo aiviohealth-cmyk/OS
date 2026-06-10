@@ -137,7 +137,12 @@
     display: none !important;
   }
 
-  /* Hard-clamp compact tbody <td> so row height stays at 32px regardless of content (GRAAAAAA-5662 Fix 2d) */
+  /* Hard-clamp compact tbody <tr> and <td> to 32px (GRAAAAAA-5693 Fix 2d round-3) */
+  [data-density="compact"] tbody tr {
+    height: 32px !important;
+    max-height: 32px !important;
+    overflow: hidden !important;
+  }
   [data-density="compact"] tbody td {
     height: 32px !important;
     max-height: 32px !important;
