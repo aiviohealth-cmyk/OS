@@ -26,7 +26,7 @@ export function QPRReportCard({ quarter, isCurrent }: Props) {
     <div
       className={`bg-white dark:bg-gray-800 rounded-[8px] border p-5 ${
         isCurrent
-          ? "border-[var(--gray-300)] dark:border-gray-700 ring-1 ring-[var(--gray-200)] dark:ring-gray-800"
+          ? "border-[var(--gray-300)] dark:border-gray-700 shadow-elev-1 dark:shadow-none"
           : "border-[var(--gray-200)] dark:border-gray-700"
       }`}
     >
