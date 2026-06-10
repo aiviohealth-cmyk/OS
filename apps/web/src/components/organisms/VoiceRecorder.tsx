@@ -181,7 +181,7 @@ export function VoiceRecorder({ onTranscriptReady }: VoiceRecorderProps) {
           onTranscriptReadyRef.current(draft);
           successTimeoutRef.current = setTimeout(() => {
             setState("idle");
-          }, 1200);
+          }, 5000);
         } catch (err) {
           setError(err instanceof Error ? err.message : "Upload fehlgeschlagen");
           setState("error");

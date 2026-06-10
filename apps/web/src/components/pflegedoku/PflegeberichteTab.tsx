@@ -3,6 +3,7 @@
 import { useToast } from "@/components/ui/Toaster";
 import { AivioDatePicker } from "@/components/ui/AivioDatePicker";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { VoiceRecorder } from "@/components/organisms/VoiceRecorder";
 import { ClipboardList } from "lucide-react";
 import { useState, useRef } from "react";
 
@@ -210,6 +211,16 @@ export function PflegeberichteTab({ patientId }: PflegeberichteTabProps) {
             rows={2}
             placeholder="Beschreibung des Befunds..."
           />
+          <div className="mt-2">
+            <VoiceRecorder
+              onTranscriptReady={(d) =>
+                setSkinInspection((s) => ({
+                  ...s,
+                  notes: s.notes ? `${s.notes} ${d.transcript}` : d.transcript,
+                }))
+              }
+            />
+          </div>
         </div>
       </div>
 
@@ -225,6 +236,11 @@ export function PflegeberichteTab({ patientId }: PflegeberichteTabProps) {
           className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm resize-none focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-transparent min-h-[44px]"
           disabled={saving}
         />
+        <div className="mt-2 mb-1">
+          <VoiceRecorder
+            onTranscriptReady={(d) => setEntry((p) => (p ? `${p} ${d.transcript}` : d.transcript))}
+          />
+        </div>
         <div className="flex justify-end gap-2 mt-3">
           <button
             type="button"

@@ -2,6 +2,7 @@
 "use client";
 
 import { OfflineIndicator } from "@/components/offline-indicator";
+import { VoiceRecorder } from "@/components/organisms/VoiceRecorder";
 import { docClient } from "@/lib/api/documentation";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -214,6 +215,13 @@ export default function SISPage() {
             placeholder="Was ist das zentrale Problem / die Hauptdiagnose?"
             className="w-full p-3 border border-gray-300 rounded-lg text-sm resize-none focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-transparent"
           />
+          <div className="mt-2">
+            <VoiceRecorder
+              onTranscriptReady={(d) =>
+                setMainProblem((p) => (p ? `${p} ${d.transcript}` : d.transcript))
+              }
+            />
+          </div>
         </div>
 
         {/* 6 Thematic Fields */}
@@ -241,8 +249,19 @@ export default function SISPage() {
                 onChange={(e) => updateField(field.id, "assessment", e.target.value)}
                 rows={2}
                 placeholder="Befund / Beobachtung..."
-                className="w-full p-3 border border-gray-300 rounded-lg text-sm resize-none focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-transparent mb-3"
+                className="w-full p-3 border border-gray-300 rounded-lg text-sm resize-none focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-transparent mb-2"
               />
+              <div className="mb-3">
+                <VoiceRecorder
+                  onTranscriptReady={(d) =>
+                    updateField(
+                      field.id,
+                      "assessment",
+                      data.assessment ? `${data.assessment} ${d.transcript}` : d.transcript
+                    )
+                  }
+                />
+              </div>
 
               <div className="flex gap-2 mb-3">
                 {(["niedrig", "mittel", "hoch"] as RiskLevel[]).map((level) => (
