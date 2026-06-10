@@ -1,6 +1,7 @@
 "use client";
 
 import type { LucideIcon } from "lucide-react";
+import { X } from "lucide-react";
 import * as React from "react";
 
 export type EmptyStateType = "first-use" | "empty-list" | "filtered-empty" | "error-empty";
@@ -91,23 +92,10 @@ export function EmptyState({
                   <button
                     type="button"
                     onClick={onRemove}
-                    className="ml-1.5 w-4 h-4 rounded-full bg-[var(--gray-300)] hover:bg-[var(--gray-400)] flex items-center justify-center"
+                    className="ml-1.5 w-4 h-4 rounded-full bg-[var(--brand-mist)] hover:bg-[var(--surface-overlay)] text-[var(--brand-slate)] flex items-center justify-center"
                     aria-label={`Entferne Filter ${label}`}
                   >
-                    <svg
-                      className="w-3 h-3 text-white"
-                      fill="none"
-                      stroke="currentColor"
-                      viewBox="0 0 24 24"
-                    >
-                      <title>Entferne Filter</title>
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={2}
-                        d="M6 18L18 6M6 6l12 12"
-                      />
-                    </svg>
+                    <X size={12} aria-hidden="true" />
                   </button>
                 )}
               </span>
