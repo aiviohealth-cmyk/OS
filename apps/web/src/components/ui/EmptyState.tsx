@@ -84,7 +84,7 @@ export function EmptyState({
               <span
                 key={label}
                 data-filter-pill={label}
-                className="inline-flex items-center gap-1 px-3 py-1 text-sm bg-[var(--brand-mist)] text-[var(--brand-slate)] rounded-full border border-[var(--pill-active-border)] border-b-2"
+                className="inline-flex items-center gap-1 px-3 py-1 text-sm bg-[var(--brand-mist)] text-[var(--brand-slate)] rounded-full"
               >
                 {label}
                 {onRemove && (
