@@ -99,7 +99,9 @@ export function PDLDashboard() {
           <div className={`rounded-xl border p-4 ${ampel.bg} ${ampel.border}`}>
             <div className="flex items-center gap-2 mb-3">
               <div className={`w-3 h-3 rounded-full ${ampel.dot}`} />
-              <span className="font-semibold text-brand-ink">Tourstatus heute — {ampel.label}</span>
+              <span className="font-semibold text-brand-ink dark:text-green-100">
+                Tourstatus heute — {ampel.label}
+              </span>
             </div>
             <div className="grid grid-cols-4 gap-2 text-center">
               {[
@@ -135,7 +137,9 @@ export function PDLDashboard() {
           {/* Dokumentation Donut + LNW */}
           <div className="grid grid-cols-2 gap-4">
             <div className="bg-white dark:bg-[var(--surface-raised)] rounded-xl border border-gray-200 dark:border-[var(--surface-overlay)] p-4">
-              <h2 className="text-sm font-semibold text-gray-700 mb-3">Doku-Quote</h2>
+              <h2 className="text-sm font-semibold text-gray-700 dark:text-gray-100 mb-3">
+                Doku-Quote
+              </h2>
               <div className="flex items-center gap-3">
                 <div className="w-20 h-20 shrink-0">
                   <ResponsiveContainer width="100%" height="100%">
@@ -161,7 +165,9 @@ export function PDLDashboard() {
             </div>
 
             <div className="bg-white dark:bg-[var(--surface-raised)] rounded-xl border border-gray-200 dark:border-[var(--surface-overlay)] p-4">
-              <h2 className="text-sm font-semibold text-gray-700 mb-2">Offene LNWs</h2>
+              <h2 className="text-sm font-semibold text-gray-700 dark:text-gray-100 mb-2">
+                Offene LNWs
+              </h2>
               <p className="text-3xl font-bold text-amber-600">{kpis?.offeneLNW ?? 0}</p>
               <p className="text-xs text-gray-500 mt-1">ausstehend</p>
             </div>
@@ -169,7 +175,9 @@ export function PDLDashboard() {
 
           {/* Verordnungen */}
           <div className="bg-white dark:bg-[var(--surface-raised)] rounded-xl border border-gray-200 dark:border-[var(--surface-overlay)] p-4">
-            <h2 className="text-sm font-semibold text-gray-700 mb-3">Verordnungen</h2>
+            <h2 className="text-sm font-semibold text-gray-700 dark:text-gray-100 mb-3">
+              Verordnungen
+            </h2>
             <div className="space-y-2 text-sm">
               <div className="flex items-center justify-between">
                 <span className="text-gray-600">Ablaufend in 30 Tagen</span>
