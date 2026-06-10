@@ -137,6 +137,20 @@
     display: none !important;
   }
 
+  /* Hard-clamp compact tbody <td> so row height stays at 32px regardless of content (GRAAAAAA-5662 Fix 2d) */
+  [data-density="compact"] tbody td {
+    height: 32px !important;
+    max-height: 32px !important;
+    overflow: hidden !important;
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+    vertical-align: middle !important;
+  }
+  [data-density="compact"] tbody td > * {
+    padding-top: 4px !important;
+    padding-bottom: 4px !important;
+  }
+
   /* Page Transitions — Kap.32 (GRAAAAAA-4796 Fix 4) */
   .page-transition-out {
     animation: pageTransitionOut var(--motion-fast, 120ms) ease-in;

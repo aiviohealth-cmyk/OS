@@ -51,7 +51,7 @@ export function HierarchyDropdown() {
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-label="Hierarchie auswählen"
-        className="flex items-center gap-2 h-8 px-3 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 text-sm font-medium text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors max-w-[240px]"
+        className="flex items-center gap-2 h-8 px-3 rounded-lg border border-gray-200 dark:border-[var(--surface-overlay)] bg-white dark:bg-[var(--surface-raised)] text-sm font-medium text-gray-700 dark:text-[var(--text-primary)] hover:bg-gray-50 dark:hover:bg-[var(--surface-overlay)] transition-colors max-w-[240px]"
       >
         <span className="w-2 h-2 rounded-full bg-gray-300 shrink-0" aria-hidden="true" />
         <span className="truncate">{getDisplayLabel()}</span>
