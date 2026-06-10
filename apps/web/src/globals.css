@@ -199,8 +199,9 @@
   .btn-ai::before {
     content: "";
     position: absolute;
-    inset: -120%;
+    inset: 0;
     z-index: 1;
+    transform-origin: center;
     background: conic-gradient(
       from 0deg,
       #ff006e,
@@ -212,7 +213,7 @@
       #7b2fff,
       #ff006e
     );
-    animation: ai-border-swing 3s ease-in-out infinite;
+    animation: ai-border-swing-fill 3s ease-in-out infinite;
   }
 
   .btn-ai .btn-inner {
@@ -301,6 +302,18 @@
     }
     .btn-ai--border::after {
       animation: none;
+    }
+  }
+
+  @keyframes ai-border-swing-fill {
+    0% {
+      transform: scale(3) rotate(-35deg);
+    }
+    50% {
+      transform: scale(3) rotate(35deg);
+    }
+    100% {
+      transform: scale(3) rotate(-35deg);
     }
   }
 
