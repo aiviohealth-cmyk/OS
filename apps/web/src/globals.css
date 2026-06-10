@@ -11,15 +11,7 @@
   }
 
   body {
-    @apply bg-white text-slate-900;
-    background-color: var(--surface-warm-1, #fcfcfa);
-    color: var(--brand-ink, #0a0a0f);
-  }
-
-  /* Dark Mode Bindings — Kap.28 BG v1.0.16 (GRAAAAAA-4816 Fix 3) */
-  .dark body {
-    background-color: var(--surface-base, #0a0a0f);
-    color: var(--text-primary, #f0f2f5);
+    @apply bg-white text-slate-900 dark:bg-slate-950 dark:text-slate-50;
   }
 
   /* Dark Mode Surface Tokens — Kap.28 BG v1.0.16 (GRAAAAAA-4816 Fix 3) */
@@ -43,29 +35,6 @@
     --bg-slate-900: var(--surface-base-dark);
     --bg-slate-800: var(--surface-raised-dark);
     --text-slate-50: var(--text-primary-dark);
-
-    /* Brand tokens — BG v1.0.16 Kap.28 dark redefinitions */
-    --brand-mist: #1f1f28;
-    --brand-ink: #f0f2f5;
-    --brand-paper: #15151c;
-    --surface-warm-1: #15151c;
-    --surface-warm-2: #1f1f28;
-
-    /* Danger zone tokens — dark */
-    --danger-zone-bg: #2a0f0f;
-    --danger-zone-border: #7f1d1d;
-    --danger-zone-button: #b91c1c;
-
-    /* Status tokens — dark */
-    --status-waiting-bg: #2a1a0a;
-    --status-waiting-border: #c2410c;
-    --status-waiting-text: #fed7aa;
-
-    /* Form tokens — dark */
-    --form-border: #3a3a48;
-    --form-bg: #15151c;
-    --form-text: #f0f2f5;
-    --form-placeholder: #6b7280;
   }
 
   /* Ensure tap highlight is accessible */
@@ -105,36 +74,6 @@
     --row-padding-y: 6px;
     --row-font-size: 13px;
     --row-gap: 8px;
-  }
-
-  /* Density Mode — Comfortable (Kap.27 BG v1.0.16, GRAAAAAA-4816 Fix 2) */
-  [data-density="comfortable"] {
-    --row-height: 40px;
-    --row-padding-y: 10px;
-    --row-font-size: 14px;
-    --row-gap: 12px;
-  }
-
-  /* Density Mode — Spacious (Kap.27 BG v1.0.16, GRAAAAAA-4816 Fix 2) */
-  [data-density="spacious"] {
-    --row-height: 56px;
-    --row-padding-y: 16px;
-    --row-font-size: 15px;
-    --row-gap: 16px;
-  }
-
-  /* Table row height binding (GRAAAAAA-4977 Fix 2c/2d) */
-  [data-density] table tr,
-  [data-density] tbody tr {
-    height: var(--row-height);
-    font-size: var(--row-font-size);
-  }
-
-  /* Mobile Force Spacious (Kap.27 BG v1.0.16) */
-  @media (max-width: 768px) {
-    :root {
-      --density-default: spacious;
-    }
   }
 
   /* Page Transitions — Kap.32 (GRAAAAAA-4796 Fix 4) */
@@ -504,8 +443,6 @@
   letter-spacing: 0.04em;
 }
 .rdp-day_button {
-  width: 44px;
-  height: 44px;
   border-radius: 8px;
   color: var(--brand-ink);
 }
@@ -576,72 +513,4 @@
 
 .kpi-card-stagger {
   animation: kpiCardIn 200ms ease-out both;
-}
-
-/* Page enter animation (GRAAAAAA-4977 Fix 4a) */
-.page-enter {
-  animation: pageEnter 200ms ease-out both;
-}
-
-@keyframes pageEnter {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-/* Staff row stagger animation (GRAAAAAA-4977 Fix 4b) */
-[data-density] tbody tr {
-  animation: rowEnter 200ms ease-out both;
-}
-
-[data-density] tbody tr:nth-child(1) {
-  animation-delay: 0ms;
-}
-
-[data-density] tbody tr:nth-child(2) {
-  animation-delay: 40ms;
-}
-
-[data-density] tbody tr:nth-child(3) {
-  animation-delay: 80ms;
-}
-
-[data-density] tbody tr:nth-child(4) {
-  animation-delay: 120ms;
-}
-
-[data-density] tbody tr:nth-child(5) {
-  animation-delay: 160ms;
-}
-
-[data-density] tbody tr:nth-child(6) {
-  animation-delay: 200ms;
-}
-
-[data-density] tbody tr:nth-child(7) {
-  animation-delay: 240ms;
-}
-
-[data-density] tbody tr:nth-child(8) {
-  animation-delay: 280ms;
-}
-
-[data-density] tbody tr:nth-child(n + 9) {
-  animation-delay: 280ms;
-}
-
-@keyframes rowEnter {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
 }

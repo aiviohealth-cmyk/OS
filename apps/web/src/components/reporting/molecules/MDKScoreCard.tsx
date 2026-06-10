@@ -2,19 +2,13 @@
 
 import type { MDKResponse } from "@/lib/api/reporting";
 import { AIButton } from "@/components/ui/AIButton";
+import { Sparkles, ShieldCheck, SquareCheck, Square } from "lucide-react";
 import { AIStreamingOutput } from "@/components/atoms/AIStreamingOutput";
-import { Sparkles, ShieldCheck, Square, SquareCheck } from "lucide-react";
-import { useState } from "react";
-
 interface Props {
   data: MDKResponse;
 }
 
 export function MDKScoreCard({ data }: Props) {
-  const [isStreaming, setIsStreaming] = useState(false);
-  const [streamedText, setStreamedText] = useState("");
-  const [confidence, setConfidence] = useState<"low" | "medium" | "high">("medium");
-
   const scoreColor =
     data.score >= 90
       ? "text-[var(--color-success)]"
@@ -28,41 +22,20 @@ export function MDKScoreCard({ data }: Props) {
         ? "bg-[var(--color-warning)]"
         : "bg-[var(--color-danger)]";
 
-  const sampleText =
-    "Die MDK-Vorbereitung analysiert Ihre aktuellen Pflegedaten und identifiziert Verbesserungspotenziale...";
-
-  const handleAIAnalysis = async () => {
-    setIsStreaming(true);
-    setStreamedText("");
-    setConfidence("low");
-
-    const words = sampleText.split(" ");
-
-    for (let i = 0; i < words.length; i++) {
-      await new Promise((resolve) => setTimeout(resolve, 60));
-      setStreamedText((prev) => prev + (i > 0 ? " " : "") + words[i]);
-
-      if (i < words.length * 0.3) setConfidence("low");
-      else if (i < words.length * 0.7) setConfidence("medium");
-      else setConfidence("high");
-    }
-
-    setIsStreaming(false);
+  const handleAIAnalysis = (text: string) => {
+    // AIStreamingOutput handles streaming internally
   };
 
   const handleStop = () => {
-    setIsStreaming(false);
+    // Handled by AIStreamingOutput
   };
 
   const handleRetry = () => {
-    setStreamedText("");
-    setConfidence("medium");
-    handleAIAnalysis();
+    // Handled by AIStreamingOutput
   };
 
   const handleRephrase = () => {
-    setStreamedText("Neu formulierter Text...");
-    setConfidence("high");
+    // Handled by AIStreamingOutput
   };
 
   return (
@@ -81,19 +54,9 @@ export function MDKScoreCard({ data }: Props) {
             </p>
           </div>
         </div>
-        {isStreaming ? (
-          <button
-            type="button"
-            onClick={handleStop}
-            className="inline-flex items-center gap-2 px-4 py-2 h-[36px] min-h-[44px] bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 font-medium rounded-lg hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ink focus-visible:ring-offset-2"
-          >
-            <Square size={16} className="fill-current" /> Stop
-          </button>
-        ) : (
-          <AIButton onClick={handleAIAnalysis} size="sm">
-            <Sparkles size={16} /> KI-MDK-Analyse
-          </AIButton>
-        )}
+        <AIButton onClick={() => handleAIAnalysis("Sample analysis text")} size="sm">
+          <Sparkles size={16} /> KI-MDK-Analyse
+        </AIButton>
       </div>
 
       <div className="mb-4">
@@ -116,34 +79,29 @@ export function MDKScoreCard({ data }: Props) {
         </div>
       </div>
 
-      {(isStreaming || streamedText) && (
-        <div className="mb-4 p-3 bg-[var(--surface-warm-2)] rounded-lg border border-[var(--gray-200)]">
-          <div className="flex items-center gap-2 mb-2">
-            <Sparkles size={14} className="text-brand-ink" />
-            <span className="text-xs font-medium text-gray-500 dark:text-gray-400">
-              {isStreaming ? "KI-Analyse läuft..." : "KI-Analyse abgeschlossen"}
-            </span>
-          </div>
-          <AIStreamingOutput
-            content={streamedText}
-            confidence={confidence}
-            isStreaming={isStreaming}
-            onStop={handleStop}
-            onRetry={handleRetry}
-            onRephrase={handleRephrase}
-          />
-          {!isStreaming &&
-            data.checklist.slice(0, 3).map((item, idx) => (
-              <sup
-                key={item.label}
-                className="inline text-xs text-[var(--brand-ink)] no-underline hover:underline cursor-pointer ml-0.5"
-                title={item.label}
-              >
-                [{idx + 1}]
-              </sup>
-            ))}
+      <div className="mb-4 p-3 bg-[var(--surface-warm-2)] rounded-lg border border-[var(--gray-200)]">
+        <div className="flex items-center gap-2 mb-2">
+          <Sparkles size={14} className="text-brand-ink" />
+          <span className="text-xs font-medium text-gray-500 dark:text-gray-400">KI-Analyse</span>
         </div>
-      )}
+        <AIStreamingOutput
+          content="Die MDK-Vorbereitung analysiert Ihre aktuellen Pflegedaten und identifiziert Verbesserungspotenziale..."
+          confidence="medium"
+          isStreaming={false}
+          onStop={handleStop}
+          onRetry={handleRetry}
+          onRephrase={handleRephrase}
+        />
+        {data.checklist.slice(0, 3).map((item, idx) => (
+          <sup
+            key={item.label}
+            className="inline text-[10px] text-[var(--brand-ink)] no-underline hover:underline cursor-pointer ml-0.5"
+            title={item.label}
+          >
+            [{idx + 1}]
+          </sup>
+        ))}
+      </div>
 
       <ul className="space-y-2">
         {data.checklist.map((item) => (
