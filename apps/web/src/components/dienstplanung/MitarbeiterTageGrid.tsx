@@ -151,10 +151,13 @@ export function MitarbeiterTageGrid({
   const daysInMonth = new Date(year, month, 0).getDate();
   const days = Array.from({ length: daysInMonth }, (_, i) => i + 1);
 
-  const uniqueStaff = Array.from(new Map(entries.map((e) => [e.staffId, e])).values()).map((e) => ({
-    staffId: e.staffId,
-    staffName: e.staffName,
-  }));
+  const uniqueStaff =
+    staffSummaries && staffSummaries.length > 0
+      ? staffSummaries.map((s) => ({ staffId: s.staffId, staffName: s.staffName ?? s.staffId }))
+      : Array.from(new Map(entries.map((e) => [e.staffId, e])).values()).map((e) => ({
+          staffId: e.staffId,
+          staffName: e.staffName,
+        }));
 
   const getEntryForDate = (staffId: string, day: number) => {
     const date = `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
@@ -314,7 +317,13 @@ export function MitarbeiterTageGrid({
                         className={`text-center border-r border-gray-200 dark:border-[var(--surface-overlay)] ${entry ? config.bgSoft : ""} ${isWeekend ? "bg-gray-100 dark:bg-[var(--surface-base)]" : ""}`}
                       >
                         {entry ? (
-                          <div className={`relative group ${cellPadding}`}>
+                          <div
+                            className="relative group px-1"
+                            style={{
+                              paddingTop: "var(--row-padding-y, 8px)",
+                              paddingBottom: "var(--row-padding-y, 8px)",
+                            }}
+                          >
                             <button
                               type="button"
                               className="w-full flex flex-col items-center gap-0.5 hover:opacity-80 transition-opacity"
@@ -324,7 +333,7 @@ export function MitarbeiterTageGrid({
                               <ShiftTooltip entry={entry} />
                               <div className="relative">
                                 <span
-                                  className={`inline-flex items-center justify-center rounded text-white font-bold ${compact ? "w-6 h-6 text-[10px]" : "w-8 h-8 text-xs"} ${config.color}`}
+                                  className={`shift-icon inline-flex items-center justify-center rounded text-white font-bold ${compact ? "w-6 h-6 text-[10px]" : "w-8 h-8 text-xs"} ${config.color}`}
                                 >
                                   {config.label}
                                 </span>
@@ -333,7 +342,7 @@ export function MitarbeiterTageGrid({
                                 )}
                               </div>
                               {showTimes && entry.tourName && (
-                                <span className="text-xs text-gray-600 truncate max-w-[80px]">
+                                <span className="tour-name-compact-hide text-xs text-gray-600 truncate max-w-[80px]">
                                   {entry.tourName}
                                 </span>
                               )}
@@ -342,10 +351,14 @@ export function MitarbeiterTageGrid({
                         ) : (
                           <button
                             type="button"
-                            className={`block w-full text-center border-2 border-dashed border-gray-300 hover:border-gray-400 hover:bg-[var(--brand-mist)] transition-colors ${cellPadding}`}
+                            className="block w-full text-center border-2 border-dashed border-gray-300 hover:border-gray-400 hover:bg-[var(--brand-mist)] transition-colors px-1"
+                            style={{
+                              paddingTop: "var(--row-padding-y, 8px)",
+                              paddingBottom: "var(--row-padding-y, 8px)",
+                            }}
                             onClick={() => onEmptyCellClick?.(staff.staffId, dateStr)}
                           >
-                            <span className="text-2xl text-gray-300 group-hover:text-gray-400">
+                            <span className="empty-cell-plus text-2xl text-gray-300 group-hover:text-gray-400">
                               +
                             </span>
                           </button>
@@ -353,37 +366,63 @@ export function MitarbeiterTageGrid({
                       </td>
                     );
                   })}
-                  <td className="px-4 py-3 text-right border-l-4 border-l-gray-300">
+                  <td
+                    className="px-4 text-right border-l-4 border-l-gray-300"
+                    style={{
+                      paddingTop: "var(--row-padding-y, 8px)",
+                      paddingBottom: "var(--row-padding-y, 8px)",
+                    }}
+                  >
                     {summary ? (
                       <SollIstAmpel soll={summary.sollHours} ist={summary.istHours} />
                     ) : (
                       <SollIstAmpel soll={0} ist={0} />
                     )}
                   </td>
-                  <td className="px-4 py-3 text-right text-gray-600 border-l border-gray-200 font-medium">
+                  <td
+                    className="px-4 text-right text-gray-600 border-l border-gray-200 font-medium"
+                    style={{
+                      paddingTop: "var(--row-padding-y, 8px)",
+                      paddingBottom: "var(--row-padding-y, 8px)",
+                    }}
+                  >
                     {summary?.istHours.toFixed(1) || "0.0"}
                   </td>
                   <td
-                    className={`px-4 py-3 text-right font-bold border-l border-gray-200 ${
+                    className={`px-4 text-right font-bold border-l border-gray-200 ${
                       summary && summary.sollHours - summary.istHours < 0
                         ? "text-red-600"
                         : summary && summary.sollHours - summary.istHours > 0
                           ? "text-green-600"
                           : "text-gray-500"
                     }`}
+                    style={{
+                      paddingTop: "var(--row-padding-y, 8px)",
+                      paddingBottom: "var(--row-padding-y, 8px)",
+                    }}
                   >
                     {summary
                       ? `${(summary.sollHours - summary.istHours) > 0 ? "+" : ""}${(summary.sollHours - summary.istHours).toFixed(1)}`
                       : "0.0"}
                   </td>
-                  <td className="px-4 py-3 text-center border-l-4 border-l-gray-300">
+                  <td
+                    className="px-4 text-center border-l-4 border-l-gray-300"
+                    style={{
+                      paddingTop: "var(--row-padding-y, 8px)",
+                      paddingBottom: "var(--row-padding-y, 8px)",
+                    }}
+                  >
                     {summary && (summary.vacationDays > 0 || summary.sickDays > 0) ? (
                       <div className="flex items-center justify-center gap-2">
                         {summary.vacationDays > 0 && (
-                          <Badge variant="default">{summary.vacationDays}T Urlaub</Badge>
+                          <Badge variant="default" className="compact-badge">
+                            {summary.vacationDays}T Urlaub
+                          </Badge>
                         )}
                         {summary.sickDays > 0 && (
-                          <Badge variant="error">{summary.sickDays}T krank</Badge>
+                          <Badge variant="error" className="compact-badge">
+                            {summary.sickDays}T krank
+                          </Badge>
                         )}
                       </div>
                     ) : (

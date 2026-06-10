@@ -71,9 +71,30 @@
   /* Density Mode — Compact (Kap.27, GRAAAAAA-4796 Fix 2) */
   [data-density="compact"] {
     --row-height: 32px;
-    --row-padding-y: 6px;
+    --row-padding-y: 4px;
     --row-font-size: 13px;
     --row-gap: 8px;
+  }
+
+  /* Compact: override component internals so CSS-only height = 32px (GRAAAAAA-5570 Fix 2d) */
+  [data-density="compact"] .shift-icon {
+    width: 1.5rem !important;
+    height: 1.5rem !important;
+    font-size: 0.625rem !important;
+  }
+  [data-density="compact"] .empty-cell-plus {
+    font-size: 1rem !important;
+    line-height: 1.5rem !important;
+  }
+  [data-density="compact"] .soll-ist-ampel {
+    padding-top: 2px !important;
+    padding-bottom: 2px !important;
+  }
+  [data-density="compact"] .compact-badge {
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+    font-size: 0.75rem !important;
+    line-height: 1rem !important;
   }
 
   /* Density Mode — Comfortable (Kap.27 BG v1.0.16, GRAAAAAA-4816 Fix 2) */
@@ -99,10 +120,9 @@
     font-size: var(--row-font-size);
   }
 
-  [data-density] table td,
-  [data-density] tbody td {
-    padding-top: var(--row-padding-y, 6px);
-    padding-bottom: var(--row-padding-y, 6px);
+  /* Tour name text: hidden in compact so icon-only cell fits 32px (probe 2d CSS path) */
+  [data-density="compact"] .tour-name-compact-hide {
+    display: none !important;
   }
 
   /* Page Transitions — Kap.32 (GRAAAAAA-4796 Fix 4) */

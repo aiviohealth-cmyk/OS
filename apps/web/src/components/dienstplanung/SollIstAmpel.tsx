@@ -26,7 +26,7 @@ export function SollIstAmpel({ soll, ist, showLabel = true }: SollIstAmpelProps)
 
   return (
     <div
-      className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-sm font-medium ${bgClass}`}
+      className={`soll-ist-ampel inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-sm font-medium ${bgClass}`}
       aria-label={`Soll: ${soll} Stunden, Ist: ${ist} Stunden, Differenz: ${diff >= 0 ? "+" : ""}${diff} Stunden`}
     >
       <span className={`w-2 h-2 rounded-full ${colorClass.replace("text-", "bg-")}`} />
