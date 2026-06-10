@@ -2,8 +2,9 @@
 
 import type { MDKResponse } from "@/lib/api/reporting";
 import { AIButton } from "@/components/ui/AIButton";
-import { Sparkles, ShieldCheck, SquareCheck, Square } from "lucide-react";
-import { AIStreamingOutput } from "@/components/atoms/AIStreamingOutput";
+import { Sparkles, ShieldCheck } from "lucide-react";
+import { Checkbox } from "@/components/ui/Checkbox";
+
 interface Props {
   data: MDKResponse;
 }
@@ -17,24 +18,13 @@ export function MDKScoreCard({ data }: Props) {
         : "text-[var(--color-danger)]";
   const barColor = "bg-[var(--brand-ink)]";
 
-  const handleAIAnalysis = (text: string) => {
-    // AIStreamingOutput handles streaming internally
-  };
-
-  const handleStop = () => {
-    // Handled by AIStreamingOutput
-  };
-
-  const handleRetry = () => {
-    // Handled by AIStreamingOutput
-  };
-
-  const handleRephrase = () => {
-    // Handled by AIStreamingOutput
+  const handleAIAnalysis = () => {
+    // TODO: Implement AI analysis trigger
+    console.log("Triggering MDK-KI-Analyse...");
   };
 
   return (
-    <div className="bg-white dark:bg-gray-800 rounded-[8px] border border-[var(--gray-200)] dark:border-gray-700 p-5 shadow-elev-2">
+    <div className="bg-white dark:bg-gray-800 rounded-[8px] border border-[var(--gray-200)] dark:border-gray-700 p-5">
       <div className="flex items-start justify-between mb-4">
         <div className="flex items-start gap-3">
           <div className="w-10 h-10 rounded-lg bg-gray-100 dark:bg-gray-900/40 flex items-center justify-center text-xl flex-shrink-0">
@@ -49,7 +39,7 @@ export function MDKScoreCard({ data }: Props) {
             </p>
           </div>
         </div>
-        <AIButton onClick={() => handleAIAnalysis("Sample analysis text")} size="sm">
+        <AIButton onClick={handleAIAnalysis} size="sm" variant="border">
           <Sparkles size={16} /> KI-MDK-Analyse
         </AIButton>
       </div>
@@ -59,12 +49,14 @@ export function MDKScoreCard({ data }: Props) {
           <span className="text-xs text-gray-500 dark:text-gray-400 font-medium">
             Bereitschaftsscore
           </span>
-          <span className={`text-[32px] ${scoreColor}`}>{data.score} %</span>
+          <span className={`text-[32px] leading-tight font-bold ${scoreColor}`}>
+            {data.score} %
+          </span>
         </div>
         <div className="w-full h-2.5 bg-gray-100 dark:bg-gray-700 rounded-full overflow-hidden">
           <div
             className={`h-full rounded-full ${barColor}`}
-            style={{ width: `${data.score}%`, height: "10px" }}
+            style={{ width: `${data.score}%` }}
             role="progressbar"
             aria-valuenow={data.score}
             aria-valuemin={0}
@@ -74,38 +66,15 @@ export function MDKScoreCard({ data }: Props) {
         </div>
       </div>
 
-      <div className="mb-4 p-3 bg-[var(--surface-warm-2)] rounded-lg border border-[var(--gray-200)]">
-        <div className="flex items-center gap-2 mb-2">
-          <Sparkles size={14} className="text-brand-ink" />
-          <span className="text-xs font-medium text-gray-500 dark:text-gray-400">KI-Analyse</span>
-        </div>
-        <AIStreamingOutput
-          content="Die MDK-Vorbereitung analysiert Ihre aktuellen Pflegedaten und identifiziert Verbesserungspotenziale..."
-          confidence="medium"
-          isStreaming={false}
-          onStop={handleStop}
-          onRetry={handleRetry}
-          onRephrase={handleRephrase}
-        />
-        {data.checklist.slice(0, 3).map((item, idx) => (
-          <sup
-            key={item.label}
-            className="inline text-[10px] text-[var(--brand-ink)] no-underline hover:underline cursor-pointer ml-0.5"
-            title={item.label}
-          >
-            [{idx + 1}]
-          </sup>
-        ))}
-      </div>
-
       <ul className="space-y-2">
         {data.checklist.map((item) => (
           <li key={item.label} className="flex items-center gap-2.5 text-sm">
-            {item.done ? (
-              <SquareCheck size={20} className="text-[var(--color-success)] flex-shrink-0" />
-            ) : (
-              <Square size={20} className="text-gray-300 dark:text-gray-600 flex-shrink-0" />
-            )}
+            <Checkbox
+              checked={item.done}
+              onCheckedChange={() => {}}
+              disabled={true}
+              className="h-5 w-5 rounded-full"
+            />
             <span
               className={
                 item.done ? "text-gray-700 dark:text-gray-300" : "text-gray-400 dark:text-gray-500"
