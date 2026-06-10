@@ -23,10 +23,7 @@ const __dirname = fileURLToPath(new URL(".", import.meta.url));
 const ROOT = join(__dirname, "..");
 
 // Directories containing migration SQL files
-const MIGRATION_DIRS = [
-  "packages/db/migrations",
-  "packages/db/src/migrations",
-];
+const MIGRATION_DIRS = ["packages/db/migrations", "packages/db/src/migrations"];
 
 // ── Violation detectors ──────────────────────────────────────────────────────
 
@@ -85,10 +82,7 @@ function checkContent(filePath, content) {
     }
 
     // ── CREATE [UNIQUE] INDEX without IF NOT EXISTS ──
-    if (
-      /^\s*CREATE\s+(UNIQUE\s+)?INDEX\b/i.test(raw) &&
-      !/IF\s+NOT\s+EXISTS/i.test(raw)
-    ) {
+    if (/^\s*CREATE\s+(UNIQUE\s+)?INDEX\b/i.test(raw) && !/IF\s+NOT\s+EXISTS/i.test(raw)) {
       violations.push({
         line: lineNum,
         text: raw.trim(),
@@ -108,10 +102,7 @@ function checkContent(filePath, content) {
     }
 
     // ── CREATE FUNCTION/PROCEDURE without OR REPLACE ──
-    if (
-      /^\s*CREATE\s+(FUNCTION|PROCEDURE)\b/i.test(raw) &&
-      !/OR\s+REPLACE/i.test(raw)
-    ) {
+    if (/^\s*CREATE\s+(FUNCTION|PROCEDURE)\b/i.test(raw) && !/OR\s+REPLACE/i.test(raw)) {
       violations.push({
         line: lineNum,
         text: raw.trim(),
@@ -209,8 +200,8 @@ const targetFiles =
   mode === "pr"
     ? prAddedMigrationFiles()
     : mode === "all"
-    ? allMigrationFiles()
-    : args.filter((a) => !a.startsWith("--")).map((a) => resolve(a));
+      ? allMigrationFiles()
+      : args.filter((a) => !a.startsWith("--")).map((a) => resolve(a));
 
 if (targetFiles.length === 0) {
   if (mode === "pr") {
@@ -222,7 +213,9 @@ if (targetFiles.length === 0) {
 }
 
 const label = mode === "pr" ? "new PR" : mode === "all" ? "all" : "specified";
-console.log(`\n🔍 Migration idempotency check (${label} migrations — ${targetFiles.length} file(s))\n`);
+console.log(
+  `\n🔍 Migration idempotency check (${label} migrations — ${targetFiles.length} file(s))\n`
+);
 
 let totalViolations = 0;
 const fileResults = [];

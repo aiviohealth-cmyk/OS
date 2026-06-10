@@ -7,7 +7,7 @@ import { useState, useRef, useEffect } from "react";
 const DENSITY_OPTIONS = [
   { id: "compact", label: "Kompakt" },
   { id: "comfortable", label: "Komfortabel" },
-  { id: "spacious", label: "Weit" },
+  { id: "spacious", label: "Geräumig" },
 ] as const;
 
 export function DensityToggle() {

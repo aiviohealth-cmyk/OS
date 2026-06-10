@@ -127,7 +127,7 @@ export function AivioDatePicker({
           className={`
             w-full px-4 py-2.5 min-h-[44px] border rounded-lg
             text-gray-900 placeholder-gray-500
-             focus:outline-none focus-visible:outline-2 focus-visible:outline-brand-ink focus-visible:outline-offset-2
+             focus:outline-none focus:outline-2 focus:outline-brand-ink focus:outline-offset-2
              transition-colors duration-200
              ${
                error
@@ -180,15 +180,6 @@ export function AivioDatePicker({
                   Übernehmen
                 </button>
               </div>
-            </div>
-            <div className="hidden sm:block bg-white rounded-lg shadow-lg border border-gray-200 p-4">
-              <DayPicker
-                mode="single"
-                selected={value || undefined}
-                onSelect={handleSelect}
-                locale={de}
-                classNames={classNames}
-              />
             </div>
           </div>
         </>

@@ -102,11 +102,13 @@ function KpiCard({ label, value, sub, trend, highlight }: KpiCardProps) {
       <span className="text-[11px] font-medium text-gray-500 dark:text-gray-400 uppercase tracking-[0.04em]">
         {label}
       </span>
-      <span className="text-[28px] font-bold text-gray-900 dark:text-white leading-tight mt-1">
+      <span className="text-[32px] font-bold text-[var(--brand-ink)] dark:text-[var(--brand-ink)] leading-tight mt-1">
         {value}
       </span>
       {sub && (
-        <span className={`text-xs font-medium flex items-center gap-1 ${trendColor} mt-1`}>
+        <span
+          className={`text-xs font-medium flex items-center gap-1 ${trendColor || "text-[var(--gray-500)]"} mt-1`}
+        >
           {trendIcon && <span>{trendIcon}</span>}
           {sub}
         </span>
@@ -213,7 +215,9 @@ function TabKostentraeger({ rows }: { rows: KostentraegerRevenue[] }) {
                 <div className="font-medium text-gray-800 dark:text-gray-200">
                   {row.kostentraegerName}
                 </div>
-                <div className="text-xs text-gray-400">{row.kostentraegerIk}</div>
+                <div className="text-xs text-[var(--gray-500)] dark:text-[var(--gray-500)]">
+                  {row.kostentraegerIk}
+                </div>
               </td>
               <td className="py-3 px-4 text-right font-medium text-primary-700 dark:text-primary-400">
                 {euroStr(row.totalCents)}
@@ -305,7 +309,9 @@ function TabOffenePositionen({ rows }: { rows: OpenPosition[] }) {
               </td>
               <td className="py-3 px-4 text-gray-600 dark:text-gray-400">
                 <div>{row.lkName}</div>
-                <div className="text-xs text-gray-400">{row.lkNumber}</div>
+                <div className="text-xs text-[var(--gray-500)] dark:text-[var(--gray-500)]">
+                  {row.lkNumber}
+                </div>
               </td>
               <td className="py-3 px-4 text-right font-medium text-gray-800 dark:text-gray-200">
                 {euroStr(row.totalCents)}
@@ -317,7 +323,10 @@ function TabOffenePositionen({ rows }: { rows: OpenPosition[] }) {
           ))}
           {rows.length === 0 && (
             <tr>
-              <td colSpan={4} className="py-8 text-center text-gray-400">
+              <td
+                colSpan={4}
+                className="py-8 text-center text-[var(--gray-500)] dark:text-[var(--gray-500)]"
+              >
                 Keine offenen Positionen
               </td>
             </tr>
@@ -372,7 +381,10 @@ function TabAusfallanalyse({ rows }: { rows: AusfallItem[] }) {
           ))}
           {rows.length === 0 && (
             <tr>
-              <td colSpan={4} className="py-8 text-center text-gray-400">
+              <td
+                colSpan={4}
+                className="py-8 text-center text-[var(--gray-500)] dark:text-[var(--gray-500)]"
+              >
                 Keine Ausfälle erfasst
               </td>
             </tr>

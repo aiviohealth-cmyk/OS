@@ -83,6 +83,27 @@ export function EmptyState({
               className="inline-flex items-center gap-1 px-3 py-1 text-sm bg-[var(--brand-mist)] text-[var(--brand-slate)] rounded-full"
             >
               {pill}
+              <button
+                type="button"
+                onClick={() => {}}
+                className="ml-1.5 w-4 h-4 rounded-full bg-gray-300 hover:bg-gray-400 flex items-center justify-center"
+                aria-label={`Entferne Filter ${pill}`}
+              >
+                <svg
+                  className="w-3 h-3 text-white"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <title>Entferne Filter</title>
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M6 18L18 6M6 6l12 12"
+                  />
+                </svg>
+              </button>
             </span>
           ))}
         </div>

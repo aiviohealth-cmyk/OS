@@ -1,18 +1,17 @@
 "use client";
 
+import { useAuth } from "@/hooks/useAuth";
+import { useDelayedLoading } from "@/hooks/useDelayedLoading";
 import { useOfflineSync } from "@/hooks/useOfflineSync";
 import { useSchedule } from "@/hooks/useSchedule";
-import { useDelayedLoading } from "@/hooks/useDelayedLoading";
 import React, { useState, useMemo } from "react";
 import { Badge } from "../atoms/Badge";
+import { Navigation, Sparkles } from "../icons/lucide-compat";
 import { SyncErrorModal } from "../organisms/SyncErrorModal";
 import { TourCard } from "../organisms/TourCard";
 import { TourCardSkeleton } from "../organisms/TourCardSkeleton";
 import { StatusPill } from "../ui/StatusPill";
 import { AIButton } from "../ui/AIButton";
-import { Loader2 } from "lucide-react";
-import { Sparkles, Navigation } from "../icons/lucide-compat";
-import { useAuth } from "@/hooks/useAuth";
 
 class ErrorBoundary extends React.Component<{ children: React.ReactNode }, { hasError: boolean }> {
   constructor(props: { children: React.ReactNode }) {
@@ -61,9 +60,9 @@ const DailySchedule: React.FC = () => {
   const greeting = useMemo(() => {
     const hour = new Date().getHours();
     if (hour >= 5 && hour < 11) return "Guten Morgen";
-    if (hour >= 11 && hour < 17) return "Hallo";
+    if (hour >= 11 && hour < 17) return "Guten Tag";
     if (hour >= 17 && hour < 22) return "Guten Abend";
-    return "Späte Stunde — danke dir";
+    return "Hallo";
   }, []);
 
   const firstName = auth.user?.firstName || "";
@@ -103,17 +102,17 @@ const DailySchedule: React.FC = () => {
 
   return (
     <div
-      className={`min-h-screen bg-slate-50 dark:bg-[var(--dark-base)] pb-20 transition-opacity duration-200 ${isPageInAnimating ? "opacity-0" : "opacity-100"}`}
+      className={`min-h-screen bg-slate-50 dark:bg-[#0A0A0F] pb-20 transition-opacity duration-200 ${isPageInAnimating ? "opacity-0" : "opacity-100"}`}
     >
       {/* Header */}
-      <div className="sticky top-0 bg-white dark:bg-[var(--dark-base)] border-b border-slate-200 dark:border-slate-700 px-4 py-4 z-10">
+      <div className="sticky top-0 bg-white dark:bg-[#0A0A0F] border-b border-slate-200 dark:border-slate-700 px-4 py-4 z-10">
         <div className="space-y-3" style={{ transitionDelay: "40ms" }}>
           <div className="flex items-center justify-between">
             <div>
-              <h1 className="text-[20px] font-semibold text-brand-ink dark:text-[var(--dark-text)]">
-                {greeting}, {firstName}.
+              <h1 className="text-h1 font-bold text-primary-600 dark:text-[#F0F2F5]">
+                Mein Tag <StatusPill status="active" size="sm" />
               </h1>
-              <p className="text-[13px] font-normal text-gray-500 dark:text-[var(--dark-text)] mt-1">
+              <p className="text-caption text-slate-600 dark:text-[#F0F2F5] mt-1">
                 {new Date().toLocaleDateString("de-DE", {
                   weekday: "long",
                   day: "numeric",
@@ -163,12 +162,6 @@ const DailySchedule: React.FC = () => {
       </div>
 
       {/* Tasks List */}
-      {loadingTier === "spinner" && (
-        <div className="flex items-center justify-center min-h-[200px] py-8">
-          <Loader2 size={24} className="animate-spin text-[var(--brand-ink)]" />
-        </div>
-      )}
-
       {loadingTier === "skeleton" && (
         <div className="px-4 py-4 space-y-3">
           <TourCardSkeleton />

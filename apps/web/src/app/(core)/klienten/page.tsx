@@ -584,15 +584,7 @@ function KlientenContent() {
                               label: "Klient:in anlegen",
                               onClick: () => router.push("/klienten/neu"),
                             }
-                          : search
-                            ? {
-                                label: "Filter zurücksetzen",
-                                onClick: () => {
-                                  setSearch("");
-                                  router.replace("/klienten");
-                                },
-                              }
-                            : undefined
+                          : undefined
                       }
                       secondaryAction={
                         search

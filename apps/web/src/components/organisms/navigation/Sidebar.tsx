@@ -223,7 +223,7 @@ export function Sidebar() {
 
       {/* Schnellinfos Section — BG v1.0.16 Kap.06 */}
       <div className="px-4 pb-4 border-t border-gray-200 dark:border-[var(--surface-overlay)]">
-        <h3 className="mb-2 text-[6.5pt] font-bold text-gray-500 uppercase tracking-[0.08em]">
+        <h3 className="mb-2 text-xs font-bold text-gray-500 uppercase tracking-[0.08em]">
           Schnellinfos
         </h3>
         <div className="flex flex-col gap-1">

@@ -437,11 +437,20 @@ const QPR_MOCK: QPRResponse = {
       personalauslastungPct: 88.4,
       status: "complete",
       umsatzTrend: { direction: "up", value: 5.2 },
-      umsatzSparkline: [120, 135, 128, 142, 138, 145],
+      umsatzSparkline: [
+        108, 112, 110, 115, 118, 114, 120, 122, 119, 125, 128, 124, 130, 133, 129, 135, 132, 136,
+        138, 134, 140, 137, 142, 139, 143, 141, 144, 143, 145, 146,
+      ],
       leistungenTrend: { direction: "up", value: 3.1 },
-      leistungenSparkline: [1100, 1180, 1150, 1220, 1200, 1240],
+      leistungenSparkline: [
+        1060, 1080, 1070, 1090, 1100, 1085, 1110, 1120, 1105, 1130, 1150, 1135, 1160, 1175, 1155,
+        1180, 1165, 1185, 1195, 1178, 1210, 1198, 1220, 1208, 1225, 1215, 1230, 1222, 1238, 1240,
+      ],
       auslastungTrend: { direction: "neutral", value: 0.5 },
-      auslastungSparkline: [85, 87, 86, 88, 87, 88.4],
+      auslastungSparkline: [
+        84.2, 85.0, 84.6, 85.5, 86.1, 85.8, 86.5, 87.0, 86.7, 87.3, 87.8, 87.4, 88.0, 87.6, 87.9,
+        88.2, 87.8, 88.1, 88.3, 87.9, 88.2, 88.0, 88.3, 88.1, 88.4, 88.2, 88.3, 88.2, 88.4, 88.4,
+      ],
     },
     {
       id: "2026-Q2",
@@ -451,11 +460,21 @@ const QPR_MOCK: QPRResponse = {
       personalauslastungPct: 84.7,
       status: "current",
       umsatzTrend: { direction: "up", value: 2.8 },
-      umsatzSparkline: [48000, 49500, 51000, 52600],
+      umsatzSparkline: [
+        46500, 47000, 47500, 47200, 47800, 48000, 48200, 47900, 48500, 49000, 48800, 49200, 49500,
+        49300, 49700, 50000, 49800, 50200, 50500, 50300, 50800, 51000, 50900, 51300, 51500, 51800,
+        52000, 52200, 52500, 52600,
+      ],
       leistungenTrend: { direction: "down", value: 1.2 },
-      leistungenSparkline: [420, 430, 435, 438],
+      leistungenSparkline: [
+        445, 442, 444, 440, 443, 441, 438, 440, 437, 439, 436, 438, 435, 437, 434, 436, 433, 435,
+        432, 434, 431, 433, 430, 432, 429, 431, 428, 430, 438, 438,
+      ],
       auslastungTrend: { direction: "down", value: 2.1 },
-      auslastungSparkline: [88, 86, 85, 84.7],
+      auslastungSparkline: [
+        88.0, 87.8, 87.5, 87.2, 87.0, 86.8, 86.5, 86.3, 86.1, 85.9, 85.7, 85.5, 85.4, 85.3, 85.2,
+        85.1, 85.0, 84.9, 84.8, 84.8, 84.7, 84.8, 84.7, 84.8, 84.7, 84.8, 84.7, 84.7, 84.7, 84.7,
+      ],
     },
   ],
   currentQuarter: "2026-Q2",

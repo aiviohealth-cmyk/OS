@@ -39,7 +39,7 @@ export function MDKScoreCard({ data }: Props) {
   };
 
   return (
-    <div className="bg-white dark:bg-gray-800 rounded-[8px] border border-[var(--gray-200)] dark:border-gray-700 p-5">
+    <div className="bg-white dark:bg-gray-800 rounded-[8px] border border-[var(--gray-200)] dark:border-gray-700 p-5 shadow-elev-2">
       <div className="flex items-start justify-between mb-4">
         <div className="flex items-start gap-3">
           <div className="w-10 h-10 rounded-lg bg-gray-100 dark:bg-gray-900/40 flex items-center justify-center text-xl flex-shrink-0">
@@ -64,12 +64,12 @@ export function MDKScoreCard({ data }: Props) {
           <span className="text-xs text-gray-500 dark:text-gray-400 font-medium">
             Bereitschaftsscore
           </span>
-          <span className={`text-lg font-bold ${scoreColor}`}>{data.score} %</span>
+          <span className={`text-[32px] ${scoreColor}`}>{data.score} %</span>
         </div>
         <div className="w-full h-2.5 bg-gray-100 dark:bg-gray-700 rounded-full overflow-hidden">
           <div
             className={`h-full rounded-full ${barColor}`}
-            style={{ width: `${data.score}%` }}
+            style={{ width: `${data.score}%`, height: "10px" }}
             role="progressbar"
             aria-valuenow={data.score}
             aria-valuemin={0}

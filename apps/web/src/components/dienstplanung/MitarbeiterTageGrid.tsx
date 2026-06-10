@@ -243,7 +243,8 @@ export function MitarbeiterTageGrid({
                     </div>
 
                     <div
-                      className={`font-medium text-gray-900 dark:text-[var(--text-primary)] flex items-center justify-center gap-1 ${compact ? "text-xs" : ""}`}
+                      className="bg-white rounded-xl border border-gray-100 overflow-hidden animate-page-in"
+                      data-density={compact ? "compact" : "default"}
                     >
                       {day}
                       {isToday && (

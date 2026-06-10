@@ -3,9 +3,8 @@
 import { useAuth } from "@/hooks/useAuth";
 import { type Shift, type SollIstEntry, dienstplanungApi } from "@/lib/api/dienstplanung";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useLayoutEffect, useState } from "react";
-import { DayPicker } from "react-day-picker";
-import { de } from "date-fns/locale";
+import { useState, useEffect, useLayoutEffect } from "react";
+import { AivioDatePicker } from "@/components/ui/AivioDatePicker";
 import { AdminSelfServiceTab } from "./AdminSelfServiceTab";
 import { AssignDrawer } from "./AssignDrawer";
 import { EmptyStateDienstplan } from "./EmptyStateDienstplan";
@@ -47,6 +46,27 @@ export function DienstplanungScreen() {
   const [activeTab, setActiveTab] = useState<Tab>("monatsansicht");
   const [year, setYear] = useState(now.getFullYear());
   const [month, setMonth] = useState(now.getMonth() + 1);
+  const [isDarkMode, setIsDarkMode] = useState(false);
+
+  // Dark mode listener — Kap.28 BG v1.0.16
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
+      setIsDarkMode(mediaQuery.matches);
+
+      const handleChange = (e: MediaQueryListEvent) => {
+        setIsDarkMode(e.matches);
+        if (e.matches) {
+          document.documentElement.classList.add("dark");
+        } else {
+          document.documentElement.classList.remove("dark");
+        }
+      };
+
+      mediaQuery.addEventListener("change", handleChange);
+      return () => mediaQuery.removeEventListener("change", handleChange);
+    }
+  }, []);
   const [toast, setToast] = useState<{ type: "success" | "error"; msg: string } | null>(null);
   const [selectedShift, setSelectedShift] = useState<Shift | null>(null);
   const [showSchichtModal, setShowSchichtModal] = useState(false);
@@ -72,6 +92,8 @@ export function DienstplanungScreen() {
     staffId: string;
     date: string;
   } | null>(null);
+  const [showDatePicker, setShowDatePicker] = useState(false);
+  const [selectedDate, setSelectedDate] = useState<Date | null>(new Date(year, month - 1, 1));
   const queryClient = useQueryClient();
   const { user } = useAuth();
   const isAdmin = user?.role === "admin" || user?.role === "coordinator";
@@ -106,6 +128,19 @@ export function DienstplanungScreen() {
     setToast({ type: "success", msg: "Schicht wird zugewiesen…" });
     setShowAssignDrawer(false);
     setTimeout(() => setToast(null), 3000);
+  };
+
+  const handleDateSelect = (date: Date | null | undefined) => {
+    if (date) {
+      const newYear = date.getFullYear();
+      const newMonth = date.getMonth() + 1;
+      if (newYear !== year || newMonth !== month) {
+        setYear(newYear);
+        setMonth(newMonth);
+      }
+      setSelectedDate(date);
+    }
+    setShowDatePicker(false);
   };
 
   const handleShiftSwap = (
@@ -235,6 +270,24 @@ export function DienstplanungScreen() {
           density={density}
           onDensityChange={handleDensityChange}
         />
+      )}
+
+      {/* DatePicker Modal */}
+      {showDatePicker && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <div
+            className="absolute inset-0 bg-black/50"
+            onClick={() => setShowDatePicker(false)}
+            onKeyDown={(e) => e.key === "Escape" && setShowDatePicker(false)}
+          />
+          <div className="relative bg-white rounded-lg shadow-lg p-4 w-full max-w-sm">
+            <AivioDatePicker
+              value={new Date(year, month - 1, 1)}
+              onChange={(date) => handleDateSelect(date)}
+              label="Monat auswählen"
+            />
+          </div>
+        </div>
       )}
       {activeTab === "self-service" && <SelfServiceTab />}
       {activeTab === "vorlagen-regeln" && isAdmin && <AdminSelfServiceTab />}
@@ -398,64 +451,15 @@ function MonatsansichtTab({
           >
             <ChevronLeft className="w-5 h-5" />
           </button>
-          {/* BG v1.0.16 Kap.06: Period-Title als Button öffnet AivioDatePicker (GRAAAAAA-4816 Fix 1) */}
-          <div className="relative">
-            <button
-              type="button"
-              onClick={() => setShowDatePicker((v: boolean) => !v)}
-              className="text-lg font-semibold text-gray-900 min-w-[160px] text-center hover:bg-brand-mist rounded-lg px-3 py-1 transition-colors"
-              aria-label={`Monat wählen: ${monthName}`}
-              aria-haspopup="dialog"
-              aria-expanded={showDatePicker}
-            >
-              {monthName}
-            </button>
-            {showDatePicker && (
-              <>
-                <div
-                  className="fixed inset-0 z-40"
-                  onClick={() => setShowDatePicker(false)}
-                  onKeyDown={(e) => {
-                    if (e.key === "Escape") setShowDatePicker(false);
-                  }}
-                />
-                <div className="absolute left-1/2 -translate-x-1/2 z-50 mt-2 bg-white dark:bg-[var(--surface-raised)] rounded-xl shadow-xl border border-gray-200 dark:border-[var(--surface-overlay)] p-2">
-                  <DayPicker
-                    mode="single"
-                    selected={new Date(year, month - 1, 1)}
-                    onSelect={(date) => {
-                      if (date) {
-                        const diff =
-                          (date.getFullYear() - year) * 12 + (date.getMonth() + 1 - month);
-                        if (diff > 0) {
-                          for (let i = 0; i < diff; i++) onNext();
-                        } else if (diff < 0) {
-                          for (let i = 0; i < Math.abs(diff); i++) onPrev();
-                        }
-                      }
-                      setShowDatePicker(false);
-                    }}
-                    locale={de}
-                    classNames={{
-                      root: "rdp-root",
-                      month: "rdp-month",
-                      month_caption: "rdp-month_caption",
-                      weekdays: "rdp-weekdays",
-                      weekday: "rdp-weekday",
-                      week: "rdp-week",
-                      day: "rdp-day",
-                      day_button: "rdp-day_button",
-                      selected: "rdp-selected",
-                      today: "rdp-today",
-                      outside: "rdp-outside",
-                      disabled: "rdp-disabled",
-                      nav: "rdp-nav",
-                    }}
-                  />
-                </div>
-              </>
-            )}
-          </div>
+
+          <button
+            type="button"
+            onClick={() => setShowDatePicker(true)}
+            className="text-lg font-semibold text-gray-900 min-w-[160px] text-center hover:bg-gray-100 rounded-lg px-2 py-1 transition-colors cursor-pointer"
+            aria-label="Datum auswählen"
+          >
+            {monthName}
+          </button>
           <button
             type="button"
             onClick={onNext}
