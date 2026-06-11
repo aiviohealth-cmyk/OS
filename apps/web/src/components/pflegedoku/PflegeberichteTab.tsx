@@ -260,11 +260,11 @@ export function PflegeberichteTab({ patientId }: PflegeberichteTabProps) {
         ) : chronology.length === 0 ? (
           <EmptyState
             icon={ClipboardList}
-            title="Hier entstehen deine ersten Pflegeberichte"
+            title="Noch keine Notizen vorhanden"
             description="Erstelle deinen ersten Bericht um die Chronologie zu starten."
-            emptyStateType="first-use"
+            emptyStateType="empty-list"
             action={{
-              label: "Pflegebericht erstellen",
+              label: "Notiz erstellen",
               onClick: () => textareaRef.current?.focus(),
             }}
           />

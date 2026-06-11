@@ -40,16 +40,7 @@ interface MassnahmenTabProps {
 
 export function MassnahmenTab({ patientId }: MassnahmenTabProps) {
   const [isOnline, setIsOnline] = useState(true);
-  const [measures, setMeasures] = useState<Measure[]>([
-    {
-      id: crypto.randomUUID(),
-      description: "",
-      frequency: "täglich",
-      qualification: "Pflegefachkraft",
-      lkReference: "",
-      status: "aktiv",
-    },
-  ]);
+  const [measures, setMeasures] = useState<Measure[]>([]);
   const [validFrom, setValidFrom] = useState(new Date().toISOString().slice(0, 10));
   const [validUntil, setValidUntil] = useState("");
   const [showSignature, setShowSignature] = useState(false);
@@ -190,7 +181,7 @@ export function MassnahmenTab({ patientId }: MassnahmenTabProps) {
 
         {measures.length === 0 ? (
           <EmptyState
-            emptyStateType="first-use"
+            emptyStateType="empty-list"
             icon={ClipboardList}
             title="Noch keine Maßnahmen geplant"
             description="Füge deine erste Maßnahme hinzu um den Pflegeplan zu starten."
