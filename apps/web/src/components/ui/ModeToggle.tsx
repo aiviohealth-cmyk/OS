@@ -4,7 +4,11 @@ import * as React from "react";
 import { useTheme } from "@/components/providers/ThemeProvider";
 import { ToggleSwitch } from "./ToggleSwitch";
 
-export function ModeToggle() {
+export interface ModeToggleProps {
+  className?: string;
+}
+
+export function ModeToggle({ className }: ModeToggleProps) {
   const { theme, setTheme } = useTheme();
 
   const handleThemeChange = (checked: boolean) => {

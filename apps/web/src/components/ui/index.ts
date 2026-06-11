@@ -23,3 +23,4 @@ export { AivioDatePicker } from "./AivioDatePicker";
 export type { AivioDatePickerProps } from "./AivioDatePicker";
 
 export { ModeToggle } from "./ModeToggle";
+export type { ModeToggleProps } from "./ModeToggle";

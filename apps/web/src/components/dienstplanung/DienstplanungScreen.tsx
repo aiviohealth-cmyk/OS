@@ -93,7 +93,7 @@ export function DienstplanungScreen() {
     date: string;
   } | null>(null);
   const [showDatePicker, setShowDatePicker] = useState(false);
-  const [selectedDate, setSelectedDate] = useState<Date | null>(new Date(year, month - 1, 1));
+  const [selectedDate, setSelectedDate] = useState<Date | null>(null);
   const queryClient = useQueryClient();
   const { user } = useAuth();
   const isAdmin = user?.role === "admin" || user?.role === "coordinator";
@@ -282,7 +282,7 @@ export function DienstplanungScreen() {
           />
           <div className="relative bg-white rounded-lg shadow-lg p-4 w-full max-w-sm">
             <AivioDatePicker
-              value={new Date(year, month - 1, 1)}
+              value={selectedDate}
               onChange={(date) => handleDateSelect(date)}
               label="Monat auswählen"
             />

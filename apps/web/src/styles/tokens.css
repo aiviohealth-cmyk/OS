@@ -127,9 +127,9 @@
   --gray-900: #111827;
 
   /* Gray Scale — missing tokens (from old dark mode section) */
-  --gray-400: #6b7280;
-  --gray-500: #6b7280;
-  --gray-700: #374151;
+  --gray-400: #9ca3af;
+  --gray-600: #4b5563;
+  --gray-800: #1f2937;
 
   /* Form-Control Tokens — BG v1.0.11 (duplicate cleanup) */
   --form-border: var(--gray-300);

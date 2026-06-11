@@ -1,0 +1,9 @@
+{
+  "issue": "GRAAAAAA-5796",
+  "status": "in_progress",
+  "scope": [
+    "apps/web/src/components/dienstplanung/DienstplanungScreen.tsx",
+    "apps/web/src/components/ui/AivioDatePicker.tsx"
+  ],
+  "description": "Fix DatePicker not opening in MonatsansichtTab"
+}
