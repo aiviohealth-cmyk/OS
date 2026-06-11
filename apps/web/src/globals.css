@@ -137,7 +137,7 @@
     display: none !important;
   }
 
-  /* Hard-clamp compact tbody <tr> and <td> to 32px (GRAAAAAA-5693 Fix 2d round-3) */
+  /* Hard-clamp compact tbody <tr> and <td> to 32px (GRAAAAAA-5770 Fix 2d round-3) */
   [data-density="compact"] tbody tr {
     height: 32px !important;
     max-height: 32px !important;
@@ -152,8 +152,8 @@
     vertical-align: middle !important;
   }
   [data-density="compact"] tbody td > * {
-    padding-top: 4px !important;
-    padding-bottom: 4px !important;
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
   }
 
   /* Page Transitions — Kap.32 (GRAAAAAA-4796 Fix 4) */
