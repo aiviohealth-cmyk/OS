@@ -3,6 +3,7 @@ import { de } from "date-fns/locale";
 import { useEffect, useState } from "react";
 import { DayPicker } from "react-day-picker";
 import { Calendar } from "lucide-react";
+import "@/styles/animations/slide-up.css";
 
 export interface AivioDatePickerProps {
   value?: Date | null | undefined;
@@ -152,34 +153,60 @@ export function AivioDatePicker({
               if (e.key === "Escape") setIsOpen(false);
             }}
           />
-          <div className="absolute z-50 mt-2 w-full sm:w-auto">
-            <div className="sm:hidden fixed inset-x-0 bottom-0 w-full max-w-lg mx-auto bg-white rounded-t-lg shadow-lg border-t border-gray-200 p-4 pb-safe-4 slide-up">
-              <DayPicker
-                mode="single"
-                selected={value || undefined}
-                onSelect={handleSelect}
-                locale={de}
-                classNames={classNames}
-              />
-              <div className="flex gap-2 mt-4 pt-4 border-t border-gray-200">
-                <button
-                  type="button"
-                  onClick={() => {
-                    onChange?.(today);
-                    setIsOpen(false);
-                  }}
-                  className="flex-1 px-4 py-2 text-sm font-medium text-brand-ink border border-brand-ink rounded-lg hover:bg-brand-mist transition-colors min-h-[44px]"
-                >
-                  Heute
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setIsOpen(false)}
-                  className="flex-1 px-4 py-2 text-sm font-medium text-white bg-brand-ink rounded-lg hover:bg-brand-slate transition-colors min-h-[44px]"
-                >
-                  Übernehmen
-                </button>
-              </div>
+          <div className="sm:hidden fixed inset-x-0 bottom-0 z-50 w-full max-w-lg mx-auto bg-white rounded-t-lg shadow-lg border-t border-gray-200 p-4 pb-safe-4 slide-up">
+            <DayPicker
+              mode="single"
+              selected={value || undefined}
+              onSelect={handleSelect}
+              locale={de}
+              classNames={classNames}
+            />
+            <div className="flex gap-2 mt-4 pt-4 border-t border-gray-200">
+              <button
+                type="button"
+                onClick={() => {
+                  onChange?.(today);
+                  setIsOpen(false);
+                }}
+                className="flex-1 px-4 py-2 text-sm font-medium text-brand-ink border border-brand-ink rounded-lg hover:bg-brand-mist transition-colors min-h-[44px]"
+              >
+                Heute
+              </button>
+              <button
+                type="button"
+                onClick={() => setIsOpen(false)}
+                className="flex-1 px-4 py-2 text-sm font-medium text-white bg-brand-ink rounded-lg hover:bg-brand-slate transition-colors min-h-[44px]"
+              >
+                Übernehmen
+              </button>
+            </div>
+          </div>
+          <div className="hidden sm:block absolute z-50 mt-2 w-full max-w-xs mx-auto bg-white rounded-lg shadow-lg border border-gray-200 p-4">
+            <DayPicker
+              mode="single"
+              selected={value || undefined}
+              onSelect={handleSelect}
+              locale={de}
+              classNames={classNames}
+            />
+            <div className="flex gap-2 mt-4 pt-4 border-t border-gray-200">
+              <button
+                type="button"
+                onClick={() => {
+                  onChange?.(today);
+                  setIsOpen(false);
+                }}
+                className="flex-1 px-4 py-2 text-sm font-medium text-brand-ink border border-brand-ink rounded-lg hover:bg-brand-mist transition-colors min-h-[44px]"
+              >
+                Heute
+              </button>
+              <button
+                type="button"
+                onClick={() => setIsOpen(false)}
+                className="flex-1 px-4 py-2 text-sm font-medium text-white bg-brand-ink rounded-lg hover:bg-brand-slate transition-colors min-h-[44px]"
+              >
+                Übernehmen
+              </button>
             </div>
           </div>
         </>

@@ -106,7 +106,7 @@ function KpiCard({ label, value, sub, trend, highlight }: KpiCardProps) {
       <span className="text-[11px] font-medium text-gray-500 dark:text-gray-400 uppercase tracking-[0.04em]">
         {label}
       </span>
-      <span className="text-[32px] font-bold text-[var(--brand-ink)] dark:text-[var(--brand-ink)] leading-tight mt-1">
+      <span className="text-[32px] font-bold text-[var(--brand-ink)] dark:text-[var(--text-primary)] leading-tight mt-1">
         {value}
       </span>
       {sub && (
