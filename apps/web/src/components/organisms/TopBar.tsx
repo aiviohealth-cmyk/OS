@@ -5,6 +5,7 @@ import { ROLES, clearAuth } from "@/lib/auth";
 import { apiClient } from "@/lib/api/client";
 import { Logo } from "@/components/atoms/Logo";
 import { AtmenderRing } from "@/components/atoms/AtmenderRing/AtmenderRing";
+import { ModeToggle } from "@/components/organisms/ModeToggle";
 import { useDensity, type DensityMode } from "@/contexts/DensityContext";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -103,6 +104,65 @@ export function TopBar({ onMobileMenuClick }: TopBarProps) {
 
         {/* Action Cluster (right) */}
         <div className="flex items-center gap-2">
+          {/* Density Toggle (desktop only — mobile always spacious per Kap.27) */}
+          {!isMobile && (
+            <div className="relative" ref={densityMenuRef}>
+              <button
+                type="button"
+                aria-label="Ansichtsdichte ändern"
+                aria-haspopup="menu"
+                aria-expanded={densityMenuOpen}
+                onClick={() => setDensityMenuOpen((open) => !open)}
+                className="p-2 min-h-[36px] min-w-[36px] flex items-center justify-center rounded-lg hover:bg-gray-50 transition-colors"
+              >
+                <svg
+                  aria-hidden="true"
+                  className="w-5 h-5 text-gray-600"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                  strokeWidth={2}
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    d="M4 6h16M4 10h16M4 14h16M4 18h16"
+                  />
+                </svg>
+              </button>
+              {densityMenuOpen && (
+                <div
+                  role="menu"
+                  className="absolute right-0 mt-2 w-44 bg-white rounded-xl border border-gray-200 shadow-lg py-1 z-50"
+                >
+                  <p className="px-4 py-2 text-xs font-semibold text-gray-400 uppercase tracking-wide">
+                    Ansichtsdichte
+                  </p>
+                  {DENSITY_MODES.map((mode) => (
+                    <button
+                      key={mode}
+                      type="button"
+                      role="menuitem"
+                      onClick={() => {
+                        setDensity(mode);
+                        setDensityMenuOpen(false);
+                      }}
+                      className={`w-full text-left px-4 py-2 text-sm transition-colors flex items-center gap-2 ${density === mode ? "text-brand-ink font-semibold bg-gray-50" : "text-gray-700 hover:bg-gray-50"}`}
+                    >
+                      <span
+                        className={`w-1.5 h-1.5 rounded-full shrink-0 ${density === mode ? "bg-brand-ink" : ""}`}
+                      />
+                      {DENSITY_LABELS[mode]}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* Mode Toggle */}
+          <ModeToggle />
+
           {/* Chats */}
           <button
             type="button"
@@ -169,62 +229,6 @@ export function TopBar({ onMobileMenuClick }: TopBarProps) {
             </svg>
             <span className="absolute top-1 right-1 w-2 h-2 bg-[var(--color-danger)] rounded-full" />
           </button>
-
-          {/* Density Toggle (desktop only — mobile always spacious per Kap.27) */}
-          {!isMobile && (
-            <div className="relative" ref={densityMenuRef}>
-              <button
-                type="button"
-                aria-label="Ansichtsdichte ändern"
-                aria-haspopup="menu"
-                aria-expanded={densityMenuOpen}
-                onClick={() => setDensityMenuOpen((open) => !open)}
-                className="p-2 min-h-[36px] min-w-[36px] flex items-center justify-center rounded-lg hover:bg-gray-50 transition-colors"
-              >
-                <svg
-                  aria-hidden="true"
-                  className="w-5 h-5 text-gray-600"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                  strokeWidth={2}
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M4 6h16M4 10h16M4 14h16M4 18h16"
-                  />
-                </svg>
-              </button>
-              {densityMenuOpen && (
-                <div
-                  role="menu"
-                  className="absolute right-0 mt-2 w-44 bg-white rounded-xl border border-gray-200 shadow-lg py-1 z-50"
-                >
-                  <p className="px-4 py-2 text-xs font-semibold text-gray-400 uppercase tracking-wide">
-                    Ansichtsdichte
-                  </p>
-                  {DENSITY_MODES.map((mode) => (
-                    <button
-                      key={mode}
-                      type="button"
-                      role="menuitem"
-                      onClick={() => {
-                        setDensity(mode);
-                        setDensityMenuOpen(false);
-                      }}
-                      className={`w-full text-left px-4 py-2 text-sm transition-colors flex items-center gap-2 ${density === mode ? "text-brand-ink font-semibold bg-gray-50" : "text-gray-700 hover:bg-gray-50"}`}
-                    >
-                      <span
-                        className={`w-1.5 h-1.5 rounded-full shrink-0 ${density === mode ? "bg-brand-ink" : ""}`}
-                      />
-                      {DENSITY_LABELS[mode]}
-                    </button>
-                  ))}
-                </div>
-              )}
-            </div>
-          )}
 
           {/* Atmender Ring (KI Trigger) - kanonisches PNG Asset */}
           <AtmenderRing size="md" />

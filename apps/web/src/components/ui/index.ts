@@ -21,3 +21,5 @@ export type { LoadingState } from "./LoadingState";
 
 export { AivioDatePicker } from "./AivioDatePicker";
 export type { AivioDatePickerProps } from "./AivioDatePicker";
+
+export { ModeToggle } from "./ModeToggle";
