@@ -11,6 +11,7 @@ import { PflegegradVerlauf } from "@/components/molecules/PflegegradVerlauf";
 import { ÄrzteSection } from "@/components/molecules/ärzte";
 import { LANGUAGES } from "@/components/nutzerverwaltung/EditUserModal";
 import { BiografieTab } from "@/components/dementia";
+import { AivioDatePicker } from "@/components/ui/AivioDatePicker";
 import { StatusPill } from "@/components/ui/StatusPill";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { useDensity } from "@/contexts/DensityContext";
@@ -1039,12 +1040,17 @@ function StammdatenTab({
               value={editData.nachname}
               onChange={(v) => updateField("nachname", v)}
             />
-            <EditRow
-              label="Geburtsdatum"
-              type="date"
-              value={editData.geburtsdatum}
-              onChange={(v) => updateField("geburtsdatum", v)}
-            />
+            <div className="flex items-center justify-between gap-4 px-4 py-2.5">
+              <span className="text-xs text-gray-500 shrink-0">Geburtsdatum</span>
+              <div className="flex-1 max-w-xs">
+                <AivioDatePicker
+                  value={editData.geburtsdatum ? new Date(editData.geburtsdatum) : null}
+                  onChange={(date) =>
+                    updateField("geburtsdatum", date ? date.toISOString().split("T")[0]! : "")
+                  }
+                />
+              </div>
+            </div>
             <div className="flex items-center justify-between gap-4 px-4 py-2.5">
               <span className="text-xs text-gray-500 shrink-0">adresse</span>
               <div className="flex-1 max-w-xs">
@@ -2039,24 +2045,18 @@ function VersorgungshistorieSection({ patientId }: { patientId: string }) {
               <label htmlFor="interruption-start" className="block text-xs text-gray-500 mb-1">
                 Von
               </label>
-              <input
-                id="interruption-start"
-                type="date"
-                value={startDate}
-                onChange={(e) => setStartDate(e.target.value)}
-                className="w-full px-3 py-1.5 bg-white border border-gray-200 rounded text-sm focus:outline-none focus:ring-2 focus:ring-brand-ink"
+              <AivioDatePicker
+                value={startDate ? new Date(startDate) : null}
+                onChange={(date) => setStartDate(date ? date.toISOString().split("T")[0]! : "")}
               />
             </div>
             <div>
               <label htmlFor="interruption-end" className="block text-xs text-gray-500 mb-1">
                 Bis (optional)
               </label>
-              <input
-                id="interruption-end"
-                type="date"
-                value={endDate}
-                onChange={(e) => setEndDate(e.target.value)}
-                className="w-full px-3 py-1.5 bg-white border border-gray-200 rounded text-sm focus:outline-none focus:ring-2 focus:ring-brand-ink"
+              <AivioDatePicker
+                value={endDate ? new Date(endDate) : null}
+                onChange={(date) => setEndDate(date ? date.toISOString().split("T")[0]! : "")}
                 placeholder="Leer = noch aktiv"
               />
             </div>
