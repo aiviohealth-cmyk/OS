@@ -1,10 +1,13 @@
 name: FE-Done-Gate v2 — CI-basierte Done-Claim-Validierung
 
 # Fires the Paperclip FE-Done-Gate routine webhook when a GRAAAAAA-* branch
-# is merged into develop. The Paperclip routine then runs fe-done-gate.mjs
+# is merged into develop. The Paperclip routine then runs fe-done-gate-v2.mjs
 # to validate the done-claims and auto-rolls back if checks fail.
 #
-# Reference: GRAAAAAA-5798
+# Payload format matches GRAAAAAA-5799 routine handler expectations:
+#   issueIdentifier, prNumber, sha, source
+#
+# Reference: GRAAAAAA-5799, GRAAAAAA-5805
 
 on:
   pull_request:
@@ -39,15 +42,14 @@ jobs:
         run: |
           ISSUE_ID="${{ steps.extract.outputs.issue_id }}"
           PR_NUMBER="${{ github.event.pull_request.number }}"
-          HEAD_SHA="${{ github.event.pull_request.head.sha }}"
           MERGE_SHA="${{ github.event.pull_request.merge_commit_sha }}"
 
           PAYLOAD=$(cat <<EOF
           {
-            "issue_id": "$ISSUE_ID",
-            "pr_number": $PR_NUMBER,
-            "head_sha": "$HEAD_SHA",
-            "merge_sha": "$MERGE_SHA",
+            "issueIdentifier": "$ISSUE_ID",
+            "prNumber": $PR_NUMBER,
+            "sha": "$MERGE_SHA",
+            "source": "ci",
             "branch": "${{ github.head_ref }}",
             "merged_by": "${{ github.event.pull_request.merged_by.login }}"
           }
