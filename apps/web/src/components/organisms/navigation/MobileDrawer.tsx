@@ -1,6 +1,7 @@
 "use client";
 
 import { Logo } from "@/components/atoms/Logo";
+import { ModeToggle } from "@/components/organisms/ModeToggle";
 import {
   BarChart3,
   Bell,
@@ -313,6 +314,13 @@ export function MobileDrawer({ isOpen, onClose }: MobileDrawerProps) {
 
           {/* Footer */}
           <div className="p-4 border-t border-gray-200">
+            {/* ModeToggle Row */}
+            <div className="flex items-center justify-between mb-3">
+              <span className="text-sm font-medium text-gray-700 dark:text-gray-300">Modus</span>
+              <ModeToggle />
+            </div>
+
+            {/* Profile Row */}
             {user && (
               <div className="flex items-center gap-3">
                 <div className="w-11 h-11 rounded-full bg-brand-ink text-white flex items-center justify-center text-sm font-semibold shrink-0">

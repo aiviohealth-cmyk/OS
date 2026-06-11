@@ -27,22 +27,22 @@ export function AtmenderRing({ size = "md", onClick, className = "" }: AtmenderR
       type="button"
       onClick={onClick}
       aria-label="KI-Assistent öffnen"
-      className={`relative overflow-hidden rounded-full ${sizeClasses[size]} ${shadowClasses[size]} ${className}`}
+      className={`relative overflow-hidden rounded-lg ${sizeClasses[size]} ${shadowClasses[size]} ${className}`}
     >
       <span
-        className="absolute inset-0 rounded-full"
+        className="absolute inset-0 rounded-lg"
         style={{
           animation: prefersReducedMotion ? "none" : "spin 6s linear infinite",
         }}
       />
       <span
-        className="absolute inset-0 rounded-full"
+        className="absolute inset-0 rounded-lg"
         style={{
           animation: prefersReducedMotion ? "none" : "breathe 3.8s ease-in-out infinite",
         }}
       />
       <span
-        className="absolute inset-0 rounded-full"
+        className="absolute inset-0 rounded-lg"
         style={{
           animation: prefersReducedMotion
             ? "none"
@@ -50,7 +50,7 @@ export function AtmenderRing({ size = "md", onClick, className = "" }: AtmenderR
         }}
       />
       <span
-        className="absolute inset-0 rounded-full"
+        className="absolute inset-0 rounded-lg"
         style={{
           animation: prefersReducedMotion ? "none" : "ripple 6.5s ease-out infinite",
         }}
