@@ -393,6 +393,15 @@
     }
   }
 
+  .stream-cursor {
+    display: inline-block;
+    width: 1px;
+    height: 1em;
+    background-color: currentColor;
+    vertical-align: text-bottom;
+    animation: ai-cursor-blink 600ms ease-in-out infinite alternate;
+  }
+
   /* Disabled state */
   .disabled {
     @apply cursor-not-allowed opacity-disabled;

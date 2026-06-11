@@ -11,6 +11,7 @@ import { PflegegradVerlauf } from "@/components/molecules/PflegegradVerlauf";
 import { ÄrzteSection } from "@/components/molecules/ärzte";
 import { LANGUAGES } from "@/components/nutzerverwaltung/EditUserModal";
 import { BiografieTab } from "@/components/dementia";
+import { StreamingCursor } from "@/components/organisms/StreamingCursor";
 import { AivioDatePicker } from "@/components/ui/AivioDatePicker";
 import { StatusPill } from "@/components/ui/StatusPill";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -1583,7 +1584,10 @@ function PflegerischeInfoSection({
               <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">
                 Pflegedokumentation
               </p>
-              <p className="text-sm text-gray-900 whitespace-pre-wrap">{localKlient.notes}</p>
+              <p className="text-sm text-gray-900 whitespace-pre-wrap">
+                {localKlient.notes}
+                <StreamingCursor active={false} />
+              </p>
             </div>
           ) : (
             <p className="text-sm text-gray-500">Keine pflegerischen Hinweise eingetragen</p>
