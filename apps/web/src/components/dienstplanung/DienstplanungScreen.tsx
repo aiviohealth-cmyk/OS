@@ -269,6 +269,7 @@ export function DienstplanungScreen() {
           onViewModeToggle={() => setViewMode(viewMode === "grid" ? "list" : "grid")}
           density={density}
           onDensityChange={handleDensityChange}
+          onShowDatePicker={() => setShowDatePicker(true)}
         />
       )}
 
@@ -353,6 +354,7 @@ interface MonatsansichtProps {
   onViewModeToggle: () => void;
   density: "compact" | "comfortable" | "spacious";
   onDensityChange: (density: "compact" | "comfortable" | "spacious") => void;
+  onShowDatePicker: () => void;
 }
 
 function MonatsansichtTab({
@@ -377,11 +379,11 @@ function MonatsansichtTab({
   onViewModeToggle,
   density,
   onDensityChange,
+  onShowDatePicker,
 }: MonatsansichtProps) {
   const monthName = `${MONTHS[month - 1]} ${year}`;
   const hasStaff = sollIstEntries.length > 0;
   const hasShifts = shiftEntries.length > 0;
-  const [showDatePicker, setShowDatePicker] = useState(false);
 
   const kpiEntries: KpiEntry[] = [
     { label: "Mitarbeiter", value: sollIstEntries.length },
@@ -454,7 +456,7 @@ function MonatsansichtTab({
 
           <button
             type="button"
-            onClick={() => setShowDatePicker(true)}
+            onClick={onShowDatePicker}
             className="text-lg font-semibold text-gray-900 min-w-[160px] text-center hover:bg-gray-100 rounded-lg px-2 py-1 transition-colors cursor-pointer"
             aria-label="Datum auswählen"
           >

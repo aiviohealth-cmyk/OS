@@ -193,8 +193,7 @@ export class BillingClient {
     if (filters?.status) params.append("status", filters.status);
     if (filters?.kostentraegerIk) params.append("kostentraegerIk", filters.kostentraegerIk);
 
-    const response = await apiClient.get(`/v1/billing/claims?${params}`);
-    return response.json() as Promise<{ data: BillingClaim[] }>;
+    return apiClient.get<{ data: BillingClaim[] }>(`/v1/billing/claims?${params}`);
   }
 
   async getBillingClaim(id: string) {
@@ -246,22 +245,20 @@ export class BillingClient {
 
   // Dashboard API
   async getBillingDashboard(year: number, month: number) {
-    const response = await apiClient.get(`/v1/billing/dashboard?year=${year}&month=${month}`);
-    return response.json() as Promise<{
+    return apiClient.get<{
       openClaims: number;
       totalBilled: number;
       errorRate: number;
       awaitingCassettes: number;
       rejectedCount: number;
-    }>;
+    }>(`/v1/billing/dashboard?year=${year}&month=${month}`);
   }
 
   // Sparkline data for KPI trends
   async getBillingSparkline(year: number, month: number): Promise<number[]> {
-    const response = await apiClient.get(
+    const data = await apiClient.get<{ values: number[] }>(
       `/v1/billing/dashboard/sparkline?year=${year}&month=${month}`
     );
-    const data = await response.json();
     return data.values || [];
   }
 
