@@ -1,0 +1,58 @@
+name: FE Done Gate v2
+
+# Fires when a FE branch (GRAAAAAA-N/...) is merged into develop.
+# Notifies the Paperclip FE-Done-Gate v2 routine which validates done-comment
+# claims (PR merged, SHA on develop, root-cause touched) and auto-rolls back
+# the Paperclip issue to in_progress on failure.
+#
+# Reference: GRAAAAAA-5799
+
+on:
+  pull_request:
+    branches: [develop]
+    types: [closed]
+
+jobs:
+  fe-done-gate:
+    name: FE Done Gate — notify Paperclip validator
+    runs-on: ubuntu-latest
+    # Only fire for merged PRs from FE branches (GRAAAAAA-N/...)
+    if: >
+      github.event.pull_request.merged == true &&
+      startsWith(github.head_ref, 'GRAAAAAA-')
+    permissions:
+      contents: read
+
+    steps:
+      - name: Extract issue identifier from branch name
+        id: extract-issue
+        run: |
+          BRANCH="${{ github.head_ref }}"
+          ISSUE_ID=$(echo "$BRANCH" | grep -oE '^GRAAAAAA-[0-9]+')
+          if [ -z "$ISSUE_ID" ]; then
+            echo "Could not extract issue ID from branch: $BRANCH — skipping gate"
+            echo "issue_id=" >> $GITHUB_OUTPUT
+          else
+            echo "issue_id=$ISSUE_ID" >> $GITHUB_OUTPUT
+            echo "Issue: $ISSUE_ID | PR: ${{ github.event.pull_request.number }} | SHA: ${{ github.event.pull_request.merge_commit_sha }}"
+          fi
+
+      - name: Fire Paperclip FE-Done-Gate v2 webhook
+        if: steps.extract-issue.outputs.issue_id != ''
+        run: |
+          curl -sf --retry 3 --retry-delay 5 -X POST \
+            "$PAPERCLIP_API_URL/api/routine-triggers/public/6bf11df3f99acaeed34f4d97/fire" \
+            -H "Authorization: Bearer $PAPERCLIP_FE_DONE_GATE_SECRET" \
+            -H "Content-Type: application/json" \
+            -d "{
+              \"issueIdentifier\": \"${{ steps.extract-issue.outputs.issue_id }}\",
+              \"prNumber\": ${{ github.event.pull_request.number }},
+              \"sha\": \"${{ github.event.pull_request.merge_commit_sha }}\",
+              \"branch\": \"${{ github.head_ref }}\",
+              \"source\": \"github_actions_merge\"
+            }" \
+            && echo "✅ FE-Done-Gate webhook fired for ${{ steps.extract-issue.outputs.issue_id }}" \
+            || echo "⚠️ Webhook fire failed (non-blocking) — Paperclip will validate on routine schedule"
+        env:
+          PAPERCLIP_API_URL: ${{ secrets.PAPERCLIP_API_URL }}
+          PAPERCLIP_FE_DONE_GATE_SECRET: ${{ secrets.PAPERCLIP_FE_DONE_GATE_SECRET }}

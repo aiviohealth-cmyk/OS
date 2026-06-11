@@ -1,0 +1,439 @@
+#!/usr/bin/env node
+/**
+ * fe-done-gate-v2.mjs
+ *
+ * CI-based validation gate for FE fix-issues at done-transition.
+ * Validates claims made in done comments against real GitHub state.
+ *
+ * Three checks (all required to pass):
+ *   1. PR-Sanity    — PR# from done-comment: merged=true, base.ref=develop,
+ *                     title or body contains the issue identifier
+ *   2. Branch-Routing — SHA from done-comment reachable from origin/develop
+ *   3. Root-Cause-Line — GD-mentioned files/identifiers from issue description
+ *                        appear in the PR diff
+ *
+ * On ≥1 fail: rolls issue back to `in_progress` with a specific error comment.
+ *
+ * Env vars:
+ *   GITHUB_TOKEN            GitHub token (required)
+ *   PAPERCLIP_API_KEY       Paperclip run JWT (required)
+ *   PAPERCLIP_LISTEN_PORT   Local proxy port (default: 3100)
+ *   PAPERCLIP_INTERNAL_API_URL  Override API base URL
+ *   PAPERCLIP_RUN_ID        Paperclip run ID for audit trail
+ *   ISSUE_IDENTIFIER        Paperclip issue identifier, e.g. GRAAAAAA-5797 (required)
+ *   CI_PR_NUMBER            PR number from CI event (overrides comment extraction)
+ *   CI_SHA                  Merge SHA from CI event (overrides comment extraction)
+ *   DRY_RUN                 Set to "1" to log without executing rollbacks
+ *   ISSUE_PREFIX            Identifier prefix (default: GRAAAAAA)
+ */
+
+const GITHUB_TOKEN = process.env.GITHUB_TOKEN;
+const PAPERCLIP_API_URL =
+  process.env.PAPERCLIP_INTERNAL_API_URL ||
+  `http://localhost:${process.env.PAPERCLIP_LISTEN_PORT || 3100}`;
+const PAPERCLIP_API_KEY = process.env.PAPERCLIP_API_KEY;
+const PAPERCLIP_RUN_ID = process.env.PAPERCLIP_RUN_ID || '';
+const REPO_ID = '1221889692';
+const DRY_RUN = process.env.DRY_RUN === '1';
+const ISSUE_IDENTIFIER = process.env.ISSUE_IDENTIFIER || process.argv[2];
+const ISSUE_PREFIX = process.env.ISSUE_PREFIX || 'GRAAAAAA';
+// CI context overrides: when set, these values are authoritative (from real merge event)
+const CI_PR_NUMBER = process.env.CI_PR_NUMBER ? parseInt(process.env.CI_PR_NUMBER, 10) : null;
+const CI_SHA = process.env.CI_SHA || null;
+
+// ─── GitHub helpers ────────────────────────────────────────────────────────
+
+async function githubGet(path) {
+  const res = await fetch(`https://api.github.com${path}`, {
+    headers: {
+      Authorization: `Bearer ${GITHUB_TOKEN}`,
+      Accept: 'application/vnd.github+json',
+      'X-GitHub-Api-Version': '2022-11-28',
+    },
+  });
+  if (!res.ok) {
+    const body = await res.text().catch(() => '');
+    throw new Error(`GitHub ${res.status} on ${path}: ${body.slice(0, 200)}`);
+  }
+  return res.json();
+}
+
+// ─── Paperclip helpers ─────────────────────────────────────────────────────
+
+async function pcFetch(method, path, body) {
+  const headers = {
+    Authorization: `Bearer ${PAPERCLIP_API_KEY}`,
+    'Content-Type': 'application/json',
+  };
+  if (PAPERCLIP_RUN_ID) headers['X-Paperclip-Run-Id'] = PAPERCLIP_RUN_ID;
+  const res = await fetch(`${PAPERCLIP_API_URL}${path}`, {
+    method,
+    headers,
+    body: body != null ? JSON.stringify(body) : undefined,
+  });
+  const text = await res.text();
+  if (!res.ok) throw new Error(`Paperclip ${res.status} ${method} ${path}: ${text.slice(0, 300)}`);
+  return text ? JSON.parse(text) : null;
+}
+
+// ─── Extraction helpers ────────────────────────────────────────────────────
+
+/**
+ * Extract PR number from a comment body.
+ * Accepts: #123, PR #123, PR#123, pull/123, /pulls/123
+ */
+function extractPrNumber(text) {
+  if (!text) return null;
+  const patterns = [
+    /PR\s*#(\d+)/i,
+    /pull request\s*#(\d+)/i,
+    /pulls?\/(\d+)/i,
+    /#(\d+)/,
+  ];
+  for (const p of patterns) {
+    const m = text.match(p);
+    if (m) return parseInt(m[1], 10);
+  }
+  return null;
+}
+
+/**
+ * Extract a git SHA (7–40 hex chars) from a comment body.
+ * Prefers longer matches; ignores common false positives.
+ */
+function extractSha(text) {
+  if (!text) return null;
+  // Look for "SHA: abc1234" or "sha: abc" patterns first
+  const labelMatch = text.match(/\bSHA[:\s]+([0-9a-f]{7,40})\b/i);
+  if (labelMatch) return labelMatch[1];
+  // Fallback: any 40-char hex string
+  const longMatch = text.match(/\b([0-9a-f]{40})\b/);
+  if (longMatch) return longMatch[1];
+  // Short SHA (7-char) — less reliable but accepted
+  const shortMatch = text.match(/\b([0-9a-f]{7,8})\b/);
+  if (shortMatch) return shortMatch[1];
+  return null;
+}
+
+/**
+ * Extract root-cause identifiers from an issue description.
+ * Looks for:
+ *   - German/English line references: Z.384, Zeile 384, line 384
+ *   - Backtick-quoted code identifiers: `showDatePicker`
+ *   - File paths ending in .tsx/.ts/.css
+ *
+ * Returns { lineNumbers: number[], identifiers: string[], filePaths: string[] }
+ */
+function extractRootCauseHints(description) {
+  if (!description) return { lineNumbers: [], identifiers: [], filePaths: [] };
+
+  const lineNumbers = [];
+  const identifiers = new Set();
+  const filePaths = new Set();
+
+  // Line number references
+  for (const p of [/\bZ\.(\d+)\b/g, /\bZeile\s+(\d+)\b/gi, /\bline\s+(\d+)\b/gi, /\bZ(\d{3,})\b/g]) {
+    for (const m of description.matchAll(p)) {
+      lineNumbers.push(parseInt(m[1], 10));
+    }
+  }
+
+  // Backtick-quoted identifiers (camelCase or snake_case, ≥4 chars to reduce noise)
+  for (const m of description.matchAll(/`([a-zA-Z_][a-zA-Z0-9_]{3,})`/g)) {
+    identifiers.add(m[1]);
+  }
+
+  // File path mentions
+  for (const m of description.matchAll(/\b([\w/.-]+\.(?:tsx?|jsx?|css|scss|json|md))\b/g)) {
+    filePaths.add(m[1]);
+  }
+
+  return {
+    lineNumbers: [...new Set(lineNumbers)],
+    identifiers: [...identifiers],
+    filePaths: [...filePaths],
+  };
+}
+
+// ─── Validation checks ─────────────────────────────────────────────────────
+
+/**
+ * Check 1: PR-Sanity
+ * Verifies: merged=true, base.ref=develop, PR title/body mentions the issue identifier.
+ */
+async function checkPrSanity(prNumber, issueIdentifier) {
+  console.log(`\nCheck 1 (PR-Sanity PR #${prNumber})...`);
+
+  let pr;
+  try {
+    pr = await githubGet(`/repositories/${REPO_ID}/pulls/${prNumber}`);
+  } catch (e) {
+    return { pass: false, check: 1, reason: `PR #${prNumber} nicht abrufbar: ${e.message}` };
+  }
+
+  if (!pr.merged_at) {
+    return {
+      pass: false, check: 1,
+      reason: `PR #${prNumber} ist NICHT gemergt (state: ${pr.state}, merged_at: null). Done-Kommentar hat ungültige PR-Referenz.`,
+    };
+  }
+
+  if (pr.base.ref !== 'develop') {
+    return {
+      pass: false, check: 1,
+      reason: `PR #${prNumber} wurde in \`${pr.base.ref}\` gemergt, erwartet \`develop\`. Branch-Routing-Fehler.`,
+    };
+  }
+
+  const titleAndBody = `${pr.title || ''} ${pr.body || ''}`;
+  if (!titleAndBody.includes(issueIdentifier)) {
+    console.log(`  ⚠ PR #${prNumber} enthält Issue-ID ${issueIdentifier} nicht in Titel/Body`);
+    return {
+      pass: false, check: 1,
+      reason: `PR #${prNumber} referenziert Issue ${issueIdentifier} nicht in Titel oder Body. Falscher PR angegeben?`,
+    };
+  }
+
+  console.log(`  ✅ PR #${prNumber} gemergt in develop und referenziert ${issueIdentifier}`);
+  return { pass: true, check: 1, pr };
+}
+
+/**
+ * Check 2: Branch-Routing
+ * Verifies the SHA is reachable from develop (i.e., is in develop's history).
+ *
+ * compare/{base}...{head} status semantics:
+ *   "behind"    = head is behind base = base has commits head doesn't = head IS ancestor of base ✓
+ *   "identical" = head IS base HEAD ✓
+ *   "ahead"     = head has commits base doesn't = head NOT yet merged ✗
+ *   "diverged"  = head is on different branch ✗
+ */
+async function checkBranchRouting(sha) {
+  console.log(`\nCheck 2 (Branch-Routing SHA ${sha})...`);
+
+  let comparison;
+  try {
+    comparison = await githubGet(`/repositories/${REPO_ID}/compare/develop...${sha}`);
+  } catch (e) {
+    if (e.message.includes('404')) {
+      return {
+        pass: false, check: 2,
+        reason: `SHA ${sha} existiert nicht im Repository oder ist nicht erreichbar.`,
+      };
+    }
+    return { pass: false, check: 2, reason: `Branch-Routing-Check fehlgeschlagen: ${e.message}` };
+  }
+
+  const { status } = comparison;
+  if (status === 'behind' || status === 'identical') {
+    console.log(`  ✅ SHA ${sha} ist auf develop (compare status: ${status})`);
+    return { pass: true, check: 2 };
+  }
+
+  return {
+    pass: false, check: 2,
+    reason: `SHA ${sha} liegt NICHT auf develop (compare status: "${status}"). ${
+      status === 'ahead'
+        ? 'SHA ist noch nicht in develop gemergt.'
+        : 'SHA liegt auf einem anderen Branch (diverged).'
+    }`,
+  };
+}
+
+/**
+ * Check 3: Root-Cause-Line-Touched
+ * Verifies the PR diff touches files/lines/identifiers mentioned in the issue description.
+ * Non-fatal when no hints can be extracted (not all issues have explicit line refs).
+ */
+async function checkRootCauseLine(prNumber, hints) {
+  console.log(`\nCheck 3 (Root-Cause-Line PR #${prNumber})...`);
+
+  const { lineNumbers, identifiers, filePaths } = hints;
+
+  if (lineNumbers.length === 0 && identifiers.length === 0 && filePaths.length === 0) {
+    console.log(`  ⏭ Keine Root-Cause-Hints in Issue-Beschreibung — Check übersprungen`);
+    return { pass: true, check: 3, skipped: true };
+  }
+
+  console.log(`  Hints: lines=[${lineNumbers}] ids=[${identifiers.slice(0, 5)}] files=[${filePaths.slice(0, 5)}]`);
+
+  let prFiles;
+  try {
+    prFiles = await githubGet(`/repositories/${REPO_ID}/pulls/${prNumber}/files?per_page=100`);
+  } catch (e) {
+    console.log(`  ⚠ PR-Files nicht abrufbar (${e.message}) — Check übersprungen`);
+    return { pass: true, check: 3, skipped: true };
+  }
+
+  if (!Array.isArray(prFiles) || prFiles.length === 0) {
+    return {
+      pass: false, check: 3,
+      reason: `PR #${prNumber} enthält keine geänderten Dateien.`,
+    };
+  }
+
+  const changedFilenames = prFiles.map((f) => f.filename);
+  const allPatch = prFiles.map((f) => f.patch || '').join('\n');
+
+  // Check file path hints
+  const matchedFiles = filePaths.filter((fp) =>
+    changedFilenames.some((cf) => cf.includes(fp) || fp.includes(cf.split('/').pop()))
+  );
+
+  // Check identifier hints (in any patch context)
+  const matchedIds = identifiers.filter((id) => allPatch.includes(id));
+
+  // Check line number hints: look in hunk headers @@ -old +new for nearby lines
+  const matchedLines = lineNumbers.filter((ln) => {
+    for (let delta = -10; delta <= 10; delta++) {
+      if (new RegExp(`@@.*\\+${ln + delta}[, ]`).test(allPatch)) return true;
+    }
+    return false;
+  });
+
+  const anyMatched =
+    matchedFiles.length > 0 ||
+    matchedIds.length > 0 ||
+    matchedLines.length > 0;
+
+  if (!anyMatched) {
+    const hintSummary = [
+      filePaths.length > 0 ? `Dateien: ${filePaths.slice(0, 3).join(', ')}` : null,
+      identifiers.length > 0 ? `Identifier: ${identifiers.slice(0, 3).join(', ')}` : null,
+      lineNumbers.length > 0 ? `Zeilen: ${lineNumbers.slice(0, 3).join(', ')}` : null,
+    ].filter(Boolean).join(' | ');
+    return {
+      pass: false, check: 3,
+      reason: `Root-Cause-Hints (${hintSummary}) tauchen im Diff von PR #${prNumber} nicht auf. Geänderte Dateien: ${changedFilenames.slice(0, 5).join(', ')}`,
+    };
+  }
+
+  console.log(
+    `  ✅ Root-Cause-Hints im Diff: files=[${matchedFiles}] ids=[${matchedIds}] lines=[${matchedLines}]`
+  );
+  return { pass: true, check: 3 };
+}
+
+// ─── Rollback ──────────────────────────────────────────────────────────────
+
+async function rollback(issue, prNumber, sha, failures) {
+  const prLabel = prNumber ? `PR #${prNumber}` : '(kein PR)';
+  const shaLabel = sha ? `SHA \`${sha.slice(0, 7)}\`` : '(kein SHA)';
+
+  const failLines = failures.map((f) => `- **Check ${f.check}:** ${f.reason}`).join('\n');
+
+  const body = [
+    `<!-- fe-done-gate-v2:fail:${prNumber}:${sha ? sha.slice(0, 7) : 'nosha'} -->`,
+    `## ❌ FE-Done-Gate v2 FAIL — ${prLabel} | ${shaLabel}`,
+    '',
+    'Done-Transition zurückgerollt. Folgende Checks sind fehlgeschlagen:',
+    '',
+    failLines,
+    '',
+    '**Aktion erforderlich:** Issue zurück auf `in_progress`. Fix muss erneut implementiert, korrekt gemergt und verifiziert werden.',
+    '',
+    '_Gate: [GRAAAAAA-5799](/GRAAAAAA/issues/GRAAAAAA-5799) | Script: `scripts/fe-done-gate-v2.mjs`_',
+  ].join('\n');
+
+  if (DRY_RUN) {
+    console.log('[DRY RUN] würde rollback + Kommentar posten:');
+    console.log(body);
+    return;
+  }
+
+  await pcFetch('PATCH', `/api/issues/${issue.id}`, {
+    status: 'in_progress',
+    comment: body,
+  });
+
+  console.log(`✅ Issue ${ISSUE_IDENTIFIER} auf in_progress zurückgerollt`);
+  process.exit(1);
+}
+
+// ─── Main ──────────────────────────────────────────────────────────────────
+
+async function main() {
+  if (!GITHUB_TOKEN) throw new Error('GITHUB_TOKEN fehlt');
+  if (!PAPERCLIP_API_KEY) throw new Error('PAPERCLIP_API_KEY fehlt');
+  if (!ISSUE_IDENTIFIER) {
+    throw new Error('ISSUE_IDENTIFIER env var oder CLI-Argument erforderlich (z.B. GRAAAAAA-5797)');
+  }
+
+  console.log(`\n=== FE-Done-Gate v2 ===`);
+  console.log(`Issue: ${ISSUE_IDENTIFIER}${DRY_RUN ? ' [DRY RUN]' : ''}`);
+  if (CI_PR_NUMBER) console.log(`CI context: PR #${CI_PR_NUMBER}, SHA ${CI_SHA}`);
+
+  // Fetch the Paperclip issue
+  const issue = await pcFetch('GET', `/api/issues/${ISSUE_IDENTIFIER}`);
+  if (!issue) throw new Error(`Issue ${ISSUE_IDENTIFIER} nicht gefunden`);
+  console.log(`\nIssue: "${issue.title}" (status: ${issue.status})`);
+
+  // Fetch comments to find the done claim
+  const commentsResp = await pcFetch('GET', `/api/issues/${issue.id}/comments`);
+  const allComments = Array.isArray(commentsResp) ? commentsResp : (commentsResp?.comments || []);
+
+  // Find the most recent comment containing done-claim patterns
+  const donePatterns = [/\bgemergt\b/i, /\bmerged\b/i, /\bSHA[:\s]/i, /\bPR\s*#\d+/i, /Merged:/i];
+  const doneCandidates = allComments.filter((c) =>
+    c.body && donePatterns.some((p) => p.test(c.body))
+  );
+  const doneComment = doneCandidates[doneCandidates.length - 1];
+  const doneBody = doneComment?.body || '';
+
+  console.log(`\nDone-Kommentar: ${doneBody ? doneBody.slice(0, 200).replace(/\n/g, ' ') : '(keiner gefunden)'}`);
+
+  // Determine PR number and SHA — CI context overrides comment extraction
+  const prNumber = CI_PR_NUMBER ?? extractPrNumber(doneBody);
+  const sha = CI_SHA ?? extractSha(doneBody);
+
+  if (!prNumber) {
+    await rollback(issue, null, null, [
+      { pass: false, check: 'PR-Extraktion', reason: 'Kein PR-Nummer im Done-Kommentar gefunden. Format erwartet: "Merged: PR #NNN → develop | SHA: ..."' },
+    ]);
+    return;
+  }
+
+  if (!sha) {
+    await rollback(issue, prNumber, null, [
+      { pass: false, check: 'SHA-Extraktion', reason: 'Kein SHA im Done-Kommentar gefunden. Format erwartet: "SHA: <7-40 hex chars>"' },
+    ]);
+    return;
+  }
+
+  console.log(`\nExtracted: PR #${prNumber}, SHA ${sha}`);
+
+  // Extract root-cause hints from issue description
+  const hints = extractRootCauseHints(issue.description || '');
+
+  // Run all three checks in parallel
+  const results = await Promise.all([
+    checkPrSanity(prNumber, ISSUE_IDENTIFIER),
+    checkBranchRouting(sha),
+    checkRootCauseLine(prNumber, hints),
+  ]);
+
+  const failures = results.filter((r) => !r.pass);
+
+  if (failures.length === 0) {
+    console.log('\n✅ FE-Done-Gate v2: ALLE CHECKS BESTANDEN');
+    const passMarker = `<!-- fe-done-gate-v2:pass:${prNumber}:${sha.slice(0, 7)} -->`;
+    if (!allComments.some((c) => c.body?.includes(passMarker))) {
+      if (!DRY_RUN) {
+        await pcFetch('POST', `/api/issues/${issue.id}/comments`, {
+          body: `${passMarker}\n✅ **FE-Done-Gate v2 PASS** — PR #${prNumber} | SHA \`${sha.slice(0, 7)}\` | Alle 3 Checks bestanden.\n\n_Gate: [GRAAAAAA-5799](/GRAAAAAA/issues/GRAAAAAA-5799)_`,
+        });
+      } else {
+        console.log('[DRY RUN] würde PASS-Kommentar posten');
+      }
+    }
+    process.exit(0);
+  }
+
+  console.log(`\n❌ ${failures.length} Check(s) fehlgeschlagen`);
+  await rollback(issue, prNumber, sha, failures);
+}
+
+main().catch((err) => {
+  console.error('\n💥 FE-Done-Gate v2 fatal:', err.message);
+  process.exit(2);
+});
