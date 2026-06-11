@@ -2,6 +2,7 @@
 
 import { OfflineIndicator } from "@/components/offline-indicator";
 import { VoiceRecorder } from "@/components/organisms/VoiceRecorder";
+import { AIStreamingResponse } from "@/components/ai/AIStreamingResponse";
 import { docClient } from "@/lib/api/documentation";
 import { useEffect, useState } from "react";
 
@@ -76,6 +77,7 @@ export function SisActive({ patientId }: SisActiveProps) {
   const [success, setSuccess] = useState(false);
   const [mainProblem, setMainProblem] = useState("");
   const [showMeasures, setShowMeasures] = useState(false);
+  const [showAiSuggestion, setShowAiSuggestion] = useState(false);
 
   const [formData, setFormData] = useState<Record<string, FieldData>>(
     Object.fromEntries(
@@ -196,6 +198,27 @@ export function SisActive({ patientId }: SisActiveProps) {
       </div>
 
       {/* 6 Thematic Fields */}
+      <div data-ai-stream="true" className="mb-4">
+        <div className="flex items-center justify-between mb-3">
+          <h2 className="font-semibold text-gray-900 text-lg">Thematische Felder</h2>
+          <button
+            type="button"
+            onClick={() => setShowAiSuggestion(!showAiSuggestion)}
+            className="inline-flex items-center gap-2 px-4 py-2 bg-[length:200%_200%] text-white text-sm font-semibold rounded-lg hover:opacity-90 transition-opacity"
+            style={{
+              backgroundImage:
+                "linear-gradient(135deg, #FF006E, #FF4500, #FF9900, #FFD700, #00DD44, #00BBFF, #7B2FFF, #FF006E)",
+            }}
+          >
+            <span>KI-Vorschlag generieren</span>
+          </button>
+        </div>
+        {showAiSuggestion && (
+          <p className="text-sm text-gray-600 mb-3">
+            KI generiert Vorschläge basierend auf den eingegebenen Daten...
+          </p>
+        )}
+      </div>
       {SIS_FIELDS.map((field) => {
         const data = formData[field.id]!;
         return (

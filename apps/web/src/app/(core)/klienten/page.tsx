@@ -2103,9 +2103,16 @@ function VersorgungshistorieSection({ patientId }: { patientId: string }) {
       )}
 
       {!history?.interruptions || history.interruptions.length === 0 ? (
-        <p className="text-sm text-gray-500 bg-gray-50 rounded-lg p-4 text-center">
-          Noch keine Unterbrechungen erfasst
-        </p>
+        <EmptyState
+          emptyStateType="empty-list"
+          icon={Calendar}
+          title="Noch keine Unterbrechungen erfasst"
+          description="Füge die erste Unterbrechung hinzu um den Überblick zu behalten."
+          action={{
+            label: "+ Unterbrechung",
+            onClick: handleAdd,
+          }}
+        />
       ) : (
         <div className="bg-white border border-gray-200 rounded-lg overflow-hidden">
           <table className="min-w-full divide-y divide-gray-200">
