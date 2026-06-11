@@ -123,8 +123,7 @@ export class BillingClient {
     performedAt: string;
     quantity?: number;
   }) {
-    const response = await apiClient.post("/v1/billing/service-records", data);
-    return response.json() as Promise<{ data: ServiceRecord }>;
+    return apiClient.post<{ data: ServiceRecord }>("/v1/billing/service-records", data);
   }
 
   async listServiceRecords(filters?: {
@@ -139,18 +138,18 @@ export class BillingClient {
     if (filters?.status) params.append("status", filters.status);
     if (filters?.period) params.append("period", filters.period);
 
-    const response = await apiClient.get(`/v1/billing/service-records?${params}`);
-    return response.json() as Promise<{ data: ServiceRecord[] }>;
+    return apiClient.get<{ data: ServiceRecord[] }>(`/v1/billing/service-records?${params}`);
   }
 
   async getServiceRecord(id: string) {
-    const response = await apiClient.get(`/v1/billing/service-records/${id}`);
-    return response.json() as Promise<{ data: ServiceRecord }>;
+    return apiClient.get<{ data: ServiceRecord }>(`/v1/billing/service-records/${id}`);
   }
 
   async confirmServiceRecord(id: string) {
-    const response = await apiClient.patch(`/v1/billing/service-records/${id}/confirm`, {});
-    return response.json() as Promise<{ data: ServiceRecord }>;
+    return apiClient.patch<{ data: ServiceRecord }>(
+      `/v1/billing/service-records/${id}/confirm`,
+      {}
+    );
   }
 
   async deleteServiceRecord(id: string) {
@@ -160,24 +159,21 @@ export class BillingClient {
 
   // Billing Periods API
   async closeBillingPeriod(year: number, month: number) {
-    const response = await apiClient.post(`/v1/billing/periods/${year}/${month}/close`, {});
-    return response.json() as Promise<{
+    return apiClient.post<{
       data: BillingPeriod;
       claimsGenerated: number;
-    }>;
+    }>(`/v1/billing/periods/${year}/${month}/close`, {});
   }
 
   async listBillingPeriods(filters?: { status?: string }) {
     const params = new URLSearchParams();
     if (filters?.status) params.append("status", filters.status);
 
-    const response = await apiClient.get(`/v1/billing/periods?${params}`);
-    return response.json() as Promise<{ data: BillingPeriod[] }>;
+    return apiClient.get<{ data: BillingPeriod[] }>(`/v1/billing/periods?${params}`);
   }
 
   async getBillingPeriod(id: string) {
-    const response = await apiClient.get(`/v1/billing/periods/${id}`);
-    return response.json() as Promise<{ data: BillingPeriod }>;
+    return apiClient.get<{ data: BillingPeriod }>(`/v1/billing/periods/${id}`);
   }
 
   // Billing Claims API
@@ -197,32 +193,28 @@ export class BillingClient {
   }
 
   async getBillingClaim(id: string) {
-    const response = await apiClient.get(`/v1/billing/claims/${id}`);
-    return response.json() as Promise<{
+    return apiClient.get<{
       data: BillingClaim;
       positions: BillingPosition[];
-    }>;
+    }>(`/v1/billing/claims/${id}`);
   }
 
   async validateClaim(id: string) {
-    const response = await apiClient.post(`/v1/billing/claims/${id}/validate`, {});
-    return response.json() as Promise<{
+    return apiClient.post<{
       data: BillingClaim;
       errors: PlausibilityResult[];
-    }>;
+    }>(`/v1/billing/claims/${id}/validate`, {});
   }
 
   async getClaimPlausibility(id: string) {
-    const response = await apiClient.get(`/v1/billing/claims/${id}/plausibility`);
-    return response.json() as Promise<{ data: PlausibilityResult[] }>;
+    return apiClient.get<{ data: PlausibilityResult[] }>(`/v1/billing/claims/${id}/plausibility`);
   }
 
   async resolvePlausibilityError(claimId: string, resultId: string, overrideReason: string) {
-    const response = await apiClient.post(
+    return apiClient.post<{ data: PlausibilityResult }>(
       `/v1/billing/claims/${claimId}/plausibility/${resultId}/resolve`,
       { overrideReason }
     );
-    return response.json() as Promise<{ data: PlausibilityResult }>;
   }
 
   // DTA Export API
@@ -264,66 +256,66 @@ export class BillingClient {
 
   // Dispatch summary
   async getDispatchSummary(periodId: string) {
-    const response = await apiClient.get(`/v1/billing/periods/${periodId}/dispatch-summary`);
-    return response.json() as Promise<{
+    return apiClient.get<{
       totalRevenueCents: number;
       kostentraegerCount: number;
       caseCount: number;
       positionCount: number;
       periodLabel: string;
       kostentraeger: Array<{ ik: string; name: string }>;
-    }>;
+    }>(`/v1/billing/periods/${periodId}/dispatch-summary`);
   }
 
   // Payment Terms (Zahlungsziel)
   async getFactoringTerms() {
-    const response = await apiClient.get("/v1/billing/factoring/options");
-    return response.json() as Promise<{ data: FactoringOption[] }>;
+    return apiClient.get<{ data: FactoringOption[] }>("/v1/billing/factoring/options");
   }
 
   async setPaymentTerms(periodId: string, terms: PaymentTermsConfig) {
-    const response = await apiClient.post(`/v1/billing/periods/${periodId}/payment-terms`, terms);
-    return response.json() as Promise<{ data: PaymentTermsConfig }>;
+    return apiClient.post<{ data: PaymentTermsConfig }>(
+      `/v1/billing/periods/${periodId}/payment-terms`,
+      terms
+    );
   }
 
   // eLNW API (Elektronische Leistungsnachweise, §105 SGB XI)
   async getElnwSubmissions(periodId: string) {
-    const response = await apiClient.get(`/v1/billing/periods/${periodId}/elnw-submissions`);
-    return response.json() as Promise<{ data: ElnwSubmission[] }>;
+    return apiClient.get<{ data: ElnwSubmission[] }>(
+      `/v1/billing/periods/${periodId}/elnw-submissions`
+    );
   }
 
   async submitElnw(periodId: string, kostentraegerIk?: string) {
     const body = kostentraegerIk ? { kostentraegerIk } : {};
-    const response = await apiClient.post(`/v1/billing/periods/${periodId}/elnw-submissions`, body);
-    return response.json() as Promise<{ data: ElnwSubmission[] }>;
+    return apiClient.post<{ data: ElnwSubmission[] }>(
+      `/v1/billing/periods/${periodId}/elnw-submissions`,
+      body
+    );
   }
 
   // Batch DTA export for entire period
   async batchExportDTA(periodId: string) {
-    const response = await apiClient.post(`/v1/billing/periods/${periodId}/batch-export-dta`, {});
-    return response.json() as Promise<{
+    return apiClient.post<{
       jobs: Array<{ kostentraegerIk: string; claimId: string; jobId: string }>;
-    }>;
+    }>(`/v1/billing/periods/${periodId}/batch-export-dta`, {});
   }
 
   async getDTABatchJob(jobId: string) {
-    const response = await apiClient.get(`/v1/billing/dta-jobs/${jobId}`);
-    return response.json() as Promise<{
+    return apiClient.get<{
       jobId: string;
       kostentraegerIk: string;
       status: "queued" | "processing" | "done" | "failed";
       dtaFileId?: string;
       fileName?: string;
       errorMessage?: string;
-    }>;
+    }>(`/v1/billing/dta-jobs/${jobId}`);
   }
 
   async getLNStatus(year: number, month: number) {
-    const response = await apiClient.get(`/v1/billing/ln-status?year=${year}&month=${month}`);
-    return response.json() as Promise<{
+    return apiClient.get<{
       patients: LNStatusEntry[];
       summary: { ready: number; inProgress: number; incomplete: number };
-    }>;
+    }>(`/v1/billing/ln-status?year=${year}&month=${month}`);
   }
 }
 
