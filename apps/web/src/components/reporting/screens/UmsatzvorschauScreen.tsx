@@ -89,14 +89,18 @@ interface KpiCardProps {
 function KpiCard({ label, value, sub, trend, highlight }: KpiCardProps) {
   const trendIcon = trend === "up" ? "↑" : trend === "down" ? "↓" : null;
   const trendColor =
-    trend === "up" ? "text-green-600" : trend === "down" ? "text-red-500" : "text-gray-500";
+    trend === "up"
+      ? "text-[var(--color-success)]"
+      : trend === "down"
+        ? "text-[var(--color-danger)]"
+        : "text-gray-500";
 
   return (
     <div
-      className={`rounded-lg border p-5 shadow-sm flex flex-col gap-1 ${
+      className={`rounded-[8px] border p-5 shadow-[var(--elev-1)] flex flex-col gap-1 ${
         highlight
           ? "bg-primary-50 border-primary-200 dark:bg-primary-900/20 dark:border-primary-700"
-          : "bg-white border-gray-200 dark:bg-gray-800 dark:border-gray-700"
+          : "bg-[var(--surface-primary)] border-[var(--gray-200)]"
       }`}
     >
       <span className="text-[11px] font-medium text-gray-500 dark:text-gray-400 uppercase tracking-[0.04em]">

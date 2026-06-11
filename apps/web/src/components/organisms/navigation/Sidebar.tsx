@@ -204,7 +204,7 @@ export function Sidebar() {
                     <Link
                       href={item.href}
                       aria-current={active ? "page" : undefined}
-                      className={`flex items-center gap-3 h-11 px-4 text-sm font-medium transition-colors ${
+                      className={`flex items-center gap-3 h-11 px-4 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-[var(--brand-ink)] focus-visible:outline-offset-2 focus-visible:rounded-sm ${
                         active
                           ? "bg-brand-mist text-brand-ink border-l-[3px] border-brand-ink"
                           : "text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-[var(--surface-overlay)] border-l-[3px] border-transparent"
@@ -230,7 +230,7 @@ export function Sidebar() {
           {/* Zeitkonto Card — BG v1.0.16 Kap.06: 44px row height, hover elevation */}
           <button
             type="button"
-            className="h-11 px-3 flex items-center justify-between rounded hover:bg-brand-mist transition-all duration-120 ease-out cursor-pointer w-full hover:shadow-elev-1"
+            className="h-11 px-3 flex items-center justify-between rounded hover:bg-brand-mist transition-all duration-120 ease-out cursor-pointer w-full hover:shadow-elev-1 focus-visible:outline-2 focus-visible:outline-[var(--brand-ink)] focus-visible:outline-offset-2 focus-visible:rounded-sm"
             aria-label="Zeitkonto öffnen"
           >
             <div className="flex items-center gap-2">
@@ -245,7 +245,7 @@ export function Sidebar() {
           {/* Urlaub Card */}
           <button
             type="button"
-            className="h-11 px-3 flex items-center justify-between rounded hover:bg-brand-mist transition-all duration-120 ease-out cursor-pointer w-full hover:shadow-elev-1"
+            className="h-11 px-3 flex items-center justify-between rounded hover:bg-brand-mist transition-all duration-120 ease-out cursor-pointer w-full hover:shadow-elev-1 focus-visible:outline-2 focus-visible:outline-[var(--brand-ink)] focus-visible:outline-offset-2 focus-visible:rounded-sm"
             aria-label="Urlaub öffnen"
           >
             <div className="flex items-center gap-2">
