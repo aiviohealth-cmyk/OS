@@ -2,7 +2,6 @@
 
 import { HierarchyDropdown } from "@/components/molecules/HierarchyDropdown";
 import { Logo } from "@/components/atoms/Logo";
-import { RechteprofilBadge } from "@/components/ui/RechteprofilBadge";
 import { useAuth } from "@/hooks/useAuth";
 import { ROLES } from "@/lib/auth";
 import Link from "next/link";
@@ -158,17 +157,6 @@ const EXTENDED_NAV_GROUPS: NavGroup[] = [
   },
 ];
 
-function mapRoleToMarker(role: string): "GF" | "PDL" | "PFK" | "PHK" | "VW" {
-  const roleMap: Record<string, "GF" | "PDL" | "PFK" | "PHK" | "VW"> = {
-    admin: "GF",
-    coordinator: "PDL",
-    caregiver: "PFK",
-    pflegehilfe: "PHK",
-    billing: "VW",
-  };
-  return roleMap[role] || "VW";
-}
-
 export function Sidebar() {
   const pathname = usePathname();
   const { user } = useAuth();
@@ -176,16 +164,17 @@ export function Sidebar() {
   const isExtended = user && (user.role === ROLES.GF || user.role === ROLES.PDL);
   const groups = isExtended ? EXTENDED_NAV_GROUPS : NAV_GROUPS;
 
-  const roleMarker = user ? mapRoleToMarker(user.role) : null;
-
-  const initials = user
-    ? `${user.firstName?.[0] ?? ""}${user.lastName?.[0] ?? ""}`.toUpperCase()
-    : "?";
-
   return (
     <aside className="w-[var(--sidebar-width)] h-screen sticky top-0 bg-white dark:bg-[var(--surface-raised)] border-r border-gray-200 dark:border-[var(--surface-overlay)] flex flex-col shrink-0">
+      {/* Logo — h-14 aligns with TopBar height */}
+      <div className="h-14 px-4 flex items-center border-b border-gray-200 dark:border-[var(--surface-overlay)] shrink-0">
+        <Link href="/dashboard">
+          <Logo className="h-8 w-auto" variant="product" />
+        </Link>
+      </div>
+
       {/* Tenant Picker Header - 44px height */}
-      <div className="h-[44px] px-4 border-b border-gray-200 dark:border-[var(--surface-overlay)] flex items-center">
+      <div className="h-[44px] px-4 border-b border-gray-200 dark:border-[var(--surface-overlay)] flex items-center shrink-0">
         <HierarchyDropdown />
       </div>
 
@@ -257,26 +246,6 @@ export function Sidebar() {
             <span className="text-[13px] font-semibold text-brand-ink">14/28 Tage</span>
           </button>
         </div>
-      </div>
-
-      {/* Footer with User Info */}
-      <div className="p-4 border-t border-gray-200 dark:border-[var(--surface-overlay)]">
-        {user && (
-          <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-full bg-brand-ink text-white dark:text-[var(--surface-raised)] flex items-center justify-center text-sm font-semibold shrink-0">
-              {initials}
-            </div>
-            <div className="flex-1 min-w-0">
-              <p className="text-sm font-medium text-gray-900 dark:text-[var(--text-primary)] truncate">
-                {user.firstName} {user.lastName}
-              </p>
-              <div className="flex items-center gap-2">
-                <span className="text-xs text-gray-500">{user.role}</span>
-                {roleMarker && <RechteprofilBadge role={roleMarker} size="sm" />}
-              </div>
-            </div>
-          </div>
-        )}
       </div>
     </aside>
   );
