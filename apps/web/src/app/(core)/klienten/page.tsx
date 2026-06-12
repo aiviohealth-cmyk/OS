@@ -894,7 +894,7 @@ function StammdatenTab({
     "abrechnung-kv": true,
     "klinische-informationen": true,
     pflegegradhistorie: true,
-    versorgungshistorie: true,
+    unterbrechungen: true,
     "betreuung-vollmacht": true,
     "dsgvo-einwilligung": true,
   });
@@ -1332,14 +1332,14 @@ function StammdatenTab({
         <PflegegradVerlauf patientId={klient.id} />
       </AccordionSection>
 
-      {/* Section 7: Versorgungshistorie */}
+      {/* Section 7: Unterbrechungen */}
       <AccordionSection
-        id="versorgungshistorie"
-        title="Versorgungshistorie"
-        isOpen={openSections.versorgungshistorie}
-        onToggle={() => toggleSection("versorgungshistorie")}
+        id="unterbrechungen"
+        title="Unterbrechungen"
+        isOpen={openSections.unterbrechungen}
+        onToggle={() => toggleSection("unterbrechungen")}
       >
-        <VersorgungshistorieSection patientId={localKlient.id} />
+        <UnterbrechungenSection patientId={localKlient.id} />
       </AccordionSection>
     </div>
   );
@@ -1839,7 +1839,7 @@ function ChevronIcon({ className }: { className?: string }) {
   );
 }
 
-function VersorgungshistorieSection({ patientId }: { patientId: string }) {
+function UnterbrechungenSection({ patientId }: { patientId: string }) {
   const [isLoading, setIsLoading] = useState(true);
   const [history, setHistory] = useState<CareHistory | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -1985,7 +1985,7 @@ function VersorgungshistorieSection({ patientId }: { patientId: string }) {
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <h3 className="text-sm font-semibold text-gray-900">Versorgungshistorie</h3>
+          <h3 className="text-sm font-semibold text-gray-900">Unterbrechungen</h3>
           {history?.currentPeriod && (
             <>
               <span className="text-xs text-gray-500">
