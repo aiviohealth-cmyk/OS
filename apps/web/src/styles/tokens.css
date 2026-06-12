@@ -388,3 +388,12 @@
     transform: rotate(-35deg);
   }
 }
+
+/* KPI Card Base Class — BG v1.0.16 Kap.31 */
+.kpi-card {
+  transition: box-shadow 0.2s ease;
+}
+
+.kpi-card:hover {
+  box-shadow: 0 4px 12px rgba(10, 10, 15, 0.12);
+}

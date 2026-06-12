@@ -7,15 +7,17 @@ import {
   Euro,
   Download,
   FileText,
-  RotateCw,
   ChevronLeft,
   ChevronRight,
+  ChevronDown,
+  ArrowUp,
+  ArrowDown,
+  Calendar,
 } from "lucide-react";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { AivioDatePicker } from "@/components/ui/AivioDatePicker";
 import { MiniSparkline } from "@/components/reporting/atoms/MiniSparkline";
 import { useLoadingState } from "@/hooks/useLoadingState";
-import { format } from "date-fns";
 
 interface BillingOverviewScreenProps {
   year?: number;
@@ -209,11 +211,12 @@ export function BillingOverviewScreen({
               <button
                 type="button"
                 onClick={() => setIsDatePickerOpen(!isDatePickerOpen)}
-                className="px-4 py-2 bg-[var(--brand-mist)] text-[var(--brand-ink)] rounded hover:bg-gray-300 transition-colors min-h-[44px] flex items-center gap-2"
+                className="px-4 py-2 bg-[var(--brand-mist)] text-[var(--brand-ink)] rounded-lg hover:bg-gray-300 transition-colors min-h-[44px] flex items-center gap-2"
                 aria-label="Monat auswählen"
               >
+                <Calendar size={16} />
                 <span className="font-medium capitalize">{monthName}</span>
-                <ChevronLeft size={16} className="transform rotate-90" />
+                <ChevronDown size={16} />
               </button>
               {isDatePickerOpen && (
                 <>
@@ -259,39 +262,76 @@ export function BillingOverviewScreen({
           </div>
         ) : (
           <div className="grid grid-cols-2 gap-3">
-            <div className="p-3 bg-[var(--brand-mist)] rounded-lg border border-gray-200 relative overflow-hidden">
+            <div
+              className="kpi-card kpi-card--hero p-6 bg-white rounded-xl border-[var(--border-default)] relative overflow-hidden"
+              style={{ boxShadow: "var(--elev-2)" }}
+            >
               <div className="text-xs uppercase tracking-[0.04em] font-medium text-gray-600 mb-1">
                 Offene Forderungen
               </div>
-              <div className="text-[32px] font-bold text-[var(--brand-ink)] relative z-10">
+              <div className="text-[48px] font-extrabold text-[var(--brand-ink)] relative z-10 flex items-baseline gap-2">
                 {dashboard?.openClaims ?? 0}
+                <span className="text-[13px] font-semibold text-gray-500 flex items-center gap-0.5">
+                  <ArrowUp size={13} strokeWidth={2.5} />
+                  12 %
+                </span>
               </div>
-              <div className="absolute bottom-0 right-0 w-16 h-6 opacity-50">
+              <div className="absolute bottom-2 right-2 w-[120px] h-8">
                 <MiniSparkline data={sparklineData || []} color="var(--brand-ink)" />
               </div>
             </div>
-            <div className="p-3 bg-[var(--status-live-bg)] rounded-lg border border-[var(--status-live-border)]">
-              <div className="text-xs uppercase tracking-[0.04em] font-medium text-[var(--status-live-text)] mb-1">
+            <div
+              className="kpi-card p-4 bg-white rounded-lg border-[var(--border-default)] relative overflow-hidden"
+              style={{ boxShadow: "var(--elev-1)" }}
+            >
+              <div className="text-xs uppercase tracking-[0.04em] font-medium text-gray-600 mb-1">
                 Fehlerquote
               </div>
-              <div className="text-[32px] font-bold text-[var(--status-live-text)]">
+              <div className="text-[28px] font-semibold text-[var(--brand-ink)] relative z-10 flex items-baseline gap-2">
                 {((dashboard?.errorRate ?? 0) * 100).toFixed(1)}%
+                <span className="text-[13px] font-semibold text-gray-500 flex items-center gap-0.5">
+                  <ArrowDown size={13} strokeWidth={2.5} />
+                  +3 %
+                </span>
+              </div>
+              <div className="absolute bottom-2 right-2 w-[120px] h-8">
+                <MiniSparkline data={sparklineData || []} color="var(--brand-ink)" />
               </div>
             </div>
-            <div className="p-3 bg-[var(--status-waiting-bg)] rounded-lg border border-[var(--status-waiting-border)]">
-              <div className="text-xs uppercase tracking-[0.04em] font-medium text-[var(--status-waiting-text)] mb-1">
+            <div
+              className="kpi-card p-4 bg-white rounded-lg border-[var(--border-default)] relative overflow-hidden"
+              style={{ boxShadow: "var(--elev-1)" }}
+            >
+              <div className="text-xs uppercase tracking-[0.04em] font-medium text-gray-600 mb-1">
                 Ausstehende Kassen
               </div>
-              <div className="text-[32px] font-bold text-[var(--status-waiting-text)]">
+              <div className="text-[28px] font-semibold text-[var(--brand-ink)] relative z-10 flex items-baseline gap-2">
                 {dashboard?.awaitingCassettes ?? 0}
+                <span className="text-[13px] font-semibold text-gray-500 flex items-center gap-0.5">
+                  <ArrowUp size={13} strokeWidth={2.5} />
+                  +5 %
+                </span>
+              </div>
+              <div className="absolute bottom-2 right-2 w-[120px] h-8">
+                <MiniSparkline data={sparklineData || []} color="var(--brand-ink)" />
               </div>
             </div>
-            <div className="p-3 bg-[var(--status-conflict-bg)] rounded-lg border border-[var(--status-conflict-border)]">
-              <div className="text-xs uppercase tracking-[0.04em] font-medium text-[var(--status-conflict-text)] mb-1">
+            <div
+              className="kpi-card p-4 bg-white rounded-lg border-[var(--border-default)] relative overflow-hidden"
+              style={{ boxShadow: "var(--elev-1)" }}
+            >
+              <div className="text-xs uppercase tracking-[0.04em] font-medium text-gray-600 mb-1">
                 Abgelehnt
               </div>
-              <div className="text-[32px] font-bold text-[var(--status-conflict-text)]">
+              <div className="text-[28px] font-semibold text-[var(--brand-ink)] relative z-10 flex items-baseline gap-2">
                 {dashboard?.rejectedCount ?? 0}
+                <span className="text-[13px] font-semibold text-gray-500 flex items-center gap-0.5">
+                  <ArrowDown size={13} strokeWidth={2.5} />
+                  -2 %
+                </span>
+              </div>
+              <div className="absolute bottom-2 right-2 w-[120px] h-8">
+                <MiniSparkline data={sparklineData || []} color="var(--brand-ink)" />
               </div>
             </div>
           </div>
