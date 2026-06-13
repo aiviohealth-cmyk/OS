@@ -88,7 +88,7 @@ export function TopBar({ onMenuOpen }: TopBarProps) {
       </header>
 
       {/* Desktop TopBar — hidden on mobile */}
-      <header className="h-14 border-b border-gray-200 dark:border-[var(--surface-overlay)] bg-white dark:bg-[var(--surface-raised)] shrink-0 hidden md:flex">
+      <header className="h-14 bg-white dark:bg-[var(--surface-raised)] shrink-0 hidden md:flex">
         {/* Brand Column spacer (260px = Sidebar width) — logo now lives in Sidebar */}
         <div className="w-[260px] shrink-0 border-r border-gray-200 dark:border-[var(--surface-overlay)]" />
 
