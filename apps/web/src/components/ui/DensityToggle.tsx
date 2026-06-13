@@ -38,7 +38,7 @@ export function DensityToggle() {
         aria-label="Ansichts-Dichte ändern"
         aria-haspopup="menu"
         aria-expanded={isOpen}
-        className="h-9 px-3 rounded-lg bg-gray-100 dark:bg-[var(--surface-sunken)] border border-gray-200 dark:border-[var(--surface-overlay)] text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-[var(--surface-base)] transition-colors flex items-center gap-2"
+        className="h-9 px-3 rounded-lg bg-white dark:bg-[var(--surface-raised)] border border-gray-300 dark:border-[var(--surface-overlay)] text-sm text-[var(--text-primary)] hover:bg-gray-50 dark:hover:bg-[var(--surface-overlay)] transition-colors flex items-center gap-2"
       >
         <span>{DENSITY_OPTIONS.find((o) => o.id === density)?.label ?? density}</span>
         <ChevronDown className="w-4 h-4" aria-hidden="true" />

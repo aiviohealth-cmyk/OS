@@ -71,12 +71,16 @@ export function EmptyState({
     >
       {showIllustration && (
         <Icon
-          className={iconClassName ?? "h-20 w-20 md:h-[120px] md:w-[120px] text-[var(--brand-ink)]"}
+          className={
+            iconClassName ?? "h-20 w-20 md:h-[120px] md:w-[120px] text-[var(--text-primary)]"
+          }
           style={{ minWidth: "80px", minHeight: "80px" }}
         />
       )}
-      <h3 className="text-h3 font-semibold text-[var(--brand-ink)]">{title}</h3>
-      {description && <p className="text-body text-[var(--brand-slate)] max-w-md">{description}</p>}
+      <h3 className="text-h3 font-semibold text-[var(--text-primary)]">{title}</h3>
+      {description && (
+        <p className="text-body text-[var(--text-secondary)] max-w-md">{description}</p>
+      )}
       {filterPills.length > 0 && (
         <div className="flex flex-wrap gap-2 justify-center max-w-md">
           {filterPills.map((pill) => {

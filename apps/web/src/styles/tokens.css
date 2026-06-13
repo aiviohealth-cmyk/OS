@@ -298,7 +298,7 @@
 .dark {
   --brand-mist: #1f1f28;
   --surface-warm-1: #15151c;
-  --surface-warm-2: #1f1f28;
+  --surface-warm-2: #15151c; /* R8.1: matches --surface-warm-1 dark per R6 */
   --status-waiting-bg: #2a1a0a;
   --status-waiting-border: #c2410c;
   --status-waiting-text: #fdba74;

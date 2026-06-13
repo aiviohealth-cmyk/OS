@@ -235,7 +235,7 @@ export function DienstplanungScreen() {
               onClick={() => setActiveTab(tab.key)}
               className={`py-3 px-4 border-b-2 font-medium text-sm whitespace-nowrap transition-colors rounded-t-lg ${
                 activeTab === tab.key
-                  ? "border-gray-900 dark:border-white bg-gray-900 dark:bg-white text-white dark:text-brand-ink"
+                  ? "border-gray-900 dark:border-[var(--surface-overlay)] bg-gray-900 dark:bg-[var(--surface-raised)] text-white dark:text-[var(--text-primary)]"
                   : "border-transparent text-gray-700 dark:text-gray-300 hover:text-gray-900 dark:hover:text-gray-100 hover:border-gray-300 dark:hover:border-gray-600"
               }`}
             >
@@ -487,7 +487,7 @@ function MonatsansichtTab({
             onChange={(e) =>
               onDensityChange(e.target.value as "compact" | "comfortable" | "spacious")
             }
-            className="px-3 py-2 text-sm font-medium rounded-lg border border-gray-300 hover:bg-gray-50 bg-white"
+            className="px-3 py-2 text-sm font-medium rounded-lg border border-gray-300 dark:border-[var(--surface-overlay)] hover:bg-gray-50 dark:hover:bg-[var(--surface-overlay)] bg-white dark:bg-[var(--surface-raised)] text-gray-900 dark:text-[var(--text-primary)]"
             aria-label="Zeilenhöhe"
           >
             <option value="compact">Kompakt</option>
@@ -663,8 +663,8 @@ function TodayButton({
       disabled={isCurrentMonth}
       className={`px-3 py-2 text-sm font-medium rounded-lg border ${
         isCurrentMonth
-          ? "bg-brand-mist border-gray-200 text-brand-ink cursor-not-allowed"
-          : "bg-white border-gray-300 text-gray-700 hover:bg-gray-50"
+          ? "bg-brand-mist dark:bg-[var(--surface-raised)] border-gray-200 dark:border-[var(--surface-overlay)] text-[var(--text-primary)] dark:text-[var(--text-primary)] cursor-not-allowed"
+          : "bg-white dark:bg-[var(--surface-raised)] border-gray-300 dark:border-[var(--surface-overlay)] text-[var(--text-primary)] hover:bg-gray-50 dark:hover:bg-[var(--surface-overlay)]"
       }`}
       aria-label="Heute"
     >
