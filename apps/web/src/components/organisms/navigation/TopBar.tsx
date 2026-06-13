@@ -90,17 +90,17 @@ export function TopBar({ onMenuOpen }: TopBarProps) {
       {/* Desktop TopBar — hidden on mobile */}
       <header className="h-14 bg-white dark:bg-[var(--surface-raised)] shrink-0 hidden md:flex">
         {/* Brand Column spacer (260px = Sidebar width) — logo now lives in Sidebar */}
-        <div className="w-[260px] shrink-0 border-r border-gray-200 dark:border-[var(--surface-overlay)]" />
+        <div className="w-[260px] shrink-0" />
 
         {/* Main Column */}
-        <div className="flex-1 flex items-center px-4 gap-3">
+        <div className="flex-1 flex items-center">
           {/* Breadcrumb (left) */}
-          <div className="hidden md:flex items-center gap-2 text-sm shrink-0">
+          <div className="hidden md:flex items-center text-sm shrink-0">
             <Breadcrumb pathname={pathname} />
           </div>
 
           {/* Command Palette Trigger — flex-1 gives it the full remaining width */}
-          <div className="flex-1">
+          <div className="flex-1 flex items-center">
             <button
               type="button"
               aria-label="Schnellsuche öffnen"
@@ -114,19 +114,21 @@ export function TopBar({ onMenuOpen }: TopBarProps) {
           {/* Action Cluster (right) */}
           <div className="flex items-center gap-2">
             {/* Chats with badge */}
-            <button
-              type="button"
-              aria-label="Chats"
-              className="p-2 min-h-[36px] min-w-[36px] flex items-center justify-center rounded-lg hover:bg-gray-50 dark:hover:bg-[var(--surface-overlay)] transition-colors relative"
-            >
-              <MessageCircle
-                className="w-5 h-5 text-gray-600 dark:text-gray-400"
-                aria-hidden="true"
-              />
-              <span className="absolute -top-1 -right-1 min-w-[14px] h-4 px-1 bg-brand-ink rounded-full text-[10px] font-bold text-white dark:text-[var(--surface-raised)] flex items-center justify-center">
+            <div className="relative">
+              <button
+                type="button"
+                aria-label="Chats"
+                className="p-2 min-h-[36px] min-w-[36px] flex items-center justify-center rounded-lg hover:bg-gray-50 dark:hover:bg-[var(--surface-overlay)] transition-colors"
+              >
+                <MessageCircle
+                  className="w-5 h-5 text-gray-600 dark:text-gray-400"
+                  aria-hidden="true"
+                />
+              </button>
+              <span className="absolute top-0 right-0 min-w-[14px] h-4 px-1 bg-brand-ink rounded-full text-[10px] font-bold text-white dark:text-[var(--surface-raised)] flex items-center justify-center">
                 5
               </span>
-            </button>
+            </div>
 
             {/* Community */}
             <button
@@ -138,16 +140,18 @@ export function TopBar({ onMenuOpen }: TopBarProps) {
             </button>
 
             {/* Notifications with badge */}
-            <button
-              type="button"
-              aria-label="Benachrichtigungen"
-              className="relative p-2 min-h-[36px] min-w-[36px] flex items-center justify-center rounded-lg hover:bg-gray-50 dark:hover:bg-[var(--surface-overlay)] transition-colors"
-            >
-              <Bell className="w-5 h-5 text-gray-600 dark:text-gray-400" aria-hidden="true" />
-              <span className="absolute top-1 right-1 min-w-[14px] h-4 px-1 bg-[var(--color-danger)] rounded-full text-[10px] font-bold text-white flex items-center justify-center">
+            <div className="relative">
+              <button
+                type="button"
+                aria-label="Benachrichtigungen"
+                className="p-2 min-h-[36px] min-w-[36px] flex items-center justify-center rounded-lg hover:bg-gray-50 dark:hover:bg-[var(--surface-overlay)] transition-colors"
+              >
+                <Bell className="w-5 h-5 text-gray-600 dark:text-gray-400" aria-hidden="true" />
+              </button>
+              <span className="absolute top-0 right-0 min-w-[14px] h-4 px-1 bg-[var(--color-danger)] rounded-full text-[10px] font-bold text-white flex items-center justify-center">
                 3
               </span>
-            </button>
+            </div>
 
             {/* Atmender Ring (KI Trigger) */}
             <AtmenderRing size="md" />

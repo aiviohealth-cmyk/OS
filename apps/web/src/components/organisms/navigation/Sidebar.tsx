@@ -172,14 +172,14 @@ export function Sidebar() {
   return (
     <aside className="w-[var(--sidebar-width)] h-screen sticky top-0 bg-white dark:bg-[var(--surface-raised)] border-r border-gray-200 dark:border-[var(--surface-overlay)] flex flex-col shrink-0">
       {/* Logo — h-14 aligns with TopBar height */}
-      <div className="h-14 px-4 flex items-center border-b border-gray-200 dark:border-[var(--surface-overlay)] shrink-0">
+      <div className="h-14 px-4 flex items-center shrink-0">
         <Link href="/dashboard">
           <Logo className="h-8 w-auto" variant="product" />
         </Link>
       </div>
 
-      {/* Tenant Picker Header - 44px height */}
-      <div className="h-[44px] px-4 border-b border-gray-200 dark:border-[var(--surface-overlay)] flex items-center shrink-0">
+      {/* Tenant Picker Header - compact spacing */}
+      <div className="py-1 px-4 shrink-0">
         <HierarchyDropdown />
       </div>
 
@@ -216,7 +216,7 @@ export function Sidebar() {
       </nav>
 
       {/* Online/Sync Status - Bottom of Sidebar */}
-      <div className="px-4 pb-4 border-t border-gray-200 dark:border-[var(--surface-overlay)]">
+      <div className="mt-auto px-4 pb-4 pt-8 border-t border-gray-200 dark:border-[var(--surface-overlay)]">
         <div className="flex items-center gap-2">
           <span className="w-2 h-2 rounded-full bg-green-500" />
           <span className="text-xs text-gray-600 dark:text-gray-400">
