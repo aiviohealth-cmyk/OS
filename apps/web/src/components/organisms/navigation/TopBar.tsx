@@ -64,7 +64,7 @@ export function TopBar({ onMenuOpen }: TopBarProps) {
   return (
     <>
       {/* Mobile TopBar — 56px, Menu left / Logo center / Bell right */}
-      <header className="h-14 px-4 bg-white dark:bg-[var(--surface-raised)] border-b border-gray-200 dark:border-[var(--surface-overlay)] shrink-0 flex items-center justify-between md:hidden">
+      <header className="h-14 px-4 bg-white dark:bg-[var(--surface-raised)] shrink-0 flex items-center justify-between md:hidden">
         <button
           type="button"
           aria-label="Menü öffnen"

@@ -75,7 +75,7 @@ export function TopBar({ onMobileMenuClick }: TopBarProps) {
     : "?";
 
   return (
-    <header className="h-14 border-b border-gray-200 bg-white shrink-0 flex">
+    <header className="h-14 bg-white shrink-0 flex">
       {/* Brand Column (260px = Sidebar width) */}
       <div className="w-[260px] shrink-0 flex items-center px-4 border-r border-gray-200">
         <Link href="/dashboard">
