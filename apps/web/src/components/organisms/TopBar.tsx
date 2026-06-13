@@ -75,98 +75,35 @@ export function TopBar({ onMobileMenuClick }: TopBarProps) {
     : "?";
 
   return (
-    <header className="h-14 bg-white shrink-0 flex">
-      {/* Brand Column (260px = Sidebar width) */}
-      <div className="w-[260px] shrink-0 flex items-center px-4 border-r border-gray-200">
-        <Link href="/dashboard">
-          <Logo className="h-8 w-auto" variant="product" />
-        </Link>
-      </div>
+    <header className="h-16 bg-white shrink-0 flex px-6 gap-4">
+      {/* Brand Column (260px = Sidebar width) - empty per BG v1.0.17 */}
+      <div className="w-[260px] shrink-0 flex items-center border-r border-gray-200" />
 
       {/* Main Column */}
-      <div className="flex-1 flex items-center px-4 gap-3">
+      <div className="flex-1 flex items-center gap-3">
         {/* Command Palette Trigger (center) */}
         <div className="flex-1 max-w-md">
           <button
             type="button"
             aria-label="Schnellsuche öffnen"
-            className="w-full h-9 px-3 rounded-lg bg-gray-100 border border-gray-200 text-sm text-gray-500 hover:bg-gray-200 transition-colors flex items-center justify-between"
+            className="w-full h-10 px-4 rounded-lg bg-white border border-gray-200 text-sm text-gray-500 hover:bg-gray-50 transition-colors flex items-center justify-between"
           >
-            <span>Suchen — Klient:innen, Touren …</span>
-            <kbd className="text-xs text-gray-400">⌘K</kbd>
+            <span>Suchen — Klient:innen, Touren, Dokumente, Mitarbeiter:innen</span>
+            <kbd className="text-xs text-gray-400">K</kbd>
           </button>
         </div>
 
         {/* Action Cluster (right) */}
         <div className="flex items-center gap-2">
-          {/* Density Toggle (desktop only — mobile always spacious per Kap.27) */}
-          {!isMobile && (
-            <div className="relative" ref={densityMenuRef}>
-              <button
-                type="button"
-                aria-label="Ansichtsdichte ändern"
-                aria-haspopup="menu"
-                aria-expanded={densityMenuOpen}
-                onClick={() => setDensityMenuOpen((open) => !open)}
-                className="p-2 min-h-[36px] min-w-[36px] flex items-center justify-center rounded-lg hover:bg-gray-50 transition-colors"
-              >
-                <svg
-                  aria-hidden="true"
-                  className="w-5 h-5 text-gray-600"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                  strokeWidth={2}
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M4 6h16M4 10h16M4 14h16M4 18h16"
-                  />
-                </svg>
-              </button>
-              {densityMenuOpen && (
-                <div
-                  role="menu"
-                  className="absolute right-0 mt-2 w-44 bg-white rounded-xl border border-gray-200 shadow-lg py-1 z-50"
-                >
-                  <p className="px-4 py-2 text-xs font-semibold text-gray-400 uppercase tracking-wide">
-                    Ansichtsdichte
-                  </p>
-                  {DENSITY_MODES.map((mode) => (
-                    <button
-                      key={mode}
-                      type="button"
-                      role="menuitem"
-                      onClick={() => {
-                        setDensity(mode);
-                        setDensityMenuOpen(false);
-                      }}
-                      className={`w-full text-left px-4 py-2 text-sm transition-colors flex items-center gap-2 ${density === mode ? "text-brand-ink font-semibold bg-gray-50" : "text-gray-700 hover:bg-gray-50"}`}
-                    >
-                      <span
-                        className={`w-1.5 h-1.5 rounded-full shrink-0 ${density === mode ? "bg-brand-ink" : ""}`}
-                      />
-                      {DENSITY_LABELS[mode]}
-                    </button>
-                  ))}
-                </div>
-              )}
-            </div>
-          )}
-
-          {/* Mode Toggle */}
-          <ModeToggle />
-
-          {/* Chats */}
+          {/* Action buttons - 44x44 touch target per BG v1.0.17 */}
           <button
             type="button"
             aria-label="Chats"
-            className="p-2 min-h-[36px] min-w-[36px] flex items-center justify-center rounded-lg hover:bg-gray-50 transition-colors"
+            className="w-11 h-11 flex items-center justify-center rounded-lg hover:bg-gray-50 transition-colors"
           >
             <svg
               aria-hidden="true"
-              className="w-5 h-5 text-gray-600"
+              className="w-6 h-6 text-gray-600"
               fill="none"
               stroke="currentColor"
               viewBox="0 0 24 24"
@@ -180,15 +117,14 @@ export function TopBar({ onMobileMenuClick }: TopBarProps) {
             </svg>
           </button>
 
-          {/* Community */}
           <button
             type="button"
             aria-label="Community"
-            className="p-2 min-h-[36px] min-w-[36px] flex items-center justify-center rounded-lg hover:bg-gray-50 transition-colors"
+            className="w-11 h-11 flex items-center justify-center rounded-lg hover:bg-gray-50 transition-colors"
           >
             <svg
               aria-hidden="true"
-              className="w-5 h-5 text-gray-600"
+              className="w-6 h-6 text-gray-600"
               fill="none"
               stroke="currentColor"
               viewBox="0 0 24 24"
@@ -202,15 +138,14 @@ export function TopBar({ onMobileMenuClick }: TopBarProps) {
             </svg>
           </button>
 
-          {/* Notifications with badge */}
           <button
             type="button"
             aria-label="Benachrichtigungen"
-            className="relative p-2 min-h-[36px] min-w-[36px] flex items-center justify-center rounded-lg hover:bg-gray-50 transition-colors"
+            className="relative w-11 h-11 flex items-center justify-center rounded-lg hover:bg-gray-50 transition-colors"
           >
             <svg
               aria-hidden="true"
-              className="w-5 h-5 text-gray-600"
+              className="w-6 h-6 text-gray-600"
               fill="none"
               stroke="currentColor"
               viewBox="0 0 24 24"
@@ -225,10 +160,9 @@ export function TopBar({ onMobileMenuClick }: TopBarProps) {
             <span className="absolute top-1 right-1 w-2 h-2 bg-[var(--color-danger)] rounded-full" />
           </button>
 
-          {/* Atmender Ring (KI Trigger) - kanonisches PNG Asset */}
           <AtmenderRing size="md" />
 
-          {/* User Avatar Dropdown */}
+          {/* User Avatar - pill shape per BG v1.0.17 */}
           <div className="relative" ref={menuRef}>
             <button
               type="button"
@@ -236,9 +170,17 @@ export function TopBar({ onMobileMenuClick }: TopBarProps) {
               aria-label="Nutzermenü öffnen"
               aria-haspopup="menu"
               aria-expanded={menuOpen}
-              className="w-9 h-9 rounded-full bg-brand-ink text-white flex items-center justify-center text-sm font-semibold hover:bg-brand-slate transition-colors"
+              className="h-11 pl-1 pr-3 rounded-full bg-brand-ink text-white flex items-center gap-2 hover:bg-brand-slate transition-colors"
             >
-              {initials}
+              <div className="w-9 h-9 rounded-full bg-white text-brand-ink flex items-center justify-center text-sm font-semibold">
+                {initials}
+              </div>
+              <div className="flex flex-col items-start">
+                <span className="text-[13px] font-semibold leading-tight">
+                  {user?.firstName} {user?.lastName}
+                </span>
+                <span className="text-[11px] text-gray-400 leading-tight">{user?.role}</span>
+              </div>
             </button>
 
             {menuOpen && (

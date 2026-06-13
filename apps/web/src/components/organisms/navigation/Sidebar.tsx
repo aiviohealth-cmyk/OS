@@ -169,17 +169,19 @@ export function Sidebar() {
   const isExtended = user && (user.role === ROLES.GF || user.role === ROLES.PDL);
   const groups = isExtended ? EXTENDED_NAV_GROUPS : NAV_GROUPS;
 
+  const initials = user
+    ? `${user.firstName?.[0] ?? ""}${user.lastName?.[0] ?? ""}`.toUpperCase()
+    : "?";
+
   return (
     <aside className="w-[var(--sidebar-width)] h-screen sticky top-0 bg-white dark:bg-[var(--surface-raised)] border-r border-gray-200 dark:border-[var(--surface-overlay)] flex flex-col shrink-0">
-      {/* Logo — h-14 aligns with TopBar height */}
+      {/* Logo - per BG v1.0.17 */}
       <div className="h-14 px-4 flex items-center shrink-0">
-        <Link href="/dashboard">
-          <Logo className="h-8 w-auto" variant="product" />
-        </Link>
+        <Logo className="h-8 w-auto" variant="product" />
       </div>
 
-      {/* Tenant Picker Header - compact spacing */}
-      <div className="py-1 px-4 shrink-0">
+      {/* Tenant Picker - per BG v1.0.17 */}
+      <div className="h-[44px] px-4 border-b border-gray-200 dark:border-[var(--surface-overlay)] flex items-center shrink-0">
         <HierarchyDropdown />
       </div>
 
@@ -215,14 +217,21 @@ export function Sidebar() {
         ))}
       </nav>
 
-      {/* Online/Sync Status - Bottom of Sidebar */}
-      <div className="mt-auto px-4 pb-4 pt-8 border-t border-gray-200 dark:border-[var(--surface-overlay)]">
-        <div className="flex items-center gap-2">
-          <span className="w-2 h-2 rounded-full bg-green-500" />
-          <span className="text-xs text-gray-600 dark:text-gray-400">
-            Online – synchronisiert vor 12 s
-          </span>
-        </div>
+      {/* User Profile Footer - per BG v1.0.17 */}
+      <div className="mt-auto px-4 pb-4 pt-2 border-t border-gray-200 dark:border-[var(--surface-overlay)]">
+        {user && (
+          <div className="flex items-center gap-3">
+            <div className="w-9 h-9 rounded-full bg-brand-ink text-white flex items-center justify-center text-sm font-semibold shrink-0">
+              {initials}
+            </div>
+            <div className="flex-1 min-w-0">
+              <p className="text-sm font-medium text-gray-900 dark:text-[var(--text-primary)] truncate">
+                {user.firstName} {user.lastName}
+              </p>
+              <p className="text-xs text-gray-500 truncate">{user.role}</p>
+            </div>
+          </div>
+        )}
       </div>
     </aside>
   );

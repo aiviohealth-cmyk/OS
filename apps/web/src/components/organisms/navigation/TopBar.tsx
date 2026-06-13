@@ -88,10 +88,7 @@ export function TopBar({ onMenuOpen }: TopBarProps) {
       </header>
 
       {/* Desktop TopBar — hidden on mobile */}
-      <header className="h-14 border-b border-gray-200 dark:border-[var(--surface-overlay)] bg-white dark:bg-[var(--surface-raised)] shrink-0 hidden md:flex">
-        {/* Brand Column spacer — removed w-[260px] to eliminate 276px gap (GRAAAAAA-6034 Delta 2) */}
-        <div className="w-0 shrink-0" />
-
+      <header className="h-16 border-b border-gray-200 dark:border-[var(--surface-overlay)] bg-white dark:bg-[var(--surface-raised)] shrink-0 hidden md:flex px-6 gap-4">
         {/* Main Column */}
         <div className="flex-1 flex items-center">
           {/* Command Palette Trigger — flex-1 gives it the full remaining width */}
@@ -99,7 +96,7 @@ export function TopBar({ onMenuOpen }: TopBarProps) {
             <button
               type="button"
               aria-label="Schnellsuche öffnen"
-              className="w-full h-9 px-3 rounded-lg bg-gray-100 dark:bg-[var(--surface-sunken)] border border-gray-200 dark:border-[var(--surface-overlay)] text-sm text-gray-500 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-[var(--surface-base)] transition-colors flex items-center justify-between"
+              className="w-full h-10 px-4 rounded-lg bg-white dark:bg-[var(--surface-base)] border border-gray-200 dark:border-[var(--surface-overlay)] text-sm text-gray-500 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-[var(--surface-raised)] transition-colors flex items-center justify-between"
             >
               <span>Suchen — Klient:innen, Touren …</span>
               <kbd className="text-xs text-gray-400">⌘K</kbd>
@@ -113,7 +110,7 @@ export function TopBar({ onMenuOpen }: TopBarProps) {
               <button
                 type="button"
                 aria-label="Chats"
-                className="p-2 min-h-[36px] min-w-[36px] flex items-center justify-center rounded-lg hover:bg-gray-50 dark:hover:bg-[var(--surface-overlay)] transition-colors"
+                className="w-11 h-11 flex items-center justify-center rounded-lg hover:bg-gray-50 dark:hover:bg-[var(--surface-overlay)] transition-colors"
               >
                 <MessageCircle
                   className="w-5 h-5 text-gray-600 dark:text-gray-400"
@@ -129,7 +126,7 @@ export function TopBar({ onMenuOpen }: TopBarProps) {
             <button
               type="button"
               aria-label="Community"
-              className="p-2 min-h-[36px] min-w-[36px] flex items-center justify-center rounded-lg hover:bg-gray-50 dark:hover:bg-[var(--surface-overlay)] transition-colors"
+              className="w-11 h-11 flex items-center justify-center rounded-lg hover:bg-gray-50 dark:hover:bg-[var(--surface-overlay)] transition-colors"
             >
               <Users className="w-5 h-5 text-gray-600 dark:text-gray-400" aria-hidden="true" />
             </button>
@@ -139,7 +136,7 @@ export function TopBar({ onMenuOpen }: TopBarProps) {
               <button
                 type="button"
                 aria-label="Benachrichtigungen"
-                className="p-2 min-h-[36px] min-w-[36px] flex items-center justify-center rounded-lg hover:bg-gray-50 dark:hover:bg-[var(--surface-overlay)] transition-colors"
+                className="w-11 h-11 flex items-center justify-center rounded-lg hover:bg-gray-50 dark:hover:bg-[var(--surface-overlay)] transition-colors"
               >
                 <Bell className="w-5 h-5 text-gray-600 dark:text-gray-400" aria-hidden="true" />
               </button>
@@ -159,16 +156,18 @@ export function TopBar({ onMenuOpen }: TopBarProps) {
                 aria-label="Profil-Menü öffnen"
                 aria-haspopup="menu"
                 aria-expanded={menuOpen}
-                className="flex items-center gap-2 p-2 rounded-lg border border-gray-200 dark:border-[var(--surface-overlay)] bg-white dark:bg-[var(--surface-overlay)] hover:bg-gray-50 dark:hover:bg-[var(--surface-raised)] transition-colors"
+                className="flex items-center gap-2 h-11 pl-1 pr-3 rounded-lg border border-gray-200 dark:border-[var(--surface-overlay)] bg-white dark:bg-[var(--surface-overlay)] hover:bg-gray-50 dark:hover:bg-[var(--surface-raised)] transition-colors"
               >
-                <div className="w-7 h-7 rounded-full bg-brand-slate text-white flex items-center justify-center text-xs font-semibold">
+                <div className="w-9 h-9 rounded-full bg-brand-slate text-white flex items-center justify-center text-xs font-semibold shrink-0">
                   {initials}
                 </div>
                 <div className="flex flex-col text-left">
-                  <span className="text-sm font-semibold text-gray-900 dark:text-[var(--text-primary)]">
+                  <span className="text-[13px] font-semibold leading-tight text-gray-900 dark:text-[var(--text-primary)]">
                     {user?.firstName} {user?.lastName}
                   </span>
-                  <span className="text-xs text-gray-500 dark:text-gray-400">{user?.role}</span>
+                  <span className="text-[11px] text-gray-500 dark:text-gray-400 leading-tight">
+                    {user?.role}
+                  </span>
                 </div>
               </button>
 
