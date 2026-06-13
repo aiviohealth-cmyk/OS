@@ -18,7 +18,6 @@ import {
   UserCheck,
   Truck,
 } from "lucide-react";
-import { Logo } from "@/components/atoms/Logo";
 import { HierarchyDropdown } from "@/components/molecules/HierarchyDropdown";
 
 interface NavItem {
@@ -182,8 +181,10 @@ export function Sidebar() {
         D4: No Profile-Block in Sidebar footer (Profile only in header UserMenu)
       */}
       {/* D1: Logo at top of Sidebar */}
-      <div className="p-4 border-b border-gray-200 dark:border-[var(--surface-overlay)]">
-        <Logo className="h-10 w-auto" variant="product" />
+      <div className="h-14 px-4 border-b border-gray-200 dark:border-[var(--surface-overlay)] flex items-center shrink-0">
+        <Link href="/dashboard">
+          <img src="/logo.png" alt="AIvio care" className="h-8 w-auto" />
+        </Link>
       </div>
 
       {/* D3: Mandantenwahl under Logo */}

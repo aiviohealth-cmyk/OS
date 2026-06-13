@@ -15,7 +15,9 @@ export function SearchBar() {
             aria-label="Suchen"
           />
         </div>
-        <kbd className="text-xs text-gray-400 shrink-0">K</kbd>
+        <kbd className="px-1.5 py-0.5 text-xs font-medium text-gray-500 bg-gray-100 dark:bg-[var(--surface-overlay)] border border-gray-200 dark:border-gray-700 rounded shrink-0">
+          K
+        </kbd>
       </div>
     </div>
   );
