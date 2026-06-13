@@ -18,6 +18,8 @@ import {
   UserCheck,
   Truck,
 } from "lucide-react";
+import { Logo } from "@/components/atoms/Logo";
+import { HierarchyDropdown } from "@/components/molecules/HierarchyDropdown";
 
 interface NavItem {
   href: string;
@@ -173,6 +175,22 @@ export function Sidebar() {
 
   return (
     <aside className="w-[var(--sidebar-width)] h-screen sticky top-0 bg-white dark:bg-[var(--surface-raised)] border-r border-gray-200 dark:border-[var(--surface-overlay)] flex flex-col shrink-0">
+      {/* 
+        App-Chrome Deltas (GRAAAAAA-5869):
+        D1: Logo at top of Sidebar (first element)
+        D3: Mandantenwahl directly under Logo
+        D4: No Profile-Block in Sidebar footer (Profile only in header UserMenu)
+      */}
+      {/* D1: Logo at top of Sidebar */}
+      <div className="p-4 border-b border-gray-200 dark:border-[var(--surface-overlay)]">
+        <Logo className="h-10 w-auto" variant="product" />
+      </div>
+
+      {/* D3: Mandantenwahl under Logo */}
+      <div className="px-4 py-3 border-b border-gray-200 dark:border-[var(--surface-overlay)]">
+        <HierarchyDropdown />
+      </div>
+
       {/* Navigation Groups */}
       <nav className="flex-1 overflow-y-auto py-4">
         {groups.map((group) => (

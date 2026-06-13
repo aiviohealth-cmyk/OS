@@ -1,68 +1,21 @@
 "use client";
 
-import { useAuth } from "@/hooks/useAuth";
-import { ROLES, clearAuth } from "@/lib/auth";
-import { apiClient } from "@/lib/api/client";
 import { AtmenderRing } from "@/components/atoms/AtmenderRing/AtmenderRing";
-import { HierarchyDropdown } from "@/components/molecules/HierarchyDropdown";
-import { useDensity } from "@/contexts/DensityContext";
-import { useTheme } from "@/components/providers/ThemeProvider";
-import { Bell, Menu, MessageCircle, Users, LogOut, Sun, Moon, Search } from "lucide-react";
-import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
-
-const DENSITY_OPTIONS = [
-  { id: "compact", label: "Kompakt" },
-  { id: "comfortable", label: "Komfortabel" },
-  { id: "spacious", label: "Geräumig" },
-] as const;
+import { UserMenu } from "@/components/organisms/UserMenu";
+import { SearchBar } from "@/components/organisms/SearchBar";
+import { Bell, Menu, MessageCircle, Users } from "lucide-react";
+import { usePathname } from "next/navigation";
 
 interface TopBarProps {
   onMenuOpen?: () => void;
 }
 
 export function TopBar({ onMenuOpen }: TopBarProps) {
-  const { user } = useAuth();
   const pathname = usePathname();
-  const router = useRouter();
-  const [menuOpen, setMenuOpen] = useState(false);
-  const menuRef = useRef<HTMLDivElement>(null);
-  const { density, setDensity } = useDensity();
-  const { theme, setTheme } = useTheme();
-
-  useEffect(() => {
-    if (!menuOpen) return;
-    function handleClickOutside(e: MouseEvent) {
-      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
-        setMenuOpen(false);
-      }
-    }
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, [menuOpen]);
-
-  async function handleLogout() {
-    setMenuOpen(false);
-    const refreshToken =
-      typeof window !== "undefined" ? localStorage.getItem("refresh-token") : null;
-    if (refreshToken) {
-      try {
-        await apiClient.post("/api/v1/auth/logout", { refreshToken });
-      } catch {
-        // always clear local state regardless of server response
-      }
-    }
-    clearAuth();
-    router.push("/login");
-  }
-
-  const initials = user
-    ? `${user.firstName?.[0] ?? ""}${user.lastName?.[0] ?? ""}`.toUpperCase()
-    : "?";
 
   return (
     <>
-      {/* Mobile TopBar — 56px, Menu left / Logo center / Bell right */}
+      {/* Mobile TopBar — 56px, Menu left / Bell right */}
       <header className="h-14 px-4 bg-white dark:bg-[var(--surface-raised)] border-b border-gray-200 dark:border-[var(--surface-overlay)] shrink-0 flex items-center justify-between md:hidden">
         <button
           type="button"
@@ -72,10 +25,6 @@ export function TopBar({ onMenuOpen }: TopBarProps) {
         >
           <Menu className="w-6 h-6" aria-hidden="true" />
         </button>
-
-        <div className="shrink-0">
-          <HierarchyDropdown />
-        </div>
 
         <button
           type="button"
@@ -90,26 +39,8 @@ export function TopBar({ onMenuOpen }: TopBarProps) {
       <header className="h-16 border-b border-gray-200 dark:border-[var(--surface-overlay)] bg-white dark:bg-[var(--surface-raised)] shrink-0 hidden md:flex px-6 gap-4">
         {/* Main Column */}
         <div className="flex-1 flex items-center gap-4">
-          {/* Hierarchy Dropdown */}
-          <div className="shrink-0">
-            <HierarchyDropdown />
-          </div>
-
           {/* Full-width Search Input */}
-          <div className="flex-1 flex items-center">
-            <div className="w-full h-10 px-4 rounded-lg bg-white dark:bg-[var(--surface-base)] border border-gray-200 dark:border-[var(--surface-overlay)] text-sm text-gray-500 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-[var(--surface-raised)] transition-colors flex items-center justify-between">
-              <div className="flex items-center gap-2 flex-1">
-                <Search className="w-4 h-4 shrink-0" aria-hidden="true" />
-                <input
-                  type="text"
-                  placeholder="Suchen — Klient:innen, Touren, Dokumente, Mitarbeiter:innen"
-                  className="w-full bg-transparent outline-none text-sm placeholder-gray-500 dark:placeholder-gray-400"
-                  aria-label="Suchen"
-                />
-              </div>
-              <kbd className="text-xs text-gray-400 shrink-0">K</kbd>
-            </div>
-          </div>
+          <SearchBar />
 
           {/* Action Cluster (right) */}
           <div className="flex items-center gap-2">
@@ -157,104 +88,7 @@ export function TopBar({ onMenuOpen }: TopBarProps) {
             <AtmenderRing size="md" />
 
             {/* User Profile Dropdown */}
-            <div className="relative" ref={menuRef}>
-              <button
-                type="button"
-                onClick={() => setMenuOpen(!menuOpen)}
-                aria-label="Profil-Menü öffnen"
-                aria-haspopup="menu"
-                aria-expanded={menuOpen}
-                className="flex items-center gap-2 h-11 pl-1 pr-3 rounded-lg border border-gray-200 dark:border-[var(--surface-overlay)] bg-white dark:bg-[var(--surface-overlay)] hover:bg-gray-50 dark:hover:bg-[var(--surface-raised)] transition-colors"
-              >
-                <div className="w-9 h-9 rounded-full bg-brand-slate text-white flex items-center justify-center text-xs font-semibold shrink-0">
-                  {initials}
-                </div>
-                <div className="flex flex-col text-left">
-                  <span className="text-[13px] font-semibold leading-tight text-gray-900 dark:text-[var(--text-primary)]">
-                    {user?.firstName} {user?.lastName}
-                  </span>
-                  <span className="text-[11px] text-gray-500 dark:text-gray-400 leading-tight">
-                    {user?.role}
-                  </span>
-                </div>
-              </button>
-
-              {menuOpen && (
-                <div
-                  role="menu"
-                  className="absolute right-0 mt-2 w-64 bg-white dark:bg-[var(--surface-raised)] rounded-xl border border-gray-200 dark:border-[var(--surface-overlay)] shadow-lg z-50 overflow-hidden"
-                >
-                  {/* User info header */}
-                  <div className="px-4 py-3 border-b border-gray-200 dark:border-[var(--surface-overlay)]">
-                    <div className="flex items-center gap-3">
-                      <div className="w-9 h-9 rounded-full bg-brand-slate text-white flex items-center justify-center text-sm font-semibold shrink-0">
-                        {initials}
-                      </div>
-                      <div>
-                        <p className="text-sm font-semibold text-gray-900 dark:text-[var(--text-primary)]">
-                          {user?.firstName} {user?.lastName}
-                        </p>
-                        <p className="text-xs text-gray-500 dark:text-gray-400">{user?.role}</p>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Density selection (Fix 5) */}
-                  <div className="px-4 py-3 border-b border-gray-200 dark:border-[var(--surface-overlay)]">
-                    <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">
-                      Ansicht
-                    </p>
-                    <div className="flex gap-1">
-                      {DENSITY_OPTIONS.map((option) => (
-                        <button
-                          key={option.id}
-                          type="button"
-                          role="menuitem"
-                          onClick={() => setDensity(option.id)}
-                          className={`flex-1 py-1.5 text-xs rounded-lg transition-colors ${
-                            density === option.id
-                              ? "bg-brand-ink text-white font-semibold"
-                              : "bg-gray-100 dark:bg-[var(--surface-sunken)] text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-[var(--surface-base)]"
-                          }`}
-                        >
-                          {option.label}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-
-                  {/* Theme toggle (Fix 6) */}
-                  <div className="px-4 py-3 border-b border-gray-200 dark:border-[var(--surface-overlay)]">
-                    <button
-                      type="button"
-                      role="menuitem"
-                      onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-                      className="w-full flex items-center gap-3 py-1 text-sm text-gray-700 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white transition-colors"
-                    >
-                      {theme === "dark" ? (
-                        <Sun className="w-4 h-4" aria-hidden="true" />
-                      ) : (
-                        <Moon className="w-4 h-4" aria-hidden="true" />
-                      )}
-                      <span>{theme === "dark" ? "Light Mode" : "Dark Mode"}</span>
-                    </button>
-                  </div>
-
-                  {/* Logout */}
-                  <div className="py-1">
-                    <button
-                      type="button"
-                      role="menuitem"
-                      onClick={handleLogout}
-                      className="w-full flex items-center gap-3 px-4 py-2 text-sm text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors"
-                    >
-                      <LogOut className="w-4 h-4" aria-hidden="true" />
-                      <span>Abmelden</span>
-                    </button>
-                  </div>
-                </div>
-              )}
-            </div>
+            <UserMenu />
           </div>
         </div>
       </header>

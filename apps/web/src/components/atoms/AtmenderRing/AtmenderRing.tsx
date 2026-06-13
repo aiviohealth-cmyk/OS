@@ -28,6 +28,7 @@ export function AtmenderRing({ size = "md", onClick, className = "" }: AtmenderR
       aria-label="KI-Assistent öffnen"
       className={`relative overflow-hidden rounded-full ${sizeClasses[size]} ${shadowClasses[size]} ${className}`}
     >
+      {/* D7: Rainbow spin animation (6s) */}
       <div
         className="absolute inset-0 rounded-full"
         style={{
@@ -36,6 +37,7 @@ export function AtmenderRing({ size = "md", onClick, className = "" }: AtmenderR
           animation: prefersReducedMotion ? "none" : "spin 6s linear infinite",
         }}
       />
+      {/* D7: Breathe animation (2.4s) - KI idle pulse */}
       <div
         className="absolute inset-0 rounded-full"
         style={{
