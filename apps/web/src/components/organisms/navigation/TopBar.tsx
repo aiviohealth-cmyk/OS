@@ -89,8 +89,8 @@ export function TopBar({ onMenuOpen }: TopBarProps) {
 
       {/* Desktop TopBar — hidden on mobile */}
       <header className="h-14 border-b border-gray-200 dark:border-[var(--surface-overlay)] bg-white dark:bg-[var(--surface-raised)] shrink-0 hidden md:flex">
-        {/* Brand Column spacer (260px = Sidebar width) — logo now lives in Sidebar */}
-        <div className="w-[260px] shrink-0" />
+        {/* Brand Column spacer — removed w-[260px] to eliminate 276px gap (GRAAAAAA-6034 Delta 2) */}
+        <div className="w-0 shrink-0" />
 
         {/* Main Column */}
         <div className="flex-1 flex items-center">
@@ -148,7 +148,7 @@ export function TopBar({ onMenuOpen }: TopBarProps) {
               >
                 <Bell className="w-5 h-5 text-gray-600 dark:text-gray-400" aria-hidden="true" />
               </button>
-              <span className="absolute top-0 right-0 min-w-[14px] h-4 px-1 bg-[var(--color-danger)] rounded-full text-[10px] font-bold text-white flex items-center justify-center">
+              <span className="absolute -top-1 -right-1 min-w-[14px] h-4 px-1 bg-[var(--color-danger)] rounded-full text-[10px] font-bold text-white flex items-center justify-center">
                 3
               </span>
             </div>
