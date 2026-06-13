@@ -419,9 +419,15 @@ async function main() {
     const passMarker = `<!-- fe-done-gate-v2:pass:${prNumber}:${sha.slice(0, 7)} -->`;
     if (!allComments.some((c) => c.body?.includes(passMarker))) {
       if (!DRY_RUN) {
-        await pcFetch('POST', `/api/issues/${issue.id}/comments`, {
-          body: `${passMarker}\n✅ **FE-Done-Gate v2 PASS** — PR #${prNumber} | SHA \`${sha.slice(0, 7)}\` | Alle 3 Checks bestanden.\n\n_Gate: [GRAAAAAA-5799](/GRAAAAAA/issues/GRAAAAAA-5799)_`,
-        });
+        try {
+          await pcFetch('POST', `/api/issues/${issue.id}/comments`, {
+            body: `${passMarker}\n✅ **FE-Done-Gate v2 PASS** — PR #${prNumber} | SHA \`${sha.slice(0, 7)}\` | Alle 3 Checks bestanden.\n\n_Gate: [GRAAAAAA-5799](/GRAAAAAA/issues/GRAAAAAA-5799)_`,
+          });
+        } catch (e) {
+          // 403 = issue reassigned to another agent after done (e.g. UX-Review); pass-marker cannot be
+          // posted but all checks genuinely passed — gate result is PASS.
+          console.log(`  ⚠ Pass-Marker konnte nicht gepostet werden (${e.message.slice(0, 120)}) — Gate-Ergebnis bleibt PASS`);
+        }
       } else {
         console.log('[DRY RUN] würde PASS-Kommentar posten');
       }
