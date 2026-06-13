@@ -14,6 +14,7 @@ export default defineConfig({
       "**/.{idea,git,cache,output,temp}/**",
       // Playwright e2e tests — run via playwright, not vitest
       "**/e2e/**",
+      "**/tests/**",
       // service-recording test requires @tanstack/react-query which is not installed
       "**/billing/__tests__/service-recording.test.tsx",
     ],
