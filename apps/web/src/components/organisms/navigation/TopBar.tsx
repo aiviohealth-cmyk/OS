@@ -98,7 +98,7 @@ export function TopBar({ onMenuOpen }: TopBarProps) {
               aria-label="Schnellsuche öffnen"
               className="w-full h-10 px-4 rounded-lg bg-white dark:bg-[var(--surface-base)] border border-gray-200 dark:border-[var(--surface-overlay)] text-sm text-gray-500 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-[var(--surface-raised)] transition-colors flex items-center justify-between"
             >
-              <span>Suchen — Klient:innen, Touren …</span>
+              <span>Suchen — Klient:innen, Touren, Dokumente, Mitarbeiter:innen</span>
               <kbd className="text-xs text-gray-400">⌘K</kbd>
             </button>
           </div>

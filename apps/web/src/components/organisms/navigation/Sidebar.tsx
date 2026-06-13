@@ -216,23 +216,6 @@ export function Sidebar() {
           </div>
         ))}
       </nav>
-
-      {/* User Profile Footer - per BG v1.0.17 */}
-      <div className="mt-auto px-4 pb-4 pt-2 border-t border-gray-200 dark:border-[var(--surface-overlay)]">
-        {user && (
-          <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-full bg-brand-ink text-white flex items-center justify-center text-sm font-semibold shrink-0">
-              {initials}
-            </div>
-            <div className="flex-1 min-w-0">
-              <p className="text-sm font-medium text-gray-900 dark:text-[var(--text-primary)] truncate">
-                {user.firstName} {user.lastName}
-              </p>
-              <p className="text-xs text-gray-500 truncate">{user.role}</p>
-            </div>
-          </div>
-        )}
-      </div>
     </aside>
   );
 }
