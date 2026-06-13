@@ -1,5 +1,6 @@
 "use client";
 
+// SearchBar — D2 App-Chrome (GRAAAAAA-5869)
 import { Search } from "lucide-react";
 
 export function SearchBar() {
