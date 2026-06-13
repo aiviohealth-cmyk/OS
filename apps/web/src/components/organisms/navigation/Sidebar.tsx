@@ -10,19 +10,15 @@ import type { ReactNode } from "react";
 import {
   LayoutDashboard,
   Sun,
-  Bell,
   Users,
   Map as MapIcon,
   FileText,
   ClipboardCheck,
-  UserCheck,
   CalendarDays,
-  Euro,
   BarChart3,
-  Settings,
+  Euro,
+  UserCheck,
   Truck,
-  Clock,
-  TreePalm,
 } from "lucide-react";
 
 interface NavItem {
@@ -48,16 +44,10 @@ const NAV_GROUPS: NavGroup[] = [
         icon: <LayoutDashboard className="w-5 h-5" />,
       },
       { href: "/mein-tag", label: "Mein Tag", exact: false, icon: <Sun className="w-5 h-5" /> },
-      {
-        href: "/benachrichtigungen",
-        label: "Benachrichtigungen",
-        exact: false,
-        icon: <Bell className="w-5 h-5" />,
-      },
     ],
   },
   {
-    label: "PFLEGEPROZESS",
+    label: "PFLEGE",
     items: [
       {
         href: "/klienten",
@@ -65,18 +55,46 @@ const NAV_GROUPS: NavGroup[] = [
         exact: false,
         icon: <Users className="w-5 h-5" />,
       },
-      { href: "/planning", label: "Touren", exact: false, icon: <MapIcon className="w-5 h-5" /> },
       {
-        href: "/dokumentation",
-        label: "Dokumentation",
+        href: "/meine-touren",
+        label: "Meine Touren",
+        exact: false,
+        icon: <MapIcon className="w-5 h-5" />,
+      },
+      {
+        href: "/meine-qprs",
+        label: "Meine QPRs",
         exact: false,
         icon: <FileText className="w-5 h-5" />,
       },
+    ],
+  },
+  {
+    label: "PLANUNG",
+    items: [
       {
-        href: "/mdk-vorbereitung",
-        label: "MDK-Vorbereitung",
+        href: "/verordnungen",
+        label: "Verordnungen",
         exact: false,
         icon: <ClipboardCheck className="w-5 h-5" />,
+      },
+      {
+        href: "/tourenplanung",
+        label: "Tourenplanung",
+        exact: false,
+        icon: <MapIcon className="w-5 h-5" />,
+      },
+      {
+        href: "/dienstplanung",
+        label: "Dienstplanung",
+        exact: false,
+        icon: <CalendarDays className="w-5 h-5" />,
+      },
+      {
+        href: "/plan-ist",
+        label: "PLAN IST",
+        exact: false,
+        icon: <BarChart3 className="w-5 h-5" />,
       },
     ],
   },
@@ -84,56 +102,38 @@ const NAV_GROUPS: NavGroup[] = [
     label: "VERWALTUNG",
     items: [
       {
-        href: "/mitarbeitende",
-        label: "Mitarbeiter",
-        exact: false,
-        icon: <UserCheck className="w-5 h-5" />,
-      },
-      {
-        href: "/dienstplanung",
-        label: "Dienstplan",
-        exact: false,
-        icon: <CalendarDays className="w-5 h-5" />,
-      },
-      {
         href: "/abrechnung",
         label: "Abrechnung",
         exact: false,
         icon: <Euro className="w-5 h-5" />,
       },
       {
-        href: "/reporting",
-        label: "Reports",
+        href: "/mitarbeitende",
+        label: "Mitarbeiter:innen",
         exact: false,
-        icon: <BarChart3 className="w-5 h-5" />,
+        icon: <UserCheck className="w-5 h-5" />,
       },
       {
-        href: "/settings/mein-pflegedienst",
-        label: "Einstellungen",
+        href: "/fuhrpark",
+        label: "Fuhrpark",
         exact: false,
-        icon: <Settings className="w-5 h-5" />,
+        icon: <Truck className="w-5 h-5" />,
+      },
+      {
+        href: "/auswertungen",
+        label: "Auswertungen",
+        exact: false,
+        icon: <BarChart3 className="w-5 h-5" />,
       },
     ],
   },
 ];
 
 const EXTENDED_NAV_GROUPS: NavGroup[] = [
-  ...NAV_GROUPS.slice(0, 2),
+  ...NAV_GROUPS.slice(0, 3),
   {
     label: "VERWALTUNG",
     items: [
-      {
-        href: "/mitarbeitende",
-        label: "Mitarbeiter",
-        exact: false,
-        icon: <UserCheck className="w-5 h-5" />,
-      },
-      {
-        href: "/dienstplanung",
-        label: "Dienstplan",
-        exact: false,
-        icon: <CalendarDays className="w-5 h-5" />,
-      },
       {
         href: "/abrechnung",
         label: "Abrechnung",
@@ -141,17 +141,22 @@ const EXTENDED_NAV_GROUPS: NavGroup[] = [
         icon: <Euro className="w-5 h-5" />,
       },
       {
-        href: "/reporting",
-        label: "Reports",
+        href: "/mitarbeitende",
+        label: "Mitarbeiter:innen",
+        exact: false,
+        icon: <UserCheck className="w-5 h-5" />,
+      },
+      {
+        href: "/fuhrpark",
+        label: "Fuhrpark",
+        exact: false,
+        icon: <Truck className="w-5 h-5" />,
+      },
+      {
+        href: "/auswertungen",
+        label: "Auswertungen",
         exact: false,
         icon: <BarChart3 className="w-5 h-5" />,
-      },
-      { href: "/fuhrpark", label: "Fuhrpark", exact: false, icon: <Truck className="w-5 h-5" /> },
-      {
-        href: "/settings/mein-pflegedienst",
-        label: "Einstellungen",
-        exact: false,
-        icon: <Settings className="w-5 h-5" />,
       },
     ],
   },
@@ -210,41 +215,13 @@ export function Sidebar() {
         ))}
       </nav>
 
-      {/* Schnellinfos Section — BG v1.0.16 Kap.06 */}
+      {/* Online/Sync Status - Bottom of Sidebar */}
       <div className="px-4 pb-4 border-t border-gray-200 dark:border-[var(--surface-overlay)]">
-        <h3 className="mb-2 text-xs font-bold text-gray-500 uppercase tracking-[0.08em]">
-          Schnellinfos
-        </h3>
-        <div className="flex flex-col gap-1">
-          {/* Zeitkonto Card — BG v1.0.16 Kap.06: 44px row height, hover elevation */}
-          <button
-            type="button"
-            className="h-11 px-3 flex items-center justify-between rounded hover:bg-brand-mist transition-all duration-120 ease-out cursor-pointer w-full hover:shadow-elev-1 focus-visible:outline-2 focus-visible:outline-[var(--brand-ink)] focus-visible:outline-offset-2 focus-visible:rounded-sm"
-            aria-label="Zeitkonto öffnen"
-          >
-            <div className="flex items-center gap-2">
-              <Clock className="w-4 h-4 text-gray-700 dark:text-gray-300" />
-              <span className="text-[11px] font-medium text-gray-700 dark:text-gray-300">
-                Zeitkonto
-              </span>
-            </div>
-            <span className="text-[13px] font-semibold text-brand-ink">+12:30 h</span>
-          </button>
-
-          {/* Urlaub Card */}
-          <button
-            type="button"
-            className="h-11 px-3 flex items-center justify-between rounded hover:bg-brand-mist transition-all duration-120 ease-out cursor-pointer w-full hover:shadow-elev-1 focus-visible:outline-2 focus-visible:outline-[var(--brand-ink)] focus-visible:outline-offset-2 focus-visible:rounded-sm"
-            aria-label="Urlaub öffnen"
-          >
-            <div className="flex items-center gap-2">
-              <TreePalm className="w-4 h-4 text-gray-700 dark:text-gray-300" />
-              <span className="text-[11px] font-medium text-gray-700 dark:text-gray-300">
-                Urlaub
-              </span>
-            </div>
-            <span className="text-[13px] font-semibold text-brand-ink">14/28 Tage</span>
-          </button>
+        <div className="flex items-center gap-2">
+          <span className="w-2 h-2 rounded-full bg-green-500" />
+          <span className="text-xs text-gray-600 dark:text-gray-400">
+            Online – synchronisiert vor 12 s
+          </span>
         </div>
       </div>
     </aside>

@@ -1,7 +1,6 @@
 "use client";
 
 import { useReducedMotion } from "@/hooks/useReducedMotion";
-import Image from "next/image";
 
 interface AtmenderRingProps {
   size?: "sm" | "md" | "lg";
@@ -29,33 +28,29 @@ export function AtmenderRing({ size = "md", onClick, className = "" }: AtmenderR
       aria-label="KI-Assistent öffnen"
       className={`relative overflow-hidden rounded-lg ${sizeClasses[size]} ${shadowClasses[size]} ${className}`}
     >
-      <span
+      <div
         className="absolute inset-0 rounded-lg"
         style={{
+          background:
+            "conic-gradient(from 0deg, #FF006E, #FF4500, #FF9900, #FFD700, #00DD44, #00BBFF, #7B2FFF, #FF006E)",
           animation: prefersReducedMotion ? "none" : "spin 6s linear infinite",
         }}
       />
-      <span
+      <div
         className="absolute inset-0 rounded-lg"
         style={{
-          animation: prefersReducedMotion ? "none" : "breathe 3.8s ease-in-out infinite",
+          background:
+            "conic-gradient(from 0deg, #FF006E, #FF4500, #FF9900, #FFD700, #00DD44, #00BBFF, #7B2FFF, #FF006E)",
+          animation: prefersReducedMotion ? "none" : "breathe 2.4s ease-in-out infinite",
+          opacity: 0.85,
         }}
       />
-      <span
-        className="absolute inset-0 rounded-lg"
+      <div
+        className="absolute inset-1 rounded-md bg-white dark:bg-[var(--surface-raised)]"
         style={{
-          animation: prefersReducedMotion
-            ? "none"
-            : "close-inward 6.5s cubic-bezier(.65,0,.35,1) infinite",
+          animation: prefersReducedMotion ? "none" : "breathe 2.4s ease-in-out infinite",
         }}
       />
-      <span
-        className="absolute inset-0 rounded-lg"
-        style={{
-          animation: prefersReducedMotion ? "none" : "ripple 6.5s ease-out infinite",
-        }}
-      />
-      <Image src="/lebendiger-ring.png" alt="" fill className="object-contain" unoptimized />
     </button>
   );
 }
