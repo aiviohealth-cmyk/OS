@@ -1,7 +1,5 @@
 "use client";
 
-import { HierarchyDropdown } from "@/components/molecules/HierarchyDropdown";
-import { Logo } from "@/components/atoms/Logo";
 import { useAuth } from "@/hooks/useAuth";
 import { ROLES } from "@/lib/auth";
 import Link from "next/link";
@@ -175,16 +173,6 @@ export function Sidebar() {
 
   return (
     <aside className="w-[var(--sidebar-width)] h-screen sticky top-0 bg-white dark:bg-[var(--surface-raised)] border-r border-gray-200 dark:border-[var(--surface-overlay)] flex flex-col shrink-0">
-      {/* Logo - per BG v1.0.17 */}
-      <div className="h-14 px-4 flex items-center shrink-0">
-        <Logo className="h-8 w-auto" variant="product" />
-      </div>
-
-      {/* Tenant Picker - per BG v1.0.17 */}
-      <div className="h-[44px] px-4 border-b border-gray-200 dark:border-[var(--surface-overlay)] flex items-center shrink-0">
-        <HierarchyDropdown />
-      </div>
-
       {/* Navigation Groups */}
       <nav className="flex-1 overflow-y-auto py-4">
         {groups.map((group) => (

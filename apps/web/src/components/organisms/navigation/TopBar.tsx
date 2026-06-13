@@ -3,12 +3,11 @@
 import { useAuth } from "@/hooks/useAuth";
 import { ROLES, clearAuth } from "@/lib/auth";
 import { apiClient } from "@/lib/api/client";
-import { Logo } from "@/components/atoms/Logo";
 import { AtmenderRing } from "@/components/atoms/AtmenderRing/AtmenderRing";
+import { HierarchyDropdown } from "@/components/molecules/HierarchyDropdown";
 import { useDensity } from "@/contexts/DensityContext";
 import { useTheme } from "@/components/providers/ThemeProvider";
-import { Bell, Menu, MessageCircle, Users, LogOut, Sun, Moon } from "lucide-react";
-import Link from "next/link";
+import { Bell, Menu, MessageCircle, Users, LogOut, Sun, Moon, Search } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
@@ -74,9 +73,9 @@ export function TopBar({ onMenuOpen }: TopBarProps) {
           <Menu className="w-6 h-6" aria-hidden="true" />
         </button>
 
-        <Link href="/dashboard" className="flex items-center shrink-0">
-          <Logo className="h-8 w-auto" variant="product" />
-        </Link>
+        <div className="shrink-0">
+          <HierarchyDropdown />
+        </div>
 
         <button
           type="button"
@@ -90,17 +89,26 @@ export function TopBar({ onMenuOpen }: TopBarProps) {
       {/* Desktop TopBar — hidden on mobile */}
       <header className="h-16 border-b border-gray-200 dark:border-[var(--surface-overlay)] bg-white dark:bg-[var(--surface-raised)] shrink-0 hidden md:flex px-6 gap-4">
         {/* Main Column */}
-        <div className="flex-1 flex items-center">
-          {/* Command Palette Trigger — flex-1 gives it the full remaining width */}
+        <div className="flex-1 flex items-center gap-4">
+          {/* Hierarchy Dropdown */}
+          <div className="shrink-0">
+            <HierarchyDropdown />
+          </div>
+
+          {/* Full-width Search Input */}
           <div className="flex-1 flex items-center">
-            <button
-              type="button"
-              aria-label="Schnellsuche öffnen"
-              className="w-full h-10 px-4 rounded-lg bg-white dark:bg-[var(--surface-base)] border border-gray-200 dark:border-[var(--surface-overlay)] text-sm text-gray-500 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-[var(--surface-raised)] transition-colors flex items-center justify-between"
-            >
-              <span>Suchen — Klient:innen, Touren, Dokumente, Mitarbeiter:innen</span>
-              <kbd className="text-xs text-gray-400">⌘K</kbd>
-            </button>
+            <div className="w-full h-10 px-4 rounded-lg bg-white dark:bg-[var(--surface-base)] border border-gray-200 dark:border-[var(--surface-overlay)] text-sm text-gray-500 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-[var(--surface-raised)] transition-colors flex items-center justify-between">
+              <div className="flex items-center gap-2 flex-1">
+                <Search className="w-4 h-4 shrink-0" aria-hidden="true" />
+                <input
+                  type="text"
+                  placeholder="Suchen — Klient:innen, Touren, Dokumente, Mitarbeiter:innen"
+                  className="w-full bg-transparent outline-none text-sm placeholder-gray-500 dark:placeholder-gray-400"
+                  aria-label="Suchen"
+                />
+              </div>
+              <kbd className="text-xs text-gray-400 shrink-0">K</kbd>
+            </div>
           </div>
 
           {/* Action Cluster (right) */}
