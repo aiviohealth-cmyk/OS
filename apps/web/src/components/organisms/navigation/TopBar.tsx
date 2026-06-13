@@ -94,11 +94,6 @@ export function TopBar({ onMenuOpen }: TopBarProps) {
 
         {/* Main Column */}
         <div className="flex-1 flex items-center">
-          {/* Breadcrumb (left) */}
-          <div className="hidden md:flex items-center text-sm shrink-0">
-            <Breadcrumb pathname={pathname} />
-          </div>
-
           {/* Command Palette Trigger — flex-1 gives it the full remaining width */}
           <div className="flex-1 flex items-center">
             <button
@@ -256,41 +251,6 @@ export function TopBar({ onMenuOpen }: TopBarProps) {
           </div>
         </div>
       </header>
-    </>
-  );
-}
-
-function Breadcrumb({ pathname }: { pathname: string | null }) {
-  if (!pathname) return null;
-
-  const segments = pathname.split("/").filter(Boolean);
-  const breadcrumbs: Array<{ href: string; label: string }> = [];
-
-  breadcrumbs.push({ href: "/dashboard", label: "Dashboard" });
-
-  if (segments.length > 0) {
-    const lastSegment = segments[segments.length - 1] || "";
-    const label = lastSegment.replace(/-/g, " ").replace(/\b\w/g, (l) => l.toUpperCase());
-    breadcrumbs.push({ href: pathname, label });
-  }
-
-  return (
-    <>
-      {breadcrumbs.map((crumb, index) => (
-        <div key={crumb.href} className="flex items-center">
-          {index > 0 && <span className="mx-2 text-gray-300">/</span>}
-          {index === breadcrumbs.length - 1 ? (
-            <span className="font-semibold text-brand-ink">{crumb.label}</span>
-          ) : (
-            <Link
-              href={crumb.href}
-              className="text-gray-600 hover:text-brand-ink transition-colors"
-            >
-              {crumb.label}
-            </Link>
-          )}
-        </div>
-      ))}
     </>
   );
 }

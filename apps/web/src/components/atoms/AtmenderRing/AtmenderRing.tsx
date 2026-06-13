@@ -26,10 +26,10 @@ export function AtmenderRing({ size = "md", onClick, className = "" }: AtmenderR
       type="button"
       onClick={onClick}
       aria-label="KI-Assistent öffnen"
-      className={`relative overflow-hidden rounded-lg ${sizeClasses[size]} ${shadowClasses[size]} ${className}`}
+      className={`relative overflow-hidden rounded-full ${sizeClasses[size]} ${shadowClasses[size]} ${className}`}
     >
       <div
-        className="absolute inset-0 rounded-lg"
+        className="absolute inset-0 rounded-full"
         style={{
           background:
             "conic-gradient(from 0deg, #FF006E, #FF4500, #FF9900, #FFD700, #00DD44, #00BBFF, #7B2FFF, #FF006E)",
@@ -37,7 +37,7 @@ export function AtmenderRing({ size = "md", onClick, className = "" }: AtmenderR
         }}
       />
       <div
-        className="absolute inset-0 rounded-lg"
+        className="absolute inset-0 rounded-full"
         style={{
           background:
             "conic-gradient(from 0deg, #FF006E, #FF4500, #FF9900, #FFD700, #00DD44, #00BBFF, #7B2FFF, #FF006E)",
@@ -46,7 +46,7 @@ export function AtmenderRing({ size = "md", onClick, className = "" }: AtmenderR
         }}
       />
       <div
-        className="absolute inset-1 rounded-md bg-white dark:bg-[var(--surface-raised)]"
+        className="absolute inset-1 rounded-full bg-white dark:bg-[var(--surface-raised)]"
         style={{
           animation: prefersReducedMotion ? "none" : "breathe 2.4s ease-in-out infinite",
         }}
