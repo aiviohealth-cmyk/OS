@@ -75,3 +75,50 @@ export async function acceptInvite(
     userId: string;
   }>;
 }
+
+export async function forgotPassword(email: string): Promise<{ message: string }> {
+  let res: Response;
+  try {
+    res = await fetch(`${API_URL}/api/v1/auth/forgot-password`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email }),
+    });
+  } catch {
+    throw new Error("CONNECTION_ERROR");
+  }
+
+  if (!res.ok) {
+    throw new Error("REQUEST_FAILED");
+  }
+
+  return res.json() as Promise<{ message: string }>;
+}
+
+export async function resetPassword(
+  token: string,
+  newPassword: string
+): Promise<{ message: string }> {
+  let res: Response;
+  try {
+    res = await fetch(`${API_URL}/api/v1/auth/reset-password`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ token, newPassword }),
+    });
+  } catch {
+    throw new Error("CONNECTION_ERROR");
+  }
+
+  if (res.status === 400) {
+    const data = (await res.json()) as { error?: string };
+    if (data.error?.toLowerCase().includes("expired")) throw new Error("TOKEN_EXPIRED");
+    throw new Error("TOKEN_INVALID");
+  }
+
+  if (!res.ok) {
+    throw new Error("RESET_FAILED");
+  }
+
+  return res.json() as Promise<{ message: string }>;
+}

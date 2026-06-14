@@ -1,6 +1,6 @@
-import { randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
+import { createHash, randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
 import { refreshTokens, tenants, users } from "@aivio/db";
-import { and, eq } from "@aivio/db";
+import { and, eq, gt } from "@aivio/db";
 
 type LoginInput = { email: string; password: string } | { compositeId: string; password: string };
 
@@ -244,6 +244,52 @@ export class AuthService {
       .returning({ id: users.id });
 
     return { userId: user!.id, email, role, inviteToken };
+  }
+
+  async forgotPassword(email: string): Promise<{ token: string }> {
+    const [user] = await this.db
+      .select({ id: users.id, email: users.email })
+      .from(users)
+      .where(eq(users.email, email))
+      .limit(1);
+
+    // Always return success to prevent email enumeration
+    if (!user) {
+      return { token: "" };
+    }
+
+    const token = randomBytes(32).toString("hex");
+    const tokenHash = createHash("sha256").update(token).digest("hex");
+    const expiry = new Date(Date.now() + 60 * 60 * 1000); // 1 hour
+
+    await this.db
+      .update(users)
+      .set({ resetTokenHash: tokenHash, resetTokenExpiry: expiry })
+      .where(eq(users.id, user.id));
+
+    return { token };
+  }
+
+  async resetPassword(token: string, newPassword: string): Promise<void> {
+    const tokenHash = createHash("sha256").update(token).digest("hex");
+    const now = new Date();
+
+    const [user] = await this.db
+      .select({ id: users.id })
+      .from(users)
+      .where(and(eq(users.resetTokenHash, tokenHash), gt(users.resetTokenExpiry, now)))
+      .limit(1);
+
+    if (!user) {
+      throw new Error("Invalid or expired reset token");
+    }
+
+    const newHash = this.hashPassword(newPassword);
+
+    await this.db
+      .update(users)
+      .set({ passwordHash: newHash, resetTokenHash: null, resetTokenExpiry: null })
+      .where(eq(users.id, user.id));
   }
 
   private async createRefreshToken(userId: string) {
