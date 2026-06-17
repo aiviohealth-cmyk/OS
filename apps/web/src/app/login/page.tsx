@@ -134,8 +134,9 @@ function LoginForm() {
       <div className={styles["aurora-veil"]} />
       <div className={styles["aurora-grain"]} />
 
-      {/* Left Panel: Hero with Brand (50%) */}
-      <div className={styles["hero-panel"]}>
+      {/* Single-Column Container (GRAAAAAA-6518) */}
+      <div className={styles["content-wrapper"]}>
+        {/* Hero Stack */}
         <div className={styles["hero-stack"]}>
           <div className={styles["brand-block"]}>
             {/* AtmenderRing */}
@@ -180,132 +181,136 @@ function LoginForm() {
           {/* Copyright */}
           <div className={styles["copyright-line"]}>© 2026 AIvio GmbH · Berlin · v1.4.2</div>
         </div>
-      </div>
 
-      {/* Right Panel: Auth Card (50%) */}
-      <div className={styles["auth-panel"]}>
-        <div className={styles["auth-card"]}>
-          <div className={styles["title"]}>Anmelden</div>
+        {/* Auth Card */}
+        <div className={styles["auth-card-wrapper"]}>
+          <div className={styles["auth-card"]}>
+            <div className={styles["title"]}>Anmelden</div>
 
-          {registered && (
-            <div className={styles["alert-success"]} role="alert">
-              Registrierung erfolgreich! Bitte melden Sie sich an.
-            </div>
-          )}
-
-          {invited && (
-            <div className={styles["alert-success"]} role="alert">
-              Konto aktiviert! Bitte melden Sie sich mit den neuen Zugangsdaten an.
-            </div>
-          )}
-
-          {error && (
-            <div className={styles["alert-error"]} role="alert">
-              {error}
-            </div>
-          )}
-
-          <form className={styles["auth-form"]} onSubmit={handleSubmit}>
-            {/* Email/ID Field */}
-            <div className={styles["field"]}>
-              <div className={styles["field-label-row"]}>
-                <label className={styles["field-label"]} htmlFor="identifier">
-                  E-Mail-Adresse
-                </label>
+            {registered && (
+              <div className={styles["alert-success"]} role="alert">
+                Registrierung erfolgreich! Bitte melden Sie sich an.
               </div>
-              <div className={styles["input-wrap"]}>
-                <input
-                  id="identifier"
-                  type="text"
-                  autoComplete="email"
-                  required
-                  value={identifier}
-                  onChange={(e) => setIdentifier(e.target.value)}
-                  onBlur={() => setTouched(true)}
-                  placeholder="anna.bachmann@pflegedienst.de"
-                  inputMode={identifierIsComposite ? "numeric" : "text"}
-                  aria-invalid={touched && identifierError ? "true" : undefined}
-                  aria-describedby={touched && identifierError ? "identifier-error" : undefined}
-                />
+            )}
+
+            {invited && (
+              <div className={styles["alert-success"]} role="alert">
+                Konto aktiviert! Bitte melden Sie sich mit den neuen Zugangsdaten an.
               </div>
-              {touched && identifierError && (
+            )}
+
+            {error && (
+              <div className={styles["alert-error"]} role="alert">
+                {error}
+              </div>
+            )}
+
+            <form className={styles["auth-form"]} onSubmit={handleSubmit}>
+              {/* Email/ID Field */}
+              <div className={styles["field"]}>
+                <div className={styles["field-label-row"]}>
+                  <label className={styles["field-label"]} htmlFor="identifier">
+                    E-Mail-Adresse
+                  </label>
+                </div>
+                <div className={styles["input-wrap"]}>
+                  <input
+                    id="identifier"
+                    type="text"
+                    autoComplete="email"
+                    required
+                    value={identifier}
+                    onChange={(e) => setIdentifier(e.target.value)}
+                    onBlur={() => setTouched(true)}
+                    placeholder="anna.bachmann@pflegedienst.de"
+                    inputMode={identifierIsComposite ? "numeric" : "text"}
+                    aria-invalid={touched && identifierError ? "true" : undefined}
+                    aria-describedby={touched && identifierError ? "identifier-error" : undefined}
+                  />
+                </div>
+                {touched && identifierError && (
+                  <span
+                    id="identifier-error"
+                    role="alert"
+                    style={{ fontSize: "12px", color: "#dc2626" }}
+                  >
+                    {identifierError}
+                  </span>
+                )}
+              </div>
+
+              {/* Password Field */}
+              <div className={styles["field"]}>
+                <div className={styles["field-label-row"]}>
+                  <label className={styles["field-label"]} htmlFor="password">
+                    Passwort
+                  </label>
+                  <Link href="/reset-password" className={styles["field-link"]}>
+                    Vergessen?
+                  </Link>
+                </div>
+                <div className={styles["input-wrap"]}>
+                  <input
+                    id="password"
+                    type={showPassword ? "text" : "password"}
+                    autoComplete="current-password"
+                    required
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="••••••••••"
+                    aria-invalid={error ? "true" : undefined}
+                    aria-describedby={error ? "password-error" : undefined}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(!showPassword)}
+                    className={styles["iconbtn"]}
+                    aria-label="Passwort anzeigen"
+                  >
+                    {showPassword ? <EyeOff /> : <Eye />}
+                  </button>
+                </div>
+              </div>
+              {error && (
                 <span
-                  id="identifier-error"
+                  id="password-error"
                   role="alert"
                   style={{ fontSize: "12px", color: "#dc2626" }}
                 >
-                  {identifierError}
+                  {error}
                 </span>
               )}
-            </div>
 
-            {/* Password Field */}
-            <div className={styles["field"]}>
-              <div className={styles["field-label-row"]}>
-                <label className={styles["field-label"]} htmlFor="password">
-                  Passwort
-                </label>
-                <Link href="/reset-password" className={styles["field-link"]}>
-                  Vergessen?
-                </Link>
-              </div>
-              <div className={styles["input-wrap"]}>
-                <input
-                  id="password"
-                  type={showPassword ? "text" : "password"}
-                  autoComplete="current-password"
-                  required
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="••••••••••"
-                  aria-invalid={error ? "true" : undefined}
-                  aria-describedby={error ? "password-error" : undefined}
-                />
+              {/* Submit Button */}
+              <button type="submit" disabled={loading} className={styles["btn-primary"]}>
+                {loading ? "Anmeldung läuft…" : "Anmelden"}
+                <span className={styles["arrow"]}>→</span>
+              </button>
+
+              {/* Divider */}
+              <div className={styles["divider"]}>oder</div>
+
+              {/* WebAuthn / Passkey Button */}
+              {isWebAuthnAvailable && (
                 <button
                   type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  className={styles["iconbtn"]}
-                  aria-label="Passwort anzeigen"
+                  className={styles["btn-secondary"]}
+                  onClick={() => {
+                    // WebAuthn flow would go here
+                  }}
+                  aria-label="Mit Passkey / Face ID anmelden"
                 >
-                  {showPassword ? <EyeOff /> : <Eye />}
+                  <Fingerprint />
+                  Mit Passkey / Face ID anmelden
                 </button>
+              )}
+
+              {/* Sign up link */}
+              <div className={styles["signup-row"]}>
+                Noch kein Konto? <Link href="/signup">Jetzt registrieren</Link>
               </div>
-            </div>
-            {error && (
-              <span id="password-error" role="alert" style={{ fontSize: "12px", color: "#dc2626" }}>
-                {error}
-              </span>
-            )}
-
-            {/* Submit Button */}
-            <button type="submit" disabled={loading} className={styles["btn-primary"]}>
-              {loading ? "Anmeldung läuft…" : "Anmelden"}
-              <span className={styles["arrow"]}>→</span>
-            </button>
-
-            {/* Divider */}
-            <div className={styles["divider"]}>oder</div>
-
-            {/* WebAuthn / Passkey Button */}
-            {isWebAuthnAvailable && (
-              <button
-                type="button"
-                className={styles["btn-secondary"]}
-                onClick={() => {
-                  // WebAuthn flow would go here
-                }}
-                aria-label="Mit Passkey / Face ID anmelden"
-              >
-                <Fingerprint />
-                Mit Passkey / Face ID anmelden
-              </button>
-            )}
-
-            {/* Sign up link */}
-            <div className={styles["signup-row"]}>
-              Noch kein Konto? <Link href="/signup">Jetzt registrieren</Link>
-            </div>
-          </form>
+            </form>
+          </div>
         </div>
       </div>
     </div>
