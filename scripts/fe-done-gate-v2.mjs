@@ -138,9 +138,15 @@ function extractRootCauseHints(description) {
     }
   }
 
-  // Backtick-quoted identifiers (camelCase or snake_case, ≥4 chars to reduce noise)
+  // Backtick-quoted identifiers (camelCase or snake_case, ≥4 chars to reduce noise).
+  // Exclude common Paperclip/GitHub status keywords that are frequently quoted in
+  // issue descriptions but are not root-cause code identifiers.
+  const EXCLUDED_IDENTIFIERS = new Set([
+    'in_review', 'in_progress', 'blocked', 'backlog', 'todo', 'done', 'cancelled',
+    'undefined', 'null', 'true', 'false', 'develop', 'main', 'staging',
+  ]);
   for (const m of description.matchAll(/`([a-zA-Z_][a-zA-Z0-9_]{3,})`/g)) {
-    identifiers.add(m[1]);
+    if (!EXCLUDED_IDENTIFIERS.has(m[1])) identifiers.add(m[1]);
   }
 
   // File path mentions

@@ -45,17 +45,30 @@ jobs:
             exit 0
           fi
 
+          # Wrap in "payload" key so Paperclip embeds the data in the execution
+          # issue description. Top-level fields kept for backwards compatibility.
+          PAYLOAD=$(cat <<'PAYLOAD_EOF'
+          {
+            "issueIdentifier": "${{ steps.extract-issue.outputs.issue_id }}",
+            "prNumber": ${{ github.event.pull_request.number }},
+            "sha": "${{ github.event.pull_request.merge_commit_sha }}",
+            "branch": "${{ github.head_ref }}",
+            "source": "github_actions_merge",
+            "payload": {
+              "issueIdentifier": "${{ steps.extract-issue.outputs.issue_id }}",
+              "prNumber": ${{ github.event.pull_request.number }},
+              "sha": "${{ github.event.pull_request.merge_commit_sha }}",
+              "branch": "${{ github.head_ref }}",
+              "source": "github_actions_merge"
+            }
+          }
+          PAYLOAD_EOF
+          )
           HTTP_STATUS=$(curl -s -o /dev/null -w "%{http_code}" --max-time 30 -X POST \
             "https://paperclip-sqfb.srv1601158.hstgr.cloud/api/routine-triggers/public/6bf11df3f99acaeed34f4d97/fire" \
             -H "Authorization: Bearer $PAPERCLIP_FE_DONE_GATE_SECRET" \
             -H "Content-Type: application/json" \
-            -d "{
-              \"issueIdentifier\": \"${{ steps.extract-issue.outputs.issue_id }}\",
-              \"prNumber\": ${{ github.event.pull_request.number }},
-              \"sha\": \"${{ github.event.pull_request.merge_commit_sha }}\",
-              \"branch\": \"${{ github.head_ref }}\",
-              \"source\": \"github_actions_merge\"
-            }") || HTTP_STATUS="000"
+            -d "$PAYLOAD") || HTTP_STATUS="000"
 
           if [ "$HTTP_STATUS" = "200" ] || [ "$HTTP_STATUS" = "201" ] || [ "$HTTP_STATUS" = "202" ]; then
             echo "✅ FE-Done-Gate webhook fired for ${{ steps.extract-issue.outputs.issue_id }} (HTTP $HTTP_STATUS)"
