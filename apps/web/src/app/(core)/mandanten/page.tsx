@@ -69,8 +69,16 @@ function canAddChild(parentType: NodeType, childType: NodeType): boolean {
 }
 
 function getAddableChildTypes(parentType: NodeType): NodeType[] {
-  const types: NodeType[] = ["gruppe", "mandant", "teilmandant"];
-  return types.filter((type) => canAddChild(parentType, type));
+  const types: NodeType[] = [];
+  if (parentType === "gruppe") {
+    // Only allow adding groups under groups (for multi-group setups)
+    // Mandanten cannot be created via UI - they are created during signup
+    types.push("gruppe");
+  }
+  if (parentType === "mandant" || parentType === "teilmandant") {
+    types.push("teilmandant");
+  }
+  return types;
 }
 
 function NodeCard({
@@ -124,8 +132,8 @@ function NodeCard({
                 }
               : undefined
           }
-          onAddMandant={
-            onAdd && addableTypes.includes("mandant") ? () => onAdd("mandant") : undefined
+          onAddTeilmandant={
+            onAdd && addableTypes.includes("teilmandant") ? () => onAdd("teilmandant") : undefined
           }
           onAddGruppe={onAdd && addableTypes.includes("gruppe") ? () => onAdd("gruppe") : undefined}
         />
@@ -538,11 +546,6 @@ export default function MandantenPage() {
           } else if (dialogState.nodeType === "gruppe") {
             await createTenantGroup({ name });
             // TODO: Refresh tenant groups
-          } else if (dialogState.nodeType === "mandant") {
-            toast.error(
-              "Erstellung von Mandanten wird noch nicht unterstützt. Bitte wenden Sie sich an den Support."
-            );
-            return;
           }
         } else if (dialogState.mode === "edit") {
           if (dialogState.nodeSubTenantId && dialogState.nodeType === "teilmandant") {
@@ -553,11 +556,6 @@ export default function MandantenPage() {
               await updateTenantGroup(dialogState.targetNodeId, { name });
               // TODO: Refresh tenant groups
             }
-          } else if (dialogState.nodeType === "mandant") {
-            toast.error(
-              "Bearbeiten von Mandanten wird noch nicht unterstützt. Bitte wenden Sie sich an den Support."
-            );
-            return;
           }
         }
         setDialogState({
