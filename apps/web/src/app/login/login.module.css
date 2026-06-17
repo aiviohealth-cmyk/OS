@@ -1,149 +1,388 @@
 /* ===================================================================
-   LOGIN PAGE v7 — Split-Screen Design
+   LOGIN PAGE v7 — Dark Hero Design (GRAAAAAA-6430)
    Based on approved mockup v7 (GRAAAAAA-6401)
    =================================================================== */
 
+/* AtmenderRing Keyframes */
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes spin-rev {
+  to {
+    transform: rotate(-360deg);
+  }
+}
+
+@keyframes breathe {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+
+  50% {
+    transform: scale(1.045);
+  }
+}
+
+@keyframes close-inward {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+
+  30% {
+    transform: scale(0.94);
+    opacity: 1;
+  }
+
+  50% {
+    transform: scale(0.82);
+    opacity: 1;
+  }
+
+  58% {
+    transform: scale(0.72);
+    opacity: 0.95;
+  }
+
+  72% {
+    transform: scale(0.85);
+    opacity: 1;
+  }
+
+  85% {
+    transform: scale(0.95);
+    opacity: 1;
+  }
+}
+
+@keyframes close-inward-fast {
+  0% {
+    transform: scale(1);
+    opacity: 1;
+  }
+
+  42% {
+    transform: scale(0.65);
+    opacity: 0.95;
+  }
+
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes ripple {
+  0% {
+    transform: scale(0.6);
+    opacity: 0;
+    border-width: 2px;
+  }
+
+  15% {
+    opacity: 0.45;
+  }
+
+  100% {
+    transform: scale(1.5);
+    opacity: 0;
+    border-width: 0.5px;
+  }
+}
+
+@keyframes flash {
+  0% {
+    filter: brightness(1) saturate(1);
+  }
+
+  40% {
+    filter: brightness(1.5) saturate(1.6);
+  }
+
+  100% {
+    filter: brightness(1) saturate(1);
+  }
+}
+
+/* Reduced motion fallback */
+@media (prefers-reduced-motion: reduce) {
+  .ring-wrap,
+  .ring-disc,
+  .ring-core,
+  .ring-core::before,
+  .ring-inner-glow,
+  .ring-ripple {
+    animation-duration: 30s !important;
+  }
+}
+
 .login-page {
-  min-height: 100vh;
-  width: 100%;
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
   display: flex;
   font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   overflow: hidden;
+  background: #000000;
+}
+
+/* ===================================================================
+   Aurora Background Effect (Rainbow Glow)
+   =================================================================== */
+.aurora-bg {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+      80% 50% at 65% 110%,
+      rgba(255, 40, 80, 0.4) 0%,
+      rgba(255, 40, 80, 0) 60%
+    ), radial-gradient(70% 55% at 78% 105%, rgba(255, 153, 0, 0.36) 0%, rgba(255, 153, 0, 0) 62%),
+    radial-gradient(60% 50% at 88% 95%, rgba(255, 210, 30, 0.28) 0%, rgba(255, 210, 30, 0) 60%),
+    radial-gradient(70% 60% at 90% 78%, rgba(0, 210, 90, 0.3) 0%, rgba(0, 210, 90, 0) 62%),
+    radial-gradient(60% 60% at 95% 60%, rgba(0, 200, 210, 0.3) 0%, rgba(0, 200, 210, 0) 62%),
+    radial-gradient(75% 55% at 70% 85%, rgba(0, 160, 255, 0.28) 0%, rgba(0, 160, 255, 0) 62%),
+    radial-gradient(60% 60% at 22% 108%, rgba(255, 0, 150, 0.26) 0%, rgba(255, 0, 150, 0) 62%),
+    radial-gradient(55% 55% at 8% 95%, rgba(180, 0, 255, 0.24) 0%, rgba(180, 0, 255, 0) 62%);
+  mix-blend-mode: screen;
+}
+
+.aurora-veil {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgba(0, 0, 0, 0.6) 0%,
+    rgba(0, 0, 0, 0.1) 35%,
+    rgba(0, 0, 0, 0) 65%,
+    rgba(0, 0, 0, 0.3) 100%
+  );
+}
+
+.aurora-grain {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.2;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.06) 0.6px, transparent 0.6px);
+  background-size: 3px 3px;
 }
 
 /* ===================================================================
    Split-Screen Layout (Desktop 50/50)
    =================================================================== */
-.brand-panel {
+.hero-panel {
   width: 50%;
-  background: #0a0a0f;
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 48px;
   position: relative;
-  overflow: hidden;
+  z-index: 2;
 }
 
-.form-panel {
+.auth-panel {
   width: 50%;
-  background: #ffffff;
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 48px;
   position: relative;
+  z-index: 2;
 }
 
 /* ===================================================================
-   Brand Panel Content
+   Hero Stack (Brand Content)
    =================================================================== */
-.brand-content {
+.hero-stack {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 24px;
-  max-width: 420px;
+  justify-content: center;
+  padding: 24px 32px 40px;
   position: relative;
-  z-index: 2;
+  gap: 24px;
+}
+
+.brand-block {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
 }
 
 .brand-logo-row {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 16px;
-}
-
-.brand-wordmark {
-  height: 48px;
-  width: auto;
-}
-
-.brand-tagline {
-  font-size: 14px;
-  color: rgba(255, 255, 255, 0.7);
-  letter-spacing: -0.01em;
-  text-align: center;
-}
-
-/* Trust Row in Brand Panel */
-.brand-trust-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 16px 24px;
-  justify-content: center;
-  padding: 16px 0;
-  margin-top: 16px;
-}
-
-.brand-trust-item {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 11px;
-  color: rgba(255, 255, 255, 0.5);
-  font-weight: 500;
-}
-
-.brand-trust-item svg {
-  color: rgba(255, 255, 255, 0.6);
-}
-
-/* Rainbow Aurora Glow Effect (subtle, in background) */
-.brand-aurora {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: radial-gradient(
-      60% 60% at 50% 50%,
-      rgba(123, 47, 255, 0.15) 0%,
-      rgba(123, 47, 255, 0) 70%
-    ), radial-gradient(50% 50% at 80% 20%, rgba(255, 0, 110, 0.1) 0%, rgba(255, 0, 110, 0) 70%),
-    radial-gradient(50% 50% at 20% 80%, rgba(0, 187, 255, 0.1) 0%, rgba(0, 187, 255, 0) 70%);
-  opacity: 0.6;
-}
-
-/* ===================================================================
-   Form Panel Styles
-   =================================================================== */
-.form-container {
-  width: 100%;
-  max-width: 420px;
-  display: flex;
-  flex-direction: column;
   gap: 24px;
 }
 
-.form-header {
+/* Ring host sizes */
+.brand-block .ring-host {
+  width: 200px;
+  height: 200px;
+  display: grid;
+  place-items: center;
+}
+
+.brand-block .ring-host .ring-wrap {
+  width: 100%;
+  height: 100%;
+}
+
+/* AtmenderRing button focus-visible (GRAAAAAA-6463 Fix 1) */
+.brand-block .ring-host button:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.8);
+  outline-offset: 4px;
+  border-radius: 50%;
+}
+
+.brand-wordmark {
+  display: block;
+  height: 54px;
+  width: auto;
+  margin-top: 24px;
+  user-select: none;
+}
+
+.brand-tagline {
+  font-size: 14.5px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.55);
+  margin-top: 12px;
+  text-align: center;
+  letter-spacing: 0.005em;
+}
+
+/* Trust Row */
+.trust-row {
   display: flex;
-  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 22px;
+  padding: 24px 0 8px;
+  font-size: 11.5px;
+  color: rgba(255, 255, 255, 0.55);
+  font-weight: 500;
+}
+
+.trust-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.trust-item svg {
+  width: 13px;
+  height: 13px;
+  color: #34d399;
+}
+
+.trust-dot {
+  width: 3px;
+  height: 3px;
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 50%;
+}
+
+.copyright-line {
+  text-align: center;
+  font-size: 10.5px;
+  color: rgba(255, 255, 255, 0.35);
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  padding: 0 0 22px;
+  text-transform: uppercase;
+}
+
+/* ===================================================================
+   Auth Card (Dark Glass)
+   =================================================================== */
+.auth-card {
+  margin-top: 36px;
+  width: 100%;
+  max-width: 440px;
+  background: rgba(20, 20, 28, 0.55);
+  backdrop-filter: blur(20px) saturate(140%);
+  -webkit-backdrop-filter: blur(20px) saturate(140%);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 20px;
+  padding: 32px 32px 28px;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.4), 0 6px 18px rgba(0, 0, 0, 0.2), inset 0 1px 0
+    rgba(255, 255, 255, 0.06);
+}
+
+.auth-card .title {
+  font-size: 13px;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.7);
+  margin-bottom: 18px;
+  text-align: center;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+/* ===================================================================
+   Lang Switcher (Top Right)
+   =================================================================== */
+.lang-switcher {
+  position: absolute;
+  top: 24px;
+  right: 24px;
+  display: flex;
+  align-items: center;
   gap: 8px;
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.6);
+  z-index: 10;
 }
 
-.form-title {
-  font-size: 24px;
+.lang-switcher button {
+  background: transparent;
+  border: none;
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 12px;
   font-weight: 600;
-  color: #0a0a0f;
-  margin: 0;
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: 4px;
+  transition: all 0.2s ease;
 }
 
-.form-subtitle {
-  font-size: 14px;
-  color: #6b7280;
-  margin: 0;
+.lang-switcher button:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.lang-switcher .lang-active {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.15);
+}
+
+/* AtmenderRing button focus-visible (GRAAAAAA-6463 Fix 1) */
+.lang-switcher button:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.8);
+  outline-offset: 2px;
+}
+
+.lang-switcher span {
+  color: rgba(255, 255, 255, 0.3);
 }
 
 /* Alerts */
 .alert-success {
   background: rgba(16, 185, 129, 0.1);
   border: 1px solid rgba(16, 185, 129, 0.3);
-  color: #059669;
+  color: #10b981;
   font-size: 13px;
   border-radius: 8px;
   padding: 10px 12px;
+  margin-bottom: 16px;
 }
 
 .alert-error {
@@ -153,121 +392,143 @@
   font-size: 13px;
   border-radius: 8px;
   padding: 10px 12px;
+  margin-bottom: 16px;
 }
 
 /* Form Styles */
 .auth-form {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 16px;
 }
 
-.form-group {
+.field {
   display: flex;
   flex-direction: column;
   gap: 6px;
+  margin-bottom: 16px;
 }
 
-.form-label {
-  font-size: 13px;
-  font-weight: 500;
-  color: #374151;
-}
-
-.form-input {
-  width: 100%;
-  height: 44px;
-  background: #ffffff;
-  border: 1px solid #d1d5db;
-  border-radius: 8px;
-  padding: 0 14px;
-  font-size: 14px;
-  color: #111827;
-  transition: all 0.2s ease;
-}
-
-.form-input::placeholder {
-  color: #9ca3af;
-}
-
-.form-input:focus {
-  outline: none;
-  border-color: #2563eb;
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
-}
-
-.form-hint {
-  font-size: 11px;
-  color: #6b7280;
-  margin-top: 2px;
-}
-
-.form-footer {
+.field-label-row {
   display: flex;
-  justify-content: flex-end;
+  align-items: center;
+  justify-content: space-between;
 }
 
-.forgot-password {
+.field-label {
   font-size: 13px;
-  color: #2563eb;
-  text-decoration: none;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.9);
+  letter-spacing: 0.005em;
+}
+
+.field-link {
+  font-size: 12px;
   font-weight: 500;
-  transition: all 0.2s ease;
+  color: rgba(255, 255, 255, 0.78);
+  text-decoration: none;
+  padding: 12px 8px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  border-bottom: 1px solid transparent;
+  letter-spacing: 0.01em;
+  border-radius: 4px;
 }
 
-.forgot-password:hover {
-  color: #1d4ed8;
-  text-decoration: underline;
+.field-link:hover {
+  border-bottom-color: rgba(255, 255, 255, 0.65);
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.04);
 }
 
-.password-input-wrapper {
-  position: relative;
+.field-link:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.8);
+  outline-offset: 2px;
 }
 
-.password-toggle {
-  position: absolute;
-  right: 12px;
-  top: 50%;
-  transform: translateY(-50%);
+.input-wrap {
+  display: flex;
+  align-items: center;
+  background: rgba(0, 0, 0, 0.35);
+  border: 1.5px solid rgba(255, 255, 255, 0.12);
+  border-radius: 8px;
+  height: 50px;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.input-wrap.focused {
+  border-color: rgba(255, 255, 255, 0.55);
+  box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.06);
+}
+
+.input-wrap input {
+  flex: 1;
+  border: none;
+  outline: none;
+  background: transparent;
+  padding: 0 16px;
+  font-size: 15px;
+  color: #ffffff;
+  height: 100%;
+  font-weight: 500;
+  letter-spacing: 0.005em;
+}
+
+.input-wrap input::placeholder {
+  color: rgba(255, 255, 255, 0.4);
+  font-weight: 400;
+}
+
+.input-wrap .iconbtn {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
   background: transparent;
   border: none;
-  color: #6b7280;
   cursor: pointer;
-  padding: 4px;
-  border-radius: 4px;
-  transition: color 0.2s ease;
-  min-width: 44px;
-  min-height: 44px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  color: rgba(255, 255, 255, 0.55);
+  margin-right: 3px;
+  border-radius: 6px;
 }
 
-.password-toggle:hover {
-  color: #111827;
+.input-wrap .iconbtn svg {
+  width: 18px;
+  height: 18px;
 }
 
-/* Buttons */
+.input-wrap .iconbtn:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+/* Primary CTA — WHITE on dark per BG Kap.33 Dark-Mode Δ3 */
 .btn-primary {
   width: 100%;
-  height: 48px;
-  background: #0066cc;
-  color: #ffffff;
-  border: none;
+  height: 52px;
   border-radius: 8px;
-  font-size: 14px;
-  font-weight: 600;
+  background: #ffffff;
+  color: #0a0a0f;
+  border: none;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
   cursor: pointer;
-  transition: all 0.2s ease;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  margin-top: 4px;
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.08s, box-shadow 0.15s, background 0.15s;
+  box-shadow: 0 4px 16px rgba(255, 255, 255, 0.1), inset 0 -1px 0 rgba(0, 0, 0, 0.06);
 }
 
 .btn-primary:hover:not(:disabled) {
-  background: #0052a3;
-  transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(0, 102, 204, 0.3);
+  background: #f5f7fa;
+  box-shadow: 0 6px 22px rgba(255, 255, 255, 0.18), inset 0 -1px 0 rgba(0, 0, 0, 0.06);
+}
+
+.btn-primary:active:not(:disabled) {
+  transform: translateY(0.5px);
 }
 
 .btn-primary:disabled {
@@ -275,110 +536,173 @@
   cursor: not-allowed;
 }
 
+.btn-primary:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.8);
+  outline-offset: 2px;
+}
+
+.btn-primary .arrow {
+  display: inline-block;
+  transform: translateX(0);
+  transition: transform 0.18s ease;
+  margin-left: 8px;
+}
+
+.btn-primary:hover .arrow {
+  transform: translateX(3px);
+}
+
+/* Secondary CTA — Passkey / Face ID via WebAuthn */
 .btn-secondary {
   width: 100%;
-  height: 48px;
-  background: transparent;
-  color: #0a0a0f;
-  border: 1px solid #d1d5db;
+  height: 52px;
   border-radius: 8px;
-  font-size: 14px;
-  font-weight: 600;
+  background: transparent;
+  color: #ffffff;
+  border: 1.5px solid rgba(255, 255, 255, 0.22);
   cursor: pointer;
-  transition: all 0.2s ease;
+  font-size: 14.5px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: 10px;
+  transition: border-color 0.15s, background 0.15s;
 }
 
 .btn-secondary:hover {
-  background: #f9fafb;
-  border-color: #9ca3af;
+  border-color: rgba(255, 255, 255, 0.45);
+  background: rgba(255, 255, 255, 0.04);
 }
 
-/* Register Link */
-.register-row {
-  text-align: center;
-  margin-top: 8px;
+.btn-secondary:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.8);
+  outline-offset: 2px;
 }
 
-.register-text {
-  font-size: 13px;
-  color: #6b7280;
+.btn-secondary svg {
+  width: 18px;
+  height: 18px;
 }
 
-.register-link {
-  color: #2563eb;
-  text-decoration: none;
-  font-weight: 600;
-}
-
-.register-link:hover {
-  text-decoration: underline;
-}
-
-/* Footer */
-.form-footer-text {
+.divider {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 22px 0 16px;
   font-size: 11px;
-  color: #6b7280;
+  color: rgba(255, 255, 255, 0.4);
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.divider::before,
+.divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.15), transparent);
+}
+
+/* Sign up row */
+.signup-row {
   text-align: center;
-  margin-top: auto;
-  padding-top: 16px;
+  margin-top: 18px;
+  font-size: 13.5px;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.signup-row a {
+  color: #ffffff;
+  font-weight: 700;
+  text-decoration: none;
+  padding: 12px 8px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-bottom: 1.5px solid rgba(255, 255, 255, 0.55);
+  border-radius: 4px;
+}
+
+.signup-row a:hover {
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.signup-row a:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.8);
+  outline-offset: 2px;
 }
 
 /* ===================================================================
    Mobile Responsive (Single Column)
    =================================================================== */
 @media (max-width: 768px) {
-  .login-page {
-    flex-direction: column;
-  }
-
-  .brand-panel,
-  .form-panel {
+  .hero-panel,
+  .auth-panel {
     width: 100%;
-    padding: 32px 24px;
   }
 
-  .brand-panel {
-    padding: 40px 24px 32px;
-    justify-content: flex-start;
-    padding-top: 48px;
+  .hero-panel {
+    padding: 48px 24px 32px;
   }
 
-  .brand-content {
-    gap: 16px;
+  .auth-panel {
+    padding: 24px;
   }
 
-  .brand-logo-row {
-    gap: 12px;
+  .brand-block .ring-host {
+    width: 140px;
+    height: 140px;
   }
 
   .brand-wordmark {
-    height: 40px;
+    height: 38px;
+    margin-top: 16px;
   }
 
   .brand-tagline {
     font-size: 13px;
   }
 
-  .brand-trust-row {
-    display: none;
+  .trust-row {
+    flex-direction: column;
+    gap: 8px;
+    align-items: center;
   }
 
-  .form-container {
-    max-width: 100%;
+  .auth-card {
+    margin-top: 24px;
+    padding: 24px 22px 22px;
+    border-radius: 16px;
   }
 
-  .form-title {
-    font-size: 20px;
+  .auth-card .title {
+    font-size: 11.5px;
+    letter-spacing: 0.18em;
+    margin-bottom: 14px;
+  }
+
+  .input-wrap {
+    height: 48px;
+  }
+
+  .btn-primary,
+  .btn-secondary {
+    height: 50px;
+    font-size: 14.5px;
+  }
+
+  .btn-primary {
+    font-size: 14px;
   }
 }
 
 /* Reduced motion */
 @media (prefers-reduced-motion: reduce) {
-  .brand-aurora {
+  .aurora-bg {
     opacity: 0.4;
   }
 }

@@ -39,16 +39,29 @@ function LoginForm() {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [isWebAuthnAvailable, setIsWebAuthnAvailable] = useState(false);
-
-  useEffect(() => {
-    setIsWebAuthnAvailable(typeof window !== "undefined" && "PublicKeyCredential" in window);
-  }, []);
+  const [locale, setLocale] = useState("de");
+  const [touched, setTouched] = useState(false);
 
   function validateIdentifier(): string | null {
     if (!identifier) return null;
     if (isEmail(identifier) || isCompositeId(identifier)) return null;
     return "Bitte geben Sie Ihre Benutzer-ID im Format Mandant:Mitarbeiter ein (z.B. 1:42) oder Ihre E-Mail-Adresse.";
   }
+
+  const identifierError = touched ? validateIdentifier() : null;
+
+  useEffect(() => {
+    setIsWebAuthnAvailable(typeof window !== "undefined" && "PublicKeyCredential" in window);
+    if (typeof document !== "undefined") {
+      const cookieLocale = document.cookie
+        .split(";")
+        .find((c) => c.includes("locale="))
+        ?.split("=")[1];
+      if (cookieLocale) {
+        setLocale(cookieLocale);
+      }
+    }
+  }, []);
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
@@ -97,52 +110,82 @@ function LoginForm() {
 
   return (
     <div className={styles["login-page"]}>
-      {/* Left Panel: Brand (50%) */}
-      <div className={styles["brand-panel"]}>
-        {/* Aurora Background Effect */}
-        <div className={styles["brand-aurora"]} />
+      {/* Lang Switcher - Top Right */}
+      <div className={styles["lang-switcher"]}>
+        <button
+          type="button"
+          onClick={() => handleLangSwitch("de")}
+          className={locale === "de" ? styles["lang-active"] : ""}
+        >
+          DE
+        </button>
+        <span>/</span>
+        <button
+          type="button"
+          onClick={() => handleLangSwitch("en")}
+          className={locale === "en" ? styles["lang-active"] : ""}
+        >
+          EN
+        </button>
+      </div>
 
-        {/* Brand Content */}
-        <div className={styles["brand-content"]}>
-          <div className={styles["brand-logo-row"]}>
-            <AtmenderRing size="xl" darkCore />
+      {/* Aurora Background */}
+      <div className={styles["aurora-bg"]} />
+      <div className={styles["aurora-veil"]} />
+      <div className={styles["aurora-grain"]} />
+
+      {/* Left Panel: Hero with Brand (50%) */}
+      <div className={styles["hero-panel"]}>
+        <div className={styles["hero-stack"]}>
+          <div className={styles["brand-block"]}>
+            {/* AtmenderRing */}
+            <div className={styles["ring-host"]}>
+              <AtmenderRing size="xl" darkCore />
+            </div>
+
+            {/* Wordmark - white on dark */}
             <img
               src="/wordmark-aivio-care-white.png"
               alt="AIvio care"
               className={styles["brand-wordmark"]}
             />
+
+            {/* Tagline */}
+            <p className={styles["brand-tagline"]}>AI-Native Cloud-Software</p>
           </div>
-          <p className={styles["brand-tagline"]}>AI-Native Cloud-Software</p>
 
           {/* Trust Row */}
-          <div className={styles["brand-trust-row"]}>
-            <div className={styles["brand-trust-item"]}>
-              <Shield className="w-4 h-4" />
+          <div className={styles["trust-row"]}>
+            <div className={styles["trust-item"]}>
+              <Shield />
               <span>DSGVO</span>
             </div>
-            <div className={styles["brand-trust-item"]}>
-              <Lock className="w-4 h-4" />
+            <div className={styles["trust-dot"]} />
+            <div className={styles["trust-item"]}>
+              <Lock />
               <span>Hosting DE</span>
             </div>
-            <div className={styles["brand-trust-item"]}>
-              <MapPin className="w-4 h-4" />
+            <div className={styles["trust-dot"]} />
+            <div className={styles["trust-item"]}>
+              <MapPin />
               <span>SSL/TLS</span>
             </div>
-            <div className={styles["brand-trust-item"]}>
-              <BadgeCheck className="w-4 h-4" />
+            <div className={styles["trust-dot"]} />
+            <div className={styles["trust-item"]}>
+              <BadgeCheck />
               <span>SGB XI/MD geprüft</span>
             </div>
           </div>
+
+          {/* Copyright */}
+          <div className={styles["copyright-line"]}>© 2026 AIvio GmbH · Berlin · v1.4.2</div>
         </div>
       </div>
 
-      {/* Right Panel: Login Form (50%) */}
-      <div className={styles["form-panel"]}>
-        <div className={styles["form-container"]}>
-          <div className={styles["form-header"]}>
-            <h1 className={styles["form-title"]}>Anmelden</h1>
-            <p className={styles["form-subtitle"]}>Willkommen zurück bei AIvio care</p>
-          </div>
+      {/* Right Panel: Auth Card (50%) */}
+      <div className={styles["auth-panel"]}>
+        <div className={styles["auth-card"]}>
+          <div className={styles["title"]}>Anmelden</div>
 
           {registered && (
             <div className={styles["alert-success"]} role="alert">
@@ -152,7 +195,7 @@ function LoginForm() {
 
           {invited && (
             <div className={styles["alert-success"]} role="alert">
-              Konto aktiviert! Bitte melden Sie sich mit Ihren neuen Zugangsdaten an.
+              Konto aktiviert! Bitte melden Sie sich mit den neuen Zugangsdaten an.
             </div>
           )}
 
@@ -162,35 +205,51 @@ function LoginForm() {
             </div>
           )}
 
-          <form onSubmit={handleSubmit} className={styles["auth-form"]}>
-            <div className={styles["form-group"]}>
-              <label htmlFor="identifier" className={styles["form-label"]}>
-                Benutzer-ID oder E-Mail
-              </label>
-              <input
-                id="identifier"
-                type="text"
-                autoComplete="username"
-                required
-                value={identifier}
-                onChange={(e) => setIdentifier(e.target.value)}
-                placeholder="z.B. 1:42"
-                inputMode={identifierIsComposite ? "numeric" : "text"}
-                className={styles["form-input"]}
-                aria-describedby="identifier-hint"
-              />
-              {showCompositeHint && (
-                <p id="identifier-hint" className={styles["form-hint"]}>
-                  Format: Mandant:Mitarbeiter (z.B. <code>1:42</code>) oder E-Mail-Adresse
-                </p>
+          <form className={styles["auth-form"]} onSubmit={handleSubmit}>
+            {/* Email/ID Field */}
+            <div className={styles["field"]}>
+              <div className={styles["field-label-row"]}>
+                <label className={styles["field-label"]} htmlFor="identifier">
+                  E-Mail-Adresse
+                </label>
+              </div>
+              <div className={styles["input-wrap"]}>
+                <input
+                  id="identifier"
+                  type="text"
+                  autoComplete="email"
+                  required
+                  value={identifier}
+                  onChange={(e) => setIdentifier(e.target.value)}
+                  onBlur={() => setTouched(true)}
+                  placeholder="anna.bachmann@pflegedienst.de"
+                  inputMode={identifierIsComposite ? "numeric" : "text"}
+                  aria-invalid={touched && identifierError ? "true" : undefined}
+                  aria-describedby={touched && identifierError ? "identifier-error" : undefined}
+                />
+              </div>
+              {touched && identifierError && (
+                <span
+                  id="identifier-error"
+                  role="alert"
+                  style={{ fontSize: "12px", color: "#dc2626" }}
+                >
+                  {identifierError}
+                </span>
               )}
             </div>
 
-            <div className={styles["form-group"]}>
-              <label htmlFor="password" className={styles["form-label"]}>
-                Passwort
-              </label>
-              <div className={styles["password-input-wrapper"]}>
+            {/* Password Field */}
+            <div className={styles["field"]}>
+              <div className={styles["field-label-row"]}>
+                <label className={styles["field-label"]} htmlFor="password">
+                  Passwort
+                </label>
+                <Link href="/reset-password" className={styles["field-link"]}>
+                  Vergessen?
+                </Link>
+              </div>
+              <div className={styles["input-wrap"]}>
                 <input
                   id="password"
                   type={showPassword ? "text" : "password"}
@@ -198,29 +257,36 @@ function LoginForm() {
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="••••••••"
-                  className={styles["form-input"]}
+                  placeholder="••••••••••"
+                  aria-invalid={error ? "true" : undefined}
+                  aria-describedby={error ? "password-error" : undefined}
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className={styles["password-toggle"]}
-                  aria-label={showPassword ? "Passwort verbergen" : "Passwort anzeigen"}
+                  className={styles["iconbtn"]}
+                  aria-label="Passwort anzeigen"
                 >
-                  {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
+                  {showPassword ? <EyeOff /> : <Eye />}
                 </button>
               </div>
-              <div className={styles["form-footer"]}>
-                <Link href="/reset-password" className={styles["forgot-password"]}>
-                  Passwort vergessen?
-                </Link>
-              </div>
             </div>
+            {error && (
+              <span id="password-error" role="alert" style={{ fontSize: "12px", color: "#dc2626" }}>
+                {error}
+              </span>
+            )}
 
+            {/* Submit Button */}
             <button type="submit" disabled={loading} className={styles["btn-primary"]}>
               {loading ? "Anmeldung läuft…" : "Anmelden"}
+              <span className={styles["arrow"]}>→</span>
             </button>
 
+            {/* Divider */}
+            <div className={styles["divider"]}>oder</div>
+
+            {/* WebAuthn / Passkey Button */}
             {isWebAuthnAvailable && (
               <button
                 type="button"
@@ -228,23 +294,18 @@ function LoginForm() {
                 onClick={() => {
                   // WebAuthn flow would go here
                 }}
+                aria-label="Mit Passkey / Face ID anmelden"
               >
-                <Fingerprint className="w-5 h-5" />
-                Mit Face ID / Fingerabdruck anmelden
+                <Fingerprint />
+                Mit Passkey / Face ID anmelden
               </button>
             )}
+
+            {/* Sign up link */}
+            <div className={styles["signup-row"]}>
+              Noch kein Konto? <Link href="/signup">Jetzt registrieren</Link>
+            </div>
           </form>
-
-          <div className={styles["register-row"]}>
-            <span className={styles["register-text"]}>Noch kein Konto? </span>
-            <Link href="/signup" className={styles["register-link"]}>
-              Jetzt registrieren
-            </Link>
-          </div>
-
-          <p className={styles["form-footer-text"]}>
-            Aivio Health · DSGVO-konform · Daten in der EU
-          </p>
         </div>
       </div>
     </div>
