@@ -92,7 +92,7 @@ export function PflegegradVerlauf({ patientId }: PflegegradVerlaufProps) {
 
   if (error) {
     return (
-      <div className="text-sm text-red-600 bg-red-50 p-3 rounded-lg">
+      <div className="text-sm text-danger-800 bg-danger-100 p-3 rounded-lg">
         Fehler beim Laden der Pflegegrad-Historie
       </div>
     );

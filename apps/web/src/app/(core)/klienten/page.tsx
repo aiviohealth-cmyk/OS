@@ -1540,7 +1540,7 @@ function PflegerischeInfoSection({
             />
           </div>
           {saveError && (
-            <p className="text-xs text-red-600 bg-red-50 px-3 py-2 rounded">{saveError}</p>
+            <p className="text-xs text-danger-800 bg-danger-100 px-3 py-2 rounded">{saveError}</p>
           )}
           <div className="flex justify-end gap-2">
             <button
@@ -1745,7 +1745,9 @@ function AbrechnungSection({
             </select>
           </div>
           {saveError && (
-            <p className="text-xs text-red-600 bg-red-50 px-3 py-2 rounded">Fehler: {saveError}</p>
+            <p className="text-xs text-danger-800 bg-danger-100 px-3 py-2 rounded">
+              Fehler: {saveError}
+            </p>
           )}
           <div className="flex justify-end gap-2 px-4 py-3">
             <button
@@ -1946,12 +1948,12 @@ function VersorgungshistorieSection({ patientId }: { patientId: string }) {
 
   if (error) {
     return (
-      <div className="text-red-600 text-sm bg-red-50 p-3 rounded-lg">
+      <div className="text-danger-800 text-sm bg-danger-100 p-3 rounded-lg">
         Fehler: {error}
         <button
           type="button"
           onClick={fetchCareHistory}
-          className="ml-2 underline text-red-700 hover:text-red-900"
+          className="ml-2 underline text-danger-700 hover:text-danger-900"
         >
           Neu laden
         </button>
