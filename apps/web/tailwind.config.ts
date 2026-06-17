@@ -47,11 +47,32 @@ const config: Config = {
         // Warm Surfaces
         "surface-warm-1": "var(--surface-warm-1)",
         "surface-warm-2": "var(--surface-warm-2)",
-        // Semantic Colors
-        success: "var(--color-success)",
-        danger: "var(--color-danger)",
-        warning: "var(--color-warning)",
-        info: "var(--brand-ink)",
+        // Status-Pill-Tint-System (BG v1.0.23 Δ2)
+        success: {
+          100: "var(--status-success-bg-light)",
+          200: "var(--status-success-text-dark)",
+          800: "var(--status-success-text-light)",
+          900: "var(--status-success-bg-dark)",
+        },
+        warning: {
+          100: "var(--status-warning-bg-light)",
+          200: "var(--status-warning-text-dark)",
+          800: "var(--status-warning-text-light)",
+          900: "var(--status-warning-bg-dark)",
+        },
+        danger: {
+          100: "var(--status-danger-bg-light)",
+          200: "var(--status-danger-text-dark)",
+          800: "var(--status-danger-text-light)",
+          900: "var(--status-danger-bg-dark)",
+        },
+        info: {
+          100: "var(--status-info-bg-light)",
+          200: "var(--status-info-text-dark)",
+          800: "var(--status-info-text-light)",
+          900: "var(--status-info-bg-dark)",
+        },
+
         // Blue alias (maps to brand-ink for Brand Guide compliance)
         blue: {
           50: "var(--gray-50)",

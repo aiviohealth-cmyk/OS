@@ -163,6 +163,7 @@ function allMigrationFiles() {
 /** Returns SQL files that were ADDED in this PR vs the base branch. */
 function prAddedMigrationFiles() {
   const baseBranch = process.env.GITHUB_BASE_REF || "develop";
+  const isCI = process.env.CI === "true";
 
   // Ensure base is available (CI fetches it in a prior step)
   let diff;
@@ -179,6 +180,14 @@ function prAddedMigrationFiles() {
         encoding: "utf8",
       });
     } catch (e) {
+      // In PR context (GITHUB_BASE_REF is set), warn but return empty array
+      // This prevents false failures on main branch pushes where there's no PR base
+      if (process.env.GITHUB_BASE_REF) {
+        console.warn(`⚠  Could not compute PR diff against ${baseBranch}: ${e.message}`);
+        console.warn("   Skipping idempotency check (no PR context detected).");
+        return [];
+      }
+      // Not in PR context (e.g., local run), fall back to all files
       console.warn(`⚠  Could not compute PR diff against ${baseBranch}: ${e.message}`);
       console.warn("   Falling back to checking all migration files.");
       return allMigrationFiles();

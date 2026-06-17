@@ -16,12 +16,12 @@ const config: Record<LeistungsnachweisStatus, { label: string; classes: string; 
   },
   signed: {
     label: "Unterzeichnet",
-    classes: "bg-primary-100 text-primary-900 dark:bg-primary-900/20 dark:text-primary-300",
+    classes: "bg-primary-100 text-primary-800 dark:bg-primary-900 dark:text-primary-200",
     dot: "bg-primary-500",
   },
   submitted: {
     label: "Eingereicht",
-    classes: "bg-success-100 text-success-900 dark:bg-success-900/20 dark:text-success-300",
+    classes: "bg-success-100 text-success-800 dark:bg-success-900 dark:text-success-200",
     dot: "bg-success-500",
   },
   billed: {

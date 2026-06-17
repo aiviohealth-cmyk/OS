@@ -4,7 +4,7 @@ import { MoreVertical, Pencil, Plus, Users } from "lucide-react";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 
 export interface ContextMenuItem {
-  id: "edit" | "add-mandant" | "add-gruppe";
+  id: "edit" | "add-teilmandant" | "add-gruppe";
   label: string;
   icon: ReactNode;
   onClick: () => void;
@@ -52,7 +52,7 @@ export function ContextMenu({ items, side = "right" }: ContextMenuProps) {
           side === "left" ? "-left-3" : "-right-3"
         } top-1/2 -translate-y-1/2 absolute z-10`}
       >
-        <MoreVertical className="w-6 h-6 text-[#0052CC]" strokeWidth={2} />
+        <MoreVertical className="w-6 h-6 text-[var(--brand-ink)]" strokeWidth={2} />
       </button>
 
       {open && (
@@ -74,7 +74,7 @@ export function ContextMenu({ items, side = "right" }: ContextMenuProps) {
               }}
               className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors"
             >
-              <span className="w-5 h-5 flex items-center justify-center text-[#0052CC]">
+              <span className="w-5 h-5 flex items-center justify-center text-[var(--brand-ink)]">
                 {item.icon}
               </span>
               <span>{item.label}</span>
@@ -93,10 +93,17 @@ interface OrganigrammContextMenuProps {
   onAddGruppe?: () => void;
 }
 
+interface OrganigrammContextMenuProps {
+  nodeType: "gruppe" | "mandant" | "teilmandant";
+  onEdit?: () => void;
+  onAddTeilmandant?: () => void;
+  onAddGruppe?: () => void;
+}
+
 export function OrganigrammContextMenu({
   nodeType,
   onEdit,
-  onAddMandant,
+  onAddTeilmandant,
   onAddGruppe,
 }: OrganigrammContextMenuProps) {
   const items: ContextMenuItem[] = [];
@@ -110,12 +117,12 @@ export function OrganigrammContextMenu({
     });
   }
 
-  if (nodeType === "gruppe" && onAddMandant) {
+  if (nodeType === "mandant" && onAddTeilmandant) {
     items.push({
-      id: "add-mandant",
-      label: "Mandant hinzufügen",
+      id: "add-teilmandant",
+      label: "Teilmandant hinzufügen",
       icon: <Users className="w-5 h-5" strokeWidth={2} />,
-      onClick: onAddMandant,
+      onClick: onAddTeilmandant,
     });
   }
 
@@ -125,15 +132,6 @@ export function OrganigrammContextMenu({
       label: "Gruppe hinzufügen",
       icon: <Plus className="w-5 h-5" strokeWidth={2} />,
       onClick: onAddGruppe,
-    });
-  }
-
-  if (nodeType === "mandant" && onAddMandant) {
-    items.push({
-      id: "add-mandant",
-      label: "Teilmandant hinzufügen",
-      icon: <Users className="w-5 h-5" strokeWidth={2} />,
-      onClick: onAddMandant,
     });
   }
 

@@ -14,17 +14,17 @@ export const QualificationBadge: React.FC<QualificationBadgeProps> = ({
     ok: {
       icon: "✓",
       label: "Alle Qualifikationen ok",
-      className: "bg-success-100 text-success-800 dark:bg-success-900/30 dark:text-success-300",
+      className: "bg-success-100 text-success-800 dark:bg-success-900 dark:text-success-200",
     },
     warning: {
       icon: "⚠",
       label: status.reasons[0] ?? "Qualifikationswarnung",
-      className: "bg-accent-100 text-accent-800 dark:bg-accent-900/30 dark:text-accent-300",
+      className: "bg-warning-100 text-warning-800 dark:bg-warning-900 dark:text-warning-200",
     },
     blocked: {
       icon: "✗",
       label: status.reasons[0] ?? "Qualifikation fehlt",
-      className: "bg-error-100 text-error-800 dark:bg-error-900/30 dark:text-error-300",
+      className: "bg-danger-100 text-danger-800 dark:bg-danger-900 dark:text-danger-200",
     },
   };
 

@@ -41,23 +41,9 @@ export function HkpStatusBadge({ patientId, size = "md" }: HkpStatusBadgeProps) 
 
   if (isLoading) {
     return (
-      <div
-        className={`inline-flex items-center gap-1.5 rounded-full ${
-          size === "sm" ? "px-2 py-0.5" : size === "md" ? "px-3 py-1" : "px-4 py-1.5"
-        } bg-gray-100 animate-pulse`}
-      >
-        <div
-          className={`rounded-full ${
-            size === "sm" ? "w-2 h-2" : size === "md" ? "w-2.5 h-2.5" : "w-3 h-3"
-          } bg-gray-300`}
-        />
-        <span
-          className={`text-gray-500 ${
-            size === "sm" ? "text-xs" : size === "md" ? "text-sm" : "text-base"
-          }`}
-        >
-          Lädt...
-        </span>
+      <div className="inline-flex items-center gap-1.5 rounded-[4mm] px-2 py-0.5 font-semibold text-[8pt] bg-gray-100 animate-pulse">
+        <div className="w-1.5 h-1.5 bg-gray-300" />
+        <span>Lädt...</span>
       </div>
     );
   }
@@ -68,18 +54,18 @@ export function HkpStatusBadge({ patientId, size = "md" }: HkpStatusBadgeProps) 
 
   const statusConfig = {
     gruen: {
-      color: "bg-green-100 text-green-700",
-      dotColor: "bg-green-500",
+      color: "bg-success-100 text-success-800 dark:bg-success-900 dark:text-success-200",
+      dotColor: "bg-success-800 dark:bg-success-200",
       label: "HKP gültig",
     },
     gelb: {
-      color: "bg-yellow-100 text-yellow-700",
-      dotColor: "bg-yellow-500",
+      color: "bg-warning-100 text-warning-800 dark:bg-warning-900 dark:text-warning-200",
+      dotColor: "bg-warning-800 dark:bg-warning-200",
       label: `HKP läuft ab (${hkpStatus.daysUntilExpiry} Tage)`,
     },
     rot: {
-      color: "bg-red-100 text-red-700",
-      dotColor: "bg-red-500",
+      color: "bg-danger-100 text-danger-800 dark:bg-danger-900 dark:text-danger-200",
+      dotColor: "bg-danger-800 dark:bg-danger-200",
       label: "HKP abgelaufen",
     },
   };
@@ -88,22 +74,10 @@ export function HkpStatusBadge({ patientId, size = "md" }: HkpStatusBadgeProps) 
 
   return (
     <div
-      className={`inline-flex items-center gap-1.5 rounded-full ${config.color} ${
-        size === "sm" ? "px-2 py-0.5" : size === "md" ? "px-3 py-1" : "px-4 py-1.5"
-      }`}
+      className={`inline-flex items-center gap-1.5 rounded-[4mm] px-2 py-0.5 font-semibold text-[8pt] ${config.color}`}
     >
-      <div
-        className={`rounded-full ${config.dotColor} ${
-          size === "sm" ? "w-2 h-2" : size === "md" ? "w-2.5 h-2.5" : "w-3 h-3"
-        }`}
-      />
-      <span
-        className={`font-medium ${
-          size === "sm" ? "text-xs" : size === "md" ? "text-sm" : "text-base"
-        }`}
-      >
-        {config.label}
-      </span>
+      <div className={`w-1.5 h-1.5 ${config.dotColor}`} />
+      <span>{config.label}</span>
     </div>
   );
 }

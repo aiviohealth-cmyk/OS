@@ -1,6 +1,6 @@
-import { randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
+import { createHash, randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
 import { refreshTokens, tenants, users } from "@aivio/db";
-import { and, eq } from "@aivio/db";
+import { and, eq, gt } from "@aivio/db";
 
 type LoginInput = { email: string; password: string } | { compositeId: string; password: string };
 
@@ -271,5 +271,58 @@ export class AuthService {
     const storedHash = parts[1]!;
     const computed = scryptSync(password, salt, 32).toString("hex");
     return timingSafeEqual(Buffer.from(computed, "hex"), Buffer.from(storedHash, "hex"));
+  }
+
+  async forgotPassword(email: string) {
+    const [user] = await this.db.select().from(users).where(eq(users.email, email)).limit(1);
+
+    if (!user) {
+      throw new Error("Email not found");
+    }
+
+    const resetToken = randomBytes(32).toString("hex");
+    const resetTokenHash = this.hashPassword(resetToken);
+    const resetTokenExpiry = new Date(Date.now() + 3600000);
+
+    await this.db
+      .update(users)
+      .set({
+        resetTokenHash,
+        resetTokenExpiry,
+      })
+      .where(eq(users.id, user.id));
+
+    return { resetToken, userId: user.id, email: user.email };
+  }
+
+  async resetPassword(resetToken: string, newPassword: string) {
+    const resetTokenHash = this.hashPassword(resetToken);
+
+    const [user] = await this.db
+      .select()
+      .from(users)
+      .where(eq(users.resetTokenHash, resetTokenHash))
+      .limit(1);
+
+    if (!user || !user.resetTokenHash || !user.resetTokenExpiry) {
+      throw new Error("Invalid or expired reset token");
+    }
+
+    if (new Date() > user.resetTokenExpiry) {
+      throw new Error("Reset token expired");
+    }
+
+    const newHash = this.hashPassword(newPassword);
+
+    await this.db
+      .update(users)
+      .set({
+        passwordHash: newHash,
+        resetTokenHash: null,
+        resetTokenExpiry: null,
+      })
+      .where(eq(users.id, user.id));
+
+    return { userId: user.id, email: user.email };
   }
 }

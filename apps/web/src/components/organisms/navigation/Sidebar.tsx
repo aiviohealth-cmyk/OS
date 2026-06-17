@@ -1,8 +1,5 @@
 "use client";
 
-import { HierarchyDropdown } from "@/components/molecules/HierarchyDropdown";
-import { Logo } from "@/components/atoms/Logo";
-import { RechteprofilBadge } from "@/components/ui/RechteprofilBadge";
 import { useAuth } from "@/hooks/useAuth";
 import { ROLES } from "@/lib/auth";
 import Link from "next/link";
@@ -11,20 +8,17 @@ import type { ReactNode } from "react";
 import {
   LayoutDashboard,
   Sun,
-  Bell,
   Users,
   Map as MapIcon,
   FileText,
   ClipboardCheck,
-  UserCheck,
   CalendarDays,
-  Euro,
   BarChart3,
-  Settings,
+  Euro,
+  UserCheck,
   Truck,
-  Clock,
-  TreePalm,
 } from "lucide-react";
+import { HierarchyDropdown } from "@/components/molecules/HierarchyDropdown";
 
 interface NavItem {
   href: string;
@@ -49,16 +43,10 @@ const NAV_GROUPS: NavGroup[] = [
         icon: <LayoutDashboard className="w-5 h-5" />,
       },
       { href: "/mein-tag", label: "Mein Tag", exact: false, icon: <Sun className="w-5 h-5" /> },
-      {
-        href: "/benachrichtigungen",
-        label: "Benachrichtigungen",
-        exact: false,
-        icon: <Bell className="w-5 h-5" />,
-      },
     ],
   },
   {
-    label: "PFLEGEPROZESS",
+    label: "PFLEGE",
     items: [
       {
         href: "/klienten",
@@ -66,18 +54,46 @@ const NAV_GROUPS: NavGroup[] = [
         exact: false,
         icon: <Users className="w-5 h-5" />,
       },
-      { href: "/planning", label: "Touren", exact: false, icon: <MapIcon className="w-5 h-5" /> },
       {
-        href: "/dokumentation",
-        label: "Dokumentation",
+        href: "/meine-touren",
+        label: "Meine Touren",
+        exact: false,
+        icon: <MapIcon className="w-5 h-5" />,
+      },
+      {
+        href: "/meine-qprs",
+        label: "Meine QPRs",
         exact: false,
         icon: <FileText className="w-5 h-5" />,
       },
+    ],
+  },
+  {
+    label: "PLANUNG",
+    items: [
       {
-        href: "/mdk-vorbereitung",
-        label: "MDK-Vorbereitung",
+        href: "/verordnungen",
+        label: "Verordnungen",
         exact: false,
         icon: <ClipboardCheck className="w-5 h-5" />,
+      },
+      {
+        href: "/tourenplanung",
+        label: "Tourenplanung",
+        exact: false,
+        icon: <MapIcon className="w-5 h-5" />,
+      },
+      {
+        href: "/dienstplanung",
+        label: "Dienstplanung",
+        exact: false,
+        icon: <CalendarDays className="w-5 h-5" />,
+      },
+      {
+        href: "/plan-ist",
+        label: "PLAN IST",
+        exact: false,
+        icon: <BarChart3 className="w-5 h-5" />,
       },
     ],
   },
@@ -85,56 +101,38 @@ const NAV_GROUPS: NavGroup[] = [
     label: "VERWALTUNG",
     items: [
       {
-        href: "/mitarbeitende",
-        label: "Mitarbeiter",
-        exact: false,
-        icon: <UserCheck className="w-5 h-5" />,
-      },
-      {
-        href: "/dienstplanung",
-        label: "Dienstplan",
-        exact: false,
-        icon: <CalendarDays className="w-5 h-5" />,
-      },
-      {
         href: "/abrechnung",
         label: "Abrechnung",
         exact: false,
         icon: <Euro className="w-5 h-5" />,
       },
       {
-        href: "/reporting",
-        label: "Reports",
+        href: "/mitarbeitende",
+        label: "Mitarbeiter:innen",
         exact: false,
-        icon: <BarChart3 className="w-5 h-5" />,
+        icon: <UserCheck className="w-5 h-5" />,
       },
       {
-        href: "/settings/mein-pflegedienst",
-        label: "Einstellungen",
+        href: "/fuhrpark",
+        label: "Fuhrpark",
         exact: false,
-        icon: <Settings className="w-5 h-5" />,
+        icon: <Truck className="w-5 h-5" />,
+      },
+      {
+        href: "/auswertungen",
+        label: "Auswertungen",
+        exact: false,
+        icon: <BarChart3 className="w-5 h-5" />,
       },
     ],
   },
 ];
 
 const EXTENDED_NAV_GROUPS: NavGroup[] = [
-  ...NAV_GROUPS.slice(0, 2),
+  ...NAV_GROUPS.slice(0, 3),
   {
     label: "VERWALTUNG",
     items: [
-      {
-        href: "/mitarbeitende",
-        label: "Mitarbeiter",
-        exact: false,
-        icon: <UserCheck className="w-5 h-5" />,
-      },
-      {
-        href: "/dienstplanung",
-        label: "Dienstplan",
-        exact: false,
-        icon: <CalendarDays className="w-5 h-5" />,
-      },
       {
         href: "/abrechnung",
         label: "Abrechnung",
@@ -142,32 +140,26 @@ const EXTENDED_NAV_GROUPS: NavGroup[] = [
         icon: <Euro className="w-5 h-5" />,
       },
       {
-        href: "/reporting",
-        label: "Reports",
+        href: "/mitarbeitende",
+        label: "Mitarbeiter:innen",
+        exact: false,
+        icon: <UserCheck className="w-5 h-5" />,
+      },
+      {
+        href: "/fuhrpark",
+        label: "Fuhrpark",
+        exact: false,
+        icon: <Truck className="w-5 h-5" />,
+      },
+      {
+        href: "/auswertungen",
+        label: "Auswertungen",
         exact: false,
         icon: <BarChart3 className="w-5 h-5" />,
-      },
-      { href: "/fuhrpark", label: "Fuhrpark", exact: false, icon: <Truck className="w-5 h-5" /> },
-      {
-        href: "/settings/mein-pflegedienst",
-        label: "Einstellungen",
-        exact: false,
-        icon: <Settings className="w-5 h-5" />,
       },
     ],
   },
 ];
-
-function mapRoleToMarker(role: string): "GF" | "PDL" | "PFK" | "PHK" | "VW" {
-  const roleMap: Record<string, "GF" | "PDL" | "PFK" | "PHK" | "VW"> = {
-    admin: "GF",
-    coordinator: "PDL",
-    caregiver: "PFK",
-    pflegehilfe: "PHK",
-    billing: "VW",
-  };
-  return roleMap[role] || "VW";
-}
 
 export function Sidebar() {
   const pathname = usePathname();
@@ -176,16 +168,27 @@ export function Sidebar() {
   const isExtended = user && (user.role === ROLES.GF || user.role === ROLES.PDL);
   const groups = isExtended ? EXTENDED_NAV_GROUPS : NAV_GROUPS;
 
-  const roleMarker = user ? mapRoleToMarker(user.role) : null;
-
   const initials = user
     ? `${user.firstName?.[0] ?? ""}${user.lastName?.[0] ?? ""}`.toUpperCase()
     : "?";
 
   return (
     <aside className="w-[var(--sidebar-width)] h-screen sticky top-0 bg-white dark:bg-[var(--surface-raised)] border-r border-gray-200 dark:border-[var(--surface-overlay)] flex flex-col shrink-0">
-      {/* Tenant Picker Header - 44px height */}
-      <div className="h-[44px] px-4 border-b border-gray-200 dark:border-[var(--surface-overlay)] flex items-center">
+      {/* 
+        App-Chrome Deltas (GRAAAAAA-5869):
+        D1: Logo at top of Sidebar (first element)
+        D3: Mandantenwahl directly under Logo
+        D4: No Profile-Block in Sidebar footer (Profile only in header UserMenu)
+      */}
+      {/* D1: Logo at top of Sidebar */}
+      <div className="h-14 px-4 border-b border-gray-200 dark:border-[var(--surface-overlay)] flex items-center shrink-0">
+        <Link href="/dashboard">
+          <img src="/logo.png" alt="AIvio care" className="h-8 w-auto" />
+        </Link>
+      </div>
+
+      {/* D3: Mandantenwahl under Logo */}
+      <div className="px-4 py-3 border-b border-gray-200 dark:border-[var(--surface-overlay)]">
         <HierarchyDropdown />
       </div>
 
@@ -220,64 +223,6 @@ export function Sidebar() {
           </div>
         ))}
       </nav>
-
-      {/* Schnellinfos Section — BG v1.0.16 Kap.06 */}
-      <div className="px-4 pb-4 border-t border-gray-200 dark:border-[var(--surface-overlay)]">
-        <h3 className="mb-2 text-xs font-bold text-gray-500 uppercase tracking-[0.08em]">
-          Schnellinfos
-        </h3>
-        <div className="flex flex-col gap-1">
-          {/* Zeitkonto Card — BG v1.0.16 Kap.06: 44px row height, hover elevation */}
-          <button
-            type="button"
-            className="h-11 px-3 flex items-center justify-between rounded hover:bg-brand-mist transition-all duration-120 ease-out cursor-pointer w-full hover:shadow-elev-1 focus-visible:outline-2 focus-visible:outline-[var(--brand-ink)] focus-visible:outline-offset-2 focus-visible:rounded-sm"
-            aria-label="Zeitkonto öffnen"
-          >
-            <div className="flex items-center gap-2">
-              <Clock className="w-4 h-4 text-gray-700 dark:text-gray-300" />
-              <span className="text-[11px] font-medium text-gray-700 dark:text-gray-300">
-                Zeitkonto
-              </span>
-            </div>
-            <span className="text-[13px] font-semibold text-brand-ink">+12:30 h</span>
-          </button>
-
-          {/* Urlaub Card */}
-          <button
-            type="button"
-            className="h-11 px-3 flex items-center justify-between rounded hover:bg-brand-mist transition-all duration-120 ease-out cursor-pointer w-full hover:shadow-elev-1 focus-visible:outline-2 focus-visible:outline-[var(--brand-ink)] focus-visible:outline-offset-2 focus-visible:rounded-sm"
-            aria-label="Urlaub öffnen"
-          >
-            <div className="flex items-center gap-2">
-              <TreePalm className="w-4 h-4 text-gray-700 dark:text-gray-300" />
-              <span className="text-[11px] font-medium text-gray-700 dark:text-gray-300">
-                Urlaub
-              </span>
-            </div>
-            <span className="text-[13px] font-semibold text-brand-ink">14/28 Tage</span>
-          </button>
-        </div>
-      </div>
-
-      {/* Footer with User Info */}
-      <div className="p-4 border-t border-gray-200 dark:border-[var(--surface-overlay)]">
-        {user && (
-          <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-full bg-brand-ink text-white dark:text-[var(--surface-raised)] flex items-center justify-center text-sm font-semibold shrink-0">
-              {initials}
-            </div>
-            <div className="flex-1 min-w-0">
-              <p className="text-sm font-medium text-gray-900 dark:text-[var(--text-primary)] truncate">
-                {user.firstName} {user.lastName}
-              </p>
-              <div className="flex items-center gap-2">
-                <span className="text-xs text-gray-500">{user.role}</span>
-                {roleMarker && <RechteprofilBadge role={roleMarker} size="sm" />}
-              </div>
-            </div>
-          </div>
-        )}
-      </div>
     </aside>
   );
 }

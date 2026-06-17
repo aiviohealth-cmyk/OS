@@ -52,6 +52,8 @@ export const users = pgTable("users", {
       [key: string]: unknown;
     }>()
     .default({}),
+  resetTokenHash: text("reset_token_hash"),
+  resetTokenExpiry: timestamp("reset_token_expiry", { withTimezone: true }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });

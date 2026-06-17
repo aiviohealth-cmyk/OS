@@ -8,6 +8,8 @@
 }
 
 .slide-up {
+  display: block;
+  transform: translateY(100%);
   animation: slide-up var(--motion-base) ease-out forwards;
 }
 

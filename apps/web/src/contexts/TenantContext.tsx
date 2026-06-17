@@ -12,6 +12,7 @@ interface TenantContextValue {
   activeTenant: Tenant | null;
   loading: boolean;
   switchTo: (tenantId: string) => Promise<void>;
+  refreshTenants: () => Promise<void>;
 }
 
 const TenantContext = createContext<TenantContextValue | null>(null);
@@ -56,10 +57,17 @@ export function TenantProvider({ children }: { children: ReactNode }) {
     [activeTenantId, queryClient]
   );
 
+  const refreshTenants = useCallback(async () => {
+    const data = await getTenants();
+    setTenants(data);
+  }, []);
+
   const activeTenant = tenants.find((t: Tenant) => t.id === activeTenantId) ?? null;
 
   return (
-    <TenantContext.Provider value={{ tenants, activeTenantId, activeTenant, loading, switchTo }}>
+    <TenantContext.Provider
+      value={{ tenants, activeTenantId, activeTenant, loading, switchTo, refreshTenants }}
+    >
       {children}
     </TenantContext.Provider>
   );

@@ -57,12 +57,12 @@ export default function ToursDashboardPage() {
 
   function visitBadgeClass(status: GFVisitBlock["status"]) {
     if (status === "completed")
-      return "bg-success-200 text-success-900 dark:bg-success-800 dark:text-success-100";
+      return "bg-success-100 text-success-800 dark:bg-success-900 dark:text-success-200";
     if (status === "active")
-      return "bg-primary-200 text-primary-900 dark:bg-primary-800 dark:text-primary-100";
+      return "bg-primary-100 text-primary-800 dark:bg-primary-900 dark:text-primary-200";
     if (status === "late")
-      return "bg-accent-200 text-accent-900 dark:bg-accent-800 dark:text-accent-100";
-    return "bg-gray-200 text-gray-900 dark:bg-gray-700 dark:text-gray-100";
+      return "bg-warning-100 text-warning-800 dark:bg-warning-900 dark:text-warning-200";
+    return "bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-200";
   }
 
   function visitBadgeLabel(status: GFVisitBlock["status"]) {
@@ -179,11 +179,11 @@ export default function ToursDashboardPage() {
                                 onClick={() => handleVisitClick(visit)}
                                 className={`w-full text-left p-3 rounded text-sm cursor-pointer ${
                                   visit.status === "completed"
-                                    ? "bg-success-100 text-success-900 dark:bg-success-900 dark:text-success-100"
+                                    ? "bg-success-100 text-success-800 dark:bg-success-900 dark:text-success-200"
                                     : visit.status === "active"
-                                      ? "bg-primary-100 text-primary-900 dark:bg-primary-900 dark:text-primary-100"
+                                      ? "bg-primary-100 text-primary-800 dark:bg-primary-900 dark:text-primary-200"
                                       : visit.status === "late"
-                                        ? "bg-accent-100 text-accent-900 dark:bg-accent-900 dark:text-accent-100"
+                                        ? "bg-warning-100 text-warning-800 dark:bg-warning-900 dark:text-warning-200"
                                         : "bg-gray-100 text-gray-900 dark:bg-gray-800 dark:text-gray-100"
                                 }`}
                               >

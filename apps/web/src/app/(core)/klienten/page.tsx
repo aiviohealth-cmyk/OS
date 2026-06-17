@@ -2,6 +2,7 @@
 
 import { PflegedokuTab } from "@/components/kv/PflegedokuTab";
 import { LeistungsplanungWorkbench } from "@/components/leistungsplanung/LeistungsplanungWorkbench";
+import { Spinner } from "@/components/ui/Spinner";
 import { AddressAutocomplete } from "@/components/molecules/AddressAutocomplete";
 import { Icd10Combobox } from "@/components/molecules/Icd10Combobox";
 import { KontakteSection } from "@/components/molecules/Kontakte";
@@ -11,7 +12,6 @@ import { PflegegradVerlauf } from "@/components/molecules/PflegegradVerlauf";
 import { ÄrzteSection } from "@/components/molecules/ärzte";
 import { LANGUAGES } from "@/components/nutzerverwaltung/EditUserModal";
 import { BiografieTab } from "@/components/dementia";
-import { StreamingCursor } from "@/components/organisms/StreamingCursor";
 import { AivioDatePicker } from "@/components/ui/AivioDatePicker";
 import { StatusPill } from "@/components/ui/StatusPill";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -107,6 +107,11 @@ interface Klient {
   kostentraegerSelbstanteil?: "selbst" | "kontakt";
   pflegegradVerlauf?: { pflegeGrad: string; gueltigAb: string; gueltigBis?: string }[];
   spokenLanguages?: string[];
+}
+
+function getAuthHeaders(): Record<string, string> {
+  const token = typeof window !== "undefined" ? localStorage.getItem("auth-token") : null;
+  return token ? { Authorization: `Bearer ${token}` } : {};
 }
 
 const DEMO_KLIENTEN: Klient[] = [
@@ -251,14 +256,14 @@ function KlientenContent() {
       setIsLoading(true);
       setError(null);
       try {
-        const response = await fetch("/api/v1/patients");
+        const response = await fetch("/api/v1/patients", { headers: getAuthHeaders() });
         if (!response.ok) {
           if (response.status === 401) {
             setError("Sitzung abgelaufen – bitte erneut anmelden");
             toast.error("Sitzung abgelaufen – bitte erneut anmelden");
-            setTimeout(() => {
-              window.location.href = "/login";
-            }, 2000);
+            if (typeof window !== "undefined") {
+              window.dispatchEvent(new CustomEvent("session:expired"));
+            }
             return;
           }
           throw new Error(`Failed to fetch patients: ${response.status}`);
@@ -292,8 +297,8 @@ function KlientenContent() {
         setKlienten(mapped);
       } catch (error) {
         console.error("Error fetching patients:", error);
-        setError("Klienten konnten nicht geladen werden");
-        toast.error("Klienten konnten nicht geladen werden");
+        setError("Klienten können nicht geladen werden");
+        toast.error("Klienten können nicht geladen werden");
         setKlienten([]);
       } finally {
         setIsLoading(false);
@@ -539,8 +544,8 @@ function KlientenContent() {
                 ) : error ? (
                   <li className="px-4 py-12">
                     <div className="flex flex-col items-center justify-center gap-3 text-center">
-                      <div className="w-14 h-14 rounded-full bg-orange-50 flex items-center justify-center">
-                        <AlertTriangle className="w-8 h-8 text-orange-500" />
+                      <div className="w-14 h-14 rounded-full bg-warning-100 dark:bg-warning-900 flex items-center justify-center">
+                        <AlertTriangle className="w-8 h-8 text-warning-800 dark:text-warning-200" />
                       </div>
                       <div>
                         <p className="text-sm font-semibold text-gray-900">Fehler beim Laden</p>
@@ -767,26 +772,6 @@ function KlientRow({
   );
 }
 
-function StatusBadge({ status }: { status: KlientStatus }) {
-  const styles: Record<KlientStatus, string> = {
-    active: "bg-green-100 text-green-700",
-    interessent: "bg-yellow-100 text-yellow-700",
-    archiv: "bg-gray-100 text-gray-500",
-  };
-  const labels: Record<KlientStatus, string> = {
-    active: "Aktiv",
-    interessent: "Interesse",
-    archiv: "Archiv",
-  };
-  return (
-    <span
-      className={`flex-shrink-0 text-xs font-medium px-1.5 py-0.5 rounded-full ${styles[status]}`}
-    >
-      {labels[status]}
-    </span>
-  );
-}
-
 function KlientDetail({
   klient,
   activeTab,
@@ -861,11 +846,17 @@ function KlientDetail({
         {activeTab === "stammdaten" && (
           <StammdatenTab klient={klient} onEdit={onEdit} onTabChange={onTabChange} />
         )}
-        {activeTab === "leistungsplanung" && <LeistungsplanungTab patientId={klient.id} />}
-        {activeTab === "dokumente" && <DokumenteTab patientId={klient.id} />}
-        {activeTab === "pflegedoku" && <PflegedokuTab patientId={klient.id} />}
-        {activeTab === "spezialisierungen" && <SpezialisierungenTab patientId={klient.id} />}
-        {activeTab === "biografie" && <BiografieTab patientId={klient.id} />}
+        {activeTab === "leistungsplanung" && (
+          <LeistungsplanungTab key={klient.id} patientId={klient.id} />
+        )}
+        {activeTab === "dokumente" && <DokumenteTabWrapper key={klient.id} patientId={klient.id} />}
+        {activeTab === "pflegedoku" && (
+          <PflegedokuTabWrapper key={klient.id} patientId={klient.id} />
+        )}
+        {activeTab === "spezialisierungen" && (
+          <SpezialisierungenTabWrapper key={klient.id} patientId={klient.id} />
+        )}
+        {activeTab === "biografie" && <BiografieTabWrapper key={klient.id} patientId={klient.id} />}
       </div>
     </div>
   );
@@ -911,7 +902,9 @@ function StammdatenTab({
   useEffect(() => {
     async function fetchDocs() {
       try {
-        const res = await fetch(`/api/v1/patients/${klient.id}/documents`);
+        const res = await fetch(`/api/v1/patients/${klient.id}/documents`, {
+          headers: getAuthHeaders(),
+        });
         if (!res.ok) return;
         const data = await res.json();
         const docs: Array<{ name: string; category: string }> = data.documents ?? data ?? [];
@@ -932,7 +925,7 @@ function StammdatenTab({
               d.name?.toLowerCase().includes("betreuungsverfügung")
           ),
         });
-      } catch {
+      } catch (error) {
         // silent: badges stay as "Fehlt" if fetch fails
       }
     }
@@ -969,7 +962,10 @@ function StammdatenTab({
     try {
       const response = await fetch(`/api/v1/patients/${localKlient.id}`, {
         method: "PATCH",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          ...getAuthHeaders(),
+        },
         body: JSON.stringify({
           firstName: editData.vorname,
           lastName: editData.nachname,
@@ -999,7 +995,7 @@ function StammdatenTab({
       onEdit?.();
     } catch (error) {
       console.error("Failed to save patient:", error);
-      alert(
+      toast.error(
         error instanceof Error ? error.message : "Speichern fehlgeschlagen. Bitte erneut versuchen."
       );
     } finally {
@@ -1154,15 +1150,6 @@ function StammdatenTab({
           </div>
         ) : (
           <dl className="divide-y divide-gray-100">
-            <div className="flex justify-end">
-              <button
-                type="button"
-                onClick={handleEdit}
-                className="flex items-center gap-1 text-xs font-medium text-brand-ink hover:text-brand-ink"
-              >
-                <Edit className="w-3.5 h-3.5" /> Bearbeiten
-              </button>
-            </div>
             {localKlient.vorname && <Row label="Vorname" value={localKlient.vorname} />}
             {localKlient.nachname && <Row label="Nachname" value={localKlient.nachname} />}
             {localKlient.geburtsdatum && (
@@ -1245,12 +1232,12 @@ function StammdatenTab({
                         <button
                           type="button"
                           onClick={() => onTabChange?.("dokumente")}
-                          className="flex items-center gap-1 text-xs font-medium text-green-700 bg-green-100 px-2 py-0.5 rounded-full hover:bg-green-200 transition-colors"
+                          className="flex items-center gap-1 text-[8pt] font-semibold text-success-800 bg-success-100 dark:bg-success-900 dark:text-success-200 px-2 py-0.5 rounded-[4mm] hover:bg-success-200 transition-colors"
                         >
                           ✓ Vorhanden
                         </button>
                       ) : (
-                        <span className="text-xs font-medium text-orange-700 bg-orange-100 px-2 py-0.5 rounded-full">
+                        <span className="text-[8pt] font-semibold text-warning-800 bg-warning-100 dark:bg-warning-900 dark:text-warning-200 px-2 py-0.5 rounded-[4mm]">
                           Fehlt
                         </span>
                       )}
@@ -1260,15 +1247,15 @@ function StammdatenTab({
                 <div className="flex items-center justify-between gap-3">
                   <span className="text-xs text-gray-500">DSGVO-Einwilligung</span>
                   {klient.dsgvoWiderrufDatum ? (
-                    <span className="text-xs font-medium text-red-700 bg-red-100 px-2 py-0.5 rounded-full">
+                    <span className="text-[8pt] font-semibold text-danger-800 bg-danger-100 dark:bg-danger-900 dark:text-danger-200 px-2 py-0.5 rounded-[4mm]">
                       Widerrufen
                     </span>
                   ) : klient.dsgvoEinwilligungDatum ? (
-                    <span className="text-xs font-medium text-green-700 bg-green-100 px-2 py-0.5 rounded-full">
+                    <span className="text-[8pt] font-semibold text-success-800 bg-success-100 dark:bg-success-900 dark:text-success-200 px-2 py-0.5 rounded-[4mm]">
                       ✓ Aktiv
                     </span>
                   ) : (
-                    <span className="text-xs font-medium text-orange-700 bg-orange-100 px-2 py-0.5 rounded-full">
+                    <span className="text-[8pt] font-semibold text-warning-800 bg-warning-100 dark:bg-warning-900 dark:text-warning-200 px-2 py-0.5 rounded-[4mm]">
                       Fehlt
                     </span>
                   )}
@@ -1408,7 +1395,9 @@ function AccordionSection({
         <div className="flex items-center gap-2">
           <span className="text-sm font-semibold text-gray-700">{title}</span>
           {status === "complete" && (
-            <span className="text-xs px-1.5 py-0.5 rounded bg-green-100 text-green-700">✓</span>
+            <span className="text-[8pt] font-semibold px-2 py-0.5 rounded-[4mm] bg-success-100 text-success-800 dark:bg-success-900 dark:text-success-200">
+              ✓
+            </span>
           )}
         </div>
         <ChevronIcon
@@ -1476,7 +1465,10 @@ function PflegerischeInfoSection({
     try {
       const response = await fetch(`/api/v1/patients/${patientId}`, {
         method: "PATCH",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          ...getAuthHeaders(),
+        },
         body: JSON.stringify({
           notes: notes || undefined,
           diagnosen: diagnosen.length ? diagnosen : undefined,
@@ -1584,10 +1576,7 @@ function PflegerischeInfoSection({
               <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">
                 Pflegedokumentation
               </p>
-              <p className="text-sm text-gray-900 whitespace-pre-wrap">
-                {localKlient.notes}
-                <StreamingCursor active={false} />
-              </p>
+              <p className="text-sm text-gray-900 whitespace-pre-wrap">{localKlient.notes}</p>
             </div>
           ) : (
             <p className="text-sm text-gray-500">Keine pflegerischen Hinweise eingetragen</p>
@@ -1657,7 +1646,10 @@ function AbrechnungSection({
       }
       const response = await fetch(`/api/v1/patients/${patientId}`, {
         method: "PATCH",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          ...getAuthHeaders(),
+        },
         body: JSON.stringify(body),
       });
 
@@ -1854,11 +1846,16 @@ function VersorgungshistorieSection({ patientId }: { patientId: string }) {
   };
 
   const interruptionTypeColors: Record<CareInterruption["type"], string> = {
-    KRANKENHAUS: "bg-orange-100 text-orange-800",
-    REHABILITATION: "bg-[var(--brand-slate)] text-white",
-    KURZZEITPFLEGE: "bg-purple-100 text-purple-800",
-    URLAUB_KLIENT: "bg-yellow-100 text-yellow-800",
-    SONSTIGES: "bg-gray-100 text-gray-800",
+    KRANKENHAUS:
+      "bg-warning-100 text-warning-800 dark:bg-warning-900 dark:text-warning-200 rounded-[4mm] font-semibold text-[8pt] px-2 py-0.5",
+    REHABILITATION:
+      "bg-info-100 text-info-800 dark:bg-info-900 dark:text-info-200 rounded-[4mm] font-semibold text-[8pt] px-2 py-0.5",
+    KURZZEITPFLEGE:
+      "bg-info-100 text-info-800 dark:bg-info-900 dark:text-info-200 rounded-[4mm] font-semibold text-[8pt] px-2 py-0.5",
+    URLAUB_KLIENT:
+      "bg-warning-100 text-warning-800 dark:bg-warning-900 dark:text-warning-200 rounded-[4mm] font-semibold text-[8pt] px-2 py-0.5",
+    SONSTIGES:
+      "bg-neutral-100 text-neutral-800 dark:bg-neutral-900 dark:text-neutral-200 rounded-[4mm] font-semibold text-[8pt] px-2 py-0.5",
   };
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: fetchCareHistory is defined below but captured by closure; patientId is the real trigger
@@ -1870,7 +1867,9 @@ function VersorgungshistorieSection({ patientId }: { patientId: string }) {
     setIsLoading(true);
     setError(null);
     try {
-      const response = await fetch(`/api/v1/patients/${patientId}/care-history`);
+      const response = await fetch(`/api/v1/patients/${patientId}/care-history`, {
+        headers: getAuthHeaders(),
+      });
       if (!response.ok) {
         throw new Error("Failed to fetch care history");
       }
@@ -1887,7 +1886,10 @@ function VersorgungshistorieSection({ patientId }: { patientId: string }) {
     try {
       const response = await fetch(`/api/v1/patients/${patientId}/care-interruptions`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          ...getAuthHeaders(),
+        },
         body: JSON.stringify({
           type: newType,
           startDate,
@@ -1920,6 +1922,7 @@ function VersorgungshistorieSection({ patientId }: { patientId: string }) {
         `/api/v1/patients/${patientId}/care-interruptions/${interruptionId}`,
         {
           method: "DELETE",
+          headers: getAuthHeaders(),
         }
       );
 
@@ -1971,7 +1974,7 @@ function VersorgungshistorieSection({ patientId }: { patientId: string }) {
     }
 
     return (
-      <span className="px-2 py-1 text-xs font-semibold rounded-full bg-green-100 text-green-800">
+      <span className="px-2 py-0.5 text-[8pt] font-semibold rounded-[4mm] bg-success-100 text-success-800 dark:bg-success-900 dark:text-success-200">
         Aktiv
       </span>
     );
@@ -2001,9 +2004,9 @@ function VersorgungshistorieSection({ patientId }: { patientId: string }) {
       </div>
 
       {history?.billingBlocked && history.activeInterruption && (
-        <div className="bg-orange-50 border border-orange-200 rounded-lg p-3 flex items-start gap-2">
+        <div className="bg-warning-100 border border-warning-200 dark:bg-warning-900 dark:border-warning-800 rounded-lg p-3 flex items-start gap-2">
           <svg
-            className="w-5 h-5 text-orange-600 shrink-0 mt-0.5"
+            className="w-5 h-5 text-warning-800 dark:text-warning-200 shrink-0 mt-0.5"
             viewBox="0 0 20 20"
             fill="currentColor"
             role="img"
@@ -2169,7 +2172,108 @@ function VersorgungshistorieSection({ patientId }: { patientId: string }) {
 }
 
 function LeistungsplanungTab({ patientId }: { patientId: string }) {
+  const [showLoading, setShowLoading] = useState(true);
+
+  useEffect(() => {
+    setShowLoading(true);
+    const timer = setTimeout(() => setShowLoading(false), 150);
+    return () => clearTimeout(timer);
+  }, []);
+
+  if (showLoading) {
+    return (
+      <div className="flex items-center justify-center min-h-[200px]">
+        <Spinner size="lg" />
+        <span className="ml-3 text-sm text-gray-500">Lade Leistungsplanung...</span>
+      </div>
+    );
+  }
+
   return <LeistungsplanungWorkbench patientId={patientId} />;
+}
+
+function PflegedokuTabWrapper({ patientId }: { patientId: string }) {
+  const [showLoading, setShowLoading] = useState(true);
+
+  useEffect(() => {
+    setShowLoading(true);
+    const timer = setTimeout(() => setShowLoading(false), 150);
+    return () => clearTimeout(timer);
+  }, []);
+
+  if (showLoading) {
+    return (
+      <div className="flex items-center justify-center min-h-[200px]">
+        <Spinner size="lg" />
+        <span className="ml-3 text-sm text-gray-500">Lade Pflegedoku...</span>
+      </div>
+    );
+  }
+
+  return <PflegedokuTab patientId={patientId} />;
+}
+
+function BiografieTabWrapper({ patientId }: { patientId: string }) {
+  const [showLoading, setShowLoading] = useState(true);
+
+  useEffect(() => {
+    setShowLoading(true);
+    const timer = setTimeout(() => setShowLoading(false), 150);
+    return () => clearTimeout(timer);
+  }, []);
+
+  if (showLoading) {
+    return (
+      <div className="flex items-center justify-center min-h-[200px]">
+        <Spinner size="lg" />
+        <span className="ml-3 text-sm text-gray-500">Lade Biografie...</span>
+      </div>
+    );
+  }
+
+  return <BiografieTab patientId={patientId} />;
+}
+
+function DokumenteTabWrapper({ patientId }: { patientId: string }) {
+  const [showLoading, setShowLoading] = useState(true);
+
+  useEffect(() => {
+    setShowLoading(true);
+    const timer = setTimeout(() => setShowLoading(false), 150);
+    return () => clearTimeout(timer);
+  }, []);
+
+  if (showLoading) {
+    return (
+      <div className="flex items-center justify-center min-h-[200px]">
+        <Spinner size="lg" />
+        <span className="ml-3 text-sm text-gray-500">Lade Dokumente...</span>
+      </div>
+    );
+  }
+
+  return <DokumenteTab patientId={patientId} />;
+}
+
+function SpezialisierungenTabWrapper({ patientId }: { patientId: string }) {
+  const [showLoading, setShowLoading] = useState(true);
+
+  useEffect(() => {
+    setShowLoading(true);
+    const timer = setTimeout(() => setShowLoading(false), 150);
+    return () => clearTimeout(timer);
+  }, []);
+
+  if (showLoading) {
+    return (
+      <div className="flex items-center justify-center min-h-[200px]">
+        <Spinner size="lg" />
+        <span className="ml-3 text-sm text-gray-500">Lade Spezialisierungen...</span>
+      </div>
+    );
+  }
+
+  return <SpezialisierungenTab patientId={patientId} />;
 }
 
 interface Document {
@@ -2259,7 +2363,9 @@ function DokumenteTab({ patientId }: { patientId: string }) {
 
   async function handleDownload(doc: Document) {
     try {
-      const response = await fetch(`/api/v1/patients/${patientId}/documents/${doc.id}/download`);
+      const response = await fetch(`/api/v1/patients/${patientId}/documents/${doc.id}/download`, {
+        headers: getAuthHeaders(),
+      });
       if (!response.ok) throw new Error("Download failed");
       const blob = await response.blob();
       const url = window.URL.createObjectURL(blob);
@@ -2269,7 +2375,7 @@ function DokumenteTab({ patientId }: { patientId: string }) {
       a.click();
       window.URL.revokeObjectURL(url);
     } catch {
-      alert(`Download: ${doc.name} (mock)`);
+      toast.error(`Download fehlgeschlagen: ${doc.name}`);
     }
   }
 
@@ -2285,12 +2391,13 @@ function DokumenteTab({ patientId }: { patientId: string }) {
       try {
         const response = await fetch(`/api/v1/patients/${patientId}/documents`, {
           method: "POST",
+          headers: getAuthHeaders(),
           body: formData,
         });
         if (!response.ok) throw new Error("Upload failed");
-        alert("Upload erfolgreich (mock)");
-      } catch {
-        alert("Upload erfolgreich (mock)");
+        toast.success("Upload erfolgreich");
+      } catch (error) {
+        toast.error(error instanceof Error ? error.message : "Upload fehlgeschlagen");
       }
     };
     input.click();
@@ -2467,10 +2574,18 @@ function SpezialisierungenTab({ patientId }: { patientId: string }) {
     async function load() {
       try {
         const [lgRes, ebRes, sapvRes, akiRes] = await Promise.allSettled([
-          fetch("/api/v1/settings/tenant/leistungsgrundlagen").then((r) => r.json()),
-          fetch(`/api/v1/patients/${patientId}/entlastungsbetraege`).then((r) => r.json()),
-          fetch(`/api/v1/patients/${patientId}/sapv-vertraege`).then((r) => r.json()),
-          fetch(`/api/v1/patients/${patientId}/aki-vertraege`).then((r) => r.json()),
+          fetch("/api/v1/settings/tenant/leistungsgrundlagen", {
+            headers: getAuthHeaders(),
+          }).then((r) => r.json()),
+          fetch(`/api/v1/patients/${patientId}/entlastungsbetraege`, {
+            headers: getAuthHeaders(),
+          }).then((r) => r.json()),
+          fetch(`/api/v1/patients/${patientId}/sapv-vertraege`, {
+            headers: getAuthHeaders(),
+          }).then((r) => r.json()),
+          fetch(`/api/v1/patients/${patientId}/aki-vertraege`, {
+            headers: getAuthHeaders(),
+          }).then((r) => r.json()),
         ]);
         if (lgRes.status === "fulfilled") {
           const raw = lgRes.value;
@@ -2652,20 +2767,30 @@ function formatMonth(monthStr: string): string {
 
 function LeistungsplanungStatusBadge({ status }: { status: string }) {
   const styles: Record<string, string> = {
-    genehmigt: "bg-green-100 text-green-700",
-    eingereicht: "bg-[var(--brand-slate)] text-white",
-    abgelehnt: "bg-red-100 text-red-700",
-    abgelaufen: "bg-gray-100 text-gray-600",
-    entwurf: "bg-yellow-100 text-yellow-700",
-    aktiv: "bg-green-100 text-green-700",
-    pausiert: "bg-yellow-100 text-yellow-700",
-    beendet: "bg-gray-100 text-gray-500",
-    abgerechnet: "bg-green-100 text-green-700",
-    signiert: "bg-[var(--brand-slate)] text-white",
+    genehmigt:
+      "bg-success-100 text-success-800 dark:bg-success-900 dark:text-success-200 rounded-[4mm] font-semibold text-[8pt] px-2 py-0.5",
+    eingereicht:
+      "bg-[var(--brand-slate)] text-white rounded-[4mm] font-semibold text-[8pt] px-2 py-0.5",
+    abgelehnt:
+      "bg-danger-100 text-danger-800 dark:bg-danger-900 dark:text-danger-200 rounded-[4mm] font-semibold text-[8pt] px-2 py-0.5",
+    abgelaufen:
+      "bg-neutral-100 text-neutral-800 dark:bg-neutral-900 dark:text-neutral-200 rounded-[4mm] font-semibold text-[8pt] px-2 py-0.5",
+    entwurf:
+      "bg-warning-100 text-warning-800 dark:bg-warning-900 dark:text-warning-200 rounded-[4mm] font-semibold text-[8pt] px-2 py-0.5",
+    aktiv:
+      "bg-success-100 text-success-800 dark:bg-success-900 dark:text-success-200 rounded-[4mm] font-semibold text-[8pt] px-2 py-0.5",
+    pausiert:
+      "bg-warning-100 text-warning-800 dark:bg-warning-900 dark:text-warning-200 rounded-[4mm] font-semibold text-[8pt] px-2 py-0.5",
+    beendet:
+      "bg-neutral-100 text-neutral-800 dark:bg-neutral-900 dark:text-neutral-200 rounded-[4mm] font-semibold text-[8pt] px-2 py-0.5",
+    abgerechnet:
+      "bg-success-100 text-success-800 dark:bg-success-900 dark:text-success-200 rounded-[4mm] font-semibold text-[8pt] px-2 py-0.5",
+    signiert:
+      "bg-[var(--brand-slate)] text-white rounded-[4mm] font-semibold text-[8pt] px-2 py-0.5",
   };
   return (
     <span
-      className={`text-xs font-medium px-2 py-0.5 rounded-full ${styles[status] || "bg-gray-100 text-gray-600"}`}
+      className={`${styles[status] || "bg-gray-100 text-gray-600 rounded-[4mm] font-semibold text-[8pt] px-2 py-0.5"}`}
     >
       {status}
     </span>

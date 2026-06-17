@@ -61,9 +61,9 @@ function CompactVisitRow({
   onClick: () => void;
 }) {
   const statusColors: Record<GFVisitBlock["status"], string> = {
-    completed: "bg-success-100 text-success-800 dark:bg-success-900 dark:text-success-100",
-    active: "bg-primary-100 text-primary-800 dark:bg-primary-900 dark:text-primary-100",
-    late: "bg-accent-100 text-accent-800 dark:bg-accent-900 dark:text-accent-100",
+    completed: "bg-success-100 text-success-800 dark:bg-success-900 dark:text-success-200",
+    active: "bg-primary-100 text-primary-800 dark:bg-primary-900 dark:text-primary-200",
+    late: "bg-warning-100 text-warning-800 dark:bg-warning-900 dark:text-warning-200",
     pending: "bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300",
   };
   const statusLabels: Record<GFVisitBlock["status"], string> = {
@@ -371,10 +371,10 @@ function TagesplanTab({
     pending: "○ Ausstehend",
   };
   const statusBadge: Record<GFVisitBlock["status"], string> = {
-    completed: "bg-success-200 text-success-900 dark:bg-success-800 dark:text-success-100",
-    active: "bg-primary-200 text-primary-900 dark:bg-primary-800 dark:text-primary-100",
-    late: "bg-accent-200 text-accent-900 dark:bg-accent-800 dark:text-accent-100",
-    pending: "bg-gray-200 text-gray-900 dark:bg-gray-700 dark:text-gray-100",
+    completed: "bg-success-100 text-success-800 dark:bg-success-900 dark:text-success-200",
+    active: "bg-primary-100 text-primary-800 dark:bg-primary-900 dark:text-primary-200",
+    late: "bg-warning-100 text-warning-800 dark:bg-warning-900 dark:text-warning-200",
+    pending: "bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-200",
   };
 
   const priorityLabel: Record<TaskItem["priority"], string> = {

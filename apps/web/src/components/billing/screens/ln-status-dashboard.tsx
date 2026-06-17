@@ -17,17 +17,17 @@ const STATUS_CONFIG: Record<LNStatus, { label: string; dot: string; badge: strin
   ready: {
     label: "Bereit",
     dot: "🟢",
-    badge: "bg-green-100 text-green-800",
+    badge: "bg-success-100 text-success-800 dark:bg-success-900 dark:text-success-200",
   },
   inProgress: {
     label: "In Bearb.",
     dot: "🟡",
-    badge: "bg-amber-100 text-amber-800",
+    badge: "bg-warning-100 text-warning-800 dark:bg-warning-900 dark:text-warning-200",
   },
   incomplete: {
     label: "Offen",
     dot: "🔴",
-    badge: "bg-red-100 text-red-800",
+    badge: "bg-danger-100 text-danger-800 dark:bg-danger-900 dark:text-danger-200",
   },
 };
 
@@ -41,7 +41,7 @@ function LNStatusBadge({ status }: { status: LNStatus }) {
   const cfg = STATUS_CONFIG[status];
   return (
     <span
-      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-medium ${cfg.badge}`}
+      className={`inline-flex items-center gap-1 rounded-[4mm] px-2 py-0.5 font-semibold text-[8pt] ${cfg.badge}`}
       title={cfg.label}
     >
       {cfg.dot} {cfg.label}

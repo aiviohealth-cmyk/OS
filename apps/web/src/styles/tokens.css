@@ -192,6 +192,18 @@
   --status-upcoming-text: #047857;
   --status-upcoming-border: #34d399;
 
+  /* Status-Pill-Tint-System (BG v1.0.23 Δ1) */
+  --status-success-bg-light: #dcfce7;
+  --status-success-text-light: #14532d;
+  --status-warning-bg-light: #fef3c7;
+  --status-warning-text-light: #78350f;
+  --status-danger-bg-light: #fee2e2;
+  --status-danger-text-light: #7f1d1d;
+  --status-info-bg-light: #dbeafe;
+  --status-info-text-light: #1e3a8a;
+  --status-neutral-bg-light: #f3f4f6;
+  --status-neutral-text-light: #1f2937;
+
   /* Section Header Tokens — BG v1.0.12 D2 */
   --section-header-text: var(--gray-500);
   --section-header-border: var(--gray-200);
@@ -298,11 +310,24 @@
 .dark {
   --brand-mist: #1f1f28;
   --surface-warm-1: #15151c;
+  --surface-warm-2: #15151c; /* R8.1: matches --surface-warm-1 dark per R6 */
   --status-waiting-bg: #2a1a0a;
   --status-waiting-border: #c2410c;
   --status-waiting-text: #fdba74;
   --danger-zone-bg: #2a0f0f;
   --danger-zone-border: #7f1d1d;
+
+  /* Status-Pill-Tint-System Dark Mode (BG v1.0.23 Δ1) */
+  --status-success-bg-dark: #14532d;
+  --status-success-text-dark: #bbf7d0;
+  --status-warning-bg-dark: #78350f;
+  --status-warning-text-dark: #fde68a;
+  --status-danger-bg-dark: #7f1d1d;
+  --status-danger-text-dark: #fecaca;
+  --status-info-bg-dark: #1e3a8a;
+  --status-info-text-dark: #bfdbfe;
+  --status-neutral-bg-dark: #1f2937;
+  --status-neutral-text-dark: #e5e7eb;
 }
 
 /* Rainbow Gradient Border Button Style — for KI-Tourenplanung */
@@ -386,4 +411,13 @@
   100% {
     transform: rotate(-35deg);
   }
+}
+
+/* KPI Card Base Class — BG v1.0.16 Kap.31 */
+.kpi-card {
+  transition: box-shadow 0.2s ease;
+}
+
+.kpi-card:hover {
+  box-shadow: 0 4px 12px rgba(10, 10, 15, 0.12);
 }

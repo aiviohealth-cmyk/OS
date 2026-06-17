@@ -40,8 +40,19 @@ export function HierarchyDropdown() {
   };
 
   if (loading) {
-    return <div className="h-8 w-32 bg-gray-100 dark:bg-gray-800 animate-pulse rounded-lg" />;
+    return <div className="h-10 w-64 bg-gray-100 dark:bg-gray-800 animate-pulse rounded-lg" />;
   }
+
+  const activeTenant = activeTenantId ? tenants.find((t) => t.id === activeTenantId) : null;
+  const activeSubTenant = activeSubTenantId
+    ? subTenants.find((st) => st.id === activeSubTenantId)
+    : null;
+  // Derive abbreviation from first 2 chars of first word (fallback to "PS")
+  const abbreviation = activeTenant?.name
+    ? activeTenant.name.split(" ")?.[0]?.slice(0, 2).toUpperCase()
+    : "PS";
+  const orgName = activeTenant?.name || "Pflegendienst Sonne";
+  const location = activeSubTenant?.name || activeTenant?.name || "Zentrale Düsseldorf";
 
   return (
     <div className="relative" ref={ref}>
@@ -51,12 +62,19 @@ export function HierarchyDropdown() {
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-label="Hierarchie auswählen"
-        className="flex items-center gap-2 h-8 px-3 rounded-lg border border-gray-200 dark:border-[var(--surface-overlay)] bg-white dark:bg-[var(--surface-raised)] text-sm font-medium text-gray-700 dark:text-[var(--text-primary)] hover:bg-gray-50 dark:hover:bg-[var(--surface-overlay)] transition-colors max-w-[240px]"
+        className="flex items-center gap-2 w-full px-3 py-2 rounded-lg hover:bg-gray-100 dark:hover:bg-[var(--surface-overlay)] transition-colors"
       >
-        <span className="w-2 h-2 rounded-full bg-gray-300 shrink-0" aria-hidden="true" />
-        <span className="truncate">{getDisplayLabel()}</span>
+        <span className="w-8 h-8 rounded bg-gray-200 dark:bg-gray-700 flex items-center justify-center text-xs font-bold shrink-0 text-gray-900 dark:text-white">
+          {abbreviation}
+        </span>
+        <div className="flex-1 text-left min-w-0">
+          <div className="text-sm font-medium truncate text-gray-900 dark:text-[var(--text-primary)]">
+            {orgName}
+          </div>
+          <div className="text-xs text-gray-500 dark:text-gray-400 truncate">{location}</div>
+        </div>
         <svg
-          className={`w-3.5 h-3.5 text-gray-400 shrink-0 transition-transform ${open ? "rotate-180" : ""}`}
+          className={`w-4 h-4 text-gray-400 shrink-0 transition-transform ${open ? "rotate-180" : ""}`}
           viewBox="0 0 24 24"
           fill="none"
           stroke="currentColor"
@@ -93,15 +111,15 @@ export function HierarchyDropdown() {
                       : "text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800"
                   }`}
                 >
-                  <span
-                    className={`w-2 h-2 rounded-full shrink-0 ${
-                      activeTenantId === tenant.id
-                        ? "bg-[var(--brand-ink)]"
-                        : "bg-gray-300 dark:bg-gray-600"
-                    }`}
-                    aria-hidden="true"
-                  />
-                  <span className="truncate">{tenant.name}</span>
+                  <span className="w-8 h-8 rounded bg-gray-200 dark:bg-gray-700 flex items-center justify-center text-xs font-bold shrink-0 text-gray-900 dark:text-white">
+                    {tenant.name.split(" ")[0]?.slice(0, 2).toUpperCase() || "PS"}
+                  </span>
+                  <div className="flex-1 min-w-0">
+                    <div className="font-medium truncate">{tenant.name}</div>
+                    <div className="text-xs text-gray-500 dark:text-gray-400 truncate">
+                      {tenant.name}
+                    </div>
+                  </div>
                 </button>
                 {subTenants.map((st) => (
                   <button
@@ -134,7 +152,7 @@ export function HierarchyDropdown() {
           {/* Mandantenverwaltung link in footer */}
           <hr className="my-1 border-gray-100 dark:border-gray-800" />
           <Link
-            href="/verwaltung"
+            href="/mandanten"
             className="flex items-center gap-3 px-4 py-2.5 text-sm text-[var(--brand-ink)] dark:text-gray-400 hover:bg-[var(--brand-mist)] dark:hover:bg-gray-950 transition-colors"
             onClick={() => setOpen(false)}
           >

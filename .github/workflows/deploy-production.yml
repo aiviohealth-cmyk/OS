@@ -15,7 +15,7 @@ on:
         default: ""
 
 permissions:
-  contents: read
+  contents: write
   packages: write
 
 env:
@@ -167,6 +167,28 @@ jobs:
             fi
             sleep 10
           done
+
+      - name: Sync main to develop HEAD
+        if: success()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          DEVELOP_SHA=$(curl -sf \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repositories/1221889692/git/ref/heads/develop" \
+            | node -e "process.stdout.write(JSON.parse(require('fs').readFileSync('/dev/stdin','utf8')).object.sha)")
+          echo "Syncing main to develop HEAD: $DEVELOP_SHA"
+          HTTP_CODE=$(curl -s -o /dev/null -w "%{http_code}" -X PATCH \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repositories/1221889692/git/refs/heads/main" \
+            -d "{\"sha\": \"$DEVELOP_SHA\", \"force\": true}")
+          if [ "$HTTP_CODE" = "200" ]; then
+            echo "main synced to $DEVELOP_SHA ✅"
+          else
+            echo "Warning: main sync failed (HTTP $HTTP_CODE) — deploy succeeded, sync is non-blocking ⚠️"
+          fi
 
       - name: Notify Paperclip on production deploy success
         if: success()

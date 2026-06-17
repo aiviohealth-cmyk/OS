@@ -1,12 +1,13 @@
 "use client";
 
-import { Logo } from "@/components/atoms/Logo";
-import { Eye, EyeOff } from "@/components/icons/lucide-compat";
+import { AtmenderRing } from "@/components/atoms/AtmenderRing/AtmenderRing";
+import { Eye, EyeOff, Fingerprint, Shield, Lock, MapPin } from "@/components/icons/lucide-compat";
 import { login } from "@/lib/api/auth";
 import { getDefaultRouteForRole, setStoredUser } from "@/lib/auth";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { type FormEvent, Suspense, useState } from "react";
+import { type FormEvent, Suspense, useState, useEffect } from "react";
+import styles from "./login.module.css";
 
 const COMPOSITE_ID_REGEX = /^\d+:\d+$/;
 
@@ -29,12 +30,30 @@ function LoginForm() {
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [isWebAuthnAvailable, setIsWebAuthnAvailable] = useState(false);
+  const [locale, setLocale] = useState("de");
+  const [touched, setTouched] = useState(false);
 
   function validateIdentifier(): string | null {
     if (!identifier) return null;
     if (isEmail(identifier) || isCompositeId(identifier)) return null;
     return "Bitte geben Sie Ihre Benutzer-ID im Format Mandant:Mitarbeiter ein (z.B. 1:42) oder Ihre E-Mail-Adresse.";
   }
+
+  const identifierError = touched ? validateIdentifier() : null;
+
+  useEffect(() => {
+    setIsWebAuthnAvailable(typeof window !== "undefined" && "PublicKeyCredential" in window);
+    if (typeof document !== "undefined") {
+      const cookieLocale = document.cookie
+        .split(";")
+        .find((c) => c.includes("locale="))
+        ?.split("=")[1];
+      if (cookieLocale) {
+        setLocale(cookieLocale);
+      }
+    }
+  }, []);
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
@@ -54,7 +73,6 @@ function LoginForm() {
       localStorage.setItem("auth-token", accessToken);
       localStorage.setItem("refresh-token", refreshToken);
       setStoredUser(user);
-      // Set cookie for middleware route protection (Edge Runtime can't read localStorage)
       document.cookie = `auth-token=${accessToken}; path=/; SameSite=Lax; max-age=900`;
 
       const returnTo = searchParams.get("returnTo");
@@ -77,155 +95,230 @@ function LoginForm() {
   const identifierIsComposite = isCompositeId(identifier);
   const showCompositeHint = identifier.length > 0 && !isEmail(identifier) && !identifierIsComposite;
 
+  const handleLangSwitch = (lang: string) => {
+    document.cookie = `locale=${lang}; path=/; max-age=31536000`;
+    window.location.reload();
+  };
+
   return (
-    <form
-      onSubmit={handleSubmit}
-      className="bg-white rounded-2xl border border-gray-200 p-6 space-y-4 shadow-elev-1"
-    >
-      <h2 className="text-lg font-semibold text-gray-800">Anmelden</h2>
-
-      {registered && (
-        <div className="bg-green-50 border border-green-200 text-green-700 text-sm rounded-lg px-3 py-2">
-          Registrierung erfolgreich! Bitte melden Sie sich an.
-        </div>
-      )}
-
-      {invited && (
-        <div className="bg-green-50 border border-green-200 text-green-700 text-sm rounded-lg px-3 py-2">
-          Konto aktiviert! Bitte melden Sie sich mit Ihren neuen Zugangsdaten an.
-        </div>
-      )}
-
-      {error && (
-        <div
-          role="alert"
-          className="bg-red-50 border border-red-200 text-red-700 text-sm rounded-lg px-3 py-2"
+    <div className={`${styles["login-root"]} ${styles["login-page"]}`}>
+      {/* Lang Switcher - Top Right */}
+      <div className={styles["lang-switcher"]}>
+        <button
+          type="button"
+          onClick={() => handleLangSwitch("de")}
+          className={locale === "de" ? styles["lang-active"] : ""}
         >
-          {error}
-        </div>
-      )}
-
-      <div className="space-y-1">
-        <label htmlFor="identifier" className="text-sm font-medium text-gray-700">
-          Benutzer-ID oder E-Mail
-        </label>
-        <input
-          id="identifier"
-          type="text"
-          autoComplete="username"
-          required
-          value={identifier}
-          onChange={(e) => setIdentifier(e.target.value)}
-          placeholder="z.B. 1:42"
-          inputMode={identifierIsComposite ? "numeric" : "text"}
-          className={`w-full border rounded-lg px-3 py-2 text-sm h-[44px] focus:outline-none focus:ring-2 focus:ring-brand-ink focus:border-transparent ${
-            prefillEmail && identifier === prefillEmail
-              ? "bg-gray-50 border-gray-300 text-gray-600"
-              : "border-gray-300"
-          }`}
-          aria-describedby="identifier-hint"
-        />
-        {showCompositeHint ? (
-          <p id="identifier-hint" className="text-xs text-amber-600">
-            Format: Mandant:Mitarbeiter (z.B. <code>1:42</code>) oder E-Mail-Adresse
-          </p>
-        ) : prefillEmail && identifier === prefillEmail ? (
-          <p id="identifier-hint" className="text-xs text-[var(--brand-ink)]">
-            E-Mail aus Einladungslink vorausgefüllt — Sie können diese ändern.
-          </p>
-        ) : (
-          <p id="identifier-hint" className="text-xs text-gray-400">
-            Ihre Benutzer-ID erhalten Sie von Ihrem Administrator.
-          </p>
-        )}
+          DE
+        </button>
+        <span>/</span>
+        <button
+          type="button"
+          onClick={() => handleLangSwitch("en")}
+          className={locale === "en" ? styles["lang-active"] : ""}
+        >
+          EN
+        </button>
       </div>
 
-      <div className="space-y-1">
-        <label htmlFor="password" className="text-sm font-medium text-gray-700">
-          Passwort
-        </label>
-        <div className="relative">
-          <input
-            id="password"
-            type={showPassword ? "text" : "password"}
-            autoComplete="current-password"
-            required
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            placeholder="••••••••"
-            className="w-full border border-gray-300 rounded-lg px-3 py-2 pr-10 text-sm h-[44px] focus:outline-none focus:ring-2 focus:ring-brand-ink focus:border-transparent"
-          />
-          <button
-            type="button"
-            onClick={() => setShowPassword(!showPassword)}
-            className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 focus:outline-none focus:text-gray-600"
-            aria-label={showPassword ? "Passwort verbergen" : "Passwort anzeigen"}
-          >
-            {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
-          </button>
-        </div>
-        <div className="flex justify-end">
-          <Link
-            href="/reset-password"
-            className="text-sm font-medium text-brand-ink hover:underline"
-          >
-            Passwort vergessen?
-          </Link>
+      {/* Aurora Background */}
+      <div className={styles["aurora-bg"]} />
+      <div className={styles["aurora-veil"]} />
+      <div className={styles["aurora-grain"]} />
+
+      {/* Hero Panel (Left) */}
+      <div className={styles["hero-panel"]}>
+        <div className={styles["content-wrapper"]}>
+          {/* Hero Stack */}
+          <div className={styles["hero-stack"]}>
+            <div className={styles["brand-block"]}>
+              {/* AtmenderRing */}
+              <div className={styles["ring-host"]}>
+                <AtmenderRing size="xl" darkCore />
+              </div>
+
+              {/* Wordmark - white on dark */}
+              <img
+                src="/wordmark-aivio-care-white.png"
+                alt="AIvio care"
+                className={styles["brand-wordmark"]}
+              />
+
+              {/* Tagline */}
+              <p className={styles["brand-tagline"]}>AI-Native Cloud-Software</p>
+            </div>
+
+            {/* Trust Row - GRAAAAAA-6645 Fix 2: Only 3 items */}
+            <div className={styles["trust-row"]}>
+              <div className={styles["trust-item"]}>
+                <Shield />
+                <span>DSGVO</span>
+              </div>
+              <div className={styles["trust-dot"]} />
+              <div className={styles["trust-item"]}>
+                <Lock />
+                <span>Hosting DE</span>
+              </div>
+              <div className={styles["trust-dot"]} />
+              <div className={styles["trust-item"]}>
+                <MapPin />
+                <span>SSL/TLS</span>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
 
-      <button
-        type="submit"
-        disabled={loading}
-        className="w-full bg-brand-ink hover:bg-brand-slate disabled:opacity-50 disabled:cursor-not-allowed text-white font-medium text-sm rounded-lg h-11 transition-colors"
-      >
-        {loading ? "Anmeldung läuft…" : "Anmelden"}
-      </button>
-    </form>
+      {/* Auth Panel (Right) */}
+      <div className={styles["auth-panel"]}>
+        {/* Auth Card */}
+        <div className={styles["auth-card-wrapper"]}>
+          <div className={styles["auth-card"]}>
+            <div className={styles["title"]}>Anmelden</div>
+
+            {registered && (
+              <div className={styles["alert-success"]} role="alert">
+                Registrierung erfolgreich! Bitte melden Sie sich an.
+              </div>
+            )}
+
+            {invited && (
+              <div className={styles["alert-success"]} role="alert">
+                Konto aktiviert! Bitte melden Sie sich mit den neuen Zugangsdaten an.
+              </div>
+            )}
+
+            {error && (
+              <div className={styles["alert-error"]} role="alert">
+                {error}
+              </div>
+            )}
+
+            <form className={styles["auth-form"]} onSubmit={handleSubmit}>
+              {/* Email/ID Field */}
+              <div className={styles["field"]}>
+                <div className={styles["field-label-row"]}>
+                  <label className={styles["field-label"]} htmlFor="identifier">
+                    E-Mail-Adresse
+                  </label>
+                </div>
+                <div className={styles["input-wrap"]}>
+                  <input
+                    id="identifier"
+                    type="text"
+                    autoComplete="email"
+                    required
+                    value={identifier}
+                    onChange={(e) => setIdentifier(e.target.value)}
+                    onBlur={() => setTouched(true)}
+                    placeholder="anna.bachmann@pflegedienst.de"
+                    inputMode={identifierIsComposite ? "numeric" : "text"}
+                    aria-invalid={touched && identifierError ? "true" : undefined}
+                    aria-describedby={touched && identifierError ? "identifier-error" : undefined}
+                  />
+                </div>
+                {touched && identifierError && (
+                  <span
+                    id="identifier-error"
+                    role="alert"
+                    style={{ fontSize: "12px", color: "#dc2626" }}
+                  >
+                    {identifierError}
+                  </span>
+                )}
+              </div>
+
+              {/* Password Field */}
+              <div className={styles["field"]}>
+                <div className={styles["field-label-row"]}>
+                  <label className={styles["field-label"]} htmlFor="password">
+                    Passwort
+                  </label>
+                  <Link href="/reset-password" className={styles["field-link"]}>
+                    vergessen?
+                  </Link>
+                </div>
+                <div className={styles["input-wrap"]}>
+                  <input
+                    id="password"
+                    type={showPassword ? "text" : "password"}
+                    autoComplete="current-password"
+                    required
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="••••••••••"
+                    aria-invalid={error ? "true" : undefined}
+                    aria-describedby={error ? "password-error" : undefined}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(!showPassword)}
+                    className={styles["iconbtn"]}
+                    aria-label="Passwort anzeigen"
+                  >
+                    {showPassword ? <EyeOff /> : <Eye />}
+                  </button>
+                </div>
+              </div>
+              {error && (
+                <span
+                  id="password-error"
+                  role="alert"
+                  style={{ fontSize: "12px", color: "#dc2626" }}
+                >
+                  {error}
+                </span>
+              )}
+
+              {/* Submit Button */}
+              <button type="submit" disabled={loading} className={styles["btn-primary"]}>
+                {loading ? "Anmeldung läuft…" : "Anmelden"}
+                <span className={styles["arrow"]}>→</span>
+              </button>
+
+              {/* Divider */}
+              <div className={styles["divider"]}>oder</div>
+
+              {/* WebAuthn / Passkey Button */}
+              {isWebAuthnAvailable && (
+                <button
+                  type="button"
+                  className={styles["btn-secondary"]}
+                  onClick={() => {
+                    // WebAuthn flow would go here
+                  }}
+                  aria-label="Mit Passkey / Face ID anmelden"
+                >
+                  <Fingerprint />
+                  Mit Passkey / Face ID anmelden
+                </button>
+              )}
+
+              {/* Sign up link */}
+              <div className={styles["signup-row"]}>
+                Noch kein Konto? <Link href="/signup">Jetzt registrieren</Link>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        {/* Login Footer - at bottom of auth panel (GRAAAAAA-6589 Fix) */}
+        <div className={styles["login-footer"]}>© 2026 AIvio GmbH · Berlin · v1.4.2</div>
+      </div>
+    </div>
   );
 }
 
 export default function LoginPage() {
   return (
-    <main
-      className="min-h-screen bg-gray-50 flex flex-col items-center px-4 pb-8"
-      style={{ paddingTop: "calc(24px + env(safe-area-inset-top, 0px))" }}
-    >
-      <div className="w-full max-w-sm">
-        <div className="mb-8 flex justify-center p-3 sm:p-3">
-          <Logo className="w-full max-w-[280px]" />
+    <Suspense
+      fallback={
+        <div className="min-h-screen bg-black flex items-center justify-center">
+          <div className="w-64 h-8 bg-white/10 rounded animate-pulse" />
         </div>
-
-        <Suspense
-          fallback={
-            <div className="bg-white rounded-2xl border border-gray-200 p-6 space-y-4 shadow-elev-1">
-              <div className="h-6 w-24 bg-gray-200 rounded animate-pulse" />
-              <div className="space-y-1">
-                <div className="h-4 w-40 bg-gray-200 rounded animate-pulse" />
-                <div className="h-11 w-full bg-gray-200 rounded-lg animate-pulse" />
-              </div>
-              <div className="space-y-1">
-                <div className="h-4 w-20 bg-gray-200 rounded animate-pulse" />
-                <div className="h-11 w-full bg-gray-200 rounded-lg animate-pulse" />
-              </div>
-              <div className="h-11 w-full bg-gray-200 rounded-lg animate-pulse" />
-            </div>
-          }
-        >
-          <LoginForm />
-        </Suspense>
-
-        <p className="text-center text-sm text-gray-500 mt-4">
-          Noch kein Konto?{" "}
-          <Link href="/signup" className="text-brand-ink hover:underline font-medium">
-            Jetzt registrieren
-          </Link>
-        </p>
-
-        <p className="text-center text-xs text-gray-400 mt-4">
-          Aivio Health · DSGVO-konform · Daten in der EU
-        </p>
-      </div>
-    </main>
+      }
+    >
+      <LoginForm />
+    </Suspense>
   );
 }

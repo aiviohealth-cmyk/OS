@@ -694,6 +694,13 @@
       "when": 1779763800000,
       "tag": "0096_equipment_checklist",
       "breakpoints": true
+    },
+    {
+      "idx": 99,
+      "version": "7",
+      "when": 1781678410312,
+      "tag": "0105_users_reset_token",
+      "breakpoints": true
     }
   ]
 }

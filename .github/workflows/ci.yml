@@ -193,10 +193,47 @@ jobs:
           path: apps/web/playwright-report/
           retention-days: 7
 
+  bg-compliance:
+    name: Brand Guide CSS Compliance
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    needs: [build]
+    container:
+      image: mcr.microsoft.com/playwright:v1.59.1-jammy
+      options: --ipc=host --user=root
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: ${{ env.PNPM_VERSION }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Run Brand Guide compliance checks
+        run: pnpm --filter=web exec playwright test tests/bg-compliance.spec.ts --project=chromium --reporter=github
+        env:
+          CI: "true"
+          NEXT_PUBLIC_API_URL: "http://localhost:4000"
+          PLAYWRIGHT_BROWSERS_PATH: /ms-playwright
+
+      - name: Upload compliance report on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-bg-compliance-report
+          path: apps/web/playwright-report/
+          retention-days: 7
+
   notify-paperclip:
     name: Notify Paperclip
     runs-on: ubuntu-latest
-    needs: [lint-and-typecheck, test, build, e2e-smoke]
+    needs: [lint-and-typecheck, test, build, e2e-smoke, bg-compliance]
     if: ${{ !cancelled() && inputs.waiting_issue_id != '' }}
     steps:
       - name: Check secrets availability
@@ -227,7 +264,8 @@ jobs:
           if [ "${{ needs.lint-and-typecheck.result }}" = "success" ] && \
              [ "${{ needs.test.result }}" = "success" ] && \
              [ "${{ needs.build.result }}" = "success" ] && \
-             [ "${{ needs.e2e-smoke.result }}" = "success" ]; then
+             [ "${{ needs.e2e-smoke.result }}" = "success" ] && \
+             [ "${{ needs.bg-compliance.result }}" = "success" ]; then
             CI_STATUS="succeeded"
           else
             CI_STATUS="failed"

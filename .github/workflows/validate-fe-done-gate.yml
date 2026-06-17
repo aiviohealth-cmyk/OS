@@ -1,80 +1,112 @@
 name: FE-Done-Gate v2 — CI-basierte Done-Claim-Validierung
 
 # Fires the Paperclip FE-Done-Gate routine webhook when a GRAAAAAA-* branch
-# is merged into develop. The Paperclip routine then runs fe-done-gate-v2.mjs
-# to validate the done-claims and auto-rolls back if checks fail.
+# is merged into develop, OR when FE manually dispatches via workflow_dispatch.
 #
 # Payload format matches GRAAAAAA-5799 routine handler expectations:
 #   issueIdentifier, prNumber, sha, source
 #
-# Reference: GRAAAAAA-5799, GRAAAAAA-5805
+# Reference: GRAAAAAA-5799, GRAAAAAA-5805, GRAAAAAA-5942
 
 on:
   pull_request:
     branches: [develop]
     types: [closed]
+  workflow_dispatch:
+    inputs:
+      issue_identifier:
+        description: 'Paperclip issue identifier (e.g. GRAAAAAA-5797)'
+        required: true
+      pr_number:
+        description: 'PR number that was merged'
+        required: true
+      sha:
+        description: 'Merge commit SHA'
+        required: true
+      branch:
+        description: 'Branch name (optional)'
+        required: false
+        default: ''
+      source:
+        description: 'Trigger source'
+        required: false
+        default: 'fe_agent_predone'
 
 jobs:
   fe-done-gate:
     name: FE-Done-Gate v2 — validate done-claims
     runs-on: ubuntu-latest
-    # Only fire for GRAAAAAA-* branches that were actually merged
+    # PR trigger: only for merged GRAAAAAA-* branches
+    # workflow_dispatch: always run (caller is responsible for validation)
     if: |
-      startsWith(github.head_ref, 'GRAAAAAA-') &&
-      github.event.pull_request.merged == true
+      github.event_name == 'workflow_dispatch' ||
+      (startsWith(github.head_ref, 'GRAAAAAA-') &&
+       github.event.pull_request.merged == true)
     steps:
-      - name: Extract issue identifier from branch name
-        id: extract
+      - name: Resolve issue identifier and PR details
+        id: resolve
         run: |
-          BRANCH="${{ github.head_ref }}"
-          # Branch format: GRAAAAAA-NNN/some-description
-          ISSUE_ID=$(echo "$BRANCH" | grep -oE '^GRAAAAAA-[0-9]+')
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            # Manual dispatch: use provided inputs directly
+            ISSUE_ID="${{ inputs.issue_identifier }}"
+            PR_NUM="${{ inputs.pr_number }}"
+            MERGE_SHA="${{ inputs.sha }}"
+            BRANCH="${{ inputs.branch }}"
+            SOURCE="${{ inputs.source }}"
+          else
+            # PR merge trigger: extract from event context
+            BRANCH="${{ github.head_ref }}"
+            ISSUE_ID=$(echo "$BRANCH" | grep -oE '^GRAAAAAA-[0-9]+')
+            PR_NUM="${{ github.event.pull_request.number }}"
+            MERGE_SHA="${{ github.event.pull_request.merge_commit_sha }}"
+            SOURCE="ci"
+          fi
+
           if [ -z "$ISSUE_ID" ]; then
-            echo "Could not extract issue ID from branch $BRANCH — skipping"
+            echo "Could not resolve issue ID — skipping"
             echo "skip=true" >> $GITHUB_OUTPUT
             exit 0
           fi
+
           echo "issue_id=$ISSUE_ID" >> $GITHUB_OUTPUT
-          echo "Extracted issue ID: $ISSUE_ID"
+          echo "pr_number=$PR_NUM" >> $GITHUB_OUTPUT
+          echo "sha=$MERGE_SHA" >> $GITHUB_OUTPUT
+          echo "branch=$BRANCH" >> $GITHUB_OUTPUT
+          echo "source=$SOURCE" >> $GITHUB_OUTPUT
+          echo "Resolved: $ISSUE_ID | PR #$PR_NUM | SHA $MERGE_SHA | source=$SOURCE"
 
       - name: Fire Paperclip FE-Done-Gate webhook
-        if: steps.extract.outputs.skip != 'true' && env.PAPERCLIP_FE_DONE_GATE_SECRET != ''
+        if: steps.resolve.outputs.skip != 'true' && env.PAPERCLIP_FE_DONE_GATE_SECRET != ''
         run: |
-          ISSUE_ID="${{ steps.extract.outputs.issue_id }}"
-          PR_NUMBER="${{ github.event.pull_request.number }}"
-          MERGE_SHA="${{ github.event.pull_request.merge_commit_sha }}"
-
           PAYLOAD=$(cat <<EOF
           {
-            "issueIdentifier": "$ISSUE_ID",
-            "prNumber": $PR_NUMBER,
-            "sha": "$MERGE_SHA",
-            "source": "ci",
-            "branch": "${{ github.head_ref }}",
-            "merged_by": "${{ github.event.pull_request.merged_by.login }}"
+            "issueIdentifier": "${{ steps.resolve.outputs.issue_id }}",
+            "prNumber": ${{ steps.resolve.outputs.pr_number }},
+            "sha": "${{ steps.resolve.outputs.sha }}",
+            "source": "${{ steps.resolve.outputs.source }}",
+            "branch": "${{ steps.resolve.outputs.branch }}"
           }
           EOF
           )
 
           HTTP_STATUS=$(curl -s -o /dev/null -w "%{http_code}" --max-time 30 -X POST \
-            "https://paperclip-sqfb.srv1601158.hstgr.cloud/api/routine-triggers/public/$PAPERCLIP_FE_DONE_GATE_TRIGGER_ID/fire" \
+            "https://paperclip-sqfb.srv1601158.hstgr.cloud/api/routine-triggers/public/6bf11df3f99acaeed34f4d97/fire" \
             -H "Authorization: Bearer $PAPERCLIP_FE_DONE_GATE_SECRET" \
             -H "Content-Type: application/json" \
             -d "$PAYLOAD") || HTTP_STATUS="000"
 
           if [ "$HTTP_STATUS" = "200" ] || [ "$HTTP_STATUS" = "201" ] || [ "$HTTP_STATUS" = "202" ]; then
-            echo "✅ FE-Done-Gate webhook fired for $ISSUE_ID (PR #$PR_NUMBER, HTTP $HTTP_STATUS)"
+            echo "✅ FE-Done-Gate webhook fired for ${{ steps.resolve.outputs.issue_id }} (PR #${{ steps.resolve.outputs.pr_number }}, HTTP $HTTP_STATUS)"
           else
-            echo "⚠️ FE-Done-Gate webhook returned HTTP $HTTP_STATUS for $ISSUE_ID (non-blocking)"
+            echo "⚠️ FE-Done-Gate webhook returned HTTP $HTTP_STATUS for ${{ steps.resolve.outputs.issue_id }} (non-blocking)"
           fi
         env:
           PAPERCLIP_FE_DONE_GATE_SECRET: ${{ secrets.PAPERCLIP_FE_DONE_GATE_SECRET }}
-          PAPERCLIP_FE_DONE_GATE_TRIGGER_ID: ${{ secrets.PAPERCLIP_FE_DONE_GATE_TRIGGER_ID }}
 
       - name: Skip notice (no secret configured)
-        if: steps.extract.outputs.skip != 'true' && env.PAPERCLIP_FE_DONE_GATE_SECRET == ''
+        if: steps.resolve.outputs.skip != 'true' && env.PAPERCLIP_FE_DONE_GATE_SECRET == ''
         run: |
           echo "ℹ️ PAPERCLIP_FE_DONE_GATE_SECRET not configured — skipping FE-Done-Gate webhook"
-          echo "Configure PAPERCLIP_FE_DONE_GATE_SECRET and PAPERCLIP_FE_DONE_GATE_TRIGGER_ID secrets to enable."
+          echo "Configure PAPERCLIP_FE_DONE_GATE_SECRET secret to enable."
         env:
           PAPERCLIP_FE_DONE_GATE_SECRET: ${{ secrets.PAPERCLIP_FE_DONE_GATE_SECRET }}

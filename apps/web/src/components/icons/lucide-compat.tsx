@@ -872,3 +872,98 @@ export function Globe({ className }: IconProps) {
     </svg>
   );
 }
+
+export function Fingerprint({ className }: IconProps) {
+  return (
+    <svg
+      className={className}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M12 10a2 2 0 0 0-2 2c0 1.07.86 1.95 1.94 1.99V16" />
+      <path d="M12 10a2 2 0 0 1 2 2" />
+      <path d="M12 2a8 8 0 0 0-8 8c0 1.82.57 3.5 1.53 4.87" />
+      <path d="M12 2a8 8 0 0 1 8 8c0 1.82-.57 3.5-1.53 4.87" />
+      <path d="M7.5 14.5c.5.87 1.5 1.5 2.5 1.5" />
+      <path d="M14 16a2 2 0 0 0 2-2" />
+      <path d="M12 22a10 10 0 0 0 10-10" />
+      <path d="M2 12a10 10 0 0 0 10 10" />
+    </svg>
+  );
+}
+
+export function Shield({ className }: IconProps) {
+  return (
+    <svg
+      className={className}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+    </svg>
+  );
+}
+
+export function Lock({ className }: IconProps) {
+  return (
+    <svg
+      className={className}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+      <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+    </svg>
+  );
+}
+
+export function MapPin({ className }: IconProps) {
+  return (
+    <svg
+      className={className}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
+      <circle cx="12" cy="10" r="3" />
+    </svg>
+  );
+}
+
+export function BadgeCheck({ className }: IconProps) {
+  return (
+    <svg
+      className={className}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M3.85 8.58a1 1 0 0 1 .73-.73l6.42-.85a1 1 0 0 1 .9.4l2.27 3.4a1 1 0 0 0 1.67 0l2.27-3.4a1 1 0 0 1 .9-.4l6.42.85a1 1 0 0 1 .73.73l.85 6.42a1 1 0 0 1-.4.9l-3.4 2.27a1 1 0 0 0 0 1.67l3.4 2.27a1 1 0 0 1 .4.9l-.85 6.42a1 1 0 0 1-.73.73l-6.42.85a1 1 0 0 1-.9-.4l-2.27-3.4a1 1 0 0 0-1.67 0l-2.27 3.4a1 1 0 0 1-.9.4l-6.42-.85a1 1 0 0 1-.73-.73l-.85-6.42a1 1 0 0 1 .4-.9l3.4-2.27a1 1 0 0 0 0-1.67L3.42 16a1 1 0 0 1-.4-.9l.85-6.42z" />
+      <path d="m9 12 2.25 2.25L15 10.5" />
+    </svg>
+  );
+}

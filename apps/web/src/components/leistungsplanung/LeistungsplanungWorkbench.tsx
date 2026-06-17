@@ -9,6 +9,7 @@ import {
 } from "@/hooks/useLeistungsplanung";
 import { BarChart3, CalendarDays, FileText, ListChecks } from "lucide-react";
 import { useState } from "react";
+import { EmptyState } from "@/components/ui/EmptyState";
 import { CreatePlanModal } from "./CreatePlanModal";
 import { EinsatzplanungTab } from "./EinsatzplanungTab";
 import { LiveBudgetPanel } from "./LiveBudgetPanel";
@@ -169,24 +170,16 @@ export function LeistungsplanungWorkbench({
 
 function NoPlanState({ onCreatePlan }: { onCreatePlan: () => void }) {
   return (
-    <div className="flex flex-col items-center justify-center py-16 gap-4">
-      <div className="w-12 h-12 rounded-2xl bg-gray-50 flex items-center justify-center">
-        <ListChecks className="w-6 h-6 text-gray-300" />
-      </div>
-      <div className="text-center">
-        <p className="text-sm font-semibold text-gray-700">Kein Leistungsplan vorhanden</p>
-        <p className="text-xs text-gray-400 mt-1">
-          Lege einen neuen Leistungsplan an, um Leistungen hinzuzufügen.
-        </p>
-      </div>
-      <button
-        type="button"
-        onClick={onCreatePlan}
-        className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium rounded-xl transition-colors"
-      >
-        + Plan
-      </button>
-    </div>
+    <EmptyState
+      emptyStateType="first-use"
+      icon={ListChecks}
+      title="Kein Leistungsplan vorhanden"
+      description="Lege einen neuen Leistungsplan an, um Leistungen hinzuzufügen."
+      action={{
+        label: "+ Plan",
+        onClick: onCreatePlan,
+      }}
+    />
   );
 }
 
