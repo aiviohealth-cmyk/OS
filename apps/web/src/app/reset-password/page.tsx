@@ -1,109 +1,140 @@
 "use client";
 
 import { Logo } from "@/components/atoms/Logo";
-import { forgotPassword } from "@/lib/api/auth";
+import { useToast } from "@/components/ui/Toaster";
+import { requestPasswordReset } from "@/lib/api/auth";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { type FormEvent, useState } from "react";
 
 export default function ResetPasswordPage() {
+  const router = useRouter();
+  const toast = useToast();
   const [email, setEmail] = useState("");
-  const [submitting, setSubmitting] = useState(false);
-  const [success, setSuccess] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     setError(null);
-    setSubmitting(true);
+    setLoading(true);
 
     try {
-      await forgotPassword(email);
-      setSuccess(true);
+      await requestPasswordReset(email);
+      setSubmitted(true);
+      toast.success("Wenn ein Konto mit dieser E-Mail existiert, erhalten Sie eine Reset-E-Mail.");
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : "REQUEST_FAILED";
-      if (msg === "CONNECTION_ERROR") {
-        setError("Verbindungsfehler. Bitte Internetverbindung prüfen.");
+      const message = err instanceof Error ? err.message : null;
+      if (message === "EMAIL_NOT_FOUND") {
+        toast.success(
+          "Wenn ein Konto mit dieser E-Mail existiert, erhalten Sie eine Reset-E-Mail."
+        );
+        setSubmitted(true);
+      } else if (message === "CONNECTION_ERROR") {
+        setError("Verbindungsfehler. Bitte erneut versuchen.");
       } else {
-        setError("Ein Fehler ist aufgetreten. Bitte versuchen Sie es erneut.");
+        setError("Passwort-Reset fehlgeschlagen. Bitte E-Mail-Adresse prüfen.");
       }
     } finally {
-      setSubmitting(false);
+      setLoading(false);
     }
   }
 
+  if (submitted) {
+    return (
+      <main
+        className="min-h-screen bg-gray-50 flex flex-col items-center px-4 pb-8"
+        style={{ paddingTop: "calc(24px + env(safe-area-inset-top, 0px))" }}
+      >
+        <div className="w-full max-w-sm">
+          <div className="mb-8 flex justify-center p-3 sm:p-3">
+            <Logo className="w-full max-w-[280px]" />
+          </div>
+
+          <div className="bg-white rounded-2xl border border-gray-200 p-6 space-y-4 shadow-elev-1">
+            <h2 className="text-lg font-semibold text-gray-800">E-Mail gesendet</h2>
+            <p className="text-sm text-gray-600">
+              Wenn ein Konto mit der E-Mail-Adresse{" "}
+              <span className="font-medium text-gray-900">{email}</span> existiert, haben wir eine
+              Nachricht mit weiteren Schritten gesendet.
+            </p>
+            <button
+              type="button"
+              onClick={() => router.push("/login")}
+              className="w-full bg-brand-ink hover:bg-brand-slate text-white font-medium text-sm rounded-lg h-11 transition-colors"
+            >
+              Zurück zur Anmeldung
+            </button>
+          </div>
+        </div>
+      </main>
+    );
+  }
+
   return (
-    <div className="min-h-screen flex items-center justify-center bg-background px-4">
+    <main
+      className="min-h-screen bg-gray-50 flex flex-col items-center px-4 pb-8"
+      style={{ paddingTop: "calc(24px + env(safe-area-inset-top, 0px))" }}
+    >
       <div className="w-full max-w-sm">
-        <div className="flex justify-center mb-8">
-          <Logo />
+        <div className="mb-8 flex justify-center p-3 sm:p-3">
+          <Logo className="w-full max-w-[280px]" />
         </div>
 
-        <div className="bg-card border border-border rounded-xl p-8 shadow-sm">
-          <h1 className="text-xl font-semibold text-foreground mb-2">Passwort zurücksetzen</h1>
+        <form
+          onSubmit={handleSubmit}
+          className="bg-white rounded-2xl border border-gray-200 p-6 space-y-4 shadow-elev-1"
+        >
+          <h2 className="text-lg font-semibold text-gray-800">Passwort zurücksetzen</h2>
 
-          {success ? (
-            <div className="space-y-4">
-              <p className="text-sm text-muted-foreground">
-                Falls ein Konto mit dieser E-Mail-Adresse existiert, haben Sie einen Link zum
-                Zurücksetzen des Passworts erhalten.
-              </p>
-              <p className="text-sm text-muted-foreground">Bitte prüfen Sie Ihren Posteingang.</p>
-              <Link
-                href="/login"
-                className="block w-full text-center py-2.5 px-4 rounded-lg bg-primary text-primary-foreground text-sm font-medium hover:bg-primary/90 transition-colors mt-4"
-              >
-                Zurück zum Login
-              </Link>
+          {error && (
+            <div
+              role="alert"
+              className="bg-red-50 border border-red-200 text-red-700 text-sm rounded-lg px-3 py-2"
+            >
+              {error}
             </div>
-          ) : (
-            <form onSubmit={handleSubmit} className="space-y-4">
-              <p className="text-sm text-muted-foreground mb-4">
-                Geben Sie Ihre E-Mail-Adresse ein. Wir senden Ihnen einen Link zum Zurücksetzen des
-                Passworts.
-              </p>
-
-              <div>
-                <label htmlFor="email" className="block text-sm font-medium text-foreground mb-1.5">
-                  E-Mail-Adresse
-                </label>
-                <input
-                  id="email"
-                  type="email"
-                  autoComplete="email"
-                  required
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  className="w-full px-3 py-2.5 rounded-lg border border-input bg-background text-foreground text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent transition-colors"
-                  placeholder="max.mustermann@pflegedienst.de"
-                />
-              </div>
-
-              {error && (
-                <p className="text-sm text-destructive bg-destructive/10 rounded-lg px-3 py-2">
-                  {error}
-                </p>
-              )}
-
-              <button
-                type="submit"
-                disabled={submitting || !email}
-                className="w-full py-2.5 px-4 rounded-lg bg-primary text-primary-foreground text-sm font-medium hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-              >
-                {submitting ? "Wird gesendet…" : "Link senden"}
-              </button>
-
-              <div className="text-center pt-1">
-                <Link
-                  href="/login"
-                  className="text-sm text-muted-foreground hover:text-foreground transition-colors"
-                >
-                  Zurück zum Login
-                </Link>
-              </div>
-            </form>
           )}
-        </div>
+
+          <div className="space-y-1">
+            <label htmlFor="email" className="text-sm font-medium text-gray-700">
+              E-Mail-Adresse
+            </label>
+            <input
+              id="email"
+              type="email"
+              autoComplete="email"
+              required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="ihre.email@beispiel.de"
+              className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm h-[44px] focus:outline-none focus:ring-2 focus:ring-brand-ink focus:border-transparent"
+            />
+            <p id="email-hint" className="text-xs text-gray-400">
+              Geben Sie die E-Mail-Adresse Ihres Kontos ein.
+            </p>
+          </div>
+
+          <button
+            type="submit"
+            disabled={loading}
+            className="w-full bg-brand-ink hover:bg-brand-slate disabled:opacity-50 disabled:cursor-not-allowed text-white font-medium text-sm rounded-lg h-11 transition-colors"
+          >
+            {loading ? "Wird gesendet…" : "Reset-E-Mail senden"}
+          </button>
+
+          <div className="flex justify-center">
+            <Link href="/login" className="text-sm font-medium text-brand-ink hover:underline">
+              Zurück zur Anmeldung
+            </Link>
+          </div>
+        </form>
+
+        <p className="text-center text-xs text-gray-400 mt-4">
+          Aivio Health · DSGVO-konform · Daten in der EU
+        </p>
       </div>
-    </div>
+    </main>
   );
 }

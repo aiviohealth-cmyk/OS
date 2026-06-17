@@ -246,52 +246,6 @@ export class AuthService {
     return { userId: user!.id, email, role, inviteToken };
   }
 
-  async forgotPassword(email: string): Promise<{ token: string }> {
-    const [user] = await this.db
-      .select({ id: users.id, email: users.email })
-      .from(users)
-      .where(eq(users.email, email))
-      .limit(1);
-
-    // Always return success to prevent email enumeration
-    if (!user) {
-      return { token: "" };
-    }
-
-    const token = randomBytes(32).toString("hex");
-    const tokenHash = createHash("sha256").update(token).digest("hex");
-    const expiry = new Date(Date.now() + 60 * 60 * 1000); // 1 hour
-
-    await this.db
-      .update(users)
-      .set({ resetTokenHash: tokenHash, resetTokenExpiry: expiry })
-      .where(eq(users.id, user.id));
-
-    return { token };
-  }
-
-  async resetPassword(token: string, newPassword: string): Promise<void> {
-    const tokenHash = createHash("sha256").update(token).digest("hex");
-    const now = new Date();
-
-    const [user] = await this.db
-      .select({ id: users.id })
-      .from(users)
-      .where(and(eq(users.resetTokenHash, tokenHash), gt(users.resetTokenExpiry, now)))
-      .limit(1);
-
-    if (!user) {
-      throw new Error("Invalid or expired reset token");
-    }
-
-    const newHash = this.hashPassword(newPassword);
-
-    await this.db
-      .update(users)
-      .set({ passwordHash: newHash, resetTokenHash: null, resetTokenExpiry: null })
-      .where(eq(users.id, user.id));
-  }
-
   private async createRefreshToken(userId: string) {
     const token = randomBytes(32).toString("hex");
     const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000); // 7 days
@@ -317,5 +271,58 @@ export class AuthService {
     const storedHash = parts[1]!;
     const computed = scryptSync(password, salt, 32).toString("hex");
     return timingSafeEqual(Buffer.from(computed, "hex"), Buffer.from(storedHash, "hex"));
+  }
+
+  async forgotPassword(email: string) {
+    const [user] = await this.db.select().from(users).where(eq(users.email, email)).limit(1);
+
+    if (!user) {
+      throw new Error("Email not found");
+    }
+
+    const resetToken = randomBytes(32).toString("hex");
+    const resetTokenHash = this.hashPassword(resetToken);
+    const resetTokenExpiry = new Date(Date.now() + 3600000);
+
+    await this.db
+      .update(users)
+      .set({
+        resetTokenHash,
+        resetTokenExpiry,
+      })
+      .where(eq(users.id, user.id));
+
+    return { resetToken, userId: user.id, email: user.email };
+  }
+
+  async resetPassword(resetToken: string, newPassword: string) {
+    const resetTokenHash = this.hashPassword(resetToken);
+
+    const [user] = await this.db
+      .select()
+      .from(users)
+      .where(eq(users.resetTokenHash, resetTokenHash))
+      .limit(1);
+
+    if (!user || !user.resetTokenHash || !user.resetTokenExpiry) {
+      throw new Error("Invalid or expired reset token");
+    }
+
+    if (new Date() > user.resetTokenExpiry) {
+      throw new Error("Reset token expired");
+    }
+
+    const newHash = this.hashPassword(newPassword);
+
+    await this.db
+      .update(users)
+      .set({
+        passwordHash: newHash,
+        resetTokenHash: null,
+        resetTokenExpiry: null,
+      })
+      .where(eq(users.id, user.id));
+
+    return { userId: user.id, email: user.email };
   }
 }

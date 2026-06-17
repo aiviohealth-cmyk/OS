@@ -76,7 +76,7 @@ export async function acceptInvite(
   }>;
 }
 
-export async function forgotPassword(email: string): Promise<{ message: string }> {
+export async function requestPasswordReset(email: string): Promise<{ message: string }> {
   let res: Response;
   try {
     res = await fetch(`${API_URL}/api/v1/auth/forgot-password`, {
@@ -97,28 +97,23 @@ export async function forgotPassword(email: string): Promise<{ message: string }
 
 export async function resetPassword(
   token: string,
+  email: string,
   newPassword: string
-): Promise<{ message: string }> {
+): Promise<{ userId: string; email: string; message: string }> {
   let res: Response;
   try {
     res = await fetch(`${API_URL}/api/v1/auth/reset-password`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ token, newPassword }),
+      body: JSON.stringify({ token, email, newPassword }),
     });
   } catch {
     throw new Error("CONNECTION_ERROR");
   }
 
-  if (res.status === 400) {
-    const data = (await res.json()) as { error?: string };
-    if (data.error?.toLowerCase().includes("expired")) throw new Error("TOKEN_EXPIRED");
-    throw new Error("TOKEN_INVALID");
-  }
-
   if (!res.ok) {
-    throw new Error("RESET_FAILED");
+    throw new Error("INVALID_TOKEN");
   }
 
-  return res.json() as Promise<{ message: string }>;
+  return res.json() as Promise<{ userId: string; email: string; message: string }>;
 }

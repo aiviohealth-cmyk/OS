@@ -4,148 +4,189 @@ import { Logo } from "@/components/atoms/Logo";
 import { resetPassword } from "@/lib/api/auth";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { type FormEvent, Suspense, useState } from "react";
+import { type FormEvent, Suspense, useEffect, useState } from "react";
 
-function ResetPasswordConfirmForm() {
+function ConfirmResetPasswordForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const token = searchParams.get("token") ?? "";
-
-  const [newPassword, setNewPassword] = useState("");
+  const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
-  const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
+  const [isValidating, setIsValidating] = useState(true);
 
-  if (!token) {
-    return (
-      <div className="space-y-4">
-        <p className="text-sm text-destructive">
-          Ungültiger Link. Bitte fordern Sie einen neuen Passwort-Zurücksetzen-Link an.
-        </p>
-        <Link
-          href="/reset-password"
-          className="block w-full text-center py-2.5 px-4 rounded-lg bg-primary text-primary-foreground text-sm font-medium hover:bg-primary/90 transition-colors"
-        >
-          Neuen Link anfordern
-        </Link>
-      </div>
-    );
-  }
+  const token = searchParams.get("token");
+  const email = searchParams.get("email");
+
+  useEffect(() => {
+    if (!token || !email) {
+      setError("Ungültiger oder fehlender Reset-Link");
+    }
+    setIsValidating(false);
+  }, [token, email]);
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     setError(null);
 
-    if (newPassword !== confirmPassword) {
-      setError("Die Passwörter stimmen nicht überein.");
+    if (!password) {
+      setError("Bitte Passwort eingeben");
       return;
     }
 
-    if (newPassword.length < 8) {
-      setError("Das Passwort muss mindestens 8 Zeichen lang sein.");
+    if (password !== confirmPassword) {
+      setError("Passwörter stimmen nicht überein");
       return;
     }
 
-    setSubmitting(true);
+    if (password.length < 8) {
+      setError("Passwort muss mindestens 8 Zeichen lang sein");
+      return;
+    }
+
+    if (!token || !email) {
+      setError("Ungültiger Reset-Link");
+      return;
+    }
+
+    setLoading(true);
 
     try {
-      await resetPassword(token, newPassword);
-      router.push("/login?passwordReset=1");
+      await resetPassword(token, email, password);
+      setSubmitted(true);
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : "RESET_FAILED";
       if (msg === "TOKEN_EXPIRED" || msg === "TOKEN_INVALID") {
         setError("Dieser Link ist abgelaufen oder ungültig. Bitte fordern Sie einen neuen an.");
-      } else if (msg === "CONNECTION_ERROR") {
-        setError("Verbindungsfehler. Bitte Internetverbindung prüfen.");
       } else {
         setError("Ein Fehler ist aufgetreten. Bitte versuchen Sie es erneut.");
       }
-    } finally {
-      setSubmitting(false);
+      setLoading(false);
     }
   }
 
+  if (submitted) {
+    return (
+      <main className="min-h-screen flex items-center justify-center bg-gray-50 px-4 py-12">
+        <div className="w-full max-w-md bg-white rounded-2xl shadow-sm border border-gray-100 p-8 space-y-6">
+          <div className="flex justify-center">
+            <Logo className="h-8 w-auto" />
+          </div>
+          <div className="space-y-2 text-center">
+            <h1 className="text-xl font-semibold text-brand-ink">Passwort erfolgreich geändert</h1>
+            <p className="text-sm text-gray-500">
+              Sie können sich jetzt mit Ihrem neuen Passwort anmelden.
+            </p>
+          </div>
+          <Link
+            href="/login"
+            className="block w-full text-center py-2.5 px-4 rounded-lg bg-brand-ink text-white text-sm font-medium hover:bg-brand-slate transition-colors"
+          >
+            Zur Anmeldung
+          </Link>
+        </div>
+      </main>
+    );
+  }
+
+  if (isValidating) {
+    return (
+      <main className="min-h-screen flex items-center justify-center bg-gray-50">
+        <div className="animate-pulse text-sm text-gray-400">Lädt…</div>
+      </main>
+    );
+  }
+
   return (
-    <form onSubmit={handleSubmit} className="space-y-4">
-      <p className="text-sm text-muted-foreground mb-4">
-        Wählen Sie ein neues Passwort für Ihr Konto.
-      </p>
+    <main className="min-h-screen flex items-center justify-center bg-gray-50 px-4 py-12">
+      <div className="w-full max-w-md bg-white rounded-2xl shadow-sm border border-gray-100 p-8 space-y-6">
+        <div className="flex justify-center">
+          <Logo className="h-8 w-auto" />
+        </div>
 
-      <div>
-        <label htmlFor="newPassword" className="block text-sm font-medium text-foreground mb-1.5">
-          Neues Passwort
-        </label>
-        <input
-          id="newPassword"
-          type="password"
-          autoComplete="new-password"
-          required
-          minLength={8}
-          value={newPassword}
-          onChange={(e) => setNewPassword(e.target.value)}
-          className="w-full px-3 py-2.5 rounded-lg border border-input bg-background text-foreground text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent transition-colors"
-          placeholder="Mindestens 8 Zeichen"
-        />
+        <div className="space-y-1">
+          <h1 className="text-xl font-semibold text-brand-ink text-center">
+            Neues Passwort festlegen
+          </h1>
+          <p className="text-sm text-gray-500 text-center">
+            Bitte geben Sie Ihr neues Passwort ein.
+          </p>
+        </div>
+
+        {error && (
+          <div className="rounded-lg bg-red-50 border border-red-100 px-4 py-3">
+            <p className="text-sm text-red-600">{error}</p>
+          </div>
+        )}
+
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div className="space-y-1.5">
+            <label htmlFor="password" className="block text-sm font-medium text-gray-700">
+              Neues Passwort
+            </label>
+            <input
+              id="password"
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="Mindestens 8 Zeichen"
+              required
+              minLength={8}
+              disabled={loading || !!error}
+              className="w-full h-11 px-3.5 rounded-lg border border-gray-200 bg-white text-sm text-brand-ink placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-brand-ink/20 focus:border-brand-ink transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            />
+          </div>
+
+          <div className="space-y-1.5">
+            <label htmlFor="confirmPassword" className="block text-sm font-medium text-gray-700">
+              Passwort bestätigen
+            </label>
+            <input
+              id="confirmPassword"
+              type="password"
+              value={confirmPassword}
+              onChange={(e) => setConfirmPassword(e.target.value)}
+              placeholder="Passwort wiederholen"
+              required
+              disabled={loading || !!error}
+              className="w-full h-11 px-3.5 rounded-lg border border-gray-200 bg-white text-sm text-brand-ink placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-brand-ink/20 focus:border-brand-ink transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            />
+          </div>
+
+          <button
+            type="submit"
+            disabled={loading || !!error}
+            className="w-full bg-brand-ink hover:bg-brand-slate disabled:opacity-50 disabled:cursor-not-allowed text-white font-medium text-sm rounded-lg h-11 transition-colors"
+          >
+            {loading ? "Wird gespeichert…" : "Passwort festlegen"}
+          </button>
+
+          <div className="flex justify-center">
+            <Link href="/login" className="text-sm font-medium text-brand-ink hover:underline">
+              Zurück zur Anmeldung
+            </Link>
+          </div>
+        </form>
+
+        <p className="text-center text-xs text-gray-400 mt-4">
+          Aivio Health · DSGVO-konform · Daten in der EU
+        </p>
       </div>
-
-      <div>
-        <label
-          htmlFor="confirmPassword"
-          className="block text-sm font-medium text-foreground mb-1.5"
-        >
-          Passwort bestätigen
-        </label>
-        <input
-          id="confirmPassword"
-          type="password"
-          autoComplete="new-password"
-          required
-          value={confirmPassword}
-          onChange={(e) => setConfirmPassword(e.target.value)}
-          className="w-full px-3 py-2.5 rounded-lg border border-input bg-background text-foreground text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent transition-colors"
-          placeholder="Passwort wiederholen"
-        />
-      </div>
-
-      {error && (
-        <p className="text-sm text-destructive bg-destructive/10 rounded-lg px-3 py-2">{error}</p>
-      )}
-
-      <button
-        type="submit"
-        disabled={submitting || !newPassword || !confirmPassword}
-        className="w-full py-2.5 px-4 rounded-lg bg-primary text-primary-foreground text-sm font-medium hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-      >
-        {submitting ? "Wird gespeichert…" : "Passwort ändern"}
-      </button>
-
-      <div className="text-center pt-1">
-        <Link
-          href="/login"
-          className="text-sm text-muted-foreground hover:text-foreground transition-colors"
-        >
-          Zurück zum Login
-        </Link>
-      </div>
-    </form>
+    </main>
   );
 }
 
-export default function ResetPasswordConfirmPage() {
+export default function ConfirmResetPasswordPage() {
   return (
-    <div className="min-h-screen flex items-center justify-center bg-background px-4">
-      <div className="w-full max-w-sm">
-        <div className="flex justify-center mb-8">
-          <Logo />
-        </div>
-
-        <div className="bg-card border border-border rounded-xl p-8 shadow-sm">
-          <h1 className="text-xl font-semibold text-foreground mb-2">Neues Passwort setzen</h1>
-          <Suspense fallback={<p className="text-sm text-muted-foreground">Lädt…</p>}>
-            <ResetPasswordConfirmForm />
-          </Suspense>
-        </div>
-      </div>
-    </div>
+    <Suspense
+      fallback={
+        <main className="min-h-screen flex items-center justify-center bg-gray-50">
+          <div className="animate-pulse text-sm text-gray-400">Lädt…</div>
+        </main>
+      }
+    >
+      <ConfirmResetPasswordForm />
+    </Suspense>
   );
 }

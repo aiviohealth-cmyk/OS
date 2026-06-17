@@ -1,12 +1,21 @@
 "use client";
 
-import { Logo } from "@/components/atoms/Logo";
-import { Eye, EyeOff } from "@/components/icons/lucide-compat";
+import { AtmenderRing } from "@/components/atoms/AtmenderRing/AtmenderRing";
+import {
+  Eye,
+  EyeOff,
+  Fingerprint,
+  Shield,
+  Lock,
+  MapPin,
+  BadgeCheck,
+} from "@/components/icons/lucide-compat";
 import { login } from "@/lib/api/auth";
 import { getDefaultRouteForRole, setStoredUser } from "@/lib/auth";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { type FormEvent, Suspense, useState } from "react";
+import { type FormEvent, Suspense, useState, useEffect } from "react";
+import styles from "./login.module.css";
 
 const COMPOSITE_ID_REGEX = /^\d+:\d+$/;
 
@@ -29,6 +38,11 @@ function LoginForm() {
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [isWebAuthnAvailable, setIsWebAuthnAvailable] = useState(false);
+
+  useEffect(() => {
+    setIsWebAuthnAvailable(typeof window !== "undefined" && "PublicKeyCredential" in window);
+  }, []);
 
   function validateIdentifier(): string | null {
     if (!identifier) return null;
@@ -54,7 +68,6 @@ function LoginForm() {
       localStorage.setItem("auth-token", accessToken);
       localStorage.setItem("refresh-token", refreshToken);
       setStoredUser(user);
-      // Set cookie for middleware route protection (Edge Runtime can't read localStorage)
       document.cookie = `auth-token=${accessToken}; path=/; SameSite=Lax; max-age=900`;
 
       const returnTo = searchParams.get("returnTo");
@@ -77,155 +90,177 @@ function LoginForm() {
   const identifierIsComposite = isCompositeId(identifier);
   const showCompositeHint = identifier.length > 0 && !isEmail(identifier) && !identifierIsComposite;
 
+  const handleLangSwitch = (lang: string) => {
+    document.cookie = `locale=${lang}; path=/; max-age=31536000`;
+    window.location.reload();
+  };
+
   return (
-    <form
-      onSubmit={handleSubmit}
-      className="bg-white rounded-2xl border border-gray-200 p-6 space-y-4 shadow-elev-1"
-    >
-      <h2 className="text-lg font-semibold text-gray-800">Anmelden</h2>
+    <div className={styles["login-page"]}>
+      {/* Left Panel: Brand (50%) */}
+      <div className={styles["brand-panel"]}>
+        {/* Aurora Background Effect */}
+        <div className={styles["brand-aurora"]} />
 
-      {registered && (
-        <div className="bg-green-50 border border-green-200 text-green-700 text-sm rounded-lg px-3 py-2">
-          Registrierung erfolgreich! Bitte melden Sie sich an.
-        </div>
-      )}
+        {/* Brand Content */}
+        <div className={styles["brand-content"]}>
+          <div className={styles["brand-logo-row"]}>
+            <AtmenderRing size="xl" darkCore />
+            <img
+              src="/wordmark-aivio-care-white.png"
+              alt="AIvio care"
+              className={styles["brand-wordmark"]}
+            />
+          </div>
+          <p className={styles["brand-tagline"]}>AI-Native Cloud-Software</p>
 
-      {invited && (
-        <div className="bg-green-50 border border-green-200 text-green-700 text-sm rounded-lg px-3 py-2">
-          Konto aktiviert! Bitte melden Sie sich mit Ihren neuen Zugangsdaten an.
-        </div>
-      )}
-
-      {error && (
-        <div
-          role="alert"
-          className="bg-red-50 border border-red-200 text-red-700 text-sm rounded-lg px-3 py-2"
-        >
-          {error}
-        </div>
-      )}
-
-      <div className="space-y-1">
-        <label htmlFor="identifier" className="text-sm font-medium text-gray-700">
-          Benutzer-ID oder E-Mail
-        </label>
-        <input
-          id="identifier"
-          type="text"
-          autoComplete="username"
-          required
-          value={identifier}
-          onChange={(e) => setIdentifier(e.target.value)}
-          placeholder="z.B. 1:42"
-          inputMode={identifierIsComposite ? "numeric" : "text"}
-          className={`w-full border rounded-lg px-3 py-2 text-sm h-[44px] focus:outline-none focus:ring-2 focus:ring-brand-ink focus:border-transparent ${
-            prefillEmail && identifier === prefillEmail
-              ? "bg-gray-50 border-gray-300 text-gray-600"
-              : "border-gray-300"
-          }`}
-          aria-describedby="identifier-hint"
-        />
-        {showCompositeHint ? (
-          <p id="identifier-hint" className="text-xs text-amber-600">
-            Format: Mandant:Mitarbeiter (z.B. <code>1:42</code>) oder E-Mail-Adresse
-          </p>
-        ) : prefillEmail && identifier === prefillEmail ? (
-          <p id="identifier-hint" className="text-xs text-[var(--brand-ink)]">
-            E-Mail aus Einladungslink vorausgefüllt — Sie können diese ändern.
-          </p>
-        ) : (
-          <p id="identifier-hint" className="text-xs text-gray-400">
-            Ihre Benutzer-ID erhalten Sie von Ihrem Administrator.
-          </p>
-        )}
-      </div>
-
-      <div className="space-y-1">
-        <label htmlFor="password" className="text-sm font-medium text-gray-700">
-          Passwort
-        </label>
-        <div className="relative">
-          <input
-            id="password"
-            type={showPassword ? "text" : "password"}
-            autoComplete="current-password"
-            required
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            placeholder="••••••••"
-            className="w-full border border-gray-300 rounded-lg px-3 py-2 pr-10 text-sm h-[44px] focus:outline-none focus:ring-2 focus:ring-brand-ink focus:border-transparent"
-          />
-          <button
-            type="button"
-            onClick={() => setShowPassword(!showPassword)}
-            className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 focus:outline-none focus:text-gray-600"
-            aria-label={showPassword ? "Passwort verbergen" : "Passwort anzeigen"}
-          >
-            {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
-          </button>
-        </div>
-        <div className="flex justify-end">
-          <Link
-            href="/reset-password"
-            className="text-sm font-medium text-brand-ink hover:underline"
-          >
-            Passwort vergessen?
-          </Link>
+          {/* Trust Row */}
+          <div className={styles["brand-trust-row"]}>
+            <div className={styles["brand-trust-item"]}>
+              <Shield className="w-4 h-4" />
+              <span>DSGVO</span>
+            </div>
+            <div className={styles["brand-trust-item"]}>
+              <Lock className="w-4 h-4" />
+              <span>Hosting DE</span>
+            </div>
+            <div className={styles["brand-trust-item"]}>
+              <MapPin className="w-4 h-4" />
+              <span>SSL/TLS</span>
+            </div>
+            <div className={styles["brand-trust-item"]}>
+              <BadgeCheck className="w-4 h-4" />
+              <span>SGB XI/MD geprüft</span>
+            </div>
+          </div>
         </div>
       </div>
 
-      <button
-        type="submit"
-        disabled={loading}
-        className="w-full bg-brand-ink hover:bg-brand-slate disabled:opacity-50 disabled:cursor-not-allowed text-white font-medium text-sm rounded-lg h-11 transition-colors"
-      >
-        {loading ? "Anmeldung läuft…" : "Anmelden"}
-      </button>
-    </form>
+      {/* Right Panel: Login Form (50%) */}
+      <div className={styles["form-panel"]}>
+        <div className={styles["form-container"]}>
+          <div className={styles["form-header"]}>
+            <h1 className={styles["form-title"]}>Anmelden</h1>
+            <p className={styles["form-subtitle"]}>Willkommen zurück bei AIvio care</p>
+          </div>
+
+          {registered && (
+            <div className={styles["alert-success"]} role="alert">
+              Registrierung erfolgreich! Bitte melden Sie sich an.
+            </div>
+          )}
+
+          {invited && (
+            <div className={styles["alert-success"]} role="alert">
+              Konto aktiviert! Bitte melden Sie sich mit Ihren neuen Zugangsdaten an.
+            </div>
+          )}
+
+          {error && (
+            <div className={styles["alert-error"]} role="alert">
+              {error}
+            </div>
+          )}
+
+          <form onSubmit={handleSubmit} className={styles["auth-form"]}>
+            <div className={styles["form-group"]}>
+              <label htmlFor="identifier" className={styles["form-label"]}>
+                Benutzer-ID oder E-Mail
+              </label>
+              <input
+                id="identifier"
+                type="text"
+                autoComplete="username"
+                required
+                value={identifier}
+                onChange={(e) => setIdentifier(e.target.value)}
+                placeholder="z.B. 1:42"
+                inputMode={identifierIsComposite ? "numeric" : "text"}
+                className={styles["form-input"]}
+                aria-describedby="identifier-hint"
+              />
+              {showCompositeHint && (
+                <p id="identifier-hint" className={styles["form-hint"]}>
+                  Format: Mandant:Mitarbeiter (z.B. <code>1:42</code>) oder E-Mail-Adresse
+                </p>
+              )}
+            </div>
+
+            <div className={styles["form-group"]}>
+              <label htmlFor="password" className={styles["form-label"]}>
+                Passwort
+              </label>
+              <div className={styles["password-input-wrapper"]}>
+                <input
+                  id="password"
+                  type={showPassword ? "text" : "password"}
+                  autoComplete="current-password"
+                  required
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="••••••••"
+                  className={styles["form-input"]}
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  className={styles["password-toggle"]}
+                  aria-label={showPassword ? "Passwort verbergen" : "Passwort anzeigen"}
+                >
+                  {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
+                </button>
+              </div>
+              <div className={styles["form-footer"]}>
+                <Link href="/reset-password" className={styles["forgot-password"]}>
+                  Passwort vergessen?
+                </Link>
+              </div>
+            </div>
+
+            <button type="submit" disabled={loading} className={styles["btn-primary"]}>
+              {loading ? "Anmeldung läuft…" : "Anmelden"}
+            </button>
+
+            {isWebAuthnAvailable && (
+              <button
+                type="button"
+                className={styles["btn-secondary"]}
+                onClick={() => {
+                  // WebAuthn flow would go here
+                }}
+              >
+                <Fingerprint className="w-5 h-5" />
+                Mit Face ID / Fingerabdruck anmelden
+              </button>
+            )}
+          </form>
+
+          <div className={styles["register-row"]}>
+            <span className={styles["register-text"]}>Noch kein Konto? </span>
+            <Link href="/signup" className={styles["register-link"]}>
+              Jetzt registrieren
+            </Link>
+          </div>
+
+          <p className={styles["form-footer-text"]}>
+            Aivio Health · DSGVO-konform · Daten in der EU
+          </p>
+        </div>
+      </div>
+    </div>
   );
 }
 
 export default function LoginPage() {
   return (
-    <main
-      className="min-h-screen bg-gray-50 flex flex-col items-center px-4 pb-8"
-      style={{ paddingTop: "calc(24px + env(safe-area-inset-top, 0px))" }}
-    >
-      <div className="w-full max-w-sm">
-        <div className="mb-8 flex justify-center p-3 sm:p-3">
-          <Logo className="w-full max-w-[280px]" />
+    <Suspense
+      fallback={
+        <div className="min-h-screen bg-black flex items-center justify-center">
+          <div className="w-64 h-8 bg-white/10 rounded animate-pulse" />
         </div>
-
-        <Suspense
-          fallback={
-            <div className="bg-white rounded-2xl border border-gray-200 p-6 space-y-4 shadow-elev-1">
-              <div className="h-6 w-24 bg-gray-200 rounded animate-pulse" />
-              <div className="space-y-1">
-                <div className="h-4 w-40 bg-gray-200 rounded animate-pulse" />
-                <div className="h-11 w-full bg-gray-200 rounded-lg animate-pulse" />
-              </div>
-              <div className="space-y-1">
-                <div className="h-4 w-20 bg-gray-200 rounded animate-pulse" />
-                <div className="h-11 w-full bg-gray-200 rounded-lg animate-pulse" />
-              </div>
-              <div className="h-11 w-full bg-gray-200 rounded-lg animate-pulse" />
-            </div>
-          }
-        >
-          <LoginForm />
-        </Suspense>
-
-        <p className="text-center text-sm text-gray-500 mt-4">
-          Noch kein Konto?{" "}
-          <Link href="/signup" className="text-brand-ink hover:underline font-medium">
-            Jetzt registrieren
-          </Link>
-        </p>
-
-        <p className="text-center text-xs text-gray-400 mt-4">
-          Aivio Health · DSGVO-konform · Daten in der EU
-        </p>
-      </div>
-    </main>
+      }
+    >
+      <LoginForm />
+    </Suspense>
   );
 }

@@ -3,25 +3,40 @@
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 
 interface AtmenderRingProps {
-  size?: "sm" | "md" | "lg";
+  size?: "sm" | "md" | "lg" | "xl";
+  darkCore?: boolean;
   onClick?: () => void;
   className?: string;
 }
 
-export function AtmenderRing({ size = "md", onClick, className = "" }: AtmenderRingProps) {
+export function AtmenderRing({
+  size = "md",
+  darkCore = false,
+  onClick,
+  className = "",
+}: AtmenderRingProps) {
   const prefersReducedMotion = useReducedMotion();
 
   const sizeClasses = {
     sm: "w-8 h-8",
     md: "w-10 h-10",
     lg: "w-14 h-14",
+    xl: "w-[140px] h-[140px] md:w-[200px] md:h-[200px]",
   };
 
   const shadowClasses = {
     sm: "",
     md: "",
     lg: "shadow-[0_4px_12px_rgba(128,0,255,0.35)]",
+    xl: "shadow-[0_0_50px_rgba(255,100,150,0.30),0_0_120px_rgba(120,180,255,0.22)]",
   };
+
+  const coreBackground = darkCore
+    ? "radial-gradient(circle at 50% 42%, #050507 0%, #000000 60%)"
+    : "radial-gradient(circle at 50% 42%, rgba(255, 255, 255, 1) 0%, rgba(248, 248, 252, 1) 60%)";
+
+  const innerGlowBlendMode = darkCore ? "screen" : "multiply";
+  const innerGlowOpacity = darkCore ? 0.85 : 0.75;
 
   return (
     <button
@@ -45,7 +60,9 @@ export function AtmenderRing({ size = "md", onClick, className = "" }: AtmenderR
               "conic-gradient(from -90deg, #ff0040, #ff1a1a, #ff3300, #ff4d00, #ff6600, #ff8000, #ff9500, #ffab00, #ffc000, #ffd400, #ffe800, #fff200, #f0ff00, #c8ff00, #9eff00, #6dff00, #3aff00, #00ff2e, #00ff5e, #00ff8a, #00ffae, #00ffce, #00ffe6, #00f0ff, #00d2ff, #00a8ff, #007cff, #0050ff, #1a2eff, #3d12ff, #5e00ff, #7a00ff, #9500ff, #b000ff, #cb00ff, #e600ff, #ff00ee, #ff00cf, #ff00a8, #ff007e, #ff0058, #ff0040)",
             animation: prefersReducedMotion ? "none" : "spin 18s linear infinite",
             filter: "blur(0.6px)",
-            boxShadow: "0 0 50px rgba(255, 100, 150, 0.25), 0 0 100px rgba(120, 180, 255, 0.18)",
+            boxShadow: darkCore
+              ? "0 0 50px rgba(255, 100, 150, 0.30), 0 0 120px rgba(120, 180, 255, 0.22)"
+              : "0 0 50px rgba(255, 100, 150, 0.25), 0 0 100px rgba(120, 180, 255, 0.18)",
           }}
         />
 
@@ -65,7 +82,7 @@ export function AtmenderRing({ size = "md", onClick, className = "" }: AtmenderR
           />
         ))}
 
-        {/* inner-glow: 78% blur(28px), inward-mask, mix-blend-mode: multiply */}
+        {/* inner-glow: 78% blur(28px), inward-mask, mix-blend-mode based on darkCore */}
         <div
           className="absolute inset-[11%] rounded-full"
           style={{
@@ -75,18 +92,17 @@ export function AtmenderRing({ size = "md", onClick, className = "" }: AtmenderR
             WebkitMask:
               "radial-gradient(circle, transparent 0%, transparent 30%, rgba(0,0,0,0.4) 60%, rgba(0,0,0,0.85) 85%, #000 100%)",
             mask: "radial-gradient(circle, transparent 0%, transparent 30%, rgba(0,0,0,0.4) 60%, rgba(0,0,0,0.85) 85%, #000 100%)",
-            mixBlendMode: "multiply",
-            opacity: 0.75,
+            mixBlendMode: innerGlowBlendMode,
+            opacity: innerGlowOpacity,
             animation: prefersReducedMotion ? "none" : "spin-rev 12s linear infinite",
           }}
         />
 
-        {/* core: 78% weißer Kern, close-inward 6.5s */}
+        {/* core: 78% based on darkCore variant */}
         <div
-          className="absolute inset-[11%] rounded-full bg-white"
+          className="absolute inset-[11%] rounded-full"
           style={{
-            background:
-              "radial-gradient(circle at 50% 42%, rgba(255, 255, 255, 1) 0%, rgba(248, 248, 252, 1) 60%)",
+            background: coreBackground,
             animation: prefersReducedMotion
               ? "none"
               : "close-inward 6.5s cubic-bezier(0.65, 0, 0.35, 1) infinite",

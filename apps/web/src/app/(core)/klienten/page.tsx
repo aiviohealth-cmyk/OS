@@ -11,7 +11,6 @@ import { PflegegradVerlauf } from "@/components/molecules/PflegegradVerlauf";
 import { ÄrzteSection } from "@/components/molecules/ärzte";
 import { LANGUAGES } from "@/components/nutzerverwaltung/EditUserModal";
 import { BiografieTab } from "@/components/dementia";
-import { StreamingCursor } from "@/components/organisms/StreamingCursor";
 import { AivioDatePicker } from "@/components/ui/AivioDatePicker";
 import { StatusPill } from "@/components/ui/StatusPill";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -375,7 +374,7 @@ function KlientenContent() {
           data-density={density}
           className={`${
             selected ? "hidden md:flex" : "flex"
-          } flex-col relative bg-white dark:bg-[var(--surface-raised)] border-r border-gray-200 dark:border-[var(--surface-overlay)] md:sticky md:top-0 md:h-[calc(100vh-56px)] shrink-0 transition-all duration-200 ${
+          } flex-col relative bg-white border-r border-gray-200 md:sticky md:top-0 md:h-[calc(100vh-56px)] shrink-0 transition-all duration-200 ${
             panelCollapsed ? "md:w-0" : "md:w-80"
           }`}
         >
@@ -383,15 +382,15 @@ function KlientenContent() {
           <button
             type="button"
             onClick={() => setPanelCollapsed(!panelCollapsed)}
-            className={`hidden md:flex absolute z-10 top-1/2 -translate-y-1/2 p-1.5 rounded-r-full bg-white dark:bg-[var(--surface-raised)] border border-l-0 border-gray-200 dark:border-[var(--surface-overlay)] hover:bg-gray-50 dark:hover:bg-[var(--surface-overlay)] shadow-md items-center justify-center transition-[left] duration-200 ${
+            className={`hidden md:flex absolute z-10 top-1/2 -translate-y-1/2 p-1.5 rounded-r-full bg-white border border-l-0 border-gray-200 hover:bg-gray-50 shadow-md items-center justify-center transition-[left] duration-200 ${
               panelCollapsed ? "left-0" : "left-80"
             }`}
             aria-label={panelCollapsed ? "Panel einklappen" : "Panel ausklappen"}
           >
             {panelCollapsed ? (
-              <ChevronRight className="w-4 h-4 text-gray-600 dark:text-gray-400" />
+              <ChevronRight className="w-4 h-4 text-gray-600" />
             ) : (
-              <ChevronLeft className="w-4 h-4 text-gray-600 dark:text-gray-400" />
+              <ChevronLeft className="w-4 h-4 text-gray-600" />
             )}
           </button>
 
@@ -400,7 +399,7 @@ function KlientenContent() {
             className={`overflow-hidden ${panelCollapsed ? "invisible" : ""} flex flex-col h-full`}
           >
             {/* Panel header */}
-            <div className="flex items-center justify-between px-4 py-3 border-b border-gray-200 dark:border-[var(--surface-overlay)] shrink-0">
+            <div className="flex items-center justify-between px-4 py-3 border-b border-gray-200 shrink-0">
               <h1 className="text-base font-bold text-gray-900">Klienten</h1>
               <Link
                 href="/klienten/neu"
@@ -435,7 +434,7 @@ function KlientenContent() {
                   className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
                     statusFilters.length > 0 || lgFilters.length > 0 || pgFilters.length > 0
                       ? "bg-brand-ink text-white"
-                      : "bg-gray-100 text-gray-700 hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700"
+                      : "bg-gray-100 text-gray-700 hover:bg-gray-200"
                   }`}
                   aria-label="Filter öffnen"
                   aria-expanded={showFilterPanel}
@@ -674,9 +673,7 @@ function KlientenContent() {
       </div>
 
       {/* Right panel — detail view */}
-      <div
-        className={`${selected ? "flex" : "hidden md:flex"} flex-1 flex-col bg-gray-50 dark:bg-[var(--surface-raised)] min-h-0`}
-      >
+      <div className={`${selected ? "flex" : "hidden md:flex"} flex-1 flex-col bg-gray-50 min-h-0`}>
         {selected ? (
           <KlientDetail
             klient={selected}
@@ -687,12 +684,10 @@ function KlientenContent() {
           />
         ) : (
           <div className="flex flex-1 flex-col items-center justify-center gap-3 text-center px-8">
-            <div className="w-14 h-14 rounded-full bg-gray-100 dark:bg-[var(--surface-overlay)] flex items-center justify-center">
+            <div className="w-14 h-14 rounded-full bg-gray-100 flex items-center justify-center">
               <User className="w-7 h-7 text-gray-400" />
             </div>
-            <p className="text-sm text-gray-500 dark:text-gray-400">
-              Klienten auswählen um Details anzuzeigen
-            </p>
+            <p className="text-sm text-gray-500">Klienten auswählen um Details anzuzeigen</p>
           </div>
         )}
       </div>
@@ -899,7 +894,7 @@ function StammdatenTab({
     "abrechnung-kv": true,
     "klinische-informationen": true,
     pflegegradhistorie: true,
-    unterbrechungen: true,
+    versorgungshistorie: true,
     "betreuung-vollmacht": true,
     "dsgvo-einwilligung": true,
   });
@@ -1342,14 +1337,14 @@ function StammdatenTab({
         <PflegegradVerlauf patientId={klient.id} />
       </AccordionSection>
 
-      {/* Section 7: Unterbrechungen */}
+      {/* Section 7: Versorgungshistorie */}
       <AccordionSection
-        id="unterbrechungen"
-        title="Unterbrechungen"
-        isOpen={openSections.unterbrechungen}
-        onToggle={() => toggleSection("unterbrechungen")}
+        id="versorgungshistorie"
+        title="Versorgungshistorie"
+        isOpen={openSections.versorgungshistorie}
+        onToggle={() => toggleSection("versorgungshistorie")}
       >
-        <UnterbrechungenSection patientId={localKlient.id} />
+        <VersorgungshistorieSection patientId={localKlient.id} />
       </AccordionSection>
     </div>
   );
@@ -1601,10 +1596,7 @@ function PflegerischeInfoSection({
               <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">
                 Pflegedokumentation
               </p>
-              <p className="text-sm text-gray-900 whitespace-pre-wrap">
-                {localKlient.notes}
-                <StreamingCursor active={false} />
-              </p>
+              <p className="text-sm text-gray-900 whitespace-pre-wrap">{localKlient.notes}</p>
             </div>
           ) : (
             <p className="text-sm text-gray-500">Keine pflegerischen Hinweise eingetragen</p>
@@ -1855,7 +1847,7 @@ function ChevronIcon({ className }: { className?: string }) {
   );
 }
 
-function UnterbrechungenSection({ patientId }: { patientId: string }) {
+function VersorgungshistorieSection({ patientId }: { patientId: string }) {
   const [isLoading, setIsLoading] = useState(true);
   const [history, setHistory] = useState<CareHistory | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -2007,7 +1999,7 @@ function UnterbrechungenSection({ patientId }: { patientId: string }) {
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <h3 className="text-sm font-semibold text-gray-900">Unterbrechungen</h3>
+          <h3 className="text-sm font-semibold text-gray-900">Versorgungshistorie</h3>
           {history?.currentPeriod && (
             <>
               <span className="text-xs text-gray-500">
@@ -2125,16 +2117,9 @@ function UnterbrechungenSection({ patientId }: { patientId: string }) {
       )}
 
       {!history?.interruptions || history.interruptions.length === 0 ? (
-        <EmptyState
-          emptyStateType="empty-list"
-          icon={Calendar}
-          title="Noch keine Unterbrechungen erfasst"
-          description="Füge die erste Unterbrechung hinzu um den Überblick zu behalten."
-          action={{
-            label: "+ Unterbrechung",
-            onClick: handleAdd,
-          }}
-        />
+        <p className="text-sm text-gray-500 bg-gray-50 rounded-lg p-4 text-center">
+          Noch keine Unterbrechungen erfasst
+        </p>
       ) : (
         <div className="bg-white border border-gray-200 rounded-lg overflow-hidden">
           <table className="min-w-full divide-y divide-gray-200">

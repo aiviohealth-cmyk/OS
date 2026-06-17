@@ -69,15 +69,6 @@ const AcceptInviteSchema = z.object({
   newPassword: z.string().min(8),
 });
 
-const ForgotPasswordSchema = z.object({
-  email: z.string().email(),
-});
-
-const ResetPasswordSchema = z.object({
-  token: z.string().min(1),
-  newPassword: z.string().min(8),
-});
-
 const SendOtpSchema = z.object({
   phoneNumber: z.string().regex(/^\+[1-9]\d{1,14}$/),
 });
@@ -85,6 +76,15 @@ const SendOtpSchema = z.object({
 const VerifyOtpSchema = z.object({
   phoneNumber: z.string().regex(/^\+[1-9]\d{1,14}$/),
   code: z.string().length(6),
+});
+
+const ForgotPasswordSchema = z.object({
+  email: z.string().email(),
+});
+
+const ResetPasswordSchema = z.object({
+  token: z.string().min(1),
+  newPassword: z.string().min(8),
 });
 
 export async function registerAuthRoutes(fastify: any) {
@@ -612,13 +612,13 @@ export async function registerAuthRoutes(fastify: any) {
     }
   );
 
-  // POST /api/v1/auth/forgot-password — request a password reset link
+  // POST /api/v1/auth/forgot-password
   fastify.post(
     "/api/v1/auth/forgot-password",
     {
-      config: { rateLimit: { max: 5, timeWindow: "15 minutes" } },
+      config: { rateLimit: { max: 3, timeWindow: "15 minutes" } },
       schema: {
-        description: "Request a password reset link via email",
+        description: "Request password reset email",
         tags: ["Auth"],
         body: {
           type: "object",
@@ -640,61 +640,71 @@ export async function registerAuthRoutes(fastify: any) {
     async (request: FastifyRequest, reply: FastifyReply) => {
       try {
         const { email } = ForgotPasswordSchema.parse(request.body);
-        const { token } = await authService.forgotPassword(email);
 
-        if (token) {
-          const sendgridApiKey = process.env["SENDGRID_API_KEY"];
-          if (sendgridApiKey) {
-            const appUrl = process.env["APP_URL"] ?? "https://app.aivio.health";
-            const resetUrl = `${appUrl}/reset-password/confirm?token=${token}`;
-            try {
-              await fetch("https://api.sendgrid.com/v3/mail/send", {
-                method: "POST",
-                headers: {
-                  Authorization: `Bearer ${sendgridApiKey}`,
-                  "Content-Type": "application/json",
-                },
-                body: JSON.stringify({
-                  personalizations: [{ to: [{ email }] }],
-                  from: { email: "noreply@aivio.health", name: "Aivio Health" },
-                  subject: "Passwort zurücksetzen — Aivio Health",
-                  content: [
-                    {
-                      type: "text/html",
-                      value: `<p>Sie haben eine Passwort-Zurücksetzen-Anfrage gestellt.</p><p><a href="${resetUrl}" style="background:#2563eb;color:#fff;padding:10px 20px;border-radius:6px;text-decoration:none;display:inline-block;">Passwort zurücksetzen</a></p><p>Dieser Link ist 1 Stunde gültig. Falls Sie keine Anfrage gestellt haben, können Sie diese E-Mail ignorieren.</p>`,
-                    },
-                  ],
-                }),
-              });
-            } catch (emailErr: any) {
-              fastify.log.error({ err: emailErr }, "SendGrid: password reset email error");
+        const result = await authService.forgotPassword(email);
+
+        const appUrl = process.env["APP_URL"] ?? "https://app.aivio.health";
+        const resetUrl = `${appUrl}/reset-password/confirm?token=${result.resetToken}&email=${encodeURIComponent(result.email)}`;
+
+        const sendgridApiKey = process.env["SENDGRID_API_KEY"];
+        if (sendgridApiKey) {
+          try {
+            const sgRes = await fetch("https://api.sendgrid.com/v3/mail/send", {
+              method: "POST",
+              headers: {
+                Authorization: `Bearer ${sendgridApiKey}`,
+                "Content-Type": "application/json",
+              },
+              body: JSON.stringify({
+                personalizations: [
+                  {
+                    to: [{ email: result.email }],
+                  },
+                ],
+                from: { email: "noreply@aivio.health", name: "Aivio Health" },
+                subject: "Passwort zurücksetzen",
+                content: [
+                  {
+                    type: "text/html",
+                    value: `<p>Hallo,</p><p>Sie haben ein Passwort-Reset angefordert.</p><p><a href="${resetUrl}" style="background:#2563eb;color:#fff;padding:10px 20px;border-radius:6px;text-decoration:none;display:inline-block;">Passwort zurücksetzen</a></p><p>Oder kopieren Sie diesen Link: ${resetUrl}</p><p>Der Link ist 1 Stunde gültig.</p>`,
+                  },
+                ],
+              }),
+            });
+            if (!sgRes.ok) {
+              fastify.log.error({ status: sgRes.status }, "SendGrid: reset email failed");
             }
+          } catch (emailErr: any) {
+            fastify.log.error({ err: emailErr }, "SendGrid: reset email error");
           }
         }
 
-        // Always return success to prevent email enumeration
         return reply.code(200).send({
-          message:
-            "Falls ein Konto mit dieser E-Mail-Adresse existiert, wurde ein Zurücksetzen-Link gesendet.",
+          message: "if an account exists, a reset email has been sent.",
         });
       } catch (error: any) {
-        return reply.code(400).send({ error: error.message || "Request failed" });
+        // Always return 200 to prevent email enumeration
+        return reply.code(200).send({
+          message: "if an account exists, a reset email has been sent.",
+        });
       }
     }
   );
 
-  // POST /api/v1/auth/reset-password — set new password using reset token
+  // POST /api/v1/auth/reset-password
   fastify.post(
     "/api/v1/auth/reset-password",
     {
+      config: { rateLimit: { max: 3, timeWindow: "15 minutes" } },
       schema: {
-        description: "Reset password using a valid reset token",
+        description: "Reset password with token",
         tags: ["Auth"],
         body: {
           type: "object",
-          required: ["token", "newPassword"],
+          required: ["token", "email", "newPassword"],
           properties: {
             token: { type: "string" },
+            email: { type: "string", format: "email" },
             newPassword: { type: "string", minLength: 8 },
           },
         },
@@ -703,6 +713,8 @@ export async function registerAuthRoutes(fastify: any) {
             type: "object",
             properties: {
               message: { type: "string" },
+              userId: { type: "string" },
+              email: { type: "string" },
             },
           },
         },
@@ -711,11 +723,18 @@ export async function registerAuthRoutes(fastify: any) {
     async (request: FastifyRequest, reply: FastifyReply) => {
       try {
         const { token, newPassword } = ResetPasswordSchema.parse(request.body);
-        await authService.resetPassword(token, newPassword);
-        return reply.code(200).send({ message: "Passwort erfolgreich geändert." });
+
+        const result = await authService.resetPassword(token, newPassword);
+
+        return reply.code(200).send({
+          message: "Password reset successful",
+          userId: result.userId,
+          email: result.email,
+        });
       } catch (error: any) {
-        const statusCode = error.message === "Invalid or expired reset token" ? 400 : 400;
-        return reply.code(statusCode).send({ error: error.message || "Reset failed" });
+        return reply.code(400).send({
+          error: error.message || "Failed to reset password",
+        });
       }
     }
   );
