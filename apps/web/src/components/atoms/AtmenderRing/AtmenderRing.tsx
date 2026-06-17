@@ -43,7 +43,7 @@ export function AtmenderRing({
       type="button"
       onClick={onClick}
       aria-label="KI-Assistent öffnen"
-      className={`relative overflow-hidden rounded-full ${sizeClasses[size]} ${shadowClasses[size]} ${className}`}
+      className={`relative overflow-hidden rounded-full ${sizeClasses[size]} ${shadowClasses[size]} focus-visible:ring-2 focus-visible:ring-white/80 focus-visible:ring-offset-2 focus-visible:ring-offset-black ${className}`}
     >
       {/* ring-wrap: breathe 3.8s ease-in-out */}
       <div
@@ -100,6 +100,7 @@ export function AtmenderRing({
 
         {/* core: 78% based on darkCore variant */}
         <div
+          data-ring-core
           className="absolute inset-[11%] rounded-full"
           style={{
             background: coreBackground,
