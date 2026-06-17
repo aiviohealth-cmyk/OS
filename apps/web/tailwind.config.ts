@@ -72,12 +72,7 @@ const config: Config = {
           800: "var(--status-info-text-light)",
           900: "var(--status-info-bg-dark)",
         },
-        neutral: {
-          100: "var(--status-neutral-bg-light)",
-          200: "var(--status-neutral-text-dark)",
-          800: "var(--status-neutral-text-light)",
-          900: "var(--status-neutral-text-dark)",
-        },
+
         // Blue alias (maps to brand-ink for Brand Guide compliance)
         blue: {
           50: "var(--gray-50)",

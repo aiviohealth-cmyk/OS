@@ -42,12 +42,12 @@ function StatusBadge({ status }: { status?: "active" | "inactive" | "draft" }) {
       className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-[4mm] font-semibold text-[8pt] ${
         status === "draft"
           ? "bg-warning-100 text-warning-800 dark:bg-warning-900 dark:text-warning-200"
-          : "bg-neutral-100 text-neutral-800 dark:bg-neutral-900 dark:text-neutral-200"
+          : "bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-200"
       }`}
     >
       <span
         className={`w-1.5 h-1.5 rounded-full ${
-          status === "draft" ? "bg-warning-500" : "bg-neutral-500"
+          status === "draft" ? "bg-amber-500" : "bg-gray-500"
         }`}
       />
       {statusLabels[status]}
