@@ -1,6 +1,7 @@
 "use client";
 
 import { OrganigrammContextMenu } from "@/components/ui/ContextMenu";
+import { toast } from "@/hooks/useToast";
 import { useSubTenant } from "@/contexts/SubTenantContext";
 import { useTenant } from "@/contexts/TenantContext";
 import { useAuth } from "@/hooks/useAuth";
@@ -424,9 +425,10 @@ function CreateEditDialog({
             <button
               type="button"
               onClick={onClose}
-              className="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200"
+              aria-label="Dialog schließen"
+              className="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200 focus:outline-none focus:ring-2 focus:ring-primary-500 rounded"
             >
-              <X className="w-5 h-5" />
+              <X className="w-5 h-5" aria-hidden="true" />
             </button>
           </div>
           <form onSubmit={handleSubmit} className="space-y-4">
@@ -537,10 +539,10 @@ export default function MandantenPage() {
             await createTenantGroup({ name });
             // TODO: Refresh tenant groups
           } else if (dialogState.nodeType === "mandant") {
-            // TODO: Add createTenant API call when available
-            alert(
+            toast.error(
               "Erstellung von Mandanten wird noch nicht unterstützt. Bitte wenden Sie sich an den Support."
             );
+            return;
           }
         } else if (dialogState.mode === "edit") {
           if (dialogState.nodeSubTenantId && dialogState.nodeType === "teilmandant") {
@@ -552,10 +554,10 @@ export default function MandantenPage() {
               // TODO: Refresh tenant groups
             }
           } else if (dialogState.nodeType === "mandant") {
-            // TODO: Add updateTenant API call when available
-            alert(
+            toast.error(
               "Bearbeiten von Mandanten wird noch nicht unterstützt. Bitte wenden Sie sich an den Support."
             );
+            return;
           }
         }
         setDialogState({
@@ -568,7 +570,7 @@ export default function MandantenPage() {
         });
       } catch (error) {
         console.error("Failed to save:", error);
-        alert("Speichern fehlgeschlagen. Bitte versuchen Sie es erneut.");
+        toast.error("Speichern fehlgeschlagen. Bitte versuchen Sie es erneut.");
       }
     },
     [
