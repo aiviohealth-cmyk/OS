@@ -588,7 +588,7 @@ export default function MandantenPage() {
       <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex items-center justify-center">
         <div className="text-center">
           <div className="w-8 h-8 border-4 border-[var(--brand-ink)] border-t-transparent rounded-full animate-spin mx-auto mb-4" />
-          <p className="text-gray-600 dark:text-gray-400">Lade Verwaltungsdaten...</p>
+          <p className="text-gray-600 dark:text-gray-400">Lade Mandantendaten...</p>
         </div>
       </div>
     );
@@ -652,7 +652,7 @@ export default function MandantenPage() {
       "active"
     );
   } else {
-    groupNode = buildTreeNode("Keine Daten", "gruppe", [], "inactive");
+    groupNode = buildTreeNode("Keine Mandanten im System verfügbar", "gruppe", [], "inactive");
   }
 
   return (
@@ -660,9 +660,7 @@ export default function MandantenPage() {
       <div className="max-w-7xl mx-auto">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
           <div>
-            <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
-              Mandantenverwaltung
-            </h1>
+            <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Mandanten</h1>
             <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
               {isAdmin
                 ? "Organigramm: Gruppe → Mandanten → Teilmandanten"
