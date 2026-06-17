@@ -39,15 +39,15 @@ function StatusBadge({ status }: { status?: "active" | "inactive" | "draft" }) {
   if (!status || status === "active") return null;
   return (
     <span
-      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium ${
+      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-[4mm] font-semibold text-[8pt] ${
         status === "draft"
-          ? "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200"
-          : "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-200"
+          ? "bg-warning-100 text-warning-800 dark:bg-warning-900 dark:text-warning-200"
+          : "bg-neutral-100 text-neutral-800 dark:bg-neutral-900 dark:text-neutral-200"
       }`}
     >
       <span
         className={`w-1.5 h-1.5 rounded-full ${
-          status === "draft" ? "bg-yellow-500" : "bg-gray-500"
+          status === "draft" ? "bg-warning-500" : "bg-neutral-500"
         }`}
       />
       {statusLabels[status]}
