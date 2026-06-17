@@ -25,6 +25,8 @@
  *   CI_SHA                  Merge SHA from CI event (overrides comment extraction)
  *   DRY_RUN                 Set to "1" to log without executing rollbacks
  *   ISSUE_PREFIX            Identifier prefix (default: GRAAAAAA)
+ *   SET_DONE                Set to "1" to mark issue `done` on PASS (pre-done webhook flow).
+ *                           When unset: only posts pass-marker comment (CI post-hoc mode).
  */
 
 const GITHUB_TOKEN = process.env.GITHUB_TOKEN;
@@ -35,6 +37,9 @@ const PAPERCLIP_API_KEY = process.env.PAPERCLIP_API_KEY;
 const PAPERCLIP_RUN_ID = process.env.PAPERCLIP_RUN_ID || '';
 const REPO_ID = '1221889692';
 const DRY_RUN = process.env.DRY_RUN === '1';
+// When SET_DONE=1: mark the Paperclip issue `done` on PASS (pre-done webhook flow).
+// When unset: only post a pass-marker comment and let FE complete the done transition.
+const SET_DONE = process.env.SET_DONE === '1';
 const ISSUE_IDENTIFIER = process.env.ISSUE_IDENTIFIER || process.argv[2];
 const ISSUE_PREFIX = process.env.ISSUE_PREFIX || 'GRAAAAAA';
 // CI context overrides: when set, these values are authoritative (from real merge event)
@@ -366,7 +371,7 @@ async function main() {
   }
 
   console.log(`\n=== FE-Done-Gate v2 ===`);
-  console.log(`Issue: ${ISSUE_IDENTIFIER}${DRY_RUN ? ' [DRY RUN]' : ''}`);
+  console.log(`Issue: ${ISSUE_IDENTIFIER}${DRY_RUN ? ' [DRY RUN]' : ''}${SET_DONE ? ' [SET_DONE]' : ''}`);
   if (CI_PR_NUMBER) console.log(`CI context: PR #${CI_PR_NUMBER}, SHA ${CI_SHA}`);
 
   // Fetch the Paperclip issue
@@ -423,7 +428,27 @@ async function main() {
   if (failures.length === 0) {
     console.log('\n✅ FE-Done-Gate v2: ALLE CHECKS BESTANDEN');
     const passMarker = `<!-- fe-done-gate-v2:pass:${prNumber}:${sha.slice(0, 7)} -->`;
-    if (!allComments.some((c) => c.body?.includes(passMarker))) {
+    const alreadyMarked = allComments.some((c) => c.body?.includes(passMarker));
+
+    if (SET_DONE) {
+      // Pre-done webhook flow: atomically validate + set done.
+      // The pass-marker is embedded in the done comment — no separate comment needed.
+      if (DRY_RUN) {
+        console.log('[DRY RUN] würde Issue auf done setzen (pre-done webhook flow)');
+      } else {
+        try {
+          await pcFetch('PATCH', `/api/issues/${issue.id}`, {
+            status: 'done',
+            comment: `${passMarker}\n✅ **FE-Done-Gate v2 PASS — Done-Transition abgeschlossen** — PR #${prNumber} | SHA \`${sha.slice(0, 7)}\` | Alle 3 Checks bestanden.\n\nPre-done webhook flow: Gate hat Done-Transition atomisch abgeschlossen.\n\n_Gate: [GRAAAAAA-5799](/GRAAAAAA/issues/GRAAAAAA-5799)_`,
+          });
+          console.log(`✅ Issue ${ISSUE_IDENTIFIER} auf done gesetzt (pre-done webhook flow)`);
+        } catch (e) {
+          // If PATCH fails (e.g. issue already done or reassigned), treat as pass — gate validated correctly.
+          console.log(`  ⚠ Done-PATCH fehlgeschlagen (${e.message.slice(0, 120)}) — Gate-Ergebnis bleibt PASS`);
+        }
+      }
+    } else if (!alreadyMarked) {
+      // CI post-hoc mode: only post pass-marker comment, FE sets done separately.
       if (!DRY_RUN) {
         try {
           await pcFetch('POST', `/api/issues/${issue.id}/comments`, {
