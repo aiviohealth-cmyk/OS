@@ -32,8 +32,8 @@ export const StatusBadge: React.FC<StatusBadgeProps> = ({ status, size = "md" })
   const dotColor = {
     default: "bg-gray-400",
     success: "bg-success-800 dark:bg-success-200",
-    error: "bg-red-500",
-    warning: "bg-amber-500",
+    error: "bg-danger-800 dark:bg-danger-200",
+    warning: "bg-warning-800 dark:bg-warning-200",
     info: "bg-info-800 dark:bg-info-200",
   };
 

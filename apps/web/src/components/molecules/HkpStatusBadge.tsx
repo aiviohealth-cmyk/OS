@@ -60,12 +60,12 @@ export function HkpStatusBadge({ patientId, size = "md" }: HkpStatusBadgeProps) 
     },
     gelb: {
       color: "bg-warning-100 text-warning-800 dark:bg-warning-900 dark:text-warning-200",
-      dotColor: "bg-amber-500",
+      dotColor: "bg-warning-800 dark:bg-warning-200",
       label: `HKP läuft ab (${hkpStatus.daysUntilExpiry} Tage)`,
     },
     rot: {
       color: "bg-danger-100 text-danger-800 dark:bg-danger-900 dark:text-danger-200",
-      dotColor: "bg-red-500",
+      dotColor: "bg-danger-800 dark:bg-danger-200",
       label: "HKP abgelaufen",
     },
   };

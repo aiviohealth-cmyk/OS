@@ -125,7 +125,7 @@ export const LeistungsnachweisDetailView: React.FC<LeistungsnachweisDetailViewPr
               {record.signedAt && (
                 <div className="flex justify-between">
                   <dt className="text-gray-500 dark:text-gray-400">Unterzeichnet</dt>
-                  <dd className="font-medium text-success-700 dark:text-success-300">
+                  <dd className="font-medium text-success-800 dark:text-success-200">
                     {new Date(record.signedAt).toLocaleString("de-DE")}
                   </dd>
                 </div>

@@ -16,23 +16,23 @@ const config: Record<EstimateStatus, { label: string; classes: string; dot: stri
   },
   sent: {
     label: "Gesendet",
-    classes: "bg-primary-100 text-primary-900 dark:bg-primary-900/20 dark:text-primary-300",
+    classes: "bg-primary-100 text-primary-800 dark:bg-primary-900 dark:text-primary-200",
     dot: "bg-primary-500",
   },
   accepted: {
     label: "Akzeptiert",
-    classes: "bg-success-100 text-success-900 dark:bg-success-900/20 dark:text-success-300",
+    classes: "bg-success-100 text-success-800 dark:bg-success-900 dark:text-success-200",
     dot: "bg-success-500",
   },
   rejected: {
     label: "Abgelehnt",
-    classes: "bg-error-100 text-error-900 dark:bg-error-900/20 dark:text-error-300",
-    dot: "bg-error-500",
+    classes: "bg-danger-100 text-danger-800 dark:bg-danger-900 dark:text-danger-200",
+    dot: "bg-danger-500",
   },
   expired: {
     label: "Abgelaufen",
-    classes: "bg-accent-100 text-accent-900 dark:bg-accent-900/20 dark:text-accent-300",
-    dot: "bg-accent-500",
+    classes: "bg-warning-100 text-warning-800 dark:bg-warning-900 dark:text-warning-200",
+    dot: "bg-warning-500",
   },
 };
 

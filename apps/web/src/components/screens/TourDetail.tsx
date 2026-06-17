@@ -192,10 +192,10 @@ const TourDetail: React.FC<TourDetailProps> = ({ task, onBack, onDocumentationSt
 
           {hasCheckedOut && (
             <div className="p-4 bg-success-50 dark:bg-success-950 rounded-md border border-success-200 dark:border-success-800 text-center">
-              <p className="text-body font-medium text-success-900 dark:text-success-100">
+              <p className="text-body font-medium text-success-800 dark:text-success-200">
                 ✓ Besuch abgeschlossen
               </p>
-              <p className="text-caption text-success-700 dark:text-success-300 mt-1">
+              <p className="text-caption text-success-800 dark:text-success-200 mt-1">
                 {elapsedMinutes} Minuten aufgewendet
               </p>
             </div>
