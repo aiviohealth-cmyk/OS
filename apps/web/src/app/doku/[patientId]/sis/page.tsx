@@ -230,7 +230,7 @@ export default function SISPage() {
           return (
             <div
               key={field.id}
-              className={`bg-white rounded-xl border p-4 ${data.risk === "hoch" ? "border-red-200" : data.risk === "mittel" ? "border-yellow-200" : "border-gray-200"}`}
+              className={`bg-white rounded-xl border p-4 ${data.risk === "hoch" ? "border-danger-200" : data.risk === "mittel" ? "border-warning-200" : "border-gray-200"}`}
             >
               <div className="flex items-start justify-between mb-2">
                 <div>

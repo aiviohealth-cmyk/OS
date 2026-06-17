@@ -226,9 +226,9 @@ export function SisActive({ patientId }: SisActiveProps) {
             key={field.id}
             className={`bg-white rounded-xl border p-4 ${
               data.risk === "hoch"
-                ? "border-red-200"
+                ? "border-danger-200"
                 : data.risk === "mittel"
-                  ? "border-yellow-200"
+                  ? "border-warning-200"
                   : "border-gray-200"
             }`}
           >
