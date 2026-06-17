@@ -1974,7 +1974,7 @@ function VersorgungshistorieSection({ patientId }: { patientId: string }) {
     }
 
     return (
-      <span className="px-2 py-1 text-xs font-semibold rounded-full bg-green-100 text-green-800">
+      <span className="px-2 py-0.5 text-[8pt] font-semibold rounded-[4mm] bg-success-100 text-success-800 dark:bg-success-900 dark:text-success-200">
         Aktiv
       </span>
     );
@@ -2004,9 +2004,9 @@ function VersorgungshistorieSection({ patientId }: { patientId: string }) {
       </div>
 
       {history?.billingBlocked && history.activeInterruption && (
-        <div className="bg-orange-50 border border-orange-200 rounded-lg p-3 flex items-start gap-2">
+        <div className="bg-warning-100 border border-warning-200 dark:bg-warning-900 dark:border-warning-800 rounded-lg p-3 flex items-start gap-2">
           <svg
-            className="w-5 h-5 text-orange-600 shrink-0 mt-0.5"
+            className="w-5 h-5 text-warning-800 dark:text-warning-200 shrink-0 mt-0.5"
             viewBox="0 0 20 20"
             fill="currentColor"
             role="img"

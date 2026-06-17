@@ -481,7 +481,7 @@ function CreateEditDialog({
 
 export default function MandantenPage() {
   const { user, loading: authLoading } = useAuth();
-  const { tenants, activeTenantId, loading: tenantLoading } = useTenant();
+  const { tenants, activeTenantId, loading: tenantLoading, refreshTenants } = useTenant();
   const { subTenants, loading: subTenantLoading, refreshSubTenants } = useSubTenant();
   const [viewMode, setViewMode] = useState<ViewMode>("orgchart");
   const [dialogState, setDialogState] = useState<{
@@ -545,7 +545,7 @@ export default function MandantenPage() {
             await refreshSubTenants();
           } else if (dialogState.nodeType === "gruppe") {
             await createTenantGroup({ name });
-            // TODO: Refresh tenant groups
+            await refreshTenants();
           }
         } else if (dialogState.mode === "edit") {
           if (dialogState.nodeSubTenantId && dialogState.nodeType === "teilmandant") {
@@ -554,7 +554,7 @@ export default function MandantenPage() {
           } else if (dialogState.nodeType === "gruppe") {
             if (dialogState.targetNodeId) {
               await updateTenantGroup(dialogState.targetNodeId, { name });
-              // TODO: Refresh tenant groups
+              await refreshTenants();
             }
           }
         }
@@ -578,6 +578,7 @@ export default function MandantenPage() {
       dialogState.nodeSubTenantId,
       activeTenantId,
       refreshSubTenants,
+      refreshTenants,
     ]
   );
 
