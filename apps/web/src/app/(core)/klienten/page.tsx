@@ -109,6 +109,11 @@ interface Klient {
   spokenLanguages?: string[];
 }
 
+function getAuthHeaders(): Record<string, string> {
+  const token = typeof window !== "undefined" ? localStorage.getItem("auth-token") : null;
+  return token ? { Authorization: `Bearer ${token}` } : {};
+}
+
 const DEMO_KLIENTEN: Klient[] = [
   {
     id: "1",
@@ -251,14 +256,14 @@ function KlientenContent() {
       setIsLoading(true);
       setError(null);
       try {
-        const response = await fetch("/api/v1/patients");
+        const response = await fetch("/api/v1/patients", { headers: getAuthHeaders() });
         if (!response.ok) {
           if (response.status === 401) {
             setError("Sitzung abgelaufen – bitte erneut anmelden");
             toast.error("Sitzung abgelaufen – bitte erneut anmelden");
-            setTimeout(() => {
-              window.location.href = "/login";
-            }, 2000);
+            if (typeof window !== "undefined") {
+              window.dispatchEvent(new CustomEvent("session:expired"));
+            }
             return;
           }
           throw new Error(`Failed to fetch patients: ${response.status}`);
@@ -292,8 +297,8 @@ function KlientenContent() {
         setKlienten(mapped);
       } catch (error) {
         console.error("Error fetching patients:", error);
-        setError("Klienten konnten nicht geladen werden");
-        toast.error("Klienten konnten nicht geladen werden");
+        setError("Klienten können nicht geladen werden");
+        toast.error("Klienten können nicht geladen werden");
         setKlienten([]);
       } finally {
         setIsLoading(false);
@@ -915,7 +920,9 @@ function StammdatenTab({
   useEffect(() => {
     async function fetchDocs() {
       try {
-        const res = await fetch(`/api/v1/patients/${klient.id}/documents`);
+        const res = await fetch(`/api/v1/patients/${klient.id}/documents`, {
+          headers: getAuthHeaders(),
+        });
         if (!res.ok) return;
         const data = await res.json();
         const docs: Array<{ name: string; category: string }> = data.documents ?? data ?? [];
@@ -936,7 +943,7 @@ function StammdatenTab({
               d.name?.toLowerCase().includes("betreuungsverfügung")
           ),
         });
-      } catch {
+      } catch (error) {
         // silent: badges stay as "Fehlt" if fetch fails
       }
     }
@@ -973,7 +980,10 @@ function StammdatenTab({
     try {
       const response = await fetch(`/api/v1/patients/${localKlient.id}`, {
         method: "PATCH",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          ...getAuthHeaders(),
+        },
         body: JSON.stringify({
           firstName: editData.vorname,
           lastName: editData.nachname,
@@ -1480,7 +1490,10 @@ function PflegerischeInfoSection({
     try {
       const response = await fetch(`/api/v1/patients/${patientId}`, {
         method: "PATCH",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          ...getAuthHeaders(),
+        },
         body: JSON.stringify({
           notes: notes || undefined,
           diagnosen: diagnosen.length ? diagnosen : undefined,
@@ -1661,7 +1674,10 @@ function AbrechnungSection({
       }
       const response = await fetch(`/api/v1/patients/${patientId}`, {
         method: "PATCH",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          ...getAuthHeaders(),
+        },
         body: JSON.stringify(body),
       });
 
@@ -1874,7 +1890,9 @@ function UnterbrechungenSection({ patientId }: { patientId: string }) {
     setIsLoading(true);
     setError(null);
     try {
-      const response = await fetch(`/api/v1/patients/${patientId}/care-history`);
+      const response = await fetch(`/api/v1/patients/${patientId}/care-history`, {
+        headers: getAuthHeaders(),
+      });
       if (!response.ok) {
         throw new Error("Failed to fetch care history");
       }
@@ -1891,7 +1909,10 @@ function UnterbrechungenSection({ patientId }: { patientId: string }) {
     try {
       const response = await fetch(`/api/v1/patients/${patientId}/care-interruptions`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          ...getAuthHeaders(),
+        },
         body: JSON.stringify({
           type: newType,
           startDate,
@@ -1924,6 +1945,7 @@ function UnterbrechungenSection({ patientId }: { patientId: string }) {
         `/api/v1/patients/${patientId}/care-interruptions/${interruptionId}`,
         {
           method: "DELETE",
+          headers: getAuthHeaders(),
         }
       );
 
@@ -2270,7 +2292,9 @@ function DokumenteTab({ patientId }: { patientId: string }) {
 
   async function handleDownload(doc: Document) {
     try {
-      const response = await fetch(`/api/v1/patients/${patientId}/documents/${doc.id}/download`);
+      const response = await fetch(`/api/v1/patients/${patientId}/documents/${doc.id}/download`, {
+        headers: getAuthHeaders(),
+      });
       if (!response.ok) throw new Error("Download failed");
       const blob = await response.blob();
       const url = window.URL.createObjectURL(blob);
@@ -2296,6 +2320,7 @@ function DokumenteTab({ patientId }: { patientId: string }) {
       try {
         const response = await fetch(`/api/v1/patients/${patientId}/documents`, {
           method: "POST",
+          headers: getAuthHeaders(),
           body: formData,
         });
         if (!response.ok) throw new Error("Upload failed");
@@ -2478,10 +2503,18 @@ function SpezialisierungenTab({ patientId }: { patientId: string }) {
     async function load() {
       try {
         const [lgRes, ebRes, sapvRes, akiRes] = await Promise.allSettled([
-          fetch("/api/v1/settings/tenant/leistungsgrundlagen").then((r) => r.json()),
-          fetch(`/api/v1/patients/${patientId}/entlastungsbetraege`).then((r) => r.json()),
-          fetch(`/api/v1/patients/${patientId}/sapv-vertraege`).then((r) => r.json()),
-          fetch(`/api/v1/patients/${patientId}/aki-vertraege`).then((r) => r.json()),
+          fetch("/api/v1/settings/tenant/leistungsgrundlagen", {
+            headers: getAuthHeaders(),
+          }).then((r) => r.json()),
+          fetch(`/api/v1/patients/${patientId}/entlastungsbetraege`, {
+            headers: getAuthHeaders(),
+          }).then((r) => r.json()),
+          fetch(`/api/v1/patients/${patientId}/sapv-vertraege`, {
+            headers: getAuthHeaders(),
+          }).then((r) => r.json()),
+          fetch(`/api/v1/patients/${patientId}/aki-vertraege`, {
+            headers: getAuthHeaders(),
+          }).then((r) => r.json()),
         ]);
         if (lgRes.status === "fulfilled") {
           const raw = lgRes.value;
