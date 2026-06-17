@@ -41,7 +41,7 @@ function LNStatusBadge({ status }: { status: LNStatus }) {
   const cfg = STATUS_CONFIG[status];
   return (
     <span
-      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-medium ${cfg.badge}`}
+      className={`inline-flex items-center gap-1 rounded-[4mm] px-2 py-0.5 font-semibold text-[8pt] ${cfg.badge}`}
       title={cfg.label}
     >
       {cfg.dot} {cfg.label}
