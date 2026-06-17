@@ -1,15 +1,7 @@
 "use client";
 
 import { AtmenderRing } from "@/components/atoms/AtmenderRing/AtmenderRing";
-import {
-  Eye,
-  EyeOff,
-  Fingerprint,
-  Shield,
-  Lock,
-  MapPin,
-  BadgeCheck,
-} from "@/components/icons/lucide-compat";
+import { Eye, EyeOff, Fingerprint, Shield, Lock, MapPin } from "@/components/icons/lucide-compat";
 import { login } from "@/lib/api/auth";
 import { getDefaultRouteForRole, setStoredUser } from "@/lib/auth";
 import Link from "next/link";
@@ -109,7 +101,7 @@ function LoginForm() {
   };
 
   return (
-    <div className={styles["login-page"]}>
+    <div className={`${styles["login-root"]} ${styles["login-page"]}`}>
       {/* Lang Switcher - Top Right */}
       <div className={styles["lang-switcher"]}>
         <button
@@ -156,7 +148,7 @@ function LoginForm() {
               <p className={styles["brand-tagline"]}>AI-Native Cloud-Software</p>
             </div>
 
-            {/* Trust Row */}
+            {/* Trust Row - GRAAAAAA-6645 Fix 2: Only 3 items */}
             <div className={styles["trust-row"]}>
               <div className={styles["trust-item"]}>
                 <Shield />
@@ -171,11 +163,6 @@ function LoginForm() {
               <div className={styles["trust-item"]}>
                 <MapPin />
                 <span>SSL/TLS</span>
-              </div>
-              <div className={styles["trust-dot"]} />
-              <div className={styles["trust-item"]}>
-                <BadgeCheck />
-                <span>SGB XI/MD geprüft</span>
               </div>
             </div>
           </div>

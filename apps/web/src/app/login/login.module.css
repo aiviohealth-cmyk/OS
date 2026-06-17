@@ -123,23 +123,12 @@
 
 /* ===================================================================
    Aurora Background Effect (Rainbow Glow)
+   Now applied to .login-root directly (GRAAAAAA-6645 Fix 1)
+   These elements add veil and grain on top
    =================================================================== */
 .aurora-bg {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: radial-gradient(
-      80% 50% at 65% 110%,
-      rgba(255, 40, 80, 0.4) 0%,
-      rgba(255, 40, 80, 0) 60%
-    ), radial-gradient(70% 55% at 78% 105%, rgba(255, 153, 0, 0.36) 0%, rgba(255, 153, 0, 0) 62%),
-    radial-gradient(60% 50% at 88% 95%, rgba(255, 210, 30, 0.28) 0%, rgba(255, 210, 30, 0) 60%),
-    radial-gradient(70% 60% at 90% 78%, rgba(0, 210, 90, 0.3) 0%, rgba(0, 210, 90, 0) 62%),
-    radial-gradient(60% 60% at 95% 60%, rgba(0, 200, 210, 0.3) 0%, rgba(0, 200, 210, 0) 62%),
-    radial-gradient(75% 55% at 70% 85%, rgba(0, 160, 255, 0.28) 0%, rgba(0, 160, 255, 0) 62%),
-    radial-gradient(60% 60% at 22% 108%, rgba(255, 0, 150, 0.26) 0%, rgba(255, 0, 150, 0) 62%),
-    radial-gradient(55% 55% at 8% 95%, rgba(180, 0, 255, 0.24) 0%, rgba(180, 0, 255, 0) 62%);
-  mix-blend-mode: screen;
+  /* Deprecated: Aurora moved to .login-root for seamless background */
+  display: none;
 }
 
 .aurora-veil {
@@ -169,6 +158,10 @@
    Desktop: 50/50 split (Hero left, Auth right)
    Mobile: Single column
    =================================================================== */
+.login-root {
+  /* Common parent for :has() selector (GRAAAAAA-6645 Fix 3) */
+}
+
 .login-page {
   position: fixed;
   inset: 0;
@@ -179,6 +172,19 @@
   font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   overflow: visible; /* Ring darf nicht abgeschnitten werden */
   background: #000000;
+  /* Aurora-Glow on .login-root (GRAAAAAA-6645 Fix 1) */
+  background-image: radial-gradient(
+      ellipse 80% 50% at 65% 110%,
+      rgba(255, 40, 80, 0.4) 0%,
+      transparent 60%
+    ), radial-gradient(ellipse 70% 55% at 78% 105%, rgba(255, 153, 0, 0.36) 0%, transparent 62%),
+    radial-gradient(ellipse 60% 50% at 88% 95%, rgba(255, 210, 30, 0.28) 0%, transparent 60%),
+    radial-gradient(ellipse 70% 60% at 90% 78%, rgba(0, 210, 90, 0.3) 0%, transparent 62%),
+    radial-gradient(ellipse 60% 60% at 95% 60%, rgba(0, 200, 210, 0.3) 0%, transparent 62%),
+    radial-gradient(ellipse 75% 55% at 70% 85%, rgba(0, 160, 255, 0.28) 0%, transparent 62%),
+    radial-gradient(ellipse 60% 60% at 22% 108%, rgba(255, 0, 150, 0.26) 0%, transparent 62%),
+    radial-gradient(ellipse 55% 55% at 8% 95%, rgba(180, 0, 255, 0.24) 0%, transparent 62%);
+  mix-blend-mode: screen;
 }
 
 /* ===================================================================
@@ -195,6 +201,7 @@
   padding: 32px;
   position: relative;
   overflow: visible; /* Ring darf nicht abgeschnitten werden */
+  background: transparent; /* GRAAAAAA-6645 Fix 1: Kein eigener Background */
 }
 
 /* ===================================================================
@@ -209,7 +216,7 @@
   align-items: center;
   justify-content: center;
   position: relative;
-  background: rgba(20, 20, 28, 0.3);
+  background: transparent; /* GRAAAAAA-6645 Fix 1: Kein eigener Background */
 }
 
 /* ===================================================================
@@ -472,7 +479,7 @@
 .field-link {
   font-size: 12px;
   font-weight: 500;
-  color: rgba(255, 255, 255, 0.78);
+  color: rgba(255, 255, 255, 0.65); /* GRAAAAAA-6645 Fix 5: Besserer Kontrast */
   text-decoration: none;
   padding: 12px 8px;
   min-height: 44px;
@@ -656,7 +663,7 @@
   content: "";
   flex: 1;
   height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.15), transparent);
+  background: rgba(255, 255, 255, 0.15); /* GRAAAAAA-6645 Fix 4: Solid lines */
 }
 
 /* Sign up row */
@@ -762,9 +769,14 @@
   }
 }
 
-/* Hover animation trigger for AtmenderRing on button hover */
-.hero-stack:has(.btn-primary:hover) [data-ring-core] {
+/* Hover animation trigger for AtmenderRing on button hover (GRAAAAAA-6645 Fix 3) */
+/* :has() on .login-root so it can see .btn-primary in .auth-panel */
+.login-root:has(.btn-primary:hover) [data-ring-core] {
   animation: close-inward-fast 1.4s cubic-bezier(0.65, 0, 0.35, 1) both 1 !important;
+}
+
+.login-root {
+  /* Helper for :has() selector */
 }
 
 /* Reduced motion */
