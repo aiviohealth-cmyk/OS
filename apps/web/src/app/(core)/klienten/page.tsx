@@ -2,6 +2,7 @@
 
 import { PflegedokuTab } from "@/components/kv/PflegedokuTab";
 import { LeistungsplanungWorkbench } from "@/components/leistungsplanung/LeistungsplanungWorkbench";
+import { Spinner } from "@/components/ui/Spinner";
 import { AddressAutocomplete } from "@/components/molecules/AddressAutocomplete";
 import { Icd10Combobox } from "@/components/molecules/Icd10Combobox";
 import { KontakteSection } from "@/components/molecules/Kontakte";
@@ -865,11 +866,17 @@ function KlientDetail({
         {activeTab === "stammdaten" && (
           <StammdatenTab klient={klient} onEdit={onEdit} onTabChange={onTabChange} />
         )}
-        {activeTab === "leistungsplanung" && <LeistungsplanungTab patientId={klient.id} />}
-        {activeTab === "dokumente" && <DokumenteTab patientId={klient.id} />}
-        {activeTab === "pflegedoku" && <PflegedokuTab patientId={klient.id} />}
-        {activeTab === "spezialisierungen" && <SpezialisierungenTab patientId={klient.id} />}
-        {activeTab === "biografie" && <BiografieTab patientId={klient.id} />}
+        {activeTab === "leistungsplanung" && (
+          <LeistungsplanungTab key={klient.id} patientId={klient.id} />
+        )}
+        {activeTab === "dokumente" && <DokumenteTabWrapper key={klient.id} patientId={klient.id} />}
+        {activeTab === "pflegedoku" && (
+          <PflegedokuTabWrapper key={klient.id} patientId={klient.id} />
+        )}
+        {activeTab === "spezialisierungen" && (
+          <SpezialisierungenTabWrapper key={klient.id} patientId={klient.id} />
+        )}
+        {activeTab === "biografie" && <BiografieTabWrapper key={klient.id} patientId={klient.id} />}
       </div>
     </div>
   );
@@ -2178,7 +2185,108 @@ function VersorgungshistorieSection({ patientId }: { patientId: string }) {
 }
 
 function LeistungsplanungTab({ patientId }: { patientId: string }) {
+  const [showLoading, setShowLoading] = useState(true);
+
+  useEffect(() => {
+    setShowLoading(true);
+    const timer = setTimeout(() => setShowLoading(false), 150);
+    return () => clearTimeout(timer);
+  }, []);
+
+  if (showLoading) {
+    return (
+      <div className="flex items-center justify-center min-h-[200px]">
+        <Spinner size="lg" />
+        <span className="ml-3 text-sm text-gray-500">Lade Leistungsplanung...</span>
+      </div>
+    );
+  }
+
   return <LeistungsplanungWorkbench patientId={patientId} />;
+}
+
+function PflegedokuTabWrapper({ patientId }: { patientId: string }) {
+  const [showLoading, setShowLoading] = useState(true);
+
+  useEffect(() => {
+    setShowLoading(true);
+    const timer = setTimeout(() => setShowLoading(false), 150);
+    return () => clearTimeout(timer);
+  }, []);
+
+  if (showLoading) {
+    return (
+      <div className="flex items-center justify-center min-h-[200px]">
+        <Spinner size="lg" />
+        <span className="ml-3 text-sm text-gray-500">Lade Pflegedoku...</span>
+      </div>
+    );
+  }
+
+  return <PflegedokuTab patientId={patientId} />;
+}
+
+function BiografieTabWrapper({ patientId }: { patientId: string }) {
+  const [showLoading, setShowLoading] = useState(true);
+
+  useEffect(() => {
+    setShowLoading(true);
+    const timer = setTimeout(() => setShowLoading(false), 150);
+    return () => clearTimeout(timer);
+  }, []);
+
+  if (showLoading) {
+    return (
+      <div className="flex items-center justify-center min-h-[200px]">
+        <Spinner size="lg" />
+        <span className="ml-3 text-sm text-gray-500">Lade Biografie...</span>
+      </div>
+    );
+  }
+
+  return <BiografieTab patientId={patientId} />;
+}
+
+function DokumenteTabWrapper({ patientId }: { patientId: string }) {
+  const [showLoading, setShowLoading] = useState(true);
+
+  useEffect(() => {
+    setShowLoading(true);
+    const timer = setTimeout(() => setShowLoading(false), 150);
+    return () => clearTimeout(timer);
+  }, []);
+
+  if (showLoading) {
+    return (
+      <div className="flex items-center justify-center min-h-[200px]">
+        <Spinner size="lg" />
+        <span className="ml-3 text-sm text-gray-500">Lade Dokumente...</span>
+      </div>
+    );
+  }
+
+  return <DokumenteTab patientId={patientId} />;
+}
+
+function SpezialisierungenTabWrapper({ patientId }: { patientId: string }) {
+  const [showLoading, setShowLoading] = useState(true);
+
+  useEffect(() => {
+    setShowLoading(true);
+    const timer = setTimeout(() => setShowLoading(false), 150);
+    return () => clearTimeout(timer);
+  }, []);
+
+  if (showLoading) {
+    return (
+      <div className="flex items-center justify-center min-h-[200px]">
+        <Spinner size="lg" />
+        <span className="ml-3 text-sm text-gray-500">Lade Spezialisierungen...</span>
+      </div>
+    );
+  }
+
+  return <SpezialisierungenTab patientId={patientId} />;
 }
 
 interface Document {
