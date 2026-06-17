@@ -152,7 +152,7 @@ export function HierarchyDropdown() {
           {/* Mandantenverwaltung link in footer */}
           <hr className="my-1 border-gray-100 dark:border-gray-800" />
           <Link
-            href="/verwaltung"
+            href="/mandanten"
             className="flex items-center gap-3 px-4 py-2.5 text-sm text-[var(--brand-ink)] dark:text-gray-400 hover:bg-[var(--brand-mist)] dark:hover:bg-gray-950 transition-colors"
             onClick={() => setOpen(false)}
           >
