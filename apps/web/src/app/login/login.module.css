@@ -184,7 +184,6 @@
     radial-gradient(ellipse 75% 55% at 70% 85%, rgba(0, 160, 255, 0.28) 0%, transparent 62%),
     radial-gradient(ellipse 60% 60% at 22% 108%, rgba(255, 0, 150, 0.26) 0%, transparent 62%),
     radial-gradient(ellipse 55% 55% at 8% 95%, rgba(180, 0, 255, 0.24) 0%, transparent 62%);
-  mix-blend-mode: screen;
 }
 
 /* ===================================================================
