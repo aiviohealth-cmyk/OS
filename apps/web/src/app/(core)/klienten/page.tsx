@@ -544,8 +544,8 @@ function KlientenContent() {
                 ) : error ? (
                   <li className="px-4 py-12">
                     <div className="flex flex-col items-center justify-center gap-3 text-center">
-                      <div className="w-14 h-14 rounded-full bg-orange-50 flex items-center justify-center">
-                        <AlertTriangle className="w-8 h-8 text-orange-500" />
+                      <div className="w-14 h-14 rounded-full bg-warning-100 dark:bg-warning-900 flex items-center justify-center">
+                        <AlertTriangle className="w-8 h-8 text-warning-800 dark:text-warning-200" />
                       </div>
                       <div>
                         <p className="text-sm font-semibold text-gray-900">Fehler beim Laden</p>
@@ -769,26 +769,6 @@ function KlientRow({
         }
       />
     </button>
-  );
-}
-
-function StatusBadge({ status }: { status: KlientStatus }) {
-  const styles: Record<KlientStatus, string> = {
-    active: "bg-green-100 text-green-700",
-    interessent: "bg-yellow-100 text-yellow-700",
-    archiv: "bg-gray-100 text-gray-500",
-  };
-  const labels: Record<KlientStatus, string> = {
-    active: "Aktiv",
-    interessent: "Interesse",
-    archiv: "Archiv",
-  };
-  return (
-    <span
-      className={`flex-shrink-0 text-xs font-medium px-1.5 py-0.5 rounded-full ${styles[status]}`}
-    >
-      {labels[status]}
-    </span>
   );
 }
 
@@ -1252,12 +1232,12 @@ function StammdatenTab({
                         <button
                           type="button"
                           onClick={() => onTabChange?.("dokumente")}
-                          className="flex items-center gap-1 text-xs font-medium text-green-700 bg-green-100 px-2 py-0.5 rounded-full hover:bg-green-200 transition-colors"
+                          className="flex items-center gap-1 text-[8pt] font-semibold text-success-800 bg-success-100 dark:bg-success-900 dark:text-success-200 px-2 py-0.5 rounded-[4mm] hover:bg-success-200 transition-colors"
                         >
                           ✓ Vorhanden
                         </button>
                       ) : (
-                        <span className="text-xs font-medium text-orange-700 bg-orange-100 px-2 py-0.5 rounded-full">
+                        <span className="text-[8pt] font-semibold text-warning-800 bg-warning-100 dark:bg-warning-900 dark:text-warning-200 px-2 py-0.5 rounded-[4mm]">
                           Fehlt
                         </span>
                       )}
@@ -1267,15 +1247,15 @@ function StammdatenTab({
                 <div className="flex items-center justify-between gap-3">
                   <span className="text-xs text-gray-500">DSGVO-Einwilligung</span>
                   {klient.dsgvoWiderrufDatum ? (
-                    <span className="text-xs font-medium text-red-700 bg-red-100 px-2 py-0.5 rounded-full">
+                    <span className="text-[8pt] font-semibold text-danger-800 bg-danger-100 dark:bg-danger-900 dark:text-danger-200 px-2 py-0.5 rounded-[4mm]">
                       Widerrufen
                     </span>
                   ) : klient.dsgvoEinwilligungDatum ? (
-                    <span className="text-xs font-medium text-green-700 bg-green-100 px-2 py-0.5 rounded-full">
+                    <span className="text-[8pt] font-semibold text-success-800 bg-success-100 dark:bg-success-900 dark:text-success-200 px-2 py-0.5 rounded-[4mm]">
                       ✓ Aktiv
                     </span>
                   ) : (
-                    <span className="text-xs font-medium text-orange-700 bg-orange-100 px-2 py-0.5 rounded-full">
+                    <span className="text-[8pt] font-semibold text-warning-800 bg-warning-100 dark:bg-warning-900 dark:text-warning-200 px-2 py-0.5 rounded-[4mm]">
                       Fehlt
                     </span>
                   )}
@@ -1415,7 +1395,9 @@ function AccordionSection({
         <div className="flex items-center gap-2">
           <span className="text-sm font-semibold text-gray-700">{title}</span>
           {status === "complete" && (
-            <span className="text-xs px-1.5 py-0.5 rounded bg-green-100 text-green-700">✓</span>
+            <span className="text-[8pt] font-semibold px-2 py-0.5 rounded-[4mm] bg-success-100 text-success-800 dark:bg-success-900 dark:text-success-200">
+              ✓
+            </span>
           )}
         </div>
         <ChevronIcon
@@ -1864,11 +1846,16 @@ function VersorgungshistorieSection({ patientId }: { patientId: string }) {
   };
 
   const interruptionTypeColors: Record<CareInterruption["type"], string> = {
-    KRANKENHAUS: "bg-orange-100 text-orange-800",
-    REHABILITATION: "bg-[var(--brand-slate)] text-white",
-    KURZZEITPFLEGE: "bg-purple-100 text-purple-800",
-    URLAUB_KLIENT: "bg-yellow-100 text-yellow-800",
-    SONSTIGES: "bg-gray-100 text-gray-800",
+    KRANKENHAUS:
+      "bg-warning-100 text-warning-800 dark:bg-warning-900 dark:text-warning-200 rounded-[4mm] font-semibold text-[8pt] px-2 py-0.5",
+    REHABILITATION:
+      "bg-info-100 text-info-800 dark:bg-info-900 dark:text-info-200 rounded-[4mm] font-semibold text-[8pt] px-2 py-0.5",
+    KURZZEITPFLEGE:
+      "bg-info-100 text-info-800 dark:bg-info-900 dark:text-info-200 rounded-[4mm] font-semibold text-[8pt] px-2 py-0.5",
+    URLAUB_KLIENT:
+      "bg-warning-100 text-warning-800 dark:bg-warning-900 dark:text-warning-200 rounded-[4mm] font-semibold text-[8pt] px-2 py-0.5",
+    SONSTIGES:
+      "bg-neutral-100 text-neutral-800 dark:bg-neutral-900 dark:text-neutral-200 rounded-[4mm] font-semibold text-[8pt] px-2 py-0.5",
   };
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: fetchCareHistory is defined below but captured by closure; patientId is the real trigger
@@ -2780,20 +2767,30 @@ function formatMonth(monthStr: string): string {
 
 function LeistungsplanungStatusBadge({ status }: { status: string }) {
   const styles: Record<string, string> = {
-    genehmigt: "bg-green-100 text-green-700",
-    eingereicht: "bg-[var(--brand-slate)] text-white",
-    abgelehnt: "bg-red-100 text-red-700",
-    abgelaufen: "bg-gray-100 text-gray-600",
-    entwurf: "bg-yellow-100 text-yellow-700",
-    aktiv: "bg-green-100 text-green-700",
-    pausiert: "bg-yellow-100 text-yellow-700",
-    beendet: "bg-gray-100 text-gray-500",
-    abgerechnet: "bg-green-100 text-green-700",
-    signiert: "bg-[var(--brand-slate)] text-white",
+    genehmigt:
+      "bg-success-100 text-success-800 dark:bg-success-900 dark:text-success-200 rounded-[4mm] font-semibold text-[8pt] px-2 py-0.5",
+    eingereicht:
+      "bg-[var(--brand-slate)] text-white rounded-[4mm] font-semibold text-[8pt] px-2 py-0.5",
+    abgelehnt:
+      "bg-danger-100 text-danger-800 dark:bg-danger-900 dark:text-danger-200 rounded-[4mm] font-semibold text-[8pt] px-2 py-0.5",
+    abgelaufen:
+      "bg-neutral-100 text-neutral-800 dark:bg-neutral-900 dark:text-neutral-200 rounded-[4mm] font-semibold text-[8pt] px-2 py-0.5",
+    entwurf:
+      "bg-warning-100 text-warning-800 dark:bg-warning-900 dark:text-warning-200 rounded-[4mm] font-semibold text-[8pt] px-2 py-0.5",
+    aktiv:
+      "bg-success-100 text-success-800 dark:bg-success-900 dark:text-success-200 rounded-[4mm] font-semibold text-[8pt] px-2 py-0.5",
+    pausiert:
+      "bg-warning-100 text-warning-800 dark:bg-warning-900 dark:text-warning-200 rounded-[4mm] font-semibold text-[8pt] px-2 py-0.5",
+    beendet:
+      "bg-neutral-100 text-neutral-800 dark:bg-neutral-900 dark:text-neutral-200 rounded-[4mm] font-semibold text-[8pt] px-2 py-0.5",
+    abgerechnet:
+      "bg-success-100 text-success-800 dark:bg-success-900 dark:text-success-200 rounded-[4mm] font-semibold text-[8pt] px-2 py-0.5",
+    signiert:
+      "bg-[var(--brand-slate)] text-white rounded-[4mm] font-semibold text-[8pt] px-2 py-0.5",
   };
   return (
     <span
-      className={`text-xs font-medium px-2 py-0.5 rounded-full ${styles[status] || "bg-gray-100 text-gray-600"}`}
+      className={`${styles[status] || "bg-gray-100 text-gray-600 rounded-[4mm] font-semibold text-[8pt] px-2 py-0.5"}`}
     >
       {status}
     </span>
