@@ -1008,7 +1008,7 @@ function StammdatenTab({
       onEdit?.();
     } catch (error) {
       console.error("Failed to save patient:", error);
-      alert(
+      toast.error(
         error instanceof Error ? error.message : "Speichern fehlgeschlagen. Bitte erneut versuchen."
       );
     } finally {
@@ -1163,15 +1163,6 @@ function StammdatenTab({
           </div>
         ) : (
           <dl className="divide-y divide-gray-100">
-            <div className="flex justify-end">
-              <button
-                type="button"
-                onClick={handleEdit}
-                className="flex items-center gap-1 text-xs font-medium text-brand-ink hover:text-brand-ink"
-              >
-                <Edit className="w-3.5 h-3.5" /> Bearbeiten
-              </button>
-            </div>
             {localKlient.vorname && <Row label="Vorname" value={localKlient.vorname} />}
             {localKlient.nachname && <Row label="Nachname" value={localKlient.nachname} />}
             {localKlient.geburtsdatum && (
@@ -2289,7 +2280,7 @@ function DokumenteTab({ patientId }: { patientId: string }) {
       a.click();
       window.URL.revokeObjectURL(url);
     } catch {
-      alert(`Download: ${doc.name} (mock)`);
+      toast.error(`Download fehlgeschlagen: ${doc.name}`);
     }
   }
 
@@ -2309,9 +2300,9 @@ function DokumenteTab({ patientId }: { patientId: string }) {
           body: formData,
         });
         if (!response.ok) throw new Error("Upload failed");
-        alert("Upload erfolgreich (mock)");
-      } catch {
-        alert("Upload erfolgreich (mock)");
+        toast.success("Upload erfolgreich");
+      } catch (error) {
+        toast.error(error instanceof Error ? error.message : "Upload fehlgeschlagen");
       }
     };
     input.click();
