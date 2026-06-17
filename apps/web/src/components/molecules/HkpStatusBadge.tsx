@@ -68,17 +68,17 @@ export function HkpStatusBadge({ patientId, size = "md" }: HkpStatusBadgeProps) 
 
   const statusConfig = {
     gruen: {
-      color: "bg-green-100 text-green-700",
-      dotColor: "bg-green-500",
+      color: "bg-success-100 text-success-800 dark:bg-success-900 dark:text-success-200",
+      dotColor: "bg-success-500",
       label: "HKP gültig",
     },
     gelb: {
-      color: "bg-yellow-100 text-yellow-700",
-      dotColor: "bg-yellow-500",
+      color: "bg-warning-100 text-warning-800 dark:bg-warning-900 dark:text-warning-200",
+      dotColor: "bg-amber-500",
       label: `HKP läuft ab (${hkpStatus.daysUntilExpiry} Tage)`,
     },
     rot: {
-      color: "bg-red-100 text-red-700",
+      color: "bg-danger-100 text-danger-800 dark:bg-danger-900 dark:text-danger-200",
       dotColor: "bg-red-500",
       label: "HKP abgelaufen",
     },
