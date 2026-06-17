@@ -134,54 +134,56 @@ function LoginForm() {
       <div className={styles["aurora-veil"]} />
       <div className={styles["aurora-grain"]} />
 
-      {/* Single-Column Container (GRAAAAAA-6518) */}
-      <div className={styles["content-wrapper"]}>
-        {/* Hero Stack */}
-        <div className={styles["hero-stack"]}>
-          <div className={styles["brand-block"]}>
-            {/* AtmenderRing */}
-            <div className={styles["ring-host"]}>
-              <AtmenderRing size="xl" darkCore />
+      {/* Hero Panel (Left) */}
+      <div className={styles["hero-panel"]}>
+        <div className={styles["content-wrapper"]}>
+          {/* Hero Stack */}
+          <div className={styles["hero-stack"]}>
+            <div className={styles["brand-block"]}>
+              {/* AtmenderRing */}
+              <div className={styles["ring-host"]}>
+                <AtmenderRing size="xl" darkCore />
+              </div>
+
+              {/* Wordmark - white on dark */}
+              <img
+                src="/wordmark-aivio-care-white.png"
+                alt="AIvio care"
+                className={styles["brand-wordmark"]}
+              />
+
+              {/* Tagline */}
+              <p className={styles["brand-tagline"]}>AI-Native Cloud-Software</p>
             </div>
 
-            {/* Wordmark - white on dark */}
-            <img
-              src="/wordmark-aivio-care-white.png"
-              alt="AIvio care"
-              className={styles["brand-wordmark"]}
-            />
-
-            {/* Tagline */}
-            <p className={styles["brand-tagline"]}>AI-Native Cloud-Software</p>
+            {/* Trust Row */}
+            <div className={styles["trust-row"]}>
+              <div className={styles["trust-item"]}>
+                <Shield />
+                <span>DSGVO</span>
+              </div>
+              <div className={styles["trust-dot"]} />
+              <div className={styles["trust-item"]}>
+                <Lock />
+                <span>Hosting DE</span>
+              </div>
+              <div className={styles["trust-dot"]} />
+              <div className={styles["trust-item"]}>
+                <MapPin />
+                <span>SSL/TLS</span>
+              </div>
+              <div className={styles["trust-dot"]} />
+              <div className={styles["trust-item"]}>
+                <BadgeCheck />
+                <span>SGB XI/MD geprüft</span>
+              </div>
+            </div>
           </div>
-
-          {/* Trust Row */}
-          <div className={styles["trust-row"]}>
-            <div className={styles["trust-item"]}>
-              <Shield />
-              <span>DSGVO</span>
-            </div>
-            <div className={styles["trust-dot"]} />
-            <div className={styles["trust-item"]}>
-              <Lock />
-              <span>Hosting DE</span>
-            </div>
-            <div className={styles["trust-dot"]} />
-            <div className={styles["trust-item"]}>
-              <MapPin />
-              <span>SSL/TLS</span>
-            </div>
-            <div className={styles["trust-dot"]} />
-            <div className={styles["trust-item"]}>
-              <BadgeCheck />
-              <span>SGB XI/MD geprüft</span>
-            </div>
-          </div>
-
-          {/* Copyright */}
-          <div className={styles["copyright-line"]}>© 2026 AIvio GmbH · Berlin · v1.4.2</div>
         </div>
+      </div>
 
+      {/* Auth Panel (Right) */}
+      <div className={styles["auth-panel"]}>
         {/* Auth Card */}
         <div className={styles["auth-card-wrapper"]}>
           <div className={styles["auth-card"]}>
@@ -246,7 +248,7 @@ function LoginForm() {
                     Passwort
                   </label>
                   <Link href="/reset-password" className={styles["field-link"]}>
-                    Vergessen?
+                    vergessen?
                   </Link>
                 </div>
                 <div className={styles["input-wrap"]}>
@@ -312,6 +314,9 @@ function LoginForm() {
             </form>
           </div>
         </div>
+
+        {/* Login Footer - at bottom of auth panel (GRAAAAAA-6589 Fix) */}
+        <div className={styles["login-footer"]}>© 2026 AIvio GmbH · Berlin · v1.4.2</div>
       </div>
     </div>
   );

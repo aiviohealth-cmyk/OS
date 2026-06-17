@@ -165,8 +165,9 @@
 }
 
 /* ===================================================================
-   Login Page Base (GRAAAAAA-6518 Fix)
-   Full-viewport background with centered single-column layout
+   Login Page Base — Split-Screen Layout (GRAAAAAA-6589 Fix)
+   Desktop: 50/50 split (Hero left, Auth right)
+   Mobile: Single column
    =================================================================== */
 .login-page {
   position: fixed;
@@ -174,17 +175,45 @@
   width: 100vw;
   height: 100dvh;
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
+  flex-direction: row; /* Split-screen: Hero left, Auth right */
   font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  overflow: hidden;
+  overflow: visible; /* Ring darf nicht abgeschnitten werden */
   background: #000000;
 }
 
 /* ===================================================================
-   Single-Column Layout (GRAAAAAA-6518 Fix)
-   Centered layout for desktop and mobile - NO two-column at any viewport
+   Hero Panel (Left Side)
+   =================================================================== */
+.hero-panel {
+  flex: 0 0 50%;
+  width: 50%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 32px;
+  position: relative;
+  overflow: visible; /* Ring darf nicht abgeschnitten werden */
+}
+
+/* ===================================================================
+   Auth Panel (Right Side)
+   =================================================================== */
+.auth-panel {
+  flex: 0 0 50%;
+  width: 50%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  background: rgba(20, 20, 28, 0.3);
+}
+
+/* ===================================================================
+   Content Wrapper for Hero
    =================================================================== */
 .content-wrapper {
   display: flex;
@@ -215,9 +244,10 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 24px 32px 40px;
+  padding: 24px 32px;
   position: relative;
   gap: 24px;
+  width: 100%;
 }
 
 .brand-block {
@@ -301,13 +331,17 @@
   border-radius: 50%;
 }
 
-.copyright-line {
+/* Login Footer — fixed at bottom of auth panel (GRAAAAAA-6589 Fix) */
+.login-footer {
+  position: absolute;
+  bottom: 24px;
+  left: 0;
+  right: 0;
   text-align: center;
   font-size: 10.5px;
   color: rgba(255, 255, 255, 0.35);
   font-weight: 500;
   letter-spacing: 0.06em;
-  padding: 0 0 22px;
   text-transform: uppercase;
 }
 
@@ -660,7 +694,22 @@
    =================================================================== */
 @media (max-width: 768px) {
   .login-page {
+    flex-direction: column;
     overflow-y: auto;
+    overflow-x: hidden;
+  }
+
+  .hero-panel {
+    flex: none;
+    width: 100%;
+    height: auto;
+    padding: 32px 24px;
+  }
+
+  .auth-panel {
+    flex: 1;
+    width: 100%;
+    background: transparent;
   }
 
   .brand-block .ring-host {
@@ -705,6 +754,11 @@
 
   .btn-primary {
     font-size: 14px;
+  }
+
+  .login-footer {
+    position: static;
+    padding: 16px 0 22px;
   }
 }
 
