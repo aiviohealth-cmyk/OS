@@ -15,12 +15,14 @@ const positionSchema = z.object({
   unitsPerPeriod: z.number().int().positive().default(1),
   priceCents: z.number().int().nonnegative(),
   position: z.number().int().nonnegative().optional(),
+  kostentraeger: z.enum(["sgb_xi", "sgb_v", "sgb_xii", "selbstzahler"]).default("sgb_xi"),
 });
 
 const createSchema = z.object({
   validFrom: z.string().date(),
   validTo: z.string().date().optional(),
   notes: z.string().optional(),
+  carePlanId: z.string().uuid().optional(),
   positionen: z.array(positionSchema).default([]),
 });
 
@@ -28,6 +30,7 @@ const updateSchema = z.object({
   validFrom: z.string().date().optional(),
   validTo: z.string().date().optional().nullable(),
   notes: z.string().optional().nullable(),
+  carePlanId: z.string().uuid().optional().nullable(),
   positionen: z.array(positionSchema).optional(),
 });
 

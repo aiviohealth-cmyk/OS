@@ -1,5 +1,6 @@
 import { date, integer, pgEnum, pgTable, text, timestamp } from "drizzle-orm/pg-core";
 import type { AnyPgColumn } from "drizzle-orm/pg-core";
+import { carePlans } from "./care_plans.js";
 import { patients } from "./patients.js";
 import { tenants } from "./tenants.js";
 import { users } from "./users.js";
@@ -35,6 +36,7 @@ export const leistungsplanungen = pgTable("leistungsplanungen", {
   notes: text("notes"),
   freigegebenAt: timestamp("freigegeben_at", { withTimezone: true }),
   deletedAt: timestamp("deleted_at", { withTimezone: true }),
+  carePlanId: text("care_plan_id").references(() => carePlans.id, { onDelete: "set null" }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });

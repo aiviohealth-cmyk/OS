@@ -4,6 +4,7 @@ import {
   type Leistungsplanung,
   type LeistungsplanungPosition,
   type NewLeistungsplanungPosition,
+  carePlans,
   estimateItems,
   estimates,
   leistungskomplexPreise,
@@ -32,6 +33,7 @@ type CreateInput = {
   validFrom: string;
   validTo?: string;
   notes?: string;
+  carePlanId?: string;
   positionen: PositionInput[];
 };
 
@@ -39,6 +41,7 @@ type UpdateInput = {
   validFrom?: string;
   validTo?: string;
   notes?: string;
+  carePlanId?: string | null;
   positionen?: PositionInput[];
 };
 
@@ -106,6 +109,7 @@ export class LeistungsplanungService {
         validFrom: input.validFrom,
         validTo: input.validTo,
         notes: input.notes,
+        carePlanId: input.carePlanId,
         version: 1,
       })
       .returning();
@@ -141,6 +145,7 @@ export class LeistungsplanungService {
         validFrom: input.validFrom ?? existing.validFrom,
         validTo: input.validTo !== undefined ? input.validTo : existing.validTo,
         notes: input.notes !== undefined ? input.notes : existing.notes,
+        carePlanId: input.carePlanId !== undefined ? input.carePlanId : existing.carePlanId,
         updatedAt: new Date(),
       })
       .where(and(eq(leistungsplanungen.id, id), eq(leistungsplanungen.tenantId, this.tenantId)))
@@ -220,6 +225,7 @@ export class LeistungsplanungService {
         validFrom: existing.validFrom,
         validTo: existing.validTo,
         notes: existing.notes,
+        carePlanId: existing.carePlanId,
       })
       .returning();
 
@@ -238,6 +244,7 @@ export class LeistungsplanungService {
               unitsPerPeriod: p.unitsPerPeriod,
               priceCents: p.priceCents,
               position: p.position,
+              kostentraeger: p.kostentraeger ?? "sgb_xi",
             }))
           )
           .returning()
