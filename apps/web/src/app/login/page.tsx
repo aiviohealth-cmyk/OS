@@ -284,10 +284,9 @@ function LoginForm() {
                 <button
                   type="button"
                   className={styles["btn-secondary"]}
-                  onClick={() => {
-                    // WebAuthn flow would go here
-                  }}
-                  aria-label="Mit Passkey / Face ID anmelden"
+                  disabled
+                  title="Demnächst verfügbar"
+                  aria-label="Mit Passkey / Face ID anmelden (Demnächst verfügbar)"
                 >
                   <Fingerprint />
                   Mit Passkey / Face ID anmelden
