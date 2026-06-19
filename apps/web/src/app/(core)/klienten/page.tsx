@@ -1581,7 +1581,8 @@ function PflegerischeInfoSection({
                 {localKlient.diagnosen.map((diag) => (
                   <span
                     key={diag.code}
-                    className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-[var(--brand-slate)] text-white"
+                    title={`${diag.code}: ${diag.name}`}
+                    className="inline-flex items-center px-2 py-0.5 rounded-[4mm] text-[8pt] font-semibold bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-200 max-w-[200px] truncate"
                   >
                     {diag.code}: {diag.name}
                   </span>
