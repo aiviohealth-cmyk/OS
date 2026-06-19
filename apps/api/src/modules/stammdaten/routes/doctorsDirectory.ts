@@ -1,5 +1,5 @@
 import { db, doctorsDirectory } from "@aivio/db";
-import { and, eq, ilike, or } from "@aivio/db";
+import { and, eq, ilike, or, sql } from "@aivio/db";
 import type { FastifyReply, FastifyRequest } from "fastify";
 
 export async function registerDoctorsDirectoryRoutes(fastify: any) {
@@ -8,7 +8,8 @@ export async function registerDoctorsDirectoryRoutes(fastify: any) {
     {
       onRequest: [fastify.authenticate],
       schema: {
-        description: "Search doctors directory (Full-Text-Search über KBV-Daten)",
+        description:
+          "Search doctors directory (GIN Full-Text-Search über KBV-Daten, ~500k Einträge)",
         tags: ["Stammdaten", "Ärzte"],
         querystring: {
           type: "object",
@@ -55,6 +56,61 @@ export async function registerDoctorsDirectoryRoutes(fastify: any) {
   );
 }
 
+function buildTsQuery(q: string): string {
+  return q
+    .trim()
+    .replace(/['"\\;]/g, "")
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((term) => `${term}:*`)
+    .join(" & ");
+}
+
+async function searchDoctorsDirectoryFts({
+  q,
+  plz,
+  fachgebiet,
+  limit,
+}: {
+  q: string;
+  plz?: string;
+  fachgebiet?: string;
+  limit: number;
+}): Promise<any[]> {
+  const tsQuery = buildTsQuery(q);
+  if (!tsQuery) return [];
+
+  const plzFilter = plz ? sql`AND postal_code = ${plz}` : sql``;
+  const fachFilter = fachgebiet ? sql`AND fachgebiet ILIKE ${`%${fachgebiet}%`}` : sql``;
+
+  const rows = await db.execute(sql`
+    SELECT
+      lanr, bsnr, nachname, vorname, fachgebiet,
+      praxis_name AS "praxisName", street,
+      postal_code AS "postalCode", city, phone,
+      ts_rank(search_vector, to_tsquery('german', ${tsQuery})) AS rank
+    FROM doctors_directory
+    WHERE search_vector @@ to_tsquery('german', ${tsQuery})
+      ${plzFilter}
+      ${fachFilter}
+    ORDER BY rank DESC, nachname ASC
+    LIMIT ${limit}
+  `);
+
+  return (rows as any[]).map((r) => ({
+    lanr: r.lanr,
+    bsnr: r.bsnr,
+    nachname: r.nachname,
+    vorname: r.vorname,
+    fachgebiet: r.fachgebiet,
+    praxisName: r.praxisName,
+    street: r.street,
+    postalCode: r.postalCode,
+    city: r.city,
+    phone: r.phone,
+  }));
+}
+
 async function searchDoctorsDirectory({
   q,
   plz,
@@ -66,6 +122,15 @@ async function searchDoctorsDirectory({
   fachgebiet?: string;
   limit: number;
 }): Promise<any[]> {
+  // Use GIN full-text search when a text query is provided
+  if (q && q.trim().length > 0) {
+    try {
+      return await searchDoctorsDirectoryFts({ q, plz, fachgebiet, limit });
+    } catch {
+      // GIN index not yet available (pre-migration) — fall through to ILIKE
+    }
+  }
+
   const conditions: any[] = [];
 
   if (plz) {
