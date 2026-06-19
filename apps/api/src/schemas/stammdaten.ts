@@ -365,7 +365,7 @@ export type PatientAssessmentType = z.infer<typeof PatientAssessmentTypeEnum>;
 export const DoctorCreateSchema = z.object({
   lanr: z.string().optional(),
   nachname: z.string().min(1),
-  vorname: z.string().optional(),
+  vorname: z.string().min(1),
   fachgebiet: z.string().optional(),
   strasse: z.string().optional(),
   plz: z.string().optional(),
@@ -373,6 +373,9 @@ export const DoctorCreateSchema = z.object({
   telefon: z.string().optional(),
   fax: z.string().optional(),
   bsnr: z.string().optional(),
+  titel: z.string().optional(),
+  praxisName: z.string().optional(),
+  email: z.string().email().optional(),
 });
 
 export const DoctorUpdateSchema = DoctorCreateSchema.partial();
