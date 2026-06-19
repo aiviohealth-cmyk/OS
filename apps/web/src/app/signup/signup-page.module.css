@@ -1,0 +1,259 @@
+/* ===================================================================
+   SIGNUP PAGE — Dark Brand Redesign (GRAAAAAA-7142)
+   Matches login page design (GRAAAAAA-6430)
+   =================================================================== */
+
+/* Aurora Background Effect */
+.aurora-bg {
+  position: absolute;
+  inset: 0;
+  background: #000000;
+  background-image: radial-gradient(
+      ellipse 80% 50% at 65% 110%,
+      rgba(255, 40, 80, 0.4) 0%,
+      transparent 60%
+    ), radial-gradient(ellipse 70% 55% at 78% 105%, rgba(255, 153, 0, 0.36) 0%, transparent 62%),
+    radial-gradient(ellipse 60% 50% at 88% 95%, rgba(255, 210, 30, 0.28) 0%, transparent 60%),
+    radial-gradient(ellipse 70% 60% at 90% 78%, rgba(0, 210, 90, 0.3) 0%, transparent 62%),
+    radial-gradient(ellipse 60% 60% at 95% 60%, rgba(0, 200, 210, 0.3) 0%, transparent 62%),
+    radial-gradient(ellipse 75% 55% at 70% 85%, rgba(0, 160, 255, 0.28) 0%, transparent 62%),
+    radial-gradient(ellipse 60% 60% at 22% 108%, rgba(255, 0, 150, 0.26) 0%, transparent 62%),
+    radial-gradient(ellipse 55% 55% at 8% 95%, rgba(180, 0, 255, 0.24) 0%, transparent 62%);
+}
+
+.aurora-veil {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgba(0, 0, 0, 0.6) 0%,
+    rgba(0, 0, 0, 0.1) 35%,
+    rgba(0, 0, 0, 0) 65%,
+    rgba(0, 0, 0, 0.3) 100%
+  );
+}
+
+.aurora-grain {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.2;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.06) 0.6px, transparent 0.6px);
+  background-size: 3px 3px;
+}
+
+/* Signup Root - Split Screen */
+.signup-root {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  display: flex;
+  flex-direction: row;
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  overflow: visible;
+  background: #000000;
+}
+
+/* Hero Panel (Left) */
+.hero-panel {
+  flex: 0 0 50%;
+  width: 50%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 32px;
+  position: relative;
+  overflow: visible;
+  background: transparent;
+}
+
+/* Auth Panel (Right) */
+.auth-panel {
+  flex: 0 0 50%;
+  width: 50%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  background: transparent;
+}
+
+/* Content Wrapper */
+.content-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  max-width: 480px;
+  position: relative;
+  z-index: 2;
+}
+
+/* Auth Card Wrapper */
+.auth-card-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  margin-top: 24px;
+}
+
+/* Hero Stack */
+.hero-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 32px;
+  position: relative;
+  gap: 24px;
+  width: 100%;
+}
+
+.brand-block {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* Ring host sizes */
+.brand-block .ring-host {
+  width: 200px;
+  height: 200px;
+  display: grid;
+  place-items: center;
+}
+
+.brand-block .ring-host .ring-wrap {
+  width: 100%;
+  height: 100%;
+}
+
+.brand-wordmark {
+  display: block;
+  height: 42px;
+  width: auto;
+  margin-top: 24px;
+  user-select: none;
+}
+
+.brand-tagline {
+  font-size: 14.5px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.55);
+  margin-top: 12px;
+  text-align: center;
+  letter-spacing: 0.005em;
+}
+
+/* Trust Row */
+.trust-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 22px;
+  padding: 24px 0 8px;
+  font-size: 11.5px;
+  color: rgba(255, 255, 255, 0.55);
+  font-weight: 500;
+}
+
+.trust-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.trust-item svg {
+  width: 13px;
+  height: 13px;
+  color: #34d399;
+}
+
+.trust-dot {
+  width: 3px;
+  height: 3px;
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 50%;
+}
+
+/* Login Footer */
+.login-footer {
+  position: absolute;
+  bottom: 24px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: 10.5px;
+  color: rgba(255, 255, 255, 0.35);
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* ===================================================================
+   Mobile Responsive (Single Column)
+   =================================================================== */
+@media (max-width: 768px) {
+  .signup-root {
+    flex-direction: column;
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+
+  .hero-panel {
+    flex: none;
+    width: 100%;
+    height: auto;
+    padding: 32px 24px;
+  }
+
+  .auth-panel {
+    flex: 1;
+    width: 100%;
+    background: transparent;
+  }
+
+  .brand-block .ring-host {
+    width: 140px;
+    height: 140px;
+  }
+
+  .brand-wordmark {
+    height: 30px;
+    margin-top: 16px;
+  }
+
+  .brand-tagline {
+    font-size: 13px;
+  }
+
+  .trust-row {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .auth-card-wrapper {
+    margin-top: 16px;
+  }
+
+  .login-footer {
+    position: static;
+    padding: 16px 0 22px;
+  }
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .aurora-bg {
+    opacity: 0.4;
+  }
+}

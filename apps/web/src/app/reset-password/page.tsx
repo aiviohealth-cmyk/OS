@@ -1,11 +1,14 @@
 "use client";
 
+import { AtmenderRing } from "@/components/atoms/AtmenderRing/AtmenderRing";
 import { Logo } from "@/components/atoms/Logo";
 import { useToast } from "@/components/ui/Toaster";
+import { Lock, MapPin, Shield } from "@/components/icons/lucide-compat";
 import { requestPasswordReset } from "@/lib/api/auth";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { type FormEvent, useState } from "react";
+import styles from "./reset-password.module.css";
 
 export default function ResetPasswordPage() {
   const router = useRouter();
@@ -28,7 +31,7 @@ export default function ResetPasswordPage() {
       const message = err instanceof Error ? err.message : null;
       if (message === "EMAIL_NOT_FOUND") {
         toast.success(
-          "Wenn ein Konto mit dieser E-Mail existiert, erhalten Sie eine Reset-E-Mail."
+          "Wenn ein Konto mit der E-Mail-Adresse existiert, erhalten Sie eine Reset-E-Mail."
         );
         setSubmitted(true);
       } else if (message === "CONNECTION_ERROR") {
@@ -43,98 +46,181 @@ export default function ResetPasswordPage() {
 
   if (submitted) {
     return (
-      <main
-        className="min-h-screen bg-gray-50 flex flex-col items-center px-4 pb-8"
-        style={{ paddingTop: "calc(24px + env(safe-area-inset-top, 0px))" }}
-      >
-        <div className="w-full max-w-sm">
-          <div className="mb-8 flex justify-center p-3 sm:p-3">
-            <Logo className="w-full max-w-[280px]" />
-          </div>
+      <div className={styles["reset-root"]}>
+        {/* Aurora Background */}
+        <div className={styles["aurora-bg"]} />
+        <div className={styles["aurora-veil"]} />
+        <div className={styles["aurora-grain"]} />
 
-          <div className="bg-white rounded-2xl border border-gray-200 p-6 space-y-4 shadow-elev-1">
-            <h2 className="text-lg font-semibold text-gray-800">E-Mail gesendet</h2>
-            <p className="text-sm text-gray-600">
-              Wenn ein Konto mit der E-Mail-Adresse{" "}
-              <span className="font-medium text-gray-900">{email}</span> existiert, haben wir eine
-              Nachricht mit weiteren Schritten gesendet.
-            </p>
-            <button
-              type="button"
-              onClick={() => router.push("/login")}
-              className="w-full bg-brand-ink hover:bg-brand-slate text-white font-medium text-sm rounded-lg h-11 transition-colors"
-            >
-              Zurück zur Anmeldung
-            </button>
+        {/* Hero Panel (Left) */}
+        <div className={styles["hero-panel"]}>
+          <div className={styles["content-wrapper"]}>
+            <div className={styles["hero-stack"]}>
+              <div className={styles["brand-block"]}>
+                {/* AtmenderRing */}
+                <div className={styles["ring-host"]}>
+                  <AtmenderRing size="xl" darkCore />
+                </div>
+
+                {/* Wordmark */}
+                <img
+                  src="/wordmark-aivio-care-white.png"
+                  alt="AIvio care"
+                  className={styles["brand-wordmark"]}
+                />
+
+                {/* Tagline */}
+                <p className={styles["brand-tagline"]}>AI-Native Cloud-Software</p>
+              </div>
+
+              {/* Trust Row */}
+              <div className={styles["trust-row"]}>
+                <div className={styles["trust-item"]}>
+                  <Shield />
+                  <span>DSGVO</span>
+                </div>
+                <div className={styles["trust-dot"]} />
+                <div className={styles["trust-item"]}>
+                  <Lock />
+                  <span>Hosting DE</span>
+                </div>
+                <div className={styles["trust-dot"]} />
+                <div className={styles["trust-item"]}>
+                  <MapPin />
+                  <span>SSL/TLS</span>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
-      </main>
+
+        {/* Auth Panel (Right) */}
+        <div className={styles["auth-panel"]}>
+          <div className={styles["auth-card-wrapper"]}>
+            <div className={styles["auth-card"]}>
+              <div className={styles["title"]}>E-Mail gesendet</div>
+              <p className={styles["text"]}>
+                Wenn ein Konto mit der E-Mail-Adresse{" "}
+                <span className={styles["text-highlight"]}>{email}</span> existiert, haben wir eine
+                Nachricht mit weiteren Schritten gesendet.
+              </p>
+              <button
+                type="button"
+                onClick={() => router.push("/login")}
+                className={styles["btn-primary"]}
+              >
+                Zurück zur Anmeldung
+                <span className={styles["arrow"]}>→</span>
+              </button>
+            </div>
+          </div>
+
+          {/* Footer */}
+          <div className={styles["login-footer"]}>© 2026 AIvio GmbH · Berlin · v1.4.2</div>
+        </div>
+      </div>
     );
   }
 
   return (
-    <main
-      className="min-h-screen bg-gray-50 flex flex-col items-center px-4 pb-8"
-      style={{ paddingTop: "calc(24px + env(safe-area-inset-top, 0px))" }}
-    >
-      <div className="w-full max-w-sm">
-        <div className="mb-8 flex justify-center p-3 sm:p-3">
-          <Logo className="w-full max-w-[280px]" />
+    <div className={styles["reset-root"]}>
+      {/* Aurora Background */}
+      <div className={styles["aurora-bg"]} />
+      <div className={styles["aurora-veil"]} />
+      <div className={styles["aurora-grain"]} />
+
+      {/* Hero Panel (Left) */}
+      <div className={styles["hero-panel"]}>
+        <div className={styles["content-wrapper"]}>
+          <div className={styles["hero-stack"]}>
+            <div className={styles["brand-block"]}>
+              {/* AtmenderRing */}
+              <div className={styles["ring-host"]}>
+                <AtmenderRing size="xl" darkCore />
+              </div>
+
+              {/* Wordmark */}
+              <img
+                src="/wordmark-aivio-care-white.png"
+                alt="AIvio care"
+                className={styles["brand-wordmark"]}
+              />
+
+              {/* Tagline */}
+              <p className={styles["brand-tagline"]}>AI-Native Cloud-Software</p>
+            </div>
+
+            {/* Trust Row */}
+            <div className={styles["trust-row"]}>
+              <div className={styles["trust-item"]}>
+                <Shield />
+                <span>DSGVO</span>
+              </div>
+              <div className={styles["trust-dot"]} />
+              <div className={styles["trust-item"]}>
+                <Lock />
+                <span>Hosting DE</span>
+              </div>
+              <div className={styles["trust-dot"]} />
+              <div className={styles["trust-item"]}>
+                <MapPin />
+                <span>SSL/TLS</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Auth Panel (Right) */}
+      <div className={styles["auth-panel"]}>
+        <div className={styles["auth-card-wrapper"]}>
+          <div className={styles["auth-card"]}>
+            <div className={styles["title"]}>Passwort zurücksetzen</div>
+
+            {error && (
+              <div className={styles["alert-error"]} role="alert">
+                {error}
+              </div>
+            )}
+
+            <form className={styles["auth-form"]} onSubmit={handleSubmit}>
+              <div className={styles["field"]}>
+                <label className={styles["field-label"]} htmlFor="email">
+                  E-Mail-Adresse
+                </label>
+                <div className={styles["input-wrap"]}>
+                  <input
+                    id="email"
+                    type="email"
+                    autoComplete="email"
+                    required
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="ihre.email@beispiel.de"
+                  />
+                </div>
+                <p className={styles["field-hint"]}>
+                  Geben Sie die E-Mail-Adresse Ihres Kontos ein.
+                </p>
+              </div>
+
+              <button type="submit" disabled={loading} className={styles["btn-primary"]}>
+                {loading ? "Wird gesendet…" : "Reset-E-Mail senden"}
+                <span className={styles["arrow"]}>→</span>
+              </button>
+
+              <div className={styles["link-row"]}>
+                <Link href="/login" className={styles["field-link"]}>
+                  Zurück zur Anmeldung
+                </Link>
+              </div>
+            </form>
+          </div>
         </div>
 
-        <form
-          onSubmit={handleSubmit}
-          className="bg-white rounded-2xl border border-gray-200 p-6 space-y-4 shadow-elev-1"
-        >
-          <h2 className="text-lg font-semibold text-gray-800">Passwort zurücksetzen</h2>
-
-          {error && (
-            <div
-              role="alert"
-              className="bg-red-50 border border-red-200 text-red-700 text-sm rounded-lg px-3 py-2"
-            >
-              {error}
-            </div>
-          )}
-
-          <div className="space-y-1">
-            <label htmlFor="email" className="text-sm font-medium text-gray-700">
-              E-Mail-Adresse
-            </label>
-            <input
-              id="email"
-              type="email"
-              autoComplete="email"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="ihre.email@beispiel.de"
-              className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm h-[44px] focus:outline-none focus:ring-2 focus:ring-brand-ink focus:border-transparent"
-            />
-            <p id="email-hint" className="text-xs text-gray-400">
-              Geben Sie die E-Mail-Adresse Ihres Kontos ein.
-            </p>
-          </div>
-
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full bg-brand-ink hover:bg-brand-slate disabled:opacity-50 disabled:cursor-not-allowed text-white font-medium text-sm rounded-lg h-11 transition-colors"
-          >
-            {loading ? "Wird gesendet…" : "Reset-E-Mail senden"}
-          </button>
-
-          <div className="flex justify-center">
-            <Link href="/login" className="text-sm font-medium text-brand-ink hover:underline">
-              Zurück zur Anmeldung
-            </Link>
-          </div>
-        </form>
-
-        <p className="text-center text-xs text-gray-400 mt-4">
-          Aivio Health · DSGVO-konform · Daten in der EU
-        </p>
+        {/* Footer */}
+        <div className={styles["login-footer"]}>© 2026 AIvio GmbH · Berlin · v1.4.2</div>
       </div>
-    </main>
+    </div>
   );
 }

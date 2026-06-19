@@ -1,7 +1,9 @@
-import { Logo } from "@/components/atoms/Logo";
+import { AtmenderRing } from "@/components/atoms/AtmenderRing/AtmenderRing";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import SignupForm from "./SignupForm";
+import styles from "./signup-page.module.css";
+import { Lock, MapPin, Shield } from "@/components/icons/lucide-compat";
 
 export const metadata: Metadata = {
   title: "Registrieren – Aivio Health",
@@ -9,27 +11,69 @@ export const metadata: Metadata = {
 
 export default function SignupPage() {
   return (
-    <main
-      className="min-h-screen bg-gray-50 flex flex-col items-center px-4 pb-8"
-      style={{ paddingTop: "calc(24px + env(safe-area-inset-top, 0px))" }}
-    >
-      <div className="w-full max-w-sm">
-        <div className="mb-8 flex justify-center p-[10px] sm:p-2.5">
-          <Logo className="w-full max-w-[280px]" />
+    <div className={styles["signup-root"]}>
+      {/* Aurora Background */}
+      <div className={styles["aurora-bg"]} />
+      <div className={styles["aurora-veil"]} />
+      <div className={styles["aurora-grain"]} />
+
+      {/* Hero Panel (Left) */}
+      <div className={styles["hero-panel"]}>
+        <div className={styles["content-wrapper"]}>
+          <div className={styles["hero-stack"]}>
+            <div className={styles["brand-block"]}>
+              {/* AtmenderRing */}
+              <div className={styles["ring-host"]}>
+                <AtmenderRing size="xl" darkCore />
+              </div>
+
+              {/* Wordmark */}
+              <img
+                src="/wordmark-aivio-care-white.png"
+                alt="AIvio care"
+                className={styles["brand-wordmark"]}
+              />
+
+              {/* Tagline */}
+              <p className={styles["brand-tagline"]}>AI-Native Cloud-Software</p>
+            </div>
+
+            {/* Trust Row */}
+            <div className={styles["trust-row"]}>
+              <div className={styles["trust-item"]}>
+                <Shield />
+                <span>DSGVO</span>
+              </div>
+              <div className={styles["trust-dot"]} />
+              <div className={styles["trust-item"]}>
+                <Lock />
+                <span>Hosting DE</span>
+              </div>
+              <div className={styles["trust-dot"]} />
+              <div className={styles["trust-item"]}>
+                <MapPin />
+                <span>SSL/TLS</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Auth Panel (Right) */}
+      <div className={styles["auth-panel"]}>
+        <div className={styles["auth-card-wrapper"]}>
+          <Suspense
+            fallback={
+              <div className="h-64 bg-white/5 rounded-2xl border border-white/10 animate-pulse" />
+            }
+          >
+            <SignupForm />
+          </Suspense>
         </div>
 
-        <Suspense
-          fallback={
-            <div className="h-64 bg-white rounded-2xl border border-gray-200 animate-pulse" />
-          }
-        >
-          <SignupForm />
-        </Suspense>
-
-        <p className="text-center text-xs text-gray-400 mt-6">
-          Aivio Health · DSGVO-konform · Daten in der EU
-        </p>
+        {/* Footer */}
+        <div className={styles["login-footer"]}>© 2026 AIvio GmbH · Berlin · v1.4.2</div>
       </div>
-    </main>
+    </div>
   );
 }
