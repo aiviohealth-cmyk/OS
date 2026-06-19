@@ -15,6 +15,7 @@ import { BiografieTab } from "@/components/dementia";
 import { AivioDatePicker } from "@/components/ui/AivioDatePicker";
 import { StatusPill } from "@/components/ui/StatusPill";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { apiClient } from "@/lib/api/client";
 import { useDensity } from "@/contexts/DensityContext";
 import { useTenant } from "@/contexts/TenantContext";
 import Link from "next/link";
@@ -960,13 +961,9 @@ function StammdatenTab({
   const handleSave = async () => {
     setIsSaving(true);
     try {
-      const response = await fetch(`/api/v1/patients/${localKlient.id}`, {
-        method: "PATCH",
-        headers: {
-          "Content-Type": "application/json",
-          ...getAuthHeaders(),
-        },
-        body: JSON.stringify({
+      const result = await apiClient.patch<{ data: typeof localKlient }>(
+        `/api/v1/patients/${localKlient.id}`,
+        {
           firstName: editData.vorname,
           lastName: editData.nachname,
           dateOfBirth: editData.geburtsdatum,
@@ -981,15 +978,9 @@ function StammdatenTab({
           notes: editData.notes,
           diagnosen: editData.diagnosen,
           spokenLanguages: editData.spokenLanguages,
-        }),
-      });
+        }
+      );
 
-      if (!response.ok) {
-        const errorData = await response.json().catch(() => ({}));
-        throw new Error(errorData.message || "Speichern fehlgeschlagen");
-      }
-
-      const result = await response.json();
       setLocalKlient(result.data || editData);
       setIsEditing(false);
       onEdit?.();
@@ -1869,13 +1860,9 @@ function VersorgungshistorieSection({ patientId }: { patientId: string }) {
     setIsLoading(true);
     setError(null);
     try {
-      const response = await fetch(`/api/v1/patients/${patientId}/care-history`, {
-        headers: getAuthHeaders(),
-      });
-      if (!response.ok) {
-        throw new Error("Failed to fetch care history");
-      }
-      const result = await response.json();
+      const result = await apiClient.get<{ data: CareHistory }>(
+        `/api/v1/patients/${patientId}/care-history`
+      );
       setHistory(result.data);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Unknown error");
@@ -1886,24 +1873,12 @@ function VersorgungshistorieSection({ patientId }: { patientId: string }) {
 
   const handleAdd = async () => {
     try {
-      const response = await fetch(`/api/v1/patients/${patientId}/care-interruptions`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          ...getAuthHeaders(),
-        },
-        body: JSON.stringify({
-          type: newType,
-          startDate,
-          endDate: endDate || null,
-          notes: notes || null,
-        }),
+      await apiClient.post(`/api/v1/patients/${patientId}/care-interruptions`, {
+        type: newType,
+        startDate,
+        endDate: endDate || null,
+        notes: notes || null,
       });
-
-      if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.error?.message || "Failed to create interruption");
-      }
 
       await fetchCareHistory();
       setIsAdding(false);
@@ -1920,18 +1895,7 @@ function VersorgungshistorieSection({ patientId }: { patientId: string }) {
     if (!confirm("Eintrag wirklich löschen?")) return;
 
     try {
-      const response = await fetch(
-        `/api/v1/patients/${patientId}/care-interruptions/${interruptionId}`,
-        {
-          method: "DELETE",
-          headers: getAuthHeaders(),
-        }
-      );
-
-      if (!response.ok) {
-        throw new Error("Failed to delete interruption");
-      }
-
+      await apiClient.delete(`/api/v1/patients/${patientId}/care-interruptions/${interruptionId}`);
       await fetchCareHistory();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to delete interruption");

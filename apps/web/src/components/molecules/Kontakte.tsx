@@ -3,24 +3,26 @@
 import { ToggleSwitch } from "@/components/ui/ToggleSwitch";
 import {
   type ContactType,
+  type ContactTypeGerman,
   type PatientContact,
   formatContactRelationship,
   usePatientContacts,
+  germanToEnglishContactType,
 } from "@/hooks/usePatientContacts";
 import { apiClient } from "@/lib/api/client";
 import { useId, useState } from "react";
 
-interface Props {
-  patientId: string;
-}
-
-const CONTACT_TYPES: { id: ContactType; label: string }[] = [
+const CONTACT_TYPES: { id: ContactTypeGerman; label: string }[] = [
   { id: "angehörige", label: "Angehörige" },
   { id: "notfallkontakt", label: "Notfallkontakt" },
   { id: "betreuer", label: "Betreuer" },
   { id: "bevollmächtigte", label: "Bevollmächtigte" },
   { id: "gesetzlicher_betreuer", label: "Gesetzlicher Betreuer" },
 ];
+
+interface Props {
+  patientId: string;
+}
 
 export function KontakteSection({ patientId }: Props) {
   const { contacts, isLoading, refetch } = usePatientContacts(patientId);
@@ -29,13 +31,19 @@ export function KontakteSection({ patientId }: Props) {
 
   const handleSave = async (contactData: Partial<PatientContact>) => {
     try {
+      const dataToSend = {
+        ...contactData,
+        relationship: contactData.relationship
+          ? germanToEnglishContactType(contactData.relationship as ContactTypeGerman)
+          : contactData.relationship,
+      };
       if (editingContact) {
         await apiClient.patch(
           `/api/v1/patients/${patientId}/contacts/${editingContact.id}`,
-          contactData
+          dataToSend
         );
       } else {
-        await apiClient.post(`/api/v1/patients/${patientId}/contacts`, contactData);
+        await apiClient.post(`/api/v1/patients/${patientId}/contacts`, dataToSend);
       }
       await refetch();
       setIsAdding(false);
