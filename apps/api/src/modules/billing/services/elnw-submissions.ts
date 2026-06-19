@@ -4,7 +4,7 @@ import { and, eq } from "@aivio/db";
 import { type IElnwClearinghouse, elnwClearinghouse } from "./elnw-clearinghouse.js";
 import { elnwGenerator } from "./elnw-generator.js";
 
-const CLEARINGHOUSE_NAME = "ncara";
+const CLEARINGHOUSE_NAME = "arvato";
 
 export class ElnwSubmissionsService {
   constructor(private readonly clearinghouse: IElnwClearinghouse = elnwClearinghouse) {}
