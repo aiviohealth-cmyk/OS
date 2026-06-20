@@ -941,9 +941,14 @@ export async function registerAuthRoutes(fastify: any) {
           });
         }
 
+        const resetToken = fastify.jwt.sign(
+          { userId: result.userId, email: result.email, type: "password_reset" },
+          { expiresIn: "15m" }
+        );
+
         return reply.code(200).send({
           success: true,
-          resetToken: result.resetToken,
+          resetToken,
         });
       } catch (error: any) {
         return reply.code(400).send({

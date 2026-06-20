@@ -1,11 +1,8 @@
 import { randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
-import { and, eq, sql, passwordResetCodes, users } from "@aivio/db";
-import jwt from "jsonwebtoken";
+import { eq, passwordResetCodes, users } from "@aivio/db";
 
-const JWT_SECRET = process.env.JWT_SECRET || "dev-secret";
 const CODE_LENGTH = 8;
 const CODE_EXPIRY_MS = 30 * 60 * 1000;
-const RESET_TOKEN_TTL_MS = 15 * 60 * 1000;
 
 export class ResetCodeService {
   constructor(private db: any) {}
@@ -51,7 +48,7 @@ export class ResetCodeService {
   async verifyResetCode(
     userId: string,
     code: string
-  ): Promise<{ success: boolean; resetToken?: string; error?: string }> {
+  ): Promise<{ success: boolean; userId?: string; email?: string; error?: string }> {
     // First, fetch all codes for this user without filtering by used or expires
     const resetCodes = await this.db
       .select()
@@ -107,17 +104,7 @@ export class ResetCodeService {
       return { success: false, error: "Benutzer nicht gefunden" };
     }
 
-    const resetToken = jwt.sign(
-      {
-        userId: user.id,
-        email: user.email,
-        type: "password_reset",
-      },
-      JWT_SECRET,
-      { expiresIn: "15m" }
-    );
-
-    return { success: true, resetToken };
+    return { success: true, userId: user.id, email: user.email };
   }
 
   async isCodeUsed(codeId: string): Promise<boolean> {
