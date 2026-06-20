@@ -266,95 +266,112 @@ export default function ResetPasswordPage() {
 
             {/* Email Tab */}
             {activeTab === "email" && (
-              <form className={styles["auth-form"]} onSubmit={handleEmailSubmit}>
-                <div className={styles["field"]}>
-                  <label className={styles["field-label"]} htmlFor="email">
-                    E-Mail-Adresse
-                  </label>
-                  <div className={styles["input-wrap"]}>
-                    <input
-                      id="email"
-                      type="email"
-                      autoComplete="email"
-                      required
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      placeholder="ihre.email@beispiel.de"
-                    />
+              <div
+                id="email-panel"
+                role="tabpanel"
+                aria-labelledby="tab-email"
+                className={styles["email-tab-panel"]}
+              >
+                <form className={styles["auth-form"]} onSubmit={handleEmailSubmit}>
+                  <div className={styles["field"]}>
+                    <label className={styles["field-label"]} htmlFor="email">
+                      E-Mail-Adresse
+                    </label>
+                    <div className={styles["input-wrap"]}>
+                      <input
+                        id="email"
+                        type="email"
+                        autoComplete="email"
+                        required
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        placeholder="ihre.email@beispiel.de"
+                      />
+                    </div>
+                    <p className={styles["field-hint"]}>
+                      Geben Sie die E-Mail-Adresse Ihres Kontos ein.
+                    </p>
                   </div>
-                  <p className={styles["field-hint"]}>
-                    Geben Sie die E-Mail-Adresse Ihres Kontos ein.
-                  </p>
-                </div>
 
-                <button type="submit" disabled={loading} className={styles["btn-primary"]}>
-                  {loading ? "Wird gesendet…" : "Reset-E-Mail senden"}
-                  <span className={styles["arrow"]}>→</span>
-                </button>
+                  <button type="submit" disabled={loading} className={styles["btn-primary"]}>
+                    {loading ? "Wird gesendet…" : "Reset-E-Mail senden"}
+                    <span className={styles["arrow"]}>→</span>
+                  </button>
 
-                <div className={styles["link-row"]}>
-                  <Link href="/login" className={styles["field-link"]}>
-                    Zurück zur Anmeldung
-                  </Link>
-                </div>
-              </form>
+                  <div className={styles["link-row"]}>
+                    <Link href="/login" className={styles["field-link"]}>
+                      Zurück zur Anmeldung
+                    </Link>
+                  </div>
+                </form>
+              </div>
             )}
 
             {/* Code Tab */}
             {activeTab === "code" && (
-              <form className={styles["auth-form"]} onSubmit={handleCodeSubmit}>
-                <div className={styles["field"]}>
-                  <label className={styles["field-label"]} htmlFor="code">
-                    Einmal-Code
-                  </label>
-                  <div className={styles["input-wrap"]}>
-                    <input
-                      id="code"
-                      type="text"
-                      autoComplete="off"
-                      required
-                      value={resetCode}
-                      onChange={(e) => setResetCode(e.target.value.toUpperCase())}
-                      placeholder="8-ZEICHEN-CODE"
-                      maxLength={8}
-                      pattern="[A-Z0-9]{8}"
-                    />
+              <div
+                id="code-panel"
+                role="tabpanel"
+                aria-labelledby="tab-code"
+                className={styles["code-tab-panel"]}
+              >
+                <form className={styles["auth-form"]} onSubmit={handleCodeSubmit}>
+                  <div className={styles["field"]}>
+                    <label className={styles["field-label"]} htmlFor="code">
+                      Einmal-Code
+                    </label>
+                    <div className={styles["input-wrap"]}>
+                      <input
+                        id="code"
+                        type="text"
+                        autoComplete="off"
+                        required
+                        value={resetCode}
+                        onChange={(e) => setResetCode(e.target.value.toUpperCase())}
+                        placeholder="8-ZEICHEN-CODE"
+                        maxLength={8}
+                        pattern="[A-Z0-9]{8}"
+                      />
+                    </div>
+                    <p className={styles["field-hint"]}>
+                      Geben Sie den 8-stelligen Code ein, den Sie von Ihrem Admin erhalten haben.
+                    </p>
                   </div>
-                  <p className={styles["field-hint"]}>
-                    Geben Sie den 8-stelligen Code ein, den Sie von Ihrem Admin erhalten haben.
-                  </p>
-                </div>
 
-                <button
-                  type="submit"
-                  disabled={loading || resetCode.length !== 8}
-                  className={styles["btn-primary"]}
-                >
-                  {loading ? "Wird geprüft…" : "Code prüfen"}
-                  <span className={styles["arrow"]}>→</span>
-                </button>
+                  <button
+                    type="submit"
+                    disabled={loading || resetCode.length !== 8}
+                    className={styles["btn-primary"]}
+                  >
+                    {loading ? "Wird geprüft…" : "Code prüfen"}
+                    <span className={styles["arrow"]}>→</span>
+                  </button>
 
-                {codeExpiry && timeLeft > 0 && (
-                  <div className={styles["timer-hint"]}>
-                    ⏱ Code noch {formatTimeLeft(timeLeft)} gültig
+                  {codeExpiry && timeLeft > 0 && (
+                    <div className={styles["timer-hint"]} data-testid="timer-display">
+                      ⏱ Code noch {formatTimeLeft(timeLeft)} gültig
+                    </div>
+                  )}
+
+                  <div className={styles["link-row"]}>
+                    <Link href="/login" className={styles["field-link"]}>
+                      Zurück zur Anmeldung
+                    </Link>
                   </div>
-                )}
 
-                <div className={styles["link-row"]}>
-                  <Link href="/login" className={styles["field-link"]}>
-                    Zurück zur Anmeldung
-                  </Link>
-                </div>
-
-                <div className={styles["admin-fallback"]}>
-                  <p className={styles["admin-fallback-text"]}>
-                    Sie haben keinen Code?{" "}
-                    <a href="tel:+4930123456789" className={styles["admin-fallback-link"]}>
-                      Admin kontaktieren
-                    </a>
-                  </p>
-                </div>
-              </form>
+                  <div className={styles["admin-fallback"]}>
+                    <p className={styles["admin-fallback-text"]}>
+                      Sie haben keinen Code?{" "}
+                      <a
+                        href="mailto:support@aivio.health"
+                        className={styles["admin-fallback-link"]}
+                      >
+                        Admin kontaktieren
+                      </a>
+                    </p>
+                  </div>
+                </form>
+              </div>
             )}
           </div>
         </div>
