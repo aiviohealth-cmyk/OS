@@ -6,7 +6,7 @@ import { Lock, MapPin, Shield } from "@/components/icons/lucide-compat";
 import { requestPasswordReset, verifyResetCode } from "@/lib/api/auth";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { type FormEvent, useState } from "react";
+import { type FormEvent, useEffect, useState } from "react";
 import styles from "./reset-password.module.css";
 
 type Tab = "email" | "code";
@@ -20,6 +20,8 @@ export default function ResetPasswordPage() {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [codeExpiry, setCodeExpiry] = useState<number | null>(null);
+  const [timeLeft, setTimeLeft] = useState<number>(0);
 
   async function handleEmailSubmit(e: FormEvent) {
     e.preventDefault();
@@ -73,6 +75,30 @@ export default function ResetPasswordPage() {
       }
       setLoading(false);
     }
+  }
+
+  useEffect(() => {
+    if (activeTab === "code" && codeExpiry) {
+      const updateTimer = () => {
+        const now = Date.now();
+        const diff = codeExpiry - now;
+        if (diff > 0) {
+          setTimeLeft(Math.floor(diff / 1000));
+        } else {
+          setTimeLeft(0);
+        }
+      };
+
+      updateTimer();
+      const interval = setInterval(updateTimer, 1000);
+      return () => clearInterval(interval);
+    }
+  }, [activeTab, codeExpiry]);
+
+  function formatTimeLeft(seconds: number): string {
+    const mins = Math.floor(seconds / 60);
+    const secs = seconds % 60;
+    return `${mins}:${secs.toString().padStart(2, "0")}`;
   }
 
   if (submitted) {
@@ -308,10 +334,25 @@ export default function ResetPasswordPage() {
                   <span className={styles["arrow"]}>→</span>
                 </button>
 
+                {codeExpiry && timeLeft > 0 && (
+                  <div className={styles["timer-hint"]}>
+                    ⏱ Code noch {formatTimeLeft(timeLeft)} gültig
+                  </div>
+                )}
+
                 <div className={styles["link-row"]}>
                   <Link href="/login" className={styles["field-link"]}>
                     Zurück zur Anmeldung
                   </Link>
+                </div>
+
+                <div className={styles["admin-fallback"]}>
+                  <p className={styles["admin-fallback-text"]}>
+                    Sie haben keinen Code?{" "}
+                    <a href="tel:+4930123456789" className={styles["admin-fallback-link"]}>
+                      Admin kontaktieren
+                    </a>
+                  </p>
                 </div>
               </form>
             )}
