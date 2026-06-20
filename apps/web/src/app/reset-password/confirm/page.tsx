@@ -18,6 +18,7 @@ function ConfirmResetPasswordForm() {
 
   const token = searchParams.get("token");
   const email = searchParams.get("email");
+  const method = searchParams.get("method"); // 'email' or 'code'
 
   useEffect(() => {
     if (!token || !email) {
@@ -110,7 +111,9 @@ function ConfirmResetPasswordForm() {
             Neues Passwort festlegen
           </h1>
           <p className="text-sm text-gray-500 text-center">
-            Bitte geben Sie Ihr neues Passwort ein.
+            {method === "code"
+              ? "Nach erfolgreicher Code-Prüfung können Sie nun Ihr Passwort zurücksetzen."
+              : "Bitte geben Sie Ihr neues Passwort ein."}
           </p>
         </div>
 

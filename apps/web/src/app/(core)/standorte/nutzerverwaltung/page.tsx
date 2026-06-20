@@ -5,6 +5,7 @@ import { Input } from "@/components/atoms/Input";
 import { Select } from "@/components/atoms/Select";
 import { Modal } from "@/components/molecules/Modal";
 import { EditUserModal } from "@/components/nutzerverwaltung/EditUserModal";
+import { GenerateResetCodeModal } from "@/components/nutzerverwaltung/GenerateResetCodeModal";
 import { QPill } from "@/components/ui/QPill";
 import { RechteprofilBadge } from "@/components/ui/RechteprofilBadge";
 import { getSubTenants } from "@/lib/api/sub-tenants";
@@ -45,6 +46,7 @@ export default function Nutzerverwaltung() {
   const [isCreating, setIsCreating] = useState(false);
   const [editingUser, setEditingUser] = useState<User | null>(null);
   const [activeFilter, setActiveFilter] = useState<string>("all");
+  const [resetCodeUser, setResetCodeUser] = useState<User | null>(null);
 
   useEffect(() => {
     const load = async () => {
@@ -118,6 +120,10 @@ export default function Nutzerverwaltung() {
 
   const handleEditClick = (user: User) => {
     setEditingUser(user);
+  };
+
+  const handleResetCodeClick = (user: User) => {
+    setResetCodeUser(user);
   };
 
   const handleUserUpdated = (updatedUser: User) => {
@@ -278,7 +284,29 @@ export default function Nutzerverwaltung() {
               <div className="text-gray-900 dark:text-gray-50">
                 {getScopeLabel(user.scopeLevel, user.subTenantIds)}
               </div>
-              <div className="flex justify-end">
+              <div className="flex justify-end gap-1">
+                <button
+                  type="button"
+                  onClick={() => handleResetCodeClick(user)}
+                  className="p-2 text-slate-500 hover:text-brand-ink dark:text-slate-400 dark:hover:text-brand-ink transition-colors focus:outline-none focus:ring-2 focus:ring-brand-ink rounded min-h-[44px] min-w-[44px]"
+                  aria-label="Einmal-Code generieren"
+                  title="Passwort-Reset Code generieren"
+                >
+                  <svg
+                    className="w-5 h-5"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                    aria-hidden="true"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a2 2 0 01-2-2v-2.34c0-1.72.8-3.343 2.17-4.44A6.002 6.002 0 0115 7z"
+                    />
+                  </svg>
+                </button>
                 <button
                   type="button"
                   onClick={() => handleEditClick(user)}
@@ -353,6 +381,13 @@ export default function Nutzerverwaltung() {
         onClose={() => setEditingUser(null)}
         user={editingUser}
         onUpdated={handleUserUpdated}
+      />
+
+      <GenerateResetCodeModal
+        isOpen={!!resetCodeUser}
+        onClose={() => setResetCodeUser(null)}
+        userId={resetCodeUser?.id || ""}
+        userName={resetCodeUser ? `${resetCodeUser.firstName} ${resetCodeUser.lastName}` : ""}
       />
     </div>
   );

@@ -42,7 +42,6 @@ const NAV_GROUPS: NavGroup[] = [
   {
     label: "VERWALTUNG",
     items: [
-      { href: "/mitarbeitende", label: "Mitarbeiter", exact: false },
       { href: "/dienstplanung", label: "Dienstplan", exact: false },
       { href: "/abrechnung", label: "Abrechnung", exact: false },
       { href: "/reporting", label: "Reports", exact: false },
@@ -56,12 +55,10 @@ const EXTENDED_NAV_GROUPS: NavGroup[] = [
   {
     label: "VERWALTUNG",
     items: [
-      { href: "/mitarbeitende", label: "Mitarbeiter", exact: false },
       { href: "/dienstplanung", label: "Dienstplan", exact: false },
       { href: "/abrechnung", label: "Abrechnung", exact: false },
       { href: "/reporting", label: "Reports", exact: false },
-      { href: "/fuhrpark", label: "Fuhrpark", exact: false },
-      { href: "/settings/mein-pflegedienst", label: "Einstellungen", exact: false },
+      { href: "/settings/mein-pflegedienst", label: "Mein Pflegedienst", exact: false },
     ],
   },
 ];

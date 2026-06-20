@@ -6,9 +6,11 @@ import { AddressAutocomplete } from "@/components/molecules/AddressAutocomplete"
 import { Card, CardContent, CardHeader } from "@/components/molecules/Card";
 import { Modal } from "@/components/molecules/Modal";
 import { ToggleSwitch } from "@/components/ui/ToggleSwitch";
+import { StaffList } from "@/components/screens/StaffList";
 import { apiClient } from "@/lib/api/client";
 import { type VehicleDriverAssignment, type VehicleLogbookEntry, tourAPI } from "@/lib/api/tours";
-import { useCallback, useEffect, useState } from "react";
+import { Suspense, useCallback, useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -87,7 +89,7 @@ interface PunktwerteFormData {
   gueltigAb: string;
 }
 
-type Tab = "organisation" | "leistungen" | "fuhrpark";
+type Tab = "organisation" | "leistungen" | "fuhrpark" | "mitarbeiter";
 
 // ─── Logo Preview with Fallback ─────────────────────────────────────────────
 
@@ -141,6 +143,7 @@ const TABS: { key: Tab; label: string }[] = [
   { key: "organisation", label: "Organisationsdaten" },
   { key: "leistungen", label: "Leistungskataloge" },
   { key: "fuhrpark", label: "Fuhrparkverwaltung" },
+  { key: "mitarbeiter", label: "Mitarbeiter:innen" },
 ];
 
 function TabBar({ active, onChange }: { active: Tab; onChange: (t: Tab) => void }) {
@@ -2282,10 +2285,22 @@ function FuhrparkTab({ onSaved }: { onSaved: (msg: string) => void }) {
   );
 }
 
+function MitarbeiterTab({ onSaved }: { onSaved: (msg: string) => void }) {
+  return (
+    <div className="-mx-4 -mb-4">
+      <StaffList />
+    </div>
+  );
+}
+
 // ─── Page ─────────────────────────────────────────────────────────────────────
 
-export default function MeinPflegedienstPage() {
-  const [activeTab, setActiveTab] = useState<Tab>("organisation");
+function MeinPflegedienstContent({
+  initialTab,
+}: {
+  initialTab: Tab;
+}) {
+  const [activeTab, setActiveTab] = useState<Tab>(initialTab);
   const [tenant, setTenant] = useState<TenantData | null>(null);
   const [loadingTenant, setLoadingTenant] = useState(true);
   const [toast, setToast] = useState<string | null>(null);
@@ -2327,10 +2342,25 @@ export default function MeinPflegedienstPage() {
             ))}
           {activeTab === "leistungen" && <LeistungenTab onSaved={setToast} />}
           {activeTab === "fuhrpark" && <FuhrparkTab onSaved={setToast} />}
+          {activeTab === "mitarbeiter" && <MitarbeiterTab onSaved={setToast} />}
         </div>
       </div>
 
       {toast && <Toast message={toast} onDone={clearToast} />}
     </div>
+  );
+}
+
+function MeinPflegedienstPageWithSearchParams() {
+  const searchParams = useSearchParams();
+  const initialTab = (searchParams.get("tab") as Tab) || "organisation";
+  return <MeinPflegedienstContent initialTab={initialTab} />;
+}
+
+export default function MeinPflegedienstPage() {
+  return (
+    <Suspense fallback={<div className="p-4 text-sm text-gray-500">Lädt…</div>}>
+      <MeinPflegedienstPageWithSearchParams />
+    </Suspense>
   );
 }

@@ -9,12 +9,10 @@ import {
   Clock,
   Euro,
   FileText,
-  Home,
   LayoutGrid,
   Navigation,
   Settings,
   Stethoscope,
-  Truck,
   Users,
 } from "@/components/icons/lucide-compat";
 import { HierarchyDropdown } from "@/components/molecules/HierarchyDropdown";
@@ -95,12 +93,6 @@ const NAV_GROUPS: NavGroup[] = [
     label: "VERWALTUNG",
     items: [
       {
-        href: "/mitarbeitende",
-        label: "Mitarbeiter",
-        exact: false,
-        icon: <Home className="w-5 h-5 flex-shrink-0" />,
-      },
-      {
         href: "/dienstplanung",
         label: "Dienstplan",
         exact: false,
@@ -120,7 +112,7 @@ const NAV_GROUPS: NavGroup[] = [
       },
       {
         href: "/settings/mein-pflegedienst",
-        label: "Einstellungen",
+        label: "Mein Pflegedienst",
         exact: false,
         icon: <Settings className="w-5 h-5 flex-shrink-0" />,
       },
@@ -134,12 +126,6 @@ const EXTENDED_NAV_GROUPS: NavGroup[] = [
     label: "VERWALTUNG",
     items: [
       {
-        href: "/mitarbeitende",
-        label: "Mitarbeiter",
-        exact: false,
-        icon: <Home className="w-5 h-5 flex-shrink-0" />,
-      },
-      {
         href: "/dienstplanung",
         label: "Dienstplan",
         exact: false,
@@ -158,14 +144,8 @@ const EXTENDED_NAV_GROUPS: NavGroup[] = [
         icon: <BarChart3 className="w-5 h-5 flex-shrink-0" />,
       },
       {
-        href: "/fuhrpark",
-        label: "Fuhrpark",
-        exact: false,
-        icon: <Truck className="w-5 h-5 flex-shrink-0" />,
-      },
-      {
         href: "/settings/mein-pflegedienst",
-        label: "Einstellungen",
+        label: "Mein Pflegedienst",
         exact: false,
         icon: <Settings className="w-5 h-5 flex-shrink-0" />,
       },

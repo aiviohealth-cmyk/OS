@@ -1,24 +1,27 @@
 "use client";
 
 import { AtmenderRing } from "@/components/atoms/AtmenderRing/AtmenderRing";
-import { Logo } from "@/components/atoms/Logo";
 import { useToast } from "@/components/ui/Toaster";
 import { Lock, MapPin, Shield } from "@/components/icons/lucide-compat";
-import { requestPasswordReset } from "@/lib/api/auth";
+import { requestPasswordReset, verifyResetCode } from "@/lib/api/auth";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { type FormEvent, useState } from "react";
 import styles from "./reset-password.module.css";
 
+type Tab = "email" | "code";
+
 export default function ResetPasswordPage() {
   const router = useRouter();
   const toast = useToast();
+  const [activeTab, setActiveTab] = useState<Tab>("email");
   const [email, setEmail] = useState("");
+  const [resetCode, setResetCode] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [submitted, setSubmitted] = useState(false);
 
-  async function handleSubmit(e: FormEvent) {
+  async function handleEmailSubmit(e: FormEvent) {
     e.preventDefault();
     setError(null);
     setLoading(true);
@@ -40,6 +43,34 @@ export default function ResetPasswordPage() {
         setError("Passwort-Reset fehlgeschlagen. Bitte E-Mail-Adresse prüfen.");
       }
     } finally {
+      setLoading(false);
+    }
+  }
+
+  async function handleCodeSubmit(e: FormEvent) {
+    e.preventDefault();
+    setError(null);
+    setLoading(true);
+
+    try {
+      const result = await verifyResetCode(resetCode.toUpperCase());
+      // Redirect to confirm page with reset token
+      router.push(
+        `/reset-password/confirm?token=${result.resetToken}&email=${encodeURIComponent(result.email)}&method=code`
+      );
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : null;
+      if (message === "CODE_NOT_FOUND") {
+        setError("Dieser Code existiert nicht. Bitte überprüfen Sie den Code.");
+      } else if (message === "CODE_EXPIRED") {
+        setError("Dieser Code ist abgelaufen. Bitte fordern Sie einen neuen Code an.");
+      } else if (message === "CODE_ALREADY_USED") {
+        setError("Dieser Code wurde bereits verwendet.");
+      } else if (message === "CONNECTION_ERROR") {
+        setError("Verbindungsfehler. Bitte erneut versuchen.");
+      } else {
+        setError("Ungültiger Code. Bitte überprüfen Sie die Eingabe.");
+      }
       setLoading(false);
     }
   }
@@ -177,44 +208,113 @@ export default function ResetPasswordPage() {
           <div className={styles["auth-card"]}>
             <div className={styles["title"]}>Passwort zurücksetzen</div>
 
+            {/* Tab Switcher */}
+            <div className={styles["tab-switcher"]} role="tablist">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeTab === "email"}
+                aria-controls="email-panel"
+                onClick={() => setActiveTab("email")}
+                className={`${styles["tab-btn"]} ${activeTab === "email" ? styles["tab-btn-active"] : ""}`}
+              >
+                Per E-Mail
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeTab === "code"}
+                aria-controls="code-panel"
+                onClick={() => setActiveTab("code")}
+                className={`${styles["tab-btn"]} ${activeTab === "code" ? styles["tab-btn-active"] : ""}`}
+              >
+                Einmal-Code
+              </button>
+            </div>
+
             {error && (
               <div className={styles["alert-error"]} role="alert">
                 {error}
               </div>
             )}
 
-            <form className={styles["auth-form"]} onSubmit={handleSubmit}>
-              <div className={styles["field"]}>
-                <label className={styles["field-label"]} htmlFor="email">
-                  E-Mail-Adresse
-                </label>
-                <div className={styles["input-wrap"]}>
-                  <input
-                    id="email"
-                    type="email"
-                    autoComplete="email"
-                    required
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="ihre.email@beispiel.de"
-                  />
+            {/* Email Tab */}
+            {activeTab === "email" && (
+              <form className={styles["auth-form"]} onSubmit={handleEmailSubmit}>
+                <div className={styles["field"]}>
+                  <label className={styles["field-label"]} htmlFor="email">
+                    E-Mail-Adresse
+                  </label>
+                  <div className={styles["input-wrap"]}>
+                    <input
+                      id="email"
+                      type="email"
+                      autoComplete="email"
+                      required
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder="ihre.email@beispiel.de"
+                    />
+                  </div>
+                  <p className={styles["field-hint"]}>
+                    Geben Sie die E-Mail-Adresse Ihres Kontos ein.
+                  </p>
                 </div>
-                <p className={styles["field-hint"]}>
-                  Geben Sie die E-Mail-Adresse Ihres Kontos ein.
-                </p>
-              </div>
 
-              <button type="submit" disabled={loading} className={styles["btn-primary"]}>
-                {loading ? "Wird gesendet…" : "Reset-E-Mail senden"}
-                <span className={styles["arrow"]}>→</span>
-              </button>
+                <button type="submit" disabled={loading} className={styles["btn-primary"]}>
+                  {loading ? "Wird gesendet…" : "Reset-E-Mail senden"}
+                  <span className={styles["arrow"]}>→</span>
+                </button>
 
-              <div className={styles["link-row"]}>
-                <Link href="/login" className={styles["field-link"]}>
-                  Zurück zur Anmeldung
-                </Link>
-              </div>
-            </form>
+                <div className={styles["link-row"]}>
+                  <Link href="/login" className={styles["field-link"]}>
+                    Zurück zur Anmeldung
+                  </Link>
+                </div>
+              </form>
+            )}
+
+            {/* Code Tab */}
+            {activeTab === "code" && (
+              <form className={styles["auth-form"]} onSubmit={handleCodeSubmit}>
+                <div className={styles["field"]}>
+                  <label className={styles["field-label"]} htmlFor="code">
+                    Einmal-Code
+                  </label>
+                  <div className={styles["input-wrap"]}>
+                    <input
+                      id="code"
+                      type="text"
+                      autoComplete="off"
+                      required
+                      value={resetCode}
+                      onChange={(e) => setResetCode(e.target.value.toUpperCase())}
+                      placeholder="8-ZEICHEN-CODE"
+                      maxLength={8}
+                      pattern="[A-Z0-9]{8}"
+                    />
+                  </div>
+                  <p className={styles["field-hint"]}>
+                    Geben Sie den 8-stelligen Code ein, den Sie von Ihrem Admin erhalten haben.
+                  </p>
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={loading || resetCode.length !== 8}
+                  className={styles["btn-primary"]}
+                >
+                  {loading ? "Wird geprüft…" : "Code prüfen"}
+                  <span className={styles["arrow"]}>→</span>
+                </button>
+
+                <div className={styles["link-row"]}>
+                  <Link href="/login" className={styles["field-link"]}>
+                    Zurück zur Anmeldung
+                  </Link>
+                </div>
+              </form>
+            )}
           </div>
         </div>
 

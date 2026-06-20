@@ -15,8 +15,7 @@ import {
   CalendarDays,
   BarChart3,
   Euro,
-  UserCheck,
-  Truck,
+  Settings,
 } from "lucide-react";
 import { HierarchyDropdown } from "@/components/molecules/HierarchyDropdown";
 
@@ -107,16 +106,10 @@ const NAV_GROUPS: NavGroup[] = [
         icon: <Euro className="w-5 h-5" />,
       },
       {
-        href: "/mitarbeitende",
-        label: "Mitarbeiter:innen",
+        href: "/settings/mein-pflegedienst",
+        label: "Mein Pflegedienst",
         exact: false,
-        icon: <UserCheck className="w-5 h-5" />,
-      },
-      {
-        href: "/fuhrpark",
-        label: "Fuhrpark",
-        exact: false,
-        icon: <Truck className="w-5 h-5" />,
+        icon: <Settings className="w-5 h-5" />,
       },
       {
         href: "/auswertungen",
@@ -140,16 +133,10 @@ const EXTENDED_NAV_GROUPS: NavGroup[] = [
         icon: <Euro className="w-5 h-5" />,
       },
       {
-        href: "/mitarbeitende",
-        label: "Mitarbeiter:innen",
+        href: "/settings/mein-pflegedienst",
+        label: "Mein Pflegedienst",
         exact: false,
-        icon: <UserCheck className="w-5 h-5" />,
-      },
-      {
-        href: "/fuhrpark",
-        label: "Fuhrpark",
-        exact: false,
-        icon: <Truck className="w-5 h-5" />,
+        icon: <Settings className="w-5 h-5" />,
       },
       {
         href: "/auswertungen",
