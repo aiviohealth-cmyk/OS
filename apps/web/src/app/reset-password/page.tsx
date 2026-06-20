@@ -242,7 +242,7 @@ export default function ResetPasswordPage() {
                 aria-selected={activeTab === "email"}
                 aria-controls="email-panel"
                 onClick={() => setActiveTab("email")}
-                className={`${styles["tab-btn"]} ${activeTab === "email" ? styles["tab-btn-active"] : ""}`}
+                className={`${styles["tab-btn"]}${activeTab === "email" ? ` ${styles["tab-btn-active"]}` : ""}`}
               >
                 Per E-Mail
               </button>
@@ -252,7 +252,7 @@ export default function ResetPasswordPage() {
                 aria-selected={activeTab === "code"}
                 aria-controls="code-panel"
                 onClick={() => setActiveTab("code")}
-                className={`${styles["tab-btn"]} ${activeTab === "code" ? styles["tab-btn-active"] : ""}`}
+                className={`${styles["tab-btn"]}${activeTab === "code" ? ` ${styles["tab-btn-active"]}` : ""}`}
               >
                 Einmal-Code
               </button>
