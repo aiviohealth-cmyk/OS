@@ -23,6 +23,7 @@ export function GenerateResetCodeModal({
   const [generatedCode, setGeneratedCode] = useState<string | null>(null);
   const [expiresAt, setExpiresAt] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+  const [showCloseWarning, setShowCloseWarning] = useState(false);
 
   const handleGenerate = async () => {
     setLoading(true);
@@ -71,7 +72,16 @@ export function GenerateResetCodeModal({
     setExpiresAt(null);
     setError(null);
     setCopied(false);
+    setShowCloseWarning(false);
     onClose();
+  };
+
+  const handleCloseWithWarning = () => {
+    if (generatedCode && !copied) {
+      setShowCloseWarning(true);
+    } else {
+      handleClose();
+    }
   };
 
   return (
@@ -112,6 +122,26 @@ export function GenerateResetCodeModal({
               </Button>
             </div>
           </>
+        ) : showCloseWarning ? (
+          <>
+            <div className="bg-amber-50 dark:bg-amber-950 border border-amber-200 dark:border-amber-800 rounded-lg p-4">
+              <p className="text-sm font-medium text-amber-800 dark:text-amber-200 mb-2">
+                Code wurde noch nicht kopiert!
+              </p>
+              <p className="text-sm text-amber-700 dark:text-amber-300">
+                Möchten Sie den Modal wirklich schließen, ohne den Code kopiert zu haben?
+              </p>
+            </div>
+
+            <div className="flex gap-2 pt-2">
+              <Button type="button" variant="ghost" onClick={() => setShowCloseWarning(false)}>
+                Zurück
+              </Button>
+              <Button type="button" variant="primary" onClick={handleClose}>
+                Trotzdem schließen
+              </Button>
+            </div>
+          </>
         ) : (
           <>
             <div className="bg-green-50 dark:bg-green-950 border border-green-200 dark:border-green-800 rounded-lg p-4">
@@ -143,6 +173,9 @@ export function GenerateResetCodeModal({
             </div>
 
             <div className="flex gap-2 pt-2">
+              <Button type="button" variant="ghost" onClick={handleCloseWithWarning}>
+                Schließen
+              </Button>
               <Button type="button" variant="primary" onClick={handleClose}>
                 Fertig
               </Button>
