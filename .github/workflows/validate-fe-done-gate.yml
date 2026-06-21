@@ -78,13 +78,24 @@ jobs:
       - name: Fire Paperclip FE-Done-Gate webhook
         if: steps.resolve.outputs.skip != 'true' && env.PAPERCLIP_FE_DONE_GATE_SECRET != ''
         run: |
+          # Wrap data in "payload" key so Paperclip embeds it in the execution
+          # issue description, enabling the CTO routine handler to read source
+          # (especially "fe_agent_predone" which triggers SET_DONE=1 for atomic
+          # done-transition). Top-level fields kept for backwards compatibility.
           PAYLOAD=$(cat <<EOF
           {
             "issueIdentifier": "${{ steps.resolve.outputs.issue_id }}",
             "prNumber": ${{ steps.resolve.outputs.pr_number }},
             "sha": "${{ steps.resolve.outputs.sha }}",
             "source": "${{ steps.resolve.outputs.source }}",
-            "branch": "${{ steps.resolve.outputs.branch }}"
+            "branch": "${{ steps.resolve.outputs.branch }}",
+            "payload": {
+              "issueIdentifier": "${{ steps.resolve.outputs.issue_id }}",
+              "prNumber": ${{ steps.resolve.outputs.pr_number }},
+              "sha": "${{ steps.resolve.outputs.sha }}",
+              "source": "${{ steps.resolve.outputs.source }}",
+              "branch": "${{ steps.resolve.outputs.branch }}"
+            }
           }
           EOF
           )
