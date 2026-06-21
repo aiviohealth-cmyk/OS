@@ -90,6 +90,27 @@ interface PunktwerteFormData {
   gueltigAb: string;
 }
 
+interface ImpactPreviewEntry {
+  id: string;
+  name: string;
+  kuerzel: string;
+  punkte: number;
+  aktuellerPreis: number;
+  neuerPreis: number;
+  deltaAbs: number;
+  deltaProzent: number;
+}
+
+interface ImpactPreviewData {
+  data: ImpactPreviewEntry[];
+  meta: {
+    sgbTyp: string;
+    punktwert: number;
+    gueltigAb: string;
+    count: number;
+  };
+}
+
 type Tab = "organisation" | "leistungen" | "fuhrpark" | "mitarbeiter";
 
 // ─── Logo Preview with Fallback ─────────────────────────────────────────────
@@ -1457,6 +1478,233 @@ function formatPunktwert(centX10000: number): string {
   }).format(euro);
 }
 
+function formatPriceEuro(cents: number): string {
+  const euro = cents / 100;
+  return new Intl.NumberFormat("de-DE", {
+    style: "currency",
+    currency: "EUR",
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).format(euro);
+}
+
+function InlineImpactPreview({
+  sgbTyp,
+  punktwertEur,
+  gueltigAb,
+}: {
+  sgbTyp: "XI" | "V";
+  punktwertEur: string;
+  gueltigAb: string;
+}) {
+  const [previewData, setPreviewData] = useState<ImpactPreviewData | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [expanded, setExpanded] = useState(false);
+  const [sortConfig, setSortConfig] = useState<{
+    key: keyof ImpactPreviewEntry;
+    direction: "asc" | "desc";
+  } | null>(null);
+
+  // Debounced fetch of impact preview
+  useEffect(() => {
+    if (!punktwertEur || !gueltigAb) {
+      setPreviewData(null);
+      return;
+    }
+
+    const punktwertCentX10000 = Math.round(
+      Number.parseFloat(punktwertEur.replace(",", ".")) * 10000
+    );
+
+    if (Number.isNaN(punktwertCentX10000)) {
+      setPreviewData(null);
+      return;
+    }
+
+    const fetchPreview = async () => {
+      setLoading(true);
+      try {
+        const params = new URLSearchParams({
+          punktwert: punktwertCentX10000.toString(),
+          gueltigAb,
+        });
+        const result = await apiClient.get<ImpactPreviewData>(
+          `/api/v1/leistungskatalog/${sgbTyp}/impact-preview?${params}`
+        );
+        setPreviewData(result);
+      } catch (error) {
+        console.error("Failed to fetch impact preview:", error);
+        setPreviewData(null);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    const debounceTimer = setTimeout(fetchPreview, 300);
+    return () => clearTimeout(debounceTimer);
+  }, [sgbTyp, punktwertEur, gueltigAb]);
+
+  const handleSort = (key: keyof ImpactPreviewEntry) => {
+    setSortConfig((prev) => {
+      if (prev?.key === key) {
+        return { key, direction: prev.direction === "asc" ? "desc" : "asc" };
+      }
+      return { key, direction: "asc" };
+    });
+  };
+
+  const getSortedData = () => {
+    if (!previewData?.data) return [];
+
+    const sorted = [...previewData.data];
+    if (sortConfig) {
+      sorted.sort((a, b) => {
+        const aVal = a[sortConfig.key];
+        const bVal = b[sortConfig.key];
+        if (aVal < bVal) return sortConfig.direction === "asc" ? -1 : 1;
+        if (aVal > bVal) return sortConfig.direction === "asc" ? 1 : -1;
+        return 0;
+      });
+    }
+    return sorted;
+  };
+
+  const sortedData = getSortedData();
+  const displayedData = expanded ? sortedData : sortedData.slice(0, 6);
+  const showAll = sortedData.length > 6;
+
+  // Calculate summary stats
+  const totalIncrease = sortedData.filter((d) => d.deltaAbs > 0).length;
+  const totalDecrease = sortedData.filter((d) => d.deltaAbs < 0).length;
+  const totalUnchanged = sortedData.filter((d) => d.deltaAbs === 0).length;
+  const avgDelta =
+    sortedData.length > 0
+      ? sortedData.reduce((sum, d) => sum + Math.abs(d.deltaProzent), 0) / sortedData.length
+      : 0;
+
+  return (
+    <div className="space-y-3">
+      <div className="text-xs text-gray-500">
+        {loading ? (
+          <div className="py-4 text-center">Berechne Auswirkung...</div>
+        ) : previewData?.data ? (
+          <>
+            <div className="flex items-center gap-2 mb-2">
+              <span className="font-medium text-gray-700 dark:text-gray-300">Zusammenfassung:</span>
+              <span className="text-orange-600">{totalIncrease} Erhöhungen</span>
+              <span className="text-gray-400">|</span>
+              <span className="text-green-600">{totalDecrease} Senkungen</span>
+              <span className="text-gray-400">|</span>
+              <span className="text-gray-500">{totalUnchanged} unverändert</span>
+              <span className="text-gray-400">|</span>
+              <span className="text-gray-600">Ø Delta: {avgDelta.toFixed(2)}%</span>
+            </div>
+
+            <div className="overflow-x-auto">
+              <table className="min-w-full text-xs">
+                <thead>
+                  <tr className="border-b border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800">
+                    <th
+                      className="text-left px-2 py-1.5 font-medium text-gray-600 dark:text-gray-400 cursor-pointer hover:text-gray-900 dark:hover:text-gray-200"
+                      onClick={() => handleSort("kuerzel")}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter" || e.key === " ") {
+                          handleSort("kuerzel");
+                        }
+                      }}
+                    >
+                      <span className="flex items-center gap-1">
+                        Leistung
+                        <svg
+                          className="w-3 h-3 text-gray-400"
+                          fill="none"
+                          stroke="currentColor"
+                          viewBox="0 0 24 24"
+                          aria-hidden="true"
+                        >
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            strokeWidth={2}
+                            d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4"
+                          />
+                        </svg>
+                      </span>
+                    </th>
+                    <th className="text-right px-2 py-1.5 font-medium text-gray-600 dark:text-gray-400">
+                      Punkte
+                    </th>
+                    <th className="text-right px-2 py-1.5 font-medium text-gray-600 dark:text-gray-400">
+                      Aktuell
+                    </th>
+                    <th className="text-right px-2 py-1.5 font-medium text-gray-600 dark:text-gray-400">
+                      Neu ab {gueltigAb}
+                    </th>
+                    <th className="text-right px-2 py-1.5 font-medium text-gray-600 dark:text-gray-400">
+                      Delta
+                    </th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-gray-100 dark:divide-gray-800 bg-white dark:bg-gray-900">
+                  {displayedData.map((entry) => {
+                    const deltaColor =
+                      entry.deltaAbs > 0
+                        ? "text-orange-600"
+                        : entry.deltaAbs < 0
+                          ? "text-green-600"
+                          : "text-gray-400";
+                    const deltaSign = entry.deltaAbs > 0 ? "+" : "";
+
+                    return (
+                      <tr
+                        key={entry.id}
+                        className="hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors"
+                      >
+                        <td className="px-2 py-1.5">
+                          <div className="font-mono text-gray-500 text-xs">{entry.kuerzel}</div>
+                          <div className="truncate max-w-xs">{entry.name}</div>
+                        </td>
+                        <td className="text-right px-2 py-1.5 text-gray-600 dark:text-gray-400">
+                          {entry.punkte}
+                        </td>
+                        <td className="text-right px-2 py-1.5 text-gray-600 dark:text-gray-400">
+                          {formatPriceEuro(entry.aktuellerPreis)}
+                        </td>
+                        <td className="text-right px-2 py-1.5 font-medium text-gray-900 dark:text-gray-50">
+                          {formatPriceEuro(entry.neuerPreis)}
+                        </td>
+                        <td className="text-right px-2 py-1.5">
+                          <div className={deltaColor}>
+                            {deltaSign}
+                            {entry.deltaAbs.toFixed(2)} € ({deltaSign}
+                            {entry.deltaProzent.toFixed(1)}%)
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+
+            {showAll && (
+              <button
+                type="button"
+                onClick={() => setExpanded(!expanded)}
+                className="text-xs text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300 font-medium"
+              >
+                {expanded ? "Weniger anzeigen" : `Alle ${sortedData.length} anzeigen`}
+              </button>
+            )}
+          </>
+        ) : (
+          <div className="py-4 text-center text-gray-400">Keine Vorschau verfügbar</div>
+        )}
+      </div>
+    </div>
+  );
+}
+
 function PunktwerteDialog({
   isOpen,
   onClose,
@@ -1558,6 +1806,21 @@ function PunktwerteDialog({
           step="0.0001"
         />
         <p className="text-xs text-gray-500">Beispiel: 0,0352 EUR entspricht 352 Cent x10000</p>
+
+        {/* Inline Impact Preview */}
+        {form.punktwertEur && form.gueltigAb && (
+          <div className="pt-2 border-t border-gray-200 dark:border-gray-700">
+            <h4 className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+              Preisauswirkung auf Leistungen:
+            </h4>
+            <InlineImpactPreview
+              sgbTyp={form.sgbTyp}
+              punktwertEur={form.punktwertEur}
+              gueltigAb={form.gueltigAb}
+            />
+          </div>
+        )}
+
         {error && <p className="text-sm text-red-600 dark:text-red-400">{error}</p>}
       </form>
     </Modal>
