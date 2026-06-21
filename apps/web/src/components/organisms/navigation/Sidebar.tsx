@@ -5,7 +5,7 @@ import { ROLES } from "@/lib/auth";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import {
   LayoutDashboard,
   Sun,
@@ -176,13 +176,6 @@ export function Sidebar() {
   const handleMouseLeave = () => {
     setIsExpanded(false);
   };
-
-  useEffect(() => {
-    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (prefersReducedMotion) {
-      setIsExpanded(false);
-    }
-  }, []);
 
   return (
     <aside
