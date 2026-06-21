@@ -9,7 +9,7 @@ import { useState, useEffect } from "react";
 import {
   LayoutDashboard,
   CalendarCheck,
-  Heart,
+  Users,
   Navigation,
   ClipboardCheck,
   Pill,
@@ -22,6 +22,7 @@ import {
   TrendingUp,
 } from "lucide-react";
 import { HierarchyDropdown } from "@/components/molecules/HierarchyDropdown";
+import { useTenant } from "@/contexts/TenantContext";
 
 interface NavItem {
   href: string;
@@ -60,7 +61,7 @@ const NAV_GROUPS: NavGroup[] = [
         href: "/klienten",
         label: "Klient:innen",
         exact: false,
-        icon: <Heart className="w-5 h-5" />,
+        icon: <Users className="w-5 h-5" />,
       },
       {
         href: "/meine-touren",
@@ -136,6 +137,9 @@ const NAV_GROUPS: NavGroup[] = [
   },
 ];
 
+// Groups that need separators after them (in collapsed mode)
+const GROUPS_WITH_SEPARATOR = ["ÜBERSICHT", "PFLEGE", "PLANUNG"];
+
 const EXTENDED_NAV_GROUPS: NavGroup[] = [
   ...NAV_GROUPS.slice(0, 3),
   {
@@ -172,6 +176,7 @@ const EXTENDED_NAV_GROUPS: NavGroup[] = [
 export function Sidebar() {
   const pathname = usePathname();
   const { user } = useAuth();
+  const { activeTenant } = useTenant();
   const [isExpanded, setIsExpanded] = useState(false);
   const [isOnline, setIsOnline] = useState(true);
   const [pingMs, setPingMs] = useState<number | null>(null);
@@ -179,9 +184,8 @@ export function Sidebar() {
   const isExtended = user && (user.role === ROLES.GF || user.role === ROLES.PDL);
   const groups = isExtended ? EXTENDED_NAV_GROUPS : NAV_GROUPS;
 
-  const initials = user
-    ? `${user.firstName?.[0] ?? ""}${user.lastName?.[0] ?? ""}`.toUpperCase()
-    : "PF";
+  const mandantName = activeTenant?.name || "Pflegedienst";
+  const mandantInitials = getMandantInitials(mandantName);
 
   const handleMouseEnter = () => {
     setIsExpanded(true);
@@ -227,19 +231,22 @@ export function Sidebar() {
         </div>
       )}
 
-      {/* Collapsed state: Avatar with initials */}
+      {/* Collapsed state: Mandant Avatar with initials */}
       {!isExpanded && (
         <div className="h-16 flex items-center justify-center border-b border-gray-200 dark:border-[var(--surface-overlay)]">
-          <div className="w-8 h-8 rounded-md bg-[#0066CC] flex items-center justify-center text-white text-[11px] font-semibold">
-            {initials}
+          <div
+            className="w-8 h-8 rounded-md bg-[#0066CC] flex items-center justify-center text-white text-[11px] font-semibold cursor-pointer"
+            title={mandantName}
+          >
+            {mandantInitials}
           </div>
         </div>
       )}
 
       {/* Navigation Groups */}
       <nav className="flex-1 overflow-y-auto scrollbar-thin scrollbar-thumb-gray-400 dark:scrollbar-thumb-gray-600 scrollbar-track-transparent py-3">
-        {groups.map((group) => (
-          <div key={group.label} className="mb-2">
+        {groups.map((group, index) => (
+          <div key={group.label}>
             {/* Group label - only visible when expanded */}
             {isExpanded && (
               <h3 className="px-4 mb-1 text-[10px] font-semibold text-gray-500 uppercase tracking-wider">
@@ -277,6 +284,10 @@ export function Sidebar() {
                 );
               })}
             </ul>
+            {/* Separator after group if needed (collapsed mode only) */}
+            {!isExpanded && GROUPS_WITH_SEPARATOR.includes(group.label) && (
+              <div className="mx-3 my-3 border-t border-neutral-200" aria-hidden="true" />
+            )}
           </div>
         ))}
       </nav>
@@ -303,4 +314,17 @@ export function Sidebar() {
 function isActive(pathname: string | null, href: string, exact: boolean): boolean {
   if (!pathname) return false;
   return exact ? pathname === href : pathname.startsWith(href);
+}
+
+function getMandantInitials(name: string): string {
+  const trimmed = name.trim();
+  const words = trimmed.split(/\s+/);
+  if (words.length >= 2) {
+    const firstWord = words[0];
+    const secondWord = words[1];
+    if (firstWord && secondWord && firstWord[0] && secondWord[0]) {
+      return (firstWord[0] + secondWord[0]).toUpperCase();
+    }
+  }
+  return trimmed.slice(0, 2).toUpperCase();
 }
