@@ -5,6 +5,7 @@ import { UserMenu } from "@/components/organisms/UserMenu";
 import { SearchBar } from "@/components/organisms/SearchBar";
 import { Bell, Menu, MessageCircle, Users } from "lucide-react";
 import { usePathname } from "next/navigation";
+import Link from "next/link";
 
 interface TopBarProps {
   onMenuOpen?: () => void;
@@ -35,9 +36,20 @@ export function TopBar({ onMenuOpen }: TopBarProps) {
         </button>
       </header>
 
-      {/* Desktop TopBar — hidden on mobile */}
-      <header className="h-16 border-b border-gray-200 dark:border-[var(--surface-overlay)] bg-white dark:bg-[var(--surface-raised)] shrink-0 hidden md:flex px-6 gap-4">
-        {/* Main Column */}
+      {/* Desktop TopBar — full viewport width, 60px height, fixed position */}
+      <header className="h-[60px] fixed top-0 left-0 right-0 bg-white dark:bg-[var(--surface-raised)] border-b border-gray-200 dark:border-[var(--surface-overlay)] z-[50] hidden md:flex items-center px-6 gap-4">
+        {/* Logo - left aligned, 32px height, vertically centered */}
+        <div className="flex-shrink-0">
+          <Link href="/dashboard">
+            <img
+              src="https://aivio.health/brand/logo.png"
+              alt="AIvio care"
+              className="h-8 w-auto"
+            />
+          </Link>
+        </div>
+
+        {/* Main Content Area */}
         <div className="flex-1 flex items-center gap-4">
           {/* Full-width Search Input */}
           <SearchBar />

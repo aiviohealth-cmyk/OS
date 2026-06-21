@@ -5,6 +5,7 @@ import { ROLES } from "@/lib/auth";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
+import { useState, useEffect } from "react";
 import {
   LayoutDashboard,
   Sun,
@@ -163,41 +164,55 @@ const EXTENDED_NAV_GROUPS: NavGroup[] = [
 export function Sidebar() {
   const pathname = usePathname();
   const { user } = useAuth();
+  const [isExpanded, setIsExpanded] = useState(true);
 
   const isExtended = user && (user.role === ROLES.GF || user.role === ROLES.PDL);
   const groups = isExtended ? EXTENDED_NAV_GROUPS : NAV_GROUPS;
 
-  const initials = user
-    ? `${user.firstName?.[0] ?? ""}${user.lastName?.[0] ?? ""}`.toUpperCase()
-    : "?";
+  const handleMouseEnter = () => {
+    setIsExpanded(true);
+  };
+
+  const handleMouseLeave = () => {
+    setIsExpanded(false);
+  };
+
+  useEffect(() => {
+    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (prefersReducedMotion) {
+      setIsExpanded(false);
+    }
+  }, []);
 
   return (
-    <aside className="w-[var(--sidebar-width)] h-screen sticky top-0 bg-white dark:bg-[var(--surface-raised)] border-r border-gray-200 dark:border-[var(--surface-overlay)] flex flex-col shrink-0">
-      {/* 
-        App-Chrome Deltas (GRAAAAAA-5869):
-        D1: Logo at top of Sidebar (first element)
-        D3: Mandantenwahl directly under Logo
-        D4: No Profile-Block in Sidebar footer (Profile only in header UserMenu)
-      */}
-      {/* D1: Logo at top of Sidebar */}
-      <div className="h-14 px-4 border-b border-gray-200 dark:border-[var(--surface-overlay)] flex items-center shrink-0">
-        <Link href="/dashboard">
-          <img src="/logo.png" alt="AIvio care" className="h-8 w-auto" />
-        </Link>
-      </div>
-
-      {/* D3: Mandantenwahl under Logo */}
-      <div className="px-4 py-3 border-b border-gray-200 dark:border-[var(--surface-overlay)]">
-        <HierarchyDropdown />
-      </div>
+    <aside
+      className={`fixed top-[60px] left-0 bottom-0 bg-white dark:bg-[var(--surface-raised)] border-r border-gray-200 dark:border-[var(--surface-overlay)] z-40 transition-all duration-200 ease-in-out ${
+        isExpanded ? "w-[240px]" : "w-[64px]"
+      }`}
+      onMouseEnter={handleMouseEnter}
+      onMouseLeave={handleMouseLeave}
+      aria-expanded={isExpanded}
+      style={{
+        transition: "width 200ms ease-in-out",
+      }}
+    >
+      {/* HierarchyDropdown - only visible when expanded */}
+      {isExpanded && (
+        <div className="px-4 py-3 border-b border-gray-200 dark:border-[var(--surface-overlay)]">
+          <HierarchyDropdown />
+        </div>
+      )}
 
       {/* Navigation Groups */}
       <nav className="flex-1 overflow-y-auto py-4">
         {groups.map((group) => (
           <div key={group.label} className="mb-4">
-            <h3 className="px-4 mb-2 text-xs font-semibold text-gray-500 uppercase tracking-wider">
-              {group.label}
-            </h3>
+            {/* Group label - only visible when expanded */}
+            {isExpanded && (
+              <h3 className="px-4 mb-2 text-xs font-semibold text-gray-500 uppercase tracking-wider">
+                {group.label}
+              </h3>
+            )}
             <ul>
               {group.items.map((item) => {
                 const active = isActive(pathname, item.href, item.exact ?? false);
@@ -206,14 +221,20 @@ export function Sidebar() {
                     <Link
                       href={item.href}
                       aria-current={active ? "page" : undefined}
-                      className={`flex items-center gap-3 h-11 px-4 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-[var(--brand-ink)] focus-visible:outline-offset-2 focus-visible:rounded-sm ${
+                      aria-label={item.label}
+                      title={!isExpanded ? item.label : undefined}
+                      className={`flex items-center gap-3 h-11 transition-colors focus-visible:outline-2 focus-visible:outline-[var(--brand-ink)] focus-visible:outline-offset-2 focus-visible:rounded-sm ${
+                        isExpanded ? "px-4" : "justify-center px-0"
+                      } ${
                         active
                           ? "bg-brand-mist text-brand-ink dark:text-gray-100 border-l-[3px] border-brand-ink"
                           : "text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-[var(--surface-overlay)] border-l-[3px] border-transparent"
                       }`}
                     >
-                      {item.icon && <span className="shrink-0">{item.icon}</span>}
-                      {item.label}
+                      {item.icon && (
+                        <span className={`${!isExpanded ? "mx-auto" : ""}`}>{item.icon}</span>
+                      )}
+                      {isExpanded && item.label}
                     </Link>
                   </li>
                 );

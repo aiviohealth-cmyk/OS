@@ -7,6 +7,7 @@ import { Card, CardContent, CardHeader } from "@/components/molecules/Card";
 import { Modal } from "@/components/molecules/Modal";
 import { ToggleSwitch } from "@/components/ui/ToggleSwitch";
 import { StaffList } from "@/components/screens/StaffList";
+import { AivioDatePicker } from "@/components/ui/AivioDatePicker";
 import { apiClient } from "@/lib/api/client";
 import { type VehicleDriverAssignment, type VehicleLogbookEntry, tourAPI } from "@/lib/api/tours";
 import { Suspense, useCallback, useEffect, useState } from "react";
@@ -830,6 +831,24 @@ function LeistungenTab({ onSaved }: { onSaved: (msg: string) => void }) {
     }
   }
 
+  async function handleActivateAllLeistungen(grundlagenTyp: "sgb_xi" | "sgb_v" | "privat") {
+    const response = await apiClient.post<{ activatedCount: number; total: number }>(
+      "/api/v1/settings/tenant/leistungskomplexe/activate-all",
+      {
+        grundlagenTyp,
+      }
+    );
+
+    // Reload Leistungskomplexe to reflect activated state
+    const updatedItems = await apiClient.get<Leistungskomplex[]>(
+      "/api/v1/settings/tenant/leistungskomplexe"
+    );
+    setItems(updatedItems);
+    setDirty(true);
+
+    return response;
+  }
+
   function handlePrivatleistungSaved() {
     setShowPrivatleistungModal(null);
     apiClient
@@ -970,12 +989,34 @@ function LeistungenTab({ onSaved }: { onSaved: (msg: string) => void }) {
               <div key={lg.key} className="flex items-center gap-3">
                 <ToggleSwitch
                   checked={leistungsgrundlagen[lg.key]}
-                  onCheckedChange={() =>
+                  onCheckedChange={async () => {
+                    const newValue = !leistungsgrundlagen[lg.key];
+
+                    // Update state first
                     setLeistungsgrundlagen((prev) => ({
                       ...prev,
-                      [lg.key]: !prev[lg.key],
-                    }))
-                  }
+                      [lg.key]: newValue,
+                    }));
+
+                    // If toggling ON, activate all Leistungskomplexe of this type
+                    if (newValue && lg.key !== "privat") {
+                      try {
+                        const result = await handleActivateAllLeistungen(lg.key);
+                        if (result) {
+                          onSaved(
+                            `Alle ${result.activatedCount} ${result.activatedCount === 1 ? "Leistung" : "Leistungen"} aktiviert`
+                          );
+                        }
+                      } catch (error) {
+                        // Rollback on error
+                        setLeistungsgrundlagen((prev) => ({
+                          ...prev,
+                          [lg.key]: false,
+                        }));
+                        onSaved("Fehler beim Aktivieren. Bitte erneut versuchen.");
+                      }
+                    }
+                  }}
                 />
                 <span className="text-sm text-gray-700 dark:text-gray-300">{lg.label}</span>
               </div>
@@ -1456,11 +1497,10 @@ function PunktwerteDialog({
             <option value="V">SGB V – Krankenversicherung</option>
           </select>
         </div>
-        <Input
+        <AivioDatePicker
           label="Gültig ab"
-          type="date"
-          value={form.gueltigAb}
-          onChange={(e) => set("gueltigAb", e.target.value)}
+          value={form.gueltigAb ? new Date(form.gueltigAb) : null}
+          onChange={(date) => set("gueltigAb", date?.toISOString().split("T")[0] || "")}
         />
         <Input
           label="Punktwert in EUR"
@@ -2295,28 +2335,27 @@ function FuhrparkTab({ onSaved }: { onSaved: (msg: string) => void }) {
                 </select>
               </div>
               <div>
-                <label htmlFor="driver-valid-from" className="block text-sm font-medium mb-1">
-                  Gültig ab
-                </label>
-                <input
-                  id="driver-valid-from"
-                  type="date"
-                  value={driverForm.validFrom}
-                  onChange={(e) => setDriverForm({ ...driverForm, validFrom: e.target.value })}
-                  className="w-full border rounded px-3 py-2"
-                  required
+                <AivioDatePicker
+                  label="Gültig ab"
+                  value={driverForm.validFrom ? new Date(driverForm.validFrom) : null}
+                  onChange={(date) =>
+                    setDriverForm({
+                      ...driverForm,
+                      validFrom: date?.toISOString().split("T")[0] || "",
+                    })
+                  }
                 />
               </div>
               <div>
-                <label htmlFor="driver-valid-to" className="block text-sm font-medium mb-1">
-                  Gültig bis (optional)
-                </label>
-                <input
-                  id="driver-valid-to"
-                  type="date"
-                  value={driverForm.validTo}
-                  onChange={(e) => setDriverForm({ ...driverForm, validTo: e.target.value })}
-                  className="w-full border rounded px-3 py-2"
+                <AivioDatePicker
+                  label="Gültig bis (optional)"
+                  value={driverForm.validTo ? new Date(driverForm.validTo) : null}
+                  onChange={(date) =>
+                    setDriverForm({
+                      ...driverForm,
+                      validTo: date?.toISOString().split("T")[0] || "",
+                    })
+                  }
                 />
               </div>
               <div>
