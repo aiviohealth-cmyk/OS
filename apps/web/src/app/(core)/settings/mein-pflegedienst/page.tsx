@@ -1468,7 +1468,7 @@ function PunktwerteDialog({
           value={form.punktwertEur}
           onChange={(e) => set("punktwertEur", e.target.value)}
           placeholder="0,0352"
-          step="0,0001"
+          step="0.0001"
         />
         <p className="text-xs text-gray-500">Beispiel: 0,0352 EUR entspricht 352 Cent x10000</p>
         {error && <p className="text-sm text-red-600 dark:text-red-400">{error}</p>}
