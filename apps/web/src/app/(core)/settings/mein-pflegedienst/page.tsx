@@ -1556,11 +1556,13 @@ function InlineImpactPreview({
   const getSortedData = () => {
     if (!previewData?.data) return [];
 
-    // Deduplicate by id - keep first occurrence
+    // Deduplicate by (kuerzel, aktuellerPreis) - keep first occurrence
+    // Backend may return same Leistung with different UUIDs, so we dedup by content
     const uniqueMap = new Map<string, ImpactPreviewEntry>();
     for (const item of previewData.data) {
-      if (!uniqueMap.has(item.id)) {
-        uniqueMap.set(item.id, item);
+      const key = `${item.kuerzel}::${item.aktuellerPreis}`;
+      if (!uniqueMap.has(key)) {
+        uniqueMap.set(key, item);
       }
     }
     const uniqueData = Array.from(uniqueMap.values());
@@ -1856,6 +1858,28 @@ function PunktwerteDialog({
           value={form.gueltigAb ? new Date(form.gueltigAb) : null}
           onChange={(date) => set("gueltigAb", date?.toISOString().split("T")[0] || "")}
         />
+        {form.gueltigAb && new Date(form.gueltigAb) < new Date() && (
+          <div className="flex items-center gap-2 p-3 bg-red-50 border border-red-200 rounded-lg text-sm text-red-700">
+            <svg
+              className="w-4 h-4 flex-shrink-0"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
+              />
+            </svg>
+            <span>
+              Das gewählte Datum liegt in der Vergangenheit. Rückwirkende Punktwertänderungen können
+              Abrechnungsfehler verursachen.
+            </span>
+          </div>
+        )}
         <Input
           label="Punktwert in EUR"
           type="number"
