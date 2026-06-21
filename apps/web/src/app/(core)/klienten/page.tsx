@@ -1484,16 +1484,10 @@ function PflegerischeInfoSection({
     }
   };
 
-  const status: AccordionStatus =
-    localKlient.notes || (localKlient.diagnosen && localKlient.diagnosen.length > 0)
-      ? "complete"
-      : "empty";
-
   return (
     <AccordionSection
       id="klinische-informationen"
       title="Pflegerische Informationen & Diagnosen"
-      status={status}
       isOpen={isOpen}
       onToggle={onToggle}
     >
