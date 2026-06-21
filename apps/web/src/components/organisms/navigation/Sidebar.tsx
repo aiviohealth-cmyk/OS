@@ -186,15 +186,12 @@ export function Sidebar() {
 
   return (
     <aside
-      className={`fixed top-[60px] left-0 bottom-0 bg-white dark:bg-[var(--surface-raised)] border-r border-gray-200 dark:border-[var(--surface-overlay)] z-40 transition-all duration-200 ease-in-out ${
+      className={`fixed top-[60px] left-0 bottom-0 bg-white dark:bg-[var(--surface-raised)] border-r border-gray-200 dark:border-[var(--surface-overlay)] z-40 transition-[width] duration-200 ease-in-out motion-reduce:transition-none ${
         isExpanded ? "w-[240px]" : "w-[64px]"
       }`}
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
       aria-expanded={isExpanded}
-      style={{
-        transition: "width 200ms ease-in-out",
-      }}
     >
       {/* HierarchyDropdown - only visible when expanded */}
       {isExpanded && (

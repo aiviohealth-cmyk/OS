@@ -174,10 +174,12 @@ function OrgTab({
   tenant,
   onSaved,
   onTenantUpdate,
+  onDirtyChange,
 }: {
   tenant: TenantData | null;
   onSaved: (msg: string) => void;
   onTenantUpdate: (updatedTenant: TenantData) => void;
+  onDirtyChange: (dirty: boolean) => void;
 }) {
   const cfg = tenant?.config;
   const [form, setForm] = useState({
@@ -226,6 +228,10 @@ function OrgTab({
       form.email !== initialSnapshot.email ||
       form.datenschutzbeauftragterName !== initialSnapshot.datenschutzbeauftragterName ||
       form.datenschutzbeauftragterEmail !== initialSnapshot.datenschutzbeauftragterEmail);
+
+  useEffect(() => {
+    onDirtyChange(isDirty);
+  }, [isDirty, onDirtyChange]);
 
   useEffect(() => {
     if (tenant) {
@@ -549,8 +555,8 @@ function OrgTab({
       <div className="flex items-center justify-end gap-3">
         {isDirty && (
           <output aria-live="polite" className="flex items-center gap-1.5 text-sm">
-            <span className="w-2 h-2 rounded-full bg-[var(--color-warning)]" />
-            <span className="text-amber-800 dark:text-amber-400 font-medium">
+            <span className="w-2 h-2 rounded-full bg-[var(--status-warning-text-light)] dark:bg-[var(--status-warning-text-dark)]" />
+            <span className="text-[var(--status-warning-text-light)] dark:text-[var(--status-warning-text-dark)] font-medium">
               Nicht gespeicherte Änderungen
             </span>
           </output>
@@ -566,6 +572,47 @@ function OrgTab({
         </Button>
       </div>
     </form>
+  );
+}
+
+// ─── Unsaved Changes Modal ───────────────────────────────────────────────────
+
+function UnsavedChangesModal({
+  isOpen,
+  onConfirm,
+  onCancel,
+}: {
+  isOpen: boolean;
+  onConfirm: () => void;
+  onCancel: () => void;
+}) {
+  if (!isOpen) return null;
+
+  return (
+    <Modal
+      isOpen={isOpen}
+      onClose={onCancel}
+      title="Nicht gespeicherte Änderungen"
+      footer={
+        <div className="flex gap-2 justify-end">
+          <Button
+            type="button"
+            variant="secondary"
+            onClick={onConfirm}
+            aria-label="Verwerfen und weiter"
+          >
+            Verwerfen und weiter
+          </Button>
+          <Button type="button" variant="primary" onClick={onCancel} aria-label="Zurück" autoFocus>
+            Zurück
+          </Button>
+        </div>
+      }
+    >
+      <p className="text-sm text-gray-600 dark:text-gray-400">
+        Sie haben nicht gespeicherte Änderungen. Möchten Sie den Reiter wirklich verlassen?
+      </p>
+    </Modal>
   );
 }
 
@@ -2421,6 +2468,36 @@ function MeinPflegedienstContent({
 
   const clearToast = useCallback(() => setToast(null), []);
 
+  // Unsaved changes guard state
+  const [pendingTab, setPendingTab] = useState<Tab | null>(null);
+  const [showUnsavedModal, setShowUnsavedModal] = useState(false);
+  const [orgDirty, setOrgDirty] = useState(false);
+
+  const handleTabChange = useCallback(
+    (newTab: Tab) => {
+      if (orgDirty && newTab !== activeTab) {
+        setPendingTab(newTab);
+        setShowUnsavedModal(true);
+      } else {
+        setActiveTab(newTab);
+      }
+    },
+    [orgDirty, activeTab]
+  );
+
+  const handleConfirmLeave = useCallback(() => {
+    setShowUnsavedModal(false);
+    if (pendingTab) {
+      setActiveTab(pendingTab);
+      setPendingTab(null);
+    }
+  }, [pendingTab]);
+
+  const handleCancelLeave = useCallback(() => {
+    setShowUnsavedModal(false);
+    setPendingTab(null);
+  }, []);
+
   return (
     <div className="max-w-2xl mx-auto px-4 py-6 space-y-0">
       <div className="mb-6">
@@ -2431,7 +2508,7 @@ function MeinPflegedienstContent({
       </div>
 
       <div className="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-700">
-        <TabBar active={activeTab} onChange={setActiveTab} />
+        <TabBar active={activeTab} onChange={handleTabChange} />
 
         <div className="p-4 md:p-6">
           {activeTab === "organisation" &&
@@ -2444,6 +2521,7 @@ function MeinPflegedienstContent({
                 onTenantUpdate={(updatedTenant) => {
                   setTenant(updatedTenant);
                 }}
+                onDirtyChange={setOrgDirty}
               />
             ))}
           {activeTab === "leistungen" && <LeistungenTab onSaved={setToast} />}
@@ -2453,6 +2531,12 @@ function MeinPflegedienstContent({
       </div>
 
       {toast && <Toast message={toast} onDone={clearToast} />}
+
+      <UnsavedChangesModal
+        isOpen={showUnsavedModal}
+        onConfirm={handleConfirmLeave}
+        onCancel={handleCancelLeave}
+      />
     </div>
   );
 }
