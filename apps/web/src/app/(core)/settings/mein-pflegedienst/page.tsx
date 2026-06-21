@@ -1858,7 +1858,7 @@ function PunktwerteDialog({
           value={form.gueltigAb ? new Date(form.gueltigAb) : null}
           onChange={(date) => set("gueltigAb", date?.toISOString().split("T")[0] || "")}
         />
-        {form.gueltigAb && new Date(form.gueltigAb) < new Date() && (
+        {form.gueltigAb && form.gueltigAb < new Date().toISOString().split("T")[0]! && (
           <div className="flex items-center gap-2 p-3 bg-red-50 border border-red-200 rounded-lg text-sm text-red-700">
             <svg
               className="w-4 h-4 flex-shrink-0"
