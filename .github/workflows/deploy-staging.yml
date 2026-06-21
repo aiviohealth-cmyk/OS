@@ -225,6 +225,37 @@ jobs:
           kubectl logs "$MIGRATE_POD" -n aivio-staging 2>&1 || true
           kubectl delete pod "$MIGRATE_POD" -n aivio-staging --ignore-not-found
 
+          # Database readiness check — verify PostgreSQL is reachable before proceeding
+          # This prevents ECONNREFUSED errors in seed-demo.ts (GRAAAAAA-7457)
+          echo "🔍 Checking database connectivity..."
+          DB_CHECK_POD="aivio-db-check-${DEPLOY_SHA}"
+          kubectl delete pod "$DB_CHECK_POD" -n aivio-staging --ignore-not-found
+          cat <<EOF | kubectl apply -f -
+          apiVersion: v1
+          kind: Pod
+          metadata:
+            name: $DB_CHECK_POD
+            namespace: aivio-staging
+          spec:
+            restartPolicy: Never
+            containers:
+              - name: db-check
+                image: postgres:16
+                command: ["sh", "-c", "pg_isready -h aivio-pg-postgresql.aivio-staging.svc.cluster.local -p 5432 -U aivio -d aivio_staging"]
+          EOF
+          kubectl wait pod "$DB_CHECK_POD" -n aivio-staging --for=jsonpath='{.status.phase}'=Succeeded --timeout=60s || {
+            echo "❌ Database connectivity check failed — PostgreSQL pod may not be ready"
+            echo "=== DB check pod logs ==="
+            kubectl logs "$DB_CHECK_POD" -n aivio-staging 2>&1 || true
+            echo "=== PostgreSQL pod status ==="
+            kubectl get pods -n aivio-staging -l app.kubernetes.io/name=postgresql 2>&1 || true
+            echo "=== PostgreSQL service ==="
+            kubectl get svc -n aivio-staging aivio-pg-postgresql 2>&1 || true
+            exit 1
+          }
+          kubectl delete pod "$DB_CHECK_POD" -n aivio-staging --ignore-not-found
+          echo "✅ Database connectivity verified"
+
           # Now restart pods — schema is ready
           kubectl rollout restart deployment/aivio-api -n aivio-staging
           kubectl rollout restart deployment/aivio-web -n aivio-staging
