@@ -157,8 +157,8 @@ function extractRootCauseHints(description) {
     if (!EXCLUDED_IDENTIFIERS.has(m[1])) identifiers.add(m[1]);
   }
 
-  // File path mentions
-  for (const m of description.matchAll(/\b([\w/.-]+\.(?:tsx?|jsx?|css|scss|json|md))\b/g)) {
+  // File path mentions — only implementation files, not spec/doc references (.md excluded)
+  for (const m of description.matchAll(/\b([\w/.-]+\.(?:tsx?|jsx?|css|scss|json))\b/g)) {
     filePaths.add(m[1]);
   }
 
@@ -355,12 +355,22 @@ async function rollback(issue, prNumber, sha, failures) {
     return;
   }
 
-  await pcFetch('PATCH', `/api/issues/${issue.id}`, {
-    status: 'in_progress',
-    comment: body,
-  });
-
-  console.log(`✅ Issue ${ISSUE_IDENTIFIER} auf in_progress zurückgerollt`);
+  try {
+    await pcFetch('PATCH', `/api/issues/${issue.id}`, {
+      status: 'in_progress',
+      comment: body,
+    });
+    console.log(`✅ Issue ${ISSUE_IDENTIFIER} auf in_progress zurückgerollt`);
+  } catch (e) {
+    // 403: issue is assigned to another agent (e.g. GD in_review) — cannot mutate.
+    // Fall through: log the failure, exit with code 1 so CTO can see it.
+    if (e.message.includes('403')) {
+      console.warn(`⚠️ Rollback 403 — Issue ist einem anderen Agenten zugewiesen. Manuell zurückrollen: ${ISSUE_IDENTIFIER}`);
+      console.warn(`Fail-Kommentar:\n${body}`);
+    } else {
+      throw e;
+    }
+  }
   process.exit(1);
 }
 
