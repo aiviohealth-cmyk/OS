@@ -1840,7 +1840,7 @@ function FuhrparkTab({ onSaved }: { onSaved: (msg: string) => void }) {
     try {
       const result = await apiClient.get<{
         data: { id: string; firstName: string; lastName: string }[];
-      }>("/api/v1/users");
+      }>("/api/v1/users?limit=1000");
       setUsers(
         Array.isArray(result.data)
           ? result.data.map((u) => ({

@@ -7,12 +7,12 @@ export default function MitarbeitendeRedirect() {
   const router = useRouter();
 
   useEffect(() => {
-    router.replace("/settings/mein-pflegedienst?tab=mitarbeiter");
+    router.replace("/standorte/nutzerverwaltung");
   }, [router]);
 
   return (
     <div className="flex items-center justify-center min-h-screen">
-      <p className="text-gray-600">Weiterleitung zum Mitarbeiter-Tab...</p>
+      <p className="text-gray-600">Weiterleitung zur Nutzerverwaltung...</p>
     </div>
   );
 }
