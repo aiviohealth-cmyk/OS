@@ -5,18 +5,21 @@ import { ROLES } from "@/lib/auth";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import {
   LayoutDashboard,
-  Sun,
-  Users,
-  Map as MapIcon,
-  FileText,
+  CalendarCheck,
+  Heart,
+  Navigation,
   ClipboardCheck,
+  Pill,
+  Map as MapIcon,
   CalendarDays,
-  BarChart3,
+  BarChart2,
+  UserCog,
   Euro,
-  Settings,
+  Building2,
+  TrendingUp,
 } from "lucide-react";
 import { HierarchyDropdown } from "@/components/molecules/HierarchyDropdown";
 
@@ -42,7 +45,12 @@ const NAV_GROUPS: NavGroup[] = [
         exact: true,
         icon: <LayoutDashboard className="w-5 h-5" />,
       },
-      { href: "/mein-tag", label: "Mein Tag", exact: false, icon: <Sun className="w-5 h-5" /> },
+      {
+        href: "/mein-tag",
+        label: "Mein Tag",
+        exact: false,
+        icon: <CalendarCheck className="w-5 h-5" />,
+      },
     ],
   },
   {
@@ -52,19 +60,19 @@ const NAV_GROUPS: NavGroup[] = [
         href: "/klienten",
         label: "Klient:innen",
         exact: false,
-        icon: <Users className="w-5 h-5" />,
+        icon: <Heart className="w-5 h-5" />,
       },
       {
         href: "/meine-touren",
         label: "Meine Touren",
         exact: false,
-        icon: <MapIcon className="w-5 h-5" />,
+        icon: <Navigation className="w-5 h-5" />,
       },
       {
         href: "/meine-qprs",
         label: "Meine QPRs",
         exact: false,
-        icon: <FileText className="w-5 h-5" />,
+        icon: <ClipboardCheck className="w-5 h-5" />,
       },
     ],
   },
@@ -75,7 +83,7 @@ const NAV_GROUPS: NavGroup[] = [
         href: "/verordnungen",
         label: "Verordnungen",
         exact: false,
-        icon: <ClipboardCheck className="w-5 h-5" />,
+        icon: <Pill className="w-5 h-5" />,
       },
       {
         href: "/tourenplanung",
@@ -93,7 +101,7 @@ const NAV_GROUPS: NavGroup[] = [
         href: "/plan-ist",
         label: "PLAN IST",
         exact: false,
-        icon: <BarChart3 className="w-5 h-5" />,
+        icon: <BarChart2 className="w-5 h-5" />,
       },
     ],
   },
@@ -104,7 +112,7 @@ const NAV_GROUPS: NavGroup[] = [
         href: "/standorte/nutzerverwaltung",
         label: "Mitarbeiter:innen",
         exact: false,
-        icon: <Users className="w-5 h-5" />,
+        icon: <UserCog className="w-5 h-5" />,
       },
       {
         href: "/abrechnung",
@@ -113,16 +121,16 @@ const NAV_GROUPS: NavGroup[] = [
         icon: <Euro className="w-5 h-5" />,
       },
       {
-        href: "/settings/mein-pflegedienst",
-        label: "Mein Pflegedienst",
-        exact: false,
-        icon: <Settings className="w-5 h-5" />,
-      },
-      {
         href: "/auswertungen",
         label: "Auswertungen",
         exact: false,
-        icon: <BarChart3 className="w-5 h-5" />,
+        icon: <TrendingUp className="w-5 h-5" />,
+      },
+      {
+        href: "/settings/mein-pflegedienst",
+        label: "Mein Pflegedienst",
+        exact: false,
+        icon: <Building2 className="w-5 h-5" />,
       },
     ],
   },
@@ -137,7 +145,7 @@ const EXTENDED_NAV_GROUPS: NavGroup[] = [
         href: "/standorte/nutzerverwaltung",
         label: "Mitarbeiter:innen",
         exact: false,
-        icon: <Users className="w-5 h-5" />,
+        icon: <UserCog className="w-5 h-5" />,
       },
       {
         href: "/abrechnung",
@@ -146,16 +154,16 @@ const EXTENDED_NAV_GROUPS: NavGroup[] = [
         icon: <Euro className="w-5 h-5" />,
       },
       {
-        href: "/settings/mein-pflegedienst",
-        label: "Mein Pflegedienst",
-        exact: false,
-        icon: <Settings className="w-5 h-5" />,
-      },
-      {
         href: "/auswertungen",
         label: "Auswertungen",
         exact: false,
-        icon: <BarChart3 className="w-5 h-5" />,
+        icon: <TrendingUp className="w-5 h-5" />,
+      },
+      {
+        href: "/settings/mein-pflegedienst",
+        label: "Mein Pflegedienst",
+        exact: false,
+        icon: <Building2 className="w-5 h-5" />,
       },
     ],
   },
@@ -164,10 +172,16 @@ const EXTENDED_NAV_GROUPS: NavGroup[] = [
 export function Sidebar() {
   const pathname = usePathname();
   const { user } = useAuth();
-  const [isExpanded, setIsExpanded] = useState(true);
+  const [isExpanded, setIsExpanded] = useState(false);
+  const [isOnline, setIsOnline] = useState(true);
+  const [pingMs, setPingMs] = useState<number | null>(null);
 
   const isExtended = user && (user.role === ROLES.GF || user.role === ROLES.PDL);
   const groups = isExtended ? EXTENDED_NAV_GROUPS : NAV_GROUPS;
+
+  const initials = user
+    ? `${user.firstName?.[0] ?? ""}${user.lastName?.[0] ?? ""}`.toUpperCase()
+    : "PF";
 
   const handleMouseEnter = () => {
     setIsExpanded(true);
@@ -176,6 +190,26 @@ export function Sidebar() {
   const handleMouseLeave = () => {
     setIsExpanded(false);
   };
+
+  // Online status ping
+  useEffect(() => {
+    const checkStatus = () => {
+      const start = performance.now();
+      fetch("/health", { method: "HEAD", cache: "no-store" })
+        .then((res) => {
+          setIsOnline(res.ok);
+          setPingMs(Math.round(performance.now() - start));
+        })
+        .catch(() => {
+          setIsOnline(false);
+          setPingMs(null);
+        });
+    };
+
+    checkStatus();
+    const interval = setInterval(checkStatus, 30000);
+    return () => clearInterval(interval);
+  }, []);
 
   return (
     <aside
@@ -188,18 +222,27 @@ export function Sidebar() {
     >
       {/* HierarchyDropdown - only visible when expanded */}
       {isExpanded && (
-        <div className="px-4 py-3 border-b border-gray-200 dark:border-[var(--surface-overlay)]">
+        <div className="px-4 py-2 border-b border-gray-200 dark:border-[var(--surface-overlay)]">
           <HierarchyDropdown />
         </div>
       )}
 
+      {/* Collapsed state: Avatar with initials */}
+      {!isExpanded && (
+        <div className="h-16 flex items-center justify-center border-b border-gray-200 dark:border-[var(--surface-overlay)]">
+          <div className="w-8 h-8 rounded-md bg-[#0066CC] flex items-center justify-center text-white text-[11px] font-semibold">
+            {initials}
+          </div>
+        </div>
+      )}
+
       {/* Navigation Groups */}
-      <nav className="flex-1 overflow-y-auto py-4">
+      <nav className="flex-1 overflow-y-auto scrollbar-thin scrollbar-thumb-gray-400 dark:scrollbar-thumb-gray-600 scrollbar-track-transparent py-3">
         {groups.map((group) => (
-          <div key={group.label} className="mb-4">
+          <div key={group.label} className="mb-2">
             {/* Group label - only visible when expanded */}
             {isExpanded && (
-              <h3 className="px-4 mb-2 text-xs font-semibold text-gray-500 uppercase tracking-wider">
+              <h3 className="px-4 mb-1 text-[10px] font-semibold text-gray-500 uppercase tracking-wider">
                 {group.label}
               </h3>
             )}
@@ -213,8 +256,8 @@ export function Sidebar() {
                       aria-current={active ? "page" : undefined}
                       aria-label={item.label}
                       title={!isExpanded ? item.label : undefined}
-                      className={`flex items-center gap-3 h-11 transition-colors focus-visible:outline-2 focus-visible:outline-[var(--brand-ink)] focus-visible:outline-offset-2 focus-visible:rounded-sm ${
-                        isExpanded ? "px-4" : "justify-center px-0"
+                      className={`flex items-center gap-3 h-9 transition-colors focus-visible:outline-2 focus-visible:outline-[var(--brand-ink)] focus-visible:outline-offset-2 focus-visible:rounded-sm ${
+                        isExpanded ? "px-4 py-1.5" : "justify-center px-0"
                       } ${
                         active
                           ? "bg-brand-mist text-brand-ink dark:text-gray-100 border-l-[3px] border-brand-ink"
@@ -222,9 +265,13 @@ export function Sidebar() {
                       }`}
                     >
                       {item.icon && (
-                        <span className={`${!isExpanded ? "mx-auto" : ""}`}>{item.icon}</span>
+                        <span
+                          className={`${!isExpanded ? "mx-auto" : ""} ${isExpanded ? "[\\&>svg]:w-[18px] [\\&>svg]:h-[18px]" : ""}`}
+                        >
+                          {item.icon}
+                        </span>
                       )}
-                      {isExpanded && item.label}
+                      {isExpanded && <span className="text-[13px]">{item.label}</span>}
                     </Link>
                   </li>
                 );
@@ -233,6 +280,22 @@ export function Sidebar() {
           </div>
         ))}
       </nav>
+
+      {/* Online Status Indicator */}
+      <div className="absolute bottom-0 left-0 right-0 border-t border-gray-200 dark:border-[var(--surface-overlay)] bg-white dark:bg-[var(--surface-raised)]">
+        {isExpanded ? (
+          <div className="px-4 py-2 flex items-center gap-2">
+            <div className={`w-2 h-2 rounded-full ${isOnline ? "bg-[#10B981]" : "bg-[#EF4444]"}`} />
+            <span className="text-xs text-gray-600 dark:text-gray-400">
+              {isOnline ? `Online · ${pingMs ?? "..."}ms` : "Offline"}
+            </span>
+          </div>
+        ) : (
+          <div className="h-11 flex items-center justify-center">
+            <div className={`w-2 h-2 rounded-full ${isOnline ? "bg-[#10B981]" : "bg-[#EF4444]"}`} />
+          </div>
+        )}
+      </div>
     </aside>
   );
 }
