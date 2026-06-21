@@ -31,7 +31,10 @@ export interface UpdatePflegegradVerlaufInput {
  * Get all Pflegegrad-Verlauf entries for a patient
  */
 export async function getPflegegradVerlauf(patientId: string): Promise<PflegegradVerlauf[]> {
-  return apiClient.get<PflegegradVerlauf[]>(`/api/v1/patients/${patientId}/pflegegrad-verlauf`);
+  const result = await apiClient.get<{ data: PflegegradVerlauf[] }>(
+    `/api/v1/patients/${patientId}/pflegegrad-verlauf`
+  );
+  return result.data ?? [];
 }
 
 /**

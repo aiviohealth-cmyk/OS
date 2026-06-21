@@ -236,6 +236,12 @@ const REPAIR_SQL = [
   "CREATE TABLE IF NOT EXISTS care_continuity (id TEXT PRIMARY KEY DEFAULT gen_random_uuid(), tenant_id TEXT NOT NULL REFERENCES tenants(id) ON DELETE CASCADE, client_id TEXT NOT NULL REFERENCES patients(id) ON DELETE CASCADE, primary_caregiver_id TEXT NOT NULL REFERENCES staff(id) ON DELETE RESTRICT, active_since DATE, change_alert_enabled BOOLEAN DEFAULT TRUE, created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(), updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(), deleted_at TIMESTAMPTZ)",
   "DO $$ BEGIN CREATE INDEX IF NOT EXISTS idx_care_continuity_client_tenant ON care_continuity(client_id, tenant_id) WHERE deleted_at IS NULL; EXCEPTION WHEN OTHERS THEN null; END $$",
   "DO $$ BEGIN CREATE INDEX IF NOT EXISTS idx_care_continuity_primary_caregiver ON care_continuity(primary_caregiver_id); EXCEPTION WHEN OTHERS THEN null; END $$",
+  // care_interruptions + patient_care_periods (0080) — journal-gap: may have been skipped if timestamp ordering or hash mismatch
+  "DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'interruption_type') THEN CREATE TYPE interruption_type AS ENUM('KRANKENHAUS', 'REHABILITATION', 'KURZZEITPFLEGE', 'URLAUB_KLIENT', 'SONSTIGES'); END IF; END $$",
+  "CREATE TABLE IF NOT EXISTS patient_care_periods (id TEXT PRIMARY KEY DEFAULT gen_random_uuid(), tenant_id TEXT NOT NULL REFERENCES tenants(id) ON DELETE CASCADE, patient_id TEXT NOT NULL REFERENCES patients(id) ON DELETE CASCADE, start_date DATE NOT NULL, end_date DATE, reason_for_interruption TEXT, created_at TIMESTAMPTZ NOT NULL DEFAULT now())",
+  "CREATE INDEX IF NOT EXISTS patient_care_periods_patient_id_idx ON patient_care_periods (patient_id)",
+  "CREATE TABLE IF NOT EXISTS care_interruptions (id TEXT PRIMARY KEY DEFAULT gen_random_uuid(), patient_id TEXT NOT NULL REFERENCES patients(id) ON DELETE CASCADE, care_period_id TEXT, tenant_id TEXT NOT NULL REFERENCES tenants(id) ON DELETE CASCADE, type interruption_type NOT NULL, start_date DATE NOT NULL, end_date DATE, notes TEXT, created_at TIMESTAMPTZ NOT NULL DEFAULT now())",
+  "CREATE INDEX IF NOT EXISTS care_interruptions_patient_id_idx ON care_interruptions (patient_id)",
 ];
 
 export async function runMigrations(connectionString: string): Promise<void> {

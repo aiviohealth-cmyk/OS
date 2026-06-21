@@ -10,6 +10,7 @@ import {
   germanToEnglishContactType,
 } from "@/hooks/usePatientContacts";
 import { apiClient } from "@/lib/api/client";
+import { toast } from "@/components/ui/Toaster";
 import { useId, useState } from "react";
 
 const CONTACT_TYPES: { id: ContactTypeGerman; label: string }[] = [
@@ -32,10 +33,14 @@ export function KontakteSection({ patientId }: Props) {
   const handleSave = async (contactData: Partial<PatientContact>) => {
     try {
       const dataToSend = {
-        ...contactData,
+        firstName: contactData.firstName,
+        lastName: contactData.lastName,
         relationship: contactData.relationship
           ? germanToEnglishContactType(contactData.relationship as ContactTypeGerman)
-          : contactData.relationship,
+          : "other",
+        phone: contactData.phone || undefined,
+        email: contactData.email || undefined,
+        notes: contactData.notes || undefined,
       };
       if (editingContact) {
         await apiClient.patch(
@@ -50,7 +55,7 @@ export function KontakteSection({ patientId }: Props) {
       setEditingContact(null);
     } catch (error) {
       console.error("Failed to save contact:", error);
-      alert("Speichern fehlgeschlagen");
+      toast.error("Speichern fehlgeschlagen");
     }
   };
 

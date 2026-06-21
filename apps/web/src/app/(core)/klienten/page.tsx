@@ -981,7 +981,7 @@ function StammdatenTab({
         }
       );
 
-      setLocalKlient(result.data || editData);
+      setLocalKlient(editData);
       setIsEditing(false);
       onEdit?.();
     } catch (error) {
