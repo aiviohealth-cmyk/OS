@@ -1,5 +1,4 @@
 import type React from "react";
-import { useEffect } from "react";
 
 interface ModalProps {
   isOpen: boolean;
@@ -20,13 +19,6 @@ export const Modal: React.FC<ModalProps> = ({
   closeOnBackdrop = true,
   size = "sm",
 }) => {
-  // Scroll to top when modal opens to ensure it's visible
-  useEffect(() => {
-    if (isOpen) {
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }
-  }, [isOpen]);
-
   if (!isOpen) return null;
 
   return (
