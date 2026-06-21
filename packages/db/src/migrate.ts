@@ -200,10 +200,13 @@ const REPAIR_SQL = [
   // verordnungen.care_plan_id — was in migration 0027 CREATE TABLE but may have been added to the file
   // after staging was initially set up; repair idempotently here (GRAAAAAA-2668)
   "DO $$ BEGIN ALTER TABLE verordnungen ADD COLUMN IF NOT EXISTS care_plan_id text; EXCEPTION WHEN OTHERS THEN null; END $$",
-  // patient_contacts (GRAAAAAA-2598 Bug 4) — table defined in schema but never reached via incremental migrations
-  "DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'contact_relationship') THEN CREATE TYPE contact_relationship AS ENUM ('family', 'friend', 'legal_guardian', 'doctor', 'other'); END IF; END $$",
+  // patient_contacts (GRAAAAAA-2598 Bug 4 + GRAAAAAA-7482 BUG-2) — table defined in schema but never reached via incremental migrations; old migration may have created table with relationship_type (varchar) instead of relationship (enum)
+  "DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'contact_relationship') THEN CREATE TYPE contact_relationship AS ENUM ('family', 'friend', 'legal_guardian', 'doctor', 'tandem_care', 'other'); END IF; END $$",
+  "ALTER TYPE contact_relationship ADD VALUE IF NOT EXISTS 'tandem_care'",
   "CREATE TABLE IF NOT EXISTS patient_contacts (id TEXT PRIMARY KEY DEFAULT gen_random_uuid(), patient_id TEXT NOT NULL REFERENCES patients(id) ON DELETE CASCADE, first_name VARCHAR(100) NOT NULL, last_name VARCHAR(100) NOT NULL, relationship contact_relationship NOT NULL, phone VARCHAR(20), email VARCHAR(255), is_primary BOOLEAN NOT NULL DEFAULT false, notes TEXT, consent_given_at TIMESTAMPTZ, created_at TIMESTAMPTZ NOT NULL DEFAULT now(), updated_at TIMESTAMPTZ NOT NULL DEFAULT now())",
   "CREATE INDEX IF NOT EXISTS patient_contacts_patient_id_idx ON patient_contacts (patient_id)",
+  // patient_contacts relationship column migration (old schema used relationship_type varchar)
+  "DO $$ BEGIN IF EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name = 'patient_contacts' AND column_name = 'relationship_type') AND NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name = 'patient_contacts' AND column_name = 'relationship') THEN ALTER TABLE patient_contacts ALTER COLUMN relationship_type TYPE contact_relationship USING relationship_type::contact_relationship; ALTER TABLE patient_contacts RENAME COLUMN relationship_type TO relationship; END IF; END $$",
   // DNQP Demenz (GRAAAAAA-2860): visits fields added after 0099 ran on staging
   "DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'mood_status') THEN CREATE TYPE mood_status AS ENUM ('happy', 'calm', 'anxious', 'agitated', 'depressed', 'neutral', 'unknown'); END IF; END $$",
   "ALTER TABLE visits ADD COLUMN IF NOT EXISTS dementia_note TEXT",
@@ -242,6 +245,9 @@ const REPAIR_SQL = [
   "CREATE INDEX IF NOT EXISTS patient_care_periods_patient_id_idx ON patient_care_periods (patient_id)",
   "CREATE TABLE IF NOT EXISTS care_interruptions (id TEXT PRIMARY KEY DEFAULT gen_random_uuid(), patient_id TEXT NOT NULL REFERENCES patients(id) ON DELETE CASCADE, care_period_id TEXT, tenant_id TEXT NOT NULL REFERENCES tenants(id) ON DELETE CASCADE, type interruption_type NOT NULL, start_date DATE NOT NULL, end_date DATE, notes TEXT, created_at TIMESTAMPTZ NOT NULL DEFAULT now())",
   "CREATE INDEX IF NOT EXISTS care_interruptions_patient_id_idx ON care_interruptions (patient_id)",
+  // pflegegrad_verlauf tenant_id (GRAAAAAA-7482 BUG-1a) — migration 0081_add_tenant_id_to_pflegegrad_verlauf skipped due to journal-gap; table exists but tenant_id column missing
+  "ALTER TABLE pflegegrad_verlauf ADD COLUMN IF NOT EXISTS tenant_id text NOT NULL DEFAULT '' REFERENCES tenants(id) ON DELETE CASCADE",
+  "CREATE INDEX IF NOT EXISTS idx_pflegegrad_verlauf_tenant ON pflegegrad_verlauf(tenant_id)",
 ];
 
 export async function runMigrations(connectionString: string): Promise<void> {
