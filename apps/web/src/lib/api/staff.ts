@@ -6,8 +6,14 @@ export interface StaffMember {
   firstName: string;
   lastName: string;
   email: string;
+  dateOfBirth?: string | null;
+  phone?: string | null;
+  street?: string | null;
+  houseNumber?: string | null;
+  postalCode?: string | null;
+  city?: string | null;
   salutation?: string | null;
-  mobile?: string | null;
+  mobilePhone?: string | null;
   emergencyContactName?: string | null;
   emergencyContactRelationship?: string | null;
   emergencyContactPhone?: string | null;
@@ -45,7 +51,13 @@ export interface QualificationInput {
 export interface StaffUpdateInput {
   salutation?: string;
   gender?: string;
-  mobile?: string;
+  dateOfBirth?: string;
+  phone?: string;
+  street?: string;
+  houseNumber?: string;
+  postalCode?: string;
+  city?: string;
+  mobilePhone?: string;
   emergencyContactName?: string;
   emergencyContactRelationship?: string;
   emergencyContactPhone?: string;

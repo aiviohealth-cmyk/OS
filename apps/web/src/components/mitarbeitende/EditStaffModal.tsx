@@ -85,9 +85,15 @@ export function EditStaffModal({ isOpen, onClose, staffId }: EditStaffModalProps
       const staffGender = (data as any).gender || "";
       setStaff(data);
       setFormData({
+        dateOfBirth: data.dateOfBirth || undefined,
+        phone: data.phone || undefined,
+        street: data.street || undefined,
+        houseNumber: data.houseNumber || undefined,
+        postalCode: data.postalCode || undefined,
+        city: data.city || undefined,
         salutation: data.salutation || undefined,
         gender: staffGender || undefined,
-        mobile: data.mobile || undefined,
+        mobilePhone: data.mobilePhone || undefined,
         emergencyContactName: data.emergencyContactName || undefined,
         emergencyContactRelationship: data.emergencyContactRelationship || undefined,
         emergencyContactPhone: data.emergencyContactPhone || undefined,
@@ -211,7 +217,12 @@ export function EditStaffModal({ isOpen, onClose, staffId }: EditStaffModalProps
               <label className="block text-body font-medium text-gray-900 dark:text-gray-50 mb-2">
                 Geburtsdatum
               </label>
-              <Input type="date" placeholder="YYYY-MM-DD" />
+              <Input
+                type="date"
+                value={formData.dateOfBirth || ""}
+                onChange={(e) => updateField("dateOfBirth", e.target.value)}
+                placeholder="YYYY-MM-DD"
+              />
             </div>
 
             <div className="grid grid-cols-2 gap-4">
@@ -219,25 +230,41 @@ export function EditStaffModal({ isOpen, onClose, staffId }: EditStaffModalProps
                 <label className="block text-body font-medium text-gray-900 dark:text-gray-50 mb-2">
                   Straße
                 </label>
-                <Input placeholder="Musterstraße" />
+                <Input
+                  value={formData.street || ""}
+                  onChange={(e) => updateField("street", e.target.value)}
+                  placeholder="Musterstraße"
+                />
               </div>
               <div>
                 <label className="block text-body font-medium text-gray-900 dark:text-gray-50 mb-2">
                   Hausnummer
                 </label>
-                <Input placeholder="12a" />
+                <Input
+                  value={formData.houseNumber || ""}
+                  onChange={(e) => updateField("houseNumber", e.target.value)}
+                  placeholder="12a"
+                />
               </div>
               <div>
                 <label className="block text-body font-medium text-gray-900 dark:text-gray-50 mb-2">
                   PLZ
                 </label>
-                <Input placeholder="12345" />
+                <Input
+                  value={formData.postalCode || ""}
+                  onChange={(e) => updateField("postalCode", e.target.value)}
+                  placeholder="12345"
+                />
               </div>
               <div className="col-span-2">
                 <label className="block text-body font-medium text-gray-900 dark:text-gray-50 mb-2">
                   Ort
                 </label>
-                <Input placeholder="Musterstadt" />
+                <Input
+                  value={formData.city || ""}
+                  onChange={(e) => updateField("city", e.target.value)}
+                  placeholder="Musterstadt"
+                />
               </div>
             </div>
 
@@ -245,7 +272,11 @@ export function EditStaffModal({ isOpen, onClose, staffId }: EditStaffModalProps
               <label className="block text-body font-medium text-gray-900 dark:text-gray-50 mb-2">
                 Telefon
               </label>
-              <Input value={staff?.email} readOnly className="bg-gray-100 dark:bg-gray-800" />
+              <Input
+                value={formData.phone || ""}
+                onChange={(e) => updateField("phone", e.target.value)}
+                placeholder="+49 123 456789"
+              />
             </div>
 
             <div>
@@ -253,8 +284,8 @@ export function EditStaffModal({ isOpen, onClose, staffId }: EditStaffModalProps
                 Mobil
               </label>
               <Input
-                value={formData.mobile || ""}
-                onChange={(e) => updateField("mobile", e.target.value)}
+                value={formData.mobilePhone || ""}
+                onChange={(e) => updateField("mobilePhone", e.target.value)}
                 placeholder="+49 123 456789"
               />
             </div>
