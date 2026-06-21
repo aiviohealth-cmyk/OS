@@ -549,7 +549,7 @@ function OrgTab({
         {isDirty && (
           <output aria-live="polite" className="flex items-center gap-1.5 text-sm">
             <span className="w-2 h-2 rounded-full bg-[var(--color-warning)]" />
-            <span className="text-[var(--color-warning)] font-medium">
+            <span className="text-amber-800 dark:text-amber-400 font-medium">
               Nicht gespeicherte Änderungen
             </span>
           </output>
