@@ -1,7 +1,7 @@
 "use client";
 
-import { DashboardSwitcher } from "@/components/organisms/dashboard/DashboardSwitcher";
 import { useAuth } from "@/hooks/useAuth";
+import { PflegekraftDashboard } from "@/components/organisms/dashboard/PflegekraftDashboard";
 
 export default function DashboardPage() {
   const { user, loading } = useAuth();
@@ -16,5 +16,5 @@ export default function DashboardPage() {
 
   if (!user) return null;
 
-  return <DashboardSwitcher user={user} />;
+  return <PflegekraftDashboard />;
 }
