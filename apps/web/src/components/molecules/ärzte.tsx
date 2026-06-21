@@ -3,7 +3,7 @@
 import { type Doctor, formatDoctorName, useDoctors } from "@/hooks/useDoctors";
 import { apiClient } from "@/lib/api/client";
 import { createPortal } from "react-dom";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 function PlusIcon({ className }: { className?: string }) {
   return (
@@ -48,9 +48,11 @@ interface DoctorDirectoryResult {
 
 interface Props {
   clientId: string;
+  addTrigger?: boolean;
+  onAddTriggered?: () => void;
 }
 
-export function ÄrzteSection({ clientId }: Props) {
+export function ÄrzteSection({ clientId, addTrigger, onAddTriggered }: Props) {
   const { doctors, isLoading, refetch } = useDoctors();
   const [showModal, setShowModal] = useState(false);
   const [selectedDoctor, setSelectedDoctor] = useState<Doctor | null>(null);
@@ -61,10 +63,10 @@ export function ÄrzteSection({ clientId }: Props) {
     setShowModal(true);
   };
 
-  const handleAdd = () => {
+  const handleAdd = useCallback(() => {
     setSelectedDoctor(null);
     setShowModal(true);
-  };
+  }, []);
 
   const handleCloseModal = () => {
     setShowModal(false);
@@ -86,24 +88,19 @@ export function ÄrzteSection({ clientId }: Props) {
     }
   };
 
+  useEffect(() => {
+    if (addTrigger) {
+      handleAdd();
+      onAddTriggered?.();
+    }
+  }, [addTrigger, handleAdd, onAddTriggered]);
+
   if (isLoading) {
     return <div className="text-sm text-gray-500">Ärzte werden geladen…</div>;
   }
 
   return (
     <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
-      <div className="px-4 py-3 border-b border-gray-100 flex items-center justify-between">
-        <h3 className="text-sm font-semibold text-gray-700">Ärzte</h3>
-        <button
-          type="button"
-          onClick={handleAdd}
-          className="flex items-center justify-center gap-1.5 bg-[var(--brand-ink)] text-white text-xs font-semibold px-3 py-2 rounded-lg hover:bg-[var(--brand-slate)] transition-colors min-h-[44px] min-w-[44px]"
-          aria-label="Arzt hinzufügen"
-        >
-          <PlusIcon className="w-5 h-5" />
-        </button>
-      </div>
-
       {deleteError && <p className="px-4 py-2 text-xs text-red-600 bg-red-50">{deleteError}</p>}
 
       <div className="divide-y divide-gray-100">
@@ -111,7 +108,7 @@ export function ÄrzteSection({ clientId }: Props) {
           <div className="px-4 py-8 text-center">
             <p className="text-sm text-gray-500">Keine Ärzte eingetragen</p>
             <p className="text-xs text-gray-400 mt-1">
-              Klicken Sie auf "Arzt hinzufügen" um einen neuen Arzt zu erfassen
+              Klicken Sie auf "+" um einen neuen Arzt zu erfassen
             </p>
           </div>
         ) : (

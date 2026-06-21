@@ -894,6 +894,7 @@ function StammdatenTab({
     vorsorgevollmacht: boolean;
     betreuungsverfuegung: boolean;
   } | null>(null);
+  const [ärzteAddTrigger, setÄrzteAddTrigger] = useState(false);
 
   useEffect(() => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(openSections));
@@ -1262,8 +1263,25 @@ function StammdatenTab({
         title="Ärzte"
         isOpen={openSections.ärzte}
         onToggle={() => toggleSection("ärzte")}
+        actionButton={
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              setÄrzteAddTrigger(true);
+            }}
+            className="flex items-center justify-center gap-1.5 bg-[var(--brand-ink)] text-white text-xs font-semibold px-3 py-2 rounded-lg hover:bg-[var(--brand-slate)] transition-colors min-h-[44px] min-w-[44px]"
+            aria-label="Arzt hinzufügen"
+          >
+            <Plus className="w-5 h-5" />
+          </button>
+        }
       >
-        <ÄrzteSection clientId={klient.id} />
+        <ÄrzteSection
+          clientId={klient.id}
+          addTrigger={ärzteAddTrigger}
+          onAddTriggered={() => setÄrzteAddTrigger(false)}
+        />
       </AccordionSection>
 
       {/* Section 3: Kontakte */}
@@ -1356,6 +1374,7 @@ interface AccordionSectionProps {
   status?: AccordionStatus;
   isOpen?: boolean;
   onToggle?: () => void;
+  actionButton?: React.ReactNode;
 }
 
 function AccordionSection({
@@ -1366,6 +1385,7 @@ function AccordionSection({
   status = "empty",
   isOpen: controlledIsOpen,
   onToggle,
+  actionButton,
 }: AccordionSectionProps) {
   const [internalIsOpen, setInternalIsOpen] = useState(defaultOpen);
   const isOpen = controlledIsOpen !== undefined ? controlledIsOpen : internalIsOpen;
@@ -1390,9 +1410,12 @@ function AccordionSection({
             </span>
           )}
         </div>
-        <ChevronIcon
-          className={`w-4 h-4 text-gray-500 transition-transform ${isOpen ? "rotate-180" : ""}`}
-        />
+        <div className="flex items-center gap-2">
+          {actionButton}
+          <ChevronIcon
+            className={`w-4 h-4 text-gray-500 transition-transform ${isOpen ? "rotate-180" : ""}`}
+          />
+        </div>
       </button>
       {isOpen && (
         <div id={`accordion-content-${id}`} className="px-4 py-3 bg-white border-t border-gray-200">
