@@ -1556,9 +1556,14 @@ function InlineImpactPreview({
   const getSortedData = () => {
     if (!previewData?.data) return [];
 
-    const uniqueData = Array.from(
-      new Map(previewData.data.map((item) => [item.id, item])).values()
-    );
+    // Deduplicate by id - keep first occurrence
+    const uniqueMap = new Map<string, ImpactPreviewEntry>();
+    for (const item of previewData.data) {
+      if (!uniqueMap.has(item.id)) {
+        uniqueMap.set(item.id, item);
+      }
+    }
+    const uniqueData = Array.from(uniqueMap.values());
 
     const sorted = [...uniqueData];
     if (sortConfig) {
@@ -1654,7 +1659,12 @@ function InlineImpactPreview({
                       Aktuell
                     </th>
                     <th className="text-right px-2 py-1.5 font-medium text-gray-600 dark:text-gray-400">
-                      Neu ab {gueltigAb}
+                      Neu ab{" "}
+                      {new Date(gueltigAb).toLocaleDateString("de-DE", {
+                        day: "2-digit",
+                        month: "2-digit",
+                        year: "numeric",
+                      })}
                     </th>
                     <th className="text-right px-2 py-1.5 font-medium text-gray-600 dark:text-gray-400">
                       Delta
@@ -1670,6 +1680,8 @@ function InlineImpactPreview({
                           ? "text-green-600"
                           : "text-gray-400";
                     const deltaSign = entry.deltaAbs > 0 ? "+" : "";
+                    const deltaArrow = entry.deltaAbs > 0 ? "↑" : entry.deltaAbs < 0 ? "↓" : "";
+                    const deltaText = `${deltaSign}${(entry.deltaAbs / 100).toFixed(2)} € (${deltaSign}${entry.deltaProzent.toFixed(1)}%)`;
 
                     return (
                       <tr
@@ -1692,14 +1704,12 @@ function InlineImpactPreview({
                         <td className="text-right px-2 py-1.5">
                           <div className="flex items-center justify-end gap-2">
                             <div className="text-right">
-                              <div
+                              <span
                                 className={deltaColor}
-                                aria-label={`Preiserhöhung ${deltaSign}${(entry.deltaAbs / 100).toFixed(2)} Euro, ${deltaSign}${entry.deltaProzent.toFixed(1)} Prozent`}
+                                aria-label={`${entry.deltaAbs > 0 ? "Preiserhöhung" : entry.deltaAbs < 0 ? "Preissenkung" : "Keine Änderung"} ${deltaText}`}
                               >
-                                {deltaSign}
-                                {(entry.deltaAbs / 100).toFixed(2)} € ({deltaSign}
-                                {entry.deltaProzent.toFixed(1)}%)
-                              </div>
+                                {deltaArrow} {deltaText}
+                              </span>
                             </div>
                             <div className="w-[60px] flex items-center justify-end">
                               <div
