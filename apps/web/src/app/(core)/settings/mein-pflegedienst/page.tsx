@@ -1609,31 +1609,39 @@ function InlineImpactPreview({
                 <thead>
                   <tr className="border-b border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800">
                     <th
-                      className="text-left px-2 py-1.5 font-medium text-gray-600 dark:text-gray-400 cursor-pointer hover:text-gray-900 dark:hover:text-gray-200"
-                      onClick={() => handleSort("kuerzel")}
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter" || e.key === " ") {
-                          handleSort("kuerzel");
-                        }
-                      }}
+                      scope="col"
+                      className="text-left px-2 py-1.5 font-medium text-gray-600 dark:text-gray-400"
                     >
-                      <span className="flex items-center gap-1">
-                        Leistung
-                        <svg
-                          className="w-3 h-3 text-gray-400"
-                          fill="none"
-                          stroke="currentColor"
-                          viewBox="0 0 24 24"
-                          aria-hidden="true"
-                        >
-                          <path
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            strokeWidth={2}
-                            d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4"
-                          />
-                        </svg>
-                      </span>
+                      <button
+                        type="button"
+                        onClick={() => handleSort("kuerzel")}
+                        className="flex items-center gap-1 text-left font-medium text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-200 focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)] rounded"
+                        aria-label={`Nach Leistung sortieren ${
+                          sortConfig?.key === "kuerzel"
+                            ? sortConfig.direction === "asc"
+                              ? "(aufsteigend)"
+                              : "(absteigend)"
+                            : ""
+                        }`.trim()}
+                      >
+                        <span className="flex items-center gap-1">
+                          Leistung
+                          <svg
+                            className="w-3 h-3 text-gray-400"
+                            fill="none"
+                            stroke="currentColor"
+                            viewBox="0 0 24 24"
+                            aria-hidden="true"
+                          >
+                            <path
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              strokeWidth={2}
+                              d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4"
+                            />
+                          </svg>
+                        </span>
+                      </button>
                     </th>
                     <th className="text-right px-2 py-1.5 font-medium text-gray-600 dark:text-gray-400">
                       Punkte
@@ -1717,7 +1725,7 @@ function InlineImpactPreview({
               <button
                 type="button"
                 onClick={() => setExpanded(!expanded)}
-                className="text-xs text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300 font-medium"
+                className="text-xs text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300 font-medium py-2 min-h-[44px]"
               >
                 {expanded ? "Weniger anzeigen" : `Alle ${sortedData.length} anzeigen`}
               </button>
