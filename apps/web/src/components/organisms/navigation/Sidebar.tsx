@@ -235,7 +235,7 @@ export function Sidebar() {
       {!isExpanded && (
         <div className="h-16 flex items-center justify-center border-b border-gray-200 dark:border-[var(--surface-overlay)]">
           <div
-            className="w-8 h-8 rounded-md bg-[#0066CC] flex items-center justify-center text-white text-[11px] font-semibold cursor-pointer"
+            className="w-8 h-8 rounded-md bg-gray-400 flex items-center justify-center text-white text-[11px] font-semibold cursor-pointer"
             title={mandantName}
           >
             {mandantInitials}
@@ -263,17 +263,20 @@ export function Sidebar() {
                       aria-current={active ? "page" : undefined}
                       aria-label={item.label}
                       title={!isExpanded ? item.label : undefined}
-                      className={`flex items-center gap-3 h-9 transition-colors focus-visible:outline-2 focus-visible:outline-[var(--brand-ink)] focus-visible:outline-offset-2 focus-visible:rounded-sm ${
+                      className={`relative flex items-center gap-3 h-9 transition-colors focus-visible:outline-2 focus-visible:outline-[#0066CC] focus-visible:outline-offset-2 focus-visible:rounded-sm ${
                         isExpanded ? "px-4 py-1.5" : "justify-center px-0"
                       } ${
                         active
-                          ? "bg-brand-mist text-brand-ink dark:text-gray-100 border-l-[3px] border-brand-ink"
+                          ? "bg-[#0066CC]/10 text-[#0066CC] dark:text-[#0066CC] border-l-[3px] border-[#0066CC]"
                           : "text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-[var(--surface-overlay)] border-l-[3px] border-transparent"
                       }`}
                     >
+                      {!isExpanded && active && (
+                        <span className="absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-8 bg-[#0066CC] rounded-r" />
+                      )}
                       {item.icon && (
                         <span
-                          className={`${!isExpanded ? "mx-auto" : ""} ${isExpanded ? "[\\&>svg]:w-[18px] [\\&>svg]:h-[18px]" : ""}`}
+                          className={`${!isExpanded ? "mx-auto" : ""} ${isExpanded ? "[\\&>svg]:w-[18px] [\\&>svg]:h-[18px]" : ""} ${active ? "text-[#0066CC]" : ""}`}
                         >
                           {item.icon}
                         </span>

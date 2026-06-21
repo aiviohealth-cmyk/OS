@@ -3,7 +3,7 @@
 import { AtmenderRing } from "@/components/atoms/AtmenderRing/AtmenderRing";
 import { UserMenu } from "@/components/organisms/UserMenu";
 import { SearchBar } from "@/components/organisms/SearchBar";
-import { Bell, Menu, MessageCircle, Users } from "lucide-react";
+import { Bell, Menu, MessageCircle, Users, Sparkles } from "lucide-react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
 
@@ -64,7 +64,7 @@ export function TopBar({ onMenuOpen }: TopBarProps) {
                   aria-hidden="true"
                 />
               </button>
-              <span className="absolute -top-1 -right-1 min-w-[14px] h-4 px-1 bg-brand-ink rounded-full text-[10px] font-bold text-white dark:text-[var(--surface-raised)] flex items-center justify-center">
+              <span className="absolute -top-1 -right-1 min-w-[14px] h-4 px-1 bg-[var(--color-danger)] rounded-full text-[10px] font-bold text-white flex items-center justify-center">
                 5
               </span>
             </div>
@@ -93,7 +93,15 @@ export function TopBar({ onMenuOpen }: TopBarProps) {
             </div>
 
             {/* Atmender Ring (KI Trigger) */}
-            <AtmenderRing size="md" />
+            <div className="relative group">
+              <AtmenderRing size="md" />
+              <span className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 text-xs font-medium text-white bg-brand-ink rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-none">
+                KI-Assistent
+              </span>
+            </div>
+
+            {/* Divider between AI cluster and User menu */}
+            <div className="w-px h-6 bg-gray-200 dark:bg-gray-700" aria-hidden="true" />
 
             {/* User Profile Dropdown */}
             <UserMenu />
