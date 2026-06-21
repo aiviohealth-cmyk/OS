@@ -1556,7 +1556,11 @@ function InlineImpactPreview({
   const getSortedData = () => {
     if (!previewData?.data) return [];
 
-    const sorted = [...previewData.data];
+    const uniqueData = Array.from(
+      new Map(previewData.data.map((item) => [item.id, item])).values()
+    );
+
+    const sorted = [...uniqueData];
     if (sortConfig) {
       sorted.sort((a, b) => {
         const aVal = a[sortConfig.key];
@@ -1688,9 +1692,12 @@ function InlineImpactPreview({
                         <td className="text-right px-2 py-1.5">
                           <div className="flex items-center justify-end gap-2">
                             <div className="text-right">
-                              <div className={deltaColor}>
+                              <div
+                                className={deltaColor}
+                                aria-label={`Preiserhöhung ${deltaSign}${(entry.deltaAbs / 100).toFixed(2)} Euro, ${deltaSign}${entry.deltaProzent.toFixed(1)} Prozent`}
+                              >
                                 {deltaSign}
-                                {entry.deltaAbs.toFixed(2)} € ({deltaSign}
+                                {(entry.deltaAbs / 100).toFixed(2)} € ({deltaSign}
                                 {entry.deltaProzent.toFixed(1)}%)
                               </div>
                             </div>
@@ -1803,7 +1810,15 @@ function PunktwerteDialog({
             Abbrechen
           </Button>
           <Button type="submit" form="punktwert-form" variant="primary" isLoading={saving}>
-            Punktwert speichern → Preise werden zum {form.gueltigAb} aktualisiert
+            Punktwert speichern → Preise werden zum{" "}
+            {form.gueltigAb
+              ? new Date(form.gueltigAb).toLocaleDateString("de-DE", {
+                  day: "2-digit",
+                  month: "2-digit",
+                  year: "numeric",
+                })
+              : ""}{" "}
+            aktualisiert
           </Button>
         </div>
       }
