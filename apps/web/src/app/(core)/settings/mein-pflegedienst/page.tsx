@@ -1573,6 +1573,10 @@ function InlineImpactPreview({
   const displayedData = expanded ? sortedData : sortedData.slice(0, 6);
   const showAll = sortedData.length > 6;
 
+  // Calculate max delta for bar width calculation
+  const maxDelta =
+    sortedData.length > 0 ? Math.max(...sortedData.map((d) => Math.abs(d.deltaProzent))) : 0;
+
   // Calculate summary stats
   const totalIncrease = sortedData.filter((d) => d.deltaAbs > 0).length;
   const totalDecrease = sortedData.filter((d) => d.deltaAbs < 0).length;
@@ -1674,10 +1678,32 @@ function InlineImpactPreview({
                           {formatPriceEuro(entry.neuerPreis)}
                         </td>
                         <td className="text-right px-2 py-1.5">
-                          <div className={deltaColor}>
-                            {deltaSign}
-                            {entry.deltaAbs.toFixed(2)} € ({deltaSign}
-                            {entry.deltaProzent.toFixed(1)}%)
+                          <div className="flex items-center justify-end gap-2">
+                            <div className="text-right">
+                              <div className={deltaColor}>
+                                {deltaSign}
+                                {entry.deltaAbs.toFixed(2)} € ({deltaSign}
+                                {entry.deltaProzent.toFixed(1)}%)
+                              </div>
+                            </div>
+                            <div className="w-[60px] flex items-center justify-end">
+                              <div
+                                style={{
+                                  width:
+                                    maxDelta > 0
+                                      ? `${Math.round((Math.abs(entry.deltaProzent) / maxDelta) * 60)}px`
+                                      : "0px",
+                                  height: "6px",
+                                  backgroundColor:
+                                    entry.deltaAbs > 0
+                                      ? "#F97316"
+                                      : entry.deltaAbs < 0
+                                        ? "#10B981"
+                                        : "#D1D5DB",
+                                  borderRadius: "2px",
+                                }}
+                              />
+                            </div>
                           </div>
                         </td>
                       </tr>
@@ -1769,7 +1795,7 @@ function PunktwerteDialog({
             Abbrechen
           </Button>
           <Button type="submit" form="punktwert-form" variant="primary" isLoading={saving}>
-            Speichern
+            Punktwert speichern → Preise werden zum {form.gueltigAb} aktualisiert
           </Button>
         </div>
       }
