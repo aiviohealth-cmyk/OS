@@ -84,7 +84,7 @@ async function searchByName(name: string, plz?: string): Promise<DoctorResult[]>
       });
     });
 
-    return results.filter((r) => r.name.length > 0);
+    return results.filter((r: DoctorResult) => r.name.length > 0);
   } finally {
     await browser.close();
   }
@@ -112,7 +112,7 @@ async function verifyLANR(lanr: string): Promise<DoctorResult | null> {
       await page.locator('button[type="submit"]').first().click();
       await page.waitForLoadState("networkidle", { timeout: 15000 }).catch(() => {});
 
-      const results = await page.evaluate((lanrVal) => {
+      const results = await page.evaluate((lanrVal: string) => {
         const items = Array.from(
           document.querySelectorAll('.result-item, .arzt-item, [class*="doctor"]')
         );
