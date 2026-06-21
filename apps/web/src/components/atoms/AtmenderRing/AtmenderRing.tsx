@@ -101,23 +101,14 @@ export function AtmenderRing({
         {/* core: 78% based on darkCore variant */}
         <div
           data-ring-core
-          className="absolute inset-[11%] rounded-full flex items-center justify-center"
+          className="absolute inset-[11%] rounded-full"
           style={{
             background: coreBackground,
             animation: prefersReducedMotion
               ? "none"
               : "close-inward 6.5s cubic-bezier(0.65, 0, 0.35, 1) infinite",
           }}
-        >
-          <svg
-            aria-hidden="true"
-            className={`w-[40%] h-[40%] ${darkCore ? "text-white" : "text-brand-ink"}`}
-            fill="currentColor"
-            viewBox="0 0 24 24"
-          >
-            <path d="M12 2L9.5 9.5L2 12L9.5 14.5L12 22L14.5 14.5L22 12L14.5 9.5L12 2Z" />
-          </svg>
-        </div>
+        />
       </div>
     </button>
   );
