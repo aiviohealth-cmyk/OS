@@ -190,12 +190,41 @@ function OrgTab({
     datenschutzbeauftragterName: cfg?.datenschutzbeauftragterName ?? "",
     datenschutzbeauftragterEmail: cfg?.datenschutzbeauftragterEmail ?? "",
   });
+  const [initialSnapshot, setInitialSnapshot] = useState<typeof form | null>(null);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [ikError, setIkError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string | undefined>>({});
   const [logoUploading, setLogoUploading] = useState(false);
   const [logoUploadError, setLogoUploadError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (tenant && initialSnapshot === null) {
+      setInitialSnapshot({
+        name: tenant?.name ?? "",
+        ikNummer: tenant?.ikNummer ?? "",
+        logoUrl: cfg?.logoUrl ?? "",
+        strasseHausnummer: cfg?.strasseHausnummer ?? "",
+        plzOrt: cfg?.plzOrt ?? "",
+        telefon: cfg?.telefon ?? "",
+        email: cfg?.email ?? "",
+        datenschutzbeauftragterName: cfg?.datenschutzbeauftragterName ?? "",
+        datenschutzbeauftragterEmail: cfg?.datenschutzbeauftragterEmail ?? "",
+      });
+    }
+  }, [tenant, cfg, initialSnapshot]);
+
+  const isDirty =
+    initialSnapshot !== null &&
+    (form.name !== initialSnapshot.name ||
+      form.ikNummer !== initialSnapshot.ikNummer ||
+      form.logoUrl !== initialSnapshot.logoUrl ||
+      form.strasseHausnummer !== initialSnapshot.strasseHausnummer ||
+      form.plzOrt !== initialSnapshot.plzOrt ||
+      form.telefon !== initialSnapshot.telefon ||
+      form.email !== initialSnapshot.email ||
+      form.datenschutzbeauftragterName !== initialSnapshot.datenschutzbeauftragterName ||
+      form.datenschutzbeauftragterEmail !== initialSnapshot.datenschutzbeauftragterEmail);
 
   useEffect(() => {
     if (tenant) {
@@ -212,6 +241,19 @@ function OrgTab({
       });
     }
   }, [tenant, cfg]);
+
+  useEffect(() => {
+    const handleBeforeUnload = (e: BeforeUnloadEvent) => {
+      if (isDirty) {
+        e.preventDefault();
+        e.returnValue = "";
+        return "";
+      }
+    };
+
+    window.addEventListener("beforeunload", handleBeforeUnload);
+    return () => window.removeEventListener("beforeunload", handleBeforeUnload);
+  }, [isDirty]);
 
   async function handleLogoFileChange(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
@@ -295,6 +337,17 @@ function OrgTab({
         datenschutzbeauftragterEmail: form.datenschutzbeauftragterEmail || null,
       });
       onTenantUpdate(response);
+      setInitialSnapshot({
+        name: form.name,
+        ikNummer: form.ikNummer,
+        logoUrl: form.logoUrl,
+        strasseHausnummer: form.strasseHausnummer,
+        plzOrt: form.plzOrt,
+        telefon: form.telefon,
+        email: form.email,
+        datenschutzbeauftragterName: form.datenschutzbeauftragterName,
+        datenschutzbeauftragterEmail: form.datenschutzbeauftragterEmail,
+      });
       onSaved("Organisationsdaten gespeichert");
     } catch {
       setError("Fehler beim Speichern. Bitte erneut versuchen.");
@@ -492,8 +545,22 @@ function OrgTab({
 
       {error && <p className="text-sm text-red-600 dark:text-red-400">{error}</p>}
 
-      <div className="flex justify-end">
-        <Button type="submit" variant="primary" isLoading={saving}>
+      <div className="flex items-center justify-end gap-3">
+        {isDirty && (
+          <output aria-live="polite" className="flex items-center gap-1.5 text-sm">
+            <span className="w-2 h-2 rounded-full bg-[var(--color-warning)]" />
+            <span className="text-[var(--color-warning)] font-medium">
+              Nicht gespeicherte Änderungen
+            </span>
+          </output>
+        )}
+        <Button
+          type="submit"
+          variant="primary"
+          isLoading={saving}
+          disabled={!isDirty}
+          aria-disabled={!isDirty}
+        >
           Speichern
         </Button>
       </div>
