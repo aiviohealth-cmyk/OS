@@ -19,7 +19,7 @@ function MethodCard({ icon, title, subtitle, onClick, disabled, badge }: MethodC
       disabled={disabled}
       className="w-full flex items-start gap-4 p-4 bg-white rounded-2xl border border-gray-100 shadow-sm active:scale-98 transition-all focus:outline-none focus:ring-2 focus:ring-brand-ink disabled:opacity-40 disabled:cursor-not-allowed text-left"
     >
-      <div className="w-12 h-12 rounded-xl bg-brand-mist flex items-center justify-center flex-shrink-0 text-brand-ink">
+      <div className="w-12 h-12 rounded-xl bg-brand-mist flex items-center justify-center flex-shrink-0 text-brand-ink dark:text-gray-100">
         {icon}
       </div>
       <div className="flex-1 min-w-0">

@@ -196,7 +196,7 @@ export function Sidebar() {
                       aria-current={active ? "page" : undefined}
                       className={`flex items-center gap-3 h-11 px-4 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-[var(--brand-ink)] focus-visible:outline-offset-2 focus-visible:rounded-sm ${
                         active
-                          ? "bg-brand-mist text-brand-ink border-l-[3px] border-brand-ink"
+                          ? "bg-brand-mist text-brand-ink dark:text-gray-100 border-l-[3px] border-brand-ink"
                           : "text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-[var(--surface-overlay)] border-l-[3px] border-transparent"
                       }`}
                     >

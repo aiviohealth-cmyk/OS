@@ -510,7 +510,7 @@ function SectionHeader({
       <span className="text-brand-ink">{icon}</span>
       <span className="font-semibold text-gray-800 text-base">{title}</span>
       {badge && (
-        <span className="text-xs bg-brand-mist text-brand-ink px-2 py-0.5 rounded-full font-medium">
+        <span className="text-xs bg-brand-mist text-brand-ink dark:text-gray-100 px-2 py-0.5 rounded-full font-medium">
           {badge}
         </span>
       )}

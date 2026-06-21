@@ -964,7 +964,7 @@ function LeistungenTab({ onSaved }: { onSaved: (msg: string) => void }) {
                 onClick={() => setFilter(f)}
                 className={`px-3 py-2 rounded-lg text-sm font-medium transition-colors border ${
                   isActive
-                    ? "bg-[var(--pill-active-bg)] text-[var(--brand-ink)] border-[var(--pill-active-border)]"
+                    ? "bg-[var(--pill-active-bg)] text-[var(--brand-ink)] dark:text-gray-100 border-[var(--pill-active-border)]"
                     : "bg-[var(--pill-inactive-bg)] text-slate-600 border-[var(--pill-inactive-border)] hover:bg-slate-200 dark:hover:bg-slate-700"
                 }`}
               >

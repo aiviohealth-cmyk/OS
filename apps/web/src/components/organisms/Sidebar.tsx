@@ -116,7 +116,7 @@ export function Sidebar({ onMobileNavClick }: SidebarProps) {
                       onClick={onMobileNavClick}
                       className={`flex items-center h-11 px-4 text-sm font-medium transition-colors ${
                         active
-                          ? "bg-brand-mist text-brand-ink border-l-[3px] border-brand-ink"
+                          ? "bg-brand-mist text-brand-ink dark:text-gray-100 border-l-[3px] border-brand-ink"
                           : "text-gray-600 hover:bg-gray-50 border-l-[3px] border-transparent"
                       }`}
                     >
