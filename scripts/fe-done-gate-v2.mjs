@@ -136,10 +136,13 @@ function extractRootCauseHints(description) {
   const identifiers = new Set();
   const filePaths = new Set();
 
-  // Line number references
-  for (const p of [/\bZ\.(\d+)\b/g, /\bZeile\s+(\d+)\b/gi, /\bline\s+(\d+)\b/gi, /\bZ(\d{3,})\b/g]) {
+  // Line number references.
+  // Exclude "Zeile N:" / "line N:" patterns (colons indicate layout labels like "Zeile 1: ICD-Code").
+  // Also exclude Z.N / line N when N < 5 to reduce noise from numbered list items.
+  for (const p of [/\bZ\.(\d+)\b/g, /\bZeile\s+(\d+)(?!\s*:)\b/gi, /\bline\s+(\d+)(?!\s*:)\b/gi, /\bZ(\d{3,})\b/g]) {
     for (const m of description.matchAll(p)) {
-      lineNumbers.push(parseInt(m[1], 10));
+      const ln = parseInt(m[1], 10);
+      if (ln >= 5) lineNumbers.push(ln); // skip lines 1-4 — likely list/layout labels
     }
   }
 
