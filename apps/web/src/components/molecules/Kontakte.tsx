@@ -80,10 +80,10 @@ export function KontakteSection({ patientId }: Props) {
         <button
           type="button"
           onClick={() => setIsAdding(true)}
-          className="flex items-center gap-1.5 text-xs font-semibold text-[var(--brand-ink)] hover:text-[var(--brand-ink)]"
+          className="flex items-center justify-center gap-1.5 text-xs font-semibold text-[var(--brand-ink)] hover:text-[var(--brand-ink)] min-h-[44px] min-w-[44px] p-2"
+          aria-label="Kontakt hinzufügen"
         >
-          <PlusIcon className="w-3.5 h-3.5" />
-          Kontakt
+          <PlusIcon className="w-5 h-5" />
         </button>
       </div>
     );
@@ -95,10 +95,10 @@ export function KontakteSection({ patientId }: Props) {
         <button
           type="button"
           onClick={() => setIsAdding(true)}
-          className="flex items-center gap-1.5 text-xs font-semibold text-[var(--brand-ink)] hover:text-[var(--brand-ink)]"
+          className="flex items-center justify-center gap-1.5 text-xs font-semibold text-[var(--brand-ink)] hover:text-[var(--brand-ink)] min-h-[44px] min-w-[44px] p-2"
+          aria-label="Kontakt hinzufügen"
         >
-          <PlusIcon className="w-3.5 h-3.5" />
-          Kontakt
+          <PlusIcon className="w-5 h-5" />
         </button>
       )}
 
@@ -140,9 +140,10 @@ export function KontakteSection({ patientId }: Props) {
                 <button
                   type="button"
                   onClick={() => handleEdit(contact)}
-                  className="text-xs font-medium text-[var(--brand-ink)] hover:text-[var(--brand-ink)]"
+                  className="text-xs font-medium text-[var(--brand-ink)] hover:text-[var(--brand-ink)] min-h-[44px] min-w-[44px] flex items-center justify-center p-2"
+                  aria-label="Kontakt bearbeiten"
                 >
-                  Bearbeiten
+                  ✏
                 </button>
               </div>
             )}
@@ -298,22 +299,22 @@ function ContactForm({
         <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide">Marker</p>
         <ToggleSwitch
           checked={formData.isEmergencyContact}
-          onCheckedChange={(v) => setFormData({ ...formData, isEmergencyContact: v })}
+          onCheckedChange={(v) => setFormData((prev) => ({ ...prev, isEmergencyContact: v }))}
           label="Notfallkontakt"
         />
         <ToggleSwitch
           checked={formData.isLegalGuardian}
-          onCheckedChange={(v) => setFormData({ ...formData, isLegalGuardian: v })}
+          onCheckedChange={(v) => setFormData((prev) => ({ ...prev, isLegalGuardian: v }))}
           label="Rechtlicher Betreuer"
         />
         <ToggleSwitch
           checked={formData.hasPowerOfAttorney}
-          onCheckedChange={(v) => setFormData({ ...formData, hasPowerOfAttorney: v })}
+          onCheckedChange={(v) => setFormData((prev) => ({ ...prev, hasPowerOfAttorney: v }))}
           label="Hat Vollmacht"
         />
         <ToggleSwitch
           checked={formData.isBillingRecipient}
-          onCheckedChange={(v) => setFormData({ ...formData, isBillingRecipient: v })}
+          onCheckedChange={(v) => setFormData((prev) => ({ ...prev, isBillingRecipient: v }))}
           label="Rechnungsempfänger (Selbstzahler)"
         />
       </div>

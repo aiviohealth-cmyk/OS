@@ -2,6 +2,7 @@
 
 import { type Doctor, formatDoctorName, useDoctors } from "@/hooks/useDoctors";
 import { apiClient } from "@/lib/api/client";
+import { createPortal } from "react-dom";
 import { useEffect, useRef, useState } from "react";
 
 function PlusIcon({ className }: { className?: string }) {
@@ -96,10 +97,10 @@ export function ÄrzteSection({ clientId }: Props) {
         <button
           type="button"
           onClick={handleAdd}
-          className="flex items-center gap-1.5 bg-[var(--brand-ink)] text-white text-xs font-semibold px-3 py-1.5 rounded-lg hover:bg-[var(--brand-slate)] transition-colors"
+          className="flex items-center justify-center gap-1.5 bg-[var(--brand-ink)] text-white text-xs font-semibold px-3 py-2 rounded-lg hover:bg-[var(--brand-slate)] transition-colors min-h-[44px] min-w-[44px]"
+          aria-label="Arzt hinzufügen"
         >
-          <PlusIcon className="w-3.5 h-3.5" />
-          Arzt
+          <PlusIcon className="w-5 h-5" />
         </button>
       </div>
 
@@ -130,16 +131,18 @@ export function ÄrzteSection({ clientId }: Props) {
                 <button
                   type="button"
                   onClick={() => handleEdit(doctor)}
-                  className="text-xs text-[var(--brand-ink)] hover:text-[var(--brand-ink)] font-medium"
+                  className="text-xs text-[var(--brand-ink)] hover:text-[var(--brand-ink)] font-medium min-h-[44px] min-w-[44px] flex items-center justify-center p-2"
+                  aria-label="Arzt bearbeiten"
                 >
-                  Bearbeiten
+                  ✏
                 </button>
                 <button
                   type="button"
                   onClick={() => handleDelete(doctor.id)}
-                  className="text-xs text-red-600 hover:text-red-700 font-medium"
+                  className="text-xs text-red-600 hover:text-red-700 font-medium min-h-[44px] min-w-[44px] flex items-center justify-center p-2"
+                  aria-label="Arzt löschen"
                 >
-                  Löschen
+                  🗑
                 </button>
               </div>
             </div>
@@ -147,14 +150,16 @@ export function ÄrzteSection({ clientId }: Props) {
         )}
       </div>
 
-      {showModal && (
-        <DoctorModal
-          patientId={clientId}
-          initialData={selectedDoctor}
-          onClose={handleCloseModal}
-          onSuccess={handleSaveSuccess}
-        />
-      )}
+      {showModal &&
+        createPortal(
+          <DoctorModal
+            patientId={clientId}
+            initialData={selectedDoctor}
+            onClose={handleCloseModal}
+            onSuccess={handleSaveSuccess}
+          />,
+          document.body
+        )}
     </div>
   );
 }

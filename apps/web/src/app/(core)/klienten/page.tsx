@@ -405,11 +405,10 @@ function KlientenContent() {
               <h1 className="text-base font-bold text-gray-900">Klienten</h1>
               <Link
                 href="/klienten/neu"
-                className="flex items-center gap-1 bg-brand-ink text-white text-sm font-semibold px-3 py-1.5 rounded-lg active:scale-95 transition-transform"
+                className="flex items-center justify-center gap-1 bg-brand-ink text-white text-sm font-semibold px-3 py-2 rounded-lg active:scale-95 transition-transform min-h-[44px] min-w-[44px]"
                 aria-label="Neuen Klienten anlegen"
               >
-                <Plus className="w-4 h-4" />
-                Klient
+                <Plus className="w-5 h-5" />
               </Link>
             </div>
 
