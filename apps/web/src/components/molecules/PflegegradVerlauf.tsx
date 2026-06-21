@@ -110,10 +110,10 @@ export function PflegegradVerlauf({ patientId }: PflegegradVerlaufProps) {
         <button
           type="button"
           onClick={() => handleOpenModal()}
-          className="flex items-center gap-1.5 px-3 py-1.5 bg-[var(--brand-ink)] text-white text-xs font-semibold rounded-lg hover:bg-[var(--brand-slate)] transition-colors"
+          className="flex items-center justify-center gap-1.5 px-3 py-1.5 bg-[var(--brand-ink)] text-white text-xs font-semibold rounded-lg hover:bg-[var(--brand-slate)] transition-colors min-h-[44px] min-w-[44px]"
+          aria-label="Pflegegrad hinzufügen"
         >
           <span className="text-lg leading-none">+</span>
-          Pflegegrad
         </button>
       </div>
 

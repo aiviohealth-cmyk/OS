@@ -6,6 +6,7 @@ import { Spinner } from "@/components/ui/Spinner";
 import { AddressAutocomplete } from "@/components/molecules/AddressAutocomplete";
 import { Icd10Combobox } from "@/components/molecules/Icd10Combobox";
 import { KontakteSection } from "@/components/molecules/Kontakte";
+import { Plus } from "lucide-react";
 import { KostentraegerSearchCombobox } from "@/components/molecules/KostentraegerSearchCombobox";
 import { LanguageMultiSelect } from "@/components/molecules/LanguageMultiSelect";
 import { PflegegradVerlauf } from "@/components/molecules/PflegegradVerlauf";
@@ -27,7 +28,6 @@ import {
   Users,
   AlertTriangle,
   Download,
-  Plus,
   Filter,
   ChevronLeft,
   ChevronRight,
@@ -885,6 +885,7 @@ function StammdatenTab({
     "betreuung-vollmacht": true,
     "dsgvo-einwilligung": true,
   });
+  const [kontakteAddTrigger, setKontakteAddTrigger] = useState(false);
   const [localKlient, setLocalKlient] = useState<Klient>(klient);
   const [isEditing, setIsEditing] = useState(false);
   const [editData, setEditData] = useState<Klient>(klient);
@@ -1007,7 +1008,7 @@ function StammdatenTab({
   };
 
   return (
-    <div className="flex flex-col gap-4 max-w-xl">
+    <div className="flex flex-col gap-4 w-full max-w-[375px] mx-auto">
       {/* Section 1: Basisdaten (always open by default) */}
       <AccordionSection
         id="basisdaten"
@@ -1015,6 +1016,16 @@ function StammdatenTab({
         defaultOpen
         isOpen={openSections.basisdaten}
         onToggle={() => toggleSection("basisdaten")}
+        actionButton={
+          <button
+            type="button"
+            onClick={handleEdit}
+            className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 min-h-[44px] min-w-[44px] justify-center"
+            aria-label="Basisdaten bearbeiten"
+          >
+            <Edit className="w-3.5 h-3.5" />
+          </button>
+        }
       >
         {isEditing ? (
           <div className="divide-y divide-gray-100">
@@ -1194,15 +1205,6 @@ function StammdatenTab({
                 }
               />
             </Row>
-            <div className="flex justify-end px-4 py-3 border-t border-gray-100">
-              <button
-                type="button"
-                onClick={handleEdit}
-                className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200"
-              >
-                <Edit className="w-3.5 h-3.5" /> Bearbeiten
-              </button>
-            </div>
             <div className="px-4 py-3 border-t border-gray-100">
               <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">
                 Rechtsdokumente
@@ -1291,8 +1293,25 @@ function StammdatenTab({
         status="empty"
         isOpen={openSections.kontakte}
         onToggle={() => toggleSection("kontakte")}
+        actionButton={
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              setKontakteAddTrigger(true);
+            }}
+            className="flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-semibold bg-brand-ink text-white rounded-lg hover:bg-brand-slate min-h-[44px] min-w-[44px]"
+            aria-label="Kontakt hinzufügen"
+          >
+            <Plus className="w-5 h-5" />
+          </button>
+        }
       >
-        <KontakteSection patientId={klient.id} />
+        <KontakteSection
+          patientId={klient.id}
+          addTrigger={kontakteAddTrigger}
+          onAddTriggered={() => setKontakteAddTrigger(false)}
+        />
       </AccordionSection>
 
       {/* Section 4: Abrechnung und Kostenträger */}
@@ -1394,29 +1413,47 @@ function AccordionSection({
   const statusIcon = status === "complete" ? "✓" : "";
 
   return (
-    <div className="border border-gray-200 rounded-lg overflow-visible mb-3">
-      <button
-        type="button"
-        onClick={toggle}
-        className="w-full flex items-center justify-between px-4 py-3 bg-gray-50 hover:bg-gray-100 transition-colors"
-        aria-expanded={isOpen}
-        aria-controls={`accordion-content-${id}`}
-      >
-        <div className="flex items-center gap-2">
-          <span className="text-sm font-semibold text-gray-700">{title}</span>
+    <div className="border border-gray-200 rounded-lg overflow-visible mb-3 w-full max-w-full">
+      <div className="flex items-center justify-between px-4 py-3 bg-gray-50 gap-2 w-full overflow-hidden">
+        <button
+          type="button"
+          onClick={toggle}
+          className="flex-1 min-w-0 flex items-center gap-2 text-left"
+          aria-expanded={isOpen}
+          aria-controls={`accordion-content-${id}`}
+        >
+          <span className="text-sm font-semibold text-gray-700 truncate">{title}</span>
           {status === "complete" && (
-            <span className="text-[8pt] font-semibold px-2 py-0.5 rounded-[4mm] bg-success-100 text-success-800 dark:bg-success-900 dark:text-success-200">
+            <span className="text-[8pt] font-semibold px-2 py-0.5 rounded-[4mm] bg-success-100 text-success-800 dark:bg-success-900 dark:text-success-200 shrink-0">
               ✓
             </span>
           )}
-        </div>
-        <div className="flex items-center gap-2">
-          {actionButton}
+        </button>
+        {actionButton && (
+          <div
+            className="shrink-0 flex items-center gap-1"
+            onClick={(e) => e.stopPropagation()}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.stopPropagation();
+              }
+            }}
+            role="presentation"
+          >
+            {actionButton}
+          </div>
+        )}
+        <button
+          type="button"
+          onClick={toggle}
+          className="shrink-0"
+          aria-label={isOpen ? "Abschnitt schließen" : "Abschnitt öffnen"}
+        >
           <ChevronIcon
             className={`w-4 h-4 text-gray-500 transition-transform ${isOpen ? "rotate-180" : ""}`}
           />
-        </div>
-      </button>
+        </button>
+      </div>
       {isOpen && (
         <div id={`accordion-content-${id}`} className="px-4 py-3 bg-white border-t border-gray-200">
           {children}
@@ -1512,6 +1549,17 @@ function PflegerischeInfoSection({
       title="Pflegerische Informationen & Diagnosen"
       isOpen={isOpen}
       onToggle={onToggle}
+      actionButton={
+        !isEditing && (
+          <button
+            type="button"
+            onClick={handleEdit}
+            className="flex items-center gap-1 text-xs font-medium text-brand-ink hover:text-brand-ink min-h-[44px]"
+          >
+            <Edit className="w-3.5 h-3.5" /> Bearbeiten
+          </button>
+        )
+      }
     >
       {isEditing ? (
         <div className="space-y-4">
@@ -1569,15 +1617,6 @@ function PflegerischeInfoSection({
         </div>
       ) : (
         <div className="space-y-2">
-          <div className="flex justify-end">
-            <button
-              type="button"
-              onClick={handleEdit}
-              className="flex items-center gap-1 text-xs font-medium text-brand-ink hover:text-brand-ink"
-            >
-              <Edit className="w-3.5 h-3.5" /> Bearbeiten
-            </button>
-          </div>
           {localKlient.notes ? (
             <div className="py-2">
               <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">
@@ -1679,12 +1718,34 @@ function AbrechnungSection({
     }
   };
 
+  const handleEdit = () => {
+    setLocalData({
+      krankenkasse: localKlient.krankenkasse ?? "",
+      versicherungsnr: localKlient.versicherungsnr ?? "",
+      pflegeGrad: localKlient.pflegeGrad ?? "",
+      kostentraegerSelbstanteil: localKlient.kostentraegerSelbstanteil ?? "selbst",
+      kostentraegerId: "",
+    });
+    setLocalEditing(true);
+  };
+
   return (
     <AccordionSection
       id="abrechnung-kv"
       title="Abrechnung und Kostenträger"
       isOpen={isOpen}
       onToggle={onToggle}
+      actionButton={
+        !localEditing && (
+          <button
+            type="button"
+            onClick={handleEdit}
+            className="flex items-center gap-1 text-xs font-medium text-brand-ink hover:text-brand-ink min-h-[44px]"
+          >
+            <Edit className="w-3.5 h-3.5" /> Bearbeiten
+          </button>
+        )
+      }
     >
       {localEditing ? (
         <div className="space-y-1 divide-y divide-gray-100">
@@ -1777,24 +1838,6 @@ function AbrechnungSection({
         </div>
       ) : (
         <dl className="divide-y divide-gray-100">
-          <div className="flex justify-end px-4 pt-2">
-            <button
-              type="button"
-              onClick={() => {
-                setLocalData({
-                  krankenkasse: localKlient.krankenkasse ?? "",
-                  versicherungsnr: localKlient.versicherungsnr ?? "",
-                  pflegeGrad: localKlient.pflegeGrad ?? "",
-                  kostentraegerSelbstanteil: localKlient.kostentraegerSelbstanteil ?? "selbst",
-                  kostentraegerId: "",
-                });
-                setLocalEditing(true);
-              }}
-              className="flex items-center gap-1 text-xs font-medium text-brand-ink hover:text-brand-ink"
-            >
-              <Edit className="w-3.5 h-3.5" /> Bearbeiten
-            </button>
-          </div>
           {localKlient.krankenkasse && <Row label="Kasse" value={localKlient.krankenkasse} />}
           {localKlient.versicherungsnr && (
             <Row label="Vers.-Nr." value={localKlient.versicherungsnr} />

@@ -11,7 +11,7 @@ import {
 } from "@/hooks/usePatientContacts";
 import { apiClient } from "@/lib/api/client";
 import { toast } from "@/components/ui/Toaster";
-import { useId, useState } from "react";
+import { useCallback, useEffect, useId, useState } from "react";
 
 const CONTACT_TYPES: { id: ContactTypeGerman; label: string }[] = [
   { id: "angehörige", label: "Angehörige" },
@@ -23,12 +23,26 @@ const CONTACT_TYPES: { id: ContactTypeGerman; label: string }[] = [
 
 interface Props {
   patientId: string;
+  addTrigger?: boolean | null;
+  onAddTriggered?: () => void;
 }
 
-export function KontakteSection({ patientId }: Props) {
+export function KontakteSection({ patientId, addTrigger, onAddTriggered }: Props) {
   const { contacts, isLoading, refetch } = usePatientContacts(patientId);
   const [isAdding, setIsAdding] = useState(false);
   const [editingContact, setEditingContact] = useState<PatientContact | null>(null);
+
+  useEffect(() => {
+    if (addTrigger) {
+      handleAdd();
+      onAddTriggered?.();
+    }
+  }, [addTrigger, onAddTriggered]);
+
+  const handleAdd = useCallback(() => {
+    setEditingContact(null);
+    setIsAdding(true);
+  }, []);
 
   const handleSave = async (contactData: Partial<PatientContact>) => {
     try {
@@ -77,31 +91,12 @@ export function KontakteSection({ patientId }: Props) {
     return (
       <div className="space-y-3">
         <div className="text-sm text-gray-500">Noch keine Kontakte eingetragen</div>
-        <button
-          type="button"
-          onClick={() => setIsAdding(true)}
-          className="flex items-center justify-center gap-1.5 text-xs font-semibold text-[var(--brand-ink)] hover:text-[var(--brand-ink)] min-h-[44px] min-w-[44px] p-2"
-          aria-label="Kontakt hinzufügen"
-        >
-          <PlusIcon className="w-5 h-5" />
-        </button>
       </div>
     );
   }
 
   return (
     <div className="space-y-3">
-      {!editingContact && (
-        <button
-          type="button"
-          onClick={() => setIsAdding(true)}
-          className="flex items-center justify-center gap-1.5 text-xs font-semibold text-[var(--brand-ink)] hover:text-[var(--brand-ink)] min-h-[44px] min-w-[44px] p-2"
-          aria-label="Kontakt hinzufügen"
-        >
-          <PlusIcon className="w-5 h-5" />
-        </button>
-      )}
-
       {isAdding && (
         <ContactForm
           contact={null}
