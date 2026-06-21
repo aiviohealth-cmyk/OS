@@ -1,4 +1,5 @@
 import type React from "react";
+import { createPortal } from "react-dom";
 
 interface ModalProps {
   isOpen: boolean;
@@ -21,7 +22,7 @@ export const Modal: React.FC<ModalProps> = ({
 }) => {
   if (!isOpen) return null;
 
-  return (
+  return createPortal(
     <div className="fixed inset-0 z-50 overflow-y-auto">
       {/* Backdrop */}
       {/* biome-ignore lint/a11y/useKeyWithClickEvents: backdrop click-to-close; ESC handled by dialog focus management */}
@@ -62,7 +63,8 @@ export const Modal: React.FC<ModalProps> = ({
           )}
         </dialog>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 };
 
