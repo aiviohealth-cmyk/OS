@@ -4,8 +4,8 @@ import {
   careInterruptions,
   createTenantDb,
   patientCarePeriods,
-} from "@aivio/db";
-import { and, desc, eq, isNull, sql } from "@aivio/db";
+} from "@orai/db";
+import { and, desc, eq, isNull, sql } from "@orai/db";
 
 export class CareInterruptionsService {
   private tenantId: TenantId;

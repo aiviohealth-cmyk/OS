@@ -1,5 +1,5 @@
 // @ts-nocheck
-import { db } from "@aivio/db";
+import { db } from "@orai/db";
 import {
   type FactoringAssignment,
   type Invoice,
@@ -10,7 +10,7 @@ import {
   factoringAssignments,
   invoices,
   tenantConfig,
-} from "@aivio/db";
+} from "@orai/db";
 import { type IFactoringConnector, nullFactoringConnector } from "./factoring-connector.js";
 
 export const FACTORING_DAYS_OPTIONS = [2, 7, 14, 21, 30] as const;

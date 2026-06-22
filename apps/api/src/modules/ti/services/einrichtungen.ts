@@ -1,6 +1,6 @@
-import { type TenantId, createTenantDb } from "@aivio/db";
-import { and, eq } from "@aivio/db";
-import { type TiEinrichtung, type TiSmcbAntrag, tiEinrichtungen, tiSmcbAntraege } from "@aivio/db";
+import { type TenantId, createTenantDb } from "@orai/db";
+import { and, eq } from "@orai/db";
+import { type TiEinrichtung, type TiSmcbAntrag, tiEinrichtungen, tiSmcbAntraege } from "@orai/db";
 
 export class TiEinrichtungenService {
   constructor(private readonly tenantId: TenantId) {}

@@ -1,5 +1,5 @@
-import { db } from "@aivio/db";
-import { patients, staff } from "@aivio/db";
+import { db } from "@orai/db";
+import { patients, staff } from "@orai/db";
 import { eq, and, isNull } from "drizzle-orm";
 
 export interface ExportValidationError {

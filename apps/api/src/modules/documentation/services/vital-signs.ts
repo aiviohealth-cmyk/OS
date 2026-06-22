@@ -10,7 +10,7 @@ import {
   sql,
   vitalSignThresholds,
   vitalSigns,
-} from "@aivio/db";
+} from "@orai/db";
 import type { CreateVitalSign, UpdateVitalSign, VitalSignSyncPayload } from "../schemas/index.js";
 
 const METRIC_KEYS = [

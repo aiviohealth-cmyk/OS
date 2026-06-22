@@ -1,7 +1,7 @@
 // @ts-nocheck
-import { asTenantId, createTenantDb } from "@aivio/db";
-import { careInterruptions, patients, staff, tours, visits } from "@aivio/db";
-import { and, asc, eq, isNull, leftJoin, or, sql } from "@aivio/db";
+import { asTenantId, createTenantDb } from "@orai/db";
+import { careInterruptions, patients, staff, tours, visits } from "@orai/db";
+import { and, asc, eq, isNull, leftJoin, or, sql } from "@orai/db";
 import { z } from "zod";
 import { autoAssignService } from "../services/auto-assign.js";
 import { checkEventsService } from "../services/check-events.js";

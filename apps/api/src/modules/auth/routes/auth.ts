@@ -1,4 +1,4 @@
-import { db } from "@aivio/db";
+import { db } from "@orai/db";
 import type { FastifyReply, FastifyRequest } from "fastify";
 import { z } from "zod";
 import { createHubSpotContact } from "../../hubspot/services/hubspot-client.js";
@@ -377,7 +377,7 @@ export async function registerAuthRoutes(fastify: any) {
         let emailSent = false;
         const sendgridApiKey = process.env["SENDGRID_API_KEY"];
         if (sendgridApiKey) {
-          const appUrl = process.env["APP_URL"] ?? "https://app.aivio.health";
+          const appUrl = process.env["APP_URL"] ?? "https://app.orai.care";
           const inviteUrl = `${appUrl}/invite/accept?token=${result.inviteToken}&email=${encodeURIComponent(result.email)}`;
           try {
             const sgRes = await fetch("https://api.sendgrid.com/v3/mail/send", {
@@ -392,12 +392,12 @@ export async function registerAuthRoutes(fastify: any) {
                     to: [{ email: result.email, name: `${firstName} ${lastName}` }],
                   },
                 ],
-                from: { email: "noreply@aivio.health", name: "Aivio Health" },
-                subject: "Einladung zu Aivio Health",
+                from: { email: "noreply@orai.care", name: "Orai" },
+                subject: "Einladung zu Orai",
                 content: [
                   {
                     type: "text/html",
-                    value: `<p>Hallo ${firstName},</p><p>Sie wurden von Ihrem Team zu Aivio Health eingeladen.</p><p><a href="${inviteUrl}" style="background:#2563eb;color:#fff;padding:10px 20px;border-radius:6px;text-decoration:none;display:inline-block;">Einladung annehmen</a></p><p>Oder kopieren Sie diesen Link: ${inviteUrl}</p>`,
+                    value: `<p>Hallo ${firstName},</p><p>Sie wurden von Ihrem Team zu Orai eingeladen.</p><p><a href="${inviteUrl}" style="background:#2563eb;color:#fff;padding:10px 20px;border-radius:6px;text-decoration:none;display:inline-block;">Einladung annehmen</a></p><p>Oder kopieren Sie diesen Link: ${inviteUrl}</p>`,
                   },
                 ],
               }),
@@ -643,7 +643,7 @@ export async function registerAuthRoutes(fastify: any) {
 
         const result = await authService.forgotPassword(email);
 
-        const appUrl = process.env["APP_URL"] ?? "https://app.aivio.health";
+        const appUrl = process.env["APP_URL"] ?? "https://app.orai.care";
         const resetUrl = `${appUrl}/reset-password/confirm?token=${result.resetToken}&email=${encodeURIComponent(result.email)}`;
 
         const sendgridApiKey = process.env["SENDGRID_API_KEY"];
@@ -661,7 +661,7 @@ export async function registerAuthRoutes(fastify: any) {
                     to: [{ email: result.email }],
                   },
                 ],
-                from: { email: "noreply@aivio.health", name: "Aivio Health" },
+                from: { email: "noreply@orai.care", name: "Orai" },
                 subject: "Passwort zurücksetzen",
                 content: [
                   {

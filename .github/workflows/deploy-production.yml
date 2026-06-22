@@ -101,6 +101,9 @@ jobs:
           tags: |
             ${{ env.IMAGE_PREFIX }}/aivio-web:${{ steps.tag.outputs.value }}
             ${{ env.IMAGE_PREFIX }}/aivio-web:latest
+          build-args: |
+            NEXT_PUBLIC_API_URL=https://api.orai.care
+            NEXT_PUBLIC_APP_NAME=Orai
           cache-from: type=gha
           cache-to: type=gha,mode=max
 

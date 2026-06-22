@@ -10,7 +10,7 @@ import {
   not,
   shifts as shiftsTable,
   staff as staffTable,
-} from "@aivio/db";
+} from "@orai/db";
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import { ShiftsService } from "../services/shifts.js";

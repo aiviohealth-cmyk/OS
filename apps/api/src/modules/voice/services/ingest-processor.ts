@@ -10,8 +10,8 @@ import {
   sql,
   users,
   voiceTranscriptions,
-} from "@aivio/db";
-import { db } from "@aivio/db";
+} from "@orai/db";
+import { db } from "@orai/db";
 import { CAMPAIGN_ID } from "../../../email/voice-documentation-sequence.config.js";
 import { EventsService } from "../../events/service.js";
 import { EventTypes } from "../../events/types.js";

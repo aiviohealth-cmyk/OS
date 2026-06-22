@@ -25,7 +25,7 @@
           "body": "Feature intro + video link + benefits preview",
           "cta": {
             "text": "Video anschauen",
-            "link": "https://aivio.de/voice-demo?utm_source=email&utm_medium=activation&utm_campaign=voice_day3&utm_content=video_cta",
+            "link": "https://orai.de/voice-demo?utm_source=email&utm_medium=activation&utm_campaign=voice_day3&utm_content=video_cta",
             "button_color": "#2D8659"
           }
         },
@@ -51,7 +51,7 @@
           "click_properties": {
             "email_sequence_day": 3,
             "link_type": "video",
-            "link_url": "https://aivio.de/voice-demo?utm_source=email&utm_medium=activation&utm_campaign=voice_day3&utm_content=video_cta"
+            "link_url": "https://orai.de/voice-demo?utm_source=email&utm_medium=activation&utm_campaign=voice_day3&utm_content=video_cta"
           }
         }
       },
@@ -73,7 +73,7 @@
           "testimonial": "\"Ich schreibe während der Schicht, nicht danach. Voice-Dokumentation macht das möglich.\" — Anja M., Examinierte Altenpflegerin",
           "cta": {
             "text": "Case Study lesen",
-            "link": "https://aivio.de/case-study-anja?utm_source=email&utm_medium=activation&utm_campaign=voice_day5&utm_content=casestudy_cta",
+            "link": "https://orai.de/case-study-anja?utm_source=email&utm_medium=activation&utm_campaign=voice_day5&utm_content=casestudy_cta",
             "button_color": "#2D8659"
           }
         },
@@ -99,7 +99,7 @@
           "click_properties": {
             "email_sequence_day": 5,
             "link_type": "case_study",
-            "link_url": "https://aivio.de/case-study-anja?utm_source=email&utm_medium=activation&utm_campaign=voice_day5&utm_content=casestudy_cta"
+            "link_url": "https://orai.de/case-study-anja?utm_source=email&utm_medium=activation&utm_campaign=voice_day5&utm_content=casestudy_cta"
           }
         }
       },
@@ -121,7 +121,7 @@
           "roi_callout": "€144 in this week alone for a typical 10-person service",
           "cta": {
             "text": "Voice-Dokumentation aktivieren",
-            "link": "https://aivio.de/app/settings/voice-documentation?utm_source=email&utm_medium=activation&utm_campaign=voice_day7&utm_content=activate_cta",
+            "link": "https://orai.de/app/settings/voice-documentation?utm_source=email&utm_medium=activation&utm_campaign=voice_day7&utm_content=activate_cta",
             "button_color": "#2D8659"
           }
         },
@@ -147,7 +147,7 @@
           "click_properties": {
             "email_sequence_day": 7,
             "link_type": "feature_cta",
-            "link_url": "https://aivio.de/app/settings/voice-documentation?utm_source=email&utm_medium=activation&utm_campaign=voice_day7&utm_content=activate_cta"
+            "link_url": "https://orai.de/app/settings/voice-documentation?utm_source=email&utm_medium=activation&utm_campaign=voice_day7&utm_content=activate_cta"
           }
         }
       }

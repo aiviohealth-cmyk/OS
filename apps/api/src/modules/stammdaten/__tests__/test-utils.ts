@@ -1,6 +1,6 @@
 import type { FastifyInstance } from "fastify";
 import { build } from "../../../app.js";
-import { db, dementiaProfiles } from "@aivio/db";
+import { db, dementiaProfiles } from "@orai/db";
 
 export const createTestServer = async (): Promise<FastifyInstance> => {
   const server = await build();

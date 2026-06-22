@@ -1,6 +1,6 @@
 import { eq, and, desc, sql } from "drizzle-orm";
-import { db, patientAssessments, type PatientAssessment } from "@aivio/db";
-import { tours, visits } from "@aivio/db";
+import { db, patientAssessments, type PatientAssessment } from "@orai/db";
+import { tours, visits } from "@orai/db";
 
 export type DueStatus = "ok" | "due_soon" | "overdue";
 

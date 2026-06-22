@@ -6,7 +6,7 @@ import {
   db,
   eq,
   patientAssessments,
-} from "@aivio/db";
+} from "@orai/db";
 import type { PatientAssessmentType } from "../../../schemas/stammdaten.js";
 import { AssessmentDueCalculator } from "./assessment-due-calculator.js";
 

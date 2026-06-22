@@ -1,7 +1,7 @@
 // @ts-nocheck
-import { db } from "@aivio/db";
-import { and, eq, qualificationConstraints } from "@aivio/db";
-import type { NewQualificationConstraint, QualificationConstraint } from "@aivio/db";
+import { db } from "@orai/db";
+import { and, eq, qualificationConstraints } from "@orai/db";
+import type { NewQualificationConstraint, QualificationConstraint } from "@orai/db";
 
 type CreateInput = Omit<NewQualificationConstraint, "id" | "tenantId" | "createdAt" | "updatedAt">;
 type UpdateInput = Partial<

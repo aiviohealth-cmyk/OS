@@ -1,6 +1,6 @@
-import { asTenantId, createTenantDb } from "@aivio/db";
-import { tours, vehicles, visits } from "@aivio/db";
-import { and, asc, desc, eq, lt } from "@aivio/db";
+import { asTenantId, createTenantDb } from "@orai/db";
+import { tours, vehicles, visits } from "@orai/db";
+import { and, asc, desc, eq, lt } from "@orai/db";
 // @ts-nocheck
 import { z } from "zod";
 import { broadcast } from "../services/sse-broker.js";

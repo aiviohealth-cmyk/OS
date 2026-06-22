@@ -1,5 +1,5 @@
-import { db, doctorsDirectory } from "@aivio/db";
-import { and, eq, ilike, or, sql } from "@aivio/db";
+import { db, doctorsDirectory } from "@orai/db";
+import { and, eq, ilike, or, sql } from "@orai/db";
 import type { FastifyReply, FastifyRequest } from "fastify";
 
 export async function registerDoctorsDirectoryRoutes(fastify: any) {

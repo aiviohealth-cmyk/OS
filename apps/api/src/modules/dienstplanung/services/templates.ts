@@ -1,7 +1,7 @@
 // @ts-nocheck
-import { db } from "@aivio/db";
-import { and, eq, shiftTemplates } from "@aivio/db";
-import type { NewShiftTemplate, ShiftTemplate } from "@aivio/db";
+import { db } from "@orai/db";
+import { and, eq, shiftTemplates } from "@orai/db";
+import type { NewShiftTemplate, ShiftTemplate } from "@orai/db";
 
 type CreateInput = Omit<NewShiftTemplate, "id" | "tenantId" | "createdAt" | "updatedAt">;
 type UpdateInput = Partial<

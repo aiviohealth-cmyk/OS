@@ -41,7 +41,9 @@ spec:
             - name: LOG_LEVEL
               value: debug
             - name: APP_URL
-              value: https://staging.aivio.health
+              value: https://staging.orai.care
+            - name: CORS_ORIGINS
+              value: https://staging.orai.care,https://staging.aivio.health
             - name: DATABASE_URL
               valueFrom:
                 secretKeyRef:
@@ -53,7 +55,7 @@ spec:
                   name: aivio-secrets
                   key: jwt-secret
             - name: SMTP_FROM
-              value: noreply@aivio.health
+              value: noreply@orai.care
             - name: SENDGRID_API_KEY
               valueFrom:
                 secretKeyRef:

@@ -1,6 +1,6 @@
 import { createHash, randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
-import { refreshTokens, tenants, users } from "@aivio/db";
-import { and, eq, gt } from "@aivio/db";
+import { refreshTokens, tenants, users } from "@orai/db";
+import { and, eq, gt } from "@orai/db";
 
 type LoginInput = { email: string; password: string } | { compositeId: string; password: string };
 

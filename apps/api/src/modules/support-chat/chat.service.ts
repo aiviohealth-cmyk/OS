@@ -72,6 +72,6 @@ export class SupportChatService {
       return "Gerne! Wenn Sie weitere Fragen haben, stehe ich Ihnen zur Verfügung.";
     }
 
-    return "Vielen Dank für Ihre Nachricht. Ich habe Ihre Anfrage erhalten und werde sie bearbeiten. Für dringende Anliegen kontaktieren Sie bitte direkt unseren Support unter support@aivio.health.";
+    return "Vielen Dank für Ihre Nachricht. Ich habe Ihre Anfrage erhalten und werde sie bearbeiten. Für dringende Anliegen kontaktieren Sie bitte direkt unseren Support unter support@orai.care.";
   }
 }

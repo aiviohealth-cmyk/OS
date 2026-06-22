@@ -1,5 +1,5 @@
 // @ts-nocheck
-import { db } from "@aivio/db";
+import { db } from "@orai/db";
 import {
   type Estimate,
   type EstimateItem,
@@ -7,8 +7,8 @@ import {
   type NewEstimateItem,
   estimateItems,
   estimates,
-} from "@aivio/db";
-import { and, desc, eq, isNull } from "@aivio/db";
+} from "@orai/db";
+import { and, desc, eq, isNull } from "@orai/db";
 
 type EstimateWithItems = Estimate & { items: EstimateItem[] };
 

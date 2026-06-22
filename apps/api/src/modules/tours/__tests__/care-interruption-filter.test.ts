@@ -12,8 +12,8 @@ import {
   tenants,
   tours,
   visits,
-} from "@aivio/db";
-import type { TenantId } from "@aivio/db";
+} from "@orai/db";
+import type { TenantId } from "@orai/db";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 let TENANT_ID: TenantId;

@@ -1,8 +1,8 @@
 // @ts-nocheck
 import { createHmac, randomBytes } from "node:crypto";
-import { db } from "@aivio/db";
-import { emailPreferences, emailSequenceEnrollments, emailSequenceLogs, users } from "@aivio/db";
-import { and, eq, inArray } from "@aivio/db";
+import { db } from "@orai/db";
+import { emailPreferences, emailSequenceEnrollments, emailSequenceLogs, users } from "@orai/db";
+import { and, eq, inArray } from "@orai/db";
 import {
   CAMPAIGN_ID,
   VOICE_DOCUMENTATION_SEQUENCE,

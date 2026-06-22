@@ -1,5 +1,5 @@
-import { db } from "@aivio/db";
-import { eq, tenants } from "@aivio/db";
+import { db } from "@orai/db";
+import { eq, tenants } from "@orai/db";
 import type { FastifyInstance } from "fastify";
 import { bankAccountsRoutes } from "./routes/bank-accounts.js";
 import { billingClaimsRoutes } from "./routes/billing-claims.js";

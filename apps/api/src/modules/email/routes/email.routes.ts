@@ -106,11 +106,11 @@ export async function registerEmailRoutes(
 
     const { token, url: destinationUrl } = parsed.data;
 
-    // Whitelist: only allow redirects to aivio.health domains
+    // Whitelist: only allow redirects to orai.care domains
     let safeUrl: URL;
     try {
       safeUrl = new URL(destinationUrl);
-      if (!safeUrl.hostname.endsWith("aivio.health") && safeUrl.hostname !== "aivio.health") {
+      if (!safeUrl.hostname.endsWith("orai.care") && safeUrl.hostname !== "orai.care") {
         reply.status(400).send({ error: "Redirect target not allowed" });
         return;
       }
@@ -197,7 +197,7 @@ export async function registerEmailRoutes(
       await sequenceService.unsubscribe(payload.userId, payload.sequenceId);
 
       // Redirect to the app's unsubscribe confirmation page
-      const appUrl = process.env["APP_URL"] ?? "https://app.aivio.health";
+      const appUrl = process.env["APP_URL"] ?? "https://app.orai.care";
       reply.redirect(`${appUrl}/email/unsubscribed?confirmed=1`, 302);
     }
   );

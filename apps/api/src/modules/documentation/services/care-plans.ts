@@ -1,4 +1,4 @@
-import { type TenantId, and, carePlanItems, carePlans, createTenantDb, desc, eq } from "@aivio/db";
+import { type TenantId, and, carePlanItems, carePlans, createTenantDb, desc, eq } from "@orai/db";
 import type { CreateCarePlan, CreateCarePlanItem, UpdateCarePlan } from "../schemas/index.js";
 
 export class CarePlansService {

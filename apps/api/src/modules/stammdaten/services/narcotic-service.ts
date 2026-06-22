@@ -7,7 +7,7 @@ import {
   type NewNarcoticPrescription,
   type NewNarcoticAdministration,
   type TenantId,
-} from "@aivio/db";
+} from "@orai/db";
 
 export class NarcoticService {
   private tenantId: TenantId;

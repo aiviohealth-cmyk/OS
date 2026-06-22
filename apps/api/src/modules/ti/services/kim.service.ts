@@ -1,5 +1,5 @@
-import { and, type createTenantDb, desc, eq, tiEinrichtungen, tiKimNachrichten } from "@aivio/db";
-import type { TenantId } from "@aivio/db";
+import { and, type createTenantDb, desc, eq, tiEinrichtungen, tiKimNachrichten } from "@orai/db";
+import type { TenantId } from "@orai/db";
 import { TiGatewayNotConfiguredError } from "../gateway/stub.adapter.js";
 import type { TiGatewayAdapter } from "../gateway/ti-gateway.interface.js";
 import type { KimSend } from "../schemas/index.js";

@@ -1,7 +1,7 @@
 // @ts-nocheck
-import { db } from "@aivio/db";
-import { and, employeeDocuments, eq, staff } from "@aivio/db";
-import type { EmployeeDocument } from "@aivio/db";
+import { db } from "@orai/db";
+import { and, employeeDocuments, eq, staff } from "@orai/db";
+import type { EmployeeDocument } from "@orai/db";
 import { deleteFile, getPresignedUrl, uploadFile } from "../../documentation/services/storage.js";
 
 export class EmployeeDocumentService {

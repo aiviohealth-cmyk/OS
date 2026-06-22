@@ -12,7 +12,7 @@ import {
   desc,
   gte,
   lt,
-} from "@aivio/db";
+} from "@orai/db";
 
 (pdfMake as any).vfs = (pdfFonts as any).vfs;
 

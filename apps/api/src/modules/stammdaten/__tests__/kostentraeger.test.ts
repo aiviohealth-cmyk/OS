@@ -1,5 +1,5 @@
-import { asTenantId, db, eq, kostentraeger as kostentraegerTable, tenants } from "@aivio/db";
-import type { TenantId } from "@aivio/db";
+import { asTenantId, db, eq, kostentraeger as kostentraegerTable, tenants } from "@orai/db";
+import type { TenantId } from "@orai/db";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { KostentraegerService } from "../services/kostentraeger.js";
 

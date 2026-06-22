@@ -6,8 +6,8 @@ import {
   tenants,
   tiEinrichtungen,
   tiKimNachrichten,
-} from "@aivio/db";
-import type { TenantId } from "@aivio/db";
+} from "@orai/db";
+import type { TenantId } from "@orai/db";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { StubTiGatewayAdapter, TiGatewayNotConfiguredError } from "../gateway/stub.adapter.js";
 import type {

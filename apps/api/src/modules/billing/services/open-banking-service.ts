@@ -1,6 +1,6 @@
 import crypto from "node:crypto";
 // @ts-nocheck
-import { db } from "@aivio/db";
+import { db } from "@orai/db";
 import {
   type BankAccount,
   type NewBankAccount,
@@ -11,7 +11,7 @@ import {
   bankTransactions,
   eq,
   payments,
-} from "@aivio/db";
+} from "@orai/db";
 
 // ─── Provider Interface ───────────────────────────────────────────────────────
 

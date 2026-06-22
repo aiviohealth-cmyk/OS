@@ -1,5 +1,5 @@
-import { and, createReleasableTenantDb, eq, sessions } from "@aivio/db";
-import type { TenantId } from "@aivio/db";
+import { and, createReleasableTenantDb, eq, sessions } from "@orai/db";
+import type { TenantId } from "@orai/db";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { detectFallFromText } from "../../voice/services/nlp-processor.js";
 import { AbrechnungPrecheckRequestSchema } from "../schemas/index.js";

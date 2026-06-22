@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import { build } from "../../../app";
-import { db, tenants, patients, caregiverEducation, kostentraeger, eq } from "@aivio/db";
+import { db, tenants, patients, caregiverEducation, kostentraeger, eq } from "@orai/db";
 import type { FastifyInstance } from "fastify";
 
 describe("Caregiver Education API", () => {

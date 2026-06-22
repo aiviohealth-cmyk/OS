@@ -1,6 +1,6 @@
 import { randomBytes, randomInt, scryptSync, timingSafeEqual } from "node:crypto";
-import { and, desc, eq, sql } from "@aivio/db";
-import { otp_codes } from "@aivio/db";
+import { and, desc, eq, sql } from "@orai/db";
+import { otp_codes } from "@orai/db";
 
 interface Db {
   select: any;
@@ -83,7 +83,7 @@ export class OtpService {
     // TODO: Send SMS via Twilio when credentials available
     // const client = require('twilio')(process.env.TWILIO_ACCOUNT_SID, process.env.TWILIO_AUTH_TOKEN);
     // await client.messages.create({
-    //   body: `Ihr Aivio-Verifizierungscode: ${code}`,
+    //   body: `Ihr Orai-Verifizierungscode: ${code}`,
     //   to: phoneNumber,
     //   from: process.env.TWILIO_FROM_NUMBER,
     // });

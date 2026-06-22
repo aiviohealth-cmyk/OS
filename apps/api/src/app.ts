@@ -1,5 +1,5 @@
 import Fastify, { type FastifyRequest, type FastifyReply } from "fastify";
-import { db, sql } from "@aivio/db";
+import { db, sql } from "@orai/db";
 import cors from "@fastify/cors";
 import { httpRequestDurationMs, httpRequestsTotal, register } from "./metrics/registry.js";
 import helmet from "@fastify/helmet";
@@ -61,7 +61,9 @@ export async function build(opts: BuildOptions = {}) {
 
   await app.register(helmet);
   await app.register(cors, {
-    origin: process.env["APP_URL"] ?? "http://localhost:3000",
+    origin: (process.env["CORS_ORIGINS"] ?? process.env["APP_URL"] ?? "http://localhost:3000")
+      .split(",")
+      .map((s) => s.trim()),
     credentials: true,
   });
   await app.register(rateLimit, {

@@ -1,6 +1,6 @@
 import { randomBytes, scryptSync } from "node:crypto";
-import { type TenantId, createTenantDb, users } from "@aivio/db";
-import { and, eq } from "@aivio/db";
+import { type TenantId, createTenantDb, users } from "@orai/db";
+import { and, eq } from "@orai/db";
 
 export class UserSettingsService {
   private tenantId: TenantId;

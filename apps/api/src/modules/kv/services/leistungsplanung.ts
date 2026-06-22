@@ -1,5 +1,5 @@
 // @ts-nocheck
-import { db } from "@aivio/db";
+import { db } from "@orai/db";
 import {
   type Leistungsplanung,
   type LeistungsplanungPosition,
@@ -12,8 +12,8 @@ import {
   leistungsplanungPositionen,
   leistungsplanungen,
   patients,
-} from "@aivio/db";
-import { and, asc, desc, eq, isNull } from "@aivio/db";
+} from "@orai/db";
+import { and, asc, desc, eq, isNull } from "@orai/db";
 
 type LeistungsplanungWithPositionen = Leistungsplanung & {
   positionen: LeistungsplanungPosition[];

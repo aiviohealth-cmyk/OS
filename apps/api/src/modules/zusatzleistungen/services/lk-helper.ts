@@ -7,7 +7,7 @@ import {
   eq,
   isNull,
   leistungskomplexe,
-} from "@aivio/db";
+} from "@orai/db";
 
 export type TenantDb = Awaited<ReturnType<typeof createTenantDb>>;
 

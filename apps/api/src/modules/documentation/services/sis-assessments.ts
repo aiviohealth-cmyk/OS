@@ -1,4 +1,4 @@
-import { type TenantId, and, createTenantDb, desc, eq, sisAssessments } from "@aivio/db";
+import { type TenantId, and, createTenantDb, desc, eq, sisAssessments } from "@orai/db";
 import type { CreateSisAssessment, UpdateSisAssessment } from "../schemas/index.js";
 
 export class SisAssessmentsService {

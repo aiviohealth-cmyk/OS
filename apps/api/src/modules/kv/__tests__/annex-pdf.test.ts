@@ -167,16 +167,16 @@ describe("AnnexPdfService — buildAllAnnexesContent", () => {
 });
 
 describe("AnnexPdfService — getTenantBranding fallback", () => {
-  it("returns AIvio defaults when no tenant found", async () => {
+  it("returns Orai defaults when no tenant found", async () => {
     const svc = makeService();
     vi.spyOn(svc, "getTenantBranding").mockResolvedValue({
-      pflegedienst_name: "AIvio Pflegedienst GmbH",
+      pflegedienst_name: "Orai Pflegedienst GmbH",
       pflegedienst_adresse: "[Adresse — bitte in Tenant-Konfiguration hinterlegen]",
       datenschutzbeauftragter: "[TODO: Datenschutzbeauftragter konfigurieren]",
-      datenschutzbeauftragter_email: "datenschutz@aivio.de",
+      datenschutzbeauftragter_email: "datenschutz@orai.de",
     });
     const branding = await svc.getTenantBranding();
-    expect(branding.pflegedienst_name).toBe("AIvio Pflegedienst GmbH");
+    expect(branding.pflegedienst_name).toBe("Orai Pflegedienst GmbH");
     expect(branding.datenschutzbeauftragter).toContain("TODO");
   });
 

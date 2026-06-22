@@ -1,5 +1,5 @@
-import { db } from "@aivio/db";
-import { doctorsDirectory } from "@aivio/db";
+import { db } from "@orai/db";
+import { doctorsDirectory } from "@orai/db";
 import { eq, sql } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 

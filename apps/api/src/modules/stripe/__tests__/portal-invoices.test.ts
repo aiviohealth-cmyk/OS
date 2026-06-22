@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ForbiddenError, SubscriptionService } from "../services/subscription.js";
 
-// Mock @aivio/db
-vi.mock("@aivio/db", () => ({
+// Mock @orai/db
+vi.mock("@orai/db", () => ({
   db: {
     select: vi.fn().mockReturnThis(),
     from: vi.fn().mockReturnThis(),
@@ -28,7 +28,7 @@ vi.mock("../services/stripe-client.js", () => ({
   }),
 }));
 
-import { db } from "@aivio/db";
+import { db } from "@orai/db";
 
 const TENANT_ID = "tenant-abc";
 const CUSTOMER_ID = "cus_existing";
@@ -74,11 +74,11 @@ describe("SubscriptionService.createPortalSession", () => {
       url: "https://billing.stripe.com/session/abc",
     });
 
-    const result = await svc.createPortalSession(TENANT_ID, "https://app.aivio.de/billing");
+    const result = await svc.createPortalSession(TENANT_ID, "https://app.orai.care/billing");
 
     expect(mockPortalSessionCreate).toHaveBeenCalledWith({
       customer: CUSTOMER_ID,
-      return_url: "https://app.aivio.de/billing",
+      return_url: "https://app.orai.care/billing",
     });
     expect(result).toEqual({ url: "https://billing.stripe.com/session/abc" });
   });
@@ -86,7 +86,7 @@ describe("SubscriptionService.createPortalSession", () => {
   it("propagates Stripe errors", async () => {
     mockPortalSessionCreate.mockRejectedValue(new Error("Stripe error"));
     await expect(
-      svc.createPortalSession(TENANT_ID, "https://app.aivio.de/billing")
+      svc.createPortalSession(TENANT_ID, "https://app.orai.care/billing")
     ).rejects.toThrow("Stripe error");
   });
 });

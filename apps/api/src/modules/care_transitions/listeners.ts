@@ -18,7 +18,7 @@ export function registerHkpAlertCron(fastify: FastifyInstance) {
 }
 
 async function checkHkpExpiryAndAlert(fastify: FastifyInstance) {
-  const { db, patients: patientsTable, tasks: tasksTable } = await import("@aivio/db");
+  const { db, patients: patientsTable, tasks: tasksTable } = await import("@orai/db");
   const { eq, and, gt, lt, isNull, sql } = await import("drizzle-orm");
 
   const now = new Date();

@@ -1,4 +1,4 @@
-import { db, eq, tenantConfig } from "@aivio/db";
+import { db, eq, tenantConfig } from "@orai/db";
 import type { FastifyReply, FastifyRequest } from "fastify";
 
 export async function registerLeistungsgrundlagenRoutes(fastify: any) {

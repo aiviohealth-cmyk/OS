@@ -1,5 +1,5 @@
-import { and, db, eq, gte, isNull, lte, shifts } from "@aivio/db";
-import type { NewShift, Shift } from "@aivio/db";
+import { and, db, eq, gte, isNull, lte, shifts } from "@orai/db";
+import type { NewShift, Shift } from "@orai/db";
 
 type ListFilters = {
   staffId?: string;

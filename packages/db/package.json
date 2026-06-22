@@ -1,11 +1,21 @@
 {
-  "name": "@aivio/db",
+  "name": "@orai/db",
   "version": "0.0.1",
   "private": true,
-  "description": "Aivio Database – Drizzle ORM + PostgreSQL 16 with RLS",
+  "description": "Orai Database – Drizzle ORM + PostgreSQL 16 with RLS",
   "type": "module",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./gkvData": {
+      "import": "./dist/gkvData.js",
+      "types": "./dist/gkvData.d.ts"
+    }
+  },
   "scripts": {
     "build": "tsc --project tsconfig.json",
     "dev": "tsc --watch",

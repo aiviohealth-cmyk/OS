@@ -1,7 +1,7 @@
 import type { FastifyInstance } from "fastify";
 import { careTransitionSchema, careTransitionUpdateSchema } from "./schema.js";
 import { CareTransitionsService } from "./service.js";
-import { patients, equipmentChecklist } from "@aivio/db";
+import { patients, equipmentChecklist } from "@orai/db";
 import { eq, and } from "drizzle-orm";
 import { ZodError } from "zod";
 

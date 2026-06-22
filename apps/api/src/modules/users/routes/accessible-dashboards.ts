@@ -1,4 +1,4 @@
-import { createTenantDb, eq, users } from "@aivio/db";
+import { createTenantDb, eq, users } from "@orai/db";
 import type { FastifyReply, FastifyRequest } from "fastify";
 
 type UserRole = "admin" | "coordinator" | "caregiver" | "billing" | "readonly" | "pflegehilfe";

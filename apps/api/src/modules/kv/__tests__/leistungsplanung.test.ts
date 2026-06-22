@@ -53,7 +53,7 @@ const mockDbChain = {
   $count: vi.fn(),
 };
 
-vi.mock("@aivio/db", () => ({
+vi.mock("@orai/db", () => ({
   db: mockDbChain,
   leistungsplanungen: {
     id: "id",

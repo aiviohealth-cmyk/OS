@@ -1,4 +1,4 @@
-import { db } from "@aivio/db";
+import { db } from "@orai/db";
 import {
   billingClaims,
   billingPeriods,
@@ -6,8 +6,8 @@ import {
   leistungskomplexe,
   patients,
   tenants,
-} from "@aivio/db";
-import { and, eq } from "@aivio/db";
+} from "@orai/db";
+import { and, eq } from "@orai/db";
 
 export interface ElnwGeneratorInput {
   tenantId: string;

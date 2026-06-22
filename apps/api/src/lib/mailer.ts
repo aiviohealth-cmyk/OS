@@ -8,7 +8,7 @@ export interface EmailMessage {
   text?: string;
 }
 
-const FROM = process.env["SMTP_FROM"] ?? "noreply@aivio.health";
+const FROM = process.env["SMTP_FROM"] ?? "noreply@orai.care";
 
 // --- Transport selection ---
 
@@ -35,7 +35,7 @@ async function sendViaMailtrap(msg: EmailMessage): Promise<void> {
       "Content-Type": "application/json",
     },
     body: JSON.stringify({
-      from: { email: fromEmail, name: "Aivio Health" },
+      from: { email: fromEmail, name: "Orai" },
       to: [{ email: msg.to }],
       subject: msg.subject,
       html: msg.html,
@@ -106,7 +106,7 @@ export async function sendProductionReadyEmail(opts: {
   await sendSequenceEmail({
     from: FROM,
     to: opts.to,
-    subject: "Ihr AIvio-Produktivsystem ist bereit",
+    subject: "Ihr Orai-Produktivsystem ist bereit",
     text: [
       "Hallo,",
       "",
@@ -119,13 +119,13 @@ export async function sendProductionReadyEmail(opts: {
       "Bitte ändern Sie Ihr Passwort nach dem ersten Login.",
       "",
       "Mit freundlichen Grüßen,",
-      "Ihr AIvio-Team",
+      "Ihr Orai-Team",
     ].join("\n"),
     html: `
 <!DOCTYPE html>
 <html lang="de">
 <body style="font-family:sans-serif;max-width:560px;margin:0 auto;padding:24px">
-  <h2 style="color:#111">Ihr AIvio-Produktivsystem ist bereit</h2>
+  <h2 style="color:#111">Ihr Orai-Produktivsystem ist bereit</h2>
   <p>Hallo,</p>
   <p>Ihr Produktivsystem für <strong>${escapeHtml(opts.name)}</strong> wurde erfolgreich eingerichtet und ist sofort nutzbar.</p>
   <table style="background:#f4f4f4;padding:16px;border-radius:8px;width:100%">
@@ -135,7 +135,7 @@ export async function sendProductionReadyEmail(opts: {
   </table>
   <p style="color:#666;font-size:13px">Bitte ändern Sie Ihr Passwort nach dem ersten Login unter Einstellungen → Sicherheit.</p>
   <hr style="margin:24px 0;border:none;border-top:1px solid #eee">
-  <p style="color:#999;font-size:12px">AIvio GmbH · Datenschutz · Impressum</p>
+  <p style="color:#999;font-size:12px">Orai GmbH · Datenschutz · Impressum</p>
 </body>
 </html>`,
   });

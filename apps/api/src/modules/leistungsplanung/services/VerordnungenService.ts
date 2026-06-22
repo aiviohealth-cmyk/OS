@@ -8,7 +8,7 @@ import {
   isNull,
   patients,
   verordnungen,
-} from "@aivio/db";
+} from "@orai/db";
 import type { CreateVerordnung, UpdateVerordnung } from "../schemas/verordnung.schema.js";
 
 export class VerordnungenService {

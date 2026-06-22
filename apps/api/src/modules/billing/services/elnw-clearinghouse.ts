@@ -58,9 +58,9 @@ async function withExponentialBackoff<T>(fn: () => Promise<T>): Promise<T> {
  * nCara Solutions Cloud connector (DEPRECATED).
  *
  * Architecture (from ADR GRAAAAAA-761):
- *   AIvio → nCara REST/XML API → nCara KIM/TI → Pflegekassen
+ *   Orai → nCara REST/XML API → nCara KIM/TI → Pflegekassen
  *
- * nCara is §105-zertifiziert and handles the KIM transport layer on behalf of AIvio.
+ * nCara is §105-zertifiziert and handles the KIM transport layer on behalf of Orai.
  * Sandbox base URL: https://sandbox.ncara.de/api/v1
  * Production base URL: https://api.ncara.de/api/v1
  *
@@ -158,9 +158,9 @@ export class NClearinghouseConnector implements IElnwClearinghouse {
  * arvato Systems TI KIM connector (Phase 1).
  *
  * Architecture:
- *   AIvio → arvato TI KIM API → KIM/TI → Pflegekassen
+ *   Orai → arvato TI KIM API → KIM/TI → Pflegekassen
  *
- * arvato Systems is §105-zertifiziert and handles the KIM transport layer on behalf of AIvio.
+ * arvato Systems is §105-zertifiziert and handles the KIM transport layer on behalf of Orai.
  * This is a skeleton implementation awaiting sandbox credentials (GRAAAAAA-912).
  *
  * @see GRAAAAAA-908 (ADR for arvato decision)

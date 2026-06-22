@@ -1,6 +1,6 @@
-import { asTenantId, createTenantDb } from "@aivio/db";
-import { type CheckEvent, type NewCheckEvent, checkEvents } from "@aivio/db";
-import { and, desc, eq } from "@aivio/db";
+import { asTenantId, createTenantDb } from "@orai/db";
+import { type CheckEvent, type NewCheckEvent, checkEvents } from "@orai/db";
+import { and, desc, eq } from "@orai/db";
 
 export class CheckEventsService {
   async createCheckEvent(

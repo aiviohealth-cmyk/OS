@@ -1,6 +1,6 @@
-import { and, db, eq, leistungskomplexe, pflegedienstPunktwerte } from "@aivio/db";
+import { and, db, eq, leistungskomplexe, pflegedienstPunktwerte } from "@orai/db";
 import type { FastifyReply, FastifyRequest } from "fastify";
-import { sql } from "@aivio/db";
+import { sql } from "@orai/db";
 
 export async function registerPunktwertRoutes(fastify: any) {
   // GET /api/v1/settings/tenant/punktwerte

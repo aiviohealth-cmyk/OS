@@ -24,7 +24,7 @@ export interface IFactoringConnector {
 /**
  * Null implementation used when no external factoring provider is configured.
  * Records the intent in the DB without making any API calls.
- * The actual receivable transfer happens manually outside AIvio.
+ * The actual receivable transfer happens manually outside Orai.
  */
 export class NullFactoringConnector implements IFactoringConnector {
   private readonly DEFAULT_FEE_PERCENT = "0.00";

@@ -1,5 +1,5 @@
 // @ts-nocheck
-import { db } from "@aivio/db";
+import { db } from "@orai/db";
 import {
   type NewPflegevertrag,
   type Pflegevertrag,
@@ -8,8 +8,8 @@ import {
   estimates,
   pflegevertraege,
   pflegevertragLeistungen,
-} from "@aivio/db";
-import { and, desc, eq, isNull } from "@aivio/db";
+} from "@orai/db";
+import { and, desc, eq, isNull } from "@orai/db";
 import { SignaturesService } from "./signatures.js";
 
 type PflegevertragWithLeistungen = Pflegevertrag & {

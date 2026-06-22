@@ -1,4 +1,11 @@
-import { boolean, index, pgTable, text, timestamp, varchar } from "drizzle-orm/pg-core";
+import { boolean, customType, index, pgTable, text, timestamp, varchar } from "drizzle-orm/pg-core";
+
+// Custom type for tsvector
+const tsvector = customType<{ data: string }>({
+  dataType() {
+    return "tsvector";
+  },
+});
 
 // Zentrales Ärzteregister (KBV Arztsuche) - Kein tenant_id, da mandantenübergreifend
 export const doctorsDirectory = pgTable(
@@ -19,6 +26,7 @@ export const doctorsDirectory = pgTable(
     active: boolean("active").notNull().default(true),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+    searchVector: tsvector("search_vector"),
   },
   (table) => [
     // Index für PLZ-Suche

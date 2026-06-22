@@ -1,5 +1,5 @@
-import { createReleasableTenantDb } from "@aivio/db";
-import type { TenantId } from "@aivio/db";
+import { createReleasableTenantDb } from "@orai/db";
+import type { TenantId } from "@orai/db";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { StubTiGatewayAdapter, TiGatewayNotConfiguredError } from "../gateway/stub.adapter.js";
 import { KimSendSchema } from "../schemas/index.js";

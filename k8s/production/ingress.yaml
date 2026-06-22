@@ -12,6 +12,9 @@ spec:
     - hosts:
         - app.aivio.health
         - api.aivio.health
+        - app.orai.care
+        - api.orai.care
+        - orai.care
       secretName: aivio-production-tls
   rules:
     - host: api.aivio.health
@@ -25,6 +28,36 @@ spec:
                 port:
                   number: 3001
     - host: app.aivio.health
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: aivio-web
+                port:
+                  number: 3000
+    - host: api.orai.care
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: aivio-api
+                port:
+                  number: 3001
+    - host: app.orai.care
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: aivio-web
+                port:
+                  number: 3000
+    - host: orai.care
       http:
         paths:
           - path: /

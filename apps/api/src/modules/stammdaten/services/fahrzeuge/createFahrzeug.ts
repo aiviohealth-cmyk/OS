@@ -1,4 +1,4 @@
-import { db, vehicles } from "@aivio/db";
+import { db, vehicles } from "@orai/db";
 
 export type FahrzeugCreate = {
   name: string;

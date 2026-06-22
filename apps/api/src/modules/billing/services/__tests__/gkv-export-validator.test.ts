@@ -7,7 +7,7 @@ const { mockWhere, mockFrom, mockSelect } = vi.hoisted(() => {
   return { mockWhere, mockFrom, mockSelect };
 });
 
-vi.mock("@aivio/db", () => ({
+vi.mock("@orai/db", () => ({
   db: { select: mockSelect },
   patients: {
     id: "id",

@@ -1,0 +1,13 @@
+---
+# Middleware: 301 redirect from aivio.health to orai.care
+# Activated during Phase 4 cutover — apply after DNS propagation confirmed
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: redirect-aivio-to-orai
+  namespace: aivio-production
+spec:
+  redirectRegex:
+    regex: "^https?://(app|api|www)?\.?aivio\.health(.*)"
+    replacement: "https://${1:+${1}.}orai.care${2}"
+    permanent: true

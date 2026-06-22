@@ -8,7 +8,7 @@ import {
 } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 
-export const LOCAL_UPLOADS_DIR = process.env["LOCAL_UPLOADS_DIR"] ?? "/tmp/aivio-uploads";
+export const LOCAL_UPLOADS_DIR = process.env["LOCAL_UPLOADS_DIR"] ?? "/tmp/orai-uploads";
 const APP_URL = process.env["APP_URL"] ?? "http://localhost:3001";
 
 function isS3Configured(): boolean {
@@ -36,7 +36,7 @@ export function getS3Client(): S3Client {
   return s3ClientInstance;
 }
 
-export const PHOTO_BUCKET = process.env["S3_BUCKET"] ?? "aivio-photos";
+export const PHOTO_BUCKET = process.env["S3_BUCKET"] ?? "orai-photos";
 
 export async function uploadFile(key: string, body: Buffer, contentType: string): Promise<void> {
   if (!isS3Configured()) {

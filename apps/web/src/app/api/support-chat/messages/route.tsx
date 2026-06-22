@@ -11,7 +11,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    const { db, users, eq } = await import("@aivio/db");
+    const { db, users, eq } = await import("@orai/db");
     const user = await db.query.users.findFirst({
       where: eq(users.email, authUser.email),
     });

@@ -231,9 +231,9 @@ export async function estimatesRoutes(fastify: FastifyInstance) {
       const pdfBuffer = await pdfSvc.generateEstimatePdf(estimate);
 
       // Resolve Kostenträger email from patient record
-      const { db } = await import("@aivio/db");
-      const { patients, kostentraeger } = await import("@aivio/db");
-      const { eq, and } = await import("@aivio/db");
+      const { db } = await import("@orai/db");
+      const { patients, kostentraeger } = await import("@orai/db");
+      const { eq, and } = await import("@orai/db");
 
       const [row] = await db
         .select({
@@ -252,7 +252,7 @@ export async function estimatesRoutes(fastify: FastifyInstance) {
       }
 
       const emailPayload = {
-        from: "KV-Versand <kv@aivio.health>",
+        from: "KV-Versand <kv@orai.care>",
         to: [recipientEmail],
         subject: `Kostenvoranschlag ${estimate.estimateNumber}`,
         html: `<p>Sehr geehrte Damen und Herren,</p><p>anbei erhalten Sie den Kostenvoranschlag <strong>${estimate.estimateNumber}</strong> (gültig ${estimate.validFrom} – ${estimate.validTo}).</p><p>Mit freundlichen Grüßen</p>`,

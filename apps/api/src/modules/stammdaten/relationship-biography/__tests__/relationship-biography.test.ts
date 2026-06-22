@@ -40,7 +40,7 @@ describe("Relationship Biography API", () => {
   });
 
   it("should get a relationship biography", async () => {
-    const { db, relationshipBiography } = await import("@aivio/db");
+    const { db, relationshipBiography } = await import("@orai/db");
     await db.insert(relationshipBiography).values({
       tenantId: testTenantId,
       clientId: testClientId,
@@ -60,7 +60,7 @@ describe("Relationship Biography API", () => {
   });
 
   it("should update a relationship biography", async () => {
-    const { db, relationshipBiography } = await import("@aivio/db");
+    const { db, relationshipBiography } = await import("@orai/db");
     await db.insert(relationshipBiography).values({
       tenantId: testTenantId,
       clientId: testClientId,

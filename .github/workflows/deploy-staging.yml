@@ -84,7 +84,9 @@ jobs:
           file: apps/web/Dockerfile
           push: true
           tags: ${{ env.IMAGE_PREFIX }}/aivio-web:staging-${{ github.sha }}
-          build-args: NEXT_PUBLIC_API_URL=https://staging.aivio.health
+          build-args: |
+            NEXT_PUBLIC_API_URL=https://staging.orai.care
+            NEXT_PUBLIC_APP_NAME=Orai
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
@@ -325,7 +327,7 @@ jobs:
         if: success()
         run: |
           k6 run k6/smoke-test.js \
-            -e BASE_URL=https://staging.aivio.health \
+            -e BASE_URL=https://staging.orai.care \
             --out json=/tmp/k6-results.json \
             || {
               echo "⚠️  k6 smoke test failed — thresholds exceeded"
@@ -337,7 +339,7 @@ jobs:
         if: always()
         run: |
           echo "Staging deployment: ${{ job.status }}"
-          echo "URL: https://staging.aivio.health"
+          echo "URL: https://staging.orai.care"
 
       - name: Notify Paperclip - Deploy complete
         if: (success() || failure()) && inputs.waiting_issue_id != ''

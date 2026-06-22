@@ -1,4 +1,4 @@
-import { runMigrations } from "@aivio/db";
+import { runMigrations } from "@orai/db";
 import cron from "node-cron";
 import { EmailDispatchService } from "./modules/email/services/email-dispatch.service.js";
 import { build } from "./app.js";
@@ -13,8 +13,8 @@ await runMigrations(dbUrl);
 // (e.g. if the PostgreSQL volume was recreated after the migration ran). These guards
 // are fully idempotent and safe to run on every startup.
 {
-  const { db: patchDb } = await import("@aivio/db");
-  const { sql } = await import("@aivio/db");
+  const { db: patchDb } = await import("@orai/db");
+  const { sql } = await import("@orai/db");
   await patchDb.execute(sql`ALTER TABLE tenants ADD COLUMN IF NOT EXISTS tenant_number SERIAL`);
   await patchDb.execute(sql`
     DO $$ BEGIN
@@ -138,7 +138,7 @@ const HOST = process.env["HOST"] ?? "0.0.0.0";
 
 try {
   await app.listen({ port: PORT, host: HOST });
-  app.log.info(`Aivio API running on ${HOST}:${PORT}`);
+  app.log.info(`Orai API running on ${HOST}:${PORT}`);
 } catch (err) {
   app.log.error(err);
   process.exit(1);

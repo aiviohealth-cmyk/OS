@@ -1,4 +1,4 @@
-import { db, tasks as tasksTable, type NewTask, type Task } from "@aivio/db";
+import { db, tasks as tasksTable, type NewTask, type Task } from "@orai/db";
 import { eq, and } from "drizzle-orm";
 
 export class TasksService {

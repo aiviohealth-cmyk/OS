@@ -1,4 +1,4 @@
-import { and, db, eq, privatleistungen } from "@aivio/db";
+import { and, db, eq, privatleistungen } from "@orai/db";
 import type { FastifyReply, FastifyRequest } from "fastify";
 
 export async function registerPrivatleistungenRoutes(fastify: any) {

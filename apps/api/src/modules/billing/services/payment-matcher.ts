@@ -1,6 +1,6 @@
 import crypto from "node:crypto";
 // @ts-nocheck
-import { db } from "@aivio/db";
+import { db } from "@orai/db";
 import {
   type NewPaymentMatch,
   type Payment,
@@ -12,7 +12,7 @@ import {
   paymentMatches,
   payments,
   sql,
-} from "@aivio/db";
+} from "@orai/db";
 
 const CONFIDENCE_EXACT = 0.95;
 const CONFIDENCE_AMOUNT = 0.8;

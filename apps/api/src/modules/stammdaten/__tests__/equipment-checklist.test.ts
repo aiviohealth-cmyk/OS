@@ -1,14 +1,6 @@
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
-import {
-  db,
-  asTenantId,
-  tenants,
-  kostentraeger,
-  patients,
-  eq,
-  equipmentChecklist,
-} from "@aivio/db";
-import type { TenantId } from "@aivio/db";
+import { db, asTenantId, tenants, kostentraeger, patients, eq, equipmentChecklist } from "@orai/db";
+import type { TenantId } from "@orai/db";
 import { EquipmentChecklistService } from "../services/equipment-checklists.js";
 
 let TENANT_ID: TenantId;

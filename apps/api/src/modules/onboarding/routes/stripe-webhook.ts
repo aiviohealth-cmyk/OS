@@ -1,4 +1,4 @@
-import { db, eq, stripeWebhookEvents } from "@aivio/db";
+import { db, eq, stripeWebhookEvents } from "@orai/db";
 import type { FastifyReply, FastifyRequest } from "fastify";
 import Stripe from "stripe";
 

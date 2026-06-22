@@ -1,4 +1,4 @@
-import { db } from "@aivio/db";
+import { db } from "@orai/db";
 import {
   type Einsatz,
   type EinsatzLeistung,
@@ -8,8 +8,8 @@ import {
   einsatzLeistungen,
   leistungsplanungen,
   unverplanteLeistungen,
-} from "@aivio/db";
-import { and, asc, eq, inArray, sql } from "@aivio/db";
+} from "@orai/db";
+import { and, asc, eq, inArray, sql } from "@orai/db";
 
 export type EinsatzWithLeistungen = Einsatz & {
   leistungen: any[];

@@ -9,7 +9,7 @@ import {
   vehicleDriverAssignments,
   vehicleLogbook,
   vehicles,
-} from "@aivio/db";
+} from "@orai/db";
 import type { FastifyInstance } from "fastify";
 
 const VEHICLE_FIELDS = {

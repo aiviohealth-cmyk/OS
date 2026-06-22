@@ -1,5 +1,5 @@
 import { randomBytes, scryptSync } from "node:crypto";
-import { createTenantDb, eq, userRoleEnum, users } from "@aivio/db";
+import { createTenantDb, eq, userRoleEnum, users } from "@orai/db";
 import type { FastifyReply, FastifyRequest } from "fastify";
 import { z } from "zod";
 

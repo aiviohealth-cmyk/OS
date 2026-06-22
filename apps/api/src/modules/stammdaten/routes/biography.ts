@@ -4,7 +4,7 @@ import {
   biography as biographyTable,
   biographyEntry as biographyEntryTable,
   angehoerigeAccess,
-} from "@aivio/db";
+} from "@orai/db";
 
 export default async function biographyRoutes(fastify: FastifyInstance) {
   const { db } = fastify;

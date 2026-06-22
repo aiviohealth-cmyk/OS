@@ -3,7 +3,7 @@ import Fastify from "fastify";
 import { registerCareContinuityRoutes } from "../routes/care-continuity.js";
 
 // Mock db
-vi.mock("@aivio/db", () => {
+vi.mock("@orai/db", () => {
   const mockDb = {
     query: {
       careContinuity: {
@@ -51,7 +51,7 @@ describe("Care Continuity API", () => {
 
   describe("PATCH /api/v1/tour-assignments/:id/care-continuity", () => {
     it("should create new care continuity when none exists", async () => {
-      const { db } = await import("@aivio/db");
+      const { db } = await import("@orai/db");
       (db.query.careContinuity.findFirst as any).mockResolvedValue(undefined);
       const created = {
         id: "cc-1",
@@ -84,7 +84,7 @@ describe("Care Continuity API", () => {
     });
 
     it("should return 400 when primaryCaregiverId missing on new record", async () => {
-      const { db } = await import("@aivio/db");
+      const { db } = await import("@orai/db");
       (db.query.careContinuity.findFirst as any).mockResolvedValue(undefined);
 
       const response = await app.inject({
@@ -99,7 +99,7 @@ describe("Care Continuity API", () => {
     });
 
     it("should update existing care continuity", async () => {
-      const { db } = await import("@aivio/db");
+      const { db } = await import("@orai/db");
       const existing = {
         id: "cc-1",
         tenantId: "tenant-test",
@@ -135,7 +135,7 @@ describe("Care Continuity API", () => {
     });
 
     it("should emit STAMMDATEN_CARE_CONTINUITY_ACTIVATED event when activeSince is set", async () => {
-      const { db } = await import("@aivio/db");
+      const { db } = await import("@orai/db");
       (db.query.careContinuity.findFirst as any).mockResolvedValue(undefined);
       const created = {
         id: "cc-2",

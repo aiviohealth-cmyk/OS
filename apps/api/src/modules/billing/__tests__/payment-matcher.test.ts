@@ -12,7 +12,7 @@ import {
   paymentMatches,
   payments,
   tenants,
-} from "@aivio/db";
+} from "@orai/db";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { PaymentMatcher } from "../services/payment-matcher.js";
 

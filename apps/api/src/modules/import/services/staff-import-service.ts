@@ -1,11 +1,5 @@
-import {
-  type TenantId,
-  createTenantDb,
-  dataImportRows,
-  dataImportSessions,
-  staff,
-} from "@aivio/db";
-import { and, eq, sql } from "@aivio/db";
+import { type TenantId, createTenantDb, dataImportRows, dataImportSessions, staff } from "@orai/db";
+import { and, eq, sql } from "@orai/db";
 import * as XLSX from "xlsx";
 import { StaffService } from "../../stammdaten/services/staff.js";
 import { applyStaffMapping, autoMapStaffColumns, validateMappedStaffRow } from "./column-mapper.js";

@@ -1,7 +1,7 @@
 // @ts-nocheck
-import { db } from "@aivio/db";
-import { type NewServiceRecord, type ServiceRecord, serviceRecords } from "@aivio/db";
-import { and, desc, eq } from "@aivio/db";
+import { db } from "@orai/db";
+import { type NewServiceRecord, type ServiceRecord, serviceRecords } from "@orai/db";
+import { and, desc, eq } from "@orai/db";
 
 export class ServiceRecordService {
   async createServiceRecord(

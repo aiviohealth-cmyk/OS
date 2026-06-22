@@ -1,5 +1,5 @@
-import { createReleasableTenantDb } from "@aivio/db";
-import type { TenantId } from "@aivio/db";
+import { createReleasableTenantDb } from "@orai/db";
+import type { TenantId } from "@orai/db";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { TiStatusUpdateSchema } from "../schemas/index.js";
 import { TiEinrichtungService } from "../services/ti-einrichtung.service.js";

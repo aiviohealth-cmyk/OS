@@ -1,5 +1,5 @@
-import { asTenantId, db, eq, staff, tenants } from "@aivio/db";
-import type { TenantId } from "@aivio/db";
+import { asTenantId, db, eq, staff, tenants } from "@orai/db";
+import type { TenantId } from "@orai/db";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { ScheduleGeneratorService } from "../services/schedule-generator.js";
 import { SelfServiceService } from "../services/self-service.js";
@@ -189,7 +189,7 @@ describe("Self-Service & SOLL/IST (integration)", () => {
     });
 
     it("IST hours reflect actual shifts", async () => {
-      const { shifts: shiftsTable } = await import("@aivio/db");
+      const { shifts: shiftsTable } = await import("@orai/db");
       // Create a known shift
       const [shift] = await db
         .insert(shiftsTable)

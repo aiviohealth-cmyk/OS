@@ -1,6 +1,6 @@
 // @ts-nocheck
 import { createHash } from "node:crypto";
-import { db } from "@aivio/db";
+import { db } from "@orai/db";
 import {
   type DTAFile,
   billingClaims,
@@ -12,8 +12,8 @@ import {
   patients,
   serviceRecords,
   tenants,
-} from "@aivio/db";
-import { and, eq } from "@aivio/db";
+} from "@orai/db";
+import { and, eq } from "@orai/db";
 
 /**
  * DTA §302 Export Service

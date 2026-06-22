@@ -1,6 +1,6 @@
 name: Production Health Monitor
 
-# External uptime monitoring for https://api.aivio.health/health
+# External uptime monitoring for https://api.orai.care/health
 # Polling is correct here — there is no push mechanism from a down endpoint.
 # Fires a Paperclip CrashLoop alert if the endpoint is unreachable (GRAAAAAA-4907).
 on:
@@ -14,7 +14,7 @@ concurrency:
 
 jobs:
   health-check:
-    name: Check api.aivio.health/health
+    name: Check api.orai.care/health
     runs-on: ubuntu-latest
     steps:
       - name: Check production API health endpoint
@@ -26,7 +26,7 @@ jobs:
           for attempt in 1 2; do
             HTTP_STATUS=$(curl -sf --max-time 15 \
               -o /dev/null -w "%{http_code}" \
-              https://api.aivio.health/health 2>/dev/null || echo "000")
+              https://api.orai.care/health 2>/dev/null || echo "000")
             echo "Attempt $attempt — HTTP $HTTP_STATUS"
             if [ "$HTTP_STATUS" = "200" ]; then
               echo "✅ Production API healthy"
@@ -40,11 +40,11 @@ jobs:
           if [ -n "$PAPERCLIP_CRASHLOOP_SECRET" ] && [ -n "$PAPERCLIP_API_URL" ]; then
             PAYLOAD=$(jq -n \
               --arg event "health_check_failed" \
-              --arg pod_name "api.aivio.health" \
+              --arg pod_name "api.orai.care" \
               --arg restart_count "0" \
               --arg sha "external-monitor" \
               --arg branch "production" \
-              --arg logs "External health monitor: https://api.aivio.health/health returned HTTP ${HTTP_STATUS} (2 consecutive failures). Production API may be down." \
+              --arg logs "External health monitor: https://api.orai.care/health returned HTTP ${HTTP_STATUS} (2 consecutive failures). Production API may be down." \
               '{event:$event,pod_name:$pod_name,restart_count:$restart_count,sha:$sha,branch:$branch,logs:$logs}')
             curl -sfL -X POST "${PAPERCLIP_API_URL}/api/routine-triggers/public/8465f90e2f633c08f6af379b/fire" \
               -H "Authorization: Bearer ${PAPERCLIP_CRASHLOOP_SECRET}" \

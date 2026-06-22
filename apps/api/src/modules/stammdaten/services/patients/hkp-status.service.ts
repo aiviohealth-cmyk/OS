@@ -1,5 +1,5 @@
-import { type TenantId, and, eq } from "@aivio/db";
-import { db, hkpVerordnungen } from "@aivio/db";
+import { type TenantId, and, eq } from "@orai/db";
+import { db, hkpVerordnungen } from "@orai/db";
 import { HkpVerordnungService } from "../hkp-verordnungen.js";
 
 export class HkpStatusService {

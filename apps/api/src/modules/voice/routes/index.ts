@@ -1,4 +1,4 @@
-import type { TenantId } from "@aivio/db";
+import type { TenantId } from "@orai/db";
 import type { FastifyReply, FastifyRequest } from "fastify";
 import {
   VoiceDocumentConfirmSchema,

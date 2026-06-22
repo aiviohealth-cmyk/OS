@@ -1,5 +1,5 @@
-import { eq, and } from "@aivio/db";
-import { db, equipmentChecklist } from "@aivio/db";
+import { eq, and } from "@orai/db";
+import { db, equipmentChecklist } from "@orai/db";
 import type {
   EquipmentChecklistItem,
   EquipmentChecklistUpdate,
