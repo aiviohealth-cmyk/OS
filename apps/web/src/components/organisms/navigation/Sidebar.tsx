@@ -216,20 +216,19 @@ export function Sidebar() {
   }, []);
 
   return (
-    <aside
-      className={`fixed top-[60px] left-0 bottom-0 bg-white dark:bg-[var(--surface-raised)] border-r border-gray-200 dark:border-[var(--surface-overlay)] z-40 transition-[width] duration-200 ease-in-out motion-reduce:transition-none ${
-        isExpanded ? "w-[240px]" : "w-[64px]"
-      }`}
-      onMouseEnter={handleMouseEnter}
-      onMouseLeave={handleMouseLeave}
-      aria-expanded={isExpanded}
-    >
-      {/* HierarchyDropdown - only visible when expanded */}
-      {isExpanded && (
-        <div className="px-4 py-2 border-b border-gray-200 dark:border-[var(--surface-overlay)]">
-          <HierarchyDropdown />
-        </div>
-      )}
+    <aside className="w-[var(--sidebar-width)] h-screen sticky top-0 bg-white dark:bg-[var(--surface-raised)] border-r border-gray-200 dark:border-[var(--surface-overlay)] flex flex-col shrink-0">
+      {/* 
+        App-Chrome Deltas (GRAAAAAA-5869):
+        D1: Logo at top of Sidebar (first element)
+        D3: Mandantenwahl directly under Logo
+        D4: No Profile-Block in Sidebar footer (Profile only in header UserMenu)
+      */}
+      {/* D1: Logo at top of Sidebar */}
+      <div className="h-14 px-4 border-b border-gray-200 dark:border-[var(--surface-overlay)] flex items-center shrink-0">
+        <Link href="/dashboard">
+          <img src="/logo.png" alt="Orai care" className="h-8 w-auto" />
+        </Link>
+      </div>
 
       {/* Collapsed state: Mandant Avatar with initials */}
       {!isExpanded && (

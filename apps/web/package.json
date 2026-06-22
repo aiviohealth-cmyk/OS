@@ -1,8 +1,8 @@
 {
-  "name": "@aivio/web",
+  "name": "@orai/web",
   "version": "0.0.1",
   "private": true,
-  "description": "Aivio Health Frontend – Next.js 15 + React 19",
+  "description": "Orai Health Frontend – Next.js 15 + React 19",
   "scripts": {
     "dev": "next dev --port 3000",
     "build": "next build",

@@ -121,7 +121,7 @@ export default function BillingSettingsPage() {
                 <div className="flex items-start justify-between gap-3">
                   <div>
                     <p className="text-base font-semibold text-gray-900 dark:text-gray-50">
-                      {billingInfo.subscription.plan?.name ?? "Aivio Health"}
+                      {billingInfo.subscription.plan?.name ?? "Orai Health"}
                     </p>
                     <p className="text-sm text-gray-500 dark:text-gray-400">
                       {billingInfo.subscription.plan?.interval === "annual"

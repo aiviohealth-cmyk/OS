@@ -7,7 +7,7 @@ import { Card, CardContent, CardHeader } from "@/components/molecules/Card";
 import { Modal } from "@/components/molecules/Modal";
 import { ToggleSwitch } from "@/components/ui/ToggleSwitch";
 import { StaffList } from "@/components/screens/StaffList";
-import { AivioDatePicker } from "@/components/ui/AivioDatePicker";
+import { OraiDatePicker } from "@/components/ui/OraiDatePicker";
 import { apiClient } from "@/lib/api/client";
 import { type VehicleDriverAssignment, type VehicleLogbookEntry, tourAPI } from "@/lib/api/tours";
 import { Suspense, useCallback, useEffect, useState } from "react";
@@ -1853,7 +1853,7 @@ function PunktwerteDialog({
             <option value="V">SGB V – Krankenversicherung</option>
           </select>
         </div>
-        <AivioDatePicker
+        <OraiDatePicker
           label="Gültig ab"
           value={form.gueltigAb ? new Date(form.gueltigAb) : null}
           onChange={(date) => set("gueltigAb", date?.toISOString().split("T")[0] || "")}
@@ -2728,7 +2728,7 @@ function FuhrparkTab({ onSaved }: { onSaved: (msg: string) => void }) {
                 </select>
               </div>
               <div>
-                <AivioDatePicker
+                <OraiDatePicker
                   label="Gültig ab"
                   value={driverForm.validFrom ? new Date(driverForm.validFrom) : null}
                   onChange={(date) =>
@@ -2740,7 +2740,7 @@ function FuhrparkTab({ onSaved }: { onSaved: (msg: string) => void }) {
                 />
               </div>
               <div>
-                <AivioDatePicker
+                <OraiDatePicker
                   label="Gültig bis (optional)"
                   value={driverForm.validTo ? new Date(driverForm.validTo) : null}
                   onChange={(date) =>

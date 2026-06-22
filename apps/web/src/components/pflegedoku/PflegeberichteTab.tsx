@@ -1,7 +1,7 @@
 "use client";
 
 import { useToast } from "@/components/ui/Toaster";
-import { AivioDatePicker } from "@/components/ui/AivioDatePicker";
+import { OraiDatePicker } from "@/components/ui/OraiDatePicker";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { VoiceRecorder } from "@/components/organisms/VoiceRecorder";
 import { ClipboardList } from "lucide-react";
@@ -91,7 +91,7 @@ export function PflegeberichteTab({ patientId }: PflegeberichteTabProps) {
             <label htmlFor="skin-date" className="block text-sm font-medium text-gray-700">
               Datum
             </label>
-            <AivioDatePicker
+            <OraiDatePicker
               value={skinInspection.date ? new Date(skinInspection.date) : null}
               onChange={(date) =>
                 setSkinInspection({

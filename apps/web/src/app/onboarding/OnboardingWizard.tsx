@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useId, useState } from "react";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001";
-const APP_URL = process.env.NEXT_PUBLIC_APP_URL ?? "https://app.aivio.health";
+const APP_URL = process.env.NEXT_PUBLIC_APP_URL ?? "https://app.orai.care";
 
 type Step = 0 | 1 | 2;
 
@@ -178,7 +178,7 @@ function Step1Review({ onTenantNameChange }: Step1ReviewProps) {
       {/* Welcome header */}
       <div>
         <h2 className="text-xl font-bold text-gray-900 mb-1">
-          {tenant?.tenantName ? tenant.tenantName : "Willkommen bei Aivio Health!"}
+          {tenant?.tenantName ? tenant.tenantName : "Willkommen bei Orai Health!"}
         </h2>
         <p className="text-sm text-gray-500">
           Ihre Praxis wurde erfolgreich eingerichtet. Überprüfen Sie kurz Ihre Daten.
@@ -852,7 +852,7 @@ function Step3Done({ tenantName }: Step3DoneProps) {
 
         {/* Heading */}
         <div>
-          <h2 className="text-xl font-bold text-gray-900 mb-1">Willkommen bei Aivio!</h2>
+          <h2 className="text-xl font-bold text-gray-900 mb-1">Willkommen bei Orai!</h2>
           <p className="text-base font-medium text-gray-700 mb-1">
             Ihr Pflegedienst ist eingerichtet.
           </p>
@@ -943,7 +943,7 @@ export default function OnboardingWizard() {
   return (
     <div className="w-full max-w-lg">
       <div className="text-center mb-2">
-        <h1 className="text-xl font-bold text-gray-900">Aivio Health</h1>
+        <h1 className="text-xl font-bold text-gray-900">Orai Health</h1>
         <p className="text-gray-500 text-sm mt-0.5">Schnelleinrichtung</p>
       </div>
 
@@ -971,7 +971,7 @@ export default function OnboardingWizard() {
       </div>
 
       <p className="text-center text-xs text-gray-400 mt-6">
-        Aivio Health · DSGVO-konform · Daten in der EU
+        Orai Health · DSGVO-konform · Daten in der EU
       </p>
     </div>
   );

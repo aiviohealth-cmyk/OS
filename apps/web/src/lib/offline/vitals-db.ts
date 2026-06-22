@@ -31,7 +31,7 @@ export interface OfflineExpertAssessment {
   lastError?: string;
 }
 
-const DB_NAME = "aivio_doku";
+const DB_NAME = "orai_doku";
 const DB_VERSION = 1;
 const VITALS_STORE = "vital_signs";
 const EXPERT_STORE = "expert_assessments";

@@ -3,7 +3,7 @@
 import { Button } from "@/components/atoms/Button";
 import { Input } from "@/components/atoms/Input";
 import { Modal } from "@/components/molecules/Modal";
-import { AivioDatePicker } from "@/components/ui/AivioDatePicker";
+import { OraiDatePicker } from "@/components/ui/OraiDatePicker";
 import {
   SalutationGenderWidget,
   type SalutationValue,
@@ -218,7 +218,7 @@ export function EditStaffModal({ isOpen, onClose, staffId }: EditStaffModalProps
               <label className="block text-body font-medium text-gray-900 dark:text-gray-50 mb-2">
                 Geburtsdatum
               </label>
-              <AivioDatePicker
+              <OraiDatePicker
                 label="Geburtsdatum"
                 value={formData.dateOfBirth ? new Date(formData.dateOfBirth) : null}
                 onChange={(date) =>

@@ -13,7 +13,7 @@ import { PflegegradVerlauf } from "@/components/molecules/PflegegradVerlauf";
 import { ÄrzteSection } from "@/components/molecules/ärzte";
 import { LANGUAGES } from "@/components/nutzerverwaltung/EditUserModal";
 import { BiografieTab } from "@/components/dementia";
-import { AivioDatePicker } from "@/components/ui/AivioDatePicker";
+import { OraiDatePicker } from "@/components/ui/OraiDatePicker";
 import { StatusPill } from "@/components/ui/StatusPill";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { apiClient } from "@/lib/api/client";
@@ -1042,7 +1042,7 @@ function StammdatenTab({
             <div className="flex items-center justify-between gap-4 px-4 py-2.5">
               <span className="text-xs text-gray-500 shrink-0">Geburtsdatum</span>
               <div className="flex-1 max-w-xs">
-                <AivioDatePicker
+                <OraiDatePicker
                   value={editData.geburtsdatum ? new Date(editData.geburtsdatum) : null}
                   onChange={(date) =>
                     updateField("geburtsdatum", date ? date.toISOString().split("T")[0]! : "")
@@ -2078,7 +2078,7 @@ function VersorgungshistorieSection({ patientId }: { patientId: string }) {
               <label htmlFor="interruption-start" className="block text-xs text-gray-500 mb-1">
                 Von
               </label>
-              <AivioDatePicker
+              <OraiDatePicker
                 value={startDate ? new Date(startDate) : null}
                 onChange={(date) => setStartDate(date ? date.toISOString().split("T")[0]! : "")}
               />
@@ -2087,7 +2087,7 @@ function VersorgungshistorieSection({ patientId }: { patientId: string }) {
               <label htmlFor="interruption-end" className="block text-xs text-gray-500 mb-1">
                 Bis (optional)
               </label>
-              <AivioDatePicker
+              <OraiDatePicker
                 value={endDate ? new Date(endDate) : null}
                 onChange={(date) => setEndDate(date ? date.toISOString().split("T")[0]! : "")}
                 placeholder="Leer = noch aktiv"
@@ -2340,7 +2340,7 @@ const DEMO_DOCUMENTS: Document[] = [
     id: "4",
     name: "Pflegeplanung_Q4_2024.pdf",
     category: "Pflegeplanung",
-    uploadedBy: "Pflegedienst Aivio",
+    uploadedBy: "Pflegedienst Orai",
     uploadedAt: "2024-10-01",
     size: "324 KB",
   },

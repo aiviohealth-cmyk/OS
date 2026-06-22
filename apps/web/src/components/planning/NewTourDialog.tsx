@@ -3,7 +3,7 @@
 import { type Vehicle, tourAPI } from "@/lib/api/tours";
 import type React from "react";
 import { useEffect, useState } from "react";
-import { AivioDatePicker } from "@/components/ui/AivioDatePicker";
+import { OraiDatePicker } from "@/components/ui/OraiDatePicker";
 
 interface NewTourDialogProps {
   isOpen: boolean;
@@ -112,7 +112,7 @@ export const NewTourDialog: React.FC<NewTourDialogProps> = ({ isOpen, onClose, o
           </div>
 
           <div>
-            <AivioDatePicker
+            <OraiDatePicker
               label="Datum"
               value={new Date(selectedDate)}
               onChange={(date) => date && setSelectedDate(date.toISOString().slice(0, 10))}

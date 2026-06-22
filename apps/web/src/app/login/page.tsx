@@ -139,8 +139,8 @@ function LoginForm() {
 
               {/* Wordmark - white on dark */}
               <img
-                src="/wordmark-aivio-care-white.png"
-                alt="AIvio care"
+                src="/wordmark-orai-care-white.png"
+                alt="Orai care"
                 className={styles["brand-wordmark"]}
               />
 
@@ -302,7 +302,7 @@ function LoginForm() {
         </div>
 
         {/* Login Footer - at bottom of auth panel (GRAAAAAA-6589 Fix) */}
-        <div className={styles["login-footer"]}>© 2026 AIvio GmbH · Berlin · v1.4.2</div>
+        <div className={styles["login-footer"]}>© 2026 Orai GmbH · Berlin · v1.4.2</div>
       </div>
     </div>
   );

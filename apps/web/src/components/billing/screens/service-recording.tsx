@@ -2,7 +2,7 @@
 import { type ServiceRecord, billingClient } from "@/lib/api/billing";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { AivioDatePicker } from "@/components/ui/AivioDatePicker";
+import { OraiDatePicker } from "@/components/ui/OraiDatePicker";
 
 interface ServiceRecordingScreenProps {
   patientId: string;
@@ -191,7 +191,7 @@ export function ServiceRecordingScreen({
 
         {/* Date/Time */}
         <div>
-          <AivioDatePicker
+          <OraiDatePicker
             value={performedAt ? new Date(performedAt) : undefined}
             onChange={(date) => {
               if (date) {

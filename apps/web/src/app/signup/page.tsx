@@ -6,7 +6,7 @@ import styles from "./signup-page.module.css";
 import { Lock, MapPin, Shield } from "@/components/icons/lucide-compat";
 
 export const metadata: Metadata = {
-  title: "Registrieren – Aivio Health",
+  title: "Registrieren – Orai Health",
 };
 
 export default function SignupPage() {
@@ -29,8 +29,8 @@ export default function SignupPage() {
 
               {/* Wordmark */}
               <img
-                src="/wordmark-aivio-care-white.png"
-                alt="AIvio care"
+                src="/wordmark-orai-care-white.png"
+                alt="Orai care"
                 className={styles["brand-wordmark"]}
               />
 
@@ -72,7 +72,7 @@ export default function SignupPage() {
         </div>
 
         {/* Footer */}
-        <div className={styles["login-footer"]}>© 2026 AIvio GmbH · Berlin · v1.4.2</div>
+        <div className={styles["login-footer"]}>© 2026 Orai GmbH · Berlin · v1.4.2</div>
       </div>
     </div>
   );

@@ -4,7 +4,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { type Shift, type SollIstEntry, dienstplanungApi } from "@/lib/api/dienstplanung";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState, useEffect, useLayoutEffect } from "react";
-import { AivioDatePicker } from "@/components/ui/AivioDatePicker";
+import { OraiDatePicker } from "@/components/ui/OraiDatePicker";
 import { AdminSelfServiceTab } from "./AdminSelfServiceTab";
 import { AssignDrawer } from "./AssignDrawer";
 import { EmptyStateDienstplan } from "./EmptyStateDienstplan";
@@ -282,7 +282,7 @@ export function DienstplanungScreen() {
             onKeyDown={(e) => e.key === "Escape" && setShowDatePicker(false)}
           />
           <div className="relative bg-white rounded-lg shadow-lg p-4 w-full max-w-sm">
-            <AivioDatePicker
+            <OraiDatePicker
               value={selectedDate}
               onChange={(date) => handleDateSelect(date)}
               label="Monat auswählen"

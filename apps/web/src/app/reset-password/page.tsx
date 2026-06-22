@@ -121,8 +121,8 @@ export default function ResetPasswordPage() {
 
                 {/* Wordmark */}
                 <img
-                  src="/wordmark-aivio-care-white.png"
-                  alt="AIvio care"
+                  src="/wordmark-orai-care-white.png"
+                  alt="Orai care"
                   className={styles["brand-wordmark"]}
                 />
 
@@ -173,7 +173,7 @@ export default function ResetPasswordPage() {
           </div>
 
           {/* Footer */}
-          <div className={styles["login-footer"]}>© 2026 AIvio GmbH · Berlin · v1.4.2</div>
+          <div className={styles["login-footer"]}>© 2026 Orai GmbH · Berlin · v1.4.2</div>
         </div>
       </div>
     );
@@ -198,8 +198,8 @@ export default function ResetPasswordPage() {
 
               {/* Wordmark */}
               <img
-                src="/wordmark-aivio-care-white.png"
-                alt="AIvio care"
+                src="/wordmark-orai-care-white.png"
+                alt="Orai care"
                 className={styles["brand-wordmark"]}
               />
 
@@ -362,10 +362,7 @@ export default function ResetPasswordPage() {
                   <div className={styles["admin-fallback"]}>
                     <p className={styles["admin-fallback-text"]}>
                       Sie haben keinen Code?{" "}
-                      <a
-                        href="mailto:support@aivio.health"
-                        className={styles["admin-fallback-link"]}
-                      >
+                      <a href="mailto:support@orai.care" className={styles["admin-fallback-link"]}>
                         Admin kontaktieren
                       </a>
                     </p>
@@ -377,7 +374,7 @@ export default function ResetPasswordPage() {
         </div>
 
         {/* Footer */}
-        <div className={styles["login-footer"]}>© 2026 AIvio GmbH · Berlin · v1.4.2</div>
+        <div className={styles["login-footer"]}>© 2026 Orai GmbH · Berlin · v1.4.2</div>
       </div>
     </div>
   );

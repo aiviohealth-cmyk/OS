@@ -19,8 +19,8 @@ export {
 } from "./LoadingState";
 export type { LoadingState } from "./LoadingState";
 
-export { AivioDatePicker } from "./AivioDatePicker";
-export type { AivioDatePickerProps } from "./AivioDatePicker";
+export { OraiDatePicker } from "./OraiDatePicker";
+export type { OraiDatePickerProps } from "./OraiDatePicker";
 
 export { ModeToggle } from "./ModeToggle";
 export type { ModeToggleProps } from "./ModeToggle";

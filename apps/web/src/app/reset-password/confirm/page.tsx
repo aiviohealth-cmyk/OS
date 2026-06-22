@@ -173,7 +173,7 @@ function ConfirmResetPasswordForm() {
         </form>
 
         <p className="text-center text-xs text-gray-400 mt-4">
-          Aivio Health · DSGVO-konform · Daten in der EU
+          Orai Health · DSGVO-konform · Daten in der EU
         </p>
       </div>
     </main>

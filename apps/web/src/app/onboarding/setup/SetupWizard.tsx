@@ -292,12 +292,12 @@ export default function SetupWizard({ restart }: { restart?: boolean }) {
     return (
       <div className="w-full max-w-2xl">
         <div className="text-center mb-6">
-          <h1 className="text-xl font-bold text-gray-900">Aivio Health</h1>
+          <h1 className="text-xl font-bold text-gray-900">Orai Health</h1>
           <p className="text-gray-500 text-sm mt-0.5">Einrichtungsassistent</p>
         </div>
         <MigrationPanel onSkip={handleFinish} onDone={handleFinish} />
         <p className="text-center text-xs text-gray-400 mt-6">
-          Aivio Health · DSGVO-konform · Daten in der EU
+          Orai Health · DSGVO-konform · Daten in der EU
         </p>
       </div>
     );
@@ -319,7 +319,7 @@ export default function SetupWizard({ restart }: { restart?: boolean }) {
 
       <div className="w-full max-w-lg">
         <div className="text-center mb-2">
-          <h1 className="text-xl font-bold text-gray-900">Aivio Health</h1>
+          <h1 className="text-xl font-bold text-gray-900">Orai Health</h1>
           <p className="text-gray-500 text-sm mt-0.5">Einrichtungsassistent</p>
         </div>
 
@@ -381,7 +381,7 @@ export default function SetupWizard({ restart }: { restart?: boolean }) {
         </div>
 
         <p className="text-center text-xs text-gray-400 mt-4">
-          Aivio Health · DSGVO-konform · Daten in der EU
+          Orai Health · DSGVO-konform · Daten in der EU
         </p>
       </div>
     </>
