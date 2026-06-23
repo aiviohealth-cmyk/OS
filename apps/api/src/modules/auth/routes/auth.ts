@@ -392,12 +392,12 @@ export async function registerAuthRoutes(fastify: any) {
                     to: [{ email: result.email, name: `${firstName} ${lastName}` }],
                   },
                 ],
-                from: { email: "noreply@orai.care", name: "Orai" },
-                subject: "Einladung zu Orai",
+                from: { email: "noreply@orai.care", name: "Orai care" },
+                subject: "Einladung zu Orai care",
                 content: [
                   {
                     type: "text/html",
-                    value: `<p>Hallo ${firstName},</p><p>Sie wurden von Ihrem Team zu Orai eingeladen.</p><p><a href="${inviteUrl}" style="background:#2563eb;color:#fff;padding:10px 20px;border-radius:6px;text-decoration:none;display:inline-block;">Einladung annehmen</a></p><p>Oder kopieren Sie diesen Link: ${inviteUrl}</p>`,
+                    value: `<p>Hallo ${firstName},</p><p>Sie wurden von Ihrem Team zu Orai care eingeladen.</p><p><a href="${inviteUrl}" style="background:#2563eb;color:#fff;padding:10px 20px;border-radius:6px;text-decoration:none;display:inline-block;">Einladung annehmen</a></p><p>Oder kopieren Sie diesen Link: ${inviteUrl}</p>`,
                   },
                 ],
               }),
@@ -661,7 +661,7 @@ export async function registerAuthRoutes(fastify: any) {
                     to: [{ email: result.email }],
                   },
                 ],
-                from: { email: "noreply@orai.care", name: "Orai" },
+                from: { email: "noreply@orai.care", name: "Orai care" },
                 subject: "Passwort zurücksetzen",
                 content: [
                   {

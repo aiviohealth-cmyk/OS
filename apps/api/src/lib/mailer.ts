@@ -35,7 +35,7 @@ async function sendViaMailtrap(msg: EmailMessage): Promise<void> {
       "Content-Type": "application/json",
     },
     body: JSON.stringify({
-      from: { email: fromEmail, name: "Orai" },
+      from: { email: fromEmail, name: "Orai care" },
       to: [{ email: msg.to }],
       subject: msg.subject,
       html: msg.html,
@@ -106,7 +106,7 @@ export async function sendProductionReadyEmail(opts: {
   await sendSequenceEmail({
     from: FROM,
     to: opts.to,
-    subject: "Ihr Orai-Produktivsystem ist bereit",
+    subject: "Ihr Orai care-Produktivsystem ist bereit",
     text: [
       "Hallo,",
       "",
@@ -119,13 +119,13 @@ export async function sendProductionReadyEmail(opts: {
       "Bitte ändern Sie Ihr Passwort nach dem ersten Login.",
       "",
       "Mit freundlichen Grüßen,",
-      "Ihr Orai-Team",
+      "Ihr Orai care-Team",
     ].join("\n"),
     html: `
 <!DOCTYPE html>
 <html lang="de">
 <body style="font-family:sans-serif;max-width:560px;margin:0 auto;padding:24px">
-  <h2 style="color:#111">Ihr Orai-Produktivsystem ist bereit</h2>
+  <h2 style="color:#111">Ihr Orai care-Produktivsystem ist bereit</h2>
   <p>Hallo,</p>
   <p>Ihr Produktivsystem für <strong>${escapeHtml(opts.name)}</strong> wurde erfolgreich eingerichtet und ist sofort nutzbar.</p>
   <table style="background:#f4f4f4;padding:16px;border-radius:8px;width:100%">
