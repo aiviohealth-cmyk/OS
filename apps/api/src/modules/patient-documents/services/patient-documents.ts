@@ -1,6 +1,6 @@
-import { db } from "@aivio/db";
-import { and, eq, patientDocuments, patients } from "@aivio/db";
-import type { PatientDocument } from "@aivio/db";
+import { db } from "@orai/db";
+import { and, eq, patientDocuments, patients } from "@orai/db";
+import type { PatientDocument } from "@orai/db";
 import {
   PHOTO_BUCKET,
   deleteFile,

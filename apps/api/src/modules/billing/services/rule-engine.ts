@@ -1,4 +1,4 @@
-import { db } from "@aivio/db";
+import { db } from "@orai/db";
 import {
   type BillingClaim,
   type Leistungskomplex,
@@ -13,8 +13,8 @@ import {
   serviceRecords,
   staff,
   visits,
-} from "@aivio/db";
-import { and, eq } from "@aivio/db";
+} from "@orai/db";
+import { and, eq } from "@orai/db";
 
 export interface PlausibilityError {
   ruleId: string;

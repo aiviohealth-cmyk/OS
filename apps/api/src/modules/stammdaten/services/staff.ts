@@ -1,5 +1,5 @@
-import { type TenantId, createTenantDb, staff } from "@aivio/db";
-import { and, desc, eq, sql } from "@aivio/db";
+import { type TenantId, createTenantDb, staff } from "@orai/db";
+import { and, desc, eq, sql } from "@orai/db";
 import type { StaffCreate, StaffUpdate } from "../../../schemas/stammdaten.js";
 import { applyStaffAutoDerivation } from "./gender-salutation.service.js";
 

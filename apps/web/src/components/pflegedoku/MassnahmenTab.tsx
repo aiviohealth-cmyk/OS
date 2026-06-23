@@ -2,7 +2,7 @@
 
 import { SignatureCapture } from "@/components/doku/signature-capture";
 import { OfflineIndicator } from "@/components/offline-indicator";
-import { AivioDatePicker } from "@/components/ui/AivioDatePicker";
+import { OraiDatePicker } from "@/components/ui/OraiDatePicker";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { docClient } from "@/lib/api/documentation";
 import { ClipboardList } from "lucide-react";
@@ -146,7 +146,7 @@ export function MassnahmenTab({ patientId }: MassnahmenTabProps) {
             >
               Von
             </label>
-            <AivioDatePicker
+            <OraiDatePicker
               value={validFrom ? new Date(validFrom) : null}
               onChange={(date) => setValidFrom(date?.toISOString().split("T")[0] || "")}
             />
@@ -158,7 +158,7 @@ export function MassnahmenTab({ patientId }: MassnahmenTabProps) {
             >
               Bis (optional)
             </label>
-            <AivioDatePicker
+            <OraiDatePicker
               value={validUntil ? new Date(validUntil) : null}
               onChange={(date) => setValidUntil(date?.toISOString().split("T")[0] || "")}
             />

@@ -5,7 +5,7 @@ import { DayPicker } from "react-day-picker";
 import { Calendar } from "lucide-react";
 import "@/styles/animations/slide-up.css";
 
-export interface AivioDatePickerProps {
+export interface OraiDatePickerProps {
   value?: Date | null | undefined;
   onChange?: (date: Date | null | undefined) => void;
   placeholder?: string;
@@ -13,13 +13,13 @@ export interface AivioDatePickerProps {
   error?: string;
 }
 
-export function AivioDatePicker({
+export function OraiDatePicker({
   value,
   onChange,
   placeholder = "TT.MM.JJJJ",
   label,
   error,
-}: AivioDatePickerProps) {
+}: OraiDatePickerProps) {
   const [isClient, setIsClient] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
   const [inputValue, setInputValue] = useState("");
@@ -221,4 +221,4 @@ export function AivioDatePicker({
   );
 }
 
-export default AivioDatePicker;
+export default OraiDatePicker;

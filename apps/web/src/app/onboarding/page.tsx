@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import OnboardingWizard from "./OnboardingWizard";
 
 export const metadata: Metadata = {
-  title: "Willkommen – Aivio Health",
+  title: "Willkommen – Orai Health",
 };
 
 export default function OnboardingPage() {

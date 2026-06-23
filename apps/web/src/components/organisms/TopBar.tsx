@@ -99,7 +99,7 @@ export function TopBar({ onMobileMenuClick }: TopBarProps) {
           <button
             type="button"
             aria-label="Chats"
-            className="w-11 h-11 flex items-center justify-center rounded-lg hover:bg-gray-50 transition-colors"
+            className="relative w-11 h-11 flex items-center justify-center rounded-lg hover:bg-gray-50 transition-colors"
           >
             <svg
               aria-hidden="true"
@@ -115,6 +115,9 @@ export function TopBar({ onMobileMenuClick }: TopBarProps) {
                 d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.002 9.002 0 01-8.864-6.364M3 12c0-4.418 4.03-8 9-8s9 3.582 9 8"
               />
             </svg>
+            <span className="absolute top-1 right-1 w-4 h-4 bg-[var(--color-danger)] rounded-full text-[10px] text-white flex items-center justify-center font-semibold">
+              3
+            </span>
           </button>
 
           <button
@@ -157,7 +160,9 @@ export function TopBar({ onMobileMenuClick }: TopBarProps) {
                 d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341A6.002 6.002 0 007 11v3.159c0 .538-.214 1.055-.595 1.436L5 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"
               />
             </svg>
-            <span className="absolute top-1 right-1 w-2 h-2 bg-[var(--color-danger)] rounded-full" />
+            <span className="absolute top-1 right-1 w-4 h-4 bg-[var(--color-danger)] rounded-full text-[10px] text-white flex items-center justify-center font-semibold">
+              2
+            </span>
           </button>
 
           <AtmenderRing size="md" />

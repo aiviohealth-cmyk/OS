@@ -1,4 +1,4 @@
-import { type HkpVerordnung, type TenantId, and, db, eq, hkpVerordnungen } from "@aivio/db";
+import { type HkpVerordnung, type TenantId, and, db, eq, hkpVerordnungen } from "@orai/db";
 
 export class HkpVerordnungService {
   private tenantId: TenantId;

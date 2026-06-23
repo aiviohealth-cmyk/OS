@@ -40,7 +40,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     };
 
     const sizeStyles = {
-      sm: "h-8 px-3 text-caption",
+      sm: "min-h-[44px] px-3 text-caption",
       md: "min-h-[44px] px-4 text-body",
       lg: "h-12 px-6 text-body-lg",
     };

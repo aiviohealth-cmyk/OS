@@ -10,7 +10,7 @@ import {
   sisAssessments,
   vitalSigns,
   woundDocumentation,
-} from "@aivio/db";
+} from "@orai/db";
 import pdfMake from "pdfmake/build/pdfmake.js";
 import pdfFonts from "pdfmake/build/vfs_fonts.js";
 import type { TDocumentDefinitions } from "pdfmake/interfaces.js";

@@ -33,7 +33,7 @@ for (const surface of SURFACES) {
       {
         name: "auth_session",
         value: "staging123",
-        domain: "staging.aivio.health",
+        domain: "staging.orai.care",
         path: "/",
         httpOnly: true,
         secure: true,

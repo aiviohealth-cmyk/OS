@@ -1,10 +1,10 @@
-import { db } from "@aivio/db";
-import { type ElnwSubmission, billingClaims, billingPeriods, elnwSubmissions } from "@aivio/db";
-import { and, eq } from "@aivio/db";
+import { db } from "@orai/db";
+import { type ElnwSubmission, billingClaims, billingPeriods, elnwSubmissions } from "@orai/db";
+import { and, eq } from "@orai/db";
 import { type IElnwClearinghouse, elnwClearinghouse } from "./elnw-clearinghouse.js";
 import { elnwGenerator } from "./elnw-generator.js";
 
-const CLEARINGHOUSE_NAME = "ncara";
+const CLEARINGHOUSE_NAME = "arvato";
 
 export class ElnwSubmissionsService {
   constructor(private readonly clearinghouse: IElnwClearinghouse = elnwClearinghouse) {}

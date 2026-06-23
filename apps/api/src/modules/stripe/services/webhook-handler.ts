@@ -1,4 +1,4 @@
-import { db, eq, stripeWebhookEvents, tenants } from "@aivio/db";
+import { db, eq, stripeWebhookEvents, tenants } from "@orai/db";
 import type Stripe from "stripe";
 import { subscriptionService } from "./subscription.js";
 

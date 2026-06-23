@@ -1,4 +1,4 @@
-import { and, createTenantDb, eq, staff as staffTable, users } from "@aivio/db";
+import { and, createTenantDb, eq, staff as staffTable, users } from "@orai/db";
 import type { FastifyReply, FastifyRequest } from "fastify";
 import { z } from "zod";
 

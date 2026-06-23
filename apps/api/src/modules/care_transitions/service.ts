@@ -5,7 +5,7 @@ import {
   eq,
   type NewCareTransition,
   type CareTransition,
-} from "@aivio/db";
+} from "@orai/db";
 
 export class CareTransitionsService {
   constructor(private tenantId: string) {}

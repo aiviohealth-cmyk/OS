@@ -701,6 +701,13 @@
       "when": 1781678410312,
       "tag": "0105_users_reset_token",
       "breakpoints": true
+    },
+    {
+      "idx": 100,
+      "version": "7",
+      "when": 1750330800000,
+      "tag": "0106_doctors_directory_gin_index",
+      "breakpoints": true
     }
   ]
 }

@@ -4,6 +4,7 @@ import { setStoredTenant, setStoredUser } from "@/lib/auth";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useId, useState } from "react";
+import styles from "./signup-form.module.css";
 
 const BUNDESLAENDER = [
   { value: "BW", label: "Baden-Württemberg" },
@@ -47,7 +48,7 @@ const STEP_TITLES: Record<WizardStep, string> = {
 function StepBar({ step }: { step: WizardStep }) {
   return (
     <div
-      className="flex items-center gap-1.5"
+      className={styles["step-bar"]}
       role="progressbar"
       tabIndex={0}
       aria-valuenow={step}
@@ -58,9 +59,7 @@ function StepBar({ step }: { step: WizardStep }) {
       {([1, 2, 3] as const).map((s) => (
         <div
           key={s}
-          className={`h-1 flex-1 rounded-full transition-colors duration-300 ${
-            s <= step ? "bg-[var(--brand-ink)]" : "bg-gray-200"
-          }`}
+          className={`${styles["step-item"]} ${s <= step ? styles["step-active"] : styles["step-inactive"]}`}
         />
       ))}
     </div>
@@ -221,48 +220,35 @@ export default function SignupForm() {
   }
 
   const inputClass = (field: string) =>
-    `w-full px-3 py-3 text-sm rounded-lg border bg-white text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:border-transparent transition-colors ${
-      fieldErrors[field]
-        ? "border-red-400 focus:ring-red-400"
-        : "border-gray-300 focus:ring-[var(--brand-ink)]"
-    }`;
+    `${styles["input"]} ${fieldErrors[field] ? styles["input-error"] : ""}`;
 
-  const labelClass = "block text-sm font-medium text-gray-700 mb-1";
-  const errorClass = "text-xs text-red-600 mt-1";
+  const labelClass = styles["label"];
+  const errorClass = styles["error"];
 
   return (
-    <div className="w-full">
-      <div className="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
-        <div className="px-6 pt-6 pb-4 space-y-3">
-          <div className="flex items-center justify-between">
-            <h2 className="text-lg font-semibold text-gray-800">
-              {STEP_TITLES[step as WizardStep]}
-            </h2>
-            {step < 3 && (
-              <span className="text-xs text-gray-400 tabular-nums font-medium">
-                {step}&thinsp;/&thinsp;3
-              </span>
-            )}
+    <div className={styles["signup-form-wrapper"]}>
+      <div className={`${styles["auth-card"]} ${styles["signup-card"]}`}>
+        <div className={styles["card-header"]}>
+          <div className={styles["title-row"]}>
+            <h2 className={styles["card-title"]}>{STEP_TITLES[step as WizardStep]}</h2>
+            {step < 3 && <span className={styles["step-counter"]}>{step}&thinsp;/&thinsp;3</span>}
           </div>
-          <StepBar step={step} />
+          {step < 3 && <StepBar step={step} />}
         </div>
 
-        <div className="px-6 pb-6 space-y-4">
+        <div className={styles["card-content"]}>
           {globalError && (
-            <div
-              role="alert"
-              className="rounded-lg bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700"
-            >
+            <div role="alert" className={styles["alert-error"]}>
               {globalError}
             </div>
           )}
 
           {step === 1 && (
-            <div className="space-y-4">
+            <div className={styles["step-content"]}>
               <div>
                 <label htmlFor={`${uid}-tenantName`} className={labelClass}>
                   Pflegedienstname{" "}
-                  <span aria-hidden="true" className="text-red-500">
+                  <span aria-hidden="true" className={styles["required-star"]}>
                     *
                   </span>
                 </label>
@@ -286,7 +272,7 @@ export default function SignupForm() {
               <div>
                 <label htmlFor={`${uid}-bundesland`} className={labelClass}>
                   Bundesland{" "}
-                  <span aria-hidden="true" className="text-red-500">
+                  <span aria-hidden="true" className={styles["required-star"]}>
                     *
                   </span>
                 </label>
@@ -294,7 +280,7 @@ export default function SignupForm() {
                   id={`${uid}-bundesland`}
                   value={bundesland}
                   onChange={(e) => setBundesland(e.target.value)}
-                  className={`${inputClass("bundesland")} appearance-none bg-[url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")] bg-no-repeat bg-[right_12px_center]`}
+                  className={`${inputClass("bundesland")} ${styles["select"]}`}
                   aria-describedby={fieldErrors.bundesland ? `${uid}-bundesland-err` : undefined}
                 >
                   <option value="">Bitte wählen…</option>
@@ -314,7 +300,7 @@ export default function SignupForm() {
               <div>
                 <label htmlFor={`${uid}-tenantSlug`} className={labelClass}>
                   Organisations-Slug{" "}
-                  <span aria-hidden="true" className="text-red-500">
+                  <span aria-hidden="true" className={styles["required-star"]}>
                     *
                   </span>
                 </label>
@@ -330,7 +316,7 @@ export default function SignupForm() {
                   className={inputClass("tenantSlug")}
                   aria-describedby={`${uid}-tenantSlug-hint${fieldErrors.tenantSlug ? ` ${uid}-tenantSlug-err` : ""}`}
                 />
-                <p id={`${uid}-tenantSlug-hint`} className="text-xs text-gray-500 mt-1">
+                <p id={`${uid}-tenantSlug-hint`} className={styles["hint"]}>
                   Wird automatisch aus dem Namen generiert · nur Kleinbuchstaben, Zahlen und
                   Bindestriche
                 </p>
@@ -343,7 +329,7 @@ export default function SignupForm() {
 
               <div>
                 <label htmlFor={`${uid}-ikNummer`} className={labelClass}>
-                  IK-Nummer <span className="text-gray-400 font-normal">(optional)</span>
+                  IK-Nummer <span className={styles["optional"]}>(optional)</span>
                 </label>
                 <input
                   id={`${uid}-ikNummer`}
@@ -355,22 +341,19 @@ export default function SignupForm() {
                 />
               </div>
 
-              <button
-                type="button"
-                onClick={goToStep2}
-                className="w-full bg-[var(--brand-ink)] hover:bg-[var(--brand-slate)] text-white font-medium text-sm rounded-lg py-2.5 transition-colors"
-              >
+              <button type="button" onClick={goToStep2} className={styles["btn-primary"]}>
                 Weiter
+                <span className={styles["arrow"]}>→</span>
               </button>
             </div>
           )}
 
           {step === 2 && (
-            <form onSubmit={handleSubmit} noValidate className="space-y-4">
+            <form onSubmit={handleSubmit} noValidate className={styles["step-form"]}>
               <div>
                 <label htmlFor={`${uid}-firstName`} className={labelClass}>
                   Vorname{" "}
-                  <span aria-hidden="true" className="text-red-500">
+                  <span aria-hidden="true" className={styles["required-star"]}>
                     *
                   </span>
                 </label>
@@ -394,7 +377,7 @@ export default function SignupForm() {
               <div>
                 <label htmlFor={`${uid}-lastName`} className={labelClass}>
                   Nachname{" "}
-                  <span aria-hidden="true" className="text-red-500">
+                  <span aria-hidden="true" className={styles["required-star"]}>
                     *
                   </span>
                 </label>
@@ -418,7 +401,7 @@ export default function SignupForm() {
               <div>
                 <label htmlFor={`${uid}-email`} className={labelClass}>
                   E-Mail{" "}
-                  <span aria-hidden="true" className="text-red-500">
+                  <span aria-hidden="true" className={styles["required-star"]}>
                     *
                   </span>
                 </label>
@@ -442,7 +425,7 @@ export default function SignupForm() {
               <div>
                 <label htmlFor={`${uid}-password`} className={labelClass}>
                   Passwort{" "}
-                  <span aria-hidden="true" className="text-red-500">
+                  <span aria-hidden="true" className={styles["required-star"]}>
                     *
                   </span>
                 </label>
@@ -464,19 +447,19 @@ export default function SignupForm() {
               </div>
 
               <div>
-                <label className="flex items-start gap-3 cursor-pointer">
+                <label className={styles["checkbox-label"]}>
                   <input
                     type="checkbox"
                     checked={consent}
                     onChange={(e) => setConsent(e.target.checked)}
-                    className="mt-0.5 h-4 w-4 rounded border-gray-300 text-[var(--brand-ink)] focus:ring-[var(--brand-ink)]"
+                    className={styles["checkbox"]}
                     aria-describedby={fieldErrors.consent ? `${uid}-consent-err` : undefined}
                   />
-                  <span className="text-sm text-gray-600">
+                  <span className={styles["checkbox-text"]}>
                     Ich stimme der{" "}
                     <a
                       href="/datenschutz"
-                      className="text-[var(--brand-ink)] hover:underline"
+                      className={styles["link"]}
                       target="_blank"
                       rel="noreferrer"
                     >
@@ -492,32 +475,28 @@ export default function SignupForm() {
                 )}
               </div>
 
-              <div className="flex gap-3 pt-1">
+              <div className={styles["button-row"]}>
                 <button
                   type="button"
                   onClick={() => {
                     setFieldErrors({});
                     setStep(1);
                   }}
-                  className="flex-1 border border-gray-200 hover:bg-gray-50 text-gray-700 font-medium text-sm rounded-lg py-2.5 transition-colors"
+                  className={styles["btn-secondary"]}
                 >
                   Zurück
                 </button>
-                <button
-                  type="submit"
-                  disabled={isLoading}
-                  className="flex-1 bg-[var(--brand-ink)] hover:bg-[var(--brand-slate)] disabled:opacity-50 disabled:cursor-not-allowed text-white font-medium text-sm rounded-lg py-2.5 transition-colors"
-                >
+                <button type="submit" disabled={isLoading} className={styles["btn-primary"]}>
                   {isLoading ? (
-                    <span className="inline-flex items-center gap-2">
+                    <span className={styles["btn-loading"]}>
                       <svg
-                        className="h-4 w-4 animate-spin"
+                        className={styles["spinner"]}
                         viewBox="0 0 24 24"
                         fill="none"
                         aria-hidden="true"
                       >
                         <circle
-                          className="opacity-25"
+                          className={styles["spinner-track"]}
                           cx="12"
                           cy="12"
                           r="10"
@@ -525,7 +504,7 @@ export default function SignupForm() {
                           strokeWidth="4"
                         />
                         <path
-                          className="opacity-75"
+                          className={styles["spinner-head"]}
                           fill="currentColor"
                           d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
                         />
@@ -533,7 +512,10 @@ export default function SignupForm() {
                       Läuft…
                     </span>
                   ) : (
-                    "Jetzt registrieren"
+                    <>
+                      Jetzt registrieren
+                      <span className={styles["arrow"]}>→</span>
+                    </>
                   )}
                 </button>
               </div>
@@ -541,8 +523,8 @@ export default function SignupForm() {
           )}
 
           {step === 3 && (
-            <div className="flex flex-col items-center gap-4 py-2">
-              <div className="h-12 w-12 rounded-full bg-green-100 flex items-center justify-center">
+            <div className={styles["step-success"]}>
+              <div className={styles["success-icon"]}>
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
                   viewBox="0 0 24 24"
@@ -551,31 +533,31 @@ export default function SignupForm() {
                   strokeWidth="2.5"
                   strokeLinecap="round"
                   strokeLinejoin="round"
-                  className="h-6 w-6 text-green-600"
                   aria-hidden="true"
                 >
                   <path d="M20 6L9 17l-5-5" />
                 </svg>
               </div>
-              <p className="text-sm text-gray-600 text-center">
+              <p className={styles["success-text"]}>
                 Ihr Pflegedienst wurde erfolgreich registriert. Klicken Sie auf{" "}
                 <strong>Los geht&apos;s</strong>, um Ihr Konto einzurichten.
               </p>
               <button
                 type="button"
                 onClick={() => router.push("/onboarding")}
-                className="w-full bg-[var(--brand-ink)] hover:bg-[var(--brand-slate)] text-white font-medium text-sm rounded-lg py-2.5 transition-colors"
+                className={styles["btn-primary"]}
               >
                 Los geht&apos;s
+                <span className={styles["arrow"]}>→</span>
               </button>
             </div>
           )}
         </div>
       </div>
 
-      <p className="text-center text-sm text-gray-500 mt-6">
+      <p className={styles["login-link"]}>
         Bereits registriert?{" "}
-        <Link href="/login" className="text-[var(--brand-ink)] hover:underline font-medium">
+        <Link href="/login" className={styles["link"]}>
           Zum Login
         </Link>
       </p>

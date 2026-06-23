@@ -136,10 +136,13 @@ function extractRootCauseHints(description) {
   const identifiers = new Set();
   const filePaths = new Set();
 
-  // Line number references
-  for (const p of [/\bZ\.(\d+)\b/g, /\bZeile\s+(\d+)\b/gi, /\bline\s+(\d+)\b/gi, /\bZ(\d{3,})\b/g]) {
+  // Line number references.
+  // Exclude "Zeile N:" / "line N:" patterns (colons indicate layout labels like "Zeile 1: ICD-Code").
+  // Also exclude Z.N / line N when N < 5 to reduce noise from numbered list items.
+  for (const p of [/\bZ\.(\d+)\b/g, /\bZeile\s+(\d+)(?!\s*:)\b/gi, /\bline\s+(\d+)(?!\s*:)\b/gi, /\bZ(\d{3,})\b/g]) {
     for (const m of description.matchAll(p)) {
-      lineNumbers.push(parseInt(m[1], 10));
+      const ln = parseInt(m[1], 10);
+      if (ln >= 5) lineNumbers.push(ln); // skip lines 1-4 — likely list/layout labels
     }
   }
 
@@ -154,8 +157,8 @@ function extractRootCauseHints(description) {
     if (!EXCLUDED_IDENTIFIERS.has(m[1])) identifiers.add(m[1]);
   }
 
-  // File path mentions
-  for (const m of description.matchAll(/\b([\w/.-]+\.(?:tsx?|jsx?|css|scss|json|md))\b/g)) {
+  // File path mentions — only implementation files, not spec/doc references (.md excluded)
+  for (const m of description.matchAll(/\b([\w/.-]+\.(?:tsx?|jsx?|css|scss|json))\b/g)) {
     filePaths.add(m[1]);
   }
 
@@ -352,12 +355,22 @@ async function rollback(issue, prNumber, sha, failures) {
     return;
   }
 
-  await pcFetch('PATCH', `/api/issues/${issue.id}`, {
-    status: 'in_progress',
-    comment: body,
-  });
-
-  console.log(`✅ Issue ${ISSUE_IDENTIFIER} auf in_progress zurückgerollt`);
+  try {
+    await pcFetch('PATCH', `/api/issues/${issue.id}`, {
+      status: 'in_progress',
+      comment: body,
+    });
+    console.log(`✅ Issue ${ISSUE_IDENTIFIER} auf in_progress zurückgerollt`);
+  } catch (e) {
+    // 403: issue is assigned to another agent (e.g. GD in_review) — cannot mutate.
+    // Fall through: log the failure, exit with code 1 so CTO can see it.
+    if (e.message.includes('403')) {
+      console.warn(`⚠️ Rollback 403 — Issue ist einem anderen Agenten zugewiesen. Manuell zurückrollen: ${ISSUE_IDENTIFIER}`);
+      console.warn(`Fail-Kommentar:\n${body}`);
+    } else {
+      throw e;
+    }
+  }
   process.exit(1);
 }
 

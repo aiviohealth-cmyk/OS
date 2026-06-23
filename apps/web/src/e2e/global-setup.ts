@@ -15,15 +15,15 @@ import path from "node:path";
  *   use: { storageState: ".playwright/.auth/state.json" }
  *
  * Environment variables (all optional, fall back to staging demo credentials):
- *   PLAYWRIGHT_BASE_URL  — defaults to https://staging.aivio.health
- *   TEST_EMAIL           — defaults to gf@aivio.test
- *   TEST_PASSWORD        — defaults to AivioDemo2026!
+ *   PLAYWRIGHT_BASE_URL  — defaults to https://staging.orai.care
+ *   TEST_EMAIL           — defaults to gf@orai.test
+ *   TEST_PASSWORD        — defaults to OraiDemo2026!
  *   NEXT_PUBLIC_API_URL  — only needed when PLAYWRIGHT_BASE_URL is localhost
  */
 export default async function globalSetup() {
-  const baseURL = process.env.PLAYWRIGHT_BASE_URL ?? "https://staging.aivio.health";
-  const email = process.env.TEST_EMAIL ?? "gf@aivio.test";
-  const password = process.env.TEST_PASSWORD ?? "AivioDemo2026!";
+  const baseURL = process.env.PLAYWRIGHT_BASE_URL ?? "https://staging.orai.care";
+  const email = process.env.TEST_EMAIL ?? "gf@orai.test";
+  const password = process.env.TEST_PASSWORD ?? "OraiDemo2026!";
 
   // For local dev the API runs on a separate port; on staging it's the same host.
   const apiBase = baseURL.includes("localhost")

@@ -1,15 +1,15 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-// Mock @aivio/db before importing the service
-vi.mock("@aivio/db", async () => {
-  const actual = await vi.importActual<typeof import("@aivio/db")>("@aivio/db");
+// Mock @orai/db before importing the service
+vi.mock("@orai/db", async () => {
+  const actual = await vi.importActual<typeof import("@orai/db")>("@orai/db");
   return {
     ...actual,
     createTenantDb: vi.fn(),
   };
 });
 
-import { createTenantDb } from "@aivio/db";
+import { createTenantDb } from "@orai/db";
 import { SessionService } from "../services/session.service.js";
 
 const TENANT_ID = "tenant-001" as any;

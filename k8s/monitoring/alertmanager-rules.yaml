@@ -82,7 +82,7 @@ spec:
             team: infrastructure
           annotations:
             summary: "AIvio production API has 0 available replicas"
-            description: "Deployment aivio-api in aivio-production has had 0 available replicas for 5+ minutes. External health endpoint https://api.aivio.health/health is likely unreachable."
+            description: "Deployment aivio-api in aivio-production has had 0 available replicas for 5+ minutes. External health endpoint https://api.orai.care/health is likely unreachable."
 
         - alert: AivioHighLLMCost
           expr: |

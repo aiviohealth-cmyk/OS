@@ -1,4 +1,4 @@
-import { db, eq, tenants } from "@aivio/db";
+import { db, eq, tenants } from "@orai/db";
 import type { FastifyReply, FastifyRequest } from "fastify";
 import { subscriptionService } from "../modules/stripe/services/subscription.js";
 

@@ -4,8 +4,8 @@ import {
   dataImportRows,
   dataImportSessions,
   patients,
-} from "@aivio/db";
-import { and, eq, sql } from "@aivio/db";
+} from "@orai/db";
+import { and, eq, sql } from "@orai/db";
 import * as XLSX from "xlsx";
 import { PatientsService } from "../../stammdaten/services/patients.js";
 import { applyMapping, autoMapColumns, validateMappedRow } from "./column-mapper.js";

@@ -1,8 +1,8 @@
 // @ts-nocheck
-import { asTenantId, createTenantDb } from "@aivio/db";
-import { tourVersions, tours, visits } from "@aivio/db";
-import type { TourVersion, VisitSnapshot } from "@aivio/db";
-import { and, asc, desc, eq, isNull, max } from "@aivio/db";
+import { asTenantId, createTenantDb } from "@orai/db";
+import { tourVersions, tours, visits } from "@orai/db";
+import type { TourVersion, VisitSnapshot } from "@orai/db";
+import { and, asc, desc, eq, isNull, max } from "@orai/db";
 
 export class TourVersionsService {
   /**

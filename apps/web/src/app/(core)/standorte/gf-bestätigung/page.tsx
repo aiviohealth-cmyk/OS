@@ -68,7 +68,7 @@ export default function GfBestaetigungPage() {
     return (
       <div className="max-w-2xl mx-auto text-center py-12">
         <h1 className="text-xl font-bold text-gray-900 dark:text-gray-50">
-          Willkommen bei Aivio Health
+          Willkommen bei Orai Health
         </h1>
         <p className="text-gray-500 mt-2">
           Alle Teilmandanten wurden bestätigt. Sie können nun mit der Nutzung beginnen.

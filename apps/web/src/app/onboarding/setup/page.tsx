@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import SetupWizard from "./SetupWizard";
 
 export const metadata: Metadata = {
-  title: "Einrichtungsassistent – Aivio Health",
+  title: "Einrichtungsassistent – Orai Health",
 };
 
 export default function SetupPage() {

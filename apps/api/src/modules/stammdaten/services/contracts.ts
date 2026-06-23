@@ -1,5 +1,5 @@
-import { type TenantId, contractLeistungen, contracts, createTenantDb } from "@aivio/db";
-import { and, desc, eq, sql } from "@aivio/db";
+import { type TenantId, contractLeistungen, contracts, createTenantDb } from "@orai/db";
+import { and, desc, eq, sql } from "@orai/db";
 import type { ContractCreate, ContractUpdate } from "../../../schemas/stammdaten.js";
 
 export class ContractsService {

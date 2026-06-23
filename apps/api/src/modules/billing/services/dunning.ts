@@ -1,6 +1,6 @@
 // @ts-nocheck
-import { db } from "@aivio/db";
-import { and, eq, invoices, lte } from "@aivio/db";
+import { db } from "@orai/db";
+import { and, eq, invoices, lte } from "@orai/db";
 
 export type DunningStage = "overdue" | "mahnung_1" | "mahnung_2" | "inkasso" | "abgeschrieben";
 

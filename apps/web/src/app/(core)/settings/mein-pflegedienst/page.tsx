@@ -6,9 +6,12 @@ import { AddressAutocomplete } from "@/components/molecules/AddressAutocomplete"
 import { Card, CardContent, CardHeader } from "@/components/molecules/Card";
 import { Modal } from "@/components/molecules/Modal";
 import { ToggleSwitch } from "@/components/ui/ToggleSwitch";
+import { StaffList } from "@/components/screens/StaffList";
+import { OraiDatePicker } from "@/components/ui/OraiDatePicker";
 import { apiClient } from "@/lib/api/client";
 import { type VehicleDriverAssignment, type VehicleLogbookEntry, tourAPI } from "@/lib/api/tours";
-import { useCallback, useEffect, useState } from "react";
+import { Suspense, useCallback, useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -87,7 +90,28 @@ interface PunktwerteFormData {
   gueltigAb: string;
 }
 
-type Tab = "organisation" | "leistungen" | "fuhrpark";
+interface ImpactPreviewEntry {
+  id: string;
+  name: string;
+  kuerzel: string;
+  punkte: number;
+  aktuellerPreis: number;
+  neuerPreis: number;
+  deltaAbs: number;
+  deltaProzent: number;
+}
+
+interface ImpactPreviewData {
+  data: ImpactPreviewEntry[];
+  meta: {
+    sgbTyp: string;
+    punktwert: number;
+    gueltigAb: string;
+    count: number;
+  };
+}
+
+type Tab = "organisation" | "leistungen" | "fuhrpark" | "mitarbeiter";
 
 // ─── Logo Preview with Fallback ─────────────────────────────────────────────
 
@@ -141,6 +165,7 @@ const TABS: { key: Tab; label: string }[] = [
   { key: "organisation", label: "Organisationsdaten" },
   { key: "leistungen", label: "Leistungskataloge" },
   { key: "fuhrpark", label: "Fuhrparkverwaltung" },
+  { key: "mitarbeiter", label: "Mitarbeiter:innen" },
 ];
 
 function TabBar({ active, onChange }: { active: Tab; onChange: (t: Tab) => void }) {
@@ -170,10 +195,12 @@ function OrgTab({
   tenant,
   onSaved,
   onTenantUpdate,
+  onDirtyChange,
 }: {
   tenant: TenantData | null;
   onSaved: (msg: string) => void;
   onTenantUpdate: (updatedTenant: TenantData) => void;
+  onDirtyChange: (dirty: boolean) => void;
 }) {
   const cfg = tenant?.config;
   const [form, setForm] = useState({
@@ -187,12 +214,45 @@ function OrgTab({
     datenschutzbeauftragterName: cfg?.datenschutzbeauftragterName ?? "",
     datenschutzbeauftragterEmail: cfg?.datenschutzbeauftragterEmail ?? "",
   });
+  const [initialSnapshot, setInitialSnapshot] = useState<typeof form | null>(null);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [ikError, setIkError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string | undefined>>({});
   const [logoUploading, setLogoUploading] = useState(false);
   const [logoUploadError, setLogoUploadError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (tenant && initialSnapshot === null) {
+      setInitialSnapshot({
+        name: tenant?.name ?? "",
+        ikNummer: tenant?.ikNummer ?? "",
+        logoUrl: cfg?.logoUrl ?? "",
+        strasseHausnummer: cfg?.strasseHausnummer ?? "",
+        plzOrt: cfg?.plzOrt ?? "",
+        telefon: cfg?.telefon ?? "",
+        email: cfg?.email ?? "",
+        datenschutzbeauftragterName: cfg?.datenschutzbeauftragterName ?? "",
+        datenschutzbeauftragterEmail: cfg?.datenschutzbeauftragterEmail ?? "",
+      });
+    }
+  }, [tenant, cfg, initialSnapshot]);
+
+  const isDirty =
+    initialSnapshot !== null &&
+    (form.name !== initialSnapshot.name ||
+      form.ikNummer !== initialSnapshot.ikNummer ||
+      form.logoUrl !== initialSnapshot.logoUrl ||
+      form.strasseHausnummer !== initialSnapshot.strasseHausnummer ||
+      form.plzOrt !== initialSnapshot.plzOrt ||
+      form.telefon !== initialSnapshot.telefon ||
+      form.email !== initialSnapshot.email ||
+      form.datenschutzbeauftragterName !== initialSnapshot.datenschutzbeauftragterName ||
+      form.datenschutzbeauftragterEmail !== initialSnapshot.datenschutzbeauftragterEmail);
+
+  useEffect(() => {
+    onDirtyChange(isDirty);
+  }, [isDirty, onDirtyChange]);
 
   useEffect(() => {
     if (tenant) {
@@ -209,6 +269,19 @@ function OrgTab({
       });
     }
   }, [tenant, cfg]);
+
+  useEffect(() => {
+    const handleBeforeUnload = (e: BeforeUnloadEvent) => {
+      if (isDirty) {
+        e.preventDefault();
+        e.returnValue = "";
+        return "";
+      }
+    };
+
+    window.addEventListener("beforeunload", handleBeforeUnload);
+    return () => window.removeEventListener("beforeunload", handleBeforeUnload);
+  }, [isDirty]);
 
   async function handleLogoFileChange(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
@@ -292,6 +365,17 @@ function OrgTab({
         datenschutzbeauftragterEmail: form.datenschutzbeauftragterEmail || null,
       });
       onTenantUpdate(response);
+      setInitialSnapshot({
+        name: form.name,
+        ikNummer: form.ikNummer,
+        logoUrl: form.logoUrl,
+        strasseHausnummer: form.strasseHausnummer,
+        plzOrt: form.plzOrt,
+        telefon: form.telefon,
+        email: form.email,
+        datenschutzbeauftragterName: form.datenschutzbeauftragterName,
+        datenschutzbeauftragterEmail: form.datenschutzbeauftragterEmail,
+      });
       onSaved("Organisationsdaten gespeichert");
     } catch {
       setError("Fehler beim Speichern. Bitte erneut versuchen.");
@@ -489,12 +573,67 @@ function OrgTab({
 
       {error && <p className="text-sm text-red-600 dark:text-red-400">{error}</p>}
 
-      <div className="flex justify-end">
-        <Button type="submit" variant="primary" isLoading={saving}>
+      <div className="flex items-center justify-end gap-3">
+        {isDirty && (
+          <output aria-live="polite" className="flex items-center gap-1.5 text-sm">
+            <span className="w-2 h-2 rounded-full bg-[var(--status-warning-text-light)] dark:bg-[var(--status-warning-text-dark)]" />
+            <span className="text-[var(--status-warning-text-light)] dark:text-[var(--status-warning-text-dark)] font-medium">
+              Nicht gespeicherte Änderungen
+            </span>
+          </output>
+        )}
+        <Button
+          type="submit"
+          variant="primary"
+          isLoading={saving}
+          disabled={!isDirty}
+          aria-disabled={!isDirty}
+        >
           Speichern
         </Button>
       </div>
     </form>
+  );
+}
+
+// ─── Unsaved Changes Modal ───────────────────────────────────────────────────
+
+function UnsavedChangesModal({
+  isOpen,
+  onConfirm,
+  onCancel,
+}: {
+  isOpen: boolean;
+  onConfirm: () => void;
+  onCancel: () => void;
+}) {
+  if (!isOpen) return null;
+
+  return (
+    <Modal
+      isOpen={isOpen}
+      onClose={onCancel}
+      title="Nicht gespeicherte Änderungen"
+      footer={
+        <div className="flex gap-2 justify-end">
+          <Button
+            type="button"
+            variant="secondary"
+            onClick={onConfirm}
+            aria-label="Verwerfen und weiter"
+          >
+            Verwerfen und weiter
+          </Button>
+          <Button type="button" variant="primary" onClick={onCancel} aria-label="Zurück" autoFocus>
+            Zurück
+          </Button>
+        </div>
+      }
+    >
+      <p className="text-sm text-gray-600 dark:text-gray-400">
+        Sie haben nicht gespeicherte Änderungen. Möchten Sie den Reiter wirklich verlassen?
+      </p>
+    </Modal>
   );
 }
 
@@ -760,6 +899,24 @@ function LeistungenTab({ onSaved }: { onSaved: (msg: string) => void }) {
     }
   }
 
+  async function handleActivateAllLeistungen(grundlagenTyp: "sgb_xi" | "sgb_v" | "privat") {
+    const response = await apiClient.post<{ activatedCount: number; total: number }>(
+      "/api/v1/settings/tenant/leistungskomplexe/activate-all",
+      {
+        grundlagenTyp,
+      }
+    );
+
+    // Reload Leistungskomplexe to reflect activated state
+    const updatedItems = await apiClient.get<Leistungskomplex[]>(
+      "/api/v1/settings/tenant/leistungskomplexe"
+    );
+    setItems(updatedItems);
+    setDirty(true);
+
+    return response;
+  }
+
   function handlePrivatleistungSaved() {
     setShowPrivatleistungModal(null);
     apiClient
@@ -900,12 +1057,34 @@ function LeistungenTab({ onSaved }: { onSaved: (msg: string) => void }) {
               <div key={lg.key} className="flex items-center gap-3">
                 <ToggleSwitch
                   checked={leistungsgrundlagen[lg.key]}
-                  onCheckedChange={() =>
+                  onCheckedChange={async () => {
+                    const newValue = !leistungsgrundlagen[lg.key];
+
+                    // Update state first
                     setLeistungsgrundlagen((prev) => ({
                       ...prev,
-                      [lg.key]: !prev[lg.key],
-                    }))
-                  }
+                      [lg.key]: newValue,
+                    }));
+
+                    // If toggling ON, activate all Leistungskomplexe of this type
+                    if (newValue && lg.key !== "privat") {
+                      try {
+                        const result = await handleActivateAllLeistungen(lg.key);
+                        if (result) {
+                          onSaved(
+                            `Alle ${result.activatedCount} ${result.activatedCount === 1 ? "Leistung" : "Leistungen"} aktiviert`
+                          );
+                        }
+                      } catch (error) {
+                        // Rollback on error
+                        setLeistungsgrundlagen((prev) => ({
+                          ...prev,
+                          [lg.key]: false,
+                        }));
+                        onSaved("Fehler beim Aktivieren. Bitte erneut versuchen.");
+                      }
+                    }
+                  }}
                 />
                 <span className="text-sm text-gray-700 dark:text-gray-300">{lg.label}</span>
               </div>
@@ -961,7 +1140,7 @@ function LeistungenTab({ onSaved }: { onSaved: (msg: string) => void }) {
                 onClick={() => setFilter(f)}
                 className={`px-3 py-2 rounded-lg text-sm font-medium transition-colors border ${
                   isActive
-                    ? "bg-[var(--pill-active-bg)] text-[var(--brand-ink)] border-[var(--pill-active-border)]"
+                    ? "bg-[var(--pill-active-bg)] text-[var(--brand-ink)] dark:text-gray-100 border-[var(--pill-active-border)]"
                     : "bg-[var(--pill-inactive-bg)] text-slate-600 border-[var(--pill-inactive-border)] hover:bg-slate-200 dark:hover:bg-slate-700"
                 }`}
               >
@@ -1299,6 +1478,286 @@ function formatPunktwert(centX10000: number): string {
   }).format(euro);
 }
 
+function formatPriceEuro(cents: number): string {
+  const euro = cents / 100;
+  return new Intl.NumberFormat("de-DE", {
+    style: "currency",
+    currency: "EUR",
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).format(euro);
+}
+
+function InlineImpactPreview({
+  sgbTyp,
+  punktwertEur,
+  gueltigAb,
+}: {
+  sgbTyp: "XI" | "V";
+  punktwertEur: string;
+  gueltigAb: string;
+}) {
+  const [previewData, setPreviewData] = useState<ImpactPreviewData | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [expanded, setExpanded] = useState(false);
+  const [sortConfig, setSortConfig] = useState<{
+    key: keyof ImpactPreviewEntry;
+    direction: "asc" | "desc";
+  } | null>(null);
+
+  // Debounced fetch of impact preview
+  useEffect(() => {
+    if (!punktwertEur || !gueltigAb) {
+      setPreviewData(null);
+      return;
+    }
+
+    const punktwertCentX10000 = Math.round(
+      Number.parseFloat(punktwertEur.replace(",", ".")) * 10000
+    );
+
+    if (Number.isNaN(punktwertCentX10000)) {
+      setPreviewData(null);
+      return;
+    }
+
+    const fetchPreview = async () => {
+      setLoading(true);
+      try {
+        const params = new URLSearchParams({
+          punktwert: punktwertCentX10000.toString(),
+          gueltigAb,
+        });
+        const result = await apiClient.get<ImpactPreviewData>(
+          `/api/v1/leistungskatalog/${sgbTyp}/impact-preview?${params}`
+        );
+        setPreviewData(result);
+      } catch (error) {
+        console.error("Failed to fetch impact preview:", error);
+        setPreviewData(null);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    const debounceTimer = setTimeout(fetchPreview, 300);
+    return () => clearTimeout(debounceTimer);
+  }, [sgbTyp, punktwertEur, gueltigAb]);
+
+  const handleSort = (key: keyof ImpactPreviewEntry) => {
+    setSortConfig((prev) => {
+      if (prev?.key === key) {
+        return { key, direction: prev.direction === "asc" ? "desc" : "asc" };
+      }
+      return { key, direction: "asc" };
+    });
+  };
+
+  const getSortedData = () => {
+    if (!previewData?.data) return [];
+
+    // Deduplicate by (kuerzel, aktuellerPreis) - keep first occurrence
+    // Backend may return same Leistung with different UUIDs, so we dedup by content
+    const uniqueMap = new Map<string, ImpactPreviewEntry>();
+    for (const item of previewData.data) {
+      const key = `${item.kuerzel}::${item.aktuellerPreis}`;
+      if (!uniqueMap.has(key)) {
+        uniqueMap.set(key, item);
+      }
+    }
+    const uniqueData = Array.from(uniqueMap.values());
+
+    const sorted = [...uniqueData];
+    if (sortConfig) {
+      sorted.sort((a, b) => {
+        const aVal = a[sortConfig.key];
+        const bVal = b[sortConfig.key];
+        if (aVal < bVal) return sortConfig.direction === "asc" ? -1 : 1;
+        if (aVal > bVal) return sortConfig.direction === "asc" ? 1 : -1;
+        return 0;
+      });
+    }
+    return sorted;
+  };
+
+  const sortedData = getSortedData();
+  const displayedData = expanded ? sortedData : sortedData.slice(0, 6);
+  const showAll = sortedData.length > 6;
+
+  // Calculate max delta for bar width calculation
+  const maxDelta =
+    sortedData.length > 0 ? Math.max(...sortedData.map((d) => Math.abs(d.deltaProzent))) : 0;
+
+  // Calculate summary stats
+  const totalIncrease = sortedData.filter((d) => d.deltaAbs > 0).length;
+  const totalDecrease = sortedData.filter((d) => d.deltaAbs < 0).length;
+  const totalUnchanged = sortedData.filter((d) => d.deltaAbs === 0).length;
+  const avgDelta =
+    sortedData.length > 0
+      ? sortedData.reduce((sum, d) => sum + Math.abs(d.deltaProzent), 0) / sortedData.length
+      : 0;
+
+  return (
+    <div className="space-y-3">
+      <div className="text-xs text-gray-500">
+        {loading ? (
+          <div className="py-4 text-center">Berechne Auswirkung...</div>
+        ) : previewData?.data ? (
+          <>
+            <div className="flex items-center gap-2 mb-2">
+              <span className="font-medium text-gray-700 dark:text-gray-300">Zusammenfassung:</span>
+              <span className="text-orange-600">{totalIncrease} Erhöhungen</span>
+              <span className="text-gray-400">|</span>
+              <span className="text-green-600">{totalDecrease} Senkungen</span>
+              <span className="text-gray-400">|</span>
+              <span className="text-gray-500">{totalUnchanged} unverändert</span>
+              <span className="text-gray-400">|</span>
+              <span className="text-gray-600">Ø Delta: {avgDelta.toFixed(2)}%</span>
+            </div>
+
+            <div className="overflow-x-auto">
+              <table className="min-w-full text-xs">
+                <thead>
+                  <tr className="border-b border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800">
+                    <th
+                      scope="col"
+                      className="text-left px-2 py-1.5 font-medium text-gray-600 dark:text-gray-400"
+                    >
+                      <button
+                        type="button"
+                        onClick={() => handleSort("kuerzel")}
+                        className="flex items-center gap-1 text-left font-medium text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-200 focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)] rounded"
+                        aria-label={`Nach Leistung sortieren ${
+                          sortConfig?.key === "kuerzel"
+                            ? sortConfig.direction === "asc"
+                              ? "(aufsteigend)"
+                              : "(absteigend)"
+                            : ""
+                        }`.trim()}
+                      >
+                        <span className="flex items-center gap-1">
+                          Leistung
+                          <svg
+                            className="w-3 h-3 text-gray-400"
+                            fill="none"
+                            stroke="currentColor"
+                            viewBox="0 0 24 24"
+                            aria-hidden="true"
+                          >
+                            <path
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              strokeWidth={2}
+                              d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4"
+                            />
+                          </svg>
+                        </span>
+                      </button>
+                    </th>
+                    <th className="text-right px-2 py-1.5 font-medium text-gray-600 dark:text-gray-400">
+                      Punkte
+                    </th>
+                    <th className="text-right px-2 py-1.5 font-medium text-gray-600 dark:text-gray-400">
+                      Aktuell
+                    </th>
+                    <th className="text-right px-2 py-1.5 font-medium text-gray-600 dark:text-gray-400">
+                      Neu ab{" "}
+                      {new Date(gueltigAb).toLocaleDateString("de-DE", {
+                        day: "2-digit",
+                        month: "2-digit",
+                        year: "numeric",
+                      })}
+                    </th>
+                    <th className="text-right px-2 py-1.5 font-medium text-gray-600 dark:text-gray-400">
+                      Delta
+                    </th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-gray-100 dark:divide-gray-800 bg-white dark:bg-gray-900">
+                  {displayedData.map((entry) => {
+                    const deltaColor =
+                      entry.deltaAbs > 0
+                        ? "text-orange-600"
+                        : entry.deltaAbs < 0
+                          ? "text-green-600"
+                          : "text-gray-400";
+                    const deltaSign = entry.deltaAbs > 0 ? "+" : "";
+                    const deltaArrow = entry.deltaAbs > 0 ? "↑" : entry.deltaAbs < 0 ? "↓" : "";
+                    const deltaText = `${deltaSign}${(entry.deltaAbs / 100).toFixed(2)} € (${deltaSign}${entry.deltaProzent.toFixed(1)}%)`;
+
+                    return (
+                      <tr
+                        key={entry.id}
+                        className="hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors"
+                      >
+                        <td className="px-2 py-1.5">
+                          <div className="font-mono text-gray-500 text-xs">{entry.kuerzel}</div>
+                          <div className="truncate max-w-xs">{entry.name}</div>
+                        </td>
+                        <td className="text-right px-2 py-1.5 text-gray-600 dark:text-gray-400">
+                          {entry.punkte}
+                        </td>
+                        <td className="text-right px-2 py-1.5 text-gray-600 dark:text-gray-400">
+                          {formatPriceEuro(entry.aktuellerPreis)}
+                        </td>
+                        <td className="text-right px-2 py-1.5 font-medium text-gray-900 dark:text-gray-50">
+                          {formatPriceEuro(entry.neuerPreis)}
+                        </td>
+                        <td className="text-right px-2 py-1.5">
+                          <div className="flex items-center justify-end gap-2">
+                            <div className="text-right">
+                              <span
+                                className={deltaColor}
+                                aria-label={`${entry.deltaAbs > 0 ? "Preiserhöhung" : entry.deltaAbs < 0 ? "Preissenkung" : "Keine Änderung"} ${deltaText}`}
+                              >
+                                {deltaArrow} {deltaText}
+                              </span>
+                            </div>
+                            <div className="w-[60px] flex items-center justify-end">
+                              <div
+                                style={{
+                                  width:
+                                    maxDelta > 0
+                                      ? `${Math.round((Math.abs(entry.deltaProzent) / maxDelta) * 60)}px`
+                                      : "0px",
+                                  height: "6px",
+                                  backgroundColor:
+                                    entry.deltaAbs > 0
+                                      ? "#F97316"
+                                      : entry.deltaAbs < 0
+                                        ? "#10B981"
+                                        : "#D1D5DB",
+                                  borderRadius: "2px",
+                                }}
+                              />
+                            </div>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+
+            {showAll && (
+              <button
+                type="button"
+                onClick={() => setExpanded(!expanded)}
+                className="text-xs text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300 font-medium py-2 min-h-[44px]"
+              >
+                {expanded ? "Weniger anzeigen" : `Alle ${sortedData.length} anzeigen`}
+              </button>
+            )}
+          </>
+        ) : (
+          <div className="py-4 text-center text-gray-400">Keine Vorschau verfügbar</div>
+        )}
+      </div>
+    </div>
+  );
+}
+
 function PunktwerteDialog({
   isOpen,
   onClose,
@@ -1363,7 +1822,15 @@ function PunktwerteDialog({
             Abbrechen
           </Button>
           <Button type="submit" form="punktwert-form" variant="primary" isLoading={saving}>
-            Speichern
+            Punktwert speichern → Preise werden zum{" "}
+            {form.gueltigAb
+              ? new Date(form.gueltigAb).toLocaleDateString("de-DE", {
+                  day: "2-digit",
+                  month: "2-digit",
+                  year: "numeric",
+                })
+              : ""}{" "}
+            aktualisiert
           </Button>
         </div>
       }
@@ -1386,21 +1853,57 @@ function PunktwerteDialog({
             <option value="V">SGB V – Krankenversicherung</option>
           </select>
         </div>
-        <Input
+        <OraiDatePicker
           label="Gültig ab"
-          type="date"
-          value={form.gueltigAb}
-          onChange={(e) => set("gueltigAb", e.target.value)}
+          value={form.gueltigAb ? new Date(form.gueltigAb) : null}
+          onChange={(date) => set("gueltigAb", date?.toISOString().split("T")[0] || "")}
         />
+        {form.gueltigAb && form.gueltigAb < new Date().toISOString().split("T")[0]! && (
+          <div className="flex items-center gap-2 p-3 bg-red-50 border border-red-200 rounded-lg text-sm text-red-700">
+            <svg
+              className="w-4 h-4 flex-shrink-0"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
+              />
+            </svg>
+            <span>
+              Das gewählte Datum liegt in der Vergangenheit. Rückwirkende Punktwertänderungen können
+              Abrechnungsfehler verursachen.
+            </span>
+          </div>
+        )}
         <Input
           label="Punktwert in EUR"
           type="number"
           value={form.punktwertEur}
           onChange={(e) => set("punktwertEur", e.target.value)}
           placeholder="0,0352"
-          step="0,0001"
+          step="0.0001"
         />
         <p className="text-xs text-gray-500">Beispiel: 0,0352 EUR entspricht 352 Cent x10000</p>
+
+        {/* Inline Impact Preview */}
+        {form.punktwertEur && form.gueltigAb && (
+          <div className="pt-2 border-t border-gray-200 dark:border-gray-700">
+            <h4 className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+              Preisauswirkung auf Leistungen:
+            </h4>
+            <InlineImpactPreview
+              sgbTyp={form.sgbTyp}
+              punktwertEur={form.punktwertEur}
+              gueltigAb={form.gueltigAb}
+            />
+          </div>
+        )}
+
         {error && <p className="text-sm text-red-600 dark:text-red-400">{error}</p>}
       </form>
     </Modal>
@@ -1770,7 +2273,7 @@ function FuhrparkTab({ onSaved }: { onSaved: (msg: string) => void }) {
     try {
       const result = await apiClient.get<{
         data: { id: string; firstName: string; lastName: string }[];
-      }>("/api/v1/users");
+      }>("/api/v1/users?limit=1000");
       setUsers(
         Array.isArray(result.data)
           ? result.data.map((u) => ({
@@ -2225,28 +2728,27 @@ function FuhrparkTab({ onSaved }: { onSaved: (msg: string) => void }) {
                 </select>
               </div>
               <div>
-                <label htmlFor="driver-valid-from" className="block text-sm font-medium mb-1">
-                  Gültig ab
-                </label>
-                <input
-                  id="driver-valid-from"
-                  type="date"
-                  value={driverForm.validFrom}
-                  onChange={(e) => setDriverForm({ ...driverForm, validFrom: e.target.value })}
-                  className="w-full border rounded px-3 py-2"
-                  required
+                <OraiDatePicker
+                  label="Gültig ab"
+                  value={driverForm.validFrom ? new Date(driverForm.validFrom) : null}
+                  onChange={(date) =>
+                    setDriverForm({
+                      ...driverForm,
+                      validFrom: date?.toISOString().split("T")[0] || "",
+                    })
+                  }
                 />
               </div>
               <div>
-                <label htmlFor="driver-valid-to" className="block text-sm font-medium mb-1">
-                  Gültig bis (optional)
-                </label>
-                <input
-                  id="driver-valid-to"
-                  type="date"
-                  value={driverForm.validTo}
-                  onChange={(e) => setDriverForm({ ...driverForm, validTo: e.target.value })}
-                  className="w-full border rounded px-3 py-2"
+                <OraiDatePicker
+                  label="Gültig bis (optional)"
+                  value={driverForm.validTo ? new Date(driverForm.validTo) : null}
+                  onChange={(date) =>
+                    setDriverForm({
+                      ...driverForm,
+                      validTo: date?.toISOString().split("T")[0] || "",
+                    })
+                  }
                 />
               </div>
               <div>
@@ -2282,10 +2784,22 @@ function FuhrparkTab({ onSaved }: { onSaved: (msg: string) => void }) {
   );
 }
 
+function MitarbeiterTab({ onSaved }: { onSaved: (msg: string) => void }) {
+  return (
+    <div className="-mx-4 -mb-4">
+      <StaffList />
+    </div>
+  );
+}
+
 // ─── Page ─────────────────────────────────────────────────────────────────────
 
-export default function MeinPflegedienstPage() {
-  const [activeTab, setActiveTab] = useState<Tab>("organisation");
+function MeinPflegedienstContent({
+  initialTab,
+}: {
+  initialTab: Tab;
+}) {
+  const [activeTab, setActiveTab] = useState<Tab>(initialTab);
   const [tenant, setTenant] = useState<TenantData | null>(null);
   const [loadingTenant, setLoadingTenant] = useState(true);
   const [toast, setToast] = useState<string | null>(null);
@@ -2300,6 +2814,36 @@ export default function MeinPflegedienstPage() {
 
   const clearToast = useCallback(() => setToast(null), []);
 
+  // Unsaved changes guard state
+  const [pendingTab, setPendingTab] = useState<Tab | null>(null);
+  const [showUnsavedModal, setShowUnsavedModal] = useState(false);
+  const [orgDirty, setOrgDirty] = useState(false);
+
+  const handleTabChange = useCallback(
+    (newTab: Tab) => {
+      if (orgDirty && newTab !== activeTab) {
+        setPendingTab(newTab);
+        setShowUnsavedModal(true);
+      } else {
+        setActiveTab(newTab);
+      }
+    },
+    [orgDirty, activeTab]
+  );
+
+  const handleConfirmLeave = useCallback(() => {
+    setShowUnsavedModal(false);
+    if (pendingTab) {
+      setActiveTab(pendingTab);
+      setPendingTab(null);
+    }
+  }, [pendingTab]);
+
+  const handleCancelLeave = useCallback(() => {
+    setShowUnsavedModal(false);
+    setPendingTab(null);
+  }, []);
+
   return (
     <div className="max-w-2xl mx-auto px-4 py-6 space-y-0">
       <div className="mb-6">
@@ -2310,7 +2854,7 @@ export default function MeinPflegedienstPage() {
       </div>
 
       <div className="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-700">
-        <TabBar active={activeTab} onChange={setActiveTab} />
+        <TabBar active={activeTab} onChange={handleTabChange} />
 
         <div className="p-4 md:p-6">
           {activeTab === "organisation" &&
@@ -2323,14 +2867,36 @@ export default function MeinPflegedienstPage() {
                 onTenantUpdate={(updatedTenant) => {
                   setTenant(updatedTenant);
                 }}
+                onDirtyChange={setOrgDirty}
               />
             ))}
           {activeTab === "leistungen" && <LeistungenTab onSaved={setToast} />}
           {activeTab === "fuhrpark" && <FuhrparkTab onSaved={setToast} />}
+          {activeTab === "mitarbeiter" && <MitarbeiterTab onSaved={setToast} />}
         </div>
       </div>
 
       {toast && <Toast message={toast} onDone={clearToast} />}
+
+      <UnsavedChangesModal
+        isOpen={showUnsavedModal}
+        onConfirm={handleConfirmLeave}
+        onCancel={handleCancelLeave}
+      />
     </div>
+  );
+}
+
+function MeinPflegedienstPageWithSearchParams() {
+  const searchParams = useSearchParams();
+  const initialTab = (searchParams.get("tab") as Tab) || "organisation";
+  return <MeinPflegedienstContent initialTab={initialTab} />;
+}
+
+export default function MeinPflegedienstPage() {
+  return (
+    <Suspense fallback={<div className="p-4 text-sm text-gray-500">Lädt…</div>}>
+      <MeinPflegedienstPageWithSearchParams />
+    </Suspense>
   );
 }

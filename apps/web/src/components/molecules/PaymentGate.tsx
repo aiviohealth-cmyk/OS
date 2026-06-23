@@ -119,7 +119,7 @@ export function PaymentGate() {
 
         <p id="payment-gate-desc" className="text-red-200 text-sm leading-relaxed">
           {detail?.trialExpired
-            ? "Ihr kostenloser Testzeitraum ist abgelaufen. Bitte wählen Sie ein Abonnement, um Aivio weiter zu nutzen."
+            ? "Ihr kostenloser Testzeitraum ist abgelaufen. Bitte wählen Sie ein Abonnement, um Orai weiter zu nutzen."
             : "Für den weiteren Zugang ist eine aktive Zahlung erforderlich."}
         </p>
 
@@ -152,8 +152,8 @@ export function PaymentGate() {
 
         <p className="mt-8 text-xs text-red-300">
           Fragen?{" "}
-          <a href="mailto:support@aivio.de" className="underline hover:text-white">
-            support@aivio.de
+          <a href="mailto:support@orai.care" className="underline hover:text-white">
+            support@orai.care
           </a>
         </p>
       </div>

@@ -637,7 +637,7 @@ export default function MandantenPage() {
       );
     });
 
-    groupNode = buildTreeNode("Aivio Gruppe", "gruppe", mandantenNodes, "active");
+    groupNode = buildTreeNode("Orai Gruppe", "gruppe", mandantenNodes, "active");
   } else if (isPDL && activeTenantId) {
     const activeTenant = tenants.find((t) => t.id === activeTenantId);
     const teilmandantenNodes = subTenantsData.map((st) =>

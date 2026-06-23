@@ -6,14 +6,17 @@ import {
   useLiveBudget,
   useRemoveUnverplanteLeistung,
   useUnverplanteLeistungen,
+  useUpdateUnverplanteLeistung,
 } from "@/hooks/useLeistungsplanung";
-import { BarChart3, CalendarDays, FileText, ListChecks } from "lucide-react";
+import { BarChart3, CalendarDays, FileText, ListChecks, ExternalLink } from "lucide-react";
 import { useState } from "react";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { CreatePlanModal } from "./CreatePlanModal";
 import { EinsatzplanungTab } from "./EinsatzplanungTab";
 import { LiveBudgetPanel } from "./LiveBudgetPanel";
 import { UnverplanteLeistungenPool } from "./UnverplanteLeistungenPool";
+import { getActiveCarePlans } from "@/lib/api/documentation";
+import { useQuery } from "@tanstack/react-query";
 
 function Toast({ message, onClose }: { message: string; onClose: () => void }) {
   useState(() => {
@@ -63,6 +66,14 @@ export function LeistungsplanungWorkbench({
   const activePlan = planungen?.[0];
   const planId = activePlan?.id ?? "";
 
+  // Active care plans (Maßnahmenplan-Referenz)
+  const { data: activeCarePlans } = useQuery({
+    queryKey: ["care-plans", "active", patientId],
+    queryFn: () => getActiveCarePlans(patientId),
+    enabled: !!patientId,
+  });
+  const activeCarePlan = activeCarePlans?.[0];
+
   const handleComingSoon = () => {
     setToast("Funktion kommt bald");
   };
@@ -78,6 +89,7 @@ export function LeistungsplanungWorkbench({
   );
   const addMutation = useAddUnverplanteLeistung(patientId, planId);
   const removeMutation = useRemoveUnverplanteLeistung(patientId, planId);
+  const updateMutation = useUpdateUnverplanteLeistung(patientId, planId);
 
   // Live budget
   const { data: liveBudget, isLoading: budgetLoading } = useLiveBudget(patientId, planId);
@@ -88,6 +100,10 @@ export function LeistungsplanungWorkbench({
 
   const handleRemove = async (id: string) => {
     await removeMutation.mutateAsync(id);
+  };
+
+  const handleUpdateKostentraeger = async (id: string, kostentraeger: any) => {
+    await updateMutation.mutateAsync({ id, input: { kostentraeger } });
   };
 
   if (!activePlan) {
@@ -107,7 +123,7 @@ export function LeistungsplanungWorkbench({
   return (
     <div className="space-y-4">
       {/* Plan status bar */}
-      <PlanStatusBar plan={activePlan} onComingSoon={handleComingSoon} />
+      <PlanStatusBar plan={activePlan} carePlan={activeCarePlan} onComingSoon={handleComingSoon} />
 
       {/* Tab navigation */}
       <div className="flex gap-1 p-1 bg-gray-100 rounded-xl">
@@ -140,6 +156,8 @@ export function LeistungsplanungWorkbench({
             bundesland={bundesland}
             onAdd={handleAdd}
             onRemove={handleRemove}
+            onUpdateKostentraeger={handleUpdateKostentraeger}
+            onToast={setToast}
             isLoading={poolLoading}
           />
           <LiveBudgetPanel budget={liveBudget} isLoading={budgetLoading} />
@@ -185,9 +203,11 @@ function NoPlanState({ onCreatePlan }: { onCreatePlan: () => void }) {
 
 function PlanStatusBar({
   plan,
+  carePlan,
   onComingSoon,
 }: {
   plan: { status: string; validFrom?: string; version?: number };
+  carePlan?: { id: string; status: string; validFrom?: string };
   onComingSoon: () => void;
 }) {
   const statusConfig: Record<string, { label: string; className: string }> = {
@@ -213,7 +233,7 @@ function PlanStatusBar({
 
   return (
     <div className="flex items-center justify-between px-4 py-2.5 bg-white rounded-xl border border-gray-200">
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-3 flex-wrap">
         <span className={`px-2 py-1 rounded-lg text-xs font-semibold border ${cfg.className}`}>
           {cfg.label}
         </span>
@@ -222,6 +242,17 @@ function PlanStatusBar({
           <span className="text-xs text-gray-400">
             ab {new Date(plan.validFrom).toLocaleDateString("de-DE")}
           </span>
+        )}
+        {carePlan && (
+          <a
+            href={`/care-plans/${carePlan.id}`}
+            className="inline-flex items-center gap-1 text-xs text-purple-600 hover:text-purple-700 font-medium"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <ExternalLink className="w-3 h-3" />
+            Maßnahmenplan: {carePlan.status}
+          </a>
         )}
       </div>
       {plan.status === "entwurf" && (

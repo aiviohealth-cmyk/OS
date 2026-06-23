@@ -4,8 +4,8 @@ import {
   createTenantDb,
   gkvDirectory,
   kostentraeger,
-} from "@aivio/db";
-import { and, desc, eq, sql } from "@aivio/db";
+} from "@orai/db";
+import { and, desc, eq, sql } from "@orai/db";
 import type { KostentraegerCreate, KostentraegerUpdate } from "../../../schemas/stammdaten.js";
 
 export class KostentraegerService {

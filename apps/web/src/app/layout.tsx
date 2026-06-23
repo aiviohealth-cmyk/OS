@@ -6,6 +6,7 @@ import { SessionExpiredModal } from "@/components/molecules/SessionExpiredModal"
 import { TrialBanner } from "@/components/molecules/TrialBanner";
 import { ReactQueryProvider } from "@/components/providers/ReactQueryProvider";
 import { ThemeProvider } from "@/components/providers/ThemeProvider";
+import { Toaster } from "@/components/ui/Toaster";
 import { DensityProvider } from "@/contexts/DensityContext";
 
 const inter = Inter({
@@ -15,7 +16,7 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "AIvio",
+  title: "Orai",
   description: "Ambulante Pflege – digitalisiert.",
   viewport: "width=device-width, initial-scale=1, maximum-scale=5, user-scalable=yes",
   icons: {
@@ -52,6 +53,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               {children}
               <SessionExpiredModal />
               <PaymentGate />
+              <Toaster />
             </DensityProvider>
           </ReactQueryProvider>
         </ThemeProvider>

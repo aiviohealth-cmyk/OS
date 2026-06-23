@@ -1,7 +1,7 @@
 // @ts-nocheck
-import { db } from "@aivio/db";
-import { and, availability, eq, isNull, shifts } from "@aivio/db";
-import type { Shift } from "@aivio/db";
+import { db } from "@orai/db";
+import { and, availability, eq, isNull, shifts } from "@orai/db";
+import type { Shift } from "@orai/db";
 
 export type SickReportResult = {
   shiftId: string;

@@ -7,7 +7,7 @@ import {
   eq,
   estimateItems,
   estimates,
-} from "@aivio/db";
+} from "@orai/db";
 
 export class EstimateSyncService {
   private tenantId: TenantId;

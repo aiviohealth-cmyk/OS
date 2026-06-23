@@ -1,4 +1,4 @@
-import { db, relationshipBiography } from "@aivio/db";
+import { db, relationshipBiography } from "@orai/db";
 import { and, eq, isNull } from "drizzle-orm";
 import type {
   CreateRelationshipBiographyInput,

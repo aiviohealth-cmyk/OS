@@ -146,13 +146,17 @@ export function Icd10Combobox({
           {value.map((entry) => (
             <span
               key={entry.code}
-              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-gray-100 text-[var(--brand-slate)]"
+              className="inline-flex flex-col items-start min-w-[120px] max-w-[200px] px-2.5 py-1.5 rounded-lg text-xs font-medium bg-gray-100 text-[var(--brand-slate)]"
+              title={`${entry.code}: ${entry.name}`}
             >
-              {entry.code}: {entry.name}
+              <span className="font-semibold text-[0.875rem] text-[var(--brand-ink)]">
+                {entry.code}
+              </span>
+              <span className="text-[0.75rem] text-gray-600 line-clamp-2">{entry.name}</span>
               <button
                 type="button"
                 onClick={() => handleRemove(entry.code)}
-                className="text-[var(--brand-ink)] hover:text-[var(--brand-slate)]"
+                className="self-end mt-0.5 text-[var(--brand-ink)] hover:text-[var(--brand-slate)]"
                 aria-label={`${entry.code} entfernen`}
               >
                 ×

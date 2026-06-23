@@ -117,7 +117,7 @@ export async function registerEventsRoutes(fastify: any) {
   // GET /api/v1/email/open — 1×1 tracking pixel for voice documentation emails (no auth, public)
   // Called by email clients when the recipient opens the email.
   // Returns a transparent GIF and asynchronously records the open event.
-  // URL for templates: https://api.aivio.health/api/v1/email/open?t=voice-day3
+  // URL for templates: https://api.orai.care/api/v1/email/open?t=voice-day3
   fastify.get("/api/v1/email/open", async (request: FastifyRequest, reply: FastifyReply) => {
     const parsed = TrackEmailOpenSchema.safeParse(request.query);
     if (parsed.success) {

@@ -1,5 +1,5 @@
-import { type NewTrip, type Trip, asTenantId, createTenantDb, tours, trips } from "@aivio/db";
-import { and, eq, gte, isNull, lte } from "@aivio/db";
+import { type NewTrip, type Trip, asTenantId, createTenantDb, tours, trips } from "@orai/db";
+import { and, eq, gte, isNull, lte } from "@orai/db";
 
 interface ListTripsFilters {
   fahrerId?: string;

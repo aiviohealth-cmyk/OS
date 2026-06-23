@@ -1,5 +1,5 @@
-import { db } from "@aivio/db";
-import { sql } from "@aivio/db";
+import { db } from "@orai/db";
+import { sql } from "@orai/db";
 import type {
   CMOExecutiveDashboard,
   DashboardQueryParams,
@@ -10,7 +10,7 @@ import type {
   ClientRiskProfile,
 } from "./types.js";
 import { AssessmentDueCalculator } from "../stammdaten/services/assessment-due-calculator.js";
-import { patients, type PatientAssessmentType } from "@aivio/db";
+import { patients, type PatientAssessmentType } from "@orai/db";
 import { eq } from "drizzle-orm";
 
 // Helper: Parse date range for queries

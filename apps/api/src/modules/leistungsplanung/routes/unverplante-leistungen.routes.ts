@@ -1,4 +1,4 @@
-import { and, db, eq, leistungsplanungen } from "@aivio/db";
+import { and, db, eq, leistungsplanungen } from "@orai/db";
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import { LiveBudgetService } from "../services/LiveBudgetService.js";

@@ -7,7 +7,7 @@ import {
   desc,
   eq,
   leistungsnachweise,
-} from "@aivio/db";
+} from "@orai/db";
 import type {
   ApprovePlan,
   CreateCarePlan,

@@ -1,4 +1,4 @@
-import { VITAL_SIGN_DEFAULTS } from "@aivio/db";
+import { VITAL_SIGN_DEFAULTS } from "@orai/db";
 import { describe, expect, it } from "vitest";
 import { VitalSignsService } from "../services/vital-signs.js";
 

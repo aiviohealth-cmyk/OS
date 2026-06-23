@@ -1,5 +1,5 @@
-import { db, tenantGroups, tenants, userGroupMemberships } from "@aivio/db";
-import { and, eq } from "@aivio/db";
+import { db, tenantGroups, tenants, userGroupMemberships } from "@orai/db";
+import { and, eq } from "@orai/db";
 
 export type CreateGroupInput = {
   name: string;

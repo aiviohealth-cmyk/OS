@@ -1,4 +1,4 @@
-import { db, eq, trackingEvents } from "@aivio/db";
+import { db, eq, trackingEvents } from "@orai/db";
 import { afterAll, describe, expect, it } from "vitest";
 import { EventsService } from "../service.js";
 import { EventTypes } from "../types.js";

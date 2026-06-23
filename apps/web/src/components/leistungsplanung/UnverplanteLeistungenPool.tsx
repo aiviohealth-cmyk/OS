@@ -141,7 +141,11 @@ function BookOpen({ className }: { className?: string }) {
     </svg>
   );
 }
-import type { AddUnverplanteLeistungInput, UnverplanteLeistung } from "@/lib/api/leistungsplanung";
+import type {
+  AddUnverplanteLeistungInput,
+  UnverplanteLeistung,
+  KostentraegerType,
+} from "@/lib/api/leistungsplanung";
 import { LkKatalogModal } from "./LkKatalogModal";
 
 interface UnverplanteLeistungenPoolProps {
@@ -151,6 +155,8 @@ interface UnverplanteLeistungenPoolProps {
   bundesland?: string;
   onAdd: (input: AddUnverplanteLeistungInput) => Promise<void>;
   onRemove: (id: string) => Promise<void>;
+  onUpdateKostentraeger?: (id: string, kostentraeger: KostentraegerType) => Promise<void>;
+  onToast?: (msg: string) => void;
   isLoading?: boolean;
 }
 
@@ -174,6 +180,13 @@ const SGB_BADGE: Record<string, string> = {
   privat: "Privat",
 };
 
+const KOSTENTRAEGER_OPTIONS: { value: KostentraegerType; label: string }[] = [
+  { value: "SGB_XI", label: "SGB XI" },
+  { value: "SGB_V", label: "SGB V" },
+  { value: "SGB_XII", label: "SGB XII" },
+  { value: "Selbstzahler", label: "Selbstzahler" },
+];
+
 export function UnverplanteLeistungenPool({
   patientId,
   planId,
@@ -181,6 +194,8 @@ export function UnverplanteLeistungenPool({
   bundesland = "NRW",
   onAdd,
   onRemove,
+  onUpdateKostentraeger,
+  onToast,
   isLoading,
 }: UnverplanteLeistungenPoolProps) {
   const [showKatalog, setShowKatalog] = useState(false);
@@ -200,6 +215,12 @@ export function UnverplanteLeistungenPool({
     }
   };
 
+  const handleKostentraegerChange = async (id: string, value: KostentraegerType) => {
+    if (onUpdateKostentraeger) {
+      await onUpdateKostentraeger(id, value);
+    }
+  };
+
   return (
     <>
       <div className="bg-white rounded-2xl border border-gray-200 overflow-hidden">
@@ -207,7 +228,7 @@ export function UnverplanteLeistungenPool({
         <div className="flex items-center justify-between px-4 py-3 border-b border-gray-100">
           <div>
             <h3 className="text-sm font-semibold text-gray-900">Unverplante Leistungen</h3>
-            <p className="text-xs text-gray-500 mt-0.5">
+            <p className="text-xs text-gray-600 mt-0.5">
               {leistungen.length} Leistung{leistungen.length !== 1 ? "en" : ""} im Puffer
             </p>
           </div>
@@ -215,9 +236,9 @@ export function UnverplanteLeistungenPool({
             <button
               type="button"
               onClick={() => setShowKatalog(true)}
-              className="flex items-center gap-1.5 px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-medium rounded-lg transition-colors"
+              className="flex items-center gap-1.5 px-4 py-2.5 min-h-[44px] bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium rounded-lg transition-colors focus-visible:ring-2 focus-visible:ring-offset-1 focus-visible:ring-emerald-500"
             >
-              <BookOpen className="w-3.5 h-3.5" />
+              <BookOpen className="w-4 h-4" />
               Katalog
             </button>
             <button
@@ -231,9 +252,9 @@ export function UnverplanteLeistungenPool({
                   budgetArt: "sachleistung",
                 })
               }
-              className="flex items-center gap-1.5 px-3 py-1.5 bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-medium rounded-lg transition-colors"
+              className="flex items-center gap-1.5 px-4 py-2.5 min-h-[44px] bg-gray-100 hover:bg-gray-200 text-gray-700 text-sm font-medium rounded-lg transition-colors focus-visible:ring-2 focus-visible:ring-offset-1 focus-visible:ring-emerald-500"
             >
-              <Plus className="w-3.5 h-3.5" />
+              <Plus className="w-4 h-4" />
               Manuell
             </button>
           </div>
@@ -246,17 +267,17 @@ export function UnverplanteLeistungenPool({
               <Stethoscope className="w-5 h-5 text-gray-300" />
             </div>
             <div className="text-center">
-              <p className="text-sm font-medium text-gray-500">Noch keine Leistungen</p>
-              <p className="text-xs text-gray-400 mt-1">
+              <p className="text-sm font-medium text-gray-600">Noch keine Leistungen</p>
+              <p className="text-xs text-gray-600 mt-1">
                 Füge Leistungen aus dem Katalog, einer HKP-Verordnung oder manuell hinzu.
               </p>
             </div>
             <button
               type="button"
               onClick={() => setShowKatalog(true)}
-              className="flex items-center gap-1.5 px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-medium rounded-lg transition-colors"
+              className="flex items-center gap-1.5 px-4 py-2.5 min-h-[44px] bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium rounded-lg transition-colors focus-visible:ring-2 focus-visible:ring-offset-1 focus-visible:ring-emerald-500"
             >
-              <Plus className="w-3.5 h-3.5" />
+              <Plus className="w-4 h-4" />
               Aus Katalog
             </button>
           </div>
@@ -294,14 +315,14 @@ export function UnverplanteLeistungenPool({
                   <GripVertical className="w-4 h-4 text-gray-300 mt-0.5 flex-shrink-0 cursor-grab" />
 
                   <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-2 flex-wrap">
+                    <div className="flex items-center gap-2 flex-wrap mb-1">
                       <span
                         className={`inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium ${sourceBadge!.className}`}
                       >
                         {sourceBadge!.label}
                       </span>
                       {lk.sgbType && (
-                        <span className="text-xs text-gray-400 font-medium">
+                        <span className="text-xs text-gray-600 font-medium">
                           {SGB_BADGE[lk.sgbType] ?? lk.sgbType}
                         </span>
                       )}
@@ -309,26 +330,44 @@ export function UnverplanteLeistungenPool({
                     <p className="text-sm font-medium text-gray-900 mt-0.5 truncate">
                       {lk.description}
                     </p>
-                    <div className="flex items-center gap-3 mt-0.5">
+                    <div className="flex items-center gap-3 mt-1">
                       {lk.timeMinutes && (
-                        <span className="flex items-center gap-1 text-xs text-gray-500">
+                        <span className="flex items-center gap-1 text-xs text-gray-600">
                           <Clock className="w-3 h-3" />
                           {lk.timeMinutes} min
                         </span>
                       )}
-                      <span className="text-xs text-gray-500">
+                      <span className="text-xs text-gray-600">
                         {formatCents(lk.basePriceCents)} / Einsatz
                       </span>
                     </div>
+                    {onUpdateKostentraeger && (
+                      <div className="mt-2">
+                        <select
+                          aria-label={`Kostenträger für ${lk.description}`}
+                          value={lk.kostentraeger ?? "SGB_XI"}
+                          onChange={(e) =>
+                            handleKostentraegerChange(lk.id, e.target.value as KostentraegerType)
+                          }
+                          className="min-h-[44px] text-sm border border-gray-200 rounded px-3 py-2.5 bg-white text-gray-700 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-1"
+                        >
+                          {KOSTENTRAEGER_OPTIONS.map((opt) => (
+                            <option key={opt.value} value={opt.value}>
+                              {opt.label}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                    )}
                   </div>
 
                   <button
                     type="button"
                     onClick={() => handleRemove(lk.id)}
                     disabled={isRemoving}
-                    className="flex-shrink-0 p-1.5 text-gray-300 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors disabled:pointer-events-none"
+                    className="flex-shrink-0 min-w-[44px] min-h-[44px] p-2.5 text-gray-300 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors disabled:pointer-events-none focus-visible:ring-2 focus-visible:ring-offset-1 focus-visible:ring-red-500"
                   >
-                    <Trash2 className="w-3.5 h-3.5" />
+                    <Trash2 className="w-4 h-4" />
                   </button>
                 </div>
               );
@@ -343,7 +382,7 @@ export function UnverplanteLeistungenPool({
             className="flex items-center gap-2 text-xs text-[var(--brand-ink)] hover:text-[var(--brand-ink)] font-medium"
             onClick={() => {
               // HKP scan flow — placeholder for GRAAAAAA-2020
-              alert("HKP-Verordnung scannen (kommt in GRAAAAAA-2020)");
+              onToast?.("HKP-Verordnung scannen kommt bald");
             }}
           >
             <AlertCircle className="w-3.5 h-3.5" />

@@ -5,20 +5,24 @@ import { ROLES } from "@/lib/auth";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
+import { useState, useEffect } from "react";
 import {
   LayoutDashboard,
-  Sun,
+  CalendarCheck,
   Users,
-  Map as MapIcon,
-  FileText,
+  Navigation,
   ClipboardCheck,
+  Pill,
+  Map as MapIcon,
   CalendarDays,
-  BarChart3,
+  BarChart2,
+  UserCog,
   Euro,
-  UserCheck,
-  Truck,
+  Building2,
+  TrendingUp,
 } from "lucide-react";
 import { HierarchyDropdown } from "@/components/molecules/HierarchyDropdown";
+import { useTenant } from "@/contexts/TenantContext";
 
 interface NavItem {
   href: string;
@@ -42,7 +46,12 @@ const NAV_GROUPS: NavGroup[] = [
         exact: true,
         icon: <LayoutDashboard className="w-5 h-5" />,
       },
-      { href: "/mein-tag", label: "Mein Tag", exact: false, icon: <Sun className="w-5 h-5" /> },
+      {
+        href: "/mein-tag",
+        label: "Mein Tag",
+        exact: false,
+        icon: <CalendarCheck className="w-5 h-5" />,
+      },
     ],
   },
   {
@@ -58,13 +67,13 @@ const NAV_GROUPS: NavGroup[] = [
         href: "/meine-touren",
         label: "Meine Touren",
         exact: false,
-        icon: <MapIcon className="w-5 h-5" />,
+        icon: <Navigation className="w-5 h-5" />,
       },
       {
         href: "/meine-qprs",
         label: "Meine QPRs",
         exact: false,
-        icon: <FileText className="w-5 h-5" />,
+        icon: <ClipboardCheck className="w-5 h-5" />,
       },
     ],
   },
@@ -75,7 +84,7 @@ const NAV_GROUPS: NavGroup[] = [
         href: "/verordnungen",
         label: "Verordnungen",
         exact: false,
-        icon: <ClipboardCheck className="w-5 h-5" />,
+        icon: <Pill className="w-5 h-5" />,
       },
       {
         href: "/tourenplanung",
@@ -93,7 +102,7 @@ const NAV_GROUPS: NavGroup[] = [
         href: "/plan-ist",
         label: "PLAN IST",
         exact: false,
-        icon: <BarChart3 className="w-5 h-5" />,
+        icon: <BarChart2 className="w-5 h-5" />,
       },
     ],
   },
@@ -101,32 +110,35 @@ const NAV_GROUPS: NavGroup[] = [
     label: "VERWALTUNG",
     items: [
       {
+        href: "/standorte/nutzerverwaltung",
+        label: "Mitarbeiter:innen",
+        exact: false,
+        icon: <UserCog className="w-5 h-5" />,
+      },
+      {
         href: "/abrechnung",
         label: "Abrechnung",
         exact: false,
         icon: <Euro className="w-5 h-5" />,
       },
       {
-        href: "/mitarbeitende",
-        label: "Mitarbeiter:innen",
-        exact: false,
-        icon: <UserCheck className="w-5 h-5" />,
-      },
-      {
-        href: "/fuhrpark",
-        label: "Fuhrpark",
-        exact: false,
-        icon: <Truck className="w-5 h-5" />,
-      },
-      {
         href: "/auswertungen",
         label: "Auswertungen",
         exact: false,
-        icon: <BarChart3 className="w-5 h-5" />,
+        icon: <TrendingUp className="w-5 h-5" />,
+      },
+      {
+        href: "/settings/mein-pflegedienst",
+        label: "Mein Pflegedienst",
+        exact: false,
+        icon: <Building2 className="w-5 h-5" />,
       },
     ],
   },
 ];
+
+// Groups that need separators after them (in collapsed mode)
+const GROUPS_WITH_SEPARATOR = ["ÜBERSICHT", "PFLEGE", "PLANUNG"];
 
 const EXTENDED_NAV_GROUPS: NavGroup[] = [
   ...NAV_GROUPS.slice(0, 3),
@@ -134,28 +146,28 @@ const EXTENDED_NAV_GROUPS: NavGroup[] = [
     label: "VERWALTUNG",
     items: [
       {
+        href: "/standorte/nutzerverwaltung",
+        label: "Mitarbeiter:innen",
+        exact: false,
+        icon: <UserCog className="w-5 h-5" />,
+      },
+      {
         href: "/abrechnung",
         label: "Abrechnung",
         exact: false,
         icon: <Euro className="w-5 h-5" />,
       },
       {
-        href: "/mitarbeitende",
-        label: "Mitarbeiter:innen",
-        exact: false,
-        icon: <UserCheck className="w-5 h-5" />,
-      },
-      {
-        href: "/fuhrpark",
-        label: "Fuhrpark",
-        exact: false,
-        icon: <Truck className="w-5 h-5" />,
-      },
-      {
         href: "/auswertungen",
         label: "Auswertungen",
         exact: false,
-        icon: <BarChart3 className="w-5 h-5" />,
+        icon: <TrendingUp className="w-5 h-5" />,
+      },
+      {
+        href: "/settings/mein-pflegedienst",
+        label: "Mein Pflegedienst",
+        exact: false,
+        icon: <Building2 className="w-5 h-5" />,
       },
     ],
   },
@@ -164,13 +176,44 @@ const EXTENDED_NAV_GROUPS: NavGroup[] = [
 export function Sidebar() {
   const pathname = usePathname();
   const { user } = useAuth();
+  const { activeTenant } = useTenant();
+  const [isExpanded, setIsExpanded] = useState(false);
+  const [isOnline, setIsOnline] = useState(true);
+  const [pingMs, setPingMs] = useState<number | null>(null);
 
   const isExtended = user && (user.role === ROLES.GF || user.role === ROLES.PDL);
   const groups = isExtended ? EXTENDED_NAV_GROUPS : NAV_GROUPS;
 
-  const initials = user
-    ? `${user.firstName?.[0] ?? ""}${user.lastName?.[0] ?? ""}`.toUpperCase()
-    : "?";
+  const mandantName = activeTenant?.name || "Pflegedienst";
+  const mandantInitials = getMandantInitials(mandantName);
+
+  const handleMouseEnter = () => {
+    setIsExpanded(true);
+  };
+
+  const handleMouseLeave = () => {
+    setIsExpanded(false);
+  };
+
+  // Online status ping
+  useEffect(() => {
+    const checkStatus = () => {
+      const start = performance.now();
+      fetch("/health", { method: "HEAD", cache: "no-store" })
+        .then((res) => {
+          setIsOnline(res.ok);
+          setPingMs(Math.round(performance.now() - start));
+        })
+        .catch(() => {
+          setIsOnline(false);
+          setPingMs(null);
+        });
+    };
+
+    checkStatus();
+    const interval = setInterval(checkStatus, 30000);
+    return () => clearInterval(interval);
+  }, []);
 
   return (
     <aside className="w-[var(--sidebar-width)] h-screen sticky top-0 bg-white dark:bg-[var(--surface-raised)] border-r border-gray-200 dark:border-[var(--surface-overlay)] flex flex-col shrink-0">
@@ -183,22 +226,32 @@ export function Sidebar() {
       {/* D1: Logo at top of Sidebar */}
       <div className="h-14 px-4 border-b border-gray-200 dark:border-[var(--surface-overlay)] flex items-center shrink-0">
         <Link href="/dashboard">
-          <img src="/logo.png" alt="AIvio care" className="h-8 w-auto" />
+          <img src="/logo.png" alt="Orai care" className="h-8 w-auto" />
         </Link>
       </div>
 
-      {/* D3: Mandantenwahl under Logo */}
-      <div className="px-4 py-3 border-b border-gray-200 dark:border-[var(--surface-overlay)]">
-        <HierarchyDropdown />
-      </div>
+      {/* Collapsed state: Mandant Avatar with initials */}
+      {!isExpanded && (
+        <div className="h-16 flex items-center justify-center border-b border-gray-200 dark:border-[var(--surface-overlay)]">
+          <div
+            className="w-8 h-8 rounded-md bg-gray-400 flex items-center justify-center text-white text-[11px] font-semibold cursor-pointer"
+            title={mandantName}
+          >
+            {mandantInitials}
+          </div>
+        </div>
+      )}
 
       {/* Navigation Groups */}
-      <nav className="flex-1 overflow-y-auto py-4">
-        {groups.map((group) => (
-          <div key={group.label} className="mb-4">
-            <h3 className="px-4 mb-2 text-xs font-semibold text-gray-500 uppercase tracking-wider">
-              {group.label}
-            </h3>
+      <nav className="flex-1 overflow-y-auto scrollbar-thin scrollbar-thumb-gray-400 dark:scrollbar-thumb-gray-600 scrollbar-track-transparent py-3">
+        {groups.map((group, index) => (
+          <div key={group.label}>
+            {/* Group label - only visible when expanded */}
+            {isExpanded && (
+              <h3 className="px-4 mb-1 text-[10px] font-semibold text-gray-500 uppercase tracking-wider">
+                {group.label}
+              </h3>
+            )}
             <ul>
               {group.items.map((item) => {
                 const active = isActive(pathname, item.href, item.exact ?? false);
@@ -207,22 +260,55 @@ export function Sidebar() {
                     <Link
                       href={item.href}
                       aria-current={active ? "page" : undefined}
-                      className={`flex items-center gap-3 h-11 px-4 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-[var(--brand-ink)] focus-visible:outline-offset-2 focus-visible:rounded-sm ${
+                      aria-label={item.label}
+                      title={!isExpanded ? item.label : undefined}
+                      className={`relative flex items-center gap-3 h-9 transition-colors focus-visible:outline-2 focus-visible:outline-[#0066CC] focus-visible:outline-offset-2 focus-visible:rounded-sm ${
+                        isExpanded ? "px-4 py-1.5" : "justify-center px-0"
+                      } ${
                         active
-                          ? "bg-brand-mist text-brand-ink border-l-[3px] border-brand-ink"
+                          ? "bg-[#0066CC]/10 text-[#0066CC] dark:text-[#0066CC] border-l-[3px] border-[#0066CC]"
                           : "text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-[var(--surface-overlay)] border-l-[3px] border-transparent"
                       }`}
                     >
-                      {item.icon && <span className="shrink-0">{item.icon}</span>}
-                      {item.label}
+                      {!isExpanded && active && (
+                        <span className="absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-8 bg-[#0066CC] rounded-r" />
+                      )}
+                      {item.icon && (
+                        <span
+                          className={`${!isExpanded ? "mx-auto" : ""} ${isExpanded ? "[\\&>svg]:w-[18px] [\\&>svg]:h-[18px]" : ""} ${active ? "text-[#0066CC]" : ""}`}
+                        >
+                          {item.icon}
+                        </span>
+                      )}
+                      {isExpanded && <span className="text-[13px]">{item.label}</span>}
                     </Link>
                   </li>
                 );
               })}
             </ul>
+            {/* Separator after group if needed (collapsed mode only) */}
+            {!isExpanded && GROUPS_WITH_SEPARATOR.includes(group.label) && (
+              <div className="mx-3 my-3 border-t border-neutral-200" aria-hidden="true" />
+            )}
           </div>
         ))}
       </nav>
+
+      {/* Online Status Indicator */}
+      <div className="absolute bottom-0 left-0 right-0 border-t border-gray-200 dark:border-[var(--surface-overlay)] bg-white dark:bg-[var(--surface-raised)]">
+        {isExpanded ? (
+          <div className="px-4 py-2 flex items-center gap-2">
+            <div className={`w-2 h-2 rounded-full ${isOnline ? "bg-[#10B981]" : "bg-[#EF4444]"}`} />
+            <span className="text-xs text-gray-600 dark:text-gray-400">
+              {isOnline ? `Online · ${pingMs ?? "..."}ms` : "Offline"}
+            </span>
+          </div>
+        ) : (
+          <div className="h-11 flex items-center justify-center">
+            <div className={`w-2 h-2 rounded-full ${isOnline ? "bg-[#10B981]" : "bg-[#EF4444]"}`} />
+          </div>
+        )}
+      </div>
     </aside>
   );
 }
@@ -230,4 +316,17 @@ export function Sidebar() {
 function isActive(pathname: string | null, href: string, exact: boolean): boolean {
   if (!pathname) return false;
   return exact ? pathname === href : pathname.startsWith(href);
+}
+
+function getMandantInitials(name: string): string {
+  const trimmed = name.trim();
+  const words = trimmed.split(/\s+/);
+  if (words.length >= 2) {
+    const firstWord = words[0];
+    const secondWord = words[1];
+    if (firstWord && secondWord && firstWord[0] && secondWord[0]) {
+      return (firstWord[0] + secondWord[0]).toUpperCase();
+    }
+  }
+  return trimmed.slice(0, 2).toUpperCase();
 }

@@ -3,8 +3,9 @@
 import { AtmenderRing } from "@/components/atoms/AtmenderRing/AtmenderRing";
 import { UserMenu } from "@/components/organisms/UserMenu";
 import { SearchBar } from "@/components/organisms/SearchBar";
-import { Bell, Menu, MessageCircle, Users } from "lucide-react";
+import { Bell, Menu, MessageCircle, Users, Sparkles } from "lucide-react";
 import { usePathname } from "next/navigation";
+import Link from "next/link";
 
 interface TopBarProps {
   onMenuOpen?: () => void;
@@ -35,9 +36,16 @@ export function TopBar({ onMenuOpen }: TopBarProps) {
         </button>
       </header>
 
-      {/* Desktop TopBar — hidden on mobile */}
-      <header className="h-16 border-b border-gray-200 dark:border-[var(--surface-overlay)] bg-white dark:bg-[var(--surface-raised)] shrink-0 hidden md:flex px-6 gap-4">
-        {/* Main Column */}
+      {/* Desktop TopBar — full viewport width, 60px height, fixed position */}
+      <header className="h-[60px] fixed top-0 left-0 right-0 bg-white dark:bg-[var(--surface-raised)] border-b border-gray-200 dark:border-[var(--surface-overlay)] z-[50] hidden md:flex items-center px-6 gap-4">
+        {/* Logo - left aligned, 32px height, vertically centered */}
+        <div className="flex-shrink-0">
+          <Link href="/dashboard">
+            <img src="/aivio-care-logo.png" alt="AIvio care" className="h-8 w-auto" />
+          </Link>
+        </div>
+
+        {/* Main Content Area */}
         <div className="flex-1 flex items-center gap-4">
           {/* Full-width Search Input */}
           <SearchBar />
@@ -56,7 +64,7 @@ export function TopBar({ onMenuOpen }: TopBarProps) {
                   aria-hidden="true"
                 />
               </button>
-              <span className="absolute -top-1 -right-1 min-w-[14px] h-4 px-1 bg-brand-ink rounded-full text-[10px] font-bold text-white dark:text-[var(--surface-raised)] flex items-center justify-center">
+              <span className="absolute -top-1 -right-1 min-w-[14px] h-4 px-1 bg-[var(--color-danger)] rounded-full text-[10px] font-bold text-white flex items-center justify-center">
                 5
               </span>
             </div>
@@ -85,7 +93,15 @@ export function TopBar({ onMenuOpen }: TopBarProps) {
             </div>
 
             {/* Atmender Ring (KI Trigger) */}
-            <AtmenderRing size="md" />
+            <div className="relative group">
+              <AtmenderRing size="md" />
+              <span className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 text-xs font-medium text-white bg-brand-ink rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-none">
+                KI-Assistent
+              </span>
+            </div>
+
+            {/* Divider between AI cluster and User menu */}
+            <div className="w-px h-6 bg-gray-200 dark:bg-gray-700" aria-hidden="true" />
 
             {/* User Profile Dropdown */}
             <UserMenu />

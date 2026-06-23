@@ -1,7 +1,7 @@
 "use client";
 
 import { useToast } from "@/components/ui/Toaster";
-import { AivioDatePicker } from "@/components/ui/AivioDatePicker";
+import { OraiDatePicker } from "@/components/ui/OraiDatePicker";
 import { useState } from "react";
 import { DnqpUeberleitungCheckliste } from "./DnqpUeberleitungCheckliste";
 
@@ -173,7 +173,7 @@ export function ÜberleitungWizard({ patientId, onComplete, onClose }: Überleit
               >
                 Datum der Überleitung
               </label>
-              <AivioDatePicker
+              <OraiDatePicker
                 value={formData.transition_date ? new Date(formData.transition_date) : null}
                 onChange={(date) =>
                   setFormData({

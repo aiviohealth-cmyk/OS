@@ -84,6 +84,7 @@ export type BudgetArt =
   | "behandlungspflege"
   | "verhinderungspflege"
   | "privat";
+export type KostentraegerType = "SGB_XI" | "SGB_V" | "SGB_XII" | "Selbstzahler";
 
 export interface UnverplanteLeistung {
   id: string;
@@ -99,6 +100,7 @@ export interface UnverplanteLeistung {
   timeMinutes?: number;
   sgbType?: SgbType;
   budgetArt?: BudgetArt;
+  kostentraeger?: KostentraegerType;
   sortOrder: number;
   createdAt: string;
   updatedAt: string;
@@ -115,6 +117,7 @@ export interface AddUnverplanteLeistungInput {
   timeMinutes?: number;
   sgbType?: SgbType;
   budgetArt?: BudgetArt;
+  kostentraeger?: KostentraegerType;
 }
 
 export interface LiveBudgetLine {
@@ -160,6 +163,18 @@ export async function removeUnverplanteLeistung(
 ): Promise<UnverplanteLeistung> {
   return apiClient.delete<UnverplanteLeistung>(
     `/v1/patients/${patientId}/leistungsplanung/${planId}/unverplante/${id}`
+  );
+}
+
+export async function updateUnverplanteLeistung(
+  patientId: string,
+  planId: string,
+  id: string,
+  input: Partial<AddUnverplanteLeistungInput>
+): Promise<UnverplanteLeistung> {
+  return apiClient.patch<UnverplanteLeistung>(
+    `/v1/patients/${patientId}/leistungsplanung/${planId}/unverplante/${id}`,
+    input
   );
 }
 

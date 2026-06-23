@@ -1,4 +1,4 @@
-import { asTenantId, createTenantDb, db, eq, tenants, trips, users } from "@aivio/db";
+import { asTenantId, createTenantDb, db, eq, tenants, trips, users } from "@orai/db";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { tripsService } from "../services/trips";
 

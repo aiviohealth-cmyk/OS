@@ -42,7 +42,6 @@ const NAV_GROUPS: NavGroup[] = [
   {
     label: "VERWALTUNG",
     items: [
-      { href: "/mitarbeitende", label: "Mitarbeiter", exact: false },
       { href: "/dienstplanung", label: "Dienstplan", exact: false },
       { href: "/abrechnung", label: "Abrechnung", exact: false },
       { href: "/reporting", label: "Reports", exact: false },
@@ -56,12 +55,10 @@ const EXTENDED_NAV_GROUPS: NavGroup[] = [
   {
     label: "VERWALTUNG",
     items: [
-      { href: "/mitarbeitende", label: "Mitarbeiter", exact: false },
       { href: "/dienstplanung", label: "Dienstplan", exact: false },
       { href: "/abrechnung", label: "Abrechnung", exact: false },
       { href: "/reporting", label: "Reports", exact: false },
-      { href: "/fuhrpark", label: "Fuhrpark", exact: false },
-      { href: "/settings/mein-pflegedienst", label: "Einstellungen", exact: false },
+      { href: "/settings/mein-pflegedienst", label: "Mein Pflegedienst", exact: false },
     ],
   },
 ];
@@ -119,7 +116,7 @@ export function Sidebar({ onMobileNavClick }: SidebarProps) {
                       onClick={onMobileNavClick}
                       className={`flex items-center h-11 px-4 text-sm font-medium transition-colors ${
                         active
-                          ? "bg-brand-mist text-brand-ink border-l-[3px] border-brand-ink"
+                          ? "bg-brand-mist text-brand-ink dark:text-gray-100 border-l-[3px] border-brand-ink"
                           : "text-gray-600 hover:bg-gray-50 border-l-[3px] border-transparent"
                       }`}
                     >

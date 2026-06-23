@@ -2,9 +2,9 @@
 // Called after a KIM inbox poll stores new messages in ti_kim_nachrichten.
 // Matches patient by KVNR via the contracts table, then persists eVO records.
 
-import { type TenantId, createTenantDb } from "@aivio/db";
-import { and, eq, isNull } from "@aivio/db";
-import { type TiKimNachricht, evoVerordnungen, patients, tiKimNachrichten } from "@aivio/db";
+import { type TenantId, createTenantDb } from "@orai/db";
+import { and, eq, isNull } from "@orai/db";
+import { type TiKimNachricht, evoVerordnungen, patients, tiKimNachrichten } from "@orai/db";
 import { parseFhirAttachment } from "./fhir-parser.js";
 
 const EVO_MIME_TYPES = new Set(["application/fhir+json", "application/json"]);

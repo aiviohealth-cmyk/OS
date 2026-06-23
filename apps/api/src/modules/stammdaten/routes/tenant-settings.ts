@@ -8,7 +8,7 @@ import {
   tenantConfig,
   tenantLeistungskomplexOverrides,
   tenants,
-} from "@aivio/db";
+} from "@orai/db";
 import type { FastifyReply, FastifyRequest } from "fastify";
 import { getPresignedUrl, uploadFile } from "../../documentation/services/storage.js";
 

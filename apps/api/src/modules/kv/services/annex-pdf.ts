@@ -1,7 +1,7 @@
 // @ts-nocheck
-import { db } from "@aivio/db";
-import { patients, tenantConfig, tenants } from "@aivio/db";
-import { and, eq } from "@aivio/db";
+import { db } from "@orai/db";
+import { patients, tenantConfig, tenants } from "@orai/db";
+import { and, eq } from "@orai/db";
 import PdfPrinter from "pdfmake";
 import type { Content, TDocumentDefinitions } from "pdfmake/interfaces.js";
 
@@ -30,11 +30,11 @@ export type PatientInfo = {
   adresse: string;
 };
 
-const AIVIO_DEFAULTS: TenantBranding = {
-  pflegedienst_name: "AIvio Pflegedienst GmbH",
+const ORAI_DEFAULTS: TenantBranding = {
+  pflegedienst_name: "Orai Pflegedienst GmbH",
   pflegedienst_adresse: "[Adresse — bitte in Tenant-Konfiguration hinterlegen]",
   datenschutzbeauftragter: "[TODO: Datenschutzbeauftragter konfigurieren]",
-  datenschutzbeauftragter_email: "datenschutz@aivio.de",
+  datenschutzbeauftragter_email: "datenschutz@orai.de",
 };
 
 const LEGAL_REVIEW_NOTE: Content = {
@@ -82,20 +82,20 @@ export class AnnexPdfService {
       .from(tenantConfig)
       .where(eq(tenantConfig.tenantId, this.tenantId));
 
-    if (!tenant) return AIVIO_DEFAULTS;
+    if (!tenant) return ORAI_DEFAULTS;
 
     const adresse =
       config?.strasseHausnummer && config?.plzOrt
         ? `${config.strasseHausnummer}, ${config.plzOrt}`
-        : AIVIO_DEFAULTS.pflegedienst_adresse;
+        : ORAI_DEFAULTS.pflegedienst_adresse;
 
     return {
       pflegedienst_name: tenant.name,
       pflegedienst_adresse: adresse,
       datenschutzbeauftragter:
-        config?.datenschutzbeauftragterName ?? AIVIO_DEFAULTS.datenschutzbeauftragter,
+        config?.datenschutzbeauftragterName ?? ORAI_DEFAULTS.datenschutzbeauftragter,
       datenschutzbeauftragter_email:
-        config?.datenschutzbeauftragterEmail ?? AIVIO_DEFAULTS.datenschutzbeauftragter_email,
+        config?.datenschutzbeauftragterEmail ?? ORAI_DEFAULTS.datenschutzbeauftragter_email,
     };
   }
 
@@ -145,7 +145,7 @@ export class AnnexPdfService {
       },
       { text: "Empfänger", style: "sectionHeader" },
       {
-        text: `Sprachdaten werden ausschließlich innerhalb von ${branding.pflegedienst_name} und dem eingesetzten AIvio-System verarbeitet. Eine Weitergabe erfolgt nur an:`,
+        text: `Sprachdaten werden ausschließlich innerhalb von ${branding.pflegedienst_name} und dem eingesetzten Orai-System verarbeitet. Eine Weitergabe erfolgt nur an:`,
         margin: [0, 0, 0, 4],
       },
       {
@@ -243,7 +243,7 @@ export class AnnexPdfService {
       LEGAL_REVIEW_NOTE,
       { text: "Einwilligungserklärung", style: "sectionHeader" },
       {
-        text: `Ich, ${patientLine}, erteile hiermit meine ausdrückliche Einwilligung gemäß Art. 9 Abs. 2 lit. a DSGVO zur Verarbeitung meiner personenbezogenen Gesundheitsdaten durch KI-gestützte Systeme (AIvio-Plattform) von ${branding.pflegedienst_name}.`,
+        text: `Ich, ${patientLine}, erteile hiermit meine ausdrückliche Einwilligung gemäß Art. 9 Abs. 2 lit. a DSGVO zur Verarbeitung meiner personenbezogenen Gesundheitsdaten durch KI-gestützte Systeme (Orai-Plattform) von ${branding.pflegedienst_name}.`,
         margin: [0, 0, 0, 8],
       },
       { text: "Welche KI-Verarbeitung findet statt?", style: "sectionHeader" },
@@ -364,7 +364,7 @@ export class AnnexPdfService {
         ul: [
           "Kranken- und Pflegekassen (gesetzliche Abrechnung)",
           "Medizinischer Dienst der Krankenkassen (MDK) bei Prüfungen",
-          "AIvio Health GmbH als Auftragsverarbeiter gem. Art. 28 DSGVO (Softwareplattform)",
+          "Orai Health GmbH als Auftragsverarbeiter gem. Art. 28 DSGVO (Softwareplattform)",
           "IT-Dienstleister (Hosting, Backup) innerhalb der EU",
           "Aufsichtsbehörden bei gesetzlicher Verpflichtung",
         ],
@@ -372,7 +372,7 @@ export class AnnexPdfService {
       },
       { text: "Auftragsverarbeitung (Art. 28 DSGVO)", style: "sectionHeader" },
       {
-        text: "Die AIvio Health GmbH verarbeitet personenbezogene Daten im Auftrag des Pflegedienstes auf Basis eines Auftragsverarbeitungsvertrags (AVV) gemäß Art. 28 DSGVO. Der AVV ist auf Anfrage erhältlich. Alle Verarbeitungen erfolgen ausschließlich auf Servern innerhalb der EU.",
+        text: "Die Orai Health GmbH verarbeitet personenbezogene Daten im Auftrag des Pflegedienstes auf Basis eines Auftragsverarbeitungsvertrags (AVV) gemäß Art. 28 DSGVO. Der AVV ist auf Anfrage erhältlich. Alle Verarbeitungen erfolgen ausschließlich auf Servern innerhalb der EU.",
         margin: [0, 0, 0, 8],
       },
       { text: "Speicherdauer", style: "sectionHeader" },

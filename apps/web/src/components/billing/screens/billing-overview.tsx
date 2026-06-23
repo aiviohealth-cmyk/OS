@@ -15,7 +15,7 @@ import {
   Calendar,
 } from "lucide-react";
 import { EmptyState } from "@/components/ui/EmptyState";
-import { AivioDatePicker } from "@/components/ui/AivioDatePicker";
+import { OraiDatePicker } from "@/components/ui/OraiDatePicker";
 import { MiniSparkline } from "@/components/reporting/atoms/MiniSparkline";
 import { useLoadingState } from "@/hooks/useLoadingState";
 
@@ -226,7 +226,7 @@ export function BillingOverviewScreen({
                     onKeyDown={(e) => e.key === "Escape" && setIsDatePickerOpen(false)}
                   />
                   <div className="absolute right-0 top-full mt-2 z-50">
-                    <AivioDatePicker
+                    <OraiDatePicker
                       value={new Date(currentYear, currentMonth - 1)}
                       onChange={handleDateChange}
                     />

@@ -1,5 +1,5 @@
-import { type TenantId, createTenantDb, employeeDocuments } from "@aivio/db";
-import { and, eq, isNull, sql } from "@aivio/db";
+import { type TenantId, createTenantDb, employeeDocuments } from "@orai/db";
+import { and, eq, isNull, sql } from "@orai/db";
 
 export interface EmployeeDocumentUpload {
   staffId: string;

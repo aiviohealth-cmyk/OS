@@ -8,8 +8,8 @@ import {
   patients,
   tenants,
   tiKimNachrichten,
-} from "@aivio/db";
-import type { TenantId } from "@aivio/db";
+} from "@orai/db";
+import type { TenantId } from "@orai/db";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { processKimNachrichtForEvo } from "../evo/kim-evo-processor.js";
 import { EvoService } from "../services/evo.js";

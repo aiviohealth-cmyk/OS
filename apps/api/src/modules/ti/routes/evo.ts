@@ -1,5 +1,5 @@
-import { createReleasableTenantDb } from "@aivio/db";
-import type { TenantId } from "@aivio/db";
+import { createReleasableTenantDb } from "@orai/db";
+import type { TenantId } from "@orai/db";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { z } from "zod";
 import { processInboundKimMessagesForEvo } from "../evo/kim-evo-processor.js";

@@ -1,5 +1,5 @@
-import { asTenantId, db, eq, tenants, users } from "@aivio/db";
-import type { TenantId } from "@aivio/db";
+import { asTenantId, db, eq, tenants, users } from "@orai/db";
+import type { TenantId } from "@orai/db";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { UserSettingsService } from "../services/user-settings.js";
 

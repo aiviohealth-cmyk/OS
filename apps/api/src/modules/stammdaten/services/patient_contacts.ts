@@ -1,13 +1,5 @@
-import {
-  type TenantId,
-  and,
-  count,
-  createTenantDb,
-  eq,
-  patientContacts,
-  patients,
-} from "@aivio/db";
-import type { NewPatientContact, PatientContact } from "@aivio/db";
+import { type TenantId, and, count, createTenantDb, eq, patientContacts, patients } from "@orai/db";
+import type { NewPatientContact, PatientContact } from "@orai/db";
 
 export class PatientContactsService {
   private tenantId: TenantId;

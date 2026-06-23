@@ -1,4 +1,4 @@
-import type { TenantId } from "@aivio/db";
+import type { TenantId } from "@orai/db";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { PflegebudgetService } from "../services/PflegebudgetService.js";
 

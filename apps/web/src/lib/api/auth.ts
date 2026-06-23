@@ -117,3 +117,52 @@ export async function resetPassword(
 
   return res.json() as Promise<{ userId: string; email: string; message: string }>;
 }
+
+export async function generateResetCode(
+  userId: string
+): Promise<{ code: string; expiresAt: string }> {
+  let res: Response;
+  try {
+    res = await fetch(`${API_URL}/api/v1/auth/reset-code/generate`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ userId }),
+    });
+  } catch {
+    throw new Error("CONNECTION_ERROR");
+  }
+
+  if (!res.ok) {
+    const data = await res.json().catch(() => ({}));
+    if (res.status === 403) throw new Error("FORBIDDEN");
+    if (data.error) throw new Error(data.error);
+    throw new Error("GENERATE_FAILED");
+  }
+
+  return res.json() as Promise<{ code: string; expiresAt: string }>;
+}
+
+export async function verifyResetCode(
+  code: string
+): Promise<{ resetToken: string; email: string }> {
+  let res: Response;
+  try {
+    res = await fetch(`${API_URL}/api/v1/auth/reset-code/verify`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ code }),
+    });
+  } catch {
+    throw new Error("CONNECTION_ERROR");
+  }
+
+  if (!res.ok) {
+    const data = await res.json().catch(() => ({}));
+    if (res.status === 404) throw new Error("CODE_NOT_FOUND");
+    if (res.status === 410) throw new Error("CODE_EXPIRED");
+    if (res.status === 409) throw new Error("CODE_ALREADY_USED");
+    throw new Error(data.error || "VERIFY_FAILED");
+  }
+
+  return res.json() as Promise<{ resetToken: string; email: string }>;
+}

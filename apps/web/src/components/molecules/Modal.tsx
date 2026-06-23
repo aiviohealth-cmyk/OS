@@ -1,4 +1,8 @@
+"use client";
+
 import type React from "react";
+import { createPortal } from "react-dom";
+import { useEffect, useState } from "react";
 
 interface ModalProps {
   isOpen: boolean;
@@ -19,9 +23,15 @@ export const Modal: React.FC<ModalProps> = ({
   closeOnBackdrop = true,
   size = "sm",
 }) => {
-  if (!isOpen) return null;
+  const [isClient, setIsClient] = useState(false);
 
-  return (
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
+
+  if (!isOpen || !isClient) return null;
+
+  return createPortal(
     <div className="fixed inset-0 z-50 overflow-y-auto">
       {/* Backdrop */}
       {/* biome-ignore lint/a11y/useKeyWithClickEvents: backdrop click-to-close; ESC handled by dialog focus management */}
@@ -62,7 +72,8 @@ export const Modal: React.FC<ModalProps> = ({
           )}
         </dialog>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 };
 

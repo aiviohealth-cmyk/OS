@@ -1,23 +1,23 @@
-import { db, doctors, doctorsDirectory } from "@aivio/db";
-import { and, eq, ilike, or } from "@aivio/db";
+import { db, doctorsDirectory } from "@orai/db";
+import { and, eq, ilike, or, sql } from "@orai/db";
 import type { FastifyReply, FastifyRequest } from "fastify";
 
 export async function registerDoctorsDirectoryRoutes(fastify: any) {
-  // GET /api/v1/doctors/directory/search - Search doctors directory with KBV fallback
   fastify.get(
     "/api/v1/doctors/directory/search",
     {
       onRequest: [fastify.authenticate],
       schema: {
-        description: "Search doctors directory (KBV Arztsuche + local fallback)",
+        description:
+          "Search doctors directory (GIN Full-Text-Search über KBV-Daten, ~500k Einträge)",
         tags: ["Stammdaten", "Ärzte"],
         querystring: {
           type: "object",
           properties: {
-            q: { type: "string", description: "Search query (name)" },
+            q: { type: "string", description: "Search query (name, city, PLZ)" },
             plz: { type: "string", description: "Postal code filter" },
             fachgebiet: { type: "string", description: "Specialty filter" },
-            limit: { type: "number", minimum: 1, maximum: 20, default: 10 },
+            limit: { type: "number", minimum: 1, maximum: 50, default: 20 },
           },
         },
       },
@@ -28,7 +28,7 @@ export async function registerDoctorsDirectoryRoutes(fastify: any) {
           q,
           plz,
           fachgebiet,
-          limit = 10,
+          limit = 20,
         } = request.query as {
           q?: string;
           plz?: string;
@@ -36,36 +36,12 @@ export async function registerDoctorsDirectoryRoutes(fastify: any) {
           limit?: number;
         };
 
-        let results: any[] = [];
-
-        // Try KBV 116117 Arztsuche API first
-        try {
-          const kbvResults = await searchKBVArztsuche({
-            q,
-            plz,
-            fachgebiet,
-            limit,
-          });
-          if (kbvResults && kbvResults.length > 0) {
-            results = kbvResults;
-          }
-        } catch (kbvError) {
-          // KBV API failed, fall through to local search
-          fastify.log.warn({ kbvError }, "KBV Arztsuche API failed, using local fallback");
-        }
-
-        // Fallback: Search tenant-specific doctors table if KBV returns nothing
-        if (results.length === 0 && q) {
-          const user = request.user;
-          const localResults = await searchLocalDoctors({
-            q,
-            plz,
-            fachgebiet,
-            limit,
-            tenantId: user.tenantId,
-          });
-          results = localResults;
-        }
+        const results = await searchDoctorsDirectory({
+          q,
+          plz,
+          fachgebiet,
+          limit,
+        });
 
         return reply.code(200).send({ results });
       } catch (error) {
@@ -80,158 +56,110 @@ export async function registerDoctorsDirectoryRoutes(fastify: any) {
   );
 }
 
-async function searchKBVArztsuche({
+function buildTsQuery(q: string): string {
+  return q
+    .trim()
+    .replace(/['"\\;]/g, "")
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((term) => `${term}:*`)
+    .join(" & ");
+}
+
+async function searchDoctorsDirectoryFts({
   q,
   plz,
   fachgebiet,
   limit,
 }: {
-  q?: string;
+  q: string;
   plz?: string;
   fachgebiet?: string;
   limit: number;
 }): Promise<any[]> {
-  // Build KBV 116117 Arztsuche URL
-  // Pattern: https://arztsuche.116117.de/de/medizin/suche?searchterm={q}&plz={plz}
-  const baseUrl = "https://arztsuche.116117.de/arztsuche2/WebAPI/arzt";
-  const params = new URLSearchParams();
+  const tsQuery = buildTsQuery(q);
+  if (!tsQuery) return [];
 
-  if (q) params.set("name", q);
-  if (plz) params.set("plz", plz);
-  if (fachgebiet) params.set("fachgebiet", fachgebiet);
-  params.set("limit", String(limit));
+  const plzFilter = plz ? sql`AND postal_code = ${plz}` : sql``;
+  const fachFilter = fachgebiet ? sql`AND fachgebiet ILIKE ${`%${fachgebiet}%`}` : sql``;
 
-  const url = `${baseUrl}?${params.toString()}`;
+  const rows = await db.execute(sql`
+    SELECT
+      lanr, bsnr, nachname, vorname, fachgebiet,
+      praxis_name AS "praxisName", street,
+      postal_code AS "postalCode", city, phone,
+      ts_rank(search_vector, to_tsquery('german', ${tsQuery})) AS rank
+    FROM doctors_directory
+    WHERE search_vector @@ to_tsquery('german', ${tsQuery})
+      ${plzFilter}
+      ${fachFilter}
+    ORDER BY rank DESC, nachname ASC
+    LIMIT ${limit}
+  `);
 
-  const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), 5000); // 5s timeout
-
-  try {
-    const response = await fetch(url, {
-      signal: controller.signal,
-      headers: {
-        Accept: "application/json",
-        "User-Agent": "Aivio-Platform/1.0",
-      },
-    });
-
-    clearTimeout(timeoutId);
-
-    if (!response.ok) {
-      throw new Error(`KBV API returned ${response.status}`);
-    }
-
-    const data = await response.json();
-
-    // Normalize KBV response to our schema
-    return normalizeKBVResponse(data);
-  } catch (error) {
-    clearTimeout(timeoutId);
-    throw error;
-  }
-}
-
-function normalizeKBVResponse(data: any): any[] {
-  if (!data || !data.ergebnisse || !Array.isArray(data.ergebnisse)) {
-    return [];
-  }
-
-  return data.ergebnisse.slice(0, 10).map((item: any) => ({
-    lanr: item.lanr || null,
-    bsnr: item.bsnr || null,
-    nachname: item.nachname || "",
-    vorname: item.vorname || null,
-    fachgebiet: item.fachgebiet || null,
-    praxisName: item.praxisName || null,
-    street: item.strasse || null,
-    postalCode: item.plz || null,
-    city: item.ort || null,
-    phone: item.telefon || null,
+  return (rows as any[]).map((r) => ({
+    lanr: r.lanr,
+    bsnr: r.bsnr,
+    nachname: r.nachname,
+    vorname: r.vorname,
+    fachgebiet: r.fachgebiet,
+    praxisName: r.praxisName,
+    street: r.street,
+    postalCode: r.postalCode,
+    city: r.city,
+    phone: r.phone,
   }));
 }
 
-async function searchLocalDoctors({
+async function searchDoctorsDirectory({
   q,
   plz,
   fachgebiet,
   limit,
-  tenantId,
 }: {
   q?: string;
   plz?: string;
   fachgebiet?: string;
   limit: number;
-  tenantId: string;
 }): Promise<any[]> {
-  const conditions: any[] = [eq(doctors.tenantId, tenantId)];
-
-  if (q) {
-    const searchQuery = `%${q}%`;
-    conditions.push(or(ilike(doctors.nachname, searchQuery), ilike(doctors.vorname, searchQuery)));
+  // Use GIN full-text search when a text query is provided
+  if (q && q.trim().length > 0) {
+    try {
+      return await searchDoctorsDirectoryFts({ q, plz, fachgebiet, limit });
+    } catch {
+      // GIN index not yet available (pre-migration) — fall through to ILIKE
+    }
   }
 
+  const conditions: any[] = [];
+
   if (plz) {
-    conditions.push(eq(doctors.plz, plz));
+    conditions.push(eq(doctorsDirectory.postalCode, plz));
   }
 
   if (fachgebiet) {
-    conditions.push(ilike(doctors.fachgebiet, `%${fachgebiet}%`));
+    conditions.push(ilike(doctorsDirectory.fachgebiet, `%${fachgebiet}%`));
   }
-
-  let tenantResults: any[] = [];
-  try {
-    tenantResults = await db
-      .select()
-      .from(doctors)
-      .where(and(...conditions))
-      .limit(limit);
-  } catch {
-    // tenantId may not be a valid UUID — fall through to global directory
-  }
-
-  if (tenantResults.length > 0) {
-    return tenantResults.map((r) => ({
-      lanr: r.lanr,
-      bsnr: r.bsnr,
-      nachname: r.nachname,
-      vorname: r.vorname,
-      fachgebiet: r.fachgebiet,
-      praxisName: null,
-      street: r.strasse,
-      postalCode: r.plz,
-      city: r.ort,
-      phone: r.telefon,
-    }));
-  }
-
-  // Fallback: search global doctorsDirectory table (no tenantId filter)
-  const globalConditions: any[] = [];
 
   if (q) {
-    const searchQuery = `%${q}%`;
-    globalConditions.push(
+    conditions.push(
       or(
-        ilike(doctorsDirectory.nachname, searchQuery),
-        ilike(doctorsDirectory.vorname, searchQuery)
+        ilike(doctorsDirectory.nachname, `%${q}%`),
+        ilike(doctorsDirectory.vorname, `%${q}%`),
+        ilike(doctorsDirectory.city, `%${q}%`),
+        eq(doctorsDirectory.postalCode, q)
       )
     );
   }
 
-  if (plz) {
-    globalConditions.push(eq(doctorsDirectory.postalCode, plz));
-  }
+  const baseQuery = db.select().from(doctorsDirectory);
 
-  if (fachgebiet) {
-    globalConditions.push(ilike(doctorsDirectory.fachgebiet, `%${fachgebiet}%`));
-  }
-
-  const globalQuery = db.select().from(doctorsDirectory);
-  const globalResults = await (globalConditions.length > 0
-    ? globalQuery.where(and(...globalConditions))
-    : globalQuery
+  const results = await (conditions.length > 0
+    ? baseQuery.where(and(...conditions))
+    : baseQuery
   ).limit(limit);
 
-  return globalResults.map((r) => ({
+  return results.map((r) => ({
     lanr: r.lanr,
     bsnr: r.bsnr,
     nachname: r.nachname,

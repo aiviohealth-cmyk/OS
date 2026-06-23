@@ -1,11 +1,18 @@
-import { StaffList } from "@/components/screens/StaffList";
-import type { Metadata } from "next";
+"use client";
 
-export const metadata: Metadata = {
-  title: "Stammdaten - Mitarbeitende",
-  description: "Mitarbeitendenverwaltung und Qualifikationen",
-};
+import { useEffect } from "react";
+import { useRouter } from "next/navigation";
 
-export default function StaffPage() {
-  return <StaffList />;
+export default function MitarbeitendeRedirect() {
+  const router = useRouter();
+
+  useEffect(() => {
+    router.replace("/standorte/nutzerverwaltung");
+  }, [router]);
+
+  return (
+    <div className="flex items-center justify-center min-h-screen">
+      <p className="text-gray-600">Weiterleitung zur Nutzerverwaltung...</p>
+    </div>
+  );
 }

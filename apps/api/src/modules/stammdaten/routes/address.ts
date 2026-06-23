@@ -84,7 +84,7 @@ export async function registerAddressRoutes(fastify: any) {
 
         const response = await fetch(photonUrl.toString(), {
           headers: {
-            "User-Agent": "aivio-health/1.0 (support@aivio.health)",
+            "User-Agent": "orai-health/1.0 (support@orai.care)",
           },
         });
 

@@ -1,10 +1,12 @@
+import { twMerge } from "tailwind-merge";
+
 export interface StatusPillProps {
   status: "active" | "inactive" | "draft" | "planned" | "live" | "conflict" | "waiting";
   size?: "sm" | "md";
   className?: string;
 }
 
-const STATUS_CONFIG = {
+export const STATUS_CONFIG = {
   active: { label: "Aktiv", family: "success" as const },
   inactive: { label: "Inaktiv", family: "neutral" as const },
   draft: { label: "Entwurf", family: "warning" as const },
@@ -22,22 +24,22 @@ const FAMILY_CLASSES: Record<string, string> = {
   neutral: "bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-200",
 };
 
+const BASE = "inline-flex items-center";
+const ANATOMY = "px-2 py-0.5 rounded-[4mm] font-semibold text-[8pt]";
+
 export function StatusPill({
   status,
-  size = "md",
+  size = "md", // kept for API compatibility, but no longer affects anatomy (BG v1.0.23 Kap. 02 Δ3: anatomy is canonical)
   className = "",
   children,
 }: StatusPillProps & { children?: React.ReactNode }) {
   const config = STATUS_CONFIG[status];
   if (!config) return null;
 
-  const sizeClasses = size === "sm" ? "px-2 py-0.5 text-xs" : "px-3 py-1 text-sm";
   const familyClasses = FAMILY_CLASSES[config.family];
 
   return (
-    <span
-      className={`inline-flex items-center px-2 py-0.5 rounded-[4mm] font-semibold text-[8pt] ${familyClasses} ${sizeClasses} ${className}`}
-    >
+    <span className={twMerge(BASE, className, ANATOMY, familyClasses)}>
       {children}
       {config.label}
     </span>

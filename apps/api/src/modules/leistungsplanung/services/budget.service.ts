@@ -10,7 +10,7 @@ import {
   patientBudgetConfig,
   patientBudgetLedger,
   sql,
-} from "@aivio/db";
+} from "@orai/db";
 
 export interface BudgetSnapshot {
   pflegegrad: number;

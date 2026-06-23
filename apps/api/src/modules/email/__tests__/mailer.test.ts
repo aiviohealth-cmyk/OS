@@ -133,11 +133,11 @@ describe("sendSequenceEmail — transport selection", () => {
 
     await sendSequenceEmail({
       ...baseMsg,
-      from: "Aivio Health <noreply@aivio.health>",
+      from: "Orai <noreply@orai.care>",
     });
 
     const body = JSON.parse(fetchMock.mock.calls[0][1].body as string);
-    expect(body.from.email).toBe("noreply@aivio.health");
-    expect(body.from.name).toBe("Aivio Health");
+    expect(body.from.email).toBe("noreply@orai.care");
+    expect(body.from.name).toBe("Orai care");
   });
 });

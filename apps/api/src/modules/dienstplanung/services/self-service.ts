@@ -1,6 +1,6 @@
 // @ts-nocheck
 import { randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
-import { db } from "@aivio/db";
+import { db } from "@orai/db";
 import {
   and,
   availability,
@@ -10,8 +10,8 @@ import {
   privateAppointments,
   staff,
   tenantConfig,
-} from "@aivio/db";
-import type { Availability, PrivateAppointment } from "@aivio/db";
+} from "@orai/db";
+import type { Availability, PrivateAppointment } from "@orai/db";
 
 function hashPin(pin: string): string {
   const salt = randomBytes(16).toString("hex");

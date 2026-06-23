@@ -1,4 +1,4 @@
-import { and, db, eq, gte, isNull, lte, shifts, staff, tours } from "@aivio/db";
+import { and, db, eq, gte, isNull, lte, shifts, staff, tours } from "@orai/db";
 // @ts-nocheck
 import type { FastifyInstance } from "fastify";
 

@@ -3,12 +3,17 @@
 import { apiClient } from "@/lib/api/client";
 import { useCallback, useEffect, useState } from "react";
 
-export type ContactType =
+export type ContactTypeGerman =
   | "angehörige"
   | "notfallkontakt"
   | "betreuer"
   | "bevollmächtigte"
   | "gesetzlicher_betreuer";
+
+export type ContactTypeEnglish = "family" | "other" | "legal_guardian" | "doctor" | "friend";
+
+// Default ContactType is German for frontend use
+export type ContactType = ContactTypeGerman;
 
 export interface PatientContact {
   id: string;
@@ -62,13 +67,42 @@ export function usePatientContacts(patientId?: string) {
   return { contacts, isLoading, error, refetch: fetchContacts };
 }
 
-export function formatContactRelationship(type: ContactType): string {
-  const mapping: Record<ContactType, string> = {
+export function formatContactRelationship(
+  type: ContactType | ContactTypeGerman | ContactTypeEnglish
+): string {
+  const mapping: Record<string, string> = {
+    family: "Angehörige",
+    other: "Notfallkontakt",
+    legal_guardian: "Gesetzlicher Betreuer",
+    doctor: "Arzt",
+    friend: "Freund",
     angehörige: "Angehörige",
     notfallkontakt: "Notfallkontakt",
     betreuer: "Betreuer",
     bevollmächtigte: "Bevollmächtigte",
     gesetzlicher_betreuer: "Gesetzlicher Betreuer",
   };
-  return mapping[type] || type;
+  return mapping[type as string] || String(type);
+}
+
+export function germanToEnglishContactType(german: ContactTypeGerman): ContactTypeEnglish {
+  const mapping: Record<ContactTypeGerman, ContactTypeEnglish> = {
+    angehörige: "family",
+    notfallkontakt: "other",
+    betreuer: "legal_guardian",
+    bevollmächtigte: "other",
+    gesetzlicher_betreuer: "legal_guardian",
+  };
+  return mapping[german] || "other";
+}
+
+export function englishToGermanContactType(english: ContactTypeEnglish): ContactTypeGerman {
+  const mapping: Record<ContactTypeEnglish, ContactTypeGerman> = {
+    family: "angehörige",
+    other: "notfallkontakt",
+    legal_guardian: "gesetzlicher_betreuer",
+    doctor: "betreuer",
+    friend: "betreuer",
+  };
+  return mapping[english] || "betreuer";
 }

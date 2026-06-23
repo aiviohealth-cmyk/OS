@@ -102,7 +102,7 @@ export async function registerCareInterruptionsRoutes(fastify: any) {
         const { id } = request.params as { id: string };
         const tenantId = (request.user as any).tenantId;
         const { type, startDate, endDate, notes, carePeriodId } = request.body as {
-          type: import("@aivio/db").InterruptionType;
+          type: import("@orai/db").InterruptionType;
           startDate: string;
           endDate?: string | null;
           notes?: string | null;

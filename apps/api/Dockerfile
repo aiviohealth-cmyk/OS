@@ -17,8 +17,8 @@ COPY --from=deps /app/node_modules ./node_modules
 COPY --from=deps /app/apps/api/node_modules ./apps/api/node_modules
 ARG CACHE_BUST=1
 COPY . .
-RUN pnpm --filter @aivio/db build
-RUN pnpm --filter @aivio/api build
+RUN pnpm --filter @orai/db build
+RUN pnpm --filter @orai/api build
 
 # --- Runner ---
 FROM node:24-alpine AS runner

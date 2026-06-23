@@ -14,6 +14,28 @@ const db = drizzle(client, { schema });
 const TENANT_ID = "sonnenschein-demo-001";
 const DEMO_EMAIL = "board@aivio.test";
 const DEMO_PASSWORD = "AivioDemo2026!";
+
+// DB connection retry logic — prevents ECONNREFUSED errors (GRAAAAAA-7457)
+async function connectWithRetry(maxRetries: number = 30, delayMs: number = 2000): Promise<void> {
+  for (let attempt = 1; attempt <= maxRetries; attempt++) {
+    try {
+      await client.unsafe("SELECT 1");
+      console.log(`✅ Database connection successful (attempt ${attempt}/${maxRetries})`);
+      return;
+    } catch (error) {
+      const errorMsg = error instanceof Error ? error.message : String(error);
+      if (attempt === maxRetries) {
+        console.error(`❌ Database connection failed after ${maxRetries} attempts:`, errorMsg);
+        throw error;
+      }
+      console.log(
+        `⏳ Database connection attempt ${attempt}/${maxRetries} failed: ${errorMsg}. Retrying in ${delayMs}ms...`
+      );
+      await new Promise<void>((resolve) => setTimeout(resolve, delayMs));
+    }
+  }
+  throw new Error("Database connection failed");
+}
 const NRW_LK_DATA = [
   {
     bundesland: "NRW",
@@ -112,6 +134,9 @@ function hashPassword(password: string): string {
 }
 
 console.log("🌱 Running staging demo seed...");
+
+// Establish DB connection with retry logic
+await connectWithRetry();
 
 // REPAIR_SQL-0082: patients metadata columns — ADD COLUMN IF NOT EXISTS so this is idempotent.
 // These columns have repeatedly failed to apply via REPAIR_SQL in migrate.ts (silent failure).

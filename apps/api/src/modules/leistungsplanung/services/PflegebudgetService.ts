@@ -12,7 +12,7 @@ import {
   patients,
   pflegebudgetConfig,
   serviceRecords,
-} from "@aivio/db";
+} from "@orai/db";
 import type { BudgetOverview } from "../schemas/pflegebudget.schema.js";
 
 const PFLEGEGRAD_MAP: Record<string, number> = {

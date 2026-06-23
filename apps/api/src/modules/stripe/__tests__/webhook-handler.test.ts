@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-// Mock @aivio/db to avoid real DB calls in unit tests
-vi.mock("@aivio/db", () => ({
+// Mock @orai/db to avoid real DB calls in unit tests
+vi.mock("@orai/db", () => ({
   db: {
     select: vi.fn().mockReturnThis(),
     from: vi.fn().mockReturnThis(),
@@ -26,7 +26,7 @@ vi.mock("../services/subscription.js", () => ({
   },
 }));
 
-import { db } from "@aivio/db";
+import { db } from "@orai/db";
 import { subscriptionService } from "../services/subscription.js";
 import { handleStripeEvent } from "../services/webhook-handler.js";
 

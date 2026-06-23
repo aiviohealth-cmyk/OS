@@ -4,7 +4,7 @@ interface Props {
   params: Promise<{ id: string }>;
 }
 
-export const metadata = { title: "Pflegevertrag – aivio" };
+export const metadata = { title: "Pflegevertrag – orai" };
 
 export default async function VertragDetailPage({ params }: Props) {
   const { id } = await params;

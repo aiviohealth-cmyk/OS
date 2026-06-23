@@ -1,6 +1,6 @@
 import type { FastifyInstance } from "fastify";
 import { build } from "../../../../app.js";
-import { db, relationshipBiography, tenants, patients, kostentraeger, eq } from "@aivio/db";
+import { db, relationshipBiography, tenants, patients, kostentraeger, eq } from "@orai/db";
 
 let testTenantId: string | null = null;
 let testClientId: string | null = null;

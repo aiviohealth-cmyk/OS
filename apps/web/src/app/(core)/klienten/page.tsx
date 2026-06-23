@@ -6,15 +6,17 @@ import { Spinner } from "@/components/ui/Spinner";
 import { AddressAutocomplete } from "@/components/molecules/AddressAutocomplete";
 import { Icd10Combobox } from "@/components/molecules/Icd10Combobox";
 import { KontakteSection } from "@/components/molecules/Kontakte";
+import { Plus } from "lucide-react";
 import { KostentraegerSearchCombobox } from "@/components/molecules/KostentraegerSearchCombobox";
 import { LanguageMultiSelect } from "@/components/molecules/LanguageMultiSelect";
 import { PflegegradVerlauf } from "@/components/molecules/PflegegradVerlauf";
 import { ÄrzteSection } from "@/components/molecules/ärzte";
 import { LANGUAGES } from "@/components/nutzerverwaltung/EditUserModal";
 import { BiografieTab } from "@/components/dementia";
-import { AivioDatePicker } from "@/components/ui/AivioDatePicker";
+import { OraiDatePicker } from "@/components/ui/OraiDatePicker";
 import { StatusPill } from "@/components/ui/StatusPill";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { apiClient } from "@/lib/api/client";
 import { useDensity } from "@/contexts/DensityContext";
 import { useTenant } from "@/contexts/TenantContext";
 import Link from "next/link";
@@ -26,7 +28,6 @@ import {
   Users,
   AlertTriangle,
   Download,
-  Plus,
   Filter,
   ChevronLeft,
   ChevronRight,
@@ -404,11 +405,10 @@ function KlientenContent() {
               <h1 className="text-base font-bold text-gray-900">Klienten</h1>
               <Link
                 href="/klienten/neu"
-                className="flex items-center gap-1 bg-brand-ink text-white text-sm font-semibold px-3 py-1.5 rounded-lg active:scale-95 transition-transform"
+                className="flex items-center justify-center gap-1 bg-brand-ink text-white text-sm font-semibold px-3 py-2 rounded-lg active:scale-95 transition-transform min-h-[44px] min-w-[44px]"
                 aria-label="Neuen Klienten anlegen"
               >
-                <Plus className="w-4 h-4" />
-                Klient
+                <Plus className="w-5 h-5" />
               </Link>
             </div>
 
@@ -885,6 +885,7 @@ function StammdatenTab({
     "betreuung-vollmacht": true,
     "dsgvo-einwilligung": true,
   });
+  const [kontakteAddTrigger, setKontakteAddTrigger] = useState(false);
   const [localKlient, setLocalKlient] = useState<Klient>(klient);
   const [isEditing, setIsEditing] = useState(false);
   const [editData, setEditData] = useState<Klient>(klient);
@@ -894,6 +895,7 @@ function StammdatenTab({
     vorsorgevollmacht: boolean;
     betreuungsverfuegung: boolean;
   } | null>(null);
+  const [ärzteAddTrigger, setÄrzteAddTrigger] = useState(false);
 
   useEffect(() => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(openSections));
@@ -960,13 +962,9 @@ function StammdatenTab({
   const handleSave = async () => {
     setIsSaving(true);
     try {
-      const response = await fetch(`/api/v1/patients/${localKlient.id}`, {
-        method: "PATCH",
-        headers: {
-          "Content-Type": "application/json",
-          ...getAuthHeaders(),
-        },
-        body: JSON.stringify({
+      const result = await apiClient.patch<{ data: typeof localKlient }>(
+        `/api/v1/patients/${localKlient.id}`,
+        {
           firstName: editData.vorname,
           lastName: editData.nachname,
           dateOfBirth: editData.geburtsdatum,
@@ -981,16 +979,10 @@ function StammdatenTab({
           notes: editData.notes,
           diagnosen: editData.diagnosen,
           spokenLanguages: editData.spokenLanguages,
-        }),
-      });
+        }
+      );
 
-      if (!response.ok) {
-        const errorData = await response.json().catch(() => ({}));
-        throw new Error(errorData.message || "Speichern fehlgeschlagen");
-      }
-
-      const result = await response.json();
-      setLocalKlient(result.data || editData);
+      setLocalKlient(editData);
       setIsEditing(false);
       onEdit?.();
     } catch (error) {
@@ -1016,7 +1008,7 @@ function StammdatenTab({
   };
 
   return (
-    <div className="flex flex-col gap-4 max-w-xl">
+    <div className="flex flex-col gap-4 w-full max-w-[375px] mx-auto">
       {/* Section 1: Basisdaten (always open by default) */}
       <AccordionSection
         id="basisdaten"
@@ -1024,6 +1016,16 @@ function StammdatenTab({
         defaultOpen
         isOpen={openSections.basisdaten}
         onToggle={() => toggleSection("basisdaten")}
+        actionButton={
+          <button
+            type="button"
+            onClick={handleEdit}
+            className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 min-h-[44px] min-w-[44px] justify-center"
+            aria-label="Basisdaten bearbeiten"
+          >
+            <Edit className="w-3.5 h-3.5" />
+          </button>
+        }
       >
         {isEditing ? (
           <div className="divide-y divide-gray-100">
@@ -1040,7 +1042,7 @@ function StammdatenTab({
             <div className="flex items-center justify-between gap-4 px-4 py-2.5">
               <span className="text-xs text-gray-500 shrink-0">Geburtsdatum</span>
               <div className="flex-1 max-w-xs">
-                <AivioDatePicker
+                <OraiDatePicker
                   value={editData.geburtsdatum ? new Date(editData.geburtsdatum) : null}
                   onChange={(date) =>
                     updateField("geburtsdatum", date ? date.toISOString().split("T")[0]! : "")
@@ -1203,15 +1205,6 @@ function StammdatenTab({
                 }
               />
             </Row>
-            <div className="flex justify-end px-4 py-3 border-t border-gray-100">
-              <button
-                type="button"
-                onClick={handleEdit}
-                className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200"
-              >
-                <Edit className="w-3.5 h-3.5" /> Bearbeiten
-              </button>
-            </div>
             <div className="px-4 py-3 border-t border-gray-100">
               <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">
                 Rechtsdokumente
@@ -1272,8 +1265,25 @@ function StammdatenTab({
         title="Ärzte"
         isOpen={openSections.ärzte}
         onToggle={() => toggleSection("ärzte")}
+        actionButton={
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              setÄrzteAddTrigger(true);
+            }}
+            className="flex items-center justify-center gap-1.5 bg-[var(--brand-ink)] text-white text-xs font-semibold px-3 py-2 rounded-lg hover:bg-[var(--brand-slate)] transition-colors min-h-[44px] min-w-[44px]"
+            aria-label="Arzt hinzufügen"
+          >
+            <Plus className="w-5 h-5" />
+          </button>
+        }
       >
-        <ÄrzteSection clientId={klient.id} />
+        <ÄrzteSection
+          clientId={klient.id}
+          addTrigger={ärzteAddTrigger}
+          onAddTriggered={() => setÄrzteAddTrigger(false)}
+        />
       </AccordionSection>
 
       {/* Section 3: Kontakte */}
@@ -1283,8 +1293,25 @@ function StammdatenTab({
         status="empty"
         isOpen={openSections.kontakte}
         onToggle={() => toggleSection("kontakte")}
+        actionButton={
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              setKontakteAddTrigger(true);
+            }}
+            className="flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-semibold bg-brand-ink text-white rounded-lg hover:bg-brand-slate min-h-[44px] min-w-[44px]"
+            aria-label="Kontakt hinzufügen"
+          >
+            <Plus className="w-5 h-5" />
+          </button>
+        }
       >
-        <KontakteSection patientId={klient.id} />
+        <KontakteSection
+          patientId={klient.id}
+          addTrigger={kontakteAddTrigger}
+          onAddTriggered={() => setKontakteAddTrigger(false)}
+        />
       </AccordionSection>
 
       {/* Section 4: Abrechnung und Kostenträger */}
@@ -1366,6 +1393,7 @@ interface AccordionSectionProps {
   status?: AccordionStatus;
   isOpen?: boolean;
   onToggle?: () => void;
+  actionButton?: React.ReactNode;
 }
 
 function AccordionSection({
@@ -1376,6 +1404,7 @@ function AccordionSection({
   status = "empty",
   isOpen: controlledIsOpen,
   onToggle,
+  actionButton,
 }: AccordionSectionProps) {
   const [internalIsOpen, setInternalIsOpen] = useState(defaultOpen);
   const isOpen = controlledIsOpen !== undefined ? controlledIsOpen : internalIsOpen;
@@ -1384,26 +1413,47 @@ function AccordionSection({
   const statusIcon = status === "complete" ? "✓" : "";
 
   return (
-    <div className="border border-gray-200 rounded-lg overflow-visible mb-3">
-      <button
-        type="button"
-        onClick={toggle}
-        className="w-full flex items-center justify-between px-4 py-3 bg-gray-50 hover:bg-gray-100 transition-colors"
-        aria-expanded={isOpen}
-        aria-controls={`accordion-content-${id}`}
-      >
-        <div className="flex items-center gap-2">
-          <span className="text-sm font-semibold text-gray-700">{title}</span>
+    <div className="border border-gray-200 rounded-lg overflow-visible mb-3 w-full max-w-full">
+      <div className="flex items-center justify-between px-4 py-3 bg-gray-50 gap-2 w-full overflow-hidden">
+        <button
+          type="button"
+          onClick={toggle}
+          className="flex-1 min-w-0 flex items-center gap-2 text-left"
+          aria-expanded={isOpen}
+          aria-controls={`accordion-content-${id}`}
+        >
+          <span className="text-sm font-semibold text-gray-700 truncate">{title}</span>
           {status === "complete" && (
-            <span className="text-[8pt] font-semibold px-2 py-0.5 rounded-[4mm] bg-success-100 text-success-800 dark:bg-success-900 dark:text-success-200">
+            <span className="text-[8pt] font-semibold px-2 py-0.5 rounded-[4mm] bg-success-100 text-success-800 dark:bg-success-900 dark:text-success-200 shrink-0">
               ✓
             </span>
           )}
-        </div>
-        <ChevronIcon
-          className={`w-4 h-4 text-gray-500 transition-transform ${isOpen ? "rotate-180" : ""}`}
-        />
-      </button>
+        </button>
+        {actionButton && (
+          <div
+            className="shrink-0 flex items-center gap-1"
+            onClick={(e) => e.stopPropagation()}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.stopPropagation();
+              }
+            }}
+            role="presentation"
+          >
+            {actionButton}
+          </div>
+        )}
+        <button
+          type="button"
+          onClick={toggle}
+          className="shrink-0"
+          aria-label={isOpen ? "Abschnitt schließen" : "Abschnitt öffnen"}
+        >
+          <ChevronIcon
+            className={`w-4 h-4 text-gray-500 transition-transform ${isOpen ? "rotate-180" : ""}`}
+          />
+        </button>
+      </div>
       {isOpen && (
         <div id={`accordion-content-${id}`} className="px-4 py-3 bg-white border-t border-gray-200">
           {children}
@@ -1493,18 +1543,23 @@ function PflegerischeInfoSection({
     }
   };
 
-  const status: AccordionStatus =
-    localKlient.notes || (localKlient.diagnosen && localKlient.diagnosen.length > 0)
-      ? "complete"
-      : "empty";
-
   return (
     <AccordionSection
       id="klinische-informationen"
       title="Pflegerische Informationen & Diagnosen"
-      status={status}
       isOpen={isOpen}
       onToggle={onToggle}
+      actionButton={
+        !isEditing && (
+          <button
+            type="button"
+            onClick={handleEdit}
+            className="flex items-center gap-1 text-xs font-medium text-brand-ink hover:text-brand-ink min-h-[44px]"
+          >
+            <Edit className="w-3.5 h-3.5" /> Bearbeiten
+          </button>
+        )
+      }
     >
       {isEditing ? (
         <div className="space-y-4">
@@ -1540,7 +1595,7 @@ function PflegerischeInfoSection({
             />
           </div>
           {saveError && (
-            <p className="text-xs text-red-600 bg-red-50 px-3 py-2 rounded">{saveError}</p>
+            <p className="text-xs text-danger-800 bg-danger-100 px-3 py-2 rounded">{saveError}</p>
           )}
           <div className="flex justify-end gap-2">
             <button
@@ -1562,15 +1617,6 @@ function PflegerischeInfoSection({
         </div>
       ) : (
         <div className="space-y-2">
-          <div className="flex justify-end">
-            <button
-              type="button"
-              onClick={handleEdit}
-              className="flex items-center gap-1 text-xs font-medium text-brand-ink hover:text-brand-ink"
-            >
-              <Edit className="w-3.5 h-3.5" /> Bearbeiten
-            </button>
-          </div>
           {localKlient.notes ? (
             <div className="py-2">
               <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">
@@ -1590,7 +1636,8 @@ function PflegerischeInfoSection({
                 {localKlient.diagnosen.map((diag) => (
                   <span
                     key={diag.code}
-                    className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-[var(--brand-slate)] text-white"
+                    title={`${diag.code}: ${diag.name}`}
+                    className="inline-flex items-center px-2 py-0.5 rounded-[4mm] text-[8pt] font-semibold bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-200 max-w-[200px] truncate"
                   >
                     {diag.code}: {diag.name}
                   </span>
@@ -1671,12 +1718,34 @@ function AbrechnungSection({
     }
   };
 
+  const handleEdit = () => {
+    setLocalData({
+      krankenkasse: localKlient.krankenkasse ?? "",
+      versicherungsnr: localKlient.versicherungsnr ?? "",
+      pflegeGrad: localKlient.pflegeGrad ?? "",
+      kostentraegerSelbstanteil: localKlient.kostentraegerSelbstanteil ?? "selbst",
+      kostentraegerId: "",
+    });
+    setLocalEditing(true);
+  };
+
   return (
     <AccordionSection
       id="abrechnung-kv"
       title="Abrechnung und Kostenträger"
       isOpen={isOpen}
       onToggle={onToggle}
+      actionButton={
+        !localEditing && (
+          <button
+            type="button"
+            onClick={handleEdit}
+            className="flex items-center gap-1 text-xs font-medium text-brand-ink hover:text-brand-ink min-h-[44px]"
+          >
+            <Edit className="w-3.5 h-3.5" /> Bearbeiten
+          </button>
+        )
+      }
     >
       {localEditing ? (
         <div className="space-y-1 divide-y divide-gray-100">
@@ -1745,7 +1814,9 @@ function AbrechnungSection({
             </select>
           </div>
           {saveError && (
-            <p className="text-xs text-red-600 bg-red-50 px-3 py-2 rounded">Fehler: {saveError}</p>
+            <p className="text-xs text-danger-800 bg-danger-100 px-3 py-2 rounded">
+              Fehler: {saveError}
+            </p>
           )}
           <div className="flex justify-end gap-2 px-4 py-3">
             <button
@@ -1767,24 +1838,6 @@ function AbrechnungSection({
         </div>
       ) : (
         <dl className="divide-y divide-gray-100">
-          <div className="flex justify-end px-4 pt-2">
-            <button
-              type="button"
-              onClick={() => {
-                setLocalData({
-                  krankenkasse: localKlient.krankenkasse ?? "",
-                  versicherungsnr: localKlient.versicherungsnr ?? "",
-                  pflegeGrad: localKlient.pflegeGrad ?? "",
-                  kostentraegerSelbstanteil: localKlient.kostentraegerSelbstanteil ?? "selbst",
-                  kostentraegerId: "",
-                });
-                setLocalEditing(true);
-              }}
-              className="flex items-center gap-1 text-xs font-medium text-brand-ink hover:text-brand-ink"
-            >
-              <Edit className="w-3.5 h-3.5" /> Bearbeiten
-            </button>
-          </div>
           {localKlient.krankenkasse && <Row label="Kasse" value={localKlient.krankenkasse} />}
           {localKlient.versicherungsnr && (
             <Row label="Vers.-Nr." value={localKlient.versicherungsnr} />
@@ -1867,13 +1920,9 @@ function VersorgungshistorieSection({ patientId }: { patientId: string }) {
     setIsLoading(true);
     setError(null);
     try {
-      const response = await fetch(`/api/v1/patients/${patientId}/care-history`, {
-        headers: getAuthHeaders(),
-      });
-      if (!response.ok) {
-        throw new Error("Failed to fetch care history");
-      }
-      const result = await response.json();
+      const result = await apiClient.get<{ data: CareHistory }>(
+        `/api/v1/patients/${patientId}/care-history`
+      );
       setHistory(result.data);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Unknown error");
@@ -1884,24 +1933,12 @@ function VersorgungshistorieSection({ patientId }: { patientId: string }) {
 
   const handleAdd = async () => {
     try {
-      const response = await fetch(`/api/v1/patients/${patientId}/care-interruptions`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          ...getAuthHeaders(),
-        },
-        body: JSON.stringify({
-          type: newType,
-          startDate,
-          endDate: endDate || null,
-          notes: notes || null,
-        }),
+      await apiClient.post(`/api/v1/patients/${patientId}/care-interruptions`, {
+        type: newType,
+        startDate,
+        endDate: endDate || null,
+        notes: notes || null,
       });
-
-      if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.error?.message || "Failed to create interruption");
-      }
 
       await fetchCareHistory();
       setIsAdding(false);
@@ -1918,18 +1955,7 @@ function VersorgungshistorieSection({ patientId }: { patientId: string }) {
     if (!confirm("Eintrag wirklich löschen?")) return;
 
     try {
-      const response = await fetch(
-        `/api/v1/patients/${patientId}/care-interruptions/${interruptionId}`,
-        {
-          method: "DELETE",
-          headers: getAuthHeaders(),
-        }
-      );
-
-      if (!response.ok) {
-        throw new Error("Failed to delete interruption");
-      }
-
+      await apiClient.delete(`/api/v1/patients/${patientId}/care-interruptions/${interruptionId}`);
       await fetchCareHistory();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to delete interruption");
@@ -1946,12 +1972,12 @@ function VersorgungshistorieSection({ patientId }: { patientId: string }) {
 
   if (error) {
     return (
-      <div className="text-red-600 text-sm bg-red-50 p-3 rounded-lg">
+      <div className="text-danger-800 text-sm bg-danger-100 p-3 rounded-lg">
         Fehler: {error}
         <button
           type="button"
           onClick={fetchCareHistory}
-          className="ml-2 underline text-red-700 hover:text-red-900"
+          className="ml-2 underline text-danger-700 hover:text-danger-900"
         >
           Neu laden
         </button>
@@ -2052,7 +2078,7 @@ function VersorgungshistorieSection({ patientId }: { patientId: string }) {
               <label htmlFor="interruption-start" className="block text-xs text-gray-500 mb-1">
                 Von
               </label>
-              <AivioDatePicker
+              <OraiDatePicker
                 value={startDate ? new Date(startDate) : null}
                 onChange={(date) => setStartDate(date ? date.toISOString().split("T")[0]! : "")}
               />
@@ -2061,7 +2087,7 @@ function VersorgungshistorieSection({ patientId }: { patientId: string }) {
               <label htmlFor="interruption-end" className="block text-xs text-gray-500 mb-1">
                 Bis (optional)
               </label>
-              <AivioDatePicker
+              <OraiDatePicker
                 value={endDate ? new Date(endDate) : null}
                 onChange={(date) => setEndDate(date ? date.toISOString().split("T")[0]! : "")}
                 placeholder="Leer = noch aktiv"
@@ -2314,7 +2340,7 @@ const DEMO_DOCUMENTS: Document[] = [
     id: "4",
     name: "Pflegeplanung_Q4_2024.pdf",
     category: "Pflegeplanung",
-    uploadedBy: "Pflegedienst Aivio",
+    uploadedBy: "Pflegedienst Orai",
     uploadedAt: "2024-10-01",
     size: "324 KB",
   },

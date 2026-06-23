@@ -3,18 +3,17 @@
 import { ToggleSwitch } from "@/components/ui/ToggleSwitch";
 import {
   type ContactType,
+  type ContactTypeGerman,
   type PatientContact,
   formatContactRelationship,
   usePatientContacts,
+  germanToEnglishContactType,
 } from "@/hooks/usePatientContacts";
 import { apiClient } from "@/lib/api/client";
-import { useId, useState } from "react";
+import { toast } from "@/components/ui/Toaster";
+import { useCallback, useEffect, useId, useState } from "react";
 
-interface Props {
-  patientId: string;
-}
-
-const CONTACT_TYPES: { id: ContactType; label: string }[] = [
+const CONTACT_TYPES: { id: ContactTypeGerman; label: string }[] = [
   { id: "angehörige", label: "Angehörige" },
   { id: "notfallkontakt", label: "Notfallkontakt" },
   { id: "betreuer", label: "Betreuer" },
@@ -22,27 +21,55 @@ const CONTACT_TYPES: { id: ContactType; label: string }[] = [
   { id: "gesetzlicher_betreuer", label: "Gesetzlicher Betreuer" },
 ];
 
-export function KontakteSection({ patientId }: Props) {
+interface Props {
+  patientId: string;
+  addTrigger?: boolean | null;
+  onAddTriggered?: () => void;
+}
+
+export function KontakteSection({ patientId, addTrigger, onAddTriggered }: Props) {
   const { contacts, isLoading, refetch } = usePatientContacts(patientId);
   const [isAdding, setIsAdding] = useState(false);
   const [editingContact, setEditingContact] = useState<PatientContact | null>(null);
 
+  useEffect(() => {
+    if (addTrigger) {
+      handleAdd();
+      onAddTriggered?.();
+    }
+  }, [addTrigger, onAddTriggered]);
+
+  const handleAdd = useCallback(() => {
+    setEditingContact(null);
+    setIsAdding(true);
+  }, []);
+
   const handleSave = async (contactData: Partial<PatientContact>) => {
     try {
+      const dataToSend = {
+        firstName: contactData.firstName,
+        lastName: contactData.lastName,
+        relationship: contactData.relationship
+          ? germanToEnglishContactType(contactData.relationship as ContactTypeGerman)
+          : "other",
+        phone: contactData.phone || undefined,
+        email: contactData.email || undefined,
+        notes: contactData.notes || undefined,
+      };
       if (editingContact) {
         await apiClient.patch(
           `/api/v1/patients/${patientId}/contacts/${editingContact.id}`,
-          contactData
+          dataToSend
         );
       } else {
-        await apiClient.post(`/api/v1/patients/${patientId}/contacts`, contactData);
+        await apiClient.post(`/api/v1/patients/${patientId}/contacts`, dataToSend);
       }
       await refetch();
       setIsAdding(false);
       setEditingContact(null);
     } catch (error) {
       console.error("Failed to save contact:", error);
-      alert("Speichern fehlgeschlagen");
+      toast.error("Speichern fehlgeschlagen");
     }
   };
 
@@ -64,31 +91,12 @@ export function KontakteSection({ patientId }: Props) {
     return (
       <div className="space-y-3">
         <div className="text-sm text-gray-500">Noch keine Kontakte eingetragen</div>
-        <button
-          type="button"
-          onClick={() => setIsAdding(true)}
-          className="flex items-center gap-1.5 text-xs font-semibold text-[var(--brand-ink)] hover:text-[var(--brand-ink)]"
-        >
-          <PlusIcon className="w-3.5 h-3.5" />
-          Kontakt
-        </button>
       </div>
     );
   }
 
   return (
     <div className="space-y-3">
-      {!editingContact && (
-        <button
-          type="button"
-          onClick={() => setIsAdding(true)}
-          className="flex items-center gap-1.5 text-xs font-semibold text-[var(--brand-ink)] hover:text-[var(--brand-ink)]"
-        >
-          <PlusIcon className="w-3.5 h-3.5" />
-          Kontakt
-        </button>
-      )}
-
       {isAdding && (
         <ContactForm
           contact={null}
@@ -127,9 +135,10 @@ export function KontakteSection({ patientId }: Props) {
                 <button
                   type="button"
                   onClick={() => handleEdit(contact)}
-                  className="text-xs font-medium text-[var(--brand-ink)] hover:text-[var(--brand-ink)]"
+                  className="text-xs font-medium text-[var(--brand-ink)] hover:text-[var(--brand-ink)] min-h-[44px] min-w-[44px] flex items-center justify-center p-2"
+                  aria-label="Kontakt bearbeiten"
                 >
-                  Bearbeiten
+                  ✏
                 </button>
               </div>
             )}
@@ -285,22 +294,22 @@ function ContactForm({
         <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide">Marker</p>
         <ToggleSwitch
           checked={formData.isEmergencyContact}
-          onCheckedChange={(v) => setFormData({ ...formData, isEmergencyContact: v })}
+          onCheckedChange={(v) => setFormData((prev) => ({ ...prev, isEmergencyContact: v }))}
           label="Notfallkontakt"
         />
         <ToggleSwitch
           checked={formData.isLegalGuardian}
-          onCheckedChange={(v) => setFormData({ ...formData, isLegalGuardian: v })}
+          onCheckedChange={(v) => setFormData((prev) => ({ ...prev, isLegalGuardian: v }))}
           label="Rechtlicher Betreuer"
         />
         <ToggleSwitch
           checked={formData.hasPowerOfAttorney}
-          onCheckedChange={(v) => setFormData({ ...formData, hasPowerOfAttorney: v })}
+          onCheckedChange={(v) => setFormData((prev) => ({ ...prev, hasPowerOfAttorney: v }))}
           label="Hat Vollmacht"
         />
         <ToggleSwitch
           checked={formData.isBillingRecipient}
-          onCheckedChange={(v) => setFormData({ ...formData, isBillingRecipient: v })}
+          onCheckedChange={(v) => setFormData((prev) => ({ ...prev, isBillingRecipient: v }))}
           label="Rechnungsempfänger (Selbstzahler)"
         />
       </div>

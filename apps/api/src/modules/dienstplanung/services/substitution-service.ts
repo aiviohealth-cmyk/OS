@@ -1,6 +1,6 @@
 // @ts-nocheck
-import { db } from "@aivio/db";
-import { and, availability, eq, isNull, ne, shifts, staff as staffTable } from "@aivio/db";
+import { db } from "@orai/db";
+import { and, availability, eq, isNull, ne, shifts, staff as staffTable } from "@orai/db";
 
 export type SubstitutionCandidate = {
   staffId: string;

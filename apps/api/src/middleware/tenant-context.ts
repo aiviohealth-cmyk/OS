@@ -1,6 +1,6 @@
-import { db } from "@aivio/db";
-import { userGroupMemberships } from "@aivio/db";
-import { and, eq } from "@aivio/db";
+import { db } from "@orai/db";
+import { userGroupMemberships } from "@orai/db";
+import { and, eq } from "@orai/db";
 
 export class ForbiddenError extends Error {
   statusCode = 403;

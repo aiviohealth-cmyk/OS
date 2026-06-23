@@ -9,12 +9,10 @@ import {
   Clock,
   Euro,
   FileText,
-  Home,
   LayoutGrid,
   Navigation,
   Settings,
   Stethoscope,
-  Truck,
   Users,
 } from "@/components/icons/lucide-compat";
 import { HierarchyDropdown } from "@/components/molecules/HierarchyDropdown";
@@ -95,10 +93,10 @@ const NAV_GROUPS: NavGroup[] = [
     label: "VERWALTUNG",
     items: [
       {
-        href: "/mitarbeitende",
-        label: "Mitarbeiter",
+        href: "/standorte/nutzerverwaltung",
+        label: "Mitarbeiter:innen",
         exact: false,
-        icon: <Home className="w-5 h-5 flex-shrink-0" />,
+        icon: <Users className="w-5 h-5 flex-shrink-0" />,
       },
       {
         href: "/dienstplanung",
@@ -120,7 +118,7 @@ const NAV_GROUPS: NavGroup[] = [
       },
       {
         href: "/settings/mein-pflegedienst",
-        label: "Einstellungen",
+        label: "Mein Pflegedienst",
         exact: false,
         icon: <Settings className="w-5 h-5 flex-shrink-0" />,
       },
@@ -134,10 +132,10 @@ const EXTENDED_NAV_GROUPS: NavGroup[] = [
     label: "VERWALTUNG",
     items: [
       {
-        href: "/mitarbeitende",
-        label: "Mitarbeiter",
+        href: "/standorte/nutzerverwaltung",
+        label: "Mitarbeiter:innen",
         exact: false,
-        icon: <Home className="w-5 h-5 flex-shrink-0" />,
+        icon: <Users className="w-5 h-5 flex-shrink-0" />,
       },
       {
         href: "/dienstplanung",
@@ -158,14 +156,8 @@ const EXTENDED_NAV_GROUPS: NavGroup[] = [
         icon: <BarChart3 className="w-5 h-5 flex-shrink-0" />,
       },
       {
-        href: "/fuhrpark",
-        label: "Fuhrpark",
-        exact: false,
-        icon: <Truck className="w-5 h-5 flex-shrink-0" />,
-      },
-      {
         href: "/settings/mein-pflegedienst",
-        label: "Einstellungen",
+        label: "Mein Pflegedienst",
         exact: false,
         icon: <Settings className="w-5 h-5 flex-shrink-0" />,
       },
@@ -297,7 +289,7 @@ export function MobileDrawer({ isOpen, onClose }: MobileDrawerProps) {
                           onClick={onClose}
                           className={`flex items-center h-11 px-4 text-sm font-medium transition-colors ${
                             active
-                              ? "bg-brand-mist text-brand-ink border-l-[3px] border-brand-ink"
+                              ? "bg-brand-mist text-brand-ink dark:text-gray-100 border-l-[3px] border-brand-ink"
                               : "text-gray-600 hover:bg-gray-50 border-l-[3px] border-transparent"
                           }`}
                         >

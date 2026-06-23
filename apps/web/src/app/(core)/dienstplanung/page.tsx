@@ -2,7 +2,7 @@ import { DienstplanungScreen } from "@/components/dienstplanung/DienstplanungScr
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Dienstplanung | Aivio Health",
+  title: "Dienstplanung | Orai Health",
 };
 
 export default function DienstplanungPage() {

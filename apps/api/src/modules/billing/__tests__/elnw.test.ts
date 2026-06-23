@@ -12,10 +12,13 @@ import {
   serviceRecords,
   staff,
   tenants,
-} from "@aivio/db";
-import type { TenantId } from "@aivio/db";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { StubElnwClearinghouse } from "../services/elnw-clearinghouse.js";
+} from "@orai/db";
+import type { TenantId } from "@orai/db";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import {
+  ArvatoClearinghouseAdapter,
+  StubElnwClearinghouse,
+} from "../services/elnw-clearinghouse.js";
 import { ElnwGenerator } from "../services/elnw-generator.js";
 import { ElnwSubmissionsService } from "../services/elnw-submissions.js";
 
@@ -200,7 +203,7 @@ describe("eLNW XML Generator + Clearinghouse Submission", () => {
       expect(submission.status).toBe("pending");
       expect(submission.referenceId).toMatch(/^STUB-/);
       expect(submission.xmlPayload).toContain("<ELNW");
-      expect(submission.clearinghouse).toBe("ncara");
+      expect(submission.clearinghouse).toBe("arvato");
     });
 
     it("skips resubmission when a pending record exists", async () => {
@@ -254,6 +257,192 @@ describe("eLNW XML Generator + Clearinghouse Submission", () => {
       expect(result.submitted).toBeGreaterThanOrEqual(1);
       expect(typeof result.skipped).toBe("number");
       expect(Array.isArray(result.errors)).toBe(true);
+    });
+  });
+
+  describe("ArvatoClearinghouseAdapter (skeleton)", () => {
+    const ARVATO_BASE_URL = "https://sandbox-ti-kim.arvato-systems.de/api/v1";
+    const ARVATO_API_KEY = "test-api-key";
+
+    it("constructs with baseUrl and apiKey", () => {
+      const adapter = new ArvatoClearinghouseAdapter({
+        baseUrl: ARVATO_BASE_URL,
+        apiKey: ARVATO_API_KEY,
+      });
+      expect(adapter).toBeDefined();
+    });
+
+    it("submits eLNW with correct headers and returns referenceId", async () => {
+      const mockResponse = {
+        referenceId: "ARVATO-REF-12345",
+        status: "pending" as const,
+        message: "Submission received",
+      };
+
+      global.fetch = vi.fn().mockResolvedValue({
+        ok: true,
+        json: async () => mockResponse,
+      });
+
+      const adapter = new ArvatoClearinghouseAdapter({
+        baseUrl: ARVATO_BASE_URL,
+        apiKey: ARVATO_API_KEY,
+      });
+
+      const result = await adapter.submitElnw("<ELNW/>", {
+        leistungserbringerIk: "111222333",
+        kostentraegerIk: "102111222",
+        versichertenNummer: "M123456789",
+        leistungszeitraumVon: "2026-04-01",
+        leistungszeitraumBis: "2026-04-30",
+      });
+
+      expect(result).toEqual({
+        referenceId: "ARVATO-REF-12345",
+        status: "pending",
+        message: "Submission received",
+      });
+      expect(global.fetch).toHaveBeenCalledWith(
+        `${ARVATO_BASE_URL}/submissions`,
+        expect.objectContaining({
+          method: "POST",
+          headers: expect.objectContaining({
+            "Content-Type": "application/xml",
+            "X-API-Key": ARVATO_API_KEY,
+            "X-Leistungserbringer-IK": "111222333",
+            "X-Kostentraeger-IK": "102111222",
+            "X-Versicherten-Nummer": "M123456789",
+            "X-Leistungszeitraum-Von": "2026-04-01",
+            "X-Leistungszeitraum-Bis": "2026-04-30",
+          }),
+          body: "<ELNW/>",
+        })
+      );
+    });
+
+    it("throws error on submission failure", async () => {
+      global.fetch = vi.fn().mockResolvedValue({
+        ok: false,
+        text: async () => "Invalid XML",
+      });
+
+      const adapter = new ArvatoClearinghouseAdapter({
+        baseUrl: ARVATO_BASE_URL,
+        apiKey: ARVATO_API_KEY,
+      });
+
+      await expect(
+        adapter.submitElnw("<INVALID/>", {
+          leistungserbringerIk: "111222333",
+          kostentraegerIk: "102111222",
+          versichertenNummer: "M123456789",
+          leistungszeitraumVon: "2026-04-01",
+          leistungszeitraumBis: "2026-04-30",
+        })
+      ).rejects.toThrow("arvato submission failed");
+    });
+
+    it("gets status with correct headers", async () => {
+      const mockStatus = {
+        referenceId: "ARVATO-REF-12345",
+        status: "accepted" as const,
+        message: "Accepted by clearinghouse",
+        updatedAt: "2026-04-10T12:00:00Z",
+      };
+
+      global.fetch = vi.fn().mockResolvedValue({
+        ok: true,
+        json: async () => mockStatus,
+      });
+
+      const adapter = new ArvatoClearinghouseAdapter({
+        baseUrl: ARVATO_BASE_URL,
+        apiKey: ARVATO_API_KEY,
+      });
+
+      const result = await adapter.getStatus("ARVATO-REF-12345");
+
+      expect(result).toEqual(mockStatus);
+      expect(global.fetch).toHaveBeenCalledWith(
+        `${ARVATO_BASE_URL}/submissions/ARVATO-REF-12345`,
+        expect.objectContaining({
+          method: "GET",
+          headers: expect.objectContaining({
+            "X-API-Key": ARVATO_API_KEY,
+          }),
+        })
+      );
+    });
+
+    it("throws error on status check failure", async () => {
+      global.fetch = vi.fn().mockResolvedValue({
+        ok: false,
+        text: async () => "Not found",
+      });
+
+      const adapter = new ArvatoClearinghouseAdapter({
+        baseUrl: ARVATO_BASE_URL,
+        apiKey: ARVATO_API_KEY,
+      });
+
+      await expect(adapter.getStatus("UNKNOWN")).rejects.toThrow("arvato status check failed");
+    });
+
+    it("implements exponential backoff on failure", async () => {
+      const mockError = new Error("Network error");
+      let callCount = 0;
+
+      global.fetch = vi.fn().mockImplementation(() => {
+        callCount++;
+        if (callCount <= 3) {
+          throw mockError;
+        }
+        return Promise.resolve({
+          ok: true,
+          json: async () => ({
+            referenceId: "ARVATO-REF-12345",
+            status: "pending",
+          }),
+        });
+      });
+
+      const adapter = new ArvatoClearinghouseAdapter({
+        baseUrl: ARVATO_BASE_URL,
+        apiKey: ARVATO_API_KEY,
+      });
+
+      const result = await adapter.submitElnw("<ELNW/>", {
+        leistungserbringerIk: "111222333",
+        kostentraegerIk: "102111222",
+        versichertenNummer: "M123456789",
+        leistungszeitraumVon: "2026-04-01",
+        leistungszeitraumBis: "2026-04-30",
+      });
+
+      expect(result.referenceId).toBe("ARVATO-REF-12345");
+      expect(callCount).toBe(4);
+    });
+
+    // Integration test placeholder - requires arvato sandbox credentials
+    // See GRAAAAAA-912 for credential tracking
+    it.skip("integration: submits real eLNW to arvato sandbox", async () => {
+      // Requires ARVATO_TI_KIM_API_KEY and ARVATO_TI_KIM_API_URL
+      // Skip in CI, run manually with credentials
+      const adapter = new ArvatoClearinghouseAdapter({
+        baseUrl: process.env.ARVATO_TI_KIM_API_URL!,
+        apiKey: process.env.ARVATO_TI_KIM_API_KEY!,
+      });
+
+      const result = await adapter.submitElnw("<ELNW/>", {
+        leistungserbringerIk: "111222333",
+        kostentraegerIk: "102111222",
+        versichertenNummer: "M123456789",
+        leistungszeitraumVon: "2026-04-01",
+        leistungszeitraumBis: "2026-04-30",
+      });
+
+      expect(result.referenceId).toBeDefined();
+      expect(result.status).toBe("pending");
     });
   });
 });

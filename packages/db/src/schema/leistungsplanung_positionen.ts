@@ -1,9 +1,16 @@
-import { integer, pgTable, text, timestamp } from "drizzle-orm/pg-core";
+import { integer, pgEnum, pgTable, text, timestamp } from "drizzle-orm/pg-core";
 import { frequencyEnum } from "./contract_leistungen.js";
 import { unitTypeEnum } from "./estimates.js";
 import { leistungskomplexe } from "./leistungskomplexe.js";
 import { leistungsplanungen } from "./leistungsplanungen.js";
 import { tenants } from "./tenants.js";
+
+export const kostentraegerEnum = pgEnum("kostentraeger", [
+  "sgb_xi",
+  "sgb_v",
+  "sgb_xii",
+  "selbstzahler",
+]);
 
 export const leistungsplanungPositionen = pgTable("leistungsplanung_positionen", {
   id: text("id").primaryKey().default("gen_random_uuid()"),
@@ -22,6 +29,7 @@ export const leistungsplanungPositionen = pgTable("leistungsplanung_positionen",
   unitsPerPeriod: integer("units_per_period").notNull().default(1),
   priceCents: integer("price_cents").notNull().default(0),
   position: integer("position").notNull().default(0),
+  kostentraeger: kostentraegerEnum("kostentraeger").notNull().default("sgb_xi"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });

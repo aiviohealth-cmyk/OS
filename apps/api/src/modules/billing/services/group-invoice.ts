@@ -1,6 +1,6 @@
 // @ts-nocheck
-import { billingClaims, db, invoices, tenantGroups, tenants } from "@aivio/db";
-import { and, eq, gte, inArray, lte, sql } from "@aivio/db";
+import { billingClaims, db, invoices, tenantGroups, tenants } from "@orai/db";
+import { and, eq, gte, inArray, lte, sql } from "@orai/db";
 
 export type YearMonth = `${number}-${string}`;
 

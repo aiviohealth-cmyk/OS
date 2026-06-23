@@ -1,4 +1,4 @@
-import { createTenantDb, eq, tenants } from "@aivio/db";
+import { createTenantDb, eq, tenants } from "@orai/db";
 import type { FastifyReply, FastifyRequest } from "fastify";
 
 export async function registerListTenantsRoute(fastify: any) {

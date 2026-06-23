@@ -55,14 +55,16 @@ async function withExponentialBackoff<T>(fn: () => Promise<T>): Promise<T> {
 }
 
 /**
- * nCara Solutions Cloud connector.
+ * nCara Solutions Cloud connector (DEPRECATED).
  *
  * Architecture (from ADR GRAAAAAA-761):
- *   AIvio → nCara REST/XML API → nCara KIM/TI → Pflegekassen
+ *   Orai → nCara REST/XML API → nCara KIM/TI → Pflegekassen
  *
- * nCara is §105-zertifiziert and handles the KIM transport layer on behalf of AIvio.
+ * nCara is §105-zertifiziert and handles the KIM transport layer on behalf of Orai.
  * Sandbox base URL: https://sandbox.ncara.de/api/v1
  * Production base URL: https://api.ncara.de/api/v1
+ *
+ * @deprecated nCara is deprecated in favor of arvato Systems (TI KIM). See GRAAAAAA-908.
  */
 export class NClearinghouseConnector implements IElnwClearinghouse {
   private readonly baseUrl: string;
@@ -153,7 +155,103 @@ export class NClearinghouseConnector implements IElnwClearinghouse {
 }
 
 /**
- * Sandbox stub used in tests and when no nCara credentials are configured.
+ * arvato Systems TI KIM connector (Phase 1).
+ *
+ * Architecture:
+ *   Orai → arvato TI KIM API → KIM/TI → Pflegekassen
+ *
+ * arvato Systems is §105-zertifiziert and handles the KIM transport layer on behalf of Orai.
+ * This is a skeleton implementation awaiting sandbox credentials (GRAAAAAA-912).
+ *
+ * @see GRAAAAAA-908 (ADR for arvato decision)
+ * @see GRAAAAAA-912 (Sandbox credentials tracking)
+ */
+export class ArvatoClearinghouseAdapter implements IElnwClearinghouse {
+  private readonly baseUrl: string;
+  private readonly apiKey: string;
+
+  constructor(opts: { baseUrl: string; apiKey: string }) {
+    this.baseUrl = opts.baseUrl.replace(/\/$/, "");
+    this.apiKey = opts.apiKey;
+  }
+
+  async submitElnw(
+    xml: string,
+    metadata: {
+      leistungserbringerIk: string;
+      kostentraegerIk: string;
+      versichertenNummer: string;
+      leistungszeitraumVon: string;
+      leistungszeitraumBis: string;
+    }
+  ): Promise<SubmissionResult> {
+    return withExponentialBackoff(async () => {
+      const res = await fetch(`${this.baseUrl}/submissions`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/xml",
+          "X-API-Key": this.apiKey,
+          "X-Leistungserbringer-IK": metadata.leistungserbringerIk,
+          "X-Kostentraeger-IK": metadata.kostentraegerIk,
+          "X-Versicherten-Nummer": metadata.versichertenNummer,
+          "X-Leistungszeitraum-Von": metadata.leistungszeitraumVon,
+          "X-Leistungszeitraum-Bis": metadata.leistungszeitraumBis,
+        },
+        body: xml,
+      });
+
+      if (!res.ok) {
+        const body = await res.text().catch(() => "");
+        throw new Error(`arvato submission failed (HTTP ${res.status}): ${body}`);
+      }
+
+      const data = (await res.json()) as {
+        referenceId: string;
+        status: "pending" | "accepted" | "rejected";
+        message?: string;
+      };
+
+      return {
+        referenceId: data.referenceId,
+        status: data.status,
+        message: data.message,
+      };
+    });
+  }
+
+  async getStatus(referenceId: string): Promise<SubmissionStatus> {
+    return withExponentialBackoff(async () => {
+      const res = await fetch(`${this.baseUrl}/submissions/${encodeURIComponent(referenceId)}`, {
+        method: "GET",
+        headers: {
+          "X-API-Key": this.apiKey,
+        },
+      });
+
+      if (!res.ok) {
+        const body = await res.text().catch(() => "");
+        throw new Error(`arvato status check failed (HTTP ${res.status}): ${body}`);
+      }
+
+      const data = (await res.json()) as {
+        referenceId: string;
+        status: "pending" | "accepted" | "rejected" | "timeout";
+        message?: string;
+        updatedAt?: string;
+      };
+
+      return {
+        referenceId: data.referenceId,
+        status: data.status,
+        message: data.message,
+        updatedAt: data.updatedAt,
+      };
+    });
+  }
+}
+
+/**
+ * Sandbox stub used in tests and when no credentials are configured.
  * Simulates deterministic acceptance after the first poll.
  */
 export class StubElnwClearinghouse implements IElnwClearinghouse {
@@ -181,20 +279,46 @@ export class StubElnwClearinghouse implements IElnwClearinghouse {
 }
 
 function buildConnector(): IElnwClearinghouse {
-  const apiKey = process.env.NCARA_API_KEY;
-  const clientId = process.env.NCARA_CLIENT_ID;
-  const baseUrl =
-    process.env.NCARA_BASE_URL ??
-    (process.env.NODE_ENV === "production"
-      ? "https://api.ncara.de/api/v1"
-      : "https://sandbox.ncara.de/api/v1");
+  const provider = process.env.ELNW_PROVIDER ?? "arvato";
 
-  if (!apiKey || !clientId) {
-    console.warn("[eLNW] NCARA_API_KEY or NCARA_CLIENT_ID not set — using stub clearinghouse");
-    return new StubElnwClearinghouse();
+  if (provider === "arvato") {
+    const apiKey = process.env.ARVATO_TI_KIM_API_KEY;
+    const baseUrl =
+      process.env.ARVATO_TI_KIM_API_URL ??
+      (process.env.NODE_ENV === "production"
+        ? "https://ti-kim.arvato-systems.de/api/v1"
+        : "https://sandbox-ti-kim.arvato-systems.de/api/v1");
+
+    if (!apiKey) {
+      console.warn("[eLNW] ARVATO_TI_KIM_API_KEY not set — using stub clearinghouse");
+      return new StubElnwClearinghouse();
+    }
+
+    return new ArvatoClearinghouseAdapter({ baseUrl, apiKey });
   }
 
-  return new NClearinghouseConnector({ baseUrl, apiKey, clientId });
+  if (provider === "ncara") {
+    console.warn(
+      "[eLNW] ELNW_PROVIDER=ncara is deprecated. Switch to ELNW_PROVIDER=arvato. See GRAAAAAA-908."
+    );
+    const apiKey = process.env.NCARA_API_KEY;
+    const clientId = process.env.NCARA_CLIENT_ID;
+    const baseUrl =
+      process.env.NCARA_BASE_URL ??
+      (process.env.NODE_ENV === "production"
+        ? "https://api.ncara.de/api/v1"
+        : "https://sandbox.ncara.de/api/v1");
+
+    if (!apiKey || !clientId) {
+      console.warn("[eLNW] NCARA_API_KEY or NCARA_CLIENT_ID not set — using stub clearinghouse");
+      return new StubElnwClearinghouse();
+    }
+
+    return new NClearinghouseConnector({ baseUrl, apiKey, clientId });
+  }
+
+  console.warn("[eLNW] Unknown ELNW_PROVIDER, defaulting to stub");
+  return new StubElnwClearinghouse();
 }
 
 export const elnwClearinghouse: IElnwClearinghouse = buildConnector();

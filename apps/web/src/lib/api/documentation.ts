@@ -45,6 +45,20 @@ export interface SisAssessmentListItem {
   updatedAt: string;
 }
 
+export interface CarePlan {
+  id: string;
+  tenantId: string;
+  patientId: string;
+  sisAssessmentId?: string;
+  status: "entwurf" | "aktiv" | "abgeschlossen" | "archiviert";
+  validFrom: string;
+  validTo?: string;
+  content: Record<string, unknown>;
+  createdBy: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export async function getSisAssessmentsByPatientId(
   patientId: string
 ): Promise<SisAssessmentListItem[]> {
@@ -60,6 +74,12 @@ export async function getSisAssessmentsByPatientId(
     createdAt: assessment.createdAt,
     updatedAt: assessment.createdAt,
   }));
+}
+
+export async function getActiveCarePlans(patientId: string): Promise<CarePlan[]> {
+  const response = await apiClient.get(`/v1/patients/${patientId}/care-plans/active`);
+  const json = (response as any).data || response;
+  return Array.isArray(json) ? json : [];
 }
 
 export class DocumentationClient {

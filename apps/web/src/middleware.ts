@@ -25,7 +25,7 @@ export function middleware(request: NextRequest) {
     pathname.startsWith("/manifest") ||
     pathname === "/logo.png" ||
     pathname === "/lebendiger-ring.png" ||
-    pathname === "/wordmark-aivio-care-white.png"
+    pathname === "/wordmark-orai-care-white.png"
   ) {
     return NextResponse.next();
   }

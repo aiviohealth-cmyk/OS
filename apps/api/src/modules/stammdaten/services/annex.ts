@@ -1,5 +1,5 @@
-import { type TenantId, annexAuditLog, contracts, createTenantDb } from "@aivio/db";
-import { and, desc, eq } from "@aivio/db";
+import { type TenantId, annexAuditLog, contracts, createTenantDb } from "@orai/db";
+import { and, desc, eq } from "@orai/db";
 
 export type AnnexType = "A" | "B" | "C" | "D";
 

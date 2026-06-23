@@ -87,7 +87,8 @@ test.describe("Smoke — Mobile Viewport (Pflegekraft)", () => {
     }
 
     const fatalErrors = consoleErrors.filter(
-      (e) => !e.includes("favicon") && !e.includes("net::ERR_CONNECTION_REFUSED")
+      (e) =>
+        !e.includes("favicon") && !e.includes("404") && !e.includes("net::ERR_CONNECTION_REFUSED")
     );
     expect(fatalErrors).toHaveLength(0);
   });

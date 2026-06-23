@@ -55,15 +55,15 @@ type MeasuresDerived = Array<{
 }>;
 
 const RISK_COLORS: Record<RiskLevel, string> = {
-  niedrig: "bg-green-100 text-green-800 border-green-300",
-  mittel: "bg-yellow-100 text-yellow-800 border-yellow-300",
-  hoch: "bg-red-100 text-red-800 border-red-300",
+  niedrig: "bg-success-100 text-success-800 border-success-300",
+  mittel: "bg-warning-100 text-warning-800 border-warning-300",
+  hoch: "bg-danger-100 text-danger-800 border-danger-300",
 };
 
 const RISK_BADGE: Record<RiskLevel, string> = {
-  niedrig: "bg-green-100 text-green-700",
-  mittel: "bg-yellow-100 text-yellow-700",
-  hoch: "bg-red-100 text-red-700",
+  niedrig: "bg-success-100 text-success-700",
+  mittel: "bg-warning-100 text-warning-700",
+  hoch: "bg-danger-100 text-danger-700",
 };
 
 interface SisActiveProps {
@@ -152,12 +152,12 @@ export function SisActive({ patientId }: SisActiveProps) {
       <OfflineIndicator isOnline={isOnline} />
 
       {success && (
-        <div className="p-3 bg-green-100 border border-green-400 text-green-800 rounded-lg text-sm">
+        <div className="p-3 bg-success-100 border border-success-400 text-success-800 rounded-lg text-sm">
           SIS-Assessment gespeichert
         </div>
       )}
       {error && (
-        <div className="p-3 bg-red-100 border border-red-400 text-red-700 rounded-lg text-sm">
+        <div className="p-3 bg-danger-100 border border-danger-400 text-danger-700 rounded-lg text-sm">
           {error}
         </div>
       )}
@@ -226,9 +226,9 @@ export function SisActive({ patientId }: SisActiveProps) {
             key={field.id}
             className={`bg-white rounded-xl border p-4 ${
               data.risk === "hoch"
-                ? "border-red-200"
+                ? "border-danger-200"
                 : data.risk === "mittel"
-                  ? "border-yellow-200"
+                  ? "border-warning-200"
                   : "border-gray-200"
             }`}
           >

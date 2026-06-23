@@ -1,4 +1,4 @@
-import { and, db, eq, gte, isNull, lte, shifts, staff } from "@aivio/db";
+import { and, db, eq, gte, isNull, lte, shifts, staff } from "@orai/db";
 // @ts-nocheck
 import type { FastifyInstance } from "fastify";
 import { detectConflicts } from "../services/conflict-detector.js";

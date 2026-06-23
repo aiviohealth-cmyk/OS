@@ -1,134 +1,172 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { db } from "@orai/db";
+import { doctorsDirectory } from "@orai/db";
+import { eq, sql } from "drizzle-orm";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 describe("Doctors Directory Search", () => {
-  describe("KBV Fallback Logic", () => {
-    it("should use KBV API results when available", async () => {
-      // Mock KBV API response
-      const mockKBVResponse = {
-        ergebnisse: [
-          {
-            lanr: "123456789",
-            bsnr: "987654321",
-            nachname: "Müller",
-            vorname: "Thomas",
-            fachgebiet: "Allgemeinmedizin",
-            praxisName: "Dr. Müller Praxis",
-            strasse: "Hauptstr. 1",
-            plz: "10115",
-            ort: "Berlin",
-            telefon: "030-12345678",
-          },
-        ],
-      };
+  const testDoctors = [
+    {
+      lanr: "111111111",
+      bsnr: "222222222",
+      vorname: "Max",
+      nachname: "Mustermann",
+      fachgebiet: "Allgemeinmedizin",
+      praxisName: "Praxis Mustermann",
+      street: "Hauptstr. 1",
+      postalCode: "10115",
+      city: "Berlin",
+      phone: "030-12345678",
+      bundesland: "Berlin",
+    },
+    {
+      lanr: "333333333",
+      bsnr: "444444444",
+      vorname: "Erika",
+      nachname: "Musterfrau",
+      fachgebiet: "Kardiologie",
+      praxisName: "Kardiologie Musterfrau",
+      street: "Berliner Str. 10",
+      postalCode: "80331",
+      city: "München",
+      phone: "089-87654321",
+      bundesland: "Bayern",
+    },
+    {
+      lanr: "555555555",
+      bsnr: "666666666",
+      vorname: "Hans",
+      nachname: "Arzt",
+      fachgebiet: "Pädiatrie",
+      praxisName: "Kinderarztpraxis",
+      street: "Musterweg 5",
+      postalCode: "10115",
+      city: "Berlin",
+      phone: "030-11111111",
+      bundesland: "Berlin",
+    },
+  ];
 
-      // Simulate KBV API success
-      const normalized = normalizeKBVResponse(mockKBVResponse);
+  beforeAll(async () => {
+    await db
+      .delete(doctorsDirectory)
+      .where(sql`lanr IN (${testDoctors[0].lanr}, ${testDoctors[1].lanr}, ${testDoctors[2].lanr})`);
+    await db.insert(doctorsDirectory).values(testDoctors);
+  });
 
-      expect(normalized).toHaveLength(1);
-      expect(normalized[0]).toMatchObject({
-        lanr: "123456789",
-        bsnr: "987654321",
-        nachname: "Müller",
-        vorname: "Thomas",
-        fachgebiet: "Allgemeinmedizin",
-        praxisName: "Dr. Müller Praxis",
-        street: "Hauptstr. 1",
-        postalCode: "10115",
-        city: "Berlin",
-        phone: "030-12345678",
-      });
+  afterAll(async () => {
+    await db
+      .delete(doctorsDirectory)
+      .where(sql`lanr IN (${testDoctors[0].lanr}, ${testDoctors[1].lanr}, ${testDoctors[2].lanr})`);
+  });
+
+  describe("Search by Name", () => {
+    it("should find doctor by last name", async () => {
+      const results = await db
+        .select()
+        .from(doctorsDirectory)
+        .where(sql`nachname LIKE ${"%Mustermann"}`)
+        .limit(10);
+
+      expect(results).toHaveLength(1);
+      expect(results[0].nachname).toBe("Mustermann");
+      expect(results[0].vorname).toBe("Max");
     });
 
-    it("should fall back to local search when KBV API fails", async () => {
-      // Simulate KBV API timeout/5xx error
-      const kbvError = new Error("KBV API timeout");
+    it("should find doctor by first name", async () => {
+      const results = await db
+        .select()
+        .from(doctorsDirectory)
+        .where(sql`vorname LIKE ${"%Erika"}`)
+        .limit(10);
 
-      // When KBV fails, local search should be attempted
-      expect(kbvError).toBeDefined();
-      // Local fallback would be triggered in actual implementation
+      expect(results).toHaveLength(1);
+      expect(results[0].nachname).toBe("Musterfrau");
+      expect(results[0].vorname).toBe("Erika");
     });
 
-    it("should return empty array when KBV returns no results", () => {
-      const emptyResponse = { ergebnisse: [] };
-      const normalized = normalizeKBVResponse(emptyResponse);
+    it("should handle partial matches", async () => {
+      const results = await db
+        .select()
+        .from(doctorsDirectory)
+        .where(sql`nachname ILIKE ${"%arzt"}`)
+        .limit(10);
 
-      expect(normalized).toHaveLength(0);
-    });
-
-    it("should handle malformed KBV response gracefully", () => {
-      const malformedResponse = { data: [] }; // Missing ergebnisse
-      const normalized = normalizeKBVResponse(malformedResponse);
-
-      expect(normalized).toHaveLength(0);
-    });
-
-    it("should limit KBV results to 10", () => {
-      const manyResults = {
-        ergebnisse: Array.from({ length: 15 }).map((_, i) => ({
-          lanr: `${i}`,
-          nachname: `Doctor ${i}`,
-          vorname: "Test",
-        })),
-      };
-
-      const normalized = normalizeKBVResponse(manyResults);
-
-      expect(normalized.length).toBeLessThanOrEqual(10);
+      expect(results.length).toBeGreaterThanOrEqual(1);
     });
   });
 
-  describe("Local Search Fallback", () => {
-    it("should build correct ILIKE pattern for name search", () => {
-      const searchQuery = "müller";
-      const ilikePattern = `%${searchQuery}%`;
+  describe("Search by Postal Code", () => {
+    it("should find doctors by postal code", async () => {
+      const results = await db
+        .select()
+        .from(doctorsDirectory)
+        .where(eq(doctorsDirectory.postalCode, "10115"))
+        .limit(10);
 
-      expect(ilikePattern).toBe("%müller%");
-      expect(ilikePattern).toContain("müller");
+      expect(results.length).toBeGreaterThanOrEqual(2);
+      for (const r of results) {
+        expect(r.postalCode).toBe("10115");
+      }
     });
 
-    it("should handle postal code filter correctly", () => {
-      const plz = "10115";
-      const plzFilter = { plz };
+    it("should return empty for non-existent postal code", async () => {
+      const results = await db
+        .select()
+        .from(doctorsDirectory)
+        .where(eq(doctorsDirectory.postalCode, "99999"))
+        .limit(10);
 
-      expect(plzFilter.plz).toBe("10115");
+      expect(results).toHaveLength(0);
+    });
+  });
+
+  describe("Search by Specialty", () => {
+    it("should find doctor by specialty", async () => {
+      const results = await db
+        .select()
+        .from(doctorsDirectory)
+        .where(sql`fachgebiet LIKE ${"%Kardiologie"}`)
+        .limit(10);
+
+      // Seed data (migration 0085) also contains Kardiologie doctors
+      expect(results.length).toBeGreaterThanOrEqual(1);
+      expect(results.every((r) => r.fachgebiet === "Kardiologie")).toBe(true);
     });
 
-    it("should handle specialty filter correctly", () => {
-      const fachgebiet = "Allgemeinmedizin";
-      const specialtyFilter = { fachgebiet };
+    it("should handle case-insensitive search", async () => {
+      const results = await db
+        .select()
+        .from(doctorsDirectory)
+        .where(sql`LOWER(fachgebiet) LIKE ${"%kardiologie"}`)
+        .limit(10);
 
-      expect(specialtyFilter.fachgebiet).toBe("Allgemeinmedizin");
+      // Seed data (migration 0085) also contains Kardiologie doctors
+      expect(results.length).toBeGreaterThanOrEqual(1);
     });
+  });
 
-    it("should combine multiple filters", () => {
-      const filters = {
-        q: "müller",
-        plz: "10115",
-        fachgebiet: "Allgemeinmedizin",
-      };
+  describe("Combined Filters", () => {
+    it("should combine name and postal code filters", async () => {
+      const results = await db
+        .select()
+        .from(doctorsDirectory)
+        .where(
+          sql`${doctorsDirectory.postalCode} = ${"10115"} AND ${doctorsDirectory.nachname} LIKE ${"%mann"}`
+        )
+        .limit(10);
 
-      expect(filters.q).toBe("müller");
-      expect(filters.plz).toBe("10115");
-      expect(filters.fachgebiet).toBe("Allgemeinmedizin");
+      expect(results).toHaveLength(1);
+      expect(results[0].nachname).toBe("Mustermann");
+      expect(results[0].postalCode).toBe("10115");
+    });
+  });
+
+  describe("Result Ordering", () => {
+    it("should respect LIMIT clause", async () => {
+      const limit = 2;
+      const results = await db.select().from(doctorsDirectory).limit(limit);
+
+      expect(results.length).toBeLessThanOrEqual(limit);
     });
   });
 });
-
-function normalizeKBVResponse(data: any): any[] {
-  if (!data || !data.ergebnisse || !Array.isArray(data.ergebnisse)) {
-    return [];
-  }
-
-  return data.ergebnisse.slice(0, 10).map((item: any) => ({
-    lanr: item.lanr || null,
-    bsnr: item.bsnr || null,
-    nachname: item.nachname || "",
-    vorname: item.vorname || null,
-    fachgebiet: item.fachgebiet || null,
-    praxisName: item.praxisName || null,
-    street: item.strasse || null,
-    postalCode: item.plz || null,
-    city: item.ort || null,
-    phone: item.telefon || null,
-  }));
-}

@@ -6,7 +6,7 @@ import {
   eq,
   sessionTranscriptionChunks,
   sessions,
-} from "@aivio/db";
+} from "@orai/db";
 import type {
   OfflineSessionItem,
   SessionRelease,

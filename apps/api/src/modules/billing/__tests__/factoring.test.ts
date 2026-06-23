@@ -12,8 +12,8 @@ import {
   patients,
   tenantConfig,
   tenants,
-} from "@aivio/db";
-import type { TenantId } from "@aivio/db";
+} from "@orai/db";
+import type { TenantId } from "@orai/db";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { NullFactoringConnector } from "../services/factoring-connector.js";
 import { FACTORING_DAYS_OPTIONS, FactoringService } from "../services/factoring.js";

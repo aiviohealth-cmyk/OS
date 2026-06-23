@@ -2,9 +2,9 @@ import { randomBytes } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { db } from "@aivio/db";
-import { emailSequenceEnrollments, emailSequenceLogs } from "@aivio/db";
-import { and, eq, lte } from "@aivio/db";
+import { db } from "@orai/db";
+import { emailSequenceEnrollments, emailSequenceLogs } from "@orai/db";
+import { and, eq, lte } from "@orai/db";
 
 const MAX_RETRIES = 3;
 import {
@@ -29,7 +29,7 @@ const TEMPLATES: Record<number, string> = {
 };
 
 function getApiUrl(): string {
-  return process.env["API_URL"] ?? "https://api.aivio.health";
+  return process.env["API_URL"] ?? "https://api.orai.care";
 }
 
 function buildTemplateHtml(
@@ -137,8 +137,8 @@ export class EmailDispatchService {
           openToken,
           unsubToken,
           sequenceEntry.utmCampaign
-            ? `https://aivio.health${getCtaPath(log.sequenceDay)}`
-            : "https://aivio.health"
+            ? `https://orai.care${getCtaPath(log.sequenceDay)}`
+            : "https://orai.care"
         );
 
         await sendSequenceEmail({
@@ -228,5 +228,5 @@ function getCtaPath(day: number): string {
 }
 
 function getCtaDestination(day: number): string {
-  return `https://aivio.health${getCtaPath(day)}`;
+  return `https://orai.care${getCtaPath(day)}`;
 }

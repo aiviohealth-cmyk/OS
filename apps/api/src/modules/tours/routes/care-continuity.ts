@@ -1,6 +1,6 @@
 import type { FastifyRequest, FastifyReply } from "fastify";
-import { db } from "@aivio/db";
-import { careContinuity } from "@aivio/db";
+import { db } from "@orai/db";
+import { careContinuity } from "@orai/db";
 import { eq, and } from "drizzle-orm";
 import { EventsService } from "../../events/service.js";
 

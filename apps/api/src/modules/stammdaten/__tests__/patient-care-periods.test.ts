@@ -1,13 +1,5 @@
-import {
-  asTenantId,
-  db,
-  eq,
-  kostentraeger,
-  patientCarePeriods,
-  patients,
-  tenants,
-} from "@aivio/db";
-import type { TenantId } from "@aivio/db";
+import { asTenantId, db, eq, kostentraeger, patientCarePeriods, patients, tenants } from "@orai/db";
+import type { TenantId } from "@orai/db";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { PatientCarePeriodsService } from "../services/patient-care-periods.js";
 

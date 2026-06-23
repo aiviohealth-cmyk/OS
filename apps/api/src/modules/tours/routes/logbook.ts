@@ -1,4 +1,4 @@
-import { and, db, desc, eq, sql, staff, vehicleLogbook, vehicles } from "@aivio/db";
+import { and, db, desc, eq, sql, staff, vehicleLogbook, vehicles } from "@orai/db";
 import type { FastifyInstance } from "fastify";
 
 const LOGBOOK_FIELDS = {

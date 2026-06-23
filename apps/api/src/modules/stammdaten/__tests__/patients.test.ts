@@ -1,5 +1,5 @@
-import { asTenantId, db, eq, kostentraeger, tenants } from "@aivio/db";
-import type { TenantId } from "@aivio/db";
+import { asTenantId, db, eq, kostentraeger, tenants } from "@orai/db";
+import type { TenantId } from "@orai/db";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { PatientCreate } from "../../../schemas/stammdaten.js";
 import { PatientsService } from "../services/patients.js";

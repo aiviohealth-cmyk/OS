@@ -1,5 +1,5 @@
-import { db, leistungsplanungPositionen, patients, unverplanteLeistungen } from "@aivio/db";
-import { and, eq } from "@aivio/db";
+import { db, leistungsplanungPositionen, patients, unverplanteLeistungen } from "@orai/db";
+import { and, eq } from "@orai/db";
 
 // SGB XI §36 Sachleistungen 2024 (Cent/Monat)
 const SGB_XI_36: Record<string, number> = {

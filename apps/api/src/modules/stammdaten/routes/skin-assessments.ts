@@ -1,7 +1,7 @@
 import type { FastifyRequest, FastifyReply } from "fastify";
 import { eq, and, desc } from "drizzle-orm";
-import { db, skinAssessments, skinPhotos, caregiverEducation } from "@aivio/db";
-import type { NewSkinAssessment, NewSkinPhoto, NewCaregiverEducation } from "@aivio/db";
+import { db, skinAssessments, skinPhotos, caregiverEducation } from "@orai/db";
+import type { NewSkinAssessment, NewSkinPhoto, NewCaregiverEducation } from "@orai/db";
 
 export async function registerSkinAssessmentsRoutes(fastify: any) {
   const basePath = "/api/v1/stammdaten/patients/:patientId/skin-assessments";

@@ -18,6 +18,7 @@ function ConfirmResetPasswordForm() {
 
   const token = searchParams.get("token");
   const email = searchParams.get("email");
+  const method = searchParams.get("method"); // 'email' or 'code'
 
   useEffect(() => {
     if (!token || !email) {
@@ -110,7 +111,9 @@ function ConfirmResetPasswordForm() {
             Neues Passwort festlegen
           </h1>
           <p className="text-sm text-gray-500 text-center">
-            Bitte geben Sie Ihr neues Passwort ein.
+            {method === "code"
+              ? "Nach erfolgreicher Code-Prüfung können Sie nun Ihr Passwort zurücksetzen."
+              : "Bitte geben Sie Ihr neues Passwort ein."}
           </p>
         </div>
 
@@ -170,7 +173,7 @@ function ConfirmResetPasswordForm() {
         </form>
 
         <p className="text-center text-xs text-gray-400 mt-4">
-          Aivio Health · DSGVO-konform · Daten in der EU
+          Orai Health · DSGVO-konform · Daten in der EU
         </p>
       </div>
     </main>

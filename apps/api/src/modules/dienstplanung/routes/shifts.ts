@@ -10,7 +10,7 @@ import {
   lte,
   shifts as shiftsTable,
   tours,
-} from "@aivio/db";
+} from "@orai/db";
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import { detectConflicts } from "../services/conflict-detector.js";

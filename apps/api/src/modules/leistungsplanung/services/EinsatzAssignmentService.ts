@@ -4,8 +4,8 @@ import {
   einsatzLeistungen,
   leistungsplanungen,
   unverplanteLeistungen,
-} from "@aivio/db";
-import { and, desc, eq, inArray, notInArray } from "@aivio/db";
+} from "@orai/db";
+import { and, desc, eq, inArray, notInArray } from "@orai/db";
 
 export type EinsatzAssignmentInput = {
   einsaetze: Array<{

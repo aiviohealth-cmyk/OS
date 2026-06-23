@@ -4,8 +4,8 @@ import {
   privatleistungen,
   tenantLeistungskomplexOverrides,
   unverplanteLeistungen,
-} from "@aivio/db";
-import { and, asc, eq } from "@aivio/db";
+} from "@orai/db";
+import { and, asc, eq } from "@orai/db";
 
 export type CreateUnverplanteLeistungInput = {
   leistungsplanungId: string;

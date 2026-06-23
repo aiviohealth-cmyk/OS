@@ -24,7 +24,7 @@ import { UnplannedPanel } from "./UnplannedPanel";
 import { VisitDragCard } from "./VisitDragCard";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { LayoutGrid, List } from "@/components/icons/lucide-compat";
-import { AivioDatePicker } from "@/components/ui/AivioDatePicker";
+import { OraiDatePicker } from "@/components/ui/OraiDatePicker";
 
 const UNPLANNED_ID = "unplanned";
 
@@ -202,7 +202,7 @@ export function PlanningBoard() {
               onChange={(v) => setViewMode(v as "list" | "grid")}
             />
             <div>
-              <AivioDatePicker
+              <OraiDatePicker
                 label="Planungsdatum"
                 value={new Date(selectedDate)}
                 onChange={(date) => date && setSelectedDate(date.toISOString().slice(0, 10))}

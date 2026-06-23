@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import type { FastifyInstance } from "fastify";
-import { careTransitions, db, eq, tenants, patients, kostentraeger } from "@aivio/db";
+import { careTransitions, db, eq, tenants, patients, kostentraeger } from "@orai/db";
 import { createTestServer } from "../../../test-utils";
 
 const mockUserId = "user-123";

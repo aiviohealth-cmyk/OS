@@ -1,4 +1,4 @@
-import { type TenantId, createTenantDb, docTemplates } from "@aivio/db";
+import { type TenantId, createTenantDb, docTemplates } from "@orai/db";
 
 export class DocTemplatesService {
   private tenantId: TenantId;

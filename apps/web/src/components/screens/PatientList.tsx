@@ -49,8 +49,12 @@ const PatientListImpl: React.FC<PatientListProps> = ({ onPatientSelect }) => {
           <p className="text-caption text-gray-600 dark:text-gray-400">
             {filteredPatients.length} von {patients.length} Patienten
           </p>
-          <Button size="sm" onClick={() => setShowAddForm(!showAddForm)}>
-            + Klient
+          <Button
+            size="sm"
+            onClick={() => setShowAddForm(!showAddForm)}
+            aria-label="Neuen Klienten anlegen"
+          >
+            +
           </Button>
         </div>
 

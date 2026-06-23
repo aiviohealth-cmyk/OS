@@ -19,6 +19,7 @@ import {
   getUnverplanteLeistungen,
   getVertraegeSummary,
   removeUnverplanteLeistung,
+  updateUnverplanteLeistung,
 } from "@/lib/api/leistungsplanung";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
@@ -85,6 +86,18 @@ export function useRemoveUnverplanteLeistung(patientId: string, planId: string) 
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (id: string) => removeUnverplanteLeistung(patientId, planId, id),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["unverplante", patientId, planId] });
+      qc.invalidateQueries({ queryKey: ["live-budget", patientId, planId] });
+    },
+  });
+}
+
+export function useUpdateUnverplanteLeistung(patientId: string, planId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, input }: { id: string; input: Partial<AddUnverplanteLeistungInput> }) =>
+      updateUnverplanteLeistung(patientId, planId, id, input),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["unverplante", patientId, planId] });
       qc.invalidateQueries({ queryKey: ["live-budget", patientId, planId] });

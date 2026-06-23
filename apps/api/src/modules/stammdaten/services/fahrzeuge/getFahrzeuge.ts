@@ -1,4 +1,4 @@
-import { and, db, eq, vehicles } from "@aivio/db";
+import { and, db, eq, vehicles } from "@orai/db";
 import type { SQL } from "drizzle-orm";
 
 export async function getFahrzeuge({

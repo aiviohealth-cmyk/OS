@@ -1,5 +1,5 @@
 // @ts-nocheck
-import { db } from "@aivio/db";
+import { db } from "@orai/db";
 import {
   and,
   availability,
@@ -11,8 +11,8 @@ import {
   shiftTemplates,
   shifts,
   staff,
-} from "@aivio/db";
-import type { Shift } from "@aivio/db";
+} from "@orai/db";
+import type { Shift } from "@orai/db";
 import { detectConflicts } from "./conflict-detector.js";
 
 type GenerateOptions = { year: number; month: number; dryRun?: boolean };

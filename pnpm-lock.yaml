@@ -42,9 +42,6 @@ importers:
 
   apps/api:
     dependencies:
-      '@aivio/db':
-        specifier: workspace:*
-        version: link:../../packages/db
       '@anthropic-ai/sdk':
         specifier: ^0.36.0
         version: 0.36.3
@@ -78,6 +75,9 @@ importers:
       '@opentelemetry/api':
         specifier: ^1.9.0
         version: 1.9.1
+      '@orai/db':
+        specifier: workspace:*
+        version: link:../../packages/db
       '@sentry/node':
         specifier: ^8.42.0
         version: 8.55.1
@@ -139,9 +139,6 @@ importers:
 
   apps/web:
     dependencies:
-      '@aivio/db':
-        specifier: workspace:*
-        version: link:../../packages/db
       '@aivio/ui':
         specifier: workspace:*
         version: link:../../packages/ui
@@ -154,6 +151,9 @@ importers:
       '@dnd-kit/utilities':
         specifier: ^3.2.2
         version: 3.2.2(react@19.2.5)
+      '@orai/db':
+        specifier: workspace:*
+        version: link:../../packages/db
       '@radix-ui/react-checkbox':
         specifier: ^1.1.4
         version: 1.3.3(@types/react-dom@19.2.3(@types/react@19.2.14))(@types/react@19.2.14)(react-dom@19.2.5(react@19.2.5))(react@19.2.5)
@@ -226,6 +226,9 @@ importers:
       sonner:
         specifier: ^1.7.1
         version: 1.7.4(react-dom@19.2.5(react@19.2.5))(react@19.2.5)
+      tailwind-merge:
+        specifier: ^2.6.0
+        version: 2.6.1
       uuid:
         specifier: ^11.0.0
         version: 11.1.1
@@ -287,6 +290,9 @@ importers:
       drizzle-orm:
         specifier: ^0.45.2
         version: 0.45.2(@opentelemetry/api@1.9.1)(@types/pg@8.6.1)(gel@2.2.0)(postgres@3.4.9)
+      playwright:
+        specifier: ^1.49.0
+        version: 1.59.1
       postgres:
         specifier: ^3.4.5
         version: 3.4.9
@@ -5419,6 +5425,9 @@ packages:
   tagged-tag@1.0.0:
     resolution: {integrity: sha512-yEFYrVhod+hdNyx7g5Bnkkb0G6si8HJurOoOEgC8B/O0uXLHlaey/65KRv6cuWBNhBgHKAROVpc7QyYqE5gFng==}
     engines: {node: '>=20'}
+
+  tailwind-merge@2.6.1:
+    resolution: {integrity: sha512-Oo6tHdpZsGpkKG88HJ8RR1rg/RdnEkQEfMoEk2x1XRI3F1AxeU+ijRXpiVUF4UbLfcxxRGw6TbUINKYdWVsQTQ==}
 
   tailwindcss@3.4.19:
     resolution: {integrity: sha512-3ofp+LL8E+pK/JuPLPggVAIaEuhvIz4qNcf3nA1Xn2o/7fb7s/TYpHhwGDv1ZU3PkBluUVaF8PyCHcm48cKLWQ==}
@@ -11395,6 +11404,8 @@ snapshots:
   symbol-tree@3.2.4: {}
 
   tagged-tag@1.0.0: {}
+
+  tailwind-merge@2.6.1: {}
 
   tailwindcss@3.4.19(tsx@4.21.0)(yaml@2.9.0):
     dependencies:

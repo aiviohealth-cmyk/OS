@@ -2,7 +2,8 @@
 
 import { type Doctor, formatDoctorName, useDoctors } from "@/hooks/useDoctors";
 import { apiClient } from "@/lib/api/client";
-import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 function PlusIcon({ className }: { className?: string }) {
   return (
@@ -47,9 +48,11 @@ interface DoctorDirectoryResult {
 
 interface Props {
   clientId: string;
+  addTrigger?: boolean;
+  onAddTriggered?: () => void;
 }
 
-export function ÄrzteSection({ clientId }: Props) {
+export function ÄrzteSection({ clientId, addTrigger, onAddTriggered }: Props) {
   const { doctors, isLoading, refetch } = useDoctors();
   const [showModal, setShowModal] = useState(false);
   const [selectedDoctor, setSelectedDoctor] = useState<Doctor | null>(null);
@@ -60,10 +63,10 @@ export function ÄrzteSection({ clientId }: Props) {
     setShowModal(true);
   };
 
-  const handleAdd = () => {
+  const handleAdd = useCallback(() => {
     setSelectedDoctor(null);
     setShowModal(true);
-  };
+  }, []);
 
   const handleCloseModal = () => {
     setShowModal(false);
@@ -85,24 +88,19 @@ export function ÄrzteSection({ clientId }: Props) {
     }
   };
 
+  useEffect(() => {
+    if (addTrigger) {
+      handleAdd();
+      onAddTriggered?.();
+    }
+  }, [addTrigger, handleAdd, onAddTriggered]);
+
   if (isLoading) {
     return <div className="text-sm text-gray-500">Ärzte werden geladen…</div>;
   }
 
   return (
     <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
-      <div className="px-4 py-3 border-b border-gray-100 flex items-center justify-between">
-        <h3 className="text-sm font-semibold text-gray-700">Ärzte</h3>
-        <button
-          type="button"
-          onClick={handleAdd}
-          className="flex items-center gap-1.5 bg-[var(--brand-ink)] text-white text-xs font-semibold px-3 py-1.5 rounded-lg hover:bg-[var(--brand-slate)] transition-colors"
-        >
-          <PlusIcon className="w-3.5 h-3.5" />
-          Arzt
-        </button>
-      </div>
-
       {deleteError && <p className="px-4 py-2 text-xs text-red-600 bg-red-50">{deleteError}</p>}
 
       <div className="divide-y divide-gray-100">
@@ -110,7 +108,7 @@ export function ÄrzteSection({ clientId }: Props) {
           <div className="px-4 py-8 text-center">
             <p className="text-sm text-gray-500">Keine Ärzte eingetragen</p>
             <p className="text-xs text-gray-400 mt-1">
-              Klicken Sie auf "Arzt hinzufügen" um einen neuen Arzt zu erfassen
+              Klicken Sie auf "+" um einen neuen Arzt zu erfassen
             </p>
           </div>
         ) : (
@@ -130,16 +128,18 @@ export function ÄrzteSection({ clientId }: Props) {
                 <button
                   type="button"
                   onClick={() => handleEdit(doctor)}
-                  className="text-xs text-[var(--brand-ink)] hover:text-[var(--brand-ink)] font-medium"
+                  className="text-xs text-[var(--brand-ink)] hover:text-[var(--brand-ink)] font-medium min-h-[44px] min-w-[44px] flex items-center justify-center p-2"
+                  aria-label="Arzt bearbeiten"
                 >
-                  Bearbeiten
+                  ✏
                 </button>
                 <button
                   type="button"
                   onClick={() => handleDelete(doctor.id)}
-                  className="text-xs text-red-600 hover:text-red-700 font-medium"
+                  className="text-xs text-red-600 hover:text-red-700 font-medium min-h-[44px] min-w-[44px] flex items-center justify-center p-2"
+                  aria-label="Arzt löschen"
                 >
-                  Löschen
+                  🗑
                 </button>
               </div>
             </div>
@@ -147,14 +147,16 @@ export function ÄrzteSection({ clientId }: Props) {
         )}
       </div>
 
-      {showModal && (
-        <DoctorModal
-          patientId={clientId}
-          initialData={selectedDoctor}
-          onClose={handleCloseModal}
-          onSuccess={handleSaveSuccess}
-        />
-      )}
+      {showModal &&
+        createPortal(
+          <DoctorModal
+            patientId={clientId}
+            initialData={selectedDoctor}
+            onClose={handleCloseModal}
+            onSuccess={handleSaveSuccess}
+          />,
+          document.body
+        )}
     </div>
   );
 }
@@ -340,7 +342,16 @@ function DoctorModal({ patientId, initialData, onClose, onSuccess }: DoctorModal
                 )}
 
                 {searchQuery.length >= 2 && searchResults.length === 0 && !isSearching && (
-                  <p className="mt-2 text-sm text-gray-500">Keine Ärzte gefunden</p>
+                  <div className="mt-2">
+                    <p className="text-sm text-gray-500 mb-3">Keine Ärzte gefunden</p>
+                    <button
+                      type="button"
+                      onClick={() => setShowManualForm(true)}
+                      className="text-sm font-medium text-[var(--brand-ink)] border border-[var(--brand-ink)] rounded-lg px-4 py-3 min-h-[44px] hover:bg-gray-50 transition-colors"
+                    >
+                      Arzt manuell eingeben
+                    </button>
+                  </div>
                 )}
               </div>
 
@@ -348,7 +359,7 @@ function DoctorModal({ patientId, initialData, onClose, onSuccess }: DoctorModal
                 <button
                   type="button"
                   onClick={() => setShowManualForm(true)}
-                  className="text-sm text-[var(--brand-ink)] hover:text-[var(--brand-ink)] font-medium"
+                  className="text-sm font-medium text-[var(--brand-ink)] border border-[var(--brand-ink)] rounded-lg px-4 py-3 min-h-[44px] hover:bg-gray-50 transition-colors"
                 >
                   Arzt manuell eingeben
                 </button>
@@ -364,7 +375,7 @@ function DoctorModal({ patientId, initialData, onClose, onSuccess }: DoctorModal
                     className="block text-sm font-medium text-gray-700 mb-1"
                     htmlFor="firstName"
                   >
-                    Vorname *
+                    Vorname
                   </label>
                   <input
                     id="firstName"
@@ -421,105 +432,133 @@ function DoctorModal({ patientId, initialData, onClose, onSuccess }: DoctorModal
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1" htmlFor="street">
-                    Straße
-                  </label>
-                  <input
-                    id="street"
-                    type="text"
-                    value={formData.street}
-                    onChange={(e) => setFormData({ ...formData, street: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-[var(--brand-ink)]"
-                  />
-                </div>
-                <div className="grid grid-cols-2 gap-2">
+              <div className="border-t border-gray-100 pt-4">
+                <p className="text-xs font-semibold text-gray-600 uppercase tracking-wide mb-3">
+                  Adresse
+                </p>
+                <div className="grid grid-cols-2 gap-4">
                   <div>
                     <label
                       className="block text-sm font-medium text-gray-700 mb-1"
-                      htmlFor="postalCode"
+                      htmlFor="street"
                     >
-                      PLZ
+                      Straße
                     </label>
                     <input
-                      id="postalCode"
+                      id="street"
                       type="text"
-                      value={formData.postalCode}
-                      onChange={(e) => setFormData({ ...formData, postalCode: e.target.value })}
+                      value={formData.street}
+                      onChange={(e) => setFormData({ ...formData, street: e.target.value })}
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-[var(--brand-ink)]"
+                    />
+                  </div>
+                  <div className="grid grid-cols-2 gap-2">
+                    <div>
+                      <label
+                        className="block text-sm font-medium text-gray-700 mb-1"
+                        htmlFor="postalCode"
+                      >
+                        PLZ
+                      </label>
+                      <input
+                        id="postalCode"
+                        type="text"
+                        value={formData.postalCode}
+                        onChange={(e) => setFormData({ ...formData, postalCode: e.target.value })}
+                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-[var(--brand-ink)]"
+                      />
+                    </div>
+                    <div>
+                      <label
+                        className="block text-sm font-medium text-gray-700 mb-1"
+                        htmlFor="city"
+                      >
+                        Ort
+                      </label>
+                      <input
+                        id="city"
+                        type="text"
+                        value={formData.city}
+                        onChange={(e) => setFormData({ ...formData, city: e.target.value })}
+                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-[var(--brand-ink)]"
+                      />
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="border-t border-gray-100 pt-4">
+                <p className="text-xs font-semibold text-gray-600 uppercase tracking-wide mb-3">
+                  Kontakt
+                </p>
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1" htmlFor="phone">
+                      Telefon
+                    </label>
+                    <input
+                      id="phone"
+                      type="tel"
+                      value={formData.phone}
+                      onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                       className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-[var(--brand-ink)]"
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1" htmlFor="city">
-                      Ort
+                    <label className="block text-sm font-medium text-gray-700 mb-1" htmlFor="email">
+                      Email
                     </label>
                     <input
-                      id="city"
-                      type="text"
-                      value={formData.city}
-                      onChange={(e) => setFormData({ ...formData, city: e.target.value })}
+                      id="email"
+                      type="email"
+                      value={formData.email}
+                      onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                       className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-[var(--brand-ink)]"
                     />
                   </div>
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1" htmlFor="phone">
-                    Telefon
-                  </label>
-                  <input
-                    id="phone"
-                    type="tel"
-                    value={formData.phone}
-                    onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-[var(--brand-ink)]"
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1" htmlFor="email">
-                    Email
-                  </label>
-                  <input
-                    id="email"
-                    type="email"
-                    value={formData.email}
-                    onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-[var(--brand-ink)]"
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1" htmlFor="lanr">
-                    LANR
-                  </label>
-                  <input
-                    id="lanr"
-                    type="text"
-                    value={formData.lanr}
-                    onChange={(e) => setFormData({ ...formData, lanr: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-[var(--brand-ink)]"
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1" htmlFor="bsnr">
-                    BSNR
-                  </label>
-                  <input
-                    id="bsnr"
-                    type="text"
-                    value={formData.bsnr}
-                    onChange={(e) => setFormData({ ...formData, bsnr: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-[var(--brand-ink)]"
-                  />
+              <div className="border-t border-gray-100 pt-4">
+                <p className="text-xs font-semibold text-gray-600 uppercase tracking-wide mb-3">
+                  Abrechnung
+                </p>
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1" htmlFor="lanr">
+                      LANR{" "}
+                      <span className="text-gray-500 text-xs font-normal">
+                        (Lebenslange Arztnummer)
+                      </span>
+                    </label>
+                    <input
+                      id="lanr"
+                      type="text"
+                      value={formData.lanr}
+                      onChange={(e) => setFormData({ ...formData, lanr: e.target.value })}
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-[var(--brand-ink)]"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1" htmlFor="bsnr">
+                      BSNR{" "}
+                      <span className="text-gray-500 text-xs font-normal">
+                        (Betriebsstättennummer)
+                      </span>
+                    </label>
+                    <input
+                      id="bsnr"
+                      type="text"
+                      value={formData.bsnr}
+                      onChange={(e) => setFormData({ ...formData, bsnr: e.target.value })}
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-[var(--brand-ink)]"
+                    />
+                  </div>
                 </div>
               </div>
 
               {saveError && <p className="text-xs text-red-600 mt-2">{saveError}</p>}
+              <p className="text-xs text-gray-500 mb-3">* Pflichtfeld</p>
               <div className="flex justify-end gap-3 pt-4">
                 <button
                   type="button"

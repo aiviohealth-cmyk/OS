@@ -1,7 +1,7 @@
 // @ts-nocheck
-import { db } from "@aivio/db";
-import { type DocumentSignature, documentSignatures } from "@aivio/db";
-import { and, eq } from "@aivio/db";
+import { db } from "@orai/db";
+import { type DocumentSignature, documentSignatures } from "@orai/db";
+import { and, eq } from "@orai/db";
 
 type CreateInput = {
   documentType: "estimate" | "pflegevertrag" | "leistungsnachweis";

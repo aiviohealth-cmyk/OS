@@ -107,7 +107,7 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Build packages
-        run: pnpm build --filter=@aivio/db
+        run: pnpm build --filter=@orai/db
 
       - name: Run migrations
         run: cd packages/db && pnpm run db:migrate

@@ -14,7 +14,7 @@ import {
   lte,
   or,
   patients,
-} from "@aivio/db";
+} from "@orai/db";
 import type {
   AbrechnungPrecheckRequest,
   AbrechnungPrecheckResult,

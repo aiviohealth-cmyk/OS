@@ -1,11 +1,21 @@
 {
-  "name": "@aivio/db",
+  "name": "@orai/db",
   "version": "0.0.1",
   "private": true,
-  "description": "Aivio Database – Drizzle ORM + PostgreSQL 16 with RLS",
+  "description": "Orai Database – Drizzle ORM + PostgreSQL 16 with RLS",
   "type": "module",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./gkvData": {
+      "import": "./dist/gkvData.js",
+      "types": "./dist/gkvData.d.ts"
+    }
+  },
   "scripts": {
     "build": "tsc --project tsconfig.json",
     "dev": "tsc --watch",
@@ -18,10 +28,13 @@
     "seed-test-accounts": "pnpm dlx tsx src/seed-test-accounts.ts",
     "seed-staging": "pnpm dlx tsx src/seed-staging.ts",
     "seed-dienstplanung": "pnpm dlx tsx src/seeds/dienstplanung-demo.ts",
-    "seed-board-demo": "pnpm dlx tsx src/seeds/board-demo.ts"
+    "seed-board-demo": "pnpm dlx tsx src/seeds/board-demo.ts",
+    "db:crawl-kbv": "tsx src/seed/kbv-api-crawler.ts",
+    "db:import-kbv": "tsx src/seed/kbv-bulk-import.ts import"
   },
   "dependencies": {
     "drizzle-orm": "^0.45.2",
+    "playwright": "^1.49.0",
     "postgres": "^3.4.5"
   },
   "devDependencies": {

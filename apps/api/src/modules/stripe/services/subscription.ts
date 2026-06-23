@@ -1,4 +1,4 @@
-import { db, eq, tenants } from "@aivio/db";
+import { db, eq, tenants } from "@orai/db";
 import { getStripeClient } from "./stripe-client.js";
 
 const GRACE_PERIOD_DAYS = 7;
@@ -163,7 +163,7 @@ export class SubscriptionService {
       name: tenant.name,
       metadata: {
         tenantId,
-        aivio_env: process.env["NODE_ENV"] ?? "production",
+        orai_env: process.env["NODE_ENV"] ?? "production",
       },
     });
 

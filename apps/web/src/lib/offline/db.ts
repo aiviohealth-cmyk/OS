@@ -12,7 +12,7 @@ interface OfflineDocEntry {
   lastError?: string;
 }
 
-const DB_NAME = "aivio_offline";
+const DB_NAME = "orai_offline";
 const DB_VERSION = 1;
 const STORE_NAME = "doc_entries";
 

@@ -1,7 +1,7 @@
 "use client";
 
 import { useToast } from "@/components/ui/Toaster";
-import { AivioDatePicker } from "@/components/ui/AivioDatePicker";
+import { OraiDatePicker } from "@/components/ui/OraiDatePicker";
 import { useEffect, useState } from "react";
 import { ClipboardList, User } from "lucide-react";
 import { ReassessmentBadge } from "./ReassessmentBadge";
@@ -304,7 +304,7 @@ export function DemenzBiografieTab({ patientId }: { patientId: string }) {
                   >
                     Datum
                   </label>
-                  <AivioDatePicker
+                  <OraiDatePicker
                     value={
                       assessmentForm.assessment_date
                         ? new Date(assessmentForm.assessment_date)

@@ -92,7 +92,7 @@ export function PflegegradVerlauf({ patientId }: PflegegradVerlaufProps) {
 
   if (error) {
     return (
-      <div className="text-sm text-red-600 bg-red-50 p-3 rounded-lg">
+      <div className="text-sm text-danger-800 bg-danger-100 p-3 rounded-lg">
         Fehler beim Laden der Pflegegrad-Historie
       </div>
     );
@@ -110,10 +110,10 @@ export function PflegegradVerlauf({ patientId }: PflegegradVerlaufProps) {
         <button
           type="button"
           onClick={() => handleOpenModal()}
-          className="flex items-center gap-1.5 px-3 py-1.5 bg-[var(--brand-ink)] text-white text-xs font-semibold rounded-lg hover:bg-[var(--brand-slate)] transition-colors"
+          className="flex items-center justify-center gap-1.5 px-3 py-1.5 bg-[var(--brand-ink)] text-white text-xs font-semibold rounded-lg hover:bg-[var(--brand-slate)] transition-colors min-h-[44px] min-w-[44px]"
+          aria-label="Pflegegrad hinzufügen"
         >
           <span className="text-lg leading-none">+</span>
-          Pflegegrad
         </button>
       </div>
 
