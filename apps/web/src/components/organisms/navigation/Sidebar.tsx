@@ -177,7 +177,7 @@ export function Sidebar() {
   const pathname = usePathname();
   const { user } = useAuth();
   const { activeTenant } = useTenant();
-  const [isExpanded, setIsExpanded] = useState(false);
+  const [isExpanded, setIsExpanded] = useState(true);
   const [isOnline, setIsOnline] = useState(true);
   const [pingMs, setPingMs] = useState<number | null>(null);
 
@@ -186,14 +186,6 @@ export function Sidebar() {
 
   const mandantName = activeTenant?.name || "Pflegedienst";
   const mandantInitials = getMandantInitials(mandantName);
-
-  const handleMouseEnter = () => {
-    setIsExpanded(true);
-  };
-
-  const handleMouseLeave = () => {
-    setIsExpanded(false);
-  };
 
   // Online status ping
   useEffect(() => {
