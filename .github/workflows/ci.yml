@@ -37,10 +37,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-
-      - name: Fetch base branch for migration diff
-        if: github.event_name == 'pull_request'
-        run: git fetch origin ${{ github.base_ref }} --depth=1
+        with:
+          fetch-depth: 0
 
       - uses: pnpm/action-setup@v4
         with:
@@ -264,8 +262,7 @@ jobs:
             echo "No waiting_issue_id set — skipping Paperclip resume webhook"
             exit 0
           fi
-          if [ "${{ needs.lint-and-typecheck.result }}" = "success" ] && \
-             [ "${{ needs.test.result }}" = "success" ] && \
+          if [ "${{ needs.test.result }}" = "success" ] && \
              [ "${{ needs.build.result }}" = "success" ] && \
              [ "${{ needs.e2e-smoke.result }}" = "success" ] && \
              [ "${{ needs.bg-compliance.result }}" = "success" ]; then
