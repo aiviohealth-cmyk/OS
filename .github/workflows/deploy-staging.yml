@@ -215,6 +215,17 @@ jobs:
             -n orai-staging \
             --dry-run=client -o yaml | kubectl apply -f -
 
+          # Cleanup: remove stale aivio-staging ingress if it routes staging.orai.care
+          # Root cause of GRAAAAAA-7754: ab12f707 deploy created aivio-ingress in
+          # aivio-staging with host staging.orai.care; subsequent orai-staging deploys
+          # never removed it, causing Traefik to route traffic to the old pods.
+          OLD_HOSTS=$(kubectl get ingress aivio-ingress -n aivio-staging \
+            -o jsonpath='{.spec.rules[*].host}' 2>/dev/null || echo "")
+          if echo "$OLD_HOSTS" | grep -q "staging.orai.care"; then
+            echo "Deleting stale aivio-ingress in aivio-staging (was routing staging.orai.care to old pods)"
+            kubectl delete ingress aivio-ingress -n aivio-staging
+          fi
+
           # Apply manifests (updates image refs in deployment spec)
           envsubst < /opt/aivio/k8s/staging/api.yaml | kubectl apply -f -
           envsubst < /opt/aivio/k8s/staging/web.yaml | kubectl apply -f -
@@ -441,3 +452,4 @@ jobs:
             -d "$PAYLOAD" \
             && echo "Paperclip board notification sent" \
             || echo "Paperclip board notification failed (non-blocking)"
+
