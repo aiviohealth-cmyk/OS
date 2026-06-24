@@ -1,16 +1,16 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: aivio-api
-  namespace: aivio-production
+  name: orai-api
+  namespace: orai-production
   labels:
-    app: aivio-api
+    app: orai-api
     environment: production
 spec:
   replicas: 2
   selector:
     matchLabels:
-      app: aivio-api
+      app: orai-api
   strategy:
     type: RollingUpdate
     rollingUpdate:
@@ -19,7 +19,7 @@ spec:
   template:
     metadata:
       labels:
-        app: aivio-api
+        app: orai-api
         environment: production
     spec:
       imagePullSecrets:
@@ -44,12 +44,12 @@ spec:
             - name: DATABASE_URL
               valueFrom:
                 secretKeyRef:
-                  name: aivio-secrets
+                  name: orai-secrets
                   key: database-url
             - name: JWT_SECRET
               valueFrom:
                 secretKeyRef:
-                  name: aivio-secrets
+                  name: orai-secrets
                   key: jwt-secret
             - name: SMTP_HOST
               value: smtp.sendgrid.net
@@ -60,14 +60,14 @@ spec:
             - name: SMTP_PASS
               valueFrom:
                 secretKeyRef:
-                  name: aivio-secrets
+                  name: orai-secrets
                   key: sendgrid-api-key
             - name: SMTP_FROM
               value: noreply@orai.care
             - name: SENDGRID_API_KEY
               valueFrom:
                 secretKeyRef:
-                  name: aivio-secrets
+                  name: orai-secrets
                   key: sendgrid-api-key
           readinessProbe:
             httpGet:
@@ -92,11 +92,11 @@ spec:
 apiVersion: v1
 kind: Service
 metadata:
-  name: aivio-api
-  namespace: aivio-production
+  name: orai-api
+  namespace: orai-production
 spec:
   selector:
-    app: aivio-api
+    app: orai-api
   ports:
     - port: 3001
       targetPort: 3001

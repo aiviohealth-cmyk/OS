@@ -2,7 +2,7 @@ apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
   name: aivio-ingress
-  namespace: aivio-staging
+  namespace: orai-staging
   annotations:
     kubernetes.io/ingress.class: traefik
     cert-manager.io/cluster-issuer: letsencrypt-prod
@@ -10,7 +10,7 @@ spec:
   tls:
     - hosts:
         - staging.orai.care
-      secretName: aivio-staging-tls
+      secretName: orai-staging-tls
   rules:
     - host: staging.orai.care
       http:
@@ -19,41 +19,41 @@ spec:
             pathType: Prefix
             backend:
               service:
-                name: aivio-api
+                name: orai-api
                 port:
                   number: 3001
           - path: /v1
             pathType: Prefix
             backend:
               service:
-                name: aivio-api
+                name: orai-api
                 port:
                   number: 3001
           - path: /health
             pathType: Exact
             backend:
               service:
-                name: aivio-api
+                name: orai-api
                 port:
                   number: 3001
           - path: /healthz
             pathType: Exact
             backend:
               service:
-                name: aivio-api
+                name: orai-api
                 port:
                   number: 3001
           - path: /readyz
             pathType: Exact
             backend:
               service:
-                name: aivio-api
+                name: orai-api
                 port:
                   number: 3001
           - path: /
             pathType: Prefix
             backend:
               service:
-                name: aivio-web
+                name: orai-web
                 port:
                   number: 3000

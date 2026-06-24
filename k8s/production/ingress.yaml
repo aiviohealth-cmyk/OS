@@ -1,12 +1,12 @@
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
-  name: aivio-ingress
-  namespace: aivio-production
+  name: orai-ingress
+  namespace: orai-production
   annotations:
     kubernetes.io/ingress.class: traefik
     cert-manager.io/cluster-issuer: letsencrypt-prod
-    traefik.ingress.kubernetes.io/router.middlewares: aivio-production-redirect-https@kubernetescrd
+    traefik.ingress.kubernetes.io/router.middlewares: orai-production-redirect-https@kubernetescrd
 spec:
   tls:
     - hosts:
@@ -15,7 +15,7 @@ spec:
         - app.orai.care
         - api.orai.care
         - orai.care
-      secretName: aivio-production-tls
+      secretName: orai-production-tls
   rules:
     - host: api.aivio.health
       http:
@@ -24,7 +24,7 @@ spec:
             pathType: Prefix
             backend:
               service:
-                name: aivio-api
+                name: orai-api
                 port:
                   number: 3001
     - host: app.aivio.health
@@ -34,7 +34,7 @@ spec:
             pathType: Prefix
             backend:
               service:
-                name: aivio-web
+                name: orai-web
                 port:
                   number: 3000
     - host: api.orai.care
@@ -44,7 +44,7 @@ spec:
             pathType: Prefix
             backend:
               service:
-                name: aivio-api
+                name: orai-api
                 port:
                   number: 3001
     - host: app.orai.care
@@ -54,7 +54,7 @@ spec:
             pathType: Prefix
             backend:
               service:
-                name: aivio-web
+                name: orai-web
                 port:
                   number: 3000
     - host: orai.care
@@ -64,6 +64,6 @@ spec:
             pathType: Prefix
             backend:
               service:
-                name: aivio-web
+                name: orai-web
                 port:
                   number: 3000

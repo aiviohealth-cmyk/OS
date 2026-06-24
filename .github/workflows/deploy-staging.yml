@@ -72,7 +72,7 @@ jobs:
           context: .
           file: apps/api/Dockerfile
           push: true
-          tags: ${{ env.IMAGE_PREFIX }}/aivio-api:staging-${{ github.sha }}
+          tags: ${{ env.IMAGE_PREFIX }}/orai-api:staging-${{ github.sha }}
           build-args: CACHE_BUST=${{ github.sha }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
@@ -83,7 +83,7 @@ jobs:
           context: .
           file: apps/web/Dockerfile
           push: true
-          tags: ${{ env.IMAGE_PREFIX }}/aivio-web:staging-${{ github.sha }}
+          tags: ${{ env.IMAGE_PREFIX }}/orai-web:staging-${{ github.sha }}
           build-args: |
             NEXT_PUBLIC_API_URL=https://staging.orai.care
             NEXT_PUBLIC_APP_NAME=Orai
@@ -121,8 +121,8 @@ jobs:
         run: |
           set -e
           IMAGE_TAG="staging-${{ github.sha }}"
-          API_IMAGE="${{ env.IMAGE_PREFIX }}/aivio-api:${IMAGE_TAG}"
-          WEB_IMAGE="${{ env.IMAGE_PREFIX }}/aivio-web:${IMAGE_TAG}"
+          API_IMAGE="${{ env.IMAGE_PREFIX }}/orai-api:${IMAGE_TAG}"
+          WEB_IMAGE="${{ env.IMAGE_PREFIX }}/orai-web:${IMAGE_TAG}"
           DEPLOY_SHA="${{ github.sha }}"
           DEPLOY_REF="${{ github.ref_name }}"
 
@@ -143,28 +143,28 @@ jobs:
           set -e
 
           if [ -n "${SENDGRID_API_KEY}" ]; then
-            kubectl patch secret aivio-secrets -n aivio-staging \
+            kubectl patch secret orai-secrets -n orai-staging \
               --type=json \
               -p="[{\"op\":\"add\",\"path\":\"/data/sendgrid-api-key\",\"value\":\"$(echo -n "${SENDGRID_API_KEY}" | base64 -w 0)\"}]"
           fi
 
           if [ -n "${STRIPE_SECRET_KEY}" ]; then
-            kubectl patch secret aivio-secrets -n aivio-staging \
+            kubectl patch secret orai-secrets -n orai-staging \
               --type=json \
               -p="[{\"op\":\"add\",\"path\":\"/data/stripe-secret-key\",\"value\":\"$(echo -n "${STRIPE_SECRET_KEY}" | base64 -w 0)\"}]"
           fi
           if [ -n "${STRIPE_WEBHOOK_SECRET}" ]; then
-            kubectl patch secret aivio-secrets -n aivio-staging \
+            kubectl patch secret orai-secrets -n orai-staging \
               --type=json \
               -p="[{\"op\":\"add\",\"path\":\"/data/stripe-webhook-secret\",\"value\":\"$(echo -n "${STRIPE_WEBHOOK_SECRET}" | base64 -w 0)\"}]"
           fi
           if [ -n "${STRIPE_MONTHLY_PRICE_ID}" ]; then
-            kubectl patch secret aivio-secrets -n aivio-staging \
+            kubectl patch secret orai-secrets -n orai-staging \
               --type=json \
               -p="[{\"op\":\"add\",\"path\":\"/data/stripe-monthly-price-id\",\"value\":\"$(echo -n "${STRIPE_MONTHLY_PRICE_ID}" | base64 -w 0)\"}]"
           fi
           if [ -n "${STRIPE_ANNUAL_PRICE_ID}" ]; then
-            kubectl patch secret aivio-secrets -n aivio-staging \
+            kubectl patch secret orai-secrets -n orai-staging \
               --type=json \
               -p="[{\"op\":\"add\",\"path\":\"/data/stripe-annual-price-id\",\"value\":\"$(echo -n "${STRIPE_ANNUAL_PRICE_ID}" | base64 -w 0)\"}]"
           fi
@@ -174,7 +174,7 @@ jobs:
             --docker-server=ghcr.io \
             --docker-username="${GHCR_USER}" \
             --docker-password="${GHCR_TOKEN}" \
-            -n aivio-staging \
+            -n orai-staging \
             --dry-run=client -o yaml | kubectl apply -f -
 
           # Apply manifests (updates image refs in deployment spec)
@@ -184,20 +184,20 @@ jobs:
           kubectl apply -f /opt/aivio/k8s/staging/pdb.yaml
 
           # Run DB migrations BEFORE rollout restart using the new image.
-          MIGRATE_POD="aivio-migrate-${DEPLOY_SHA}"
-          kubectl delete pod "$MIGRATE_POD" -n aivio-staging --ignore-not-found
+          MIGRATE_POD="orai-migrate-${DEPLOY_SHA}"
+          kubectl delete pod "$MIGRATE_POD" -n orai-staging --ignore-not-found
           cat <<EOF | kubectl apply -f -
           apiVersion: v1
           kind: Pod
           metadata:
             name: $MIGRATE_POD
-            namespace: aivio-staging
+            namespace: orai-staging
           spec:
             restartPolicy: Never
             imagePullSecrets:
               - name: ghcr-pull-secret
             containers:
-              - name: aivio-migrate
+              - name: orai-migrate
                 image: $API_IMAGE
                 imagePullPolicy: Always
                 command: ["node", "packages/db/dist/migrate.js"]
@@ -205,7 +205,7 @@ jobs:
                   - name: DATABASE_URL
                     valueFrom:
                       secretKeyRef:
-                        name: aivio-secrets
+                        name: orai-secrets
                         key: database-url
                   - name: NODE_ENV
                     value: production
@@ -213,67 +213,67 @@ jobs:
 
           # Wait for migration pod to complete (max 3 min)
           echo "Waiting for migration pod to complete..."
-          kubectl wait pod "$MIGRATE_POD" -n aivio-staging \
+          kubectl wait pod "$MIGRATE_POD" -n orai-staging \
             --for=condition=Ready --timeout=60s 2>/dev/null || true
-          kubectl wait pod "$MIGRATE_POD" -n aivio-staging \
+          kubectl wait pod "$MIGRATE_POD" -n orai-staging \
             --for=jsonpath='{.status.phase}'=Succeeded --timeout=180s || {
             echo "=== Migration pod logs ==="
-            kubectl logs "$MIGRATE_POD" -n aivio-staging 2>&1 || true
+            kubectl logs "$MIGRATE_POD" -n orai-staging 2>&1 || true
             echo "=== Migration pod status ==="
-            kubectl get pod "$MIGRATE_POD" -n aivio-staging -o jsonpath='{.status.phase}'
+            kubectl get pod "$MIGRATE_POD" -n orai-staging -o jsonpath='{.status.phase}'
             # Continue anyway — migrations may have partially applied
           }
           echo "=== Migration pod output ==="
-          kubectl logs "$MIGRATE_POD" -n aivio-staging 2>&1 || true
-          kubectl delete pod "$MIGRATE_POD" -n aivio-staging --ignore-not-found
+          kubectl logs "$MIGRATE_POD" -n orai-staging 2>&1 || true
+          kubectl delete pod "$MIGRATE_POD" -n orai-staging --ignore-not-found
 
           # Database readiness check — verify PostgreSQL is reachable before proceeding
           # This prevents ECONNREFUSED errors in seed-demo.ts (GRAAAAAA-7457)
           echo "🔍 Checking database connectivity..."
-          DB_CHECK_POD="aivio-db-check-${DEPLOY_SHA}"
-          kubectl delete pod "$DB_CHECK_POD" -n aivio-staging --ignore-not-found
+          DB_CHECK_POD="orai-db-check-${DEPLOY_SHA}"
+          kubectl delete pod "$DB_CHECK_POD" -n orai-staging --ignore-not-found
           cat <<EOF | kubectl apply -f -
           apiVersion: v1
           kind: Pod
           metadata:
             name: $DB_CHECK_POD
-            namespace: aivio-staging
+            namespace: orai-staging
           spec:
             restartPolicy: Never
             containers:
               - name: db-check
                 image: postgres:16
-                command: ["sh", "-c", "pg_isready -h aivio-pg-postgresql.aivio-staging.svc.cluster.local -p 5432 -U aivio -d aivio_staging"]
+                command: ["sh", "-c", "pg_isready -h aivio-pg-postgresql.orai-staging.svc.cluster.local -p 5432 -U aivio -d aivio_staging"]
           EOF
-          kubectl wait pod "$DB_CHECK_POD" -n aivio-staging --for=jsonpath='{.status.phase}'=Succeeded --timeout=60s || {
+          kubectl wait pod "$DB_CHECK_POD" -n orai-staging --for=jsonpath='{.status.phase}'=Succeeded --timeout=60s || {
             echo "❌ Database connectivity check failed — PostgreSQL pod may not be ready"
             echo "=== DB check pod logs ==="
-            kubectl logs "$DB_CHECK_POD" -n aivio-staging 2>&1 || true
+            kubectl logs "$DB_CHECK_POD" -n orai-staging 2>&1 || true
             echo "=== PostgreSQL pod status ==="
-            kubectl get pods -n aivio-staging -l app.kubernetes.io/name=postgresql 2>&1 || true
+            kubectl get pods -n orai-staging -l app.kubernetes.io/name=postgresql 2>&1 || true
             echo "=== PostgreSQL service ==="
-            kubectl get svc -n aivio-staging aivio-pg-postgresql 2>&1 || true
+            kubectl get svc -n orai-staging aivio-pg-postgresql 2>&1 || true
             exit 1
           }
-          kubectl delete pod "$DB_CHECK_POD" -n aivio-staging --ignore-not-found
+          kubectl delete pod "$DB_CHECK_POD" -n orai-staging --ignore-not-found
           echo "✅ Database connectivity verified"
 
           # Now restart pods — schema is ready
-          kubectl rollout restart deployment/aivio-api -n aivio-staging
-          kubectl rollout restart deployment/aivio-web -n aivio-staging
+          kubectl rollout restart deployment/orai-api -n orai-staging
+          kubectl rollout restart deployment/orai-web -n orai-staging
 
           # Wait for rollout — 8m; dump diagnostics and alert Paperclip on failure
-          kubectl rollout status deployment/aivio-api -n aivio-staging --timeout=8m || {
-            echo "=== aivio-api rollout failed — pod describe ==="
-            kubectl describe pods -n aivio-staging -l app=aivio-api | tail -50
-            echo "=== aivio-api pod logs ==="
-            POD_LOGS=$(kubectl logs -n aivio-staging -l app=aivio-api --tail=50 2>&1 || \
-              kubectl logs -n aivio-staging -l app=aivio-api --previous --tail=50 2>&1 || \
+          kubectl rollout status deployment/orai-api -n orai-staging --timeout=8m || {
+            echo "=== orai-api rollout failed — pod describe ==="
+            kubectl describe pods -n orai-staging -l app=orai-api | tail -50
+            echo "=== orai-api pod logs ==="
+            POD_LOGS=$(kubectl logs -n orai-staging -l app=orai-api --tail=50 2>&1 || \
+              kubectl logs -n orai-staging -l app=orai-api --previous --tail=50 2>&1 || \
               echo "No logs available")
             echo "$POD_LOGS"
-            RESTART_COUNT=$(kubectl get pods -n aivio-staging -l app=aivio-api \
+            RESTART_COUNT=$(kubectl get pods -n orai-staging -l app=orai-api \
               -o jsonpath='{.items[0].status.containerStatuses[0].restartCount}' 2>/dev/null || echo "unknown")
-            POD_NAME=$(kubectl get pods -n aivio-staging -l app=aivio-api \
+            POD_NAME=$(kubectl get pods -n orai-staging -l app=orai-api \
               -o jsonpath='{.items[0].metadata.name}' 2>/dev/null || echo "unknown")
             if [ -n "${PAPERCLIP_CRASHLOOP_SECRET}" ] && [ -n "${PAPERCLIP_API_URL}" ]; then
               ALERT_PAYLOAD=$(printf '{"event":"crashloop_detected","pod_name":"%s","restart_count":"%s","sha":"%s","branch":"%s","logs":"%s"}' \
@@ -287,16 +287,16 @@ jobs:
             fi
             exit 1
           }
-          kubectl rollout status deployment/aivio-web -n aivio-staging --timeout=8m
+          kubectl rollout status deployment/orai-web -n orai-staging --timeout=8m
 
           # Seed demo data (idempotent) — non-blocking: seed failure must not mask a successful deploy
           # timeout 180: prevents seed from blocking the deploy step for >3 min (staging has accumulated data)
-          timeout 180 kubectl exec -n aivio-staging deployment/aivio-api -- \
+          timeout 180 kubectl exec -n orai-staging deployment/orai-api -- \
             node packages/db/dist/seed-demo.js \
             || echo "⚠️  Demo seed failed or timed out (non-blocking) — staging app is live, seed data may be stale."
 
           # Smoke test: verify patients exist after seed (GRAAAAAA-2866 regression guard)
-          PATIENT_COUNT=$(kubectl exec -n aivio-staging deployment/aivio-api -- \
+          PATIENT_COUNT=$(kubectl exec -n orai-staging deployment/orai-api -- \
             node -e "
               const { Pool } = require('pg');
               const pool = new Pool({ connectionString: process.env.DATABASE_URL });

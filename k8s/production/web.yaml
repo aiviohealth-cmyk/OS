@@ -1,16 +1,16 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: aivio-web
-  namespace: aivio-production
+  name: orai-web
+  namespace: orai-production
   labels:
-    app: aivio-web
+    app: orai-web
     environment: production
 spec:
   replicas: 2
   selector:
     matchLabels:
-      app: aivio-web
+      app: orai-web
   strategy:
     type: RollingUpdate
     rollingUpdate:
@@ -19,7 +19,7 @@ spec:
   template:
     metadata:
       labels:
-        app: aivio-web
+        app: orai-web
         environment: production
     spec:
       imagePullSecrets:
@@ -52,11 +52,11 @@ spec:
 apiVersion: v1
 kind: Service
 metadata:
-  name: aivio-web
-  namespace: aivio-production
+  name: orai-web
+  namespace: orai-production
 spec:
   selector:
-    app: aivio-web
+    app: orai-web
   ports:
     - port: 3000
       targetPort: 3000

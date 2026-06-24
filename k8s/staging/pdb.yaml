@@ -2,22 +2,22 @@
 apiVersion: policy/v1
 kind: PodDisruptionBudget
 metadata:
-  name: aivio-api-pdb
-  namespace: aivio-staging
+  name: orai-api-pdb
+  namespace: orai-staging
 spec:
   minAvailable: 0
   selector:
     matchLabels:
-      app: aivio-api
+      app: orai-api
 
 ---
 apiVersion: policy/v1
 kind: PodDisruptionBudget
 metadata:
-  name: aivio-web-pdb
-  namespace: aivio-staging
+  name: orai-web-pdb
+  namespace: orai-staging
 spec:
   minAvailable: 0
   selector:
     matchLabels:
-      app: aivio-web
+      app: orai-web

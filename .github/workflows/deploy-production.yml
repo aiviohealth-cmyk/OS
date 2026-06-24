@@ -87,8 +87,8 @@ jobs:
           file: apps/api/Dockerfile
           push: true
           tags: |
-            ${{ env.IMAGE_PREFIX }}/aivio-api:${{ steps.tag.outputs.value }}
-            ${{ env.IMAGE_PREFIX }}/aivio-api:latest
+            ${{ env.IMAGE_PREFIX }}/orai-api:${{ steps.tag.outputs.value }}
+            ${{ env.IMAGE_PREFIX }}/orai-api:latest
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
@@ -99,8 +99,8 @@ jobs:
           file: apps/web/Dockerfile
           push: true
           tags: |
-            ${{ env.IMAGE_PREFIX }}/aivio-web:${{ steps.tag.outputs.value }}
-            ${{ env.IMAGE_PREFIX }}/aivio-web:latest
+            ${{ env.IMAGE_PREFIX }}/orai-web:${{ steps.tag.outputs.value }}
+            ${{ env.IMAGE_PREFIX }}/orai-web:latest
           build-args: |
             NEXT_PUBLIC_API_URL=https://api.orai.care
             NEXT_PUBLIC_APP_NAME=Orai
@@ -129,8 +129,8 @@ jobs:
           script: |
             set -e
             export TAG=${{ steps.tag.outputs.value }}
-            export API_IMAGE=${{ env.IMAGE_PREFIX }}/aivio-api:$TAG
-            export WEB_IMAGE=${{ env.IMAGE_PREFIX }}/aivio-web:$TAG
+            export API_IMAGE=${{ env.IMAGE_PREFIX }}/orai-api:$TAG
+            export WEB_IMAGE=${{ env.IMAGE_PREFIX }}/orai-web:$TAG
             export KUBECONFIG=/etc/rancher/k3s/k3s.yaml
 
             # Create/refresh GHCR image pull secret
@@ -138,7 +138,7 @@ jobs:
               --docker-server=ghcr.io \
               --docker-username="${GHCR_USER}" \
               --docker-password="${GHCR_TOKEN}" \
-              -n aivio-production \
+              -n orai-production \
               --dry-run=client -o yaml | kubectl apply -f -
 
             # Apply manifests with image substitution
@@ -148,11 +148,11 @@ jobs:
             kubectl apply -f /opt/aivio/k8s/production/ingress.yaml
 
             # Wait for rollout
-            kubectl rollout status deployment/aivio-api -n aivio-production --timeout=10m
-            kubectl rollout status deployment/aivio-web -n aivio-production --timeout=10m
+            kubectl rollout status deployment/orai-api -n orai-production --timeout=10m
+            kubectl rollout status deployment/orai-web -n orai-production --timeout=10m
 
             # Run DB migrations — fail the deploy if migrations fail
-            kubectl exec -n aivio-production deployment/aivio-api -- \
+            kubectl exec -n orai-production deployment/orai-api -- \
               node packages/db/dist/migrate.js
 
       - name: Verify deployment health
@@ -230,7 +230,7 @@ jobs:
           fi
           PAYLOAD=$(jq -n \
             --arg event "production_deploy_failed" \
-            --arg pod_name "aivio-api" \
+            --arg pod_name "orai-api" \
             --arg restart_count "0" \
             --arg sha "${{ github.ref_name }}" \
             --arg branch "main" \

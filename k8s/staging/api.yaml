@@ -1,16 +1,16 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: aivio-api
-  namespace: aivio-staging
+  name: orai-api
+  namespace: orai-staging
   labels:
-    app: aivio-api
+    app: orai-api
     environment: staging
 spec:
   replicas: 1
   selector:
     matchLabels:
-      app: aivio-api
+      app: orai-api
   strategy:
     type: RollingUpdate
     rollingUpdate:
@@ -19,7 +19,7 @@ spec:
   template:
     metadata:
       labels:
-        app: aivio-api
+        app: orai-api
         environment: staging
       annotations:
         prometheus.io/scrape: "true"
@@ -47,55 +47,55 @@ spec:
             - name: DATABASE_URL
               valueFrom:
                 secretKeyRef:
-                  name: aivio-secrets
+                  name: orai-secrets
                   key: database-url
             - name: JWT_SECRET
               valueFrom:
                 secretKeyRef:
-                  name: aivio-secrets
+                  name: orai-secrets
                   key: jwt-secret
             - name: SMTP_FROM
               value: noreply@orai.care
             - name: SENDGRID_API_KEY
               valueFrom:
                 secretKeyRef:
-                  name: aivio-secrets
+                  name: orai-secrets
                   key: sendgrid-api-key
                   optional: true
             - name: MAILTRAP_API_TOKEN
               valueFrom:
                 secretKeyRef:
-                  name: aivio-secrets
+                  name: orai-secrets
                   key: mailtrap-api-token
                   optional: true
             - name: MAILTRAP_INBOX_ID
               valueFrom:
                 secretKeyRef:
-                  name: aivio-secrets
+                  name: orai-secrets
                   key: mailtrap-inbox-id
                   optional: true
             - name: STRIPE_SECRET_KEY
               valueFrom:
                 secretKeyRef:
-                  name: aivio-secrets
+                  name: orai-secrets
                   key: stripe-secret-key
                   optional: true
             - name: STRIPE_WEBHOOK_SECRET
               valueFrom:
                 secretKeyRef:
-                  name: aivio-secrets
+                  name: orai-secrets
                   key: stripe-webhook-secret
                   optional: true
             - name: STRIPE_MONTHLY_PRICE_ID
               valueFrom:
                 secretKeyRef:
-                  name: aivio-secrets
+                  name: orai-secrets
                   key: stripe-monthly-price-id
                   optional: true
             - name: STRIPE_ANNUAL_PRICE_ID
               valueFrom:
                 secretKeyRef:
-                  name: aivio-secrets
+                  name: orai-secrets
                   key: stripe-annual-price-id
                   optional: true
           readinessProbe:
@@ -123,11 +123,11 @@ spec:
 apiVersion: v1
 kind: Service
 metadata:
-  name: aivio-api
-  namespace: aivio-staging
+  name: orai-api
+  namespace: orai-staging
 spec:
   selector:
-    app: aivio-api
+    app: orai-api
   ports:
     - port: 3001
       targetPort: 3001
