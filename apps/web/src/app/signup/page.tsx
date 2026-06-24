@@ -6,7 +6,7 @@ import styles from "./signup-page.module.css";
 import { Lock, MapPin, Shield } from "@/components/icons/lucide-compat";
 
 export const metadata: Metadata = {
-  title: "Registrieren – Orai Health",
+  title: "Registrieren – Orai care",
 };
 
 export default function SignupPage() {
@@ -29,7 +29,7 @@ export default function SignupPage() {
 
               {/* Wordmark */}
               <img
-                src="/wordmark-orai-care-white.png"
+                src="/logo/orai-logo-dark.png"
                 alt="Orai care"
                 className={styles["brand-wordmark"]}
               />

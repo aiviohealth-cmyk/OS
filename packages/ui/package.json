@@ -1,8 +1,8 @@
 {
-  "name": "@aivio/ui",
+  "name": "@orai/ui",
   "version": "0.0.1",
   "private": true,
-  "description": "Aivio Health shared UI components",
+  "description": "Orai Health shared UI components",
   "main": "./src/index.ts",
   "exports": {
     ".": "./src/index.ts"

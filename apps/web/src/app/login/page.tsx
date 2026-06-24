@@ -139,7 +139,7 @@ function LoginForm() {
 
               {/* Wordmark - white on dark */}
               <img
-                src="/wordmark-orai-care-white.png"
+                src="/logo/orai-logo-dark.png"
                 alt="Orai care"
                 className={styles["brand-wordmark"]}
               />

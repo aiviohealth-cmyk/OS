@@ -173,7 +173,7 @@ function ConfirmResetPasswordForm() {
         </form>
 
         <p className="text-center text-xs text-gray-400 mt-4">
-          Orai Health · DSGVO-konform · Daten in der EU
+          Orai care · DSGVO-konform · Daten in der EU
         </p>
       </div>
     </main>

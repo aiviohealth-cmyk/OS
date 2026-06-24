@@ -178,7 +178,7 @@ function Step1Review({ onTenantNameChange }: Step1ReviewProps) {
       {/* Welcome header */}
       <div>
         <h2 className="text-xl font-bold text-gray-900 mb-1">
-          {tenant?.tenantName ? tenant.tenantName : "Willkommen bei Orai Health!"}
+          {tenant?.tenantName ? tenant.tenantName : "Willkommen bei Orai care!"}
         </h2>
         <p className="text-sm text-gray-500">
           Ihre Praxis wurde erfolgreich eingerichtet. Überprüfen Sie kurz Ihre Daten.
@@ -852,7 +852,7 @@ function Step3Done({ tenantName }: Step3DoneProps) {
 
         {/* Heading */}
         <div>
-          <h2 className="text-xl font-bold text-gray-900 mb-1">Willkommen bei Orai!</h2>
+          <h2 className="text-xl font-bold text-gray-900 mb-1">Willkommen bei Orai care!</h2>
           <p className="text-base font-medium text-gray-700 mb-1">
             Ihr Pflegedienst ist eingerichtet.
           </p>
@@ -943,7 +943,7 @@ export default function OnboardingWizard() {
   return (
     <div className="w-full max-w-lg">
       <div className="text-center mb-2">
-        <h1 className="text-xl font-bold text-gray-900">Orai Health</h1>
+        <h1 className="text-xl font-bold text-gray-900">Orai care</h1>
         <p className="text-gray-500 text-sm mt-0.5">Schnelleinrichtung</p>
       </div>
 
@@ -971,7 +971,7 @@ export default function OnboardingWizard() {
       </div>
 
       <p className="text-center text-xs text-gray-400 mt-6">
-        Orai Health · DSGVO-konform · Daten in der EU
+        Orai care · DSGVO-konform · Daten in der EU
       </p>
     </div>
   );

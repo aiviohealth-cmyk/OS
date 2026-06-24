@@ -121,7 +121,7 @@ export default function ResetPasswordPage() {
 
                 {/* Wordmark */}
                 <img
-                  src="/wordmark-orai-care-white.png"
+                  src="/logo/orai-logo-dark.png"
                   alt="Orai care"
                   className={styles["brand-wordmark"]}
                 />
@@ -198,7 +198,7 @@ export default function ResetPasswordPage() {
 
               {/* Wordmark */}
               <img
-                src="/wordmark-orai-care-white.png"
+                src="/logo/orai-logo-dark.png"
                 alt="Orai care"
                 className={styles["brand-wordmark"]}
               />

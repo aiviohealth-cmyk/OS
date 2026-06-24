@@ -226,7 +226,7 @@ export function Sidebar() {
       {/* D1: Logo at top of Sidebar */}
       <div className="h-14 px-4 border-b border-gray-200 dark:border-[var(--surface-overlay)] flex items-center shrink-0">
         <Link href="/dashboard">
-          <img src="/logo.png" alt="Orai care" className="h-8 w-auto" />
+          <img src="/logo/orai-logo-light.svg" alt="Orai care" className="h-8 w-auto" />
         </Link>
       </div>
 

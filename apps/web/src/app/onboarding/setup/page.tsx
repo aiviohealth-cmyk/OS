@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import SetupWizard from "./SetupWizard";
 
 export const metadata: Metadata = {
-  title: "Einrichtungsassistent – Orai Health",
+  title: "Einrichtungsassistent – Orai care",
 };
 
 export default function SetupPage() {

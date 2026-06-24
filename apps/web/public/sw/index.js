@@ -3,8 +3,8 @@
  * Handles caching, background sync, and offline fallback
  */
 
-const CACHE_NAME = "aivio-doku-v1";
-const API_CACHE = "aivio-api-v1";
+const CACHE_NAME = "orai-doku-v1";
+const API_CACHE = "orai-api-v1";
 
 const RUNTIME_ASSETS = ["/", "/index.html", "/manifest.json", "/favicon.ico"];
 

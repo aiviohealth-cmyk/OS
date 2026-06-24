@@ -2,7 +2,7 @@ import { UmsatzvorschauScreen } from "@/components/reporting/screens/Umsatzvorsc
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Umsatzvorschau | Orai Health",
+  title: "Umsatzvorschau | Orai care",
 };
 
 export default function UmsatzvorschauPage() {

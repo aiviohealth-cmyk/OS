@@ -119,7 +119,7 @@ export function PaymentGate() {
 
         <p id="payment-gate-desc" className="text-red-200 text-sm leading-relaxed">
           {detail?.trialExpired
-            ? "Ihr kostenloser Testzeitraum ist abgelaufen. Bitte wählen Sie ein Abonnement, um Orai weiter zu nutzen."
+            ? "Ihr kostenloser Testzeitraum ist abgelaufen. Bitte wählen Sie ein Abonnement, um Orai care weiter zu nutzen."
             : "Für den weiteren Zugang ist eine aktive Zahlung erforderlich."}
         </p>
 

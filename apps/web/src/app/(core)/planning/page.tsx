@@ -2,7 +2,7 @@ import { PlanningBoard } from "@/components/planning/PlanningBoard";
 import { MSWProvider } from "@/components/providers/MSWProvider";
 
 export const metadata = {
-  title: "Tourenplanung | Orai Health",
+  title: "Tourenplanung | Orai care",
 };
 
 export default function PlanningPage() {

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Mic, ChevronRight } from "lucide-react";
 
 export const metadata: Metadata = {
-  title: "Dokumentation – Orai Health",
+  title: "Dokumentation – Orai care",
 };
 
 export default function DokuPage() {

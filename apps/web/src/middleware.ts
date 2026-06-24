@@ -23,9 +23,8 @@ export function middleware(request: NextRequest) {
     pathname.startsWith("/favicon") ||
     pathname.startsWith("/icons") ||
     pathname.startsWith("/manifest") ||
-    pathname === "/logo.png" ||
-    pathname === "/lebendiger-ring.png" ||
-    pathname === "/wordmark-orai-care-white.png"
+    pathname.startsWith("/logo/") ||
+    pathname === "/og-image.png"
   ) {
     return NextResponse.next();
   }
