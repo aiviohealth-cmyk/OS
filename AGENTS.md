@@ -62,6 +62,22 @@ scripts/verify-staging.sh /klienten 403a7ce8
 # Checks: HTTP 200, deployed SHA matches expected SHA
 ```
 
+### Parallele PRs — Koordinationsregel (GRAAAAAA-7771 — 2026-06-24)
+
+**Wenn zwei offene FE-PRs dieselben geteilten Komponenten berühren (Sidebar, Logo, TopBar, Auth-Layout), gilt:**
+
+1. **FE informiert CTO sofort per Kommentar** auf dem Paperclip-Issue, sobald ein zweites Issue die gleichen Komponenten betrifft.
+2. **CTO legt die Merge-Reihenfolge explizit fest** (PR A zuerst, PR B rebased nach Merge von A).
+3. **FE darf nicht eigenständig entscheiden**, welcher PR zuerst mergt, wenn Konflikt-Potential besteht.
+
+**Betroffene Komponenten (immer CTO-koordiniert):**
+- `apps/web/src/components/organisms/navigation/Sidebar.tsx`
+- `apps/web/src/components/organisms/navigation/TopBar.tsx`
+- `apps/web/src/components/organisms/auth/AuthLayout.tsx`
+- `apps/web/brand-assets.lock.json` (Logo/Brand-Assets)
+
+**Root Cause:** Commit `53eff32b` aus GRAAAAAA-7699 hat `isExpanded: true` auf `Sidebar.tsx` gesetzt und damit den Board-approved Fix aus PR #1310 überschrieben, weil zwei parallele PRs ohne Koordination auf dieselbe Komponente gingen (GRAAAAAA-7576-Regression).
+
 ### Common Patterns & Pitfalls
 
 #### Drizzle ORM — `onConflictDoUpdate` with excluded row
