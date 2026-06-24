@@ -1,0 +1,91 @@
+name: Infra Cleanup — Delete stale aivio-staging ingress (GRAAAAAA-7754)
+
+on:
+  workflow_dispatch:
+
+env:
+  DEPLOY_HOST: 178.105.36.41
+
+jobs:
+  cleanup:
+    name: Delete conflicting aivio-staging ingress
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Setup SSH
+        run: |
+          mkdir -p ~/.ssh
+          echo "${{ secrets.STAGING_SSH_KEY }}" > ~/.ssh/staging_key
+          chmod 600 ~/.ssh/staging_key
+          ssh-keyscan -H ${{ env.DEPLOY_HOST }} >> ~/.ssh/known_hosts 2>/dev/null
+
+      - name: Diagnose and fix conflicting ingress
+        run: |
+          ssh -i ~/.ssh/staging_key \
+            -o StrictHostKeyChecking=no \
+            -o ConnectTimeout=30 \
+            root@${{ env.DEPLOY_HOST }} \
+            'export KUBECONFIG=/etc/rancher/k3s/k3s.yaml; bash -s' << 'EOF'
+          set -e
+
+          echo "=== Current ingresses in ALL namespaces for staging.orai.care ==="
+          kubectl get ingress --all-namespaces -o wide 2>/dev/null | grep -E "NAMESPACE|orai.care|staging" || true
+
+          echo ""
+          echo "=== Ingress details in aivio-staging ==="
+          kubectl get ingress -n aivio-staging -o yaml 2>/dev/null || echo "No ingresses in aivio-staging"
+
+          echo ""
+          echo "=== Ingress details in orai-staging ==="
+          kubectl get ingress -n orai-staging -o yaml 2>/dev/null || echo "No ingresses in orai-staging"
+
+          echo ""
+          echo "=== Current pods in orai-staging ==="
+          kubectl get pods -n orai-staging -o wide 2>/dev/null || echo "No pods in orai-staging"
+
+          echo ""
+          echo "=== Deleting conflicting aivio-ingress in aivio-staging (if it routes staging.orai.care) ==="
+          # Check if old ingress exists and has staging.orai.care
+          OLD_HOSTS=$(kubectl get ingress aivio-ingress -n aivio-staging -o jsonpath='{.spec.rules[*].host}' 2>/dev/null || echo "")
+          echo "Old ingress hosts: $OLD_HOSTS"
+
+          if echo "$OLD_HOSTS" | grep -q "staging.orai.care"; then
+            echo "FOUND: aivio-ingress in aivio-staging is routing staging.orai.care — DELETING..."
+            kubectl delete ingress aivio-ingress -n aivio-staging
+            echo "DELETED old conflicting ingress"
+          else
+            echo "No conflicting ingress found in aivio-staging for staging.orai.care"
+          fi
+
+          echo ""
+          echo "=== Ingresses after cleanup ==="
+          kubectl get ingress --all-namespaces -o wide 2>/dev/null | grep -E "NAMESPACE|orai.care|staging" || true
+
+          echo ""
+          echo "=== Restarting orai-web to ensure fresh pod ==="
+          kubectl rollout restart deployment/orai-web -n orai-staging
+          kubectl rollout status deployment/orai-web -n orai-staging --timeout=120s
+
+          echo ""
+          echo "=== Final pod state in orai-staging ==="
+          kubectl get pods -n orai-staging -o wide
+
+          echo ""
+          echo "=== Done ==="
+          EOF
+
+      - name: Wait for Traefik to pick up new ingress
+        run: sleep 15
+
+      - name: Run CEO close-gate verification tests
+        run: |
+          echo "=== TEST 1: Canonical Light-SVG (must be 200) ==="
+          curl -sI https://staging.orai.care/logo/orai-care-horizontal-light.svg | grep -E 'HTTP|content-type|last-modified'
+
+          echo ""
+          echo "=== TEST 2: Canonical Dark-PNG (must start with PNG bytes, not HTML) ==="
+          curl -s https://staging.orai.care/logo/orai-wordmark-only-dark.png | head -c 8 | od -A x -t x1z
+
+          echo ""
+          echo "=== TEST 3: ALT-File (must be 404 - was deleted) ==="
+          curl -sI https://staging.orai.care/logo/orai-logo-light.svg | grep HTTP
