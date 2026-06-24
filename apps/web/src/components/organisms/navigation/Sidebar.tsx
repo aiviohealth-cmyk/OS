@@ -216,37 +216,51 @@ export function Sidebar() {
   }, []);
 
   return (
-    <aside className="w-[var(--sidebar-width)] h-screen sticky top-0 bg-white dark:bg-[var(--surface-raised)] border-r border-gray-200 dark:border-[var(--surface-overlay)] flex flex-col shrink-0">
-      {/* 
+    <aside
+      className="h-screen sticky top-0 bg-white dark:bg-[var(--surface-raised)] border-r border-gray-200 dark:border-[var(--surface-overlay)] flex flex-col shrink-0 overflow-hidden transition-all duration-200"
+      style={{ width: isExpanded ? "240px" : "64px" }}
+      onMouseEnter={handleMouseEnter}
+      onMouseLeave={handleMouseLeave}
+    >
+      {/*
         App-Chrome Deltas (GRAAAAAA-5869):
         D1: Logo at top of Sidebar (first element)
         D3: Mandantenwahl directly under Logo
         D4: No Profile-Block in Sidebar footer (Profile only in header UserMenu)
       */}
-      {/* D1: Logo at top of Sidebar */}
-      <div className="h-14 px-4 border-b border-gray-200 dark:border-[var(--surface-overlay)] flex items-center shrink-0">
-        <Link href="/dashboard">
-          <img
-            src="/logo/orai-care-horizontal-light.svg"
-            alt="Orai care"
-            className="h-8 w-auto dark:hidden"
-          />
-          <img
-            src="/logo/orai-care-horizontal-dark.svg"
-            alt="Orai care"
-            className="h-8 w-auto hidden dark:block"
-          />
-        </Link>
-      </div>
+      {/* D1: Logo at top of Sidebar — visible only when expanded */}
+      {isExpanded && (
+        <div className="h-14 px-4 border-b border-gray-200 dark:border-[var(--surface-overlay)] flex items-center shrink-0">
+          <Link href="/dashboard">
+            <img
+              src="/logo/orai-care-horizontal-light.svg"
+              alt="Orai care"
+              className="h-8 w-auto dark:hidden"
+            />
+            <img
+              src="/logo/orai-care-horizontal-dark.svg"
+              alt="Orai care"
+              className="h-8 w-auto hidden dark:block"
+            />
+          </Link>
+        </div>
+      )}
 
-      {/* Collapsed state: Mandant Avatar with initials */}
+      {/* Collapsed state: Ring icon + Mandant Avatar with initials */}
       {!isExpanded && (
-        <div className="h-16 flex items-center justify-center border-b border-gray-200 dark:border-[var(--surface-overlay)]">
-          <div
-            className="w-8 h-8 rounded-md bg-gray-400 flex items-center justify-center text-white text-[11px] font-semibold cursor-pointer"
-            title={mandantName}
-          >
-            {mandantInitials}
+        <div className="flex flex-col border-b border-gray-200 dark:border-[var(--surface-overlay)]">
+          <div className="h-14 flex items-center justify-center">
+            <Link href="/dashboard">
+              <img src="/logo/orai-ring.svg" alt="Orai care" className="h-8 w-8" />
+            </Link>
+          </div>
+          <div className="h-10 flex items-center justify-center">
+            <div
+              className="w-7 h-7 rounded-md bg-[#0066CC] flex items-center justify-center text-white text-[10px] font-semibold cursor-pointer"
+              title={mandantName}
+            >
+              {mandantInitials}
+            </div>
           </div>
         </div>
       )}
