@@ -142,35 +142,43 @@ jobs:
             "${REMOTE_ENV}; bash -s" << 'DEPLOY_SCRIPT'
           set -e
 
-          # Bootstrap: ensure orai-staging namespace exists (GRAAAAAA-7704)
+          # ── Namespace bootstrap (idempotent) ──────────────────────────────────
+          # orai-staging namespace may not exist after cluster reset or initial setup.
           kubectl create namespace orai-staging --dry-run=client -o yaml | kubectl apply -f -
           echo "Namespace orai-staging ready"
 
-          # Bootstrap orai-secrets if missing — copy core fields from aivio-secrets
+          # ── orai-secrets bootstrap ────────────────────────────────────────────
+          # If the namespace was just created, orai-secrets won't exist yet.
+          # Try to copy essential fields from aivio-staging (pre-rebrand namespace).
           if ! kubectl get secret orai-secrets -n orai-staging >/dev/null 2>&1; then
             echo "orai-secrets not found in orai-staging — bootstrapping..."
+            # Create empty secret first so patch operations below have a target
+            kubectl create secret generic orai-secrets -n orai-staging \
+              --dry-run=client -o yaml | kubectl apply -f -
+            # Copy database-url and jwt-secret from aivio-staging if available
             if kubectl get secret aivio-secrets -n aivio-staging >/dev/null 2>&1; then
-              DB_URL_B64=$(kubectl get secret aivio-secrets -n aivio-staging -o jsonpath='{.data.database-url}')
-              JWT_SECRET_B64=$(kubectl get secret aivio-secrets -n aivio-staging -o jsonpath='{.data.jwt-secret}')
-              if [ -z "$DB_URL_B64" ] || [ -z "$JWT_SECRET_B64" ]; then
-                echo "ERROR: aivio-secrets is missing database-url or jwt-secret"
+              DB_URL_B64=$(kubectl get secret aivio-secrets -n aivio-staging \
+                -o jsonpath='{.data.database-url}' 2>/dev/null || echo "")
+              JWT_B64=$(kubectl get secret aivio-secrets -n aivio-staging \
+                -o jsonpath='{.data.jwt-secret}' 2>/dev/null || echo "")
+              if [ -n "$DB_URL_B64" ] && [ -n "$JWT_B64" ]; then
+                kubectl patch secret orai-secrets -n orai-staging --type=merge \
+                  -p="{\"data\":{\"database-url\":\"${DB_URL_B64}\",\"jwt-secret\":\"${JWT_B64}\"}}"
+                echo "Bootstrapped orai-secrets database-url + jwt-secret from aivio-staging"
+              else
+                echo "WARNING: aivio-secrets missing required keys — orai-secrets created empty."
+                echo "Manual action required: set database-url and jwt-secret in orai-secrets before deploy can succeed."
+                echo "Run: kubectl create secret generic orai-secrets -n orai-staging --from-literal=database-url=<URL> --from-literal=jwt-secret=<SECRET>"
                 exit 1
               fi
-              kubectl create secret generic orai-secrets -n orai-staging \
-                --dry-run=client -o yaml | kubectl apply -f -
-              kubectl patch secret orai-secrets -n orai-staging --type=merge \
-                -p="{\"data\":{\"database-url\":\"${DB_URL_B64}\",\"jwt-secret\":\"${JWT_SECRET_B64}\"}}"
-              for KEY in mailtrap-api-token mailtrap-inbox-id; do
-                VAL=$(kubectl get secret aivio-secrets -n aivio-staging -o jsonpath="{.data.$KEY}" 2>/dev/null || echo "")
-                [ -n "$VAL" ] && kubectl patch secret orai-secrets -n orai-staging --type=json \
-                  -p="[{\"op\":\"add\",\"path\":\"/data/$KEY\",\"value\":\"$VAL\"}]" || true
-              done
-              echo "Bootstrapped orai-secrets from aivio-secrets"
             else
-              echo "ERROR: aivio-secrets not found in aivio-staging — cannot bootstrap. Manual setup required."
+              echo "WARNING: aivio-secrets not found in aivio-staging — cannot auto-bootstrap orai-secrets."
+              echo "Manual action required: provision orai-secrets in the orai-staging namespace."
+              echo "Run: kubectl create secret generic orai-secrets -n orai-staging --from-literal=database-url=<URL> --from-literal=jwt-secret=<SECRET>"
               exit 1
             fi
           fi
+          # ─────────────────────────────────────────────────────────────────────
 
           if [ -n "${SENDGRID_API_KEY}" ]; then
             kubectl patch secret orai-secrets -n orai-staging \
@@ -258,7 +266,7 @@ jobs:
           kubectl delete pod "$MIGRATE_POD" -n orai-staging --ignore-not-found
 
           # Database readiness check — verify PostgreSQL is reachable before proceeding
-          # Host derived from DATABASE_URL in orai-secrets to handle namespace migrations (GRAAAAAA-7704)
+          # Host derived from DATABASE_URL in orai-secrets to handle namespace migrations (GRAAAAAA-7699)
           # This prevents ECONNREFUSED errors in seed-demo.ts (GRAAAAAA-7457)
           echo "Checking database connectivity..."
           DB_URL_RAW=$(kubectl get secret orai-secrets -n orai-staging -o jsonpath='{.data.database-url}' | base64 -d)
