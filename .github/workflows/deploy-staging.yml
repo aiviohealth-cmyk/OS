@@ -142,6 +142,36 @@ jobs:
             "${REMOTE_ENV}; bash -s" << 'DEPLOY_SCRIPT'
           set -e
 
+          # Bootstrap: ensure orai-staging namespace exists (GRAAAAAA-7704)
+          kubectl create namespace orai-staging --dry-run=client -o yaml | kubectl apply -f -
+          echo "Namespace orai-staging ready"
+
+          # Bootstrap orai-secrets if missing — copy core fields from aivio-secrets
+          if ! kubectl get secret orai-secrets -n orai-staging >/dev/null 2>&1; then
+            echo "orai-secrets not found in orai-staging — bootstrapping..."
+            if kubectl get secret aivio-secrets -n aivio-staging >/dev/null 2>&1; then
+              DB_URL_B64=$(kubectl get secret aivio-secrets -n aivio-staging -o jsonpath='{.data.database-url}')
+              JWT_SECRET_B64=$(kubectl get secret aivio-secrets -n aivio-staging -o jsonpath='{.data.jwt-secret}')
+              if [ -z "$DB_URL_B64" ] || [ -z "$JWT_SECRET_B64" ]; then
+                echo "ERROR: aivio-secrets is missing database-url or jwt-secret"
+                exit 1
+              fi
+              kubectl create secret generic orai-secrets -n orai-staging \
+                --dry-run=client -o yaml | kubectl apply -f -
+              kubectl patch secret orai-secrets -n orai-staging --type=merge \
+                -p="{\"data\":{\"database-url\":\"${DB_URL_B64}\",\"jwt-secret\":\"${JWT_SECRET_B64}\"}}"
+              for KEY in mailtrap-api-token mailtrap-inbox-id; do
+                VAL=$(kubectl get secret aivio-secrets -n aivio-staging -o jsonpath="{.data.$KEY}" 2>/dev/null || echo "")
+                [ -n "$VAL" ] && kubectl patch secret orai-secrets -n orai-staging --type=json \
+                  -p="[{\"op\":\"add\",\"path\":\"/data/$KEY\",\"value\":\"$VAL\"}]" || true
+              done
+              echo "Bootstrapped orai-secrets from aivio-secrets"
+            else
+              echo "ERROR: aivio-secrets not found in aivio-staging — cannot bootstrap. Manual setup required."
+              exit 1
+            fi
+          fi
+
           if [ -n "${SENDGRID_API_KEY}" ]; then
             kubectl patch secret orai-secrets -n orai-staging \
               --type=json \
@@ -228,8 +258,16 @@ jobs:
           kubectl delete pod "$MIGRATE_POD" -n orai-staging --ignore-not-found
 
           # Database readiness check — verify PostgreSQL is reachable before proceeding
+          # Host derived from DATABASE_URL in orai-secrets to handle namespace migrations (GRAAAAAA-7704)
           # This prevents ECONNREFUSED errors in seed-demo.ts (GRAAAAAA-7457)
-          echo "🔍 Checking database connectivity..."
+          echo "Checking database connectivity..."
+          DB_URL_RAW=$(kubectl get secret orai-secrets -n orai-staging -o jsonpath='{.data.database-url}' | base64 -d)
+          DB_PG_HOST=$(echo "$DB_URL_RAW" | sed -E 's|.*@([^:/]+)(:[0-9]+)?/.*|\1|')
+          DB_PG_PORT=$(echo "$DB_URL_RAW" | sed -E 's|.*@[^:]+:([0-9]+)/.*|\1|')
+          DB_PG_USER=$(echo "$DB_URL_RAW" | sed -E 's|postgresql://([^:]+):.*|\1|')
+          DB_PG_NAME=$(echo "$DB_URL_RAW" | sed -E 's|.*/([^?]+).*|\1|')
+          DB_PG_PORT="${DB_PG_PORT:-5432}"
+          echo "DB host: $DB_PG_HOST port: $DB_PG_PORT"
           DB_CHECK_POD="orai-db-check-${DEPLOY_SHA}"
           kubectl delete pod "$DB_CHECK_POD" -n orai-staging --ignore-not-found
           cat <<EOF | kubectl apply -f -
@@ -243,20 +281,18 @@ jobs:
             containers:
               - name: db-check
                 image: postgres:16
-                command: ["sh", "-c", "pg_isready -h aivio-pg-postgresql.orai-staging.svc.cluster.local -p 5432 -U aivio -d aivio_staging"]
+                command: ["sh", "-c", "pg_isready -h ${DB_PG_HOST} -p ${DB_PG_PORT} -U ${DB_PG_USER} -d ${DB_PG_NAME}"]
           EOF
           kubectl wait pod "$DB_CHECK_POD" -n orai-staging --for=jsonpath='{.status.phase}'=Succeeded --timeout=60s || {
-            echo "❌ Database connectivity check failed — PostgreSQL pod may not be ready"
+            echo "Database connectivity check failed — PostgreSQL may not be ready"
             echo "=== DB check pod logs ==="
             kubectl logs "$DB_CHECK_POD" -n orai-staging 2>&1 || true
-            echo "=== PostgreSQL pod status ==="
-            kubectl get pods -n orai-staging -l app.kubernetes.io/name=postgresql 2>&1 || true
-            echo "=== PostgreSQL service ==="
-            kubectl get svc -n orai-staging aivio-pg-postgresql 2>&1 || true
+            echo "=== PostgreSQL pods in cluster ==="
+            kubectl get pods -A -l app.kubernetes.io/name=postgresql 2>&1 || true
             exit 1
           }
           kubectl delete pod "$DB_CHECK_POD" -n orai-staging --ignore-not-found
-          echo "✅ Database connectivity verified"
+          echo "Database connectivity verified"
 
           # Now restart pods — schema is ready
           kubectl rollout restart deployment/orai-api -n orai-staging
