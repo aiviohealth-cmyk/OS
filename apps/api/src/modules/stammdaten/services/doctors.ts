@@ -1,4 +1,11 @@
-import { type TenantId, createTenantDb, doctors, patientDoctors, patients } from "@orai/db";
+import {
+  type TenantId,
+  createTenantDb,
+  doctors,
+  doctorsDirectory,
+  patientDoctors,
+  patients,
+} from "@orai/db";
 import { and, desc, eq, sql } from "@orai/db";
 import type {
   DoctorCreate,
@@ -59,8 +66,35 @@ export class DoctorsService {
 
     const [data, countResult] = await Promise.all([
       db
-        .select()
+        .select({
+          id: doctors.id,
+          tenantId: doctors.tenantId,
+          lanr: doctors.lanr,
+          nachname: doctors.nachname,
+          vorname: doctors.vorname,
+          fachgebiet: doctors.fachgebiet,
+          strasse: doctors.strasse,
+          plz: doctors.plz,
+          ort: doctors.ort,
+          telefon: doctors.telefon,
+          fax: doctors.fax,
+          bsnr: doctors.bsnr,
+          createdAt: doctors.createdAt,
+          updatedAt: doctors.updatedAt,
+          syncStatus: sql<`in_sync` | `out_of_sync` | `not_found`>`CASE
+            WHEN doctors.lanr IS NULL THEN 'not_found'
+            WHEN doctors_directory.lanr IS NULL THEN 'not_found'
+            WHEN doctors.strasse IS DISTINCT FROM doctors_directory.street
+              OR doctors.plz IS DISTINCT FROM doctors_directory.postalcode
+              OR doctors.ort IS DISTINCT FROM doctors_directory.city
+              OR doctors.vorname IS DISTINCT FROM doctors_directory.vorname
+              OR doctors.nachname IS DISTINCT FROM doctors_directory.nachname
+            THEN 'out_of_sync'
+            ELSE 'in_sync'
+          END`,
+        })
         .from(doctors)
+        .leftJoin(doctorsDirectory, eq(doctorsDirectory.lanr, doctors.lanr))
         .where(and(...whereConditions))
         .orderBy(desc(doctors.createdAt))
         .limit(limit)
@@ -80,7 +114,7 @@ export class DoctorsService {
   async update(id: string, data: DoctorUpdate) {
     const db = await createTenantDb(this.tenantId);
 
-    const updateData: any = {
+    const updateData: Partial<typeof doctors.$inferInsert> = {
       updatedAt: new Date(),
     };
 
@@ -228,6 +262,119 @@ export class DoctorsService {
           eq(patientDoctors.tenantId, this.tenantId)
         )
       )
+      .returning();
+
+    return result[0];
+  }
+
+  async computeSyncDiff(doctorId: string) {
+    const db = await createTenantDb(this.tenantId);
+
+    const tenantDoctor = await db.query.doctors?.findFirst({
+      where: and(eq(doctors.id, doctorId), eq(doctors.tenantId, this.tenantId)),
+    });
+
+    if (!tenantDoctor) {
+      throw new Error("Doctor not found");
+    }
+
+    if (!tenantDoctor.lanr) {
+      return {
+        inSync: false,
+        diff: [],
+        syncStatus: "not_found" as const,
+        message: "No LANR available",
+      };
+    }
+
+    const directoryDoctor = await db
+      .select()
+      .from(doctorsDirectory)
+      .where(eq(doctorsDirectory.lanr, tenantDoctor.lanr))
+      .limit(1);
+
+    if (directoryDoctor.length === 0) {
+      return {
+        inSync: false,
+        diff: [],
+        syncStatus: "not_found" as const,
+        message: "LANR not found in central directory",
+      };
+    }
+
+    const directoryEntry = directoryDoctor[0];
+    const diff: { field: string; tenantValue: string | null; directoryValue: string | null }[] = [];
+
+    const fieldMapping = [
+      { tenantField: "strasse", directoryField: "street" },
+      { tenantField: "plz", directoryField: "postalCode" },
+      { tenantField: "ort", directoryField: "city" },
+      { tenantField: "vorname", directoryField: "vorname" },
+      { tenantField: "nachname", directoryField: "nachname" },
+    ] as const;
+
+    for (const { tenantField, directoryField } of fieldMapping) {
+      const tenantValue = tenantDoctor[tenantField as keyof typeof tenantDoctor] as string | null;
+      const directoryValue = directoryEntry[directoryField as keyof typeof directoryEntry] as
+        | string
+        | null;
+
+      if (tenantValue !== directoryValue) {
+        diff.push({
+          field: tenantField,
+          tenantValue: tenantValue || null,
+          directoryValue: directoryValue || null,
+        });
+      }
+    }
+
+    return {
+      inSync: diff.length === 0,
+      diff,
+      syncStatus: diff.length === 0 ? ("in_sync" as const) : ("out_of_sync" as const),
+    };
+  }
+
+  async syncFromDirectory(doctorId: string) {
+    const db = await createTenantDb(this.tenantId);
+
+    const tenantDoctor = await db.query.doctors?.findFirst({
+      where: and(eq(doctors.id, doctorId), eq(doctors.tenantId, this.tenantId)),
+    });
+
+    if (!tenantDoctor) {
+      throw new Error("Doctor not found");
+    }
+
+    if (!tenantDoctor.lanr) {
+      throw new Error("Cannot sync: Doctor has no LANR");
+    }
+
+    const directoryEntry = await db
+      .select()
+      .from(doctorsDirectory)
+      .where(eq(doctorsDirectory.lanr, tenantDoctor.lanr))
+      .limit(1);
+
+    if (directoryEntry.length === 0) {
+      throw new Error("No matching entry found in central directory");
+    }
+
+    const dirEntry = directoryEntry[0];
+
+    const updateData: Partial<typeof doctors.$inferInsert> = {
+      strasse: dirEntry.street,
+      plz: dirEntry.postalCode,
+      ort: dirEntry.city,
+      vorname: dirEntry.vorname,
+      nachname: dirEntry.nachname,
+      updatedAt: new Date(),
+    };
+
+    const result = await db
+      .update(doctors)
+      .set(updateData)
+      .where(and(eq(doctors.id, doctorId), eq(doctors.tenantId, this.tenantId)))
       .returning();
 
     return result[0];
