@@ -157,9 +157,14 @@ function extractRootCauseHints(description) {
     if (!EXCLUDED_IDENTIFIERS.has(m[1])) identifiers.add(m[1]);
   }
 
-  // File path mentions — only implementation files, not spec/doc references (.md excluded)
+  // File path mentions — only implementation files, not spec/doc references (.md excluded).
+  // Exclude well-known framework/tool names that look like file paths due to ".js" suffix.
+  const EXCLUDED_FILE_PATHS = new Set([
+    'Next.js', 'Node.js', 'Vue.js', 'Nuxt.js', 'Express.js', 'Bun.js', 'Deno.js',
+    'next.js', 'node.js', 'vue.js', 'nuxt.js', 'express.js', 'bun.js', 'deno.js',
+  ]);
   for (const m of description.matchAll(/\b([\w/.-]+\.(?:tsx?|jsx?|css|scss|json))\b/g)) {
-    filePaths.add(m[1]);
+    if (!EXCLUDED_FILE_PATHS.has(m[1])) filePaths.add(m[1]);
   }
 
   return {
