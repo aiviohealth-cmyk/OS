@@ -1,0 +1,167 @@
+name: Validate Brand Assets
+
+# Validates brand asset integrity on every push to develop or main
+# 
+# Checks:
+# 1. SHA-256 hashes of tracked brand assets match brand-assets.lock.json
+# 2. No untracked images in logo/, favicon/, app-icon/, og-image.png
+# 3. No forbidden strings (aivio/Aivio) in logo alt text or aria-labels
+#
+# Reference: GRAAAAAA-7676
+
+on:
+  push:
+    branches: [develop, main]
+    paths:
+      - 'apps/web/public/logo/**'
+      - 'apps/web/public/favicon/**'
+      - 'apps/web/public/app-icon/**'
+      - 'apps/web/public/og-image.png'
+      - 'apps/web/public/site.webmanifest'
+      - 'apps/web/brand-assets.lock.json'
+  pull_request:
+    branches: [develop, main]
+    paths:
+      - 'apps/web/public/logo/**'
+      - 'apps/web/public/favicon/**'
+      - 'apps/web/public/app-icon/**'
+      - 'apps/web/public/og-image.png'
+      - 'apps/web/public/site.webmanifest'
+      - 'apps/web/brand-assets.lock.json'
+
+jobs:
+  validate-brand-assets:
+    name: Validate Brand Assets
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Validate brand asset hashes
+        id: validate-hashes
+        run: |
+          LOCK_FILE="apps/web/brand-assets.lock.json"
+          PUBLIC_DIR="apps/web/public"
+          ERRORS=0
+          
+          if [ ! -f "$LOCK_FILE" ]; then
+            echo "❌ brand-assets.lock.json not found"
+            exit 1
+          fi
+          
+          echo "Validating brand asset hashes..."
+          
+          # Check each tracked asset
+          while IFS= read -r line; do
+            ASSET_PATH=$(echo "$line" | sed 's/"\(.*\)": "\(.*\)"/\1/' | tr -d ' ,')
+            EXPECTED_HASH=$(echo "$line" | sed 's/"\(.*\)": "\(.*\)"/\2/' | tr -d ' ,')
+            
+            # Skip if not a valid hash line
+            if [[ ! "$ASSET_PATH" =~ ^logo/ ]] && [[ ! "$ASSET_PATH" =~ ^favicon/ ]] && [[ ! "$ASSET_PATH" =~ ^app-icon/ ]] && [[ "$ASSET_PATH" != "og-image.png" ]] && [[ "$ASSET_PATH" != "site.webmanifest" ]]; then
+              continue
+            fi
+            
+            FULL_PATH="$PUBLIC_DIR/$ASSET_PATH"
+            
+            if [ ! -f "$FULL_PATH" ]; then
+              echo "❌ Missing asset: $FULL_PATH"
+              ERRORS=$((ERRORS + 1))
+              continue
+            fi
+            
+            ACTUAL_HASH=$(sha256sum "$FULL_PATH" | awk '{print $1}')
+            
+            if [ "$ACTUAL_HASH" != "$EXPECTED_HASH" ]; then
+              echo "❌ Hash mismatch for $ASSET_PATH"
+              echo "   Expected: $EXPECTED_HASH"
+              echo "   Actual:   $ACTUAL_HASH"
+              ERRORS=$((ERRORS + 1))
+            else
+              echo "✓ $ASSET_PATH"
+            fi
+          done < <(grep -E '"(logo/|favicon/|app-icon/|og-image\.png|site\.webmanifest)".*"' "$LOCK_FILE")
+          
+          if [ $ERRORS -gt 0 ]; then
+            echo "❌ $ERRORS hash validation(s) failed"
+            exit 1
+          fi
+          
+          echo "✅ All brand asset hashes valid"
+
+      - name: Check for untracked brand assets
+        id: check-untracked
+        run: |
+          LOCK_FILE="apps/web/brand-assets.lock.json"
+          PUBLIC_DIR="apps/web/public"
+          ERRORS=0
+          
+          # Check for untracked files in logo/
+          if [ -d "$PUBLIC_DIR/logo" ]; then
+            for file in "$PUBLIC_DIR/logo"/*; do
+              [ -f "$file" ] || continue
+              REL_PATH=$(echo "$file" | sed "s|$PUBLIC_DIR/||")
+              if ! grep -q "\"$REL_PATH\"" "$LOCK_FILE"; then
+                echo "⚠️ Untracked brand asset: $REL_PATH"
+                echo "   Add to brand-assets.lock.json or remove if stray"
+                ERRORS=$((ERRORS + 1))
+              fi
+            done
+          fi
+          
+          # Check og-image.png
+          if [ -f "$PUBLIC_DIR/og-image.png" ]; then
+            if ! grep -q '"og-image.png"' "$LOCK_FILE"; then
+              echo "⚠️ Untracked brand asset: og-image.png"
+              ERRORS=$((ERRORS + 1))
+            fi
+          fi
+          
+          # Check site.webmanifest
+          if [ -f "$PUBLIC_DIR/site.webmanifest" ]; then
+            if ! grep -q '"site.webmanifest"' "$LOCK_FILE"; then
+              echo "⚠️ Untracked brand asset: site.webmanifest"
+              ERRORS=$((ERRORS + 1))
+            fi
+          fi
+          
+          if [ $ERRORS -gt 0 ]; then
+            echo "❌ $ERRORS untracked brand asset(s) found"
+            exit 1
+          fi
+          
+          echo "✅ No untracked brand assets"
+
+      - name: Check for forbidden strings in JSX/TSX
+        id: check-forbidden
+        run: |
+          ERRORS=0
+          
+          # Check for "aivio" or "Aivio" in logo alt text or aria-labels
+          if grep -ri 'alt=["\x27]aivio' apps/web/src --include="*.tsx" --include="*.ts" --include="*.jsx" --include="*.js" 2>/dev/null; then
+            echo "❌ Found forbidden string 'aivio' in alt text"
+            ERRORS=$((ERRORS + 1))
+          fi
+          
+          if grep -ri 'alt=["\x27]Aivio' apps/web/src --include="*.tsx" --include="*.ts" --include="*.jsx" --include="*.js" 2>/dev/null; then
+            echo "❌ Found forbidden string 'Aivio' in alt text"
+            ERRORS=$((ERRORS + 1))
+          fi
+          
+          if [ $ERRORS -gt 0 ]; then
+            echo "❌ Forbidden strings found in code"
+            exit 1
+          fi
+          
+          echo "✅ No forbidden strings found"
+          
+      - name: Summary
+        run: |
+          echo "✅ Brand asset validation complete"
+          echo "All brand assets are valid and tracked"

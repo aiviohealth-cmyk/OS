@@ -1,0 +1,36 @@
+{
+  "version": "2.0.0",
+  "brandKitAttachment": "335d8aa0-2fe2-43f8-887c-60804db3b348",
+  "assets": {
+    "logo/orai-care-horizontal-light.png": "4c2117da16c7c9fbbdcca866b7422cb3e2234f04ebe7a416a3ea5668c89512c9",
+    "logo/orai-care-horizontal-dark.png": "7b40bd7415189f0001eb9e8a7e5d4061e7f65da40d7dc4a99ed6efd76d1a2e68",
+    "logo/orai-care-horizontal-light.svg": "7dc4ebdd358c46bbf58e020f6999f31471f3dd05c92800f007358486ef32c2a2",
+    "logo/orai-care-horizontal-dark.svg": "9ae4957d3ad7ca3b0dc347c8954332d598484380411d16169cc888f81c171913",
+    "logo/orai-ring.svg": "740f74d4201769c15a841fb389e2912e01731c3eb7d222935a47494636e6849d",
+    "logo/orai-wordmark-only-light.png": "b2ec3c5d0c66bcf0e90190c6dec5f066fdc89289be7e702b64781e5ab5fca8db",
+    "logo/orai-wordmark-only-dark.png": "0da93f9c751f87fffd6a19b6bc1f7b6eff2465cbe13ca11bf85a1b71fdaab3fc",
+    "og-image.png": "26471e8b41a43e32824fab577e43eb847846e7b01cee55342c489e611684867c",
+    "favicon/favicon-16.png": "29531d2abffe3862c58c494de7a3acf246276ce0ed31fbf2391c1fb7808c0640",
+    "favicon/favicon-32.png": "8f5da8973a1bdc03ebda330d0532ee300552ecc0ed2e24c4c436a97f869d5e48",
+    "favicon/favicon-64.png": "782fb097f9f49013152aff8280af31986a2f5a637fd146803d2d81385c605315",
+    "favicon/favicon.ico": "b2a4cc3cba161f9e1956db714a4d1b12d53f5bf7884136be6da98595094c2586",
+    "app-icon/app-icon-192.png": "6ffec0cabab390a75892e11f105d9633c7fb1aeb054c25328f012914c014bcbe",
+    "app-icon/app-icon-512.png": "5c8ee0527bd19a8cef946717304049dce37ad953e078cf5dc40fa531e41f585c",
+    "app-icon/app-icon-192-maskable.png": "4f82919dde8793e01b055195ff87475a91fa83fed4ee35697082cd4ea1994b16",
+    "app-icon/app-icon-512-maskable.png": "191a8893526041a37e2be8880625bddc901f73fb7c3094f4aa7df1434a2a02e7",
+    "site.webmanifest": "ab2c910a94bedc50023ac0a4cd3fc90c82623a27b6cf8de9d1e3b0a8e71efed9"
+  },
+  "allowedPatterns": [
+    "logo/orai-*.png",
+    "logo/orai-*.svg",
+    "logo/orai-wordmark-only-*.png",
+    "og-image.png",
+    "favicon/favicon-*.{png,ico}",
+    "app-icon/app-icon-*.{png,ico}",
+    "site.webmanifest"
+  ],
+  "forbiddenStrings": [
+    "aivio",
+    "Aivio"
+  ]
+}

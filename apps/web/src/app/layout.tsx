@@ -21,12 +21,11 @@ export const metadata: Metadata = {
   viewport: "width=device-width, initial-scale=1, maximum-scale=5, user-scalable=yes",
   icons: {
     icon: [
-      { url: "/favicon.ico", sizes: "any" },
-      { url: "/favicon-16x16.png", type: "image/png", sizes: "16x16" },
-      { url: "/favicon-32x32.png", type: "image/png", sizes: "32x32" },
-      { url: "/favicon.svg", type: "image/svg+xml" },
+      { url: "/favicon/favicon-16.png", sizes: "16x16" },
+      { url: "/favicon/favicon-32.png", sizes: "32x32" },
+      { url: "/favicon/favicon-64.png", sizes: "64x64" },
     ],
-    apple: "/apple-touch-icon.png",
+    apple: "/app-icon/app-icon-192.png",
   },
   manifest: "/manifest.webmanifest",
   openGraph: {

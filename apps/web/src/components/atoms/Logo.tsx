@@ -6,12 +6,13 @@ interface LogoProps {
 export function Logo({ className, variant = "product" }: LogoProps) {
   const isDark =
     typeof document !== "undefined" && document.documentElement.classList.contains("dark");
-
-  const logoSrc = isDark ? "/logo/orai-logo-dark.svg" : "/logo/orai-logo-light.svg";
+  const src = isDark
+    ? "/logo/orai-care-horizontal-dark.svg"
+    : "/logo/orai-care-horizontal-light.svg";
 
   return (
     <img
-      src={logoSrc}
+      src={src}
       alt="Orai care"
       style={{ width: "auto", minWidth: "80px" }}
       className={className}

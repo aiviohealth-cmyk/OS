@@ -119,9 +119,9 @@ export default function ResetPasswordPage() {
                   <AtmenderRing size="xl" darkCore />
                 </div>
 
-                {/* Wordmark */}
+                {/* Wordmark - white on dark (wordmark-only, no ring - AtmenderRing is sibling) */}
                 <img
-                  src="/logo/orai-logo-dark.png"
+                  src="/logo/orai-wordmark-only-dark.png"
                   alt="Orai care"
                   className={styles["brand-wordmark"]}
                 />
@@ -196,9 +196,9 @@ export default function ResetPasswordPage() {
                 <AtmenderRing size="xl" darkCore />
               </div>
 
-              {/* Wordmark */}
+              {/* Wordmark - white on dark (wordmark-only, no ring - AtmenderRing is sibling) */}
               <img
-                src="/logo/orai-logo-dark.png"
+                src="/logo/orai-wordmark-only-dark.png"
                 alt="Orai care"
                 className={styles["brand-wordmark"]}
               />
