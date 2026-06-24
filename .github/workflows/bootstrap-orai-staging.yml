@@ -1,0 +1,75 @@
+name: Bootstrap orai-staging namespace (recovery)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  bootstrap:
+    name: Bootstrap orai-staging
+    runs-on: ubuntu-latest
+    environment: staging
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Sync k8s manifests to staging server
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: 178.105.36.41
+          username: root
+          key: ${{ secrets.STAGING_SSH_KEY }}
+          source: "k8s/"
+          target: "/opt/aivio/"
+
+      - name: Bootstrap orai-staging namespace
+        uses: appleboy/ssh-action@v1
+        env:
+          SENDGRID_API_KEY: ${{ secrets.SENDGRID_API_KEY_STAGING }}
+          MAILTRAP_API_TOKEN: ${{ secrets.MAILTRAP_API_TOKEN }}
+          MAILTRAP_INBOX_ID: ${{ secrets.MAILTRAP_INBOX_ID }}
+          STRIPE_SECRET_KEY: ${{ secrets.STRIPE_SECRET_KEY_STAGING }}
+          STRIPE_WEBHOOK_SECRET: ${{ secrets.STRIPE_WEBHOOK_SECRET_STAGING }}
+          STRIPE_MONTHLY_PRICE_ID: ${{ secrets.STRIPE_MONTHLY_PRICE_ID }}
+          STRIPE_ANNUAL_PRICE_ID: ${{ secrets.STRIPE_ANNUAL_PRICE_ID }}
+        with:
+          host: 178.105.36.41
+          username: root
+          key: ${{ secrets.STAGING_SSH_KEY }}
+          timeout: 600s
+          envs: SENDGRID_API_KEY,MAILTRAP_API_TOKEN,MAILTRAP_INBOX_ID,STRIPE_SECRET_KEY,STRIPE_WEBHOOK_SECRET,STRIPE_MONTHLY_PRICE_ID,STRIPE_ANNUAL_PRICE_ID
+          script: |
+            set -e
+            export KUBECONFIG=/etc/rancher/k3s/k3s.yaml
+            kubectl get nodes
+            kubectl apply -f /opt/aivio/k8s/base/namespace-staging.yaml
+            if ! command -v helm &>/dev/null; then
+              curl -fsSL https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3 | bash
+            fi
+            helm repo add bitnami https://charts.bitnami.com/bitnami 2>/dev/null || true
+            helm repo update
+            if helm status aivio-pg -n orai-staging &>/dev/null; then
+              DB_PASS=$(kubectl get secret aivio-pg-postgresql -n orai-staging -o jsonpath="{.data.password}" | base64 -d)
+            else
+              DB_PASS=$(openssl rand -hex 16)
+              helm upgrade --install aivio-pg bitnami/postgresql \
+                --namespace orai-staging \
+                --set auth.username=aivio \
+                --set auth.password="${DB_PASS}" \
+                --set auth.database=aivio_staging \
+                --set primary.persistence.enabled=true \
+                --set primary.persistence.size=20Gi \
+                --wait --timeout=300s
+            fi
+            JWT_SECRET=$(kubectl get secret orai-secrets -n orai-staging -o jsonpath="{.data.jwt-secret}" 2>/dev/null | base64 -d || openssl rand -hex 32)
+            kubectl create secret generic orai-secrets \
+              --from-literal=database-url="postgresql://aivio:${DB_PASS}@aivio-pg-postgresql.orai-staging.svc.cluster.local:5432/aivio_staging" \
+              --from-literal=jwt-secret="${JWT_SECRET}" \
+              --from-literal=sendgrid-api-key="${SENDGRID_API_KEY:-}" \
+              --from-literal=stripe-secret-key="${STRIPE_SECRET_KEY:-}" \
+              --from-literal=stripe-webhook-secret="${STRIPE_WEBHOOK_SECRET:-}" \
+              --from-literal=stripe-monthly-price-id="${STRIPE_MONTHLY_PRICE_ID:-}" \
+              --from-literal=stripe-annual-price-id="${STRIPE_ANNUAL_PRICE_ID:-}" \
+              --from-literal=mailtrap-api-token="${MAILTRAP_API_TOKEN:-}" \
+              --from-literal=mailtrap-inbox-id="${MAILTRAP_INBOX_ID:-}" \
+              -n orai-staging \
+              --dry-run=client -o yaml | kubectl apply -f -
+            kubectl get all -n orai-staging
