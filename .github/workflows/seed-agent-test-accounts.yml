@@ -34,8 +34,10 @@ jobs:
         run: |
           set +e
 
+          # Uses postgres (porsager) package available in container at /app/node_modules/postgres
+          # Uses sql.unsafe() to avoid backtick template literals (shell quoting constraint in kubectl exec)
           SEED_SCRIPT='
-          const { Client } = require("/app/node_modules/pg/lib/index.js");
+          const postgres = require("postgres");
           const { scryptSync, randomBytes } = require("crypto");
 
           function hashPassword(password) {
@@ -45,23 +47,22 @@ jobs:
           }
 
           async function main() {
-            const client = new Client({ connectionString: process.env.DATABASE_URL });
-            await client.connect();
+            const sql = postgres(process.env.DATABASE_URL);
 
-            const tenantResult = await client.query(
+            const tenants = await sql.unsafe(
               "SELECT id FROM tenants WHERE slug = $1 LIMIT 1",
               ["agents-test"]
             );
 
-            if (tenantResult.rows.length === 0) {
+            if (tenants.length === 0) {
               console.error("ERROR: Tenant agents-test not found");
               process.exit(1);
             }
 
-            const tenantId = tenantResult.rows[0].id;
+            const tenantId = tenants[0].id;
             console.log("Found tenant:", tenantId);
 
-            await client.query(
+            await sql.unsafe(
               "UPDATE tenants SET subscription_status = $1, updated_at = NOW() WHERE id = $2",
               ["active", tenantId]
             );
@@ -76,14 +77,14 @@ jobs:
 
             for (const acc of accounts) {
               const passwordHash = hashPassword(acc.password);
-              await client.query(
+              await sql.unsafe(
                 "INSERT INTO users (id, tenant_id, email, password_hash, first_name, last_name, role, active) VALUES (gen_random_uuid(), $1, $2, $3, $4, $5, $6, true) ON CONFLICT (email) DO UPDATE SET password_hash = $3, tenant_id = $1, active = true, role = $6",
                 [tenantId, acc.email, passwordHash, acc.firstName, acc.lastName, acc.role]
               );
               console.log("Created/updated user:", acc.email);
             }
 
-            await client.end();
+            await sql.end();
             console.log("Agent staging accounts seed complete!");
           }
 
