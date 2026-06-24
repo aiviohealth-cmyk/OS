@@ -41,7 +41,16 @@ export function TopBar({ onMenuOpen }: TopBarProps) {
         {/* Logo - left aligned, 32px height, vertically centered */}
         <div className="flex-shrink-0">
           <Link href="/dashboard">
-            <img src="/logo/orai-logo-light.svg" alt="Orai care" className="h-8 w-auto" />
+            <img
+              src="/logo/orai-care-horizontal-light.svg"
+              alt="Orai care"
+              className="h-8 w-auto dark:hidden"
+            />
+            <img
+              src="/logo/orai-care-horizontal-dark.svg"
+              alt="Orai care"
+              className="h-8 w-auto hidden dark:block"
+            />
           </Link>
         </div>
 
