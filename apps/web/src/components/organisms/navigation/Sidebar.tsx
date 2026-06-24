@@ -181,7 +181,12 @@ export function Sidebar() {
   const [isOnline, setIsOnline] = useState(true);
   const [pingMs, setPingMs] = useState<number | null>(null);
 
-  // Hover handlers for auto-collapse behavior
+  const isExtended = user && (user.role === ROLES.GF || user.role === ROLES.PDL);
+  const groups = isExtended ? EXTENDED_NAV_GROUPS : NAV_GROUPS;
+
+  const mandantName = activeTenant?.name || "Pflegedienst";
+  const mandantInitials = getMandantInitials(mandantName);
+
   const handleMouseEnter = () => {
     setIsExpanded(true);
   };
@@ -189,12 +194,6 @@ export function Sidebar() {
   const handleMouseLeave = () => {
     setIsExpanded(false);
   };
-
-  const isExtended = user && (user.role === ROLES.GF || user.role === ROLES.PDL);
-  const groups = isExtended ? EXTENDED_NAV_GROUPS : NAV_GROUPS;
-
-  const mandantName = activeTenant?.name || "Pflegedienst";
-  const mandantInitials = getMandantInitials(mandantName);
 
   // Online status ping
   useEffect(() => {
@@ -217,12 +216,7 @@ export function Sidebar() {
   }, []);
 
   return (
-    <aside
-      className="h-screen sticky top-0 bg-white dark:bg-[var(--surface-raised)] border-r border-gray-200 dark:border-[var(--surface-overlay)] flex flex-col shrink-0 transition-all duration-200"
-      style={{ width: isExpanded ? "240px" : "64px" }}
-      onMouseEnter={handleMouseEnter}
-      onMouseLeave={handleMouseLeave}
-    >
+    <aside className="w-[var(--sidebar-width)] h-screen sticky top-0 bg-white dark:bg-[var(--surface-raised)] border-r border-gray-200 dark:border-[var(--surface-overlay)] flex flex-col shrink-0">
       {/* 
         App-Chrome Deltas (GRAAAAAA-5869):
         D1: Logo at top of Sidebar (first element)
@@ -249,7 +243,7 @@ export function Sidebar() {
       {!isExpanded && (
         <div className="h-16 flex items-center justify-center border-b border-gray-200 dark:border-[var(--surface-overlay)]">
           <div
-            className="w-8 h-8 rounded-md bg-[#0066CC] flex items-center justify-center text-white text-[11px] font-semibold cursor-pointer"
+            className="w-8 h-8 rounded-md bg-gray-400 flex items-center justify-center text-white text-[11px] font-semibold cursor-pointer"
             title={mandantName}
           >
             {mandantInitials}
