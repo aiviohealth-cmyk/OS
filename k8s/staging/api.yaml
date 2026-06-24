@@ -43,7 +43,7 @@ spec:
             - name: APP_URL
               value: https://staging.orai.care
             - name: CORS_ORIGINS
-              value: https://staging.orai.care,https://staging.aivio.health
+              value: https://staging.orai.care
             - name: DATABASE_URL
               valueFrom:
                 secretKeyRef:

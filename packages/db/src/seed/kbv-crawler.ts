@@ -35,7 +35,7 @@ interface DoctorResult {
 async function searchByName(name: string, plz?: string): Promise<DoctorResult[]> {
   const browser = await chromium.launch({ headless: true });
   const context = await browser.newContext({
-    userAgent: "Mozilla/5.0 (compatible; AivioHealth/1.0; research purposes; contact@aivio.health)",
+    userAgent: "Mozilla/5.0 (compatible; OraiCare/1.0; research purposes; contact@orai.care)",
     locale: "de-DE",
   });
   const page = await context.newPage();
@@ -93,7 +93,7 @@ async function searchByName(name: string, plz?: string): Promise<DoctorResult[]>
 async function verifyLANR(lanr: string): Promise<DoctorResult | null> {
   const browser = await chromium.launch({ headless: true });
   const context = await browser.newContext({
-    userAgent: "Mozilla/5.0 (compatible; AivioHealth/1.0; research purposes; contact@aivio.health)",
+    userAgent: "Mozilla/5.0 (compatible; OraiCare/1.0; research purposes; contact@orai.care)",
     locale: "de-DE",
   });
   const page = await context.newPage();

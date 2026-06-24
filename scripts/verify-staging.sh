@@ -6,7 +6,7 @@
 
 set -euo pipefail
 
-STAGING_BASE="https://staging.aivio.health"
+STAGING_BASE="https://staging.orai.care"
 ROUTE="${1:-/}"
 EXPECTED_SHA="${2:-}"
 REPO="aiviohealth-cmyk/platform"

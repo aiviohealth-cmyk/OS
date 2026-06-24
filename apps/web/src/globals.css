@@ -655,6 +655,224 @@
   }
 }
 
+/* react-day-picker v9 D2 Styles — Kap.06 (GRAAAAAA-7389 Fix V1) */
+/* Ensures calendar renders with brand tokens, not default rdp styling */
+.rdp-root {
+  --rdp-font-size: 0.875rem;
+  --rdp-line-height: 1.5rem;
+  --rdp-border-color: var(--gray-200);
+  --rdp-background: var(--white);
+  --rdp-color: var(--text-primary);
+  --rdp-border-radius: var(--radius-lg);
+  --rdp-day-size: 40px;
+  --rdp-day-button-border-radius: var(--radius-md);
+  --rdp-day-button-font-weight: 500;
+  --rdp-day-button-text-decoration: none;
+  --rdp-day-button-border: 2px solid transparent;
+  --rdp-day-button-background: transparent;
+  --rdp-day-button-color: var(--brand-ink);
+  --rdp-day-button-hover-background: var(--brand-mist);
+  --rdp-day-button-hover-border: var(--brand-ink);
+  --rdp-day-button-focus-background: var(--brand-mist);
+  --rdp-day-button-focus-border: var(--brand-ink);
+  --rdp-day-button-focus-color: var(--brand-ink);
+  --rdp-day-button-focus-outline: none;
+  --rdp-day-button-selected-background: var(--brand-ink);
+  --rdp-day-button-selected-color: var(--white);
+  --rdp-day-button-selected-border: 2px solid var(--brand-ink);
+  --rdp-day-button-today-background: transparent;
+  --rdp-day-button-today-color: var(--brand-ink);
+  --rdp-day-button-today-border: 2px solid var(--brand-ink);
+  --rdp-day-button-disabled-background: var(--gray-100);
+  --rdp-day-button-disabled-color: var(--gray-400);
+  --rdp-day-button-disabled-border: 2px solid transparent;
+  --rdp-day-button-outside-background: transparent;
+  --rdp-day-button-outside-color: var(--gray-400);
+  --rdp-day-button-outside-border: 2px solid transparent;
+  --rdp-day-button-outside-font-weight: 400;
+}
+
+.rdp-months {
+  gap: 0;
+}
+
+.rdp-month {
+  gap: 0;
+}
+
+.rdp-month_caption {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--brand-ink);
+  height: 2.75rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.rdp-weekdays {
+  display: flex;
+  gap: 0;
+  margin-bottom: 0;
+}
+
+.rdp-weekday {
+  font-size: 0.75rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  color: var(--gray-500);
+  padding: 0.5rem 0;
+  text-align: center;
+}
+
+.rdp-weeks {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.rdp-week {
+  display: flex;
+  gap: 0;
+  margin-bottom: 0;
+}
+
+.rdp-day {
+  width: var(--rdp-day-size);
+  height: var(--rdp-day-size);
+  padding: 0;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.rdp-day_button {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  margin: 0;
+  font-size: var(--rdp-font-size);
+  line-height: var(--rdp-line-height);
+  font-weight: var(--rdp-day-button-font-weight);
+  text-decoration: var(--rdp-day-button-text-decoration);
+  border-radius: var(--rdp-day-button-border-radius);
+  border: var(--rdp-day-button-border);
+  background: var(--rdp-day-button-background);
+  color: var(--rdp-day-button-color);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.rdp-day_button:hover:not(:disabled) {
+  background: var(--rdp-day-button-hover-background);
+  border-color: var(--rdp-day-button-hover-border);
+  color: var(--brand-ink);
+}
+
+.rdp-day_button:focus-visible {
+  outline: 2px solid var(--brand-ink);
+  outline-offset: 2px;
+  background: var(--rdp-day-button-focus-background);
+  border-color: var(--rdp-day-button-focus-border);
+  color: var(--rdp-day-button-focus-color);
+}
+
+.rdp-day_button[aria-selected="true"] {
+  background: var(--rdp-day-button-selected-background);
+  color: var(--rdp-day-button-selected-color);
+  border: var(--rdp-day-button-selected-border);
+  font-weight: 600;
+}
+
+.rdp-day_button:disabled {
+  background: var(--rdp-day-button-disabled-background);
+  color: var(--rdp-day-button-disabled-color);
+  border: var(--rdp-day-button-disabled-border);
+  cursor: not-allowed;
+}
+
+.rdp-outside {
+  color: var(--gray-400);
+}
+
+.rdp-today .rdp-day_button {
+  background: var(--rdp-day-button-today-background);
+  color: var(--rdp-day-button-today-color);
+  border: 2px solid var(--brand-ink);
+}
+
+.rdp-nav {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0;
+  margin-bottom: 0;
+}
+
+.rdp-nav_button {
+  width: 2rem;
+  height: 2rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: none;
+  border-radius: var(--radius-md);
+  color: var(--brand-ink);
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.rdp-nav_button:hover {
+  background: var(--brand-mist);
+}
+
+.rdp-nav_button:focus-visible {
+  outline: 2px solid var(--brand-ink);
+  outline-offset: 2px;
+}
+
+.rdp-chevron {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+}
+
+/* Dark mode support */
+.dark .rdp-root {
+  --rdp-border-color: var(--gray-700);
+  --rdp-background: var(--dark-surface);
+  --rdp-color: var(--text-primary-dark);
+  --rdp-day-button-color: var(--text-primary-dark);
+  --rdp-day-button-hover-background: var(--dark-surface);
+  --rdp-day-button-hover-border: var(--brand-mist);
+  --rdp-day-button-focus-background: var(--dark-surface);
+  --rdp-day-button-focus-border: var(--brand-mist);
+  --rdp-day-button-focus-color: var(--text-primary-dark);
+  --rdp-day-button-selected-background: var(--brand-ink);
+  --rdp-day-button-selected-color: var(--white);
+  --rdp-day-button-selected-border: 2px solid var(--brand-ink);
+  --rdp-day-button-today-background: transparent;
+  --rdp-day-button-today-color: var(--text-primary-dark);
+  --rdp-day-button-today-border: 2px solid var(--brand-ink);
+  --rdp-day-button-disabled-background: var(--gray-800);
+  --rdp-day-button-disabled-color: var(--gray-600);
+  --rdp-day-button-outside-color: var(--gray-600);
+}
+
+.dark .rdp-weekday {
+  color: var(--gray-400);
+}
+
+.dark .rdp-outside {
+  color: var(--gray-600);
+}
+
 /* Staff row stagger animation (GRAAAAAA-4977 Fix 4b) */
 [data-density] tbody tr {
   animation: rowEnter 200ms ease-out both;

@@ -54,7 +54,7 @@ metadata:
 spec:
   ingressClassName: nginx
   rules:
-  - host: staging.aivio.health
+  - host: staging.orai.care
     http:
       paths:
       - path: /emailengine

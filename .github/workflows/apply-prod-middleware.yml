@@ -40,4 +40,4 @@ jobs:
             echo ""
             echo "=== Health check ==="
             sleep 5
-            curl -sk -o /dev/null -w "HTTP Status: %{http_code}\n" https://api.aivio.health/health || echo "Health check result above"
+            curl -sk -o /dev/null -w "HTTP Status: %{http_code}\n" https://api.orai.care/health || echo "Health check result above"

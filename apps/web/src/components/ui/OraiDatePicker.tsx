@@ -1,8 +1,8 @@
 import { format } from "date-fns";
 import { de } from "date-fns/locale";
 import { useEffect, useState } from "react";
-import { DayPicker } from "react-day-picker";
-import { Calendar } from "lucide-react";
+import { DayPicker, type CustomComponents, type ChevronProps } from "react-day-picker";
+import { Calendar, ChevronLeft, ChevronRight } from "lucide-react";
 import "@/styles/animations/slide-up.css";
 
 export interface OraiDatePickerProps {
@@ -95,6 +95,16 @@ export function OraiDatePicker({
     nav: "rdp-nav",
   };
 
+  // Custom navigation with Lucide chevrons (Brand Guide Kap.06)
+  const customComponents: Partial<CustomComponents> = {
+    Chevron: ({ orientation }: ChevronProps) => {
+      if (orientation === "left") {
+        return <ChevronLeft className="h-5 w-5" />;
+      }
+      return <ChevronRight className="h-5 w-5" />;
+    },
+  };
+
   const inputId = label ? `datepicker-${label.replace(/\s+/g, "-")}` : "datepicker-input";
 
   if (!isClient) {
@@ -153,41 +163,14 @@ export function OraiDatePicker({
               if (e.key === "Escape") setIsOpen(false);
             }}
           />
-          <div className="sm:hidden fixed inset-x-0 bottom-0 z-50 w-full max-w-lg mx-auto bg-white rounded-t-lg shadow-lg border-t border-gray-200 p-4 pb-safe-4 slide-up">
+          <div className="fixed inset-x-0 bottom-0 z-50 w-full max-w-lg mx-auto sm:static sm:block sm:w-full sm:max-w-xs sm:mx-auto bg-white sm:rounded-lg shadow-lg border-t sm:border border-gray-200 p-4 sm:p-4 pb-safe-4 slide-up sm:slide-up-none mt-2">
             <DayPicker
               mode="single"
               selected={value || undefined}
               onSelect={handleSelect}
               locale={de}
               classNames={classNames}
-            />
-            <div className="flex gap-2 mt-4 pt-4 border-t border-gray-200">
-              <button
-                type="button"
-                onClick={() => {
-                  onChange?.(today);
-                  setIsOpen(false);
-                }}
-                className="flex-1 px-4 py-2 text-sm font-medium text-brand-ink border border-brand-ink rounded-lg hover:bg-brand-mist transition-colors min-h-[44px]"
-              >
-                Heute
-              </button>
-              <button
-                type="button"
-                onClick={() => setIsOpen(false)}
-                className="flex-1 px-4 py-2 text-sm font-medium text-white bg-brand-ink rounded-lg hover:bg-brand-slate transition-colors min-h-[44px]"
-              >
-                Übernehmen
-              </button>
-            </div>
-          </div>
-          <div className="hidden sm:block absolute z-50 mt-2 w-full max-w-xs mx-auto bg-white rounded-lg shadow-lg border border-gray-200 p-4">
-            <DayPicker
-              mode="single"
-              selected={value || undefined}
-              onSelect={handleSelect}
-              locale={de}
-              classNames={classNames}
+              components={customComponents}
             />
             <div className="flex gap-2 mt-4 pt-4 border-t border-gray-200">
               <button

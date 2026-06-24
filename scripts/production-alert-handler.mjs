@@ -153,7 +153,7 @@ function classifyAlert(alert) {
       action: "cto_direct",
       priority: "critical",
       title: isHealthCheck
-        ? `[Prod] Health-Check fehlgeschlagen: api.aivio.health nicht erreichbar`
+        ? `[Prod] Health-Check fehlgeschlagen: api.orai.care nicht erreichbar`
         : `[Prod] Production Deploy fehlgeschlagen`,
       description: `**GitHub Actions Alert — CRITICAL**\n\n${summary || alertname}\n\n${description || alert.annotations?.logs || "Keine Details"}\n\nCTO: Sofort GitHub Actions run prüfen.`,
       assigneeAgentId: PAPERCLIP_AGENT_ID,
@@ -204,8 +204,8 @@ async function runHealthCheck() {
   // Staging: shared domain under /api prefix — backend /health not reachable externally;
   //   check web frontend instead (307 redirect to /login = cluster is up)
   const checks = [
-    { label: "Production API", url: "https://api.aivio.health/health", env: "production" },
-    { label: "Staging Web", url: "https://staging.aivio.health/", env: "staging" },
+    { label: "Production API", url: "https://api.orai.care/health", env: "production" },
+    { label: "Staging Web", url: "https://staging.orai.care/", env: "staging" },
   ];
 
   const settled = await Promise.allSettled(

@@ -159,7 +159,7 @@ jobs:
         run: |
           sleep 30
           for i in 1 2 3; do
-            if curl -sf https://api.aivio.health/health; then
+            if curl -sf https://api.orai.care/health; then
               echo "Production health check passed on attempt $i ✅"
               break
             fi

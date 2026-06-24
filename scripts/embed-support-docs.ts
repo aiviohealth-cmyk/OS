@@ -42,7 +42,7 @@ Aivio is a comprehensive care management platform designed to streamline documen
 
 ## Getting Started
 
-1. Sign up for an account at https://app.aivio.health
+1. Sign up for an account at https://app.orai.care
 2. Complete the onboarding wizard to set up your organization
 3. Add patients and staff members
 4. Configure your billing settings for SGB XI/V compliance
@@ -69,9 +69,9 @@ Aivio is a comprehensive care management platform designed to streamline documen
 - Automatic compliance checks
 - Audit trail for all changes
 
-For more information, contact support@aivio.health.
+For more information, contact support@orai.care.
     `,
-    sourceUrl: "https://docs.aivio.health/support/how-to-use-aivio",
+    sourceUrl: "https://docs.orai.care/support/how-to-use-orai",
     metadata: {
       version: "1.0",
       category: "getting-started",
