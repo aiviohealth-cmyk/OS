@@ -262,6 +262,12 @@ async function main() {
     }
     console.log(`  Issue: ${issue.title} (${issue.status})`);
 
+    // Skip comment fetch entirely for open PRs on terminal issues — syncPR would no-op anyway
+    if (pr.state === "open" && ["done", "cancelled"].includes(issue.status)) {
+      console.log(`  → Skip comment fetch (issue ${issue.status}, PR open — no action needed)`);
+      return;
+    }
+
     const comments = await getComments(issue.id);
     await syncPR(pr, issue, comments);
   }
