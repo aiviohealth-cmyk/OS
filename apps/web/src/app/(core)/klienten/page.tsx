@@ -36,7 +36,8 @@ import {
   Calendar,
   FileText,
   Clipboard,
-  Edit,
+  PenLine,
+  ChevronDown,
   Info,
 } from "lucide-react";
 
@@ -1022,7 +1023,7 @@ function StammdatenTab({
             className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 min-h-[44px] min-w-[44px] justify-center"
             aria-label="Basisdaten bearbeiten"
           >
-            <Edit className="w-3.5 h-3.5" />
+            <PenLine className="w-3.5 h-3.5" />
           </button>
         }
       >
@@ -1448,7 +1449,7 @@ function AccordionSection({
           className="shrink-0"
           aria-label={isOpen ? "Abschnitt schließen" : "Abschnitt öffnen"}
         >
-          <ChevronIcon
+          <ChevronDown
             className={`w-4 h-4 text-gray-500 transition-transform ${isOpen ? "rotate-180" : ""}`}
           />
         </button>
@@ -1555,7 +1556,7 @@ function PflegerischeInfoSection({
             onClick={handleEdit}
             className="flex items-center gap-1 text-xs font-medium text-brand-ink hover:text-brand-ink min-h-[44px]"
           >
-            <Edit className="w-3.5 h-3.5" /> Bearbeiten
+            <PenLine className="w-3.5 h-3.5" /> Bearbeiten
           </button>
         )
       }
@@ -1741,7 +1742,7 @@ function AbrechnungSection({
             onClick={handleEdit}
             className="flex items-center gap-1 text-xs font-medium text-brand-ink hover:text-brand-ink min-h-[44px]"
           >
-            <Edit className="w-3.5 h-3.5" /> Bearbeiten
+            <PenLine className="w-3.5 h-3.5" /> Bearbeiten
           </button>
         )
       }
@@ -1859,23 +1860,6 @@ function AbrechnungSection({
         </dl>
       )}
     </AccordionSection>
-  );
-}
-
-function ChevronIcon({ className }: { className?: string }) {
-  return (
-    <svg
-      className={className}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={2}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <polyline points="6 9 12 15 18 9" />
-    </svg>
   );
 }
 
