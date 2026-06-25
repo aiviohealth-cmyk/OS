@@ -11,8 +11,49 @@ spec:
     - hosts:
         - staging.orai.care
       secretName: orai-staging-tls
+    - hosts:
+        - staging.aivio.health
+      secretName: aivio-health-staging-tls
   rules:
     - host: staging.orai.care
+      http:
+        paths:
+          - path: /api
+            pathType: Prefix
+            backend:
+              service:
+                name: aivio-api
+                port:
+                  number: 3001
+          - path: /health
+            pathType: Exact
+            backend:
+              service:
+                name: aivio-api
+                port:
+                  number: 3001
+          - path: /healthz
+            pathType: Exact
+            backend:
+              service:
+                name: aivio-api
+                port:
+                  number: 3001
+          - path: /readyz
+            pathType: Exact
+            backend:
+              service:
+                name: aivio-api
+                port:
+                  number: 3001
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: aivio-web
+                port:
+                  number: 3000
+    - host: staging.aivio.health
       http:
         paths:
           - path: /api

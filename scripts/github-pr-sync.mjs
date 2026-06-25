@@ -34,8 +34,14 @@ const WEBHOOK_PAYLOAD = process.env.WEBHOOK_PAYLOAD
   ? JSON.parse(process.env.WEBHOOK_PAYLOAD)
   : null;
 
+function fetchWithTimeout(url, opts, timeoutMs = 30_000) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  return fetch(url, { ...opts, signal: controller.signal }).finally(() => clearTimeout(timer));
+}
+
 async function githubFetch(path) {
-  const res = await fetch(`https://api.github.com${path}`, {
+  const res = await fetchWithTimeout(`https://api.github.com${path}`, {
     headers: {
       Authorization: `Bearer ${GITHUB_TOKEN}`,
       Accept: "application/vnd.github.v3+json",
@@ -47,7 +53,7 @@ async function githubFetch(path) {
 }
 
 async function paperclipFetch(method, path, body) {
-  const res = await fetch(`${PAPERCLIP_API_URL}${path}`, {
+  const res = await fetchWithTimeout(`${PAPERCLIP_API_URL}${path}`, {
     method,
     headers: {
       Authorization: `Bearer ${PAPERCLIP_API_KEY}`,
@@ -91,7 +97,9 @@ async function getPaperclipIssue(identifier) {
 }
 
 async function getComments(issueId) {
-  return paperclipFetch("GET", `/api/issues/${issueId}/comments`);
+  // Limit to 200 most-recent comments — sync markers are always recent,
+  // and fetching unbounded lists on active issues causes heartbeat timeouts.
+  return paperclipFetch("GET", `/api/issues/${issueId}/comments?limit=200&order=desc`);
 }
 
 function hasMarker(comments, marker) {

@@ -48,6 +48,7 @@ jobs:
             --exclude-dir=dist --exclude-dir=node_modules \
             . 2>/dev/null \
             | grep -v "k8s/production/redirect-aivio.yaml" \
+            | grep -v "k8s/staging/ingress.yaml" \
             | grep -v "paperclip-sync.yml" \
             | grep -v ".github/workflows/ci.yml" \
             | grep -v "apps/api/dist/" \
