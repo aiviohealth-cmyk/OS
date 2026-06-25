@@ -1,6 +1,7 @@
 "use client";
 
 import { type Doctor, formatDoctorName, useDoctors } from "@/hooks/useDoctors";
+import { useDoctorSync, type SyncDiff } from "@/hooks/useDoctorSync";
 import { apiClient } from "@/lib/api/client";
 import { createPortal } from "react-dom";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -33,6 +34,17 @@ function XIcon({ className }: { className?: string }) {
   );
 }
 
+function getFieldName(field: string): string {
+  const fieldNames: Record<string, string> = {
+    strasse: "Straße",
+    plz: "PLZ",
+    ort: "Ort",
+    vorname: "Vorname",
+    nachname: "Nachname",
+  };
+  return fieldNames[field] || field;
+}
+
 interface DoctorDirectoryResult {
   lanr: string | null;
   bsnr: string | null;
@@ -54,9 +66,12 @@ interface Props {
 
 export function ÄrzteSection({ clientId, addTrigger, onAddTriggered }: Props) {
   const { doctors, isLoading, refetch } = useDoctors();
+  const { syncSummary, fetchSyncSummary, fetchSyncDiff, applySync } = useDoctorSync();
   const [showModal, setShowModal] = useState(false);
   const [selectedDoctor, setSelectedDoctor] = useState<Doctor | null>(null);
   const [deleteError, setDeleteError] = useState<string | null>(null);
+  const [expandedDoctorId, setExpandedDoctorId] = useState<string | null>(null);
+  const [doctorDiffs, setDoctorDiffs] = useState<Record<string, SyncDiff | null>>({});
 
   const handleEdit = (doctor: Doctor) => {
     setSelectedDoctor(doctor);
@@ -88,6 +103,31 @@ export function ÄrzteSection({ clientId, addTrigger, onAddTriggered }: Props) {
     }
   };
 
+  const handleSync = async (doctorId: string) => {
+    try {
+      await applySync(doctorId);
+      await fetchSyncSummary();
+      refetch();
+      setDoctorDiffs((prev) => ({ ...prev, [doctorId]: null }));
+      setExpandedDoctorId(null);
+    } catch {
+      // Error handled by applySync
+    }
+  };
+
+  const handleExpandDiff = async (doctorId: string) => {
+    if (expandedDoctorId === doctorId) {
+      setExpandedDoctorId(null);
+      return;
+    }
+
+    if (!doctorDiffs[doctorId]) {
+      const diff = await fetchSyncDiff(doctorId);
+      setDoctorDiffs((prev) => ({ ...prev, [doctorId]: diff || null }));
+    }
+    setExpandedDoctorId(doctorId);
+  };
+
   useEffect(() => {
     if (addTrigger) {
       handleAdd();
@@ -95,13 +135,30 @@ export function ÄrzteSection({ clientId, addTrigger, onAddTriggered }: Props) {
     }
   }, [addTrigger, handleAdd, onAddTriggered]);
 
-  if (isLoading) {
+  useEffect(() => {
+    fetchSyncSummary();
+  }, [fetchSyncSummary]);
+
+  if (isLoading && !syncSummary) {
     return <div className="text-sm text-gray-500">Ärzte werden geladen…</div>;
   }
+
+  const showOutOfSyncBadge = (syncSummary?.outOfSyncCount ?? 0) > 0;
 
   return (
     <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
       {deleteError && <p className="px-4 py-2 text-xs text-red-600 bg-red-50">{deleteError}</p>}
+
+      {showOutOfSyncBadge && (
+        <div className="px-4 py-3 bg-red-50 border-b border-red-100">
+          <p className="text-sm font-medium text-red-800 flex items-center gap-2">
+            <span>🔴</span>
+            <span>
+              {syncSummary!.outOfSyncCount} Arzt/Ärztin mit aktualisierungsbedürftigen Daten
+            </span>
+          </p>
+        </div>
+      )}
 
       <div className="divide-y divide-gray-100">
         {doctors.length === 0 ? (
@@ -112,38 +169,109 @@ export function ÄrzteSection({ clientId, addTrigger, onAddTriggered }: Props) {
             </p>
           </div>
         ) : (
-          doctors.map((doctor) => (
-            <div
-              key={doctor.id}
-              className="px-4 py-3 hover:bg-gray-50 transition-colors flex items-center justify-between"
-            >
-              <div>
-                <div className="text-sm font-medium text-gray-900">{formatDoctorName(doctor)}</div>
-                <div className="text-xs text-gray-500 space-y-0.5">
-                  {doctor.practiceName && <p>{doctor.practiceName}</p>}
-                  {doctor.phone && <p>{doctor.phone}</p>}
+          doctors.map((doctor) => {
+            const isOutOfSync = doctor.syncStatus === "out_of_sync";
+            const isExpanded = expandedDoctorId === doctor.id;
+
+            return (
+              <div key={doctor.id}>
+                <div
+                  className={`px-4 py-3 hover:bg-gray-50 transition-colors flex items-center justify-between ${
+                    isOutOfSync ? "bg-yellow-50" : ""
+                  }`}
+                >
+                  <div>
+                    <div className="text-sm font-medium text-gray-900">
+                      {formatDoctorName(doctor)}
+                      {isOutOfSync && (
+                        <span className="ml-2 text-xs text-red-600 font-medium">
+                          Update verfügbar
+                        </span>
+                      )}
+                    </div>
+                    <div className="text-xs text-gray-500 space-y-0.5">
+                      {doctor.practiceName && <p>{doctor.practiceName}</p>}
+                      {doctor.phone && <p>{doctor.phone}</p>}
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    {isOutOfSync && (
+                      <button
+                        type="button"
+                        onClick={() => handleExpandDiff(doctor.id)}
+                        className="text-xs text-[var(--brand-ink)] hover:text-[var(--brand-ink)] font-medium min-h-[44px] min-w-[44px] flex items-center justify-center p-2"
+                        aria-label="Unterschiede anzeigen"
+                      >
+                        📋
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => handleEdit(doctor)}
+                      className="text-xs text-[var(--brand-ink)] hover:text-[var(--brand-ink)] font-medium min-h-[44px] min-w-[44px] flex items-center justify-center p-2"
+                      aria-label="Arzt bearbeiten"
+                    >
+                      ✏
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleDelete(doctor.id)}
+                      className="text-xs text-red-600 hover:text-red-700 font-medium min-h-[44px] min-w-[44px] flex items-center justify-center p-2"
+                      aria-label="Arzt löschen"
+                    >
+                      🗑
+                    </button>
+                  </div>
                 </div>
+
+                {isExpanded && (
+                  <div className="px-4 py-3 bg-white border-t border-gray-100">
+                    <div className="mb-3 flex items-center justify-between">
+                      <p className="text-sm font-medium text-gray-900">
+                        Unterschiede im Verzeichnis
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => handleSync(doctor.id)}
+                        disabled={isLoading}
+                        className="px-3 py-1.5 text-sm font-medium text-white bg-[var(--brand-ink)] rounded hover:bg-[var(--brand-slate)] disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                      >
+                        {isLoading ? "Synchronisiere..." : "Synchronisieren"}
+                      </button>
+                    </div>
+                    <div className="border rounded-lg overflow-hidden">
+                      <table className="min-w-full divide-y divide-gray-100 text-sm">
+                        <thead className="bg-gray-50">
+                          <tr>
+                            <th className="px-3 py-2 text-left font-medium text-gray-700">Feld</th>
+                            <th className="px-3 py-2 text-left font-medium text-gray-700">
+                              Aktuell (Tenant)
+                            </th>
+                            <th className="px-3 py-2 text-left font-medium text-gray-700">
+                              Verzeichnis
+                            </th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-gray-100">
+                          {doctorDiffs[doctor.id]?.diff.map((item) => (
+                            <tr key={item.field}>
+                              <td className="px-3 py-2 text-gray-900">
+                                {getFieldName(item.field)}
+                              </td>
+                              <td className="px-3 py-2 text-gray-600">{item.tenantValue || "-"}</td>
+                              <td className="px-3 py-2 text-gray-900">
+                                {item.directoryValue || "-"}
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                )}
               </div>
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => handleEdit(doctor)}
-                  className="text-xs text-[var(--brand-ink)] hover:text-[var(--brand-ink)] font-medium min-h-[44px] min-w-[44px] flex items-center justify-center p-2"
-                  aria-label="Arzt bearbeiten"
-                >
-                  ✏
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleDelete(doctor.id)}
-                  className="text-xs text-red-600 hover:text-red-700 font-medium min-h-[44px] min-w-[44px] flex items-center justify-center p-2"
-                  aria-label="Arzt löschen"
-                >
-                  🗑
-                </button>
-              </div>
-            </div>
-          ))
+            );
+          })
         )}
       </div>
 

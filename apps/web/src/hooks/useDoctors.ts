@@ -19,6 +19,7 @@ export interface Doctor {
   email?: string;
   createdAt: string;
   updatedAt: string;
+  syncStatus?: "in_sync" | "out_of_sync" | "not_found";
 }
 
 export interface DoctorInput {

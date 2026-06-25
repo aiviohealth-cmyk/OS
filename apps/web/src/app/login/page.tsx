@@ -100,6 +100,66 @@ function LoginForm() {
     window.location.reload();
   };
 
+  async function handlePasskeyLogin() {
+    setError(null);
+    setLoading(true);
+
+    try {
+      // Step 1: Get authentication options from backend
+      const optionsRes = await fetch("/api/v1/auth/webauthn/authentication-options", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+      });
+
+      if (!optionsRes.ok) {
+        const errorData = await optionsRes.json().catch(() => ({}));
+        throw new Error(errorData.message || "WebAuthn options nicht verfügbar");
+      }
+
+      const options = await optionsRes.json();
+
+      // Step 2: Start browser WebAuthn authentication
+      const { startAuthentication } = await import("@simplewebauthn/browser");
+      const credential = await startAuthentication({ optionsJSON: options });
+
+      // Step 3: Verify the credential with backend
+      const verifyRes = await fetch("/api/v1/auth/webauthn/verify-authentication", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(credential),
+      });
+
+      if (!verifyRes.ok) {
+        const errorData = await verifyRes.json().catch(() => ({}));
+        throw new Error(errorData.message || "Authentifizierung fehlgeschlagen");
+      }
+
+      const { token, refreshToken } = await verifyRes.json();
+
+      // Step 4: Store tokens (same as password login)
+      localStorage.setItem("auth-token", token);
+      localStorage.setItem("refresh-token", refreshToken);
+
+      // Step 5: Redirect to default route
+      const returnTo = searchParams.get("returnTo");
+      const destination = returnTo?.startsWith("/")
+        ? returnTo
+        : getDefaultRouteForRole("employee" as any);
+      router.push(destination);
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : "Unbekannter Fehler";
+      if (message.includes("not registered") || message.includes("kein Passkey")) {
+        setError("Kein Passkey registriert. Bitte melden Sie sich mit Passwort an.");
+      } else if (message.includes("aborted") || message.includes("abgebrochen")) {
+        setError("Anmeldung abgebrochen.");
+      } else {
+        setError(`Passkey-Anmeldung fehlgeschlagen: ${message}`);
+      }
+    } finally {
+      setLoading(false);
+    }
+  }
+
   return (
     <div className={`${styles["login-root"]} ${styles["login-page"]}`}>
       {/* Lang Switcher - Top Right */}
@@ -284,9 +344,10 @@ function LoginForm() {
                 <button
                   type="button"
                   className={styles["btn-secondary"]}
-                  disabled
-                  title="Demnächst verfügbar"
-                  aria-label="Mit Passkey / Face ID anmelden (Demnächst verfügbar)"
+                  disabled={loading}
+                  onClick={handlePasskeyLogin}
+                  title="Mit Passkey / Face ID anmelden"
+                  aria-label="Mit Passkey / Face ID anmelden"
                 >
                   <Fingerprint />
                   Mit Passkey / Face ID anmelden
