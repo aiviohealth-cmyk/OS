@@ -4,6 +4,7 @@ export const ROLES = {
   PFLEGEKRAFT: "caregiver",
   PFLEGEHILFE: "pflegehilfe",
   VERWALTUNG: "billing",
+  SUPER_ADMIN: "super_admin",
 } as const;
 
 export type UserRole = (typeof ROLES)[keyof typeof ROLES];
