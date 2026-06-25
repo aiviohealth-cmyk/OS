@@ -9,9 +9,55 @@ metadata:
 spec:
   tls:
     - hosts:
+        - staging.aivio.health
         - staging.orai.care
-      secretName: orai-staging-tls
+      secretName: aivio-staging-tls
   rules:
+    - host: staging.aivio.health
+      http:
+        paths:
+          - path: /api
+            pathType: Prefix
+            backend:
+              service:
+                name: orai-api
+                port:
+                  number: 3001
+          - path: /v1
+            pathType: Prefix
+            backend:
+              service:
+                name: orai-api
+                port:
+                  number: 3001
+          - path: /health
+            pathType: Exact
+            backend:
+              service:
+                name: orai-api
+                port:
+                  number: 3001
+          - path: /healthz
+            pathType: Exact
+            backend:
+              service:
+                name: orai-api
+                port:
+                  number: 3001
+          - path: /readyz
+            pathType: Exact
+            backend:
+              service:
+                name: orai-api
+                port:
+                  number: 3001
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: orai-web
+                port:
+                  number: 3000
     - host: staging.orai.care
       http:
         paths:
