@@ -228,19 +228,40 @@ async function main() {
     );
   }
 
+  // Deduplicate: per identifier keep only the highest-numbered PR (most recent)
+  const latestByIdentifier = new Map();
   for (const pr of matched) {
+    const id = extractIdentifier(pr.head.ref);
+    if (!latestByIdentifier.has(id) || pr.number > latestByIdentifier.get(id).number) {
+      latestByIdentifier.set(id, pr);
+    }
+  }
+  const deduped = [...latestByIdentifier.values()];
+  if (deduped.length < matched.length) {
+    console.log(`Deduplicated ${matched.length} → ${deduped.length} PRs (one per issue)`);
+  }
+
+  // Process PRs in parallel with a concurrency cap to avoid heartbeat timeout
+  const CONCURRENCY = 10;
+  async function processPR(pr) {
     const identifier = extractIdentifier(pr.head.ref);
     console.log(`\nPR #${pr.number} [${pr.state}] ${pr.head.ref} → ${identifier}`);
 
     const issue = await getPaperclipIssue(identifier);
     if (!issue) {
       console.log(`  Issue ${identifier} not found in Paperclip, skipping`);
-      continue;
+      return;
     }
     console.log(`  Issue: ${issue.title} (${issue.status})`);
 
     const comments = await getComments(issue.id);
     await syncPR(pr, issue, comments);
+  }
+
+  // Run in parallel batches of CONCURRENCY
+  for (let i = 0; i < deduped.length; i += CONCURRENCY) {
+    const batch = deduped.slice(i, i + CONCURRENCY);
+    await Promise.all(batch.map(processPR));
   }
 
   console.log("\nSync complete.");
