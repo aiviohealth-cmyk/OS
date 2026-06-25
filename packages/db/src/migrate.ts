@@ -248,6 +248,7 @@ const REPAIR_SQL = [
   // pflegegrad_verlauf tenant_id (GRAAAAAA-7482 BUG-1a) — migration 0081_add_tenant_id_to_pflegegrad_verlauf skipped due to journal-gap; table exists but tenant_id column missing
   "ALTER TABLE pflegegrad_verlauf ADD COLUMN IF NOT EXISTS tenant_id text NOT NULL DEFAULT '' REFERENCES tenants(id) ON DELETE CASCADE",
   "CREATE INDEX IF NOT EXISTS idx_pflegegrad_verlauf_tenant ON pflegegrad_verlauf(tenant_id)",
+  "UPDATE pflegegrad_verlauf SET tenant_id = (SELECT tenant_id FROM patients WHERE patients.id = pflegegrad_verlauf.patient_id) WHERE tenant_id = ''",
   // doctors_directory (0095) — full-text search for doctors registry (KBV Arztsuche)
   "CREATE TABLE IF NOT EXISTS doctors_directory (id TEXT PRIMARY KEY DEFAULT gen_random_uuid(), lanr VARCHAR(9) UNIQUE, bsnr VARCHAR(9), vorname VARCHAR(100), nachname VARCHAR(100) NOT NULL, fachgebiet VARCHAR(100), praxis_name VARCHAR(255), street VARCHAR(255), postal_code VARCHAR(10), city VARCHAR(100), phone VARCHAR(30), bundesland VARCHAR(50), active BOOLEAN NOT NULL DEFAULT true, created_at TIMESTAMPTZ NOT NULL DEFAULT now(), updated_at TIMESTAMPTZ NOT NULL DEFAULT now(), search_vector tsvector)",
   "CREATE INDEX IF NOT EXISTS doctors_directory_postal_code_idx ON doctors_directory (postal_code)",

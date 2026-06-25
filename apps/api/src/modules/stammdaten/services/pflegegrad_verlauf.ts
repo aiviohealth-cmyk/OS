@@ -1,5 +1,5 @@
 import { type TenantId, createTenantDb, patients, pflegegradVerlauf } from "@orai/db";
-import { and, desc, eq, sql } from "@orai/db";
+import { and, desc, eq, isNull, sql } from "@orai/db";
 
 type PflegeGrad = "pg0" | "pg1" | "pg2" | "pg3" | "pg4" | "pg5";
 
@@ -43,7 +43,7 @@ export class PflegegradVerlaufService {
             and(
               eq(pflegegradVerlauf.patientId, patientId),
               eq(pflegegradVerlauf.tenantId, this.tenantId),
-              eq(pflegegradVerlauf.gueltigBis, null),
+              isNull(pflegegradVerlauf.gueltigBis),
               sql`${pflegegradVerlauf.gueltigAb} < ${data.gueltigAb}`
             )
           );
@@ -119,7 +119,7 @@ export class PflegegradVerlaufService {
           .where(
             and(
               eq(pflegegradVerlauf.patientId, patientId),
-              eq(pflegegradVerlauf.gueltigBis, null),
+              isNull(pflegegradVerlauf.gueltigBis),
               sql`${pflegegradVerlauf.id} != ${verlaufId}`
             )
           );
