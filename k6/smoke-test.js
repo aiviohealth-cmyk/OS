@@ -6,7 +6,7 @@
  *   - Error rate < 1%
  *
  * Usage:
- *   k6 run k6/smoke-test.js -e BASE_URL=https://staging.aivio.health
+ *   k6 run k6/smoke-test.js -e BASE_URL=https://staging.orai.care
  */
 import http from "k6/http";
 import { check, sleep } from "k6";
@@ -15,7 +15,7 @@ import { Rate, Trend } from "k6/metrics";
 const errorRate = new Rate("aivio_errors");
 const requestDuration = new Trend("aivio_request_duration");
 
-const BASE_URL = __ENV.BASE_URL || "https://staging.aivio.health";
+const BASE_URL = __ENV.BASE_URL || "https://staging.orai.care";
 
 export const options = {
   scenarios: {

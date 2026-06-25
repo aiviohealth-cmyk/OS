@@ -2,62 +2,16 @@ apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
   name: aivio-ingress
-  namespace: orai-staging
+  namespace: aivio-staging
   annotations:
     kubernetes.io/ingress.class: traefik
     cert-manager.io/cluster-issuer: letsencrypt-prod
 spec:
   tls:
     - hosts:
-        - staging.aivio.health
         - staging.orai.care
-      secretName: aivio-staging-tls
+      secretName: orai-staging-tls
   rules:
-    - host: staging.aivio.health
-      http:
-        paths:
-          - path: /api
-            pathType: Prefix
-            backend:
-              service:
-                name: orai-api
-                port:
-                  number: 3001
-          - path: /v1
-            pathType: Prefix
-            backend:
-              service:
-                name: orai-api
-                port:
-                  number: 3001
-          - path: /health
-            pathType: Exact
-            backend:
-              service:
-                name: orai-api
-                port:
-                  number: 3001
-          - path: /healthz
-            pathType: Exact
-            backend:
-              service:
-                name: orai-api
-                port:
-                  number: 3001
-          - path: /readyz
-            pathType: Exact
-            backend:
-              service:
-                name: orai-api
-                port:
-                  number: 3001
-          - path: /
-            pathType: Prefix
-            backend:
-              service:
-                name: orai-web
-                port:
-                  number: 3000
     - host: staging.orai.care
       http:
         paths:
@@ -65,41 +19,34 @@ spec:
             pathType: Prefix
             backend:
               service:
-                name: orai-api
-                port:
-                  number: 3001
-          - path: /v1
-            pathType: Prefix
-            backend:
-              service:
-                name: orai-api
+                name: aivio-api
                 port:
                   number: 3001
           - path: /health
             pathType: Exact
             backend:
               service:
-                name: orai-api
+                name: aivio-api
                 port:
                   number: 3001
           - path: /healthz
             pathType: Exact
             backend:
               service:
-                name: orai-api
+                name: aivio-api
                 port:
                   number: 3001
           - path: /readyz
             pathType: Exact
             backend:
               service:
-                name: orai-api
+                name: aivio-api
                 port:
                   number: 3001
           - path: /
             pathType: Prefix
             backend:
               service:
-                name: orai-web
+                name: aivio-web
                 port:
                   number: 3000

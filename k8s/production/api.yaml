@@ -1,16 +1,16 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: orai-api
-  namespace: orai-production
+  name: aivio-api
+  namespace: aivio-production
   labels:
-    app: orai-api
+    app: aivio-api
     environment: production
 spec:
   replicas: 2
   selector:
     matchLabels:
-      app: orai-api
+      app: aivio-api
   strategy:
     type: RollingUpdate
     rollingUpdate:
@@ -19,7 +19,7 @@ spec:
   template:
     metadata:
       labels:
-        app: orai-api
+        app: aivio-api
         environment: production
     spec:
       imagePullSecrets:
@@ -27,7 +27,6 @@ spec:
       containers:
         - name: api
           image: ${API_IMAGE}
-          imagePullPolicy: Always
           ports:
             - containerPort: 3001
           env:
@@ -39,17 +38,15 @@ spec:
               value: info
             - name: APP_URL
               value: https://app.orai.care
-            - name: CORS_ORIGINS
-              value: https://app.orai.care,https://orai.care,https://app.aivio.health
             - name: DATABASE_URL
               valueFrom:
                 secretKeyRef:
-                  name: orai-secrets
+                  name: aivio-secrets
                   key: database-url
             - name: JWT_SECRET
               valueFrom:
                 secretKeyRef:
-                  name: orai-secrets
+                  name: aivio-secrets
                   key: jwt-secret
             - name: SMTP_HOST
               value: smtp.sendgrid.net
@@ -60,14 +57,14 @@ spec:
             - name: SMTP_PASS
               valueFrom:
                 secretKeyRef:
-                  name: orai-secrets
+                  name: aivio-secrets
                   key: sendgrid-api-key
             - name: SMTP_FROM
               value: noreply@orai.care
             - name: SENDGRID_API_KEY
               valueFrom:
                 secretKeyRef:
-                  name: orai-secrets
+                  name: aivio-secrets
                   key: sendgrid-api-key
           readinessProbe:
             httpGet:
@@ -92,11 +89,11 @@ spec:
 apiVersion: v1
 kind: Service
 metadata:
-  name: orai-api
-  namespace: orai-production
+  name: aivio-api
+  namespace: aivio-production
 spec:
   selector:
-    app: orai-api
+    app: aivio-api
   ports:
     - port: 3001
       targetPort: 3001

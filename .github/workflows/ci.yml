@@ -32,6 +32,33 @@ jobs:
           fi
           echo "No .env files tracked — OK"
 
+  domain-lint:
+    name: Domain Check — No legacy aivio.health references
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Detect aivio.health in source files
+        run: |
+          # Allow the redirect middleware (it legitimately references aivio.health as redirect source)
+          # and the CI workflow comment in paperclip-sync.yml
+          FOUND=$(grep -r "aivio\.health" \
+            --include="*.ts" --include="*.tsx" --include="*.js" \
+            --include="*.yml" --include="*.yaml" --include="*.json" \
+            --include="*.env.example" --include="*.sh" \
+            --exclude-dir=dist --exclude-dir=node_modules \
+            . 2>/dev/null \
+            | grep -v "k8s/production/redirect-aivio.yaml" \
+            | grep -v "paperclip-sync.yml" \
+            | grep -v ".github/workflows/ci.yml" \
+            | grep -v "apps/api/dist/" \
+            || true)
+          if [ -n "$FOUND" ]; then
+            echo "ERROR: Legacy domain found in source files. Use orai.care instead of the old domain."
+            echo "$FOUND"
+            exit 1
+          fi
+          echo "No legacy domain references found — OK"
+
   lint-and-typecheck:
     name: Lint & Type Check
     runs-on: ubuntu-latest
