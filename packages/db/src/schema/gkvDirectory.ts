@@ -8,6 +8,9 @@ export const gkvDirectory = pgTable("gkv_directory", {
   shortName: varchar("short_name", { length: 100 }),
   ikNummer: varchar("ik_nummer", { length: 9 }), // 9-stellig (Institutionskennzeichen)
   type: varchar("type", { length: 50 }), // z.B. "AOK", "TK", "Barmer"
+  street: varchar("street", { length: 255 }),
+  postalCode: varchar("postal_code", { length: 10 }),
+  city: varchar("city", { length: 100 }),
   active: boolean("active").notNull().default(true),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),

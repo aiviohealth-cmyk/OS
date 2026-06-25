@@ -10,6 +10,7 @@ import * as fs from "node:fs/promises";
 import * as nodePath from "node:path";
 import { registerAuthModule } from "./modules/auth/index.js";
 import { registerStammdatenModule } from "./modules/stammdaten/index.js";
+import { registerAdminModule } from "./modules/admin/index.js";
 import { LOCAL_UPLOADS_DIR } from "./modules/documentation/services/storage.js";
 import { registerEventsRoutes } from "./modules/events/index.js";
 import { registerBillingModule } from "./modules/billing/index.js";
@@ -135,6 +136,7 @@ export async function build(opts: BuildOptions = {}) {
 
   await registerAuthModule(app);
   await registerStammdatenModule(app);
+  await registerAdminModule(app);
   await registerBillingModule(app);
   await registerEventsRoutes(app);
   await registerDashboardRoutes(app);
