@@ -412,4 +412,138 @@ export async function registerDoctorsRoutes(fastify: any) {
       }
     }
   );
+
+  // GET /api/v1/doctors/sync-summary - Get sync summary for dashboard
+  fastify.get(
+    "/api/v1/doctors/sync-summary",
+    {
+      onRequest: [fastify.authenticate],
+      schema: {
+        description: "Get sync summary for dashboard badge",
+        tags: ["Ärzte"],
+      },
+    },
+    async (request: FastifyRequest, reply: FastifyReply) => {
+      try {
+        const tenantId = (request.user as any).tenantId;
+        const service = new DoctorsService(tenantId);
+
+        const result = await service.list(1, 10000, {});
+
+        let outOfSyncCount = 0;
+        let totalWithLanR = 0;
+
+        for (const doctor of result.data) {
+          if (doctor.lanr) {
+            totalWithLanR++;
+            if (doctor.syncStatus === "out_of_sync") {
+              outOfSyncCount++;
+            }
+          }
+        }
+
+        return reply.code(200).send({
+          data: {
+            outOfSyncCount,
+            totalWithLanR,
+          },
+        });
+      } catch (error) {
+        return reply.code(400).send({
+          error: {
+            code: "SYNC_SUMMARY_ERROR",
+            message: error instanceof Error ? error.message : "Failed to get sync summary",
+          },
+        });
+      }
+    }
+  );
+
+  // GET /api/v1/doctors/:id/sync-diff - Get detailed sync diff
+  fastify.get(
+    "/api/v1/doctors/:id/sync-diff",
+    {
+      onRequest: [fastify.authenticate],
+      schema: {
+        description: "Get detailed sync diff for a doctor",
+        tags: ["Ärzte"],
+        params: {
+          type: "object",
+          properties: { id: { type: "string" } },
+        },
+      },
+    },
+    async (request: FastifyRequest, reply: FastifyReply) => {
+      try {
+        const tenantId = (request.user as any).tenantId;
+        const { id } = request.params as { id: string };
+        const service = new DoctorsService(tenantId);
+
+        const diff = await service.computeSyncDiff(id);
+
+        return reply.code(200).send({
+          data: diff,
+        });
+      } catch (error) {
+        return reply.code(400).send({
+          error: {
+            code: "SYNC_DIFF_ERROR",
+            message: error instanceof Error ? error.message : "Failed to get sync diff",
+          },
+        });
+      }
+    }
+  );
+
+  // POST /api/v1/doctors/:id/sync - Sync doctor from directory
+  fastify.post(
+    "/api/v1/doctors/:id/sync",
+    {
+      onRequest: [fastify.authenticate],
+      schema: {
+        description: "Sync doctor data from central directory",
+        tags: ["Ärzte"],
+        params: {
+          type: "object",
+          properties: { id: { type: "string" } },
+        },
+      },
+    },
+    async (request: FastifyRequest, reply: FastifyReply) => {
+      try {
+        const tenantId = (request.user as any).tenantId;
+        const { id } = request.params as { id: string };
+        const service = new DoctorsService(tenantId);
+
+        const updated = await service.syncFromDirectory(id);
+
+        return reply.code(200).send({
+          data: updated,
+        });
+      } catch (error) {
+        if (error instanceof Error && error.message.includes("LANR")) {
+          return reply.code(422).send({
+            error: {
+              code: "NO_LANR",
+              message: error.message,
+            },
+          });
+        }
+        if (error instanceof Error && error.message.includes("not found")) {
+          return reply.code(404).send({
+            error: {
+              code: "NOT_FOUND",
+              message: error.message,
+            },
+          });
+        }
+        return reply.code(400).send({
+          error: {
+            code: "SYNC_ERROR",
+            message: error instanceof Error ? error.message : "Failed to sync doctor",
+          },
+        });
+      }
+    }
+  );
 }

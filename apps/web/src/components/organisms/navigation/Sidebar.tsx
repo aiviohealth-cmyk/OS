@@ -222,45 +222,21 @@ export function Sidebar() {
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
     >
-      {/*
-        App-Chrome Deltas (GRAAAAAA-5869):
-        D1: Logo at top of Sidebar (first element)
-        D3: Mandantenwahl directly under Logo
-        D4: No Profile-Block in Sidebar footer (Profile only in header UserMenu)
-      */}
-      {/* D1: Logo at top of Sidebar — visible only when expanded */}
-      {isExpanded && (
-        <div className="h-14 px-4 border-b border-gray-200 dark:border-[var(--surface-overlay)] flex items-center shrink-0">
-          <Link href="/dashboard">
-            <img
-              src="/logo/orai-care-horizontal-light.svg"
-              alt="Orai care"
-              className="h-8 w-auto dark:hidden"
-            />
-            <img
-              src="/logo/orai-care-horizontal-dark.svg"
-              alt="Orai care"
-              className="h-8 w-auto hidden dark:block"
-            />
-          </Link>
-        </div>
-      )}
+      {/* Spacer matching fixed TopBar height — content below TopBar */}
+      <div className="h-[60px] shrink-0" aria-hidden="true" />
 
-      {/* Collapsed state: Ring icon + Mandant Avatar with initials */}
-      {!isExpanded && (
-        <div className="flex flex-col border-b border-gray-200 dark:border-[var(--surface-overlay)]">
-          <div className="h-14 flex items-center justify-center">
-            <Link href="/dashboard">
-              <img src="/logo/orai-ring.svg" alt="Orai care" className="h-8 w-8" />
-            </Link>
-          </div>
-          <div className="h-10 flex items-center justify-center">
-            <div
-              className="w-7 h-7 rounded-md bg-[#0066CC] flex items-center justify-center text-white text-[10px] font-semibold cursor-pointer"
-              title={mandantName}
-            >
-              {mandantInitials}
-            </div>
+      {/* Mandant section — expanded: HierarchyDropdown; collapsed: avatar (32px) */}
+      {isExpanded ? (
+        <div className="px-2 pb-2 border-b border-gray-200 dark:border-[var(--surface-overlay)]">
+          <HierarchyDropdown />
+        </div>
+      ) : (
+        <div className="h-12 flex items-center justify-center border-b border-gray-200 dark:border-[var(--surface-overlay)]">
+          <div
+            className="w-8 h-8 rounded-md bg-[#0066CC] flex items-center justify-center text-white text-[10px] font-semibold cursor-pointer"
+            title={mandantName}
+          >
+            {mandantInitials}
           </div>
         </div>
       )}

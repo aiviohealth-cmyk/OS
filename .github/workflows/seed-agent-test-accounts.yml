@@ -1,0 +1,131 @@
+name: Seed - Agent Test Accounts
+
+on:
+  workflow_dispatch:
+    inputs:
+      waiting_issue_id:
+        description: 'Paperclip issue ID waiting for this seed run'
+        required: false
+        default: 'GRAAAAAA-7770'
+
+permissions:
+  contents: read
+
+env:
+  DEPLOY_HOST: 178.105.36.41
+
+jobs:
+  seed-agent-accounts:
+    name: Create Agent Test Accounts on Staging
+    runs-on: ubuntu-latest
+    environment: staging
+    timeout-minutes: 10
+
+    steps:
+      - name: Setup SSH for staging access
+        run: |
+          mkdir -p ~/.ssh
+          echo "${{ secrets.STAGING_SSH_KEY }}" > ~/.ssh/staging_key
+          chmod 600 ~/.ssh/staging_key
+          ssh-keyscan -H ${{ env.DEPLOY_HOST }} >> ~/.ssh/known_hosts 2>/dev/null
+
+      - name: Create agent test accounts via kubectl exec
+        id: seed
+        run: |
+          set +e
+
+          # Uses postgres (porsager) package available in the container at /app/node_modules/postgres
+          # Uses sql.unsafe() to avoid backtick template literals (shell quoting constraint)
+          SEED_SCRIPT='
+          const postgres = require("postgres");
+          const { scryptSync, randomBytes } = require("crypto");
+
+          function hashPassword(password) {
+            const salt = randomBytes(16).toString("hex");
+            const hash = scryptSync(password, salt, 32).toString("hex");
+            return salt + ":" + hash;
+          }
+
+          async function main() {
+            const sql = postgres(process.env.DATABASE_URL);
+
+            const tenants = await sql.unsafe(
+              "SELECT id FROM tenants WHERE slug = $1 LIMIT 1",
+              ["agents-test"]
+            );
+
+            if (tenants.length === 0) {
+              console.error("ERROR: Tenant agents-test not found");
+              process.exit(1);
+            }
+
+            const tenantId = tenants[0].id;
+            console.log("Found tenant:", tenantId);
+
+            await sql.unsafe(
+              "UPDATE tenants SET subscription_status = $1, updated_at = NOW() WHERE id = $2",
+              ["active", tenantId]
+            );
+            console.log("Updated subscription status to active");
+
+            const accounts = [
+              { email: "agent-fe@staging.orai.care", firstName: "Frontend", lastName: "Engineer", role: "coordinator", password: "StagingFE2026!Orai" },
+              { email: "agent-ceo@staging.orai.care", firstName: "CEO", lastName: "Agent", role: "admin", password: "StagingCEO2026!Orai" },
+              { email: "agent-gd@staging.orai.care", firstName: "Graphic", lastName: "Designer", role: "coordinator", password: "StagingGD2026!Orai" },
+              { email: "agent-ux@staging.orai.care", firstName: "UX", lastName: "Designer", role: "coordinator", password: "StagingUX2026!Orai" },
+            ];
+
+            for (const acc of accounts) {
+              const passwordHash = hashPassword(acc.password);
+              await sql.unsafe(
+                "INSERT INTO users (id, tenant_id, email, password_hash, first_name, last_name, role, active) VALUES (gen_random_uuid(), $1, $2, $3, $4, $5, $6, true) ON CONFLICT (email) DO UPDATE SET password_hash = $3, tenant_id = $1, active = true, role = $6",
+                [tenantId, acc.email, passwordHash, acc.firstName, acc.lastName, acc.role]
+              );
+              console.log("Created/updated user:", acc.email);
+            }
+
+            await sql.end();
+            console.log("Agent staging accounts seed complete!");
+          }
+
+          main().catch(e => { console.error(e); process.exit(1); });
+          '
+
+          SSH_OUT=$(ssh -i ~/.ssh/staging_key \
+            -o StrictHostKeyChecking=no \
+            -o ConnectTimeout=30 \
+            root@${{ env.DEPLOY_HOST }} \
+            "KUBECONFIG=/etc/rancher/k3s/k3s.yaml kubectl exec -n aivio-staging deployment/aivio-api -- node -e '$SEED_SCRIPT' 2>&1")
+
+          echo "$SSH_OUT"
+
+          if echo "$SSH_OUT" | grep -q "Agent staging accounts seed complete"; then
+            echo "✅ Agent test accounts created successfully"
+            echo "seed_status=success" >> $GITHUB_OUTPUT
+          else
+            echo "❌ Seed failed or completion marker not found"
+            echo "seed_status=failure" >> $GITHUB_OUTPUT
+            exit 1
+          fi
+
+      - name: Comment on Paperclip issue
+        if: always()
+        env:
+          PAPERCLIP_API_URL: ${{ secrets.PAPERCLIP_API_URL }}
+          PAPERCLIP_API_KEY: ${{ secrets.PAPERCLIP_API_KEY }}
+          WAITING_ISSUE_ID: ${{ inputs.waiting_issue_id || 'GRAAAAAA-7770' }}
+        run: |
+          STATUS="${{ job.status }}"
+          RUN_ID="${{ github.run_id }}"
+          RUN_URL="https://github.com/${{ github.repository }}/actions/runs/${RUN_ID}"
+
+          if [ "$STATUS" = "success" ]; then
+            MESSAGE="✅ Agent test accounts created on staging. Run: ${RUN_URL}"
+          else
+            MESSAGE="❌ Agent test account seed failed. Run: ${RUN_URL}"
+          fi
+
+          curl -s -X PATCH "$PAPERCLIP_API_URL/api/issues/$WAITING_ISSUE_ID" \
+            -H "Authorization: Bearer $PAPERCLIP_API_KEY" \
+            -H "Content-Type: application/json" \
+            -d "{\"comment\": \"$MESSAGE\"}"

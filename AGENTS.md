@@ -62,7 +62,78 @@ scripts/verify-staging.sh /klienten 403a7ce8
 # Checks: HTTP 200, deployed SHA matches expected SHA
 ```
 
-### Common Patterns & Pitfalls
+### Parallele PRs — Koordinationsregel (GRAAAAAA-7771 — 2026-06-24)
+
+**Wenn zwei offene FE-PRs dieselben geteilten Komponenten berühren (Sidebar, Logo, TopBar, Auth-Layout), gilt:**
+
+1. **FE informiert CTO sofort per Kommentar** auf dem Paperclip-Issue, sobald ein zweites Issue die gleichen Komponenten betrifft.
+2. **CTO legt die Merge-Reihenfolge explizit fest** (PR A zuerst, PR B rebased nach Merge von A).
+3. **FE darf nicht eigenständig entscheiden**, welcher PR zuerst mergt, wenn Konflikt-Potential besteht.
+
+**Betroffene Komponenten (immer CTO-koordiniert):**
+- `apps/web/src/components/organisms/navigation/Sidebar.tsx`
+- `apps/web/src/components/organisms/navigation/TopBar.tsx`
+- `apps/web/src/components/organisms/auth/AuthLayout.tsx`
+- `apps/web/brand-assets.lock.json` (Logo/Brand-Assets)
+
+**Root Cause:** Commit `53eff32b` aus GRAAAAAA-7699 hat `isExpanded: true` auf `Sidebar.tsx` gesetzt und damit den Board-approved Fix aus PR #1310 überschrieben, weil zwei parallele PRs ohne Koordination auf dieselbe Komponente gingen (GRAAAAAA-7576-Regression).
+
+## Staging-Deploy-Gate (PFLICHT — GRAAAAAA-7769 — 2026-06-24)
+
+**Vor jeder Staging-Bereit-Notification an das Board MÜSSEN folgende Schritte verifiziert sein (gilt für FE und CTO):**
+
+### Schritt 1 — Deploy-Workflow in GitHub Actions finden
+
+Suche den letzten `deploy-staging.yml`- oder `deploy.yml`-Run für den SHA des letzten Commits auf `develop`:
+
+```bash
+curl -sL -H "Authorization: Bearer $GITHUB_TOKEN" \
+  "https://api.github.com/repositories/1221889692/actions/runs?branch=develop&per_page=10" | \
+  node -e "
+    const SHA='<ersetze-mit-commit-sha>';
+    const d=JSON.parse(require('fs').readFileSync('/dev/stdin','utf8'));
+    const run=d.workflow_runs.find(r=>r.name.toLowerCase().includes('deploy') && r.head_sha===SHA);
+    if(run) console.log('status:', run.status, '| conclusion:', run.conclusion, '| url:', run.html_url);
+    else console.log('Run nicht gefunden — warte auf Trigger oder prüfe Branch');
+  "
+```
+
+### Schritt 2 — workflow_run: completed + success abwarten
+
+Der Run MUSS `status: completed` + `conclusion: success` haben. Solange das nicht der Fall ist: **kein Board-Review einladen**.
+
+Bei laufendem Run: Issue auf `blocked` + `blockedByIssueIds` auf ein CI-Tracking-Issue setzen und auf `issue_blockers_resolved`-Wake warten.
+
+### Schritt 3 — HTTP 200 auf Staging prüfen
+
+```bash
+curl -s -o /dev/null -w "%{http_code}" https://staging.orai.care/
+# Muss 200 zurückgeben
+```
+
+### Schritt 4 — Staging-Notification posten
+
+Notification als **Kommentar im Originating-Issue** (NIEMALS als separates neues Issue):
+
+```
+Staging bereit für Board-Review. SHA: {sha} — Deploy ✓ — https://staging.orai.care
+```
+
+Danach: Issue auf `in_review` + `assigneeUserId: ncVBPsmHqB098j0656eAWkh9zTX8vAc7` (Board-User).
+
+### Anti-Pattern (verboten)
+
+Board zur Review einladen BEVOR `workflow_run: completed + success` bestätigt ist. Das erzeugt False-Positive-Bugreports weil das Board ein altes Bundle sieht.
+
+### FE-Verhalten
+
+Nach einem PR-Merge auf `develop` → Deploy-Workflow-Status via GitHub API prüfen (Schritt 1–2) → HTTP 200 Staging-Check (Schritt 3) → erst dann `in_review` mit Board-Assignee setzen.
+
+### CTO-Verhalten
+
+CTO verifiziert Deploy-Status (GitHub API + HTTP Check) vor jeder Staging-Notification. CTO kann Chrome-Capability für visuelle Verifikation nutzen (zusätzlich, nicht als Ersatz für API-Check).
+
+## Common Patterns & Pitfalls
 
 #### Drizzle ORM — `onConflictDoUpdate` with excluded row
 

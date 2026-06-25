@@ -723,6 +723,7 @@
   color: var(--gray-500);
   padding: 0.5rem 0;
   text-align: center;
+  letter-spacing: 0.04em;
 }
 
 .rdp-weeks {
@@ -781,10 +782,11 @@
   color: var(--rdp-day-button-focus-color);
 }
 
-.rdp-day_button[aria-selected="true"] {
-  background: var(--rdp-day-button-selected-background);
-  color: var(--rdp-day-button-selected-color);
-  border: var(--rdp-day-button-selected-border);
+.rdp-selected .rdp-day_button {
+  background: var(--brand-ink);
+  color: #fff;
+  border: 2px solid var(--brand-ink);
+  border-radius: 8px;
   font-weight: 600;
 }
 
@@ -800,9 +802,10 @@
 }
 
 .rdp-today .rdp-day_button {
-  background: var(--rdp-day-button-today-background);
-  color: var(--rdp-day-button-today-color);
-  border: 2px solid var(--brand-ink);
+  background: var(--brand-mist);
+  color: var(--brand-ink);
+  border-radius: 8px;
+  font-weight: 600;
 }
 
 .rdp-nav {
