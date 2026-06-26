@@ -52,7 +52,7 @@ export function ContextMenu({ items, side = "right" }: ContextMenuProps) {
           side === "left" ? "-left-3" : "-right-3"
         } top-1/2 -translate-y-1/2 absolute z-10`}
       >
-        <MoreVertical className="w-[18px] h-[18px] text-[var(--brand-ink)]" strokeWidth={1.5} />
+        <MoreVertical className="w-[18px] h-[18px] text-[var(--brand-ink)]" strokeWidth={2} />
       </button>
 
       {open && (
@@ -112,7 +112,7 @@ export function OrganigrammContextMenu({
     items.push({
       id: "edit",
       label: "Bearbeiten",
-      icon: <Pencil className="w-5 h-5" strokeWidth={1.5} />,
+      icon: <Pencil className="w-5 h-5" strokeWidth={2} />,
       onClick: onEdit,
     });
   }
@@ -121,7 +121,7 @@ export function OrganigrammContextMenu({
     items.push({
       id: "add-teilmandant",
       label: "Teilmandant hinzufügen",
-      icon: <Users className="w-5 h-5" strokeWidth={1.5} />,
+      icon: <Users className="w-5 h-5" strokeWidth={2} />,
       onClick: onAddTeilmandant,
     });
   }
@@ -130,7 +130,7 @@ export function OrganigrammContextMenu({
     items.push({
       id: "add-gruppe",
       label: "Gruppe hinzufügen",
-      icon: <Plus className="w-5 h-5" strokeWidth={1.5} />,
+      icon: <Plus className="w-5 h-5" strokeWidth={2} />,
       onClick: onAddGruppe,
     });
   }

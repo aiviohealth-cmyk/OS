@@ -211,9 +211,9 @@ function LoginForm() {
                 <AtmenderRing size="xl" darkCore />
               </div>
 
-              {/* Wordmark - white on dark (wordmark-only, no ring - AtmenderRing is sibling) */}
+              {/* Wordmark - white on dark (complete "Orai care" logotype) */}
               <img
-                src="/logo/orai-wordmark-only-dark.png"
+                src="/logo/orai-care-horizontal-dark.svg"
                 alt="Orai care"
                 className={styles["brand-wordmark"]}
               />
