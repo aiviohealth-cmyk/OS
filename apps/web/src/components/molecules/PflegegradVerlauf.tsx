@@ -104,7 +104,7 @@ export function PflegegradVerlauf({ patientId }: PflegegradVerlaufProps) {
 
   const today = new Date().toISOString().split("T")[0]!;
   const isAktuell = (entry: PflegegradVerlaufType) =>
-    entry.gueltigAb <= today && (entry.gueltigBis === null || entry.gueltigBis >= today);
+    entry.gueltigAb <= today && (entry.gueltigBis == null || entry.gueltigBis >= today);
 
   return (
     <div className="space-y-3">

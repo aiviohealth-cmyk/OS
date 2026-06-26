@@ -79,7 +79,7 @@ export class PatientsService {
       .where(and(eq(patients.id, id), eq(patients.tenantId, this.tenantId)))
       .limit(1);
 
-    return result[0] ?? null;
+    return result[0];
   }
 
   async list(
