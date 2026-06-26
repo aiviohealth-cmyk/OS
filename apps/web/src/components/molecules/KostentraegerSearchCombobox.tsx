@@ -28,7 +28,7 @@ export function KostentraegerSearchCombobox({
   onChange,
   onSelect,
 }: Props) {
-  const [results, setResults] = useState<KostentraegerEntry[]>([]);
+  const [results, setResults] = useState<GkvDirectoryEntry[]>([]);
   const [isOpen, setIsOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [activeIndex, setActiveIndex] = useState(-1);
