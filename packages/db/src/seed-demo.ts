@@ -4,6 +4,7 @@ import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
 import * as schema from "./schema/index.js";
 import seedDienstplanungDemo from "./seeds/dienstplanung-demo.js";
+import { seedDoctorsDirectory } from "./seeds/doctorsDirectory.js";
 
 const connectionString = process.env["DATABASE_URL"];
 if (!connectionString) throw new Error("DATABASE_URL is required");
@@ -442,6 +443,9 @@ if (existingGkv.length === 0) {
 } else {
   console.log("GKV directory already seeded, skipping");
 }
+
+// Seed doctors directory (idempotent)
+seedDoctorsDirectory();
 
 // Kostentraeger seeding ( Pflegekassen, Krankenkassen, Sozialhilfe, Privat )
 const existingKostentraeger = await db
