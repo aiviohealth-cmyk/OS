@@ -1,5 +1,6 @@
 import { type TenantId, createTenantDb, patients, kostentraeger } from "@orai/db";
 import { eq, and, desc, sql } from "@orai/db";
+import { getTableColumns } from "drizzle-orm";
 import type { PatientCreate, PatientUpdate } from "../../../schemas/stammdaten.js";
 
 export class PatientsService {
@@ -70,7 +71,7 @@ export class PatientsService {
 
     const result = await db
       .select({
-        ...patients,
+        ...getTableColumns(patients),
         kostentraegerName: kostentraeger.name,
       })
       .from(patients)
@@ -128,7 +129,7 @@ export class PatientsService {
     const [data, countResult] = await Promise.all([
       db
         .select({
-          ...patients,
+          ...getTableColumns(patients),
           kostentraegerName: kostentraeger.name,
         })
         .from(patients)
