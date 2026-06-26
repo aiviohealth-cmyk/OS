@@ -8,7 +8,6 @@ import {
   Users,
   Search,
   AlertTriangle,
-  MoreVertical,
   Mail,
   Phone,
   MapPin,
@@ -111,6 +110,13 @@ const ProfileCard: React.FC<ProfileCardProps> = ({ user, onEdit, onResetCode }) 
     return `${user.firstName?.[0] || ""}${user.lastName?.[0] || ""}`.toUpperCase();
   };
 
+  const getScopeLabel = () => {
+    if (user.scopeLevel === "tenant") return "Alle Standorte";
+    if (user.scopeLevel === "sub_tenant") return "Einzelner Standort";
+    if (user.scopeLevel === "group") return "Gruppe";
+    return user.scopeLevel || "-";
+  };
+
   return (
     <div className="group relative bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden hover:shadow-md transition-shadow">
       {/* Status indicator */}
@@ -120,20 +126,14 @@ const ProfileCard: React.FC<ProfileCardProps> = ({ user, onEdit, onResetCode }) 
 
       {/* Header with role badge */}
       <div className="relative bg-gradient-to-br from-[var(--brand-mist)] to-white dark:from-gray-700 dark:to-gray-800 p-4 pb-2">
-        <div className="flex items-start justify-between mb-3">
+        {/* Role badge - prominently displayed */}
+        <div className="absolute top-3 left-3">
           <div
             className={`inline-flex items-center px-2 py-1 rounded text-xs font-semibold ${getRoleBadgeColor(user.role)}`}
+            title={roleLabel}
           >
             {roleShort}
           </div>
-          <button
-            type="button"
-            onClick={() => onEdit(user)}
-            className="text-gray-400 hover:text-[var(--brand-ink)] dark:hover:text-gray-300 transition-colors p-1"
-            aria-label="Bearbeiten"
-          >
-            <MoreVertical className="w-4 h-4" />
-          </button>
         </div>
 
         {/* Avatar */}
@@ -190,16 +190,10 @@ const ProfileCard: React.FC<ProfileCardProps> = ({ user, onEdit, onResetCode }) 
           </div>
         )}
 
-        {/* Scope level */}
+        {/* Scope level - prominently displayed */}
         <div className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400">
           <Shield className="w-4 h-4 flex-shrink-0" />
-          <span className="capitalize">
-            {user.scopeLevel === "tenant"
-              ? "Alle Standorte"
-              : user.scopeLevel === "sub_tenant"
-                ? "Einzelner Standort"
-                : "Gruppe"}
-          </span>
+          <span className="font-medium">{getScopeLabel()}</span>
         </div>
 
         {/* Languages */}
@@ -231,6 +225,7 @@ const ProfileCard: React.FC<ProfileCardProps> = ({ user, onEdit, onResetCode }) 
             size="sm"
             variant="ghost"
             onClick={() => onResetCode(user.id, `${user.firstName} ${user.lastName}`)}
+            aria-label="Reset-Code generieren"
           >
             Reset
           </Button>
@@ -351,7 +346,7 @@ const StaffListImpl: React.FC<StaffListProps> = ({ onStaffSelect }) => {
           placeholder="Nach Name oder Qualifikation suchen..."
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
-          className="mb-2"
+          className="mb-2 min-h-[44px]"
         />
       </div>
 
