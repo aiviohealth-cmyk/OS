@@ -539,7 +539,7 @@
 .input-wrap input:-webkit-autofill:focus,
 .input-wrap input:-webkit-autofill:active,
 .input-wrap input:autofill {
-  -webkit-box-shadow: 0 0 0 1000px rgba(0, 0, 0, 0.85) inset !important;
+  -webkit-box-shadow: 0 0 0 1000px var(--dark-base) inset !important;
   -webkit-text-fill-color: #ffffff !important;
   caret-color: #ffffff;
   border-color: rgba(255, 255, 255, 0.12) !important;
@@ -580,7 +580,7 @@
   width: 100%;
   height: 52px;
   border-radius: 12px;
-  background: #0066cc;
+  background: var(--brand-ink);
   color: #ffffff;
   border: none;
   font-size: 15px;
@@ -591,12 +591,12 @@
   position: relative;
   overflow: hidden;
   transition: transform 0.08s, box-shadow 0.15s, background 0.15s;
-  box-shadow: 0 4px 16px rgba(0, 102, 204, 0.35), inset 0 -1px 0 rgba(0, 0, 0, 0.15);
+  box-shadow: 0 4px 16px rgba(10, 10, 15, 0.4), inset 0 -1px 0 rgba(0, 0, 0, 0.15);
 }
 
 .btn-primary:hover:not(:disabled) {
-  background: #0052a3;
-  box-shadow: 0 6px 22px rgba(0, 102, 204, 0.45), inset 0 -1px 0 rgba(0, 0, 0, 0.15);
+  background: rgba(10, 10, 15, 0.85);
+  box-shadow: 0 6px 22px rgba(10, 10, 15, 0.5), inset 0 -1px 0 rgba(0, 0, 0, 0.15);
 }
 
 .btn-primary:active:not(:disabled) {
