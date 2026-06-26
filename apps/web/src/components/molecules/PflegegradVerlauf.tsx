@@ -102,6 +102,10 @@ export function PflegegradVerlauf({ patientId }: PflegegradVerlaufProps) {
     (a, b) => new Date(b.gueltigAb).getTime() - new Date(a.gueltigAb).getTime()
   );
 
+  const today = new Date().toISOString().split("T")[0]!;
+  const isAktuell = (entry: PflegegradVerlaufType) =>
+    entry.gueltigAb <= today && (!entry.gueltigBis || entry.gueltigBis >= today);
+
   return (
     <div className="space-y-3">
       {/* Header with add button */}
@@ -146,13 +150,13 @@ export function PflegegradVerlauf({ patientId }: PflegegradVerlaufProps) {
                     <span
                       className={[
                         "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium",
-                        entry.gueltigBis === null
+                        isAktuell(entry)
                           ? "bg-green-100 text-green-800"
                           : "bg-gray-100 text-gray-800",
                       ].join(" ")}
                     >
                       {formatPflegeGrad(entry.pflegeGrad)}
-                      {entry.gueltigBis === null && " (aktuell)"}
+                      {isAktuell(entry) && " (aktuell)"}
                     </span>
                   </td>
                   <td className="px-4 py-3 whitespace-nowrap text-sm text-gray-900">
