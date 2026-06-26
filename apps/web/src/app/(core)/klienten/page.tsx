@@ -1687,6 +1687,7 @@ function AbrechnungSection({
       const body: Record<string, unknown> = {
         versichertenNummer: localData.versicherungsnr || undefined,
         pflegeGrad: pflegeGradNormalized || undefined,
+        kostentraegerSelbstanteil: localData.kostentraegerSelbstanteil || undefined,
       };
       if (localData.kostentraegerId) {
         body.kostentraegerId = localData.kostentraegerId;
