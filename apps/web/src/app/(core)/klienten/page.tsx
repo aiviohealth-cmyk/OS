@@ -295,6 +295,12 @@ function KlientenContent() {
           notes: p.notes,
           diagnosen: p.diagnosen,
           spokenLanguages: p.spokenLanguages,
+          kostentraegerSelbstanteil:
+            p.kostentraegerSelbstanteil === true
+              ? "selbst"
+              : p.kostentraegerSelbstanteil === false
+                ? "kontakt"
+                : undefined,
         }));
         setKlienten(mapped);
       } catch (error) {
@@ -1671,7 +1677,12 @@ function AbrechnungSection({
     krankenkasse: localKlient.krankenkasse ?? "",
     versicherungsnr: localKlient.versicherungsnr ?? "",
     pflegeGrad: localKlient.pflegeGrad ?? "",
-    kostentraegerSelbstanteil: localKlient.kostentraegerSelbstanteil ?? ("selbst" as const),
+    kostentraegerSelbstanteil:
+      (localKlient.kostentraegerSelbstanteil as unknown) === true
+        ? "selbst"
+        : (localKlient.kostentraegerSelbstanteil as unknown) === false
+          ? "kontakt"
+          : (localKlient.kostentraegerSelbstanteil ?? ("selbst" as const)),
     kostentraegerId: "",
   });
   const [isSaving, setIsSaving] = useState(false);
@@ -1687,7 +1698,12 @@ function AbrechnungSection({
       const body: Record<string, unknown> = {
         versichertenNummer: localData.versicherungsnr || undefined,
         pflegeGrad: pflegeGradNormalized || undefined,
-        kostentraegerSelbstanteil: localData.kostentraegerSelbstanteil || undefined,
+        kostentraegerSelbstanteil:
+          localData.kostentraegerSelbstanteil === "selbst"
+            ? true
+            : localData.kostentraegerSelbstanteil === "kontakt"
+              ? false
+              : undefined,
       };
       if (localData.kostentraegerId) {
         body.kostentraegerId = localData.kostentraegerId;
