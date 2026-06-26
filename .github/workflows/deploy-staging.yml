@@ -83,7 +83,10 @@ jobs:
           file: apps/web/Dockerfile
           push: true
           tags: ${{ env.IMAGE_PREFIX }}/aivio-web:staging-${{ github.sha }}
-          build-args: NEXT_PUBLIC_API_URL=https://staging.orai.care
+          build-args: |
+            NEXT_PUBLIC_API_URL=https://staging.orai.care
+            NEXT_PUBLIC_APP_NAME=Orai
+            CACHE_BUST=${{ github.sha }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
