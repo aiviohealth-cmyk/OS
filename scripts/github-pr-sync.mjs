@@ -250,7 +250,7 @@ async function main() {
   }
 
   // Process PRs in parallel with a concurrency cap to avoid heartbeat timeout
-  const CONCURRENCY = 10;
+  const CONCURRENCY = 15;
   async function processPR(pr) {
     const identifier = extractIdentifier(pr.head.ref);
     console.log(`\nPR #${pr.number} [${pr.state}] ${pr.head.ref} → ${identifier}`);
