@@ -20,6 +20,7 @@
  *   PAPERCLIP_LISTEN_PORT   Local proxy port (default: 3100)
  *   PAPERCLIP_INTERNAL_API_URL  Override API base URL
  *   PAPERCLIP_RUN_ID        Paperclip run ID for audit trail
+ *   PAPERCLIP_COMPANY_ID    Paperclip company ID (required for 403-rollback CTO sub-issue creation)
  *   ISSUE_IDENTIFIER        Paperclip issue identifier, e.g. GRAAAAAA-5797 (required)
  *   CI_PR_NUMBER            PR number from CI event (overrides comment extraction)
  *   CI_SHA                  Merge SHA from CI event (overrides comment extraction)
@@ -35,6 +36,9 @@ const PAPERCLIP_API_URL =
   `http://localhost:${process.env.PAPERCLIP_LISTEN_PORT || 3100}`;
 const PAPERCLIP_API_KEY = process.env.PAPERCLIP_API_KEY;
 const PAPERCLIP_RUN_ID = process.env.PAPERCLIP_RUN_ID || '';
+const PAPERCLIP_COMPANY_ID = process.env.PAPERCLIP_COMPANY_ID || '';
+// CTO agent ID — rollback 403 sub-issues are always assigned here
+const CTO_AGENT_ID = '824aa8a4-3c5a-4782-b611-00126b903002';
 const REPO_ID = '1221889692';
 const DRY_RUN = process.env.DRY_RUN === '1';
 // When SET_DONE=1: mark the Paperclip issue `done` on PASS (pre-done webhook flow).
@@ -367,11 +371,37 @@ async function rollback(issue, prNumber, sha, failures) {
     });
     console.log(`✅ Issue ${ISSUE_IDENTIFIER} auf in_progress zurückgerollt`);
   } catch (e) {
-    // 403: issue is assigned to another agent (e.g. GD in_review) — cannot mutate.
-    // Fall through: log the failure, exit with code 1 so CTO can see it.
+    // 403: issue is assigned to another agent (CTO after in_review handoff) — cannot mutate.
+    // Create a CTO sub-issue so the rollback is tracked and doesn't silently disappear.
     if (e.message.includes('403')) {
-      console.warn(`⚠️ Rollback 403 — Issue ist einem anderen Agenten zugewiesen. Manuell zurückrollen: ${ISSUE_IDENTIFIER}`);
-      console.warn(`Fail-Kommentar:\n${body}`);
+      console.warn(`⚠️ Rollback 403 — Issue ist einem anderen Agenten zugewiesen. Erstelle CTO-Issue für manuellen Rollback.`);
+      if (!DRY_RUN && PAPERCLIP_COMPANY_ID) {
+        try {
+          const ctoIssue = await pcFetch('POST', `/api/companies/${PAPERCLIP_COMPANY_ID}/issues`, {
+            title: `[Done-Gate Rollback] ${ISSUE_IDENTIFIER} — manuell zurückrollen`,
+            description: [
+              `## FE-Done-Gate v2 — Rollback 403`,
+              ``,
+              `CI-Monitor konnte [${ISSUE_IDENTIFIER}](/GRAAAAAA/issues/${ISSUE_IDENTIFIER}) nicht auf \`in_progress\` zurücksetzen (HTTP 403 — Issue ist CTO zugewiesen).`,
+              ``,
+              `**Aktion:** Issue auf \`in_progress\` setzen und folgenden Kommentar posten:`,
+              ``,
+              '```',
+              body,
+              '```',
+            ].join('\n'),
+            assigneeAgentId: CTO_AGENT_ID,
+            priority: 'high',
+          });
+          console.log(`✅ CTO-Issue erstellt: ${ctoIssue?.identifier || 'unknown'}`);
+        } catch (createErr) {
+          console.warn(`⚠️ CTO-Issue konnte nicht erstellt werden: ${createErr.message}`);
+          console.warn(`Fail-Kommentar:\n${body}`);
+        }
+      } else {
+        if (DRY_RUN) console.log('[DRY RUN] würde CTO-Issue erstellen für manuellen Rollback');
+        console.warn(`Fail-Kommentar:\n${body}`);
+      }
     } else {
       throw e;
     }
