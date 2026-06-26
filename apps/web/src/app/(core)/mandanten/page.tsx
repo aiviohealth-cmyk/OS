@@ -16,7 +16,6 @@ import * as Dialog from "@radix-ui/react-dialog";
 import { X } from "lucide-react";
 import { useCallback, useState } from "react";
 
-type ViewMode = "orgchart" | "tree" | "list";
 type NodeType = "gruppe" | "mandant" | "teilmandant";
 type SubTenantType = "ambulant" | "wg" | "tagespflege" | "intensiv" | "sonstiges";
 
@@ -153,23 +152,31 @@ function OrgchartConnectorRow({
   onEdit?: (node: TreeNode) => void;
   onAdd?: (node: TreeNode, childType: NodeType) => void;
 }) {
+  const hasMultiple = nodes.length > 1;
   return (
-    <div className="flex items-start justify-center">
+    <div className="flex items-start justify-center relative">
       {nodes.map((node, index) => {
         const isFirst = index === 0;
         const isLast = index === nodes.length - 1;
         const isOnly = nodes.length === 1;
 
         return (
-          <div key={node.id} className="flex flex-col items-center px-4">
+          <div key={node.id} className="flex flex-col items-center px-4 relative">
             <div className="relative w-full flex justify-center h-8">
-              {!isOnly && !isFirst && (
-                <div className="absolute right-1/2 top-0 left-0 h-px bg-gray-300 dark:bg-gray-600" />
+              {hasMultiple && !isOnly && (
+                <>
+                  {!isFirst && (
+                    <div className="absolute right-1/2 top-0 left-0 h-px bg-gray-300 dark:bg-gray-600" />
+                  )}
+                  {!isLast && (
+                    <div className="absolute left-1/2 top-0 right-0 h-px bg-gray-300 dark:bg-gray-600" />
+                  )}
+                  {isFirst && isLast && (
+                    <div className="absolute left-0 right-0 top-0 h-px bg-gray-300 dark:bg-gray-600" />
+                  )}
+                </>
               )}
-              {!isOnly && !isLast && (
-                <div className="absolute left-1/2 top-0 right-0 h-px bg-gray-300 dark:bg-gray-600" />
-              )}
-              <div className="w-px h-4 bg-gray-300 dark:bg-gray-600" />
+              <div className="w-px h-4 bg-gray-300 dark:bg-gray-600 absolute top-4 left-1/2 -translate-x-1/2" />
             </div>
             <NodeCard
               node={node}
@@ -191,6 +198,9 @@ function OrgchartConnectorRow({
           </div>
         );
       })}
+      {hasMultiple && (
+        <div className="absolute top-0 left-0 right-0 h-px bg-gray-300 dark:bg-gray-600" />
+      )}
     </div>
   );
 }
@@ -228,155 +238,6 @@ function OrgchartView({
           </>
         )}
       </div>
-    </div>
-  );
-}
-
-function TreeViewItem({
-  node,
-  level = 0,
-  isExpanded,
-  onToggle,
-  isReadOnly = false,
-  onEdit,
-  onAdd,
-}: {
-  node: TreeNode;
-  level?: number;
-  isExpanded: boolean;
-  onToggle: () => void;
-  isReadOnly?: boolean;
-  onEdit?: (node: TreeNode) => void;
-  onAdd?: (node: TreeNode, childType: NodeType) => void;
-}) {
-  const hasChildren = node.children && node.children.length > 0;
-  const paddingLeft = level * 24 + 16;
-
-  return (
-    <div>
-      <button
-        type="button"
-        aria-expanded={hasChildren ? isExpanded : undefined}
-        onClick={onToggle}
-        className="flex items-center gap-2 py-3 cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)] focus:ring-inset w-full text-left"
-        style={{ paddingLeft: `${paddingLeft}px` }}
-      >
-        {hasChildren ? (
-          <svg
-            className={`w-5 h-5 text-gray-500 transition-transform ${
-              isExpanded ? "rotate-90" : ""
-            }`}
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke="currentColor"
-            aria-hidden="true"
-          >
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-          </svg>
-        ) : (
-          <div className="w-5 h-5" aria-hidden="true" />
-        )}
-
-        <div className="flex-1 min-w-0">
-          <NodeCard
-            node={node}
-            isReadOnly={isReadOnly}
-            onClick={onToggle}
-            onEdit={onEdit ? () => onEdit(node) : undefined}
-            onAdd={onAdd ? (type) => onAdd(node, type) : undefined}
-          />
-        </div>
-      </button>
-
-      {hasChildren && isExpanded && (
-        <div>
-          {node.children!.map((child) => (
-            <TreeViewItem
-              key={child.id}
-              node={child}
-              level={(level || 0) + 1}
-              isExpanded={false}
-              onToggle={() => {}}
-              isReadOnly={isReadOnly}
-              onEdit={onEdit}
-              onAdd={onAdd}
-            />
-          ))}
-        </div>
-      )}
-    </div>
-  );
-}
-
-function TreeView({
-  groupNode,
-  isPDLView,
-  onEdit,
-  onAdd,
-}: {
-  groupNode: TreeNode;
-  isPDLView: boolean;
-  onEdit?: (node: TreeNode) => void;
-  onAdd?: (node: TreeNode, childType: NodeType) => void;
-}) {
-  const [expandedNodes, setExpandedNodes] = useState<Set<string>>(new Set([groupNode.id]));
-
-  const toggleNode = (nodeId: string) => {
-    const newExpanded = new Set(expandedNodes);
-    if (newExpanded.has(nodeId)) {
-      newExpanded.delete(nodeId);
-    } else {
-      newExpanded.add(nodeId);
-    }
-    setExpandedNodes(newExpanded);
-  };
-
-  return (
-    <div role="tree" className="w-full">
-      <TreeViewItem
-        node={groupNode}
-        level={0}
-        isExpanded={expandedNodes.has(groupNode.id)}
-        onToggle={() => toggleNode(groupNode.id)}
-        isReadOnly={isPDLView}
-        onEdit={onEdit}
-        onAdd={onAdd}
-      />
-    </div>
-  );
-}
-
-function ListView({
-  groupNode,
-  isPDLView,
-  onEdit,
-  onAdd,
-}: {
-  groupNode: TreeNode;
-  isPDLView: boolean;
-  onEdit?: (node: TreeNode) => void;
-  onAdd?: (node: TreeNode, childType: NodeType) => void;
-}) {
-  return (
-    <div className="divide-y divide-gray-200 dark:divide-gray-700">
-      <div className="p-4">
-        <NodeCard
-          node={groupNode}
-          isReadOnly={isPDLView}
-          onEdit={!isPDLView && onEdit ? () => onEdit(groupNode) : undefined}
-          onAdd={!isPDLView && onAdd ? (type) => onAdd(groupNode, type) : undefined}
-        />
-      </div>
-
-      {groupNode.children?.map((child) => (
-        <div key={child.id} className="p-4 pl-8 flex items-center gap-4">
-          <NodeCard
-            node={child}
-            onEdit={!isPDLView && onEdit ? () => onEdit(child) : undefined}
-            onAdd={!isPDLView && onAdd ? (type) => onAdd(child, type) : undefined}
-          />
-        </div>
-      ))}
     </div>
   );
 }
@@ -483,7 +344,6 @@ export default function MandantenPage() {
   const { user, loading: authLoading } = useAuth();
   const { tenants, activeTenantId, loading: tenantLoading, refreshTenants } = useTenant();
   const { subTenants, loading: subTenantLoading, refreshSubTenants } = useSubTenant();
-  const [viewMode, setViewMode] = useState<ViewMode>("orgchart");
   const [dialogState, setDialogState] = useState<{
     isOpen: boolean;
     mode: "create" | "edit";
@@ -501,10 +361,10 @@ export default function MandantenPage() {
     targetNodeId: undefined,
     nodeSubTenantId: undefined,
   });
-
-  const isAdmin = user?.role === ROLES.GF;
   const isPDL = user?.role === ROLES.PDL;
   const isPDLView = isPDL;
+
+  const isAdmin = user?.role === ROLES.GF;
 
   const subTenantsData = subTenants;
 
@@ -655,8 +515,8 @@ export default function MandantenPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 p-4 sm:p-6 relative">
-      <div className="max-w-7xl mx-auto">
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 relative">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
           <div>
             <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Mandanten</h1>
@@ -666,72 +526,15 @@ export default function MandantenPage() {
                 : "Übersicht Ihrer Teilmandanten"}
             </p>
           </div>
-
-          <div className="flex items-center gap-2 bg-white dark:bg-gray-800 rounded-lg p-1 border border-gray-200 dark:border-gray-700">
-            <button
-              type="button"
-              onClick={() => setViewMode("orgchart")}
-              className={`px-3 py-1.5 text-sm font-medium rounded-md transition-colors min-h-[44px] flex items-center ${
-                viewMode === "orgchart"
-                  ? "bg-[var(--brand-ink)] text-white"
-                  : "text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700"
-              }`}
-              aria-pressed={viewMode === "orgchart"}
-            >
-              Organigramm
-            </button>
-            <button
-              type="button"
-              onClick={() => setViewMode("tree")}
-              className={`px-3 py-1.5 text-sm font-medium rounded-md transition-colors min-h-[44px] flex items-center ${
-                viewMode === "tree"
-                  ? "bg-[var(--brand-ink)] text-white"
-                  : "text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700"
-              }`}
-              aria-pressed={viewMode === "tree"}
-            >
-              Baum
-            </button>
-            <button
-              type="button"
-              onClick={() => setViewMode("list")}
-              className={`px-3 py-1.5 text-sm font-medium rounded-md transition-colors min-h-[44px] flex items-center ${
-                viewMode === "list"
-                  ? "bg-[var(--brand-ink)] text-white"
-                  : "text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700"
-              }`}
-              aria-pressed={viewMode === "list"}
-            >
-              Liste
-            </button>
-          </div>
         </div>
 
         <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden">
-          {viewMode === "orgchart" && (
-            <OrgchartView
-              groupNode={groupNode}
-              isPDLView={isPDLView}
-              onEdit={!isPDLView ? handleEdit : undefined}
-              onAdd={!isPDLView ? handleAdd : undefined}
-            />
-          )}
-          {viewMode === "tree" && (
-            <TreeView
-              groupNode={groupNode}
-              isPDLView={isPDLView}
-              onEdit={!isPDLView ? handleEdit : undefined}
-              onAdd={!isPDLView ? handleAdd : undefined}
-            />
-          )}
-          {viewMode === "list" && (
-            <ListView
-              groupNode={groupNode}
-              isPDLView={isPDLView}
-              onEdit={!isPDLView ? handleEdit : undefined}
-              onAdd={!isPDLView ? handleAdd : undefined}
-            />
-          )}
+          <OrgchartView
+            groupNode={groupNode}
+            isPDLView={isPDLView}
+            onEdit={!isPDLView ? handleEdit : undefined}
+            onAdd={!isPDLView ? handleAdd : undefined}
+          />
         </div>
       </div>
 

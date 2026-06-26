@@ -320,7 +320,7 @@ function DoctorModal({ patientId, initialData, onClose, onSuccess }: DoctorModal
   const searchInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    if (searchQuery.length < 2) {
+    if (searchQuery.length < 3) {
       setSearchResults([]);
       return;
     }
@@ -469,7 +469,7 @@ function DoctorModal({ patientId, initialData, onClose, onSuccess }: DoctorModal
                   </div>
                 )}
 
-                {searchQuery.length >= 2 && searchResults.length === 0 && !isSearching && (
+                {searchQuery.length >= 3 && searchResults.length === 0 && !isSearching && (
                   <div className="mt-2">
                     <p className="text-sm text-gray-500 mb-3">Keine Ärzte gefunden</p>
                     <button
