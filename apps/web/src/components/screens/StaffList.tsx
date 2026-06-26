@@ -111,6 +111,141 @@ const ProfileCard: React.FC<ProfileCardProps> = ({ user, onEdit, onResetCode }) 
     return `${user.firstName?.[0] || ""}${user.lastName?.[0] || ""}`.toUpperCase();
   };
 
+  const getScopeLabel = () => {
+    if (user.scopeLevel === "tenant") return "Alle Standorte";
+    if (user.scopeLevel === "sub_tenant") return "Einzelner Standort";
+    if (user.scopeLevel === "group") return "Gruppe";
+    return user.scopeLevel || "-";
+  };
+
+  return (
+    <div className="group relative bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden hover:shadow-md transition-shadow">
+      {/* Status indicator */}
+      <div className={`absolute top-3 right-3 w-3 h-3 rounded-full ${getStatusColor()} ring-2 ring-white dark:ring-gray-800`} />
+
+      {/* Header with role badge */}
+      <div className="relative bg-gradient-to-br from-[var(--brand-mist)] to-white dark:from-gray-700 dark:to-gray-800 p-4 pb-2">
+        {/* Role badge - prominently displayed */}
+        <div className="absolute top-3 left-3">
+          <div
+            className={`inline-flex items-center px-2 py-1 rounded text-xs font-semibold ${getRoleBadgeColor(user.role)}`}
+            title={roleLabel}
+          >
+            {roleShort}
+          </div>
+        </div>
+
+        {/* Avatar */}
+        <div className="w-20 h-20 mx-auto rounded-full bg-gradient-to-br from-[var(--brand-ink)] to-[var(--brand-slate)] flex items-center justify-center text-white text-2xl font-bold shadow-md">
+          {getInitials()}
+        </div>
+
+        {/* Name */}
+        <h3 className="text-h3 font-semibold text-center mt-3 text-[var(--brand-ink)] dark:text-white truncate">
+          {user.firstName} {user.lastName}
+        </h3>
+        <p className="text-body text-gray-600 dark:text-gray-400 text-center text-sm truncate">
+          {roleLabel}
+        </p>
+      </div>
+
+      {/* Content */}
+      <CardContent className="p-4 space-y-3">
+        {/* Email */}
+        <div className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400">
+          <Mail className="w-4 h-4 flex-shrink-0" />
+          <span className="truncate">{user.email}</span>
+        </div>
+
+        {/* Phone */}
+        {user.phone && (
+          <div className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400">
+            <Phone className="w-4 h-4 flex-shrink-0" />
+            <span className="truncate">{user.phone}</span>
+          </div>
+        )}
+
+        {/* Address */}
+        {(user.street || user.city) && (
+          <div className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400">
+            <MapPin className="w-4 h-4 flex-shrink-0" />
+            <span className="truncate">
+              {[user.street, user.city].filter(Boolean).join(", ")}
+            </span>
+          </div>
+        )}
+
+        {/* Employment type */}
+        {user.employmentType && (
+          <div className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400">
+            <Briefcase className="w-4 h-4 flex-shrink-0" />
+            <span className="capitalize">{user.employmentType.replace("_", " ")}</span>
+          </div>
+        )}
+
+        {/* Start date */}
+        {user.startDate && (
+          <div className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400">
+            <Calendar className="w-4 h-4 flex-shrink-0" />
+            <span>Seit {new Date(user.startDate).toLocaleDateString("de-DE")}</span>
+          </div>
+        )}
+
+        {/* Scope level - prominently displayed */}
+        <div className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400">
+          <Shield className="w-4 h-4 flex-shrink-0" />
+          <span className="font-medium">{getScopeLabel()}</span>
+        </div>
+
+        {/* Languages */}
+        {user.languages && user.languages.length > 0 && (
+          <div className="flex flex-wrap gap-1 pt-2">
+            {user.languages.slice(0, 3).map((lang) => {
+              const langLabel =
+                LANGUAGES.find((l) => l.value === lang)?.label || lang;
+              return (
+                <span
+                  key={lang}
+                  className="inline-block px-2 py-0.5 text-xs bg-primary-100 dark:bg-primary-900 text-primary-800 dark:text-primary-200 rounded"
+                >
+                  {langLabel}
+                </span>
+              );
+            })}
+            {user.languages.length > 3 && (
+              <span className="text-xs text-gray-500">+{user.languages.length - 3}</span>
+            )}
+          </div>
+        )}
+
+        {/* Actions */}
+        <div className="flex gap-2 pt-3 border-t border-gray-200 dark:border-gray-700">
+          <Button
+            size="sm"
+            variant="secondary"
+            className="flex-1"
+            onClick={() => onEdit(user)}
+          >
+            Bearbeiten
+          </Button>
+          <Button
+            size="sm"
+            variant="ghost"
+            onClick={() => onResetCode(user.id, `${user.firstName} ${user.lastName}`)}
+            aria-label="Reset-Code generieren"
+          >
+            Reset
+          </Button>
+        </div>
+      </CardContent>
+    </div>
+  );
+};
+
+  const getInitials = () => {
+    return `${user.firstName?.[0] || ""}${user.lastName?.[0] || ""}`.toUpperCase();
+  };
+
   return (
     <div className="group relative bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden hover:shadow-md transition-shadow">
       {/* Status indicator */}
@@ -351,7 +486,7 @@ const StaffListImpl: React.FC<StaffListProps> = ({ onStaffSelect }) => {
           placeholder="Nach Name oder Qualifikation suchen..."
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
-          className="mb-2"
+          className="mb-2 min-h-[44px]"
         />
       </div>
 
