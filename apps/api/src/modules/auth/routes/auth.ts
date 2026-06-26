@@ -78,15 +78,6 @@ const VerifyOtpSchema = z.object({
   code: z.string().length(6),
 });
 
-const ForgotPasswordSchema = z.object({
-  email: z.string().email(),
-});
-
-const ResetPasswordSchema = z.object({
-  token: z.string().min(1),
-  newPassword: z.string().min(8),
-});
-
 export async function registerAuthRoutes(fastify: any) {
   const authService = new AuthService(db);
   const otpService = new OtpService(db);
@@ -392,12 +383,12 @@ export async function registerAuthRoutes(fastify: any) {
                     to: [{ email: result.email, name: `${firstName} ${lastName}` }],
                   },
                 ],
-                from: { email: "noreply@orai.care", name: "Orai care" },
-                subject: "Einladung zu Orai care",
+                from: { email: "noreply@orai.care", name: "Orai Care" },
+                subject: "Einladung zu Orai Care",
                 content: [
                   {
                     type: "text/html",
-                    value: `<p>Hallo ${firstName},</p><p>Sie wurden von Ihrem Team zu Orai care eingeladen.</p><p><a href="${inviteUrl}" style="background:#2563eb;color:#fff;padding:10px 20px;border-radius:6px;text-decoration:none;display:inline-block;">Einladung annehmen</a></p><p>Oder kopieren Sie diesen Link: ${inviteUrl}</p>`,
+                    value: `<p>Hallo ${firstName},</p><p>Sie wurden von Ihrem Team zu Orai Care eingeladen.</p><p><a href="${inviteUrl}" style="background:#2563eb;color:#fff;padding:10px 20px;border-radius:6px;text-decoration:none;display:inline-block;">Einladung annehmen</a></p><p>Oder kopieren Sie diesen Link: ${inviteUrl}</p>`,
                   },
                 ],
               }),
@@ -607,133 +598,6 @@ export async function registerAuthRoutes(fastify: any) {
       } catch (error: any) {
         return reply.code(400).send({
           error: error.message || "Failed to verify OTP",
-        });
-      }
-    }
-  );
-
-  // POST /api/v1/auth/forgot-password
-  fastify.post(
-    "/api/v1/auth/forgot-password",
-    {
-      config: { rateLimit: { max: 3, timeWindow: "15 minutes" } },
-      schema: {
-        description: "Request password reset email",
-        tags: ["Auth"],
-        body: {
-          type: "object",
-          required: ["email"],
-          properties: {
-            email: { type: "string", format: "email" },
-          },
-        },
-        response: {
-          200: {
-            type: "object",
-            properties: {
-              message: { type: "string" },
-            },
-          },
-        },
-      },
-    },
-    async (request: FastifyRequest, reply: FastifyReply) => {
-      try {
-        const { email } = ForgotPasswordSchema.parse(request.body);
-
-        const result = await authService.forgotPassword(email);
-
-        const appUrl = process.env["APP_URL"] ?? "https://app.orai.care";
-        const resetUrl = `${appUrl}/reset-password/confirm?token=${result.resetToken}&email=${encodeURIComponent(result.email)}`;
-
-        const sendgridApiKey = process.env["SENDGRID_API_KEY"];
-        if (sendgridApiKey) {
-          try {
-            const sgRes = await fetch("https://api.sendgrid.com/v3/mail/send", {
-              method: "POST",
-              headers: {
-                Authorization: `Bearer ${sendgridApiKey}`,
-                "Content-Type": "application/json",
-              },
-              body: JSON.stringify({
-                personalizations: [
-                  {
-                    to: [{ email: result.email }],
-                  },
-                ],
-                from: { email: "noreply@orai.care", name: "Orai care" },
-                subject: "Passwort zurücksetzen",
-                content: [
-                  {
-                    type: "text/html",
-                    value: `<p>Hallo,</p><p>Sie haben ein Passwort-Reset angefordert.</p><p><a href="${resetUrl}" style="background:#2563eb;color:#fff;padding:10px 20px;border-radius:6px;text-decoration:none;display:inline-block;">Passwort zurücksetzen</a></p><p>Oder kopieren Sie diesen Link: ${resetUrl}</p><p>Der Link ist 1 Stunde gültig.</p>`,
-                  },
-                ],
-              }),
-            });
-            if (!sgRes.ok) {
-              fastify.log.error({ status: sgRes.status }, "SendGrid: reset email failed");
-            }
-          } catch (emailErr: any) {
-            fastify.log.error({ err: emailErr }, "SendGrid: reset email error");
-          }
-        }
-
-        return reply.code(200).send({
-          message: "if an account exists, a reset email has been sent.",
-        });
-      } catch (error: any) {
-        // Always return 200 to prevent email enumeration
-        return reply.code(200).send({
-          message: "if an account exists, a reset email has been sent.",
-        });
-      }
-    }
-  );
-
-  // POST /api/v1/auth/reset-password
-  fastify.post(
-    "/api/v1/auth/reset-password",
-    {
-      config: { rateLimit: { max: 3, timeWindow: "15 minutes" } },
-      schema: {
-        description: "Reset password with token",
-        tags: ["Auth"],
-        body: {
-          type: "object",
-          required: ["token", "email", "newPassword"],
-          properties: {
-            token: { type: "string" },
-            email: { type: "string", format: "email" },
-            newPassword: { type: "string", minLength: 8 },
-          },
-        },
-        response: {
-          200: {
-            type: "object",
-            properties: {
-              message: { type: "string" },
-              userId: { type: "string" },
-              email: { type: "string" },
-            },
-          },
-        },
-      },
-    },
-    async (request: FastifyRequest, reply: FastifyReply) => {
-      try {
-        const { token, newPassword } = ResetPasswordSchema.parse(request.body);
-
-        const result = await authService.resetPassword(token, newPassword);
-
-        return reply.code(200).send({
-          message: "Password reset successful",
-          userId: result.userId,
-          email: result.email,
-        });
-      } catch (error: any) {
-        return reply.code(400).send({
-          error: error.message || "Failed to reset password",
         });
       }
     }

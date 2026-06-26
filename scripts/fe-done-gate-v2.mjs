@@ -20,6 +20,7 @@
  *   PAPERCLIP_LISTEN_PORT   Local proxy port (default: 3100)
  *   PAPERCLIP_INTERNAL_API_URL  Override API base URL
  *   PAPERCLIP_RUN_ID        Paperclip run ID for audit trail
+ *   PAPERCLIP_COMPANY_ID    Paperclip company ID (for CTO escalation issues on rollback 403)
  *   ISSUE_IDENTIFIER        Paperclip issue identifier, e.g. GRAAAAAA-5797 (required)
  *   CI_PR_NUMBER            PR number from CI event (overrides comment extraction)
  *   CI_SHA                  Merge SHA from CI event (overrides comment extraction)
@@ -35,6 +36,9 @@ const PAPERCLIP_API_URL =
   `http://localhost:${process.env.PAPERCLIP_LISTEN_PORT || 3100}`;
 const PAPERCLIP_API_KEY = process.env.PAPERCLIP_API_KEY;
 const PAPERCLIP_RUN_ID = process.env.PAPERCLIP_RUN_ID || '';
+const PAPERCLIP_COMPANY_ID = process.env.PAPERCLIP_COMPANY_ID || 'c38c2e7d-df2f-4fd0-8eff-ca9c55cb3e1a';
+// CTO agent ID — receives escalation issues when CI-Monitor lacks permission to rollback FE issues
+const CTO_AGENT_ID = '824aa8a4-3c5a-4782-b611-00126b903002';
 const REPO_ID = '1221889692';
 const DRY_RUN = process.env.DRY_RUN === '1';
 // When SET_DONE=1: mark the Paperclip issue `done` on PASS (pre-done webhook flow).
@@ -47,6 +51,30 @@ const CI_PR_NUMBER = process.env.CI_PR_NUMBER ? parseInt(process.env.CI_PR_NUMBE
 const CI_SHA = process.env.CI_SHA || null;
 
 // ─── GitHub helpers ────────────────────────────────────────────────────────
+
+/**
+ * Preflight: verify the GitHub token can access the repository.
+ * Returns { ok: true } on success.
+ * Returns { ok: false, status: number, isAuthError: boolean } on failure.
+ * Auth errors (401/403) and repo-not-visible 404 indicate token config problems,
+ * not genuine validation failures — the caller should escalate to CTO and exit(3).
+ */
+async function checkGitHubAccess() {
+  try {
+    const res = await fetch(`https://api.github.com/repositories/${REPO_ID}`, {
+      headers: {
+        Authorization: `Bearer ${GITHUB_TOKEN}`,
+        Accept: 'application/vnd.github+json',
+        'X-GitHub-Api-Version': '2022-11-28',
+      },
+    });
+    if (res.ok) return { ok: true };
+    const isAuthError = res.status === 401 || res.status === 403 || res.status === 404;
+    return { ok: false, status: res.status, isAuthError };
+  } catch (e) {
+    return { ok: false, status: 0, isAuthError: false, networkError: e.message };
+  }
+}
 
 async function githubGet(path) {
   const res = await fetch(`https://api.github.com${path}`, {
@@ -79,6 +107,32 @@ async function pcFetch(method, path, body) {
   const text = await res.text();
   if (!res.ok) throw new Error(`Paperclip ${res.status} ${method} ${path}: ${text.slice(0, 300)}`);
   return text ? JSON.parse(text) : null;
+}
+
+// ─── CTO escalation ────────────────────────────────────────────────────────
+
+/**
+ * Create a Paperclip issue for the CTO when CI-Monitor cannot directly
+ * mutate a FE issue (403 permission denied) or when GitHub access fails (config error).
+ * CI-Monitor CAN create issues even when it cannot mutate issues owned by other agents.
+ */
+async function createCtoEscalation(subject, description) {
+  if (DRY_RUN) {
+    console.log(`[DRY RUN] würde CTO-Eskalations-Issue erstellen: "${subject}"`);
+    return;
+  }
+  try {
+    const newIssue = await pcFetch('POST', `/api/companies/${PAPERCLIP_COMPANY_ID}/issues`, {
+      title: `[FE-Gate] ${subject}`,
+      assigneeAgentId: CTO_AGENT_ID,
+      priority: 'high',
+      status: 'todo',
+      description,
+    });
+    console.log(`✅ CTO-Eskalations-Issue erstellt: ${newIssue?.identifier || newIssue?.id}`);
+  } catch (e) {
+    console.warn(`⚠️ CTO-Eskalations-Issue konnte nicht erstellt werden: ${e.message.slice(0, 200)}`);
+  }
 }
 
 // ─── Extraction helpers ────────────────────────────────────────────────────
@@ -367,11 +421,26 @@ async function rollback(issue, prNumber, sha, failures) {
     });
     console.log(`✅ Issue ${ISSUE_IDENTIFIER} auf in_progress zurückgerollt`);
   } catch (e) {
-    // 403: issue is assigned to another agent (e.g. GD in_review) — cannot mutate.
-    // Fall through: log the failure, exit with code 1 so CTO can see it.
+    // 403: CI-Monitor cannot mutate an issue owned by another agent (e.g. FrontendEngineer).
+    // Escalate to CTO who has manager-level permissions over FE issues.
     if (e.message.includes('403')) {
-      console.warn(`⚠️ Rollback 403 — Issue ist einem anderen Agenten zugewiesen. Manuell zurückrollen: ${ISSUE_IDENTIFIER}`);
-      console.warn(`Fail-Kommentar:\n${body}`);
+      console.warn(`⚠️ Rollback 403 — CI-Monitor kann Issue nicht mutieren. Eskaliere an CTO für manuellen Rollback: ${ISSUE_IDENTIFIER}`);
+      await createCtoEscalation(
+        `Rollback erforderlich: ${ISSUE_IDENTIFIER}`,
+        [
+          `## FE-Done-Gate v2: Validation FAIL — manueller Rollback erforderlich`,
+          '',
+          `**Issue:** [${ISSUE_IDENTIFIER}](/GRAAAAAA/issues/${ISSUE_IDENTIFIER})`,
+          `**Problem:** CI-Monitor hat HTTP 403 beim Rollback erhalten — Issue ist einem anderen Agenten zugewiesen.`,
+          `**Aktion:** CTO setzt Issue ${ISSUE_IDENTIFIER} auf \`in_progress\` und postet den folgenden Kommentar:`,
+          '',
+          '```',
+          body,
+          '```',
+          '',
+          '_Automatisch eskaliert von FE-Done-Gate v2 | [GRAAAAAA-5799](/GRAAAAAA/issues/GRAAAAAA-5799)_',
+        ].join('\n'),
+      );
     } else {
       throw e;
     }
@@ -391,6 +460,38 @@ async function main() {
   console.log(`\n=== FE-Done-Gate v2 ===`);
   console.log(`Issue: ${ISSUE_IDENTIFIER}${DRY_RUN ? ' [DRY RUN]' : ''}${SET_DONE ? ' [SET_DONE]' : ''}`);
   if (CI_PR_NUMBER) console.log(`CI context: PR #${CI_PR_NUMBER}, SHA ${CI_SHA}`);
+
+  // Preflight: verify GitHub token can access the repository.
+  // If it can't, this is a config/token error — not a validation failure.
+  // Escalate to CTO and exit with code 3 to avoid spurious rollback attempts.
+  console.log(`\nGitHub preflight (repo ${REPO_ID})...`);
+  const ghAccess = await checkGitHubAccess();
+  if (!ghAccess.ok) {
+    const detail = ghAccess.networkError
+      ? `Netzwerkfehler: ${ghAccess.networkError}`
+      : `HTTP ${ghAccess.status}`;
+    console.error(`❌ GitHub API nicht erreichbar: ${detail}`);
+    console.error(`GITHUB_TOKEN hat keinen Zugriff auf Repository ${REPO_ID}. Dies ist ein Konfigurationsfehler.`);
+    await createCtoEscalation(
+      `GitHub API Config-Fehler: ${ISSUE_IDENTIFIER}`,
+      [
+        `## FE-Done-Gate v2: GitHub API nicht erreichbar`,
+        '',
+        `**Issue:** [${ISSUE_IDENTIFIER}](/GRAAAAAA/issues/${ISSUE_IDENTIFIER})`,
+        `**Fehler:** GitHub API returned ${ghAccess.networkError ? 'network error' : `HTTP ${ghAccess.status}`} auf \`GET /repositories/${REPO_ID}\``,
+        '',
+        `**Ursache:** \`GITHUB_TOKEN\` im CI-Monitor-Environment hat keinen Zugriff auf das Repository (ID: ${REPO_ID}).`,
+        '',
+        `**Aktion:** GitHub-Token für CI-Monitor prüfen und sicherstellen, dass es \`repo\`-Scope für \`Aivio-health/platform\` hat.`,
+        '',
+        `Validation von Issue ${ISSUE_IDENTIFIER} wurde übersprungen — kein Rollback ausgeführt.`,
+        '',
+        '_Automatisch eskaliert von FE-Done-Gate v2 | [GRAAAAAA-8719](/GRAAAAAA/issues/GRAAAAAA-8719)_',
+      ].join('\n'),
+    );
+    process.exit(3);
+  }
+  console.log(`  ✅ GitHub API erreichbar (repo ${REPO_ID})`);
 
   // Fetch the Paperclip issue
   const issue = await pcFetch('GET', `/api/issues/${ISSUE_IDENTIFIER}`);

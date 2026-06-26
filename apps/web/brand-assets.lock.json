@@ -29,8 +29,5 @@
     "app-icon/app-icon-*.{png,ico}",
     "site.webmanifest"
   ],
-  "forbiddenStrings": [
-    "aivio",
-    "Aivio"
-  ]
+  "forbiddenStrings": ["aivio", "Aivio"]
 }

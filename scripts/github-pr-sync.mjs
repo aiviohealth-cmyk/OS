@@ -2,7 +2,7 @@
 /**
  * github-pr-sync.mjs
  *
- * Polls aiviohealth-cmyk/platform for PRs matching GRAAAAAA-{N}/... branch patterns
+ * Polls Aivio-health/platform for PRs matching GRAAAAAA-{N}/... branch patterns
  * and syncs state to Paperclip issues:
  *   - PR opened → post PR link comment on the matching issue
  *   - PR merged to main → mark issue done
@@ -12,7 +12,7 @@
  *   GITHUB_TOKEN         GitHub personal access token (required)
  *   PAPERCLIP_API_KEY    Paperclip API key (required)
  *   PAPERCLIP_API_URL    Paperclip API base URL (default: http://localhost:3100)
- *   GITHUB_REPO          owner/repo to poll (default: aiviohealth-cmyk/platform)
+ *   GITHUB_REPO          owner/repo to poll (default: Aivio-health/platform)
  *   ISSUE_PREFIX         Paperclip identifier prefix (default: GRAAAAAA)
  *   DRY_RUN              Set to "1" to log actions without executing them
  */
@@ -25,7 +25,7 @@ const PAPERCLIP_API_URL =
   process.env.PAPERCLIP_INTERNAL_API_URL ||
   `http://localhost:${process.env.PAPERCLIP_LISTEN_PORT || 3100}`;
 const PAPERCLIP_API_KEY = process.env.PAPERCLIP_API_KEY;
-const GITHUB_REPO = process.env.GITHUB_REPO || "aiviohealth-cmyk/platform";
+const GITHUB_REPO = process.env.GITHUB_REPO || "Aivio-health/platform";
 const ISSUE_PREFIX = process.env.ISSUE_PREFIX || "GRAAAAAA";
 const DRY_RUN = process.env.DRY_RUN === "1";
 // When set, process only this single PR instead of polling all PRs.
@@ -34,8 +34,14 @@ const WEBHOOK_PAYLOAD = process.env.WEBHOOK_PAYLOAD
   ? JSON.parse(process.env.WEBHOOK_PAYLOAD)
   : null;
 
+function fetchWithTimeout(url, opts, timeoutMs = 30_000) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  return fetch(url, { ...opts, signal: controller.signal }).finally(() => clearTimeout(timer));
+}
+
 async function githubFetch(path) {
-  const res = await fetch(`https://api.github.com${path}`, {
+  const res = await fetchWithTimeout(`https://api.github.com${path}`, {
     headers: {
       Authorization: `Bearer ${GITHUB_TOKEN}`,
       Accept: "application/vnd.github.v3+json",
@@ -47,7 +53,7 @@ async function githubFetch(path) {
 }
 
 async function paperclipFetch(method, path, body) {
-  const res = await fetch(`${PAPERCLIP_API_URL}${path}`, {
+  const res = await fetchWithTimeout(`${PAPERCLIP_API_URL}${path}`, {
     method,
     headers: {
       Authorization: `Bearer ${PAPERCLIP_API_KEY}`,
@@ -91,7 +97,9 @@ async function getPaperclipIssue(identifier) {
 }
 
 async function getComments(issueId) {
-  return paperclipFetch("GET", `/api/issues/${issueId}/comments`);
+  // Limit to 200 most-recent comments — sync markers are always recent,
+  // and fetching unbounded lists on active issues causes heartbeat timeouts.
+  return paperclipFetch("GET", `/api/issues/${issueId}/comments?limit=200&order=desc`);
 }
 
 function hasMarker(comments, marker) {
@@ -228,19 +236,46 @@ async function main() {
     );
   }
 
+  // Deduplicate: per identifier keep only the highest-numbered PR (most recent)
+  const latestByIdentifier = new Map();
   for (const pr of matched) {
+    const id = extractIdentifier(pr.head.ref);
+    if (!latestByIdentifier.has(id) || pr.number > latestByIdentifier.get(id).number) {
+      latestByIdentifier.set(id, pr);
+    }
+  }
+  const deduped = [...latestByIdentifier.values()];
+  if (deduped.length < matched.length) {
+    console.log(`Deduplicated ${matched.length} → ${deduped.length} PRs (one per issue)`);
+  }
+
+  // Process PRs in parallel with a concurrency cap to avoid heartbeat timeout
+  const CONCURRENCY = 15;
+  async function processPR(pr) {
     const identifier = extractIdentifier(pr.head.ref);
     console.log(`\nPR #${pr.number} [${pr.state}] ${pr.head.ref} → ${identifier}`);
 
     const issue = await getPaperclipIssue(identifier);
     if (!issue) {
       console.log(`  Issue ${identifier} not found in Paperclip, skipping`);
-      continue;
+      return;
     }
     console.log(`  Issue: ${issue.title} (${issue.status})`);
 
+    // Skip comment fetch entirely for open PRs on terminal issues — syncPR would no-op anyway
+    if (pr.state === "open" && ["done", "cancelled"].includes(issue.status)) {
+      console.log(`  → Skip comment fetch (issue ${issue.status}, PR open — no action needed)`);
+      return;
+    }
+
     const comments = await getComments(issue.id);
     await syncPR(pr, issue, comments);
+  }
+
+  // Run in parallel batches of CONCURRENCY
+  for (let i = 0; i < deduped.length; i += CONCURRENCY) {
+    const batch = deduped.slice(i, i + CONCURRENCY);
+    await Promise.all(batch.map(processPR));
   }
 
   console.log("\nSync complete.");

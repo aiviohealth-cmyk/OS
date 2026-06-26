@@ -1,7 +1,14 @@
 import { createTenantDb, eq, users } from "@orai/db";
 import type { FastifyReply, FastifyRequest } from "fastify";
 
-type UserRole = "admin" | "coordinator" | "caregiver" | "billing" | "readonly" | "pflegehilfe";
+type UserRole =
+  | "admin"
+  | "coordinator"
+  | "caregiver"
+  | "billing"
+  | "readonly"
+  | "pflegehilfe"
+  | "super_admin";
 
 interface DashboardAccess {
   id: string;

@@ -4,11 +4,13 @@ import { useCallback, useEffect, useId, useRef, useState } from "react";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001";
 
-interface KostentraegerEntry {
+interface GkvDirectoryEntry {
   id: string;
   name: string;
+  shortName: string | null;
   ikNummer: string | null;
   type: string | null;
+  active: boolean;
 }
 
 interface Props {
@@ -26,7 +28,7 @@ export function KostentraegerSearchCombobox({
   onChange,
   onSelect,
 }: Props) {
-  const [results, setResults] = useState<KostentraegerEntry[]>([]);
+  const [results, setResults] = useState<GkvDirectoryEntry[]>([]);
   const [isOpen, setIsOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [activeIndex, setActiveIndex] = useState(-1);
@@ -44,7 +46,7 @@ export function KostentraegerSearchCombobox({
     try {
       const token = typeof window !== "undefined" ? localStorage.getItem("auth-token") : null;
       const res = await fetch(
-        `${API_BASE}/api/v1/kostentraeger?search=${encodeURIComponent(q)}&limit=8`,
+        `${API_BASE}/api/v1/gkv-directory/search?q=${encodeURIComponent(q)}&limit=8`,
         {
           credentials: "include",
           headers: token ? { Authorization: `Bearer ${token}` } : {},
@@ -52,7 +54,7 @@ export function KostentraegerSearchCombobox({
       );
       if (!res.ok) throw new Error();
       const data = await res.json();
-      setResults(data.data ?? []);
+      setResults((data.results as GkvDirectoryEntry[]) ?? []);
       setIsOpen(true);
       setActiveIndex(-1);
     } catch {
@@ -81,6 +83,33 @@ export function KostentraegerSearchCombobox({
     return () => document.removeEventListener("mousedown", handleOutside);
   }, []);
 
+  function handleSelect(entry: GkvDirectoryEntry) {
+    const token = typeof window !== "undefined" ? localStorage.getItem("auth-token") : null;
+    fetch(`${API_BASE}/api/v1/kostentraeger/from-gkv`, {
+      method: "POST",
+      credentials: "include",
+      headers: {
+        "Content-Type": "application/json",
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
+      body: JSON.stringify({ gkvDirectoryId: entry.id }),
+    })
+      .then((res) => {
+        if (!res.ok) throw new Error();
+        return res.json();
+      })
+      .then((data) => {
+        if (data.data?.id) {
+          onSelect(entry.name, data.data.id);
+        } else {
+          onSelect(entry.name, entry.id);
+        }
+      })
+      .catch(() => {
+        onSelect(entry.name, entry.id);
+      });
+  }
+
   function handleKeyDown(e: React.KeyboardEvent) {
     if (!isOpen) return;
     if (e.key === "ArrowDown") {
@@ -93,7 +122,7 @@ export function KostentraegerSearchCombobox({
       e.preventDefault();
       const entry = results[activeIndex];
       if (entry) {
-        onSelect(entry.name, entry.id);
+        handleSelect(entry);
         setIsOpen(false);
       }
     } else if (e.key === "Escape") {
@@ -166,7 +195,7 @@ export function KostentraegerSearchCombobox({
                 tabIndex={-1}
                 onMouseDown={(e) => {
                   e.preventDefault();
-                  onSelect(entry.name, entry.id);
+                  handleSelect(entry);
                   setIsOpen(false);
                 }}
                 onMouseEnter={() => setActiveIndex(i)}

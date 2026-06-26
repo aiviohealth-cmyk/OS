@@ -19,6 +19,7 @@ export const userRoleEnum = pgEnum("user_role", [
   "billing", // Abrechnung
   "readonly", // Lesezugriff
   "pflegehilfe", // Pflegehilfe (neu für RBAC)
+  "super_admin", // Orai-interne Admins
 ]);
 
 // Users (Mitarbeitende)

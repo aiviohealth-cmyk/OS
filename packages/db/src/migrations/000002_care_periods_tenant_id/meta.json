@@ -1,4 +1,0 @@
-{
-  "name": "000002_care_periods_tenant_id",
-  "description": "Add tenant_id column to patient_care_periods for multi-tenant support"
-}

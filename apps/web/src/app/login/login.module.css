@@ -291,9 +291,10 @@
 
 .brand-wordmark {
   display: block;
-  height: 42px;
+  height: 52px;
   width: auto;
-  margin-top: 24px;
+  max-width: 220px; /* Prevent horizontal overflow on mobile */
+  margin-top: 16px;
   user-select: none;
 }
 
@@ -533,6 +534,19 @@
   font-weight: 400;
 }
 
+/* Autofill dark theme override — keep fields dark when browser autofills */
+.input-wrap input:-webkit-autofill,
+.input-wrap input:-webkit-autofill:hover,
+.input-wrap input:-webkit-autofill:focus,
+.input-wrap input:-webkit-autofill:active,
+.input-wrap input:autofill {
+  -webkit-box-shadow: 0 0 0 1000px var(--dark-base) inset !important;
+  -webkit-text-fill-color: #ffffff !important;
+  caret-color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+  transition: background-color 5000s ease-in-out 0s;
+}
+
 .input-wrap input:focus-visible {
   outline: 2px solid rgba(255, 255, 255, 0.6);
   outline-offset: -2px;
@@ -562,13 +576,13 @@
   background: rgba(255, 255, 255, 0.06);
 }
 
-/* Primary CTA — WHITE on dark per BG Kap.33 Dark-Mode Δ3 */
+/* Primary CTA — Dark background (GRAAAAAA-8260) */
 .btn-primary {
   width: 100%;
   height: 52px;
   border-radius: 12px;
-  background: #ffffff;
-  color: #0a0a0f;
+  background: var(--brand-ink);
+  color: #ffffff;
   border: none;
   font-size: 15px;
   font-weight: 700;
@@ -578,12 +592,12 @@
   position: relative;
   overflow: hidden;
   transition: transform 0.08s, box-shadow 0.15s, background 0.15s;
-  box-shadow: 0 4px 16px rgba(255, 255, 255, 0.1), inset 0 -1px 0 rgba(0, 0, 0, 0.06);
+  box-shadow: 0 4px 16px rgba(10, 10, 15, 0.4), inset 0 -1px 0 rgba(0, 0, 0, 0.15);
 }
 
 .btn-primary:hover:not(:disabled) {
-  background: #f5f7fa;
-  box-shadow: 0 6px 22px rgba(255, 255, 255, 0.18), inset 0 -1px 0 rgba(0, 0, 0, 0.06);
+  background: rgba(10, 10, 15, 0.85);
+  box-shadow: 0 6px 22px rgba(10, 10, 15, 0.5), inset 0 -1px 0 rgba(0, 0, 0, 0.15);
 }
 
 .btn-primary:active:not(:disabled) {
@@ -724,8 +738,8 @@
   }
 
   .brand-wordmark {
-    height: 30px;
-    margin-top: 16px;
+    height: 36px;
+    margin-top: 12px;
   }
 
   .brand-tagline {

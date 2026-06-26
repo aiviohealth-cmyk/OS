@@ -55,6 +55,13 @@ export function KontakteSection({ patientId, addTrigger, onAddTriggered }: Props
         phone: contactData.phone || undefined,
         email: contactData.email || undefined,
         notes: contactData.notes || undefined,
+        street: contactData.street || undefined,
+        postalCode: contactData.postalCode || undefined,
+        city: contactData.city || undefined,
+        isEmergencyContact: contactData.isEmergencyContact || undefined,
+        isLegalGuardian: contactData.isLegalGuardian || undefined,
+        hasPowerOfAttorney: contactData.hasPowerOfAttorney || undefined,
+        isBillingRecipient: contactData.isBillingRecipient || undefined,
       };
       if (editingContact) {
         await apiClient.patch(

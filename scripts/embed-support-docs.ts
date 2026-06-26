@@ -71,7 +71,7 @@ Aivio is a comprehensive care management platform designed to streamline documen
 
 For more information, contact support@orai.care.
     `,
-    sourceUrl: "https://docs.orai.care/support/how-to-use-orai",
+    sourceUrl: "https://docs.orai.care/support/how-to-use-aivio",
     metadata: {
       version: "1.0",
       category: "getting-started",

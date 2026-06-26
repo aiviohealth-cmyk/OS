@@ -1,16 +1,16 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: orai-web
-  namespace: orai-staging
+  name: aivio-web
+  namespace: aivio-staging
   labels:
-    app: orai-web
+    app: aivio-web
     environment: staging
 spec:
   replicas: 1
   selector:
     matchLabels:
-      app: orai-web
+      app: aivio-web
   strategy:
     type: RollingUpdate
     rollingUpdate:
@@ -19,7 +19,7 @@ spec:
   template:
     metadata:
       labels:
-        app: orai-web
+        app: aivio-web
         environment: staging
       annotations:
         prometheus.io/scrape: "false"
@@ -61,11 +61,11 @@ spec:
 apiVersion: v1
 kind: Service
 metadata:
-  name: orai-web
-  namespace: orai-staging
+  name: aivio-web
+  namespace: aivio-staging
 spec:
   selector:
-    app: orai-web
+    app: aivio-web
   ports:
     - port: 3000
       targetPort: 3000

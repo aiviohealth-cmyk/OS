@@ -73,6 +73,7 @@ jobs:
               { email: "agent-ceo@staging.orai.care", firstName: "CEO", lastName: "Agent", role: "admin", password: "StagingCEO2026!Orai" },
               { email: "agent-gd@staging.orai.care", firstName: "Graphic", lastName: "Designer", role: "coordinator", password: "StagingGD2026!Orai" },
               { email: "agent-ux@staging.orai.care", firstName: "UX", lastName: "Designer", role: "coordinator", password: "StagingUX2026!Orai" },
+              { email: "super-admin@staging.orai.care", firstName: "Super", lastName: "Admin", role: "super_admin", password: "StagingSuperAdmin2026!Orai" },
             ];
 
             for (const acc of accounts) {

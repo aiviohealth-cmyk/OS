@@ -133,7 +133,7 @@ describe("sendSequenceEmail — transport selection", () => {
 
     await sendSequenceEmail({
       ...baseMsg,
-      from: "Orai <noreply@orai.care>",
+      from: "Orai care <noreply@orai.care>",
     });
 
     const body = JSON.parse(fetchMock.mock.calls[0][1].body as string);

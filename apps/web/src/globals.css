@@ -929,6 +929,24 @@
 }
 
 /* ===================================================================
+   CSS Autofill Override - Dark Theme Support (GRAAAAAA-8266)
+   Override browser autofill background for dark theme inputs
+   =================================================================== */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+input:-webkit-autofill:active {
+  -webkit-box-shadow: 0 0 0 1000px var(--surface-overlay-dark, #1f1f28) inset !important;
+  -webkit-text-fill-color: var(--text-primary-dark, #f0f2f5) !important;
+  caret-color: var(--text-primary-dark, #f0f2f5);
+}
+
+input:autofill {
+  background-color: var(--surface-overlay-dark, #1f1f28) !important;
+  color: var(--text-primary-dark, #f0f2f5) !important;
+}
+
+/* ===================================================================
    AtmenderRing Animations (used by AtmenderRing component)
    =================================================================== */
 @keyframes spin {
