@@ -42,6 +42,10 @@ spec:
               value: debug
             - name: APP_URL
               value: https://staging.orai.care
+            - name: WEBAUTHN_RP_ID
+              value: staging.orai.care
+            - name: WEBAUTHN_RP_ORIGIN
+              value: https://staging.orai.care
             - name: DATABASE_URL
               valueFrom:
                 secretKeyRef:

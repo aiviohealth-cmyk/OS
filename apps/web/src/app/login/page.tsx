@@ -148,9 +148,23 @@ function LoginForm() {
       router.push(destination);
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : "Unbekannter Fehler";
-      if (message.includes("not registered") || message.includes("kein Passkey")) {
-        setError("Kein Passkey registriert. Bitte melden Sie sich mit Passwort an.");
-      } else if (message.includes("aborted") || message.includes("abgebrochen")) {
+      const name = err instanceof Error ? (err as DOMException).name : "";
+      const isNotAllowed =
+        name === "NotAllowedError" || message.toLowerCase().includes("not allowed");
+      const isNoCredential =
+        message.includes("not registered") ||
+        message.includes("kein Passkey") ||
+        message.includes("Credential not found") ||
+        isNotAllowed;
+      if (isNoCredential) {
+        setError(
+          "Kein Passkey auf diesem Gerät registriert. Bitte mit Passwort anmelden und Passkey im Profil einrichten."
+        );
+      } else if (
+        message.includes("aborted") ||
+        message.includes("abgebrochen") ||
+        message.toLowerCase().includes("cancel")
+      ) {
         setError("Anmeldung abgebrochen.");
       } else {
         setError(`Passkey-Anmeldung fehlgeschlagen: ${message}`);

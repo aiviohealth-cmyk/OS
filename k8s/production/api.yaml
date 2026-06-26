@@ -38,6 +38,10 @@ spec:
               value: info
             - name: APP_URL
               value: https://app.orai.care
+            - name: WEBAUTHN_RP_ID
+              value: orai.care
+            - name: WEBAUTHN_RP_ORIGIN
+              value: https://app.orai.care
             - name: DATABASE_URL
               valueFrom:
                 secretKeyRef:
