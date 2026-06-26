@@ -11,7 +11,7 @@ name: FE-Done-Gate v2 — CI-basierte Done-Claim-Validierung
 on:
   pull_request:
     branches: [develop]
-    types: [closed]
+    types: [opened, synchronize, reopened, closed]
   workflow_dispatch:
     inputs:
       issue_identifier:
@@ -33,6 +33,38 @@ on:
         default: 'fe_agent_predone'
 
 jobs:
+  check-branch-rebased:
+    name: FE-Done-Gate — Branch rebase check
+    runs-on: ubuntu-latest
+    # Pre-merge check: verify branch includes all develop commits before merge
+    if: |
+      github.event_name == 'pull_request' &&
+      github.event.action != 'closed' &&
+      startsWith(github.head_ref, 'GRAAAAAA-')
+    steps:
+      - name: Checkout PR branch (full history)
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event.pull_request.head.sha }}
+
+      - name: Verify branch is rebased from develop
+        run: |
+          git fetch origin develop
+          if ! git merge-base --is-ancestor origin/develop HEAD; then
+            echo "❌ Branch '${{ github.head_ref }}' is NOT up-to-date with origin/develop."
+            echo ""
+            echo "The FE-Done-Gate requires the branch to include all commits from develop"
+            echo "before marking an issue done. This prevents overwrite-pattern regressions"
+            echo "where a stale branch silently reverts recent changes (see GRAAAAAA-4800)."
+            echo ""
+            echo "Fix: git fetch origin && git rebase origin/develop"
+            echo "Then force-push the rebased branch to update this PR."
+            exit 1
+          fi
+          BEHIND=$(git rev-list --count HEAD..origin/develop)
+          echo "✅ Branch is up-to-date with origin/develop (0 commits behind)."
+
   fe-done-gate:
     name: FE-Done-Gate v2 — validate done-claims
     runs-on: ubuntu-latest
