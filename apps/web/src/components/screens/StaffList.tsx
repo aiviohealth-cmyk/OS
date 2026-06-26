@@ -1,9 +1,22 @@
 "use client";
 
 import InviteStaffModal from "@/components/mitarbeitende/InviteStaffModal";
-import { type StaffMember, useStaff } from "@/hooks/useStaff";
-import { Users, Search, UserPlus, AlertCircle, Inbox, AlertTriangle } from "lucide-react";
-import React, { useState } from "react";
+import { EditUserModal } from "@/components/nutzerverwaltung/EditUserModal";
+import { GenerateResetCodeModal } from "@/components/nutzerverwaltung/GenerateResetCodeModal";
+import { type User, getUsers, updateUserRoles } from "@/lib/api/users";
+import {
+  Users,
+  Search,
+  AlertTriangle,
+  MoreVertical,
+  Mail,
+  Phone,
+  MapPin,
+  Briefcase,
+  Calendar,
+  Shield,
+} from "lucide-react";
+import React, { useEffect, useState } from "react";
 import { Button } from "../atoms/Button";
 import { Input } from "../atoms/Input";
 import { Card, CardContent, CardHeader } from "../molecules/Card";
@@ -15,194 +28,215 @@ interface StaffListProps {
   onStaffSelect?: (staffId: string) => void;
 }
 
-const PREDEFINED_QUALIFICATIONS = [
-  "Altenpflege",
-  "Palliativpflege",
-  "Wundmanagement",
-  "Grundpflege",
-  "Demenzbegleitung",
-  "Kinästhetik",
-  "Betreuungskraft §43b",
-  "Diabetes-Beratung",
-  "Sturzprävention",
-];
+export const LANGUAGES = [
+  { value: "de", label: "Deutsch" },
+  { value: "tr", label: "Türkisch" },
+  { value: "ru", label: "Russisch" },
+  { value: "ar", label: "Arabisch" },
+  { value: "pl", label: "Polnisch" },
+  { value: "en", label: "Englisch" },
+  { value: "ro", label: "Rumänisch" },
+  { value: "uk", label: "Ukrainisch" },
+  { value: "sr", label: "Serbisch/Kroatisch" },
+  { value: "vi", label: "Vietnamesisch" },
+  { value: "fa", label: "Persisch/Farsi" },
+  { value: "sq", label: "Albanisch" },
+  { value: "pt", label: "Portugiesisch" },
+  { value: "es", label: "Spanisch" },
+  { value: "el", label: "Griechisch" },
+  { value: "it", label: "Italienisch" },
+] as const;
 
-interface QualificationsEditDialogProps {
-  staff: StaffMember;
-  onSave: (
-    id: string,
-    qualifications: string[],
-    licensedNurse: boolean,
-    careAssistant: boolean
-  ) => Promise<void>;
-  onClose: () => void;
+const ROLE_LABELS: Record<string, string> = {
+  admin: "GF (Admin)",
+  coordinator: "PDL (Koordinator)",
+  caregiver: "Pflegefachkraft",
+  pflegehilfe: "Pflegehilfskraft",
+  billing: "Verwaltung",
+  readonly: "Nur lesen",
+};
+
+const getRoleBadgeColor = (role: string) => {
+  switch (role) {
+    case "admin":
+      return "bg-[var(--q-fachkraft)] text-white";
+    case "coordinator":
+      return "bg-[var(--q-betreuung)] text-white";
+    case "caregiver":
+      return "bg-green-600 text-white";
+    case "pflegehilfe":
+      return "bg-gray-500 text-white";
+    case "billing":
+      return "bg-[var(--q-verwaltung)] text-white";
+    default:
+      return "bg-gray-400 text-white";
+  }
+};
+
+const getRoleShortLabel = (role: string) => {
+  switch (role) {
+    case "admin":
+      return "GF";
+    case "coordinator":
+      return "PDL";
+    case "caregiver":
+      return "FK";
+    case "pflegehilfe":
+      return "PH";
+    case "billing":
+      return "VW";
+    default:
+      return role.slice(0, 2).toUpperCase();
+  }
+};
+
+interface ProfileCardProps {
+  user: User;
+  onEdit: (user: User) => void;
+  onResetCode: (userId: string, userName: string) => void;
 }
 
-const QualificationsEditDialog: React.FC<QualificationsEditDialogProps> = ({
-  staff,
-  onSave,
-  onClose,
-}) => {
-  const [qualifications, setQualifications] = useState<string[]>(staff.qualifications);
-  const [licensedNurse, setLicensedNurse] = useState(staff.licensedNurse);
-  const [careAssistant, setCareAssistant] = useState(staff.careAssistant);
-  const [newQual, setNewQual] = useState("");
-  const [isSaving, setIsSaving] = useState(false);
+const ProfileCard: React.FC<ProfileCardProps> = ({ user, onEdit, onResetCode }) => {
+  const roleLabel = ROLE_LABELS[user.role] || user.role;
+  const roleShort = getRoleShortLabel(user.role);
 
-  const addQualification = (qual: string) => {
-    const trimmed = qual.trim();
-    if (trimmed && !qualifications.includes(trimmed)) {
-      setQualifications((prev) => [...prev, trimmed]);
-    }
-    setNewQual("");
+  const getStatusColor = () => {
+    if (!user.status || user.status === "active") return "bg-green-500";
+    if (user.status === "inactive") return "bg-gray-400";
+    if (user.status === "on_leave") return "bg-amber-500";
+    return "bg-gray-400";
   };
 
-  const removeQualification = (qual: string) => {
-    setQualifications((prev) => prev.filter((q) => q !== qual));
+  const getInitials = () => {
+    return `${user.firstName?.[0] || ""}${user.lastName?.[0] || ""}`.toUpperCase();
   };
-
-  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === "Enter") {
-      e.preventDefault();
-      addQualification(newQual);
-    }
-  };
-
-  const handleSave = async () => {
-    setIsSaving(true);
-    try {
-      await onSave(staff.id, qualifications, licensedNurse, careAssistant);
-      onClose();
-    } finally {
-      setIsSaving(false);
-    }
-  };
-
-  const unusedSuggestions = PREDEFINED_QUALIFICATIONS.filter((q) => !qualifications.includes(q));
 
   return (
-    <Modal
-      isOpen
-      onClose={onClose}
-      title={`Qualifikationen: ${staff.name}`}
-      footer={
-        <div className="flex gap-2 justify-end">
-          <Button variant="secondary" size="sm" onClick={onClose} disabled={isSaving}>
-            Abbrechen
-          </Button>
-          <Button size="sm" isLoading={isSaving} onClick={handleSave}>
-            Speichern
-          </Button>
-        </div>
-      }
-    >
-      {/* Role toggles */}
-      <div className="mb-4">
-        <p className="text-caption text-gray-600 dark:text-gray-400 mb-2 font-medium">Rolle</p>
-        <div className="flex gap-2 flex-wrap">
-          <button
-            type="button"
-            onClick={() => setLicensedNurse((v) => !v)}
-            aria-pressed={licensedNurse}
-            className={`px-3 py-1.5 rounded text-sm font-semibold transition-colors ${
-              licensedNurse
-                ? "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200 ring-2 ring-green-400"
-                : "bg-gray-100 text-gray-500 dark:bg-gray-700 dark:text-gray-400"
-            }`}
-          >
-            Pflegefachkraft
-          </button>
-          <button
-            type="button"
-            onClick={() => setCareAssistant((v) => !v)}
-            aria-pressed={careAssistant}
-            className={`px-3 py-1.5 rounded text-sm font-semibold transition-colors ${
-              careAssistant
-                ? "bg-gray-100 text-[var(--brand-slate)] dark:bg-gray-900 dark:text-gray-200 ring-2 ring-[var(--brand-ink)]"
-                : "bg-gray-100 text-gray-500 dark:bg-gray-700 dark:text-gray-400"
-            }`}
-          >
-            Pflegehelfer
-          </button>
-        </div>
-      </div>
+    <div className="group relative bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden hover:shadow-md transition-shadow">
+      {/* Status indicator */}
+      <div
+        className={`absolute top-3 right-3 w-3 h-3 rounded-full ${getStatusColor()} ring-2 ring-white dark:ring-gray-800`}
+      />
 
-      {/* Current qualifications */}
-      <div className="mb-4">
-        <p className="text-caption text-gray-600 dark:text-gray-400 mb-2 font-medium">
-          Weitere Qualifikationen
-        </p>
-        {qualifications.length > 0 ? (
-          <div className="flex flex-wrap gap-2 mb-2">
-            {qualifications.map((q) => (
-              <span
-                key={q}
-                className="inline-flex items-center gap-1 px-2 py-1 text-xs bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-200 rounded"
-              >
-                {q}
-                <button
-                  type="button"
-                  onClick={() => removeQualification(q)}
-                  className="ml-0.5 text-gray-400 hover:text-red-600 dark:hover:text-red-400 transition-colors leading-none"
-                  aria-label={`${q} entfernen`}
-                >
-                  ✕
-                </button>
-              </span>
-            ))}
+      {/* Header with role badge */}
+      <div className="relative bg-gradient-to-br from-[var(--brand-mist)] to-white dark:from-gray-700 dark:to-gray-800 p-4 pb-2">
+        <div className="flex items-start justify-between mb-3">
+          <div
+            className={`inline-flex items-center px-2 py-1 rounded text-xs font-semibold ${getRoleBadgeColor(user.role)}`}
+          >
+            {roleShort}
           </div>
-        ) : (
-          <p className="text-caption text-gray-400 dark:text-gray-500 italic mb-2">
-            Keine weiteren Qualifikationen
-          </p>
-        )}
+          <button
+            type="button"
+            onClick={() => onEdit(user)}
+            className="text-gray-400 hover:text-[var(--brand-ink)] dark:hover:text-gray-300 transition-colors p-1"
+            aria-label="Bearbeiten"
+          >
+            <MoreVertical className="w-4 h-4" />
+          </button>
+        </div>
+
+        {/* Avatar */}
+        <div className="w-20 h-20 mx-auto rounded-full bg-gradient-to-br from-[var(--brand-ink)] to-[var(--brand-slate)] flex items-center justify-center text-white text-2xl font-bold shadow-md">
+          {getInitials()}
+        </div>
+
+        {/* Name */}
+        <h3 className="text-h3 font-semibold text-center mt-3 text-[var(--brand-ink)] dark:text-white truncate">
+          {user.firstName} {user.lastName}
+        </h3>
+        <p className="text-body text-gray-600 dark:text-gray-400 text-center text-sm truncate">
+          {roleLabel}
+        </p>
       </div>
 
-      {/* Add qualification input */}
-      <div className="mb-4">
-        <div className="flex gap-2">
-          <Input
-            id="new-qualification"
-            type="text"
-            placeholder="Neue Qualifikation eingeben..."
-            value={newQual}
-            onChange={(e) => setNewQual(e.target.value)}
-            onKeyDown={handleKeyDown}
-            className="flex-1"
-          />
+      {/* Content */}
+      <CardContent className="p-4 space-y-3">
+        {/* Email */}
+        <div className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400">
+          <Mail className="w-4 h-4 flex-shrink-0" />
+          <span className="truncate">{user.email}</span>
+        </div>
+
+        {/* Phone */}
+        {user.phone && (
+          <div className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400">
+            <Phone className="w-4 h-4 flex-shrink-0" />
+            <span className="truncate">{user.phone}</span>
+          </div>
+        )}
+
+        {/* Address */}
+        {(user.street || user.city) && (
+          <div className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400">
+            <MapPin className="w-4 h-4 flex-shrink-0" />
+            <span className="truncate">{[user.street, user.city].filter(Boolean).join(", ")}</span>
+          </div>
+        )}
+
+        {/* Employment type */}
+        {user.employmentType && (
+          <div className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400">
+            <Briefcase className="w-4 h-4 flex-shrink-0" />
+            <span className="capitalize">{user.employmentType.replace("_", " ")}</span>
+          </div>
+        )}
+
+        {/* Start date */}
+        {user.startDate && (
+          <div className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400">
+            <Calendar className="w-4 h-4 flex-shrink-0" />
+            <span>Seit {new Date(user.startDate).toLocaleDateString("de-DE")}</span>
+          </div>
+        )}
+
+        {/* Scope level */}
+        <div className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400">
+          <Shield className="w-4 h-4 flex-shrink-0" />
+          <span className="capitalize">
+            {user.scopeLevel === "tenant"
+              ? "Alle Standorte"
+              : user.scopeLevel === "sub_tenant"
+                ? "Einzelner Standort"
+                : "Gruppe"}
+          </span>
+        </div>
+
+        {/* Languages */}
+        {user.languages && user.languages.length > 0 && (
+          <div className="flex flex-wrap gap-1 pt-2">
+            {user.languages.slice(0, 3).map((lang) => {
+              const langLabel = LANGUAGES.find((l) => l.value === lang)?.label || lang;
+              return (
+                <span
+                  key={lang}
+                  className="inline-block px-2 py-0.5 text-xs bg-primary-100 dark:bg-primary-900 text-primary-800 dark:text-primary-200 rounded"
+                >
+                  {langLabel}
+                </span>
+              );
+            })}
+            {user.languages.length > 3 && (
+              <span className="text-xs text-gray-500">+{user.languages.length - 3}</span>
+            )}
+          </div>
+        )}
+
+        {/* Actions */}
+        <div className="flex gap-2 pt-3 border-t border-gray-200 dark:border-gray-700">
+          <Button size="sm" variant="secondary" className="flex-1" onClick={() => onEdit(user)}>
+            Bearbeiten
+          </Button>
           <Button
             size="sm"
-            variant="secondary"
-            onClick={() => addQualification(newQual)}
-            disabled={!newQual.trim()}
-            aria-label="Qualifikation hinzufügen"
+            variant="ghost"
+            onClick={() => onResetCode(user.id, `${user.firstName} ${user.lastName}`)}
           >
-            +
+            Reset
           </Button>
         </div>
-      </div>
-
-      {/* Suggestions */}
-      {unusedSuggestions.length > 0 && (
-        <div>
-          <p className="text-caption text-gray-600 dark:text-gray-400 mb-2 font-medium">
-            Vorschläge
-          </p>
-          <div className="flex flex-wrap gap-2">
-            {unusedSuggestions.map((q) => (
-              <button
-                key={q}
-                type="button"
-                onClick={() => addQualification(q)}
-                className="px-2 py-1 text-xs border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 rounded hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
-              >
-                + {q}
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
-    </Modal>
+      </CardContent>
+    </div>
   );
 };
 
@@ -210,17 +244,88 @@ const StaffListImpl: React.FC<StaffListProps> = ({ onStaffSelect }) => {
   const [searchQuery, setSearchQuery] = useState("");
   const [inviteOpen, setInviteOpen] = useState(false);
   const [invitedEmails, setInvitedEmails] = useState<string[]>([]);
-  const [editingStaff, setEditingStaff] = useState<StaffMember | null>(null);
-  const { staff, filteredStaff, isLoading, updateQualifications } = useStaff(searchQuery);
+  const [users, setUsers] = useState<User[]>([]);
+  const [filteredUsers, setFilteredUsers] = useState<User[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [editingUser, setEditingUser] = useState<User | null>(null);
+  const [resetCodeUserId, setResetCodeUserId] = useState<string | null>(null);
+  const [resetCodeUserName, setResetCodeUserName] = useState("");
+
+  useEffect(() => {
+    const loadUsers = async () => {
+      setIsLoading(true);
+      try {
+        const data = await getUsers();
+        setUsers(data);
+      } catch (err) {
+        console.error("Failed to load users:", err);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+    loadUsers();
+  }, []);
+
+  useEffect(() => {
+    if (!searchQuery.trim()) {
+      setFilteredUsers(users);
+      return;
+    }
+
+    const query = searchQuery.toLowerCase();
+    const filtered = users.filter(
+      (user) =>
+        user.firstName.toLowerCase().includes(query) ||
+        user.lastName.toLowerCase().includes(query) ||
+        user.email.toLowerCase().includes(query) ||
+        user.primaryQualification?.toLowerCase().includes(query)
+    );
+    setFilteredUsers(filtered);
+  }, [searchQuery, users]);
 
   function handleInvited(email: string) {
     setInvitedEmails((prev) => [...prev, email]);
   }
 
+  const handleUserUpdated = (updatedUser: User) => {
+    setUsers((prev) => prev.map((u) => (u.id === updatedUser.id ? updatedUser : u)));
+  };
+
+  const handleResetCode = (userId: string, userName: string) => {
+    setResetCodeUserId(userId);
+    setResetCodeUserName(userName);
+  };
+
+  const closeResetCodeModal = () => {
+    setResetCodeUserId(null);
+    setResetCodeUserName("");
+  };
+
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900 pb-20">
       {inviteOpen && (
         <InviteStaffModal onClose={() => setInviteOpen(false)} onInvited={handleInvited} />
+      )}
+
+      {/* Edit User Modal */}
+      {editingUser && (
+        <EditUserModal
+          isOpen={true}
+          onClose={() => setEditingUser(null)}
+          user={editingUser}
+          onUpdated={handleUserUpdated}
+          isAdmin={true}
+        />
+      )}
+
+      {/* Reset Code Modal */}
+      {resetCodeUserId && (
+        <GenerateResetCodeModal
+          isOpen={true}
+          onClose={closeResetCodeModal}
+          userId={resetCodeUserId}
+          userName={resetCodeUserName}
+        />
       )}
 
       {/* Header */}
@@ -251,10 +356,10 @@ const StaffListImpl: React.FC<StaffListProps> = ({ onStaffSelect }) => {
       </div>
 
       {/* Content */}
-      <div className="px-4 py-4 space-y-4">
+      <div className="px-4 py-4">
         {/* Pending invites banner */}
         {invitedEmails.length > 0 && (
-          <div className="bg-amber-50 border border-amber-200 rounded-lg px-4 py-3 text-sm text-amber-800">
+          <div className="bg-amber-50 border border-amber-200 rounded-lg px-4 py-3 text-sm text-amber-800 mb-4">
             <strong>
               {invitedEmails.length} Einladung
               {invitedEmails.length > 1 ? "en" : ""} ausstehend
@@ -264,76 +369,26 @@ const StaffListImpl: React.FC<StaffListProps> = ({ onStaffSelect }) => {
         )}
 
         {/* Count */}
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between mb-4">
           <p className="text-caption text-gray-600 dark:text-gray-400">
-            {filteredStaff.length} von {staff.length} Mitarbeitende
+            {filteredUsers.length} von {users.length} Mitarbeitende
           </p>
         </div>
 
-        {/* Staff List */}
+        {/* Grid */}
         {isLoading ? (
           <div className="text-center py-12">
             <p className="text-body text-gray-600 dark:text-gray-400">Wird geladen...</p>
           </div>
-        ) : filteredStaff.length > 0 ? (
-          <div className="space-y-3">
-            {filteredStaff.map((member) => (
-              <Card key={member.id}>
-                <CardHeader className="pb-2">
-                  <div className="flex items-start justify-between">
-                    <h3 className="text-h3 font-semibold">{member.name}</h3>
-                    <div className="flex items-center gap-2">
-                      <StatusPill status={member.active ? "active" : "inactive"} size="sm" />
-
-                      <button
-                        type="button"
-                        onClick={() => setEditingStaff(member)}
-                        className="text-sm text-gray-500 dark:text-gray-400 hover:text-[var(--brand-ink)] dark:hover:text-gray-400 transition-colors"
-                        aria-label={`Qualifikationen von ${member.name} bearbeiten`}
-                      >
-                        ✎
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => onStaffSelect?.(member.id)}
-                        className="text-sm text-[var(--brand-ink)] dark:text-gray-400 hover:underline"
-                      >
-                        Auswählen
-                      </button>
-                    </div>
-                  </div>
-                  <p className="text-body text-gray-600 dark:text-gray-400">{member.title}</p>
-                </CardHeader>
-                <CardContent>
-                  <div className="flex flex-wrap gap-2">
-                    {member.licensedNurse && (
-                      <span className="inline-block px-2 py-1 text-xs font-semibold bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-200 rounded">
-                        Pflegefachkraft
-                      </span>
-                    )}
-                    {member.careAssistant && (
-                      <span className="inline-block px-2 py-1 text-xs font-semibold bg-gray-100 dark:bg-gray-900 text-[var(--brand-slate)] dark:text-gray-200 rounded">
-                        Pflegehelfer
-                      </span>
-                    )}
-                    {member.qualifications.map((q) => (
-                      <span
-                        key={q}
-                        className="inline-block px-2 py-1 text-xs bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-200 rounded"
-                      >
-                        {q}
-                      </span>
-                    ))}
-                    {!member.licensedNurse &&
-                      !member.careAssistant &&
-                      member.qualifications.length === 0 && (
-                        <span className="text-caption text-gray-400 dark:text-gray-500 italic">
-                          Keine Qualifikationen hinterlegt
-                        </span>
-                      )}
-                  </div>
-                </CardContent>
-              </Card>
+        ) : filteredUsers.length > 0 ? (
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+            {filteredUsers.map((user) => (
+              <ProfileCard
+                key={user.id}
+                user={user}
+                onEdit={setEditingUser}
+                onResetCode={handleResetCode}
+              />
             ))}
           </div>
         ) : (
@@ -361,15 +416,6 @@ const StaffListImpl: React.FC<StaffListProps> = ({ onStaffSelect }) => {
           />
         )}
       </div>
-
-      {/* Qualifications edit dialog */}
-      {editingStaff && (
-        <QualificationsEditDialog
-          staff={editingStaff}
-          onSave={updateQualifications}
-          onClose={() => setEditingStaff(null)}
-        />
-      )}
     </div>
   );
 };
