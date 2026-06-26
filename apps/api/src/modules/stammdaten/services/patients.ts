@@ -1,8 +1,6 @@
-import { type TenantId, createTenantDb, kostentraeger, patients } from "@orai/db";
-import { and, desc, eq, sql } from "@orai/db";
-import { getTableColumns } from "drizzle-orm";
+import { type TenantId, createTenantDb, patients } from "@orai/db";
+import { eq, and, desc, sql } from "@orai/db";
 import type { PatientCreate, PatientUpdate } from "../../../schemas/stammdaten.js";
-import { applyPatientAutoDerivation } from "./gender-salutation.service.js";
 
 export class PatientsService {
   private tenantId: TenantId;
@@ -14,11 +12,23 @@ export class PatientsService {
   async create(data: PatientCreate) {
     const db = await createTenantDb(this.tenantId);
 
-    const derivedData = applyPatientAutoDerivation({
-      ...data,
-      tenantId: this.tenantId,
-      salutation: data.salutation,
-    });
+    // Handle gender and salutation auto-derivation
+    let gender = data.gender;
+    let salutation = data.salutation;
+
+    // Auto-derive gender from salutation
+    if (data.salutation === "herr" && !data.gender) {
+      gender = "male";
+    } else if (data.salutation === "frau" && !data.gender) {
+      gender = "female";
+    }
+
+    // Auto-derive salutation from gender
+    if (data.gender === "male" && !data.salutation) {
+      salutation = "herr";
+    } else if (data.gender === "female" && !data.salutation) {
+      salutation = "frau";
+    }
 
     const result = await db
       .insert(patients)
@@ -27,7 +37,7 @@ export class PatientsService {
         firstName: data.firstName,
         lastName: data.lastName,
         dateOfBirth: data.dateOfBirth,
-        gender: derivedData.gender,
+        gender: gender,
         pflegeGrad: data.pflegeGrad,
         pflegeGradSince: data.pflegeGradSince,
         kostentraegerId: data.kostentraegerId,
@@ -40,10 +50,15 @@ export class PatientsService {
         email: data.email,
         emergencyContact: data.emergencyContact as any,
         notes: data.notes,
+        diagnosen: data.diagnosen as any,
+        schluesselNummer: data.schluesselNummer,
+        sprachPraeferenz: data.sprachPraeferenz,
+        besuchsHinweise: data.besuchsHinweise,
         lat: data.lat,
         lng: data.lng,
         consentGivenAt: data.consentGivenAt ? new Date(data.consentGivenAt) : null,
-        salutation: derivedData.salutation,
+        spokenLanguages: data.spokenLanguages,
+        salutation: salutation,
       } as any)
       .returning();
 
@@ -53,17 +68,9 @@ export class PatientsService {
   async findById(id: string) {
     const db = await createTenantDb(this.tenantId);
 
-    const results = await db
-      .select({
-        ...getTableColumns(patients),
-        kostentraegerName: kostentraeger.name,
-      })
-      .from(patients)
-      .leftJoin(kostentraeger, eq(patients.kostentraegerId, kostentraeger.id))
-      .where(and(eq(patients.id, id), eq(patients.tenantId, this.tenantId)))
-      .limit(1);
-
-    return results[0];
+    return db.query.patients.findFirst({
+      where: and(eq(patients.id, id), eq(patients.tenantId, this.tenantId)),
+    });
   }
 
   async list(
@@ -112,12 +119,8 @@ export class PatientsService {
 
     const [data, countResult] = await Promise.all([
       db
-        .select({
-          ...getTableColumns(patients),
-          kostentraegerName: kostentraeger.name,
-        })
+        .select()
         .from(patients)
-        .leftJoin(kostentraeger, eq(patients.kostentraegerId, kostentraeger.id))
         .where(and(...whereConditions))
         .orderBy(desc(patients.createdAt))
         .limit(limit)
@@ -137,42 +140,59 @@ export class PatientsService {
   async update(id: string, data: PatientUpdate) {
     const db = await createTenantDb(this.tenantId);
 
-    const derivedData = applyPatientAutoDerivation({
-      ...data,
-      salutation: data.salutation,
-    });
-
     const updateData: any = {
       updatedAt: new Date(),
     };
 
-    if (data.firstName) updateData.firstName = data.firstName;
-    if (data.lastName) updateData.lastName = data.lastName;
-    if (data.dateOfBirth) updateData.dateOfBirth = data.dateOfBirth;
-    if (derivedData.gender !== undefined) updateData.gender = derivedData.gender;
-    if (data.pflegeGrad) updateData.pflegeGrad = data.pflegeGrad;
-    if (data.pflegeGradSince) updateData.pflegeGradSince = data.pflegeGradSince;
-    if (data.kostentraegerId) updateData.kostentraegerId = data.kostentraegerId;
+    // Handle gender and salutation auto-derivation
+    if (data.gender !== undefined || data.salutation !== undefined) {
+      updateData.gender = data.gender;
+      updateData.salutation = data.salutation;
+
+      // Auto-derive gender from salutation
+      if (data.salutation === "herr" && data.gender === undefined) {
+        updateData.gender = "male";
+      } else if (data.salutation === "frau" && data.gender === undefined) {
+        updateData.gender = "female";
+      }
+
+      // Auto-derive salutation from gender
+      if (data.gender === "male" && data.salutation === undefined) {
+        updateData.salutation = "herr";
+      } else if (data.gender === "female" && data.salutation === undefined) {
+        updateData.salutation = "frau";
+      }
+    }
+
+    if (data.firstName !== undefined) updateData.firstName = data.firstName;
+    if (data.lastName !== undefined) updateData.lastName = data.lastName;
+    if (data.dateOfBirth !== undefined) updateData.dateOfBirth = data.dateOfBirth;
+    if (data.pflegeGrad !== undefined) updateData.pflegeGrad = data.pflegeGrad;
+    if (data.pflegeGradSince !== undefined) updateData.pflegeGradSince = data.pflegeGradSince;
+    if (data.kostentraegerId !== undefined) updateData.kostentraegerId = data.kostentraegerId;
     if (data.versichertenNummer !== undefined)
       updateData.versichertenNummer = data.versichertenNummer;
-    if (data.street) updateData.street = data.street;
-    if (data.houseNumber) updateData.houseNumber = data.houseNumber;
-    if (data.postalCode) updateData.postalCode = data.postalCode;
-    if (data.city) updateData.city = data.city;
+    if (data.street !== undefined) updateData.street = data.street;
+    if (data.houseNumber !== undefined) updateData.houseNumber = data.houseNumber;
+    if (data.postalCode !== undefined) updateData.postalCode = data.postalCode;
+    if (data.city !== undefined) updateData.city = data.city;
     if (data.phone !== undefined) updateData.phone = data.phone;
     if (data.email !== undefined) updateData.email = data.email;
     if (data.emergencyContact !== undefined) updateData.emergencyContact = data.emergencyContact;
     if (data.notes !== undefined) updateData.notes = data.notes;
+    if (data.diagnosen !== undefined) updateData.diagnosen = data.diagnosen;
+    if (data.schluesselNummer !== undefined) updateData.schluesselNummer = data.schluesselNummer;
+    if (data.sprachPraeferenz !== undefined) updateData.sprachPraeferenz = data.sprachPraeferenz;
+    if (data.besuchsHinweise !== undefined) updateData.besuchsHinweise = data.besuchsHinweise;
     if (data.lat !== undefined) updateData.lat = data.lat;
     if (data.lng !== undefined) updateData.lng = data.lng;
     if (data.consentGivenAt !== undefined)
       updateData.consentGivenAt = data.consentGivenAt ? new Date(data.consentGivenAt) : null;
-    if (data.schluesselNummer !== undefined) updateData.schluesselNummer = data.schluesselNummer;
-    if (data.sprachPraeferenz !== undefined) updateData.sprachPraeferenz = data.sprachPraeferenz;
-    if (data.besuchsHinweise !== undefined) updateData.besuchsHinweise = data.besuchsHinweise;
-    if (data.diagnosen !== undefined) updateData.diagnosen = data.diagnosen;
     if (data.spokenLanguages !== undefined) updateData.spokenLanguages = data.spokenLanguages;
-    if (derivedData.salutation !== undefined) updateData.salutation = derivedData.salutation;
+    if (data.versorgungsbeginn !== undefined) updateData.versorgungsbeginn = data.versorgungsbeginn;
+    if (data.versorgungsende !== undefined) updateData.versorgungsende = data.versorgungsende;
+    if (data.kostentraegerSelbstanteil !== undefined)
+      updateData.kostentraegerSelbstanteil = data.kostentraegerSelbstanteil;
 
     const result = await db
       .update(patients)

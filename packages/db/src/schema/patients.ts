@@ -1,17 +1,17 @@
 import {
-  boolean,
-  date,
-  integer,
-  jsonb,
-  pgEnum,
   pgTable,
   text,
   timestamp,
   varchar,
+  date,
+  pgEnum,
+  integer,
+  jsonb,
+  boolean,
 } from "drizzle-orm/pg-core";
+import { tenants } from "./tenants.js";
 import { kostentraeger } from "./kostentraeger.js";
 import { subTenants } from "./sub_tenants.js";
-import { tenants } from "./tenants.js";
 
 export const pflegeGradEnum = pgEnum("pflege_grad", [
   "pg0", // Beantragt
@@ -39,9 +39,7 @@ export const patients = pgTable("patients", {
   tenantId: text("tenant_id")
     .notNull()
     .references(() => tenants.id, { onDelete: "cascade" }),
-  subTenantId: text("sub_tenant_id").references(() => subTenants.id, {
-    onDelete: "cascade",
-  }),
+  subTenantId: text("sub_tenant_id").references(() => subTenants.id, { onDelete: "cascade" }),
   firstName: varchar("first_name", { length: 100 }).notNull(),
   lastName: varchar("last_name", { length: 100 }).notNull(),
   dateOfBirth: date("date_of_birth").notNull(),
@@ -96,6 +94,8 @@ export const patients = pgTable("patients", {
   // HKP-Verordnung (Überleitungsmanagement)
   hkpStatus: hkpStatusEnum("hkp_status"),
   hkpExpiryDate: date("hkp_expiry_date"),
+  // Kostenträger
+  kostentraegerSelbstanteil: boolean("kostentraeger_selbstanteil").notNull().default(false),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });

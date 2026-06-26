@@ -1,4 +1,4 @@
-import { boolean, pgEnum, pgTable, text, timestamp, varchar } from "drizzle-orm/pg-core";
+import { pgTable, pgEnum, text, timestamp, varchar, boolean } from "drizzle-orm/pg-core";
 import { patients } from "./patients.js";
 
 export const contactRelationshipEnum = pgEnum("contact_relationship", [
@@ -22,6 +22,15 @@ export const patientContacts = pgTable("patient_contacts", {
   email: varchar("email", { length: 255 }),
   isPrimary: boolean("is_primary").notNull().default(false),
   notes: text("notes"),
+  // Adresse
+  street: varchar("street", { length: 255 }),
+  postalCode: varchar("postal_code", { length: 10 }),
+  city: varchar("city", { length: 100 }),
+  // Marker-Felder
+  isEmergencyContact: boolean("is_emergency_contact").notNull().default(false),
+  isLegalGuardian: boolean("is_legal_guardian").notNull().default(false),
+  hasPowerOfAttorney: boolean("has_power_of_attorney").notNull().default(false),
+  isBillingRecipient: boolean("is_billing_recipient").notNull().default(false),
   // DSGVO: Consent
   consentGivenAt: timestamp("consent_given_at", { withTimezone: true }),
   // Audit

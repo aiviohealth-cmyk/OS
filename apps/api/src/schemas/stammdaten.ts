@@ -52,6 +52,15 @@ export const PatientContactCreateSchema = z.object({
   email: z.string().email().optional(),
   isPrimary: z.boolean().optional().default(false),
   notes: z.string().optional(),
+  // Adresse
+  street: z.string().max(255).optional(),
+  postalCode: z.string().max(10).optional(),
+  city: z.string().max(100).optional(),
+  // Marker-Felder
+  isEmergencyContact: z.boolean().optional().default(false),
+  isLegalGuardian: z.boolean().optional().default(false),
+  hasPowerOfAttorney: z.boolean().optional().default(false),
+  isBillingRecipient: z.boolean().optional().default(false),
   consentGivenAt: z.string().datetime().optional(),
 });
 
@@ -94,6 +103,7 @@ export const PatientCreateSchema = z.object({
   versorgungsbeginn: z.string().date().optional(),
   versorgungsende: z.string().date().optional(),
   spokenLanguages: z.array(z.string()).optional().default([]),
+  kostentraegerSelbstanteil: z.boolean().optional().default(false),
 });
 
 export const PatientUpdateSchema = PatientCreateSchema.partial();
@@ -365,7 +375,7 @@ export type PatientAssessmentType = z.infer<typeof PatientAssessmentTypeEnum>;
 export const DoctorCreateSchema = z.object({
   lanr: z.string().optional(),
   nachname: z.string().min(1),
-  vorname: z.string().min(1),
+  vorname: z.string().optional(),
   fachgebiet: z.string().optional(),
   strasse: z.string().optional(),
   plz: z.string().optional(),
@@ -373,9 +383,6 @@ export const DoctorCreateSchema = z.object({
   telefon: z.string().optional(),
   fax: z.string().optional(),
   bsnr: z.string().optional(),
-  titel: z.string().optional(),
-  praxisName: z.string().optional(),
-  email: z.string().email().optional(),
 });
 
 export const DoctorUpdateSchema = DoctorCreateSchema.partial();
