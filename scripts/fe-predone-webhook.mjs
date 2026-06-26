@@ -37,7 +37,7 @@ const PAPERCLIP_FE_DONE_GATE_SECRET = process.env.PAPERCLIP_FE_DONE_GATE_SECRET 
 const GITHUB_TOKEN = process.env.GITHUB_TOKEN || '';
 const PAPERCLIP_API_URL = 'https://paperclip-sqfb.srv1601158.hstgr.cloud';
 const ROUTINE_TRIGGER_PUBLIC_ID = '6bf11df3f99acaeed34f4d97';
-const GITHUB_REPO = 'aiviohealth-cmyk/platform';
+const GITHUB_REPO = 'Aivio-health/platform';
 const WORKFLOW_FILE = 'validate-fe-done-gate.yml';
 
 async function fireDirectWebhook(payload) {

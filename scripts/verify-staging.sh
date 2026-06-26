@@ -9,7 +9,7 @@ set -euo pipefail
 STAGING_BASE="https://staging.orai.care"
 ROUTE="${1:-/}"
 EXPECTED_SHA="${2:-}"
-REPO="aiviohealth-cmyk/platform"
+REPO="Aivio-health/platform"
 
 echo "=== Staging Verification ==="
 echo "URL: $STAGING_BASE$ROUTE"
