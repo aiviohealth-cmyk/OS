@@ -2,7 +2,7 @@
 /**
  * github-pr-sync.mjs
  *
- * Polls Aivio-health/platform for PRs matching GRAAAAAA-{N}/... branch patterns
+ * Polls aiviohealth-cmyk/platform for PRs matching GRAAAAAA-{N}/... branch patterns
  * and syncs state to Paperclip issues:
  *   - PR opened → post PR link comment on the matching issue
  *   - PR merged to main → mark issue done
@@ -12,7 +12,7 @@
  *   GITHUB_TOKEN         GitHub personal access token (required)
  *   PAPERCLIP_API_KEY    Paperclip API key (required)
  *   PAPERCLIP_API_URL    Paperclip API base URL (default: http://localhost:3100)
- *   GITHUB_REPO          owner/repo to poll (default: Aivio-health/platform)
+ *   GITHUB_REPO          owner/repo to poll (default: aiviohealth-cmyk/platform)
  *   ISSUE_PREFIX         Paperclip identifier prefix (default: GRAAAAAA)
  *   DRY_RUN              Set to "1" to log actions without executing them
  */
@@ -25,7 +25,7 @@ const PAPERCLIP_API_URL =
   process.env.PAPERCLIP_INTERNAL_API_URL ||
   `http://localhost:${process.env.PAPERCLIP_LISTEN_PORT || 3100}`;
 const PAPERCLIP_API_KEY = process.env.PAPERCLIP_API_KEY;
-const GITHUB_REPO = process.env.GITHUB_REPO || "Aivio-health/platform";
+const GITHUB_REPO = process.env.GITHUB_REPO || "aiviohealth-cmyk/platform";
 const ISSUE_PREFIX = process.env.ISSUE_PREFIX || "GRAAAAAA";
 const DRY_RUN = process.env.DRY_RUN === "1";
 // When set, process only this single PR instead of polling all PRs.
