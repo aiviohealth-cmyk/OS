@@ -1,11 +1,11 @@
-import type { FastifyReply, FastifyRequest } from "fastify";
+import type { FastifyRequest, FastifyReply } from "fastify";
+import { PatientContactsService } from "../services/patient_contacts.js";
 import {
-  PaginationSchema,
   PatientContactCreateSchema,
   PatientContactUpdateSchema,
+  PaginationSchema,
 } from "../../../schemas/stammdaten.js";
-import { EventTypes, EventsService } from "../../events/index.js";
-import { PatientContactsService } from "../services/patient_contacts.js";
+import { EventsService, EventTypes } from "../../events/index.js";
 
 const eventsSvc = new EventsService();
 
@@ -35,10 +35,7 @@ export async function registerPatientContactRoutes(fastify: any) {
       try {
         const tenantId = (request.user as any).tenantId;
         const { patientId } = request.params as { patientId: string };
-        const { page = 1, limit = 50 } = request.query as {
-          page?: number;
-          limit?: number;
-        };
+        const { page = 1, limit = 50 } = request.query as { page?: number; limit?: number };
 
         const service = new PatientContactsService(tenantId);
         const result = await service.listByPatient(patientId, page, limit);
@@ -96,6 +93,13 @@ export async function registerPatientContactRoutes(fastify: any) {
           email: data.email,
           isPrimary: data.isPrimary ?? false,
           notes: data.notes,
+          street: data.street,
+          postalCode: data.postalCode,
+          city: data.city,
+          isEmergencyContact: data.isEmergencyContact ?? false,
+          isLegalGuardian: data.isLegalGuardian ?? false,
+          hasPowerOfAttorney: data.hasPowerOfAttorney ?? false,
+          isBillingRecipient: data.isBillingRecipient ?? false,
           consentGivenAt: data.consentGivenAt ? new Date(data.consentGivenAt) : undefined,
         });
 
@@ -151,10 +155,7 @@ export async function registerPatientContactRoutes(fastify: any) {
     async (request: FastifyRequest, reply: FastifyReply) => {
       try {
         const tenantId = (request.user as any).tenantId;
-        const { patientId, id } = request.params as {
-          patientId: string;
-          id: string;
-        };
+        const { patientId, id } = request.params as { patientId: string; id: string };
 
         const service = new PatientContactsService(tenantId);
         const contact = await service.findById(id);
@@ -203,15 +204,25 @@ export async function registerPatientContactRoutes(fastify: any) {
     async (request: FastifyRequest, reply: FastifyReply) => {
       try {
         const tenantId = (request.user as any).tenantId;
-        const { patientId, id } = request.params as {
-          patientId: string;
-          id: string;
-        };
+        const { patientId, id } = request.params as { patientId: string; id: string };
         const data = PatientContactUpdateSchema.parse(request.body);
 
         const service = new PatientContactsService(tenantId);
         const contact = await service.update(id, {
-          ...data,
+          firstName: data.firstName,
+          lastName: data.lastName,
+          relationship: data.relationship,
+          phone: data.phone,
+          email: data.email,
+          isPrimary: data.isPrimary,
+          notes: data.notes,
+          street: data.street,
+          postalCode: data.postalCode,
+          city: data.city,
+          isEmergencyContact: data.isEmergencyContact,
+          isLegalGuardian: data.isLegalGuardian,
+          hasPowerOfAttorney: data.hasPowerOfAttorney,
+          isBillingRecipient: data.isBillingRecipient,
           consentGivenAt: data.consentGivenAt ? new Date(data.consentGivenAt) : undefined,
         });
 
@@ -276,10 +287,7 @@ export async function registerPatientContactRoutes(fastify: any) {
     async (request: FastifyRequest, reply: FastifyReply) => {
       try {
         const tenantId = (request.user as any).tenantId;
-        const { patientId, id } = request.params as {
-          patientId: string;
-          id: string;
-        };
+        const { patientId, id } = request.params as { patientId: string; id: string };
 
         const service = new PatientContactsService(tenantId);
         await service.delete(id);

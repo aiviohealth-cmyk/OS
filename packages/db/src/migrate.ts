@@ -257,6 +257,16 @@ const REPAIR_SQL = [
   // doctors_directory search_vector for full-text search (0106) — journal-gap: migration exists but may not apply on fresh test DBs
   "ALTER TABLE doctors_directory ADD COLUMN IF NOT EXISTS search_vector tsvector",
   "CREATE INDEX IF NOT EXISTS doctors_directory_gin_idx ON doctors_directory USING GIN(search_vector)",
+  // patient_contacts address + marker fields (0109) — GRAAAAAA-8746
+  "ALTER TABLE patient_contacts ADD COLUMN IF NOT EXISTS street varchar(255)",
+  "ALTER TABLE patient_contacts ADD COLUMN IF NOT EXISTS postal_code varchar(10)",
+  "ALTER TABLE patient_contacts ADD COLUMN IF NOT EXISTS city varchar(100)",
+  "ALTER TABLE patient_contacts ADD COLUMN IF NOT EXISTS is_emergency_contact boolean DEFAULT false NOT NULL",
+  "ALTER TABLE patient_contacts ADD COLUMN IF NOT EXISTS is_legal_guardian boolean DEFAULT false NOT NULL",
+  "ALTER TABLE patient_contacts ADD COLUMN IF NOT EXISTS has_power_of_attorney boolean DEFAULT false NOT NULL",
+  "ALTER TABLE patient_contacts ADD COLUMN IF NOT EXISTS is_billing_recipient boolean DEFAULT false NOT NULL",
+  // patients.kostentraeger_selbstanteil (0109) — GRAAAAAA-8746
+  "ALTER TABLE patients ADD COLUMN IF NOT EXISTS kostentraeger_selbstanteil boolean DEFAULT false NOT NULL",
 ];
 
 export async function runMigrations(connectionString: string): Promise<void> {
