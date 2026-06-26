@@ -1,5 +1,5 @@
 import { randomBytes, scryptSync } from "node:crypto";
-import { createTenantDb, eq, userRoleEnum, users } from "@orai/db";
+import { createTenantDb, eq, staff as staffTable, userRoleEnum, users } from "@orai/db";
 import type { FastifyReply, FastifyRequest } from "fastify";
 import { z } from "zod";
 
@@ -56,50 +56,82 @@ export async function registerCreateUserRoute(fastify: any) {
 
         const db = await createTenantDb(tenantId);
 
-        // Check if email already exists
-        const existing = await db
-          .select({ id: users.id })
-          .from(users)
-          .where(eq(users.email, validated.email))
-          .limit(1);
+        const result = await db.transaction(async (tx) => {
+          // Check if user already exists
+          const existingUser = await tx
+            .select({ id: users.id })
+            .from(users)
+            .where(eq(users.email, validated.email))
+            .limit(1);
 
-        if (existing.length > 0) {
-          return reply.code(409).send({
-            error: {
-              code: "CONFLICT",
-              message: "User with this email already exists",
+          if (existingUser.length > 0) {
+            throw new Error("User with this email already exists");
+          }
+
+          // Generate temporary password
+          const tempPassword = `TempPass${randomBytes(4).toString("hex")}`;
+
+          // Create user entry
+          const [newUser] = await tx
+            .insert(users)
+            .values({
+              tenantId,
+              email: validated.email,
+              passwordHash: hashPassword(tempPassword),
+              firstName: validated.firstName,
+              lastName: validated.lastName,
+              role: validated.role,
+              active: true,
+            })
+            .returning();
+
+          // Create staff entry with userId reference
+          const [newStaff] = await tx
+            .insert(staffTable)
+            .values({
+              tenantId,
+              userId: newUser.id,
+              firstName: validated.firstName,
+              lastName: validated.lastName,
+              email: validated.email,
+              status: "active",
+            })
+            .onConflictDoUpdate({
+              target: [staffTable.email, staffTable.tenantId],
+              set: {
+                userId: newUser.id,
+                firstName: validated.firstName,
+                lastName: validated.lastName,
+                updatedAt: new Date(),
+              },
+            })
+            .returning();
+
+          return {
+            user: {
+              id: newUser.id,
+              email: newUser.email,
+              firstName: newUser.firstName,
+              lastName: newUser.lastName,
+              role: newUser.role,
             },
-          });
-        }
+            staff: newStaff,
+            temporaryPassword: tempPassword,
+          };
+        });
 
-        // Generate temporary password
-        const tempPassword = `TempPass${randomBytes(4).toString("hex")}`;
-
-        const [newUser] = await db
-          .insert(users)
-          .values({
-            tenantId,
-            email: validated.email,
-            passwordHash: hashPassword(tempPassword),
-            firstName: validated.firstName,
-            lastName: validated.lastName,
-            role: validated.role,
-            active: true,
-          })
-          .returning();
-
-        const result = {
-          id: newUser.id,
-          email: newUser.email,
-          firstName: newUser.firstName,
-          lastName: newUser.lastName,
-          role: newUser.role,
+        const response = {
+          id: result.user.id,
+          email: result.user.email,
+          firstName: result.user.firstName,
+          lastName: result.user.lastName,
+          role: result.user.role,
           scopeLevel: "tenant" as const,
           subTenantIds: [],
-          temporaryPassword: tempPassword,
+          temporaryPassword: result.temporaryPassword,
         };
 
-        return reply.code(201).send({ data: result });
+        return reply.code(201).send({ data: response });
       } catch (error) {
         if (error instanceof z.ZodError) {
           return reply.code(400).send({
