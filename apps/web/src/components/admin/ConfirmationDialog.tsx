@@ -1,6 +1,4 @@
-"use client";
-
-import { useEffect } from "react";
+import { useState, useEffect } from "react";
 
 interface ConfirmationDialogProps {
   open: boolean;
@@ -47,7 +45,7 @@ export function ConfirmationDialog({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center">
-      {/* Backdrop — keyboard dismiss handled via Escape in useEffect */}
+      {/* Backdrop */}
       <div
         className="absolute inset-0 bg-black/50 backdrop-blur-sm"
         onClick={onCancel}
@@ -58,6 +56,7 @@ export function ConfirmationDialog({
       {/* Dialog */}
       <dialog
         open
+        aria-modal="true"
         aria-labelledby="dialog-title"
         className="relative z-50 w-full max-w-md bg-white rounded-lg shadow-lg border border-brand-mist mx-4 p-0"
       >

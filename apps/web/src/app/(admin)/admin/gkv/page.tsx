@@ -137,7 +137,7 @@ export default function GkvDirectoryPage() {
         <button
           type="button"
           onClick={handleOpenCreate}
-          className="px-4 py-2 bg-brand-ink text-white rounded hover:bg-brand-slate transition-colors"
+          className="inline-flex items-center justify-center min-h-[44px] px-4 py-2 bg-brand-ink text-white rounded hover:bg-brand-slate transition-colors"
         >
           + Neuer Eintrag
         </button>
@@ -156,8 +156,8 @@ export default function GkvDirectoryPage() {
       </div>
 
       {/* Table */}
-      <div className="bg-white rounded-lg border border-brand-mist overflow-hidden">
-        <table className="w-full">
+      <div className="bg-white rounded-lg border border-brand-mist overflow-x-auto">
+        <table className="w-full min-w-[800px]">
           <thead className="bg-brand-mist">
             <tr>
               <th className="px-4 py-3 text-left text-sm font-medium text-brand-ink">IK-Nummer</th>
@@ -193,6 +193,7 @@ export default function GkvDirectoryPage() {
                       className={`inline-block w-3 h-3 rounded-full ${
                         entry.aktiv ? "bg-success" : "bg-danger"
                       }`}
+                      aria-label={entry.aktiv ? "Aktiv" : "Inaktiv"}
                       title={entry.aktiv ? "Aktiv" : "Inaktiv"}
                     />
                   </td>
@@ -200,15 +201,15 @@ export default function GkvDirectoryPage() {
                     <button
                       type="button"
                       onClick={() => handleOpenEdit(entry)}
-                      className="text-brand-ink hover:text-brand-slate mr-3"
+                      className="inline-flex items-center justify-center min-h-[44px] min-w-[44px] p-2 text-brand-ink hover:text-brand-slate hover:bg-brand-mist rounded transition-colors mr-2"
                       aria-label="Bearbeiten"
                     >
                       <svg
                         role="img"
-                        aria-label="Bearbeiten"
+                        aria-hidden="true"
                         xmlns="http://www.w3.org/2000/svg"
-                        width="18"
-                        height="18"
+                        width="20"
+                        height="20"
                         viewBox="0 0 24 24"
                         fill="none"
                         stroke="currentColor"
@@ -223,15 +224,15 @@ export default function GkvDirectoryPage() {
                     <button
                       type="button"
                       onClick={() => handleDeleteClick(entry)}
-                      className="text-danger hover:text-danger/80"
+                      className="inline-flex items-center justify-center min-h-[44px] min-w-[44px] p-2 text-danger hover:text-danger/80 hover:bg-danger/10 rounded transition-colors"
                       aria-label="Löschen"
                     >
                       <svg
                         role="img"
-                        aria-label="Löschen"
+                        aria-hidden="true"
                         xmlns="http://www.w3.org/2000/svg"
-                        width="18"
-                        height="18"
+                        width="20"
+                        height="20"
                         viewBox="0 0 24 24"
                         fill="none"
                         stroke="currentColor"
@@ -262,7 +263,7 @@ export default function GkvDirectoryPage() {
             type="button"
             onClick={() => setPage((p) => Math.max(1, p - 1))}
             disabled={page === 1}
-            className="px-3 py-1 border border-brand-mist rounded disabled:opacity-50 disabled:cursor-not-allowed hover:bg-brand-mist"
+            className="inline-flex items-center justify-center min-h-[44px] px-4 py-2 border border-brand-mist rounded disabled:opacity-50 disabled:cursor-not-allowed hover:bg-brand-mist transition-colors"
           >
             Zurück
           </button>
@@ -270,14 +271,14 @@ export default function GkvDirectoryPage() {
             type="button"
             onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
             disabled={page === totalPages || totalPages === 0}
-            className="px-3 py-1 border border-brand-mist rounded disabled:opacity-50 disabled:cursor-not-allowed hover:bg-brand-mist"
+            className="inline-flex items-center justify-center min-h-[44px] px-4 py-2 border border-brand-mist rounded disabled:opacity-50 disabled:cursor-not-allowed hover:bg-brand-mist transition-colors"
           >
             Weiter
           </button>
         </div>
       </div>
 
-      {/* Create/Edit Modal */}
+      {/* Create/Edit Form Modal */}
       <ConfirmationDialog
         open={isModalOpen}
         title={selectedEntry ? "Eintrag bearbeiten" : "Neuer Eintrag"}
@@ -289,7 +290,7 @@ export default function GkvDirectoryPage() {
         confirmLabel="Speichern"
         cancelLabel="Abbrechen"
       >
-        <div className="grid grid-cols-2 gap-4 mt-4">
+        <div className="grid grid-cols-2 gap-4 max-h-[60vh] overflow-y-auto pr-2 mt-4">
           <div>
             <label
               htmlFor="gkv-ik-nummer"

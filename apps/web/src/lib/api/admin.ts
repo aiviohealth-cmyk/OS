@@ -112,7 +112,7 @@ export async function getIcd10Codes(
   return apiClient.get(`/api/v1/admin/icd10-codes?${searchParams}`);
 }
 
-export async function createIcd10Code(data: Omit<Icd10Entry, "code">): Promise<Icd10Entry> {
+export async function createIcd10Code(data: Icd10Entry): Promise<Icd10Entry> {
   return apiClient.post("/api/v1/admin/icd10-codes", data);
 }
 

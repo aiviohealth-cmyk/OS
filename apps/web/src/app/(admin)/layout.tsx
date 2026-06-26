@@ -1,25 +1,20 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
-import Link from "next/link";
+import { redirect } from "next/navigation";
 import { getStoredUser, ROLES } from "@/lib/auth";
 import type { ReactNode } from "react";
+import { usePathname } from "next/navigation";
+import Link from "next/link";
 
 export default function AdminLayout({ children }: { children: ReactNode }) {
-  const router = useRouter();
-  const [authorized, setAuthorized] = useState(false);
+  const user = getStoredUser();
+  const pathname = usePathname();
 
-  useEffect(() => {
-    const user = getStoredUser();
-    if (!user || user.role !== ROLES.SUPER_ADMIN) {
-      router.replace("/dashboard");
-    } else {
-      setAuthorized(true);
-    }
-  }, [router]);
+  if (!user || user.role !== ROLES.SUPER_ADMIN) {
+    redirect("/dashboard");
+  }
 
-  if (!authorized) return null;
+  const isActive = (path: string) => pathname === path;
 
   return (
     <div className="min-h-screen bg-surface-warm-1">
@@ -36,7 +31,11 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
             <li>
               <Link
                 href="/admin/gkv"
-                className="inline-block px-4 py-3 text-brand-ink hover:bg-brand-mist rounded-t data-[active]:bg-brand-mist data-[active]:font-semibold"
+                className={`inline-block px-4 py-3 rounded-t transition-colors ${
+                  isActive("/admin/gkv")
+                    ? "bg-brand-mist font-semibold text-brand-ink"
+                    : "text-brand-ink hover:bg-brand-mist"
+                }`}
               >
                 GKV-Verzeichnis
               </Link>
@@ -44,7 +43,11 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
             <li>
               <Link
                 href="/admin/arzte"
-                className="inline-block px-4 py-3 text-brand-ink hover:bg-brand-mist rounded-t data-[active]:bg-brand-mist data-[active]:font-semibold"
+                className={`inline-block px-4 py-3 rounded-t transition-colors ${
+                  isActive("/admin/arzte")
+                    ? "bg-brand-mist font-semibold text-brand-ink"
+                    : "text-brand-ink hover:bg-brand-mist"
+                }`}
               >
                 Ärzte-Verzeichnis
               </Link>
@@ -52,7 +55,11 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
             <li>
               <Link
                 href="/admin/icd10"
-                className="inline-block px-4 py-3 text-brand-ink hover:bg-brand-mist rounded-t data-[active]:bg-brand-mist data-[active]:font-semibold"
+                className={`inline-block px-4 py-3 rounded-t transition-colors ${
+                  isActive("/admin/icd10")
+                    ? "bg-brand-mist font-semibold text-brand-ink"
+                    : "text-brand-ink hover:bg-brand-mist"
+                }`}
               >
                 ICD-10 Codes
               </Link>
