@@ -291,9 +291,9 @@
 
 .brand-wordmark {
   display: block;
-  height: 52px;
+  height: 44px;
   width: auto;
-  max-width: 220px; /* Prevent horizontal overflow on mobile */
+  max-width: 280px;
   margin-top: 16px;
   user-select: none;
 }
