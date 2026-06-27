@@ -125,7 +125,8 @@ async function searchDoctorsDirectory({
   // Use GIN full-text search when a text query is provided
   if (q && q.trim().length > 0) {
     try {
-      return await searchDoctorsDirectoryFts({ q, plz, fachgebiet, limit });
+      const ftsResults = await searchDoctorsDirectoryFts({ q, plz, fachgebiet, limit });
+      if (ftsResults.length > 0) return ftsResults;
     } catch {
       // GIN index not yet available (pre-migration) — fall through to ILIKE
     }
