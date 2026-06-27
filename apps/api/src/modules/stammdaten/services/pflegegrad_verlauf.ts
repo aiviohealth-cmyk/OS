@@ -38,7 +38,7 @@ export class PflegegradVerlaufService {
       if (data.gueltigBis === null || data.gueltigBis === undefined) {
         await tx
           .update(pflegegradVerlauf)
-          .set({ gueltigBis: data.gueltigAb })
+          .set({ gueltigBis: sql`(${data.gueltigAb}::date - interval '1 day')::date` })
           .where(
             and(
               eq(pflegegradVerlauf.patientId, patientId),
@@ -112,9 +112,9 @@ export class PflegegradVerlaufService {
         await tx
           .update(pflegegradVerlauf)
           .set({
-            gueltigBis:
-              data.gueltigAb ||
-              sql`(SELECT gueltig_ab FROM ${pflegegradVerlauf} WHERE id = ${verlaufId})`,
+            gueltigBis: data.gueltigAb
+              ? sql`(${data.gueltigAb}::date - interval '1 day')::date`
+              : sql`(SELECT gueltig_ab - 1 FROM ${pflegegradVerlauf} WHERE id = ${verlaufId})`,
           })
           .where(
             and(

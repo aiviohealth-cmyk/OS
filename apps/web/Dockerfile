@@ -19,6 +19,8 @@ COPY . .
 ENV NEXT_TELEMETRY_DISABLED=1
 ARG NEXT_PUBLIC_API_URL
 ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL
+ARG CACHE_BUST
+RUN echo "Build cache bust: $CACHE_BUST"
 RUN pnpm --filter @orai/db build
 RUN pnpm --filter @aivio/ui build 2>/dev/null || true
 RUN pnpm --filter @orai/web build
