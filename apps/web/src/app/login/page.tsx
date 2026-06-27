@@ -109,6 +109,7 @@ function LoginForm() {
       const optionsRes = await fetch("/api/v1/auth/webauthn/authentication-options", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({}),
       });
 
       if (!optionsRes.ok) {
