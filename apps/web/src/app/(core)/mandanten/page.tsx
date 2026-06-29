@@ -198,6 +198,7 @@ function OrgchartConnectorRow({
           </div>
         );
       })}
+      {/* Horizontal connector line spans full width of the row */}
       {hasMultiple && (
         <div className="absolute top-0 left-0 right-0 h-px bg-gray-300 dark:bg-gray-600" />
       )}
@@ -401,6 +402,7 @@ export default function MandantenPage() {
               name,
               tenantId: activeTenantId!,
               type: "ambulant",
+              status: "active",
             });
             await refreshSubTenants();
           } else if (dialogState.nodeType === "gruppe") {

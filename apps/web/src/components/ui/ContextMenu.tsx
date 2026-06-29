@@ -48,7 +48,7 @@ export function ContextMenu({ items, side = "right" }: ContextMenuProps) {
         aria-expanded={open}
         aria-haspopup="menu"
         aria-label="Aktionen öffnen"
-        className={`w-11 h-11 flex items-center justify-center rounded-lg bg-transparent hover:bg-[var(--brand-mist)] transition-colors focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)] focus:ring-offset-2 dark:focus:ring-offset-gray-900 ${
+        className={`w-11 h-11 flex items-center justify-center rounded-lg bg-transparent hover:bg-[var(--brand-mist)] transition-colors focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)] focus:ring-offset-2 dark:focus:ring-offset-gray-900 focus:ring-inset ${
           side === "left" ? "-left-3" : "-right-3"
         } top-1/2 -translate-y-1/2 absolute z-10`}
       >
@@ -129,7 +129,7 @@ export function OrganigrammContextMenu({
   if (nodeType === "gruppe" && onAddGruppe) {
     items.push({
       id: "add-gruppe",
-      label: "Gruppe hinzufügen",
+      label: "Mandanten hinzufügen",
       icon: <Plus className="w-5 h-5" strokeWidth={2} />,
       onClick: onAddGruppe,
     });

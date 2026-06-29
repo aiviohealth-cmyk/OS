@@ -4,7 +4,7 @@ import { z } from "zod";
 
 const CreateSubTenantSchema = z.object({
   name: z.string().min(1).max(255),
-  status: z.enum(["draft", "active", "inactive"]).optional().default("draft"),
+  status: z.enum(["draft", "active", "inactive"]).optional().default("active"),
 });
 
 export async function registerCreateSubTenantRoute(fastify: any) {
