@@ -1,9 +1,12 @@
-import { db } from "@orai/db";
+import { db, refreshTokens, users } from "@orai/db";
 import type { FastifyReply, FastifyRequest } from "fastify";
 import { z } from "zod";
+import { randomBytes } from "node:crypto";
 import { createHubSpotContact } from "../../hubspot/services/hubspot-client.js";
 import { AuthService } from "../services/auth.js";
 import { OtpService } from "../services/otp.service.js";
+import { WebAuthnService } from "../services/webauthn.service.js";
+import { eq } from "drizzle-orm";
 
 const BUNDESLAENDER = [
   "BW",
@@ -81,6 +84,7 @@ const VerifyOtpSchema = z.object({
 export async function registerAuthRoutes(fastify: any) {
   const authService = new AuthService(db);
   const otpService = new OtpService(db);
+  const webauthnService = new WebAuthnService();
 
   // POST /api/v1/auth/signup
   fastify.post(
@@ -598,6 +602,232 @@ export async function registerAuthRoutes(fastify: any) {
       } catch (error: any) {
         return reply.code(400).send({
           error: error.message || "Failed to verify OTP",
+        });
+      }
+    }
+  );
+
+  // POST /api/v1/auth/webauthn/registration-options
+  fastify.post(
+    "/api/v1/auth/webauthn/registration-options",
+    {
+      onRequest: [fastify.authenticate],
+      schema: {
+        description: "Generate WebAuthn registration options",
+        tags: ["Auth", "WebAuthn"],
+        response: {
+          200: {
+            type: "object",
+            properties: {
+              challenge: { type: "string" },
+              rp: { type: "object" },
+              user: { type: "object" },
+              pubKeyCredParams: { type: "array" },
+            },
+          },
+        },
+      },
+    },
+    async (request: FastifyRequest, reply: FastifyReply) => {
+      try {
+        const user = request.user as any;
+        const options = await webauthnService.generateRegistrationOptions(
+          user.id,
+          user.email,
+          `${user.firstName} ${user.lastName}`
+        );
+
+        return reply.code(200).send(options);
+      } catch (error: any) {
+        return reply.code(400).send({
+          error: error.message || "Failed to generate registration options",
+        });
+      }
+    }
+  );
+
+  // POST /api/v1/auth/webauthn/verify-registration
+  fastify.post(
+    "/api/v1/auth/webauthn/verify-registration",
+    {
+      onRequest: [fastify.authenticate],
+      schema: {
+        description: "Verify WebAuthn registration response",
+        tags: ["Auth", "WebAuthn"],
+        body: {
+          type: "object",
+          required: ["id", "rawId", "response"],
+          properties: {
+            id: { type: "string" },
+            rawId: { type: "string" },
+            response: {
+              type: "object",
+              properties: {
+                clientDataJSON: { type: "string" },
+                attestationObject: { type: "string" },
+                transports: { type: "array", items: { type: "string" } },
+              },
+            },
+            type: { type: "string" },
+            clientExtensionResults: { type: "object" },
+          },
+        },
+        response: {
+          200: {
+            type: "object",
+            properties: {
+              verified: { type: "boolean" },
+              credentialId: { type: "string" },
+            },
+          },
+        },
+      },
+    },
+    async (request: FastifyRequest, reply: FastifyReply) => {
+      try {
+        const user = request.user as any;
+        const response = request.body as any;
+
+        const result = await webauthnService.verifyRegistration(user.id, response);
+
+        return reply.code(200).send(result);
+      } catch (error: any) {
+        return reply.code(400).send({
+          error: error.message || "Failed to verify registration",
+        });
+      }
+    }
+  );
+
+  // POST /api/v1/auth/webauthn/authentication-options
+  fastify.post(
+    "/api/v1/auth/webauthn/authentication-options",
+    {
+      schema: {
+        description: "Generate WebAuthn authentication options",
+        tags: ["Auth", "WebAuthn"],
+        response: {
+          200: {
+            type: "object",
+            properties: {
+              challenge: { type: "string" },
+              allowCredentials: { type: "array" },
+              userVerification: { type: "string" },
+            },
+          },
+        },
+      },
+    },
+    async (request: FastifyRequest, reply: FastifyReply) => {
+      try {
+        const options = await webauthnService.generateAuthenticationOptions();
+
+        return reply.code(200).send(options);
+      } catch (error: any) {
+        return reply.code(400).send({
+          error: error.message || "Failed to generate authentication options",
+        });
+      }
+    }
+  );
+
+  // POST /api/v1/auth/webauthn/verify-authentication
+  fastify.post(
+    "/api/v1/auth/webauthn/verify-authentication",
+    {
+      schema: {
+        description: "Verify WebAuthn authentication and return JWT tokens",
+        tags: ["Auth", "WebAuthn"],
+        body: {
+          type: "object",
+          required: ["id", "rawId", "response"],
+          properties: {
+            id: { type: "string" },
+            rawId: { type: "string" },
+            response: {
+              type: "object",
+              properties: {
+                clientDataJSON: { type: "string" },
+                authenticatorData: { type: "string" },
+                signature: { type: "string" },
+                userHandle: { type: "string" },
+              },
+            },
+            type: { type: "string" },
+            clientExtensionResults: { type: "object" },
+          },
+        },
+        response: {
+          200: {
+            type: "object",
+            properties: {
+              accessToken: { type: "string" },
+              refreshToken: { type: "string" },
+              user: {
+                type: "object",
+                properties: {
+                  id: { type: "string" },
+                  email: { type: "string" },
+                  firstName: { type: "string" },
+                  lastName: { type: "string" },
+                  role: { type: "string" },
+                  tenantId: { type: "string" },
+                },
+              },
+            },
+          },
+        },
+      },
+    },
+    async (request: FastifyRequest, reply: FastifyReply) => {
+      try {
+        const response = request.body as any;
+
+        const { userId } = await webauthnService.verifyAuthentication(response);
+
+        const userRecord = await db.select().from(users).where(eq(users.id, userId)).limit(1);
+
+        if (!userRecord || userRecord.length === 0) {
+          throw new Error("User not found");
+        }
+
+        const user = userRecord[0];
+
+        const accessToken = fastify.jwt.sign(
+          {
+            id: user.id,
+            email: user.email,
+            tenantId: user.tenantId,
+            role: user.role,
+            roles: user.roles || [user.role],
+          },
+          { expiresIn: "15m" }
+        );
+
+        const refreshTokenRecord = await db
+          .insert(refreshTokens)
+          .values({
+            userId: user.id,
+            token: randomBytes(32).toString("hex"),
+            expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
+          })
+          .returning({ token: refreshTokens.token });
+
+        return reply.code(200).send({
+          accessToken,
+          refreshToken: refreshTokenRecord[0].token,
+          user: {
+            id: user.id,
+            email: user.email,
+            firstName: user.firstName,
+            lastName: user.lastName,
+            role: user.role,
+            tenantId: user.tenantId,
+          },
+        });
+      } catch (error: any) {
+        return reply.code(400).send({
+          error: error.message || "Failed to verify authentication",
         });
       }
     }
