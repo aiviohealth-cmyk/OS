@@ -65,6 +65,10 @@ const REPAIR_SQL = [
   "CREATE TABLE IF NOT EXISTS gkv_directory (id TEXT PRIMARY KEY DEFAULT gen_random_uuid(), name VARCHAR(255) NOT NULL, short_name VARCHAR(100), ik_nummer VARCHAR(9), type VARCHAR(50), active BOOLEAN NOT NULL DEFAULT true, created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(), updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW())",
   "CREATE INDEX IF NOT EXISTS idx_gkv_directory_name ON gkv_directory (name)",
   "CREATE INDEX IF NOT EXISTS idx_gkv_directory_ik ON gkv_directory (ik_nummer)",
+  // gkv_directory location fields (0110) — street/postal_code/city absent if table was created via repair SQL or migration was journal-recorded without applying (GRAAAAAA-8727)
+  "ALTER TABLE gkv_directory ADD COLUMN IF NOT EXISTS street VARCHAR(255)",
+  "ALTER TABLE gkv_directory ADD COLUMN IF NOT EXISTS postal_code VARCHAR(10)",
+  "ALTER TABLE gkv_directory ADD COLUMN IF NOT EXISTS city VARCHAR(100)",
   // sub_tenants (0059) — missing from staging; hash may be recorded without table creation
   "CREATE TABLE IF NOT EXISTS sub_tenants (id text PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL, tenant_id text NOT NULL REFERENCES tenants(id) ON DELETE CASCADE, name varchar(255) NOT NULL, address jsonb, contact_person varchar(255), phone_number varchar(20), email varchar(255), is_active boolean NOT NULL DEFAULT true, is_draft boolean NOT NULL DEFAULT true, created_at timestamp NOT NULL DEFAULT now(), updated_at timestamp NOT NULL DEFAULT now())",
   "ALTER TABLE patients ADD COLUMN IF NOT EXISTS sub_tenant_id text REFERENCES sub_tenants(id) ON DELETE CASCADE",
