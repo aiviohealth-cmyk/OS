@@ -1560,9 +1560,10 @@ function PflegerischeInfoSection({
           <button
             type="button"
             onClick={handleEdit}
-            className="flex items-center gap-1 text-xs font-medium text-brand-ink hover:text-brand-ink min-h-[44px]"
+            className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 min-h-[44px] min-w-[44px] justify-center"
+            aria-label="Pflegerische Informationen bearbeiten"
           >
-            <PenLine className="w-3.5 h-3.5" /> Bearbeiten
+            <PenLine className="w-3.5 h-3.5" />
           </button>
         )
       }
@@ -1757,9 +1758,10 @@ function AbrechnungSection({
           <button
             type="button"
             onClick={handleEdit}
-            className="flex items-center gap-1 text-xs font-medium text-brand-ink hover:text-brand-ink min-h-[44px]"
+            className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 min-h-[44px] min-w-[44px] justify-center"
+            aria-label="Abrechnung und Kostenträger bearbeiten"
           >
-            <PenLine className="w-3.5 h-3.5" /> Bearbeiten
+            <PenLine className="w-3.5 h-3.5" />
           </button>
         )
       }
