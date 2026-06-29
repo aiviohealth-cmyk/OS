@@ -109,12 +109,13 @@ const NAV_GROUPS: NavGroup[] = [
   {
     label: "VERWALTUNG",
     items: [
-      {
-        href: "/standorte/nutzerverwaltung",
-        label: "Mitarbeiter:innen",
-        exact: false,
-        icon: <UserCog className="w-5 h-5" />,
-      },
+      // Removed: /standorte/nutzerverwaltung route and Mitarbeiter:innen sidebar entry per GRAAAAAA-9015
+      // {
+      //   href: "/standorte/nutzerverwaltung",
+      //   label: "Mitarbeiter:innen",
+      //   exact: false,
+      //   icon: <UserCog className="w-5 h-5" />,
+      // },
       {
         href: "/abrechnung",
         label: "Abrechnung",
@@ -145,12 +146,13 @@ const EXTENDED_NAV_GROUPS: NavGroup[] = [
   {
     label: "VERWALTUNG",
     items: [
-      {
-        href: "/standorte/nutzerverwaltung",
-        label: "Mitarbeiter:innen",
-        exact: false,
-        icon: <UserCog className="w-5 h-5" />,
-      },
+      // Removed: /standorte/nutzerverwaltung route and Mitarbeiter:innen sidebar entry per GRAAAAAA-9015
+      // {
+      //   href: "/standorte/nutzerverwaltung",
+      //   label: "Mitarbeiter:innen",
+      //   exact: false,
+      //   icon: <UserCog className="w-5 h-5" />,
+      // },
       {
         href: "/abrechnung",
         label: "Abrechnung",
