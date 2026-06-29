@@ -415,7 +415,6 @@ function KlientenContent() {
               aria-label="Neuen Klienten anlegen"
             >
               <Plus className="w-3.5 h-3.5" />
-              Klient
             </Link>
           </div>
 
@@ -1278,10 +1277,10 @@ function StammdatenTab({
               e.stopPropagation();
               setÄrzteAddTrigger(true);
             }}
-            className="flex items-center justify-center gap-1.5 bg-[var(--brand-ink)] text-white text-xs font-semibold px-3 py-2 rounded-lg hover:bg-[var(--brand-slate)] transition-colors min-h-[44px] min-w-[44px]"
+            className="flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-semibold bg-brand-ink text-white rounded-lg hover:bg-brand-slate min-h-[44px] min-w-[44px]"
             aria-label="Arzt hinzufügen"
           >
-            <Plus className="w-5 h-5" />
+            <Plus className="w-3.5 h-3.5" />
           </button>
         }
       >
@@ -1309,7 +1308,7 @@ function StammdatenTab({
             className="flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-semibold bg-brand-ink text-white rounded-lg hover:bg-brand-slate min-h-[44px] min-w-[44px]"
             aria-label="Kontakt hinzufügen"
           >
-            <Plus className="w-5 h-5" />
+            <Plus className="w-3.5 h-3.5" />
           </button>
         }
       >
