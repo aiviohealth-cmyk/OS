@@ -118,11 +118,13 @@ const ProfileCard: React.FC<ProfileCardProps> = ({ user, onEdit, onResetCode }) 
   };
 
   return (
-    <div className="group relative bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden hover:shadow-md transition-shadow">
+    <Card className="group relative overflow-hidden">
       {/* Status indicator */}
       <div
         className={`absolute top-3 right-3 w-3 h-3 rounded-full ${getStatusColor()} ring-2 ring-white dark:ring-gray-800`}
       />
+
+      {/* Header with role badge */}
 
       {/* Header with role badge */}
       <div className="relative bg-gradient-to-br from-[var(--brand-mist)] to-white dark:from-gray-700 dark:to-gray-800 p-4 pb-2">
@@ -151,7 +153,7 @@ const ProfileCard: React.FC<ProfileCardProps> = ({ user, onEdit, onResetCode }) 
       </div>
 
       {/* Content */}
-      <CardContent className="p-4 space-y-3">
+      <CardContent className="space-y-3">
         {/* Email */}
         <div className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400">
           <Mail className="w-4 h-4 flex-shrink-0" />
@@ -231,7 +233,7 @@ const ProfileCard: React.FC<ProfileCardProps> = ({ user, onEdit, onResetCode }) 
           </Button>
         </div>
       </CardContent>
-    </div>
+    </Card>
   );
 };
 
