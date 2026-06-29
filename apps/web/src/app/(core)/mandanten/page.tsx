@@ -402,7 +402,6 @@ export default function MandantenPage() {
               name,
               tenantId: activeTenantId!,
               type: "ambulant",
-              status: "active",
             });
             await refreshSubTenants();
           } else if (dialogState.nodeType === "gruppe") {
