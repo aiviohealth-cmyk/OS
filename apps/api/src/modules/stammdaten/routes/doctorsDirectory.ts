@@ -57,10 +57,8 @@ export async function registerDoctorsDirectoryRoutes(fastify: any) {
 }
 
 function buildTsQuery(q: string): string {
-  const sanitized = q
-    .trim()
-    .replace(/['"\\;]/g, "");
-  
+  const sanitized = q.trim().replace(/['"\\;]/g, "");
+
   return sanitized
     .split(/\s+/)
     .filter(Boolean)
