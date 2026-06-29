@@ -6,9 +6,10 @@ import { useRouter } from "next/navigation";
 export default function MitarbeitendeRedirect() {
   const router = useRouter();
 
-  useEffect(() => {
-    router.replace("/standorte/nutzerverwaltung");
-  }, [router]);
+  // Redirect removed as /standorte/nutzerverwaltung route is deleted per GRAAAAAA-9015
+  // useEffect(() => {
+  //   router.replace("/standorte/nutzerverwaltung");
+  // }, [router]);
 
   return (
     <div className="flex items-center justify-center min-h-screen">

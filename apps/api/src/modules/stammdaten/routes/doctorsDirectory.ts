@@ -57,9 +57,9 @@ export async function registerDoctorsDirectoryRoutes(fastify: any) {
 }
 
 function buildTsQuery(q: string): string {
-  return q
-    .trim()
-    .replace(/['"\\;]/g, "")
+  const sanitized = q.trim().replace(/['"\\;]/g, "");
+
+  return sanitized
     .split(/\s+/)
     .filter(Boolean)
     .map((term) => `${term}:*`)
@@ -83,7 +83,7 @@ async function searchDoctorsDirectoryFts({
   const plzFilter = plz ? sql`AND postal_code = ${plz}` : sql``;
   const fachFilter = fachgebiet ? sql`AND fachgebiet ILIKE ${`%${fachgebiet}%`}` : sql``;
 
-  const rows = await db.execute(sql`
+  let rows = await db.execute(sql`
     SELECT
       lanr, bsnr, nachname, vorname, fachgebiet,
       praxis_name AS "praxisName", street,
@@ -96,6 +96,21 @@ async function searchDoctorsDirectoryFts({
     ORDER BY rank DESC, nachname ASC
     LIMIT ${limit}
   `);
+
+  if ((rows as any[]).length === 0) {
+    rows = await db.execute(sql`
+      SELECT DISTINCT ON (lanr)
+        lanr, bsnr, nachname, vorname, fachgebiet,
+        praxis_name AS "praxisName", street,
+        postal_code AS "postalCode", city, phone,
+        0 AS rank
+      FROM doctors_directory
+      WHERE (nachname ILIKE ${`%${q}%`} OR vorname ILIKE ${`%${q}%`} OR city ILIKE ${`%${q}%`} OR praxis_name ILIKE ${`%${q}%`})
+        ${plzFilter}
+        ${fachFilter}
+      LIMIT ${limit}
+    `);
+  }
 
   return (rows as any[]).map((r) => ({
     lanr: r.lanr,
@@ -125,7 +140,8 @@ async function searchDoctorsDirectory({
   // Use GIN full-text search when a text query is provided
   if (q && q.trim().length > 0) {
     try {
-      return await searchDoctorsDirectoryFts({ q, plz, fachgebiet, limit });
+      const ftsResults = await searchDoctorsDirectoryFts({ q, plz, fachgebiet, limit });
+      if (ftsResults.length > 0) return ftsResults;
     } catch {
       // GIN index not yet available (pre-migration) — fall through to ILIKE
     }

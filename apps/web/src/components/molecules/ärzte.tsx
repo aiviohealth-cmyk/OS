@@ -483,15 +483,17 @@ function DoctorModal({ patientId, initialData, onClose, onSuccess }: DoctorModal
                 )}
               </div>
 
-              <div className="border-t border-gray-100 pt-4">
-                <button
-                  type="button"
-                  onClick={() => setShowManualForm(true)}
-                  className="text-sm font-medium text-[var(--brand-ink)] border border-[var(--brand-ink)] rounded-lg px-4 py-3 min-h-[44px] hover:bg-gray-50 transition-colors"
-                >
-                  Arzt manuell eingeben
-                </button>
-              </div>
+              {searchQuery.length < 3 && (
+                <div className="border-t border-gray-100 pt-4">
+                  <button
+                    type="button"
+                    onClick={() => setShowManualForm(true)}
+                    className="text-sm font-medium text-[var(--brand-ink)] border border-[var(--brand-ink)] rounded-lg px-4 py-3 min-h-[44px] hover:bg-gray-50 transition-colors"
+                  >
+                    Arzt manuell eingeben
+                  </button>
+                </div>
+              )}
             </>
           )}
 

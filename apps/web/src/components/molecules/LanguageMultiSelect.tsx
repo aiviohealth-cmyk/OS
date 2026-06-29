@@ -2,6 +2,7 @@
 
 import { LANGUAGES } from "@/components/nutzerverwaltung/EditUserModal";
 import { useEffect, useRef, useState } from "react";
+import { ChevronDown } from "lucide-react";
 
 interface LanguageMultiSelectProps {
   value: string[];
@@ -43,7 +44,7 @@ export function LanguageMultiSelect({ value, onChange }: LanguageMultiSelectProp
         <span className="truncate">
           {selectedLabels.length > 0 ? selectedLabels.join(", ") : "Bitte wählen"}
         </span>
-        <ChevronDownIcon
+        <ChevronDown
           className={`w-4 h-4 text-gray-500 transition-transform ${isOpen ? "rotate-180" : ""}`}
         />
       </button>
@@ -66,22 +67,5 @@ export function LanguageMultiSelect({ value, onChange }: LanguageMultiSelectProp
         </div>
       )}
     </div>
-  );
-}
-
-function ChevronDownIcon({ className }: { className?: string }) {
-  return (
-    <svg
-      className={className}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={2}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <polyline points="6 9 12 15 18 9" />
-    </svg>
   );
 }

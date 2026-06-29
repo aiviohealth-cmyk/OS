@@ -92,12 +92,13 @@ const NAV_GROUPS: NavGroup[] = [
   {
     label: "VERWALTUNG",
     items: [
-      {
-        href: "/standorte/nutzerverwaltung",
-        label: "Mitarbeiter:innen",
-        exact: false,
-        icon: <Users className="w-5 h-5 flex-shrink-0" />,
-      },
+      // Removed: /standorte/nutzerverwaltung route and Mitarbeiter:innen sidebar entry per GRAAAAAA-9015
+      // {
+      //   href: "/standorte/nutzerverwaltung",
+      //   label: "Mitarbeiter:innen",
+      //   exact: false,
+      //   icon: <Users className="w-5 h-5 flex-shrink-0" />,
+      // },
       {
         href: "/dienstplanung",
         label: "Dienstplan",
@@ -131,12 +132,13 @@ const EXTENDED_NAV_GROUPS: NavGroup[] = [
   {
     label: "VERWALTUNG",
     items: [
-      {
-        href: "/standorte/nutzerverwaltung",
-        label: "Mitarbeiter:innen",
-        exact: false,
-        icon: <Users className="w-5 h-5 flex-shrink-0" />,
-      },
+      // Removed: /standorte/nutzerverwaltung route and Mitarbeiter:innen sidebar entry per GRAAAAAA-9015
+      // {
+      //   href: "/standorte/nutzerverwaltung",
+      //   label: "Mitarbeiter:innen",
+      //   exact: false,
+      //   icon: <Users className="w-5 h-5 flex-shrink-0" />,
+      // },
       {
         href: "/dienstplanung",
         label: "Dienstplan",

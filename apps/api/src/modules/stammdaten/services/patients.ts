@@ -1,5 +1,6 @@
-import { type TenantId, createTenantDb, patients } from "@orai/db";
+import { type TenantId, createTenantDb, patients, kostentraeger } from "@orai/db";
 import { eq, and, desc, sql } from "@orai/db";
+import { getTableColumns } from "drizzle-orm";
 import type { PatientCreate, PatientUpdate } from "../../../schemas/stammdaten.js";
 
 export class PatientsService {
@@ -68,9 +69,17 @@ export class PatientsService {
   async findById(id: string) {
     const db = await createTenantDb(this.tenantId);
 
-    return db.query.patients.findFirst({
-      where: and(eq(patients.id, id), eq(patients.tenantId, this.tenantId)),
-    });
+    const result = await db
+      .select({
+        ...getTableColumns(patients),
+        kostentraegerName: kostentraeger.name,
+      })
+      .from(patients)
+      .leftJoin(kostentraeger, eq(patients.kostentraegerId, kostentraeger.id))
+      .where(and(eq(patients.id, id), eq(patients.tenantId, this.tenantId)))
+      .limit(1);
+
+    return result[0];
   }
 
   async list(
@@ -119,8 +128,12 @@ export class PatientsService {
 
     const [data, countResult] = await Promise.all([
       db
-        .select()
+        .select({
+          ...getTableColumns(patients),
+          kostentraegerName: kostentraeger.name,
+        })
         .from(patients)
+        .leftJoin(kostentraeger, eq(patients.kostentraegerId, kostentraeger.id))
         .where(and(...whereConditions))
         .orderBy(desc(patients.createdAt))
         .limit(limit)
