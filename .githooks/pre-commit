@@ -1,2 +1,2 @@
 #!/usr/bin/env sh
-node ./node_modules/.bin/lint-staged
+./node_modules/.bin/lint-staged
