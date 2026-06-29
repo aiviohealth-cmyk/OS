@@ -109,6 +109,7 @@ function LoginForm() {
       const optionsRes = await fetch("/api/v1/auth/webauthn/authentication-options", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({}),
       });
 
       if (!optionsRes.ok) {
@@ -213,7 +214,7 @@ function LoginForm() {
 
               {/* Wordmark - white on dark (complete "Orai care" logotype) */}
               <img
-                src="/logo/orai-care-horizontal-dark.svg"
+                src="/logo/orai-care-horizontal-light.svg"
                 alt="Orai care"
                 className={styles["brand-wordmark"]}
               />

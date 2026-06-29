@@ -21,6 +21,8 @@
   },
   "devDependencies": {
     "@biomejs/biome": "^1.9.4",
+    "@biomejs/cli-linux-x64": "1.9.4",
+    "@types/node": "^26.0.1",
     "dotenv": "^16.4.5",
     "drizzle-kit": "^0.31.10",
     "husky": "^9.1.7",
@@ -35,7 +37,6 @@
     "pnpm": ">=9.0.0"
   },
   "dependencies": {
-    "@biomejs/cli-linux-x64": "1.9.4",
     "drizzle-orm": "^0.45.2"
   }
 }
