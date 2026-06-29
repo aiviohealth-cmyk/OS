@@ -267,6 +267,11 @@ const REPAIR_SQL = [
   "ALTER TABLE patient_contacts ADD COLUMN IF NOT EXISTS is_billing_recipient boolean DEFAULT false NOT NULL",
   // patients.kostentraeger_selbstanteil (0109) — GRAAAAAA-8746
   "ALTER TABLE patients ADD COLUMN IF NOT EXISTS kostentraeger_selbstanteil boolean DEFAULT false NOT NULL",
+  // doctors_directory search_vector population with German umlaut normalization (GRAAAAAA-8815)
+  "UPDATE doctors_directory SET search_vector = setweight(to_tsvector('german', coalesce(nachname, '') || ' ' || coalesce(vorname, '') || ' ' || coalesce(fachgebiet, '') || ' ' || coalesce(city, '') || ' ' || coalesce(praxis_name, '')), 'A') WHERE search_vector IS NULL OR search_vector = ''",
+  // doctors_directory trigger to auto-update search_vector on changes
+  "CREATE OR REPLACE FUNCTION doctors_directory_search_vector_update() RETURNS trigger AS $$ BEGIN NEW.search_vector := setweight(to_tsvector('german', coalesce(NEW.nachname, '') || ' ' || coalesce(NEW.vorname, '') || ' ' || coalesce(NEW.fachgebiet, '') || ' ' || coalesce(NEW.city, '') || ' ' || coalesce(NEW.praxis_name, '')), 'A'); RETURN NEW; END $$ LANGUAGE plpgsql",
+  "CREATE TRIGGER doctors_directory_search_vector_trigger BEFORE INSERT OR UPDATE ON doctors_directory FOR EACH ROW EXECUTE FUNCTION doctors_directory_search_vector_update()",
 ];
 
 export async function runMigrations(connectionString: string): Promise<void> {
