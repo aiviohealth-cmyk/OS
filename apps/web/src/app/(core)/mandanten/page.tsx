@@ -530,7 +530,7 @@ export default function MandantenPage() {
 
         <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden">
           <OrgchartView
-            groupNode={groupNode}
+            groupNode={holdingNode}
             isPDLView={isPDLView}
             onEdit={!isPDLView ? handleEdit : undefined}
             onAdd={!isPDLView ? handleAdd : undefined}

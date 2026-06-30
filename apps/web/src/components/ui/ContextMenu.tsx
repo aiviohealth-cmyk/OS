@@ -4,7 +4,7 @@ import { MoreVertical, Pencil, Plus, Users } from "lucide-react";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 
 export interface ContextMenuItem {
-  id: "edit" | "add-teilmandant" | "add-gruppe";
+  id: "edit" | "add-teilmandant" | "add-holding";
   label: string;
   icon: ReactNode;
   onClick: () => void;
@@ -87,24 +87,17 @@ export function ContextMenu({ items, side = "right" }: ContextMenuProps) {
 }
 
 interface OrganigrammContextMenuProps {
-  nodeType: "gruppe" | "mandant" | "teilmandant";
-  onEdit?: () => void;
-  onAddMandant?: () => void;
-  onAddGruppe?: () => void;
-}
-
-interface OrganigrammContextMenuProps {
-  nodeType: "gruppe" | "mandant" | "teilmandant";
+  nodeType: "holding" | "mandant" | "teilmandant";
   onEdit?: () => void;
   onAddTeilmandant?: () => void;
-  onAddGruppe?: () => void;
+  onAddHolding?: () => void;
 }
 
 export function OrganigrammContextMenu({
   nodeType,
   onEdit,
   onAddTeilmandant,
-  onAddGruppe,
+  onAddHolding,
 }: OrganigrammContextMenuProps) {
   const items: ContextMenuItem[] = [];
 
@@ -126,12 +119,12 @@ export function OrganigrammContextMenu({
     });
   }
 
-  if (nodeType === "gruppe" && onAddGruppe) {
+  if (nodeType === "holding" && onAddHolding) {
     items.push({
-      id: "add-gruppe",
+      id: "add-holding",
       label: "Mandanten hinzufügen",
       icon: <Plus className="w-5 h-5" strokeWidth={2} />,
-      onClick: onAddGruppe,
+      onClick: onAddHolding,
     });
   }
 
