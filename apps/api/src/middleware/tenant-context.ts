@@ -1,5 +1,5 @@
 import { db } from "@orai/db";
-import { userGroupMemberships } from "@orai/db";
+import { userHoldingMemberships } from "@orai/db";
 import { and, eq } from "@orai/db";
 
 export class ForbiddenError extends Error {
@@ -10,16 +10,16 @@ export class ForbiddenError extends Error {
   }
 }
 
-export async function setGroupContext(groupId: string, userId: string): Promise<void> {
+export async function setHoldingContext(holdingId: string, userId: string): Promise<void> {
   const rows = await db
-    .select({ roles: userGroupMemberships.roles })
-    .from(userGroupMemberships)
-    .where(and(eq(userGroupMemberships.userId, userId), eq(userGroupMemberships.groupId, groupId)))
+    .select({ roles: userHoldingMemberships.roles })
+    .from(userHoldingMemberships)
+    .where(and(eq(userHoldingMemberships.userId, userId), eq(userHoldingMemberships.holdingId, holdingId)))
     .limit(1);
 
   if (rows.length === 0) {
-    throw new ForbiddenError("User is not a member of this group");
+    throw new ForbiddenError("User is not a member of this holding");
   }
 
-  await db.execute(`SET LOCAL app.current_group_id = '${groupId.replace(/'/g, "''")}'`);
+  await db.execute(`SET LOCAL app.current_holding_id = '${holdingId.replace(/'/g, "''")}'`);
 }

@@ -1,6 +1,6 @@
 import { boolean, pgTable, serial, text, timestamp, varchar } from "drizzle-orm/pg-core";
 import { subscriptionStatusEnum } from "./stripe_subscriptions.js";
-import { tenantGroups } from "./tenant_groups.js";
+import { holdings } from "./holdings.js";
 
 // Tenants (Pflegedienste)
 export const tenants = pgTable("tenants", {
@@ -18,7 +18,7 @@ export const tenants = pgTable("tenants", {
   trialEndsAt: timestamp("trial_ends_at", { withTimezone: true }),
   currentPeriodEnd: timestamp("current_period_end", { withTimezone: true }),
   gracePeriodEnd: timestamp("grace_period_end", { withTimezone: true }),
-  groupId: text("group_id").references(() => tenantGroups.id, {
+  holdingId: text("holding_id").references(() => holdings.id, {
     onDelete: "set null",
   }),
   billingInvoiceTarget: varchar("billing_invoice_target", { length: 10 }).notNull().default("self"),

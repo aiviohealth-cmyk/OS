@@ -1,5 +1,5 @@
 // @ts-nocheck
-import { billingClaims, db, invoices, tenantGroups, tenants } from "@orai/db";
+import { billingClaims, db, invoices, holdings, tenants } from "@orai/db";
 import { and, eq, gte, inArray, lte, sql } from "@orai/db";
 
 export type YearMonth = `${number}-${string}`;
@@ -11,10 +11,10 @@ export type GroupInvoiceLineItem = {
   totalCents: number;
 };
 
-export type GroupInvoice = {
+export type HoldingInvoice = {
   id: string;
   invoiceNumber: string;
-  groupId: string;
+  holdingId: string;
   period: string;
   invoiceDate: string;
   billedToAddress: Record<string, unknown> | null;
@@ -27,15 +27,15 @@ function generateInvoiceNumber(period: YearMonth, sequence: number): string {
   return `SRGR-${period.replace("-", "")}-${seq}`;
 }
 
-export const groupInvoiceService = {
-  async generate(groupId: string, period: YearMonth, tenantIds?: string[]): Promise<GroupInvoice> {
-    const [group] = await db
+export const holdingInvoiceService = {
+  async generate(holdingId: string, period: YearMonth, tenantIds?: string[]): Promise<HoldingInvoice> {
+    const [holding] = await db
       .select()
-      .from(tenantGroups)
-      .where(eq(tenantGroups.id, groupId))
+      .from(holdings)
+      .where(eq(holdings.id, holdingId))
       .limit(1);
 
-    if (!group) throw new Error(`Group ${groupId} not found`);
+    if (!holding) throw new Error(`Holding ${holdingId} not found`);
 
     const [year, month] = period.split("-").map(Number);
     const startDate = new Date(year, month - 1, 1).toISOString().slice(0, 10);
@@ -48,7 +48,7 @@ export const groupInvoiceService = {
         billingInvoiceTarget: tenants.billingInvoiceTarget,
       })
       .from(tenants)
-      .where(eq(tenants.groupId, groupId));
+      .where(eq(tenants.holdingId, holdingId));
 
     const targetTenants = tenantIds
       ? allGroupTenants.filter(
@@ -94,8 +94,8 @@ export const groupInvoiceService = {
     const countRows = await db.execute(sql`
       SELECT COUNT(*) AS seq
       FROM invoices
-      WHERE group_id = ${groupId}
-        AND invoice_number LIKE ${`SRGR-${period.replace("-", "")}-%%`}
+     WHERE holding_id = ${holdingId}
+       AND invoice_number LIKE ${`SRGR-${period.replace("-", "")}-%%`}
     `);
     const existingCount = Number((countRows as any[])[0]?.seq ?? 0);
     const invoiceNumber = generateInvoiceNumber(period, existingCount + 1);
@@ -111,7 +111,7 @@ export const groupInvoiceService = {
         dueDateDays: 30,
         totalCents,
         invoiceTarget: "group",
-        groupId,
+        holdingId,
         billedToAddress: {
           ...billedToAddress,
           name: group.holdingName ?? group.name,
@@ -132,8 +132,8 @@ export const groupInvoiceService = {
     };
   },
 
-  async list(groupId: string, period?: string) {
-    const conditions = [eq(invoices.groupId, groupId), eq(invoices.invoiceTarget, "group")];
+  async list(holdingId: string, period?: string) {
+    const conditions = [eq(invoices.holdingId, holdingId), eq(invoices.invoiceTarget, "group")];
 
     if (period) {
       const [year, month] = period.split("-").map(Number);
@@ -141,7 +141,7 @@ export const groupInvoiceService = {
       const endDate = new Date(year, month, 0).toISOString().slice(0, 10);
       const rows = await db.execute(sql`
         SELECT * FROM invoices
-        WHERE group_id = ${groupId}
+        WHERE holding_id = ${holdingId}
           AND invoice_target = 'group'
           AND invoice_date >= ${startDate}
           AND invoice_date <= ${endDate}
@@ -156,11 +156,11 @@ export const groupInvoiceService = {
       .where(and(...conditions));
   },
 
-  async getById(invoiceId: string, groupId: string) {
+  async getById(invoiceId: string, holdingId: string) {
     const [inv] = await db
       .select()
       .from(invoices)
-      .where(and(eq(invoices.id, invoiceId), eq(invoices.groupId, groupId)))
+      .where(and(eq(invoices.id, invoiceId), eq(invoices.holdingId, holdingId)))
       .limit(1);
     return inv ?? null;
   },

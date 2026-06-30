@@ -29,8 +29,9 @@ const REPAIR_SQL = [
   "ALTER TABLE tenants ADD COLUMN IF NOT EXISTS stripe_customer_id text",
   "ALTER TABLE tenants ADD COLUMN IF NOT EXISTS stripe_subscription_id text",
   "ALTER TABLE tenants ADD COLUMN IF NOT EXISTS current_period_end timestamptz",
-  "CREATE TABLE IF NOT EXISTS tenant_groups (id text PRIMARY KEY DEFAULT gen_random_uuid(), name varchar(255) NOT NULL, holding_name varchar(255), holding_address jsonb, created_at timestamptz NOT NULL DEFAULT now(), updated_at timestamptz NOT NULL DEFAULT now())",
-  "ALTER TABLE tenants ADD COLUMN IF NOT EXISTS group_id text REFERENCES tenant_groups(id) ON DELETE SET NULL",
+  "CREATE TABLE IF NOT EXISTS user_holding_memberships (id text PRIMARY KEY DEFAULT gen_random_uuid(), user_id text NOT NULL REFERENCES users(id) ON DELETE CASCADE, holding_id text NOT NULL, roles text[] NOT NULL DEFAULT ARRAY['holding_viewer']::text[], created_at timestamptz NOT NULL DEFAULT now(), CONSTRAINT unique_user_holding UNIQUE (user_id, holding_id))",
+  "CREATE TABLE IF NOT EXISTS holdings (id text PRIMARY KEY DEFAULT gen_random_uuid(), name varchar(255) NOT NULL, holding_name varchar(255), holding_address jsonb, created_at timestamptz NOT NULL DEFAULT now(), updated_at timestamptz NOT NULL DEFAULT now())",
+  "ALTER TABLE tenants ADD COLUMN IF NOT EXISTS holding_id text REFERENCES holdings(id) ON DELETE SET NULL",
   "ALTER TABLE tenants ADD COLUMN IF NOT EXISTS billing_invoice_target varchar(10) NOT NULL DEFAULT 'self'",
   // tenant_config columns (0027, 0042, 0046)
   "ALTER TABLE tenant_config ADD COLUMN IF NOT EXISTS self_service_enabled boolean NOT NULL DEFAULT true",
