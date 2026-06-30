@@ -322,7 +322,7 @@ const StaffListImpl: React.FC<StaffListProps> = ({ onStaffSelect }) => {
             <p className="text-body text-gray-600 dark:text-gray-400">Wird geladen...</p>
           </div>
         ) : filteredUsers.length > 0 ? (
-<div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-3 xl:grid-cols-2 gap-5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-3 xl:grid-cols-2 gap-5">
             {filteredUsers.map((user) => (
               <ProfileCard
                 key={user.id}
