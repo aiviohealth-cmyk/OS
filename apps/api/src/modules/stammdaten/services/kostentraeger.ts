@@ -143,7 +143,7 @@ export class KostentraegerService {
       .limit(1);
 
     if (!gkvEntry || gkvEntry.length === 0) {
-      return null;
+      throw new Error("GKV directory entry not found");
     }
 
     const gkv = gkvEntry[0] as unknown as GkvDirectory;

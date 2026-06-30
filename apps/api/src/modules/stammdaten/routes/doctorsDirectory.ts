@@ -56,6 +56,16 @@ export async function registerDoctorsDirectoryRoutes(fastify: any) {
   );
 }
 
+const MEDICAL_TITLE_PREFIXES = /^(Dr\.|Prof\.\s+Dr\.|Prof\.|Dipl\.-Med\.|PD\s+Dr\.)\s+/i;
+
+function stripMedicalTitle(q: string): { query: string; title: string | null } {
+  const match = q.match(MEDICAL_TITLE_PREFIXES);
+  if (match) {
+    return { query: q.slice(match[0].length).trim(), title: match[1].trim() };
+  }
+  return { query: q, title: null };
+}
+
 function buildTsQuery(q: string): string {
   const sanitized = q.trim().replace(/['"\\;]/g, "");
 
@@ -64,6 +74,20 @@ function buildTsQuery(q: string): string {
     .filter(Boolean)
     .map((term) => `${term}:*`)
     .join(" & ");
+}
+
+function buildIlikeFallbackConditions(q: string, columnRefs: Record<string, any>) {
+  const tokens = q.trim().split(/\s+/).filter(Boolean);
+  if (tokens.length === 0) return null;
+  if (tokens.length === 1) {
+    const term = `%${tokens[0]}%`;
+    return sql`(${columnRefs.nachname} ILIKE ${term} OR ${columnRefs.vorname} ILIKE ${term} OR ${columnRefs.city} ILIKE ${term} OR ${columnRefs.praxis_name} ILIKE ${term})`;
+  }
+  const tokenConditions = tokens.map((token) => {
+    const term = `%${token}%`;
+    return sql`(${columnRefs.nachname} ILIKE ${term} OR ${columnRefs.vorname} ILIKE ${term} OR ${columnRefs.city} ILIKE ${term} OR ${columnRefs.praxis_name} ILIKE ${term})`;
+  });
+  return sql`${sql.join(tokenConditions, sql` AND `)}`;
 }
 
 async function searchDoctorsDirectoryFts({
@@ -77,20 +101,23 @@ async function searchDoctorsDirectoryFts({
   fachgebiet?: string;
   limit: number;
 }): Promise<any[]> {
-  const tsQuery = buildTsQuery(q);
+  const { query: searchQuery, title } = stripMedicalTitle(q);
+  const tsQuery = buildTsQuery(searchQuery);
   if (!tsQuery) return [];
 
   const plzFilter = plz ? sql`AND postal_code = ${plz}` : sql``;
   const fachFilter = fachgebiet ? sql`AND fachgebiet ILIKE ${`%${fachgebiet}%`}` : sql``;
+  const titelFilter = title ? sql`AND titel ILIKE ${`%${title}%`}` : sql``;
 
   let rows = await db.execute(sql`
     SELECT
-      lanr, bsnr, nachname, vorname, fachgebiet,
+      lanr, bsnr, titel, nachname, vorname, fachgebiet,
       praxis_name AS "praxisName", street,
       postal_code AS "postalCode", city, phone,
       ts_rank(search_vector, to_tsquery('german', ${tsQuery})) AS rank
     FROM doctors_directory
     WHERE search_vector @@ to_tsquery('german', ${tsQuery})
+      ${titelFilter}
       ${plzFilter}
       ${fachFilter}
     ORDER BY rank DESC, nachname ASC
@@ -98,14 +125,24 @@ async function searchDoctorsDirectoryFts({
   `);
 
   if ((rows as any[]).length === 0) {
+    const columnRefs = {
+      nachname: sql`nachname`,
+      vorname: sql`vorname`,
+      city: sql`city`,
+      praxis_name: sql`praxis_name`,
+    };
+    const ilikeConditions = buildIlikeFallbackConditions(searchQuery, columnRefs);
+    const ilikeTitelFilter = title ? sql`AND titel ILIKE ${`%${title}%`}` : sql``;
+
     rows = await db.execute(sql`
       SELECT DISTINCT ON (lanr)
-        lanr, bsnr, nachname, vorname, fachgebiet,
+        lanr, bsnr, titel, nachname, vorname, fachgebiet,
         praxis_name AS "praxisName", street,
         postal_code AS "postalCode", city, phone,
         0 AS rank
       FROM doctors_directory
-      WHERE (nachname ILIKE ${`%${q}%`} OR vorname ILIKE ${`%${q}%`} OR city ILIKE ${`%${q}%`} OR praxis_name ILIKE ${`%${q}%`})
+      WHERE ${ilikeConditions}
+        ${ilikeTitelFilter}
         ${plzFilter}
         ${fachFilter}
       LIMIT ${limit}
@@ -115,6 +152,7 @@ async function searchDoctorsDirectoryFts({
   return (rows as any[]).map((r) => ({
     lanr: r.lanr,
     bsnr: r.bsnr,
+    titel: r.titel,
     nachname: r.nachname,
     vorname: r.vorname,
     fachgebiet: r.fachgebiet,
@@ -137,13 +175,11 @@ async function searchDoctorsDirectory({
   fachgebiet?: string;
   limit: number;
 }): Promise<any[]> {
-  // Use GIN full-text search when a text query is provided
   if (q && q.trim().length > 0) {
     try {
       const ftsResults = await searchDoctorsDirectoryFts({ q, plz, fachgebiet, limit });
       if (ftsResults.length > 0) return ftsResults;
     } catch {
-      // GIN index not yet available (pre-migration) — fall through to ILIKE
     }
   }
 
@@ -158,14 +194,30 @@ async function searchDoctorsDirectory({
   }
 
   if (q) {
-    conditions.push(
-      or(
-        ilike(doctorsDirectory.nachname, `%${q}%`),
-        ilike(doctorsDirectory.vorname, `%${q}%`),
-        ilike(doctorsDirectory.city, `%${q}%`),
-        eq(doctorsDirectory.postalCode, q)
-      )
-    );
+    const { query: searchQuery } = stripMedicalTitle(q);
+    const tokens = searchQuery.trim().split(/\s+/).filter(Boolean);
+    if (tokens.length === 1) {
+      const term = `%${tokens[0]}%`;
+      conditions.push(
+        or(
+          ilike(doctorsDirectory.nachname, term),
+          ilike(doctorsDirectory.vorname, term),
+          ilike(doctorsDirectory.city, term),
+          eq(doctorsDirectory.postalCode, tokens[0])
+        )
+      );
+    } else {
+      const tokenConditions = tokens.map((token) => {
+        const term = `%${token}%`;
+        return or(
+          ilike(doctorsDirectory.nachname, term),
+          ilike(doctorsDirectory.vorname, term),
+          ilike(doctorsDirectory.city, term),
+          ilike(doctorsDirectory.praxisName, term)
+        );
+      });
+      conditions.push(and(...tokenConditions));
+    }
   }
 
   const baseQuery = db.select().from(doctorsDirectory);
@@ -178,6 +230,7 @@ async function searchDoctorsDirectory({
   return results.map((r) => ({
     lanr: r.lanr,
     bsnr: r.bsnr,
+    titel: r.titel,
     nachname: r.nachname,
     vorname: r.vorname,
     fachgebiet: r.fachgebiet,

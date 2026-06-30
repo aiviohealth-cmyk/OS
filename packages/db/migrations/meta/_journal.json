@@ -743,6 +743,20 @@
       "when": 1751328000000,
       "tag": "0112_password_reset_codes",
       "breakpoints": true
+    },
+    {
+      "idx": 106,
+      "version": "7",
+      "when": 1782940800000,
+      "tag": "0113_doctors_titel",
+      "breakpoints": true
+    },
+    {
+      "idx": 107,
+      "version": "7",
+      "when": 1782940800001,
+      "tag": "0114_doctors_directory_titel",
+      "breakpoints": true
     }
   ]
 }
