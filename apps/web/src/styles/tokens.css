@@ -139,8 +139,8 @@
   --form-placeholder: var(--gray-500);
   --form-ring: var(--brand-ink);
   --toggle-track-on: #16a34a;
-  --toggle-track-off: var(--gray-300);
-  --toggle-thumb: var(--white);
+  --toggle-track-off: #cbd5e1;
+  --toggle-thumb: #ffffff;
 
   /* KPI Card — BG v1.0.11: 8px radius, 12px (4px-grid) padding */
   --radius-kpi-card: 8px;
