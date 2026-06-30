@@ -450,7 +450,7 @@ function DoctorModal({ patientId, initialData, onClose, onSuccess }: DoctorModal
 
                 {searchResults.length > 0 && (
                   <div className="mt-2 border border-gray-200 rounded-lg divide-y divide-gray-100 max-h-60 overflow-y-auto">
-                    {searchResults.slice(0, 5).map((result, index) => (
+                    {searchResults.map((result, index) => (
                       <button
                         key={`${result.lanr}-${index}`}
                         type="button"
