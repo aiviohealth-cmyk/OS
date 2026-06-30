@@ -207,13 +207,13 @@ export class PatientsService {
     if (data.kostentraegerSelbstanteil !== undefined)
       updateData.kostentraegerSelbstanteil = data.kostentraegerSelbstanteil;
 
-    const result = await db
+    await db
       .update(patients)
       .set(updateData)
       .where(and(eq(patients.id, id), eq(patients.tenantId, this.tenantId)))
       .returning();
 
-    return result[0];
+    return await this.findById(id);
   }
 
   async softDelete(id: string) {
