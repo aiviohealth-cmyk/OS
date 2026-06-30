@@ -162,26 +162,6 @@ const ProfileCard: React.FC<ProfileCardProps> = ({ user, onEdit, onResetCode }) 
           <span className="font-medium">{getScopeLabel()}</span>
         </div>
 
-        {/* Languages */}
-        {user.languages && user.languages.length > 0 && (
-          <div className="flex flex-wrap gap-1 pt-2">
-            {user.languages.slice(0, 3).map((lang) => {
-              const langLabel = LANGUAGES.find((l) => l.value === lang)?.label || lang;
-              return (
-                <span
-                  key={lang}
-                  className="inline-block px-2 py-0.5 text-xs bg-primary-100 dark:bg-primary-900 text-primary-800 dark:text-primary-200 rounded"
-                >
-                  {langLabel}
-                </span>
-              );
-            })}
-            {user.languages.length > 3 && (
-              <span className="text-xs text-gray-500">+{user.languages.length - 3}</span>
-            )}
-          </div>
-        )}
-
         {/* Actions */}
         <div className="flex gap-2 pt-3 border-t border-gray-200 dark:border-gray-700">
           <Button size="sm" variant="secondary" className="flex-1" onClick={() => onEdit(user)}>
@@ -342,7 +322,7 @@ const StaffListImpl: React.FC<StaffListProps> = ({ onStaffSelect }) => {
             <p className="text-body text-gray-600 dark:text-gray-400">Wird geladen...</p>
           </div>
         ) : filteredUsers.length > 0 ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-3 xl:grid-cols-4 gap-5">
             {filteredUsers.map((user) => (
               <ProfileCard
                 key={user.id}
