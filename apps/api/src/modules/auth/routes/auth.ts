@@ -7,6 +7,8 @@ import { AuthService } from "../services/auth.js";
 import { OtpService } from "../services/otp.service.js";
 import { WebAuthnService } from "../services/webauthn.service.js";
 import { eq } from "drizzle-orm";
+import { ResetCodeService } from "../services/reset-code.service.js";
+import { requireAdminRole } from "../../../middleware/requireAdminRole.js";
 
 const BUNDESLAENDER = [
   "BW",
@@ -79,6 +81,24 @@ const SendOtpSchema = z.object({
 const VerifyOtpSchema = z.object({
   phoneNumber: z.string().regex(/^\+[1-9]\d{1,14}$/),
   code: z.string().length(6),
+});
+
+const ForgotPasswordSchema = z.object({
+  email: z.string().email(),
+});
+
+const ResetPasswordSchema = z.object({
+  token: z.string().min(1),
+  newPassword: z.string().min(8),
+});
+
+const GenerateResetCodeSchema = z.object({
+  userId: z.string().uuid(),
+});
+
+const VerifyResetCodeSchema = z.object({
+  userId: z.string().uuid(),
+  code: z.string().length(8),
 });
 
 export async function registerAuthRoutes(fastify: any) {
@@ -828,6 +848,111 @@ export async function registerAuthRoutes(fastify: any) {
       } catch (error: any) {
         return reply.code(400).send({
           error: error.message || "Failed to verify authentication",
+        });
+      }
+    }
+  );
+
+  // POST /api/v1/auth/reset-code/generate
+  fastify.post(
+    "/api/v1/auth/reset-code/generate",
+    {
+      onRequest: [fastify.authenticate, requireAdminRole],
+      config: { rateLimit: { max: 5, timeWindow: "15 minutes" } },
+      schema: {
+        description: "Generate one-time password reset code (admin only)",
+        tags: ["Auth"],
+        body: {
+          type: "object",
+          required: ["userId"],
+          properties: {
+            userId: { type: "string", format: "uuid" },
+          },
+        },
+        response: {
+          200: {
+            type: "object",
+            properties: {
+              code: { type: "string" },
+              expiresAt: { type: "string", format: "date-time" },
+            },
+          },
+        },
+      },
+    },
+    async (request: FastifyRequest, reply: FastifyReply) => {
+      try {
+        const resetCodeService = new ResetCodeService(db);
+        const { userId } = GenerateResetCodeSchema.parse(request.body);
+
+        const { code, expiresAt } = await resetCodeService.generateResetCode(userId);
+
+        return reply.code(200).send({
+          code,
+          expiresAt: expiresAt.toISOString(),
+        });
+      } catch (error: any) {
+        return reply.code(400).send({
+          error: error.message || "Failed to generate reset code",
+        });
+      }
+    }
+  );
+
+  // POST /api/v1/auth/reset-code/verify
+  fastify.post(
+    "/api/v1/auth/reset-code/verify",
+    {
+      config: { rateLimit: { max: 10, timeWindow: "15 minutes" } },
+      schema: {
+        description: "Verify reset code and get reset token",
+        tags: ["Auth"],
+        body: {
+          type: "object",
+          required: ["userId", "code"],
+          properties: {
+            userId: { type: "string", format: "uuid" },
+            code: { type: "string", minLength: 8, maxLength: 8 },
+          },
+        },
+        response: {
+          200: {
+            type: "object",
+            properties: {
+              success: { type: "boolean" },
+              resetToken: { type: "string" },
+              error: { type: "string" },
+            },
+          },
+        },
+      },
+    },
+    async (request: FastifyRequest, reply: FastifyReply) => {
+      try {
+        const resetCodeService = new ResetCodeService(db);
+        const { userId, code } = VerifyResetCodeSchema.parse(request.body);
+
+        const result = await resetCodeService.verifyResetCode(userId, code);
+
+        if (!result.success) {
+          return reply.code(401).send({
+            success: false,
+            error: result.error,
+          });
+        }
+
+        const resetToken = fastify.jwt.sign(
+          { userId: result.userId, email: result.email, type: "password_reset" },
+          { expiresIn: "15m" }
+        );
+
+        return reply.code(200).send({
+          success: true,
+          resetToken,
+        });
+      } catch (error: any) {
+        return reply.code(400).send({
+          error: error.message || "Failed to verify reset code",
         });
       }
     }
