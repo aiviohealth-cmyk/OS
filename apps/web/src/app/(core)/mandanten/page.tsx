@@ -13,7 +13,7 @@ import {
 } from "@/lib/api/sub-tenants";
 import { ROLES } from "@/lib/auth";
 import * as Dialog from "@radix-ui/react-dialog";
-import { X } from "lucide-react";
+import { Building2, GitBranch, Network, X } from "lucide-react";
 import { useCallback, useState } from "react";
 
 type NodeType = "gruppe" | "mandant" | "teilmandant";
@@ -113,9 +113,20 @@ function NodeCard({
       >
         <div className="flex flex-col gap-2">
           <div className="flex items-start justify-between gap-2">
-            <h3 className="font-semibold text-gray-900 dark:text-white text-sm break-words text-left">
-              {node.name}
-            </h3>
+            <div className="flex items-center gap-1.5 min-w-0">
+              {node.type === "gruppe" && (
+                <Network className="w-4 h-4 flex-shrink-0 text-gray-500" strokeWidth={2} />
+              )}
+              {node.type === "mandant" && (
+                <Building2 className="w-4 h-4 flex-shrink-0 text-gray-500" strokeWidth={2} />
+              )}
+              {node.type === "teilmandant" && (
+                <GitBranch className="w-4 h-4 flex-shrink-0 text-gray-500" strokeWidth={2} />
+              )}
+              <h3 className="font-semibold text-gray-900 dark:text-white text-sm break-words text-left">
+                {node.name}
+              </h3>
+            </div>
             <StatusBadge status={node.status} />
           </div>
         </div>
