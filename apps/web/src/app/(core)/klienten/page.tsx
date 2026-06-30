@@ -1723,7 +1723,12 @@ function AbrechnungSection({
       }
 
       const result = await response.json();
-      onSave(result.data ? { ...result.data, krankenkasse: localData.krankenkasse } : localData);
+      onSave({
+        krankenkasse: localData.krankenkasse,
+        versicherungsnr: localData.versicherungsnr,
+        pflegeGrad: localData.pflegeGrad,
+        kostentraegerSelbstanteil: localData.kostentraegerSelbstanteil,
+      });
       setLocalEditing(false);
     } catch (error) {
       console.error("Failed to save billing info:", error);

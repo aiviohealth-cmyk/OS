@@ -53,7 +53,7 @@
   --form-ring: rgba(37, 99, 235, 0.5);
 
   /* Toggle Switch Tokens — BG v1.0.12 */
-  --toggle-track-on: #0a0a0f;
+  --toggle-track-on: #16a34a;
   --toggle-track-off: #cbd5e1;
   --toggle-thumb: #ffffff;
 
@@ -138,7 +138,7 @@
   --form-text: var(--brand-ink);
   --form-placeholder: var(--gray-500);
   --form-ring: var(--brand-ink);
-  --toggle-track-on: var(--brand-ink);
+  --toggle-track-on: #16a34a;
   --toggle-track-off: var(--gray-300);
   --toggle-thumb: var(--white);
 
