@@ -180,8 +180,10 @@ export function HierarchyDropdown() {
 
 function getInitials(name: string): string {
   const words = name.trim().split(/\s+/);
-  if (words.length >= 2 && words[0] && words[1]) {
-    return (words[0][0] + words[1][0]).toUpperCase();
+  const first = words[0];
+  const second = words[1];
+  if (first && second && first.length > 0 && second.length > 0) {
+    return (first.charAt(0) + second.charAt(0)).toUpperCase();
   }
   return name.slice(0, 2).toUpperCase();
 }
