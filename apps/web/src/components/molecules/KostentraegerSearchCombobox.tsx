@@ -102,11 +102,11 @@ export function KostentraegerSearchCombobox({
         if (data.data?.id) {
           onSelect(entry.name, data.data.id);
         } else {
-          onSelect(entry.name, entry.id);
+          onSelect(entry.name, "");
         }
       })
       .catch(() => {
-        onSelect(entry.name, entry.id);
+        onSelect(entry.name, "");
       });
   }
 
