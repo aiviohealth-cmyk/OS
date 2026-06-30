@@ -183,6 +183,7 @@ export function Sidebar() {
   const isExtended = user && (user.role === ROLES.GF || user.role === ROLES.PDL);
   const groups = isExtended ? EXTENDED_NAV_GROUPS : NAV_GROUPS;
 
+  const mandantName = activeTenant?.name ?? "Pflegedienst";
   const mandantInitials = activeTenant?.name ? getMandantInitials(activeTenant.name) : "PS";
 
   const handleMouseEnter = () => {
