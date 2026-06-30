@@ -1,5 +1,6 @@
 "use client";
 
+import { PenLine } from "lucide-react";
 import { ToggleSwitch } from "@/components/ui/ToggleSwitch";
 import {
   type ContactType,
@@ -142,10 +143,10 @@ export function KontakteSection({ patientId, addTrigger, onAddTriggered }: Props
                 <button
                   type="button"
                   onClick={() => handleEdit(contact)}
-                  className="text-xs font-medium text-[var(--brand-ink)] hover:text-[var(--brand-ink)] min-h-[44px] min-w-[44px] flex items-center justify-center p-2"
+                  className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 min-h-[44px] min-w-[44px] justify-center"
                   aria-label="Kontakt bearbeiten"
                 >
-                  ✏
+                  <PenLine className="w-3.5 h-3.5" />
                 </button>
               </div>
             )}
