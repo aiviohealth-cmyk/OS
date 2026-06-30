@@ -34,3 +34,18 @@ export async function updateUserSettings(patch: Partial<UserSettings>): Promise<
   }>("/api/v1/users/me/settings", patch);
   return response.data.settings ?? {};
 }
+
+export interface ProfileUpdate {
+  firstName?: string;
+  lastName?: string;
+  email?: string;
+  phone?: string;
+}
+
+export async function updateUserProfile(patch: ProfileUpdate): Promise<UserProfile> {
+  const response = await apiClient.patch<{ data: UserProfile }>(
+    "/api/v1/users/me",
+    patch,
+  );
+  return response.data;
+}

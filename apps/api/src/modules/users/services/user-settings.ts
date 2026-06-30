@@ -83,6 +83,54 @@ export class UserSettingsService {
     return updated!;
   }
 
+  async updateProfile(
+    userId: string,
+    updates: { firstName?: string; lastName?: string; email?: string; phone?: string }
+  ) {
+    const db = await createTenantDb(this.tenantId);
+
+    const [user] = await db
+      .select({ id: users.id, settings: users.settings })
+      .from(users)
+      .where(and(eq(users.id, userId), eq(users.tenantId, this.tenantId)))
+      .limit(1);
+
+    if (!user) throw new Error("User not found");
+
+    const updateData: Record<string, unknown> = {};
+
+    if (updates.firstName !== undefined) { updateData.firstName = updates.firstName; }
+    if (updates.lastName !== undefined) { updateData.lastName = updates.lastName; }
+    if (updates.email !== undefined) { updateData.email = updates.email; }
+
+    if (updates.phone !== undefined) {
+      const currentSettings = (user.settings ?? {}) as Record<string, unknown>;
+      updateData.settings = { ...currentSettings, phone: updates.phone };
+    }
+
+    if (Object.keys(updateData).length > 0) {
+      updateData.updatedAt = new Date();
+    }
+
+    const [updated] = await db
+      .update(users)
+      .set(updateData as any)
+      .where(and(eq(users.id, userId), eq(users.tenantId, this.tenantId)))
+      .returning({
+        id: users.id,
+        firstName: users.firstName,
+        lastName: users.lastName,
+        email: users.email,
+        role: users.role,
+        active: users.active,
+        settings: users.settings,
+        lastLoginAt: users.lastLoginAt,
+        createdAt: users.createdAt,
+      });
+
+    return updated!;
+  }
+
   private hashPassword(password: string): string {
     const salt = randomBytes(16).toString("hex");
     const hash = scryptSync(password, salt, 32).toString("hex");
