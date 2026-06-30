@@ -16,7 +16,7 @@ import * as Dialog from "@radix-ui/react-dialog";
 import { Building2, GitBranch, Network, X } from "lucide-react";
 import { useCallback, useState } from "react";
 
-type NodeType = "gruppe" | "mandant" | "teilmandant";
+type NodeType = "holding" | "mandant" | "teilmandant";
 type SubTenantType = "ambulant" | "wg" | "tagespflege" | "intensiv" | "sonstiges";
 
 interface TreeNode {
@@ -28,38 +28,24 @@ interface TreeNode {
   children?: TreeNode[];
 }
 
-const statusLabels = {
-  active: "Aktiv",
-  inactive: "Inaktiv",
-  draft: "Entwurf",
-} as const;
-
-function StatusBadge({ status }: { status?: "active" | "inactive" | "draft" }) {
+function StatusBadge({ status }: { status?: "active" | "inactive" }) {
   if (!status || status === "active") return null;
   return (
     <span
-      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-[4mm] font-semibold text-[8pt] ${
-        status === "draft"
-          ? "bg-warning-100 text-warning-800 dark:bg-warning-900 dark:text-warning-200"
-          : "bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-200"
-      }`}
+      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-[4mm] font-semibold text-[8pt] ${"bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-200"}`}
     >
-      <span
-        className={`w-1.5 h-1.5 rounded-full ${
-          status === "draft" ? "bg-amber-500" : "bg-gray-500"
-        }`}
-      />
-      {statusLabels[status]}
+      <span className={`w-1.5 h-1.5 rounded-full ${"bg-gray-500"}`} />
+      {"Inaktiv"}
     </span>
   );
 }
 
 function canAddChild(parentType: NodeType, childType: NodeType): boolean {
-  if (childType === "gruppe") {
-    return parentType === "gruppe";
+  if (childType === "holding") {
+    return parentType === "holding";
   }
   if (childType === "mandant") {
-    return parentType === "gruppe";
+    return parentType === "holding";
   }
   if (childType === "teilmandant") {
     return parentType === "mandant" || parentType === "teilmandant";
@@ -69,10 +55,10 @@ function canAddChild(parentType: NodeType, childType: NodeType): boolean {
 
 function getAddableChildTypes(parentType: NodeType): NodeType[] {
   const types: NodeType[] = [];
-  if (parentType === "gruppe") {
-    // Only allow adding groups under groups (for multi-group setups)
+  if (parentType === "holding") {
+    // Only allow adding holdings under holdings (for multi-holding setups)
     // Mandanten cannot be created via UI - they are created during signup
-    types.push("gruppe");
+    types.push("holding");
   }
   if (parentType === "mandant" || parentType === "teilmandant") {
     types.push("teilmandant");
@@ -109,12 +95,12 @@ function NodeCard({
               ? "border-yellow-300 dark:border-yellow-700 opacity-75"
               : "border-gray-200 dark:border-gray-700 hover:border-gray-400 dark:hover:border-[var(--brand-ink)] hover:shadow-md"
         } cursor-pointer focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)] focus:ring-offset-2 dark:focus:ring-offset-gray-900`}
-        aria-label={`${node.type === "gruppe" ? "Gruppe" : node.type === "mandant" ? "Mandant" : "Teilmandant"} ${node.name}`}
+        aria-label={`${node.type === "holding" ? "Holding" : node.type === "mandant" ? "Mandant" : "Teilmandant"} ${node.name}`}
       >
         <div className="flex flex-col gap-2">
           <div className="flex items-start justify-between gap-2">
             <div className="flex items-center gap-1.5 min-w-0">
-              {node.type === "gruppe" && (
+              {node.type === "holding" && (
                 <Network className="w-4 h-4 flex-shrink-0 text-gray-500" strokeWidth={2} />
               )}
               {node.type === "mandant" && (
@@ -127,7 +113,7 @@ function NodeCard({
                 {node.name}
               </h3>
             </div>
-            <StatusBadge status={node.status} />
+            <StatusBadge status={node.status === "draft" ? undefined : node.status} />
           </div>
         </div>
       </button>
@@ -145,7 +131,9 @@ function NodeCard({
           onAddTeilmandant={
             onAdd && addableTypes.includes("teilmandant") ? () => onAdd("teilmandant") : undefined
           }
-          onAddGruppe={onAdd && addableTypes.includes("gruppe") ? () => onAdd("gruppe") : undefined}
+          onAddHolding={
+            onAdd && addableTypes.includes("holding") ? () => onAdd("holding") : undefined
+          }
         />
       )}
     </div>
@@ -283,8 +271,8 @@ function CreateEditDialog({
 
   const getTypeLabel = (type: NodeType) => {
     switch (type) {
-      case "gruppe":
-        return "Gruppe";
+      case "holding":
+        return "Holding";
       case "mandant":
         return "Mandant";
       case "teilmandant":
@@ -415,7 +403,7 @@ export default function MandantenPage() {
               type: "ambulant",
             });
             await refreshSubTenants();
-          } else if (dialogState.nodeType === "gruppe") {
+          } else if (dialogState.nodeType === "holding") {
             await createTenantGroup({ name });
             await refreshTenants();
           }
@@ -423,7 +411,7 @@ export default function MandantenPage() {
           if (dialogState.nodeSubTenantId && dialogState.nodeType === "teilmandant") {
             await updateSubTenant(dialogState.nodeSubTenantId, { name });
             await refreshSubTenants();
-          } else if (dialogState.nodeType === "gruppe") {
+          } else if (dialogState.nodeType === "holding") {
             if (dialogState.targetNodeId) {
               await updateTenantGroup(dialogState.targetNodeId, { name });
               await refreshTenants();
@@ -493,7 +481,7 @@ export default function MandantenPage() {
     children,
   });
 
-  let groupNode: TreeNode;
+  let holdingNode: TreeNode;
 
   if (isAdmin) {
     const mandantenNodes = tenants.map((tenant) => {
@@ -509,21 +497,21 @@ export default function MandantenPage() {
       );
     });
 
-    groupNode = buildTreeNode("Orai Gruppe", "gruppe", mandantenNodes, "active");
+    holdingNode = buildTreeNode("Orai Holding", "holding", mandantenNodes, "active");
   } else if (isPDL && activeTenantId) {
     const activeTenant = tenants.find((t) => t.id === activeTenantId);
     const teilmandantenNodes = subTenantsData.map((st) =>
       buildTreeNode(st.name, "teilmandant", undefined, st.status, st.id)
     );
 
-    groupNode = buildTreeNode(
+    holdingNode = buildTreeNode(
       activeTenant?.name || "Mandant",
       "mandant",
       teilmandantenNodes,
       "active"
     );
   } else {
-    groupNode = buildTreeNode("Keine Mandanten im System verfügbar", "gruppe", [], "inactive");
+    holdingNode = buildTreeNode("Keine Mandanten im System verfügbar", "holding", [], "inactive");
   }
 
   return (
@@ -534,7 +522,7 @@ export default function MandantenPage() {
             <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Mandanten</h1>
             <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
               {isAdmin
-                ? "Organigramm: Gruppe → Mandanten → Teilmandanten"
+                ? "Organigramm: Holding → Mandanten → Teilmandanten"
                 : "Übersicht Ihrer Teilmandanten"}
             </p>
           </div>
