@@ -136,8 +136,14 @@ export class KostentraegerService {
   async upsertFromGkv(gkvDirectoryId: string) {
     const db = await createTenantDb(this.tenantId);
 
+    // Explicit column selection to avoid issues with migration mismatches
     const gkvEntry = await db
-      .select()
+      .select({
+        id: gkvDirectory.id,
+        name: gkvDirectory.name,
+        ikNummer: gkvDirectory.ikNummer,
+        type: gkvDirectory.type,
+      })
       .from(gkvDirectory)
       .where(eq(gkvDirectory.id, gkvDirectoryId))
       .limit(1);
@@ -146,7 +152,7 @@ export class KostentraegerService {
       throw new Error("GKV directory entry not found");
     }
 
-    const gkv = gkvEntry[0] as unknown as GkvDirectory;
+    const gkv = gkvEntry[0];
 
     const existing = await db
       .select()
