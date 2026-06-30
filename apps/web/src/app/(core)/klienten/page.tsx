@@ -970,20 +970,20 @@ function StammdatenTab({
       const result = await apiClient.patch<{ data: typeof localKlient }>(
         `/api/v1/patients/${localKlient.id}`,
         {
-          firstName: editData.vorname,
-          lastName: editData.nachname,
-          dateOfBirth: editData.geburtsdatum,
-          street: editData.street,
-          houseNumber: editData.houseNumber,
-          postalCode: editData.postalCode,
-          city: editData.city,
-          phone: editData.telefon,
-          schluesselNummer: editData.schluesselNummer,
-          sprachPraeferenz: editData.sprachPraeferenz,
-          besuchsHinweise: editData.besuchsHinweise,
-          notes: editData.notes,
-          diagnosen: editData.diagnosen,
-          spokenLanguages: editData.spokenLanguages,
+          firstName: editData.vorname ?? undefined,
+          lastName: editData.nachname ?? undefined,
+          dateOfBirth: editData.geburtsdatum ?? undefined,
+          street: editData.street ?? undefined,
+          houseNumber: editData.houseNumber ?? undefined,
+          postalCode: editData.postalCode ?? undefined,
+          city: editData.city ?? undefined,
+          phone: editData.telefon ?? undefined,
+          schluesselNummer: editData.schluesselNummer ?? undefined,
+          sprachPraeferenz: editData.sprachPraeferenz ?? undefined,
+          besuchsHinweise: editData.besuchsHinweise ?? undefined,
+          notes: editData.notes ?? undefined,
+          diagnosen: editData.diagnosen ?? undefined,
+          spokenLanguages: editData.spokenLanguages ?? undefined,
         }
       );
 
@@ -1723,7 +1723,7 @@ function AbrechnungSection({
       }
 
       const result = await response.json();
-      onSave(result.data || localData);
+      onSave(result.data ? { ...result.data, krankenkasse: localData.krankenkasse } : localData);
       setLocalEditing(false);
     } catch (error) {
       console.error("Failed to save billing info:", error);
