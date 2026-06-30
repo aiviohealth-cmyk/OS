@@ -1,5 +1,5 @@
 import { randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
-import { eq, passwordResetCodes, users } from "@aivio/db";
+import { eq, passwordResetCodes, users } from "@orai/db";
 
 const CODE_LENGTH = 8;
 const CODE_EXPIRY_MS = 30 * 60 * 1000;
