@@ -235,7 +235,7 @@ export function Sidebar() {
       ) : (
         <div className="h-12 flex items-center justify-center border-b border-gray-200 dark:border-[var(--surface-overlay)]">
           <div
-            className="w-8 h-8 rounded-md bg-[#0066CC] flex items-center justify-center text-white text-[10px] font-semibold cursor-pointer"
+            className="w-8 h-8 rounded-md bg-[var(--brand-blue)] flex items-center justify-center text-white text-[10px] font-semibold cursor-pointer"
             title={mandantName}
           >
             {mandantInitials}
@@ -265,13 +265,13 @@ export function Sidebar() {
                       aria-current={active ? "page" : undefined}
                       aria-label={item.label}
                       title={!isExpanded ? item.label : undefined}
-                      className={`relative flex items-center gap-3 transition-colors focus-visible:outline-2 focus-visible:outline-[var(--brand-ink)] focus-visible:outline-offset-2 focus-visible:rounded-sm ${
+                      className={`relative flex items-center gap-3 transition-colors focus-visible:outline-2 focus-visible:outline-[var(--brand-blue)] focus-visible:outline-offset-2 focus-visible:rounded-sm ${
                         isExpanded
                           ? "h-9 px-[var(--sidebar-section-padding)] py-[var(--sidebar-item-spacing)]"
                           : "justify-center px-0 min-h-[44px] py-1.5"
                       } ${
                         active
-                          ? "bg-[var(--brand-blue)]/8 text-[var(--brand-ink)] dark:text-[var(--brand-ink)] border-l-[3px] border-[var(--brand-blue)]"
+                          ? "bg-[var(--brand-blue)]/10 text-[var(--brand-blue)] dark:text-[var(--brand-blue)] border-l-[3px] border-[var(--brand-blue)]"
                           : "text-[var(--text-secondary)] dark:text-[var(--gray-500)] hover:bg-[var(--brand-mist)] dark:hover:bg-[var(--surface-overlay)] border-l-[3px] border-transparent"
                       }`}
                     >
@@ -280,7 +280,7 @@ export function Sidebar() {
                       )}
                       {item.icon && (
                         <span
-                          className={`${!isExpanded ? "mx-auto" : ""} ${isExpanded ? "[\\&>svg]:w-[18px] [\\&>svg]:h-[18px]" : ""} ${active ? "text-[var(--brand-ink)]" : ""}`}
+                          className={`${!isExpanded ? "mx-auto" : ""} ${isExpanded ? "[\\&>svg]:w-[18px] [\\&>svg]:h-[18px]" : ""} ${active ? "text-[var(--brand-blue)]" : ""}`}
                         >
                           {item.icon}
                         </span>

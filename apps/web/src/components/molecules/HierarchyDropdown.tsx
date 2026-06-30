@@ -3,6 +3,7 @@
 import { useSubTenant } from "@/contexts/SubTenantContext";
 import { useTenant } from "@/contexts/TenantContext";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
 export function HierarchyDropdown() {
@@ -10,6 +11,12 @@ export function HierarchyDropdown() {
   const { subTenants, activeSubTenantId, switchTo, loading: subTenantLoading } = useSubTenant();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
+  const pathname = usePathname();
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: pathname change closes dropdown intentionally
+  useEffect(() => {
+    setOpen(false);
+  }, [pathname]);
 
   useEffect(() => {
     if (!open) return;
@@ -47,10 +54,7 @@ export function HierarchyDropdown() {
   const activeSubTenant = activeSubTenantId
     ? subTenants.find((st) => st.id === activeSubTenantId)
     : null;
-  // Derive abbreviation from first 2 chars of first word (fallback to "PS")
-  const abbreviation = activeTenant?.name
-    ? activeTenant.name.split(" ")?.[0]?.slice(0, 2).toUpperCase()
-    : "PS";
+  const abbreviation = activeTenant?.name ? getInitials(activeTenant.name) : "PS";
   const orgName = activeTenant?.name || "Pflegendienst Sonne";
   const location = activeSubTenant?.name || activeTenant?.name || "Zentrale Düsseldorf";
 
@@ -112,7 +116,7 @@ export function HierarchyDropdown() {
                   }`}
                 >
                   <span className="w-8 h-8 rounded bg-gray-200 dark:bg-gray-700 flex items-center justify-center text-xs font-bold shrink-0 text-gray-900 dark:text-white">
-                    {tenant.name.split(" ")[0]?.slice(0, 2).toUpperCase() || "PS"}
+                    {getInitials(tenant.name)}
                   </span>
                   <div className="flex-1 min-w-0">
                     <div className="font-medium truncate">{tenant.name}</div>
@@ -172,4 +176,14 @@ export function HierarchyDropdown() {
       )}
     </div>
   );
+}
+
+function getInitials(name: string): string {
+  const words = name.trim().split(/\s+/);
+  const first = words[0];
+  const second = words[1];
+  if (first && second && first.length > 0 && second.length > 0) {
+    return (first.charAt(0) + second.charAt(0)).toUpperCase();
+  }
+  return name.slice(0, 2).toUpperCase();
 }
