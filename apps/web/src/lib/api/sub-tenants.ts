@@ -35,6 +35,7 @@ export async function createSubTenant(input: {
   tenantId: string;
   type?: SubTenant["type"];
   description?: string;
+  status?: SubTenant["status"];
 }): Promise<SubTenant> {
   return apiClient.post<SubTenant>("/api/v1/sub-tenants", input);
 }

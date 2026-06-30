@@ -40,7 +40,7 @@ export async function registerCreateSubTenantRoute(fastify: any) {
           });
         }
 
-        const { name, status = "draft" } = validation.data;
+        const { name, status } = validation.data;
         const db = await createTenantDb(tenantId);
 
         const [newSubTenant] = await db

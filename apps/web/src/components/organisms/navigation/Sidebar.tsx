@@ -235,7 +235,7 @@ export function Sidebar() {
       ) : (
         <div className="h-12 flex items-center justify-center border-b border-gray-200 dark:border-[var(--surface-overlay)]">
           <div
-            className="w-8 h-8 rounded-md bg-[#0066CC] flex items-center justify-center text-white text-[10px] font-semibold cursor-pointer"
+            className="w-8 h-8 rounded-md bg-[var(--brand-blue)] flex items-center justify-center text-white text-[10px] font-semibold cursor-pointer"
             title={mandantName}
           >
             {mandantInitials}
@@ -249,7 +249,9 @@ export function Sidebar() {
           <div key={group.label}>
             {/* Group label - only visible when expanded */}
             {isExpanded && (
-              <h3 className="px-4 mb-1 text-[10px] font-semibold text-gray-500 uppercase tracking-wider">
+              <h3
+                className={`px-[var(--sidebar-section-padding)] mb-[var(--sidebar-group-spacing)] text-[10px] font-semibold text-[var(--section-header-text)] uppercase tracking-wider ${index > 0 ? "mt-4" : "mt-0"}`}
+              >
                 {group.label}
               </h3>
             )}
@@ -263,20 +265,22 @@ export function Sidebar() {
                       aria-current={active ? "page" : undefined}
                       aria-label={item.label}
                       title={!isExpanded ? item.label : undefined}
-                      className={`relative flex items-center gap-3 h-9 transition-colors focus-visible:outline-2 focus-visible:outline-[#0066CC] focus-visible:outline-offset-2 focus-visible:rounded-sm ${
-                        isExpanded ? "px-4 py-1.5" : "justify-center px-0"
+                      className={`relative flex items-center gap-3 transition-colors focus-visible:outline-2 focus-visible:outline-[var(--brand-blue)] focus-visible:outline-offset-2 focus-visible:rounded-sm ${
+                        isExpanded
+                          ? "h-9 px-[var(--sidebar-section-padding)] py-[var(--sidebar-item-spacing)]"
+                          : "justify-center px-0 min-h-[44px] py-1.5"
                       } ${
                         active
-                          ? "bg-[#0066CC]/10 text-[#0066CC] dark:text-[#0066CC] border-l-[3px] border-[#0066CC]"
-                          : "text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-[var(--surface-overlay)] border-l-[3px] border-transparent"
+                          ? "bg-[var(--brand-blue)]/10 text-[var(--brand-blue)] dark:text-[var(--brand-blue)] border-l-[3px] border-[var(--brand-blue)]"
+                          : "text-[var(--text-secondary)] dark:text-[var(--gray-500)] hover:bg-[var(--brand-mist)] dark:hover:bg-[var(--surface-overlay)] border-l-[3px] border-transparent"
                       }`}
                     >
                       {!isExpanded && active && (
-                        <span className="absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-8 bg-[#0066CC] rounded-r" />
+                        <span className="absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-8 bg-[var(--brand-blue)] rounded-r" />
                       )}
                       {item.icon && (
                         <span
-                          className={`${!isExpanded ? "mx-auto" : ""} ${isExpanded ? "[\\&>svg]:w-[18px] [\\&>svg]:h-[18px]" : ""} ${active ? "text-[#0066CC]" : ""}`}
+                          className={`${!isExpanded ? "mx-auto" : ""} ${isExpanded ? "[\\&>svg]:w-[18px] [\\&>svg]:h-[18px]" : ""} ${active ? "text-[var(--brand-blue)]" : ""}`}
                         >
                           {item.icon}
                         </span>
@@ -298,15 +302,19 @@ export function Sidebar() {
       {/* Online Status Indicator */}
       <div className="absolute bottom-0 left-0 right-0 border-t border-gray-200 dark:border-[var(--surface-overlay)] bg-white dark:bg-[var(--surface-raised)]">
         {isExpanded ? (
-          <div className="px-4 py-2 flex items-center gap-2">
-            <div className={`w-2 h-2 rounded-full ${isOnline ? "bg-[#10B981]" : "bg-[#EF4444]"}`} />
-            <span className="text-xs text-gray-600 dark:text-gray-400">
+          <div className="px-4 py-2 flex items-center gap-1.5">
+            <div
+              className={`w-1.5 h-1.5 rounded-full ${isOnline ? "bg-[#10B981]" : "bg-[#EF4444]"}`}
+            />
+            <span className="text-[11px] text-[#9CA3AF] dark:text-gray-500 font-normal">
               {isOnline ? `Online · ${pingMs ?? "..."}ms` : "Offline"}
             </span>
           </div>
         ) : (
           <div className="h-11 flex items-center justify-center">
-            <div className={`w-2 h-2 rounded-full ${isOnline ? "bg-[#10B981]" : "bg-[#EF4444]"}`} />
+            <div
+              className={`w-1.5 h-1.5 rounded-full ${isOnline ? "bg-[#10B981]" : "bg-[#EF4444]"}`}
+            />
           </div>
         )}
       </div>
