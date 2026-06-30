@@ -31,9 +31,13 @@
  */
 
 const GITHUB_TOKEN = process.env.GITHUB_TOKEN;
-const PAPERCLIP_API_URL =
-  process.env.PAPERCLIP_INTERNAL_API_URL ||
+const _rawApiUrl = process.env.PAPERCLIP_INTERNAL_API_URL ||
   `http://localhost:${process.env.PAPERCLIP_LISTEN_PORT || 3100}`;
+// Normalize http:// to https:// for non-localhost hosts — Node.js fetch strips Authorization on
+// 301 HTTP→HTTPS redirects (cross-origin: different scheme), causing 401 Unauthorized.
+const PAPERCLIP_API_URL = /^http:\/\/(?!localhost)/.test(_rawApiUrl)
+  ? _rawApiUrl.replace(/^http:\/\//, 'https://')
+  : _rawApiUrl;
 const PAPERCLIP_API_KEY = process.env.PAPERCLIP_API_KEY;
 const PAPERCLIP_RUN_ID = process.env.PAPERCLIP_RUN_ID || '';
 const PAPERCLIP_COMPANY_ID = process.env.PAPERCLIP_COMPANY_ID || 'c38c2e7d-df2f-4fd0-8eff-ca9c55cb3e1a';
