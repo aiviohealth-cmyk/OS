@@ -11,11 +11,12 @@ const nextConfig: NextConfig = {
   },
   async redirects() {
     return [
-      {
-        source: "/nutzerverwaltung",
-        destination: "/standorte/nutzerverwaltung",
-        permanent: false,
-      },
+      // Removed redirect: /nutzerverwaltung -> /standorte/nutzerverwaltung per GRAAAAAA-9015
+      // {
+      //   source: "/nutzerverwaltung",
+      //   destination: "/standorte/nutzerverwaltung",
+      //   permanent: false,
+      // },
     ];
   },
 };

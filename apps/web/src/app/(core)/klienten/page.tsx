@@ -415,7 +415,6 @@ function KlientenContent() {
               aria-label="Neuen Klienten anlegen"
             >
               <Plus className="w-3.5 h-3.5" />
-              Klient
             </Link>
           </div>
 
@@ -971,20 +970,20 @@ function StammdatenTab({
       const result = await apiClient.patch<{ data: typeof localKlient }>(
         `/api/v1/patients/${localKlient.id}`,
         {
-          firstName: editData.vorname,
-          lastName: editData.nachname,
-          dateOfBirth: editData.geburtsdatum,
-          street: editData.street,
-          houseNumber: editData.houseNumber,
-          postalCode: editData.postalCode,
-          city: editData.city,
-          phone: editData.telefon,
-          schluesselNummer: editData.schluesselNummer,
-          sprachPraeferenz: editData.sprachPraeferenz,
-          besuchsHinweise: editData.besuchsHinweise,
-          notes: editData.notes,
-          diagnosen: editData.diagnosen,
-          spokenLanguages: editData.spokenLanguages,
+          firstName: editData.vorname ?? undefined,
+          lastName: editData.nachname ?? undefined,
+          dateOfBirth: editData.geburtsdatum ?? undefined,
+          street: editData.street ?? undefined,
+          houseNumber: editData.houseNumber ?? undefined,
+          postalCode: editData.postalCode ?? undefined,
+          city: editData.city ?? undefined,
+          phone: editData.telefon ?? undefined,
+          schluesselNummer: editData.schluesselNummer ?? undefined,
+          sprachPraeferenz: editData.sprachPraeferenz ?? undefined,
+          besuchsHinweise: editData.besuchsHinweise ?? undefined,
+          notes: editData.notes ?? undefined,
+          diagnosen: editData.diagnosen ?? undefined,
+          spokenLanguages: editData.spokenLanguages ?? undefined,
         }
       );
 
@@ -1278,10 +1277,10 @@ function StammdatenTab({
               e.stopPropagation();
               setÄrzteAddTrigger(true);
             }}
-            className="flex items-center justify-center gap-1.5 bg-[var(--brand-ink)] text-white text-xs font-semibold px-3 py-2 rounded-lg hover:bg-[var(--brand-slate)] transition-colors min-h-[44px] min-w-[44px]"
+            className="flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-semibold bg-brand-ink text-white rounded-lg hover:bg-brand-slate min-h-[44px] min-w-[44px]"
             aria-label="Arzt hinzufügen"
           >
-            <Plus className="w-5 h-5" />
+            <Plus className="w-3.5 h-3.5" />
           </button>
         }
       >
@@ -1309,7 +1308,7 @@ function StammdatenTab({
             className="flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-semibold bg-brand-ink text-white rounded-lg hover:bg-brand-slate min-h-[44px] min-w-[44px]"
             aria-label="Kontakt hinzufügen"
           >
-            <Plus className="w-5 h-5" />
+            <Plus className="w-3.5 h-3.5" />
           </button>
         }
       >
@@ -1724,7 +1723,7 @@ function AbrechnungSection({
       }
 
       const result = await response.json();
-      onSave(result.data || localData);
+      onSave(result.data ? { ...result.data, krankenkasse: localData.krankenkasse } : localData);
       setLocalEditing(false);
     } catch (error) {
       console.error("Failed to save billing info:", error);

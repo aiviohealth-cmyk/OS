@@ -17,8 +17,8 @@ export function AppShell({ children }: { children: ReactNode }) {
         <Sidebar />
       </div>
 
-      {/* Main Content Area - margin-left fixed at 64px (collapsed width) for overlay approach */}
-      <div className="flex-1 flex flex-col md:ml-[64px]">
+      {/* Main Content Area - no margin, sidebar is positioned as overlay */}
+      <div className="flex-1 flex flex-col">
         {/* Top Bar — desktop header + mobile header */}
         <TopBar onMenuOpen={() => setMobileDrawerOpen(true)} />
 

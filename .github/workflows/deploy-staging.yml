@@ -227,6 +227,14 @@ jobs:
           kubectl logs "$MIGRATE_POD" -n aivio-staging 2>&1 || true
           kubectl delete pod "$MIGRATE_POD" -n aivio-staging --ignore-not-found
 
+          # Deploy-Guard: Pre-deploy check for running rollouts (GRAAAAAA-8924)
+          ROLLOUT_STATUS=$(kubectl rollout status deployment/aivio-api -n aivio-staging --timeout=5s 2>&1 || true)
+          if echo "$ROLLOUT_STATUS" | grep -q "Waiting"; then
+            echo "⚠️  Deploy-Guard: Previous rollout still in progress — waiting before restart"
+            kubectl rollout status deployment/aivio-api -n aivio-staging --timeout=120s || true
+            kubectl rollout status deployment/aivio-web -n aivio-staging --timeout=120s || true
+          fi
+
           # Now restart pods — schema is ready
           kubectl rollout restart deployment/aivio-api -n aivio-staging
           kubectl rollout restart deployment/aivio-web -n aivio-staging
