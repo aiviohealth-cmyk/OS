@@ -4,17 +4,7 @@ import InviteStaffModal from "@/components/mitarbeitende/InviteStaffModal";
 import { EditUserModal } from "@/components/nutzerverwaltung/EditUserModal";
 import { GenerateResetCodeModal } from "@/components/nutzerverwaltung/GenerateResetCodeModal";
 import { type User, getUsers, updateUserRoles } from "@/lib/api/users";
-import {
-  Users,
-  Search,
-  AlertTriangle,
-  Mail,
-  Phone,
-  MapPin,
-  Briefcase,
-  Calendar,
-  Shield,
-} from "lucide-react";
+import { Users, Search, AlertTriangle, Mail, Briefcase, Shield } from "lucide-react";
 import React, { useEffect, useState } from "react";
 import { Button } from "../atoms/Button";
 import { Input } from "../atoms/Input";
@@ -125,9 +115,7 @@ const ProfileCard: React.FC<ProfileCardProps> = ({ user, onEdit, onResetCode }) 
       />
 
       {/* Header with role badge */}
-
-      {/* Header with role badge */}
-      <div className="relative bg-gradient-to-br from-[var(--brand-mist)] to-white dark:from-gray-700 dark:to-gray-800 p-4 pb-2">
+      <div className="relative bg-gradient-to-br from-[var(--brand-mist)] to-white dark:from-gray-700 dark:to-gray-800 p-5 pb-3">
         {/* Role badge - prominently displayed */}
         <div className="absolute top-3 left-3">
           <div
@@ -139,56 +127,32 @@ const ProfileCard: React.FC<ProfileCardProps> = ({ user, onEdit, onResetCode }) 
         </div>
 
         {/* Avatar */}
-        <div className="w-20 h-20 mx-auto rounded-full bg-gradient-to-br from-[var(--brand-ink)] to-[var(--brand-slate)] flex items-center justify-center text-white text-2xl font-bold shadow-md">
+        <div className="w-24 h-24 mx-auto rounded-full bg-gradient-to-br from-[var(--brand-ink)] to-[var(--brand-slate)] flex items-center justify-center text-white text-2xl font-bold shadow-md">
           {getInitials()}
         </div>
 
         {/* Name */}
-        <h3 className="text-h3 font-semibold text-center mt-3 text-[var(--brand-ink)] dark:text-white truncate">
+        <h3 className="text-h3 font-semibold text-center mt-4 text-[var(--brand-ink)] dark:text-white line-clamp-2 break-words">
           {user.firstName} {user.lastName}
         </h3>
-        <p className="text-body text-gray-600 dark:text-gray-400 text-center text-sm truncate">
+        <p className="text-body text-gray-600 dark:text-gray-400 text-center text-sm line-clamp-1 break-words">
           {roleLabel}
         </p>
       </div>
 
       {/* Content */}
-      <CardContent className="space-y-3">
+      <CardContent className="px-5 pb-4 pt-3 space-y-2">
         {/* Email */}
         <div className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400">
           <Mail className="w-4 h-4 flex-shrink-0" />
           <span className="truncate">{user.email}</span>
         </div>
 
-        {/* Phone */}
-        {user.phone && (
-          <div className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400">
-            <Phone className="w-4 h-4 flex-shrink-0" />
-            <span className="truncate">{user.phone}</span>
-          </div>
-        )}
-
-        {/* Address */}
-        {(user.street || user.city) && (
-          <div className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400">
-            <MapPin className="w-4 h-4 flex-shrink-0" />
-            <span className="truncate">{[user.street, user.city].filter(Boolean).join(", ")}</span>
-          </div>
-        )}
-
         {/* Employment type */}
         {user.employmentType && (
           <div className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400">
             <Briefcase className="w-4 h-4 flex-shrink-0" />
             <span className="capitalize">{user.employmentType.replace("_", " ")}</span>
-          </div>
-        )}
-
-        {/* Start date */}
-        {user.startDate && (
-          <div className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400">
-            <Calendar className="w-4 h-4 flex-shrink-0" />
-            <span>Seit {new Date(user.startDate).toLocaleDateString("de-DE")}</span>
           </div>
         )}
 
