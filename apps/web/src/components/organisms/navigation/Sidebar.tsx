@@ -186,8 +186,7 @@ export function Sidebar() {
   const isExtended = user && (user.role === ROLES.GF || user.role === ROLES.PDL);
   const groups = isExtended ? EXTENDED_NAV_GROUPS : NAV_GROUPS;
 
-  const mandantName = activeTenant?.name || "Pflegedienst Sonne";
-  const mandantInitials = getMandantInitials(mandantName);
+  const mandantInitials = activeTenant?.name ? getMandantInitials(activeTenant.name) : "PS";
 
   const handleMouseEnter = () => {
     setIsExpanded(true);
@@ -236,7 +235,7 @@ export function Sidebar() {
         <div className="h-12 flex items-center justify-center border-b border-gray-200 dark:border-[var(--surface-overlay)]">
           <div
             className="w-8 h-8 rounded-md bg-[var(--brand-blue)] flex items-center justify-center text-white text-[10px] font-semibold cursor-pointer"
-            title={mandantName}
+            title={activeTenant?.name}
           >
             {mandantInitials}
           </div>
