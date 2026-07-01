@@ -25,6 +25,7 @@ import { VisitDragCard } from "./VisitDragCard";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { LayoutGrid, List } from "@/components/icons/lucide-compat";
 import { OraiDatePicker } from "@/components/ui/OraiDatePicker";
+import { CopyFromPreviousDay } from "./CopyFromPreviousDay/CopyFromPreviousDay";
 
 const UNPLANNED_ID = "unplanned";
 
@@ -57,6 +58,7 @@ export function PlanningBoard() {
     unassignVisit,
     reorderVisits,
     createTour,
+    refetch,
   } = usePlanningBoard(selectedDate);
 
   const sensors = useSensors(
@@ -192,6 +194,7 @@ export function PlanningBoard() {
           </div>
 
           <div className="flex items-center gap-2">
+            <CopyFromPreviousDay currentDateString={selectedDate} onCopySuccess={refetch} />
             <SegmentedControl
               aria-label="Ansicht umschalten"
               options={[
