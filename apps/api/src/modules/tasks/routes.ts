@@ -1,49 +1,50 @@
 import type { FastifyRequest, FastifyReply } from "fastify";
 import { z } from "zod";
-import { db, tasks, users, eq, and } from "@aivio/db";
+import { db, tasks, staff, eq, and } from "@orai/db";
 import { randomUUID } from "node:crypto";
 
 const CreateTaskSchema = z.object({
   title: z.string().min(1).max(255),
   description: z.string().optional(),
   dueDate: z.string().datetime().optional(),
-  assigneeUserId: z.string().optional(),
+  assigneeId: z.string().optional(),
+  type: z.enum(["reassessment_48h", "hkp_alert", "general"]).default("general"),
+  priority: z.enum(["low", "medium", "high", "urgent"]).default("medium"),
 });
 
 const UpdateTaskSchema = z.object({
   title: z.string().min(1).max(255).optional(),
   description: z.string().optional(),
   dueDate: z.string().datetime().optional().nullable(),
-  assigneeUserId: z.string().optional().nullable(),
-  status: z.enum(["open", "done"]).optional(),
+  assigneeId: z.string().optional().nullable(),
+  status: z.enum(["pending", "in_progress", "completed", "cancelled"]).optional(),
+  priority: z.enum(["low", "medium", "high", "urgent"]).optional(),
 });
 
 export async function registerTasksRoutes(fastify: any) {
-  // GET /api/v1/tasks — list tasks for current tenant (split by view)
+  // GET /api/v1/tasks — list tasks for current tenant
   fastify.get(
     "/api/v1/tasks",
     {
       onRequest: [fastify.authenticate],
       schema: {
-        description: "List tasks: inbox (assigned to me) + outbox (created by me)",
+        description: "List tasks for current tenant",
         tags: ["Tasks"],
         querystring: {
           type: "object",
           properties: {
-            view: { type: "string", enum: ["inbox", "outbox", "all"] },
+            status: { type: "string", enum: ["pending", "in_progress", "completed", "cancelled"] },
           },
         },
       },
     },
     async (request: FastifyRequest, reply: FastifyReply) => {
-      const { tenantId, id: userId } = request.user as any;
-      const view = (request.query as any).view ?? "all";
+      const { tenantId } = request.user as any;
+      const { status } = request.query as any;
 
       let whereClause: ReturnType<typeof eq> | ReturnType<typeof and>;
-      if (view === "inbox") {
-        whereClause = and(eq(tasks.tenantId, tenantId), eq(tasks.assigneeUserId, userId));
-      } else if (view === "outbox") {
-        whereClause = and(eq(tasks.tenantId, tenantId), eq(tasks.createdByUserId, userId));
+      if (status) {
+        whereClause = and(eq(tasks.tenantId, tenantId), eq(tasks.status, status));
       } else {
         whereClause = eq(tasks.tenantId, tenantId);
       }
@@ -55,15 +56,16 @@ export async function registerTasksRoutes(fastify: any) {
           description: tasks.description,
           dueDate: tasks.dueDate,
           status: tasks.status,
-          assigneeUserId: tasks.assigneeUserId,
-          createdByUserId: tasks.createdByUserId,
+          type: tasks.type,
+          priority: tasks.priority,
+          assigneeId: tasks.assigneeId,
           createdAt: tasks.createdAt,
           updatedAt: tasks.updatedAt,
-          assigneeFirstName: users.firstName,
-          assigneeLastName: users.lastName,
+          assigneeFirstName: staff.firstName,
+          assigneeLastName: staff.lastName,
         })
         .from(tasks)
-        .leftJoin(users, eq(tasks.assigneeUserId, users.id))
+        .leftJoin(staff, eq(tasks.assigneeId, staff.id))
         .where(whereClause)
         .orderBy(tasks.createdAt);
 
@@ -86,21 +88,22 @@ export async function registerTasksRoutes(fastify: any) {
             title: { type: "string", minLength: 1, maxLength: 255 },
             description: { type: "string" },
             dueDate: { type: "string", format: "date-time" },
-            assigneeUserId: { type: "string" },
+            assigneeId: { type: "string" },
+            type: { type: "string", enum: ["reassessment_48h", "hkp_alert", "general"] },
+            priority: { type: "string", enum: ["low", "medium", "high", "urgent"] },
           },
         },
       },
     },
     async (request: FastifyRequest, reply: FastifyReply) => {
-      const { tenantId, id: userId } = request.user as any;
+      const { tenantId } = request.user as any;
       const body = CreateTaskSchema.parse(request.body);
 
-      // Verify assignee belongs to same tenant if provided
-      if (body.assigneeUserId) {
+      if (body.assigneeId) {
         const [assignee] = await db
-          .select({ id: users.id })
-          .from(users)
-          .where(and(eq(users.id, body.assigneeUserId), eq(users.tenantId, tenantId)));
+          .select({ id: staff.id })
+          .from(staff)
+          .where(and(eq(staff.id, body.assigneeId), eq(staff.tenantId, tenantId)));
         if (!assignee) {
           return reply.code(400).send({ error: "Assignee not found in tenant" });
         }
@@ -114,9 +117,10 @@ export async function registerTasksRoutes(fastify: any) {
           title: body.title,
           description: body.description,
           dueDate: body.dueDate ? new Date(body.dueDate) : undefined,
-          assigneeUserId: body.assigneeUserId,
-          createdByUserId: userId,
-          status: "open",
+          assigneeId: body.assigneeId,
+          type: body.type,
+          priority: body.priority,
+          status: "pending",
         })
         .returning();
 
@@ -130,7 +134,7 @@ export async function registerTasksRoutes(fastify: any) {
     {
       onRequest: [fastify.authenticate],
       schema: {
-        description: "Update a task (owner or assignee only)",
+        description: "Update a task",
         tags: ["Tasks"],
         params: {
           type: "object",
@@ -140,7 +144,7 @@ export async function registerTasksRoutes(fastify: any) {
       },
     },
     async (request: FastifyRequest, reply: FastifyReply) => {
-      const { tenantId, id: userId } = request.user as any;
+      const { tenantId } = request.user as any;
       const { id } = request.params as { id: string };
 
       const [existing] = await db
@@ -149,11 +153,6 @@ export async function registerTasksRoutes(fastify: any) {
         .where(and(eq(tasks.id, id), eq(tasks.tenantId, tenantId)));
 
       if (!existing) return reply.code(404).send({ error: "Task not found" });
-
-      // Only creator or assignee may update
-      if (existing.createdByUserId !== userId && existing.assigneeUserId !== userId) {
-        return reply.code(403).send({ error: "Not authorized to update this task" });
-      }
 
       const body = UpdateTaskSchema.parse(request.body);
 
@@ -165,8 +164,9 @@ export async function registerTasksRoutes(fastify: any) {
           ...(body.dueDate !== undefined && {
             dueDate: body.dueDate ? new Date(body.dueDate) : null,
           }),
-          ...(body.assigneeUserId !== undefined && { assigneeUserId: body.assigneeUserId }),
+          ...(body.assigneeId !== undefined && { assigneeId: body.assigneeId }),
           ...(body.status !== undefined && { status: body.status }),
+          ...(body.priority !== undefined && { priority: body.priority }),
           updatedAt: new Date(),
         })
         .where(eq(tasks.id, id))
@@ -182,7 +182,7 @@ export async function registerTasksRoutes(fastify: any) {
     {
       onRequest: [fastify.authenticate],
       schema: {
-        description: "Delete a task (creator only)",
+        description: "Delete a task",
         tags: ["Tasks"],
         params: {
           type: "object",
@@ -192,7 +192,7 @@ export async function registerTasksRoutes(fastify: any) {
       },
     },
     async (request: FastifyRequest, reply: FastifyReply) => {
-      const { tenantId, id: userId } = request.user as any;
+      const { tenantId } = request.user as any;
       const { id } = request.params as { id: string };
 
       const [existing] = await db
@@ -201,22 +201,19 @@ export async function registerTasksRoutes(fastify: any) {
         .where(and(eq(tasks.id, id), eq(tasks.tenantId, tenantId)));
 
       if (!existing) return reply.code(404).send({ error: "Task not found" });
-      if (existing.createdByUserId !== userId) {
-        return reply.code(403).send({ error: "Only the creator may delete a task" });
-      }
 
       await db.delete(tasks).where(eq(tasks.id, id));
       return reply.code(204).send();
     }
   );
 
-  // GET /api/v1/tasks/assignable-users — list users in tenant for assignment dropdown
+  // GET /api/v1/tasks/assignable-staff — list staff in tenant for assignment dropdown
   fastify.get(
-    "/api/v1/tasks/assignable-users",
+    "/api/v1/tasks/assignable-staff",
     {
       onRequest: [fastify.authenticate],
       schema: {
-        description: "List users in tenant for task assignment",
+        description: "List staff in tenant for task assignment",
         tags: ["Tasks"],
       },
     },
@@ -225,13 +222,12 @@ export async function registerTasksRoutes(fastify: any) {
 
       const rows = await db
         .select({
-          id: users.id,
-          firstName: users.firstName,
-          lastName: users.lastName,
-          role: users.role,
+          id: staff.id,
+          firstName: staff.firstName,
+          lastName: staff.lastName,
         })
-        .from(users)
-        .where(and(eq(users.tenantId, tenantId), eq(users.active, true)));
+        .from(staff)
+        .where(eq(staff.tenantId, tenantId));
 
       return reply.send(rows);
     }
