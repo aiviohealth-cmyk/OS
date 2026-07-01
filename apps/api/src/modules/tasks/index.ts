@@ -1,8 +1,8 @@
 import type { FastifyInstance } from "fastify";
+import { registerTasksRoutes } from "./routes.js";
 
 async function tasksModule(fastify: FastifyInstance) {
-  // Tasks module - service only, no routes yet
-  fastify.log.info("Tasks module loaded");
+  await registerTasksRoutes(fastify);
 }
 
 export default tasksModule;
