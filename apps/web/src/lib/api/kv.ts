@@ -20,6 +20,23 @@ export type UnitType = "stunde" | "einsatz" | "monat" | "einheit";
 
 export type Frequency = "daily" | "weekly" | "as_needed";
 
+// ─── DSGVO Annex Types ───────────────────────────────────────────────────────
+
+export type AnnexType = "a" | "b" | "c" | "d";
+
+export type AnnexStatus = "pending" | "signed" | "revoked";
+
+export interface ContractAnnex {
+  id: string;
+  contractId: string;
+  annexType: AnnexType;
+  status: AnnexStatus;
+  signedAt?: string;
+  revokedAt?: string;
+  signerName?: string;
+  deviceInfo?: string;
+}
+
 // ─── Domain Types ─────────────────────────────────────────────────────────────
 
 export interface EstimateItem {
@@ -292,6 +309,15 @@ export async function generateTours(contractId: string): Promise<void> {
 
 export function getContractPdfUrl(id: string): string {
   return `${process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001"}/v1/kv/contracts/${id}/pdf`;
+}
+
+// DSGVO Annexes
+export async function listAnnexes(contractId: string): Promise<ContractAnnex[]> {
+  return apiClient.get<ContractAnnex[]>(`/v1/kv/contracts/${contractId}/annexes`);
+}
+
+export async function revokeAnnex(contractId: string, annexType: AnnexType): Promise<void> {
+  return apiClient.post<void>(`/v1/kv/contracts/${contractId}/annexes/${annexType}/revoke`, {});
 }
 
 // Leistungsnachweise
