@@ -32,6 +32,11 @@
   /* Sidebar Width - BG v1.0.11 D1: 240px → 260px */
   --sidebar-width: 260px;
 
+  /* Sidebar Spacing Tokens — BG v2.0.3 */
+  --sidebar-section-padding: 12px;
+  --sidebar-item-spacing: 6px;
+  --sidebar-group-spacing: 8px;
+
   /* Elevation Tokens — Brand Guide v1.0.16 Kap.13: 3-level system */
   --elev-0: none;
   --elev-1: 0 1px 2px rgba(10, 10, 15, 0.05);
@@ -139,8 +144,8 @@
   --form-placeholder: var(--gray-500);
   --form-ring: var(--brand-ink);
   --toggle-track-on: #16a34a;
-  --toggle-track-off: var(--gray-300);
-  --toggle-thumb: var(--white);
+  --toggle-track-off: #cbd5e1;
+  --toggle-thumb: #ffffff;
 
   /* KPI Card — BG v1.0.11: 8px radius, 12px (4px-grid) padding */
   --radius-kpi-card: 8px;
