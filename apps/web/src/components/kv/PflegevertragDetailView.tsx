@@ -7,6 +7,7 @@ import type { PflegevertragFull, SignerRole } from "@/lib/api/kv";
 import { useRouter } from "next/navigation";
 import type React from "react";
 import { useCallback, useEffect, useState } from "react";
+import { EinwilligungsAuditTrail } from "./EinwilligungsAuditTrail";
 import { PflegevertragStatusBadge } from "./PflegevertragStatusBadge";
 import { SignatureCapture } from "./SignatureCapture";
 import { SignatureCard } from "./SignatureCard";
@@ -254,6 +255,8 @@ export const PflegevertragDetailView: React.FC<PflegevertragDetailViewProps> = (
             )}
           </CardContent>
         </Card>
+
+        <EinwilligungsAuditTrail contractId={id} />
 
         {/* Actions */}
         <div className="space-y-2">
