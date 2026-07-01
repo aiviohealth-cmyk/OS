@@ -1,7 +1,7 @@
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
-import { createTenantDb, asTenantId, tours, visits, patients, staff } from "@aivio/db";
-import { and, eq, isNull, inArray } from "@aivio/db";
+import { createTenantDb, asTenantId, tours, visits, patients, staff } from "@orai/db";
+import { and, eq, isNull, inArray } from "@orai/db";
 
 const copyFromDateSchema = z.object({
   targetDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "targetDate must be YYYY-MM-DD"),
