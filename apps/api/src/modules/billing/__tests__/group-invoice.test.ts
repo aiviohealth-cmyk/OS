@@ -250,10 +250,7 @@ describe("groupInvoiceService", () => {
     });
 
     it("throws when group has no tenants with billing_invoice_target=group", async () => {
-      const [emptyGroup] = await db
-        .insert(tenantGroups)
-        .values({ name: "Empty Group" })
-        .returning();
+      const [emptyGroup] = await db.insert(holdings).values({ name: "Empty Group" }).returning();
 
       try {
         await expect(groupInvoiceService.generate(emptyGroup!.id, "2026-04")).rejects.toThrow(

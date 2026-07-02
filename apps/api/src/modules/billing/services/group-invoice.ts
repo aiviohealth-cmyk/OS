@@ -27,13 +27,13 @@ function generateInvoiceNumber(period: YearMonth, sequence: number): string {
   return `SRGR-${period.replace("-", "")}-${seq}`;
 }
 
-export const holdingInvoiceService = {
-  async generate(holdingId: string, period: YearMonth, tenantIds?: string[]): Promise<HoldingInvoice> {
-    const [holding] = await db
-      .select()
-      .from(holdings)
-      .where(eq(holdings.id, holdingId))
-      .limit(1);
+export const groupInvoiceService = {
+  async generate(
+    holdingId: string,
+    period: YearMonth,
+    tenantIds?: string[]
+  ): Promise<HoldingInvoice> {
+    const [holding] = await db.select().from(holdings).where(eq(holdings.id, holdingId)).limit(1);
 
     if (!holding) throw new Error(`Holding ${holdingId} not found`);
 
@@ -100,7 +100,7 @@ export const holdingInvoiceService = {
     const existingCount = Number((countRows as any[])[0]?.seq ?? 0);
     const invoiceNumber = generateInvoiceNumber(period, existingCount + 1);
     const invoiceDate = endDate;
-    const billedToAddress = group.holdingAddress as Record<string, unknown> | null;
+    const billedToAddress = holding.holdingAddress as Record<string, unknown> | null;
 
     const [inv] = await db
       .insert(invoices)
@@ -114,7 +114,7 @@ export const holdingInvoiceService = {
         holdingId,
         billedToAddress: {
           ...billedToAddress,
-          name: group.holdingName ?? group.name,
+          name: holding.holdingName ?? holding.name,
           lineItems,
         },
       })
@@ -123,7 +123,7 @@ export const holdingInvoiceService = {
     return {
       id: inv.id,
       invoiceNumber: inv.invoiceNumber,
-      groupId,
+      groupId: holdingId,
       period,
       invoiceDate,
       billedToAddress,
