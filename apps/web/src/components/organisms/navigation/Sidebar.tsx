@@ -246,7 +246,7 @@ export function Sidebar() {
           <div key={group.label}>
             {/* Group label — always rendered, invisible in collapsed as height placeholder */}
             <h3
-              className={`px-[var(--sidebar-section-padding)] mb-[var(--sidebar-group-spacing)] text-[10px] font-semibold text-[var(--section-header-text)] uppercase tracking-wider h-[24px] flex items-center ${index > 0 ? "mt-4" : "mt-0"} ${!isExpanded ? "invisible" : ""}`}
+              className={`px-[var(--sidebar-section-padding)] mb-[var(--sidebar-group-spacing)] text-[10px] font-semibold text-[var(--section-header-text)] uppercase tracking-wider h-[24px] flex items-center ${index > 0 ? "mt-4" : "mt-0"}`}
             >
               {group.label}
             </h3>
