@@ -217,7 +217,7 @@ export function Sidebar() {
   return (
     <aside
       className="h-screen sticky top-0 bg-white dark:bg-[var(--surface-raised)] border-r border-gray-200 dark:border-[var(--surface-overlay)] flex flex-col shrink-0 overflow-hidden transition-all duration-200"
-      style={{ width: isExpanded ? "240px" : "64px" }}
+      style={{ width: isExpanded ? "var(--sidebar-width)" : "64px" }}
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
     >
