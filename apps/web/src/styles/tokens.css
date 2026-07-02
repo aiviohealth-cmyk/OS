@@ -323,7 +323,7 @@
   --danger-zone-border: #7f1d1d;
 
   --toggle-track-on: var(--text-primary-dark); /* BG v2.0.4: light track on dark surface */
-  --toggle-thumb: var(--brand-ink);            /* BG v2.0.4: dark thumb on light track */
+  --toggle-thumb: var(--brand-ink); /* BG v2.0.4: dark thumb on light track */
 
   /* Status-Pill-Tint-System Dark Mode (BG v1.0.23 Δ1) */
   --status-success-bg-dark: #14532d;
