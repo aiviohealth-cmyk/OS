@@ -59,7 +59,7 @@ export async function reportsRoutes(fastify: FastifyInstance) {
 
       const { groupId } = request.query;
 
-      const membership = await tenantGroupsService.getUserMembership(user.id, groupId);
+      const membership = await holdingsService.getUserMembership(user.id, groupId);
       if (!membership) return reply.status(403).send({ error: "Not a group member" });
 
       await setGroupContext(groupId, user.id);
