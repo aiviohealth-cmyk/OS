@@ -1,0 +1,38 @@
+# CODEOWNERS — Aivio Platform (GRAAAAAA-9233)
+#
+# These rules define who must review PRs touching critical files.
+# GitHub automatically requests a review from the listed owner(s) when a PR
+# modifies a matching path.
+#
+# Branch Protection must have "Require review from Code Owners" enabled
+# for this file to enforce reviews. (See GRAAAAAA-9233 for setup notes.)
+#
+# Format: <pattern>  <owner(s)>
+# Owners can be GitHub usernames (@user) or org teams (@org/team).
+# The last matching rule wins.
+
+# === CTO mandatory review: Auth module ===
+# Auth is security-critical. Any change to auth routes, services, or middleware
+# requires CTO sign-off. Root cause: PR #1346 silently deleted 374 lines (GRAAAAAA-9045).
+/apps/api/src/modules/auth/**                   @aiviohealth-cmyk/cto-review
+
+# === CTO mandatory review: All API route files ===
+# Route registration files define the API contract. Accidental deletion of a route
+# removes functionality without a type error or test failure.
+/apps/api/src/modules/*/routes/**               @aiviohealth-cmyk/cto-review
+
+# === CTO mandatory review: Auth middleware ===
+/apps/api/src/middleware/**                      @aiviohealth-cmyk/cto-review
+
+# === CTO mandatory review: CI/CD workflows ===
+# Changes to CI configuration must be reviewed by CTO to prevent security
+# bypasses or regressions in the gate pipeline.
+/.github/workflows/**                           @aiviohealth-cmyk/cto-review
+/.github/api-route-inventory.txt                @aiviohealth-cmyk/cto-review
+/.github/CODEOWNERS                             @aiviohealth-cmyk/cto-review
+/.github/scripts/**                             @aiviohealth-cmyk/cto-review
+
+# === CTO mandatory review: DB schema & migrations ===
+# Schema changes affect all tenants and can cause data loss if incorrect.
+/packages/db/src/schema/**                      @aiviohealth-cmyk/cto-review
+/packages/db/drizzle/**                         @aiviohealth-cmyk/cto-review

@@ -277,6 +277,73 @@ const REPAIR_SQL = [
   // doctors_directory trigger to auto-update search_vector on changes
   "CREATE OR REPLACE FUNCTION doctors_directory_search_vector_update() RETURNS trigger AS $$ BEGIN NEW.search_vector := setweight(to_tsvector('german', coalesce(NEW.nachname, '') || ' ' || coalesce(NEW.vorname, '') || ' ' || coalesce(NEW.fachgebiet, '') || ' ' || coalesce(NEW.city, '') || ' ' || coalesce(NEW.praxis_name, '')), 'A'); RETURN NEW; END $$ LANGUAGE plpgsql",
   "CREATE TRIGGER doctors_directory_search_vector_trigger BEFORE INSERT OR UPDATE ON doctors_directory FOR EACH ROW EXECUTE FUNCTION doctors_directory_search_vector_update()",
+  // gkv_directory seed — idempotent insert of all major Kassen (GRAAAAAA-8727)
+  // seed-demo.ts skips if ANY entry exists, so staging may have stale/incomplete data from old seed runs
+  `INSERT INTO gkv_directory (name, type, active)
+   SELECT t.name, t.type, true
+   FROM (VALUES
+     ('AOK Bayern','AOK'),
+     ('AOK Rheinland/Hamburg','AOK'),
+     ('AOK NordWest','AOK'),
+     ('AOK Nordost','AOK'),
+     ('AOK Baden-Württemberg','AOK'),
+     ('AOK Sachsen-Anhalt','AOK'),
+     ('AOK PLUS','AOK'),
+     ('AOK Hessen','AOK'),
+     ('AOK Niedersachsen','AOK'),
+     ('Techniker Krankenkasse','TK'),
+     ('Barmer','Barmer'),
+     ('DAK-Gesundheit','DAK'),
+     ('KKH – Kaufmännische Krankenkasse','KKH'),
+     ('HEK – Hanseatische Krankenkasse','HEK'),
+     ('IKK Classic','IKK'),
+     ('IKK Südwest','IKK'),
+     ('BKK VBU','BKK'),
+     ('BIG direkt gesund','BIG'),
+     ('hkk – Handelskrankenkasse','hkk'),
+     ('Pronova BKK','BKK'),
+     ('Siemens BKK','BKK'),
+     ('Bosch BKK','BKK'),
+     ('mhplus BKK','BKK'),
+     ('vivida BKK','BKK'),
+     ('Audi BKK','BKK'),
+     ('BKK firmus','BKK'),
+     ('energie-BKK','BKK'),
+     ('Debeka BKK','BKK'),
+     ('Knappschaft','Knappschaft'),
+     ('KNAPPSCHAFT','Knappschaft')
+   ) AS t(name, type)
+   WHERE NOT EXISTS (SELECT 1 FROM gkv_directory WHERE gkv_directory.name = t.name)`,
+  // doctors_directory seed — idempotent NRW demo doctors (GRAAAAAA-8727)
+  // lanr is UNIQUE so ON CONFLICT DO NOTHING is safe; adds missing doctors without touching existing ones
+  `INSERT INTO doctors_directory (lanr, bsnr, vorname, nachname, fachgebiet, praxis_name, street, postal_code, city, phone, bundesland)
+   VALUES
+     ('123456789','987654321','Michael','Schmidt','Allgemeinmedizin','Gemeinschaftspraxis am Markt','Marktstraße 15','40210','Düsseldorf','+49 211 1234567','NRW'),
+     ('234567890','876543210','Anna','Müller','Pädiatrie','Kinderarztpraxis Müller','Berliner Allee 42','40212','Düsseldorf','+49 211 2345678','NRW'),
+     ('345678901','765432109','Thomas','Weber','Orthopädie','Orthopädie am Rhein','Königsallee 88','40215','Düsseldorf','+49 211 3456789','NRW'),
+     ('456789012','654321098','Sabine','Wagner','Gynäkologie','Frauenarztpraxis Wagner','Schadowstraße 23','40211','Düsseldorf','+49 211 4567890','NRW'),
+     ('567890123','543210987','Peter','Becker','Kardiologie','Herzzentrum Düsseldorf','Moorenstraße 5','40225','Düsseldorf','+49 211 5678901','NRW'),
+     ('678901234','432109876','Claudia','Hoffmann','Dermatologie','Hautarztpraxis Hoffmann','Friedrichstraße 67','40217','Düsseldorf','+49 211 6789012','NRW'),
+     ('789012345','321098765','Martin','Schulz','HNO','HNO-Praxis Schulz','Oststraße 34','40211','Düsseldorf','+49 211 7890123','NRW'),
+     ('890123456','210987654','Julia','Fischer','Neurologie','Neurologie Fischer','Graf-Adolf-Straße 12','40210','Düsseldorf','+49 211 8901234','NRW'),
+     ('901234567','109876543','Andreas','Klein','Psychiatrie','Psychiatrische Praxis Klein','Bastionstraße 8','40213','Düsseldorf','+49 211 9012345','NRW'),
+     ('112233445','098765432','Stefanie','Richter','Allgemeinmedizin','Hausarztpraxis Richter','Ackerstraße 56','40233','Düsseldorf','+49 211 0123456','NRW'),
+     ('223344556','887766554','Markus','Zimmermann','Urologie','Urologie Zimmermann','Erkrather Straße 102','40233','Düsseldorf','+49 211 1122334','NRW'),
+     ('334455667','776655443','Nicole','Braun','Augenheilkunde','Augenarztpraxis Braun','Volmerswerter Straße 23','40219','Düsseldorf','+49 211 2233445','NRW'),
+     ('445556677','665544332','Frank','Krüger','Chirurgie','Chirurgie Krüger','Münsterstraße 78','40476','Düsseldorf','+49 211 3344556','NRW'),
+     ('556667788','554433221','Kerstin','Lehmann','Gastroenterologie','Magen-Darm-Praxis Lehmann','Luegallee 45','40545','Düsseldorf','+49 211 4455667','NRW'),
+     ('667778899','443322110','Ralf','Scholz','Radiologie','Radiologie Scholz','Theodor-Heuss-Allee 33','40472','Düsseldorf','+49 211 5566778','NRW'),
+     ('778889900','332211009','Monika','Hartmann','Endokrinologie','Endokrinologie Hartmann','Kaiserswerther Straße 112','40474','Düsseldorf','+49 211 6677889','NRW'),
+     ('889990011','221100998','Dirk','Werner','Sportmedizin','Sportmedizin Werner','Am Hülserhof 18','40472','Düsseldorf','+49 211 7788990','NRW'),
+     ('990001122','110099887','Birgit','Koch','Pneumologie','Lungenfacharzt Koch','Roßstraße 1','40476','Düsseldorf','+49 211 8899001','NRW'),
+     ('101112131','009988776','Holger','Vogel','Allgemeinmedizin','Praxis Vogel','Hansaallee 67','40549','Düsseldorf','+49 211 9900112','NRW'),
+     ('202122232','998877665','Silvia','Bergmann','Diabetologie','Diabetes-Zentrum Bergmann','Rather Straße 34','40476','Düsseldorf','+49 211 0011223','NRW'),
+     ('303132333','887766554','Jürgen','Fuchs','Nuklearmedizin','Nuklearmedizin Fuchs','Universitätsstraße 1','40225','Düsseldorf','+49 211 1122335','NRW'),
+     ('404142434','776655443','Petra','Groß','Mikrobiologie','Labor Groß','Moorenstraße 12','40225','Düsseldorf','+49 211 2233446','NRW'),
+     ('505152535','665544332','Wolfgang','Jung','Onkologie','Onkologie Jung','Südring 15','40225','Düsseldorf','+49 211 3344557','NRW'),
+     ('606162636','554433221','Angelika','Lange','Rheumatologie','Rheumatologie Lange','Klever Straße 89','40477','Düsseldorf','+49 211 4455668','NRW'),
+     ('707172737','443322110','Bernd','Schmitt','Notfallmedizin','Notfallpraxis Schmitt','Brehmstraße 5','40477','Düsseldorf','+49 211 5566779','NRW')
+   ON CONFLICT (lanr) DO NOTHING`,
 ];
 
 export async function runMigrations(connectionString: string): Promise<void> {

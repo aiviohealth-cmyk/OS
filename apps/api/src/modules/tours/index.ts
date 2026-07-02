@@ -1,6 +1,7 @@
 import type { FastifyInstance } from "fastify";
 import { autoAssignRoutes } from "./routes/auto-assign.js";
 import { registerCareContinuityRoutes } from "./routes/care-continuity.js";
+import { copyFromDateRoutes } from "./routes/copy-from-date.js";
 import logbookRoutes from "./routes/logbook.js";
 import { sseRoutes } from "./routes/sse.js";
 import { toursRoutes } from "./routes/tours.js";
@@ -18,6 +19,7 @@ export async function registerToursModule(fastify: FastifyInstance) {
     await sseRoutes(instance);
     // Auto-assign route registered before /:id route to avoid route conflicts
     await autoAssignRoutes(instance);
+    await copyFromDateRoutes(instance);
     await toursRoutes(instance);
     await tourVersionsRoutes(instance);
     await visitsRoutes(instance);

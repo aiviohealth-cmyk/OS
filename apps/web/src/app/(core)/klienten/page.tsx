@@ -1672,6 +1672,7 @@ function AbrechnungSection({
   onToggle?: () => void;
   onSave: (patch: Partial<Klient>) => void;
 }) {
+  const router = useRouter();
   const [localEditing, setLocalEditing] = useState(false);
   const [localData, setLocalData] = useState({
     krankenkasse: localKlient.krankenkasse ?? "",
@@ -1723,8 +1724,14 @@ function AbrechnungSection({
       }
 
       const result = await response.json();
-      onSave(result.data ? { ...result.data, krankenkasse: localData.krankenkasse } : localData);
+      onSave({
+        krankenkasse: localData.krankenkasse,
+        versicherungsnr: localData.versicherungsnr,
+        pflegeGrad: localData.pflegeGrad,
+        kostentraegerSelbstanteil: localData.kostentraegerSelbstanteil,
+      });
       setLocalEditing(false);
+      router.refresh();
     } catch (error) {
       console.error("Failed to save billing info:", error);
       setSaveError(

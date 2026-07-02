@@ -138,9 +138,6 @@ const NAV_GROUPS: NavGroup[] = [
   },
 ];
 
-// Groups that need separators after them (in collapsed mode)
-const GROUPS_WITH_SEPARATOR = ["ÜBERSICHT", "PFLEGE", "PLANUNG"];
-
 const EXTENDED_NAV_GROUPS: NavGroup[] = [
   ...NAV_GROUPS.slice(0, 3),
   {
@@ -186,8 +183,8 @@ export function Sidebar() {
   const isExtended = user && (user.role === ROLES.GF || user.role === ROLES.PDL);
   const groups = isExtended ? EXTENDED_NAV_GROUPS : NAV_GROUPS;
 
-  const mandantName = activeTenant?.name || "Pflegedienst";
-  const mandantInitials = getMandantInitials(mandantName);
+  const mandantName = activeTenant?.name ?? "Pflegedienst";
+  const mandantInitials = activeTenant?.name ? getMandantInitials(activeTenant.name) : "PS";
 
   const handleMouseEnter = () => {
     setIsExpanded(true);
@@ -229,13 +226,13 @@ export function Sidebar() {
 
       {/* Mandant section — expanded: HierarchyDropdown; collapsed: avatar (32px) */}
       {isExpanded ? (
-        <div className="px-2 pb-2 border-b border-gray-200 dark:border-[var(--surface-overlay)]">
+        <div className="px-3 pb-2 border-b border-gray-200 dark:border-[var(--surface-overlay)]">
           <HierarchyDropdown />
         </div>
       ) : (
         <div className="h-12 flex items-center justify-center border-b border-gray-200 dark:border-[var(--surface-overlay)]">
           <div
-            className="w-8 h-8 rounded-md bg-[var(--brand-blue)] flex items-center justify-center text-white text-[10px] font-semibold cursor-pointer"
+            className="w-8 h-8 rounded-md bg-gray-200 dark:bg-gray-700 flex items-center justify-center text-gray-900 dark:text-white text-[10px] font-semibold cursor-pointer"
             title={mandantName}
           >
             {mandantInitials}
@@ -247,14 +244,12 @@ export function Sidebar() {
       <nav className="flex-1 overflow-y-auto scrollbar-thin scrollbar-thumb-gray-400 dark:scrollbar-thumb-gray-600 scrollbar-track-transparent py-3">
         {groups.map((group, index) => (
           <div key={group.label}>
-            {/* Group label - only visible when expanded */}
-            {isExpanded && (
-              <h3
-                className={`px-[var(--sidebar-section-padding)] mb-[var(--sidebar-group-spacing)] text-[10px] font-semibold text-[var(--section-header-text)] uppercase tracking-wider ${index > 0 ? "mt-4" : "mt-0"}`}
-              >
-                {group.label}
-              </h3>
-            )}
+            {/* Group label — always rendered, invisible in collapsed as height placeholder */}
+            <h3
+              className={`px-[var(--sidebar-section-padding)] mb-[var(--sidebar-group-spacing)] text-[10px] font-semibold text-[var(--section-header-text)] uppercase tracking-wider h-[24px] flex items-center ${index > 0 ? "mt-4" : "mt-0"} ${!isExpanded ? "invisible" : ""}`}
+            >
+              {group.label}
+            </h3>
             <ul>
               {group.items.map((item) => {
                 const active = isActive(pathname, item.href, item.exact ?? false);
@@ -265,22 +260,22 @@ export function Sidebar() {
                       aria-current={active ? "page" : undefined}
                       aria-label={item.label}
                       title={!isExpanded ? item.label : undefined}
-                      className={`relative flex items-center gap-3 transition-colors focus-visible:outline-2 focus-visible:outline-[var(--brand-blue)] focus-visible:outline-offset-2 focus-visible:rounded-sm ${
+                      className={`relative flex items-center gap-3 transition-colors focus-visible:outline-2 focus-visible:outline-[var(--brand-ink)] focus-visible:outline-offset-2 focus-visible:rounded-sm ${
                         isExpanded
-                          ? "h-9 px-[var(--sidebar-section-padding)] py-[var(--sidebar-item-spacing)]"
+                          ? "h-11 px-[var(--sidebar-section-padding)] py-[var(--sidebar-item-spacing)]"
                           : "justify-center px-0 min-h-[44px] py-1.5"
                       } ${
                         active
-                          ? "bg-[var(--brand-blue)]/10 text-[var(--brand-blue)] dark:text-[var(--brand-blue)] border-l-[3px] border-[var(--brand-blue)]"
+                          ? "bg-[var(--brand-mist)] text-[var(--brand-ink)] dark:text-[var(--text-primary)] border-l-[3px] border-[var(--brand-ink)] dark:border-[var(--text-primary)]"
                           : "text-[var(--text-secondary)] dark:text-[var(--gray-500)] hover:bg-[var(--brand-mist)] dark:hover:bg-[var(--surface-overlay)] border-l-[3px] border-transparent"
                       }`}
                     >
                       {!isExpanded && active && (
-                        <span className="absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-8 bg-[var(--brand-blue)] rounded-r" />
+                        <span className="absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-8 bg-[var(--brand-ink)] dark:bg-[var(--text-primary)] rounded-r" />
                       )}
                       {item.icon && (
                         <span
-                          className={`${!isExpanded ? "mx-auto" : ""} ${isExpanded ? "[\\&>svg]:w-[18px] [\\&>svg]:h-[18px]" : ""} ${active ? "text-[var(--brand-blue)]" : ""}`}
+                          className={`${!isExpanded ? "mx-auto" : ""} ${isExpanded ? "[\\&>svg]:w-[18px] [\\&>svg]:h-[18px]" : ""} ${active ? "text-[var(--brand-ink)] dark:text-[var(--text-primary)]" : ""}`}
                         >
                           {item.icon}
                         </span>
@@ -291,10 +286,6 @@ export function Sidebar() {
                 );
               })}
             </ul>
-            {/* Separator after group if needed (collapsed mode only) */}
-            {!isExpanded && GROUPS_WITH_SEPARATOR.includes(group.label) && (
-              <div className="mx-3 my-3 border-t border-neutral-200" aria-hidden="true" />
-            )}
           </div>
         ))}
       </nav>

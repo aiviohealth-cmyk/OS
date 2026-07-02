@@ -367,12 +367,16 @@ const TARGET_COUNT = 1500;
 const doctorsData = Array.from({ length: TARGET_COUNT }, (_, i) => generateDoctor(i));
 
 export async function seedDoctorsDirectory() {
-  const existing = await db.select({ id: doctorsDirectory.id }).from(doctorsDirectory).limit(1);
-  if (existing.length > 0) {
-    console.log("Doctors directory already seeded, skipping");
-    return;
+  // Insert in batches of 100 using ON CONFLICT DO NOTHING on lanr (UNIQUE constraint).
+  // Idempotent: existing doctors are skipped, missing ones are added.
+  // Previously the function skipped entirely when ANY entry existed, leaving staging
+  // with stale/incomplete data after schema reseeds (GRAAAAAA-8727).
+  const BATCH = 100;
+  for (let i = 0; i < doctorsData.length; i += BATCH) {
+    await db
+      .insert(doctorsDirectory)
+      .values(doctorsData.slice(i, i + BATCH))
+      .onConflictDoNothing();
   }
-
-  await db.insert(doctorsDirectory).values(doctorsData);
-  console.log(`Seeded ${doctorsData.length} doctors directory entries`);
+  console.log(`doctors_directory: ${doctorsData.length} rows upserted (ON CONFLICT DO NOTHING)`);
 }
