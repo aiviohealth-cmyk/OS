@@ -24,22 +24,22 @@ export async function groupInvoiceRoutes(fastify: FastifyInstance) {
       const user = request.user;
       if (!user) return reply.status(401).send({ error: "Unauthorized" });
 
-    const { holdingId, period, tenantIds } = request.body as {
-      holdingId: string;
-      period: string;
-      tenantIds?: string[];
-    };
+      const { holdingId, period, tenantIds } = request.body as {
+        holdingId: string;
+        period: string;
+        tenantIds?: string[];
+      };
 
-    const membership = await holdingsService.getUserMembership(user.id, holdingId);
+      const membership = await holdingsService.getUserMembership(user.id, holdingId);
       if (!membership?.roles.some((r) => ["group_admin", "admin"].includes(r))) {
         return reply.status(403).send({ error: "Requires group_admin role" });
       }
 
-    const invoice = await groupInvoiceService.generate(
-      holdingId,
-      period as `${number}-${string}`,
-      tenantIds
-    );
+      const invoice = await groupInvoiceService.generate(
+        holdingId,
+        period as `${number}-${string}`,
+        tenantIds
+      );
       return reply.status(201).send(invoice);
     },
   });
@@ -53,10 +53,10 @@ export async function groupInvoiceRoutes(fastify: FastifyInstance) {
       querystring: {
         type: "object",
         required: ["groupId"],
-      properties: {
-        holdingId: { type: "string" },
-        period: { type: "string", pattern: "^\\d{4}-\\d{2}$" },
-      },
+        properties: {
+          holdingId: { type: "string" },
+          period: { type: "string", pattern: "^\\d{4}-\\d{2}$" },
+        },
       },
     },
     handler: async (request, reply) => {
@@ -74,32 +74,32 @@ export async function groupInvoiceRoutes(fastify: FastifyInstance) {
   });
 
   // GET /v1/billing/group-invoices/:id
-    fastify.get<{ Params: { id: string }; Querystring: { holdingId: string } }>(
-      "/v1/billing/holding-invoices/:id",
-      {
-        onRequest: [fastify.authenticate],
-        schema: {
-          description: "Get a specific holding invoice",
-          tags: ["Billing", "HoldingInvoices"],
-          params: {
-            type: "object",
-            properties: { id: { type: "string" } },
-          },
-          querystring: {
-            type: "object",
-            required: ["holdingId"],
-            properties: { holdingId: { type: "string" } },
-          },
+  fastify.get<{ Params: { id: string }; Querystring: { holdingId: string } }>(
+    "/v1/billing/holding-invoices/:id",
+    {
+      onRequest: [fastify.authenticate],
+      schema: {
+        description: "Get a specific holding invoice",
+        tags: ["Billing", "HoldingInvoices"],
+        params: {
+          type: "object",
+          properties: { id: { type: "string" } },
         },
-        handler: async (request, reply) => {
-          const user = request.user;
-          if (!user) return reply.status(401).send({ error: "Unauthorized" });
+        querystring: {
+          type: "object",
+          required: ["holdingId"],
+          properties: { holdingId: { type: "string" } },
+        },
+      },
+      handler: async (request, reply) => {
+        const user = request.user;
+        if (!user) return reply.status(401).send({ error: "Unauthorized" });
 
-          const { holdingId } = request.query;
+        const { holdingId } = request.query;
 
-          const membership = await holdingsService.getUserMembership(user.id, holdingId);
+        const membership = await holdingsService.getUserMembership(user.id, holdingId);
 
-          const inv = await groupInvoiceService.getById(request.params.id, holdingId);
+        const inv = await groupInvoiceService.getById(request.params.id, holdingId);
         if (!inv) return reply.status(404).send({ error: "Invoice not found" });
         return reply.send(inv);
       },
@@ -107,22 +107,22 @@ export async function groupInvoiceRoutes(fastify: FastifyInstance) {
   );
 
   // GET /v1/billing/holding-invoices/:id/pdf — PDF with sections per tenant
-    fastify.get<{ Params: { id: string }; Querystring: { holdingId: string } }>(
-      "/v1/billing/holding-invoices/:id/pdf",
-      {
-        onRequest: [fastify.authenticate],
-        schema: {
-          description: "Download PDF for a holding invoice",
-          tags: ["Billing", "HoldingInvoices"],
-          params: {
-            type: "object",
-            properties: { id: { type: "string" } },
-          },
-          querystring: {
-            type: "object",
-            required: ["holdingId"],
-            properties: { holdingId: { type: "string" } },
-          },
+  fastify.get<{ Params: { id: string }; Querystring: { holdingId: string } }>(
+    "/v1/billing/holding-invoices/:id/pdf",
+    {
+      onRequest: [fastify.authenticate],
+      schema: {
+        description: "Download PDF for a holding invoice",
+        tags: ["Billing", "HoldingInvoices"],
+        params: {
+          type: "object",
+          properties: { id: { type: "string" } },
+        },
+        querystring: {
+          type: "object",
+          required: ["holdingId"],
+          properties: { holdingId: { type: "string" } },
+        },
       },
       handler: async (request, reply) => {
         const user = request.user;

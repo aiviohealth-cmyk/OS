@@ -14,7 +14,12 @@ export async function setHoldingContext(holdingId: string, userId: string): Prom
   const rows = await db
     .select({ roles: userHoldingMemberships.roles })
     .from(userHoldingMemberships)
-    .where(and(eq(userHoldingMemberships.userId, userId), eq(userHoldingMemberships.holdingId, holdingId)))
+    .where(
+      and(
+        eq(userHoldingMemberships.userId, userId),
+        eq(userHoldingMemberships.holdingId, holdingId)
+      )
+    )
     .limit(1);
 
   if (rows.length === 0) {
