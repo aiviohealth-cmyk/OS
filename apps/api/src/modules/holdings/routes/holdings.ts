@@ -1,14 +1,14 @@
 // @ts-nocheck
 import type { FastifyInstance } from "fastify";
-import { tenantGroupsService } from "../services/tenant-groups.js";
+import { holdingsService } from "../services/holdings.js";
 
-export async function tenantGroupsRoutes(fastify: FastifyInstance) {
-  // GET /v1/tenant-groups — list groups for current user
-  fastify.get("/v1/tenant-groups", {
+export async function holdingsRoutes(fastify: FastifyInstance) {
+  // GET /v1/holdings — list holdings for current user
+  fastify.get("/v1/holdings", {
     onRequest: [fastify.authenticate],
     schema: {
-      description: "List tenant groups for the authenticated user",
-      tags: ["TenantGroups"],
+      description: "List holdings for the authenticated user",
+      tags: ["Holdings"],
       response: {
         200: {
           type: "array",
@@ -30,17 +30,17 @@ export async function tenantGroupsRoutes(fastify: FastifyInstance) {
     handler: async (request, reply) => {
       const userId = request.user?.id;
       if (!userId) return reply.status(401).send({ error: "Unauthorized" });
-      const groups = await tenantGroupsService.listForUser(userId);
+      const groups = await holdingsService.listForUser(userId);
       return reply.send(groups);
     },
   });
 
-  // POST /v1/tenant-groups — create group (requires admin role)
-  fastify.post("/v1/tenant-groups", {
+  // POST /v1/holdings — create holding (requires admin role)
+  fastify.post("/v1/holdings", {
     onRequest: [fastify.authenticate],
     schema: {
-      description: "Create a new tenant group",
-      tags: ["TenantGroups"],
+      description: "Create a new holding",
+      tags: ["Holdings"],
       body: {
         type: "object",
         required: ["name"],
@@ -62,17 +62,17 @@ export async function tenantGroupsRoutes(fastify: FastifyInstance) {
         holdingName?: string;
         holdingAddress?: Record<string, unknown>;
       };
-      const group = await tenantGroupsService.create(body);
+      const group = await holdingsService.create(body);
       return reply.status(201).send(group);
     },
   });
 
-  // PATCH /v1/tenant-groups/:id — update group name/address (requires group_admin role)
-  fastify.patch<{ Params: { id: string } }>("/v1/tenant-groups/:id", {
+  // PATCH /v1/holdings/:id — update holding name/address (requires holding_admin role)
+  fastify.patch<{ Params: { id: string } }>("/v1/holdings/:id", {
     onRequest: [fastify.authenticate],
     schema: {
-      description: "Update tenant group name and holding address",
-      tags: ["TenantGroups"],
+      description: "Update holding name and holding address",
+      tags: ["Holdings"],
       params: {
         type: "object",
         properties: { id: { type: "string" } },
@@ -90,9 +90,9 @@ export async function tenantGroupsRoutes(fastify: FastifyInstance) {
       const user = request.user;
       if (!user) return reply.status(401).send({ error: "Unauthorized" });
 
-      const membership = await tenantGroupsService.getUserMembership(user.id, request.params.id);
-      if (!membership?.roles.some((r) => ["group_admin", "admin"].includes(r))) {
-        return reply.status(403).send({ error: "Requires group_admin role" });
+      const membership = await holdingsService.getUserMembership(user.id, request.params.id);
+      if (!membership?.roles.some((r) => ["holding_admin", "admin"].includes(r))) {
+        return reply.status(403).send({ error: "Requires holding_admin role" });
       }
 
       const body = request.body as {
@@ -100,18 +100,18 @@ export async function tenantGroupsRoutes(fastify: FastifyInstance) {
         holdingName?: string;
         holdingAddress?: Record<string, unknown>;
       };
-      const group = await tenantGroupsService.update(request.params.id, body);
+      const group = await holdingsService.update(request.params.id, body);
       if (!group) return reply.status(404).send({ error: "Group not found" });
       return reply.send(group);
     },
   });
 
-  // POST /v1/tenant-groups/:id/tenants — add tenant to group
-  fastify.post<{ Params: { id: string } }>("/v1/tenant-groups/:id/tenants", {
+  // POST /v1/holdings/:id/tenants — add tenant to holding
+  fastify.post<{ Params: { id: string } }>("/v1/holdings/:id/tenants", {
     onRequest: [fastify.authenticate],
     schema: {
-      description: "Add a tenant to a group",
-      tags: ["TenantGroups"],
+      description: "Add a tenant to a holding",
+      tags: ["Holdings"],
       params: {
         type: "object",
         properties: { id: { type: "string" } },
@@ -129,20 +129,20 @@ export async function tenantGroupsRoutes(fastify: FastifyInstance) {
         return reply.status(403).send({ error: "Requires admin role" });
       }
       const { tenantId } = request.body as { tenantId: string };
-      const tenant = await tenantGroupsService.addTenant(request.params.id, tenantId);
+      const tenant = await holdingsService.addTenant(request.params.id, tenantId);
       if (!tenant) return reply.status(404).send({ error: "Tenant not found" });
       return reply.send(tenant);
     },
   });
 
-  // DELETE /v1/tenant-groups/:id/tenants/:tenantId — remove tenant from group
+  // DELETE /v1/holdings/:id/tenants/:tenantId — remove tenant from holding
   fastify.delete<{ Params: { id: string; tenantId: string } }>(
-    "/v1/tenant-groups/:id/tenants/:tenantId",
+    "/v1/holdings/:id/tenants/:tenantId",
     {
       onRequest: [fastify.authenticate],
       schema: {
-        description: "Remove a tenant from a group",
-        tags: ["TenantGroups"],
+        description: "Remove a tenant from a holding",
+        tags: ["Holdings"],
         params: {
           type: "object",
           properties: {
@@ -157,22 +157,22 @@ export async function tenantGroupsRoutes(fastify: FastifyInstance) {
         if (!["admin"].includes(user.role)) {
           return reply.status(403).send({ error: "Requires admin role" });
         }
-        const tenant = await tenantGroupsService.removeTenant(
+        const tenant = await holdingsService.removeTenant(
           request.params.id,
           request.params.tenantId
         );
-        if (!tenant) return reply.status(404).send({ error: "Tenant not found in group" });
+        if (!tenant) return reply.status(404).send({ error: "Tenant not found in holding" });
         return reply.send({ success: true });
       },
     }
   );
 
-  // GET /v1/tenant-groups/:id/tenants — list tenants in group
-  fastify.get<{ Params: { id: string } }>("/v1/tenant-groups/:id/tenants", {
+  // GET /v1/holdings/:id/tenants — list tenants in holding
+  fastify.get<{ Params: { id: string } }>("/v1/holdings/:id/tenants", {
     onRequest: [fastify.authenticate],
     schema: {
-      description: "List tenants in a group",
-      tags: ["TenantGroups"],
+      description: "List tenants in a holding",
+      tags: ["Holdings"],
       params: {
         type: "object",
         properties: { id: { type: "string" } },
@@ -182,10 +182,10 @@ export async function tenantGroupsRoutes(fastify: FastifyInstance) {
       const user = request.user;
       if (!user) return reply.status(401).send({ error: "Unauthorized" });
 
-      const membership = await tenantGroupsService.getUserMembership(user.id, request.params.id);
-      if (!membership) return reply.status(403).send({ error: "Not a group member" });
+      const membership = await holdingsService.getUserMembership(user.id, request.params.id);
+      if (!membership) return reply.status(403).send({ error: "Not a holding member" });
 
-      const tenants = await tenantGroupsService.listTenants(request.params.id);
+      const tenants = await holdingsService.listTenants(request.params.id);
       return reply.send(tenants);
     },
   });

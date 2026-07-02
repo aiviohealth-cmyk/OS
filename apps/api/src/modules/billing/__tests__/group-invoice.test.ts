@@ -7,7 +7,7 @@ import {
   invoices,
   kostentraeger,
   patients,
-  tenantGroups,
+  holdings,
   tenants,
 } from "@orai/db";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -24,7 +24,7 @@ describe("groupInvoiceService", () => {
 
     // Create a tenant group
     const [group] = await db
-      .insert(tenantGroups)
+      .insert(holdings)
       .values({
         name: "Test Holding GmbH",
         holdingName: "Test Holding GmbH",
@@ -45,7 +45,7 @@ describe("groupInvoiceService", () => {
         name: "Pflegedienst Alpha",
         slug: `gi-alpha-${ts}`,
         bundesland: "NRW",
-        groupId: GROUP_ID,
+        holdingId: GROUP_ID,
         billingInvoiceTarget: "group",
       })
       .returning();
@@ -57,7 +57,7 @@ describe("groupInvoiceService", () => {
         name: "Pflegedienst Beta",
         slug: `gi-beta-${ts}`,
         bundesland: "NRW",
-        groupId: GROUP_ID,
+        holdingId: GROUP_ID,
         billingInvoiceTarget: "group",
       })
       .returning();
@@ -70,7 +70,7 @@ describe("groupInvoiceService", () => {
         name: "Pflegedienst Self",
         slug: `gi-self-${ts}`,
         bundesland: "NRW",
-        groupId: GROUP_ID,
+        holdingId: GROUP_ID,
         billingInvoiceTarget: "self",
       })
       .returning();
@@ -202,7 +202,7 @@ describe("groupInvoiceService", () => {
   afterAll(async () => {
     // cascade: invoices -> billingClaims -> billingPeriods -> patients -> kostentraeger -> tenants -> tenantGroups
     // invoices with group_id must be deleted before tenants (FK)
-    await db.delete(invoices).where(eq(invoices.groupId, GROUP_ID));
+    await db.delete(invoices).where(eq(invoices.holdingId, GROUP_ID));
     for (const tId of [TENANT_A_ID, TENANT_B_ID, TENANT_SELF_ID]) {
       await db.delete(invoices).where(eq(invoices.tenantId, tId));
       await db.delete(billingClaims).where(eq(billingClaims.tenantId, tId));
@@ -211,7 +211,7 @@ describe("groupInvoiceService", () => {
       await db.delete(kostentraeger).where(eq(kostentraeger.tenantId, tId));
       await db.delete(tenants).where(eq(tenants.id, tId));
     }
-    await db.delete(tenantGroups).where(eq(tenantGroups.id, GROUP_ID));
+    await db.delete(holdings).where(eq(holdings.id, GROUP_ID));
   });
 
   describe("generate()", () => {
@@ -245,22 +245,19 @@ describe("groupInvoiceService", () => {
         .limit(1);
 
       expect(persisted).toBeDefined();
-      expect(persisted!.groupId).toBe(GROUP_ID);
+      expect(persisted!.holdingId).toBe(GROUP_ID);
       await db.delete(invoices).where(eq(invoices.id, inv.id));
     });
 
     it("throws when group has no tenants with billing_invoice_target=group", async () => {
-      const [emptyGroup] = await db
-        .insert(tenantGroups)
-        .values({ name: "Empty Group" })
-        .returning();
+      const [emptyGroup] = await db.insert(holdings).values({ name: "Empty Group" }).returning();
 
       try {
         await expect(groupInvoiceService.generate(emptyGroup!.id, "2026-04")).rejects.toThrow(
           "No tenants with billing_invoice_target=group found"
         );
       } finally {
-        await db.delete(tenantGroups).where(eq(tenantGroups.id, emptyGroup!.id));
+        await db.delete(holdings).where(eq(holdings.id, emptyGroup!.id));
       }
     });
 
@@ -285,7 +282,7 @@ describe("groupInvoiceService", () => {
       expect(Array.isArray(list)).toBe(true);
       for (const item of list) {
         // raw SQL returns snake_case, ORM returns camelCase — handle both
-        expect((item as any).group_id ?? (item as any).groupId).toBe(GROUP_ID);
+        expect((item as any).holding_id ?? (item as any).holdingId).toBe(GROUP_ID);
       }
       await db.delete(invoices).where(eq(invoices.id, inv.id));
     });

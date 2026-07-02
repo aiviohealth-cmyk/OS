@@ -1,6 +1,6 @@
 import { jsonb, pgTable, text, timestamp, varchar } from "drizzle-orm/pg-core";
 
-export const tenantGroups = pgTable("tenant_groups", {
+export const holdings = pgTable("holdings", {
   id: text("id").primaryKey().default("gen_random_uuid()"),
   name: varchar("name", { length: 255 }).notNull(),
   holdingName: varchar("holding_name", { length: 255 }),
@@ -15,5 +15,5 @@ export const tenantGroups = pgTable("tenant_groups", {
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
-export type TenantGroup = typeof tenantGroups.$inferSelect;
-export type NewTenantGroup = typeof tenantGroups.$inferInsert;
+export type Holding = typeof holdings.$inferSelect;
+export type NewHolding = typeof holdings.$inferInsert;
