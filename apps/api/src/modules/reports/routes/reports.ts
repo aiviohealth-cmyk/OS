@@ -1,7 +1,7 @@
 // @ts-nocheck
 import type { FastifyInstance } from "fastify";
 import { setGroupContext } from "../../../middleware/tenant-context.js";
-import { tenantGroupsService } from "../../tenant-groups/services/tenant-groups.js";
+import { holdingsService } from "../../holdings/services/holdings.js";
 import { revenueReportService } from "../services/revenue-report.js";
 
 export async function reportsRoutes(fastify: FastifyInstance) {
@@ -28,15 +28,22 @@ export async function reportsRoutes(fastify: FastifyInstance) {
 
         const { groupId, period } = request.query;
 
-        const membership = await tenantGroupsService.getUserMembership(user.id, groupId);
-        if (!membership) return reply.status(403).send({ error: "Not a group member" });
+        const membership = await holdingsService.getUserMembership(
+          user.id,
+          groupId,
+        );
+        if (!membership)
+          return reply.status(403).send({ error: "Not a group member" });
 
         await setGroupContext(groupId, user.id);
 
-        const report = await revenueReportService.revenueForecast(groupId, period);
+        const report = await revenueReportService.revenueForecast(
+          groupId,
+          period,
+        );
         return reply.send(report);
       },
-    }
+    },
   );
 
   // GET /v1/reports/kpis?groupId=:id
@@ -59,8 +66,12 @@ export async function reportsRoutes(fastify: FastifyInstance) {
 
       const { groupId } = request.query;
 
-      const membership = await tenantGroupsService.getUserMembership(user.id, groupId);
-      if (!membership) return reply.status(403).send({ error: "Not a group member" });
+      const membership = await tenantGroupsService.getUserMembership(
+        user.id,
+        groupId,
+      );
+      if (!membership)
+        return reply.status(403).send({ error: "Not a group member" });
 
       await setGroupContext(groupId, user.id);
 

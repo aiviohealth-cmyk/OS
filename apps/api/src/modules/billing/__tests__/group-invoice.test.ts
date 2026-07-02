@@ -7,7 +7,7 @@ import {
   invoices,
   kostentraeger,
   patients,
-  tenantGroups,
+  holdings,
   tenants,
 } from "@orai/db";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -24,7 +24,7 @@ describe("groupInvoiceService", () => {
 
     // Create a tenant group
     const [group] = await db
-      .insert(tenantGroups)
+      .insert(holdings)
       .values({
         name: "Test Holding GmbH",
         holdingName: "Test Holding GmbH",
@@ -211,7 +211,7 @@ describe("groupInvoiceService", () => {
       await db.delete(kostentraeger).where(eq(kostentraeger.tenantId, tId));
       await db.delete(tenants).where(eq(tenants.id, tId));
     }
-    await db.delete(tenantGroups).where(eq(tenantGroups.id, GROUP_ID));
+    await db.delete(holdings).where(eq(holdings.id, GROUP_ID));
   });
 
   describe("generate()", () => {
@@ -241,7 +241,9 @@ describe("groupInvoiceService", () => {
       const [persisted] = await db
         .select()
         .from(invoices)
-        .where(and(eq(invoices.id, inv.id), eq(invoices.invoiceTarget, "group")))
+        .where(
+          and(eq(invoices.id, inv.id), eq(invoices.invoiceTarget, "group")),
+        )
         .limit(1);
 
       expect(persisted).toBeDefined();
@@ -256,11 +258,11 @@ describe("groupInvoiceService", () => {
         .returning();
 
       try {
-        await expect(groupInvoiceService.generate(emptyGroup!.id, "2026-04")).rejects.toThrow(
-          "No tenants with billing_invoice_target=group found"
-        );
+        await expect(
+          groupInvoiceService.generate(emptyGroup!.id, "2026-04"),
+        ).rejects.toThrow("No tenants with billing_invoice_target=group found");
       } finally {
-        await db.delete(tenantGroups).where(eq(tenantGroups.id, emptyGroup!.id));
+        await db.delete(holdings).where(eq(holdings.id, emptyGroup!.id));
       }
     });
 
@@ -302,7 +304,7 @@ describe("groupInvoiceService", () => {
     it("returns null for unknown invoice id", async () => {
       const result = await groupInvoiceService.getById(
         "00000000-0000-0000-0000-000000000000",
-        GROUP_ID
+        GROUP_ID,
       );
       expect(result).toBeNull();
     });
