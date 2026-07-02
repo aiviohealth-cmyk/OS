@@ -241,9 +241,7 @@ describe("groupInvoiceService", () => {
       const [persisted] = await db
         .select()
         .from(invoices)
-        .where(
-          and(eq(invoices.id, inv.id), eq(invoices.invoiceTarget, "group")),
-        )
+        .where(and(eq(invoices.id, inv.id), eq(invoices.invoiceTarget, "group")))
         .limit(1);
 
       expect(persisted).toBeDefined();
@@ -258,9 +256,9 @@ describe("groupInvoiceService", () => {
         .returning();
 
       try {
-        await expect(
-          groupInvoiceService.generate(emptyGroup!.id, "2026-04"),
-        ).rejects.toThrow("No tenants with billing_invoice_target=group found");
+        await expect(groupInvoiceService.generate(emptyGroup!.id, "2026-04")).rejects.toThrow(
+          "No tenants with billing_invoice_target=group found"
+        );
       } finally {
         await db.delete(holdings).where(eq(holdings.id, emptyGroup!.id));
       }
@@ -304,7 +302,7 @@ describe("groupInvoiceService", () => {
     it("returns null for unknown invoice id", async () => {
       const result = await groupInvoiceService.getById(
         "00000000-0000-0000-0000-000000000000",
-        GROUP_ID,
+        GROUP_ID
       );
       expect(result).toBeNull();
     });
