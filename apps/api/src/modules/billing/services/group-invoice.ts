@@ -123,7 +123,7 @@ export const groupInvoiceService = {
     return {
       id: inv.id,
       invoiceNumber: inv.invoiceNumber,
-      groupId: holdingId,
+      holdingId,
       period,
       invoiceDate,
       billedToAddress,
