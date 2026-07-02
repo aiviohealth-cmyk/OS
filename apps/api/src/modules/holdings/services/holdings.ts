@@ -28,11 +28,7 @@ export const holdingsService = {
   },
 
   async getById(holdingId: string) {
-    const [holding] = await db
-      .select()
-      .from(holdings)
-      .where(eq(holdings.id, holdingId))
-      .limit(1);
+    const [holding] = await db.select().from(holdings).where(eq(holdings.id, holdingId)).limit(1);
     return holding ?? null;
   },
 
@@ -87,7 +83,10 @@ export const holdingsService = {
       .select()
       .from(userHoldingMemberships)
       .where(
-        and(eq(userHoldingMemberships.userId, userId), eq(userHoldingMemberships.holdingId, holdingId))
+        and(
+          eq(userHoldingMemberships.userId, userId),
+          eq(userHoldingMemberships.holdingId, holdingId)
+        )
       )
       .limit(1);
     return row ?? null;
