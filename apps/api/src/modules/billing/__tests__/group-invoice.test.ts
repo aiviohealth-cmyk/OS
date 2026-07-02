@@ -219,7 +219,7 @@ describe("groupInvoiceService", () => {
       const inv = await groupInvoiceService.generate(GROUP_ID, "2026-04");
 
       expect(inv).toBeDefined();
-      expect(inv.groupId).toBe(GROUP_ID);
+      expect(inv.holdingId).toBe(GROUP_ID);
       expect(inv.period).toBe("2026-04");
       expect(inv.invoiceNumber).toMatch(/^SRGR-202604-\d{4}$/);
       expect(inv.lineItems).toHaveLength(2);

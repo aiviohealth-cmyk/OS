@@ -78,7 +78,7 @@ export default function Gruppenansicht() {
 
   return (
     <div className="max-w-4xl mx-auto">
-      <h1 className="text-xl font-bold text-gray-900 dark:text-gray-50 mb-6">Gruppenansicht</h1>
+      <h1 className="text-xl font-bold text-gray-900 dark:text-gray-50 mb-6">Holdingansicht</h1>
       {tenantData.length === 0 ? (
         <div className="text-center py-12 text-gray-500">
           <p>Keine Mandanten mit Teilmandanten gefunden.</p>

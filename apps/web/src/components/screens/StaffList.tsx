@@ -103,7 +103,7 @@ const ProfileCard: React.FC<ProfileCardProps> = ({ user, onEdit, onResetCode }) 
   const getScopeLabel = () => {
     if (user.scopeLevel === "tenant") return "Alle Standorte";
     if (user.scopeLevel === "sub_tenant") return "Einzelner Standort";
-    if (user.scopeLevel === "group") return "Gruppe";
+    if (user.scopeLevel === "group") return "Holding";
     return user.scopeLevel || "-";
   };
 
