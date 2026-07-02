@@ -45,7 +45,7 @@ describe("groupInvoiceService", () => {
         name: "Pflegedienst Alpha",
         slug: `gi-alpha-${ts}`,
         bundesland: "NRW",
-        groupId: GROUP_ID,
+        holdingId: GROUP_ID,
         billingInvoiceTarget: "group",
       })
       .returning();
@@ -57,7 +57,7 @@ describe("groupInvoiceService", () => {
         name: "Pflegedienst Beta",
         slug: `gi-beta-${ts}`,
         bundesland: "NRW",
-        groupId: GROUP_ID,
+        holdingId: GROUP_ID,
         billingInvoiceTarget: "group",
       })
       .returning();
@@ -70,7 +70,7 @@ describe("groupInvoiceService", () => {
         name: "Pflegedienst Self",
         slug: `gi-self-${ts}`,
         bundesland: "NRW",
-        groupId: GROUP_ID,
+        holdingId: GROUP_ID,
         billingInvoiceTarget: "self",
       })
       .returning();
@@ -202,7 +202,7 @@ describe("groupInvoiceService", () => {
   afterAll(async () => {
     // cascade: invoices -> billingClaims -> billingPeriods -> patients -> kostentraeger -> tenants -> tenantGroups
     // invoices with group_id must be deleted before tenants (FK)
-    await db.delete(invoices).where(eq(invoices.groupId, GROUP_ID));
+    await db.delete(invoices).where(eq(invoices.holdingId, GROUP_ID));
     for (const tId of [TENANT_A_ID, TENANT_B_ID, TENANT_SELF_ID]) {
       await db.delete(invoices).where(eq(invoices.tenantId, tId));
       await db.delete(billingClaims).where(eq(billingClaims.tenantId, tId));
@@ -245,7 +245,7 @@ describe("groupInvoiceService", () => {
         .limit(1);
 
       expect(persisted).toBeDefined();
-      expect(persisted!.groupId).toBe(GROUP_ID);
+      expect(persisted!.holdingId).toBe(GROUP_ID);
       await db.delete(invoices).where(eq(invoices.id, inv.id));
     });
 
@@ -282,7 +282,7 @@ describe("groupInvoiceService", () => {
       expect(Array.isArray(list)).toBe(true);
       for (const item of list) {
         // raw SQL returns snake_case, ORM returns camelCase — handle both
-        expect((item as any).group_id ?? (item as any).groupId).toBe(GROUP_ID);
+        expect((item as any).holding_id ?? (item as any).holdingId).toBe(GROUP_ID);
       }
       await db.delete(invoices).where(eq(invoices.id, inv.id));
     });
