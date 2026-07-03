@@ -233,8 +233,8 @@ export function Sidebar() {
 
       {/* Mandant section — expanded: HierarchyDropdown; collapsed: avatar (32px) */}
       {isExpanded ? (
-        <div className="h-12 flex items-center px-3 border-b border-gray-200 dark:border-[var(--surface-overlay)]">
-          <HierarchyDropdown />
+        <div className="h-12 flex items-center px-3 border-b border-gray-200 dark:border-[var(--surface-overlay)] overflow-hidden">
+          <HierarchyDropdown compact />
         </div>
       ) : (
         <div className="h-12 flex items-center justify-center border-b border-gray-200 dark:border-[var(--surface-overlay)]">

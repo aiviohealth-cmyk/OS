@@ -7,7 +7,11 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import ReactDOM from "react-dom";
 
-export function HierarchyDropdown() {
+interface HierarchyDropdownProps {
+  compact?: boolean;
+}
+
+export function HierarchyDropdown({ compact = false }: HierarchyDropdownProps) {
   const { tenants, activeTenantId, loading: tenantLoading } = useTenant();
   const { subTenants, activeSubTenantId, switchTo, loading: subTenantLoading } = useSubTenant();
   const [open, setOpen] = useState(false);
@@ -56,7 +60,7 @@ export function HierarchyDropdown() {
     ? subTenants.find((st) => st.id === activeSubTenantId)
     : null;
   const abbreviation = activeTenant?.name ? getInitials(activeTenant.name) : "PS";
-  const orgName = activeTenant?.name || "Pflegendienst Sonne";
+  const orgName = activeTenant?.name || "Pflegedienst Sonne";
   const location = activeSubTenant?.name || activeTenant?.name || "Zentrale Düsseldorf";
 
   return (
@@ -67,16 +71,26 @@ export function HierarchyDropdown() {
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-label="Hierarchie auswählen"
-        className="flex items-center gap-2 w-full px-3 py-2 rounded-lg hover:bg-gray-100 dark:hover:bg-[var(--surface-overlay)] transition-colors"
+        className={`flex items-center gap-2 w-full rounded-lg hover:bg-gray-100 dark:hover:bg-[var(--surface-overlay)] transition-colors ${
+          compact ? "h-12 px-3 py-0" : "px-3 py-2"
+        }`}
       >
         <span className="w-8 h-8 rounded bg-gray-200 dark:bg-gray-700 flex items-center justify-center text-xs font-bold shrink-0 text-gray-900 dark:text-white">
           {abbreviation}
         </span>
-        <div className="flex-1 text-left min-w-0">
-          <div className="text-sm font-medium truncate text-gray-900 dark:text-[var(--text-primary)]">
-            {orgName}
-          </div>
-          <div className="text-xs text-gray-500 dark:text-gray-400 truncate">{location}</div>
+        <div className={`flex-1 text-left min-w-0 ${compact ? "truncate" : ""}`}>
+          {compact ? (
+            <div className="text-sm font-medium truncate text-gray-900 dark:text-[var(--text-primary)]">
+              {orgName}
+            </div>
+          ) : (
+            <>
+              <div className="text-sm font-medium truncate text-gray-900 dark:text-[var(--text-primary)]">
+                {orgName}
+              </div>
+              <div className="text-xs text-gray-500 dark:text-gray-400 truncate">{location}</div>
+            </>
+          )}
         </div>
         <svg
           className={`w-4 h-4 text-gray-400 shrink-0 transition-transform ${open ? "rotate-180" : ""}`}
