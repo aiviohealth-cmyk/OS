@@ -14,7 +14,7 @@ export const doctorsDirectory = pgTable(
     id: text("id").primaryKey().default("gen_random_uuid()"),
     lanr: varchar("lanr", { length: 9 }).unique(), // 9-stellig (Landesärztekammer-Nummer)
     bsnr: varchar("bsnr", { length: 9 }), // 9-stellig (Betriebsstätten-Nummer)
-    titel: varchar("titel", { length: 20 }),
+    titel: varchar("titel", { length: 50 }),
     vorname: varchar("vorname", { length: 100 }),
     nachname: varchar("nachname", { length: 100 }).notNull(),
     fachgebiet: varchar("fachgebiet", { length: 100 }),
