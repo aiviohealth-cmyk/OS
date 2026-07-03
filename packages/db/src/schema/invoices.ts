@@ -10,7 +10,7 @@ import {
   varchar,
 } from "drizzle-orm/pg-core";
 import { billingClaims } from "./billing_claims.js";
-import { tenantGroups } from "./tenant_groups.js";
+import { holdings } from "./holdings.js";
 import { tenants } from "./tenants.js";
 
 export const invoiceStatusEnum = pgEnum("invoice_status", [
@@ -41,7 +41,7 @@ export const invoices = pgTable(
     // factoringAssignmentId FK added after factoring_assignments table is created (circular ref)
     factoringAssignmentId: text("factoring_assignment_id"),
     invoiceTarget: varchar("invoice_target", { length: 10 }).notNull().default("single"),
-    groupId: text("group_id").references(() => tenantGroups.id, {
+    holdingId: text("holding_id").references(() => holdings.id, {
       onDelete: "set null",
     }),
     billedToAddress: jsonb("billed_to_address").$type<{

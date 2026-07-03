@@ -44,7 +44,7 @@ export async function updateSubTenant(id: string, input: { name?: string }): Pro
   return apiClient.patch<SubTenant>(`/api/v1/sub-tenants/${id}`, input);
 }
 
-export interface TenantGroup {
+export interface Holding {
   id: string;
   name: string;
   holdingName: string | null;
@@ -54,27 +54,27 @@ export interface TenantGroup {
   updatedAt: string;
 }
 
-export async function getTenantGroups(): Promise<TenantGroup[]> {
-  return apiClient.get<TenantGroup[]>("/api/v1/tenant-groups");
+export async function getHoldings(): Promise<Holding[]> {
+  return apiClient.get<Holding[]>("/api/v1/holdings");
 }
 
-export async function createTenantGroup(input: {
+export async function createHolding(input: {
   name: string;
   holdingName?: string;
   holdingAddress?: Record<string, unknown>;
-}): Promise<TenantGroup> {
-  return apiClient.post<TenantGroup>("/api/v1/tenant-groups", input);
+}): Promise<Holding> {
+  return apiClient.post<Holding>("/api/v1/holdings", input);
 }
 
-export async function updateTenantGroup(
+export async function updateHolding(
   id: string,
   input: {
     name?: string;
     holdingName?: string;
     holdingAddress?: Record<string, unknown>;
   }
-): Promise<TenantGroup> {
-  return apiClient.patch<TenantGroup>(`/api/v1/tenant-groups/${id}`, input);
+): Promise<Holding> {
+  return apiClient.patch<Holding>(`/api/v1/holdings/${id}`, input);
 }
 
 export interface Tenant {

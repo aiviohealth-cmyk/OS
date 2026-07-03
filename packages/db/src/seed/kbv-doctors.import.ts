@@ -1,17 +1,17 @@
 import { db } from "../client.js";
 import { doctorsDirectory } from "../schema/index.js";
-import { createReadStream } from "fs";
-import { createInterface } from "readline";
-import { fileURLToPath } from "url";
+import { createReadStream } from "node:fs";
+import { createInterface } from "node:readline";
+import { fileURLToPath } from "node:url";
 
 /**
  * KBV Doctors Directory Import Script
- * 
+ *
  * Importiert KBV-Arztdaten aus CSV-Datei in doctors_directory Tabelle.
- * 
+ *
  * Nutzung:
  *   pnpm tsx src/seed/kbv-doctors.import.ts import ./kbv-data.csv
- * 
+ *
  * CSV-Format (Header erwartet):
  *   lanr,bsnr,vorname,nachname,fachgebiet,praxisName,street,postalCode,city,phone,bundesland
  */
@@ -37,9 +37,9 @@ export async function importKBVDoctors(csvPath?: string): Promise<number> {
   }
 
   console.log(`Importing KBV doctors from ${csvPath}...`);
-  
+
   const imported = await importFromCSV(csvPath);
-  
+
   console.log(`Imported ${imported} doctors from KBV data`);
   return imported;
 }
@@ -47,7 +47,7 @@ export async function importKBVDoctors(csvPath?: string): Promise<number> {
 async function importFromCSV(filePath: string): Promise<number> {
   const rl = createInterface({
     input: createReadStream(filePath),
-    crlfDelay: Infinity,
+    crlfDelay: Number.POSITIVE_INFINITY,
   });
 
   const lines: string[] = [];
@@ -72,7 +72,7 @@ async function importFromCSV(filePath: string): Promise<number> {
   for (let i = 1; i < lines.length; i++) {
     const row = lines[i]!.split(",");
     if (row.length < 3) continue;
-    
+
     const data = getData(row);
     if (!data.nachname) continue;
     batch.push({
@@ -105,9 +105,9 @@ async function importFromCSV(filePath: string): Promise<number> {
 
 export async function updateKBVDoctors(csvPath?: string): Promise<number> {
   console.log("Updating KBV doctors directory...");
-  
+
   const existing = await db.select({ id: doctorsDirectory.id }).from(doctorsDirectory).limit(1);
-  
+
   if (existing.length === 0) {
     console.log("No existing doctors directory, running initial import");
     if (csvPath) {
@@ -124,7 +124,7 @@ export async function updateKBVDoctors(csvPath?: string): Promise<number> {
   console.log("Updating from CSV...");
   const count = await importFromCSV(csvPath);
   console.log(`Updated ${count} doctors`);
-  
+
   return count;
 }
 
@@ -166,7 +166,7 @@ if (fileURLToPath(import.meta.url) === process.argv[1]) {
         console.log("  pnpm tsx src/seed/kbv-doctors.import.ts clear");
         process.exit(1);
       }
-      
+
       process.exit(0);
     } catch (error) {
       console.error("Error:", error);

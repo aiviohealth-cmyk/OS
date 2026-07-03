@@ -64,7 +64,23 @@ export const PatientContactCreateSchema = z.object({
   consentGivenAt: z.string().datetime().optional(),
 });
 
-export const PatientContactUpdateSchema = PatientContactCreateSchema.partial();
+export const PatientContactUpdateSchema = z.object({
+  firstName: z.string().min(1).max(100).optional(),
+  lastName: z.string().min(1).max(100).optional(),
+  relationship: z.enum(["family", "friend", "legal_guardian", "doctor", "other"]).optional(),
+  phone: z.string().max(20).optional().nullable(),
+  email: z.string().email().optional().nullable(),
+  isPrimary: z.boolean().optional(),
+  notes: z.string().optional().nullable(),
+  street: z.string().max(255).optional().nullable(),
+  postalCode: z.string().max(10).optional().nullable(),
+  city: z.string().max(100).optional().nullable(),
+  isEmergencyContact: z.boolean().optional(),
+  isLegalGuardian: z.boolean().optional(),
+  hasPowerOfAttorney: z.boolean().optional(),
+  isBillingRecipient: z.boolean().optional(),
+  consentGivenAt: z.string().datetime().optional().nullable(),
+});
 
 export type PatientContactCreate = z.infer<typeof PatientContactCreateSchema>;
 export type PatientContactUpdate = z.infer<typeof PatientContactUpdateSchema>;

@@ -32,6 +32,11 @@
   /* Sidebar Width - BG v1.0.11 D1: 240px → 260px */
   --sidebar-width: 260px;
 
+  /* Sidebar Spacing Tokens — BG v2.0.3 */
+  --sidebar-section-padding: 12px;
+  --sidebar-item-spacing: 6px;
+  --sidebar-group-spacing: 8px;
+
   /* Elevation Tokens — Brand Guide v1.0.16 Kap.13: 3-level system */
   --elev-0: none;
   --elev-1: 0 1px 2px rgba(10, 10, 15, 0.05);
@@ -53,7 +58,7 @@
   --form-ring: rgba(37, 99, 235, 0.5);
 
   /* Toggle Switch Tokens — BG v1.0.12 */
-  --toggle-track-on: #16a34a;
+  --toggle-track-on: var(--brand-ink); /* BG v2.0.4: replaces orphan #16a34a */
   --toggle-track-off: #cbd5e1;
   --toggle-thumb: #ffffff;
 
@@ -138,9 +143,9 @@
   --form-text: var(--brand-ink);
   --form-placeholder: var(--gray-500);
   --form-ring: var(--brand-ink);
-  --toggle-track-on: #16a34a;
-  --toggle-track-off: var(--gray-300);
-  --toggle-thumb: var(--white);
+  --toggle-track-on: var(--brand-ink); /* BG v2.0.4: replaces orphan #16a34a */
+  --toggle-track-off: #cbd5e1;
+  --toggle-thumb: #ffffff;
 
   /* KPI Card — BG v1.0.11: 8px radius, 12px (4px-grid) padding */
   --radius-kpi-card: 8px;
@@ -316,6 +321,9 @@
   --status-waiting-text: #fdba74;
   --danger-zone-bg: #2a0f0f;
   --danger-zone-border: #7f1d1d;
+
+  --toggle-track-on: var(--text-primary-dark); /* BG v2.0.4: light track on dark surface */
+  --toggle-thumb: var(--brand-ink); /* BG v2.0.4: dark thumb on light track */
 
   /* Status-Pill-Tint-System Dark Mode (BG v1.0.23 Δ1) */
   --status-success-bg-dark: #14532d;

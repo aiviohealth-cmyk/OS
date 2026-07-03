@@ -41,7 +41,7 @@ function tenantColor(tenantId: string): string {
 }
 
 export const revenueReportService = {
-  async revenueForecast(groupId: string, period: string): Promise<RevenueForecastResponse> {
+  async revenueForecast(holdingId: string, period: string): Promise<RevenueForecastResponse> {
     const [year, month] = period.split("-").map(Number);
     const startDate = new Date(year, month - 1, 1).toISOString().slice(0, 10);
     const endDate = new Date(year, month, 0).toISOString().slice(0, 10);
@@ -49,7 +49,7 @@ export const revenueReportService = {
     const groupTenants = await db
       .select({ id: tenants.id, name: tenants.name })
       .from(tenants)
-      .where(eq(tenants.groupId, groupId));
+      .where(eq(tenants.holdingId, holdingId));
 
     if (groupTenants.length === 0) {
       return {
@@ -116,7 +116,7 @@ export const revenueReportService = {
     return { period, tenants: tenantRows, consolidated };
   },
 
-  async kpis(groupId: string): Promise<{
+  async kpis(holdingId: string): Promise<{
     tenants: Array<{
       tenantId: string;
       tenantName: string;
@@ -134,7 +134,7 @@ export const revenueReportService = {
     const groupTenants = await db
       .select({ id: tenants.id, name: tenants.name })
       .from(tenants)
-      .where(eq(tenants.groupId, groupId));
+      .where(eq(tenants.holdingId, holdingId));
 
     if (groupTenants.length === 0) {
       return {
