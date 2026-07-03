@@ -5,6 +5,7 @@ import { employeeDocumentsRoutes } from "./routes/employee-documents.js";
 import { kpiRoutes } from "./routes/kpi.js";
 import { selfServiceRoutes } from "./routes/self-service.js";
 import { shiftsRoutes } from "./routes/shifts.js";
+import { sollIstRoutes } from "./routes/soll-ist.js";
 import { sollIstSummaryRoutes } from "./routes/soll-ist-summary.js";
 import { templatesRoutes } from "./routes/templates.js";
 import { tourSyncRoutes } from "./routes/tour-sync.js";
@@ -22,6 +23,7 @@ export async function registerDienstplanungModule(fastify: FastifyInstance) {
     await employeeDocumentsRoutes(instance);
     await vertretungRoutes(instance);
     await kpiRoutes(instance);
+    await sollIstRoutes(instance);
     await sollIstSummaryRoutes(instance);
     await tourSyncRoutes(instance);
   });
