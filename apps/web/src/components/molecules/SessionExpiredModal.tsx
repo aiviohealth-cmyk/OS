@@ -22,9 +22,6 @@ export function SessionExpiredModal() {
 
   if (!visible || isAuthPage) return null;
 
-  const returnTo = pathname && pathname !== "/login" ? pathname : undefined;
-  const loginHref = returnTo ? `/login?returnTo=${encodeURIComponent(returnTo)}` : "/login";
-
   return (
     <div
       className="fixed inset-0 z-50 flex items-end justify-center pointer-events-none"
@@ -43,7 +40,7 @@ export function SessionExpiredModal() {
           Ihre Sitzung ist abgelaufen. Bitte melden Sie sich erneut an.
         </p>
         <a
-          href={loginHref}
+          href="/login"
           className="block w-full text-center bg-[var(--brand-ink)] hover:bg-[var(--brand-slate)] text-white font-medium text-sm rounded-lg py-2.5 transition-colors"
         >
           Neu anmelden
