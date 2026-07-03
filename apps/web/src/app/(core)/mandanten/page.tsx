@@ -7,9 +7,9 @@ import { useTenant } from "@/contexts/TenantContext";
 import { useAuth } from "@/hooks/useAuth";
 import {
   createSubTenant,
-  createTenantGroup,
+  createHolding,
   updateSubTenant,
-  updateTenantGroup,
+  updateHolding,
 } from "@/lib/api/sub-tenants";
 import { ROLES } from "@/lib/auth";
 import * as Dialog from "@radix-ui/react-dialog";
@@ -404,7 +404,7 @@ export default function MandantenPage() {
             });
             await refreshSubTenants();
           } else if (dialogState.nodeType === "holding") {
-            await createTenantGroup({ name });
+            await createHolding({ name });
             await refreshTenants();
           }
         } else if (dialogState.mode === "edit") {
@@ -413,7 +413,7 @@ export default function MandantenPage() {
             await refreshSubTenants();
           } else if (dialogState.nodeType === "holding") {
             if (dialogState.targetNodeId) {
-              await updateTenantGroup(dialogState.targetNodeId, { name });
+              await updateHolding(dialogState.targetNodeId, { name });
               await refreshTenants();
             }
           }
