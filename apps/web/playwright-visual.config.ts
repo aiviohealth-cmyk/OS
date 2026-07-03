@@ -19,8 +19,6 @@ export default defineConfig({
     baseURL,
     trace: "on-first-retry",
     screenshot: "only-on-failure",
-    // Disable CSS animations so snapshots are stable frame-by-frame.
-    reducedMotion: "reduce",
   },
   projects: [
     {
