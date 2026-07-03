@@ -289,6 +289,7 @@ jobs:
           CI: "true"
           NEXT_PUBLIC_API_URL: "http://localhost:4000"
           PLAYWRIGHT_BROWSERS_PATH: /ms-playwright
+          PLAYWRIGHT_BASE_URL: "https://staging.orai.care"
 
       - name: Upload visual diff artifacts on failure
         if: failure()
