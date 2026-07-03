@@ -10,6 +10,7 @@ const doctorsData = [
   {
     lanr: "123456789",
     bsnr: "987654321",
+    titel: "Dr.",
     vorname: "Hans",
     nachname: "Müller",
     fachgebiet: "Internist",
@@ -174,6 +175,7 @@ const doctorsData = [
   {
     lanr: "523456789",
     bsnr: "587654321",
+    titel: "Dr.",
     vorname: "Helga",
     nachname: "Becker",
     fachgebiet: "Hausarzt",
