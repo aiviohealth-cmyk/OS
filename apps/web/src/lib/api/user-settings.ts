@@ -43,9 +43,6 @@ export interface ProfileUpdate {
 }
 
 export async function updateUserProfile(patch: ProfileUpdate): Promise<UserProfile> {
-  const response = await apiClient.patch<{ data: UserProfile }>(
-    "/api/v1/users/me",
-    patch,
-  );
+  const response = await apiClient.patch<{ data: UserProfile }>("/api/v1/users/me", patch);
   return response.data;
 }
