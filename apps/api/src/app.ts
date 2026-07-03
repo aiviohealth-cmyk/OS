@@ -32,7 +32,7 @@ import { registerSelfServiceModule } from "./modules/self-service/index.js";
 import { registerUsersModule } from "./modules/users/index.js";
 import { registerSubTenantsModule } from "./modules/sub-tenants/index.js";
 import { registerImportModule } from "./modules/import/index.js";
-import { registerTenantGroupsModule } from "./modules/tenant-groups/index.js";
+import { registerHoldingsModule } from "./modules/holdings/index.js";
 import { registerReportsModule } from "./modules/reports/index.js";
 import { registerReportingModule } from "./modules/reporting/index.js";
 import { registerCareTransitionsModule } from "./modules/care_transitions/index.js";
@@ -156,7 +156,7 @@ export async function build(opts: BuildOptions = {}) {
   await registerUsersModule(app);
   await registerSubTenantsModule(app);
   await registerImportModule(app);
-  await registerTenantGroupsModule(app);
+  await registerHoldingsModule(app);
   await registerReportsModule(app);
   await registerReportingModule(app);
   await registerTasksModule(app);

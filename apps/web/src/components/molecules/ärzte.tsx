@@ -48,6 +48,7 @@ function getFieldName(field: string): string {
 interface DoctorDirectoryResult {
   lanr: string | null;
   bsnr: string | null;
+  titel: string | null;
   nachname: string;
   vorname: string | null;
   fachgebiet: string | null;
@@ -346,6 +347,7 @@ function DoctorModal({ patientId, initialData, onClose, onSuccess }: DoctorModal
     setFormData({
       lastName: result.nachname,
       firstName: result.vorname || "",
+      title: result.titel || "",
       fachgebiet: result.fachgebiet || "",
       practiceName: result.praxisName || "",
       street: result.street || "",
@@ -354,7 +356,6 @@ function DoctorModal({ patientId, initialData, onClose, onSuccess }: DoctorModal
       phone: result.phone || "",
       lanr: result.lanr || "",
       bsnr: result.bsnr || "",
-      title: "",
       email: "",
     });
     setSearchResults([]);
@@ -458,6 +459,7 @@ function DoctorModal({ patientId, initialData, onClose, onSuccess }: DoctorModal
                         className="w-full px-4 py-3 text-left hover:bg-gray-50 transition-colors"
                       >
                         <div className="font-medium text-gray-900">
+                          {result.titel && <span>{result.titel} </span>}
                           {result.vorname} {result.nachname}
                         </div>
                         <div className="text-sm text-gray-600">

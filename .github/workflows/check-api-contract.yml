@@ -1,0 +1,93 @@
+name: API Contract & Safety Checks
+
+# Prevents regressions like GRAAAAAA-9045 (/login regression):
+# PR #1346 deleted 374 lines from auth.ts, silently removing all WebAuthn endpoints.
+# These checks catch such deletions before merge.
+
+on:
+  push:
+    branches: [develop, main]
+  pull_request:
+    branches: [develop, main]
+    types: [opened, synchronize, reopened]
+
+jobs:
+  api-route-contract:
+    name: API Route Contract — Critical Endpoints
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Verify critical API routes still exist in source
+        run: |
+          FAILED=0
+          CHECKED=0
+          INVENTORY=".github/api-route-inventory.txt"
+
+          if [ ! -f "$INVENTORY" ]; then
+            echo "ERROR: $INVENTORY not found — cannot verify route contract."
+            exit 1
+          fi
+
+          while IFS= read -r line; do
+            # Skip comments and blank lines
+            [[ "$line" =~ ^[[:space:]]*# ]] && continue
+            [[ -z "${line// }" ]] && continue
+
+            ROUTE="$line"
+            CHECKED=$((CHECKED + 1))
+
+            # Search for the exact route string in all API source files
+            if grep -rq "\"${ROUTE}\"" apps/api/src/ 2>/dev/null; then
+              echo "  ✓  ${ROUTE}"
+            else
+              echo "  ✗  MISSING: ${ROUTE}"
+              echo "::error title=Missing API Route::Route '${ROUTE}' not found in apps/api/src/. Was it accidentally deleted?"
+              FAILED=1
+            fi
+          done < "$INVENTORY"
+
+          echo ""
+          echo "Checked ${CHECKED} routes."
+
+          if [ "$FAILED" -eq 1 ]; then
+            echo ""
+            echo "ERROR: One or more critical API routes are missing from the source."
+            echo ""
+            echo "Root cause reference: PR #1346 deleted 374 lines from auth.ts,"
+            echo "removing all 4 WebAuthn endpoints (GRAAAAAA-9045, login regression 2026-06-29)."
+            echo ""
+            echo "To fix: check apps/api/src/modules/auth/routes/auth.ts and restore any"
+            echo "deleted routes. Add to .github/api-route-inventory.txt if you rename a route."
+            exit 1
+          fi
+
+          echo "All critical routes verified ✓"
+
+  large-deletion-warning:
+    name: Large Deletion Warning — auth/routes
+    runs-on: ubuntu-latest
+    # Only run on PRs — needs a base branch to diff against
+    if: github.event_name == 'pull_request'
+    permissions:
+      pull-requests: write
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Check for large deletions in critical files
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          BASE_REF: ${{ github.event.pull_request.base.ref }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: node .github/scripts/check-large-deletions.mjs

@@ -1,20 +1,20 @@
 // @ts-nocheck
 import type { FastifyInstance } from "fastify";
-import { tenantGroupsService } from "../../tenant-groups/services/tenant-groups.js";
+import { holdingsService } from "../../holdings/services/holdings.js";
 import { groupInvoiceService } from "../services/group-invoice.js";
 
 export async function groupInvoiceRoutes(fastify: FastifyInstance) {
-  // POST /v1/billing/group-invoices — generate Sammelrechnung
-  fastify.post("/v1/billing/group-invoices", {
+  // POST /v1/billing/holding-invoices — generate Sammelrechnung
+  fastify.post("/v1/billing/holding-invoices", {
     onRequest: [fastify.authenticate],
     schema: {
-      description: "Generate a group invoice (Sammelrechnung) for all tenants in the group",
+      description: "Generate a holding invoice (Sammelrechnung) for all tenants in the holding",
       tags: ["Billing", "GroupInvoices"],
       body: {
         type: "object",
-        required: ["groupId", "period"],
+        required: ["holdingId", "period"],
         properties: {
-          groupId: { type: "string" },
+          holdingId: { type: "string" },
           period: { type: "string", pattern: "^\\d{4}-\\d{2}$" },
           tenantIds: { type: "array", items: { type: "string" } },
         },
@@ -24,19 +24,19 @@ export async function groupInvoiceRoutes(fastify: FastifyInstance) {
       const user = request.user;
       if (!user) return reply.status(401).send({ error: "Unauthorized" });
 
-      const { groupId, period, tenantIds } = request.body as {
-        groupId: string;
+      const { holdingId, period, tenantIds } = request.body as {
+        holdingId: string;
         period: string;
         tenantIds?: string[];
       };
 
-      const membership = await tenantGroupsService.getUserMembership(user.id, groupId);
+      const membership = await holdingsService.getUserMembership(user.id, holdingId);
       if (!membership?.roles.some((r) => ["group_admin", "admin"].includes(r))) {
         return reply.status(403).send({ error: "Requires group_admin role" });
       }
 
       const invoice = await groupInvoiceService.generate(
-        groupId,
+        holdingId,
         period as `${number}-${string}`,
         tenantIds
       );
@@ -44,97 +44,99 @@ export async function groupInvoiceRoutes(fastify: FastifyInstance) {
     },
   });
 
-  // GET /v1/billing/group-invoices?groupId=:id&period=YYYY-MM
-  fastify.get<{ Querystring: { groupId: string; period?: string } }>("/v1/billing/group-invoices", {
-    onRequest: [fastify.authenticate],
-    schema: {
-      description: "List group invoices for a group",
-      tags: ["Billing", "GroupInvoices"],
-      querystring: {
-        type: "object",
-        required: ["groupId"],
-        properties: {
-          groupId: { type: "string" },
-          period: { type: "string", pattern: "^\\d{4}-\\d{2}$" },
-        },
-      },
-    },
-    handler: async (request, reply) => {
-      const user = request.user;
-      if (!user) return reply.status(401).send({ error: "Unauthorized" });
-
-      const { groupId, period } = request.query;
-
-      const membership = await tenantGroupsService.getUserMembership(user.id, groupId);
-      if (!membership) return reply.status(403).send({ error: "Not a group member" });
-
-      const invoices = await groupInvoiceService.list(groupId, period);
-      return reply.send(invoices);
-    },
-  });
-
-  // GET /v1/billing/group-invoices/:id
-  fastify.get<{ Params: { id: string }; Querystring: { groupId: string } }>(
-    "/v1/billing/group-invoices/:id",
+  // GET /v1/billing/holding-invoices?holdingId=:id&period=YYYY-MM
+  fastify.get<{ Querystring: { holdingId: string; period?: string } }>(
+    "/v1/billing/holding-invoices",
     {
       onRequest: [fastify.authenticate],
       schema: {
-        description: "Get a specific group invoice",
+        description: "List holding invoices for a holding",
         tags: ["Billing", "GroupInvoices"],
-        params: {
-          type: "object",
-          properties: { id: { type: "string" } },
-        },
         querystring: {
           type: "object",
-          required: ["groupId"],
-          properties: { groupId: { type: "string" } },
+          required: ["holdingId"],
+          properties: {
+            holdingId: { type: "string" },
+            period: { type: "string", pattern: "^\\d{4}-\\d{2}$" },
+          },
         },
       },
       handler: async (request, reply) => {
         const user = request.user;
         if (!user) return reply.status(401).send({ error: "Unauthorized" });
 
-        const { groupId } = request.query;
+        const { holdingId, period } = request.query;
 
-        const membership = await tenantGroupsService.getUserMembership(user.id, groupId);
+        const membership = await holdingsService.getUserMembership(user.id, holdingId);
         if (!membership) return reply.status(403).send({ error: "Not a group member" });
 
-        const inv = await groupInvoiceService.getById(request.params.id, groupId);
+        const invoices = await groupInvoiceService.list(holdingId, period);
+        return reply.send(invoices);
+      },
+    }
+  );
+
+  // GET /v1/billing/group-invoices/:id
+  fastify.get<{ Params: { id: string }; Querystring: { holdingId: string } }>(
+    "/v1/billing/holding-invoices/:id",
+    {
+      onRequest: [fastify.authenticate],
+      schema: {
+        description: "Get a specific holding invoice",
+        tags: ["Billing", "HoldingInvoices"],
+        params: {
+          type: "object",
+          properties: { id: { type: "string" } },
+        },
+        querystring: {
+          type: "object",
+          required: ["holdingId"],
+          properties: { holdingId: { type: "string" } },
+        },
+      },
+      handler: async (request, reply) => {
+        const user = request.user;
+        if (!user) return reply.status(401).send({ error: "Unauthorized" });
+
+        const { holdingId } = request.query;
+
+        const membership = await holdingsService.getUserMembership(user.id, holdingId);
+
+        const inv = await groupInvoiceService.getById(request.params.id, holdingId);
         if (!inv) return reply.status(404).send({ error: "Invoice not found" });
         return reply.send(inv);
       },
     }
   );
 
-  // GET /v1/billing/group-invoices/:id/pdf — PDF with sections per tenant
-  fastify.get<{ Params: { id: string }; Querystring: { groupId: string } }>(
-    "/v1/billing/group-invoices/:id/pdf",
+  // GET /v1/billing/holding-invoices/:id/pdf — PDF with sections per tenant
+  fastify.get<{ Params: { id: string }; Querystring: { holdingId: string } }>(
+    "/v1/billing/holding-invoices/:id/pdf",
     {
       onRequest: [fastify.authenticate],
       schema: {
-        description: "Download PDF for a group invoice",
-        tags: ["Billing", "GroupInvoices"],
+        description: "Download PDF for a holding invoice",
+        tags: ["Billing", "HoldingInvoices"],
         params: {
           type: "object",
           properties: { id: { type: "string" } },
         },
         querystring: {
           type: "object",
-          required: ["groupId"],
-          properties: { groupId: { type: "string" } },
+          required: ["holdingId"],
+          properties: { holdingId: { type: "string" } },
         },
       },
       handler: async (request, reply) => {
         const user = request.user;
         if (!user) return reply.status(401).send({ error: "Unauthorized" });
 
-        const { groupId } = request.query;
+        const { holdingId } = request.query;
 
-        const membership = await tenantGroupsService.getUserMembership(user.id, groupId);
+        const membership = await holdingsService.getUserMembership(user.id, holdingId);
         if (!membership) return reply.status(403).send({ error: "Not a group member" });
 
-        const inv = await groupInvoiceService.getById(request.params.id, groupId);
+        const inv = await groupInvoiceService.getById(request.params.id, holdingId);
         if (!inv) return reply.status(404).send({ error: "Invoice not found" });
 
         const pdf = await generateGroupInvoicePdf(inv);
