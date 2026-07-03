@@ -29,6 +29,10 @@ RUN pnpm --filter @orai/web build
 # --- Runner ---
 FROM node:24-alpine AS runner
 WORKDIR /app
+# ARG here keys the runner-stage GHA cache entry per SHA, preventing BuildKit from
+# restoring stale .next/static COPY layers from the external cache before the builder
+# stage finishes (root cause of 3x stale-deploy regression GRAAAAAA-9622).
+ARG CACHE_BUST
 ENV NODE_ENV=production
 ENV NEXT_TELEMETRY_DISABLED=1
 
