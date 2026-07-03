@@ -1,0 +1,1 @@
+ALTER TABLE doctors_directory ADD COLUMN IF NOT EXISTS titel VARCHAR(20);

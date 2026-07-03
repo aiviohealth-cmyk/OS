@@ -29,8 +29,18 @@ export async function registerGkvDirectoryRoutes(fastify: any) {
         };
         const searchQuery = `%${q}%`;
 
+        // Explicit column selection to avoid issues with migration mismatches
         const results = await db
-          .select()
+          .select({
+            id: gkvDirectory.id,
+            name: gkvDirectory.name,
+            shortName: gkvDirectory.shortName,
+            ikNummer: gkvDirectory.ikNummer,
+            type: gkvDirectory.type,
+            active: gkvDirectory.active,
+            createdAt: gkvDirectory.createdAt,
+            updatedAt: gkvDirectory.updatedAt,
+          })
           .from(gkvDirectory)
           .where(
             and(

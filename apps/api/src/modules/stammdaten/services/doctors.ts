@@ -30,6 +30,7 @@ export class DoctorsService {
         lanr: data.lanr,
         nachname: data.nachname,
         vorname: data.vorname,
+        titel: data.titel,
         fachgebiet: data.fachgebiet,
         strasse: data.strasse,
         plz: data.plz,
@@ -72,6 +73,7 @@ export class DoctorsService {
           lanr: doctors.lanr,
           nachname: doctors.nachname,
           vorname: doctors.vorname,
+          titel: doctors.titel,
           fachgebiet: doctors.fachgebiet,
           strasse: doctors.strasse,
           plz: doctors.plz,
@@ -121,6 +123,7 @@ export class DoctorsService {
     if (data.lanr !== undefined) updateData.lanr = data.lanr;
     if (data.nachname !== undefined) updateData.nachname = data.nachname;
     if (data.vorname !== undefined) updateData.vorname = data.vorname;
+    if (data.titel !== undefined) updateData.titel = data.titel;
     if (data.fachgebiet !== undefined) updateData.fachgebiet = data.fachgebiet;
     if (data.strasse !== undefined) updateData.strasse = data.strasse;
     if (data.plz !== undefined) updateData.plz = data.plz;
@@ -368,6 +371,7 @@ export class DoctorsService {
       ort: dirEntry.city,
       vorname: dirEntry.vorname,
       nachname: dirEntry.nachname,
+      titel: dirEntry.titel,
       updatedAt: new Date(),
     };
 
