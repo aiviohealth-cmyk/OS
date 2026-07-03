@@ -16,8 +16,8 @@ import {
   eq,
   and,
   inArray,
-} from "@aivio/db";
-import type { TenantId } from "@aivio/db";
+} from "@orai/db";
+import type { TenantId } from "@orai/db";
 import { lnStatusService } from "../services/ln-status.js";
 
 let TENANT_ID: TenantId;
