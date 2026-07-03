@@ -152,56 +152,85 @@ export async function registerUserMeRoutes(fastify: any) {
         });
       }
 
-      const PAYROLL_FIELDS = [
-        "taxId", "socialSecurityNumber", "taxClass",
-        "religiousAffiliation", "healthInsurance", "iban", "bic",
-        "grossSalaryCents", "hourlyRate", "costCenter",
-      ];
+      const maskPayroll = (value: unknown): string | null => {
+        if (value === null || value === undefined) return null;
+        const str = String(value);
+        if (str.length <= 4) return "****";
+        return `${str.slice(0, 2)}****${str.slice(-2)}`;
+      };
+
+      const isAdmin = user.role === "admin";
 
       const result: Record<string, unknown> = {
         id: staffRecord.id,
         firstName: staffRecord.firstName,
         lastName: staffRecord.lastName,
-        dateOfBirth: staffRecord.dateOfBirth ?? null,
+        salutation: staffRecord.salutation ?? null,
         gender: staffRecord.gender ?? null,
         phone: staffRecord.phone ?? null,
-        email: staffRecord.email ?? null,
+        mobilePhone: staffRecord.mobilePhone ?? null,
         street: staffRecord.street ?? null,
         houseNumber: staffRecord.houseNumber ?? null,
         postalCode: staffRecord.postalCode ?? null,
         city: staffRecord.city ?? null,
-        qualifications: staffRecord.qualifications ?? [],
+        emergencyContact: staffRecord.emergencyContact ?? null,
+        languages: staffRecord.languages ?? [],
+        homeLatitude: staffRecord.homeLatitude ?? null,
+        homeLongitude: staffRecord.homeLongitude ?? null,
+        dateOfBirth: staffRecord.dateOfBirth ?? null,
+        driverLicenseClass: staffRecord.driverLicenseClass,
         employmentType: staffRecord.employmentType,
         weeklyHours: staffRecord.weeklyHours ?? null,
         startDate: staffRecord.startDate ?? null,
         endDate: staffRecord.endDate ?? null,
-        availability: staffRecord.availability ?? null,
         status: staffRecord.status,
         primaryQualification: staffRecord.primaryQualification,
-        driverLicenseClass: staffRecord.driverLicenseClass,
-        homeLatitude: staffRecord.homeLatitude ?? null,
-        homeLongitude: staffRecord.homeLongitude ?? null,
-        languages: staffRecord.languages ?? [],
-        salutation: staffRecord.salutation ?? null,
-        mobilePhone: staffRecord.mobilePhone ?? null,
-        emergencyContact: staffRecord.emergencyContact ?? null,
+        availability: staffRecord.availability ?? null,
+        taxId: isAdmin ? (staffRecord.taxId ?? null) : maskPayroll(staffRecord.taxId),
+        socialSecurityNumber: isAdmin
+          ? (staffRecord.socialSecurityNumber ?? null)
+          : maskPayroll(staffRecord.socialSecurityNumber),
+        taxClass: staffRecord.taxClass ?? null,
+        religiousAffiliation: staffRecord.religiousAffiliation ?? null,
+        healthInsurance: staffRecord.healthInsurance ?? null,
+        iban: isAdmin ? (staffRecord.iban ?? null) : maskPayroll(staffRecord.iban),
+        bic: isAdmin ? (staffRecord.bic ?? null) : maskPayroll(staffRecord.bic),
       };
-
-      if (user.role === "admin") {
-        for (const field of PAYROLL_FIELDS) {
-          result[field] = (staffRecord as any)[field] ?? null;
-        }
-      }
 
       return reply.code(200).send({ data: result });
     }
   );
 
   // PATCH /api/v1/users/me/staff — update own staff record
+  const PAYROLL_FIELDS = [
+    "taxId",
+    "socialSecurityNumber",
+    "taxClass",
+    "iban",
+    "bic",
+    "grossSalaryCents",
+    "hourlyRate",
+    "costCenter",
+    "religiousAffiliation",
+  ] as const;
+
+  const EMPLOYMENT_FIELDS = [
+    "employmentType",
+    "weeklyHours",
+    "startDate",
+    "endDate",
+    "status",
+    "primaryQualification",
+    "driverLicenseClass",
+    "availability",
+    "qualifications",
+  ] as const;
+
   const SelfServiceStaffSchema = z.object({
+    salutation: z.enum(["herr", "frau", "divers", "keine_angabe"]).nullable().optional(),
+    gender: z.enum(["male", "female", "other"]).nullable().optional(),
     phone: z.string().max(20).nullable().optional(),
     mobilePhone: z.string().max(20).nullable().optional(),
-    email: z.string().email().max(255).nullable().optional(),
     street: z.string().max(255).nullable().optional(),
     houseNumber: z.string().max(20).nullable().optional(),
     postalCode: z.string().max(10).nullable().optional(),
@@ -214,14 +243,9 @@ export async function registerUserMeRoutes(fastify: any) {
       })
       .nullable()
       .optional(),
-    availability: z
-      .record(
-        z.string(),
-        z.array(z.object({ start: z.string(), end: z.string() }))
-      )
-      .nullable()
-      .optional(),
     languages: z.array(z.string()).optional(),
+    homeLatitude: z.number().nullable().optional(),
+    homeLongitude: z.number().nullable().optional(),
   });
 
   fastify.patch(
@@ -231,6 +255,31 @@ export async function registerUserMeRoutes(fastify: any) {
       const user = request.user as any;
 
       try {
+        const body = request.body as Record<string, unknown> | undefined;
+
+        if (body) {
+          for (const field of PAYROLL_FIELDS) {
+            if (field in body && body[field] !== undefined) {
+              return reply.code(403).send({
+                error: {
+                  code: "FORBIDDEN",
+                  message: `Payroll field '${field}' is not editable via self-service`,
+                },
+              });
+            }
+          }
+          for (const field of EMPLOYMENT_FIELDS) {
+            if (field in body && body[field] !== undefined) {
+              return reply.code(403).send({
+                error: {
+                  code: "FORBIDDEN",
+                  message: `Employment field '${field}' is not editable via self-service`,
+                },
+              });
+            }
+          }
+        }
+
         const validated = SelfServiceStaffSchema.parse(request.body);
 
         if (Object.keys(validated).length === 0) {
@@ -284,16 +333,18 @@ export async function registerUserMeRoutes(fastify: any) {
 
         const result: Record<string, unknown> = {
           id: updated.id,
+          salutation: updated.salutation ?? null,
+          gender: updated.gender ?? null,
           phone: updated.phone ?? null,
           mobilePhone: updated.mobilePhone ?? null,
-          email: updated.email ?? null,
           street: updated.street ?? null,
           houseNumber: updated.houseNumber ?? null,
           postalCode: updated.postalCode ?? null,
           city: updated.city ?? null,
           emergencyContact: updated.emergencyContact ?? null,
-          availability: updated.availability ?? null,
           languages: updated.languages ?? [],
+          homeLatitude: updated.homeLatitude ?? null,
+          homeLongitude: updated.homeLongitude ?? null,
         };
 
         return reply.code(200).send({ data: result });
