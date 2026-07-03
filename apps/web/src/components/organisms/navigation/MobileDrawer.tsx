@@ -18,11 +18,13 @@ import {
 import { HierarchyDropdown } from "@/components/molecules/HierarchyDropdown";
 import { RechteprofilBadge } from "@/components/ui/RechteprofilBadge";
 import { useAuth } from "@/hooks/useAuth";
+import { clearAuth } from "@/lib/auth";
 import { ROLES } from "@/lib/auth";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
+import { User, LogOut } from "lucide-react";
 
 interface NavItem {
   href: string;
@@ -185,6 +187,7 @@ interface MobileDrawerProps {
 
 export function MobileDrawer({ isOpen, onClose }: MobileDrawerProps) {
   const pathname = usePathname();
+  const router = useRouter();
   const { user } = useAuth();
   const drawerRef = useRef<HTMLDivElement>(null);
 
@@ -307,30 +310,56 @@ export function MobileDrawer({ isOpen, onClose }: MobileDrawerProps) {
           </nav>
 
           {/* Footer */}
-          <div className="p-4 border-t border-gray-200">
+          <div className="border-t border-gray-200">
             {/* ModeToggle Row */}
-            <div className="flex items-center justify-between mb-3">
+            <div className="flex items-center justify-between px-4 py-3">
               <span className="text-sm font-medium text-gray-700 dark:text-gray-300">Modus</span>
               <ModeToggle />
             </div>
 
             {/* Profile Row */}
             {user && (
-              <div className="flex items-center gap-3">
-                <div className="w-11 h-11 rounded-full bg-brand-ink text-white flex items-center justify-center text-sm font-semibold shrink-0">
-                  {initials}
-                </div>
-                <div className="flex-1 min-w-0">
-                  <p className="text-sm font-medium text-gray-900 truncate">
-                    {user.firstName} {user.lastName}
-                  </p>
-                  <div className="flex items-center gap-2">
-                    <span className="text-xs text-gray-500">{user.role}</span>
-                    {roleMarker && <RechteprofilBadge role={roleMarker} size="sm" />}
+              <div className="px-4 pb-3">
+                <div className="flex items-center gap-3">
+                  <div className="w-11 h-11 rounded-full bg-brand-ink text-white flex items-center justify-center text-sm font-semibold shrink-0">
+                    {initials}
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <p className="text-sm font-medium text-gray-900 truncate">
+                      {user.firstName} {user.lastName}
+                    </p>
+                    <div className="flex items-center gap-2">
+                      <span className="text-xs text-gray-500">{user.role}</span>
+                      {roleMarker && <RechteprofilBadge role={roleMarker} size="sm" />}
+                    </div>
                   </div>
                 </div>
               </div>
             )}
+
+            {/* Action Links */}
+            <div className="border-t border-gray-100">
+              <Link
+                href="/profil"
+                onClick={onClose}
+                className="w-full flex items-center gap-3 px-4 h-12 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-[var(--surface-sunken)] transition-colors"
+              >
+                <User className="w-5 h-5 flex-shrink-0" aria-hidden="true" />
+                <span>Mein Profil</span>
+              </Link>
+              <button
+                type="button"
+                onClick={() => {
+                  onClose();
+                  clearAuth();
+                  router.push("/login");
+                }}
+                className="w-full flex items-center gap-3 px-4 h-12 text-sm text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors min-h-[44px]"
+              >
+                <LogOut className="w-5 h-5 flex-shrink-0" aria-hidden="true" />
+                <span>Abmelden</span>
+              </button>
+            </div>
           </div>
         </div>
       </div>
