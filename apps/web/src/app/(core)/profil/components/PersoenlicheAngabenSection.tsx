@@ -6,6 +6,7 @@ import { SectionCard, ProfileFormField, ProfileField } from "./SectionCard";
 import type { ProfileStaff, ProfileStaffUpdateInput } from "@/lib/api/profile-staff";
 import { updateProfileStaff } from "@/lib/api/profile-staff";
 import { useToast } from "@/components/ui/Toaster";
+import { LanguageMultiSelect } from "@/components/molecules/LanguageMultiSelect";
 
 interface Props {
   staff: ProfileStaff | null;
@@ -26,16 +27,19 @@ export function PersoenlicheAngabenSection({ staff, loading, onUpdated }: Props)
   const [saving, setSaving] = React.useState(false);
 
   const [gender, setGender] = React.useState("");
+  const [languages, setLanguages] = React.useState<string[]>([]);
 
   React.useEffect(() => {
     if (staff) {
       setGender(staff.gender || "");
+      setLanguages(staff.languages || []);
     }
   }, [staff]);
 
   function startEdit() {
     if (staff) {
       setGender(staff.gender || "");
+      setLanguages(staff.languages || []);
     }
     setEditing(true);
   }
@@ -45,6 +49,7 @@ export function PersoenlicheAngabenSection({ staff, loading, onUpdated }: Props)
     try {
       const data: ProfileStaffUpdateInput = {
         gender: gender || null,
+        languages,
       };
       await updateProfileStaff(data);
       toast.success("Persönliche Angaben gespeichert");
@@ -96,6 +101,9 @@ export function PersoenlicheAngabenSection({ staff, loading, onUpdated }: Props)
                 </option>
               ))}
             </select>
+          </ProfileFormField>
+          <ProfileFormField label="Sprachkenntnisse" htmlFor="pa-languages">
+            <LanguageMultiSelect value={languages} onChange={setLanguages} />
           </ProfileFormField>
         </div>
       ) : (
