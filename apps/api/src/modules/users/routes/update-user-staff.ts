@@ -20,7 +20,11 @@ const UpdateUserStaffSchema = z.object({
   languages: z.array(z.string()).optional(),
   // Personal / Stammdaten
   salutation: z.enum(["herr", "frau", "divers", "keine_angabe"]).nullable().optional(),
-  dateOfBirth: z.string().nullable().optional(),
+  dateOfBirth: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/, "dateOfBirth must be YYYY-MM-DD")
+    .nullable()
+    .optional(),
   gender: z.enum(["male", "female", "other"]).nullable().optional(),
   phone: z.string().max(20).nullable().optional(),
   mobilePhone: z.string().max(20).nullable().optional(),
@@ -40,8 +44,16 @@ const UpdateUserStaffSchema = z.object({
   // Employment
   employmentType: z.enum(["vollzeit", "teilzeit", "minijob", "freelance"]).optional(),
   weeklyHours: z.number().nonnegative().nullable().optional(),
-  startDate: z.string().nullable().optional(),
-  endDate: z.string().nullable().optional(),
+  startDate: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/, "startDate must be YYYY-MM-DD")
+    .nullable()
+    .optional(),
+  endDate: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/, "endDate must be YYYY-MM-DD")
+    .nullable()
+    .optional(),
   status: z.enum(["active", "inactive", "on_leave"]).optional(),
   // Payroll / Lohnbuchhaltung
   taxId: z.string().max(20).nullable().optional(),
