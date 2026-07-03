@@ -99,9 +99,15 @@ export class UserSettingsService {
 
     const updateData: Record<string, unknown> = {};
 
-    if (updates.firstName !== undefined) { updateData.firstName = updates.firstName; }
-    if (updates.lastName !== undefined) { updateData.lastName = updates.lastName; }
-    if (updates.email !== undefined) { updateData.email = updates.email; }
+    if (updates.firstName !== undefined) {
+      updateData.firstName = updates.firstName;
+    }
+    if (updates.lastName !== undefined) {
+      updateData.lastName = updates.lastName;
+    }
+    if (updates.email !== undefined) {
+      updateData.email = updates.email;
+    }
 
     if (updates.phone !== undefined) {
       const currentSettings = (user.settings ?? {}) as Record<string, unknown>;
