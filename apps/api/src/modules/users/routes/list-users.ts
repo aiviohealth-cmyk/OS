@@ -63,41 +63,41 @@ export async function registerListUsersRoute(fastify: any) {
             }
 
             try {
-              const staffRows: any[] = await db
+              const staffRows = await db
                 .select({
-                  primaryQualification: (staffTable as any).primaryQualification,
-                  driverLicenseClass: (staffTable as any).driverLicenseClass,
-                  homeLatitude: (staffTable as any).homeLatitude,
-                  homeLongitude: (staffTable as any).homeLongitude,
-                  languages: (staffTable as any).languages,
-                  salutation: (staffTable as any).salutation,
-                  dateOfBirth: (staffTable as any).dateOfBirth,
-                  gender: (staffTable as any).gender,
-                  phone: (staffTable as any).phone,
-                  mobilePhone: (staffTable as any).mobilePhone,
-                  emergencyContact: (staffTable as any).emergencyContact,
-                  street: (staffTable as any).street,
-                  houseNumber: (staffTable as any).houseNumber,
-                  postalCode: (staffTable as any).postalCode,
-                  city: (staffTable as any).city,
-                  employmentType: (staffTable as any).employmentType,
-                  weeklyHours: (staffTable as any).weeklyHours,
-                  startDate: (staffTable as any).startDate,
-                  endDate: (staffTable as any).endDate,
-                  status: (staffTable as any).status,
-                  taxId: (staffTable as any).taxId,
-                  socialSecurityNumber: (staffTable as any).socialSecurityNumber,
-                  taxClass: (staffTable as any).taxClass,
-                  religiousAffiliation: (staffTable as any).religiousAffiliation,
-                  healthInsurance: (staffTable as any).healthInsurance,
-                  iban: (staffTable as any).iban,
-                  bic: (staffTable as any).bic,
-                  grossSalaryCents: (staffTable as any).grossSalaryCents,
-                  hourlyRate: (staffTable as any).hourlyRate,
-                  costCenter: (staffTable as any).costCenter,
+                  primaryQualification: staffTable.primaryQualification,
+                  driverLicenseClass: staffTable.driverLicenseClass,
+                  homeLatitude: staffTable.homeLatitude,
+                  homeLongitude: staffTable.homeLongitude,
+                  languages: staffTable.languages,
+                  salutation: staffTable.salutation,
+                  dateOfBirth: staffTable.dateOfBirth,
+                  gender: staffTable.gender,
+                  phone: staffTable.phone,
+                  mobilePhone: staffTable.mobilePhone,
+                  emergencyContact: staffTable.emergencyContact,
+                  street: staffTable.street,
+                  houseNumber: staffTable.houseNumber,
+                  postalCode: staffTable.postalCode,
+                  city: staffTable.city,
+                  employmentType: staffTable.employmentType,
+                  weeklyHours: staffTable.weeklyHours,
+                  startDate: staffTable.startDate,
+                  endDate: staffTable.endDate,
+                  status: staffTable.status,
+                  taxId: staffTable.taxId,
+                  socialSecurityNumber: staffTable.socialSecurityNumber,
+                  taxClass: staffTable.taxClass,
+                  religiousAffiliation: staffTable.religiousAffiliation,
+                  healthInsurance: staffTable.healthInsurance,
+                  iban: staffTable.iban,
+                  bic: staffTable.bic,
+                  grossSalaryCents: staffTable.grossSalaryCents,
+                  hourlyRate: staffTable.hourlyRate,
+                  costCenter: staffTable.costCenter,
                 })
-                .from(staffTable as any)
-                .where(eq((staffTable as any).userId, u.id));
+                .from(staffTable)
+                .where(eq(staffTable.userId, u.id));
               if (staffRows.length > 0) {
                 staffData = staffRows[0];
               }

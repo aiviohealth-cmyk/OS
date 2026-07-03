@@ -221,31 +221,27 @@ export async function registerUpdateUserStaffRoute(fastify: any) {
         const [existingStaff] = await db
           .select({ id: staffTable.id })
           .from(staffTable)
-          .where(
-            and(eq(staffTable.userId as any, userId), eq((staffTable as any).tenantId, tenantId))
-          )
+          .where(and(eq(staffTable.userId, userId), eq(staffTable.tenantId, tenantId)))
           .limit(1);
 
-        let updatedStaff: any;
+        let updatedStaff: typeof staffTable.$inferSelect | undefined;
 
         if (existingStaff) {
           [updatedStaff] = await db
             .update(staffTable)
-            .set(updateData as any)
-            .where(
-              and(eq(staffTable.userId as any, userId), eq((staffTable as any).tenantId, tenantId))
-            )
+            .set(updateData as Partial<typeof staffTable.$inferInsert>)
+            .where(and(eq(staffTable.userId, userId), eq(staffTable.tenantId, tenantId)))
             .returning();
         } else {
           [updatedStaff] = await db
             .insert(staffTable)
             .values({
-              userId: userId as any,
+              userId,
               tenantId,
               firstName: existingUser.firstName,
               lastName: existingUser.lastName,
-              ...updateData,
-            } as any)
+              ...(updateData as Partial<typeof staffTable.$inferInsert>),
+            })
             .returning();
         }
 
@@ -258,40 +254,39 @@ export async function registerUpdateUserStaffRoute(fastify: any) {
           });
         }
 
-        const s = updatedStaff as any;
         return reply.code(200).send({
           data: {
-            id: s.id,
-            primaryQualification: s.primaryQualification ?? null,
-            driverLicenseClass: s.driverLicenseClass ?? null,
-            homeLatitude: s.homeLatitude ?? null,
-            homeLongitude: s.homeLongitude ?? null,
-            languages: s.languages ?? [],
-            salutation: s.salutation ?? null,
-            dateOfBirth: s.dateOfBirth ?? null,
-            gender: s.gender ?? null,
-            phone: s.phone ?? null,
-            mobilePhone: s.mobilePhone ?? null,
-            emergencyContact: s.emergencyContact ?? null,
-            street: s.street ?? null,
-            houseNumber: s.houseNumber ?? null,
-            postalCode: s.postalCode ?? null,
-            city: s.city ?? null,
-            employmentType: s.employmentType ?? null,
-            weeklyHours: s.weeklyHours ?? null,
-            startDate: s.startDate ?? null,
-            endDate: s.endDate ?? null,
-            status: s.status ?? null,
-            taxId: s.taxId ?? null,
-            socialSecurityNumber: s.socialSecurityNumber ?? null,
-            taxClass: s.taxClass ?? null,
-            religiousAffiliation: s.religiousAffiliation ?? null,
-            healthInsurance: s.healthInsurance ?? null,
-            iban: s.iban ?? null,
-            bic: s.bic ?? null,
-            grossSalaryCents: s.grossSalaryCents ?? null,
-            hourlyRate: s.hourlyRate ?? null,
-            costCenter: s.costCenter ?? null,
+            id: updatedStaff.id,
+            primaryQualification: updatedStaff.primaryQualification ?? null,
+            driverLicenseClass: updatedStaff.driverLicenseClass ?? null,
+            homeLatitude: updatedStaff.homeLatitude ?? null,
+            homeLongitude: updatedStaff.homeLongitude ?? null,
+            languages: updatedStaff.languages ?? [],
+            salutation: updatedStaff.salutation ?? null,
+            dateOfBirth: updatedStaff.dateOfBirth ?? null,
+            gender: updatedStaff.gender ?? null,
+            phone: updatedStaff.phone ?? null,
+            mobilePhone: updatedStaff.mobilePhone ?? null,
+            emergencyContact: updatedStaff.emergencyContact ?? null,
+            street: updatedStaff.street ?? null,
+            houseNumber: updatedStaff.houseNumber ?? null,
+            postalCode: updatedStaff.postalCode ?? null,
+            city: updatedStaff.city ?? null,
+            employmentType: updatedStaff.employmentType ?? null,
+            weeklyHours: updatedStaff.weeklyHours ?? null,
+            startDate: updatedStaff.startDate ?? null,
+            endDate: updatedStaff.endDate ?? null,
+            status: updatedStaff.status ?? null,
+            taxId: updatedStaff.taxId ?? null,
+            socialSecurityNumber: updatedStaff.socialSecurityNumber ?? null,
+            taxClass: updatedStaff.taxClass ?? null,
+            religiousAffiliation: updatedStaff.religiousAffiliation ?? null,
+            healthInsurance: updatedStaff.healthInsurance ?? null,
+            iban: updatedStaff.iban ?? null,
+            bic: updatedStaff.bic ?? null,
+            grossSalaryCents: updatedStaff.grossSalaryCents ?? null,
+            hourlyRate: updatedStaff.hourlyRate ?? null,
+            costCenter: updatedStaff.costCenter ?? null,
           },
         });
       } catch (error) {
