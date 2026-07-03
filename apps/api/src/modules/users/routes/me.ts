@@ -20,6 +20,13 @@ const UpdateSettingsSchema = z
   })
   .passthrough();
 
+const UpdateProfileSchema = z.object({
+  firstName: z.string().min(1).max(100).optional(),
+  lastName: z.string().min(1).max(100).optional(),
+  email: z.string().email().max(255).optional(),
+  phone: z.string().max(30).optional(),
+});
+
 export async function registerUserMeRoutes(fastify: any) {
   // GET /api/v1/users/me — own profile
   fastify.get(
@@ -88,6 +95,33 @@ export async function registerUserMeRoutes(fastify: any) {
             message: error instanceof Error ? error.message : "Failed",
           },
         });
+      }
+    }
+  );
+
+  // PATCH /api/v1/users/me — update own profile
+  fastify.patch(
+    "/api/v1/users/me",
+    { onRequest: [fastify.authenticate] },
+    async (request: FastifyRequest, reply: FastifyReply) => {
+      const user = request.user as any;
+
+      try {
+        const updates = UpdateProfileSchema.parse(request.body);
+        const service = new UserSettingsService(user.tenantId);
+        const updated = await service.updateProfile(user.id, updates);
+        return reply.code(200).send({ data: updated });
+      } catch (error) {
+        if (error instanceof z.ZodError) {
+          return reply.code(422).send({
+            error: { code: "VALIDATION_ERROR", message: error.message },
+          });
+        }
+        const msg = error instanceof Error ? error.message : "Failed";
+        const statusCode = msg === "User not found" ? 404 : 400;
+        return reply
+          .code(statusCode)
+          .send({ error: { code: "PROFILE_UPDATE_ERROR", message: msg } });
       }
     }
   );

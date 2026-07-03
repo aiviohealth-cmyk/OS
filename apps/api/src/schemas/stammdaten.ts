@@ -392,6 +392,7 @@ export const DoctorCreateSchema = z.object({
   lanr: z.string().optional(),
   nachname: z.string().min(1),
   vorname: z.string().optional(),
+  titel: z.string().optional(),
   fachgebiet: z.string().optional(),
   strasse: z.string().optional(),
   plz: z.string().optional(),

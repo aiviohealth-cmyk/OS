@@ -361,9 +361,23 @@ export async function registerKostentraegerRoutes(fastify: any) {
           data: result,
         });
       } catch (error) {
-        return reply.code(400).send({
+        if (error instanceof Error && error.message === "GKV directory entry not found") {
+          return reply.code(404).send({
+            error: {
+              code: "NOT_FOUND",
+              message: "GKV directory entry not found",
+            },
+          });
+        }
+        const isDbError =
+          error instanceof Error &&
+          (error.message.includes("relation") ||
+            error.message.includes("column") ||
+            error.message.includes("connection") ||
+            error.message.includes("timeout"));
+        return reply.code(isDbError ? 500 : 400).send({
           error: {
-            code: "CREATE_ERROR",
+            code: isDbError ? "DATABASE_ERROR" : "CREATE_ERROR",
             message: error instanceof Error ? error.message : "Failed to create/find Kostenträger",
           },
         });

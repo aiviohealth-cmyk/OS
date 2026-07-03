@@ -20,6 +20,7 @@ import {
   Euro,
   Building2,
   TrendingUp,
+  ClipboardList,
 } from "lucide-react";
 import { HierarchyDropdown } from "@/components/molecules/HierarchyDropdown";
 import { useTenant } from "@/contexts/TenantContext";
@@ -68,6 +69,12 @@ const NAV_GROUPS: NavGroup[] = [
         label: "Meine Touren",
         exact: false,
         icon: <Navigation className="w-5 h-5" />,
+      },
+      {
+        href: "/aufgaben",
+        label: "Aufgaben",
+        exact: false,
+        icon: <ClipboardList className="w-5 h-5" />,
       },
       {
         href: "/meine-qprs",
