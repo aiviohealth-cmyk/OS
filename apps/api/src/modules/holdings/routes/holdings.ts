@@ -3,8 +3,8 @@ import type { FastifyInstance } from "fastify";
 import { holdingsService } from "../services/holdings.js";
 
 export async function holdingsRoutes(fastify: FastifyInstance) {
-  // GET /v1/holdings — list holdings for current user
-  fastify.get("/v1/holdings", {
+  // GET /api/v1/holdings — list holdings for current user
+  fastify.get("/api/v1/holdings", {
     onRequest: [fastify.authenticate],
     schema: {
       description: "List holdings for the authenticated user",
@@ -35,8 +35,8 @@ export async function holdingsRoutes(fastify: FastifyInstance) {
     },
   });
 
-  // POST /v1/holdings — create holding (requires admin role)
-  fastify.post("/v1/holdings", {
+  // POST /api/v1/holdings — create holding (requires admin role)
+  fastify.post("/api/v1/holdings", {
     onRequest: [fastify.authenticate],
     schema: {
       description: "Create a new holding",
@@ -67,8 +67,8 @@ export async function holdingsRoutes(fastify: FastifyInstance) {
     },
   });
 
-  // PATCH /v1/holdings/:id — update holding name/address (requires holding_admin role)
-  fastify.patch<{ Params: { id: string } }>("/v1/holdings/:id", {
+  // PATCH /api/v1/holdings/:id — update holding name/address (requires holding_admin role)
+  fastify.patch<{ Params: { id: string } }>("/api/v1/holdings/:id", {
     onRequest: [fastify.authenticate],
     schema: {
       description: "Update holding name and holding address",
@@ -106,8 +106,8 @@ export async function holdingsRoutes(fastify: FastifyInstance) {
     },
   });
 
-  // POST /v1/holdings/:id/tenants — add tenant to holding
-  fastify.post<{ Params: { id: string } }>("/v1/holdings/:id/tenants", {
+  // POST /api/v1/holdings/:id/tenants — add tenant to holding
+  fastify.post<{ Params: { id: string } }>("/api/v1/holdings/:id/tenants", {
     onRequest: [fastify.authenticate],
     schema: {
       description: "Add a tenant to a holding",
@@ -135,9 +135,9 @@ export async function holdingsRoutes(fastify: FastifyInstance) {
     },
   });
 
-  // DELETE /v1/holdings/:id/tenants/:tenantId — remove tenant from holding
+  // DELETE /api/v1/holdings/:id/tenants/:tenantId — remove tenant from holding
   fastify.delete<{ Params: { id: string; tenantId: string } }>(
-    "/v1/holdings/:id/tenants/:tenantId",
+    "/api/v1/holdings/:id/tenants/:tenantId",
     {
       onRequest: [fastify.authenticate],
       schema: {
@@ -167,8 +167,8 @@ export async function holdingsRoutes(fastify: FastifyInstance) {
     }
   );
 
-  // GET /v1/holdings/:id/tenants — list tenants in holding
-  fastify.get<{ Params: { id: string } }>("/v1/holdings/:id/tenants", {
+  // GET /api/v1/holdings/:id/tenants — list tenants in holding
+  fastify.get<{ Params: { id: string } }>("/api/v1/holdings/:id/tenants", {
     onRequest: [fastify.authenticate],
     schema: {
       description: "List tenants in a holding",
