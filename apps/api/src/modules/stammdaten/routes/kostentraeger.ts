@@ -369,8 +369,12 @@ export async function registerKostentraegerRoutes(fastify: any) {
             },
           });
         }
-        const isDbError = error instanceof Error &&
-          (error.message.includes("relation") || error.message.includes("column") || error.message.includes("connection") || error.message.includes("timeout"));
+        const isDbError =
+          error instanceof Error &&
+          (error.message.includes("relation") ||
+            error.message.includes("column") ||
+            error.message.includes("connection") ||
+            error.message.includes("timeout"));
         return reply.code(isDbError ? 500 : 400).send({
           error: {
             code: isDbError ? "DATABASE_ERROR" : "CREATE_ERROR",

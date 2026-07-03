@@ -179,8 +179,7 @@ async function searchDoctorsDirectory({
     try {
       const ftsResults = await searchDoctorsDirectoryFts({ q, plz, fachgebiet, limit });
       if (ftsResults.length > 0) return ftsResults;
-    } catch {
-    }
+    } catch {}
   }
 
   const conditions: any[] = [];
