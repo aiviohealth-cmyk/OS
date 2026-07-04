@@ -38,11 +38,15 @@ jobs:
 
       - name: Update snapshots
         run: |
-          pnpm --filter=web exec playwright test \
+          ROUTES="${{ github.event.inputs.routes }}"
+          CMD="pnpm --filter=web exec playwright test \
             --config=playwright-visual.config.ts \
             --project=chromium \
-            --update-snapshots \
-            ${{ github.event.inputs.routes }}
+            --update-snapshots=all"
+          if [ -n "$ROUTES" ]; then
+            CMD="$CMD $ROUTES"
+          fi
+          eval "$CMD"
         env:
           CI: "true"
           PLAYWRIGHT_BASE_URL: https://staging.orai.care
