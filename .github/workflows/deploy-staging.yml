@@ -25,6 +25,7 @@ jobs:
   deploy-staging:
     name: Deploy to Staging
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     environment: staging
     concurrency:
       group: staging-deploy
@@ -87,11 +88,8 @@ jobs:
             NEXT_PUBLIC_API_URL=https://staging.orai.care
             NEXT_PUBLIC_APP_NAME=Orai
             CACHE_BUST=${{ github.sha }}
-          # no-cache on web build: GHA external cache (type=gha, mode=max) was restoring
-          # the runner stage .next/static COPY layers from a stale June-25 cache entry,
-          # bypassing the fresh builder output. Root cause: GRAAAAAA-9622.
-          # Dockerfile runner stage now has ARG CACHE_BUST for durable per-SHA cache keying.
-          no-cache: true
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
 
       - name: Sync k8s manifests to staging
         uses: appleboy/scp-action@v0.1.7
@@ -230,13 +228,36 @@ jobs:
           kubectl logs "$MIGRATE_POD" -n aivio-staging 2>&1 || true
           kubectl delete pod "$MIGRATE_POD" -n aivio-staging --ignore-not-found
 
-          # Deploy-Guard: Pre-deploy check for running rollouts (GRAAAAAA-8924)
-          ROLLOUT_STATUS=$(kubectl rollout status deployment/aivio-api -n aivio-staging --timeout=5s 2>&1 || true)
-          if echo "$ROLLOUT_STATUS" | grep -q "Waiting"; then
-            echo "⚠️  Deploy-Guard: Previous rollout still in progress — waiting before restart"
-            kubectl rollout status deployment/aivio-api -n aivio-staging --timeout=120s || true
-            kubectl rollout status deployment/aivio-web -n aivio-staging --timeout=120s || true
-          fi
+          # Database readiness check — verify PostgreSQL is reachable before proceeding
+          # This prevents ECONNREFUSED errors in seed-demo.ts (GRAAAAAA-7457)
+          echo "🔍 Checking database connectivity..."
+          DB_CHECK_POD="aivio-db-check-${DEPLOY_SHA}"
+          kubectl delete pod "$DB_CHECK_POD" -n aivio-staging --ignore-not-found
+          cat <<EOF | kubectl apply -f -
+          apiVersion: v1
+          kind: Pod
+          metadata:
+            name: $DB_CHECK_POD
+            namespace: aivio-staging
+          spec:
+            restartPolicy: Never
+            containers:
+              - name: db-check
+                image: postgres:16
+                command: ["sh", "-c", "pg_isready -h aivio-pg-postgresql.aivio-staging.svc.cluster.local -p 5432 -U aivio -d aivio_staging"]
+          EOF
+          kubectl wait pod "$DB_CHECK_POD" -n aivio-staging --for=jsonpath='{.status.phase}'=Succeeded --timeout=60s || {
+            echo "❌ Database connectivity check failed — PostgreSQL pod may not be ready"
+            echo "=== DB check pod logs ==="
+            kubectl logs "$DB_CHECK_POD" -n aivio-staging 2>&1 || true
+            echo "=== PostgreSQL pod status ==="
+            kubectl get pods -n aivio-staging -l app.kubernetes.io/name=postgresql 2>&1 || true
+            echo "=== PostgreSQL service ==="
+            kubectl get svc -n aivio-staging aivio-pg-postgresql 2>&1 || true
+            exit 1
+          }
+          kubectl delete pod "$DB_CHECK_POD" -n aivio-staging --ignore-not-found
+          echo "✅ Database connectivity verified"
 
           # Now restart pods — schema is ready
           kubectl rollout restart deployment/aivio-api -n aivio-staging
@@ -377,3 +398,4 @@ jobs:
             -d "$PAYLOAD" \
             && echo "Paperclip board notification sent" \
             || echo "Paperclip board notification failed (non-blocking)"
+
