@@ -4,4 +4,4 @@ export async function registerAuthModule(fastify: any) {
   await registerAuthRoutes(fastify);
 }
 
-export { AuthService } from "./services/index.js";
+export { AuthService, OtpService, SmsService } from "./services/index.js";
