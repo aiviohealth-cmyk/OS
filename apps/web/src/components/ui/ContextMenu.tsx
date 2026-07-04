@@ -1,12 +1,13 @@
 "use client";
 
-import { MoreVertical, Pencil, Plus, Users } from "lucide-react";
+import { Archive, MoreVertical, Pencil, Plus, Trash2, Users } from "lucide-react";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 
 export interface ContextMenuItem {
-  id: "edit" | "add-teilmandant" | "add-holding";
+  id: "edit" | "add-teilmandant" | "add-holding" | "archive" | "delete";
   label: string;
   icon: ReactNode;
+  variant?: "default" | "danger";
   onClick: () => void;
 }
 
@@ -48,9 +49,7 @@ export function ContextMenu({ items, side = "right" }: ContextMenuProps) {
         aria-expanded={open}
         aria-haspopup="menu"
         aria-label="Aktionen öffnen"
-        className={`w-11 h-11 flex items-center justify-center rounded-lg bg-transparent hover:bg-[var(--brand-mist)] transition-colors focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)] focus:ring-offset-2 dark:focus:ring-offset-gray-900 focus:ring-inset ${
-          side === "left" ? "-left-3" : "-right-3"
-        } top-1/2 -translate-y-1/2 absolute z-10`}
+        className="w-11 h-11 flex items-center justify-center rounded-lg bg-transparent hover:bg-[var(--brand-mist)] transition-colors border-0 ring-0 focus:outline-none focus-visible:outline-none"
       >
         <MoreVertical className="w-[18px] h-[18px] text-[var(--brand-ink)]" strokeWidth={2} />
       </button>
@@ -72,9 +71,17 @@ export function ContextMenu({ items, side = "right" }: ContextMenuProps) {
                 item.onClick();
                 setOpen(false);
               }}
-              className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors"
+              className={`w-full flex items-center gap-3 px-4 py-2.5 text-sm transition-colors ${
+                item.variant === "danger"
+                  ? "text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20"
+                  : "text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800"
+              }`}
             >
-              <span className="w-5 h-5 flex items-center justify-center text-[var(--brand-ink)]">
+              <span
+                className={`w-5 h-5 flex items-center justify-center ${
+                  item.variant === "danger" ? "text-red-500" : "text-[var(--brand-ink)]"
+                }`}
+              >
                 {item.icon}
               </span>
               <span>{item.label}</span>
@@ -91,6 +98,8 @@ interface OrganigrammContextMenuProps {
   onEdit?: () => void;
   onAddTeilmandant?: () => void;
   onAddHolding?: () => void;
+  onArchive?: () => void;
+  onDelete?: () => void;
 }
 
 export function OrganigrammContextMenu({
@@ -98,6 +107,8 @@ export function OrganigrammContextMenu({
   onEdit,
   onAddTeilmandant,
   onAddHolding,
+  onArchive,
+  onDelete,
 }: OrganigrammContextMenuProps) {
   const items: ContextMenuItem[] = [];
 
@@ -110,7 +121,7 @@ export function OrganigrammContextMenu({
     });
   }
 
-  if (nodeType === "mandant" && onAddTeilmandant) {
+  if (onAddTeilmandant) {
     items.push({
       id: "add-teilmandant",
       label: "Teilmandant hinzufügen",
@@ -119,12 +130,31 @@ export function OrganigrammContextMenu({
     });
   }
 
-  if (nodeType === "holding" && onAddHolding) {
+  if (onAddHolding) {
     items.push({
       id: "add-holding",
       label: "Mandanten hinzufügen",
       icon: <Plus className="w-5 h-5" strokeWidth={2} />,
       onClick: onAddHolding,
+    });
+  }
+
+  if (onArchive) {
+    items.push({
+      id: "archive",
+      label: "Archivieren",
+      icon: <Archive className="w-5 h-5" strokeWidth={2} />,
+      onClick: onArchive,
+    });
+  }
+
+  if (onDelete) {
+    items.push({
+      id: "delete",
+      label: "Löschen",
+      icon: <Trash2 className="w-5 h-5" strokeWidth={2} />,
+      variant: "danger",
+      onClick: onDelete,
     });
   }
 

@@ -1,6 +1,7 @@
 "use client";
 
 import { OrganigrammContextMenu } from "@/components/ui/ContextMenu";
+import { ConfirmModal } from "@/components/organisms/ConfirmModal";
 import { toast } from "@/hooks/useToast";
 import { useSubTenant } from "@/contexts/SubTenantContext";
 import { useTenant } from "@/contexts/TenantContext";
@@ -10,6 +11,7 @@ import {
   createHolding,
   updateSubTenant,
   updateHolding,
+  deleteSubTenant,
 } from "@/lib/api/sub-tenants";
 import { ROLES } from "@/lib/auth";
 import * as Dialog from "@radix-ui/react-dialog";
@@ -72,23 +74,28 @@ function NodeCard({
   onClick,
   onEdit,
   onAdd,
+  onArchive,
+  onDelete,
 }: {
   node: TreeNode;
   isReadOnly?: boolean;
   onClick?: () => void;
   onEdit?: () => void;
   onAdd?: (type: NodeType) => void;
+  onArchive?: () => void;
+  onDelete?: () => void;
 }) {
   const isDraft = node.status === "draft";
   const addableTypes = onAdd ? getAddableChildTypes(node.type) : [];
-  const hasAddableChildren = addableTypes.length > 0;
+
+  const hasKebab = !isReadOnly && !!(onEdit || onAdd || onArchive || onDelete);
 
   return (
-    <div className="relative inline-block">
+    <div className="inline-flex items-start min-w-[200px] max-w-xs">
       <button
         type="button"
         onClick={onClick}
-        className={`min-w-[200px] max-w-xs p-3 pl-8 pr-8 bg-white dark:bg-gray-800 rounded-lg border transition-all text-left ${
+        className={`flex-1 p-3 pl-8 pr-2 bg-white dark:bg-gray-800 rounded-lg border transition-all text-left ${
           isReadOnly
             ? "border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-850"
             : isDraft
@@ -118,23 +125,21 @@ function NodeCard({
         </div>
       </button>
 
-      {!isReadOnly && (onEdit || onAdd) && (
-        <OrganigrammContextMenu
-          nodeType={node.type}
-          onEdit={
-            onEdit
-              ? () => {
-                  onEdit();
-                }
-              : undefined
-          }
-          onAddTeilmandant={
-            onAdd && addableTypes.includes("teilmandant") ? () => onAdd("teilmandant") : undefined
-          }
-          onAddHolding={
-            onAdd && addableTypes.includes("holding") ? () => onAdd("holding") : undefined
-          }
-        />
+      {hasKebab && (
+        <div className="flex-shrink-0 ml-1 mt-1">
+          <OrganigrammContextMenu
+            nodeType={node.type}
+            onEdit={onEdit}
+            onAddTeilmandant={
+              onAdd && addableTypes.includes("teilmandant") ? () => onAdd("teilmandant") : undefined
+            }
+            onAddHolding={
+              onAdd && addableTypes.includes("holding") ? () => onAdd("holding") : undefined
+            }
+            onArchive={onArchive}
+            onDelete={onDelete}
+          />
+        </div>
       )}
     </div>
   );
@@ -145,62 +150,50 @@ function OrgchartConnectorRow({
   isReadOnly = false,
   onEdit,
   onAdd,
+  onArchive,
+  onDelete,
 }: {
   nodes: TreeNode[];
   isReadOnly?: boolean;
   onEdit?: (node: TreeNode) => void;
   onAdd?: (node: TreeNode, childType: NodeType) => void;
+  onArchive?: (node: TreeNode) => void;
+  onDelete?: (node: TreeNode) => void;
 }) {
   const hasMultiple = nodes.length > 1;
   return (
     <div className="flex items-start justify-center relative">
-      {nodes.map((node, index) => {
-        const isFirst = index === 0;
-        const isLast = index === nodes.length - 1;
-        const isOnly = nodes.length === 1;
-
+      {hasMultiple && nodes.length > 1 && (
+        <div className="absolute top-[9px] left-0 right-0 h-[2px] bg-gray-300 dark:bg-gray-600 mx-4" />
+      )}
+      {nodes.map((node) => {
         return (
           <div key={node.id} className="flex flex-col items-center px-4 relative">
-            <div className="relative w-full flex justify-center h-8">
-              {hasMultiple && !isOnly && (
-                <>
-                  {!isFirst && (
-                    <div className="absolute right-1/2 top-0 left-0 h-px bg-gray-300 dark:bg-gray-600" />
-                  )}
-                  {!isLast && (
-                    <div className="absolute left-1/2 top-0 right-0 h-px bg-gray-300 dark:bg-gray-600" />
-                  )}
-                  {isFirst && isLast && (
-                    <div className="absolute left-0 right-0 top-0 h-px bg-gray-300 dark:bg-gray-600" />
-                  )}
-                </>
-              )}
-              <div className="w-px h-4 bg-gray-300 dark:bg-gray-600 absolute top-4 left-1/2 -translate-x-1/2" />
+            <div className="relative w-full flex justify-center h-[20px]">
+              {/* Vertical line from horizontal bar down to node card — starts at top (connects to horizontal bar at 9px) */}
+              <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[2px] h-[11px] bg-gray-300 dark:bg-gray-600" />
             </div>
             <NodeCard
               node={node}
               isReadOnly={isReadOnly}
               onEdit={onEdit ? () => onEdit(node) : undefined}
               onAdd={onAdd ? (type) => onAdd(node, type) : undefined}
+              onArchive={onArchive ? () => onArchive(node) : undefined}
+              onDelete={onDelete ? () => onDelete(node) : undefined}
             />
             {node.children && node.children.length > 0 && (
-              <>
-                <div className="w-px h-4 bg-gray-300 dark:bg-gray-600" />
-                <OrgchartConnectorRow
-                  nodes={node.children}
-                  isReadOnly={isReadOnly}
-                  onEdit={onEdit}
-                  onAdd={onAdd}
-                />
-              </>
+              <OrgchartConnectorRow
+                nodes={node.children}
+                isReadOnly={isReadOnly}
+                onEdit={onEdit}
+                onAdd={onAdd}
+                onArchive={onArchive}
+                onDelete={onDelete}
+              />
             )}
           </div>
         );
       })}
-      {/* Horizontal connector line spans full width of the row */}
-      {hasMultiple && (
-        <div className="absolute top-0 left-0 right-0 h-px bg-gray-300 dark:bg-gray-600" />
-      )}
     </div>
   );
 }
@@ -210,11 +203,15 @@ function OrgchartView({
   isPDLView,
   onEdit,
   onAdd,
+  onArchive,
+  onDelete,
 }: {
   groupNode: TreeNode;
   isPDLView: boolean;
   onEdit?: (node: TreeNode) => void;
   onAdd?: (node: TreeNode, childType: NodeType) => void;
+  onArchive?: (node: TreeNode) => void;
+  onDelete?: (node: TreeNode) => void;
 }) {
   return (
     <div className="w-full overflow-x-auto">
@@ -224,18 +221,19 @@ function OrgchartView({
           isReadOnly={isPDLView}
           onEdit={!isPDLView && onEdit ? () => onEdit(groupNode) : undefined}
           onAdd={!isPDLView && onAdd ? (type) => onAdd(groupNode, type) : undefined}
+          onArchive={!isPDLView && onArchive ? () => onArchive(groupNode) : undefined}
+          onDelete={!isPDLView && onDelete ? () => onDelete(groupNode) : undefined}
         />
 
         {groupNode.children && groupNode.children.length > 0 && (
-          <>
-            <div className="w-px h-8 bg-gray-300 dark:bg-gray-600" />
-            <OrgchartConnectorRow
-              nodes={groupNode.children}
-              isReadOnly={isPDLView}
-              onEdit={onEdit}
-              onAdd={onAdd}
-            />
-          </>
+          <OrgchartConnectorRow
+            nodes={groupNode.children}
+            isReadOnly={isPDLView}
+            onEdit={onEdit}
+            onAdd={onAdd}
+            onArchive={onArchive}
+            onDelete={onDelete}
+          />
         )}
       </div>
     </div>
@@ -368,6 +366,18 @@ export default function MandantenPage() {
 
   const subTenantsData = subTenants;
 
+  const [confirmState, setConfirmState] = useState<{
+    isOpen: boolean;
+    mode: "archive" | "delete" | null;
+    node: TreeNode | null;
+    isLoading: boolean;
+  }>({
+    isOpen: false,
+    mode: null,
+    node: null,
+    isLoading: false,
+  });
+
   const loading = authLoading || tenantLoading || subTenantLoading;
 
   const handleEdit = useCallback((node: TreeNode) => {
@@ -401,6 +411,7 @@ export default function MandantenPage() {
               name,
               tenantId: activeTenantId!,
               type: "ambulant",
+              status: "active",
             });
             await refreshSubTenants();
           } else if (dialogState.nodeType === "holding") {
@@ -441,6 +452,68 @@ export default function MandantenPage() {
       refreshTenants,
     ]
   );
+
+  const handleOpenArchiveConfirm = useCallback((node: TreeNode) => {
+    setConfirmState({
+      isOpen: true,
+      mode: "archive",
+      node,
+      isLoading: false,
+    });
+  }, []);
+
+  const handleOpenDeleteConfirm = useCallback((node: TreeNode) => {
+    setConfirmState({
+      isOpen: true,
+      mode: "delete",
+      node,
+      isLoading: false,
+    });
+  }, []);
+
+  const handleConfirmAction = useCallback(async () => {
+    const { mode, node } = confirmState;
+    if (!node || !mode) return;
+
+    setConfirmState((prev) => ({ ...prev, isLoading: true }));
+
+    try {
+      if (mode === "archive") {
+        if (node.type === "mandant") {
+          toast.success("Archivieren von Mandanten ist derzeit nicht über die API verfügbar.");
+        } else if (node.type === "teilmandant" && node.subTenantId) {
+          await updateSubTenant(node.subTenantId, { status: "inactive" });
+          await refreshSubTenants();
+          toast.success(`Teilmandant "${node.name}" wurde archiviert.`);
+        }
+      } else if (mode === "delete") {
+        if (node.type === "teilmandant" && node.subTenantId) {
+          await deleteSubTenant(node.subTenantId);
+          await refreshSubTenants();
+          toast.success(`Teilmandant "${node.name}" wurde gelöscht.`);
+        }
+      }
+    } catch (error) {
+      console.error(`Failed to ${mode}:`, error);
+      toast.error(`${mode === "archive" ? "Archivieren" : "Löschen"} fehlgeschlagen.`);
+    } finally {
+      setConfirmState({
+        isOpen: false,
+        mode: null,
+        node: null,
+        isLoading: false,
+      });
+    }
+  }, [confirmState, refreshSubTenants]);
+
+  const handleCancelConfirm = useCallback(() => {
+    setConfirmState({
+      isOpen: false,
+      mode: null,
+      node: null,
+      isLoading: false,
+    });
+  }, []);
 
   if (loading) {
     return (
@@ -534,6 +607,8 @@ export default function MandantenPage() {
             isPDLView={isPDLView}
             onEdit={!isPDLView ? handleEdit : undefined}
             onAdd={!isPDLView ? handleAdd : undefined}
+            onArchive={!isPDLView ? handleOpenArchiveConfirm : undefined}
+            onDelete={!isPDLView ? handleOpenDeleteConfirm : undefined}
           />
         </div>
       </div>
@@ -555,6 +630,29 @@ export default function MandantenPage() {
           onSave={handleSave}
         />
       )}
+
+      <ConfirmModal
+        isOpen={confirmState.isOpen}
+        title={
+          confirmState.mode === "archive"
+            ? `${confirmState.node?.type === "mandant" ? "Mandant" : "Teilmandant"} archivieren`
+            : "Teilmandant löschen"
+        }
+        message={
+          confirmState.mode === "archive"
+            ? `Möchten Sie "${confirmState.node?.name}" wirklich archivieren? ${
+                confirmState.node?.type === "mandant"
+                  ? "(Archivierung über die API derzeit nicht verfügbar.)"
+                  : "Der Teilmandant wird inaktiv gesetzt und kann später wieder aktiviert werden."
+              }`
+            : `Möchten Sie den Teilmandanten "${confirmState.node?.name}" wirklich löschen? Diese Aktion kann nicht rückgängig gemacht werden. Alle zugehörigen Daten gehen verloren.`
+        }
+        confirmText={confirmState.mode === "archive" ? "Archivieren" : "Löschen"}
+        variant={confirmState.mode === "delete" ? "danger" : "primary"}
+        isLoading={confirmState.isLoading}
+        onConfirm={handleConfirmAction}
+        onCancel={handleCancelConfirm}
+      />
     </div>
   );
 }
