@@ -248,7 +248,10 @@ export function Sidebar() {
       )}
 
       {/* Navigation Groups */}
-      <nav className="flex-1 overflow-y-auto scrollbar-thin scrollbar-thumb-gray-400 dark:scrollbar-thumb-gray-600 scrollbar-track-transparent py-0">
+      <nav
+        className="flex-1 overflow-y-auto scrollbar-thin scrollbar-thumb-gray-400 dark:scrollbar-thumb-gray-600 scrollbar-track-transparent"
+        style={{ paddingTop: 0, paddingBottom: 0 }}
+      >
         {groups.map((group, index) => (
           <div key={group.label}>
             {/* Group label — always rendered, invisible in collapsed as height placeholder */}
@@ -273,9 +276,12 @@ export function Sidebar() {
                           : "justify-center px-0 min-h-[44px] py-1.5"
                       } ${
                         active
-                          ? `bg-[var(--brand-mist)] text-[var(--brand-ink)] dark:text-[var(--text-primary)] border-l-[3px] ${isExpanded ? "border-[var(--brand-ink)] dark:border-[var(--text-primary)]" : "border-transparent"}`
+                          ? "bg-[var(--brand-mist)] text-[var(--brand-ink)] dark:text-[var(--text-primary)] border-l-[3px] border-transparent"
                           : "text-[var(--text-secondary)] dark:text-[var(--gray-500)] hover:bg-[var(--brand-mist)] dark:hover:bg-[var(--surface-overlay)] border-l-[3px] border-transparent"
                       }`}
+                      style={
+                        active && isExpanded ? { borderLeftColor: "var(--brand-ink)" } : undefined
+                      }
                     >
                       {!isExpanded && active && (
                         <span className="absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-8 bg-[var(--brand-ink)] dark:bg-[var(--text-primary)] rounded-r" />
