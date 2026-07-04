@@ -351,3 +351,67 @@ jobs:
         env:
           PAPERCLIP_CI_WEBHOOK_SECRET: ${{ secrets.PAPERCLIP_CI_WEBHOOK_SECRET }}
           PAPERCLIP_API_URL: ${{ secrets.PAPERCLIP_API_URL }}
+
+  notify-paperclip-failure:
+    name: Notify Paperclip — CI Failure
+    runs-on: ubuntu-latest
+    needs: [lint-and-typecheck, test, build, e2e-smoke, bg-compliance, visual-regression]
+    # Fires on CI failure for branch push/PR events (i.e. no waiting_issue_id via workflow_dispatch).
+    # The notify-paperclip job above already handles failure for workflow_dispatch runs.
+    # This job prevents zombie-blocked Paperclip issues when CI fails on agent-pushed branches.
+    # Root cause: GRAAAAAA-9726 sat blocked 33h because this path didn't exist (GRAAAAAA-9766).
+    if: ${{ failure() && !cancelled() && inputs.waiting_issue_id == '' }}
+    steps:
+      - name: Check secrets availability
+        id: check-secrets
+        run: |
+          if [ -n "$PAPERCLIP_CI_WEBHOOK_SECRET" ] && [ -n "$PAPERCLIP_API_URL" ]; then
+            echo "secrets_available=true" >> $GITHUB_OUTPUT
+          else
+            echo "secrets_available=false" >> $GITHUB_OUTPUT
+            echo "Paperclip secrets not configured - skipping failure notification"
+          fi
+        env:
+          PAPERCLIP_CI_WEBHOOK_SECRET: ${{ secrets.PAPERCLIP_CI_WEBHOOK_SECRET }}
+          PAPERCLIP_API_URL: ${{ secrets.PAPERCLIP_API_URL }}
+
+      - name: Fire CI failure webhook
+        if: steps.check-secrets.outputs.secrets_available == 'true'
+        run: |
+          # Extract Paperclip issue identifier from branch name
+          # Branch naming convention: GRAAAAAA-{N}/description → extract GRAAAAAA-{N}
+          BRANCH="${{ github.ref_name }}"
+          ISSUE_ID=$(echo "$BRANCH" | grep -oE '[A-Z]+-[0-9]+' | head -1 || true)
+
+          if [ -z "$ISSUE_ID" ]; then
+            echo "No Paperclip issue identifier found in branch '$BRANCH' — skipping failure webhook"
+            exit 0
+          fi
+
+          # Collect names of failed jobs for diagnostics
+          FAILED_JOBS=""
+          [ "${{ needs.lint-and-typecheck.result }}" = "failure" ] && FAILED_JOBS="${FAILED_JOBS}lint-and-typecheck,"
+          [ "${{ needs.test.result }}" = "failure" ] && FAILED_JOBS="${FAILED_JOBS}tests,"
+          [ "${{ needs.build.result }}" = "failure" ] && FAILED_JOBS="${FAILED_JOBS}build,"
+          [ "${{ needs.e2e-smoke.result }}" = "failure" ] && FAILED_JOBS="${FAILED_JOBS}e2e-smoke,"
+          [ "${{ needs.bg-compliance.result }}" = "failure" ] && FAILED_JOBS="${FAILED_JOBS}bg-compliance,"
+          [ "${{ needs.visual-regression.result }}" = "failure" ] && FAILED_JOBS="${FAILED_JOBS}visual-regression,"
+          FAILED_JOBS="${FAILED_JOBS%,}"
+
+          PR_NUMBER="${{ github.event.pull_request.number }}"
+          SHA="${{ github.sha }}"
+          RUN_URL="https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+
+          # All values are safe (hex SHA, slugs, integers) — build JSON directly
+          PAYLOAD="{\"workflow\":\"ci\",\"status\":\"failed\",\"branch\":\"${BRANCH}\",\"sha\":\"${SHA}\",\"waiting_issue_id\":\"${ISSUE_ID}\",\"failed_jobs\":\"${FAILED_JOBS}\",\"pr_number\":\"${PR_NUMBER}\",\"run_url\":\"${RUN_URL}\"}"
+
+          curl -sf --retry 3 --retry-delay 5 -X POST \
+            "$PAPERCLIP_API_URL/api/routine-triggers/public/${{ secrets.PAPERCLIP_CI_TRIGGER_ID }}/fire" \
+            -H "Authorization: Bearer $PAPERCLIP_CI_WEBHOOK_SECRET" \
+            -H "Content-Type: application/json" \
+            -d "$PAYLOAD" \
+            && echo "Paperclip CI failure webhook fired (issue: $ISSUE_ID, failed: $FAILED_JOBS)" \
+            || echo "Paperclip failure webhook failed after retries (non-blocking)"
+        env:
+          PAPERCLIP_CI_WEBHOOK_SECRET: ${{ secrets.PAPERCLIP_CI_WEBHOOK_SECRET }}
+          PAPERCLIP_API_URL: ${{ secrets.PAPERCLIP_API_URL }}
