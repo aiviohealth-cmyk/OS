@@ -15,13 +15,11 @@ FROM base AS builder
 WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY --from=deps /app/apps/web/node_modules ./apps/web/node_modules
-# CACHE_BUST must come before COPY . . so each new SHA invalidates the source layer
-ARG NEXT_PUBLIC_API_URL
 ARG CACHE_BUST
-ENV NEXT_TELEMETRY_DISABLED=1
-ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL
-RUN echo "Build cache bust: $CACHE_BUST"
 COPY . .
+ENV NEXT_TELEMETRY_DISABLED=1
+ARG NEXT_PUBLIC_API_URL
+ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL
 RUN pnpm --filter @orai/db build
 RUN pnpm --filter @aivio/ui build 2>/dev/null || true
 RUN pnpm --filter @orai/web build
@@ -29,10 +27,6 @@ RUN pnpm --filter @orai/web build
 # --- Runner ---
 FROM node:24-alpine AS runner
 WORKDIR /app
-# ARG here keys the runner-stage GHA cache entry per SHA, preventing BuildKit from
-# restoring stale .next/static COPY layers from the external cache before the builder
-# stage finishes (root cause of 3x stale-deploy regression GRAAAAAA-9622).
-ARG CACHE_BUST
 ENV NODE_ENV=production
 ENV NEXT_TELEMETRY_DISABLED=1
 
@@ -46,3 +40,4 @@ USER nextjs
 EXPOSE 3000
 ENV PORT=3000 HOSTNAME="0.0.0.0"
 CMD ["node", "apps/web/server.js"]
+
