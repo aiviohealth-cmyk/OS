@@ -1,0 +1,70 @@
+name: Update VRT Baselines
+
+on:
+  workflow_dispatch:
+    inputs:
+      routes:
+        description: 'Spec files to update (e.g. login.spec.ts) — empty = all specs'
+        required: false
+        default: ''
+
+env:
+  NODE_VERSION: "24"
+  PNPM_VERSION: "9.15.0"
+
+jobs:
+  update-baselines:
+    name: Update VRT Baselines
+    runs-on: ubuntu-latest
+    container:
+      image: mcr.microsoft.com/playwright:v1.59.1-jammy
+      options: --ipc=host --user=root
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: develop
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: ${{ env.PNPM_VERSION }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Update snapshots
+        run: |
+          pnpm --filter=web exec playwright test \
+            --config=playwright-visual.config.ts \
+            --project=chromium \
+            --update-snapshots \
+            ${{ github.event.inputs.routes }}
+        env:
+          CI: "true"
+          PLAYWRIGHT_BASE_URL: https://staging.orai.care
+          PLAYWRIGHT_BROWSERS_PATH: /ms-playwright
+          NEXT_PUBLIC_API_URL: https://staging.orai.care/api
+
+      - name: Create PR with updated baselines
+        uses: peter-evans/create-pull-request@v5
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          commit-message: 'chore: update VRT baselines (run ${{ github.run_id }})'
+          title: '[VRT] Update baselines — ${{ github.run_id }}'
+          body: |
+            ## VRT Baseline Update
+
+            Automated baseline update triggered via workflow_dispatch.
+
+            **Run:** ${{ github.run_id }}
+            **Triggered by:** @${{ github.actor }}
+            **Specs updated:** `${{ github.event.inputs.routes || 'all' }}`
+
+            ⚠️ **Review the screenshot diffs before merging** — ensure the new baselines reflect intentional UI changes, not regressions.
+          branch: chore/vrt-baseline-update-${{ github.run_id }}
+          base: develop
+          labels: vrt,chore
