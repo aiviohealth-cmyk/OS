@@ -35,7 +35,7 @@
   /* Sidebar Spacing Tokens — BG v2.0.3 */
   --sidebar-section-padding: 12px;
   --sidebar-item-spacing: 6px;
-  --sidebar-group-spacing: 8px;
+  --sidebar-group-spacing: 4px;
 
   /* Elevation Tokens — Brand Guide v1.0.16 Kap.13: 3-level system */
   --elev-0: none;

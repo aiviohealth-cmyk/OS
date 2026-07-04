@@ -248,12 +248,12 @@ export function Sidebar() {
       )}
 
       {/* Navigation Groups */}
-      <nav className="flex-1 overflow-y-auto scrollbar-thin scrollbar-thumb-gray-400 dark:scrollbar-thumb-gray-600 scrollbar-track-transparent py-3">
+      <nav className="flex-1 overflow-y-auto scrollbar-thin scrollbar-thumb-gray-400 dark:scrollbar-thumb-gray-600 scrollbar-track-transparent py-0">
         {groups.map((group, index) => (
           <div key={group.label}>
             {/* Group label — always rendered, invisible in collapsed as height placeholder */}
             <h3
-              className={`px-[var(--sidebar-section-padding)] mb-[var(--sidebar-group-spacing)] text-[10px] font-semibold text-[var(--section-header-text)] uppercase tracking-wider h-[24px] flex items-center ${index > 0 ? "mt-4" : "mt-0"} ${!isExpanded ? "invisible" : ""}`}
+              className={`px-[var(--sidebar-section-padding)] mb-[var(--sidebar-group-spacing)] text-[10px] font-semibold text-[var(--section-header-text)] uppercase tracking-wider h-[16px] flex items-center ${index > 0 ? "mt-2" : "mt-0"} ${!isExpanded ? "invisible" : ""}`}
             >
               {group.label}
             </h3>
@@ -273,7 +273,7 @@ export function Sidebar() {
                           : "justify-center px-0 min-h-[44px] py-1.5"
                       } ${
                         active
-                          ? "bg-[var(--brand-mist)] text-[var(--brand-ink)] dark:text-[var(--text-primary)] border-l-[3px] border-[var(--brand-ink)] dark:border-[var(--text-primary)]"
+                          ? `bg-[var(--brand-mist)] text-[var(--brand-ink)] dark:text-[var(--text-primary)] border-l-[3px] ${isExpanded ? "border-[var(--brand-ink)] dark:border-[var(--text-primary)]" : "border-transparent"}`
                           : "text-[var(--text-secondary)] dark:text-[var(--gray-500)] hover:bg-[var(--brand-mist)] dark:hover:bg-[var(--surface-overlay)] border-l-[3px] border-transparent"
                       }`}
                     >
@@ -297,8 +297,8 @@ export function Sidebar() {
         ))}
       </nav>
 
-      {/* Online Status Indicator */}
-      <div className="absolute bottom-0 left-0 right-0 border-t border-gray-200 dark:border-[var(--surface-overlay)] bg-white dark:bg-[var(--surface-raised)]">
+      {/* Online Status Indicator — in-flow at bottom (not absolute, so always visible) */}
+      <div className="shrink-0 border-t border-gray-200 dark:border-[var(--surface-overlay)] bg-white dark:bg-[var(--surface-raised)]">
         {isExpanded ? (
           <div className="px-4 py-2 flex items-center gap-1.5">
             <div

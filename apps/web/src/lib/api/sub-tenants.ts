@@ -40,8 +40,15 @@ export async function createSubTenant(input: {
   return apiClient.post<SubTenant>("/api/v1/sub-tenants", input);
 }
 
-export async function updateSubTenant(id: string, input: { name?: string }): Promise<SubTenant> {
+export async function updateSubTenant(
+  id: string,
+  input: { name?: string; status?: "draft" | "active" | "inactive" }
+): Promise<SubTenant> {
   return apiClient.patch<SubTenant>(`/api/v1/sub-tenants/${id}`, input);
+}
+
+export async function deleteSubTenant(id: string): Promise<void> {
+  await apiClient.delete<unknown>(`/api/v1/sub-tenants/${id}`);
 }
 
 export interface Holding {
