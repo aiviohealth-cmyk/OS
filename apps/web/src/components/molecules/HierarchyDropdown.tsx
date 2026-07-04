@@ -2,8 +2,7 @@
 
 import { useSubTenant } from "@/contexts/SubTenantContext";
 import { useTenant } from "@/contexts/TenantContext";
-import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import ReactDOM from "react-dom";
 
@@ -16,6 +15,7 @@ export function HierarchyDropdown({ compact = false }: HierarchyDropdownProps) {
   const { subTenants, activeSubTenantId, switchTo, loading: subTenantLoading } = useSubTenant();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
+  const router = useRouter();
   const pathname = usePathname();
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: pathname change closes dropdown intentionally
@@ -179,10 +179,13 @@ export function HierarchyDropdown({ compact = false }: HierarchyDropdownProps) {
 
             {/* Mandantenverwaltung link in footer */}
             <hr className="my-1 border-gray-100 dark:border-gray-800" />
-            <Link
-              href="/mandanten"
-              className="flex items-center gap-3 px-4 py-2.5 text-sm text-[var(--brand-ink)] dark:text-gray-400 hover:bg-[var(--brand-mist)] dark:hover:bg-gray-950 transition-colors"
-              onClick={() => setOpen(false)}
+            <button
+              type="button"
+              className="w-full text-left flex items-center gap-3 px-4 py-2.5 text-sm text-[var(--brand-ink)] dark:text-gray-400 hover:bg-[var(--brand-mist)] dark:hover:bg-gray-950 transition-colors"
+              onClick={() => {
+                setOpen(false);
+                router.push("/mandanten");
+              }}
             >
               <svg
                 className="w-4 h-4 shrink-0"
@@ -195,7 +198,7 @@ export function HierarchyDropdown({ compact = false }: HierarchyDropdownProps) {
                 <path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 12h16M4 18h16" />
               </svg>
               <span>Mandantenverwaltung</span>
-            </Link>
+            </button>
           </div>,
           document.body
         )}
