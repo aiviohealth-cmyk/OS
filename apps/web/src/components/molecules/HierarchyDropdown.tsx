@@ -64,7 +64,7 @@ export function HierarchyDropdown({ compact = false }: HierarchyDropdownProps) {
   const location = activeSubTenant?.name || activeTenant?.name || "Zentrale Düsseldorf";
 
   return (
-    <div className="relative" ref={ref}>
+    <div className="relative w-full" ref={ref}>
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}

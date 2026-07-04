@@ -39,7 +39,7 @@ export function TopBar({ onMenuOpen }: TopBarProps) {
       {/* Desktop TopBar — full viewport width, 60px height, fixed position */}
       <header className="h-[60px] fixed top-0 left-0 right-0 bg-white dark:bg-[var(--surface-raised)] border-b border-gray-200 dark:border-[var(--surface-overlay)] z-[50] hidden md:flex items-center px-6 gap-4">
         {/* Logo - left aligned, 32px height, vertically centered */}
-        <div className="flex-shrink-0">
+        <div className="flex-shrink-0 w-[calc(var(--sidebar-width)-24px)]">
           <Link href="/dashboard">
             <img
               src="/logo/orai-care-horizontal-light.svg"
@@ -73,7 +73,7 @@ export function TopBar({ onMenuOpen }: TopBarProps) {
                   aria-hidden="true"
                 />
               </button>
-              <span className="absolute -top-1 -right-1 min-w-[14px] h-4 px-1 bg-[var(--color-danger)] rounded-full text-[10px] font-bold text-white flex items-center justify-center">
+              <span className="absolute top-1 right-1 min-w-[14px] h-4 px-1 bg-[var(--color-danger)] rounded-full text-[10px] font-bold text-white flex items-center justify-center">
                 5
               </span>
             </div>
@@ -96,7 +96,7 @@ export function TopBar({ onMenuOpen }: TopBarProps) {
               >
                 <Bell className="w-5 h-5 text-gray-600 dark:text-gray-400" aria-hidden="true" />
               </button>
-              <span className="absolute -top-1 -right-1 min-w-[14px] h-4 px-1 bg-[var(--color-danger)] rounded-full text-[10px] font-bold text-white flex items-center justify-center">
+              <span className="absolute top-1 right-1 min-w-[14px] h-4 px-1 bg-[var(--color-danger)] rounded-full text-[10px] font-bold text-white flex items-center justify-center">
                 3
               </span>
             </div>
