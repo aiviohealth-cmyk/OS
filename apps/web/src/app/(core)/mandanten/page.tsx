@@ -87,14 +87,15 @@ function NodeCard({
 }) {
   const isDraft = node.status === "draft";
   const addableTypes = onAdd ? getAddableChildTypes(node.type) : [];
-  const hasAddableChildren = addableTypes.length > 0;
+
+  const hasKebab = !isReadOnly && !!(onEdit || onAdd || onArchive || onDelete);
 
   return (
-    <div className="relative inline-block">
+    <div className="inline-flex items-start min-w-[200px] max-w-xs">
       <button
         type="button"
         onClick={onClick}
-        className={`min-w-[200px] max-w-xs p-3 pl-8 pr-8 bg-white dark:bg-gray-800 rounded-lg border transition-all text-left ${
+        className={`flex-1 p-3 pl-8 pr-2 bg-white dark:bg-gray-800 rounded-lg border transition-all text-left ${
           isReadOnly
             ? "border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-850"
             : isDraft
@@ -124,19 +125,21 @@ function NodeCard({
         </div>
       </button>
 
-      {!isReadOnly && (onEdit || onAdd || onArchive || onDelete) && (
-        <OrganigrammContextMenu
-          nodeType={node.type}
-          onEdit={onEdit}
-          onAddTeilmandant={
-            onAdd && addableTypes.includes("teilmandant") ? () => onAdd("teilmandant") : undefined
-          }
-          onAddHolding={
-            onAdd && addableTypes.includes("holding") ? () => onAdd("holding") : undefined
-          }
-          onArchive={onArchive}
-          onDelete={onDelete}
-        />
+      {hasKebab && (
+        <div className="flex-shrink-0 ml-1 mt-1">
+          <OrganigrammContextMenu
+            nodeType={node.type}
+            onEdit={onEdit}
+            onAddTeilmandant={
+              onAdd && addableTypes.includes("teilmandant") ? () => onAdd("teilmandant") : undefined
+            }
+            onAddHolding={
+              onAdd && addableTypes.includes("holding") ? () => onAdd("holding") : undefined
+            }
+            onArchive={onArchive}
+            onDelete={onDelete}
+          />
+        </div>
       )}
     </div>
   );

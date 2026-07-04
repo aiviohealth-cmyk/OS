@@ -49,9 +49,7 @@ export function ContextMenu({ items, side = "right" }: ContextMenuProps) {
         aria-expanded={open}
         aria-haspopup="menu"
         aria-label="Aktionen öffnen"
-        className={`w-11 h-11 flex items-center justify-center rounded-lg bg-transparent hover:bg-[var(--brand-mist)] transition-colors focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)] focus:ring-offset-2 dark:focus:ring-offset-gray-900 focus:ring-inset ${
-          side === "left" ? "left-2" : "right-2"
-        } top-1/2 -translate-y-1/2 absolute z-10`}
+        className="w-11 h-11 flex items-center justify-center rounded-lg bg-transparent hover:bg-[var(--brand-mist)] transition-colors focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)] focus:ring-offset-2 dark:focus:ring-offset-gray-900"
       >
         <MoreVertical className="w-[18px] h-[18px] text-[var(--brand-ink)]" strokeWidth={2} />
       </button>
