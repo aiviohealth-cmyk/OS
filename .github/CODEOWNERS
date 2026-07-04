@@ -1,4 +1,4 @@
-# CODEOWNERS — Aivio Platform (GRAAAAAA-9233)
+# CODEOWNERS — Aivio Platform (GRAAAAAA-9233, GRAAAAAA-9649)
 #
 # These rules define who must review PRs touching critical files.
 # GitHub automatically requests a review from the listed owner(s) when a PR
@@ -10,6 +10,9 @@
 # Format: <pattern>  <owner(s)>
 # Owners can be GitHub usernames (@user) or org teams (@org/team).
 # The last matching rule wins.
+#
+# Route ownership is derived from ROUTE-OWNERSHIP.md (GRAAAAAA-9648 / GRAAAAAA-9649).
+# Keep this file and ROUTE-OWNERSHIP.md in sync.
 
 # === CTO mandatory review: Auth module ===
 # Auth is security-critical. Any change to auth routes, services, or middleware
@@ -36,3 +39,123 @@
 # Schema changes affect all tenants and can cause data loss if incorrect.
 /packages/db/src/schema/**                      @aiviohealth-cmyk/cto-review
 /packages/db/drizzle/**                         @aiviohealth-cmyk/cto-review
+
+# =============================================================================
+# FE ROUTE OWNERSHIP — derived from ROUTE-OWNERSHIP.md (GRAAAAAA-9649)
+# =============================================================================
+#
+# Route-specific directories are owned by @aiviohealth-cmyk/frontend.
+# Shared areas (Section E of ROUTE-OWNERSHIP.md) are listed AFTER route rules
+# so they override route ownership via "last matching rule wins" — enforcing
+# mandatory CTO review on files that affect all routes simultaneously.
+
+# --- Section A: Public routes (no auth) ---
+/apps/web/src/app/login/**                      @aiviohealth-cmyk/frontend
+/apps/web/src/app/signup/**                     @aiviohealth-cmyk/frontend
+/apps/web/src/app/onboarding/**                 @aiviohealth-cmyk/frontend
+/apps/web/src/app/reset-password/**             @aiviohealth-cmyk/frontend
+/apps/web/src/app/invite/**                     @aiviohealth-cmyk/frontend
+
+# --- Section B: Core routes (auth-protected, AppShell layout) ---
+/apps/web/src/app/(core)/dashboard/**           @aiviohealth-cmyk/frontend
+/apps/web/src/components/dashboard/**           @aiviohealth-cmyk/frontend
+/apps/web/src/components/organisms/dashboard/** @aiviohealth-cmyk/frontend
+/apps/web/src/app/(core)/klienten/**            @aiviohealth-cmyk/frontend
+/apps/web/src/components/organisms/klienten/**  @aiviohealth-cmyk/frontend
+/apps/web/src/app/(core)/mitarbeitende/**       @aiviohealth-cmyk/frontend
+/apps/web/src/components/mitarbeitende/**       @aiviohealth-cmyk/frontend
+/apps/web/src/components/import/**              @aiviohealth-cmyk/frontend
+/apps/web/src/app/(core)/dienstplanung/**       @aiviohealth-cmyk/frontend
+/apps/web/src/components/dienstplanung/**       @aiviohealth-cmyk/frontend
+/apps/web/src/app/(core)/tours/**               @aiviohealth-cmyk/frontend
+/apps/web/src/app/tours/**                      @aiviohealth-cmyk/frontend
+/apps/web/src/components/tours/**               @aiviohealth-cmyk/frontend
+/apps/web/src/app/(core)/abrechnung/**          @aiviohealth-cmyk/frontend
+/apps/web/src/components/billing/**             @aiviohealth-cmyk/frontend
+/apps/web/src/app/(core)/kv/**                  @aiviohealth-cmyk/frontend
+/apps/web/src/components/kv/**                  @aiviohealth-cmyk/frontend
+/apps/web/src/app/(core)/leistungsnachweise/**  @aiviohealth-cmyk/frontend
+/apps/web/src/app/(core)/vertraege/**           @aiviohealth-cmyk/frontend
+/apps/web/src/app/(core)/fahrtenbuch/**         @aiviohealth-cmyk/frontend
+/apps/web/src/components/fahrtenbuch/**         @aiviohealth-cmyk/frontend
+/apps/web/src/app/(core)/fuhrpark/**            @aiviohealth-cmyk/frontend
+/apps/web/src/app/(core)/reporting/**           @aiviohealth-cmyk/frontend
+/apps/web/src/components/reporting/**           @aiviohealth-cmyk/frontend
+/apps/web/src/app/(core)/planning/**            @aiviohealth-cmyk/frontend
+/apps/web/src/components/planning/**            @aiviohealth-cmyk/frontend
+/apps/web/src/components/leistungsplanung/**    @aiviohealth-cmyk/frontend
+/apps/web/src/app/(core)/aufgaben/**            @aiviohealth-cmyk/frontend
+/apps/web/src/app/(core)/mdk-vorbereitung/**    @aiviohealth-cmyk/frontend
+/apps/web/src/app/(core)/standorte/**           @aiviohealth-cmyk/frontend
+/apps/web/src/components/nutzerverwaltung/**    @aiviohealth-cmyk/frontend
+/apps/web/src/app/(core)/verwaltung/**          @aiviohealth-cmyk/frontend
+/apps/web/src/app/(core)/mandanten/**           @aiviohealth-cmyk/frontend
+/apps/web/src/app/(core)/profil/**              @aiviohealth-cmyk/frontend
+/apps/web/src/app/(core)/patients/**            @aiviohealth-cmyk/frontend
+/apps/web/src/app/(core)/settings/**            @aiviohealth-cmyk/frontend
+/apps/web/src/app/(core)/docs/**                @aiviohealth-cmyk/frontend
+/apps/web/src/app/einstellungen/**              @aiviohealth-cmyk/frontend
+
+# --- Section C: Doku routes (own layout) ---
+/apps/web/src/app/doku/**                       @aiviohealth-cmyk/frontend
+# Shared Doku components (all doku subroutes use these — serialize edits):
+/apps/web/src/components/doku/**                @aiviohealth-cmyk/frontend
+/apps/web/src/components/pflegedoku/**          @aiviohealth-cmyk/frontend
+/apps/web/src/components/pflegeplanung/**       @aiviohealth-cmyk/frontend
+/apps/web/src/components/biographie/**          @aiviohealth-cmyk/frontend
+/apps/web/src/components/dementia/**            @aiviohealth-cmyk/frontend
+/apps/web/src/components/organisms/assessments/** @aiviohealth-cmyk/frontend
+
+# --- Section D: Billing & Admin routes ---
+/apps/web/src/app/billing/**                    @aiviohealth-cmyk/frontend
+/apps/web/src/app/settings/billing/**           @aiviohealth-cmyk/frontend
+/apps/web/src/app/dashboards/**                 @aiviohealth-cmyk/frontend
+/apps/web/src/app/(admin)/admin/**              @aiviohealth-cmyk/frontend
+
+# =============================================================================
+# SECTION E — SHARED AREAS: CTO MANDATORY REVIEW
+# =============================================================================
+#
+# These rules appear LAST and therefore OVERRIDE any route-specific FE rule above.
+# Changes to shared areas affect all routes simultaneously and require CTO sign-off.
+# Source: ROUTE-OWNERSHIP.md Section E (GRAAAAAA-9648).
+
+# --- Navigation & Layout (highest priority) ---
+# Root cause for strict enforcement: commit 53eff32b overwrote a board-approved Sidebar fix
+# due to two parallel PRs on the same component (GRAAAAAA-7771).
+/apps/web/src/components/organisms/Sidebar.tsx          @aiviohealth-cmyk/cto-review
+/apps/web/src/components/organisms/TopBar.tsx           @aiviohealth-cmyk/cto-review
+/apps/web/src/components/organisms/AppShell.tsx         @aiviohealth-cmyk/cto-review
+/apps/web/src/components/organisms/navigation/**        @aiviohealth-cmyk/cto-review
+/apps/web/src/components/organisms/MobileDrawer.tsx     @aiviohealth-cmyk/cto-review
+/apps/web/src/components/organisms/SearchBar.tsx        @aiviohealth-cmyk/cto-review
+/apps/web/src/components/organisms/UserMenu.tsx         @aiviohealth-cmyk/cto-review
+/apps/web/src/app/(core)/layout.tsx                     @aiviohealth-cmyk/cto-review
+/apps/web/src/app/(admin)/layout.tsx                    @aiviohealth-cmyk/cto-review
+/apps/web/src/app/layout.tsx                            @aiviohealth-cmyk/cto-review
+/apps/web/src/middleware.ts                             @aiviohealth-cmyk/cto-review
+/apps/web/brand-assets.lock.json                        @aiviohealth-cmyk/cto-review
+
+# --- Design system & global styles ---
+/apps/web/src/components/ui/**                          @aiviohealth-cmyk/cto-review
+/apps/web/src/components/atoms/**                       @aiviohealth-cmyk/cto-review
+/apps/web/src/components/molecules/**                   @aiviohealth-cmyk/cto-review
+/apps/web/src/components/icons/**                       @aiviohealth-cmyk/cto-review
+/apps/web/src/styles/**                                 @aiviohealth-cmyk/cto-review
+/apps/web/src/globals.css                               @aiviohealth-cmyk/cto-review
+
+# --- Contexts & Providers ---
+/apps/web/src/contexts/**                               @aiviohealth-cmyk/cto-review
+/apps/web/src/components/providers/**                   @aiviohealth-cmyk/cto-review
+/apps/web/src/components/support-chat/**                @aiviohealth-cmyk/cto-review
+
+# --- Shared utilities ---
+/apps/web/src/lib/**                                    @aiviohealth-cmyk/cto-review
+/apps/web/src/hooks/**                                  @aiviohealth-cmyk/cto-review
+/apps/web/src/types/**                                  @aiviohealth-cmyk/cto-review
+
+# --- Shared packages (all apps depend on these) ---
+/packages/**                                            @aiviohealth-cmyk/cto-review
+
+# --- Route-Ownership documentation itself ---
+/ROUTE-OWNERSHIP.md                                     @aiviohealth-cmyk/cto-review

@@ -15,11 +15,10 @@ test.describe("Visual Regression — /login", () => {
   test("Anmelden button is visible and styled", async ({ page }) => {
     const btn = page.locator('button[type="submit"]');
     await expect(btn).toBeVisible();
-    // Button uses solid brand-ink style (GRAAAAAA-9439 — glassy backdrop-filter removed)
-    const bg = await btn.evaluate((el) => getComputedStyle(el).backgroundColor);
-    expect(bg, "Anmelden button must have a non-transparent background").not.toBe(
-      "rgba(0, 0, 0, 0)"
-    );
+    // GRAAAAAA-9487/9496: button uses background-image gradient (backdrop-filter removed in 9496,
+    // shimmer added in 9487). Check backgroundImage instead of backgroundColor.
+    const bgImage = await btn.evaluate((el) => getComputedStyle(el).backgroundImage);
+    expect(bgImage, "Anmelden button must have a gradient background").not.toBe("none");
   });
 
   test("logo wordmark is visible", async ({ page }) => {
