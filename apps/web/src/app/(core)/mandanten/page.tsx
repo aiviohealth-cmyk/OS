@@ -199,6 +199,8 @@ function OrgchartConnectorRow({
                   isReadOnly={isReadOnly}
                   onEdit={onEdit}
                   onAdd={onAdd}
+                  onArchive={onArchive}
+                  onDelete={onDelete}
                 />
               </>
             )}
