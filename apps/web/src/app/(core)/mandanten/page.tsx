@@ -163,28 +163,15 @@ function OrgchartConnectorRow({
   const hasMultiple = nodes.length > 1;
   return (
     <div className="flex items-start justify-center relative">
-      {nodes.map((node, index) => {
-        const isFirst = index === 0;
-        const isLast = index === nodes.length - 1;
-        const isOnly = nodes.length === 1;
-
+      {hasMultiple && nodes.length > 1 && (
+        <div className="absolute top-[9px] left-0 right-0 h-[2px] bg-gray-300 dark:bg-gray-600 mx-4" />
+      )}
+      {nodes.map((node) => {
         return (
           <div key={node.id} className="flex flex-col items-center px-4 relative">
-            <div className="relative w-full flex justify-center h-8">
-              {hasMultiple && !isOnly && (
-                <>
-                  {!isFirst && (
-                    <div className="absolute right-1/2 top-0 left-0 h-px bg-gray-300 dark:bg-gray-600" />
-                  )}
-                  {!isLast && (
-                    <div className="absolute left-1/2 top-0 right-0 h-px bg-gray-300 dark:bg-gray-600" />
-                  )}
-                  {isFirst && isLast && (
-                    <div className="absolute left-0 right-0 top-0 h-px bg-gray-300 dark:bg-gray-600" />
-                  )}
-                </>
-              )}
-              <div className="w-px h-4 bg-gray-300 dark:bg-gray-600 absolute top-4 left-1/2 -translate-x-1/2" />
+            <div className="relative w-full flex justify-center h-[20px]">
+              {/* Vertical line from horizontal bar down to node card — starts at top (connects to horizontal bar at 9px) */}
+              <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[2px] h-[11px] bg-gray-300 dark:bg-gray-600" />
             </div>
             <NodeCard
               node={node}
@@ -195,25 +182,18 @@ function OrgchartConnectorRow({
               onDelete={onDelete ? () => onDelete(node) : undefined}
             />
             {node.children && node.children.length > 0 && (
-              <>
-                <div className="w-px h-4 bg-gray-300 dark:bg-gray-600" />
-                <OrgchartConnectorRow
-                  nodes={node.children}
-                  isReadOnly={isReadOnly}
-                  onEdit={onEdit}
-                  onAdd={onAdd}
-                  onArchive={onArchive}
-                  onDelete={onDelete}
-                />
-              </>
+              <OrgchartConnectorRow
+                nodes={node.children}
+                isReadOnly={isReadOnly}
+                onEdit={onEdit}
+                onAdd={onAdd}
+                onArchive={onArchive}
+                onDelete={onDelete}
+              />
             )}
           </div>
         );
       })}
-      {/* Horizontal connector line spans full width of the row */}
-      {hasMultiple && (
-        <div className="absolute top-0 left-0 right-0 h-px bg-gray-300 dark:bg-gray-600" />
-      )}
     </div>
   );
 }
@@ -246,17 +226,14 @@ function OrgchartView({
         />
 
         {groupNode.children && groupNode.children.length > 0 && (
-          <>
-            <div className="w-px h-8 bg-gray-300 dark:bg-gray-600" />
-            <OrgchartConnectorRow
-              nodes={groupNode.children}
-              isReadOnly={isPDLView}
-              onEdit={onEdit}
-              onAdd={onAdd}
-              onArchive={onArchive}
-              onDelete={onDelete}
-            />
-          </>
+          <OrgchartConnectorRow
+            nodes={groupNode.children}
+            isReadOnly={isPDLView}
+            onEdit={onEdit}
+            onAdd={onAdd}
+            onArchive={onArchive}
+            onDelete={onDelete}
+          />
         )}
       </div>
     </div>
@@ -434,6 +411,7 @@ export default function MandantenPage() {
               name,
               tenantId: activeTenantId!,
               type: "ambulant",
+              status: "active",
             });
             await refreshSubTenants();
           } else if (dialogState.nodeType === "holding") {
