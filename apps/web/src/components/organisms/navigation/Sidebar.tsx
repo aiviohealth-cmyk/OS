@@ -297,8 +297,8 @@ export function Sidebar() {
         ))}
       </nav>
 
-      {/* Online Status Indicator */}
-      <div className="absolute bottom-0 left-0 right-0 border-t border-gray-200 dark:border-[var(--surface-overlay)] bg-white dark:bg-[var(--surface-raised)]">
+      {/* Online Status Indicator — in-flow at bottom (not absolute, so always visible) */}
+      <div className="shrink-0 border-t border-gray-200 dark:border-[var(--surface-overlay)] bg-white dark:bg-[var(--surface-raised)]">
         {isExpanded ? (
           <div className="px-4 py-2 flex items-center gap-1.5">
             <div
