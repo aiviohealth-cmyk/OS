@@ -1,6 +1,7 @@
 "use client";
 
 import { OrganigrammContextMenu } from "@/components/ui/ContextMenu";
+import { ConfirmModal } from "@/components/organisms/ConfirmModal";
 import { toast } from "@/hooks/useToast";
 import { useSubTenant } from "@/contexts/SubTenantContext";
 import { useTenant } from "@/contexts/TenantContext";
@@ -10,6 +11,7 @@ import {
   createHolding,
   updateSubTenant,
   updateHolding,
+  deleteSubTenant,
 } from "@/lib/api/sub-tenants";
 import { ROLES } from "@/lib/auth";
 import * as Dialog from "@radix-ui/react-dialog";
@@ -72,12 +74,16 @@ function NodeCard({
   onClick,
   onEdit,
   onAdd,
+  onArchive,
+  onDelete,
 }: {
   node: TreeNode;
   isReadOnly?: boolean;
   onClick?: () => void;
   onEdit?: () => void;
   onAdd?: (type: NodeType) => void;
+  onArchive?: () => void;
+  onDelete?: () => void;
 }) {
   const isDraft = node.status === "draft";
   const addableTypes = onAdd ? getAddableChildTypes(node.type) : [];
@@ -118,22 +124,18 @@ function NodeCard({
         </div>
       </button>
 
-      {!isReadOnly && (onEdit || onAdd) && (
+      {!isReadOnly && (onEdit || onAdd || onArchive || onDelete) && (
         <OrganigrammContextMenu
           nodeType={node.type}
-          onEdit={
-            onEdit
-              ? () => {
-                  onEdit();
-                }
-              : undefined
-          }
+          onEdit={onEdit}
           onAddTeilmandant={
             onAdd && addableTypes.includes("teilmandant") ? () => onAdd("teilmandant") : undefined
           }
           onAddHolding={
             onAdd && addableTypes.includes("holding") ? () => onAdd("holding") : undefined
           }
+          onArchive={onArchive}
+          onDelete={onDelete}
         />
       )}
     </div>
@@ -145,11 +147,15 @@ function OrgchartConnectorRow({
   isReadOnly = false,
   onEdit,
   onAdd,
+  onArchive,
+  onDelete,
 }: {
   nodes: TreeNode[];
   isReadOnly?: boolean;
   onEdit?: (node: TreeNode) => void;
   onAdd?: (node: TreeNode, childType: NodeType) => void;
+  onArchive?: (node: TreeNode) => void;
+  onDelete?: (node: TreeNode) => void;
 }) {
   const hasMultiple = nodes.length > 1;
   return (
@@ -182,6 +188,8 @@ function OrgchartConnectorRow({
               isReadOnly={isReadOnly}
               onEdit={onEdit ? () => onEdit(node) : undefined}
               onAdd={onAdd ? (type) => onAdd(node, type) : undefined}
+              onArchive={onArchive ? () => onArchive(node) : undefined}
+              onDelete={onDelete ? () => onDelete(node) : undefined}
             />
             {node.children && node.children.length > 0 && (
               <>
@@ -210,11 +218,15 @@ function OrgchartView({
   isPDLView,
   onEdit,
   onAdd,
+  onArchive,
+  onDelete,
 }: {
   groupNode: TreeNode;
   isPDLView: boolean;
   onEdit?: (node: TreeNode) => void;
   onAdd?: (node: TreeNode, childType: NodeType) => void;
+  onArchive?: (node: TreeNode) => void;
+  onDelete?: (node: TreeNode) => void;
 }) {
   return (
     <div className="w-full overflow-x-auto">
@@ -224,6 +236,8 @@ function OrgchartView({
           isReadOnly={isPDLView}
           onEdit={!isPDLView && onEdit ? () => onEdit(groupNode) : undefined}
           onAdd={!isPDLView && onAdd ? (type) => onAdd(groupNode, type) : undefined}
+          onArchive={!isPDLView && onArchive ? () => onArchive(groupNode) : undefined}
+          onDelete={!isPDLView && onDelete ? () => onDelete(groupNode) : undefined}
         />
 
         {groupNode.children && groupNode.children.length > 0 && (
@@ -234,6 +248,8 @@ function OrgchartView({
               isReadOnly={isPDLView}
               onEdit={onEdit}
               onAdd={onAdd}
+              onArchive={onArchive}
+              onDelete={onDelete}
             />
           </>
         )}
@@ -368,6 +384,18 @@ export default function MandantenPage() {
 
   const subTenantsData = subTenants;
 
+  const [confirmState, setConfirmState] = useState<{
+    isOpen: boolean;
+    mode: "archive" | "delete" | null;
+    node: TreeNode | null;
+    isLoading: boolean;
+  }>({
+    isOpen: false,
+    mode: null,
+    node: null,
+    isLoading: false,
+  });
+
   const loading = authLoading || tenantLoading || subTenantLoading;
 
   const handleEdit = useCallback((node: TreeNode) => {
@@ -441,6 +469,68 @@ export default function MandantenPage() {
       refreshTenants,
     ]
   );
+
+  const handleOpenArchiveConfirm = useCallback((node: TreeNode) => {
+    setConfirmState({
+      isOpen: true,
+      mode: "archive",
+      node,
+      isLoading: false,
+    });
+  }, []);
+
+  const handleOpenDeleteConfirm = useCallback((node: TreeNode) => {
+    setConfirmState({
+      isOpen: true,
+      mode: "delete",
+      node,
+      isLoading: false,
+    });
+  }, []);
+
+  const handleConfirmAction = useCallback(async () => {
+    const { mode, node } = confirmState;
+    if (!node || !mode) return;
+
+    setConfirmState((prev) => ({ ...prev, isLoading: true }));
+
+    try {
+      if (mode === "archive") {
+        if (node.type === "mandant") {
+          toast.success("Archivieren von Mandanten ist derzeit nicht über die API verfügbar.");
+        } else if (node.type === "teilmandant" && node.subTenantId) {
+          await updateSubTenant(node.subTenantId, { status: "inactive" });
+          await refreshSubTenants();
+          toast.success(`Teilmandant "${node.name}" wurde archiviert.`);
+        }
+      } else if (mode === "delete") {
+        if (node.type === "teilmandant" && node.subTenantId) {
+          await deleteSubTenant(node.subTenantId);
+          await refreshSubTenants();
+          toast.success(`Teilmandant "${node.name}" wurde gelöscht.`);
+        }
+      }
+    } catch (error) {
+      console.error(`Failed to ${mode}:`, error);
+      toast.error(`${mode === "archive" ? "Archivieren" : "Löschen"} fehlgeschlagen.`);
+    } finally {
+      setConfirmState({
+        isOpen: false,
+        mode: null,
+        node: null,
+        isLoading: false,
+      });
+    }
+  }, [confirmState, refreshSubTenants]);
+
+  const handleCancelConfirm = useCallback(() => {
+    setConfirmState({
+      isOpen: false,
+      mode: null,
+      node: null,
+      isLoading: false,
+    });
+  }, []);
 
   if (loading) {
     return (
@@ -534,6 +624,8 @@ export default function MandantenPage() {
             isPDLView={isPDLView}
             onEdit={!isPDLView ? handleEdit : undefined}
             onAdd={!isPDLView ? handleAdd : undefined}
+            onArchive={!isPDLView ? handleOpenArchiveConfirm : undefined}
+            onDelete={!isPDLView ? handleOpenDeleteConfirm : undefined}
           />
         </div>
       </div>
@@ -555,6 +647,29 @@ export default function MandantenPage() {
           onSave={handleSave}
         />
       )}
+
+      <ConfirmModal
+        isOpen={confirmState.isOpen}
+        title={
+          confirmState.mode === "archive"
+            ? `${confirmState.node?.type === "mandant" ? "Mandant" : "Teilmandant"} archivieren`
+            : "Teilmandant löschen"
+        }
+        message={
+          confirmState.mode === "archive"
+            ? `Möchten Sie "${confirmState.node?.name}" wirklich archivieren? ${
+                confirmState.node?.type === "mandant"
+                  ? "(Archivierung über die API derzeit nicht verfügbar.)"
+                  : "Der Teilmandant wird inaktiv gesetzt und kann später wieder aktiviert werden."
+              }`
+            : `Möchten Sie den Teilmandanten "${confirmState.node?.name}" wirklich löschen? Diese Aktion kann nicht rückgängig gemacht werden. Alle zugehörigen Daten gehen verloren.`
+        }
+        confirmText={confirmState.mode === "archive" ? "Archivieren" : "Löschen"}
+        variant={confirmState.mode === "delete" ? "danger" : "primary"}
+        isLoading={confirmState.isLoading}
+        onConfirm={handleConfirmAction}
+        onCancel={handleCancelConfirm}
+      />
     </div>
   );
 }
