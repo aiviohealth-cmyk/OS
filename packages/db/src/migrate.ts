@@ -52,6 +52,9 @@ const REPAIR_SQL = [
   "CREATE TABLE IF NOT EXISTS privatleistungen (id TEXT PRIMARY KEY DEFAULT gen_random_uuid(), tenant_id TEXT NOT NULL REFERENCES tenants(id) ON DELETE CASCADE, name VARCHAR(255) NOT NULL, description TEXT, unit_type TEXT NOT NULL DEFAULT 'einsatz', base_price_cents INTEGER NOT NULL DEFAULT 0, time_minutes INTEGER, is_aktiviert BOOLEAN NOT NULL DEFAULT TRUE, created_at TIMESTAMP NOT NULL DEFAULT NOW(), updated_at TIMESTAMP NOT NULL DEFAULT NOW())",
   "CREATE INDEX IF NOT EXISTS idx_privatleistungen_tenant_id ON privatleistungen(tenant_id)",
   "ALTER TABLE tenant_config ADD COLUMN IF NOT EXISTS leistungsgrundlagen TEXT[] NOT NULL DEFAULT ARRAY['sgb_xi', 'sgb_v']::TEXT[]",
+  // pflegedienst_punktwerte (0057) — journal-gap: timestamp mismatch inserted migration out-of-order; table absent on staging; GET /api/v1/settings/tenant/punktwerte returns HTTP 500
+  "CREATE TABLE IF NOT EXISTS pflegedienst_punktwerte (id TEXT PRIMARY KEY DEFAULT gen_random_uuid(), tenant_id TEXT NOT NULL REFERENCES tenants(id) ON DELETE CASCADE, bundesland TEXT NOT NULL, sgb_typ sgb_type_lk NOT NULL, punktwert_cent_x10000 INTEGER NOT NULL, gueltig_ab DATE NOT NULL, gueltig_bis DATE, created_at TIMESTAMPTZ NOT NULL DEFAULT now(), updated_at TIMESTAMPTZ NOT NULL DEFAULT now(), CONSTRAINT pflegedienst_punktwerte_unique UNIQUE (tenant_id, bundesland, sgb_typ, gueltig_ab))",
+  "CREATE INDEX IF NOT EXISTS pflegedienst_punktwerte_tenant_id_idx ON pflegedienst_punktwerte (tenant_id, gueltig_ab DESC)",
   // vehicle_logbook + vehicle_driver_assignments (0055)
   "DO $$ BEGIN CREATE TYPE vehicle_logbook_reason AS ENUM ('tour', 'maintenance', 'private_use', 'other'); EXCEPTION WHEN duplicate_object THEN null; END $$",
   "DO $$ BEGIN CREATE TYPE vehicle_logbook_status AS ENUM ('active', 'completed', 'cancelled'); EXCEPTION WHEN duplicate_object THEN null; END $$",
