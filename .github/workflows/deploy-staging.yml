@@ -87,9 +87,7 @@ jobs:
           build-args: |
             NEXT_PUBLIC_API_URL=https://staging.orai.care
             NEXT_PUBLIC_APP_NAME=Orai
-            CACHE_BUST=${{ github.sha }}
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+          no-cache: true
 
       - name: Sync k8s manifests to staging
         uses: appleboy/scp-action@v0.1.7
