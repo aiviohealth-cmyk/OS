@@ -764,6 +764,20 @@
       "when": 1782940800001,
       "tag": "0115_doctors_directory_titel",
       "breakpoints": true
+    },
+    {
+      "idx": 109,
+      "version": "7",
+      "when": 1783027200000,
+      "tag": "0116_kbv_nrw_seed_data",
+      "breakpoints": true
+    },
+    {
+      "idx": 110,
+      "version": "7",
+      "when": 1783027200001,
+      "tag": "0117_fix_nrw_seed_titles",
+      "breakpoints": true
     }
   ]
 }

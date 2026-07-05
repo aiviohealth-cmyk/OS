@@ -262,6 +262,10 @@ const REPAIR_SQL = [
   // doctors_directory search_vector for full-text search (0106) — journal-gap: migration exists but may not apply on fresh test DBs
   "ALTER TABLE doctors_directory ADD COLUMN IF NOT EXISTS search_vector tsvector",
   "CREATE INDEX IF NOT EXISTS doctors_directory_gin_idx ON doctors_directory USING GIN(search_vector)",
+  // doctors_directory.titel (0115) — journal-gap safety net
+  "ALTER TABLE doctors_directory ADD COLUMN IF NOT EXISTS titel VARCHAR(20)",
+  // doctors.titel (0114) — journal-gap safety net
+  "ALTER TABLE doctors ADD COLUMN IF NOT EXISTS titel TEXT",
   // patient_contacts address + marker fields (0109) — GRAAAAAA-8746
   "ALTER TABLE patient_contacts ADD COLUMN IF NOT EXISTS street varchar(255)",
   "ALTER TABLE patient_contacts ADD COLUMN IF NOT EXISTS postal_code varchar(10)",
