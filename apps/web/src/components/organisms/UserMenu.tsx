@@ -4,7 +4,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { clearAuth } from "@/lib/auth";
 import { useTheme } from "@/components/providers/ThemeProvider";
 import { ToggleSwitch } from "@/components/ui/ToggleSwitch";
-import { LogOut, Sun, Moon, User } from "lucide-react";
+import { LogOut, Sun, Moon, User, Settings } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useRef, useEffect } from "react";
@@ -102,6 +102,18 @@ export function UserMenu() {
             >
               <User className="w-4 h-4" aria-hidden="true" />
               <span>Mein Profil</span>
+            </Link>
+          </div>
+
+          <div className="py-1 border-b border-gray-200 dark:border-[var(--surface-overlay)]">
+            <Link
+              href="/settings/mein-pflegedienst"
+              onClick={() => setMenuOpen(false)}
+              className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-[var(--surface-sunken)] transition-colors"
+              role="menuitem"
+            >
+              <Settings className="w-4 h-4" aria-hidden="true" />
+              <span>Einstellungen</span>
             </Link>
           </div>
 
