@@ -32,6 +32,13 @@ ENV NEXT_TELEMETRY_DISABLED=1
 
 RUN addgroup --system --gid 1001 nodejs && adduser --system --uid 1001 nextjs
 
+# Bust the runner-stage GHA cache per SHA — prevents BuildKit from serving
+# stale .next/static/.next/standalone/public layers from a previous build (mode=max
+# caches each stage independently, and without this ARG the runner stage key
+# does not change when builder output changes). Root: GRAAAAAA-9714 removed this;
+# restoring per GRAAAAAA-9648.
+ARG CACHE_BUST
+
 COPY --from=builder /app/apps/web/public ./apps/web/public
 COPY --from=builder --chown=nextjs:nodejs /app/apps/web/.next/standalone ./
 COPY --from=builder --chown=nextjs:nodejs /app/apps/web/.next/static ./apps/web/.next/static
