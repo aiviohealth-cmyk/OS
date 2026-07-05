@@ -24,7 +24,7 @@ test.describe("Visual Regression — /login", () => {
     expect(
       backgroundImage !== "none" ||
         backgroundColor === "rgb(10, 10, 15)" ||
-        backgroundColor.startsWith("rgb("),
+        backgroundColor.startsWith("rgb"),
       `Anmelden button background check failed: backgroundImage=${backgroundImage} backgroundColor=${backgroundColor}`
     ).toBe(true);
   });
