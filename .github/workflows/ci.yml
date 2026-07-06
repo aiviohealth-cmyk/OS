@@ -284,12 +284,15 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Run visual regression tests
+        # No PLAYWRIGHT_BASE_URL → defaults to http://localhost:3000.
+        # playwright-visual.config.ts webServer starts "pnpm run dev" automatically,
+        # so tests run against the PR's own code, not the currently-deployed staging.
+        # This is the only way to catch a regression BEFORE it lands on staging.
         run: pnpm --filter=web exec playwright test --config=playwright-visual.config.ts --project=chromium --reporter=github
         env:
           CI: "true"
-          NEXT_PUBLIC_API_URL: "http://localhost:4000"
+          NEXT_PUBLIC_API_URL: "https://staging.orai.care"
           PLAYWRIGHT_BROWSERS_PATH: /ms-playwright
-          PLAYWRIGHT_BASE_URL: "https://staging.orai.care"
 
       - name: Upload visual diff artifacts on failure
         if: failure()
