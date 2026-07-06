@@ -59,7 +59,7 @@ jobs:
       - name: Create PR with updated baselines
         uses: peter-evans/create-pull-request@v5
         with:
-          token: ${{ secrets.GITHUB_TOKEN }}
+          token: ${{ secrets.PLATFORM_PAT }}
           commit-message: 'chore: update VRT baselines (run ${{ github.run_id }})'
           title: '[VRT] Update baselines — ${{ github.run_id }}'
           body: |
