@@ -1,4 +1,4 @@
-import { asTenantId, createTenantDb, type NewTour, type TenantId } from "@orai/db";
+import { asTenantId, createTenantDb, type NewTour, type TenantId, type Tour } from "@orai/db";
 import { tours, vehicles, visits } from "@orai/db";
 import { and, asc, desc, eq, lt } from "@orai/db";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
@@ -61,7 +61,7 @@ export async function toursRoutes(fastify: FastifyInstance) {
       const result = await toursService.listTours(tenantId, {
         date: query.date as string | undefined,
         staffId: query.staffId as string | undefined,
-        status: query.status as string | undefined,
+        status: query.status as Tour["status"] | undefined,
         limit: (query.limit as number) ?? 100,
         offset: (query.offset as number) ?? 0,
       });
