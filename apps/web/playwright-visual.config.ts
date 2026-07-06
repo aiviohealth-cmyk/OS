@@ -31,15 +31,10 @@ export default defineConfig({
   ],
   webServer: baseURL.includes("localhost")
     ? {
-        // In CI: build and start production server (no HMR websockets).
-        // Must use `node .next/standalone/server.js` — next.config.js uses output:'standalone'
-        // so `next start` is rejected. Standalone server defaults to port 3000.
-        command: process.env.CI
-          ? "pnpm run build && node .next/standalone/server.js"
-          : "pnpm run dev",
+        command: "pnpm run dev",
         url: "http://localhost:3000",
         reuseExistingServer: !process.env.CI,
-        timeout: process.env.CI ? 300_000 : 120_000,
+        timeout: 180_000,
         env: {
           NEXT_PUBLIC_API_URL: process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000",
         },
