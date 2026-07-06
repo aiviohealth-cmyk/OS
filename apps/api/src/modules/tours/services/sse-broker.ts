@@ -49,8 +49,23 @@ export function sendHeartbeat(tenantId: string): void {
   const ping = ": heartbeat\n\n";
   for (const reply of tenantSubs) {
     try {
+      if (reply.raw.destroyed) {
+        tenantSubs.delete(reply);
+        continue;
+      }
       reply.raw.write(ping);
     } catch {
+      tenantSubs.delete(reply);
+    }
+  }
+}
+
+export function pruneStaleConnections(tenantId: string): void {
+  const tenantSubs = subscribers.get(tenantId);
+  if (!tenantSubs) return;
+
+  for (const reply of tenantSubs) {
+    if (reply.raw.destroyed) {
       tenantSubs.delete(reply);
     }
   }
