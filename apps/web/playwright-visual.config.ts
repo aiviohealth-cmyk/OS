@@ -31,10 +31,12 @@ export default defineConfig({
   ],
   webServer: baseURL.includes("localhost")
     ? {
-        // In CI: use production build to avoid Next.js HMR websockets that prevent
-        // networkidle from ever resolving. Dev mode is fine locally (no networkidle issue
-        // with a real browser's network inspector).
-        command: process.env.CI ? "pnpm run build && pnpm run start" : "pnpm run dev",
+        // In CI: build and start production server (no HMR websockets).
+        // Must use `node .next/standalone/server.js` — next.config.js uses output:'standalone'
+        // so `next start` is rejected. Standalone server defaults to port 3000.
+        command: process.env.CI
+          ? "pnpm run build && node .next/standalone/server.js"
+          : "pnpm run dev",
         url: "http://localhost:3000",
         reuseExistingServer: !process.env.CI,
         timeout: process.env.CI ? 300_000 : 120_000,
