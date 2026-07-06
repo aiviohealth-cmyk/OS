@@ -32,6 +32,10 @@
   /* Sidebar Width - BG v1.0.11 D1: 240px → 260px */
   --sidebar-width: 260px;
 
+  /* Content Width Caps — BG v2.0.5 Kap.36 D1 */
+  --content-max: 1280px;
+  --content-max-wide: 1600px;
+
   /* Sidebar Spacing Tokens — BG v2.0.3 */
   --sidebar-section-padding: 12px;
   --sidebar-item-spacing: 6px;
