@@ -2696,7 +2696,7 @@ function SpezialisierungenTab({ patientId }: { patientId: string }) {
                       </div>
                       <div className="h-2 rounded-full bg-gray-100 overflow-hidden">
                         <div
-                          className={`h-full rounded-full ${pct >= 100 ? "bg-red-500" : "bg-brand-mist"}`}
+                          className={`h-full rounded-full ${pct >= 100 ? "bg-[var(--color-danger)]" : "bg-brand-mist"}`}
                           style={{ width: `${pct}%` }}
                         />
                       </div>
