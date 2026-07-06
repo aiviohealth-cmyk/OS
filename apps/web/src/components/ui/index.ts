@@ -24,3 +24,6 @@ export type { OraiDatePickerProps } from "./OraiDatePicker";
 
 export { ModeToggle } from "./ModeToggle";
 export type { ModeToggleProps } from "./ModeToggle";
+
+export { PageContainer } from "./PageContainer";
+export type { PageContainerProps } from "./PageContainer";

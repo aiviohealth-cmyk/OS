@@ -199,6 +199,7 @@ const config: Config = {
         md: "768px",
         lg: "1024px",
         xl: "1280px",
+        "2xl": "1440px",
       },
       transitionTimingFunction: {
         smooth: "cubic-bezier(0.4, 0, 0.2, 1)",
