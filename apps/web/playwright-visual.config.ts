@@ -31,10 +31,13 @@ export default defineConfig({
   ],
   webServer: baseURL.includes("localhost")
     ? {
-        command: "pnpm run dev",
+        // In CI: use production build to avoid Next.js HMR websockets that prevent
+        // networkidle from ever resolving. Dev mode is fine locally (no networkidle issue
+        // with a real browser's network inspector).
+        command: process.env.CI ? "pnpm run build && pnpm run start" : "pnpm run dev",
         url: "http://localhost:3000",
         reuseExistingServer: !process.env.CI,
-        timeout: 120_000,
+        timeout: process.env.CI ? 300_000 : 120_000,
         env: {
           NEXT_PUBLIC_API_URL: process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000",
         },

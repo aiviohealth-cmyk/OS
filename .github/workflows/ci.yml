@@ -262,7 +262,7 @@ jobs:
   visual-regression:
     name: Visual Regression Tests
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     needs: [build]
     # Uses same Playwright Docker image as e2e-smoke — browsers pre-installed,
     # avoids the 40-min hang on GitHub runners caused by chromium extraction.
