@@ -5,6 +5,10 @@
   --tab-active-text: var(--brand-ink);
   --tab-active-underline: var(--brand-ink);
 
+  /* Content Width Tokens — BG v2.0.5 Kap.36: Referenz-Frame */
+  --content-max: 1280px;
+  --content-max-wide: 1600px;
+
   /* Brand Core Colors */
   --brand-ink: #0a0a0f;
   --brand-slate: #1a1a2e;

@@ -1,22 +1,24 @@
-import type { HTMLAttributes } from "react";
+import { twMerge } from "tailwind-merge";
 
-export interface PageContainerProps extends HTMLAttributes<HTMLDivElement> {
-  variant?: "reading" | "full-bleed";
+export interface PageContainerProps {
+  children: React.ReactNode;
+  className?: string;
+  wide?: boolean;
 }
 
 export function PageContainer({
-  variant = "reading",
-  className,
   children,
-  ...rest
+  className,
+  wide = false,
 }: PageContainerProps) {
-  const capVar = variant === "full-bleed" ? "var(--content-max-wide)" : "var(--content-max)";
-
   return (
     <div
-      className={`px-4 sm:px-6 md:px-8 ${className ?? ""}`}
-      style={{ maxWidth: capVar, marginInline: "auto", width: "100%" }}
-      {...rest}
+      className={twMerge(
+        "container-safe",
+        wide ? "max-w-content-wide" : "max-w-content",
+        "mx-auto w-full",
+        className,
+      )}
     >
       {children}
     </div>

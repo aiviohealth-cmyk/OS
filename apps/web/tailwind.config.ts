@@ -201,6 +201,10 @@ const config: Config = {
         xl: "1280px",
         "2xl": "1440px",
       },
+      maxWidth: {
+        "content": "var(--content-max)",
+        "content-wide": "var(--content-max-wide)",
+      },
       transitionTimingFunction: {
         smooth: "cubic-bezier(0.4, 0, 0.2, 1)",
       },
