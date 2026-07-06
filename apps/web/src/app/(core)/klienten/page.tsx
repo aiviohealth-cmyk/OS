@@ -1559,10 +1559,10 @@ function PflegerischeInfoSection({
           <button
             type="button"
             onClick={handleEdit}
-            className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 min-h-[44px] min-w-[44px] justify-center"
+            className="flex items-center gap-1 text-xs font-medium text-brand-ink hover:text-brand-ink min-h-[44px]"
             aria-label="Pflegerische Informationen bearbeiten"
           >
-            <PenLine className="w-3.5 h-3.5" />
+            <PenLine className="w-3.5 h-3.5" /> Bearbeiten
           </button>
         )
       }
@@ -1764,10 +1764,10 @@ function AbrechnungSection({
           <button
             type="button"
             onClick={handleEdit}
-            className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 min-h-[44px] min-w-[44px] justify-center"
+            className="flex items-center gap-1 text-xs font-medium text-brand-ink hover:text-brand-ink min-h-[44px]"
             aria-label="Abrechnung und Kostenträger bearbeiten"
           >
-            <PenLine className="w-3.5 h-3.5" />
+            <PenLine className="w-3.5 h-3.5" /> Bearbeiten
           </button>
         )
       }
@@ -2696,7 +2696,7 @@ function SpezialisierungenTab({ patientId }: { patientId: string }) {
                       </div>
                       <div className="h-2 rounded-full bg-gray-100 overflow-hidden">
                         <div
-                          className={`h-full rounded-full ${pct >= 100 ? "bg-red-500" : "bg-brand-mist0"}`}
+                          className={`h-full rounded-full ${pct >= 100 ? "bg-red-500" : "bg-brand-mist"}`}
                           style={{ width: `${pct}%` }}
                         />
                       </div>
