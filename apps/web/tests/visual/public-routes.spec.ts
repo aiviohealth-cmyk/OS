@@ -10,7 +10,9 @@ for (const route of PUBLIC_ROUTES) {
   test.describe(`Visual Regression — ${route.path}`, () => {
     test(`${route.name} page visual baseline`, async ({ page }) => {
       await page.goto(route.path);
-      await page.waitForLoadState("networkidle");
+      // "load" (not "networkidle") — API calls made by React on mount keep the network
+      // active indefinitely, but they don't affect the DOM/CSS layout we're testing.
+      await page.waitForLoadState("load");
       await expect(page).toHaveScreenshot(`${route.name}-baseline.png`, {
         maxDiffPixelRatio: 0.02,
       });
