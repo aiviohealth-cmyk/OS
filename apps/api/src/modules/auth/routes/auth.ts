@@ -957,4 +957,105 @@ export async function registerAuthRoutes(fastify: any) {
       }
     }
   );
+
+  // POST /api/v1/auth/forgot-password
+  fastify.post(
+    "/api/v1/auth/forgot-password",
+    {
+      config: {
+        rateLimit: {
+          max: 5,
+          timeWindow: "1 minute",
+          keyGenerator: (req: FastifyRequest) => (req.body as any)?.email ?? req.ip,
+        },
+      },
+      schema: {
+        description: "Request password reset email",
+        tags: ["Auth"],
+        body: {
+          type: "object",
+          required: ["email"],
+          properties: {
+            email: { type: "string", format: "email" },
+          },
+        },
+        response: {
+          200: {
+            type: "object",
+            properties: {
+              message: { type: "string" },
+            },
+          },
+        },
+      },
+    },
+    async (request: FastifyRequest, reply: FastifyReply) => {
+      try {
+        const { email } = ForgotPasswordSchema.parse(request.body);
+
+        await authService.forgotPassword(email);
+
+        return reply.code(200).send({
+          message: "If the email exists, a password reset link has been sent.",
+        });
+      } catch (error: any) {
+        return reply.code(400).send({
+          error: error.message || "Failed to process password reset request",
+        });
+      }
+    }
+  );
+
+  // POST /api/v1/auth/reset-password
+  fastify.post(
+    "/api/v1/auth/reset-password",
+    {
+      config: {
+        rateLimit: {
+          max: 10,
+          timeWindow: "15 minutes",
+        },
+      },
+      schema: {
+        description: "Reset password with token",
+        tags: ["Auth"],
+        body: {
+          type: "object",
+          required: ["token", "newPassword"],
+          properties: {
+            token: { type: "string" },
+            newPassword: { type: "string", minLength: 8 },
+          },
+        },
+        response: {
+          200: {
+            type: "object",
+            properties: {
+              message: { type: "string" },
+            },
+          },
+        },
+      },
+    },
+    async (request: FastifyRequest, reply: FastifyReply) => {
+      try {
+        const { token, newPassword } = ResetPasswordSchema.parse(request.body);
+
+        await authService.resetPassword(token, newPassword);
+
+        return reply.code(200).send({
+          message: "Password has been reset successfully.",
+        });
+      } catch (error: any) {
+        const statusCode =
+          error.message === "Invalid or expired reset token" ||
+          error.message === "Reset token expired"
+            ? 401
+            : 400;
+        return reply.code(statusCode).send({
+          error: error.message || "Failed to reset password",
+        });
+      }
+    }
+  );
 }
