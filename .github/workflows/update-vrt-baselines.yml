@@ -45,9 +45,9 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Update snapshots
-        # No PLAYWRIGHT_BASE_URL → defaults to http://localhost:3000.
-        # playwright-visual.config.ts starts "pnpm run dev" automatically — matches
-        # how CI generates screenshots for visual-regression checks.
+        # PLAYWRIGHT_BASE_URL=staging → playwright-visual.config.ts skips webServer.
+        # Tests run directly against staging.orai.care; no local dev server needed.
+        # Avoids CORS rejections that occur when localhost:3000 calls staging API.
         run: |
           ROUTES="${{ github.event.inputs.routes }}"
           CMD="pnpm --filter=web exec playwright test \
@@ -60,8 +60,8 @@ jobs:
           eval "$CMD"
         env:
           CI: "true"
+          PLAYWRIGHT_BASE_URL: "https://staging.orai.care"
           PLAYWRIGHT_BROWSERS_PATH: /ms-playwright
-          NEXT_PUBLIC_API_URL: "https://staging.orai.care"
 
       - name: Commit and push baselines
         run: |
