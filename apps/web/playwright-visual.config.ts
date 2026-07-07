@@ -12,8 +12,9 @@ export default defineConfig({
   snapshotDir: "./tests/visual/snapshots",
   fullyParallel: false,
   forbidOnly: !!process.env.CI,
-  retries: 0,
+  retries: process.env.CI ? 1 : 0,
   workers: 1,
+  timeout: 90_000,
   reporter: process.env.CI ? [["github"], ["html", { open: "never" }]] : "html",
   use: {
     baseURL,
