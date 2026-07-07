@@ -58,12 +58,19 @@ export async function toursRoutes(fastify: FastifyInstance) {
       if (!tenantId) return reply.status(401).send({ error: "Unauthorized" });
 
       const query = request.query as Record<string, unknown>;
+      const limit = Math.min((query.limit as number) ?? 100, 500);
+      const offset = Math.max((query.offset as number) ?? 0, 0);
+
+      if (limit < 1 || offset < 0) {
+        return reply.status(400).send({ error: "Invalid pagination parameters" });
+      }
+
       const result = await toursService.listTours(tenantId, {
         date: query.date as string | undefined,
         staffId: query.staffId as string | undefined,
         status: query.status as Tour["status"] | undefined,
-        limit: (query.limit as number) ?? 100,
-        offset: (query.offset as number) ?? 0,
+        limit,
+        offset,
       });
 
       return reply.send(result);
