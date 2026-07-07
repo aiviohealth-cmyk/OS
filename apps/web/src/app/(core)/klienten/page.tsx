@@ -2042,7 +2042,10 @@ function VersorgungshistorieSection({ patientId }: { patientId: string }) {
 
       {history?.billingBlocked && history.activeInterruption && (
         <div className="bg-warning-100 border border-warning-200 dark:bg-warning-900 dark:border-warning-800 rounded-lg p-3 flex items-start gap-2">
-          <AlertTriangle className="w-5 h-5 text-warning-800 dark:text-warning-200 shrink-0 mt-0.5" aria-label="Warnung" />
+          <AlertTriangle
+            className="w-5 h-5 text-warning-800 dark:text-warning-200 shrink-0 mt-0.5"
+            aria-label="Warnung"
+          />
           <div className="text-xs text-orange-800">
             <p className="font-semibold">Abrechnungsschutz aktiv</p>
             <p>

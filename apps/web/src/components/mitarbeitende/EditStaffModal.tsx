@@ -743,13 +743,12 @@ export function EditStaffModal({ isOpen, onClose, staffId }: EditStaffModalProps
                   </div>
                   {certificateFile && (
                     <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
-                      Ausgewählt: {certificateFile.name} ({Math.round(certificateFile.size / 1024)} KB)
+                      Ausgewählt: {certificateFile.name} ({Math.round(certificateFile.size / 1024)}{" "}
+                      KB)
                     </p>
                   )}
                   {uploadError && (
-                    <p className="text-sm text-red-600 dark:text-red-400 mt-1">
-                      {uploadError}
-                    </p>
+                    <p className="text-sm text-red-600 dark:text-red-400 mt-1">{uploadError}</p>
                   )}
                   <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
                     Unterstützte Formate: PDF, JPG, PNG (max. 2MB)

@@ -4,10 +4,10 @@ export const staffQualificationsHandlers = [
   // POST /api/v1/staff/:staffId/qualifications/upload-certificate
   http.post("/api/v1/staff/:staffId/qualifications/upload-certificate", async ({ params }) => {
     const { staffId } = params;
-    
+
     // Simulate file upload delay
     await new Promise((resolve) => setTimeout(resolve, 500));
-    
+
     // Return a mock storage key
     return HttpResponse.json({
       certificateStorageKey: `qualifications/tenant-${staffId}/${staffId}/${Date.now()}_certificate.pdf`,
@@ -18,7 +18,7 @@ export const staffQualificationsHandlers = [
   http.post("/api/v1/staff/:staffId/qualifications", async ({ request, params }) => {
     const { staffId } = params;
     const body = await request.json();
-    
+
     return HttpResponse.json({
       data: {
         id: `qual-${Date.now()}`,
