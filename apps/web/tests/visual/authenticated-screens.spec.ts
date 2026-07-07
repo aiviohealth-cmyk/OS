@@ -5,13 +5,15 @@ const TEST_USER = {
   password: (process.env.VRT_TEST_PASSWORD ?? "Test1234!") as string,
 };
 
-const LOGIN_TIMEOUT = 30_000;
+const LOGIN_TIMEOUT = 60_000;
 const PAGE_TIMEOUT = 15_000;
 
 async function login(page: Page) {
   await page.goto("/login");
-  await page.waitForLoadState("load");
-  await page.fill('input[type="email"]', TEST_USER.email);
+  // Login form is inside Suspense boundary — wait for hydration, not just load event.
+  // The identifier input is type="text" with autocomplete="email" (not type="email").
+  await page.waitForSelector('input#identifier', { timeout: LOGIN_TIMEOUT });
+  await page.fill('input#identifier', TEST_USER.email);
   await page.fill('input[type="password"]', TEST_USER.password);
   await page.click('button[type="submit"]');
   await page.waitForURL(/\/(klienten|mandanten|mein-pflegedienst|dashboard)/, {
