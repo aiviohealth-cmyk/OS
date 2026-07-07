@@ -117,7 +117,7 @@ export async function uploadCertificateFile(
       },
     }
   );
-  return response.data;
+  return response;
 }
 
 export async function createStaffQualification(

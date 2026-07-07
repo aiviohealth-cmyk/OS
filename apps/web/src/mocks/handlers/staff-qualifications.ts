@@ -17,7 +17,7 @@ export const staffQualificationsHandlers = [
   // POST /api/v1/staff/:staffId/qualifications
   http.post("/api/v1/staff/:staffId/qualifications", async ({ request, params }) => {
     const { staffId } = params;
-    const body = await request.json();
+    const body = (await request.json()) as Record<string, string>;
 
     return HttpResponse.json({
       data: {
