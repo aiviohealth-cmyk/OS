@@ -163,12 +163,7 @@ export async function registerStaffQualificationsRoutes(fastify: any) {
           });
         }
 
-        const allowedTypes = [
-          "application/pdf",
-          "image/jpeg",
-          "image/png",
-          "image/jpg",
-        ];
+        const allowedTypes = ["application/pdf", "image/jpeg", "image/png", "image/jpg"];
         if (!allowedTypes.includes(data.mimetype)) {
           return reply.code(400).send({
             error: {
