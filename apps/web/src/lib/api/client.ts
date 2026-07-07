@@ -41,13 +41,18 @@ export class APIClient {
     const timeoutId = setTimeout(() => controller.abort(), this.timeout);
 
     try {
+      const isFormData = data instanceof FormData;
+      const headers: Record<string, string> = isFormData
+        ? {}
+        : { "Content-Type": "application/json" };
+
       const response = await fetch(url, {
         method,
         headers: {
-          "Content-Type": "application/json",
+          ...headers,
           ...this.getAuthHeaders(),
         },
-        body: data ? JSON.stringify(data) : undefined,
+        body: data ? (isFormData ? data : JSON.stringify(data)) : undefined,
         signal: controller.signal,
         ...options,
       });

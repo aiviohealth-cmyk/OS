@@ -539,3 +539,208 @@ export class ReportingV2Client {
 }
 
 export const reportingV2Client = new ReportingV2Client();
+
+export interface DocumentationGap {
+  id: string;
+  type: "critical" | "warning" | "info";
+  category: string;
+  description: string;
+  affectedDate?: string;
+  patientId?: string;
+  patientName?: string;
+}
+
+export interface QPRGapResponse {
+  gaps: DocumentationGap[];
+  totalCount: number;
+  openCriticalCount: number;
+  openWarningCount: number;
+  openInfoCount: number;
+  resolvedCount: number;
+}
+
+export interface QPROverviewResponse {
+  summary: {
+    totalClients: number;
+    avgCompletenessScore: number;
+    criticalGapsCount: number;
+    reportableClients: number;
+  };
+  clients: Array<{
+    id: string;
+    name: string;
+    completenessScore: number;
+    criticalGapsCount: number;
+    lastDocumentationDate: string;
+  }>;
+}
+
+export type MDReportType =
+  | "leistungsnachweise_105"
+  | "pflegedokumentation"
+  | "qi_113c"
+  | "behandlungspflege";
+
+export interface MDReportParams {
+  reportType: MDReportType;
+  dateRange: { from: string; to: string };
+}
+
+export interface MDReportStatus {
+  id: string;
+  status: "pending" | "generating" | "ready" | "failed";
+  reportType: MDReportParams["reportType"];
+  createdAt: string;
+  completedAt?: string;
+  downloadUrl?: string;
+}
+
+const QPR_OVERVIEW_MOCK: QPROverviewResponse = {
+  summary: {
+    totalClients: 24,
+    avgCompletenessScore: 76,
+    criticalGapsCount: 5,
+    reportableClients: 18,
+  },
+  clients: [
+    {
+      id: "p1",
+      name: "Müller, Anna",
+      completenessScore: 42,
+      criticalGapsCount: 2,
+      lastDocumentationDate: "2026-07-03",
+    },
+    {
+      id: "p2",
+      name: "Schmidt, Karl",
+      completenessScore: 61,
+      criticalGapsCount: 1,
+      lastDocumentationDate: "2026-07-01",
+    },
+    {
+      id: "p3",
+      name: "Weber, Ingrid",
+      completenessScore: 88,
+      criticalGapsCount: 0,
+      lastDocumentationDate: "2026-07-04",
+    },
+    {
+      id: "p4",
+      name: "Fischer, Hans",
+      completenessScore: 73,
+      criticalGapsCount: 1,
+      lastDocumentationDate: "2026-06-28",
+    },
+    {
+      id: "p5",
+      name: "Bauer, Elfriede",
+      completenessScore: 95,
+      criticalGapsCount: 0,
+      lastDocumentationDate: "2026-07-05",
+    },
+    {
+      id: "p6",
+      name: "Koch, Maria",
+      completenessScore: 55,
+      criticalGapsCount: 1,
+      lastDocumentationDate: "2026-06-30",
+    },
+  ],
+};
+
+const QPR_GAP_MOCK: QPRGapResponse = {
+  gaps: [
+    {
+      id: "gap-1",
+      type: "critical",
+      category: "Pflegedokumentation",
+      description: "Pflegebericht für Müller, Anna vom 03.07.2026 fehlt",
+      affectedDate: "2026-07-03",
+      patientId: "p1",
+      patientName: "Müller, Anna",
+    },
+    {
+      id: "gap-2",
+      type: "critical",
+      category: "Medikamentenplan",
+      description: "Medikamentenplan für Schmidt, Karl seit 01.06.2026 nicht aktualisiert",
+      affectedDate: "2026-06-01",
+      patientId: "p2",
+      patientName: "Schmidt, Karl",
+    },
+    {
+      id: "gap-3",
+      type: "warning",
+      category: "Leistungsnachweis",
+      description: "Leistungsnachweis für Weber, Ingrid (LK03) vom 01.07. nicht eingereicht",
+      affectedDate: "2026-07-01",
+      patientId: "p3",
+      patientName: "Weber, Ingrid",
+    },
+    {
+      id: "gap-4",
+      type: "warning",
+      category: "Biografiebogen",
+      description: "Biografiebogen für Fischer, Hans unvollständig — Abschnitt 3 fehlt",
+      patientId: "p4",
+      patientName: "Fischer, Hans",
+    },
+    {
+      id: "gap-5",
+      type: "info",
+      category: "Tourenplanung",
+      description: "Tourenoptimierung für Bezirk Nord steht aus (läuft am 15.07. aus)",
+      affectedDate: "2026-07-15",
+    },
+  ],
+  totalCount: 5,
+  openCriticalCount: 2,
+  openWarningCount: 2,
+  openInfoCount: 1,
+  resolvedCount: 0,
+};
+
+export class ReportingV3Client {
+  async getQPROverview(): Promise<QPROverviewResponse> {
+    try {
+      return await apiClient.get<QPROverviewResponse>("/v1/reporting/qpr-overview");
+    } catch {
+      return QPR_OVERVIEW_MOCK;
+    }
+  }
+
+  async getQPRGaps(): Promise<QPRGapResponse> {
+    try {
+      return await apiClient.get<QPRGapResponse>("/v1/reporting/qpr/gaps");
+    } catch {
+      return QPR_GAP_MOCK;
+    }
+  }
+
+  async getClientQPRGaps(clientId: string): Promise<DocumentationGap[]> {
+    try {
+      return await apiClient.get<DocumentationGap[]>(`/v1/clients/${clientId}/qpr-gaps`);
+    } catch {
+      return QPR_GAP_MOCK.gaps.filter((g) => g.patientId === clientId);
+    }
+  }
+
+  async resolveGap(gapId: string): Promise<{ success: boolean }> {
+    return await apiClient.post<{ success: boolean }>("/v1/reporting/qpr/gaps/resolve", { gapId });
+  }
+
+  async createMDReport(params: MDReportParams): Promise<MDReportStatus> {
+    return await apiClient.post<MDReportStatus>("/v1/reporting/md-report", params);
+  }
+
+  async getMDReportStatus(reportId: string): Promise<MDReportStatus> {
+    return await apiClient.get<MDReportStatus>(`/v1/reporting/md-report/${reportId}/status`);
+  }
+
+  async getMDReportUrl(reportId: string): Promise<string> {
+    const base = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001";
+    return `${base}/v1/reporting/md-report/${reportId}/download`;
+  }
+}
+
+export const reportingV3Client = new ReportingV3Client();

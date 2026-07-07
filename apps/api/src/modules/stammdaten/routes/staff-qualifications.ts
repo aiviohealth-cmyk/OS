@@ -5,6 +5,7 @@ import {
   type QualificationUpdate,
   StaffQualificationsService,
 } from "../services/staff-qualifications.js";
+import { uploadFile } from "../../documentation/services/storage.js";
 
 const QualificationCreateSchema = z.object({
   qualificationName: z.string().min(1).max(255),
@@ -137,6 +138,72 @@ export async function registerStaffQualificationsRoutes(fastify: any) {
         });
       }
       return reply.code(204).send();
+    }
+  );
+
+  // POST /api/v1/staff/:staffId/qualifications/upload-certificate
+  fastify.post(
+    "/api/v1/staff/:staffId/qualifications/upload-certificate",
+    {
+      onRequest: [fastify.authenticate],
+    },
+    async (request: FastifyRequest, reply: FastifyReply) => {
+      const user = request.user as any;
+      const { staffId } = request.params as { staffId: string };
+
+      if (!requireAdminOrCoordinator(user)) {
+        return reply.code(403).send({ error: { code: "FORBIDDEN", message: "Insufficient role" } });
+      }
+
+      try {
+        const data = await request.file();
+        if (!data) {
+          return reply.code(400).send({
+            error: { code: "BAD_REQUEST", message: "No file uploaded" },
+          });
+        }
+
+        const allowedTypes = ["application/pdf", "image/jpeg", "image/png", "image/jpg"];
+        if (!allowedTypes.includes(data.mimetype)) {
+          return reply.code(400).send({
+            error: {
+              code: "BAD_REQUEST",
+              message: "Only PDF, JPG, and PNG files are allowed",
+            },
+          });
+        }
+
+        const chunks: Buffer[] = [];
+        for await (const chunk of data.file) {
+          chunks.push(chunk as Buffer);
+        }
+        const buffer = Buffer.concat(chunks);
+
+        if (buffer.length > 2 * 1024 * 1024) {
+          return reply.code(413).send({
+            error: {
+              code: "PAYLOAD_TOO_LARGE",
+              message: "File size exceeds maximum 2MB limit",
+            },
+          });
+        }
+
+        const tenantId = user.tenantId;
+        const fileExtension = data.filename.split(".").pop()?.toLowerCase() ?? "pdf";
+        const storageKey = `qualifications/${tenantId}/${staffId}/${Date.now()}_certificate.${fileExtension}`;
+
+        await uploadFile(storageKey, buffer, data.mimetype);
+
+        return reply.code(201).send({ certificateStorageKey: storageKey });
+      } catch (error) {
+        console.error("Error uploading certificate:", error);
+        return reply.code(500).send({
+          error: {
+            code: "SERVER_ERROR",
+            message: error instanceof Error ? error.message : "Upload failed",
+          },
+        });
+      }
     }
   );
 

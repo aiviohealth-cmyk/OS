@@ -1,4 +1,9 @@
-import { addSubscriber, removeSubscriber, sendHeartbeat } from "../services/sse-broker.js";
+import {
+  addSubscriber,
+  pruneStaleConnections,
+  removeSubscriber,
+  sendHeartbeat,
+} from "../services/sse-broker.js";
 
 const HEARTBEAT_INTERVAL_MS = 30_000;
 
@@ -31,15 +36,21 @@ export async function sseRoutes(fastify: any) {
       addSubscriber(tenantId, reply);
 
       const heartbeat = setInterval(() => {
+        pruneStaleConnections(tenantId);
         sendHeartbeat(tenantId);
       }, HEARTBEAT_INTERVAL_MS);
 
-      request.raw.on("close", () => {
+      const cleanup = () => {
         clearInterval(heartbeat);
         removeSubscriber(tenantId, reply);
-      });
+      };
 
-      // Keep the connection open — Fastify must not send a response
+      request.raw.on("close", cleanup);
+      request.raw.on("error", cleanup);
+      reply.raw.on("close", cleanup);
+
+      request.raw.setTimeout(300_000);
+
       await new Promise<void>((resolve) => {
         request.raw.on("close", resolve);
       });

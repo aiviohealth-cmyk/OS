@@ -40,12 +40,17 @@ export interface Qualification {
   name: string;
   category: string;
   expiryDate?: string | null;
+  certificateStorageKey?: string | null;
+  certificateUrl?: string | null;
+  notes?: string | null;
 }
 
 export interface QualificationInput {
   name: string;
   category: string;
   expiryDate?: string | null;
+  certificateStorageKey?: string | null;
+  notes?: string | null;
 }
 
 export interface StaffUpdateInput {
@@ -93,6 +98,26 @@ export async function getStaffQualifications(staffId: string): Promise<Qualifica
     `/api/v1/staff/${staffId}/qualifications`
   );
   return response.data;
+}
+
+export async function uploadCertificateFile(
+  staffId: string,
+  file: File
+): Promise<{ certificateStorageKey: string }> {
+  const formData = new FormData();
+  formData.append("file", file);
+  formData.append("documentType", "zertifikat");
+
+  const response = await apiClient.post<{ certificateStorageKey: string }>(
+    `/api/v1/staff/${staffId}/qualifications/upload-certificate`,
+    formData,
+    {
+      headers: {
+        "Content-Type": "multipart/form-data",
+      },
+    }
+  );
+  return response;
 }
 
 export async function createStaffQualification(

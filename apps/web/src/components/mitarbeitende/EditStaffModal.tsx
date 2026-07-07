@@ -18,6 +18,7 @@ import {
   getStaffMember,
   getStaffQualifications,
   updateStaff,
+  uploadCertificateFile,
 } from "@/lib/api/staff";
 import { useEffect, useState } from "react";
 
@@ -61,7 +62,11 @@ export function EditStaffModal({ isOpen, onClose, staffId }: EditStaffModalProps
     name: "",
     category: "",
     expiryDate: "",
+    notes: "",
   });
+  const [certificateFile, setCertificateFile] = useState<File | null>(null);
+  const [isUploading, setIsUploading] = useState(false);
+  const [uploadError, setUploadError] = useState<string | null>(null);
 
   const [formData, setFormData] = useState<StaffUpdateInput>({});
   const [gender, setGenderState] = useState<GenderValue>("");
@@ -143,13 +148,35 @@ export function EditStaffModal({ isOpen, onClose, staffId }: EditStaffModalProps
   const handleAddQualification = async () => {
     if (!staffId || !newQual.name) return;
     try {
+      let certificateStorageKey: string | null = null;
+
+      if (certificateFile) {
+        setIsUploading(true);
+        setUploadError(null);
+        try {
+          const result = await uploadCertificateFile(staffId, certificateFile);
+          certificateStorageKey = result.certificateStorageKey;
+        } catch (uploadErr) {
+          console.error("Certificate upload failed:", uploadErr);
+          setUploadError("Zertifikat-Upload fehlgeschlagen. Bitte versuchen Sie es erneut.");
+          setIsUploading(false);
+          return;
+        } finally {
+          setIsUploading(false);
+        }
+      }
+
       const qual = await createStaffQualification(staffId, {
         name: newQual.name,
         category: newQual.category,
         expiryDate: newQual.expiryDate || null,
+        certificateStorageKey: certificateStorageKey || undefined,
+        notes: newQual.notes || undefined,
       });
       setQualifications((prev) => [...prev, qual]);
-      setNewQual({ name: "", category: "", expiryDate: "" });
+      setNewQual({ name: "", category: "", expiryDate: "", notes: "" });
+      setCertificateFile(null);
+      setUploadError(null);
     } catch (err) {
       setError("Fehler beim Hinzufügen der Qualifikation");
       console.error(err);
@@ -677,13 +704,64 @@ export function EditStaffModal({ isOpen, onClose, staffId }: EditStaffModalProps
                     }
                   />
                 </div>
+                <div>
+                  <label className="block text-body font-medium text-gray-900 dark:text-gray-50 mb-2">
+                    Notizen
+                  </label>
+                  <Input
+                    value={newQual.notes}
+                    onChange={(e) =>
+                      setNewQual((prev) => ({
+                        ...prev,
+                        notes: e.target.value,
+                      }))
+                    }
+                    placeholder="Optionale Notizen"
+                  />
+                </div>
+                <div>
+                  <label className="block text-body font-medium text-gray-900 dark:text-gray-50 mb-2">
+                    Zertifikat (optional)
+                  </label>
+                  <div className="flex items-center gap-3">
+                    <input
+                      type="file"
+                      accept=".pdf,.jpg,.jpeg,.png"
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        if (file) {
+                          setCertificateFile(file);
+                        }
+                      }}
+                      className="block w-full text-sm text-gray-500
+                        file:mr-4 file:py-2 file:px-4
+                        file:rounded file:border-0
+                        file:text-sm file:font-semibold
+                        file:bg-brand-mist file:text-brand-ink
+                        hover:file:bg-gray-200"
+                    />
+                  </div>
+                  {certificateFile && (
+                    <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
+                      Ausgewählt: {certificateFile.name} ({Math.round(certificateFile.size / 1024)}{" "}
+                      KB)
+                    </p>
+                  )}
+                  {uploadError && (
+                    <p className="text-sm text-red-600 dark:text-red-400 mt-1">{uploadError}</p>
+                  )}
+                  <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                    Unterstützte Formate: PDF, JPG, PNG (max. 2MB)
+                  </p>
+                </div>
                 <Button
                   type="button"
                   onClick={handleAddQualification}
-                  disabled={!newQual.name}
+                  disabled={!newQual.name || isUploading}
                   className="w-full"
+                  isLoading={isUploading}
                 >
-                  + Qualifikation
+                  {isUploading ? "Hochladen..." : "+ Qualifikation"}
                 </Button>
               </div>
             </div>
