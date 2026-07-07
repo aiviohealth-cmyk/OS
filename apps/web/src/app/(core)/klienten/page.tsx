@@ -415,6 +415,7 @@ function KlientenContent() {
               aria-label="Neuen Klienten anlegen"
             >
               <Plus className="w-3.5 h-3.5" />
+              Klient
             </Link>
           </div>
 
@@ -1277,10 +1278,10 @@ function StammdatenTab({
               e.stopPropagation();
               setÄrzteAddTrigger(true);
             }}
-            className="flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-semibold bg-brand-ink text-white rounded-lg hover:bg-brand-slate min-h-[44px] min-w-[44px]"
+            className="flex items-center justify-center gap-1.5 bg-[var(--brand-ink)] text-white text-xs font-semibold px-3 py-2 rounded-lg hover:bg-[var(--brand-slate)] transition-colors min-h-[44px] min-w-[44px]"
             aria-label="Arzt hinzufügen"
           >
-            <Plus className="w-3.5 h-3.5" />
+            <Plus className="w-5 h-5" />
           </button>
         }
       >
@@ -1305,10 +1306,10 @@ function StammdatenTab({
               e.stopPropagation();
               setKontakteAddTrigger(true);
             }}
-            className="flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-semibold bg-brand-ink text-white rounded-lg hover:bg-brand-slate min-h-[44px] min-w-[44px]"
+            className="flex items-center justify-center gap-1.5 bg-[var(--brand-ink)] text-white text-xs font-semibold px-3 py-2 rounded-lg hover:bg-[var(--brand-slate)] transition-colors min-h-[44px] min-w-[44px]"
             aria-label="Kontakt hinzufügen"
           >
-            <Plus className="w-3.5 h-3.5" />
+            <Plus className="w-5 h-5" />
           </button>
         }
       >
@@ -1559,10 +1560,11 @@ function PflegerischeInfoSection({
           <button
             type="button"
             onClick={handleEdit}
-            className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 min-h-[44px] min-w-[44px] justify-center"
+            className="flex items-center gap-1 text-xs font-medium text-brand-ink hover:text-brand-ink min-h-[44px]"
             aria-label="Pflegerische Informationen bearbeiten"
           >
             <PenLine className="w-3.5 h-3.5" />
+            <span className="sr-only">Bearbeiten</span>
           </button>
         )
       }
@@ -1764,10 +1766,11 @@ function AbrechnungSection({
           <button
             type="button"
             onClick={handleEdit}
-            className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 min-h-[44px] min-w-[44px] justify-center"
+            className="flex items-center gap-1 text-xs font-medium text-brand-ink hover:text-brand-ink min-h-[44px]"
             aria-label="Abrechnung und Kostenträger bearbeiten"
           >
             <PenLine className="w-3.5 h-3.5" />
+            <span className="sr-only">Bearbeiten</span>
           </button>
         )
       }
@@ -2039,19 +2042,10 @@ function VersorgungshistorieSection({ patientId }: { patientId: string }) {
 
       {history?.billingBlocked && history.activeInterruption && (
         <div className="bg-warning-100 border border-warning-200 dark:bg-warning-900 dark:border-warning-800 rounded-lg p-3 flex items-start gap-2">
-          <svg
+          <AlertTriangle
             className="w-5 h-5 text-warning-800 dark:text-warning-200 shrink-0 mt-0.5"
-            viewBox="0 0 20 20"
-            fill="currentColor"
-            role="img"
             aria-label="Warnung"
-          >
-            <path
-              fillRule="evenodd"
-              d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 0 1 2 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z"
-              clipRule="evenodd"
-            />
-          </svg>
+          />
           <div className="text-xs text-orange-800">
             <p className="font-semibold">Abrechnungsschutz aktiv</p>
             <p>
@@ -2696,7 +2690,7 @@ function SpezialisierungenTab({ patientId }: { patientId: string }) {
                       </div>
                       <div className="h-2 rounded-full bg-gray-100 overflow-hidden">
                         <div
-                          className={`h-full rounded-full ${pct >= 100 ? "bg-red-500" : "bg-brand-mist0"}`}
+                          className={`h-full rounded-full ${pct >= 100 ? "bg-[var(--color-danger)]" : "bg-brand-mist"}`}
                           style={{ width: `${pct}%` }}
                         />
                       </div>

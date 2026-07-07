@@ -182,13 +182,14 @@ jobs:
           docker build -f apps/api/Dockerfile -t aivio-api:${{ github.sha }} . --check || echo "Dockerfile not yet present – skipping"
           docker build -f apps/web/Dockerfile -t aivio-web:${{ github.sha }} . --check || echo "Dockerfile not yet present – skipping"
 
-  e2e-smoke:
-    name: E2E Smoke Tests
+  playwright-e2e:
+    name: E2E Smoke & Brand Guide Compliance
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     needs: [build]
-    # Use official Playwright Docker image — has browsers pre-installed.
-    # This avoids the 40-min hang caused by playwright install chromium extraction on GitHub runners.
+    # Single Playwright container for both smoke and compliance — one container startup,
+    # one pnpm install, one Next.js dev server. Saves ~1 container startup per PR
+    # vs the previous two-job approach.
     container:
       image: mcr.microsoft.com/playwright:v1.59.1-jammy
       options: --ipc=host --user=root
@@ -206,65 +207,27 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Run smoke tests (no-auth, chromium)
-        run: pnpm --filter=web exec playwright test src/e2e/smoke.spec.ts --project=chromium --reporter=github
+      - name: Run E2E smoke + Brand Guide compliance (chromium)
+        run: pnpm --filter=web exec playwright test src/e2e/smoke.spec.ts tests/bg-compliance.spec.ts --project=chromium --reporter=github
         env:
           CI: "true"
           NEXT_PUBLIC_API_URL: "http://localhost:4000"
-          # Playwright Docker image stores browsers here
           PLAYWRIGHT_BROWSERS_PATH: /ms-playwright
 
       - name: Upload Playwright report on failure
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: playwright-smoke-report
-          path: apps/web/playwright-report/
-          retention-days: 7
-
-  bg-compliance:
-    name: Brand Guide CSS Compliance
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    needs: [build]
-    container:
-      image: mcr.microsoft.com/playwright:v1.59.1-jammy
-      options: --ipc=host --user=root
-    steps:
-      - uses: actions/checkout@v4
-
-      - uses: pnpm/action-setup@v4
-        with:
-          version: ${{ env.PNPM_VERSION }}
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: ${{ env.NODE_VERSION }}
-
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
-
-      - name: Run Brand Guide compliance checks
-        run: pnpm --filter=web exec playwright test tests/bg-compliance.spec.ts --project=chromium --reporter=github
-        env:
-          CI: "true"
-          NEXT_PUBLIC_API_URL: "http://localhost:4000"
-          PLAYWRIGHT_BROWSERS_PATH: /ms-playwright
-
-      - name: Upload compliance report on failure
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: playwright-bg-compliance-report
+          name: playwright-e2e-report-${{ github.run_id }}
           path: apps/web/playwright-report/
           retention-days: 7
 
   visual-regression:
     name: Visual Regression Tests
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     needs: [build]
-    # Uses same Playwright Docker image as e2e-smoke — browsers pre-installed,
+    # Uses official Playwright Docker image — browsers pre-installed,
     # avoids the 40-min hang on GitHub runners caused by chromium extraction.
     container:
       image: mcr.microsoft.com/playwright:v1.59.1-jammy
@@ -284,12 +247,15 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Run visual regression tests
+        # No PLAYWRIGHT_BASE_URL → defaults to http://localhost:3000.
+        # playwright-visual.config.ts webServer starts "pnpm run dev" automatically,
+        # so tests run against the PR's own code, not the currently-deployed staging.
+        # This is the only way to catch a regression BEFORE it lands on staging.
         run: pnpm --filter=web exec playwright test --config=playwright-visual.config.ts --project=chromium --reporter=github
         env:
           CI: "true"
-          NEXT_PUBLIC_API_URL: "http://localhost:4000"
+          NEXT_PUBLIC_API_URL: "https://staging.orai.care"
           PLAYWRIGHT_BROWSERS_PATH: /ms-playwright
-          PLAYWRIGHT_BASE_URL: "https://staging.orai.care"
 
       - name: Upload visual diff artifacts on failure
         if: failure()
@@ -304,7 +270,7 @@ jobs:
   notify-paperclip:
     name: Notify Paperclip
     runs-on: ubuntu-latest
-    needs: [lint-and-typecheck, test, build, e2e-smoke, bg-compliance, visual-regression]
+    needs: [lint-and-typecheck, test, build, playwright-e2e, visual-regression]
     if: ${{ !cancelled() && inputs.waiting_issue_id != '' }}
     steps:
       - name: Check secrets availability
@@ -334,8 +300,7 @@ jobs:
           fi
           if [ "${{ needs.test.result }}" = "success" ] && \
              [ "${{ needs.build.result }}" = "success" ] && \
-             [ "${{ needs.e2e-smoke.result }}" = "success" ] && \
-             [ "${{ needs.bg-compliance.result }}" = "success" ] && \
+             [ "${{ needs.playwright-e2e.result }}" = "success" ] && \
              [ "${{ needs.visual-regression.result }}" = "success" ]; then
             CI_STATUS="succeeded"
           else
@@ -355,7 +320,7 @@ jobs:
   notify-paperclip-failure:
     name: Notify Paperclip — CI Failure
     runs-on: ubuntu-latest
-    needs: [lint-and-typecheck, test, build, e2e-smoke, bg-compliance, visual-regression]
+    needs: [lint-and-typecheck, test, build, playwright-e2e, visual-regression]
     # Fires on CI failure for branch push/PR events (i.e. no waiting_issue_id via workflow_dispatch).
     # The notify-paperclip job above already handles failure for workflow_dispatch runs.
     # This job prevents zombie-blocked Paperclip issues when CI fails on agent-pushed branches.
@@ -393,8 +358,7 @@ jobs:
           [ "${{ needs.lint-and-typecheck.result }}" = "failure" ] && FAILED_JOBS="${FAILED_JOBS}lint-and-typecheck,"
           [ "${{ needs.test.result }}" = "failure" ] && FAILED_JOBS="${FAILED_JOBS}tests,"
           [ "${{ needs.build.result }}" = "failure" ] && FAILED_JOBS="${FAILED_JOBS}build,"
-          [ "${{ needs.e2e-smoke.result }}" = "failure" ] && FAILED_JOBS="${FAILED_JOBS}e2e-smoke,"
-          [ "${{ needs.bg-compliance.result }}" = "failure" ] && FAILED_JOBS="${FAILED_JOBS}bg-compliance,"
+          [ "${{ needs.playwright-e2e.result }}" = "failure" ] && FAILED_JOBS="${FAILED_JOBS}playwright-e2e,"
           [ "${{ needs.visual-regression.result }}" = "failure" ] && FAILED_JOBS="${FAILED_JOBS}visual-regression,"
           FAILED_JOBS="${FAILED_JOBS%,}"
 

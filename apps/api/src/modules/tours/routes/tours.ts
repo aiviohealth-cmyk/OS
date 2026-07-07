@@ -1,7 +1,7 @@
-import { asTenantId, createTenantDb } from "@orai/db";
+import { asTenantId, createTenantDb, type NewTour, type TenantId, type Tour } from "@orai/db";
 import { tours, vehicles, visits } from "@orai/db";
 import { and, asc, desc, eq, lt } from "@orai/db";
-// @ts-nocheck
+import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { z } from "zod";
 import { broadcast } from "../services/sse-broker.js";
 import { toursService } from "../services/tours.js";
@@ -29,7 +29,7 @@ const reorderVisitsSchema = z.object({
   visitIds: z.array(z.string().uuid()).min(1),
 });
 
-export async function toursRoutes(fastify: any) {
+export async function toursRoutes(fastify: FastifyInstance) {
   // GET /v1/tours
   fastify.get(
     "/v1/tours",
@@ -47,22 +47,30 @@ export async function toursRoutes(fastify: any) {
               type: "string",
               enum: ["draft", "scheduled", "in_progress", "completed"],
             },
-            limit: { type: "integer", minimum: 1, maximum: 1000, default: 100 },
+            limit: { type: "integer", minimum: 1, maximum: 500, default: 100 },
             offset: { type: "integer", minimum: 0, default: 0 },
           },
         },
       },
     },
-    async (request: any, reply: any) => {
-      const tenantId = (request.user as any)?.tenantId;
+    async (request: FastifyRequest, reply: FastifyReply) => {
+      const tenantId = request.user.tenantId as TenantId;
       if (!tenantId) return reply.status(401).send({ error: "Unauthorized" });
 
+      const query = request.query as Record<string, unknown>;
+      const limit = Math.min((query.limit as number) ?? 100, 500);
+      const offset = Math.max((query.offset as number) ?? 0, 0);
+
+      if (limit < 1 || offset < 0) {
+        return reply.status(400).send({ error: "Invalid pagination parameters" });
+      }
+
       const result = await toursService.listTours(tenantId, {
-        date: request.query.date,
-        staffId: request.query.staffId,
-        status: request.query.status,
-        limit: request.query.limit ?? 100,
-        offset: request.query.offset ?? 0,
+        date: query.date as string | undefined,
+        staffId: query.staffId as string | undefined,
+        status: query.status as Tour["status"] | undefined,
+        limit,
+        offset,
       });
 
       return reply.send(result);
@@ -79,11 +87,11 @@ export async function toursRoutes(fastify: any) {
         tags: ["Tours"],
       },
     },
-    async (request: any, reply: any) => {
-      const tenantId = (request.user as any)?.tenantId;
+    async (request: FastifyRequest, reply: FastifyReply) => {
+      const tenantId = request.user.tenantId as TenantId;
       if (!tenantId) return reply.status(401).send({ error: "Unauthorized" });
 
-      const staffId = (request.user as any)?.id;
+      const staffId = request.user.id as string | undefined;
       const result = await toursService.getTodayTour(tenantId, staffId);
 
       if (!result) {
@@ -108,11 +116,12 @@ export async function toursRoutes(fastify: any) {
         },
       },
     },
-    async (request: any, reply: any) => {
-      const tenantId = (request.user as any)?.tenantId;
+    async (request: FastifyRequest, reply: FastifyReply) => {
+      const tenantId = request.user.tenantId as TenantId;
       if (!tenantId) return reply.status(401).send({ error: "Unauthorized" });
 
-      const result = await toursService.getTour(tenantId, request.params.id);
+      const params = request.params as { id: string };
+      const result = await toursService.getTour(tenantId, params.id);
       if (!result) {
         return reply.status(404).send({ error: "Tour not found" });
       }
@@ -148,13 +157,13 @@ export async function toursRoutes(fastify: any) {
         },
       },
     },
-    async (request: any, reply: any) => {
-      const tenantId = (request.user as any)?.tenantId;
+    async (request: FastifyRequest, reply: FastifyReply) => {
+      const tenantId = request.user.tenantId as TenantId;
       if (!tenantId) return reply.status(401).send({ error: "Unauthorized" });
 
       try {
         const data = createTourSchema.parse(request.body);
-        const tour = await toursService.createTour(tenantId, data as any);
+        const tour = await toursService.createTour(tenantId, data as Omit<NewTour, "tenantId">);
 
         broadcast(tenantId, { type: "tour:status_changed", data: { tour } });
 
@@ -192,13 +201,14 @@ export async function toursRoutes(fastify: any) {
         },
       },
     },
-    async (request: any, reply: any) => {
-      const tenantId = (request.user as any)?.tenantId;
+    async (request: FastifyRequest, reply: FastifyReply) => {
+      const tenantId = request.user.tenantId as TenantId;
       if (!tenantId) return reply.status(401).send({ error: "Unauthorized" });
 
       try {
         const data = updateTourSchema.parse(request.body);
-        const tour = await toursService.updateTour(tenantId, request.params.id, data);
+        const params = request.params as { id: string };
+        const tour = await toursService.updateTour(tenantId, params.id, data);
 
         broadcast(tenantId, { type: "tour:status_changed", data: { tour } });
 
@@ -226,12 +236,13 @@ export async function toursRoutes(fastify: any) {
         },
       },
     },
-    async (request: any, reply: any) => {
-      const tenantId = (request.user as any)?.tenantId;
+    async (request: FastifyRequest, reply: FastifyReply) => {
+      const tenantId = request.user.tenantId as TenantId;
       if (!tenantId) return reply.status(401).send({ error: "Unauthorized" });
 
       try {
-        await toursService.deleteTour(tenantId, request.params.id);
+        const params = request.params as { id: string };
+        await toursService.deleteTour(tenantId, params.id);
         return reply.status(204).send();
       } catch (error) {
         if ((error as Error).message.includes("not found")) {
@@ -256,11 +267,12 @@ export async function toursRoutes(fastify: any) {
         },
       },
     },
-    async (request: any, reply: any) => {
-      const tenantId = (request.user as any)?.tenantId;
+    async (request: FastifyRequest, reply: FastifyReply) => {
+      const tenantId = request.user.tenantId as TenantId;
       if (!tenantId) return reply.status(401).send({ error: "Unauthorized" });
 
-      const tourId = request.params.id;
+      const params = request.params as { id: string };
+      const tourId = params.id;
       const db = await createTenantDb(asTenantId(tenantId));
 
       const tourVisits = await db
@@ -295,11 +307,12 @@ export async function toursRoutes(fastify: any) {
         },
       },
     },
-    async (request: any, reply: any) => {
-      const tenantId = (request.user as any)?.tenantId;
+    async (request: FastifyRequest, reply: FastifyReply) => {
+      const tenantId = request.user.tenantId as TenantId;
       if (!tenantId) return reply.status(401).send({ error: "Unauthorized" });
 
-      const tourId = request.params.id;
+      const params = request.params as { id: string };
+      const tourId = params.id;
       let data: { visitIds: string[] };
       try {
         data = reorderVisitsSchema.parse(request.body) as {
@@ -316,7 +329,7 @@ export async function toursRoutes(fastify: any) {
         data.visitIds.map((visitId, index) =>
           db
             .update(visits)
-            .set({ sortOrder: index, updatedAt: new Date() } as any)
+            .set({ sortOrder: index, updatedAt: new Date() })
             .where(
               and(eq(visits.id, visitId), eq(visits.tourId, tourId), eq(visits.tenantId, tenantId))
             )
@@ -355,8 +368,8 @@ export async function toursRoutes(fastify: any) {
         },
       },
     },
-    async (request: any, reply: any) => {
-      const tenantId = (request.user as any)?.tenantId;
+    async (request: FastifyRequest, reply: FastifyReply) => {
+      const tenantId = request.user.tenantId as TenantId;
       if (!tenantId) return reply.status(401).send({ error: "Unauthorized" });
 
       const { staffId, date } = request.params as {

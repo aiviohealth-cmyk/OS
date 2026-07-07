@@ -146,4 +146,20 @@ describe("AuthService", () => {
       await expect(service.refresh(refreshToken)).rejects.toThrow("Invalid refresh token");
     });
   });
+
+  describe("forgotPassword", () => {
+    it("should fail with non-existent email", async () => {
+      await expect(service.forgotPassword("nonexistent@example.com")).rejects.toThrow(
+        "Email not found"
+      );
+    });
+  });
+
+  describe("resetPassword", () => {
+    it("should fail with invalid token", async () => {
+      await expect(service.resetPassword("invalid-token", "NewPassword@1234")).rejects.toThrow(
+        "Invalid or expired reset token"
+      );
+    });
+  });
 });

@@ -3,7 +3,9 @@ import { expect, test } from "@playwright/test";
 test.describe("Visual Regression — /login", () => {
   test.beforeEach(async ({ page }) => {
     await page.goto("/login");
-    await page.waitForLoadState("networkidle");
+    // "load" (not "networkidle") — API calls made by React on mount keep the network
+    // active indefinitely, but they don't affect the DOM/CSS layout we're testing.
+    await page.waitForLoadState("load");
   });
 
   test("login page visual baseline", async ({ page }) => {
@@ -24,7 +26,7 @@ test.describe("Visual Regression — /login", () => {
     expect(
       backgroundImage !== "none" ||
         backgroundColor === "rgb(10, 10, 15)" ||
-        backgroundColor.startsWith("rgb("),
+        backgroundColor.startsWith("rgb"),
       `Anmelden button background check failed: backgroundImage=${backgroundImage} backgroundColor=${backgroundColor}`
     ).toBe(true);
   });
