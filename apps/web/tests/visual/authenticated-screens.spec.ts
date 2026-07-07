@@ -1,11 +1,11 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 
 const TEST_USER = {
-  email: process.env.VRT_TEST_EMAIL ?? "gf@aivio.test",
-  password: process.env.VRT_TEST_PASSWORD ?? "Test1234!",
+  email: (process.env.VRT_TEST_EMAIL ?? "gf@aivio.test") as string,
+  password: (process.env.VRT_TEST_PASSWORD ?? "Test1234!") as string,
 };
 
-async function login(page) {
+async function login(page: Page) {
   await page.goto("/login");
   await page.waitForLoadState("load");
   await page.fill('input[type="email"]', TEST_USER.email);
