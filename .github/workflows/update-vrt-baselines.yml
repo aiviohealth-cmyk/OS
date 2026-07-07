@@ -40,6 +40,11 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Update snapshots
+        # No PLAYWRIGHT_BASE_URL → defaults to http://localhost:3000.
+        # playwright-visual.config.ts starts "pnpm run dev" automatically — matches
+        # how CI generates screenshots for visual-regression checks.
+        # Generating from staging.orai.care would produce baselines that differ from
+        # the CI environment (staging = production build, CI = dev server).
         run: |
           ROUTES="${{ github.event.inputs.routes }}"
           CMD="pnpm --filter=web exec playwright test \
@@ -52,9 +57,8 @@ jobs:
           eval "$CMD"
         env:
           CI: "true"
-          PLAYWRIGHT_BASE_URL: https://staging.orai.care
           PLAYWRIGHT_BROWSERS_PATH: /ms-playwright
-          NEXT_PUBLIC_API_URL: https://staging.orai.care/api
+          NEXT_PUBLIC_API_URL: "http://localhost:4000"
 
       - name: Create PR with updated baselines
         uses: peter-evans/create-pull-request@v5
