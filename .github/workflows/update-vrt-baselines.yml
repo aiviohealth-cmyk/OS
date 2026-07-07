@@ -64,6 +64,7 @@ jobs:
           PLAYWRIGHT_BROWSERS_PATH: /ms-playwright
 
       - name: Commit and push baselines
+        if: always()
         run: |
           git config user.name "aiviohealth-cmyk[bot]"
           git config user.email "aiviohealth-cmyk[bot]@users.noreply.github.com"

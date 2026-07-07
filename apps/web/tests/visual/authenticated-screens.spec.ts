@@ -60,15 +60,18 @@ test.describe("Visual Regression — Sidebar", () => {
     await navigateAfterLogin(page, "/klienten");
     const navItems = page.locator("aside nav a");
     await expect(navItems.first()).toBeVisible();
-    const firstNavItem = await navItems.first().textContent();
-    expect(firstNavItem).toBeTruthy();
+    // Sidebar starts collapsed — label is in aria-label, not textContent.
+    const firstNavLabel = await navItems.first().getAttribute("aria-label");
+    expect(firstNavLabel).toBeTruthy();
   });
 });
 
 test.describe("Visual Regression — Header + UserDropdown", () => {
   test("header visual baseline", async ({ page }) => {
     await navigateAfterLogin(page, "/klienten");
-    const header = page.locator("header").first();
+    // TopBar.tsx renders two <header> elements: first is md:hidden (mobile),
+    // second is hidden md:flex (desktop). At 1280px the second is visible.
+    const header = page.locator("header").nth(1);
     await expect(header).toBeVisible();
     await expect(header).toHaveScreenshot("header-baseline.png", {
       maxDiffPixelRatio: 0.02,
