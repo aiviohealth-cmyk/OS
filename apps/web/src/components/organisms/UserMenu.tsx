@@ -114,6 +114,18 @@ export function UserMenu() {
             </Link>
           </div>
 
+          <div className="py-1 border-b border-gray-200 dark:border-[var(--surface-overlay)]">
+            <Link
+              href="/settings/mein-pflegedienst"
+              onClick={() => setMenuOpen(false)}
+              className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-[var(--surface-sunken)] transition-colors"
+              role="menuitem"
+            >
+              <Settings className="w-4 h-4" aria-hidden="true" />
+              <span>Einstellungen</span>
+            </Link>
+          </div>
+
           <div className="px-4 py-3 border-b border-gray-200 dark:border-[var(--surface-overlay)]">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
