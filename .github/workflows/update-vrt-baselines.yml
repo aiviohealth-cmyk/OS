@@ -58,7 +58,7 @@ jobs:
         env:
           CI: "true"
           PLAYWRIGHT_BROWSERS_PATH: /ms-playwright
-          NEXT_PUBLIC_API_URL: "http://localhost:4000"
+          NEXT_PUBLIC_API_URL: "https://staging.orai.care"
 
       - name: Create PR with updated baselines
         uses: peter-evans/create-pull-request@v5
