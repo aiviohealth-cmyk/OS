@@ -78,6 +78,9 @@ const REPAIR_SQL = [
   "ALTER TABLE patients ADD COLUMN IF NOT EXISTS sub_tenant_id text REFERENCES sub_tenants(id) ON DELETE CASCADE",
   "ALTER TABLE billing_claims ADD COLUMN IF NOT EXISTS sub_tenant_id text REFERENCES sub_tenants(id) ON DELETE CASCADE",
   "ALTER TABLE tours ADD COLUMN IF NOT EXISTS sub_tenant_id text REFERENCES sub_tenants(id) ON DELETE CASCADE",
+  // tours vehicle_id + deleted_at (journal-gap: columns in Drizzle schema but absent on staging — causes all tours queries to fail)
+  "ALTER TABLE tours ADD COLUMN IF NOT EXISTS vehicle_id text REFERENCES vehicles(id) ON DELETE SET NULL",
+  "ALTER TABLE tours ADD COLUMN IF NOT EXISTS deleted_at timestamptz",
   // users reset token columns (0105) — journal-gap safety net: hash may be recorded but ALTER never applied
   "ALTER TABLE users ADD COLUMN IF NOT EXISTS reset_token_hash text",
   "ALTER TABLE users ADD COLUMN IF NOT EXISTS reset_token_expiry timestamptz",
