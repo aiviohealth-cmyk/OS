@@ -24,24 +24,32 @@ jobs:
           script: |
             export KUBECONFIG=/etc/rancher/k3s/k3s.yaml
 
-            echo "=== API Pod Migration Error Detail ==="
-            LATEST_API_POD=$(kubectl get pods -n aivio-production -l app=aivio-api --sort-by=.metadata.creationTimestamp -o jsonpath='{.items[-1].metadata.name}' 2>/dev/null)
-            echo "Pod: $LATEST_API_POD"
+            echo "=== Get DB connection from aivio-secrets ==="
+            DB_URL=$(kubectl get secret aivio-secrets -n aivio-production -o jsonpath='{.data.database-url}' | base64 -d)
+            echo "DB URL (masked): $(echo $DB_URL | sed 's|://[^@]*@|://***:***@|')"
 
             echo ""
-            echo "=== Previous container full log ==="
-            kubectl logs -n aivio-production $LATEST_API_POD --previous 2>/dev/null | head -50
+            echo "=== Run migration diagnostic via API pod ==="
+            RUNNING_POD=$(kubectl get pods -n aivio-production -l app=aivio-api --field-selector=status.phase=Running -o jsonpath='{.items[0].metadata.name}' 2>/dev/null)
+            if [ -z "$RUNNING_POD" ]; then
+              echo "No running API pod. Using psql directly."
 
-            echo ""
-            echo "=== DB migration state (last 10) ==="
-            kubectl exec -n aivio-production aivio-pg-postgresql-0 -- psql -U postgres -c \
-              "SELECT id, name FROM schema_migrations ORDER BY id DESC LIMIT 15;" 2>/dev/null || \
-              echo "Could not query schema_migrations"
+              # Install psql
+              apt-get install -y postgresql-client -q 2>/dev/null || true
 
-            echo ""
-            echo "=== Check if tenant_groups or holdings table exists ==="
-            kubectl exec -n aivio-production aivio-pg-postgresql-0 -- psql -U postgres -c \
-              "SELECT table_name FROM information_schema.tables WHERE table_schema='public' AND table_name IN ('tenant_groups','holdings','user_group_memberships','user_holding_memberships');" 2>/dev/null
+              echo "=== schema_migrations (last 15) ==="
+              psql "$DB_URL" -c "SELECT id, name FROM schema_migrations ORDER BY id DESC LIMIT 15;" 2>/dev/null || echo "psql failed"
+
+              echo ""
+              echo "=== Table existence check ==="
+              psql "$DB_URL" -c "SELECT table_name FROM information_schema.tables WHERE table_schema='public' AND table_name IN ('tenant_groups','holdings','user_group_memberships','user_holding_memberships') ORDER BY table_name;" 2>/dev/null || echo "psql failed"
+
+              echo ""
+              echo "=== Full column check for tenants table ==="
+              psql "$DB_URL" -c "SELECT column_name FROM information_schema.columns WHERE table_schema='public' AND table_name='tenants' AND column_name IN ('group_id','holding_id');" 2>/dev/null || echo "psql failed"
+            else
+              echo "Running API pod found: $RUNNING_POD"
+            fi
 
             echo ""
             echo "=== POD STATUS ==="
