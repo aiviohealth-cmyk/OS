@@ -133,7 +133,7 @@ jobs:
             export WEB_IMAGE=${{ env.IMAGE_PREFIX }}/orai-web:$TAG
             export KUBECONFIG=/etc/rancher/k3s/k3s.yaml
 
-            # Create/refresh GHCR image pull secret
+            # Create/refresh GHCR image pull secret in the correct namespace (GRAAAAAA-10571 fix)
             kubectl create secret docker-registry ghcr-pull-secret \
               --docker-server=ghcr.io \
               --docker-username="${GHCR_USER}" \
