@@ -24,23 +24,25 @@ jobs:
           script: |
             export KUBECONFIG=/etc/rancher/k3s/k3s.yaml
 
-            echo "=== GRAAAAAA-10571: API Crash Diagnostic ==="
+            echo "=== API Pod Migration Error Detail ==="
+            LATEST_API_POD=$(kubectl get pods -n aivio-production -l app=aivio-api --sort-by=.metadata.creationTimestamp -o jsonpath='{.items[-1].metadata.name}' 2>/dev/null)
+            echo "Pod: $LATEST_API_POD"
+
+            echo ""
+            echo "=== Previous container full log ==="
+            kubectl logs -n aivio-production $LATEST_API_POD --previous 2>/dev/null | head -50
+
+            echo ""
+            echo "=== DB migration state (last 10) ==="
+            kubectl exec -n aivio-production aivio-pg-postgresql-0 -- psql -U postgres -c \
+              "SELECT id, name FROM schema_migrations ORDER BY id DESC LIMIT 15;" 2>/dev/null || \
+              echo "Could not query schema_migrations"
+
+            echo ""
+            echo "=== Check if tenant_groups or holdings table exists ==="
+            kubectl exec -n aivio-production aivio-pg-postgresql-0 -- psql -U postgres -c \
+              "SELECT table_name FROM information_schema.tables WHERE table_schema='public' AND table_name IN ('tenant_groups','holdings','user_group_memberships','user_holding_memberships');" 2>/dev/null
+
             echo ""
             echo "=== POD STATUS ==="
             kubectl get pods -n aivio-production -o wide
-
-            echo ""
-            echo "=== aivio-secrets check ==="
-            kubectl get secret aivio-secrets -n aivio-production -o yaml 2>/dev/null | grep -E "^  [a-z]" | awk '{print $1}' || echo "aivio-secrets NOT FOUND"
-
-            echo ""
-            echo "=== API Pod Logs (latest pod, previous container) ==="
-            LATEST_API_POD=$(kubectl get pods -n aivio-production -l app=aivio-api --sort-by=.metadata.creationTimestamp -o jsonpath='{.items[-1].metadata.name}' 2>/dev/null)
-            echo "Pod: $LATEST_API_POD"
-            kubectl logs -n aivio-production $LATEST_API_POD --previous 2>/dev/null || \
-              kubectl logs -n aivio-production $LATEST_API_POD 2>/dev/null || \
-              echo "No logs available"
-
-            echo ""
-            echo "=== API Pod Describe ==="
-            kubectl describe pod -n aivio-production -l app=aivio-api 2>/dev/null | tail -40
