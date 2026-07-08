@@ -15,57 +15,32 @@ jobs:
     steps:
       - name: Run diagnostics on production server
         uses: appleboy/ssh-action@v1
-        env:
-          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          GHCR_USER: ${{ github.actor }}
         with:
           host: 178.104.244.149
           username: root
           key: ${{ secrets.PROD_SSH_KEY }}
-          envs: GHCR_TOKEN,GHCR_USER
           timeout: 60s
           command_timeout: 120s
           script: |
-            set -e
             export KUBECONFIG=/etc/rancher/k3s/k3s.yaml
 
-            echo "=== GRAAAAAA-10571: EMERGENCY REMEDIATION ==="
-            echo "Root cause: ghcr-pull-secret was in wrong namespace (orai-production)"
-            echo "Fix: create ghcr-pull-secret in aivio-production"
-
-            kubectl create secret docker-registry ghcr-pull-secret \
-              --docker-server=ghcr.io \
-              --docker-username="${GHCR_USER}" \
-              --docker-password="${GHCR_TOKEN}" \
-              -n aivio-production \
-              --dry-run=client -o yaml | kubectl apply -f -
-
-            echo "GHCR pull secret created/updated in aivio-production"
-
-            echo ""
-            echo "=== Updating aivio-api deployment image to latest ==="
-            kubectl set image deployment/aivio-api api=ghcr.io/aivio-health/orai-api:latest -n aivio-production || echo "set image failed, will rely on rollout restart"
-
-            echo ""
-            echo "=== Rollout restart to force re-pull with new secret ==="
-            kubectl rollout restart deployment/aivio-api -n aivio-production || true
-            kubectl rollout restart deployment/aivio-web -n aivio-production || true
-
-            echo "Waiting 60s for pods to start..."
-            sleep 60
-
+            echo "=== GRAAAAAA-10571: API Crash Diagnostic ==="
             echo ""
             echo "=== POD STATUS ==="
             kubectl get pods -n aivio-production -o wide
 
             echo ""
-            echo "=== HEALTH CHECK ==="
-            curl -sk -o /dev/null -w "HTTP Status: %{http_code}\n" https://api.orai.care/health || echo "Still not up yet"
+            echo "=== aivio-secrets check ==="
+            kubectl get secret aivio-secrets -n aivio-production -o yaml 2>/dev/null | grep -E "^  [a-z]" | awk '{print $1}' || echo "aivio-secrets NOT FOUND"
 
             echo ""
-            echo "=== CLUSTER NODE STATUS ==="
-            kubectl get nodes
+            echo "=== API Pod Logs (latest pod, previous container) ==="
+            LATEST_API_POD=$(kubectl get pods -n aivio-production -l app=aivio-api --sort-by=.metadata.creationTimestamp -o jsonpath='{.items[-1].metadata.name}' 2>/dev/null)
+            echo "Pod: $LATEST_API_POD"
+            kubectl logs -n aivio-production $LATEST_API_POD --previous 2>/dev/null || \
+              kubectl logs -n aivio-production $LATEST_API_POD 2>/dev/null || \
+              echo "No logs available"
 
             echo ""
-            echo "=== ALL NAMESPACES ==="
-            kubectl get namespaces
+            echo "=== API Pod Describe ==="
+            kubectl describe pod -n aivio-production -l app=aivio-api 2>/dev/null | tail -40
