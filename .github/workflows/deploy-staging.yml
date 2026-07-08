@@ -180,6 +180,10 @@ jobs:
           envsubst < /opt/aivio/k8s/staging/api.yaml | kubectl apply -f -
           envsubst < /opt/aivio/k8s/staging/web.yaml | kubectl apply -f -
           kubectl apply -f /opt/aivio/k8s/staging/ingress.yaml
+          # GRAAAAAA-10470: Remove legacy orai-staging ingress that conflicts with aivio-staging routing
+          kubectl delete ingress aivio-ingress -n orai-staging --ignore-not-found=true 2>/dev/null || true
+          # Scale down old orai-api in orai-staging to prevent it from serving traffic
+          kubectl scale deployment/orai-api --replicas=0 -n orai-staging 2>/dev/null || true
           kubectl apply -f /opt/aivio/k8s/staging/pdb.yaml
 
           # Run DB migrations BEFORE rollout restart using the new image.
@@ -445,4 +449,3 @@ jobs:
             apps/web/test-results/
             apps/web/playwright-report/
           retention-days: 14
-
