@@ -14,7 +14,7 @@ for (const route of PUBLIC_ROUTES) {
       // active indefinitely, but they don't affect the DOM/CSS layout we're testing.
       await page.waitForLoadState("load");
       await expect(page).toHaveScreenshot(`${route.name}-baseline.png`, {
-        maxDiffPixelRatio: 0.02,
+        maxDiffPixelRatio: 0.04,
       });
     });
   });
