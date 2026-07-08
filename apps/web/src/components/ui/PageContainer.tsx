@@ -6,18 +6,14 @@ export interface PageContainerProps {
   wide?: boolean;
 }
 
-export function PageContainer({
-  children,
-  className,
-  wide = false,
-}: PageContainerProps) {
+export function PageContainer({ children, className, wide = false }: PageContainerProps) {
   return (
     <div
       className={twMerge(
         "container-safe",
         wide ? "max-w-content-wide" : "max-w-content",
         "mx-auto w-full",
-        className,
+        className
       )}
     >
       {children}
