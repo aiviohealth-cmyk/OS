@@ -3,6 +3,10 @@ name: Production Diagnostics (Run Once)
 on:
   workflow_dispatch:
 
+permissions:
+  contents: read
+  packages: read
+
 jobs:
   diagnose-production:
     name: Diagnose Production CrashLoop
@@ -11,29 +15,52 @@ jobs:
     steps:
       - name: Run diagnostics on production server
         uses: appleboy/ssh-action@v1
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GHCR_USER: ${{ github.actor }}
         with:
           host: 178.104.244.149
           username: root
           key: ${{ secrets.PROD_SSH_KEY }}
+          envs: GHCR_TOKEN,GHCR_USER
           timeout: 60s
           command_timeout: 120s
           script: |
             set -e
             export KUBECONFIG=/etc/rancher/k3s/k3s.yaml
 
-            echo "=== APPLYING MISSING TRAEFIK MIDDLEWARE (GRAAAAAA-4886 FIX) ==="
-            cat <<'EOF' | kubectl apply -f -
-            apiVersion: traefik.io/v1alpha1
-            kind: Middleware
-            metadata:
-              name: redirect-https
-              namespace: aivio-production
-            spec:
-              redirectScheme:
-                scheme: https
-                permanent: true
-            EOF
-            echo "Middleware applied."
+            echo "=== GRAAAAAA-10571: EMERGENCY REMEDIATION ==="
+            echo "Root cause: ghcr-pull-secret was in wrong namespace (orai-production)"
+            echo "Fix: create ghcr-pull-secret in aivio-production"
+
+            kubectl create secret docker-registry ghcr-pull-secret \
+              --docker-server=ghcr.io \
+              --docker-username="${GHCR_USER}" \
+              --docker-password="${GHCR_TOKEN}" \
+              -n aivio-production \
+              --dry-run=client -o yaml | kubectl apply -f -
+
+            echo "GHCR pull secret created/updated in aivio-production"
+
+            echo ""
+            echo "=== Updating aivio-api deployment image to latest ==="
+            kubectl set image deployment/aivio-api api=ghcr.io/aivio-health/orai-api:latest -n aivio-production || echo "set image failed, will rely on rollout restart"
+
+            echo ""
+            echo "=== Rollout restart to force re-pull with new secret ==="
+            kubectl rollout restart deployment/aivio-api -n aivio-production || true
+            kubectl rollout restart deployment/aivio-web -n aivio-production || true
+
+            echo "Waiting 60s for pods to start..."
+            sleep 60
+
+            echo ""
+            echo "=== POD STATUS ==="
+            kubectl get pods -n aivio-production -o wide
+
+            echo ""
+            echo "=== HEALTH CHECK ==="
+            curl -sk -o /dev/null -w "HTTP Status: %{http_code}\n" https://api.orai.care/health || echo "Still not up yet"
 
             echo ""
             echo "=== CLUSTER NODE STATUS ==="
@@ -42,12 +69,3 @@ jobs:
             echo ""
             echo "=== ALL NAMESPACES ==="
             kubectl get namespaces
-
-            echo ""
-            echo "=== POD STATUS (aivio-production) ==="
-            kubectl get pods -n aivio-production -o wide 2>/dev/null || echo "Namespace not found or empty"
-
-            echo ""
-            echo "=== HEALTH CHECK (after 10s) ==="
-            sleep 10
-            curl -sk -o /dev/null -w "HTTP Status: %{http_code}\n" https://api.orai.care/health || echo "Health check result above"
