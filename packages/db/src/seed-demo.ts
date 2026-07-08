@@ -1,5 +1,5 @@
 import { randomBytes, scryptSync } from "node:crypto";
-import { and, eq, sql } from "drizzle-orm";
+import { and, eq, inArray, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
 import * as schema from "./schema/index.js";
@@ -17,7 +17,7 @@ const DEMO_EMAIL = "board@aivio.test";
 const DEMO_PASSWORD = "AivioDemo2026!";
 
 // DB connection retry logic — prevents ECONNREFUSED errors (GRAAAAAA-7457)
-async function connectWithRetry(maxRetries: number = 30, delayMs: number = 2000): Promise<void> {
+async function connectWithRetry(maxRetries: number = 10, delayMs: number = 2000): Promise<void> {
   for (let attempt = 1; attempt <= maxRetries; attempt++) {
     try {
       await client.unsafe("SELECT 1");
@@ -387,23 +387,24 @@ const demoVehicles: schema.NewVehicle[] = [
     status: "active",
   },
 ];
-for (const vehicle of demoVehicles) {
-  const existingVehicle = await db
-    .select({ id: schema.vehicles.id })
-    .from(schema.vehicles)
-    .where(
-      and(
-        eq(schema.vehicles.tenantId, vehicle.tenantId),
-        eq(schema.vehicles.licensePlate, vehicle.licensePlate!)
-      )
+const vehiclePlates = demoVehicles.map((v) => v.licensePlate!);
+const existingVehicles = await db
+  .select({ id: schema.vehicles.id, licensePlate: schema.vehicles.licensePlate })
+  .from(schema.vehicles)
+  .where(
+    and(
+      eq(schema.vehicles.tenantId, effectiveTenantId),
+      vehiclePlates.length > 0 ? inArray(schema.vehicles.licensePlate, vehiclePlates) : undefined!
     )
-    .limit(1);
+  );
+const existingVehiclePlates = new Set(existingVehicles.map((v) => v.licensePlate));
 
-  if (existingVehicle.length === 0) {
+for (const vehicle of demoVehicles) {
+  if (existingVehiclePlates.has(vehicle.licensePlate!)) {
+    console.log(`ℹ️  Demo vehicle already exists: ${vehicle.name} (${vehicle.licensePlate})`);
+  } else {
     await db.insert(schema.vehicles).values(vehicle);
     console.log(`✅ Demo vehicle created: ${vehicle.name} (${vehicle.licensePlate})`);
-  } else {
-    console.log(`ℹ️  Demo vehicle already exists: ${vehicle.name} (${vehicle.licensePlate})`);
   }
 }
 
@@ -569,16 +570,21 @@ const demoSubTenants = [
   { name: "Filiale Dortmund", isActive: true, isDraft: false },
 ];
 
-for (const st of demoSubTenants) {
-  const existingSt = await db
-    .select({ id: schema.subTenants.id })
-    .from(schema.subTenants)
-    .where(
-      and(eq(schema.subTenants.tenantId, effectiveTenantId), eq(schema.subTenants.name, st.name))
+const subTenantNames = demoSubTenants.map((st) => st.name);
+const existingSubTenantRows = await db
+  .select({ id: schema.subTenants.id, name: schema.subTenants.name })
+  .from(schema.subTenants)
+  .where(
+    and(
+      eq(schema.subTenants.tenantId, effectiveTenantId),
+      subTenantNames.length > 0 ? inArray(schema.subTenants.name, subTenantNames) : undefined!
     )
-    .limit(1);
+  );
+const existingSubTenantMap = new Map(existingSubTenantRows.map((r) => [r.name, r.id]));
 
-  if (existingSt.length === 0) {
+for (const st of demoSubTenants) {
+  const existingStId = existingSubTenantMap.get(st.name);
+  if (!existingStId) {
     await db.insert(schema.subTenants).values({
       tenantId: effectiveTenantId,
       name: st.name,
@@ -590,7 +596,7 @@ for (const st of demoSubTenants) {
     await db
       .update(schema.subTenants)
       .set({ isActive: st.isActive, isDraft: st.isDraft })
-      .where(eq(schema.subTenants.id, existingSt[0]!.id));
+      .where(eq(schema.subTenants.id, existingStId));
     console.log(`ℹ️  Teilmandant bereits vorhanden: ${st.name}`);
   }
 }
@@ -762,23 +768,27 @@ const demoStaff = [
   },
 ];
 
-for (const staffData of demoStaff) {
-  const existingStaff = await db
-    .select({ id: schema.staff.id })
-    .from(schema.staff)
-    .where(
-      and(eq(schema.staff.tenantId, staffData.tenantId), eq(schema.staff.email, staffData.email!))
+const staffEmails = demoStaff.map((s) => s.email!);
+const existingStaffRows = await db
+  .select({ id: schema.staff.id, email: schema.staff.email })
+  .from(schema.staff)
+  .where(
+    and(
+      eq(schema.staff.tenantId, effectiveTenantId),
+      staffEmails.length > 0 ? inArray(schema.staff.email, staffEmails) : undefined!
     )
-    .limit(1);
+  );
+const existingStaffEmails = new Set(existingStaffRows.map((r) => r.email));
 
-  if (existingStaff.length === 0) {
+for (const staffData of demoStaff) {
+  if (existingStaffEmails.has(staffData.email!)) {
+    console.log(
+      `ℹ️  Demo staff already exists: ${staffData.firstName} ${staffData.lastName} (${staffData.email})`
+    );
+  } else {
     await db.insert(schema.staff).values(staffData as any);
     console.log(
       `✅ Demo staff created: ${staffData.firstName} ${staffData.lastName} (${staffData.email})`
-    );
-  } else {
-    console.log(
-      `ℹ️  Demo staff already exists: ${staffData.firstName} ${staffData.lastName} (${staffData.email})`
     );
   }
 }
