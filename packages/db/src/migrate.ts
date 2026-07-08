@@ -78,6 +78,11 @@ const REPAIR_SQL = [
   "ALTER TABLE patients ADD COLUMN IF NOT EXISTS sub_tenant_id text REFERENCES sub_tenants(id) ON DELETE CASCADE",
   "ALTER TABLE billing_claims ADD COLUMN IF NOT EXISTS sub_tenant_id text REFERENCES sub_tenants(id) ON DELETE CASCADE",
   "ALTER TABLE tours ADD COLUMN IF NOT EXISTS sub_tenant_id text REFERENCES sub_tenants(id) ON DELETE CASCADE",
+  // users reset token columns (0105) — journal-gap safety net: hash may be recorded but ALTER never applied
+  "ALTER TABLE users ADD COLUMN IF NOT EXISTS reset_token_hash text",
+  "ALTER TABLE users ADD COLUMN IF NOT EXISTS reset_token_expiry timestamptz",
+  // users settings column (belt-and-suspenders: in base migration but journal-gap can cause absence)
+  "ALTER TABLE users ADD COLUMN IF NOT EXISTS settings jsonb DEFAULT '{}'::jsonb",
   // sub_tenant_id on users + vehicles (0076) — same migration-gap pattern as 0059
   "ALTER TABLE users ADD COLUMN IF NOT EXISTS sub_tenant_id text REFERENCES sub_tenants(id) ON DELETE SET NULL",
   "CREATE INDEX IF NOT EXISTS idx_users_sub_tenant_id ON users (sub_tenant_id)",
@@ -375,3 +380,4 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
   await runMigrations(connectionString);
   console.log("Migrations complete.");
 }
+
