@@ -12,6 +12,7 @@ export default defineConfig({
   snapshotDir: "./tests/visual/snapshots",
   fullyParallel: false,
   forbidOnly: !!process.env.CI,
+  // 1 retry in CI for intermittent staging login slowness.
   retries: process.env.CI ? 1 : 0,
   workers: 1,
   timeout: 90_000,
