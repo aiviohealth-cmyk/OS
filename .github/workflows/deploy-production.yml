@@ -138,15 +138,15 @@ jobs:
               --docker-server=ghcr.io \
               --docker-username="${GHCR_USER}" \
               --docker-password="${GHCR_TOKEN}" \
-              -n orai-production \
+              -n aivio-production \
               --dry-run=client -o yaml | kubectl apply -f -
 
             # Deploy-Guard: Pre-deploy check for running rollouts (GRAAAAAA-8924)
-            ROLLOUT_STATUS=$(kubectl rollout status deployment/orai-api -n orai-production --timeout=5s 2>&1 || true)
+            ROLLOUT_STATUS=$(kubectl rollout status deployment/aivio-api -n aivio-production --timeout=5s 2>&1 || true)
             if echo "$ROLLOUT_STATUS" | grep -q "Waiting"; then
               echo "⚠️  Deploy-Guard: Previous rollout still in progress — waiting before restart"
-              kubectl rollout status deployment/orai-api -n orai-production --timeout=120s || true
-              kubectl rollout status deployment/orai-web -n orai-production --timeout=120s || true
+              kubectl rollout status deployment/aivio-api -n aivio-production --timeout=120s || true
+              kubectl rollout status deployment/aivio-web -n aivio-production --timeout=120s || true
             fi
 
             # Apply manifests with image substitution
@@ -156,11 +156,11 @@ jobs:
             kubectl apply -f /opt/aivio/k8s/production/ingress.yaml
 
             # Wait for rollout
-            kubectl rollout status deployment/orai-api -n orai-production --timeout=10m
-            kubectl rollout status deployment/orai-web -n orai-production --timeout=10m
+            kubectl rollout status deployment/aivio-api -n aivio-production --timeout=10m
+            kubectl rollout status deployment/aivio-web -n aivio-production --timeout=10m
 
             # Run DB migrations — fail the deploy if migrations fail
-            kubectl exec -n orai-production deployment/orai-api -- \
+            kubectl exec -n aivio-production deployment/aivio-api -- \
               node packages/db/dist/migrate.js
 
       - name: Verify deployment health
