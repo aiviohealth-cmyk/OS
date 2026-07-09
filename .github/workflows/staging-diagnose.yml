@@ -1,0 +1,47 @@
+name: Staging Diagnostics (GRAAAAAA-10977)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  diagnose-staging:
+    name: Diagnose aivio-staging PostgreSQL CrashLoop
+    runs-on: ubuntu-latest
+    steps:
+      - name: Run diagnostics on staging server
+        uses: appleboy/ssh-action@v1
+        with:
+          host: 178.105.36.41
+          username: root
+          key: ${{ secrets.STAGING_SSH_KEY }}
+          timeout: 60s
+          command_timeout: 120s
+          script: |
+            export KUBECONFIG=/etc/rancher/k3s/k3s.yaml
+
+            echo "=== POD STATUS (aivio-staging) ==="
+            kubectl get pods -n aivio-staging -o wide 2>/dev/null || echo "FAILED: could not get pods"
+
+            echo ""
+            echo "=== SECRETS (aivio-staging) ==="
+            kubectl get secrets -n aivio-staging 2>/dev/null || echo "FAILED: could not get secrets"
+
+            echo ""
+            echo "=== PG POD LOGS (last 100 lines) ==="
+            kubectl logs aivio-pg-postgresql-0 -n aivio-staging --tail=100 2>/dev/null || echo "FAILED or no logs"
+
+            echo ""
+            echo "=== PG POD PREVIOUS LOGS (last 50 lines — on last restart) ==="
+            kubectl logs aivio-pg-postgresql-0 -n aivio-staging --previous --tail=50 2>/dev/null || echo "No previous logs"
+
+            echo ""
+            echo "=== PG POD DESCRIBE ==="
+            kubectl describe pod aivio-pg-postgresql-0 -n aivio-staging 2>/dev/null || echo "FAILED: could not describe pod"
+
+            echo ""
+            echo "=== PVC STATUS ==="
+            kubectl get pvc -n aivio-staging 2>/dev/null || echo "No PVCs"
+
+            echo ""
+            echo "=== OOM EVENTS ==="
+            kubectl get events -n aivio-staging --sort-by='.lastTimestamp' 2>/dev/null | tail -30 || echo "No events"
