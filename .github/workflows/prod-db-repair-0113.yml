@@ -1,0 +1,194 @@
+name: Production DB Repair — Migration 0113 (GRAAAAAA-10571)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: read
+
+env:
+  DEPLOY_HOST: 178.104.244.149
+
+jobs:
+  db-repair:
+    name: Fix migration 0113 conflict + restart API pods
+    runs-on: ubuntu-latest
+    steps:
+      - name: Apply migration 0113 idempotently and restart pods
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ env.DEPLOY_HOST }}
+          username: root
+          key: ${{ secrets.PROD_SSH_KEY }}
+          timeout: 60s
+          command_timeout: 300s
+          script: |
+            set -e
+            export KUBECONFIG=/etc/rancher/k3s/k3s.yaml
+
+            echo "=== GRAAAAAA-10571: DB Repair — Migration 0113 ==="
+            echo "Root cause: REPAIR_SQL pre-created user_holding_memberships + holdings tables"
+            echo "so migration 0113 RENAME conflicts. Fix: merge data + mark migration applied."
+
+            DB_URL=$(kubectl get secret -n aivio-production aivio-api-secrets -o jsonpath='{.data.DATABASE_URL}' 2>/dev/null | base64 -d || true)
+            if [ -z "$DB_URL" ]; then
+              echo "Fetching DB URL from pod env..."
+              DB_URL=$(kubectl exec -n aivio-production deployment/aivio-pg-postgresql -- env 2>/dev/null | grep DATABASE_URL | cut -d= -f2- || true)
+            fi
+
+            echo "=== Step 1: Check current DB state ==="
+            kubectl exec -n aivio-production aivio-pg-postgresql-0 -- psql -U aivio -d aivio -c "
+            SELECT
+              (SELECT EXISTS(SELECT 1 FROM information_schema.tables WHERE table_schema='public' AND table_name='user_group_memberships')) AS ugm_exists,
+              (SELECT EXISTS(SELECT 1 FROM information_schema.tables WHERE table_schema='public' AND table_name='user_holding_memberships')) AS uhm_exists,
+              (SELECT EXISTS(SELECT 1 FROM information_schema.tables WHERE table_schema='public' AND table_name='tenant_groups')) AS tg_exists,
+              (SELECT EXISTS(SELECT 1 FROM information_schema.tables WHERE table_schema='public' AND table_name='holdings')) AS h_exists,
+              (SELECT COUNT(*) FROM information_schema.columns WHERE table_schema='public' AND table_name='tenants' AND column_name='group_id') AS tenants_has_group_id,
+              (SELECT COUNT(*) FROM information_schema.columns WHERE table_schema='public' AND table_name='tenants' AND column_name='holding_id') AS tenants_has_holding_id;
+            "
+
+            echo "=== Step 2: Check drizzle migrations table ==="
+            kubectl exec -n aivio-production aivio-pg-postgresql-0 -- psql -U aivio -d aivio -c "
+            SELECT hash, created_at FROM drizzle.__drizzle_migrations ORDER BY created_at DESC LIMIT 5;
+            " 2>/dev/null || \
+            kubectl exec -n aivio-production aivio-pg-postgresql-0 -- psql -U aivio -d aivio -c "
+            SELECT hash, created_at FROM __drizzle_migrations ORDER BY created_at DESC LIMIT 5;
+            " 2>/dev/null || echo "Could not read migrations table"
+
+            echo "=== Step 3: Apply migration 0113 idempotently ==="
+            kubectl exec -n aivio-production aivio-pg-postgresql-0 -- psql -U aivio -d aivio <<'EOSQL'
+DO $$
+DECLARE
+  has_ugm BOOLEAN;
+  has_uhm BOOLEAN;
+  has_tg  BOOLEAN;
+  has_h   BOOLEAN;
+BEGIN
+  SELECT EXISTS(SELECT 1 FROM information_schema.tables WHERE table_schema='public' AND table_name='user_group_memberships') INTO has_ugm;
+  SELECT EXISTS(SELECT 1 FROM information_schema.tables WHERE table_schema='public' AND table_name='user_holding_memberships') INTO has_uhm;
+  SELECT EXISTS(SELECT 1 FROM information_schema.tables WHERE table_schema='public' AND table_name='tenant_groups') INTO has_tg;
+  SELECT EXISTS(SELECT 1 FROM information_schema.tables WHERE table_schema='public' AND table_name='holdings') INTO has_h;
+
+  RAISE NOTICE 'Current state: ugm=% uhm=% tg=% h=%', has_ugm, has_uhm, has_tg, has_h;
+
+  -- ── user_group_memberships → user_holding_memberships ──────────────────────
+  IF has_ugm AND has_uhm THEN
+    RAISE NOTICE 'Both tables exist: merging user_group_memberships data into user_holding_memberships...';
+    INSERT INTO user_holding_memberships (id, user_id, holding_id, roles, created_at)
+    SELECT id, user_id, group_id, roles, created_at
+    FROM user_group_memberships
+    ON CONFLICT (user_id, holding_id) DO NOTHING;
+    DROP TABLE user_group_memberships CASCADE;
+    RAISE NOTICE 'user_group_memberships dropped after merge.';
+  ELSIF has_ugm THEN
+    RAISE NOTICE 'Only user_group_memberships exists: renaming...';
+    ALTER TABLE user_group_memberships RENAME TO user_holding_memberships;
+  ELSE
+    RAISE NOTICE 'user_group_memberships already gone — skipping rename.';
+  END IF;
+
+  -- ── rename group_id → holding_id on user_holding_memberships ───────────────
+  IF EXISTS(SELECT 1 FROM information_schema.columns WHERE table_schema='public' AND table_name='user_holding_memberships' AND column_name='group_id') THEN
+    ALTER TABLE user_holding_memberships RENAME COLUMN group_id TO holding_id;
+    RAISE NOTICE 'user_holding_memberships.group_id renamed to holding_id.';
+  END IF;
+
+  -- ── update role values ──────────────────────────────────────────────────────
+  UPDATE user_holding_memberships SET roles = array_replace(roles, 'group_viewer', 'holding_viewer') WHERE 'group_viewer' = ANY(roles);
+
+  -- ── tenants: group_id → holding_id ─────────────────────────────────────────
+  IF EXISTS(SELECT 1 FROM information_schema.columns WHERE table_schema='public' AND table_name='tenants' AND column_name='group_id') THEN
+    IF EXISTS(SELECT 1 FROM information_schema.columns WHERE table_schema='public' AND table_name='tenants' AND column_name='holding_id') THEN
+      RAISE NOTICE 'tenants has both group_id and holding_id: copying + dropping group_id.';
+      UPDATE tenants SET holding_id = group_id WHERE holding_id IS NULL AND group_id IS NOT NULL;
+      ALTER TABLE tenants DROP COLUMN group_id;
+    ELSE
+      RAISE NOTICE 'tenants: renaming group_id → holding_id.';
+      ALTER TABLE tenants RENAME COLUMN group_id TO holding_id;
+    END IF;
+  END IF;
+
+  -- ── invoices: group_id → holding_id ────────────────────────────────────────
+  IF EXISTS(SELECT 1 FROM information_schema.columns WHERE table_schema='public' AND table_name='invoices' AND column_name='group_id') THEN
+    IF EXISTS(SELECT 1 FROM information_schema.columns WHERE table_schema='public' AND table_name='invoices' AND column_name='holding_id') THEN
+      RAISE NOTICE 'invoices has both group_id and holding_id: copying + dropping group_id.';
+      UPDATE invoices SET holding_id = group_id WHERE holding_id IS NULL AND group_id IS NOT NULL;
+      ALTER TABLE invoices DROP COLUMN group_id;
+    ELSE
+      RAISE NOTICE 'invoices: renaming group_id → holding_id.';
+      ALTER TABLE invoices RENAME COLUMN group_id TO holding_id;
+    END IF;
+  END IF;
+
+  -- ── drop old FK constraints ─────────────────────────────────────────────────
+  ALTER TABLE user_holding_memberships DROP CONSTRAINT IF EXISTS user_group_memberships_group_id_tenant_groups_id_fk;
+  ALTER TABLE tenants DROP CONSTRAINT IF EXISTS tenants_group_id_tenant_groups_id_fk;
+  ALTER TABLE invoices DROP CONSTRAINT IF EXISTS invoices_group_id_tenant_groups_id_fk;
+
+  -- ── tenant_groups → holdings ────────────────────────────────────────────────
+  IF has_tg AND has_h THEN
+    RAISE NOTICE 'Both tenant_groups and holdings exist: merging + dropping tenant_groups...';
+    INSERT INTO holdings (id, name, created_at, updated_at)
+    SELECT id, name, created_at, updated_at
+    FROM tenant_groups
+    ON CONFLICT (id) DO NOTHING;
+    DROP TABLE tenant_groups CASCADE;
+    RAISE NOTICE 'tenant_groups dropped after merge.';
+  ELSIF has_tg THEN
+    RAISE NOTICE 'Only tenant_groups exists: renaming to holdings.';
+    ALTER TABLE IF EXISTS tenant_groups RENAME TO holdings;
+  ELSE
+    RAISE NOTICE 'tenant_groups already gone — skipping rename.';
+  END IF;
+
+  -- ── recreate FK constraints ─────────────────────────────────────────────────
+  IF NOT EXISTS(SELECT 1 FROM pg_constraint WHERE conname='user_holding_memberships_holding_id_holdings_id_fk') THEN
+    ALTER TABLE user_holding_memberships ADD CONSTRAINT user_holding_memberships_holding_id_holdings_id_fk FOREIGN KEY (holding_id) REFERENCES holdings(id) ON DELETE CASCADE;
+    RAISE NOTICE 'FK user_holding_memberships_holding_id_holdings_id_fk created.';
+  END IF;
+  IF NOT EXISTS(SELECT 1 FROM pg_constraint WHERE conname='tenants_holding_id_holdings_id_fk') THEN
+    ALTER TABLE tenants ADD CONSTRAINT tenants_holding_id_holdings_id_fk FOREIGN KEY (holding_id) REFERENCES holdings(id) ON DELETE SET NULL;
+    RAISE NOTICE 'FK tenants_holding_id_holdings_id_fk created.';
+  END IF;
+  IF NOT EXISTS(SELECT 1 FROM pg_constraint WHERE conname='invoices_holding_id_holdings_id_fk') THEN
+    ALTER TABLE invoices ADD CONSTRAINT invoices_holding_id_holdings_id_fk FOREIGN KEY (holding_id) REFERENCES holdings(id) ON DELETE SET NULL;
+    RAISE NOTICE 'FK invoices_holding_id_holdings_id_fk created.';
+  END IF;
+
+  RAISE NOTICE 'Migration 0113 schema repair complete.';
+END $$;
+EOSQL
+
+            echo "=== Step 4: Mark migration 0113 as applied in drizzle journal ==="
+            kubectl exec -n aivio-production aivio-pg-postgresql-0 -- psql -U aivio -d aivio -c "
+            INSERT INTO drizzle.__drizzle_migrations (hash, created_at)
+            VALUES ('70f7fb561ba6579a0cd1956b1a444000a6108a7cfc470b168c1ae781b82a413f', 1782864000000)
+            ON CONFLICT DO NOTHING;
+            SELECT 'Inserted: ' || count(*) FROM drizzle.__drizzle_migrations WHERE hash='70f7fb561ba6579a0cd1956b1a444000a6108a7cfc470b168c1ae781b82a413f';
+            " 2>/dev/null || \
+            kubectl exec -n aivio-production aivio-pg-postgresql-0 -- psql -U aivio -d aivio -c "
+            INSERT INTO __drizzle_migrations (hash, created_at)
+            VALUES ('70f7fb561ba6579a0cd1956b1a444000a6108a7cfc470b168c1ae781b82a413f', 1782864000000)
+            ON CONFLICT DO NOTHING;
+            SELECT 'Inserted: ' || count(*) FROM __drizzle_migrations WHERE hash='70f7fb561ba6579a0cd1956b1a444000a6108a7cfc470b168c1ae781b82a413f';
+            "
+
+            echo "=== Step 5: Restart API pods ==="
+            kubectl rollout restart deployment/aivio-api -n aivio-production
+            echo "Waiting up to 4 min for rollout..."
+            kubectl rollout status deployment/aivio-api -n aivio-production --timeout=4m || true
+
+            echo "=== Step 6: Pod status ==="
+            kubectl get pods -n aivio-production -o wide
+
+            echo "=== Step 7: Health check ==="
+            sleep 15
+            HTTP_STATUS=$(curl -sk -o /dev/null -w "%{http_code}" https://api.orai.care/health || echo "000")
+            echo "Health check HTTP status: $HTTP_STATUS"
+            if [ "$HTTP_STATUS" = "200" ]; then
+              echo "✅ Production API is healthy!"
+            else
+              echo "❌ Still unhealthy — check pod logs above"
+              kubectl logs -n aivio-production -l app=aivio-api --tail=30 || true
+            fi
