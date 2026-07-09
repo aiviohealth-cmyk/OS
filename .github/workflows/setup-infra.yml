@@ -176,14 +176,14 @@ jobs:
             helm repo add bitnami https://charts.bitnami.com/bitnami 2>/dev/null || true
             helm repo update
 
-            if helm status aivio-pg -n orai-production &>/dev/null; then
+            if helm status aivio-pg -n aivio-production &>/dev/null; then
               echo "PostgreSQL already installed"
-              DB_PASS=$(kubectl get secret aivio-pg-postgresql -n orai-production \
+              DB_PASS=$(kubectl get secret aivio-pg-postgresql -n aivio-production \
                 -o jsonpath="{.data.password}" | base64 -d)
             else
               DB_PASS=$(openssl rand -hex 16)
               helm upgrade --install aivio-pg bitnami/postgresql \
-                --namespace orai-production \
+                --namespace aivio-production \
                 --set auth.username=aivio \
                 --set auth.password="${DB_PASS}" \
                 --set auth.database=aivio_production \
@@ -193,30 +193,30 @@ jobs:
             fi
 
             # --- App secrets ---
-            JWT_SECRET=$(kubectl get secret orai-secrets -n orai-production \
+            JWT_SECRET=$(kubectl get secret aivio-secrets -n aivio-production \
               -o jsonpath="{.data.jwt-secret}" 2>/dev/null | base64 -d \
               || openssl rand -hex 32)
 
-            kubectl create secret generic orai-secrets \
-              --from-literal=database-url="postgresql://aivio:${DB_PASS}@aivio-pg-postgresql.orai-production.svc.cluster.local:5432/aivio_production" \
+            kubectl create secret generic aivio-secrets \
+              --from-literal=database-url="postgresql://aivio:${DB_PASS}@aivio-pg-postgresql.aivio-production.svc.cluster.local:5432/aivio_production" \
               --from-literal=jwt-secret="${JWT_SECRET}" \
               --from-literal=sendgrid-api-key="${SENDGRID_API_KEY}" \
-              -n orai-production \
+              -n aivio-production \
               --dry-run=client -o yaml | kubectl apply -f -
 
             echo "=== Production bootstrap complete ==="
-            kubectl get pods -n orai-production
+            kubectl get pods -n aivio-production
             kubectl get pods -n cert-manager
 
             echo "=== Production API pod logs (last 50 lines) ==="
-            kubectl logs -n orai-production deployment/orai-api --tail=50 2>/dev/null || \
-              kubectl logs -n orai-production -l app=orai-api --tail=50 --previous 2>/dev/null || \
+            kubectl logs -n aivio-production deployment/aivio-api --tail=50 2>/dev/null || \
+              kubectl logs -n aivio-production -l app=aivio-api --tail=50 --previous 2>/dev/null || \
               echo "No logs available yet"
 
             echo "=== Pod events ==="
-            kubectl get events -n orai-production --sort-by='.lastTimestamp' 2>/dev/null | tail -20 || true
+            kubectl get events -n aivio-production --sort-by='.lastTimestamp' 2>/dev/null | tail -20 || true
 
-            echo "=== Secret keys in orai-secrets ==="
-            kubectl get secret orai-secrets -n orai-production -o jsonpath='{.data}' 2>/dev/null | \
+            echo "=== Secret keys in aivio-secrets ==="
+            kubectl get secret aivio-secrets -n aivio-production -o jsonpath='{.data}' 2>/dev/null | \
               node -e "const d=JSON.parse(require('fs').readFileSync('/dev/stdin','utf8')); console.log(Object.keys(d).join(', '))" 2>/dev/null || \
-              kubectl get secret orai-secrets -n orai-production -o jsonpath='{range .data.*}{@}{"\n"}{end}' 2>/dev/null | wc -l | xargs -I{} echo "{} keys in secret" || true
+              kubectl get secret aivio-secrets -n aivio-production -o jsonpath='{range .data.*}{@}{"\n"}{end}' 2>/dev/null | wc -l | xargs -I{} echo "{} keys in secret" || true

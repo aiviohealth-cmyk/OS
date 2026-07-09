@@ -1,0 +1,51 @@
+name: Production DB Repair Migration 0113 (GRAAAAAA-10571)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: read
+
+env:
+  DEPLOY_HOST: 178.104.244.149
+
+jobs:
+  db-repair:
+    name: Fix migration 0113 conflict and restart API pods
+    runs-on: ubuntu-latest
+    steps:
+      - name: Run idempotent migration-0113 repair and restart pods
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ env.DEPLOY_HOST }}
+          username: root
+          key: ${{ secrets.PROD_SSH_KEY }}
+          timeout: 60s
+          command_timeout: 300s
+          script: |
+            set -e
+            export KUBECONFIG=/etc/rancher/k3s/k3s.yaml
+            echo "=== GRAAAAAA-10571: DB Repair Migration 0113 ==="
+            echo "Root cause: REPAIR_SQL pre-creates tables that migration 0113 tries to RENAME"
+
+            echo "=== Step 1: DB state check ==="
+            kubectl exec -n aivio-production aivio-pg-postgresql-0 -- psql -U aivio -d aivio -c "SELECT (SELECT EXISTS(SELECT 1 FROM information_schema.tables WHERE table_schema='public' AND table_name='user_group_memberships')) AS ugm, (SELECT EXISTS(SELECT 1 FROM information_schema.tables WHERE table_schema='public' AND table_name='user_holding_memberships')) AS uhm, (SELECT EXISTS(SELECT 1 FROM information_schema.tables WHERE table_schema='public' AND table_name='tenant_groups')) AS tg, (SELECT EXISTS(SELECT 1 FROM information_schema.tables WHERE table_schema='public' AND table_name='holdings')) AS h;"
+
+            echo "=== Step 2: Write SQL fix to temp file (base64 to avoid escaping) ==="
+            echo "RE8gJGJvZHkkCkRFQ0xBUkUKICBoYXNfdWdtIEJPT0xFQU47IGhhc191aG0gQk9PTEVBTjsgaGFzX3RnIEJPT0xFQU47IGhhc19oIEJPT0xFQU47CkJFR0lOCiAgU0VMRUNUIEVYSVNUUyhTRUxFQ1QgMSBGUk9NIGluZm9ybWF0aW9uX3NjaGVtYS50YWJsZXMgV0hFUkUgdGFibGVfc2NoZW1hPSdwdWJsaWMnIEFORCB0YWJsZV9uYW1lPSd1c2VyX2dyb3VwX21lbWJlcnNoaXBzJykgSU5UTyBoYXNfdWdtOwogIFNFTEVDVCBFWElTVFMoU0VMRUNUIDEgRlJPTSBpbmZvcm1hdGlvbl9zY2hlbWEudGFibGVzIFdIRVJFIHRhYmxlX3NjaGVtYT0ncHVibGljJyBBTkQgdGFibGVfbmFtZT0ndXNlcl9ob2xkaW5nX21lbWJlcnNoaXBzJykgSU5UTyBoYXNfdWhtOwogIFNFTEVDVCBFWElTVFMoU0VMRUNUIDEgRlJPTSBpbmZvcm1hdGlvbl9zY2hlbWEudGFibGVzIFdIRVJFIHRhYmxlX3NjaGVtYT0ncHVibGljJyBBTkQgdGFibGVfbmFtZT0ndGVuYW50X2dyb3VwcycpIElOVE8gaGFzX3RnOwogIFNFTEVDVCBFWElTVFMoU0VMRUNUIDEgRlJPTSBpbmZvcm1hdGlvbl9zY2hlbWEudGFibGVzIFdIRVJFIHRhYmxlX3NjaGVtYT0ncHVibGljJyBBTkQgdGFibGVfbmFtZT0naG9sZGluZ3MnKSBJTlRPIGhhc19oOwogIFJBSVNFIE5PVElDRSAndWdtPSUgdWhtPSUgdGc9JSBoYXNfaD0lJywgaGFzX3VnbSwgaGFzX3VobSwgaGFzX3RnLCBoYXNfaDsKICBJRiBoYXNfdWdtIEFORCBoYXNfdWhtIFRIRU4KICAgIElOU0VSVCBJTlRPIHVzZXJfaG9sZGluZ19tZW1iZXJzaGlwcyAoaWQsIHVzZXJfaWQsIGhvbGRpbmdfaWQsIHJvbGVzLCBjcmVhdGVkX2F0KSBTRU1FQ1QgaWQsIHVzZXJfaWQsIGdyb3VwX2lkLCByb2xlcywgY3JlYXRlZF9hdCBGUk9NIHVzZXJfZ3JvdXBfbWVtYmVyc2hpcHMgT04gQ09ORkxJQ1QgKHVzZXJfaWQsIGhvbGRpbmdfaWQpIERPIE5PVEhJTkc7CiAgICBEUk9QIFRBQkxFIHVzZXJfZ3JvdXBfbWVtYmVyc2hpcHMgQ0FTQ0FERTsKICAgIFJBSVNFIE5PVElDRSAnTWVyZ2VkIGFuZCBkcm9wcGVkIHVzZXJfZ3JvdXBfbWVtYmVyc2hpcHMnOwogIEVMU0lGIGhhc191Z20gVEhFTgogICAgQUxURVIgVEFCTEUgdXNlcl9ncm91cF9tZW1iZXJzaGlwcyBSRU5BTUUgVE8gdXNlcl9ob2xkaW5nX21lbWJlcnNoaXBzOwogICAgUkFJU0UgTk9USUNFICdSZW5hbWVkIHVzZXJfZ3JvdXBfbWVtYmVyc2hpcHMnOwogIEVORCBJRjsKICBJRiBFWElTVFMoU0VMRUNUIDEgRlJPTSBpbmZvcm1hdGlvbl9zY2hlbWEuY29sdW1ucyBXSEVSRSB0YWJsZV9zY2hlbWE9J3B1YmxpYycgQU5EIHRhYmxlX25hbWU9J3VzZXJfaG9sZGluZ19tZW1iZXJzaGlwcycgQU5EIGNvbHVtbl9uYW1lPSdncm91cF9pZCcpIFRIRU4KICAgIEFMVEVSIFRBQkxFIHVzZXJfaG9sZGluZ19tZW1iZXJzaGlwcyBSRU5BTUUgQ09MVU1OIGdyb3VwX2lkIFRPIGhvbGRpbmdfaWQ7CiAgRU5EIElGOwogIFVQREFURSB1c2VyX2hvbGRpbmdfbWVtYmVyc2hpcHMgU0VUIHJvbGVzID0gYXJyYXlfcmVwbGFjZShyb2xlcywgJ2dyb3VwX3ZpZXdlcicsICdob2xkaW5nX3ZpZXdlcicpIFdIRVJFICdncm91cF92aWV3ZXInID0gQU5ZKHJvbGVzKTsKICBJRiBFWElTVFMoU0VMRUNUIDEgRlJPTSBpbmZvcm1hdGlvbl9zY2hlbWEuY29sdW1ucyBXSEVSRSB0YWJsZV9zY2hlbWE9J3B1YmxpYycgQU5EIHRhYmxlX25hbWU9J3RlbmFudHMnIEFORCBjb2x1bW5fbmFtZT0nZ3JvdXBfaWQnKSBUSEVOCiAgICBJRiBFWElTVFMoU0VMRUNUIDEgRlJPTSBpbmZvcm1hdGlvbl9zY2hlbWEuY29sdW1ucyBXSEVSRSB0YWJsZV9zY2hlbWE9J3B1YmxpYycgQU5EIHRhYmxlX25hbWU9J3RlbmFudHMnIEFORCBjb2x1bW5fbmFtZT0naG9sZGluZ19pZCcpIFRIRU4KICAgICAgVVBEQVRFIHRlbmFudHMgU0VUIGhvbGRpbmdfaWQgPSBncm91cF9pZCBXSEVSRSBob2xkaW5nX2lkIElTIE5VTEwgQU5EIGdyb3VwX2lkIElTIE5PVCBOVUxMOwogICAgICBBTFRFUiBUQUJMRSB0ZW5hbnRzIERST1AgQ09MVU1OIGdyb3VwX2lkOwogICAgRUxTRQogICAgICBBTFRFUiBUQUJMRSB0ZW5hbnRzIFJFTkFNRSBDT0xVTU4gZ3JvdXBfaWQgVE8gaG9sZGluZ19pZDsKICAgIEVORCBJRjsKICBFTkQgSUY7CiAgSUYgRVhJU1RTKFNFTEVDVCAxIEZST00gaW5mb3JtYXRpb25fc2NoZW1hLmNvbHVtbnMgV0hFUkUgdGFibGVfc2NoZW1hPSdwdWJsaWMnIEFORCB0YWJsZV9uYW1lPSdpbnZvaWNlcycgQU5EIGNvbHVtbl9uYW1lPSdncm91cF9pZCcpIFRIRU4KICAgIElGIEVYSVNUUyhTRUxFQ1QgMSBGUk9NIGluZm9ybWF0aW9uX3NjaGVtYS5jb2x1bW5zIFdIRVJFIHRhYmxlX3NjaGVtYT0ncHVibGljJyBBTkQgdGFibGVfbmFtZT0naW52b2ljZXMnIEFORCBjb2x1bW5fbmFtZT0naG9sZGluZ19pZCcpIFRIRU4KICAgICAgVVBEQVRFIGludm9pY2VzIFNFVCBob2xkaW5nX2lkID0gZ3JvdXBfaWQgV0hFUkUgaG9sZGluZ19pZCBJUyBOVUxMIEFORCBncm91cF9pZCBJUyBOT1QgTlVMTDsKICAgICAgQUxURVIgVEFCTEUgaW52b2ljZXMgRFJPUCBDT0xVTU4gZ3JvdXBfaWQ7CiAgICBFTFNFCiAgICAgIEFMVEVSIFRBQkxFIGludm9pY2VzIFJFTkFNRSBDT0xVTU4gZ3JvdXBfaWQgVE8gaG9sZGluZ19pZDsKICAgIEVORCBJRjsKICBFTkQgSUY7CiAgQUxURVIgVEFCTEUgdXNlcl9ob2xkaW5nX21lbWJlcnNoaXBzIERST1AgQ09OU1RSQUlOVCBJRiBFWElTVFMgdXNlcl9ncm91cF9tZW1iZXJzaGlwc19ncm91cF9pZF90ZW5hbnRfZ3JvdXBzX2lkX2ZrOwogIEFMVEVSIFRBQkxFIHRlbmFudHMgRFJPUCBDT05TVFJBSU5UIElGIEVYSVNUUyB0ZW5hbnRzX2dyb3VwX2lkX3RlbmFudF9ncm91cHNfaWRfZms7CiAgQUxURVIgVEFCTEUgaW52b2ljZXMgRFJPUCBDT05TVFJBSU5UIElGIEVYSVNUUyBpbnZvaWNlc19ncm91cF9pZF90ZW5hbnRfZ3JvdXBzX2lkX2ZrOwogIElGIGhhc190ZyBBTkQgaGFzX2ggVEhFTgogICAgSU5TRVJUIElOVE8gaG9sZGluZ3MgKGlkLCBuYW1lLCBjcmVhdGVkX2F0LCB1cGRhdGVkX2F0KSBTRU1FQ1QgaWQsIG5hbWUsIGNyZWF0ZWRfYXQsIHVwZGF0ZWRfYXQgRlJPTSB0ZW5hbnRfZ3JvdXBzIE9OIENPTkZMSUNUIChpZCkgRE8gTk9USElORzsKICAgIERST1AgVEFCTEUgdGVuYW50X2dyb3VwcyBDQVNDQURFOwogICAgUkFJU0UgTk9USUNFICdNZXJnZWQgYW5kIGRyb3BwZWQgdGVuYW50X2dyb3Vwcyc7CiAgRUxTSUYgaGFzX3RnIFRIRU4KICAgIEFMVEVSIFRBQkxFIElGIEVYSVNUUyB0ZW5hbnRfZ3JvdXBzIFJFTkFNRSBUTyBob2xkaW5nczsKICAgIFJBSVNFIE5PVElDRSAnUmVuYW1lZCB0ZW5hbnRfZ3JvdXBzIHRvIGhvbGRpbmdzJzsKICBFTkQgSUY7CiAgSUYgTk9UIEVYSVNUUyhTRUxFQ1QgMSBGUk9NIHBnX2NvbnN0cmFpbnQgV0hFUkUgY29ubmFtZT0ndXNlcl9ob2xkaW5nX21lbWJlcnNoaXBzX2hvbGRpbmdfaWRfaG9sZGluZ3NfaWRfZmsnKSBUSEVOCiAgICBBTFRFUiBUQUJMRSB1c2VyX2hvbGRpbmdfbWVtYmVyc2hpcHMgQUREIENPTlNUUkFJTlQgdXNlcl9ob2xkaW5nX21lbWJlcnNoaXBzX2hvbGRpbmdfaWRfaG9sZGluZ3NfaWRfZmsgRk9SRUlHTiBLRVkgKGhvbGRpbmdfaWQpIFJFRkVSRU5DRVMgaG9sZGluZ3MoaWQpIE9OIERFTEVURSBDQVNDQURFOwogIEVORCBJRjsKICBJRiBOT1QgRVhJU1RTKFNFTEVDVCAxIEZST00gcGdfY29uc3RyYWludCBXSEVSRSBjb25uYW1lPSd0ZW5hbnRzX2hvbGRpbmdfaWRfaG9sZGluZ3NfaWRfZmsnKSBUSEVOCiAgICBBTFRFUiBUQUJMRSB0ZW5hbnRzIEFERCBDT05TVFJBSU5UIHRlbmFudHNfaG9sZGluZ19pZF9ob2xkaW5nc19pZF9mayBGT1JFSUdOIEtFWSAoaG9sZGluZ19pZCkgUkVGRVJFTkNFUyBob2xkaW5ncyhpZCkgT04gREVMRVRFIFNFVCBOVUxMOwogIEVORCBJRjsKICBJRiBOT1QgRVhJU1RTKFNFTEVDVCAxIEZST00gcGdfY29uc3RyYWludCBXSEVSRSBjb25uYW1lPSdpbnZvaWNlc19ob2xkaW5nX2lkX2hvbGRpbmdzX2lkX2ZrJykgVEhFTgogICAgQUxURVIgVEFCTEUgaW52b2ljZXMgQUREIENPTlNUUkFJTlQgaW52b2ljZXNfaG9sZGluZ19pZF9ob2xkaW5nc19pZF9mayBGT1JFSUdOIEtFWSAoaG9sZGluZ19pZCkgUkVGRVJFTkNFUyBob2xkaW5ncyhpZCkgT04gREVMRVRFIFNFVCBOVUxMOwogIEVORCBJRjsKICBSQUlTRSBOT1RJQ0UgJ01pZ3JhdGlvbiAwMTEzIHJlcGFpciBjb21wbGV0ZS4nOwpFTkQgJGJvZHkkOwpJTlNFUlQgSU5UTyBkcml6emxlLl9fZHJpenpsZV9taWdyYXRpb25zIChoYXNoLCBjcmVhdGVkX2F0KSBWQUxVRVMgKCc3MGY3ZmI1NjFiYTY1NzlhMGNkMTk1NmIxYTQ0NDAwMGE2MTA4YTdjZmM0NzBiMTY4YzFhZTc4MWI4MmE0MTNmJywgMTc4Mjg2NDAwMDAwMCkgT04gQ09ORkxJQ1QgRE8gTk9USElORzsK" | base64 -d > /tmp/mig113fix.sql
+            echo "SQL script created, $(wc -l < /tmp/mig113fix.sql) lines"
+            echo "=== Step 3: Copy SQL to postgres pod and execute ==="
+            kubectl cp /tmp/mig113fix.sql aivio-production/aivio-pg-postgresql-0:/tmp/mig113fix.sql
+            kubectl exec -n aivio-production aivio-pg-postgresql-0 -- psql -U aivio -d aivio -f /tmp/mig113fix.sql
+            echo "=== Step 4: Verify migration recorded ==="
+            kubectl exec -n aivio-production aivio-pg-postgresql-0 -- psql -U aivio -d aivio -c "SELECT hash FROM drizzle.__drizzle_migrations WHERE hash='70f7fb561ba6579a0cd1956b1a444000a6108a7cfc470b168c1ae781b82a413f';" 2>/dev/null || kubectl exec -n aivio-production aivio-pg-postgresql-0 -- psql -U aivio -d aivio -c "SELECT hash FROM __drizzle_migrations WHERE hash='70f7fb561ba6579a0cd1956b1a444000a6108a7cfc470b168c1ae781b82a413f';"
+            echo "=== Step 5: Restart API pods ==="
+            kubectl rollout restart deployment/aivio-api -n aivio-production
+            echo "Waiting up to 4 min..."
+            kubectl rollout status deployment/aivio-api -n aivio-production --timeout=4m || true
+            kubectl get pods -n aivio-production -o wide
+            sleep 15
+            HTTP=$(curl -sk -o /dev/null -w "%{http_code}" https://api.orai.care/health)
+            echo "Health: $HTTP"
+            if [ "$HTTP" = "200" ]; then echo "PRODUCTION RESTORED"; else echo "Still unhealthy - check logs above"; kubectl logs -n aivio-production -l app=aivio-api --tail=30 || true; fi
