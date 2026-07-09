@@ -98,6 +98,15 @@ jobs:
           source: "k8s/"
           target: "/opt/aivio/"
 
+      - name: Sync PostgreSQL values to staging
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ env.DEPLOY_HOST }}
+          username: root
+          key: ${{ secrets.STAGING_SSH_KEY }}
+          source: "k8s/staging/postgresql-values.yaml"
+          target: "/opt/aivio/k8s/staging/"
+
       - name: Setup SSH for deploy
         run: |
           mkdir -p ~/.ssh
@@ -175,6 +184,14 @@ jobs:
             --docker-password="${GHCR_TOKEN}" \
             -n aivio-staging \
             --dry-run=client -o yaml | kubectl apply -f -
+
+          # Apply PostgreSQL memory limits (GRAAAAAA-11007 - fix recurring OOM)
+          helm upgrade aivio-pg bitnami/postgresql \
+            --namespace aivio-staging \
+            -f /opt/aivio/k8s/staging/postgresql-values.yaml \
+            --reuse-values \
+            --timeout 10m \
+            || echo "⚠️  PostgreSQL helm upgrade failed (non-blocking) — may need manual intervention"
 
           # Apply manifests (updates image refs in deployment spec)
           envsubst < /opt/aivio/k8s/staging/api.yaml | kubectl apply -f -

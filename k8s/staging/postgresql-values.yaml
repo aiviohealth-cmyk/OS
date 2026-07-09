@@ -1,0 +1,12 @@
+# PostgreSQL memory limits for staging
+# Fix for GRAAAAAA-11007 - recurring OOM crashes
+# Increased from 256Mi to 512Mi to prevent OOM kills
+
+primary:
+  resources:
+    requests:
+      memory: 256Mi
+      cpu: 100m
+    limits:
+      memory: 512Mi
+      cpu: 500m
