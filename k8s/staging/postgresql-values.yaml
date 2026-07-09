@@ -1,12 +1,19 @@
 # PostgreSQL memory limits for staging
-# Fix for GRAAAAAA-11007 - recurring OOM crashes
-# Increased from 256Mi to 512Mi to prevent OOM kills
+# Fix for GRAAAAAA-11006 - 512Mi insufficient (3rd recurring OOM incident)
+# Increased from 512Mi to 1Gi — 512Mi still OOM-killing after 90min
+# See also: GRAAAAAA-11007 (initial 256Mi→512Mi fix, insufficient)
 
 primary:
   resources:
     requests:
-      memory: 256Mi
+      memory: 512Mi
       cpu: 100m
     limits:
-      memory: 512Mi
+      memory: 1Gi
       cpu: 500m
+  # Constrain shared_buffers so PG doesn't over-allocate
+  # Default is 128MB but with tight limits we cap at 128MB explicitly
+  extendedConfiguration: |
+    shared_buffers = 128MB
+    effective_cache_size = 512MB
+    max_connections = 50
