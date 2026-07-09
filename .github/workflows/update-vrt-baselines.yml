@@ -24,6 +24,8 @@ jobs:
   update-baselines:
     name: Update VRT Baselines
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     container:
       image: mcr.microsoft.com/playwright:v1.59.1-jammy
       options: --ipc=host --user=root
@@ -64,6 +66,7 @@ jobs:
       - name: Push baselines directly to branch
         if: ${{ github.event.inputs.create_pr != 'true' }}
         run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add apps/web/tests/visual/snapshots/
