@@ -269,7 +269,7 @@ function LoginForm() {
               </div>
             )}
 
-            <form className={styles["auth-form"]} onSubmit={handleSubmit}>
+            <form className={styles["auth-form"]} onSubmit={handleSubmit} method="post">
               {/* Email/ID Field */}
               <div className={styles["field"]}>
                 <div className={styles["field-label-row"]}>
@@ -280,8 +280,9 @@ function LoginForm() {
                 <div className={styles["input-wrap"]}>
                   <input
                     id="identifier"
+                    name="email"
                     type="text"
-                    autoComplete="email"
+                    autoComplete="email username"
                     required
                     value={identifier}
                     onChange={(e) => setIdentifier(e.target.value)}
@@ -316,6 +317,7 @@ function LoginForm() {
                 <div className={styles["input-wrap"]}>
                   <input
                     id="password"
+                    name="password"
                     type={showPassword ? "text" : "password"}
                     autoComplete="current-password"
                     required
