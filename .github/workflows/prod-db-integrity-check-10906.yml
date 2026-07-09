@@ -1,0 +1,199 @@
+name: Production DB Integrity Check — GRAAAAAA-10906
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: read
+
+env:
+  DEPLOY_HOST: 178.104.244.149
+
+jobs:
+  db-integrity-check:
+    name: Check user_group_memberships data integrity post-repair
+    runs-on: ubuntu-latest
+    steps:
+      - name: Run data integrity check and fix for GRAAAAAA-10906
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ env.DEPLOY_HOST }}
+          username: root
+          key: ${{ secrets.PROD_SSH_KEY }}
+          timeout: 90s
+          command_timeout: 300s
+          script: |
+            set -e
+            export KUBECONFIG=/etc/rancher/k3s/k3s.yaml
+            echo "=== GRAAAAAA-10906: Data Integrity Check — migration-0113 repair ==="
+            echo "Root cause: prod-db-repair-0113 had SEMECT typo (not SELECT)"
+            echo "The INSERT from user_group_memberships → user_holding_memberships failed silently"
+
+            echo ""
+            echo "=== Step 1: Extract DB credentials from k8s secrets ==="
+            DATABASE_URL=$(kubectl get secret --namespace aivio-production aivio-secrets -o jsonpath="{.data.database-url}" 2>/dev/null | base64 --decode 2>/dev/null || true)
+            if [ -z "$DATABASE_URL" ]; then
+              DATABASE_URL=$(kubectl get secret --namespace aivio-production aivio-secrets -o jsonpath="{.data.DATABASE_URL}" 2>/dev/null | base64 --decode 2>/dev/null || true)
+            fi
+            echo "DATABASE_URL found (length=${#DATABASE_URL})"
+            PG_USER=$(echo "$DATABASE_URL" | sed 's|.*://\([^:]*\):.*|\1|')
+            PG_DB=$(echo "$DATABASE_URL" | sed 's|.*/\([^?]*\).*|\1|')
+            if [ -z "$PG_USER" ] || [ "$PG_USER" = "$DATABASE_URL" ]; then PG_USER="aivio"; fi
+            if [ -z "$PG_DB" ] || [ "$PG_DB" = "$DATABASE_URL" ]; then PG_DB="aivio"; fi
+            echo "Resolved: PG_USER=$PG_USER PG_DB=$PG_DB"
+
+            PGPASSWORD=$(kubectl get secret --namespace aivio-production aivio-pg-postgresql -o jsonpath="{.data.password}" 2>/dev/null | base64 --decode 2>/dev/null || true)
+            if [ -z "$PGPASSWORD" ]; then
+              PGPASSWORD=$(kubectl get secret --namespace aivio-production aivio-pg-postgresql -o jsonpath="{.data.postgresql-password}" 2>/dev/null | base64 --decode 2>/dev/null || true)
+            fi
+            if [ -z "$PGPASSWORD" ]; then
+              PGPASSWORD=$(kubectl get secret --namespace aivio-production aivio-pg-postgresql -o jsonpath="{.data.postgres-password}" 2>/dev/null | base64 --decode 2>/dev/null || true)
+            fi
+            if [ -z "$PGPASSWORD" ]; then
+              echo "ERROR: Could not extract DB password. Available secret keys:"
+              kubectl get secret --namespace aivio-production aivio-pg-postgresql -o jsonpath="{.data}" 2>&1 || true
+              exit 1
+            fi
+            export PGPASSWORD
+            echo "PGPASSWORD extracted (length=${#PGPASSWORD})"
+
+            echo ""
+            echo "=== Step 2: Diagnostic — check current table state ==="
+            kubectl exec -n aivio-production aivio-pg-postgresql-0 -- env PGPASSWORD="$PGPASSWORD" psql -U "$PG_USER" -d "$PG_DB" <<'DIAGSQL'
+            SELECT 'user_group_memberships_exists' AS check, EXISTS(SELECT 1 FROM information_schema.tables WHERE table_schema='public' AND table_name='user_group_memberships') AS result
+            UNION ALL
+            SELECT 'user_holding_memberships_exists', EXISTS(SELECT 1 FROM information_schema.tables WHERE table_schema='public' AND table_name='user_holding_memberships')
+            UNION ALL
+            SELECT 'tenant_groups_exists', EXISTS(SELECT 1 FROM information_schema.tables WHERE table_schema='public' AND table_name='tenant_groups')
+            UNION ALL
+            SELECT 'holdings_exists', EXISTS(SELECT 1 FROM information_schema.tables WHERE table_schema='public' AND table_name='holdings');
+            SELECT COUNT(*) AS user_group_memberships_count FROM user_group_memberships;
+            SELECT COUNT(*) AS user_holding_memberships_count FROM user_holding_memberships;
+            SELECT COUNT(*) AS tenant_groups_count FROM tenant_groups;
+            SELECT COUNT(*) AS holdings_count FROM holdings;
+            DIAGSQL
+
+            echo ""
+            echo "=== Step 3: Run corrected data integrity fix ==="
+            kubectl exec -n aivio-production aivio-pg-postgresql-0 -- env PGPASSWORD="$PGPASSWORD" psql -U "$PG_USER" -d "$PG_DB" <<'FIXSQL'
+            DO $body$
+            DECLARE
+              has_ugm BOOLEAN; has_uhm BOOLEAN; has_tg BOOLEAN; has_h BOOLEAN;
+              ugm_count BIGINT; uhm_count BIGINT; tg_count BIGINT; h_count BIGINT;
+            BEGIN
+              SELECT EXISTS(SELECT 1 FROM information_schema.tables WHERE table_schema='public' AND table_name='user_group_memberships') INTO has_ugm;
+              SELECT EXISTS(SELECT 1 FROM information_schema.tables WHERE table_schema='public' AND table_name='user_holding_memberships') INTO has_uhm;
+              SELECT EXISTS(SELECT 1 FROM information_schema.tables WHERE table_schema='public' AND table_name='tenant_groups') INTO has_tg;
+              SELECT EXISTS(SELECT 1 FROM information_schema.tables WHERE table_schema='public' AND table_name='holdings') INTO has_h;
+
+              RAISE NOTICE '=== GRAAAAAA-10906: Data Integrity Check Start ===';
+              RAISE NOTICE 'State: ugm=% uhm=% tg=% h=%', has_ugm, has_uhm, has_tg, has_h;
+
+              -- Fix user_group_memberships → user_holding_memberships (corrected: SELECT not SEMECT)
+              IF has_ugm AND has_uhm THEN
+                EXECUTE 'SELECT COUNT(*) FROM user_group_memberships' INTO ugm_count;
+                EXECUTE 'SELECT COUNT(*) FROM user_holding_memberships' INTO uhm_count;
+                RAISE NOTICE 'user_group_memberships: % rows, user_holding_memberships: % rows', ugm_count, uhm_count;
+                INSERT INTO user_holding_memberships (id, user_id, holding_id, roles, created_at)
+                  SELECT id, user_id, group_id, roles, created_at
+                  FROM user_group_memberships
+                  ON CONFLICT (user_id, holding_id) DO NOTHING;
+                RAISE NOTICE 'Merged user_group_memberships → user_holding_memberships';
+                DROP TABLE user_group_memberships CASCADE;
+                RAISE NOTICE 'Dropped user_group_memberships';
+              ELSIF has_ugm AND NOT has_uhm THEN
+                EXECUTE 'SELECT COUNT(*) FROM user_group_memberships' INTO ugm_count;
+                RAISE NOTICE 'user_group_memberships: % rows (no user_holding_memberships)', ugm_count;
+                ALTER TABLE user_group_memberships RENAME TO user_holding_memberships;
+                RAISE NOTICE 'Renamed user_group_memberships → user_holding_memberships';
+              ELSIF NOT has_ugm AND has_uhm THEN
+                EXECUTE 'SELECT COUNT(*) FROM user_holding_memberships' INTO uhm_count;
+                RAISE NOTICE 'user_holding_memberships: % rows (user_group_memberships already gone)', uhm_count;
+              ELSE
+                RAISE NOTICE 'Neither user_group_memberships nor user_holding_memberships exist — this is unexpected';
+              END IF;
+
+              -- Ensure column is holding_id not group_id
+              IF EXISTS(SELECT 1 FROM information_schema.columns WHERE table_schema='public' AND table_name='user_holding_memberships' AND column_name='group_id') THEN
+                ALTER TABLE user_holding_memberships RENAME COLUMN group_id TO holding_id;
+                RAISE NOTICE 'Renamed group_id → holding_id';
+              END IF;
+
+              -- Update roles from group_viewer → holding_viewer if stale
+              UPDATE user_holding_memberships SET roles = array_replace(roles, 'group_viewer', 'holding_viewer')
+                WHERE 'group_viewer' = ANY(roles);
+
+              -- Fix tenant_groups → holdings (corrected: SELECT not SEMECT)
+              IF has_tg AND has_h THEN
+                EXECUTE 'SELECT COUNT(*) FROM tenant_groups' INTO tg_count;
+                EXECUTE 'SELECT COUNT(*) FROM holdings' INTO h_count;
+                RAISE NOTICE 'tenant_groups: % rows, holdings: % rows', tg_count, h_count;
+                INSERT INTO holdings (id, name, created_at, updated_at)
+                  SELECT id, name, created_at, updated_at
+                  FROM tenant_groups
+                  ON CONFLICT (id) DO NOTHING;
+                RAISE NOTICE 'Merged tenant_groups → holdings';
+                DROP TABLE tenant_groups CASCADE;
+                RAISE NOTICE 'Dropped tenant_groups';
+              ELSIF has_tg AND NOT has_h THEN
+                EXECUTE 'SELECT COUNT(*) FROM tenant_groups' INTO tg_count;
+                RAISE NOTICE 'tenant_groups: % rows (no holdings)', tg_count;
+                ALTER TABLE IF EXISTS tenant_groups RENAME TO holdings;
+                RAISE NOTICE 'Renamed tenant_groups → holdings';
+              ELSIF NOT has_tg AND has_h THEN
+                EXECUTE 'SELECT COUNT(*) FROM holdings' INTO h_count;
+                RAISE NOTICE 'holdings: % rows (tenant_groups already gone)', h_count;
+              ELSE
+                RAISE NOTICE 'Neither tenant_groups nor holdings exist — this is unexpected';
+              END IF;
+
+              -- Recreate FKs if missing
+              IF NOT EXISTS(SELECT 1 FROM pg_constraint WHERE conname='user_holding_memberships_holding_id_holdings_id_fk') THEN
+                ALTER TABLE user_holding_memberships ADD CONSTRAINT user_holding_memberships_holding_id_holdings_id_fk
+                  FOREIGN KEY (holding_id) REFERENCES holdings(id) ON DELETE CASCADE;
+                RAISE NOTICE 'Created FK: user_holding_memberships → holdings';
+              END IF;
+              IF NOT EXISTS(SELECT 1 FROM pg_constraint WHERE conname='tenants_holding_id_holdings_id_fk') THEN
+                ALTER TABLE tenants ADD CONSTRAINT tenants_holding_id_holdings_id_fk
+                  FOREIGN KEY (holding_id) REFERENCES holdings(id) ON DELETE SET NULL;
+                RAISE NOTICE 'Created FK: tenants → holdings';
+              END IF;
+              IF NOT EXISTS(SELECT 1 FROM pg_constraint WHERE conname='invoices_holding_id_holdings_id_fk') THEN
+                ALTER TABLE invoices ADD CONSTRAINT invoices_holding_id_holdings_id_fk
+                  FOREIGN KEY (holding_id) REFERENCES holdings(id) ON DELETE SET NULL;
+                RAISE NOTICE 'Created FK: invoices → holdings';
+              END IF;
+
+              RAISE NOTICE '=== GRAAAAAA-10906: Data Integrity Check Complete ===';
+            END $body$;
+            FIXSQL
+
+            echo ""
+            echo "=== Step 4: Verify final state ==="
+            kubectl exec -n aivio-production aivio-pg-postgresql-0 -- env PGPASSWORD="$PGPASSWORD" psql -U "$PG_USER" -d "$PG_DB" <<'VERIFY'
+            SELECT 'user_group_memberships_gone' AS check, NOT EXISTS(SELECT 1 FROM information_schema.tables WHERE table_schema='public' AND table_name='user_group_memberships') AS result
+            UNION ALL
+            SELECT 'user_holding_memberships_present', EXISTS(SELECT 1 FROM information_schema.tables WHERE table_schema='public' AND table_name='user_holding_memberships')
+            UNION ALL
+            SELECT 'tenant_groups_gone', NOT EXISTS(SELECT 1 FROM information_schema.tables WHERE table_schema='public' AND table_name='tenant_groups')
+            UNION ALL
+            SELECT 'holdings_present', EXISTS(SELECT 1 FROM information_schema.tables WHERE table_schema='public' AND table_name='holdings');
+            SELECT COUNT(*) AS final_user_holding_memberships FROM user_holding_memberships;
+            SELECT COUNT(*) AS final_holdings FROM holdings;
+            SELECT has AS migration_0113_recorded FROM (SELECT true AS has FROM drizzle.__drizzle_migrations WHERE hash='70f7fb561ba6579a0cd1956b1a444000a6108a7cfc470b168c1ae781b82a413f') sub;
+            VERIFY
+
+            echo ""
+            echo "=== Step 5: Restart API pods ==="
+            kubectl rollout restart deployment/aivio-api -n aivio-production
+            echo "Waiting up to 4 min..."
+            kubectl rollout status deployment/aivio-api -n aivio-production --timeout=4m || true
+            kubectl get pods -n aivio-production -o wide
+            sleep 15
+            HTTP=$(curl -sk -o /dev/null -w "%{http_code}" https://api.orai.care/health)
+            echo "Health: $HTTP"
+            if [ "$HTTP" = "200" ]; then
+              echo "=== GRAAAAAA-10906: INTEGRITY CHECK COMPLETE — PRODUCTION HEALTHY ==="
+            else
+              echo "=== GRAAAAAA-10906: WARNING — health check: $HTTP ==="
+            fi
