@@ -326,6 +326,43 @@ jobs:
           fi
           k6 version
 
+      - name: Warmup — wait for staging pods to be fully ready
+        if: success()
+        run: |
+          echo "🔍 Waiting for staging pods to be fully ready and responsive..."
+          WARMUP_START=$(date +%s)
+          WARMUP_TIMEOUT=120
+          while true; do
+            CURRENT=$(date +%s)
+            ELAPSED=$((CURRENT - WARMUP_START))
+            if [ $ELAPSED -ge $WARMUP_TIMEOUT ]; then
+              echo "❌ Warmup timeout after ${WARMUP_TIMEOUT}s"
+              exit 1
+            fi
+            HEALTHZ_OK=false
+            ROOT_OK=false
+            HEALTHZ_START=$(date +%s%3N)
+            HEALTHZ_STATUS=$(curl -sf -o /dev/null -w "%{http_code}" --max-time 5 https://staging.orai.care/healthz 2>/dev/null || echo "000")
+            HEALTHZ_END=$(date +%s%3N)
+            HEALTHZ_LATENCY=$((HEALTHZ_END - HEALTHZ_START))
+            ROOT_STATUS=$(curl -sf -o /dev/null -w "%{http_code}" --max-time 5 https://staging.orai.care 2>/dev/null || echo "000")
+            ROOT_END=$(date +%s%3N)
+            ROOT_LATENCY=$((ROOT_END - HEALTHZ_START))
+            if [ "$HEALTHZ_STATUS" = "200" ] && [ $HEALTHZ_LATENCY -lt 500 ]; then
+              HEALTHZ_OK=true
+            fi
+            if [ "$ROOT_STATUS" = "200" ] || [ "$ROOT_STATUS" = "307" ]; then
+              ROOT_OK=true
+            fi
+            echo "  [${ELAPSED}s] /healthz: ${HEALTHZ_STATUS} (${HEALTHZ_LATENCY}ms) | /: ${ROOT_STATUS} (${ROOT_LATENCY}ms)"
+            if [ "$HEALTHZ_OK" = true ] && [ "$ROOT_OK" = true ]; then
+              echo "✅ Pods are warm and responsive"
+              break
+            fi
+            sleep 5
+          done
+          echo "✅ Warmup completed successfully"
+
       - name: k6 Smoke Test (p95 < 500ms, Error Rate < 1%)
         if: success()
         run: |
