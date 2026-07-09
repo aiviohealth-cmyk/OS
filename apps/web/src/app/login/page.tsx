@@ -6,7 +6,7 @@ import { login } from "@/lib/api/auth";
 import { getDefaultRouteForRole, setStoredUser } from "@/lib/auth";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { type FormEvent, Suspense, useState, useEffect } from "react";
+import { type FormEvent, Suspense, useState, useEffect, useRef } from "react";
 import styles from "./login.module.css";
 
 const COMPOSITE_ID_REGEX = /^\d+:\d+$/;
@@ -33,6 +33,22 @@ function LoginForm() {
   const [isWebAuthnAvailable, setIsWebAuthnAvailable] = useState(false);
   const [locale, setLocale] = useState("de");
   const [touched, setTouched] = useState(false);
+  const identifierRef = useRef<HTMLInputElement>(null);
+  const passwordRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    const handleFocus = (e: FocusEvent) => {
+      const target = e.target as HTMLInputElement;
+      if (target.name === "email" && identifierRef.current) {
+        setIdentifier(target.value);
+      }
+      if (target.name === "password" && passwordRef.current) {
+        setPassword(target.value);
+      }
+    };
+    document.addEventListener("focus", handleFocus, true);
+    return () => document.removeEventListener("focus", handleFocus, true);
+  }, []);
 
   function validateIdentifier(): string | null {
     if (!identifier) return null;
@@ -269,7 +285,7 @@ function LoginForm() {
               </div>
             )}
 
-            <form className={styles["auth-form"]} onSubmit={handleSubmit}>
+            <form className={styles["auth-form"]} onSubmit={handleSubmit} method="post">
               {/* Email/ID Field */}
               <div className={styles["field"]}>
                 <div className={styles["field-label-row"]}>
@@ -280,8 +296,10 @@ function LoginForm() {
                 <div className={styles["input-wrap"]}>
                   <input
                     id="identifier"
+                    ref={identifierRef}
+                    name="email"
                     type="text"
-                    autoComplete="email"
+                    autoComplete="email username"
                     required
                     value={identifier}
                     onChange={(e) => setIdentifier(e.target.value)}
@@ -316,6 +334,8 @@ function LoginForm() {
                 <div className={styles["input-wrap"]}>
                   <input
                     id="password"
+                    ref={passwordRef}
+                    name="password"
                     type={showPassword ? "text" : "password"}
                     autoComplete="current-password"
                     required
