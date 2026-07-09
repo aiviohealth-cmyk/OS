@@ -8,9 +8,13 @@ on:
         required: false
         default: ''
       branch:
-        description: 'Branch to update baselines on (defaults to develop)'
+        description: 'Branch to generate baselines on and push to (default: develop)'
         required: false
         default: 'develop'
+      create_pr:
+        description: 'Create a PR after update instead of pushing directly (true/false)'
+        required: false
+        default: 'false'
 
 env:
   NODE_VERSION: "24"
@@ -22,7 +26,6 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
-      pull-requests: write
     container:
       image: mcr.microsoft.com/playwright:v1.59.1-jammy
       options: --ipc=host --user=root
@@ -30,8 +33,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.event.inputs.branch || 'develop' }}
-          token: ${{ secrets.PLATFORM_PAT || secrets.GITHUB_TOKEN }}
-          fetch-depth: 0
+          token: ${{ secrets.GITHUB_TOKEN }}
 
       - uses: pnpm/action-setup@v4
         with:
@@ -45,9 +47,6 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Update snapshots
-        # PLAYWRIGHT_BASE_URL=staging → playwright-visual.config.ts skips webServer.
-        # Tests run directly against staging.orai.care; no local dev server needed.
-        # Avoids CORS rejections that occur when localhost:3000 calls staging API.
         run: |
           ROUTES="${{ github.event.inputs.routes }}"
           CMD="pnpm --filter=web exec playwright test \
@@ -60,20 +59,38 @@ jobs:
           eval "$CMD"
         env:
           CI: "true"
-          PLAYWRIGHT_BASE_URL: "https://staging.orai.care"
+          PLAYWRIGHT_BASE_URL: https://staging.orai.care
           PLAYWRIGHT_BROWSERS_PATH: /ms-playwright
+          NEXT_PUBLIC_API_URL: https://staging.orai.care/api
 
-      - name: Commit and push baselines
-        if: always()
+      - name: Push baselines directly to branch
+        if: ${{ github.event.inputs.create_pr != 'true' }}
         run: |
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
-          git config user.name "aiviohealth-cmyk[bot]"
-          git config user.email "aiviohealth-cmyk[bot]@users.noreply.github.com"
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
           git add apps/web/tests/visual/snapshots/
-          if git diff --staged --quiet; then
-            echo "No new baselines generated."
-          else
-            git commit -m "chore: update VRT baselines (run ${{ github.run_id }})"
-            git push origin HEAD:${{ github.event.inputs.branch || 'develop' }}
-            echo "Baselines committed and pushed to ${{ github.event.inputs.branch || 'develop' }}"
-          fi
+          git diff --staged --quiet || git commit -m "chore: update VRT baselines (run ${{ github.run_id }})"
+          git push origin HEAD:${{ github.event.inputs.branch || 'develop' }}
+
+      - name: Create PR with updated baselines
+        if: ${{ github.event.inputs.create_pr == 'true' }}
+        uses: peter-evans/create-pull-request@v5
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          commit-message: 'chore: update VRT baselines (run ${{ github.run_id }})'
+          title: '[VRT] Update baselines — ${{ github.run_id }}'
+          body: |
+            ## VRT Baseline Update
+
+            Automated baseline update triggered via workflow_dispatch.
+
+            **Run:** ${{ github.run_id }}
+            **Triggered by:** @${{ github.actor }}
+            **Source branch:** `${{ github.event.inputs.branch || 'develop' }}`
+            **Specs updated:** `${{ github.event.inputs.routes || 'all' }}`
+
+            ⚠️ **Review the screenshot diffs before merging** — ensure the new baselines reflect intentional UI changes, not regressions.
+          branch: chore/vrt-baseline-update-${{ github.run_id }}
+          base: develop
+          labels: vrt,chore
