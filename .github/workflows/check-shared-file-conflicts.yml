@@ -1,0 +1,27 @@
+name: Check Shared-File Conflicts
+
+# GRAAAAAA-10525: Advisory check for parallel PR conflicts on shared layout files.
+# Posts a warning comment when another open PR touches the same shared file(s).
+# CODEOWNERS is the real enforcement gate — this workflow adds visibility.
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  pull-requests: write
+  contents: read
+
+jobs:
+  shared-file-conflict-check:
+    name: Shared file conflict check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Check for parallel PR conflicts on shared files
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: node .github/scripts/check-shared-conflicts.mjs
