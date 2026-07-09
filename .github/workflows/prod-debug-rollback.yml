@@ -1,17 +1,69 @@
 name: Production Pod Logs (Debug)
 
+# GRAAAAAA-10963: Default action is logs-only. Rollback requires explicit opt-in.
+# Incident 2026-07-09: auto-rollback at 10:42 worsened CrashLoop → this guards against repeat.
 on:
   workflow_dispatch:
+    inputs:
+      action:
+        description: 'Action to perform'
+        required: false
+        default: 'logs-only'
+        type: choice
+        options:
+          - logs-only
+          - rollback
 
 env:
   DEPLOY_HOST: 178.104.244.149
 
 jobs:
-  get-logs:
-    name: Get aivio-api crash logs + rollback
+  collect-logs:
+    name: Collect pod logs (read-only)
     runs-on: ubuntu-latest
     steps:
-      - name: Get crash logs, rollback to working image, fix secret
+      - name: Get pod status and crash logs
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ env.DEPLOY_HOST }}
+          username: root
+          key: ${{ secrets.PROD_SSH_KEY }}
+          timeout: 60s
+          command_timeout: 120s
+          script: |
+            export KUBECONFIG=/etc/rancher/k3s/k3s.yaml
+
+            echo "=== Pod status — aivio-production ==="
+            kubectl get pods -n aivio-production -l app=aivio-api -o wide
+
+            echo ""
+            echo "=== Deployment rollout history ==="
+            kubectl rollout history deployment/aivio-api -n aivio-production
+
+            echo ""
+            echo "=== Pod logs (current + previous containers) ==="
+            for pod in $(kubectl get pods -n aivio-production -l app=aivio-api -o jsonpath="{.items[*].metadata.name}"); do
+              echo "--- $pod (current) ---"
+              kubectl logs "$pod" -n aivio-production --tail=80 2>/dev/null || echo "No current logs"
+              echo "--- $pod (previous container) ---"
+              kubectl logs "$pod" -n aivio-production --previous --tail=80 2>/dev/null || echo "No previous logs"
+            done
+
+            echo ""
+            echo "=== Events (last 30 min) ==="
+            kubectl get events -n aivio-production --sort-by='.lastTimestamp' | tail -30
+
+            echo ""
+            echo "=== Health check (read-only) ==="
+            curl -sk -o /dev/null -w "HTTP Status: %{http_code}\n" https://api.orai.care/health || echo "Health check failed"
+
+  rollback:
+    name: Execute rollback (manual opt-in only)
+    runs-on: ubuntu-latest
+    needs: collect-logs
+    if: ${{ github.event.inputs.action == 'rollback' }}
+    steps:
+      - name: Fix pull secret and rollback aivio-api
         uses: appleboy/ssh-action@v1
         env:
           GHCR_TOKEN: ${{ secrets.PLATFORM_PAT }}
@@ -27,43 +79,29 @@ jobs:
             set -e
             export KUBECONFIG=/etc/rancher/k3s/k3s.yaml
 
-            echo "=== 1. Fix GHCR pull secret with PLATFORM_PAT ==="
+            echo "=== Fix GHCR pull secret with PLATFORM_PAT ==="
             kubectl create secret docker-registry ghcr-pull-secret \
               --docker-server=ghcr.io \
               --docker-username="${GHCR_USER}" \
               --docker-password="${GHCR_TOKEN}" \
               -n aivio-production \
               --dry-run=client -o yaml | kubectl apply -f -
-            echo "Pull secret updated with PLATFORM_PAT"
+            echo "Pull secret updated"
 
             echo ""
-            echo "=== 2. Get crash logs from CrashLoopBackOff pod ==="
-            CRASH_POD=$(kubectl get pods -n aivio-production -o jsonpath="{.items[?(@.status.phase=='Running' || @.status.containerStatuses[0].state.waiting.reason=='CrashLoopBackOff')].metadata.name}" | tr ' ' '\n' | grep aivio-api | head -1)
-            echo "Checking all API pods:"
-            kubectl get pods -n aivio-production -l app=aivio-api -o wide
-            echo ""
-            echo "=== Pod logs (previous container) ==="
-            for pod in $(kubectl get pods -n aivio-production -l app=aivio-api -o jsonpath="{.items[*].metadata.name}"); do
-              echo "--- Logs for $pod ---"
-              kubectl logs "$pod" -n aivio-production --previous --tail=50 2>/dev/null || \
-              kubectl logs "$pod" -n aivio-production --tail=50 2>/dev/null || \
-              echo "No logs available for $pod"
-            done
-
-            echo ""
-            echo "=== 3. Rollback aivio-api to previous ReplicaSet ==="
+            echo "=== Rollback aivio-api to previous ReplicaSet ==="
             kubectl rollout undo deployment/aivio-api -n aivio-production
             echo "Rollback triggered"
 
             echo ""
-            echo "=== 4. Wait for rollout (3 min) ==="
+            echo "=== Wait for rollout (3 min) ==="
             kubectl rollout status deployment/aivio-api -n aivio-production --timeout=3m || true
 
             echo ""
-            echo "=== 5. Pod status after rollback ==="
+            echo "=== Pod status after rollback ==="
             kubectl get pods -n aivio-production -o wide
 
             echo ""
-            echo "=== 6. Health check ==="
+            echo "=== Health check after rollback ==="
             sleep 15
-            curl -sk -o /dev/null -w "HTTP Status: %{http_code}\n" https://api.orai.care/health || echo "Health check above"
+            curl -sk -o /dev/null -w "HTTP Status: %{http_code}\n" https://api.orai.care/health || echo "Health check failed"
