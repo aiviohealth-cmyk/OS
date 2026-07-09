@@ -266,10 +266,48 @@ jobs:
             apps/web/playwright-report/
           retention-days: 14
 
+  auth-smoke-staging:
+    name: Auth Smoke — Staging Login Gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    container:
+      image: mcr.microsoft.com/playwright:v1.59.1-jammy
+      options: --ipc=host --user=root
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: ${{ env.PNPM_VERSION }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Run auth smoke test against staging
+        run: pnpm --filter=web exec playwright test e2e/auth-smoke.spec.ts --project=chromium --reporter=github
+        env:
+          CI: "true"
+          PLAYWRIGHT_BASE_URL: "https://staging.orai.care"
+          PLAYWRIGHT_BROWSERS_PATH: /ms-playwright
+          TEST_EMAIL: "gf@aivio.test"
+          TEST_PASSWORD: ${{ secrets.GF_TEST_PASSWORD }}
+
+      - name: Upload report on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: auth-smoke-report-${{ github.run_id }}
+          path: apps/web/playwright-report/
+          retention-days: 7
+
   notify-paperclip:
     name: Notify Paperclip
     runs-on: ubuntu-latest
-    needs: [lint-and-typecheck, test, build, playwright-e2e, visual-regression]
+    needs: [lint-and-typecheck, test, build, playwright-e2e, visual-regression, auth-smoke-staging]
     if: ${{ !cancelled() && inputs.waiting_issue_id != '' }}
     steps:
       - name: Check secrets availability
@@ -300,7 +338,8 @@ jobs:
           if [ "${{ needs.test.result }}" = "success" ] && \
              [ "${{ needs.build.result }}" = "success" ] && \
              [ "${{ needs.playwright-e2e.result }}" = "success" ] && \
-             [ "${{ needs.visual-regression.result }}" = "success" ]; then
+             [ "${{ needs.visual-regression.result }}" = "success" ] && \
+             [ "${{ needs.auth-smoke-staging.result }}" = "success" ]; then
             CI_STATUS="succeeded"
           else
             CI_STATUS="failed"
@@ -319,7 +358,7 @@ jobs:
   notify-paperclip-failure:
     name: Notify Paperclip — CI Failure
     runs-on: ubuntu-latest
-    needs: [lint-and-typecheck, test, build, playwright-e2e, visual-regression]
+    needs: [lint-and-typecheck, test, build, playwright-e2e, visual-regression, auth-smoke-staging]
     # Fires on CI failure for branch push/PR events (i.e. no waiting_issue_id via workflow_dispatch).
     # The notify-paperclip job above already handles failure for workflow_dispatch runs.
     # This job prevents zombie-blocked Paperclip issues when CI fails on agent-pushed branches.
@@ -359,6 +398,7 @@ jobs:
           [ "${{ needs.build.result }}" = "failure" ] && FAILED_JOBS="${FAILED_JOBS}build,"
           [ "${{ needs.playwright-e2e.result }}" = "failure" ] && FAILED_JOBS="${FAILED_JOBS}playwright-e2e,"
           [ "${{ needs.visual-regression.result }}" = "failure" ] && FAILED_JOBS="${FAILED_JOBS}visual-regression,"
+          [ "${{ needs.auth-smoke-staging.result }}" = "failure" ] && FAILED_JOBS="${FAILED_JOBS}auth-smoke-staging,"
           FAILED_JOBS="${FAILED_JOBS%,}"
 
           PR_NUMBER="${{ github.event.pull_request.number }}"
