@@ -17,6 +17,7 @@ Fixes: <!-- GRAAAAAA-XXXX -->
 - [ ] Staging verified via Screenshot oder persönliche Inspektion auf `staging.orai.care`
 - [ ] Alle visuellen Bugs aus dem Issue-Ticket auf Staging **sichtbar behoben** (nicht nur "Code geändert")
 - [ ] Keine Regressions in verwandten UI-Bereichen geprüft
+- [ ] Nach Board-Staging-Abnahme: VRT-Baselines aktualisiert (`./scripts/update-vrt-baselines.sh`) und als separater PR gemergt **bevor** weitere Feature-PRs gemergt werden
 
 ### Für Backend-Änderungen
 

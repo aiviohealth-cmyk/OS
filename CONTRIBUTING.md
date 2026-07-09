@@ -148,3 +148,44 @@ node scripts/check-migration-idempotency.mjs --all
 ```
 
 This reports violations as warnings without failing (for informational use only).
+
+---
+
+## VRT Baseline Maintenance
+
+Visual Regression Tests (VRT) compare screenshots against stored baselines. When the board approves a staging stand, the baselines must be updated immediately — before any other feature PRs are merged.
+
+### What is a "Board-approved Staging Stand"?
+
+One of the following:
+
+1. **Board comment:** The Board user posts an explicit approval comment on the active staging issue (e.g. "Sieht gut aus, freigegeben" or "approved"). This is the primary trigger.
+2. **CEO creates issue:** CEO creates a Paperclip issue titled "VRT-Baselines aktualisieren" assigned to FrontendEngineer. This happens when the board approval comes through a channel where the trigger must be made explicit.
+
+### Update process (FrontendEngineer executes — CTO merges immediately)
+
+```bash
+# Trigger the GitHub Actions workflow (preferred — creates PR automatically)
+./scripts/update-vrt-baselines.sh
+
+# Or target a single spec:
+./scripts/update-vrt-baselines.sh login.spec.ts
+```
+
+The script dispatches the `update-vrt-baselines.yml` workflow, which:
+- Runs playwright against `https://staging.orai.care` (the approved stand)
+- Overwrites the snapshot files in `apps/web/tests/visual/snapshots/`
+- Opens a PR to `develop` automatically
+
+**FrontendEngineer** opens the PR and sets it to `in_review` with CTO as assignee.  
+**CTO** merges this PR immediately — highest priority, no CI wait required beyond green.
+
+### Timing is critical
+
+The VRT update PR must land on `develop` **before** any subsequent feature PR is merged. After the VRT commit, all open branches are outdated and must rebase — this is intentional (Rebase-Gate). Skipping the VRT update causes false-positive failures on the next CI run.
+
+### Why this matters
+
+Stale baselines accumulate drift. After several board approvals without baseline updates, VRT diffs stop being meaningful signals. The PR template checkbox enforces this discipline per-merge.
+
+See also: `.github/workflows/update-vrt-baselines.yml` for full workflow definition.
