@@ -1,0 +1,65 @@
+name: Production Emergency Fix (GRAAAAAA-10571)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: read
+
+env:
+  DEPLOY_HOST: 178.104.244.149
+
+jobs:
+  emergency-fix:
+    name: Fix ghcr-pull-secret + restart API pods
+    runs-on: ubuntu-latest
+    steps:
+      - name: Create persistent GHCR pull secret and restart pods
+        uses: appleboy/ssh-action@v1
+        env:
+          GHCR_TOKEN: ${{ secrets.PLATFORM_PAT }}
+          GHCR_USER: aiviohealth-cmyk
+        with:
+          host: ${{ env.DEPLOY_HOST }}
+          username: root
+          key: ${{ secrets.PROD_SSH_KEY }}
+          envs: GHCR_TOKEN,GHCR_USER
+          timeout: 60s
+          command_timeout: 240s
+          script: |
+            set -e
+            export KUBECONFIG=/etc/rancher/k3s/k3s.yaml
+
+            echo "=== GRAAAAAA-10571: Fix ghcr-pull-secret with persistent PLATFORM_PAT ==="
+
+            kubectl create secret docker-registry ghcr-pull-secret \
+              --docker-server=ghcr.io \
+              --docker-username="${GHCR_USER}" \
+              --docker-password="${GHCR_TOKEN}" \
+              -n aivio-production \
+              --dry-run=client -o yaml | kubectl apply -f -
+
+            echo "Secret created/updated with persistent PAT in aivio-production"
+
+            echo ""
+            echo "=== Rollout restart to pick up new secret ==="
+            kubectl rollout restart deployment/aivio-api -n aivio-production || true
+            kubectl rollout restart deployment/aivio-web -n aivio-production || true
+
+            echo "Waiting for rollout (3 min max)..."
+            kubectl rollout status deployment/aivio-api -n aivio-production --timeout=3m || true
+
+            echo ""
+            echo "=== Running DB migrations ==="
+            kubectl exec -n aivio-production deployment/aivio-api -- \
+              node packages/db/dist/migrate.js 2>&1 || echo "Migration step failed or pod not ready yet"
+
+            echo ""
+            echo "=== Pod status after restart ==="
+            kubectl get pods -n aivio-production -o wide
+
+            echo ""
+            echo "=== Health check ==="
+            sleep 10
+            curl -sk -o /dev/null -w "HTTP Status: %{http_code}\n" https://api.orai.care/health || echo "Still not up"
