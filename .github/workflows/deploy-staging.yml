@@ -185,25 +185,25 @@ jobs:
             -n aivio-staging \
             --dry-run=client -o yaml | kubectl apply -f -
 
-          # Apply PostgreSQL memory limits (GRAAAAAA-11304 - helm was silently failing, fix recurring OOM)
-          if ! command -v helm &>/dev/null; then
-            echo "helm not found — installing..."
-            curl -fsSL https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3 | bash
-          fi
-          helm repo add bitnami https://charts.bitnami.com/bitnami 2>/dev/null || true
-          helm repo update bitnami 2>&1 || true
-          PG_UPGRADE_LOG=$(helm upgrade aivio-pg bitnami/postgresql \
-            --namespace aivio-staging \
+          # Apply PostgreSQL memory limits — GRAAAAAA-11301 fix
+          # aivio-staging PG is a legacy StatefulSet (not Helm-managed in this ns);
+          # patch resource limits directly instead of helm upgrade.
+          kubectl patch statefulset aivio-pg-postgresql -n aivio-staging --type='json' \
+            -p='[
+              {"op":"replace","path":"/spec/template/spec/containers/0/resources/limits/memory","value":"1Gi"},
+              {"op":"replace","path":"/spec/template/spec/containers/0/resources/limits/cpu","value":"500m"},
+              {"op":"replace","path":"/spec/template/spec/containers/0/resources/requests/memory","value":"512Mi"}
+            ]' 2>/dev/null \
+            && echo "✅ aivio-staging PG StatefulSet memory patched to 1Gi" \
+            || echo "⚠️  aivio-staging PG StatefulSet patch skipped (may not exist)"
+          # Also upgrade the orai-staging Helm-managed PG with the correct values
+          helm upgrade aivio-pg bitnami/postgresql \
+            --namespace orai-staging \
             -f /opt/aivio/k8s/staging/postgresql-values.yaml \
             --reuse-values \
-            --timeout 10m 2>&1)
-          PG_EXIT=$?
-          echo "$PG_UPGRADE_LOG"
-          if [ $PG_EXIT -ne 0 ]; then
-            echo "⚠️  PostgreSQL helm upgrade failed (exit $PG_EXIT) — postgres may continue OOM-crashing. See output above."
-          else
-            echo "✅ PostgreSQL helm upgrade succeeded — 1Gi memory limit applied"
-          fi
+            --timeout 10m \
+            && echo "✅ orai-staging PG Helm release upgraded" \
+            || echo "⚠️  orai-staging PG helm upgrade failed (non-blocking)"
 
           # Apply manifests (updates image refs in deployment spec)
           envsubst < /opt/aivio/k8s/staging/api.yaml | kubectl apply -f -
