@@ -2,6 +2,7 @@
 
 import { LockIcon } from "@/components/ui/LockIcon";
 import { ToggleSwitch } from "@/components/ui/ToggleSwitch";
+import { OraiDatePicker } from "@/components/ui/OraiDatePicker";
 import { useStaff } from "@/hooks/useStaff";
 import {
   type AvailabilityEntry,
@@ -809,15 +810,17 @@ function AddAvailabilityModal({
         <h3 className="text-lg font-semibold text-gray-900">Verfügbarkeit hinzufügen</h3>
 
         <div className="space-y-3">
-          <label className="block">
-            <span className="text-sm font-medium text-gray-700">Datum</span>
-            <input
-              type="date"
-              value={form.availabilityDate}
-              onChange={(e) => setForm((f) => ({ ...f, availabilityDate: e.target.value }))}
-              className="mt-1 w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500"
-            />
-          </label>
+          <OraiDatePicker
+            label="Datum"
+            value={form.availabilityDate ? new Date(form.availabilityDate) : null}
+            onChange={(date) =>
+              setForm((f) => ({
+                ...f,
+                availabilityDate: date ? date.toISOString().split("T")[0]! : "",
+              }))
+            }
+            placeholder="TT.MM.JJJJJ"
+          />
 
           <label className="block">
             <span className="text-sm font-medium text-gray-700">Typ</span>
@@ -978,26 +981,23 @@ function VacationRequestModal({
         )}
 
         <div className="space-y-3">
-          <label className="block">
-            <span className="text-sm font-medium text-gray-700">Erster Tag</span>
-            <input
-              type="date"
-              value={form.startDate}
-              onChange={(e) => setForm((f) => ({ ...f, startDate: e.target.value }))}
-              className="mt-1 w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500"
-            />
-          </label>
+          <OraiDatePicker
+            label="Erster Tag"
+            value={form.startDate ? new Date(form.startDate) : null}
+            onChange={(date) =>
+              setForm((f) => ({ ...f, startDate: date ? date.toISOString().split("T")[0]! : "" }))
+            }
+            placeholder="TT.MM.JJJJJ"
+          />
 
-          <label className="block">
-            <span className="text-sm font-medium text-gray-700">Letzter Tag</span>
-            <input
-              type="date"
-              value={form.endDate}
-              onChange={(e) => setForm((f) => ({ ...f, endDate: e.target.value }))}
-              min={form.startDate}
-              className="mt-1 w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500"
-            />
-          </label>
+          <OraiDatePicker
+            label="Letzter Tag"
+            value={form.endDate ? new Date(form.endDate) : null}
+            onChange={(date) =>
+              setForm((f) => ({ ...f, endDate: date ? date.toISOString().split("T")[0]! : "" }))
+            }
+            placeholder="TT.MM.JJJJJ"
+          />
 
           <label className="block">
             <span className="text-sm font-medium text-gray-700">Notiz (optional)</span>
@@ -1170,15 +1170,17 @@ function AddTerminModal({
         <h3 className="text-lg font-semibold text-gray-900">Privaten Termin hinzufügen</h3>
 
         <div className="space-y-3">
-          <label className="block">
-            <span className="text-sm font-medium text-gray-700">Datum</span>
-            <input
-              type="date"
-              value={form.appointmentDate}
-              onChange={(e) => setForm((f) => ({ ...f, appointmentDate: e.target.value }))}
-              className="mt-1 w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500"
-            />
-          </label>
+          <OraiDatePicker
+            label="Datum"
+            value={form.appointmentDate ? new Date(form.appointmentDate) : null}
+            onChange={(date) =>
+              setForm((f) => ({
+                ...f,
+                appointmentDate: date ? date.toISOString().split("T")[0]! : "",
+              }))
+            }
+            placeholder="TT.MM.JJJJJ"
+          />
 
           <ToggleSwitch
             checked={form.allDay}

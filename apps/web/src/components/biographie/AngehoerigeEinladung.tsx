@@ -1,5 +1,6 @@
 "use client";
 
+import { OraiDatePicker } from "@/components/ui/OraiDatePicker";
 import { useToast } from "@/components/ui/Toaster";
 import { useState } from "react";
 
@@ -13,6 +14,7 @@ interface AngehoerigeEinladungProps {
 export function AngehoerigeEinladung({ patientId, onClose }: AngehoerigeEinladungProps) {
   const [email, setEmail] = useState("");
   const [consentDate, setConsentDate] = useState("");
+  const [consentDateValue, setConsentDateValue] = useState<Date | null>(null);
   const [role, setRole] = useState<ContactRole>("family");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -149,15 +151,18 @@ export function AngehoerigeEinladung({ patientId, onClose }: AngehoerigeEinladun
         </div>
 
         <div className="mb-4">
-          <label htmlFor="consent-date" className="block text-sm font-medium text-gray-700 mb-2">
-            Consent-Datum
-          </label>
-          <input
-            id="consent-date"
-            type="date"
-            value={consentDate}
-            onChange={(e) => setConsentDate(e.target.value)}
-            className="w-full rounded-md border-gray-300 shadow-sm focus:border-[var(--brand-ink)] focus:ring-[var(--brand-ink)] text-sm"
+          <OraiDatePicker
+            label="Consent-Datum"
+            value={consentDateValue}
+            onChange={(date) => {
+              if (date) {
+                setConsentDateValue(date);
+                setConsentDate(date.toISOString().slice(0, 10));
+              } else {
+                setConsentDateValue(null);
+                setConsentDate("");
+              }
+            }}
           />
           <p className="text-xs text-gray-500 mt-1">
             Datum der Einwilligung des Klienten zur Datenfreigabe

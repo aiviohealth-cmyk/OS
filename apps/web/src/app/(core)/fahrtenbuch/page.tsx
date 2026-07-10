@@ -3,6 +3,7 @@
 import { Button } from "@/components/atoms/Button";
 import { Input } from "@/components/atoms/Input";
 import { Select } from "@/components/atoms/Select";
+import { OraiDatePicker } from "@/components/ui/OraiDatePicker";
 import { DisclaimerBanner } from "@/components/fahrtenbuch/DisclaimerBanner";
 import { DisclaimerModal } from "@/components/fahrtenbuch/DisclaimerModal";
 import { LogbookEntryCard } from "@/components/fahrtenbuch/LogbookEntryCard";
@@ -22,6 +23,8 @@ export default function FahrtenbuchPage() {
     vehicleId: "",
     status: "",
   });
+  const [startDateTime, setStartDateTime] = useState<Date | null>(null);
+  const [endDateTime, setEndDateTime] = useState<Date | null>(null);
 
   useEffect(() => {
     fetchEntries();
@@ -96,17 +99,23 @@ export default function FahrtenbuchPage() {
             )}
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <Input
+            <OraiDatePicker
               label="Von"
-              type="date"
-              value={filters.startDate}
-              onChange={(e) => handleFilterChange("startDate", e.target.value)}
+              value={startDateTime}
+              onChange={(date) => {
+                if (date) {
+                  setFilters((prev) => ({ ...prev, startDate: date.toISOString() }));
+                }
+              }}
             />
-            <Input
+            <OraiDatePicker
               label="Bis"
-              type="date"
-              value={filters.endDate}
-              onChange={(e) => handleFilterChange("endDate", e.target.value)}
+              value={endDateTime}
+              onChange={(date) => {
+                if (date) {
+                  setFilters((prev) => ({ ...prev, endDate: date.toISOString() }));
+                }
+              }}
             />
             <Input
               label="Fahrzeug-ID"

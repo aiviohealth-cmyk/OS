@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { OraiDatePicker } from "@/components/ui/OraiDatePicker";
 import { getDementiaProfile, saveDementiaProfile } from "@/lib/api/dementia";
 import type { DementiaProfile } from "@/types/dementia";
 import { useToast } from "@/components/ui/Toaster";
@@ -13,8 +14,10 @@ interface DemenzbogenFormProps {
 export function DemenzbogenForm({ clientId, onSuccess }: DemenzbogenFormProps) {
   const [cognitiveScore, setScore] = useState<number>(0);
   const [assessmentDate, setAssessmentDate] = useState<string>("");
+  const [assessmentDateValue, setAssessmentDateValue] = useState<Date | null>(null);
   const [biographyData, setBiographyData] = useState<string>("");
   const [nextAssessmentDate, setNextAssessmentDate] = useState<string>("");
+  const [nextAssessmentDateValue, setNextAssessmentDateValue] = useState<Date | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
   const toast = useToast();
@@ -92,16 +95,15 @@ export function DemenzbogenForm({ clientId, onSuccess }: DemenzbogenFormProps) {
       </div>
 
       <div className="space-y-2">
-        <label htmlFor="assessmentDate" className="text-sm font-semibold text-gray-700 block">
-          Erhebungsdatum
-        </label>
-        <input
-          id="assessmentDate"
-          type="date"
-          value={assessmentDate}
-          onChange={(e) => setAssessmentDate(e.target.value)}
-          className="w-full md:w-48 px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-[var(--brand-ink)]"
-          required
+        <OraiDatePicker
+          label="Erhebungsdatum"
+          value={assessmentDateValue}
+          onChange={(date) => {
+            if (date) {
+              setAssessmentDateValue(date);
+              setAssessmentDate(date.toISOString().slice(0, 10));
+            }
+          }}
         />
       </div>
 
@@ -120,16 +122,15 @@ export function DemenzbogenForm({ clientId, onSuccess }: DemenzbogenFormProps) {
       </div>
 
       <div className="space-y-2">
-        <label htmlFor="nextAssessmentDate" className="text-sm font-semibold text-gray-700 block">
-          Nächstes Assessment
-        </label>
-        <input
-          id="nextAssessmentDate"
-          type="date"
-          value={nextAssessmentDate}
-          onChange={(e) => setNextAssessmentDate(e.target.value)}
-          className="w-full md:w-48 px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-[var(--brand-ink)]"
-          required
+        <OraiDatePicker
+          label="Nächstes Assessment"
+          value={nextAssessmentDateValue}
+          onChange={(date) => {
+            if (date) {
+              setNextAssessmentDateValue(date);
+              setNextAssessmentDate(date.toISOString().slice(0, 10));
+            }
+          }}
         />
       </div>
 

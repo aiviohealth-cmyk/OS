@@ -1,5 +1,6 @@
 "use client";
 
+import { OraiDatePicker } from "@/components/ui/OraiDatePicker";
 import { SignatureCapture } from "@/components/doku/signature-capture";
 import { OfflineIndicator } from "@/components/offline-indicator";
 import { docClient } from "@/lib/api/documentation";
@@ -176,28 +177,25 @@ export default function CarePlanPage() {
           <h2 className="font-semibold text-gray-900 mb-3">Gültigkeitszeitraum</h2>
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label htmlFor="valid-from" className="block text-xs font-medium text-gray-700 mb-1">
-                Gültig ab
-              </label>
-              <input
-                id="valid-from"
-                type="date"
-                value={validFrom}
-                onChange={(e) => setValidFrom(e.target.value)}
-                className="w-full p-3 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-transparent"
+              <OraiDatePicker
+                label="Gültig ab"
+                value={validFrom ? new Date(validFrom) : null}
+                onChange={(date) => {
+                  if (date) {
+                    setValidFrom(date.toISOString().slice(0, 10));
+                  }
+                }}
               />
             </div>
             <div>
-              <label htmlFor="valid-until" className="block text-xs font-medium text-gray-700 mb-1">
-                Gültig bis (optional)
-              </label>
-              <input
-                id="valid-until"
-                type="date"
-                value={validUntil}
-                onChange={(e) => setValidUntil(e.target.value)}
-                min={validFrom}
-                className="w-full p-3 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-transparent"
+              <OraiDatePicker
+                label="Gültig bis (optional)"
+                value={validUntil ? new Date(validUntil) : null}
+                onChange={(date) => {
+                  if (date) {
+                    setValidUntil(date.toISOString().slice(0, 10));
+                  }
+                }}
               />
             </div>
           </div>

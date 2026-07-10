@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback } from "react";
 import { Loader2, AlertTriangle, CheckCircle2, Clock, Download, ChevronDown } from "lucide-react";
+import { OraiDatePicker } from "@/components/ui/OraiDatePicker";
 import type { DocumentationGap, MDReportType, QPROverviewResponse } from "@/lib/api/reporting";
 import { reportingV3Client } from "@/lib/api/reporting";
 import { GapItem } from "../molecules/GapItem";
@@ -425,27 +426,29 @@ function MDBerichtTab({ criticalGapsCount }: { criticalGapsCount: number }) {
         {datePreset === "custom" ? (
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label htmlFor="bericht-from" className="text-xs text-gray-500 mb-1 block">
-                Von
-              </label>
-              <input
-                id="bericht-from"
-                type="date"
-                className="w-full bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-ink)]"
-                value={customRange.from}
-                onChange={(e) => setCustomRange((r) => ({ ...r, from: e.target.value }))}
+              <OraiDatePicker
+                label="Von"
+                value={customRange.from ? new Date(customRange.from) : null}
+                onChange={(date) =>
+                  setCustomRange((r) => ({
+                    ...r,
+                    from: date ? date.toISOString().split("T")[0]! : "",
+                  }))
+                }
+                placeholder="TT.MM.JJJJJ"
               />
             </div>
             <div>
-              <label htmlFor="bericht-to" className="text-xs text-gray-500 mb-1 block">
-                Bis
-              </label>
-              <input
-                id="bericht-to"
-                type="date"
-                className="w-full bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-ink)]"
-                value={customRange.to}
-                onChange={(e) => setCustomRange((r) => ({ ...r, to: e.target.value }))}
+              <OraiDatePicker
+                label="Bis"
+                value={customRange.to ? new Date(customRange.to) : null}
+                onChange={(date) =>
+                  setCustomRange((r) => ({
+                    ...r,
+                    to: date ? date.toISOString().split("T")[0]! : "",
+                  }))
+                }
+                placeholder="TT.MM.JJJJJ"
               />
             </div>
           </div>

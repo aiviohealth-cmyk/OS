@@ -2,6 +2,7 @@
 
 import { formatDoctorName } from "@/hooks/useDoctors";
 import { type Doctor, useDoctors } from "@/hooks/useDoctors";
+import { OraiDatePicker } from "@/components/ui/OraiDatePicker";
 import { apiClient } from "@/lib/api/client";
 import { useEffect, useState } from "react";
 
@@ -329,19 +330,16 @@ function HkpVerordnungModal({ patientId, doctors, onClose, onSuccess }: HkpVeror
           </div>
 
           <div>
-            <label
-              htmlFor="verordnungsdatum"
-              className="block text-sm font-medium text-gray-700 mb-1"
-            >
-              Verordnungsdatum
-            </label>
-            <input
-              id="verordnungsdatum"
-              type="date"
-              value={formData.verordnungsdatum}
-              onChange={(e) => setFormData({ ...formData, verordnungsdatum: e.target.value })}
-              className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)]"
-              required
+            <OraiDatePicker
+              label="Verordnungsdatum"
+              value={formData.verordnungsdatum ? new Date(formData.verordnungsdatum) : null}
+              onChange={(date) =>
+                setFormData({
+                  ...formData,
+                  verordnungsdatum: date ? date.toISOString().split("T")[0]! : "",
+                })
+              }
+              placeholder="TT.MM.JJJJJ"
             />
           </div>
 
@@ -361,29 +359,29 @@ function HkpVerordnungModal({ patientId, doctors, onClose, onSuccess }: HkpVeror
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label htmlFor="laufzeitVon" className="block text-sm font-medium text-gray-700 mb-1">
-                Zeitraum von
-              </label>
-              <input
-                id="laufzeitVon"
-                type="date"
-                value={formData.laufzeitVon}
-                onChange={(e) => setFormData({ ...formData, laufzeitVon: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)]"
-                required
+              <OraiDatePicker
+                label="Zeitraum von"
+                value={formData.laufzeitVon ? new Date(formData.laufzeitVon) : null}
+                onChange={(date) =>
+                  setFormData({
+                    ...formData,
+                    laufzeitVon: date ? date.toISOString().split("T")[0]! : "",
+                  })
+                }
+                placeholder="TT.MM.JJJJJ"
               />
             </div>
             <div>
-              <label htmlFor="laufzeitBis" className="block text-sm font-medium text-gray-700 mb-1">
-                Zeitraum bis
-              </label>
-              <input
-                id="laufzeitBis"
-                type="date"
-                value={formData.laufzeitBis}
-                onChange={(e) => setFormData({ ...formData, laufzeitBis: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)]"
-                required
+              <OraiDatePicker
+                label="Zeitraum bis"
+                value={formData.laufzeitBis ? new Date(formData.laufzeitBis) : null}
+                onChange={(date) =>
+                  setFormData({
+                    ...formData,
+                    laufzeitBis: date ? date.toISOString().split("T")[0]! : "",
+                  })
+                }
+                placeholder="TT.MM.JJJJJ"
               />
             </div>
           </div>
