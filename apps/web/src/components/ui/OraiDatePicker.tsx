@@ -163,7 +163,7 @@ ${
               if (e.key === "Escape") setIsOpen(false);
             }}
           />
-          <div className="fixed inset-x-0 bottom-0 z-50 w-full max-w-lg mx-auto sm:static sm:block sm:w-full sm:max-w-xs sm:mx-auto bg-white sm:rounded-lg shadow-lg border-t sm:border border-gray-200 p-4 sm:p-4 pb-safe-4 slide-up sm:slide-up-none mt-2">
+          <div className="fixed inset-x-0 bottom-0 z-50 w-full max-w-lg mx-auto sm:absolute sm:top-full sm:left-0 sm:z-50 sm:w-auto sm:max-w-xs sm:mx-0 bg-white sm:rounded-lg shadow-lg border-t sm:border border-gray-200 p-4 sm:p-4 pb-safe-4 slide-up mt-2">
             <DayPicker
               mode="single"
               selected={value || undefined}

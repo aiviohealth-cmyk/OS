@@ -4,11 +4,12 @@ import { Button } from "@/components/atoms/Button";
 import { Input } from "@/components/atoms/Input";
 import { Select } from "@/components/atoms/Select";
 import { ArrowLeft } from "@/components/icons/lucide-compat";
+import { OraiDatePicker } from "@/components/ui/OraiDatePicker";
 import { fahrtenbuchAPI } from "@/lib/api/fahrtenbuch";
 import { tourAPI } from "@/lib/api/tours";
 import { getStoredUser } from "@/lib/auth";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useEffect, useMemo, useState } from "react";
 
 function NewFahrtForm() {
   const router = useRouter();
@@ -21,9 +22,17 @@ function NewFahrtForm() {
     endLocation: "",
     purpose: "",
     reason: "tour",
-    startedAt: new Date().toISOString().slice(0, 16),
     notes: "",
   });
+  const [startedAtDate, setStartedAtDate] = useState<Date | null | undefined>(new Date());
+  const [startedAtTime, setStartedAtTime] = useState(new Date().toTimeString().slice(0, 5));
+  const startedAt = useMemo(() => {
+    if (!startedAtDate) return "";
+    const d = new Date(startedAtDate);
+    const [h, m] = startedAtTime.split(":").map(Number);
+    d.setHours(h || 0, m || 0, 0, 0);
+    return d.toISOString().slice(0, 16);
+  }, [startedAtDate, startedAtTime]);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [vehicles, setVehicles] = useState<any[]>([]);
@@ -64,7 +73,7 @@ function NewFahrtForm() {
         vehicleId: formData.vehicleId,
         userId: currentUser?.id || "",
         reason: formData.reason as any,
-        startedAt: new Date(formData.startedAt).toISOString(),
+        startedAt: new Date(startedAt).toISOString(),
         startMileage: Number.parseInt(formData.startMileage),
         startLocation: formData.startLocation,
         endLocation: formData.endLocation,
@@ -159,11 +168,12 @@ function NewFahrtForm() {
           <option value="other">Sonstiges</option>
         </Select>
 
+        <OraiDatePicker label="Datum" value={startedAtDate} onChange={setStartedAtDate} />
         <Input
-          label="Datum und Uhrzeit"
-          type="datetime-local"
-          value={formData.startedAt}
-          onChange={(e) => handleChange("startedAt", e.target.value)}
+          label="Uhrzeit"
+          type="time"
+          value={startedAtTime}
+          onChange={(e) => setStartedAtTime(e.target.value)}
         />
 
         <Input
