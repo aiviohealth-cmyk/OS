@@ -140,11 +140,11 @@ export function OraiDatePicker({
             text-gray-900 placeholder-gray-500
              focus:outline-none focus:outline-2 focus:outline-brand-ink focus:outline-offset-2
              transition-colors duration-200
-             ${
-               error
-                 ? "border-red-300 focus:border-red-500"
-                 : "border-gray-300 focus:border-brand-ink"
-             }
+${
+  error
+    ? "border-[var(--color-danger)] focus:border-[var(--color-danger)]"
+    : "border-gray-300 focus:border-brand-ink"
+}
           `}
           aria-invalid={error ? "true" : undefined}
           aria-describedby={error ? `${inputId}-error` : undefined}
@@ -196,7 +196,7 @@ export function OraiDatePicker({
       )}
 
       {error && (
-        <p id={`${inputId}-error`} className="mt-1 text-sm text-red-600">
+        <p id={`${inputId}-error`} className="mt-1 text-sm text-[var(--color-danger)]">
           {error}
         </p>
       )}

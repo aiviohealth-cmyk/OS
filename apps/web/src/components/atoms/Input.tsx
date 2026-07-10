@@ -1,4 +1,5 @@
 import React from "react";
+import { OraiDatePicker } from "@/components/ui/OraiDatePicker";
 
 interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
   error?: string;
@@ -7,7 +8,25 @@ interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
 }
 
 export const Input = React.forwardRef<HTMLInputElement, InputProps>(
-  ({ error, label, helperText, className, ...props }, ref) => {
+  ({ error, label, helperText, className, type, value, onChange, ...props }, ref) => {
+    if (type === "date") {
+      return (
+        <OraiDatePicker
+          label={label}
+          value={value ? new Date(value as string) : undefined}
+          onChange={(date) => {
+            if (onChange && date) {
+              const syntheticEvent = {
+                target: { value: date.toISOString().split("T")[0] },
+              } as React.ChangeEvent<HTMLInputElement>;
+              onChange(syntheticEvent);
+            }
+          }}
+          error={error}
+        />
+      );
+    }
+
     const resolvedClassName = [
       "w-full px-3 h-9 rounded-md border",
       "bg-white dark:bg-gray-900",
@@ -33,6 +52,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
         )}
         <input
           ref={ref}
+          type={type}
           className={resolvedClassName}
           style={{
             borderColor: error ? "var(--color-danger)" : "var(--form-border)",
@@ -41,6 +61,8 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
             borderRadius: "6px",
             boxShadow: error ? "0 0 0 2px var(--color-danger)" : "0 0 0 2px transparent",
           }}
+          value={value}
+          onChange={onChange}
           {...props}
         />
         {error && <p className="text-caption text-error-600 dark:text-error-400 mt-1">{error}</p>}
