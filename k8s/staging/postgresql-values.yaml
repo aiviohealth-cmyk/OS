@@ -16,4 +16,6 @@ primary:
   extendedConfiguration: |
     shared_buffers = 128MB
     effective_cache_size = 512MB
-    max_connections = 50
+    # Raised from 50 → 200: crash-looping API pods exhaust 50 slots via stale connections
+    # before migration pod can connect (PG 53300). 200 is safe with 128MB shared_buffers + 1Gi limit.
+    max_connections = 200
