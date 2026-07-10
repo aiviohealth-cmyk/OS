@@ -220,27 +220,33 @@ ${
               components={customComponents}
             />
             <div className="mt-4 pt-4 border-t border-gray-200">
-              <label className="block text-xs font-medium text-gray-500 mb-2">Uhrzeit</label>
-              <div className="flex items-center gap-2">
-                <input
-                  type="number"
-                  min={0}
-                  max={23}
-                  value={hours}
-                  onChange={(e) => handleTimeChange("hours", e.target.value)}
-                  className="w-16 px-2 py-1.5 border border-gray-300 rounded text-center text-sm focus:outline-none focus:ring-2 focus:ring-brand-ink min-h-[44px]"
-                  aria-label="Stunden"
-                />
-                <span className="text-gray-500 text-lg font-medium">:</span>
-                <input
-                  type="number"
-                  min={0}
-                  max={59}
-                  value={minutes}
-                  onChange={(e) => handleTimeChange("minutes", e.target.value)}
-                  className="w-16 px-2 py-1.5 border border-gray-300 rounded text-center text-sm focus:outline-none focus:ring-2 focus:ring-brand-ink min-h-[44px]"
-                  aria-label="Minuten"
-                />
+              <div className="flex items-center gap-2 mb-2">
+                <span className="text-xs font-medium text-gray-500" id="time-picker-label">
+                  Uhrzeit
+                </span>
+                <div className="flex items-center gap-2">
+                  <input
+                    type="number"
+                    min={0}
+                    max={23}
+                    value={hours}
+                    onChange={(e) => handleTimeChange("hours", e.target.value)}
+                    className="w-16 px-2 py-1.5 border border-gray-300 rounded text-center text-sm focus:outline-none focus:ring-2 focus:ring-brand-ink min-h-[44px]"
+                    aria-labelledby="time-picker-label"
+                    aria-label="Stunden"
+                  />
+                  <span className="text-gray-500 text-lg font-medium">:</span>
+                  <input
+                    type="number"
+                    min={0}
+                    max={59}
+                    value={minutes}
+                    onChange={(e) => handleTimeChange("minutes", e.target.value)}
+                    className="w-16 px-2 py-1.5 border border-gray-300 rounded text-center text-sm focus:outline-none focus:ring-2 focus:ring-brand-ink min-h-[44px]"
+                    aria-labelledby="time-picker-label"
+                    aria-label="Minuten"
+                  />
+                </div>
               </div>
             </div>
             <div className="flex gap-2 mt-4">
