@@ -107,8 +107,8 @@ export function DraftModeHeader({
       </div>
 
       {showActivateDialog && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
-          <div className="bg-white rounded-lg shadow-xl p-6 max-w-md">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm">
+          <div className="bg-white rounded-lg shadow-2xl p-6 max-w-md">
             <h3 className="text-lg font-semibold mb-3">Plan aktivieren?</h3>
             <p className="text-gray-600 mb-6">
               Nach dem Aktivieren kann dieser Plan nicht mehr bearbeitet werden. Möchten Sie

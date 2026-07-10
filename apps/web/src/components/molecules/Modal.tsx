@@ -36,7 +36,7 @@ export const Modal: React.FC<ModalProps> = ({
       {/* Backdrop */}
       {/* biome-ignore lint/a11y/useKeyWithClickEvents: backdrop click-to-close; ESC handled by dialog focus management */}
       <div
-        className="fixed inset-0 bg-black/50 transition-opacity"
+        className="fixed inset-0 bg-black/50 backdrop-blur-sm transition-opacity"
         onClick={closeOnBackdrop ? onClose : undefined}
         role="presentation"
       />
@@ -45,7 +45,11 @@ export const Modal: React.FC<ModalProps> = ({
       <div className="flex min-h-screen items-center justify-center p-4">
         <dialog
           open
-          className={`relative w-full bg-white dark:bg-gray-800 rounded-lg shadow-lg m-0 p-0 border-0 ${{ sm: "max-w-sm", md: "max-w-md", lg: "max-w-lg", xl: "max-w-xl", "2xl": "max-w-2xl" }[size]}`}
+          className={`relative w-full bg-white dark:bg-gray-800 rounded-lg shadow-2xl m-0 p-0 border-0 ${
+            { sm: "max-w-sm", md: "max-w-md", lg: "max-w-lg", xl: "max-w-xl", "2xl": "max-w-2xl" }[
+              size
+            ]
+          }`}
           aria-labelledby="modal-title"
         >
           {/* Header */}
