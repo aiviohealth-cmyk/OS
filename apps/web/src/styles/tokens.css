@@ -53,17 +53,9 @@
   /* Semantic Colors — BG v1.0.12: Success #10b981, Warning #f97316 */
   --color-success: #10b981;
   --status-success: #10b981;
-  --color-danger: #ef4444;
+  --color-danger: #dc2626;
   --color-warning: #f59e0b;
   --color-info: #2563eb;
-
-  /* Form-Control Tokens — BG v1.0.12 */
-  --form-border: #d1d5db;
-  --form-border-focus: #2563eb;
-  --form-bg: #ffffff;
-  --form-text: #111827;
-  --form-placeholder: #9ca3af;
-  --form-ring: rgba(37, 99, 235, 0.5);
 
   /* Toggle Switch Tokens — BG v1.0.12 */
   --toggle-track-on: var(--brand-ink); /* BG v2.0.4: replaces orphan #16a34a */
