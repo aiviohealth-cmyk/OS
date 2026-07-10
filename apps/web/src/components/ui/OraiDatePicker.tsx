@@ -138,8 +138,8 @@ export function OraiDatePicker({
           className={`
             w-full px-4 py-2.5 min-h-[44px] border rounded-lg
             text-gray-900 placeholder-gray-500
-             focus:outline-none focus:outline-2 focus:outline-brand-ink focus:outline-offset-2
-             transition-colors duration-200
+            focus:outline-none focus:ring-2 focus:ring-brand-ink focus:border-brand-ink
+            transition-colors duration-200
 ${
   error
     ? "border-[var(--color-danger)] focus:border-[var(--color-danger)]"
@@ -163,7 +163,7 @@ ${
               if (e.key === "Escape") setIsOpen(false);
             }}
           />
-          <div className="fixed inset-x-0 bottom-0 z-50 w-full max-w-lg mx-auto sm:absolute sm:top-full sm:left-0 sm:z-50 sm:w-auto sm:max-w-xs sm:mx-0 bg-white sm:rounded-lg shadow-lg border-t sm:border border-gray-200 p-4 sm:p-4 pb-safe-4 slide-up mt-2">
+          <div className="fixed inset-x-0 bottom-0 z-50 w-full max-w-lg mx-auto sm:absolute sm:inset-x-auto sm:bottom-auto sm:left-0 sm:top-full sm:mt-2 sm:w-80 sm:max-w-none sm:mx-0 bg-white sm:rounded-lg shadow-lg border-t sm:border border-gray-200 p-4 sm:p-4 pb-safe-4 slide-up mt-2">
             <DayPicker
               mode="single"
               selected={value || undefined}
