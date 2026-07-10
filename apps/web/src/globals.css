@@ -710,6 +710,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  flex: 1;
+  text-align: center;
 }
 
 .rdp-weekdays {
@@ -728,6 +730,7 @@
   padding: 0.5rem 0;
   text-align: center;
   letter-spacing: 0.04em;
+  flex: 0 0 var(--rdp-day-size);
 }
 
 .rdp-weeks {
@@ -782,7 +785,7 @@
   outline: 2px solid var(--brand-ink);
   outline-offset: 2px;
   background: var(--rdp-day-button-focus-background);
-  border-color: var(--rdp-day-button-focus-border);
+  border-color: transparent;
   color: var(--rdp-day-button-focus-color);
 }
 
