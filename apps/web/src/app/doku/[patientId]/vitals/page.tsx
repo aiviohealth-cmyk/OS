@@ -1,13 +1,15 @@
 "use client";
 
 import { OfflineIndicator } from "@/components/offline-indicator";
+import { OraiDatePicker } from "@/components/ui/OraiDatePicker";
+import { Input } from "@/components/atoms/Input";
 import {
   type OfflineVitalSign,
   getOfflineVitalsForPatient,
   saveVitalSignOffline,
 } from "@/lib/offline/vitals-db";
 import { useParams, useRouter } from "next/navigation";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { BarChart2 } from "lucide-react";
 import {
   CartesianGrid,
@@ -56,7 +58,6 @@ type VitalFormData = {
   weight: string;
   painNrs: string;
   notes: string;
-  recordedAt: string;
 };
 
 const CHART_FIELDS = ["systolicBp", "pulse", "o2Saturation", "temperature"] as const;
@@ -98,8 +99,16 @@ export default function VitalsPage() {
     weight: "",
     painNrs: "",
     notes: "",
-    recordedAt: new Date().toISOString().slice(0, 16),
   });
+  const [vitalDate, setVitalDate] = useState<Date | null | undefined>(new Date());
+  const [vitalTime, setVitalTime] = useState(new Date().toTimeString().slice(0, 5));
+  const recordedAt = useMemo(() => {
+    if (!vitalDate) return new Date().toISOString().slice(0, 16);
+    const d = new Date(vitalDate);
+    const [h, m] = vitalTime.split(":").map(Number);
+    d.setHours(h || 0, m || 0, 0, 0);
+    return d.toISOString().slice(0, 16);
+  }, [vitalDate, vitalTime]);
 
   const loadLocalHistory = useCallback(async () => {
     try {
@@ -135,7 +144,7 @@ export default function VitalsPage() {
       const entry: OfflineVitalSign = {
         clientId: crypto.randomUUID(),
         patientId,
-        recordedAt: new Date(form.recordedAt).toISOString(),
+        recordedAt: new Date(recordedAt).toISOString(),
         systolicBp: form.systolicBp ? Number(form.systolicBp) : undefined,
         diastolicBp: form.diastolicBp ? Number(form.diastolicBp) : undefined,
         pulse: form.pulse ? Number(form.pulse) : undefined,
@@ -169,8 +178,9 @@ export default function VitalsPage() {
         weight: "",
         painNrs: "",
         notes: "",
-        recordedAt: new Date().toISOString().slice(0, 16),
       });
+      setVitalDate(new Date());
+      setVitalTime(new Date().toTimeString().slice(0, 5));
       await loadLocalHistory();
       setTimeout(() => setSuccess(false), 3000);
     } catch (err) {
@@ -238,17 +248,18 @@ export default function VitalsPage() {
           <div className="bg-white rounded-xl border border-gray-200 p-4 shadow-sm">
             <h2 className="font-semibold text-gray-900 mb-4">Neue Messung erfassen</h2>
 
-            <div className="mb-4">
-              <label htmlFor="recorded-at" className="block text-sm font-medium text-gray-700 mb-1">
-                Messzeitpunkt
-              </label>
-              <input
-                id="recorded-at"
-                type="datetime-local"
-                value={form.recordedAt}
-                onChange={(e) => setForm({ ...form, recordedAt: e.target.value })}
-                className="w-full p-3 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-transparent"
-              />
+            <div className="grid grid-cols-2 gap-3 mb-4">
+              <div>
+                <OraiDatePicker label="Messdatum" value={vitalDate} onChange={setVitalDate} />
+              </div>
+              <div>
+                <Input
+                  label="Messzeit"
+                  type="time"
+                  value={vitalTime}
+                  onChange={(e) => setVitalTime(e.target.value)}
+                />
+              </div>
             </div>
 
             <div className="grid grid-cols-2 gap-3 mb-4">

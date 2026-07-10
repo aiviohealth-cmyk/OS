@@ -10,7 +10,7 @@ import { StaffList } from "@/components/screens/StaffList";
 import { OraiDatePicker } from "@/components/ui/OraiDatePicker";
 import { apiClient } from "@/lib/api/client";
 import { type VehicleDriverAssignment, type VehicleLogbookEntry, tourAPI } from "@/lib/api/tours";
-import { Suspense, useCallback, useEffect, useState } from "react";
+import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 
 // ─── Types ───────────────────────────────────────────────────────────────────
@@ -2075,7 +2075,6 @@ interface VehicleFormData {
 interface LogbookEntryForm {
   userId: string;
   reason: "tour" | "maintenance" | "private_use" | "other";
-  startedAt: string;
   startMileage: string;
   notes: string;
 }
@@ -2250,10 +2249,22 @@ function FuhrparkTab({ onSaved }: { onSaved: (msg: string) => void }) {
   const [logbookForm, setLogbookForm] = useState<LogbookEntryForm>({
     userId: "",
     reason: "tour",
-    startedAt: new Date().toISOString().slice(0, 16),
     startMileage: "",
     notes: "",
   });
+  const [logbookStartedAtDate, setLogbookStartedAtDate] = useState<Date | null | undefined>(
+    new Date()
+  );
+  const [logbookStartedAtTime, setLogbookStartedAtTime] = useState(
+    new Date().toTimeString().slice(0, 5)
+  );
+  const logbookStartedAt = useMemo(() => {
+    if (!logbookStartedAtDate) return "";
+    const d = new Date(logbookStartedAtDate);
+    const [h, m] = logbookStartedAtTime.split(":").map(Number);
+    d.setHours(h || 0, m || 0, 0, 0);
+    return d.toISOString();
+  }, [logbookStartedAtDate, logbookStartedAtTime]);
   const [driverForm, setDriverForm] = useState<DriverAssignmentForm>({
     userId: "",
     validFrom: new Date().toISOString().split("T")[0]!,
@@ -2315,7 +2326,9 @@ function FuhrparkTab({ onSaved }: { onSaved: (msg: string) => void }) {
         userId: logbookForm.userId,
         reason: logbookForm.reason,
         status: "active",
-        startedAt: new Date(logbookForm.startedAt).toISOString(),
+        startedAt: logbookStartedAt
+          ? new Date(logbookStartedAt).toISOString()
+          : new Date().toISOString(),
         endedAt: null,
         startMileage: logbookForm.startMileage ? Number.parseFloat(logbookForm.startMileage) : null,
         endMileage: null,
@@ -2325,10 +2338,11 @@ function FuhrparkTab({ onSaved }: { onSaved: (msg: string) => void }) {
       setLogbookForm({
         userId: "",
         reason: "tour",
-        startedAt: new Date().toISOString().slice(0, 16),
         startMileage: "",
         notes: "",
       });
+      setLogbookStartedAtDate(new Date());
+      setLogbookStartedAtTime(new Date().toTimeString().slice(0, 5));
       handleSelectVehicle(selectedVehicle);
       onSaved("Fahrtenbucheintrag erstellt");
     } catch (err) {
@@ -2637,22 +2651,19 @@ function FuhrparkTab({ onSaved }: { onSaved: (msg: string) => void }) {
                   <option value="other">Sonstige</option>
                 </select>
               </div>
+              <div className="space-y-2">
+                <OraiDatePicker
+                  label="Startdatum"
+                  value={logbookStartedAtDate}
+                  onChange={setLogbookStartedAtDate}
+                />
+              </div>
               <div>
-                <label htmlFor="logbook-startedAt" className="block text-sm font-medium mb-1">
-                  Startzeit
-                </label>
-                <input
-                  id="logbook-startedAt"
-                  type="datetime-local"
-                  value={logbookForm.startedAt}
-                  onChange={(e) =>
-                    setLogbookForm({
-                      ...logbookForm,
-                      startedAt: e.target.value,
-                    })
-                  }
-                  className="w-full border rounded px-3 py-2"
-                  required
+                <Input
+                  label="Startzeit"
+                  type="time"
+                  value={logbookStartedAtTime}
+                  onChange={(e) => setLogbookStartedAtTime(e.target.value)}
                 />
               </div>
               <div>

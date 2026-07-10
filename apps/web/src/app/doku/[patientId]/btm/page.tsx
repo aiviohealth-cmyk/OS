@@ -1,10 +1,12 @@
 // @ts-nocheck
 "use client";
 
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { docClient } from "@/lib/api/documentation";
 import { apiClient } from "@/lib/api/client";
+import { OraiDatePicker } from "@/components/ui/OraiDatePicker";
+import { Input } from "@/components/atoms/Input";
 
 interface BtmMedication {
   id: string;
@@ -23,9 +25,17 @@ export default function BtmAdministrationForm() {
     concentration: "",
     dosage: "",
     route: "oral",
-    timeOfAdministration: new Date().toISOString().slice(0, 16),
     pin: "",
   });
+  const [adminDate, setAdminDate] = useState<Date | null | undefined>(new Date());
+  const [adminTime, setAdminTime] = useState(new Date().toTimeString().slice(0, 5));
+  const timeOfAdministration = useMemo(() => {
+    if (!adminDate) return "";
+    const d = new Date(adminDate);
+    const [h, m] = adminTime.split(":").map(Number);
+    d.setHours(h || 0, m || 0, 0, 0);
+    return d.toISOString().slice(0, 16);
+  }, [adminDate, adminTime]);
 
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -72,7 +82,7 @@ export default function BtmAdministrationForm() {
           concentration: formData.concentration,
           dosage: formData.dosage,
           route: formData.route,
-          timeOfAdministration: formData.timeOfAdministration,
+          timeOfAdministration: timeOfAdministration || new Date().toISOString().slice(0, 16),
           pin: formData.pin,
         },
         {
@@ -285,21 +295,15 @@ export default function BtmAdministrationForm() {
               </select>
             </div>
 
+            <div className="space-y-2">
+              <OraiDatePicker label="Datum der Gabe *" value={adminDate} onChange={setAdminDate} />
+            </div>
             <div>
-              <label
-                htmlFor="timeOfAdministration"
-                className="block text-sm font-medium text-gray-700 mb-2"
-              >
-                Zeitpunkt der Gabe *
-              </label>
-              <input
-                type="datetime-local"
-                id="timeOfAdministration"
-                name="timeOfAdministration"
-                value={formData.timeOfAdministration}
-                onChange={handleChange}
-                required
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-transparent"
+              <Input
+                label="Zeit der Gabe *"
+                type="time"
+                value={adminTime}
+                onChange={(e) => setAdminTime(e.target.value)}
               />
             </div>
 
