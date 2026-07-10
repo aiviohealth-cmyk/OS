@@ -196,6 +196,16 @@ jobs:
             ]' 2>/dev/null \
             && echo "✅ aivio-staging PG StatefulSet memory patched to 1Gi" \
             || echo "⚠️  aivio-staging PG StatefulSet patch skipped (may not exist)"
+          # Set max_connections=200 on legacy aivio-staging PG — GRAAAAAA-11377 crashloop fix
+          # (StatefulSet is not Helm-managed; env var is the only way to configure PG params without Helm)
+          kubectl set env statefulset/aivio-pg-postgresql -n aivio-staging \
+            POSTGRESQL_MAX_CONNECTIONS=200 2>/dev/null \
+            && echo "✅ aivio-staging PG max_connections=200 applied" \
+            || echo "⚠️  aivio-staging PG max_connections set skipped (may not exist)"
+          # Wait for PG StatefulSet rollout to complete before running migrations
+          kubectl rollout status statefulset/aivio-pg-postgresql -n aivio-staging --timeout=3m 2>/dev/null \
+            && echo "✅ aivio-staging PG pod ready" \
+            || echo "⚠️  aivio-staging PG rollout timeout (continuing)"
           # Also upgrade the orai-staging Helm-managed PG with the correct values
           helm upgrade aivio-pg bitnami/postgresql \
             --namespace orai-staging \
