@@ -694,6 +694,7 @@
 }
 
 .rdp-months {
+  position: relative;
   gap: 0;
 }
 
@@ -709,6 +710,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  flex: 1;
+  text-align: center;
 }
 
 .rdp-weekdays {
@@ -718,6 +721,8 @@
 }
 
 .rdp-weekday {
+  width: var(--rdp-day-size);
+  box-sizing: border-box;
   font-size: 0.75rem;
   font-weight: 500;
   text-transform: uppercase;
@@ -725,6 +730,7 @@
   padding: 0.5rem 0;
   text-align: center;
   letter-spacing: 0.04em;
+  flex: 0 0 var(--rdp-day-size);
 }
 
 .rdp-weeks {
@@ -779,11 +785,11 @@
   outline: 2px solid var(--brand-ink);
   outline-offset: 2px;
   background: var(--rdp-day-button-focus-background);
-  border-color: var(--rdp-day-button-focus-border);
+  border-color: transparent;
   color: var(--rdp-day-button-focus-color);
 }
 
-.rdp-selected .rdp-day_button {
+.rdp-day.rdp-selected .rdp-day_button {
   background: var(--brand-ink);
   color: #fff;
   border: 2px solid var(--brand-ink);
@@ -802,19 +808,36 @@
   color: var(--gray-400);
 }
 
-.rdp-today .rdp-day_button {
-  background: var(--brand-mist);
+.rdp-today:not(.rdp-selected) .rdp-day_button {
+  background: transparent;
   color: var(--brand-ink);
-  border-radius: 8px;
   font-weight: 600;
+  position: relative;
+  border-radius: 8px;
+}
+.rdp-today:not(.rdp-selected) .rdp-day_button::after {
+  content: "";
+  position: absolute;
+  bottom: 4px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 4px;
+  height: 4px;
+  border-radius: 9999px;
+  background: var(--brand-ink);
 }
 
 .rdp-nav {
-  position: relative;
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  width: 100%;
+  height: 2.75rem;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0;
+  padding: 0 0.25rem;
   margin-bottom: 0;
 }
 

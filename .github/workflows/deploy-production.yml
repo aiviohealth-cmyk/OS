@@ -116,6 +116,15 @@ jobs:
           source: "k8s/"
           target: "/opt/aivio/"
 
+      - name: Sync PostgreSQL values to production
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ env.DEPLOY_HOST }}
+          username: root
+          key: ${{ secrets.PROD_SSH_KEY }}
+          source: "k8s/production/postgresql-values.yaml"
+          target: "/opt/aivio/k8s/production/"
+
       - name: Deploy to production server
         uses: appleboy/ssh-action@v1
         env:
@@ -140,6 +149,15 @@ jobs:
               --docker-password="${GHCR_TOKEN}" \
               -n aivio-production \
               --dry-run=client -o yaml | kubectl apply -f -
+
+            # Apply PostgreSQL max_connections=200 configuration (GRAAAAAA-11304)
+            helm upgrade aivio-pg bitnami/postgresql \
+              --namespace aivio-production \
+              -f /opt/aivio/k8s/production/postgresql-values.yaml \
+              --reuse-values \
+              --timeout 10m \
+              && echo "✅ aivio-production PG Helm release upgraded" \
+              || echo "⚠️  aivio-production PG helm upgrade failed (non-blocking)"
 
             # Deploy-Guard: Pre-deploy check for running rollouts (GRAAAAAA-8924)
             ROLLOUT_STATUS=$(kubectl rollout status deployment/aivio-api -n aivio-production --timeout=5s 2>&1 || true)
