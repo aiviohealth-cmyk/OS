@@ -2,6 +2,7 @@
 "use client";
 
 import { OfflineIndicator } from "@/components/offline-indicator";
+import { OraiDatePicker } from "@/components/ui/OraiDatePicker";
 import { docClient } from "@/lib/api/documentation";
 import { Bandage } from "lucide-react";
 import { useParams, useRouter } from "next/navigation";
@@ -102,6 +103,7 @@ export default function WoundsPage() {
     notes: "",
     photoPreview: "",
   });
+  const [assessmentDateValue, setAssessmentDateValue] = useState<Date>(new Date());
 
   useEffect(() => {
     setIsOnline(navigator.onLine);
@@ -277,18 +279,15 @@ export default function WoundsPage() {
             </div>
 
             <div>
-              <label
-                htmlFor="assessment-date"
-                className="block text-xs font-medium text-gray-700 mb-1"
-              >
-                Datum der Erfassung
-              </label>
-              <input
-                id="assessment-date"
-                type="date"
-                value={form.assessmentDate}
-                onChange={(e) => setForm({ ...form, assessmentDate: e.target.value })}
-                className="w-full p-3 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-transparent"
+              <OraiDatePicker
+                label="Datum der Erfassung"
+                value={assessmentDateValue}
+                onChange={(date) => {
+                  if (date) {
+                    setAssessmentDateValue(date);
+                    setForm({ ...form, assessmentDate: date.toISOString().slice(0, 10) });
+                  }
+                }}
               />
             </div>
 

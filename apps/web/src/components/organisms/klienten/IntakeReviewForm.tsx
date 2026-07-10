@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { OraiDatePicker } from "../../ui/OraiDatePicker";
 import { AddressAutocomplete } from "../../molecules/AddressAutocomplete";
 import { GkvSearchCombobox } from "../../molecules/GkvSearchCombobox";
 import { SalutationGenderWidget } from "../../ui/SalutationGenderWidget";
@@ -119,11 +120,16 @@ export function IntakeReviewForm({
       />
 
       <FormField label="Geburtsdatum">
-        <input
-          type="date"
-          value={data.geburtsdatum ?? ""}
-          onChange={(e) => set("geburtsdatum", e.target.value)}
-          className={inputClass}
+        <OraiDatePicker
+          label="Geburtsdatum"
+          value={data.geburtsdatum ? new Date(data.geburtsdatum) : null}
+          onChange={(date) => {
+            if (date) {
+              set("geburtsdatum", date.toISOString().slice(0, 10));
+            } else {
+              set("geburtsdatum", "");
+            }
+          }}
         />
       </FormField>
 
@@ -268,19 +274,29 @@ export function IntakeReviewForm({
           </FormField>
           <div className="grid grid-cols-2 gap-3">
             <FormField label="Verordnung von">
-              <input
-                type="date"
-                value={data.verordnungVon ?? ""}
-                onChange={(e) => set("verordnungVon", e.target.value)}
-                className={inputClass}
+              <OraiDatePicker
+                label="Verordnung von"
+                value={data.verordnungVon ? new Date(data.verordnungVon) : null}
+                onChange={(date) => {
+                  if (date) {
+                    set("verordnungVon", date.toISOString().slice(0, 10));
+                  } else {
+                    set("verordnungVon", "");
+                  }
+                }}
               />
             </FormField>
             <FormField label="Verordnung bis">
-              <input
-                type="date"
-                value={data.verordnungBis ?? ""}
-                onChange={(e) => set("verordnungBis", e.target.value)}
-                className={inputClass}
+              <OraiDatePicker
+                label="Verordnung bis"
+                value={data.verordnungBis ? new Date(data.verordnungBis) : null}
+                onChange={(date) => {
+                  if (date) {
+                    set("verordnungBis", date.toISOString().slice(0, 10));
+                  } else {
+                    set("verordnungBis", "");
+                  }
+                }}
               />
             </FormField>
           </div>

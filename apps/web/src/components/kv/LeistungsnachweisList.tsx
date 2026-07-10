@@ -3,6 +3,7 @@
 import { Button } from "@/components/atoms/Button";
 import { Input } from "@/components/atoms/Input";
 import { Card, CardContent, CardHeader } from "@/components/molecules/Card";
+import { OraiDatePicker } from "@/components/ui/OraiDatePicker";
 import { listServiceRecords } from "@/lib/api/kv";
 import type { Leistungsnachweis, LeistungsnachweisStatus } from "@/lib/api/kv";
 import { useRouter } from "next/navigation";
@@ -60,21 +61,17 @@ export const LeistungsnachweisList: React.FC = () => {
 
         {/* Date filters */}
         <div className="grid grid-cols-2 gap-2 mb-3">
-          <Input
-            id="dateFrom"
-            label=""
-            type="date"
-            placeholder="Von"
-            value={dateFrom}
-            onChange={(e) => setDateFrom(e.target.value)}
+          <OraiDatePicker
+            label="Von"
+            value={dateFrom ? new Date(dateFrom) : null}
+            onChange={(date) => setDateFrom(date ? date.toISOString().split("T")[0]! : "")}
+            placeholder="TT.MM.JJJJJ"
           />
-          <Input
-            id="dateTo"
-            label=""
-            type="date"
-            placeholder="Bis"
-            value={dateTo}
-            onChange={(e) => setDateTo(e.target.value)}
+          <OraiDatePicker
+            label="Bis"
+            value={dateTo ? new Date(dateTo) : null}
+            onChange={(date) => setDateTo(date ? date.toISOString().split("T")[0]! : "")}
+            placeholder="TT.MM.JJJJJ"
           />
         </div>
 

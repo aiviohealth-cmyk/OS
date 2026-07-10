@@ -3,6 +3,7 @@
 import { Button } from "@/components/atoms/Button";
 import { Input } from "@/components/atoms/Input";
 import { Card, CardContent, CardHeader } from "@/components/molecules/Card";
+import { OraiDatePicker } from "@/components/ui/OraiDatePicker";
 import { generateContract } from "@/lib/api/kv";
 import type { CreateContractInput } from "@/lib/api/kv";
 import { useRouter } from "next/navigation";
@@ -81,20 +82,17 @@ export const PflegevertragForm: React.FC<PflegevertragFormProps> = ({
             <h2 className="text-h3 font-semibold text-gray-900 dark:text-gray-50">Vertragsdaten</h2>
           </CardHeader>
           <CardContent className="space-y-4">
-            <Input
-              id="validFrom"
+            <OraiDatePicker
               label="Vertragsbeginn *"
-              type="date"
-              value={validFrom}
-              onChange={(e) => setValidFrom(e.target.value)}
-              required
+              value={validFrom ? new Date(validFrom) : null}
+              onChange={(date) => setValidFrom(date ? date.toISOString().split("T")[0]! : "")}
+              placeholder="TT.MM.JJJJJ"
             />
-            <Input
-              id="validTo"
+            <OraiDatePicker
               label="Vertragsende (optional)"
-              type="date"
-              value={validTo}
-              onChange={(e) => setValidTo(e.target.value)}
+              value={validTo ? new Date(validTo) : null}
+              onChange={(date) => setValidTo(date ? date.toISOString().split("T")[0]! : "")}
+              placeholder="TT.MM.JJJJJ"
             />
           </CardContent>
         </Card>

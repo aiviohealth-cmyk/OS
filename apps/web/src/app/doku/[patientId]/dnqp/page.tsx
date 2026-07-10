@@ -1,8 +1,9 @@
 "use client";
 
 import { useParams, useRouter } from "next/navigation";
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
 import { OfflineIndicator } from "@/components/offline-indicator";
+import { OraiDatePicker } from "@/components/ui/OraiDatePicker";
 import { docClient } from "@/lib/api/documentation";
 import { PflegeschulungView } from "@/components/organisms/schulung";
 
@@ -41,6 +42,7 @@ export default function DnqpPage() {
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
 
+  const [assessmentDateValue, setAssessmentDateValue] = useState<Date>(new Date());
   const [form, setForm] = useState({
     assessmentDate: new Date().toISOString().slice(0, 10),
     skinCondition: "ok" as string,
@@ -173,18 +175,15 @@ export default function DnqpPage() {
             <h2 className="font-semibold text-gray-900">Neues Assessment</h2>
 
             <div>
-              <label
-                htmlFor="assessment-date"
-                className="block text-xs font-medium text-gray-700 mb-1"
-              >
-                Datum der Erfassung
-              </label>
-              <input
-                id="assessment-date"
-                type="date"
-                value={form.assessmentDate}
-                onChange={(e) => setForm({ ...form, assessmentDate: e.target.value })}
-                className="w-full p-3 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-transparent"
+              <OraiDatePicker
+                label="Datum der Erfassung"
+                value={assessmentDateValue}
+                onChange={(date) => {
+                  if (date) {
+                    setAssessmentDateValue(date);
+                    setForm({ ...form, assessmentDate: date.toISOString().slice(0, 10) });
+                  }
+                }}
               />
             </div>
 

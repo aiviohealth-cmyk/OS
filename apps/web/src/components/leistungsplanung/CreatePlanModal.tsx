@@ -2,6 +2,7 @@
 
 import type { HkpVerordnung } from "@/components/molecules/HkpVerordnungenSection";
 import { useCreateCarePlan, useSisAssessments } from "@/hooks/useLeistungsplanung";
+import { OraiDatePicker } from "@/components/ui/OraiDatePicker";
 import { apiClient } from "@/lib/api/client";
 import type { VertragSummary } from "@/lib/api/leistungsplanung";
 import { X } from "lucide-react";
@@ -358,28 +359,20 @@ export function CreatePlanModal({ patientId, isOpen, onClose, onSuccess }: Creat
           )}
 
           <div>
-            <label htmlFor="validFrom" className="block text-sm font-medium text-gray-700 mb-1">
-              Gültig ab
-            </label>
-            <input
-              type="date"
-              id="validFrom"
-              value={validFrom}
-              onChange={(e) => setValidFrom(e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+            <OraiDatePicker
+              label="Gültig ab"
+              value={validFrom ? new Date(validFrom) : null}
+              onChange={(date) => setValidFrom(date ? date.toISOString().split("T")[0]! : "")}
+              placeholder="TT.MM.JJJJJ"
             />
           </div>
 
           <div>
-            <label htmlFor="validTo" className="block text-sm font-medium text-gray-700 mb-1">
-              Gültig bis (optional)
-            </label>
-            <input
-              type="date"
-              id="validTo"
-              value={validTo}
-              onChange={(e) => setValidTo(e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+            <OraiDatePicker
+              label="Gültig bis (optional)"
+              value={validTo ? new Date(validTo) : null}
+              onChange={(date) => setValidTo(date ? date.toISOString().split("T")[0]! : "")}
+              placeholder="TT.MM.JJJJJ"
             />
           </div>
 

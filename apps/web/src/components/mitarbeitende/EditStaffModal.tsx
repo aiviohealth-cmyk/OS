@@ -397,23 +397,29 @@ export function EditStaffModal({ isOpen, onClose, staffId }: EditStaffModalProps
 
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="block text-body font-medium text-gray-900 dark:text-gray-50 mb-2">
-                  Eintrittsdatum
-                </label>
-                <Input
-                  type="date"
-                  value={formData.entryDate || ""}
-                  onChange={(e) => updateField("entryDate", e.target.value)}
+                <OraiDatePicker
+                  label="Eintrittsdatum"
+                  value={formData.entryDate ? new Date(formData.entryDate) : null}
+                  onChange={(date) => {
+                    if (date) {
+                      updateField("entryDate", date.toISOString().slice(0, 10));
+                    } else {
+                      updateField("entryDate", "");
+                    }
+                  }}
                 />
               </div>
               <div>
-                <label className="block text-body font-medium text-gray-900 dark:text-gray-50 mb-2">
-                  Auslaufdatum
-                </label>
-                <Input
-                  type="date"
-                  value={formData.exitDate || ""}
-                  onChange={(e) => updateField("exitDate", e.target.value)}
+                <OraiDatePicker
+                  label="Auslaufdatum"
+                  value={formData.exitDate ? new Date(formData.exitDate) : null}
+                  onChange={(date) => {
+                    if (date) {
+                      updateField("exitDate", date.toISOString().slice(0, 10));
+                    } else {
+                      updateField("exitDate", "");
+                    }
+                  }}
                 />
               </div>
             </div>
@@ -690,18 +696,19 @@ export function EditStaffModal({ isOpen, onClose, staffId }: EditStaffModalProps
                   />
                 </div>
                 <div>
-                  <label className="block text-body font-medium text-gray-900 dark:text-gray-50 mb-2">
-                    Ablaufdatum
-                  </label>
-                  <Input
-                    type="date"
-                    value={newQual.expiryDate}
-                    onChange={(e) =>
-                      setNewQual((prev) => ({
-                        ...prev,
-                        expiryDate: e.target.value,
-                      }))
-                    }
+                  <OraiDatePicker
+                    label="Ablaufdatum"
+                    value={newQual.expiryDate ? new Date(newQual.expiryDate) : null}
+                    onChange={(date) => {
+                      if (date) {
+                        setNewQual((prev) => ({
+                          ...prev,
+                          expiryDate: date.toISOString().slice(0, 10),
+                        }));
+                      } else {
+                        setNewQual((prev) => ({ ...prev, expiryDate: "" }));
+                      }
+                    }}
                   />
                 </div>
                 <div>

@@ -10,6 +10,7 @@ import {
   type PflegegradVerlauf as PflegegradVerlaufType,
   formatPflegeGrad,
 } from "@/lib/api/stammdaten";
+import { OraiDatePicker } from "@/components/ui/OraiDatePicker";
 import { useState } from "react";
 
 interface PflegegradVerlaufProps {
@@ -218,36 +219,22 @@ export function PflegegradVerlauf({ patientId }: PflegegradVerlaufProps) {
                 </div>
 
                 <div>
-                  <label
-                    htmlFor="gueltig-ab-input"
-                    className="block text-sm font-medium text-gray-700 mb-1"
-                  >
-                    Gültig ab *
-                  </label>
-                  <input
-                    id="gueltig-ab-input"
-                    type="date"
-                    value={gueltigAb}
-                    onChange={(e) => setGueltigAb(e.target.value)}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)]"
-                    required
+                  <OraiDatePicker
+                    value={gueltigAb ? new Date(gueltigAb) : null}
+                    onChange={(date) => setGueltigAb(date ? date.toISOString().split("T")[0]! : "")}
+                    placeholder="TT.MM.JJJJJ"
+                    label="Gültig ab *"
                   />
                 </div>
 
                 <div>
-                  <label
-                    htmlFor="gueltig-bis-input"
-                    className="block text-sm font-medium text-gray-700 mb-1"
-                  >
-                    Gültig bis
-                  </label>
-                  <input
-                    id="gueltig-bis-input"
-                    type="date"
-                    value={gueltigBis}
-                    onChange={(e) => setGueltigBis(e.target.value)}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)]"
-                    placeholder="Leer lassen für aktuell"
+                  <OraiDatePicker
+                    value={gueltigBis ? new Date(gueltigBis) : null}
+                    onChange={(date) =>
+                      setGueltigBis(date ? date.toISOString().split("T")[0]! : "")
+                    }
+                    placeholder="TT.MM.JJJJJ"
+                    label="Gültig bis"
                   />
                   <p className="text-xs text-gray-500 mt-1">
                     Leer lassen, wenn dies der aktuelle Pflegegrad ist

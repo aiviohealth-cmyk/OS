@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { OraiDatePicker } from "@/components/ui/OraiDatePicker";
 import { useToast } from "@/components/ui/Toaster";
 
 interface PflegeschulungFormData {
@@ -19,6 +20,7 @@ interface PflegeschulungFormProps {
 export function PflegeschulungForm({ patientId, onSuccess, onCancel }: PflegeschulungFormProps) {
   const toast = useToast();
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [educationDateValue, setEducationDateValue] = useState<Date>(new Date());
   const [formData, setFormData] = useState<PflegeschulungFormData>({
     educationDate: new Date().toISOString().split("T")[0] ?? "",
     topic: "",
@@ -62,16 +64,15 @@ export function PflegeschulungForm({ patientId, onSuccess, onCancel }: Pflegesch
       <h3 className="text-lg font-semibold text-gray-900">Pflegeschulung dokumentieren</h3>
 
       <div>
-        <label htmlFor="educationDate" className="block text-sm font-medium text-gray-700">
-          Datum
-        </label>
-        <input
-          type="date"
-          id="educationDate"
-          value={formData.educationDate}
-          onChange={(e) => setFormData({ ...formData, educationDate: e.target.value })}
-          className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-[var(--brand-ink)] focus:ring-[var(--brand-ink)] sm:text-sm"
-          required
+        <OraiDatePicker
+          label="Datum"
+          value={educationDateValue}
+          onChange={(date) => {
+            if (date) {
+              setEducationDateValue(date);
+              setFormData({ ...formData, educationDate: date.toISOString().slice(0, 10) });
+            }
+          }}
         />
       </div>
 

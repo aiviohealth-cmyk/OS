@@ -1,8 +1,8 @@
 "use client";
 
 import { Button } from "@/components/atoms/Button";
-import { Input } from "@/components/atoms/Input";
 import { ExportGate } from "@/components/fahrtenbuch/ExportGate";
+import { OraiDatePicker } from "@/components/ui/OraiDatePicker";
 import { ArrowLeft, Download, FileSpreadsheet, FileText } from "@/components/icons/lucide-compat";
 import { fahrtenbuchAPI } from "@/lib/api/fahrtenbuch";
 import { useRouter } from "next/navigation";
@@ -17,6 +17,8 @@ export default function ExportPage() {
     endDate: "",
     vehicleId: "",
   });
+  const [startDateTime, setStartDateTime] = useState<Date | null>(null);
+  const [endDateTime, setEndDateTime] = useState<Date | null>(null);
 
   const handleExport = async (format: "csv" | "pdf") => {
     setExporting(true);
@@ -82,17 +84,25 @@ export default function ExportPage() {
       <div className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg p-4 mb-6">
         <h2 className="font-semibold text-gray-900 dark:text-gray-50 mb-4">Filter für Export</h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <Input
+          <OraiDatePicker
             label="Von"
-            type="date"
-            value={filters.startDate}
-            onChange={(e) => setFilters({ ...filters, startDate: e.target.value })}
+            value={startDateTime}
+            onChange={(date) => {
+              setStartDateTime(date || null);
+              if (date) {
+                setFilters({ ...filters, startDate: date.toISOString() });
+              }
+            }}
           />
-          <Input
+          <OraiDatePicker
             label="Bis"
-            type="date"
-            value={filters.endDate}
-            onChange={(e) => setFilters({ ...filters, endDate: e.target.value })}
+            value={endDateTime}
+            onChange={(date) => {
+              setEndDateTime(date || null);
+              if (date) {
+                setFilters({ ...filters, endDate: date.toISOString() });
+              }
+            }}
           />
           <Input
             label="Fahrzeug-ID (optional)"

@@ -4,6 +4,7 @@ import { Button } from "@/components/atoms/Button";
 import { Input } from "@/components/atoms/Input";
 import { AddressAutocomplete } from "@/components/molecules/AddressAutocomplete";
 import { Modal } from "@/components/molecules/Modal";
+import { OraiDatePicker } from "@/components/ui/OraiDatePicker";
 import { SalutationGenderWidget } from "@/components/ui/SalutationGenderWidget";
 import { getSubTenants } from "@/lib/api/sub-tenants";
 import { getTenants } from "@/lib/api/tenants";
@@ -333,14 +334,11 @@ export function EditUserModal({
               onGenderChange={setGender}
             />
             <div>
-              <label htmlFor="dateOfBirth" className={LABEL_CLASS}>
-                Geburtsdatum
-              </label>
-              <Input
-                id="dateOfBirth"
-                type="date"
-                value={dateOfBirth}
-                onChange={(e) => setDateOfBirth(e.target.value)}
+              <OraiDatePicker
+                label="Geburtsdatum"
+                value={dateOfBirth ? new Date(dateOfBirth) : null}
+                onChange={(date) => setDateOfBirth(date ? date.toISOString().split("T")[0]! : "")}
+                placeholder="TT.MM.JJJJJ"
               />
             </div>
             <div className="grid grid-cols-2 gap-4">
@@ -554,25 +552,19 @@ export function EditUserModal({
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label htmlFor="startDate" className={LABEL_CLASS}>
-                  Eintrittsdatum
-                </label>
-                <Input
-                  id="startDate"
-                  type="date"
-                  value={startDate}
-                  onChange={(e) => setStartDate(e.target.value)}
+                <OraiDatePicker
+                  label="Eintrittsdatum"
+                  value={startDate ? new Date(startDate) : null}
+                  onChange={(date) => setStartDate(date ? date.toISOString().split("T")[0]! : "")}
+                  placeholder="TT.MM.JJJJJ"
                 />
               </div>
               <div>
-                <label htmlFor="endDate" className={LABEL_CLASS}>
-                  Austrittsdatum
-                </label>
-                <Input
-                  id="endDate"
-                  type="date"
-                  value={endDate}
-                  onChange={(e) => setEndDate(e.target.value)}
+                <OraiDatePicker
+                  label="Austrittsdatum"
+                  value={endDate ? new Date(endDate) : null}
+                  onChange={(date) => setEndDate(date ? date.toISOString().split("T")[0]! : "")}
+                  placeholder="TT.MM.JJJJJ"
                 />
               </div>
             </div>

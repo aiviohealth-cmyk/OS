@@ -3,6 +3,7 @@
 import { Button } from "@/components/atoms/Button";
 import { Input } from "@/components/atoms/Input";
 import { Card, CardContent, CardHeader } from "@/components/molecules/Card";
+import { OraiDatePicker } from "@/components/ui/OraiDatePicker";
 import { createEstimate, leistungsartLabel } from "@/lib/api/kv";
 import type { CreateEstimateInput, Frequency, Leistungsart, UnitType } from "@/lib/api/kv";
 import { useRouter } from "next/navigation";
@@ -231,19 +232,17 @@ export const KvForm: React.FC = () => {
                   ))}
                 </div>
               </div>
-              <Input
-                id="validFrom"
+              <OraiDatePicker
                 label="Gültig ab"
-                type="date"
-                value={validFrom}
-                onChange={(e) => setValidFrom(e.target.value)}
+                value={validFrom ? new Date(validFrom) : null}
+                onChange={(date) => setValidFrom(date ? date.toISOString().split("T")[0]! : "")}
+                placeholder="TT.MM.JJJJJ"
               />
-              <Input
-                id="validTo"
+              <OraiDatePicker
                 label="Gültig bis"
-                type="date"
-                value={validTo}
-                onChange={(e) => setValidTo(e.target.value)}
+                value={validTo ? new Date(validTo) : null}
+                onChange={(date) => setValidTo(date ? date.toISOString().split("T")[0]! : "")}
+                placeholder="TT.MM.JJJJJ"
               />
               <Input
                 id="notes"
