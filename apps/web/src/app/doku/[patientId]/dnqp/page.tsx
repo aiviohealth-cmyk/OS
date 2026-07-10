@@ -1,7 +1,7 @@
 "use client";
 
 import { useParams, useRouter } from "next/navigation";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { OfflineIndicator } from "@/components/offline-indicator";
 import { OraiDatePicker } from "@/components/ui/OraiDatePicker";
 import { docClient } from "@/lib/api/documentation";
