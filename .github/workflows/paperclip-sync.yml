@@ -1,15 +1,15 @@
 name: Paperclip Sync
 
-# Fires the Paperclip GitHub PR Sync routine webhook on PR events.
-# The routine runs github-pr-sync.mjs which syncs the PR state to the
-# matching Paperclip issue (GRAAAAAA-{N}/... branch naming convention).
+# Fires the Paperclip GitHub PR Sync routine webhook on PR lifecycle events.
+# Restricted to open/close/reopen only — synchronize (commit push), ready_for_review,
+# and workflow_run events are excluded to prevent routine flooding (GRAAAAAA-11327).
 #
 # Requires GitHub Secrets:
 #   PAPERCLIP_PRSYNC_WEBHOOK_SECRET  – bearer token for the Paperclip webhook trigger
 
 on:
   pull_request:
-    types: [opened, closed, reopened, ready_for_review]
+    types: [opened, closed, reopened]
 
 jobs:
   fire-paperclip-webhook:
