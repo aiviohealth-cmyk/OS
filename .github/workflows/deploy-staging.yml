@@ -185,13 +185,25 @@ jobs:
             -n aivio-staging \
             --dry-run=client -o yaml | kubectl apply -f -
 
-          # Apply PostgreSQL memory limits (GRAAAAAA-11007 - fix recurring OOM)
-          helm upgrade aivio-pg bitnami/postgresql \
+          # Apply PostgreSQL memory limits (GRAAAAAA-11304 - helm was silently failing, fix recurring OOM)
+          if ! command -v helm &>/dev/null; then
+            echo "helm not found — installing..."
+            curl -fsSL https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3 | bash
+          fi
+          helm repo add bitnami https://charts.bitnami.com/bitnami 2>/dev/null || true
+          helm repo update bitnami 2>&1 || true
+          PG_UPGRADE_LOG=$(helm upgrade aivio-pg bitnami/postgresql \
             --namespace aivio-staging \
             -f /opt/aivio/k8s/staging/postgresql-values.yaml \
             --reuse-values \
-            --timeout 10m \
-            || echo "⚠️  PostgreSQL helm upgrade failed (non-blocking) — may need manual intervention"
+            --timeout 10m 2>&1)
+          PG_EXIT=$?
+          echo "$PG_UPGRADE_LOG"
+          if [ $PG_EXIT -ne 0 ]; then
+            echo "⚠️  PostgreSQL helm upgrade failed (exit $PG_EXIT) — postgres may continue OOM-crashing. See output above."
+          else
+            echo "✅ PostgreSQL helm upgrade succeeded — 1Gi memory limit applied"
+          fi
 
           # Apply manifests (updates image refs in deployment spec)
           envsubst < /opt/aivio/k8s/staging/api.yaml | kubectl apply -f -
