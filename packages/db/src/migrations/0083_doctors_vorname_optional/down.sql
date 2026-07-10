@@ -1,14 +1,15 @@
--- Rollback: Re-add NOT NULL constraints (will fail if NULL values exist)
+-- Rollback: Re-add NOT NULL constraint to vorname, drop titel column
 -- Issue: GRAAAAAA-11305
 
 BEGIN;
 
 -- First update any NULL values to empty string
 UPDATE doctors SET vorname = '' WHERE vorname IS NULL;
-UPDATE doctors SET titel = '' WHERE titel IS NULL;
 
--- Re-add constraints
+-- Re-add NOT NULL constraint on vorname
 ALTER TABLE doctors ALTER COLUMN vorname SET NOT NULL;
-ALTER TABLE doctors ALTER COLUMN titel SET NOT NULL;
+
+-- Drop titel column that was added in this migration
+ALTER TABLE doctors DROP COLUMN IF EXISTS titel;
 
 COMMIT;
