@@ -407,16 +407,17 @@ function DoctorModal({ patientId, initialData, onClose, onSuccess }: DoctorModal
   };
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-      <div className="bg-white rounded-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
-        <div className="px-6 py-4 border-b border-gray-100 flex items-center justify-between sticky top-0 bg-white">
+    <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4 overflow-y-auto">
+      <div className="bg-white rounded-2xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto border border-gray-200">
+        <div className="px-6 py-4 border-b border-gray-100 flex items-center justify-between sticky top-0 bg-white z-10">
           <h2 className="text-lg font-semibold text-gray-900">
             {initialData ? "Arzt bearbeiten" : "Arzt hinzufügen"}
           </h2>
           <button
             type="button"
             onClick={onClose}
-            className="text-gray-400 hover:text-gray-600 transition-colors"
+            className="text-gray-400 hover:text-gray-600 transition-colors min-h-[44px] min-w-[44px] flex items-center justify-center"
+            aria-label="Schließen"
           >
             <XIcon className="w-5 h-5" />
           </button>
@@ -463,8 +464,11 @@ function DoctorModal({ patientId, initialData, onClose, onSuccess }: DoctorModal
                           {result.vorname} {result.nachname}
                         </div>
                         <div className="text-sm text-gray-600">
-                          {result.fachgebiet} {result.praxisName && `| ${result.praxisName}`}
-                          {result.city && `| ${result.city}`}
+                          {result.fachgebiet}
+                          {result.praxisName && ` · ${result.praxisName}`}
+                          {result.city && `, ${result.city}`}
+                          {result.street && ` — ${result.street}`}
+                          {result.postalCode && ` ${result.postalCode}`}
                         </div>
                       </button>
                     ))}
@@ -472,27 +476,27 @@ function DoctorModal({ patientId, initialData, onClose, onSuccess }: DoctorModal
                 )}
 
                 {searchQuery.length >= 3 && searchResults.length === 0 && !isSearching && (
-                  <div className="mt-2">
+                  <div className="mt-2 p-4 border border-gray-200 rounded-lg bg-gray-50 text-center">
                     <p className="text-sm text-gray-500 mb-3">Keine Ärzte gefunden</p>
                     <button
                       type="button"
                       onClick={() => setShowManualForm(true)}
-                      className="text-sm font-medium text-[var(--brand-ink)] border border-[var(--brand-ink)] rounded-lg px-4 py-3 min-h-[44px] hover:bg-gray-50 transition-colors"
+                      className="text-sm font-medium text-[var(--brand-ink)] border border-[var(--brand-ink)] rounded-lg px-4 py-3 min-h-[44px] hover:bg-brand-ink/5 transition-colors w-full sm:w-auto"
                     >
-                      Arzt manuell eingeben
+                      + Arzt manuell eingeben
                     </button>
                   </div>
                 )}
               </div>
 
               {searchQuery.length < 3 && (
-                <div className="border-t border-gray-100 pt-4">
+                <div className="border-t border-gray-100 pt-4 text-center">
                   <button
                     type="button"
                     onClick={() => setShowManualForm(true)}
-                    className="text-sm font-medium text-[var(--brand-ink)] border border-[var(--brand-ink)] rounded-lg px-4 py-3 min-h-[44px] hover:bg-gray-50 transition-colors"
+                    className="text-sm font-medium text-[var(--brand-ink)] border border-[var(--brand-ink)] rounded-lg px-4 py-3 min-h-[44px] hover:bg-brand-ink/5 transition-colors w-full sm:w-auto"
                   >
-                    Arzt manuell eingeben
+                    + Arzt manuell eingeben
                   </button>
                 </div>
               )}
