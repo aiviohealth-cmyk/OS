@@ -658,6 +658,7 @@
 /* react-day-picker v9 D2 Styles — Kap.06 (GRAAAAAA-7389 Fix V1) */
 /* Ensures calendar renders with brand tokens, not default rdp styling */
 .rdp-root {
+  background: var(--white);
   --rdp-font-size: 0.875rem;
   --rdp-line-height: 1.5rem;
   --rdp-border-color: var(--gray-200);
