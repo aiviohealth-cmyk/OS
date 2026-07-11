@@ -12,7 +12,7 @@ export const subTenants = pgTable("sub_tenants", {
   phoneNumber: varchar("phone_number", { length: 20 }),
   email: varchar("email", { length: 255 }),
   isActive: boolean("is_active").notNull().default(true),
-  isDraft: boolean("is_draft").notNull().default(true),
+  isDraft: boolean("is_draft").notNull().default(false),
   createdAt: timestamp("created_at").notNull().defaultNow(),
   updatedAt: timestamp("updated_at")
     .notNull()
