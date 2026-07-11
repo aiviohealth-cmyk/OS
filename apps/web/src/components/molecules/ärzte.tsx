@@ -258,7 +258,9 @@ export function ÄrzteSection({ clientId, addTrigger, onAddTriggered }: Props) {
                             <tr key={item.field}>
                               <td className="px-3 py-2 text-gray-900">{getFieldName(item.field)}</td>
                               <td className="px-3 py-2 text-gray-600">{item.tenantValue || "-"}</td>
-                              <td className="px-3 py-2 text-gray-900">{item.directoryValue || "-"}</td>
+                              <td className="px-3 py-2 text-gray-900">
+                                {item.directoryValue || "-"}
+                              </td>
                             </tr>
                           ))}
                         </tbody>
