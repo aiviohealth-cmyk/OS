@@ -254,9 +254,11 @@ export function ÄrzteSection({ clientId, addTrigger, onAddTriggered }: Props) {
                           </tr>
                         </thead>
                         <tbody className="divide-y divide-gray-100">
-{doctorDiffs[doctor.id]?.diff.map((item) => (
+                          {doctorDiffs[doctor.id]?.diff.map((item) => (
                             <tr key={item.field}>
-                              <td className="px-3 py-2 text-gray-900">{getFieldName(item.field)}</td>
+                              <td className="px-3 py-2 text-gray-900">
+                                {getFieldName(item.field)}
+                              </td>
                               <td className="px-3 py-2 text-gray-600">{item.tenantValue || "-"}</td>
                               <td className="px-3 py-2 text-gray-900">
                                 {item.directoryValue || "-"}
