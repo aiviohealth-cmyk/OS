@@ -50,7 +50,7 @@ export default function MandantAnlegenPage() {
     adminEmail: "",
   });
 
-  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [errors, setErrors] = useState<Record<string, string | undefined>>({});
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
 
@@ -239,7 +239,7 @@ export default function MandantAnlegenPage() {
 
     try {
       const res = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001"}/api/v1/holdings/${holdingId}/mandanten`,
+        `${process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001"}/api/v1/holdings/${holdingId}/tenants`,
         {
           method: "POST",
           headers: {

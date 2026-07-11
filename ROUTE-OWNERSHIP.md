@@ -71,6 +71,8 @@ Alle diese Routen teilen `apps/web/src/app/(core)/layout.tsx` — diese Datei is
 | `/standorte` | `apps/web/src/app/(core)/standorte/` | `apps/web/src/components/nutzerverwaltung/` |
 | `/verwaltung` | `apps/web/src/app/(core)/verwaltung/` | — |
 | `/mandanten` | `apps/web/src/app/(core)/mandanten/` | — |
+| `/holding/[holdingId]/mandanten` | `apps/web/src/app/(core)/holding/[holdingId]/mandanten/` | — |
+| `/holding/[holdingId]/mandanten/neu` | `apps/web/src/app/(core)/holding/[holdingId]/mandanten/neu/` | — |
 | `/profil` | `apps/web/src/app/(core)/profil/` | — |
 | `/patients` | `apps/web/src/app/(core)/patients/` | — |
 | `/settings/mein-pflegedienst` | `apps/web/src/app/(core)/settings/mein-pflegedienst/` | — |
