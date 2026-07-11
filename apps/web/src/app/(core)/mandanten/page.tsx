@@ -30,14 +30,20 @@ interface TreeNode {
   children?: TreeNode[];
 }
 
-function StatusBadge({ status }: { status?: "active" | "inactive" }) {
+function StatusBadge({ status }: { status?: "active" | "inactive" | "draft" }) {
   if (!status || status === "active") return null;
+  if (status === "draft") {
+    return (
+      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[4mm] font-semibold text-[8pt] bg-warning-100 text-warning-800 dark:bg-warning-900 dark:text-warning-200 flex-shrink-0">
+        <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
+        Entwurf
+      </span>
+    );
+  }
   return (
-    <span
-      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-[4mm] font-semibold text-[8pt] ${"bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-200"}`}
-    >
-      <span className={`w-1.5 h-1.5 rounded-full ${"bg-gray-500"}`} />
-      {"Inaktiv"}
+    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[4mm] font-semibold text-[8pt] bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-200 flex-shrink-0">
+      <span className="w-1.5 h-1.5 rounded-full bg-gray-500" />
+      Inaktiv
     </span>
   );
 }
@@ -91,42 +97,54 @@ function NodeCard({
   const hasKebab = !isReadOnly && !!(onEdit || onAdd || onArchive || onDelete);
 
   return (
-    <div className="inline-flex items-start min-w-[200px] max-w-xs">
+    <div className="relative inline-flex w-fit min-w-[160px] max-w-[260px]">
       <button
         type="button"
         onClick={onClick}
-        className={`flex-1 p-3 pl-8 pr-2 bg-white dark:bg-gray-800 rounded-lg border transition-all text-left ${
+        className={`flex-1 p-3 bg-white dark:bg-gray-800 rounded-lg border border-l-[3px] transition-all text-left ${
           isReadOnly
-            ? "border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-850"
+            ? "border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 border-l-transparent"
             : isDraft
-              ? "border-yellow-300 dark:border-yellow-700 opacity-75"
-              : "border-gray-200 dark:border-gray-700 hover:border-gray-400 dark:hover:border-[var(--brand-ink)] hover:shadow-md"
-        } cursor-pointer focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)] focus:ring-offset-2 dark:focus:ring-offset-gray-900`}
+              ? "border-gray-200 dark:border-gray-700 border-l-transparent"
+              : "border-gray-200 dark:border-gray-700 border-l-[var(--brand-ink)] bg-[var(--brand-mist)] hover:border-gray-400 dark:hover:border-[var(--brand-ink)] hover:shadow-md"
+        } shadow-sm cursor-pointer focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)] focus:ring-offset-2 dark:focus:ring-offset-gray-900`}
         aria-label={`${node.type === "holding" ? "Holding" : node.type === "mandant" ? "Mandant" : "Teilmandant"} ${node.name}`}
       >
         <div className="flex flex-col gap-2">
           <div className="flex items-start justify-between gap-2">
             <div className="flex items-center gap-1.5 min-w-0">
               {node.type === "holding" && (
-                <Network className="w-4 h-4 flex-shrink-0 text-gray-500" strokeWidth={2} />
+                <Network
+                  className="w-[18px] h-[18px] flex-shrink-0 text-gray-700"
+                  strokeWidth={2}
+                />
               )}
               {node.type === "mandant" && (
-                <Building2 className="w-4 h-4 flex-shrink-0 text-gray-500" strokeWidth={2} />
+                <Building2
+                  className="w-[18px] h-[18px] flex-shrink-0 text-gray-700"
+                  strokeWidth={2}
+                />
               )}
               {node.type === "teilmandant" && (
-                <GitBranch className="w-4 h-4 flex-shrink-0 text-gray-500" strokeWidth={2} />
+                <GitBranch
+                  className="w-[18px] h-[18px] flex-shrink-0 text-gray-700"
+                  strokeWidth={2}
+                />
               )}
-              <h3 className="font-semibold text-gray-900 dark:text-white text-sm break-words text-left">
+              <h3
+                className="text-[13px] font-semibold text-[var(--brand-ink)] dark:text-white truncate text-left"
+                title={node.name}
+              >
                 {node.name}
               </h3>
             </div>
-            <StatusBadge status={node.status === "draft" ? undefined : node.status} />
+            <StatusBadge status={node.status === "draft" ? "draft" : node.status} />
           </div>
         </div>
       </button>
 
       {hasKebab && (
-        <div className="flex-shrink-0 ml-1 mt-1">
+        <div className="absolute top-1.5 right-1.5">
           <OrganigrammContextMenu
             nodeType={node.type}
             onEdit={onEdit}
@@ -164,14 +182,13 @@ function OrgchartConnectorRow({
   return (
     <div className="flex items-start justify-center relative">
       {hasMultiple && nodes.length > 1 && (
-        <div className="absolute top-[9px] left-0 right-0 h-[2px] bg-gray-300 dark:bg-gray-600 mx-4" />
+        <div className="absolute top-[16px] left-0 right-0 h-px bg-gray-200 dark:bg-gray-600 mx-3" />
       )}
       {nodes.map((node) => {
         return (
-          <div key={node.id} className="flex flex-col items-center px-4 relative">
-            <div className="relative w-full flex justify-center h-[20px]">
-              {/* Vertical line from horizontal bar down to node card — starts at top (connects to horizontal bar at 9px) */}
-              <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[2px] h-[11px] bg-gray-300 dark:bg-gray-600" />
+          <div key={node.id} className="flex flex-col items-center px-3 relative">
+            <div className="relative w-full flex justify-center h-[32px]">
+              <div className="absolute top-[16px] left-1/2 -translate-x-1/2 w-px h-[16px] bg-gray-200 dark:bg-gray-600" />
             </div>
             <NodeCard
               node={node}
@@ -601,7 +618,7 @@ export default function MandantenPage() {
           </div>
         </div>
 
-        <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden">
+        <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 overflow-visible">
           <OrgchartView
             groupNode={holdingNode}
             isPDLView={isPDLView}
