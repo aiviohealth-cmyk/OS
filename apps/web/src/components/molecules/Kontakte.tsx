@@ -59,10 +59,10 @@ export function KontakteSection({ patientId, addTrigger, onAddTriggered }: Props
         street: contactData.street || undefined,
         postalCode: contactData.postalCode || undefined,
         city: contactData.city || undefined,
-        isEmergencyContact: !!contactData.isEmergencyContact,
-        isLegalGuardian: !!contactData.isLegalGuardian,
-        hasPowerOfAttorney: !!contactData.hasPowerOfAttorney,
-        isBillingRecipient: !!contactData.isBillingRecipient,
+        isEmergencyContact: contactData.isEmergencyContact ?? undefined,
+        isLegalGuardian: contactData.isLegalGuardian ?? undefined,
+        hasPowerOfAttorney: contactData.hasPowerOfAttorney ?? undefined,
+        isBillingRecipient: contactData.isBillingRecipient ?? undefined,
       };
       if (editingContact) {
         await apiClient.patch(

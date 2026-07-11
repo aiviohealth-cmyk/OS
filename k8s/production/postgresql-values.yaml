@@ -1,0 +1,20 @@
+# PostgreSQL memory limits for production
+# Aligned with staging configuration (GRAAAAAA-11304)
+# max_connections raised from 50 to 200 to prevent FATAL 53300 errors during crash-recovery
+
+primary:
+  resources:
+    requests:
+      memory: 512Mi
+      cpu: 250m
+    limits:
+      memory: 2Gi
+      cpu: 1000m
+  # Constrain shared_buffers so PG doesn't over-allocate
+  # Default is 128MB but with tight limits we cap at 128MB explicitly
+  extendedConfiguration: |
+    shared_buffers = 256MB
+    effective_cache_size = 1536MB
+    # Raised from 50 to 200: crash-looping API pods exhaust slots via stale connections
+    # before migration pod can connect (PG 53300). 200 is safe with 256MB shared_buffers + 2Gi limit.
+    max_connections = 200
