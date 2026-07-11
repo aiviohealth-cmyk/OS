@@ -20,15 +20,17 @@ export interface SyncDiff {
 export interface SyncStatus {
   syncSummary: SyncSummary | null;
   isLoading: boolean;
+  isSyncing: boolean;
   error: Error | null;
   fetchSyncSummary: () => Promise<void>;
   fetchSyncDiff: (doctorId: string) => Promise<SyncDiff | null>;
-  applySync: (doctorId: string) => Promise<void>;
+  applySync: (doctorId: string) => Promise<boolean>;
 }
 
 export function useDoctorSync() {
   const [syncSummary, setSyncSummary] = useState<SyncSummary | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+  const [isSyncing, setIsSyncing] = useState(false);
   const [error, setError] = useState<Error | null>(null);
 
   const fetchSyncSummary = useCallback(async () => {
@@ -55,22 +57,24 @@ export function useDoctorSync() {
     }
   }, []);
 
-  const applySync = useCallback(async (doctorId: string) => {
-    setIsLoading(true);
+  const applySync = useCallback(async (doctorId: string): Promise<boolean> => {
+    setIsSyncing(true);
     setError(null);
     try {
-      await apiClient.post(`/api/v1/doctors/${doctorId}/sync`);
+      await apiClient.post(`/api/v1/doctors/${doctorId}/sync`, {});
+      return true;
     } catch (err) {
       setError(err instanceof Error ? err : new Error("Failed to sync doctor"));
-      throw err;
+      return false;
     } finally {
-      setIsLoading(false);
+      setIsSyncing(false);
     }
   }, []);
 
   return {
     syncSummary,
     isLoading,
+    isSyncing,
     error,
     fetchSyncSummary,
     fetchSyncDiff,
