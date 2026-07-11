@@ -201,11 +201,30 @@ Ist eine Komponente nicht in dieser Liste? → Regel: Besitzt sie die Komponente
 
 ---
 
-## G · Versionierung
+## G · Backend API-Routen (BackendEngineer)
+
+| API-Route | Owned Module / Files | RBAC |
+|-----------|---------------------|------|
+| `GET /api/v1/ik-nummern/check?ik={9-stellig}` | `apps/api/src/modules/holdings/routes/holdings.ts` | `holding_admin` or `admin` |
+| `POST /api/v1/holdings/:holdingId/mandanten` | `apps/api/src/modules/holdings/routes/holdings.ts` | `holding_admin` or `admin` |
+| `GET /api/v1/holdings` | `apps/api/src/modules/holdings/routes/holdings.ts` | Authenticated |
+| `POST /api/v1/holdings` | `apps/api/src/modules/holdings/routes/holdings.ts` | `admin` |
+| `PATCH /api/v1/holdings/:id` | `apps/api/src/modules/holdings/routes/holdings.ts` | `holding_admin` or `admin` |
+| `GET /api/v1/holdings/:id/tenants` | `apps/api/src/modules/holdings/routes/holdings.ts` | Holding member |
+| `POST /api/v1/holdings/:id/tenants` | `apps/api/src/modules/holdings/routes/holdings.ts` | `admin` |
+| `DELETE /api/v1/holdings/:id/tenants/:tenantId` | `apps/api/src/modules/holdings/routes/holdings.ts` | `admin` |
+
+**Service Layer:** `apps/api/src/modules/holdings/services/holdings.ts`
+
+**Schema:** `packages/db/src/schema/holdings.ts`, `packages/db/src/schema/tenants.ts`
+
+---
+
+## H · Versionierung
 
 Dieses Dokument muss aktualisiert werden wenn:
 - Eine neue Route hinzugefügt wird
 - Eine Route gelöscht oder umbenannt wird
 - Neue geteilte Komponenten entstehen
 
-**Owner:** CTO · **Letzte Aktualisierung:** 2026-07-04 (GRAAAAAA-9648)
+**Owner:** CTO · **Letzte Aktualisierung:** 2026-07-11 (GRAAAAAA-11578)

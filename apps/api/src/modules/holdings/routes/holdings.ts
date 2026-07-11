@@ -2,6 +2,8 @@
 import type { FastifyInstance } from "fastify";
 import { holdingsService } from "../services/holdings.js";
 
+const IK_REGEX = /^[0-9]{9}$/;
+
 export async function holdingsRoutes(fastify: FastifyInstance) {
   // GET /api/v1/holdings — list holdings for current user
   fastify.get("/api/v1/holdings", {
@@ -187,6 +189,155 @@ export async function holdingsRoutes(fastify: FastifyInstance) {
 
       const tenants = await holdingsService.listTenants(request.params.id);
       return reply.send(tenants);
+    },
+  });
+
+  // GET /api/v1/ik-nummern/check?ik=XXXXXXXXX — uniqueness check for IK-Nummer
+  fastify.get("/api/v1/ik-nummern/check", {
+    onRequest: [fastify.authenticate],
+    schema: {
+      description: "Check if an IK-Nummer is available (not already assigned to a tenant)",
+      tags: ["IK-Nummern", "Holdings"],
+      querystring: {
+        type: "object",
+        required: ["ik"],
+        properties: {
+          ik: { type: "string" },
+        },
+      },
+      response: {
+        200: {
+          type: "object",
+          properties: {
+            available: { type: "boolean" },
+          },
+        },
+        403: {
+          type: "object",
+          properties: {
+            error: { type: "string" },
+            message: { type: "string" },
+          },
+        },
+      },
+    },
+    handler: async (request, reply) => {
+      const user = request.user;
+      if (!user) return reply.status(401).send({ error: "Unauthorized" });
+
+      if (!["holding_admin", "admin"].includes(user.role)) {
+        return reply.status(403).send({
+          error: "FORBIDDEN",
+          message: "Nur holding_admin oder admin können IK-Nummer prüfen",
+        });
+      }
+
+      const { ik } = request.query as { ik: string };
+      if (!IK_REGEX.test(ik)) {
+        return reply.status(422).send({
+          error: "Validation Error",
+          message: "IK-Nummer muss genau 9 Ziffern enthalten",
+        });
+      }
+
+      const result = await holdingsService.ikCheck(ik);
+      return reply.send(result);
+    },
+  });
+
+  // POST /api/v1/holdings/:holdingId/mandanten — create mandant under holding
+  fastify.post<{ Params: { holdingId: string } }>("/api/v1/holdings/:holdingId/mandanten", {
+    onRequest: [fastify.authenticate],
+    schema: {
+      description: "Create a new mandant (tenant) within a holding",
+      tags: ["Holdings"],
+      params: {
+        type: "object",
+        properties: { holdingId: { type: "string" } },
+      },
+      body: {
+        type: "object",
+        required: ["name", "ikNummer", "bundesland"],
+        properties: {
+          name: { type: "string", minLength: 1, maxLength: 255 },
+          ikNummer: { type: "string" },
+          bundesland: { type: "string", minLength: 2, maxLength: 100 },
+          strasse: { type: "string" },
+          plz: { type: "string" },
+          ort: { type: "string" },
+          adminEmail: { type: "string", format: "email" },
+        },
+      },
+      response: {
+        201: {
+          type: "object",
+          properties: {
+            id: { type: "string" },
+            name: { type: "string" },
+            slug: { type: "string" },
+            ikNummer: { type: "string" },
+            bundesland: { type: "string" },
+            holdingId: { type: "string" },
+            active: { type: "boolean" },
+            createdAt: { type: "string" },
+            updatedAt: { type: "string" },
+          },
+        },
+      },
+    },
+    handler: async (request, reply) => {
+      const user = request.user;
+      if (!user) return reply.status(401).send({ error: "Unauthorized" });
+
+      if (!["holding_admin", "admin"].includes(user.role)) {
+        return reply.status(403).send({
+          error: "FORBIDDEN",
+          message: "Nur holding_admin oder admin können Mandant erstellen",
+        });
+      }
+
+      const holdingId = request.params.holdingId;
+      const holding = await holdingsService.getById(holdingId);
+      if (!holding) {
+        return reply.status(404).send({ error: "Holding not found" });
+      }
+
+      const body = request.body as {
+        name: string;
+        ikNummer: string;
+        bundesland: string;
+        strasse?: string;
+        plz?: string;
+        ort?: string;
+        adminEmail?: string;
+      };
+
+      if (!IK_REGEX.test(body.ikNummer)) {
+        return reply.status(422).send({
+          error: "Validation Error",
+          message: "IK-Nummer muss genau 9 Ziffern enthalten",
+        });
+      }
+
+      const ikCheck = await holdingsService.ikCheck(body.ikNummer);
+      if (!ikCheck.available) {
+        return reply.status(409).send({
+          code: "IK_ALREADY_EXISTS",
+          message: "IK-Nummer bereits vergeben",
+        });
+      }
+
+      const mandant = await holdingsService.createMandant(holdingId, {
+        name: body.name,
+        ikNummer: body.ikNummer,
+        bundesland: body.bundesland,
+        strasse: body.strasse,
+        plz: body.plz,
+        ort: body.ort,
+        adminEmail: body.adminEmail,
+      });
+
+      return reply.status(201).send(mandant);
     },
   });
 }
