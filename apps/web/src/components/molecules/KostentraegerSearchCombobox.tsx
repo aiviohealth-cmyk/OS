@@ -18,7 +18,7 @@ interface Props {
   inputClass?: string;
   placeholder?: string;
   onChange: (value: string) => void;
-  onSelect: (name: string, id: string) => void;
+  onSelect: (name: string, id: string, ikNummer?: string | null) => void;
 }
 
 export function KostentraegerSearchCombobox({
@@ -100,13 +100,13 @@ export function KostentraegerSearchCombobox({
       })
       .then((data) => {
         if (data.data?.id) {
-          onSelect(entry.name, data.data.id);
+          onSelect(entry.name, data.data.id, entry.ikNummer);
         } else {
-          onSelect(entry.name, "");
+          onSelect(entry.name, "", entry.ikNummer);
         }
       })
       .catch(() => {
-        onSelect(entry.name, "");
+        onSelect(entry.name, "", entry.ikNummer);
       });
   }
 
