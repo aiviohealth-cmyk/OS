@@ -58,7 +58,7 @@ interface DoctorSyncInlineBannerProps {
 }
 
 export function DoctorSyncInlineBanner({ doctorId, onSyncComplete }: DoctorSyncInlineBannerProps) {
-  const { fetchSyncDiff, applySync, isSyncing, doctorDiff } = useDoctorSync();
+  const { fetchSyncDiff, applySync, isSyncing } = useDoctorSync();
   const [diff, setDiff] = useState<{
     inSync: boolean;
     diff: Array<{ field: string; tenantValue: string | null; directoryValue: string | null }>;
