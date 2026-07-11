@@ -43,7 +43,7 @@ const PROJECT_ID = "2abbbc73-6368-45a3-83cc-2e56a579edbb";
 // Severity thresholds
 const ESCALATE_TO_BOARD_SEVERITIES = new Set(["critical"]);
 
-async function papercliip(method, path, body) {
+async function paperclipApi(method, path, body) {
   const url = `${PAPERCLIP_API_URL}/api${path}`;
   const headers = {
     Authorization: `Bearer ${PAPERCLIP_API_KEY}`,
@@ -180,7 +180,7 @@ async function handleAlert(alert, parentIssueId) {
   console.log(`  Priority: ${classified.priority}`);
   console.log(`  Title: ${classified.title}`);
 
-  const issue = await papercliip("POST", `/companies/${PAPERCLIP_COMPANY_ID}/issues`, {
+  const issue = await paperclipApi("POST", `/companies/${PAPERCLIP_COMPANY_ID}/issues`, {
     title: classified.title,
     description: classified.description,
     priority: classified.priority,
