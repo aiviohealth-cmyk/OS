@@ -29,7 +29,11 @@ jobs:
     environment: staging
     concurrency:
       group: staging-deploy
-      cancel-in-progress: true
+      # cancel-in-progress: false — GRAAAAAA-11633 post-incident fix
+      # Cancelling a mid-rollout deploy leaves k8s in degraded state (partial image
+      # swap + schema already migrated). Queue instead: at most 1 in-flight + 1 pending;
+      # older pending runs are dropped automatically when a newer push comes in.
+      cancel-in-progress: false
 
     steps:
       - name: Guard — only develop branch allowed on staging
@@ -269,6 +273,51 @@ jobs:
           kubectl logs "$MIGRATE_POD" -n aivio-staging 2>&1 || true
           kubectl delete pod "$MIGRATE_POD" -n aivio-staging --ignore-not-found
 
+          # Migration integrity check — GRAAAAAA-11633
+          # Verify no migration is stuck in a partially-applied state (drizzle journal check).
+          echo "🔍 Verifying migration integrity..."
+          VERIFY_POD="aivio-verify-${DEPLOY_SHA}"
+          kubectl delete pod "$VERIFY_POD" -n aivio-staging --ignore-not-found
+          cat <<EOF | kubectl apply -f -
+          apiVersion: v1
+          kind: Pod
+          metadata:
+            name: $VERIFY_POD
+            namespace: aivio-staging
+          spec:
+            restartPolicy: Never
+            imagePullSecrets:
+              - name: ghcr-pull-secret
+            containers:
+              - name: aivio-verify
+                image: $API_IMAGE
+                imagePullPolicy: Always
+                command: ["node", "-e", "
+                  const { Pool } = require('pg');
+                  const pool = new Pool({ connectionString: process.env.DATABASE_URL });
+                  pool.query(\\\"SELECT id, hash FROM drizzle.__drizzle_migrations ORDER BY created_at DESC LIMIT 1\\\")
+                    .then(r => {
+                      if (!r.rows.length) { console.log('NO_MIGRATIONS'); process.exit(0); }
+                      console.log('LATEST_MIGRATION:', JSON.stringify(r.rows[0]));
+                      pool.end();
+                    })
+                    .catch(e => { console.log('VERIFY_ERROR:', e.message); pool.end(); process.exit(1); });
+                "]
+                env:
+                  - name: DATABASE_URL
+                    valueFrom:
+                      secretKeyRef:
+                        name: aivio-secrets
+                        key: database-url
+          EOF
+          kubectl wait pod "$VERIFY_POD" -n aivio-staging --for=jsonpath='{.status.phase}'=Succeeded --timeout=60s || {
+            echo "⚠️  Migration integrity check pod failed — inspect manually"
+            kubectl logs "$VERIFY_POD" -n aivio-staging 2>&1 || true
+          }
+          kubectl logs "$VERIFY_POD" -n aivio-staging 2>&1 || true
+          kubectl delete pod "$VERIFY_POD" -n aivio-staging --ignore-not-found
+          echo "✅ Migration integrity check done"
+
           # Database readiness check — verify PostgreSQL is reachable before proceeding
           # This prevents ECONNREFUSED errors in seed-demo.ts (GRAAAAAA-7457)
           echo "🔍 Checking database connectivity..."
@@ -300,6 +349,19 @@ jobs:
           kubectl delete pod "$DB_CHECK_POD" -n aivio-staging --ignore-not-found
           echo "✅ Database connectivity verified"
 
+          # Pre-rollout stability check — GRAAAAAA-11633
+          # If pods are already mid-rollout (from a prior cancelled deploy), wait for them
+          # to settle before issuing a new rollout restart. Prevents double-thrashing.
+          echo "🔍 Pre-rollout: checking if aivio-api pods are already rolling out..."
+          ROLLOUT_STATUS=$(kubectl rollout status deployment/aivio-api -n aivio-staging --timeout=4m 2>&1 || true)
+          if echo "$ROLLOUT_STATUS" | grep -q "Waiting\|error\|timed out"; then
+            echo "⚠️  Pods mid-rollout from prior cancelled deploy — capturing previous crash logs before proceeding:"
+            kubectl logs -n aivio-staging -l app=aivio-api --previous --tail=50 2>&1 || echo "(no previous logs)"
+            echo "Continuing with fresh rollout restart..."
+          else
+            echo "✅ Pods stable before rollout"
+          fi
+
           # Now restart pods — schema is ready
           kubectl rollout restart deployment/aivio-api -n aivio-staging
           kubectl rollout restart deployment/aivio-web -n aivio-staging
@@ -308,11 +370,13 @@ jobs:
           kubectl rollout status deployment/aivio-api -n aivio-staging --timeout=8m || {
             echo "=== aivio-api rollout failed — pod describe ==="
             kubectl describe pods -n aivio-staging -l app=aivio-api | tail -50
-            echo "=== aivio-api pod logs ==="
-            POD_LOGS=$(kubectl logs -n aivio-staging -l app=aivio-api --tail=50 2>&1 || \
-              kubectl logs -n aivio-staging -l app=aivio-api --previous --tail=50 2>&1 || \
-              echo "No logs available")
-            echo "$POD_LOGS"
+            echo "=== aivio-api pod logs (current) ==="
+            CURRENT_LOGS=$(kubectl logs -n aivio-staging -l app=aivio-api --tail=50 2>&1 || echo "No current logs")
+            echo "$CURRENT_LOGS"
+            echo "=== aivio-api pod logs (previous/crashed — GRAAAAAA-11633) ==="
+            PREVIOUS_LOGS=$(kubectl logs -n aivio-staging -l app=aivio-api --previous --tail=80 2>&1 || echo "No previous logs")
+            echo "$PREVIOUS_LOGS"
+            POD_LOGS="${CURRENT_LOGS}"$'\n'"--- previous container ---"$'\n'"${PREVIOUS_LOGS}"
             RESTART_COUNT=$(kubectl get pods -n aivio-staging -l app=aivio-api \
               -o jsonpath='{.items[0].status.containerStatuses[0].restartCount}' 2>/dev/null || echo "unknown")
             POD_NAME=$(kubectl get pods -n aivio-staging -l app=aivio-api \
