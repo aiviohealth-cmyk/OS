@@ -85,7 +85,6 @@ function NodeCard({
   onArchive?: () => void;
   onDelete?: () => void;
 }) {
-  const isDraft = node.status === "draft";
   const addableTypes = onAdd ? getAddableChildTypes(node.type) : [];
 
   const hasKebab = !isReadOnly && !!(onEdit || onAdd || onArchive || onDelete);
@@ -98,9 +97,7 @@ function NodeCard({
         className={`flex-1 p-3 pl-8 pr-2 bg-white dark:bg-gray-800 rounded-lg border transition-all text-left ${
           isReadOnly
             ? "border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-850"
-            : isDraft
-              ? "border-yellow-300 dark:border-yellow-700 opacity-75"
-              : "border-gray-200 dark:border-gray-700 hover:border-gray-400 dark:hover:border-[var(--brand-ink)] hover:shadow-md"
+            : "border-gray-200 dark:border-gray-700 hover:border-gray-400 dark:hover:border-[var(--brand-ink)] hover:shadow-md"
         } cursor-pointer focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)] focus:ring-offset-2 dark:focus:ring-offset-gray-900`}
         aria-label={`${node.type === "holding" ? "Holding" : node.type === "mandant" ? "Mandant" : "Teilmandant"} ${node.name}`}
       >
@@ -170,8 +167,8 @@ function OrgchartConnectorRow({
         return (
           <div key={node.id} className="flex flex-col items-center px-4 relative">
             <div className="relative w-full flex justify-center h-[20px]">
-              {/* Vertical line from horizontal bar down to node card — starts at top (connects to horizontal bar at 9px) */}
-              <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[2px] h-[11px] bg-gray-300 dark:bg-gray-600" />
+              {/* Vertical line from horizontal bar (9px from top) down to bottom — continuous, no gap */}
+              <div className="absolute top-[9px] left-1/2 -translate-x-1/2 w-[2px] h-[11px] bg-gray-300 dark:bg-gray-600" />
             </div>
             <NodeCard
               node={node}
@@ -601,7 +598,7 @@ export default function MandantenPage() {
           </div>
         </div>
 
-        <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden">
+        <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 overflow-visible">
           <OrgchartView
             groupNode={holdingNode}
             isPDLView={isPDLView}
