@@ -2,8 +2,10 @@
 
 import { EmptyState } from "@/components/ui/EmptyState";
 import { OfflineIndicator } from "@/components/offline-indicator";
+import { OraiDatePicker } from "@/components/ui/OraiDatePicker";
+import { Input } from "@/components/atoms/Input";
 import { Activity } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   CartesianGrid,
   Line,
@@ -25,7 +27,6 @@ type VitalData = {
   temperature: string;
   weight: string;
   notes: string;
-  recordedAt: string;
 };
 
 export function VitalwerteTab({ patientId }: VitalwerteTabProps) {
@@ -42,8 +43,16 @@ export function VitalwerteTab({ patientId }: VitalwerteTabProps) {
     temperature: "",
     weight: "",
     notes: "",
-    recordedAt: new Date().toISOString().slice(0, 16),
   });
+  const [vitalDate, setVitalDate] = useState<Date | null | undefined>(new Date());
+  const [vitalTime, setVitalTime] = useState(new Date().toTimeString().slice(0, 5));
+  const recordedAt = useMemo(() => {
+    if (!vitalDate) return "";
+    const d = new Date(vitalDate);
+    const [h, m] = vitalTime.split(":").map(Number);
+    d.setHours(h || 0, m || 0, 0, 0);
+    return d.toISOString().slice(0, 16);
+  }, [vitalDate, vitalTime]);
 
   useEffect(() => {
     setIsOnline(navigator.onLine);
@@ -69,8 +78,9 @@ export function VitalwerteTab({ patientId }: VitalwerteTabProps) {
       temperature: "",
       weight: "",
       notes: "",
-      recordedAt: new Date().toISOString().slice(0, 16),
     });
+    setVitalDate(new Date());
+    setVitalTime(new Date().toTimeString().slice(0, 5));
     setShowForm(false);
     setTimeout(() => setSuccess(false), 3000);
     setSaving(false);
@@ -165,15 +175,14 @@ export function VitalwerteTab({ patientId }: VitalwerteTabProps) {
               />
             </div>
             <div>
-              <label htmlFor="vw-datetime" className="block text-xs text-gray-500 mb-1">
-                Datum/Uhrzeit
-              </label>
-              <input
-                id="vw-datetime"
-                type="datetime-local"
-                value={form.recordedAt}
-                onChange={(e) => setForm({ ...form, recordedAt: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[var(--brand-ink)]"
+              <OraiDatePicker label="Datum" value={vitalDate} onChange={setVitalDate} />
+            </div>
+            <div>
+              <Input
+                label="Uhrzeit"
+                type="time"
+                value={vitalTime}
+                onChange={(e) => setVitalTime(e.target.value)}
               />
             </div>
           </div>

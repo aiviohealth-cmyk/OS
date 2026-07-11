@@ -1,9 +1,11 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { apiClient } from "@/lib/api/client";
 import { useToast } from "@/components/ui/Toaster";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { OraiDatePicker } from "@/components/ui/OraiDatePicker";
+import { Input } from "@/components/atoms/Input";
 import { ClipboardList, Plus, Trash2, Check, X, Calendar, User, Flag } from "lucide-react";
 
 interface Task {
@@ -52,11 +54,19 @@ export default function AufgabenPage() {
   const [formData, setFormData] = useState({
     title: "",
     description: "",
-    dueDate: "",
     assigneeId: "",
     type: "general" as Task["type"],
     priority: "medium" as Task["priority"],
   });
+  const [dueDateDate, setDueDateDate] = useState<Date | null | undefined>(null);
+  const [dueDateTime, setDueDateTime] = useState("");
+  const dueDate = useMemo(() => {
+    if (!dueDateDate) return "";
+    const d = new Date(dueDateDate);
+    const [h, m] = dueDateTime.split(":").map(Number);
+    d.setHours(h || 0, m || 0, 0, 0);
+    return d.toISOString();
+  }, [dueDateDate, dueDateTime]);
 
   useEffect(() => {
     fetchTasks();
@@ -94,7 +104,7 @@ export default function AufgabenPage() {
       const payload = {
         title: formData.title,
         description: formData.description || undefined,
-        dueDate: formData.dueDate ? new Date(formData.dueDate).toISOString() : undefined,
+        dueDate: dueDate || undefined,
         assigneeId: formData.assigneeId || undefined,
         type: formData.type,
         priority: formData.priority,
@@ -106,11 +116,12 @@ export default function AufgabenPage() {
       setFormData({
         title: "",
         description: "",
-        dueDate: "",
         assigneeId: "",
         type: "general",
         priority: "medium",
       });
+      setDueDateDate(null);
+      setDueDateTime("");
       fetchTasks();
     } catch (error) {
       console.error("Failed to create task:", error);
@@ -214,16 +225,19 @@ export default function AufgabenPage() {
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <OraiDatePicker
+                    label="Fälligkeitsdatum"
+                    value={dueDateDate}
+                    onChange={setDueDateDate}
+                  />
+                </div>
                 <div>
-                  <label htmlFor="dueDate" className="block text-sm font-medium mb-1">
-                    Fälligkeitsdatum
-                  </label>
-                  <input
-                    id="dueDate"
-                    type="datetime-local"
-                    value={formData.dueDate}
-                    onChange={(e) => setFormData({ ...formData, dueDate: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 dark:border-gray-700 rounded-md dark:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-brand-ink min-h-[44px]"
+                  <Input
+                    label="Uhrzeit"
+                    type="time"
+                    value={dueDateTime}
+                    onChange={(e) => setDueDateTime(e.target.value)}
                   />
                 </div>
 

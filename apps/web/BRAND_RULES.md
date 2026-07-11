@@ -17,7 +17,7 @@ Spec version: v1.0.17
 --color-blue-600: #0066cc
 --color-success: #10b981
 --status-success: #10b981
---color-danger: #ef4444
+--color-danger: #dc2626
 --color-warning: #f59e0b
 --color-info: #2563eb
 

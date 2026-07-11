@@ -2,13 +2,14 @@
 
 import { docClient } from "@/lib/api/documentation";
 import { useParams, useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { OraiDatePicker } from "@/components/ui/OraiDatePicker";
+import { Input } from "@/components/atoms/Input";
 
 interface VisitNote {
   timestamp: string;
   observations: string;
   actions: string;
-  nextReview?: string;
 }
 
 export default function VisitNotePage() {
@@ -22,6 +23,15 @@ export default function VisitNotePage() {
     observations: "",
     actions: "",
   });
+  const [nextReviewDate, setNextReviewDate] = useState<Date | null | undefined>(null);
+  const [nextReviewTime, setNextReviewTime] = useState("");
+  const nextReview = useMemo(() => {
+    if (!nextReviewDate) return "";
+    const d = new Date(nextReviewDate);
+    const [h, m] = nextReviewTime.split(":").map(Number);
+    d.setHours(h || 0, m || 0, 0, 0);
+    return d.toISOString().slice(0, 16);
+  }, [nextReviewDate, nextReviewTime]);
 
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -40,7 +50,7 @@ export default function VisitNotePage() {
         timestamp: formData.timestamp,
         observations: formData.observations,
         actions: formData.actions,
-        nextReview: formData.nextReview,
+        nextReview: nextReview || undefined,
       };
 
       await docClient.updateDocumentEntry(entryId, { content, status });
@@ -105,16 +115,17 @@ export default function VisitNotePage() {
             />
           </div>
 
-          <div className="mb-8">
-            <label htmlFor="next-review" className="block text-sm font-medium text-gray-700 mb-2">
-              Nächste Kontrolle (Optional)
-            </label>
-            <input
-              id="next-review"
-              type="datetime-local"
-              value={formData.nextReview}
-              onChange={(e) => setFormData({ ...formData, nextReview: e.target.value })}
-              className="w-full p-4 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-transparent text-base"
+          <div className="space-y-2 mb-8">
+            <OraiDatePicker
+              label="Nächste Kontrolle (Optional)"
+              value={nextReviewDate}
+              onChange={setNextReviewDate}
+            />
+            <Input
+              label="Uhrzeit (Optional)"
+              type="time"
+              value={nextReviewTime}
+              onChange={(e) => setNextReviewTime(e.target.value)}
             />
           </div>
 

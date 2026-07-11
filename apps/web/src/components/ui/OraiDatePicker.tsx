@@ -138,7 +138,7 @@ export function OraiDatePicker({
           className={`
             w-full px-4 py-2.5 min-h-[44px] border rounded-lg
             text-gray-900 placeholder-gray-500
-            focus:outline-none focus:ring-2 focus:ring-brand-ink focus:border-brand-ink
+focus:outline-none focus:ring-2 focus:ring-brand-ink focus:border-brand-ink
             transition-colors duration-200
 ${
   error
