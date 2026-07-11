@@ -31,15 +31,7 @@ interface TreeNode {
 }
 
 function StatusBadge({ status }: { status?: "active" | "inactive" | "draft" }) {
-  if (!status || status === "active") return null;
-  if (status === "draft") {
-    return (
-      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[4mm] font-semibold text-[8pt] bg-warning-100 text-warning-800 dark:bg-warning-900 dark:text-warning-200 flex-shrink-0">
-        <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
-        Entwurf
-      </span>
-    );
-  }
+  if (!status || status === "active" || status === "draft") return null;
   return (
     <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[4mm] font-semibold text-[8pt] bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-200 flex-shrink-0">
       <span className="w-1.5 h-1.5 rounded-full bg-gray-500" />
@@ -181,8 +173,14 @@ function OrgchartConnectorRow({
   const hasMultiple = nodes.length > 1;
   return (
     <div className="flex items-start justify-center relative">
-      {hasMultiple && nodes.length > 1 && (
-        <div className="absolute top-[16px] left-0 right-0 h-px bg-gray-200 dark:bg-gray-600 mx-3" />
+      {hasMultiple && (
+        <div
+          className="absolute top-[16px] h-px bg-gray-200 dark:bg-gray-600"
+          style={{
+            left: `${nodes.length > 0 ? 30 : 12}px`,
+            right: `${nodes.length > 0 ? 30 : 12}px`,
+          }}
+        />
       )}
       {nodes.map((node) => {
         return (

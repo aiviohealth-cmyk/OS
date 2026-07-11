@@ -2,6 +2,7 @@
 
 import { Archive, MoreVertical, Pencil, Plus, Trash2, Users } from "lucide-react";
 import { type ReactNode, useEffect, useRef, useState } from "react";
+import ReactDOM from "react-dom";
 
 export interface ContextMenuItem {
   id: "edit" | "add-teilmandant" | "add-holding" | "archive" | "delete";
@@ -18,7 +19,9 @@ interface ContextMenuProps {
 
 export function ContextMenu({ items, side = "right" }: ContextMenuProps) {
   const [open, setOpen] = useState(false);
+  const [menuPos, setMenuPos] = useState({ top: 0, left: 0 });
   const ref = useRef<HTMLDivElement>(null);
+  const btnRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     if (!open) return;
@@ -41,11 +44,25 @@ export function ContextMenu({ items, side = "right" }: ContextMenuProps) {
     return () => document.removeEventListener("keydown", handleEscape);
   }, [open]);
 
+  const handleToggle = () => {
+    if (!open) {
+      const rect = btnRef.current?.getBoundingClientRect();
+      if (rect) {
+        setMenuPos({
+          top: rect.bottom + 4,
+          left: side === "right" ? rect.right - 192 : rect.left,
+        });
+      }
+    }
+    setOpen((o) => !o);
+  };
+
   return (
     <div className="relative inline-block" ref={ref}>
       <button
+        ref={btnRef}
         type="button"
-        onClick={() => setOpen((o) => !o)}
+        onClick={handleToggle}
         aria-expanded={open}
         aria-haspopup="menu"
         aria-label="Aktionen öffnen"
@@ -54,41 +71,46 @@ export function ContextMenu({ items, side = "right" }: ContextMenuProps) {
         <MoreVertical className="w-[18px] h-[18px] text-[var(--brand-ink)]" strokeWidth={2} />
       </button>
 
-      {open && (
-        <div
-          role="menu"
-          aria-label="Aktionen"
-          className={`absolute ${
-            side === "right" ? "right-0" : "left-0"
-          } top-full mt-1 w-48 bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-700 shadow-lg py-1 z-20 animate-in fade-in-0 duration-200`}
-        >
-          {items.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              role="menuitem"
-              onClick={() => {
-                item.onClick();
-                setOpen(false);
-              }}
-              className={`w-full flex items-center gap-3 px-4 py-2.5 text-sm transition-colors ${
-                item.variant === "danger"
-                  ? "text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20"
-                  : "text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800"
-              }`}
-            >
-              <span
-                className={`w-5 h-5 flex items-center justify-center ${
-                  item.variant === "danger" ? "text-red-500" : "text-[var(--brand-ink)]"
+      {open &&
+        ReactDOM.createPortal(
+          <div
+            role="menu"
+            aria-label="Aktionen"
+            className="absolute bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-700 shadow-lg py-1 z-[9999] animate-in fade-in-0 duration-200"
+            style={{
+              width: "192px",
+              top: `${menuPos.top}px`,
+              left: `${menuPos.left}px`,
+            }}
+          >
+            {items.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                role="menuitem"
+                onClick={() => {
+                  item.onClick();
+                  setOpen(false);
+                }}
+                className={`w-full flex items-center gap-3 px-4 py-2.5 text-sm transition-colors ${
+                  item.variant === "danger"
+                    ? "text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20"
+                    : "text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800"
                 }`}
               >
-                {item.icon}
-              </span>
-              <span>{item.label}</span>
-            </button>
-          ))}
-        </div>
-      )}
+                <span
+                  className={`w-5 h-5 flex items-center justify-center ${
+                    item.variant === "danger" ? "text-red-500" : "text-[var(--brand-ink)]"
+                  }`}
+                >
+                  {item.icon}
+                </span>
+                <span>{item.label}</span>
+              </button>
+            ))}
+          </div>,
+          document.body
+        )}
     </div>
   );
 }
