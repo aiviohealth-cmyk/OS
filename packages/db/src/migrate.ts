@@ -74,7 +74,9 @@ const REPAIR_SQL = [
   "ALTER TABLE gkv_directory ADD COLUMN IF NOT EXISTS postal_code VARCHAR(10)",
   "ALTER TABLE gkv_directory ADD COLUMN IF NOT EXISTS city VARCHAR(100)",
   // sub_tenants (0059) — missing from staging; hash may be recorded without table creation
-  "CREATE TABLE IF NOT EXISTS sub_tenants (id text PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL, tenant_id text NOT NULL REFERENCES tenants(id) ON DELETE CASCADE, name varchar(255) NOT NULL, address jsonb, contact_person varchar(255), phone_number varchar(20), email varchar(255), is_active boolean NOT NULL DEFAULT true, is_draft boolean NOT NULL DEFAULT true, created_at timestamp NOT NULL DEFAULT now(), updated_at timestamp NOT NULL DEFAULT now())",
+  "CREATE TABLE IF NOT EXISTS sub_tenants (id text PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL, tenant_id text NOT NULL REFERENCES tenants(id) ON DELETE CASCADE, name varchar(255) NOT NULL, address jsonb, contact_person varchar(255), phone_number varchar(20), email varchar(255), is_active boolean NOT NULL DEFAULT true, is_draft boolean NOT NULL DEFAULT false, created_at timestamp NOT NULL DEFAULT now(), updated_at timestamp NOT NULL DEFAULT now())",
+    // GRAAAAAA-11601: clear all draft sub-tenants — Entwurfstatus vollständig verworfen
+  "UPDATE sub_tenants SET is_draft = false, updated_at = NOW() WHERE is_draft = true",
   "ALTER TABLE patients ADD COLUMN IF NOT EXISTS sub_tenant_id text REFERENCES sub_tenants(id) ON DELETE CASCADE",
   "ALTER TABLE billing_claims ADD COLUMN IF NOT EXISTS sub_tenant_id text REFERENCES sub_tenants(id) ON DELETE CASCADE",
   "ALTER TABLE tours ADD COLUMN IF NOT EXISTS sub_tenant_id text REFERENCES sub_tenants(id) ON DELETE CASCADE",

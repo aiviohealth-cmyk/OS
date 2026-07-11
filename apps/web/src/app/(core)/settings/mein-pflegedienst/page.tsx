@@ -10,6 +10,7 @@ import { StaffList } from "@/components/screens/StaffList";
 import { OraiDatePicker } from "@/components/ui/OraiDatePicker";
 import { apiClient } from "@/lib/api/client";
 import { type VehicleDriverAssignment, type VehicleLogbookEntry, tourAPI } from "@/lib/api/tours";
+import { useTenant } from "@/contexts/TenantContext";
 import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 
@@ -803,7 +804,10 @@ function PrivatleistungModal({
 
 // ─── Tab 2: Leistungskataloge ─────────────────────────────────────────────────
 
-function LeistungenTab({ onSaved }: { onSaved: (msg: string) => void }) {
+function LeistungenTab({
+  onSaved,
+  selectedTenantId,
+}: { onSaved: (msg: string) => void; selectedTenantId: string | null }) {
   const [items, setItems] = useState<Leistungskomplex[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -2236,7 +2240,10 @@ function VehicleModal({
   );
 }
 
-function FuhrparkTab({ onSaved }: { onSaved: (msg: string) => void }) {
+function FuhrparkTab({
+  onSaved,
+  selectedTenantId,
+}: { onSaved: (msg: string) => void; selectedTenantId: string | null }) {
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
   const [loading, setLoading] = useState(true);
   const [modalVehicle, setModalVehicle] = useState<Vehicle | null | "new">(null);
@@ -2795,10 +2802,106 @@ function FuhrparkTab({ onSaved }: { onSaved: (msg: string) => void }) {
   );
 }
 
-function MitarbeiterTab({ onSaved }: { onSaved: (msg: string) => void }) {
+function MitarbeiterTab({
+  onSaved,
+  selectedTenantId,
+}: { onSaved: (msg: string) => void; selectedTenantId: string | null }) {
   return (
     <div className="-mx-4 -mb-4">
       <StaffList />
+    </div>
+  );
+}
+
+// ─── Tenant Selector ──────────────────────────────────────────────────────────
+
+function TenantSelector({
+  selectedTenantId,
+  onSwitch,
+}: {
+  selectedTenantId: string | null;
+  onSwitch: (tenantId: string, tenantName: string) => Promise<void>;
+}) {
+  const { tenants } = useTenant();
+  const [open, setOpen] = useState(false);
+
+  const activeTenant = tenants.find((t) => t.id === selectedTenantId) ?? tenants[0];
+  const showSelector = tenants.length > 1;
+
+  if (!showSelector) return null;
+
+  const handleSelect = async (id: string, name: string) => {
+    setOpen(false);
+    await onSwitch(id, name);
+  };
+
+  return (
+    <div className="relative">
+      <button
+        type="button"
+        onClick={() => setOpen(!open)}
+        className="flex items-center gap-2 w-full rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 px-3 py-2 text-left text-sm transition-colors hover:border-[var(--brand-ink)] dark:hover:border-gray-500 min-h-[44px]"
+        aria-haspopup="listbox"
+        aria-expanded={open}
+      >
+        <svg
+          className="w-4 h-4 text-gray-400 shrink-0"
+          fill="none"
+          stroke="currentColor"
+          viewBox="0 0 24 24"
+          aria-hidden="true"
+        >
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth={2}
+            d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"
+          />
+        </svg>
+        <span className="flex-1 truncate font-medium text-gray-900 dark:text-gray-50">
+          {activeTenant?.name ?? "Mandant auswählen"}
+        </span>
+        <svg
+          className={`w-4 h-4 text-gray-400 shrink-0 transition-transform ${open ? "rotate-180" : ""}`}
+          fill="none"
+          stroke="currentColor"
+          viewBox="0 0 24 24"
+          aria-hidden="true"
+        >
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+        </svg>
+      </button>
+
+      {open && (
+        <>
+          <div
+            className="fixed inset-0 z-40"
+            onClick={() => setOpen(false)}
+            onKeyDown={(e) => {
+              if (e.key === "Escape") setOpen(false);
+            }}
+            role="button"
+            tabIndex={0}
+            aria-label="Overlay schließen"
+          />
+          <div className="absolute z-50 mt-1 w-full rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 shadow-lg py-1 max-h-60 overflow-y-auto">
+            {tenants.map((t) => (
+              <button
+                key={t.id}
+                type="button"
+                onClick={() => handleSelect(t.id, t.name)}
+                className={`w-full text-left px-3 py-2.5 text-sm transition-colors hover:bg-gray-100 dark:hover:bg-gray-700 min-h-[44px] ${
+                  t.id === selectedTenantId
+                    ? "bg-[var(--brand-mist)] dark:bg-gray-700 font-medium text-[var(--brand-ink)] dark:text-gray-200"
+                    : "text-gray-700 dark:text-gray-300"
+                }`}
+              >
+                {t.name}
+              </button>
+            ))}
+          </div>
+        </>
+      )}
     </div>
   );
 }
@@ -2810,18 +2913,47 @@ function MeinPflegedienstContent({
 }: {
   initialTab: Tab;
 }) {
+  const { tenants, activeTenantId, switchTo } = useTenant();
   const [activeTab, setActiveTab] = useState<Tab>(initialTab);
   const [tenant, setTenant] = useState<TenantData | null>(null);
   const [loadingTenant, setLoadingTenant] = useState(true);
   const [toast, setToast] = useState<string | null>(null);
+  const [selectedTenantId, setSelectedTenantId] = useState<string | null>(activeTenantId);
+  const [selectedTenantName, setSelectedTenantName] = useState<string>(() => {
+    return tenants.find((t) => t.id === activeTenantId)?.name ?? "";
+  });
+  const [tenantDataVersion, setTenantDataVersion] = useState(0);
 
   useEffect(() => {
+    if (activeTenantId && !selectedTenantId) {
+      setSelectedTenantId(activeTenantId);
+      const name = tenants.find((t) => t.id === activeTenantId)?.name ?? "";
+      setSelectedTenantName(name);
+    }
+  }, [activeTenantId, tenants, selectedTenantId]);
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: tenantDataVersion is a manual refetch trigger
+  useEffect(() => {
+    setLoadingTenant(true);
     apiClient
       .get<TenantData>("/api/v1/settings/tenant")
-      .then(setTenant)
+      .then((data) => {
+        setTenant(data);
+        setSelectedTenantName(data.name);
+      })
       .catch(() => {})
       .finally(() => setLoadingTenant(false));
-  }, []);
+  }, [tenantDataVersion]);
+
+  const handleTenantSwitch = useCallback(
+    async (tenantId: string, tenantName: string) => {
+      await switchTo(tenantId);
+      setSelectedTenantId(tenantId);
+      setSelectedTenantName(tenantName);
+      setTenantDataVersion((v) => v + 1);
+    },
+    [switchTo]
+  );
 
   const clearToast = useCallback(() => setToast(null), []);
 
@@ -2855,14 +2987,44 @@ function MeinPflegedienstContent({
     setPendingTab(null);
   }, []);
 
+  const showSelector = tenants.length > 1;
+
   return (
     <div className="max-w-2xl mx-auto px-4 py-6 space-y-0">
       <div className="mb-6">
+        <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-sm mb-2">
+          <span className="text-gray-400 dark:text-gray-500">Mein Pflegedienst</span>
+          {selectedTenantName && (
+            <>
+              <svg
+                className="w-3 h-3 text-gray-300 dark:text-gray-600"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M9 5l7 7-7 7"
+                />
+              </svg>
+              <span className="text-gray-600 dark:text-gray-400">{selectedTenantName}</span>
+            </>
+          )}
+        </nav>
         <h1 className="text-xl font-bold text-gray-900 dark:text-gray-50">Mein Pflegedienst</h1>
         <p className="text-sm text-gray-500 mt-1">
           Stammdaten, Leistungskatalog und Fuhrpark verwalten
         </p>
       </div>
+
+      {showSelector && (
+        <div className="mb-4">
+          <TenantSelector selectedTenantId={selectedTenantId} onSwitch={handleTenantSwitch} />
+        </div>
+      )}
 
       <div className="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-700">
         <TabBar active={activeTab} onChange={handleTabChange} />
@@ -2881,9 +3043,15 @@ function MeinPflegedienstContent({
                 onDirtyChange={setOrgDirty}
               />
             ))}
-          {activeTab === "leistungen" && <LeistungenTab onSaved={setToast} />}
-          {activeTab === "fuhrpark" && <FuhrparkTab onSaved={setToast} />}
-          {activeTab === "mitarbeiter" && <MitarbeiterTab onSaved={setToast} />}
+          {activeTab === "leistungen" && (
+            <LeistungenTab onSaved={setToast} selectedTenantId={selectedTenantId} />
+          )}
+          {activeTab === "fuhrpark" && (
+            <FuhrparkTab onSaved={setToast} selectedTenantId={selectedTenantId} />
+          )}
+          {activeTab === "mitarbeiter" && (
+            <MitarbeiterTab onSaved={setToast} selectedTenantId={selectedTenantId} />
+          )}
         </div>
       </div>
 

@@ -1,5 +1,6 @@
 "use client";
 
+import { BackdropOverlay } from "@/components/ui/BackdropOverlay";
 import type { HkpVerordnung } from "@/components/molecules/HkpVerordnungenSection";
 import { useCreateCarePlan, useSisAssessments } from "@/hooks/useLeistungsplanung";
 import { OraiDatePicker } from "@/components/ui/OraiDatePicker";
@@ -189,8 +190,9 @@ export function CreatePlanModal({ patientId, isOpen, onClose, onSuccess }: Creat
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm">
-      <div className="bg-white rounded-xl shadow-2xl p-6 max-w-md w-full mx-4">
+    <div className="fixed inset-0 z-50 flex items-center justify-center">
+      <BackdropOverlay onClick={onClose} />
+      <div className="relative z-10 bg-white rounded-xl shadow-2xl p-6 max-w-md w-full mx-4">
         <div className="flex items-center justify-between mb-4">
           <h3 className="text-lg font-semibold text-gray-900">Neuen Leistungsplan erstellen</h3>
           <button

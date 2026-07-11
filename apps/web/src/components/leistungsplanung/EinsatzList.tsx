@@ -1,5 +1,6 @@
 "use client";
 
+import { BackdropOverlay } from "@/components/ui/BackdropOverlay";
 import { useCreateEinsatz } from "@/hooks/useEinsaetze";
 import type { Einsatz } from "@/lib/api/einsaetze";
 import { useState } from "react";
@@ -113,8 +114,9 @@ export function EinsatzList({
         </div>
 
         {showStandard && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm mt-8">
-            <div className="bg-white rounded-lg shadow-2xl p-6 max-w-md">
+          <div className="fixed inset-0 z-50 flex items-center justify-center mt-8">
+            <BackdropOverlay onClick={() => setShowStandard(false)} />
+            <div className="relative z-10 bg-white rounded-lg shadow-2xl p-6 max-w-md">
               <h3 className="text-lg font-semibold mb-3">Standard-Vorschlag übernehmen?</h3>
               <p className="text-gray-600 mb-4">
                 Dies erstellt 5 Standard-Einsätze (Früh, Vormittag, Mittag, Nachmittag, Abend) mit

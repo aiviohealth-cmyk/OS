@@ -3,6 +3,7 @@
 import { Logo } from "@/components/atoms/Logo";
 import { HierarchyDropdown } from "@/components/molecules/HierarchyDropdown";
 import { RechteprofilBadge } from "@/components/ui/RechteprofilBadge";
+import { BackdropOverlay } from "@/components/ui/BackdropOverlay";
 import { useAuth } from "@/hooks/useAuth";
 import { ROLES } from "@/lib/auth";
 import Link from "next/link";
@@ -124,12 +125,7 @@ export function MobileDrawer({ isOpen, onClose }: MobileDrawerProps) {
     <>
       {/* Scrim */}
       {isOpen && (
-        <button
-          type="button"
-          className="fixed inset-0 bg-black/40 z-50 md:hidden cursor-default"
-          onClick={onClose}
-          aria-label="Menü schließen"
-        />
+        <BackdropOverlay onClick={onClose} className="bg-black/40 md:hidden cursor-default" />
       )}
 
       {/* Drawer */}

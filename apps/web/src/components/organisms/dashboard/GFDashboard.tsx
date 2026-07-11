@@ -1,6 +1,7 @@
 "use client";
 
 import { Button } from "@/components/atoms/Button";
+import { BackdropOverlay } from "@/components/ui/BackdropOverlay";
 import { type GFAlertItem, type GFVisitBlock, useGFDashboard } from "@/hooks/useGFDashboard";
 import { useRevenueForecast } from "@/hooks/useRevenueForecast";
 import {
@@ -178,8 +179,8 @@ function VisitDrawer({
   }, [onClose]);
 
   return (
-    // biome-ignore lint/a11y/useKeyWithClickEvents: backdrop — ESC handled via dialogRef focus trap
-    <div className="fixed inset-0 bg-black/50 z-50 lg:hidden" onClick={onClose} role="presentation">
+    <div className="fixed inset-0 z-50 lg:hidden">
+      <BackdropOverlay onClick={onClose} />
       <dialog
         ref={dialogRef}
         open

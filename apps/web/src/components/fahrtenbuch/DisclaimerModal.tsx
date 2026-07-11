@@ -1,6 +1,7 @@
 "use client";
 
 import { AlertTriangle, Info } from "@/components/icons/lucide-compat";
+import { BackdropOverlay } from "@/components/ui/BackdropOverlay";
 import { useEffect, useState } from "react";
 
 interface DisclaimerModalProps {
@@ -26,8 +27,9 @@ export function DisclaimerModal({ onDismiss }: DisclaimerModalProps) {
   if (!isVisible) return null;
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white dark:bg-gray-800 rounded-lg max-w-md w-full p-6">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+      <BackdropOverlay onClick={handleDismiss} />
+      <div className="relative z-10 bg-white dark:bg-gray-800 rounded-2xl shadow-2xl max-w-md w-full p-6">
         <div className="flex items-center mb-4">
           <AlertTriangle className="h-6 w-6 text-amber-500 mr-2" />
           <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-50">

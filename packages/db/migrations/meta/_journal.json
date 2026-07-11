@@ -785,6 +785,20 @@
       "when": 1783200000000,
       "tag": "0119_alter_doctors_vorname_nullable",
       "breakpoints": true
+    },
+    {
+      "idx": 113,
+      "version": "7",
+      "when": 1783728000000,
+      "tag": "0120_sub_tenants_is_draft_false",
+      "breakpoints": true
+    },
+    {
+      "idx": 114,
+      "version": "7",
+      "when": 1783814400000,
+      "tag": "0121_sub_tenants_fix_is_draft_default",
+      "breakpoints": true
     }
   ]
 }

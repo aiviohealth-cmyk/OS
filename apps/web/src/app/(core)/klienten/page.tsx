@@ -1786,8 +1786,12 @@ function AbrechnungSection({
                 value={localData.krankenkasse}
                 inputClass="w-full px-3 py-1.5 bg-gray-50 border border-gray-200 rounded text-sm text-right focus:outline-none focus:ring-2 focus:ring-brand-ink"
                 onChange={(v) => setLocalData((p) => ({ ...p, krankenkasse: v }))}
-                onSelect={(name, id) =>
-                  setLocalData((p) => ({ ...p, krankenkasse: name, kostentraegerId: id }))
+                onSelect={(name, id, ikNummer) =>
+                  setLocalData((p) => ({
+                    ...p,
+                    krankenkasse: ikNummer ? `${name} (IK: ${ikNummer})` : name,
+                    kostentraegerId: id,
+                  }))
                 }
               />
             </div>

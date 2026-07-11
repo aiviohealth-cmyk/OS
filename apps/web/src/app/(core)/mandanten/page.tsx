@@ -9,6 +9,7 @@ import { useAuth } from "@/hooks/useAuth";
 import {
   createSubTenant,
   createHolding,
+  getHoldings,
   updateSubTenant,
   updateHolding,
   deleteSubTenant,
@@ -17,6 +18,7 @@ import { ROLES } from "@/lib/auth";
 import * as Dialog from "@radix-ui/react-dialog";
 import { Building2, GitBranch, Network, X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 
 type NodeType = "holding" | "mandant" | "teilmandant";
 type SubTenantType = "ambulant" | "wg" | "tagespflege" | "intensiv" | "sonstiges";
@@ -27,6 +29,7 @@ interface TreeNode {
   type: NodeType;
   status?: "active" | "inactive" | "draft";
   subTenantId?: string;
+  holdingApiId?: string;
   children?: TreeNode[];
 }
 
@@ -93,6 +96,7 @@ function NodeCard({
   onArchive?: () => void;
   onDelete?: () => void;
 }) {
+  const router = useRouter();
   const addableTypes = onAdd ? getAddableChildTypes(node.type) : [];
 
   const hasKebab = !isReadOnly && !!(onEdit || onAdd || onArchive || onDelete);
@@ -153,7 +157,9 @@ function NodeCard({
               onAdd && addableTypes.includes("teilmandant") ? () => onAdd("teilmandant") : undefined
             }
             onAddHolding={
-              onAdd && addableTypes.includes("holding") ? () => onAdd("holding") : undefined
+              node.holdingApiId
+                ? () => router.push(`/holding/${node.holdingApiId}/mandanten/neu`)
+                : undefined
             }
             onArchive={onArchive}
             onDelete={onDelete}
@@ -440,6 +446,18 @@ export default function MandantenPage() {
 
   const isAdmin = user?.role === ROLES.GF;
 
+  const router = useRouter();
+  const [holdingApiId, setHoldingApiId] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!isAdmin) return;
+    getHoldings()
+      .then((holdings) => {
+        if (holdings[0]) setHoldingApiId(holdings[0].id);
+      })
+      .catch(() => {});
+  }, [isAdmin]);
+
   const subTenantsData = subTenants;
 
   const [confirmState, setConfirmState] = useState<{
@@ -646,7 +664,8 @@ export default function MandantenPage() {
       );
     });
 
-    holdingNode = buildTreeNode("Orai Holding", "holding", mandantenNodes, "active");
+    const holdingTreeNode = buildTreeNode("Orai Holding", "holding", mandantenNodes, "active");
+    holdingNode = holdingApiId ? { ...holdingTreeNode, holdingApiId } : holdingTreeNode;
   } else if (isPDL && activeTenantId) {
     const activeTenant = tenants.find((t) => t.id === activeTenantId);
     const teilmandantenNodes = subTenantsData.map((st) =>

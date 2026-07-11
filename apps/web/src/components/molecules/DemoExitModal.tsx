@@ -1,5 +1,6 @@
 "use client";
 
+import { BackdropOverlay } from "@/components/ui/BackdropOverlay";
 import { demoClient, formatIban, isValidIbanFormat } from "@/lib/api/demo";
 import { useRouter } from "next/navigation";
 import { useId, useState } from "react";
@@ -376,52 +377,54 @@ export function DemoExitModal({ open, onClose }: DemoExitModalProps) {
   }
 
   return (
-    <dialog
-      aria-modal="true"
-      aria-labelledby="demo-exit-title"
-      className="fixed inset-0 z-[9999] flex items-end sm:items-center justify-center p-4 bg-black/50 backdrop-blur-sm [&::backdrop]:bg-black/50"
-      onClick={step !== "provisioning" ? handleClose : undefined}
-      onKeyUp={(e) => {
-        if (e.key === "Escape" && step !== "provisioning") handleClose();
-      }}
-    >
-      <div
-        className="w-full max-w-md bg-white rounded-2xl shadow-2xl p-6 relative"
-        onClick={(e) => e.stopPropagation()}
-        onKeyUp={(e) => e.stopPropagation()}
+    <div className="fixed inset-0 z-[9999] flex items-end sm:items-center justify-center p-4">
+      <BackdropOverlay onClick={step !== "provisioning" ? handleClose : undefined} />
+      <dialog
+        aria-modal="true"
+        aria-labelledby="demo-exit-title"
+        className="relative z-10 w-full max-w-md m-0 p-0 border-0 bg-transparent"
+        onKeyUp={(e) => {
+          if (e.key === "Escape" && step !== "provisioning") handleClose();
+        }}
       >
-        {step !== "provisioning" && <CloseButton onClick={handleClose} />}
+        <div
+          className="w-full max-w-md bg-white rounded-2xl shadow-2xl p-6 relative"
+          onClick={(e) => e.stopPropagation()}
+          onKeyUp={(e) => e.stopPropagation()}
+        >
+          {step !== "provisioning" && <CloseButton onClick={handleClose} />}
 
-        {error && (
-          <div
-            role="alert"
-            className="mb-4 rounded-xl bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700"
-          >
-            {error}
-          </div>
-        )}
+          {error && (
+            <div
+              role="alert"
+              className="mb-4 rounded-xl bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700"
+            >
+              {error}
+            </div>
+          )}
 
-        {step === "form" && (
-          <FormStep
-            onNext={(data) => {
-              setFormData(data);
-              setStep("confirm");
-            }}
-            onCancel={handleClose}
-          />
-        )}
+          {step === "form" && (
+            <FormStep
+              onNext={(data) => {
+                setFormData(data);
+                setStep("confirm");
+              }}
+              onCancel={handleClose}
+            />
+          )}
 
-        {step === "confirm" && formData && (
-          <ConfirmStep
-            iban={formData.iban}
-            accountHolder={formData.accountHolder}
-            onConfirm={handleConfirm}
-            onBack={() => setStep("form")}
-          />
-        )}
+          {step === "confirm" && formData && (
+            <ConfirmStep
+              iban={formData.iban}
+              accountHolder={formData.accountHolder}
+              onConfirm={handleConfirm}
+              onBack={() => setStep("form")}
+            />
+          )}
 
-        {step === "provisioning" && <ProvisioningStep />}
-      </div>
-    </dialog>
+          {step === "provisioning" && <ProvisioningStep />}
+        </div>
+      </dialog>
+    </div>
   );
 }

@@ -11,6 +11,7 @@ import {
   formatPflegeGrad,
 } from "@/lib/api/stammdaten";
 import { OraiDatePicker } from "@/components/ui/OraiDatePicker";
+import { BackdropOverlay } from "@/components/ui/BackdropOverlay";
 import { useState } from "react";
 
 interface PflegegradVerlaufProps {
@@ -186,81 +187,86 @@ export function PflegegradVerlauf({ patientId }: PflegegradVerlaufProps) {
 
       {/* Modal */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm">
-          <div className="bg-white rounded-lg shadow-2xl max-w-md w-full mx-4">
-            <form onSubmit={handleSubmit}>
-              <div className="p-4 border-b border-gray-200">
-                <h3 className="text-lg font-semibold text-gray-900">
-                  {editingId ? "Eintrag bearbeiten" : "Neuer Eintrag"}
-                </h3>
-              </div>
+        <div className="fixed inset-0 z-50 p-4">
+          <BackdropOverlay onClick={() => {}} />
+          <div className="relative z-10 flex items-center justify-center min-h-screen">
+            <div className="bg-white rounded-lg shadow-2xl max-w-md w-full mx-4">
+              <form onSubmit={handleSubmit}>
+                <div className="p-4 border-b border-gray-200">
+                  <h3 className="text-lg font-semibold text-gray-900">
+                    {editingId ? "Eintrag bearbeiten" : "Neuer Eintrag"}
+                  </h3>
+                </div>
 
-              <div className="p-4 space-y-4">
-                <div>
-                  <label
-                    htmlFor="pflegegrad-select"
-                    className="block text-sm font-medium text-gray-700 mb-1"
+                <div className="p-4 space-y-4">
+                  <div>
+                    <label
+                      htmlFor="pflegegrad-select"
+                      className="block text-sm font-medium text-gray-700 mb-1"
+                    >
+                      Pflegegrad *
+                    </label>
+                    <select
+                      id="pflegegrad-select"
+                      value={selectedGrad}
+                      onChange={(e) => setSelectedGrad(e.target.value as PflegeGrad)}
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)]"
+                      required
+                    >
+                      {PFLEGEGRAD_OPTIONS.map((opt) => (
+                        <option key={opt.value} value={opt.value}>
+                          {opt.label}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div>
+                    <OraiDatePicker
+                      value={gueltigAb ? new Date(gueltigAb) : null}
+                      onChange={(date) =>
+                        setGueltigAb(date ? date.toISOString().split("T")[0]! : "")
+                      }
+                      placeholder="TT.MM.JJJJJ"
+                      label="Gültig ab *"
+                    />
+                  </div>
+
+                  <div>
+                    <OraiDatePicker
+                      value={gueltigBis ? new Date(gueltigBis) : null}
+                      onChange={(date) =>
+                        setGueltigBis(date ? date.toISOString().split("T")[0]! : "")
+                      }
+                      placeholder="TT.MM.JJJJJ"
+                      label="Gültig bis"
+                    />
+                    <p className="text-xs text-gray-500 mt-1">
+                      Leer lassen, wenn dies der aktuelle Pflegegrad ist
+                    </p>
+                  </div>
+                </div>
+
+                <div className="p-4 border-t border-gray-200 flex justify-end gap-2">
+                  <button
+                    type="button"
+                    onClick={handleCloseModal}
+                    className="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200 transition-colors"
                   >
-                    Pflegegrad *
-                  </label>
-                  <select
-                    id="pflegegrad-select"
-                    value={selectedGrad}
-                    onChange={(e) => setSelectedGrad(e.target.value as PflegeGrad)}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)]"
-                    required
+                    Abbrechen
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={createMutation.isPending || updateMutation.isPending}
+                    className="px-4 py-2 text-sm font-medium text-white bg-[var(--brand-ink)] rounded-lg hover:bg-[var(--brand-slate)] transition-colors disabled:opacity-50"
                   >
-                    {PFLEGEGRAD_OPTIONS.map((opt) => (
-                      <option key={opt.value} value={opt.value}>
-                        {opt.label}
-                      </option>
-                    ))}
-                  </select>
+                    {createMutation.isPending || updateMutation.isPending
+                      ? "Speichere..."
+                      : "Speichern"}
+                  </button>
                 </div>
-
-                <div>
-                  <OraiDatePicker
-                    value={gueltigAb ? new Date(gueltigAb) : null}
-                    onChange={(date) => setGueltigAb(date ? date.toISOString().split("T")[0]! : "")}
-                    placeholder="TT.MM.JJJJJ"
-                    label="Gültig ab *"
-                  />
-                </div>
-
-                <div>
-                  <OraiDatePicker
-                    value={gueltigBis ? new Date(gueltigBis) : null}
-                    onChange={(date) =>
-                      setGueltigBis(date ? date.toISOString().split("T")[0]! : "")
-                    }
-                    placeholder="TT.MM.JJJJJ"
-                    label="Gültig bis"
-                  />
-                  <p className="text-xs text-gray-500 mt-1">
-                    Leer lassen, wenn dies der aktuelle Pflegegrad ist
-                  </p>
-                </div>
-              </div>
-
-              <div className="p-4 border-t border-gray-200 flex justify-end gap-2">
-                <button
-                  type="button"
-                  onClick={handleCloseModal}
-                  className="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200 transition-colors"
-                >
-                  Abbrechen
-                </button>
-                <button
-                  type="submit"
-                  disabled={createMutation.isPending || updateMutation.isPending}
-                  className="px-4 py-2 text-sm font-medium text-white bg-[var(--brand-ink)] rounded-lg hover:bg-[var(--brand-slate)] transition-colors disabled:opacity-50"
-                >
-                  {createMutation.isPending || updateMutation.isPending
-                    ? "Speichere..."
-                    : "Speichern"}
-                </button>
-              </div>
-            </form>
+              </form>
+            </div>
           </div>
         </div>
       )}

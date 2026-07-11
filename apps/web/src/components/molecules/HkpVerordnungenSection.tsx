@@ -3,6 +3,7 @@
 import { formatDoctorName } from "@/hooks/useDoctors";
 import { type Doctor, useDoctors } from "@/hooks/useDoctors";
 import { OraiDatePicker } from "@/components/ui/OraiDatePicker";
+import { BackdropOverlay } from "@/components/ui/BackdropOverlay";
 import { apiClient } from "@/lib/api/client";
 import { useEffect, useState } from "react";
 
@@ -295,144 +296,150 @@ function HkpVerordnungModal({ patientId, doctors, onClose, onSuccess }: HkpVeror
   };
 
   return (
-    <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-xl shadow-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto">
-        <div className="px-4 py-3 border-b border-gray-200 flex items-center justify-between sticky top-0 bg-white">
-          <h3 className="text-base font-semibold text-gray-900">Neue HKP-Verordnung</h3>
-          <button
-            type="button"
-            onClick={onClose}
-            className="p-1.5 rounded-lg hover:bg-gray-100 transition-colors"
-          >
-            <CloseIcon className="w-5 h-5 text-gray-500" />
-          </button>
-        </div>
-
-        <form onSubmit={handleSubmit} className="p-4 space-y-4">
-          <div>
-            <label htmlFor="doctor" className="block text-sm font-medium text-gray-700 mb-1">
-              Arzt
-            </label>
-            <select
-              id="doctor"
-              value={formData.doctorId}
-              onChange={(e) => setFormData({ ...formData, doctorId: e.target.value })}
-              className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)]"
-              required
-            >
-              <option value="">Arzt auswählen</option>
-              {doctors.map((doctor) => (
-                <option key={doctor.id} value={doctor.id}>
-                  {formatDoctorName(doctor)}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div>
-            <OraiDatePicker
-              label="Verordnungsdatum"
-              value={formData.verordnungsdatum ? new Date(formData.verordnungsdatum) : null}
-              onChange={(date) =>
-                setFormData({
-                  ...formData,
-                  verordnungsdatum: date ? date.toISOString().split("T")[0]! : "",
-                })
-              }
-              placeholder="TT.MM.JJJJJ"
-            />
-          </div>
-
-          <div>
-            <label htmlFor="icd10" className="block text-sm font-medium text-gray-700 mb-1">
-              ICD-10 Codes (komma-getrennt)
-            </label>
-            <input
-              id="icd10"
-              type="text"
-              value={formData.icd10Codes}
-              onChange={(e) => setFormData({ ...formData, icd10Codes: e.target.value })}
-              placeholder="z.B. I10, E11.9"
-              className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)]"
-            />
-          </div>
-
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <OraiDatePicker
-                label="Zeitraum von"
-                value={formData.laufzeitVon ? new Date(formData.laufzeitVon) : null}
-                onChange={(date) =>
-                  setFormData({
-                    ...formData,
-                    laufzeitVon: date ? date.toISOString().split("T")[0]! : "",
-                  })
-                }
-                placeholder="TT.MM.JJJJJ"
-              />
-            </div>
-            <div>
-              <OraiDatePicker
-                label="Zeitraum bis"
-                value={formData.laufzeitBis ? new Date(formData.laufzeitBis) : null}
-                onChange={(date) =>
-                  setFormData({
-                    ...formData,
-                    laufzeitBis: date ? date.toISOString().split("T")[0]! : "",
-                  })
-                }
-                placeholder="TT.MM.JJJJJ"
-              />
-            </div>
-          </div>
-
-          <div>
-            <label htmlFor="leistungsart" className="block text-sm font-medium text-gray-700 mb-1">
-              Leistungsart
-            </label>
-            <select
-              id="leistungsart"
-              value={formData.leistungsart}
-              onChange={(e) => setFormData({ ...formData, leistungsart: e.target.value })}
-              className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)]"
-            >
-              <option value="behandlungspflege">Behandlungspflege</option>
-              <option value="grundpflege">Grundpflege</option>
-              <option value="haushaltshilfe">Haushaltshilfe</option>
-              <option value="betreuung">Betreuung</option>
-            </select>
-          </div>
-
-          <div>
-            <label htmlFor="notizen" className="block text-sm font-medium text-gray-700 mb-1">
-              Notizen
-            </label>
-            <textarea
-              id="notizen"
-              value={formData.notizen}
-              onChange={(e) => setFormData({ ...formData, notizen: e.target.value })}
-              rows={3}
-              className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)]"
-            />
-          </div>
-
-          <div className="flex justify-end gap-2 pt-4 border-t border-gray-100 sticky bottom-0 bg-white">
+    <div className="fixed inset-0 z-50 p-4">
+      <BackdropOverlay onClick={onClose} />
+      <div className="relative z-10 flex items-center justify-center min-h-screen">
+        <div className="bg-white rounded-xl shadow-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto">
+          <div className="px-4 py-3 border-b border-gray-200 flex items-center justify-between sticky top-0 bg-white">
+            <h3 className="text-base font-semibold text-gray-900">Neue HKP-Verordnung</h3>
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200 transition-colors"
+              className="p-1.5 rounded-lg hover:bg-gray-100 transition-colors"
             >
-              Abbrechen
-            </button>
-            <button
-              type="submit"
-              disabled={isSubmitting}
-              className="px-4 py-2 text-sm font-medium text-white bg-[var(--brand-ink)] rounded-lg hover:bg-[var(--brand-slate)] transition-colors disabled:opacity-50"
-            >
-              {isSubmitting ? "Speichere..." : "Speichern"}
+              <CloseIcon className="w-5 h-5 text-gray-500" />
             </button>
           </div>
-        </form>
+
+          <form onSubmit={handleSubmit} className="p-4 space-y-4">
+            <div>
+              <label htmlFor="doctor" className="block text-sm font-medium text-gray-700 mb-1">
+                Arzt
+              </label>
+              <select
+                id="doctor"
+                value={formData.doctorId}
+                onChange={(e) => setFormData({ ...formData, doctorId: e.target.value })}
+                className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)]"
+                required
+              >
+                <option value="">Arzt auswählen</option>
+                {doctors.map((doctor) => (
+                  <option key={doctor.id} value={doctor.id}>
+                    {formatDoctorName(doctor)}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <OraiDatePicker
+                label="Verordnungsdatum"
+                value={formData.verordnungsdatum ? new Date(formData.verordnungsdatum) : null}
+                onChange={(date) =>
+                  setFormData({
+                    ...formData,
+                    verordnungsdatum: date ? date.toISOString().split("T")[0]! : "",
+                  })
+                }
+                placeholder="TT.MM.JJJJJ"
+              />
+            </div>
+
+            <div>
+              <label htmlFor="icd10" className="block text-sm font-medium text-gray-700 mb-1">
+                ICD-10 Codes (komma-getrennt)
+              </label>
+              <input
+                id="icd10"
+                type="text"
+                value={formData.icd10Codes}
+                onChange={(e) => setFormData({ ...formData, icd10Codes: e.target.value })}
+                placeholder="z.B. I10, E11.9"
+                className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)]"
+              />
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <OraiDatePicker
+                  label="Zeitraum von"
+                  value={formData.laufzeitVon ? new Date(formData.laufzeitVon) : null}
+                  onChange={(date) =>
+                    setFormData({
+                      ...formData,
+                      laufzeitVon: date ? date.toISOString().split("T")[0]! : "",
+                    })
+                  }
+                  placeholder="TT.MM.JJJJJ"
+                />
+              </div>
+              <div>
+                <OraiDatePicker
+                  label="Zeitraum bis"
+                  value={formData.laufzeitBis ? new Date(formData.laufzeitBis) : null}
+                  onChange={(date) =>
+                    setFormData({
+                      ...formData,
+                      laufzeitBis: date ? date.toISOString().split("T")[0]! : "",
+                    })
+                  }
+                  placeholder="TT.MM.JJJJJ"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label
+                htmlFor="leistungsart"
+                className="block text-sm font-medium text-gray-700 mb-1"
+              >
+                Leistungsart
+              </label>
+              <select
+                id="leistungsart"
+                value={formData.leistungsart}
+                onChange={(e) => setFormData({ ...formData, leistungsart: e.target.value })}
+                className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)]"
+              >
+                <option value="behandlungspflege">Behandlungspflege</option>
+                <option value="grundpflege">Grundpflege</option>
+                <option value="haushaltshilfe">Haushaltshilfe</option>
+                <option value="betreuung">Betreuung</option>
+              </select>
+            </div>
+
+            <div>
+              <label htmlFor="notizen" className="block text-sm font-medium text-gray-700 mb-1">
+                Notizen
+              </label>
+              <textarea
+                id="notizen"
+                value={formData.notizen}
+                onChange={(e) => setFormData({ ...formData, notizen: e.target.value })}
+                rows={3}
+                className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)]"
+              />
+            </div>
+
+            <div className="flex justify-end gap-2 pt-4 border-t border-gray-100 sticky bottom-0 bg-white">
+              <button
+                type="button"
+                onClick={onClose}
+                className="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200 transition-colors"
+              >
+                Abbrechen
+              </button>
+              <button
+                type="submit"
+                disabled={isSubmitting}
+                className="px-4 py-2 text-sm font-medium text-white bg-[var(--brand-ink)] rounded-lg hover:bg-[var(--brand-slate)] transition-colors disabled:opacity-50"
+              >
+                {isSubmitting ? "Speichere..." : "Speichern"}
+              </button>
+            </div>
+          </form>
+        </div>
       </div>
     </div>
   );

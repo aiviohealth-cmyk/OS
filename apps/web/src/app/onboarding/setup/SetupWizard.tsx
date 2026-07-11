@@ -1,5 +1,6 @@
 "use client";
 
+import { BackdropOverlay } from "@/components/ui/BackdropOverlay";
 import { getStoredTenant } from "@/lib/auth";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
@@ -184,9 +185,10 @@ function DisclaimerModal({ onConfirm, onCancel }: DisclaimerModalProps) {
       role="dialog"
       aria-modal="true"
       aria-labelledby="disclaimer-title"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4"
     >
-      <div className="bg-white rounded-2xl shadow-xl max-w-sm w-full p-6 space-y-4">
+      <BackdropOverlay onClick={onCancel} className="bg-black/40" />
+      <div className="relative z-10 bg-white rounded-2xl shadow-xl max-w-sm w-full p-6 space-y-4">
         <h2 id="disclaimer-title" className="text-base font-semibold text-gray-900">
           Einrichtungsassistent neu starten?
         </h2>

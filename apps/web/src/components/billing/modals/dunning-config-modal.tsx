@@ -1,5 +1,6 @@
 "use client";
 
+import { BackdropOverlay } from "@/components/ui/BackdropOverlay";
 import { ToggleSwitch } from "@/components/ui/ToggleSwitch";
 import { useDunningConfig, useUpdateDunningConfig } from "@/hooks/useDunning";
 import type { DunningConfig } from "@/lib/api/dunning";
@@ -36,12 +37,9 @@ export function DunningConfigModal({ open, onClose }: DunningConfigModalProps) {
   if (!open) return null;
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
-      onClick={(e) => e.target === e.currentTarget && onClose()}
-      onKeyDown={(e) => e.key === "Escape" && onClose()}
-    >
-      <div className="w-full max-w-md rounded-xl bg-white dark:bg-gray-800 shadow-xl">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+      <BackdropOverlay onClick={onClose} className="bg-black/40" />
+      <div className="relative z-10 w-full max-w-md rounded-xl bg-white dark:bg-gray-800 shadow-2xl">
         {/* Header */}
         <div className="flex items-center justify-between border-b border-gray-200 dark:border-gray-700 px-5 py-4">
           <h2 className="text-base font-semibold text-gray-900 dark:text-white">

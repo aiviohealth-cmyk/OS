@@ -13,6 +13,29 @@ export type UpdateHoldingInput = {
   holdingAddress?: Record<string, unknown>;
 };
 
+export type CreateMandantInput = {
+  name: string;
+  ikNummer: string;
+  bundesland: string;
+  strasse?: string;
+  plz?: string;
+  ort?: string;
+  adminEmail?: string;
+};
+
+function generateSlug(name: string): string {
+  const base = name
+    .toLowerCase()
+    .replace(/ä/g, "ae")
+    .replace(/ö/g, "oe")
+    .replace(/ü/g, "ue")
+    .replace(/ß/g, "ss")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+  const suffix = Math.random().toString(16).slice(2, 10);
+  return `${base}-${suffix}`;
+}
+
 export const holdingsService = {
   async listForUser(userId: string) {
     const memberships = await db
@@ -90,5 +113,29 @@ export const holdingsService = {
       )
       .limit(1);
     return row ?? null;
+  },
+
+  async ikCheck(ik: string): Promise<{ available: boolean }> {
+    const [existing] = await db
+      .select({ id: tenants.id })
+      .from(tenants)
+      .where(eq(tenants.ikNummer, ik))
+      .limit(1);
+    return { available: !existing };
+  },
+
+  async createMandant(holdingId: string, input: CreateMandantInput) {
+    const [mandant] = await db
+      .insert(tenants)
+      .values({
+        name: input.name,
+        slug: generateSlug(input.name),
+        bundesland: input.bundesland,
+        ikNummer: input.ikNummer,
+        holdingId,
+        active: true,
+      } as any)
+      .returning();
+    return mandant;
   },
 };
