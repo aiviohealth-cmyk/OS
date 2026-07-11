@@ -1,6 +1,7 @@
 "use client";
 
 import { DunningConfigModal } from "@/components/billing/modals/dunning-config-modal";
+import { BackdropOverlay } from "@/components/ui/BackdropOverlay";
 import { EmptyState } from "@/components/ui/EmptyState";
 import {
   useDunningCases,
@@ -60,12 +61,7 @@ function DunningDetailsDrawer({ case_, onClose }: DrawerProps) {
       onClick={(e) => e.target === e.currentTarget && onClose()}
       onKeyDown={(e) => e.key === "Escape" && onClose()}
     >
-      <div
-        className="fixed inset-0 bg-black/30"
-        onClick={onClose}
-        onKeyDown={(e) => e.key === "Escape" && onClose()}
-        role="presentation"
-      />
+      <BackdropOverlay onClick={onClose} className="bg-black/30" />
       <div className="relative w-full max-w-sm bg-white dark:bg-gray-800 h-full shadow-xl flex flex-col z-50">
         {/* Header */}
         <div className="flex items-center justify-between border-b border-gray-200 dark:border-gray-700 px-4 py-3">

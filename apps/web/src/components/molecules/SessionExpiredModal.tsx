@@ -1,5 +1,6 @@
 "use client";
 
+import { BackdropOverlay } from "@/components/ui/BackdropOverlay";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 
@@ -24,12 +25,13 @@ export function SessionExpiredModal() {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center pointer-events-none"
+      className="fixed inset-0 z-50 flex items-end justify-center"
       role="alertdialog"
       aria-modal="true"
       aria-labelledby="session-expired-title"
     >
-      <div className="pointer-events-auto w-full max-w-md mx-auto mb-4 bg-white dark:bg-gray-900 rounded-2xl border border-gray-200 dark:border-gray-700 shadow-xl p-6 mx-4">
+      <BackdropOverlay />
+      <div className="relative z-10 pointer-events-auto w-full max-w-md mx-auto mb-4 bg-white dark:bg-gray-900 rounded-2xl border border-gray-200 dark:border-gray-700 shadow-2xl p-6 mx-4">
         <h2
           id="session-expired-title"
           className="text-base font-semibold text-gray-900 dark:text-gray-50 mb-1"

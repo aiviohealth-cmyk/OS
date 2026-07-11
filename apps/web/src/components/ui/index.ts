@@ -27,3 +27,5 @@ export type { ModeToggleProps } from "./ModeToggle";
 
 export { PageContainer } from "./PageContainer";
 export type { PageContainerProps } from "./PageContainer";
+
+export { BackdropOverlay } from "./BackdropOverlay";

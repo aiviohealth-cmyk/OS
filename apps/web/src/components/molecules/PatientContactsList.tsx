@@ -4,6 +4,7 @@ import {
   type PatientContact,
   usePatientContacts,
 } from "@/hooks/usePatientContacts";
+import { BackdropOverlay } from "@/components/ui/BackdropOverlay";
 import { apiClient } from "@/lib/api/client";
 import { useState } from "react";
 
@@ -117,156 +118,162 @@ export function PatientContactsList({ patientId }: PatientContactsListProps) {
 
   if (editingContact !== null) {
     return (
-      <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm">
-        <div className="bg-white rounded-lg shadow-2xl w-full max-w-md mx-4">
-          <div className="flex items-center justify-between px-4 py-3 border-b border-gray-200">
-            <h3 className="text-sm font-bold text-gray-900">
-              {editingContact.id ? "Kontakt bearbeiten" : "Neuer Kontakt"}
-            </h3>
-            <button
-              type="button"
-              onClick={() => setEditingContact(null)}
-              className="p-1 rounded hover:bg-gray-100"
-            >
-              <X className="w-4 h-4 text-gray-500" />
-            </button>
-          </div>
-
-          <div className="p-4 space-y-3">
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <label
-                  htmlFor="edit-firstName"
-                  className="block text-xs font-medium text-gray-700 mb-1"
-                >
-                  Vorname
-                </label>
-                <input
-                  id="edit-firstName"
-                  type="text"
-                  value={editingContact.firstName}
-                  onChange={(e) =>
-                    setEditingContact((prev) => prev && { ...prev, firstName: e.target.value })
-                  }
-                  className="w-full px-3 py-1.5 border border-gray-300 rounded text-sm focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)]"
-                />
-              </div>
-              <div>
-                <label
-                  htmlFor="edit-lastName"
-                  className="block text-xs font-medium text-gray-700 mb-1"
-                >
-                  Nachname
-                </label>
-                <input
-                  id="edit-lastName"
-                  type="text"
-                  value={editingContact.lastName}
-                  onChange={(e) =>
-                    setEditingContact((prev) => prev && { ...prev, lastName: e.target.value })
-                  }
-                  className="w-full px-3 py-1.5 border border-gray-300 rounded text-sm focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)]"
-                />
-              </div>
-            </div>
-
-            <div>
-              <label
-                htmlFor="edit-relationship"
-                className="block text-xs font-medium text-gray-700 mb-1"
+      <div className="fixed inset-0 z-50 p-4">
+        <BackdropOverlay onClick={() => setEditingContact(null)} />
+        <div className="relative z-10 flex items-center justify-center min-h-screen">
+          <div className="bg-white rounded-lg shadow-2xl w-full max-w-md mx-4">
+            <div className="flex items-center justify-between px-4 py-3 border-b border-gray-200">
+              <h3 className="text-sm font-bold text-gray-900">
+                {editingContact.id ? "Kontakt bearbeiten" : "Neuer Kontakt"}
+              </h3>
+              <button
+                type="button"
+                onClick={() => setEditingContact(null)}
+                className="p-1 rounded hover:bg-gray-100"
               >
-                Beziehung
-              </label>
-              <select
-                id="edit-relationship"
-                value={editingContact.relationship}
-                onChange={(e) =>
-                  setEditingContact(
-                    (prev) =>
-                      prev && {
-                        ...prev,
-                        relationship: e.target.value as ContactType,
-                      }
-                  )
-                }
-                className="w-full px-3 py-1.5 border border-gray-300 rounded text-sm focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)]"
+                <X className="w-4 h-4 text-gray-500" />
+              </button>
+            </div>
+
+            <div className="p-4 space-y-3">
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label
+                    htmlFor="edit-firstName"
+                    className="block text-xs font-medium text-gray-700 mb-1"
+                  >
+                    Vorname
+                  </label>
+                  <input
+                    id="edit-firstName"
+                    type="text"
+                    value={editingContact.firstName}
+                    onChange={(e) =>
+                      setEditingContact((prev) => prev && { ...prev, firstName: e.target.value })
+                    }
+                    className="w-full px-3 py-1.5 border border-gray-300 rounded text-sm focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)]"
+                  />
+                </div>
+                <div>
+                  <label
+                    htmlFor="edit-lastName"
+                    className="block text-xs font-medium text-gray-700 mb-1"
+                  >
+                    Nachname
+                  </label>
+                  <input
+                    id="edit-lastName"
+                    type="text"
+                    value={editingContact.lastName}
+                    onChange={(e) =>
+                      setEditingContact((prev) => prev && { ...prev, lastName: e.target.value })
+                    }
+                    className="w-full px-3 py-1.5 border border-gray-300 rounded text-sm focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)]"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label
+                  htmlFor="edit-relationship"
+                  className="block text-xs font-medium text-gray-700 mb-1"
+                >
+                  Beziehung
+                </label>
+                <select
+                  id="edit-relationship"
+                  value={editingContact.relationship}
+                  onChange={(e) =>
+                    setEditingContact(
+                      (prev) =>
+                        prev && {
+                          ...prev,
+                          relationship: e.target.value as ContactType,
+                        }
+                    )
+                  }
+                  className="w-full px-3 py-1.5 border border-gray-300 rounded text-sm focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)]"
+                >
+                  {(Object.keys(RELATIONSHIP_LABELS) as ContactType[]).map((key) => (
+                    <option key={key} value={key}>
+                      {RELATIONSHIP_LABELS[key]}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label
+                    htmlFor="edit-phone"
+                    className="block text-xs font-medium text-gray-700 mb-1"
+                  >
+                    Telefon
+                  </label>
+                  <input
+                    id="edit-phone"
+                    type="tel"
+                    value={editingContact.phone}
+                    onChange={(e) =>
+                      setEditingContact((prev) => prev && { ...prev, phone: e.target.value })
+                    }
+                    className="w-full px-3 py-1.5 border border-gray-300 rounded text-sm focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)]"
+                  />
+                </div>
+                <div>
+                  <label
+                    htmlFor="edit-email"
+                    className="block text-xs font-medium text-gray-700 mb-1"
+                  >
+                    E-Mail
+                  </label>
+                  <input
+                    id="edit-email"
+                    type="email"
+                    value={editingContact.email}
+                    onChange={(e) =>
+                      setEditingContact((prev) => prev && { ...prev, email: e.target.value })
+                    }
+                    className="w-full px-3 py-1.5 border border-gray-300 rounded text-sm focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)]"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label
+                  htmlFor="edit-notes"
+                  className="block text-xs font-medium text-gray-700 mb-1"
+                >
+                  Notizen
+                </label>
+                <textarea
+                  id="edit-notes"
+                  value={editingContact.notes}
+                  onChange={(e) =>
+                    setEditingContact((prev) => prev && { ...prev, notes: e.target.value })
+                  }
+                  rows={3}
+                  className="w-full px-3 py-1.5 border border-gray-300 rounded text-sm focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)]"
+                />
+              </div>
+            </div>
+
+            <div className="flex justify-end gap-2 px-4 py-3 border-t border-gray-200">
+              <button
+                type="button"
+                onClick={() => setEditingContact(null)}
+                className="px-3 py-1.5 text-sm font-medium text-gray-700 bg-gray-100 rounded hover:bg-gray-200"
               >
-                {(Object.keys(RELATIONSHIP_LABELS) as ContactType[]).map((key) => (
-                  <option key={key} value={key}>
-                    {RELATIONSHIP_LABELS[key]}
-                  </option>
-                ))}
-              </select>
+                Abbrechen
+              </button>
+              <button
+                type="button"
+                onClick={handleSave}
+                className="px-3 py-1.5 text-sm font-medium text-white bg-[var(--brand-ink)] rounded hover:bg-[var(--brand-slate)]"
+              >
+                Speichern
+              </button>
             </div>
-
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <label
-                  htmlFor="edit-phone"
-                  className="block text-xs font-medium text-gray-700 mb-1"
-                >
-                  Telefon
-                </label>
-                <input
-                  id="edit-phone"
-                  type="tel"
-                  value={editingContact.phone}
-                  onChange={(e) =>
-                    setEditingContact((prev) => prev && { ...prev, phone: e.target.value })
-                  }
-                  className="w-full px-3 py-1.5 border border-gray-300 rounded text-sm focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)]"
-                />
-              </div>
-              <div>
-                <label
-                  htmlFor="edit-email"
-                  className="block text-xs font-medium text-gray-700 mb-1"
-                >
-                  E-Mail
-                </label>
-                <input
-                  id="edit-email"
-                  type="email"
-                  value={editingContact.email}
-                  onChange={(e) =>
-                    setEditingContact((prev) => prev && { ...prev, email: e.target.value })
-                  }
-                  className="w-full px-3 py-1.5 border border-gray-300 rounded text-sm focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)]"
-                />
-              </div>
-            </div>
-
-            <div>
-              <label htmlFor="edit-notes" className="block text-xs font-medium text-gray-700 mb-1">
-                Notizen
-              </label>
-              <textarea
-                id="edit-notes"
-                value={editingContact.notes}
-                onChange={(e) =>
-                  setEditingContact((prev) => prev && { ...prev, notes: e.target.value })
-                }
-                rows={3}
-                className="w-full px-3 py-1.5 border border-gray-300 rounded text-sm focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)]"
-              />
-            </div>
-          </div>
-
-          <div className="flex justify-end gap-2 px-4 py-3 border-t border-gray-200">
-            <button
-              type="button"
-              onClick={() => setEditingContact(null)}
-              className="px-3 py-1.5 text-sm font-medium text-gray-700 bg-gray-100 rounded hover:bg-gray-200"
-            >
-              Abbrechen
-            </button>
-            <button
-              type="button"
-              onClick={handleSave}
-              className="px-3 py-1.5 text-sm font-medium text-white bg-[var(--brand-ink)] rounded hover:bg-[var(--brand-slate)]"
-            >
-              Speichern
-            </button>
           </div>
         </div>
       </div>

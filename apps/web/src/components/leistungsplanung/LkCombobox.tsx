@@ -1,5 +1,6 @@
 "use client";
 
+import { BackdropOverlay } from "@/components/ui/BackdropOverlay";
 import { useLeistungskomplexe } from "@/hooks/useEinsaetze";
 import type { Leistungskomplex } from "@/lib/api/einsaetze";
 import { useMemo, useState } from "react";
@@ -41,8 +42,9 @@ export function LkCombobox({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center pt-20 bg-black/50 backdrop-blur-sm">
-      <div className="bg-white rounded-lg shadow-2xl w-full max-w-md p-4">
+    <div className="fixed inset-0 z-50 flex items-start justify-center pt-20">
+      <BackdropOverlay onClick={onClose} />
+      <div className="relative z-10 bg-white rounded-lg shadow-2xl w-full max-w-md p-4">
         <div className="flex items-center justify-between mb-3">
           <h3 className="text-lg font-semibold">Leistungskomplex hinzufügen</h3>
           <button type="button" onClick={onClose} className="text-gray-400 hover:text-gray-600">

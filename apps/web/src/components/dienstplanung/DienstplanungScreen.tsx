@@ -4,6 +4,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { type Shift, type SollIstEntry, dienstplanungApi } from "@/lib/api/dienstplanung";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState, useEffect, useLayoutEffect } from "react";
+import { BackdropOverlay } from "@/components/ui/BackdropOverlay";
 import { OraiDatePicker } from "@/components/ui/OraiDatePicker";
 import { AdminSelfServiceTab } from "./AdminSelfServiceTab";
 import { AssignDrawer } from "./AssignDrawer";
@@ -276,12 +277,8 @@ export function DienstplanungScreen() {
       {/* DatePicker Modal */}
       {showDatePicker && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-          <div
-            className="absolute inset-0 bg-black/50"
-            onClick={() => setShowDatePicker(false)}
-            onKeyDown={(e) => e.key === "Escape" && setShowDatePicker(false)}
-          />
-          <div className="relative bg-white rounded-lg shadow-lg p-4 w-full max-w-sm">
+          <BackdropOverlay onClick={() => setShowDatePicker(false)} />
+          <div className="relative z-10 bg-white rounded-lg shadow-lg p-4 w-full max-w-sm">
             <OraiDatePicker
               value={selectedDate}
               onChange={(date) => handleDateSelect(date)}

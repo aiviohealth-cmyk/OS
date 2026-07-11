@@ -3,6 +3,7 @@
 import { type Doctor, formatDoctorName, useDoctors } from "@/hooks/useDoctors";
 import { useDoctorSync, type SyncDiff } from "@/hooks/useDoctorSync";
 import { apiClient } from "@/lib/api/client";
+import { BackdropOverlay } from "@/components/ui/BackdropOverlay";
 import { createPortal } from "react-dom";
 import { useCallback, useEffect, useRef, useState } from "react";
 
@@ -407,77 +408,92 @@ function DoctorModal({ patientId, initialData, onClose, onSuccess }: DoctorModal
   };
 
   return (
-    <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4 overflow-y-auto">
-      <div className="bg-white rounded-2xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto border border-gray-200">
-        <div className="px-6 py-4 border-b border-gray-100 flex items-center justify-between sticky top-0 bg-white z-10">
-          <h2 className="text-lg font-semibold text-gray-900">
-            {initialData ? "Arzt bearbeiten" : "Arzt hinzufügen"}
-          </h2>
-          <button
-            type="button"
-            onClick={onClose}
-            className="text-gray-400 hover:text-gray-600 transition-colors min-h-[44px] min-w-[44px] flex items-center justify-center"
-            aria-label="Schließen"
-          >
-            <XIcon className="w-5 h-5" />
-          </button>
-        </div>
+    <div className="fixed inset-0 z-50 p-4 overflow-y-auto">
+      <BackdropOverlay onClick={handleCancel} />
+      <div className="relative z-10 flex items-center justify-center min-h-screen">
+        <div className="bg-white rounded-2xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto border border-gray-200">
+          <div className="px-6 py-4 border-b border-gray-100 flex items-center justify-between sticky top-0 bg-white z-10">
+            <h2 className="text-lg font-semibold text-gray-900">
+              {initialData ? "Arzt bearbeiten" : "Arzt hinzufügen"}
+            </h2>
+            <button
+              type="button"
+              onClick={onClose}
+              className="text-gray-400 hover:text-gray-600 transition-colors min-h-[44px] min-w-[44px] flex items-center justify-center"
+              aria-label="Schließen"
+            >
+              <XIcon className="w-5 h-5" />
+            </button>
+          </div>
 
-        <div className="p-6">
-          {!initialData && !showManualForm && (
-            <>
-              <div className="mb-6">
-                <label
-                  className="block text-sm font-medium text-gray-700 mb-2"
-                  htmlFor="doctor-search"
-                >
-                  Arzt suchen
-                </label>
-                <div className="relative">
-                  <input
-                    id="doctor-search"
-                    ref={searchInputRef}
-                    type="text"
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Name, Ort oder Fachgebiet eingeben..."
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-[var(--brand-ink)]"
-                  />
-                  {isSearching && (
-                    <div className="absolute right-3 top-1/2 -translate-y-1/2">
-                      <div className="animate-spin h-5 w-5 border-2 border-[var(--brand-ink)] border-t-transparent rounded-full" />
+          <div className="p-6">
+            {!initialData && !showManualForm && (
+              <>
+                <div className="mb-6">
+                  <label
+                    className="block text-sm font-medium text-gray-700 mb-2"
+                    htmlFor="doctor-search"
+                  >
+                    Arzt suchen
+                  </label>
+                  <div className="relative">
+                    <input
+                      id="doctor-search"
+                      ref={searchInputRef}
+                      type="text"
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                      placeholder="Name, Ort oder Fachgebiet eingeben..."
+                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-[var(--brand-ink)]"
+                    />
+                    {isSearching && (
+                      <div className="absolute right-3 top-1/2 -translate-y-1/2">
+                        <div className="animate-spin h-5 w-5 border-2 border-[var(--brand-ink)] border-t-transparent rounded-full" />
+                      </div>
+                    )}
+                  </div>
+
+                  {searchResults.length > 0 && (
+                    <div className="mt-2 border border-gray-200 rounded-lg divide-y divide-gray-100 max-h-60 overflow-y-auto">
+                      {searchResults.map((result, index) => (
+                        <button
+                          key={`${result.lanr}-${index}`}
+                          type="button"
+                          onClick={() => handleSelectFromDirectory(result)}
+                          className="w-full px-4 py-3 text-left hover:bg-gray-50 transition-colors"
+                        >
+                          <div className="font-medium text-gray-900">
+                            {result.titel && <span>{result.titel} </span>}
+                            {result.vorname} {result.nachname}
+                          </div>
+                          <div className="text-sm text-gray-600">
+                            {result.fachgebiet}
+                            {result.praxisName && ` · ${result.praxisName}`}
+                            {result.city && `, ${result.city}`}
+                            {result.street && ` — ${result.street}`}
+                            {result.postalCode && ` ${result.postalCode}`}
+                          </div>
+                        </button>
+                      ))}
+                    </div>
+                  )}
+
+                  {searchQuery.length >= 3 && searchResults.length === 0 && !isSearching && (
+                    <div className="mt-2 p-4 border border-gray-200 rounded-lg bg-gray-50 text-center">
+                      <p className="text-sm text-gray-500 mb-3">Keine Ärzte gefunden</p>
+                      <button
+                        type="button"
+                        onClick={() => setShowManualForm(true)}
+                        className="text-sm font-medium text-[var(--brand-ink)] border border-[var(--brand-ink)] rounded-lg px-4 py-3 min-h-[44px] hover:bg-brand-ink/5 transition-colors w-full sm:w-auto"
+                      >
+                        + Arzt manuell eingeben
+                      </button>
                     </div>
                   )}
                 </div>
 
-                {searchResults.length > 0 && (
-                  <div className="mt-2 border border-gray-200 rounded-lg divide-y divide-gray-100 max-h-60 overflow-y-auto">
-                    {searchResults.map((result, index) => (
-                      <button
-                        key={`${result.lanr}-${index}`}
-                        type="button"
-                        onClick={() => handleSelectFromDirectory(result)}
-                        className="w-full px-4 py-3 text-left hover:bg-gray-50 transition-colors"
-                      >
-                        <div className="font-medium text-gray-900">
-                          {result.titel && <span>{result.titel} </span>}
-                          {result.vorname} {result.nachname}
-                        </div>
-                        <div className="text-sm text-gray-600">
-                          {result.fachgebiet}
-                          {result.praxisName && ` · ${result.praxisName}`}
-                          {result.city && `, ${result.city}`}
-                          {result.street && ` — ${result.street}`}
-                          {result.postalCode && ` ${result.postalCode}`}
-                        </div>
-                      </button>
-                    ))}
-                  </div>
-                )}
-
-                {searchQuery.length >= 3 && searchResults.length === 0 && !isSearching && (
-                  <div className="mt-2 p-4 border border-gray-200 rounded-lg bg-gray-50 text-center">
-                    <p className="text-sm text-gray-500 mb-3">Keine Ärzte gefunden</p>
+                {searchQuery.length < 3 && (
+                  <div className="border-t border-gray-100 pt-4 text-center">
                     <button
                       type="button"
                       onClick={() => setShowManualForm(true)}
@@ -487,233 +503,233 @@ function DoctorModal({ patientId, initialData, onClose, onSuccess }: DoctorModal
                     </button>
                   </div>
                 )}
-              </div>
+              </>
+            )}
 
-              {searchQuery.length < 3 && (
-                <div className="border-t border-gray-100 pt-4 text-center">
-                  <button
-                    type="button"
-                    onClick={() => setShowManualForm(true)}
-                    className="text-sm font-medium text-[var(--brand-ink)] border border-[var(--brand-ink)] rounded-lg px-4 py-3 min-h-[44px] hover:bg-brand-ink/5 transition-colors w-full sm:w-auto"
-                  >
-                    + Arzt manuell eingeben
-                  </button>
-                </div>
-              )}
-            </>
-          )}
-
-          {showManualForm && (
-            <div className="space-y-4">
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <label
-                    className="block text-sm font-medium text-gray-700 mb-1"
-                    htmlFor="firstName"
-                  >
-                    Vorname
-                  </label>
-                  <input
-                    id="firstName"
-                    type="text"
-                    value={formData.firstName}
-                    onChange={(e) => setFormData({ ...formData, firstName: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-[var(--brand-ink)]"
-                  />
-                </div>
-                <div>
-                  <label
-                    className="block text-sm font-medium text-gray-700 mb-1"
-                    htmlFor="lastName"
-                  >
-                    Nachname *
-                  </label>
-                  <input
-                    id="lastName"
-                    type="text"
-                    value={formData.lastName}
-                    onChange={(e) => setFormData({ ...formData, lastName: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-[var(--brand-ink)]"
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1" htmlFor="title">
-                    Titel
-                  </label>
-                  <input
-                    id="title"
-                    type="text"
-                    value={formData.title}
-                    onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-[var(--brand-ink)]"
-                  />
-                </div>
-                <div>
-                  <label
-                    className="block text-sm font-medium text-gray-700 mb-1"
-                    htmlFor="fachgebiet"
-                  >
-                    Fachgebiet
-                  </label>
-                  <input
-                    id="fachgebiet"
-                    type="text"
-                    value={formData.fachgebiet}
-                    onChange={(e) => setFormData({ ...formData, fachgebiet: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-[var(--brand-ink)]"
-                  />
-                </div>
-              </div>
-
-              <div className="border-t border-gray-100 pt-4">
-                <p className="text-xs font-semibold text-gray-600 uppercase tracking-wide mb-3">
-                  Adresse
-                </p>
+            {showManualForm && (
+              <div className="space-y-4">
                 <div className="grid grid-cols-2 gap-4">
                   <div>
                     <label
                       className="block text-sm font-medium text-gray-700 mb-1"
-                      htmlFor="street"
+                      htmlFor="firstName"
                     >
-                      Straße
+                      Vorname
                     </label>
                     <input
-                      id="street"
+                      id="firstName"
                       type="text"
-                      value={formData.street}
-                      onChange={(e) => setFormData({ ...formData, street: e.target.value })}
+                      value={formData.firstName}
+                      onChange={(e) => setFormData({ ...formData, firstName: e.target.value })}
                       className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-[var(--brand-ink)]"
                     />
                   </div>
-                  <div className="grid grid-cols-2 gap-2">
+                  <div>
+                    <label
+                      className="block text-sm font-medium text-gray-700 mb-1"
+                      htmlFor="lastName"
+                    >
+                      Nachname *
+                    </label>
+                    <input
+                      id="lastName"
+                      type="text"
+                      value={formData.lastName}
+                      onChange={(e) => setFormData({ ...formData, lastName: e.target.value })}
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-[var(--brand-ink)]"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1" htmlFor="title">
+                      Titel
+                    </label>
+                    <input
+                      id="title"
+                      type="text"
+                      value={formData.title}
+                      onChange={(e) => setFormData({ ...formData, title: e.target.value })}
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-[var(--brand-ink)]"
+                    />
+                  </div>
+                  <div>
+                    <label
+                      className="block text-sm font-medium text-gray-700 mb-1"
+                      htmlFor="fachgebiet"
+                    >
+                      Fachgebiet
+                    </label>
+                    <input
+                      id="fachgebiet"
+                      type="text"
+                      value={formData.fachgebiet}
+                      onChange={(e) => setFormData({ ...formData, fachgebiet: e.target.value })}
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-[var(--brand-ink)]"
+                    />
+                  </div>
+                </div>
+
+                <div className="border-t border-gray-100 pt-4">
+                  <p className="text-xs font-semibold text-gray-600 uppercase tracking-wide mb-3">
+                    Adresse
+                  </p>
+                  <div className="grid grid-cols-2 gap-4">
                     <div>
                       <label
                         className="block text-sm font-medium text-gray-700 mb-1"
-                        htmlFor="postalCode"
+                        htmlFor="street"
                       >
-                        PLZ
+                        Straße
                       </label>
                       <input
-                        id="postalCode"
+                        id="street"
                         type="text"
-                        value={formData.postalCode}
-                        onChange={(e) => setFormData({ ...formData, postalCode: e.target.value })}
+                        value={formData.street}
+                        onChange={(e) => setFormData({ ...formData, street: e.target.value })}
+                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-[var(--brand-ink)]"
+                      />
+                    </div>
+                    <div className="grid grid-cols-2 gap-2">
+                      <div>
+                        <label
+                          className="block text-sm font-medium text-gray-700 mb-1"
+                          htmlFor="postalCode"
+                        >
+                          PLZ
+                        </label>
+                        <input
+                          id="postalCode"
+                          type="text"
+                          value={formData.postalCode}
+                          onChange={(e) => setFormData({ ...formData, postalCode: e.target.value })}
+                          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-[var(--brand-ink)]"
+                        />
+                      </div>
+                      <div>
+                        <label
+                          className="block text-sm font-medium text-gray-700 mb-1"
+                          htmlFor="city"
+                        >
+                          Ort
+                        </label>
+                        <input
+                          id="city"
+                          type="text"
+                          value={formData.city}
+                          onChange={(e) => setFormData({ ...formData, city: e.target.value })}
+                          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-[var(--brand-ink)]"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="border-t border-gray-100 pt-4">
+                  <p className="text-xs font-semibold text-gray-600 uppercase tracking-wide mb-3">
+                    Kontakt
+                  </p>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <label
+                        className="block text-sm font-medium text-gray-700 mb-1"
+                        htmlFor="phone"
+                      >
+                        Telefon
+                      </label>
+                      <input
+                        id="phone"
+                        type="tel"
+                        value={formData.phone}
+                        onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                         className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-[var(--brand-ink)]"
                       />
                     </div>
                     <div>
                       <label
                         className="block text-sm font-medium text-gray-700 mb-1"
-                        htmlFor="city"
+                        htmlFor="email"
                       >
-                        Ort
+                        Email
                       </label>
                       <input
-                        id="city"
-                        type="text"
-                        value={formData.city}
-                        onChange={(e) => setFormData({ ...formData, city: e.target.value })}
+                        id="email"
+                        type="email"
+                        value={formData.email}
+                        onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                         className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-[var(--brand-ink)]"
                       />
                     </div>
                   </div>
                 </div>
-              </div>
 
-              <div className="border-t border-gray-100 pt-4">
-                <p className="text-xs font-semibold text-gray-600 uppercase tracking-wide mb-3">
-                  Kontakt
-                </p>
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1" htmlFor="phone">
-                      Telefon
-                    </label>
-                    <input
-                      id="phone"
-                      type="tel"
-                      value={formData.phone}
-                      onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-[var(--brand-ink)]"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1" htmlFor="email">
-                      Email
-                    </label>
-                    <input
-                      id="email"
-                      type="email"
-                      value={formData.email}
-                      onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-[var(--brand-ink)]"
-                    />
+                <div className="border-t border-gray-100 pt-4">
+                  <p className="text-xs font-semibold text-gray-600 uppercase tracking-wide mb-3">
+                    Abrechnung
+                  </p>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <label
+                        className="block text-sm font-medium text-gray-700 mb-1"
+                        htmlFor="lanr"
+                      >
+                        LANR{" "}
+                        <span className="text-gray-500 text-xs font-normal">
+                          (Lebenslange Arztnummer)
+                        </span>
+                      </label>
+                      <input
+                        id="lanr"
+                        type="text"
+                        value={formData.lanr}
+                        onChange={(e) => setFormData({ ...formData, lanr: e.target.value })}
+                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-[var(--brand-ink)]"
+                      />
+                    </div>
+                    <div>
+                      <label
+                        className="block text-sm font-medium text-gray-700 mb-1"
+                        htmlFor="bsnr"
+                      >
+                        BSNR{" "}
+                        <span className="text-gray-500 text-xs font-normal">
+                          (Betriebsstättennummer)
+                        </span>
+                      </label>
+                      <input
+                        id="bsnr"
+                        type="text"
+                        value={formData.bsnr}
+                        onChange={(e) => setFormData({ ...formData, bsnr: e.target.value })}
+                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-[var(--brand-ink)]"
+                      />
+                    </div>
                   </div>
                 </div>
-              </div>
 
-              <div className="border-t border-gray-100 pt-4">
-                <p className="text-xs font-semibold text-gray-600 uppercase tracking-wide mb-3">
-                  Abrechnung
-                </p>
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1" htmlFor="lanr">
-                      LANR{" "}
-                      <span className="text-gray-500 text-xs font-normal">
-                        (Lebenslange Arztnummer)
-                      </span>
-                    </label>
-                    <input
-                      id="lanr"
-                      type="text"
-                      value={formData.lanr}
-                      onChange={(e) => setFormData({ ...formData, lanr: e.target.value })}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-[var(--brand-ink)]"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1" htmlFor="bsnr">
-                      BSNR{" "}
-                      <span className="text-gray-500 text-xs font-normal">
-                        (Betriebsstättennummer)
-                      </span>
-                    </label>
-                    <input
-                      id="bsnr"
-                      type="text"
-                      value={formData.bsnr}
-                      onChange={(e) => setFormData({ ...formData, bsnr: e.target.value })}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-[var(--brand-ink)]"
-                    />
-                  </div>
+                {saveError && <p className="text-xs text-red-600 mt-2">{saveError}</p>}
+                <p className="text-xs text-gray-500 mb-3">* Pflichtfeld</p>
+                <div className="flex justify-end gap-3 pt-4">
+                  <button
+                    type="button"
+                    onClick={onClose}
+                    className="px-4 py-2 text-sm font-medium text-gray-700 hover:text-gray-900 transition-colors"
+                  >
+                    Abbrechen
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleSave}
+                    disabled={isSaving || !formData.lastName}
+                    className="px-4 py-2 text-sm font-medium text-white bg-[var(--brand-ink)] rounded-lg hover:bg-[var(--brand-slate)] disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                  >
+                    {isSaving ? "Speichern..." : "Speichern"}
+                  </button>
                 </div>
               </div>
-
-              {saveError && <p className="text-xs text-red-600 mt-2">{saveError}</p>}
-              <p className="text-xs text-gray-500 mb-3">* Pflichtfeld</p>
-              <div className="flex justify-end gap-3 pt-4">
-                <button
-                  type="button"
-                  onClick={onClose}
-                  className="px-4 py-2 text-sm font-medium text-gray-700 hover:text-gray-900 transition-colors"
-                >
-                  Abbrechen
-                </button>
-                <button
-                  type="button"
-                  onClick={handleSave}
-                  disabled={isSaving || !formData.lastName}
-                  className="px-4 py-2 text-sm font-medium text-white bg-[var(--brand-ink)] rounded-lg hover:bg-[var(--brand-slate)] disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-                >
-                  {isSaving ? "Speichern..." : "Speichern"}
-                </button>
-              </div>
-            </div>
-          )}
+            )}
+          </div>
         </div>
       </div>
     </div>

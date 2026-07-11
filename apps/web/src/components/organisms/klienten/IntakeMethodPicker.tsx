@@ -1,6 +1,7 @@
 "use client";
 
 import type { IntakeMethod } from "./types";
+import { BackdropOverlay } from "@/components/ui/BackdropOverlay";
 
 interface MethodCardProps {
   icon: React.ReactNode;
@@ -46,63 +47,66 @@ interface IntakeMethodPickerProps {
 
 export function IntakeMethodPicker({ onSelect, onClose, nfcSupported }: IntakeMethodPickerProps) {
   return (
-    <dialog
-      open
-      className="fixed inset-0 z-50 m-0 flex h-full w-full max-h-none max-w-none flex-col justify-end border-0 bg-black/40 p-0"
-      onClick={(e) => e.target === e.currentTarget && onClose()}
-      onKeyDown={(e) => e.key === "Escape" && onClose()}
-      aria-label="Klienten anlegen — Methode wählen"
-    >
-      <div className="bg-gray-50 rounded-t-3xl p-5 pb-8 max-h-[90vh] overflow-y-auto">
-        <div className="w-10 h-1 bg-gray-300 rounded-full mx-auto mb-5" aria-hidden="true" />
-        <h2 className="text-lg font-bold text-gray-900 mb-1 text-center">Neuer Klient</h2>
-        <p className="text-sm text-gray-500 mb-5 text-center">
-          Wie möchten Sie die Daten erfassen?
-        </p>
+    <>
+      <BackdropOverlay onClick={onClose} className="bg-black/50" />
+      <dialog
+        open
+        className="fixed inset-0 z-50 m-0 flex h-full w-full max-h-none max-w-none flex-col justify-end border-0 bg-transparent p-0"
+        onClick={(e) => e.target === e.currentTarget && onClose()}
+        onKeyDown={(e) => e.key === "Escape" && onClose()}
+        aria-label="Klienten anlegen — Methode wählen"
+      >
+        <div className="bg-gray-50 rounded-t-3xl p-5 pb-8 max-h-[90vh] overflow-y-auto">
+          <div className="w-10 h-1 bg-gray-300 rounded-full mx-auto mb-5" aria-hidden="true" />
+          <h2 className="text-lg font-bold text-gray-900 mb-1 text-center">Neuer Klient</h2>
+          <p className="text-sm text-gray-500 mb-5 text-center">
+            Wie möchten Sie die Daten erfassen?
+          </p>
 
-        <div className="flex flex-col gap-3">
-          <MethodCard
-            icon={<PencilIcon className="w-6 h-6" />}
-            title="Manuell"
-            subtitle="Stammdaten von Hand eingeben"
-            onClick={() => onSelect("manuell")}
-          />
-          <MethodCard
-            icon={<NfcIcon className="w-6 h-6" />}
-            title="Krankenkassenkarte (NFC)"
-            subtitle="Elektronische Gesundheitskarte auflegen"
-            onClick={() => onSelect("nfc")}
-            disabled={!nfcSupported}
-            badge={nfcSupported ? "Verfügbar" : undefined}
-          />
-          {!nfcSupported && (
-            <p className="text-xs text-gray-400 -mt-1 pl-4">
-              NFC wird auf diesem Gerät/Browser nicht unterstützt
-            </p>
-          )}
-          <MethodCard
-            icon={<QrIcon className="w-6 h-6" />}
-            title="Verordnung (QR-Code)"
-            subtitle="Muster 10 / 13 / 16 — Diagnosen + Leistungen"
-            onClick={() => onSelect("verordnung_qr")}
-          />
-          <MethodCard
-            icon={<PillIcon className="w-6 h-6" />}
-            title="Medikationsplan (QR-Code)"
-            subtitle="AMTS-Standard — Medikamentenliste + Dosierung"
-            onClick={() => onSelect("medikationsplan_qr")}
-          />
+          <div className="flex flex-col gap-3">
+            <MethodCard
+              icon={<PencilIcon className="w-6 h-6" />}
+              title="Manuell"
+              subtitle="Stammdaten von Hand eingeben"
+              onClick={() => onSelect("manuell")}
+            />
+            <MethodCard
+              icon={<NfcIcon className="w-6 h-6" />}
+              title="Krankenkassenkarte (NFC)"
+              subtitle="Elektronische Gesundheitskarte auflegen"
+              onClick={() => onSelect("nfc")}
+              disabled={!nfcSupported}
+              badge={nfcSupported ? "Verfügbar" : undefined}
+            />
+            {!nfcSupported && (
+              <p className="text-xs text-gray-400 -mt-1 pl-4">
+                NFC wird auf diesem Gerät/Browser nicht unterstützt
+              </p>
+            )}
+            <MethodCard
+              icon={<QrIcon className="w-6 h-6" />}
+              title="Verordnung (QR-Code)"
+              subtitle="Muster 10 / 13 / 16 — Diagnosen + Leistungen"
+              onClick={() => onSelect("verordnung_qr")}
+            />
+            <MethodCard
+              icon={<PillIcon className="w-6 h-6" />}
+              title="Medikationsplan (QR-Code)"
+              subtitle="AMTS-Standard — Medikamentenliste + Dosierung"
+              onClick={() => onSelect("medikationsplan_qr")}
+            />
+          </div>
+
+          <button
+            type="button"
+            onClick={onClose}
+            className="mt-5 w-full py-4 text-gray-500 font-medium rounded-2xl bg-white border border-gray-100 active:scale-98 transition-transform"
+          >
+            Abbrechen
+          </button>
         </div>
-
-        <button
-          type="button"
-          onClick={onClose}
-          className="mt-5 w-full py-4 text-gray-500 font-medium rounded-2xl bg-white border border-gray-100 active:scale-98 transition-transform"
-        >
-          Abbrechen
-        </button>
-      </div>
-    </dialog>
+      </dialog>
+    </>
   );
 }
 

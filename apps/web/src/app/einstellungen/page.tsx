@@ -1,5 +1,6 @@
 "use client";
 
+import { BackdropOverlay } from "@/components/ui/BackdropOverlay";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -13,9 +14,10 @@ function DisclaimerModal({ onConfirm, onCancel }: { onConfirm: () => void; onCan
       role="dialog"
       aria-modal="true"
       aria-labelledby="restart-title"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4"
     >
-      <div className="bg-white dark:bg-[var(--surface-raised)] rounded-2xl shadow-xl max-w-sm w-full p-6 space-y-4">
+      <BackdropOverlay onClick={onCancel} className="bg-black/40" />
+      <div className="relative z-10 bg-white dark:bg-[var(--surface-raised)] rounded-2xl shadow-xl max-w-sm w-full p-6 space-y-4">
         <h2
           id="restart-title"
           className="text-base font-semibold text-gray-900 dark:text-[var(--text-primary)]"
