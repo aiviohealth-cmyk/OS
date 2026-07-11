@@ -16,7 +16,7 @@ import {
 import { ROLES } from "@/lib/auth";
 import * as Dialog from "@radix-ui/react-dialog";
 import { Building2, GitBranch, Network, X } from "lucide-react";
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 type NodeType = "holding" | "mandant" | "teilmandant";
 type SubTenantType = "ambulant" | "wg" | "tagespflege" | "intensiv" | "sonstiges";
@@ -31,7 +31,15 @@ interface TreeNode {
 }
 
 function StatusBadge({ status }: { status?: "active" | "inactive" | "draft" }) {
-  if (!status || status === "active" || status === "draft") return null;
+  if (!status || status === "active") return null;
+  if (status === "draft") {
+    return (
+      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[4mm] font-semibold text-[8pt] bg-warning-100 text-warning-800 dark:bg-warning-900 dark:text-warning-200 flex-shrink-0">
+        <span className="w-1.5 h-1.5 rounded-full bg-warning-500" />
+        Entwurf
+      </span>
+    );
+  }
   return (
     <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[4mm] font-semibold text-[8pt] bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-200 flex-shrink-0">
       <span className="w-1.5 h-1.5 rounded-full bg-gray-500" />
@@ -69,6 +77,7 @@ function getAddableChildTypes(parentType: NodeType): NodeType[] {
 function NodeCard({
   node,
   isReadOnly = false,
+  isActive = false,
   onClick,
   onEdit,
   onAdd,
@@ -77,13 +86,13 @@ function NodeCard({
 }: {
   node: TreeNode;
   isReadOnly?: boolean;
+  isActive?: boolean;
   onClick?: () => void;
   onEdit?: () => void;
   onAdd?: (type: NodeType) => void;
   onArchive?: () => void;
   onDelete?: () => void;
 }) {
-  const isDraft = node.status === "draft";
   const addableTypes = onAdd ? getAddableChildTypes(node.type) : [];
 
   const hasKebab = !isReadOnly && !!(onEdit || onAdd || onArchive || onDelete);
@@ -93,13 +102,13 @@ function NodeCard({
       <button
         type="button"
         onClick={onClick}
-        className={`flex-1 p-3 bg-white dark:bg-gray-800 rounded-lg border border-l-[3px] transition-all text-left ${
-          isReadOnly
-            ? "border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 border-l-transparent"
-            : isDraft
-              ? "border-gray-200 dark:border-gray-700 border-l-transparent"
-              : "border-gray-200 dark:border-gray-700 border-l-[var(--brand-ink)] bg-[var(--brand-mist)] hover:border-gray-400 dark:hover:border-[var(--brand-ink)] hover:shadow-md"
-        } shadow-sm cursor-pointer focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)] focus:ring-offset-2 dark:focus:ring-offset-gray-900`}
+        className={`flex-1 p-3 pr-7 rounded-lg border transition-all text-left shadow-sm ${
+          isActive
+            ? "border-l-[3px] border-l-[var(--brand-ink)] border-gray-200 dark:border-gray-700 bg-[var(--brand-mist)]"
+            : isReadOnly
+              ? "border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800"
+              : "border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 hover:border-gray-400 dark:hover:border-[var(--brand-ink)] hover:shadow-md"
+        } cursor-pointer focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)] focus:ring-offset-2 dark:focus:ring-offset-gray-900`}
         aria-label={`${node.type === "holding" ? "Holding" : node.type === "mandant" ? "Mandant" : "Teilmandant"} ${node.name}`}
       >
         <div className="flex flex-col gap-2">
@@ -130,7 +139,7 @@ function NodeCard({
                 {node.name}
               </h3>
             </div>
-            <StatusBadge status={node.status === "draft" ? "draft" : node.status} />
+            <StatusBadge status={node.status} />
           </div>
         </div>
       </button>
@@ -158,6 +167,8 @@ function NodeCard({
 function OrgchartConnectorRow({
   nodes,
   isReadOnly = false,
+  activeNodeId,
+  onNodeClick,
   onEdit,
   onAdd,
   onArchive,
@@ -165,46 +176,83 @@ function OrgchartConnectorRow({
 }: {
   nodes: TreeNode[];
   isReadOnly?: boolean;
+  activeNodeId?: string | null;
+  onNodeClick?: (nodeId: string) => void;
   onEdit?: (node: TreeNode) => void;
   onAdd?: (node: TreeNode, childType: NodeType) => void;
   onArchive?: (node: TreeNode) => void;
   onDelete?: (node: TreeNode) => void;
 }) {
-  const hasMultiple = nodes.length > 1;
+  const nodeRefs = useRef<Map<string, HTMLDivElement>>(new Map());
+  const [, setRenderTick] = useState(0);
+
+  useEffect(() => {
+    const timer = requestAnimationFrame(() => setRenderTick((t) => t + 1));
+    return () => cancelAnimationFrame(timer);
+  }, []);
+
+  const getLineStyle = useCallback((): React.CSSProperties => {
+    if (nodes.length <= 1) return { visibility: "hidden" } as React.CSSProperties;
+    const firstNode = nodes[0];
+    const lastNode = nodes[nodes.length - 1];
+    if (!firstNode || !lastNode) return { visibility: "hidden" } as React.CSSProperties;
+    const firstEl = nodeRefs.current.get(firstNode.id);
+    const lastEl = nodeRefs.current.get(lastNode.id);
+    if (!firstEl || !lastEl) return { visibility: "hidden" } as React.CSSProperties;
+    const containerRect = firstEl.parentElement?.parentElement?.getBoundingClientRect();
+    if (!containerRect) return { visibility: "hidden" } as React.CSSProperties;
+    const firstRect = firstEl.getBoundingClientRect();
+    const lastRect = lastEl.getBoundingClientRect();
+    const left = firstRect.left + firstRect.width / 2 - containerRect.left;
+    const right = containerRect.width - (lastRect.left + lastRect.width / 2 - containerRect.left);
+    return {
+      left: `${left}px`,
+      right: `${right}px`,
+    };
+  }, [nodes]);
+
   return (
     <div className="flex items-start justify-center relative">
-      {hasMultiple && (
-        <div
-          className="absolute top-[16px] h-px bg-gray-200 dark:bg-gray-600"
-          style={{
-            left: `${nodes.length > 0 ? 30 : 12}px`,
-            right: `${nodes.length > 0 ? 30 : 12}px`,
-          }}
-        />
-      )}
+      <div
+        className="absolute top-[16px] h-px bg-gray-200 dark:bg-gray-600"
+        style={getLineStyle()}
+      />
       {nodes.map((node) => {
         return (
           <div key={node.id} className="flex flex-col items-center px-3 relative">
             <div className="relative w-full flex justify-center h-[32px]">
               <div className="absolute top-[16px] left-1/2 -translate-x-1/2 w-px h-[16px] bg-gray-200 dark:bg-gray-600" />
             </div>
-            <NodeCard
-              node={node}
-              isReadOnly={isReadOnly}
-              onEdit={onEdit ? () => onEdit(node) : undefined}
-              onAdd={onAdd ? (type) => onAdd(node, type) : undefined}
-              onArchive={onArchive ? () => onArchive(node) : undefined}
-              onDelete={onDelete ? () => onDelete(node) : undefined}
-            />
-            {node.children && node.children.length > 0 && (
-              <OrgchartConnectorRow
-                nodes={node.children}
+            <div
+              ref={(el) => {
+                if (el) nodeRefs.current.set(node.id, el);
+              }}
+            >
+              <NodeCard
+                node={node}
                 isReadOnly={isReadOnly}
-                onEdit={onEdit}
-                onAdd={onAdd}
-                onArchive={onArchive}
-                onDelete={onDelete}
+                isActive={activeNodeId === node.id}
+                onClick={onNodeClick ? () => onNodeClick(node.id) : undefined}
+                onEdit={onEdit ? () => onEdit(node) : undefined}
+                onAdd={onAdd ? (type) => onAdd(node, type) : undefined}
+                onArchive={onArchive ? () => onArchive(node) : undefined}
+                onDelete={onDelete ? () => onDelete(node) : undefined}
               />
+            </div>
+            {node.children && node.children.length > 0 && (
+              <>
+                <div className="w-px h-8 bg-gray-200 dark:bg-gray-600" />
+                <OrgchartConnectorRow
+                  nodes={node.children}
+                  isReadOnly={isReadOnly}
+                  activeNodeId={activeNodeId}
+                  onNodeClick={onNodeClick}
+                  onEdit={onEdit}
+                  onAdd={onAdd}
+                  onArchive={onArchive}
+                  onDelete={onDelete}
+                />
+              </>
             )}
           </div>
         );
@@ -228,12 +276,20 @@ function OrgchartView({
   onArchive?: (node: TreeNode) => void;
   onDelete?: (node: TreeNode) => void;
 }) {
+  const [activeNodeId, setActiveNodeId] = useState<string | null>(null);
+
+  const handleNodeClick = (nodeId: string) => {
+    setActiveNodeId((prev) => (prev === nodeId ? null : nodeId));
+  };
+
   return (
-    <div className="w-full overflow-x-auto">
+    <div className="w-full">
       <div className="min-w-max p-6 flex flex-col items-center">
         <NodeCard
           node={groupNode}
           isReadOnly={isPDLView}
+          isActive={activeNodeId === groupNode.id}
+          onClick={() => handleNodeClick(groupNode.id)}
           onEdit={!isPDLView && onEdit ? () => onEdit(groupNode) : undefined}
           onAdd={!isPDLView && onAdd ? (type) => onAdd(groupNode, type) : undefined}
           onArchive={!isPDLView && onArchive ? () => onArchive(groupNode) : undefined}
@@ -241,14 +297,19 @@ function OrgchartView({
         />
 
         {groupNode.children && groupNode.children.length > 0 && (
-          <OrgchartConnectorRow
-            nodes={groupNode.children}
-            isReadOnly={isPDLView}
-            onEdit={onEdit}
-            onAdd={onAdd}
-            onArchive={onArchive}
-            onDelete={onDelete}
-          />
+          <>
+            <div className="w-px h-8 bg-gray-200 dark:bg-gray-600" />
+            <OrgchartConnectorRow
+              nodes={groupNode.children}
+              isReadOnly={isPDLView}
+              activeNodeId={activeNodeId}
+              onNodeClick={handleNodeClick}
+              onEdit={onEdit}
+              onAdd={onAdd}
+              onArchive={onArchive}
+              onDelete={onDelete}
+            />
+          </>
         )}
       </div>
     </div>
@@ -603,8 +664,8 @@ export default function MandantenPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 relative">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6">
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 relative flex flex-col">
+      <div className="max-w-full mx-auto px-4 sm:px-6 flex flex-col flex-1 w-full">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
           <div>
             <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Mandanten</h1>
@@ -616,7 +677,7 @@ export default function MandantenPage() {
           </div>
         </div>
 
-        <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 overflow-visible">
+        <div className="flex-1 bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 overflow-auto">
           <OrgchartView
             groupNode={holdingNode}
             isPDLView={isPDLView}
