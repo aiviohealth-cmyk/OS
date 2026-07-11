@@ -16,7 +16,7 @@ import {
 import { ROLES } from "@/lib/auth";
 import * as Dialog from "@radix-ui/react-dialog";
 import { Building2, GitBranch, Network, X } from "lucide-react";
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 type NodeType = "holding" | "mandant" | "teilmandant";
 type SubTenantType = "ambulant" | "wg" | "tagespflege" | "intensiv" | "sonstiges";
@@ -30,14 +30,20 @@ interface TreeNode {
   children?: TreeNode[];
 }
 
-function StatusBadge({ status }: { status?: "active" | "inactive" }) {
+function StatusBadge({ status }: { status?: "active" | "inactive" | "draft" }) {
   if (!status || status === "active") return null;
+  if (status === "draft") {
+    return (
+      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[4mm] font-semibold text-[8pt] bg-warning-100 text-warning-800 dark:bg-warning-900 dark:text-warning-200 flex-shrink-0">
+        <span className="w-1.5 h-1.5 rounded-full bg-warning-500" />
+        Entwurf
+      </span>
+    );
+  }
   return (
-    <span
-      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-[4mm] font-semibold text-[8pt] ${"bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-200"}`}
-    >
-      <span className={`w-1.5 h-1.5 rounded-full ${"bg-gray-500"}`} />
-      {"Inaktiv"}
+    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[4mm] font-semibold text-[8pt] bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-200 flex-shrink-0">
+      <span className="w-1.5 h-1.5 rounded-full bg-gray-500" />
+      Inaktiv
     </span>
   );
 }
@@ -71,6 +77,7 @@ function getAddableChildTypes(parentType: NodeType): NodeType[] {
 function NodeCard({
   node,
   isReadOnly = false,
+  isActive = false,
   onClick,
   onEdit,
   onAdd,
@@ -79,6 +86,7 @@ function NodeCard({
 }: {
   node: TreeNode;
   isReadOnly?: boolean;
+  isActive?: boolean;
   onClick?: () => void;
   onEdit?: () => void;
   onAdd?: (type: NodeType) => void;
@@ -90,14 +98,16 @@ function NodeCard({
   const hasKebab = !isReadOnly && !!(onEdit || onAdd || onArchive || onDelete);
 
   return (
-    <div className="inline-flex items-start min-w-[200px] max-w-xs">
+    <div className="relative inline-flex w-fit min-w-[160px] max-w-[260px]">
       <button
         type="button"
         onClick={onClick}
-        className={`flex-1 p-3 pl-8 pr-2 bg-white dark:bg-gray-800 rounded-lg border transition-all text-left ${
-          isReadOnly
-            ? "border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-850"
-            : "border-gray-200 dark:border-gray-700 hover:border-gray-400 dark:hover:border-[var(--brand-ink)] hover:shadow-md"
+        className={`flex-1 p-3 pr-7 rounded-lg border transition-all text-left shadow-sm ${
+          isActive
+            ? "border-l-[3px] border-l-[var(--brand-ink)] border-gray-200 dark:border-gray-700 bg-[var(--brand-mist)]"
+            : isReadOnly
+              ? "border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800"
+              : "border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 hover:border-gray-400 dark:hover:border-[var(--brand-ink)] hover:shadow-md"
         } cursor-pointer focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)] focus:ring-offset-2 dark:focus:ring-offset-gray-900`}
         aria-label={`${node.type === "holding" ? "Holding" : node.type === "mandant" ? "Mandant" : "Teilmandant"} ${node.name}`}
       >
@@ -105,25 +115,37 @@ function NodeCard({
           <div className="flex items-start justify-between gap-2">
             <div className="flex items-center gap-1.5 min-w-0">
               {node.type === "holding" && (
-                <Network className="w-4 h-4 flex-shrink-0 text-gray-500" strokeWidth={2} />
+                <Network
+                  className="w-[18px] h-[18px] flex-shrink-0 text-gray-700"
+                  strokeWidth={2}
+                />
               )}
               {node.type === "mandant" && (
-                <Building2 className="w-4 h-4 flex-shrink-0 text-gray-500" strokeWidth={2} />
+                <Building2
+                  className="w-[18px] h-[18px] flex-shrink-0 text-gray-700"
+                  strokeWidth={2}
+                />
               )}
               {node.type === "teilmandant" && (
-                <GitBranch className="w-4 h-4 flex-shrink-0 text-gray-500" strokeWidth={2} />
+                <GitBranch
+                  className="w-[18px] h-[18px] flex-shrink-0 text-gray-700"
+                  strokeWidth={2}
+                />
               )}
-              <h3 className="font-semibold text-gray-900 dark:text-white text-sm break-words text-left">
+              <h3
+                className="text-[13px] font-semibold text-[var(--brand-ink)] dark:text-white truncate text-left"
+                title={node.name}
+              >
                 {node.name}
               </h3>
             </div>
-            <StatusBadge status={node.status === "draft" ? undefined : node.status} />
+            <StatusBadge status={node.status} />
           </div>
         </div>
       </button>
 
       {hasKebab && (
-        <div className="flex-shrink-0 ml-1 mt-1">
+        <div className="absolute top-1.5 right-1.5">
           <OrganigrammContextMenu
             nodeType={node.type}
             onEdit={onEdit}
@@ -145,6 +167,8 @@ function NodeCard({
 function OrgchartConnectorRow({
   nodes,
   isReadOnly = false,
+  activeNodeId,
+  onNodeClick,
   onEdit,
   onAdd,
   onArchive,
@@ -152,41 +176,83 @@ function OrgchartConnectorRow({
 }: {
   nodes: TreeNode[];
   isReadOnly?: boolean;
+  activeNodeId?: string | null;
+  onNodeClick?: (nodeId: string) => void;
   onEdit?: (node: TreeNode) => void;
   onAdd?: (node: TreeNode, childType: NodeType) => void;
   onArchive?: (node: TreeNode) => void;
   onDelete?: (node: TreeNode) => void;
 }) {
-  const hasMultiple = nodes.length > 1;
+  const nodeRefs = useRef<Map<string, HTMLDivElement>>(new Map());
+  const [, setRenderTick] = useState(0);
+
+  useEffect(() => {
+    const timer = requestAnimationFrame(() => setRenderTick((t) => t + 1));
+    return () => cancelAnimationFrame(timer);
+  }, []);
+
+  const getLineStyle = useCallback((): React.CSSProperties => {
+    if (nodes.length <= 1) return { visibility: "hidden" } as React.CSSProperties;
+    const firstNode = nodes[0];
+    const lastNode = nodes[nodes.length - 1];
+    if (!firstNode || !lastNode) return { visibility: "hidden" } as React.CSSProperties;
+    const firstEl = nodeRefs.current.get(firstNode.id);
+    const lastEl = nodeRefs.current.get(lastNode.id);
+    if (!firstEl || !lastEl) return { visibility: "hidden" } as React.CSSProperties;
+    const containerRect = firstEl.parentElement?.parentElement?.getBoundingClientRect();
+    if (!containerRect) return { visibility: "hidden" } as React.CSSProperties;
+    const firstRect = firstEl.getBoundingClientRect();
+    const lastRect = lastEl.getBoundingClientRect();
+    const left = firstRect.left + firstRect.width / 2 - containerRect.left;
+    const right = containerRect.width - (lastRect.left + lastRect.width / 2 - containerRect.left);
+    return {
+      left: `${left}px`,
+      right: `${right}px`,
+    };
+  }, [nodes]);
+
   return (
     <div className="flex items-start justify-center relative">
-      {hasMultiple && nodes.length > 1 && (
-        <div className="absolute top-[9px] left-0 right-0 h-[2px] bg-gray-300 dark:bg-gray-600 mx-4" />
-      )}
+      <div
+        className="absolute top-[16px] h-px bg-gray-200 dark:bg-gray-600"
+        style={getLineStyle()}
+      />
       {nodes.map((node) => {
         return (
-          <div key={node.id} className="flex flex-col items-center px-4 relative">
-            <div className="relative w-full flex justify-center h-[20px]">
-              {/* Vertical line from horizontal bar (9px from top) down to bottom — continuous, no gap */}
-              <div className="absolute top-[9px] left-1/2 -translate-x-1/2 w-[2px] h-[11px] bg-gray-300 dark:bg-gray-600" />
+          <div key={node.id} className="flex flex-col items-center px-3 relative">
+            <div className="relative w-full flex justify-center h-[32px]">
+              <div className="absolute top-[16px] left-1/2 -translate-x-1/2 w-px h-[16px] bg-gray-200 dark:bg-gray-600" />
             </div>
-            <NodeCard
-              node={node}
-              isReadOnly={isReadOnly}
-              onEdit={onEdit ? () => onEdit(node) : undefined}
-              onAdd={onAdd ? (type) => onAdd(node, type) : undefined}
-              onArchive={onArchive ? () => onArchive(node) : undefined}
-              onDelete={onDelete ? () => onDelete(node) : undefined}
-            />
-            {node.children && node.children.length > 0 && (
-              <OrgchartConnectorRow
-                nodes={node.children}
+            <div
+              ref={(el) => {
+                if (el) nodeRefs.current.set(node.id, el);
+              }}
+            >
+              <NodeCard
+                node={node}
                 isReadOnly={isReadOnly}
-                onEdit={onEdit}
-                onAdd={onAdd}
-                onArchive={onArchive}
-                onDelete={onDelete}
+                isActive={activeNodeId === node.id}
+                onClick={onNodeClick ? () => onNodeClick(node.id) : undefined}
+                onEdit={onEdit ? () => onEdit(node) : undefined}
+                onAdd={onAdd ? (type) => onAdd(node, type) : undefined}
+                onArchive={onArchive ? () => onArchive(node) : undefined}
+                onDelete={onDelete ? () => onDelete(node) : undefined}
               />
+            </div>
+            {node.children && node.children.length > 0 && (
+              <>
+                <div className="w-px h-8 bg-gray-200 dark:bg-gray-600" />
+                <OrgchartConnectorRow
+                  nodes={node.children}
+                  isReadOnly={isReadOnly}
+                  activeNodeId={activeNodeId}
+                  onNodeClick={onNodeClick}
+                  onEdit={onEdit}
+                  onAdd={onAdd}
+                  onArchive={onArchive}
+                  onDelete={onDelete}
+                />
+              </>
             )}
           </div>
         );
@@ -210,12 +276,20 @@ function OrgchartView({
   onArchive?: (node: TreeNode) => void;
   onDelete?: (node: TreeNode) => void;
 }) {
+  const [activeNodeId, setActiveNodeId] = useState<string | null>(null);
+
+  const handleNodeClick = (nodeId: string) => {
+    setActiveNodeId((prev) => (prev === nodeId ? null : nodeId));
+  };
+
   return (
-    <div className="w-full overflow-x-auto">
+    <div className="w-full">
       <div className="min-w-max p-6 flex flex-col items-center">
         <NodeCard
           node={groupNode}
           isReadOnly={isPDLView}
+          isActive={activeNodeId === groupNode.id}
+          onClick={() => handleNodeClick(groupNode.id)}
           onEdit={!isPDLView && onEdit ? () => onEdit(groupNode) : undefined}
           onAdd={!isPDLView && onAdd ? (type) => onAdd(groupNode, type) : undefined}
           onArchive={!isPDLView && onArchive ? () => onArchive(groupNode) : undefined}
@@ -223,14 +297,19 @@ function OrgchartView({
         />
 
         {groupNode.children && groupNode.children.length > 0 && (
-          <OrgchartConnectorRow
-            nodes={groupNode.children}
-            isReadOnly={isPDLView}
-            onEdit={onEdit}
-            onAdd={onAdd}
-            onArchive={onArchive}
-            onDelete={onDelete}
-          />
+          <>
+            <div className="w-px h-8 bg-gray-200 dark:bg-gray-600" />
+            <OrgchartConnectorRow
+              nodes={groupNode.children}
+              isReadOnly={isPDLView}
+              activeNodeId={activeNodeId}
+              onNodeClick={handleNodeClick}
+              onEdit={onEdit}
+              onAdd={onAdd}
+              onArchive={onArchive}
+              onDelete={onDelete}
+            />
+          </>
         )}
       </div>
     </div>
@@ -585,8 +664,8 @@ export default function MandantenPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 relative">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6">
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 relative flex flex-col">
+      <div className="max-w-full mx-auto px-4 sm:px-6 flex flex-col flex-1 w-full">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
           <div>
             <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Mandanten</h1>
@@ -598,7 +677,7 @@ export default function MandantenPage() {
           </div>
         </div>
 
-        <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 overflow-visible">
+        <div className="flex-1 bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 overflow-auto">
           <OrgchartView
             groupNode={holdingNode}
             isPDLView={isPDLView}
