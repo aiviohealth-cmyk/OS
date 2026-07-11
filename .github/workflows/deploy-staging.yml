@@ -292,17 +292,19 @@ jobs:
               - name: aivio-verify
                 image: $API_IMAGE
                 imagePullPolicy: Always
-                command: ["node", "-e", "
-                  const { Pool } = require('pg');
-                  const pool = new Pool({ connectionString: process.env.DATABASE_URL });
-                  pool.query(\\\"SELECT id, hash FROM drizzle.__drizzle_migrations ORDER BY created_at DESC LIMIT 1\\\")
-                    .then(r => {
-                      if (!r.rows.length) { console.log('NO_MIGRATIONS'); process.exit(0); }
-                      console.log('LATEST_MIGRATION:', JSON.stringify(r.rows[0]));
-                      pool.end();
-                    })
-                    .catch(e => { console.log('VERIFY_ERROR:', e.message); pool.end(); process.exit(1); });
-                "]
+                command:
+                  - node
+                  - "-e"
+                  - >-
+                    const { Pool } = require('pg');
+                    const pool = new Pool({ connectionString: process.env.DATABASE_URL });
+                    pool.query('SELECT id, hash FROM drizzle.__drizzle_migrations ORDER BY created_at DESC LIMIT 1')
+                      .then(function(r) {
+                        if (!r.rows.length) { console.log('NO_MIGRATIONS'); process.exit(0); }
+                        console.log('LATEST_MIGRATION:', JSON.stringify(r.rows[0]));
+                        pool.end();
+                      })
+                      .catch(function(e) { console.log('VERIFY_ERROR:', e.message); pool.end(); process.exit(1); });
                 env:
                   - name: DATABASE_URL
                     valueFrom:
