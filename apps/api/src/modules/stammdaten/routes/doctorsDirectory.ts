@@ -123,8 +123,6 @@ async function searchDoctorsDirectoryFts({
   const lanrFilter = lanr ? sql`AND lanr = ${lanr}` : sql``;
   const bsnrFilter = bsnr ? sql`AND bsnr = ${bsnr}` : sql``;
 
-  const fachrichtungFilter = sql`AND (fachgebiet ILIKE ${`%${searchQuery}%`})`;
-
   let rows = await db.execute(sql`
     SELECT
       lanr, bsnr, titel, nachname, vorname, fachgebiet,
@@ -134,7 +132,6 @@ async function searchDoctorsDirectoryFts({
     FROM doctors_directory
     WHERE (
       search_vector @@ to_tsquery('german', ${tsQuery})
-      ${fachrichtungFilter}
     )
       ${titelFilter}
       ${plzFilter}
@@ -164,7 +161,6 @@ async function searchDoctorsDirectoryFts({
       FROM doctors_directory
       WHERE (
         ${ilikeConditions}
-        ${fachrichtungFilter}
       )
         ${ilikeTitelFilter}
         ${plzFilter}
