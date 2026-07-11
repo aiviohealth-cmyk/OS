@@ -243,6 +243,10 @@ export async function registerUserMeRoutes(fastify: any) {
       })
       .nullable()
       .optional(),
+    availability: z
+      .record(z.string(), z.array(z.object({ start: z.string(), end: z.string() })))
+      .nullable()
+      .optional(),
     languages: z.array(z.string()).optional(),
     homeLatitude: z.number().nullable().optional(),
     homeLongitude: z.number().nullable().optional(),
