@@ -1,5 +1,6 @@
 "use client";
 
+import { BackdropOverlay } from "@/components/ui/BackdropOverlay";
 import { useState } from "react";
 import { apiClient } from "@/lib/api/client";
 import { useQueryClient } from "@tanstack/react-query";
@@ -88,8 +89,9 @@ export function CopyFromPreviousDay({
         Aus Vortag
       </button>
       {isConfirmOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="w-full max-w-md rounded-xl bg-white dark:bg-slate-900 shadow-xl p-6">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <BackdropOverlay onClick={() => setIsConfirmOpen(false)} />
+          <div className="relative z-10 w-full max-w-md rounded-xl bg-white dark:bg-slate-900 shadow-xl p-6">
             <h3 className="text-lg font-semibold mb-3">Touren kopieren</h3>
             <p className="text-sm text-slate-600 dark:text-slate-300 mb-6">
               Touren vom {formattedSourceDate} in den Plan vom {currentDateString} kopieren?
@@ -115,8 +117,9 @@ export function CopyFromPreviousDay({
         </div>
       )}
       {isValidationOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="w-full max-w-md rounded-xl bg-white dark:bg-slate-900 shadow-xl p-6">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <BackdropOverlay onClick={() => setIsValidationOpen(false)} />
+          <div className="relative z-10 w-full max-w-md rounded-xl bg-white dark:bg-slate-900 shadow-xl p-6">
             <div className="flex items-start gap-3 mb-4">
               <span className="text-amber-500 text-xl">!</span>
               <h3 className="text-base font-semibold">

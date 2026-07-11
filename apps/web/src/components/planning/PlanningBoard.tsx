@@ -17,6 +17,7 @@ import {
 } from "@dnd-kit/core";
 import { arrayMove, sortableKeyboardCoordinates } from "@dnd-kit/sortable";
 import { useCallback, useState } from "react";
+import { BackdropOverlay } from "@/components/ui/BackdropOverlay";
 import { NewTourDialog } from "./NewTourDialog";
 import { QualificationBadge } from "./QualificationBadge";
 import { TourColumn } from "./TourColumn";
@@ -329,12 +330,13 @@ export function PlanningBoard() {
       {/* Qualification warning dialog */}
       {warningDialog && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4"
           role="alertdialog"
           aria-modal="true"
           aria-labelledby="qual-warn-title"
         >
-          <div className="w-full max-w-sm rounded-xl bg-white dark:bg-gray-900 shadow-xl p-6">
+          <BackdropOverlay onClick={() => setWarningDialog(null)} />
+          <div className="relative z-10 w-full max-w-sm rounded-xl bg-white dark:bg-gray-900 shadow-xl p-6">
             <h2
               id="qual-warn-title"
               className="text-base font-semibold text-gray-900 dark:text-gray-50 mb-3"

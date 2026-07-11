@@ -1,5 +1,6 @@
 "use client";
 
+import { BackdropOverlay } from "@/components/ui/BackdropOverlay";
 import { LockIcon } from "@/components/ui/LockIcon";
 import { ToggleSwitch } from "@/components/ui/ToggleSwitch";
 import { OraiDatePicker } from "@/components/ui/OraiDatePicker";
@@ -805,8 +806,9 @@ function AddAvailabilityModal({
   });
 
   return (
-    <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-xl shadow-xl w-full max-w-md p-6 space-y-4">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+      <BackdropOverlay onClick={() => {}} className="bg-black/40" />
+      <div className="relative z-10 bg-white rounded-xl shadow-xl w-full max-w-md p-6 space-y-4">
         <h3 className="text-lg font-semibold text-gray-900">Verfügbarkeit hinzufügen</h3>
 
         <div className="space-y-3">
@@ -966,8 +968,9 @@ function VacationRequestModal({
   });
 
   return (
-    <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-xl shadow-xl w-full max-w-md p-6 space-y-4">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+      <BackdropOverlay onClick={() => {}} className="bg-black/40" />
+      <div className="relative z-10 bg-white rounded-xl shadow-xl w-full max-w-md p-6 space-y-4">
         <div className="text-center">
           <div className="text-4xl mb-2">🌴</div>
           <h3 className="text-lg font-semibold text-gray-900">Urlaub beantragen</h3>
@@ -1165,8 +1168,9 @@ function AddTerminModal({
   });
 
   return (
-    <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-xl shadow-xl w-full max-w-md p-6 space-y-4">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+      <BackdropOverlay onClick={() => {}} className="bg-black/40" />
+      <div className="relative z-10 bg-white rounded-xl shadow-xl w-full max-w-md p-6 space-y-4">
         <h3 className="text-lg font-semibold text-gray-900">Privaten Termin hinzufügen</h3>
 
         <div className="space-y-3">

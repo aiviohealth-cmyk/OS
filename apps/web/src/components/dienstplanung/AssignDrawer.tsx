@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { BackdropOverlay } from "@/components/ui/BackdropOverlay";
 
 interface AvailableStaff {
   staffId: string;
@@ -51,14 +52,7 @@ export function AssignDrawer({
   return (
     <>
       {/* Backdrop */}
-      <div
-        className="fixed inset-0 bg-black/40 z-40"
-        onClick={onClose}
-        onKeyDown={(e) => e.key === "Escape" && onClose()}
-        role="button"
-        tabIndex={-1}
-        aria-label="Schließen"
-      />
+      <BackdropOverlay onClick={onClose} className="bg-black/40 z-40" />
 
       {/* Drawer */}
       <div className="fixed right-0 top-0 h-full w-full max-w-md bg-white shadow-2xl z-50 flex flex-col">

@@ -3,6 +3,7 @@
 import type React from "react";
 import { createPortal } from "react-dom";
 import { useEffect, useState } from "react";
+import { BackdropOverlay } from "@/components/ui/BackdropOverlay";
 
 interface ModalProps {
   isOpen: boolean;
@@ -29,28 +30,47 @@ export const Modal: React.FC<ModalProps> = ({
     setIsClient(true);
   }, []);
 
+  useEffect(() => {
+    if (isOpen) {
+      document.body.style.overflow = "hidden";
+    }
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [isOpen]);
+
+  useEffect(() => {
+    const handleEscape = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && isOpen) {
+        onClose();
+      }
+    };
+
+    if (isOpen) {
+      document.addEventListener("keydown", handleEscape);
+    }
+
+    return () => {
+      document.removeEventListener("keydown", handleEscape);
+    };
+  }, [isOpen, onClose]);
+
   if (!isOpen || !isClient) return null;
 
   return createPortal(
     <div className="fixed inset-0 z-50 overflow-y-auto">
-      {/* Backdrop */}
-      {/* biome-ignore lint/a11y/useKeyWithClickEvents: backdrop click-to-close; ESC handled by dialog focus management */}
-      <div
-        className="fixed inset-0 bg-black/50 backdrop-blur-sm transition-opacity"
-        onClick={closeOnBackdrop ? onClose : undefined}
-        role="presentation"
-      />
+      <BackdropOverlay onClick={closeOnBackdrop ? onClose : undefined} />
 
-      {/* Modal */}
       <div className="flex min-h-screen items-center justify-center p-4">
         <dialog
           open
-          className={`relative w-full bg-white dark:bg-gray-800 rounded-lg shadow-2xl m-0 p-0 border-0 ${
+          className={`relative w-full rounded-xl bg-white dark:bg-gray-900 shadow-2xl m-0 p-0 border-0 ${
             { sm: "max-w-sm", md: "max-w-md", lg: "max-w-lg", xl: "max-w-xl", "2xl": "max-w-2xl" }[
               size
             ]
           }`}
           aria-labelledby="modal-title"
+          aria-modal="true"
         >
           {/* Header */}
           <div className="flex items-start justify-between border-b border-gray-200 dark:border-gray-700 p-4">
@@ -60,10 +80,24 @@ export const Modal: React.FC<ModalProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 transition-colors"
+              className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 rounded-full p-1"
               aria-label="Schließen"
             >
-              ✕
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <line x1="18" y1="6" x2="6" y2="18" />
+                <line x1="6" y1="6" x2="18" y2="18" />
+              </svg>
             </button>
           </div>
 

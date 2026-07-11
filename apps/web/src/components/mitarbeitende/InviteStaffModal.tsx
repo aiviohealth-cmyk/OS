@@ -1,5 +1,6 @@
 "use client";
 
+import { BackdropOverlay } from "@/components/ui/BackdropOverlay";
 import { useCallback, useId, useState } from "react";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001";
@@ -105,18 +106,10 @@ export default function InviteStaffModal({ onClose, onInvited }: Props) {
       aria-modal="true"
       aria-labelledby={`${uid}-title`}
     >
-      {/* Backdrop */}
-      <div
-        className="absolute inset-0 bg-black/40"
-        onClick={onClose}
-        onKeyDown={(e) => {
-          if (e.key === "Escape") onClose();
-        }}
-        aria-hidden="true"
-      />
+      <BackdropOverlay onClick={onClose} className="bg-black/40" />
 
       {/* Modal */}
-      <div className="relative w-full sm:max-w-md bg-white rounded-t-2xl sm:rounded-2xl shadow-xl p-6 sm:p-8 space-y-5">
+      <div className="relative z-10 w-full sm:max-w-md bg-white rounded-t-2xl sm:rounded-2xl shadow-2xl p-6 sm:p-8 space-y-5">
         <div className="flex items-center justify-between">
           <h2 id={`${uid}-title`} className="text-lg font-semibold text-gray-800">
             Mitarbeitende einladen
