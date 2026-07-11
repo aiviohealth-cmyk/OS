@@ -9,14 +9,16 @@ export async function registerDoctorsDirectoryRoutes(fastify: any) {
       onRequest: [fastify.authenticate],
       schema: {
         description:
-          "Search doctors directory (GIN Full-Text-Search über KBV-Daten, ~500k Einträge)",
+          "Search doctors directory (GIN FTS + LANR/BSNR/Fachrichtung exact/hybrid search)",
         tags: ["Stammdaten", "Ärzte"],
         querystring: {
           type: "object",
           properties: {
-            q: { type: "string", description: "Search query (name, city, PLZ)" },
+            q: { type: "string", description: "Free-text search (name, city, PLZ, Fachrichtung)" },
             plz: { type: "string", description: "Postal code filter" },
-            fachgebiet: { type: "string", description: "Specialty filter" },
+            fachgebiet: { type: "string", description: "Specialty filter (substring)" },
+            lanr: { type: "string", description: "LANR exact match" },
+            bsnr: { type: "string", description: "BSNR exact match" },
             limit: { type: "number", minimum: 1, maximum: 50, default: 20 },
           },
         },
@@ -28,11 +30,15 @@ export async function registerDoctorsDirectoryRoutes(fastify: any) {
           q,
           plz,
           fachgebiet,
+          lanr,
+          bsnr,
           limit = 20,
         } = request.query as {
           q?: string;
           plz?: string;
           fachgebiet?: string;
+          lanr?: string;
+          bsnr?: string;
           limit?: number;
         };
 
@@ -40,6 +46,8 @@ export async function registerDoctorsDirectoryRoutes(fastify: any) {
           q,
           plz,
           fachgebiet,
+          lanr,
+          bsnr,
           limit,
         });
 
@@ -94,11 +102,15 @@ async function searchDoctorsDirectoryFts({
   q,
   plz,
   fachgebiet,
+  lanr,
+  bsnr,
   limit,
 }: {
   q: string;
   plz?: string;
   fachgebiet?: string;
+  lanr?: string;
+  bsnr?: string;
   limit: number;
 }): Promise<any[]> {
   const { query: searchQuery, title } = stripMedicalTitle(q);
@@ -108,6 +120,10 @@ async function searchDoctorsDirectoryFts({
   const plzFilter = plz ? sql`AND postal_code = ${plz}` : sql``;
   const fachFilter = fachgebiet ? sql`AND fachgebiet ILIKE ${`%${fachgebiet}%`}` : sql``;
   const titelFilter = title ? sql`AND titel ILIKE ${`%${title}%`}` : sql``;
+  const lanrFilter = lanr ? sql`AND lanr = ${lanr}` : sql``;
+  const bsnrFilter = bsnr ? sql`AND bsnr = ${bsnr}` : sql``;
+
+  const fachrichtungFilter = sql`AND (fachgebiet ILIKE ${`%${searchQuery}%`})`;
 
   let rows = await db.execute(sql`
     SELECT
@@ -116,10 +132,15 @@ async function searchDoctorsDirectoryFts({
       postal_code AS "postalCode", city, phone,
       ts_rank(search_vector, to_tsquery('german', ${tsQuery})) AS rank
     FROM doctors_directory
-    WHERE search_vector @@ to_tsquery('german', ${tsQuery})
+    WHERE (
+      search_vector @@ to_tsquery('german', ${tsQuery})
+      ${fachrichtungFilter}
+    )
       ${titelFilter}
       ${plzFilter}
       ${fachFilter}
+      ${lanrFilter}
+      ${bsnrFilter}
     ORDER BY rank DESC, nachname ASC
     LIMIT ${limit}
   `);
@@ -141,10 +162,15 @@ async function searchDoctorsDirectoryFts({
         postal_code AS "postalCode", city, phone,
         0 AS rank
       FROM doctors_directory
-      WHERE ${ilikeConditions}
+      WHERE (
+        ${ilikeConditions}
+        ${fachrichtungFilter}
+      )
         ${ilikeTitelFilter}
         ${plzFilter}
         ${fachFilter}
+        ${lanrFilter}
+        ${bsnrFilter}
       LIMIT ${limit}
     `);
   }
@@ -168,16 +194,20 @@ async function searchDoctorsDirectory({
   q,
   plz,
   fachgebiet,
+  lanr,
+  bsnr,
   limit,
 }: {
   q?: string;
   plz?: string;
   fachgebiet?: string;
+  lanr?: string;
+  bsnr?: string;
   limit: number;
 }): Promise<any[]> {
   if (q && q.trim().length > 0) {
     try {
-      const ftsResults = await searchDoctorsDirectoryFts({ q, plz, fachgebiet, limit });
+      const ftsResults = await searchDoctorsDirectoryFts({ q, plz, fachgebiet, lanr, bsnr, limit });
       if (ftsResults.length > 0) return ftsResults;
     } catch {}
   }
@@ -192,6 +222,14 @@ async function searchDoctorsDirectory({
     conditions.push(ilike(doctorsDirectory.fachgebiet, `%${fachgebiet}%`));
   }
 
+  if (lanr) {
+    conditions.push(eq(doctorsDirectory.lanr, lanr));
+  }
+
+  if (bsnr) {
+    conditions.push(eq(doctorsDirectory.bsnr, bsnr));
+  }
+
   if (q) {
     const { query: searchQuery } = stripMedicalTitle(q);
     const tokens = searchQuery.trim().split(/\s+/).filter(Boolean);
@@ -202,7 +240,10 @@ async function searchDoctorsDirectory({
           ilike(doctorsDirectory.nachname, term),
           ilike(doctorsDirectory.vorname, term),
           ilike(doctorsDirectory.city, term),
-          eq(doctorsDirectory.postalCode, tokens[0])
+          ilike(doctorsDirectory.fachgebiet, term),
+          eq(doctorsDirectory.postalCode, tokens[0]),
+          eq(doctorsDirectory.lanr, tokens[0]),
+          eq(doctorsDirectory.bsnr, tokens[0])
         )
       );
     } else {
@@ -212,7 +253,8 @@ async function searchDoctorsDirectory({
           ilike(doctorsDirectory.nachname, term),
           ilike(doctorsDirectory.vorname, term),
           ilike(doctorsDirectory.city, term),
-          ilike(doctorsDirectory.praxisName, term)
+          ilike(doctorsDirectory.praxisName, term),
+          ilike(doctorsDirectory.fachgebiet, term)
         );
       });
       conditions.push(and(...tokenConditions));
