@@ -396,8 +396,14 @@ function DoctorModal({ patientId, initialData, onClose, onSuccess }: DoctorModal
         });
       }
       onSuccess();
-    } catch {
-      setSaveError("Speichern fehlgeschlagen. Bitte erneut versuchen.");
+    } catch (err: unknown) {
+      const msg =
+        err instanceof Error && (err as any).details
+          ? (err as any).details
+          : err instanceof Error
+            ? err.message
+            : "Speichern fehlgeschlagen.";
+      setSaveError(`Speichern fehlgeschlagen: ${msg}`);
     } finally {
       setIsSaving(false);
     }
@@ -462,16 +468,32 @@ function DoctorModal({ patientId, initialData, onClose, onSuccess }: DoctorModal
                           onClick={() => handleSelectFromDirectory(result)}
                           className="w-full px-4 py-3 text-left hover:bg-gray-50 transition-colors"
                         >
-                          <div className="font-medium text-gray-900">
-                            {result.titel && <span>{result.titel} </span>}
-                            {result.vorname} {result.nachname}
+                          <div className="flex items-baseline justify-between gap-2">
+                            <span className="font-medium text-gray-900 truncate">
+                              {result.titel && <span>{result.titel} </span>}
+                              {result.vorname} {result.nachname}
+                            </span>
+                            <span className="text-xs text-gray-500 whitespace-nowrap shrink-0 flex items-center gap-2">
+                              {result.lanr && <span>LANR: {result.lanr}</span>}
+                              {result.fachgebiet && <span>{result.fachgebiet}</span>}
+                            </span>
                           </div>
-                          <div className="text-sm text-gray-600">
-                            {result.fachgebiet}
-                            {result.praxisName && ` · ${result.praxisName}`}
-                            {result.city && `, ${result.city}`}
-                            {result.street && ` — ${result.street}`}
-                            {result.postalCode && ` ${result.postalCode}`}
+                          <div className="flex items-baseline justify-between gap-2 mt-1">
+                            <span className="text-sm text-gray-600 truncate">
+                              {result.street && <span>{result.street}</span>}
+                              {result.street && result.postalCode && <span>, </span>}
+                              {result.postalCode && <span>{result.postalCode}</span>}
+                              {(result.postalCode || result.street) && result.city && <span> </span>}
+                              {result.city && <span>{result.city}</span>}
+                              {result.praxisName && !result.street && (
+                                <span>{result.praxisName}</span>
+                              )}
+                            </span>
+                            {result.bsnr && (
+                              <span className="text-xs text-gray-500 whitespace-nowrap shrink-0">
+                                BSNR: {result.bsnr}
+                              </span>
+                            )}
                           </div>
                         </button>
                       ))}

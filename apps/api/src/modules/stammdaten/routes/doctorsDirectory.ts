@@ -167,6 +167,7 @@ async function searchDoctorsDirectoryFts({
         ${fachFilter}
         ${lanrFilter}
         ${bsnrFilter}
+      ORDER BY lanr NULLS LAST, nachname ASC
       LIMIT ${limit}
     `);
   }
