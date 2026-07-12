@@ -82,6 +82,10 @@ CREATE INDEX IF NOT EXISTS care_transitions_reassessment_idx
 -- RLS
 ALTER TABLE care_transitions ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY care_transitions_tenant_isolation ON care_transitions
-  FOR ALL
-  USING (tenant_id = current_setting('app.current_tenant', true)::text);
+DO $$ BEGIN
+  CREATE POLICY care_transitions_tenant_isolation ON care_transitions
+    FOR ALL
+    USING (tenant_id = current_setting('app.current_tenant', true)::text);
+EXCEPTION
+  WHEN duplicate_object THEN null;
+END $$;
