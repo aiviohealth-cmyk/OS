@@ -209,7 +209,7 @@ export default function ProfilPage() {
       </h1>
 
       {/* ── Desktop: responsive grid ── */}
-      <div className="hidden md:grid md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+      <div className="hidden md:grid md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 items-start">
         {/* Persönliche Daten */}
         <div className="md:col-span-1">
           <div className="bg-white border border-gray-200 rounded-xl p-6 h-full">

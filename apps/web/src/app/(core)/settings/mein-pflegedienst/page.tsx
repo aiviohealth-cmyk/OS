@@ -387,7 +387,7 @@ function OrgTab({
 
   return (
     <form onSubmit={handleSave} className="space-y-6">
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
         <Card>
           <CardHeader>
             <h2 className="text-base font-semibold text-gray-900 dark:text-gray-50">Pflegedienst</h2>
