@@ -1,7 +1,7 @@
 -- Tenant configuration for PDF branding and DSGVO annex generation
 -- Stores per-tenant: logo URL, address, Datenschutzbeauftragter info
 
-CREATE TABLE "tenant_config" (
+CREATE TABLE IF NOT EXISTS "tenant_config" (
   "tenant_id" text PRIMARY KEY REFERENCES "tenants"("id") ON DELETE CASCADE,
   "logo_url" text,
   "strasse_hausnummer" varchar(255),

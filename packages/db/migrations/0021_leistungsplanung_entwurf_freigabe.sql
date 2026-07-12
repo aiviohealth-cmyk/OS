@@ -5,16 +5,19 @@
 
 -- ── Enums ────────────────────────────────────────────────────────────────────
 
+DO $$ BEGIN
 CREATE TYPE "public"."leistungsplanung_status" AS ENUM(
   'entwurf',
   'freigegeben',
   'in_abrechnung'
 );
+EXCEPTION WHEN duplicate_object THEN null;
+END $$;
 --> statement-breakpoint
 
 -- ── leistungsplanungen ───────────────────────────────────────────────────────
 
-CREATE TABLE "leistungsplanungen" (
+CREATE TABLE IF NOT EXISTS "leistungsplanungen" (
   "id"                        text PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
   "tenant_id"                 text NOT NULL REFERENCES "tenants"("id") ON DELETE CASCADE,
   "patient_id"                text NOT NULL REFERENCES "patients"("id") ON DELETE RESTRICT,
@@ -33,12 +36,12 @@ CREATE TABLE "leistungsplanungen" (
 );
 --> statement-breakpoint
 
-CREATE INDEX "idx_leistungsplanungen_tenant_patient"
+CREATE INDEX IF NOT EXISTS "idx_leistungsplanungen_tenant_patient"
   ON "leistungsplanungen"("tenant_id", "patient_id")
   WHERE "deleted_at" IS NULL;
 --> statement-breakpoint
 
-CREATE INDEX "idx_leistungsplanungen_tenant_status"
+CREATE INDEX IF NOT EXISTS "idx_leistungsplanungen_tenant_status"
   ON "leistungsplanungen"("tenant_id", "status")
   WHERE "deleted_at" IS NULL;
 --> statement-breakpoint
@@ -46,33 +49,45 @@ CREATE INDEX "idx_leistungsplanungen_tenant_status"
 ALTER TABLE "leistungsplanungen" ENABLE ROW LEVEL SECURITY;
 --> statement-breakpoint
 
+DO $$ BEGIN
 CREATE POLICY "rls_leistungsplanungen_select" ON "leistungsplanungen"
   FOR SELECT USING (
     "tenant_id" = COALESCE(current_setting('app.current_tenant_id', true), ''::text)
   );
+EXCEPTION WHEN others THEN null;
+END $$;
 --> statement-breakpoint
 
+DO $$ BEGIN
 CREATE POLICY "rls_leistungsplanungen_insert" ON "leistungsplanungen"
   FOR INSERT WITH CHECK (
     "tenant_id" = COALESCE(current_setting('app.current_tenant_id', true), ''::text)
   );
+EXCEPTION WHEN others THEN null;
+END $$;
 --> statement-breakpoint
 
+DO $$ BEGIN
 CREATE POLICY "rls_leistungsplanungen_update" ON "leistungsplanungen"
   FOR UPDATE
   USING ("tenant_id" = COALESCE(current_setting('app.current_tenant_id', true), ''::text))
   WITH CHECK ("tenant_id" = COALESCE(current_setting('app.current_tenant_id', true), ''::text));
+EXCEPTION WHEN others THEN null;
+END $$;
 --> statement-breakpoint
 
+DO $$ BEGIN
 CREATE POLICY "rls_leistungsplanungen_delete" ON "leistungsplanungen"
   FOR DELETE USING (
     "tenant_id" = COALESCE(current_setting('app.current_tenant_id', true), ''::text)
   );
+EXCEPTION WHEN others THEN null;
+END $$;
 --> statement-breakpoint
 
 -- ── leistungsplanung_positionen ──────────────────────────────────────────────
 
-CREATE TABLE "leistungsplanung_positionen" (
+CREATE TABLE IF NOT EXISTS "leistungsplanung_positionen" (
   "id"                    text PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
   "tenant_id"             text NOT NULL REFERENCES "tenants"("id") ON DELETE CASCADE,
   "leistungsplanung_id"   text NOT NULL REFERENCES "leistungsplanungen"("id") ON DELETE CASCADE,
@@ -88,36 +103,48 @@ CREATE TABLE "leistungsplanung_positionen" (
 );
 --> statement-breakpoint
 
-CREATE INDEX "idx_lp_positionen_planung"
+CREATE INDEX IF NOT EXISTS "idx_lp_positionen_planung"
   ON "leistungsplanung_positionen"("leistungsplanung_id");
 --> statement-breakpoint
 
-CREATE INDEX "idx_lp_positionen_tenant"
+CREATE INDEX IF NOT EXISTS "idx_lp_positionen_tenant"
   ON "leistungsplanung_positionen"("tenant_id");
 --> statement-breakpoint
 
 ALTER TABLE "leistungsplanung_positionen" ENABLE ROW LEVEL SECURITY;
 --> statement-breakpoint
 
+DO $$ BEGIN
 CREATE POLICY "rls_lp_positionen_select" ON "leistungsplanung_positionen"
   FOR SELECT USING (
     "tenant_id" = COALESCE(current_setting('app.current_tenant_id', true), ''::text)
   );
+EXCEPTION WHEN others THEN null;
+END $$;
 --> statement-breakpoint
 
+DO $$ BEGIN
 CREATE POLICY "rls_lp_positionen_insert" ON "leistungsplanung_positionen"
   FOR INSERT WITH CHECK (
     "tenant_id" = COALESCE(current_setting('app.current_tenant_id', true), ''::text)
   );
+EXCEPTION WHEN others THEN null;
+END $$;
 --> statement-breakpoint
 
+DO $$ BEGIN
 CREATE POLICY "rls_lp_positionen_update" ON "leistungsplanung_positionen"
   FOR UPDATE
   USING ("tenant_id" = COALESCE(current_setting('app.current_tenant_id', true), ''::text))
   WITH CHECK ("tenant_id" = COALESCE(current_setting('app.current_tenant_id', true), ''::text));
+EXCEPTION WHEN others THEN null;
+END $$;
 --> statement-breakpoint
 
+DO $$ BEGIN
 CREATE POLICY "rls_lp_positionen_delete" ON "leistungsplanung_positionen"
   FOR DELETE USING (
     "tenant_id" = COALESCE(current_setting('app.current_tenant_id', true), ''::text)
   );
+EXCEPTION WHEN others THEN null;
+END $$;

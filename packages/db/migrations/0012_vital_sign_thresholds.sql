@@ -1,7 +1,7 @@
 -- Vital Sign Thresholds (GRAAAAAA-349) — migration 0012
 -- Per-patient configurable alert thresholds for vital signs
 
-CREATE TABLE "vital_sign_thresholds" (
+CREATE TABLE IF NOT EXISTS "vital_sign_thresholds" (
   "id" text PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
   "tenant_id" text NOT NULL REFERENCES "tenants"("id") ON DELETE CASCADE,
   "patient_id" text NOT NULL REFERENCES "patients"("id") ON DELETE CASCADE,
@@ -13,13 +13,16 @@ CREATE TABLE "vital_sign_thresholds" (
   UNIQUE("patient_id", "metric")
 );
 --> statement-breakpoint
-CREATE INDEX "vital_sign_thresholds_tenant_idx" ON "vital_sign_thresholds" ("tenant_id");
+CREATE INDEX IF NOT EXISTS "vital_sign_thresholds_tenant_idx" ON "vital_sign_thresholds" ("tenant_id");
 --> statement-breakpoint
-CREATE INDEX "vital_sign_thresholds_patient_idx" ON "vital_sign_thresholds" ("patient_id");
+CREATE INDEX IF NOT EXISTS "vital_sign_thresholds_patient_idx" ON "vital_sign_thresholds" ("patient_id");
 --> statement-breakpoint
 
 ALTER TABLE "vital_sign_thresholds" ENABLE ROW LEVEL SECURITY;
 --> statement-breakpoint
 
+DO $$ BEGIN
 CREATE POLICY "tenant_isolation" ON "vital_sign_thresholds"
   USING (tenant_id = current_setting('app.tenant_id'));
+EXCEPTION WHEN others THEN null;
+END $$;

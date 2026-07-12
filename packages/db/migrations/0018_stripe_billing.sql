@@ -1,7 +1,11 @@
 -- Stripe EU subscription integration
 -- Adds subscription_status enum, Stripe fields to tenants, and stripe_webhook_events for idempotency
 
-CREATE TYPE "public"."subscription_status" AS ENUM('trialing', 'active', 'past_due', 'canceled', 'unpaid', 'paused');--> statement-breakpoint
+DO $$ BEGIN
+CREATE TYPE "public"."subscription_status" AS ENUM('trialing', 'active', 'past_due', 'canceled', 'unpaid', 'paused');
+EXCEPTION WHEN duplicate_object THEN null;
+END $$;
+--> statement-breakpoint
 
 ALTER TABLE "tenants"
   ADD COLUMN "stripe_customer_id" text UNIQUE,
@@ -19,7 +23,7 @@ UPDATE "tenants"
   WHERE "stripe_customer_id" IS NULL;--> statement-breakpoint
 
 -- Idempotency store for Stripe webhook events (keyed on Stripe event ID)
-CREATE TABLE "stripe_webhook_events" (
+CREATE TABLE IF NOT EXISTS "stripe_webhook_events" (
   "id" text PRIMARY KEY NOT NULL,
   "type" text NOT NULL,
   "processed" boolean NOT NULL DEFAULT false,
@@ -28,4 +32,4 @@ CREATE TABLE "stripe_webhook_events" (
   "created_at" timestamp with time zone NOT NULL DEFAULT now()
 );--> statement-breakpoint
 
-CREATE INDEX "stripe_webhook_events_type_idx" ON "stripe_webhook_events" ("type");--> statement-breakpoint
+CREATE INDEX IF NOT EXISTS "stripe_webhook_events_type_idx" ON "stripe_webhook_events" ("type");--> statement-breakpoint

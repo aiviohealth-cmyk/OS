@@ -7,6 +7,7 @@
 -- ENUMs
 -- ───────────────────────────────────────────────────────────────────────────────
 
+DO $$ BEGIN
 CREATE TYPE "ti_onboarding_status" AS ENUM (
   'not_started',
   'smcb_beantragt',
@@ -14,8 +15,11 @@ CREATE TYPE "ti_onboarding_status" AS ENUM (
   'ti_aktiv',
   'suspended'
 );
+EXCEPTION WHEN duplicate_object THEN null;
+END $$;
 --> statement-breakpoint
 
+DO $$ BEGIN
 CREATE TYPE "smcb_antrag_status" AS ENUM (
   'entwurf',
   'eingereicht',
@@ -24,20 +28,29 @@ CREATE TYPE "smcb_antrag_status" AS ENUM (
   'abgelehnt',
   'storniert'
 );
+EXCEPTION WHEN duplicate_object THEN null;
+END $$;
 --> statement-breakpoint
 
+DO $$ BEGIN
 CREATE TYPE "smcb_antrag_anbieter" AS ENUM (
   'd_trust',
   'medisign'
 );
+EXCEPTION WHEN duplicate_object THEN null;
+END $$;
 --> statement-breakpoint
 
+DO $$ BEGIN
 CREATE TYPE "kim_nachricht_richtung" AS ENUM (
   'outbound',
   'inbound'
 );
+EXCEPTION WHEN duplicate_object THEN null;
+END $$;
 --> statement-breakpoint
 
+DO $$ BEGIN
 CREATE TYPE "kim_nachricht_status" AS ENUM (
   'pending',
   'sent',
@@ -45,16 +58,22 @@ CREATE TYPE "kim_nachricht_status" AS ENUM (
   'read',
   'failed'
 );
+EXCEPTION WHEN duplicate_object THEN null;
+END $$;
 --> statement-breakpoint
 
+DO $$ BEGIN
 CREATE TYPE "evo_verordnungstyp" AS ENUM (
   'hilfsmittel',
   'heilmittel',
   'verbandsmittel',
   'hkp'
 );
+EXCEPTION WHEN duplicate_object THEN null;
+END $$;
 --> statement-breakpoint
 
+DO $$ BEGIN
 CREATE TYPE "evo_status" AS ENUM (
   'eingegangen',
   'bearbeitet',
@@ -62,13 +81,15 @@ CREATE TYPE "evo_status" AS ENUM (
   'abgelaufen',
   'storniert'
 );
+EXCEPTION WHEN duplicate_object THEN null;
+END $$;
 --> statement-breakpoint
 
 -- ───────────────────────────────────────────────────────────────────────────────
 -- ti_einrichtungen — TI onboarding status per tenant
 -- ───────────────────────────────────────────────────────────────────────────────
 
-CREATE TABLE "ti_einrichtungen" (
+CREATE TABLE IF NOT EXISTS "ti_einrichtungen" (
   "id"                          text PRIMARY KEY DEFAULT gen_random_uuid(),
   "tenant_id"                   text NOT NULL UNIQUE REFERENCES "tenants"("id") ON DELETE CASCADE,
   "onboarding_status"           "ti_onboarding_status" NOT NULL DEFAULT 'not_started',
@@ -93,7 +114,7 @@ CREATE TABLE "ti_einrichtungen" (
 -- ti_smcb_antraege — SMC-B application tracking
 -- ───────────────────────────────────────────────────────────────────────────────
 
-CREATE TABLE "ti_smcb_antraege" (
+CREATE TABLE IF NOT EXISTS "ti_smcb_antraege" (
   "id"                        text PRIMARY KEY DEFAULT gen_random_uuid(),
   "tenant_id"                 text NOT NULL REFERENCES "tenants"("id") ON DELETE CASCADE,
   "anbieter"                  "smcb_antrag_anbieter" NOT NULL,
@@ -113,7 +134,7 @@ CREATE TABLE "ti_smcb_antraege" (
 );
 --> statement-breakpoint
 
-CREATE INDEX "ti_smcb_antraege_tenant_idx"
+CREATE INDEX IF NOT EXISTS "ti_smcb_antraege_tenant_idx"
   ON "ti_smcb_antraege" ("tenant_id");
 --> statement-breakpoint
 
@@ -121,7 +142,7 @@ CREATE INDEX "ti_smcb_antraege_tenant_idx"
 -- ti_kim_nachrichten — KIM message inbox/outbox
 -- ───────────────────────────────────────────────────────────────────────────────
 
-CREATE TABLE "ti_kim_nachrichten" (
+CREATE TABLE IF NOT EXISTS "ti_kim_nachrichten" (
   "id"                      text PRIMARY KEY DEFAULT gen_random_uuid(),
   "tenant_id"               text NOT NULL REFERENCES "tenants"("id") ON DELETE CASCADE,
   "richtung"                "kim_nachricht_richtung" NOT NULL,
@@ -143,11 +164,11 @@ CREATE TABLE "ti_kim_nachrichten" (
 );
 --> statement-breakpoint
 
-CREATE INDEX "ti_kim_nachrichten_tenant_richtung_idx"
+CREATE INDEX IF NOT EXISTS "ti_kim_nachrichten_tenant_richtung_idx"
   ON "ti_kim_nachrichten" ("tenant_id", "richtung");
 --> statement-breakpoint
 
-CREATE INDEX "ti_kim_nachrichten_tenant_status_idx"
+CREATE INDEX IF NOT EXISTS "ti_kim_nachrichten_tenant_status_idx"
   ON "ti_kim_nachrichten" ("tenant_id", "status");
 --> statement-breakpoint
 
@@ -155,7 +176,7 @@ CREATE INDEX "ti_kim_nachrichten_tenant_status_idx"
 -- evo_verordnungen — parsed FHIR eVO prescriptions
 -- ───────────────────────────────────────────────────────────────────────────────
 
-CREATE TABLE "evo_verordnungen" (
+CREATE TABLE IF NOT EXISTS "evo_verordnungen" (
   "id"                    text PRIMARY KEY DEFAULT gen_random_uuid(),
   "tenant_id"             text NOT NULL REFERENCES "tenants"("id") ON DELETE CASCADE,
   "patient_id"            text REFERENCES "patients"("id") ON DELETE SET NULL,
@@ -180,15 +201,15 @@ CREATE TABLE "evo_verordnungen" (
 );
 --> statement-breakpoint
 
-CREATE INDEX "evo_verordnungen_tenant_status_idx"
+CREATE INDEX IF NOT EXISTS "evo_verordnungen_tenant_status_idx"
   ON "evo_verordnungen" ("tenant_id", "status");
 --> statement-breakpoint
 
-CREATE INDEX "evo_verordnungen_patient_idx"
+CREATE INDEX IF NOT EXISTS "evo_verordnungen_patient_idx"
   ON "evo_verordnungen" ("tenant_id", "patient_id");
 --> statement-breakpoint
 
-CREATE INDEX "evo_verordnungen_fhir_bundle_idx"
+CREATE INDEX IF NOT EXISTS "evo_verordnungen_fhir_bundle_idx"
   ON "evo_verordnungen" ("fhir_bundle_id")
   WHERE "fhir_bundle_id" IS NOT NULL;
 --> statement-breakpoint
@@ -203,25 +224,37 @@ ALTER TABLE "ti_kim_nachrichten" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE "evo_verordnungen" ENABLE ROW LEVEL SECURITY;
 --> statement-breakpoint
 
+DO $$ BEGIN
 CREATE POLICY "ti_einrichtungen_tenant_isolation"
   ON "ti_einrichtungen"
   USING (tenant_id = COALESCE(current_setting('app.current_tenant_id', true), ''))
   WITH CHECK (tenant_id = COALESCE(current_setting('app.current_tenant_id', true), ''));
+EXCEPTION WHEN others THEN null;
+END $$;
 --> statement-breakpoint
 
+DO $$ BEGIN
 CREATE POLICY "ti_smcb_antraege_tenant_isolation"
   ON "ti_smcb_antraege"
   USING (tenant_id = COALESCE(current_setting('app.current_tenant_id', true), ''))
   WITH CHECK (tenant_id = COALESCE(current_setting('app.current_tenant_id', true), ''));
+EXCEPTION WHEN others THEN null;
+END $$;
 --> statement-breakpoint
 
+DO $$ BEGIN
 CREATE POLICY "ti_kim_nachrichten_tenant_isolation"
   ON "ti_kim_nachrichten"
   USING (tenant_id = COALESCE(current_setting('app.current_tenant_id', true), ''))
   WITH CHECK (tenant_id = COALESCE(current_setting('app.current_tenant_id', true), ''));
+EXCEPTION WHEN others THEN null;
+END $$;
 --> statement-breakpoint
 
+DO $$ BEGIN
 CREATE POLICY "evo_verordnungen_tenant_isolation"
   ON "evo_verordnungen"
   USING (tenant_id = COALESCE(current_setting('app.current_tenant_id', true), ''))
   WITH CHECK (tenant_id = COALESCE(current_setting('app.current_tenant_id', true), ''));
+EXCEPTION WHEN others THEN null;
+END $$;
