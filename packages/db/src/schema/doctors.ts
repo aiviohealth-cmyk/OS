@@ -1,4 +1,4 @@
-import { boolean, date, pgTable, text, timestamp, unique, uuid } from "drizzle-orm/pg-core";
+import { boolean, date, pgTable, text, timestamp, unique } from "drizzle-orm/pg-core";
 import { doctorsDirectory } from "./doctorsDirectory.js";
 import { patients } from "./patients.js";
 import { tenants } from "./tenants.js";
@@ -19,7 +19,7 @@ export const doctors = pgTable("doctors", {
   telefon: text("telefon"),
   fax: text("fax"),
   bsnr: text("bsnr"),
-  centralDirectoryId: uuid("central_directory_id").references(() => doctorsDirectory.id, {
+  centralDirectoryId: text("central_directory_id").references(() => doctorsDirectory.id, {
     onDelete: "set null",
   }),
   copiedAt: timestamp("copied_at", { withTimezone: true }),
