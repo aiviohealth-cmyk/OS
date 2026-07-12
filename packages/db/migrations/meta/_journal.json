@@ -813,6 +813,20 @@
       "when": 1791763200000,
       "tag": "0122_employee_sub_tenants",
       "breakpoints": true
+    },
+    {
+      "idx": 116,
+      "version": "7",
+      "when": 1791849600000,
+      "tag": "0123_doctors_directory_ref",
+      "breakpoints": true
+    },
+    {
+      "idx": 117,
+      "version": "7",
+      "when": 1791936000000,
+      "tag": "0124_doctor_sync_notification_dismiss",
+      "breakpoints": true
     }
   ]
 }

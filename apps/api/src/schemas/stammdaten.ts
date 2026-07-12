@@ -400,6 +400,7 @@ export const DoctorCreateSchema = z.object({
   telefon: z.string().optional(),
   fax: z.string().optional(),
   bsnr: z.string().optional(),
+  centralDirectoryId: z.string().uuid().optional(),
 });
 
 export const DoctorUpdateSchema = DoctorCreateSchema.partial();
