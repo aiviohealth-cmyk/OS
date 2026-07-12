@@ -806,6 +806,13 @@
       "when": 1783814400000,
       "tag": "0121_sub_tenants_fix_is_draft_default",
       "breakpoints": true
+    },
+    {
+      "idx": 115,
+      "version": "7",
+      "when": 1791763200000,
+      "tag": "0122_employee_sub_tenants",
+      "breakpoints": true
     }
   ]
 }
