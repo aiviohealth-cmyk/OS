@@ -6,7 +6,6 @@ export async function registerSoftDeleteTenantRoute(fastify: any) {
     "/api/v1/mandanten/:id",
     {
       onRequest: [fastify.authenticate],
-      schema: { body: { type: "object" } },
     },
     async (request: FastifyRequest, reply: FastifyReply) => {
       const user = request.user as any;

@@ -19,6 +19,7 @@ beforeAll(async () => {
       bundesland: "NRW",
       ikNummer: "999999991",
       active: true,
+      subscriptionStatus: "active",
     } as any)
     .returning({ id: tenants.id });
   TEST_TENANT_ID = tenant[0]!.id;

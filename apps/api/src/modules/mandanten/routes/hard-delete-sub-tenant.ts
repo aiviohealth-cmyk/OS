@@ -4,7 +4,6 @@ import {
   createTenantDb,
   employeeSubTenants,
   eq,
-  orgUnits,
   patients,
   subTenants,
   tours,
@@ -12,18 +11,19 @@ import {
   vehicles,
 } from "@orai/db";
 import type { FastifyReply, FastifyRequest } from "fastify";
-import { z } from "zod";
-
-const HardDeleteSubTenantSchema = z.object({
-  successorId: z.string().uuid(),
-});
 
 export async function registerHardDeleteSubTenantRoute(fastify: any) {
   fastify.delete(
     "/api/v1/mandanten/:id/teilmandanten/:teilId",
     {
       onRequest: [fastify.authenticate],
-      schema: { body: { type: "object" } },
+      schema: {
+        body: {
+          type: "object",
+          properties: { successorId: { type: "string", format: "uuid" } },
+          required: ["successorId"],
+        },
+      },
     },
     async (request: FastifyRequest, reply: FastifyReply) => {
       const user = request.user as any;
@@ -50,18 +50,7 @@ export async function registerHardDeleteSubTenantRoute(fastify: any) {
           });
         }
 
-        const body = request.body as any;
-        const validation = HardDeleteSubTenantSchema.safeParse(body);
-        if (!validation.success) {
-          return reply.code(400).send({
-            error: {
-              code: "VALIDATION_ERROR",
-              message: validation.error.message,
-            },
-          });
-        }
-
-        const { successorId } = validation.data;
+        const { successorId } = request.body as { successorId: string };
 
         if (successorId === teilId) {
           return reply.code(400).send({
@@ -133,15 +122,6 @@ export async function registerHardDeleteSubTenantRoute(fastify: any) {
               .update(users)
               .set({ subTenantId: successorId })
               .where(and(eq(users.subTenantId, teilId), eq(users.tenantId, tenantId)) as any)
-          );
-
-          migrationOps.push(
-            tx
-              .update(orgUnits)
-              .set({ refSubTenantId: successorId })
-              .where(
-                and(eq(orgUnits.refSubTenantId, teilId), eq(orgUnits.refTenantId, tenantId)) as any
-              )
           );
 
           migrationOps.push(
