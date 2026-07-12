@@ -483,7 +483,9 @@ function DoctorModal({ patientId, initialData, onClose, onSuccess }: DoctorModal
                               {result.street && <span>{result.street}</span>}
                               {result.street && result.postalCode && <span>, </span>}
                               {result.postalCode && <span>{result.postalCode}</span>}
-                              {(result.postalCode || result.street) && result.city && <span> </span>}
+                              {(result.postalCode || result.street) && result.city && (
+                                <span> </span>
+                              )}
                               {result.city && <span>{result.city}</span>}
                               {result.praxisName && !result.street && (
                                 <span>{result.praxisName}</span>
