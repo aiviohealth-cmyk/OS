@@ -468,29 +468,36 @@ function DoctorModal({ patientId, initialData, onClose, onSuccess }: DoctorModal
                           onClick={() => handleSelectFromDirectory(result)}
                           className="w-full px-4 py-3 text-left hover:bg-gray-50 transition-colors"
                         >
-                          <div className="flex items-baseline justify-between gap-2">
-                            <span className="font-medium text-gray-900 truncate">
+                          <div className="flex items-start justify-between gap-2">
+                            <div className="font-medium text-gray-900 min-w-0">
                               {result.titel && <span>{result.titel} </span>}
                               {result.vorname} {result.nachname}
-                            </span>
-                            <span className="text-xs text-gray-500 whitespace-nowrap shrink-0 flex items-center gap-2">
-                              {result.lanr && <span>LANR: {result.lanr}</span>}
-                              {result.fachgebiet && <span>{result.fachgebiet}</span>}
-                            </span>
+                              {result.fachgebiet && <span>, {result.fachgebiet}</span>}
+                            </div>
+                            {result.lanr && (
+                              <span className="text-xs text-gray-500 whitespace-nowrap shrink-0">
+                                LANR: {result.lanr}
+                              </span>
+                            )}
                           </div>
-                          <div className="flex items-baseline justify-between gap-2 mt-1">
-                            <span className="text-sm text-gray-600 truncate">
-                              {result.street && <span>{result.street}</span>}
-                              {result.street && result.postalCode && <span>, </span>}
+                          <div className="flex items-start justify-between gap-2">
+                            <div className="text-sm text-gray-600 min-w-0">
+                              {result.praxisName && (
+                                <span>
+                                  {result.praxisName}
+                                  {result.street || result.city || result.postalCode ? ", " : ""}
+                                </span>
+                              )}
+                              {result.street && (
+                                <span>
+                                  {result.street}
+                                  {result.city || result.postalCode ? ", " : ""}
+                                </span>
+                              )}
                               {result.postalCode && <span>{result.postalCode}</span>}
-                              {(result.postalCode || result.street) && result.city && (
-                                <span> </span>
-                              )}
+                              {result.postalCode && result.city && " "}
                               {result.city && <span>{result.city}</span>}
-                              {result.praxisName && !result.street && (
-                                <span>{result.praxisName}</span>
-                              )}
-                            </span>
+                            </div>
                             {result.bsnr && (
                               <span className="text-xs text-gray-500 whitespace-nowrap shrink-0">
                                 BSNR: {result.bsnr}
