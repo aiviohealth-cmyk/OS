@@ -84,10 +84,16 @@ export async function registerDoctorsRoutes(fastify: any) {
             },
           });
         }
+        const rootCause =
+          error instanceof Error && "cause" in error
+            ? (error.cause as { detail?: string; message?: string })?.detail ||
+              (error.cause as { detail?: string; message?: string })?.message
+            : null;
         return reply.code(400).send({
           error: {
             code: "CREATE_ERROR",
             message: error instanceof Error ? error.message : "Failed to create doctor",
+            detail: rootCause ?? "No additional detail available",
           },
         });
       }
@@ -184,10 +190,16 @@ export async function registerDoctorsRoutes(fastify: any) {
             },
           });
         }
+        const rootCause =
+          error instanceof Error && "cause" in error
+            ? (error.cause as { detail?: string; message?: string })?.detail ||
+              (error.cause as { detail?: string; message?: string })?.message
+            : null;
         return reply.code(400).send({
           error: {
             code: "UPDATE_ERROR",
             message: error instanceof Error ? error.message : "Failed to update doctor",
+            detail: rootCause ?? "No additional detail available",
           },
         });
       }

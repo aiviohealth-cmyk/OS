@@ -75,7 +75,7 @@ const REPAIR_SQL = [
   "ALTER TABLE gkv_directory ADD COLUMN IF NOT EXISTS city VARCHAR(100)",
   // sub_tenants (0059) — missing from staging; hash may be recorded without table creation
   "CREATE TABLE IF NOT EXISTS sub_tenants (id text PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL, tenant_id text NOT NULL REFERENCES tenants(id) ON DELETE CASCADE, name varchar(255) NOT NULL, address jsonb, contact_person varchar(255), phone_number varchar(20), email varchar(255), is_active boolean NOT NULL DEFAULT true, is_draft boolean NOT NULL DEFAULT false, created_at timestamp NOT NULL DEFAULT now(), updated_at timestamp NOT NULL DEFAULT now())",
-    // GRAAAAAA-11601: clear all draft sub-tenants — Entwurfstatus vollständig verworfen
+  // GRAAAAAA-11601: clear all draft sub-tenants — Entwurfstatus vollständig verworfen
   "UPDATE sub_tenants SET is_draft = false, updated_at = NOW() WHERE is_draft = true",
   "ALTER TABLE patients ADD COLUMN IF NOT EXISTS sub_tenant_id text REFERENCES sub_tenants(id) ON DELETE CASCADE",
   "ALTER TABLE billing_claims ADD COLUMN IF NOT EXISTS sub_tenant_id text REFERENCES sub_tenants(id) ON DELETE CASCADE",
@@ -282,6 +282,9 @@ const REPAIR_SQL = [
   // doctors.vorname + titel nullable (0114/0119) — belt-and-suspenders; safe on any version
   "ALTER TABLE doctors ALTER COLUMN vorname DROP NOT NULL",
   "ALTER TABLE doctors ALTER COLUMN titel DROP NOT NULL",
+  // doctors.praxis_name + unique index (0122) — GRAAAAAA-11853
+  "ALTER TABLE doctors ADD COLUMN IF NOT EXISTS praxis_name TEXT",
+  "CREATE UNIQUE INDEX IF NOT EXISTS doctors_tenant_lanr_unique ON doctors (tenant_id, lanr) WHERE lanr IS NOT NULL",
   // patient_contacts address + marker fields (0109) — GRAAAAAA-8746
   "ALTER TABLE patient_contacts ADD COLUMN IF NOT EXISTS street varchar(255)",
   "ALTER TABLE patient_contacts ADD COLUMN IF NOT EXISTS postal_code varchar(10)",
@@ -365,7 +368,7 @@ const REPAIR_SQL = [
      ('707172737','443322110','Bernd','Schmitt','Notfallmedizin','Notfallpraxis Schmitt','Brehmstraße 5','40477','Düsseldorf','+49 211 5566779','NRW')
    ON CONFLICT (lanr) DO NOTHING`,
   // 0118 journal-gap: Warstein/Soest/Arnsberg seed + titel UPDATE (migration registered late — idempotent fallback)
-  `ALTER TABLE doctors_directory ADD COLUMN IF NOT EXISTS titel varchar(50)`,
+  "ALTER TABLE doctors_directory ADD COLUMN IF NOT EXISTS titel varchar(50)",
   `UPDATE doctors_directory SET titel = 'Dr.', updated_at = now() WHERE titel IS NULL AND fachgebiet IN ('Allgemeinmedizin','Innere Medizin','Pädiatrie','Gynäkologie','Orthopädie','Neurologie','Psychiatrie','Dermatologie','HNO','Augenheilkunde','Urologie','Chirurgie','Radiologie','Anästhesiologie','Gastroenterologie','Pulmologie','Onkologie','Rheumatologie','Endokrinologie','Diabetologie','Nephrologie','Angiologie','Sportmedizin','Notfallmedizin','Schmerztherapie','Psychotherapie','Kardiologie','Hausarzt','Internist')`,
   `INSERT INTO doctors_directory (id, lanr, nachname, vorname, titel, fachgebiet, praxis_name, street, postal_code, city, phone, bundesland, active) VALUES
    (gen_random_uuid(), '951000001', 'Krüger',   'Hans',     'Dr.', 'Allgemeinmedizin', 'Allgemeinmedizin Krüger',    'Hauptstraße 12',  '59581', 'Warstein', '+49 2902-123456', 'Nordrhein-Westfalen', true),

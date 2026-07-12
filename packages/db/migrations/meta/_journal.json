@@ -806,6 +806,13 @@
       "when": 1783814400000,
       "tag": "0121_sub_tenants_fix_is_draft_default",
       "breakpoints": true
+    },
+    {
+      "idx": 115,
+      "version": "7",
+      "when": 1784073600000,
+      "tag": "0122_doctors_praxis_name_and_unique",
+      "breakpoints": true
     }
   ]
 }

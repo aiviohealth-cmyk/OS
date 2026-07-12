@@ -12,6 +12,7 @@ export const doctors = pgTable("doctors", {
   vorname: text("vorname"),
   titel: text("titel"),
   fachgebiet: text("fachgebiet"),
+  praxisName: text("praxis_name"),
   strasse: text("strasse"),
   plz: text("plz"),
   ort: text("ort"),

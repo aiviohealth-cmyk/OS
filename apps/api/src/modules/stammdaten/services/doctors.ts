@@ -27,17 +27,35 @@ export class DoctorsService {
       .insert(doctors)
       .values({
         tenantId: this.tenantId,
-        lanr: data.lanr,
+        lanr: data.lanr ?? null,
         nachname: data.nachname,
-        vorname: data.vorname,
-        titel: data.titel,
-        fachgebiet: data.fachgebiet,
-        strasse: data.strasse,
-        plz: data.plz,
-        ort: data.ort,
-        telefon: data.telefon,
-        fax: data.fax,
-        bsnr: data.bsnr,
+        vorname: data.vorname ?? null,
+        titel: data.titel ?? null,
+        fachgebiet: data.fachgebiet ?? null,
+        praxisName: data.praxisName ?? null,
+        strasse: data.strasse ?? null,
+        plz: data.plz ?? null,
+        ort: data.ort ?? null,
+        telefon: data.telefon ?? null,
+        fax: data.fax ?? null,
+        bsnr: data.bsnr ?? null,
+      })
+      .onConflictDoUpdate({
+        target: [doctors.tenantId, doctors.lanr],
+        set: {
+          nachname: data.nachname,
+          vorname: data.vorname ?? null,
+          titel: data.titel ?? null,
+          fachgebiet: data.fachgebiet ?? null,
+          praxisName: data.praxisName ?? null,
+          strasse: data.strasse ?? null,
+          plz: data.plz ?? null,
+          ort: data.ort ?? null,
+          telefon: data.telefon ?? null,
+          fax: data.fax ?? null,
+          bsnr: data.bsnr ?? null,
+          updatedAt: new Date(),
+        },
       })
       .returning();
 
@@ -75,6 +93,7 @@ export class DoctorsService {
           vorname: doctors.vorname,
           titel: doctors.titel,
           fachgebiet: doctors.fachgebiet,
+          praxisName: doctors.praxisName,
           strasse: doctors.strasse,
           plz: doctors.plz,
           ort: doctors.ort,
@@ -125,6 +144,7 @@ export class DoctorsService {
     if (data.vorname !== undefined) updateData.vorname = data.vorname;
     if (data.titel !== undefined) updateData.titel = data.titel;
     if (data.fachgebiet !== undefined) updateData.fachgebiet = data.fachgebiet;
+    if (data.praxisName !== undefined) updateData.praxisName = data.praxisName;
     if (data.strasse !== undefined) updateData.strasse = data.strasse;
     if (data.plz !== undefined) updateData.plz = data.plz;
     if (data.ort !== undefined) updateData.ort = data.ort;
