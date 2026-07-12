@@ -292,7 +292,7 @@ jobs:
               - name: aivio-verify
                 image: $API_IMAGE
                 imagePullPolicy: Always
-command:
+                command:
                   - node
                   - "-e"
                   - |-
