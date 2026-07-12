@@ -6,11 +6,13 @@ on:
       waiting_issue_id:
         description: 'Paperclip issue ID waiting for this crawl (e.g. GRAAAAAA-7190)'
         required: false
-        default: 'GRAAAAAA-7190'
+        default: ''
       plz_prefix:
         description: 'Single 2-digit PLZ prefix for test run (e.g. "10"). Leave empty for full crawl.'
         required: false
         default: ''
+  schedule:
+    - cron: '0 2 25 * *'
 
 permissions:
   contents: read
@@ -187,7 +189,7 @@ jobs:
             exit 1
           fi
 
-      - name: Activate Paperclip Routine for annual updates
+      - name: Activate Paperclip Routine for monthly updates
         if: success()
         env:
           PAPERCLIP_API_URL: ${{ secrets.PAPERCLIP_API_URL }}
@@ -199,11 +201,11 @@ jobs:
             -d '{"status": "active"}' | grep -o '"status":"[^"]*"'
 
       - name: Comment on Paperclip issue
-        if: always()
+        if: always() && inputs.waiting_issue_id != ''
         env:
           PAPERCLIP_API_URL: ${{ secrets.PAPERCLIP_API_URL }}
           PAPERCLIP_API_KEY: ${{ secrets.PAPERCLIP_API_KEY }}
-          WAITING_ISSUE_ID: ${{ inputs.waiting_issue_id || 'GRAAAAAA-7190' }}
+          WAITING_ISSUE_ID: ${{ inputs.waiting_issue_id }}
         run: |
           RUN_URL="https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}"
           MESSAGE="${CRAWL_RESULT:-❌ Crawl failed}. CI: ${RUN_URL}"
