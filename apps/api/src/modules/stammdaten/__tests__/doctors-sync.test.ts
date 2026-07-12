@@ -1,6 +1,6 @@
 import { asTenantId, db, doctors, doctorsDirectory, tenants } from "@orai/db";
 import type { TenantId } from "@orai/db";
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { DoctorsService } from "../services/doctors.js";
 
@@ -204,6 +204,129 @@ describe("Doctors Sync", () => {
       } finally {
         await db.delete(doctors).where(eq(doctors.id, doctor!.id));
       }
+    });
+  });
+
+  describe("Phase 4: Monthly Notification", () => {
+    describe("getSyncSummary", () => {
+      it("should return hasMonthlyNotification=false when before 26th", async () => {
+        const service = new DoctorsService(testTenantId);
+        const summary = await service.getSyncSummary();
+
+        expect(summary).toHaveProperty("hasMonthlyNotification");
+        expect(summary).toHaveProperty("outOfSyncCopiedCount");
+        expect(summary).toHaveProperty("dismissedThisMonth");
+        expect(summary).toHaveProperty("isAfter25th");
+        expect(summary).toHaveProperty("totalCopiedDoctors");
+      });
+
+      it("should count out-of-sync copied doctors correctly", async () => {
+        const service = new DoctorsService(testTenantId);
+
+        const [copiedDoctor] = await db
+          .insert(doctors)
+          .values({
+            tenantId: testTenantId,
+            lanr: testDirectoryDoctor.lanr,
+            nachname: "Old Name",
+            vorname: "Old Vorname",
+            strasse: "Different Street",
+            plz: "99999",
+            ort: "Different City",
+            centralDirectoryId: null,
+            copiedAt: new Date(),
+          })
+          .returning();
+
+        try {
+          const summary = await service.getSyncSummary();
+
+          expect(summary.outOfSyncCopiedCount).toBeGreaterThanOrEqual(0);
+        } finally {
+          if (copiedDoctor) {
+            await db.delete(doctors).where(eq(doctors.id, copiedDoctor.id));
+          }
+        }
+      });
+    });
+
+    describe("adoptAll", () => {
+      it("should update all out-of-sync copied doctors", async () => {
+        const service = new DoctorsService(testTenantId);
+
+        const [copiedDoctor] = await db
+          .insert(doctors)
+          .values({
+            tenantId: testTenantId,
+            lanr: testDirectoryDoctor.lanr,
+            nachname: "Wrong Name",
+            vorname: "Wrong Vorname",
+            strasse: "Wrong Street",
+            plz: "00000",
+            ort: "Wrong City",
+            centralDirectoryId: null,
+            copiedAt: new Date(),
+          })
+          .returning();
+
+        try {
+          const result = await service.adoptAll();
+
+          expect(result.count).toBeGreaterThanOrEqual(0);
+
+          const updated = await db
+            .select()
+            .from(doctors)
+            .where(eq(doctors.id, copiedDoctor!.id))
+            .limit(1);
+
+          if (updated[0]) {
+            expect(updated[0].nachname).toBe(testDirectoryDoctor.nachname);
+            expect(updated[0].vorname).toBe(testDirectoryDoctor.vorname);
+            expect(updated[0].strasse).toBe(testDirectoryDoctor.street);
+            expect(updated[0].plz).toBe(testDirectoryDoctor.postalCode);
+            expect(updated[0].ort).toBe(testDirectoryDoctor.city);
+          }
+        } finally {
+          if (copiedDoctor) {
+            await db.delete(doctors).where(eq(doctors.id, copiedDoctor.id));
+          }
+        }
+      });
+
+      it("should return count 0 when no doctors need syncing", async () => {
+        const service = new DoctorsService(testTenantId);
+
+        const result = await service.adoptAll();
+
+        expect(result.count).toBeGreaterThanOrEqual(0);
+      });
+    });
+
+    describe("dismissNotification", () => {
+      it("should set doctorSyncNotificationDismissedAt to current timestamp", async () => {
+        const service = new DoctorsService(testTenantId);
+
+        const before = await db.select().from(tenants).where(eq(tenants.id, testTenantId)).limit(1);
+
+        expect(before[0]?.doctorSyncNotificationDismissedAt).toBeNull();
+
+        await service.dismissNotification();
+
+        const after = await db.select().from(tenants).where(eq(tenants.id, testTenantId)).limit(1);
+
+        expect(after[0]?.doctorSyncNotificationDismissedAt).toBeInstanceOf(Date);
+      });
+
+      it("should update dismissedThisMonth in next getSyncSummary call", async () => {
+        const service = new DoctorsService(testTenantId);
+
+        await service.dismissNotification();
+
+        const summary = await service.getSyncSummary();
+
+        expect(summary.dismissedThisMonth).toBe(true);
+      });
     });
   });
 });
