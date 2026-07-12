@@ -2,6 +2,8 @@
 
 import { OrganigrammContextMenu } from "@/components/ui/ContextMenu";
 import { ConfirmModal } from "@/components/organisms/ConfirmModal";
+import { Modal } from "@/components/molecules/Modal";
+import { Button } from "@/components/atoms/Button";
 import { toast } from "@/hooks/useToast";
 import { useSubTenant } from "@/contexts/SubTenantContext";
 import { useTenant } from "@/contexts/TenantContext";
@@ -13,6 +15,9 @@ import {
   updateSubTenant,
   updateHolding,
   deleteSubTenant,
+  getDeleteTargets,
+  deleteSubTenantWithSuccessor,
+  type DeleteTarget,
 } from "@/lib/api/sub-tenants";
 import { ROLES } from "@/lib/auth";
 import * as Dialog from "@radix-ui/react-dialog";
@@ -151,15 +156,9 @@ function NodeCard({
       {hasKebab && (
         <div className="absolute top-1.5 right-1.5">
           <OrganigrammContextMenu
-            nodeType={node.type}
             onEdit={onEdit}
             onAddTeilmandant={
               onAdd && addableTypes.includes("teilmandant") ? () => onAdd("teilmandant") : undefined
-            }
-            onAddHolding={
-              node.holdingApiId
-                ? () => router.push(`/holding/${node.holdingApiId}/mandanten/neu`)
-                : undefined
             }
             onArchive={onArchive}
             onDelete={onDelete}
@@ -247,7 +246,7 @@ function OrgchartConnectorRow({
             </div>
             {node.children && node.children.length > 0 && (
               <>
-                <div className="w-px h-8 bg-gray-200 dark:bg-gray-600" />
+                <div className="w-px h-4 bg-gray-200 dark:bg-gray-600" />
                 <OrgchartConnectorRow
                   nodes={node.children}
                   isReadOnly={isReadOnly}
@@ -471,6 +470,8 @@ export default function MandantenPage() {
     node: null,
     isLoading: false,
   });
+  const [deleteTargets, setDeleteTargets] = useState<DeleteTarget[]>([]);
+  const [selectedSuccessorId, setSelectedSuccessorId] = useState<string>("");
 
   const loading = authLoading || tenantLoading || subTenantLoading;
 
@@ -556,14 +557,23 @@ export default function MandantenPage() {
     });
   }, []);
 
-  const handleOpenDeleteConfirm = useCallback((node: TreeNode) => {
-    setConfirmState({
-      isOpen: true,
-      mode: "delete",
-      node,
-      isLoading: false,
-    });
-  }, []);
+  const handleOpenDeleteConfirm = useCallback(
+    (node: TreeNode) => {
+      setConfirmState({
+        isOpen: true,
+        mode: "delete",
+        node,
+        isLoading: false,
+      });
+      setSelectedSuccessorId("");
+      if (node.type === "teilmandant" && activeTenantId) {
+        getDeleteTargets(activeTenantId)
+          .then((targets) => setDeleteTargets(targets))
+          .catch(() => setDeleteTargets([]));
+      }
+    },
+    [activeTenantId]
+  );
 
   const handleConfirmAction = useCallback(async () => {
     const { mode, node } = confirmState;
@@ -582,9 +592,15 @@ export default function MandantenPage() {
         }
       } else if (mode === "delete") {
         if (node.type === "teilmandant" && node.subTenantId) {
-          await deleteSubTenant(node.subTenantId);
+          if (selectedSuccessorId) {
+            await deleteSubTenantWithSuccessor(node.subTenantId, selectedSuccessorId);
+          } else {
+            await deleteSubTenant(node.subTenantId);
+          }
           await refreshSubTenants();
           toast.success(`Teilmandant "${node.name}" wurde gelöscht.`);
+        } else if (node.type === "mandant") {
+          toast.success("Löschen von Mandanten ist derzeit nur durch Deaktivierung möglich.");
         }
       }
     } catch (error) {
@@ -597,8 +613,10 @@ export default function MandantenPage() {
         node: null,
         isLoading: false,
       });
+      setDeleteTargets([]);
+      setSelectedSuccessorId("");
     }
-  }, [confirmState, refreshSubTenants]);
+  }, [confirmState, refreshSubTenants, selectedSuccessorId]);
 
   const handleCancelConfirm = useCallback(() => {
     setConfirmState({
@@ -684,7 +702,7 @@ export default function MandantenPage() {
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900 relative flex flex-col">
-      <div className="max-w-full mx-auto px-4 sm:px-6 flex flex-col flex-1 w-full">
+      <div className="max-w-full mx-auto px-4 sm:px-6 flex flex-col flex-1 w-full pt-6">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
           <div>
             <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Mandanten</h1>
@@ -696,7 +714,7 @@ export default function MandantenPage() {
           </div>
         </div>
 
-        <div className="flex-1 bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 overflow-auto">
+        <div className="flex-1 bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 overflow-visible">
           <OrgchartView
             groupNode={holdingNode}
             isPDLView={isPDLView}
@@ -726,28 +744,87 @@ export default function MandantenPage() {
         />
       )}
 
-      <ConfirmModal
-        isOpen={confirmState.isOpen}
-        title={
-          confirmState.mode === "archive"
-            ? `${confirmState.node?.type === "mandant" ? "Mandant" : "Teilmandant"} archivieren`
-            : "Teilmandant löschen"
-        }
-        message={
-          confirmState.mode === "archive"
-            ? `Möchten Sie "${confirmState.node?.name}" wirklich archivieren? ${
-                confirmState.node?.type === "mandant"
-                  ? "(Archivierung über die API derzeit nicht verfügbar.)"
-                  : "Der Teilmandant wird inaktiv gesetzt und kann später wieder aktiviert werden."
-              }`
-            : `Möchten Sie den Teilmandanten "${confirmState.node?.name}" wirklich löschen? Diese Aktion kann nicht rückgängig gemacht werden. Alle zugehörigen Daten gehen verloren.`
-        }
-        confirmText={confirmState.mode === "archive" ? "Archivieren" : "Löschen"}
-        variant={confirmState.mode === "delete" ? "danger" : "primary"}
-        isLoading={confirmState.isLoading}
-        onConfirm={handleConfirmAction}
-        onCancel={handleCancelConfirm}
-      />
+      {confirmState.mode === "delete" &&
+      confirmState.node?.type === "teilmandant" &&
+      deleteTargets.length > 0 ? (
+        <Modal
+          isOpen={confirmState.isOpen}
+          onClose={handleCancelConfirm}
+          title="Teilmandant löschen"
+          size="md"
+          footer={
+            <div className="flex justify-end gap-3">
+              <Button
+                variant="secondary"
+                onClick={handleCancelConfirm}
+                disabled={confirmState.isLoading}
+              >
+                Abbrechen
+              </Button>
+              <Button
+                variant="danger"
+                onClick={handleConfirmAction}
+                isLoading={confirmState.isLoading}
+              >
+                Löschen
+              </Button>
+            </div>
+          }
+        >
+          <p className="text-sm text-gray-700 dark:text-gray-300 mb-4">
+            Möchten Sie den Teilmandanten "{confirmState.node?.name}" wirklich löschen? Wählen Sie
+            einen Nachfolger für die zugeordneten Daten aus.
+          </p>
+          <div>
+            <label
+              htmlFor="successor"
+              className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
+            >
+              Nachfolger für Datenmigration
+            </label>
+            <select
+              id="successor"
+              value={selectedSuccessorId}
+              onChange={(e) => setSelectedSuccessorId(e.target.value)}
+              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:ring-[var(--brand-ink)] focus:border-[var(--brand-ink)] dark:bg-gray-700 dark:text-white"
+            >
+              <option value="">-- Kein Nachfolger (Daten gehen verloren) --</option>
+              {deleteTargets.map((target) => (
+                <option key={target.id} value={target.id}>
+                  {target.name}
+                </option>
+              ))}
+            </select>
+            <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+              Die zugeordneten Klienten, Mitarbeiter und Einstellungen werden zum ausgewählten
+              Nachfolger übertragen.
+            </p>
+          </div>
+        </Modal>
+      ) : (
+        <ConfirmModal
+          isOpen={confirmState.isOpen}
+          title={
+            confirmState.mode === "archive"
+              ? `${confirmState.node?.type === "mandant" ? "Mandant" : "Teilmandant"} archivieren`
+              : "Teilmandant löschen"
+          }
+          message={
+            confirmState.mode === "archive"
+              ? `Möchten Sie "${confirmState.node?.name}" wirklich archivieren? ${
+                  confirmState.node?.type === "mandant"
+                    ? "(Archivierung über die API derzeit nicht verfügbar.)"
+                    : "Der Teilmandant wird inaktiv gesetzt und kann später wieder aktiviert werden."
+                }`
+              : `Möchten Sie den Teilmandanten "${confirmState.node?.name}" wirklich löschen? Diese Aktion kann nicht rückgängig gemacht werden. Alle zugehörigen Daten gehen verloren.`
+          }
+          confirmText={confirmState.mode === "archive" ? "Archivieren" : "Löschen"}
+          variant={confirmState.mode === "delete" ? "danger" : "primary"}
+          isLoading={confirmState.isLoading}
+          onConfirm={handleConfirmAction}
+          onCancel={handleCancelConfirm}
+        />
+      )}
     </div>
   );
 }
