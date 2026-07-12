@@ -215,7 +215,7 @@ describe("Doctors Sync", () => {
 
         expect(summary).toHaveProperty("hasMonthlyNotification");
         expect(summary).toHaveProperty("outOfSyncCopiedCount");
-        expect(summary).toHaveProperty("dismissedThisMonth");
+        expect(summary).toHaveProperty("dismissedUntil");
         expect(summary).toHaveProperty("isAfter25th");
         expect(summary).toHaveProperty("totalCopiedDoctors");
       });
@@ -318,14 +318,14 @@ describe("Doctors Sync", () => {
         expect(after[0]?.doctorSyncNotificationDismissedAt).toBeInstanceOf(Date);
       });
 
-      it("should update dismissedThisMonth in next getSyncSummary call", async () => {
+      it("should update dismissedUntil in next getSyncSummary call", async () => {
         const service = new DoctorsService(testTenantId);
 
         await service.dismissNotification();
 
         const summary = await service.getSyncSummary();
 
-        expect(summary.dismissedThisMonth).toBe(true);
+        expect(summary.dismissedUntil).not.toBeNull();
       });
     });
   });
