@@ -29,7 +29,7 @@ jobs:
     environment: staging
     concurrency:
       group: staging-deploy
-      # cancel-in-progress: false — GRAAAAAA-11633 post-incident fix
+      # cancel-in-progress: false — GRAAAAAA-11633 post-incident fix (re-trigger)
       # Cancelling a mid-rollout deploy leaves k8s in degraded state (partial image
       # swap + schema already migrated). Queue instead: at most 1 in-flight + 1 pending;
       # older pending runs are dropped automatically when a newer push comes in.
