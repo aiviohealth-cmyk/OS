@@ -279,6 +279,9 @@ const REPAIR_SQL = [
   "ALTER TABLE doctors_directory ADD COLUMN IF NOT EXISTS titel VARCHAR(20)",
   // doctors.titel (0114) — journal-gap safety net
   "ALTER TABLE doctors ADD COLUMN IF NOT EXISTS titel TEXT",
+  // doctors.vorname + titel nullable (0114/0119) — belt-and-suspenders; safe on any version
+  "ALTER TABLE doctors ALTER COLUMN vorname DROP NOT NULL",
+  "ALTER TABLE doctors ALTER COLUMN titel DROP NOT NULL",
   // patient_contacts address + marker fields (0109) — GRAAAAAA-8746
   "ALTER TABLE patient_contacts ADD COLUMN IF NOT EXISTS street varchar(255)",
   "ALTER TABLE patient_contacts ADD COLUMN IF NOT EXISTS postal_code varchar(10)",
@@ -385,4 +388,3 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
   await runMigrations(connectionString);
   console.log("Migrations complete.");
 }
-
