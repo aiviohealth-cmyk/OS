@@ -158,12 +158,6 @@ const EXTENDED_NAV_GROUPS: NavGroup[] = [
       //   icon: <UserCog className="w-5 h-5" />,
       // },
       {
-        href: "/mandanten",
-        label: "Mandanten",
-        exact: false,
-        icon: <Building2 className="w-5 h-5" />,
-      },
-      {
         href: "/abrechnung",
         label: "Abrechnung",
         exact: false,
