@@ -17,6 +17,7 @@ import {
   deleteSubTenant,
   getDeleteTargets,
   deleteSubTenantWithSuccessor,
+  deactivateTenant,
   type DeleteTarget,
 } from "@/lib/api/sub-tenants";
 import { ROLES } from "@/lib/auth";
@@ -162,6 +163,7 @@ function NodeCard({
             }
             onArchive={onArchive}
             onDelete={onDelete}
+            nodeType={node.type}
           />
         </div>
       )}
@@ -566,9 +568,10 @@ export default function MandantenPage() {
         isLoading: false,
       });
       setSelectedSuccessorId("");
+      setDeleteTargets([]);
       if (node.type === "teilmandant" && activeTenantId) {
         getDeleteTargets(activeTenantId)
-          .then((targets) => setDeleteTargets(targets))
+          .then((targets) => setDeleteTargets(targets.filter((t) => t.id !== node.subTenantId)))
           .catch(() => setDeleteTargets([]));
       }
     },
@@ -583,24 +586,28 @@ export default function MandantenPage() {
 
     try {
       if (mode === "archive") {
-        if (node.type === "mandant") {
-          toast.success("Archivieren von Mandanten ist derzeit nicht über die API verfügbar.");
+        if (node.type === "mandant" && activeTenantId) {
+          await deactivateTenant(activeTenantId);
+          await refreshTenants();
+          toast.success(`Mandant "${node.name}" wurde deaktiviert.`);
         } else if (node.type === "teilmandant" && node.subTenantId) {
           await updateSubTenant(node.subTenantId, { status: "inactive" });
           await refreshSubTenants();
           toast.success(`Teilmandant "${node.name}" wurde archiviert.`);
         }
       } else if (mode === "delete") {
-        if (node.type === "teilmandant" && node.subTenantId) {
+        if (node.type === "teilmandant" && node.subTenantId && activeTenantId) {
           if (selectedSuccessorId) {
-            await deleteSubTenantWithSuccessor(node.subTenantId, selectedSuccessorId);
+            await deleteSubTenantWithSuccessor(
+              activeTenantId,
+              node.subTenantId,
+              selectedSuccessorId
+            );
           } else {
             await deleteSubTenant(node.subTenantId);
           }
           await refreshSubTenants();
           toast.success(`Teilmandant "${node.name}" wurde gelöscht.`);
-        } else if (node.type === "mandant") {
-          toast.success("Löschen von Mandanten ist derzeit nur durch Deaktivierung möglich.");
         }
       }
     } catch (error) {
@@ -616,7 +623,7 @@ export default function MandantenPage() {
       setDeleteTargets([]);
       setSelectedSuccessorId("");
     }
-  }, [confirmState, refreshSubTenants, selectedSuccessorId]);
+  }, [confirmState, refreshSubTenants, refreshTenants, selectedSuccessorId, activeTenantId]);
 
   const handleCancelConfirm = useCallback(() => {
     setConfirmState({
@@ -806,20 +813,18 @@ export default function MandantenPage() {
           isOpen={confirmState.isOpen}
           title={
             confirmState.mode === "archive"
-              ? `${confirmState.node?.type === "mandant" ? "Mandant" : "Teilmandant"} archivieren`
+              ? `${confirmState.node?.type === "mandant" ? "Mandant deaktivieren" : "Teilmandant archivieren"}`
               : "Teilmandant löschen"
           }
           message={
             confirmState.mode === "archive"
-              ? `Möchten Sie "${confirmState.node?.name}" wirklich archivieren? ${
-                  confirmState.node?.type === "mandant"
-                    ? "(Archivierung über die API derzeit nicht verfügbar.)"
-                    : "Der Teilmandant wird inaktiv gesetzt und kann später wieder aktiviert werden."
-                }`
-              : `Möchten Sie den Teilmandanten "${confirmState.node?.name}" wirklich löschen? Diese Aktion kann nicht rückgängig gemacht werden. Alle zugehörigen Daten gehen verloren.`
+              ? confirmState.node?.type === "mandant"
+                ? `Möchten Sie den Mandanten "${confirmState.node?.name}" wirklich deaktivieren? Bestehende Daten bleiben erhalten, aber der Mandant erscheint nicht mehr in aktiven Listen.`
+                : `Möchten Sie den Teilmandanten "${confirmState.node?.name}" wirklich archivieren? Der Teilmandant wird inaktiv gesetzt und kann später wieder aktiviert werden.`
+              : `Möchten Sie den Teilmandanten "${confirmState.node?.name}" wirklich löschen? Wählen Sie einen Nachfolger für die Datenmigration aus.`
           }
-          confirmText={confirmState.mode === "archive" ? "Archivieren" : "Löschen"}
-          variant={confirmState.mode === "delete" ? "danger" : "primary"}
+          confirmText={confirmState.mode === "archive" ? "Deaktivieren" : "Löschen"}
+          variant={confirmState.mode === "delete" ? "danger" : "danger"}
           isLoading={confirmState.isLoading}
           onConfirm={handleConfirmAction}
           onCancel={handleCancelConfirm}
