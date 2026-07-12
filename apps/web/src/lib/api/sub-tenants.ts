@@ -51,6 +51,25 @@ export async function deleteSubTenant(id: string): Promise<void> {
   await apiClient.delete<unknown>(`/api/v1/sub-tenants/${id}`);
 }
 
+export interface DeleteTarget {
+  id: string;
+  name: string;
+  type: string;
+}
+
+export async function getDeleteTargets(mandantId: string): Promise<DeleteTarget[]> {
+  return apiClient.get<DeleteTarget[]>(`/api/v1/mandanten/${mandantId}/delete-targets`);
+}
+
+export async function deleteSubTenantWithSuccessor(
+  subTenantId: string,
+  successorId: string
+): Promise<void> {
+  await apiClient.post(`/api/v1/sub-tenants/${subTenantId}/delete-with-successor`, {
+    successorId,
+  });
+}
+
 export interface Holding {
   id: string;
   name: string;
